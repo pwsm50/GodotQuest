@@ -32,8 +32,20 @@ if errorlevel 1 (
 )
 
 echo.
-echo == Starting the game
-call "%~dp0run.cmd" game %*
+set "MODE="
+if /i "%~1"=="game" set "MODE=1"
+if /i "%~1"=="benchmark" set "MODE=1"
+if /i "%~1"=="selftest" set "MODE=1"
+if /i "%~1"=="bake" set "MODE=1"
+if /i "%~1"=="all" set "MODE=1"
+if /i "%~1"=="asset-audit" set "MODE=1"
+if defined MODE (
+  echo == Starting: run.cmd %*
+  call "%~dp0run.cmd" %*
+) else (
+  echo == Starting the game
+  call "%~dp0run.cmd" game %*
+)
 set "RC=%ERRORLEVEL%"
 if not "%RC%"=="0" (
   echo.

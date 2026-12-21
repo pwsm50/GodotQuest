@@ -124,7 +124,7 @@ EQ asset audit (no EQ files are stored in the repo; they are read at runtime fro
 & $godot --headless --path . -- --asset-audit --assets "C:\Users\<you>\AppData\Roaming\CampCheck\eq-assets" --cache "C:\Users\<you>\AppData\Roaming\CampCheck\godot-cache"
 ```
 
-Or from Windows with the helper script: `.\run.cmd asset-audit` (or `.\play.cmd -Mode asset-audit`).
+Or from Windows with the helper script: `.\play.cmd asset-audit` (pulls main, then runs the audit) or `.\run.cmd asset-audit` without a pull.
 
 The audit counts races, mobs, zones, equipment and spell files, checks playable male/female race glTFs, armor/face textures and every glTF image/buffer URI, then writes `<cache>\asset-audit.txt`. Send that file back.
 
