@@ -52,9 +52,17 @@ public partial class EscapeMenuUI : CanvasLayer
     private HSlider _uiScaleSlider = null!;
     private HSlider _maxFpsSlider = null!;
     private HSlider _masterVolumeSlider = null!;
+    private HSlider _animationSpeedSlider = null!;
     private Label _optionsStatus = null!;
+    private Label _diagnosticsStatus = null!;
 
     private bool _syncing;
+
+    /// <summary>GameplaySession sets this to build the full diagnostics + telemetry report text.</summary>
+    public Func<string>? DiagnosticsReportProvider { get; set; }
+    public string LastDiagnosticsReport { get; private set; } = "";
+    public string DiagnosticsStatusText => _diagnosticsStatus?.Text ?? "";
+    public bool DiagnosticsCopied { get; private set; }
 
     public GameSettings Settings => _settings;
     public bool IsOpen => Visible;
@@ -270,6 +278,14 @@ public partial class EscapeMenuUI : CanvasLayer
         Button options = MakeButton("Options", OpenOptions, 26, minHeight: 62);
         options.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
         box.AddChild(options);
+
+        Button diagnostics = MakeButton("Copy Diagnostics + Telemetry", OnDiagnosticsPressed, 24, minHeight: 56);
+        diagnostics.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
+        diagnostics.TooltipText = "Copies the animation speed value, performance telemetry and setup details to the clipboard and saves a text file.";
+        box.AddChild(diagnostics);
+        _diagnosticsStatus = UiKit.Label("Copies animation speed, FPS telemetry and setup details to the clipboard and saves a text file.", 16, UiKit.Muted, false);
+        _diagnosticsStatus.AutowrapMode = TextServer.AutowrapMode.WordSmart;
+        box.AddChild(_diagnosticsStatus);
 
         var debugHeader = new HBoxContainer { MouseFilter = Control.MouseFilterEnum.Ignore, SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
         debugHeader.AddThemeConstantOverride("separation", 12);
@@ -489,10 +505,77 @@ public partial class EscapeMenuUI : CanvasLayer
     {
         var tab = MakeTabContent();
         tab.AddChild(SectionTitle("GAMEPLAY"));
-        var note = UiKit.Label("Gameplay options will be added here later. The tab is ready for new settings categories.", 19, UiKit.Muted, false);
+        _animationSpeedSlider = AddSliderRow(tab, "Animation Speed", "Walk and run animation speed. Clips also scale with the real movement speed.",
+            25, 300, 5, v => $"{v / 100.0:0.00}x",
+            v => { _settings.AnimationSpeedScale = (float)Math.Round(v / 100.0, 2); CommitSettings(); }, out _);
+        var row = new HBoxContainer { MouseFilter = Control.MouseFilterEnum.Ignore, SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
+        row.AddThemeConstantOverride("separation", 12);
+        var note = UiKit.Label("Walk/run clips scale with real movement speed. Copy this value into the diagnostics report to send it back.", 17, UiKit.Muted, false);
+        note.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
         note.AutowrapMode = TextServer.AutowrapMode.WordSmart;
-        tab.AddChild(note);
+        row.AddChild(note);
+        Button copy = MakeButton("Copy Value", CopyAnimationSpeedValue, 19, minHeight: 44, paddingH: 18);
+        row.AddChild(copy);
+        tab.AddChild(row);
         return tab;
+    }
+
+    private void CopyAnimationSpeedValue()
+    {
+        string value = $"AnimationSpeedScale={_settings.AnimationSpeedScale:0.00}";
+        try { DisplayServer.ClipboardSet(value); } catch { }
+        if (_optionsStatus != null) _optionsStatus.Text = $"Copied '{value}' to clipboard. Paste it in chat.";
+        GD.Print("Camp Check: " + value);
+    }
+
+    private void OnDiagnosticsPressed()
+    {
+        CopyDiagnostics();
+    }
+
+    /// <summary>Builds the report, saves it under user://diagnostics and copies it to the clipboard.</summary>
+    public bool CopyDiagnostics()
+    {
+        string text;
+        try { text = DiagnosticsReportProvider?.Invoke() ?? BuildFallbackDiagnostics(); }
+        catch (Exception ex) { text = "Diagnostics provider failed: " + ex.Message; }
+        LastDiagnosticsReport = text;
+        string savedPath = "";
+        try
+        {
+            DirAccess.MakeDirRecursiveAbsolute("user://diagnostics");
+            string fileName = $"diagnostics-{DateTime.UtcNow:yyyyMMdd-HHmmss}.txt";
+            string userRel = "user://diagnostics/" + fileName;
+            using (Godot.FileAccess? file = Godot.FileAccess.Open(userRel, Godot.FileAccess.ModeFlags.Write))
+            {
+                if (file != null)
+                {
+                    file.StoreString(text);
+                    savedPath = ProjectSettings.GlobalizePath(userRel);
+                }
+            }
+        }
+        catch (Exception ex)
+        {
+            GD.PushWarning("Camp Check diagnostics: could not save report file: " + ex.Message);
+        }
+        bool copied = false;
+        try { DisplayServer.ClipboardSet(text); copied = true; } catch { }
+        DiagnosticsCopied = copied;
+        string where = savedPath.Length > 0 ? $"saved to {savedPath}" : "file save failed";
+        _diagnosticsStatus.Text = copied
+            ? $"Copied {text.Length:N0} characters to the clipboard and {where}."
+            : $"Could not copy to the clipboard; {where}.";
+        GD.Print($"Camp Check diagnostics: {where} ({text.Length} chars), clipboard={(copied ? "yes" : "no")}");
+        return copied || savedPath.Length > 0;
+    }
+
+    private string BuildFallbackDiagnostics()
+    {
+        return "CAMP CHECK DIAGNOSTICS REPORT\n" +
+               $"Generated (UTC): {DateTime.UtcNow:yyyy-MM-dd HH:mm:ss}\n" +
+               $"AnimationSpeedScale={_settings.AnimationSpeedScale:0.00}\n" +
+               $"FPS (engine): {Engine.GetFramesPerSecond():0.0}\n";
     }
 
     private VBoxContainer BuildControlsTab()
@@ -505,19 +588,20 @@ public partial class EscapeMenuUI : CanvasLayer
         (string Keys, string Action)[] rows =
         {
             ("W / S", "Move forward / back"),
-            ("A / D", "Turn left / right"),
+            ("A / D", "Turn the character and camera together (character only while left mouse is held)"),
             ("Ctrl + A / D", "Strafe left / right"),
             ("Hold Left + Right mouse", "Move forward"),
-            ("Right-drag", "Turn camera and character together"),
-            ("Left-drag", "Turn only the camera"),
+            ("Right mouse drag", "Turn camera and snap character to camera forward (cursor hides, returns on release)"),
+            ("Left mouse drag", "Turn only the camera (cursor hides, returns on release)"),
             ("Mouse wheel", "Zoom the camera"),
             ("Space", "Jump (moving jumps use the running jump)"),
             ("Shift", "Walk"),
             ("Tab / Click", "Select next target / select target"),
-            ("F", "Toggle auto-attack on the current target"),
+            ("F (or Q)", "Toggle auto-attack on the current target"),
             ("H", "Talk to the targeted NPC"),
             ("1-0, -, =", "Use ability slot"),
-            ("C", "Character sheet"),
+            ("E", "Character sheet"),
+            ("V", "Spell book (filter by name, level range and category)"),
             ("J", "Quest journal"),
             ("M", "World map"),
             ("K", "UI edit mode"),
@@ -709,6 +793,7 @@ public partial class EscapeMenuUI : CanvasLayer
         _viewDistanceSlider.Value = _settings.ViewDistanceMeters;
         _uiScaleSlider.Value = _settings.UiScalePercent;
         _maxFpsSlider.Value = _settings.MaxFps;
+        _animationSpeedSlider.Value = _settings.AnimationSpeedScale * 100.0;
         _masterVolumeSlider.Value = _settings.MasterVolumePercent;
         _syncing = false;
     }

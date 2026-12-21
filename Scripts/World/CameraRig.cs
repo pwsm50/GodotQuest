@@ -31,6 +31,8 @@ public partial class CameraRig : Node3D
     private double _time;
     private bool _dragging;
     private bool _leftDragging;
+    private bool _mouseCaptured;
+    private Vector2 _dragStartMouse;
 
     public Camera3D Camera { get; }
     public bool BenchmarkMode => _benchmarkMode;
@@ -70,6 +72,8 @@ public partial class CameraRig : Node3D
         _distance = FollowDistance;
         _elevation = FollowElevation;
         _yaw = 0.42f;
+        // Start with the character facing the same way as the camera so W moves into the view.
+        player.SetFacingYaw(_yaw + MathF.PI);
         _target = player.GlobalPosition + new Vector3(0f, PlayerController.PivotHeight, 0f);
         UpdateCamera();
     }
@@ -128,18 +132,74 @@ public partial class CameraRig : Node3D
         UpdateCamera();
     }
 
+    /// <summary>Turn the camera yaw by a delta; used when A/D turn the character and camera together.</summary>
+    public void AddYaw(float deltaYaw)
+    {
+        if (_benchmarkMode || MathF.Abs(deltaYaw) < 1e-6f) return;
+        _yaw += deltaYaw;
+        UpdateCamera();
+    }
+
+    /// <summary>Stop any mouse drag and put the cursor back where the drag started.</summary>
+    public void ReleaseDrag()
+    {
+        _dragging = false;
+        _leftDragging = false;
+        RestoreMouse();
+    }
+
+    private void UpdateMouseCapture()
+    {
+        bool want = _dragging || _leftDragging;
+        if (want && !_mouseCaptured)
+        {
+            try { _dragStartMouse = GetViewport().GetMousePosition(); }
+            catch { _dragStartMouse = Vector2.Zero; }
+            _mouseCaptured = true;
+            try { Input.MouseMode = Input.MouseModeEnum.Captured; } catch { }
+        }
+        else if (!want)
+        {
+            RestoreMouse();
+        }
+    }
+
+    private void RestoreMouse()
+    {
+        if (!_mouseCaptured) return;
+        _mouseCaptured = false;
+        try
+        {
+            Input.MouseMode = Input.MouseModeEnum.Visible;
+            Input.WarpMouse(_dragStartMouse);
+        }
+        catch
+        {
+            // Headless test displays have no cursor to restore.
+        }
+    }
+
     public override void _UnhandledInput(InputEvent @event)
     {
         if (_benchmarkMode) return;
+        if (_follow != null && !_follow.InputEnabled)
+        {
+            if (_dragging || _leftDragging) ReleaseDrag();
+            return;
+        }
         switch (@event)
         {
             case InputEventMouseButton mb when mb.ButtonIndex == MouseButton.Right:
                 _dragging = mb.Pressed;
-                Input.MouseMode = _dragging ? Input.MouseModeEnum.Captured : Input.MouseModeEnum.Visible;
+                // Right mouse snaps the character forward, facing the same way as the camera.
+                if (_dragging && _follow != null && !_leftDragging)
+                    _follow.SetFacingYaw(_yaw + MathF.PI);
+                UpdateMouseCapture();
                 break;
             case InputEventMouseButton mb when mb.ButtonIndex == MouseButton.Left && _follow != null:
-                // Left-drag orbits only the camera; the character keeps its facing.
+                // Left-drag turns only the camera; the character keeps its facing.
                 _leftDragging = mb.Pressed;
+                UpdateMouseCapture();
                 break;
             case InputEventMouseButton mb when mb.Pressed && mb.ButtonIndex == MouseButton.WheelUp:
                 Zoom(0.9f);
@@ -150,8 +210,9 @@ public partial class CameraRig : Node3D
             case InputEventMouseMotion motion when _dragging || _leftDragging:
                 float dx = motion.Relative.X * MouseSensitivity;
                 _yaw -= dx;
-                // Right-drag turns the character with the camera; left-drag turns only the camera.
-                if (_dragging) _follow?.AddFacingYaw(-dx);
+                // Right-drag (without left held) turns the camera and snaps the character to camera forward.
+                if (_dragging && !_leftDragging && _follow != null)
+                    _follow.SetFacingYaw(_yaw + MathF.PI);
                 float minElevation = _follow != null ? 0.04f : 0.06f;
                 float maxElevation = _follow != null ? 1.15f : 1.35f;
                 _elevation = Mathf.Clamp(_elevation + motion.Relative.Y * MouseSensitivity, minElevation, maxElevation);

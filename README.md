@@ -133,25 +133,26 @@ Controls:
 | Key | Action |
 | --- | --- |
 | **W** / **S** | Walk forward / back along your character's facing |
-| **A** / **D** | Turn left / right |
+| **A** / **D** | Turn the character and the camera together (only the character while left mouse is held) |
 | **Ctrl+A** / **Ctrl+D** | Strafe left / right |
 | **Left + right mouse held** | Move forward |
-| **Right-drag** | Turn the camera and the character together |
-| **Left-drag** | Turn only the camera |
+| **Right-drag** | Turn the camera and snap the character forward to match the camera; cursor hides and returns to its start point on release |
+| **Left-drag** | Turn only the camera, not the character; cursor hides and returns to its start point on release |
 | **Space** / **Shift** | Jump / walk (the Fall animation shows only after a drop of about 2 m below the jump apex) |
 | **Wheel** | Zoom camera |
 | **Tab** / **left click** | Smart target (front cone, nearest hostile first, falls back to nearby NPCs); click a model or click empty ground to clear |
 | **Q** or **F** | Toggle auto-attack on the current hostile target |
 | **H** | Talk to the targeted NPC (opens the bottom dialog box; options are left of the NPC text; number keys 1–9 select) |
 | **1–0, -, =** / **PageUp/PageDown** or wheel on bar | Use ability slot / change action bar page |
-| **C** | Character sheet with attributes, modifier tooltips, equipment slots and 3D doll |
+| **E** | Character sheet with attributes, modifier tooltips, equipment slots and 3D doll |
+| **V** | Spell book: scribed spells on two facing pages, 8 spell gems, filters for name, level range and category (Buffs, Direct Damage, DoT, HoT, Heal, Debuff, Crowd Control, Pet, Utility, Song) |
 | **J** | Quest journal |
 | **M** | World map (Esc closes) |
 | **K** | Toggle UI edit mode (move/resize on a 5 unit grid, lock, hide, reset; saved to `user://ui_layout.cfg`) |
-| **Escape** | Close current window, or open the Escape menu (Resume, Options with Graphics/Gameplay tabs, Debug toggle, Exit) |
+| **Escape** | Close current window, or open the Escape menu (Resume, Options with Graphics/Audio/Gameplay/Controls tabs, Copy Diagnostics + Telemetry, Debug toggle, Exit) |
 | **X** / **Z** | Sit / crouch |
 
-HUD: live player frame (name, race/class, level, HP/mana/endurance, XP bar, coins), target frame (right-click/drag no longer; target info bottom-right), action bar, NPC dialog box, message toast, top-center performance strip, zone minimap with live mob dots and player arrow, zone/location info panel, and world map overlay. Debug tools (Escape → Options → Gameplay → Debug) enable level −5/−1/+1/+5/Max and Starter/Medium/Best-in-Slot gear buttons. In benchmark mode the HUD stays on the old benchmark layout and the minimap arrow follows the benchmark camera.
+HUD: live player frame (name, race/class, level, HP/mana/endurance, XP bar, coins), target frame bottom-right, action bar, NPC dialog box, message toast, top-center performance strip, zone minimap with live mob dots and player arrow, and world map overlay. The bottom-left controls/diagnostics panel is removed in gameplay; controls are listed under Escape > Options > Controls. Debug tools (Escape → Options → Gameplay → Debug) enable level −5/−1/+1/+5/Max and Starter/Medium/Best-in-Slot gear buttons. In benchmark mode the HUD stays on the old benchmark layout and the minimap arrow follows the benchmark camera.
 
 Other runtime options go after `--`, e.g. `& $godot --path . -- --mobs 400 --near 12 --zone gfaydark --help`. Use `--skip-menu` to skip character creation with a default Wood Elf Warrior for quick testing.
 

@@ -22,6 +22,7 @@ public sealed class GameSettings
     public const int DefaultUiScalePercent = 100;
     public const bool DefaultShowFps = true;
     public const int DefaultMaxFps = 0;
+    public const float DefaultAnimationSpeedScale = 1.15f;
 
     public const int MinRenderScalePercent = 50;
     public const int MaxRenderScalePercent = 200;
@@ -35,6 +36,8 @@ public sealed class GameSettings
     public const int MaxUiScalePercent = 150;
     public const int MinMaxFps = 0;
     public const int MaxMaxFps = 240;
+    public const float MinAnimationSpeedScale = 0.25f;
+    public const float MaxAnimationSpeedScale = 3.0f;
 
     private bool _fullscreen = DefaultFullscreen;
     private bool _vsync = DefaultVSync;
@@ -46,6 +49,7 @@ public sealed class GameSettings
     private int _uiScalePercent = DefaultUiScalePercent;
     private bool _showFps = DefaultShowFps;
     private int _maxFps = DefaultMaxFps;
+    private float _animationSpeedScale = DefaultAnimationSpeedScale;
 
     /// <summary>Raised after Apply() changes engine settings so the scene/HUD can apply the rest.</summary>
     public event Action? Changed;
@@ -116,6 +120,13 @@ public sealed class GameSettings
         set => _maxFps = Math.Clamp(value, MinMaxFps, MaxMaxFps);
     }
 
+    /// <summary>Multiplier for walk/run clip playback (movement-speed scaling is applied on top).</summary>
+    public float AnimationSpeedScale
+    {
+        get => _animationSpeedScale;
+        set => _animationSpeedScale = Math.Clamp(value, MinAnimationSpeedScale, MaxAnimationSpeedScale);
+    }
+
     public void Load()
     {
         try
@@ -132,6 +143,7 @@ public sealed class GameSettings
             UiScalePercent = config.GetValue(Section, "ui_scale_percent", DefaultUiScalePercent).AsInt32();
             ShowFps = config.GetValue(Section, "show_fps", DefaultShowFps).AsBool();
             MaxFps = config.GetValue(Section, "max_fps", DefaultMaxFps).AsInt32();
+            AnimationSpeedScale = (float)config.GetValue(Section, "animation_speed_scale", DefaultAnimationSpeedScale).AsDouble();
         }
         catch (Exception ex)
         {
@@ -154,6 +166,7 @@ public sealed class GameSettings
             config.SetValue(Section, "ui_scale_percent", UiScalePercent);
             config.SetValue(Section, "show_fps", ShowFps);
             config.SetValue(Section, "max_fps", MaxFps);
+            config.SetValue(Section, "animation_speed_scale", AnimationSpeedScale);
             Error err = config.Save(ConfigPath);
             if (err != Error.Ok) GD.PushWarning($"Camp Check settings: could not save {ConfigPath} ({err}).");
         }

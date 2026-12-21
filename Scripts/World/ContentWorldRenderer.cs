@@ -1,4 +1,5 @@
 using CampCheck.Game.Content;
+using CampCheck.Player;
 using CampCheck.Shared;
 using Godot;
 
@@ -11,6 +12,13 @@ namespace CampCheck.World;
 /// </summary>
 public partial class ContentWorldRenderer : Node3D
 {
+    private sealed class ActorPlayer
+    {
+        public AnimationPlayer Player = null!;
+        public readonly Dictionary<AvatarAnimState, string> Clips = new();
+        public string? CurrentClip;
+    }
+
     private sealed class Actor
     {
         public SpawnedNpc Npc = null!;
@@ -19,8 +27,13 @@ public partial class ContentWorldRenderer : Node3D
         public float HeightMeters = 1.8f;
         public string LabelKey = "";
         public NearMobTemplate Template = null!;
-        public List<AnimationPlayer> Players = new();
+        public List<ActorPlayer> AnimPlayers = new();
+        public AvatarAnimState AnimState = AvatarAnimState.Idle;
+        public float AnimSpeedScale = -1f;
         public float ShotRemaining;
+        public float LastX;
+        public float LastZ;
+        public bool HasLastPosition;
     }
 
     private readonly ContentRuntime _runtime;
@@ -45,6 +58,8 @@ public partial class ContentWorldRenderer : Node3D
     }
     public string? TargetId => _target?.Id;
     public bool TargetRingVisible => _targetRing.Visible;
+    /// <summary>Base multiplier for actor walk/run clips; the options slider sets this at runtime.</summary>
+    public float AnimationSpeedMultiplier { get; set; } = PlayerController.DefaultAnimationSpeedMultiplier;
 
     public ContentWorldRenderer(ContentRuntime runtime, NearMobTemplate fallbackTemplate, string? assetsRoot = null)
     {
@@ -221,16 +236,39 @@ public partial class ContentWorldRenderer : Node3D
 
         Node instance = template.Template.Duplicate();
         modelRoot.AddChild(instance);
-        var players = new List<AnimationPlayer>();
+        var animPlayers = new List<ActorPlayer>();
+        AvatarAnimState[] actorStates =
+        {
+            AvatarAnimState.Idle, AvatarAnimState.Walk, AvatarAnimState.Run, AvatarAnimState.Attack,
+            AvatarAnimState.Cast, AvatarAnimState.Damage, AvatarAnimState.Death, AvatarAnimState.Sit,
+        };
 
         foreach (AnimationPlayer player in NearMobTemplate.FindAll<AnimationPlayer>(instance))
         {
-            string? clip = NearMobTemplate.PickAnimationForPlayer(player, template.AnimationName, out double length);
-            if (clip == null) continue;
-            player.SpeedScale = 0.85f + (Math.Abs(npc.Id.GetHashCode()) % 25) / 100f;
-            player.Play(clip);
-            if (length > 0.01) player.Seek((Math.Abs(npc.Id.GetHashCode()) % 100) / 100.0 * length, true);
-            players.Add(player);
+            var actorPlayer = new ActorPlayer { Player = player };
+            foreach (AvatarAnimState state in actorStates)
+            {
+                string? stateClip = NearMobTemplate.PickClip(player, state, out _);
+                if (stateClip == null) continue;
+                // Do not map a non-idle state onto the idle clip (the model has no clip for that state).
+                if (state != AvatarAnimState.Idle && actorPlayer.Clips.TryGetValue(AvatarAnimState.Idle, out string? idleClip) && stateClip == idleClip) continue;
+                if (state == AvatarAnimState.Run && actorPlayer.Clips.TryGetValue(AvatarAnimState.Walk, out string? walkClip) && stateClip == walkClip) continue;
+                actorPlayer.Clips[state] = stateClip;
+            }
+            if (!actorPlayer.Clips.TryGetValue(AvatarAnimState.Idle, out string? idle))
+            {
+                string? fallback = NearMobTemplate.PickAnimationForPlayer(player, template.AnimationName, out _);
+                if (fallback == null) continue;
+                actorPlayer.Clips[AvatarAnimState.Idle] = fallback;
+                idle = fallback;
+            }
+            NearMobTemplate.ConfigureClip(player, idle, loop: true);
+            player.SpeedScale = 1f;
+            player.Play(idle);
+            double idleLength = player.GetAnimation(idle)?.Length ?? 0.0;
+            if (idleLength > 0.01) player.Seek((Math.Abs(npc.Id.GetHashCode()) % 100) / 100.0 * idleLength, true);
+            actorPlayer.CurrentClip = idle;
+            animPlayers.Add(actorPlayer);
         }
 
         var label = new Label3D
@@ -253,27 +291,60 @@ public partial class ContentWorldRenderer : Node3D
         _actors[npc.Id] = new Actor
         {
             Npc = npc, Holder = holder, Label = label, HeightMeters = height, LabelKey = label.Text,
-            Template = template, Players = players,
+            Template = template, AnimPlayers = animPlayers, LastX = npc.WorldX, LastZ = npc.WorldZ, HasLastPosition = true,
         };
     }
 
-    /// <summary>Plays a one-shot animation (for example Attack when the mob swings) and returns to idle afterwards.</summary>
+    /// <summary>Plays a one-shot animation (for example Attack when the mob swings) and returns to locomotion/idle afterwards.</summary>
     public bool PlayOneShot(string npcId, AvatarAnimState state)
     {
         if (!_actors.TryGetValue(npcId, out Actor? actor)) return false;
         double maxLength = 0;
         bool played = false;
-        foreach (AnimationPlayer player in actor.Players)
+        foreach (ActorPlayer ap in actor.AnimPlayers)
         {
-            string? clip = NearMobTemplate.PickClip(player, state, out double length);
-            if (clip == null) continue;
-            NearMobTemplate.ConfigureClip(player, clip, loop: false);
-            player.Play(clip, 0.08);
+            string? clip = ap.Clips.TryGetValue(state, out string? mapped) ? mapped : null;
+            if (clip == null)
+            {
+                clip = NearMobTemplate.PickClip(ap.Player, state, out _);
+                if (clip == null) continue;
+                ap.Clips[state] = clip;
+            }
+            double length = NearMobTemplate.ConfigureClip(ap.Player, clip, loop: false);
+            ap.Player.Play(clip, 0.08);
+            ap.Player.SpeedScale = 1f;
+            ap.CurrentClip = clip;
             if (length > maxLength) maxLength = length;
             played = true;
         }
-        if (played) actor.ShotRemaining = (float)Math.Clamp(maxLength > 0.01 ? maxLength : 0.5, 0.15, 4.0);
+        if (played)
+        {
+            actor.ShotRemaining = (float)Math.Clamp(maxLength > 0.01 ? maxLength : 0.5, 0.15, 4.0);
+            actor.AnimState = (AvatarAnimState)(-1);
+        }
         return played;
+    }
+
+    private void SetActorState(Actor actor, AvatarAnimState state, float speedScale)
+    {
+        if (actor.AnimState == state && MathF.Abs(actor.AnimSpeedScale - speedScale) < 0.03f) return;
+        actor.AnimState = state;
+        actor.AnimSpeedScale = speedScale;
+        bool looping = NearMobTemplate.IsLoopingState(state);
+        foreach (ActorPlayer ap in actor.AnimPlayers)
+        {
+            if (!ap.Clips.TryGetValue(state, out string? clip))
+            {
+                if (!ap.Clips.TryGetValue(AvatarAnimState.Idle, out clip)) continue;
+            }
+            if (clip == null) continue;
+            bool clipLooping = state != AvatarAnimState.Idle && ap.Clips.TryGetValue(state, out string? exact) && exact == clip ? looping : true;
+            NearMobTemplate.ConfigureClip(ap.Player, clip, loop: clipLooping);
+            ap.Player.SpeedScale = speedScale;
+            if (ap.CurrentClip == clip) continue;
+            ap.Player.Play(clip, 0.15);
+            ap.CurrentClip = clip;
+        }
     }
 
     public float GetActorHeight(string npcId) => _actors.TryGetValue(npcId, out Actor? a) ? a.HeightMeters : 1.8f;
@@ -310,7 +381,7 @@ public partial class ContentWorldRenderer : Node3D
         {
             SpawnedNpc npc = a.Npc;
             a.Holder.Visible = npc.IsAlive;
-            if (!npc.IsAlive) continue;
+            if (!npc.IsAlive) { a.HasLastPosition = false; continue; }
             a.Holder.Position = new Vector3(npc.WorldX, npc.WorldY, npc.WorldZ);
             a.Holder.Rotation = new Vector3(0f, npc.Yaw + ModelYawOffset, 0f);
             string wanted = BuildLabelText(npc);
@@ -325,19 +396,32 @@ public partial class ContentWorldRenderer : Node3D
                 float dz = npc.WorldZ - cameraPosition.Value.Z;
                 a.Label.Visible = dx * dx + dz * dz < 90f * 90f;
             }
-            if (a.ShotRemaining > 0f && delta > 0f)
+            if (delta > 0f && a.ShotRemaining > 0f)
             {
                 a.ShotRemaining -= delta;
-                if (a.ShotRemaining <= 0f)
-                {
-                    foreach (AnimationPlayer player in a.Players)
-                    {
-                        string? clip = NearMobTemplate.PickAnimationForPlayer(player, a.Template.AnimationName, out _);
-                        if (clip == null) continue;
-                        NearMobTemplate.ConfigureClip(player, clip, loop: true);
-                        player.Play(clip, 0.15);
-                    }
-                }
+                if (a.ShotRemaining < 0f) a.ShotRemaining = 0f;
+            }
+            // Walk/run/idle: choose the clip from the actor's real ground speed and scale it to that speed.
+            float speed = 0f;
+            if (delta > 1e-4f && a.HasLastPosition)
+            {
+                float ddx = npc.WorldX - a.LastX;
+                float ddz = npc.WorldZ - a.LastZ;
+                speed = MathF.Sqrt(ddx * ddx + ddz * ddz) / delta;
+            }
+            a.LastX = npc.WorldX;
+            a.LastZ = npc.WorldZ;
+            a.HasLastPosition = true;
+            if (a.ShotRemaining <= 0f)
+            {
+                AvatarAnimState want = speed < 0.15f ? AvatarAnimState.Idle
+                    : speed <= PlayerController.WalkSpeed + 0.2f ? AvatarAnimState.Walk
+                    : AvatarAnimState.Run;
+                float baseSpeed = want == AvatarAnimState.Walk ? PlayerController.WalkSpeed : PlayerController.RunSpeed;
+                float scale = want == AvatarAnimState.Idle
+                    ? 1f
+                    : Mathf.Clamp(speed / baseSpeed, 0.25f, 2.5f) * Mathf.Clamp(AnimationSpeedMultiplier, 0.25f, 3f);
+                SetActorState(a, want, scale);
             }
         }
         if (_target != null)

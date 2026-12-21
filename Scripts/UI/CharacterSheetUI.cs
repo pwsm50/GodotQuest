@@ -10,7 +10,7 @@ using Godot;
 namespace CampCheck.UI;
 
 /// <summary>
-/// Classic-style character sheet (C key, wired by the game): all attributes and derived stats with
+/// Classic-style character sheet (E key, wired by the game): all attributes and derived stats with
 /// modifier highlighting and source tooltips, active effects, and a rotating character doll surrounded
 /// by the 16 equipment slots. Built entirely in code so it works without theme assets.
 /// </summary>
@@ -186,7 +186,7 @@ public partial class CharacterSheetUI : CanvasLayer
 
         var close = new Button
         {
-            Text = "Close  [C]",
+            Text = "Close  [E]",
             CustomMinimumSize = new Vector2(180, 46),
             FocusMode = Control.FocusModeEnum.None,
             MouseFilter = Control.MouseFilterEnum.Stop,

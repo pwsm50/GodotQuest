@@ -91,11 +91,11 @@ public sealed class PlayerEquipmentVisuals
                 if (original is BaseMaterial3D baseMat)
                 {
                     var dup = baseMat.Duplicate() as BaseMaterial3D ?? new StandardMaterial3D();
-                    dup.AlbedoColor = new Color(
-                        Mathf.Clamp(tint.R * 1.15f, 0f, 1f),
-                        Mathf.Clamp(tint.G * 1.15f, 0f, 1f),
-                        Mathf.Clamp(tint.B * 1.15f, 0f, 1f),
-                        1f);
+                    // Keep the model's original albedo (skin and armor textures). The old dark leather
+                    // tint multiplied the whole body and made the player look like he stood in the dark.
+                    dup.Metallic = 0f;
+                    dup.Roughness = 0.95f;
+                    dup.MetallicSpecular = 0.08f;
                     mesh.SetSurfaceOverrideMaterial(s, dup);
                 }
             }

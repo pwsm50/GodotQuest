@@ -33,6 +33,8 @@ public partial class PlayerController : CharacterBody3D
 
     public const float TurnAnimationSeconds = 0.22f;
     public const float TurnRateRadiansPerSecond = 2.8f;
+    /// <summary>Base multiplier for walk/run clip playback; the options slider changes it at runtime.</summary>
+    public const float DefaultAnimationSpeedMultiplier = 1.15f;
     /// <summary>Fall animation only shows after dropping this far below the airborne apex (a 1.2 m jump stays in Jump).</summary>
     public const float FallAnimationDropMeters = 2.0f;
 
@@ -84,6 +86,9 @@ public partial class PlayerController : CharacterBody3D
     private float _lastPlanarSpeed;
 
     public float FacingYaw { get; private set; }
+    /// <summary>Options slider value: scales walk/run animation speed (movement-speed scaling is applied on top).</summary>
+    public float AnimationSpeedMultiplier { get; set; } = DefaultAnimationSpeedMultiplier;
+    public float CurrentAnimationSpeedScale => _currentSpeedScale;
     public float VisualHeightMeters => _visualHeight;
     public float ModelScale => _modelScale;
     public float CapsuleHeightMeters => _capsuleHeightMeters;
@@ -337,7 +342,12 @@ public partial class PlayerController : CharacterBody3D
             // Classic controls: W/S move along the character's facing; A/D turn; Ctrl+A/D strafe.
             if (MathF.Abs(turnInput) > 0.01f)
             {
-                FacingYaw += turnInput * TurnRateRadiansPerSecond * dt;
+                float deltaYaw = turnInput * TurnRateRadiansPerSecond * dt;
+                FacingYaw += deltaYaw;
+                // A/D turn the camera with the character unless left mouse is held: then the camera
+                // stays where it is and only the character turns.
+                if (!Input.IsMouseButtonPressed(MouseButton.Left) && _camera.IsFollowingPlayer)
+                    _camera.AddYaw(deltaYaw);
                 _modelRoot.Rotation = new Vector3(0f, FacingYaw + ModelFacingOffsetYaw, 0f);
             }
             // FacingYaw uses the +Z convention (forward = sin/cos); right = forward x up = (-cos, 0, sin).
@@ -611,6 +621,13 @@ public partial class PlayerController : CharacterBody3D
         float speedScale = 1f;
         string? clip = ResolveClip(want, ref speedScale);
         if (clip == null) return;
+        if (want is AvatarAnimState.Walk or AvatarAnimState.Run && planarSpeed > 0.05f)
+        {
+            // Walk/run clips play at the model's real ground speed, times the options multiplier.
+            float natural = want == AvatarAnimState.Walk ? WalkSpeed : RunSpeed;
+            float ratio = Mathf.Clamp(planarSpeed / natural, 0.35f, 2.5f);
+            speedScale *= ratio * Mathf.Clamp(AnimationSpeedMultiplier, 0.25f, 3f);
+        }
         if (want != AvatarAnimState.Idle && _clips.TryGetValue(AvatarAnimState.Idle, out string? idle) && clip == idle)
         {
             // The state has no matching clip and fell back to Idle.
@@ -626,7 +643,15 @@ public partial class PlayerController : CharacterBody3D
     private void PlayClip(string? clip, float speedScale, bool force)
     {
         if (clip == null || _animPlayers.Count == 0) return;
-        if (!force && clip == _currentClip && MathF.Abs(speedScale - _currentSpeedScale) < 0.01f) return;
+        if (!force && clip == _currentClip)
+        {
+            if (MathF.Abs(speedScale - _currentSpeedScale) < 0.005f) return;
+            // Same clip, new speed: change playback rate without restarting or re-blending the clip.
+            foreach (AnimationPlayer player in _animPlayers)
+                if (player.HasAnimation(clip)) player.SpeedScale = speedScale;
+            _currentSpeedScale = speedScale;
+            return;
+        }
         bool first = true;
         foreach (AnimationPlayer player in _animPlayers)
         {
@@ -731,6 +756,13 @@ public partial class PlayerController : CharacterBody3D
     {
         if (_dead || !InputEnabled || MathF.Abs(deltaYaw) < 1e-6f) return;
         FacingYaw += deltaYaw;
+        _modelRoot.Rotation = new Vector3(0f, FacingYaw + ModelFacingOffsetYaw, 0f);
+    }
+
+    /// <summary>Set the facing yaw directly (used by camera-aligned right-drag movement).</summary>
+    public void SetFacingYaw(float yaw)
+    {
+        FacingYaw = yaw;
         _modelRoot.Rotation = new Vector3(0f, FacingYaw + ModelFacingOffsetYaw, 0f);
     }
 

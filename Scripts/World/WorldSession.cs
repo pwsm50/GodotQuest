@@ -434,6 +434,7 @@ public sealed class WorldSession
         if (steps == 4) _tickAccum = 0;
 
         Gameplay?.Tick(dt);
+        Gameplay?.Telemetry.Sample(delta);
         Mobs.Advance(dt);
 
         if (!_warnedNoAnimation && Mobs.NearCount > 0 && Mobs.NearAnimationCount == 0)
