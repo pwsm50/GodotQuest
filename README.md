@@ -23,6 +23,7 @@ No EverQuest assets are in this repository. Assets and caches stay local and dis
 | OS for the real gate | Windows 10/11 x64 with a Vulkan-capable GPU (Forward+) |
 | Engine | **Godot 4.8 .NET** (`Godot_v4.8-stable_mono_win64.zip`) |
 | SDK | **.NET 10 SDK** (Godot 4.8 targets `net10.0`) |
+| Git | **Git for Windows** on `PATH` (used by `.\play.cmd` to get the latest code) |
 | Local EQ assets | Output of the Camp Check extractor in `%APPDATA%\CampCheck\eq-assets` (override with `CAMPCHECK_EQ_ASSETS` or `-Assets`) |
 | Cache | `%APPDATA%\CampCheck\godot-cache` (override with `CAMPCHECK_GODOT_CACHE` or `-Cache`), safe to delete any time |
 
@@ -30,7 +31,15 @@ No EverQuest assets are in this repository. Assets and caches stay local and dis
 
 ## Quick start: one script
 
-In PowerShell at the repository root:
+In PowerShell at the repository root, get the latest code from GitHub and start the game:
+
+```powershell
+.\play.cmd
+```
+
+`play.cmd` checks that the repository is on `main`, runs `git pull --ff-only origin main`, then starts `run.cmd game`. If the update or the game fails, it shows the reason and waits for a key press. Extra options go to `run.ps1`, for example `.\play.cmd -Mobs 200`.
+
+To run the benchmark gate instead:
 
 ```powershell
 .\run.cmd
@@ -40,6 +49,7 @@ No arguments needed. `run.cmd` checks .NET 10, finds your Godot 4.8 .NET `.exe` 
 
 | Command | What it does |
 | --- | --- |
+| `.\play.cmd` | Get the latest `main` from GitHub, then play the game |
 | `.\run.cmd` | Benchmark (the gate): 3440×1440, 500 mobs, vsync off, shadows on, 20 s sample, then summary |
 | `.\run.cmd game` | Play the Phase 1 slice (WASD move, Space jump, Shift walk, right-drag orbit, wheel zoom, M world map) |
 | `.\run.cmd all` | Headless self-test, then benchmark |
@@ -185,7 +195,7 @@ dotnet run --project tools/CampCheck.Converter -c Release -- --assets "$env:TEMP
 - **Camera:** `CameraRig` — interactive third-person follow (right-drag orbit, wheel zoom, physics ray keeps terrain/walls from blocking the view), the old free-pan fallback when no player is attached, or the fixed benchmark orbit.
 
 ```
-CampCheckGodot.csproj    project.godot    run.cmd    run.ps1    Scenes/{Main,Benchmark}.tscn    Shaders/mob_far.gdshader
+CampCheckGodot.csproj    project.godot    play.cmd    run.cmd    run.ps1    Scenes/{Main,Benchmark}.tscn    Shaders/mob_far.gdshader
 Scripts/App/             entry scenes, options, window setup
 Scripts/Player/          PlayerController (avatar, movement, step-up, fall rescue)
 Scripts/World/           WorldSession, ZoneCacheReader, ZoneRenderer, CameraRig, EnvironmentBuilder,
