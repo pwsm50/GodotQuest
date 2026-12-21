@@ -1,0 +1,124 @@
+using System.Globalization;
+
+namespace CampCheck;
+
+/// <summary>Runtime options passed after Godot's "--" separator (or with the Benchmark scene).</summary>
+public sealed class CmdLineOptions
+{
+    public bool Benchmark { get; set; }
+    public bool SelfTest { get; set; }
+    public bool Fullscreen { get; set; }
+    public bool NoQuit { get; set; }
+    public bool Help { get; set; }
+    public bool Shadows { get; set; } = true;
+    public bool Vsync { get; set; }
+    public bool MobsSpecified { get; set; }
+    public int Mobs { get; set; } = 500;
+    public int NearLimit { get; set; } = 16;
+    public float NearDistance { get; set; } = 85f;
+    public float Duration { get; set; } = 20f;
+    public float Warmup { get; set; } = 2.5f;
+    public float QuitDelay { get; set; } = 5f;
+    public string? Zone { get; set; }
+    public string? Cache { get; set; }
+    public string? Assets { get; set; }
+    public string? ReportPath { get; set; }
+
+    public const int DefaultMobCount = 500;
+
+    public static CmdLineOptions Parse(string[] args)
+    {
+        var o = new CmdLineOptions();
+        for (int i = 0; i < args.Length; i++)
+        {
+            string arg = args[i];
+            if (arg is "-h" or "--help" or "/?") { o.Help = true; continue; }
+            if (!arg.StartsWith("--")) throw new ArgumentException($"Unexpected argument '{arg}'. Use --help.");
+            string key = arg[2..];
+            string? inlineValue = null;
+            int eq = key.IndexOf('=');
+            if (eq >= 0) { inlineValue = key[(eq + 1)..]; key = key[..eq]; }
+            string Key() => key.ToLowerInvariant();
+
+            string? TakeValue()
+            {
+                if (inlineValue != null) return inlineValue;
+                if (i + 1 < args.Length && !args[i + 1].StartsWith("--")) return args[++i];
+                return null;
+            }
+
+            switch (Key())
+            {
+                case "benchmark": o.Benchmark = ParseOptionalBool(inlineValue, true, "--benchmark"); break;
+                case "self-test": o.SelfTest = ParseOptionalBool(inlineValue, true, "--self-test"); break;
+                case "fullscreen": o.Fullscreen = ParseOptionalBool(inlineValue, true, "--fullscreen"); break;
+                case "no-quit": o.NoQuit = ParseOptionalBool(inlineValue, true, "--no-quit"); break;
+                case "shadows": o.Shadows = ParseBool(Require("shadows", TakeValue()), "--shadows"); break;
+                case "vsync": o.Vsync = ParseBool(Require("vsync", TakeValue()), "--vsync"); break;
+                case "mobs":
+                    o.Mobs = Math.Clamp((int)ParseFloat("mobs", TakeValue()), 1, 500);
+                    o.MobsSpecified = true;
+                    break;
+                case "near": o.NearLimit = Math.Clamp((int)ParseFloat("near", TakeValue()), 0, 64); break;
+                case "near-distance": o.NearDistance = MathF.Max(1f, ParseFloat("near-distance", TakeValue())); break;
+                case "duration": o.Duration = MathF.Max(0.2f, ParseFloat("duration", TakeValue())); break;
+                case "warmup": o.Warmup = MathF.Max(0f, ParseFloat("warmup", TakeValue())); break;
+                case "quit-delay": o.QuitDelay = MathF.Max(0f, ParseFloat("quit-delay", TakeValue())); break;
+                case "zone": o.Zone = TakeValue(); break;
+                case "cache": o.Cache = TakeValue(); break;
+                case "assets": o.Assets = TakeValue(); break;
+                case "report": o.ReportPath = TakeValue(); break;
+                default: throw new ArgumentException($"Unknown option '--{key}'. Use --help.");
+            }
+        }
+        return o;
+    }
+
+    public static string Usage => """
+Camp Check - Godot Phase 0 runtime options (put these after '--' on the Godot command line)
+
+  --benchmark            Run the fixed benchmark after loading (Main scene).
+  --self-test            Load the cache headlessly, tick the simulation, validate, then quit.
+  --zone <code>          Converted zone code in the cache (default: last baked zone).
+  --cache <dir>          Local cache root (default: CAMPCHECK_GODOT_CACHE or %APPDATA%\CampCheck\godot-cache).
+  --assets <dir>         EQ asset root used to resolve the near mob glTF (default: CAMPCHECK_EQ_ASSETS or %APPDATA%\CampCheck\eq-assets).
+  --mobs <1..500>        Mob count (default 500, the top of the Phase 0 gate range).
+  --near <0..64>         Maximum skinned near mobs (default 16); all remaining mobs use the far MultiMesh LOD.
+  --near-distance <m>    Near-mob distance cap in meters (default 85).
+  --duration <s>         Benchmark sampling time after warmup (default 20).
+  --warmup <s>           Benchmark warmup before sampling (default 2.5).
+  --shadows <on|off>     Directional shadows (default on).
+  --vsync <on|off>       VSync (default off, so FPS is not capped at the display refresh rate).
+  --fullscreen           Use fullscreen instead of the 3440x1440 window.
+  --no-quit              Keep the benchmark window open after the report is written.
+  --report <file>        Extra path for the benchmark JSON report.
+  -h, --help             Show this help.
+
+Examples (arguments after -- go to the game):
+  Godot_v4.8-stable_mono_win64.exe --path . res://Scenes/Benchmark.tscn -- --mobs 500
+  Godot_v4.8-stable_mono_win64.exe --path . -- --benchmark --vsync off --shadows on
+""";
+
+    private static string Require(string key, string? value)
+        => string.IsNullOrWhiteSpace(value) ? throw new ArgumentException($"--{key} needs a value.") : value;
+
+    private static float ParseFloat(string key, string? value)
+    {
+        if (!float.TryParse(Require(key, value), NumberStyles.Float, CultureInfo.InvariantCulture, out float result) || float.IsNaN(result))
+            throw new ArgumentException($"--{key} needs a number.");
+        return result;
+    }
+
+    private static bool ParseBool(string value, string key)
+    {
+        switch (value.Trim().ToLowerInvariant())
+        {
+            case "on": case "true": case "1": case "yes": return true;
+            case "off": case "false": case "0": case "no": return false;
+            default: throw new ArgumentException($"{key} expects on or off.");
+        }
+    }
+
+    private static bool ParseOptionalBool(string? value, bool fallback, string key)
+        => string.IsNullOrWhiteSpace(value) ? fallback : ParseBool(value, key);
+}

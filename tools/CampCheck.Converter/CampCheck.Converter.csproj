@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <AssemblyName>CampCheck.Converter</AssemblyName>
+    <RootNamespace>CampCheck.Converter</RootNamespace>
+    <InvariantGlobalization>true</InvariantGlobalization>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="..\..\Shared\CacheModels.cs" Link="Shared\CacheModels.cs" />
+    <Compile Include="..\..\Shared\MapFileData.cs" Link="Shared\MapFileData.cs" />
+    <Compile Include="..\..\Shared\ZoneBinary.cs" Link="Shared\ZoneBinary.cs" />
+    <Compile Include="..\..\Shared\EqAssetsIndex.cs" Link="Shared\EqAssetsIndex.cs" />
+  </ItemGroup>
+</Project>

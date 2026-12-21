@@ -1,0 +1,267 @@
+using System.Diagnostics;
+using System.Globalization;
+using CampCheck.Shared;
+using CampCheck.UI;
+using CampCheck.World;
+using Godot;
+
+namespace CampCheck;
+
+/// <summary>
+/// Builds and owns the runtime world: baked zone meshes, collision, sky/sun, camera, mobs, HUD and map.
+/// BuildAsync is the only place that touches disk or creates GPU resources during load.
+/// </summary>
+public sealed class WorldSession
+{
+    public const float Lod1StartMeters = 130f;
+    public const float Lod2StartMeters = 360f;
+    public const float FarClipMeters = 1800f;
+    private const float TickStep = 1f / 30f;
+
+    public ZoneCacheMeta Meta { get; private set; } = null!;
+    public MapFileData Map { get; private set; } = null!;
+    public ImageTexture MapTexture { get; private set; } = null!;
+    public ZoneRenderer Zone { get; private set; } = null!;
+    public CameraRig CameraRig { get; private set; } = null!;
+    public MobManager Mobs { get; private set; } = null!;
+    public Hud Hud { get; private set; } = null!;
+    public MobSimulation Simulation { get; private set; } = null!;
+    public Node3D WorldRoot { get; private set; } = null!;
+    public DirectionalLight3D Sun { get; private set; } = null!;
+    public ConcavePolygonShape3D? CollisionShape { get; private set; }
+    public int CollisionFaceCount { get; private set; }
+    public int TextureCount { get; private set; }
+    public int TextureFallbackCount { get; private set; }
+    public string ZoneCode { get; private set; } = "";
+    public string CacheRoot { get; private set; } = "";
+    public string AssetsRoot { get; private set; } = "";
+    public double LoadSeconds { get; private set; }
+    public double LoadWorkSeconds { get; private set; }
+    public double CacheReadMs { get; private set; }
+    public double MeshBuildMs { get; private set; }
+    public double NearMobLoadMs { get; private set; }
+    public bool NearMobFromSceneCache { get; private set; }
+
+    public BenchmarkRunner? Benchmark { get; set; }
+
+    private double _tickAccum;
+    private bool _warnedNoAnimation;
+
+    private static async Task NextFrame(Node host)
+    {
+        await host.ToSignal(host.GetTree(), SceneTree.SignalName.ProcessFrame);
+    }
+
+    private static async Task WaitPostDraw(Node host)
+    {
+        await host.ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
+    }
+
+    private static async Task WaitTimeout(Node host, double seconds)
+    {
+        await host.ToSignal(host.GetTree().CreateTimer(seconds), SceneTreeTimer.SignalName.Timeout);
+    }
+
+    public static async Task<WorldSession> BuildAsync(CampCheckApp host, CmdLineOptions opts, bool benchmarkMode, LoadingScreen? loading)
+    {
+        double engineTimeAtEntry = Time.GetTicksMsec() / 1000.0;
+        var total = Stopwatch.StartNew();
+        string cacheRoot = EqAssetsIndex.ResolveCacheRoot(opts.Cache);
+        string assetsRoot = EqAssetsIndex.ResolveAssetsRoot(opts.Assets);
+        loading?.SetStatus("Resolving converted zone...", 0.05, $"Cache: {cacheRoot}");
+        await NextFrame(host);
+
+        string? zoneCode = CacheLayout.ResolveZoneCode(cacheRoot, opts.Zone);
+        if (zoneCode == null)
+        {
+            List<string> zones = CacheLayout.ListConvertedZones(cacheRoot);
+            string message = zones.Count > 1
+                ? $"Several zones are converted ({string.Join(", ", zones)}). Pass --zone <code>."
+                : "No converted zone found in the cache. Run tools/CampCheck.Converter first (see README.md).";
+            throw new InvalidOperationException(message);
+        }
+        ZoneCacheMeta meta = ZoneCacheReader.LoadMeta(cacheRoot, zoneCode);
+        string zoneDir = ZoneCacheReader.ZoneDir(cacheRoot, zoneCode);
+        loading?.SetStatus($"Reading cache for {meta.ZoneName}...", 0.16, $"{meta.Cells.Count} cells, {meta.Stats.SourceTriangles:N0} source triangles");
+        await NextFrame(host);
+
+        var cacheRead = Stopwatch.StartNew();
+        Task<byte[][]> cellTask = Task.Run(() => ZoneCacheReader.ReadCellFiles(zoneDir, meta));
+        Task<MapFileData> mapTask = Task.Run(() => ZoneCacheReader.LoadMap(zoneDir, meta));
+        Task<float[]> collisionTask = Task.Run(() => ZoneCacheReader.LoadCollision(zoneDir, meta));
+        Task<byte[]> mobFarTask = Task.Run(() => ZoneCacheReader.LoadMobFarBytes(zoneDir, meta.Mob));
+        Task<ImageLoadResult> imagesTask = Task.Run(() => TextureFactory.LoadImages(TextureFactory.BuildJobs(meta, zoneDir)));
+
+        // glTF/near-scene loading uses Godot APIs, so it runs on the main thread while the worker reads run.
+        var nearWatch = Stopwatch.StartNew();
+        NearMobTemplate template = NearMobTemplate.Load(meta.Mob, assetsRoot, msg => GD.Print("Camp Check: " + msg));
+        double nearMobMs = nearWatch.Elapsed.TotalMilliseconds;
+
+        await Task.WhenAll(cellTask, mapTask, collisionTask, mobFarTask, imagesTask);
+        byte[][] cellBytes = await cellTask;
+        MapFileData map = await mapTask;
+        float[] collisionFloats = await collisionTask;
+        byte[] mobFarBytes = await mobFarTask;
+        ImageLoadResult imageResult = await imagesTask;
+        double cacheReadMs = cacheRead.Elapsed.TotalMilliseconds;
+
+        if (imageResult.Failed > 0)
+            GD.PushWarning($"Camp Check: {imageResult.Failed} texture(s) missing or unreadable; using fallback colors. {string.Join(" | ", imageResult.Errors.Take(4))}");
+
+        loading?.SetStatus("Uploading textures and materials...", 0.5, $"{imageResult.Images.Count} textures, {meta.Materials.Count} zone materials");
+        await NextFrame(host);
+
+        Dictionary<string, Texture2D> textures = TextureFactory.CreateTextures(imageResult.Images);
+        int maxMaterialId = -1;
+        foreach (MaterialMeta m in meta.Materials) maxMaterialId = Math.Max(maxMaterialId, m.Id);
+        var zoneMaterials = new Material[Math.Max(maxMaterialId + 1, meta.Materials.Count)];
+        foreach (MaterialMeta m in meta.Materials)
+        {
+            textures.TryGetValue(TextureFactory.KeyFor(m), out Texture2D? tex);
+            zoneMaterials[m.Id] = TextureFactory.CreateMaterial(m, tex);
+        }
+
+        ImageTexture white = TextureFactory.CreateWhiteTexture();
+        var farMaterials = new Material[meta.Mob.Materials.Count];
+        for (int i = 0; i < meta.Mob.Materials.Count; i++)
+        {
+            MaterialMeta m = meta.Mob.Materials[i];
+            textures.TryGetValue(TextureFactory.KeyFor(m), out Texture2D? tex);
+            farMaterials[i] = TextureFactory.CreateFarMobMaterial(m, tex, white);
+        }
+
+        loading?.SetStatus("Building zone meshes and far-mob LOD...", 0.66, $"{meta.Cells.Count} cells, 3 LOD tiers, {meta.Mob.Materials.Count} mob material(s)");
+        await NextFrame(host);
+
+        var meshWatch = Stopwatch.StartNew();
+        Task<List<CellRenderData>> meshTask = Task.Run(() => ZoneCacheReader.BuildCellMeshes(cellBytes, meta, zoneMaterials));
+        Task<ArrayMesh?> farMeshTask = Task.Run(() => ZoneCacheReader.BuildMobFarMesh(mobFarBytes, farMaterials));
+        List<CellRenderData> cellMeshes = await meshTask;
+        ArrayMesh? farMesh = await farMeshTask;
+        double meshBuildMs = meshWatch.Elapsed.TotalMilliseconds;
+        if (farMesh == null) throw new InvalidDataException("Baked far-mob buffer produced no mesh surfaces.");
+
+        loading?.SetStatus("Creating collision, map and animated mobs...", 0.84, $"{map.Width}×{map.Height} map, {collisionFloats.Length / 9:N0} collision triangles");
+        await NextFrame(host);
+
+        var session = new WorldSession
+        {
+            Meta = meta,
+            Map = map,
+            ZoneCode = zoneCode,
+            CacheRoot = cacheRoot,
+            AssetsRoot = assetsRoot,
+            CacheReadMs = cacheReadMs,
+            MeshBuildMs = meshBuildMs,
+            NearMobLoadMs = nearMobMs,
+            NearMobFromSceneCache = template.LoadedFromSceneCache,
+            TextureCount = imageResult.Images.Count,
+            TextureFallbackCount = imageResult.Failed,
+        };
+
+        session.MapTexture = TextureFactory.CreateMapTexture(map);
+        session.WorldRoot = new Node3D { Name = "World" };
+        host.AddChild(session.WorldRoot);
+
+        (_, session.Sun) = EnvironmentBuilder.Build(session.WorldRoot, opts.Shadows);
+
+        session.Zone = new ZoneRenderer { Name = "Zone" };
+        session.WorldRoot.AddChild(session.Zone);
+        session.Zone.Build(cellMeshes, Lod1StartMeters, Lod2StartMeters, FarClipMeters);
+
+        session.BuildCollision(collisionFloats);
+
+        Vector3 focus = new(meta.Focus.X, meta.Focus.Y, meta.Focus.Z);
+        session.CameraRig = new CameraRig(map, focus, benchmarkMode);
+        session.WorldRoot.AddChild(session.CameraRig);
+
+        session.Simulation = new MobSimulation(opts.Mobs, new System.Numerics.Vector3(focus.X, 0f, focus.Z), focus.Y, map);
+        session.Mobs = new MobManager(session.Simulation, opts, session.CameraRig, meta, farMesh, template);
+        session.WorldRoot.AddChild(session.Mobs);
+
+        session.Hud = new Hud(meta, map, session.MapTexture, session.Simulation, opts, benchmarkMode, 0);
+        host.AddChild(session.Hud);
+        session.Hud.SetMobManager(session.Mobs);
+
+        // Let the first frame (including UI layout and first draw) complete before stopping the load timer.
+        await NextFrame(host);
+        if (!DisplayServer.GetName().Equals("headless", StringComparison.OrdinalIgnoreCase))
+        {
+            await Task.WhenAny(WaitPostDraw(host), WaitTimeout(host, 2.0));
+        }
+        else
+        {
+            await NextFrame(host);
+        }
+
+        total.Stop();
+        session.LoadWorkSeconds = total.Elapsed.TotalSeconds;
+        // Gate metric: engine start to fully ready rendered scene (engine init + load + first presented frame).
+        double sinceEngineStart = Math.Max(engineTimeAtEntry, Time.GetTicksMsec() / 1000.0);
+        session.LoadSeconds = Math.Max(total.Elapsed.TotalSeconds, sinceEngineStart);
+        session.Hud.SetLoadSeconds(session.LoadSeconds);
+        loading?.SetStatus("Ready", 1.0, $"Loaded in {session.LoadSeconds:0.00} s");
+        GD.Print($"CAMP_CHECK_LOAD_OK zone={zoneCode} cells={session.Zone.CellCount} lodNodes={session.Zone.LodNodeCount} " +
+                 $"mobs={session.Mobs.TotalMobs} near={session.Mobs.NearCount} far={session.Mobs.FarCount} " +
+                 $"load={session.LoadSeconds.ToString("0.000", CultureInfo.InvariantCulture)}s " +
+                 $"loadWork={session.LoadWorkSeconds.ToString("0.000", CultureInfo.InvariantCulture)}s " +
+                 $"cacheRead={cacheReadMs:0}ms meshBuild={meshBuildMs:0}ms nearMob={nearMobMs:0}ms " +
+                 $"textures={session.TextureCount} fallback={session.TextureFallbackCount} nearCache={session.NearMobFromSceneCache}");
+        return session;
+    }
+
+    private void BuildCollision(float[] collisionFloats)
+    {
+        if (collisionFloats.Length < 9)
+        {
+            CollisionFaceCount = 0;
+            return;
+        }
+        int vectorCount = collisionFloats.Length / 3;
+        var faces = new Vector3[vectorCount];
+        for (int i = 0; i < vectorCount; i++)
+            faces[i] = new Vector3(collisionFloats[i * 3], collisionFloats[i * 3 + 1], collisionFloats[i * 3 + 2]);
+        CollisionShape = new ConcavePolygonShape3D { BackfaceCollision = true };
+        CollisionShape.SetFaces(faces);
+        CollisionFaceCount = faces.Length / 3;
+
+        var body = new StaticBody3D { Name = "ZoneCollision", CollisionLayer = 1, CollisionMask = 1 };
+        var shapeNode = new CollisionShape3D { Name = "CollisionShape", Shape = CollisionShape };
+        body.AddChild(shapeNode);
+        WorldRoot.AddChild(body);
+    }
+
+    /// <summary>Called every frame by CampCheckApp._Process.</summary>
+    public void Process(double delta)
+    {
+        float dt = (float)Math.Min(delta, 0.1);
+        _tickAccum += dt;
+        int steps = 0;
+        while (_tickAccum >= TickStep && steps < 4)
+        {
+            Simulation.Tick(TickStep);
+            _tickAccum -= TickStep;
+            steps++;
+        }
+        if (steps == 4) _tickAccum = 0;
+
+        Mobs.Advance(dt);
+
+        if (!_warnedNoAnimation && Mobs.NearCount > 0 && Mobs.NearAnimationCount == 0)
+        {
+            _warnedNoAnimation = true;
+            GD.PushWarning("Camp Check: near mobs spawned without an AnimationPlayer; the converted mob glTF has no animation.");
+        }
+
+        int draws = (int)Performance.GetMonitor(Performance.Monitor.RenderTotalDrawCallsInFrame);
+        int primitives = (int)Performance.GetMonitor(Performance.Monitor.RenderTotalPrimitivesInFrame);
+        double fps = Engine.GetFramesPerSecond();
+        Hud.SetLive(fps, Mobs.NearCount, Mobs.FarCount, draws, primitives,
+            CameraRig.Camera.GlobalPosition, CameraRig.Yaw, CameraRig.Target);
+    }
+
+    public void HandleInput(InputEvent @event)
+    {
+        // Per-frame camera input is polled by CameraRig; HUD toggles are handled in Hud._UnhandledInput.
+    }
+}

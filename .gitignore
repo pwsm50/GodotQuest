@@ -1,0 +1,19 @@
+# Godot generated files
+.godot/
+.mono/
+*.translation
+
+# .NET build output
+bin/
+obj/
+*.user
+*.suo
+
+# Local cache and reports (no EQ assets are ever committed)
+Cache/
+BenchmarkResults/
+*.log
+
+# OS files
+.DS_Store
+Thumbs.db

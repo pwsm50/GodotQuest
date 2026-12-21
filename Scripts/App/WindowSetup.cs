@@ -1,0 +1,42 @@
+using Godot;
+
+namespace CampCheck;
+
+public static class WindowSetup
+{
+    public const int TargetWidth = 3440;
+    public const int TargetHeight = 1440;
+
+    public static void Apply(CmdLineOptions opts, bool benchmark)
+    {
+        if (DisplayServer.GetName().Equals("headless", StringComparison.OrdinalIgnoreCase)) return;
+
+        try
+        {
+            if (opts.Fullscreen)
+            {
+                DisplayServer.WindowSetMode(DisplayServer.WindowMode.Fullscreen);
+            }
+            else
+            {
+                DisplayServer.WindowSetMode(DisplayServer.WindowMode.Windowed);
+                if (benchmark)
+                {
+                    // Borderless 3440x1440 avoids title-bar/client-area mismatch on a 3440x1440 monitor.
+                    DisplayServer.WindowSetFlag(DisplayServer.WindowFlags.Borderless, true);
+                }
+                DisplayServer.WindowSetSize(new Vector2I(TargetWidth, TargetHeight));
+                Vector2I screenSize = DisplayServer.ScreenGetSize();
+                Vector2I screenPos = DisplayServer.ScreenGetPosition();
+                DisplayServer.WindowSetPosition(screenPos + new Vector2I(
+                    Math.Max(0, (screenSize.X - TargetWidth) / 2),
+                    Math.Max(0, (screenSize.Y - TargetHeight) / 2)));
+            }
+            DisplayServer.WindowSetVsyncMode(opts.Vsync ? DisplayServer.VSyncMode.Enabled : DisplayServer.VSyncMode.Disabled);
+        }
+        catch (Exception ex)
+        {
+            GD.PushWarning("Window setup warning: " + ex.Message);
+        }
+    }
+}

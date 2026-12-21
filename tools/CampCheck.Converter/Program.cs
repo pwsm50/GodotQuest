@@ -1,0 +1,316 @@
+using System.Diagnostics;
+using System.Globalization;
+using System.Text.Json;
+using CampCheck.Shared;
+
+namespace CampCheck.Converter;
+
+internal sealed class ConvertOptions
+{
+    public string? Zone { get; set; }
+    public string? Mob { get; set; }
+    public string? Assets { get; set; }
+    public string? Cache { get; set; }
+    public float CellSize { get; set; } = 64f;
+    public float? Scale { get; set; }
+    public int MaxTexture { get; set; } = 1024;
+    public bool List { get; set; }
+    public bool Help { get; set; }
+    public bool Verbose { get; set; }
+}
+
+internal static class Program
+{
+    private static int Main(string[] args)
+    {
+        try
+        {
+            ConvertOptions opts = ParseArgs(args);
+            if (opts.Help) { PrintHelp(); return 0; }
+            return Run(opts);
+        }
+        catch (Exception ex)
+        {
+            Console.Error.WriteLine("ERROR: " + ex.Message);
+            if (args.Contains("--verbose", StringComparer.OrdinalIgnoreCase)) Console.Error.WriteLine(ex);
+            return 1;
+        }
+    }
+
+    private static int Run(ConvertOptions opts)
+    {
+        string assetsRoot = EqAssetsIndex.ResolveAssetsRoot(opts.Assets);
+        string cacheRoot = EqAssetsIndex.ResolveCacheRoot(opts.Cache);
+        Console.WriteLine("Camp Check Godot cache converter (Phase 0)");
+        Console.WriteLine($"  assets: {assetsRoot}");
+        Console.WriteLine($"  cache:  {cacheRoot}");
+
+        EqAssetsIndex index;
+        try
+        {
+            index = EqAssetsIndex.Load(assetsRoot);
+        }
+        catch (Exception ex)
+        {
+            Console.Error.WriteLine("ERROR: " + ex.Message);
+            Console.Error.WriteLine("Point the converter at your local EQ asset folder with --assets <dir> or CAMPCHECK_EQ_ASSETS.");
+            Console.Error.WriteLine("This folder is written by the Camp Check EQ extractor. No EQ assets ship in this repo.");
+            return 1;
+        }
+
+        if (opts.List)
+        {
+            PrintList(index);
+            return 0;
+        }
+        if (index.Zones.Count == 0)
+        {
+            Console.Error.WriteLine("ERROR: manifest.json has no zones.");
+            Console.Error.WriteLine($"Looked in {assetsRoot} (and world/world-manifest.json).");
+            Console.Error.WriteLine("Run your EQ zone/world extractor first so manifest.json has a 'zones' entry with a glTF file.");
+            return 1;
+        }
+
+        EqZoneRef zone = SelectZone(index, opts.Zone);
+        EqMobRef mob = SelectMob(index, opts.Mob);
+        float unitScale = ResolveUnitScale(index, opts.Scale, opts.Verbose);
+        string zoneCode = EqAssetsIndex.CleanKey(zone.Code);
+        string zoneDir = CacheLayout.ZoneDirectory(cacheRoot, zoneCode);
+
+        Console.WriteLine($"  zone: {zoneCode} ({zone.Name}, {zone.Era})");
+        Console.WriteLine($"  mob:  {mob.Code} ({mob.Name})  [override with --mob <code>]");
+        Console.WriteLine($"  unit scale: {unitScale:0.0000} m per EQ unit");
+
+        // The cache is disposable. Rebuild the zone folder from scratch so stale cells never survive a re-bake.
+        if (Directory.Exists(zoneDir)) Directory.Delete(zoneDir, true);
+        Directory.CreateDirectory(zoneDir);
+        Directory.CreateDirectory(cacheRoot);
+
+        var stopwatch = Stopwatch.StartNew();
+        var textures = new TextureBaker(zoneDir, opts.MaxTexture);
+        var zoneMaterials = new MaterialRegistry(textures);
+        var mobMaterials = new MaterialRegistry(textures);
+
+        void Log(string message) => Console.WriteLine(message);
+
+        var mobBake = MobBaker.Bake(mob, zoneDir, assetsRoot, unitScale, mobMaterials, Log);
+        ZoneBakeResult zoneBake = ZoneBaker.Bake(zone, zoneCode, zoneDir, unitScale, opts.CellSize, opts.MaxTexture, zoneMaterials, Log);
+
+        ZoneCacheMeta meta = zoneBake.Meta;
+        meta.Mob = mobBake.meta;
+        meta.Mob.Materials = mobMaterials.Materials;
+        meta.SourceStamp = BuildSourceStamp(zone, mob, assetsRoot);
+        meta.Stats.TexturesDecoded = textures.DecodedCount;
+        meta.Stats.TexturesReused = textures.ReusedCount;
+        meta.Stats.TexturesFallback = textures.FallbackCount;
+        meta.Stats.BakeMs = stopwatch.ElapsedMilliseconds;
+
+        var jsonOptions = new JsonSerializerOptions
+        {
+            WriteIndented = true,
+            PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
+        };
+        File.WriteAllText(CacheLayout.ZoneMetaPath(cacheRoot, zoneCode), JsonSerializer.Serialize(meta, jsonOptions));
+        File.WriteAllText(Path.Combine(cacheRoot, CacheFormat.LastZoneFileName), zoneCode + "\n");
+
+        foreach (string warning in textures.Warnings) Console.WriteLine("  texture warning: " + warning);
+        foreach (string warning in zoneBake.Warnings) Console.WriteLine("  zone warning: " + warning);
+
+        long dirBytes = 0;
+        foreach (string file in Directory.EnumerateFiles(zoneDir, "*", SearchOption.AllDirectories))
+            dirBytes += new FileInfo(file).Length;
+
+        Console.WriteLine();
+        Console.WriteLine($"Baked '{zoneCode}' in {stopwatch.Elapsed.TotalSeconds:0.00} s  ({dirBytes / (1024.0 * 1024.0):0.0} MB cache)");
+        Console.WriteLine($"  textures: {textures.DecodedCount} decoded, {textures.FallbackCount} fallback");
+        Console.WriteLine($"  cache metadata: {CacheLayout.ZoneMetaPath(cacheRoot, zoneCode)}");
+        Console.WriteLine($"  mob heights: raw {meta.Mob.MinYSourceUnits:0.00}..{meta.Mob.MaxYSourceUnits:0.00} -> {meta.Mob.HeightMeters:0.00} m");
+        Console.WriteLine();
+        Console.WriteLine("Next: run the Godot project (Scenes/Main.tscn) or the benchmark (Scenes/Benchmark.tscn).");
+        Console.WriteLine("Runtime-only benchmark settings or zone selection can be passed after '--' on the Godot command line.");
+        return 0;
+    }
+
+    private static EqZoneRef SelectZone(EqAssetsIndex index, string? requested)
+    {
+        if (!string.IsNullOrWhiteSpace(requested) && !requested.Equals("auto", StringComparison.OrdinalIgnoreCase) &&
+            !requested.Equals("ask", StringComparison.OrdinalIgnoreCase))
+        {
+            string code = EqAssetsIndex.CleanKey(requested);
+            if (index.Zones.TryGetValue(code, out EqZoneRef? found)) return found;
+            throw new InvalidOperationException($"Zone '{requested}' is not in manifest.json. Available: {string.Join(", ", index.Zones.Keys)}");
+        }
+
+        if (index.Zones.Count == 1) return index.Zones.Values.First();
+        if (string.Equals(requested, "auto", StringComparison.OrdinalIgnoreCase))
+        {
+            Console.WriteLine("  --zone auto selected the first sorted zone; use --zone <code> to pick another.");
+            return index.Zones.Values.First();
+        }
+
+        if (Console.IsInputRedirected)
+            throw new InvalidOperationException($"manifest.json lists {index.Zones.Count} zones. Pass --zone <code>. Available: {string.Join(", ", index.Zones.Keys)}");
+
+        Console.WriteLine();
+        Console.WriteLine("Zones in your local EQ assets:");
+        var zones = index.Zones.Values.ToList();
+        for (int i = 0; i < zones.Count; i++)
+            Console.WriteLine($"  {i + 1,3}. {zones[i].Code,-16} {zones[i].Name}");
+        while (true)
+        {
+            Console.Write($"Select a zone [1-{zones.Count}] (default 1): ");
+            string? line = Console.ReadLine();
+            if (string.IsNullOrWhiteSpace(line)) return zones[0];
+            if (int.TryParse(line.Trim(), out int choice) && choice >= 1 && choice <= zones.Count) return zones[choice - 1];
+            EqZoneRef? byCode = zones.FirstOrDefault(z => z.Code.Equals(line.Trim(), StringComparison.OrdinalIgnoreCase));
+            if (byCode != null) return byCode;
+            Console.WriteLine("Not a valid choice.");
+        }
+    }
+
+    private static EqMobRef SelectMob(EqAssetsIndex index, string? requested)
+    {
+        if (!string.IsNullOrWhiteSpace(requested) && !requested.Equals("auto", StringComparison.OrdinalIgnoreCase))
+        {
+            string code = EqAssetsIndex.CleanKey(requested);
+            if (index.Races.TryGetValue(code, out EqMobRef? race)) return race;
+            if (index.Mobs.TryGetValue(code, out EqMobRef? mob)) return mob;
+            var sample = index.Mobs.Keys.Take(16).ToList();
+            string raceList = string.Join(", ", index.Races.Keys.Take(8));
+            throw new InvalidOperationException($"Mob '{requested}' is not in manifest.json. Available mobs (first {sample.Count}): {string.Join(", ", sample)}; races: {raceList}");
+        }
+
+        if (index.Races.TryGetValue("hum", out EqMobRef? human)) return human;
+        if (index.Mobs.TryGetValue("hum", out EqMobRef? humanMob)) return humanMob;
+        if (index.Mobs.Count > 0) return index.Mobs.Values.First();
+        if (index.Races.Count > 0) return index.Races.Values.First();
+        throw new InvalidOperationException("manifest.json has no mob or race models. Run the EQ extractor so 'mobs' or 'races.hum' exists.");
+    }
+
+    private static float ResolveUnitScale(EqAssetsIndex index, float? overrideScale, bool verbose)
+    {
+        if (overrideScale.HasValue)
+        {
+            if (overrideScale.Value <= 0f || float.IsNaN(overrideScale.Value)) throw new ArgumentException("--scale must be positive.");
+            return overrideScale.Value;
+        }
+        if (index.Races.TryGetValue("hum", out EqMobRef? hum) && File.Exists(hum.FileFull))
+        {
+            try
+            {
+                GltfContent content = GltfReader.Read(hum.FileFull);
+                if (content.Bounds.HasGeometry)
+                {
+                    float height = content.Bounds.MaxY - content.Bounds.MinY;
+                    if (height > 1e-3f)
+                    {
+                        float scale = 1.8f / height;
+                        if (verbose) Console.WriteLine($"  human model raw height: {height:0.000} units -> 1.8 m");
+                        return scale;
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"  warning: could not read human height from {hum.FileFull}: {ex.Message}; using 0.3 m/unit");
+            }
+        }
+        Console.WriteLine("  warning: no readable 'hum' race model; using fallback scale 0.3 m per EQ unit (override with --scale)");
+        return 0.3f;
+    }
+
+    private static string BuildSourceStamp(EqZoneRef zone, EqMobRef mob, string assetsRoot)
+    {
+        string manifest = Path.Combine(assetsRoot, "manifest.json");
+        string world = Path.Combine(assetsRoot, "world", "world-manifest.json");
+        var parts = new List<string>();
+        foreach (string path in new[] { zone.FileFull, zone.CollisionFull ?? "", mob.FileFull, manifest, world })
+        {
+            if (string.IsNullOrEmpty(path) || !File.Exists(path)) { parts.Add("-"); continue; }
+            var fi = new FileInfo(path);
+            parts.Add($"{fi.Length}:{fi.LastWriteTimeUtc.Ticks}");
+        }
+        return string.Join("|", parts);
+    }
+
+    private static void PrintList(EqAssetsIndex index)
+    {
+        Console.WriteLine();
+        Console.WriteLine($"Zones ({index.Zones.Count}):");
+        foreach (var z in index.Zones.Values) Console.WriteLine($"  {z.Code,-16} {z.Name}  [{z.Era}]  {Path.GetFileName(z.FileFull)}");
+        Console.WriteLine($"Mobs ({index.Mobs.Count}):");
+        foreach (var m in index.Mobs.Values.Take(40)) Console.WriteLine($"  {m.Code,-16} {m.Name}");
+        if (index.Mobs.Count > 40) Console.WriteLine($"  ... and {index.Mobs.Count - 40} more");
+        Console.WriteLine($"Races ({index.Races.Count}): {string.Join(", ", index.Races.Keys)}");
+    }
+
+    private static ConvertOptions ParseArgs(string[] args)
+    {
+        var opts = new ConvertOptions();
+        for (int i = 0; i < args.Length; i++)
+        {
+            string arg = args[i];
+            if (arg is "-h" or "--help" or "/?") { opts.Help = true; continue; }
+            if (arg == "--list") { opts.List = true; continue; }
+            if (arg == "--verbose") { opts.Verbose = true; continue; }
+            if (!arg.StartsWith("--")) throw new ArgumentException($"Unexpected argument '{arg}'. Use --help.");
+            string key = arg[2..];
+            string? value = null;
+            int eq = key.IndexOf('=');
+            if (eq >= 0) { value = key[(eq + 1)..]; key = key[..eq]; }
+            else if (i + 1 < args.Length && !args[i + 1].StartsWith("--")) value = args[++i];
+
+            switch (key.ToLowerInvariant())
+            {
+                case "zone": opts.Zone = value; break;
+                case "mob": opts.Mob = value; break;
+                case "assets": opts.Assets = Require(key, value); break;
+                case "cache": opts.Cache = Require(key, value); break;
+                case "cell-size": opts.CellSize = ParsePositiveFloat(key, value); break;
+                case "scale": opts.Scale = ParsePositiveFloat(key, value); break;
+                case "max-texture": opts.MaxTexture = (int)ParsePositiveFloat(key, value); break;
+                default: throw new ArgumentException($"Unknown option '--{key}'. Use --help.");
+            }
+        }
+        return opts;
+    }
+
+    private static string Require(string key, string? value)
+        => string.IsNullOrWhiteSpace(value) ? throw new ArgumentException($"--{key} needs a value.") : value;
+
+    private static float ParsePositiveFloat(string key, string? value)
+    {
+        if (!float.TryParse(Require(key, value), NumberStyles.Float, CultureInfo.InvariantCulture, out float result) || result <= 0f)
+            throw new ArgumentException($"--{key} must be a positive number.");
+        return result;
+    }
+
+    private static void PrintHelp()
+    {
+        Console.WriteLine("""
+Camp Check Godot cache converter (Phase 0)
+
+Usage:
+  dotnet run --project tools/CampCheck.Converter -c Release -- [options]
+
+Options:
+  --zone <code|auto>     Zone key from manifest.json. If omitted, prompts when several zones exist.
+  --mob <code|auto>      Mob/race model key. Default auto: 'hum' race, else first mob.
+  --assets <dir>         EQ asset folder (default: CAMPCHECK_EQ_ASSETS, else %APPDATA%\CampCheck\eq-assets).
+  --cache <dir>          Local cache folder (default: CAMPCHECK_GODOT_CACHE, else %APPDATA%\CampCheck\godot-cache).
+  --cell-size <m>        Zone cell size in meters (default 64).
+  --scale <m/unit>       Override meters per EQ unit. Default: 1.8 m / human bind-pose height.
+  --max-texture <px>     Downscale textures above this size (default 1024).
+  --list                 List zones, mobs and races in the local assets.
+  --verbose              Show extra diagnostics on errors.
+  -h, --help             Show this help.
+
+Examples:
+  dotnet run --project tools/CampCheck.Converter -c Release -- --list
+  dotnet run --project tools/CampCheck.Converter -c Release -- --zone eastcommons --mob orc
+  dotnet run --project tools/CampCheck.Converter -c Release -- --zone auto --mob auto
+
+The cache is disposable and local. No EverQuest assets are stored in git.
+""");
+    }
+}

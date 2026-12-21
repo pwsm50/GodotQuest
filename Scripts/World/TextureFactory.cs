@@ -1,0 +1,233 @@
+using System.Collections.Concurrent;
+using CampCheck.Shared;
+using Godot;
+
+namespace CampCheck.World;
+
+public sealed class TextureJob
+{
+    public string Key { get; init; } = "";
+    public string? RawFileFull { get; init; }
+    public int Width { get; init; }
+    public int Height { get; init; }
+    public string? OriginalPath { get; init; }
+}
+
+public sealed class ImageLoadResult
+{
+    public Dictionary<string, Image> Images { get; } = new();
+    public int Failed;
+    public List<string> Errors { get; } = new();
+}
+
+/// <summary>Loads cached raw textures (or Godot PNG fallbacks) on worker threads and creates materials on the main thread.</summary>
+public static class TextureFactory
+{
+    private static readonly Color[] FallbackPalette =
+    {
+        new(0.47f, 0.56f, 0.35f), new(0.55f, 0.50f, 0.42f), new(0.40f, 0.48f, 0.56f),
+        new(0.60f, 0.47f, 0.33f), new(0.45f, 0.42f, 0.52f), new(0.58f, 0.56f, 0.40f),
+    };
+
+    public static string KeyFor(MaterialMeta m)
+    {
+        if (!string.IsNullOrWhiteSpace(m.TextureFile)) return "raw:" + m.TextureFile;
+        if (!string.IsNullOrWhiteSpace(m.OriginalTexturePath)) return "src:" + m.OriginalTexturePath;
+        return "";
+    }
+
+    public static List<TextureJob> BuildJobs(ZoneCacheMeta meta, string zoneDir)
+    {
+        var jobs = new Dictionary<string, TextureJob>(StringComparer.Ordinal);
+        void AddMaterials(IEnumerable<MaterialMeta> materials)
+        {
+            foreach (MaterialMeta m in materials)
+            {
+                string key = KeyFor(m);
+                if (key.Length == 0 || jobs.ContainsKey(key)) continue;
+                if (!string.IsNullOrWhiteSpace(m.TextureFile))
+                {
+                    jobs[key] = new TextureJob
+                    {
+                        Key = key,
+                        RawFileFull = Path.Combine(zoneDir, m.TextureFile.Replace('/', Path.DirectorySeparatorChar)),
+                        Width = m.TexWidth,
+                        Height = m.TexHeight,
+                    };
+                }
+                else
+                {
+                    jobs[key] = new TextureJob { Key = key, OriginalPath = m.OriginalTexturePath };
+                }
+            }
+        }
+        AddMaterials(meta.Materials);
+        AddMaterials(meta.Mob.Materials);
+        return jobs.Values.ToList();
+    }
+
+    public static ImageLoadResult LoadImages(List<TextureJob> jobs)
+    {
+        var result = new ImageLoadResult();
+        var images = new ConcurrentDictionary<string, Image>();
+        var errors = new ConcurrentBag<string>();
+        int failed = 0;
+
+        Parallel.ForEach(jobs, job =>
+        {
+            try
+            {
+                Image? image = null;
+                if (job.RawFileFull != null && job.Width > 0 && job.Height > 0 && File.Exists(job.RawFileFull))
+                {
+                    byte[] bytes = File.ReadAllBytes(job.RawFileFull);
+                    if (bytes.Length == job.Width * job.Height * 4)
+                    {
+                        image = Image.CreateFromData(job.Width, job.Height, false, Image.Format.Rgba8, bytes);
+                        image.GenerateMipmaps();
+                    }
+                    else
+                    {
+                        errors.Add($"{Path.GetFileName(job.RawFileFull)}: raw size {bytes.Length}, expected {job.Width * job.Height * 4}");
+                    }
+                }
+                else if (!string.IsNullOrWhiteSpace(job.OriginalPath) && File.Exists(job.OriginalPath))
+                {
+                    image = Image.LoadFromFile(job.OriginalPath);
+                    if (image != null && !image.IsEmpty())
+                    {
+                        if (image.GetFormat() != Image.Format.Rgba8) image.Convert(Image.Format.Rgba8);
+                        image.GenerateMipmaps();
+                    }
+                    else
+                    {
+                        errors.Add($"{Path.GetFileName(job.OriginalPath)}: Godot could not decode fallback image");
+                        image = null;
+                    }
+                }
+                else
+                {
+                    errors.Add($"{job.Key}: cache/source image missing");
+                }
+
+                if (image != null && !image.IsEmpty()) images[job.Key] = image;
+                else Interlocked.Increment(ref failed);
+            }
+            catch (Exception ex)
+            {
+                errors.Add($"{job.Key}: {ex.Message}");
+                Interlocked.Increment(ref failed);
+            }
+        });
+
+        foreach (var kv in images) result.Images[kv.Key] = kv.Value;
+        result.Failed = failed;
+        result.Errors.AddRange(errors);
+        return result;
+    }
+
+    public static Dictionary<string, Texture2D> CreateTextures(Dictionary<string, Image> images)
+    {
+        var textures = new Dictionary<string, Texture2D>(StringComparer.Ordinal);
+        foreach (var kv in images)
+        {
+            var tex = ImageTexture.CreateFromImage(kv.Value);
+            textures[kv.Key] = tex;
+        }
+        return textures;
+    }
+
+    public static ImageTexture CreateMapTexture(MapFileData map)
+    {
+        var image = Image.CreateFromData(map.Width, map.Height, false, Image.Format.Rgba8, map.Rgba);
+        return ImageTexture.CreateFromImage(image);
+    }
+
+    public static StandardMaterial3D CreateMaterial(MaterialMeta m, Texture2D? texture)
+    {
+        float fr = m.BaseColorFactor.Length > 0 ? m.BaseColorFactor[0] : 1f;
+        float fg = m.BaseColorFactor.Length > 1 ? m.BaseColorFactor[1] : 1f;
+        float fb = m.BaseColorFactor.Length > 2 ? m.BaseColorFactor[2] : 1f;
+        float fa = m.BaseColorFactor.Length > 3 ? m.BaseColorFactor[3] : 1f;
+
+        var mat = new StandardMaterial3D
+        {
+            ResourceName = m.Name,
+            Roughness = 0.94f,
+            Metallic = 0f,
+            ShadingMode = BaseMaterial3D.ShadingModeEnum.PerPixel,
+        };
+
+        if (texture != null)
+        {
+            mat.AlbedoTexture = texture;
+            mat.AlbedoColor = new Color(fr, fg, fb, fa);
+            mat.TextureFilter = BaseMaterial3D.TextureFilterEnum.LinearWithMipmapsAnisotropic;
+        }
+        else
+        {
+            Color c = FallbackColor(m.Name);
+            mat.AlbedoColor = new Color(c.R * fr, c.G * fg, c.B * fb, 1f);
+        }
+
+        switch (m.AlphaMode)
+        {
+            case MaterialAlphaModes.Cutout:
+                mat.Transparency = BaseMaterial3D.TransparencyEnum.AlphaScissor;
+                mat.AlphaScissorThreshold = 0.5f;
+                break;
+            case MaterialAlphaModes.Blend:
+                mat.Transparency = BaseMaterial3D.TransparencyEnum.Alpha;
+                break;
+            default:
+                mat.Transparency = BaseMaterial3D.TransparencyEnum.Disabled;
+                break;
+        }
+        mat.CullMode = (m.DoubleSided || m.AlphaMode != MaterialAlphaModes.Opaque)
+            ? BaseMaterial3D.CullModeEnum.Disabled
+            : BaseMaterial3D.CullModeEnum.Back;
+        return mat;
+    }
+
+    public static ShaderMaterial CreateFarMobMaterial(MaterialMeta m, Texture2D? texture, ImageTexture whiteTexture)
+    {
+        Shader shader = GD.Load<Shader>("res://Shaders/mob_far.gdshader");
+        var mat = new ShaderMaterial { ResourceName = m.Name + " (far LOD)", Shader = shader };
+        float fr = m.BaseColorFactor.Length > 0 ? m.BaseColorFactor[0] : 1f;
+        float fg = m.BaseColorFactor.Length > 1 ? m.BaseColorFactor[1] : 1f;
+        float fb = m.BaseColorFactor.Length > 2 ? m.BaseColorFactor[2] : 1f;
+        Color tint;
+        if (texture != null)
+        {
+            mat.SetShaderParameter("albedo_tex", texture);
+            mat.SetShaderParameter("use_texture", 1.0f);
+            tint = new Color(fr, fg, fb);
+        }
+        else
+        {
+            mat.SetShaderParameter("albedo_tex", whiteTexture);
+            mat.SetShaderParameter("use_texture", 0.0f);
+            Color c = FallbackColor(m.Name);
+            tint = new Color(c.R * fr, c.G * fg, c.B * fb);
+        }
+        mat.SetShaderParameter("tint_color", new Vector3(tint.R, tint.G, tint.B));
+        return mat;
+    }
+
+    public static ImageTexture CreateWhiteTexture()
+    {
+        var image = Image.CreateFromData(2, 2, false, Image.Format.Rgba8, new byte[] { 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255 });
+        return ImageTexture.CreateFromImage(image);
+    }
+
+    public static Color FallbackColor(string name)
+    {
+        uint hash = 2166136261;
+        foreach (char c in name)
+        {
+            hash ^= c;
+            hash *= 16777619;
+        }
+        return FallbackPalette[hash % FallbackPalette.Length];
+    }
+}
