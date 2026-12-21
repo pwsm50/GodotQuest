@@ -39,6 +39,7 @@ public partial class EscapeMenuUI : CanvasLayer
     private VBoxContainer _graphicsTab = null!;
     private VBoxContainer _audioTab = null!;
     private VBoxContainer _gameplayTab = null!;
+    private VBoxContainer _controlsTab = null!;
     private string _activeTab = "graphics";
 
     private CheckButton _fullscreenToggle = null!;
@@ -143,11 +144,12 @@ public partial class EscapeMenuUI : CanvasLayer
     public void SelectTab(string tabId)
     {
         string id = (tabId ?? "").Trim().ToLowerInvariant();
-        if (id != "graphics" && id != "audio" && id != "gameplay") id = "graphics";
+        if (id != "graphics" && id != "audio" && id != "gameplay" && id != "controls") id = "graphics";
         _activeTab = id;
         _graphicsTab.Visible = id == "graphics";
         _audioTab.Visible = id == "audio";
         _gameplayTab.Visible = id == "gameplay";
+        _controlsTab.Visible = id == "controls";
         foreach (KeyValuePair<string, Button> pair in _tabButtons)
             StyleTab(pair.Value, string.Equals(pair.Key, id, StringComparison.OrdinalIgnoreCase));
     }
@@ -373,6 +375,7 @@ public partial class EscapeMenuUI : CanvasLayer
         tabs.AddChild(MakeTabButton("Graphics", "graphics"));
         tabs.AddChild(MakeTabButton("Audio", "audio"));
         tabs.AddChild(MakeTabButton("Gameplay", "gameplay"));
+        tabs.AddChild(MakeTabButton("Controls", "controls"));
         tabs.AddChild(UiKit.Spacer());
         box.AddChild(tabs);
 
@@ -387,11 +390,14 @@ public partial class EscapeMenuUI : CanvasLayer
         _graphicsTab = BuildGraphicsTab();
         _audioTab = BuildAudioTab();
         _gameplayTab = BuildGameplayTab();
+        _controlsTab = BuildControlsTab();
         host.AddChild(_graphicsTab);
         host.AddChild(_audioTab);
         host.AddChild(_gameplayTab);
+        host.AddChild(_controlsTab);
         _audioTab.Visible = false;
         _gameplayTab.Visible = false;
+        _controlsTab.Visible = false;
 
         _optionsStatus = UiKit.Label("Changes apply immediately and save to user://settings.cfg.", 17, UiKit.Muted, false);
         box.AddChild(_optionsStatus);
@@ -486,6 +492,46 @@ public partial class EscapeMenuUI : CanvasLayer
         var note = UiKit.Label("Gameplay options will be added here later. The tab is ready for new settings categories.", 19, UiKit.Muted, false);
         note.AutowrapMode = TextServer.AutowrapMode.WordSmart;
         tab.AddChild(note);
+        return tab;
+    }
+
+    private VBoxContainer BuildControlsTab()
+    {
+        var tab = MakeTabContent();
+        tab.AddChild(SectionTitle("CONTROLS"));
+        var grid = new GridContainer { Columns = 2, MouseFilter = Control.MouseFilterEnum.Ignore, SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
+        grid.AddThemeConstantOverride("h_separation", 32);
+        grid.AddThemeConstantOverride("v_separation", 7);
+        (string Keys, string Action)[] rows =
+        {
+            ("W / S", "Move forward / back"),
+            ("A / D", "Turn left / right"),
+            ("Ctrl + A / D", "Strafe left / right"),
+            ("Hold Left + Right mouse", "Move forward"),
+            ("Right-drag", "Turn camera and character together"),
+            ("Left-drag", "Turn only the camera"),
+            ("Mouse wheel", "Zoom the camera"),
+            ("Space", "Jump (moving jumps use the running jump)"),
+            ("Shift", "Walk"),
+            ("Tab / Click", "Select next target / select target"),
+            ("F", "Toggle auto-attack on the current target"),
+            ("H", "Talk to the targeted NPC"),
+            ("1-0, -, =", "Use ability slot"),
+            ("C", "Character sheet"),
+            ("J", "Quest journal"),
+            ("M", "World map"),
+            ("K", "UI edit mode"),
+            ("X / Z", "Sit / crouch"),
+            ("Esc", "Close window or open the Escape menu"),
+        };
+        foreach ((string keys, string action) in rows)
+        {
+            Label keyLabel = UiKit.Label(keys, 19, UiKit.Gold, false);
+            keyLabel.CustomMinimumSize = new Vector2(300, 0);
+            grid.AddChild(keyLabel);
+            grid.AddChild(UiKit.Label(action, 19, UiKit.Text, false));
+        }
+        tab.AddChild(grid);
         return tab;
     }
 

@@ -115,7 +115,7 @@ public sealed class NearMobTemplate
         if (!File.Exists(sourcePath))
             throw new FileNotFoundException($"Mob source glTF not found: {sourcePath}. Re-run the converter or point --assets at your EQ asset folder.");
 
-        string stamp = $"v2_{EqAssetsIndex.CleanKey(mob.Code)}_{mob.SourceSize}_{mob.SourceMtimeUtcTicks}" + (faceIndex > 0 ? $"_f{faceIndex}" : "");
+        string stamp = $"v3_{EqAssetsIndex.CleanKey(mob.Code)}_{mob.SourceSize}_{mob.SourceMtimeUtcTicks}" + (faceIndex > 0 ? $"_f{faceIndex}" : "");
         string userDir = "user://mob_near_cache";
         string userRel = $"{userDir}/{stamp}.scn";
         string userAbs = ProjectSettings.GlobalizePath(userRel);
@@ -261,7 +261,7 @@ public sealed class NearMobTemplate
         AvatarAnimState.Yawn => new[] { "s05" },
         AvatarAnimState.Kneel => new[] { "p05", "s20" },
         AvatarAnimState.Climb => new[] { "l07" },
-        AvatarAnimState.Jump => new[] { "l04", "l03" },
+        AvatarAnimState.Jump => new[] { "l03", "l04" },
         AvatarAnimState.Fall => new[] { "l05" },
         AvatarAnimState.InstrumentPercussion => new[] { "t01" },
         AvatarAnimState.InstrumentStrings => new[] { "t02" },

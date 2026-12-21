@@ -185,7 +185,33 @@ public static class EqGltfLoader
             error = "glTF import produced no Node3D scene: " + gltfPath;
             return null;
         }
+        ApplyMatteMaterials(node3D);
         return node3D;
+    }
+
+    /// <summary>
+    /// EQ glTF materials have no PBR roughness/metallic data, so Godot imports them with metallic = 1,
+    /// which makes skins and gear look wet and waxy. Give every surface a matte, non-metallic look.
+    /// </summary>
+    public static void ApplyMatteMaterials(Node root)
+    {
+        foreach (MeshInstance3D mesh in NearMobTemplate.FindAll<MeshInstance3D>(root))
+        {
+            if (mesh.Mesh == null) continue;
+            int surfaces = mesh.Mesh.GetSurfaceCount();
+            for (int i = 0; i < surfaces; i++)
+            {
+                Material? source = mesh.GetSurfaceOverrideMaterial(i) ?? mesh.Mesh.SurfaceGetMaterial(i);
+                if (source is ShaderMaterial) continue;
+                if (source is not BaseMaterial3D baseMat) continue;
+                if (baseMat.Duplicate() is not BaseMaterial3D matte) continue;
+                matte.Metallic = 0f;
+                matte.MetallicSpecular = 0.08f;
+                matte.Roughness = 0.96f;
+                matte.RimEnabled = false;
+                mesh.SetSurfaceOverrideMaterial(i, matte);
+            }
+        }
     }
 
     /// <summary>Returns the face-swapped texture file name (&lt;code&gt;he00FS suffix), or "" if the name is not a head texture.</summary>

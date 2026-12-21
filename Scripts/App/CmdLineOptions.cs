@@ -84,7 +84,7 @@ Camp Check - Godot runtime options (put these after '--' on the Godot command li
 Main.tscn starts at the classic main menu / character creation screen, then loads the chosen race/class
 guild hall. In game: W/S move, A/D turn, Ctrl+A/D strafe, Space jump, Shift walk, hold left+right mouse
 to move forward, right-drag turns camera + character, left-drag turns only the camera, wheel zoom. Tab / click target,
-Q or Enter auto-attack, H talk, 1-0/-/= abilities, C character sheet, J quest journal, M world map,
+Q or F auto-attack, H talk, 1-0/-/= abilities, C character sheet, J quest journal, M world map,
 K UI edit mode, X sit, Z crouch, Escape menu. Benchmark.tscn runs the Phase 0 performance gate
 (camera-only, no player).
 

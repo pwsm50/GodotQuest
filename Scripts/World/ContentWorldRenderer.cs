@@ -80,6 +80,64 @@ public partial class ContentWorldRenderer : Node3D
         Sync(0f, null);
     }
 
+    /// <summary>EQ glTF models face local +X; world yaw uses the +Z convention, so rotate by -90 degrees.</summary>
+    public const float ModelYawOffset = -MathF.PI * 0.5f;
+
+    private static readonly Dictionary<string, string[]> ActorModelAliases = new(StringComparer.OrdinalIgnoreCase)
+    {
+        ["fairy"] = new[] { "pixie", "faerie", "fae", "fairy" },
+        ["wisp"] = new[] { "will_o_wisp", "will-o-wisp", "wisp" },
+        ["gfm"] = new[] { "guard", "guardian", "gfm" },
+        ["hie"] = new[] { "him", "hie" },
+        ["elf"] = new[] { "elf", "elm" },
+        ["hum"] = new[] { "hum", "human" },
+        ["drake"] = new[] { "drake", "hatchling" },
+    };
+
+    private static EqMobRef? ResolveActorModel(EqAssetsIndex index, string code)
+    {
+        if (index.Mobs.TryGetValue(code, out EqMobRef? exactMob)) return exactMob;
+        if (index.Races.TryGetValue(code, out EqMobRef? exactRace)) return exactRace;
+        var words = new List<string> { code };
+        if (ActorModelAliases.TryGetValue(code, out string[]? alias)) words.AddRange(alias);
+        foreach (string word in words)
+        {
+            if (index.Mobs.TryGetValue(word, out EqMobRef? m)) return m;
+            if (index.Races.TryGetValue(word, out EqMobRef? r)) return r;
+        }
+        var mobs = new List<EqMobRef>();
+        var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        foreach (EqMobRef m in index.Mobs.Values)
+            if (!string.IsNullOrWhiteSpace(m.FileFull) && seen.Add(m.FileFull)) mobs.Add(m);
+        // Exact code base first, then code prefix or a name word, then (4+ letters) a substring.
+        foreach (string word in words)
+            foreach (EqMobRef m in mobs)
+            {
+                string mc = EqAssetsIndex.CleanKey(m.Code);
+                string baseCode = mc.Contains('.') ? mc[..mc.IndexOf('.')] : mc;
+                if (baseCode == word) return m;
+            }
+        foreach (string word in words)
+            foreach (EqMobRef m in mobs)
+            {
+                string mc = EqAssetsIndex.CleanKey(m.Code);
+                string name = (m.Name ?? "").ToLowerInvariant();
+                if (mc.StartsWith(word + ".") || mc.StartsWith(word + "_") || mc == word ||
+                    name == word || name.StartsWith(word + " ") || name.Contains(" " + word))
+                    return m;
+            }
+        foreach (string word in words)
+        {
+            if (word.Length < 4) continue;
+            foreach (EqMobRef m in mobs)
+            {
+                string hay = EqAssetsIndex.CleanKey(m.Code) + " " + (m.Name ?? "").ToLowerInvariant();
+                if (hay.Contains(word)) return m;
+            }
+        }
+        return null;
+    }
+
     private NearMobTemplate GetTemplate(string modelCode)
     {
         string code = (modelCode ?? "").Trim().ToLowerInvariant();
@@ -90,22 +148,25 @@ public partial class ContentWorldRenderer : Node3D
         {
             if (string.IsNullOrWhiteSpace(_assetsRoot)) { _templates[code] = result; return result; }
             _index ??= EqAssetsIndex.Load(_assetsRoot!);
-            string? file = null;
-            if (_index.Mobs.TryGetValue(code, out EqMobRef? mob)) file = mob.FileFull;
-            else if (_index.Races.TryGetValue(code, out EqMobRef? race)) file = race.FileFull;
-            if (!string.IsNullOrWhiteSpace(file) && File.Exists(file))
+            EqMobRef? mob = ResolveActorModel(_index, code);
+            if (mob != null && !string.IsNullOrWhiteSpace(mob.FileFull) && File.Exists(mob.FileFull))
             {
-                var fi = new FileInfo(file);
+                var fi = new FileInfo(mob.FileFull);
                 var meta = new MobMeta
                 {
-                    Code = code,
-                    Name = code,
+                    Code = mob.Code.Length > 0 ? mob.Code : code,
+                    Name = string.IsNullOrWhiteSpace(mob.Name) ? code : mob.Name,
                     SourceFullFile = fi.FullName,
                     SourceSize = fi.Length,
                     SourceMtimeUtcTicks = fi.LastWriteTimeUtc.Ticks,
-                    HeightMeters = EqRaceHeights.HeightMetersForRace(code, code),
+                    HeightMeters = EqRaceHeights.HeightMetersForRace(mob.Code, mob.Name),
                 };
                 result = NearMobTemplate.Load(meta, _assetsRoot!, _ => { });
+                GD.Print($"Camp Check: actor model '{code}' -> '{mob.Code}' ({Path.GetFileName(mob.FileFull)})");
+            }
+            else
+            {
+                GD.PushWarning($"Camp Check: no EQ mob or race model matches '{code}'; using fallback {_fallbackTemplate.SourcePath}.");
             }
         }
         catch (Exception ex)
@@ -188,7 +249,7 @@ public partial class ContentWorldRenderer : Node3D
         AddChild(holder);
 
         holder.Position = new Vector3(npc.WorldX, npc.WorldY, npc.WorldZ);
-        holder.Rotation = new Vector3(0f, npc.Yaw, 0f);
+        holder.Rotation = new Vector3(0f, npc.Yaw + ModelYawOffset, 0f);
         _actors[npc.Id] = new Actor
         {
             Npc = npc, Holder = holder, Label = label, HeightMeters = height, LabelKey = label.Text,
@@ -251,7 +312,7 @@ public partial class ContentWorldRenderer : Node3D
             a.Holder.Visible = npc.IsAlive;
             if (!npc.IsAlive) continue;
             a.Holder.Position = new Vector3(npc.WorldX, npc.WorldY, npc.WorldZ);
-            a.Holder.Rotation = new Vector3(0f, npc.Yaw, 0f);
+            a.Holder.Rotation = new Vector3(0f, npc.Yaw + ModelYawOffset, 0f);
             string wanted = BuildLabelText(npc);
             if (wanted != a.LabelKey)
             {

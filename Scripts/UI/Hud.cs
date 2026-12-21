@@ -230,16 +230,12 @@ public partial class Hud : CanvasLayer
     private void BuildInfoPanel()
     {
         var box = UiKit.VBox(3);
-        string title = _benchmarkMode ? "CAMP CHECK  —  PHASE 0 BENCHMARK SCENE" : "CAMP CHECK  —  CLASSIC WORLD";
-        box.AddChild(UiKit.Label(title, 22, UiKit.Gold));
+        // Gameplay has no bottom-left controls or diagnostics panel. Controls live in
+        // Escape > Options > Controls and the zone/diagnostic details were removed on request.
         if (_benchmarkMode)
         {
+            box.AddChild(UiKit.Label("CAMP CHECK  —  PHASE 0 BENCHMARK SCENE", 22, UiKit.Gold));
             box.AddChild(UiKit.Label("Fixed orbit camera  •  no input read during the run  •  report is written to benchmark.json", 18, UiKit.Text));
-        }
-        else
-        {
-            box.AddChild(UiKit.Label("W/S move  •  A/D turn  •  Ctrl+A/D strafe  •  Space jump  •  Shift walk  •  Right-drag turns camera + character  •  Left-drag camera only  •  Wheel zoom  •  M map  •  Tab target  •  Q / Enter attack", 16, UiKit.Text));
-            box.AddChild(UiKit.Label("H talk  •  1-0 abilities  •  C character  •  J journal  •  K UI edit  •  Esc menu", 16, UiKit.Text));
         }
         _infoDetails = UiKit.Label("", 16, UiKit.Muted, false);
         box.AddChild(_infoDetails);
@@ -248,6 +244,7 @@ public partial class Hud : CanvasLayer
         _infoPanel = UiKit.Panel(box);
         _root.AddChild(_infoPanel);
         UiKit.Place(_infoPanel, Control.LayoutPreset.BottomLeft, 28, _benchmarkMode ? -154 : -176, _benchmarkMode ? 1030 : 1120, -28);
+        _infoPanel.Visible = _benchmarkMode;
     }
 
     private void BuildTargetFrame()
@@ -279,8 +276,10 @@ public partial class Hud : CanvasLayer
         _targetHpBar.Visible = false;
         box.AddChild(_targetHpBar);
         _targetHpText = hpText;
-        _targetHintLabel = UiKit.Label("Tab: next target  •  Click: select  •  Q / Enter: attack", 14, UiKit.Muted, false);
+        _targetHintLabel = UiKit.Label("Tab: next target  •  Click: select  •  Q / F: attack", 14, UiKit.Muted, false);
         _targetHintLabel.AutowrapMode = TextServer.AutowrapMode.WordSmart;
+        // Control hints are not shown in the world HUD; they live in Escape > Options > Controls.
+        _targetHintLabel.Visible = _benchmarkMode;
         box.AddChild(_targetHintLabel);
 
         _targetPanel = UiKit.Panel(box);
@@ -460,7 +459,7 @@ public partial class Hud : CanvasLayer
             _targetNameLabel.AddThemeColorOverride("font_color", UiKit.Muted);
             _targetHpBar.Visible = false;
             _targetHpText.Text = "";
-            _targetHintLabel.Text = "Tab: next target  •  Click: select  •  Q / Enter: attack";
+            _targetHintLabel.Text = "Tab: next target  •  Click: select  •  Q / F: attack";
             _targetHintLabel.AddThemeColorOverride("font_color", UiKit.Muted);
             return;
         }
@@ -473,7 +472,7 @@ public partial class Hud : CanvasLayer
         _targetHpBar.Value = Math.Clamp(hp, 0, maxHp);
         _targetHpText.Text = $"Health  {Math.Max(0, hp)} / {maxHp}";
         _targetHintLabel.Text = attackable
-            ? "Q / Enter: auto-attack  •  1-0: abilities  •  H: talk if NPC"
+            ? "Q / F: auto-attack  •  1-0: abilities  •  H: talk if NPC"
             : "H: talk  •  Tab: next target";
         _targetHintLabel.AddThemeColorOverride("font_color", UiKit.Text);
     }

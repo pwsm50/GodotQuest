@@ -141,7 +141,7 @@ Controls:
 | **Space** / **Shift** | Jump / walk (the Fall animation shows only after a drop of about 2 m below the jump apex) |
 | **Wheel** | Zoom camera |
 | **Tab** / **left click** | Smart target (front cone, nearest hostile first, falls back to nearby NPCs); click a model or click empty ground to clear |
-| **Q** or **Enter** | Toggle auto-attack on the current hostile target |
+| **Q** or **F** | Toggle auto-attack on the current hostile target |
 | **H** | Talk to the targeted NPC (opens the bottom dialog box; options are left of the NPC text; number keys 1–9 select) |
 | **1–0, -, =** / **PageUp/PageDown** or wheel on bar | Use ability slot / change action bar page |
 | **C** | Character sheet with attributes, modifier tooltips, equipment slots and 3D doll |

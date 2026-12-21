@@ -25,9 +25,9 @@ public partial class PlayerController : CharacterBody3D
     public const float AirSteerAcceleration = 12f;
 
     /// <summary>
-    /// EQ/OpenEQ character models face local +X (verified against the mod renderer and the user's
-    /// "ran forward but faced left" symptom). Movement heading FacingYaw uses the +Z convention
-    /// (forward = (-sin yaw, -cos yaw) for W), so the model is rotated by FacingYaw - 90 degrees.
+    /// EQ/OpenEQ character models face local +X. FacingYaw uses the +Z convention: forward is
+    /// (sin yaw, 0, cos yaw), the same heading that legacy Atan2(dx, dz) input produces, so the model
+    /// is rotated by FacingYaw - 90 degrees to point its +X front along that forward vector.
     /// </summary>
     public const float ModelFacingOffsetYaw = -MathF.PI * 0.5f;
 
@@ -79,6 +79,9 @@ public partial class PlayerController : CharacterBody3D
     private bool _testWalk;
     private bool _airborne;
     private float _apexY;
+    private string? _jumpAcrossClip;
+    private string? _jumpInPlaceClip;
+    private float _lastPlanarSpeed;
 
     public float FacingYaw { get; private set; }
     public float VisualHeightMeters => _visualHeight;
@@ -234,18 +237,34 @@ public partial class PlayerController : CharacterBody3D
         _clips.TryGetValue(AvatarAnimState.Idle, out string? idleClip);
         _clips.TryGetValue(AvatarAnimState.Walk, out string? walkClip);
         _clips.TryGetValue(AvatarAnimState.Run, out string? runClip);
+        // EQ L03 = Jump Across (running jump), L04 = Jump (in place). Keep both so a moving jump
+        // uses the running jump and a standing jump uses the in-place one.
+        _jumpAcrossClip = FindClipByName(players, "l03");
+        _jumpInPlaceClip = FindClipByName(players, "l04");
 
         // Configure loop modes for every distinct clip that a state maps to.
         foreach (AnimationPlayer player in players)
         {
             foreach ((AvatarAnimState state, string clip) in _clips)
                 NearMobTemplate.ConfigureClip(player, clip, NearMobTemplate.IsLoopingState(state));
+            NearMobTemplate.ConfigureClip(player, _jumpAcrossClip, loop: false);
+            NearMobTemplate.ConfigureClip(player, _jumpInPlaceClip, loop: false);
         }
         if (idleClip != null)
             foreach (AnimationPlayer player in players) NearMobTemplate.ConfigureClip(player, idleClip, loop: true);
         _idleClip = idleClip;
         _walkClip = walkClip;
         _runClip = runClip;
+    }
+
+    private static string? FindClipByName(List<AnimationPlayer> players, string name)
+    {
+        foreach (AnimationPlayer player in players)
+        {
+            foreach (string clip in player.GetAnimationList())
+                if (string.Equals(clip, name, StringComparison.OrdinalIgnoreCase)) return clip;
+        }
+        return null;
     }
 
     public override void _Ready()
@@ -292,8 +311,8 @@ public partial class PlayerController : CharacterBody3D
             float ad = 0f;
             if (Input.IsPhysicalKeyPressed(Key.D)) ad += 1f;
             if (Input.IsPhysicalKeyPressed(Key.A)) ad -= 1f;
-            // A/D turn the character; Ctrl+A / Ctrl+D strafe.
-            turnInput = ctrl ? 0f : ad;
+            // A turns left (+yaw) and D turns right (-yaw); Ctrl+A / Ctrl+D strafe.
+            turnInput = ctrl ? 0f : -ad;
             moveInput = new Vector2(ctrl ? ad : 0f, forwardInput);
             jumpHeld = Input.IsPhysicalKeyPressed(Key.Space);
             walk = Input.IsPhysicalKeyPressed(Key.Shift);
@@ -321,8 +340,9 @@ public partial class PlayerController : CharacterBody3D
                 FacingYaw += turnInput * TurnRateRadiansPerSecond * dt;
                 _modelRoot.Rotation = new Vector3(0f, FacingYaw + ModelFacingOffsetYaw, 0f);
             }
-            Vector3 facingForward = new(-MathF.Sin(FacingYaw), 0f, -MathF.Cos(FacingYaw));
-            Vector3 facingRight = new(MathF.Cos(FacingYaw), 0f, -MathF.Sin(FacingYaw));
+            // FacingYaw uses the +Z convention (forward = sin/cos); right = forward x up = (-cos, 0, sin).
+            Vector3 facingForward = new(MathF.Sin(FacingYaw), 0f, MathF.Cos(FacingYaw));
+            Vector3 facingRight = new(-MathF.Cos(FacingYaw), 0f, MathF.Sin(FacingYaw));
             wishDir = facingForward * moveInput.Y + facingRight * moveInput.X;
         }
         if (wishDir.LengthSquared() > 1f) wishDir = wishDir.Normalized();
@@ -545,6 +565,11 @@ public partial class PlayerController : CharacterBody3D
 
     private string? ResolveClip(AvatarAnimState state, ref float speedScale)
     {
+        if (state == AvatarAnimState.Jump)
+        {
+            if (_lastPlanarSpeed > 0.6f && !string.IsNullOrEmpty(_jumpAcrossClip)) return _jumpAcrossClip;
+            if (!string.IsNullOrEmpty(_jumpInPlaceClip)) return _jumpInPlaceClip;
+        }
         if (_clips.TryGetValue(state, out string? clip)) return clip;
         switch (state)
         {
@@ -581,6 +606,7 @@ public partial class PlayerController : CharacterBody3D
 
     private void UpdateAnimation(float planarSpeed, bool grounded)
     {
+        _lastPlanarSpeed = planarSpeed;
         AvatarAnimState want = ChooseLocomotionState(planarSpeed, grounded);
         float speedScale = 1f;
         string? clip = ResolveClip(want, ref speedScale);

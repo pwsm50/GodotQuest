@@ -18,6 +18,12 @@ public static class EqWeaponModels
     public const float SmallItemThreshold = 1.0f;
     public const float SmallItemScale = 8f;
 
+    /// <summary>
+    /// Direction the blade should point in character model space at rest pose: characters face +X and
+    /// stand along +Y, so up with a slight forward/outward lean holds the weapon upright in the hand.
+    /// </summary>
+    public static readonly Vector3 DesiredBladeDirection = new Vector3(0.25f, 0.95f, 0.15f).Normalized();
+
     private static readonly Dictionary<string, string[]> StyleCandidates = new(StringComparer.OrdinalIgnoreCase)
     {
         ["sword"] = new[] { "it1", "it3", "it9" },
@@ -100,6 +106,10 @@ public static class EqWeaponModels
         var wrapper = new Node3D { Name = "EqWeapon_" + resolvedCode };
         wrapper.SetMeta("eq_code", resolvedCode);
         wrapper.SetMeta("eq_longest_side", longest);
+        // The item origin is the grip; the blade runs along the longest bounds axis away from the origin.
+        Vector3 bladeDirection = FindBladeDirection(bounds, out int bladeAxis);
+        wrapper.SetMeta("eq_blade_dir", bladeDirection);
+        wrapper.SetMeta("eq_blade_axis", bladeAxis);
         if (longest > 1e-4f && longest < SmallItemThreshold)
         {
             wrapper.Scale = Vector3.One * SmallItemScale;
@@ -109,7 +119,38 @@ public static class EqWeaponModels
         return wrapper;
     }
 
-    /// <summary>Finds a skeleton bone and attaches the item under a BoneAttachment3D for that bone.</summary>
+    /// <summary>Returns the item-local direction from the grip origin toward the blade tip (longest bounds axis).</summary>
+    public static Vector3 FindBladeDirection(Aabb bounds, out int axis)
+    {
+        Vector3 size = bounds.Size;
+        axis = 0;
+        if (size.Y > size.X && size.Y >= size.Z) axis = 1;
+        else if (size.Z > size.X && size.Z > size.Y) axis = 2;
+        Vector3 center = bounds.GetCenter();
+        float along = axis == 0 ? center.X : axis == 1 ? center.Y : center.Z;
+        Vector3 positive = axis == 0 ? Vector3.Right : axis == 1 ? Vector3.Up : Vector3.Back;
+        return along < 0f ? -positive : positive;
+    }
+
+    private static Basis BladeAlignment(Vector3 bladeDirection, Vector3 desiredDirection)
+    {
+        Vector3 from = bladeDirection.Normalized();
+        Vector3 to = desiredDirection.Normalized();
+        float dot = Mathf.Clamp(from.Dot(to), -1f, 1f);
+        if (dot > 0.9999f) return Basis.Identity;
+        if (dot < -0.9999f)
+        {
+            Vector3 helper = MathF.Abs(from.X) < 0.9f ? Vector3.Right : Vector3.Up;
+            return new Basis(from.Cross(helper).Normalized(), MathF.PI);
+        }
+        return new Basis(from.Cross(to).Normalized(), MathF.Acos(dot));
+    }
+
+    /// <summary>
+    /// Finds a skeleton bone and attaches the item under a BoneAttachment3D for that bone. The item is
+    /// wrapped in a grip node that cancels the bone's rest orientation and points the blade along
+    /// DesiredBladeDirection in character space, so it is held upright and follows every animation.
+    /// </summary>
     public static BoneAttachment3D? AttachToBone(Node characterRoot, Node3D item, string boneName)
     {
         foreach (Skeleton3D skeleton in NearMobTemplate.FindAll<Skeleton3D>(characterRoot))
@@ -131,7 +172,17 @@ public static class EqWeaponModels
                 BoneIdx = idx,
             };
             skeleton.AddChild(attachment);
-            attachment.AddChild(item);
+
+            Vector3 bladeDirection = item.HasMeta("eq_blade_dir") ? (Vector3)item.GetMeta("eq_blade_dir") : Vector3.Right;
+            Basis align = BladeAlignment(bladeDirection, DesiredBladeDirection);
+            Basis restBasis = skeleton.GetBoneGlobalRest(idx).Basis.Orthonormalized();
+            var grip = new Node3D
+            {
+                Name = "GripOrient",
+                Transform = new Transform3D(restBasis.Inverse() * align, Vector3.Zero),
+            };
+            attachment.AddChild(grip);
+            grip.AddChild(item);
             return attachment;
         }
         return null;

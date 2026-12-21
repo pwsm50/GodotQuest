@@ -191,9 +191,15 @@ public partial class MenuCharacterDollView : SubViewportContainer
 
     private void FrameCamera(float height)
     {
+        // Fit the whole figure (head to feet plus a margin) into the viewport: the distance comes from
+        // the vertical FOV, the same way for every race height, and zoom only scales that framing.
         float targetY = height * 0.50f;
-        float distance = (0.55f + height * 0.86f) / Mathf.Max(0.1f, _zoom);
-        _camera.Position = new Vector3(0f, targetY + height * 0.08f, distance);
+        float tanHalfFov = MathF.Max(0.05f, MathF.Tan(Mathf.DegToRad(_camera.Fov * 0.5f)));
+        float aspect = _viewport.Size.Y > 0 ? (float)_viewport.Size.X / _viewport.Size.Y : 1f;
+        float fitHeight = (height * 0.5f + 0.22f) / tanHalfFov;
+        float fitWidth = 0.75f / (tanHalfFov * MathF.Max(0.3f, aspect));
+        float distance = MathF.Max(fitHeight, fitWidth) * 1.06f / Mathf.Max(0.1f, _zoom);
+        _camera.Position = new Vector3(0f, targetY, distance);
         _camera.LookAtFromPosition(_camera.Position, new Vector3(0f, targetY, 0f), Vector3.Up);
     }
 
@@ -201,8 +207,7 @@ public partial class MenuCharacterDollView : SubViewportContainer
     {
         var mesh = new CylinderMesh { TopRadius = 0.56f, BottomRadius = 0.64f, Height = 0.08f, RadialSegments = 36 };
         AddPart(_pivot, mesh, new Color(0.12f, 0.13f, 0.16f, 1f), new Vector3(0f, -0.04f, 0f), Vector3.Zero, 0.2f, 0.75f);
-        var ring = new TorusMesh { InnerRadius = 0.55f, OuterRadius = 0.60f, Rings = 40, RingSegments = 8 };
-        AddPart(_pivot, ring, new Color(0.58f, 0.46f, 0.24f, 1f), new Vector3(0f, 0.01f, 0f), Vector3.Zero, 0.7f, 0.35f);
+        // The gold ring under the doll was removed on request; only the plain base stays.
     }
 
     // ------------------------------------------------------------------ local EQ model loading

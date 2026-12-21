@@ -709,7 +709,7 @@ public partial class GameplaySession : Node
                 GetViewport().SetInputAsHandled();
                 break;
             case Key.Q:
-            case Key.Enter:
+            case Key.F:
                 ToggleAutoAttack();
                 GetViewport().SetInputAsHandled();
                 break;
