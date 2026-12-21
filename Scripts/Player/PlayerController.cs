@@ -6,8 +6,9 @@ namespace CampCheck.Player;
 
 /// <summary>
 /// Third-person player character. Uses the same normalized human avatar as near mobs, moves a capsule
-/// CharacterBody3D on the zone's triangle collision, and adds jump, step-up, fall rescue and zone bounds.
-/// Input is polled per physics tick; tests can inject a deterministic input override.
+/// CharacterBody3D on the zone's triangle collision, and adds jump, step-up, fall rescue, zone bounds and a
+/// complete EQ animation state machine (idle, walk, run, swim, cast, sit, crouch, turn, attack, ranged, hit,
+/// death and socials). Input is polled per physics tick; tests can inject a deterministic input override.
 /// </summary>
 public partial class PlayerController : CharacterBody3D
 {
@@ -23,25 +24,52 @@ public partial class PlayerController : CharacterBody3D
     public const float SafeRecordInterval = 0.2f;
     public const float AirSteerAcceleration = 12f;
 
+    /// <summary>
+    /// EQ/OpenEQ character models face local +X (verified against the mod renderer and the user's
+    /// "ran forward but faced left" symptom). Movement heading FacingYaw uses the +Z convention
+    /// (forward = (-sin yaw, -cos yaw) for W), so the model is rotated by FacingYaw - 90 degrees.
+    /// </summary>
+    public const float ModelFacingOffsetYaw = -MathF.PI * 0.5f;
+
+    public const float TurnAnimationSeconds = 0.22f;
+
     public static readonly float JumpSpeed = MathF.Sqrt(2f * Gravity * JumpHeightMeters);
 
     private readonly MapFileData _map;
     private readonly BoundsDto _bounds;
     private readonly CameraRig _camera;
     private readonly Node3D _modelRoot;
+    private readonly CollisionShape3D _collisionShape;
     private readonly List<AnimationPlayer> _animPlayers = new();
+    private readonly Dictionary<AvatarAnimState, string> _clips = new();
     private readonly KinematicCollision3D _stepCollision = new();
-    private readonly string? _idleClip;
-    private readonly string? _walkClip;
-    private readonly string? _runClip;
-    private readonly float _modelScale;
-    private readonly float _visualHeight;
+    private readonly float _templateRestHeight;
+    private readonly float _templateRestMinY;
+    private readonly float _fallbackModelScale;
+    private string? _idleClip;
+    private string? _walkClip;
+    private string? _runClip;
+
+    private float _modelScale;
+    private float _visualHeight;
+    private float _capsuleHeightMeters;
+    private float _capsuleRadiusMeters;
 
     private Vector3 _lastSafe;
     private float _safeTimer;
     private bool _jumpWasHeld;
     private string? _currentClip;
     private float _currentSpeedScale = 1f;
+    private AvatarAnimState _currentState = AvatarAnimState.Idle;
+    private AvatarAnimState? _forcedState;
+    private AvatarAnimState? _oneShotState;
+    private float _oneShotRemaining;
+    private bool _swimming;
+    private bool _sitting;
+    private bool _crouching;
+    private bool _inCombat;
+    private bool _dead;
+    private float _turnAnimRemaining;
     private bool _testInput;
     private Vector2 _testMove;
     private bool _testJumpHeld;
@@ -50,6 +78,8 @@ public partial class PlayerController : CharacterBody3D
     public float FacingYaw { get; private set; }
     public float VisualHeightMeters => _visualHeight;
     public float ModelScale => _modelScale;
+    public float CapsuleHeightMeters => _capsuleHeightMeters;
+    public float CapsuleRadiusMeters => _capsuleRadiusMeters;
     public string IdleClip => _idleClip ?? "";
     public string WalkClip => _walkClip ?? "";
     public string RunClip => _runClip ?? "";
@@ -58,6 +88,36 @@ public partial class PlayerController : CharacterBody3D
     public bool IsGrounded => IsOnFloor();
     public Vector3 LastSafePosition => _lastSafe;
     public bool HasMoveClip => _walkClip != null || _runClip != null;
+    public AvatarAnimState CurrentState => _currentState;
+    public string CurrentClip => _currentClip ?? "";
+    public bool IsDead => _dead;
+    public bool IsSwimming => _swimming;
+    public bool IsSitting => _sitting;
+    public bool IsCrouching => _crouching;
+    public bool InCombat => _inCombat;
+    public int AvailableClipCount => _clips.Count;
+    public IReadOnlyDictionary<AvatarAnimState, string> Clips => _clips;
+
+    /// <summary>World-space direction the visible avatar faces (model local +X after the facing offset).</summary>
+    /// <summary>When false, WASD/Space/Shift input is ignored (menus, UI edit mode, stun/mez).</summary>
+    public bool InputEnabled { get; set; } = true;
+
+    /// <summary>Current run speed from the character sheet (buffs such as Selo's/SoW raise this).</summary>
+    public float MoveSpeedMetersPerSecond { get; set; } = RunSpeed;
+
+    /// <summary>Root node of the rendered avatar, used to attach weapon/armor visuals.</summary>
+    public Node3D ModelRoot => _modelRoot;
+
+    public Vector3 VisualForward
+    {
+        get
+        {
+            Basis basis = IsInsideTree() ? _modelRoot.GlobalTransform.Basis : _modelRoot.Transform.Basis;
+            Vector3 forward = basis.X;
+            forward.Y = 0f;
+            return forward.LengthSquared() > 1e-8f ? forward.Normalized() : Vector3.Zero;
+        }
+    }
 
     public PlayerController(ZoneCacheMeta meta, MapFileData map, NearMobTemplate template, CameraRig camera, Vector3 spawn, float facingYaw)
     {
@@ -77,70 +137,121 @@ public partial class PlayerController : CharacterBody3D
         SafeMargin = 0.02f;
         MotionMode = MotionModeEnum.Grounded;
 
-        var collision = new CollisionShape3D
+        // Race height comes from the EQ race table (Human 2.16 m, Wood Elf 1.80 m, Ogre 3.24 m, ...).
+        // Stale caches can hold a wrong HeightMeters, so known races never trust it.
+        _visualHeight = EqRaceHeights.ResolveHeightMeters(meta.Mob.Code, meta.Mob.Name, meta.Mob.HeightMeters, out _);
+        _templateRestHeight = template.RestHeight;
+        _templateRestMinY = template.RestMinY;
+        _fallbackModelScale = meta.UnitScale > 1e-4f && meta.UnitScale < 1.0f ? meta.UnitScale : EqRaceHeights.CharacterMetersPerFoot;
+
+        _collisionShape = new CollisionShape3D
         {
             Name = "PlayerCapsule",
             Shape = new CapsuleShape3D { Radius = CapsuleRadius, Height = CapsuleHeight },
             Position = new Vector3(0f, CapsuleHeight * 0.5f, 0f),
         };
-        AddChild(collision);
+        AddChild(_collisionShape);
 
-        // Same normalization as near mobs: match the converter's visual height and put the feet at y = 0.
-        _visualHeight = meta.Mob.HeightMeters > 0.05f ? meta.Mob.HeightMeters : 1.8f;
-        _modelScale = template.RestHeight > 1e-3f
-            ? _visualHeight / template.RestHeight
-            : (meta.UnitScale > 1e-4f ? meta.UnitScale : 0.27f);
-        float modelYOffset = template.RestHeight > 1e-3f
-            ? -template.RestMinY * _modelScale
-            : -meta.Mob.MinYSourceUnits * meta.UnitScale;
-
-        FacingYaw = facingYaw;
         _modelRoot = new Node3D
         {
             Name = "PlayerModel",
-            Scale = Vector3.One * _modelScale,
-            Position = new Vector3(0f, modelYOffset, 0f),
-            Rotation = new Vector3(0f, FacingYaw, 0f),
         };
         AddChild(_modelRoot);
+        ApplyVisualHeight();
+
+        FacingYaw = facingYaw;
+        _modelRoot.Rotation = new Vector3(0f, FacingYaw + ModelFacingOffsetYaw, 0f);
         Node avatar = template.Template.Duplicate();
         _modelRoot.AddChild(avatar);
 
-        string? idle = null, walk = null, run = null;
-        foreach (AnimationPlayer player in NearMobTemplate.FindAll<AnimationPlayer>(avatar))
-        {
-            _animPlayers.Add(player);
-            string? pIdle = NearMobTemplate.PickClip(player, MobClipKind.Idle, out _);
-            string? pWalk = NearMobTemplate.PickClip(player, MobClipKind.Walk, out _);
-            string? pRun = NearMobTemplate.PickClip(player, MobClipKind.Run, out _);
-            if (pWalk == pIdle) pWalk = null;
-            if (pRun == pIdle || pRun == pWalk) pRun = null;
-            idle ??= pIdle;
-            walk ??= pWalk;
-            run ??= pRun;
-
-            foreach (string? clip in new[] { pIdle, pWalk, pRun })
-            {
-                if (clip == null) continue;
-                Animation? anim = player.GetAnimation(clip);
-                if (anim != null) anim.LoopMode = Animation.LoopModeEnum.Linear;
-            }
-        }
-        _idleClip = idle;
-        _walkClip = walk;
-        _runClip = run;
+        CollectClips(avatar);
 
         Position = spawn;
         _lastSafe = spawn;
-        PlayClip(idle, 1f, force: true);
+        PlayClip(_idleClip, 1f, force: true);
+        _currentState = AvatarAnimState.Idle;
+    }
+
+    private void ApplyVisualHeight()
+    {
+        _modelScale = _templateRestHeight > 1e-3f
+            ? _visualHeight / _templateRestHeight
+            : _fallbackModelScale;
+        float modelYOffset = _templateRestHeight > 1e-3f
+            ? -_templateRestMinY * _modelScale
+            : 0f;
+        _modelRoot.Scale = Vector3.One * _modelScale;
+        _modelRoot.Position = new Vector3(0f, modelYOffset, 0f);
+
+        // Capsule matches the character's race height so big races do not clip through doorways/ceilings.
+        _capsuleHeightMeters = Mathf.Clamp(_visualHeight, 0.9f, 3.4f);
+        _capsuleRadiusMeters = CapsuleRadius * Mathf.Clamp(_capsuleHeightMeters / CapsuleHeight, 0.72f, 1.5f);
+        if (_collisionShape.Shape is CapsuleShape3D capsule)
+        {
+            capsule.Radius = _capsuleRadiusMeters;
+            capsule.Height = _capsuleHeightMeters;
+        }
+        _collisionShape.Position = new Vector3(0f, _capsuleHeightMeters * 0.5f, 0f);
+    }
+
+    /// <summary>Change the rendered character height (used when spawning a selected race or scale debug).</summary>
+    public void SetVisualHeightMeters(float heightMeters)
+    {
+        if (float.IsNaN(heightMeters) || heightMeters <= 0.1f) return;
+        _visualHeight = Mathf.Clamp(heightMeters, 0.4f, EqRaceHeights.MaxHeightMeters);
+        ApplyVisualHeight();
+    }
+
+    private void CollectClips(Node avatar)
+    {
+        var players = NearMobTemplate.FindAll<AnimationPlayer>(avatar);
+        _animPlayers.AddRange(players);
+
+        void PickFirst(AvatarAnimState state)
+        {
+            foreach (AnimationPlayer player in players)
+            {
+                string? clip = NearMobTemplate.PickClip(player, state, out _);
+                if (clip == null) continue;
+                if (state != AvatarAnimState.Idle && _clips.TryGetValue(AvatarAnimState.Idle, out string? idle) && clip == idle) continue;
+                if (state == AvatarAnimState.Run && _clips.TryGetValue(AvatarAnimState.Walk, out string? walk) && clip == walk) continue;
+                _clips[state] = clip;
+                return;
+            }
+        }
+
+        // Priority order so locomotion duplicates are resolved cleanly (Idle, Walk, Run first).
+        foreach (AvatarAnimState state in Enum.GetValues<AvatarAnimState>())
+        {
+            if (!_clips.ContainsKey(state)) PickFirst(state);
+        }
+
+        _clips.TryGetValue(AvatarAnimState.Idle, out string? idleClip);
+        _clips.TryGetValue(AvatarAnimState.Walk, out string? walkClip);
+        _clips.TryGetValue(AvatarAnimState.Run, out string? runClip);
+
+        // Configure loop modes for every distinct clip that a state maps to.
+        foreach (AnimationPlayer player in players)
+        {
+            foreach ((AvatarAnimState state, string clip) in _clips)
+                NearMobTemplate.ConfigureClip(player, clip, NearMobTemplate.IsLoopingState(state));
+        }
+        if (idleClip != null)
+            foreach (AnimationPlayer player in players) NearMobTemplate.ConfigureClip(player, idleClip, loop: true);
+        _idleClip = idleClip;
+        _walkClip = walkClip;
+        _runClip = runClip;
     }
 
     public override void _Ready()
     {
+        string clipList = string.Join(",", _clips.Select(pair => $"{pair.Key}:{pair.Value}"));
         GD.Print($"CAMP_CHECK_PLAYER_READY spawn=({GlobalPosition.X:0.00}, {GlobalPosition.Y:0.00}, {GlobalPosition.Z:0.00}) " +
                  $"height={_visualHeight:0.00}m modelScale={_modelScale:0.0000} " +
                  $"clips=[idle:{_idleClip ?? "none"}, walk:{_walkClip ?? "none"}, run:{_runClip ?? "none"}] " +
-                 $"players={_animPlayers.Count} radius={CapsuleRadius:0.00} step={StepHeight:0.00}m run={RunSpeed:0.0}m/s jump={JumpHeightMeters:0.00}m");
+                 $"players={_animPlayers.Count} radius={_capsuleRadiusMeters:0.00} capsuleHeight={_capsuleHeightMeters:0.00} " +
+                 $"step={StepHeight:0.00}m run={RunSpeed:0.0}m/s jump={JumpHeightMeters:0.00}m " +
+                 $"facingOffset={ModelFacingOffsetYaw:0.000}rad allClips=[{clipList}]");
     }
 
     public override void _PhysicsProcess(double delta)
@@ -156,6 +267,12 @@ public partial class PlayerController : CharacterBody3D
             jumpHeld = _testJumpHeld;
             walk = _testWalk;
         }
+        else if (!InputEnabled || _dead || _sitting)
+        {
+            moveInput = Vector2.Zero;
+            jumpHeld = false;
+            walk = false;
+        }
         else
         {
             moveInput = Vector2.Zero;
@@ -166,6 +283,11 @@ public partial class PlayerController : CharacterBody3D
             jumpHeld = Input.IsPhysicalKeyPressed(Key.Space);
             walk = Input.IsPhysicalKeyPressed(Key.Shift);
         }
+        if (_dead || _sitting)
+        {
+            moveInput = Vector2.Zero;
+            jumpHeld = false;
+        }
 
         // Camera-relative movement: W moves along the camera's horizontal forward direction.
         Vector3 forward = new(-MathF.Sin(_camera.Yaw), 0f, -MathF.Cos(_camera.Yaw));
@@ -175,17 +297,18 @@ public partial class PlayerController : CharacterBody3D
         if (wishDir.LengthSquared() < 1e-6f) wishDir = Vector3.Zero;
 
         bool grounded = IsOnFloor();
-        float speed = walk ? WalkSpeed : RunSpeed;
+        float runSpeed = MathF.Max(0.5f, MoveSpeedMetersPerSecond);
+        float speed = walk ? WalkSpeed * (runSpeed / RunSpeed) : runSpeed;
         Vector3 horizontalBefore;
+        float yawBefore = FacingYaw;
 
         if (grounded)
         {
             horizontalBefore = wishDir * speed;
             if (wishDir.LengthSquared() > 1e-6f)
             {
-                float targetYaw = MathF.Atan2(wishDir.X, wishDir.Z);
+                float targetYaw = Mathf.Atan2(wishDir.X, wishDir.Z);
                 FacingYaw = Mathf.LerpAngle(FacingYaw, targetYaw, 1f - MathF.Exp(-16f * dt));
-                _modelRoot.Rotation = new Vector3(0f, FacingYaw, 0f);
             }
             Velocity = new Vector3(horizontalBefore.X, Velocity.Y > 0f ? Velocity.Y : 0f, horizontalBefore.Z);
         }
@@ -195,12 +318,17 @@ public partial class PlayerController : CharacterBody3D
             if (wishDir.LengthSquared() > 1e-6f)
                 horizontal = horizontal.MoveToward(wishDir * speed, AirSteerAcceleration * dt);
             horizontalBefore = horizontal;
+            if (horizontal.LengthSquared() > 0.09f)
+            {
+                float targetYaw = Mathf.Atan2(horizontal.X, horizontal.Z);
+                FacingYaw = Mathf.LerpAngle(FacingYaw, targetYaw, 1f - MathF.Exp(-10f * dt));
+            }
             Velocity = new Vector3(horizontal.X, Velocity.Y, horizontal.Z);
         }
 
         bool jumpPressed = jumpHeld && !_jumpWasHeld;
         _jumpWasHeld = jumpHeld;
-        if (jumpPressed && grounded)
+        if (jumpPressed && grounded && !_dead && !_sitting)
         {
             Velocity = new Vector3(Velocity.X, JumpSpeed, Velocity.Z);
             grounded = false;
@@ -239,6 +367,30 @@ public partial class PlayerController : CharacterBody3D
 
         Vector3 actualDelta = GlobalPosition - before;
         float planarSpeed = new Vector2(actualDelta.X, actualDelta.Z).Length() / dt;
+        // Follow the real displacement (wall slides, step-ups) so the avatar never runs sideways/backwards.
+        if (planarSpeed > 0.35f && actualDelta.X * actualDelta.X + actualDelta.Z * actualDelta.Z > 1e-6f)
+        {
+            float actualYaw = Mathf.Atan2(actualDelta.X, actualDelta.Z);
+            FacingYaw = Mathf.LerpAngle(FacingYaw, actualYaw, 1f - MathF.Exp(-22f * dt));
+        }
+        _modelRoot.Rotation = new Vector3(0f, FacingYaw + ModelFacingOffsetYaw, 0f);
+
+        float yawDelta = YawDelta(yawBefore, FacingYaw);
+        if (MathF.Abs(yawDelta) > 0.02f && planarSpeed < 0.3f)
+            _turnAnimRemaining = TurnAnimationSeconds;
+        else
+            _turnAnimRemaining = MathF.Max(0f, _turnAnimRemaining - dt);
+
+        if (_oneShotState.HasValue && _oneShotState != AvatarAnimState.Death)
+        {
+            _oneShotRemaining -= dt;
+            if (_oneShotRemaining <= 0f)
+            {
+                _oneShotState = null;
+                _oneShotRemaining = 0f;
+            }
+        }
+
         UpdateAnimation(planarSpeed, IsOnFloor());
 
         if (GlobalPosition.Y < _lastSafe.Y - FallRescueDepth ||
@@ -262,6 +414,8 @@ public partial class PlayerController : CharacterBody3D
         }
     }
 
+    private static float YawDelta(float from, float to) => MathF.Atan2(MathF.Sin(to - from), MathF.Cos(to - from));
+
     private bool TryStepUp(Vector3 horizontalMotion)
     {
         Transform3D start = GlobalTransform;
@@ -270,7 +424,7 @@ public partial class PlayerController : CharacterBody3D
 
         // Move at least one capsule radius forward while raised. On a frame-sized step the capsule only
         // grazes the step's edge otherwise, and the downward test lands on the edge instead of the top.
-        float probeLength = MathF.Max(horizontalMotion.Length(), CapsuleRadius + 0.06f);
+        float probeLength = MathF.Max(horizontalMotion.Length(), _capsuleRadiusMeters + 0.06f);
         Vector3 forwardMotion = horizontalMotion.LengthSquared() > 1e-12f
             ? horizontalMotion.Normalized() * probeLength
             : Vector3.Zero;
@@ -308,25 +462,84 @@ public partial class PlayerController : CharacterBody3D
         GD.Print($"Camp Check player: fall rescue #{FallRescueCount} -> ({_lastSafe.X:0.0}, {_lastSafe.Y:0.0}, {_lastSafe.Z:0.0})");
     }
 
+    private AvatarAnimState ChooseLocomotionState(float planarSpeed, bool grounded)
+    {
+        if (_dead) return AvatarAnimState.Death;
+        if (_oneShotState.HasValue) return _oneShotState.Value;
+        if (_forcedState.HasValue) return _forcedState.Value;
+        if (_sitting) return AvatarAnimState.Sit;
+        if (_swimming) return AvatarAnimState.Swim;
+
+        if (!grounded)
+        {
+            if (Velocity.Y > 0.8f && _clips.ContainsKey(AvatarAnimState.Jump)) return AvatarAnimState.Jump;
+            if (Velocity.Y < -1.5f && _clips.ContainsKey(AvatarAnimState.Fall)) return AvatarAnimState.Fall;
+            return AvatarAnimState.Idle;
+        }
+
+        if (planarSpeed < 0.25f)
+        {
+            if (_crouching) return AvatarAnimState.Crouch;
+            if (_turnAnimRemaining > 0f) return AvatarAnimState.Turning;
+            return AvatarAnimState.Idle;
+        }
+        if (_crouching) return AvatarAnimState.Crouch;
+        if (planarSpeed <= WalkSpeed + 0.25f) return AvatarAnimState.Walk;
+        return AvatarAnimState.Run;
+    }
+
+    private string? ResolveClip(AvatarAnimState state, ref float speedScale)
+    {
+        if (_clips.TryGetValue(state, out string? clip)) return clip;
+        switch (state)
+        {
+            case AvatarAnimState.Walk:
+                if (_clips.TryGetValue(AvatarAnimState.Run, out clip)) { speedScale = 0.85f; return clip; }
+                break;
+            case AvatarAnimState.Run:
+                if (_clips.TryGetValue(AvatarAnimState.Walk, out clip)) { speedScale = 1.35f; return clip; }
+                break;
+            case AvatarAnimState.Crouch:
+                if (_clips.TryGetValue(AvatarAnimState.Walk, out clip)) { speedScale = 0.85f; return clip; }
+                if (_clips.TryGetValue(AvatarAnimState.Run, out clip)) { speedScale = 0.6f; return clip; }
+                break;
+            case AvatarAnimState.Swim:
+                if (_clips.TryGetValue(AvatarAnimState.Walk, out clip)) return clip;
+                break;
+            case AvatarAnimState.Turning:
+            case AvatarAnimState.Sit:
+            case AvatarAnimState.Kneel:
+            case AvatarAnimState.InstrumentPercussion:
+            case AvatarAnimState.InstrumentStrings:
+            case AvatarAnimState.InstrumentBrass:
+                if (_clips.TryGetValue(AvatarAnimState.Cast, out clip) &&
+                    state is AvatarAnimState.InstrumentPercussion or AvatarAnimState.InstrumentStrings or AvatarAnimState.InstrumentBrass)
+                    return clip;
+                break;
+            case AvatarAnimState.Jump:
+            case AvatarAnimState.Fall:
+                break;
+        }
+        if (_clips.TryGetValue(AvatarAnimState.Idle, out clip)) return clip;
+        return null;
+    }
+
     private void UpdateAnimation(float planarSpeed, bool grounded)
     {
-        string? want;
+        AvatarAnimState want = ChooseLocomotionState(planarSpeed, grounded);
         float speedScale = 1f;
-        if (!grounded || planarSpeed < 0.25f)
+        string? clip = ResolveClip(want, ref speedScale);
+        if (clip == null) return;
+        if (want != AvatarAnimState.Idle && _clips.TryGetValue(AvatarAnimState.Idle, out string? idle) && clip == idle)
         {
-            want = _idleClip ?? _walkClip ?? _runClip;
-        }
-        else if (planarSpeed <= WalkSpeed + 0.25f)
-        {
-            want = _walkClip ?? _runClip ?? _idleClip;
+            // The state has no matching clip and fell back to Idle.
+            if (want == AvatarAnimState.Death) _currentState = AvatarAnimState.Death;
         }
         else
         {
-            want = _runClip ?? _walkClip ?? _idleClip;
-            if (_runClip == null && _walkClip != null) speedScale = 1.35f;
+            _currentState = want;
         }
-        if (want == null) return;
-        PlayClip(want, speedScale, force: false);
+        PlayClip(clip, speedScale, force: false);
     }
 
     private void PlayClip(string? clip, float speedScale, bool force)
@@ -348,9 +561,101 @@ public partial class PlayerController : CharacterBody3D
                 player.Play(clip);
             }
         }
-        if (!first) return;
+        if (first) return; // no AnimationPlayer had this clip
         _currentClip = clip;
         _currentSpeedScale = speedScale;
+    }
+
+    /// <summary>True when the loaded model has a clip mapped to this state (Idle is required).</summary>
+    public bool HasClip(AvatarAnimState state) => _clips.ContainsKey(state);
+
+    /// <summary>Clip name mapped to a state, or empty when the model has none.</summary>
+    public string ClipFor(AvatarAnimState state) => _clips.TryGetValue(state, out string? clip) ? clip : "";
+
+    /// <summary>
+    /// Force a persistent state (sit, swim, cast loop, social pose, ...) until <see cref="ClearForcedState"/>.
+    /// Missing clips fall back to Idle; call immediately plays the clip when present.
+    /// </summary>
+    public void PlayState(AvatarAnimState state)
+    {
+        _forcedState = state;
+        if (state == AvatarAnimState.Death) _dead = true;
+        float speedScale = 1f;
+        string? clip = ResolveClip(state, ref speedScale);
+        if (clip == null) return;
+        if (state == AvatarAnimState.Death)
+        {
+            foreach (AnimationPlayer player in _animPlayers) NearMobTemplate.ConfigureClip(player, clip, loop: false);
+        }
+        PlayClip(clip, speedScale, force: true);
+        _currentState = state;
+    }
+
+    public void ClearForcedState()
+    {
+        _forcedState = null;
+    }
+
+    /// <summary>
+    /// Play a one-shot state (attack, ranged, damage, death, wave, cheer, ...). Returns false when the loaded
+    /// model has no clip for that state. Death also stops movement until <see cref="Revive"/>.
+    /// </summary>
+    public bool PlayOneShot(AvatarAnimState state, float speedScale = 1f)
+    {
+        if (state == AvatarAnimState.Death) _dead = true;
+        if (!_clips.TryGetValue(state, out string? clip))
+        {
+            if (state == AvatarAnimState.Death) _currentState = AvatarAnimState.Death;
+            return false;
+        }
+        double length = 0;
+        foreach (AnimationPlayer player in _animPlayers)
+        {
+            double clipLength = NearMobTemplate.ConfigureClip(player, clip, loop: false);
+            if (clipLength > length) length = clipLength;
+        }
+        PlayClip(clip, speedScale, force: true);
+        _oneShotState = state;
+        _currentState = state;
+        if (state == AvatarAnimState.Death)
+        {
+            _oneShotRemaining = 0f;
+            return true;
+        }
+        float duration = length > 0.01 ? (float)(length / MathF.Max(0.1f, speedScale)) : 0.5f;
+        _oneShotRemaining = Mathf.Clamp(duration, 0.08f, 8f);
+        return true;
+    }
+
+    public bool PlayEmote(AvatarAnimState state) => PlayOneShot(state);
+
+    public void Revive()
+    {
+        _dead = false;
+        _forcedState = null;
+        _oneShotState = null;
+        _oneShotRemaining = 0f;
+        _currentClip = null;
+        PlayClip(_idleClip, 1f, force: true);
+        _currentState = AvatarAnimState.Idle;
+    }
+
+    public void SetSwimming(bool swimming) => _swimming = swimming;
+    public void SetSitting(bool sitting) => _sitting = sitting;
+    public void SetCrouching(bool crouching) => _crouching = crouching;
+    public void SetCombat(bool inCombat) => _inCombat = inCombat;
+
+    /// <summary>Turn the avatar toward a world direction and show the turn animation if standing still.</summary>
+    public void FaceDirection(Vector3 worldDirection)
+    {
+        worldDirection.Y = 0f;
+        if (worldDirection.LengthSquared() < 1e-8f) return;
+        worldDirection = worldDirection.Normalized();
+        float target = MathF.Atan2(worldDirection.X, worldDirection.Z);
+        if (MathF.Abs(YawDelta(FacingYaw, target)) > 0.02f && !_dead)
+            _turnAnimRemaining = TurnAnimationSeconds;
+        FacingYaw = target;
+        _modelRoot.Rotation = new Vector3(0f, FacingYaw + ModelFacingOffsetYaw, 0f);
     }
 
     /// <summary>Deterministic input for headless tests. Move is (strafe right, forward) relative to the camera.</summary>

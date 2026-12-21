@@ -3,11 +3,73 @@ using Godot;
 
 namespace CampCheck.World;
 
+/// <summary>
+/// All character animation states the player and near actors can play. Codes follow the EQEmu animation
+/// table (docs.eqemu.dev/server/npc/animations) plus the extractor's human-readable clip names.
+/// </summary>
+public enum AvatarAnimState
+{
+    Idle = 0,
+    Walk = 1,
+    Run = 2,
+    Swim = 3,
+    Cast = 4,
+    Sit = 5,
+    Crouch = 6,
+    Turning = 7,
+    Attack = 8,
+    Ranged = 9,
+    Damage = 10,
+    Death = 11,
+    Cheer = 12,
+    Wave = 13,
+    Dance = 14,
+    Salute = 15,
+    Bow = 16,
+    Point = 17,
+    Laugh = 18,
+    Cry = 19,
+    Yawn = 20,
+    Kneel = 21,
+    Climb = 22,
+    Jump = 23,
+    Fall = 24,
+    InstrumentPercussion = 25,
+    InstrumentStrings = 26,
+    InstrumentBrass = 27,
+}
+
+/// <summary>Legacy name kept for callers that still use MobClipKind; same values as AvatarAnimState.</summary>
 public enum MobClipKind
 {
-    Idle,
-    Walk,
-    Run,
+    Idle = 0,
+    Walk = 1,
+    Run = 2,
+    Swim = 3,
+    Cast = 4,
+    Sit = 5,
+    Crouch = 6,
+    Turning = 7,
+    Attack = 8,
+    Ranged = 9,
+    Damage = 10,
+    Death = 11,
+    Cheer = 12,
+    Wave = 13,
+    Dance = 14,
+    Salute = 15,
+    Bow = 16,
+    Point = 17,
+    Laugh = 18,
+    Cry = 19,
+    Yawn = 20,
+    Kneel = 21,
+    Climb = 22,
+    Jump = 23,
+    Fall = 24,
+    InstrumentPercussion = 25,
+    InstrumentStrings = 26,
+    InstrumentBrass = 27,
 }
 
 /// <summary>
@@ -91,7 +153,7 @@ public sealed class NearMobTemplate
         log($"Near mob '{mob.Code}': {(fromCache ? "scene cache" : "glTF import")}, " +
             $"{templateInfo.MeshInstanceCount} mesh instance(s), {templateInfo.SkeletonCount} skeleton(s), " +
             $"{templateInfo.Animations.Length} animation(s)" +
-            (templateInfo.Animations.Length > 0 ? $" [{string.Join(", ", templateInfo.Animations.Take(6))}]" : ""));
+            (templateInfo.Animations.Length > 0 ? $" [{string.Join(", ", templateInfo.Animations.Take(10))}]" : ""));
         return templateInfo;
     }
 
@@ -111,7 +173,7 @@ public sealed class NearMobTemplate
                 if (!allAnimations.Contains(name)) allAnimations.Add(name);
         }
         Animations = allAnimations.ToArray();
-        AnimationName = ChooseClip(Animations, MobClipKind.Idle);
+        AnimationName = ChooseClip(Animations, AvatarAnimState.Idle);
         MeshInstanceCount = FindAll<MeshInstance3D>(Template).Count();
         SkeletonCount = FindAll<Skeleton3D>(Template).Count();
         MeasureRestBounds();
@@ -119,11 +181,7 @@ public sealed class NearMobTemplate
         if (AnimationName != null)
         {
             foreach (AnimationPlayer player in FindAll<AnimationPlayer>(Template))
-            {
-                if (!player.HasAnimation(AnimationName)) continue;
-                Animation? anim = player.GetAnimation(AnimationName);
-                if (anim != null) anim.LoopMode = Animation.LoopModeEnum.Linear;
-            }
+                ConfigureClip(player, AnimationName, loop: true);
         }
     }
 
@@ -149,77 +207,187 @@ public sealed class NearMobTemplate
         }
     }
 
-    // EQ animation clip priorities from the mod's EqModelRenderer: p01 idle, l01 walk, l02 run, etc.
-    private static readonly string[] IdleCodes = { "p01", "o01", "p08", "o02", "p02" };
-    private static readonly string[] IdleHints = { "idle", "stand", "wait", "breath", "loop" };
-    private static readonly string[] WalkCodes = { "l01", "l06", "l02", "l07", "l03", "l04" };
-    private static readonly string[] RunCodes = { "l02", "l01", "l03" };
-    private static readonly string[] WalkHints = { "walk", "move" };
+    // EQ animation codes from the EQEmu animation table (docs.eqemu.dev/server/npc/animations):
+    // C01-C11 combat, D01-D05 damage/death, L01-L09 locomotion, O01-O03/P01-P08 passive,
+    // S01-S28 socials, T01-T03 instruments, T04-T09 casting/specials.
+    private static string[] CodesFor(AvatarAnimState state) => state switch
+    {
+        AvatarAnimState.Idle => new[] { "p01", "o01", "p08", "o02", "p02" },
+        AvatarAnimState.Walk => new[] { "l01", "l06" },
+        AvatarAnimState.Run => new[] { "l02", "l03", "l01" },
+        AvatarAnimState.Swim => new[] { "p06", "l09", "c10" },
+        AvatarAnimState.Cast => new[] { "t05", "t04", "t06" },
+        AvatarAnimState.Sit => new[] { "p02", "o03", "p07" },
+        AvatarAnimState.Crouch => new[] { "l08", "l06", "p05" },
+        AvatarAnimState.Turning => new[] { "p03", "p04" },
+        AvatarAnimState.Attack => new[] { "c05", "c01", "c02", "c08", "c03", "c04", "c06", "c07", "c11", "t07", "t08", "t09" },
+        AvatarAnimState.Ranged => new[] { "c09" },
+        AvatarAnimState.Damage => new[] { "d01", "d02", "d03" },
+        AvatarAnimState.Death => new[] { "d05" },
+        AvatarAnimState.Cheer => new[] { "s01" },
+        AvatarAnimState.Wave => new[] { "s03" },
+        AvatarAnimState.Dance => new[] { "s16" },
+        AvatarAnimState.Salute => new[] { "s25" },
+        AvatarAnimState.Bow => new[] { "s28" },
+        AvatarAnimState.Point => new[] { "s22" },
+        AvatarAnimState.Laugh => new[] { "s21" },
+        AvatarAnimState.Cry => new[] { "s02" },
+        AvatarAnimState.Yawn => new[] { "s05" },
+        AvatarAnimState.Kneel => new[] { "p05", "s20" },
+        AvatarAnimState.Climb => new[] { "l07" },
+        AvatarAnimState.Jump => new[] { "l04", "l03" },
+        AvatarAnimState.Fall => new[] { "l05" },
+        AvatarAnimState.InstrumentPercussion => new[] { "t01" },
+        AvatarAnimState.InstrumentStrings => new[] { "t02" },
+        AvatarAnimState.InstrumentBrass => new[] { "t03" },
+        _ => Array.Empty<string>(),
+    };
+
+    private static string[] HintsFor(AvatarAnimState state) => state switch
+    {
+        AvatarAnimState.Idle => new[] { "stand", "idle", "wait", "breath", "loop", "passive" },
+        AvatarAnimState.Walk => new[] { "walk forward", "walk", "move" },
+        AvatarAnimState.Run => new[] { "run", "jog", "sprint" },
+        AvatarAnimState.Swim => new[] { "swim", "tread" },
+        AvatarAnimState.Cast => new[] { "spell general", "cast general", "cast", "spell", "push forward", "channel" },
+        AvatarAnimState.Sit => new[] { "sit" },
+        AvatarAnimState.Crouch => new[] { "crouch", "sneak", "stealth", "duck down" },
+        AvatarAnimState.Turning => new[] { "turn", "strafe" },
+        AvatarAnimState.Attack => new[] { "combat 1h slash", "1h slash", "slash", "combat 1h", "combat 2h", "swipe", "jab", "punch", "bash", "kick", "attack", "combat" },
+        AvatarAnimState.Ranged => new[] { "shoot arrow", "shoot", "arrow", "ranged", "archery" },
+        AvatarAnimState.Damage => new[] { "being hit", "take damage", "hit", "hurt", "wound", "damage", "struck" },
+        AvatarAnimState.Death => new[] { "fall down", "death", "die", "dead", "crumble" },
+        AvatarAnimState.Cheer => new[] { "cheer" },
+        AvatarAnimState.Wave => new[] { "wave" },
+        AvatarAnimState.Dance => new[] { "dance" },
+        AvatarAnimState.Salute => new[] { "salute" },
+        AvatarAnimState.Bow => new[] { "bow" },
+        AvatarAnimState.Point => new[] { "point" },
+        AvatarAnimState.Laugh => new[] { "laugh" },
+        AvatarAnimState.Cry => new[] { "cry" },
+        AvatarAnimState.Yawn => new[] { "yawn" },
+        AvatarAnimState.Kneel => new[] { "kneel" },
+        AvatarAnimState.Climb => new[] { "climb" },
+        AvatarAnimState.Jump => new[] { "jump across", "jump" },
+        AvatarAnimState.Fall => new[] { "free falling", "falling", "fall" },
+        AvatarAnimState.InstrumentPercussion => new[] { "percussion", "drum" },
+        AvatarAnimState.InstrumentStrings => new[] { "strings", "stringed", "lute" },
+        AvatarAnimState.InstrumentBrass => new[] { "brass", "horn", "wind" },
+        _ => Array.Empty<string>(),
+    };
+
+    /// <summary>True for persistent looping states; one-shot states (attack, hit, socials, death) stop at the end.</summary>
+    public static bool IsLoopingState(AvatarAnimState state) => state is
+        AvatarAnimState.Idle or AvatarAnimState.Walk or AvatarAnimState.Run or AvatarAnimState.Swim or
+        AvatarAnimState.Cast or AvatarAnimState.Sit or AvatarAnimState.Crouch or AvatarAnimState.Turning or
+        AvatarAnimState.Climb or AvatarAnimState.Kneel or AvatarAnimState.InstrumentPercussion or
+        AvatarAnimState.InstrumentStrings or AvatarAnimState.InstrumentBrass;
+
+    public static bool IsOneShotState(AvatarAnimState state) => state is
+        AvatarAnimState.Attack or AvatarAnimState.Ranged or AvatarAnimState.Damage or AvatarAnimState.Death or
+        AvatarAnimState.Cheer or AvatarAnimState.Wave or AvatarAnimState.Dance or AvatarAnimState.Salute or
+        AvatarAnimState.Bow or AvatarAnimState.Point or AvatarAnimState.Laugh or AvatarAnimState.Cry or
+        AvatarAnimState.Yawn or AvatarAnimState.Jump or AvatarAnimState.Fall;
+
+    public static AvatarAnimState ToAvatarState(MobClipKind kind) => (AvatarAnimState)(int)kind;
 
     public static string? PickClip(AnimationPlayer player, MobClipKind kind, out double length)
+        => PickClip(player, ToAvatarState(kind), out length);
+
+    public static string? PickClip(AnimationPlayer player, AvatarAnimState state, out double length)
     {
         length = 0;
         string[] available = player.GetAnimationList();
         if (available.Length == 0) return null;
-        string? chosen = ChooseClip(available, kind);
+        // Ignore zero-length clips: the mod's picker treats duration <= 1e-4 as unusable.
+        string[] usable = available.Where(n => (player.GetAnimation(n)?.Length ?? 0.0) > 1e-4).ToArray();
+        if (usable.Length == 0) return null;
+        string? chosen = ChooseClip(usable, state);
         if (chosen == null) return null;
         Animation? anim = player.GetAnimation(chosen);
         length = anim?.Length ?? 0.0;
         return chosen;
     }
 
-    private static string? ChooseClip(IEnumerable<string> names, MobClipKind kind)
+    private static string? ChooseClip(IEnumerable<string> names, AvatarAnimState state)
     {
         var list = names.Where(n => !string.IsNullOrWhiteSpace(n)).ToList();
         if (list.Count == 0) return null;
-        switch (kind)
-        {
-            case MobClipKind.Idle:
-            {
-                string? code = FirstCode(list, IdleCodes);
-                if (code != null) return code;
-                return FirstHint(list, IdleHints) ?? list[0];
-            }
-            case MobClipKind.Walk:
-                return PickWalk(list);
-            case MobClipKind.Run:
-                return FirstCode(list, RunCodes) ?? PickWalk(list);
-            default:
-                return list[0];
-        }
-    }
+        string[] codes = CodesFor(state);
+        string[] hints = HintsFor(state);
 
-    private static string? PickWalk(List<string> list)
-    {
-        string? code = FirstCode(list, WalkCodes);
+        string? code = FirstCode(list, codes);
         if (code != null) return code;
-        foreach (string name in list)
+
+        string? hint = FirstHint(list, hints);
+        if (hint != null) return hint;
+
+        // Locomotion fallback: any l## clip that is not a special movement (climb/swim/crouch) may serve as walk/run.
+        if (state is AvatarAnimState.Walk or AvatarAnimState.Run)
         {
-            if (name.Length < 2 || char.ToLowerInvariant(name[0]) != 'l' || !char.IsDigit(name[1])) continue;
-            string prefix = name[..2].ToLowerInvariant();
-            if (prefix is "l05" or "l08" or "l09") continue;
-            return name;
+            foreach (string name in list)
+            {
+                string lower = name.ToLowerInvariant();
+                if (lower.Length >= 3 && lower[0] == 'l' && char.IsDigit(lower[1]) && char.IsDigit(lower[2]))
+                {
+                    string prefix = lower[..3];
+                    if (prefix is "l05" or "l07" or "l08" or "l09") continue;
+                    if (state == AvatarAnimState.Run && prefix == "l01") continue;
+                    if (state == AvatarAnimState.Walk && prefix == "l02") continue;
+                    return name;
+                }
+            }
         }
-        return FirstHint(list, WalkHints);
+
+        // Idle always has a usable clip when the model has any animation at all.
+        if (state == AvatarAnimState.Idle) return list[0];
+        return null;
     }
 
     private static string? FirstCode(List<string> names, string[] codes)
     {
         foreach (string code in codes)
             foreach (string name in names)
-                if (name.Equals(code, StringComparison.OrdinalIgnoreCase) ||
-                    name.StartsWith(code + "_", StringComparison.OrdinalIgnoreCase) ||
-                    name.StartsWith(code + " ", StringComparison.OrdinalIgnoreCase))
+                if (ContainsCode(name, code))
                     return name;
         return null;
+    }
+
+    private static bool ContainsCode(string name, string code)
+    {
+        int start = 0;
+        while (start <= name.Length - code.Length)
+        {
+            int index = name.IndexOf(code, start, StringComparison.OrdinalIgnoreCase);
+            if (index < 0) return false;
+            bool leftOk = index == 0 || !char.IsLetterOrDigit(name[index - 1]);
+            int end = index + code.Length;
+            bool rightOk = end >= name.Length || !char.IsLetterOrDigit(name[end]);
+            if (leftOk && rightOk) return true;
+            start = index + 1;
+        }
+        return false;
     }
 
     private static string? FirstHint(List<string> names, string[] hints)
     {
         foreach (string hint in hints)
             foreach (string name in names)
+                if (name.Equals(hint, StringComparison.OrdinalIgnoreCase)) return name;
+        foreach (string hint in hints)
+            foreach (string name in names)
                 if (name.Contains(hint, StringComparison.OrdinalIgnoreCase)) return name;
         return null;
+    }
+
+    /// <summary>Set a clip's loop mode; returns its length in seconds (0 when missing).</summary>
+    public static double ConfigureClip(AnimationPlayer player, string? clip, bool loop)
+    {
+        if (clip == null || !player.HasAnimation(clip)) return 0;
+        Animation? anim = player.GetAnimation(clip);
+        if (anim == null) return 0;
+        anim.LoopMode = loop ? Animation.LoopModeEnum.Linear : Animation.LoopModeEnum.None;
+        return anim.Length;
     }
 
     public static string? PickAnimationForPlayer(AnimationPlayer player, string? preferred, out double length)
@@ -229,12 +397,15 @@ public sealed class NearMobTemplate
         if (available.Length == 0) return null;
         string? chosen = null;
         if (!string.IsNullOrEmpty(preferred) && player.HasAnimation(preferred)) chosen = preferred;
-        else chosen = ChooseClip(available, MobClipKind.Idle);
+        else chosen = ChooseClip(available, AvatarAnimState.Idle);
         if (chosen == null) return null;
         Animation? anim = player.GetAnimation(chosen);
         length = anim?.Length ?? 0.0;
         return chosen;
     }
+
+    public static string? PickAnimationForPlayer(AnimationPlayer player, AvatarAnimState state, out double length)
+        => PickClip(player, state, out length);
 
     public static List<T> FindAll<T>(Node root) where T : Node
     {

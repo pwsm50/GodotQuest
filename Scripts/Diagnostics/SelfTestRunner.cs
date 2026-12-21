@@ -1,3 +1,8 @@
+using CampCheck.Game.Characters;
+using CampCheck.Game.Combat;
+using CampCheck.Game.Content;
+using CampCheck.Game.Items;
+using CampCheck.Player;
 using CampCheck.Shared;
 using CampCheck.UI;
 using Godot;
@@ -250,11 +255,194 @@ public static class SelfTestRunner
             }
             Check(session.Simulation.ElapsedSeconds > 1.0, $"session.Process ticks simulation through frames ({session.Simulation.ElapsedSeconds:0.00} s)");
 
+            // ----- Canonical zone scale and character facing.
+            Check(MathF.Abs(meta.UnitScale - 3.048f) < 0.02f, $"canonical zone unit scale is 3.048 m per raw unit ({meta.UnitScale:0.0000})");
+            if (session.Player != null)
+            {
+                async Task WaitFaceFrames(int frames)
+                {
+                    for (int i = 0; i < frames; i++) await host.ToSignal(host.GetTree(), SceneTree.SignalName.PhysicsFrame);
+                }
+                PlayerController fp = session.Player;
+                Vector3 faceStart = fp.GlobalPosition;
+                fp.SetTestInput(new Vector2(0f, 1f), jumpHeld: false, walk: false);
+                await WaitFaceFrames(20);
+                fp.ClearTestInput();
+                Vector3 faceMove = fp.GlobalPosition - faceStart; faceMove.Y = 0f;
+                Vector3 faceFwd = fp.VisualForward; faceFwd.Y = 0f;
+                float faceDot = faceMove.Length() > 0.3f && faceFwd.Length() > 0.1f ? faceFwd.Normalized().Dot(faceMove.Normalized()) : -1f;
+                Check(faceDot > 0.95f, $"player model faces the run direction (dot {faceDot:0.000}, moved {faceMove.Length():0.00} m)");
+                await WaitFaceFrames(4);
+            }
+
+            // ----- Researched modules (characters, items, combat, world content).
+            (bool charOk, string charSummary) = CharacterState.SelfCheck();
+            Check(charOk, $"character rules/XP/modifiers self-check ({charSummary})");
+            List<string> combatErrors = CombatEngine.CombatSelfCheck();
+            Check(combatErrors.Count == 0, "combat/class abilities/bard/pet/skill/scroll self-check" + (combatErrors.Count > 0 ? ": " + string.Join(" | ", combatErrors.Take(3)) : ""));
+            List<string> contentErrors = ContentSelfCheck.Run(out string contentSummary);
+            Check(contentErrors.Count == 0, $"world content self-check ({contentSummary})" + (contentErrors.Count > 0 ? ": " + string.Join(" | ", contentErrors.Take(3)) : ""));
+            int gearSetsOk = 0;
+            foreach (string cls in ItemDatabase.ClassNames)
+                foreach (GearTier tier in new[] { GearTier.Starter, GearTier.Medium, GearTier.BestInSlot })
+                    if (ItemDatabase.GetGearSet(cls, tier).Count == 16) gearSetsOk++;
+            Check(ItemDatabase.All.Count >= 300 && ItemDatabase.ClassNames.Count == 14 && gearSetsOk == 42,
+                $"classic item database: {ItemDatabase.All.Count} items, {gearSetsOk}/42 full 16-slot gear sets");
+            Check(UiEditController.SnapValue(13.2f) == 15f && UiEditController.SnapValue(-7.4f) == -5f && UiEditController.SnapValue(2.4f) == 0f,
+                "UI edit mode snaps positions and sizes to 5 unit intervals");
+
+            // ----- Main menu / classic character creation screen.
+            var menu = new MainMenuScreen(session.AssetsRoot);
+            host.AddChild(menu);
+            Check(!menu.IsCreating && menu.DollView != null, "main menu opens on the title screen with a 3D race doll");
+            menu.ShowCreation();
+            menu.SelectRaceForTest(RaceId.Human);
+            menu.SelectClassForTest(ClassId.Paladin);
+            Check(menu.IsCreating && menu.CurrentDraft.Race == RaceId.Human && menu.CurrentDraft.Class == ClassId.Paladin && CharacterCreationRules.BonusAttributePoints == 2,
+                "character creation keeps race/class choices and offers exactly 2 bonus attribute points");
+            menu.Free();
+            await host.ToSignal(host.GetTree(), SceneTree.SignalName.ProcessFrame);
+
+            // ----- Full integrated gameplay session (Human Cleric -> fallback starter camp in the fixture zone).
+            IReadOnlyList<DeityId> clericDeities = CharacterCreationRules.GetAvailableDeities(RaceId.Human, ClassId.Cleric);
+            var draft = new CharacterDraft
+            {
+                Name = "Testhealer", Race = RaceId.Human, Class = ClassId.Cleric, Gender = GenderId.Female, FaceIndex = 1,
+                Deity = clericDeities.Count > 0 ? clericDeities[0] : DeityId.Agnostic,
+            };
+            draft.SetBonus(StatId.Wisdom, CharacterCreationRules.BonusAttributePoints);
+            WorldSession game = await WorldSession.BuildAsync((CampCheckApp)host, opts, benchmarkMode: false, loading: null, draft: draft);
+            GameplaySession? gs = game.Gameplay;
+            Check(gs != null, "gameplay session is created when a character draft is confirmed");
+            if (gs != null)
+            {
+                Check(gs.Character.Level == 1 && gs.Character.KnownAbilityIds.Count >= 2 && gs.Character.EquippedItemIds.Count == 16,
+                    $"level 1 character starts with {gs.Character.KnownAbilityIds.Count} auto abilities and a full 16-slot starter set");
+                Check(gs.Actors.ActorCount == gs.Content.Npcs.Count && gs.Actors.ActorCount >= 4,
+                    $"content world renderer spawned {gs.Actors.ActorCount} zone actors");
+                Check(!gs.Escape.IsOpen && !gs.Sheet.IsOpen && !gs.Journal.IsOpen && !gs.Dialog.IsShowing && !gs.Vendor.IsOpen && !gs.UiEdit.IsEditing,
+                    "all gameplay overlays start closed");
+                IReadOnlyList<string> ids = gs.UiEdit.RegisteredIds;
+                Check(gs.UiEdit.RegisteredCount >= 8 && ids.Contains("actionbar") && ids.Contains("sheet") && ids.Contains("journal") && ids.Contains("dialog") && ids.Contains("escape"),
+                    $"UI edit mode registers {gs.UiEdit.RegisteredCount} editable panels: {string.Join(",", ids)}");
+
+                // Spawn inside the class guild hall.
+                StartLocationDef start = game.StartLocation!;
+                SpawnedNpc? gm = gs.Content.FindNpc("npc_fallback_guildmaster");
+                PlayerController pc = game.Player!;
+                Vector3 pp = pc.GlobalPosition;
+                float spawnDx = pp.X - (meta.Focus.X + start.GuildHallOffsetX);
+                float spawnDz = pp.Z - (meta.Focus.Z + start.GuildHallOffsetZ);
+                Check(gm != null && MathF.Sqrt(spawnDx * spawnDx + spawnDz * spawnDz) < 1.0f && Horizontal(pp, gm) is > 2.5f and < 9.0f,
+                    $"new character spawns at the {start.GuildHallName} hall offset, {Horizontal(pp, gm):0.0} m from the guild master");
+                Check(game.StartZoneFallback && !string.IsNullOrEmpty(game.ZoneNotice), "unconverted start zone falls back with a HUD notice");
+
+                // Targeting + target ring.
+                bool cycled = gs.CycleTarget();
+                Check(cycled && gs.Target != null && gs.Target.Def.IsAttackable && gs.Actors.TargetRingVisible,
+                    $"Tab targeting picks an attackable mob ({gs.Target?.Name}) and shows the target ring");
+
+                // Dialog overlay + quest accept / kill progress / completion rewards + journal.
+                gs.SelectTargetForTest("npc_fallback_guildmaster");
+                bool talked = gs.TryTalkForTest();
+                Check(talked && gs.Dialog.IsShowing && gs.Dialog.OptionCount >= 2 && gs.Dialog.OptionsAreLeftOfNpc,
+                    $"H opens NPC dialog ({gs.Dialog.NpcName}) with {gs.Dialog.OptionCount} options left of the NPC text");
+                gs.Dialog.ChooseOption(0);
+                Check(gs.Content.Quests.ActiveCount == 1 && gs.Journal.ActiveCount == 1, "dialog option accepts a quest into the journal");
+                gs.Dialog.CloseDialog();
+                long xpBefore = gs.Character.Experience;
+                int coinsBefore = gs.Combat.CoinsCopper;
+                gs.Content.NotifyNpcKilled("mob_fallback_a", gs.Character.Name);
+                gs.Content.NotifyNpcKilled("mob_fallback_b", gs.Character.Name);
+                gs.SelectTargetForTest("npc_fallback_guildmaster");
+                bool turnedInTalk = gs.TryTalkForTest();
+                int turnInIndex = -1;
+                if (turnedInTalk)
+                {
+                    for (int oi = 0; oi < gs.Dialog.OptionTexts.Count; oi++)
+                        if (gs.Dialog.OptionTexts[oi].Contains("cleared", StringComparison.OrdinalIgnoreCase)) turnInIndex = oi;
+                    if (turnInIndex >= 0) gs.Dialog.ChooseOption(turnInIndex);
+                    if (gs.Dialog.IsShowing) gs.Dialog.CloseDialog();
+                }
+                Check(turnInIndex >= 0 && gs.Content.Quests.ActiveCount == 0 && gs.Character.Experience >= xpBefore + 120 && gs.Combat.CoinsCopper >= coinsBefore + 25,
+                    $"turning in the quest grants +{gs.Character.Experience - xpBefore} XP and +{gs.Combat.CoinsCopper - coinsBefore} copper");
+                gs.Journal.Open();
+                bool journalOk = gs.Journal.IsOpen && gs.Journal.GetJournalText().Contains("Clear the Camp");
+                gs.Journal.Close();
+                Check(journalOk, "J quest journal opens and lists the quest");
+
+                // Character sheet with 3D equipment doll and attributes.
+                gs.Sheet.Open();
+                bool sheetOk = gs.Sheet.IsOpen && gs.Sheet.EquipmentSlotCount == 16 && gs.Sheet.DisplayedAttributeCount >= 15 && gs.Sheet.Doll != null;
+                string sheetTip = gs.Sheet.GetAttributeTooltipText("Strength");
+                gs.Sheet.Close();
+                Check(sheetOk && !string.IsNullOrEmpty(sheetTip), $"character sheet shows {gs.Sheet.DisplayedAttributeCount} attribute lines, {gs.Sheet.EquipmentSlotCount} equipment slots and modifier tooltips");
+
+                // Escape menu, options tab and debug tools.
+                gs.Escape.Open();
+                gs.Escape.OpenOptions();
+                gs.Escape.SelectTab("graphics");
+                bool optionsOk = gs.Escape.IsOpen && gs.Escape.IsOptionsOpen && gs.Escape.ActiveTab == "graphics" && gs.Escape.Settings != null;
+                gs.Escape.CloseOptions();
+                gs.Escape.SetDebugEnabled(true);
+                gs.Escape.RefreshDebugLabels();
+                Check(optionsOk && gs.Escape.DebugEnabled && gs.Escape.DebugButtonsEnabled && gs.Escape.DebugButtonCount >= 4,
+                    $"Escape menu has options tabs and {gs.Escape.DebugButtonCount} enabled debug buttons");
+                int knownBeforeDebug = gs.Character.KnownAbilityIds.Count;
+                gs.Escape.ApplyDebugLevelStep(1, true);
+                gs.Escape.ApplyDebugLevelStep(5, true);
+                bool stepOk = gs.Character.Level == 7;
+                gs.Escape.ApplyDebugMaxLevel();
+                Check(stepOk && gs.Character.Level == 50 && gs.Character.KnownAbilityIds.Count > knownBeforeDebug,
+                    $"debug level buttons step +1/+5/max (level {gs.Character.Level}) and auto-grant abilities ({gs.Character.KnownAbilityIds.Count})");
+                IReadOnlyList<string> mediumIds = ItemDatabase.GetGearSet("CLERIC", GearTier.Medium);
+                gs.Escape.ApplyDebugGearSet(GearTier.Medium);
+                bool mediumOk = mediumIds.Count == 16 && gs.Character.EquippedItemIds.Values.All(v => mediumIds.Contains(v));
+                gs.Escape.ApplyDebugGearSet(GearTier.BestInSlot);
+                IReadOnlyList<string> bisIds = ItemDatabase.GetGearSet("CLERIC", GearTier.BestInSlot);
+                bool bisOk = bisIds.Count == 16 && gs.Character.EquippedItemIds.Values.All(v => bisIds.Contains(v));
+                Check(mediumOk && bisOk && gs.Equipment.HasWeaponMesh, "debug gear buttons equip full Medium and Best-in-Slot sets and rebuild the weapon mesh");
+                gs.Escape.Close();
+
+                // Action bar and guild-hall scroll vendor (level 50 Cleric, scrolls 21-50).
+                gs.ActionBar.Refresh();
+                Check(gs.ActionBar.TotalKnownCount >= 6 && gs.ActionBar.SlotCount >= 1, $"action bar lists {gs.ActionBar.TotalKnownCount} known abilities across {gs.ActionBar.PageCount} page(s)");
+                gs.Combat.AddCoins(2_000_000);
+                SpawnedNpc? merchant = gs.Content.FindNpc("npc_fallback_merchant");
+                bool vendorOpened = false, scrollBought = false;
+                if (merchant != null)
+                {
+                    pc.TeleportTo(new Vector3(merchant.WorldX + 2f, pc.GlobalPosition.Y, merchant.WorldZ));
+                    gs.SelectTargetForTest("npc_fallback_merchant");
+                    gs.TryTalkForTest();
+                    gs.Dialog.ChooseOption(0);
+                    vendorOpened = gs.Vendor.IsOpen && gs.Vendor.Items.Count > 0;
+                    if (vendorOpened)
+                    {
+                        int coinsNow = gs.Combat.CoinsCopper;
+                        AbilityDef first = gs.Vendor.Items[0];
+                        scrollBought = gs.Vendor.Buy(0);
+                        Check(scrollBought && gs.Character.KnowsAbility(first.Id) && gs.Combat.CoinsCopper == coinsNow - gs.Vendor.LastPurchasePriceCopper,
+                            $"vendor scroll purchase ({first.Name}, {gs.Vendor.LastPurchasePriceCopper}c) teaches the ability and spends coin");
+                        gs.Vendor.Close();
+                        if (gs.Dialog.IsShowing) gs.Dialog.CloseDialog();
+                    }
+                }
+                Check(vendorOpened, $"guild spell merchant opens the vendor window with {gs.Vendor.Items.Count} level-appropriate scrolls");
+                if (scrollBought) Check(gs.ActionBar.TotalKnownCount >= 7, "purchased scroll appears on the action bar");
+
+                game.DisposeWorld();
+                await host.ToSignal(host.GetTree(), SceneTree.SignalName.ProcessFrame);
+                await host.ToSignal(host.GetTree(), SceneTree.SignalName.ProcessFrame);
+            }
+
             double nearTriangles = meta.Mob.FarSourceTriangles * session.Mobs.NearCount;
             GD.Print($"SELF_TEST summary: zone={session.ZoneCode} cells={session.Zone.CellCount} lodNodes={session.Zone.LodNodeCount} " +
                      $"mobs={count} near={session.Mobs.NearCount} far={session.Mobs.FarCount} animations={session.Mobs.NearAnimationCount} " +
                      $"nearMobTris~{nearTriangles:N0} farMobTris={meta.Mob.FarTriangles * session.Mobs.FarCount:N0} " +
                      $"loadWork={session.LoadWorkSeconds:0.00}s textures={session.TextureCount} collisionFaces={session.CollisionFaceCount}");
+            session.DisposeWorld();
+            for (int f = 0; f < 3; f++) await host.ToSignal(host.GetTree(), SceneTree.SignalName.ProcessFrame);
         }
         catch (Exception ex)
         {
@@ -278,6 +466,14 @@ public static class SelfTestRunner
             Console.Error.WriteLine($"SELF_TEST_FAILED checks={passed} failed={failed}");
             host.GetTree().Quit(1);
         }
+    }
+
+    private static float Horizontal(Vector3 a, SpawnedNpc? b)
+    {
+        if (b == null) return -1f;
+        float dx = a.X - b.WorldX;
+        float dz = a.Z - b.WorldZ;
+        return MathF.Sqrt(dx * dx + dz * dz);
     }
 
 }

@@ -1,0 +1,1078 @@
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.Linq;
+using CampCheck.Game.Items;
+
+namespace CampCheck.Game.Characters;
+
+/// <summary>One source of an attribute modifier, used by the character-sheet tooltips.</summary>
+public sealed class StatModifier
+{
+    public string Source { get; init; } = "";
+    public ModifierSourceType SourceType { get; init; }
+    public int Amount { get; init; }
+}
+
+/// <summary>
+/// A buff, debuff, or other timed effect. Combat and spell systems add these; they show up in stat
+/// tooltips and expire when TickEffects runs.
+/// </summary>
+public sealed class ActiveEffect
+{
+    public string Id { get; set; } = "";
+    public string Name { get; set; } = "";
+    public string Source { get; set; } = "";
+    public bool IsDebuff { get; set; }
+    /// <summary>Seconds. Zero or less means permanent until removed.</summary>
+    public float DurationSeconds { get; set; }
+    public float RemainingSeconds { get; set; }
+    public Dictionary<StatId, int> StatModifiers { get; set; } = new();
+    public Dictionary<string, int> ResistModifiers { get; set; } = new(StringComparer.OrdinalIgnoreCase);
+    public int AcModifier { get; set; }
+    public int HpPerTick { get; set; }
+    public int ManaPerTick { get; set; }
+    public float RunSpeedPct { get; set; }
+    public float HastePct { get; set; }
+    public float SlowPct { get; set; }
+    public bool IsRoot { get; set; }
+    public bool IsMez { get; set; }
+    public bool IsStun { get; set; }
+    public bool IsSilence { get; set; }
+    public bool IsCharm { get; set; }
+    public bool IsFear { get; set; }
+    public string IconGlyph { get; set; } = "*";
+
+    public bool IsPermanent => DurationSeconds <= 0f;
+
+    public ActiveEffect Clone() => new()
+    {
+        Id = Id,
+        Name = Name,
+        Source = Source,
+        IsDebuff = IsDebuff,
+        DurationSeconds = DurationSeconds,
+        RemainingSeconds = RemainingSeconds,
+        StatModifiers = new Dictionary<StatId, int>(StatModifiers),
+        ResistModifiers = new Dictionary<string, int>(ResistModifiers, StringComparer.OrdinalIgnoreCase),
+        AcModifier = AcModifier,
+        HpPerTick = HpPerTick,
+        ManaPerTick = ManaPerTick,
+        RunSpeedPct = RunSpeedPct,
+        HastePct = HastePct,
+        SlowPct = SlowPct,
+        IsRoot = IsRoot,
+        IsMez = IsMez,
+        IsStun = IsStun,
+        IsSilence = IsSilence,
+        IsCharm = IsCharm,
+        IsFear = IsFear,
+        IconGlyph = IconGlyph,
+    };
+}
+
+public sealed class StatLineModifier
+{
+    public string Source { get; init; } = "";
+    public float Amount { get; init; }
+    public ModifierSourceType SourceType { get; init; }
+
+    public bool IsBuff => SourceType == ModifierSourceType.Buff;
+    public bool IsDebuff => SourceType == ModifierSourceType.Debuff;
+    public string Kind => SourceType switch
+    {
+        ModifierSourceType.Equipment => "Equipment",
+        ModifierSourceType.Buff => "Buff",
+        ModifierSourceType.Debuff => "Debuff",
+        ModifierSourceType.BonusPoint => "Creation bonus",
+        ModifierSourceType.ClassAdjustment => "Class",
+        ModifierSourceType.Base => "Base",
+        _ => "Other",
+    };
+    public string Text => $"{Amount.ToString("+#;-#;0", CultureInfo.InvariantCulture)}  {Source} ({Kind})";
+}
+
+public sealed class AttributeLine
+{
+    public string Key { get; init; } = "";
+    public string Label { get; init; } = "";
+    public string Value { get; init; } = "";
+    public string BaseValue { get; init; } = "";
+    public bool IsModified { get; init; }
+    public IReadOnlyList<StatLineModifier> Modifiers { get; init; } = Array.Empty<StatLineModifier>();
+    public string Note { get; init; } = "";
+
+    public string Tooltip
+    {
+        get
+        {
+            var lines = new List<string> { $"{Label}: {Value}   (base {BaseValue})" };
+            if (Modifiers.Count == 0)
+            {
+                lines.Add("  No equipment or effect modifiers.");
+            }
+            else
+            {
+                lines.Add("Modifiers:");
+                foreach (StatLineModifier mod in Modifiers) lines.Add("  " + mod.Text);
+            }
+            if (!string.IsNullOrWhiteSpace(Note)) lines.Add(Note);
+            return string.Join("\n", lines);
+        }
+    }
+}
+
+/// <summary>
+/// Runtime state of one classic character: identity, level/XP, attributes and their modifier sources,
+/// equipment, active buffs/debuffs, learned abilities, and skills. Combat and quest systems call into this;
+/// UI reads it for the character sheet and HUD.
+/// </summary>
+public sealed class CharacterState
+{
+    public const int MaxLevel = ClassicLeveling.MaxLevel;
+    public const int AutoGrantMaxLevel = ClassicLeveling.AutoGrantMaxLevel;
+    public const float BaseRunSpeedMetersPerSecond = 5.6f;
+    public const float EffectTickSeconds = 6f;
+    public const int MaxSkillValue = 255;
+
+    private readonly Dictionary<StatId, int> _creationBonus;
+    private readonly Dictionary<EquipSlot, string> _equipped = new();
+    private readonly List<ActiveEffect> _effects = new();
+    private readonly Dictionary<string, int> _skills = new(StringComparer.OrdinalIgnoreCase);
+    private readonly List<string> _knownAbilities = new();
+    private readonly Dictionary<string, string> _abilitySources = new(StringComparer.OrdinalIgnoreCase);
+    private readonly HashSet<string> _activeQuests = new(StringComparer.OrdinalIgnoreCase);
+    private readonly HashSet<string> _completedQuests = new(StringComparer.OrdinalIgnoreCase);
+
+    private int _level;
+    private long _experience;
+    private int _hp;
+    private int _mana;
+    private int _endurance;
+    private int _maxHp;
+    private int _maxMana;
+    private int _maxEndurance;
+    private int _armorClass;
+    private int _attackPower;
+    private float _hastePct;
+    private float _effectTickAccum;
+
+    public CharacterDraft Draft { get; }
+    public string Name { get; }
+    public RaceId Race { get; }
+    public ClassId Class { get; }
+    public GenderId Gender { get; }
+    public int FaceIndex { get; }
+    public DeityId Deity { get; }
+
+    public RaceDef RaceDef => ClassicCharacterData.GetRace(Race);
+    public ClassDef ClassDef => ClassicCharacterData.GetClass(Class);
+    public DeityDef DeityDef => ClassicCharacterData.GetDeity(Deity);
+    public string RaceName => RaceDef.Name;
+    public string ClassName => ClassDef.Name;
+    public string GenderName => Gender.ToString();
+    public string DeityName => DeityDef.Name;
+
+    public int Level => _level;
+    public long Experience => _experience;
+    public long ExperienceIntoLevel => Math.Max(0, _experience - ClassicLeveling.XpAtStartOfLevel(Race, Class, _level));
+    public long ExperienceSpanForLevel => Math.Max(1, ClassicLeveling.TotalXpAtEndOfLevel(Race, Class, _level) - ClassicLeveling.XpAtStartOfLevel(Race, Class, _level));
+    /// <summary>XP still needed to reach the next level (0 at max level).</summary>
+    public long ExperienceForNextLevel => _level >= MaxLevel ? 0 : Math.Max(0, ClassicLeveling.TotalXpAtEndOfLevel(Race, Class, _level) - _experience);
+    public long LastLevelExperienceTotal => ClassicLeveling.TotalXpAtEndOfLevel(Race, Class, _level);
+
+    public int Hp => _hp;
+    public int Mana => _mana;
+    public int Endurance => _endurance;
+    public int MaxHp => _maxHp;
+    public int MaxMana => _maxMana;
+    public int MaxEndurance => _maxEndurance;
+    public int ArmorClass => _armorClass;
+    public int AttackPower => _attackPower;
+    public float HastePct => _hastePct;
+    public bool IsAlive => _hp > 0;
+
+    public IReadOnlyDictionary<EquipSlot, string> EquippedItemIds => _equipped;
+    public IReadOnlyList<ActiveEffect> ActiveEffects => _effects;
+    public IReadOnlyList<string> KnownAbilityIds => _knownAbilities;
+    public IReadOnlyDictionary<string, string> KnownAbilitySources => _abilitySources;
+    public IReadOnlyDictionary<string, int> Skills => _skills;
+    public IReadOnlyCollection<string> ActiveQuestIds => _activeQuests;
+    public IReadOnlyCollection<string> CompletedQuestIds => _completedQuests;
+
+    public bool IsRooted => _effects.Any(e => e.IsRoot);
+    public bool IsMezzed => _effects.Any(e => e.IsMez);
+    public bool IsStunned => _effects.Any(e => e.IsStun);
+    public bool IsSilenced => _effects.Any(e => e.IsSilence);
+    public bool IsCharmed => _effects.Any(e => e.IsCharm);
+    public bool IsFeared => _effects.Any(e => e.IsFear);
+
+    /// <summary>Fired whenever level changes (XP or debug), with the new level. Use this to sync granted abilities.</summary>
+    public event Action<int>? LevelChanged;
+    /// <summary>Fired when the level goes up, with the new level.</summary>
+    public event Action<int>? LeveledUp;
+    /// <summary>Fired when HP/Mana/equipment/effects/skills change; UI can listen to refresh.</summary>
+    public event Action? Changed;
+    public event Action? Died;
+
+    public CharacterState(CharacterDraft draft)
+    {
+        CharacterCreationRules.ValidateOrThrow(draft);
+        Draft = draft.Clone();
+        Name = draft.Name.Trim();
+        Race = draft.Race;
+        Class = draft.Class;
+        Gender = draft.Gender;
+        FaceIndex = draft.FaceIndex;
+        Deity = draft.Deity;
+        _creationBonus = new Dictionary<StatId, int>();
+        foreach (KeyValuePair<StatId, int> kv in draft.BonusPoints)
+            if (kv.Value > 0) _creationBonus[kv.Key] = kv.Value;
+
+        _level = 1;
+        _experience = 0;
+        Recalculate();
+        RestoreAllInternal();
+    }
+
+    public void NotifyChanged() => Changed?.Invoke();
+
+    // ----------------------------------------------------------------- attributes and modifiers
+
+    public int GetRacialBaseStat(StatId stat)
+        => RaceDef.BaseStats.TryGetValue(stat, out int value) ? value : 75;
+
+    public int GetClassAdjustment(StatId stat)
+        => ClassDef.StatAdjustments.TryGetValue(stat, out int value) ? value : 0;
+
+    public int GetCreationBonus(StatId stat)
+        => _creationBonus.TryGetValue(stat, out int value) ? value : 0;
+
+    /// <summary>Race base + class adjustment + the creation bonus points, before equipment and effects.</summary>
+    public int GetBaseStat(StatId stat) => GetRacialBaseStat(stat) + GetClassAdjustment(stat) + GetCreationBonus(stat);
+
+    /// <summary>Every modifier that makes up the attribute, including racial base and class adjustment.</summary>
+    public IReadOnlyList<StatModifier> GetStatModifiers(StatId stat)
+    {
+        var mods = new List<StatModifier>
+        {
+            new() { Source = $"{RaceName} racial base", SourceType = ModifierSourceType.Base, Amount = GetRacialBaseStat(stat) },
+        };
+        int adj = GetClassAdjustment(stat);
+        if (adj != 0)
+            mods.Add(new StatModifier { Source = $"{ClassName} class adjustment", SourceType = ModifierSourceType.ClassAdjustment, Amount = adj });
+        int bonus = GetCreationBonus(stat);
+        if (bonus != 0)
+            mods.Add(new StatModifier { Source = "Creation bonus", SourceType = ModifierSourceType.BonusPoint, Amount = bonus });
+
+        foreach (ItemDef item in EquippedItems())
+        {
+            int amount = item.Stat(StatIds.Code(stat));
+            if (amount != 0)
+                mods.Add(new StatModifier { Source = item.Name + " (equipment)", SourceType = ModifierSourceType.Equipment, Amount = amount });
+        }
+        foreach (ActiveEffect effect in _effects)
+        {
+            if (effect.StatModifiers.TryGetValue(stat, out int amount) && amount != 0)
+                mods.Add(new StatModifier
+                {
+                    Source = EffectSourceLabel(effect),
+                    SourceType = effect.IsDebuff ? ModifierSourceType.Debuff : ModifierSourceType.Buff,
+                    Amount = amount,
+                });
+        }
+        return mods;
+    }
+
+    public int GetStat(StatId stat)
+    {
+        int value = 0;
+        foreach (StatModifier mod in GetStatModifiers(stat)) value += mod.Amount;
+        return value;
+    }
+
+    // ----------------------------------------------------------------- equipment
+
+    public ItemDef? GetEquippedItem(EquipSlot slot)
+        => _equipped.TryGetValue(slot, out string? id) ? ItemDatabase.Get(id) : null;
+
+    public IEnumerable<ItemDef> EquippedItems()
+    {
+        foreach (string id in _equipped.Values)
+        {
+            ItemDef? item = ItemDatabase.Get(id);
+            if (item != null) yield return item;
+        }
+    }
+
+    public bool Equip(string itemId)
+    {
+        ItemDef? item = ItemDatabase.Get(itemId);
+        if (item == null) return false;
+        if (!item.AllowsClass(Class.ToString())) return false;
+        _equipped[item.Slot] = item.Id;
+        Recalculate();
+        NotifyChanged();
+        return true;
+    }
+
+    public ItemDef? Unequip(EquipSlot slot)
+    {
+        if (!_equipped.TryGetValue(slot, out string? id)) return null;
+        _equipped.Remove(slot);
+        ItemDef? item = ItemDatabase.Get(id);
+        Recalculate();
+        NotifyChanged();
+        return item;
+    }
+
+    /// <summary>Debug/character-sheet helper: replaces all equipment with the class's Starter, Medium, or Best-in-Slot set.</summary>
+    public bool SetEquipmentSet(GearTier tier)
+    {
+        IReadOnlyList<string> ids = ItemDatabase.GetGearSet(Class.ToString(), tier);
+        if (ids.Count == 0) return false;
+        _equipped.Clear();
+        foreach (string id in ids)
+        {
+            ItemDef? item = ItemDatabase.Get(id);
+            if (item == null) continue;
+            if (!item.AllowsClass(Class.ToString())) continue;
+            _equipped[item.Slot] = item.Id;
+        }
+        Recalculate();
+        NotifyChanged();
+        return _equipped.Count > 0;
+    }
+
+    private int EquipmentStatTotal(string code)
+    {
+        int total = 0;
+        foreach (ItemDef item in EquippedItems()) total += item.Stat(code);
+        return total;
+    }
+
+    // ----------------------------------------------------------------- active effects
+
+    public void AddEffect(ActiveEffect effect)
+    {
+        if (effect == null || string.IsNullOrWhiteSpace(effect.Id)) return;
+        if (effect.DurationSeconds > 0f && effect.RemainingSeconds <= 0f)
+            effect.RemainingSeconds = effect.DurationSeconds;
+        int index = _effects.FindIndex(e => string.Equals(e.Id, effect.Id, StringComparison.OrdinalIgnoreCase));
+        if (index >= 0) _effects[index] = effect;
+        else _effects.Add(effect);
+        Recalculate();
+        NotifyChanged();
+    }
+
+    public bool RemoveEffect(string id)
+    {
+        if (string.IsNullOrWhiteSpace(id)) return false;
+        int removed = _effects.RemoveAll(e => string.Equals(e.Id, id, StringComparison.OrdinalIgnoreCase));
+        if (removed == 0) return false;
+        Recalculate();
+        NotifyChanged();
+        return true;
+    }
+
+    public bool HasEffect(string id)
+        => !string.IsNullOrWhiteSpace(id) && _effects.Any(e => string.Equals(e.Id, id, StringComparison.OrdinalIgnoreCase));
+
+    public ActiveEffect? GetEffect(string id)
+        => _effects.FirstOrDefault(e => string.Equals(e.Id, id, StringComparison.OrdinalIgnoreCase));
+
+    public void ClearEffects()
+    {
+        if (_effects.Count == 0) return;
+        _effects.Clear();
+        _effectTickAccum = 0f;
+        Recalculate();
+        NotifyChanged();
+    }
+
+    /// <summary>
+    /// Advances effect timers and applies HpPerTick/ManaPerTick once per EQ tick (6 seconds).
+    /// DoTs can bring HP to 0 and raise Died; HoTs never exceed the maximum.
+    /// </summary>
+    public void TickEffects(float dt)
+    {
+        if (dt <= 0f || _effects.Count == 0) return;
+        _effectTickAccum += dt;
+        bool changed = false;
+
+        if (_effectTickAccum >= EffectTickSeconds)
+        {
+            _effectTickAccum -= EffectTickSeconds;
+            if (_effectTickAccum > EffectTickSeconds) _effectTickAccum = 0f;
+            bool wasAlive = IsAlive;
+            foreach (ActiveEffect effect in _effects)
+            {
+                if (effect.HpPerTick != 0 && _hp > 0)
+                    _hp = Math.Clamp(_hp + effect.HpPerTick, 0, _maxHp);
+                if (effect.ManaPerTick != 0)
+                    _mana = Math.Clamp(_mana + effect.ManaPerTick, 0, _maxMana);
+            }
+            changed = true;
+            if (wasAlive && _hp <= 0) Died?.Invoke();
+        }
+
+        int expired = 0;
+        foreach (ActiveEffect effect in _effects)
+        {
+            if (effect.DurationSeconds <= 0f) continue;
+            effect.RemainingSeconds -= dt;
+        }
+        expired = _effects.RemoveAll(e => e.DurationSeconds > 0f && e.RemainingSeconds <= 0f);
+        if (expired > 0)
+        {
+            Recalculate();
+            changed = true;
+        }
+        if (changed) NotifyChanged();
+    }
+
+    private static string EffectSourceLabel(ActiveEffect effect)
+    {
+        string name = string.IsNullOrWhiteSpace(effect.Name) ? effect.Id : effect.Name;
+        return string.IsNullOrWhiteSpace(effect.Source) || string.Equals(effect.Source, name, StringComparison.OrdinalIgnoreCase)
+            ? name + " (effect)"
+            : $"{name} ({effect.Source})";
+    }
+
+    // ----------------------------------------------------------------- derived stats
+
+    private int HpContribution(int stamina)
+        => ClassDef.BaseHp + (Level - 1) * ClassDef.HpPerLevel + Math.Max(0, stamina - 75) * Level / 10;
+
+    private int ManaContribution(int manaAttribute)
+    {
+        if (!ClassDef.ManaStat.HasValue) return 0;
+        if (ClassDef.IsHybrid && Level < 9) return 0;
+        int levels = Level - (ClassDef.IsHybrid ? 8 : 0);
+        return (int)(ClassDef.ManaPerStat * manaAttribute + levels * ClassDef.ManaPerLevel);
+    }
+
+    private int EnduranceContribution(int stamina)
+        => 100 + (Level - 1) * 8 + Math.Max(0, stamina - 75);
+
+    private int AgilityArmorClass(int agility)
+        => Math.Clamp((agility - 75) / 5, -20, 40);
+
+    private void Recalculate()
+    {
+        ClassDef cls = ClassDef;
+        int stamina = GetStat(StatId.Stamina);
+        int agility = GetStat(StatId.Agility);
+        int strength = GetStat(StatId.Strength);
+
+        _maxHp = Math.Max(1, HpContribution(stamina) + EquipmentStatTotal("HP"));
+        if (cls.ManaStat.HasValue)
+            _maxMana = Math.Max(0, ManaContribution(GetStat(cls.ManaStat.Value)) + EquipmentStatTotal("MANA"));
+        else
+            _maxMana = 0;
+        _maxEndurance = Math.Max(0, EnduranceContribution(stamina) + EquipmentStatTotal("END"));
+        _armorClass = Math.Max(0, 10 + Level * 2 + AgilityArmorClass(agility) + EquipmentStatTotal("AC") +
+                                  _effects.Sum(e => e.AcModifier));
+        _attackPower = Math.Max(1, strength + Level * 2 + EquipmentStatTotal("ATK"));
+        _hastePct = EquipmentStatTotal("HASTE") + _effects.Sum(e => e.HastePct);
+
+        _hp = Math.Clamp(_hp, 0, _maxHp);
+        _mana = Math.Clamp(_mana, 0, _maxMana);
+        _endurance = Math.Clamp(_endurance, 0, _maxEndurance);
+    }
+
+    public float RunSpeedPercent
+    {
+        get
+        {
+            float best = 0f;
+            foreach (ItemDef item in EquippedItems())
+                if (item.RunSpeedPct > best) best = item.RunSpeedPct;
+            foreach (ActiveEffect effect in _effects)
+                if (effect.RunSpeedPct > best) best = effect.RunSpeedPct;
+            float slow = _effects.Sum(e => Math.Max(0f, e.SlowPct));
+            return Math.Clamp(best - slow, -90f, 200f);
+        }
+    }
+
+    public float RunSpeedMetersPerSecond
+        => BaseRunSpeedMetersPerSecond * (1f + RunSpeedPercent / 100f);
+
+    public int GetResist(string code)
+    {
+        int total = EquipmentStatTotal(code);
+        foreach (ActiveEffect effect in _effects)
+            if (effect.ResistModifiers.TryGetValue(code, out int amount)) total += amount;
+        return total;
+    }
+
+    // ----------------------------------------------------------------- resources and combat
+
+    /// <summary>Applies damage. Returns true when the character is dead (HP reached 0 or was already 0).</summary>
+    public bool TakeDamage(int amount)
+    {
+        if (amount <= 0) return !IsAlive;
+        bool wasAlive = IsAlive;
+        _hp = Math.Max(0, _hp - amount);
+        NotifyChanged();
+        bool dead = _hp <= 0;
+        if (wasAlive && dead) Died?.Invoke();
+        return dead;
+    }
+
+    public void Heal(int amount)
+    {
+        if (amount <= 0 || !IsAlive) return;
+        _hp = Math.Clamp(_hp + amount, 0, _maxHp);
+        NotifyChanged();
+    }
+
+    public bool SpendMana(int cost)
+    {
+        if (cost <= 0) return true;
+        if (_mana < cost) return false;
+        _mana -= cost;
+        NotifyChanged();
+        return true;
+    }
+
+    public void RestoreMana(int amount)
+    {
+        if (amount == 0) return;
+        _mana = Math.Clamp(_mana + amount, 0, _maxMana);
+        NotifyChanged();
+    }
+
+    public void RestoreAll()
+    {
+        RestoreAllInternal();
+        NotifyChanged();
+    }
+
+    private void RestoreAllInternal()
+    {
+        _hp = _maxHp;
+        _mana = _maxMana;
+        _endurance = _maxEndurance;
+    }
+
+    // ----------------------------------------------------------------- leveling
+
+    /// <summary>Adds XP and levels up as needed (classic curve, multiple levels in one call supported).</summary>
+    public void AddExperience(long amount)
+    {
+        if (amount <= 0 || _level >= MaxLevel) return;
+        int oldLevel = _level;
+        int oldMaxHp = _maxHp;
+        int oldMaxMana = _maxMana;
+        int oldMaxEndurance = _maxEndurance;
+
+        long cap = ClassicLeveling.TotalXpAtEndOfLevel(Race, Class, MaxLevel);
+        _experience = Math.Min(cap, _experience + amount);
+        while (_level < MaxLevel && _experience >= ClassicLeveling.TotalXpAtEndOfLevel(Race, Class, _level))
+            _level++;
+
+        if (_level != oldLevel)
+        {
+            Recalculate();
+            if (_hp > 0)
+            {
+                _hp = Math.Clamp(_hp + Math.Max(0, _maxHp - oldMaxHp), 0, _maxHp);
+                _mana = Math.Clamp(_mana + Math.Max(0, _maxMana - oldMaxMana), 0, _maxMana);
+                _endurance = Math.Clamp(_endurance + Math.Max(0, _maxEndurance - oldMaxEndurance), 0, _maxEndurance);
+            }
+            NotifyChanged();
+            LevelChanged?.Invoke(_level);
+            LeveledUp?.Invoke(_level);
+        }
+        else
+        {
+            NotifyChanged();
+        }
+    }
+
+    /// <summary>Debug/setup helper. Sets the level, places XP at the start of that level, and restores resources.</summary>
+    public void SetLevel(int level)
+    {
+        int clamped = Math.Clamp(level, 1, MaxLevel);
+        int oldLevel = _level;
+        _level = clamped;
+        _experience = ClassicLeveling.XpAtStartOfLevel(Race, Class, clamped);
+        Recalculate();
+        RestoreAllInternal();
+        NotifyChanged();
+        if (_level != oldLevel)
+        {
+            LevelChanged?.Invoke(_level);
+            if (_level > oldLevel) LeveledUp?.Invoke(_level);
+        }
+    }
+
+    public enum LevelStep
+    {
+        One = 1,
+        Five = 5,
+        Max = 0,
+    }
+
+    public void AdjustLevel(int delta) => SetLevel(_level + delta);
+
+    /// <summary>Debug buttons: +1/-1, +5/-5, or max level (decrease max goes to level 1).</summary>
+    public void AdjustLevel(LevelStep step, bool increase)
+    {
+        if (step == LevelStep.Max)
+        {
+            SetLevel(increase ? MaxLevel : 1);
+            return;
+        }
+        int amount = step == LevelStep.Five ? 5 : 1;
+        SetLevel(_level + (increase ? amount : -amount));
+    }
+
+    public void SetLevelToMax() => SetLevel(MaxLevel);
+
+    // ----------------------------------------------------------------- abilities, skills, quests
+
+    public bool KnowsAbility(string abilityId)
+        => !string.IsNullOrWhiteSpace(abilityId) && _abilitySources.ContainsKey(abilityId.Trim());
+
+    public bool LearnAbility(string abilityId, string source = "auto")
+    {
+        if (string.IsNullOrWhiteSpace(abilityId)) return false;
+        string id = abilityId.Trim();
+        if (_abilitySources.ContainsKey(id)) return false;
+        _knownAbilities.Add(id);
+        _abilitySources[id] = source;
+        NotifyChanged();
+        return true;
+    }
+
+    public bool RemoveAbility(string abilityId)
+    {
+        if (string.IsNullOrWhiteSpace(abilityId)) return false;
+        string id = abilityId.Trim();
+        if (!_abilitySources.Remove(id)) return false;
+        _knownAbilities.RemoveAll(a => string.Equals(a, id, StringComparison.OrdinalIgnoreCase));
+        NotifyChanged();
+        return true;
+    }
+
+    public int GetSkill(string skillId)
+        => !string.IsNullOrWhiteSpace(skillId) && _skills.TryGetValue(skillId.Trim(), out int value) ? value : 0;
+
+    public void SetSkill(string skillId, int value)
+    {
+        if (string.IsNullOrWhiteSpace(skillId)) return;
+        _skills[skillId.Trim()] = Math.Clamp(value, 0, MaxSkillValue);
+        NotifyChanged();
+    }
+
+    public int RaiseSkill(string skillId, int amount)
+    {
+        int next = Math.Clamp(GetSkill(skillId) + Math.Max(0, amount), 0, MaxSkillValue);
+        SetSkill(skillId, next);
+        return next;
+    }
+
+    public bool StartQuest(string questId)
+    {
+        if (string.IsNullOrWhiteSpace(questId)) return false;
+        string id = questId.Trim();
+        if (_completedQuests.Contains(id) || _activeQuests.Contains(id)) return false;
+        _activeQuests.Add(id);
+        NotifyChanged();
+        return true;
+    }
+
+    public bool CompleteQuest(string questId)
+    {
+        if (string.IsNullOrWhiteSpace(questId)) return false;
+        string id = questId.Trim();
+        if (!_activeQuests.Remove(id)) return false;
+        _completedQuests.Add(id);
+        NotifyChanged();
+        return true;
+    }
+
+    public bool IsQuestActive(string questId)
+        => !string.IsNullOrWhiteSpace(questId) && _activeQuests.Contains(questId.Trim());
+
+    public bool HasCompletedQuest(string questId)
+        => !string.IsNullOrWhiteSpace(questId) && _completedQuests.Contains(questId.Trim());
+
+    // ----------------------------------------------------------------- character-sheet lines
+
+    private static StatLineModifier ToLineModifier(StatModifier mod, string? sourceSuffix = null, float multiplier = 1f)
+        => new()
+        {
+            Source = string.IsNullOrEmpty(sourceSuffix) ? mod.Source : $"{mod.Source} [{sourceSuffix}]",
+            Amount = mod.Amount * multiplier,
+            SourceType = mod.SourceType,
+        };
+
+    private List<StatLineModifier> DerivedModifiers(StatId stat)
+    {
+        var result = new List<StatLineModifier>();
+        foreach (StatModifier mod in GetStatModifiers(stat))
+        {
+            if (mod.SourceType is ModifierSourceType.Base or ModifierSourceType.ClassAdjustment or ModifierSourceType.BonusPoint) continue;
+            result.Add(ToLineModifier(mod));
+        }
+        return result;
+    }
+
+    /// <summary>
+    /// All lines for the character sheet: the seven attributes plus run speed, HP, mana, endurance, AC,
+    /// attack power, haste, and resists. Each line carries its base value and every modifier source.
+    /// </summary>
+    public IReadOnlyList<AttributeLine> GetAttributeLines()
+    {
+        var lines = new List<AttributeLine>();
+
+        foreach (StatId stat in StatIds.All)
+        {
+            List<StatLineModifier> mods = DerivedModifiers(stat);
+            lines.Add(new AttributeLine
+            {
+                Key = StatIds.Code(stat),
+                Label = StatIds.DisplayName(stat),
+                Value = GetStat(stat).ToString(CultureInfo.InvariantCulture),
+                BaseValue = GetBaseStat(stat).ToString(CultureInfo.InvariantCulture),
+                IsModified = mods.Count > 0,
+                Modifiers = mods,
+                Note = StatIds.Summary(stat),
+            });
+        }
+
+        // Run speed: strongest positive modifier applies (run-speed buffs do not stack), slows reduce it.
+        var runMods = new List<StatLineModifier>();
+        float best = 0f;
+        foreach (ItemDef item in EquippedItems())
+            if (item.RunSpeedPct != 0)
+            {
+                runMods.Add(new StatLineModifier { Source = item.Name, Amount = item.RunSpeedPct, SourceType = ModifierSourceType.Equipment });
+                if (item.RunSpeedPct > best) best = item.RunSpeedPct;
+            }
+        foreach (ActiveEffect effect in _effects)
+        {
+            if (effect.RunSpeedPct != 0)
+            {
+                runMods.Add(new StatLineModifier
+                {
+                    Source = EffectSourceLabel(effect),
+                    Amount = effect.RunSpeedPct,
+                    SourceType = effect.IsDebuff ? ModifierSourceType.Debuff : ModifierSourceType.Buff,
+                });
+                if (effect.RunSpeedPct > best) best = effect.RunSpeedPct;
+            }
+            if (effect.SlowPct > 0f)
+            {
+                runMods.Add(new StatLineModifier
+                {
+                    Source = EffectSourceLabel(effect) + " [slow]",
+                    Amount = -effect.SlowPct,
+                    SourceType = ModifierSourceType.Debuff,
+                });
+            }
+        }
+        float runPct = RunSpeedPercent;
+        string runValue = runPct == 0f
+            ? $"{RunSpeedMetersPerSecond:0.00} m/s"
+            : $"{RunSpeedMetersPerSecond:0.00} m/s ({runPct:+0.#;-0.#;0}%)";
+        lines.Add(new AttributeLine
+        {
+            Key = "RUN_SPEED",
+            Label = "Run Speed",
+            Value = runValue,
+            BaseValue = $"{BaseRunSpeedMetersPerSecond:0.00} m/s",
+            IsModified = runMods.Count > 0,
+            Modifiers = runMods,
+            Note = "Run-speed buffs do not stack; the strongest positive modifier applies, then slows reduce it.",
+        });
+
+        // Hit points = class/level base + Stamina contribution + flat equipment HP.
+        int baseStamina = GetBaseStat(StatId.Stamina);
+        var hpMods = new List<StatLineModifier>();
+        int runningStamina = baseStamina;
+        foreach (StatModifier mod in GetStatModifiers(StatId.Stamina))
+        {
+            if (mod.SourceType is ModifierSourceType.Base or ModifierSourceType.ClassAdjustment or ModifierSourceType.BonusPoint) continue;
+            int before = HpContribution(runningStamina);
+            runningStamina += mod.Amount;
+            int delta = HpContribution(runningStamina) - before;
+            if (delta != 0) hpMods.Add(ToLineModifier(mod, "STA"));
+        }
+        foreach (ItemDef item in EquippedItems())
+        {
+            int hp = item.Stat("HP");
+            if (hp != 0) hpMods.Add(new StatLineModifier { Source = item.Name, Amount = hp, SourceType = ModifierSourceType.Equipment });
+        }
+        lines.Add(new AttributeLine
+        {
+            Key = "HP",
+            Label = "Hit Points",
+            Value = MaxHp.ToString(CultureInfo.InvariantCulture),
+            BaseValue = HpContribution(baseStamina).ToString(CultureInfo.InvariantCulture),
+            IsModified = hpMods.Count > 0,
+            Modifiers = hpMods,
+            Note = "Class and level base, plus Stamina and equipment bonuses.",
+        });
+
+        // Mana.
+        var manaMods = new List<StatLineModifier>();
+        string manaNote;
+        int baseMana;
+        if (!ClassDef.ManaStat.HasValue)
+        {
+            baseMana = 0;
+            manaNote = "This class has no mana pool in classic EverQuest.";
+        }
+        else
+        {
+            StatId manaStat = ClassDef.ManaStat.Value;
+            int baseManaStat = GetBaseStat(manaStat);
+            baseMana = ManaContribution(baseManaStat);
+            int runningManaStat = baseManaStat;
+            foreach (StatModifier mod in GetStatModifiers(manaStat))
+            {
+                if (mod.SourceType is ModifierSourceType.Base or ModifierSourceType.ClassAdjustment or ModifierSourceType.BonusPoint) continue;
+                int before = ManaContribution(runningManaStat);
+                runningManaStat += mod.Amount;
+                int delta = ManaContribution(runningManaStat) - before;
+                if (delta != 0) manaMods.Add(ToLineModifier(mod, StatIds.Code(manaStat)));
+            }
+            foreach (ItemDef item in EquippedItems())
+            {
+                int mana = item.Stat("MANA");
+                if (mana != 0) manaMods.Add(new StatLineModifier { Source = item.Name, Amount = mana, SourceType = ModifierSourceType.Equipment });
+            }
+            manaNote = ClassDef.IsHybrid && Level < 9
+                ? "Hybrid spell casting (and mana) begins at level 9."
+                : $"Mana pool from {StatIds.DisplayName(manaStat)} and level, plus equipment MANA.";
+        }
+        lines.Add(new AttributeLine
+        {
+            Key = "MANA",
+            Label = "Mana",
+            Value = MaxMana.ToString(CultureInfo.InvariantCulture),
+            BaseValue = baseMana.ToString(CultureInfo.InvariantCulture),
+            IsModified = manaMods.Count > 0,
+            Modifiers = manaMods,
+            Note = manaNote,
+        });
+
+        // Endurance.
+        var endMods = new List<StatLineModifier>();
+        int runningEndStamina = baseStamina;
+        foreach (StatModifier mod in GetStatModifiers(StatId.Stamina))
+        {
+            if (mod.SourceType is ModifierSourceType.Base or ModifierSourceType.ClassAdjustment or ModifierSourceType.BonusPoint) continue;
+            int before = EnduranceContribution(runningEndStamina);
+            runningEndStamina += mod.Amount;
+            int delta = EnduranceContribution(runningEndStamina) - before;
+            if (delta != 0) endMods.Add(ToLineModifier(mod, "STA"));
+        }
+        foreach (ItemDef item in EquippedItems())
+        {
+            int end = item.Stat("END");
+            if (end != 0) endMods.Add(new StatLineModifier { Source = item.Name, Amount = end, SourceType = ModifierSourceType.Equipment });
+        }
+        lines.Add(new AttributeLine
+        {
+            Key = "END",
+            Label = "Endurance",
+            Value = MaxEndurance.ToString(CultureInfo.InvariantCulture),
+            BaseValue = EnduranceContribution(baseStamina).ToString(CultureInfo.InvariantCulture),
+            IsModified = endMods.Count > 0,
+            Modifiers = endMods,
+            Note = "Melee stamina pool from level, Stamina, and equipment END.",
+        });
+
+        // Armor class.
+        int baseAgi = GetBaseStat(StatId.Agility);
+        var acMods = new List<StatLineModifier>();
+        int runningAgi = baseAgi;
+        foreach (StatModifier mod in GetStatModifiers(StatId.Agility))
+        {
+            if (mod.SourceType is ModifierSourceType.Base or ModifierSourceType.ClassAdjustment or ModifierSourceType.BonusPoint) continue;
+            int before = AgilityArmorClass(runningAgi);
+            runningAgi += mod.Amount;
+            int delta = AgilityArmorClass(runningAgi) - before;
+            if (delta != 0) acMods.Add(ToLineModifier(mod, "AGI"));
+        }
+        foreach (ItemDef item in EquippedItems())
+        {
+            int ac = item.Stat("AC");
+            if (ac != 0) acMods.Add(new StatLineModifier { Source = item.Name, Amount = ac, SourceType = ModifierSourceType.Equipment });
+        }
+        foreach (ActiveEffect effect in _effects)
+        {
+            if (effect.AcModifier != 0)
+                acMods.Add(new StatLineModifier
+                {
+                    Source = EffectSourceLabel(effect),
+                    Amount = effect.AcModifier,
+                    SourceType = effect.IsDebuff ? ModifierSourceType.Debuff : ModifierSourceType.Buff,
+                });
+        }
+        lines.Add(new AttributeLine
+        {
+            Key = "AC",
+            Label = "Armor Class",
+            Value = ArmorClass.ToString(CultureInfo.InvariantCulture),
+            BaseValue = (10 + Level * 2 + AgilityArmorClass(baseAgi)).ToString(CultureInfo.InvariantCulture),
+            IsModified = acMods.Count > 0,
+            Modifiers = acMods,
+            Note = "Base 10 + 2 per level + Agility bonus, plus equipment and effect AC.",
+        });
+
+        // Attack power.
+        var atkMods = new List<StatLineModifier>();
+        foreach (StatModifier mod in GetStatModifiers(StatId.Strength))
+        {
+            if (mod.SourceType is ModifierSourceType.Base or ModifierSourceType.ClassAdjustment or ModifierSourceType.BonusPoint) continue;
+            atkMods.Add(ToLineModifier(mod, "STR"));
+        }
+        foreach (ItemDef item in EquippedItems())
+        {
+            int atk = item.Stat("ATK");
+            if (atk != 0) atkMods.Add(new StatLineModifier { Source = item.Name, Amount = atk, SourceType = ModifierSourceType.Equipment });
+        }
+        lines.Add(new AttributeLine
+        {
+            Key = "ATK",
+            Label = "Attack Power",
+            Value = AttackPower.ToString(CultureInfo.InvariantCulture),
+            BaseValue = (GetBaseStat(StatId.Strength) + Level * 2).ToString(CultureInfo.InvariantCulture),
+            IsModified = atkMods.Count > 0,
+            Modifiers = atkMods,
+            Note = "Strength + 2 per level + equipment ATK.",
+        });
+
+        // Haste.
+        var hasteMods = new List<StatLineModifier>();
+        foreach (ItemDef item in EquippedItems())
+            if (item.HastePct != 0)
+                hasteMods.Add(new StatLineModifier { Source = item.Name, Amount = item.HastePct, SourceType = ModifierSourceType.Equipment });
+        foreach (ActiveEffect effect in _effects)
+            if (effect.HastePct != 0)
+                hasteMods.Add(new StatLineModifier
+                {
+                    Source = EffectSourceLabel(effect),
+                    Amount = effect.HastePct,
+                    SourceType = effect.IsDebuff ? ModifierSourceType.Debuff : ModifierSourceType.Buff,
+                });
+        lines.Add(new AttributeLine
+        {
+            Key = "HASTE",
+            Label = "Haste",
+            Value = $"{HastePct:+0.#;-0.#;0}%",
+            BaseValue = "0%",
+            IsModified = hasteMods.Count > 0,
+            Modifiers = hasteMods,
+            Note = "Haste lowers melee attack delay.",
+        });
+
+        // Resists.
+        AddResistLine(lines, "SV_MAGIC", "Magic Resist");
+        AddResistLine(lines, "SV_FIRE", "Fire Resist");
+        AddResistLine(lines, "SV_COLD", "Cold Resist");
+        AddResistLine(lines, "SV_DISEASE", "Disease Resist");
+        AddResistLine(lines, "SV_POISON", "Poison Resist");
+
+        return lines;
+    }
+
+    private void AddResistLine(List<AttributeLine> lines, string code, string label)
+    {
+        var mods = new List<StatLineModifier>();
+        foreach (ItemDef item in EquippedItems())
+        {
+            int value = item.Stat(code);
+            if (value != 0) mods.Add(new StatLineModifier { Source = item.Name, Amount = value, SourceType = ModifierSourceType.Equipment });
+        }
+        foreach (ActiveEffect effect in _effects)
+        {
+            if (effect.ResistModifiers.TryGetValue(code, out int value) && value != 0)
+                mods.Add(new StatLineModifier
+                {
+                    Source = EffectSourceLabel(effect),
+                    Amount = value,
+                    SourceType = effect.IsDebuff ? ModifierSourceType.Debuff : ModifierSourceType.Buff,
+                });
+        }
+        lines.Add(new AttributeLine
+        {
+            Key = code,
+            Label = label,
+            Value = GetResist(code).ToString(CultureInfo.InvariantCulture),
+            BaseValue = "0",
+            IsModified = mods.Count > 0,
+            Modifiers = mods,
+            Note = "Resist bonus from equipment and effects (racial resists are not included here).",
+        });
+    }
+
+    // ----------------------------------------------------------------- self-check helper
+
+    /// <summary>
+    /// Fast sanity check usable by the lead's headless self-test. Verifies the classic tables, creation
+    /// validation, XP curve, equipment sets, and modifier tooltips without needing a display.
+    /// </summary>
+    public static (bool Ok, string Summary) SelfCheck()
+    {
+        var errors = new List<string>();
+        void Expect(bool condition, string message)
+        {
+            if (!condition) errors.Add(message);
+        }
+
+        Expect(ClassicCharacterData.Races.Count == 12, "expected 12 classic races");
+        Expect(ClassicCharacterData.Classes.Count == 14, "expected 14 classic classes");
+        foreach (RaceDef race in ClassicCharacterData.Races.Values)
+        {
+            Expect(race.PlayableClasses.Count > 0, $"{race.Name} has no classes");
+            Expect(StartLocationResolver.TryGet(race.Id, race.PlayableClasses[0], out StartLocationDef? loc) && loc != null && loc.ZoneCode.Length > 0,
+                $"{race.Name} has no start location");
+            Expect(race.HeightMeters > 1.0f && race.HeightMeters < 3.5f, $"{race.Name} height out of range");
+            foreach (ClassId cls in race.PlayableClasses)
+                Expect(ClassicCharacterData.GetDeities(race.Id, cls).Count > 0, $"{race.Name} {cls} has no deities");
+        }
+        Expect(MathF.Abs(ClassicCharacterData.GetRace(RaceId.WoodElf).HeightMeters - 1.80f) < 0.001f, "Wood Elf height must be 1.80 m");
+        Expect(MathF.Abs(ClassicCharacterData.GetRace(RaceId.Human).HeightMeters - 2.16f) < 0.001f, "Human height must be 2.16 m");
+
+        CharacterDraft draft = CharacterCreationRules.CreateDefault();
+        CharacterState state = new(draft);
+        Expect(state.Level == 1 && state.ExperienceForNextLevel == 1400, $"Wood Elf Ranger level 1 should need 1400 XP (1000 x 1.4 class), got {state.ExperienceForNextLevel}");
+        Expect(ClassicLeveling.XpForLevel(RaceId.Human, ClassId.Cleric, 1) == 1000, "Human Cleric level 1 should need 1000 XP");
+        Expect(state.GetBaseStat(StatId.Agility) == 105, $"Wood Elf Ranger base AGI should be 105, got {state.GetBaseStat(StatId.Agility)}");
+
+        state.AddEffect(new ActiveEffect
+        {
+            Id = "test_buff",
+            Name = "Test Blessing",
+            Source = "SelfCheck",
+            DurationSeconds = 30f,
+            StatModifiers = new Dictionary<StatId, int> { [StatId.Dexterity] = 10, [StatId.Stamina] = 5 },
+        });
+        state.Equip("selfcheck_missing_item");
+        IReadOnlyList<StatModifier> dexMods = state.GetStatModifiers(StatId.Dexterity);
+        Expect(dexMods.Any(m => m.SourceType == ModifierSourceType.Buff && m.Source.Contains("Test Blessing") && m.Amount == 10),
+            "buff modifier missing from GetStatModifiers");
+        AttributeLine dexLine = state.GetAttributeLines().First(l => l.Key == "DEX");
+        Expect(dexLine.IsModified && dexLine.Tooltip.Contains("Test Blessing"), "character-sheet tooltip missing buff source");
+
+        long before = state.Experience;
+        state.AddExperience(state.ExperienceForNextLevel);
+        Expect(state.Level == 2, $"expected level 2 after level 1 XP, got {state.Level} (was {before})");
+        state.SetLevel(50);
+        Expect(state.Level == 50 && state.ExperienceForNextLevel == 0, "SetLevel(50) failed");
+        Expect(ClassicLeveling.TotalXpAtEndOfLevel(RaceId.Human, ClassId.Cleric, 50) == 175_000_000L, "Human Cleric level 50 XP should be 175,000,000");
+        state.AdjustLevel(CharacterState.LevelStep.Max, false);
+        Expect(state.Level == 1, "AdjustLevel(Max, false) should go to level 1");
+
+        return (errors.Count == 0, errors.Count == 0
+            ? $"characters ok: races={ClassicCharacterData.Races.Count} classes={ClassicCharacterData.Classes.Count} starts={StartLocationResolver.All.Count} xp50={ClassicLeveling.TotalXpAtEndOfLevel(RaceId.Human, ClassId.Cleric, 50)}"
+            : string.Join("; ", errors));
+    }
+}

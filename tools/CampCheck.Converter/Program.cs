@@ -79,7 +79,7 @@ internal static class Program
 
         Console.WriteLine($"  zone: {zoneCode} ({zone.Name}, {zone.Era})");
         Console.WriteLine($"  mob:  {mob.Code} ({mob.Name})  [override with --mob <code>]");
-        Console.WriteLine($"  unit scale: {unitScale:0.0000} m per EQ unit");
+        Console.WriteLine($"  unit scale: {unitScale:0.0000} m per scene unit (0.3048 m per EQ foot; extractor scene unit = 10 EQ units)");
 
         // The cache is disposable. Rebuild the zone folder from scratch so stale cells never survive a re-bake.
         if (Directory.Exists(zoneDir)) Directory.Delete(zoneDir, true);
@@ -196,29 +196,12 @@ internal static class Program
             if (overrideScale.Value <= 0f || float.IsNaN(overrideScale.Value)) throw new ArgumentException("--scale must be positive.");
             return overrideScale.Value;
         }
-        if (index.Races.TryGetValue("hum", out EqMobRef? hum) && File.Exists(hum.FileFull))
-        {
-            try
-            {
-                GltfContent content = GltfReader.Read(hum.FileFull);
-                if (content.Bounds.HasGeometry)
-                {
-                    float height = content.Bounds.MaxY - content.Bounds.MinY;
-                    if (height > 1e-3f)
-                    {
-                        float scale = 1.8f / height;
-                        if (verbose) Console.WriteLine($"  human model raw height: {height:0.000} units -> 1.8 m");
-                        return scale;
-                    }
-                }
-            }
-            catch (Exception ex)
-            {
-                Console.WriteLine($"  warning: could not read human height from {hum.FileFull}: {ex.Message}; using 0.3 m/unit");
-            }
-        }
-        Console.WriteLine("  warning: no readable 'hum' race model; using fallback scale 0.3 m per EQ unit (override with --scale)");
-        return 0.3f;
+        // Canonical EQ zone scale. Do NOT derive this from the human model bounds: character glTFs are read
+        // with skinning (mesh/raw EQ units) while zone glTFs are in extractor scene units (1 scene unit = 10 EQ
+        // feet). Deriving the zone scale from the human mesh made the zone 10x too small when the two differed.
+        if (verbose) Console.WriteLine($"  zone scale rule: {EqRaceHeights.ZoneMetersPerSceneUnit:0.0000} m per scene unit = 0.3048 m/EQ foot x 10 EQ units/scene unit");
+        _ = index;
+        return EqRaceHeights.ZoneMetersPerSceneUnit;
     }
 
     private static string BuildSourceStamp(EqZoneRef zone, EqMobRef mob, string assetsRoot)
@@ -301,7 +284,8 @@ Options:
   --assets <dir>         EQ asset folder (default: CAMPCHECK_EQ_ASSETS, else %APPDATA%\CampCheck\eq-assets).
   --cache <dir>          Local cache folder (default: CAMPCHECK_GODOT_CACHE, else %APPDATA%\CampCheck\godot-cache).
   --cell-size <m>        Zone cell size in meters (default 64).
-  --scale <m/unit>       Override meters per EQ unit. Default: 1.8 m / human bind-pose height.
+  --scale <m/unit>       Override meters per transformed glTF scene unit. Default: 3.048 (0.3048 m/EQ foot,
+                         extractor scene unit = 10 EQ units). Character/NPC heights use the EQ race height table.
   --max-texture <px>     Downscale textures above this size (default 1024).
   --list                 List zones, mobs and races in the local assets.
   --verbose              Show extra diagnostics on errors.

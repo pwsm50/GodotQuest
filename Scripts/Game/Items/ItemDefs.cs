@@ -1,0 +1,240 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+
+namespace CampCheck.Game.Items;
+
+/// <summary>Equipment slots shown on the character sheet. MainHand holds one-handed and two-handed weapons.</summary>
+public enum EquipSlot
+{
+    Head,
+    Neck,
+    Ear1,
+    Ear2,
+    Face,
+    Chest,
+    Arms,
+    Wrist1,
+    Wrist2,
+    Hands,
+    Finger1,
+    Finger2,
+    Waist,
+    Legs,
+    Feet,
+    MainHand,
+}
+
+/// <summary>Debug gear-set tiers (user item 16): starter, medium level, and classic best-in-slot.</summary>
+public enum GearTier
+{
+    Starter,
+    Medium,
+    BestInSlot,
+}
+
+public enum ItemKind
+{
+    Armor,
+    Weapon,
+    Shield,
+    Jewelry,
+    Other,
+}
+
+/// <summary>Weapon model hints matched against local extracted EQ assets, with a procedural fallback shape.</summary>
+public sealed class WeaponVisualDef
+{
+    public string ModelKey { get; set; } = "";
+    /// <summary>Stable classic-EQ-style model code hint (may be matched loosely against extracted asset names).</summary>
+    public string EqModelCode { get; set; } = "";
+    public float LengthMeters { get; set; } = 1.0f;
+    public float GripOffset { get; set; } = 0.12f;
+    public string TintHex { get; set; } = "#B8B8B8";
+    public bool IsTwoHanded { get; set; }
+    public bool IsRanged { get; set; }
+    public string Style { get; set; } = "sword";
+}
+
+/// <summary>Armor appearance: classic EQ armor texture family plus a tint color applied by the runtime.</summary>
+public sealed class ArmorVisualDef
+{
+    public string TextureKey { get; set; } = "cloth01";
+    public string TintHex { get; set; } = "#FFFFFF";
+    public string Material { get; set; } = "cloth";
+}
+
+public sealed class ItemDef
+{
+    public string Id { get; set; } = "";
+    public string Name { get; set; } = "";
+    public EquipSlot Slot { get; set; }
+    public string ItemType { get; set; } = "Armor";
+    public ItemKind Kind { get; set; } = ItemKind.Armor;
+    public int LevelRequirement { get; set; }
+    public Dictionary<string, int> Stats { get; set; } = new(StringComparer.OrdinalIgnoreCase);
+    public int RunSpeedPct { get; set; }
+    public int HastePct { get; set; }
+    public int WeaponDamage { get; set; }
+    public int WeaponDelay { get; set; }
+    public string WeaponSkill { get; set; } = "";
+    public WeaponVisualDef? WeaponVisual { get; set; }
+    public ArmorVisualDef? ArmorVisual { get; set; }
+    public string IconGlyph { get; set; } = "?";
+    public string IconColorHex { get; set; } = "#B8B8B8";
+    public int ValueCopper { get; set; }
+    public string Description { get; set; } = "";
+    public List<string> AllowedClasses { get; set; } = new();
+    public bool ClassicEra { get; set; } = true;
+
+    public int Ac => Stat("AC");
+    public bool IsWeapon => Slot == EquipSlot.MainHand && WeaponDamage > 0;
+    public int Stat(string code) => Stats.TryGetValue(code, out int value) ? value : 0;
+
+    /// <summary>True when the class may use this item. An empty AllowedClasses list means all classes.</summary>
+    public bool AllowsClass(string className)
+    {
+        if (AllowedClasses.Count == 0) return true;
+        string wanted = ItemDatabase.NormalizeClassName(className);
+        foreach (string allowed in AllowedClasses)
+            if (ItemDatabase.NormalizeClassName(allowed) == wanted) return true;
+        return false;
+    }
+}
+
+/// <summary>
+/// All classic-era items and the 14 class x 3 tier debug gear sets. Data lives in ClassicItems.cs and
+/// GearSets.cs; this type gives the rest of the game one read-only lookup surface.
+/// </summary>
+public static class ItemDatabase
+{
+    private static readonly List<ItemDef> _all;
+    private static readonly Dictionary<string, ItemDef> _byId;
+    private static readonly Dictionary<string, IReadOnlyList<string>> _gearSets;
+    private static readonly Dictionary<string, IReadOnlyList<ItemDef>> _byClassAndLevel;
+
+    static ItemDatabase()
+    {
+        var items = new List<ItemDef>();
+        ClassicItems.AddAll(items);
+        var sets = GearSets.EnsureAndBuild(items);
+
+        // Keep insertion order, drop duplicate ids if two builders reused the same classic item.
+        var unique = new List<ItemDef>();
+        var byId = new Dictionary<string, ItemDef>(StringComparer.OrdinalIgnoreCase);
+        foreach (ItemDef item in items)
+        {
+            if (string.IsNullOrWhiteSpace(item.Id)) continue;
+            if (byId.ContainsKey(item.Id)) continue;
+            Validate(item);
+            byId[item.Id] = item;
+            unique.Add(item);
+        }
+        _all = unique;
+        _byId = byId;
+        _gearSets = sets;
+
+        var index = new Dictionary<string, IReadOnlyList<ItemDef>>(StringComparer.OrdinalIgnoreCase);
+        foreach (IGrouping<string, ItemDef> group in unique.GroupBy(i => i.Slot.ToString(), StringComparer.OrdinalIgnoreCase))
+            index[group.Key] = group.ToList();
+        _byClassAndLevel = index;
+    }
+
+    public static IReadOnlyList<ItemDef> All => _all;
+    public static IReadOnlyDictionary<string, ItemDef> ById => _byId;
+    public static IReadOnlyList<string> ClassNames => GearSets.ClassNames;
+
+    public static ItemDef? Get(string id)
+        => !string.IsNullOrWhiteSpace(id) && _byId.TryGetValue(id.Trim(), out ItemDef? item) ? item : null;
+
+    public static bool TryGet(string id, out ItemDef? item)
+    {
+        item = Get(id);
+        return item != null;
+    }
+
+    /// <summary>Returns the 16 item ids (one per EquipSlot) for a class and debug tier.</summary>
+    public static IReadOnlyList<string> GetGearSet(string className, GearTier tier)
+    {
+        string key = GearSets.SetKey(className, tier);
+        return _gearSets.TryGetValue(key, out IReadOnlyList<string>? ids) ? ids : Array.Empty<string>();
+    }
+
+    /// <summary>All items usable by a class at or below a level (for merchants, loot, and debug browsing).</summary>
+    public static IReadOnlyList<string> GetClassRestrictedItems(string className, int maxLevel)
+    {
+        string wanted = NormalizeClassName(className);
+        var result = new List<string>();
+        foreach (ItemDef item in _all)
+        {
+            if (item.LevelRequirement > maxLevel) continue;
+            if (!Allows(item, wanted)) continue;
+            result.Add(item.Id);
+        }
+        return result;
+    }
+
+    private static bool Allows(ItemDef item, string normalizedClass)
+    {
+        if (item.AllowedClasses.Count == 0) return true;
+        foreach (string allowed in item.AllowedClasses)
+            if (NormalizeClassName(allowed) == normalizedClass) return true;
+        return false;
+    }
+
+    /// <summary>Normalizes class names: "Shadow Knight", "shadow_knight", "SHD" all map to SHADOWKNIGHT.</summary>
+    public static string NormalizeClassName(string className)
+    {
+        if (string.IsNullOrWhiteSpace(className)) return "";
+        var chars = new List<char>(className.Length);
+        foreach (char raw in className)
+        {
+            if (char.IsLetterOrDigit(raw)) chars.Add(char.ToUpperInvariant(raw));
+        }
+        string key = new(chars.ToArray());
+        return key switch
+        {
+            "WAR" => "WARRIOR",
+            "CLR" => "CLERIC",
+            "PAL" => "PALADIN",
+            "RNG" => "RANGER",
+            "SHD" or "SK" => "SHADOWKNIGHT",
+            "DRU" => "DRUID",
+            "MNK" => "MONK",
+            "BRD" => "BARD",
+            "ROG" => "ROGUE",
+            "SHM" => "SHAMAN",
+            "NEC" => "NECROMANCER",
+            "WIZ" => "WIZARD",
+            "MAG" => "MAGICIAN",
+            "ENC" => "ENCHANTER",
+            _ => key,
+        };
+    }
+
+    public static string SlotDisplayName(EquipSlot slot) => slot switch
+    {
+        EquipSlot.Ear1 or EquipSlot.Ear2 => "Ear",
+        EquipSlot.Wrist1 or EquipSlot.Wrist2 => "Wrist",
+        EquipSlot.Finger1 or EquipSlot.Finger2 => "Finger",
+        EquipSlot.MainHand => "Main Hand",
+        _ => slot.ToString(),
+    };
+
+    private static void Validate(ItemDef item)
+    {
+        if (string.IsNullOrWhiteSpace(item.Name))
+            throw new InvalidOperationException($"Item '{item.Id}' has no name.");
+        if (item.Stats.Count == 0 && item.Kind != ItemKind.Other && item.Kind != ItemKind.Weapon)
+            item.Stats["AC"] = 0;
+        if (item.WeaponVisual != null && item.WeaponVisual.ModelKey.Length == 0)
+            throw new InvalidOperationException($"Weapon '{item.Id}' has no model key.");
+        if (item.Kind == ItemKind.Armor || item.Kind == ItemKind.Jewelry)
+        {
+            if (item.ArmorVisual == null)
+                item.ArmorVisual = new ArmorVisualDef { TextureKey = "cloth01", TintHex = "#FFFFFF", Material = "cloth" };
+        }
+        if (item.IconColorHex.Length == 0)
+            item.IconColorHex = item.ArmorVisual?.TintHex ?? item.WeaponVisual?.TintHex ?? "#B8B8B8";
+    }
+}

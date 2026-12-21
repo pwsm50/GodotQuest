@@ -1,0 +1,526 @@
+using System;
+using System.Collections.Generic;
+
+namespace CampCheck.Game.Content;
+
+/// <summary>Live state for one spawn: world position, health, roaming progress and respawn timer.</summary>
+public sealed class SpawnedNpc
+{
+    public NpcDef Def { get; internal set; } = null!;
+    public string Id => Def.Id;
+    public string Name => Def.Name;
+    public float OriginX { get; internal set; }
+    public float OriginZ { get; internal set; }
+    public float OffsetX { get; internal set; }
+    public float OffsetZ { get; internal set; }
+    public float WorldX { get; internal set; }
+    public float WorldY { get; internal set; }
+    public float WorldZ { get; internal set; }
+    public float Yaw { get; internal set; }
+    public int CurrentHp { get; internal set; }
+    public int MaxHp => Def.MaxHp;
+    public bool IsAlive { get; internal set; } = true;
+    public float RespawnTimer { get; internal set; }
+    public int PathIndex { get; internal set; }
+    public int PathDirection { get; internal set; } = 1;
+    public float WaitTimer { get; internal set; }
+    public System.Numerics.Vector3 WorldPosition => new(WorldX, WorldY, WorldZ);
+    public bool IsRoamer => !string.IsNullOrEmpty(Def.RoamPathId);
+}
+
+/// <summary>Active and completed quests with step counters. Kept snapshot-friendly for the journal UI.</summary>
+public sealed class QuestLog
+{
+    private readonly Dictionary<string, QuestEntry> _byId = new(StringComparer.OrdinalIgnoreCase);
+    private readonly List<QuestEntry> _entries = new();
+    private readonly List<string> _completed = new();
+
+    public IReadOnlyList<QuestEntry> ActiveEntries => _entries;
+    public IReadOnlyList<string> CompletedQuestIds => _completed;
+    public int ActiveCount => _entries.Count;
+
+    public bool IsActive(string questId) => _byId.ContainsKey(questId);
+    public bool IsCompleted(string questId) => _completed.Exists(id => string.Equals(id, questId, StringComparison.OrdinalIgnoreCase));
+
+    public QuestEntry? GetEntry(string questId)
+        => _byId.TryGetValue(questId, out QuestEntry? entry) ? entry : null;
+
+    public bool AcceptQuest(QuestDef quest)
+    {
+        if (string.IsNullOrEmpty(quest.Id)) return false;
+        if (_byId.ContainsKey(quest.Id)) return false;
+        if (!quest.Repeatable && IsCompleted(quest.Id)) return false;
+        var entry = new QuestEntry { Def = quest };
+        foreach (QuestStepDef step in quest.Steps)
+            entry.Steps.Add(new QuestStepState { Def = step });
+        _byId[quest.Id] = entry;
+        _entries.Add(entry);
+        return true;
+    }
+
+    public bool NotifyKill(string npcDefId, int amount = 1, Action<QuestEntry, QuestStepState>? onProgress = null)
+        => Advance(QuestStepKind.KillMob, npcDefId, amount, onProgress);
+
+    public bool NotifyTalk(string npcId, Action<QuestEntry, QuestStepState>? onProgress = null)
+        => Advance(QuestStepKind.TalkTo, npcId, 1, onProgress);
+
+    public bool NotifyItem(string itemId, int amount = 1, Action<QuestEntry, QuestStepState>? onProgress = null)
+        => Advance(QuestStepKind.CollectItem, itemId, amount, onProgress);
+
+    private bool Advance(QuestStepKind kind, string targetId, int amount, Action<QuestEntry, QuestStepState>? onProgress)
+    {
+        bool changed = false;
+        foreach (QuestEntry entry in _entries)
+        {
+            foreach (QuestStepState state in entry.Steps)
+            {
+                if (state.Done || state.Def.Kind != kind) continue;
+                if (!string.Equals(state.Def.TargetId, targetId, StringComparison.OrdinalIgnoreCase)) continue;
+                int before = state.Current;
+                state.Current = Math.Min(Math.Max(1, state.Def.Count), state.Current + Math.Max(1, amount));
+                if (state.Current != before)
+                {
+                    changed = true;
+                    onProgress?.Invoke(entry, state);
+                }
+            }
+        }
+        return changed;
+    }
+
+    public bool IsReadyToTurnIn(string questId)
+    {
+        QuestEntry? entry = GetEntry(questId);
+        return entry != null && entry.Steps.Count > 0 && entry.ReadyToTurnIn;
+    }
+
+    public bool TurnInQuest(string questId, out QuestDef? quest, out QuestReward? reward)
+    {
+        quest = null;
+        reward = null;
+        QuestEntry? entry = GetEntry(questId);
+        if (entry == null || entry.Steps.Count == 0 || !entry.ReadyToTurnIn) return false;
+        _byId.Remove(questId);
+        _entries.Remove(entry);
+        if (!IsCompleted(questId)) _completed.Add(questId);
+        quest = entry.Def;
+        reward = new QuestReward { Xp = quest.XpReward, CoinCopper = quest.CoinRewardCopper };
+        reward.ItemIds.AddRange(quest.ItemRewards);
+        return true;
+    }
+
+    public bool Abandon(string questId)
+    {
+        QuestEntry? entry = GetEntry(questId);
+        if (entry == null) return false;
+        _byId.Remove(questId);
+        _entries.Remove(entry);
+        return true;
+    }
+}
+
+/// <summary>
+/// Per-zone content runtime: spawns and roamers, dialog state machine, quest log, and zone-line detection.
+/// Pure C#: the Godot layer draws the spawns and forwards player input/position; rewards are delivered
+/// through QuestCompleted and NpcKilled events.
+/// </summary>
+public sealed class ContentRuntime
+{
+    public const float ZoneLineCooldownSeconds = 3f;
+
+    private readonly ZoneContentDef _zone;
+    private readonly Func<float, float, float>? _groundHeight;
+    private readonly List<SpawnedNpc> _npcs = new();
+    private readonly Dictionary<string, SpawnedNpc> _byId = new(StringComparer.OrdinalIgnoreCase);
+    private readonly List<DialogOptionView> _dialogOptions = new();
+    private float _zoneLineCooldown;
+
+    public ZoneContentDef Zone => _zone;
+    public float OriginX { get; }
+    public float OriginZ { get; }
+    public QuestLog Quests { get; } = new();
+    public IReadOnlyList<SpawnedNpc> Npcs => _npcs;
+    public IReadOnlyList<DialogOptionView> DialogOptions => _dialogOptions;
+    public SpawnedNpc? DialogNpc { get; private set; }
+    public DialogNodeDef? DialogNode { get; private set; }
+    public bool InDialog => DialogNpc != null && DialogNode != null;
+    public ZoneLineDef? LastZoneLine { get; private set; }
+    public string LastMessage { get; private set; } = "";
+
+    public event Action? DialogChanged;
+    public event Action<QuestDef>? QuestAccepted;
+    public event Action<QuestDef, QuestReward>? QuestCompleted;
+    public event Action<QuestEntry, QuestStepState>? QuestProgress;
+    public event Action<SpawnedNpc>? VendorRequested;
+    public event Action<ZoneLineDef>? ZoneLineCrossed;
+    public event Action<SpawnedNpc, string>? NpcKilled;
+    public event Action<string>? Message;
+
+    public ContentRuntime(ZoneContentDef zone, float originX = 0f, float originZ = 0f, Func<float, float, float>? groundHeight = null)
+    {
+        _zone = zone ?? throw new ArgumentNullException(nameof(zone));
+        OriginX = originX;
+        OriginZ = originZ;
+        _groundHeight = groundHeight;
+        foreach (NpcDef def in zone.Npcs)
+        {
+            var spawned = new SpawnedNpc
+            {
+                Def = def,
+                OriginX = originX,
+                OriginZ = originZ,
+                OffsetX = def.OffsetX,
+                OffsetZ = def.OffsetZ,
+                CurrentHp = def.MaxHp,
+                IsAlive = true,
+                RespawnTimer = 0f,
+                PathIndex = 0,
+                PathDirection = 1,
+            };
+            UpdateWorldPosition(spawned, initial: true);
+            _npcs.Add(spawned);
+            _byId[def.Id] = spawned;
+        }
+    }
+
+    private float GroundAt(float x, float z) => _groundHeight?.Invoke(x, z) ?? 0f;
+
+    private void UpdateWorldPosition(SpawnedNpc npc, bool initial = false)
+    {
+        npc.WorldX = OriginX + npc.OffsetX;
+        npc.WorldZ = OriginZ + npc.OffsetZ;
+        npc.WorldY = GroundAt(npc.WorldX, npc.WorldZ);
+        if (initial)
+        {
+            RoamPathDef? path = npc.IsRoamer ? _zone.FindRoamPath(npc.Def.RoamPathId!) : null;
+            if (path != null && path.Points.Count > 0)
+            {
+                PathPointDef p = path.Points[0];
+                float dx = p.OffsetX - npc.OffsetX;
+                float dz = p.OffsetZ - npc.OffsetZ;
+                if (MathF.Abs(dx) + MathF.Abs(dz) > 1e-4f) npc.Yaw = MathF.Atan2(dx, dz);
+            }
+        }
+    }
+
+    public SpawnedNpc? FindNpc(string id)
+        => _byId.TryGetValue(id, out SpawnedNpc? npc) ? npc : null;
+
+    public List<SpawnedNpc> Nearby(float worldX, float worldZ, float radius)
+    {
+        var result = new List<SpawnedNpc>();
+        float r2 = radius * radius;
+        foreach (SpawnedNpc npc in _npcs)
+        {
+            if (!npc.IsAlive) continue;
+            float dx = npc.WorldX - worldX;
+            float dz = npc.WorldZ - worldZ;
+            if (dx * dx + dz * dz <= r2) result.Add(npc);
+        }
+        return result;
+    }
+
+    public GuildHallDef? GetGuildHall(string className)
+        => ClassicZoneContentDatabase.GetGuildHall(_zone.ZoneCode, className);
+
+    public bool TryGetGuildHallOffset(string className, out float offsetX, out float offsetZ)
+    {
+        GuildHallDef? hall = GetGuildHall(className);
+        if (hall != null)
+        {
+            offsetX = hall.OffsetX;
+            offsetZ = hall.OffsetZ;
+            return true;
+        }
+        offsetX = 0f;
+        offsetZ = 0f;
+        return false;
+    }
+
+    /// <summary>Advance roaming spawns, respawn timers and the zone-line cooldown.</summary>
+    public void Tick(float dt)
+    {
+        if (dt <= 0f) return;
+        dt = MathF.Min(dt, 0.5f);
+        _zoneLineCooldown = MathF.Max(0f, _zoneLineCooldown - dt);
+
+        foreach (SpawnedNpc npc in _npcs)
+        {
+            if (!npc.IsAlive)
+            {
+                if (!npc.Def.IsAttackable) continue;
+                npc.RespawnTimer -= dt;
+                if (npc.RespawnTimer <= 0f) Respawn(npc);
+                continue;
+            }
+
+            if (!npc.IsRoamer) continue;
+            RoamPathDef? path = _zone.FindRoamPath(npc.Def.RoamPathId!);
+            if (path == null || path.Points.Count == 0) continue;
+
+            if (npc.WaitTimer > 0f)
+            {
+                npc.WaitTimer -= dt;
+                if (npc.WaitTimer > 0f) continue;
+                npc.WaitTimer = 0f;
+            }
+
+            if (npc.PathIndex < 0 || npc.PathIndex >= path.Points.Count) npc.PathIndex = 0;
+            PathPointDef target = path.Points[npc.PathIndex];
+            float dx = target.OffsetX - npc.OffsetX;
+            float dz = target.OffsetZ - npc.OffsetZ;
+            float dist = MathF.Sqrt(dx * dx + dz * dz);
+            float step = MathF.Max(0.1f, path.SpeedMetersPerSecond) * dt;
+
+            if (dist <= step || dist < 1e-4f)
+            {
+                npc.OffsetX = target.OffsetX;
+                npc.OffsetZ = target.OffsetZ;
+                if (dist >= 1e-4f) npc.Yaw = MathF.Atan2(dx, dz);
+                npc.WaitTimer = MathF.Max(0f, target.WaitSeconds);
+                AdvancePath(npc, path);
+            }
+            else
+            {
+                float f = step / dist;
+                npc.OffsetX += dx * f;
+                npc.OffsetZ += dz * f;
+                npc.Yaw = MathF.Atan2(dx, dz);
+            }
+            UpdateWorldPosition(npc);
+        }
+    }
+
+    private static void AdvancePath(SpawnedNpc npc, RoamPathDef path)
+    {
+        int count = path.Points.Count;
+        if (count <= 1) { npc.PathIndex = 0; return; }
+        if (path.LoopMode == RoamLoopMode.Loop)
+        {
+            npc.PathIndex = (npc.PathIndex + 1) % count;
+        }
+        else
+        {
+            int next = npc.PathIndex + npc.PathDirection;
+            if (next >= count || next < 0)
+            {
+                npc.PathDirection = -npc.PathDirection;
+                next = Math.Clamp(npc.PathIndex + npc.PathDirection, 0, count - 1);
+            }
+            npc.PathIndex = next;
+        }
+    }
+
+    public void Respawn(SpawnedNpc npc)
+    {
+        npc.OffsetX = npc.Def.OffsetX;
+        npc.OffsetZ = npc.Def.OffsetZ;
+        npc.CurrentHp = npc.Def.MaxHp;
+        npc.IsAlive = true;
+        npc.RespawnTimer = 0f;
+        npc.PathIndex = 0;
+        npc.PathDirection = 1;
+        npc.WaitTimer = 0f;
+        UpdateWorldPosition(npc, initial: true);
+    }
+
+    // ---------------- Dialog ----------------
+
+    public IReadOnlyList<DialogOptionView>? StartDialog(string npcId)
+    {
+        if (string.IsNullOrWhiteSpace(npcId)) return null;
+        SpawnedNpc? npc = FindNpc(npcId);
+        if (npc == null || !npc.IsAlive) return null;
+        if (string.IsNullOrWhiteSpace(npc.Def.DialogId)) return null;
+        DialogNodeDef? node = _zone.FindDialogNode(npc.Def.DialogId!);
+        if (node == null) return null;
+
+        Quests.NotifyTalk(npc.Def.Id, (entry, step) => QuestProgress?.Invoke(entry, step));
+        DialogNpc = npc;
+        DialogNode = node;
+        RebuildOptions();
+        DialogChanged?.Invoke();
+        return DialogOptions;
+    }
+
+    public bool ChooseDialogOption(int visibleIndex)
+    {
+        if (!InDialog) return false;
+        if (visibleIndex < 0 || visibleIndex >= _dialogOptions.Count) return false;
+        DialogOptionView view = _dialogOptions[visibleIndex];
+        if (DialogNode == null || view.Index < 0 || view.Index >= DialogNode.Options.Count) return false;
+        DialogOptionDef option = DialogNode.Options[view.Index];
+
+        switch (option.Action)
+        {
+            case DialogAction.End:
+                EndDialog();
+                return true;
+
+            case DialogAction.AcceptQuest:
+            {
+                QuestDef? quest = _zone.FindQuest(option.QuestId);
+                if (quest == null) return false;
+                if (!Quests.AcceptQuest(quest))
+                {
+                    SetMessage("You cannot take that task right now.");
+                    RebuildOptions();
+                    DialogChanged?.Invoke();
+                    return false;
+                }
+                QuestAccepted?.Invoke(quest);
+                Transition(option.NextNodeId);
+                return true;
+            }
+
+            case DialogAction.CompleteQuest:
+            {
+                if (!Quests.TurnInQuest(option.QuestId, out QuestDef? quest, out QuestReward? reward) || quest == null || reward == null)
+                {
+                    SetMessage("You have not finished that task yet.");
+                    RebuildOptions();
+                    DialogChanged?.Invoke();
+                    return false;
+                }
+                QuestCompleted?.Invoke(quest, reward);
+                Transition(option.NextNodeId);
+                return true;
+            }
+
+            case DialogAction.OpenVendor:
+            {
+                if (DialogNpc == null) return false;
+                VendorRequested?.Invoke(DialogNpc);
+                return true;
+            }
+
+            default:
+                Transition(option.NextNodeId);
+                return true;
+        }
+    }
+
+    private void Transition(string nextNodeId)
+    {
+        if (string.IsNullOrWhiteSpace(nextNodeId))
+        {
+            EndDialog();
+            return;
+        }
+        DialogNodeDef? next = _zone.FindDialogNode(nextNodeId);
+        if (next == null)
+        {
+            EndDialog();
+            return;
+        }
+        DialogNode = next;
+        RebuildOptions();
+        DialogChanged?.Invoke();
+    }
+
+    public void EndDialog()
+    {
+        if (DialogNpc == null && DialogNode == null) return;
+        DialogNpc = null;
+        DialogNode = null;
+        _dialogOptions.Clear();
+        DialogChanged?.Invoke();
+    }
+
+    public void RefreshDialog()
+    {
+        if (!InDialog) return;
+        RebuildOptions();
+        DialogChanged?.Invoke();
+    }
+
+    private void RebuildOptions()
+    {
+        _dialogOptions.Clear();
+        if (DialogNode == null || DialogNpc == null) return;
+        for (int i = 0; i < DialogNode.Options.Count; i++)
+        {
+            DialogOptionDef option = DialogNode.Options[i];
+            bool visible = true;
+            switch (option.Action)
+            {
+                case DialogAction.AcceptQuest:
+                {
+                    QuestDef? quest = _zone.FindQuest(option.QuestId);
+                    visible = quest != null && !Quests.IsActive(quest.Id) && (quest.Repeatable || !Quests.IsCompleted(quest.Id));
+                    break;
+                }
+                case DialogAction.CompleteQuest:
+                    visible = Quests.IsActive(option.QuestId) && Quests.IsReadyToTurnIn(option.QuestId);
+                    break;
+                case DialogAction.OpenVendor:
+                    visible = DialogNpc.Def.IsMerchant;
+                    break;
+            }
+            if (!visible) continue;
+            _dialogOptions.Add(new DialogOptionView
+            {
+                Text = option.Text,
+                Action = option.Action,
+                QuestId = option.QuestId,
+                Index = i,
+            });
+        }
+    }
+
+    private void SetMessage(string message)
+    {
+        LastMessage = message;
+        Message?.Invoke(message);
+    }
+
+    // ---------------- Kills and quest progress ----------------
+
+    public bool NotifyNpcKilled(string npcId, string killer = "", int amount = 1)
+    {
+        SpawnedNpc? npc = FindNpc(npcId);
+        if (npc == null || !npc.IsAlive || !npc.Def.IsAttackable) return false;
+        npc.IsAlive = false;
+        npc.CurrentHp = 0;
+        npc.RespawnTimer = MathF.Max(1f, npc.Def.RespawnSeconds);
+        NpcKilled?.Invoke(npc, killer);
+        Quests.NotifyKill(npc.Def.Id, amount, (entry, step) => QuestProgress?.Invoke(entry, step));
+        if (InDialog) RefreshDialog();
+        return true;
+    }
+
+    public void NotifyItemCollected(string itemId, int amount = 1)
+    {
+        Quests.NotifyItem(itemId, amount, (entry, step) => QuestProgress?.Invoke(entry, step));
+        if (InDialog) RefreshDialog();
+    }
+
+    // ---------------- Zone lines ----------------
+
+    /// <summary>
+    /// Checks whether a world position is inside an active zone-line radius. Returns the line once and
+    /// starts a 3 second cooldown; the Godot layer owns the actual zone switch.
+    /// </summary>
+    public ZoneLineDef? CheckZoneLines(float worldX, float worldZ)
+    {
+        if (_zoneLineCooldown > 0f) return null;
+        float localX = worldX - OriginX;
+        float localZ = worldZ - OriginZ;
+        foreach (ZoneLineDef line in _zone.ZoneLines)
+        {
+            float dx = localX - line.OffsetX;
+            float dz = localZ - line.OffsetZ;
+            if (dx * dx + dz * dz > line.RadiusMeters * line.RadiusMeters) continue;
+            _zoneLineCooldown = ZoneLineCooldownSeconds;
+            LastZoneLine = line;
+            ZoneLineCrossed?.Invoke(line);
+            return line;
+        }
+        return null;
+    }
+
+    public void ResetZoneLineCooldown()
+    {
+        _zoneLineCooldown = 0f;
+    }
+}

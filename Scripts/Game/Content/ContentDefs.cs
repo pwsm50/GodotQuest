@@ -1,0 +1,243 @@
+using System;
+using System.Collections.Generic;
+using System.Numerics;
+
+namespace CampCheck.Game.Content;
+
+/// <summary>Broad role of a spawn in a zone. Only Mob spawns are attackable by default.</summary>
+public enum NpcKind
+{
+    Mob,
+    Npc,
+    GuildMaster,
+    Merchant,
+    Guard,
+    QuestNpc,
+    Trainer,
+}
+
+/// <summary>What a dialog option does when selected.</summary>
+public enum DialogAction
+{
+    None,
+    AcceptQuest,
+    CompleteQuest,
+    OpenVendor,
+    End,
+}
+
+public enum QuestStepKind
+{
+    KillMob,
+    TalkTo,
+    CollectItem,
+}
+
+public enum RoamLoopMode
+{
+    Loop,
+    PingPong,
+}
+
+/// <summary>A static or roaming spawn. Offsets are metres from the zone focus anchor (X east, Z south).</summary>
+public sealed class NpcDef
+{
+    public string Id { get; set; } = "";
+    public string Name { get; set; } = "";
+    public NpcKind Kind { get; set; } = NpcKind.Npc;
+    public int Level { get; set; } = 1;
+    public int MaxHp { get; set; } = 20;
+    public int DamageMin { get; set; } = 1;
+    public int DamageMax { get; set; } = 3;
+    public float AttackDelaySeconds { get; set; } = 2.0f;
+    /// <summary>EQ model/race code used for looking up a local model, e.g. hum, elf, gfm, orc, wolf.</summary>
+    public string ModelCode { get; set; } = "hum";
+    public float HeightFeet { get; set; } = 5.0f;
+    public bool IsAttackable { get; set; }
+    public float AggroRangeMeters { get; set; }
+    public int XpReward { get; set; }
+    public int CoinRewardCopper { get; set; }
+    public string? RoamPathId { get; set; }
+    public string? DialogId { get; set; }
+    public List<string> QuestIds { get; set; } = new();
+    /// <summary>If non-empty, this merchant sells spell/song scrolls for this class name (e.g. WIZARD).</summary>
+    public string SellsSpells { get; set; } = "";
+    public List<string> SellsItems { get; set; } = new();
+    public bool IsGuildMaster { get; set; }
+    /// <summary>Class name this guild master trains, e.g. RANGER. Empty for non-guild NPCs.</summary>
+    public string GuildClass { get; set; } = "";
+    public float RespawnSeconds { get; set; } = 45f;
+    public float OffsetX { get; set; }
+    public float OffsetZ { get; set; }
+    public string Notes { get; set; } = "";
+
+    public bool IsMerchant => Kind == NpcKind.Merchant || SellsItems.Count > 0 || !string.IsNullOrEmpty(SellsSpells);
+    public bool IsMob => Kind == NpcKind.Mob || IsAttackable;
+}
+
+public sealed class DialogOptionDef
+{
+    public string Text { get; set; } = "";
+    public string NextNodeId { get; set; } = "";
+    public DialogAction Action { get; set; } = DialogAction.None;
+    public string QuestId { get; set; } = "";
+}
+
+public sealed class DialogNodeDef
+{
+    public string Id { get; set; } = "";
+    public string NpcText { get; set; } = "";
+    public List<DialogOptionDef> Options { get; set; } = new();
+}
+
+public sealed class QuestStepDef
+{
+    public QuestStepKind Kind { get; set; }
+    public string TargetId { get; set; } = "";
+    public int Count { get; set; } = 1;
+    public string Description { get; set; } = "";
+}
+
+public sealed class QuestDef
+{
+    public string Id { get; set; } = "";
+    public string Title { get; set; } = "";
+    public string GiverNpcId { get; set; } = "";
+    public string Summary { get; set; } = "";
+    public List<QuestStepDef> Steps { get; set; } = new();
+    public int XpReward { get; set; } = 100;
+    public int CoinRewardCopper { get; set; }
+    public List<string> ItemRewards { get; set; } = new();
+    public bool Repeatable { get; set; }
+    public int MinLevel { get; set; } = 1;
+}
+
+public sealed class PathPointDef
+{
+    public float OffsetX { get; set; }
+    public float OffsetZ { get; set; }
+    public float WaitSeconds { get; set; }
+}
+
+public sealed class RoamPathDef
+{
+    public string Id { get; set; } = "";
+    public List<PathPointDef> Points { get; set; } = new();
+    public float SpeedMetersPerSecond { get; set; } = 1.6f;
+    public RoamLoopMode LoopMode { get; set; } = RoamLoopMode.Loop;
+}
+
+/// <summary>Classic zone line. Positions are offsets (metres) from each zone's focus anchor.</summary>
+public sealed class ZoneLineDef
+{
+    public string Id { get; set; } = "";
+    public string FromZone { get; set; } = "";
+    public string ToZone { get; set; } = "";
+    public string ToZoneName { get; set; } = "";
+    public float OffsetX { get; set; }
+    public float OffsetZ { get; set; }
+    public float RadiusMeters { get; set; } = 5f;
+    public float DestinationOffsetX { get; set; }
+    public float DestinationOffsetZ { get; set; }
+    public float DestinationYawRadians { get; set; }
+    public string Note { get; set; } = "";
+}
+
+public sealed class GuildHallDef
+{
+    public string ZoneCode { get; set; } = "";
+    public string CityName { get; set; } = "";
+    public string RaceName { get; set; } = "";
+    public string ClassName { get; set; } = "";
+    public string GuildHallName { get; set; } = "";
+    public string GuildMasterNpcId { get; set; } = "";
+    public float OffsetX { get; set; }
+    public float OffsetZ { get; set; }
+}
+
+public sealed class ZoneContentDef
+{
+    public string ZoneCode { get; set; } = "";
+    public string ZoneName { get; set; } = "";
+    public string LevelRange { get; set; } = "";
+    public string CoverageNote { get; set; } = "";
+    public List<NpcDef> Npcs { get; set; } = new();
+    public List<DialogNodeDef> Dialogs { get; set; } = new();
+    public List<QuestDef> Quests { get; set; } = new();
+    public List<RoamPathDef> RoamPaths { get; set; } = new();
+    public List<ZoneLineDef> ZoneLines { get; set; } = new();
+    public List<GuildHallDef> GuildHalls { get; set; } = new();
+
+    public NpcDef? FindNpc(string id)
+    {
+        foreach (NpcDef n in Npcs)
+            if (string.Equals(n.Id, id, StringComparison.OrdinalIgnoreCase)) return n;
+        return null;
+    }
+
+    public DialogNodeDef? FindDialogNode(string id)
+    {
+        foreach (DialogNodeDef d in Dialogs)
+            if (string.Equals(d.Id, id, StringComparison.OrdinalIgnoreCase)) return d;
+        return null;
+    }
+
+    public QuestDef? FindQuest(string id)
+    {
+        foreach (QuestDef q in Quests)
+            if (string.Equals(q.Id, id, StringComparison.OrdinalIgnoreCase)) return q;
+        return null;
+    }
+
+    public RoamPathDef? FindRoamPath(string id)
+    {
+        foreach (RoamPathDef p in RoamPaths)
+            if (string.Equals(p.Id, id, StringComparison.OrdinalIgnoreCase)) return p;
+        return null;
+    }
+}
+
+public sealed class QuestReward
+{
+    public int Xp { get; set; }
+    public int CoinCopper { get; set; }
+    public List<string> ItemIds { get; set; } = new();
+}
+
+public sealed class QuestStepState
+{
+    public QuestStepDef Def { get; set; } = new();
+    public int Current { get; set; }
+    public bool Done => Current >= Math.Max(1, Def.Count);
+}
+
+/// <summary>One active quest in the journal. Always snapshot-friendly for UI binding.</summary>
+public sealed class QuestEntry
+{
+    public QuestDef Def { get; set; } = new();
+    public List<QuestStepState> Steps { get; set; } = new();
+    public bool ReadyToTurnIn
+    {
+        get
+        {
+            foreach (QuestStepState s in Steps) if (!s.Done) return false;
+            return Steps.Count > 0;
+        }
+    }
+}
+
+public sealed class DialogOptionView
+{
+    public string Text { get; set; } = "";
+    public DialogAction Action { get; set; }
+    public string QuestId { get; set; } = "";
+    /// <summary>Index to pass back to DialogRuntime.Choose.</summary>
+    public int Index { get; set; }
+}
+
+public sealed class NpcKilledEvent
+{
+    public string NpcDefId { get; set; } = "";
+    public string Killer { get; set; } = "";
+    public int XpReward { get; set; }
+}

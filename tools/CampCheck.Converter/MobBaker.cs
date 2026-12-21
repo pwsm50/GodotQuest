@@ -20,8 +20,15 @@ internal static class MobBaker
 
         float rawMinY = content.Bounds.MinY;
         float rawMaxY = content.Bounds.MaxY;
-        float heightMeters = MathF.Max(0.05f, (rawMaxY - rawMinY) * unitScale);
-        float shiftY = rawMinY * unitScale;
+        float rawHeight = MathF.Max(0.05f, rawMaxY - rawMinY);
+        float measuredMeters = rawHeight * unitScale;
+        // Character glTFs are skinned and read in raw mesh units, so raw bounds are not a reliable zone-scale
+        // measurement. Known races use the EQ height table (0.36 m/ft); scale the baked geometry to match.
+        float heightMeters = EqRaceHeights.ResolveHeightMeters(mob.Code, mob.Name, measuredMeters, out string heightSource);
+        heightMeters = Math.Clamp(heightMeters, 0.2f, 40f);
+        float geometryScale = heightMeters / rawHeight;
+        float shiftY = rawMinY * geometryScale;
+        log($"  mob height rule: '{mob.Code}' raw {rawHeight:0.000} units, raw*zoneScale {measuredMeters:0.00} m -> {heightMeters:0.00} m ({heightSource}); geometry scale {geometryScale:0.0000}");
 
         var materialIds = new Dictionary<int, int>();
         var sourceSurfaces = new List<MeshSurfaceData>();
@@ -38,7 +45,7 @@ internal static class MobBaker
                 materialId = materials.Register(srcMat);
                 materialIds[prim.MaterialIndex] = materialId;
             }
-            MeshSurfaceData scaled = BuildScaledSurface(prim, materialId, unitScale, shiftY, ref sourceTriangles);
+            MeshSurfaceData scaled = BuildScaledSurface(prim, materialId, geometryScale, shiftY, ref sourceTriangles);
             if (scaled.TriangleCount == 0) continue;
             sourceSurfaces.Add(scaled);
             if (!appendByMaterial.TryGetValue(materialId, out var list))
@@ -130,7 +137,7 @@ internal static class MobBaker
             FarSurfaces = far.Count,
             Materials = materials.Materials,
         };
-        log($"  mob '{mob.Code}' ({mob.Name}): height {heightMeters:0.00} m, far LOD {sourceTotal:N0} -> {farTris:N0} triangles in {far.Count} draw surface(s)");
+        log($"  mob '{mob.Code}' ({mob.Name}): height {heightMeters:0.00} m, far LOD {sourceTotal:N0} -> {farTris:N0} triangles in {far.Count} draw surface(s) [{heightSource}]");
         return (meta, far);
     }
 

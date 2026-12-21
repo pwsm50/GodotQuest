@@ -9,6 +9,7 @@ public sealed class CmdLineOptions
     public bool SelfTest { get; set; }
     public bool Fullscreen { get; set; }
     public bool NoQuit { get; set; }
+    public bool SkipMenu { get; set; }
     public bool Help { get; set; }
     public bool Shadows { get; set; } = true;
     public bool Vsync { get; set; }
@@ -53,6 +54,7 @@ public sealed class CmdLineOptions
                 case "self-test": o.SelfTest = ParseOptionalBool(inlineValue, true, "--self-test"); break;
                 case "fullscreen": o.Fullscreen = ParseOptionalBool(inlineValue, true, "--fullscreen"); break;
                 case "no-quit": o.NoQuit = ParseOptionalBool(inlineValue, true, "--no-quit"); break;
+                case "skip-menu": o.SkipMenu = ParseOptionalBool(inlineValue, true, "--skip-menu"); break;
                 case "shadows": o.Shadows = ParseBool(Require("shadows", TakeValue()), "--shadows"); break;
                 case "vsync": o.Vsync = ParseBool(Require("vsync", TakeValue()), "--vsync"); break;
                 case "mobs":
@@ -77,11 +79,15 @@ public sealed class CmdLineOptions
     public static string Usage => """
 Camp Check - Godot runtime options (put these after '--' on the Godot command line)
 
-Main.tscn starts the third-person player slice (WASD move, Space jump, Shift walk, right-drag orbit,
-wheel zoom, M world map). Benchmark.tscn runs the Phase 0 performance gate (camera-only, no player).
+Main.tscn starts at the classic main menu / character creation screen, then loads the chosen race/class
+guild hall. In game: WASD move, Space jump, Shift walk, right-drag orbit, wheel zoom. Tab / click target,
+Q or Enter auto-attack, H talk, 1-0/-/= abilities, C character sheet, J quest journal, M world map,
+K UI edit mode, X sit, Z crouch, Escape menu. Benchmark.tscn runs the Phase 0 performance gate
+(camera-only, no player).
 
   --benchmark            Run the fixed benchmark after loading (Main scene).
   --self-test            Load the cache headlessly, tick the simulation, validate, then quit.
+  --skip-menu            Skip the main menu and start with a default Wood Elf Warrior (testing/quick start).
   --zone <code>          Converted zone code in the cache (default: last baked zone).
   --cache <dir>          Local cache root (default: CAMPCHECK_GODOT_CACHE or %APPDATA%\CampCheck\godot-cache).
   --assets <dir>         EQ asset root used to resolve the near mob glTF (default: CAMPCHECK_EQ_ASSETS or %APPDATA%\CampCheck\eq-assets).
@@ -100,6 +106,7 @@ wheel zoom, M world map). Benchmark.tscn runs the Phase 0 performance gate (came
 Examples (arguments after -- go to the game):
   Godot_v4.8-stable_mono_win64.exe --path . res://Scenes/Benchmark.tscn -- --mobs 500
   Godot_v4.8-stable_mono_win64.exe --path . -- --benchmark --vsync off --shadows on
+  Godot_v4.8-stable_mono_win64.exe --path . -- --skip-menu --zone gfaydark
 """;
 
     private static string Require(string key, string? value)

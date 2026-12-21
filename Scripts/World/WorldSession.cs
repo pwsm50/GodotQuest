@@ -1,5 +1,7 @@
 using System.Diagnostics;
 using System.Globalization;
+using CampCheck.Game.Characters;
+using CampCheck.Game.Content;
 using CampCheck.Player;
 using CampCheck.Shared;
 using CampCheck.UI;
@@ -43,6 +45,13 @@ public sealed class WorldSession
     public double MeshBuildMs { get; private set; }
     public double NearMobLoadMs { get; private set; }
     public bool NearMobFromSceneCache { get; private set; }
+    public NearMobTemplate NearTemplate { get; private set; } = null!;
+    public GameplaySession? Gameplay { get; private set; }
+    public CharacterDraft? Draft { get; private set; }
+    public StartLocationDef? StartLocation { get; private set; }
+    public Vector3 PlayerSpawn { get; private set; }
+    public bool StartZoneFallback { get; private set; }
+    public string ZoneNotice { get; private set; } = "";
 
     public BenchmarkRunner? Benchmark { get; set; }
 
@@ -64,7 +73,8 @@ public sealed class WorldSession
         await host.ToSignal(host.GetTree().CreateTimer(seconds), SceneTreeTimer.SignalName.Timeout);
     }
 
-    public static async Task<WorldSession> BuildAsync(CampCheckApp host, CmdLineOptions opts, bool benchmarkMode, LoadingScreen? loading)
+    public static async Task<WorldSession> BuildAsync(CampCheckApp host, CmdLineOptions opts, bool benchmarkMode, LoadingScreen? loading,
+        CharacterDraft? draft = null, string? zoneOverride = null, Vector2? spawnOffsetOverride = null)
     {
         double engineTimeAtEntry = Time.GetTicksMsec() / 1000.0;
         var total = Stopwatch.StartNew();
@@ -73,7 +83,41 @@ public sealed class WorldSession
         loading?.SetStatus("Resolving converted zone...", 0.05, $"Cache: {cacheRoot}");
         await NextFrame(host);
 
-        string? zoneCode = CacheLayout.ResolveZoneCode(cacheRoot, opts.Zone);
+        StartLocationDef? start = draft != null ? StartLocationResolver.Get(draft.Race, draft.Class) : null;
+        bool startFallback = false;
+        string zoneNotice = "";
+        string? zoneCode;
+        if (!string.IsNullOrWhiteSpace(zoneOverride))
+        {
+            string wantOverride = EqAssetsIndex.CleanKey(zoneOverride);
+            if (File.Exists(CacheLayout.ZoneMetaPath(cacheRoot, wantOverride)))
+            {
+                zoneCode = wantOverride;
+            }
+            else
+            {
+                zoneCode = CacheLayout.ResolveZoneCode(cacheRoot, opts.Zone);
+                zoneNotice = $"Zone {wantOverride} is not converted; using {zoneCode}.";
+            }
+        }
+        else if (draft != null && start != null)
+        {
+            string want = EqAssetsIndex.CleanKey(start.ZoneCode);
+            if (File.Exists(CacheLayout.ZoneMetaPath(cacheRoot, want)))
+            {
+                zoneCode = want;
+            }
+            else
+            {
+                zoneCode = CacheLayout.ResolveZoneCode(cacheRoot, opts.Zone);
+                startFallback = true;
+                zoneNotice = $"Start zone {start.ZoneName} ({want}) is not converted; spawned in {zoneCode} instead.";
+            }
+        }
+        else
+        {
+            zoneCode = CacheLayout.ResolveZoneCode(cacheRoot, opts.Zone);
+        }
         if (zoneCode == null)
         {
             List<string> zones = CacheLayout.ListConvertedZones(cacheRoot);
@@ -97,6 +141,12 @@ public sealed class WorldSession
         // glTF/near-scene loading uses Godot APIs, so it runs on the main thread while the worker reads run.
         var nearWatch = Stopwatch.StartNew();
         NearMobTemplate template = NearMobTemplate.Load(meta.Mob, assetsRoot, msg => GD.Print("Camp Check: " + msg));
+        NearMobTemplate playerTemplate = template;
+        if (!benchmarkMode && draft != null)
+        {
+            NearMobTemplate? raceTemplate = TryLoadRaceTemplate(draft, assetsRoot, msg => GD.Print("Camp Check: " + msg));
+            if (raceTemplate != null) playerTemplate = raceTemplate;
+        }
         double nearMobMs = nearWatch.Elapsed.TotalMilliseconds;
 
         await Task.WhenAll(cellTask, mapTask, collisionTask, mobFarTask, imagesTask);
@@ -159,6 +209,11 @@ public sealed class WorldSession
             NearMobFromSceneCache = template.LoadedFromSceneCache,
             TextureCount = imageResult.Images.Count,
             TextureFallbackCount = imageResult.Failed,
+            NearTemplate = template,
+            Draft = draft,
+            StartLocation = start,
+            StartZoneFallback = startFallback,
+            ZoneNotice = zoneNotice,
         };
 
         session.MapTexture = TextureFactory.CreateMapTexture(map);
@@ -184,7 +239,36 @@ public sealed class WorldSession
             float spawnY = map.SampleHeight(focus.X, focus.Z, focus.Y) + 0.6f;
             var spawn = new Vector3(focus.X, spawnY, focus.Z);
             float facingYaw = session.CameraRig.Yaw + MathF.PI;
-            session.Player = new PlayerController(meta, map, template, session.CameraRig, spawn, facingYaw);
+            if (spawnOffsetOverride.HasValue)
+            {
+                float sx = focus.X + spawnOffsetOverride.Value.X;
+                float sz = focus.Z + spawnOffsetOverride.Value.Y;
+                if (!map.Contains(sx, sz)) { sx = focus.X; sz = focus.Z; }
+                spawn = new Vector3(sx, map.SampleHeight(sx, sz, focus.Y) + 0.6f, sz);
+                if (start != null) facingYaw = start.EqHeading * MathF.Tau / 512f;
+            }
+            else if (draft != null)
+            {
+                // Spawn inside the class guild hall: researched guild hall offset when available,
+                // otherwise the deterministic class ring offset so every race/class still lands apart.
+                float ox = 0f, oz = 0f;
+                GuildHallDef? hall = ClassicZoneContentDatabase.GetGuildHall(zoneCode, draft.Class.ToString());
+                if (hall != null) { ox = hall.OffsetX; oz = hall.OffsetZ; }
+                else if (start != null) { ox = start.GuildHallOffsetX; oz = start.GuildHallOffsetZ; }
+                float sx = focus.X + ox;
+                float sz = focus.Z + oz;
+                if (!map.Contains(sx, sz)) { sx = focus.X; sz = focus.Z; }
+                spawn = new Vector3(sx, map.SampleHeight(sx, sz, focus.Y) + 0.6f, sz);
+                if (start != null) facingYaw = start.EqHeading * MathF.Tau / 512f;
+            }
+            session.PlayerSpawn = spawn;
+            session.Player = new PlayerController(meta, map, draft != null ? playerTemplate : template, session.CameraRig, spawn, facingYaw);
+            if (draft != null)
+            {
+                RaceDef raceDef = ClassicCharacterData.GetRace(draft.Race);
+                session.Player.SetVisualHeightMeters(ClassicHeights.GetHeightMeters(draft.Race));
+                GD.Print($"Camp Check: player race={raceDef.Name} model={raceDef.EqModelCode} height={ClassicHeights.GetHeightMeters(draft.Race):0.00}m template={playerTemplate.SourcePath}");
+            }
             session.WorldRoot.AddChild(session.Player);
             session.CameraRig.Follow(session.Player);
         }
@@ -196,6 +280,14 @@ public sealed class WorldSession
         session.Hud = new Hud(meta, map, session.MapTexture, session.Simulation, opts, benchmarkMode, 0);
         host.AddChild(session.Hud);
         session.Hud.SetMobManager(session.Mobs);
+
+        // Gameplay overlays and classic character session exist only when a draft was confirmed in the main menu.
+        if (!benchmarkMode && draft != null && start != null)
+        {
+            session.Gameplay = new GameplaySession(host, session, opts, draft, start, startFallback, zoneNotice);
+            host.AddChild(session.Gameplay);
+            session.Gameplay.Initialize();
+        }
 
         // Let the first frame (including UI layout and first draw) complete before stopping the load timer.
         await NextFrame(host);
@@ -222,8 +314,51 @@ public sealed class WorldSession
                  $"loadWork={session.LoadWorkSeconds.ToString("0.000", CultureInfo.InvariantCulture)}s " +
                  $"cacheRead={cacheReadMs:0}ms meshBuild={meshBuildMs:0}ms nearMob={nearMobMs:0}ms " +
                  $"textures={session.TextureCount} fallback={session.TextureFallbackCount} nearCache={session.NearMobFromSceneCache} " +
-                 $"player={(session.Player != null ? "on" : "off")}");
+                 $"player={(session.Player != null ? "on" : "off")} gameplay={(session.Gameplay != null ? "on" : "off")}");
         return session;
+    }
+
+    private static NearMobTemplate? TryLoadRaceTemplate(CharacterDraft draft, string assetsRoot, Action<string> log)
+    {
+        try
+        {
+            EqAssetsIndex index = EqAssetsIndex.Load(assetsRoot);
+            RaceDef raceDef = ClassicCharacterData.GetRace(draft.Race);
+            string code = raceDef.EqModelCode.Trim().ToLowerInvariant();
+            string? file = null;
+            if (index.Races.TryGetValue(code, out EqMobRef? raceRef)) file = raceRef.FileFull;
+            if (string.IsNullOrWhiteSpace(file) && index.Mobs.TryGetValue(code, out EqMobRef? mobRef)) file = mobRef.FileFull;
+            if (string.IsNullOrWhiteSpace(file) || !File.Exists(file))
+            {
+                log($"race model '{code}' is not in the local EQ asset index; using the zone mob template for the player.");
+                return null;
+            }
+            var fi = new FileInfo(file);
+            var mobMeta = new MobMeta
+            {
+                Code = code,
+                Name = raceDef.Name,
+                SourceFullFile = fi.FullName,
+                SourceSize = fi.Length,
+                SourceMtimeUtcTicks = fi.LastWriteTimeUtc.Ticks,
+                HeightMeters = EqRaceHeights.HeightMetersForRace(code, code),
+            };
+            return NearMobTemplate.Load(mobMeta, assetsRoot, log);
+        }
+        catch (Exception ex)
+        {
+            log($"race model load failed ({ex.Message}); using the zone mob template for the player.");
+            return null;
+        }
+    }
+
+    /// <summary>Frees this session's world, HUD and gameplay overlays before a zone change rebuilds them.</summary>
+    public void DisposeWorld()
+    {
+        Gameplay?.QueueFree();
+        Gameplay = null;
+        Hud?.QueueFree();
+        WorldRoot?.QueueFree();
     }
 
     private void BuildCollision(float[] collisionFloats)
@@ -262,6 +397,7 @@ public sealed class WorldSession
         }
         if (steps == 4) _tickAccum = 0;
 
+        Gameplay?.Tick(dt);
         Mobs.Advance(dt);
 
         if (!_warnedNoAnimation && Mobs.NearCount > 0 && Mobs.NearAnimationCount == 0)

@@ -61,6 +61,9 @@ public partial class MobManager : Node3D
         public int MobIndex;
         public Node3D Holder = null!;
         public List<AnimationPlayer> Players = new();
+        public AvatarAnimState State = AvatarAnimState.Idle;
+        public float OneShotRemaining;
+        public bool Dead;
     }
 
     public MobManager(MobSimulation sim, CmdLineOptions opts, CameraRig camera, ZoneCacheMeta meta,
@@ -75,16 +78,21 @@ public partial class MobManager : Node3D
         _nearDistance = opts.NearDistance;
         _bobAmplitude = new float[sim.Count];
 
-        // Normalize the near template from its imported rest-pose bounds to the same height the far LOD
-        // uses (converter height in meters). This keeps near and far mobs the same size even if Godot's
-        // glTF import applies node/skeleton transforms that differ from the bind-pose positions.
-        NearTargetHeightMeters = _mobMeta.HeightMeters > 0.05f ? _mobMeta.HeightMeters : 1.8f;
-        _nearScale = _template.RestHeight > 1e-3f ? NearTargetHeightMeters / _template.RestHeight : meta.UnitScale;
+        // Normalize the near template from its imported rest-pose bounds to the EQ race height in meters.
+        // Never force every mob to 1.8 m: Human is 2.16 m, Wood Elf 1.80 m, Ogre 3.24 m, Gnome 1.08 m.
+        // Known races ignore a stale cached HeightMeters; the converter bakes the far LOD with the same table.
+        NearTargetHeightMeters = EqRaceHeights.ResolveHeightMeters(_mobMeta.Code, _mobMeta.Name, _mobMeta.HeightMeters, out string heightSource);
+        _nearScale = _template.RestHeight > 1e-3f ? NearTargetHeightMeters / _template.RestHeight : EqRaceHeights.CharacterMetersPerFoot;
         _nearYOffset = _template.RestHeight > 1e-3f
             ? -_template.RestMinY * _nearScale
-            : -_mobMeta.MinYSourceUnits * meta.UnitScale;
+            : -_mobMeta.MinYSourceUnits * _nearScale;
         GD.Print($"Camp Check: near mob '{_mobMeta.Code}' imported rest height {_template.RestHeight:0.000} -> near scale {_nearScale:0.0000} " +
-                 $"(target {NearTargetHeightMeters:0.00} m; zone unitScale {meta.UnitScale:0.0000}; far LOD height {_mobMeta.HeightMeters:0.00} m)");
+                 $"(target {NearTargetHeightMeters:0.00} m: {heightSource}; cached height {_mobMeta.HeightMeters:0.00} m; " +
+                 $"zone unitScale {meta.UnitScale:0.0000}; far LOD height {_mobMeta.HeightMeters:0.00} m)");
+        if (MathF.Abs(meta.UnitScale - EqRaceHeights.ZoneMetersPerSceneUnit) > 0.05f)
+            GD.PushWarning($"Camp Check: zone cache unitScale {meta.UnitScale:0.0000} is not the canonical " +
+                           $"{EqRaceHeights.ZoneMetersPerSceneUnit:0.0000} m per scene unit (0.3048 m/EQ foot x 10). " +
+                           "Re-bake with the converter so the zone is not too small next to character models.");
 
         _multiMesh = new MultiMesh
         {
@@ -132,6 +140,7 @@ public partial class MobManager : Node3D
     /// <summary>Called by WorldSession after simulation ticks and every frame.</summary>
     public void Advance(double delta)
     {
+        UpdateNearAnimations((float)delta);
         _motionAccum += delta;
         _recheckAccum += delta;
         bool changed = false;
@@ -239,13 +248,16 @@ public partial class MobManager : Node3D
 
         foreach (AnimationPlayer player in NearMobTemplate.FindAll<AnimationPlayer>(instance))
         {
-            string? anim = NearMobTemplate.PickAnimationForPlayer(player, _template.AnimationName, out double length);
+            string? anim = NearMobTemplate.PickClip(player, AvatarAnimState.Idle, out double length);
+            anim ??= NearMobTemplate.PickAnimationForPlayer(player, _template.AnimationName, out length);
             if (anim == null) continue;
+            NearMobTemplate.ConfigureClip(player, anim, loop: true);
             player.SpeedScale = speedScale;
             player.Play(anim);
             if (length > 0.01) player.Seek(((mobIndex * 0.37 + mob.Phase * 0.2) % 1.0) * length, true);
             actor.Players.Add(player);
         }
+        actor.State = AvatarAnimState.Idle;
         NearSpawnTotal++;
         return actor;
     }
@@ -277,6 +289,66 @@ public partial class MobManager : Node3D
             _multiMesh.SetInstanceTransform(i, new Transform3D(basis, pos));
         }
     }
+
+    private void UpdateNearAnimations(float dt)
+    {
+        if (dt <= 0f || _actors.Count == 0) return;
+        foreach (NearActor actor in _actors.Values)
+        {
+            if (actor.Dead || actor.OneShotRemaining <= 0f) continue;
+            actor.OneShotRemaining -= dt;
+            if (actor.OneShotRemaining > 0f) continue;
+            actor.OneShotRemaining = 0f;
+            if (actor.State is AvatarAnimState.Attack or AvatarAnimState.Ranged or AvatarAnimState.Damage or AvatarAnimState.Jump or AvatarAnimState.Fall)
+                SetMobAnimation(actor.MobIndex, AvatarAnimState.Idle, oneShot: false);
+        }
+    }
+
+    /// <summary>
+    /// Drive a near actor's animation (attack, hit, death, idle, ...). Missing clips fall back to Idle.
+    /// One-shot states return to Idle after their clip length; death holds its final pose.
+    /// </summary>
+    public bool SetMobAnimation(int mobIndex, AvatarAnimState state, bool oneShot = false)
+    {
+        if (!_actors.TryGetValue(mobIndex, out NearActor? actor)) return false;
+        if (actor.Dead && state != AvatarAnimState.Death) return false;
+        bool isOneShot = oneShot || NearMobTemplate.IsOneShotState(state);
+        if (state == AvatarAnimState.Death) { actor.Dead = true; actor.OneShotRemaining = 0f; }
+        else if (actor.State == state && actor.OneShotRemaining > 0f) return true;
+
+        double maxLength = 0;
+        bool playedAny = false;
+        foreach (AnimationPlayer player in actor.Players)
+        {
+            string? clip = NearMobTemplate.PickClip(player, state, out double length);
+            if (clip == null && state != AvatarAnimState.Idle)
+            {
+                clip = NearMobTemplate.PickClip(player, AvatarAnimState.Idle, out length);
+                if (clip != null) { state = AvatarAnimState.Idle; isOneShot = false; }
+            }
+            if (clip == null) continue;
+            double clipLength = NearMobTemplate.ConfigureClip(player, clip, loop: !isOneShot && state != AvatarAnimState.Death);
+            player.Play(clip, 0.1);
+            if (clipLength > maxLength) maxLength = clipLength;
+            playedAny = true;
+        }
+        if (!playedAny) return false;
+        actor.State = state;
+        actor.OneShotRemaining = isOneShot && state != AvatarAnimState.Idle && state != AvatarAnimState.Death
+            ? (float)Math.Clamp(maxLength > 0.01 ? maxLength : 0.5, 0.08, 8.0)
+            : 0f;
+        return true;
+    }
+
+    public bool PlayMobAttack(int mobIndex) => SetMobAnimation(mobIndex, AvatarAnimState.Attack, oneShot: true);
+    public bool PlayMobDamage(int mobIndex) => SetMobAnimation(mobIndex, AvatarAnimState.Damage, oneShot: true);
+    public bool PlayMobDeath(int mobIndex) => SetMobAnimation(mobIndex, AvatarAnimState.Death, oneShot: true);
+    public bool ResetMobAnimation(int mobIndex) => !_actors.TryGetValue(mobIndex, out NearActor? actor) || actor.Dead
+        ? false
+        : SetMobAnimation(mobIndex, AvatarAnimState.Idle, oneShot: false);
+
+    public AvatarAnimState GetMobAnimation(int mobIndex)
+        => _actors.TryGetValue(mobIndex, out NearActor? actor) ? actor.State : AvatarAnimState.Idle;
 
     public bool IsMobNear(int mobIndex) => _actors.ContainsKey(mobIndex);
 

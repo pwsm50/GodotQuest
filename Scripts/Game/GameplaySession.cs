@@ -1,0 +1,967 @@
+using CampCheck.Game.Characters;
+using CampCheck.Game.Combat;
+using CampCheck.Game.Content;
+using CampCheck.Game.Items;
+using CampCheck.Player;
+using CampCheck.Shared;
+using CampCheck.UI;
+using CampCheck.World;
+using Godot;
+
+namespace CampCheck;
+
+/// <summary>
+/// Connects the classic character, zone population, combat engine and every gameplay overlay into one
+/// playable session. Created by WorldSession only when a character draft exists (benchmark mode and
+/// the legacy self-test session stay camera/player only).
+/// </summary>
+public partial class GameplaySession : Node
+{
+    private readonly Node _host;
+    private readonly WorldSession _world;
+    private readonly CmdLineOptions _opts;
+    private readonly CharacterDraft _draft;
+    private readonly StartLocationDef _start;
+    private readonly bool _startFallback;
+    private readonly string _zoneNotice;
+    private readonly Vector3 _spawnPosition;
+    private readonly Dictionary<string, CombatMob> _combatMobs = new(StringComparer.OrdinalIgnoreCase);
+    private readonly Dictionary<int, SpawnedNpc> _candidateToNpc = new();
+    private readonly Dictionary<string, int> _npcToCandidateId = new(StringComparer.OrdinalIgnoreCase);
+
+    private bool _initialized;
+    private int _nextMobId = 1;
+    private float _reviveTimer;
+    private float _hudTimer;
+    private double _lastCombatAnim;
+    private string _lastZoneMsg = "";
+
+    public CharacterState Character { get; private set; } = null!;
+    public ContentRuntime Content { get; private set; } = null!;
+    public ContentWorldRenderer Actors { get; private set; } = null!;
+    public CombatEngine Combat { get; private set; } = null!;
+    public PlayerEquipmentVisuals Equipment { get; private set; } = null!;
+    public GameSettings Settings { get; private set; } = null!;
+    public EscapeMenuUI Escape { get; private set; } = null!;
+    public CharacterSheetUI Sheet { get; private set; } = null!;
+    public ActionBarUI ActionBar { get; private set; } = null!;
+    public DialogOverlay Dialog { get; private set; } = null!;
+    public QuestJournalUI Journal { get; private set; } = null!;
+    public SpellVendorUI Vendor { get; private set; } = null!;
+    public UiEditController UiEdit { get; private set; } = null!;
+    public SpawnedNpc? Target { get; private set; }
+    public string ZoneContentSummary { get; private set; } = "";
+    public bool IsReviving => _reviveTimer > 0f;
+    public bool IsModalOpen => UiEdit.IsEditing || Escape.IsOpen || Sheet.IsOpen || Journal.IsOpen || Vendor.IsOpen || Dialog.IsShowing || _world.Hud.WorldMapVisible;
+
+    public event Action<ZoneLineDef>? ZoneChangeRequested;
+
+    public GameplaySession(Node host, WorldSession world, CmdLineOptions opts, CharacterDraft draft,
+        StartLocationDef start, bool startFallback, string zoneNotice)
+    {
+        Name = "GameplaySession";
+        _host = host;
+        _world = world;
+        _opts = opts;
+        _draft = draft;
+        _start = start;
+        _startFallback = startFallback;
+        _zoneNotice = zoneNotice ?? "";
+        _spawnPosition = world.PlayerSpawn;
+    }
+
+    public void Initialize()
+    {
+        if (_initialized) return;
+        _initialized = true;
+
+        // ----- Character, auto-granted level 1 kit, starter gear and combat skills.
+        Character = new CharacterState(_draft);
+        ProgressionHelper.LearnAutoAbilities(Character);
+        Character.SetEquipmentSet(GearTier.Starter);
+        SkillDatabase.SetAllSkillsToCap(Character);
+
+        // ----- Zone content and combat mobs.
+        ZoneContentDef def = ClassicZoneContentDatabase.GetZone(_world.ZoneCode) ?? BuildFallbackZone();
+        ZoneContentSummary = $"zone={def.ZoneCode} npcs={def.Npcs.Count} mobs={def.Npcs.FindAll(n => n.IsAttackable).Count} " +
+                             $"quests={def.Quests.Count} roam={def.RoamPaths.Count} lines={def.ZoneLines.Count}";
+        float ox = _world.Meta.Focus.X;
+        float oz = _world.Meta.Focus.Z;
+        Content = new ContentRuntime(def, ox, oz, GroundHeight);
+
+        Combat = new CombatEngine(Character, 20261221);
+        if (_world.Player != null)
+        {
+            Vector3 p = _world.Player.GlobalPosition;
+            Combat.SetPlayerPosition(p.X, p.Y, p.Z);
+        }
+        _candidateToNpc.Clear();
+        _npcToCandidateId.Clear();
+        _combatMobs.Clear();
+        int index = 0;
+        foreach (SpawnedNpc npc in Content.Npcs)
+        {
+            int candidateId;
+            if (npc.Def.IsAttackable)
+            {
+                candidateId = _nextMobId++;
+                var mob = new CombatMob
+                {
+                    Id = candidateId,
+                    DefId = npc.Def.Id,
+                    Name = npc.Def.Name,
+                    Level = Math.Max(1, npc.Def.Level),
+                    Hp = Math.Max(1, npc.Def.MaxHp),
+                    MaxHp = Math.Max(1, npc.Def.MaxHp),
+                    Ac = 8 + Math.Max(1, npc.Def.Level) * 8,
+                    DamageMin = Math.Max(1, npc.Def.DamageMin),
+                    DamageMax = Math.Max(1, npc.Def.DamageMax),
+                    AttackDelaySeconds = npc.Def.AttackDelaySeconds > 0.2f ? npc.Def.AttackDelaySeconds : 2.5f,
+                    IsNpc = true,
+                    IsAttackable = true,
+                    XpReward = npc.Def.XpReward,
+                    CoinReward = npc.Def.CoinRewardCopper,
+                    X = npc.WorldX,
+                    Y = npc.WorldY,
+                    Z = npc.WorldZ,
+                    Yaw = npc.Yaw,
+                };
+                _combatMobs[npc.Def.Id] = mob;
+                Combat.AddMob(mob);
+            }
+            else
+            {
+                candidateId = 100000 + index;
+            }
+            index++;
+            _npcToCandidateId[npc.Def.Id] = candidateId;
+            _candidateToNpc[candidateId] = npc;
+        }
+
+        Actors = new ContentWorldRenderer(Content, _world.NearTemplate, _world.AssetsRoot);
+        _world.WorldRoot.AddChild(Actors);
+
+        // ----- Player look: weapon mesh and armor tint from the equipped starter set.
+        if (_world.Player != null)
+        {
+            Equipment = new PlayerEquipmentVisuals(_world.Player);
+            Equipment.Refresh(Character);
+        }
+
+        // ----- UI overlays (children of this node so a zone change frees them together).
+        Settings = new GameSettings();
+        Escape = new EscapeMenuUI(Character, Settings);
+        Sheet = new CharacterSheetUI(Character, _world.AssetsRoot);
+        ActionBar = new ActionBarUI(Character, Combat);
+        Dialog = new DialogOverlay(Content);
+        Journal = new QuestJournalUI(Content);
+        Vendor = new SpellVendorUI(Character, Combat);
+        UiEdit = new UiEditController();
+        AddChild(Escape);
+        AddChild(Sheet);
+        AddChild(ActionBar);
+        AddChild(Dialog);
+        AddChild(Journal);
+        AddChild(Vendor);
+        AddChild(UiEdit);
+
+        WireEvents();
+        RegisterEditablePanels();
+
+        // ----- Initial HUD state and graphics settings.
+        _world.Hud.SetCharacter(Character);
+        _world.Hud.SetLocation(_world.Meta.ZoneName, _start.CityName, _startFallback ? "start zone not converted" : _start.GuildHallName);
+        string notice = _zoneNotice;
+        if (_startFallback)
+            notice = $"Start zone {_start.ZoneName} ({_start.ZoneCode}) is not converted; spawned in {_world.Meta.ZoneName}. Bake {_start.ZoneCode} with the converter to start there.";
+        _world.Hud.SetZoneNotice(notice);
+        Escape.RefreshDebugLabels();
+        Settings.Changed += ApplySettings;
+        Settings.Apply();
+        ApplySettings();
+        RefreshHudNow();
+
+        if (_world.Player != null) _world.Player.InputEnabled = true;
+        GD.Print($"CAMP_CHECK_GAMEPLAY_READY name={Character.Name} race={Character.Race} class={Character.Class} level={Character.Level} " +
+                 $"zone={_world.ZoneCode} content=[{ZoneContentSummary}] abilities={Character.KnownAbilityIds.Count} gear={Character.EquippedItemIds.Count} " +
+                 $"startFallback={_startFallback} guildHall=\"{_start.GuildHallName}\"");
+        if (_startFallback)
+            GD.PushWarning("Camp Check: " + notice);
+        ShowMessage($"Welcome to {_world.Meta.ZoneName}, {Character.Name}. Press H at your guild master, Tab to target, Q to attack.");
+    }
+
+    private float GroundHeight(float x, float z)
+    {
+        if (_world.Map.Contains(x, z)) return _world.Map.SampleHeight(x, z, _world.Meta.Focus.Y);
+        return _world.Meta.Focus.Y;
+    }
+
+    private ZoneContentDef BuildFallbackZone()
+    {
+        string code = _world.ZoneCode;
+        string cls = _draft.Class.ToString();
+        string race = ClassicCharacterData.GetRace(_draft.Race).Name;
+        float gx = _start.GuildHallOffsetX;
+        float gz = _start.GuildHallOffsetZ;
+        const string gmId = "npc_fallback_guildmaster";
+        const string gmDialog = "dialog_fallback_gm";
+        const string merchantId = "npc_fallback_merchant";
+        const string merchantDialog = "dialog_fallback_merchant";
+        const string mobA = "mob_fallback_a";
+        const string mobB = "mob_fallback_b";
+        const string questId = "quest_fallback_camp";
+        const string roamId = "roam_fallback_a";
+
+        var def = new ZoneContentDef
+        {
+            ZoneCode = code,
+            ZoneName = _world.Meta.ZoneName,
+            LevelRange = "1-5",
+            CoverageNote = "No researched classic population exists for this zone code yet; using a generic starter camp with a class guild master, scroll merchant, quest and roaming mobs.",
+            RoamPaths =
+            {
+                new RoamPathDef
+                {
+                    Id = roamId,
+                    SpeedMetersPerSecond = 1.5f,
+                    LoopMode = RoamLoopMode.Loop,
+                    Points =
+                    {
+                        new PathPointDef { OffsetX = 26f, OffsetZ = 16f, WaitSeconds = 2f },
+                        new PathPointDef { OffsetX = 38f, OffsetZ = 22f, WaitSeconds = 1f },
+                        new PathPointDef { OffsetX = 34f, OffsetZ = 34f, WaitSeconds = 2f },
+                        new PathPointDef { OffsetX = 22f, OffsetZ = 26f, WaitSeconds = 1f },
+                    },
+                },
+            },
+            Npcs =
+            {
+                new NpcDef
+                {
+                    Id = gmId, Name = $"{ClassicCharacterData.GetClass(_draft.Class).Name} Guild Master", Kind = NpcKind.GuildMaster,
+                    Level = 10, MaxHp = 250, ModelCode = ClassicCharacterData.GetRace(_draft.Race).EqModelCode, HeightFeet = ClassicCharacterData.GetRace(_draft.Race).HeightFeet,
+                    IsGuildMaster = true, GuildClass = cls, DialogId = gmDialog, IsAttackable = false,
+                    OffsetX = gx, OffsetZ = gz + 5.5f, QuestIds = { questId },
+                },
+                new NpcDef
+                {
+                    Id = merchantId, Name = "Guild Spell Merchant", Kind = NpcKind.Merchant, Level = 10, MaxHp = 150,
+                    ModelCode = "hum", HeightFeet = 6f, DialogId = merchantDialog, SellsSpells = cls, IsAttackable = false,
+                    OffsetX = gx + 5.5f, OffsetZ = gz + 1.5f,
+                },
+                new NpcDef
+                {
+                    Id = mobA, Name = "a stray orc pawn", Kind = NpcKind.Mob, Level = 1, MaxHp = 18, DamageMin = 1, DamageMax = 3,
+                    AttackDelaySeconds = 2.4f, ModelCode = "orc", HeightFeet = 4.5f, IsAttackable = true, AggroRangeMeters = 8f,
+                    XpReward = 10, CoinRewardCopper = 2, RoamPathId = roamId, OffsetX = 26f, OffsetZ = 16f,
+                },
+                new NpcDef
+                {
+                    Id = mobB, Name = "a forest rat", Kind = NpcKind.Mob, Level = 1, MaxHp = 14, DamageMin = 1, DamageMax = 2,
+                    AttackDelaySeconds = 2.6f, ModelCode = "rat", HeightFeet = 1.5f, IsAttackable = true, AggroRangeMeters = 6f,
+                    XpReward = 8, CoinRewardCopper = 1, OffsetX = 22f, OffsetZ = 40f,
+                },
+            },
+            Dialogs =
+            {
+                new DialogNodeDef
+                {
+                    Id = gmDialog,
+                    NpcText = $"Welcome, young {ClassicCharacterData.GetClass(_draft.Class).Name}. I am the {race} guild master here. The roads are not safe; prove yourself against the creatures outside the hall.",
+                    Options =
+                    {
+                        new DialogOptionDef { Text = "I will clear the camp.", Action = DialogAction.AcceptQuest, QuestId = questId, NextNodeId = gmDialog },
+                        new DialogOptionDef { Text = "I have cleared the camp.", Action = DialogAction.CompleteQuest, QuestId = questId, NextNodeId = gmDialog },
+                        new DialogOptionDef { Text = "Farewell.", Action = DialogAction.End, NextNodeId = "" },
+                    },
+                },
+                new DialogNodeDef
+                {
+                    Id = merchantDialog,
+                    NpcText = "I keep the guild's spell and song scrolls. Show me your coin.",
+                    Options =
+                    {
+                        new DialogOptionDef { Text = "Show me your scrolls.", Action = DialogAction.OpenVendor, NextNodeId = "" },
+                        new DialogOptionDef { Text = "Maybe later.", Action = DialogAction.End, NextNodeId = "" },
+                    },
+                },
+            },
+            Quests =
+            {
+                new QuestDef
+                {
+                    Id = questId, Title = "Clear the Camp", GiverNpcId = gmId,
+                    Summary = "Slay two creatures near the guild hall and report back to your guild master.",
+                    Steps = { new QuestStepDef { Kind = QuestStepKind.KillMob, TargetId = mobA, Count = 1, Description = "Slay a stray orc pawn" },
+                              new QuestStepDef { Kind = QuestStepKind.KillMob, TargetId = mobB, Count = 1, Description = "Slay a forest rat" } },
+                    XpReward = 120, CoinRewardCopper = 25, MinLevel = 1,
+                },
+            },
+        };
+        return def;
+    }
+
+    private void WireEvents()
+    {
+        Character.LeveledUp += OnLeveledUp;
+        Character.LevelChanged += OnLevelChanged;
+
+        Escape.ExitRequested += () => _host.GetTree().Quit(0);
+        Escape.ResumeRequested += () => RefreshHudNow();
+        Escape.SettingsChanged += () => RefreshHudNow();
+        Escape.DebugLevelChanged += OnDebugLevelChanged;
+        Escape.DebugGearChanged += OnDebugGearChanged;
+
+        Combat.Message += text => ShowMessage(text);
+        Combat.MobKilled += OnMobKilled;
+        Combat.PlayerDied += OnPlayerDied;
+        Combat.DamageDealt += OnDamageDealt;
+        Combat.DamageReceived += OnDamageReceived;
+        Combat.AbilityLearned += _ => { ActionBar.Refresh(); Sheet.Refresh(); };
+        Combat.SkillRaised += (skill, value) => ShowMessage($"{skill} raised to {value}.");
+
+        Content.Message += text => ShowMessage(text);
+        Content.QuestAccepted += quest => { ShowMessage($"Quest accepted: {quest.Title}. Press J to open your journal."); Journal.Refresh(); };
+        Content.QuestProgress += (entry, step) =>
+            ShowMessage($"{entry.Def.Title}: {step.Def.Description} ({step.Current}/{Math.Max(1, step.Def.Count)})");
+        Content.QuestCompleted += OnQuestCompleted;
+        Content.VendorRequested += OnVendorRequested;
+
+        Vendor.Message += text => ShowMessage(text);
+        Vendor.ScrollPurchased += abilityId =>
+        {
+            AbilityDef? ability = AbilityDatabase.Get(abilityId);
+            ActionBar.Refresh();
+            ShowMessage($"You purchased the scroll of {ability?.Name ?? abilityId}.");
+        };
+
+        ActionBar.HotkeysEnabled = true;
+    }
+
+    private void RegisterEditablePanels()
+    {
+        foreach ((string Id, string DisplayName, Control Control) panel in _world.Hud.GetEditablePanels())
+            TryRegister(panel.Id, panel.DisplayName, panel.Control);
+        TryRegister("actionbar", "Action Bar", ActionBar.GetNodeOrNull<Control>("ActionBarRoot"));
+        TryRegister("dialog", "NPC Dialog", Dialog.FindChild("DialogBand", true, false) as Control);
+        TryRegister("journal", "Quest Journal", Journal.GetNodeOrNull<Control>("QuestJournalRoot"));
+        TryRegister("sheet", "Character Sheet", Sheet.GetNodeOrNull<Control>("CharacterSheetRoot"));
+        TryRegister("escape", "Escape Menu", Escape.GetNodeOrNull<Control>("EscapeRoot"));
+        TryRegister("vendor", "Spell Vendor", Vendor.GetNodeOrNull<Control>("SpellVendorRoot"));
+    }
+
+    private void TryRegister(string id, string displayName, Control? control)
+    {
+        if (control == null) return;
+        try { UiEdit.Register(id, displayName, control); }
+        catch (Exception ex) { GD.PushWarning($"Camp Check UI edit: could not register '{id}': {ex.Message}"); }
+    }
+
+    // ------------------------------------------------------------------------------------------------ events
+
+    private void OnLeveledUp(int level)
+    {
+        ProgressionHelper.LearnAutoAbilities(Character);
+        ActionBar.Refresh();
+        Sheet.Refresh();
+        Escape.RefreshDebugLabels();
+        RefreshHudNow();
+        ShowMessage($"You have reached level {level}! Check your new spells and abilities on the action bar.");
+    }
+
+    private void OnLevelChanged(int level)
+    {
+        ProgressionHelper.LearnAutoAbilities(Character);
+        ActionBar.Refresh();
+        Sheet.Refresh();
+        Escape.RefreshDebugLabels();
+        RefreshHudNow();
+    }
+
+    private void OnDebugLevelChanged(int level)
+    {
+        // Debug jumps should also have level-appropriate weapon/defense/casting skills.
+        SkillDatabase.SetAllSkillsToCap(Character);
+        ProgressionHelper.LearnAutoAbilities(Character);
+        ActionBar.Refresh();
+        Sheet.Refresh();
+        Escape.RefreshDebugLabels();
+        RefreshHudNow();
+        ShowMessage($"Debug: level set to {level}. Skills trained to cap and auto abilities granted.");
+    }
+
+    private void OnDebugGearChanged(GearTier tier)
+    {
+        Equipment.Refresh(Character);
+        Sheet.Refresh();
+        RefreshHudNow();
+        ShowMessage($"Debug: equipped the {tier} gear set.");
+    }
+
+    private void OnDamageDealt(CombatMob mob, int amount)
+    {
+        if (_world.Player != null && Combat.IsAutoAttacking && Time.GetTicksMsec() / 1000.0 - _lastCombatAnim > 0.25)
+        {
+            _lastCombatAnim = Time.GetTicksMsec() / 1000.0;
+            _world.Player.PlayOneShot(AvatarAnimState.Attack);
+        }
+        _hudTimer = 1f;
+    }
+
+    private void OnDamageReceived(CombatMob mob, int amount)
+    {
+        _world.Player?.PlayOneShot(AvatarAnimState.Damage);
+        _hudTimer = 1f;
+    }
+
+    private void OnMobKilled(CombatMob mob)
+    {
+        SpawnedNpc? npc = Content.FindNpc(mob.DefId);
+        if (npc != null)
+        {
+            Content.NotifyNpcKilled(npc.Def.Id, Character.Name);
+            if (Target != null && string.Equals(Target.Def.Id, npc.Def.Id, StringComparison.OrdinalIgnoreCase))
+                SelectTarget(null, announce: false);
+        }
+        _hudTimer = 1f;
+    }
+
+    private void OnPlayerDied()
+    {
+        _reviveTimer = 2.5f;
+        if (_world.Player != null)
+        {
+            _world.Player.InputEnabled = false;
+            _world.Player.PlayOneShot(AvatarAnimState.Death);
+        }
+        if (Combat.IsAutoAttacking) Combat.StopAutoAttack();
+        ShowMessage("You have been slain! Returning to your guild hall...", 4.0);
+        _hudTimer = 1f;
+    }
+
+    private void OnQuestCompleted(QuestDef quest, QuestReward reward)
+    {
+        Character.CompleteQuest(quest.Id);
+        if (reward.Xp > 0) Character.AddExperience(reward.Xp);
+        if (reward.CoinCopper > 0) Combat.AddCoins(reward.CoinCopper);
+        var itemNames = new List<string>();
+        foreach (string id in reward.ItemIds)
+        {
+            ItemDef? item = ItemDatabase.Get(id);
+            if (item != null) itemNames.Add(item.Name);
+        }
+        string extra = itemNames.Count > 0 ? $", items: {string.Join(", ", itemNames)}" : "";
+        int c = reward.CoinCopper;
+        ShowMessage($"Quest complete: {quest.Title} — +{reward.Xp:N0} XP, +{c}c{extra}.", 6.0);
+        Journal.Refresh();
+        Sheet.Refresh();
+        ActionBar.Refresh();
+        RefreshHudNow();
+    }
+
+    private void OnVendorRequested(SpawnedNpc npc)
+    {
+        string cls = npc.Def.SellsSpells ?? "";
+        if (string.IsNullOrWhiteSpace(cls))
+        {
+            ShowMessage($"{npc.Name} has nothing to sell.");
+            return;
+        }
+        if (!SpellVendorUI.ClassHasVendorScrolls(cls))
+        {
+            ShowMessage($"{npc.Name} sells spells, but {Character.ClassName}s have no vendor scrolls.");
+            return;
+        }
+        Vendor.PayCoins = Combat.TrySpendCoins;
+        Vendor.Open(cls, npc.Name);
+        if (Vendor.Items.Count == 0)
+            ShowMessage($"{npc.Name} has no scrolls for your level yet (vendor scrolls start above level {ClassicLeveling.AutoGrantMaxLevel}).");
+    }
+
+    // ------------------------------------------------------------------------------------------------ targeting
+
+    private void SelectTarget(SpawnedNpc? npc, bool announce = true)
+    {
+        if (npc != null && !npc.IsAlive) npc = null;
+        if (ReferenceEquals(Target, npc))
+        {
+            UpdateTargetFrame();
+            return;
+        }
+        Target = npc;
+        if (Actors != null) Actors.SetTarget(npc);
+        if (npc != null && npc.Def.IsAttackable && _combatMobs.TryGetValue(npc.Def.Id, out CombatMob? mob) && mob.IsAlive)
+        {
+            Combat.SetTarget(mob);
+        }
+        else
+        {
+            if (Combat.IsAutoAttacking) Combat.StopAutoAttack();
+            Combat.SetTarget(null);
+        }
+        UpdateTargetFrame();
+        if (announce && npc != null)
+            ShowMessage(npc.Def.IsAttackable ? $"Target: {npc.Name} (Lv {npc.Def.Level})" : $"Target: {npc.Name}");
+    }
+
+    public void SelectTargetForTest(string npcId)
+    {
+        SpawnedNpc? npc = Content?.FindNpc(npcId);
+        if (npc != null && npc.IsAlive) SelectTarget(npc);
+    }
+
+    public bool CycleTarget()
+    {
+        if (Content == null) return false;
+        var candidates = new List<TargetCandidate>(Content.Npcs.Count);
+        foreach (SpawnedNpc npc in Content.Npcs)
+        {
+            if (!npc.IsAlive) continue;
+            if (!_npcToCandidateId.TryGetValue(npc.Def.Id, out int id)) continue;
+            bool inCombat = npc.Def.IsAttackable && _combatMobs.TryGetValue(npc.Def.Id, out CombatMob? cm) && cm.Aggroed;
+            candidates.Add(new TargetCandidate
+            {
+                Id = id, Name = npc.Name, X = npc.WorldX, Y = npc.WorldY, Z = npc.WorldZ,
+                IsAlive = true, IsAttackable = npc.Def.IsAttackable, IsNpc = !npc.Def.IsAttackable, InCombat = inCombat,
+            });
+        }
+        int currentId = -1;
+        if (Target != null && _npcToCandidateId.TryGetValue(Target.Def.Id, out int targetCid)) currentId = targetCid;
+        Vector3 camPos = _world.CameraRig.Camera.GlobalPosition;
+        float yaw = _world.CameraRig.Yaw;
+        float fx = -MathF.Sin(yaw);
+        float fz = -MathF.Cos(yaw);
+        TargetCandidate? pick = TabTargetSelector.PickNext(candidates, currentId, camPos.X, camPos.Z, fx, fz, 70f);
+        if (pick == null)
+        {
+            ShowMessage("No targets within range.");
+            return false;
+        }
+        if (!_candidateToNpc.TryGetValue(pick.Id, out SpawnedNpc? next)) return false;
+        SelectTarget(next);
+        return true;
+    }
+
+    private void TrySelectByClick(Vector2 screenPos)
+    {
+        if (_world.Player == null) return;
+        Camera3D cam = _world.CameraRig.Camera;
+        Vector3 pp = _world.Player.GlobalPosition;
+        SpawnedNpc? best = null;
+        float bestDistPx = 72f;
+        foreach (SpawnedNpc npc in Content.Npcs)
+        {
+            if (!npc.IsAlive) continue;
+            float dx = npc.WorldX - pp.X;
+            float dz = npc.WorldZ - pp.Z;
+            if (dx * dx + dz * dz > 95f * 95f) continue;
+            Vector3 center = Actors.GetActorCenter(npc);
+            if (cam.IsPositionBehind(center)) continue;
+            Vector2 screen = cam.UnprojectPosition(center);
+            float d = screen.DistanceTo(screenPos);
+            if (d < bestDistPx)
+            {
+                bestDistPx = d;
+                best = npc;
+            }
+        }
+        SelectTarget(best, announce: best != null);
+    }
+
+    private void UpdateTargetFrame()
+    {
+        if (Target == null || !Target.IsAlive)
+        {
+            _world.Hud.SetTargetInfo(null, 0, 0, 1, false, false);
+            return;
+        }
+        _world.Hud.SetTargetInfo(Target.Name, Target.Def.Level, Target.CurrentHp, Math.Max(1, Target.MaxHp), Target.Def.IsAttackable, !Target.Def.IsAttackable);
+    }
+
+    // ------------------------------------------------------------------------------------------------ input
+
+    public override void _UnhandledInput(InputEvent @event)
+    {
+        if (!_initialized) return;
+        if (@event is InputEventMouseButton mb && mb.Pressed && mb.ButtonIndex == MouseButton.Left)
+        {
+            if (!IsModalOpen && !UiEdit.IsEditing) TrySelectByClick(mb.Position);
+            return;
+        }
+        if (@event is not InputEventKey key || !key.Pressed || key.Echo) return;
+        if (UiEdit.IsEditing) return; // K/Esc and edit input belong to UiEditController.
+        Key code = key.PhysicalKeycode != Key.None ? key.PhysicalKeycode : key.Keycode;
+        if (code == Key.None) code = key.Keycode;
+
+        if (code == Key.Escape)
+        {
+            HandleEscape();
+            GetViewport().SetInputAsHandled();
+            return;
+        }
+        if (code == Key.M)
+        {
+            if (!Escape.IsOpen && !UiEdit.IsEditing && !Sheet.IsOpen && !Journal.IsOpen && !Vendor.IsOpen && !Dialog.IsShowing)
+            {
+                _world.Hud.ToggleWorldMap();
+                GetViewport().SetInputAsHandled();
+            }
+            return;
+        }
+        if (code == Key.C)
+        {
+            if (Escape.IsOpen || Vendor.IsOpen || Dialog.IsShowing || _world.Hud.WorldMapVisible) return;
+            if (Journal.IsOpen) Journal.Close();
+            Sheet.Toggle();
+            GetViewport().SetInputAsHandled();
+            return;
+        }
+        if (code == Key.J)
+        {
+            if (Escape.IsOpen || Vendor.IsOpen || Dialog.IsShowing || _world.Hud.WorldMapVisible) return;
+            if (Sheet.IsOpen) Sheet.Close();
+            Journal.Toggle();
+            GetViewport().SetInputAsHandled();
+            return;
+        }
+        if (!CanUseWorldInput()) return;
+
+        switch (code)
+        {
+            case Key.Tab:
+                if (CycleTarget()) GetViewport().SetInputAsHandled();
+                break;
+            case Key.H:
+                TryTalkToTarget();
+                GetViewport().SetInputAsHandled();
+                break;
+            case Key.Q:
+            case Key.Enter:
+                ToggleAutoAttack();
+                GetViewport().SetInputAsHandled();
+                break;
+            case Key.X:
+                ToggleSit();
+                GetViewport().SetInputAsHandled();
+                break;
+            case Key.Z:
+                ToggleCrouch();
+                GetViewport().SetInputAsHandled();
+                break;
+        }
+    }
+
+    private bool CanUseWorldInput()
+        => !UiEdit.IsEditing && !Escape.IsOpen && !Sheet.IsOpen && !Journal.IsOpen && !Vendor.IsOpen && !Dialog.IsShowing && !_world.Hud.WorldMapVisible;
+
+    private void HandleEscape()
+    {
+        if (Escape.IsOpen)
+        {
+            if (Escape.IsOptionsOpen) Escape.CloseOptions();
+            else Escape.Close();
+        }
+        else if (Vendor.IsOpen) Vendor.Close();
+        else if (Sheet.IsOpen) Sheet.Close();
+        else if (Journal.IsOpen) Journal.Close();
+        else if (Dialog.IsShowing) Dialog.CloseDialog();
+        else if (_world.Hud.WorldMapVisible) _world.Hud.ToggleWorldMap();
+        else Escape.Open();
+    }
+
+    public void ToggleAutoAttack()
+    {
+        if (!Character.IsAlive) return;
+        if (Target == null)
+        {
+            ShowMessage("You have no target. Press Tab or click a mob first.");
+            return;
+        }
+        if (!Target.Def.IsAttackable)
+        {
+            ShowMessage($"{Target.Name} is not an attackable enemy.");
+            return;
+        }
+        if (!_combatMobs.TryGetValue(Target.Def.Id, out CombatMob? mob) || !mob.IsAlive)
+        {
+            ShowMessage("Your target is already dead.");
+            return;
+        }
+        if (Combat.IsAutoAttacking)
+        {
+            Combat.StopAutoAttack();
+            _world.Player?.SetCombat(false);
+            ShowMessage("Auto-attack off.");
+            return;
+        }
+        if (_world.Player != null)
+        {
+            Vector3 pp = _world.Player.GlobalPosition;
+            _world.Player.FaceDirection(new Vector3(Target.WorldX - pp.X, 0f, Target.WorldZ - pp.Z));
+        }
+        if (Combat.StartAutoAttack())
+        {
+            _world.Player?.SetCombat(true);
+            ShowMessage($"Attacking {mob.Name}!");
+        }
+        _hudTimer = 1f;
+    }
+
+    private void TryTalkToTarget()
+    {
+        if (Target == null) { ShowMessage("Target an NPC first (Tab or click), then press H."); return; }
+        if (Target.Def.IsAttackable) { ShowMessage("You cannot talk to a hostile mob."); return; }
+        if (string.IsNullOrWhiteSpace(Target.Def.DialogId)) { ShowMessage($"{Target.Name} has nothing to say."); return; }
+        if (_world.Player != null)
+        {
+            Vector3 pp = _world.Player.GlobalPosition;
+            float dx = Target.WorldX - pp.X;
+            float dz = Target.WorldZ - pp.Z;
+            if (dx * dx + dz * dz > 14f * 14f) { ShowMessage($"Move closer to {Target.Name} to talk."); return; }
+        }
+        IReadOnlyList<DialogOptionView>? options = Content.StartDialog(Target.Def.Id);
+        if (options == null) ShowMessage($"{Target.Name} has nothing to say.");
+        _hudTimer = 1f;
+    }
+
+    private void ToggleSit()
+    {
+        if (_world.Player == null || !Character.IsAlive) return;
+        bool sit = !_world.Player.IsSitting;
+        _world.Player.SetSitting(sit);
+        ShowMessage(sit ? "You sit down and rest." : "You stand up.");
+    }
+
+    private void ToggleCrouch()
+    {
+        if (_world.Player == null || !Character.IsAlive) return;
+        bool crouch = !_world.Player.IsCrouching;
+        _world.Player.SetCrouching(crouch);
+        ShowMessage(crouch ? "You crouch." : "You stand up.");
+    }
+
+    public bool TryCastForTest(string abilityId)
+    {
+        bool ok = Combat.TryUseAbility(abilityId);
+        _hudTimer = 1f;
+        return ok;
+    }
+
+    public bool TryTalkForTest()
+    {
+        TryTalkToTarget();
+        return Dialog.IsShowing;
+    }
+
+    public void TickForTest(float seconds, int steps = 10)
+    {
+        for (int i = 0; i < steps; i++) Tick(seconds / Math.Max(1, steps));
+    }
+
+    // ------------------------------------------------------------------------------------------------ tick
+
+    public void Tick(double delta)
+    {
+        if (!_initialized) return;
+        float step = (float)Math.Min(delta, 0.25);
+        if (step <= 0f) return;
+        PlayerController? player = _world.Player;
+        Content.Tick(step);
+
+        Vector3 pp = player != null ? player.GlobalPosition : new Vector3(_world.Meta.Focus.X, _world.Meta.Focus.Y, _world.Meta.Focus.Z);
+        Combat.SetPlayerPosition(pp.X, pp.Y, pp.Z);
+        if (player != null)
+        {
+            Vector3 planarVel = new(player.Velocity.X, 0f, player.Velocity.Z);
+            Combat.PlayerMoving = planarVel.LengthSquared() > 0.09f;
+            player.MoveSpeedMetersPerSecond = Character.RunSpeedMetersPerSecond;
+        }
+
+        // Keep the combat mobs and runtime spawns in sync (health, position, respawn, proximity aggro).
+        foreach (KeyValuePair<string, CombatMob> pair in _combatMobs)
+        {
+            SpawnedNpc? npc = Content.FindNpc(pair.Key);
+            CombatMob mob = pair.Value;
+            if (npc == null) continue;
+            mob.X = npc.WorldX; mob.Y = npc.WorldY; mob.Z = npc.WorldZ; mob.Yaw = npc.Yaw;
+            if (npc.IsAlive && mob.Hp <= 0)
+            {
+                mob.Hp = Math.Max(1, npc.Def.MaxHp);
+                mob.Effects.Clear();
+                mob.Aggroed = false;
+                mob.AggroPet = false;
+                mob.AttackTimer = 0.8f;
+                Combat.AddMob(mob);
+            }
+            if (npc.IsAlive && mob.IsAlive) npc.CurrentHp = mob.Hp;
+            if (npc.IsAlive && mob.IsAlive && Character.IsAlive && !Combat.IsFeigned && _reviveTimer <= 0f)
+            {
+                float aggro = npc.Def.AggroRangeMeters > 0.1f ? npc.Def.AggroRangeMeters : 8f;
+                float dx = npc.WorldX - pp.X;
+                float dz = npc.WorldZ - pp.Z;
+                if (dx * dx + dz * dz <= aggro * aggro && MathF.Abs(npc.WorldY - pp.Y) < 12f && mob.AggroTargetId != -1)
+                    mob.Aggroed = true;
+            }
+        }
+
+        if (Character.IsAlive && _reviveTimer <= 0f)
+        {
+            Combat.Tick(step);
+            if (player != null) UpdateCastAnimation(player);
+            CheckZoneLines(pp);
+        }
+        else
+        {
+            HandleRevive(step);
+        }
+
+        if (Target != null && !Target.IsAlive)
+        {
+            string deadName = Target.Name;
+            SelectTarget(null, announce: false);
+            ShowMessage($"{deadName} is dead.");
+        }
+
+        if (Actors != null) Actors.Sync(step, _world.CameraRig.Camera.GlobalPosition);
+        UpdateInputState();
+        Equipment?.SyncPivot();
+
+        _hudTimer += step;
+        if (_hudTimer >= 0.1f) RefreshHudNow();
+    }
+
+    private void UpdateCastAnimation(PlayerController player)
+    {
+        if (Combat.IsCasting && Combat.ActiveCast != null && Character.IsAlive)
+        {
+            AbilityDef cast = Combat.ActiveCast;
+            bool movingSong = cast.Kind == AbilityKind.Song && Combat.PlayerMoving;
+            if (movingSong)
+            {
+                if (player.CurrentState is AvatarAnimState.Cast or AvatarAnimState.InstrumentPercussion or AvatarAnimState.InstrumentStrings or AvatarAnimState.InstrumentBrass)
+                    player.ClearForcedState();
+                return;
+            }
+            AvatarAnimState want = AvatarAnimState.Cast;
+            if (cast.Kind == AbilityKind.Song)
+            {
+                want = cast.InstrumentType switch
+                {
+                    BardInstrument.Percussion => AvatarAnimState.InstrumentPercussion,
+                    BardInstrument.Stringed => AvatarAnimState.InstrumentStrings,
+                    BardInstrument.Brass => AvatarAnimState.InstrumentBrass,
+                    _ => AvatarAnimState.Cast,
+                };
+            }
+            if (player.CurrentState != want) player.PlayState(want);
+        }
+        else if (player.CurrentState is AvatarAnimState.Cast or AvatarAnimState.InstrumentPercussion or AvatarAnimState.InstrumentStrings or AvatarAnimState.InstrumentBrass)
+        {
+            player.ClearForcedState();
+        }
+    }
+
+    private void HandleRevive(float step)
+    {
+        PlayerController? player = _world.Player;
+        if (Character.IsAlive)
+        {
+            if (player != null && player.IsDead)
+            {
+                player.Revive();
+                ResetAfterRevive();
+            }
+            _reviveTimer = 0f;
+            return;
+        }
+        if (_reviveTimer > 0f) _reviveTimer -= step;
+        if (_reviveTimer > 0f) return;
+        _reviveTimer = 0f;
+        Character.RestoreAll();
+        if (player != null)
+        {
+            player.TeleportTo(_spawnPosition);
+            player.Revive();
+        }
+        Combat.NotifyPlayerRevived();
+        ResetAfterRevive();
+        SelectTarget(null, announce: false);
+        ShowMessage("You awaken at your guild hall, alive again.", 4.0);
+        RefreshHudNow();
+    }
+
+    private void ResetAfterRevive()
+    {
+        Combat.NotifyPlayerRevived();
+        foreach (KeyValuePair<string, CombatMob> pair in _combatMobs)
+        {
+            SpawnedNpc? npc = Content.FindNpc(pair.Key);
+            CombatMob mob = pair.Value;
+            mob.Effects.Clear();
+            mob.Aggroed = false;
+            mob.AggroPet = false;
+            if (npc == null || !npc.IsAlive) { mob.Hp = 0; continue; }
+            mob.Hp = Math.Max(1, npc.Def.MaxHp);
+            npc.CurrentHp = mob.Hp;
+            Combat.AddMob(mob);
+        }
+        _world.Player?.SetCombat(false);
+    }
+
+    private void CheckZoneLines(Vector3 pp)
+    {
+        ZoneLineDef? line = Content.CheckZoneLines(pp.X, pp.Z);
+        if (line == null) return;
+        string to = EqAssetsIndex.CleanKey(line.ToZone);
+        if (!File.Exists(CacheLayout.ZoneMetaPath(_world.CacheRoot, to)))
+        {
+            string msg = $"Zone line to {line.ToZoneName} ({to}) — that zone is not converted yet.";
+            if (msg != _lastZoneMsg)
+            {
+                _lastZoneMsg = msg;
+                ShowMessage(msg, 5.0);
+            }
+            GD.Print($"Camp Check: zone line {line.Id} -> {to} (not converted)");
+            return;
+        }
+        ShowMessage($"Crossing into {line.ToZoneName}...", 3.0);
+        GD.Print($"Camp Check: zone line {line.Id} -> {to}");
+        ZoneChangeRequested?.Invoke(line);
+    }
+
+    private void UpdateInputState()
+    {
+        bool modal = IsModalOpen || UiEdit.IsEditing;
+        if (_world.Player != null)
+        {
+            bool canMove = !modal && Character.IsAlive && _reviveTimer <= 0f &&
+                           !Character.IsStunned && !Character.IsMezzed && !Character.IsRooted && !Character.IsFeared;
+            _world.Player.InputEnabled = canMove;
+        }
+        if (ActionBar != null) ActionBar.HotkeysEnabled = !modal && Character.IsAlive && _reviveTimer <= 0f;
+    }
+
+    private void ApplySettings()
+    {
+        if (Settings == null || _world == null) return;
+        _world.Sun.ShadowEnabled = Settings.Shadows;
+        Camera3D cam = _world.CameraRig.Camera;
+        cam.Fov = Settings.FovDegrees;
+        cam.Far = Settings.ViewDistanceMeters;
+        _world.Hud.SetShowFps(Settings.ShowFps);
+        _world.Hud.SetUiScale(Settings.UiScalePercent);
+    }
+
+    private void RefreshHudNow()
+    {
+        _hudTimer = 0f;
+        _world.Hud.RefreshVitals(Combat?.CoinsCopper ?? 0);
+        UpdateTargetFrame();
+    }
+
+    private void ShowMessage(string text, double seconds = 5.0)
+    {
+        if (string.IsNullOrWhiteSpace(text)) return;
+        _world?.Hud?.ShowMessage(text, seconds);
+    }
+}

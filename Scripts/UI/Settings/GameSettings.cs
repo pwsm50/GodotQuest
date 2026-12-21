@@ -1,0 +1,231 @@
+using Godot;
+
+namespace CampCheck.UI;
+
+/// <summary>
+/// Persistent graphics/audio/interface options. UI edits the properties, then calls Save() and Apply().
+/// Apply() changes the engine settings it can reach directly and raises Changed; WorldSession/Hud listen
+/// to Changed to apply Shadows, FovDegrees, ViewDistanceMeters, UiScalePercent and ShowFps.
+/// </summary>
+public sealed class GameSettings
+{
+    public const string ConfigPath = "user://settings.cfg";
+    private const string Section = "settings";
+
+    public const bool DefaultFullscreen = false;
+    public const bool DefaultVSync = true;
+    public const bool DefaultShadows = true;
+    public const int DefaultRenderScalePercent = 100;
+    public const float DefaultFovDegrees = 75f;
+    public const float DefaultViewDistanceMeters = 1800f;
+    public const int DefaultMasterVolumePercent = 100;
+    public const int DefaultUiScalePercent = 100;
+    public const bool DefaultShowFps = true;
+    public const int DefaultMaxFps = 0;
+
+    public const int MinRenderScalePercent = 50;
+    public const int MaxRenderScalePercent = 200;
+    public const float MinFovDegrees = 60f;
+    public const float MaxFovDegrees = 110f;
+    public const float MinViewDistanceMeters = 300f;
+    public const float MaxViewDistanceMeters = 1800f;
+    public const int MinMasterVolumePercent = 0;
+    public const int MaxMasterVolumePercent = 100;
+    public const int MinUiScalePercent = 75;
+    public const int MaxUiScalePercent = 150;
+    public const int MinMaxFps = 0;
+    public const int MaxMaxFps = 240;
+
+    private bool _fullscreen = DefaultFullscreen;
+    private bool _vsync = DefaultVSync;
+    private bool _shadows = DefaultShadows;
+    private int _renderScalePercent = DefaultRenderScalePercent;
+    private float _fovDegrees = DefaultFovDegrees;
+    private float _viewDistanceMeters = DefaultViewDistanceMeters;
+    private int _masterVolumePercent = DefaultMasterVolumePercent;
+    private int _uiScalePercent = DefaultUiScalePercent;
+    private bool _showFps = DefaultShowFps;
+    private int _maxFps = DefaultMaxFps;
+
+    /// <summary>Raised after Apply() changes engine settings so the scene/HUD can apply the rest.</summary>
+    public event Action? Changed;
+
+    public GameSettings(bool loadSaved = true)
+    {
+        if (loadSaved) Load();
+    }
+
+    public bool Fullscreen
+    {
+        get => _fullscreen;
+        set => _fullscreen = value;
+    }
+
+    public bool VSync
+    {
+        get => _vsync;
+        set => _vsync = value;
+    }
+
+    public bool Shadows
+    {
+        get => _shadows;
+        set => _shadows = value;
+    }
+
+    public int RenderScalePercent
+    {
+        get => _renderScalePercent;
+        set => _renderScalePercent = Math.Clamp(value, MinRenderScalePercent, MaxRenderScalePercent);
+    }
+
+    public float FovDegrees
+    {
+        get => _fovDegrees;
+        set => _fovDegrees = Math.Clamp(value, MinFovDegrees, MaxFovDegrees);
+    }
+
+    public float ViewDistanceMeters
+    {
+        get => _viewDistanceMeters;
+        set => _viewDistanceMeters = Math.Clamp(value, MinViewDistanceMeters, MaxViewDistanceMeters);
+    }
+
+    public int MasterVolumePercent
+    {
+        get => _masterVolumePercent;
+        set => _masterVolumePercent = Math.Clamp(value, MinMasterVolumePercent, MaxMasterVolumePercent);
+    }
+
+    public int UiScalePercent
+    {
+        get => _uiScalePercent;
+        set => _uiScalePercent = Math.Clamp(value, MinUiScalePercent, MaxUiScalePercent);
+    }
+
+    public bool ShowFps
+    {
+        get => _showFps;
+        set => _showFps = value;
+    }
+
+    /// <summary>0 means uncapped.</summary>
+    public int MaxFps
+    {
+        get => _maxFps;
+        set => _maxFps = Math.Clamp(value, MinMaxFps, MaxMaxFps);
+    }
+
+    public void Load()
+    {
+        try
+        {
+            var config = new ConfigFile();
+            if (config.Load(ConfigPath) != Error.Ok) return;
+            Fullscreen = config.GetValue(Section, "fullscreen", DefaultFullscreen).AsBool();
+            VSync = config.GetValue(Section, "vsync", DefaultVSync).AsBool();
+            Shadows = config.GetValue(Section, "shadows", DefaultShadows).AsBool();
+            RenderScalePercent = config.GetValue(Section, "render_scale_percent", DefaultRenderScalePercent).AsInt32();
+            FovDegrees = (float)config.GetValue(Section, "fov_degrees", DefaultFovDegrees).AsDouble();
+            ViewDistanceMeters = (float)config.GetValue(Section, "view_distance_meters", DefaultViewDistanceMeters).AsDouble();
+            MasterVolumePercent = config.GetValue(Section, "master_volume_percent", DefaultMasterVolumePercent).AsInt32();
+            UiScalePercent = config.GetValue(Section, "ui_scale_percent", DefaultUiScalePercent).AsInt32();
+            ShowFps = config.GetValue(Section, "show_fps", DefaultShowFps).AsBool();
+            MaxFps = config.GetValue(Section, "max_fps", DefaultMaxFps).AsInt32();
+        }
+        catch (Exception ex)
+        {
+            GD.PushWarning("Camp Check settings: could not load saved settings: " + ex.Message);
+        }
+    }
+
+    public void Save()
+    {
+        try
+        {
+            var config = new ConfigFile();
+            config.SetValue(Section, "fullscreen", Fullscreen);
+            config.SetValue(Section, "vsync", VSync);
+            config.SetValue(Section, "shadows", Shadows);
+            config.SetValue(Section, "render_scale_percent", RenderScalePercent);
+            config.SetValue(Section, "fov_degrees", FovDegrees);
+            config.SetValue(Section, "view_distance_meters", ViewDistanceMeters);
+            config.SetValue(Section, "master_volume_percent", MasterVolumePercent);
+            config.SetValue(Section, "ui_scale_percent", UiScalePercent);
+            config.SetValue(Section, "show_fps", ShowFps);
+            config.SetValue(Section, "max_fps", MaxFps);
+            Error err = config.Save(ConfigPath);
+            if (err != Error.Ok) GD.PushWarning($"Camp Check settings: could not save {ConfigPath} ({err}).");
+        }
+        catch (Exception ex)
+        {
+            GD.PushWarning("Camp Check settings: could not save settings: " + ex.Message);
+        }
+    }
+
+    /// <summary>Applies the settings that do not need scene references, then raises Changed.</summary>
+    public void Apply()
+    {
+        bool headless = DisplayServer.GetName().Equals("headless", StringComparison.OrdinalIgnoreCase);
+        try
+        {
+            if (!headless)
+            {
+                DisplayServer.WindowSetVsyncMode(VSync ? DisplayServer.VSyncMode.Enabled : DisplayServer.VSyncMode.Disabled);
+                DisplayServer.WindowSetMode(Fullscreen ? DisplayServer.WindowMode.Fullscreen : DisplayServer.WindowMode.Windowed);
+            }
+        }
+        catch (Exception ex)
+        {
+            GD.PushWarning("Camp Check settings: window apply warning: " + ex.Message);
+        }
+
+        try
+        {
+            Engine.MaxFps = MaxFps;
+            if (Engine.GetMainLoop() is SceneTree tree && tree.Root != null)
+            {
+                float scale = RenderScalePercent / 100f;
+                tree.Root.Scaling3DScale = scale;
+                RenderingServer.ViewportSetScaling3DScale(tree.Root.GetViewportRid(), scale);
+            }
+        }
+        catch (Exception ex)
+        {
+            GD.PushWarning("Camp Check settings: render apply warning: " + ex.Message);
+        }
+
+        try
+        {
+            int bus = AudioServer.GetBusIndex("Master");
+            if (bus >= 0)
+            {
+                float linear = MasterVolumePercent / 100f;
+                AudioServer.SetBusMute(bus, MasterVolumePercent <= 0);
+                AudioServer.SetBusVolumeDb(bus, linear <= 0f ? -80f : Mathf.LinearToDb(linear));
+            }
+        }
+        catch (Exception ex)
+        {
+            GD.PushWarning("Camp Check settings: audio apply warning: " + ex.Message);
+        }
+
+        Changed?.Invoke();
+    }
+
+    /// <summary>Restores the graphics/interface defaults, keeps audio volume, then applies, saves and raises Changed.</summary>
+    public void ResetGraphicsDefaults()
+    {
+        Fullscreen = DefaultFullscreen;
+        VSync = DefaultVSync;
+        Shadows = DefaultShadows;
+        RenderScalePercent = DefaultRenderScalePercent;
+        FovDegrees = DefaultFovDegrees;
+        ViewDistanceMeters = DefaultViewDistanceMeters;
+        UiScalePercent = DefaultUiScalePercent;
+        ShowFps = DefaultShowFps;
+        MaxFps = DefaultMaxFps;
+        Apply();
+        Save();
+    }
+}

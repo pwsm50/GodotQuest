@@ -1,0 +1,1364 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Numerics;
+using CampCheck.Game.Characters;
+using CampCheck.Game.Items;
+
+namespace CampCheck.Game.Combat;
+
+/// <summary>Runtime mob/NPC target used by CombatEngine. World actors adapt to this and mirror Hp back to their nodes.</summary>
+public sealed class CombatMob
+{
+    public int Id { get; set; }
+    public string DefId { get; set; } = "";
+    public string Name { get; set; } = "";
+    public int Level { get; set; } = 1;
+    public int Hp { get; set; } = 20;
+    public int MaxHp { get; set; } = 20;
+    public int Ac { get; set; } = 10;
+    public int DamageMin { get; set; } = 1;
+    public int DamageMax { get; set; } = 4;
+    public float AttackDelaySeconds { get; set; } = 2.5f;
+    public bool IsNpc { get; set; }
+    public bool IsAttackable { get; set; } = true;
+    public float X { get; set; }
+    public float Y { get; set; }
+    public float Z { get; set; }
+    public float Yaw { get; set; }
+    public int XpReward { get; set; }
+    public int CoinReward { get; set; }
+    public bool Aggroed { get; set; }
+    public bool AggroPet { get; set; }
+    public int AggroTargetId { get; set; }
+    public string Abilities { get; set; } = "";
+    public string Flags { get; set; } = "";
+    public bool IsFeignedTarget { get; set; }
+    /// <summary>World position convenience wrapper used by callers that keep System.Numerics vectors.</summary>
+    public Vector3 Position
+    {
+        get => new(X, Y, Z);
+        set { X = value.X; Y = value.Y; Z = value.Z; }
+    }
+    /// <summary>Counts down while the mob waits between swings; the engine owns this.</summary>
+    public float AttackTimer { get; set; }
+    public float EffectTickAccum { get; set; }
+    public List<ActiveEffect> Effects { get; } = new();
+
+    public bool IsAlive => Hp > 0;
+    public bool IsStunned => Effects.Any(e => e.IsStun);
+    public bool IsMezzed => Effects.Any(e => e.IsMez);
+    public bool IsFeared => Effects.Any(e => e.IsFear);
+    public bool IsRooted => Effects.Any(e => e.IsRoot);
+    public bool IsCharmed => Effects.Any(e => e.IsCharm);
+    public bool IsControlled => IsStunned || IsMezzed || IsFeared;
+    public float SlowPercent => Math.Clamp(Effects.Sum(e => Math.Max(0f, e.SlowPct)), 0f, 85f);
+
+    public int EffectiveAc
+    {
+        get
+        {
+            int ac = Ac;
+            foreach (ActiveEffect effect in Effects) ac += effect.AcModifier;
+            return Math.Max(0, ac);
+        }
+    }
+
+    public float DistanceTo(float x, float y, float z)
+    {
+        float dx = X - x, dy = Y - y, dz = Z - z;
+        return MathF.Sqrt(dx * dx + dy * dy + dz * dz);
+    }
+}
+
+/// <summary>Summoned pet owned by the player. Pets attack only on command (or defend when already fighting) and never loot.</summary>
+public sealed class PetState
+{
+    public string TemplateId { get; set; } = "";
+    public string Name { get; set; } = "Pet";
+    public string ModelCode { get; set; } = "";
+    public int Level { get; set; } = 1;
+    public int Hp { get; set; } = 20;
+    public int MaxHp { get; set; } = 20;
+    public int DamageMin { get; set; } = 2;
+    public int DamageMax { get; set; } = 4;
+    public float AttackDelaySeconds { get; set; } = 2.5f;
+    public float AttackTimer { get; set; } = 0.6f;
+    public CombatMob? Target { get; set; }
+    public bool Defensive { get; set; } = true;
+    public bool IsAlive => Hp > 0;
+
+    public static PetState Create(PetTemplateDef template, int ownerLevel)
+    {
+        int level = Math.Clamp(ownerLevel + template.LevelOffset, 1, Math.Min(template.MaxLevel, ownerLevel));
+        int hp = Math.Max(8, (int)MathF.Round((12f + level * 8f + level * level * 0.45f) * template.HpMultiplier));
+        return new PetState
+        {
+            TemplateId = template.Id,
+            Name = template.Name,
+            ModelCode = template.ModelCode,
+            Level = level,
+            Hp = hp,
+            MaxHp = hp,
+            DamageMin = Math.Max(1, (int)MathF.Round((1f + level * 0.8f) * template.DamageMultiplier)),
+            DamageMax = Math.Max(2, (int)MathF.Round((3f + level * 1.8f) * template.DamageMultiplier)),
+            AttackDelaySeconds = Math.Clamp(template.AttackDelaySeconds, 1.0f, 5.0f),
+            AttackTimer = 0.6f,
+        };
+    }
+}
+
+/// <summary>
+/// Deterministic tick-based classic EverQuest combat: melee auto-attack rounds, spells, bard songs,
+/// buffs/debuffs/control effects, pets, skill-ups and kill XP. Pure C# so it runs headless in tests.
+/// Values are classic-style approximations normalized for a single-player level 1-50 game.
+/// </summary>
+public sealed class CombatEngine
+{
+    public const float EffectTickSeconds = 6f;
+    public const float SongDurationSeconds = 18f;
+    public const float SongCastSeconds = 3f;
+    public const float SongPulseSeconds = 6f;
+    public const float MeleeRangeMeters = 5.5f;
+    public const float SpellRangeMeters = 40f;
+    public const float SongRangeMeters = 30f;
+    public const float PbaERadiusMeters = 20f;
+    public const float AggroLeashMeters = 80f;
+    public const float DefaultHandToHandDelaySeconds = 2.0f;
+    public const float FeignDeathSeconds = 12f;
+
+    private readonly CharacterState _player;
+    private readonly Random _rng;
+    private readonly List<CombatMob> _mobs = new();
+    private readonly Dictionary<string, float> _cooldowns = new(StringComparer.OrdinalIgnoreCase);
+    private readonly List<string> _melody = new();
+
+    private bool _autoAttack;
+    private float _swingTimer;
+    private AbilityDef? _casting;
+    private CombatMob? _castTarget;
+    private float _castRemaining;
+    private float _castTotal;
+    private AbilityDef? _activeSong;
+    private float _songPulseTimer;
+    private bool _melodyEnabled;
+    private int _melodyIndex;
+    private float _melodyTimer;
+    private PetState? _pet;
+    private bool _feigned;
+    private float _feignTimer;
+    private bool _deathHandled;
+    private float _playerX, _playerY, _playerZ;
+
+    public CharacterState Player => _player;
+    public CombatMob? Target { get; private set; }
+    public IReadOnlyList<CombatMob> Mobs => _mobs;
+    public PetState? Pet => _pet;
+    public bool IsAutoAttacking => _autoAttack;
+    public bool IsCasting => _casting != null;
+    public AbilityDef? ActiveCast => _casting;
+    public float CastRemainingSeconds => _castRemaining;
+    public float CastProgress01 => _casting == null || _castTotal <= 0f ? 0f : Math.Clamp(1f - _castRemaining / _castTotal, 0f, 1f);
+    public AbilityDef? ActiveSong => _activeSong;
+    public string ActiveSongName => _activeSong?.Name ?? "";
+    public IReadOnlyList<string> MelodyIds => _melody;
+    public bool IsMelodyEnabled => _melodyEnabled;
+    public bool IsFeigned => _feigned;
+    public int CoinsCopper { get; private set; }
+
+    /// <summary>Adds coin (quest rewards, loot, debug).</summary>
+    public void AddCoins(int copper)
+    {
+        if (copper > 0) CoinsCopper += copper;
+    }
+
+    /// <summary>Spends coin if the player has enough (used by guild spell merchants).</summary>
+    public bool TrySpendCoins(int copper)
+    {
+        if (copper < 0 || CoinsCopper < copper) return false;
+        CoinsCopper -= copper;
+        return true;
+    }
+    /// <summary>Set by the movement controller so spells with a cast time fail if the caster runs (songs are exempt).</summary>
+    public bool PlayerMoving { get; set; }
+    public float PlayerX => _playerX;
+    public float PlayerY => _playerY;
+    public float PlayerZ => _playerZ;
+
+    public event Action<CombatMob>? MobKilled;
+    public event Action? PlayerDied;
+    public event Action<string>? Message;
+    public event Action<CombatMob, int>? DamageDealt;
+    public event Action<CombatMob, int>? DamageReceived;
+    public event Action<AbilityDef>? AbilityCast;
+    public event Action<string>? AbilityLearned;
+    public event Action<string, int>? SkillRaised;
+    public event Action<long>? XpGained;
+
+    public CombatEngine(CharacterState player, int? randomSeed = null)
+    {
+        _player = player ?? throw new ArgumentNullException(nameof(player));
+        _rng = randomSeed.HasValue ? new Random(randomSeed.Value) : new Random();
+        SkillDatabase.EnsureInitialSkills(_player);
+        _player.Died += OnCharacterDied;
+    }
+
+    // ------------------------------------------------------------------------------------------------ setup / state
+
+    public void SetPlayerPosition(float x, float y, float z) { _playerX = x; _playerY = y; _playerZ = z; }
+
+    public void AddMob(CombatMob mob)
+    {
+        if (mob == null || _mobs.Any(m => ReferenceEquals(m, mob) || m.Id == mob.Id)) return;
+        if (mob.MaxHp <= 0) mob.MaxHp = Math.Max(1, mob.Hp);
+        if (mob.Hp <= 0) mob.Hp = mob.MaxHp;
+        _mobs.Add(mob);
+    }
+
+    public bool RemoveMob(int id)
+    {
+        int index = _mobs.FindIndex(m => m.Id == id);
+        if (index < 0) return false;
+        CombatMob mob = _mobs[index];
+        if (ReferenceEquals(Target, mob)) SetTarget(null);
+        if (ReferenceEquals(_pet?.Target, mob) && _pet != null) _pet.Target = null;
+        if (ReferenceEquals(_castTarget, mob)) _castTarget = null;
+        _mobs.RemoveAt(index);
+        return true;
+    }
+
+    public void ClearMobs()
+    {
+        SetTarget(null);
+        _mobs.Clear();
+        StopAutoAttack();
+    }
+
+    public void SetTarget(CombatMob? mob)
+    {
+        if (mob != null && !mob.IsAlive) mob = null;
+        Target = mob;
+        if (mob != null)
+        {
+            AddMob(mob);
+            if (mob.AttackTimer <= 0f) mob.AttackTimer = 0.8f;
+        }
+    }
+
+    /// <summary>Pets defend their owner automatically when a mob is already fighting the owner.</summary>
+    /// <summary>Alias used by callers that model pet commands as Attack/Follow.</summary>
+    public void PetAttack(CombatMob? mob = null) => CommandPetAttack(mob);
+    public void PetFollow() => CommandPetFollow();
+
+    /// <summary>Alias for TryUseAbility; both instant abilities and cast-time spells/songs are supported.</summary>
+    public bool TryCast(string abilityId, CombatMob? target = null) => TryUseAbility(abilityId, target);
+
+    public void CommandPetAttack(CombatMob? mob = null)
+    {
+        if (_pet == null || !_pet.IsAlive) return;
+        CombatMob? target = mob ?? Target;
+        if (target == null || !target.IsAlive) return;
+        AddMob(target);
+        _pet.Target = target;
+        target.Aggroed = true;
+        Message?.Invoke($"{_pet.Name} attacks {target.Name}!");
+    }
+
+    public void CommandPetFollow()
+    {
+        if (_pet != null) _pet.Target = null;
+    }
+
+    public void DismissPet()
+    {
+        if (_pet == null) return;
+        _pet = null;
+    }
+
+    public bool HasActiveSong => _activeSong != null;
+    public bool IsSongCasting => _casting?.Kind == AbilityKind.Song;
+
+    // ------------------------------------------------------------------------------------------------ cooldowns / queries
+
+    public float GetCooldownRemaining(string abilityId)
+        => !string.IsNullOrWhiteSpace(abilityId) && _cooldowns.TryGetValue(abilityId, out float value) ? Math.Max(0f, value) : 0f;
+
+    public bool IsAbilityReady(string abilityId, out string reason)
+    {
+        reason = "";
+        AbilityDef? ability = AbilityDatabase.Get(abilityId);
+        if (ability == null) { reason = "Unknown ability."; return false; }
+        if (!_player.KnowsAbility(ability.Id)) { reason = "Not learned."; return false; }
+        if (!_player.IsAlive) { reason = "You are dead."; return false; }
+        if (_player.IsStunned || _player.IsMezzed) { reason = "You cannot act."; return false; }
+        if (ability.Kind is AbilityKind.Spell or AbilityKind.Song && _player.IsSilenced) { reason = "You are silenced."; return false; }
+        if (GetCooldownRemaining(ability.Id) > 0f) { reason = $"Reuse in {Math.Ceiling(GetCooldownRemaining(ability.Id))}s."; return false; }
+        if (ability.ManaCost > 0f && _player.Mana < (int)MathF.Ceiling(ability.ManaCost)) { reason = "Not enough mana."; return false; }
+        if (_casting != null && ability.Kind != AbilityKind.Song && ability.Kind != AbilityKind.Ability)
+        {
+            reason = "Already casting.";
+            return false;
+        }
+        if (ability.TargetType == AbilityTarget.SingleEnemy)
+        {
+            CombatMob? target = Target;
+            if (target == null || !target.IsAlive) { reason = "No valid target."; return false; }
+            if (!InRange(ability, target)) { reason = "Target is too far away."; return false; }
+        }
+        return true;
+    }
+
+    public IReadOnlyList<AbilityDef> GetKnownAbilities()
+        => _player.KnownAbilityIds.Select(AbilityDatabase.Get).Where(a => a != null).Select(a => a!).OrderBy(a => a.Level).ThenBy(a => a.Name, StringComparer.OrdinalIgnoreCase).ToList();
+
+    // ------------------------------------------------------------------------------------------------ ability use
+
+    public bool TryUseAbility(string abilityId, CombatMob? target = null)
+    {
+        AbilityDef? ability = AbilityDatabase.Get(abilityId);
+        if (ability == null) return false;
+        if (!_player.KnowsAbility(ability.Id)) { Message?.Invoke($"You have not learned {ability.Name}."); return false; }
+        if (!_player.IsAlive) return false;
+        if (_player.IsStunned || _player.IsMezzed) { Message?.Invoke("You cannot act."); return false; }
+        if (_feigned) { _feigned = false; _feignTimer = 0f; }
+        if (ability.Kind is AbilityKind.Spell or AbilityKind.Song && _player.IsSilenced) { Message?.Invoke("You are silenced."); return false; }
+        if (_casting != null && ability.Kind == AbilityKind.Spell) { Message?.Invoke("You are already casting."); return false; }
+        if (_casting != null && ability.Kind == AbilityKind.Song && _casting.Kind == AbilityKind.Spell) { Message?.Invoke("You are already casting."); return false; }
+
+        if (ability.TargetType == AbilityTarget.SingleEnemy)
+        {
+            if (target != null) SetTarget(target);
+            CombatMob? resolved = target ?? Target;
+            if (resolved == null || !resolved.IsAlive) { Message?.Invoke("You have no valid target."); return false; }
+            SetTarget(resolved);
+            if (!InRange(ability, resolved)) { Message?.Invoke("Your target is too far away."); return false; }
+        }
+
+        if (GetCooldownRemaining(ability.Id) > 0f)
+        {
+            Message?.Invoke($"{ability.Name} is not ready yet ({Math.Ceiling(GetCooldownRemaining(ability.Id))}s).");
+            return false;
+        }
+
+        int manaCost = ability.ManaCost > 0f ? (int)MathF.Ceiling(ability.ManaCost) : 0;
+        if (manaCost > 0 && _player.Mana < manaCost)
+        {
+            Message?.Invoke("Insufficient mana.");
+            return false;
+        }
+
+        // Fizzle is rolled when the cast starts (docs/reference/classes-leveling.md). Spells burn half mana on a fizzle;
+        // bard songs simply miss a note and cost nothing.
+        if (ability.Kind is AbilityKind.Spell or AbilityKind.Song)
+        {
+            string castingSkill = SkillDatabase.CastingSkillFor(ability);
+            float fizzle = SkillDatabase.FizzleChance(castingSkill, _player, ability.Level);
+            if (_rng.NextDouble() < fizzle)
+            {
+                if (ability.Kind == AbilityKind.Spell)
+                {
+                    if (manaCost > 0)
+                    {
+                        _player.SpendMana(manaCost);
+                        _player.RestoreMana(manaCost / 2);
+                    }
+                    Message?.Invoke($"{ability.Name} fizzles!");
+                }
+                else
+                {
+                    Message?.Invoke($"{_player.Name} misses a note.");
+                }
+                _cooldowns[ability.Id] = ability.Kind == AbilityKind.Spell ? 1.2f : 0.8f;
+                return false;
+            }
+        }
+
+        if (manaCost > 0 && !_player.SpendMana(manaCost))
+        {
+            Message?.Invoke("Insufficient mana.");
+            return false;
+        }
+
+        if (ability.Kind == AbilityKind.Song)
+        {
+            // Twisting: a new song replaces the current song's pulse; an in-progress song cast is cancelled.
+            if (_casting != null && _casting.Kind == AbilityKind.Song) { _casting = null; _castTarget = null; _castRemaining = 0f; }
+            _activeSong = null;
+            _songPulseTimer = 0f;
+        }
+
+        if (ability.CastTimeSeconds > 0.001f && ability.Kind != AbilityKind.Ability)
+        {
+            _casting = ability;
+            _castTarget = target ?? Target;
+            _castTotal = ability.CastTimeSeconds;
+            _castRemaining = ability.CastTimeSeconds;
+            return true;
+        }
+
+        // Instant ability / spell.
+        if (ability.Kind == AbilityKind.Spell && ability.CastTimeSeconds <= 0.001f) { /* fall through */ }
+        ExecuteAbility(ability, _castTarget ?? target ?? Target, pulse: false);
+        if (ability.RecastSeconds > 0f) _cooldowns[ability.Id] = ability.RecastSeconds;
+        AbilityCast?.Invoke(ability);
+        RollAbilitySkillUp(ability);
+        if (_casting == null) _castTarget = null;
+        return true;
+    }
+
+    private void ExecuteAbility(AbilityDef ability, CombatMob? target, bool pulse)
+    {
+        float songPower = 1f;
+        if (ability.Kind == AbilityKind.Song)
+        {
+            // Instrument resonance (1.5 basic drum/lute/flute/horn, 2.0, 2.4) scaled by instrument skill versus cap.
+            songPower = SkillDatabase.SongPowerMultiplier(ability.InstrumentType, _player.GetEquippedItem(EquipSlot.MainHand), _player);
+        }
+
+        if (ability.IsPetSummon && !pulse)
+        {
+            SummonPet(ability);
+        }
+
+        if (!pulse)
+        {
+            if (ability.HasFlag("taunt"))
+            {
+                if (target != null && target.IsAlive)
+                {
+                    target.Aggroed = true;
+                    target.AggroPet = false;
+                    Message?.Invoke($"You taunt {target.Name}!");
+                }
+            }
+            if (ability.HasFlag("feign"))
+            {
+                DoFeignDeath();
+            }
+        }
+
+        bool enemyTargeted = ability.TargetType is AbilityTarget.SingleEnemy or AbilityTarget.PBAE;
+
+        // Direct heals (self/ally/group).
+        if (!pulse && !enemyTargeted && ability.HealMax > 0f)
+        {
+            int heal = RollRange(ability.HealMin, ability.HealMax);
+            _player.Heal(heal);
+            Message?.Invoke($"{ability.Name} heals {Player.Name} for {heal}.");
+        }
+
+        if (!pulse && enemyTargeted)
+        {
+            // Direct damage.
+            if (ability.DamageMax > 0f)
+            {
+                int direct = (int)MathF.Round(RollRange(ability.DamageMin, ability.DamageMax) * songPower);
+                if (ability.TargetType == AbilityTarget.SingleEnemy)
+                {
+                    if (target != null && target.IsAlive)
+                    {
+                        int applied = ApplyResist(target, direct, ability);
+                        DamageMob(target, applied, ability.Name);
+                        // Lifetap heal.
+                        if (ability.HealMax > 0f)
+                        {
+                            int heal = RollRange(ability.HealMin, ability.HealMax);
+                            _player.Heal(heal);
+                        }
+                    }
+                }
+                else
+                {
+                    foreach (CombatMob mob in MobsInPbaERange())
+                    {
+                        int applied = ApplyResist(mob, direct, ability);
+                        DamageMob(mob, applied, ability.Name);
+                    }
+                }
+            }
+            else if (ability.HealMax > 0f && target != null && target.IsAlive)
+            {
+                // Pure lifetap (no damage roll defined falls back to heal roll).
+                int heal = RollRange(ability.HealMin, ability.HealMax);
+                _player.Heal(heal);
+            }
+        }
+
+        if (HasEffectPayload(ability))
+        {
+            ActiveEffect effect = BuildEffect(ability, songPower);
+            if (enemyTargeted)
+            {
+                if (ability.TargetType == AbilityTarget.SingleEnemy)
+                {
+                    if (target != null && target.IsAlive) ApplyEffectToMob(target, effect, ability);
+                }
+                else
+                {
+                    foreach (CombatMob mob in MobsInPbaERange()) ApplyEffectToMob(mob, effect, ability);
+                }
+            }
+            else
+            {
+                _player.AddEffect(effect);
+            }
+        }
+    }
+
+    private static bool HasEffectPayload(AbilityDef a)
+        => a.DurationSeconds > 0f || a.StatModifiers.Count > 0 || a.ResistModifiers.Count > 0 || a.AcModifier != 0 ||
+           a.HpPerTick != 0 || a.ManaPerTick != 0 || a.RunSpeedPct != 0f || a.HastePct != 0f || a.SlowPct != 0f ||
+           a.HasFlag("root") || a.HasFlag("mez") || a.HasFlag("stun") || a.HasFlag("silence") || a.HasFlag("charm") || a.HasFlag("fear");
+
+    private static ActiveEffect BuildEffect(AbilityDef a, float power = 1f)
+    {
+        float duration = a.DurationSeconds > 0f ? a.DurationSeconds : 0f;
+        if (a.Kind == AbilityKind.Song && duration <= 0f) duration = SongDurationSeconds;
+        float p = MathF.Max(0.1f, power);
+        int scaledHpTick = a.HpPerTick == 0 ? 0 : (int)MathF.Round(a.HpPerTick * (a.HpPerTick < 0 ? p : 1f));
+        return new ActiveEffect
+        {
+            Id = a.Kind == AbilityKind.Song ? "song:" + a.Id : a.Id,
+            Name = a.Name,
+            Source = a.Kind == AbilityKind.Song ? "Bard song" : (a.Kind == AbilityKind.Spell ? "Spell" : "Ability"),
+            IsDebuff = a.IsDebuff || a.TargetsEnemy,
+            DurationSeconds = duration,
+            RemainingSeconds = duration,
+            StatModifiers = new Dictionary<StatId, int>(a.StatModifiers),
+            ResistModifiers = new Dictionary<string, int>(a.ResistModifiers, StringComparer.OrdinalIgnoreCase),
+            AcModifier = a.AcModifier,
+            HpPerTick = scaledHpTick,
+            ManaPerTick = a.ManaPerTick,
+            RunSpeedPct = a.RunSpeedPct == 0f ? 0f : MathF.Min(150f, a.RunSpeedPct * p),
+            HastePct = a.HastePct == 0f ? 0f : MathF.Min(100f, a.HastePct * p),
+            SlowPct = a.SlowPct == 0f ? 0f : MathF.Min(80f, a.SlowPct * p),
+            IsRoot = a.HasFlag("root"),
+            IsMez = a.HasFlag("mez"),
+            IsStun = a.HasFlag("stun"),
+            IsSilence = a.HasFlag("silence"),
+            IsCharm = a.HasFlag("charm"),
+            IsFear = a.HasFlag("fear"),
+            IconGlyph = string.IsNullOrEmpty(a.Name) ? "*" : a.Name.Substring(0, 1).ToUpperInvariant(),
+        };
+    }
+
+    private static void ApplyEffectToMob(CombatMob mob, ActiveEffect effect, AbilityDef ability)
+    {
+        ActiveEffect copy = effect.Clone();
+        copy.IsDebuff = true;
+        int existing = mob.Effects.FindIndex(e => string.Equals(e.Id, copy.Id, StringComparison.OrdinalIgnoreCase));
+        if (existing >= 0) mob.Effects[existing] = copy;
+        else mob.Effects.Add(copy);
+        mob.Aggroed = true;
+        // Charm keeps the effect on the mob; CombatMob.IsCharmed / IsControlled read it dynamically.
+    }
+
+    private IEnumerable<CombatMob> MobsInPbaERange()
+    {
+        foreach (CombatMob mob in _mobs)
+        {
+            if (!mob.IsAlive) continue;
+            if (mob.DistanceTo(_playerX, _playerY, _playerZ) <= PbaERadiusMeters + 0.5f) yield return mob;
+        }
+    }
+
+    private int ApplyResist(CombatMob mob, int damage, AbilityDef ability)
+    {
+        if (damage <= 0) return 0;
+        // Light classic-style resist check: level difference and player level nudge magic damage; no full resist on low spells.
+        float scale = 1f + Math.Clamp((_player.Level - mob.Level) * 0.015f, -0.15f, 0.15f);
+        return Math.Max(1, (int)MathF.Round(damage * scale));
+    }
+
+    // ------------------------------------------------------------------------------------------------ casting
+
+    private void CompleteCast()
+    {
+        AbilityDef? ability = _casting;
+        CombatMob? target = _castTarget;
+        _casting = null;
+        _castTarget = null;
+        _castRemaining = 0f;
+        _castTotal = 0f;
+        if (ability == null || !_player.IsAlive) return;
+
+        if (ability.TargetType == AbilityTarget.SingleEnemy && (target == null || !target.IsAlive))
+        {
+            Message?.Invoke($"{ability.Name} has no target.");
+            if (ability.Kind == AbilityKind.Song && _melodyEnabled) _melodyTimer = 0.5f;
+            return;
+        }
+
+        ExecuteAbility(ability, target ?? Target, pulse: false);
+        if (ability.RecastSeconds > 0f) _cooldowns[ability.Id] = ability.RecastSeconds;
+        AbilityCast?.Invoke(ability);
+        RollAbilitySkillUp(ability);
+
+        if (ability.Kind == AbilityKind.Song)
+        {
+            _activeSong = ability;
+            _songPulseTimer = SongPulseSeconds;
+            _melodyTimer = _melodyEnabled ? 0.25f : 0f;
+        }
+    }
+
+    private void PulseActiveSong()
+    {
+        AbilityDef? song = _activeSong;
+        if (song == null || !_player.IsAlive) return;
+        if (_player.IsStunned || _player.IsMezzed || _player.IsSilenced) return;
+        ExecuteAbility(song, Target, pulse: true);
+        RollAbilitySkillUp(song);
+    }
+
+    private void InterruptCast(string why)
+    {
+        if (_casting == null) return;
+        _casting = null;
+        _castTarget = null;
+        _castRemaining = 0f;
+        _castTotal = 0f;
+        if (!string.IsNullOrWhiteSpace(why)) Message?.Invoke(why);
+        if (_melodyEnabled) _melodyTimer = 1.0f;
+    }
+
+    private void OnPlayerDamagedDuringCast()
+    {
+        if (_casting == null) return;
+        if (_casting.Kind == AbilityKind.Ability) return;
+        if (_casting.Kind == AbilityKind.Song) return; // songs are not interrupted by damage (docs/reference/classes-leveling.md)
+        float keep = SkillDatabase.ChannelingKeepChance(_player);
+        if (_rng.NextDouble() < keep)
+        {
+            Message?.Invoke($"{_player.Name} keeps concentration.");
+            return;
+        }
+        InterruptCast($"{_player.Name}'s spell is interrupted!");
+    }
+
+    private void RollAbilitySkillUp(AbilityDef ability)
+    {
+        if (ability.Kind is AbilityKind.Spell or AbilityKind.Song)
+            RollSkillUp(SkillDatabase.CastingSkillFor(ability));
+        else if (!string.IsNullOrWhiteSpace(ability.SkillId) && SkillDatabase.IsKnownSkill(ability.SkillId))
+            RollSkillUp(ability.SkillId);
+    }
+
+    private void RollSkillUp(string skillId)
+    {
+        if (string.IsNullOrWhiteSpace(skillId) || SkillDatabase.GetCap(_player, skillId) <= 0) return;
+        if (SkillDatabase.TrySkillUp(_player, skillId, _rng))
+            SkillRaised?.Invoke(skillId, _player.GetSkill(skillId));
+    }
+
+    // ------------------------------------------------------------------------------------------------ pets
+
+    private void SummonPet(AbilityDef ability)
+    {
+        PetTemplateDef? template = AbilityDatabase.GetPetTemplate(ability.PetTemplateId);
+        if (template == null)
+        {
+            Message?.Invoke("The pet cannot be summoned (unknown template).");
+            return;
+        }
+        if (_pet != null)
+        {
+            Message?.Invoke($"{_pet.Name} is dismissed.");
+            _pet = null;
+        }
+        _pet = PetState.Create(template, _player.Level);
+        Message?.Invoke($"{_pet.Name} answers your call.");
+    }
+
+    // ------------------------------------------------------------------------------------------------ auto attack + melee
+
+    public bool StartAutoAttack()
+    {
+        if (!_player.IsAlive) return false;
+        if (Target == null || !Target.IsAlive) { Message?.Invoke("You have no target."); return false; }
+        if (!InMeleeRange(Target)) { Message?.Invoke("Your target is too far away."); return false; }
+        if (_player.IsStunned || _player.IsMezzed) { Message?.Invoke("You cannot act."); return false; }
+        if (_feigned) { _feigned = false; _feignTimer = 0f; }
+        _autoAttack = true;
+        Target.Aggroed = true;
+        if (_swingTimer <= 0f) _swingTimer = 0.35f;
+        return true;
+    }
+
+    public void StopAutoAttack() => _autoAttack = false;
+
+    private bool InMeleeRange(CombatMob mob) => mob.DistanceTo(_playerX, _playerY, _playerZ) <= MeleeRangeMeters;
+
+    private float GetWeaponDelaySeconds()
+    {
+        ItemDef? weapon = _player.GetEquippedItem(EquipSlot.MainHand);
+        float delay = weapon != null && weapon.IsWeapon && weapon.WeaponDelay > 0 ? weapon.WeaponDelay / 10f : DefaultHandToHandDelaySeconds;
+        float haste = Math.Clamp(_player.HastePct, -50f, 150f);
+        delay /= 1f + haste / 100f;
+        return Math.Clamp(delay, 0.5f, 10f);
+    }
+
+    private void TickAutoAttack(float dt)
+    {
+        if (!_autoAttack) return;
+        if (Target == null || !Target.IsAlive) { _autoAttack = false; return; }
+        if (!_player.IsAlive || _player.IsStunned || _player.IsMezzed || _feigned) return;
+        if (!InMeleeRange(Target)) return;
+        _swingTimer -= dt;
+        if (_swingTimer > 0f) return;
+        _swingTimer = GetWeaponDelaySeconds();
+        PlayerMeleeSwing(Target);
+    }
+
+    private void PlayerMeleeSwing(CombatMob mob)
+    {
+        ItemDef? weapon = _player.GetEquippedItem(EquipSlot.MainHand);
+        string skillId = SkillDatabase.CombatSkillForWeapon(weapon, _player);
+        int skill = _player.GetSkill(skillId);
+        int cap = SkillDatabase.GetCap(_player, skillId);
+        float skillFactor = cap > 0 ? Math.Clamp((float)skill / cap, 0f, 1.2f) : 0.5f;
+        float hitChance = 0.52f + (skillFactor - 0.5f) * 0.34f + (_player.GetStat(StatId.Dexterity) - 75) * 0.0025f -
+                          (mob.Level - _player.Level) * 0.035f;
+        hitChance = Math.Clamp(hitChance, 0.2f, 0.95f);
+        RollSkillUp(skillId);
+        if (_rng.NextDouble() > hitChance) return;
+
+        int weaponDamage;
+        if (weapon != null && weapon.IsWeapon && weapon.WeaponDamage > 0) weaponDamage = weapon.WeaponDamage;
+        else weaponDamage = 2 + _player.Level / 3 + (_player.Class == ClassId.Monk ? 2 : 0);
+        float raw = _rng.Next(1, Math.Max(2, weaponDamage + 1)) * 2f + _player.Level / 3f + Math.Max(0, _player.AttackPower - 75) * 0.05f;
+        if (_player.Level >= 28) raw += _player.Level - 27; // classic damage bonus begins at level 28
+        int damage = Math.Max(1, (int)MathF.Round(raw * 100f / (100f + mob.EffectiveAc)));
+        DamageMob(mob, damage, "melee");
+    }
+
+    private int RollRange(float min, float max)
+    {
+        int lo = (int)MathF.Round(Math.Min(min, max));
+        int hi = (int)MathF.Round(Math.Max(min, max));
+        if (hi <= lo) return Math.Max(0, lo);
+        return _rng.Next(lo, hi + 1);
+    }
+
+    private bool InRange(AbilityDef ability, CombatMob target)
+    {
+        float distance = target.DistanceTo(_playerX, _playerY, _playerZ);
+        if (ability.TargetType != AbilityTarget.SingleEnemy) return true;
+        if (ability.Kind == AbilityKind.Song) return distance <= SongRangeMeters;
+        if (ability.Kind == AbilityKind.Spell) return distance <= SpellRangeMeters;
+        if (ability.DamageMax > 0f || ability.HasFlag("stun")) return distance <= MeleeRangeMeters + 1.0f;
+        if (ability.HasFlag("taunt")) return distance <= SpellRangeMeters;
+        return distance <= SpellRangeMeters;
+    }
+
+    // ------------------------------------------------------------------------------------------------ damage / death
+
+    private void DamageMob(CombatMob mob, int amount, string source)
+    {
+        if (mob == null || !mob.IsAlive || amount <= 0) return;
+        int applied = Math.Min(mob.Hp, amount);
+        mob.Hp -= applied;
+        mob.Aggroed = true;
+        DamageDealt?.Invoke(mob, applied);
+        if (mob.Hp <= 0) HandleMobDeath(mob, source);
+    }
+
+    private void HandleMobDeath(CombatMob mob, string source)
+    {
+        mob.Hp = 0;
+        mob.Effects.Clear();
+        mob.Aggroed = false;
+        mob.AggroPet = false;
+        if (ReferenceEquals(Target, mob))
+        {
+            Target = null;
+            _autoAttack = false;
+        }
+        if (_pet != null && ReferenceEquals(_pet.Target, mob)) _pet.Target = null;
+        if (ReferenceEquals(_castTarget, mob)) { _castTarget = null; }
+
+        MobKilled?.Invoke(mob);
+        int xp = mob.XpReward > 0 ? mob.XpReward : DefaultXpReward(mob.Level);
+        if (_player.IsAlive && xp > 0)
+        {
+            _player.AddExperience(xp);
+            XpGained?.Invoke(xp);
+            Message?.Invoke($"{mob.Name} dies! You gain {xp} experience.");
+            SyncLearnedAbilities();
+        }
+        if (mob.CoinReward > 0)
+        {
+            CoinsCopper += mob.CoinReward;
+            Message?.Invoke($"You loot {mob.CoinReward} copper.");
+        }
+    }
+
+    public static int DefaultXpReward(int mobLevel)
+    {
+        int level = Math.Max(1, mobLevel);
+        return Math.Max(1, level * level * 5 + level * 10);
+    }
+
+    /// <summary>Grants any missing auto-learned class abilities for the current level (capped at 20).</summary>
+    public IReadOnlyList<string> SyncLearnedAbilities()
+    {
+        IReadOnlyList<string> learned = ProgressionHelper.LearnAutoAbilities(_player);
+        foreach (string id in learned)
+        {
+            AbilityDef? ability = AbilityDatabase.Get(id);
+            AbilityLearned?.Invoke(id);
+            if (ability != null) Message?.Invoke($"You have learned {ability.Name}!");
+        }
+        return learned;
+    }
+
+    private void DoFeignDeath()
+    {
+        _feigned = true;
+        _feignTimer = FeignDeathSeconds;
+        _autoAttack = false;
+        if (_casting != null) InterruptCast("");
+        _activeSong = null;
+        _melodyEnabled = false;
+        foreach (CombatMob mob in _mobs)
+        {
+            mob.Aggroed = false;
+            mob.AggroPet = false;
+        }
+        Message?.Invoke($"{_player.Name} feigns death.");
+    }
+
+    private void OnCharacterDied()
+    {
+        if (_deathHandled) return;
+        _deathHandled = true;
+        _autoAttack = false;
+        _casting = null;
+        _castTarget = null;
+        _castRemaining = 0f;
+        _activeSong = null;
+        _songPulseTimer = 0f;
+        _melodyEnabled = false;
+        _feigned = false;
+        if (_pet != null)
+        {
+            Message?.Invoke($"{_pet.Name} vanishes as its master falls.");
+            _pet = null;
+        }
+        Message?.Invoke($"{_player.Name} has died.");
+        PlayerDied?.Invoke();
+    }
+
+    private void MobAttacksPlayer(CombatMob mob)
+    {
+        if (!_player.IsAlive || !mob.IsAlive || _feigned || mob.IsControlled || mob.IsCharmed) return;
+        // Defensive pet takes the blow when it has aggro and is alive.
+        PetState? pet = _pet != null && _pet.IsAlive && mob.AggroPet ? _pet : null;
+        int targetAc = pet != null ? 10 + pet.Level * 3 : _player.ArmorClass + _player.GetSkill(SkillDatabase.Defense) / 5;
+        float hitChance = 0.58f + (mob.Level - _player.Level) * 0.03f;
+        hitChance = Math.Clamp(hitChance, 0.2f, 0.92f);
+        if (_rng.NextDouble() > hitChance) return;
+
+        int raw = _rng.Next(Math.Max(1, mob.DamageMin), Math.Max(mob.DamageMin, mob.DamageMax) + 1) + mob.Level / 2;
+        int damage = Math.Max(1, (int)MathF.Round(raw * 100f / (100f + Math.Max(0, targetAc))));
+        if (pet != null)
+        {
+            pet.Hp -= damage;
+            DamageReceived?.Invoke(mob, damage);
+            if (pet.Hp <= 0)
+            {
+                pet.Hp = 0;
+                Message?.Invoke($"{pet.Name} dies!");
+                if (_pet != null && ReferenceEquals(_pet.Target, mob)) _pet.Target = null;
+                if (ReferenceEquals(_pet, pet)) _pet = null;
+                mob.AggroPet = false;
+            }
+            return;
+        }
+
+        if (!_player.IsAlive) return;
+        RollSkillUp(SkillDatabase.Defense);
+        bool died = _player.TakeDamage(damage);
+        DamageReceived?.Invoke(mob, damage);
+        if (died) OnCharacterDied();
+        else OnPlayerDamagedDuringCast();
+    }
+
+    private void TickMobEffects(CombatMob mob, float dt)
+    {
+        if (!mob.IsAlive || mob.Effects.Count == 0) return;
+        for (int i = mob.Effects.Count - 1; i >= 0; i--)
+        {
+            ActiveEffect effect = mob.Effects[i];
+            if (effect.DurationSeconds > 0f)
+            {
+                effect.RemainingSeconds -= dt;
+                if (effect.RemainingSeconds <= 0f) mob.Effects.RemoveAt(i);
+            }
+        }
+        mob.EffectTickAccum += dt;
+        while (mob.EffectTickAccum >= EffectTickSeconds && mob.IsAlive)
+        {
+            mob.EffectTickAccum -= EffectTickSeconds;
+            for (int i = 0; i < mob.Effects.Count && mob.IsAlive; i++)
+            {
+                ActiveEffect effect = mob.Effects[i];
+                if (effect.HpPerTick < 0 && mob.IsAlive)
+                    DamageMob(mob, -effect.HpPerTick, effect.Name);
+                else if (effect.HpPerTick > 0 && mob.IsAlive)
+                    mob.Hp = Math.Min(mob.MaxHp, mob.Hp + effect.HpPerTick);
+            }
+        }
+    }
+
+    private void TickPet(float dt)
+    {
+        if (_pet == null || !_pet.IsAlive) return;
+        CombatMob? target = _pet.Target;
+        if (target == null || !target.IsAlive)
+        {
+            _pet.Target = null;
+            // Defensive pets pick up a mob already attacking the owner.
+            if (_pet.Defensive)
+            {
+                CombatMob? attacker = _mobs.FirstOrDefault(m => m.IsAlive && m.Aggroed && !m.IsControlled && !m.IsCharmed && m.DistanceTo(_playerX, _playerY, _playerZ) <= AggroLeashMeters);
+                if (attacker != null) _pet.Target = attacker;
+            }
+            return;
+        }
+        if (target.DistanceTo(_playerX, _playerY, _playerZ) > AggroLeashMeters) return;
+        _pet.AttackTimer -= dt;
+        if (_pet.AttackTimer > 0f) return;
+        _pet.AttackTimer = Math.Max(0.8f, _pet.AttackDelaySeconds);
+        if (_rng.NextDouble() > 0.82) return;
+        int raw = _rng.Next(Math.Max(1, _pet.DamageMin), Math.Max(_pet.DamageMin, _pet.DamageMax) + 1);
+        int damage = Math.Max(1, (int)MathF.Round(raw * 100f / (100f + target.EffectiveAc)));
+        target.AggroPet = true;
+        DamageMob(target, damage, _pet.Name);
+    }
+
+    // ------------------------------------------------------------------------------------------------ tick
+
+    /// <summary>Advances combat by dt seconds. Large dt values are split into deterministic 0.1 s steps.</summary>
+    public void Tick(float dt)
+    {
+        if (dt <= 0f) return;
+        float remaining = Math.Min(dt, 10f);
+        while (remaining > 0f)
+        {
+            float step = Math.Min(remaining, 0.1f);
+            TickStep(step);
+            remaining -= step;
+        }
+    }
+
+    private void TickStep(float dt)
+    {
+        if (_player.IsAlive) _deathHandled = false;
+
+        // Timers.
+        if (_cooldowns.Count > 0)
+        {
+            foreach (string key in _cooldowns.Keys.ToList())
+            {
+                float next = _cooldowns[key] - dt;
+                if (next <= 0f) _cooldowns.Remove(key);
+                else _cooldowns[key] = next;
+            }
+        }
+
+        // Player buffs/debuffs/DoTs/HoTs.
+        _player.TickEffects(dt);
+        if (!_player.IsAlive)
+        {
+            OnCharacterDied();
+            return;
+        }
+
+        if (_feigned)
+        {
+            _feignTimer -= dt;
+            if (_feignTimer <= 0f) { _feigned = false; Message?.Invoke($"{_player.Name} stops feigning."); }
+        }
+
+        // Movement interrupts long spell casts (songs and instant abilities are castable on the move).
+        if (_casting != null && _casting.Kind == AbilityKind.Spell && _casting.CastTimeSeconds > 0f && PlayerMoving)
+        {
+            InterruptCast($"{_player.Name}'s spell is interrupted by movement!");
+        }
+
+        // Active cast.
+        if (_casting != null && _player.IsAlive)
+        {
+            if (_player.IsStunned || _player.IsMezzed)
+            {
+                InterruptCast("You cannot cast while stunned or mezmerized!");
+            }
+            else
+            {
+                _castRemaining -= dt;
+                if (_castRemaining <= 0f) CompleteCast();
+            }
+        }
+
+        // Single-song pulse every 6 seconds while the song is kept active.
+        if (_activeSong != null && _casting == null && _player.IsAlive)
+        {
+            _songPulseTimer -= dt;
+            if (_songPulseTimer <= 0f)
+            {
+                _songPulseTimer = SongPulseSeconds;
+                PulseActiveSong();
+            }
+        }
+
+        // Melody loop.
+        if (_melodyEnabled && _melody.Count > 0 && _casting == null && _player.IsAlive)
+        {
+            _melodyTimer -= dt;
+            if (_melodyTimer <= 0f) TickMelodyStep();
+        }
+
+        // Player melee.
+        TickAutoAttack(dt);
+
+        // Pet.
+        TickPet(dt);
+
+        // Mobs: effects then attacks.
+        for (int i = 0; i < _mobs.Count; i++)
+        {
+            CombatMob mob = _mobs[i];
+            if (!mob.IsAlive) continue;
+            TickMobEffects(mob, dt);
+            if (!mob.IsAlive) continue;
+            if (!mob.Aggroed || _feigned) continue;
+            if (mob.DistanceTo(_playerX, _playerY, _playerZ) > AggroLeashMeters) continue;
+            if (mob.IsControlled || mob.IsCharmed) continue;
+            if (mob.AttackTimer <= 0f) mob.AttackTimer = 0.8f;
+            float slowScale = Math.Clamp(1f - mob.SlowPercent / 100f, 0.2f, 1f);
+            mob.AttackTimer -= dt * slowScale;
+            if (mob.AttackTimer > 0f) continue;
+            mob.AttackTimer = Math.Max(0.5f, mob.AttackDelaySeconds);
+            MobAttacksPlayer(mob);
+            if (!_player.IsAlive) break;
+        }
+    }
+
+    private void TickMelodyStep()
+    {
+        if (_melody.Count == 0) return;
+        int tries = _melody.Count;
+        for (int n = 0; n < tries; n++)
+        {
+            string id = _melody[_melodyIndex % _melody.Count];
+            _melodyIndex = (_melodyIndex + 1) % _melody.Count;
+            AbilityDef? ability = AbilityDatabase.Get(id);
+            if (ability == null || !_player.KnowsAbility(ability.Id)) continue;
+            if (ability.TargetType == AbilityTarget.SingleEnemy)
+            {
+                CombatMob? target = Target;
+                if (target == null || !target.IsAlive) continue; // songs that need a target are skipped when none
+            }
+            if (TryUseAbility(ability.Id))
+            {
+                _melodyTimer = 0f;
+                return;
+            }
+            if (_casting != null) { _melodyTimer = 0f; return; }
+            if (_cooldowns.TryGetValue(ability.Id, out float cd) && cd > 0.2f)
+            {
+                _melodyTimer = cd + 0.05f;
+                return;
+            }
+        }
+        _melodyTimer = 0.5f;
+    }
+
+    public void SetMelody(IEnumerable<string> abilityIds)
+    {
+        _melody.Clear();
+        if (abilityIds != null)
+        {
+            foreach (string id in abilityIds)
+            {
+                if (string.IsNullOrWhiteSpace(id)) continue;
+                if (_melody.Count >= 5) break; // up to 5 skill-bar slots, classic mod limit
+                _melody.Add(id.Trim());
+            }
+        }
+        _melodyEnabled = _melody.Count > 0;
+        _melodyIndex = 0;
+        _melodyTimer = 0f;
+    }
+
+    public void StopMelody()
+    {
+        _melodyEnabled = false;
+        _melodyIndex = 0;
+        _melodyTimer = 0f;
+    }
+
+    /// <summary>Stops the current pulsing song (effects already on targets expire normally) and cancels melody.</summary>
+    public void StopSong()
+    {
+        _melodyEnabled = false;
+        _melodyIndex = 0;
+        _melodyTimer = 0f;
+        _activeSong = null;
+        _songPulseTimer = 0f;
+        if (_casting != null && _casting.Kind == AbilityKind.Song)
+        {
+            _casting = null;
+            _castTarget = null;
+            _castRemaining = 0f;
+            _castTotal = 0f;
+        }
+    }
+
+    /// <summary>Called by the lead after reviving/respawning a dead player.</summary>
+    public void NotifyPlayerRevived()
+    {
+        _deathHandled = false;
+        _feigned = false;
+        _autoAttack = false;
+        _casting = null;
+        _castTarget = null;
+        _activeSong = null;
+        _melodyEnabled = false;
+        _mobs.Clear();
+        Target = null;
+        _pet = null;
+    }
+
+    // ------------------------------------------------------------------------------------------------ self check
+
+    /// <summary>
+    /// Deterministic headless self-check used by SelfTestRunner. Returns an empty list on success.
+    /// Covers melee kill + XP, spell damage, buff modifier source, bard songs, pet attack, skill caps/ups,
+    /// merchant scrolls and tab/click targeting.
+    /// </summary>
+    public static List<string> CombatSelfCheck()
+    {
+        var errors = new List<string>();
+        void Check(bool condition, string message)
+        {
+            if (!condition) errors.Add(message);
+        }
+
+        CharacterState NewChar(RaceId race, ClassId cls, string name)
+        {
+            IReadOnlyList<DeityId> deities = CharacterCreationRules.GetAvailableDeities(race, cls);
+            var draft = new CharacterDraft
+            {
+                Name = name,
+                Race = race,
+                Class = cls,
+                Gender = GenderId.Male,
+                FaceIndex = 0,
+                Deity = deities.Count > 0 ? deities[0] : DeityId.Agnostic,
+            };
+            draft.SetBonus(StatId.Stamina, CharacterCreationRules.BonusAttributePoints);
+            return new CharacterState(draft);
+        }
+
+        // Catalogue coverage.
+        foreach (ClassId cls in ClassicCharacterData.Classes.Keys)
+        {
+            string name = cls.ToString();
+            IReadOnlyList<AbilityDef> auto = AbilityDatabase.GetAutoLearned(name, ClassicLeveling.AutoGrantMaxLevel);
+            Check(auto.Count >= 4, $"{name} has fewer than 4 auto-granted abilities up to level 20 ({auto.Count})");
+            Check(auto.All(a => a.Level <= 20), $"{name} auto list contains an ability above level 20");
+        }
+        foreach (string cls in new[] { "CLERIC", "PALADIN", "RANGER", "SHADOWKNIGHT", "DRUID", "BARD", "SHAMAN", "NECROMANCER", "WIZARD", "MAGICIAN", "ENCHANTER" })
+            Check(AbilityDatabase.GetVendorSpells(cls, 20, 50).Count > 0, $"{cls} has no vendor scrolls above level 20");
+        Check(AbilityDatabase.ForClass("BARD").Any(a => a.Kind == AbilityKind.Song && a.InstrumentType == BardInstrument.Percussion && a.Name == "Selo's Accelerando"),
+            "bard song list missing Selo's Accelerando (percussion)");
+        Check(AbilityDatabase.Get("bard_selos_accelerando")?.Level == 5 && AbilityDatabase.Get("bard_selos_accelerando")?.CastTimeSeconds == 3f,
+            "Selo's Accelerando should be level 5 with a 3 s song cast");
+        Check(AbilityDatabase.PetTemplates.Count >= 8, "pet templates missing");
+        Check(AbilityDatabase.Get("magician_elementaling_fire")?.IsPetSummon == true && AbilityDatabase.Get("necromancer_cavorting_bones")?.IsPetSummon == true,
+            "magician/necromancer pet spells missing");
+
+        // 1) Warrior melee, auto-attack, kill XP and auto-learn.
+        CharacterState warrior = NewChar(RaceId.WoodElf, ClassId.Warrior, "Tester");
+        warrior.SetEquipmentSet(GearTier.Starter);
+        SkillDatabase.SetAllSkillsToCap(warrior);
+        IReadOnlyList<string> learned = ProgressionHelper.LearnAutoAbilities(warrior);
+        Check(learned.Count >= 2 && warrior.KnowsAbility("warrior_taunt") && warrior.KnowsAbility("warrior_kick"), "warrior level 1 auto abilities not learned");
+        Check(AbilityDatabase.GetAutoLearned("WARRIOR", 15).Any(a => a.Id == "warrior_bash") && AbilityDatabase.GetAutoLearned("WARRIOR", 15).Any(a => a.Id == "warrior_disarm"),
+            "warrior level 6/10 abilities missing from auto list");
+        Check(!AbilityDatabase.GetAutoLearned("WARRIOR", 20).Any(a => a.Level > 20), "auto list should stop at level 20");
+        var engine = new CombatEngine(warrior, 12345);
+        long xpEvents = 0;
+        engine.XpGained += _ => xpEvents++;
+        engine.SetPlayerPosition(0f, 0f, 0f);
+        var orc = new CombatMob { Id = 1, DefId = "orc_pawn", Name = "Orc Pawn", Level = 1, Hp = 40, MaxHp = 40, Ac = 8, DamageMin = 1, DamageMax = 3, AttackDelaySeconds = 2.5f, X = 2f, Y = 0f, Z = 0f };
+        engine.AddMob(orc);
+        engine.SetTarget(orc);
+        Check(engine.StartAutoAttack(), "warrior could not start auto-attack");
+        for (int i = 0; i < 400 && orc.IsAlive && warrior.IsAlive; i++) engine.Tick(0.1f);
+        Check(!orc.IsAlive, "warrior auto-attack did not kill the level 1 orc in 40 s");
+        Check(warrior.Experience > 0 && xpEvents > 0, "mob kill did not grant experience");
+        engine.StopAutoAttack();
+
+        // 2) Cleric spell damage and buff modifier source.
+        CharacterState cleric = NewChar(RaceId.Human, ClassId.Cleric, "Healer");
+        cleric.SetLevel(6);
+        cleric.SetEquipmentSet(GearTier.Starter);
+        SkillDatabase.SetAllSkillsToCap(cleric);
+        ProgressionHelper.LearnAutoAbilities(cleric);
+        var clericEngine = new CombatEngine(cleric, 24680);
+        clericEngine.SetPlayerPosition(0f, 0f, 0f);
+        var dummy = new CombatMob { Id = 2, DefId = "test_dummy", Name = "Test Dummy", Level = 1, Hp = 80, MaxHp = 80, Ac = 10, DamageMin = 1, DamageMax = 2, AttackDelaySeconds = 4f, X = 8f, Y = 0f, Z = 0f };
+        clericEngine.AddMob(dummy);
+        clericEngine.SetTarget(dummy);
+        int hpBeforeSmite = dummy.Hp;
+        bool smiteLanded = false;
+        for (int attempt = 0; attempt < 20 && !smiteLanded; attempt++)
+        {
+            if (clericEngine.TryUseAbility("cleric_smite"))
+            {
+                clericEngine.Tick(2.3f);
+                if (dummy.Hp < hpBeforeSmite) smiteLanded = true;
+            }
+            else clericEngine.Tick(1.3f);
+        }
+        Check(smiteLanded, "cleric Smite did not damage the dummy (fizzle retries exhausted)");
+        cleric.RestoreAll();
+        bool buffLanded = false;
+        for (int attempt = 0; attempt < 20 && !buffLanded; attempt++)
+        {
+            if (clericEngine.TryUseAbility("cleric_bravery"))
+            {
+                clericEngine.Tick(2.6f);
+                buffLanded = cleric.HasEffect("cleric_bravery");
+            }
+            else clericEngine.Tick(1.3f);
+        }
+        Check(buffLanded, "Cleric Bravery buff was not applied");
+        Check(cleric.GetStatModifiers(StatId.Stamina).Any(m => m.SourceType == ModifierSourceType.Buff && m.Source.Contains("Bravery") && m.Amount == 5),
+            "buff stat modifier is not listed in GetStatModifiers for tooltips");
+        Check(cleric.GetStatModifiers(StatId.Stamina).Any(m => m.SourceType == ModifierSourceType.Buff && m.Amount == 5),
+            "buff source type should be Buff");
+
+        // 3) Bard songs: Chords PBAE DoT and Selo's run-speed buff.
+        CharacterState bard = NewChar(RaceId.WoodElf, ClassId.Bard, "Bardly");
+        bard.SetLevel(5);
+        SkillDatabase.SetAllSkillsToCap(bard);
+        ProgressionHelper.LearnAutoAbilities(bard);
+        var bardEngine = new CombatEngine(bard, 13579);
+        bardEngine.SetPlayerPosition(0f, 0f, 0f);
+        var rat = new CombatMob { Id = 3, DefId = "giant_rat", Name = "Giant Rat", Level = 1, Hp = 200, MaxHp = 200, Ac = 10, DamageMin = 1, DamageMax = 2, AttackDelaySeconds = 5f, X = 4f, Y = 0f, Z = 0f };
+        bardEngine.AddMob(rat);
+        bool chordsLanded = false;
+        for (int attempt = 0; attempt < 20 && !chordsLanded; attempt++)
+        {
+            if (bardEngine.TryUseAbility("bard_chords_of_dissonance"))
+            {
+                bardEngine.Tick(3.2f);
+                if (rat.Effects.Any(e => e.Id == "song:bard_chords_of_dissonance")) chordsLanded = true;
+            }
+            else bardEngine.Tick(0.9f);
+        }
+        Check(chordsLanded, "Chords of Dissonance did not apply its song effect");
+        int ratHpBeforeTick = rat.Hp;
+        bardEngine.Tick(6.2f);
+        Check(rat.Hp < ratHpBeforeTick, "Chords of Dissonance did not tick damage on the mob");
+        bool selosLanded = false;
+        for (int attempt = 0; attempt < 20 && !selosLanded; attempt++)
+        {
+            if (bardEngine.TryUseAbility("bard_selos_accelerando"))
+            {
+                bardEngine.Tick(3.2f);
+                selosLanded = bard.RunSpeedPercent >= 19f && bardEngine.ActiveSongName == "Selo's Accelerando";
+            }
+            else bardEngine.Tick(0.9f);
+        }
+        Check(selosLanded, $"Selo's Accelerando did not grant +20% run speed (got {bard.RunSpeedPercent:0.0}%)");
+        Check(MathF.Abs(bard.RunSpeedMetersPerSecond - CharacterState.BaseRunSpeedMetersPerSecond * 1.20f) < 0.05f,
+            "bard run speed is not reflected in RunSpeedMetersPerSecond");
+
+        // 4) Magician pet summon + attack.
+        CharacterState mage = NewChar(RaceId.Human, ClassId.Magician, "Summoner");
+        mage.SetLevel(8);
+        SkillDatabase.SetAllSkillsToCap(mage);
+        ProgressionHelper.LearnAutoAbilities(mage);
+        var mageEngine = new CombatEngine(mage, 11223);
+        mageEngine.SetPlayerPosition(0f, 0f, 0f);
+        var beetle = new CombatMob { Id = 4, DefId = "beetle", Name = "Giant Beetle", Level = 1, Hp = 120, MaxHp = 120, Ac = 10, DamageMin = 1, DamageMax = 2, AttackDelaySeconds = 5f, X = 3f, Y = 0f, Z = 0f };
+        mageEngine.AddMob(beetle);
+        bool petSummoned = false;
+        for (int attempt = 0; attempt < 20 && !petSummoned; attempt++)
+        {
+            if (mageEngine.TryUseAbility("magician_elementaling_fire"))
+            {
+                mageEngine.Tick(6.2f);
+                petSummoned = mageEngine.Pet != null && mageEngine.Pet.IsAlive;
+            }
+            else mageEngine.Tick(1.3f);
+        }
+        Check(petSummoned, "Magician pet was not summoned");
+        if (mageEngine.Pet != null)
+        {
+            int beetleHp = beetle.Hp;
+            mageEngine.CommandPetAttack(beetle);
+            for (int i = 0; i < 100 && beetle.Hp == beetleHp; i++) mageEngine.Tick(0.1f);
+            Check(beetle.Hp < beetleHp, "pet did not damage the target");
+            Check(mageEngine.Pet.Target == beetle, "pet did not keep its attack target");
+        }
+
+        // 5) Skill caps, fizzle, instrument multipliers and a forced skill-up.
+        Check(SkillDatabase.GetCap("MONK", 50, SkillDatabase.SafeFall) == 200, "Monk Safe Fall cap should be 200");
+        Check(SkillDatabase.GetCap("WIZARD", 50, SkillDatabase.Evocation) == 235, "Wizard Evocation cap should be 235");
+        Check(SkillDatabase.GetCap("BARD", 1, SkillDatabase.Percussion) == 0, "Bard percussion should be unavailable before level 5");
+        Check(SkillDatabase.GetCap("BARD", 5, SkillDatabase.Percussion) > 0, "Bard percussion should be available at level 5");
+        Check(SkillDatabase.FizzleChance(5, 1, 75) > SkillDatabase.FizzleChance(100, 1, 100), "higher skill/stat should lower fizzle chance");
+        Check(MathF.Abs(SkillDatabase.InstrumentMultiplier(BardInstrument.Singing, 1.5f, 100, 200) - 1.0f) < 0.001f, "singing should have 1.0 instrument multiplier");
+        Check(MathF.Abs(SkillDatabase.InstrumentMultiplier(BardInstrument.Percussion, 1.5f, 200, 200) - 1.5f) < 0.001f, "basic drum at skill cap should be x1.5");
+        Check(MathF.Abs(SkillDatabase.InstrumentMultiplier(BardInstrument.Percussion, 2.4f, 200, 200) - 2.4f) < 0.001f, "best drum at skill cap should be x2.4");
+        Check(MathF.Abs(SkillDatabase.InstrumentMultiplier(BardInstrument.Percussion, 1.5f, 0, 200) - 1.0f) < 0.001f, "no instrument skill should be x1.0");
+        var skillRng = new Random(777);
+        CharacterState trainee = NewChar(RaceId.WoodElf, ClassId.Warrior, "Trainee");
+        trainee.SetSkill(SkillDatabase.OneHandSlash, 0);
+        bool raised = false;
+        for (int i = 0; i < 200 && !raised; i++) raised = SkillDatabase.TrySkillUp(trainee, SkillDatabase.OneHandSlash, skillRng);
+        Check(raised && trainee.GetSkill(SkillDatabase.OneHandSlash) >= 1, "TrySkillUp did not raise 1H Slash from 0");
+        Check(trainee.GetSkill(SkillDatabase.OneHandSlash) <= SkillDatabase.GetCap(trainee, SkillDatabase.OneHandSlash), "skill exceeded its class/level cap");
+
+        // 6) Merchant scrolls above level 20.
+        CharacterState buyer = NewChar(RaceId.Human, ClassId.Cleric, "Buyer");
+        IReadOnlyList<string> buyerAuto = ProgressionHelper.LearnAutoAbilities(buyer);
+        Check(buyerAuto.All(id => AbilityDatabase.Get(id)?.Level <= 20), "auto-granted ability above level 20");
+        buyer.SetLevel(24);
+        Check(MerchantSpellCatalog.GetScrollsForSale("CLERIC", 24).Any(a => a.Id == "cleric_complete_healing"), "Complete Healing missing from level 24 cleric vendor list");
+        Check(!buyer.KnowsAbility("cleric_complete_healing"), "level 24 spell should not be auto-known at level 24");
+        bool bought = MerchantSpellCatalog.TryBuyScroll(buyer, "cleric_complete_healing", out int price);
+        Check(bought && price > 0 && buyer.KnowsAbility("cleric_complete_healing"), "merchant scroll purchase did not teach the spell");
+        Check(!MerchantSpellCatalog.TryBuyScroll(buyer, "cleric_smite", out _), "level 1 spell should not be sold as a level 21+ scroll");
+
+        // 7) Tab targeting and screen-ray click selection.
+        var candidates = new List<TargetCandidate>
+        {
+            new() { Id = 10, Name = "Near Front Mob", X = 0f, Y = 0f, Z = -5f },
+            new() { Id = 11, Name = "Far Front Mob", X = 0f, Y = 0f, Z = -12f },
+            new() { Id = 12, Name = "Near Back Mob", X = 0f, Y = 0f, Z = 4f },
+            new() { Id = 13, Name = "Town Npc", X = 0f, Y = 0f, Z = -3f, IsNpc = true, IsAttackable = false },
+        };
+        TargetCandidate? first = TabTargetSelector.PickNext(candidates, -1, 0f, 0f, 0f, -1f);
+        Check(first?.Id == 10, $"tab targeting should pick nearest front mob (got {first?.Id})");
+        TargetCandidate? second = TabTargetSelector.PickNext(candidates, 10, 0f, 0f, 0f, -1f);
+        Check(second?.Id == 11, $"second Tab should cycle to next front mob (got {second?.Id})");
+        TargetCandidate? npc = TabTargetSelector.PickNext(candidates.Where(c => c.IsNpc).ToList(), -1, 0f, 0f, 0f, -1f);
+        Check(npc?.Id == 13, "NPC should be selectable when no mobs are in range");
+        List<TargetCandidate> mobCandidates = candidates.Where(c => c.IsAttackable && !c.IsNpc).ToList();
+        TargetCandidate? clicked = TabTargetSelector.PickClosestToScreenRay(mobCandidates, 0.5f, 0.5f,
+            0f, 1f, 0f, 0f, 0f, -1f, 1f, 0f, 0f, 0f, 1f, 0f, 60f, 1.777f, 70f);
+        Check(clicked?.Id == 10, $"screen-center click should hit the nearest front candidate (got {clicked?.Id})");
+        TargetCandidate? missed = TabTargetSelector.PickClosestToScreenRay(mobCandidates, 0.02f, 0.02f,
+            0f, 1f, 0f, 0f, 0f, -1f, 1f, 0f, 0f, 0f, 1f, 0f, 60f, 1.777f, 70f);
+        Check(missed == null, "click far from every candidate should return null");
+
+        return errors;
+    }
+}

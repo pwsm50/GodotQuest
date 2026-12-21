@@ -1,3 +1,4 @@
+using CampCheck.Game.Characters;
 using CampCheck.Shared;
 using CampCheck.World;
 using Godot;
@@ -5,8 +6,9 @@ using Godot;
 namespace CampCheck.UI;
 
 /// <summary>
-/// Phase 0 HUD overlay: player and target bars, live performance strip, benchmark panel, minimap and
-/// an M-key world map. All UI is built in code with Godot Control nodes so no theme assets are required.
+/// In-game HUD overlay: player vitals and XP, live target frame, performance strip, benchmark panel,
+/// minimap, world map, zone notice and transient messages. All UI is built in code so no theme assets
+/// are required. GameplaySession feeds character/target data; benchmark mode keeps the Phase 0 layout.
 /// </summary>
 public partial class Hud : CanvasLayer
 {
@@ -31,6 +33,34 @@ public partial class Hud : CanvasLayer
     private PanelContainer _perfPanel = null!;
     private PanelContainer _benchPanel = null!;
 
+    private PanelContainer _playerPanel = null!;
+    private PanelContainer _minimapPanel = null!;
+    private PanelContainer _infoPanel = null!;
+    private PanelContainer _targetPanel = null!;
+    private PanelContainer _toastPanel = null!;
+    private Label _playerNameLabel = null!;
+    private Label _playerLevelLabel = null!;
+    private Label _hpText = null!;
+    private Label _manaText = null!;
+    private Label _endText = null!;
+    private Label _xpText = null!;
+    private Label _coinLabel = null!;
+    private ProgressBar _hpBar = null!;
+    private ProgressBar _manaBar = null!;
+    private ProgressBar _endBar = null!;
+    private ProgressBar _xpBar = null!;
+
+    private Label _targetTopLabel = null!;
+    private Label _targetLevelLabel = null!;
+    private Label _targetNameLabel = null!;
+    private Label _targetHintLabel = null!;
+    private Label _targetHpText = null!;
+    private ProgressBar _targetHpBar = null!;
+
+    private Label _toastLabel = null!;
+    private CharacterState? _character;
+    private int _coinsCopper;
+
     private double _fps;
     private int _nearCount;
     private int _farCount;
@@ -39,13 +69,27 @@ public partial class Hud : CanvasLayer
     private double _loadSeconds;
     private double _lastTextUpdate;
     private double _lastMapUpdate;
+    private double _toastRemaining;
     private bool _benchmarkComplete;
     private bool _mapExpanded;
+    private string _zoneNotice = "";
+    private string _locationText = "";
+    private bool _showFps = true;
 
     public MinimapCanvas Minimap => _minimap;
     public MinimapCanvas WorldMapCanvas => _worldMapCanvas;
     public Control WorldMapOverlay => _worldMapOverlay;
     public bool WorldMapVisible => _worldMapOverlay.Visible;
+    public PanelContainer PlayerPanel => _playerPanel;
+    public PanelContainer MinimapPanel => _minimapPanel;
+    public PanelContainer PerfPanel => _perfPanel;
+    public PanelContainer InfoPanel => _infoPanel;
+    public PanelContainer TargetPanel => _targetPanel;
+    public bool IsToastVisible => _toastPanel != null && _toastPanel.Visible;
+    public string ToastText => _toastLabel?.Text ?? "";
+    public string PlayerNameText => _playerNameLabel?.Text ?? "";
+    public string TargetNameText => _targetNameLabel?.Text ?? "";
+    public string TargetHintText => _targetHintLabel?.Text ?? "";
 
     public Hud(ZoneCacheMeta meta, MapFileData map, Texture2D mapTexture, MobSimulation simulation,
         CmdLineOptions opts, bool benchmarkMode, double loadSeconds)
@@ -59,7 +103,7 @@ public partial class Hud : CanvasLayer
         _benchmarkMode = benchmarkMode;
         _loadSeconds = loadSeconds;
         BuildUi();
-        SetProcessUnhandledInput(true);
+        SetProcess(true);
     }
 
     private void BuildUi()
@@ -74,31 +118,48 @@ public partial class Hud : CanvasLayer
         BuildBenchmarkPanel();
         BuildInfoPanel();
         BuildTargetFrame();
+        BuildToast();
         BuildWorldMapOverlay();
     }
 
     private void BuildPlayerFrame()
     {
-        var box = UiKit.VBox(6);
+        var box = UiKit.VBox(5);
         var nameRow = UiKit.HBox(8);
-        nameRow.AddChild(UiKit.Label("CAMPVANIA", 28, UiKit.Gold));
+        _playerNameLabel = UiKit.Label(_benchmarkMode ? "CAMPVANIA" : "ADVENTURER", 28, UiKit.Gold);
+        nameRow.AddChild(_playerNameLabel);
         nameRow.AddChild(UiKit.Spacer());
-        var level = UiKit.Label("HUMAN  •  LV 5", 18, UiKit.Muted);
-        level.VerticalAlignment = VerticalAlignment.Center;
-        nameRow.AddChild(level);
+        _playerLevelLabel = UiKit.Label(_benchmarkMode ? "HUMAN  •  LV 5" : "—", 18, UiKit.Muted);
+        _playerLevelLabel.VerticalAlignment = VerticalAlignment.Center;
+        nameRow.AddChild(_playerLevelLabel);
         box.AddChild(nameRow);
 
-        ProgressBar hp = UiKit.Bar(UiKit.HpRed, 24, 412, out Label hpText, "Health  100 / 100");
-        box.AddChild(hp);
-        ProgressBar mana = UiKit.Bar(UiKit.ManaBlue, 20, 412, out Label manaText, "Mana  100 / 100");
-        box.AddChild(mana);
-        ProgressBar stamina = UiKit.Bar(UiKit.StaminaGold, 18, 412, out Label staminaText, "Endurance  100 / 100");
-        box.AddChild(stamina);
-        _ = hpText; _ = manaText; _ = staminaText;
+        _hpBar = UiKit.Bar(UiKit.HpRed, 24, 412, out Label hpText, "Health  100 / 100");
+        box.AddChild(_hpBar);
+        _manaBar = UiKit.Bar(UiKit.ManaBlue, 20, 412, out Label manaText, "Mana  100 / 100");
+        box.AddChild(_manaBar);
+        _endBar = UiKit.Bar(UiKit.StaminaGold, 18, 412, out Label staminaText, "Endurance  100 / 100");
+        box.AddChild(_endBar);
+        _hpText = hpText;
+        _manaText = manaText;
+        _endText = staminaText;
 
-        var panel = UiKit.Panel(box);
-        _root.AddChild(panel);
-        UiKit.Place(panel, Control.LayoutPreset.TopLeft, 28, 24, 470, 194);
+        if (!_benchmarkMode)
+        {
+            _xpBar = UiKit.Progress(UiKit.Accent, 8, 412);
+            box.AddChild(_xpBar);
+            var footer = UiKit.HBox(6);
+            _xpText = UiKit.Label("XP —", 14, UiKit.Muted, false);
+            footer.AddChild(_xpText);
+            footer.AddChild(UiKit.Spacer());
+            _coinLabel = UiKit.Label("0c", 14, UiKit.Gold, false);
+            footer.AddChild(_coinLabel);
+            box.AddChild(footer);
+        }
+
+        _playerPanel = UiKit.Panel(box);
+        _root.AddChild(_playerPanel);
+        UiKit.Place(_playerPanel, Control.LayoutPreset.TopLeft, 28, 24, 470, _benchmarkMode ? 194 : 244);
     }
 
     private void BuildMinimap()
@@ -120,9 +181,9 @@ public partial class Hud : CanvasLayer
         footer.HorizontalAlignment = HorizontalAlignment.Center;
         box.AddChild(footer);
 
-        var panel = UiKit.Panel(box);
-        _root.AddChild(panel);
-        UiKit.Place(panel, Control.LayoutPreset.TopRight, -528, 24, -28, 620);
+        _minimapPanel = UiKit.Panel(box);
+        _root.AddChild(_minimapPanel);
+        UiKit.Place(_minimapPanel, Control.LayoutPreset.TopRight, -528, 24, -28, 620);
     }
 
     private void BuildPerformanceStrip()
@@ -168,51 +229,75 @@ public partial class Hud : CanvasLayer
 
     private void BuildInfoPanel()
     {
-        var box = UiKit.VBox(4);
-        string title = _benchmarkMode ? "CAMP CHECK  —  PHASE 0 BENCHMARK SCENE" : "CAMP CHECK  —  PHASE 1  —  PLAYER IN ZONE";
+        var box = UiKit.VBox(3);
+        string title = _benchmarkMode ? "CAMP CHECK  —  PHASE 0 BENCHMARK SCENE" : "CAMP CHECK  —  CLASSIC WORLD";
         box.AddChild(UiKit.Label(title, 22, UiKit.Gold));
-        string controls = _benchmarkMode
-            ? "Fixed orbit camera  •  no input read during the run  •  report is written to benchmark.json"
-            : "WASD move  •  Space jump  •  Shift walk  •  Right-drag orbit  •  Wheel zoom  •  M world map";
-        box.AddChild(UiKit.Label(controls, 18, UiKit.Text));
-        _infoDetails = UiKit.Label("", 17, UiKit.Muted, false);
+        if (_benchmarkMode)
+        {
+            box.AddChild(UiKit.Label("Fixed orbit camera  •  no input read during the run  •  report is written to benchmark.json", 18, UiKit.Text));
+        }
+        else
+        {
+            box.AddChild(UiKit.Label("WASD move  •  Space jump  •  Shift walk  •  Right-drag orbit  •  Wheel zoom  •  M map  •  Tab target  •  Q / Enter attack", 16, UiKit.Text));
+            box.AddChild(UiKit.Label("H talk  •  1-0 abilities  •  C character  •  J journal  •  K UI edit  •  Esc menu", 16, UiKit.Text));
+        }
+        _infoDetails = UiKit.Label("", 16, UiKit.Muted, false);
         box.AddChild(_infoDetails);
         RefreshInfoText();
 
-        var panel = UiKit.Panel(box);
-        _root.AddChild(panel);
-        UiKit.Place(panel, Control.LayoutPreset.BottomLeft, 28, -154, 1030, -28);
+        _infoPanel = UiKit.Panel(box);
+        _root.AddChild(_infoPanel);
+        UiKit.Place(_infoPanel, Control.LayoutPreset.BottomLeft, 28, _benchmarkMode ? -154 : -176, _benchmarkMode ? 1030 : 1120, -28);
     }
 
     private void BuildTargetFrame()
     {
         var box = UiKit.VBox(4);
-        if (!_benchmarkMode)
+        var top = UiKit.HBox(8);
+        _targetTopLabel = UiKit.Label("TARGET", 17, UiKit.Muted, false);
+        top.AddChild(_targetTopLabel);
+        top.AddChild(UiKit.Spacer());
+        _targetLevelLabel = UiKit.Label("", 17, UiKit.Muted, false);
+        top.AddChild(_targetLevelLabel);
+        box.AddChild(top);
+
+        if (_benchmarkMode)
         {
-            // No targeting system yet in the player slice; do not show a fake target.
-            box.AddChild(UiKit.Label("TARGET", 17, UiKit.Muted, false));
-            box.AddChild(UiKit.Label("No target", 24, UiKit.Muted, false));
-            box.AddChild(UiKit.Label("Targeting comes next", 16, UiKit.Muted, false));
-            var emptyPanel = UiKit.Panel(box);
-            _root.AddChild(emptyPanel);
-            UiKit.Place(emptyPanel, Control.LayoutPreset.BottomRight, -486, -150, -28, -28);
+            box.AddChild(UiKit.Label($"{_meta.Mob.Name}  •  Camp mob", 24, UiKit.Gold));
+            ProgressBar bar = UiKit.Bar(UiKit.TargetRed, 24, 428, out Label targetText, "Health  100 / 100");
+            box.AddChild(bar);
+            _ = targetText;
+            _targetPanel = UiKit.Panel(box);
+            _root.AddChild(_targetPanel);
+            UiKit.Place(_targetPanel, Control.LayoutPreset.BottomRight, -486, -150, -28, -28);
             return;
         }
 
-        var top = UiKit.HBox(8);
-        top.AddChild(UiKit.Label("TARGET", 17, UiKit.Muted, false));
-        top.AddChild(UiKit.Spacer());
-        var lvl = UiKit.Label("LV 5", 17, UiKit.Muted, false);
-        top.AddChild(lvl);
-        box.AddChild(top);
-        box.AddChild(UiKit.Label($"{_meta.Mob.Name}  •  Camp mob", 24, UiKit.Gold));
-        ProgressBar bar = UiKit.Bar(UiKit.TargetRed, 24, 428, out Label targetText, "Health  100 / 100");
-        box.AddChild(bar);
-        _ = targetText;
+        _targetNameLabel = UiKit.Label("No target", 24, UiKit.Muted, false);
+        box.AddChild(_targetNameLabel);
+        _targetHpBar = UiKit.Bar(UiKit.TargetRed, 22, 428, out Label hpText, "Health  100 / 100");
+        _targetHpBar.Visible = false;
+        box.AddChild(_targetHpBar);
+        _targetHpText = hpText;
+        _targetHintLabel = UiKit.Label("Tab: next target  •  Click: select  •  Q / Enter: attack", 14, UiKit.Muted, false);
+        _targetHintLabel.AutowrapMode = TextServer.AutowrapMode.WordSmart;
+        box.AddChild(_targetHintLabel);
 
-        var panel = UiKit.Panel(box);
-        _root.AddChild(panel);
-        UiKit.Place(panel, Control.LayoutPreset.BottomRight, -486, -150, -28, -28);
+        _targetPanel = UiKit.Panel(box);
+        _root.AddChild(_targetPanel);
+        UiKit.Place(_targetPanel, Control.LayoutPreset.BottomRight, -486, -176, -28, -28);
+    }
+
+    private void BuildToast()
+    {
+        _toastLabel = UiKit.Label("", 20, UiKit.Text);
+        _toastLabel.HorizontalAlignment = HorizontalAlignment.Center;
+        _toastLabel.AutowrapMode = TextServer.AutowrapMode.WordSmart;
+        _toastPanel = UiKit.Panel(_toastLabel, UiKit.PanelStyle(UiKit.PanelSolid, UiKit.PanelBorder, 10, 1, 10));
+        _root.AddChild(_toastPanel);
+        UiKit.Place(_toastPanel, Control.LayoutPreset.BottomRight, -1400, -246, -520, -188);
+        _toastPanel.Visible = false;
+        _toastPanel.MouseFilter = Control.MouseFilterEnum.Ignore;
     }
 
     private void BuildWorldMapOverlay()
@@ -253,6 +338,21 @@ public partial class Hud : CanvasLayer
         box.AddChild(legend);
     }
 
+    /// <summary>Returns the HUD panels for the UI edit mode (K).</summary>
+    public List<(string Id, string DisplayName, Control Control)> GetEditablePanels()
+    {
+        var list = new List<(string, string, Control)>
+        {
+            ("hud_player", "Player Frame", _playerPanel),
+            ("hud_minimap", "Minimap", _minimapPanel),
+            ("hud_info", "Help / Info Panel", _infoPanel),
+            ("hud_target", "Target Frame", _targetPanel),
+        };
+        if (!_benchmarkMode) list.Add(("hud_perf", "Performance Strip", _perfPanel));
+        if (_toastPanel != null) list.Add(("hud_toast", "Message Toast", _toastPanel));
+        return list;
+    }
+
     public void SetMobManager(MobManager mobManager)
     {
         Func<int, bool> nearCheck = mobManager.IsMobNear;
@@ -273,10 +373,126 @@ public partial class Hud : CanvasLayer
         RefreshInfoText();
     }
 
+    /// <summary>Binds the HUD player frame to the gameplay character.</summary>
+    public void SetCharacter(CharacterState? character)
+    {
+        _character = character;
+        if (character == null || _benchmarkMode) return;
+        _playerNameLabel.Text = character.Name.ToUpperInvariant();
+        _playerLevelLabel.Text = $"{character.RaceName.ToUpperInvariant()}  •  {character.ClassName.ToUpperInvariant()}  •  LV {character.Level}";
+        RefreshVitals();
+    }
+
+    public void SetLocation(string zoneName, string city, string guildHall)
+    {
+        _locationText = string.IsNullOrWhiteSpace(city) ? zoneName : $"{zoneName} ({city})";
+        if (!string.IsNullOrWhiteSpace(guildHall)) _locationText += $"  •  {guildHall}";
+        RefreshInfoText();
+    }
+
+    public void SetZoneNotice(string notice)
+    {
+        _zoneNotice = notice ?? "";
+        RefreshInfoText();
+    }
+
+    public void SetShowFps(bool show)
+    {
+        _showFps = show;
+        if (!_benchmarkMode) _perfPanel.Visible = show;
+    }
+
+    public void SetUiScale(int percent)
+    {
+        float scale = Mathf.Clamp(percent, 75, 150) / 100f;
+        _root.Scale = Vector2.One * scale;
+        _root.PivotOffset = Vector2.Zero;
+    }
+
+    public void RefreshVitals(int coinsCopper = -1)
+    {
+        if (coinsCopper >= 0) _coinsCopper = coinsCopper;
+        if (_character == null || _benchmarkMode) return;
+        CharacterState c = _character;
+        _hpBar.MaxValue = Math.Max(1, c.MaxHp);
+        _hpBar.Value = Math.Clamp(c.Hp, 0, c.MaxHp);
+        _hpText.Text = $"Health  {c.Hp} / {c.MaxHp}";
+        _manaBar.MaxValue = Math.Max(1, c.MaxMana);
+        _manaBar.Value = Math.Clamp(c.Mana, 0, c.MaxMana);
+        _manaText.Text = $"Mana  {c.Mana} / {c.MaxMana}";
+        _endBar.MaxValue = Math.Max(1, c.MaxEndurance);
+        _endBar.Value = Math.Clamp(c.Endurance, 0, c.MaxEndurance);
+        _endText.Text = $"Endurance  {c.Endurance} / {c.MaxEndurance}";
+        if (_xpBar != null)
+        {
+            _xpBar.Value = Math.Clamp(c.ExperienceIntoLevel / (double)Math.Max(1, c.ExperienceSpanForLevel) * 100.0, 0, 100);
+            _xpText.Text = c.Level >= CharacterState.MaxLevel
+                ? "XP  MAX LEVEL"
+                : $"XP  {c.ExperienceIntoLevel:N0} / {c.ExperienceSpanForLevel:N0}  ({c.Level})";
+        }
+        if (_coinLabel != null) _coinLabel.Text = FormatCoins(_coinsCopper);
+        _playerNameLabel.Text = c.Name.ToUpperInvariant();
+        _playerLevelLabel.Text = $"{c.RaceName.ToUpperInvariant()}  •  {c.ClassName.ToUpperInvariant()}  •  LV {c.Level}";
+    }
+
+    public static string FormatCoins(int copper)
+    {
+        copper = Math.Max(0, copper);
+        int plat = copper / 1000;
+        int gold = copper / 100 % 10;
+        int silver = copper / 10 % 10;
+        int cp = copper % 10;
+        if (plat > 0) return $"{plat}p {gold}g {silver}s {cp}c";
+        if (gold > 0) return $"{gold}g {silver}s {cp}c";
+        if (silver > 0) return $"{silver}s {cp}c";
+        return $"{cp}c";
+    }
+
+    /// <summary>Updates the target frame. Pass null to clear the target.</summary>
+    public void SetTargetInfo(string? name, int level, int hp, int maxHp, bool attackable, bool isNpc)
+    {
+        if (_benchmarkMode || _targetNameLabel == null) return;
+        if (string.IsNullOrWhiteSpace(name))
+        {
+            _targetTopLabel.Text = "TARGET";
+            _targetLevelLabel.Text = "";
+            _targetNameLabel.Text = "No target";
+            _targetNameLabel.AddThemeColorOverride("font_color", UiKit.Muted);
+            _targetHpBar.Visible = false;
+            _targetHpText.Text = "";
+            _targetHintLabel.Text = "Tab: next target  •  Click: select  •  Q / Enter: attack";
+            _targetHintLabel.AddThemeColorOverride("font_color", UiKit.Muted);
+            return;
+        }
+        _targetTopLabel.Text = isNpc ? "TARGET  •  NPC" : "TARGET  •  MOB";
+        _targetLevelLabel.Text = $"LV {level}";
+        _targetNameLabel.Text = name;
+        _targetNameLabel.AddThemeColorOverride("font_color", attackable ? UiKit.TargetRed : UiKit.Good);
+        _targetHpBar.Visible = true;
+        _targetHpBar.MaxValue = Math.Max(1, maxHp);
+        _targetHpBar.Value = Math.Clamp(hp, 0, maxHp);
+        _targetHpText.Text = $"Health  {Math.Max(0, hp)} / {maxHp}";
+        _targetHintLabel.Text = attackable
+            ? "Q / Enter: auto-attack  •  1-0: abilities  •  H: talk if NPC"
+            : "H: talk  •  Tab: next target";
+        _targetHintLabel.AddThemeColorOverride("font_color", UiKit.Text);
+    }
+
+    public void ShowMessage(string text, double seconds = 5.0)
+    {
+        if (_toastLabel == null || string.IsNullOrWhiteSpace(text)) return;
+        _toastLabel.Text = text;
+        _toastRemaining = Math.Max(1.0, seconds);
+        _toastPanel.Visible = true;
+    }
+
     private void RefreshInfoText()
     {
-        _infoDetails.Text =
-            $"Zone {_meta.ZoneName} ({_meta.ZoneCode})  •  {_meta.Mob.Name} x{_simulation.Count}  •  {_meta.Stats.Cells} cells  •  cache {_loadSeconds:0.00} s  •  {FormatSettings()}";
+        string line = $"Zone {_meta.ZoneName} ({_meta.ZoneCode})";
+        if (!string.IsNullOrWhiteSpace(_locationText)) line = _locationText;
+        line += $"  •  {_meta.Mob.Name} x{_simulation.Count}  •  {_meta.Stats.Cells} cells  •  cache {_loadSeconds:0.00} s";
+        if (!string.IsNullOrWhiteSpace(_zoneNotice)) line += $"  •  {_zoneNotice}";
+        _infoDetails.Text = line;
     }
 
     public string FormatSettings()
@@ -310,6 +526,15 @@ public partial class Hud : CanvasLayer
         }
     }
 
+    public override void _Process(double delta)
+    {
+        if (_toastRemaining > 0.0)
+        {
+            _toastRemaining -= delta;
+            if (_toastRemaining <= 0.0 && _toastPanel != null) _toastPanel.Visible = false;
+        }
+    }
+
     public void UpdateBenchmark(string phase, double progress01, double avgFps, double low1Fps,
         int nearCount, int farCount, int drawCalls, int primitives)
     {
@@ -338,20 +563,5 @@ public partial class Hud : CanvasLayer
         _mapExpanded = !_mapExpanded;
         _worldMapOverlay.Visible = _mapExpanded;
         if (_mapExpanded) _worldMapCanvas.QueueRedraw();
-    }
-
-    public override void _UnhandledInput(InputEvent @event)
-    {
-        if (@event is not InputEventKey key || !key.Pressed || key.Echo) return;
-        if (key.Keycode == Key.M || key.PhysicalKeycode == Key.M)
-        {
-            ToggleWorldMap();
-            GetViewport().SetInputAsHandled();
-        }
-        else if ((key.Keycode == Key.Escape || key.PhysicalKeycode == Key.Escape) && _mapExpanded)
-        {
-            ToggleWorldMap();
-            GetViewport().SetInputAsHandled();
-        }
     }
 }

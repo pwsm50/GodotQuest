@@ -1,16 +1,19 @@
-# Camp Check — Godot Port (Phase 1: Player in Zone)
+# Camp Check — Godot Port (Classic Gameplay Slice)
 
-Godot **4.8 .NET (C#)** port of Camp Check. The Phase 0 performance gate passed on the real PC (`avgFps 311.58`, `low1Fps 90.03`, `loadSeconds 1.963` at 3440×1440 on an RTX 3070 Laptop with 500 mobs), so the project is now in Phase 1.
+Godot **4.8 .NET (C#)** port of Camp Check. The Phase 0 performance gate passed on the real PC (`avgFps 311.58`, `low1Fps 90.03`, `loadSeconds 1.963` at 3440×1440 on an RTX 3070 Laptop with 500 mobs).
 
-This slice adds the first playable piece on top of the Phase 0 world:
+The game now starts at a classic main menu with character creation, then loads the chosen race/class guild hall in the world. This slice adds:
 
-- a third-person human avatar at the zone focus (same normalized model as near mobs)
-- **WASD** movement relative to the camera, **Space** jump, **Shift** walk, right-drag orbit, wheel zoom
-- capsule `CharacterBody3D` on the baked zone triangle collision, with step-up (lips up to 1.0 m) and fall rescue
-- follow camera that pulls in when terrain or walls block the view
-- minimap/world-map blue arrow showing the player's position and facing
+- classic EverQuest character creation: race, class (valid classic combos), gender, face, deity, name, and 2 bonus attribute points; 3D race doll on the left, options on the right
+- per-race starting zone and per-class guild hall spawn (with a notice and fallback zone when the start zone is not converted yet)
+- third-person avatar with race height (0.36 m per EQ foot), fixed facing while running, and full animation-state hooks (idle, walk, run, jump, swim, sit, crouch, cast, instrument, attack, damage, death, etc.)
+- classic HUD, target frame, spell/ability action bar (12 slots/page), character sheet (C), quest journal (J), Escape menu with tabbed options and debug tools, and editable UI layout (K)
+- researched zone population: NPCs, roaming mobs, dialogs (H), quests, zone lines, guild halls and spell merchants
+- classic combat: spells, songs/instruments, pets, buffs/debuffs, abilities, auto-attack, smart Tab targeting and click targeting
+- classic XP curve and levels 1–50, auto-granted abilities through 20, vendor scrolls 21–50, skill-ups, 323 items and 42 full 16-slot gear sets
+- weapon mesh and armor tint/texture appearance driven by equipped items (procedural weapon fallback when item meshes are absent locally)
 
-The Phase 0 benchmark scene is unchanged and still runs with `.\run.cmd` (camera-only, no player).
+The Phase 0 benchmark scene is unchanged and still runs with `.\run.cmd` (camera-only, no player). **Old caches must be re-baked once** after pulling this version because the zone scale rule changed (see below).
 
 No EverQuest assets are in this repository. Assets and caches stay local and disposable.
 
@@ -51,7 +54,7 @@ No arguments needed. `run.cmd` checks .NET 10, finds your Godot 4.8 .NET `.exe` 
 | --- | --- |
 | `.\play.cmd` | Get the latest `main` from GitHub, then play the game |
 | `.\run.cmd` | Benchmark (the gate): 3440×1440, 500 mobs, vsync off, shadows on, 20 s sample, then summary |
-| `.\run.cmd game` | Play the Phase 1 slice (WASD move, Space jump, Shift walk, right-drag orbit, wheel zoom, M world map) |
+| `.\run.cmd game` | Play the game (main menu → character creation → world; see Controls below) |
 | `.\run.cmd all` | Headless self-test, then benchmark |
 | `.\run.cmd selftest` | Headless self-test only (no real FPS/load measurement) |
 | `.\run.cmd bake` | Re-run the zone converter only |
@@ -101,7 +104,7 @@ dotnet run --project tools/CampCheck.Converter -c Release -- --zone gfaydark --m
 
 - If you omit `--zone` and several zones exist, the converter lists them and prompts. `--zone auto` picks the first sorted zone.
 - Default mob is race `hum`; override with `--mob <code>` (or `--mob auto` for first available).
-- Default unit scale is `1.8 m / human bind-pose height`; override with `--scale <m/unit>`.
+- Default unit scale is the canonical zone scale **3.048 m per raw extractor scene unit** (`docs/reference/race-heights.md`); override with `--scale <m/unit>`. Characters and NPCs use **0.36 m per EQ foot** (Wood Elf 1.80 m, Human 2.16 m, Ogre 3.24 m, Gnome 1.08 m). Caches baked with the old 1.8 m rule must be re-baked (`run.ps1` detects converter source changes and re-bakes).
 - The converter rewrites `<cache>/<zone>/` from scratch, writes `zone.json`, `cells/cell_x_z.bin`, `collision.bin`, `map.bin`, `mob_far.bin`, `textures/<hash>.rgba`, and records the zone in `<cache>/last_zone.txt`.
 - Converter options: `--assets`, `--cache`, `--zone`, `--mob`, `--cell-size` (64), `--scale`, `--max-texture` (1024), `--list`, `--verbose`, `--help`.
 
@@ -112,11 +115,27 @@ dotnet run --project tools/CampCheck.Converter -c Release -- --zone gfaydark --m
 # or simply: & $godot --path .
 ```
 
-Controls: **WASD** move (relative to the camera), **Space** jump, **Shift** walk (slower), **right-drag** orbit the camera, **mouse wheel** zoom, **M** toggle the full-screen world map (**Esc** closes it).
+Controls:
 
-HUD: player health/mana/endurance frame (top-left), live FPS / mobs (near/far) / draw calls / primitives strip (top-center), zone minimap with live mob dots and a blue player arrow (top-right), zone + cache + load-time info (bottom-left), an empty target frame (bottom-right; targeting is the next slice), and the world map overlay. In benchmark mode the minimap arrow stays on the benchmark camera.
+| Key | Action |
+| --- | --- |
+| **WASD** | Move relative to the camera |
+| **Space** / **Shift** | Jump / walk |
+| **Right-drag** / **wheel** | Orbit camera / zoom |
+| **Tab** / **left click** | Smart target (front cone, nearest hostile first, falls back to nearby NPCs); click a model or click empty ground to clear |
+| **Q** or **Enter** | Toggle auto-attack on the current hostile target |
+| **H** | Talk to the targeted NPC (opens the bottom dialog box; options are left of the NPC text; number keys 1–9 select) |
+| **1–0, -, =** / **PageUp/PageDown** or wheel on bar | Use ability slot / change action bar page |
+| **C** | Character sheet with attributes, modifier tooltips, equipment slots and 3D doll |
+| **J** | Quest journal |
+| **M** | World map (Esc closes) |
+| **K** | Toggle UI edit mode (move/resize on a 5 unit grid, lock, hide, reset; saved to `user://ui_layout.cfg`) |
+| **Escape** | Close current window, or open the Escape menu (Resume, Options with Graphics/Gameplay tabs, Debug toggle, Exit) |
+| **X** / **Z** | Sit / crouch |
 
-Other runtime options go after `--`, e.g. `& $godot --path . -- --mobs 400 --near 12 --zone gfaydark --help`.
+HUD: live player frame (name, race/class, level, HP/mana/endurance, XP bar, coins), target frame (right-click/drag no longer; target info bottom-right), action bar, NPC dialog box, message toast, top-center performance strip, zone minimap with live mob dots and player arrow, zone/location info panel, and world map overlay. Debug tools (Escape → Options → Gameplay → Debug) enable level −5/−1/+1/+5/Max and Starter/Medium/Best-in-Slot gear buttons. In benchmark mode the HUD stays on the old benchmark layout and the minimap arrow follows the benchmark camera.
+
+Other runtime options go after `--`, e.g. `& $godot --path . -- --mobs 400 --near 12 --zone gfaydark --help`. Use `--skip-menu` to skip character creation with a default Wood Elf Warrior for quick testing.
 
 ### Run the benchmark (the real gate)
 
@@ -159,7 +178,7 @@ Use the defaults above for an official result; keep the 20 s sample. VSync-on ru
 & $godot --headless --path . -- --self-test --mobs 500
 ```
 
-It loads the last baked zone (or pass `--zone`, `--cache`, `--assets`) and checks: cache format and metadata, cell count, LOD nodes and triangle totals, collision face count, map grid + uploaded map texture, texture decode count (0 fallbacks), mob count, far `MultiMesh` preallocation, near/far split, near `AnimationPlayer` playback, a deterministic 180-tick simulation comparison, live simulation ticking, HUD minimap/world-map toggle, the player controller (spawn settles on collision, WASD run, jump/land, 0.30 m step-up, fall rescue, Shift walk, camera follow and map marker), and a few pumped frames through `session.Process`.
+It loads the last baked zone (or pass `--zone`, `--cache`, `--assets`) and checks: cache format and metadata, canonical zone scale, cell count, LOD nodes and triangle totals, collision face count, map grid + uploaded map texture, texture decode count (0 fallbacks), mob count, far `MultiMesh` preallocation, near/far split, near `AnimationPlayer` playback, a deterministic 180-tick simulation comparison, live simulation ticking, HUD minimap/world-map toggle, the player controller (spawn settles on collision, WASD run, facing matches run direction, jump/land, 0.30 m step-up, fall rescue, Shift walk, camera follow and map marker), and a few pumped frames through `session.Process`. It then runs the character/item/combat/world-content self-checks and a full headless gameplay session with a Human Cleric draft: main menu draft, guild-hall spawn, 12 registered UI edit panels, Tab targeting + ring, H dialog + options-left, quest accept/kill/turn-in rewards, journal, character sheet, Escape options/debug level/gear, action bar, and a vendor scroll purchase.
 
 It prints `SELF_TEST_OK checks=N` and exits `0`, or `SELF_TEST_FAILED` and exits `1`. It does **not** measure real FPS or load time.
 
@@ -188,7 +207,11 @@ dotnet run --project tools/CampCheck.Converter -c Release -- --assets "$env:TEMP
 **Runtime (`Scripts/`, `Scenes/`, `Shaders/`)** — Godot 4.8 .NET / C#.
 
 - **Load:** cache reads, texture decode and mesh building run on worker threads while the loading screen is visible; the near mob glTF is imported once with `GltfDocument` and its `PackedScene` is cached under `user://mob_near_cache` (delete that folder to force a re-import).
-- **Player (`Scripts/Player/PlayerController.cs`):** interactive sessions spawn a third-person human avatar at the zone focus using the same normalized near-mob template (1.8 m tall; clip priority follows the mod's EQ codes `p01` idle, `l01` walk, `l02` run, falling back to idle if the glTF has no movement clip). A capsule `CharacterBody3D` moves on the baked triangle collision at 5.6 m/s (2.2 m/s walking), jumps 1.2 m, steps up lips up to 1.0 m, falls with gravity, rescues to the last safe ground when it drops 25 m or leaves the zone bounds, and faces its movement direction. Movement is camera-relative; tests inject deterministic input.
+- **Player (`Scripts/Player/PlayerController.cs`):** interactive sessions create a character from the confirmed draft, load the race model from the local EQ asset index when present (otherwise the zone mob template), and scale it to the race's classic height (Wood Elf 1.80 m, Human 2.16 m, Ogre 3.24 m, Gnome 1.08 m via `SetVisualHeightMeters`). The capsule `CharacterBody3D` moves on baked triangle collision at the character's run speed (base 5.6 m/s, walk scales proportionally), jumps, steps up lips, falls with gravity, rescues to the last safe ground, and faces its velocity direction (model facing offset fixed: run facing dot = 1.000). It exposes 28 animation states (idle, walk, run, jump/fall, swim, sit, crouch, cast, instrument percussion/stringed/brass, attack, damage, death, etc.) mapped to EQ animation codes with idle fallback. Legacy sessions without a draft keep the old spawn-at-focus behavior for the self-test.
+- **Character and items (`Scripts/Game/Characters`, `Scripts/Game/Items`):** 12 classic races, 14 classes, 17 deities, valid classic race/class/deity combos, 68 start locations + guild hall ring offsets, classic XP curve to level 50, modifiers with source tooltips, effects, skills, equipment slots, 323 items, 42 full 16-slot class gear sets (Starter/Medium/Best-in-Slot), and visual metadata for armor texture/tint and weapon model style.
+- **Combat (`Scripts/Game/Combat`):** 210 abilities, 52 skills, 11 pet templates, auto-granted abilities 1–20 for every class, vendor scrolls 21–50, bard songs/instruments/melody twisting, buffs/debuffs/CC, fizzles, skill-ups, auto-attack, coins, XP and smart Tab/click targeting.
+- **World content (`Scripts/Game/Content`):** 21 researched classic zones with 257 NPCs/62 mobs, 80 guild halls, 369 dialog nodes, 77 quests, 31 roam paths and 66 zone lines; `ContentRuntime` handles spawning, roaming, respawn, dialogs, quest log, vendors and zone-line entry checks; `ContentWorldRenderer` spawns zone actors with name labels and target ring; `GameplaySession` wires input, targeting, combat, rewards, death/revive and zone travel.
+- **UI (`Scripts/UI`):** rewritten live HUD, main menu/character creation with 3D doll, character sheet with equipment doll, Escape menu with GameSettings (graphics tab + gameplay/debug tab), UI edit mode, dialog overlay with bottom fade gradient and options left, quest journal, 12-slot action bar with cast bar, and spell vendor window.
 - **Zone:** each cell/tier is a static `MeshInstance3D` with visibility ranges 0–130 m, 130–360 m, 360–1800 m; sun with 2 shadow splits; `ConcavePolygonShape3D` collision.
 - **Mobs:** `MobSimulation` is a deterministic 30 Hz orbit simulation (seeded, golden-angle spiral in a 42 m field around focus, 500 mobs). The nearest `--near` (default 16) mobs within `--near-distance` (default 85 m) are individual skinned scenes with their own `Skeleton3D` + `AnimationPlayer` (engine skinning, idle clip looped). Near mobs are normalized to the same height in meters as the far LOD using the rest-pose bounds of the scene Godot actually imported. Every remaining mob is drawn by one `MultiMesh` using the far LOD mesh and `Shaders/mob_far.gdshader`, which animates bob, sway and lean from `INSTANCE_CUSTOM` phase + `TIME`. Near slots stay preallocated in the MultiMesh and are parked below the world, so no instance buffer is reallocated during play.
 - **HUD/map:** code-built Godot Controls (`UiKit`, `Hud`, `MinimapCanvas`); no theme or font assets required.
@@ -196,15 +219,20 @@ dotnet run --project tools/CampCheck.Converter -c Release -- --assets "$env:TEMP
 
 ```
 CampCheckGodot.csproj    project.godot    play.cmd    run.cmd    run.ps1    Scenes/{Main,Benchmark}.tscn    Shaders/mob_far.gdshader
-Scripts/App/             entry scenes, options, window setup
-Scripts/Player/          PlayerController (avatar, movement, step-up, fall rescue)
+Scripts/App/             entry scenes, options, window setup, main menu → world flow, zone travel
+Scripts/Player/          PlayerController (avatar, movement, animations, step-up, fall rescue),
+                         PlayerEquipmentVisuals (armor tint + procedural weapon mesh)
 Scripts/World/           WorldSession, ZoneCacheReader, ZoneRenderer, CameraRig, EnvironmentBuilder,
-                         MobNearTemplate, MobManager, TextureFactory
-Scripts/UI/              Hud, MinimapCanvas, LoadingScreen, UiKit
+                         MobNearTemplate, MobManager, TextureFactory, ContentWorldRenderer, Animations/
+Scripts/Game/            GameplaySession + Characters/, Items/, Combat/, Content/
+Scripts/UI/              Hud, MainMenuScreen, CharacterSheetUI, EscapeMenuUI, UiEditController,
+                         DialogOverlay, QuestJournalUI, ActionBarUI, SpellVendorUI, MinimapCanvas, …
 Scripts/Benchmark/       BenchmarkRunner + BenchmarkResult
 Scripts/Diagnostics/     SelfTestRunner
 Shared/                  cache models, binary IO, asset index, map data, mob simulation
-tools/CampCheck.Converter/  CLI converter (glTF/PNG/OBJ readers, zone/mob/texture bakers)
+docs/reference/          researched classic data tables and rules
+docs/research/           scale, character creation, combat/leveling, items research notes
+tools/CampCheck.Converter/  CLI converter (glTF/PNG/OBJ readers, zone/mob/texture bakers, race heights)
 tools/dev/               make_test_fixture.py (synthetic smoke-test data)
 ```
 
@@ -214,17 +242,19 @@ Phase 0 gate (your Windows PC, `benchmark.json`): **passed** — 3440×1440, RTX
 
 Verified in the Linux cloud workspace (no GPU, no display, synthetic fixture only):
 
-- converter Release build (0 warnings) and fixture bake: 15,032 zone triangles, 16 cells, 3 LOD tiers, 12,800 collision triangles, 1024×1024 map, 1,944-triangle skinned mob with `Idle` and a 288-triangle far LOD, 3 textures, 0 fallbacks
-- `CampCheckGodot.csproj` Debug build: 0 warnings, 0 errors; Godot headless import succeeds
-- headless `--self-test` at 500 mobs: **52/52 checks pass** (`SELF_TEST_OK checks=52`), including the player: settles on zone collision at the map focus, runs 2.7 m in 0.5 s, jumps 1.14 m and lands, steps up a 0.30 m lip (+0.32 m, 2.2 m forward), fall rescue returns to the last safe ground, Shift walks at 2.2 m/s, camera follows, minimap/world-map show the player marker
-- headless benchmark scene run: completes and writes JSON (dummy renderer; **not** a valid FPS or load-time measurement; the 64×64 headless window intentionally fails the resolution gate) and does not create a player
-- headless interactive start: logs `CAMP_CHECK_PLAYER_READY` and `CAMP_CHECK_LOAD_OK ... player=on` with no errors
-- `run.ps1` / `run.cmd` are Windows-only; the edited `run.ps1` syntax was checked with PowerShell 7 separately
+- `CampCheckGodot.csproj` Debug build: 0 warnings, 0 errors
+- headless `--self-test` at 500 mobs: **81/81 checks pass** (`SELF_TEST_OK checks=81`), including 52 legacy checks, canonical zone scale 3.048, facing dot 1.000 while running, character rules/XP self-check, combat/bard/pet/skill/scroll self-check, world content self-check (21 zones, 257 NPCs, 62 mobs, 80 guild halls, 369 dialogs, 77 quests, 31 roam paths, 66 zone lines), 323 items + 42/42 full gear sets, 5-unit UI snap, main menu draft, and an integrated Human Cleric gameplay session (guild-hall spawn, Tab target + ring, H dialog with options left, quest accept → kills → turn-in +120 XP/+25c, journal, character sheet 19 attributes/16 slots/tooltips, Escape graphics tab + 8 debug buttons → level 50 + Medium/BiS sets, action bar, vendor scroll purchase, 12 editable panels registered)
+- headless benchmark scene run: completes and writes JSON (dummy renderer; **not** a valid FPS or load-time measurement; the 64×64 headless window intentionally fails the resolution gate); log shows `player=off gameplay=off`
+- headless interactive start (`--skip-menu`): logs `CAMP_CHECK_PLAYER_READY`, `CAMP_CHECK_GAMEPLAY_READY`, `CAMP_CHECK_LOAD_OK ... player=on gameplay=on` with no script errors; title-screen boot stays open with no errors
+- `run.ps1` / `run.cmd` are Windows-only; not executed in the cloud
 
-**Not yet verified:**
+**Not yet verified (needs your Windows PC with local EQ assets and GPU):**
 
-- real GPU visuals and feel of the player slice on your Windows PC — run `.\run.cmd game`; check the avatar height, walk/run animation switching on the real `hum` glTF, camera follow/collision, step-up on real Kelethin lips, and the player arrow on the minimap
-- the Phase 0 winding/height/camera fixes are confirmed by your benchmark numbers only (no screenshot)
-- player walk/run clips depend on the human glTF containing EQ movement clips (`l01`/`l02` etc.); the synthetic fixture only has `Idle`, so only idle playback was tested here
-- spawn is the zone focus (largest flat walkable area), not the exact Kelethin start from `start_zones.json`; zone lines, targeting, auto-attack, combat, stats/gear and save files are not in this slice yet
-- `gfaydark` `zoneHeightMeters` is 899 m in the last benchmark, which looks like a few outlier vertices in the bounds; the player uses the map/ground and fall rescue, not the raw AABB, but it is worth checking later
+- real GPU visuals and feel: inspect character scale vs. the zone, armor tint/texture swaps, weapon shapes, camera, animations, UI layout, dialog gradient and editor drag/resize on screen
+- real EQ clips: the fixture `hum.gltf` only has `Idle`, so walk/run/swim/cast/instrument/attack/damage/death animations are mapped and state-tested but their real clips depend on your local model files containing the matching EQ animation codes
+- only `gfaydark` is expected in your local cache. Other race start zones need converter caches; until then the game uses the converted zone and shows a HUD notice with the correct guild hall offset fallback. Zone-line travel works when the target zone is converted; otherwise it shows a message saying that zone is not converted yet
+- content positions (spawns, guild halls, zone lines, roam paths) are researched name/dialog/quest/line data placed at offsets relative to the zone focus, not exact EQ world coordinates (there is no extracted EQ loc→world matrix yet)
+- zone content is a curated classic set (21 zones, 62 mobs, 80 guild halls), not every mob in every zone; weapon appearance uses procedural styled meshes if local assets have no per-item weapon models; item armor swaps use tint + texture key on the character materials
+- selftest prints Godot dummy-renderer shutdown warnings (leaked static resources/fonts) after `SELF_TEST_OK`; exit code is 0
+- legacy `run.ps1` may still bake only the single `-Zone` you pass; bake additional start zones explicitly if you want their exact zones
+- research sources and assumptions are recorded in `docs/research/character-creation.md`, `combat-and-leveling.md`, `world-scale-items.md` and `docs/reference/`

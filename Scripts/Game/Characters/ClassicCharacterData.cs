@@ -1,0 +1,702 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+
+namespace CampCheck.Game.Characters;
+
+/// <summary>The twelve playable races from original EverQuest (1999), before Kunark added Iksar.</summary>
+public enum RaceId
+{
+    Human,
+    Barbarian,
+    Erudite,
+    WoodElf,
+    HighElf,
+    DarkElf,
+    HalfElf,
+    Dwarf,
+    Troll,
+    Ogre,
+    Halfling,
+    Gnome,
+}
+
+/// <summary>The fourteen playable classes from original EverQuest.</summary>
+public enum ClassId
+{
+    Warrior,
+    Cleric,
+    Paladin,
+    Ranger,
+    ShadowKnight,
+    Druid,
+    Monk,
+    Bard,
+    Rogue,
+    Shaman,
+    Necromancer,
+    Wizard,
+    Magician,
+    Enchanter,
+}
+
+/// <summary>Classic EverQuest only had two body/gender models per race.</summary>
+public enum GenderId
+{
+    Male,
+    Female,
+}
+
+/// <summary>The seven primary attributes shown on the classic EverQuest character sheet.</summary>
+public enum StatId
+{
+    Strength,
+    Stamina,
+    Agility,
+    Dexterity,
+    Wisdom,
+    Intelligence,
+    Charisma,
+}
+
+/// <summary>Deities available in the classic era, including Agnostic and Veeshan (bard-only).</summary>
+public enum DeityId
+{
+    Agnostic,
+    Bertoxxulous,
+    BrellSerilis,
+    Bristlebane,
+    CazicThule,
+    ErollisiMarr,
+    Innoruuk,
+    Karana,
+    MithanielMarr,
+    Prexus,
+    Quellious,
+    RallosZek,
+    RodcetNife,
+    SolusekRo,
+    TheTribunal,
+    Tunare,
+    Veeshan,
+}
+
+public enum ModifierSourceType
+{
+    Base,
+    ClassAdjustment,
+    BonusPoint,
+    Equipment,
+    Buff,
+    Debuff,
+    Other,
+}
+
+public static class StatIds
+{
+    public static readonly StatId[] All =
+    {
+        StatId.Strength,
+        StatId.Stamina,
+        StatId.Agility,
+        StatId.Dexterity,
+        StatId.Wisdom,
+        StatId.Intelligence,
+        StatId.Charisma,
+    };
+
+    public static string Code(StatId stat) => stat switch
+    {
+        StatId.Strength => "STR",
+        StatId.Stamina => "STA",
+        StatId.Agility => "AGI",
+        StatId.Dexterity => "DEX",
+        StatId.Wisdom => "WIS",
+        StatId.Intelligence => "INT",
+        StatId.Charisma => "CHA",
+        _ => stat.ToString().ToUpperInvariant(),
+    };
+
+    public static string DisplayName(StatId stat) => stat switch
+    {
+        StatId.Strength => "Strength",
+        StatId.Stamina => "Stamina",
+        StatId.Agility => "Agility",
+        StatId.Dexterity => "Dexterity",
+        StatId.Wisdom => "Wisdom",
+        StatId.Intelligence => "Intelligence",
+        StatId.Charisma => "Charisma",
+        _ => stat.ToString(),
+    };
+
+    public static string Summary(StatId stat) => stat switch
+    {
+        StatId.Strength => "Melee damage and carrying weight.",
+        StatId.Stamina => "Maximum hit points.",
+        StatId.Agility => "Avoidance and armor class.",
+        StatId.Dexterity => "Weapon accuracy and skill-up speed.",
+        StatId.Wisdom => "Priest mana pool.",
+        StatId.Intelligence => "Caster mana pool and skill-up speed.",
+        StatId.Charisma => "Merchant prices and bard songs.",
+        _ => "",
+    };
+
+    public static bool TryParseCode(string? code, out StatId stat)
+    {
+        stat = default;
+        if (string.IsNullOrWhiteSpace(code)) return false;
+        switch (code.Trim().ToUpperInvariant())
+        {
+            case "STR":
+            case "STRENGTH": stat = StatId.Strength; return true;
+            case "STA":
+            case "STAMINA": stat = StatId.Stamina; return true;
+            case "AGI":
+            case "AGILITY": stat = StatId.Agility; return true;
+            case "DEX":
+            case "DEXTERITY": stat = StatId.Dexterity; return true;
+            case "WIS":
+            case "WISDOM": stat = StatId.Wisdom; return true;
+            case "INT":
+            case "INTELLIGENCE": stat = StatId.Intelligence; return true;
+            case "CHA":
+            case "CHARISMA": stat = StatId.Charisma; return true;
+            default: return false;
+        }
+    }
+}
+
+public sealed class DeityDef
+{
+    public DeityId Id { get; init; }
+    public string Name { get; init; } = "";
+    public string Title { get; init; } = "";
+    public string Alignment { get; init; } = "Neutral";
+    public string Summary { get; init; } = "";
+
+    public string DisplayName => string.IsNullOrWhiteSpace(Title) ? Name : $"{Name}, {Title}";
+}
+
+public sealed class RaceDef
+{
+    public RaceId Id { get; init; }
+    public string Name { get; init; } = "";
+    /// <summary>EQEmu / extractor race code used to find the race model in the local EQ asset index.</summary>
+    public string EqModelCode { get; init; } = "";
+    /// <summary>Classic P99 race base attributes (before class adjustments; see docs in the research notes).</summary>
+    public IReadOnlyDictionary<StatId, int> BaseStats { get; init; } = new Dictionary<StatId, int>();
+    public IReadOnlyList<ClassId> PlayableClasses { get; init; } = Array.Empty<ClassId>();
+    /// <summary>Union of deities allowed for at least one playable class of this race.</summary>
+    public IReadOnlyList<DeityId> Deities { get; internal set; } = Array.Empty<DeityId>();
+    /// <summary>Classic client offered multiple face textures per race/gender; 8 is used here.</summary>
+    public int FaceCount { get; init; } = 8;
+    public float HeightFeet { get; init; }
+    /// <summary>0.36 m per EQ foot, the approved Camp Check character scale (Wood Elf = 1.80 m).</summary>
+    public float HeightMeters => HeightFeet * ClassicHeights.MetersPerFoot;
+    public string StartingCities { get; init; } = "";
+    public float ExperienceMultiplier { get; init; } = 1f;
+    public string Note { get; init; } = "";
+}
+
+public sealed class ClassDef
+{
+    public ClassId Id { get; init; }
+    public string Name { get; init; } = "";
+    public string Abbreviation { get; init; } = "";
+    public string Archetype { get; init; } = "";
+    public string Role { get; init; } = "";
+    public IReadOnlyDictionary<StatId, int> StatAdjustments { get; init; } = new Dictionary<StatId, int>();
+    public IReadOnlyList<RaceId> PlayableRaces { get; internal set; } = Array.Empty<RaceId>();
+    public IReadOnlyList<DeityId> Deities { get; internal set; } = Array.Empty<DeityId>();
+    /// <summary>Classic creation bonus points for reference (20-30). The user asked for 2 points in this game.</summary>
+    public int ClassicBonusPoints { get; init; } = 20;
+    /// <summary>Classic EQ class experience multiplier (Warrior 0.9, Cleric 1.0, Paladin 1.4, ...).</summary>
+    public float ExperienceMultiplier { get; init; } = 1f;
+    public StatId? ManaStat { get; init; }
+    public bool IsHybrid { get; init; }
+    public bool IsManaUser => ManaStat.HasValue;
+    public int BaseHp { get; init; } = 20;
+    public int HpPerLevel { get; init; } = 10;
+    public float ManaPerLevel { get; init; } = 12f;
+    public float ManaPerStat { get; init; } = 3f;
+    public string PrimaryAttributes { get; init; } = "";
+}
+
+/// <summary>
+/// Classic character-creation tables. Sources: Project 1999 Wiki (Character Races, Deities, Experience),
+/// Allakhazam race/class starting stats, Prima official EverQuest strategy guide class modifiers, and the
+/// in-repo docs/reference/start-zones.md / start_zones.json (public ProjectEQ start data).
+/// </summary>
+public static class ClassicCharacterData
+{
+    private static readonly Dictionary<RaceId, RaceDef> _races;
+    private static readonly Dictionary<ClassId, ClassDef> _classes;
+    private static readonly Dictionary<DeityId, DeityDef> _deities;
+    private static readonly Dictionary<(RaceId Race, ClassId Class), IReadOnlyList<DeityId>> _allowedDeities;
+
+    public const int DefaultFaceCount = 8;
+
+    static ClassicCharacterData()
+    {
+        _deities = BuildDeities().ToDictionary(d => d.Id);
+        _races = BuildRaces().ToDictionary(r => r.Id);
+        _classes = BuildClasses().ToDictionary(c => c.Id);
+
+        foreach (ClassDef cls in _classes.Values)
+        {
+            cls.PlayableRaces = _races.Values
+                .Where(r => r.PlayableClasses.Contains(cls.Id))
+                .Select(r => r.Id)
+                .ToArray();
+        }
+
+        _allowedDeities = BuildAllowedDeities();
+        foreach (RaceDef race in _races.Values)
+        {
+            race.Deities = _allowedDeities
+                .Where(kv => kv.Key.Race == race.Id)
+                .SelectMany(kv => kv.Value)
+                .Distinct()
+                .OrderBy(d => d)
+                .ToArray();
+        }
+        foreach (ClassDef cls in _classes.Values)
+        {
+            cls.Deities = _allowedDeities
+                .Where(kv => kv.Key.Class == cls.Id)
+                .SelectMany(kv => kv.Value)
+                .Distinct()
+                .OrderBy(d => d)
+                .ToArray();
+        }
+
+        // Fail loudly if a classic race/class pair is missing a deity choice or a start location.
+        foreach (RaceDef race in _races.Values)
+        {
+            foreach (ClassId cls in race.PlayableClasses)
+            {
+                if (!_allowedDeities.TryGetValue((race.Id, cls), out IReadOnlyList<DeityId>? list) || list.Count == 0)
+                    throw new InvalidOperationException($"No classic deity defined for {race.Name} {cls}.");
+            }
+        }
+    }
+
+    public static IReadOnlyDictionary<RaceId, RaceDef> Races => _races;
+    public static IReadOnlyDictionary<ClassId, ClassDef> Classes => _classes;
+    public static IReadOnlyDictionary<DeityId, DeityDef> Deities => _deities;
+
+    public static RaceDef GetRace(RaceId id) => _races[id];
+    public static ClassDef GetClass(ClassId id) => _classes[id];
+    public static DeityDef GetDeity(DeityId id) => _deities[id];
+
+    public static bool IsValidCombo(RaceId race, ClassId cls)
+        => _races.TryGetValue(race, out RaceDef? r) && r.PlayableClasses.Contains(cls);
+
+    public static IReadOnlyList<ClassId> GetPlayableClasses(RaceId race)
+        => _races.TryGetValue(race, out RaceDef? r) ? r.PlayableClasses : Array.Empty<ClassId>();
+
+    public static IReadOnlyList<DeityId> GetDeities(RaceId race, ClassId cls)
+        => _allowedDeities.TryGetValue((race, cls), out IReadOnlyList<DeityId>? list) ? list : Array.Empty<DeityId>();
+
+    public static IReadOnlyList<int> GetFaces(RaceId race)
+    {
+        int count = _races.TryGetValue(race, out RaceDef? r) ? r.FaceCount : DefaultFaceCount;
+        var faces = new int[count];
+        for (int i = 0; i < count; i++) faces[i] = i;
+        return faces;
+    }
+
+    private static IEnumerable<DeityDef> BuildDeities()
+    {
+        yield return new DeityDef { Id = DeityId.Agnostic, Name = "Agnostic", Title = "Unaligned", Alignment = "Neutral", Summary = "No patron deity. Some classes and races cannot choose Agnostic." };
+        yield return new DeityDef { Id = DeityId.Bertoxxulous, Name = "Bertoxxulous", Title = "the Plaguebringer", Alignment = "Evil", Summary = "Patron of decay and disease; many necromancers and shadow knights follow him." };
+        yield return new DeityDef { Id = DeityId.BrellSerilis, Name = "Brell Serilis", Title = "the Duke of Below", Alignment = "Good", Summary = "Dwarven and gnomish patron of the Underfoot." };
+        yield return new DeityDef { Id = DeityId.Bristlebane, Name = "Bristlebane", Title = "the King of Thieves", Alignment = "Neutral", Summary = "Patron of rogues, bards, and mischief." };
+        yield return new DeityDef { Id = DeityId.CazicThule, Name = "Cazic-Thule", Title = "the Faceless", Alignment = "Evil", Summary = "Lord of fear; patron of trolls, ogres, and some Erudites." };
+        yield return new DeityDef { Id = DeityId.ErollisiMarr, Name = "Erollisi Marr", Title = "the Queen of Love", Alignment = "Good", Summary = "Good-aligned goddess of love; many paladins follow her." };
+        yield return new DeityDef { Id = DeityId.Innoruuk, Name = "Innoruuk", Title = "the Prince of Hate", Alignment = "Evil", Summary = "Father of the Dark Elves; patron of hate and dark magic." };
+        yield return new DeityDef { Id = DeityId.Karana, Name = "Karana", Title = "the Rainkeeper", Alignment = "Good", Summary = "God of storms and the rain; druids and rangers often follow him." };
+        yield return new DeityDef { Id = DeityId.MithanielMarr, Name = "Mithaniel Marr", Title = "the Lightbearer", Alignment = "Good", Summary = "God of valor and truth; popular with paladins." };
+        yield return new DeityDef { Id = DeityId.Prexus, Name = "Prexus", Title = "the Oceanlord", Alignment = "Neutral", Summary = "God of the oceans; many Erudites follow him." };
+        yield return new DeityDef { Id = DeityId.Quellious, Name = "Quellious", Title = "the Tranquil", Alignment = "Good", Summary = "Goddess of peace and inner harmony; Erudites and monks often follow her." };
+        yield return new DeityDef { Id = DeityId.RallosZek, Name = "Rallos Zek", Title = "the Warlord", Alignment = "Evil", Summary = "God of war and conquest; favored by warriors and ogres." };
+        yield return new DeityDef { Id = DeityId.RodcetNife, Name = "Rodcet Nife", Title = "the Prime Healer", Alignment = "Good", Summary = "God of healing and health; popular with clerics and paladins." };
+        yield return new DeityDef { Id = DeityId.SolusekRo, Name = "Solusek Ro", Title = "the Burning Prince", Alignment = "Neutral", Summary = "God of fire and power; wizards often follow him." };
+        yield return new DeityDef { Id = DeityId.TheTribunal, Name = "The Tribunal", Title = "the Six Hammers", Alignment = "Neutral", Summary = "Gods of justice; barbarian shamans must follow the Tribunal." };
+        yield return new DeityDef { Id = DeityId.Tunare, Name = "Tunare", Title = "the Mother of All", Alignment = "Good", Summary = "Mother of the elves and patron of nature; Wood Elf druids and rangers serve her." };
+        yield return new DeityDef { Id = DeityId.Veeshan, Name = "Veeshan", Title = "the Wurmqueen", Alignment = "Neutral", Summary = "Mother of dragons; only a few bards may choose her." };
+    }
+
+    private static IEnumerable<RaceDef> BuildRaces()
+    {
+        // Base attributes: Project 1999 Wiki "Character Races" / Allakhazam race table.
+        // Class availability: Project 1999 Wiki classic race pages. Heights: docs/reference/race-heights.md.
+        yield return Race("Human", "hum", 75, 75, 75, 75, 75, 75, 75, 6.0f, 1.0f, "Freeport, Qeynos, Surefall Glade",
+            new[] { ClassId.Bard, ClassId.Cleric, ClassId.Druid, ClassId.Enchanter, ClassId.Magician, ClassId.Monk, ClassId.Necromancer, ClassId.Paladin, ClassId.Ranger, ClassId.Rogue, ClassId.ShadowKnight, ClassId.Warrior, ClassId.Wizard },
+            "Adaptable and numerous. Humans can become almost every class except Shaman and have balanced attributes.");
+        yield return Race("Barbarian", "bar", 103, 95, 82, 70, 70, 60, 55, 7.0f, 1.05f, "Halas",
+            new[] { ClassId.Rogue, ClassId.Shaman, ClassId.Warrior },
+            "Tall northern warriors from Halas. Strong and tough, with a 5% experience penalty.");
+        yield return Race("Erudite", "eru", 60, 70, 70, 70, 83, 107, 70, 6.0f, 1.0f, "Erudin, Paineel",
+            new[] { ClassId.Cleric, ClassId.Enchanter, ClassId.Magician, ClassId.Necromancer, ClassId.Paladin, ClassId.ShadowKnight, ClassId.Wizard },
+            "Scholarly people of Odus with high Intelligence and Wisdom but low Strength.");
+        yield return Race("Wood Elf", "elf", 65, 65, 95, 80, 80, 75, 75, 5.0f, 1.0f, "Kelethin (Greater Faydark)",
+            new[] { ClassId.Bard, ClassId.Druid, ClassId.Ranger, ClassId.Rogue, ClassId.Warrior },
+            "Agile forest folk of Kelethin. At 5 ft they are 1.80 m tall, the reference height for Camp Check characters.");
+        yield return Race("High Elf", "hie", 55, 65, 85, 70, 95, 92, 80, 6.0f, 1.0f, "Felwithe",
+            new[] { ClassId.Cleric, ClassId.Enchanter, ClassId.Magician, ClassId.Paladin, ClassId.Wizard },
+            "Noble elves of Felwithe with the highest Wisdom of the good races.");
+        yield return Race("Dark Elf", "def", 60, 65, 90, 75, 83, 99, 60, 5.0f, 1.0f, "Neriak",
+            new[] { ClassId.Cleric, ClassId.Enchanter, ClassId.Magician, ClassId.Necromancer, ClassId.Rogue, ClassId.ShadowKnight, ClassId.Warrior, ClassId.Wizard },
+            "The Teir'Dal of Neriak; agile, intelligent, and hated in good cities.");
+        yield return Race("Half Elf", "hef", 70, 70, 90, 85, 60, 75, 75, 5.5f, 1.0f, "Freeport, Qeynos, Kelethin, Surefall Glade",
+            new[] { ClassId.Bard, ClassId.Druid, ClassId.Paladin, ClassId.Ranger, ClassId.Rogue, ClassId.Warrior },
+            "The versatile children of two worlds; can be bards, rangers, paladins, druids, rogues, and warriors.");
+        yield return Race("Dwarf", "dwf", 90, 90, 70, 90, 83, 60, 45, 4.0f, 1.0f, "Kaladim",
+            new[] { ClassId.Cleric, ClassId.Paladin, ClassId.Rogue, ClassId.Warrior },
+            "Stout miners and smiths of Kaladim. Strong, tough, and resistant to magic and poison.");
+        yield return Race("Troll", "trl", 108, 109, 83, 75, 60, 52, 40, 8.0f, 1.2f, "Grobb",
+            new[] { ClassId.ShadowKnight, ClassId.Shaman, ClassId.Warrior },
+            "Huge dark trolls of Grobb with regeneration and a 20% experience penalty.");
+        yield return Race("Ogre", "ogr", 130, 122, 70, 70, 67, 60, 37, 9.0f, 1.15f, "Oggok",
+            new[] { ClassId.ShadowKnight, ClassId.Shaman, ClassId.Warrior },
+            "Massive, powerful ogres of Oggok. The tallest playable race at 9 ft (3.24 m).");
+        yield return Race("Halfling", "hfl", 70, 75, 95, 90, 80, 67, 50, 3.5f, 0.95f, "Rivervale",
+            new[] { ClassId.Cleric, ClassId.Druid, ClassId.Rogue, ClassId.Warrior },
+            "Small, quick folk of Rivervale with a 5% experience bonus.");
+        yield return Race("Gnome", "gnm", 60, 70, 85, 85, 67, 98, 60, 3.0f, 1.0f, "Ak'Anon",
+            new[] { ClassId.Cleric, ClassId.Enchanter, ClassId.Magician, ClassId.Necromancer, ClassId.Rogue, ClassId.Warrior, ClassId.Wizard },
+            "Clever tinkerers of Ak'Anon, the shortest playable race at 3 ft (1.08 m).");
+    }
+
+    private static RaceDef Race(string name, string code, int str, int sta, int agi, int dex, int wis, int intel, int cha,
+        float heightFeet, float xpMod, string cities, ClassId[] classes, string note)
+    {
+        RaceId id = Enum.Parse<RaceId>(name.Replace(" ", ""));
+        return new RaceDef
+        {
+            Id = id,
+            Name = name,
+            EqModelCode = code,
+            BaseStats = new Dictionary<StatId, int>
+            {
+                [StatId.Strength] = str,
+                [StatId.Stamina] = sta,
+                [StatId.Agility] = agi,
+                [StatId.Dexterity] = dex,
+                [StatId.Wisdom] = wis,
+                [StatId.Intelligence] = intel,
+                [StatId.Charisma] = cha,
+            },
+            PlayableClasses = classes,
+            FaceCount = DefaultFaceCount,
+            HeightFeet = heightFeet,
+            StartingCities = cities,
+            ExperienceMultiplier = xpMod,
+            Note = note,
+        };
+    }
+
+    private static IEnumerable<ClassDef> BuildClasses()
+    {
+        // Class attribute adjustments: Prima official EverQuest strategy guide class ability modifier table
+        // (matches Allakhazam and P99 starting stat tables for every classic race).
+        yield return Class(ClassId.Warrior, "WAR", "Tank", "Melee damage, taunt, and damage mitigation.",
+            Adjust(StatId.Strength, 10, StatId.Stamina, 10, StatId.Agility, 5),
+            classicBonus: 25, xp: 0.9f, manaStat: null, hybrid: false, baseHp: 30, hpPerLevel: 16,
+            primary: "Strength, Stamina, Agility");
+        yield return Class(ClassId.Cleric, "CLR", "Priest", "Healing, buffs, and undead-only offense.",
+            Adjust(StatId.Strength, 5, StatId.Stamina, 5, StatId.Wisdom, 10),
+            classicBonus: 30, xp: 1.0f, manaStat: StatId.Wisdom, hybrid: false, baseHp: 22, hpPerLevel: 10,
+            primary: "Wisdom, Stamina");
+        yield return Class(ClassId.Paladin, "PAL", "Tank", "Holy tank with heals, buffs, and undead spells.",
+            Adjust(StatId.Strength, 10, StatId.Stamina, 5, StatId.Wisdom, 5, StatId.Charisma, 10),
+            classicBonus: 20, xp: 1.4f, manaStat: StatId.Wisdom, hybrid: true, baseHp: 24, hpPerLevel: 12,
+            manaPerLevel: 8f, manaPerStat: 2f, primary: "Strength, Stamina, Wisdom, Charisma");
+        yield return Class(ClassId.Ranger, "RNG", "Hybrid", "Nature-themed hybrid with dual wield, tracking, and buffs.",
+            Adjust(StatId.Strength, 5, StatId.Stamina, 10, StatId.Agility, 10, StatId.Wisdom, 5),
+            classicBonus: 20, xp: 1.4f, manaStat: StatId.Wisdom, hybrid: true, baseHp: 22, hpPerLevel: 11,
+            manaPerLevel: 7f, manaPerStat: 2f, primary: "Strength, Stamina, Agility, Wisdom");
+        yield return Class(ClassId.ShadowKnight, "SHD", "Tank", "Dark hybrid tank with lifetaps, fear, and a skeleton pet.",
+            Adjust(StatId.Strength, 10, StatId.Stamina, 5, StatId.Intelligence, 10, StatId.Charisma, 5),
+            classicBonus: 20, xp: 1.4f, manaStat: StatId.Intelligence, hybrid: true, baseHp: 24, hpPerLevel: 12,
+            manaPerLevel: 8f, manaPerStat: 2f, primary: "Strength, Stamina, Intelligence, Charisma");
+        yield return Class(ClassId.Druid, "DRU", "Priest", "Nature heals, damage shields, roots, and travel buffs.",
+            Adjust(StatId.Stamina, 10, StatId.Wisdom, 10),
+            classicBonus: 30, xp: 1.0f, manaStat: StatId.Wisdom, hybrid: false, baseHp: 20, hpPerLevel: 10,
+            primary: "Wisdom, Stamina");
+        yield return Class(ClassId.Monk, "MNK", "Melee", "Unarmed and staff fighter with feign death and high avoidance.",
+            Adjust(StatId.Strength, 5, StatId.Stamina, 5, StatId.Agility, 10, StatId.Dexterity, 10),
+            classicBonus: 20, xp: 1.2f, manaStat: null, hybrid: false, baseHp: 24, hpPerLevel: 14,
+            primary: "Strength, Stamina, Agility, Dexterity");
+        yield return Class(ClassId.Bard, "BRD", "Melee", "Songs, instrument modifiers, and group utility; no mana pool.",
+            Adjust(StatId.Strength, 5, StatId.Dexterity, 10, StatId.Charisma, 10),
+            classicBonus: 25, xp: 1.4f, manaStat: null, hybrid: true, baseHp: 20, hpPerLevel: 9,
+            primary: "Dexterity, Charisma, Stamina");
+        yield return Class(ClassId.Rogue, "ROG", "Melee", "Backstab, stealth, lockpicking, and poisons.",
+            Adjust(StatId.Agility, 10, StatId.Dexterity, 10),
+            classicBonus: 30, xp: 0.905f, manaStat: null, hybrid: false, baseHp: 20, hpPerLevel: 9,
+            primary: "Strength, Agility, Dexterity");
+        yield return Class(ClassId.Shaman, "SHM", "Priest", "Buffs, slows, heals, poison/disease, and a spirit wolf pet.",
+            Adjust(StatId.Stamina, 5, StatId.Wisdom, 10, StatId.Charisma, 5),
+            classicBonus: 30, xp: 1.0f, manaStat: StatId.Wisdom, hybrid: false, baseHp: 22, hpPerLevel: 10,
+            primary: "Wisdom, Stamina, Charisma");
+        yield return Class(ClassId.Necromancer, "NEC", "Caster", "Damage over time, lifetaps, fear, and undead pets.",
+            Adjust(StatId.Dexterity, 10, StatId.Intelligence, 10),
+            classicBonus: 30, xp: 1.1f, manaStat: StatId.Intelligence, hybrid: false, baseHp: 18, hpPerLevel: 7,
+            primary: "Intelligence, Stamina, Dexterity");
+        yield return Class(ClassId.Wizard, "WIZ", "Caster", "Direct elemental damage, roots, and teleports.",
+            Adjust(StatId.Stamina, 10, StatId.Intelligence, 10),
+            classicBonus: 30, xp: 1.1f, manaStat: StatId.Intelligence, hybrid: false, baseHp: 18, hpPerLevel: 7,
+            primary: "Intelligence, Stamina");
+        yield return Class(ClassId.Magician, "MAG", "Caster", "Summoned elemental pets and fire/earth/water magic.",
+            Adjust(StatId.Stamina, 10, StatId.Intelligence, 10),
+            classicBonus: 30, xp: 1.1f, manaStat: StatId.Intelligence, hybrid: false, baseHp: 18, hpPerLevel: 7,
+            primary: "Intelligence, Stamina");
+        yield return Class(ClassId.Enchanter, "ENC", "Caster", "Mez, charm, haste, clarity, and illusions.",
+            Adjust(StatId.Intelligence, 10, StatId.Charisma, 10),
+            classicBonus: 30, xp: 1.1f, manaStat: StatId.Intelligence, hybrid: false, baseHp: 18, hpPerLevel: 7,
+            primary: "Intelligence, Charisma, Stamina");
+    }
+
+    private static IReadOnlyDictionary<StatId, int> Adjust(StatId s1, int a1)
+        => new Dictionary<StatId, int> { [s1] = a1 };
+
+    private static IReadOnlyDictionary<StatId, int> Adjust(StatId s1, int a1, StatId s2, int a2)
+        => new Dictionary<StatId, int> { [s1] = a1, [s2] = a2 };
+
+    private static IReadOnlyDictionary<StatId, int> Adjust(StatId s1, int a1, StatId s2, int a2, StatId s3, int a3)
+        => new Dictionary<StatId, int> { [s1] = a1, [s2] = a2, [s3] = a3 };
+
+    private static IReadOnlyDictionary<StatId, int> Adjust(StatId s1, int a1, StatId s2, int a2, StatId s3, int a3, StatId s4, int a4)
+        => new Dictionary<StatId, int> { [s1] = a1, [s2] = a2, [s3] = a3, [s4] = a4 };
+
+    private static ClassDef Class(ClassId id, string abbrev, string archetype, string role,
+        IReadOnlyDictionary<StatId, int> adjustments, int classicBonus, float xp, StatId? manaStat, bool hybrid,
+        int baseHp, int hpPerLevel, string primary, float manaPerLevel = 12f, float manaPerStat = 3f)
+        => new()
+        {
+            Id = id,
+            Name = id switch
+            {
+                ClassId.ShadowKnight => "Shadow Knight",
+                _ => id.ToString(),
+            },
+            Abbreviation = abbrev,
+            Archetype = archetype,
+            Role = role,
+            StatAdjustments = adjustments,
+            ClassicBonusPoints = classicBonus,
+            ExperienceMultiplier = xp,
+            ManaStat = manaStat,
+            IsHybrid = hybrid,
+            BaseHp = baseHp,
+            HpPerLevel = hpPerLevel,
+            ManaPerLevel = manaPerLevel,
+            ManaPerStat = manaPerStat,
+            PrimaryAttributes = primary,
+        };
+
+    private static Dictionary<(RaceId, ClassId), IReadOnlyList<DeityId>> BuildAllowedDeities()
+    {
+        var map = new Dictionary<(RaceId, ClassId), List<DeityId>>();
+        void Add(DeityId deity, RaceId race, params ClassId[] classes)
+        {
+            foreach (ClassId cls in classes)
+            {
+                var key = (race, cls);
+                if (!map.TryGetValue(key, out List<DeityId>? list))
+                {
+                    list = new List<DeityId>();
+                    map[key] = list;
+                }
+                if (!list.Contains(deity)) list.Add(deity);
+            }
+        }
+
+        // Compiled from the classic deity eligibility list (Altar of Gaming / Project 1999 Wiki), filtered to
+        // the 12 classic races and 14 classic classes. Later classes/races (Berserker, Beastlord, Froglok,
+        // Vah Shir, Drakkin, Iksar) and non-classic combos are intentionally excluded.
+        Add(DeityId.Agnostic, RaceId.Human, ClassId.Bard, ClassId.Enchanter, ClassId.Magician, ClassId.Monk, ClassId.Rogue, ClassId.Warrior, ClassId.Wizard);
+        Add(DeityId.Agnostic, RaceId.Barbarian, ClassId.Rogue, ClassId.Warrior);
+        Add(DeityId.Agnostic, RaceId.DarkElf, ClassId.Enchanter, ClassId.Magician, ClassId.Rogue, ClassId.Warrior, ClassId.Wizard);
+        Add(DeityId.Agnostic, RaceId.Dwarf, ClassId.Rogue, ClassId.Warrior);
+        Add(DeityId.Agnostic, RaceId.Erudite, ClassId.Enchanter, ClassId.Magician, ClassId.Wizard);
+        Add(DeityId.Agnostic, RaceId.Gnome, ClassId.Enchanter, ClassId.Magician, ClassId.Rogue, ClassId.Warrior, ClassId.Wizard);
+        Add(DeityId.Agnostic, RaceId.HalfElf, ClassId.Bard, ClassId.Rogue, ClassId.Warrior);
+        Add(DeityId.Agnostic, RaceId.Halfling, ClassId.Rogue, ClassId.Warrior);
+        Add(DeityId.Agnostic, RaceId.HighElf, ClassId.Enchanter, ClassId.Magician, ClassId.Wizard);
+        Add(DeityId.Agnostic, RaceId.Ogre, ClassId.Warrior);
+        Add(DeityId.Agnostic, RaceId.Troll, ClassId.Warrior);
+        Add(DeityId.Agnostic, RaceId.WoodElf, ClassId.Bard, ClassId.Rogue, ClassId.Warrior);
+
+        Add(DeityId.Bertoxxulous, RaceId.Gnome, ClassId.Cleric, ClassId.Enchanter, ClassId.Magician, ClassId.Necromancer, ClassId.Rogue, ClassId.Warrior, ClassId.Wizard);
+        Add(DeityId.Bertoxxulous, RaceId.HalfElf, ClassId.Rogue, ClassId.Warrior);
+        Add(DeityId.Bertoxxulous, RaceId.Human, ClassId.Cleric, ClassId.Enchanter, ClassId.Magician, ClassId.Necromancer, ClassId.Rogue, ClassId.ShadowKnight, ClassId.Warrior, ClassId.Wizard);
+
+        Add(DeityId.BrellSerilis, RaceId.Dwarf, ClassId.Cleric, ClassId.Paladin, ClassId.Rogue, ClassId.Warrior);
+        Add(DeityId.BrellSerilis, RaceId.Gnome, ClassId.Cleric, ClassId.Enchanter, ClassId.Magician, ClassId.Rogue, ClassId.Warrior, ClassId.Wizard);
+        Add(DeityId.BrellSerilis, RaceId.HalfElf, ClassId.Bard);
+        Add(DeityId.BrellSerilis, RaceId.Halfling, ClassId.Rogue, ClassId.Warrior);
+        Add(DeityId.BrellSerilis, RaceId.Human, ClassId.Bard);
+        Add(DeityId.BrellSerilis, RaceId.WoodElf, ClassId.Bard);
+
+        Add(DeityId.Bristlebane, RaceId.Barbarian, ClassId.Rogue);
+        Add(DeityId.Bristlebane, RaceId.DarkElf, ClassId.Rogue);
+        Add(DeityId.Bristlebane, RaceId.Dwarf, ClassId.Rogue);
+        Add(DeityId.Bristlebane, RaceId.Gnome, ClassId.Cleric, ClassId.Rogue);
+        Add(DeityId.Bristlebane, RaceId.HalfElf, ClassId.Bard, ClassId.Rogue);
+        Add(DeityId.Bristlebane, RaceId.Halfling, ClassId.Cleric, ClassId.Rogue);
+        Add(DeityId.Bristlebane, RaceId.Human, ClassId.Bard, ClassId.Rogue);
+        Add(DeityId.Bristlebane, RaceId.WoodElf, ClassId.Bard, ClassId.Rogue);
+
+        Add(DeityId.CazicThule, RaceId.Erudite, ClassId.Cleric, ClassId.Necromancer, ClassId.ShadowKnight);
+        Add(DeityId.CazicThule, RaceId.Ogre, ClassId.ShadowKnight, ClassId.Warrior);
+        Add(DeityId.CazicThule, RaceId.Troll, ClassId.ShadowKnight, ClassId.Shaman, ClassId.Warrior);
+
+        Add(DeityId.ErollisiMarr, RaceId.HalfElf, ClassId.Bard, ClassId.Paladin, ClassId.Rogue, ClassId.Warrior);
+        Add(DeityId.ErollisiMarr, RaceId.HighElf, ClassId.Enchanter, ClassId.Magician, ClassId.Wizard);
+        Add(DeityId.ErollisiMarr, RaceId.Human, ClassId.Bard, ClassId.Cleric, ClassId.Enchanter, ClassId.Magician, ClassId.Paladin, ClassId.Rogue, ClassId.Warrior, ClassId.Wizard);
+        Add(DeityId.ErollisiMarr, RaceId.WoodElf, ClassId.Bard);
+
+        Add(DeityId.Innoruuk, RaceId.DarkElf, ClassId.Cleric, ClassId.Enchanter, ClassId.Magician, ClassId.Necromancer, ClassId.Rogue, ClassId.ShadowKnight, ClassId.Warrior, ClassId.Wizard);
+        Add(DeityId.Innoruuk, RaceId.HalfElf, ClassId.Warrior);
+        Add(DeityId.Innoruuk, RaceId.Human, ClassId.Cleric, ClassId.Enchanter, ClassId.Magician, ClassId.Necromancer, ClassId.Rogue, ClassId.ShadowKnight, ClassId.Warrior, ClassId.Wizard);
+        Add(DeityId.Innoruuk, RaceId.Troll, ClassId.ShadowKnight, ClassId.Shaman, ClassId.Warrior);
+
+        Add(DeityId.Karana, RaceId.HalfElf, ClassId.Bard, ClassId.Druid, ClassId.Paladin, ClassId.Ranger, ClassId.Rogue, ClassId.Warrior);
+        Add(DeityId.Karana, RaceId.Halfling, ClassId.Druid);
+        Add(DeityId.Karana, RaceId.HighElf, ClassId.Enchanter, ClassId.Magician, ClassId.Wizard);
+        Add(DeityId.Karana, RaceId.Human, ClassId.Bard, ClassId.Cleric, ClassId.Druid, ClassId.Enchanter, ClassId.Magician, ClassId.Paladin, ClassId.Ranger, ClassId.Rogue, ClassId.Warrior, ClassId.Wizard);
+        Add(DeityId.Karana, RaceId.WoodElf, ClassId.Bard, ClassId.Rogue, ClassId.Warrior);
+
+        Add(DeityId.MithanielMarr, RaceId.HalfElf, ClassId.Bard, ClassId.Paladin, ClassId.Warrior);
+        Add(DeityId.MithanielMarr, RaceId.HighElf, ClassId.Enchanter, ClassId.Magician, ClassId.Wizard);
+        Add(DeityId.MithanielMarr, RaceId.Human, ClassId.Bard, ClassId.Cleric, ClassId.Enchanter, ClassId.Magician, ClassId.Paladin, ClassId.Warrior, ClassId.Wizard);
+        Add(DeityId.MithanielMarr, RaceId.WoodElf, ClassId.Bard);
+
+        Add(DeityId.Prexus, RaceId.Erudite, ClassId.Cleric, ClassId.Enchanter, ClassId.Magician, ClassId.Paladin, ClassId.Wizard);
+        Add(DeityId.Prexus, RaceId.HalfElf, ClassId.Bard, ClassId.Warrior);
+        Add(DeityId.Prexus, RaceId.Human, ClassId.Bard);
+        Add(DeityId.Prexus, RaceId.WoodElf, ClassId.Bard);
+
+        Add(DeityId.Quellious, RaceId.Erudite, ClassId.Cleric, ClassId.Enchanter, ClassId.Magician, ClassId.Paladin, ClassId.Wizard);
+        Add(DeityId.Quellious, RaceId.HalfElf, ClassId.Bard);
+        Add(DeityId.Quellious, RaceId.Human, ClassId.Bard, ClassId.Monk);
+        Add(DeityId.Quellious, RaceId.WoodElf, ClassId.Bard);
+
+        Add(DeityId.RallosZek, RaceId.Barbarian, ClassId.Warrior);
+        Add(DeityId.RallosZek, RaceId.DarkElf, ClassId.Warrior);
+        Add(DeityId.RallosZek, RaceId.Gnome, ClassId.Warrior);
+        Add(DeityId.RallosZek, RaceId.HalfElf, ClassId.Bard, ClassId.Warrior);
+        Add(DeityId.RallosZek, RaceId.Halfling, ClassId.Warrior);
+        Add(DeityId.RallosZek, RaceId.Human, ClassId.Bard, ClassId.Warrior);
+        Add(DeityId.RallosZek, RaceId.Ogre, ClassId.ShadowKnight, ClassId.Shaman, ClassId.Warrior);
+        Add(DeityId.RallosZek, RaceId.WoodElf, ClassId.Bard, ClassId.Warrior);
+
+        Add(DeityId.RodcetNife, RaceId.HalfElf, ClassId.Bard, ClassId.Paladin, ClassId.Rogue, ClassId.Warrior);
+        Add(DeityId.RodcetNife, RaceId.Human, ClassId.Bard, ClassId.Cleric, ClassId.Enchanter, ClassId.Magician, ClassId.Paladin, ClassId.Rogue, ClassId.Warrior, ClassId.Wizard);
+        Add(DeityId.RodcetNife, RaceId.WoodElf, ClassId.Bard);
+
+        Add(DeityId.SolusekRo, RaceId.DarkElf, ClassId.Wizard);
+        Add(DeityId.SolusekRo, RaceId.Erudite, ClassId.Wizard);
+        Add(DeityId.SolusekRo, RaceId.Gnome, ClassId.Wizard);
+        Add(DeityId.SolusekRo, RaceId.HalfElf, ClassId.Bard);
+        Add(DeityId.SolusekRo, RaceId.HighElf, ClassId.Wizard);
+        Add(DeityId.SolusekRo, RaceId.Human, ClassId.Bard, ClassId.Wizard);
+        Add(DeityId.SolusekRo, RaceId.WoodElf, ClassId.Bard);
+
+        Add(DeityId.TheTribunal, RaceId.Barbarian, ClassId.Rogue, ClassId.Shaman, ClassId.Warrior);
+        Add(DeityId.TheTribunal, RaceId.HalfElf, ClassId.Bard, ClassId.Warrior);
+        Add(DeityId.TheTribunal, RaceId.Human, ClassId.Bard);
+        Add(DeityId.TheTribunal, RaceId.WoodElf, ClassId.Bard);
+
+        Add(DeityId.Tunare, RaceId.HalfElf, ClassId.Bard, ClassId.Druid, ClassId.Paladin, ClassId.Ranger, ClassId.Rogue, ClassId.Warrior);
+        Add(DeityId.Tunare, RaceId.HighElf, ClassId.Cleric, ClassId.Enchanter, ClassId.Magician, ClassId.Paladin);
+        Add(DeityId.Tunare, RaceId.Human, ClassId.Bard, ClassId.Druid, ClassId.Ranger);
+        Add(DeityId.Tunare, RaceId.WoodElf, ClassId.Bard, ClassId.Druid, ClassId.Ranger, ClassId.Rogue, ClassId.Warrior);
+
+        Add(DeityId.Veeshan, RaceId.HalfElf, ClassId.Bard);
+        Add(DeityId.Veeshan, RaceId.Human, ClassId.Bard);
+        Add(DeityId.Veeshan, RaceId.WoodElf, ClassId.Bard);
+
+        // Keep only classic-valid race/class pairs, sorted by deity id for stable UI ordering.
+        var result = new Dictionary<(RaceId, ClassId), IReadOnlyList<DeityId>>();
+        foreach (RaceDef race in _races.Values)
+        {
+            foreach (ClassId cls in race.PlayableClasses)
+            {
+                IReadOnlyList<DeityId> deities = map.TryGetValue((race.Id, cls), out List<DeityId>? found)
+                    ? found.Distinct().OrderBy(d => d).ToArray()
+                    : Array.Empty<DeityId>();
+                result[(race.Id, cls)] = deities;
+            }
+        }
+        return result;
+    }
+}
+
+/// <summary>Classic character height rule shared by the converter, mobs, and player.</summary>
+public static class ClassicHeights
+{
+    /// <summary>0.36 m per EQ foot: Wood Elf (5 ft) = 1.80 m, Human (6 ft) = 2.16 m, Ogre (9 ft) = 3.24 m.</summary>
+    public const float MetersPerFoot = 0.36f;
+
+    public static float GetHeightMeters(RaceId race)
+        => ClassicCharacterData.GetRace(race).HeightFeet * MetersPerFoot;
+
+    public static float GetHeightFeet(RaceId race)
+        => ClassicCharacterData.GetRace(race).HeightFeet;
+}
+
+/// <summary>
+/// Classic EverQuest experience curve (Project 1999 Wiki "Experience"; Quarm.Guide experience treatise):
+/// total XP to complete level L = L^3 * classMod * raceMod * 1000 * hellMod(L).
+/// Level 1 ends at 1,000 XP for a baseline human cleric; level 50 ends at 175,000,000 XP.
+/// </summary>
+public static class ClassicLeveling
+{
+    public const int MaxLevel = 50;
+    public const int AutoGrantMaxLevel = 20;
+    public const long XpPerLevelCubeUnit = 1000;
+
+    public static float ClassMultiplier(ClassId cls)
+        => ClassicCharacterData.GetClass(cls).ExperienceMultiplier;
+
+    public static float RaceMultiplier(RaceId race)
+        => ClassicCharacterData.GetRace(race).ExperienceMultiplier;
+
+    /// <summary>Hell level modifiers from Project 1999: 30-34 1.1, 35-39 1.2, 40-44 1.3, 45-50 1.4.</summary>
+    public static float HellMultiplier(int level) => level switch
+    {
+        < 30 => 1.0f,
+        <= 34 => 1.1f,
+        <= 39 => 1.2f,
+        <= 44 => 1.3f,
+        _ => 1.4f,
+    };
+
+    /// <summary>Total cumulative XP at which a character finishes the given level.</summary>
+    public static long TotalXpAtEndOfLevel(RaceId race, ClassId cls, int level)
+    {
+        if (level <= 0) return 0;
+        decimal l = Math.Min(level, MaxLevel);
+        // Decimal keeps the classic multipliers exact (float 1.4 is 1.3999999...); Human Cleric 50 = 175,000,000.
+        decimal xp = l * l * l * (decimal)ClassMultiplier(cls) * (decimal)RaceMultiplier(race) * XpPerLevelCubeUnit * (decimal)HellMultiplier(level);
+        return (long)decimal.Round(xp, 0, MidpointRounding.AwayFromZero);
+    }
+
+    /// <summary>XP needed to move from the start of <paramref name="level"/> to the next level.</summary>
+    public static long XpForLevel(RaceId race, ClassId cls, int level)
+    {
+        if (level < 1 || level >= MaxLevel) return 0;
+        return TotalXpAtEndOfLevel(race, cls, level) - TotalXpAtEndOfLevel(race, cls, level - 1);
+    }
+
+    /// <summary>Cumulative XP at the start of <paramref name="level"/> (level 1 = 0).</summary>
+    public static long XpAtStartOfLevel(RaceId race, ClassId cls, int level)
+    {
+        if (level <= 1) return 0;
+        return TotalXpAtEndOfLevel(race, cls, Math.Min(level, MaxLevel) - 1);
+    }
+}
