@@ -17,6 +17,11 @@ public partial class MinimapCanvas : Control
     private Vector3 _cameraPosition;
     private Vector3 _cameraTarget;
     private float _cameraYaw;
+    private bool _hasPlayer;
+    private Vector3 _playerPosition;
+    private float _playerYaw;
+
+    public bool HasPlayerMarker => _hasPlayer;
 
     private static readonly Color FarMobColor = new(1.0f, 0.56f, 0.18f, 0.62f);
     private static readonly Color NearMobColor = new(1.0f, 0.86f, 0.36f, 1.0f);
@@ -50,6 +55,14 @@ public partial class MinimapCanvas : Control
         _cameraTarget = target;
     }
 
+    /// <summary>Switches the map arrow from the benchmark camera to the player's position and facing.</summary>
+    public void SetPlayer(Vector3 position, float yaw)
+    {
+        _hasPlayer = true;
+        _playerPosition = position;
+        _playerYaw = yaw;
+    }
+
     public override void _Draw()
     {
         var whole = new Rect2(Vector2.Zero, Size);
@@ -76,7 +89,21 @@ public partial class MinimapCanvas : Control
             }
         }
 
-        DrawCameraMarker(area);
+        if (_hasPlayer) DrawPlayerMarker(area);
+        else DrawCameraMarker(area);
+    }
+
+    private void DrawPlayerMarker(Rect2 area)
+    {
+        Vector2 p = WorldToMap(_playerPosition, area, clamp: true);
+        Vector2 dir = new(MathF.Sin(_playerYaw), MathF.Cos(_playerYaw));
+        if (dir.LengthSquared() < 0.001f) dir = Vector2.Down;
+        dir = dir.Normalized();
+        float length = _expanded ? 38f : 20f;
+        DrawLine(p, p + dir * length, new Color(0f, 0f, 0f, 0.7f), _expanded ? 8f : 6f, true);
+        DrawLine(p, p + dir * length, CameraLineColor, _expanded ? 4.5f : 3.5f, true);
+        DrawCircle(p, _expanded ? 10f : 7f, new Color(0.04f, 0.13f, 0.28f, 0.95f));
+        DrawCircle(p, _expanded ? 5.5f : 3.8f, new Color(0.76f, 0.91f, 1.0f, 1f));
     }
 
     private void DrawCameraMarker(Rect2 area)

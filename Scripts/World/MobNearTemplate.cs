@@ -3,6 +3,13 @@ using Godot;
 
 namespace CampCheck.World;
 
+public enum MobClipKind
+{
+    Idle,
+    Walk,
+    Run,
+}
+
 /// <summary>
 /// Loads the skinned near-mob scene. Godot's glTF importer is used once; the packed scene is cached under
 /// user://mob_near_cache so later loads skip glTF parsing. Duplicates share meshes, skeleton resources and
@@ -104,7 +111,7 @@ public sealed class NearMobTemplate
                 if (!allAnimations.Contains(name)) allAnimations.Add(name);
         }
         Animations = allAnimations.ToArray();
-        AnimationName = ChooseAnimation(Animations);
+        AnimationName = ChooseClip(Animations, MobClipKind.Idle);
         MeshInstanceCount = FindAll<MeshInstance3D>(Template).Count();
         SkeletonCount = FindAll<Skeleton3D>(Template).Count();
         MeasureRestBounds();
@@ -142,20 +149,77 @@ public sealed class NearMobTemplate
         }
     }
 
-    private static string? ChooseAnimation(IEnumerable<string> names)
+    // EQ animation clip priorities from the mod's EqModelRenderer: p01 idle, l01 walk, l02 run, etc.
+    private static readonly string[] IdleCodes = { "p01", "o01", "p08", "o02", "p02" };
+    private static readonly string[] IdleHints = { "idle", "stand", "wait", "breath", "loop" };
+    private static readonly string[] WalkCodes = { "l01", "l06", "l02", "l07", "l03", "l04" };
+    private static readonly string[] RunCodes = { "l02", "l01", "l03" };
+    private static readonly string[] WalkHints = { "walk", "move" };
+
+    public static string? PickClip(AnimationPlayer player, MobClipKind kind, out double length)
     {
-        var list = names.ToList();
+        length = 0;
+        string[] available = player.GetAnimationList();
+        if (available.Length == 0) return null;
+        string? chosen = ChooseClip(available, kind);
+        if (chosen == null) return null;
+        Animation? anim = player.GetAnimation(chosen);
+        length = anim?.Length ?? 0.0;
+        return chosen;
+    }
+
+    private static string? ChooseClip(IEnumerable<string> names, MobClipKind kind)
+    {
+        var list = names.Where(n => !string.IsNullOrWhiteSpace(n)).ToList();
         if (list.Count == 0) return null;
-        names = list;
-        string[] idleHints = { "idle", "stand", "wait", "breath", "loop" };
-        foreach (string hint in idleHints)
+        switch (kind)
+        {
+            case MobClipKind.Idle:
+            {
+                string? code = FirstCode(list, IdleCodes);
+                if (code != null) return code;
+                return FirstHint(list, IdleHints) ?? list[0];
+            }
+            case MobClipKind.Walk:
+                return PickWalk(list);
+            case MobClipKind.Run:
+                return FirstCode(list, RunCodes) ?? PickWalk(list);
+            default:
+                return list[0];
+        }
+    }
+
+    private static string? PickWalk(List<string> list)
+    {
+        string? code = FirstCode(list, WalkCodes);
+        if (code != null) return code;
+        foreach (string name in list)
+        {
+            if (name.Length < 2 || char.ToLowerInvariant(name[0]) != 'l' || !char.IsDigit(name[1])) continue;
+            string prefix = name[..2].ToLowerInvariant();
+            if (prefix is "l05" or "l08" or "l09") continue;
+            return name;
+        }
+        return FirstHint(list, WalkHints);
+    }
+
+    private static string? FirstCode(List<string> names, string[] codes)
+    {
+        foreach (string code in codes)
+            foreach (string name in names)
+                if (name.Equals(code, StringComparison.OrdinalIgnoreCase) ||
+                    name.StartsWith(code + "_", StringComparison.OrdinalIgnoreCase) ||
+                    name.StartsWith(code + " ", StringComparison.OrdinalIgnoreCase))
+                    return name;
+        return null;
+    }
+
+    private static string? FirstHint(List<string> names, string[] hints)
+    {
+        foreach (string hint in hints)
             foreach (string name in names)
                 if (name.Contains(hint, StringComparison.OrdinalIgnoreCase)) return name;
-        string[] moveHints = { "walk", "run", "move" };
-        foreach (string hint in moveHints)
-            foreach (string name in names)
-                if (name.Contains(hint, StringComparison.OrdinalIgnoreCase)) return name;
-        return list[0];
+        return null;
     }
 
     public static string? PickAnimationForPlayer(AnimationPlayer player, string? preferred, out double length)
@@ -165,7 +229,7 @@ public sealed class NearMobTemplate
         if (available.Length == 0) return null;
         string? chosen = null;
         if (!string.IsNullOrEmpty(preferred) && player.HasAnimation(preferred)) chosen = preferred;
-        else chosen = ChooseAnimation(available.ToList());
+        else chosen = ChooseClip(available, MobClipKind.Idle);
         if (chosen == null) return null;
         Animation? anim = player.GetAnimation(chosen);
         length = anim?.Length ?? 0.0;

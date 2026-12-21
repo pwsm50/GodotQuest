@@ -116,7 +116,7 @@ public partial class Hud : CanvasLayer
         _minimap.Configure(_mapTexture, _map, _simulation);
         box.AddChild(_minimap);
 
-        var footer = UiKit.Label("N ↑ top  •  M: world map  •  blue arrow: camera", 15, UiKit.Muted, false);
+        var footer = UiKit.Label(_benchmarkMode ? "N ↑ top  •  M: world map  •  blue arrow: camera" : "N ↑ top  •  M: world map  •  blue arrow: you", 15, UiKit.Muted, false);
         footer.HorizontalAlignment = HorizontalAlignment.Center;
         box.AddChild(footer);
 
@@ -169,11 +169,11 @@ public partial class Hud : CanvasLayer
     private void BuildInfoPanel()
     {
         var box = UiKit.VBox(4);
-        string title = _benchmarkMode ? "CAMP CHECK  —  PHASE 0 BENCHMARK SCENE" : "CAMP CHECK  —  GODOT 4.8 .NET  —  PHASE 0";
+        string title = _benchmarkMode ? "CAMP CHECK  —  PHASE 0 BENCHMARK SCENE" : "CAMP CHECK  —  PHASE 1  —  PLAYER IN ZONE";
         box.AddChild(UiKit.Label(title, 22, UiKit.Gold));
         string controls = _benchmarkMode
             ? "Fixed orbit camera  •  no input read during the run  •  report is written to benchmark.json"
-            : "WASD pan  •  Right-drag orbit  •  Wheel zoom  •  Shift boost  •  M world map";
+            : "WASD move  •  Space jump  •  Shift walk  •  Right-drag orbit  •  Wheel zoom  •  M world map";
         box.AddChild(UiKit.Label(controls, 18, UiKit.Text));
         _infoDetails = UiKit.Label("", 17, UiKit.Muted, false);
         box.AddChild(_infoDetails);
@@ -187,6 +187,18 @@ public partial class Hud : CanvasLayer
     private void BuildTargetFrame()
     {
         var box = UiKit.VBox(4);
+        if (!_benchmarkMode)
+        {
+            // No targeting system yet in the player slice; do not show a fake target.
+            box.AddChild(UiKit.Label("TARGET", 17, UiKit.Muted, false));
+            box.AddChild(UiKit.Label("No target", 24, UiKit.Muted, false));
+            box.AddChild(UiKit.Label("Targeting comes next", 16, UiKit.Muted, false));
+            var emptyPanel = UiKit.Panel(box);
+            _root.AddChild(emptyPanel);
+            UiKit.Place(emptyPanel, Control.LayoutPreset.BottomRight, -486, -150, -28, -28);
+            return;
+        }
+
         var top = UiKit.HBox(8);
         top.AddChild(UiKit.Label("TARGET", 17, UiKit.Muted, false));
         top.AddChild(UiKit.Spacer());
@@ -235,7 +247,8 @@ public partial class Hud : CanvasLayer
         _worldMapCanvas.Configure(_mapTexture, _map, _simulation);
         box.AddChild(_worldMapCanvas);
 
-        var legend = UiKit.Label("Blue arrow = camera   •   Gold squares = near skinned mobs   •   Orange squares = far MultiMesh mobs   •   North is up (+Z down)", 20, UiKit.Muted, false);
+        string arrowLegend = _benchmarkMode ? "Blue arrow = camera" : "Blue arrow = you";
+        var legend = UiKit.Label($"{arrowLegend}   •   Gold squares = near skinned mobs   •   Orange squares = far MultiMesh mobs   •   North is up (+Z down)", 20, UiKit.Muted, false);
         legend.HorizontalAlignment = HorizontalAlignment.Center;
         box.AddChild(legend);
     }
@@ -245,6 +258,13 @@ public partial class Hud : CanvasLayer
         Func<int, bool> nearCheck = mobManager.IsMobNear;
         _minimap.SetNearCheck(nearCheck);
         _worldMapCanvas.SetNearCheck(nearCheck);
+    }
+
+    /// <summary>Feeds the interactive player's marker to both map canvases (called every frame when playing).</summary>
+    public void SetPlayer(Vector3 position, float yaw)
+    {
+        _minimap.SetPlayer(position, yaw);
+        _worldMapCanvas.SetPlayer(position, yaw);
     }
 
     public void SetLoadSeconds(double seconds)

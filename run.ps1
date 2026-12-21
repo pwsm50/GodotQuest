@@ -166,7 +166,7 @@ function Invoke-SelfTest {
 }
 
 function Invoke-Game {
-    Write-Step "Starting interactive slice ($Mobs mobs). Close the game window to return."
+    Write-Step "Starting the game (player in zone, $Mobs ambient mobs). Close the game window to return."
     $a = @("--path", $root, "res://Scenes/Main.tscn", "--") + $common
     & $godotExe @a
     if ($LASTEXITCODE -ne 0) { Fail "Game exited with code $LASTEXITCODE" }

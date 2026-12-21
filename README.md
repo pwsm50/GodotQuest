@@ -1,12 +1,16 @@
-# Camp Check — Godot Phase 0 Slice
+# Camp Check — Godot Port (Phase 1: Player in Zone)
 
-Godot **4.8 .NET (C#)** implementation of the Phase 0 gate from `docs/godot-migration-proposal.md`:
+Godot **4.8 .NET (C#)** port of Camp Check. The Phase 0 performance gate passed on the real PC (`avgFps 311.58`, `low1Fps 90.03`, `loadSeconds 1.963` at 3440×1440 on an RTX 3070 Laptop with 500 mobs), so the project is now in Phase 1.
 
-- one baked EverQuest zone, streamed as cells with three LOD tiers
-- 300–500 animated mobs around the zone focus (default **500**)
-- basic HUD (player/target bars, live perf strip) and zone map + full-screen world map
-- target resolution **3440×1440**
-- go/no-go gate: **average FPS ≥ 60** and **load ≤ 5 s** on the real PC
+This slice adds the first playable piece on top of the Phase 0 world:
+
+- a third-person human avatar at the zone focus (same normalized model as near mobs)
+- **WASD** movement relative to the camera, **Space** jump, **Shift** walk, right-drag orbit, wheel zoom
+- capsule `CharacterBody3D` on the baked zone triangle collision, with step-up (lips up to 1.0 m) and fall rescue
+- follow camera that pulls in when terrain or walls block the view
+- minimap/world-map blue arrow showing the player's position and facing
+
+The Phase 0 benchmark scene is unchanged and still runs with `.\run.cmd` (camera-only, no player).
 
 No EverQuest assets are in this repository. Assets and caches stay local and disposable.
 
@@ -37,7 +41,7 @@ No arguments needed. `run.cmd` checks .NET 10, finds your Godot 4.8 .NET `.exe` 
 | Command | What it does |
 | --- | --- |
 | `.\run.cmd` | Benchmark (the gate): 3440×1440, 500 mobs, vsync off, shadows on, 20 s sample, then summary |
-| `.\run.cmd game` | Interactive slice (WASD pan, right-drag orbit, wheel zoom, Shift boost, M world map) |
+| `.\run.cmd game` | Play the Phase 1 slice (WASD move, Space jump, Shift walk, right-drag orbit, wheel zoom, M world map) |
 | `.\run.cmd all` | Headless self-test, then benchmark |
 | `.\run.cmd selftest` | Headless self-test only (no real FPS/load measurement) |
 | `.\run.cmd bake` | Re-run the zone converter only |
@@ -91,16 +95,16 @@ dotnet run --project tools/CampCheck.Converter -c Release -- --zone gfaydark --m
 - The converter rewrites `<cache>/<zone>/` from scratch, writes `zone.json`, `cells/cell_x_z.bin`, `collision.bin`, `map.bin`, `mob_far.bin`, `textures/<hash>.rgba`, and records the zone in `<cache>/last_zone.txt`.
 - Converter options: `--assets`, `--cache`, `--zone`, `--mob`, `--cell-size` (64), `--scale`, `--max-texture` (1024), `--list`, `--verbose`, `--help`.
 
-### Run the interactive slice
+### Play the interactive slice
 
 ```powershell
 & $godot --path . res://Scenes/Main.tscn
 # or simply: & $godot --path .
 ```
 
-Controls: **WASD** pan, **right-drag** orbit, **mouse wheel** zoom, **Shift** pan boost, **M** toggle the full-screen world map (**Esc** closes it).
+Controls: **WASD** move (relative to the camera), **Space** jump, **Shift** walk (slower), **right-drag** orbit the camera, **mouse wheel** zoom, **M** toggle the full-screen world map (**Esc** closes it).
 
-HUD: player health/mana/endurance frame (top-left), live FPS / mobs (near/far) / draw calls / primitives strip (top-center), zone minimap with live mob dots and camera arrow (top-right), zone + cache + load-time info (bottom-left), target health frame (bottom-right), and the world map overlay.
+HUD: player health/mana/endurance frame (top-left), live FPS / mobs (near/far) / draw calls / primitives strip (top-center), zone minimap with live mob dots and a blue player arrow (top-right), zone + cache + load-time info (bottom-left), an empty target frame (bottom-right; targeting is the next slice), and the world map overlay. In benchmark mode the minimap arrow stays on the benchmark camera.
 
 Other runtime options go after `--`, e.g. `& $godot --path . -- --mobs 400 --near 12 --zone gfaydark --help`.
 
@@ -110,7 +114,7 @@ Other runtime options go after `--`, e.g. `& $godot --path . -- --mobs 400 --nea
 & $godot --path . res://Scenes/Benchmark.tscn -- --mobs 500 --vsync off --shadows on
 ```
 
-The benchmark scene always runs the heavy scene. Defaults:
+The benchmark scene always runs the heavy scene without the player (it stays camera-only and deterministic). Defaults:
 
 - 3440×1440 **borderless windowed** (`--fullscreen` uses fullscreen instead), Forward+, MSAA/FXAA/TAA off
 - **vsync off**, shadows on, anisotropic 4×, 2048 directional shadow with 2 splits
@@ -145,7 +149,7 @@ Use the defaults above for an official result; keep the 20 s sample. VSync-on ru
 & $godot --headless --path . -- --self-test --mobs 500
 ```
 
-It loads the last baked zone (or pass `--zone`, `--cache`, `--assets`) and checks: cache format and metadata, cell count, LOD nodes and triangle totals, collision face count, map grid + uploaded map texture, texture decode count (0 fallbacks), mob count, far `MultiMesh` preallocation, near/far split, near `AnimationPlayer` playback, a deterministic 180-tick simulation comparison, live simulation ticking, HUD minimap/world-map toggle, and a few pumped frames through `session.Process`.
+It loads the last baked zone (or pass `--zone`, `--cache`, `--assets`) and checks: cache format and metadata, cell count, LOD nodes and triangle totals, collision face count, map grid + uploaded map texture, texture decode count (0 fallbacks), mob count, far `MultiMesh` preallocation, near/far split, near `AnimationPlayer` playback, a deterministic 180-tick simulation comparison, live simulation ticking, HUD minimap/world-map toggle, the player controller (spawn settles on collision, WASD run, jump/land, 0.30 m step-up, fall rescue, Shift walk, camera follow and map marker), and a few pumped frames through `session.Process`.
 
 It prints `SELF_TEST_OK checks=N` and exits `0`, or `SELF_TEST_FAILED` and exits `1`. It does **not** measure real FPS or load time.
 
@@ -174,14 +178,16 @@ dotnet run --project tools/CampCheck.Converter -c Release -- --assets "$env:TEMP
 **Runtime (`Scripts/`, `Scenes/`, `Shaders/`)** — Godot 4.8 .NET / C#.
 
 - **Load:** cache reads, texture decode and mesh building run on worker threads while the loading screen is visible; the near mob glTF is imported once with `GltfDocument` and its `PackedScene` is cached under `user://mob_near_cache` (delete that folder to force a re-import).
+- **Player (`Scripts/Player/PlayerController.cs`):** interactive sessions spawn a third-person human avatar at the zone focus using the same normalized near-mob template (1.8 m tall; clip priority follows the mod's EQ codes `p01` idle, `l01` walk, `l02` run, falling back to idle if the glTF has no movement clip). A capsule `CharacterBody3D` moves on the baked triangle collision at 5.6 m/s (2.2 m/s walking), jumps 1.2 m, steps up lips up to 1.0 m, falls with gravity, rescues to the last safe ground when it drops 25 m or leaves the zone bounds, and faces its movement direction. Movement is camera-relative; tests inject deterministic input.
 - **Zone:** each cell/tier is a static `MeshInstance3D` with visibility ranges 0–130 m, 130–360 m, 360–1800 m; sun with 2 shadow splits; `ConcavePolygonShape3D` collision.
 - **Mobs:** `MobSimulation` is a deterministic 30 Hz orbit simulation (seeded, golden-angle spiral in a 42 m field around focus, 500 mobs). The nearest `--near` (default 16) mobs within `--near-distance` (default 85 m) are individual skinned scenes with their own `Skeleton3D` + `AnimationPlayer` (engine skinning, idle clip looped). Near mobs are normalized to the same height in meters as the far LOD using the rest-pose bounds of the scene Godot actually imported. Every remaining mob is drawn by one `MultiMesh` using the far LOD mesh and `Shaders/mob_far.gdshader`, which animates bob, sway and lean from `INSTANCE_CUSTOM` phase + `TIME`. Near slots stay preallocated in the MultiMesh and are parked below the world, so no instance buffer is reallocated during play.
 - **HUD/map:** code-built Godot Controls (`UiKit`, `Hud`, `MinimapCanvas`); no theme or font assets required.
-- **Camera:** `CameraRig` — interactive orbit/pan or the fixed benchmark orbit.
+- **Camera:** `CameraRig` — interactive third-person follow (right-drag orbit, wheel zoom, physics ray keeps terrain/walls from blocking the view), the old free-pan fallback when no player is attached, or the fixed benchmark orbit.
 
 ```
 CampCheckGodot.csproj    project.godot    run.cmd    run.ps1    Scenes/{Main,Benchmark}.tscn    Shaders/mob_far.gdshader
 Scripts/App/             entry scenes, options, window setup
+Scripts/Player/          PlayerController (avatar, movement, step-up, fall rescue)
 Scripts/World/           WorldSession, ZoneCacheReader, ZoneRenderer, CameraRig, EnvironmentBuilder,
                          MobNearTemplate, MobManager, TextureFactory
 Scripts/UI/              Hud, MinimapCanvas, LoadingScreen, UiKit
@@ -194,18 +200,21 @@ tools/dev/               make_test_fixture.py (synthetic smoke-test data)
 
 ## Verification status and known limits
 
+Phase 0 gate (your Windows PC, `benchmark.json`): **passed** — 3440×1440, RTX 3070 Laptop, 500 mobs, `avgFps 311.58`, `low1Fps 90.03`, `loadSeconds 1.963 s`.
+
 Verified in the Linux cloud workspace (no GPU, no display, synthetic fixture only):
 
-- converter Release build (0 warnings) and fixture bake: 15,032 zone triangles, 16 cells, 3 LOD tiers (17,034 / 5,827 / 1,497 triangles), 12,800 collision triangles, 1024×1024 map, 1,944-triangle skinned mob with `Idle` and a 288-triangle far LOD, 3 textures decoded, 0 fallbacks
-- `CampCheckGodot.csproj` Debug build: 0 warnings, 0 errors
-- Godot 4.8 .NET headless import and headless interactive start: no errors
-- headless `--self-test` at 300 and 500 mobs: all checks pass (`SELF_TEST_OK checks=33`), 16 skinned near actors playing `Idle`, far `MultiMesh` with 500 preallocated instances, deterministic simulation
-- headless benchmark scene run: completes, writes JSON including the new diagnostic fields, prints `BENCHMARK_RESULT` (dummy renderer; **not** a valid FPS or load-time measurement; the 64×64 headless window intentionally fails the resolution gate)
-- `run.ps1` / `run.cmd` are Windows-only and could not be executed in the Linux cloud workspace; the PowerShell syntax was checked separately.
+- converter Release build (0 warnings) and fixture bake: 15,032 zone triangles, 16 cells, 3 LOD tiers, 12,800 collision triangles, 1024×1024 map, 1,944-triangle skinned mob with `Idle` and a 288-triangle far LOD, 3 textures, 0 fallbacks
+- `CampCheckGodot.csproj` Debug build: 0 warnings, 0 errors; Godot headless import succeeds
+- headless `--self-test` at 500 mobs: **52/52 checks pass** (`SELF_TEST_OK checks=52`), including the player: settles on zone collision at the map focus, runs 2.7 m in 0.5 s, jumps 1.14 m and lands, steps up a 0.30 m lip (+0.32 m, 2.2 m forward), fall rescue returns to the last safe ground, Shift walks at 2.2 m/s, camera follows, minimap/world-map show the player marker
+- headless benchmark scene run: completes and writes JSON (dummy renderer; **not** a valid FPS or load-time measurement; the 64×64 headless window intentionally fails the resolution gate) and does not create a player
+- headless interactive start: logs `CAMP_CHECK_PLAYER_READY` and `CAMP_CHECK_LOAD_OK ... player=on` with no errors
+- `run.ps1` / `run.cmd` are Windows-only; the edited `run.ps1` syntax was checked with PowerShell 7 separately
 
 **Not yet verified:**
 
-- real GPU FPS, frame pacing / 1% low, and load time on your Windows PC — run `.\run.cmd` locally; that result is the gate
-- the visual result of the winding fix, the near-mob height normalization and the moved benchmark camera on real EverQuest assets at 3440×1440 (compiled and headless-tested here, not viewed on a display)
-- conversion behavior on real EverQuest assets beyond the first `gfaydark` report; converter warnings and the new texture/fallback/zone-size fields show what was baked
-- the near-mob glTF must import through Godot's `GltfDocument` and contain at least one animation clip for skinned near mobs to play
+- real GPU visuals and feel of the player slice on your Windows PC — run `.\run.cmd game`; check the avatar height, walk/run animation switching on the real `hum` glTF, camera follow/collision, step-up on real Kelethin lips, and the player arrow on the minimap
+- the Phase 0 winding/height/camera fixes are confirmed by your benchmark numbers only (no screenshot)
+- player walk/run clips depend on the human glTF containing EQ movement clips (`l01`/`l02` etc.); the synthetic fixture only has `Idle`, so only idle playback was tested here
+- spawn is the zone focus (largest flat walkable area), not the exact Kelethin start from `start_zones.json`; zone lines, targeting, auto-attack, combat, stats/gear and save files are not in this slice yet
+- `gfaydark` `zoneHeightMeters` is 899 m in the last benchmark, which looks like a few outlier vertices in the bounds; the player uses the map/ground and fall rescue, not the raw AABB, but it is worth checking later

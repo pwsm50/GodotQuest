@@ -5,9 +5,10 @@ using Godot;
 namespace CampCheck.Diagnostics;
 
 /// <summary>
-/// Headless verification of everything in the Phase 0 runtime that does not need a GPU: cache load,
-/// mesh/LOD node construction, collision faces, map texture, mob split, animation playback, deterministic
-/// simulation and HUD/map toggles. It never claims real FPS or load-time numbers.
+/// Headless verification of everything that does not need a GPU: cache load, mesh/LOD node construction,
+/// collision faces, map texture, mob split, animation playback, deterministic simulation, HUD/map toggles,
+/// and the Phase 1 player controller (settle, move, jump, step-up, fall rescue, camera and map marker).
+/// It never claims real FPS or load-time numbers.
 /// </summary>
 public static class SelfTestRunner
 {
@@ -126,6 +127,120 @@ public static class SelfTestRunner
             session.Hud.ToggleWorldMap();
             bool mapClosed = session.Hud.WorldMapVisible;
             Check(!mapBefore && mapOpen && !mapClosed, "world map overlay toggles open and closed");
+
+            // Phase 1: player controller on the zone's triangle collision.
+            var player = session.Player;
+            Check(player != null, "interactive session creates a player controller");
+            if (player != null)
+            {
+                async Task WaitPhysics(int frames)
+                {
+                    for (int i = 0; i < frames; i++)
+                        await host.ToSignal(host.GetTree(), SceneTree.SignalName.PhysicsFrame);
+                }
+
+                Check(player is CharacterBody3D && player.CollisionLayer == 2 && player.CollisionMask == 1,
+                    "player is a CharacterBody3D on layer 2 colliding with the zone (layer 1)");
+                Check(player.VisualHeightMeters > 1.5f && player.VisualHeightMeters < 2.2f,
+                    $"player avatar height {player.VisualHeightMeters:0.00} m (model scale {player.ModelScale:0.0000})");
+                Check(player.AnimationPlayerCount > 0,
+                    $"player avatar has {player.AnimationPlayerCount} AnimationPlayer(s): idle '{player.IdleClip}', walk '{player.WalkClip}', run '{player.RunClip}'");
+                Check(session.CameraRig.IsFollowingPlayer, "third-person camera follows the player");
+
+                await WaitPhysics(24);
+                Check(player.IsGrounded, $"player settles on zone collision at ({player.GlobalPosition.X:0.0}, {player.GlobalPosition.Y:0.0}, {player.GlobalPosition.Z:0.0})");
+                Check(session.Map.Contains(player.GlobalPosition.X, player.GlobalPosition.Z), "player spawn is inside the zone map");
+                float groundError = MathF.Abs(player.GlobalPosition.Y - session.Map.SampleHeight(player.GlobalPosition.X, player.GlobalPosition.Z, player.GlobalPosition.Y));
+                Check(groundError < 1.5f, $"player spawn height matches the baked ground (error {groundError:0.00} m)");
+
+                await host.ToSignal(host.GetTree(), SceneTree.SignalName.ProcessFrame);
+                Vector3 camTarget = session.CameraRig.Target;
+                float trackError = new Vector2(camTarget.X - player.GlobalPosition.X, camTarget.Z - player.GlobalPosition.Z).Length();
+                float camDistance = session.CameraRig.Camera.GlobalPosition.DistanceTo(player.GlobalPosition + Vector3.Up * 1.55f);
+                Check(trackError < 0.25f && camDistance > 2f && camDistance < 12f,
+                    $"camera follows the player ({camDistance:0.0} m from pivot, track error {trackError:0.00} m)");
+
+                session.Process(1.0 / 60.0);
+                MinimapCanvas minimap = session.Hud.Minimap!;
+                MinimapCanvas worldMap = session.Hud.WorldMapCanvas!;
+                Check(minimap.HasPlayerMarker && worldMap.HasPlayerMarker, "minimap and world map show the player marker");
+
+                // Run forward (camera-relative) for 0.5 s.
+                Vector3 beforeMove = player.GlobalPosition;
+                player.SetTestInput(new Vector2(0f, 1f), jumpHeld: false, walk: false);
+                await WaitPhysics(30);
+                player.ClearTestInput();
+                float moved = new Vector2(player.GlobalPosition.X - beforeMove.X, player.GlobalPosition.Z - beforeMove.Z).Length();
+                Check(moved > 1.0f, $"player runs forward with input ({moved:0.00} m in 0.5 s)");
+                Check(player.GlobalPosition.Y > session.Map.MinHeight - 5f, "player stays on the zone floor after moving");
+                await WaitPhysics(8);
+                await host.ToSignal(host.GetTree(), SceneTree.SignalName.ProcessFrame);
+                float movedTargetError = new Vector2(session.CameraRig.Target.X - player.GlobalPosition.X, session.CameraRig.Target.Z - player.GlobalPosition.Z).Length();
+                Check(movedTargetError < 0.25f, $"camera target follows the player after moving ({movedTargetError:0.00} m error)");
+
+                // Jump.
+                float jumpStartY = player.GlobalPosition.Y;
+                float maxJumpY = jumpStartY;
+                player.SetTestInput(Vector2.Zero, jumpHeld: true, walk: false);
+                for (int i = 0; i < 4; i++)
+                {
+                    await host.ToSignal(host.GetTree(), SceneTree.SignalName.PhysicsFrame);
+                    maxJumpY = MathF.Max(maxJumpY, player.GlobalPosition.Y);
+                }
+                player.SetTestInput(Vector2.Zero, jumpHeld: false, walk: false);
+                for (int i = 0; i < 60; i++)
+                {
+                    await host.ToSignal(host.GetTree(), SceneTree.SignalName.PhysicsFrame);
+                    maxJumpY = MathF.Max(maxJumpY, player.GlobalPosition.Y);
+                }
+                player.ClearTestInput();
+                Check(maxJumpY - jumpStartY > 0.6f, $"player jumps ({maxJumpY - jumpStartY:0.00} m rise)");
+                Check(player.IsGrounded, "player lands after jumping");
+                await WaitPhysics(8);
+
+                // Step-up: put a temporary 0.30 m box lip ahead of the player (along camera forward).
+                Vector3 stepStart = player.GlobalPosition;
+                Vector3 forward = new(-MathF.Sin(session.CameraRig.Yaw), 0f, -MathF.Cos(session.CameraRig.Yaw));
+                const float stepRise = 0.30f;
+                const float boxHeight = 0.50f;
+                var stepBody = new StaticBody3D { Name = "SelfTestStep", CollisionLayer = 1, CollisionMask = 1 };
+                const float boxLength = 2.4f;
+                stepBody.AddChild(new CollisionShape3D { Shape = new BoxShape3D { Size = new Vector3(3.0f, boxHeight, boxLength) } });
+                // Align the box with the run direction so the capsule hits a flat face, not a corner.
+                // Near face is 0.75 m ahead; the box is long enough to stay on top for the whole run window.
+                stepBody.Rotation = new Vector3(0f, session.CameraRig.Yaw, 0f);
+                stepBody.Position = stepStart + forward * (0.75f + boxLength * 0.5f) + Vector3.Up * (stepRise - boxHeight * 0.5f);
+                session.WorldRoot.AddChild(stepBody);
+                await WaitPhysics(2);
+                Vector3 beforeStep = player.GlobalPosition;
+                player.SetTestInput(new Vector2(0f, 1f), jumpHeld: false, walk: false);
+                await WaitPhysics(20);
+                player.ClearTestInput();
+                float stepAdvance = new Vector2(player.GlobalPosition.X - beforeStep.X, player.GlobalPosition.Z - beforeStep.Z).Length();
+                float stepGain = player.GlobalPosition.Y - beforeStep.Y;
+                Check(stepGain > 0.15f && stepGain < 0.6f && stepAdvance > 0.7f,
+                    $"player steps up a 0.30 m lip (+{stepGain:0.00} m, {stepAdvance:0.00} m forward)");
+                stepBody.QueueFree();
+                await WaitPhysics(45);
+
+                // Fall rescue.
+                int rescuesBefore = player.FallRescueCount;
+                Vector3 safePos = player.LastSafePosition;
+                player.GlobalPosition -= Vector3.Up * 60f;
+                await WaitPhysics(3);
+                Check(player.FallRescueCount == rescuesBefore + 1, $"fall rescue triggers below the zone (count {player.FallRescueCount})");
+                Check(player.GlobalPosition.DistanceTo(safePos) < 3f, "fall rescue returns the player to the last safe ground");
+                await WaitPhysics(10);
+
+                // Shift walk is slower than running.
+                Vector3 walkStart = player.GlobalPosition;
+                player.SetTestInput(new Vector2(0f, 1f), jumpHeld: false, walk: true);
+                await WaitPhysics(30);
+                player.ClearTestInput();
+                float walked = new Vector2(player.GlobalPosition.X - walkStart.X, player.GlobalPosition.Z - walkStart.Z).Length();
+                Check(walked > 0.5f && walked < moved * 0.65f, $"Shift walks slower than running ({walked:0.00} m vs {moved:0.00} m in 0.5 s)");
+                await WaitPhysics(5);
+            }
 
             // Pump a few real process frames with the runtime's own per-frame code.
             for (int frame = 0; frame < 6; frame++)

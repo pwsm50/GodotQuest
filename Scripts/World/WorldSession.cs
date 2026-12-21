@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using System.Globalization;
+using CampCheck.Player;
 using CampCheck.Shared;
 using CampCheck.UI;
 using CampCheck.World;
@@ -24,6 +25,7 @@ public sealed class WorldSession
     public ZoneRenderer Zone { get; private set; } = null!;
     public CameraRig CameraRig { get; private set; } = null!;
     public MobManager Mobs { get; private set; } = null!;
+    public PlayerController? Player { get; private set; }
     public Hud Hud { get; private set; } = null!;
     public MobSimulation Simulation { get; private set; } = null!;
     public Node3D WorldRoot { get; private set; } = null!;
@@ -175,6 +177,18 @@ public sealed class WorldSession
         session.CameraRig = new CameraRig(map, focus, benchmarkMode);
         session.WorldRoot.AddChild(session.CameraRig);
 
+        // Interactive sessions get a third-person player at the zone focus (the first playable slice).
+        // Benchmark mode stays camera-only and deterministic.
+        if (!benchmarkMode)
+        {
+            float spawnY = map.SampleHeight(focus.X, focus.Z, focus.Y) + 0.6f;
+            var spawn = new Vector3(focus.X, spawnY, focus.Z);
+            float facingYaw = session.CameraRig.Yaw + MathF.PI;
+            session.Player = new PlayerController(meta, map, template, session.CameraRig, spawn, facingYaw);
+            session.WorldRoot.AddChild(session.Player);
+            session.CameraRig.Follow(session.Player);
+        }
+
         session.Simulation = new MobSimulation(opts.Mobs, new System.Numerics.Vector3(focus.X, 0f, focus.Z), focus.Y, map);
         session.Mobs = new MobManager(session.Simulation, opts, session.CameraRig, meta, farMesh, template);
         session.WorldRoot.AddChild(session.Mobs);
@@ -207,7 +221,8 @@ public sealed class WorldSession
                  $"load={session.LoadSeconds.ToString("0.000", CultureInfo.InvariantCulture)}s " +
                  $"loadWork={session.LoadWorkSeconds.ToString("0.000", CultureInfo.InvariantCulture)}s " +
                  $"cacheRead={cacheReadMs:0}ms meshBuild={meshBuildMs:0}ms nearMob={nearMobMs:0}ms " +
-                 $"textures={session.TextureCount} fallback={session.TextureFallbackCount} nearCache={session.NearMobFromSceneCache}");
+                 $"textures={session.TextureCount} fallback={session.TextureFallbackCount} nearCache={session.NearMobFromSceneCache} " +
+                 $"player={(session.Player != null ? "on" : "off")}");
         return session;
     }
 
@@ -226,7 +241,8 @@ public sealed class WorldSession
         CollisionShape.SetFaces(faces);
         CollisionFaceCount = faces.Length / 3;
 
-        var body = new StaticBody3D { Name = "ZoneCollision", CollisionLayer = 1, CollisionMask = 1 };
+        // Mask 3 also covers the player's layer 2, so collision works from both bodies' point of view.
+        var body = new StaticBody3D { Name = "ZoneCollision", CollisionLayer = 1, CollisionMask = 3 };
         var shapeNode = new CollisionShape3D { Name = "CollisionShape", Shape = CollisionShape };
         body.AddChild(shapeNode);
         WorldRoot.AddChild(body);
@@ -257,6 +273,7 @@ public sealed class WorldSession
         int draws = (int)Performance.GetMonitor(Performance.Monitor.RenderTotalDrawCallsInFrame);
         int primitives = (int)Performance.GetMonitor(Performance.Monitor.RenderTotalPrimitivesInFrame);
         double fps = Engine.GetFramesPerSecond();
+        if (Player != null) Hud.SetPlayer(Player.GlobalPosition, Player.FacingYaw);
         Hud.SetLive(fps, Mobs.NearCount, Mobs.FarCount, draws, primitives,
             CameraRig.Camera.GlobalPosition, CameraRig.Yaw, CameraRig.Target);
     }

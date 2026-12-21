@@ -75,7 +75,10 @@ public sealed class CmdLineOptions
     }
 
     public static string Usage => """
-Camp Check - Godot Phase 0 runtime options (put these after '--' on the Godot command line)
+Camp Check - Godot runtime options (put these after '--' on the Godot command line)
+
+Main.tscn starts the third-person player slice (WASD move, Space jump, Shift walk, right-drag orbit,
+wheel zoom, M world map). Benchmark.tscn runs the Phase 0 performance gate (camera-only, no player).
 
   --benchmark            Run the fixed benchmark after loading (Main scene).
   --self-test            Load the cache headlessly, tick the simulation, validate, then quit.

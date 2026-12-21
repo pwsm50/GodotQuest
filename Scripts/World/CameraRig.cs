@@ -1,25 +1,31 @@
+using CampCheck.Player;
 using CampCheck.Shared;
 using Godot;
 
 namespace CampCheck.World;
 
 /// <summary>
-/// Orbit/pan camera. Interactive mode: WASD pans, right-drag orbits, wheel zooms. Benchmark mode: a fixed,
-/// deterministic 360-degree orbit around the camp focus; no input is read.
+/// Benchmark mode: fixed deterministic 360-degree orbit. Interactive mode: third-person follow camera around
+/// the player (right-drag orbit, wheel zoom, a physics ray keeps terrain/walls from blocking the view), with
+/// the old free-pan behavior kept as a fallback when no player is attached.
 /// </summary>
 public partial class CameraRig : Node3D
 {
-    // Kept just outside the 42 m mob field so the whole camp is in view and nearby mobs do not fill the screen.
     public const float BenchmarkDistance = 60f;
     public const float BenchmarkElevation = 0.36f;
     public const float OrbitPeriodSeconds = 32f;
+    public const float FollowDistance = 7.5f;
+    public const float FollowMinDistance = 3.2f;
+    public const float FollowMaxDistance = 20f;
+    public const float FollowElevation = 0.28f;
 
     private readonly MapFileData _map;
     private readonly bool _benchmarkMode;
+    private PlayerController? _follow;
     private Vector3 _target;
     private float _yaw = 0.42f;
-    private float _elevation = BenchmarkElevation;
-    private float _distance = BenchmarkDistance;
+    private float _elevation = FollowElevation;
+    private float _distance = FollowDistance;
     private double _time;
     private bool _dragging;
 
@@ -27,12 +33,19 @@ public partial class CameraRig : Node3D
     public bool BenchmarkMode => _benchmarkMode;
     public Vector3 Target => _target;
     public float Yaw => _yaw;
+    public bool IsFollowingPlayer => _follow != null;
+    public float Distance => _distance;
 
     public CameraRig(MapFileData map, Vector3 focus, bool benchmarkMode)
     {
         Name = "CameraRig";
         _map = map;
         _benchmarkMode = benchmarkMode;
+        if (benchmarkMode)
+        {
+            _elevation = BenchmarkElevation;
+            _distance = BenchmarkDistance;
+        }
         _target = focus + new Vector3(0f, 1.35f, 0f);
         Camera = new Camera3D
         {
@@ -43,6 +56,18 @@ public partial class CameraRig : Node3D
             Current = true,
         };
         AddChild(Camera);
+        UpdateCamera();
+    }
+
+    /// <summary>Attach the interactive camera to the player and snap behind it.</summary>
+    public void Follow(PlayerController player)
+    {
+        if (_benchmarkMode) return;
+        _follow = player;
+        _distance = FollowDistance;
+        _elevation = FollowElevation;
+        _yaw = 0.42f;
+        _target = player.GlobalPosition + new Vector3(0f, PlayerController.PivotHeight, 0f);
         UpdateCamera();
     }
 
@@ -60,6 +85,18 @@ public partial class CameraRig : Node3D
             _yaw = 0.42f + (float)(_time * Math.Tau / OrbitPeriodSeconds);
             _elevation = BenchmarkElevation;
             _distance = BenchmarkDistance;
+            UpdateCamera();
+            return;
+        }
+
+        if (_follow != null && IsInstanceValid(_follow))
+        {
+            Vector3 p = _follow.GlobalPosition;
+            _target.X = p.X;
+            _target.Z = p.Z;
+            float wantY = p.Y + PlayerController.PivotHeight;
+            _target.Y = Mathf.Lerp(_target.Y, wantY, 1f - MathF.Exp(-14f * dt));
+            if (MathF.Abs(_target.Y - wantY) < 0.01f) _target.Y = wantY;
             UpdateCamera();
             return;
         }
@@ -98,28 +135,61 @@ public partial class CameraRig : Node3D
                 Input.MouseMode = _dragging ? Input.MouseModeEnum.Captured : Input.MouseModeEnum.Visible;
                 break;
             case InputEventMouseButton mb when mb.Pressed && mb.ButtonIndex == MouseButton.WheelUp:
-                _distance = Mathf.Clamp(_distance * 0.9f, 8f, 260f);
-                UpdateCamera();
+                Zoom(0.9f);
                 break;
             case InputEventMouseButton mb when mb.Pressed && mb.ButtonIndex == MouseButton.WheelDown:
-                _distance = Mathf.Clamp(_distance * 1.1f, 8f, 260f);
-                UpdateCamera();
+                Zoom(1.1f);
                 break;
             case InputEventMouseMotion motion when _dragging:
                 _yaw -= motion.Relative.X * 0.0035f;
-                _elevation = Mathf.Clamp(_elevation + motion.Relative.Y * 0.0035f, 0.06f, 1.35f);
+                float minElevation = _follow != null ? 0.04f : 0.06f;
+                float maxElevation = _follow != null ? 1.15f : 1.35f;
+                _elevation = Mathf.Clamp(_elevation + motion.Relative.Y * 0.0035f, minElevation, maxElevation);
                 UpdateCamera();
                 break;
         }
     }
 
+    private void Zoom(float factor)
+    {
+        float min = _follow != null ? FollowMinDistance : 8f;
+        float max = _follow != null ? FollowMaxDistance : 260f;
+        _distance = Mathf.Clamp(_distance * factor, min, max);
+        UpdateCamera();
+    }
+
     private void UpdateCamera()
     {
         float ce = MathF.Cos(_elevation);
-        Vector3 offset = new(MathF.Sin(_yaw) * ce, MathF.Sin(_elevation), MathF.Cos(_yaw) * ce);
-        Vector3 position = _target + offset * _distance;
+        Vector3 offsetDir = new(MathF.Sin(_yaw) * ce, MathF.Sin(_elevation), MathF.Cos(_yaw) * ce);
+        Vector3 pivot = _target;
+        Vector3 position = pivot + offsetDir * _distance;
+
+        if (_follow != null && IsInsideTree())
+        {
+            try
+            {
+                PhysicsDirectSpaceState3D space = GetWorld3D().DirectSpaceState;
+                PhysicsRayQueryParameters3D query = PhysicsRayQueryParameters3D.Create(pivot, position, 1);
+                query.Exclude = new Godot.Collections.Array<Rid> { _follow.GetRid() };
+                query.CollideWithAreas = false;
+                query.CollideWithBodies = true;
+                Godot.Collections.Dictionary hit = space.IntersectRay(query);
+                if (hit.Count > 0)
+                {
+                    Vector3 hitPosition = hit["position"].AsVector3();
+                    float allowed = MathF.Max(0.8f, pivot.DistanceTo(hitPosition) - 0.35f);
+                    position = pivot + offsetDir * MathF.Min(_distance, allowed);
+                }
+            }
+            catch (Exception)
+            {
+                // Physics space can be briefly unavailable during startup; the ground clamp below still applies.
+            }
+        }
+
         float ground = _map.SampleHeight(position.X, position.Z, _target.Y - 1.35f);
-        if (position.Y < ground + 1.0f) position.Y = ground + 1.0f;
+        if (position.Y < ground + 0.6f) position.Y = ground + 0.6f;
         Vector3 dir = _target - position;
         if (dir.LengthSquared() < 1e-6f) dir = Vector3.Forward;
         Camera.Position = position;

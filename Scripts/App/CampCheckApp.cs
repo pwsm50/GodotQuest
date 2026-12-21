@@ -44,10 +44,10 @@ public abstract partial class CampCheckApp : Node3D
         }
 
         WindowSetup.Apply(opts, benchmark);
-        GD.Print($"Camp Check Phase 0: mode={(benchmark ? "benchmark" : "interactive")}, mobs={opts.Mobs}, " +
+        GD.Print($"Camp Check: mode={(benchmark ? "benchmark" : "game")}, mobs={opts.Mobs}, " +
                  $"near={opts.NearLimit}, shadows={(opts.Shadows ? "on" : "off")}, vsync={(opts.Vsync ? "on" : "off")}");
 
-        _loading = new LoadingScreen(benchmark ? "PHASE 0 BENCHMARK" : "PHASE 0 SLICE");
+        _loading = new LoadingScreen(benchmark ? "PHASE 0 BENCHMARK" : "PLAYER IN ZONE");
         AddChild(_loading);
 
         if (opts.SelfTest)
