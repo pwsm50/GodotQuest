@@ -1,0 +1,216 @@
+param(
+    [Parameter(Position = 0)]
+    [ValidateSet("benchmark", "game", "selftest", "bake", "all")]
+    [string]$Mode = "benchmark",
+    [string]$Zone = "gfaydark",
+    [string]$Mob = "hum",
+    [int]$Mobs = 500,
+    [string]$Godot = "",
+    [string]$Cache = "",
+    [string]$Assets = "",
+    [switch]$Rebake,
+    [switch]$NoQuit
+)
+
+$ErrorActionPreference = "Stop"
+$root = $PSScriptRoot
+Set-Location -LiteralPath $root
+
+function Fail([string]$Message) {
+    Write-Host ""
+    Write-Host "ERROR: $Message" -ForegroundColor Red
+    exit 1
+}
+
+function Write-Step([string]$Message) {
+    Write-Host ""
+    Write-Host "== $Message" -ForegroundColor Cyan
+}
+
+function Resolve-ConsoleVariant([string]$exe) {
+    if ($exe -like "*_console.exe") { return $exe }
+    $dir = [System.IO.Path]::GetDirectoryName($exe)
+    $base = [System.IO.Path]::GetFileNameWithoutExtension($exe)
+    $console = Join-Path $dir ($base + "_console.exe")
+    if (Test-Path -LiteralPath $console -PathType Leaf) { return $console }
+    return $exe
+}
+
+function Find-Godot([string]$explicit) {
+    $candidates = New-Object System.Collections.Generic.List[string]
+    if (-not [string]::IsNullOrWhiteSpace($explicit)) { $candidates.Add($explicit) }
+    if (-not [string]::IsNullOrWhiteSpace($env:GODOT)) { $candidates.Add($env:GODOT) }
+    $cmd = Get-Command "godot" -ErrorAction SilentlyContinue
+    if ($cmd -and $cmd.Source) { $candidates.Add($cmd.Source) }
+
+    $cacheDir = Join-Path $env:LOCALAPPDATA "CampCheck"
+    $cacheFile = Join-Path $cacheDir "godot-path.txt"
+    if (Test-Path -LiteralPath $cacheFile -PathType Leaf) {
+        $saved = (Get-Content -LiteralPath $cacheFile -Raw).Trim()
+        if ($saved) { $candidates.Add($saved) }
+    }
+
+    foreach ($c in $candidates) {
+        if ($c -and (Test-Path -LiteralPath $c -PathType Leaf)) {
+            $resolved = (Resolve-Path -LiteralPath $c).Path
+            return (Resolve-ConsoleVariant $resolved)
+        }
+    }
+
+    $roots = @()
+    if ($env:USERPROFILE) {
+        $roots += (Join-Path $env:USERPROFILE "Downloads")
+        $roots += (Join-Path $env:USERPROFILE "Desktop")
+    }
+    $roots += "C:\Tools"
+    $roots += "C:\Godot"
+    if ($env:LOCALAPPDATA) { $roots += (Join-Path $env:LOCALAPPDATA "Programs") }
+    foreach ($r in $roots) {
+        if (-not (Test-Path -LiteralPath $r -PathType Container)) { continue }
+        $found = Get-ChildItem -LiteralPath $r -Recurse -Filter "Godot_v4.8*mono*win64*.exe" -ErrorAction SilentlyContinue |
+            Sort-Object FullName | Select-Object -First 1
+        if ($found) {
+            $path = Resolve-ConsoleVariant $found.FullName
+            try {
+                if (-not (Test-Path -LiteralPath $cacheDir -PathType Container)) {
+                    New-Item -ItemType Directory -Path $cacheDir -Force | Out-Null
+                }
+                Set-Content -LiteralPath $cacheFile -Value $path -Encoding ASCII
+            } catch { }
+            return $path
+        }
+    }
+    return $null
+}
+
+Write-Step "Checking tools"
+$dotnetCmd = Get-Command "dotnet" -ErrorAction SilentlyContinue
+if (-not $dotnetCmd) {
+    Fail ".NET SDK not found. Install the .NET 10 SDK from https://dotnet.microsoft.com/download/dotnet/10.0 or run: winget install --id Microsoft.DotNet.SDK.10 --exact"
+}
+$sdks = & dotnet --list-sdks 2>$null
+if ($LASTEXITCODE -ne 0 -or -not ($sdks | Where-Object { $_ -match '^\s*10\.' })) {
+    Fail "The .NET 10 SDK is required (found: $($sdks -join '; ')). Install it from https://dotnet.microsoft.com/download/dotnet/10.0 or run: winget install --id Microsoft.DotNet.SDK.10 --exact"
+}
+
+$godotExe = Find-Godot $Godot
+if (-not $godotExe) {
+    Fail "Godot 4.8 .NET was not found. Download Godot_v4.8-stable_mono_win64.zip from https://godotengine.org/download/archive/4.8-stable/ , unzip it, then run: .\run.cmd -Godot 'C:\path\to\Godot_v4.8-stable_mono_win64.exe'"
+}
+Write-Host "Godot: $godotExe"
+
+$convProj = Join-Path $root "tools\CampCheck.Converter\CampCheck.Converter.csproj"
+$gameProj = Join-Path $root "CampCheckGodot.csproj"
+if (-not (Test-Path -LiteralPath $convProj -PathType Leaf)) {
+    Fail "Converter project not found at $convProj. Pull the latest main branch first."
+}
+
+Write-Step "Building converter (Release)"
+& dotnet build $convProj -c Release --nologo -v:minimal
+if ($LASTEXITCODE -ne 0) { Fail "Converter build failed." }
+
+Write-Step "Building Godot project (Debug)"
+& dotnet build $gameProj -c Debug --nologo -v:minimal
+if ($LASTEXITCODE -ne 0) { Fail "Godot C# build failed." }
+
+if ([string]::IsNullOrWhiteSpace($Assets)) {
+    if (-not [string]::IsNullOrWhiteSpace($env:CAMPCHECK_EQ_ASSETS)) { $Assets = $env:CAMPCHECK_EQ_ASSETS }
+    else { $Assets = Join-Path $env:APPDATA "CampCheck\eq-assets" }
+}
+if ([string]::IsNullOrWhiteSpace($Cache)) {
+    if (-not [string]::IsNullOrWhiteSpace($env:CAMPCHECK_GODOT_CACHE)) { $Cache = $env:CAMPCHECK_GODOT_CACHE }
+    else { $Cache = Join-Path $env:APPDATA "CampCheck\godot-cache" }
+}
+$Assets = [System.IO.Path]::GetFullPath($Assets)
+$Cache = [System.IO.Path]::GetFullPath($Cache)
+
+$zoneJson = Join-Path (Join-Path $Cache $Zone) "zone.json"
+$needBake = $Rebake -or (-not (Test-Path -LiteralPath $zoneJson -PathType Leaf))
+if (-not $needBake) {
+    $builtAt = (Get-Item -LiteralPath $zoneJson).LastWriteTimeUtc
+    $stamps = @()
+    foreach ($d in @((Join-Path $root "tools\CampCheck.Converter"), (Join-Path $root "Shared"))) {
+        if (Test-Path -LiteralPath $d -PathType Container) {
+            $stamps += Get-ChildItem -LiteralPath $d -Recurse -File -ErrorAction SilentlyContinue |
+                Where-Object { $_.Extension -eq ".cs" -or $_.Extension -eq ".csproj" }
+        }
+    }
+    $manifest = Join-Path $Assets "manifest.json"
+    if (Test-Path -LiteralPath $manifest -PathType Leaf) { $stamps += Get-Item -LiteralPath $manifest }
+    $worldManifest = Join-Path (Join-Path $Assets "world") "world-manifest.json"
+    if (Test-Path -LiteralPath $worldManifest -PathType Leaf) { $stamps += Get-Item -LiteralPath $worldManifest }
+    $newest = $stamps | Sort-Object LastWriteTimeUtc -Descending | Select-Object -First 1
+    if ($newest -and $newest.LastWriteTimeUtc -gt $builtAt) {
+        $needBake = $true
+        Write-Host "Cache is older than $($newest.Name); re-baking."
+    }
+}
+
+$common = @("--zone", $Zone, "--mobs", "$Mobs", "--assets", $Assets, "--cache", $Cache)
+
+function Invoke-Bake {
+    Write-Step "Baking zone '$Zone' with mob '$Mob' (first run or stale cache only)"
+    $convArgs = @("run", "--project", $convProj, "-c", "Release", "--no-build", "--",
+        "--zone", $Zone, "--mob", $Mob, "--assets", $Assets, "--cache", $Cache)
+    & dotnet @convArgs
+    if ($LASTEXITCODE -ne 0) {
+        Fail "Zone bake failed. Check the converter output above and your local EQ assets at $Assets."
+    }
+}
+
+function Invoke-SelfTest {
+    Write-Step "Running headless self-test ($Mobs mobs)"
+    $a = @("--headless", "--path", $root, "--", "--self-test") + $common
+    & $godotExe @a
+    if ($LASTEXITCODE -ne 0) { Fail "Self-test failed with exit code $LASTEXITCODE" }
+}
+
+function Invoke-Game {
+    Write-Step "Starting interactive slice ($Mobs mobs). Close the game window to return."
+    $a = @("--path", $root, "res://Scenes/Main.tscn", "--") + $common
+    & $godotExe @a
+    if ($LASTEXITCODE -ne 0) { Fail "Game exited with code $LASTEXITCODE" }
+}
+
+function Invoke-Benchmark {
+    Write-Step "Running benchmark (3440x1440, vsync off, shadows on, $Mobs mobs)"
+    $report = Join-Path $Cache "benchmark.json"
+    if (Test-Path -LiteralPath $report -PathType Leaf) { Remove-Item -LiteralPath $report -Force -ErrorAction SilentlyContinue }
+    $a = @("--path", $root, "res://Scenes/Benchmark.tscn", "--") + $common + @("--vsync", "off", "--shadows", "on")
+    if ($NoQuit) { $a += "--no-quit" }
+    & $godotExe @a
+    if ($LASTEXITCODE -ne 0) { Fail "Benchmark exited with code $LASTEXITCODE" }
+
+    if (-not (Test-Path -LiteralPath $report -PathType Leaf)) {
+        Write-Host "WARNING: benchmark.json was not found at $report" -ForegroundColor Yellow
+        return
+    }
+    $r = Get-Content -LiteralPath $report -Raw | ConvertFrom-Json
+    Write-Host ""
+    if ($r.passed) { Write-Host "BENCHMARK PASSED" -ForegroundColor Green }
+    else { Write-Host "BENCHMARK FAILED (gate not met)" -ForegroundColor Red }
+    Write-Host ("  avg FPS:   {0:0.0}  (need >= {1})" -f [double]$r.avgFps, [double]$r.gateMinAvgFps)
+    Write-Host ("  1% low:    {0:0.0} FPS" -f [double]$r.low1Fps)
+    Write-Host ("  load:      {0:0.000} s  (need <= {1})" -f [double]$r.loadSeconds, [double]$r.gateMaxLoadSeconds)
+    Write-Host ("  window:    {0}x{1}  (need >= 3440x1440)" -f [int]$r.windowWidth, [int]$r.windowHeight)
+    Write-Host ("  GPU:       {0}" -f $r.gpuName)
+    Write-Host ("  draws:     {0:0} avg; primitives: {1:0} avg" -f [double]$r.avgDrawCalls, [double]$r.avgPrimitives)
+    Write-Host ("  zone:      {0} cells, {1:0}x{2:0} m, {3} materials, {4} textures (fallbacks {5})" -f [int]$r.zoneCells, [double]$r.zoneSizeXMeters, [double]$r.zoneSizeZMeters, [int]$r.zoneMaterials, [int]$r.textures, [int]$r.textureFallbacks)
+    Write-Host ("  mobs:      {0} (near {1:0} / far {2:0}); near height {3:0.00} m (template {4:0.000} x scale {5:0.0000}; far height {6:0.00} m)" -f [int]$r.mobCount, [double]$r.avgNearMobs, [double]$r.avgFarMobs, [double]$r.nearMobVisualHeightMeters, [double]$r.nearMobTemplateRestHeight, [double]$r.nearMobScale, [double]$r.mobHeightMeters)
+    Write-Host ("  report:    {0}" -f $report)
+}
+
+if ($needBake -or $Mode -eq "bake") { Invoke-Bake }
+if ($Mode -eq "bake") {
+    Write-Host ""
+    Write-Host "Bake complete." -ForegroundColor Green
+    exit 0
+}
+
+if ($Mode -eq "selftest") { Invoke-SelfTest }
+elseif ($Mode -eq "game") { Invoke-Game }
+elseif ($Mode -eq "benchmark") { Invoke-Benchmark }
+elseif ($Mode -eq "all") {
+    Invoke-SelfTest
+    Invoke-Benchmark
+}

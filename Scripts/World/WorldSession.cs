@@ -202,6 +202,7 @@ public sealed class WorldSession
         session.Hud.SetLoadSeconds(session.LoadSeconds);
         loading?.SetStatus("Ready", 1.0, $"Loaded in {session.LoadSeconds:0.00} s");
         GD.Print($"CAMP_CHECK_LOAD_OK zone={zoneCode} cells={session.Zone.CellCount} lodNodes={session.Zone.LodNodeCount} " +
+                 $"zoneSpan={meta.Bounds.MaxX - meta.Bounds.MinX:0}x{meta.Bounds.MaxZ - meta.Bounds.MinZ:0}m unitScale={meta.UnitScale:0.0000} " +
                  $"mobs={session.Mobs.TotalMobs} near={session.Mobs.NearCount} far={session.Mobs.FarCount} " +
                  $"load={session.LoadSeconds.ToString("0.000", CultureInfo.InvariantCulture)}s " +
                  $"loadWork={session.LoadWorkSeconds.ToString("0.000", CultureInfo.InvariantCulture)}s " +

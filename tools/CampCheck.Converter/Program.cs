@@ -123,6 +123,8 @@ internal static class Program
         Console.WriteLine();
         Console.WriteLine($"Baked '{zoneCode}' in {stopwatch.Elapsed.TotalSeconds:0.00} s  ({dirBytes / (1024.0 * 1024.0):0.0} MB cache)");
         Console.WriteLine($"  textures: {textures.DecodedCount} decoded, {textures.FallbackCount} fallback");
+        Console.WriteLine($"  materials: {meta.Materials.Count} zone + {meta.Mob.Materials.Count} mob; zone bounds " +
+            $"{meta.Bounds.MaxX - meta.Bounds.MinX:0} x {meta.Bounds.MaxZ - meta.Bounds.MinZ:0} m; mob height {meta.Mob.HeightMeters:0.00} m");
         Console.WriteLine($"  cache metadata: {CacheLayout.ZoneMetaPath(cacheRoot, zoneCode)}");
         Console.WriteLine($"  mob heights: raw {meta.Mob.MinYSourceUnits:0.00}..{meta.Mob.MaxYSourceUnits:0.00} -> {meta.Mob.HeightMeters:0.00} m");
         Console.WriteLine();

@@ -22,8 +22,8 @@ public partial class MobManager : Node3D
     private readonly NearMobTemplate _template;
     private readonly int _nearLimit;
     private readonly float _nearDistance;
-    private readonly float _unitScale;
-    private readonly float _modelYOffset;
+    private readonly float _nearScale;
+    private readonly float _nearYOffset;
     private readonly float[] _bobAmplitude;
     private readonly Dictionary<int, NearActor> _actors = new();
     private readonly List<(float DistSq, int Index)> _scratch = new();
@@ -42,6 +42,9 @@ public partial class MobManager : Node3D
     public int FarSurfaceCount => _multiMesh?.Mesh?.GetSurfaceCount() ?? 0;
     public bool HasMultiMesh => _multiMeshNode != null;
     public int NearSpawnTotal { get; private set; }
+    public float NearScale => _nearScale;
+    public float TemplateRestHeight => _template.RestHeight;
+    public float NearTargetHeightMeters { get; private set; }
     public int NearAnimationCount
     {
         get
@@ -70,9 +73,18 @@ public partial class MobManager : Node3D
         _template = template;
         _nearLimit = opts.NearLimit;
         _nearDistance = opts.NearDistance;
-        _unitScale = meta.UnitScale;
-        _modelYOffset = -_mobMeta.MinYSourceUnits * _unitScale;
         _bobAmplitude = new float[sim.Count];
+
+        // Normalize the near template from its imported rest-pose bounds to the same height the far LOD
+        // uses (converter height in meters). This keeps near and far mobs the same size even if Godot's
+        // glTF import applies node/skeleton transforms that differ from the bind-pose positions.
+        NearTargetHeightMeters = _mobMeta.HeightMeters > 0.05f ? _mobMeta.HeightMeters : 1.8f;
+        _nearScale = _template.RestHeight > 1e-3f ? NearTargetHeightMeters / _template.RestHeight : meta.UnitScale;
+        _nearYOffset = _template.RestHeight > 1e-3f
+            ? -_template.RestMinY * _nearScale
+            : -_mobMeta.MinYSourceUnits * meta.UnitScale;
+        GD.Print($"Camp Check: near mob '{_mobMeta.Code}' imported rest height {_template.RestHeight:0.000} -> near scale {_nearScale:0.0000} " +
+                 $"(target {NearTargetHeightMeters:0.00} m; zone unitScale {meta.UnitScale:0.0000}; far LOD height {_mobMeta.HeightMeters:0.00} m)");
 
         _multiMesh = new MultiMesh
         {
@@ -211,8 +223,8 @@ public partial class MobManager : Node3D
         var modelRoot = new Node3D
         {
             Name = "Model",
-            Scale = Vector3.One * _unitScale,
-            Position = new Vector3(0f, _modelYOffset, 0f),
+            Scale = Vector3.One * _nearScale,
+            Position = new Vector3(0f, _nearYOffset, 0f),
         };
         Node instance = _template.Template.Duplicate();
         modelRoot.AddChild(instance);

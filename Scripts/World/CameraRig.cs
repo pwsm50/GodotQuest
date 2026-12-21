@@ -9,7 +9,8 @@ namespace CampCheck.World;
 /// </summary>
 public partial class CameraRig : Node3D
 {
-    public const float BenchmarkDistance = 38f;
+    // Kept just outside the 42 m mob field so the whole camp is in view and nearby mobs do not fill the screen.
+    public const float BenchmarkDistance = 60f;
     public const float BenchmarkElevation = 0.36f;
     public const float OrbitPeriodSeconds = 32f;
 

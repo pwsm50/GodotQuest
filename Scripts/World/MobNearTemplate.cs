@@ -17,6 +17,9 @@ public sealed class NearMobTemplate
     public int MeshInstanceCount { get; private set; }
     public int SkeletonCount { get; private set; }
     public string SourcePath { get; private init; } = "";
+    /// <summary>Rest-pose bounds of the scene Godot actually imported, in template units.</summary>
+    public float RestHeight { get; private set; }
+    public float RestMinY { get; private set; }
 
     public static NearMobTemplate Load(MobMeta mob, string assetsRoot, Action<string> log)
     {
@@ -104,6 +107,7 @@ public sealed class NearMobTemplate
         AnimationName = ChooseAnimation(Animations);
         MeshInstanceCount = FindAll<MeshInstance3D>(Template).Count();
         SkeletonCount = FindAll<Skeleton3D>(Template).Count();
+        MeasureRestBounds();
 
         if (AnimationName != null)
         {
@@ -113,6 +117,28 @@ public sealed class NearMobTemplate
                 Animation? anim = player.GetAnimation(AnimationName);
                 if (anim != null) anim.LoopMode = Animation.LoopModeEnum.Linear;
             }
+        }
+    }
+
+    private void MeasureRestBounds()
+    {
+        Aabb? total = null;
+        void Walk(Node node, Transform3D parent)
+        {
+            Transform3D world = node is Node3D n3 ? parent * n3.Transform : parent;
+            if (node is MeshInstance3D mi && mi.Mesh != null)
+            {
+                Aabb local = mi.Mesh.GetAabb();
+                Aabb box = world * local;
+                total = total.HasValue ? total.Value.Merge(box) : box;
+            }
+            foreach (Node child in node.GetChildren()) Walk(child, world);
+        }
+        Walk(Template, Transform3D.Identity);
+        if (total.HasValue && total.Value.Size.Y > 1e-4f)
+        {
+            RestHeight = total.Value.Size.Y;
+            RestMinY = total.Value.Position.Y;
         }
     }
 

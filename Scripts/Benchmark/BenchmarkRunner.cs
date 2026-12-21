@@ -42,6 +42,17 @@ public sealed class BenchmarkResult
     public double AvgPrimitives { get; set; }
     public int NearAnimationPlayers { get; set; }
     public int NearSpawnTotal { get; set; }
+    public float UnitScale { get; set; }
+    public float ZoneSizeXMeters { get; set; }
+    public float ZoneSizeZMeters { get; set; }
+    public float ZoneHeightMeters { get; set; }
+    public int ZoneMaterials { get; set; }
+    public int Textures { get; set; }
+    public int TextureFallbacks { get; set; }
+    public float MobHeightMeters { get; set; }
+    public float NearMobTemplateRestHeight { get; set; }
+    public float NearMobScale { get; set; }
+    public float NearMobVisualHeightMeters { get; set; }
     public bool Passed { get; set; }
     public bool ResolutionMatched { get; set; }
     public double GateMinAvgFps { get; set; } = 60.0;
@@ -295,6 +306,17 @@ public partial class BenchmarkRunner : Node
             AvgPrimitives = _sumPrims / frames,
             NearAnimationPlayers = _session.Mobs.NearAnimationCount,
             NearSpawnTotal = _session.Mobs.NearSpawnTotal,
+            UnitScale = meta.UnitScale,
+            ZoneSizeXMeters = meta.Bounds.MaxX - meta.Bounds.MinX,
+            ZoneSizeZMeters = meta.Bounds.MaxZ - meta.Bounds.MinZ,
+            ZoneHeightMeters = meta.Bounds.MaxY - meta.Bounds.MinY,
+            ZoneMaterials = meta.Materials.Count,
+            Textures = _session.TextureCount,
+            TextureFallbacks = _session.TextureFallbackCount,
+            MobHeightMeters = meta.Mob.HeightMeters,
+            NearMobTemplateRestHeight = _session.Mobs.TemplateRestHeight,
+            NearMobScale = _session.Mobs.NearScale,
+            NearMobVisualHeightMeters = _session.Mobs.NearTargetHeightMeters,
             Passed = avgFps >= 60.0 && _session.LoadSeconds <= 5.0 && resolutionMatched,
             ResolutionMatched = resolutionMatched,
             ResolutionRequested = $"{WindowSetup.TargetWidth}x{WindowSetup.TargetHeight}",

@@ -90,7 +90,17 @@ public static class ZoneCacheReader
             Vector3[] vertices = MemoryMarshal.Cast<float, Vector3>(s.Positions.AsSpan()).ToArray();
             Vector3[] normals = MemoryMarshal.Cast<float, Vector3>(s.Normals.AsSpan()).ToArray();
             Vector2[] uvs = MemoryMarshal.Cast<float, Vector2>(s.Uvs.AsSpan()).ToArray();
-            int[] indices = s.Indices;
+            // Baked buffers keep glTF winding (counter-clockwise front faces). Godot's ArrayMesh expects
+            // clockwise front faces, so reverse each triangle here. Without this every single-sided zone
+            // surface is culled from outside and visible only from below or from inside buildings.
+            int[] sourceIndices = s.Indices;
+            int[] indices = new int[sourceIndices.Length];
+            for (int i = 0; i + 2 < sourceIndices.Length; i += 3)
+            {
+                indices[i] = sourceIndices[i];
+                indices[i + 1] = sourceIndices[i + 2];
+                indices[i + 2] = sourceIndices[i + 1];
+            }
 
             var arrays = new Godot.Collections.Array();
             arrays.Resize((int)Mesh.ArrayType.Max);

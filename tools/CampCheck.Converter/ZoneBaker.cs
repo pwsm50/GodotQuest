@@ -232,6 +232,17 @@ internal static class ZoneBaker
         stats.MaterialCount = meta.Materials.Count;
         log($"  zone: {sourceTriangles:N0} source triangles -> {stats.Cells} cells, " +
             $"LOD triangles {stats.Tier0Triangles:N0} / {stats.Tier1Triangles:N0} / {stats.Tier2Triangles:N0} (tiers 0/1/2)");
+        int opaqueMats = 0, cutoutMats = 0, blendMats = 0, missingTexMats = 0;
+        foreach (MaterialMeta m in meta.Materials)
+        {
+            if (m.AlphaMode == MaterialAlphaModes.Cutout) cutoutMats++;
+            else if (m.AlphaMode == MaterialAlphaModes.Blend) blendMats++;
+            else opaqueMats++;
+            if (string.IsNullOrWhiteSpace(m.TextureFile)) missingTexMats++;
+        }
+        log($"  zone bounds: {meta.Bounds.MaxX - meta.Bounds.MinX:0} x {meta.Bounds.MaxZ - meta.Bounds.MinZ:0} m, " +
+            $"height {meta.Bounds.MaxY - meta.Bounds.MinY:0} m; materials {meta.Materials.Count} " +
+            $"(opaque {opaqueMats}, cutout {cutoutMats}, blend {blendMats}, no-texture {missingTexMats})");
 
         float focusX = bounds.MinX + (bounds.MaxX - bounds.MinX) * 0.5f;
         float focusZ = bounds.MinZ + (bounds.MaxZ - bounds.MinZ) * 0.5f;
