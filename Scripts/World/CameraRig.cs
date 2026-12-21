@@ -26,8 +26,11 @@ public partial class CameraRig : Node3D
     private float _yaw = 0.42f;
     private float _elevation = FollowElevation;
     private float _distance = FollowDistance;
+    private const float MouseSensitivity = 0.0035f;
+
     private double _time;
     private bool _dragging;
+    private bool _leftDragging;
 
     public Camera3D Camera { get; }
     public bool BenchmarkMode => _benchmarkMode;
@@ -134,17 +137,24 @@ public partial class CameraRig : Node3D
                 _dragging = mb.Pressed;
                 Input.MouseMode = _dragging ? Input.MouseModeEnum.Captured : Input.MouseModeEnum.Visible;
                 break;
+            case InputEventMouseButton mb when mb.ButtonIndex == MouseButton.Left && _follow != null:
+                // Left-drag orbits only the camera; the character keeps its facing.
+                _leftDragging = mb.Pressed;
+                break;
             case InputEventMouseButton mb when mb.Pressed && mb.ButtonIndex == MouseButton.WheelUp:
                 Zoom(0.9f);
                 break;
             case InputEventMouseButton mb when mb.Pressed && mb.ButtonIndex == MouseButton.WheelDown:
                 Zoom(1.1f);
                 break;
-            case InputEventMouseMotion motion when _dragging:
-                _yaw -= motion.Relative.X * 0.0035f;
+            case InputEventMouseMotion motion when _dragging || _leftDragging:
+                float dx = motion.Relative.X * MouseSensitivity;
+                _yaw -= dx;
+                // Right-drag turns the character with the camera; left-drag turns only the camera.
+                if (_dragging) _follow?.AddFacingYaw(-dx);
                 float minElevation = _follow != null ? 0.04f : 0.06f;
                 float maxElevation = _follow != null ? 1.15f : 1.35f;
-                _elevation = Mathf.Clamp(_elevation + motion.Relative.Y * 0.0035f, minElevation, maxElevation);
+                _elevation = Mathf.Clamp(_elevation + motion.Relative.Y * MouseSensitivity, minElevation, maxElevation);
                 UpdateCamera();
                 break;
         }
@@ -188,8 +198,14 @@ public partial class CameraRig : Node3D
             }
         }
 
-        float ground = _map.SampleHeight(position.X, position.Z, _target.Y - 1.35f);
-        if (position.Y < ground + 0.6f) position.Y = ground + 0.6f;
+        // Only the free-pan (no player) camera uses the height grid as a floor. When following a player,
+        // the grid's highest surface can be a Kelethin platform or tree canopy above the camera, so clamping
+        // to it snapped the camera onto the platform top; the pivot-to-camera ray above handles terrain.
+        if (_follow == null)
+        {
+            float ground = _map.SampleHeight(position.X, position.Z, _target.Y - 1.35f);
+            if (position.Y < ground + 0.6f) position.Y = ground + 0.6f;
+        }
         Vector3 dir = _target - position;
         if (dir.LengthSquared() < 1e-6f) dir = Vector3.Forward;
         Camera.Position = position;

@@ -32,6 +32,9 @@ public partial class PlayerController : CharacterBody3D
     public const float ModelFacingOffsetYaw = -MathF.PI * 0.5f;
 
     public const float TurnAnimationSeconds = 0.22f;
+    public const float TurnRateRadiansPerSecond = 2.8f;
+    /// <summary>Fall animation only shows after dropping this far below the airborne apex (a 1.2 m jump stays in Jump).</summary>
+    public const float FallAnimationDropMeters = 2.0f;
 
     public static readonly float JumpSpeed = MathF.Sqrt(2f * Gravity * JumpHeightMeters);
 
@@ -74,6 +77,8 @@ public partial class PlayerController : CharacterBody3D
     private Vector2 _testMove;
     private bool _testJumpHeld;
     private bool _testWalk;
+    private bool _airborne;
+    private float _apexY;
 
     public float FacingYaw { get; private set; }
     public float VisualHeightMeters => _visualHeight;
@@ -261,11 +266,14 @@ public partial class PlayerController : CharacterBody3D
 
         Vector2 moveInput;
         bool jumpHeld, walk;
+        float turnInput = 0f;
+        bool legacyCameraRelative = false;
         if (_testInput)
         {
             moveInput = _testMove;
             jumpHeld = _testJumpHeld;
             walk = _testWalk;
+            legacyCameraRelative = true;
         }
         else if (!InputEnabled || _dead || _sitting)
         {
@@ -275,11 +283,18 @@ public partial class PlayerController : CharacterBody3D
         }
         else
         {
-            moveInput = Vector2.Zero;
-            if (Input.IsPhysicalKeyPressed(Key.W)) moveInput.Y += 1f;
-            if (Input.IsPhysicalKeyPressed(Key.S)) moveInput.Y -= 1f;
-            if (Input.IsPhysicalKeyPressed(Key.D)) moveInput.X += 1f;
-            if (Input.IsPhysicalKeyPressed(Key.A)) moveInput.X -= 1f;
+            bool ctrl = Input.IsPhysicalKeyPressed(Key.Ctrl);
+            float forwardInput = 0f;
+            if (Input.IsPhysicalKeyPressed(Key.W)) forwardInput += 1f;
+            if (Input.IsPhysicalKeyPressed(Key.S)) forwardInput -= 1f;
+            // Pressing and holding left + right mouse buttons moves forward.
+            if (Input.IsMouseButtonPressed(MouseButton.Left) && Input.IsMouseButtonPressed(MouseButton.Right)) forwardInput += 1f;
+            float ad = 0f;
+            if (Input.IsPhysicalKeyPressed(Key.D)) ad += 1f;
+            if (Input.IsPhysicalKeyPressed(Key.A)) ad -= 1f;
+            // A/D turn the character; Ctrl+A / Ctrl+D strafe.
+            turnInput = ctrl ? 0f : ad;
+            moveInput = new Vector2(ctrl ? ad : 0f, forwardInput);
             jumpHeld = Input.IsPhysicalKeyPressed(Key.Space);
             walk = Input.IsPhysicalKeyPressed(Key.Shift);
         }
@@ -287,12 +302,29 @@ public partial class PlayerController : CharacterBody3D
         {
             moveInput = Vector2.Zero;
             jumpHeld = false;
+            turnInput = 0f;
         }
 
-        // Camera-relative movement: W moves along the camera's horizontal forward direction.
-        Vector3 forward = new(-MathF.Sin(_camera.Yaw), 0f, -MathF.Cos(_camera.Yaw));
-        Vector3 right = new(MathF.Cos(_camera.Yaw), 0f, -MathF.Sin(_camera.Yaw));
-        Vector3 wishDir = forward * moveInput.Y + right * moveInput.X;
+        Vector3 wishDir;
+        if (legacyCameraRelative)
+        {
+            // Deterministic test input (strafe right, forward) is relative to the camera, as in earlier builds.
+            Vector3 camForward = new(-MathF.Sin(_camera.Yaw), 0f, -MathF.Cos(_camera.Yaw));
+            Vector3 camRight = new(MathF.Cos(_camera.Yaw), 0f, -MathF.Sin(_camera.Yaw));
+            wishDir = camForward * moveInput.Y + camRight * moveInput.X;
+        }
+        else
+        {
+            // Classic controls: W/S move along the character's facing; A/D turn; Ctrl+A/D strafe.
+            if (MathF.Abs(turnInput) > 0.01f)
+            {
+                FacingYaw += turnInput * TurnRateRadiansPerSecond * dt;
+                _modelRoot.Rotation = new Vector3(0f, FacingYaw + ModelFacingOffsetYaw, 0f);
+            }
+            Vector3 facingForward = new(-MathF.Sin(FacingYaw), 0f, -MathF.Cos(FacingYaw));
+            Vector3 facingRight = new(MathF.Cos(FacingYaw), 0f, -MathF.Sin(FacingYaw));
+            wishDir = facingForward * moveInput.Y + facingRight * moveInput.X;
+        }
         if (wishDir.LengthSquared() > 1f) wishDir = wishDir.Normalized();
         if (wishDir.LengthSquared() < 1e-6f) wishDir = Vector3.Zero;
 
@@ -305,10 +337,14 @@ public partial class PlayerController : CharacterBody3D
         if (grounded)
         {
             horizontalBefore = wishDir * speed;
-            if (wishDir.LengthSquared() > 1e-6f)
+            if (legacyCameraRelative && wishDir.LengthSquared() > 1e-6f)
             {
                 float targetYaw = Mathf.Atan2(wishDir.X, wishDir.Z);
                 FacingYaw = Mathf.LerpAngle(FacingYaw, targetYaw, 1f - MathF.Exp(-16f * dt));
+            }
+            else if (!legacyCameraRelative && MathF.Abs(turnInput) > 0.01f && wishDir.LengthSquared() < 1e-6f)
+            {
+                _turnAnimRemaining = TurnAnimationSeconds;
             }
             Velocity = new Vector3(horizontalBefore.X, Velocity.Y > 0f ? Velocity.Y : 0f, horizontalBefore.Z);
         }
@@ -318,7 +354,7 @@ public partial class PlayerController : CharacterBody3D
             if (wishDir.LengthSquared() > 1e-6f)
                 horizontal = horizontal.MoveToward(wishDir * speed, AirSteerAcceleration * dt);
             horizontalBefore = horizontal;
-            if (horizontal.LengthSquared() > 0.09f)
+            if (legacyCameraRelative && horizontal.LengthSquared() > 0.09f)
             {
                 float targetYaw = Mathf.Atan2(horizontal.X, horizontal.Z);
                 FacingYaw = Mathf.LerpAngle(FacingYaw, targetYaw, 1f - MathF.Exp(-10f * dt));
@@ -367,13 +403,29 @@ public partial class PlayerController : CharacterBody3D
 
         Vector3 actualDelta = GlobalPosition - before;
         float planarSpeed = new Vector2(actualDelta.X, actualDelta.Z).Length() / dt;
-        // Follow the real displacement (wall slides, step-ups) so the avatar never runs sideways/backwards.
-        if (planarSpeed > 0.35f && actualDelta.X * actualDelta.X + actualDelta.Z * actualDelta.Z > 1e-6f)
+        // Legacy camera-relative input follows the real displacement (wall slides, step-ups) so the test
+        // avatar never runs sideways. With player-driven facing (W/S/A/D/turn keys) facing stays as controlled.
+        if (legacyCameraRelative && planarSpeed > 0.35f && actualDelta.X * actualDelta.X + actualDelta.Z * actualDelta.Z > 1e-6f)
         {
             float actualYaw = Mathf.Atan2(actualDelta.X, actualDelta.Z);
             FacingYaw = Mathf.LerpAngle(FacingYaw, actualYaw, 1f - MathF.Exp(-22f * dt));
         }
         _modelRoot.Rotation = new Vector3(0f, FacingYaw + ModelFacingOffsetYaw, 0f);
+
+        // Track the airborne apex so short jumps never switch to the Fall animation.
+        if (IsOnFloor())
+        {
+            _airborne = false;
+        }
+        else
+        {
+            if (!_airborne)
+            {
+                _airborne = true;
+                _apexY = GlobalPosition.Y;
+            }
+            _apexY = MathF.Max(_apexY, GlobalPosition.Y);
+        }
 
         float yawDelta = YawDelta(yawBefore, FacingYaw);
         if (MathF.Abs(yawDelta) > 0.02f && planarSpeed < 0.3f)
@@ -472,8 +524,11 @@ public partial class PlayerController : CharacterBody3D
 
         if (!grounded)
         {
-            if (Velocity.Y > 0.8f && _clips.ContainsKey(AvatarAnimState.Jump)) return AvatarAnimState.Jump;
-            if (Velocity.Y < -1.5f && _clips.ContainsKey(AvatarAnimState.Fall)) return AvatarAnimState.Fall;
+            float drop = _apexY - GlobalPosition.Y;
+            if (drop > FallAnimationDropMeters && Velocity.Y < -0.5f && _clips.ContainsKey(AvatarAnimState.Fall))
+                return AvatarAnimState.Fall;
+            if (_clips.ContainsKey(AvatarAnimState.Jump)) return AvatarAnimState.Jump;
+            if (Velocity.Y < -1.5f && drop > FallAnimationDropMeters && _clips.ContainsKey(AvatarAnimState.Fall)) return AvatarAnimState.Fall;
             return AvatarAnimState.Idle;
         }
 
@@ -644,6 +699,14 @@ public partial class PlayerController : CharacterBody3D
     public void SetSitting(bool sitting) => _sitting = sitting;
     public void SetCrouching(bool crouching) => _crouching = crouching;
     public void SetCombat(bool inCombat) => _inCombat = inCombat;
+
+    /// <summary>Turn the character (and its model) by a yaw delta in radians; used when right-drag turns both camera and character.</summary>
+    public void AddFacingYaw(float deltaYaw)
+    {
+        if (_dead || !InputEnabled || MathF.Abs(deltaYaw) < 1e-6f) return;
+        FacingYaw += deltaYaw;
+        _modelRoot.Rotation = new Vector3(0f, FacingYaw + ModelFacingOffsetYaw, 0f);
+    }
 
     /// <summary>Turn the avatar toward a world direction and show the turn animation if standing still.</summary>
     public void FaceDirection(Vector3 worldDirection)

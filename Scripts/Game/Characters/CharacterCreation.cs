@@ -6,7 +6,7 @@ namespace CampCheck.Game.Characters;
 
 /// <summary>
 /// The choices made on the new-character screen. Classic EQ creation order: race, class, gender,
-/// face, name, deity, then attribute bonus points. This game uses the user's 2 bonus points.
+/// face, name, deity, then 20 attribute bonus points.
 /// </summary>
 public sealed class CharacterDraft
 {
@@ -45,11 +45,8 @@ public sealed class CharacterDraft
 /// <summary>Character creation rules: validation, available options, starting stats, and name rules.</summary>
 public static class CharacterCreationRules
 {
-    /// <summary>
-    /// The user explicitly asked for 2 points to assign at creation. Classic EverQuest gave 20-30
-    /// (per-class values are kept on ClassDef.ClassicBonusPoints); change this constant to use classic values.
-    /// </summary>
-    public const int BonusAttributePoints = 2;
+    /// <summary>Attribute bonus points every new character assigns at creation (classic values were 20-30).</summary>
+    public const int BonusAttributePoints = 20;
 
     public const int MinNameLength = 2;
     public const int MaxNameLength = 15;
@@ -168,8 +165,6 @@ public static class CharacterCreationRules
             FaceIndex = 0,
             Name = "Leafrunner",
         };
-        draft.SetBonus(StatId.Dexterity, 1);
-        draft.SetBonus(StatId.Stamina, 1);
         return draft;
     }
 

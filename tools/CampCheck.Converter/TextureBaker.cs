@@ -1,3 +1,4 @@
+using System;
 using System.Security.Cryptography;
 using System.Text;
 using CampCheck.Shared;
@@ -62,7 +63,7 @@ internal sealed class TextureBaker
         string decodeError = "";
         if (png != null && PngDecoder.TryDecode(png, _maxDimension, out var decoded, out decodeError) && decoded != null)
         {
-            int alphaMode = DetectAlphaMode(decoded.Rgba, material.AlphaMode);
+            int alphaMode = DetectAlphaMode(material, decoded.Rgba, material.AlphaMode);
             string fileName = $"textures/{sourceKey}.rgba";
             string fullPath = Path.Combine(_zoneDir, fileName.Replace('/', Path.DirectorySeparatorChar));
             Directory.CreateDirectory(Path.GetDirectoryName(fullPath)!);
@@ -88,8 +89,9 @@ internal sealed class TextureBaker
             Warnings.Add($"texture fallback for '{label}': {reason}");
             int alphaMode = material.AlphaMode switch
             {
-                "BLEND" => MaterialAlphaModes.Blend,
                 "MASK" => MaterialAlphaModes.Cutout,
+                "BLEND" when !IsFoliageMaterial(material) => MaterialAlphaModes.Blend,
+                "BLEND" => MaterialAlphaModes.Cutout,
                 _ => MaterialAlphaModes.Opaque,
             };
             result = new BakedTexture
@@ -126,10 +128,30 @@ internal sealed class TextureBaker
         return HashShort(identity);
     }
 
-    private static int DetectAlphaMode(byte[] rgba, string gltfAlphaMode)
+    private static readonly string[] FoliageKeywords =
     {
-        if (gltfAlphaMode == "BLEND") return MaterialAlphaModes.Blend;
+        "leaf", "leaves", "foliage", "branch", "twig", "tree", "canopy", "fern", "bush", "grass",
+        "palm", "frond", "vine", "ivy", "plant", "shrub", "needle", "moss", "flower", "blossom",
+    };
+
+    /// <summary>
+    /// Leaves and other foliage use alpha-tested cards. If the converter tagged them as blended, the
+    /// transparent cards sort against each other every frame at a distance and flicker non-stop.
+    /// Foliage materials are always Cutout (alpha scissor) and never Blend.
+    /// </summary>
+    private static bool IsFoliageMaterial(SourceMaterial material)
+    {
+        string haystack = (material.Name + " " + (material.TextureFullPath ?? "")).ToLowerInvariant();
+        foreach (string keyword in FoliageKeywords)
+            if (haystack.Contains(keyword, StringComparison.Ordinal)) return true;
+        return false;
+    }
+
+    private static int DetectAlphaMode(SourceMaterial material, byte[] rgba, string gltfAlphaMode)
+    {
+        bool foliage = IsFoliageMaterial(material);
         if (gltfAlphaMode == "MASK") return MaterialAlphaModes.Cutout;
+        if (gltfAlphaMode == "BLEND" && !foliage) return MaterialAlphaModes.Blend;
         bool anyTransparent = false, anyPartial = false;
         for (int i = 3; i < rgba.Length; i += 4)
         {
@@ -137,6 +159,8 @@ internal sealed class TextureBaker
             if (a < 16) anyTransparent = true;
             else if (a < 245) anyPartial = true;
         }
+        // Foliage cutouts: any non-opaque pixel (even soft edges) becomes a hard alpha-scissor cutout.
+        if (foliage) return anyPartial || anyTransparent ? MaterialAlphaModes.Cutout : MaterialAlphaModes.Opaque;
         if (anyPartial) return MaterialAlphaModes.Blend;
         if (anyTransparent) return MaterialAlphaModes.Cutout;
         return MaterialAlphaModes.Opaque;

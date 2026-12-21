@@ -35,7 +35,7 @@ Classic references:
 
 Classic UI look for the port: dark stone/parchment panels, thin gold or brass borders, small serif/condensed capitals, gold headings, pale cream body text, colored stat numbers (green for increases, red for decreases), and a slowly rotating 3D model lit on a neutral backdrop. Original creation had no body sliders: only race, gender, face texture, class, deity, name and stat points. Eight face textures per gender is the common classic count (see section 9).
 
-Suggested right-side order for the port: Name -> Gender -> Race -> Class (filtered by race) -> Face -> Deity (filtered by race/class) -> Attributes (2 points for this project) -> starting city / guild hall preview -> Create Character. Left side: rotating 3D preview + starting city and guild hall label.
+Suggested right-side order for the port: Name -> Gender -> Race -> Class (filtered by race) -> Face -> Deity (filtered by race/class) -> Attributes (20 points for this project) -> starting city / guild hall preview -> Create Character. Left side: rotating 3D preview + starting city and guild hall label.
 
 ## 3. The 12 classic playable races
 
@@ -164,7 +164,7 @@ Sources: https://wiki.project1999.com/Statistics , https://wiki.project1999.com/
 ## 9. Bonus attribute points, faces, names, gender
 
 - **Classic bonus points**: 30 for Cleric, Druid, Enchanter, Magician, Necromancer, Rogue, Shaman, Wizard; 25 for Bard and Warrior; 20 for Paladin, Ranger, Shadow Knight, Monk. A common rule is at most +25 in one stat. Sources: P99 race pages starting-stat "Bonus" column; https://talking-time.net/index.php?threads/absolutely-your-grandfathers-mmo-lets-play-classic-everquest.928/ (30 points, 25 max in one stat example).
-- **User's requested 2 points**: the user explicitly asked for "2 skill points into attributes". That is a project decision, not classic EQ. Implement it as a configurable constant (2 in the UI) and keep the classic per-class values in data so it can be switched later. Validation: exact total spent, non-negative, integer, no stat above base+bonus.
+- **User's requested 20 points**: the user explicitly asked for "2 skill points into attributes". That is a project decision, not classic EQ. Implement it as a configurable constant (2 in the UI) and keep the classic per-class values in data so it can be switched later. Validation: exact total spent, non-negative, integer, no stat above base+bonus.
 - **Gender**: male/female only in classic; no body sliders or height/weight choice.
 - **Faces**: classic-era models use face texture choices; 8 faces per gender is the common count (Shendare's client inventory lists Faces 00-07; a player account says "one of 8 faces per gender"). Some later/updated model options list 6; use 8 and note the uncertainty. Head/hair/beard textures existed in the client files, but creation UI mainly exposed face selection. Source: http://www.shendare.com/EQ/Emu/EQRI/RoF2_EQZones.htm and the talking-time account above.
 - **Names**: letters only, no spaces; classic server rules commonly required roughly 4-15 characters, first letter capital, unique, and not offensive. Validate length 4-15, ASCII letters, starts with a letter. Name uniqueness cannot be checked offline in single-player; reject reserved/generic NPC names if desired.
@@ -188,7 +188,7 @@ The mod's start data uses EQ `/loc` coordinates (X, Y, Z; heading in 512-per-tur
 
 1. Restrict race/class to the classic table above; do NOT use the generic all-pairs fallback from `start-zones.md` for unsupported combos.
 2. Base stats are racial (not 75 for everyone); add class adjustments from P99 race pages. Human is the only 75-across race.
-3. Classic bonus points are 20/25/30 by class, not 2. The user asked for 2 points; keep `BonusAttributePoints = 2` as a requested project override and store the classic values separately.
+3. Classic bonus points are 20/25/30 by class, not 2. The user asked for 20 points; use `BonusAttributePoints = 20` as the requested project override (none pre-spent) and store the classic values separately.
 4. Deities are race/class filtered; some combos have exactly one choice (Shaman, Dwarven Cleric/Paladin, High Elf Cleric/Paladin, etc.).
 5. Starting zone and guild hall should be resolved from race+class (valid combos only), with Kelethin's five guilds shown for Wood Elves. Raw EQ loc needs world mapping before spawning at exact guild doors.
-6. Creation layout: rotating 3D doll left, scrollable option column right, classic dark/gold styling, 8 face choices, 2 gender choices, validated name and stat spend, then create -> enter world.
+6. Creation layout: rotating 3D doll left, scrollable option column right, classic dark/gold styling, 10 face choices, 2 gender choices, validated name and stat spend, then create -> enter world.

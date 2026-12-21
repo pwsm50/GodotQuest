@@ -181,15 +181,19 @@ public sealed class RaceDef
 {
     public RaceId Id { get; init; }
     public string Name { get; init; } = "";
-    /// <summary>EQEmu / extractor race code used to find the race model in the local EQ asset index.</summary>
-    public string EqModelCode { get; init; } = "";
+    /// <summary>Two-letter EQ race prefix (hum -> "hu"). Male model code = prefix + "m", female = prefix + "f".</summary>
+    public string EqModelPrefix { get; init; } = "";
+    /// <summary>Male EQ extractor model code (for example hum, elm, gnm). Use <see cref="ModelCode"/> for a gender.</summary>
+    public string EqModelCode => EqModelPrefix + "m";
+    /// <summary>EQ extractor race code for the selected gender: hum/huf, bam/baf, elm/elf, gnm/gnf, ...</summary>
+    public string ModelCode(GenderId gender) => EqModelPrefix + (gender == GenderId.Female ? "f" : "m");
     /// <summary>Classic P99 race base attributes (before class adjustments; see docs in the research notes).</summary>
     public IReadOnlyDictionary<StatId, int> BaseStats { get; init; } = new Dictionary<StatId, int>();
     public IReadOnlyList<ClassId> PlayableClasses { get; init; } = Array.Empty<ClassId>();
     /// <summary>Union of deities allowed for at least one playable class of this race.</summary>
     public IReadOnlyList<DeityId> Deities { get; internal set; } = Array.Empty<DeityId>();
-    /// <summary>Classic client offered multiple face textures per race/gender; 8 is used here.</summary>
-    public int FaceCount { get; init; } = 8;
+    /// <summary>EQ head texture variants: faces 0..9 (10 faces per race/gender).</summary>
+    public int FaceCount { get; init; } = 10;
     public float HeightFeet { get; init; }
     /// <summary>0.36 m per EQ foot, the approved Camp Check character scale (Wood Elf = 1.80 m).</summary>
     public float HeightMeters => HeightFeet * ClassicHeights.MetersPerFoot;
@@ -208,7 +212,7 @@ public sealed class ClassDef
     public IReadOnlyDictionary<StatId, int> StatAdjustments { get; init; } = new Dictionary<StatId, int>();
     public IReadOnlyList<RaceId> PlayableRaces { get; internal set; } = Array.Empty<RaceId>();
     public IReadOnlyList<DeityId> Deities { get; internal set; } = Array.Empty<DeityId>();
-    /// <summary>Classic creation bonus points for reference (20-30). The user asked for 2 points in this game.</summary>
+    /// <summary>Classic creation bonus points for reference (20-30); this game uses 20 for every class.</summary>
     public int ClassicBonusPoints { get; init; } = 20;
     /// <summary>Classic EQ class experience multiplier (Warrior 0.9, Cleric 1.0, Paladin 1.4, ...).</summary>
     public float ExperienceMultiplier { get; init; } = 1f;
@@ -234,7 +238,7 @@ public static class ClassicCharacterData
     private static readonly Dictionary<DeityId, DeityDef> _deities;
     private static readonly Dictionary<(RaceId Race, ClassId Class), IReadOnlyList<DeityId>> _allowedDeities;
 
-    public const int DefaultFaceCount = 8;
+    public const int DefaultFaceCount = 10;
 
     static ClassicCharacterData()
     {
@@ -331,45 +335,45 @@ public static class ClassicCharacterData
     {
         // Base attributes: Project 1999 Wiki "Character Races" / Allakhazam race table.
         // Class availability: Project 1999 Wiki classic race pages. Heights: docs/reference/race-heights.md.
-        yield return Race("Human", "hum", 75, 75, 75, 75, 75, 75, 75, 6.0f, 1.0f, "Freeport, Qeynos, Surefall Glade",
+        yield return Race("Human", "hu", 75, 75, 75, 75, 75, 75, 75, 6.0f, 1.0f, "Freeport, Qeynos, Surefall Glade",
             new[] { ClassId.Bard, ClassId.Cleric, ClassId.Druid, ClassId.Enchanter, ClassId.Magician, ClassId.Monk, ClassId.Necromancer, ClassId.Paladin, ClassId.Ranger, ClassId.Rogue, ClassId.ShadowKnight, ClassId.Warrior, ClassId.Wizard },
             "Adaptable and numerous. Humans can become almost every class except Shaman and have balanced attributes.");
-        yield return Race("Barbarian", "bar", 103, 95, 82, 70, 70, 60, 55, 7.0f, 1.05f, "Halas",
+        yield return Race("Barbarian", "ba", 103, 95, 82, 70, 70, 60, 55, 7.0f, 1.05f, "Halas",
             new[] { ClassId.Rogue, ClassId.Shaman, ClassId.Warrior },
             "Tall northern warriors from Halas. Strong and tough, with a 5% experience penalty.");
-        yield return Race("Erudite", "eru", 60, 70, 70, 70, 83, 107, 70, 6.0f, 1.0f, "Erudin, Paineel",
+        yield return Race("Erudite", "er", 60, 70, 70, 70, 83, 107, 70, 6.0f, 1.0f, "Erudin, Paineel",
             new[] { ClassId.Cleric, ClassId.Enchanter, ClassId.Magician, ClassId.Necromancer, ClassId.Paladin, ClassId.ShadowKnight, ClassId.Wizard },
             "Scholarly people of Odus with high Intelligence and Wisdom but low Strength.");
-        yield return Race("Wood Elf", "elf", 65, 65, 95, 80, 80, 75, 75, 5.0f, 1.0f, "Kelethin (Greater Faydark)",
+        yield return Race("Wood Elf", "el", 65, 65, 95, 80, 80, 75, 75, 5.0f, 1.0f, "Kelethin (Greater Faydark)",
             new[] { ClassId.Bard, ClassId.Druid, ClassId.Ranger, ClassId.Rogue, ClassId.Warrior },
             "Agile forest folk of Kelethin. At 5 ft they are 1.80 m tall, the reference height for Camp Check characters.");
-        yield return Race("High Elf", "hie", 55, 65, 85, 70, 95, 92, 80, 6.0f, 1.0f, "Felwithe",
+        yield return Race("High Elf", "hi", 55, 65, 85, 70, 95, 92, 80, 6.0f, 1.0f, "Felwithe",
             new[] { ClassId.Cleric, ClassId.Enchanter, ClassId.Magician, ClassId.Paladin, ClassId.Wizard },
             "Noble elves of Felwithe with the highest Wisdom of the good races.");
-        yield return Race("Dark Elf", "def", 60, 65, 90, 75, 83, 99, 60, 5.0f, 1.0f, "Neriak",
+        yield return Race("Dark Elf", "da", 60, 65, 90, 75, 83, 99, 60, 5.0f, 1.0f, "Neriak",
             new[] { ClassId.Cleric, ClassId.Enchanter, ClassId.Magician, ClassId.Necromancer, ClassId.Rogue, ClassId.ShadowKnight, ClassId.Warrior, ClassId.Wizard },
             "The Teir'Dal of Neriak; agile, intelligent, and hated in good cities.");
-        yield return Race("Half Elf", "hef", 70, 70, 90, 85, 60, 75, 75, 5.5f, 1.0f, "Freeport, Qeynos, Kelethin, Surefall Glade",
+        yield return Race("Half Elf", "ha", 70, 70, 90, 85, 60, 75, 75, 5.5f, 1.0f, "Freeport, Qeynos, Kelethin, Surefall Glade",
             new[] { ClassId.Bard, ClassId.Druid, ClassId.Paladin, ClassId.Ranger, ClassId.Rogue, ClassId.Warrior },
             "The versatile children of two worlds; can be bards, rangers, paladins, druids, rogues, and warriors.");
-        yield return Race("Dwarf", "dwf", 90, 90, 70, 90, 83, 60, 45, 4.0f, 1.0f, "Kaladim",
+        yield return Race("Dwarf", "dw", 90, 90, 70, 90, 83, 60, 45, 4.0f, 1.0f, "Kaladim",
             new[] { ClassId.Cleric, ClassId.Paladin, ClassId.Rogue, ClassId.Warrior },
             "Stout miners and smiths of Kaladim. Strong, tough, and resistant to magic and poison.");
-        yield return Race("Troll", "trl", 108, 109, 83, 75, 60, 52, 40, 8.0f, 1.2f, "Grobb",
+        yield return Race("Troll", "tr", 108, 109, 83, 75, 60, 52, 40, 8.0f, 1.2f, "Grobb",
             new[] { ClassId.ShadowKnight, ClassId.Shaman, ClassId.Warrior },
             "Huge dark trolls of Grobb with regeneration and a 20% experience penalty.");
-        yield return Race("Ogre", "ogr", 130, 122, 70, 70, 67, 60, 37, 9.0f, 1.15f, "Oggok",
+        yield return Race("Ogre", "og", 130, 122, 70, 70, 67, 60, 37, 9.0f, 1.15f, "Oggok",
             new[] { ClassId.ShadowKnight, ClassId.Shaman, ClassId.Warrior },
             "Massive, powerful ogres of Oggok. The tallest playable race at 9 ft (3.24 m).");
-        yield return Race("Halfling", "hfl", 70, 75, 95, 90, 80, 67, 50, 3.5f, 0.95f, "Rivervale",
+        yield return Race("Halfling", "ho", 70, 75, 95, 90, 80, 67, 50, 3.5f, 0.95f, "Rivervale",
             new[] { ClassId.Cleric, ClassId.Druid, ClassId.Rogue, ClassId.Warrior },
             "Small, quick folk of Rivervale with a 5% experience bonus.");
-        yield return Race("Gnome", "gnm", 60, 70, 85, 85, 67, 98, 60, 3.0f, 1.0f, "Ak'Anon",
+        yield return Race("Gnome", "gn", 60, 70, 85, 85, 67, 98, 60, 3.0f, 1.0f, "Ak'Anon",
             new[] { ClassId.Cleric, ClassId.Enchanter, ClassId.Magician, ClassId.Necromancer, ClassId.Rogue, ClassId.Warrior, ClassId.Wizard },
             "Clever tinkerers of Ak'Anon, the shortest playable race at 3 ft (1.08 m).");
     }
 
-    private static RaceDef Race(string name, string code, int str, int sta, int agi, int dex, int wis, int intel, int cha,
+    private static RaceDef Race(string name, string prefix, int str, int sta, int agi, int dex, int wis, int intel, int cha,
         float heightFeet, float xpMod, string cities, ClassId[] classes, string note)
     {
         RaceId id = Enum.Parse<RaceId>(name.Replace(" ", ""));
@@ -377,7 +381,7 @@ public static class ClassicCharacterData
         {
             Id = id,
             Name = name,
-            EqModelCode = code,
+            EqModelPrefix = prefix,
             BaseStats = new Dictionary<StatId, int>
             {
                 [StatId.Strength] = str,

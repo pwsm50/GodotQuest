@@ -51,6 +51,14 @@ public abstract partial class CampCheckApp : Node3D
             return;
         }
 
+        if (opts.AssetAudit)
+        {
+            var result = CampCheck.Diagnostics.AssetAudit.Run(opts.Assets, opts.Cache, GD.Print);
+            _ = result.ExitCode;
+            GetTree().Quit(0);
+            return;
+        }
+
         WindowSetup.Apply(opts, benchmark);
         GD.Print($"Camp Check: mode={(benchmark ? "benchmark" : "game")}, mobs={opts.Mobs}, " +
                  $"near={opts.NearLimit}, shadows={(opts.Shadows ? "on" : "off")}, vsync={(opts.Vsync ? "on" : "off")}");

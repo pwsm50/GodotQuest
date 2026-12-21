@@ -11,6 +11,7 @@ public sealed class CmdLineOptions
     public bool NoQuit { get; set; }
     public bool SkipMenu { get; set; }
     public bool Help { get; set; }
+    public bool AssetAudit { get; set; }
     public bool Shadows { get; set; } = true;
     public bool Vsync { get; set; }
     public bool MobsSpecified { get; set; }
@@ -52,6 +53,7 @@ public sealed class CmdLineOptions
             {
                 case "benchmark": o.Benchmark = ParseOptionalBool(inlineValue, true, "--benchmark"); break;
                 case "self-test": o.SelfTest = ParseOptionalBool(inlineValue, true, "--self-test"); break;
+                case "asset-audit": o.AssetAudit = ParseOptionalBool(inlineValue, true, "--asset-audit"); break;
                 case "fullscreen": o.Fullscreen = ParseOptionalBool(inlineValue, true, "--fullscreen"); break;
                 case "no-quit": o.NoQuit = ParseOptionalBool(inlineValue, true, "--no-quit"); break;
                 case "skip-menu": o.SkipMenu = ParseOptionalBool(inlineValue, true, "--skip-menu"); break;
@@ -80,13 +82,15 @@ public sealed class CmdLineOptions
 Camp Check - Godot runtime options (put these after '--' on the Godot command line)
 
 Main.tscn starts at the classic main menu / character creation screen, then loads the chosen race/class
-guild hall. In game: WASD move, Space jump, Shift walk, right-drag orbit, wheel zoom. Tab / click target,
+guild hall. In game: W/S move, A/D turn, Ctrl+A/D strafe, Space jump, Shift walk, hold left+right mouse
+to move forward, right-drag turns camera + character, left-drag turns only the camera, wheel zoom. Tab / click target,
 Q or Enter auto-attack, H talk, 1-0/-/= abilities, C character sheet, J quest journal, M world map,
 K UI edit mode, X sit, Z crouch, Escape menu. Benchmark.tscn runs the Phase 0 performance gate
 (camera-only, no player).
 
   --benchmark            Run the fixed benchmark after loading (Main scene).
   --self-test            Load the cache headlessly, tick the simulation, validate, then quit.
+  --asset-audit          Audit the local EQ asset folder, write <cache>/asset-audit.txt, then quit.
   --skip-menu            Skip the main menu and start with a default Wood Elf Warrior (testing/quick start).
   --zone <code>          Converted zone code in the cache (default: last baked zone).
   --cache <dir>          Local cache root (default: CAMPCHECK_GODOT_CACHE or %APPDATA%\CampCheck\godot-cache).

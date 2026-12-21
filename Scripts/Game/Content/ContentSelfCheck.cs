@@ -187,7 +187,7 @@ public static class ContentSelfCheck
         if (gfay == null) return;
 
         // Roaming: an orc pawn roamer must move along its path.
-        var rt = new ContentRuntime(gfay, 0f, 0f, (x, z) => 0f);
+        var rt = new ContentRuntime(gfay, 0f, 0f, (x, z, hint) => 0f);
         SpawnedNpc? pawn = rt.FindNpc("mob_gfay_orc_pawn");
         if (pawn == null) errors.Add("gfaydark orc pawn spawn missing");
         else

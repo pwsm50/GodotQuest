@@ -18,6 +18,20 @@ public sealed class EqMobRef
     public string Name { get; set; } = "";
     public string FileFull { get; set; } = "";
     public string SourceKind { get; set; } = "mob";
+    /// <summary>Optional texture names from the manifest entry ("textures" list for races).</summary>
+    public List<string> Textures { get; set; } = new();
+    /// <summary>Optional animation clip names from the manifest entry.</summary>
+    public List<string> Animations { get; set; } = new();
+}
+
+/// <summary>One held-item / weapon model from manifest.equipment (for example it1, it10649).</summary>
+public sealed class EqEquipmentRef
+{
+    public string Code { get; set; } = "";
+    public string Name { get; set; } = "";
+    public string FileFull { get; set; } = "";
+    public string Archive { get; set; } = "";
+    public List<string> Animations { get; set; } = new();
 }
 
 public sealed class EqRaceModel
@@ -33,6 +47,8 @@ public sealed class EqAssetsIndex
     public SortedDictionary<string, EqZoneRef> Zones { get; } = new(StringComparer.OrdinalIgnoreCase);
     public SortedDictionary<string, EqMobRef> Mobs { get; } = new(StringComparer.OrdinalIgnoreCase);
     public Dictionary<string, EqMobRef> Races { get; } = new(StringComparer.OrdinalIgnoreCase);
+    /// <summary>manifest.equipment: weapon/shield/held item glTF models keyed by clean code (it1, it3, ...).</summary>
+    public Dictionary<string, EqEquipmentRef> Equipment { get; } = new(StringComparer.OrdinalIgnoreCase);
 
     public static string ResolveAssetsRoot(string? overridePath = null)
     {
@@ -92,32 +108,40 @@ public sealed class EqAssetsIndex
             foreach (var race in races.EnumerateObject())
             {
                 string code = CleanKey(race.Name);
+                string baseCode = code.Contains('.') ? code[..code.IndexOf('.')] : code;
                 if (race.Value.ValueKind != JsonValueKind.Object) continue;
                 string name = GetString(race.Value, "name") ?? code;
                 string modelFile = "";
+                string modelCode = "";
                 if (race.Value.TryGetProperty("models", out var models) && models.ValueKind == JsonValueKind.Array)
                 {
                     foreach (var model in models.EnumerateArray())
                     {
-                        string? file = GetString(model, "file");
+                        string? file = model.ValueKind == JsonValueKind.String ? model.GetString() : GetString(model, "file");
                         if (string.IsNullOrWhiteSpace(file)) continue;
                         string baseName = Path.GetFileNameWithoutExtension(file.Replace('\\', '/')).ToLowerInvariant();
-                        if (baseName == code || baseName.EndsWith("_" + code, StringComparison.Ordinal))
+                        if (baseName == code || baseName == baseCode || baseName.EndsWith("_" + baseCode, StringComparison.Ordinal))
                         {
                             modelFile = file;
+                            modelCode = baseName;
                             break;
                         }
-                        if (modelFile.Length == 0) modelFile = file;
+                        if (modelFile.Length == 0) { modelFile = file; modelCode = baseName; }
                     }
                 }
                 if (modelFile.Length == 0) continue;
-                index.Races[code] = new EqMobRef
+                var raceRef = new EqMobRef
                 {
-                    Code = code,
+                    Code = baseCode,
                     Name = name,
                     FileFull = ResolveRelative(assetsRoot, modelFile),
                     SourceKind = "race",
+                    Textures = EqAssetPaths.ParseTextureList(race.Value),
+                    Animations = EqAssetPaths.ParseTextureList(race.Value, "animations"),
                 };
+                index.Races[code] = raceRef;
+                if (!index.Races.ContainsKey(baseCode)) index.Races[baseCode] = raceRef;
+                if (modelCode.Length > 0 && !index.Races.ContainsKey(modelCode)) index.Races[modelCode] = raceRef;
             }
         }
 
@@ -166,17 +190,73 @@ public sealed class EqAssetsIndex
                 string code = CleanKey(mob.Name);
                 string? file = GetString(mob.Value, "file");
                 if (string.IsNullOrWhiteSpace(file)) continue;
-                index.Mobs[code] = new EqMobRef
+                var mobRef = new EqMobRef
                 {
                     Code = code,
                     Name = GetString(mob.Value, "name") ?? code,
                     FileFull = ResolveRelative(assetsRoot, file),
                     SourceKind = "mob",
+                    Textures = EqAssetPaths.ParseTextureList(mob.Value),
+                    Animations = EqAssetPaths.ParseTextureList(mob.Value, "animations"),
                 };
+                index.Mobs[code] = mobRef;
+                string mobBase = code.Contains('.') ? code[..code.IndexOf('.')] : code;
+                if (!index.Mobs.ContainsKey(mobBase)) index.Mobs[mobBase] = mobRef;
             }
         }
 
+        ParseEquipment(index, root, world, assetsRoot);
         return index;
+    }
+
+    private static void ParseEquipment(EqAssetsIndex index, JsonElement root, JsonElement? world, string assetsRoot)
+    {
+        JsonElement equipment;
+        if (!root.TryGetProperty("equipment", out equipment) && world.HasValue && world.Value.ValueKind == JsonValueKind.Object)
+        {
+            if (!world.Value.TryGetProperty("equipment", out equipment)) return;
+        }
+        void Add(string code, string? name, string? file, string? archive, JsonElement entry)
+        {
+            if (string.IsNullOrWhiteSpace(file)) return;
+            string clean = CleanKey(string.IsNullOrWhiteSpace(code) ? Path.GetFileNameWithoutExtension(file.Replace('\\', '/')) : code);
+            string baseCode = clean.Contains('.') ? clean[..clean.IndexOf('.')] : clean;
+            var r = new EqEquipmentRef
+            {
+                Code = baseCode,
+                Name = name ?? baseCode,
+                FileFull = ResolveRelative(assetsRoot, file),
+                Archive = archive ?? "",
+                Animations = EqAssetPaths.ParseTextureList(entry, "animations"),
+            };
+            index.Equipment[clean] = r;
+            if (!index.Equipment.ContainsKey(baseCode)) index.Equipment[baseCode] = r;
+            string fileBase = CleanKey(Path.GetFileNameWithoutExtension(file.Replace('\\', '/')));
+            if (fileBase.Length > 0 && !index.Equipment.ContainsKey(fileBase)) index.Equipment[fileBase] = r;
+        }
+
+        if (equipment.ValueKind == JsonValueKind.Object)
+        {
+            foreach (JsonProperty prop in equipment.EnumerateObject())
+            {
+                if (prop.Value.ValueKind == JsonValueKind.String)
+                {
+                    Add(prop.Name, prop.Name, prop.Value.GetString(), null, default);
+                }
+                else if (prop.Value.ValueKind == JsonValueKind.Object)
+                {
+                    Add(prop.Name, GetString(prop.Value, "name") ?? prop.Name, GetString(prop.Value, "file"), GetString(prop.Value, "archive"), prop.Value);
+                }
+            }
+        }
+        else if (equipment.ValueKind == JsonValueKind.Array)
+        {
+            foreach (JsonElement item in equipment.EnumerateArray())
+            {
+                if (item.ValueKind != JsonValueKind.Object) continue;
+                Add(GetString(item, "name") ?? GetString(item, "code") ?? "", GetString(item, "name"), GetString(item, "file"), GetString(item, "archive"), item);
+            }
+        }
     }
 
     public static string CleanKey(string key)

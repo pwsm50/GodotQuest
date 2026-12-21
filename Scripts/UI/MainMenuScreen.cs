@@ -252,7 +252,7 @@ public partial class MainMenuScreen : CanvasLayer
 
         box.AddChild(new Control { CustomMinimumSize = new Vector2(1, 26) });
 
-        var footer = MenuStyles.Label("12 races  ·  14 classes  ·  classic deities  ·  2 attribute points", 20, MenuStyles.Dim, false, false);
+        var footer = MenuStyles.Label("12 races  ·  14 classes  ·  classic deities  ·  20 attribute points", 20, MenuStyles.Dim, false, false);
         footer.HorizontalAlignment = HorizontalAlignment.Center;
         box.AddChild(footer);
     }
@@ -297,7 +297,7 @@ public partial class MainMenuScreen : CanvasLayer
         header.AddThemeConstantOverride("separation", 8);
         header.AddChild(MenuStyles.Label("CHARACTER PREVIEW", 24, MenuStyles.Gold, false, true));
         header.AddChild(UiKit.Spacer());
-        var hint = MenuStyles.Label("DRAG TO ROTATE", 16, MenuStyles.Dim, false, false);
+        var hint = MenuStyles.Label("DRAG TO ROTATE  ·  WHEEL TO ZOOM", 16, MenuStyles.Dim, false, false);
         hint.VerticalAlignment = VerticalAlignment.Center;
         header.AddChild(hint);
         box.AddChild(header);
@@ -453,7 +453,7 @@ public partial class MainMenuScreen : CanvasLayer
         var faceCol = MakeVBox(4);
         faceCol.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
         faceCol.AddChild(MenuStyles.Label("FACE", 17, MenuStyles.Dim, false, false));
-        _faceGrid = new GridContainer { Columns = 8, MouseFilter = Control.MouseFilterEnum.Pass };
+        _faceGrid = new GridContainer { Columns = 10, MouseFilter = Control.MouseFilterEnum.Pass };
         _faceGrid.AddThemeConstantOverride("h_separation", 6);
         _faceGrid.AddThemeConstantOverride("v_separation", 6);
         faceCol.AddChild(_faceGrid);
@@ -526,7 +526,7 @@ public partial class MainMenuScreen : CanvasLayer
         parent.AddChild(header);
 
         var help = MenuStyles.Label(
-            "You have 2 skill points to assign. Press + to add 1 point and - to remove it. Hover a row to see what the attribute does.",
+            "You have 20 attribute points to assign. Press + to add 1 point and - to remove it. Hover a row to see what the attribute does.",
             18, MenuStyles.Dim, true, false);
         parent.AddChild(help);
 

@@ -7,21 +7,25 @@ namespace CampCheck.Player;
 
 /// <summary>
 /// Applies equipped-item appearance to the player avatar: chest armor texture tint modulates the
-/// character materials, and the main-hand weapon builds a styled mesh (sword, dagger, mace, staff,
-/// axe, bow, fist) from ItemDatabase visual metadata. True EQ item meshes are not bundled; local
-/// assets can replace the procedural fallback later.
+/// character materials, and the main-hand weapon loads the real EQ gequip model from manifest.equipment
+/// and attaches it to the skeleton's r_point hand bone (with a hand-attached procedural fallback when
+/// the local asset is missing). No EQ assets are bundled; they are read from the local asset folder.
 /// </summary>
 public sealed class PlayerEquipmentVisuals
 {
     private readonly PlayerController _player;
-    private readonly Node3D _pivot;
+    private readonly string? _assetsRoot;
     private Node3D? _weaponRoot;
+    private Node? _weaponAttach;
     private readonly Dictionary<MeshInstance3D, Material?[]> _originalMaterials = new();
     private string _armorTintHex = "#FFFFFF";
     private string _armorTextureKey = "skin";
     private string _weaponKey = "unarmed";
     private string _weaponStyle = "fist";
     private float _weaponLength = 0.2f;
+    private string _loggedWeaponKey = "";
+    public string ResolvedWeaponModel { get; private set; } = "";
+    public bool WeaponUsingEqModel { get; private set; }
 
     public string ArmorTintHex => _armorTintHex;
     public string ArmorTextureKey => _armorTextureKey;
@@ -29,19 +33,15 @@ public sealed class PlayerEquipmentVisuals
     public string WeaponStyle => _weaponStyle;
     public bool HasWeaponMesh => _weaponRoot != null && GodotObject.IsInstanceValid(_weaponRoot);
 
-    public PlayerEquipmentVisuals(PlayerController player)
+    public PlayerEquipmentVisuals(PlayerController player, string? assetsRoot = null)
     {
         _player = player;
-        _pivot = new Node3D { Name = "WeaponPivot" };
-        player.AddChild(_pivot);
-        SyncPivot();
+        _assetsRoot = assetsRoot;
     }
 
+    /// <summary>Kept for callers from the old fixed weapon pivot; the weapon now follows the hand bone.</summary>
     public void SyncPivot()
     {
-        float h = _player.VisualHeightMeters;
-        _pivot.Position = new Vector3(0f, h * 0.64f, 0f);
-        _pivot.Rotation = new Vector3(0f, _player.FacingYaw + PlayerController.ModelFacingOffsetYaw, 0f);
     }
 
     public void Refresh(CharacterState character)
@@ -49,15 +49,14 @@ public sealed class PlayerEquipmentVisuals
         if (character == null) return;
         ApplyArmor(character);
         ApplyWeapon(character);
-        SyncPivot();
     }
 
     private static Color ParseColor(string? hex, Color fallback)
     {
         if (string.IsNullOrWhiteSpace(hex)) return fallback;
         string s = hex.Trim();
-        if (!s.StartsWith("#")) s = "#" + s;
-        return Color.FromHtml(s);
+        if (!s.StartsWith('#')) s = "#" + s;
+        try { return Color.FromHtml(s); } catch { return fallback; }
     }
 
     private void ApplyArmor(CharacterState character)
@@ -133,13 +132,51 @@ public sealed class PlayerEquipmentVisuals
 
     private void ClearWeapon()
     {
-        if (_weaponRoot != null && GodotObject.IsInstanceValid(_weaponRoot))
+        if (_weaponAttach != null && GodotObject.IsInstanceValid(_weaponAttach))
+        {
+            Node attach = _weaponAttach;
+            attach.GetParent()?.RemoveChild(attach);
+            attach.QueueFree();
+        }
+        else if (_weaponRoot != null && GodotObject.IsInstanceValid(_weaponRoot))
         {
             Node3D old = _weaponRoot;
             old.GetParent()?.RemoveChild(old);
             old.QueueFree();
         }
         _weaponRoot = null;
+        _weaponAttach = null;
+        WeaponUsingEqModel = false;
+        ResolvedWeaponModel = "";
+    }
+
+    private Vector3 RawHandFallbackPosition()
+    {
+        Aabb bounds = EqWeaponModels.MeasureBounds(_player.ModelRoot);
+        if (bounds.Size.LengthSquared() < 1e-6f) return new Vector3(0.2f, 1.0f, 0.2f);
+        // EQ characters face local +X and are roughly Z-symmetric. Right hand sits forward, low and to one side.
+        return new Vector3(
+            bounds.Position.X + bounds.Size.X * 0.62f,
+            bounds.Position.Y + bounds.Size.Y * 0.48f,
+            bounds.Position.Z + bounds.Size.Z * 0.5f + bounds.Size.Z * 0.2f);
+    }
+
+    private void AttachRoot(Node3D root, float meterScale)
+    {
+        BoneAttachment3D? attach = EqWeaponModels.AttachToBone(_player.ModelRoot, root, EqWeaponModels.MainHandBone);
+        if (attach != null)
+        {
+            _weaponAttach = attach;
+        }
+        else
+        {
+            // No r_point bone (bind-pose or unusual model): put the item at the approximate hand position.
+            root.Position = RawHandFallbackPosition();
+            root.Scale = Vector3.One * meterScale;
+            _player.ModelRoot.AddChild(root);
+            _weaponAttach = root;
+        }
+        _weaponRoot = root;
     }
 
     private void ApplyWeapon(CharacterState character)
@@ -152,28 +189,47 @@ public sealed class PlayerEquipmentVisuals
         _weaponStyle = style;
         _weaponLength = length;
 
-        string key = $"{_weaponKey}|{style}|{length:0.00}|{visual.TintHex}";
-        if (_weaponRoot != null && GodotObject.IsInstanceValid(_weaponRoot) && (string)_weaponRoot.GetMeta("look_key", "") == key) return;
-        ClearWeapon();
         if (item == null || item.Kind != ItemKind.Weapon)
         {
+            ClearWeapon();
             _weaponKey = "unarmed";
             _weaponStyle = "fist";
             return;
         }
 
+        string key = $"{item.Id}|{_weaponKey}|{style}|{length:0.00}|{visual.TintHex}";
+        if (_weaponRoot != null && GodotObject.IsInstanceValid(_weaponRoot) && (string)_weaponRoot.GetMeta("look_key", "") == key) return;
+        ClearWeapon();
+
+        // 1) Real EQ item model from manifest.equipment, attached raw to r_point.
+        if (EqWeaponModels.TryLoad(_assetsRoot, visual, msg => GD.Print("Camp Check weapon: " + msg),
+                out string resolvedCode, out string missingCode, out string error) is { } eqModel)
+        {
+            eqModel.SetMeta("look_key", key);
+            AttachRoot(eqModel, 1f);
+            WeaponUsingEqModel = true;
+            ResolvedWeaponModel = resolvedCode;
+            if (_loggedWeaponKey != key)
+            {
+                _loggedWeaponKey = key;
+                GD.Print($"Camp Check: main-hand '{item.Name}' uses EQ item model {resolvedCode} attached to r_point ({((bool)eqModel.GetMeta("eq_scaled8", false) ? "scaled 8x (longest side < 1 unit)" : "raw scale")}).");
+            }
+            return;
+        }
+
+        if (_loggedWeaponKey != key)
+        {
+            _loggedWeaponKey = key;
+            GD.Print($"Camp Check: main-hand '{item.Name}' uses the procedural fallback attached to r_point; wanted {missingCode} ({error}). Add the gequip model to the local EQ assets to see the EverQuest weapon.");
+        }
+
+        // 2) Procedural fallback, sized in meters but attached to the same hand bone so the grip stays in the hand.
         Color tint = ParseColor(visual.TintHex, new Color(0.78f, 0.78f, 0.82f));
         Color wood = new(0.32f, 0.20f, 0.11f);
         StandardMaterial3D metal = Mat(tint, 0.65f, 0.32f);
         StandardMaterial3D woodMat = Mat(wood, 0.05f, 0.8f);
-
         var root = new Node3D { Name = "EquippedWeapon" };
         root.SetMeta("look_key", key);
-        root.Position = new Vector3(0.24f * (length / 0.9f), 0.02f, -0.28f);
-        root.Rotation = new Vector3(0f, 0f, -0.28f);
-        _pivot.AddChild(root);
-        _weaponRoot = root;
-
         bool twoHand = visual.IsTwoHanded || length > 1.25f;
         switch (style)
         {
@@ -185,11 +241,9 @@ public sealed class PlayerEquipmentVisuals
             case "spear":
             {
                 float shaft = length;
-                root.AddChild(Cylinder("Shaft", 0.022f, 0.028f, shaft, new Vector3(0f, shaft * 0.5f - shaft * 0.25f, 0f), woodMat));
+                root.AddChild(Cylinder("Shaft", 0.022f, 0.028f, shaft, new Vector3(0f, shaft * 0.25f, 0f), woodMat));
                 if (style == "spear" || style == "polearm")
-                {
-                    root.AddChild(Cylinder("Head", 0.0f, 0.065f, 0.30f, new Vector3(0f, shaft * 0.5f + 0.02f, 0f), metal));
-                }
+                    root.AddChild(Cylinder("Head", 0.0f, 0.065f, 0.30f, new Vector3(0f, shaft * 0.5f + 0.17f, 0f), metal));
                 else
                 {
                     root.AddChild(Box("Cap", new Vector3(0.07f, 0.10f, 0.07f), new Vector3(0f, shaft * 0.5f + 0.02f, 0f), metal));
@@ -246,5 +300,7 @@ public sealed class PlayerEquipmentVisuals
                 break;
             }
         }
+        float inv = 1f / MathF.Max(0.0001f, _player.ModelScale);
+        AttachRoot(root, inv);
     }
 }

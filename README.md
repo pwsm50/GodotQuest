@@ -115,13 +115,31 @@ dotnet run --project tools/CampCheck.Converter -c Release -- --zone gfaydark --m
 # or simply: & $godot --path .
 ```
 
+EQ asset audit (no EQ files are stored in the repo; they are read at runtime from `%APPDATA%\CampCheck\eq-assets`):
+
+```powershell
+# from the repo root, with the Godot 4.8 .NET editor binary on PATH or in tools\
+& $godot --headless --path . -- --asset-audit
+# optional explicit folders:
+& $godot --headless --path . -- --asset-audit --assets "C:\Users\<you>\AppData\Roaming\CampCheck\eq-assets" --cache "C:\Users\<you>\AppData\Roaming\CampCheck\godot-cache"
+```
+
+Or from Windows with the helper script: `.\run.cmd asset-audit` (or `.\play.cmd -Mode asset-audit`).
+
+The audit counts races, mobs, zones, equipment and spell files, checks playable male/female race glTFs, armor/face textures and every glTF image/buffer URI, then writes `<cache>\asset-audit.txt`. Send that file back.
+
 Controls:
 
 | Key | Action |
 | --- | --- |
-| **WASD** | Move relative to the camera |
-| **Space** / **Shift** | Jump / walk |
-| **Right-drag** / **wheel** | Orbit camera / zoom |
+| **W** / **S** | Walk forward / back along your character's facing |
+| **A** / **D** | Turn left / right |
+| **Ctrl+A** / **Ctrl+D** | Strafe left / right |
+| **Left + right mouse held** | Move forward |
+| **Right-drag** | Turn the camera and the character together |
+| **Left-drag** | Turn only the camera |
+| **Space** / **Shift** | Jump / walk (the Fall animation shows only after a drop of about 2 m below the jump apex) |
+| **Wheel** | Zoom camera |
 | **Tab** / **left click** | Smart target (front cone, nearest hostile first, falls back to nearby NPCs); click a model or click empty ground to clear |
 | **Q** or **Enter** | Toggle auto-attack on the current hostile target |
 | **H** | Talk to the targeted NPC (opens the bottom dialog box; options are left of the NPC text; number keys 1–9 select) |

@@ -361,6 +361,53 @@ internal sealed class ZoneBuilder
         return line;
     }
 
+    public void SetNpcEq(string npcId, float eqX, float eqY, float eqZ)
+    {
+        NpcDef? npc = Zone.FindNpc(npcId);
+        if (npc == null) return;
+        npc.HasEqCoords = true;
+        npc.EqX = eqX;
+        npc.EqY = eqY;
+        npc.EqZ = eqZ;
+    }
+
+    public void SetGuildHallEq(string className, float eqX, float eqY, float eqZ)
+    {
+        string cls = ClassicZoneContentDatabase.NormalizeClass(className);
+        foreach (GuildHallDef hall in Zone.GuildHalls)
+        {
+            if (!string.Equals(hall.ClassName, cls, StringComparison.OrdinalIgnoreCase)) continue;
+            hall.HasEqCoords = true;
+            hall.EqX = eqX;
+            hall.EqY = eqY;
+            hall.EqZ = eqZ;
+            return;
+        }
+    }
+
+    public void SetRoamAnchorEq(string pathId, float eqX, float eqY, float eqZ)
+    {
+        RoamPathDef? path = Zone.FindRoamPath(pathId);
+        if (path == null) return;
+        path.HasEqCoords = true;
+        path.EqX = eqX;
+        path.EqY = eqY;
+        path.EqZ = eqZ;
+    }
+
+    public void SetZoneLineEq(string toZone, float eqX, float eqY, float eqZ)
+    {
+        foreach (ZoneLineDef line in Zone.ZoneLines)
+        {
+            if (!string.Equals(line.ToZone, toZone, StringComparison.OrdinalIgnoreCase)) continue;
+            line.HasEqCoords = true;
+            line.EqX = eqX;
+            line.EqY = eqY;
+            line.EqZ = eqZ;
+            return;
+        }
+    }
+
     private string MobName(string mobId)
     {
         foreach (NpcDef n in Zone.Npcs)

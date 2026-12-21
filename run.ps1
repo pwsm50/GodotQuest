@@ -1,6 +1,6 @@
 param(
     [Parameter(Position = 0)]
-    [ValidateSet("benchmark", "game", "selftest", "bake", "all")]
+    [ValidateSet("benchmark", "game", "selftest", "bake", "all", "asset-audit")]
     [string]$Mode = "benchmark",
     [string]$Zone = "gfaydark",
     [string]$Mob = "hum",
@@ -172,6 +172,17 @@ function Invoke-Game {
     if ($LASTEXITCODE -ne 0) { Fail "Game exited with code $LASTEXITCODE" }
 }
 
+function Invoke-AssetAudit {
+    Write-Step "Auditing local EQ assets at $Assets"
+    $a = @("--headless", "--path", $root, "--", "--asset-audit", "--assets", $Assets, "--cache", $Cache)
+    & $godotExe @a
+    if ($LASTEXITCODE -ne 0) { Fail "Asset audit failed with exit code $LASTEXITCODE" }
+    $report = Join-Path $Cache "asset-audit.txt"
+    Write-Host ""
+    if (Test-Path -LiteralPath $report -PathType Leaf) { Write-Host "Send this file back: $report" -ForegroundColor Green }
+    else { Write-Host "WARNING: asset-audit.txt was not found at $report" -ForegroundColor Yellow }
+}
+
 function Invoke-Benchmark {
     Write-Step "Running benchmark (3440x1440, vsync off, shadows on, $Mobs mobs)"
     $report = Join-Path $Cache "benchmark.json"
@@ -200,7 +211,7 @@ function Invoke-Benchmark {
     Write-Host ("  report:    {0}" -f $report)
 }
 
-if ($needBake -or $Mode -eq "bake") { Invoke-Bake }
+if (($needBake -and $Mode -ne "asset-audit") -or $Mode -eq "bake") { Invoke-Bake }
 if ($Mode -eq "bake") {
     Write-Host ""
     Write-Host "Bake complete." -ForegroundColor Green
@@ -208,6 +219,7 @@ if ($Mode -eq "bake") {
 }
 
 if ($Mode -eq "selftest") { Invoke-SelfTest }
+elseif ($Mode -eq "asset-audit") { Invoke-AssetAudit }
 elseif ($Mode -eq "game") { Invoke-Game }
 elseif ($Mode -eq "benchmark") { Invoke-Benchmark }
 elseif ($Mode -eq "all") {

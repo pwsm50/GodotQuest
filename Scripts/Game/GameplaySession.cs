@@ -29,6 +29,9 @@ public partial class GameplaySession : Node
     private readonly Dictionary<int, SpawnedNpc> _candidateToNpc = new();
     private readonly Dictionary<string, int> _npcToCandidateId = new(StringComparer.OrdinalIgnoreCase);
 
+    private const float AggroVerticalMeters = 2.5f;
+    private const float ChaseSpeedMetersPerSecond = 1.8f;
+
     private bool _initialized;
     private int _nextMobId = 1;
     private float _reviveTimer;
@@ -82,12 +85,32 @@ public partial class GameplaySession : Node
         SkillDatabase.SetAllSkillsToCap(Character);
 
         // ----- Zone content and combat mobs.
-        ZoneContentDef def = ClassicZoneContentDatabase.GetZone(_world.ZoneCode) ?? BuildFallbackZone();
-        ZoneContentSummary = $"zone={def.ZoneCode} npcs={def.Npcs.Count} mobs={def.Npcs.FindAll(n => n.IsAttackable).Count} " +
-                             $"quests={def.Quests.Count} roam={def.RoamPaths.Count} lines={def.ZoneLines.Count}";
+        ZoneContentDef? zoneDef = ClassicZoneContentDatabase.GetZone(_world.ZoneCode);
+        bool fallbackZone = zoneDef == null;
+        ZoneContentDef def = zoneDef ?? BuildFallbackZone();
         float ox = _world.Meta.Focus.X;
         float oz = _world.Meta.Focus.Z;
-        Content = new ContentRuntime(def, ox, oz, GroundHeight);
+        var focus = new Vector3(ox, _world.Meta.Focus.Y, oz);
+        string placementNote = "";
+        if (!fallbackZone)
+        {
+            EqZoneMapper? mapper = EqZoneMapper.TryLoad(_world.AssetsRoot, _world.ZoneCode, _world.Meta.UnitScale);
+            if (mapper != null)
+            {
+                int placed = ZoneEqPlacement.Apply(def, mapper, focus, out int unresolved);
+                placementNote = $"eqPlaced={placed} fallbackOffsets={unresolved}";
+                GD.Print($"Camp Check: EQ placement for {_world.ZoneCode} via {Path.GetFileName(mapper.SourcePath)}: {placed} spawn/line/hall entries converted, {unresolved} kept at fallback offsets.");
+            }
+            else
+            {
+                placementNote = "eqRegions=missing";
+                GD.Print($"Camp Check: no regions map for {_world.ZoneCode}; spawns use approximate offsets.");
+            }
+        }
+        ZoneContentSummary = $"zone={def.ZoneCode} npcs={def.Npcs.Count} mobs={def.Npcs.FindAll(n => n.IsAttackable).Count} " +
+                             $"quests={def.Quests.Count} roam={def.RoamPaths.Count} lines={def.ZoneLines.Count}" +
+                             (placementNote.Length > 0 ? $" {placementNote}" : "");
+        Content = new ContentRuntime(def, ox, oz, GroundHeight, _world.Meta.Focus.Y);
 
         Combat = new CombatEngine(Character, 20261221);
         if (_world.Player != null)
@@ -144,7 +167,7 @@ public partial class GameplaySession : Node
         // ----- Player look: weapon mesh and armor tint from the equipped starter set.
         if (_world.Player != null)
         {
-            Equipment = new PlayerEquipmentVisuals(_world.Player);
+            Equipment = new PlayerEquipmentVisuals(_world.Player, _world.AssetsRoot);
             Equipment.Refresh(Character);
         }
 
@@ -190,10 +213,55 @@ public partial class GameplaySession : Node
         ShowMessage($"Welcome to {_world.Meta.ZoneName}, {Character.Name}. Press H at your guild master, Tab to target, Q to attack.");
     }
 
-    private float GroundHeight(float x, float z)
+    private float GroundHeight(float x, float z, float hintY)
     {
-        if (_world.Map.Contains(x, z)) return _world.Map.SampleHeight(x, z, _world.Meta.Focus.Y);
-        return _world.Meta.Focus.Y;
+        float fallback = _world.Meta.Focus.Y;
+        if (!_world.Map.Contains(x, z)) return fallback;
+        if (!float.IsNaN(hintY))
+            return _world.SampleFloorNear(x, z, hintY, 10f, 8f, fallback);
+        return _world.Map.SampleHeight(x, z, fallback);
+    }
+
+    private bool HasLineOfSight(SpawnedNpc npc, Vector3 playerPosition)
+    {
+        if (!IsInsideTree() || _world == null) return true;
+        try
+        {
+            PhysicsDirectSpaceState3D space = _world.WorldRoot.GetWorld3D().DirectSpaceState;
+            float height = npc.Def.HeightFeet > 0.25f ? npc.Def.HeightFeet * EqRaceHeights.CharacterMetersPerFoot : 1.8f;
+            Vector3 from = new(npc.WorldX, npc.WorldY + MathF.Min(1.4f, MathF.Max(0.5f, height * 0.65f)), npc.WorldZ);
+            Vector3 to = new(playerPosition.X, playerPosition.Y + 1.0f, playerPosition.Z);
+            if (from.DistanceSquaredTo(to) < 1e-4f) return true;
+            PhysicsRayQueryParameters3D query = PhysicsRayQueryParameters3D.Create(from, to, 1);
+            query.CollideWithAreas = false;
+            query.CollideWithBodies = true;
+            Godot.Collections.Dictionary hit = space.IntersectRay(query);
+            return hit.Count == 0;
+        }
+        catch
+        {
+            return true;
+        }
+    }
+
+    /// <summary>Moves an aggroed mob toward the player on the same walkable surface (never off a platform edge).</summary>
+    private void ChaseMob(SpawnedNpc npc, CombatMob mob, Vector3 playerPosition, float step)
+    {
+        float dx = playerPosition.X - npc.WorldX;
+        float dz = playerPosition.Z - npc.WorldZ;
+        float dy = playerPosition.Y - npc.WorldY;
+        float planar = MathF.Sqrt(dx * dx + dz * dz);
+        if (planar < 1.6f || MathF.Abs(dy) > AggroVerticalMeters) return;
+        float move = MathF.Min(ChaseSpeedMetersPerSecond * step, planar - 1.4f);
+        if (move <= 0f) return;
+        float nx = npc.WorldX + dx / planar * move;
+        float nz = npc.WorldZ + dz / planar * move;
+        float ny = GroundHeight(nx, nz, npc.WorldY);
+        if (MathF.Abs(ny - npc.WorldY) > 1.2f) return;
+        npc.WorldX = nx; npc.WorldZ = nz; npc.WorldY = ny;
+        npc.OffsetX = nx - Content.OriginX; npc.OffsetZ = nz - Content.OriginZ;
+        npc.Yaw = MathF.Atan2(dx, dz);
+        mob.X = nx; mob.Y = ny; mob.Z = nz; mob.Yaw = npc.Yaw;
     }
 
     private ZoneContentDef BuildFallbackZone()
@@ -239,7 +307,7 @@ public partial class GameplaySession : Node
                 new NpcDef
                 {
                     Id = gmId, Name = $"{ClassicCharacterData.GetClass(_draft.Class).Name} Guild Master", Kind = NpcKind.GuildMaster,
-                    Level = 10, MaxHp = 250, ModelCode = ClassicCharacterData.GetRace(_draft.Race).EqModelCode, HeightFeet = ClassicCharacterData.GetRace(_draft.Race).HeightFeet,
+                    Level = 10, MaxHp = 250, ModelCode = ClassicCharacterData.GetRace(_draft.Race).ModelCode(_draft.Gender), HeightFeet = ClassicCharacterData.GetRace(_draft.Race).HeightFeet,
                     IsGuildMaster = true, GuildClass = cls, DialogId = gmDialog, IsAttackable = false,
                     OffsetX = gx, OffsetZ = gz + 5.5f, QuestIds = { questId },
                 },
@@ -411,6 +479,11 @@ public partial class GameplaySession : Node
     private void OnDamageReceived(CombatMob mob, int amount)
     {
         _world.Player?.PlayOneShot(AvatarAnimState.Damage);
+        if (mob != null)
+        {
+            Actors?.PlayOneShot(mob.DefId, AvatarAnimState.Attack);
+            if (amount > 0) ShowMessage($"{mob.Name} hits you for {amount}.");
+        }
         _hudTimer = 1f;
     }
 
@@ -794,13 +867,39 @@ public partial class GameplaySession : Node
                 Combat.AddMob(mob);
             }
             if (npc.IsAlive && mob.IsAlive) npc.CurrentHp = mob.Hp;
+            if (!npc.IsAlive || !mob.IsAlive || !Character.IsAlive || Combat.IsFeigned || _reviveTimer > 0f)
+            {
+                if (mob.Aggroed) { mob.Aggroed = false; mob.AttackTimer = 0.8f; }
+                continue;
+            }
             if (npc.IsAlive && mob.IsAlive && Character.IsAlive && !Combat.IsFeigned && _reviveTimer <= 0f)
             {
                 float aggro = npc.Def.AggroRangeMeters > 0.1f ? npc.Def.AggroRangeMeters : 8f;
                 float dx = npc.WorldX - pp.X;
                 float dz = npc.WorldZ - pp.Z;
-                if (dx * dx + dz * dz <= aggro * aggro && MathF.Abs(npc.WorldY - pp.Y) < 12f && mob.AggroTargetId != -1)
-                    mob.Aggroed = true;
+                float dy = npc.WorldY - pp.Y;
+                float planar = MathF.Sqrt(dx * dx + dz * dz);
+                if (!mob.Aggroed)
+                {
+                    // 3D aggro: inside the aggro radius, close in height, and an unobstructed line of sight
+                    // (zone collision on layer 1 blocks trees, platforms and walls).
+                    if (mob.AggroTargetId != -1 && planar <= aggro && MathF.Abs(dy) <= AggroVerticalMeters && HasLineOfSight(npc, pp))
+                    {
+                        mob.Aggroed = true;
+                        mob.AttackTimer = MathF.Max(mob.AttackTimer, 1.0f);
+                        ShowMessage($"{npc.Name} attacks you!", 4.0);
+                    }
+                }
+                else if (planar > aggro * 2.5f + 8f || MathF.Abs(dy) > AggroVerticalMeters + 2.5f)
+                {
+                    // Leash: drop aggro once the player is far away or on another level (for example a platform above).
+                    mob.Aggroed = false;
+                    mob.AttackTimer = 0.8f;
+                }
+                else
+                {
+                    ChaseMob(npc, mob, pp, step);
+                }
             }
         }
 

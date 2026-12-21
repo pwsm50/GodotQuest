@@ -91,12 +91,31 @@ public sealed class NearMobTemplate
     public float RestMinY { get; private set; }
 
     public static NearMobTemplate Load(MobMeta mob, string assetsRoot, Action<string> log)
+        => LoadInternal(mob, assetsRoot, log, 0, null);
+
+    /// <summary>Loads a playable race model for the selected gender code and face texture.</summary>
+    public static NearMobTemplate LoadRace(EqRaceModelInfo info, string displayName, float heightMeters, string assetsRoot, int faceIndex, Action<string> log)
+    {
+        var fi = new FileInfo(info.ModelPath);
+        var mob = new MobMeta
+        {
+            Code = info.Code,
+            Name = displayName,
+            SourceFullFile = fi.FullName,
+            SourceSize = fi.Length,
+            SourceMtimeUtcTicks = fi.LastWriteTimeUtc.Ticks,
+            HeightMeters = heightMeters,
+        };
+        return LoadInternal(mob, assetsRoot, log, faceIndex, info.Code);
+    }
+
+    private static NearMobTemplate LoadInternal(MobMeta mob, string assetsRoot, Action<string> log, int faceIndex, string? faceCode)
     {
         string sourcePath = ResolveSourcePath(mob, assetsRoot);
         if (!File.Exists(sourcePath))
             throw new FileNotFoundException($"Mob source glTF not found: {sourcePath}. Re-run the converter or point --assets at your EQ asset folder.");
 
-        string stamp = $"{EqAssetsIndex.CleanKey(mob.Code)}_{mob.SourceSize}_{mob.SourceMtimeUtcTicks}";
+        string stamp = $"v2_{EqAssetsIndex.CleanKey(mob.Code)}_{mob.SourceSize}_{mob.SourceMtimeUtcTicks}" + (faceIndex > 0 ? $"_f{faceIndex}" : "");
         string userDir = "user://mob_near_cache";
         string userRel = $"{userDir}/{stamp}.scn";
         string userAbs = ProjectSettings.GlobalizePath(userRel);
@@ -116,16 +135,12 @@ public sealed class NearMobTemplate
 
         if (template == null)
         {
-            var doc = new GltfDocument();
-            var state = new GltfState();
-            Error err = doc.AppendFromFile(sourcePath, state);
-            if (err != Error.Ok)
-                throw new InvalidOperationException($"Godot's glTF importer failed for mob '{mob.Code}' ({err}): {sourcePath}");
-            template = doc.GenerateScene(state);
-            doc.Dispose();
-            state.Dispose();
+            // Repair texture/buffer URIs with the extractor lookup rule and swap the face head texture.
+            template = EqGltfLoader.LoadScene(sourcePath, faceIndex, faceCode, log, out string loadError);
             if (template == null)
-                throw new InvalidOperationException($"Godot's glTF importer produced no scene for mob '{mob.Code}': {sourcePath}");
+                template = LoadDirect(sourcePath);
+            if (template == null)
+                throw new InvalidOperationException($"Godot's glTF importer failed for mob '{mob.Code}': {loadError} ({sourcePath})");
 
             try
             {
@@ -155,6 +170,17 @@ public sealed class NearMobTemplate
             $"{templateInfo.Animations.Length} animation(s)" +
             (templateInfo.Animations.Length > 0 ? $" [{string.Join(", ", templateInfo.Animations.Take(10))}]" : ""));
         return templateInfo;
+    }
+
+    private static Node? LoadDirect(string sourcePath)
+    {
+        var doc = new GltfDocument();
+        var state = new GltfState();
+        Error err = doc.AppendFromFile(sourcePath, state);
+        Node? template = err == Error.Ok ? doc.GenerateScene(state) : null;
+        doc.Dispose();
+        state.Dispose();
+        return template;
     }
 
     private static string ResolveSourcePath(MobMeta mob, string assetsRoot)

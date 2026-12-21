@@ -1042,6 +1042,8 @@ public sealed class CharacterState
         Expect(MathF.Abs(ClassicCharacterData.GetRace(RaceId.Human).HeightMeters - 2.16f) < 0.001f, "Human height must be 2.16 m");
 
         CharacterDraft draft = CharacterCreationRules.CreateDefault();
+        Expect(draft.TotalBonusPoints == 0 && CharacterCreationRules.BonusAttributePoints == 20, "new drafts must have 20 unspent attribute points");
+        draft.SetBonus(StatId.Dexterity, CharacterCreationRules.BonusAttributePoints);
         CharacterState state = new(draft);
         Expect(state.Level == 1 && state.ExperienceForNextLevel == 1400, $"Wood Elf Ranger level 1 should need 1400 XP (1000 x 1.4 class), got {state.ExperienceForNextLevel}");
         Expect(ClassicLeveling.XpForLevel(RaceId.Human, ClassId.Cleric, 1) == 1000, "Human Cleric level 1 should need 1000 XP");

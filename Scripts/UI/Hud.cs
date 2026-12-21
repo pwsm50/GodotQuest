@@ -238,7 +238,7 @@ public partial class Hud : CanvasLayer
         }
         else
         {
-            box.AddChild(UiKit.Label("WASD move  •  Space jump  •  Shift walk  •  Right-drag orbit  •  Wheel zoom  •  M map  •  Tab target  •  Q / Enter attack", 16, UiKit.Text));
+            box.AddChild(UiKit.Label("W/S move  •  A/D turn  •  Ctrl+A/D strafe  •  Space jump  •  Shift walk  •  Right-drag turns camera + character  •  Left-drag camera only  •  Wheel zoom  •  M map  •  Tab target  •  Q / Enter attack", 16, UiKit.Text));
             box.AddChild(UiKit.Label("H talk  •  1-0 abilities  •  C character  •  J journal  •  K UI edit  •  Esc menu", 16, UiKit.Text));
         }
         _infoDetails = UiKit.Label("", 16, UiKit.Muted, false);

@@ -30,7 +30,8 @@ public sealed class CombatMob
     public int CoinReward { get; set; }
     public bool Aggroed { get; set; }
     public bool AggroPet { get; set; }
-    public int AggroTargetId { get; set; }
+    /// <summary>-1 means the mob can aggro on the player; watch uses a non-negative sentinel.</summary>
+    public int AggroTargetId { get; set; } = -1;
     public string Abilities { get; set; } = "";
     public string Flags { get; set; } = "";
     public bool IsFeignedTarget { get; set; }

@@ -69,6 +69,13 @@ public sealed class NpcDef
     public float RespawnSeconds { get; set; } = 45f;
     public float OffsetX { get; set; }
     public float OffsetZ { get; set; }
+    /// <summary>EQ zone coordinates (x, y, z in EQ order) when researched; resolved through the zone regions map.</summary>
+    public bool HasEqCoords { get; set; }
+    public float EqX { get; set; }
+    public float EqY { get; set; }
+    public float EqZ { get; set; }
+    /// <summary>Ground height hint in world meters (from EQ z) used to snap the spawn onto the right platform.</summary>
+    public float? GroundHintY { get; set; }
     public string Notes { get; set; } = "";
 
     public bool IsMerchant => Kind == NpcKind.Merchant || SellsItems.Count > 0 || !string.IsNullOrEmpty(SellsSpells);
@@ -125,6 +132,11 @@ public sealed class RoamPathDef
     public List<PathPointDef> Points { get; set; } = new();
     public float SpeedMetersPerSecond { get; set; } = 1.6f;
     public RoamLoopMode LoopMode { get; set; } = RoamLoopMode.Loop;
+    /// <summary>EQ zone anchor for the roam area (resolved via the regions map); points stay relative to it.</summary>
+    public bool HasEqCoords { get; set; }
+    public float EqX { get; set; }
+    public float EqY { get; set; }
+    public float EqZ { get; set; }
 }
 
 /// <summary>Classic zone line. Positions are offsets (metres) from each zone's focus anchor.</summary>
@@ -140,6 +152,11 @@ public sealed class ZoneLineDef
     public float DestinationOffsetX { get; set; }
     public float DestinationOffsetZ { get; set; }
     public float DestinationYawRadians { get; set; }
+    /// <summary>EQ zone coordinates of the trigger when known (for example the Crushbone tunnel).</summary>
+    public bool HasEqCoords { get; set; }
+    public float EqX { get; set; }
+    public float EqY { get; set; }
+    public float EqZ { get; set; }
     public string Note { get; set; } = "";
 }
 
@@ -153,6 +170,11 @@ public sealed class GuildHallDef
     public string GuildMasterNpcId { get; set; } = "";
     public float OffsetX { get; set; }
     public float OffsetZ { get; set; }
+    public bool HasEqCoords { get; set; }
+    public float EqX { get; set; }
+    public float EqY { get; set; }
+    public float EqZ { get; set; }
+    public float? GroundHintY { get; set; }
 }
 
 public sealed class ZoneContentDef

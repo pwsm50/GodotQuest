@@ -551,8 +551,9 @@ internal static class ClassicItems
         // Starter / low-level classic weapons
         Weapon(items, "rusty_short_sword", "Rusty Short Sword", "1H Slash", 4, 28, 1, "WARRIOR PALADIN RANGER SHADOWKNIGHT BARD ROGUE",
             "sword_rusty_short", "rusty_short_sword", "sword", 0.72f, 0.10f, "#8A7560", false, "SS", 1);
+        // PEQ item 5019: idfile 1 -> EQ weapon model IT1 (1H slash).
         Weapon(items, "rusty_long_sword", "Rusty Long Sword", "1H Slash", 5, 35, 1, "WARRIOR PALADIN RANGER SHADOWKNIGHT BARD ROGUE",
-            "sword_rusty_long", "rusty_long_sword", "sword", 1.02f, 0.12f, "#8A7560", false, "LS", 1);
+            "sword_rusty_long", "it1", "sword", 1.02f, 0.12f, "#8A7560", false, "LS", 1);
         Weapon(items, "rusty_dagger", "Rusty Dagger", "1H Piercing", 3, 25, 1, "WARRIOR RANGER SHADOWKNIGHT BARD ROGUE",
             "dagger_rusty", "rusty_dagger", "dagger", 0.40f, 0.08f, "#8A7560", false, "DG", 1);
         Weapon(items, "rusty_mace", "Rusty Mace", "1H Blunt", 5, 32, 1, "WARRIOR CLERIC PALADIN RANGER SHADOWKNIGHT DRUID SHAMAN BARD",

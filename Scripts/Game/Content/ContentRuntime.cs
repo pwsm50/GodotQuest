@@ -129,7 +129,8 @@ public sealed class ContentRuntime
     public const float ZoneLineCooldownSeconds = 3f;
 
     private readonly ZoneContentDef _zone;
-    private readonly Func<float, float, float>? _groundHeight;
+    private readonly Func<float, float, float, float>? _groundHeight;
+    private readonly float _originY;
     private readonly List<SpawnedNpc> _npcs = new();
     private readonly Dictionary<string, SpawnedNpc> _byId = new(StringComparer.OrdinalIgnoreCase);
     private readonly List<DialogOptionView> _dialogOptions = new();
@@ -156,11 +157,12 @@ public sealed class ContentRuntime
     public event Action<SpawnedNpc, string>? NpcKilled;
     public event Action<string>? Message;
 
-    public ContentRuntime(ZoneContentDef zone, float originX = 0f, float originZ = 0f, Func<float, float, float>? groundHeight = null)
+    public ContentRuntime(ZoneContentDef zone, float originX = 0f, float originZ = 0f, Func<float, float, float, float>? groundHeight = null, float originY = 0f)
     {
         _zone = zone ?? throw new ArgumentNullException(nameof(zone));
         OriginX = originX;
         OriginZ = originZ;
+        _originY = originY;
         _groundHeight = groundHeight;
         foreach (NpcDef def in zone.Npcs)
         {
@@ -183,13 +185,13 @@ public sealed class ContentRuntime
         }
     }
 
-    private float GroundAt(float x, float z) => _groundHeight?.Invoke(x, z) ?? 0f;
+    private float GroundAt(float x, float z, float hintY) => _groundHeight?.Invoke(x, z, hintY) ?? 0f;
 
     private void UpdateWorldPosition(SpawnedNpc npc, bool initial = false)
     {
         npc.WorldX = OriginX + npc.OffsetX;
         npc.WorldZ = OriginZ + npc.OffsetZ;
-        npc.WorldY = GroundAt(npc.WorldX, npc.WorldZ);
+        npc.WorldY = GroundAt(npc.WorldX, npc.WorldZ, npc.Def.GroundHintY ?? _originY);
         if (initial)
         {
             RoamPathDef? path = npc.IsRoamer ? _zone.FindRoamPath(npc.Def.RoamPathId!) : null;

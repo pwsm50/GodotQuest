@@ -1,6 +1,7 @@
 using System.Text.Json;
 using CampCheck.Game.Characters;
 using CampCheck.Shared;
+using CampCheck.World;
 using Godot;
 
 namespace CampCheck.UI;
@@ -20,11 +21,15 @@ public partial class MenuCharacterDollView : SubViewportContainer
     private bool _dragging;
     private double _resumeAutoRotateAt;
     private string _key = "";
+    private float _zoom = 1f;
+    private float _modelHeight = 1.8f;
 
     public bool ModelLoadedFromAssets { get; private set; }
     public string CurrentModelPath { get; private set; } = "";
     public string LastError { get; private set; } = "";
     public bool HasModel => _modelRoot != null;
+    /// <summary>Camera zoom factor for the creation doll (wheel up zooms in, wheel down zooms out).</summary>
+    public float Zoom => _zoom;
 
     public MenuCharacterDollView()
     {
@@ -114,11 +119,31 @@ public partial class MenuCharacterDollView : SubViewportContainer
             _dragging = mb.Pressed;
             if (mb.Pressed) _resumeAutoRotateAt = double.MaxValue;
             else _resumeAutoRotateAt = Time.GetTicksMsec() / 1000.0 + 3.0;
+            AcceptEvent();
+        }
+        else if (@event is InputEventMouseButton wheel && wheel.Pressed && wheel.ButtonIndex == MouseButton.WheelUp)
+        {
+            AdjustZoom(1.12f);
+            AcceptEvent();
+        }
+        else if (@event is InputEventMouseButton wheel2 && wheel2.Pressed && wheel2.ButtonIndex == MouseButton.WheelDown)
+        {
+            AdjustZoom(1f / 1.12f);
+            AcceptEvent();
         }
         else if (@event is InputEventMouseMotion mm && _dragging && _pivot != null)
         {
             _pivot.RotateY(mm.Relative.X * 0.011f);
+            AcceptEvent();
         }
+    }
+
+    /// <summary>Changes the camera zoom (clamped) and reframes the doll.</summary>
+    public void AdjustZoom(float factor)
+    {
+        if (_camera == null) return;
+        _zoom = Mathf.Clamp(_zoom * factor, 0.45f, 2.6f);
+        FrameCamera(_modelHeight);
     }
 
     public override void _Process(double delta)
@@ -135,7 +160,8 @@ public partial class MenuCharacterDollView : SubViewportContainer
     {
         if (_pivot == null) Initialize(_assetsRoot);
         if (_pivot == null) return;
-        string key = $"{race}|{cls}|{gender}|{faceIndex}";
+        _ = cls;
+        string key = $"{race}|{gender}|{faceIndex}";
         if (key == _key && _modelRoot != null) return;
         _key = key;
 
@@ -146,13 +172,14 @@ public partial class MenuCharacterDollView : SubViewportContainer
         }
 
         float height = ClassicHeights.GetHeightMeters(race);
+        _modelHeight = height;
         AddPedestal();
 
         ModelLoadedFromAssets = false;
         CurrentModelPath = "";
         LastError = "";
         _modelRoot = null;
-        if (!TryAddGltfModel(race, cls, gender, faceIndex, height))
+        if (!TryAddGltfModel(race, gender, faceIndex, height))
         {
             _modelRoot = BuildMannequin(race, cls, gender, faceIndex, height);
             _pivot.AddChild(_modelRoot);
@@ -165,7 +192,7 @@ public partial class MenuCharacterDollView : SubViewportContainer
     private void FrameCamera(float height)
     {
         float targetY = height * 0.50f;
-        float distance = 0.55f + height * 0.86f;
+        float distance = (0.55f + height * 0.86f) / Mathf.Max(0.1f, _zoom);
         _camera.Position = new Vector3(0f, targetY + height * 0.08f, distance);
         _camera.LookAtFromPosition(_camera.Position, new Vector3(0f, targetY, 0f), Vector3.Up);
     }
@@ -180,38 +207,27 @@ public partial class MenuCharacterDollView : SubViewportContainer
 
     // ------------------------------------------------------------------ local EQ model loading
 
-    private bool TryAddGltfModel(RaceId race, ClassId cls, GenderId gender, int faceIndex, float targetHeight)
+    private bool TryAddGltfModel(RaceId race, GenderId gender, int faceIndex, float targetHeight)
     {
         try
         {
-            string path = ResolveModelPath(race, gender, faceIndex);
-            if (path.Length == 0 || !File.Exists(path))
+            RaceDef def = ClassicCharacterData.GetRace(race);
+            string code = def.ModelCode(gender);
+            string assets = _assetsRoot ?? "";
+            if (string.IsNullOrWhiteSpace(assets))
             {
-                LastError = "No local race model found; using mannequin.";
+                try { assets = EqAssetsIndex.ResolveAssetsRoot(null); } catch { assets = ""; }
+            }
+            EqRaceModelInfo? info = string.IsNullOrWhiteSpace(assets) ? null : EqRaceModels.Resolve(assets, code, message => LastError = message);
+            if (info == null || !File.Exists(info.ModelPath))
+            {
+                if (LastError.Length == 0) LastError = $"No local race model '{code}' found; using mannequin.";
                 return false;
             }
-            var doc = new GltfDocument();
-            var state = new GltfState();
-            Error err = doc.AppendFromFile(path, state);
-            if (err != Error.Ok)
+            Node3D? sceneRoot = EqGltfLoader.LoadScene(info.ModelPath, faceIndex, code, message => GD.Print("Camp Check character preview: " + message), out string error);
+            if (sceneRoot == null)
             {
-                LastError = $"glTF import failed ({err}).";
-                doc.Dispose();
-                state.Dispose();
-                return false;
-            }
-            Node? scene = doc.GenerateScene(state);
-            doc.Dispose();
-            state.Dispose();
-            if (scene == null)
-            {
-                LastError = "glTF import produced no scene.";
-                return false;
-            }
-            if (scene is not Node3D sceneRoot)
-            {
-                scene.Free();
-                LastError = "glTF root is not a Node3D.";
+                LastError = "glTF import failed: " + error;
                 return false;
             }
 
@@ -225,16 +241,20 @@ public partial class MenuCharacterDollView : SubViewportContainer
             }
 
             float scale = targetHeight / restHeight;
-            var wrapper = new Node3D { Name = "CharacterModel" };
-            wrapper.Scale = Vector3.One * scale;
             float centerX = bounds.Position.X + bounds.Size.X * 0.5f;
             float centerZ = bounds.Position.Z + bounds.Size.Z * 0.5f;
-            wrapper.Position = new Vector3(-centerX * scale, -bounds.Position.Y * scale, -centerZ * scale);
-            wrapper.AddChild(sceneRoot);
+            // EQ models face local +X; turn them so they face the camera (+Z).
+            sceneRoot.Position = new Vector3(-centerX, 0f, -centerZ);
+            var orient = new Node3D { Name = "ModelOrient", Rotation = new Vector3(0f, -Mathf.Pi * 0.5f, 0f) };
+            orient.AddChild(sceneRoot);
+            var wrapper = new Node3D { Name = "CharacterModel" };
+            wrapper.Scale = Vector3.One * scale;
+            wrapper.Position = new Vector3(0f, -bounds.Position.Y * scale, 0f);
+            wrapper.AddChild(orient);
             _pivot.AddChild(wrapper);
             _modelRoot = wrapper;
             ModelLoadedFromAssets = true;
-            CurrentModelPath = path;
+            CurrentModelPath = info.ModelPath;
             PlayIdle(sceneRoot);
             return true;
         }
@@ -243,108 +263,6 @@ public partial class MenuCharacterDollView : SubViewportContainer
             LastError = "Model load failed: " + ex.Message;
             return false;
         }
-    }
-
-    private string ResolveModelPath(RaceId race, GenderId gender, int faceIndex)
-    {
-        RaceDef def = ClassicCharacterData.GetRace(race);
-        string assets = _assetsRoot ?? "";
-        if (string.IsNullOrWhiteSpace(assets))
-        {
-            try { assets = EqAssetsIndex.ResolveAssetsRoot(null); } catch { assets = ""; }
-        }
-        if (assets.Length == 0 || !Directory.Exists(assets)) return "";
-
-        var paths = new List<string>();
-        string manifestPath = Path.Combine(assets, "manifest.json");
-        if (File.Exists(manifestPath))
-        {
-            try
-            {
-                using var doc = JsonDocument.Parse(File.ReadAllText(manifestPath));
-                if (doc.RootElement.ValueKind == JsonValueKind.Object && doc.RootElement.TryGetProperty("races", out JsonElement races) && races.ValueKind == JsonValueKind.Object)
-                {
-                    string[] keys = RaceKeys(def);
-                    JsonElement? entry = null;
-                    foreach (JsonProperty prop in races.EnumerateObject())
-                    {
-                        string clean = EqAssetsIndex.CleanKey(prop.Name);
-                        if (keys.Any(k => string.Equals(k, clean, StringComparison.OrdinalIgnoreCase)))
-                        {
-                            entry = prop.Value;
-                            break;
-                        }
-                    }
-                    if (entry.HasValue && entry.Value.ValueKind == JsonValueKind.Object && entry.Value.TryGetProperty("models", out JsonElement models) && models.ValueKind == JsonValueKind.Array)
-                    {
-                        foreach (JsonElement model in models.EnumerateArray())
-                        {
-                            string? file = null;
-                            if (model.ValueKind == JsonValueKind.Object && model.TryGetProperty("file", out JsonElement f) && f.ValueKind == JsonValueKind.String)
-                                file = f.GetString();
-                            else if (model.ValueKind == JsonValueKind.String)
-                                file = model.GetString();
-                            if (string.IsNullOrWhiteSpace(file)) continue;
-                            string full = Path.IsPathRooted(file) ? file : Path.Combine(assets, file.Replace('/', Path.DirectorySeparatorChar));
-                            paths.Add(Path.GetFullPath(full));
-                        }
-                    }
-                }
-            }
-            catch (Exception ex)
-            {
-                LastError = "Manifest read failed: " + ex.Message;
-            }
-        }
-
-        if (paths.Count == 0)
-        {
-            try
-            {
-                EqAssetsIndex assetIndex = EqAssetsIndex.Load(assets);
-                foreach (string key in RaceKeys(def))
-                {
-                    if (assetIndex.Races.TryGetValue(key, out EqMobRef? raceRef) && !string.IsNullOrWhiteSpace(raceRef.FileFull))
-                    {
-                        paths.Add(raceRef.FileFull);
-                        break;
-                    }
-                }
-            }
-            catch (Exception ex)
-            {
-                if (LastError.Length == 0) LastError = "Asset index unavailable: " + ex.Message;
-            }
-        }
-
-        paths = paths.Where(File.Exists).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
-        if (paths.Count == 0) return "";
-        if (paths.Count == 1) return paths[0];
-
-        int genderIndex = gender == GenderId.Female ? 1 : 0;
-        int faces = Math.Max(1, def.FaceCount);
-        int face = ((faceIndex % faces) + faces) % faces;
-        int perGender = paths.Count % 2 == 0 ? paths.Count / 2 : paths.Count;
-        int index = genderIndex * perGender + (face % perGender);
-        if (index < 0 || index >= paths.Count) index = 0;
-        return paths[index];
-    }
-
-    private static string[] RaceKeys(RaceDef def)
-    {
-        var keys = new List<string>
-        {
-            EqAssetsIndex.CleanKey(def.EqModelCode),
-            EqAssetsIndex.CleanKey(def.Id.ToString()),
-            EqAssetsIndex.CleanKey(def.Name),
-            EqAssetsIndex.CleanKey(def.Name.Replace(" ", "")),
-        };
-        if (def.Id == RaceId.WoodElf) keys.AddRange(new[] { "elm", "elf", "woodelf", "wood_elf" });
-        if (def.Id == RaceId.HighElf) keys.AddRange(new[] { "hie", "highelf", "high_elf" });
-        if (def.Id == RaceId.DarkElf) keys.AddRange(new[] { "def", "darkelf", "dark_elf" });
-        if (def.Id == RaceId.HalfElf) keys.AddRange(new[] { "hef", "halfelf", "half_elf" });
-        if (def.Id == RaceId.Human) keys.AddRange(new[] { "hum", "human" });
-        return keys.Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
     }
 
     private static void PlayIdle(Node root)

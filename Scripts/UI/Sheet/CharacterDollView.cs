@@ -4,7 +4,9 @@ using System.Linq;
 using System.Text;
 using CampCheck.Game.Characters;
 using CampCheck.Game.Items;
+using CampCheck.Player;
 using CampCheck.Shared;
+using CampCheck.World;
 using Godot;
 
 namespace CampCheck.UI;
@@ -40,6 +42,9 @@ public partial class CharacterDollView : SubViewportContainer
 
     private Node3D? _raceHolder;
     private Node3D? _weaponNode;
+    private Aabb _raceBounds;
+    private float _raceScale = 1f;
+    private Skeleton3D? _raceSkeleton;
     private string _loadedKey = "";
     private float _heightMeters = 1.8f;
     private CharacterState? _character;
@@ -152,6 +157,9 @@ public partial class CharacterDollView : SubViewportContainer
         _parts.Clear();
         _raceHolder = null;
         _weaponNode = null;
+        _raceSkeleton = null;
+        _raceScale = 1f;
+        _raceBounds = new Aabb();
         TintedSurfaceCount = 0;
         LoadedSource = "mannequin";
         _appearanceSignature = "";
@@ -163,32 +171,17 @@ public partial class CharacterDollView : SubViewportContainer
         {
             string root = EqAssetsIndex.ResolveAssetsRoot(_assetsRoot);
             if (!System.IO.File.Exists(System.IO.Path.Combine(root, "manifest.json"))) return false;
-            EqAssetsIndex index = EqAssetsIndex.Load(root);
-            string code = character.RaceDef.EqModelCode;
-            EqMobRef? race = null;
-            if (string.IsNullOrWhiteSpace(code) || !index.Races.TryGetValue(code, out race))
-            {
-                race = null;
-                foreach (string candidate in new[] { character.Race.ToString().ToLowerInvariant(), "hum" })
-                {
-                    if (index.Races.TryGetValue(candidate, out race)) break;
-                }
-            }
-            if (race == null || !System.IO.File.Exists(race.FileFull)) return false;
+            string code = character.RaceDef.ModelCode(character.Gender);
+            EqRaceModelInfo? info = EqRaceModels.Resolve(root, code, msg => GD.PushWarning("Camp Check character sheet: " + msg));
+            if (info == null || !System.IO.File.Exists(info.ModelPath)) return false;
 
-            var doc = new GltfDocument();
-            var state = new GltfState();
-            Error err = doc.AppendFromFile(race.FileFull, state);
-            if (err != Error.Ok)
+            Node3D? scene = EqGltfLoader.LoadScene(info.ModelPath, character.FaceIndex, code,
+                msg => GD.PushWarning("Camp Check character sheet: " + msg), out string loadError);
+            if (scene == null)
             {
-                doc.Dispose();
-                state.Dispose();
+                GD.PushWarning("Camp Check character sheet: race model import failed (" + loadError + "); using mannequin.");
                 return false;
             }
-            Node? scene = doc.GenerateScene(state);
-            doc.Dispose();
-            state.Dispose();
-            if (scene == null) return false;
 
             Aabb? bounds = MeasureBounds(scene);
             float sizeY = bounds?.Size.Y ?? 0f;
@@ -209,7 +202,10 @@ public partial class CharacterDollView : SubViewportContainer
             holder.AddChild(scene);
             _pivot.AddChild(holder);
             _raceHolder = holder;
-            LoadedSource = race.FileFull;
+            _raceBounds = bounds.Value;
+            _raceScale = scale;
+            _raceSkeleton = NearMobTemplate.FindFirst<Skeleton3D>(scene);
+            LoadedSource = info.ModelPath;
 
             foreach (MeshInstance3D mi in FindAll<MeshInstance3D>(scene))
             {
@@ -223,7 +219,6 @@ public partial class CharacterDollView : SubViewportContainer
                 }
             }
 
-            bool played = false;
             foreach (AnimationPlayer player in FindAll<AnimationPlayer>(scene))
             {
                 string? clip = PickIdleClip(player);
@@ -231,9 +226,7 @@ public partial class CharacterDollView : SubViewportContainer
                 Animation? anim = player.GetAnimation(clip);
                 if (anim != null) anim.LoopMode = Animation.LoopModeEnum.Linear;
                 player.Play(clip);
-                played = true;
             }
-            _ = played;
             return true;
         }
         catch (Exception ex)
@@ -452,14 +445,24 @@ public partial class CharacterDollView : SubViewportContainer
     {
         if (_weaponNode != null)
         {
-            _pivot.RemoveChild(_weaponNode);
-            _weaponNode.QueueFree();
+            Node? oldParent = _weaponNode.GetParent();
+            if (oldParent != null)
+            {
+                Node? attach = oldParent.Name.ToString().StartsWith("Attach_", StringComparison.Ordinal) ? oldParent : _weaponNode;
+                attach.GetParent()?.RemoveChild(attach);
+                attach.QueueFree();
+            }
             _weaponNode = null;
         }
         ItemDef? weapon = character.GetEquippedItem(EquipSlot.MainHand);
         if (weapon == null || !weapon.IsWeapon) return;
 
         WeaponVisualDef visual = look.Weapon ?? EquipmentVisualResolver.ResolveWeaponVisual(weapon);
+        if (_raceHolder != null)
+        {
+            BuildRaceWeapon(weapon, visual);
+            return;
+        }
         Color tint = ParseColor(visual.TintHex, new Color(0.75f, 0.77f, 0.80f));
         float length = Mathf.Clamp(visual.LengthMeters > 0.05f ? visual.LengthMeters : 0.9f, 0.2f, 2.6f);
         string style = (visual.Style ?? "").ToLowerInvariant();
@@ -526,6 +529,74 @@ public partial class CharacterDollView : SubViewportContainer
         }
     }
 
+    /// <summary>Attaches the real EQ weapon model to the race doll's hand bone, or a meter-sized fallback near the hand.</summary>
+    private void BuildRaceWeapon(ItemDef weapon, WeaponVisualDef visual)
+    {
+        if (_raceHolder == null) return;
+        string assets = _assetsRoot ?? "";
+        if (string.IsNullOrWhiteSpace(assets))
+        {
+            try { assets = EqAssetsIndex.ResolveAssetsRoot(null); } catch { assets = ""; }
+        }
+        Node3D? eqWeapon = EqWeaponModels.TryLoad(assets, visual, msg => GD.Print("Camp Check character sheet weapon: " + msg),
+            out string resolvedCode, out string missingCode, out string error);
+        if (eqWeapon != null)
+        {
+            BoneAttachment3D? attach = EqWeaponModels.AttachToBone(_raceHolder, eqWeapon, EqWeaponModels.MainHandBone);
+            if (attach != null)
+            {
+                _weaponNode = eqWeapon;
+                return;
+            }
+            _raceHolder.AddChild(eqWeapon);
+            _weaponNode = eqWeapon;
+            return;
+        }
+        GD.Print($"Camp Check character sheet weapon: {weapon.Name} uses procedural fallback ({error}; wanted {missingCode}).");
+
+        // Fallback: meter-sized sword attached near the right hand of the EQ model (model faces +X).
+        var node = new Node3D
+        {
+            Name = "EquippedWeapon",
+            Scale = Vector3.One / MathF.Max(0.0001f, _raceScale),
+            Position = new Vector3(
+                _raceBounds.Position.X + _raceBounds.Size.X * 0.62f,
+                _raceBounds.Position.Y + _raceBounds.Size.Y * 0.46f,
+                _raceBounds.Position.Z + _raceBounds.Size.Z * 0.5f + _raceBounds.Size.Z * 0.22f),
+            Rotation = new Vector3(0f, 0f, -0.25f),
+        };
+        _raceHolder.AddChild(node);
+        _weaponNode = node;
+        Color tint = ParseColor(visual.TintHex, new Color(0.75f, 0.77f, 0.80f));
+        var metal = new StandardMaterial3D { AlbedoColor = tint, Metallic = 0.7f, Roughness = 0.35f };
+        var wood = new StandardMaterial3D { AlbedoColor = new Color(0.32f, 0.21f, 0.12f), Roughness = 0.8f };
+        float length = Mathf.Clamp(visual.LengthMeters > 0.1f ? visual.LengthMeters : 0.8f, 0.3f, 2.2f);
+        bool twoHand = visual.IsTwoHanded || length > 1.25f;
+        float blade = Mathf.Clamp(length - 0.18f, 0.25f, 1.6f);
+        string style = (visual.Style ?? "").ToLowerInvariant();
+        if (style is "staff" or "polearm" or "spear")
+        {
+            AddWeaponBox(node, new Vector3(0.04f, length, 0.04f), new Vector3(0f, length * 0.4f - 0.25f, 0f), new Color(0.32f, 0.21f, 0.12f), 0.05f, wood);
+            AddWeaponBox(node, new Vector3(0.08f, 0.16f, 0.08f), new Vector3(0f, length * 0.9f - 0.25f, 0f), tint, 0.7f, metal);
+            return;
+        }
+        if (style is "mace" or "hammer" or "club" or "blunt")
+        {
+            AddWeaponBox(node, new Vector3(0.038f, length * 0.7f, 0.038f), new Vector3(0f, length * 0.15f, 0f), new Color(0.32f, 0.21f, 0.12f), 0.05f, wood);
+            AddWeaponBox(node, new Vector3(0.16f, 0.16f, 0.16f), new Vector3(0f, length * 0.56f, 0f), tint, 0.72f, metal);
+            return;
+        }
+        if (style == "bow")
+        {
+            AddWeaponBox(node, new Vector3(0.035f, length, 0.035f), new Vector3(0f, 0f, 0f), new Color(0.45f, 0.30f, 0.16f), 0.05f, wood);
+            AddWeaponBox(node, new Vector3(0.012f, length * 0.95f, 0.012f), new Vector3(0f, 0f, -0.06f), new Color(0.85f, 0.83f, 0.76f), 0.1f, metal);
+            return;
+        }
+        AddWeaponBox(node, new Vector3(0.036f, 0.20f, 0.036f), new Vector3(0f, -0.02f, 0f), new Color(0.28f, 0.18f, 0.10f), 0.05f, wood);
+        AddWeaponBox(node, new Vector3(twoHand ? 0.28f : 0.20f, 0.04f, 0.05f), new Vector3(0f, 0.10f, 0f), tint, 0.65f, metal);
+        AddWeaponBox(node, new Vector3(0.06f, blade, 0.02f), new Vector3(0f, 0.12f + blade * 0.5f, 0f), tint, 0.78f, metal);
+    }
+
     private static void AddWeaponBox(Node3D parent, Vector3 size, Vector3 position, Color color, float metallic, Material? material = null)
     {
         var mesh = new MeshInstance3D
@@ -560,7 +631,7 @@ public partial class CharacterDollView : SubViewportContainer
         }
         if (@event is InputEventMouseMotion motion && _dragging)
         {
-            _pivot.RotateY(-motion.Relative.X * 0.012f);
+            _pivot.RotateY(motion.Relative.X * 0.012f);
             AcceptEvent();
         }
     }

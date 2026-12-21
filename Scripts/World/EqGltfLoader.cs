@@ -1,0 +1,245 @@
+using System.Text;
+using System.Text.Json;
+using System.Text.Json.Nodes;
+using System.Text.RegularExpressions;
+using CampCheck.Shared;
+using Godot;
+
+namespace CampCheck.World;
+
+/// <summary>
+/// Loads a local EQ glTF (race, mob, equipment, zone prop) with Godot's GltfDocument after repairing its
+/// image/buffer URIs with the extractor lookup rule and the manifest race texture list. Optionally swaps
+/// the head texture for the selected face (&lt;code&gt;he00FS.png first digit = face 0..9). Logs every
+/// texture URI that cannot be resolved; no EQ assets are stored in this project.
+/// </summary>
+public static class EqGltfLoader
+{
+    private static readonly Regex FacePattern = new(@"^([a-z]{3})he00(\d)(\d)(.*)$", RegexOptions.IgnoreCase | RegexOptions.Compiled);
+    private static readonly Dictionary<string, Dictionary<string, string>> IndexCache = new(StringComparer.OrdinalIgnoreCase);
+    private static readonly HashSet<string> LoggedMissing = new(StringComparer.OrdinalIgnoreCase);
+
+    public static Node3D? LoadScene(string gltfPath, int faceIndex, string? faceCode, Action<string>? log, out string error)
+    {
+        error = "";
+        Action<string> warn = log ?? (message => GD.PushWarning("Camp Check assets: " + message));
+        if (string.IsNullOrWhiteSpace(gltfPath) || !File.Exists(gltfPath))
+        {
+            error = "glTF not found: " + gltfPath;
+            return null;
+        }
+
+        string modelDir = Path.GetDirectoryName(Path.GetFullPath(gltfPath)) ?? "";
+        string assetsRoot = FindAssetsRoot(modelDir);
+        string fileName = Path.GetFileName(gltfPath);
+        byte[] bytes;
+        try
+        {
+            bytes = File.ReadAllBytes(gltfPath);
+        }
+        catch (Exception ex)
+        {
+            error = ex.Message;
+            return null;
+        }
+
+        // Work out the manifest race code (elm, elf, ...) and texture list for this model folder.
+        string code = faceCode ?? "";
+        List<string> manifestTextures = new();
+        if (assetsRoot.Length > 0)
+        {
+            EqAssetsIndex? index = TryLoadIndex(assetsRoot);
+            if (index != null)
+            {
+                foreach (KeyValuePair<string, EqMobRef> pair in index.Races)
+                {
+                    if (!string.Equals(Path.GetFullPath(pair.Value.FileFull), Path.GetFullPath(gltfPath), StringComparison.OrdinalIgnoreCase)) continue;
+                    if (code.Length == 0) code = pair.Value.Code;
+                    manifestTextures = pair.Value.Textures;
+                    break;
+                }
+            }
+        }
+        if (code.Length == 0)
+        {
+            string baseName = Path.GetFileNameWithoutExtension(fileName).ToLowerInvariant();
+            if (baseName.Length == 3 && baseName.All(char.IsLetter)) code = baseName;
+        }
+
+        byte[] loadBytes = bytes;
+        string? baseDir = modelDir.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar) + Path.DirectorySeparatorChar;
+        try
+        {
+            JsonNode? root = JsonNode.Parse(Encoding.UTF8.GetString(bytes));
+            if (root is JsonObject obj)
+            {
+                Dictionary<string, string> textureIndex = assetsRoot.Length > 0
+                    ? EqAssetPaths.BuildTextureIndex(assetsRoot, modelDir, manifestTextures)
+                    : EqAssetPaths.BuildTextureIndex(modelDir, modelDir, manifestTextures);
+                bool changed = false;
+                var missing = new List<string>();
+
+                if (obj["images"] is JsonArray images)
+                {
+                    foreach (JsonNode? imageNode in images)
+                    {
+                        if (imageNode is not JsonObject image) continue;
+                        string? uri = image["uri"]?.GetValue<string>();
+                        if (string.IsNullOrWhiteSpace(uri) || uri.StartsWith("data:", StringComparison.OrdinalIgnoreCase)) continue;
+                        string? resolved = EqAssetPaths.ResolveTexture(modelDir, uri, textureIndex);
+                        if (resolved == null)
+                        {
+                            missing.Add(uri);
+                            continue;
+                        }
+                        if (faceIndex > 0)
+                        {
+                            string candidate = EqFaceSwapName(Path.GetFileName(resolved), code, faceIndex);
+                            if (candidate.Length > 0)
+                            {
+                                string? swapped = EqAssetPaths.ResolveTexture(modelDir, candidate, textureIndex);
+                                if (swapped != null) resolved = swapped;
+                            }
+                        }
+                        string rel = MakeRelativeUri(modelDir, resolved);
+                        if (!string.Equals(rel, uri, StringComparison.Ordinal))
+                        {
+                            image["uri"] = rel;
+                            changed = true;
+                        }
+                    }
+                }
+
+                if (obj["buffers"] is JsonArray buffers)
+                {
+                    foreach (JsonNode? bufferNode in buffers)
+                    {
+                        if (bufferNode is not JsonObject buffer) continue;
+                        string? uri = buffer["uri"]?.GetValue<string>();
+                        if (string.IsNullOrWhiteSpace(uri) || uri.StartsWith("data:", StringComparison.OrdinalIgnoreCase)) continue;
+                        string? resolved = EqAssetPaths.ResolveBuffer(modelDir, uri);
+                        if (resolved == null)
+                        {
+                            missing.Add(uri);
+                            continue;
+                        }
+                        string rel = MakeRelativeUri(modelDir, resolved);
+                        if (!string.Equals(rel, uri, StringComparison.Ordinal))
+                        {
+                            buffer["uri"] = rel;
+                            changed = true;
+                        }
+                    }
+                }
+
+                if (missing.Count > 0)
+                {
+                    int reported = 0;
+                    foreach (string uri in missing.Distinct(StringComparer.OrdinalIgnoreCase))
+                    {
+                        string key = Path.GetFullPath(gltfPath) + "|" + uri;
+                        if (!LoggedMissing.Add(key)) continue;
+                        warn($"missing texture in {fileName}: '{uri}' (checked model folder, Textures, parent Textures and manifest textures)");
+                        if (++reported >= 12 && missing.Count > 12)
+                        {
+                            warn($"missing texture in {fileName}: ... and {missing.Count - 12} more unresolved image URI(s)");
+                            break;
+                        }
+                    }
+                }
+
+                if (changed)
+                    loadBytes = Encoding.UTF8.GetBytes(obj.ToJsonString());
+            }
+        }
+        catch (Exception ex)
+        {
+            warn($"glTF URI repair skipped for {fileName}: {ex.Message}");
+        }
+
+        var doc = new GltfDocument();
+        var state = new GltfState();
+        Error err = doc.AppendFromBuffer(loadBytes, baseDir, state);
+        if (err != Error.Ok)
+        {
+            warn($"glTF buffer import failed for {fileName} ({err}); retrying direct file import.");
+            doc.Dispose();
+            state.Dispose();
+            doc = new GltfDocument();
+            state = new GltfState();
+            err = doc.AppendFromFile(gltfPath, state);
+        }
+        if (err != Error.Ok)
+        {
+            doc.Dispose();
+            state.Dispose();
+            error = $"Godot glTF import failed ({err}): {gltfPath}";
+            return null;
+        }
+        Node? scene = doc.GenerateScene(state);
+        doc.Dispose();
+        state.Dispose();
+        if (scene is not Node3D node3D)
+        {
+            scene?.Free();
+            error = "glTF import produced no Node3D scene: " + gltfPath;
+            return null;
+        }
+        return node3D;
+    }
+
+    /// <summary>Returns the face-swapped texture file name (&lt;code&gt;he00FS suffix), or "" if the name is not a head texture.</summary>
+    public static string EqFaceSwapName(string fileName, string? code, int faceIndex)
+    {
+        Match match = FacePattern.Match(fileName);
+        if (!match.Success) return "";
+        if (!string.IsNullOrWhiteSpace(code) && !match.Groups[1].Value.Equals(code, StringComparison.OrdinalIgnoreCase)) return "";
+        if (faceIndex < 0 || faceIndex > 9) return "";
+        return $"{match.Groups[1].Value}he00{faceIndex}{match.Groups[3].Value}{match.Groups[4].Value}";
+    }
+
+    public static bool IsHeadTexture(string fileName) => FacePattern.IsMatch(fileName);
+
+    private static string MakeRelativeUri(string modelDir, string resolved)
+    {
+        try
+        {
+            string rel = Path.GetRelativePath(modelDir, resolved).Replace('\\', '/');
+            return string.Join("/", rel.Split('/').Select(Uri.EscapeDataString));
+        }
+        catch
+        {
+            return resolved.Replace('\\', '/');
+        }
+    }
+
+    private static string FindAssetsRoot(string startDir)
+    {
+        string? dir = startDir;
+        for (int i = 0; i < 6 && !string.IsNullOrWhiteSpace(dir); i++)
+        {
+            if (File.Exists(Path.Combine(dir, "manifest.json"))) return dir;
+            dir = Directory.GetParent(dir)?.FullName;
+        }
+        return "";
+    }
+
+    private static readonly Dictionary<string, EqAssetsIndex?> IndexByRoot = new(StringComparer.OrdinalIgnoreCase);
+
+    private static EqAssetsIndex? TryLoadIndex(string assetsRoot)
+    {
+        if (IndexByRoot.TryGetValue(assetsRoot, out EqAssetsIndex? cached)) return cached;
+        EqAssetsIndex? index = null;
+        try { index = EqAssetsIndex.Load(assetsRoot); }
+        catch { index = null; }
+        IndexByRoot[assetsRoot] = index;
+        return index;
+    }
+
+    public static void ClearCaches()
+    {
+        IndexCache.Clear();
+        IndexByRoot.Clear();
+        LoggedMissing.Clear();
+    }
+}

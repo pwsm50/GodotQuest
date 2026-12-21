@@ -10,7 +10,7 @@ public static partial class ClassicZoneContentDatabase
     private static void BuildGfaydark()
     {
         var b = new ZoneBuilder("gfaydark", "Greater Faydark", "1-12 (Crushbone 5-20)",
-            "Kelethin guild halls, Wood Elf class quests, newbie mobs, static Crushbone-entrance orc camps and roaming patrols are researched. Spawn offsets are placed near the zone focus, not at exact EQ /loc coordinates.");
+            "Kelethin guild halls, Wood Elf class quests, newbie mobs, static Crushbone-entrance orc camps and roaming patrols are researched. Guild halls, guildmasters, scroll merchants, Crushbone-entrance orc camps, the arsonist, the bandit camp, Crushbone and Butcherblock zone lines use EQ coordinates mapped through the zone regions file; guards and city NPCs are anchored to the nearest researched Kelethin platform when exact spawn coordinates are not in the repo. Entries without EQ coordinates keep focus-relative fallback offsets.");
 
         // ----- Roaming paths (researched behavior: orc patrols, wildlife; camp orcs near Crushbone are static). -----
         b.AddRoam("roam_gfay_orc_patrol", 1.7f, RoamLoopMode.Loop,
@@ -99,6 +99,49 @@ public static partial class ClassicZoneContentDatabase
         b.AddZoneLine("felwitheb", 155f, 90f, 4f, -150f, -25f, MathF.PI, "Road east leads to Southern Felwithe.");
         b.AddZoneLine("butcher", -155f, 150f, 6f, 150f, -140f, 0f, "P99 map lists Butcherblock Mountains zone point at (-1564, 2609) in GFay.");
         b.AddZoneLine("lfaydark", 120f, 165f, 6f, -100f, -150f, 0f, "Lesser Faydark lies along the southern edge of Greater Faydark (P99/EQ Atlas).");
+
+        // ----- EQ coordinates (x, y, z in EQ order) from docs/reference/start_zones.json and PEQ research
+        // (docs/reference/zone-population-research.md). They are converted with the zone regions file's
+        // toScene matrix at load; without that file the offsets above stay as fallback. -----
+        // Kelethin class guild halls = the classic start_zones entries; the GM stands inside the hall and
+        // the scroll merchant stands next to the GM on the same platform.
+        b.SetGuildHallEq("WARRIOR", 283f, 340f, 77.09f);
+        b.SetGuildHallEq("RANGER", 523f, -447f, 117.53f);
+        b.SetGuildHallEq("DRUID", 226f, -629f, 77.06f);
+        b.SetGuildHallEq("BARD", 252f, -234f, 77.09f);
+        b.SetGuildHallEq("ROGUE", -216f, -504f, 161.09f);
+        b.SetNpcEq("npc_gfaydark_warrior_gm", 283f, 340f, 77.09f);
+        b.SetNpcEq("npc_gfaydark_warrior_scrolls", 291f, 344f, 77.09f);
+        b.SetNpcEq("npc_gfaydark_ranger_gm", 523f, -447f, 117.53f);
+        b.SetNpcEq("npc_gfaydark_ranger_scrolls", 531f, -443f, 117.53f);
+        b.SetNpcEq("npc_gfaydark_druid_gm", 226f, -629f, 77.06f);
+        b.SetNpcEq("npc_gfaydark_druid_scrolls", 234f, -625f, 77.06f);
+        b.SetNpcEq("npc_gfaydark_bard_gm", 252f, -234f, 77.09f);
+        b.SetNpcEq("npc_gfaydark_bard_scrolls", 260f, -230f, 77.09f);
+        b.SetNpcEq("npc_gfaydark_rogue_gm", -216f, -504f, 161.09f);
+        b.SetNpcEq("npc_gfaydark_rogue_scrolls", -208f, -500f, 161.09f);
+
+        // Static orcs outside the Crushbone tunnel (PEQ pathgrid 0 camps near the tunnel at -55, 2600).
+        b.SetNpcEq("mob_gfay_orc_centurion", 60f, 2390f, 19f);
+        b.SetNpcEq("mob_gfay_orc_shaman", -40f, 2380f, 19f);
+        b.SetNpcEq("mob_gfay_orc_oracle", 110f, 2395f, 19f);
+        b.SetRoamAnchorEq("roam_gfay_orc_patrol", 428f, 1889f, 19f);
+        b.SetNpcEq("mob_gfay_orc_arsonist", 1958f, 2271f, 19f); // P99: 100% at 1958, 2271
+        b.SetRoamAnchorEq("roam_gfay_bandits", -1260f, -706f, 19f); // P99 bandit camp -1260, -706
+
+        // Guards, quest givers and city merchants: exact PEQ spawn coordinates are not in the repo, so they
+        // are anchored to the nearest researched Kelethin start-zone platform instead of the zone focus.
+        b.SetNpcEq("npc_gfaydark_guard_brookrock", 303f, 350f, 77.09f);
+        b.SetNpcEq("npc_gfaydark_guard_orcflayer", 267f, -244f, 77.09f);
+        b.SetNpcEq("npc_gfaydark_guard_highmoon", 538f, -440f, 117.53f);
+        b.SetNpcEq("npc_gfaydark_dill_fireshine", 268f, 355f, 77.09f);
+        b.SetNpcEq("npc_gfaydark_expin", -206f, -496f, 161.09f);
+        b.SetNpcEq("npc_gfaydark_merchant_kelethin_arms", 295f, 326f, 77.09f);
+        b.SetNpcEq("npc_gfaydark_merchant_kelethin_provisions", 238f, -222f, 77.09f);
+
+        // Zone lines: Crushbone tunnel and the Butcherblock road (PEQ/P99 research).
+        b.SetZoneLineEq("crushbone", -55f, 2600f, 19f);
+        b.SetZoneLineEq("butcher", -1564f, 2609f, 19f);
 
         Register(b.Zone);
     }

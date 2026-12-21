@@ -41,7 +41,7 @@ public sealed class MobSimulation
 
     public MobSimulation(int count, Vector3 focus, float focusY, MapFileData map, float fieldRadius = FieldRadiusMeters, int seed = DefaultSeed)
     {
-        if (count < 1) throw new ArgumentOutOfRangeException(nameof(count));
+        if (count < 0) throw new ArgumentOutOfRangeException(nameof(count));
         if (fieldRadius <= 0f) throw new ArgumentOutOfRangeException(nameof(fieldRadius));
 
         Count = count;
@@ -56,7 +56,7 @@ public sealed class MobSimulation
         for (int i = 0; i < count; i++)
         {
             // Even spiral coverage, with a small seeded jitter so the camp does not look like a machine grid.
-            float radial = MathF.Sqrt((i + 0.5f) / count) * fieldRadius;
+            float radial = count > 0 ? MathF.Sqrt((i + 0.5f) / count) * fieldRadius : 0f;
             float angle = i * GoldenAngle;
             float jitter = (float)(rng.NextDouble() - 0.5) * 0.45f;
             float jx = (float)(rng.NextDouble() - 0.5) * 1.8f;

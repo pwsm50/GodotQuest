@@ -55,6 +55,7 @@ public sealed class WorldSession
 
     public BenchmarkRunner? Benchmark { get; set; }
 
+    private Vector3[]? _collisionFaces;
     private double _tickAccum;
     private bool _warnedNoAnimation;
 
@@ -249,16 +250,26 @@ public sealed class WorldSession
             }
             else if (draft != null)
             {
-                // Spawn inside the class guild hall: researched guild hall offset when available,
-                // otherwise the deterministic class ring offset so every race/class still lands apart.
+                // Spawn inside the class guild hall: EQ coordinates resolved through the zone regions map when
+                // available, otherwise the researched hall offset or the deterministic class ring offset.
                 float ox = 0f, oz = 0f;
+                float? hallGroundY = null;
                 GuildHallDef? hall = ClassicZoneContentDatabase.GetGuildHall(zoneCode, draft.Class.ToString());
-                if (hall != null) { ox = hall.OffsetX; oz = hall.OffsetZ; }
+                if (hall != null)
+                {
+                    EqZoneMapper? mapper = EqZoneMapper.TryLoad(assetsRoot, zoneCode, meta.UnitScale);
+                    ZoneEqPlacement.ResolveHallOffset(hall, mapper, focus, out ox, out oz, out hallGroundY);
+                    if (mapper != null && hall.HasEqCoords)
+                        GD.Print($"Camp Check: guild hall {hall.GuildHallName} placed from EQ coords ({hall.EqX}, {hall.EqY}, {hall.EqZ}) via {Path.GetFileName(mapper.SourcePath)}");
+                }
                 else if (start != null) { ox = start.GuildHallOffsetX; oz = start.GuildHallOffsetZ; }
                 float sx = focus.X + ox;
                 float sz = focus.Z + oz;
                 if (!map.Contains(sx, sz)) { sx = focus.X; sz = focus.Z; }
-                spawn = new Vector3(sx, map.SampleHeight(sx, sz, focus.Y) + 0.6f, sz);
+                float eqSpawnY = hallGroundY.HasValue
+                    ? session.SampleFloorNear(sx, sz, hallGroundY.Value, 10f, 6f, hallGroundY.Value) + 0.6f
+                    : map.SampleHeight(sx, sz, focus.Y) + 0.6f;
+                spawn = new Vector3(sx, eqSpawnY, sz);
                 if (start != null) facingYaw = start.EqHeading * MathF.Tau / 512f;
             }
             session.PlayerSpawn = spawn;
@@ -267,13 +278,16 @@ public sealed class WorldSession
             {
                 RaceDef raceDef = ClassicCharacterData.GetRace(draft.Race);
                 session.Player.SetVisualHeightMeters(ClassicHeights.GetHeightMeters(draft.Race));
-                GD.Print($"Camp Check: player race={raceDef.Name} model={raceDef.EqModelCode} height={ClassicHeights.GetHeightMeters(draft.Race):0.00}m template={playerTemplate.SourcePath}");
+                GD.Print($"Camp Check: player race={raceDef.Name} gender={draft.Gender} model={raceDef.ModelCode(draft.Gender)} face={draft.FaceIndex} height={ClassicHeights.GetHeightMeters(draft.Race):0.00}m template={playerTemplate.SourcePath}");
             }
             session.WorldRoot.AddChild(session.Player);
             session.CameraRig.Follow(session.Player);
         }
 
-        session.Simulation = new MobSimulation(opts.Mobs, new System.Numerics.Vector3(focus.X, 0f, focus.Z), focus.Y, map);
+        // Gameplay sessions contain only the zone's own population; the benchmark stress-mob field is
+        // disabled there (benchmark mode and the legacy self-test session keep --mobs stress mobs).
+        int simMobCount = (!benchmarkMode && draft != null) ? 0 : opts.Mobs;
+        session.Simulation = new MobSimulation(simMobCount, new System.Numerics.Vector3(focus.X, 0f, focus.Z), focus.Y, map);
         session.Mobs = new MobManager(session.Simulation, opts, session.CameraRig, meta, farMesh, template);
         session.WorldRoot.AddChild(session.Mobs);
 
@@ -322,28 +336,16 @@ public sealed class WorldSession
     {
         try
         {
-            EqAssetsIndex index = EqAssetsIndex.Load(assetsRoot);
             RaceDef raceDef = ClassicCharacterData.GetRace(draft.Race);
-            string code = raceDef.EqModelCode.Trim().ToLowerInvariant();
-            string? file = null;
-            if (index.Races.TryGetValue(code, out EqMobRef? raceRef)) file = raceRef.FileFull;
-            if (string.IsNullOrWhiteSpace(file) && index.Mobs.TryGetValue(code, out EqMobRef? mobRef)) file = mobRef.FileFull;
-            if (string.IsNullOrWhiteSpace(file) || !File.Exists(file))
+            string code = raceDef.ModelCode(draft.Gender).Trim().ToLowerInvariant();
+            EqRaceModelInfo? info = EqRaceModels.Resolve(assetsRoot, code, log);
+            if (info == null || string.IsNullOrWhiteSpace(info.ModelPath) || !File.Exists(info.ModelPath))
             {
                 log($"race model '{code}' is not in the local EQ asset index; using the zone mob template for the player.");
                 return null;
             }
-            var fi = new FileInfo(file);
-            var mobMeta = new MobMeta
-            {
-                Code = code,
-                Name = raceDef.Name,
-                SourceFullFile = fi.FullName,
-                SourceSize = fi.Length,
-                SourceMtimeUtcTicks = fi.LastWriteTimeUtc.Ticks,
-                HeightMeters = EqRaceHeights.HeightMetersForRace(code, code),
-            };
-            return NearMobTemplate.Load(mobMeta, assetsRoot, log);
+            log($"player race model {code} ({draft.Gender}) loaded from {info.ModelPath} ({info.Source}), face {draft.FaceIndex}");
+            return NearMobTemplate.LoadRace(info, raceDef.Name, ClassicHeights.GetHeightMeters(draft.Race), assetsRoot, draft.FaceIndex, log);
         }
         catch (Exception ex)
         {
@@ -374,6 +376,7 @@ public sealed class WorldSession
             faces[i] = new Vector3(collisionFloats[i * 3], collisionFloats[i * 3 + 1], collisionFloats[i * 3 + 2]);
         CollisionShape = new ConcavePolygonShape3D { BackfaceCollision = true };
         CollisionShape.SetFaces(faces);
+        _collisionFaces = faces;
         CollisionFaceCount = faces.Length / 3;
 
         // Mask 3 also covers the player's layer 2, so collision works from both bodies' point of view.
@@ -381,6 +384,39 @@ public sealed class WorldSession
         var shapeNode = new CollisionShape3D { Name = "CollisionShape", Shape = CollisionShape };
         body.AddChild(shapeNode);
         WorldRoot.AddChild(body);
+    }
+
+    /// <summary>
+    /// Returns the collision floor height at (x, z) nearest to the hint height: the highest triangle under
+    /// the point inside [hintY - below, hintY + above]. This keeps Kelethin NPCs on the platform at their EQ
+    /// height instead of snapping to the map grid's highest surface (which can be the tree canopy above).
+    /// Falls back to the map height grid when no collision triangle matches the window.
+    /// </summary>
+    public float SampleFloorNear(float x, float z, float hintY, float below, float above, float fallback)
+    {
+        Vector3[]? faces = _collisionFaces;
+        if (faces == null || faces.Length < 3 || float.IsNaN(hintY)) return Map.SampleHeight(x, z, fallback);
+        float minY = hintY - MathF.Max(0.1f, below);
+        float maxY = hintY + MathF.Max(0.1f, above);
+        float best = float.NegativeInfinity;
+        for (int i = 0; i + 2 < faces.Length; i += 3)
+        {
+            Vector3 a = faces[i], b = faces[i + 1], c = faces[i + 2];
+            if (x < MathF.Min(a.X, MathF.Min(b.X, c.X)) - 0.02f || x > MathF.Max(a.X, MathF.Max(b.X, c.X)) + 0.02f) continue;
+            if (z < MathF.Min(a.Z, MathF.Min(b.Z, c.Z)) - 0.02f || z > MathF.Max(a.Z, MathF.Max(b.Z, c.Z)) + 0.02f) continue;
+            if (MathF.Max(a.Y, MathF.Max(b.Y, c.Y)) < minY || MathF.Min(a.Y, MathF.Min(b.Y, c.Y)) > maxY) continue;
+            float denom = (b.Z - c.Z) * (a.X - c.X) + (c.X - b.X) * (a.Z - c.Z);
+            if (MathF.Abs(denom) < 1e-9f) continue;
+            float w1 = ((b.Z - c.Z) * (x - c.X) + (c.X - b.X) * (z - c.Z)) / denom;
+            float w2 = ((c.Z - a.Z) * (x - c.X) + (a.X - c.X) * (z - c.Z)) / denom;
+            float w3 = 1f - w1 - w2;
+            if (w1 < -0.001f || w2 < -0.001f || w3 < -0.001f) continue;
+            float y = w1 * a.Y + w2 * b.Y + w3 * c.Y;
+            if (y < minY || y > maxY) continue;
+            if (y > best) best = y;
+        }
+        if (best > float.NegativeInfinity) return best;
+        return Map.SampleHeight(x, z, fallback);
     }
 
     /// <summary>Called every frame by CampCheckApp._Process.</summary>

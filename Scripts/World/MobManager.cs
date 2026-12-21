@@ -94,27 +94,31 @@ public partial class MobManager : Node3D
                            $"{EqRaceHeights.ZoneMetersPerSceneUnit:0.0000} m per scene unit (0.3048 m/EQ foot x 10). " +
                            "Re-bake with the converter so the zone is not too small next to character models.");
 
-        _multiMesh = new MultiMesh
+        // Gameplay sessions run without the benchmark stress-mob field (sim.Count == 0): no MultiMesh is built.
+        if (sim.Count > 0)
         {
-            TransformFormat = MultiMesh.TransformFormatEnum.Transform3D,
-            UseCustomData = true,
-            Mesh = farMesh,
-            InstanceCount = sim.Count,
-        };
-        _multiMeshNode = new MultiMeshInstance3D
-        {
-            Name = "FarMobs",
-            Multimesh = _multiMesh,
-            CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
-            CustomAabb = ComputeFieldAabb(sim),
-        };
-        AddChild(_multiMeshNode);
+            _multiMesh = new MultiMesh
+            {
+                TransformFormat = MultiMesh.TransformFormatEnum.Transform3D,
+                UseCustomData = true,
+                Mesh = farMesh,
+                InstanceCount = sim.Count,
+            };
+            _multiMeshNode = new MultiMeshInstance3D
+            {
+                Name = "FarMobs",
+                Multimesh = _multiMesh,
+                CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
+                CustomAabb = ComputeFieldAabb(sim),
+            };
+            AddChild(_multiMeshNode);
 
-        for (int i = 0; i < sim.Count; i++)
-        {
-            _bobAmplitude[i] = 0.06f + (float)_rng.NextDouble() * 0.10f;
-            // Custom data: x = phase offset, y = unused, z = bob amplitude, w = unused.
-            _multiMesh.SetInstanceCustomData(i, new Color(sim.Mobs[i].Phase, 0f, _bobAmplitude[i], 0f));
+            for (int i = 0; i < sim.Count; i++)
+            {
+                _bobAmplitude[i] = 0.06f + (float)_rng.NextDouble() * 0.10f;
+                // Custom data: x = phase offset, y = unused, z = bob amplitude, w = unused.
+                _multiMesh.SetInstanceCustomData(i, new Color(sim.Mobs[i].Phase, 0f, _bobAmplitude[i], 0f));
+            }
         }
 
         UpdateFarTransforms();
@@ -125,6 +129,7 @@ public partial class MobManager : Node3D
 
     private static Aabb ComputeFieldAabb(MobSimulation sim)
     {
+        if (sim.Count == 0) return new Aabb();
         float minX = float.MaxValue, minY = float.MaxValue, minZ = float.MaxValue;
         float maxX = float.MinValue, maxY = float.MinValue, maxZ = float.MinValue;
         foreach (var m in sim.Mobs)

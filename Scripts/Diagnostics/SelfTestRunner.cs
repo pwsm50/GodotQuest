@@ -298,8 +298,8 @@ public static class SelfTestRunner
             menu.ShowCreation();
             menu.SelectRaceForTest(RaceId.Human);
             menu.SelectClassForTest(ClassId.Paladin);
-            Check(menu.IsCreating && menu.CurrentDraft.Race == RaceId.Human && menu.CurrentDraft.Class == ClassId.Paladin && CharacterCreationRules.BonusAttributePoints == 2,
-                "character creation keeps race/class choices and offers exactly 2 bonus attribute points");
+            Check(menu.IsCreating && menu.CurrentDraft.Race == RaceId.Human && menu.CurrentDraft.Class == ClassId.Paladin && CharacterCreationRules.BonusAttributePoints == 20 && menu.CurrentDraft.TotalBonusPoints == 0,
+                "character creation keeps race/class choices and offers 20 unspent bonus attribute points");
             menu.Free();
             await host.ToSignal(host.GetTree(), SceneTree.SignalName.ProcessFrame);
 

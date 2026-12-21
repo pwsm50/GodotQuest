@@ -177,8 +177,15 @@ internal static class ZoneBaker
             }
             if (tier0.Count == 0) continue;
 
+            // Foliage/alpha-tested and blended surfaces (leaves, branches, cutout cards, glows) are never
+            // decimated: collapsing leaf cards lets distant canopies change shape between LOD tiers and
+            // shimmer/flicker. They stay at tier-0 geometry in every tier; opaque geometry is decimated.
+            var keepInLod = new HashSet<int>();
+            foreach (MaterialMeta m in materials.Materials)
+                if (m.AlphaMode != MaterialAlphaModes.Opaque) keepInLod.Add(m.Id);
+
             var lods = new List<MeshLodData> { new() { Tier = 0, Surfaces = tier0 } };
-            (List<MeshSurfaceData>? surfaces, float usedStep) lod1 = BuildLod(tier0, lod1StartStep, targetRatio: 0.62f, acceptRatio: 0.86f);
+            (List<MeshSurfaceData>? surfaces, float usedStep) lod1 = BuildLod(tier0, lod1StartStep, targetRatio: 0.62f, acceptRatio: 0.86f, keepInLod);
             List<MeshSurfaceData>? prev = tier0;
             if (lod1.surfaces != null)
             {
@@ -186,14 +193,14 @@ internal static class ZoneBaker
                 prev = lod1.surfaces;
             }
             float lod2Start = lod1.surfaces != null ? MathF.Max(lod2StartStep, lod1.usedStep * 1.5f) : lod2StartStep;
-            var lod2 = BuildLod(prev, lod2Start, targetRatio: 0.36f, acceptRatio: 0.76f);
+            var lod2 = BuildLod(prev, lod2Start, targetRatio: 0.36f, acceptRatio: 0.76f, keepInLod);
             if (lod2.surfaces != null) lods.Add(new MeshLodData { Tier = 2, Surfaces = lod2.surfaces });
             else
             {
                 // If tier 1 was skipped, allow tier 2 to be built directly from tier 0.
                 if (lod1.surfaces == null)
                 {
-                    lod2 = BuildLod(tier0, lod2Start, targetRatio: 0.36f, acceptRatio: 0.76f);
+                    lod2 = BuildLod(tier0, lod2Start, targetRatio: 0.36f, acceptRatio: 0.76f, keepInLod);
                     if (lod2.surfaces != null) lods.Add(new MeshLodData { Tier = 2, Surfaces = lod2.surfaces });
                 }
             }
@@ -305,7 +312,7 @@ internal static class ZoneBaker
     }
 
     private static (List<MeshSurfaceData>? surfaces, float usedStep) BuildLod(List<MeshSurfaceData> prev, float startStep,
-        float targetRatio, float acceptRatio)
+        float targetRatio, float acceptRatio, HashSet<int> keepSurfaceMaterials)
     {
         int prevTris = 0;
         foreach (var s in prev) prevTris += s.TriangleCount;
@@ -321,6 +328,12 @@ internal static class ZoneBaker
             int count = 0;
             foreach (var s in prev)
             {
+                if (keepSurfaceMaterials.Contains(s.MaterialId))
+                {
+                    candidate.Add(s);
+                    count += s.TriangleCount;
+                    continue;
+                }
                 MeshSurfaceData c = GeometryUtil.ClusterDecimate(s, step);
                 if (c.TriangleCount > 0) { candidate.Add(c); count += c.TriangleCount; }
             }

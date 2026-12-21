@@ -18,6 +18,9 @@ public partial class ContentWorldRenderer : Node3D
         public Label3D Label = null!;
         public float HeightMeters = 1.8f;
         public string LabelKey = "";
+        public NearMobTemplate Template = null!;
+        public List<AnimationPlayer> Players = new();
+        public float ShotRemaining;
     }
 
     private readonly ContentRuntime _runtime;
@@ -157,6 +160,7 @@ public partial class ContentWorldRenderer : Node3D
 
         Node instance = template.Template.Duplicate();
         modelRoot.AddChild(instance);
+        var players = new List<AnimationPlayer>();
 
         foreach (AnimationPlayer player in NearMobTemplate.FindAll<AnimationPlayer>(instance))
         {
@@ -165,6 +169,7 @@ public partial class ContentWorldRenderer : Node3D
             player.SpeedScale = 0.85f + (Math.Abs(npc.Id.GetHashCode()) % 25) / 100f;
             player.Play(clip);
             if (length > 0.01) player.Seek((Math.Abs(npc.Id.GetHashCode()) % 100) / 100.0 * length, true);
+            players.Add(player);
         }
 
         var label = new Label3D
@@ -184,7 +189,30 @@ public partial class ContentWorldRenderer : Node3D
 
         holder.Position = new Vector3(npc.WorldX, npc.WorldY, npc.WorldZ);
         holder.Rotation = new Vector3(0f, npc.Yaw, 0f);
-        _actors[npc.Id] = new Actor { Npc = npc, Holder = holder, Label = label, HeightMeters = height, LabelKey = label.Text };
+        _actors[npc.Id] = new Actor
+        {
+            Npc = npc, Holder = holder, Label = label, HeightMeters = height, LabelKey = label.Text,
+            Template = template, Players = players,
+        };
+    }
+
+    /// <summary>Plays a one-shot animation (for example Attack when the mob swings) and returns to idle afterwards.</summary>
+    public bool PlayOneShot(string npcId, AvatarAnimState state)
+    {
+        if (!_actors.TryGetValue(npcId, out Actor? actor)) return false;
+        double maxLength = 0;
+        bool played = false;
+        foreach (AnimationPlayer player in actor.Players)
+        {
+            string? clip = NearMobTemplate.PickClip(player, state, out double length);
+            if (clip == null) continue;
+            NearMobTemplate.ConfigureClip(player, clip, loop: false);
+            player.Play(clip, 0.08);
+            if (length > maxLength) maxLength = length;
+            played = true;
+        }
+        if (played) actor.ShotRemaining = (float)Math.Clamp(maxLength > 0.01 ? maxLength : 0.5, 0.15, 4.0);
+        return played;
     }
 
     public float GetActorHeight(string npcId) => _actors.TryGetValue(npcId, out Actor? a) ? a.HeightMeters : 1.8f;
@@ -235,6 +263,20 @@ public partial class ContentWorldRenderer : Node3D
                 float dx = npc.WorldX - cameraPosition.Value.X;
                 float dz = npc.WorldZ - cameraPosition.Value.Z;
                 a.Label.Visible = dx * dx + dz * dz < 90f * 90f;
+            }
+            if (a.ShotRemaining > 0f && delta > 0f)
+            {
+                a.ShotRemaining -= delta;
+                if (a.ShotRemaining <= 0f)
+                {
+                    foreach (AnimationPlayer player in a.Players)
+                    {
+                        string? clip = NearMobTemplate.PickAnimationForPlayer(player, a.Template.AnimationName, out _);
+                        if (clip == null) continue;
+                        NearMobTemplate.ConfigureClip(player, clip, loop: true);
+                        player.Play(clip, 0.15);
+                    }
+                }
             }
         }
         if (_target != null)
