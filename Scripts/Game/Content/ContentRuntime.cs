@@ -217,6 +217,16 @@ public sealed class ContentRuntime
         }
     }
 
+    internal SpawnedNpc AddDebugMob(NpcDef def)
+    {
+        var npc = new SpawnedNpc { Def=def, OriginX=OriginX, OriginZ=OriginZ, OffsetX=def.OffsetX,
+            OffsetZ=def.OffsetZ, CurrentHp=def.MaxHp, IsAlive=true };
+        UpdateWorldPosition(npc,initial:true);
+        _byId.Add(def.Id,npc);
+        _npcs.Add(npc);
+        return npc;
+    }
+
     public SpawnedNpc? FindNpc(string id)
         => _byId.TryGetValue(id, out SpawnedNpc? npc) ? npc : null;
 

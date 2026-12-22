@@ -1,0 +1,113 @@
+using CampCheck.Game.Characters;
+using CampCheck.Game.Combat;
+using Godot;
+using static CampCheck.UI.Folio;
+
+namespace CampCheck.UI;
+
+// A target's strip follows its frame. Player strips have independent placement and preferences.
+internal partial class EffectStrip : Panel
+{
+    private readonly bool? _debuff;
+    private readonly string _key;
+    private readonly Control _items;
+    private readonly List<(ActiveEffect Effect, Label Timer)> _slots = new();
+    private bool _names;
+    private IReadOnlyList<ActiveEffect> _effects = [];
+
+    public EffectStrip(bool? debuff)
+    {
+        _debuff = debuff;
+        _key = debuff == true ? "debuffs" : "buffs";
+        MouseFilter = debuff.HasValue ? MouseFilterEnum.Stop : MouseFilterEnum.Ignore;
+        if (debuff.HasValue)
+        {
+            AddThemeStyleboxOverride("panel",Style("101219ed","78613b"));
+            _names = PlayerFrame.Preference(_key,"names",false);
+            Hide();
+            GuiInput += input =>
+            {
+                if (input is not InputEventMouseButton {Pressed:true,ButtonIndex:MouseButton.Right}) return;
+                _names = !_names;
+                PlayerFrame.SavePreference(_key,"names",_names);
+                Rebuild();
+                AcceptEvent();
+            };
+        }
+        else AddThemeStyleboxOverride("panel",new StyleBoxEmpty());
+        _items = new Control { MouseFilter=MouseFilterEnum.Ignore };
+        AddChild(_items);
+    }
+
+    public void Sync(IReadOnlyList<ActiveEffect> effects)
+    {
+        _effects = effects;
+        int index = 0;
+        foreach (var effect in effects)
+        {
+            if (_debuff.HasValue && effect.IsDebuff != _debuff) continue;
+            if (index >= _slots.Count || _slots[index].Effect != effect) { Rebuild(); return; }
+            index++;
+        }
+        if (index != _slots.Count) Rebuild();
+        else UpdateTimers();
+    }
+
+    private void UpdateTimers()
+    {
+        foreach (var (effect,timer) in _slots)
+        {
+            int seconds = Math.Max(0,(int)Math.Ceiling(effect.RemainingSeconds));
+            timer.Text = effect.IsPermanent ? "∞" : seconds >= 3600 ? $"{seconds/3600}h" :
+                seconds >= 60 ? $"{seconds/60}m" : $"{seconds}s";
+        }
+    }
+
+    private void Rebuild()
+    {
+        Clear(_items);
+        _slots.Clear();
+        bool player = _debuff.HasValue;
+        int cell = player ? 40 : 34;
+        int columns = _names ? 1 : player ? 7 : Math.Max(1,(int)GetParent<Control>().Size.X/cell);
+        int nameWidth = 0;
+        if (_names)
+        {
+            var measure = Txt(_items,"",0,0,1,1,17);
+            var font = measure.GetThemeFont("font");
+            foreach (var effect in _effects)
+                if (effect.IsDebuff == _debuff) nameWidth = Math.Max(nameWidth,Mathf.CeilToInt(font.GetStringSize(effect.Name,fontSize:17).X));
+            measure.Hide();
+        }
+        int rowWidth = nameWidth + 104;
+        foreach (var e in _effects)
+        {
+            if (player && e.IsDebuff != _debuff) continue;
+            int i = _slots.Count;
+            int x = (player ? 6 : 0) + (i%columns)*cell;
+            int y = (player ? 6 : 0) + (i/columns)*cell;
+            var ability = AbilityDatabase.Get(e.Id.StartsWith("song:") ? e.Id[5..] : e.Id);
+            var (symbol,tone) = ability != null ? SpellBookUI.Symbol(ability) : (e.IsDebuff ? "bolt" : "shield",e.IsDebuff ? 2 : 6);
+            var row = At(_items,new Control { MouseFilter=MouseFilterEnum.Pass },x,y,_names ? rowWidth : cell-3,cell-3);
+            row.TooltipText = CharacterSheetUI.EffectTooltip(e,false) +
+                (string.IsNullOrWhiteSpace(ability?.Description) ? "" : "\n"+ability.Description);
+            Icon(row,symbol,0,0,cell-4,tone);
+            if (_names) Txt(row,e.Name,44,0,nameWidth,36,17,White);
+            var timer = Txt(row,"",_names ? rowWidth-52 : 0,_names ? 0 : cell-22,
+                _names ? 52 : cell-4,_names ? 36 : 18,player ? 15 : 13,
+                e.IsDebuff ? "ffaaa2" : White,align:_names ? Right : Center,bold:true);
+            timer.AddThemeConstantOverride("outline_size",5);
+            timer.AddThemeColorOverride("font_outline_color",Colors.Black);
+            _slots.Add((e,timer));
+        }
+        if (player) Visible = _slots.Count>0;
+        if (_slots.Count>0)
+        {
+            int width = _names ? rowWidth : cell*Math.Min(columns,_slots.Count)-4;
+            int height = cell*((_slots.Count+columns-1)/columns)-4;
+            Size = new Vector2(width,height) + (player ? new Vector2(12,12) : Vector2.Zero);
+            _items.Size = Size;
+        }
+        UpdateTimers();
+    }
+}

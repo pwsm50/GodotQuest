@@ -130,44 +130,7 @@ public partial class GameplaySession : Node
         _npcToCandidateId.Clear();
         _combatMobs.Clear();
         int index = 0;
-        foreach (SpawnedNpc npc in Content.Npcs)
-        {
-            int candidateId;
-            if (npc.Def.IsAttackable)
-            {
-                candidateId = _nextMobId++;
-                var mob = new CombatMob
-                {
-                    Id = candidateId,
-                    DefId = npc.Def.Id,
-                    Name = npc.Def.Name,
-                    Level = Math.Max(1, npc.Def.Level),
-                    Hp = Math.Max(1, npc.Def.MaxHp),
-                    MaxHp = Math.Max(1, npc.Def.MaxHp),
-                    Ac = 8 + Math.Max(1, npc.Def.Level) * 8,
-                    DamageMin = Math.Max(1, npc.Def.DamageMin),
-                    DamageMax = Math.Max(1, npc.Def.DamageMax),
-                    AttackDelaySeconds = npc.Def.AttackDelaySeconds > 0.2f ? npc.Def.AttackDelaySeconds : 2.5f,
-                    IsNpc = true,
-                    IsAttackable = true,
-                    XpReward = npc.Def.XpReward,
-                    CoinReward = npc.Def.CoinRewardCopper,
-                    X = npc.WorldX,
-                    Y = npc.WorldY,
-                    Z = npc.WorldZ,
-                    Yaw = npc.Yaw,
-                };
-                _combatMobs[npc.Def.Id] = mob;
-                Combat.AddMob(mob);
-            }
-            else
-            {
-                candidateId = 100000 + index;
-            }
-            index++;
-            _npcToCandidateId[npc.Def.Id] = candidateId;
-            _candidateToNpc[candidateId] = npc;
-        }
+        foreach (var npc in Content.Npcs) RegisterActor(npc, index++);
 
         Actors = new ContentWorldRenderer(Content, _world.NearTemplate, _world.AssetsRoot);
         _world.WorldRoot.AddChild(Actors);
@@ -224,9 +187,13 @@ public partial class GameplaySession : Node
         WireEvents();
         RegisterEditablePanels();
         _world.Hud.EnableWindowHandles();
+        _world.Hud.ExtendedTargetSelected += id =>
+        {
+            if (Content.FindNpc(id) is { IsAlive:true } npc) SelectTarget(npc);
+        };
 
         // ----- Initial HUD state and graphics settings.
-        _world.Hud.SetCharacter(Character);
+        _world.Hud.SetCharacter(Character, _world.AssetsRoot);
         _world.Hud.SetLocation(_world.Meta.ZoneName, _start.CityName, _startFallback ? "start zone not converted" : _start.GuildHallName);
         string notice = _zoneNotice;
         if (_startFallback)
@@ -410,6 +377,17 @@ public partial class GameplaySession : Node
 
         Escape.ResumeRequested += () => RefreshHudNow();
         Escape.SettingsChanged += () => RefreshHudNow();
+        Escape.DebugModeChanged += SetDebugMode;
+        Escape.VisibilityChanged += () =>
+        {
+            if (DebugTools == null) return;
+            if (Escape.Visible)
+            {
+                _resumeDebug = DebugTools.Visible;
+                DebugTools.Hide();
+            }
+            else if (_resumeDebug && Escape.DebugEnabled) DebugTools.Show();
+        };
         Escape.DebugLevelChanged += OnDebugLevelChanged;
         Escape.DebugGearChanged += OnDebugGearChanged;
 
@@ -602,7 +580,6 @@ public partial class GameplaySession : Node
         }
         else
         {
-            if (Combat.IsAutoAttacking) Combat.StopAutoAttack();
             Combat.SetTarget(null);
         }
         UpdateTargetFrame();
@@ -671,17 +648,14 @@ public partial class GameplaySession : Node
                 best = npc;
             }
         }
-        SelectTarget(best, announce: best != null);
+        if (best != null) SelectTarget(best);
     }
 
     private void UpdateTargetFrame()
     {
-        if (Target == null || !Target.IsAlive)
-        {
-            _world.Hud.SetTargetInfo(null, 0, 0, 1, false, false);
-            return;
-        }
-        _world.Hud.SetTargetInfo(Target.Name, Target.Def.Level, Target.CurrentHp, Math.Max(1, Target.MaxHp), Target.Def.IsAttackable, !Target.Def.IsAttackable);
+        CombatMob? mob = null;
+        if (Target is { IsAlive:true }) _combatMobs.TryGetValue(Target.Id,out mob);
+        _world.Hud.UpdateTargets(Target,mob,Combat,Actors);
     }
 
     // ------------------------------------------------------------------------------------------------ input
@@ -699,6 +673,12 @@ public partial class GameplaySession : Node
         Key code = key.PhysicalKeycode != Key.None ? key.PhysicalKeycode : key.Keycode;
         if (code == Key.None) code = key.Keycode;
 
+        if (code == Key.F8 && Escape.DebugEnabled && !Escape.Visible && DebugTools != null)
+        {
+            DebugTools.Visible = !DebugTools.Visible;
+            GetViewport().SetInputAsHandled();
+            return;
+        }
         if (code == Key.Escape)
         {
             HandleEscape();
@@ -747,6 +727,95 @@ public partial class GameplaySession : Node
     private bool CanUseWorldInput()
         => !UiEdit.IsEditing && !Escape.IsOpen && !Dialog.IsShowing;
 
+    internal DebugWindow? DebugTools { get; private set; }
+    internal event Action<CharacterDraft>? DebugCharacterRequested;
+    internal event Action<EqZoneRef>? DebugTravelRequested;
+    private bool _resumeDebug;
+
+    private void SetDebugMode(bool enabled)
+    {
+        _world.Player?.SetDebugMovement(enabled, enabled);
+        _resumeDebug = enabled;
+        if (enabled && DebugTools == null)
+        {
+            DebugTools = new DebugWindow(_world, _draft);
+            DebugTools.PlayerProtectionChanged += on => Character.DebugUnkillable = on;
+            DebugTools.Spawn += SpawnDebugMob;
+            DebugTools.ChangeCharacter += next => DebugCharacterRequested?.Invoke(next);
+            DebugTools.Travel += zone => DebugTravelRequested?.Invoke(zone);
+            AddChild(DebugTools);
+        }
+        if (!enabled)
+        {
+            DebugTools?.SetProtection(false, false);
+            foreach (var mob in _combatMobs.Values) mob.DebugUnkillable = false;
+        }
+        if (DebugTools != null) DebugTools.Visible = enabled && !Escape.Visible;
+    }
+
+    private void RegisterActor(SpawnedNpc npc, int index)
+    {
+        int candidateId;
+        if (npc.Def.IsAttackable)
+        {
+            candidateId = _nextMobId++;
+            var mob = new CombatMob
+            {
+                Id = candidateId,
+                DefId = npc.Def.Id,
+                Name = npc.Def.Name,
+                Level = Math.Max(1, npc.Def.Level),
+                Hp = Math.Max(1, npc.Def.MaxHp),
+                MaxHp = Math.Max(1, npc.Def.MaxHp),
+                Ac = 8 + Math.Max(1, npc.Def.Level) * 8,
+                DamageMin = Math.Max(1, npc.Def.DamageMin),
+                DamageMax = Math.Max(1, npc.Def.DamageMax),
+                AttackDelaySeconds = npc.Def.AttackDelaySeconds > 0.2f ? npc.Def.AttackDelaySeconds : 2.5f,
+                IsNpc = true,
+                IsAttackable = true,
+                XpReward = npc.Def.XpReward,
+                CoinReward = npc.Def.CoinRewardCopper,
+                X = npc.WorldX,
+                Y = npc.WorldY,
+                Z = npc.WorldZ,
+                Yaw = npc.Yaw,
+            };
+            _combatMobs[npc.Def.Id] = mob;
+            Combat.AddMob(mob);
+        }
+        else
+        {
+            candidateId = 100000 + index;
+        }
+        _npcToCandidateId[npc.Def.Id] = candidateId;
+        _candidateToNpc[candidateId] = npc;
+    }
+
+    private void SpawnDebugMob(NpcDef spec)
+    {
+        if (!Escape.DebugEnabled || _world.Player is not { } player) return;
+        var point = player.GlobalPosition + player.VisualForward * 5;
+        if (!_world.Map.Contains(point.X, point.Z))
+        {
+            DebugTools?.Report("Face toward the interior of the zone.");
+            return;
+        }
+        var npc = Content.AddDebugMob(new NpcDef
+        {
+            Id = $"debug_{Guid.NewGuid():N}", Name = spec.Name, Kind = NpcKind.Mob,
+            IsAttackable = true, ModelCode = spec.ModelCode, Level = spec.Level,
+            HeightFeet = spec.HeightFeet, MaxHp = spec.MaxHp, DamageMin = spec.DamageMin,
+            DamageMax = spec.DamageMax, AttackDelaySeconds = spec.AttackDelaySeconds,
+            AggroRangeMeters = spec.AggroRangeMeters, RespawnSeconds = float.PositiveInfinity,
+            OffsetX = point.X - Content.OriginX, OffsetZ = point.Z - Content.OriginZ, GroundHintY = point.Y
+        });
+        RegisterActor(npc, Content.Npcs.Count - 1);
+        _combatMobs[npc.Id].DebugUnkillable = DebugTools?.ProtectSpawns == true;
+        Actors.SpawnActor(npc);
+        SelectTarget(npc, false);
+        DebugTools?.Report($"Spawned {npc.Name}.");
+    }
+
     private void HandleEscape()
     {
         if (Escape.IsOpen)
@@ -757,6 +826,7 @@ public partial class GameplaySession : Node
         else
         {
             var windows = new (bool Open,int Layer,Action Close)[] {
+                (DebugTools?.Visible == true, 23, () => DebugTools?.Hide()),
                 (Vendor.IsOpen,Vendor.Layer,Vendor.Close),
                 (Sheet.IsOpen,Sheet.Layer,Sheet.Close),
                 (SpellBook.IsOpen,SpellBook.Layer,SpellBook.Close),
@@ -765,12 +835,21 @@ public partial class GameplaySession : Node
                 (_world.Hud.WorldMapVisible,_world.Hud.WorldMapOverlay.GetCanvasLayerNode().Layer,()=>_world.Hud.ToggleWorldMap())
             };
             var top = windows.Where(w=>w.Open).OrderByDescending(w=>w.Layer).FirstOrDefault();
-            if (top.Close != null) top.Close(); else Escape.Open();
+            if (top.Close != null) top.Close();
+            else if (Target != null) SelectTarget(null, announce: false);
+            else Escape.Open();
         }
     }
 
     public void ToggleAutoAttack()
     {
+        if (Combat.IsAutoAttacking)
+        {
+            Combat.StopAutoAttack();
+            _world.Player?.SetCombat(false);
+            ShowMessage("Auto-attack off.");
+            return;
+        }
         if (!Character.IsAlive) return;
         if (Target == null)
         {
@@ -785,13 +864,6 @@ public partial class GameplaySession : Node
         if (!_combatMobs.TryGetValue(Target.Def.Id, out CombatMob? mob) || !mob.IsAlive)
         {
             ShowMessage("Your target is already dead.");
-            return;
-        }
-        if (Combat.IsAutoAttacking)
-        {
-            Combat.StopAutoAttack();
-            _world.Player?.SetCombat(false);
-            ShowMessage("Auto-attack off.");
             return;
         }
         if (_world.Player != null)
@@ -948,6 +1020,8 @@ public partial class GameplaySession : Node
             ShowMessage($"{deadName} is dead.");
         }
 
+        _world.Hud.SetAutoAttack(Combat.IsAutoAttacking);
+        player?.SetCombat(Combat.IsAutoAttacking);
         ulong actorStart = Time.GetTicksUsec();
         if (Actors != null) Actors.Sync(step, _world.CameraRig.Camera.GlobalPosition);
         ActorSyncMs = (Time.GetTicksUsec() - actorStart) / 1000.0;
@@ -1152,13 +1226,13 @@ public partial class GameplaySession : Node
     private void RefreshHudNow()
     {
         _hudTimer = 0f;
-        _world.Hud.RefreshVitals(Combat?.CoinsCopper ?? 0);
+        _world.Hud.RefreshVitals();
         UpdateTargetFrame();
     }
 
     private void ShowMessage(string text, double seconds = 5.0)
     {
         if (string.IsNullOrWhiteSpace(text)) return;
-        _world?.Hud?.ShowMessage(text, seconds);
+        System.Diagnostics.Debug.WriteLine(text);
     }
 }

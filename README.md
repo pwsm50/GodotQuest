@@ -106,6 +106,15 @@ The script remembers the Godot path it found in `%LOCALAPPDATA%\CampCheck\godot-
 
 ---
 
+## Debug controls
+
+Start with `.\run.cmd game`. Open **Esc → Debug mode** and resume. **F8** hides or shows the movable window. Hiding it keeps debug movement active. Turn debug mode off in the Escape menu to restore normal movement.
+
+- Flight starts enabled. Hold Space to rise or Shift to descend. Double-tap Space to drop or resume flying. Speed applies both on the ground and in flight, from 1 to 150 m/s.
+- Search for a mob by name. Choose **Next appearance** if multiple models share a name. Double-click a row or choose **Spawn ahead** to spawn a temporary enemy five meters ahead and target it.
+- Race, class and face changes **save to the current character** when you choose **Apply character**. Options follow character creation rules. A new class gets starter gear. Returning to a class restores its bag, equipment, skills, abilities and hotbars.
+- Search for a zone and double-click or choose **Teleport**. The first visit builds missing cache data from local assets. Wait for preparation to finish. Zone changes and character changes reload the world and clear temporary spawns.
+
 ## Manual commands (reference)
 
 Set your engine path once (the `.exe` inside the unzipped `Godot_v4.8-stable_mono_win64` folder; add `_console` before `.exe` to see terminal output):
@@ -172,7 +181,7 @@ Controls:
 | **Space** / **Shift** | Jump / walk (the Fall animation shows only after a drop of about 2 m below the jump apex) |
 | **Wheel** | Zoom camera |
 | **Tab** / **left click** | Smart target (front cone, nearest hostile first, falls back to nearby NPCs); click a model or click empty ground to clear |
-| **Q** or **F** | Toggle auto-attack on the current hostile target |
+| **Q** or **F** | Start auto-attack on a nearby hostile target or stop it even without a target |
 | **H** | Talk to the targeted NPC (opens the bottom dialog box; options are left of the NPC text; number keys 1–9 select) |
 | **1–0, -, =** / **PageUp/PageDown** | Use ability slot / switch the keyboard to another hotbar |
 | **E** | Character sheet with attributes, modifier tooltips, equipment slots and 3D doll |
@@ -180,10 +189,18 @@ Controls:
 | **J** | Quest journal |
 | **M** | World map (Esc closes) |
 | **K** | Toggle UI edit mode (move/resize on a 5 unit grid, lock, hide, reset; saved to `user://ui_layout.cfg`) |
-| **Escape** | Close current window, or open the Escape menu (Resume Game, Settings, Controls, Copy Diagnostics, Debug Tools, Exit to Character Select, Exit to Desktop) |
+| **Escape** | Close the front window, then clear the selected target, then open the Escape menu on successive presses |
 | **X** / **Z** | Sit / crouch |
 
-HUD: live player frame (name, race/class, level, HP/mana/endurance, XP bar, coins), target frame bottom-right, action bar, NPC dialog box, message toast, top-center performance strip, zone minimap with live mob dots and player arrow, and world map overlay. The bottom-left controls/diagnostics panel is removed in gameplay; controls are listed under Escape > Controls. Debug tools (Escape → Debug Tools) enable level −5/−1/+1/+5/Max and Starter/Medium/Best-in-Slot gear buttons. In benchmark mode the HUD stays on the old benchmark layout and the minimap arrow follows the benchmark camera.
+Clicking empty ground keeps your target. Auto-attack stays armed while an enemy remains engaged. If your target dies or you clear it, select another enemy to resume swinging. A pulsing red outline around your player frame indicates that auto-attack is on.
+
+The player frame shows name, HP, mana and stamina. Right-click it to toggle the portrait, background and border independently. Drag its background to move it or a corner to resize it. The red combat indicator remains visible even if you hide the normal border.
+
+The target and target-of-target frames use the same design. NPCs and pets show HP. When an enemy is fighting you, its target frame shows your resources. Click an enemy in Extended Targets to select it. The list follows live aggro, including enemies currently fighting your pet.
+
+Right-click Buffs or Debuffs to switch that panel between icons with timers and named rows. Hover an icon for details. Right-click the main target frame to place its small effects above or below the frame. These icons always show timers without names. Each panel can be moved and resized independently.
+
+The HUD also includes a target frame, action bars, NPC dialogue, performance strip, minimap and world map. Escape → Controls lists controls. Escape → Debug Tools provides level and gear presets. Benchmark mode retains the benchmark layout.
 
 Other runtime options go after `--`, e.g. `& $godot --path . -- --mobs 400 --near 12 --zone gfaydark --help`. Use `--skip-menu` to skip character creation with a default Wood Elf Warrior for quick testing.
 

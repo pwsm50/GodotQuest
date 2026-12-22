@@ -38,7 +38,6 @@ public abstract partial class CampCheckApp : Node3D
         catch (Exception ex)
         {
             GD.PushError("Character save failed: " + ex.Message);
-            _session.Hud.ShowMessage("Unable to save character. Check available disk space.", 8);
             return false;
         }
     }
@@ -103,6 +102,36 @@ public abstract partial class CampCheckApp : Node3D
 
         if (opts.SelfTest)
         {
+            if (OS.GetEnvironment("CAMP_CHECK_COMBAT_ONLY") == "1")
+            {
+                var errors = CombatEngine.CombatSelfCheck();
+                SelfTestRunner.CheckCombatPanels(this, errors);
+                var save = new CharacterSave { Draft = CreateDefaultDraft(), Level = 5, Bag = ["test"] };
+                save.ApplyDebugDraft(CreateDefaultDraft(ClassId.Bard));
+                save.ApplyDebugDraft(CreateDefaultDraft());
+                if (save.Bag is not ["test"]) errors.Add("Debug class change lost the original bag.");
+                if (OS.GetEnvironment("CAMP_CHECK_DEBUG_TEST") == "1")
+                {
+                    await StartWorldAsync(opts, false, CreateDefaultDraft(), null, null, "Debug checks");
+                    var game = _session!.Gameplay!;
+                    game.Escape.Open();
+                    game.Escape.SetDebugEnabled(true);
+                    game.Escape.Close();
+                    var panel = game.DebugTools!;
+                    if (!panel.Visible || !_session.Player!.Flying) errors.Add("Debug mode failed to open.");
+                    var lists = panel.FindChildren("*","ItemList",true,false).OfType<ItemList>().ToArray();
+                    GD.Print($"Debug lists: {lists[0].ItemCount} mobs, {lists[1].ItemCount} zones");
+                    int before = game.Actors.ActorCount;
+                    lists[0].EmitSignal(ItemList.SignalName.ItemActivated, 0);
+                    if (game.Actors.ActorCount != before + 1 || game.Target == null) errors.Add("Debug spawn failed.");
+                    game.Escape.SetDebugEnabled(false);
+                    if (panel.Visible || _session.Player!.Flying) errors.Add("Debug mode failed to close.");
+                }
+                foreach (string error in errors) GD.PrintErr(error);
+                GD.Print($"Combat checks: {errors.Count} failures");
+                GetTree().Quit(errors.Count == 0 ? 0 : 1);
+                return;
+            }
             _loading = new LoadingScreen("SELF TEST");
             AddChild(_loading);
             await SelfTestRunner.RunAsync(this, opts, _loading);
@@ -559,16 +588,75 @@ public abstract partial class CampCheckApp : Node3D
         if (_session?.Gameplay == null) return;
         _session.Gameplay.Escape.SelectCharacterRequested += () => _ = ReturnToRoster();
         _session.Gameplay.Escape.ExitRequested += () => { if (SaveNow()) GetTree().Quit(); };
+        var world = _session;
+        world.Gameplay.DebugTravelRequested += zone => _ = DebugTravelAsync(world, zone);
+        world.Gameplay.DebugCharacterRequested += next => _ = ChangeZoneAsync(new ZoneLineDef
+        {
+            Id = "debug-character", ToZone = world.ZoneCode, ToZoneName = world.Meta.ZoneName
+        }, next);
         _session.Gameplay.ZoneChangeRequested += line => _ = ChangeZoneAsync(line);
     }
 
-    private async Task ChangeZoneAsync(ZoneLineDef line)
+    private async Task DebugTravelAsync(WorldSession world, EqZoneRef zone)
+    {
+        if (_changingZone || world != _session || world.Gameplay?.DebugTools is not { } panel) return;
+        var cache = CacheLayout.ZoneMetaPath(world.CacheRoot, zone.Code);
+        if (!File.Exists(cache))
+        {
+            panel.Report($"Preparing {zone.Name} for the first visit…", true);
+            try
+            {
+                var start = new System.Diagnostics.ProcessStartInfo("dotnet")
+                {
+                    WorkingDirectory = ProjectSettings.GlobalizePath("res://"),
+                    UseShellExecute = false, CreateNoWindow = true,
+                    RedirectStandardOutput = true, RedirectStandardError = true,
+                    ArgumentList = { "tools/CampCheck.Converter/bin/Release/net10.0/CampCheck.Converter.dll",
+                        "--zone", zone.Code, "--mob", "hum", "--assets", world.AssetsRoot, "--cache", world.CacheRoot }
+                };
+                using var job = System.Diagnostics.Process.Start(start)!;
+                var output = job.StandardOutput.ReadToEndAsync();
+                var error = job.StandardError.ReadToEndAsync();
+                await Task.WhenAll(job.WaitForExitAsync(), output, error);
+                if (job.ExitCode != 0 || !File.Exists(cache))
+                    throw new InvalidOperationException(await error);
+            }
+            catch (Exception ex)
+            {
+                GD.PushWarning(ex.Message);
+                if (world == _session && !_changingZone)
+                    panel.Report($"Could not prepare {zone.Name}. See the game log for details.");
+                return;
+            }
+            if (world != _session || _changingZone) return;
+            panel.Report($"{zone.Name} ready.");
+            if (!world.Gameplay.Escape.DebugEnabled) return;
+        }
+        await ChangeZoneAsync(new ZoneLineDef { Id = "debug", ToZone = zone.Code, ToZoneName = zone.Name });
+    }
+
+    private async Task ChangeZoneAsync(ZoneLineDef line, CharacterDraft? next = null)
     {
         if (_changingZone || _session == null || _opts == null) return;
         if (!SaveNow()) return;
         _changingZone = true;
         CmdLineOptions opts = _opts;
-        CharacterDraft? draft = _session.Draft;
+        CharacterDraft? draft = next ?? _session.Draft;
+        bool debug = _session.Gameplay?.Escape.DebugEnabled == true;
+        var snapshot = _save;
+        if (debug && snapshot == null)
+        {
+            // Skip-menu and self-test sessions have no disk save.
+            snapshot = new CharacterSave();
+            snapshot.Capture(_session);
+        }
+        bool open = _session.Gameplay?.DebugTools?.Visible == true;
+        bool protectPlayer = _session.Gameplay?.Character.DebugUnkillable == true;
+        bool protectSpawns = _session.Gameplay?.DebugTools?.ProtectSpawns == true;
+        bool flying = _session.Player?.Flying == true;
+        float speed = _session.Player?.DebugSpeed ?? 18;
+        var position = _session.Player?.GlobalPosition ?? Vector3.Zero;
+        float yaw = _session.Player?.FacingYaw ?? 0;
         try
         {
             GD.Print($"Camp Check: zone travel -> {line.ToZone} via {line.Id}");
@@ -582,9 +670,21 @@ public abstract partial class CampCheckApp : Node3D
             _loading.QueueFree();
             _loading = null;
             WireGameplay();
-            _save?.Restore(_session, travel: true);
+            if (next != null && snapshot != null)
+            {
+                snapshot.ApplyDebugDraft(next);
+                snapshot.Location = [position.X, position.Y, position.Z, yaw];
+            }
+            snapshot?.Restore(_session, travel: next == null);
+            if (debug && _session.Player is { } player && _session.Gameplay is { } game)
+            {
+                player.DebugSpeed = speed;
+                game.Escape.SetDebugEnabled(true);
+                player.SetDebugMovement(true, flying);
+                game.DebugTools!.SetProtection(protectPlayer, protectSpawns);
+                game.DebugTools.Visible = open;
+            }
             SaveNow();
-            _session?.Hud.ShowMessage($"You arrive in {_session.Meta.ZoneName}.", 4.0);
         }
         catch (Exception ex)
         {

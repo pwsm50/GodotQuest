@@ -253,8 +253,8 @@ public partial class CameraRig : Node3D
                 // Right-drag turns the camera and snaps the character to camera forward.
                 if (_dragging && _follow != null)
                     _follow.SetFacingYaw(_yaw + MathF.PI);
-                float minElevation = _follow != null ? 0.04f : 0.06f;
-                float maxElevation = _follow != null ? 1.15f : 1.35f;
+                float minElevation = _follow != null ? -MathF.PI / 2 : 0.06f;
+                float maxElevation = _follow != null ? MathF.PI / 2 : 1.35f;
                 _elevation = Mathf.Clamp(_elevation + motion.Relative.Y * MouseSensitivity, minElevation, maxElevation);
                 UpdateCamera();
                 break;
@@ -289,13 +289,14 @@ public partial class CameraRig : Node3D
                 if (hit.Count > 0)
                 {
                     Vector3 hitPosition = hit["position"].AsVector3();
-                    float allowed = MathF.Max(0.8f, pivot.DistanceTo(hitPosition) - 0.35f);
+                    // Even a surface closer than the old minimum boom length must stop the camera.
+                    float allowed = MathF.Max(0f, pivot.DistanceTo(hitPosition) - 0.35f);
                     position = pivot + offsetDir * MathF.Min(_distance, allowed);
                 }
             }
             catch (Exception)
             {
-                // Physics space can be briefly unavailable during startup; the ground clamp below still applies.
+                // Physics space can be briefly unavailable during startup. Retry on the next update.
             }
         }
 
@@ -310,6 +311,9 @@ public partial class CameraRig : Node3D
         Vector3 dir = _target - position;
         if (dir.LengthSquared() < 1e-6f) dir = Vector3.Forward;
         Camera.Position = position;
-        Camera.Basis = Basis.LookingAt(dir.Normalized(), Vector3.Up);
+        // Preserve yaw even at vertical pitch, where LookingAt has no unique up direction.
+        Camera.Basis = _follow != null
+            ? new Basis(Vector3.Up, _yaw) * new Basis(Vector3.Right, -_elevation)
+            : Basis.LookingAt(dir.Normalized(), Vector3.Up);
     }
 }

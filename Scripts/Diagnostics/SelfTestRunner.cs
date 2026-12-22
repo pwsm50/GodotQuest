@@ -17,6 +17,47 @@ namespace CampCheck.Diagnostics;
 /// </summary>
 public static class SelfTestRunner
 {
+    internal static void CheckCombatPanels(Node host, List<string> errors)
+    {
+        var root = new Control { Size = new Vector2(1280,720) };
+        host.AddChild(root);
+        try
+        {
+            var target = Folio.At(root,new PlayerFrame("target"),450,300,456,112);
+            FloatingPanel.AttachHud(target,"target",.88f);
+            var buff = new ActiveEffect { Id="song:bard_selos_accelerando", Name="Speed", DurationSeconds=12, RemainingSeconds=9, RunSpeedPct=20 };
+            var debuff = new ActiveEffect { Id="slow", Name="Slow", DurationSeconds=8, RemainingSeconds=7, IsDebuff=true, SlowPct=25 };
+            var good = Folio.At(root,new EffectStrip(false),0,0,304,41);
+            var bad = Folio.At(root,new EffectStrip(true),310,0,304,41);
+            var enemies = Folio.At(root,new ExtendedTargets(),0,140,320,44);
+            bool HasText(Node panel,string value) => panel.FindChildren("*","Label",true,false).OfType<Label>().Any(l=>l.Text==value);
+            good.Sync([buff,debuff]);
+            bad.Sync([buff,debuff]);
+            if (!HasText(good,"9s") || HasText(good,"7s") || !HasText(bad,"7s") || HasText(bad,"9s"))
+                errors.Add("Player effect panels did not separate buffs and debuffs.");
+            if (good.Size.X >= 304 || bad.Size.X >= 304 || HasText(good,"BUFFS") || HasText(bad,"DEBUFFS"))
+                errors.Add("Effect panels did not fit one effect.");
+            good.Sync([]);
+            if (good.Visible) errors.Add("Empty effect strip remained visible.");
+            target.ShowUnit("First",7,10,effects:[buff,debuff]);
+            if (!HasText(target,"9s") || !HasText(target,"7s") || HasText(target,"Speed"))
+                errors.Add("Target effects should show only icons and timers.");
+            buff.RemainingSeconds=4;
+            target.ShowUnit("Second",8,10,effects:[buff]);
+            if (target.DisplayName!="Second" || !HasText(target,"4s") || HasText(target,"7s"))
+                errors.Add("Changing targets left stale effects.");
+            var one=new CombatMob { Name="First", DefId="one", Aggroed=true };
+            var two=new CombatMob { Name="Second", DefId="two", Aggroed=false };
+            enemies.Sync([one,two],null);
+            if (!HasText(enemies,"First") || HasText(enemies,"Second")) errors.Add("Extended target list included incorrect enemies.");
+            one.Hp=0;
+            two.Aggroed=true;
+            enemies.Sync([one,two],two);
+            if (HasText(enemies,"First") || !HasText(enemies,"Second")) errors.Add("Extended target list did not follow aggro changes.");
+        }
+        finally { root.Free(); }
+    }
+
     public static async Task RunAsync(Node host, CmdLineOptions opts, LoadingScreen? loading)
     {
         int passed = 0, failed = 0;

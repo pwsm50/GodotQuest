@@ -46,6 +46,7 @@ public sealed class CombatMob
     public float EffectTickAccum { get; set; }
     public List<ActiveEffect> Effects { get; } = new();
 
+    internal bool DebugUnkillable { get; set; }
     public bool IsAlive => Hp > 0;
     public bool IsStunned => Effects.Any(e => e.IsStun);
     public bool IsMezzed => Effects.Any(e => e.IsMez);
@@ -720,10 +721,21 @@ public sealed class CombatEngine
         return Math.Clamp(delay, 0.5f, 10f);
     }
 
+    private bool HasEngagedEnemy()
+    {
+        foreach (var enemy in _mobs)
+            if (enemy.IsAlive && enemy.Aggroed && !enemy.IsCharmed &&
+                enemy.DistanceTo(_playerX, _playerY, _playerZ) <= AggroLeashMeters)
+                return true;
+        return false;
+    }
+
     private void TickAutoAttack(float dt)
     {
         if (!_autoAttack) return;
-        if (Target == null || !Target.IsAlive) { _autoAttack = false; return; }
+        if (!HasEngagedEnemy()) { StopAutoAttack(); return; }
+        // Stay armed while engaged, but never pick a replacement target for the player.
+        if (Target == null || !Target.IsAlive || Target.IsCharmed) return;
         if (!_player.IsAlive || _player.IsStunned || _player.IsMezzed || _feigned) return;
         if (!InMeleeRange(Target)) return;
         _swingTimer -= dt;
@@ -778,8 +790,9 @@ public sealed class CombatEngine
     private void DamageMob(CombatMob mob, int amount, string source, string kind = "Damage")
     {
         if (mob == null || !mob.IsAlive || amount <= 0) return;
-        int applied = Math.Min(mob.Hp, amount);
-        mob.Hp -= applied;
+        // Practice targets still trigger aggro, combat text and hit reactions.
+        int applied = mob.DebugUnkillable ? amount : Math.Min(mob.Hp, amount);
+        if (!mob.DebugUnkillable) mob.Hp -= applied;
         mob.Aggroed = true;
         CombatText?.Invoke(mob,kind,-applied);
         DamageDealt?.Invoke(mob, applied);
@@ -792,11 +805,8 @@ public sealed class CombatEngine
         mob.Effects.Clear();
         mob.Aggroed = false;
         mob.AggroPet = false;
-        if (ReferenceEquals(Target, mob))
-        {
-            Target = null;
-            _autoAttack = false;
-        }
+        if (ReferenceEquals(Target, mob)) Target = null;
+        if (_autoAttack && !HasEngagedEnemy()) StopAutoAttack();
         if (_pet != null && ReferenceEquals(_pet.Target, mob)) _pet.Target = null;
         if (ReferenceEquals(_castTarget, mob)) { _castTarget = null; }
 
@@ -1216,6 +1226,14 @@ public sealed class CombatEngine
             "warrior level 6/10 abilities missing from auto list");
         Check(!AbilityDatabase.GetAutoLearned("WARRIOR", 20).Any(a => a.Level > 20), "auto list should stop at level 20");
         var engine = new CombatEngine(warrior, 12345);
+        var practiceTarget = new CombatMob { Hp = 10, MaxHp = 10, DebugUnkillable = true };
+        engine.DamageMob(practiceTarget, 100, "practice");
+        engine.DamageMob(practiceTarget, 100, "practice", "DoT");
+        Check(practiceTarget.Hp == 10 && practiceTarget.Aggroed, "Practice mob lost health or failed to engage");
+        warrior.DebugUnkillable = true;
+        int beforePractice = warrior.Hp;
+        Check(!warrior.TakeDamage(beforePractice) && warrior.Hp == beforePractice, "Player protection failed");
+        warrior.DebugUnkillable = false;
         long xpEvents = 0;
         engine.XpGained += _ => xpEvents++;
         engine.SetPlayerPosition(0f, 0f, 0f);
@@ -1223,8 +1241,25 @@ public sealed class CombatEngine
         engine.AddMob(orc);
         engine.SetTarget(orc);
         Check(engine.StartAutoAttack(), "warrior could not start auto-attack");
+        engine.SetTarget(null);
+        engine.Tick(.01f);
+        Check(engine.IsAutoAttacking && engine.Target == null, "clearing the target during combat disarmed auto-attack");
+        engine.StopAutoAttack();
+        Check(!engine.IsAutoAttacking, "manual stop failed without a selected target");
+        engine.SetTarget(orc);
+        Check(engine.StartAutoAttack(), "warrior could not resume auto-attack");
+        var add = new CombatMob { Id=2, DefId="add", Name="Second attacker", Level=1, Hp=20, MaxHp=20,
+            Aggroed=true, AttackTimer=90, X=3 };
+        engine.AddMob(add);
         for (int i = 0; i < 400 && orc.IsAlive && warrior.IsAlive; i++) engine.Tick(0.1f);
         Check(!orc.IsAlive, "warrior auto-attack did not kill the level 1 orc in 40 s");
+        Check(engine.IsAutoAttacking && engine.Target == null, "killing one enemy ended auto-attack while another was engaged");
+        engine.SetTarget(add);
+        engine.Tick(.01f);
+        Check(engine.IsAutoAttacking, "retargeting during combat stopped auto-attack");
+        add.Aggroed = false;
+        engine.Tick(.01f);
+        Check(!engine.IsAutoAttacking, "auto-attack remained on after disengaging");
         Check(warrior.Experience > 0 && xpEvents > 0, "mob kill did not grant experience");
         engine.StopAutoAttack();
 

@@ -350,13 +350,13 @@ public partial class CharacterSheetUI : CanvasLayer
         return parts;
     }
 
-    private static string EffectTooltip(ActiveEffect effect)
+    internal static string EffectTooltip(ActiveEffect effect, bool duration = true)
     {
         var sb = new StringBuilder();
         string name = string.IsNullOrWhiteSpace(effect.Name) ? effect.Id : effect.Name;
         sb.AppendLine(name);
         sb.AppendLine((effect.IsDebuff ? "Debuff" : "Buff") + (string.IsNullOrWhiteSpace(effect.Source) ? "" : $" - source: {effect.Source}"));
-        sb.AppendLine(effect.DurationSeconds <= 0f
+        if (duration) sb.AppendLine(effect.DurationSeconds <= 0f
             ? "Duration: permanent until removed"
             : $"Remaining: {Math.Max(0f, effect.RemainingSeconds):0.0}s of {effect.DurationSeconds:0.0}s");
         List<string> parts = EffectEffectParts(effect);

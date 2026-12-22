@@ -239,7 +239,7 @@ public partial class ContentWorldRenderer : Node3D
         return role.Length > 0 ? $"{npc.Name}  {role}" : npc.Name;
     }
 
-    private void SpawnActor(SpawnedNpc npc)
+    internal void SpawnActor(SpawnedNpc npc)
     {
         NearMobTemplate template = GetTemplate(npc.Def.ModelCode);
         var holder = new Node3D { Name = "Npc_" + npc.Id };
@@ -396,6 +396,7 @@ public partial class ContentWorldRenderer : Node3D
         }
     }
 
+    internal NearMobTemplate? PortraitModel(string id) => _actors.TryGetValue(id,out var actor) ? actor.Template : null;
     public float GetActorHeight(string npcId) => _actors.TryGetValue(npcId, out Actor? a) ? a.HeightMeters : 1.8f;
 
     public Vector3 GetActorCenter(SpawnedNpc npc)

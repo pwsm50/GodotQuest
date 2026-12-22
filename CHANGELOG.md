@@ -1,5 +1,31 @@
 # Camp Check changelog
 
+## Unreleased — Combat practice, camera and zone materials
+
+- F8 now has independent protection switches for the player and future debug spawns. Practice enemies retain HP while combat text, aggro and hit reactions continue. Player protection blocks direct and periodic damage. Turning debug mode off clears both switches and removes protection from existing spawns.
+- Both mouse drags allow full vertical pitch. CameraRig preserves yaw at the poles and lets the existing zone collision ray pull the camera closer than the old 0.8 m minimum.
+- TextureFactory disables direct specular highlights and sets specular reflectance to zero on opaque and cutout zone materials. Blended materials and equipment retain their previous shading.
+- EqWeaponModels raises the shared blade rest direction by 30 degrees while preserving the outward lean and animated attachment.
+
+## Unreleased — Debug controls and compact effect panels
+
+- Added an Escape menu debug switch and F8 window. PlayerController supports adjustable speed and collision-aware flight with a 320 ms double-tap window for switching between flight and falling. Debug movement survives zone changes and resets on logout.
+- Added searchable spawn and teleport lists. DebugWindow combines zone NPC definitions with local model files. DebugModelNames keeps model keys internal. Labels draw on the local manifest and [EQEmu NPC models](https://docs.eqemu.dev/server/npc/npc-models/). Some unidentified meshes use provisional descriptions. Debug enemies join ContentRuntime, combat, targeting and rendering without adding permanent zone spawns.
+- CampCheckApp prepares uncached zones through the release converter before unloading the current world. Character changes reuse world loading and restore position. CharacterSave keeps per-class loadouts while sharing level, XP, currency and quests.
+- Reduced the attack glow to a 3–5 unit shadow with 5.5–14% opacity. Kept the red outline. Removed player effect headings and sized the frames to active icons or measured names. Empty frames disappear.
+- For a short headless check set CAMP_CHECK_COMBAT_ONLY=1 and CAMP_CHECK_DEBUG_TEST=1 with --self-test. This adds a cached-world debug window, flight toggle and spawn check to the combat and HUD checks.
+
+## Unreleased — Player frame and combat targeting
+
+- Slimmed the three resource bars from 29 to 18 design units, shortened the frame and added a circular mask to the optional portrait. Removed the bottom notification banner and its edit-mode entry. Floating combat text and NPC dialogue remain available.
+
+- `Scripts/UI/PlayerFrame.cs` now supplies the player, target and target-of-target frames with centered resource text and three-unit gaps. Right-click options persist in separate sections of `user://player-frame.cfg`. Portraits render on demand. The red auto-attack outline takes precedence over the normal player border.
+- `Scripts/UI/Hud.cs` uses the selected NPC's combat record to show whether it is attacking the player or a living pet. NPCs and pets expose HP only. `ExtendedTargets.cs` lists live, aggroed, non-charmed enemies and selects them by spawn ID. It scrolls after five rows.
+- `Scripts/UI/EffectStrip.cs` separates player buffs and debuffs and lets each panel toggle names independently. The target strip keeps names hidden and follows the target frame above or below. Tooltip details come from the character sheet's effect descriptions and ability data.
+- `Scripts/Game/GameplaySession.cs` ignores clicks that miss all candidates. Escape closes the front window before clearing a target. `Scripts/Game/Combat/CombatEngine.cs` tracks engagement separately from selection. Auto-attack waits for a valid target during combat and stops when the last enemy disengages. Q or F can stop it without a target.
+- Setting `CAMP_CHECK_COMBAT_ONLY=1` with `--self-test` runs only the combat checks. They passed with zero failures. Player frame visuals await in-game review.
+- The shared main-hand idle orientation in `Scripts/Player/EqWeaponModels.cs` was raised another 30 degrees after the December grip test. The numeric results below describe the earlier angle.
+
 ## 2026-12-21 — Character persistence, movable UI and animated equipment
 
 This entry covers the changes since `923b036`. Start with `Scripts/App/CampCheckApp.cs` for the menu and world lifecycle, `Scripts/Game/GameplaySession.cs` for gameplay input and UI wiring, and `README.md` for controls and setup. Paths below are relative to `Scripts/` unless otherwise indicated.

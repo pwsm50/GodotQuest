@@ -19,10 +19,10 @@ public static class EqWeaponModels
     public const float SmallItemScale = 8f;
 
     /// <summary>
-    /// Direction the blade should point in character model space at rest pose: characters face +X and
-    /// stand along +Y, so up with a slight forward/outward lean holds the weapon upright in the hand.
+    /// In model space +X is forward and +Y is up. Pitch around +Z to preserve the outward lean.
     /// </summary>
-    public static readonly Vector3 DesiredBladeDirection = new Vector3(0.60f, 0.80f, 0.10f).Normalized();
+    public static readonly Vector3 DesiredBladeDirection = new Vector3(0.60f, 0.80f, 0.10f)
+        .Normalized().Rotated(Vector3.Back, Mathf.DegToRad(30f));
 
     private static readonly Dictionary<string, string[]> StyleCandidates = new(StringComparer.OrdinalIgnoreCase)
     {

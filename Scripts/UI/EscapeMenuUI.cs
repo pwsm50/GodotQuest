@@ -68,6 +68,8 @@ public partial class EscapeMenuUI : CanvasLayer
     public GameSettings Settings => _settings;
     public bool IsOpen => Visible;
     public bool IsOptionsOpen { get; private set; }
+    public event Action<bool>? DebugModeChanged;
+    private Button _debugToggle = null!;
     public bool DebugEnabled { get; private set; }
     public string ActiveTab => _activeTab;
     public int DebugButtonCount => _debugButtons.Count;
@@ -167,13 +169,15 @@ public partial class EscapeMenuUI : CanvasLayer
     public void SetDebugEnabled(bool enabled)
     {
         DebugEnabled = enabled;
+        _debugToggle.Text = enabled ? "Debug mode  •  On   (F8)" : "Debug mode  •  Off";
         _debugPanel.Visible = enabled;
         foreach (Button button in _debugButtons)
             button.Disabled = !enabled;
         _debugStatusLabel.Text = enabled
-            ? "Debug tools enabled. Changes apply immediately."
+            ? "F8 toggles the debug window. Changes apply immediately."
             : "Enable Debug Tools to change level and grant gear.";
         RefreshDebugLabels();
+        DebugModeChanged?.Invoke(enabled);
     }
 
     public void ApplyDebugLevelStep(int amount, bool increase)
@@ -304,7 +308,7 @@ public partial class EscapeMenuUI : CanvasLayer
             () => { OpenOptions(); SelectTab("controls"); });
         Entry("Copy Diagnostics", "M11 8H5V36H32V8H26M13 5H25V12H13ZM10 24H15L18 18L22 29L25 24H28", OnDiagnosticsPressed)
             .TooltipText = "Copy performance and animation details and save a report.";
-        Entry("Debug Tools", "M6 35L27 14Q27 2 36 4L31 10L35 14Q32 20 26 19L11 36ZM6 5L14 7L17 13L13 17L7 14ZM25 26L34 35", () => SetDebugEnabled(!DebugEnabled));
+        _debugToggle = Entry("Debug mode", "M6 35L27 14Q27 2 36 4L31 10L35 14Q32 20 26 19L11 36ZM6 5L14 7L17 13L13 17L7 14ZM25 26L34 35", () => SetDebugEnabled(!DebugEnabled));
         _debugPanel = BuildDebugPanel();
         box.AddChild(_debugPanel);
         Entry("Exit to Character Select", "M18 5H6V35H18M13 20H36M27 11L36 20L27 29", () => SelectCharacterRequested?.Invoke());

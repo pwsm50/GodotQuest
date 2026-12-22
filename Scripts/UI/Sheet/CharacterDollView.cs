@@ -116,6 +116,35 @@ public partial class CharacterDollView : SubViewportContainer
         FrameCamera(1.8f);
     }
 
+    private bool _portraitMode;
+    internal void ShowActorPortrait(NearMobTemplate template)
+    {
+        ClearModel();
+        _loadedKey = "";
+        _portraitMode = true;
+        SetAutoRotate(false);
+        float height = Math.Max(.01f,template.RestHeight);
+        var holder = new Node3D {
+            Rotation = new Vector3(0,-Mathf.Pi*.5f,0),
+            Position = Vector3.Down*template.RestMinY
+        };
+        holder.AddChild(template.Template.Duplicate());
+        _pivot.AddChild(holder);
+        _zoom = 2.35f;
+        FrameCamera(height);
+        _viewport.RenderTargetUpdateMode = SubViewport.UpdateMode.Once;
+    }
+
+    internal void ShowPortrait(CharacterState character, string? assets)
+    {
+        _portraitMode = true;
+        SetAutoRotate(false);
+        SetCharacter(character, assets);
+        _zoom = 3.5f;
+        FrameCamera(_heightMeters);
+        _viewport.RenderTargetUpdateMode = SubViewport.UpdateMode.Once;
+    }
+
     public void SetAutoRotate(bool enabled) => _autoRotate = enabled;
 
     /// <summary>Points the preview at a character. Rebuilds the model only when the race/gender changes.</summary>
@@ -390,7 +419,7 @@ public partial class CharacterDollView : SubViewportContainer
             }
         }
 
-        RebuildWeapon(character, look);
+        if (!_portraitMode) RebuildWeapon(character, look);
     }
 
     private void RebuildWeapon(CharacterState character, EquippedLook look)

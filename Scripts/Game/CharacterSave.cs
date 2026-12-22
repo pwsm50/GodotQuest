@@ -2,6 +2,7 @@ using System.Text.Json;
 using CampCheck.Game.Characters;
 using CampCheck.Game.Items;
 using CampCheck.World;
+using CampCheck.Game.Combat;
 using Godot;
 
 namespace CampCheck.Game;
@@ -20,6 +21,33 @@ public sealed class HotbarSave
 
 public sealed class CharacterSave
 {
+    public sealed record ClassLoadout(Dictionary<EquipSlot,string> Gear, string[] Bag,
+        Dictionary<string,int> Skills, Dictionary<string,string> Abilities, HotbarSave[] Hotbars, string[] Gems);
+    public Dictionary<ClassId,ClassLoadout> ClassLoadouts { get; set; } = new();
+
+    // Switching back must recover the exact learned abilities, equipment and assignments.
+    internal void ApplyDebugDraft(CharacterDraft next)
+    {
+        CharacterCreationRules.ValidateOrThrow(next);
+        if (Draft.Class != next.Class)
+        {
+            ClassLoadouts[Draft.Class] = new(Gear,Bag,Skills,Abilities,Hotbars,Gems);
+            if (!ClassLoadouts.Remove(next.Class,out var loadout))
+            {
+                var fresh = new CharacterState(next);
+                fresh.SetLevel(Level);
+                fresh.SetEquipmentSet(GearTier.Starter);
+                SkillDatabase.SetAllSkillsToCap(fresh);
+                ProgressionHelper.LearnAutoAbilities(fresh);
+                loadout = new(new(fresh.EquippedItemIds),fresh.Bag.ToArray(),new(fresh.Skills),
+                    new(fresh.KnownAbilitySources),[],[]);
+            }
+            (Gear,Bag,Skills,Abilities,Hotbars,Gems) = loadout;
+            Hp = Mana = Endurance = int.MaxValue;
+        }
+        Draft = next.Clone();
+    }
+
     public int Version { get; set; } = 1;
     public string Id { get; set; } = Guid.NewGuid().ToString("N");
     public CharacterDraft Draft { get; set; } = new();

@@ -158,6 +158,15 @@ public static class TextureFactory
             ShadingMode = BaseMaterial3D.ShadingModeEnum.PerPixel,
         };
 
+        // Solid scenery and cutout foliage have color textures but no reflectance maps.
+        // Suppress both sky reflections and direct highlights. Preserve translucent surfaces.
+        if (m.AlphaMode != MaterialAlphaModes.Blend)
+        {
+            mat.Roughness = 1f;
+            mat.MetallicSpecular = 0f;
+            mat.SpecularMode = BaseMaterial3D.SpecularModeEnum.Disabled;
+        }
+
         if (texture != null)
         {
             mat.AlbedoTexture = texture;

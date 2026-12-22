@@ -1,0 +1,268 @@
+using CampCheck.Game.Characters;
+using Godot;
+using CampCheck.World;
+using static CampCheck.UI.Folio;
+
+namespace CampCheck.UI;
+
+internal partial class PlayerFrame : PanelContainer
+{
+    private const string FileName = "user://player-frame.cfg";
+    private const int BarHeight = 18, BarStep = 21, FirstBar = 40, PortraitSize = 92;
+    private readonly Control _body, _dismiss;
+    private readonly Panel _menu;
+    private readonly Label _name;
+    private readonly ProgressBar[] _bars = new ProgressBar[3];
+    private readonly Label[] _values = new Label[3];
+    private readonly StyleBoxFlat _skin = Style("101219ed", "78613b", 16);
+    private CharacterState? _character;
+    private string? _assets;
+    private CharacterDollView? _portrait;
+    private bool _background = true, _border = true, _showPortrait, _attacking;
+    private static bool InTest => OS.GetCmdlineUserArgs().Any(a => a is "--visual-test" or "--self-test");
+    public string DisplayName => _name.Text;
+
+    private readonly string _key;
+    private readonly EffectStrip? _effects;
+    private bool _above;
+    private NearMobTemplate? _model;
+    private int _rows = 3;
+
+    internal static bool Preference(string group,string key,bool fallback)
+    {
+        var config = new ConfigFile();
+        return !InTest && config.Load(FileName)==Error.Ok ? config.GetValue(group,key,fallback).AsBool() : fallback;
+    }
+
+    internal static void SavePreference(string group,string key,bool value)
+    {
+        if (InTest) return;
+        var config = new ConfigFile();
+        config.Load(FileName);
+        config.SetValue(group,key,value);
+        if (config.Save(FileName)!=Error.Ok) GD.PushWarning("Could not save frame preferences.");
+    }
+
+    public PlayerFrame(string key="frame")
+    {
+        _key=key;
+        Name = key=="frame" ? "PlayerFrame" : key;
+        _background=Preference(key,"background",true);
+        _border=Preference(key,"border",true);
+        _showPortrait=Preference(key,"portrait",false);
+        _above=Preference(key,"above",true);
+        AddThemeStyleboxOverride("panel", _skin);
+        MouseFilter = MouseFilterEnum.Stop;
+        _body = new Control { MouseFilter = MouseFilterEnum.Ignore };
+        AddChild(_body);
+        _name = Txt(_body, "", 18, 3, 420, 34, 26, Gold, true);
+        string[] titles = ["HP", "Mana", "Stamina"];
+        string[] fills = ["b84544", "427ebf", "b88b3c"];
+        for (int i = 0; i < titles.Length; i++)
+        {
+            int y = FirstBar + BarStep*i;
+            var bar = _bars[i] = At(_body, new ProgressBar {
+                ShowPercentage=false, MouseFilter=MouseFilterEnum.Ignore
+            }, 18, y, 420, BarHeight);
+            bar.AddThemeStyleboxOverride("background", Style("090b11cf", "383234", 4, 1));
+            bar.AddThemeStyleboxOverride("fill", Style(fills[i], fills[i], 4, 0));
+            // Give the font room for ascenders and descenders around the slim track.
+            var title = Txt(bar, titles[i], 9, -6, 96, BarHeight+10, 17, White, bold:true);
+            var value = _values[i] = Txt(bar, "", 106, -6, 304, BarHeight+10, 17, White, align:Right, bold:true);
+            foreach (var label in new[] { title, value })
+            {
+                label.AddThemeConstantOverride("outline_size", 3);
+                label.AddThemeColorOverride("font_outline_color", new Color("090b11aa"));
+            }
+        }
+        if (key=="target")
+        {
+            _effects = new EffectStrip(null);
+            _body.AddChild(_effects);
+        }
+        var overlay = new CanvasLayer { Layer=28 };
+        AddChild(overlay);
+        _dismiss = new Control { Visible=false, MouseFilter=MouseFilterEnum.Stop };
+        overlay.AddChild(_dismiss);
+        _dismiss.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
+        _dismiss.GuiInput += e => { if (e is InputEventMouseButton {Pressed:true}) _dismiss.Hide(); };
+        _menu = Box(_dismiss,0,0,300,_effects==null ? 216 : 270,"101219","77603a");
+        _menu.MouseFilter = MouseFilterEnum.Stop;
+        GuiInput += e =>
+        {
+            if (e is not InputEventMouseButton {Pressed:true,ButtonIndex:MouseButton.Right} right) return;
+            OpenMenu(right.GlobalPosition);
+            AcceptEvent();
+        };
+        VisibilityChanged += () => { if (!IsVisibleInTree()) _dismiss.Hide(); };
+        Resized += LayoutFrame;
+        Paint();
+    }
+
+    private void OpenMenu(Vector2 at)
+    {
+        Clear(_menu);
+        Section(_menu,_key=="frame" ? "PLAYER FRAME" : "TARGET FRAME",16,10,268);
+        void Option(int y,string name,bool on,Action toggle)
+        {
+            Btn(_menu,(on ? "Hide " : "Show ") + name,12,y,276,46,()=>{
+                _dismiss.Hide();
+                toggle();
+                Paint();
+                LayoutFrame();
+                SavePreference(_key,name,!on);
+            },size:20);
+        }
+        Option(50,"portrait",_showPortrait,()=>_showPortrait=!_showPortrait);
+        Option(104,"background",_background,()=>_background=!_background);
+        Option(158,"border",_border,()=>_border=!_border);
+        if (_effects!=null)
+            Btn(_menu,_above ? "Move effects below" : "Move effects above",12,212,276,46,()=>{
+                _above=!_above;
+                SavePreference(_key,"above",_above);
+                _dismiss.Hide();
+                PlaceEffects();
+            },size:20);
+        _menu.Position = at.Clamp(Vector2.Zero,(_dismiss.Size-_menu.Size).Max(Vector2.Zero));
+        _dismiss.Show();
+    }
+
+    public override void _UnhandledInput(InputEvent input)
+    {
+        if (!_dismiss.Visible || input is not InputEventKey {Pressed:true,Keycode:Key.Escape}) return;
+        _dismiss.Hide();
+        GetViewport().SetInputAsHandled();
+    }
+
+    public void Bind(CharacterState character, string? assets)
+    {
+        if (_character != null) _character.EquipmentChanged -= RefreshPortrait;
+        _character = character;
+        _assets = assets;
+        character.EquipmentChanged += RefreshPortrait;
+        LayoutFrame();
+        Refresh();
+    }
+
+    public override void _ExitTree()
+    {
+        if (_character != null) _character.EquipmentChanged -= RefreshPortrait;
+    }
+
+    private void LayoutFrame()
+    {
+        if (_body == null || Size.X < 1) return;
+        bool portrait = _showPortrait && (_character!=null || _model!=null);
+        int x = portrait ? PortraitSize + 24 : 18;
+        float height = portrait || _rows==3 ? 112 : _rows==1 ? 72 : 44;
+        if (!Mathf.IsEqualApprox(Size.Y,height)) Size=new(Size.X,height);
+        PlaceEffects();
+        float width = Math.Max(120, Size.X-x-18);
+        _name.Position = new(x,3);
+        _name.Size = new(width,34);
+        for (int i=0; i<3; ++i)
+        {
+            _bars[i].Visible = i<_rows;
+            _bars[i].Position = new(x,FirstBar+BarStep*i);
+            _bars[i].Size = new(width,BarHeight);
+            _values[i].Size = new(width-116,BarHeight+10);
+        }
+        if (portrait)
+        {
+            _portrait ??= At(_body, new CharacterDollView {
+                CustomMinimumSize=Vector2.Zero, MouseFilter=MouseFilterEnum.Ignore,
+                Material=new ShaderMaterial { Shader=new Shader { Code="""
+                    shader_type canvas_item;
+                    void fragment() {
+                        float radius = length(UV - vec2(0.5));
+                        float aa = max(fwidth(radius), 0.001);
+                        vec4 face = texture(TEXTURE, UV);
+                        vec3 backdrop = mix(vec3(0.14,0.16,0.20), vec3(0.04,0.05,0.08), radius * 2.0);
+                        vec3 portrait = mix(backdrop, face.rgb, face.a);
+                        float rim = smoothstep(0.478-aa, 0.478, radius);
+                        COLOR = vec4(mix(portrait, vec3(0.63,0.51,0.30), rim),
+                                     1.0-smoothstep(0.5-aa, 0.5, radius));
+                    }
+                    """ } }
+            }, 10, 10, PortraitSize, PortraitSize);
+            _portrait.Show();
+            RefreshPortrait();
+        }
+        else _portrait?.Hide();
+    }
+
+    private void RefreshPortrait()
+    {
+        if (!_showPortrait || _portrait==null) return;
+        if (_character!=null) _portrait.ShowPortrait(_character,_assets);
+        else if (_model!=null) _portrait.ShowActorPortrait(_model);
+    }
+
+    private void PlaceEffects()
+    {
+        if (_effects==null) return;
+        _effects.Position=new Vector2(0,_above ? -_effects.Size.Y-5 : Size.Y+5);
+    }
+
+    public void ShowUnit(string title,int hp,int max, NearMobTemplate? model=null,
+        IReadOnlyList<ActiveEffect>? effects=null,CharacterState? player=null,string? assets=null)
+    {
+        int rows=player!=null ? 3 : max>0 ? 1 : 0;
+        if (_rows!=rows || _model!=model || _character!=player)
+        {
+            if (_character!=null) _character.EquipmentChanged-=RefreshPortrait;
+            _character=player;
+            if (_character!=null) _character.EquipmentChanged+=RefreshPortrait;
+            _assets=assets;
+            _rows=rows;
+            _model=model;
+            LayoutFrame();
+        }
+        _name.Text=title;
+        if (player!=null) Refresh();
+        else if (rows>0) SetBar(0,hp,max);
+        _effects?.Sync(effects??Array.Empty<ActiveEffect>());
+        PlaceEffects();
+    }
+
+    public void Refresh()
+    {
+        if (_character is not {} c) return;
+        _name.Text = c.Name;
+        SetBar(0,c.Hp,c.MaxHp);
+        SetBar(1,c.Mana,c.MaxMana);
+        SetBar(2,c.Endurance,c.MaxEndurance);
+    }
+
+    private void SetBar(int index,int current,int max)
+    {
+        _bars[index].MaxValue = Math.Max(1,max);
+        _bars[index].Value = Math.Clamp(current,0,max);
+        _values[index].Text = $"{current} / {max}";
+    }
+
+    public void SetAutoAttack(bool enabled)
+    {
+        if (_attacking == enabled) return;
+        _attacking = enabled;
+        Paint();
+    }
+
+    private void Paint()
+    {
+        _skin.BgColor = _background ? new Color("101219ed") : Colors.Transparent;
+        _skin.SetBorderWidthAll(_attacking || _border ? 2 : 0);
+        _skin.BorderColor = new Color(_attacking ? "cf4944" : "78613b");
+        _skin.ShadowSize = _attacking ? 4 : 0;
+        _skin.ShadowColor = new Color("db312218");
+        SetProcess(_attacking);
+    }
+
+    public override void _Process(double delta)
+    {
+        if (!_attacking || !IsVisibleInTree()) return;
+        float pulse = .5f + .5f * Mathf.Sin(Time.GetTicksMsec() * .005f);
+        _skin.ShadowColor = new Color(.87f,.12f,.08f,.055f+.085f*pulse);
+        _skin.ShadowSize = 3 + Mathf.RoundToInt(2*pulse);
+    }
+}

@@ -190,6 +190,7 @@ public sealed class CharacterState
     public int ArmorClass => _armorClass;
     public int AttackPower => _attackPower;
     public float HastePct => _hastePct;
+    internal bool DebugUnkillable { get; set; }
     public bool IsAlive => _hp > 0;
 
     public IReadOnlyDictionary<EquipSlot, string> EquippedItemIds => _equipped;
@@ -442,7 +443,7 @@ public sealed class CharacterState
             bool wasAlive = IsAlive;
             foreach (ActiveEffect effect in _effects)
             {
-                if (effect.HpPerTick != 0 && _hp > 0)
+                if (effect.HpPerTick != 0 && _hp > 0 && !(DebugUnkillable && effect.HpPerTick < 0))
                 {
                     int previous = _hp;
                     _hp = Math.Clamp(_hp + effect.HpPerTick, 0, _maxHp);
@@ -550,7 +551,7 @@ public sealed class CharacterState
     /// <summary>Applies damage. Returns true when the character is dead (HP reached 0 or was already 0).</summary>
     public bool TakeDamage(int amount)
     {
-        if (amount <= 0) return !IsAlive;
+        if (amount <= 0 || DebugUnkillable) return !IsAlive;
         bool wasAlive = IsAlive;
         _hp = Math.Max(0, _hp - amount);
         NotifyChanged();

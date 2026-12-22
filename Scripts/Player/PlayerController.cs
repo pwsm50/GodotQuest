@@ -116,6 +116,19 @@ public partial class PlayerController : CharacterBody3D
     public bool InputEnabled { get; set; } = true;
 
     /// <summary>Current run speed from the character sheet (buffs such as Selo's/SoW raise this).</summary>
+    public bool DebugMovement { get; private set; }
+    public bool Flying { get; private set; }
+    public float DebugSpeed { get; set; } = 18f;
+    private double _spaceWindow;
+
+    public void SetDebugMovement(bool enabled, bool flight)
+    {
+        DebugMovement = enabled;
+        Flying = enabled && flight;
+        _spaceWindow = 0;
+        if (Flying || !enabled) Velocity = Vector3.Zero;
+    }
+
     public float MoveSpeedMetersPerSecond { get; set; } = RunSpeed;
 
     /// <summary>Root node of the rendered avatar, used to attach weapon/armor visuals.</summary>
@@ -370,13 +383,32 @@ public partial class PlayerController : CharacterBody3D
         if (wishDir.LengthSquared() > 1f) wishDir = wishDir.Normalized();
         if (wishDir.LengthSquared() < 1e-6f) wishDir = Vector3.Zero;
 
+        bool jumpPressed = jumpHeld && !_jumpWasHeld;
+        _jumpWasHeld = jumpHeld;
+        if (DebugMovement)
+        {
+            _spaceWindow -= dt;
+            if (jumpPressed && _spaceWindow > 0)
+            {
+                Flying = !Flying;
+                Velocity = Vector3.Zero;
+                jumpPressed = false;
+                _spaceWindow = 0;
+            }
+            else if (jumpPressed) _spaceWindow = .32;
+        }
         bool grounded = IsOnFloor();
         float runSpeed = MathF.Max(0.5f, MoveSpeedMetersPerSecond);
-        float speed = walk ? WalkSpeed * (runSpeed / RunSpeed) : runSpeed;
+        float speed = DebugMovement ? DebugSpeed : walk ? WalkSpeed * (runSpeed / RunSpeed) : runSpeed;
         Vector3 horizontalBefore;
         float yawBefore = FacingYaw;
 
-        if (grounded)
+        if (Flying && !_dead)
+        {
+            horizontalBefore = wishDir * speed;
+            Velocity = horizontalBefore + Vector3.Up * ((jumpHeld ? 1 : 0) - (walk ? 1 : 0)) * speed;
+        }
+        else if (grounded)
         {
             horizontalBefore = wishDir * speed;
             if (legacyCameraRelative && wishDir.LengthSquared() > 1e-6f)
@@ -404,16 +436,14 @@ public partial class PlayerController : CharacterBody3D
             Velocity = new Vector3(horizontal.X, Velocity.Y, horizontal.Z);
         }
 
-        bool jumpPressed = jumpHeld && !_jumpWasHeld;
-        _jumpWasHeld = jumpHeld;
-        if (jumpPressed && grounded && !_dead && !_sitting)
+        if (!Flying && jumpPressed && grounded && !_dead && !_sitting)
         {
             Velocity = new Vector3(Velocity.X, JumpSpeed, Velocity.Z);
             grounded = false;
         }
-        if (!grounded)
+        if ((!Flying || _dead) && !grounded)
             Velocity = new Vector3(Velocity.X, Velocity.Y - Gravity * dt, Velocity.Z);
-        else if (Velocity.Y < 0f)
+        else if (!Flying && Velocity.Y < 0f)
             Velocity = new Vector3(Velocity.X, 0f, Velocity.Z);
 
         Vector3 before = GlobalPosition;
@@ -421,7 +451,7 @@ public partial class PlayerController : CharacterBody3D
 
         // CharacterBody3D does not climb steps on its own. If horizontal movement was blocked while grounded,
         // test lifting by StepHeight, moving forward, then dropping onto a walkable surface.
-        if ((IsOnFloor() || grounded) && wishDir.LengthSquared() > 1e-6f && !jumpPressed)
+        if (!Flying && (IsOnFloor() || grounded) && wishDir.LengthSquared() > 1e-6f && !jumpPressed)
         {
             Vector3 stepMotion = new(horizontalBefore.X * dt, 0f, horizontalBefore.Z * dt);
             float wanted = new Vector2(stepMotion.X, stepMotion.Z).Length();
@@ -487,7 +517,7 @@ public partial class PlayerController : CharacterBody3D
 
         UpdateAnimation(planarSpeed, IsOnFloor());
 
-        if (GlobalPosition.Y < _lastSafe.Y - FallRescueDepth ||
+        if ((!Flying && GlobalPosition.Y < _lastSafe.Y - FallRescueDepth) ||
             GlobalPosition.Y < _map.MinHeight - FallRescueDepth ||
             OutsideBounds(GlobalPosition))
         {
