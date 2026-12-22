@@ -1115,7 +1115,7 @@ public partial class GameplaySession : Node
         ZoneLineDef? line = Content.CheckZoneLines(pp.X, pp.Z);
         if (line == null) return;
         string to = EqAssetsIndex.CleanKey(line.ToZone);
-        if (!File.Exists(CacheLayout.ZoneMetaPath(_world.CacheRoot, to)))
+        if (!CacheLayout.IsCacheCurrent(_world.CacheRoot, to))
         {
             string msg = $"Zone line to {line.ToZoneName} ({to}) — that zone is not converted yet.";
             if (msg != _lastZoneMsg)

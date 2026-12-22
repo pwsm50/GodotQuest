@@ -3,7 +3,8 @@ namespace CampCheck.Shared;
 /// <summary>Version and file names shared by the offline converter and the Godot runtime.</summary>
 public static class CacheFormat
 {
-    public const int Version = 1;
+    // 2: cell LOD borders are pinned to the shared cell edge so every tier stitches to its neighbors.
+    public const int Version = 2;
     public const string ZoneMetaFileName = "zone.json";
     public const string LastZoneFileName = "last_zone.txt";
     public const string BenchmarkFileName = "benchmark.json";

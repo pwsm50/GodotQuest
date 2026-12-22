@@ -1,5 +1,11 @@
 # Camp Check changelog
 
+## Unreleased — Stitched terrain LODs
+
+- Converter LOD meshes now pin every cell-border vertex at its tier-0 position, normal and UV in every tier. Neighboring cells keep the same border vertices, so cells at different LOD tiers meet without cracks or holes. Interior cluster vertices average UVs when the cluster stays inside one UV region and keep the first UV on UV seams.
+- Terrain LOD switches move out from 130 m / 360 m to 300 m / 800 m (`WorldSession.Lod1StartMeters` and `Lod2StartMeters`).
+- Cache format is now version 2. `run.ps1` re-bakes after converter changes, and stale caches are treated as not converted so debug travel rebuilds them. The headless self-test checks that shared cell borders match in every tier pair (synthetic fixture: 2,244 edges, 0 mismatches).
+
 ## Unreleased — Combat practice, camera and zone materials
 
 - F8 now has independent protection switches for the player and future debug spawns. Practice enemies retain HP while combat text, aggro and hit reactions continue. Player protection blocks direct and periodic damage. Turning debug mode off clears both switches and removes protection from existing spawns.

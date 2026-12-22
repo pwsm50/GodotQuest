@@ -600,8 +600,7 @@ public abstract partial class CampCheckApp : Node3D
     private async Task DebugTravelAsync(WorldSession world, EqZoneRef zone)
     {
         if (_changingZone || world != _session || world.Gameplay?.DebugTools is not { } panel) return;
-        var cache = CacheLayout.ZoneMetaPath(world.CacheRoot, zone.Code);
-        if (!File.Exists(cache))
+        if (!CacheLayout.IsCacheCurrent(world.CacheRoot, zone.Code))
         {
             panel.Report($"Preparing {zone.Name} for the first visit…", true);
             try
@@ -618,7 +617,7 @@ public abstract partial class CampCheckApp : Node3D
                 var output = job.StandardOutput.ReadToEndAsync();
                 var error = job.StandardError.ReadToEndAsync();
                 await Task.WhenAll(job.WaitForExitAsync(), output, error);
-                if (job.ExitCode != 0 || !File.Exists(cache))
+                if (job.ExitCode != 0 || !CacheLayout.IsCacheCurrent(world.CacheRoot, zone.Code))
                     throw new InvalidOperationException(await error);
             }
             catch (Exception ex)

@@ -293,6 +293,24 @@ public static class CacheLayout
     public static string ZoneMetaPath(string cacheRoot, string zoneCode)
         => Path.Combine(cacheRoot, zoneCode, CacheFormat.ZoneMetaFileName);
 
+    /// <summary>True when zone.json exists and was written by the current converter format.</summary>
+    public static bool IsCacheCurrent(string cacheRoot, string zoneCode)
+    {
+        string path = ZoneMetaPath(cacheRoot, zoneCode);
+        if (!File.Exists(path)) return false;
+        try
+        {
+            using JsonDocument doc = JsonDocument.Parse(File.ReadAllText(path));
+            return doc.RootElement.TryGetProperty("formatVersion", out JsonElement version)
+                && version.ValueKind == JsonValueKind.Number
+                && version.GetInt32() == CacheFormat.Version;
+        }
+        catch
+        {
+            return false;
+        }
+    }
+
     public static string? ResolveZoneCode(string cacheRoot, string? requested)
     {
         if (!string.IsNullOrWhiteSpace(requested)) return EqAssetsIndex.CleanKey(requested);
@@ -300,13 +318,14 @@ public static class CacheLayout
         if (File.Exists(lastPath))
         {
             string code = EqAssetsIndex.CleanKey(File.ReadAllText(lastPath).Trim());
-            if (code.Length > 0 && File.Exists(ZoneMetaPath(cacheRoot, code))) return code;
+            if (code.Length > 0 && IsCacheCurrent(cacheRoot, code)) return code;
         }
         if (!Directory.Exists(cacheRoot)) return null;
         var found = Directory.GetFiles(cacheRoot, CacheFormat.ZoneMetaFileName, SearchOption.AllDirectories)
             .Select(Path.GetDirectoryName)
             .Where(d => d != null)
             .Select(d => Path.GetFileName(d!))
+            .Where(code => IsCacheCurrent(cacheRoot, code))
             .OrderBy(d => d, StringComparer.OrdinalIgnoreCase)
             .ToList();
         return found.Count == 1 ? found[0] : null;
@@ -317,6 +336,7 @@ public static class CacheLayout
         if (!Directory.Exists(cacheRoot)) return new List<string>();
         return Directory.GetFiles(cacheRoot, CacheFormat.ZoneMetaFileName, SearchOption.AllDirectories)
             .Select(p => Path.GetFileName(Path.GetDirectoryName(p)!))
+            .Where(code => IsCacheCurrent(cacheRoot, code))
             .OrderBy(p => p, StringComparer.OrdinalIgnoreCase)
             .ToList();
     }

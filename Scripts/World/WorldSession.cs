@@ -16,8 +16,10 @@ namespace CampCheck;
 /// </summary>
 public sealed class WorldSession
 {
-    public const float Lod1StartMeters = 130f;
-    public const float Lod2StartMeters = 360f;
+    // Terrain LOD switches. Cells keep full detail near the player; tier 1 and tier 2 start farther out
+    // than before so the reduced meshes stay in the distance instead of around the camera.
+    public const float Lod1StartMeters = 300f;
+    public const float Lod2StartMeters = 800f;
     public const float FarClipMeters = 1800f;
     private const float TickStep = 1f / 30f;
 
@@ -113,7 +115,7 @@ public sealed class WorldSession
         if (!string.IsNullOrWhiteSpace(zoneOverride))
         {
             string wantOverride = EqAssetsIndex.CleanKey(zoneOverride);
-            if (File.Exists(CacheLayout.ZoneMetaPath(cacheRoot, wantOverride)))
+            if (CacheLayout.IsCacheCurrent(cacheRoot, wantOverride))
             {
                 zoneCode = wantOverride;
             }
@@ -126,7 +128,7 @@ public sealed class WorldSession
         else if (draft != null && start != null)
         {
             string want = EqAssetsIndex.CleanKey(start.ZoneCode);
-            if (File.Exists(CacheLayout.ZoneMetaPath(cacheRoot, want)))
+            if (CacheLayout.IsCacheCurrent(cacheRoot, want))
             {
                 zoneCode = want;
             }

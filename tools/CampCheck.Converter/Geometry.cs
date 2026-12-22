@@ -164,23 +164,67 @@ internal static class GeometryUtil
 
     /// <summary>Vertex clustering decimation. Fast and deterministic; good enough for distant zone/mob tiers.</summary>
     public static MeshSurfaceData ClusterDecimate(MeshSurfaceData src, float cellSize)
+        => ClusterDecimate(src, cellSize, 0f, 0f, 0f, 0f, lockBorder: false);
+
+    /// <summary>
+    /// Vertex clustering decimation for one zone cell. Every vertex on the cell border stays at its
+    /// exact source position, normal and UV. Neighboring cells clip the same source triangles, so
+    /// all cells and LOD tiers keep the same border vertices and meet without cracks.
+    /// </summary>
+    public static MeshSurfaceData ClusterDecimateInCell(MeshSurfaceData src, float cellSize,
+        float minX, float maxX, float minZ, float maxZ)
+        => ClusterDecimate(src, cellSize, minX, maxX, minZ, maxZ, lockBorder: true);
+
+    private static MeshSurfaceData ClusterDecimate(MeshSurfaceData src, float cellSize,
+        float minX, float maxX, float minZ, float maxZ, bool lockBorder)
     {
         if (cellSize <= 1e-6f || src.VertexCount == 0 || src.Indices.Length < 3)
             return new MeshSurfaceData { MaterialId = src.MaterialId };
+
+        const float BorderEpsilon = 0.01f;
+        const float MaxClusterUvSpread = 0.2f;
 
         int vc = src.VertexCount;
         var map = new Dictionary<(int, int, int), int>(vc);
         int[] remap = new int[vc];
         var posSums = new List<Vector3>(vc);
         var normalSums = new List<Vector3>(vc);
+        var uvSums = new List<Vector2>(vc);
+        var uvMin = new List<Vector2>(vc);
+        var uvMax = new List<Vector2>(vc);
+        var firstUv = new List<Vector2>(vc);
         var counts = new List<int>(vc);
-        var outUv = new List<float>(vc * 2);
+        var pinned = new List<bool>(vc);
 
         for (int v = 0; v < vc; v++)
         {
             float px = src.Positions[v * 3];
             float py = src.Positions[v * 3 + 1];
             float pz = src.Positions[v * 3 + 2];
+            var p = new Vector3(px, py, pz);
+            var n = new Vector3(src.Normals[v * 3], src.Normals[v * 3 + 1], src.Normals[v * 3 + 2]);
+            var uv = new Vector2(src.Uvs[v * 2], src.Uvs[v * 2 + 1]);
+
+            bool onBorder = lockBorder &&
+                (MathF.Abs(px - minX) <= BorderEpsilon || MathF.Abs(px - maxX) <= BorderEpsilon ||
+                 MathF.Abs(pz - minZ) <= BorderEpsilon || MathF.Abs(pz - maxZ) <= BorderEpsilon);
+            if (onBorder)
+            {
+                // Keep each border vertex as its own vertex so every LOD tier retains the full
+                // border polyline that the neighboring cell also retains.
+                int borderIndex = posSums.Count;
+                posSums.Add(p);
+                normalSums.Add(n);
+                uvSums.Add(uv);
+                uvMin.Add(uv);
+                uvMax.Add(uv);
+                firstUv.Add(uv);
+                counts.Add(1);
+                pinned.Add(true);
+                remap[v] = borderIndex;
+                continue;
+            }
+
             var key = ((int)MathF.Floor(px / cellSize), (int)MathF.Floor(py / cellSize), (int)MathF.Floor(pz / cellSize));
             if (!map.TryGetValue(key, out int ni))
             {
@@ -188,13 +232,18 @@ internal static class GeometryUtil
                 map[key] = ni;
                 posSums.Add(Vector3.Zero);
                 normalSums.Add(Vector3.Zero);
+                uvSums.Add(Vector2.Zero);
+                uvMin.Add(uv);
+                uvMax.Add(uv);
+                firstUv.Add(uv);
                 counts.Add(0);
-                // Keep the first UV so cluster vertices on UV seams do not average unrelated atlas cells.
-                outUv.Add(src.Uvs[v * 2]);
-                outUv.Add(src.Uvs[v * 2 + 1]);
+                pinned.Add(false);
             }
-            posSums[ni] += new Vector3(px, py, pz);
-            normalSums[ni] += new Vector3(src.Normals[v * 3], src.Normals[v * 3 + 1], src.Normals[v * 3 + 2]);
+            posSums[ni] += p;
+            normalSums[ni] += n;
+            uvSums[ni] += uv;
+            uvMin[ni] = Vector2.Min(uvMin[ni], uv);
+            uvMax[ni] = Vector2.Max(uvMax[ni], uv);
             counts[ni]++;
             remap[v] = ni;
         }
@@ -202,18 +251,27 @@ internal static class GeometryUtil
         int clusterCount = posSums.Count;
         var outP = new List<float>(clusterCount * 3);
         var outN = new List<float>(clusterCount * 3);
+        var outUv = new List<float>(clusterCount * 2);
         for (int i = 0; i < clusterCount; i++)
         {
-            Vector3 p = posSums[i] / counts[i];
+            Vector3 p = pinned[i] ? posSums[i] : posSums[i] / counts[i];
             Vector3 n = normalSums[i];
             if (n.LengthSquared() > 1e-12f) n = Vector3.Normalize(n);
             else n = Vector3.UnitY;
+            // Average UVs inside a cluster when they stay in one atlas region, so the texture follows
+            // the collapsed vertex. On UV seams keep the first UV to avoid sampling unrelated cells.
+            Vector2 spread = uvMax[i] - uvMin[i];
+            Vector2 uv = MathF.Abs(spread.X) <= MaxClusterUvSpread && MathF.Abs(spread.Y) <= MaxClusterUvSpread
+                ? uvSums[i] / counts[i]
+                : firstUv[i];
             outP.Add(p.X);
             outP.Add(p.Y);
             outP.Add(p.Z);
             outN.Add(n.X);
             outN.Add(n.Y);
             outN.Add(n.Z);
+            outUv.Add(uv.X);
+            outUv.Add(uv.Y);
         }
 
         var outIndices = new List<int>(src.Indices.Length);
