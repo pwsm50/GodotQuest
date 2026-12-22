@@ -56,6 +56,28 @@ public sealed class WorldSession
     public BenchmarkRunner? Benchmark { get; set; }
 
     private Vector3[]? _collisionFaces;
+    private readonly Dictionary<(int X, int Z), List<int>> _floorGrid = new();
+    private static int Cell(float p) => Mathf.FloorToInt(p / 12f);
+    public long FloorSamples { get; private set; }
+    public long FloorCandidates { get; private set; }
+
+    private void IndexFloor(Vector3[] faces)
+    {
+        // Match the query's edge allowance so points on cell boundaries see both triangles.
+        for (int i = 0; i + 2 < faces.Length; i += 3)
+        {
+            var a = faces[i]; var b = faces[i+1]; var c = faces[i+2];
+            var min = a.Min(b).Min(c);
+            var max = a.Max(b).Max(c);
+            for (int x = Cell(min.X - .02f); x <= Cell(max.X + .02f); x++)
+            for (int z = Cell(min.Z - .02f); z <= Cell(max.Z + .02f); z++)
+            {
+                if (!_floorGrid.TryGetValue((x,z), out var bucket))
+                    _floorGrid[(x,z)] = bucket = new List<int>();
+                bucket.Add(i);
+            }
+        }
+    }
     private double _tickAccum;
     private bool _warnedNoAnimation;
 
@@ -219,6 +241,11 @@ public sealed class WorldSession
 
         session.MapTexture = TextureFactory.CreateMapTexture(map);
         session.WorldRoot = new Node3D { Name = "World" };
+        if (playerTemplate != template)
+            session.WorldRoot.TreeExiting += () =>
+            {
+                if (GodotObject.IsInstanceValid(playerTemplate.Template)) playerTemplate.Template.Free();
+            };
         host.AddChild(session.WorldRoot);
 
         (_, session.Sun) = EnvironmentBuilder.Build(session.WorldRoot, opts.Shadows);
@@ -377,6 +404,7 @@ public sealed class WorldSession
         CollisionShape = new ConcavePolygonShape3D { BackfaceCollision = true };
         CollisionShape.SetFaces(faces);
         _collisionFaces = faces;
+        IndexFloor(faces);
         CollisionFaceCount = faces.Length / 3;
 
         // Mask 3 also covers the player's layer 2, so collision works from both bodies' point of view.
@@ -396,10 +424,34 @@ public sealed class WorldSession
     {
         Vector3[]? faces = _collisionFaces;
         if (faces == null || faces.Length < 3 || float.IsNaN(hintY)) return Map.SampleHeight(x, z, fallback);
+        FloorSamples++;
+        if (!_floorGrid.TryGetValue((Cell(x), Cell(z)), out var candidates)) return Map.SampleHeight(x, z, fallback);
+        FloorCandidates += candidates.Count;
+        return SampleTriangles(faces, candidates, x, z, hintY, below, above, fallback);
+    }
+
+    internal bool CheckFloorIndex()
+    {
+        var faces = _collisionFaces!;
+        var all = Enumerable.Range(0, faces.Length / 3).Select(i => 3 * i).ToList();
+        for (int k = 0; k < 40; k++)
+        {
+            int i = all[k * all.Count / 40];
+            var p = (faces[i] + faces[i + 1] + faces[i + 2]) / 3f;
+            if (k % 4 == 0) p.X = Cell(p.X) * 12f;
+            if (SampleFloorNear(p.X,p.Z,p.Y,10,8,p.Y) != SampleTriangles(faces,all,p.X,p.Z,p.Y,10,8,p.Y))
+                return false;
+        }
+        return true;
+    }
+
+    private float SampleTriangles(Vector3[] faces, List<int> candidates, float x, float z,
+        float hintY, float below, float above, float fallback)
+    {
         float minY = hintY - MathF.Max(0.1f, below);
         float maxY = hintY + MathF.Max(0.1f, above);
         float best = float.NegativeInfinity;
-        for (int i = 0; i + 2 < faces.Length; i += 3)
+        foreach (int i in candidates)
         {
             Vector3 a = faces[i], b = faces[i + 1], c = faces[i + 2];
             if (x < MathF.Min(a.X, MathF.Min(b.X, c.X)) - 0.02f || x > MathF.Max(a.X, MathF.Max(b.X, c.X)) + 0.02f) continue;
@@ -433,8 +485,9 @@ public sealed class WorldSession
         }
         if (steps == 4) _tickAccum = 0;
 
+        ulong start = Time.GetTicksUsec();
         Gameplay?.Tick(dt);
-        Gameplay?.Telemetry.Sample(delta);
+        double tickMs = (Time.GetTicksUsec() - start) / 1000.0;
         Mobs.Advance(dt);
 
         if (!_warnedNoAnimation && Mobs.NearCount > 0 && Mobs.NearAnimationCount == 0)
@@ -444,6 +497,7 @@ public sealed class WorldSession
         }
 
         int draws = (int)Performance.GetMonitor(Performance.Monitor.RenderTotalDrawCallsInFrame);
+        if (Gameplay != null) Gameplay.Telemetry.Sample(delta, tickMs, Gameplay.ActorSyncMs, draws);
         int primitives = (int)Performance.GetMonitor(Performance.Monitor.RenderTotalPrimitivesInFrame);
         double fps = Engine.GetFramesPerSecond();
         if (Player != null) Hud.SetPlayer(Player.GlobalPosition, Player.FacingYaw);

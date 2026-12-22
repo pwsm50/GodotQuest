@@ -45,6 +45,18 @@ public sealed class QuestLog
     public QuestEntry? GetEntry(string questId)
         => _byId.TryGetValue(questId, out QuestEntry? entry) ? entry : null;
 
+    internal void Restore(ZoneContentDef zone, CharacterSave save)
+    {
+        _completed.AddRange(save.Completed);
+        foreach (var (id, counts) in save.Quests)
+        {
+            if (zone.FindQuest(id) is not { } quest || !AcceptQuest(quest)) continue;
+            var steps = _byId[id].Steps;
+            for (int i = 0; i < Math.Min(steps.Count, counts.Length); i++)
+                steps[i].Current = Math.Clamp(counts[i], 0, Math.Max(1,steps[i].Def.Count));
+        }
+    }
+
     public bool AcceptQuest(QuestDef quest)
     {
         if (string.IsNullOrEmpty(quest.Id)) return false;

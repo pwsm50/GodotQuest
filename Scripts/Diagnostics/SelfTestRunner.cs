@@ -80,6 +80,7 @@ public static class SelfTestRunner
             Check(session.TextureCount > 0 && session.TextureFallbackCount == 0,
                 $"zone/mob textures loaded from cache: {session.TextureCount}, fallbacks: {session.TextureFallbackCount}");
 
+            Check(session.CheckFloorIndex(), "indexed floor heights match full triangle scans at 40 locations");
             int count = session.Simulation.Count;
             Check(count == opts.Mobs && count >= 1 && count <= 500, $"mob count is {count} (Phase 0 gate range 300–500; --mobs 500 is default)");
             Check(session.Mobs.TotalMobs == count, $"MobManager owns {session.Mobs.TotalMobs} simulation mobs");
@@ -170,6 +171,54 @@ public static class SelfTestRunner
                 MinimapCanvas worldMap = session.Hud.WorldMapCanvas!;
                 Check(minimap.HasPlayerMarker && worldMap.HasPlayerMarker, "minimap and world map show the player marker");
 
+                Check(PlayerController.ResolveLateral(-1, false, true) == (-1f, 0f)
+                    && PlayerController.ResolveLateral(1, false, true) == (1f, 0f)
+                    && PlayerController.ResolveLateral(1, true, false) == (1f, 0f)
+                    && PlayerController.ResolveLateral(1, false, false) == (0f, -1f),
+                    "RMB or Ctrl strafes and unmodified A/D turns");
+                var rig = session.CameraRig;
+                float startYaw = rig.Yaw;
+                foreach (bool enabled in new[] { false, true })
+                {
+                    rig.RecenterOnForward = enabled;
+                    using var press = new InputEventMouseButton { ButtonIndex = MouseButton.Left, Pressed = true };
+                    using var drag = new InputEventMouseMotion { Relative = new Vector2(120,0) };
+                    rig._UnhandledInput(press);
+                    rig._UnhandledInput(drag);
+                    float orbit = rig.Yaw;
+                    rig.OnForwardMovement();
+                    bool stayed = rig.Yaw == orbit && Math.Abs(orbit - startYaw) > .1f;
+                    press.Pressed = false;
+                    rig._UnhandledInput(press);
+                    rig.OnForwardMovement();
+                    Check(stayed && Mathf.IsEqualApprox(rig.Yaw, enabled ? startYaw : orbit),
+                        $"camera preserves active drag and respects recenter={enabled} after release");
+                }
+                rig.RecenterOnForward = false;
+                foreach (var first in new[]{MouseButton.Left,MouseButton.Right})
+                {
+                    using var firstPress=new InputEventMouseButton {ButtonIndex=first,Pressed=true};
+                    using var secondPress=new InputEventMouseButton {ButtonIndex=first==MouseButton.Left?MouseButton.Right:MouseButton.Left,Pressed=true};
+                    using var motion=new InputEventMouseMotion {Relative=new Vector2(72,0)};
+                    rig._UnhandledInput(firstPress);
+                    rig._UnhandledInput(motion);
+                    rig._UnhandledInput(secondPress);
+                    rig._UnhandledInput(motion);
+                    var origin=player.GlobalPosition;
+                    var heading=new Vector3(-MathF.Sin(rig.Yaw),0,-MathF.Cos(rig.Yaw));
+                    await WaitPhysics(12);
+                    bool aligned=rig.MouseRun && (player.GlobalPosition-origin).Dot(heading)>.2f &&
+                        MathF.Cos(player.FacingYaw-rig.Yaw-MathF.PI)>.999f;
+                    firstPress.Pressed=false;
+                    rig._UnhandledInput(firstPress);
+                    secondPress.Pressed=false;
+                    rig._UnhandledInput(secondPress);
+                    Check(aligned && !rig.MouseRun,$"Both mouse buttons run along camera heading ({first} first), release stops");
+                    player.TeleportTo(origin);
+                    rig.AddYaw(startYaw-rig.Yaw);
+                    player.SetFacingYaw(startYaw+MathF.PI);
+                    await WaitPhysics(4);
+                }
                 // Run forward (camera-relative) for 0.5 s.
                 Vector3 beforeMove = player.GlobalPosition;
                 player.SetTestInput(new Vector2(0f, 1f), jumpHeld: false, walk: false);

@@ -10,6 +10,7 @@ public sealed class CmdLineOptions
     public bool Fullscreen { get; set; }
     public bool NoQuit { get; set; }
     public bool SkipMenu { get; set; }
+    public bool VisualTest { get; set; }
     public bool Help { get; set; }
     public bool AssetAudit { get; set; }
     public bool Shadows { get; set; } = true;
@@ -57,6 +58,7 @@ public sealed class CmdLineOptions
                 case "fullscreen": o.Fullscreen = ParseOptionalBool(inlineValue, true, "--fullscreen"); break;
                 case "no-quit": o.NoQuit = ParseOptionalBool(inlineValue, true, "--no-quit"); break;
                 case "skip-menu": o.SkipMenu = ParseOptionalBool(inlineValue, true, "--skip-menu"); break;
+                case "visual-test": o.VisualTest = true; break;
                 case "shadows": o.Shadows = ParseBool(Require("shadows", TakeValue()), "--shadows"); break;
                 case "vsync": o.Vsync = ParseBool(Require("vsync", TakeValue()), "--vsync"); break;
                 case "mobs":
@@ -93,6 +95,7 @@ K UI edit mode, X sit, Z crouch, Escape menu (Options sliders + Copy Diagnostics
   --self-test            Load the cache headlessly, tick the simulation, validate, then quit.
   --asset-audit          Audit the local EQ asset folder, write <cache>/asset-audit.txt, then quit.
   --skip-menu            Skip the main menu and start with a default Wood Elf Warrior (testing/quick start).
+  --visual-test          Capture title, creation, world, Escape and character screens, then exit.
   --zone <code>          Converted zone code in the cache (default: last baked zone).
   --cache <dir>          Local cache root (default: CAMPCHECK_GODOT_CACHE or %APPDATA%\CampCheck\godot-cache).
   --assets <dir>         EQ asset root used to resolve the near mob glTF (default: CAMPCHECK_EQ_ASSETS or %APPDATA%\CampCheck\eq-assets).

@@ -1,13 +1,33 @@
 # Camp Check — Godot Port (Classic Gameplay Slice)
 
+See the [changelog and developer handoff](CHANGELOG.md) for recent changes, code locations, save compatibility and outstanding checks.
+
 Godot **4.8 .NET (C#)** port of Camp Check. The Phase 0 performance gate passed on the real PC (`avgFps 311.58`, `low1Fps 90.03`, `loadSeconds 1.963` at 3440×1440 on an RTX 3070 Laptop with 500 mobs).
 
-The game now starts at a classic main menu with character creation, then loads the chosen race/class guild hall in the world. This slice adds:
+Run `.\run.cmd game` to build and play. Create a character or choose a saved character and press **Enter World**. New characters start at their guild hall. **Escape → Exit to Character Select** saves and returns to the roster.
 
-- classic EverQuest character creation: race, class (valid classic combos), gender, face, deity, name, and 2 bonus attribute points; 3D race doll on the left, options on the right
+Normal gameplay writes one local JSON file per character in Godot’s `user://characters` folder on entry, every 15 seconds, during travel and on normal exit. The previous revision is kept as a `.bak` file. Characters created before saving was added cannot be recovered from earlier sessions. Test and skip-menu runs bypass the roster.
+
+Press **V** for the spellbook. Search by name, set minimum and maximum levels and combine a type with an effect category. Drag a learned entry directly onto any hotbar slot. Hover over its icon to see details and click to cast. The first bar starts with your learned abilities. Returning characters keep their previous spell gem assignments on the first bar.
+
+Right-click an icon to clear it. Drag an icon to move it between slots or hotbars, swap it with another icon, or drop it outside the bars to remove it. Right-click an empty slot or the bar background to open hotbar settings. **Shift + right-click** opens settings on a filled slot without clearing it.
+
+Choose **Compact** for touching icons, **Default** for narrow gaps or **Comfortable** for wider spacing. Hover over an unlocked compact bar to reveal extra background on both ends for moving and resizing. New bars inherit the original bar's spacing, size and position lock, with empty slots. The last bar cannot be deleted. Hotbars save with your character.
+
+Drag the background of a window or hotbar to move it and drag any corner to resize. Both position and size snap to the five-unit edit grid. Empty slots also work for moving a bar. The character sheet, spell book, journal and map can stay open together. Click a window to bring it forward. Window placements are shared across characters. Movement continues while windows are open. Click outside a text field to return keyboard input to the game.
+
+Right-click gear on the character sheet to put it in the bag, or right-click an item in the bag to equip it.
+
+In character creation and on the **E** character sheet, drag the doll to rotate it and scroll over it to zoom to the face. Hover over equipment or spellbook rows for details. Press **J** to search the journal by quest, giver or zone. Tracking pins one objective on the HUD. Copy details puts the selected quest on the clipboard.
+
+The visual test checks the spellbook filters, cursor tooltip placement and an isolated character save and reload. It previews both doll cameras and fills the test journal with local quests. Its combat image uses staged text and a song effect on a skeleton to check visibility.
+
+This slice includes the following features.
+
+- classic EverQuest character creation: race, class (valid classic combos), gender, face, deity, name, and 20 bonus attribute points. Race and class choices appear to the left of the central preview with starting details on the right
 - per-race starting zone and per-class guild hall spawn (with a notice and fallback zone when the start zone is not converted yet)
 - third-person avatar with race height (0.36 m per EQ foot), fixed facing while running, and full animation-state hooks (idle, walk, run, jump, swim, sit, crouch, cast, instrument, attack, damage, death, etc.)
-- classic HUD, target frame, spell/ability action bar (12 slots/page), character sheet (C), quest journal (J), Escape menu with tabbed options and debug tools, and editable UI layout (K)
+- classic HUD, target frame, spell/ability action bar (12 slots per bar), character sheet (E), quest journal (J), Escape menu with tabbed options and debug tools, and editable UI layout (K)
 - researched zone population: NPCs, roaming mobs, dialogs (H), quests, zone lines, guild halls and spell merchants
 - classic combat: spells, songs/instruments, pets, buffs/debuffs, abilities, auto-attack, smart Tab targeting and click targeting
 - classic XP curve and levels 1–50, auto-granted abilities through 20, vendor scrolls 21–50, skill-ups, 323 items and 42 full 16-slot gear sets
@@ -32,9 +52,19 @@ No EverQuest assets are in this repository. Assets and caches stay local and dis
 
 ---
 
+**Escape → Settings → Gameplay** includes the 1.90× walk/run default and optional camera recentering. After a left drag, release the mouse and move forward to return behind the character. This option defaults to off. See [the texture guide](TEXTURES.md) for equipment appearance.
+
 ## Quick start: one script
 
-In PowerShell at the repository root, get the latest code from GitHub and start the game:
+After local changes, close the previous game and run this single command in PowerShell at the repository root:
+
+```powershell
+.\run.cmd game
+```
+
+It builds both projects, refreshes the zone cache when needed and starts the latest local version, including uncommitted edits. No GitHub connection or separate build step is required.
+
+To also pull updates from GitHub before launching, use:
 
 ```powershell
 .\play.cmd
@@ -54,7 +84,8 @@ No arguments needed. `run.cmd` checks .NET 10, finds your Godot 4.8 .NET `.exe` 
 | --- | --- |
 | `.\play.cmd` | Get the latest `main` from GitHub, then play the game |
 | `.\run.cmd` | Benchmark (the gate): 3440×1440, 500 mobs, vsync off, shadows on, 20 s sample, then summary |
-| `.\run.cmd game` | Play the game (main menu → character creation → world; see Controls below) |
+| `.\run.cmd game` | Play the game (character select or creation → world; see Controls below) |
+| `.\run.cmd visual` | Open Godot, capture the title and creation screens, load a Wood Elf Bard, capture gameplay, settings, two gear sets and a skeleton attack when present, then exit. Review the PNGs in `BenchmarkResults/visual/`. This skips character submission and does not compare images automatically. |
 | `.\run.cmd all` | Headless self-test, then benchmark |
 | `.\run.cmd selftest` | Headless self-test only (no real FPS/load measurement) |
 | `.\run.cmd bake` | Re-run the zone converter only |
@@ -134,8 +165,8 @@ Controls:
 | --- | --- |
 | **W** / **S** | Walk forward / back along your character's facing |
 | **A** / **D** | Turn the character and the camera together (only the character while left mouse is held) |
-| **Ctrl+A** / **Ctrl+D** | Strafe left / right |
-| **Left + right mouse held** | Move forward |
+| **Right mouse or Ctrl + A / D** | Strafe left / right |
+| **Left + right mouse held** | Run along the camera heading, in either button order |
 | **Right-drag** | Turn the camera and snap the character forward to match the camera; cursor hides and returns to its start point on release |
 | **Left-drag** | Turn only the camera, not the character; cursor hides and returns to its start point on release |
 | **Space** / **Shift** | Jump / walk (the Fall animation shows only after a drop of about 2 m below the jump apex) |
@@ -143,16 +174,16 @@ Controls:
 | **Tab** / **left click** | Smart target (front cone, nearest hostile first, falls back to nearby NPCs); click a model or click empty ground to clear |
 | **Q** or **F** | Toggle auto-attack on the current hostile target |
 | **H** | Talk to the targeted NPC (opens the bottom dialog box; options are left of the NPC text; number keys 1–9 select) |
-| **1–0, -, =** / **PageUp/PageDown** or wheel on bar | Use ability slot / change action bar page |
+| **1–0, -, =** / **PageUp/PageDown** | Use ability slot / switch the keyboard to another hotbar |
 | **E** | Character sheet with attributes, modifier tooltips, equipment slots and 3D doll |
-| **V** | Spell book: scribed spells on two facing pages, 8 spell gems, filters for name, level range and category (Buffs, Direct Damage, DoT, HoT, Heal, Debuff, Crowd Control, Pet, Utility, Song) |
+| **V** | Scrollable class spellbook with drag-to-hotbar assignment, optional locked entries, sorting and filters for name, type, level range and category (Buffs, Direct Damage, DoT, HoT, Heal, Debuff, Crowd Control, Pet, Utility, Song) |
 | **J** | Quest journal |
 | **M** | World map (Esc closes) |
 | **K** | Toggle UI edit mode (move/resize on a 5 unit grid, lock, hide, reset; saved to `user://ui_layout.cfg`) |
-| **Escape** | Close current window, or open the Escape menu (Resume, Options with Graphics/Audio/Gameplay/Controls tabs, Copy Diagnostics + Telemetry, Debug toggle, Exit) |
+| **Escape** | Close current window, or open the Escape menu (Resume Game, Settings, Controls, Copy Diagnostics, Debug Tools, Exit to Character Select, Exit to Desktop) |
 | **X** / **Z** | Sit / crouch |
 
-HUD: live player frame (name, race/class, level, HP/mana/endurance, XP bar, coins), target frame bottom-right, action bar, NPC dialog box, message toast, top-center performance strip, zone minimap with live mob dots and player arrow, and world map overlay. The bottom-left controls/diagnostics panel is removed in gameplay; controls are listed under Escape > Options > Controls. Debug tools (Escape → Options → Gameplay → Debug) enable level −5/−1/+1/+5/Max and Starter/Medium/Best-in-Slot gear buttons. In benchmark mode the HUD stays on the old benchmark layout and the minimap arrow follows the benchmark camera.
+HUD: live player frame (name, race/class, level, HP/mana/endurance, XP bar, coins), target frame bottom-right, action bar, NPC dialog box, message toast, top-center performance strip, zone minimap with live mob dots and player arrow, and world map overlay. The bottom-left controls/diagnostics panel is removed in gameplay; controls are listed under Escape > Controls. Debug tools (Escape → Debug Tools) enable level −5/−1/+1/+5/Max and Starter/Medium/Best-in-Slot gear buttons. In benchmark mode the HUD stays on the old benchmark layout and the minimap arrow follows the benchmark camera.
 
 Other runtime options go after `--`, e.g. `& $godot --path . -- --mobs 400 --near 12 --zone gfaydark --help`. Use `--skip-menu` to skip character creation with a default Wood Elf Warrior for quick testing.
 

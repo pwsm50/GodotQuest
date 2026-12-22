@@ -190,6 +190,9 @@ public sealed class CombatEngine
     public event Action? PlayerDied;
     public event Action<string>? Message;
     public event Action<CombatMob, int>? DamageDealt;
+    public event Action<CombatMob?,string,int>? CombatText;
+    public event Action<AbilityDef,CombatMob?,bool>? VisualEffect;
+    public event Action<CombatMob>? MobSwung;
     public event Action<CombatMob, int>? DamageReceived;
     public event Action<AbilityDef>? AbilityCast;
     public event Action<string>? AbilityLearned;
@@ -394,6 +397,7 @@ public sealed class CombatEngine
             _castTarget = target ?? Target;
             _castTotal = ability.CastTimeSeconds;
             _castRemaining = ability.CastTimeSeconds;
+            VisualEffect?.Invoke(ability,null,true);
             return true;
         }
 
@@ -440,11 +444,19 @@ public sealed class CombatEngine
 
         bool enemyTargeted = ability.TargetType is AbilityTarget.SingleEnemy or AbilityTarget.PBAE;
 
+        if (!pulse && ability.IsInstant) VisualEffect?.Invoke(ability,null,true);
+        if (ability.TargetType == AbilityTarget.PBAE)
+        {
+            VisualEffect?.Invoke(ability,null,false);
+            foreach (var hit in MobsInPbaERange()) VisualEffect?.Invoke(ability,hit,false);
+        }
+        else VisualEffect?.Invoke(ability,enemyTargeted ? target : null,false);
+
         // Direct heals (self/ally/group).
         if (!pulse && !enemyTargeted && ability.HealMax > 0f)
         {
             int heal = RollRange(ability.HealMin, ability.HealMax);
-            _player.Heal(heal);
+            heal = ApplyHealing(heal);
             Message?.Invoke($"{ability.Name} heals {Player.Name} for {heal}.");
         }
 
@@ -464,7 +476,7 @@ public sealed class CombatEngine
                         if (ability.HealMax > 0f)
                         {
                             int heal = RollRange(ability.HealMin, ability.HealMax);
-                            _player.Heal(heal);
+                            heal = ApplyHealing(heal);
                         }
                     }
                 }
@@ -481,7 +493,7 @@ public sealed class CombatEngine
             {
                 // Pure lifetap (no damage roll defined falls back to heal roll).
                 int heal = RollRange(ability.HealMin, ability.HealMax);
-                _player.Heal(heal);
+                heal = ApplyHealing(heal);
             }
         }
 
@@ -504,6 +516,15 @@ public sealed class CombatEngine
                 _player.AddEffect(effect);
             }
         }
+    }
+
+    private int ApplyHealing(int amount)
+    {
+        int before = _player.Hp;
+        _player.Heal(amount);
+        int actual = _player.Hp - before;
+        CombatText?.Invoke(null,"Heal",actual);
+        return actual;
     }
 
     private static bool HasEffectPayload(AbilityDef a)
@@ -722,7 +743,7 @@ public sealed class CombatEngine
                           (mob.Level - _player.Level) * 0.035f;
         hitChance = Math.Clamp(hitChance, 0.2f, 0.95f);
         RollSkillUp(skillId);
-        if (_rng.NextDouble() > hitChance) return;
+        if (_rng.NextDouble() > hitChance) { CombatText?.Invoke(mob,"Miss",0); return; }
 
         int weaponDamage;
         if (weapon != null && weapon.IsWeapon && weapon.WeaponDamage > 0) weaponDamage = weapon.WeaponDamage;
@@ -754,12 +775,13 @@ public sealed class CombatEngine
 
     // ------------------------------------------------------------------------------------------------ damage / death
 
-    private void DamageMob(CombatMob mob, int amount, string source)
+    private void DamageMob(CombatMob mob, int amount, string source, string kind = "Damage")
     {
         if (mob == null || !mob.IsAlive || amount <= 0) return;
         int applied = Math.Min(mob.Hp, amount);
         mob.Hp -= applied;
         mob.Aggroed = true;
+        CombatText?.Invoke(mob,kind,-applied);
         DamageDealt?.Invoke(mob, applied);
         if (mob.Hp <= 0) HandleMobDeath(mob, source);
     }
@@ -853,17 +875,19 @@ public sealed class CombatEngine
     private void MobAttacksPlayer(CombatMob mob)
     {
         if (!_player.IsAlive || !mob.IsAlive || _feigned || mob.IsControlled || mob.IsCharmed) return;
+        MobSwung?.Invoke(mob);
         // Defensive pet takes the blow when it has aggro and is alive.
         PetState? pet = _pet != null && _pet.IsAlive && mob.AggroPet ? _pet : null;
         int targetAc = pet != null ? 10 + pet.Level * 3 : _player.ArmorClass + _player.GetSkill(SkillDatabase.Defense) / 5;
         float hitChance = 0.58f + (mob.Level - _player.Level) * 0.03f;
         hitChance = Math.Clamp(hitChance, 0.2f, 0.92f);
-        if (_rng.NextDouble() > hitChance) return;
+        if (_rng.NextDouble() > hitChance) { CombatText?.Invoke(null,"Miss",0); return; }
 
         int raw = _rng.Next(Math.Max(1, mob.DamageMin), Math.Max(mob.DamageMin, mob.DamageMax) + 1) + mob.Level / 2;
         int damage = Math.Max(1, (int)MathF.Round(raw * 100f / (100f + Math.Max(0, targetAc))));
         if (pet != null)
         {
+            CombatText?.Invoke(null,"Pet",-Math.Min(pet.Hp,damage));
             pet.Hp -= damage;
             DamageReceived?.Invoke(mob, damage);
             if (pet.Hp <= 0)
@@ -879,6 +903,7 @@ public sealed class CombatEngine
 
         if (!_player.IsAlive) return;
         RollSkillUp(SkillDatabase.Defense);
+        CombatText?.Invoke(null,"Damage",-Math.Min(_player.Hp,damage));
         bool died = _player.TakeDamage(damage);
         DamageReceived?.Invoke(mob, damage);
         if (died) OnCharacterDied();
@@ -905,7 +930,7 @@ public sealed class CombatEngine
             {
                 ActiveEffect effect = mob.Effects[i];
                 if (effect.HpPerTick < 0 && mob.IsAlive)
-                    DamageMob(mob, -effect.HpPerTick, effect.Name);
+                    DamageMob(mob, -effect.HpPerTick, effect.Name, "DoT");
                 else if (effect.HpPerTick > 0 && mob.IsAlive)
                     mob.Hp = Math.Min(mob.MaxHp, mob.Hp + effect.HpPerTick);
             }
@@ -931,11 +956,11 @@ public sealed class CombatEngine
         _pet.AttackTimer -= dt;
         if (_pet.AttackTimer > 0f) return;
         _pet.AttackTimer = Math.Max(0.8f, _pet.AttackDelaySeconds);
-        if (_rng.NextDouble() > 0.82) return;
+        if (_rng.NextDouble() > 0.82) { CombatText?.Invoke(target,"Miss",0); return; }
         int raw = _rng.Next(Math.Max(1, _pet.DamageMin), Math.Max(_pet.DamageMin, _pet.DamageMax) + 1);
         int damage = Math.Max(1, (int)MathF.Round(raw * 100f / (100f + target.EffectiveAc)));
         target.AggroPet = true;
-        DamageMob(target, damage, _pet.Name);
+        DamageMob(target, damage, _pet.Name, "Pet");
     }
 
     // ------------------------------------------------------------------------------------------------ tick

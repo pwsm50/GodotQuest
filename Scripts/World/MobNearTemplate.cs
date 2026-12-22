@@ -89,6 +89,50 @@ public sealed class NearMobTemplate
     /// <summary>Rest-pose bounds of the scene Godot actually imported, in template units.</summary>
     public float RestHeight { get; private set; }
     public float RestMinY { get; private set; }
+    private float? _standingMinY;
+
+    // The mesh AABB describes the bind pose. Sample the animated mesh once per
+    // template at spawn. Unskinned attachments do not affect the result.
+    public void FitStandingPose(Node3D model, Action<float> apply)
+    {
+        if (RestHeight <= .001f || DisplayServer.GetName() == "headless") return;
+        void Schedule()
+        {
+            if (_standingMinY.HasValue) { apply(_standingMinY.Value); return; }
+            // Skins are registered on tree entry and animated after the first frame.
+            model.GetTree().CreateTimer(.12).Timeout += () =>
+            {
+                if (GodotObject.IsInstanceValid(model) && model.IsInsideTree())
+                    apply(StandingMinY(model));
+            };
+        }
+        if (model.IsInsideTree()) Schedule(); else model.Ready += Schedule;
+    }
+
+    private float StandingMinY(Node3D model)
+    {
+        if (_standingMinY.HasValue) return _standingMinY.Value;
+        float bottom = float.PositiveInfinity;
+        var inverse = model.GlobalTransform.AffineInverse();
+        foreach (var part in FindAll<MeshInstance3D>(model))
+        {
+            if (part.Mesh == null || part.Skin == null || part.GetNodeOrNull<Skeleton3D>(part.Skeleton) == null) continue;
+            using var posed = part.BakeMeshFromCurrentSkeletonPose();
+            if (posed == null || posed.GetSurfaceCount() == 0) continue;
+            var transform = inverse * part.GlobalTransform;
+            for (int surface=0; surface<posed.GetSurfaceCount(); surface++)
+            {
+                using var arrays=posed.SurfaceGetArrays(surface);
+                foreach(var vertex in arrays[(int)Mesh.ArrayType.Vertex].AsVector3Array())
+                    bottom=Math.Min(bottom,(transform*vertex).Y);
+            }
+        }
+        // Ignore partial skins or invalid bounds. A small clearance covers floor seams.
+        var valid = Math.Abs(bottom - RestMinY) < RestHeight * .18f;
+        _standingMinY = valid ? bottom - RestHeight * .008f : RestMinY;
+        GD.Print($"Ground fit {System.IO.Path.GetFileName(SourcePath)}: rest={RestMinY:F3} idle={bottom:F3} lift={((RestMinY-_standingMinY.Value)/RestHeight):P1}");
+        return _standingMinY.Value;
+    }
 
     public static NearMobTemplate Load(MobMeta mob, string assetsRoot, Action<string> log)
         => LoadInternal(mob, assetsRoot, log, 0, null);
@@ -115,7 +159,9 @@ public sealed class NearMobTemplate
         if (!File.Exists(sourcePath))
             throw new FileNotFoundException($"Mob source glTF not found: {sourcePath}. Re-run the converter or point --assets at your EQ asset folder.");
 
-        string stamp = $"v3_{EqAssetsIndex.CleanKey(mob.Code)}_{mob.SourceSize}_{mob.SourceMtimeUtcTicks}" + (faceIndex > 0 ? $"_f{faceIndex}" : "");
+        // Race scenes now retain the source image on each material for equipment changes.
+        string version = faceCode == null ? "v3" : "v4";
+        string stamp = $"{version}_{EqAssetsIndex.CleanKey(mob.Code)}_{mob.SourceSize}_{mob.SourceMtimeUtcTicks}" + (faceIndex > 0 ? $"_f{faceIndex}" : "");
         string userDir = "user://mob_near_cache";
         string userRel = $"{userDir}/{stamp}.scn";
         string userAbs = ProjectSettings.GlobalizePath(userRel);
@@ -124,7 +170,9 @@ public sealed class NearMobTemplate
 
         if (File.Exists(userAbs))
         {
-            var packed = ResourceLoader.Load<PackedScene>(userRel);
+            // The disk cache is reusable, but the packed scene is disposed below.
+            // Keep this load independent of resources still leaving the previous world.
+            var packed = ResourceLoader.Load<PackedScene>(userRel, cacheMode: ResourceLoader.CacheMode.Ignore);
             if (packed != null)
             {
                 template = packed.Instantiate();

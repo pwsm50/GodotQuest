@@ -66,22 +66,8 @@ public partial class DialogOverlay : CanvasLayer
         AddChild(_root);
         _root.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
 
-        // The band is anchored to the bottom of the viewport: top at (1 - fraction), bottom at 1.
-        _band = new Control
-        {
-            Name = "DialogBand",
-            MouseFilter = Control.MouseFilterEnum.Ignore,
-        };
-        _root.AddChild(_band);
-        _band.AnchorLeft = 0f;
-        _band.AnchorTop = 1f - BandHeightFraction;
-        _band.AnchorRight = 1f;
-        _band.AnchorBottom = 1f;
-        _band.OffsetLeft = 0f;
-        _band.OffsetTop = 0f;
-        _band.OffsetRight = 0f;
-        _band.OffsetBottom = 0f;
-
+        _band=Folio.At(_root,new Control {Name="DialogBand"},0,0,2100,600);
+        Folio.Box(_band,0,0,2100,600,"101219ed","806538");
         var fade = new DialogFadeControl { Name = "DialogFade" };
         _band.AddChild(fade);
         fade.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
@@ -89,6 +75,7 @@ public partial class DialogOverlay : CanvasLayer
         var margin = new MarginContainer { Name = "DialogContent", MouseFilter = Control.MouseFilterEnum.Ignore };
         _band.AddChild(margin);
         margin.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
+        _ = new FloatingPanel(_root,_band,"dialog",.68f,new(.5f,.76f));
         margin.AddThemeConstantOverride("margin_left", 40);
         margin.AddThemeConstantOverride("margin_right", 40);
         margin.AddThemeConstantOverride("margin_top", 14);

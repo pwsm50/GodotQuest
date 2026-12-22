@@ -1,0 +1,36 @@
+# Camp Check changelog
+
+## 2026-12-21 — Character persistence, movable UI and animated equipment
+
+This entry covers the changes since `923b036`. Start with `Scripts/App/CampCheckApp.cs` for the menu and world lifecycle, `Scripts/Game/GameplaySession.cs` for gameplay input and UI wiring, and `README.md` for controls and setup. Paths below are relative to `Scripts/` unless otherwise indicated.
+
+### Character selection and persistence
+
+- `UI/MainMenuScreen.cs` shows a single Create Character action on first launch. Returning players get a scrollable list with class icons, levels and zones. Selecting a row updates a full-body, rotatable, zoomable preview on the left. Enter World uses the selected save. Creation includes race, class, gender, face presets, deity, starting city, attributes and name validation.
+- `Game/CharacterSave.cs` and `Game/Characters/CharacterState.cs` capture and restore the draft, level, XP, resources, currency, gear, bag, skills, learned abilities, hotbars, quest progress, zone and position. Each character has a GUID-named JSON file under `user://characters`. Normal play saves on entry, every 15 seconds, during travel and on normal exit. Exit to Character Select saves and returns to the roster.
+- Existing files are replaced with a backup. Loading tries the corresponding `.json.bak` when the primary record is invalid. Keep version 1 compatibility with the old `Gems` array. If no hotbar data exists, valid legacy assignments seed the first bar.
+
+### Windows, hotbars and HUD
+
+- `UI/Folio.cs` and `UI/CourtTheme.cs` provide the dark panels, gold typography, icons, selection states and tooltips. Character, quest journal, spell book, creation, roster, settings and HUD screens use the updated styling. The character sheet includes an equipment preview, attributes, effects, bag and item details. The journal supports search, status and zone filters, tracking and copying details.
+- `UI/FloatingPanel.cs` stores shared window positions and scales in `user://floating-panels.cfg`. `UI/WindowGesture.cs` handles background dragging, four-corner resizing and stacking. Position and dimensions snap to the five-unit edit grid. Interactive controls retain their own mouse behavior. Edit mode remains optional.
+- E, V, J and M independently toggle the character sheet, spell book, journal and map. Multiple panels may stay open. Movement stays active while browsing. Focused text inputs consume typing, and clicking outside returns control to the game.
+- `UI/SpellBookUI.cs` supports name, type, effect category, minimum and maximum level, sorting and unavailable entries. Tooltips follow the cursor. Drag learned entries directly to bars. The Spell Gems sidebar was removed.
+- `UI/ActionBarUI.cs` manages 12-slot icon bars, cooldown state and hover details. Drag to move, swap or drop outside to remove. Right-click a filled slot to clear it. Right-click empty space or Shift + right-click a filled slot for bar settings. The last bar cannot be deleted. Page Up and Page Down switch the bar receiving number-key input.
+- Compact has touching slots and temporary side space on unlocked hover. Default and Comfortable use five and fifteen design units of spacing respectively. New bars inherit size, spacing and position lock, with empty slots. A position lock still allows ability assignment. Bar layouts are saved per character, separately from shared window placement.
+
+### Movement, models and combat
+
+- `World/CameraRig.cs` and `Player/PlayerController.cs` support right-drag strafing with A/D, left-drag orbit, optional recentering on forward movement, and camera-directed running with both mouse buttons held in either order. The default animation multiplier is 1.90.
+- `Player/ArmorTextures.cs`, `Player/PlayerEquipmentVisuals.cs` and `UI/Sheet/CharacterDollView.cs` apply equipment appearances to the character and lit previews. See [TEXTURES.md](TEXTURES.md) for the local asset pipeline. External asset packs, generated caches, character saves and screenshots are outside this change.
+- `World/MobNearTemplate.cs` samples skinned geometry after the initial animation update and caches the standing height per template. The player, NPCs and near mobs apply the offset to the visual root. Collision stays unchanged. Headless runs skip the skin measurement. The adjustment runs once at spawn and does not continuously adapt to slopes.
+- `Player/EqWeaponModels.cs` and `Player/EqWeaponGrip.cs` sample the idle animation's rotation tracks along the hand bone chain to calculate a fixed local socket offset. The Wood Elf's bind pose turned the sword sideways. Calibrating at idle keeps the blade angled forward and up even when equipping mid-swing. The hand bone drives position and rotation through attacks. Avoid overwriting the weapon's global basis each frame. The main-hand lookup prefers `r_point` and checks alternate hand bones. The doll uses the same attachment path.
+- `World/ContentWorldRenderer.cs` and `World/MeleeSwing.cs` handle actor attack clips and a procedural swing for supported rigs lacking a usable attack. World teardown releases independent actor and player templates. `MobManager` owns the shared fallback.
+- `World/CombatFeedback.cs` matches abilities against local spell data in `spells_us.txt`, `spellsnew.eff` and `spellsnew.edd`. It displays cast and impact effects and floating combat results. `Diagnostics/PerformanceTelemetry.cs` records frame timing, gameplay and actor update times and draw calls.
+
+### Verification and follow-up
+
+- From the project root, `.\run.cmd game` builds and launches the current local source. Prefer focused checks for routine changes. The developer requested fewer full visual runs and no further foot screenshots.
+- For a screenshot-free swing check, set `$env:CAMP_CHECK_GRIP_TEST='1'`, run `.\run.cmd visual`, then clear the variable with `Remove-Item Env:CAMP_CHECK_GRIP_TEST`. This bypasses the full visual suite. Check the blade axis itself since the original rotation-only check missed a sideways sword. The Wood Elf Bard sword's idle direction in model space was (0.637, 0.765, 0.098), with +X forward and +Y up. Its blade swept 77.2 degrees with 0.00000 m socket drift and a stable local offset. Other weapon and race combinations remain unverified.
+- Earlier visual runs exercised character selection, open windows, grid alignment, hotbar spacing, drag and drop, tooltips, combat effects and save/reload. A later run hit a timing-sensitive compact hover check. The harness now checks hover immediately after injecting motion. The complete suite has not been rerun after that change or the final weapon fix. Standard visual captures go to `BenchmarkResults/visual`.
+- Last broad `.\run.cmd selftest` result was 79 passing checks and six failures. Investigate the Freeport Cleric guild spawn and NPC availability first. The remaining failures concern dialogue, quest acceptance, turn-in rewards, journal contents and the guild spell vendor. Earlier runs also reported resource leaks on shutdown. Confirm cleanup on a future full world transition test.

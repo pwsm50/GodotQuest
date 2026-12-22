@@ -43,6 +43,7 @@ public partial class GameplaySession : Node
 
     public CharacterState Character { get; private set; } = null!;
     public ContentRuntime Content { get; private set; } = null!;
+    public CombatFeedback Feedback { get; private set; } = null!;
     public ContentWorldRenderer Actors { get; private set; } = null!;
     public CombatEngine Combat { get; private set; } = null!;
     public PlayerEquipmentVisuals Equipment { get; private set; } = null!;
@@ -55,6 +56,7 @@ public partial class GameplaySession : Node
     public SpellVendorUI Vendor { get; private set; } = null!;
     public SpellBookUI SpellBook { get; private set; } = null!;
     public UiEditController UiEdit { get; private set; } = null!;
+    public double ActorSyncMs { get; private set; }
     public PerformanceTelemetry Telemetry { get; } = new();
     public SpawnedNpc? Target { get; private set; }
     public string ZoneContentSummary { get; private set; } = "";
@@ -175,6 +177,7 @@ public partial class GameplaySession : Node
         {
             Equipment = new PlayerEquipmentVisuals(_world.Player, _world.AssetsRoot);
             Equipment.Refresh(Character);
+            Character.EquipmentChanged += () => Equipment.Refresh(Character);
         }
 
         // ----- UI overlays (children of this node so a zone change frees them together).
@@ -183,22 +186,44 @@ public partial class GameplaySession : Node
         Sheet = new CharacterSheetUI(Character, _world.AssetsRoot);
         ActionBar = new ActionBarUI(Character, Combat);
         Dialog = new DialogOverlay(Content);
-        Journal = new QuestJournalUI(Content);
+        Journal = new QuestJournalUI(Content,Character);
         Vendor = new SpellVendorUI(Character, Combat);
-        SpellBook = new SpellBookUI(Character, Combat);
+        SpellBook = new SpellBookUI(Character);
         UiEdit = new UiEditController();
         Escape.DiagnosticsReportProvider = BuildDiagnosticsReport;
         AddChild(Escape);
         AddChild(Sheet);
         AddChild(ActionBar);
+        bool hudVisible = true, barVisible = true, covered = false;
+        void UpdateOverlays()
+        {
+            bool hide = Escape.Visible;
+            if (hide == covered) return;
+            covered = hide;
+            if (hide)
+            {
+                hudVisible = _world.Hud.Visible;
+                barVisible = ActionBar.Visible;
+            }
+            _world.Hud.Visible = !hide && hudVisible;
+            ActionBar.Visible = !hide && barVisible;
+            Actors.ShowNames = !hide;
+        }
+        Escape.VisibilityChanged += UpdateOverlays;
+        Sheet.Coins = () => Combat.CoinsCopper;
+        Sheet.OpenBook += () => SpellBook.Open();
+        Sheet.OpenJournal += () => Journal.Open();
         AddChild(SpellBook);
         AddChild(Dialog);
         AddChild(Journal);
         AddChild(Vendor);
         AddChild(UiEdit);
 
+        Feedback = new CombatFeedback(_world,this);
+        AddChild(Feedback);
         WireEvents();
         RegisterEditablePanels();
+        _world.Hud.EnableWindowHandles();
 
         // ----- Initial HUD state and graphics settings.
         _world.Hud.SetCharacter(Character);
@@ -383,7 +408,6 @@ public partial class GameplaySession : Node
         Character.LeveledUp += OnLeveledUp;
         Character.LevelChanged += OnLevelChanged;
 
-        Escape.ExitRequested += () => _host.GetTree().Quit(0);
         Escape.ResumeRequested += () => RefreshHudNow();
         Escape.SettingsChanged += () => RefreshHudNow();
         Escape.DebugLevelChanged += OnDebugLevelChanged;
@@ -393,6 +417,7 @@ public partial class GameplaySession : Node
         Combat.MobKilled += OnMobKilled;
         Combat.PlayerDied += OnPlayerDied;
         Combat.DamageDealt += OnDamageDealt;
+        Combat.MobSwung += mob => Actors.PlayOneShot(mob.DefId, AvatarAnimState.Attack);
         Combat.DamageReceived += OnDamageReceived;
         Combat.AbilityLearned += _ => { ActionBar.Refresh(); Sheet.Refresh(); };
         Combat.SkillRaised += (skill, value) => ShowMessage($"{skill} raised to {value}.");
@@ -444,7 +469,7 @@ public partial class GameplaySession : Node
         Sheet.Refresh();
         Escape.RefreshDebugLabels();
         RefreshHudNow();
-        ShowMessage($"You have reached level {level}! Check your new spells and abilities on the action bar.");
+        ShowMessage($"You have reached level {level}! Open your spell book (V) to assign new abilities.");
     }
 
     private void OnLevelChanged(int level)
@@ -470,7 +495,6 @@ public partial class GameplaySession : Node
 
     private void OnDebugGearChanged(GearTier tier)
     {
-        Equipment.Refresh(Character);
         Sheet.Refresh();
         RefreshHudNow();
         ShowMessage($"Debug: equipped the {tier} gear set.");
@@ -491,7 +515,6 @@ public partial class GameplaySession : Node
         _world.Player?.PlayOneShot(AvatarAnimState.Damage);
         if (mob != null)
         {
-            Actors?.PlayOneShot(mob.DefId, AvatarAnimState.Attack);
             if (amount > 0) ShowMessage($"{mob.Name} hits you for {amount}.");
         }
         _hudTimer = 1f;
@@ -531,7 +554,7 @@ public partial class GameplaySession : Node
         foreach (string id in reward.ItemIds)
         {
             ItemDef? item = ItemDatabase.Get(id);
-            if (item != null) itemNames.Add(item.Name);
+            if (item != null) { Character.Bag.Add(id); itemNames.Add(item.Name); }
         }
         string extra = itemNames.Count > 0 ? $", items: {string.Join(", ", itemNames)}" : "";
         int c = reward.CoinCopper;
@@ -668,7 +691,7 @@ public partial class GameplaySession : Node
         if (!_initialized) return;
         if (@event is InputEventMouseButton mb && mb.Pressed && mb.ButtonIndex == MouseButton.Left)
         {
-            if (!IsModalOpen && !UiEdit.IsEditing) TrySelectByClick(mb.Position);
+            if (!UiEdit.IsEditing && !Escape.IsOpen && !Input.IsMouseButtonPressed(MouseButton.Right)) TrySelectByClick(mb.Position);
             return;
         }
         if (@event is not InputEventKey key || !key.Pressed || key.Echo) return;
@@ -682,39 +705,15 @@ public partial class GameplaySession : Node
             GetViewport().SetInputAsHandled();
             return;
         }
-        if (code == Key.M)
+        if (code is Key.M or Key.E or Key.V or Key.J)
         {
-            if (!Escape.IsOpen && !UiEdit.IsEditing && !Sheet.IsOpen && !SpellBook.IsOpen && !Journal.IsOpen && !Vendor.IsOpen && !Dialog.IsShowing)
+            switch (code)
             {
-                _world.Hud.ToggleWorldMap();
-                GetViewport().SetInputAsHandled();
+                case Key.M: _world.Hud.ToggleWorldMap(); break;
+                case Key.E: Sheet.Toggle(); break;
+                case Key.V: SpellBook.Toggle(); break;
+                case Key.J: Journal.Toggle(); break;
             }
-            return;
-        }
-        if (code == Key.E)
-        {
-            if (Escape.IsOpen || Vendor.IsOpen || Dialog.IsShowing || _world.Hud.WorldMapVisible) return;
-            if (Journal.IsOpen) Journal.Close();
-            if (SpellBook.IsOpen) SpellBook.Close();
-            Sheet.Toggle();
-            GetViewport().SetInputAsHandled();
-            return;
-        }
-        if (code == Key.V)
-        {
-            if (Escape.IsOpen || Vendor.IsOpen || Dialog.IsShowing || _world.Hud.WorldMapVisible) return;
-            if (Sheet.IsOpen) Sheet.Close();
-            if (Journal.IsOpen) Journal.Close();
-            SpellBook.Toggle();
-            GetViewport().SetInputAsHandled();
-            return;
-        }
-        if (code == Key.J)
-        {
-            if (Escape.IsOpen || Vendor.IsOpen || Dialog.IsShowing || _world.Hud.WorldMapVisible) return;
-            if (Sheet.IsOpen) Sheet.Close();
-            if (SpellBook.IsOpen) SpellBook.Close();
-            Journal.Toggle();
             GetViewport().SetInputAsHandled();
             return;
         }
@@ -746,7 +745,7 @@ public partial class GameplaySession : Node
     }
 
     private bool CanUseWorldInput()
-        => !UiEdit.IsEditing && !Escape.IsOpen && !Sheet.IsOpen && !SpellBook.IsOpen && !Journal.IsOpen && !Vendor.IsOpen && !Dialog.IsShowing && !_world.Hud.WorldMapVisible;
+        => !UiEdit.IsEditing && !Escape.IsOpen && !Dialog.IsShowing;
 
     private void HandleEscape()
     {
@@ -755,13 +754,19 @@ public partial class GameplaySession : Node
             if (Escape.IsOptionsOpen) Escape.CloseOptions();
             else Escape.Close();
         }
-        else if (Vendor.IsOpen) Vendor.Close();
-        else if (Sheet.IsOpen) Sheet.Close();
-        else if (SpellBook.IsOpen) SpellBook.Close();
-        else if (Journal.IsOpen) Journal.Close();
-        else if (Dialog.IsShowing) Dialog.CloseDialog();
-        else if (_world.Hud.WorldMapVisible) _world.Hud.ToggleWorldMap();
-        else Escape.Open();
+        else
+        {
+            var windows = new (bool Open,int Layer,Action Close)[] {
+                (Vendor.IsOpen,Vendor.Layer,Vendor.Close),
+                (Sheet.IsOpen,Sheet.Layer,Sheet.Close),
+                (SpellBook.IsOpen,SpellBook.Layer,SpellBook.Close),
+                (Journal.IsOpen,Journal.Layer,Journal.Close),
+                (Dialog.IsShowing,Dialog.Layer,Dialog.CloseDialog),
+                (_world.Hud.WorldMapVisible,_world.Hud.WorldMapOverlay.GetCanvasLayerNode().Layer,()=>_world.Hud.ToggleWorldMap())
+            };
+            var top = windows.Where(w=>w.Open).OrderByDescending(w=>w.Layer).FirstOrDefault();
+            if (top.Close != null) top.Close(); else Escape.Open();
+        }
     }
 
     public void ToggleAutoAttack()
@@ -943,7 +948,9 @@ public partial class GameplaySession : Node
             ShowMessage($"{deadName} is dead.");
         }
 
+        ulong actorStart = Time.GetTicksUsec();
         if (Actors != null) Actors.Sync(step, _world.CameraRig.Camera.GlobalPosition);
+        ActorSyncMs = (Time.GetTicksUsec() - actorStart) / 1000.0;
         UpdateInputState();
         Equipment?.SyncPivot();
 
@@ -1052,20 +1059,22 @@ public partial class GameplaySession : Node
 
     private void UpdateInputState()
     {
-        bool modal = IsModalOpen || UiEdit.IsEditing;
-        if (modal) _world.CameraRig.ReleaseDrag();
+        var focus=GetViewport().GuiGetFocusOwner();
+        bool typing = focus is LineEdit or TextEdit && focus.IsVisibleInTree();
         if (_world.Player != null)
         {
-            bool canMove = !modal && Character.IsAlive && _reviveTimer <= 0f &&
+            bool canMove = !typing && Character.IsAlive && _reviveTimer <= 0f &&
                            !Character.IsStunned && !Character.IsMezzed && !Character.IsRooted && !Character.IsFeared;
             _world.Player.InputEnabled = canMove;
+            if (!canMove && !typing) _world.CameraRig.ReleaseDrag();
         }
-        if (ActionBar != null) ActionBar.HotkeysEnabled = !modal && Character.IsAlive && _reviveTimer <= 0f;
+        if (ActionBar != null) ActionBar.HotkeysEnabled = !typing && !Escape.IsOpen && !UiEdit.IsEditing && !Dialog.IsShowing && Character.IsAlive && _reviveTimer <= 0f;
     }
 
     private void ApplySettings()
     {
         if (Settings == null || _world == null) return;
+        _world.CameraRig.RecenterOnForward = Settings.RecenterOnForward;
         _world.Sun.ShadowEnabled = Settings.Shadows;
         Camera3D cam = _world.CameraRig.Camera;
         cam.Fov = Settings.FovDegrees;
@@ -1106,12 +1115,16 @@ public partial class GameplaySession : Node
         sb.AppendLine($"Texture memory used: {Performance.GetMonitor(Performance.Monitor.RenderTextureMemUsed) / (1024.0 * 1024.0):0.0} MB");
         sb.AppendLine($"Process time: {Performance.GetMonitor(Performance.Monitor.TimeProcess) * 1000.0:0.00} ms");
         sb.AppendLine($"Physics process time: {Performance.GetMonitor(Performance.Monitor.TimePhysicsProcess) * 1000.0:0.00} ms");
-        sb.AppendLine($"Mobs: near={_world.Mobs.NearCount} far={_world.Mobs.FarCount} nearAnimating={_world.Mobs.NearAnimationCount}");
+        if (Actors != null) sb.AppendLine($"World actors: {Actors.ActorCount}, distant/dead animation paused: {Actors.SleepingCount}. Attacks clip / procedural: {Actors.NativeAttacks} / {Actors.FallbackAttacks}, arm poses: {Actors.SwingPoses}");
+        sb.AppendLine($"Spell effects: {Feedback.Matches} names matched, {Feedback.ParticlesStarted} emitters played");
+        sb.AppendLine($"Floor queries: {_world.FloorSamples}, avg triangles tested: {_world.FloorCandidates / Math.Max(1.0, _world.FloorSamples):0.0} of {_world.CollisionFaceCount}");
+        sb.AppendLine($"Benchmark mobs: near={_world.Mobs.NearCount} far={_world.Mobs.FarCount} nearAnimating={_world.Mobs.NearAnimationCount}");
         sb.AppendLine($"Window size: {DisplayServer.WindowGetSize()}  Screen: {DisplayServer.ScreenGetSize()}  UI scale: {Settings.UiScalePercent}%");
         sb.AppendLine();
         sb.AppendLine("=== SETTINGS ===");
         sb.AppendLine($"Fullscreen={Settings.Fullscreen} VSync={Settings.VSync} Shadows={Settings.Shadows} RenderScale={Settings.RenderScalePercent}%");
         sb.AppendLine($"FOV={Settings.FovDegrees:0} ViewDistance={Settings.ViewDistanceMeters:0}m MaxFps={Settings.MaxFps} ShowFps={Settings.ShowFps} MasterVolume={Settings.MasterVolumePercent}%");
+        sb.AppendLine($"RecenterOnForward={Settings.RecenterOnForward}");
         sb.AppendLine($"AnimationSpeedScale={Settings.AnimationSpeedScale:0.00} UI scale={Settings.UiScalePercent}%");
         sb.AppendLine($"Command line: shadows={_opts.Shadows} vsync={_opts.Vsync} near={_opts.NearLimit} mobs={_opts.Mobs} zone={_opts.Zone ?? "(default)"}");
         sb.AppendLine();
@@ -1128,7 +1141,7 @@ public partial class GameplaySession : Node
         sb.AppendLine($"Target: {Target?.Name ?? "(none)"}  autoAttack={Combat.IsAutoAttacking}  casting={Combat.ActiveCast?.Name ?? "(none)"}");
         sb.AppendLine($"Known abilities: {Character.KnownAbilityIds.Count}  spellbook open={SpellBook.IsOpen}  sheet open={Sheet.IsOpen}");
         sb.AppendLine($"Weapon: key='{Equipment.WeaponKey}' style='{Equipment.WeaponStyle}' eqModel='{Equipment.ResolvedWeaponModel}' usingEq={Equipment.WeaponUsingEqModel} hasMesh={Equipment.HasWeaponMesh}");
-        sb.AppendLine($"Armor tint key: '{Equipment.ArmorTextureKey}' tint='{Equipment.ArmorTintHex}'");
+        sb.AppendLine($"Armor texture overrides={Equipment.ArmorTextureCount} missing={Equipment.MissingArmorTextures} texture key: '{Equipment.ArmorTextureKey}' tint='{Equipment.ArmorTintHex}'");
         sb.AppendLine($"Zone content: {ZoneContentSummary}");
         sb.AppendLine($"Near mob template: {_world.NearTemplate.SourcePath}");
         sb.AppendLine($"Assets root: {_world.AssetsRoot ?? "(none)"}  Cache root: {_world.CacheRoot}");

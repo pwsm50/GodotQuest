@@ -235,6 +235,34 @@ public sealed class CharacterState
         RestoreAllInternal();
     }
 
+    internal void RestoreSave(CharacterSave save)
+    {
+        _level = save.Level;
+        _experience = Math.Max(0, save.Xp);
+        Bag.Clear();
+        Bag.AddRange(save.Bag);
+        _equipped.Clear();
+        foreach (var (slot,id) in save.Gear)
+            if (ItemDatabase.Get(id)?.Slot == slot) _equipped[slot] = id;
+        _skills.Clear();
+        foreach (var pair in save.Skills) _skills[pair.Key] = pair.Value;
+        _knownAbilities.Clear();
+        _abilitySources.Clear();
+        foreach (var (id,source) in save.Abilities)
+        {
+            _knownAbilities.Add(id);
+            _abilitySources[id] = source;
+        }
+        _activeQuests.UnionWith(save.Quests.Keys);
+        _completedQuests.UnionWith(save.Completed);
+        Recalculate();
+        _hp = save.Hp <= 0 ? _maxHp : Math.Min(save.Hp,_maxHp);
+        _mana = Math.Clamp(save.Mana,0,_maxMana);
+        _endurance = Math.Clamp(save.Endurance,0,_maxEndurance);
+        EquipmentChanged?.Invoke();
+        NotifyChanged();
+    }
+
     public void NotifyChanged() => Changed?.Invoke();
 
     // ----------------------------------------------------------------- attributes and modifiers
@@ -305,6 +333,10 @@ public sealed class CharacterState
         }
     }
 
+    public event Action<int>? PeriodicHealth;
+    public List<string> Bag { get; } = new();
+    public event Action? EquipmentChanged;
+
     public bool Equip(string itemId)
     {
         ItemDef? item = ItemDatabase.Get(itemId);
@@ -312,6 +344,7 @@ public sealed class CharacterState
         if (!item.AllowsClass(Class.ToString())) return false;
         _equipped[item.Slot] = item.Id;
         Recalculate();
+        EquipmentChanged?.Invoke();
         NotifyChanged();
         return true;
     }
@@ -322,6 +355,7 @@ public sealed class CharacterState
         _equipped.Remove(slot);
         ItemDef? item = ItemDatabase.Get(id);
         Recalculate();
+        EquipmentChanged?.Invoke();
         NotifyChanged();
         return item;
     }
@@ -340,6 +374,7 @@ public sealed class CharacterState
             _equipped[item.Slot] = item.Id;
         }
         Recalculate();
+        EquipmentChanged?.Invoke();
         NotifyChanged();
         return _equipped.Count > 0;
     }
@@ -408,7 +443,11 @@ public sealed class CharacterState
             foreach (ActiveEffect effect in _effects)
             {
                 if (effect.HpPerTick != 0 && _hp > 0)
+                {
+                    int previous = _hp;
                     _hp = Math.Clamp(_hp + effect.HpPerTick, 0, _maxHp);
+                    if (_hp != previous) PeriodicHealth?.Invoke(_hp - previous);
+                }
                 if (effect.ManaPerTick != 0)
                     _mana = Math.Clamp(_mana + effect.ManaPerTick, 0, _maxMana);
             }

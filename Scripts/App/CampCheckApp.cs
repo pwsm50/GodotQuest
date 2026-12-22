@@ -1,3 +1,5 @@
+using CampCheck.Game.Combat;
+using CampCheck.Game;
 using CampCheck.Diagnostics;
 using CampCheck.Game.Characters;
 using CampCheck.Game.Content;
@@ -20,6 +22,42 @@ public abstract partial class CampCheckApp : Node3D
     private MainMenuScreen? _menu;
     private CmdLineOptions? _opts;
     private bool _changingZone;
+    private CharacterSave? _save;
+    private double _saveTimer;
+
+    private bool SaveNow()
+    {
+        if (_save == null || _session?.Gameplay == null) return true;
+        try
+        {
+            _save.Capture(_session);
+            _save.Write(CharacterSave.DirectoryPath);
+            _saveTimer = 0;
+            return true;
+        }
+        catch (Exception ex)
+        {
+            GD.PushError("Character save failed: " + ex.Message);
+            _session.Hud.ShowMessage("Unable to save character. Check available disk space.", 8);
+            return false;
+        }
+    }
+
+    public override void _Notification(int what)
+    {
+        if (what == NotificationWMCloseRequest) SaveNow();
+    }
+
+    private async Task ReturnToRoster()
+    {
+        if (_session == null || _opts == null || _changingZone || !SaveNow()) return;
+        _save = null;
+        _session.CameraRig.ReleaseDrag();
+        _session.DisposeWorld();
+        _session = null;
+        await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+        await ShowRosterAsync(_opts);
+    }
 
     public override void _Ready()
     {
@@ -83,14 +121,360 @@ public abstract partial class CampCheckApp : Node3D
             return;
         }
 
+        await ShowRosterAsync(opts);
+    }
+
+    private async Task ShowRosterAsync(CmdLineOptions opts)
+    {
+        if (opts.VisualTest && OS.GetEnvironment("CAMP_CHECK_GRIP_TEST") == "1")
+        {
+            await StartWorldAsync(opts, false, CreateDefaultDraft(ClassId.Bard), null, null, "ENTERING WORLD");
+            await ToSignal(GetTree().CreateTimer(.35), SceneTreeTimer.SignalName.Timeout);
+            var player = _session!.Player!;
+            var socket = player.ModelRoot.FindChild("Attach_r_point", true, false) as BoneAttachment3D;
+            if (socket?.GetChild<Node3D>(0) is not {} weapon)
+            {
+                GD.PrintErr("Grip check failed to start.");
+                GetTree().Quit(1);
+                return;
+            }
+            var blade = (Vector3)weapon.GetMeta("eq_blade_dir", Vector3.Up);
+            Vector3 BladeAxis() => (player.ModelRoot.GlobalBasis.Inverse() * weapon.GlobalBasis * blade).Normalized();
+            var initial = BladeAxis();
+            var standing = initial.Y > .55f && initial.X > .2f && Math.Abs(initial.Z) < .35f;
+            var attacking = player.PlayOneShot(AvatarAnimState.Attack);
+            var grip = weapon.Transform;
+            float angle = 0, drift = 0;
+            bool stable = true;
+            for (int i=0; i<40; ++i)
+            {
+                await ToSignal(GetTree(),SceneTree.SignalName.ProcessFrame);
+                angle = Math.Max(angle,initial.AngleTo(BladeAxis()));
+                drift = Math.Max(drift,weapon.GlobalPosition.DistanceTo(socket.GlobalPosition));
+                stable &= grip.IsEqualApprox(weapon.Transform);
+            }
+            GD.Print($"Grip check: idle={initial}, swing={Mathf.RadToDeg(angle):F1} degrees, drift={drift:F5} m, local offset stable={stable}");
+            GetTree().Quit(standing && attacking && stable && angle>.05f && drift<.001f ? 0 : 1);
+            return;
+        }
         string assetsRoot = EqAssetsIndex.ResolveAssetsRoot(opts.Assets);
-        var menu = new MainMenuScreen(assetsRoot);
+        var menu = new MainMenuScreen(assetsRoot, opts.VisualTest ? null : CharacterSave.Read(CharacterSave.DirectoryPath));
         _menu = menu;
         AddChild(menu);
+        if (opts.VisualTest)
+        {
+            try
+            {
+                await CaptureAsync("title");
+                CharacterSave TestSave(string name,ClassId cls,int level,GenderId gender,string zone)
+                {
+                    var draft=CreateDefaultDraft(cls);
+                    draft.Name=name;
+                    draft.Gender=gender;
+                    var state=new CharacterState(draft);
+                    state.SetEquipmentSet(Game.Items.GearTier.Starter);
+                    return new CharacterSave {Draft=draft,Level=level,Zone=zone,Gear=new(state.EquippedItemIds)};
+                }
+                var saves=new[]{
+                    TestSave("Aria",ClassId.Bard,5,GenderId.Female,"gfaydark"),
+                    TestSave("Rowan",ClassId.Warrior,12,GenderId.Male,"felwithea"),
+                    TestSave("Elowen",ClassId.Druid,3,GenderId.Female,"gfaydark")
+                };
+                var previewRoster=new MainMenuScreen(assetsRoot,saves);
+                AddChild(previewRoster);
+                await CaptureAsync("character-select",.45);
+                previewRoster.FindChild("Character1",true,false).EmitSignal(BaseButton.SignalName.Pressed);
+                await CaptureAsync("character-select-second",.25);
+                previewRoster.FindChild("EnterWorld",true,false).EmitSignal(BaseButton.SignalName.Pressed);
+                if(previewRoster.SelectedSave!=saves[1])throw new InvalidOperationException("Roster selected the wrong character.");
+                previewRoster.Hide();
+                previewRoster.QueueFree();
+                menu.ShowCreation();
+                var preview = CreateDefaultDraft(ClassId.Bard);
+                preview.Gender=GenderId.Female;
+                preview.FaceIndex=1;
+                preview.Name="Aria";
+                preview.SetBonus(StatId.Stamina,0);
+                preview.SetBonus(StatId.Dexterity,10);
+                preview.SetBonus(StatId.Charisma,10);
+                if(CharacterCreationRules.GetAvailableDeities(preview.Race,preview.Class).Contains(DeityId.Tunare)) preview.Deity=DeityId.Tunare;
+                menu.SetDraft(preview);
+                await CaptureAsync("creation");
+                menu.DollView.AdjustZoom(6);
+                await CaptureAsync("creation-face",.25);
+                menu.SetDraft(CreateDefaultDraft(ClassId.Bard));
+                menu.DollView.AdjustZoom(1/menu.DollView.Zoom);
+                await CaptureAsync("creation-male",.2);
+                menu.QueueFree();
+                _menu = null;
+                await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+                await StartWorldAsync(opts, false, CreateDefaultDraft(ClassId.Bard), null, null, "ENTERING WORLD");
+                if (_session?.Gameplay == null || _loading != null)
+                    throw new InvalidOperationException("Gameplay failed to start.");
+                await CaptureAsync("world", 8);
+                GD.Print(_session.Gameplay.Telemetry.FormatLines());
+                GD.Print($"Floor candidates: {_session.FloorCandidates} / {_session.FloorSamples}");
+                _session.Gameplay.Escape.Open();
+                await CaptureAsync("escape");
+                _session.Gameplay.Escape.OpenOptions();
+                _session.Gameplay.Escape.SelectTab("gameplay");
+                await CaptureAsync("settings");
+                _session.Gameplay.Escape.Close();
+                _session.Gameplay.Sheet.Open();
+                await CaptureAsync("character");
+                Vector2 Hover(Control button)
+                {
+                    var point=button.GetGlobalRect().GetCenter();
+                    GetViewport().PushInput(new InputEventMouseMotion { Position=point,GlobalPosition=point },true);
+                    return point;
+                }
+                void CheckHover(Vector2 pointer,Rect2? bounds)
+                {
+                    GD.Print($"Hover point {pointer} tooltip {bounds}");
+                    if(bounds is not {} rect || Math.Min(Math.Abs(rect.Position.X-pointer.X),Math.Abs(rect.End.X-pointer.X))>32
+                        || !GetViewport().GetVisibleRect().Encloses(rect))
+                        throw new InvalidOperationException("Tooltip missing, clipped or detached from pointer.");
+                }
+                var itemPoint=Hover(_session.Gameplay.Sheet.EquipmentButton(Game.Items.EquipSlot.MainHand));
+                CheckHover(itemPoint,_session.Gameplay.Sheet.ItemTipBounds);
+                await CaptureAsync("item-tooltip",.2);
+                GetViewport().PushInput(new InputEventMouseMotion {Position=Vector2.One,GlobalPosition=Vector2.One},true);
+                _session.Gameplay.Sheet.Doll.AdjustZoom(6);
+                await CaptureAsync("sheet-face",.25);
+                _session.Gameplay.Sheet.Close();
+                _session.Gameplay.Sheet.Open();
+                GD.Print($"Equipped surfaces: player={_session.Gameplay.Equipment.ArmorTextureCount} preview={_session.Gameplay.Sheet.Doll.TintedSurfaceCount}");
+                _session.Gameplay.Character.Bag.AddRange(_session.Gameplay.Character.EquippedItemIds.Values);
+                _session.Gameplay.Character.SetEquipmentSet(CampCheck.Game.Items.GearTier.BestInSlot);
+                await CaptureAsync("outfit");
+                GD.Print($"Equipped surfaces: player={_session.Gameplay.Equipment.ArmorTextureCount} preview={_session.Gameplay.Sheet.Doll.TintedSurfaceCount}");
+                _session.Gameplay.Sheet.Close();
+                await CaptureAsync("world-outfit");
+                var gs = _session.Gameplay;
+                gs._UnhandledInput(new InputEventKey { Keycode = Key.V, PhysicalKeycode = Key.V, Pressed = true });
+                if (!gs.SpellBook.IsOpen || !gs.SpellBook.GetNode<Control>("SpellBookRoot").IsVisibleInTree())
+                    throw new InvalidOperationException("V did not open the spell book.");
+                gs.Character.SetLevel(5);
+                ProgressionHelper.LearnAutoAbilities(gs.Character);
+                gs.SpellBook.Close();
+                gs.SpellBook.Open();
+                await CaptureAsync("spellbook");
+                var spellPoint=Hover(gs.SpellBook.EntryForTest(5));
+                CheckHover(spellPoint,gs.SpellBook.TipBounds);
+                await CaptureAsync("spell-tooltip",.25);
+                var rowRect=gs.SpellBook.EntryForTest(5).GetGlobalRect();
+                var moved=spellPoint+Vector2.Right*rowRect.Size.X*.42f;
+                GetViewport().PushInput(new InputEventMouseMotion { Position=moved,GlobalPosition=moved },true);
+                CheckHover(moved,gs.SpellBook.TipBounds);
+                void Pointer(Vector2 p,bool down,MouseButton button=MouseButton.Left)
+                {
+                    GetViewport().PushInput(new InputEventMouseButton {Position=p,GlobalPosition=p,ButtonIndex=button,Pressed=down,
+                        ButtonMask=down?(button==MouseButton.Left?MouseButtonMask.Left:MouseButtonMask.Right):0},true);
+                }
+                void Drag(Vector2 from,Vector2 to)
+                {
+                    GetViewport().PushInput(new InputEventMouseMotion { Position=from,GlobalPosition=from },true);
+                    Pointer(from,true);
+                    foreach(float part in new[]{.1f,.6f,1f})
+                    {
+                        var pos=from.Lerp(to,part);
+                        GetViewport().PushInput(new InputEventMouseMotion { Position=pos,GlobalPosition=pos,Relative=(to-from)*.2f,ButtonMask=MouseButtonMask.Left },true);
+                    }
+                    Pointer(to,false);
+                }
+                var barSlot=gs.ActionBar.SlotButtonForTest(4);
+                var to=barSlot.GetGlobalRect().GetCenter();
+                Drag(spellPoint,to);
+                await CaptureAsync("hotbar",.25);
+                GD.Print($"Hotbar assignment: {gs.ActionBar.Snapshot()[0].Slots[4]}, movement: {_session.Player!.InputEnabled}");
+                Hover(gs.ActionBar.SlotButtonForTest(0));
+                Hover(barSlot);
+                CheckHover(to,gs.ActionBar.TooltipBounds);
+                await CaptureAsync("hotbar-tooltip",.2);
+                var bars=gs.ActionBar;
+                var frame=barSlot.GetParent<Control>();
+                Vector2 Slot(int index,int bar=0)=>bars.SlotButtonForTest(index,bar).GetGlobalRect().GetCenter();
+                void Right(Vector2 p)
+                {
+                    GetViewport().PushInput(new InputEventMouseMotion {Position=p,GlobalPosition=p},true);
+                    Pointer(p,true,MouseButton.Right);
+                    Pointer(p,false,MouseButton.Right);
+                }
+                void Click(Control target)
+                {
+                    var point=Hover(target);
+                    Pointer(point,true);
+                    Pointer(point,false);
+                }
+                var menuPanel=bars.MenuForTest;
+                if(bars.Snapshot()[0].Slots[4]!="bard_selos_accelerando" || !_session.Player.InputEnabled)
+                    throw new InvalidOperationException("Spell assignment or movement with book open failed.");
+                Right(to);
+                if(menuPanel.IsVisibleInTree() || !string.IsNullOrEmpty(bars.Snapshot()[0].Slots[4]))
+                    throw new InvalidOperationException("Right-click did not clear the slot.");
+                Drag(spellPoint,to);
+                bool Aligned(Rect2 r)=>new[]{r.Position.X,r.Position.Y,r.End.X,r.End.Y}
+                    .All(v=>Math.Abs(v-UiEditController.Snap(v))<.01f);
+                void ViewMode(HotbarView mode)
+                {
+                    Right(Slot(10));
+                    Click(menuPanel.GetNode<Button>("Spacing"+mode));
+                    if(bars.Snapshot()[0].View!=mode || !Aligned(frame.GetGlobalRect()))
+                        throw new InvalidOperationException("Hotbar view or grid failed for "+mode);
+                }
+                var normalWidth=frame.GetGlobalRect().Size.X;
+                ViewMode(HotbarView.Comfortable);
+                if(frame.GetGlobalRect().Size.X<=normalWidth)throw new InvalidOperationException("Comfortable spacing missing.");
+                await CaptureAsync("comfortable",.2);
+                ViewMode(HotbarView.Default);
+                var start=frame.GetGlobalRect();
+                Drag(start.Position+new Vector2(5,5),start.Position+new Vector2(172,19));
+                Drag(Slot(10),Slot(10)+new Vector2(-43,-22));
+                var placed=frame.GetGlobalRect();
+                GD.Print($"Hotbar resized and moved {start} to {placed}");
+                if(placed.Size.X>=start.Size.X || !Aligned(placed) || placed.Position.Y>=start.Position.Y)
+                    throw new InvalidOperationException("Bar resize or snap failed.");
+                ViewMode(HotbarView.Compact);
+                Hover(barSlot);
+                bars._Process(0);
+                if(!bars.ShowingExtension(0) || Math.Abs(bars.SlotButtonForTest(0).GetGlobalRect().End.X-bars.SlotButtonForTest(1).GetGlobalRect().Position.X)>.01f)
+                    throw new InvalidOperationException("Compact hover or icon spacing failed.");
+                await CaptureAsync("compact-hover",.25);
+                Hover(barSlot);
+                bars._Process(0);
+                var compact=frame.GetGlobalRect();
+                var side=compact.Position+new Vector2(-9,compact.Size.Y/2);
+                Drag(side,side+new Vector2(32,-22));
+                if(frame.GetGlobalRect().Position==compact.Position || !Aligned(frame.GetGlobalRect()))
+                    throw new InvalidOperationException("Compact side drag failed.");
+                Right(Slot(10));
+                await CaptureAsync("hotbar-menu",.2);
+                if(!menuPanel.IsVisibleInTree() || !menuPanel.GetChild<Button>(-1).Disabled)
+                    throw new InvalidOperationException("Last bar delete should be disabled.");
+                Click(menuPanel.GetChild<Button>(0));
+                Hover(barSlot);
+                await CaptureAsync("compact-locked",.2);
+                if(bars.ShowingExtension(0))throw new InvalidOperationException("Locked bar expanded.");
+                if(!bars.Snapshot()[0].Locked)throw new InvalidOperationException("Lock failed.");
+                Right(Slot(10));
+                Click(menuPanel.GetChild<Button>(1));
+                if(bars.PageCount!=2 || bars.Snapshot()[1].Scale!=bars.Snapshot()[0].Scale || bars.Snapshot()[1].View!=HotbarView.Compact || !bars.Snapshot()[1].Locked)
+                    throw new InvalidOperationException("New hotbar scale failed.");
+                var beforeSwap=bars.Snapshot()[0].Slots[0];
+                Drag(Slot(4),Slot(0));
+                if(bars.Snapshot()[0].Slots[4]!=beforeSwap || bars.Snapshot()[0].Slots[0]!="bard_selos_accelerando")
+                    throw new InvalidOperationException("Occupied slot swap failed.");
+                Drag(Slot(0),Slot(4));
+                Drag(Slot(4),Slot(6));
+                Drag(Slot(6),Slot(2,1));
+                await CaptureAsync("stacked-bars",.2);
+                if(bars.Snapshot()[1].Slots[2]!="bard_selos_accelerando" || !string.IsNullOrEmpty(bars.Snapshot()[0].Slots[6]))
+                    throw new InvalidOperationException("Slot transfer failed.");
+                Drag(Slot(2,1),new Vector2(450,700));
+                if(!string.IsNullOrEmpty(bars.Snapshot()[1].Slots[2]))throw new InvalidOperationException("Drop outside failed.");
+                Drag(spellPoint,Slot(4));
+                if(bars.Snapshot()[0].Slots[4]!="bard_selos_accelerando")
+                    throw new InvalidOperationException("Assignment to position-locked hotbar failed.");
+                bars.DeleteBar(1);
+                bars.DeleteBar(0);
+                if(bars.PageCount!=1)throw new InvalidOperationException("Last bar removed.");
+                void ToggleWindow(Key key)=>gs._UnhandledInput(new InputEventKey {Keycode=key,PhysicalKeycode=key,Pressed=true});
+                ToggleWindow(Key.E);
+                ToggleWindow(Key.J);
+                ToggleWindow(Key.M);
+                if(!gs.Sheet.IsOpen || !gs.Journal.IsOpen || !gs.SpellBook.IsOpen || !_session.Hud.WorldMapVisible)
+                    throw new InvalidOperationException("Opening a window closed another.");
+                ToggleWindow(Key.M);
+                await CaptureAsync("windows",.25);
+                ToggleWindow(Key.E);
+                ToggleWindow(Key.J);
+                var panel=gs.SpellBook.GetNode<Control>("SpellBookRoot").GetChild<Control>(0);
+                var initial=panel.GetGlobalRect();
+                var footer=initial.End-new Vector2(160,20);
+                Drag(footer,footer+new Vector2(160,36));
+                var corner=panel.GetGlobalRect().End-new Vector2(5,5);
+                Drag(corner,corner+new Vector2(132,110));
+                if(!Aligned(panel.GetGlobalRect()) || panel.GetGlobalRect().Size.X<=initial.Size.X || panel.GetGlobalRect().Position.X<initial.Position.X+100)
+                    throw new InvalidOperationException("Window drag or resize failed.");
+                GD.Print("Hotbar transfers, grid, stacked windows and drag/resize passed.");
+                await CaptureAsync("resized-book",.2);
+                gs.SpellBook.SetNameFilterForTest("Chant of Battle");
+                gs.SpellBook.SetLevelRangeForTest(1, 3);
+                gs.SpellBook.SetCategoryForTest("Buff");
+                if (gs.SpellBook.FilteredCount != 1) throw new InvalidOperationException("Spell filter failed");
+                gs.SpellBook.SetLevelRangeForTest(2, 10);
+                if (gs.SpellBook.FilteredCount != 0) throw new InvalidOperationException("Level range failed");
+                gs.SpellBook.Close();
+                foreach(var quest in gs.Content.Zone.Quests) gs.Content.Quests.AcceptQuest(quest);
+                gs.Content.Quests.NotifyKill("mob_gfay_orc_hatchetman",2);
+                gs.Journal.Open();
+                await CaptureAsync("journal",.35);
+                gs.Journal.Close();
+                var npc = gs.Content.Npcs.FirstOrDefault(n => n.Def.ModelCode == "skeleton");
+                if (npc != null)
+                {
+                    gs.SelectTargetForTest(npc.Id);
+                    await CaptureAsync("target", .25);
+                    var camera = new Camera3D { Fov = 45 };
+                    AddChild(camera);
+                    camera.MakeCurrent();
+                    gs.ActionBar.Hide();
+                    _session.Hud.Hide();
+                    var center = gs.Actors.GetActorCenter(npc);
+                    camera.GlobalPosition = center + new Vector3(2.5f, .35f, 2.5f);
+                    camera.LookAt(center);
+                    await CaptureAsync("idle", .15);
+                    if (!gs.Actors.PlayOneShot(npc.Id, AvatarAnimState.Attack))
+                        throw new InvalidOperationException("No attack animation.");
+                    await CaptureAsync("attack", .32);
+                    camera.GlobalPosition = center + new Vector3(3.2f, .65f, 3.2f);
+                    camera.LookAt(center + Vector3.Up*.42f);
+                    gs.Feedback.Play(AbilityDatabase.Get("bard_chant_of_battle")!, gs.Combat.Target, false);
+                    gs.Feedback.Float(gs.Combat.Target, "DoT", -14);
+                    gs.Feedback.Float(gs.Combat.Target, "Miss", 0);
+                    await CaptureAsync("combat", .27);
+                    GD.Print($"Matched FX {gs.Feedback.Matches}, emitters {gs.Feedback.ParticlesStarted}, labels {gs.Feedback.TextCount}");
+                    GD.Print($"Swing poses: {gs.Actors.SwingPoses}, clip attacks: {gs.Actors.NativeAttacks}, fallback attacks: {gs.Actors.FallbackAttacks}");
+                    camera.QueueFree();
+                }
+                var record = new CharacterSave();
+                record.Capture(_session);
+                string folder = Path.Combine(Path.GetTempPath(), "camp-check-" + record.Id);
+                record.Write(folder);
+                record.Write(folder);
+                var loaded = CharacterSave.Read(folder).Single();
+                File.Delete(Path.Combine(folder, record.Id + ".json"));
+                File.Delete(Path.Combine(folder, record.Id + ".json.bak"));
+                Directory.Delete(folder);
+                _session.DisposeWorld();
+                _session = null;
+                var roster = new MainMenuScreen(assetsRoot, [loaded]);
+                AddChild(roster);
+                await CaptureAsync("roster");
+                roster.QueueFree();
+                await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+                await StartWorldAsync(opts, false, loaded.Draft, loaded.Zone, null, "ENTERING WORLD");
+                loaded.Restore(_session!);
+                var check = new CharacterSave();
+                check.Capture(_session!);
+                if (check.Hotbars[0].View!=HotbarView.Compact || !check.Hotbars[0].Locked || !check.Bag.SequenceEqual(record.Bag) || check.Draft.Name != record.Draft.Name || check.Zone != record.Zone || check.Level != record.Level
+                    || !check.Hotbars.SelectMany(b=>b.Slots).SequenceEqual(record.Hotbars.SelectMany(b=>b.Slots)) || !check.Gear.OrderBy(x=>x.Key).SequenceEqual(record.Gear.OrderBy(x=>x.Key)))
+                    throw new InvalidOperationException("Character round trip failed");
+                GD.Print("Character round trip passed");
+                GetTree().Quit(0);
+            }
+            catch (Exception ex)
+            {
+                GD.PrintErr("Visual test failed: " + ex);
+                GetTree().Quit(1);
+            }
+            return;
+        }
         var tcs = new TaskCompletionSource<CharacterDraft?>();
         menu.CharacterConfirmed += draft => tcs.TrySetResult(draft);
         menu.QuitRequested += () => tcs.TrySetResult(null);
         CharacterDraft? confirmed = await tcs.Task;
+        var selected = menu.SelectedSave;
         if (IsInstanceValid(menu)) menu.QueueFree();
         _menu = null;
         await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
@@ -99,17 +483,36 @@ public abstract partial class CampCheckApp : Node3D
             GetTree().Quit(0);
             return;
         }
-        await StartWorldAsync(opts, false, confirmed, null, null, "ENTERING WORLD");
+        await StartWorldAsync(opts, false, confirmed, selected?.Zone, null, "ENTERING WORLD");
+        if (_session?.Gameplay == null) return;
+        selected?.Restore(_session);
+        _save = selected ?? new CharacterSave();
+        SaveNow();
     }
 
-    private static CharacterDraft CreateDefaultDraft()
+    private async Task CaptureAsync(string name, double delay = 1.0)
     {
-        IReadOnlyList<DeityId> deities = CharacterCreationRules.GetAvailableDeities(RaceId.WoodElf, ClassId.Warrior);
+        if (DisplayServer.GetName() == "headless")
+            throw new InvalidOperationException("Visual tests require a graphical display.");
+        await ToSignal(GetTree().CreateTimer(delay), SceneTreeTimer.SignalName.Timeout);
+        await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
+        using var image = GetViewport().GetTexture().GetImage();
+        string folder = ProjectSettings.GlobalizePath("res://BenchmarkResults/visual");
+        System.IO.Directory.CreateDirectory(folder);
+        string path = System.IO.Path.Combine(folder, name + ".png");
+        if (image.IsEmpty() || image.SavePng(path) != Error.Ok)
+            throw new System.IO.IOException("Could not capture " + path);
+        GD.Print("Visual test saved " + path);
+    }
+
+    private static CharacterDraft CreateDefaultDraft(ClassId profession = ClassId.Warrior)
+    {
+        IReadOnlyList<DeityId> deities = CharacterCreationRules.GetAvailableDeities(RaceId.WoodElf, profession);
         var draft = new CharacterDraft
         {
             Name = "Camper",
             Race = RaceId.WoodElf,
-            Class = ClassId.Warrior,
+            Class = profession,
             Gender = GenderId.Male,
             FaceIndex = 0,
             Deity = deities.Count > 0 ? deities[0] : DeityId.Agnostic,
@@ -154,12 +557,15 @@ public abstract partial class CampCheckApp : Node3D
     private void WireGameplay()
     {
         if (_session?.Gameplay == null) return;
+        _session.Gameplay.Escape.SelectCharacterRequested += () => _ = ReturnToRoster();
+        _session.Gameplay.Escape.ExitRequested += () => { if (SaveNow()) GetTree().Quit(); };
         _session.Gameplay.ZoneChangeRequested += line => _ = ChangeZoneAsync(line);
     }
 
     private async Task ChangeZoneAsync(ZoneLineDef line)
     {
         if (_changingZone || _session == null || _opts == null) return;
+        if (!SaveNow()) return;
         _changingZone = true;
         CmdLineOptions opts = _opts;
         CharacterDraft? draft = _session.Draft;
@@ -176,6 +582,8 @@ public abstract partial class CampCheckApp : Node3D
             _loading.QueueFree();
             _loading = null;
             WireGameplay();
+            _save?.Restore(_session, travel: true);
+            SaveNow();
             _session?.Hud.ShowMessage($"You arrive in {_session.Meta.ZoneName}.", 4.0);
         }
         catch (Exception ex)
@@ -193,6 +601,11 @@ public abstract partial class CampCheckApp : Node3D
     public override void _Process(double delta)
     {
         _session?.Process(delta);
+        if (_save != null && !_changingZone && (_saveTimer += delta) >= 15)
+        {
+            _saveTimer = 0;
+            SaveNow();
+        }
     }
 
     public override void _UnhandledInput(InputEvent @event)

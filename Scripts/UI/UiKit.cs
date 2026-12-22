@@ -106,7 +106,7 @@ public static class UiKit
             SizeFlagsHorizontal = width <= 0 ? Control.SizeFlags.ExpandFill : Control.SizeFlags.ShrinkBegin,
         };
         var bg = new StyleBoxFlat { BgColor = BarBg, CornerRadiusTopLeft = 4, CornerRadiusTopRight = 4, CornerRadiusBottomLeft = 4, CornerRadiusBottomRight = 4 };
-        var fg = new StyleBoxFlat { BgColor = fill, CornerRadiusTopLeft = 4, CornerRadiusTopRight = 4, CornerRadiusBottomLeft = 4, CornerRadiusBottomRight = 4 };
+        var fg = CourtTheme.Gauge(fill);
         bar.AddThemeStyleboxOverride("background", bg);
         bar.AddThemeStyleboxOverride("fill", fg);
         return bar;

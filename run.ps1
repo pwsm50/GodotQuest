@@ -1,6 +1,6 @@
 param(
     [Parameter(Position = 0)]
-    [ValidateSet("benchmark", "game", "selftest", "bake", "all", "asset-audit")]
+    [ValidateSet("benchmark", "game", "visual", "selftest", "bake", "all", "asset-audit")]
     [string]$Mode = "benchmark",
     [string]$Zone = "gfaydark",
     [string]$Mob = "hum",
@@ -168,6 +168,7 @@ function Invoke-SelfTest {
 function Invoke-Game {
     Write-Step "Starting the game (player in zone, $Mobs ambient mobs). Close the game window to return."
     $a = @("--path", $root, "res://Scenes/Main.tscn", "--") + $common
+    if ($Mode -eq "visual") { $a += "--visual-test" }
     & $godotExe @a
     if ($LASTEXITCODE -ne 0) { Fail "Game exited with code $LASTEXITCODE" }
 }
@@ -220,7 +221,7 @@ if ($Mode -eq "bake") {
 
 if ($Mode -eq "selftest") { Invoke-SelfTest }
 elseif ($Mode -eq "asset-audit") { Invoke-AssetAudit }
-elseif ($Mode -eq "game") { Invoke-Game }
+elseif ($Mode -in @("game", "visual")) { Invoke-Game }
 elseif ($Mode -eq "benchmark") { Invoke-Benchmark }
 elseif ($Mode -eq "all") {
     Invoke-SelfTest

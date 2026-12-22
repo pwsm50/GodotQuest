@@ -67,12 +67,14 @@ public static class EqGltfLoader
         }
 
         byte[] loadBytes = bytes;
+        JsonObject? modelJson = null;
         string? baseDir = modelDir.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar) + Path.DirectorySeparatorChar;
         try
         {
             JsonNode? root = JsonNode.Parse(Encoding.UTF8.GetString(bytes));
             if (root is JsonObject obj)
             {
+                modelJson = obj;
                 Dictionary<string, string> textureIndex = assetsRoot.Length > 0
                     ? EqAssetPaths.BuildTextureIndex(assetsRoot, modelDir, manifestTextures)
                     : EqAssetPaths.BuildTextureIndex(modelDir, modelDir, manifestTextures);
@@ -175,6 +177,22 @@ public static class EqGltfLoader
             state.Dispose();
             error = $"Godot glTF import failed ({err}): {gltfPath}";
             return null;
+        }
+        // Preserve the source image per material. Runtime glTF textures have no ResourcePath.
+        if (modelJson?["materials"] is JsonArray materials && modelJson["textures"] is JsonArray textures
+            && modelJson["images"] is JsonArray sources)
+        {
+            var imported = state.Materials;
+            for (int i = 0; i < Math.Min(materials.Count, imported.Count); i++)
+            {
+                int t = materials[i]?["pbrMetallicRoughness"]?["baseColorTexture"]?["index"]?.GetValue<int>() ?? -1;
+                if (t < 0 || t >= textures.Count) continue;
+                int image = textures[t]?["source"]?.GetValue<int>() ?? -1;
+                if (image < 0 || image >= sources.Count) continue;
+                string? uri = sources[image]?["uri"]?.GetValue<string>();
+                if (string.IsNullOrEmpty(uri) || uri.StartsWith("data:")) continue;
+                imported[i]?.SetMeta("body_image", Path.GetFullPath(Uri.UnescapeDataString(uri), modelDir));
+            }
         }
         Node? scene = doc.GenerateScene(state);
         doc.Dispose();

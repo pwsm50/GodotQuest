@@ -1,0 +1,130 @@
+using System.Text.Json;
+using CampCheck.Game.Characters;
+using CampCheck.Game.Items;
+using CampCheck.World;
+using Godot;
+
+namespace CampCheck.Game;
+
+public enum HotbarView { Default, Compact, Comfortable }
+
+public sealed class HotbarSave
+{
+    public float X {get;set;}=.5f;
+    public float Y {get;set;}=.98f;
+    public float Scale {get;set;}=1;
+    public HotbarView View {get;set;}
+    public bool Locked {get;set;}
+    public string[] Slots {get;set;}=new string[12];
+}
+
+public sealed class CharacterSave
+{
+    public int Version { get; set; } = 1;
+    public string Id { get; set; } = Guid.NewGuid().ToString("N");
+    public CharacterDraft Draft { get; set; } = new();
+    public string Zone { get; set; } = "";
+    public float[] Location { get; set; } = [];
+    public int Level { get; set; }
+    public long Xp { get; set; }
+    public int Hp { get; set; }
+    public int Mana { get; set; }
+    public int Endurance { get; set; }
+    public int Copper { get; set; }
+    public Dictionary<EquipSlot,string> Gear { get; set; } = new();
+    public Dictionary<string,int> Skills { get; set; } = new();
+    public Dictionary<string,string> Abilities { get; set; } = new();
+    public string[] Bag { get; set; } = [];
+    public HotbarSave[] Hotbars {get;set;}=[];
+    // Version 1 saves may only have the old gem array.
+    public string[] Gems { get; set; } = [];
+    public Dictionary<string,int[]> Quests { get; set; } = new();
+    public string[] Completed { get; set; } = [];
+
+    public void Capture(WorldSession world)
+    {
+        var game = world.Gameplay!;
+        var c = game.Character;
+        Draft = c.Draft.Clone();
+        Zone = world.ZoneCode;
+        var player = world.Player!;
+        if (player.IsGrounded || Location.Length == 0)
+        {
+            var p = player.GlobalPosition;
+            Location = [p.X, p.Y, p.Z, player.FacingYaw];
+        }
+        if (!c.IsAlive) Location = [];
+        Level = c.Level;
+        Xp = c.Experience;
+        Hp = c.Hp;
+        Mana = c.Mana;
+        Endurance = c.Endurance;
+        Copper = game.Combat.CoinsCopper;
+        Bag = c.Bag.ToArray();
+        Gear = new(c.EquippedItemIds);
+        Skills = new(c.Skills);
+        Abilities = new(c.KnownAbilitySources);
+        Hotbars = game.ActionBar.Snapshot();
+        Completed = Completed.Union(game.Content.Quests.CompletedQuestIds).ToArray();
+        foreach (string id in Completed) Quests.Remove(id);
+        foreach (var q in game.Content.Quests.ActiveEntries)
+            Quests[q.Def.Id] = q.Steps.Select(step => step.Current).ToArray();
+    }
+
+    public void Restore(WorldSession world, bool travel = false)
+    {
+        var g = world.Gameplay!;
+        g.Character.RestoreSave(this);
+        g.Combat.AddCoins(Copper);
+        g.Content.Quests.Restore(g.Content.Zone, this);
+        g.ActionBar.Restore(Hotbars,Gems);
+        g.Journal.RestoreOtherZones(Quests);
+        g.Sheet.Refresh();
+        if (!travel && Zone == world.ZoneCode && Location.Length == 4 && Location.All(float.IsFinite)
+            && world.Map.Contains(Location[0], Location[2]) && world.Player is { } player)
+        {
+            player.TeleportTo(new Vector3(Location[0], Location[1] + .05f, Location[2]));
+            player.SetFacingYaw(Location[3]);
+            world.CameraRig.AddYaw(Location[3] - Mathf.Pi - world.CameraRig.Yaw);
+        }
+        if (travel || Zone != world.ZoneCode) Location = [];
+    }
+
+    public static string DirectoryPath => ProjectSettings.GlobalizePath("user://characters");
+    public void Write(string folder)
+    {
+        Directory.CreateDirectory(folder);
+        string path = Path.Combine(folder, Id + ".json");
+        string temp = path + ".tmp";
+        File.WriteAllText(temp, JsonSerializer.Serialize(this));
+        if (File.Exists(path)) File.Replace(temp,path,path + ".bak");
+        else File.Move(temp,path);
+    }
+
+    public static List<CharacterSave> Read(string folder)
+    {
+        var saves = new List<CharacterSave>();
+        if (!Directory.Exists(folder)) return saves;
+        foreach (var path in Directory.GetFiles(folder, "*.json").OrderByDescending(File.GetLastWriteTimeUtc))
+        {
+            foreach (var candidate in new[] { path, path + ".bak" })
+            {
+                if (!File.Exists(candidate)) continue;
+                try
+                {
+                    var save = JsonSerializer.Deserialize<CharacterSave>(File.ReadAllText(candidate));
+                    if (save == null || save.Version != 1 || !Guid.TryParseExact(save.Id, "N", out _)
+                        || save.Id != Path.GetFileNameWithoutExtension(path) || save.Level is < 1 or > 50
+                        || save.Draft == null || string.IsNullOrWhiteSpace(save.Draft.Name)
+                        || save.Bag == null || save.Gear == null || save.Skills == null || save.Abilities == null
+                        || save.Gems == null || save.Quests == null || save.Completed == null || save.Location == null)
+                        throw new InvalidDataException("Invalid character record");
+                    saves.Add(save);
+                    break;
+                }
+                catch (Exception ex) { GD.PushWarning($"Unable to load {candidate}: {ex.Message}"); }
+            }
+        }
+        return saves;
+    }
+}

@@ -129,25 +129,15 @@ public partial class SpellVendorUI : CanvasLayer
 
     private void BuildUi()
     {
-        _root = new Control { Name = "SpellVendorRoot", MouseFilter = Control.MouseFilterEnum.Stop };
-        AddChild(_root);
-        _root.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
-
-        var dim = new ColorRect { Color = new Color(0.01f, 0.014f, 0.02f, 0.72f), MouseFilter = Control.MouseFilterEnum.Stop };
-        _root.AddChild(dim);
-        dim.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
-
-        var center = new CenterContainer { MouseFilter = Control.MouseFilterEnum.Ignore };
-        _root.AddChild(center);
-        center.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
-
+        _root=Folio.Root(this,"SpellVendorRoot");
         var panel = new PanelContainer { CustomMinimumSize = new Vector2(1320, 900), MouseFilter = Control.MouseFilterEnum.Stop };
         panel.AddThemeStyleboxOverride("panel", UiKit.PanelStyle(UiKit.PanelSolid, UiKit.PanelBorder, 12, 2, 22));
-        center.AddChild(panel);
+        Folio.At(_root,panel,0,0,1320,900);
 
         var column = new VBoxContainer { MouseFilter = Control.MouseFilterEnum.Ignore };
         column.AddThemeConstantOverride("separation", 10);
         panel.AddChild(column);
+        _ = new FloatingPanel(_root,panel,"vendor",.72f,new(.24f,.4f));
 
         var header = new HBoxContainer { MouseFilter = Control.MouseFilterEnum.Ignore };
         header.AddThemeConstantOverride("separation", 12);

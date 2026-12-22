@@ -262,6 +262,7 @@ public partial class MobManager : Node3D
             if (length > 0.01) player.Seek(((mobIndex * 0.37 + mob.Phase * 0.2) % 1.0) * length, true);
             actor.Players.Add(player);
         }
+        _template.FitStandingPose(modelRoot, sole => modelRoot.Position = Vector3.Down * (sole * _nearScale));
         actor.State = AvatarAnimState.Idle;
         NearSpawnTotal++;
         return actor;

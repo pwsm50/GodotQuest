@@ -19,7 +19,6 @@ public partial class MenuCharacterDollView : SubViewportContainer
     private Node3D _pivot = null!;
     private Node3D? _modelRoot;
     private bool _dragging;
-    private double _resumeAutoRotateAt;
     private string _key = "";
     private float _zoom = 1f;
     private float _modelHeight = 1.8f;
@@ -49,9 +48,9 @@ public partial class MenuCharacterDollView : SubViewportContainer
         {
             Name = "DollViewport",
             OwnWorld3D = true,
-            TransparentBg = false,
+            TransparentBg = true,
             Size = new Vector2I(900, 900),
-            RenderTargetUpdateMode = SubViewport.UpdateMode.Always,
+            RenderTargetUpdateMode = SubViewport.UpdateMode.WhenVisible,
         };
         AddChild(_viewport);
 
@@ -105,7 +104,7 @@ public partial class MenuCharacterDollView : SubViewportContainer
         };
         _viewport.AddChild(_camera);
 
-        _pivot = new Node3D { Name = "DollPivot", Rotation = new Vector3(0f, 0.35f, 0f) };
+        _pivot = new Node3D { Name = "DollPivot", Rotation = Vector3.Zero };
         _viewport.AddChild(_pivot);
 
         GuiInput += OnDollGuiInput;
@@ -117,8 +116,6 @@ public partial class MenuCharacterDollView : SubViewportContainer
         if (@event is InputEventMouseButton mb && mb.ButtonIndex == MouseButton.Left)
         {
             _dragging = mb.Pressed;
-            if (mb.Pressed) _resumeAutoRotateAt = double.MaxValue;
-            else _resumeAutoRotateAt = Time.GetTicksMsec() / 1000.0 + 3.0;
             AcceptEvent();
         }
         else if (@event is InputEventMouseButton wheel && wheel.Pressed && wheel.ButtonIndex == MouseButton.WheelUp)
@@ -142,17 +139,8 @@ public partial class MenuCharacterDollView : SubViewportContainer
     public void AdjustZoom(float factor)
     {
         if (_camera == null) return;
-        _zoom = Mathf.Clamp(_zoom * factor, 0.45f, 2.6f);
+        _zoom = Mathf.Clamp(_zoom * factor, 0.8f, 4.4f);
         FrameCamera(_modelHeight);
-    }
-
-    public override void _Process(double delta)
-    {
-        if (_pivot == null || !Visible) return;
-        if (_dragging) return;
-        double now = Time.GetTicksMsec() / 1000.0;
-        if (now < _resumeAutoRotateAt) return;
-        _pivot.RotateY((float)delta * 0.22f);
     }
 
     /// <summary>Rebuilds the doll only when race, class, gender or face changed.</summary>
@@ -186,18 +174,18 @@ public partial class MenuCharacterDollView : SubViewportContainer
         }
 
         FrameCamera(height);
-        _pivot.Rotation = new Vector3(0f, 0.35f, 0f);
+        _pivot.Rotation = Vector3.Zero;
     }
 
     private void FrameCamera(float height)
     {
         // Fit the whole figure (head to feet plus a margin) into the viewport: the distance comes from
         // the vertical FOV, the same way for every race height, and zoom only scales that framing.
-        float targetY = height * 0.50f;
+        float targetY = height * Mathf.Clamp(1.05f - .55f/_zoom, .5f, .916f);
         float tanHalfFov = MathF.Max(0.05f, MathF.Tan(Mathf.DegToRad(_camera.Fov * 0.5f)));
         float aspect = _viewport.Size.Y > 0 ? (float)_viewport.Size.X / _viewport.Size.Y : 1f;
         float fitHeight = (height * 0.5f + 0.22f) / tanHalfFov;
-        float fitWidth = 0.75f / (tanHalfFov * MathF.Max(0.3f, aspect));
+        float fitWidth = (.29f * height) / (tanHalfFov * MathF.Max(0.3f, aspect));
         float distance = MathF.Max(fitHeight, fitWidth) * 1.06f / Mathf.Max(0.1f, _zoom);
         _camera.Position = new Vector3(0f, targetY, distance);
         _camera.LookAtFromPosition(_camera.Position, new Vector3(0f, targetY, 0f), Vector3.Up);

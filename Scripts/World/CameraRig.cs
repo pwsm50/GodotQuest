@@ -31,6 +31,23 @@ public partial class CameraRig : Node3D
     private double _time;
     private bool _dragging;
     private bool _leftDragging;
+    public bool MouseRun => _dragging && _leftDragging;
+    public bool Steering => _dragging;
+    public bool Orbiting => _leftDragging && !_dragging;
+    private bool _orbitPending;
+    private float _priorPitch;
+    public bool RecenterOnForward { get; set; }
+
+    public void OnForwardMovement()
+    {
+        if (!_orbitPending || _leftDragging || _dragging || _follow == null || _benchmarkMode) return;
+        if (RecenterOnForward)
+        {
+            _yaw = _follow.FacingYaw - MathF.PI;
+            _elevation = _priorPitch;
+        }
+        _orbitPending = false;
+    }
     private bool _mouseCaptured;
     private Vector2 _dragStartMouse;
 
@@ -179,6 +196,22 @@ public partial class CameraRig : Node3D
         }
     }
 
+    // Once the world owns a drag the cursor is captured at screen center. A window
+    // under that point must not consume the second button or the release.
+    public override void _Input(InputEvent e)
+    {
+        if (e is InputEventMouseButton {Pressed:true} click && GetViewport().GuiGetFocusOwner() is Control focus
+            && focus is LineEdit or TextEdit && !focus.GetGlobalRect().HasPoint(click.Position))
+            focus.ReleaseFocus();
+        if (!_mouseCaptured || e is not (InputEventMouseMotion or InputEventMouseButton)) return;
+        _UnhandledInput(e);
+        GetViewport().SetInputAsHandled();
+    }
+    public override void _Notification(int what)
+    {
+        if(what==NotificationApplicationFocusOut && _mouseCaptured) ReleaseDrag();
+    }
+
     public override void _UnhandledInput(InputEvent @event)
     {
         if (_benchmarkMode) return;
@@ -191,14 +224,16 @@ public partial class CameraRig : Node3D
         {
             case InputEventMouseButton mb when mb.ButtonIndex == MouseButton.Right:
                 _dragging = mb.Pressed;
+                if (_dragging) _orbitPending = false;
                 // Right mouse snaps the character forward, facing the same way as the camera.
-                if (_dragging && _follow != null && !_leftDragging)
+                if (_dragging && _follow != null)
                     _follow.SetFacingYaw(_yaw + MathF.PI);
                 UpdateMouseCapture();
                 break;
             case InputEventMouseButton mb when mb.ButtonIndex == MouseButton.Left && _follow != null:
                 // Left-drag turns only the camera; the character keeps its facing.
                 _leftDragging = mb.Pressed;
+                if(MouseRun) _follow.SetFacingYaw(_yaw + MathF.PI);
                 UpdateMouseCapture();
                 break;
             case InputEventMouseButton mb when mb.Pressed && mb.ButtonIndex == MouseButton.WheelUp:
@@ -209,9 +244,14 @@ public partial class CameraRig : Node3D
                 break;
             case InputEventMouseMotion motion when _dragging || _leftDragging:
                 float dx = motion.Relative.X * MouseSensitivity;
+                if (Orbiting && !_orbitPending && motion.Relative != Vector2.Zero)
+                {
+                    _priorPitch = _elevation;
+                    _orbitPending = true;
+                }
                 _yaw -= dx;
-                // Right-drag (without left held) turns the camera and snaps the character to camera forward.
-                if (_dragging && !_leftDragging && _follow != null)
+                // Right-drag turns the camera and snaps the character to camera forward.
+                if (_dragging && _follow != null)
                     _follow.SetFacingYaw(_yaw + MathF.PI);
                 float minElevation = _follow != null ? 0.04f : 0.06f;
                 float maxElevation = _follow != null ? 1.15f : 1.35f;

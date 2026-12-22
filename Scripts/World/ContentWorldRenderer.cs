@@ -25,7 +25,12 @@ public partial class ContentWorldRenderer : Node3D
         public Node3D Holder = null!;
         public Label3D Label = null!;
         public float HeightMeters = 1.8f;
-        public string LabelKey = "";
+        public int LastHp = -1;
+        public MeleeSwing? Swing;
+        public Node3D Model = null!;
+        public Vector3 Rest;
+        public bool Lunging;
+        public bool Sleeping;
         public NearMobTemplate Template = null!;
         public List<ActorPlayer> AnimPlayers = new();
         public AvatarAnimState AnimState = AvatarAnimState.Idle;
@@ -46,6 +51,10 @@ public partial class ContentWorldRenderer : Node3D
     private EqAssetsIndex? _index;
     private readonly string? _assetsRoot;
 
+    public int NativeAttacks { get; private set; }
+    public int FallbackAttacks { get; private set; }
+    public int SwingPoses => _actors.Values.Sum(a => a.Swing?.Poses ?? 0);
+    public int SleepingCount => _actors.Values.Count(a => a.Sleeping);
     public int ActorCount => _actors.Count;
     public int AliveActorCount
     {
@@ -57,6 +66,7 @@ public partial class ContentWorldRenderer : Node3D
         }
     }
     public string? TargetId => _target?.Id;
+    public bool ShowNames { get; set; } = true;
     public bool TargetRingVisible => _targetRing.Visible;
     /// <summary>Base multiplier for actor walk/run clips; the options slider sets this at runtime.</summary>
     public float AnimationSpeedMultiplier { get; set; } = PlayerController.DefaultAnimationSpeedMultiplier;
@@ -151,6 +161,15 @@ public partial class ContentWorldRenderer : Node3D
             }
         }
         return null;
+    }
+
+    public override void _ExitTree()
+    {
+        // Actors duplicate these off-tree templates. MobManager owns the shared fallback.
+        foreach (var model in _templates.Values.Distinct())
+            if (model != _fallbackTemplate && IsInstanceValid(model.Template))
+                model.Template.Free();
+        _templates.Clear();
     }
 
     private NearMobTemplate GetTemplate(string modelCode)
@@ -285,12 +304,28 @@ public partial class ContentWorldRenderer : Node3D
         };
         holder.AddChild(label);
         AddChild(holder);
+        template.FitStandingPose(modelRoot, sole =>
+        {
+            modelRoot.Position = Vector3.Down * (sole * scale);
+            if (_actors.TryGetValue(npc.Id, out var actor)) actor.Rest = modelRoot.Position;
+        });
 
         holder.Position = new Vector3(npc.WorldX, npc.WorldY, npc.WorldZ);
         holder.Rotation = new Vector3(0f, npc.Yaw + ModelYawOffset, 0f);
+        MeleeSwing? swing = null;
+        if (npc.Def.IsAttackable && !animPlayers.Any(ap => ap.Clips.ContainsKey(AvatarAnimState.Attack))
+            && NearMobTemplate.FindFirst<Skeleton3D>(instance) is { } rig)
+        {
+            int shoulder = rig.FindBone("bi_r"), elbow = rig.FindBone("fo_r");
+            if (shoulder >= 0 && elbow >= 0)
+            {
+                swing = new MeleeSwing { Shoulder = shoulder, Elbow = elbow, Hand = rig.FindBone("fi_r"), Active = false };
+                rig.AddChild(swing);
+            }
+        }
         _actors[npc.Id] = new Actor
         {
-            Npc = npc, Holder = holder, Label = label, HeightMeters = height, LabelKey = label.Text,
+            Npc = npc, Holder = holder, Label = label, HeightMeters = height, Model = modelRoot, Rest = modelRoot.Position, Swing = swing,
             Template = template, AnimPlayers = animPlayers, LastX = npc.WorldX, LastZ = npc.WorldZ, HasLastPosition = true,
         };
     }
@@ -306,16 +341,30 @@ public partial class ContentWorldRenderer : Node3D
             string? clip = ap.Clips.TryGetValue(state, out string? mapped) ? mapped : null;
             if (clip == null)
             {
+                if (state == AvatarAnimState.Attack) continue;
                 clip = NearMobTemplate.PickClip(ap.Player, state, out _);
                 if (clip == null) continue;
                 ap.Clips[state] = clip;
             }
             double length = NearMobTemplate.ConfigureClip(ap.Player, clip, loop: false);
+            if (ap.CurrentClip == clip) ap.Player.Stop();
             ap.Player.Play(clip, 0.08);
             ap.Player.SpeedScale = 1f;
             ap.CurrentClip = clip;
             if (length > maxLength) maxLength = length;
             played = true;
+        }
+        if (state == AvatarAnimState.Attack)
+        {
+            if (played) NativeAttacks++;
+            else
+            {
+                FallbackAttacks++;
+                actor.Lunging = true;
+                actor.ShotRemaining = MeleeSwing.Duration;
+                if (actor.Swing != null) actor.Swing.Active = true;
+                return true;
+            }
         }
         if (played)
         {
@@ -380,26 +429,56 @@ public partial class ContentWorldRenderer : Node3D
         foreach (Actor a in _actors.Values)
         {
             SpawnedNpc npc = a.Npc;
-            a.Holder.Visible = npc.IsAlive;
-            if (!npc.IsAlive) { a.HasLastPosition = false; continue; }
-            a.Holder.Position = new Vector3(npc.WorldX, npc.WorldY, npc.WorldZ);
-            a.Holder.Rotation = new Vector3(0f, npc.Yaw + ModelYawOffset, 0f);
-            string wanted = BuildLabelText(npc);
-            if (wanted != a.LabelKey)
+            if (a.Holder.Visible != npc.IsAlive) a.Holder.Visible = npc.IsAlive;
+            var position = new Vector3(npc.WorldX, npc.WorldY, npc.WorldZ);
+            float distance2 = cameraPosition?.DistanceSquaredTo(position) ?? 0;
+            bool sleep = !npc.IsAlive || (distance2 > 120f * 120f && a.ShotRemaining <= 0 && npc != _target);
+            if (sleep != a.Sleeping)
             {
-                a.LabelKey = wanted;
-                a.Label.Text = wanted;
+                a.Sleeping = sleep;
+                foreach (var ap in a.AnimPlayers) ap.Player.Active = !sleep;
             }
-            if (cameraPosition.HasValue)
+            if (!npc.IsAlive)
             {
-                float dx = npc.WorldX - cameraPosition.Value.X;
-                float dz = npc.WorldZ - cameraPosition.Value.Z;
-                a.Label.Visible = dx * dx + dz * dz < 90f * 90f;
+                if (a.Lunging)
+                {
+                    a.Lunging = false;
+                    a.Model.Position = a.Rest;
+                    a.Model.Rotation = Vector3.Zero;
+                    if (a.Swing != null) a.Swing.Active = false;
+                }
+                a.ShotRemaining = 0;
+                a.HasLastPosition = false;
+                continue;
             }
+            if (a.Holder.Position != position) a.Holder.Position = position;
+            var rotation = new Vector3(0f, npc.Yaw + ModelYawOffset, 0f);
+            if (!a.Holder.Rotation.IsEqualApprox(rotation)) a.Holder.Rotation = rotation;
+            if (npc.Def.IsAttackable && a.LastHp != npc.CurrentHp)
+            {
+                a.LastHp = npc.CurrentHp;
+                a.Label.Text = BuildLabelText(npc);
+            }
+            bool show = ShowNames && distance2 < 90f * 90f;
+            if (a.Label.Visible != show) a.Label.Visible = show;
+            if (sleep) { a.HasLastPosition = false; continue; }
             if (delta > 0f && a.ShotRemaining > 0f)
             {
                 a.ShotRemaining -= delta;
                 if (a.ShotRemaining < 0f) a.ShotRemaining = 0f;
+            }
+            if (a.Lunging)
+            {
+                float phase = 1f - a.ShotRemaining / MeleeSwing.Duration;
+                float thrust = Mathf.SmoothStep(.22f, .5f, phase) - Mathf.SmoothStep(.55f, 1f, phase);
+                a.Model.Position = a.Rest + Vector3.Right * a.HeightMeters * .18f * thrust;
+                a.Model.Rotation = new Vector3(0, -.23f * thrust, -.17f * thrust);
+                a.Lunging = a.ShotRemaining > 0f;
+                if (a.Swing != null)
+                {
+                    a.Swing.Phase = phase;
+                    a.Swing.Active = a.Lunging;
+                }
             }
             // Walk/run/idle: choose the clip from the actor's real ground speed and scale it to that speed.
             float speed = 0f;

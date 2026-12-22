@@ -1,3 +1,4 @@
+using static CampCheck.UI.Folio;
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -36,424 +37,266 @@ public partial class CharacterSheetUI : CanvasLayer
 
     private static readonly Dictionary<string, string> AttributeAliases = new(StringComparer.OrdinalIgnoreCase)
     {
-        ["str"] = "STR", ["strength"] = "STR",
-        ["sta"] = "STA", ["stamina"] = "STA",
-        ["agi"] = "AGI", ["agility"] = "AGI",
-        ["dex"] = "DEX", ["dexterity"] = "DEX",
-        ["wis"] = "WIS", ["wisdom"] = "WIS",
-        ["int"] = "INT", ["intelligence"] = "INT",
-        ["cha"] = "CHA", ["charisma"] = "CHA",
-        ["runspeed"] = "RUN_SPEED", ["run_speed"] = "RUN_SPEED", ["run speed"] = "RUN_SPEED",
-        ["spd"] = "RUN_SPEED", ["speed"] = "RUN_SPEED", ["movement speed"] = "RUN_SPEED", ["movement"] = "RUN_SPEED",
-        ["hp"] = "HP", ["hit points"] = "HP", ["hitpoints"] = "HP", ["health"] = "HP",
-        ["mana"] = "MANA", ["mp"] = "MANA",
-        ["end"] = "END", ["endurance"] = "END", ["stamina pool"] = "END",
-        ["ac"] = "AC", ["armor class"] = "AC", ["armor"] = "AC",
-        ["atk"] = "ATK", ["attack"] = "ATK", ["attack power"] = "ATK",
+        ["str"] = "STR",
+        ["strength"] = "STR",
+        ["sta"] = "STA",
+        ["stamina"] = "STA",
+        ["agi"] = "AGI",
+        ["agility"] = "AGI",
+        ["dex"] = "DEX",
+        ["dexterity"] = "DEX",
+        ["wis"] = "WIS",
+        ["wisdom"] = "WIS",
+        ["int"] = "INT",
+        ["intelligence"] = "INT",
+        ["cha"] = "CHA",
+        ["charisma"] = "CHA",
+        ["runspeed"] = "RUN_SPEED",
+        ["run_speed"] = "RUN_SPEED",
+        ["run speed"] = "RUN_SPEED",
+        ["spd"] = "RUN_SPEED",
+        ["speed"] = "RUN_SPEED",
+        ["movement speed"] = "RUN_SPEED",
+        ["movement"] = "RUN_SPEED",
+        ["hp"] = "HP",
+        ["hit points"] = "HP",
+        ["hitpoints"] = "HP",
+        ["health"] = "HP",
+        ["mana"] = "MANA",
+        ["mp"] = "MANA",
+        ["end"] = "END",
+        ["endurance"] = "END",
+        ["stamina pool"] = "END",
+        ["ac"] = "AC",
+        ["armor class"] = "AC",
+        ["armor"] = "AC",
+        ["atk"] = "ATK",
+        ["attack"] = "ATK",
+        ["attack power"] = "ATK",
         ["haste"] = "HASTE",
-        ["mr"] = "SV_MAGIC", ["sv_magic"] = "SV_MAGIC", ["magic resist"] = "SV_MAGIC", ["magic"] = "SV_MAGIC",
-        ["fr"] = "SV_FIRE", ["sv_fire"] = "SV_FIRE", ["fire resist"] = "SV_FIRE", ["fire"] = "SV_FIRE",
-        ["cr"] = "SV_COLD", ["sv_cold"] = "SV_COLD", ["cold resist"] = "SV_COLD", ["cold"] = "SV_COLD",
-        ["dr"] = "SV_DISEASE", ["sv_disease"] = "SV_DISEASE", ["disease resist"] = "SV_DISEASE", ["disease"] = "SV_DISEASE",
-        ["pr"] = "SV_POISON", ["sv_poison"] = "SV_POISON", ["poison resist"] = "SV_POISON", ["poison"] = "SV_POISON",
+        ["mr"] = "SV_MAGIC",
+        ["sv_magic"] = "SV_MAGIC",
+        ["magic resist"] = "SV_MAGIC",
+        ["magic"] = "SV_MAGIC",
+        ["fr"] = "SV_FIRE",
+        ["sv_fire"] = "SV_FIRE",
+        ["fire resist"] = "SV_FIRE",
+        ["fire"] = "SV_FIRE",
+        ["cr"] = "SV_COLD",
+        ["sv_cold"] = "SV_COLD",
+        ["cold resist"] = "SV_COLD",
+        ["cold"] = "SV_COLD",
+        ["dr"] = "SV_DISEASE",
+        ["sv_disease"] = "SV_DISEASE",
+        ["disease resist"] = "SV_DISEASE",
+        ["disease"] = "SV_DISEASE",
+        ["pr"] = "SV_POISON",
+        ["sv_poison"] = "SV_POISON",
+        ["poison resist"] = "SV_POISON",
+        ["poison"] = "SV_POISON",
     };
-
-    private sealed class AttributeRowUi
-    {
-        public PanelContainer Card = null!;
-        public Label Key = null!;
-        public Label Label = null!;
-        public Label Value = null!;
-        public Label Base = null!;
-        public Label Marker = null!;
-    }
-
-    private sealed class EquipmentSlotUi
-    {
-        public PanelContainer Card = null!;
-        public Label Glyph = null!;
-        public Label Name = null!;
-        public Label Slot = null!;
-        public Label Badge = null!;
-    }
 
     private readonly CharacterState _character;
     private readonly string? _assetsRoot;
-    private readonly Dictionary<string, AttributeRowUi> _attrRows = new(StringComparer.OrdinalIgnoreCase);
-    private readonly Dictionary<EquipSlot, EquipmentSlotUi> _slotCards = new();
-    private readonly List<AttributeLine> _lines = new();
-
-    private readonly StyleBoxFlat _attrStyleNormal;
-    private readonly StyleBoxFlat _attrStyleModified;
-    private readonly StyleBoxFlat _slotStyleEmpty;
-    private readonly StyleBoxFlat _slotStyleEquipped;
-
-    private Control _root = null!;
-    private Label _nameLabel = null!;
-    private Label _identityLabel = null!;
-    private Label _levelLabel = null!;
-    private ProgressBar _xpBar = null!;
-    private Label _xpText = null!;
-    private Label _xpTotal = null!;
-    private CharacterDollView _doll = null!;
-    private Label _lookCaption = null!;
-    private ScrollContainer _effectsScroll = null!;
-    private VBoxContainer _effectsBox = null!;
-    private string _effectsSignature = "";
+    private readonly Control _root;
+    private readonly CharacterDollView _doll;
+    private readonly Label _badge, _identity;
+    private readonly VBoxContainer _effectsBox;
+    private readonly Dictionary<EquipSlot, Button> _gear = new();
+    private readonly Dictionary<string, (Control row, Label value, Label bonus)> _values = new();
+    private readonly List<(Label label, Control fill)> _bars = new();
+    private string _effectsSignature = "-";
+    private readonly Control _bag;
     private bool _open;
     private double _refreshAccum;
-    private bool _built;
-
+    private Panel? _tip;
     public bool IsOpen => _open;
-    public int EquipmentSlotCount => AllSlots.Length;
+    public int EquipmentSlotCount => _gear.Count;
     public int DisplayedAttributeCount => _character.GetAttributeLines().Count;
     public CharacterDollView Doll => _doll;
-    public string LookCaption => _lookCaption.Text;
+    public string LookCaption => $"{_character.EquippedItemIds.Count} of {AllSlots.Length} slots equipped";
     public CharacterState Character => _character;
+
+    private static (string, int) Symbol(EquipSlot slot)
+    {
+        string name = slot.ToString().TrimEnd('1', '2');
+        return (name, name switch { "MainHand" => 1, "Neck" or "Finger" => 4, "Ear" or "Face" => 3, _ => 2 });
+    }
 
     public CharacterSheetUI(CharacterState character, string? assetsRoot = null)
     {
-        _character = character ?? throw new ArgumentNullException(nameof(character));
+        _character = character;
         _assetsRoot = assetsRoot;
         Name = "CharacterSheet";
         Layer = 20;
-        Visible = false;
-
-        _attrStyleNormal = UiKit.PanelStyle(PanelInset, PanelInsetBorder, 8, 1, 8);
-        _attrStyleModified = UiKit.PanelStyle(new Color(0.09f, 0.072f, 0.04f, 0.88f), new Color(1.0f, 0.84f, 0.38f, 0.95f), 8, 2, 8);
-        _slotStyleEmpty = UiKit.PanelStyle(new Color(0.032f, 0.042f, 0.058f, 0.72f), new Color(0.18f, 0.20f, 0.24f, 0.9f), 8, 1, 8);
-        _slotStyleEquipped = UiKit.PanelStyle(new Color(0.075f, 0.07f, 0.058f, 0.9f), new Color(0.74f, 0.62f, 0.38f, 0.95f), 8, 2, 8);
-
-        _lines.AddRange(_character.GetAttributeLines());
-        BuildUi();
-        _built = true;
+        _root = Root(this, "CharacterSheetRoot");
+        var city = StartLocationResolver.Get(character.Race, character.Class).CityName;
+        var p = Window(_root, 1840, 1600, "CHARACTER", $"{character.Name} · {character.RaceName} {character.ClassName} of {city}",
+            "person", Close, out _badge, out _, "Hover an equipped item for its details    •    Gold numbers show bonuses from gear and bonus points",
+            "");
+        Txt(p, character.Name, 184, 190, 572, 60, 40, Gold, true, Center);
+        _identity = Txt(p, "", 184, 248, 572, 40, 23, Muted, align: Center);
+        Box(p, 194, 506, 552, 552, "0a0d13", "29231c", 276);
+        _doll = new CharacterDollView { CustomMinimumSize = Vector2.Zero };
+        _doll.SetAutoRotate(false);
+        At(p, _doll, 180, 306, 580, 990);
+        _doll.TooltipText = "Drag to rotate   ·   Scroll to zoom";
+        for (int i = 0; i < 16; i++)
+        {
+            var slot = AllSlots[i];
+            int x = i < 8 ? 58 : 774, y = 246 + i % 8 * 152;
+            var (icon, tone) = Symbol(slot);
+            var b = _gear[slot] = Btn(p, "", x, y, 108, 108, () => { });
+            var tile = Icon(b, icon, 0, 0, 108, tone);
+            _icons[slot] = tile.Texture;
+            Txt(p, slot == EquipSlot.MainHand ? "MAIN HAND" : icon.ToUpperInvariant(), x - 17, y + 110, 142, 34, 17, Muted, align: Center, space: 2);
+            b.MouseEntered += () => ShowItem(_character.GetEquippedItem(slot));
+            b.MouseExited += HideItem;
+            FollowRow(b, () => _tip);
+            b.GuiInput += e =>
+            {
+                if (e is InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.Right } && _character.Unequip(slot) is { } removed)
+                {
+                    HideItem();
+                    _character.Bag.Add(removed.Id);
+                    _bagPage = (_character.Bag.Count - 1) / 28;
+                    _bag!.Visible = true;
+                    Refresh();
+                }
+            };
+        }
+        int by = 1312;
+        foreach (var (name, color) in new[] { ("Health", "d98372"), ("Endurance", "dbac55"), ("Experience", "7fd48e") })
+        {
+            Txt(p, name, 194, by, 210, 42, 22, Muted);
+            var value = Txt(p, "", 400, by, 344, 42, 22, "d0c6b5", align: Right, bold: true);
+            Box(p, 194, by + 46, 552, 12, "06080c", Line, 6);
+            var fill = Box(p, 196, by + 48, 548, 8, color, color, 4);
+            _bars.Add((value, fill));
+            by += 62;
+        }
+        Box(p, 930, 196, 856, 1298);
+        Section(p, "Vitals", 964, 220, 374); Section(p, "Resists", 1378, 220, 374);
+        Section(p, "Attributes", 964, 516, 374); Section(p, "Defense", 1378, 574, 374);
+        Section(p, "Active Effects", 964, 1148, 788);
+        void Column(int x, int y, string[] keys)
+        {
+            foreach (string key in keys)
+            {
+                var row = At(p, new Control(), x, y, 374, 54);
+                string label = key switch { "HP" => "Health", "END" => "Endurance", "RUN_SPEED" => "Run Speed", _ => FindLine(key)?.Label.Replace(" Resist", "") ?? key };
+                Txt(row, label, 0, 0, 218, 54, 25, White, bold: true);
+                _values[key] = (row, Txt(row, "", 206, 0, 168, 54, 25, key.StartsWith("SV_") ? Green : "ffffff", align: Right, bold: true),
+                    Txt(row, "", 319, 0, 55, 54, 22, Gold, align: Right, bold: true));
+                y += 58;
+            }
+        }
+        Column(964, 266, ["HP", "END", "RUN_SPEED", "MANA"]);
+        Column(964, 564, ["STR", "STA", "AGI", "DEX", "WIS", "INT", "CHA"]);
+        Column(1378, 266, ["SV_MAGIC", "SV_FIRE", "SV_COLD", "SV_DISEASE", "SV_POISON"]);
+        Column(1378, 622, ["AC", "ATK", "HASTE"]);
+        Scroll(p, 964, 1196, 792, 274, out _effectsBox);
+        _bag = At(p, BuildBag(), 928, 198, 860, 1292);
+        _bag.Hide();
+        Btn(p, "Bag", 1486, 1528, 112, 56, () => { _bag.Visible = !_bag.Visible; }, size: 21);
+        Btn(p, "Book", 1610, 1528, 100, 56, () => OpenBook?.Invoke(), size: 21);
+        Btn(p, "J", 1722, 1528, 62, 56, () => OpenJournal?.Invoke(), size: 21).TooltipText = "Quest Journal";
         _character.Changed += OnCharacterChanged;
         Refresh();
         SetOpen(false);
-        SetProcess(true);
     }
 
-    private void BuildUi()
+    private void Bar(int i, long current, long max)
     {
-        _root = new Control
-        {
-            Name = "CharacterSheetRoot",
-            MouseFilter = Control.MouseFilterEnum.Stop,
-            Visible = false,
-        };
-        AddChild(_root);
-        _root.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
-
-        var dim = new ColorRect
-        {
-            Color = new Color(0.008f, 0.012f, 0.02f, 0.78f),
-            MouseFilter = Control.MouseFilterEnum.Stop,
-        };
-        _root.AddChild(dim);
-        dim.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
-
-        var center = new CenterContainer { MouseFilter = Control.MouseFilterEnum.Ignore };
-        _root.AddChild(center);
-        center.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
-
-        var frame = new PanelContainer
-        {
-            Name = "CharacterSheetPanel",
-            CustomMinimumSize = new Vector2(3260, 1320),
-            MouseFilter = Control.MouseFilterEnum.Stop,
-        };
-        frame.AddThemeStyleboxOverride("panel", UiKit.PanelStyle(UiKit.PanelSolid, UiKit.Gold, 14, 2, 22));
-        center.AddChild(frame);
-
-        var main = UiKit.VBox(12);
-        frame.AddChild(main);
-
-        // Title row.
-        var header = UiKit.HBox(14);
-        var title = UiKit.Label("CHARACTER SHEET", 34, UiKit.Gold);
-        title.VerticalAlignment = VerticalAlignment.Center;
-        header.AddChild(title);
-        header.AddChild(UiKit.Spacer());
-        _nameLabel = UiKit.Label("", 32, UiKit.Text);
-        _nameLabel.VerticalAlignment = VerticalAlignment.Center;
-        header.AddChild(_nameLabel);
-        _identityLabel = UiKit.Label("", 20, UiKit.Muted);
-        _identityLabel.VerticalAlignment = VerticalAlignment.Center;
-        header.AddChild(_identityLabel);
-        _levelLabel = UiKit.Label("LEVEL 1", 26, UiKit.Gold);
-        _levelLabel.VerticalAlignment = VerticalAlignment.Center;
-        header.AddChild(_levelLabel);
-
-        var close = new Button
-        {
-            Text = "Close  [E]",
-            CustomMinimumSize = new Vector2(180, 46),
-            FocusMode = Control.FocusModeEnum.None,
-            MouseFilter = Control.MouseFilterEnum.Stop,
-        };
-        close.AddThemeFontSizeOverride("font_size", 20);
-        close.AddThemeColorOverride("font_color", UiKit.Text);
-        close.AddThemeStyleboxOverride("normal", UiKit.PanelStyle(UiKit.PanelBg, UiKit.PanelBorder, 6, 1, 8));
-        close.AddThemeStyleboxOverride("hover", UiKit.PanelStyle(new Color(0.10f, 0.12f, 0.16f, 0.96f), UiKit.Gold, 6, 1, 8));
-        close.AddThemeStyleboxOverride("pressed", UiKit.PanelStyle(UiKit.PanelSolid, UiKit.Gold, 6, 1, 8));
-        close.Pressed += Close;
-        header.AddChild(close);
-        main.AddChild(header);
-
-        // Experience row.
-        var xpRow = UiKit.HBox(12);
-        var xpCaption = UiKit.Label("EXPERIENCE", 16, UiKit.Muted, false);
-        xpCaption.VerticalAlignment = VerticalAlignment.Center;
-        xpRow.AddChild(xpCaption);
-        _xpBar = UiKit.Bar(UiKit.Accent, 24, 0, out _xpText, "");
-        _xpBar.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
-        _xpBar.MouseFilter = Control.MouseFilterEnum.Stop;
-        _xpText.AddThemeFontSizeOverride("font_size", 17);
-        xpRow.AddChild(_xpBar);
-        _xpTotal = UiKit.Label("", 16, UiKit.Muted, false);
-        _xpTotal.VerticalAlignment = VerticalAlignment.Center;
-        xpRow.AddChild(_xpTotal);
-        main.AddChild(xpRow);
-
-        // Main body: equipment + doll on the left, attributes/effects on the right.
-        var body = UiKit.HBox(18);
-        body.SizeFlagsVertical = Control.SizeFlags.ExpandFill;
-        main.AddChild(body);
-
-        body.AddChild(BuildEquipmentSection());
-        body.AddChild(BuildAttributeSection());
+        var (label, fill) = _bars[i];
+        label.Text = $"{current:N0} / {max:N0}";
+        fill.Size = new Vector2(548 * Math.Clamp((float)current / Math.Max(1, max), 0, 1), 8);
+        fill.Visible = current > 0;
     }
 
-    private Control BuildEquipmentSection()
+    public void Refresh()
     {
-        var section = new VBoxContainer
+        var c = _character;
+        Bar(0, c.Hp, c.MaxHp);
+        Bar(1, c.Endurance, c.MaxEndurance);
+        Bar(2, c.ExperienceIntoLevel, c.ExperienceSpanForLevel);
+        _badge.Text = $"Level {c.Level}   •   {_bars[2].label.Text} XP";
+        _identity.Text = $"{c.RaceName}  ·  {c.ClassName}  ·  Level {c.Level}";
+        foreach (var line in c.GetAttributeLines())
         {
-            MouseFilter = Control.MouseFilterEnum.Ignore,
-            SizeFlagsHorizontal = Control.SizeFlags.ExpandFill,
-            SizeFlagsVertical = Control.SizeFlags.ExpandFill,
-        };
-        section.AddThemeConstantOverride("separation", 8);
-
-        var headingRow = UiKit.HBox(10);
-        headingRow.AddChild(UiKit.Label("EQUIPMENT", 22, UiKit.Gold));
-        headingRow.AddChild(UiKit.Spacer());
-        headingRow.AddChild(UiKit.Label("Hover an item for its stats and look", 16, UiKit.Muted, false));
-        section.AddChild(headingRow);
-
-        var columns = UiKit.HBox(12);
-        columns.SizeFlagsVertical = Control.SizeFlags.ExpandFill;
-        section.AddChild(columns);
-
-        var leftCol = UiKit.VBox(8);
-        leftCol.SizeFlagsVertical = Control.SizeFlags.ExpandFill;
-        foreach (EquipSlot slot in LeftSlots) leftCol.AddChild(CreateSlotCard(slot));
-        columns.AddChild(leftCol);
-
-        var dollCol = new VBoxContainer
-        {
-            MouseFilter = Control.MouseFilterEnum.Ignore,
-            CustomMinimumSize = new Vector2(620, 820),
-            SizeFlagsHorizontal = Control.SizeFlags.Fill,
-            SizeFlagsVertical = Control.SizeFlags.ExpandFill,
-        };
-        dollCol.AddThemeConstantOverride("separation", 4);
-        _doll = new CharacterDollView
-        {
-            CustomMinimumSize = new Vector2(620, 760),
-            SizeFlagsVertical = Control.SizeFlags.ExpandFill,
-        };
-        dollCol.AddChild(_doll);
-        _lookCaption = UiKit.Label("Unarmored - cloth01 - unarmed", 16, UiKit.Muted, false);
-        _lookCaption.HorizontalAlignment = HorizontalAlignment.Center;
-        _lookCaption.AutowrapMode = TextServer.AutowrapMode.WordSmart;
-        dollCol.AddChild(_lookCaption);
-        var rotateHint = UiKit.Label("Drag the doll to rotate it", 14, UiKit.Muted, false);
-        rotateHint.HorizontalAlignment = HorizontalAlignment.Center;
-        dollCol.AddChild(rotateHint);
-        columns.AddChild(dollCol);
-
-        var rightCol = UiKit.VBox(8);
-        rightCol.SizeFlagsVertical = Control.SizeFlags.ExpandFill;
-        foreach (EquipSlot slot in RightSlots) rightCol.AddChild(CreateSlotCard(slot));
-        columns.AddChild(rightCol);
-
-        return section;
-    }
-
-    private Control CreateSlotCard(EquipSlot slot)
-    {
-        var card = new PanelContainer
-        {
-            MouseFilter = Control.MouseFilterEnum.Stop,
-            SizeFlagsHorizontal = Control.SizeFlags.ExpandFill,
-            SizeFlagsVertical = Control.SizeFlags.ExpandFill,
-            CustomMinimumSize = new Vector2(350, 86),
-        };
-        card.AddThemeStyleboxOverride("panel", _slotStyleEmpty);
-
-        var row = UiKit.HBox(8);
-        row.SizeFlagsVertical = Control.SizeFlags.ExpandFill;
-
-        var glyph = UiKit.Label("?", 30, UiKit.Muted, false);
-        glyph.CustomMinimumSize = new Vector2(38, 0);
-        glyph.HorizontalAlignment = HorizontalAlignment.Center;
-        glyph.VerticalAlignment = VerticalAlignment.Center;
-        row.AddChild(glyph);
-
-        var textBox = UiKit.VBox(1);
-        textBox.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
-        textBox.SizeFlagsVertical = Control.SizeFlags.ExpandFill;
-        textBox.Alignment = BoxContainer.AlignmentMode.Center;
-        var name = UiKit.Label("Empty", 19, UiKit.Text, false);
-        name.ClipText = true;
-        name.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
-        textBox.AddChild(name);
-        var slotLabel = UiKit.Label(ItemDatabase.SlotDisplayName(slot), 14, UiKit.Muted, false);
-        slotLabel.ClipText = true;
-        textBox.AddChild(slotLabel);
-        row.AddChild(textBox);
-
-        var badge = UiKit.Label("", 17, UiKit.Gold, false);
-        badge.CustomMinimumSize = new Vector2(66, 0);
-        badge.HorizontalAlignment = HorizontalAlignment.Right;
-        badge.VerticalAlignment = VerticalAlignment.Center;
-        row.AddChild(badge);
-
-        card.AddChild(row);
-        _slotCards[slot] = new EquipmentSlotUi
-        {
-            Card = card,
-            Glyph = glyph,
-            Name = name,
-            Slot = slotLabel,
-            Badge = badge,
-        };
-        return card;
-    }
-
-    private Control BuildAttributeSection()
-    {
-        var section = new VBoxContainer
-        {
-            MouseFilter = Control.MouseFilterEnum.Ignore,
-            SizeFlagsHorizontal = Control.SizeFlags.ExpandFill,
-            SizeFlagsVertical = Control.SizeFlags.ExpandFill,
-        };
-        section.AddThemeConstantOverride("separation", 8);
-
-        var headingRow = UiKit.HBox(10);
-        headingRow.AddChild(UiKit.Label("ATTRIBUTES", 22, UiKit.Gold));
-        headingRow.AddChild(UiKit.Spacer());
-        headingRow.AddChild(UiKit.Label("Gold = modified by equipment, buffs, or debuffs", 16, ModifierGold, false));
-        section.AddChild(headingRow);
-
-        var legend = UiKit.Label("Hover any value to see every modifier source. Run speed, hit points, mana, endurance, AC, attack, haste and resists are included.", 16, UiKit.Muted, false);
-        legend.AutowrapMode = TextServer.AutowrapMode.WordSmart;
-        section.AddChild(legend);
-
-        var grid = new GridContainer
-        {
-            Columns = 2,
-            MouseFilter = Control.MouseFilterEnum.Ignore,
-            SizeFlagsHorizontal = Control.SizeFlags.ExpandFill,
-        };
-        grid.AddThemeConstantOverride("h_separation", 10);
-        grid.AddThemeConstantOverride("v_separation", 6);
-        foreach (AttributeLine line in _lines)
-        {
-            grid.AddChild(CreateAttributeCard(line));
+            if (!_values.TryGetValue(line.Key, out var ui)) continue;
+            ui.row.TooltipText = line.Tooltip;
+            ui.value.Text = line.Key switch { "HP" => $"{c.Hp} / {c.MaxHp}", "END" => $"{c.Endurance} / {c.MaxEndurance}", "MANA" => c.MaxMana == 0 ? "—" : $"{c.Mana} / {c.MaxMana}", "RUN_SPEED" => $"{100 + c.RunSpeedPercent:0.#}%", _ => line.Value };
+            int bonus = 0;
+            if (line.Key is "STR" or "STA" or "AGI" or "DEX" or "INT" or "WIS" or "CHA"
+                && int.TryParse(line.BaseValue, out int start) && int.TryParse(line.Value, out int total)) bonus = total - start + c.GetCreationBonus(StatIds.All.First(stat => StatIds.Code(stat) == line.Key));
+            ui.value.Position = new(bonus != 0 ? 150 : 206, 0);
+            ui.bonus.Text = bonus == 0 ? "" : bonus.ToString("+0;-0");
         }
-        section.AddChild(grid);
-
-        var effectsPanel = new PanelContainer
+        foreach (var (slot, b) in _gear) b.Modulate = c.GetEquippedItem(slot) == null ? new Color(1, 1, 1, .26f) : Colors.White;
+        UpdateBag();
+        _doll.SetCharacter(c, _assetsRoot);
+        string signature = string.Join('|', c.ActiveEffects.Select(e => $"{e.Id}/{Math.Ceiling(e.RemainingSeconds)}"));
+        if (signature == _effectsSignature) return;
+        _effectsSignature = signature;
+        Clear(_effectsBox);
+        if (c.ActiveEffects.Count == 0) Txt(_effectsBox, "No active effects", 0, 0, 600, 60, 23, Muted);
+        foreach (var effect in c.ActiveEffects)
         {
-            MouseFilter = Control.MouseFilterEnum.Stop,
-            SizeFlagsHorizontal = Control.SizeFlags.ExpandFill,
-            SizeFlagsVertical = Control.SizeFlags.ExpandFill,
-            CustomMinimumSize = new Vector2(0, 170),
-        };
-        effectsPanel.AddThemeStyleboxOverride("panel", UiKit.PanelStyle(PanelInset, PanelInsetBorder, 8, 1, 12));
-        var effectsOuter = UiKit.VBox(6);
-        effectsOuter.SizeFlagsVertical = Control.SizeFlags.ExpandFill;
-        var effectsHeader = UiKit.HBox(8);
-        effectsHeader.AddChild(UiKit.Label("ACTIVE EFFECTS", 20, UiKit.Gold));
-        effectsHeader.AddChild(UiKit.Spacer());
-        effectsHeader.AddChild(UiKit.Label("Buffs, debuffs, and their sources", 15, UiKit.Muted, false));
-        effectsOuter.AddChild(effectsHeader);
-
-        _effectsScroll = new ScrollContainer
-        {
-            MouseFilter = Control.MouseFilterEnum.Pass,
-            SizeFlagsHorizontal = Control.SizeFlags.ExpandFill,
-            SizeFlagsVertical = Control.SizeFlags.ExpandFill,
-            CustomMinimumSize = new Vector2(0, 100),
-            HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled,
-            VerticalScrollMode = ScrollContainer.ScrollMode.Auto,
-        };
-        _effectsBox = UiKit.VBox(3);
-        _effectsBox.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
-        _effectsScroll.AddChild(_effectsBox);
-        effectsOuter.AddChild(_effectsScroll);
-        effectsPanel.AddChild(effectsOuter);
-        section.AddChild(effectsPanel);
-        return section;
+            var row = new Control { CustomMinimumSize = new(730, 82), TooltipText = EffectTooltip(effect) };
+            _effectsBox.AddChild(row);
+            Icon(row, "Percussion", 0, 10, 60, 2);
+            Txt(row, effect.Name, 80, 0, 662, 38, 26, Gold, true);
+            Txt(row, string.Join(", ", EffectEffectParts(effect)) + $"  ·  {effect.RemainingSeconds:0}s left", 80, 38, 680, 36, 21, Muted);
+            Rule(row, 0, 80, 760);
+        }
     }
 
-    private Control CreateAttributeCard(AttributeLine line)
+    private void HideItem() { _tip?.Hide(); _tip?.QueueFree(); _tip = null; }
+    internal Button EquipmentButton(EquipSlot slot) => _gear[slot];
+    internal Rect2? ItemTipBounds => _tip?.GetGlobalRect();
+    private void ShowItem(ItemDef? item)
     {
-        var card = new PanelContainer
+        HideItem();
+        if (item == null) return;
+        var (symbol, tone) = Symbol(item.Slot);
+        var t = _tip = Tip(_root, 624, symbol, tone, item.Name, $"{ItemDatabase.SlotDisplayName(item.Slot)}  —  {(item.IsWeapon ? item.WeaponSkill : item.ItemType)}");
+        int y = 166;
+        void Fact(string key, string value)
         {
-            MouseFilter = Control.MouseFilterEnum.Stop,
-            SizeFlagsHorizontal = Control.SizeFlags.ExpandFill,
-            CustomMinimumSize = new Vector2(0, 64),
-        };
-        card.AddThemeStyleboxOverride("panel", _attrStyleNormal);
-
-        var row = UiKit.HBox(8);
-        var key = UiKit.Label(AttributeAbbreviation(line.Key), 17, UiKit.Gold, false);
-        key.CustomMinimumSize = new Vector2(50, 0);
-        key.VerticalAlignment = VerticalAlignment.Center;
-        row.AddChild(key);
-
-        var name = UiKit.Label(line.Label, 21, UiKit.Text, false);
-        name.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
-        name.VerticalAlignment = VerticalAlignment.Center;
-        name.ClipText = true;
-        row.AddChild(name);
-
-        var baseLabel = UiKit.Label("", 15, UiKit.Muted, false);
-        baseLabel.VerticalAlignment = VerticalAlignment.Center;
-        baseLabel.HorizontalAlignment = HorizontalAlignment.Right;
-        baseLabel.CustomMinimumSize = new Vector2(100, 0);
-        baseLabel.MouseFilter = Control.MouseFilterEnum.Stop;
-        row.AddChild(baseLabel);
-
-        var value = UiKit.Label(line.Value, 27, UiKit.Text, true);
-        value.CustomMinimumSize = new Vector2(156, 0);
-        value.HorizontalAlignment = HorizontalAlignment.Right;
-        value.VerticalAlignment = VerticalAlignment.Center;
-        value.MouseFilter = Control.MouseFilterEnum.Stop;
-        row.AddChild(value);
-
-        var marker = UiKit.Label("", 18, ModifierGold, false);
-        marker.CustomMinimumSize = new Vector2(22, 0);
-        marker.HorizontalAlignment = HorizontalAlignment.Center;
-        marker.VerticalAlignment = VerticalAlignment.Center;
-        row.AddChild(marker);
-
-        card.AddChild(row);
-        _attrRows[line.Key] = new AttributeRowUi
+            Txt(t, key, 34, y, 180, 46, 25, White, bold: true);
+            Txt(t, value, 218, y, 368, 46, 25, "ffffff", bold: true);
+            y += 46;
+        }
+        if (item.IsWeapon)
         {
-            Card = card,
-            Key = key,
-            Label = name,
-            Value = value,
-            Base = baseLabel,
-            Marker = marker,
-        };
-        return card;
+            Fact("Skill", item.WeaponSkill.Replace("1HSlash", "1H Slash"));
+            Fact("Damage", item.WeaponDamage.ToString());
+            Fact("Delay", item.WeaponDelay.ToString());
+            if (item.WeaponDamage > 0) Fact("Ratio", $"1 : {(double)item.WeaponDelay / item.WeaponDamage:0.##}");
+        }
+        else Fact("Armor Class", item.Ac.ToString());
+        foreach (var (stat, n) in item.Stats.Where(k => k.Key != "AC" && k.Value != 0)) Fact(stat, n.ToString("+0;-0"));
+        if (item.HastePct != 0) Fact("Haste", $"{item.HastePct}%");
+        if (item.RunSpeedPct != 0) Fact("Run Speed", $"{item.RunSpeedPct}%");
+        string description = item.Description;
+        if (string.IsNullOrWhiteSpace(description))
+            description = item.Id == "rusty_long_sword" ? "A pitted blade issued to new adventurers." : $"{item.Name} · {ItemDatabase.SlotDisplayName(item.Slot)}";
+        Rule(t, 34, y + 18, 556); Section(t, "Description", 34, y + 36, 556);
+        var body = Txt(t, description, 34, y + 78, 554, 96, 25, "d6cebf", wrap: true);
+        y += 96 + Math.Max(96, (int)body.GetMinimumSize().Y);
+        Rule(t, 34, y, 556); Section(t, "Properties", 34, y + 20, 556);
+        y += 70;
+        if (item.AllowedClasses.Count > 0)
+        {
+            Txt(t, "–   " + DisplayClassList(item.AllowedClasses), 34, y, 556, 94, 23, Muted, wrap: true);
+            y += 98;
+        }
+        if (item.IsWeapon) { Txt(t, "–   Two-Handed: " + (item.WeaponVisual?.IsTwoHanded == true ? "Yes" : "No"), 34, y, 556, 42, 24, Muted); y += 42; }
+        Txt(t, "–   Sell value: " + FormatCoins(item.ValueCopper), 34, y, 556, 42, 24, Muted);
+        t.Size = new(624, y + 74);
+        Follow(t, _root.GetLocalMousePosition());
     }
-
     private void OnCharacterChanged()
     {
         if (_open) Refresh();
@@ -462,6 +305,7 @@ public partial class CharacterSheetUI : CanvasLayer
     public override void _Process(double delta)
     {
         if (!_open) return;
+
         _refreshAccum += delta;
         if (_refreshAccum < 0.2) return;
         _refreshAccum = 0;
@@ -471,113 +315,6 @@ public partial class CharacterSheetUI : CanvasLayer
     public override void _ExitTree()
     {
         _character.Changed -= OnCharacterChanged;
-    }
-
-    /// <summary>Re-reads level, XP, stats, equipment, active effects, and visual look.</summary>
-    public void Refresh()
-    {
-        if (!_built) return;
-
-        _nameLabel.Text = _character.Name;
-        _identityLabel.Text = $"{_character.RaceName} {_character.GenderName} {_character.ClassName}  -  {_character.DeityName}";
-        _levelLabel.Text = $"LEVEL {_character.Level}";
-
-        long into = _character.ExperienceIntoLevel;
-        long span = Math.Max(1, _character.ExperienceSpanForLevel);
-        _xpBar.MaxValue = span;
-        bool maxLevel = _character.Level >= CharacterState.MaxLevel;
-        _xpBar.Value = maxLevel ? span : Math.Clamp(into, 0, span);
-        _xpText.Text = maxLevel
-            ? $"MAX LEVEL {_character.Level}  -  {_character.Experience:N0} total XP"
-            : $"{into:N0} / {span:N0} XP  ({100.0 * into / span:0.0}%)";
-        _xpTotal.Text = $"TOTAL {_character.Experience:N0} XP";
-        _xpBar.TooltipText = $"Level {_character.Level} experience: {into:N0} of {span:N0} XP ({100.0 * into / span:0.0}%)\nTotal experience: {_character.Experience:N0}";
-
-        // Attributes and derived stats.
-        _lines.Clear();
-        _lines.AddRange(_character.GetAttributeLines());
-        foreach (AttributeLine line in _lines)
-        {
-            if (!_attrRows.TryGetValue(line.Key, out AttributeRowUi? row)) continue;
-            row.Label.Text = line.Label;
-            row.Key.Text = AttributeAbbreviation(line.Key);
-            row.Value.Text = string.IsNullOrEmpty(line.Value) ? "-" : line.Value;
-            bool showBase = !string.IsNullOrEmpty(line.BaseValue) && !string.Equals(line.BaseValue, line.Value, StringComparison.Ordinal);
-            row.Base.Text = showBase ? $"base {line.BaseValue}" : "";
-            row.Marker.Text = line.IsModified ? "◆" : "";
-            row.Card.AddThemeStyleboxOverride("panel", line.IsModified ? _attrStyleModified : _attrStyleNormal);
-            Color valueColor = line.IsModified ? ModifierGold : UiKit.Text;
-            row.Value.AddThemeColorOverride("font_color", valueColor);
-            row.Marker.AddThemeColorOverride("font_color", ModifierGold);
-            string tooltip = line.Tooltip;
-            row.Card.TooltipText = tooltip;
-            row.Value.TooltipText = tooltip;
-            row.Base.TooltipText = tooltip;
-            row.Marker.TooltipText = tooltip;
-        }
-
-        // Equipment cards, look caption, and doll.
-        EquippedLook look = EquipmentVisualResolver.BuildLook(_character.EquippedItems());
-        foreach (EquipSlot slot in AllSlots)
-        {
-            if (!_slotCards.TryGetValue(slot, out EquipmentSlotUi? ui)) continue;
-            ItemDef? item = _character.GetEquippedItem(slot);
-            string tooltip = BuildEquipmentTooltip(slot, item);
-            ui.Card.TooltipText = tooltip;
-            ui.Card.AddThemeStyleboxOverride("panel", item != null ? _slotStyleEquipped : _slotStyleEmpty);
-            ui.Glyph.Text = item == null ? "·" : (string.IsNullOrWhiteSpace(item.IconGlyph) ? "?" : item.IconGlyph);
-            ui.Glyph.AddThemeColorOverride("font_color", item == null ? UiKit.Muted : CharacterDollView.ParseColor(item.IconColorHex, UiKit.Gold));
-            ui.Name.Text = item?.Name ?? "Empty";
-            ui.Name.AddThemeColorOverride("font_color", item == null ? UiKit.Muted : UiKit.Text);
-            ui.Slot.Text = ItemDatabase.SlotDisplayName(slot);
-            ui.Badge.Text = SlotBadge(item);
-        }
-
-        _doll.SetCharacter(_character, _assetsRoot);
-        if (_character.EquippedItemIds.Count == 0)
-            _lookCaption.Text = "Unarmored  -  cloth01  -  unarmed";
-        else
-            _lookCaption.Text = $"{look.BaseMaterial}  -  {look.BaseTexture}  -  tint {look.BaseTint}  -  weapon {look.WeaponModelKey}";
-
-        RebuildEffects();
-    }
-
-    private void RebuildEffects()
-    {
-        var signature = new StringBuilder();
-        foreach (ActiveEffect effect in _character.ActiveEffects)
-        {
-            signature.Append(effect.Id).Append('|')
-                .Append(effect.Name).Append('|')
-                .Append((int)Math.Ceiling(Math.Max(0f, effect.RemainingSeconds))).Append('|')
-                .Append(effect.StatModifiers.Count).Append('|')
-                .Append(effect.AcModifier).Append(';');
-        }
-        string sig = signature.ToString();
-        if (sig == _effectsSignature) return;
-        _effectsSignature = sig;
-
-        foreach (Node child in _effectsBox.GetChildren())
-        {
-            _effectsBox.RemoveChild(child);
-            child.QueueFree();
-        }
-
-        if (_character.ActiveEffects.Count == 0)
-        {
-            _effectsBox.AddChild(UiKit.Label("No active buffs or debuffs.", 17, UiKit.Muted, false));
-            return;
-        }
-
-        foreach (ActiveEffect effect in _character.ActiveEffects)
-        {
-            Label line = UiKit.Label(DescribeEffect(effect), 17, effect.IsDebuff ? UiKit.Bad : ModifierGold, false);
-            line.AutowrapMode = TextServer.AutowrapMode.WordSmart;
-            line.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
-            line.MouseFilter = Control.MouseFilterEnum.Stop;
-            line.TooltipText = EffectTooltip(effect);
-            _effectsBox.AddChild(line);
-        }
     }
 
     private static string DescribeEffect(ActiveEffect effect)
@@ -661,39 +398,6 @@ public partial class CharacterSheetUI : CanvasLayer
         "SV_MAGIC_RESIST" => "Magic Resist",
         _ => code.ToUpperInvariant(),
     };
-
-    private static string AttributeAbbreviation(string key) => key.ToUpperInvariant() switch
-    {
-        "RUN_SPEED" => "SPD",
-        "SV_MAGIC" => "MR",
-        "SV_FIRE" => "FR",
-        "SV_COLD" => "CR",
-        "SV_DISEASE" => "DR",
-        "SV_POISON" => "PR",
-        _ => key.ToUpperInvariant(),
-    };
-
-    private static string SlotBadge(ItemDef? item)
-    {
-        if (item == null) return "";
-        if (item.IsWeapon) return $"{item.WeaponDamage}/{item.WeaponDelay}";
-        if (item.Ac != 0) return $"AC {item.Ac}";
-        string? bestCode = null;
-        int bestValue = 0;
-        foreach (KeyValuePair<string, int> kv in item.Stats)
-        {
-            if (kv.Value == 0) continue;
-            if (Math.Abs(kv.Value) > Math.Abs(bestValue))
-            {
-                bestCode = kv.Key;
-                bestValue = kv.Value;
-            }
-        }
-        if (bestCode != null) return $"{StatDisplayName(bestCode)} {bestValue:+0;-0}";
-        if (item.HastePct != 0) return $"Haste {item.HastePct}%";
-        if (item.RunSpeedPct != 0) return $"Spd {item.RunSpeedPct}%";
-        return "";
-    }
 
     private static string FormatCoins(int copper)
     {
@@ -871,7 +575,11 @@ public partial class CharacterSheetUI : CanvasLayer
 
     private void SetOpen(bool open)
     {
+        HideItem();
+        _doll.AdjustZoom(0);
+        _bag.Hide();
         _open = open;
+        _doll.ProcessMode = open ? ProcessModeEnum.Inherit : ProcessModeEnum.Disabled;
         Visible = open;
         if (_root != null) _root.Visible = open;
     }

@@ -48,13 +48,12 @@ public partial class UiEditGridOverlay : Control
     }
 }
 
-/// <summary>Gold selection outline and bottom-right resize grip for the selected UI panel.</summary>
+/// <summary>Gold selection outline for the selected UI panel.</summary>
 public partial class UiEditSelectionOverlay : Control
 {
     public bool ShowSelection { get; set; }
     public bool Locked { get; set; }
     public Rect2 TargetRect { get; set; }
-    public float GripSize { get; set; } = 22f;
 
     public UiEditSelectionOverlay()
     {
@@ -74,26 +73,7 @@ public partial class UiEditSelectionOverlay : Control
         DrawRect(rect, fill, true);
         DrawRect(rect, border, false, 2.5f);
 
-        // Small corner ticks.
-        const float tick = 14f;
-        Color tickColor = new(border.R, border.G, border.B, 0.95f);
-        DrawLine(rect.Position, rect.Position + new Vector2(tick, 0f), tickColor, 2.5f);
-        DrawLine(rect.Position, rect.Position + new Vector2(0f, tick), tickColor, 2.5f);
-
-        if (!Locked)
-        {
-            Rect2 grip = new(rect.End - new Vector2(GripSize, GripSize), new Vector2(GripSize, GripSize));
-            DrawRect(grip, new Color(0.91f, 0.78f, 0.47f, 0.90f), true);
-            DrawRect(grip, new Color(0.10f, 0.09f, 0.06f, 0.90f), false, 1.5f);
-            Color mark = new(0.10f, 0.09f, 0.06f, 0.85f);
-            for (int i = 0; i < 3; i++)
-            {
-                float off = 6f + i * 5f;
-                DrawLine(grip.Position + new Vector2(off, GripSize - 4f),
-                    grip.Position + new Vector2(GripSize - 4f, off), mark, 1.5f);
-            }
-        }
-        else
+        if (Locked)
         {
             // Locked badge in the top-right corner.
             Vector2 badge = rect.Position + new Vector2(rect.Size.X - 58f, 6f);

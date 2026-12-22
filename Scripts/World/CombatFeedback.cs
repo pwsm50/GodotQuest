@@ -1,0 +1,196 @@
+using CampCheck.Game.Combat;
+using CampCheck.UI;
+using Godot;
+using System.Text;
+
+namespace CampCheck.World;
+
+// Adapted from the project's Minecraft SpellEffectData and SpellFxClient.
+// Only resolve the spells that the current ability database can actually use.
+internal sealed class SpellEffects
+{
+    internal record Emitter(string Image, Color Start, Color End, float Size, float Life, int Anchor, int Frames);
+    private readonly Dictionary<string,List<Emitter>[]> _byName = new(StringComparer.OrdinalIgnoreCase);
+    public int Count => _byName.Count;
+
+    public SpellEffects(string assets)
+    {
+        string dir = Path.Combine(assets,"spells");
+        try
+        {
+            var names = AbilityDatabase.All.Select(a => a.Name).ToHashSet(StringComparer.OrdinalIgnoreCase);
+            var effects = File.ReadAllBytes(Path.Combine(dir,"spellsnew.eff"));
+            var data = File.ReadAllBytes(Path.Combine(dir,"spellsnew.edd"));
+            foreach (var row in File.ReadLines(Path.Combine(dir,"spells_us.txt"), Encoding.Latin1))
+            {
+                int first = row.IndexOf('^'), end = row.IndexOf('^', first+1);
+                if (first < 0 || end < 0) continue;
+                string name = row[(first+1)..end];
+                if (!names.Contains(name)) continue;
+                var fields = row.Split('^',79);
+                if (fields.Length < 78 || !int.TryParse(fields[77],out int id) || id <= 0 || id >= effects.Length/268) continue;
+                List<Emitter>[] stages = [new(),new(),new()];
+                foreach (int stage in new[] {0,2})
+                for (int k=0;k<4;k++)
+                {
+                    int slot = id*268+68+stage*68+k*16;
+                    int index = BitConverter.ToInt32(effects,slot);
+                    if (index <= 0 || index >= (data.Length-8)/416) continue;
+                    int offset = 8+416*index;
+                    int Int(int p) => BitConverter.ToInt32(data,offset+p);
+                    float Real(int p) => float.IsFinite(BitConverter.ToSingle(data,offset+p)) ? BitConverter.ToSingle(data,offset+p) : 0;
+                    float Channel(int p) => Math.Clamp(Int(p)/255f,0,1);
+                    Color Read(int p) => new(Channel(p),Channel(p+4),Channel(p+8));
+                    string file = Encoding.Latin1.GetString(data,offset+64,32).Split('\0')[0];
+                    string png = Path.Combine(dir,"textures",Path.GetFileNameWithoutExtension(file).ToLowerInvariant()+".png");
+                    if (!File.Exists(png)) continue;
+                    stages[stage].Add(new(png,Read(212),Read(224),Math.Clamp(Real(204)*.3f,.07f,.56f),
+                        Math.Clamp(Real(124),.36f,1.35f),BitConverter.ToInt32(effects,slot+12),Math.Clamp(Int(304),1,64)));
+                }
+                _byName[name] = stages;
+                names.Remove(name);
+            }
+        }
+        catch (Exception ex) { GD.PushWarning("Using fallback spell effects: " + ex.Message); }
+    }
+    public IEnumerable<Emitter> Get(AbilityDef a, bool cast)
+    {
+        if (_byName.TryGetValue(a.Name,out var stages) && stages[cast ? 0 : 2].Count > 0)
+            return stages[cast ? 0 : 2];
+        Color c = a.HealMax > 0 || a.HpPerTick > 0 ? new("61ffac") :
+            a.IsSong ? new("c997ff") : a.Resist switch
+            {
+                ResistType.Fire => new("ff7639"), ResistType.Cold => new("64dcff"),
+                ResistType.Poison or ResistType.Disease => new("adf361"), _ => new("ffe2a1")
+            };
+        return [new("",c,Colors.White,.13f,.72f,2,1)];
+    }
+}
+
+public partial class CombatFeedback : Node3D
+{
+    private readonly WorldSession _world;
+    private readonly GameplaySession _game;
+    private readonly CanvasLayer _layer = new() { Layer = 8 };
+    private readonly Dictionary<string,Texture2D> _textures = new();
+    private readonly Task<SpellEffects> _catalog;
+    private readonly List<(Label Text, CombatMob? Target, float Age, int Lane)> _numbers = new();
+    private int _bursts;
+    private int _lane;
+    private static Task<SpellEffects>? _shared;
+    private static string? _root;
+    public int Matches => _catalog.IsCompletedSuccessfully ? _catalog.Result.Count : 0;
+    public int ParticlesStarted { get; private set; }
+    public int TextCount => _numbers.Count;
+    public CombatFeedback(WorldSession world, GameplaySession game)
+    {
+        _world = world;
+        _game = game;
+        string assets = world.AssetsRoot;
+        if (_shared == null || _root != assets)
+        {
+            _root = assets;
+            _shared = Task.Run(() => new SpellEffects(assets));
+        }
+        _catalog = _shared;
+        AddChild(_layer);
+        game.Combat.CombatText += Float;
+        game.Combat.VisualEffect += Play;
+        game.Character.PeriodicHealth += amount => Float(null,amount > 0 ? "HoT" : "DoT", amount);
+    }
+
+    private float Height(CombatMob? mob) => mob == null ? _world.Player!.VisualHeightMeters : _game.Actors.GetActorHeight(mob.DefId);
+    private Vector3 Foot(CombatMob? mob) => mob == null ? _world.Player!.GlobalPosition : new(mob.X,mob.Y,mob.Z);
+    public void Float(CombatMob? mob, string kind, int amount)
+    {
+        if (_numbers.Count >= 32) return;
+        var color = kind switch
+        {
+            "Miss" => new Color("e4e2ef"), "DoT" => new Color("e699ff"),
+            "Heal" or "HoT" => new Color("66ffb3"), _ => mob == null ? new Color("ff7362") : new Color("ffdf8a")
+        };
+        string suffix = kind is "DoT" or "HoT" or "Pet" ? "  "+kind : "";
+        var label = UiKit.Label(kind == "Miss" ? "Miss" : amount.ToString("+0;-0;0")+suffix, 38, color);
+        label.AddThemeConstantOverride("outline_size", 7);
+        label.HorizontalAlignment = HorizontalAlignment.Center;
+        label.Size = new Vector2(300,64);
+        _layer.AddChild(label);
+        _numbers.Add((label,mob,0,_lane++ % 3));
+    }
+
+    public override void _Process(double delta)
+    {
+        var camera = GetViewport().GetCamera3D();
+        if (camera == null) return;
+        _layer.Visible = !_game.Sheet.Visible && !_game.Escape.Visible && !_game.SpellBook.Visible;
+        for (int i = _numbers.Count-1; i >= 0; i--)
+        {
+            var entry = _numbers[i];
+            entry.Age += (float)delta;
+            if (entry.Age >= 1.4f) { entry.Text.QueueFree(); _numbers.RemoveAt(i); continue; }
+            _numbers[i] = entry;
+            var p = Foot(entry.Target) + Vector3.Up*(Height(entry.Target)+.43f);
+            entry.Text.Visible = !camera.IsPositionBehind(p);
+            if (!entry.Text.Visible) continue;
+            entry.Text.Position = camera.UnprojectPosition(p) + new Vector2(-150+(entry.Lane-1)*112,-56-entry.Age*86-entry.Lane*46);
+            entry.Text.Modulate = new Color(1,1,1,1-Mathf.SmoothStep(.85f,1.4f,entry.Age));
+        }
+    }
+
+    public void Play(AbilityDef ability, CombatMob? target, bool cast)
+    {
+        if (DisplayServer.GetName() == "headless" || !_catalog.IsCompletedSuccessfully) return;
+        foreach (var emitter in _catalog.Result.Get(ability,cast))
+        {
+            if (_bursts >= 36) return;
+            if (!_textures.TryGetValue(emitter.Image,out var texture))
+            {
+                if (emitter.Image.Length == 0)
+                    texture = CourtTheme.Vector(64,64,"<circle cx='32' cy='32' r='32' fill='url(#glow)'/><circle cx='32' cy='32' r='10' fill='white'/>");
+                else
+                {
+                    using var image = Image.LoadFromFile(emitter.Image);
+                    if (image == null || image.IsEmpty()) continue;
+                    texture = ImageTexture.CreateFromImage(image);
+                }
+                _textures[emitter.Image] = texture;
+            }
+            float height = Height(target);
+            var center = Foot(target) + Vector3.Up * height * (emitter.Anchor switch { 7 => .07f, 6 => .93f, _ => .52f });
+            if (emitter.Anchor is 4 or 5)
+            {
+                float yaw = target?.Yaw ?? _world.Player!.FacingYaw;
+                center += new Vector3(Mathf.Cos(yaw),0,-Mathf.Sin(yaw)) * (emitter.Anchor == 4 ? .31f : -.31f);
+            }
+            var mat = new StandardMaterial3D
+            {
+                AlbedoTexture = texture, VertexColorUseAsAlbedo = true,
+                Transparency = BaseMaterial3D.TransparencyEnum.Alpha,
+                BlendMode = BaseMaterial3D.BlendModeEnum.Add,
+                ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded,
+                BillboardMode = BaseMaterial3D.BillboardModeEnum.Particles,
+                ParticlesAnimVFrames = Math.Clamp(texture.GetHeight()/Math.Max(1,texture.GetWidth()),1,emitter.Frames),
+                ParticlesAnimHFrames = Math.Clamp(texture.GetWidth()/Math.Max(1,texture.GetHeight()),1,emitter.Frames)
+            };
+            var start = emitter.Start.V < .1f ? emitter.End : emitter.Start;
+            if (start.V < .1f) start = Colors.White;
+            var burst = new CpuParticles3D
+            {
+                Mesh = new QuadMesh { Size = Vector2.One * emitter.Size, Material = mat },
+                Amount = cast ? 7 : 10, Lifetime = emitter.Life, OneShot = true, Explosiveness = cast ? .36f : .84f,
+                EmissionShape = CpuParticles3D.EmissionShapeEnum.Sphere, EmissionSphereRadius = cast ? .22f : .36f,
+                Direction = Vector3.Up, Spread = cast ? 38f : 110f, Gravity = Vector3.Up*.27f,
+                InitialVelocityMin = .34f, InitialVelocityMax = cast ? 1.25f : 1.9f,
+                AnimSpeedMin = 1, AnimSpeedMax = 1,
+                ColorRamp = new Gradient { Offsets = [0,.16f,.65f,1], Colors = [new Color(start,0),start,emitter.End,new Color(emitter.End,0)] },
+                CastShadow = GeometryInstance3D.ShadowCastingSetting.Off, Emitting = false
+            };
+            AddChild(burst);
+            burst.GlobalPosition = center;
+            _bursts++;
+            ParticlesStarted++;
+            burst.Finished += () => { _bursts--; burst.QueueFree(); };
+            burst.Emitting = true;
+        }
+    }
+}

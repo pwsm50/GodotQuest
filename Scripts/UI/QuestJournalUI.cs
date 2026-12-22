@@ -1,3 +1,5 @@
+using static CampCheck.UI.Folio;
+using CampCheck.Game.Characters;
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -23,8 +25,9 @@ public partial class QuestJournalUI : CanvasLayer
     private string? _selectedQuestId;
     private bool _dirty = true;
 
-    public QuestJournalUI(ContentRuntime runtime)
+    public QuestJournalUI(ContentRuntime runtime, CharacterState character)
     {
+        _character = character;
         _runtime = runtime ?? throw new ArgumentNullException(nameof(runtime));
         Name = "QuestJournalUI";
         Layer = 22;
@@ -37,122 +40,221 @@ public partial class QuestJournalUI : CanvasLayer
     }
 
     public bool IsOpen => _root.Visible;
-    public int ActiveCount => _runtime.Quests.ActiveCount;
+    public int ActiveCount => _runtime.Quests.ActiveCount + _otherZones.Count;
     public string SelectedQuestId => _selectedQuestId ?? "";
 
+    private readonly CharacterState _character;
+    private LineEdit _search = null!;
+    private OptionButton _zone = null!;
+    private readonly Button[] _tabs = new Button[3];
+    private int _status;
+    private Label _badge = null!;
+    private Button _track = null!, _copy = null!;
+    private string? _tracked;
+    private ScrollContainer _details = null!;
+    private Label _tracker = null!;
+    private record Entry(QuestDef Quest, ZoneContentDef Zone, QuestEntry? Active)
+    {
+        public string Giver => Zone.FindNpc(Quest.GiverNpcId)?.Name ?? Quest.GiverNpcId;
+        public bool Ready => Active?.ReadyToTurnIn == true;
+        public string State => Active == null ? "Done" : Ready ? "Ready" : $"{Active.Steps.Sum(s => s.Current)} / {Active.Steps.Sum(s => s.Def.Count)}";
+        public (string, int) Symbol => Quest.Id switch
+        {
+            var id when id.Contains("spider") => ("spider", 5),
+            var id when id.Contains("wolf") => ("paw", 6),
+            var id when id.Contains("wasp") => ("wasp", 4),
+            var id when id.Contains("skeleton") => ("bone", 3),
+            _ => ("MainHand", 2)
+        };
+    }
     private void BuildUi()
     {
-        _root = new Control
+        _root = Root(this, "QuestJournalRoot");
+        var p = Window(_root, 1920, 1600, "QUEST JOURNAL", "Deeds and errands from the roads of Norrath", "leaf", Close,
+            out _badge, out _, "■   Active      ■   Ready to turn in      ▪   Completed       •      Select a quest to read its details");
+        Box(p, 54, 196, 840, 1298);
+        Box(p, 934, 196, 932, 1298);
+        _search = At(p, new LineEdit { PlaceholderText = "Search quests, givers and zones", ClearButtonEnabled = true }, 84, 226, 466, 72);
+        Field(_search, 21);
+        _search.TextChanged += _ => Refresh();
+        _zone = At(p, new OptionButton { FitToLongestItem = false, ClipText = true }, 568, 226, 296, 72);
+        Field(_zone, 23);
+        _zone.ItemSelected += _ => Refresh();
+        int left = 86;
+        for (int i = 0; i < 3; i++)
         {
-            Name = "QuestJournalRoot",
-            MouseFilter = Control.MouseFilterEnum.Stop,
-            Visible = false,
-        };
-        AddChild(_root);
-        _root.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
-
-        var dim = new ColorRect
+            int index = i, w = new[] { 76, 112, 164 }[i];
+            _tabs[i] = Btn(p, new[] { "All", "Active", "Completed" }[i], left, 320, w, 56, () => { _status = index; Refresh(); }, size: 22);
+            left += w + 5;
+        }
+        _countLabel = Txt(p, "", 466, 318, 280, 60, 22, Muted, align: Right);
+        Btn(p, "Reset", 770, 318, 94, 58, () => { _status = 0; _zone.Selected = 0; _search.Text = ""; Refresh(); }, size: 20);
+        Rule(p, 84, 402, 780);
+        Scroll(p, 86, 418, 786, 1052, out _listBox);
+        _details = Scroll(p, 976, 230, 858, 1120, out _detailBox);
+        Rule(p, 936, 1374, 926);
+        _track = Btn(p, "Track quest", 976, 1398, 204, 68, () =>
         {
-            Name = "QuestJournalDim",
-            Color = new Color(0f, 0f, 0f, 0.58f),
-            MouseFilter = Control.MouseFilterEnum.Stop,
-        };
-        _root.AddChild(dim);
-        dim.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
-
-        var panel = new PanelContainer
+            _tracked = _tracked == _selectedQuestId ? null : _selectedQuestId;
+            Refresh();
+        });
+        _copy = Btn(p, "Copy details", 1590, 1398, 232, 68, () =>
         {
-            Name = "QuestJournalPanel",
-            MouseFilter = Control.MouseFilterEnum.Stop,
-        };
-        _root.AddChild(panel);
-        panel.AnchorLeft = 0.055f;
-        panel.AnchorTop = 0.055f;
-        panel.AnchorRight = 0.945f;
-        panel.AnchorBottom = 0.945f;
-        panel.OffsetLeft = 0f;
-        panel.OffsetTop = 0f;
-        panel.OffsetRight = 0f;
-        panel.OffsetBottom = 0f;
-        panel.AddThemeStyleboxOverride("panel",
-            UiKit.PanelStyle(new Color(0.055f, 0.05f, 0.04f, 0.985f), UiKit.PanelBorder, 12, 3, 26));
+            var entry = Entries().FirstOrDefault(e => e.Quest.Id == _selectedQuestId);
+            if (entry == null) return;
+            DisplayServer.ClipboardSet($"{entry.Quest.Title} · {entry.Zone.ZoneName} · {entry.Giver}\n{entry.Quest.Summary}\n{entry.State}");
+            _copy.Text = "Copied";
+        });
+        _tracker = new Label { MouseFilter = Control.MouseFilterEnum.Ignore, Visible = false, HorizontalAlignment = Center };
+        _tracker.AddThemeColorOverride("font_color", new Color(Gold));
+        _tracker.AddThemeConstantOverride("outline_size", 6);
+        _tracker.AddThemeFontSizeOverride("font_size", 25);
+        AddChild(_tracker);
+        UiKit.Place(_tracker, Control.LayoutPreset.CenterTop, -560, 84, 560, 172);
+        _root.Hide();
+    }
 
-        var layout = new VBoxContainer { MouseFilter = Control.MouseFilterEnum.Ignore };
-        layout.AddThemeConstantOverride("separation", 14);
-        panel.AddChild(layout);
-
-        var header = new HBoxContainer { MouseFilter = Control.MouseFilterEnum.Ignore };
-        header.AddThemeConstantOverride("separation", 16);
-        layout.AddChild(header);
-
-        var title = UiKit.Label("QUEST JOURNAL", 42, UiKit.Gold, true);
-        header.AddChild(title);
-        header.AddChild(UiKit.Spacer());
-
-        _countLabel = UiKit.Label("0 active  -  0 completed", 22, UiKit.Muted, true);
-        _countLabel.VerticalAlignment = VerticalAlignment.Center;
-        header.AddChild(_countLabel);
-
-        var closeHint = UiKit.Label("J to close", 18, UiKit.Muted, false);
-        closeHint.VerticalAlignment = VerticalAlignment.Center;
-        header.AddChild(closeHint);
-
-        var rule = new ColorRect { Color = new Color(0.62f, 0.52f, 0.32f, 0.55f), CustomMinimumSize = new Vector2(0, 2), MouseFilter = Control.MouseFilterEnum.Ignore };
-        layout.AddChild(rule);
-
-        var body = new HBoxContainer
+    private ZoneContentDef Area(string id) => _runtime.Zone.FindQuest(id) != null ? _runtime.Zone :
+        ClassicZoneContentDatabase.Zones.Values.FirstOrDefault(z => z.FindQuest(id) != null) ?? _runtime.Zone;
+    // Saved quests from other zones are read-only here. Only the local quest log receives gameplay events.
+    private readonly List<Entry> _otherZones = new();
+    internal void RestoreOtherZones(Dictionary<string, int[]> progress)
+    {
+        _otherZones.Clear();
+        foreach (var (id, counts) in progress)
         {
-            MouseFilter = Control.MouseFilterEnum.Ignore,
-            SizeFlagsVertical = Control.SizeFlags.ExpandFill,
-        };
-        body.AddThemeConstantOverride("separation", 22);
-        layout.AddChild(body);
-
-        // Left: active quest list + completed list.
-        var leftPanel = new PanelContainer { MouseFilter = Control.MouseFilterEnum.Stop, SizeFlagsHorizontal = Control.SizeFlags.ExpandFill, SizeFlagsVertical = Control.SizeFlags.ExpandFill, SizeFlagsStretchRatio = 0.31f, CustomMinimumSize = new Vector2(620, 0) };
-        leftPanel.AddThemeStyleboxOverride("panel", UiKit.PanelStyle(new Color(0.035f, 0.035f, 0.032f, 0.92f), new Color(0.30f, 0.27f, 0.20f, 0.85f), 8, 1, 16));
-        body.AddChild(leftPanel);
-
-        var leftScroll = new ScrollContainer
+            if (_runtime.Quests.IsActive(id) || _runtime.Quests.IsCompleted(id)) continue;
+            var area = Area(id);
+            if (area.FindQuest(id) is not { } quest) continue;
+            var snapshot = new QuestEntry { Def = quest };
+            for (int i = 0; i < quest.Steps.Count; i++)
+                snapshot.Steps.Add(new QuestStepState { Def = quest.Steps[i], Current = i < counts.Length ? counts[i] : 0 });
+            _otherZones.Add(new Entry(quest, area, snapshot));
+        }
+        Refresh();
+    }
+    private IEnumerable<Entry> Entries()
+    {
+        foreach (var entry in _runtime.Quests.ActiveEntries)
+            yield return new Entry(entry.Def, Area(entry.Def.Id), entry);
+        foreach (var e in _otherZones) yield return e;
+        foreach (var id in _runtime.Quests.CompletedQuestIds.Distinct())
         {
-            Name = "QuestListScroll",
-            MouseFilter = Control.MouseFilterEnum.Pass,
-            SizeFlagsHorizontal = Control.SizeFlags.ExpandFill,
-            SizeFlagsVertical = Control.SizeFlags.ExpandFill,
-        };
-        leftPanel.AddChild(leftScroll);
+            var area = Area(id);
+            if (!_runtime.Quests.IsActive(id) && area.FindQuest(id) is { } q) yield return new Entry(q, area, null);
+        }
+    }
+    private void UpdateTracker()
+    {
+        var active = _tracked == null ? null : Entries().FirstOrDefault(e => e.Quest.Id == _tracked)?.Active;
+        _tracker.Visible = active != null && !IsOpen;
+        if (active == null) return;
+        var step = active.Steps.FirstOrDefault(s => !s.Done);
+        _tracker.Text = active.Def.Title + "   ·   " + (step == null ? "Ready to turn in" : $"{StepDescription(step.Def)}  {step.Current}/{step.Def.Count}");
+    }
 
-        _listBox = new VBoxContainer
+    public void Refresh()
+    {
+        _dirty = false;
+        UpdateTracker();
+        _badge.Text = $"{_character.Name}   •   {_character.ClassName}   •   Level {_character.Level}";
+        var all = Entries().ToList();
+        var old = _zone.Selected <= 0 ? "All zones" : _zone.Text;
+        _zone.Clear();
+        _zone.AddItem("All zones");
+        foreach (string area in all.Select(e => e.Zone.ZoneName).Distinct().Order())
         {
-            Name = "QuestList",
-            MouseFilter = Control.MouseFilterEnum.Ignore,
-            SizeFlagsHorizontal = Control.SizeFlags.ExpandFill,
-        };
-        _listBox.AddThemeConstantOverride("separation", 9);
-        leftScroll.AddChild(_listBox);
-
-        // Right: selected quest detail.
-        var rightPanel = new PanelContainer { MouseFilter = Control.MouseFilterEnum.Stop, SizeFlagsHorizontal = Control.SizeFlags.ExpandFill, SizeFlagsVertical = Control.SizeFlags.ExpandFill, SizeFlagsStretchRatio = 0.69f };
-        rightPanel.AddThemeStyleboxOverride("panel", UiKit.PanelStyle(new Color(0.045f, 0.042f, 0.035f, 0.92f), new Color(0.30f, 0.27f, 0.20f, 0.85f), 8, 1, 20));
-        body.AddChild(rightPanel);
-
-        var rightScroll = new ScrollContainer
+            _zone.AddItem(area);
+            if (area == old) _zone.Selected = _zone.ItemCount - 1;
+        }
+        for (int i = 0; i < 3; i++) Mark(_tabs[i], _status == i);
+        var visible = all.Where(e => (_zone.Selected <= 0 || e.Zone.ZoneName == _zone.Text)
+            && (_status == 0 || (_status == 1) == (e.Active != null))
+            && $"{e.Quest.Title} {e.Giver} {e.Zone.ZoneName}".Contains(_search.Text.Trim(), StringComparison.OrdinalIgnoreCase))
+            .OrderByDescending(e => e.Ready).ThenBy(e => e.Active == null).ToList();
+        _countLabel.Text = $"{visible.Count} quests";
+        var chosen = visible.FirstOrDefault(e => e.Quest.Id == _selectedQuestId) ?? visible.FirstOrDefault();
+        _selectedQuestId = chosen?.Quest.Id;
+        Clear(_listBox);
+        foreach (var group in visible.GroupBy(e => e.Zone.ZoneName))
         {
-            Name = "QuestDetailScroll",
-            MouseFilter = Control.MouseFilterEnum.Pass,
-            SizeFlagsHorizontal = Control.SizeFlags.ExpandFill,
-            SizeFlagsVertical = Control.SizeFlags.ExpandFill,
-        };
-        rightPanel.AddChild(rightScroll);
-
-        _detailBox = new VBoxContainer
+            var head = new Control { CustomMinimumSize = new(740, 44) };
+            _listBox.AddChild(head);
+            Section(head, group.Key, 10, 4, 700);
+            Txt(head, group.Count().ToString(), 712, 0, 48, 44, 21, Muted, align: Right);
+            foreach (var e in group)
+            {
+                var row = Row(_listBox, 108, () => { _selectedQuestId = e.Quest.Id; Refresh(); }, e == chosen);
+                var (icon, tone) = e.Symbol;
+                Icon(row, icon, 20, 14, 80, tone);
+                Txt(row, e.Quest.Title, 122, 8, 496, 52, e.Quest.Title.Length > 25 ? 24 : 29, Gold, true);
+                Txt(row, e.Giver, 122, 56, 496, 44, 22, Muted);
+                Box(row, 626, 30, 118, 48, e.Ready ? "19281e" : "211f1f", e.Ready ? "466945" : "614f30", 12);
+                Txt(row, (_tracked == e.Quest.Id ? "● " : "") + e.State, 626, 30, 118, 48, 21, e.Ready ? Green : Gold, align: Center, bold: true);
+            }
+        }
+        Clear(_detailBox);
+        _details.ScrollVertical = 0;
+        _track.Visible = chosen?.Active != null;
+        _track.Text = _tracked == _selectedQuestId ? "Tracking" : "Track quest";
+        _copy.Visible = chosen != null;
+        _copy.Text = "Copy details";
+        if (chosen == null)
         {
-            Name = "QuestDetail",
-            MouseFilter = Control.MouseFilterEnum.Ignore,
-            SizeFlagsHorizontal = Control.SizeFlags.ExpandFill,
-        };
-        _detailBox.AddThemeConstantOverride("separation", 10);
-        rightScroll.AddChild(_detailBox);
+            Txt(_listBox, all.Count == 0 ? "No quests yet" : "No matching quests", 0, 0, 740, 66, 30, Gold, true);
+            Txt(_detailBox, all.Count == 0 ? "Speak to a quest giver to begin." : "Try resetting your filters.", 0, 0, 750, 64, 25, Muted);
+            return;
+        }
+        var q = chosen.Quest;
+        var canvas = new Control { CustomMinimumSize = new(820, 1080) };
+        _detailBox.AddChild(canvas);
+        var (glyph, tint) = chosen.Symbol;
+        Icon(canvas, glyph, 0, 0, 108, tint);
+        Txt(canvas, q.Title, 136, 0, 694, 72, q.Title.Length > 24 ? 32 : 44, Gold, true, wrap: true);
+        Txt(canvas, chosen.Zone.ZoneName, 136, 68, 690, 46, 25, "d0c4b2");
+        Txt(canvas, "●  " + (chosen.Ready ? "Ready to turn in" : chosen.Active == null ? "Completed" : "In progress"), 136, 112, 680, 48, 23, chosen.Ready ? Green : Gold);
+        int y = 178;
+        void Fact(string key, string value)
+        {
+            Txt(canvas, key, 0, y, 220, 46, 24, White, bold: true);
+            Txt(canvas, value, 220, y, 608, 46, 24, "ffffff", bold: true);
+            y += 46;
+        }
+        void Heading(string title)
+        {
+            Rule(canvas, 0, y + 18, 832);
+            Section(canvas, title, 0, y + 38, 830);
+            y += 86;
+        }
+        Fact("Quest Giver", chosen.Giver);
+        Fact("Location", chosen.Zone.ZoneName);
+        Fact("Suggested Level", q.MinLevel.ToString());
+        Heading("Description");
+        var description = Txt(canvas, q.Summary, 0, y, 826, 78, 26, "d6cfc2", wrap: true);
+        y += Math.Max(88, (int)description.GetMinimumSize().Y) + 14;
+        Heading("Objectives");
+        for (int i = 0; i < q.Steps.Count; i++)
+        {
+            var step = q.Steps[i];
+            int current = chosen.Active?.Steps[i].Current ?? step.Count;
+            bool done = current >= step.Count;
+            Txt(canvas, done ? "✓" : "□", 0, y, 44, 60, 28, done ? Green : Muted);
+            Txt(canvas, StepDescription(step), 54, y, 655, 70, 24, "d0c6b4", bold: true, wrap: true);
+            Txt(canvas, $"{current} / {step.Count}", 712, y, 116, 62, 24, done ? Green : Gold, align: Right);
+            y += 78;
+        }
+        Heading("Rewards");
+        Fact("Experience", $"{q.XpReward:N0} XP");
+        Fact("Coin", FormatCopper(q.CoinRewardCopper));
+        foreach (string item in q.ItemRewards)
+        {
+            Box(canvas, 0, y + 10, 824, 102, "111318");
+            Icon(canvas, "MainHand", 22, y + 24, 74, 1);
+            Txt(canvas, ItemName(item), 114, y + 12, 690, 56, 28, Gold, true);
+            Txt(canvas, ItemDatabase.Get(item)?.ItemType ?? "Item", 114, y + 64, 690, 40, 22, Muted);
+            y += 120;
+        }
+        canvas.CustomMinimumSize = new(820, y + 16);
     }
 
     public void Open()
@@ -165,6 +267,7 @@ public partial class QuestJournalUI : CanvasLayer
     public void Close()
     {
         _root.Visible = false;
+        UpdateTracker();
     }
 
     public void Toggle()
@@ -180,58 +283,12 @@ public partial class QuestJournalUI : CanvasLayer
     private void MarkDirty()
     {
         _dirty = true;
-        if (IsOpen) Refresh();
+        if (IsOpen) Refresh(); else UpdateTracker();
     }
 
     public override void _Process(double delta)
     {
         if (IsOpen && _dirty) Refresh();
-    }
-
-    private void ClearChildren(Container container)
-    {
-        foreach (Node child in container.GetChildren())
-        {
-            container.RemoveChild(child);
-            child.QueueFree();
-        }
-    }
-
-    private static Button MakeListButton(string text, bool selected, bool ready, string tooltip)
-    {
-        Color bg = selected ? new Color(0.24f, 0.19f, 0.08f, 0.96f) : new Color(0.055f, 0.055f, 0.05f, 0.90f);
-        Color border = selected ? UiKit.Gold : (ready ? new Color(0.49f, 0.86f, 0.52f, 0.75f) : new Color(0.32f, 0.29f, 0.22f, 0.75f));
-        StyleBoxFlat normal = UiKit.PanelStyle(bg, border, 6, selected ? 2 : 1, 12);
-        StyleBoxFlat hover = UiKit.PanelStyle(new Color(0.16f, 0.13f, 0.07f, 0.95f), UiKit.Gold, 6, 2, 12);
-        var button = new Button
-        {
-            Text = text,
-            Alignment = HorizontalAlignment.Left,
-            CustomMinimumSize = new Vector2(0, 54),
-            SizeFlagsHorizontal = Control.SizeFlags.ExpandFill,
-            MouseFilter = Control.MouseFilterEnum.Stop,
-            MouseDefaultCursorShape = Control.CursorShape.PointingHand,
-            FocusMode = Control.FocusModeEnum.None,
-            ClipText = true,
-            TooltipText = tooltip,
-        };
-        button.AddThemeStyleboxOverride("normal", normal);
-        button.AddThemeStyleboxOverride("hover", hover);
-        button.AddThemeStyleboxOverride("pressed", hover);
-        button.AddThemeStyleboxOverride("focus", hover);
-        button.AddThemeColorOverride("font_color", selected ? UiKit.Gold : UiKit.Text);
-        button.AddThemeColorOverride("font_hover_color", UiKit.Gold);
-        button.AddThemeColorOverride("font_pressed_color", UiKit.Gold);
-        button.AddThemeFontSizeOverride("font_size", 22);
-        return button;
-    }
-
-    private static Label Paragraph(string text, int fontSize, Color color, bool outline = true)
-    {
-        Label label = UiKit.Label(text, fontSize, color, outline);
-        label.AutowrapMode = TextServer.AutowrapMode.WordSmart;
-        label.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
-        return label;
     }
 
     private string NpcName(string npcId)
@@ -285,138 +342,6 @@ public partial class QuestJournalUI : CanvasLayer
         return string.Join(" ", parts);
     }
 
-    public void Refresh()
-    {
-        _dirty = false;
-        IReadOnlyList<QuestEntry> entries = _runtime.Quests.ActiveEntries;
-        IReadOnlyList<string> completed = _runtime.Quests.CompletedQuestIds;
-
-        if (!string.IsNullOrEmpty(_selectedQuestId))
-        {
-            bool stillActive = false;
-            foreach (QuestEntry entry in entries)
-                if (string.Equals(entry.Def.Id, _selectedQuestId, StringComparison.OrdinalIgnoreCase)) { stillActive = true; break; }
-            if (!stillActive) _selectedQuestId = null;
-        }
-        if (string.IsNullOrEmpty(_selectedQuestId) && entries.Count > 0)
-            _selectedQuestId = entries[0].Def.Id;
-
-        _countLabel.Text = $"{entries.Count} active  -  {completed.Count} completed";
-
-        ClearChildren(_listBox);
-        _listBox.AddChild(UiKit.Label("ACTIVE QUESTS", 20, UiKit.Gold, true));
-        if (entries.Count == 0)
-        {
-            _listBox.AddChild(Paragraph("No active quests. Press H on a targeted NPC to talk, then accept a task.", 20, UiKit.Muted, false));
-        }
-        else
-        {
-            foreach (QuestEntry entry in entries)
-            {
-                bool selected = string.Equals(entry.Def.Id, _selectedQuestId, StringComparison.OrdinalIgnoreCase);
-                string suffix = entry.ReadyToTurnIn ? "  [READY]" : "";
-                string giver = NpcName(entry.Def.GiverNpcId);
-                Button button = MakeListButton($"{entry.Def.Title}{suffix}", selected, entry.ReadyToTurnIn,
-                    $"{entry.Def.Title} - {giver}");
-                string questId = entry.Def.Id;
-                button.Pressed += () =>
-                {
-                    _selectedQuestId = questId;
-                    Refresh();
-                };
-                _listBox.AddChild(button);
-                _listBox.AddChild(Paragraph($"   {giver}", 17, UiKit.Muted, false));
-            }
-        }
-
-        _listBox.AddChild(new Control { CustomMinimumSize = new Vector2(1, 10), MouseFilter = Control.MouseFilterEnum.Ignore });
-        _listBox.AddChild(UiKit.Label($"COMPLETED ({completed.Count})", 20, UiKit.Gold, true));
-        if (completed.Count == 0)
-        {
-            _listBox.AddChild(Paragraph("No completed quests yet.", 18, UiKit.Muted, false));
-        }
-        else
-        {
-            foreach (string questId in completed)
-                _listBox.AddChild(Paragraph($"[x] {QuestTitle(questId)}", 20, UiKit.Muted, false));
-        }
-
-        RefreshDetail(entries);
-    }
-
-    private void RefreshDetail(IReadOnlyList<QuestEntry> entries)
-    {
-        ClearChildren(_detailBox);
-        QuestEntry? selected = null;
-        if (!string.IsNullOrEmpty(_selectedQuestId))
-        {
-            foreach (QuestEntry entry in entries)
-                if (string.Equals(entry.Def.Id, _selectedQuestId, StringComparison.OrdinalIgnoreCase)) { selected = entry; break; }
-        }
-
-        if (selected == null)
-        {
-            _detailBox.AddChild(Paragraph("QUEST DETAILS", 22, UiKit.Gold, true));
-            _detailBox.AddChild(Paragraph(
-                entries.Count == 0
-                    ? "Your journal is empty. Talk to guild masters and townsfolk with H, then accept a task from their dialog options."
-                    : "Select a quest on the left to see its objectives and rewards.",
-                24, UiKit.Text, true));
-            if (_runtime.Quests.CompletedQuestIds.Count > 0)
-            {
-                _detailBox.AddChild(Paragraph(
-                    $"You have completed {_runtime.Quests.CompletedQuestIds.Count} quest(s). See the completed list on the left.",
-                    20, UiKit.Muted, false));
-            }
-            return;
-        }
-
-        QuestDef quest = selected.Def;
-        _detailBox.AddChild(Paragraph(quest.Title, 36, UiKit.Gold, true));
-
-        Color statusColor = selected.ReadyToTurnIn ? UiKit.Good : UiKit.Muted;
-        string status = selected.ReadyToTurnIn ? "READY TO TURN IN - return to the quest giver" : "IN PROGRESS";
-        _detailBox.AddChild(Paragraph(status, 21, statusColor, true));
-
-        _detailBox.AddChild(Paragraph($"Giver: {NpcName(quest.GiverNpcId)}", 22, UiKit.Text, true));
-        if (!string.IsNullOrWhiteSpace(quest.Summary))
-            _detailBox.AddChild(Paragraph(quest.Summary, 23, UiKit.Text, true));
-
-        _detailBox.AddChild(new Control { CustomMinimumSize = new Vector2(1, 6), MouseFilter = Control.MouseFilterEnum.Ignore });
-        _detailBox.AddChild(Paragraph("OBJECTIVES", 22, UiKit.Gold, true));
-        for (int i = 0; i < selected.Steps.Count; i++)
-        {
-            QuestStepState step = selected.Steps[i];
-            int needed = Math.Max(1, step.Def.Count);
-            string mark = step.Done ? "[x]" : "[ ]";
-            string description = StepDescription(step.Def);
-            string progress = needed > 1 ? $"  ({step.Current}/{needed})" : (step.Done ? "  (done)" : "  (0/1)");
-            _detailBox.AddChild(Paragraph($"{mark} {description}{progress}", 23, step.Done ? UiKit.Good : UiKit.Text, true));
-        }
-        if (selected.Steps.Count == 0)
-            _detailBox.AddChild(Paragraph("No objectives listed.", 21, UiKit.Muted, false));
-
-        _detailBox.AddChild(new Control { CustomMinimumSize = new Vector2(1, 6), MouseFilter = Control.MouseFilterEnum.Ignore });
-        _detailBox.AddChild(Paragraph("REWARDS", 22, UiKit.Gold, true));
-        _detailBox.AddChild(Paragraph($"{quest.XpReward} experience", 23, UiKit.Text, true));
-        if (quest.CoinRewardCopper > 0)
-            _detailBox.AddChild(Paragraph(FormatCopper(quest.CoinRewardCopper), 23, UiKit.Text, true));
-        if (quest.ItemRewards.Count > 0)
-        {
-            foreach (string itemId in quest.ItemRewards)
-                _detailBox.AddChild(Paragraph($"Item: {ItemName(itemId)}", 23, UiKit.Text, true));
-        }
-        if (quest.XpReward <= 0 && quest.CoinRewardCopper <= 0 && quest.ItemRewards.Count == 0)
-            _detailBox.AddChild(Paragraph("None", 21, UiKit.Muted, false));
-
-        if (selected.ReadyToTurnIn)
-        {
-            _detailBox.AddChild(new Control { CustomMinimumSize = new Vector2(1, 6), MouseFilter = Control.MouseFilterEnum.Ignore });
-            _detailBox.AddChild(Paragraph($"Return to {NpcName(quest.GiverNpcId)} and press H to turn in this quest.", 21, UiKit.Good, true));
-        }
-    }
-
-    /// <summary>Plain-text dump of the journal for headless tests/logs.</summary>
     public string GetJournalText()
     {
         var sb = new StringBuilder();

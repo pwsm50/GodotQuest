@@ -22,7 +22,7 @@ public static class EqWeaponModels
     /// Direction the blade should point in character model space at rest pose: characters face +X and
     /// stand along +Y, so up with a slight forward/outward lean holds the weapon upright in the hand.
     /// </summary>
-    public static readonly Vector3 DesiredBladeDirection = new Vector3(0.25f, 0.95f, 0.15f).Normalized();
+    public static readonly Vector3 DesiredBladeDirection = new Vector3(0.60f, 0.80f, 0.10f).Normalized();
 
     private static readonly Dictionary<string, string[]> StyleCandidates = new(StringComparer.OrdinalIgnoreCase)
     {
@@ -147,9 +147,8 @@ public static class EqWeaponModels
     }
 
     /// <summary>
-    /// Finds a skeleton bone and attaches the item under a BoneAttachment3D for that bone. The item is
-    /// wrapped in an EqWeaponGrip that keeps the blade along DesiredBladeDirection in character-root
-    /// space while the grip point follows the hand bone.
+    /// Attach directly to the animated socket. The offset uses the idle pose so
+    /// equipping midway through an attack gives the same grip as equipping at rest.
     /// </summary>
     public static BoneAttachment3D? AttachToBone(Node characterRoot, Node3D item, string boneName)
     {
@@ -164,6 +163,11 @@ public static class EqWeaponModels
                     break;
                 }
             }
+            if (idx < 0 && boneName == MainHandBone)
+            {
+                foreach (var hand in new[] { "fi_r", "hand_r", "r_hand", "RightHand" })
+                    if ((idx = skeleton.FindBone(hand)) >= 0) break;
+            }
             if (idx < 0) continue;
             var attachment = new BoneAttachment3D
             {
@@ -173,25 +177,10 @@ public static class EqWeaponModels
             };
             skeleton.AddChild(attachment);
 
-            Vector3 bladeDirection = item.HasMeta("eq_blade_dir") ? (Vector3)item.GetMeta("eq_blade_dir") : Vector3.Right;
-            Basis align = BladeAlignment(bladeDirection, DesiredBladeDirection);
-            if (characterRoot is Node3D root3d)
-            {
-                // The grip follows the hand bone position but keeps the blade fixed in character-root
-                // space (root +X = forward, +Y = up), so every animation and pose holds it the same way.
-                var grip = new EqWeaponGrip
-                {
-                    Name = "GripOrient",
-                    AlignmentRoot = root3d,
-                    LocalAlignment = align,
-                };
-                attachment.AddChild(grip);
-                grip.AddChild(item);
-            }
-            else
-            {
-                attachment.AddChild(item);
-            }
+            var bladeDirection = item.HasMeta("eq_blade_dir") ? (Vector3)item.GetMeta("eq_blade_dir") : Vector3.Up;
+            var align = BladeAlignment(bladeDirection, DesiredBladeDirection);
+            item.Basis = EqWeaponGrip.LocalBasis(characterRoot, skeleton, idx, align) * item.Basis;
+            attachment.AddChild(item);
             return attachment;
         }
         return null;

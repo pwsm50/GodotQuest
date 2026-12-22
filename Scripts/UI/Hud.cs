@@ -127,6 +127,7 @@ public partial class Hud : CanvasLayer
         var box = UiKit.VBox(5);
         var nameRow = UiKit.HBox(8);
         _playerNameLabel = UiKit.Label(_benchmarkMode ? "CAMPVANIA" : "ADVENTURER", 28, UiKit.Gold);
+        _playerNameLabel.AddThemeFontOverride("font", CourtTheme.Serif());
         nameRow.AddChild(_playerNameLabel);
         nameRow.AddChild(UiKit.Spacer());
         _playerLevelLabel = UiKit.Label(_benchmarkMode ? "HUMAN  •  LV 5" : "—", 18, UiKit.Muted);
@@ -134,11 +135,11 @@ public partial class Hud : CanvasLayer
         nameRow.AddChild(_playerLevelLabel);
         box.AddChild(nameRow);
 
-        _hpBar = UiKit.Bar(UiKit.HpRed, 24, 412, out Label hpText, "Health  100 / 100");
+        _hpBar = UiKit.Bar(UiKit.HpRed, 24, 0, out Label hpText, "Health  100 / 100");
         box.AddChild(_hpBar);
-        _manaBar = UiKit.Bar(UiKit.ManaBlue, 20, 412, out Label manaText, "Mana  100 / 100");
+        _manaBar = UiKit.Bar(UiKit.ManaBlue, 20, 0, out Label manaText, "Mana  100 / 100");
         box.AddChild(_manaBar);
-        _endBar = UiKit.Bar(UiKit.StaminaGold, 18, 412, out Label staminaText, "Endurance  100 / 100");
+        _endBar = UiKit.Bar(UiKit.StaminaGold, 18, 0, out Label staminaText, "Endurance  100 / 100");
         box.AddChild(_endBar);
         _hpText = hpText;
         _manaText = manaText;
@@ -146,7 +147,7 @@ public partial class Hud : CanvasLayer
 
         if (!_benchmarkMode)
         {
-            _xpBar = UiKit.Progress(UiKit.Accent, 8, 412);
+            _xpBar = UiKit.Progress(new Color("9d6bd5"), 8, 0);
             box.AddChild(_xpBar);
             var footer = UiKit.HBox(6);
             _xpText = UiKit.Label("XP —", 14, UiKit.Muted, false);
@@ -157,7 +158,8 @@ public partial class Hud : CanvasLayer
             box.AddChild(footer);
         }
 
-        _playerPanel = UiKit.Panel(box);
+        _playerPanel = UiKit.Panel(box, UiKit.PanelStyle(new Color("090810e8"), CourtTheme.Brass, 4, 1, 14));
+        _playerPanel.AddThemeStyleboxOverride("panel", CourtTheme.Heraldry(false));
         _root.AddChild(_playerPanel);
         UiKit.Place(_playerPanel, Control.LayoutPreset.TopLeft, 28, 24, 470, _benchmarkMode ? 194 : 244);
     }
@@ -166,7 +168,7 @@ public partial class Hud : CanvasLayer
     {
         var box = UiKit.VBox(6);
         var titleRow = UiKit.HBox(8);
-        titleRow.AddChild(UiKit.Label("ZONE MAP", 22, UiKit.Gold));
+        titleRow.AddChild(CourtTheme.Heading("Zone Map", 24));
         titleRow.AddChild(UiKit.Spacer());
         var zoneName = UiKit.Label(_meta.ZoneName, 18, UiKit.Muted);
         zoneName.VerticalAlignment = VerticalAlignment.Center;
@@ -181,19 +183,26 @@ public partial class Hud : CanvasLayer
         footer.HorizontalAlignment = HorizontalAlignment.Center;
         box.AddChild(footer);
 
-        _minimapPanel = UiKit.Panel(box);
+        _minimapPanel = UiKit.Panel(box, UiKit.PanelStyle(new Color("090810e8"), CourtTheme.Brass, 4, 1, 14));
         _root.AddChild(_minimapPanel);
+        var trim = new Control { MouseFilter = Control.MouseFilterEnum.Ignore };
+        _minimapPanel.AddChild(trim);
+        var border = new Control { MouseFilter = Control.MouseFilterEnum.Ignore };
+        trim.AddChild(border);
+        UiKit.Place(border,Control.LayoutPreset.FullRect,-14,-14,14,14);
+        CourtTheme.Frame(border);
         UiKit.Place(_minimapPanel, Control.LayoutPreset.TopRight, -528, 24, -28, 620);
     }
 
     private void BuildPerformanceStrip()
     {
         _perfLabel = UiKit.Label("FPS —  •  mobs —  •  draws —", 22, UiKit.Text);
+        _perfLabel.AddThemeFontSizeOverride("font_size", 16);
         _perfLabel.HorizontalAlignment = HorizontalAlignment.Center;
         _perfLabel.VerticalAlignment = VerticalAlignment.Center;
-        _perfPanel = UiKit.Panel(_perfLabel, UiKit.PanelStyle(UiKit.PanelBg, UiKit.PanelBorder, 22, 1, 8));
+        _perfPanel = UiKit.Panel(_perfLabel, UiKit.PanelStyle(new Color("080711b0"), CourtTheme.Brass, 3, 1, 6));
         _root.AddChild(_perfPanel);
-        UiKit.Place(_perfPanel, Control.LayoutPreset.CenterTop, -640, 24, 640, 82);
+        UiKit.Place(_perfPanel, Control.LayoutPreset.CenterTop, -82, 16, 82, 54);
         _perfPanel.Visible = !_benchmarkMode;
     }
 
@@ -249,7 +258,8 @@ public partial class Hud : CanvasLayer
 
     private void BuildTargetFrame()
     {
-        var box = UiKit.VBox(4);
+        var box = UiKit.VBox(6);
+        box.Alignment = BoxContainer.AlignmentMode.Center;
         var top = UiKit.HBox(8);
         _targetTopLabel = UiKit.Label("TARGET", 17, UiKit.Muted, false);
         top.AddChild(_targetTopLabel);
@@ -264,15 +274,15 @@ public partial class Hud : CanvasLayer
             ProgressBar bar = UiKit.Bar(UiKit.TargetRed, 24, 428, out Label targetText, "Health  100 / 100");
             box.AddChild(bar);
             _ = targetText;
-            _targetPanel = UiKit.Panel(box);
+            _targetPanel = UiKit.Panel(box, UiKit.PanelStyle(new Color("090810e8"), CourtTheme.Brass, 4, 1, 14));
             _root.AddChild(_targetPanel);
             UiKit.Place(_targetPanel, Control.LayoutPreset.BottomRight, -486, -150, -28, -28);
             return;
         }
 
-        _targetNameLabel = UiKit.Label("No target", 24, UiKit.Muted, false);
+        _targetNameLabel = CourtTheme.Heading("No target", 24);
         box.AddChild(_targetNameLabel);
-        _targetHpBar = UiKit.Bar(UiKit.TargetRed, 22, 428, out Label hpText, "Health  100 / 100");
+        _targetHpBar = UiKit.Bar(UiKit.TargetRed, 24, 0, out Label hpText, "Health  100 / 100");
         _targetHpBar.Visible = false;
         box.AddChild(_targetHpBar);
         _targetHpText = hpText;
@@ -282,19 +292,20 @@ public partial class Hud : CanvasLayer
         _targetHintLabel.Visible = _benchmarkMode;
         box.AddChild(_targetHintLabel);
 
-        _targetPanel = UiKit.Panel(box);
+        _targetPanel = UiKit.Panel(box, UiKit.PanelStyle(new Color("090810e8"), CourtTheme.Brass, 4, 1, 14));
+        _targetPanel.AddThemeStyleboxOverride("panel", CourtTheme.Heraldry(true));
         _root.AddChild(_targetPanel);
         UiKit.Place(_targetPanel, Control.LayoutPreset.BottomRight, -486, -176, -28, -28);
     }
 
     private void BuildToast()
     {
-        _toastLabel = UiKit.Label("", 20, UiKit.Text);
+        _toastLabel = CourtTheme.Heading("", 21);
         _toastLabel.HorizontalAlignment = HorizontalAlignment.Center;
         _toastLabel.AutowrapMode = TextServer.AutowrapMode.WordSmart;
-        _toastPanel = UiKit.Panel(_toastLabel, UiKit.PanelStyle(UiKit.PanelSolid, UiKit.PanelBorder, 10, 1, 10));
+        _toastPanel = UiKit.Panel(_toastLabel, UiKit.PanelStyle(new Color("110d1be8"), CourtTheme.Brass, 2, 1, 10));
         _root.AddChild(_toastPanel);
-        UiKit.Place(_toastPanel, Control.LayoutPreset.BottomRight, -1400, -246, -520, -188);
+        UiKit.Place(_toastPanel, Control.LayoutPreset.CenterBottom, -555, -326, 555, -232);
         _toastPanel.Visible = false;
         _toastPanel.MouseFilter = Control.MouseFilterEnum.Ignore;
     }
@@ -302,23 +313,18 @@ public partial class Hud : CanvasLayer
     private void BuildWorldMapOverlay()
     {
         _worldMapOverlay = new Control { Name = "WorldMapOverlay", Visible = false, MouseFilter = Control.MouseFilterEnum.Ignore };
-        _root.AddChild(_worldMapOverlay);
+        var mapLayer = new CanvasLayer { Layer=18 };
+        AddChild(mapLayer);
+        mapLayer.AddChild(_worldMapOverlay);
         _worldMapOverlay.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
-
-        var dim = new ColorRect { Color = new Color(0.01f, 0.015f, 0.022f, 0.82f), MouseFilter = Control.MouseFilterEnum.Ignore };
-        _worldMapOverlay.AddChild(dim);
-        dim.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
-
-        var center = new CenterContainer { MouseFilter = Control.MouseFilterEnum.Ignore };
-        _worldMapOverlay.AddChild(center);
-        center.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
 
         var card = new PanelContainer { CustomMinimumSize = new Vector2(2160, 1140) };
         card.AddThemeStyleboxOverride("panel", UiKit.PanelStyle(UiKit.PanelSolid, UiKit.Gold, 14, 2, 22));
-        center.AddChild(card);
+        Folio.At(_worldMapOverlay,card,0,0,2160,1140);
 
         var box = UiKit.VBox(8);
         card.AddChild(box);
+        _ = new FloatingPanel(_worldMapOverlay,card,"map",.56f,new(.5f,.4f));
         var titleRow = UiKit.HBox(8);
         titleRow.AddChild(UiKit.Label($"WORLD MAP  —  {_meta.ZoneName}", 36, UiKit.Gold));
         titleRow.AddChild(UiKit.Spacer());
@@ -352,6 +358,14 @@ public partial class Hud : CanvasLayer
         return list;
     }
 
+    internal void EnableWindowHandles()
+    {
+        FloatingPanel.AttachHud(_playerPanel,"player",.88f);
+        FloatingPanel.AttachHud(_targetPanel,"target",.88f);
+        FloatingPanel.AttachHud(_minimapPanel,"minimap",.76f);
+        FloatingPanel.AttachHud(_perfPanel,"fps",.87f);
+    }
+
     public void SetMobManager(MobManager mobManager)
     {
         Func<int, bool> nearCheck = mobManager.IsMobNear;
@@ -377,8 +391,8 @@ public partial class Hud : CanvasLayer
     {
         _character = character;
         if (character == null || _benchmarkMode) return;
-        _playerNameLabel.Text = character.Name.ToUpperInvariant();
-        _playerLevelLabel.Text = $"{character.RaceName.ToUpperInvariant()}  •  {character.ClassName.ToUpperInvariant()}  •  LV {character.Level}";
+        _playerNameLabel.Text = character.Name;
+        _playerLevelLabel.Text = $"{character.RaceName}  •  {character.ClassName}  •  LV {character.Level}";
         RefreshVitals();
     }
 
@@ -430,8 +444,8 @@ public partial class Hud : CanvasLayer
                 : $"XP  {c.ExperienceIntoLevel:N0} / {c.ExperienceSpanForLevel:N0}  ({c.Level})";
         }
         if (_coinLabel != null) _coinLabel.Text = FormatCoins(_coinsCopper);
-        _playerNameLabel.Text = c.Name.ToUpperInvariant();
-        _playerLevelLabel.Text = $"{c.RaceName.ToUpperInvariant()}  •  {c.ClassName.ToUpperInvariant()}  •  LV {c.Level}";
+        _playerNameLabel.Text = c.Name;
+        _playerLevelLabel.Text = $"{c.RaceName}  •  {c.ClassName}  •  LV {c.Level}";
     }
 
     public static string FormatCoins(int copper)
@@ -466,7 +480,7 @@ public partial class Hud : CanvasLayer
         _targetTopLabel.Text = isNpc ? "TARGET  •  NPC" : "TARGET  •  MOB";
         _targetLevelLabel.Text = $"LV {level}";
         _targetNameLabel.Text = name;
-        _targetNameLabel.AddThemeColorOverride("font_color", attackable ? UiKit.TargetRed : UiKit.Good);
+        _targetNameLabel.AddThemeColorOverride("font_color", attackable ? new Color("ffa683") : UiKit.Good);
         _targetHpBar.Visible = true;
         _targetHpBar.MaxValue = Math.Max(1, maxHp);
         _targetHpBar.Value = Math.Clamp(hp, 0, maxHp);
@@ -515,7 +529,7 @@ public partial class Hud : CanvasLayer
         if (now - _lastTextUpdate >= 0.2)
         {
             _lastTextUpdate = now;
-            _perfLabel.Text = $"FPS {_fps:0}  •  mobs {_nearCount + _farCount} (near {_nearCount} / far {_farCount})  •  draws {_drawCalls}  •  prims {_primitives / 1000.0:0.0}K";
+            _perfLabel.Text = !_benchmarkMode ? $"FPS  {_fps:0}" : $"FPS {_fps:0}  •  mobs {_nearCount + _farCount} (near {_nearCount} / far {_farCount})  •  draws {_drawCalls}  •  prims {_primitives / 1000.0:0.0}K";
         }
         if (now - _lastMapUpdate >= 0.1)
         {

@@ -20,12 +20,7 @@ public partial class CharacterDollView : SubViewportContainer
 {
     private const float AutoRotateSpeed = 0.28f;
 
-    private sealed class SurfaceSlot
-    {
-        public MeshInstance3D Mesh = null!;
-        public int Surface;
-        public Material? Original;
-    }
+    private readonly ArmorTextures _armor = new();
 
     private sealed class MannequinPart
     {
@@ -37,14 +32,12 @@ public partial class CharacterDollView : SubViewportContainer
     private readonly SubViewport _viewport = new();
     private readonly Node3D _pivot = new();
     private readonly Camera3D _camera = new();
-    private readonly List<SurfaceSlot> _surfaces = new();
     private readonly List<MannequinPart> _parts = new();
 
     private Node3D? _raceHolder;
     private Node3D? _weaponNode;
     private Aabb _raceBounds;
     private float _raceScale = 1f;
-    private Skeleton3D? _raceSkeleton;
     private string _loadedKey = "";
     private float _heightMeters = 1.8f;
     private CharacterState? _character;
@@ -72,8 +65,8 @@ public partial class CharacterDollView : SubViewportContainer
         _viewport.Name = "DollViewport";
         _viewport.Size = new Vector2I(620, 820);
         _viewport.OwnWorld3D = true;
-        _viewport.TransparentBg = false;
-        _viewport.RenderTargetUpdateMode = SubViewport.UpdateMode.Always;
+        _viewport.TransparentBg = true;
+        _viewport.RenderTargetUpdateMode = SubViewport.UpdateMode.WhenVisible;
         _viewport.GuiDisableInput = true;
         AddChild(_viewport);
 
@@ -82,8 +75,8 @@ public partial class CharacterDollView : SubViewportContainer
             BackgroundMode = Godot.Environment.BGMode.Color,
             BackgroundColor = new Color(0.025f, 0.033f, 0.052f, 1f),
             AmbientLightSource = Godot.Environment.AmbientSource.Color,
-            AmbientLightColor = new Color(0.58f, 0.62f, 0.72f),
-            AmbientLightEnergy = 0.85f,
+            AmbientLightColor = new Color(0.83f, 0.89f, 1f),
+            AmbientLightEnergy = 1.05f,
             TonemapMode = Godot.Environment.ToneMapper.Filmic,
             TonemapExposure = 1.08f,
             ReflectedLightSource = Godot.Environment.ReflectionSource.Disabled,
@@ -95,9 +88,9 @@ public partial class CharacterDollView : SubViewportContainer
         {
             Name = "DollKeyLight",
             LightColor = new Color(1.0f, 0.94f, 0.84f),
-            LightEnergy = 1.55f,
+            LightEnergy = 1.32f,
             RotationDegrees = new Vector3(-32f, -30f, 0f),
-            ShadowEnabled = true,
+            ShadowEnabled = false,
         };
         _viewport.AddChild(keyLight);
 
@@ -153,11 +146,10 @@ public partial class CharacterDollView : SubViewportContainer
             _pivot.RemoveChild(child);
             child.QueueFree();
         }
-        _surfaces.Clear();
+
         _parts.Clear();
         _raceHolder = null;
         _weaponNode = null;
-        _raceSkeleton = null;
         _raceScale = 1f;
         _raceBounds = new Aabb();
         TintedSurfaceCount = 0;
@@ -204,20 +196,7 @@ public partial class CharacterDollView : SubViewportContainer
             _raceHolder = holder;
             _raceBounds = bounds.Value;
             _raceScale = scale;
-            _raceSkeleton = NearMobTemplate.FindFirst<Skeleton3D>(scene);
             LoadedSource = info.ModelPath;
-
-            foreach (MeshInstance3D mi in FindAll<MeshInstance3D>(scene))
-            {
-                if (mi.Mesh == null) continue;
-                int count = mi.Mesh.GetSurfaceCount();
-                for (int s = 0; s < count; s++)
-                {
-                    Material? original = null;
-                    try { original = mi.GetActiveMaterial(s); } catch { /* keep null */ }
-                    _surfaces.Add(new SurfaceSlot { Mesh = mi, Surface = s, Original = original });
-                }
-            }
 
             foreach (AnimationPlayer player in FindAll<AnimationPlayer>(scene))
             {
@@ -370,7 +349,7 @@ public partial class CharacterDollView : SubViewportContainer
         };
     }
 
-    /// <summary>Re-applies armor tint and weapon visuals after equipment or level changes.</summary>
+    /// <summary>Re-applies armor textures and weapon visuals after equipment or level changes.</summary>
     public void UpdateAppearance()
     {
         CharacterState? character = _character;
@@ -384,38 +363,11 @@ public partial class CharacterDollView : SubViewportContainer
         string appearanceSignature = signatureBuilder.ToString();
         if (appearanceSignature == _appearanceSignature) return;
         _appearanceSignature = appearanceSignature;
-        bool hasChest = look.Armor.ContainsKey(EquipSlot.Chest);
         Color chestTint = ParseColor(look.BaseTint, new Color(0.72f, 0.66f, 0.58f));
         TintedSurfaceCount = 0;
 
-        if (_raceHolder != null)
-        {
-            foreach (SurfaceSlot slot in _surfaces)
-            {
-                if (!hasChest)
-                {
-                    if (slot.Original != null) slot.Mesh.SetSurfaceOverrideMaterial(slot.Surface, slot.Original);
-                    continue;
-                }
-                Material? replacement = null;
-                if (slot.Original is BaseMaterial3D baseMat)
-                {
-                    BaseMaterial3D dup = (BaseMaterial3D)baseMat.Duplicate();
-                    Color original = baseMat.AlbedoColor;
-                    dup.AlbedoColor = new Color(chestTint.R, chestTint.G, chestTint.B, original.A == 0f ? 1f : original.A);
-                    replacement = dup;
-                }
-                else if (slot.Original == null)
-                {
-                    replacement = new StandardMaterial3D { AlbedoColor = chestTint, Roughness = 0.72f };
-                }
-                if (replacement != null)
-                {
-                    slot.Mesh.SetSurfaceOverrideMaterial(slot.Surface, replacement);
-                    TintedSurfaceCount++;
-                }
-            }
-        }
+        if (_raceHolder != null) _armor.Apply(_raceHolder, character);
+        TintedSurfaceCount = _armor.Count;
 
         if (_raceHolder == null)
         {
@@ -565,7 +517,10 @@ public partial class CharacterDollView : SubViewportContainer
                 _raceBounds.Position.Z + _raceBounds.Size.Z * 0.5f + _raceBounds.Size.Z * 0.22f),
             Rotation = new Vector3(0f, 0f, -0.25f),
         };
-        _raceHolder.AddChild(node);
+        if (EqWeaponModels.AttachToBone(_raceHolder, node, EqWeaponModels.MainHandBone) != null)
+            node.Position = Vector3.Zero;
+        else
+            _raceHolder.AddChild(node);
         _weaponNode = node;
         Color tint = ParseColor(visual.TintHex, new Color(0.75f, 0.77f, 0.80f));
         var metal = new StandardMaterial3D { AlbedoColor = tint, Metallic = 0.7f, Roughness = 0.35f };
@@ -608,21 +563,33 @@ public partial class CharacterDollView : SubViewportContainer
         parent.AddChild(mesh);
     }
 
+    private float _zoom=1;
+    public void AdjustZoom(float factor)
+    {
+        _zoom=factor==0 ? 1 : Math.Clamp(_zoom*factor,.8f,4.4f);
+        FrameCamera(_heightMeters);
+    }
     private void FrameCamera(float height)
     {
-        Vector3 target = new(0f, height * 0.50f, 0f);
-        Vector3 pos = new(0f, height * 0.56f, height * 2.62f);
+        Vector3 target = new(0f, height * Mathf.Clamp(1.05f-.55f/_zoom,.5f,.916f), 0f);
+        Vector3 pos = new(0f, target.Y, height * 2.18f/_zoom);
         _camera.LookAtFromPosition(pos, target, Vector3.Up);
     }
 
     public override void _Process(double delta)
     {
-        if (_dragging || !_autoRotate) return;
+        if (!IsVisibleInTree() || _dragging || !_autoRotate) return;
         _pivot.RotateY(AutoRotateSpeed * (float)delta);
     }
 
     public override void _GuiInput(InputEvent @event)
     {
+        if (@event is InputEventMouseButton {Pressed:true} wheel && wheel.ButtonIndex is MouseButton.WheelUp or MouseButton.WheelDown)
+        {
+            AdjustZoom(wheel.ButtonIndex==MouseButton.WheelUp?1.2f:1/1.2f);
+            AcceptEvent();
+            return;
+        }
         if (@event is InputEventMouseButton button && button.ButtonIndex == MouseButton.Left)
         {
             _dragging = button.Pressed;

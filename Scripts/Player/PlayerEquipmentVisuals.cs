@@ -6,8 +6,7 @@ using Godot;
 namespace CampCheck.Player;
 
 /// <summary>
-/// Applies equipped-item appearance to the player avatar: chest armor texture tint modulates the
-/// character materials, and the main-hand weapon loads the real EQ gequip model from manifest.equipment
+/// Applies equipped-item appearance to the player avatar: mapped textures replace specific body materials, and the main-hand weapon loads the real EQ gequip model from manifest.equipment
 /// and attaches it to the skeleton's r_point hand bone (with a hand-attached procedural fallback when
 /// the local asset is missing). No EQ assets are bundled; they are read from the local asset folder.
 /// </summary>
@@ -17,7 +16,9 @@ public sealed class PlayerEquipmentVisuals
     private readonly string? _assetsRoot;
     private Node3D? _weaponRoot;
     private Node? _weaponAttach;
-    private readonly Dictionary<MeshInstance3D, Material?[]> _originalMaterials = new();
+    private readonly ArmorTextures _armor = new();
+    public int MissingArmorTextures => _armor.Missing;
+    public int ArmorTextureCount => _armor.Count;
     private string _armorTintHex = "#FFFFFF";
     private string _armorTextureKey = "skin";
     private string _weaponKey = "unarmed";
@@ -65,41 +66,7 @@ public sealed class PlayerEquipmentVisuals
         ArmorVisualDef visual = EquipmentVisualResolver.ResolveArmorVisual(EquipSlot.Chest, chest);
         _armorTintHex = visual.TintHex;
         _armorTextureKey = visual.TextureKey;
-        Color tint = ParseColor(visual.TintHex, Colors.White);
-        bool apply = chest != null;
-
-        foreach (MeshInstance3D mesh in NearMobTemplate.FindAll<MeshInstance3D>(_player.ModelRoot))
-        {
-            if (mesh.Mesh == null) continue;
-            int surfaceCount = mesh.Mesh.GetSurfaceCount();
-            if (!_originalMaterials.TryGetValue(mesh, out Material?[]? originals))
-            {
-                originals = new Material?[surfaceCount];
-                for (int s = 0; s < surfaceCount; s++)
-                    originals[s] = mesh.GetSurfaceOverrideMaterial(s) ?? mesh.Mesh.SurfaceGetMaterial(s);
-                _originalMaterials[mesh] = originals;
-            }
-            for (int s = 0; s < surfaceCount; s++)
-            {
-                Material? original = s < originals.Length ? originals[s] : null;
-                if (!apply)
-                {
-                    mesh.SetSurfaceOverrideMaterial(s, null);
-                    continue;
-                }
-                if (original == null) continue;
-                if (original is BaseMaterial3D baseMat)
-                {
-                    var dup = baseMat.Duplicate() as BaseMaterial3D ?? new StandardMaterial3D();
-                    // Keep the model's original albedo (skin and armor textures). The old dark leather
-                    // tint multiplied the whole body and made the player look like he stood in the dark.
-                    dup.Metallic = 0f;
-                    dup.Roughness = 0.95f;
-                    dup.MetallicSpecular = 0.08f;
-                    mesh.SetSurfaceOverrideMaterial(s, dup);
-                }
-            }
-        }
+        _armor.Apply(_player.ModelRoot, character);
     }
 
     private static StandardMaterial3D Mat(Color color, float metallic = 0.35f, float roughness = 0.55f)

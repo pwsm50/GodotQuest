@@ -1,3 +1,6 @@
+using static CampCheck.UI.Folio;
+using CampCheck.Game;
+using CampCheck.Game.Content;
 using CampCheck.Game.Characters;
 using Godot;
 
@@ -21,7 +24,7 @@ public partial class MainMenuScreen : CanvasLayer
     private readonly Dictionary<StatId, StatRowWidgets> _statRows = new();
     private readonly Dictionary<GenderId, Button> _genderButtons = new();
     private readonly List<Button> _faceButtons = new();
-    private readonly ButtonGroup _genderGroup = new();
+
 
     private CharacterDraft _draft;
     private bool _syncing;
@@ -33,9 +36,7 @@ public partial class MainMenuScreen : CanvasLayer
     private MenuCharacterDollView _doll = null!;
 
     private LineEdit _nameEdit = null!;
-    private Button _randomNameButton = null!;
-    private OptionButton _raceOption = null!;
-    private OptionButton _classOption = null!;
+
     private OptionButton _deityOption = null!;
     private Label _raceDesc = null!;
     private Label _classDesc = null!;
@@ -52,11 +53,12 @@ public partial class MainMenuScreen : CanvasLayer
     private Label _homeGuildLabel = null!;
     private Label _homeZoneLabel = null!;
     private Label _startSummary = null!;
+    private Label _alignment = null!;
 
     private sealed class StatRowWidgets
     {
-        public PanelContainer Row = null!;
-        public Label BaseLabel = null!;
+        public Control Row = null!;
+
         public Label BonusLabel = null!;
         public Label TotalLabel = null!;
         public Button Minus = null!;
@@ -67,15 +69,19 @@ public partial class MainMenuScreen : CanvasLayer
     public bool IsCreating { get; private set; }
     public MenuCharacterDollView DollView => _doll;
 
-    public MainMenuScreen(string? assetsRoot = null)
+    private readonly IReadOnlyList<CharacterSave> _saves;
+    public CharacterSave? SelectedSave { get; private set; }
+
+    public MainMenuScreen(string? assetsRoot = null, IReadOnlyList<CharacterSave>? saves = null)
     {
+        _saves = saves ?? Array.Empty<CharacterSave>();
         _assetsRoot = assetsRoot;
         Layer = 60;
         Name = "MainMenu";
         _draft = CharacterCreationRules.CreateDefault();
         BuildUi();
         SanitizeDraft();
-        RebuildRaceOption();
+
         RebuildClassChoices();
         RebuildDeityChoices();
         RebuildFaceButtons();
@@ -98,6 +104,7 @@ public partial class MainMenuScreen : CanvasLayer
         IsCreating = true;
         _titlePage.Visible = false;
         _creationPage.Visible = true;
+        _doll.AdjustZoom(1 / _doll.Zoom);
         RefreshAll();
         _dollDirty = true;
         RefreshDoll(force: true);
@@ -157,6 +164,12 @@ public partial class MainMenuScreen : CanvasLayer
         IReadOnlyList<string> errors = CharacterCreationRules.Validate(_draft);
         RefreshErrors();
         if (errors.Count > 0) return false;
+        if (_saves.Any(c => c.Draft.Name.Equals(_draft.Name, StringComparison.OrdinalIgnoreCase)))
+        {
+            _errorLabel.Text = "That name is already in use. Choose a different name or return to character select.";
+            _errorLabel.AddThemeColorOverride("font_color", MenuStyles.Red);
+            return false;
+        }
         CharacterConfirmed?.Invoke(_draft.Clone());
         return true;
     }
@@ -191,455 +204,183 @@ public partial class MainMenuScreen : CanvasLayer
         BuildCreationPage();
     }
 
+    private static readonly string[] ClassIcons = ["sword", "cross", "shield", "bow", "Face", "leaf", "Hands", "note", "sword", "book", "moon", "star", "Finger", "eye"];
     private void BuildTitlePage()
     {
-        _titlePage = new Control { Name = "TitlePage", MouseFilter = Control.MouseFilterEnum.Pass };
-        _root.AddChild(_titlePage);
-        _titlePage.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
+        if (_saves.Count == 0)
+        {
+            _titlePage = At(_root, new Control { Name = "Welcome" }, 0, 0, 900, 470);
+            void CenterWelcome()
+            {
+                _titlePage.Scale = Vector2.One * Math.Min(1, Math.Min(_root.Size.X / 960, _root.Size.Y / 520));
+                _titlePage.Position = (_root.Size - _titlePage.Size * _titlePage.Scale) / 2;
+            }
+            _root.Resized += CenterWelcome;
+            CenterWelcome();
+            At(_titlePage, CourtTheme.Seal(), 200, 0, 500, 160);
+            Txt(_titlePage, "CAMP CHECK", 0, 168, 900, 92, 64, Gold, true, Center, space: 10);
+            Rule(_titlePage, 155, 300, 590);
+            Btn(_titlePage, "Create Character", 230, 362, 440, 82, ShowCreation, true, 30);
+            return;
+        }
 
-        var glow = new ColorRect { Color = new Color(0.10f, 0.07f, 0.035f, 0.32f), MouseFilter = Control.MouseFilterEnum.Ignore };
-        _titlePage.AddChild(glow);
-        glow.SetAnchorsPreset(Control.LayoutPreset.Center);
-        glow.OffsetLeft = -900f;
-        glow.OffsetTop = -420f;
-        glow.OffsetRight = 900f;
-        glow.OffsetBottom = 420f;
-
-        var center = new CenterContainer { MouseFilter = Control.MouseFilterEnum.Pass };
-        _titlePage.AddChild(center);
-        center.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
-
-        var box = MakeVBox(12);
-        box.CustomMinimumSize = new Vector2(1000, 0);
-        box.SizeFlagsHorizontal = Control.SizeFlags.ShrinkCenter;
-        center.AddChild(box);
-
-        var overline = MenuStyles.Label("AN EVERQUEST-INSPIRED JOURNEY", 24, MenuStyles.Gold, false, true);
-        overline.HorizontalAlignment = HorizontalAlignment.Center;
-        box.AddChild(overline);
-
-        var title = MenuStyles.Label("CAMP CHECK", 124, MenuStyles.Gold, false, true);
-        title.HorizontalAlignment = HorizontalAlignment.Center;
-        box.AddChild(title);
-
-        var divider = MenuStyles.Divider();
-        box.AddChild(divider);
-
-        var subtitle = MenuStyles.Label("Classic Norrath, rebuilt in Godot", 34, MenuStyles.Parchment, false, true);
-        subtitle.HorizontalAlignment = HorizontalAlignment.Center;
-        box.AddChild(subtitle);
-
-        var blurb = MenuStyles.Label(
-            "Choose one of the twelve classic races and fourteen classes. Shape your attributes, swear to a deity, and begin in your home city at your class guild hall.",
-            23, MenuStyles.Dim, true, false);
-        blurb.HorizontalAlignment = HorizontalAlignment.Center;
-        blurb.CustomMinimumSize = new Vector2(980, 0);
-        box.AddChild(blurb);
-
-        box.AddChild(new Control { CustomMinimumSize = new Vector2(1, 38) });
-
-        var create = MakeButton("Create Character", primary: true, fontSize: 28, minHeight: 66);
-        create.CustomMinimumSize = new Vector2(520, 66);
-        create.SizeFlagsHorizontal = Control.SizeFlags.ShrinkCenter;
-        create.Pressed += ShowCreation;
-        box.AddChild(create);
-
-        var quit = MakeButton("Quit", primary: false, fontSize: 24, minHeight: 54);
-        quit.CustomMinimumSize = new Vector2(520, 54);
-        quit.SizeFlagsHorizontal = Control.SizeFlags.ShrinkCenter;
-        quit.Pressed += () => QuitRequested?.Invoke();
-        box.AddChild(quit);
-
-        box.AddChild(new Control { CustomMinimumSize = new Vector2(1, 26) });
-
-        var footer = MenuStyles.Label("12 races  ·  14 classes  ·  classic deities  ·  20 attribute points", 20, MenuStyles.Dim, false, false);
-        footer.HorizontalAlignment = HorizontalAlignment.Center;
-        box.AddChild(footer);
+        int selected = 0;
+        var page = _titlePage = Window(_root, 1880, 1310, "CHARACTER SELECT", "Camp Check", "person",
+            () => QuitRequested?.Invoke(), out var badge, out _, "Drag to rotate    •    Scroll to zoom", "Camp Check");
+        badge.Text = _saves.Count == 1 ? "1 character" : $"{_saves.Count} characters";
+        Box(page, 44, 202, 770, 994);
+        Box(page, 105, 352, 648, 648, "10161d", "2c2822", 324);
+        var doll = At(page, new CharacterDollView { CustomMinimumSize=Vector2.Zero }, 64, 220, 730, 826);
+        doll.SetAutoRotate(false);
+        var name = Txt(page, "", 64, 1042, 730, 68, 42, Gold, true, Center);
+        var details = Txt(page, "", 64, 1114, 730, 50, 26, "c9c0af", align: Center);
+        Box(page, 850, 202, 986, 858);
+        Section(page, "YOUR CHARACTERS", 886, 232, 912);
+        Scroll(page, 874, 296, 938, 740, out var list, 12);
+        var rows = new List<Button>();
+        void SelectSave(int index)
+        {
+            selected = index;
+            var save = _saves[index];
+            var actor = new CharacterState(save.Draft.Clone());
+            actor.RestoreSave(save);
+            doll.SetCharacter(actor, _assetsRoot);
+            doll.AdjustZoom(0);
+            name.Text = actor.Name;
+            details.Text = $"Level {save.Level}    ·    {actor.RaceName} {actor.ClassName}";
+            for (int i = 0; i < rows.Count; ++i)
+                rows[i].AddThemeStyleboxOverride("normal", i == index ? Highlight() : Style("12141b", "201e1b"));
+        }
+        foreach (var save in _saves)
+        {
+            int index = rows.Count;
+            var row = Row(list, 134, () => SelectSave(index));
+            row.Name = $"Character{index}";
+            rows.Add(row);
+            var draft = save.Draft;
+            var cls = ClassicCharacterData.GetClass(draft.Class);
+            var race = ClassicCharacterData.GetRace(draft.Race);
+            var zone = ClassicZoneContentDatabase.ZoneDisplayName(save.Zone);
+            int icon = Array.IndexOf(Enum.GetValues<ClassId>(), draft.Class);
+            Icon(row, ClassIcons[icon], 24, 21, 92, draft.Class == ClassId.Bard ? 4 : 1 + icon % 7);
+            Txt(row, draft.Name, 142, 12, 568, 58, 34, Gold, true);
+            Txt(row, $"{race.Name} {cls.Name}    ·    {zone}", 142, 72, 740, 43, 23, "b3a997");
+            Box(row, 750, 24, 140, 50, "24221f", "614f32", 14);
+            Txt(row, $"Level {save.Level}", 750, 24, 140, 50, 22, Gold, align: Center);
+        }
+        SelectSave(0);
+        Btn(page, "Quit", 850, 1104, 156, 92, () => QuitRequested?.Invoke(), size: 26);
+        Btn(page, "Create Character", 1026, 1104, 368, 92, ShowCreation, size: 26);
+        Btn(page, "Enter World", 1414, 1104, 422, 92, () =>
+        {
+            SelectedSave = _saves[selected];
+            CharacterConfirmed?.Invoke(SelectedSave.Draft.Clone());
+        }, true, 30).Name = "EnterWorld";
     }
 
+    private readonly Dictionary<RaceId, Button> _raceRows = new();
+    private readonly Dictionary<ClassId, Button> _classRows = new();
+    private Label _classCount = null!, _suggested = null!, _nameCount = null!;
     private void BuildCreationPage()
     {
-        _creationPage = new Control { Name = "CreationPage", MouseFilter = Control.MouseFilterEnum.Pass, Visible = false };
-        _root.AddChild(_creationPage);
-        _creationPage.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
-
-        var margin = new MarginContainer { MouseFilter = Control.MouseFilterEnum.Pass };
-        margin.AddThemeConstantOverride("margin_left", 28);
-        margin.AddThemeConstantOverride("margin_top", 24);
-        margin.AddThemeConstantOverride("margin_right", 28);
-        margin.AddThemeConstantOverride("margin_bottom", 24);
-        _creationPage.AddChild(margin);
-        margin.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
-
-        var columns = new HBoxContainer { MouseFilter = Control.MouseFilterEnum.Pass };
-        columns.AddThemeConstantOverride("separation", 20);
-        margin.AddChild(columns);
-
-        columns.AddChild(BuildDollPanel());
-        columns.AddChild(BuildOptionsPanel());
-    }
-
-    private Control BuildDollPanel()
-    {
-        var panel = new PanelContainer
+        var p = _creationPage = Window(_root, 2480, 1704, "CHARACTER CREATION", "Choose a race, a class and a face, then step into Norrath",
+            "star", ShowTitle, out _dollCaption, out _, "12 classic races   •   14 classes   •   17 deities      •      Faces are preset per race and gender", "Classic era rules  ·  Level 1 start");
+        Box(p, 46, 192, 424, 1410);
+        Box(p, 494, 192, 448, 1410);
+        Txt(p, "RACE", 72, 204, 184, 60, 27, Gold, true, space: 4);
+        Txt(p, "12 races · classes", 250, 204, 194, 60, 21, Muted, align: Right);
+        Txt(p, "CLASS", 520, 204, 198, 60, 27, Gold, true, space: 4);
+        _classCount = Txt(p, "", 760, 204, 156, 60, 21, Muted, align: Right);
+        Rule(p, 48, 272, 420); Rule(p, 496, 272, 444);
+        string[] races = ["person", "hammer", "star", "leaf", "crown", "moon", "Finger", "hammer", "Neck", "hammer", "note", "star"];
+        int[] tones = [1, 2, 5, 6, 4, 5, 6, 2, 6, 2, 7, 3, 6, 5];
+        int i = 0;
+        foreach (var race in _races)
         {
-            Name = "DollPanel",
-            MouseFilter = Control.MouseFilterEnum.Stop,
-            SizeFlagsHorizontal = Control.SizeFlags.ExpandFill,
-            SizeFlagsVertical = Control.SizeFlags.ExpandFill,
-            SizeFlagsStretchRatio = 0.39f,
-        };
-        panel.AddThemeStyleboxOverride("panel", MenuStyles.PanelBox(true));
-        var box = MakeVBox(8);
-        panel.AddChild(box);
-
-        var header = new HBoxContainer();
-        header.AddThemeConstantOverride("separation", 8);
-        header.AddChild(MenuStyles.Label("CHARACTER PREVIEW", 24, MenuStyles.Gold, false, true));
-        header.AddChild(UiKit.Spacer());
-        var hint = MenuStyles.Label("DRAG TO ROTATE  ·  WHEEL TO ZOOM", 16, MenuStyles.Dim, false, false);
-        hint.VerticalAlignment = VerticalAlignment.Center;
-        header.AddChild(hint);
-        box.AddChild(header);
-
-        _doll = new MenuCharacterDollView();
+            var def = ClassicCharacterData.GetRace(race);
+            _raceRows[race] = Choice(64, 288 + 84 * i, 388, def.Name, def.PlayableClasses.Count.ToString(), races[i], tones[i], () => OnRaceSelected(_races.IndexOf(race)));
+            i++;
+        }
+        i = 0;
+        foreach (var cls in Enum.GetValues<ClassId>())
+        {
+            var def = ClassicCharacterData.GetClass(cls);
+            _classRows[cls] = Choice(512, 288 + 84 * i, 412, def.Name, def.Archetype.ToUpperInvariant(), ClassIcons[i], cls.ToString() == "Bard" ? 4 : tones[i], () => OnClassSelected(_classChoices.IndexOf(cls)));
+            i++;
+        }
+        Button Choice(int x, int y, int w, string title, string hint, string icon, int tone, Action press)
+        {
+            var b = Btn(p, "", x, y, w, 80, press);
+            Icon(b, icon, 16, 10, 60, tone);
+            Txt(b, title, 94, 0, 228, 80, title.Length > 10 ? 23 : 27, Gold, true);
+            Txt(b, hint, w - 112, 0, 94, 80, 17, Muted, align: Right, bold: true, space: 1);
+            return b;
+        }
+        Rule(p, 496, 1502, 444);
+        _classDesc = Txt(p, "", 520, 1507, 396, 88, 20, Muted, wrap: true);
+        Txt(p, "GENDER", 966, 193, 260, 58, 21, "d3ac5c", bold: true, space: 3);
+        foreach (var gender in CharacterCreationRules.GetGenders())
+        {
+            var b = Btn(p, gender.ToString(), gender == GenderId.Female ? 1274 : 1390, 194, 108, 56, () => { _draft.Gender = gender; RefreshAll(); }, size: 22);
+            _genderButtons[gender] = b;
+        }
+        Box(p, 966, 268, 528, 940, "090e13");
+        _doll = At(p, new MenuCharacterDollView(), 970, 274, 520, 864);
         _doll.Initialize(_assetsRoot);
-        _doll.CustomMinimumSize = new Vector2(480, 480);
-        _doll.SizeFlagsVertical = Control.SizeFlags.ExpandFill;
-        box.AddChild(_doll);
-
-        _dollCaption = MenuStyles.Label("Unnamed Hero", 36, MenuStyles.Gold, false, true);
-        _dollCaption.HorizontalAlignment = HorizontalAlignment.Center;
-        box.AddChild(_dollCaption);
-
-        _dollSubCaption = MenuStyles.Label("", 20, MenuStyles.Parchment, false, false);
-        _dollSubCaption.HorizontalAlignment = HorizontalAlignment.Center;
-        box.AddChild(_dollSubCaption);
-
-        box.AddChild(MenuStyles.Divider());
-
-        var homeTitle = MenuStyles.Label("YOUR STARTING HOME", 18, MenuStyles.Dim, false, false);
-        homeTitle.HorizontalAlignment = HorizontalAlignment.Center;
-        box.AddChild(homeTitle);
-
-        _homeCityLabel = MenuStyles.Label("", 30, MenuStyles.Parchment, false, true);
-        _homeCityLabel.HorizontalAlignment = HorizontalAlignment.Center;
-        box.AddChild(_homeCityLabel);
-
-        _homeGuildLabel = MenuStyles.Label("", 22, MenuStyles.Gold, true, false);
-        _homeGuildLabel.HorizontalAlignment = HorizontalAlignment.Center;
-        box.AddChild(_homeGuildLabel);
-
-        _homeZoneLabel = MenuStyles.Label("", 18, MenuStyles.Dim, false, false);
-        _homeZoneLabel.HorizontalAlignment = HorizontalAlignment.Center;
-        box.AddChild(_homeZoneLabel);
-
-        return panel;
-    }
-
-    private Control BuildOptionsPanel()
-    {
-        var panel = new PanelContainer
-        {
-            Name = "OptionsPanel",
-            MouseFilter = Control.MouseFilterEnum.Stop,
-            SizeFlagsHorizontal = Control.SizeFlags.ExpandFill,
-            SizeFlagsVertical = Control.SizeFlags.ExpandFill,
-            SizeFlagsStretchRatio = 0.61f,
-        };
-        panel.AddThemeStyleboxOverride("panel", MenuStyles.PanelBox(false));
-        var outer = MakeVBox(8);
-        panel.AddChild(outer);
-
-        var header = new HBoxContainer();
-        header.AddThemeConstantOverride("separation", 10);
-        header.AddChild(MenuStyles.Label("CREATE CHARACTER", 36, MenuStyles.Gold, false, true));
-        header.AddChild(UiKit.Spacer());
-        var edition = MenuStyles.Label("CLASSIC CREATION  ·  YOUR STORY BEGINS", 17, MenuStyles.Dim, false, false);
-        edition.VerticalAlignment = VerticalAlignment.Center;
-        header.AddChild(edition);
-        outer.AddChild(header);
-        outer.AddChild(MenuStyles.Divider());
-
-        var scroll = new ScrollContainer
-        {
-            Name = "OptionsScroll",
-            HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled,
-            VerticalScrollMode = ScrollContainer.ScrollMode.Auto,
-            SizeFlagsHorizontal = Control.SizeFlags.ExpandFill,
-            SizeFlagsVertical = Control.SizeFlags.ExpandFill,
-        };
-        outer.AddChild(scroll);
-
-        var content = MakeVBox(10);
-        content.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
-        scroll.AddChild(content);
-
-        BuildIdentitySection(content);
-        BuildRaceClassSection(content);
-        BuildDeitySection(content);
-        BuildAttributesSection(content);
-        BuildHomeSection(content);
-
-        _errorLabel = MenuStyles.Label("", 20, MenuStyles.Red, true, false);
-        _errorLabel.CustomMinimumSize = new Vector2(0, 26);
-        outer.AddChild(_errorLabel);
-
-        var footer = new HBoxContainer { MouseFilter = Control.MouseFilterEnum.Pass };
-        footer.AddThemeConstantOverride("separation", 12);
-        var back = MakeButton("Back", primary: false, fontSize: 22, minHeight: 50);
-        back.CustomMinimumSize = new Vector2(180, 50);
-        back.Pressed += ShowTitle;
-        footer.AddChild(back);
-        footer.AddChild(UiKit.Spacer());
-        _createButton = MakeButton("Create Character", primary: true, fontSize: 24, minHeight: 50);
-        _createButton.CustomMinimumSize = new Vector2(320, 50);
-        _createButton.Pressed += () => { _ = ConfirmDraftForTest(); };
-        footer.AddChild(_createButton);
-        outer.AddChild(footer);
-
-        return panel;
-    }
-
-    private void BuildIdentitySection(VBoxContainer parent)
-    {
-        parent.AddChild(SectionTitle("NAME & APPEARANCE"));
-        var nameRow = new HBoxContainer { MouseFilter = Control.MouseFilterEnum.Pass };
-        nameRow.AddThemeConstantOverride("separation", 10);
-        _nameEdit = new LineEdit
-        {
-            PlaceholderText = "Enter a name (letters only, 2-15)",
-            MaxLength = 15,
-            SizeFlagsHorizontal = Control.SizeFlags.ExpandFill,
-        };
-        MenuStyles.StyleField(_nameEdit, 23);
+        _doll.TooltipText = "Scroll to zoom to the face   ·   Drag to rotate";
+        Txt(p, "●  LEVEL 1", 997, 286, 200, 48, 20, Gold, bold: true, space: 2);
+        _dollSubCaption = Txt(p, "", 970, 1140, 520, 60, 25, Gold, true, Center);
+        Txt(p, "FACE", 966, 1212, 165, 52, 21, "d3ac5c", bold: true, space: 3);
+        _homeZoneLabel = Txt(p, "", 1138, 1212, 356, 52, 21, Muted, align: Right);
+        _faceGrid = At(p, new GridContainer { Columns = 5 }, 966, 1264, 528, 204);
+        foreach (string key in new[] { "h_separation", "v_separation" }) _faceGrid.AddThemeConstantOverride(key, 12);
+        Txt(p, "NAME", 966, 1474, 192, 50, 21, "d3ac5c", bold: true, space: 3);
+        _nameCount = Txt(p, "", 1250, 1474, 244, 50, 21, Muted, align: Right);
+        _nameEdit = At(p, new LineEdit { MaxLength = CharacterCreationRules.MaxNameLength, PlaceholderText = "Enter a name" }, 966, 1526, 528, 76);
+        Field(_nameEdit, 30);
         _nameEdit.TextChanged += OnNameChanged;
-        _nameEdit.TextSubmitted += _ => { ConfirmDraftForTest(); };
-        nameRow.AddChild(_nameEdit);
-
-        _randomNameButton = MakeButton("Random Name", primary: false, fontSize: 20, minHeight: 46);
-        _randomNameButton.CustomMinimumSize = new Vector2(190, 46);
-        _randomNameButton.Pressed += OnRandomName;
-        nameRow.AddChild(_randomNameButton);
-        parent.AddChild(nameRow);
-
-        var appearance = new HBoxContainer { MouseFilter = Control.MouseFilterEnum.Pass };
-        appearance.AddThemeConstantOverride("separation", 26);
-
-        var genderCol = MakeVBox(4);
-        genderCol.SizeFlagsHorizontal = Control.SizeFlags.ShrinkBegin;
-        genderCol.AddChild(MenuStyles.Label("GENDER", 17, MenuStyles.Dim, false, false));
-        var genderRow = new HBoxContainer { MouseFilter = Control.MouseFilterEnum.Pass };
-        genderRow.AddThemeConstantOverride("separation", 8);
-        foreach (GenderId gender in CharacterCreationRules.GetGenders())
-        {
-            GenderId captured = gender;
-            var button = MakeButton(gender.ToString(), primary: false, fontSize: 20, minHeight: 42);
-            button.ToggleMode = true;
-            button.ButtonGroup = _genderGroup;
-            button.CustomMinimumSize = new Vector2(130, 42);
-            button.Pressed += () =>
-            {
-                if (_syncing) return;
-                _draft.Gender = captured;
-                RefreshAll();
-            };
-            _genderButtons[gender] = button;
-            genderRow.AddChild(button);
-        }
-        genderCol.AddChild(genderRow);
-        appearance.AddChild(genderCol);
-
-        var faceCol = MakeVBox(4);
-        faceCol.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
-        faceCol.AddChild(MenuStyles.Label("FACE", 17, MenuStyles.Dim, false, false));
-        _faceGrid = new GridContainer { Columns = 10, MouseFilter = Control.MouseFilterEnum.Pass };
-        _faceGrid.AddThemeConstantOverride("h_separation", 6);
-        _faceGrid.AddThemeConstantOverride("v_separation", 6);
-        faceCol.AddChild(_faceGrid);
-        appearance.AddChild(faceCol);
-
-        parent.AddChild(appearance);
-    }
-
-    private void BuildRaceClassSection(VBoxContainer parent)
-    {
-        parent.AddChild(SectionTitle("RACE & CLASS"));
-        var columns = new HBoxContainer { MouseFilter = Control.MouseFilterEnum.Pass };
-        columns.AddThemeConstantOverride("separation", 22);
-
-        var raceCol = MakeVBox(5);
-        raceCol.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
-        raceCol.AddChild(MenuStyles.Label("RACE", 17, MenuStyles.Dim, false, false));
-        _raceOption = new OptionButton { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill, ClipText = true };
-        MenuStyles.StyleOption(_raceOption, 22);
-        _raceOption.ItemSelected += OnRaceSelected;
-        raceCol.AddChild(_raceOption);
-        _raceDesc = MenuStyles.Label("", 18, MenuStyles.Parchment, true, false);
-        _raceDesc.CustomMinimumSize = new Vector2(0, 64);
-        raceCol.AddChild(_raceDesc);
-        columns.AddChild(raceCol);
-
-        var classCol = MakeVBox(5);
-        classCol.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
-        classCol.AddChild(MenuStyles.Label("CLASS", 17, MenuStyles.Dim, false, false));
-        _classOption = new OptionButton { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill, ClipText = true };
-        MenuStyles.StyleOption(_classOption, 22);
-        _classOption.ItemSelected += OnClassSelected;
-        classCol.AddChild(_classOption);
-        _classDesc = MenuStyles.Label("", 18, MenuStyles.Parchment, true, false);
-        _classDesc.CustomMinimumSize = new Vector2(0, 64);
-        classCol.AddChild(_classDesc);
-        columns.AddChild(classCol);
-
-        parent.AddChild(columns);
-    }
-
-    private void BuildDeitySection(VBoxContainer parent)
-    {
-        parent.AddChild(SectionTitle("RELIGION & DEITY"));
-        _deityOption = new OptionButton { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill, ClipText = true };
-        MenuStyles.StyleOption(_deityOption, 22);
+        _nameEdit.TextSubmitted += _ => ConfirmCurrentDraft();
+        Box(p, 1518, 192, 916, 588);
+        Section(p, "Deity", 1548, 210, 854);
+        _deityOption = At(p, new OptionButton { FitToLongestItem = false, ClipText = true }, 1548, 254, 856, 72);
+        Field(_deityOption);
         _deityOption.ItemSelected += OnDeitySelected;
-        parent.AddChild(_deityOption);
-        _deityDesc = MenuStyles.Label("", 18, MenuStyles.Parchment, true, false);
-        parent.AddChild(_deityDesc);
-    }
-
-    private void BuildAttributesSection(VBoxContainer parent)
-    {
-        var header = new HBoxContainer { MouseFilter = Control.MouseFilterEnum.Pass };
-        header.AddThemeConstantOverride("separation", 10);
-        header.AddChild(SectionTitle("ATTRIBUTES"));
-        header.AddChild(UiKit.Spacer());
-        _pointsLeft = MenuStyles.Label("", 22, MenuStyles.Gold, false, true);
-        _pointsLeft.VerticalAlignment = VerticalAlignment.Center;
-        header.AddChild(_pointsLeft);
-        var reset = MakeButton("Reset Points", primary: false, fontSize: 18, minHeight: 38);
-        reset.CustomMinimumSize = new Vector2(150, 38);
-        reset.Pressed += () =>
+        Box(p, 1548, 342, 118, 42, "18201b", "405c44", 10);
+        _alignment = Txt(p, "", 1548, 342, 118, 42, 17, Green, align: Center, bold: true, space: 1);
+        _deityDesc = Txt(p, "", 1682, 328, 720, 94, 21, Muted, wrap: true);
+        Rule(p, 1548, 424, 856);
+        Section(p, "Starting City", 1548, 438, 856);
+        Icon(p, "flag", 1548, 482, 56);
+        _homeCityLabel = Txt(p, "", 1622, 476, 780, 54, 27, Gold, true);
+        _homeGuildLabel = Txt(p, "", 1622, 530, 780, 38, 22, Muted);
+        Rule(p, 1548, 578, 856);
+        Section(p, "Racial Traits", 1548, 592, 856);
+        _startSummary = Txt(p, "", 1548, 634, 856, 40, 22, "cdc4b2");
+        _raceDesc = Txt(p, "", 1548, 681, 856, 86, 22, Muted, wrap: true);
+        Box(p, 1518, 800, 916, 566);
+        Section(p, "Attributes", 1548, 827, 538);
+        _pointsLeft = Txt(p, "", 2088, 820, 316, 52, 22, Green, align: Right, bold: true);
+        i = 0;
+        foreach (var stat in StatIds.All)
         {
-            _draft.BonusPoints.Clear();
-            RefreshAll();
-        };
-        header.AddChild(reset);
-        parent.AddChild(header);
-
-        var help = MenuStyles.Label(
-            "You have 20 attribute points to assign. Press + to add 1 point and - to remove it. Hover a row to see what the attribute does.",
-            18, MenuStyles.Dim, true, false);
-        parent.AddChild(help);
-
-        var rows = MakeVBox(4);
-        foreach (StatId stat in StatIds.All)
-        {
-            StatId captured = stat;
-            var row = new PanelContainer
-            {
-                MouseFilter = Control.MouseFilterEnum.Stop,
-                TooltipText = StatIds.DisplayName(stat),
-                SizeFlagsHorizontal = Control.SizeFlags.ExpandFill,
-            };
-            row.AddThemeStyleboxOverride("panel", MenuStyles.RowBox());
-            var line = new HBoxContainer { MouseFilter = Control.MouseFilterEnum.Pass };
-            line.AddThemeConstantOverride("separation", 8);
-
-            var code = MenuStyles.Label(StatIds.Code(stat), 21, MenuStyles.Gold, false, true);
-            code.CustomMinimumSize = new Vector2(52, 0);
-            line.AddChild(code);
-
-            var name = MenuStyles.Label(StatIds.DisplayName(stat), 19, MenuStyles.Parchment, false, false);
-            name.CustomMinimumSize = new Vector2(118, 0);
-            line.AddChild(name);
-
-            var baseLabel = MenuStyles.Label("0", 19, MenuStyles.Dim, false, false);
-            baseLabel.HorizontalAlignment = HorizontalAlignment.Right;
-            baseLabel.CustomMinimumSize = new Vector2(52, 0);
-            line.AddChild(baseLabel);
-
-            var bonusLabel = MenuStyles.Label("", 19, MenuStyles.Green, false, false);
-            bonusLabel.HorizontalAlignment = HorizontalAlignment.Right;
-            bonusLabel.CustomMinimumSize = new Vector2(42, 0);
-            line.AddChild(bonusLabel);
-
-            var totalLabel = MenuStyles.Label("0", 22, MenuStyles.Parchment, false, false);
-            totalLabel.HorizontalAlignment = HorizontalAlignment.Right;
-            totalLabel.CustomMinimumSize = new Vector2(52, 0);
-            line.AddChild(totalLabel);
-
-            var summary = MenuStyles.Label(StatIds.Summary(stat), 16, MenuStyles.Dim, false, false);
-            summary.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
-            summary.VerticalAlignment = VerticalAlignment.Center;
-            line.AddChild(summary);
-
-            var minus = MakeButton("-", primary: false, fontSize: 22, minHeight: 36);
-            minus.CustomMinimumSize = new Vector2(40, 36);
-            minus.Pressed += () => AdjustBonus(captured, -1);
-            line.AddChild(minus);
-
-            var plus = MakeButton("+", primary: false, fontSize: 22, minHeight: 36);
-            plus.CustomMinimumSize = new Vector2(40, 36);
-            plus.Pressed += () => AdjustBonus(captured, 1);
-            line.AddChild(plus);
-
-            row.AddChild(line);
-            rows.AddChild(row);
-            _statRows[stat] = new StatRowWidgets
-            {
-                Row = row,
-                BaseLabel = baseLabel,
-                BonusLabel = bonusLabel,
-                TotalLabel = totalLabel,
-                Minus = minus,
-                Plus = plus,
-            };
+            int y = 882 + i++ * 60;
+            var row = new StatRowWidgets();
+            row.Row = At(p, new Control(), 1548, y, 636, 48);
+            Txt(row.Row, StatIds.DisplayName(stat), 0, 0, 500, 48);
+            row.TotalLabel = Txt(p, "", 2110, y, 120, 48, 26, White, align: Right, bold: true);
+            row.BonusLabel = Txt(p, "", 2234, y, 46, 48, 22, Gold, align: Right);
+            row.Minus = Btn(p, "−", 2292, y, 48, 48, () => AdjustBonus(stat, -1));
+            row.Plus = Btn(p, "+", 2356, y, 48, 48, () => AdjustBonus(stat, 1));
+            _statRows[stat] = row;
         }
-        parent.AddChild(rows);
-    }
-
-    private void BuildHomeSection(VBoxContainer parent)
-    {
-        parent.AddChild(SectionTitle("STARTING CITY & GUILD HALL"));
-        _startSummary = MenuStyles.Label("", 19, MenuStyles.Parchment, true, false);
-        parent.AddChild(_startSummary);
-    }
-
-    private static Label SectionTitle(string text)
-    {
-        return MenuStyles.Label(text, 24, MenuStyles.Gold, false, true);
-    }
-
-    // ------------------------------------------------------------------ C# control helpers
-
-    private static VBoxContainer MakeVBox(int separation)
-    {
-        var box = new VBoxContainer { MouseFilter = Control.MouseFilterEnum.Pass, SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
-        box.AddThemeConstantOverride("separation", separation);
-        return box;
-    }
-
-    private static Button MakeButton(string text, bool primary, int fontSize, int minHeight)
-    {
-        var button = new Button { Text = text, SizeFlagsHorizontal = Control.SizeFlags.ShrinkBegin };
-        MenuStyles.StyleButton(button, primary, fontSize, minHeight);
-        return button;
+        _suggested = Txt(p, "", 1548, 1296, 856, 56, 20, Muted, wrap: true);
+        _errorLabel = Txt(p, "", 1520, 1370, 912, 138, 22, Muted, wrap: true);
+        Btn(p, "Random Face", 1518, 1528, 246, 72, () => { _draft.FaceIndex = (_draft.FaceIndex + _nameRandom.Next(1, _faceButtons.Count)) % _faceButtons.Count; RefreshAll(); });
+        Btn(p, "Random Name", 1782, 1528, 236, 72, OnRandomName);
+        _createButton = Btn(p, "Create Character", 2162, 1526, 272, 76, () => ConfirmCurrentDraft(), true);
     }
 
     // ------------------------------------------------------------------ option lists
-
-    private void RebuildRaceOption()
-    {
-        bool old = _syncing;
-        _syncing = true;
-        try
-        {
-            _raceOption.Clear();
-            foreach (RaceId race in _races)
-                _raceOption.AddItem(ClassicCharacterData.GetRace(race).Name);
-            _raceOption.Selected = Math.Max(0, _races.IndexOf(_draft.Race));
-        }
-        finally { _syncing = old; }
-    }
 
     private void RebuildClassChoices()
     {
@@ -651,10 +392,7 @@ public partial class MainMenuScreen : CanvasLayer
             _classChoices.Clear();
             _classChoices.AddRange(available);
             if (!_classChoices.Contains(_draft.Class) && _classChoices.Count > 0) _draft.Class = _classChoices[0];
-            _classOption.Clear();
-            foreach (ClassId cls in _classChoices)
-                _classOption.AddItem(ClassicCharacterData.GetClass(cls).Name);
-            _classOption.Selected = Math.Max(0, _classChoices.IndexOf(_draft.Class));
+
         }
         finally { _syncing = old; }
     }
@@ -700,13 +438,24 @@ public partial class MainMenuScreen : CanvasLayer
                 int captured = face;
                 var button = new Button
                 {
-                    Text = (face + 1).ToString(),
+                    TooltipText = $"Face {face + 1}",
                     ToggleMode = true,
                     ButtonGroup = _faceGroup,
                     ButtonPressed = face == _draft.FaceIndex,
-                    CustomMinimumSize = new Vector2(58, 40),
+                    CustomMinimumSize = new Vector2(96, 96),
                 };
-                MenuStyles.StyleButton(button, primary: false, fontSize: 19, minHeight: 40);
+                Mark(button, false);
+                button.AddThemeStyleboxOverride("pressed", Style("292522", Gold));
+                button.AddThemeStyleboxOverride("hover", Style("191b23", "a68b52"));
+                int brow = face % 3 * 3;
+                var art = CourtTheme.Art(80, 80, $"""
+                    <path d="M18 74Q40 50 62 74" fill="none" stroke="#657187" stroke-width="4"/>
+                    <path d="M34 61V49H46V61M20 36L9 19L28 28M60 36L71 19L52 28" fill="#caa57c"/>
+                    <ellipse cx="40" cy="32" rx="21" ry="23" fill="#d7b38c"/>
+                    <path d="M18 38Q14 4 40 7Q66 5 62 38L53 20L{28 + face * 2} {18 + face % 4 * 3}L26 21Z" fill="#704125"/>
+                    <path d="M28 {27 + brow}L36 29M44 29L52 {27 + brow}M30 36H35M45 36H50M35 45Q40 {44 + face % 2 * 6} 45 45" fill="none" stroke="#382819" stroke-width="3" stroke-linecap="round"/>
+                    """);
+                At(button, art, 8, 8, 80, 80);
                 button.Pressed += () =>
                 {
                     if (_syncing) return;
@@ -832,8 +581,8 @@ public partial class MainMenuScreen : CanvasLayer
         _syncing = true;
         try
         {
-            _raceOption.Selected = Math.Max(0, _races.IndexOf(_draft.Race));
-            _classOption.Selected = Math.Max(0, _classChoices.IndexOf(_draft.Class));
+
+
             _deityOption.Selected = Math.Max(0, _deityChoices.IndexOf(_draft.Deity));
 
             string name = _draft.Name ?? "";
@@ -843,7 +592,15 @@ public partial class MainMenuScreen : CanvasLayer
                 _nameEdit.CaretColumn = name.Length;
             }
             foreach (KeyValuePair<GenderId, Button> kv in _genderButtons)
-                kv.Value.ButtonPressed = kv.Key == _draft.Gender;
+                Mark(kv.Value, kv.Key == _draft.Gender);
+            foreach (var (race, b) in _raceRows) Paint(b, race == _draft.Race, ClassicCharacterData.GetRace(race).PlayableClasses.Contains(_draft.Class));
+            foreach (var (cls, b) in _classRows) Paint(b, cls == _draft.Class, _classChoices.Contains(cls));
+            static void Paint(Button b, bool selected, bool allowed)
+            {
+                b.Modulate = allowed ? Colors.White : new Color(.65f, .65f, .65f, .48f);
+                b.AddThemeStyleboxOverride("normal", selected ? Highlight() : Style("ffffff03", "ffffff00"));
+            }
+            foreach (var (cls, b) in _classRows) b.Disabled = !_classChoices.Contains(cls);
             for (int i = 0; i < _faceButtons.Count; i++)
                 _faceButtons[i].ButtonPressed = i == _draft.FaceIndex;
         }
@@ -861,7 +618,7 @@ public partial class MainMenuScreen : CanvasLayer
     {
         int totalBonus = _draft.TotalBonusPoints;
         int remaining = Math.Max(0, CharacterCreationRules.BonusAttributePoints - totalBonus);
-        _pointsLeft.Text = $"Bonus points left: {remaining} / {CharacterCreationRules.BonusAttributePoints}";
+        _pointsLeft.Text = remaining == 0 ? $"All {totalBonus} points spent" : $"{remaining} of {CharacterCreationRules.BonusAttributePoints} points left";
         _pointsLeft.AddThemeColorOverride("font_color", remaining == 0 ? MenuStyles.Green : MenuStyles.Gold);
 
         RaceDef race = ClassicCharacterData.GetRace(_draft.Race);
@@ -875,10 +632,10 @@ public partial class MainMenuScreen : CanvasLayer
             int bonus = _draft.BonusIn(stat);
             int baseValue = baseStats.TryGetValue(stat, out int b) ? b : 0;
             int total = totals.TryGetValue(stat, out int t) ? t : baseValue + bonus;
-            row.BaseLabel.Text = baseValue.ToString();
+
             row.BonusLabel.Text = bonus > 0 ? $"+{bonus}" : "";
             row.TotalLabel.Text = total.ToString();
-            row.TotalLabel.AddThemeColorOverride("font_color", bonus > 0 ? MenuStyles.Green : MenuStyles.Parchment);
+            row.TotalLabel.AddThemeColorOverride("font_color", Colors.White);
             row.Minus.Disabled = bonus <= 0;
             row.Plus.Disabled = remaining <= 0 || bonus >= CharacterCreationRules.BonusAttributePoints;
 
@@ -897,26 +654,26 @@ public partial class MainMenuScreen : CanvasLayer
         DeityDef deity = ClassicCharacterData.GetDeity(_draft.Deity);
         StartLocationDef start = StartLocationResolver.Get(_draft.Race, _draft.Class);
 
-        _raceDesc.Text = $"{race.Name} — {race.Note}  ({race.HeightFeet:0.#} ft / {race.HeightMeters:0.00} m)";
-        _classDesc.Text = $"{cls.Name} ({cls.Archetype}) — {cls.Role}  Primary: {cls.PrimaryAttributes}. Classic bonus: {cls.ClassicBonusPoints} points (this game uses {CharacterCreationRules.BonusAttributePoints}).";
-        _deityDesc.Text = $"{deity.DisplayName} — {deity.Alignment}. {deity.Summary}";
-
-        string displayName = string.IsNullOrWhiteSpace(_draft.Name) ? "Unnamed Hero" : _draft.Name.Trim();
-        _dollCaption.Text = displayName;
-        _dollSubCaption.Text = $"{race.Name} {_draft.Gender} {cls.Name}  ·  Face {_draft.FaceIndex + 1}  ·  {deity.Name}";
-        _homeCityLabel.Text = start.CityName;
+        _raceDesc.Text = race.Note;
+        _classDesc.Text = $"{cls.Name} · {cls.Role}";
+        _classCount.Text = $"{_classChoices.Count} of {_classRows.Count}";
+        _alignment.Text = deity.Alignment.ToUpperInvariant();
+        _deityDesc.Text = deity.Summary;
+        _dollCaption.Text = $"{_draft.Name}   •   {race.Name}   •   {cls.Name}";
+        _dollSubCaption.Text = $"{race.Name}  ·  {cls.Name}";
+        _homeCityLabel.Text = $"{start.CityName}, {start.ZoneName}";
         _homeGuildLabel.Text = start.GuildHallName;
-        _homeZoneLabel.Text = $"{start.ZoneName} ({start.ZoneCode})  ·  {race.HeightFeet:0.#} ft / {race.HeightMeters:0.00} m";
-        _startSummary.Text =
-            $"You will begin in {start.CityName} in {start.ZoneName} ({start.ZoneCode}), inside the {start.GuildHallName}. " +
-            $"Your guild master is the {start.GuildMasterTitle}.\n{start.Note}";
+        _homeZoneLabel.Text = $"Preset {_draft.FaceIndex + 1} of {_faceButtons.Count}";
+        _nameCount.Text = $"{_draft.Name.Length} / {CharacterCreationRules.MaxNameLength}";
+        _startSummary.Text = $"●  {race.HeightFeet:0.#} ft    •    {race.HeightMeters:0.00} m     •     XP  {race.ExperienceMultiplier:0%}";
+        _suggested.Text = $"Race and class bonuses included. Suggested: {cls.PrimaryAttributes}";
     }
 
     private void RefreshErrors()
     {
         IReadOnlyList<string> errors = CharacterCreationRules.Validate(_draft);
         _errorLabel.Text = errors.Count == 0
-            ? "Ready. Click Create Character to enter Norrath."
+            ? ""
             : string.Join("  ", errors);
         _errorLabel.AddThemeColorOverride("font_color", errors.Count == 0 ? MenuStyles.Green : MenuStyles.Red);
         _createButton.Disabled = errors.Count > 0;

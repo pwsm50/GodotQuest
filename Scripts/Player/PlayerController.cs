@@ -34,7 +34,7 @@ public partial class PlayerController : CharacterBody3D
     public const float TurnAnimationSeconds = 0.22f;
     public const float TurnRateRadiansPerSecond = 2.8f;
     /// <summary>Base multiplier for walk/run clip playback; the options slider changes it at runtime.</summary>
-    public const float DefaultAnimationSpeedMultiplier = 1.15f;
+    public const float DefaultAnimationSpeedMultiplier = 1.90f;
     /// <summary>Fall animation only shows after dropping this far below the airborne apex (a 1.2 m jump stays in Jump).</summary>
     public const float FallAnimationDropMeters = 2.0f;
 
@@ -49,7 +49,7 @@ public partial class PlayerController : CharacterBody3D
     private readonly Dictionary<AvatarAnimState, string> _clips = new();
     private readonly KinematicCollision3D _stepCollision = new();
     private readonly float _templateRestHeight;
-    private readonly float _templateRestMinY;
+    private float _templateRestMinY;
     private readonly float _fallbackModelScale;
     private string? _idleClip;
     private string? _walkClip;
@@ -182,6 +182,11 @@ public partial class PlayerController : CharacterBody3D
         Position = spawn;
         _lastSafe = spawn;
         PlayClip(_idleClip, 1f, force: true);
+        template.FitStandingPose(_modelRoot, sole =>
+        {
+            _templateRestMinY = sole;
+            _modelRoot.Position = Vector3.Down * (_templateRestMinY * _modelScale);
+        });
         _currentState = AvatarAnimState.Idle;
     }
 
@@ -283,6 +288,9 @@ public partial class PlayerController : CharacterBody3D
                  $"facingOffset={ModelFacingOffsetYaw:0.000}rad allClips=[{clipList}]");
     }
 
+    internal static (float Side, float Turn) ResolveLateral(float ad, bool ctrl, bool rightMouse)
+        => ctrl || rightMouse ? (ad, 0f) : (0f, -ad);
+
     public override void _PhysicsProcess(double delta)
     {
         float dt = (float)Math.Min(delta, 1.0 / 30.0);
@@ -307,18 +315,21 @@ public partial class PlayerController : CharacterBody3D
         }
         else
         {
-            bool ctrl = Input.IsPhysicalKeyPressed(Key.Ctrl);
             float forwardInput = 0f;
             if (Input.IsPhysicalKeyPressed(Key.W)) forwardInput += 1f;
             if (Input.IsPhysicalKeyPressed(Key.S)) forwardInput -= 1f;
             // Pressing and holding left + right mouse buttons moves forward.
-            if (Input.IsMouseButtonPressed(MouseButton.Left) && Input.IsMouseButtonPressed(MouseButton.Right)) forwardInput += 1f;
+            if (_camera.MouseRun)
+            {
+                forwardInput=1;
+                SetFacingYaw(_camera.Yaw+MathF.PI);
+            }
             float ad = 0f;
             if (Input.IsPhysicalKeyPressed(Key.D)) ad += 1f;
             if (Input.IsPhysicalKeyPressed(Key.A)) ad -= 1f;
-            // A turns left (+yaw) and D turns right (-yaw); Ctrl+A / Ctrl+D strafe.
-            turnInput = ctrl ? 0f : -ad;
-            moveInput = new Vector2(ctrl ? ad : 0f, forwardInput);
+            var lateral = ResolveLateral(ad, Input.IsPhysicalKeyPressed(Key.Ctrl), _camera.Steering);
+            turnInput = lateral.Turn;
+            moveInput = new Vector2(lateral.Side, forwardInput);
             jumpHeld = Input.IsPhysicalKeyPressed(Key.Space);
             walk = Input.IsPhysicalKeyPressed(Key.Shift);
         }
@@ -339,14 +350,15 @@ public partial class PlayerController : CharacterBody3D
         }
         else
         {
-            // Classic controls: W/S move along the character's facing; A/D turn; Ctrl+A/D strafe.
+            if (moveInput.Y > 0f) _camera.OnForwardMovement();
+            // A/D turn unless Ctrl or the right mouse button is down.
             if (MathF.Abs(turnInput) > 0.01f)
             {
                 float deltaYaw = turnInput * TurnRateRadiansPerSecond * dt;
                 FacingYaw += deltaYaw;
                 // A/D turn the camera with the character unless left mouse is held: then the camera
                 // stays where it is and only the character turns.
-                if (!Input.IsMouseButtonPressed(MouseButton.Left) && _camera.IsFollowingPlayer)
+                if (!_camera.Orbiting && _camera.IsFollowingPlayer)
                     _camera.AddYaw(deltaYaw);
                 _modelRoot.Rotation = new Vector3(0f, FacingYaw + ModelFacingOffsetYaw, 0f);
             }

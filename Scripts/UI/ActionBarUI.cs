@@ -1,252 +1,369 @@
-using System;
-using System.Collections.Generic;
-using System.Linq;
+using CampCheck.Game;
 using CampCheck.Game.Characters;
 using CampCheck.Game.Combat;
 using Godot;
+using static CampCheck.UI.Folio;
 
 namespace CampCheck.UI;
 
-/// <summary>
-/// Bottom-center combat action bar: spells, bard songs, melee abilities and disciplines learned by the
-/// character, plus a cast bar, active song/pet/target readout and cooldown display. Slots come from
-/// AbilityDatabase for the character's class filtered by CharacterState.KnownAbilityIds. Auto-granted
-/// level 1-20 abilities fill the first pages; scrolls bought from guild merchants (level 21+) appear
-/// after purchase. Hotkeys: 1-9, 0, -, =; PageUp/PageDown or the mouse wheel over the bar change pages.
-/// The lead can disable built-in hotkeys with HotkeysEnabled = false and call ActivateSlot directly.
-/// </summary>
 public partial class ActionBarUI : CanvasLayer
 {
-    public const int SlotsPerPage = 12;
-
-    private static readonly Key[] SlotKeys =
-    {
-        Key.Key1, Key.Key2, Key.Key3, Key.Key4, Key.Key5, Key.Key6,
-        Key.Key7, Key.Key8, Key.Key9, Key.Key0, Key.Minus, Key.Equal,
-    };
-
+    public const int SlotsPerPage=12;
+    private static readonly Key[] Keys=[Key.Key1,Key.Key2,Key.Key3,Key.Key4,Key.Key5,Key.Key6,Key.Key7,Key.Key8,Key.Key9,Key.Key0,Key.Minus,Key.Equal];
+    private const int Cell=65, Wing=25;
     private readonly CharacterState _character;
     private readonly CombatEngine _engine;
-    private readonly List<AbilityDef> _known = new();
-    private readonly List<AbilityDef> _pageItems = new();
-    private readonly Button[] _slotButtons = new Button[SlotsPerPage];
-    private readonly Label[] _keyLabels = new Label[SlotsPerPage];
-    private readonly Label[] _kindLabels = new Label[SlotsPerPage];
-    private readonly Label[] _nameLabels = new Label[SlotsPerPage];
-    private readonly Label[] _footLabels = new Label[SlotsPerPage];
-
-    private Control _root = null!;
-    private PanelContainer _barPanel = null!;
-    private HBoxContainer _slotRow = null!;
-    private Label _targetLabel = null!;
-    private Label _petLabel = null!;
-    private Label _songLabel = null!;
-    private Label _pageLabel = null!;
-    private Label _feedbackLabel = null!;
-    private Label _castLabel = null!;
-    private ProgressBar _castBar = null!;
-
-    private int _page;
-    private int _pageCount = 1;
-    private float _refreshTimer;
-    private float _feedbackSecondsLeft;
-    private bool _subscribed;
-    private bool _dirty = true;
-
-    /// <summary>Slot buttons on the current page (null entries are empty slots).</summary>
-    public IReadOnlyList<AbilityDef> Slots => _pageItems;
-    /// <summary>Number of filled slots on the current page (0..12).</summary>
-    public int SlotCount => _pageItems.Count;
-    /// <summary>All known abilities for this character's class, across every page, sorted by level then name.</summary>
-    public IReadOnlyList<AbilityDef> AllKnownAbilities => _known;
-    public int TotalKnownCount => _known.Count;
-    public int Page => _page;
-    public int PageCount => _pageCount;
-    public bool HotkeysEnabled { get; set; } = true;
-    public bool CastBarVisible => _castBar != null && _castBar.Visible;
-    public string CastBarText => _castLabel?.Text ?? "";
-    public string CurrentCastName => _engine.ActiveCast?.Name ?? "";
-    public string FeedbackText => _feedbackLabel?.Text ?? "";
-    public Button? SlotButtonForTest(int index) => index >= 0 && index < SlotsPerPage ? _slotButtons[index] : null;
-
-    public ActionBarUI(CharacterState character, CombatEngine engine)
+    private readonly Control _root;
+    private readonly ProgressBar _cast;
+    private readonly List<Bar> _bars=new();
+    private readonly List<AbilityDef> _known=new();
+    private Bar? _active;
+    private Bar? _source;
+    private int _sourceIndex;
+    private bool _releasedOutside;
+    private Panel? _tip;
+    private readonly Control _dismiss,_top;
+    private readonly Panel _menu;
+    private int _level;
+    private sealed class Bar
     {
-        _character = character ?? throw new ArgumentNullException(nameof(character));
-        _engine = engine ?? throw new ArgumentNullException(nameof(engine));
-        Name = "ActionBarUI";
-        Layer = 12;
-        BuildUi();
-        _engine.Message += OnEngineMessage;
-        _character.Changed += OnCharacterChanged;
-        _subscribed = true;
-        Refresh();
-        SetProcess(true);
-        SetProcessUnhandledInput(true);
+        public required HotbarSave Data;
+        public required Panel Frame;
+        public required Panel Extension;
+        public WindowGesture Gesture=null!;
+        public Button[] Buttons=new Button[SlotsPerPage];
+        public TextureRect?[] Images=new TextureRect?[SlotsPerPage];
     }
-
-    private static Label MakeLabel(string text, int size, Color color, HorizontalAlignment align = HorizontalAlignment.Left)
+    public int TotalKnownCount=>_known.Count;
+    public int PageCount=>_bars.Count;
+    public int SlotCount=>_bars.Sum(b=>b.Data.Slots.Count(id=>!string.IsNullOrEmpty(id)));
+    public bool HotkeysEnabled {get;set;}=true;
+    internal Rect2? TooltipBounds=>_tip?.GetGlobalRect();
+    internal bool ShowingExtension(int bar)=>_bars[bar].Extension.Visible;
+    internal Control MenuForTest=>_menu;
+    internal Button SlotButtonForTest(int index,int bar=0)=>_bars[bar].Buttons[index];
+    public ActionBarUI(CharacterState character,CombatEngine engine)
     {
-        Label label = UiKit.Label(text, size, color, true);
-        label.HorizontalAlignment = align;
-        return label;
-    }
-
-    private static StyleBoxFlat SlotStyle(Color bg, Color border)
-    {
-        return new StyleBoxFlat
-        {
-            BgColor = bg,
-            BorderColor = border,
-            BorderWidthLeft = 1,
-            BorderWidthTop = 1,
-            BorderWidthRight = 1,
-            BorderWidthBottom = 1,
-            CornerRadiusTopLeft = 6,
-            CornerRadiusTopRight = 6,
-            CornerRadiusBottomLeft = 6,
-            CornerRadiusBottomRight = 6,
-            ContentMarginLeft = 2,
-            ContentMarginTop = 2,
-            ContentMarginRight = 2,
-            ContentMarginBottom = 2,
-        };
-    }
-
-    private void BuildUi()
-    {
-        _root = new Control { Name = "ActionBarRoot", MouseFilter = Control.MouseFilterEnum.Ignore };
+        Name="ActionBarUI";
+        Layer=15;
+        _character=character;
+        _engine=engine;
+        _root=new Control {Name="ActionBarRoot",MouseFilter=Control.MouseFilterEnum.Ignore};
         AddChild(_root);
         _root.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
-
-        _barPanel = new PanelContainer { Name = "ActionBarPanel", MouseFilter = Control.MouseFilterEnum.Stop };
-        _barPanel.AddThemeStyleboxOverride("panel", UiKit.PanelStyle(UiKit.PanelBg, UiKit.PanelBorder, 10, 2, 10));
-        _barPanel.GuiInput += OnBarGuiInput;
-        _root.AddChild(_barPanel);
-        UiKit.Place(_barPanel, Control.LayoutPreset.CenterBottom, -750, -198, 750, -20);
-
-        var column = new VBoxContainer { MouseFilter = Control.MouseFilterEnum.Ignore };
-        column.AddThemeConstantOverride("separation", 4);
-        _barPanel.AddChild(column);
-
-        var statusRow = new HBoxContainer { MouseFilter = Control.MouseFilterEnum.Ignore };
-        statusRow.AddThemeConstantOverride("separation", 14);
-        _targetLabel = MakeLabel("No target", 15, UiKit.Text);
-        _petLabel = MakeLabel("", 15, UiKit.Good);
-        _songLabel = MakeLabel("", 15, UiKit.Accent);
-        _pageLabel = MakeLabel("Page 1/1", 14, UiKit.Muted, HorizontalAlignment.Right);
-        statusRow.AddChild(_targetLabel);
-        statusRow.AddChild(UiKit.Spacer());
-        statusRow.AddChild(_petLabel);
-        statusRow.AddChild(_songLabel);
-        statusRow.AddChild(_pageLabel);
-        column.AddChild(statusRow);
-
-        _castBar = UiKit.Progress(UiKit.Gold, 16);
-        _castBar.MouseFilter = Control.MouseFilterEnum.Ignore;
-        _castBar.Visible = false;
-        _castLabel = MakeLabel("", 13, UiKit.Text, HorizontalAlignment.Center);
-        _castLabel.VerticalAlignment = VerticalAlignment.Center;
-        _castLabel.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
-        _castLabel.OffsetTop = -2;
-        _castBar.AddChild(_castLabel);
-        column.AddChild(_castBar);
-
-        _slotRow = new HBoxContainer { MouseFilter = Control.MouseFilterEnum.Ignore, Alignment = BoxContainer.AlignmentMode.Center };
-        _slotRow.AddThemeConstantOverride("separation", 4);
-        column.AddChild(_slotRow);
-
-        for (int i = 0; i < SlotsPerPage; i++)
-            BuildSlot(i);
-
-        var footer = new HBoxContainer { MouseFilter = Control.MouseFilterEnum.Ignore };
-        footer.AddThemeConstantOverride("separation", 10);
-        _feedbackLabel = MakeLabel("", 14, UiKit.Gold);
-        var hint = MakeLabel("1-9 0 - = use  |  PgUp/PgDn or wheel: page", 12, UiKit.Muted, HorizontalAlignment.Right);
-        footer.AddChild(_feedbackLabel);
-        footer.AddChild(UiKit.Spacer());
-        footer.AddChild(hint);
-        column.AddChild(footer);
+        _root.Resized+=()=>{foreach(var b in _bars) Layout(b);};
+        _cast=UiKit.Progress(new Color("bd8ad7"),8,360);
+        _root.AddChild(_cast);
+        UiKit.Place(_cast,Control.LayoutPreset.CenterBottom,-180,-159,180,-151);
+        _cast.Visible=false;
+        var popup=new CanvasLayer {Layer=27};
+        AddChild(popup);
+        _dismiss=new Control{Visible=false,MouseFilter=Control.MouseFilterEnum.Stop};
+        _top=new Control {MouseFilter=Control.MouseFilterEnum.Ignore};
+        popup.AddChild(_top);
+        _top.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
+        popup.AddChild(_dismiss);
+        _dismiss.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
+        _dismiss.GuiInput+=e=>{if(e is InputEventMouseButton {Pressed:true})CloseMenu();};
+        _menu=Box(_dismiss,0,0,316,244,"101219","77603a");
+        _menu.MouseFilter=Control.MouseFilterEnum.Stop;
+        VisibilityChanged+=()=>{ if(!Visible) { CloseMenu(); HideTip(); } };
+        Refresh();
+        _character.Changed+=OnChanged;
     }
-
-    private void BuildSlot(int index)
+    private void OnChanged()
     {
-        var button = new Button
+        if(_level!=_character.Level || _known.Count!=_character.KnownAbilityIds.Count)Refresh();
+    }
+    public override void _ExitTree()=>_character.Changed-=OnChanged;
+
+    public void Refresh()
+    {
+        _level=_character.Level;
+        _known.Clear();
+        _known.AddRange(AbilityDatabase.ForClass(_character.Class).Where(a=>Available(a.Id)).OrderBy(a=>a.Level).ThenBy(a=>a.Name));
+        if(_bars.Count==0)
         {
-            Name = $"Slot{index + 1}",
-            CustomMinimumSize = new Vector2(110, 70),
-            FocusMode = Control.FocusModeEnum.None,
-            MouseFilter = Control.MouseFilterEnum.Stop,
-            ClipText = true,
-        };
-        var border = new Color(0.34f, 0.30f, 0.23f, 0.95f);
-        button.AddThemeStyleboxOverride("normal", SlotStyle(new Color(0.07f, 0.09f, 0.125f, 0.94f), border));
-        button.AddThemeStyleboxOverride("hover", SlotStyle(new Color(0.11f, 0.145f, 0.195f, 0.98f), UiKit.Gold));
-        button.AddThemeStyleboxOverride("pressed", SlotStyle(new Color(0.16f, 0.14f, 0.09f, 0.98f), UiKit.Gold));
-        button.AddThemeStyleboxOverride("disabled", SlotStyle(new Color(0.05f, 0.06f, 0.08f, 0.80f), new Color(0.2f, 0.2f, 0.2f, 0.8f)));
-        button.GuiInput += OnBarGuiInput;
-
-        var content = new VBoxContainer { MouseFilter = Control.MouseFilterEnum.Ignore, Alignment = BoxContainer.AlignmentMode.Center };
-        content.AddThemeConstantOverride("separation", 0);
-        content.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
-        content.OffsetLeft = 5;
-        content.OffsetTop = 3;
-        content.OffsetRight = -5;
-        content.OffsetBottom = -3;
-        button.AddChild(content);
-
-        var top = new HBoxContainer { MouseFilter = Control.MouseFilterEnum.Ignore };
-        top.AddThemeConstantOverride("separation", 2);
-        var keyLabel = MakeLabel(KeyLabel(index), 13, UiKit.Gold);
-        var kindLabel = MakeLabel("", 10, UiKit.Muted, HorizontalAlignment.Right);
-        top.AddChild(keyLabel);
-        top.AddChild(UiKit.Spacer());
-        top.AddChild(kindLabel);
-        content.AddChild(top);
-
-        var nameLabel = MakeLabel("", 13, UiKit.Text, HorizontalAlignment.Center);
-        nameLabel.ClipText = true;
-        content.AddChild(nameLabel);
-
-        var footLabel = MakeLabel("", 11, UiKit.Muted, HorizontalAlignment.Center);
-        footLabel.ClipText = true;
-        content.AddChild(footLabel);
-
-        int slot = index;
-        button.Pressed += () => ActivateSlot(slot);
-        _slotButtons[index] = button;
-        _keyLabels[index] = keyLabel;
-        _kindLabels[index] = kindLabel;
-        _nameLabels[index] = nameLabel;
-        _footLabels[index] = footLabel;
-        _slotRow.AddChild(button);
+            var initial=new HotbarSave();
+            for(int i=0;i<Math.Min(SlotsPerPage,_known.Count);i++)initial.Slots[i]=_known[i].Id;
+            AddBar(initial);
+        }
+        foreach(var b in _bars)Render(b);
     }
 
-    private static string KeyLabel(int index)
+    internal HotbarSave[] Snapshot()=>_bars.Select(b=>new HotbarSave{ X=b.Data.X,Y=b.Data.Y,Scale=b.Data.Scale,Locked=b.Data.Locked,View=b.Data.View,Slots=b.Data.Slots.ToArray() }).ToArray();
+    internal void Restore(HotbarSave[]? saved,string[] legacy)
     {
-        if (index >= 0 && index <= 8) return (index + 1).ToString();
-        return index switch { 9 => "0", 10 => "-", 11 => "=", _ => "?" };
-    }
-
-    private static string KindBadge(AbilityDef ability)
-    {
-        return ability.Kind switch
+        CloseMenu();
+        foreach(var b in _bars)b.Frame.QueueFree();
+        _bars.Clear(); _active=null;
+        foreach(var data in saved??[])
         {
-            AbilityKind.Spell => "SPELL",
-            AbilityKind.Song => "SONG",
-            AbilityKind.Ability => "ABILITY",
-            AbilityKind.Instrument => "INSTR",
-            _ => "",
-        };
+            if(data?.Slots==null)continue;
+            var slots=new string[SlotsPerPage];
+            Array.Copy(data.Slots,slots,Math.Min(slots.Length,data.Slots.Length));
+            data.Slots=slots;
+            AddBar(data);
+        }
+        if(_bars.Count==0 && legacy.Any(Available))
+        {
+            var first=new HotbarSave();
+            Array.Copy(legacy,first.Slots,Math.Min(legacy.Length,SlotsPerPage));
+            AddBar(first);
+        }
+        Refresh();
     }
 
-    private static string FootText(AbilityDef ability)
+    private bool Available(string? id)=>!string.IsNullOrEmpty(id) && _character.KnowsAbility(id) && AbilityDatabase.Get(id) is {} a && a.Level<=_character.Level;
+    private Vector2 Travel(Bar b)=>(_root.Size-b.Frame.Size*b.Frame.Scale).Max(Vector2.Zero);
+    private void SetView(Bar b,HotbarView view)
     {
-        if (ability.ManaCost > 0f) return $"{ability.ManaCost:0} mana";
-        if (ability.Kind == AbilityKind.Song) return "song";
-        if (ability.Kind == AbilityKind.Ability) return "instant";
-        return ability.CastTimeSeconds > 0.001f ? $"{ability.CastTimeSeconds:0.#}s" : "instant";
+        b.Data.View=view;
+        int gap=view switch { HotbarView.Compact=>0,HotbarView.Comfortable=>15,_=>5 };
+        var size=new Vector2(SlotsPerPage*(Cell+gap)+gap,Cell+2*gap);
+        b.Frame.Size=size;
+        b.Extension.Position=new Vector2(-Wing,0);
+        b.Extension.Size=size+new Vector2(2*Wing,0);
+        b.Extension.Hide();
+        for(int i=0;i<SlotsPerPage;i++)b.Buttons[i].Position=new Vector2(gap+i*(Cell+gap),gap);
+        Layout(b);
     }
-
+    private void Layout(Bar b)
+    {
+        if(_root.Size.X<1 || _root.Size.Y<1)return;
+        var d=b.Data;
+        d.Scale=Math.Clamp(d.Scale,.55f,1.65f);
+        var fit=_root.Size/b.Frame.Size;
+        var size=WindowGesture.GridSize(_root,b.Frame.Size*Math.Min(d.Scale,Math.Min(fit.X,fit.Y)));
+        b.Frame.Scale=size/b.Frame.Size;
+        var range=(_root.Size-size).Max(Vector2.Zero);
+        b.Frame.Position=WindowGesture.GridPosition(_root,size,range*new Vector2(d.X,d.Y));
+    }
+    private void CreateBar(Bar source)
+    {
+        var data=new HotbarSave { Scale=source.Data.Scale,View=source.Data.View,Locked=source.Data.Locked };
+        var size=source.Frame.Size*source.Frame.Scale;
+        var origin=source.Frame.Position;
+        var range=Travel(source);
+        var pos=origin;
+        for(int k=1;k<=_bars.Count+1;k++)
+        {
+            bool found=false;
+            foreach(int sign in new[]{-1,1})
+            {
+                var candidate=origin+new Vector2(0,sign*k*(size.Y+6));
+                if(candidate.Y<0 || candidate.Y>range.Y || _bars.Any(other=>new Rect2(other.Frame.Position,other.Frame.Size*other.Frame.Scale).Intersects(new Rect2(candidate,size))))continue;
+                pos=candidate;
+                found=true;
+                break;
+            }
+            if(found)break;
+        }
+        var fraction=pos/range.Max(Vector2.One);
+        data.X=fraction.X; data.Y=fraction.Y;
+        AddBar(data);
+    }
+    internal void DeleteBar(int index)
+    {
+        if(_bars.Count<=1 || index<0 || index>=_bars.Count)return;
+        var b=_bars[index];
+        _bars.RemoveAt(index);
+        b.Frame.QueueFree();
+        if(_active==b)_active=_bars[0];
+        HideTip();
+        foreach(var bar in _bars)Render(bar);
+    }
+    private void AddBar(HotbarSave data)
+    {
+        var frame=Box(_root,0,0,Cell,Cell,"0e1018f4","735d37",12);
+        frame.MouseFilter=Control.MouseFilterEnum.Stop;
+        var extension=Box(frame,0,0,Cell,Cell,"0e1018","735d37",12);
+        extension.MouseFilter=Control.MouseFilterEnum.Stop;
+        var b=new Bar {Data=data,Frame=frame,Extension=extension};
+        _bars.Add(b);
+        _active??=b;
+        b.Gesture=new WindowGesture {
+            MinScale=.55f,MaxScale=1.65f,
+            PreferredScale=()=>Math.Min(b.Data.Scale,Math.Min(_root.Size.X/frame.Size.X,_root.Size.Y/frame.Size.Y)),
+            SidePadding=()=>extension.Visible?Wing*frame.Scale.X:0,
+            Locked=()=>b.Data.Locked,
+            EmptySlot=hit=>hit is Button btn && Array.IndexOf(b.Buttons,btn) is int i && i>=0 && string.IsNullOrEmpty(b.Data.Slots[i]),
+            Changed=(pos,scale)=>{
+                b.Data.Scale=scale;
+                var fraction=pos/(_root.Size-WindowGesture.GridSize(_root,frame.Size*scale)).Max(Vector2.One);
+                b.Data.X=fraction.X; b.Data.Y=fraction.Y;
+                Layout(b);
+            }
+        };
+        b.Gesture.Bind(frame);
+        extension.GuiInput+=e=>Context(b,-1,e);
+        frame.GuiInput+=e=>Context(b,-1,e);
+        for(int i=0;i<SlotsPerPage;i++)
+        {
+            int slot=i;
+            var button=b.Buttons[i]=Btn(frame,"",0,0,Cell,Cell,()=>Activate(b,slot));
+            button.MouseEntered+=()=>ShowTip(b,slot);
+            button.MouseExited+=HideTip;
+            FollowRow(button,()=>_tip);
+            button.GuiInput+=e=>Context(b,slot,e);
+            button.SetDragForwarding(Callable.From<Vector2,Variant>(_=>BeginDrag(b,slot)),Callable.From<Vector2,Variant,bool>((_,payload)=>ReadDrop(payload)!=null),
+                Callable.From<Vector2,Variant>((_,payload)=>{
+                    if(ReadDrop(payload) is not {} id)return;
+                    if(_source is {} source)
+                    {
+                        source.Data.Slots[_sourceIndex]=b.Data.Slots[slot];
+                        if(source!=b)Render(source);
+                        _source=null;
+                    }
+                    b.Data.Slots[slot]=id;
+                    HideTip();
+                    Render(b);
+                }));
+        }
+        SetView(b,data.View);
+        Render(b);
+    }
+    private string? ReadDrop(Variant data)
+    {
+        if(data.VariantType!=Variant.Type.String)return null;
+        string value=data.AsString();
+        return value.StartsWith("spell:",StringComparison.Ordinal) && Available(value[6..]) ? value[6..]:null;
+    }
+    private Variant BeginDrag(Bar bar,int slot)
+    {
+        var id=bar.Data.Slots[slot];
+        if(string.IsNullOrEmpty(id) || AbilityDatabase.Get(id) is not {} ability)return default;
+        HideTip();
+        _source=bar;
+        _sourceIndex=slot;
+        _releasedOutside=false;
+        var (symbol,tone)=SpellBookUI.Symbol(ability);
+        var preview=new Control {MouseFilter=Control.MouseFilterEnum.Ignore};
+        Icon(preview,symbol,-32,-32,64,tone);
+        bar.Buttons[slot].SetDragPreview(preview);
+        return "spell:"+id;
+    }
+    public override void _Input(InputEvent input)
+    {
+        if(_source!=null && input is InputEventMouseButton { ButtonIndex:MouseButton.Left,Pressed:false } release)
+            _releasedOutside=!_bars.Any(b=>b.Frame.GetGlobalRect().HasPoint(release.Position));
+    }
+    public override void _Notification(int what)
+    {
+        if(what!=Control.NotificationDragEnd || _source is not {} source)return;
+        _source=null;
+        // Escape and drops on the bar padding leave the original slot intact.
+        if(_releasedOutside && _bars.Contains(source))
+        {
+            source.Data.Slots[_sourceIndex]="";
+            Render(source);
+        }
+    }
+    private void Context(Bar b,int slot,InputEvent e)
+    {
+        if(e is not InputEventMouseButton {Pressed:true,ButtonIndex:MouseButton.Right} mb)return;
+        HideTip();
+        if(!mb.ShiftPressed && slot>=0 && !string.IsNullOrEmpty(b.Data.Slots[slot]))
+        {
+            b.Data.Slots[slot]="";
+            Render(b);
+            return;
+        }
+        Clear(_menu);
+        int y=12;
+        Button Item(string text,Action action)
+        {
+            var btn=Btn(_menu,text,12,y,292,51,()=>{CloseMenu();action();},size:22);
+            y+=57;
+            return btn;
+        }
+        Item(b.Data.Locked?"Unlock position":"Lock position",()=>{b.Data.Locked=!b.Data.Locked; b.Extension.Hide(); Render(b);});
+        Item("New hotbar",()=>CreateBar(b));
+        Section(_menu,"SPACING",20,y+4,272);
+        y+=45;
+        foreach(var view in new[]{HotbarView.Compact,HotbarView.Default,HotbarView.Comfortable})
+        {
+            var option=Item(view.ToString(),()=>SetView(b,view));
+            option.Name="Spacing"+view;
+            Mark(option,view==b.Data.View);
+        }
+        y+=8;
+        Item("Delete hotbar",()=>DeleteBar(_bars.IndexOf(b))).Disabled=_bars.Count==1;
+        _menu.Size=new(316,y+6);
+        _menu.Position=mb.GlobalPosition.Clamp(Vector2.Zero,(_dismiss.Size-_menu.Size).Max(Vector2.Zero));
+        _dismiss.MoveToFront();
+        _dismiss.Show();
+    }
+    private void CloseMenu()=>_dismiss.Hide();
+    private void Render(Bar b)
+    {
+        for(int i=0;i<SlotsPerPage;i++)
+        {
+            var button=b.Buttons[i];
+            if(b.Images[i] is {} old){old.Hide();old.QueueFree();b.Images[i]=null;}
+            string id=b.Data.Slots[i];
+            if(string.IsNullOrEmpty(id) || AbilityDatabase.Get(id) is not {} a)continue;
+            var (symbol,tone)=SpellBookUI.Symbol(a);
+            b.Images[i]=Icon(button,symbol,0,0,Cell,tone);
+        }
+    }
+    private void HideTip(){_tip?.Hide();_tip?.QueueFree();_tip=null;}
+    private void ShowTip(Bar b,int index)
+    {
+        HideTip();
+        if(_dismiss.Visible || GetViewport().GuiIsDragging())return;
+        var id=b.Data.Slots[index];
+        if(string.IsNullOrEmpty(id)||AbilityDatabase.Get(id) is not {} a)return;
+        var (symbol,tone)=SpellBookUI.Symbol(a);
+        string key=b==_active?"   ·   "+("1234567890-="[index]):"";
+        var t=_tip=Tip(_top,640,symbol,tone,a.Name,$"{a.Kind}   ·   Level {a.Level}{key}");
+        var body=Txt(t,BuildTooltip(a).Split('\n',2).Last(),34,160,570,80,24,White,wrap:true);
+        t.Size=new(640,202+Math.Max(80,body.GetMinimumSize().Y));
+        Follow(t,_top.GetLocalMousePosition());
+    }
+    private void Activate(Bar bar,int i)
+    {
+        string id=bar.Data.Slots[i];
+        if(HotkeysEnabled && Available(id))_engine.TryUseAbility(id);
+    }
+    public override void _Process(double delta)
+    {
+        if(!Visible)return;
+        var hover=GetViewport().GuiGetHoveredControl();
+        foreach(var b in _bars)
+        {
+            var extend=b.Data.View==HotbarView.Compact && !b.Data.Locked &&
+                (b.Gesture.Held || hover==b.Frame || (hover!=null && b.Frame.IsAncestorOf(hover)));
+            if(b.Extension.Visible!=extend)b.Extension.Visible=extend;
+        }
+        foreach(var b in _bars)
+        for(int i=0;i<SlotsPerPage;i++)
+        {
+            string id=b.Data.Slots[i];
+            if(b.Images[i] is not {} image)continue;
+            image.Modulate=!_character.KnowsAbility(id)||_engine.GetCooldownRemaining(id)>.05f ? new Color(.44f,.44f,.48f)
+                :_engine.ActiveSong?.Id==id ? new Color(1.3f,1.25f,.7f)
+                :_engine.ActiveCast?.Id==id ? new Color(.75f,1.1f,1.5f):Colors.White;
+        }
+        _cast.Visible=_engine.IsCasting;
+        if(_cast.Visible)_cast.Value=100*_engine.CastProgress01;
+    }
+    public override void _UnhandledInput(InputEvent e)
+    {
+        if(e is not InputEventKey {Pressed:true,Echo:false} k)return;
+        var code=k.PhysicalKeycode==Key.None?k.Keycode:k.PhysicalKeycode;
+        if(_dismiss.Visible && code==Key.Escape){CloseMenu();GetViewport().SetInputAsHandled();return;}
+        if(!HotkeysEnabled || !Visible || k.CtrlPressed || k.AltPressed || k.MetaPressed || _active==null)return;
+        if(code is Key.Pageup or Key.Pagedown)
+        {
+            int index=(_bars.IndexOf(_active)+(code==Key.Pageup?-1:1)+_bars.Count)%_bars.Count;
+            _active=_bars[index];
+            foreach(var b in _bars)b.Frame.AddThemeStyleboxOverride("panel",Style("0e1018f4",b==_active?Gold:"735d37",18));
+        }
+        else if(Array.IndexOf(Keys,code) is int i && i>=0)Activate(_active,i);
+        else return;
+        GetViewport().SetInputAsHandled();
+    }
     private static string BuildTooltip(AbilityDef ability)
     {
         var lines = new List<string>
@@ -266,249 +383,4 @@ public partial class ActionBarUI : CanvasLayer
         return string.Join("\n", lines);
     }
 
-    private void OnCharacterChanged() => _dirty = true;
-
-    private void OnEngineMessage(string message)
-    {
-        ShowFeedback(message);
-    }
-
-    private void ShowFeedback(string message)
-    {
-        if (_feedbackLabel == null) return;
-        _feedbackLabel.Text = message ?? "";
-        _feedbackSecondsLeft = string.IsNullOrWhiteSpace(message) ? 0f : 4f;
-    }
-
-    /// <summary>Rebuilds the known-ability list and slot labels. Safe to call headless or at any time.</summary>
-    public void Refresh()
-    {
-        var knownIds = new HashSet<string>(_character.KnownAbilityIds, StringComparer.OrdinalIgnoreCase);
-        _known.Clear();
-        foreach (AbilityDef ability in AbilityDatabase.ForClass(_character.Class.ToString()))
-        {
-            if (knownIds.Contains(ability.Id)) _known.Add(ability);
-        }
-        _known.Sort(static (a, b) =>
-        {
-            int level = a.Level.CompareTo(b.Level);
-            if (level != 0) return level;
-            int kind = a.Kind.CompareTo(b.Kind);
-            if (kind != 0) return kind;
-            return string.Compare(a.Name, b.Name, StringComparison.OrdinalIgnoreCase);
-        });
-
-        _pageCount = Math.Max(1, (_known.Count + SlotsPerPage - 1) / SlotsPerPage);
-        _page = Math.Clamp(_page, 0, _pageCount - 1);
-        _pageItems.Clear();
-        int start = _page * SlotsPerPage;
-        for (int offset = 0; offset < SlotsPerPage; offset++)
-        {
-            int index = start + offset;
-            if (index >= _known.Count) break;
-            _pageItems.Add(_known[index]);
-        }
-
-        for (int i = 0; i < SlotsPerPage; i++)
-        {
-            Button button = _slotButtons[i];
-            if (i >= _pageItems.Count)
-            {
-                button.Visible = false;
-                button.TooltipText = "";
-                button.Modulate = new Color(1f, 1f, 1f, 1f);
-                _nameLabels[i].Text = "";
-                _kindLabels[i].Text = "";
-                _footLabels[i].Text = "";
-                continue;
-            }
-            AbilityDef ability = _pageItems[i];
-            button.Visible = true;
-            button.TooltipText = BuildTooltip(ability);
-            _keyLabels[i].Text = KeyLabel(i);
-            _kindLabels[i].Text = KindBadge(ability);
-            _kindLabels[i].AddThemeColorOverride("font_color", ability.Kind switch
-            {
-                AbilityKind.Spell => UiKit.Accent,
-                AbilityKind.Song => new Color(0.78f, 0.62f, 0.95f, 1f),
-                AbilityKind.Ability => UiKit.Gold,
-                _ => UiKit.Muted,
-            });
-            _nameLabels[i].Text = ability.Name;
-            _nameLabels[i].TooltipText = ability.Name;
-        }
-
-        _pageLabel.Text = _known.Count == 0
-            ? "No abilities yet"
-            : $"Page {_page + 1}/{_pageCount}  ({_known.Count} known)";
-        _dirty = false;
-        UpdateLive();
-    }
-
-    public void SetPage(int page)
-    {
-        int count = Math.Max(1, (_known.Count + SlotsPerPage - 1) / SlotsPerPage);
-        if (_known.Count == 0 && _dirty) Refresh();
-        count = Math.Max(1, (_known.Count + SlotsPerPage - 1) / SlotsPerPage);
-        int clamped = Math.Clamp(page, 0, count - 1);
-        if (clamped == _page && _pageItems.Count > 0) return;
-        _page = clamped;
-        Refresh();
-    }
-
-    public void NextPage() => SetPage(WrapPage(_page + 1));
-    public void PreviousPage() => SetPage(WrapPage(_page - 1));
-
-    private int WrapPage(int page)
-    {
-        int count = Math.Max(1, (_known.Count + SlotsPerPage - 1) / SlotsPerPage);
-        return ((page % count) + count) % count;
-    }
-
-    /// <summary>Activates the visible slot at index (0-based: key 1 is index 0) for the current page.</summary>
-    public bool ActivateSlot(int index)
-    {
-        if (index < 0 || index >= _pageItems.Count) return false;
-        AbilityDef ability = _pageItems[index];
-        bool used = _engine.TryUseAbility(ability.Id);
-        if (!used)
-        {
-            // TryUseAbility sends its own failure reason through CombatEngine.Message; make sure the bar
-            // still gives visible feedback if no subscriber exists or the reason was empty.
-            if (string.IsNullOrWhiteSpace(_feedbackLabel.Text) || _feedbackSecondsLeft <= 0f)
-            {
-                string reason = _engine.IsAbilityReady(ability.Id, out string why) ? "Ability failed." : why;
-                ShowFeedback(reason);
-            }
-        }
-        UpdateLive();
-        return used;
-    }
-
-    public override void _Process(double delta)
-    {
-        float dt = (float)delta;
-        _refreshTimer -= dt;
-        if (_refreshTimer <= 0f || _dirty)
-        {
-            _refreshTimer = 0.25f;
-            Refresh();
-        }
-        else
-        {
-            UpdateLive();
-        }
-
-        if (_feedbackSecondsLeft > 0f)
-        {
-            _feedbackSecondsLeft -= dt;
-            if (_feedbackSecondsLeft <= 0f) _feedbackLabel.Text = "";
-        }
-    }
-
-    private void UpdateLive()
-    {
-        if (_targetLabel == null) return;
-        CombatMob? target = _engine.Target;
-        _targetLabel.Text = target != null && target.IsAlive
-            ? $"Target: {target.Name}  {target.Hp}/{target.MaxHp}  (L{target.Level})"
-            : "No target  |  Tab: next target  |  H: talk / hail";
-
-        PetState? pet = _engine.Pet;
-        _petLabel.Text = pet != null && pet.IsAlive ? $"Pet: {pet.Name}  {pet.Hp}/{pet.MaxHp}" : "";
-
-        AbilityDef? song = _engine.ActiveSong;
-        _songLabel.Text = song != null ? $"Song: {song.Name}" : "";
-
-        for (int i = 0; i < _pageItems.Count && i < SlotsPerPage; i++)
-        {
-            AbilityDef ability = _pageItems[i];
-            float cooldown = _engine.GetCooldownRemaining(ability.Id);
-            bool activeSong = song != null && string.Equals(song.Id, ability.Id, StringComparison.OrdinalIgnoreCase);
-            bool casting = _engine.ActiveCast != null && string.Equals(_engine.ActiveCast.Id, ability.Id, StringComparison.OrdinalIgnoreCase);
-            if (activeSong) _slotButtons[i].Modulate = new Color(1.18f, 1.08f, 0.72f, 1f);
-            else if (casting) _slotButtons[i].Modulate = new Color(0.80f, 0.92f, 1.20f, 1f);
-            else if (cooldown > 0.05f) _slotButtons[i].Modulate = new Color(0.58f, 0.58f, 0.62f, 1f);
-            else _slotButtons[i].Modulate = new Color(1f, 1f, 1f, 1f);
-
-            string foot = FootText(ability);
-            if (cooldown > 0.05f) foot = $"wait {cooldown:0.0}s";
-            else if (activeSong) foot = "ACTIVE";
-            _footLabels[i].Text = foot;
-            _footLabels[i].AddThemeColorOverride("font_color", activeSong ? UiKit.Gold : cooldown > 0.05f ? UiKit.Bad : UiKit.Muted);
-        }
-
-        AbilityDef? cast = _engine.ActiveCast;
-        bool showCast = _engine.IsCasting && cast != null;
-        _castBar.Visible = showCast;
-        if (showCast)
-        {
-            _castBar.Value = Math.Clamp(_engine.CastProgress01 * 100.0, 0.0, 100.0);
-            string suffix = cast!.Kind == AbilityKind.Song ? "song" : "casting";
-            _castLabel.Text = $"{cast.Name}  -  {suffix}  {_engine.CastProgress01 * 100f:0}%";
-        }
-        else
-        {
-            _castLabel.Text = "";
-        }
-    }
-
-    private void OnBarGuiInput(InputEvent @event)
-    {
-        if (@event is not InputEventMouseButton mouse || !mouse.Pressed) return;
-        if (mouse.ButtonIndex == MouseButton.WheelUp) { PreviousPage(); AcceptEvent(); }
-        else if (mouse.ButtonIndex == MouseButton.WheelDown) { NextPage(); AcceptEvent(); }
-    }
-
-    private void AcceptEvent()
-    {
-        if (IsInsideTree()) GetViewport().SetInputAsHandled();
-    }
-
-    private static int SlotFromKey(InputEventKey key)
-    {
-        Key code = key.Keycode != Key.None ? key.Keycode : key.PhysicalKeycode;
-        for (int i = 0; i < SlotKeys.Length; i++)
-        {
-            if (code == SlotKeys[i] || key.PhysicalKeycode == SlotKeys[i]) return i;
-        }
-        return -1;
-    }
-
-    public override void _UnhandledInput(InputEvent @event)
-    {
-        if (!IsInsideTree()) return;
-        if (@event is not InputEventKey key || !key.Pressed || key.Echo) return;
-        if (GetViewport()?.GuiGetFocusOwner() is LineEdit or TextEdit) return;
-
-        Key code = key.Keycode != Key.None ? key.Keycode : key.PhysicalKeycode;
-        if (code == Key.Pageup || key.PhysicalKeycode == Key.Pageup)
-        {
-            PreviousPage();
-            AcceptEvent();
-            return;
-        }
-        if (code == Key.Pagedown || key.PhysicalKeycode == Key.Pagedown)
-        {
-            NextPage();
-            AcceptEvent();
-            return;
-        }
-        if (!HotkeysEnabled) return;
-        if (key.CtrlPressed || key.AltPressed || key.MetaPressed) return;
-        int slot = SlotFromKey(key);
-        if (slot < 0) return;
-        ActivateSlot(slot);
-        AcceptEvent();
-    }
-
-    public override void _ExitTree()
-    {
-        if (_subscribed)
-        {
-            _engine.Message -= OnEngineMessage;
-            _character.Changed -= OnCharacterChanged;
-            _subscribed = false;
-        }
-    }
 }

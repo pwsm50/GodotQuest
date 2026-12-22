@@ -28,12 +28,12 @@ public partial class EscapeMenuUI : CanvasLayer
     private PanelContainer _mainPage = null!;
     private PanelContainer _optionsPage = null!;
     private Label _characterSummary = null!;
-    private CheckButton _debugToggle = null!;
+    private PanelContainer _debugPanel = null!;
     private Label _debugLevelLabel = null!;
     private Label _debugGearLabel = null!;
     private Label _debugStatusLabel = null!;
     private readonly List<Button> _debugButtons = new();
-    private bool _debugToggleSyncing;
+
 
     private readonly Dictionary<string, Button> _tabButtons = new(StringComparer.OrdinalIgnoreCase);
     private VBoxContainer _graphicsTab = null!;
@@ -52,6 +52,7 @@ public partial class EscapeMenuUI : CanvasLayer
     private HSlider _uiScaleSlider = null!;
     private HSlider _maxFpsSlider = null!;
     private HSlider _masterVolumeSlider = null!;
+    private CheckButton _recenter = null!;
     private HSlider _animationSpeedSlider = null!;
     private Label _optionsStatus = null!;
     private Label _diagnosticsStatus = null!;
@@ -74,6 +75,7 @@ public partial class EscapeMenuUI : CanvasLayer
     public string DebugLevelText => _debugLevelLabel.Text;
     public string DebugGearText => _debugGearLabel.Text;
 
+    public event Action? SelectCharacterRequested;
     public event Action? ExitRequested;
     public event Action? ResumeRequested;
     public event Action? SettingsChanged;
@@ -165,12 +167,7 @@ public partial class EscapeMenuUI : CanvasLayer
     public void SetDebugEnabled(bool enabled)
     {
         DebugEnabled = enabled;
-        if (_debugToggle.ButtonPressed != enabled)
-        {
-            _debugToggleSyncing = true;
-            _debugToggle.ButtonPressed = enabled;
-            _debugToggleSyncing = false;
-        }
+        _debugPanel.Visible = enabled;
         foreach (Button button in _debugButtons)
             button.Disabled = !enabled;
         _debugStatusLabel.Text = enabled
@@ -231,87 +228,96 @@ public partial class EscapeMenuUI : CanvasLayer
 
     private void BuildUi()
     {
-        _root = new Control { Name = "EscapeRoot", MouseFilter = Control.MouseFilterEnum.Stop };
+        _root = new Control { Name = "EscapeRoot", MouseFilter = Control.MouseFilterEnum.Ignore };
         AddChild(_root);
         _root.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
 
-        var dim = new ColorRect
+        var dim = new TextureRect
         {
-            Name = "Dim",
-            Color = new Color(0.005f, 0.008f, 0.014f, 0.68f),
-            MouseFilter = Control.MouseFilterEnum.Stop,
+            Texture = new GradientTexture2D
+            {
+                Width = 1024, Height = 4,
+                Gradient = new Gradient
+                {
+                    Offsets = [0f, .21f, .48f, 1f],
+                    Colors = [new Color("030408ff"), new Color("05050afa"), new Color("080919a8"), new Color("0b102478")]
+                }
+            },
+            ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
+            MouseFilter = Control.MouseFilterEnum.Ignore,
+            Modulate = new Color(1,1,1,.52f),
         };
         _root.AddChild(dim);
         dim.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
 
-        var center = new CenterContainer { Name = "Center", MouseFilter = Control.MouseFilterEnum.Ignore };
-        _root.AddChild(center);
-        center.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
-
         _mainPage = BuildMainPage();
-        center.AddChild(_mainPage);
+        _root.AddChild(_mainPage);
+        _ = new FloatingPanel(_root,_mainPage,"escape",.74f,new(.13f,.48f),false);
         _optionsPage = BuildOptionsPage();
-        _optionsPage.Visible = false;
-        center.AddChild(_optionsPage);
+        _optionsPage.Visible=false;
+        _root.AddChild(_optionsPage);
+        _ = new FloatingPanel(_root,_optionsPage,"options",.76f,new(.5f,.44f),false);
     }
 
     private PanelContainer BuildMainPage()
     {
-        var box = new VBoxContainer { MouseFilter = Control.MouseFilterEnum.Stop };
-        box.AddThemeConstantOverride("separation", 14);
-
-        var title = UiKit.Label("PAUSED", 42, UiKit.Gold);
+        var box = UiKit.VBox(12);
+        box.AddChild(CourtTheme.Seal());
+        var title = CourtTheme.Heading("C A M P   C H E C K", 53);
         title.HorizontalAlignment = HorizontalAlignment.Center;
         box.AddChild(title);
-
-        _characterSummary = UiKit.Label("", 20, UiKit.Muted, false);
+        _characterSummary = UiKit.Label("", 19, CourtTheme.Violet, false);
         _characterSummary.HorizontalAlignment = HorizontalAlignment.Center;
         box.AddChild(_characterSummary);
+        box.AddChild(CourtTheme.Rule());
 
-        var divider = new ColorRect { Color = new Color(0.38f, 0.33f, 0.25f, 0.55f), CustomMinimumSize = new Vector2(0, 2), MouseFilter = Control.MouseFilterEnum.Ignore };
-        box.AddChild(divider);
+        var selection = CourtTheme.Selection();
+        var plain = new StyleBoxEmpty { ContentMarginLeft = 154 };
+        Button Entry(string caption, string path, Action pressed)
+        {
+            var button = new Button
+            {
+                Text = caption, Alignment = HorizontalAlignment.Left,
+                FocusMode = Control.FocusModeEnum.All, CustomMinimumSize = new Vector2(640, 79),
+                MouseDefaultCursorShape = Control.CursorShape.PointingHand,
+            };
+            var icon = CourtTheme.Art(40,40,$"""<path d="{path}" fill="none" stroke="url(#gold)" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>""");
+            button.AddChild(icon);
+            UiKit.Place(icon, Control.LayoutPreset.CenterLeft, 76, -20, 116, 20);
+            button.AddThemeFontOverride("font", CourtTheme.Serif());
+            button.AddThemeFontSizeOverride("font_size", 32);
+            button.AddThemeColorOverride("font_color", CourtTheme.Ivory);
+            button.AddThemeStyleboxOverride("normal", plain);
+            button.AddThemeStyleboxOverride("focus", selection);
+            button.AddThemeStyleboxOverride("hover", selection);
+            button.AddThemeStyleboxOverride("pressed", selection);
+            button.MouseEntered += () => button.GrabFocus();
+            button.Pressed += pressed;
+            box.AddChild(button);
+            return button;
+        }
 
-        Button resume = MakeButton("Resume", OnResume, 26, minHeight: 62);
-        resume.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
-        box.AddChild(resume);
-
-        Button options = MakeButton("Options", OpenOptions, 26, minHeight: 62);
-        options.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
-        box.AddChild(options);
-
-        Button diagnostics = MakeButton("Copy Diagnostics + Telemetry", OnDiagnosticsPressed, 24, minHeight: 56);
-        diagnostics.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
-        diagnostics.TooltipText = "Copies the animation speed value, performance telemetry and setup details to the clipboard and saves a text file.";
-        box.AddChild(diagnostics);
-        _diagnosticsStatus = UiKit.Label("Copies animation speed, FPS telemetry and setup details to the clipboard and saves a text file.", 16, UiKit.Muted, false);
+        var resume = Entry("Resume Game", "M10 4L34 20L10 36ZM16 15L24 20L16 25Z", OnResume);
+        _root.VisibilityChanged += () => { if (_root.IsVisibleInTree() && !IsOptionsOpen) resume.GrabFocus(); };
+        Entry("Settings", "M4 11H12M20 11H36M4 29H21M29 29H36M12 6H20V16H12ZM21 24H29V34H21Z", OpenOptions);
+        Entry("Controls", "M3 8H37V32H3ZM9 15H10M16 15H17M23 15H24M30 15H31M9 21H10M16 21H17M23 21H24M30 21H31M14 27H26",
+            () => { OpenOptions(); SelectTab("controls"); });
+        Entry("Copy Diagnostics", "M11 8H5V36H32V8H26M13 5H25V12H13ZM10 24H15L18 18L22 29L25 24H28", OnDiagnosticsPressed)
+            .TooltipText = "Copy performance and animation details and save a report.";
+        Entry("Debug Tools", "M6 35L27 14Q27 2 36 4L31 10L35 14Q32 20 26 19L11 36ZM6 5L14 7L17 13L13 17L7 14ZM25 26L34 35", () => SetDebugEnabled(!DebugEnabled));
+        _debugPanel = BuildDebugPanel();
+        box.AddChild(_debugPanel);
+        Entry("Exit to Character Select", "M18 5H6V35H18M13 20H36M27 11L36 20L27 29", () => SelectCharacterRequested?.Invoke());
+        Entry("Exit to Desktop", "M20 3V20M12 9A15 15 0 1 0 28 9", OnExit);
+        box.AddChild(CourtTheme.Rule());
+        _diagnosticsStatus = UiKit.Label("", 16, UiKit.Muted, false);
+        _diagnosticsStatus.HorizontalAlignment = HorizontalAlignment.Center;
         _diagnosticsStatus.AutowrapMode = TextServer.AutowrapMode.WordSmart;
         box.AddChild(_diagnosticsStatus);
-
-        var debugHeader = new HBoxContainer { MouseFilter = Control.MouseFilterEnum.Ignore, SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
-        debugHeader.AddThemeConstantOverride("separation", 12);
-        var debugLabel = UiKit.Label("Debug Tools", 22, UiKit.Gold, false);
-        debugLabel.VerticalAlignment = VerticalAlignment.Center;
-        debugHeader.AddChild(debugLabel);
-        debugHeader.AddChild(UiKit.Spacer());
-        _debugToggle = MakeCheckButton("Enabled", "Show level and gear test buttons.");
-        debugHeader.AddChild(_debugToggle);
-        _debugToggle.Toggled += on =>
-        {
-            if (_debugToggleSyncing) return;
-            SetDebugEnabled(on);
-        };
-        box.AddChild(debugHeader);
-
-        box.AddChild(BuildDebugPanel());
-
-        var spacer = new Control { CustomMinimumSize = new Vector2(1, 6), MouseFilter = Control.MouseFilterEnum.Ignore };
-        box.AddChild(spacer);
-
-        Button exit = MakeButton("Exit Game", OnExit, 26, danger: true, minHeight: 62);
-        exit.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
-        box.AddChild(exit);
-
-        return WrapPage(box, new Vector2(880, 0), 30);
+        var panel = new PanelContainer { CustomMinimumSize = new Vector2(710,0) };
+        panel.AddThemeStyleboxOverride("panel", new StyleBoxEmpty());
+        panel.AddChild(box);
+        return panel;
     }
 
     private PanelContainer BuildDebugPanel()
@@ -378,7 +384,7 @@ public partial class EscapeMenuUI : CanvasLayer
 
         var header = new HBoxContainer { MouseFilter = Control.MouseFilterEnum.Ignore, SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
         header.AddThemeConstantOverride("separation", 12);
-        var title = UiKit.Label("OPTIONS", 42, UiKit.Gold);
+        var title = CourtTheme.Heading("Settings", 44);
         header.AddChild(title);
         header.AddChild(UiKit.Spacer());
         Button back = MakeButton("Back", CloseOptions, 21, minHeight: 46, paddingH: 26);
@@ -401,7 +407,9 @@ public partial class EscapeMenuUI : CanvasLayer
 
         var host = new VBoxContainer { MouseFilter = Control.MouseFilterEnum.Ignore, SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
         host.AddThemeConstantOverride("separation", 0);
-        contentPanel.AddChild(host);
+        var scroll = new ScrollContainer {CustomMinimumSize=new Vector2(1220,560),HorizontalScrollMode=ScrollContainer.ScrollMode.Disabled};
+        contentPanel.AddChild(scroll);
+        scroll.AddChild(host);
 
         _graphicsTab = BuildGraphicsTab();
         _audioTab = BuildAudioTab();
@@ -505,12 +513,20 @@ public partial class EscapeMenuUI : CanvasLayer
     {
         var tab = MakeTabContent();
         tab.AddChild(SectionTitle("GAMEPLAY"));
+        _recenter = MakeCheckButton("Recenter camera when moving forward", "After a left drag, release the mouse and move forward to restore the previous pitch and face ahead.");
+        _recenter.Toggled += on =>
+        {
+            if (_syncing) return;
+            _settings.RecenterOnForward = on;
+            CommitSettings();
+        };
+        tab.AddChild(_recenter);
         _animationSpeedSlider = AddSliderRow(tab, "Animation Speed", "Walk and run animation speed. Clips also scale with the real movement speed.",
             25, 300, 5, v => $"{v / 100.0:0.00}x",
             v => { _settings.AnimationSpeedScale = (float)Math.Round(v / 100.0, 2); CommitSettings(); }, out _);
         var row = new HBoxContainer { MouseFilter = Control.MouseFilterEnum.Ignore, SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
         row.AddThemeConstantOverride("separation", 12);
-        var note = UiKit.Label("Walk/run clips scale with real movement speed. Copy this value into the diagnostics report to send it back.", 17, UiKit.Muted, false);
+        var note = UiKit.Label("Adjust the pace of walk and run animations without changing movement speed.", 17, UiKit.Muted, false);
         note.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
         note.AutowrapMode = TextServer.AutowrapMode.WordSmart;
         row.AddChild(note);
@@ -589,8 +605,8 @@ public partial class EscapeMenuUI : CanvasLayer
         {
             ("W / S", "Move forward / back"),
             ("A / D", "Turn the character and camera together (character only while left mouse is held)"),
-            ("Ctrl + A / D", "Strafe left / right"),
-            ("Hold Left + Right mouse", "Move forward"),
+            ("A / D", "Hold right mouse or Ctrl to strafe left / right"),
+            ("Hold Left + Right mouse", "Run in the direction the camera faces"),
             ("Right mouse drag", "Turn camera and snap character to camera forward (cursor hides, returns on release)"),
             ("Left mouse drag", "Turn only the camera (cursor hides, returns on release)"),
             ("Mouse wheel", "Zoom the camera"),
@@ -599,9 +615,12 @@ public partial class EscapeMenuUI : CanvasLayer
             ("Tab / Click", "Select next target / select target"),
             ("F (or Q)", "Toggle auto-attack on the current target"),
             ("H", "Talk to the targeted NPC"),
-            ("1-0, -, =", "Use ability slot"),
+            ("1-0, -, =", "Use a slot on the active hotbar"),
+            ("Page Up / Page Down", "Switch the keyboard to another hotbar"),
+            ("Right-click hotbar", "Lock position, create a hotbar, clear a slot or delete a bar"),
+            ("Drag title / corner", "Move or resize a window"),
             ("E", "Character sheet"),
-            ("V", "Spell book (filter by name, level range and category)"),
+            ("V", "Spell book (drag learned abilities to a hotbar)"),
             ("J", "Quest journal"),
             ("M", "World map"),
             ("K", "UI edit mode"),
@@ -628,21 +647,22 @@ public partial class EscapeMenuUI : CanvasLayer
 
     private static Label SectionTitle(string text)
     {
-        return UiKit.Label(text, 24, UiKit.Gold, false);
+        return CourtTheme.Heading(text, 26);
     }
 
     private Button MakeTabButton(string text, string tabId)
     {
         Button button = MakeButton(text, () => SelectTab(tabId), 21, minHeight: 48, paddingH: 28);
         button.CustomMinimumSize = new Vector2(190, 48);
+        button.AddThemeFontOverride("font", CourtTheme.Serif());
         _tabButtons[tabId] = button;
         return button;
     }
 
     private static void StyleTab(Button button, bool active)
     {
-        Color border = active ? UiKit.Gold : UiKit.PanelBorder;
-        Color normalBg = active ? new Color(0.24f, 0.19f, 0.09f, 0.98f) : ButtonBg;
+        Color border = active ? CourtTheme.Violet : CourtTheme.Brass;
+        Color normalBg = active ? new Color("331b52") : new Color("0d0c12");
         Color hoverBg = active ? PrimaryHoverBg : ButtonHoverBg;
         button.AddThemeStyleboxOverride("normal", MakeBox(normalBg, border, 2, 8, 12, 20));
         button.AddThemeStyleboxOverride("hover", MakeBox(hoverBg, active ? UiKit.Gold : UiKit.Text, 2, 8, 12, 20));
@@ -653,7 +673,7 @@ public partial class EscapeMenuUI : CanvasLayer
     private static PanelContainer WrapPage(Control content, Vector2 minimumSize, int padding)
     {
         var panel = new PanelContainer { MouseFilter = Control.MouseFilterEnum.Stop, CustomMinimumSize = minimumSize };
-        panel.AddThemeStyleboxOverride("panel", UiKit.PanelStyle(UiKit.PanelSolid, UiKit.PanelBorder, 14, 2, padding));
+        panel.AddThemeStyleboxOverride("panel", UiKit.PanelStyle(new Color("090910fa"), CourtTheme.Brass, 4, 2, padding));
         panel.AddChild(content);
         return panel;
     }
@@ -774,6 +794,8 @@ public partial class EscapeMenuUI : CanvasLayer
             onChanged(v);
         };
 
+        // Initial assignments can happen before the Range enters the tree.
+        slider.TreeEntered += () => value.Text = format(slider.Value);
         parent.AddChild(row);
         return slider;
     }
@@ -793,6 +815,7 @@ public partial class EscapeMenuUI : CanvasLayer
         _viewDistanceSlider.Value = _settings.ViewDistanceMeters;
         _uiScaleSlider.Value = _settings.UiScalePercent;
         _maxFpsSlider.Value = _settings.MaxFps;
+        _recenter.ButtonPressed = _settings.RecenterOnForward;
         _animationSpeedSlider.Value = _settings.AnimationSpeedScale * 100.0;
         _masterVolumeSlider.Value = _settings.MasterVolumePercent;
         _syncing = false;

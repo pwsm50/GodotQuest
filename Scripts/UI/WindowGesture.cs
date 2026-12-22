@@ -1,0 +1,127 @@
+using Godot;
+
+namespace CampCheck.UI;
+
+// Observe the actual control under the pointer. No overlay can intercept clicks or drops.
+internal partial class WindowGesture : Node
+{
+    private const string Stack = "floating_game_windows";
+    private Control _panel = null!;
+    private Vector2 _press, _origin, _fixedCorner, _direction;
+    private float _startScale;
+    private bool _held;
+    public float MinScale, MaxScale;
+    public Func<bool>? Locked;
+    public Func<Control,bool>? EmptySlot;
+    public Action<Vector2,float>? Changed;
+    public Action? Finished;
+    public Func<float>? PreferredScale;
+    public Func<float>? SidePadding;
+    public bool Held => _held;
+
+    // Round the two dimensions independently so both far edges lie on the edit grid.
+    public static Vector2 GridSize(Control root, Vector2 size)
+    {
+        var step = UiEditController.GridStep;
+        var available = ((root.GlobalPosition + root.Size) / step).Floor() - (root.GlobalPosition / step).Ceil();
+        return (size / step).Round().Min(available).Max(Vector2.One) * step;
+    }
+
+    public static Vector2 GridPosition(Control root, Vector2 size, Vector2 desired)
+    {
+        var step = UiEditController.GridStep;
+        var origin = root.GlobalPosition;
+        var first = (origin / step).Ceil() * step;
+        var last = ((origin + root.Size - size) / step).Floor() * step;
+        var point = origin + desired;
+        var snap = new Vector2(UiEditController.Snap(point.X), UiEditController.Snap(point.Y));
+        return snap.Clamp(first, last.Max(first)) - origin;
+    }
+
+    public void Bind(Control panel, bool stack = false)
+    {
+        _panel = panel;
+        panel.AddChild(this);
+        panel.VisibilityChanged += () => { _held = false; Raise(); };
+        if (stack)
+        {
+            void Register()
+            {
+                panel.GetCanvasLayerNode().AddToGroup(Stack);
+                Raise();
+            }
+            if (IsInsideTree()) Register();
+            else Ready += Register;
+        }
+    }
+
+    private void Raise()
+    {
+        if (!_panel.IsVisibleInTree()) return;
+        var layer = _panel.GetCanvasLayerNode();
+        if (!layer.IsInGroup(Stack)) return;
+        int z = 17;
+        foreach (var other in GetTree().GetNodesInGroup(Stack).OfType<CanvasLayer>().OrderBy(c => c.Layer))
+            if (other != layer) other.Layer = z++;
+        layer.Layer = z;
+    }
+
+    public override void _Notification(int what)
+    {
+        if (what == NotificationApplicationFocusOut) _held = false;
+    }
+
+    public override void _Input(InputEvent input)
+    {
+        if (!_panel.IsVisibleInTree()) return;
+        var viewport = GetViewport();
+        if (input is InputEventMouseButton { ButtonIndex: MouseButton.Left } click)
+        {
+            if (!click.Pressed)
+            {
+                if (!_held) return;
+                _held = false;
+                Finished?.Invoke();
+                viewport.SetInputAsHandled();
+                return;
+            }
+            var hit = viewport.GuiGetHoveredControl();
+            if (hit == null || (hit != _panel && !_panel.IsAncestorOf(hit))) return;
+            var rect = _panel.GetGlobalRect();
+            var padding = SidePadding?.Invoke() ?? 0;
+            rect = rect.GrowIndividual(padding,0,padding,0);
+            if (!rect.HasPoint(click.Position)) return;
+            Raise();
+            if (Locked?.Invoke() == true) return;
+            var offset = click.Position - rect.GetCenter();
+            var edge = rect.Size / 2 - offset.Abs();
+            _direction = edge.X <= 14 && edge.Y <= 14 ? offset.Sign() : Vector2.Zero;
+            if (_direction == Vector2.Zero && EmptySlot?.Invoke(hit) != true)
+                for (Node? n = hit; n != _panel; n = n.GetParent())
+                    if (n is BaseButton or LineEdit or TextEdit or Godot.Range or SpinBox or SubViewportContainer or ItemList or Tree)
+                        return;
+            viewport.GuiReleaseFocus();
+            _held = true;
+            _origin = _panel.Position;
+            _press = click.Position;
+            _startScale = PreferredScale?.Invoke() ?? _panel.Scale.X;
+            _fixedCorner = _origin + _panel.Size * _panel.Scale * (Vector2.One - _direction) / 2;
+            viewport.SetInputAsHandled();
+        }
+        if (!_held || input is not InputEventMouseMotion motion) return;
+        var bounds = _panel.GetParent<Control>().Size;
+        var delta = (motion.Position - _press) / _panel.GetParent<Control>().GetGlobalTransform().Scale;
+        var pos = _origin + delta;
+        var scale = _startScale;
+        if (_direction != Vector2.Zero)
+        {
+            var room = new Vector2(_direction.X > 0 ? bounds.X - _fixedCorner.X : _fixedCorner.X,
+                                   _direction.Y > 0 ? bounds.Y - _fixedCorner.Y : _fixedCorner.Y) / _panel.Size;
+            var change = (delta * _direction).Dot(_panel.Size) / _panel.Size.LengthSquared();
+            scale = Math.Min(Math.Clamp(_startScale + change, MinScale, MaxScale), Math.Min(room.X, room.Y));
+            pos = _fixedCorner - GridSize(_panel.GetParent<Control>(), _panel.Size * scale) * (Vector2.One - _direction) / 2;
+        }
+        Changed?.Invoke(pos.Clamp(Vector2.Zero, (bounds - _panel.Size * scale).Max(Vector2.Zero)), scale);
+        viewport.SetInputAsHandled();
+    }
+}

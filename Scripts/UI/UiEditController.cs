@@ -67,7 +67,7 @@ public partial class UiEditController : CanvasLayer
 
     private Entry? _selected;
     private Entry? _dragEntry;
-    private bool _dragResize;
+    private Vector2 _resizeDirection;
     private Vector2 _dragStartMouse;
     private Rect2 _dragStartRect;
 
@@ -160,7 +160,7 @@ public partial class UiEditController : CanvasLayer
             ConvertToFreeRect(entry);
         }
         RefreshChromeList();
-        SetStatus("Click an element to select it. Drag to move, drag the bottom-right corner to resize.");
+        SetStatus("Click an element to select it. Drag to move, drag any corner to resize.");
         UpdateSelectionOverlay();
     }
 
@@ -384,12 +384,13 @@ public partial class UiEditController : CanvasLayer
                     if (!hit.Locked && IsInstanceValid(hit.Target))
                     {
                         Rect2 rect = hit.Target.GetGlobalRect();
-                        Rect2 grip = new(rect.End - new Vector2(GripHitSize, GripHitSize), new Vector2(GripHitSize, GripHitSize));
+                        var offset = pos - rect.GetCenter();
+                        var edge = rect.Size / 2 - offset.Abs();
                         _dragEntry = hit;
-                        _dragResize = grip.HasPoint(pos);
+                        _resizeDirection = edge.X <= GripHitSize && edge.Y <= GripHitSize ? offset.Sign() : Vector2.Zero;
                         _dragStartMouse = pos;
                         _dragStartRect = rect;
-                        SetStatus(_dragResize
+                        SetStatus(_resizeDirection != Vector2.Zero
                             ? $"Resizing '{hit.DisplayName}' (5 unit grid)..."
                             : $"Moving '{hit.DisplayName}' (5 unit grid)...");
                     }
@@ -414,9 +415,13 @@ public partial class UiEditController : CanvasLayer
                 if (IsInstanceValid(_dragEntry.Target) && !_dragEntry.Locked)
                 {
                     Vector2 delta = motion.Position - _dragStartMouse;
-                    Rect2 rect = _dragResize
-                        ? new Rect2(_dragStartRect.Position, _dragStartRect.Size + delta)
-                        : new Rect2(_dragStartRect.Position + delta, _dragStartRect.Size);
+                    var rect = new Rect2(_dragStartRect.Position + delta, _dragStartRect.Size);
+                    if (_resizeDirection != Vector2.Zero)
+                    {
+                        var size = (_dragStartRect.Size + delta * _resizeDirection).Max(new Vector2(MinPanelWidth,MinPanelHeight));
+                        var shift = (_dragStartRect.Size - size) * (Vector2.One - _resizeDirection) / 2;
+                        rect = new Rect2(_dragStartRect.Position + shift, size);
+                    }
                     Rect2 snapped = SnapRect(rect);
                     SetTargetGlobalRect(_dragEntry, snapped);
                     _dragEntry.Customized = true;
@@ -735,7 +740,7 @@ public partial class UiEditController : CanvasLayer
     {
         Entry? entry = _dragEntry;
         _dragEntry = null;
-        _dragResize = false;
+        _resizeDirection = Vector2.Zero;
         if (entry != null && save)
         {
             SaveLayout();
