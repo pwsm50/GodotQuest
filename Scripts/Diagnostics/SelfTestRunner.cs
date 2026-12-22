@@ -150,6 +150,90 @@ public static class SelfTestRunner
         return true;
     }
 
+    private static (long X, long Y, long Z) PointKey(float x, float y, float z)
+        => ((long)MathF.Round(x * 1000f), (long)MathF.Round(y * 1000f), (long)MathF.Round(z * 1000f));
+
+    private static bool KeyLess((long X, long Y, long Z) a, (long X, long Y, long Z) b)
+        => a.X != b.X ? a.X < b.X : a.Y != b.Y ? a.Y < b.Y : a.Z < b.Z;
+
+    /// <summary>Vertices on edges used by one tier-0 triangle (zone rim, outside wall, cutouts).</summary>
+    private static HashSet<(long X, long Y, long Z)> OpenBoundaryPoints(List<MeshSurfaceData> surfaces)
+    {
+        var edges = new Dictionary<((long X, long Y, long Z) A, (long X, long Y, long Z) B), int>();
+        void AddEdge((long X, long Y, long Z) a, (long X, long Y, long Z) b)
+        {
+            if (a == b) return;
+            var key = KeyLess(a, b) ? (a, b) : (b, a);
+            edges.TryGetValue(key, out int count);
+            edges[key] = count + 1;
+        }
+        foreach (MeshSurfaceData s in surfaces)
+        {
+            for (int i = 0; i + 2 < s.Indices.Length; i += 3)
+            {
+                int ia = s.Indices[i], ib = s.Indices[i + 1], ic = s.Indices[i + 2];
+                if (ia < 0 || ib < 0 || ic < 0 || ia >= s.VertexCount || ib >= s.VertexCount || ic >= s.VertexCount) continue;
+                var pa = new System.Numerics.Vector3(s.Positions[ia * 3], s.Positions[ia * 3 + 1], s.Positions[ia * 3 + 2]);
+                var pb = new System.Numerics.Vector3(s.Positions[ib * 3], s.Positions[ib * 3 + 1], s.Positions[ib * 3 + 2]);
+                var pc = new System.Numerics.Vector3(s.Positions[ic * 3], s.Positions[ic * 3 + 1], s.Positions[ic * 3 + 2]);
+                if (System.Numerics.Vector3.Cross(pb - pa, pc - pa).LengthSquared() < 1e-14f) continue;
+                var ka = PointKey(pa.X, pa.Y, pa.Z);
+                var kb = PointKey(pb.X, pb.Y, pb.Z);
+                var kc = PointKey(pc.X, pc.Y, pc.Z);
+                AddEdge(ka, kb);
+                AddEdge(kb, kc);
+                AddEdge(kc, ka);
+            }
+        }
+        var result = new HashSet<(long X, long Y, long Z)>();
+        foreach (var pair in edges)
+        {
+            if (pair.Value != 1) continue;
+            result.Add(pair.Key.A);
+            result.Add(pair.Key.B);
+        }
+        return result;
+    }
+
+    /// <summary>
+    /// Every vertex on an open tier-0 mesh edge (zone rim, outside wall, cutouts) must stay in every
+    /// LOD tier of its cell, so far tiers keep the same outline and cannot open holes along the edge.
+    /// </summary>
+    private static bool OpenBoundariesPreserved(WorldSession session, ZoneCacheMeta meta, out int tierPoints, out int missing)
+    {
+        tierPoints = 0;
+        missing = 0;
+        byte[][] bytes = ZoneCacheReader.ReadCellFiles(ZoneCacheReader.ZoneDir(session.CacheRoot, session.ZoneCode), meta);
+        for (int i = 0; i < bytes.Length; i++)
+        {
+            CellFileData file = ZoneBinary.ReadCell(bytes[i]);
+            MeshLodData? tier0 = file.Lods.FirstOrDefault(l => l.Tier == 0);
+            if (tier0 == null) continue;
+            HashSet<(long X, long Y, long Z)> boundary = OpenBoundaryPoints(tier0.Surfaces);
+            if (boundary.Count == 0) continue;
+            foreach (MeshLodData lod in file.Lods)
+            {
+                if (lod.Tier == 0) continue;
+                var present = new HashSet<(long X, long Y, long Z)>();
+                foreach (MeshSurfaceData s in lod.Surfaces)
+                {
+                    for (int k = 0; k < s.Indices.Length; k++)
+                    {
+                        int v = s.Indices[k];
+                        if (v < 0 || v >= s.VertexCount) continue;
+                        present.Add(PointKey(s.Positions[v * 3], s.Positions[v * 3 + 1], s.Positions[v * 3 + 2]));
+                    }
+                }
+                foreach (var p in boundary)
+                {
+                    tierPoints++;
+                    if (!present.Contains(p)) missing++;
+                }
+            }
+        }
+        return tierPoints > 0 && missing == 0;
+    }
+
     public static async Task RunAsync(Node host, CmdLineOptions opts, LoadingScreen? loading)
     {
         int passed = 0, failed = 0;
@@ -201,6 +285,8 @@ public static class SelfTestRunner
             Check(meta.Stats.Tier2Triangles < meta.Stats.Tier0Triangles, $"LOD reduces triangles: tier0={meta.Stats.Tier0Triangles:N0} → tier2={meta.Stats.Tier2Triangles:N0}");
             bool stitched = CellBordersStitched(session, meta, out int stitchedEdges, out int seamMismatches);
             Check(stitched, $"shared cell borders stitch across LOD tiers ({stitchedEdges} edges, {seamMismatches} mismatches)");
+            bool rimPreserved = OpenBoundariesPreserved(session, meta, out int rimTierPoints, out int rimMissing);
+            Check(rimPreserved, $"open mesh edges keep the tier-0 outline in every LOD tier ({rimTierPoints} tier points, {rimMissing} missing)");
 
             Check(session.CollisionShape != null, "collision ConcavePolygonShape3D exists");
             Check(session.CollisionFaceCount == meta.Collision.Triangles && session.CollisionFaceCount > 0,

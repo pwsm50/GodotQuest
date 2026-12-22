@@ -164,19 +164,74 @@ internal static class GeometryUtil
 
     /// <summary>Vertex clustering decimation. Fast and deterministic; good enough for distant zone/mob tiers.</summary>
     public static MeshSurfaceData ClusterDecimate(MeshSurfaceData src, float cellSize)
-        => ClusterDecimate(src, cellSize, 0f, 0f, 0f, 0f, lockBorder: false);
+        => ClusterDecimate(src, cellSize, 0f, 0f, 0f, 0f, lockBorder: false, preservedVertices: null);
 
     /// <summary>
-    /// Vertex clustering decimation for one zone cell. Every vertex on the cell border stays at its
-    /// exact source position, normal and UV. Neighboring cells clip the same source triangles, so
-    /// all cells and LOD tiers keep the same border vertices and meet without cracks.
+    /// Vertex clustering decimation for one zone cell. Every vertex on the cell border and every
+    /// vertex on an open mesh edge stays at its exact source position, normal and UV. Neighboring
+    /// cells clip the same source triangles, so all cells and LOD tiers keep the same border vertices
+    /// and meet without cracks. Open mesh edges (zone rim, outside wall) keep their outline too.
     /// </summary>
     public static MeshSurfaceData ClusterDecimateInCell(MeshSurfaceData src, float cellSize,
-        float minX, float maxX, float minZ, float maxZ)
-        => ClusterDecimate(src, cellSize, minX, maxX, minZ, maxZ, lockBorder: true);
+        float minX, float maxX, float minZ, float maxZ,
+        HashSet<(long X, long Y, long Z)>? preservedVertices = null)
+        => ClusterDecimate(src, cellSize, minX, maxX, minZ, maxZ, lockBorder: true, preservedVertices);
+
+    /// <summary>Quantized vertex position used to match one mesh point across triangles and LOD tiers.</summary>
+    internal static (long X, long Y, long Z) PositionKey(in Vector3 p)
+        => ((long)MathF.Round(p.X * 1000f), (long)MathF.Round(p.Y * 1000f), (long)MathF.Round(p.Z * 1000f));
+
+    /// <summary>
+    /// Finds vertices on open mesh edges (edges used by only one triangle) across a cell's surfaces.
+    /// These are the zone rim and open wall edges, such as the outside wall. Decimation keeps them
+    /// pinned so every LOD tier has the same outline as tier 0 and cannot open holes along the edge.
+    /// </summary>
+    public static HashSet<(long X, long Y, long Z)> OpenBoundaryVertices(IReadOnlyList<MeshSurfaceData> surfaces)
+    {
+        var edges = new Dictionary<((long X, long Y, long Z) A, (long X, long Y, long Z) B), int>();
+        foreach (MeshSurfaceData s in surfaces)
+        {
+            for (int i = 0; i + 2 < s.Indices.Length; i += 3)
+            {
+                int ia = s.Indices[i], ib = s.Indices[i + 1], ic = s.Indices[i + 2];
+                if (ia < 0 || ib < 0 || ic < 0 || ia >= s.VertexCount || ib >= s.VertexCount || ic >= s.VertexCount) continue;
+                var pa = new Vector3(s.Positions[ia * 3], s.Positions[ia * 3 + 1], s.Positions[ia * 3 + 2]);
+                var pb = new Vector3(s.Positions[ib * 3], s.Positions[ib * 3 + 1], s.Positions[ib * 3 + 2]);
+                var pc = new Vector3(s.Positions[ic * 3], s.Positions[ic * 3 + 1], s.Positions[ic * 3 + 2]);
+                if (Vector3.Cross(pb - pa, pc - pa).LengthSquared() < 1e-14f) continue;
+                var ka = PositionKey(pa);
+                var kb = PositionKey(pb);
+                var kc = PositionKey(pc);
+                AddEdge(edges, ka, kb);
+                AddEdge(edges, kb, kc);
+                AddEdge(edges, kc, ka);
+            }
+        }
+        var result = new HashSet<(long X, long Y, long Z)>();
+        foreach (var pair in edges)
+        {
+            if (pair.Value != 1) continue;
+            result.Add(pair.Key.A);
+            result.Add(pair.Key.B);
+        }
+        return result;
+    }
+
+    private static void AddEdge(Dictionary<((long X, long Y, long Z) A, (long X, long Y, long Z) B), int> edges,
+        (long X, long Y, long Z) a, (long X, long Y, long Z) b)
+    {
+        if (a == b) return;
+        var key = Less(a, b) ? (a, b) : (b, a);
+        edges.TryGetValue(key, out int count);
+        edges[key] = count + 1;
+    }
+
+    private static bool Less((long X, long Y, long Z) a, (long X, long Y, long Z) b)
+        => a.X != b.X ? a.X < b.X : a.Y != b.Y ? a.Y < b.Y : a.Z < b.Z;
 
     private static MeshSurfaceData ClusterDecimate(MeshSurfaceData src, float cellSize,
-        float minX, float maxX, float minZ, float maxZ, bool lockBorder)
+        float minX, float maxX, float minZ, float maxZ, bool lockBorder,
+        HashSet<(long X, long Y, long Z)>? preservedVertices)
     {
         if (cellSize <= 1e-6f || src.VertexCount == 0 || src.Indices.Length < 3)
             return new MeshSurfaceData { MaterialId = src.MaterialId };
@@ -205,13 +260,15 @@ internal static class GeometryUtil
             var n = new Vector3(src.Normals[v * 3], src.Normals[v * 3 + 1], src.Normals[v * 3 + 2]);
             var uv = new Vector2(src.Uvs[v * 2], src.Uvs[v * 2 + 1]);
 
-            bool onBorder = lockBorder &&
+            bool keepExact = lockBorder &&
                 (MathF.Abs(px - minX) <= BorderEpsilon || MathF.Abs(px - maxX) <= BorderEpsilon ||
                  MathF.Abs(pz - minZ) <= BorderEpsilon || MathF.Abs(pz - maxZ) <= BorderEpsilon);
-            if (onBorder)
+            if (!keepExact && preservedVertices != null && preservedVertices.Contains(PositionKey(p)))
+                keepExact = true;
+            if (keepExact)
             {
-                // Keep each border vertex as its own vertex so every LOD tier retains the full
-                // border polyline that the neighboring cell also retains.
+                // Keep each border or open-edge vertex as its own vertex so every LOD tier retains
+                // the full border polyline that the neighboring cell (or open zone rim) retains.
                 int borderIndex = posSums.Count;
                 posSums.Add(p);
                 normalSums.Add(n);

@@ -184,8 +184,12 @@ internal static class ZoneBaker
             foreach (MaterialMeta m in materials.Materials)
                 if (m.AlphaMode != MaterialAlphaModes.Opaque) keepInLod.Add(m.Id);
 
+            // Open mesh edges (zone rim and outside wall) are not shared with a neighboring cell.
+            // Pin their vertices too so far tiers keep the tier-0 outline and cannot open holes there.
+            HashSet<(long X, long Y, long Z)> preserved = GeometryUtil.OpenBoundaryVertices(tier0);
+
             var lods = new List<MeshLodData> { new() { Tier = 0, Surfaces = tier0 } };
-            (List<MeshSurfaceData>? surfaces, float usedStep) lod1 = BuildLod(tier0, lod1StartStep, targetRatio: 0.62f, acceptRatio: 0.86f, keepInLod, cell);
+            (List<MeshSurfaceData>? surfaces, float usedStep) lod1 = BuildLod(tier0, lod1StartStep, targetRatio: 0.62f, acceptRatio: 0.86f, keepInLod, cell, preserved);
             List<MeshSurfaceData>? prev = tier0;
             if (lod1.surfaces != null)
             {
@@ -193,14 +197,14 @@ internal static class ZoneBaker
                 prev = lod1.surfaces;
             }
             float lod2Start = lod1.surfaces != null ? MathF.Max(lod2StartStep, lod1.usedStep * 1.5f) : lod2StartStep;
-            var lod2 = BuildLod(prev, lod2Start, targetRatio: 0.36f, acceptRatio: 0.76f, keepInLod, cell);
+            var lod2 = BuildLod(prev, lod2Start, targetRatio: 0.36f, acceptRatio: 0.76f, keepInLod, cell, preserved);
             if (lod2.surfaces != null) lods.Add(new MeshLodData { Tier = 2, Surfaces = lod2.surfaces });
             else
             {
                 // If tier 1 was skipped, allow tier 2 to be built directly from tier 0.
                 if (lod1.surfaces == null)
                 {
-                    lod2 = BuildLod(tier0, lod2Start, targetRatio: 0.36f, acceptRatio: 0.76f, keepInLod, cell);
+                    lod2 = BuildLod(tier0, lod2Start, targetRatio: 0.36f, acceptRatio: 0.76f, keepInLod, cell, preserved);
                     if (lod2.surfaces != null) lods.Add(new MeshLodData { Tier = 2, Surfaces = lod2.surfaces });
                 }
             }
@@ -312,7 +316,8 @@ internal static class ZoneBaker
     }
 
     private static (List<MeshSurfaceData>? surfaces, float usedStep) BuildLod(List<MeshSurfaceData> prev, float startStep,
-        float targetRatio, float acceptRatio, HashSet<int> keepSurfaceMaterials, CellBuilder cell)
+        float targetRatio, float acceptRatio, HashSet<int> keepSurfaceMaterials, CellBuilder cell,
+        HashSet<(long X, long Y, long Z)> preservedVertices)
     {
         int prevTris = 0;
         foreach (var s in prev) prevTris += s.TriangleCount;
@@ -334,8 +339,9 @@ internal static class ZoneBaker
                     count += s.TriangleCount;
                     continue;
                 }
-                // Pin cell-border vertices so this tier stays stitched to its neighbors at every tier.
-                MeshSurfaceData c = GeometryUtil.ClusterDecimateInCell(s, step, cell.MinX, cell.MaxX, cell.MinZ, cell.MaxZ);
+                // Pin cell-border and open-edge vertices so this tier stays stitched to its neighbors
+                // and keeps the zone rim outline at every tier.
+                MeshSurfaceData c = GeometryUtil.ClusterDecimateInCell(s, step, cell.MinX, cell.MaxX, cell.MinZ, cell.MaxZ, preservedVertices);
                 if (c.TriangleCount > 0) { candidate.Add(c); count += c.TriangleCount; }
             }
             if (count > 0 && count < bestCount)

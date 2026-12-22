@@ -3,8 +3,9 @@
 ## Unreleased — Stitched terrain LODs
 
 - Converter LOD meshes now pin every cell-border vertex at its tier-0 position, normal and UV in every tier. Neighboring cells keep the same border vertices, so cells at different LOD tiers meet without cracks or holes. Interior cluster vertices average UVs when the cluster stays inside one UV region and keep the first UV on UV seams.
+- Vertices on open mesh edges (the zone rim and outside wall) also stay pinned in every tier. Decimation cannot move, merge or drop the zone outline, so far tiers keep the same boundary as tier 0 instead of opening gaps along the outside wall.
 - Terrain LOD switches move out from 130 m / 360 m to 300 m / 800 m (`WorldSession.Lod1StartMeters` and `Lod2StartMeters`).
-- Cache format is now version 2. `run.ps1` re-bakes after converter changes, and stale caches are treated as not converted so debug travel rebuilds them. The headless self-test checks that shared cell borders match in every tier pair (synthetic fixture: 2,244 edges, 0 mismatches).
+- Cache format is now version 3. `run.ps1` re-bakes after converter changes, and stale caches are treated as not converted so debug travel rebuilds them. The headless self-test checks that shared cell borders match in every tier pair (synthetic fixture: 2,244 edges, 0 mismatches) and that open-edge vertices survive in every tier (22,069 tier points, 0 missing).
 
 ## Unreleased — Combat practice, camera and zone materials
 
