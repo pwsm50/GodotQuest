@@ -1,9 +1,5 @@
 # Camp Check changelog
 
-## Unreleased — Two-sided zone walls
-
-- Zone materials now render both faces (`TextureFactory.CreateMaterial` sets `CullMode.Disabled`). Greater Faydark's outer walls and other zone shells are single-sided polygons that face inward, so their back side was culled and showed the gray sky when seen from outside or behind, which looked like missing textures along the walls. Cutout and blended zone materials were already double-sided; opaque walls now match them.
-
 ## Unreleased — Stitched terrain LODs
 
 - Converter LOD meshes now pin every cell-border vertex at its tier-0 position, normal and UV in every tier. Neighboring cells keep the same border vertices, so cells at different LOD tiers meet without cracks or holes. Interior cluster vertices average UVs when the cluster stays inside one UV region and keep the first UV on UV seams.
