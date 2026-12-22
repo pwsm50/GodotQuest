@@ -1220,6 +1220,56 @@ public partial class GameplaySession : Node
         sb.AppendLine($"Near mob template: {_world.NearTemplate.SourcePath}");
         sb.AppendLine($"Assets root: {_world.AssetsRoot ?? "(none)"}  Cache root: {_world.CacheRoot}");
         sb.AppendLine($"HUD: infoPanelVisible={_world.Hud.InfoPanel.Visible}  targetHintVisible={false}");
+        sb.AppendLine();
+        sb.AppendLine("=== ZONE RENDERING ===");
+        ZoneCacheMeta zmeta = _world.Meta;
+        int zmOpaque = 0, zmCutout = 0, zmBlend = 0, zmNoTexture = 0;
+        var oddMaterials = new List<string>();
+        foreach (MaterialMeta m in zmeta.Materials)
+        {
+            if (m.AlphaMode == MaterialAlphaModes.Cutout) zmCutout++;
+            else if (m.AlphaMode == MaterialAlphaModes.Blend) zmBlend++;
+            else zmOpaque++;
+            bool hasTexture = !string.IsNullOrWhiteSpace(m.TextureFile) || !string.IsNullOrWhiteSpace(m.OriginalTexturePath);
+            if (!hasTexture) zmNoTexture++;
+            if (!hasTexture || m.AlphaMode != MaterialAlphaModes.Opaque)
+            {
+                string mode = m.AlphaMode == MaterialAlphaModes.Cutout ? "cutout" : m.AlphaMode == MaterialAlphaModes.Blend ? "blend" : "opaque";
+                oddMaterials.Add($"#{m.Id} '{m.Name}' {mode}{(hasTexture ? "" : " NO-TEXTURE")}");
+            }
+        }
+        sb.AppendLine($"Zone bounds: {zmeta.Bounds.MaxX - zmeta.Bounds.MinX:0} x {zmeta.Bounds.MaxY - zmeta.Bounds.MinY:0} x {zmeta.Bounds.MaxZ - zmeta.Bounds.MinZ:0} m; " +
+            $"cells={zmeta.Cells.Count} lodNodes={_world.Zone.LodNodeCount} oversizedCells={_world.Zone.OversizedCellCount} " +
+            $"tierNodes={_world.Zone.TierNodeCounts[0]}/{_world.Zone.TierNodeCounts[1]}/{_world.Zone.TierNodeCounts[2]}");
+        sb.AppendLine($"Zone materials: {zmeta.Materials.Count} (opaque {zmOpaque}, cutout {zmCutout}, blend {zmBlend}, no-texture {zmNoTexture}); " +
+            $"runtime textures={_world.TextureCount} fallbacks={_world.TextureFallbackCount}");
+        if (oddMaterials.Count > 0)
+            sb.AppendLine($"Non-opaque or textureless materials: {string.Join(", ", oddMaterials.Take(16))}{(oddMaterials.Count > 16 ? $" (+{oddMaterials.Count - 16} more)" : "")}");
+        Vector3 camPos = _world.CameraRig.Camera.GlobalPosition;
+        Vector3 focusPos = player != null ? player.GlobalPosition : camPos;
+        int pCellX = (int)MathF.Floor(focusPos.X / zmeta.CellSize);
+        int pCellZ = (int)MathF.Floor(focusPos.Z / zmeta.CellSize);
+        var nearCells = new List<CellMeta>();
+        foreach (CellMeta c in zmeta.Cells)
+            if (System.Math.Abs(c.X - pCellX) <= 1 && System.Math.Abs(c.Z - pCellZ) <= 1) nearCells.Add(c);
+        sb.AppendLine($"Camera ({camPos.X:0.0}, {camPos.Y:0.0}, {camPos.Z:0.0}); player cell ({pCellX},{pCellZ}); nearby cells: {nearCells.Count}");
+        foreach (CellMeta c in nearCells.Take(9))
+        {
+            var tiers = new List<string>();
+            foreach (LodMeta lod in c.Lods)
+            {
+                var node = _world.Zone.GetNodeOrNull<MeshInstance3D>($"Cell_{c.X}_{c.Z}_T{lod.Tier}");
+                if (node?.Mesh == null) { tiers.Add($"T{lod.Tier}=missing-node"); continue; }
+                Aabb box = node.Mesh.GetAabb();
+                Vector3 center = node.GlobalTransform * box.GetCenter();
+                float dist = camPos.DistanceTo(center);
+                bool hidden = (node.VisibilityRangeBegin > 0f && dist < node.VisibilityRangeBegin) ||
+                              (node.VisibilityRangeEnd > 0f && dist > node.VisibilityRangeEnd);
+                tiers.Add($"T{lod.Tier} size=({box.Size.X:0}x{box.Size.Y:0}x{box.Size.Z:0}) cy={center.Y:0} dist={dist:0} " +
+                          $"range={node.VisibilityRangeBegin:0}..{node.VisibilityRangeEnd:0} hidden={hidden}");
+            }
+            sb.AppendLine($"Cell ({c.X},{c.Z}) bounds y={c.Bounds.MinY:0}..{c.Bounds.MaxY:0}: {string.Join(" | ", tiers)}");
+        }
         return sb.ToString();
     }
 

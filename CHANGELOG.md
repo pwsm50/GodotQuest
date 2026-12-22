@@ -1,5 +1,13 @@
 # Camp Check changelog
 
+## Unreleased — Zone wall rendering follow-up
+
+- Reverted the two-sided zone material change (`ef927cd`): opaque zone materials are single-sided again.
+- Cells whose tier-0 bounds mix normal terrain with giant geometry (sky boxes, outside-wall backdrop triangles, or a triangle placed whole by the bake guard) now draw as one always-visible tier-0 mesh. Godot checks visibility ranges from the mesh AABB center, so giant geometry in the same cell could hide the whole cell from the ground.
+- The converter now warns when a glTF primitive has no material, no readable POSITION, or no TEXCOORD_0. The default untextured material is now part of the material list instead of falling back to an anonymous material.
+- Escape menu `Copy Diagnostics` adds a `=== ZONE RENDERING ===` section: zone bounds, material alpha/texture counts, textureless or non-opaque material names, oversized cell count, and each nearby cell's tier AABB size, distance to the camera, visibility range and whether the range hides it.
+- The headless self-test adds an oversized-cell check (90 checks).
+
 ## Unreleased — Stitched terrain LODs
 
 - Converter LOD meshes now pin every cell-border vertex at its tier-0 position, normal and UV in every tier. Neighboring cells keep the same border vertices, so cells at different LOD tiers meet without cracks or holes. Interior cluster vertices average UVs when the cluster stays inside one UV region and keep the first UV on UV seams.

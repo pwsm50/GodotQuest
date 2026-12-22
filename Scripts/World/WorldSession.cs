@@ -254,7 +254,7 @@ public sealed class WorldSession
 
         session.Zone = new ZoneRenderer { Name = "Zone" };
         session.WorldRoot.AddChild(session.Zone);
-        session.Zone.Build(cellMeshes, Lod1StartMeters, Lod2StartMeters, FarClipMeters);
+        session.Zone.Build(cellMeshes, Lod1StartMeters, Lod2StartMeters, FarClipMeters, meta.CellSize);
 
         session.BuildCollision(collisionFloats);
 

@@ -111,10 +111,13 @@ internal static class GltfReader
                 for (int meshIdx = 0; meshIdx < _meshes.Count; meshIdx++)
                     ReadMesh(meshIdx, Matrix4x4.Identity, result);
             }
+            // EnsureDefaultMaterial appends after result.Materials was copied; keep the indices aligned.
+            for (int i = result.Materials.Count; i < _materials.Count; i++) result.Materials.Add(_materials[i]);
             return result;
         }
 
         private readonly List<string> _warnings = new();
+        private bool _warnedNoMaterial, _warnedNoPosition, _warnedNoUv;
 
         private void LoadBuffers()
         {
@@ -298,7 +301,11 @@ internal static class GltfReader
                     continue;
                 }
                 if (!prim.TryGetProperty("attributes", out var attrs) || attrs.ValueKind != JsonValueKind.Object) continue;
-                if (!attrs.TryGetProperty("POSITION", out var posProp) || posProp.ValueKind != JsonValueKind.Number) continue;
+                if (!attrs.TryGetProperty("POSITION", out var posProp) || posProp.ValueKind != JsonValueKind.Number)
+                {
+                    if (!_warnedNoPosition) { _warnings.Add("glTF primitive has no readable POSITION; skipped."); _warnedNoPosition = true; }
+                    continue;
+                }
 
                 float[]? positions = ReadAccessorFloats(posProp.GetInt32(), 3);
                 if (positions == null) continue;
@@ -309,6 +316,11 @@ internal static class GltfReader
                 float[]? uvs = attrs.TryGetProperty("TEXCOORD_0", out var uvProp) && uvProp.ValueKind == JsonValueKind.Number
                     ? ReadAccessorFloats(uvProp.GetInt32(), 2) : null;
                 if (uvs != null && uvs.Length != vertexCount * 2) uvs = null;
+                if (uvs == null && !_warnedNoUv)
+                {
+                    _warnings.Add("glTF primitive has no TEXCOORD_0; all its texture coordinates are 0,0.");
+                    _warnedNoUv = true;
+                }
 
                 for (int i = 0; i < vertexCount; i++)
                 {
@@ -351,7 +363,15 @@ internal static class GltfReader
                 }
 
                 int materialIndex = GetInt(prim, "material", -1);
-                if (materialIndex < 0 || materialIndex >= _materials.Count) materialIndex = EnsureDefaultMaterial();
+                if (materialIndex < 0 || materialIndex >= _materials.Count)
+                {
+                    if (!_warnedNoMaterial)
+                    {
+                        _warnings.Add("glTF primitive has no material; using the default untextured material.");
+                        _warnedNoMaterial = true;
+                    }
+                    materialIndex = EnsureDefaultMaterial();
+                }
 
                 var raw = new RawPrimitive
                 {
