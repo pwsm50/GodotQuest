@@ -192,9 +192,12 @@ public static class TextureFactory
                 mat.Transparency = BaseMaterial3D.TransparencyEnum.Disabled;
                 break;
         }
-        mat.CullMode = (m.DoubleSided || m.AlphaMode != MaterialAlphaModes.Opaque)
-            ? BaseMaterial3D.CullModeEnum.Disabled
-            : BaseMaterial3D.CullModeEnum.Back;
+        // Zone walls and roofs are often single-sided polys that face inward, and the outer wall mesh
+        // only covers the playable side. With back-face culling the wall disappears when the camera
+        // sees it from behind or from outside the boundary, which looks like missing textures. Draw
+        // both faces so every wall keeps its texture from either side. Non-opaque materials were
+        // already double-sided; this only extends the same behavior to opaque surfaces.
+        mat.CullMode = BaseMaterial3D.CullModeEnum.Disabled;
         return mat;
     }
 
