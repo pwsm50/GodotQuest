@@ -1,0 +1,750 @@
+{
+ "schemaVersion": 1,
+ "zone": "cabeast",
+ "chanceNotes": {
+  "chancePerEligibleRollPct": "weight share when a qualifying point or pool rolls",
+  "chancePerRandomKillPct": "share above multiplied by the pool share of all simultaneously alive spawns; assumes a full zone and a uniformly random victim; emulator-derived"
+ },
+ "rares": [
+  {
+   "name": "Vessel Drozlin",
+   "npcTypes": [
+    106007
+   ],
+   "levels": [
+    60,
+    60
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "fixed",
+     "group": "takp:g223446",
+     "points": [
+      "takp:368304"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 106007,
+       "name": "Vessel Drozlin",
+       "rawWeight": 100,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 100,
+     "chancePerRandomKillPct": 0.71,
+     "respawnSeconds": [
+      259200
+     ],
+     "varianceSeconds": [
+      86400
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "its own death",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Kill it, confirm the timer range, the exact place and that nothing else fills the point."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": null,
+    "modernWiki": null
+   }
+  },
+  {
+   "name": "Gondola",
+   "npcTypes": [
+    106015
+   ],
+   "levels": [
+    50,
+    50
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "fixed",
+     "group": "takp:g106015",
+     "points": [
+      "takp:326620"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 106015,
+       "name": "Gondola",
+       "rawWeight": 100,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 100,
+     "chancePerRandomKillPct": 0.71,
+     "respawnSeconds": [
+      1200
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "its own death",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Kill it, confirm the timer range, the exact place and that nothing else fills the point."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": null,
+    "modernWiki": null
+   }
+  },
+  {
+   "name": "Crusader Hitol",
+   "npcTypes": [
+    106025
+   ],
+   "levels": [
+    50,
+    50
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "fixed",
+     "group": "takp:g106025",
+     "points": [
+      "takp:326661"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 106025,
+       "name": "Crusader Hitol",
+       "rawWeight": 100,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 100,
+     "chancePerRandomKillPct": 0.71,
+     "respawnSeconds": [
+      1200
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [
+      47
+     ],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "its own death",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Kill it, confirm the timer range, the exact place and that nothing else fills the point."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": null,
+    "modernWiki": null
+   }
+  },
+  {
+   "name": "Crusader Reidak",
+   "npcTypes": [
+    106026
+   ],
+   "levels": [
+    50,
+    50
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "fixed",
+     "group": "takp:g106026",
+     "points": [
+      "takp:326662"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 106026,
+       "name": "Crusader Reidak",
+       "rawWeight": 100,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 100,
+     "chancePerRandomKillPct": 0.71,
+     "respawnSeconds": [
+      1200
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [
+      48
+     ],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "its own death",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Kill it, confirm the timer range, the exact place and that nothing else fills the point."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": null,
+    "modernWiki": null
+   }
+  },
+  {
+   "name": "Crusader Olos",
+   "npcTypes": [
+    106027
+   ],
+   "levels": [
+    50,
+    50
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "fixed",
+     "group": "takp:g106027",
+     "points": [
+      "takp:326663"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 106027,
+       "name": "Crusader Olos",
+       "rawWeight": 100,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 100,
+     "chancePerRandomKillPct": 0.71,
+     "respawnSeconds": [
+      1200
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "its own death",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Kill it, confirm the timer range, the exact place and that nothing else fills the point."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": null,
+    "modernWiki": null
+   }
+  },
+  {
+   "name": "Crusader Cotat",
+   "npcTypes": [
+    106028
+   ],
+   "levels": [
+    50,
+    50
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "fixed",
+     "group": "takp:g106028",
+     "points": [
+      "takp:326664"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 106028,
+       "name": "Crusader Cotat",
+       "rawWeight": 100,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 100,
+     "chancePerRandomKillPct": 0.71,
+     "respawnSeconds": [
+      1200
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [
+      49
+     ],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "its own death",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Kill it, confirm the timer range, the exact place and that nothing else fills the point."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": null,
+    "modernWiki": null
+   }
+  },
+  {
+   "name": "Crusader Golia",
+   "npcTypes": [
+    106029
+   ],
+   "levels": [
+    50,
+    50
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "fixed",
+     "group": "takp:g106029",
+     "points": [
+      "takp:326665"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 106029,
+       "name": "Crusader Golia",
+       "rawWeight": 100,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 100,
+     "chancePerRandomKillPct": 0.71,
+     "respawnSeconds": [
+      1200
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [
+      50
+     ],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "its own death",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Kill it, confirm the timer range, the exact place and that nothing else fills the point."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": null,
+    "modernWiki": null
+   }
+  },
+  {
+   "name": "Crusader Daehod",
+   "npcTypes": [
+    106030
+   ],
+   "levels": [
+    50,
+    50
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "fixed",
+     "group": "takp:g106030",
+     "points": [
+      "takp:326666"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 106030,
+       "name": "Crusader Daehod",
+       "rawWeight": 100,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 100,
+     "chancePerRandomKillPct": 0.71,
+     "respawnSeconds": [
+      1200
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [
+      51
+     ],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "its own death",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Kill it, confirm the timer range, the exact place and that nothing else fills the point."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": null,
+    "modernWiki": null
+   }
+  },
+  {
+   "name": "Crusader Wonku",
+   "npcTypes": [
+    106031
+   ],
+   "levels": [
+    50,
+    50
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "fixed",
+     "group": "takp:g106031",
+     "points": [
+      "takp:326667"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 106031,
+       "name": "Crusader Wonku",
+       "rawWeight": 100,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 100,
+     "chancePerRandomKillPct": 0.71,
+     "respawnSeconds": [
+      1200
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [
+      52
+     ],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "its own death",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Kill it, confirm the timer range, the exact place and that nothing else fills the point."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": null,
+    "modernWiki": null
+   }
+  },
+  {
+   "name": "Trooper Iggmin",
+   "npcTypes": [
+    106064
+   ],
+   "levels": [
+    50,
+    50
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "fixed",
+     "group": "takp:g106064",
+     "points": [
+      "takp:326700"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 106064,
+       "name": "Trooper Iggmin",
+       "rawWeight": 100,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 100,
+     "chancePerRandomKillPct": 0.71,
+     "respawnSeconds": [
+      1200
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "its own death",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Kill it, confirm the timer range, the exact place and that nothing else fills the point."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": null,
+    "modernWiki": null
+   }
+  },
+  {
+   "name": "Trooper Zishrin",
+   "npcTypes": [
+    106065
+   ],
+   "levels": [
+    50,
+    50
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "fixed",
+     "group": "takp:g106065",
+     "points": [
+      "takp:326701"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 106065,
+       "name": "Trooper Zishrin",
+       "rawWeight": 100,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 100,
+     "chancePerRandomKillPct": 0.71,
+     "respawnSeconds": [
+      1200
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "its own death",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Kill it, confirm the timer range, the exact place and that nothing else fills the point."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": null,
+    "modernWiki": null
+   }
+  },
+  {
+   "name": "Frizazz",
+   "npcTypes": [
+    106085
+   ],
+   "levels": [
+    15,
+    15
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "fixed",
+     "group": "takp:g106085",
+     "points": [
+      "takp:326721"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 106085,
+       "name": "Frizazz",
+       "rawWeight": 100,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 100,
+     "chancePerRandomKillPct": 0.71,
+     "respawnSeconds": [
+      1200
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "its own death",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Kill it, confirm the timer range, the exact place and that nothing else fills the point."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": null,
+    "modernWiki": null
+   }
+  },
+  {
+   "name": "Jozter",
+   "npcTypes": [
+    106094
+   ],
+   "levels": [
+    15,
+    15
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "fixed",
+     "group": "takp:g106094",
+     "points": [
+      "takp:326730"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 106094,
+       "name": "Jozter",
+       "rawWeight": 100,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 100,
+     "chancePerRandomKillPct": 0.71,
+     "respawnSeconds": [
+      1200
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "its own death",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Kill it, confirm the timer range, the exact place and that nothing else fills the point."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": null,
+    "modernWiki": null
+   }
+  }
+ ]
+}

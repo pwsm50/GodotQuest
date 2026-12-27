@@ -12,6 +12,8 @@ Merchants sell their classic stock ([merchants](docs/reference/merchants.md)). E
 
 See [quests](docs/reference/quests.md) for how talking, turn-ins and the journal work, where the scripts come from and what is missing.
 
+See [time, weather and zone moods](docs/reference/sky-and-weather.md) for the clock, day and night, rain and snow, and the light of each zone.
+
 See [experience and death](docs/reference/experience-and-death.md) for how fast you level, what a death costs and how to get your things back.
 
 See [factions](docs/reference/factions.md) for how guards, merchants and creatures judge you.
@@ -103,6 +105,7 @@ No arguments needed. `run.cmd` checks .NET 10, finds your Godot 4.8 .NET `.exe` 
 | Command | What it does |
 | --- | --- |
 | `.\play.cmd` | Get the latest `main` from GitHub, then play the game |
+| `.\server.cmd` | Get the latest `main` from GitHub, then run a server for online play. See [online play](docs/reference/online.md) |
 | `.\run.cmd` | Benchmark (the gate): 3440×1440, 500 mobs, vsync off, shadows on, 20 s sample, then summary |
 | `.\run.cmd game` | Play the game (character select or creation → world; see Controls below) |
 | `.\run.cmd visual` | Open Godot, capture the title and creation screens, load a Wood Elf Bard, capture gameplay, settings, two gear sets and a skeleton attack when present, then exit. Review the PNGs in `BenchmarkResults/visual/`. This skips character submission and does not compare images automatically. |

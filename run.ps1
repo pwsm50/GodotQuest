@@ -1,6 +1,6 @@
 param(
     [Parameter(Position = 0)]
-    [ValidateSet("benchmark", "game", "visual", "selftest", "bake", "all", "asset-audit")]
+    [ValidateSet("benchmark", "game", "visual", "selftest", "bake", "all", "asset-audit", "server")]
     [string]$Mode = "benchmark",
     [string]$Zone = "gfaydark",
     [string]$Mob = "hum",
@@ -105,13 +105,24 @@ if (-not (Test-Path -LiteralPath $convProj -PathType Leaf)) {
     Fail "Converter project not found at $convProj. Pull the latest main branch first."
 }
 
-Write-Step "Building converter (Release)"
-& dotnet build $convProj -c Release --nologo -v:minimal
-if ($LASTEXITCODE -ne 0) { Fail "Converter build failed." }
+# The server has no pictures, so it needs neither the converter nor any EverQuest files.
+if ($Mode -ne "server") {
+    Write-Step "Building converter (Release)"
+    & dotnet build $convProj -c Release --nologo -v:minimal
+    if ($LASTEXITCODE -ne 0) { Fail "Converter build failed." }
+}
 
 Write-Step "Building Godot project (Debug)"
 & dotnet build $gameProj -c Debug --nologo -v:minimal
 if ($LASTEXITCODE -ne 0) { Fail "Godot C# build failed." }
+
+if ($Mode -eq "server") {
+    Write-Step "Starting the server. Type stop in this window to end it."
+    $a = @("--headless", "--path", $root, "--", "--server")
+    & $godotExe @a
+    if ($LASTEXITCODE -ne 0) { Fail "Server exited with code $LASTEXITCODE" }
+    exit 0
+}
 
 if ([string]::IsNullOrWhiteSpace($Assets)) {
     if (-not [string]::IsNullOrWhiteSpace($env:CAMPCHECK_EQ_ASSETS)) { $Assets = $env:CAMPCHECK_EQ_ASSETS }

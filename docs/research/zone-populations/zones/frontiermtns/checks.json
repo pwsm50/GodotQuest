@@ -1,0 +1,1472 @@
+{
+ "schemaVersion": 1,
+ "zone": "frontiermtns",
+ "stats": {
+  "takpPoints": 327,
+  "takpGroups": 72,
+  "takpGrids": 27,
+  "takpWaypoints": 246,
+  "peqPoints": 332,
+  "peqGrids": 247,
+  "samePlace": 70,
+  "multiEntryGroups": 22,
+  "linkedPools": 0,
+  "rares": 4,
+  "laterOnlyPoints": 3,
+  "flaggedPoints": 0,
+  "byKind": {
+   "mob": 321,
+   "named": 3,
+   "questNpc": 2,
+   "invisibleTrigger": 1
+  },
+  "issues": {
+   "weightSum": 3,
+   "floorMismatch": 215
+  }
+ },
+ "transform": {
+  "method": "share of spawn points with a surface 10 below to 3 above the origin in the extracted collision mesh, for all 8 axis conventions",
+  "verified": true,
+  "best": {
+   "sceneX": "-y",
+   "sceneZ": "x",
+   "supported": 220,
+   "tested": 327
+  },
+  "runnerUp": {
+   "sceneX": "-y",
+   "sceneZ": "-x",
+   "supported": 29
+  },
+  "recommendedGameMetres": "(-y, z, x) * 0.3048"
+ },
+ "crossCheck": {
+  "eqAtlas": {
+   "url": "https://eqatlas.ca/frontiermtns.html",
+   "textDate": "03/06/01",
+   "mapDate": "03/06/01",
+   "maintainerUpdated": null,
+   "types": [
+    "Goblin Raiders",
+    "Whipcrackers",
+    "Bonecharmers",
+    "Rockchanters",
+    "Boneseekers",
+    "Dirttracers",
+    "Blightcallers",
+    "Plaguebringers",
+    "Legates",
+    "and Slavedrivers",
+    "Burynai Miners",
+    "Digmasters",
+    "Cenobites",
+    "and Rockshapers",
+    "Sarnak Knights",
+    "Partisans",
+    "Enthusiasts",
+    "Dragoons",
+    "Berzerkers",
+    "Mountain Giant Hillocks",
+    "Tumps",
+    "Craigs",
+    "and Braes",
+    "Gorging Brute",
+    "Ravenous Brute"
+   ],
+   "notable": [
+    "Blugtigin",
+    "Goblin Herb Collector",
+    "Stonegrinder",
+    "Burynai Grand Cenobite",
+    "Burynai Treasure Seeker",
+    "Goblin Trail Blazer",
+    "Goblin Chieftain",
+    "Goblin Headhunter",
+    "Goblin Dustscryer",
+    "Goblinstomper",
+    "Slithinis",
+    "Dustback",
+    "Stonegrinder",
+    "Gemeye",
+    "Bloodscale the Vicious",
+    "Wandering Stonehealer",
+    "Overseer Miklik",
+    "Eboneyes",
+    "Rockwolf",
+    "Diseased Brute",
+    "Joojooga",
+    "Gromlok",
+    "Drake Tamer",
+    "Sarnak Bloodbinder",
+    "Clazxiss",
+    "Krenlek",
+    "Miner Bordakn",
+    "Sarnak Rebel",
+    "Varithyx",
+    "Eldrak Howlingbear",
+    "Goblin Iksar Slayer",
+    "Snaorf"
+   ],
+   "unmatchedTypes": [
+    "Boneseekers",
+    "Dragoons"
+   ],
+   "unmatchedNotable": [
+    "Goblin Herb Collector",
+    "Goblin Trail Blazer",
+    "Goblin Chieftain",
+    "Goblin Headhunter",
+    "Goblin Dustscryer",
+    "Wandering Stonehealer",
+    "Overseer Miklik",
+    "Diseased Brute",
+    "Drake Tamer",
+    "Sarnak Bloodbinder",
+    "Sarnak Rebel",
+    "Eldrak Howlingbear"
+   ]
+  },
+  "eqlWiki": null,
+  "wikiTimerTable": null,
+  "modalRespawnSeconds": 640
+ },
+ "scriptedSpawns": [
+  {
+   "call": "unique_spawn",
+   "npcTypeId": 92198,
+   "grid": 0,
+   "x": 2436,
+   "y": 3546,
+   "z": 320,
+   "heading": 188,
+   "line": 7,
+   "source": "peq-quests",
+   "file": "frontiermtns/#a_goblin_whipcracker.lua",
+   "name": null
+  },
+  {
+   "call": "unique_spawn",
+   "npcTypeId": 92199,
+   "grid": 0,
+   "x": 2404,
+   "y": 3541,
+   "z": 322,
+   "heading": 206,
+   "line": 8,
+   "source": "peq-quests",
+   "file": "frontiermtns/#a_goblin_whipcracker.lua",
+   "name": null
+  },
+  {
+   "call": "unique_spawn",
+   "npcTypeId": 92200,
+   "grid": 0,
+   "x": 2470,
+   "y": 3551,
+   "z": 313,
+   "heading": 176,
+   "line": 9,
+   "source": "peq-quests",
+   "file": "frontiermtns/#a_goblin_whipcracker.lua",
+   "name": null
+  },
+  {
+   "call": "unique_spawn",
+   "npcTypeId": 92185,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 23,
+   "source": "peq-quests",
+   "file": "frontiermtns/an_angry_goblin.pl",
+   "name": null
+  }
+ ],
+ "scripts": [
+  {
+   "source": "takp-quests",
+   "file": "frontiermtns/92118.lua",
+   "npcName": "",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "frontiermtns/a_human_skeleton.lua",
+   "npcName": "a human skeleton",
+   "say": false,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "frontiermtns/a_sarnak_spy.lua",
+   "npcName": "a sarnak spy",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "frontiermtns/Mentrax_Mountainbone.lua",
+   "npcName": "Mentrax Mountainbone",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "frontiermtns/script_init.lua",
+   "npcName": "script init",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "frontiermtns/#a_goblin_whipcracker.lua",
+   "npcName": "a goblin whipcracker",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "frontiermtns/92118.pl",
+   "npcName": "",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "frontiermtns/an_angry_goblin.pl",
+   "npcName": "an angry goblin",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "frontiermtns/an_enslaved_iksar.pl",
+   "npcName": "an enslaved iksar",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "frontiermtns/a_goblin_traitor.pl",
+   "npcName": "a goblin traitor",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "frontiermtns/a_human_skeleton.pl",
+   "npcName": "a human skeleton",
+   "say": false,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "frontiermtns/a_sarnak_spy.pl",
+   "npcName": "a sarnak spy",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "frontiermtns/Cenobite_Pakclaw.pl",
+   "npcName": "Cenobite Pakclaw",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "frontiermtns/Digmaster_Duggert.pl",
+   "npcName": "Digmaster Duggert",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "frontiermtns/Finrin_Talister.lua",
+   "npcName": "Finrin Talister",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "frontiermtns/Mentrax_Mountainbone.pl",
+   "npcName": "Mentrax Mountainbone",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "frontiermtns/Rock_Shaper_Dritam.pl",
+   "npcName": "Rock Shaper Dritam",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "frontiermtns/script_init.lua",
+   "npcName": "script init",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "frontiermtns/Warlord_Skargus.pl",
+   "npcName": "Warlord Skargus",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": true,
+   "signal": false
+  }
+ ],
+ "issues": [
+  {
+   "code": "weightSum",
+   "ref": "peq:14977",
+   "detail": "raw weights total 101"
+  },
+  {
+   "code": "weightSum",
+   "ref": "peq:14981",
+   "detail": "raw weights total 101"
+  },
+  {
+   "code": "weightSum",
+   "ref": "peq:15092",
+   "detail": "raw weights total 101"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:332746",
+   "detail": "z -35.3, surfaces [-777.8,-74.3,-45.6,1292.4]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:332747",
+   "detail": "z -53.9, surfaces [-777.8,-199.8,-72.2,1292.4]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:332753",
+   "detail": "z -112.2, surfaces [-777.8,-132.2,-129.9,-127.2,1292.4]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:332754",
+   "detail": "z -114.8, surfaces [-777.8,-130.5,1292.4]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:332755",
+   "detail": "z -113, surfaces [-777.8,-132.7,-129.9,-128.7,1292.4]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:332756",
+   "detail": "z -114.5, surfaces [-777.8,-130.2,1292.4]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:332757",
+   "detail": "z -113.6, surfaces [-777.8,-132.7,-129.8,-128.7,-52.8,-17,1292.4]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:332763",
+   "detail": "z -334.2, surfaces [-777.8,-353.9,1292.4]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:332766",
+   "detail": "z 20.8, surfaces [-777.8,-52.4,10,1292.4]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:332768",
+   "detail": "z 84.3, surfaces [-777.8,-178.4,64.4,1292.4]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:332770",
+   "detail": "z -82.3, surfaces [-777.8,-99.3,1292.4]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:332773",
+   "detail": "z 67.5, surfaces [-777.8,51.8,1292.4]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:332775",
+   "detail": "z 417.8, surfaces [-777.8,202.3,395.5,1292.4]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:332776",
+   "detail": "z -430.2, surfaces [-777.8,-441.5,1292.4]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:332777",
+   "detail": "z -49.1, surfaces [-777.8,-86.7,-66.9,1292.4]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:332778",
+   "detail": "z -51.1, surfaces [-777.8,-80.6,-61.3,1292.4]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:332781",
+   "detail": "z 382.4, surfaces [-777.8,213.7,364,1292.4]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:332782",
+   "detail": "z 145.1, surfaces [-777.8,0.4,131.8,1292.4]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:332785",
+   "detail": "z -56.5, surfaces [-777.8,-95,-66.7,1292.4]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:332788",
+   "detail": "z -275.5, surfaces [-777.8,-295.4,1292.4]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:332790",
+   "detail": "z -322.1, surfaces [-777.8,-340.4,1292.4]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:332792",
+   "detail": "z 115.5, surfaces [-777.8,94.2,1292.4]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:332794",
+   "detail": "z 342.6, surfaces [-777.8,243,275.1,309.9,327.3,1292.4]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:332795",
+   "detail": "z -293.4, surfaces [-777.8,-309.7,1292.4]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:332798",
+   "detail": "z 486, surfaces [-777.8,473.9,1292.4]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:332799",
+   "detail": "z -317.5, surfaces [-777.8,-341.4,1292.4]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:332802",
+   "detail": "z -94, surfaces [-777.8,-104.5,1292.4]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:332805",
+   "detail": "z 298.6, surfaces [-777.8,281.9,1292.4]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:332808",
+   "detail": "z -198.3, surfaces [-777.8,-209.2,1292.4]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:332809",
+   "detail": "z -433.7, surfaces [-777.8,-449.7,1292.4]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:332810",
+   "detail": "z -5.9, surfaces [-777.8,-24.6,-23.1,1292.4]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:332811",
+   "detail": "z 327.2, surfaces [-777.8,311.4,1292.4]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:332816",
+   "detail": "z 113.7, surfaces [-777.8,13.8,90.6,1292.4]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:332822",
+   "detail": "z -510.8, surfaces [-777.8,-527.7,1292.4]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:332827",
+   "detail": "z -47.9, surfaces [-777.8,-63,1292.4]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:332830",
+   "detail": "z 173.8, surfaces [-777.8,92.2,156,1292.4]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:332833",
+   "detail": "z 50.9, surfaces [-777.8,35.2,1292.4]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:332834",
+   "detail": "z -496.2, surfaces [-777.8,-512.4,1292.4]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:332836",
+   "detail": "z -302.8, surfaces [-777.8,-314.7,-266.9,-67.8,1292.4]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:332895",
+   "detail": "z -111.9, surfaces [-777.8,-133.8,-129.7,1292.4]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:332896",
+   "detail": "z -112.5, surfaces [-777.8,-133.8,-129.7,-52.8,-17,1292.4]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:332897",
+   "detail": "z -110.3, surfaces [-777.8,-132.2,-129.7,-127.2,-79.3,-57.8,1292.4]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:332898",
+   "detail": "z -110.3, surfaces [-777.8,-132.2,-129.2,-127.3,-79.3,-57.8,1292.4]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:332917",
+   "detail": "z -249.9, surfaces [-777.8,-266.4,-218.5,-98.4,-18.4,1292.4]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:332918",
+   "detail": "z -221.5, surfaces [-777.8,-238,-190.1,-93.2,-65.5,1292.4]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:332919",
+   "detail": "z -112.2, surfaces [-777.8,-132.2,-127.3,-81.4,-75.2,1292.4]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:332920",
+   "detail": "z -111.6, surfaces [-777.8,-132.2,-130.1,-127.2,1292.4]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:332921",
+   "detail": "z -113.6, surfaces [-777.8,-132.7,-129.8,-128.7,-52.8,-17,1292.4]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:332922",
+   "detail": "z -114.3, surfaces [-777.8,-129.4,1292.4]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:332923",
+   "detail": "z -113.8, surfaces [-777.8,-133.8,-129.7,-52.8,-17,1292.4]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:332924",
+   "detail": "z -112.2, surfaces [-777.8,-132.2,-130.4,-127.2,-81.4,-70.2,1292.4]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:332925",
+   "detail": "z -113, surfaces [-777.8,-132.7,-129.9,-128.7,1292.4]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:332926",
+   "detail": "z -112.9, surfaces [-777.8,-133.6,-129.8,-128.6,-83,-56.7,1292.4]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:332927",
+   "detail": "z -112.9, surfaces [-777.8,-133.6,-129.8,-128.6,1292.4]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:332929",
+   "detail": "z 272.6, surfaces [-777.8,-184.2,250.8,1292.4]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:332932",
+   "detail": "z 22.7, surfaces [-777.8,12.7,1292.4]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:332935",
+   "detail": "z -130.3, surfaces [-777.8,-150.2,1292.4]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:332938",
+   "detail": "z 135.8, surfaces [-777.8,-102,122.5,1292.4]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:332943",
+   "detail": "z -487.2, surfaces [-777.8,-503.5,1292.4]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:332945",
+   "detail": "z -303.1, surfaces [-777.8,-320.7,1292.4]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:332946",
+   "detail": "z -227.7, surfaces [-777.8,-244.1,1292.4]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:332954",
+   "detail": "z -434.2, surfaces [-777.8,-451.9,1292.4]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:332958",
+   "detail": "z -52.9, surfaces [-777.8,-70.3,1292.4]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:332961",
+   "detail": "z -392.2, surfaces [-777.8,-408.4,1292.4]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:332962",
+   "detail": "z -138.1, surfaces [-777.8,-155.2,1292.4]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:332966",
+   "detail": "z 216.6, surfaces [-777.8,206.5,1292.4]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:332973",
+   "detail": "z 358.7, surfaces [-777.8,228.4,341.7,1292.4]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:332974",
+   "detail": "z 248.3, surfaces [-777.8,155.2,237.9,1292.4]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:332975",
+   "detail": "z 256.6, surfaces [-777.8,192.6,246.6,1292.4]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:332978",
+   "detail": "z 324, surfaces [-777.8,242.4,245.6,287.1,307,1292.4]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:332980",
+   "detail": "z 441.1, surfaces [-777.8,416.8,1292.4]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:332981",
+   "detail": "z 457.4, surfaces [-777.8,197.3,440.4,1292.4]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:332982",
+   "detail": "z 299.7, surfaces [-777.8,279.7,281.6,1292.4]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:332983",
+   "detail": "z 290, surfaces [-777.8,193.5,273.7,1292.4]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:332986",
+   "detail": "z 332.7, surfaces [-777.8,315.5,1292.4]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:332988",
+   "detail": "z 200.6, surfaces [-777.8,132.4,190.3,1292.4]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:332989",
+   "detail": "z 262.8, surfaces [-777.8,243.3,1292.4]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:332992",
+   "detail": "z 35.6, surfaces [-777.8,-9.1,7.6,22.2,1292.4]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:332994",
+   "detail": "z 141.1, surfaces [-777.8,94,100.3,125.8,1292.4]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:332996",
+   "detail": "z 137.2, surfaces [-777.8,2.8,121.8,1292.4]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:333002",
+   "detail": "z 477.4, surfaces [-777.8,192.6,466.8,1292.4]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:333005",
+   "detail": "z 269.1, surfaces [-777.8,149,258.7,1292.4]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:333008",
+   "detail": "z 385, surfaces [-777.8,206.3,332.3,352.8,366.7,1292.4]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:333010",
+   "detail": "z 309.2, surfaces [-777.8,192.7,293.6,1292.4]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:333011",
+   "detail": "z 200.4, surfaces [-777.8,156.4,184.3,1292.4]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:333012",
+   "detail": "z 182.5, surfaces [-777.8,116.3,167.4,1292.4]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:333014",
+   "detail": "z 98.9, surfaces [-777.8,82.9,1292.4]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:333015",
+   "detail": "z 459.8, surfaces [-777.8,440.2,1292.4]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:333016",
+   "detail": "z 298, surfaces [-777.8,169.3,282.8,1292.4]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:333019",
+   "detail": "z -319.7, surfaces [-777.8,-340.2,1292.4]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:333020",
+   "detail": "z -366.5, surfaces [-777.8,-378.8,1292.4]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:333023",
+   "detail": "z -343.5, surfaces [-777.8,-360.1,1292.4]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:333027",
+   "detail": "z -47.3, surfaces [-777.8,-126,-62.8,1292.4]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:333030",
+   "detail": "z -384.4, surfaces [-777.8,-400.2,1292.4]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:333031",
+   "detail": "z -251.7, surfaces [-777.8,-291.4,-267.4,1292.4]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:333032",
+   "detail": "z 298.8, surfaces [-777.8,283.2,1292.4]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:333048",
+   "detail": "z -324.1, surfaces [-777.8,-339.9,1292.4]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:333050",
+   "detail": "z -202.8, surfaces [-777.8,-418.5,-218.1,1292.4]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:333052",
+   "detail": "z -340.2, surfaces [-777.8,-423.5,-356.7,1292.4]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:333054",
+   "detail": "z -172.7, surfaces [-777.8,-190.1,1292.4]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:333058",
+   "detail": "z -397.5, surfaces [-777.8,-463.4,-413.6,1292.4]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:333060",
+   "detail": "z -392.5, surfaces [-777.8,-403.5,1292.4]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:333061",
+   "detail": "z -190.4, surfaces [-777.8,-243,-203.3,1292.4]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:333063",
+   "detail": "z -336.4, surfaces [-777.8,-383.4,-352.8,1292.4]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:333065",
+   "detail": "z -3.8, surfaces [-777.8,-418.8,-20.4,1292.4]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:333067",
+   "detail": "z -186.5, surfaces [-777.8,-209.2,1292.4]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:333068",
+   "detail": "z 8.4, surfaces [-777.8,-15.8,1292.4]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:14944",
+   "detail": "z -385.9, surfaces [-777.8,-401.7,1292.4]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:14945",
+   "detail": "z -114, surfaces [-777.8,-129.8,-52.8,-17,1292.4]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:14946",
+   "detail": "z -114, surfaces [-777.8,-129.7,1292.4]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:14947",
+   "detail": "z 175.75, surfaces [-777.8,136.5,160.2,1292.4]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:14948",
+   "detail": "z 2.9, surfaces [-777.8,-26.1,-12.7,1292.4]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:14953",
+   "detail": "z 345.25, surfaces [-777.8,239.3,335.2,1292.4]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:14954",
+   "detail": "z -62.3, surfaces [-777.8,-72.5,1292.4]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:14989",
+   "detail": "z 58.38, surfaces [-777.8,42.1,1292.4]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:14990",
+   "detail": "z -112.5, surfaces [-777.8,-133.8,-129.7,-52.8,-17,1292.4]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:14991",
+   "detail": "z 244.5, surfaces [-777.8,228.3,1292.4]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:14993",
+   "detail": "z 376.88, surfaces [-777.8,23.6,360.6,1292.4]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:14994",
+   "detail": "z 363.8, surfaces [-777.8,14.4,347.4,1292.4]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:14995",
+   "detail": "z -414.8, surfaces [-777.8,-431.1,1292.4]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:14996",
+   "detail": "z -115.38, surfaces [-777.8,-130.5,1292.4]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:14997",
+   "detail": "z -109.5, surfaces [-777.8,-124.6,1292.4]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:14998",
+   "detail": "z 259.25, surfaces [-777.8,223.1,244.4,1292.4]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:14999",
+   "detail": "z 97.13, surfaces [-777.8,82.2,1292.4]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:15000",
+   "detail": "z 165.75, surfaces [-777.8,150.8,1292.4]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:15001",
+   "detail": "z -140.4, surfaces [-777.8,-155.5,1292.4]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:15004",
+   "detail": "z -86.25, surfaces [-777.8,-102,1292.4]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:15005",
+   "detail": "z -111.5, surfaces [-777.8,-132.2,-128.9,-127.2,1292.4]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:15006",
+   "detail": "z -112.88, surfaces [-777.8,-133.6,-129.8,-128.6,1292.4]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:15007",
+   "detail": "z -112.88, surfaces [-777.8,-133.6,-129.8,-128.6,-83,-60.2,1292.4]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:15008",
+   "detail": "z 318, surfaces [-777.8,110.9,164.9,302.5,1292.4]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:15009",
+   "detail": "z -114.75, surfaces [-777.8,-129.9,1292.4]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:15010",
+   "detail": "z -113.63, surfaces [-777.8,-132.7,-129.9,-128.7,1292.4]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:15011",
+   "detail": "z 263.1, surfaces [-777.8,193.2,248.2,1292.4]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:15012",
+   "detail": "z 139.63, surfaces [-777.8,35.8,80,124.6,1292.4]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:15013",
+   "detail": "z 387.38, surfaces [-777.8,372.2,1292.4]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:15014",
+   "detail": "z -115.13, surfaces [-777.8,-130.2,1292.4]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:15015",
+   "detail": "z -113, surfaces [-777.8,-132.7,-129.8,-128.7,1292.4]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:15016",
+   "detail": "z -218.4, surfaces [-777.8,-234.1,1292.4]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:15017",
+   "detail": "z 350.88, surfaces [-777.8,336.3,337.5,385.8,1292.4]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:15018",
+   "detail": "z -111.5, surfaces [-777.8,-132.2,-130.2,-127.2,-81.4,-75.5,1292.4]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:15019",
+   "detail": "z 245.5, surfaces [-777.8,196.8,230,1292.4]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:15020",
+   "detail": "z -113, surfaces [-777.8,-132.7,-129.9,-128.7,1292.4]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:15021",
+   "detail": "z -113.13, surfaces [-777.8,-133.8,-129.7,-52.8,-17,1292.4]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:15022",
+   "detail": "z -205.4, surfaces [-777.8,-221.1,1292.4]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:15023",
+   "detail": "z -378.38, surfaces [-777.8,-465.8,-394.1,1292.4]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:15024",
+   "detail": "z -441.63, surfaces [-777.8,-457.3,1292.4]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:15025",
+   "detail": "z -58.38, surfaces [-777.8,-73.5,1292.4]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:15026",
+   "detail": "z 322.8, surfaces [-777.8,137,247.8,307.9,1292.4]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:15027",
+   "detail": "z 46.5, surfaces [-777.8,31.6,1292.4]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:15028",
+   "detail": "z -304.63, surfaces [-777.8,-334,-319.7,-283.8,1292.4]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:15052",
+   "detail": "z -302.75, surfaces [-777.8,-314.7,-266.9,-67.8,1292.4]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:15053",
+   "detail": "z -225, surfaces [-777.8,-241.9,-194.1,-99.5,-45.8,1292.4]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:15054",
+   "detail": "z 168.88, surfaces [-777.8,152,1292.4]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:15055",
+   "detail": "z 279.38, surfaces [-777.8,185.9,262.5,1292.4]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:15056",
+   "detail": "z -130.25, surfaces [-777.8,-147.2,1292.4]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:15057",
+   "detail": "z -374.63, surfaces [-777.8,-391.6,1292.4]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:15058",
+   "detail": "z -111.5, surfaces [-777.8,-132.2,-129.9,-127.2,-87.7,-85.6,-81.7,-71.9,1292.4]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:15081",
+   "detail": "z 308.3, surfaces [-777.8,201.8,291.2,1292.4]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:15082",
+   "detail": "z -191.4, surfaces [-777.8,-208.3,1292.4]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:15083",
+   "detail": "z 176.63, surfaces [-777.8,14,159.5,1292.4]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:15084",
+   "detail": "z -469.13, surfaces [-777.8,-486.1,1292.4]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:15085",
+   "detail": "z -495.1, surfaces [-777.8,-512.1,1292.4]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:15086",
+   "detail": "z 278.38, surfaces [-777.8,182.9,261.6,1292.4]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:15095",
+   "detail": "z 266.25, surfaces [-777.8,27.9,249.4,1292.4]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:15096",
+   "detail": "z 294.25, surfaces [-777.8,-27,36.9,277.3,1292.4]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:15097",
+   "detail": "z 249.6, surfaces [-777.8,149.4,232.8,1292.4]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:15098",
+   "detail": "z 279.75, surfaces [-777.8,242.3,262.8,1292.4]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:15113",
+   "detail": "z -128.75, surfaces [-777.8,-145.6,1292.4]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:15114",
+   "detail": "z -220, surfaces [-777.8,-237,-189.1,-91.5,-69,1292.4]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:15115",
+   "detail": "z 183.4, surfaces [-777.8,-174.4,166.4,1292.4]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:15116",
+   "detail": "z -122.5, surfaces [-777.8,-139.5,1292.4]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:15117",
+   "detail": "z 142.75, surfaces [-777.8,-171.4,125.7,1292.4]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:15118",
+   "detail": "z -326.13, surfaces [-777.8,-343.2,1292.4]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:15119",
+   "detail": "z -519.5, surfaces [-777.8,-536.5,1292.4]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:15120",
+   "detail": "z -491.6, surfaces [-777.8,-508.6,1292.4]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:15121",
+   "detail": "z 288, surfaces [-777.8,194.3,271.2,1292.4]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:15139",
+   "detail": "z -408.9, surfaces [-777.8,-425.2,1292.4]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:15140",
+   "detail": "z -80.4, surfaces [-777.8,-96.7,1292.4]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:15141",
+   "detail": "z -73.3, surfaces [-777.8,-132.1,-89.7,1292.4]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:15142",
+   "detail": "z -203.25, surfaces [-777.8,-218.3,1292.4]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:15143",
+   "detail": "z -223.25, surfaces [-777.8,-238.4,1292.4]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:15144",
+   "detail": "z 76.8, surfaces [-777.8,51,61.8,1292.4]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:15145",
+   "detail": "z 125.9, surfaces [-777.8,-38.8,110.9,1292.4]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:15146",
+   "detail": "z 261.6, surfaces [-777.8,115.6,246.7,1292.4]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:15147",
+   "detail": "z -486.88, surfaces [-777.8,-497.6,1292.4]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:15151",
+   "detail": "z -40.6, surfaces [-777.8,-75.6,-50.7,1292.4]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:15152",
+   "detail": "z -57.13, surfaces [-777.8,-67.2,1292.4]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:15153",
+   "detail": "z 263.88, surfaces [-777.8,243.7,253.8,1292.4]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:15182",
+   "detail": "z -111.88, surfaces [-777.8,-133.8,-129.7,1292.4]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:15183",
+   "detail": "z -110.88, surfaces [-777.8,-132.2,-129.7,-127.2,-79.3,-57.8,1292.4]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:15184",
+   "detail": "z -110.88, surfaces [-777.8,-132.2,-129.2,-127.2,-79.3,-57.8,1292.4]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:15186",
+   "detail": "z -45.38, surfaces [-777.8,-61.7,1292.4]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:15187",
+   "detail": "z 180.25, surfaces [-777.8,-119.9,163.3,1292.4]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:15189",
+   "detail": "z -337.25, surfaces [-777.8,-347.3,1292.4]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:15190",
+   "detail": "z -489.63, surfaces [-777.8,-499.8,1292.4]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:15191",
+   "detail": "z -437.38, surfaces [-777.8,-447.5,1292.4]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:15192",
+   "detail": "z 474.13, surfaces [-777.8,463.7,1292.4]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:15194",
+   "detail": "z -96, surfaces [-777.8,-118.1,-106.2,1292.4]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:15195",
+   "detail": "z -119.5, surfaces [-777.8,-129.6,1292.4]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:15196",
+   "detail": "z -54.63, surfaces [-777.8,-65,1292.4]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:15197",
+   "detail": "z 19.4, surfaces [-777.8,-153.7,9.2,1292.4]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:15198",
+   "detail": "z -6.63, surfaces [-777.8,-90.2,-16.8,1292.4]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:15200",
+   "detail": "z 219.5, surfaces [-777.8,-161.6,209.2,1292.4]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:15202",
+   "detail": "z 356.38, surfaces [-777.8,346.1,1292.4]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:15203",
+   "detail": "z -294.8, surfaces [-777.8,-311.1,1292.4]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:15204",
+   "detail": "z 288.8, surfaces [-777.8,201.3,272.5,1292.4]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:15205",
+   "detail": "z 18.25, surfaces [-777.8,-62.1,2.1,1292.4]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:15206",
+   "detail": "z -137.5, surfaces [-777.8,-153.8,1292.4]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:15207",
+   "detail": "z -366.9, surfaces [-777.8,-383.2,1292.4]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:15210",
+   "detail": "z -435.5, surfaces [-777.8,-451.8,1292.4]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:15214",
+   "detail": "z -54.75, surfaces [-777.8,-64.8,1292.4]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:15216",
+   "detail": "z 283, surfaces [-777.8,238.4,272.3,1292.4]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:15231",
+   "detail": "z -290.6, surfaces [-777.8,-306.4,1292.4]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:15232",
+   "detail": "z -298.8, surfaces [-777.8,-396.9,-314.6,1292.4]"
+  }
+ ]
+}

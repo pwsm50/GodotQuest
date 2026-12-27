@@ -57,6 +57,7 @@ internal sealed partial class Mist : MeshInstance3D
         shader_type spatial;
         render_mode unshaded, fog_disabled, cull_disabled, depth_test_disabled, depth_draw_never, shadows_disabled;
         uniform sampler2D depth : hint_depth_texture, repeat_disable, filter_nearest;
+        global uniform vec3 zone_light;
         uniform vec3 middle;
         uniform vec4 low : source_color;
         uniform vec4 high : source_color;
@@ -87,7 +88,7 @@ internal sealed partial class Mist : MeshInstance3D
             float thick = smoothstep(begins, closed, far * (.82 + swell * .42));
             // Lower ground lies deeper in it.
             thick = max(thick, smoothstep(closed * .85, closed, far));
-            ALBEDO = mix(low.rgb, high.rgb, clamp(way.y * 1.2 + .4 + (swell - .5) * 1.5, 0.0, 1.0));
+            ALBEDO = mix(low.rgb, high.rgb, clamp(way.y * 1.2 + .4 + (swell - .5) * 1.5, 0.0, 1.0)) * mix(vec3(1.0), zone_light, .8);
             ALPHA = clamp(thick * amount, 0.0, 1.0);
         }
         """;

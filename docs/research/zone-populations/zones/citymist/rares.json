@@ -1,0 +1,884 @@
+{
+ "schemaVersion": 1,
+ "zone": "citymist",
+ "chanceNotes": {
+  "chancePerEligibleRollPct": "weight share when a qualifying point or pool rolls",
+  "chancePerRandomKillPct": "share above multiplied by the pool share of all simultaneously alive spawns; assumes a full zone and a uniformly random victim; emulator-derived"
+ },
+ "rares": [
+  {
+   "name": "a human skeleton",
+   "npcTypes": [
+    90000
+   ],
+   "levels": [
+    41,
+    41
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "shared entry at four points or fewer",
+   "appearances": [
+    {
+     "class": "stationaryPlaceholder",
+     "group": "takp:g90146",
+     "points": [
+      "takp:327639"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 90000,
+       "name": "a human skeleton",
+       "rawWeight": 25,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 90056,
+       "name": "a mist golem",
+       "rawWeight": 25,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 90127,
+       "name": "a fog golem",
+       "rawWeight": 30,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 90146,
+       "name": "an army behemoth",
+       "rawWeight": 20,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 25,
+     "chancePerRandomKillPct": 0.16,
+     "respawnSeconds": [
+      1440
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 25% within 1 point. In play, 11 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "partly corroborated",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": true,
+     "textDate": "02/16/02",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/cityofmist.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": null
+   }
+  },
+  {
+   "name": "Captain of the Guard",
+   "npcTypes": [
+    90001
+   ],
+   "levels": [
+    33,
+    33
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "stationaryPlaceholder",
+     "group": "takp:g222968",
+     "points": [
+      "takp:327687",
+      "takp:327715"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 90001,
+       "name": "Captain of the Guard",
+       "rawWeight": 4,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 90091,
+       "name": "an apparition",
+       "rawWeight": 24,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 90173,
+       "name": "plaguebone skeleton",
+       "rawWeight": 24,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 90181,
+       "name": "an apparition",
+       "rawWeight": 24,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 90187,
+       "name": "plaguebone skeleton",
+       "rawWeight": 24,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 4,
+     "chancePerRandomKillPct": 0.05,
+     "respawnSeconds": [
+      1440
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "points are independent, so several members, including two of this named, can be alive unless the NPC has its own limit",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 4% within 1 point. In play, 74 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    },
+    {
+     "class": "stationaryPlaceholder",
+     "group": "takp:g222974",
+     "points": [
+      "takp:327692"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 90001,
+       "name": "Captain of the Guard",
+       "rawWeight": 4,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 90101,
+       "name": "greater spurbone",
+       "rawWeight": 24,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 90173,
+       "name": "plaguebone skeleton",
+       "rawWeight": 24,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 90183,
+       "name": "greater spurbone",
+       "rawWeight": 24,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 90187,
+       "name": "plaguebone skeleton",
+       "rawWeight": 24,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 4,
+     "chancePerRandomKillPct": 0.03,
+     "respawnSeconds": [
+      1440
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 4% within 1 point. In play, 74 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    },
+    {
+     "class": "stationaryPlaceholder",
+     "group": "takp:g222960",
+     "points": [
+      "takp:327722"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 90001,
+       "name": "Captain of the Guard",
+       "rawWeight": 4,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 90044,
+       "name": "a shadow",
+       "rawWeight": 24,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 90091,
+       "name": "an apparition",
+       "rawWeight": 24,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 90175,
+       "name": "a shadow",
+       "rawWeight": 24,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 90181,
+       "name": "an apparition",
+       "rawWeight": 24,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 4,
+     "chancePerRandomKillPct": 0.03,
+     "respawnSeconds": [
+      1440
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 4% within 1 point. In play, 74 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    },
+    {
+     "class": "stationaryPlaceholder",
+     "group": "takp:g222958",
+     "points": [
+      "takp:327724",
+      "takp:327725",
+      "takp:327726",
+      "takp:327730",
+      "takp:327733",
+      "takp:327734",
+      "takp:327738"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 90001,
+       "name": "Captain of the Guard",
+       "rawWeight": 3,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 90044,
+       "name": "a shadow",
+       "rawWeight": 24,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 90133,
+       "name": "a haze golem",
+       "rawWeight": 49,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 90175,
+       "name": "a shadow",
+       "rawWeight": 24,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 3,
+     "chancePerRandomKillPct": 0.14,
+     "respawnSeconds": [
+      1440
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "points are independent, so several members, including two of this named, can be alive unless the NPC has its own limit",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 3% within 1 point. In play, 99 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    },
+    {
+     "class": "stationaryPlaceholder",
+     "group": "takp:g222956",
+     "points": [
+      "takp:327728",
+      "takp:327736",
+      "takp:327741",
+      "takp:327744"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 90001,
+       "name": "Captain of the Guard",
+       "rawWeight": 5,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 90017,
+       "name": "spurbone skeleton",
+       "rawWeight": 15,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 90044,
+       "name": "a shadow",
+       "rawWeight": 20,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 90173,
+       "name": "plaguebone skeleton",
+       "rawWeight": 20,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 90175,
+       "name": "a shadow",
+       "rawWeight": 20,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 90187,
+       "name": "plaguebone skeleton",
+       "rawWeight": 20,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 5,
+     "chancePerRandomKillPct": 0.13,
+     "respawnSeconds": [
+      1440
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "points are independent, so several members, including two of this named, can be alive unless the NPC has its own limit",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 5% within 1 point. In play, 59 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    },
+    {
+     "class": "stationaryPlaceholder",
+     "group": "takp:g222955",
+     "points": [
+      "takp:327729",
+      "takp:327732",
+      "takp:327737",
+      "takp:327739",
+      "takp:327740",
+      "takp:327743"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 90001,
+       "name": "Captain of the Guard",
+       "rawWeight": 4,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 90044,
+       "name": "a shadow",
+       "rawWeight": 48,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 90175,
+       "name": "a shadow",
+       "rawWeight": 48,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 4,
+     "chancePerRandomKillPct": 0.16,
+     "respawnSeconds": [
+      1440
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "points are independent, so several members, including two of this named, can be alive unless the NPC has its own limit",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 4% within 1 point. In play, 74 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    },
+    {
+     "class": "stationaryPlaceholder",
+     "group": "takp:g222959",
+     "points": [
+      "takp:327731"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 90001,
+       "name": "Captain of the Guard",
+       "rawWeight": 6,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 90023,
+       "name": "a vapor golem",
+       "rawWeight": 48,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 90173,
+       "name": "plaguebone skeleton",
+       "rawWeight": 23,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 90187,
+       "name": "plaguebone skeleton",
+       "rawWeight": 23,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 6,
+     "chancePerRandomKillPct": 0.04,
+     "respawnSeconds": [
+      1440
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 6% within 1 point. In play, 49 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    },
+    {
+     "class": "stationaryPlaceholder",
+     "group": "takp:g90173",
+     "points": [
+      "takp:327735"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 90001,
+       "name": "Captain of the Guard",
+       "rawWeight": 4,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 90173,
+       "name": "plaguebone skeleton",
+       "rawWeight": 48,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 90187,
+       "name": "plaguebone skeleton",
+       "rawWeight": 48,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 4,
+     "chancePerRandomKillPct": 0.03,
+     "respawnSeconds": [
+      1440
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 4% within 1 point. In play, 74 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    },
+    {
+     "class": "stationaryPlaceholder",
+     "group": "takp:g222957",
+     "points": [
+      "takp:327742"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 90001,
+       "name": "Captain of the Guard",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 90023,
+       "name": "a vapor golem",
+       "rawWeight": 49,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 90133,
+       "name": "a haze golem",
+       "rawWeight": 49,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 2,
+     "chancePerRandomKillPct": 0.01,
+     "respawnSeconds": [
+      1440
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 2% within 1 point. In play, 149 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "partly corroborated",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": true,
+     "textDate": "02/16/02",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/cityofmist.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": null
+   }
+  },
+  {
+   "name": "Lhranc",
+   "npcTypes": [
+    90002
+   ],
+   "levels": [
+    60,
+    60
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "fixed",
+     "group": "takp:g222954",
+     "points": [
+      "takp:368260"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 90002,
+       "name": "Lhranc",
+       "rawWeight": 100,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 100,
+     "chancePerRandomKillPct": 0.66,
+     "respawnSeconds": [
+      604800
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "its own death",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Kill it, confirm the timer range, the exact place and that nothing else fills the point."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "partly corroborated",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": true,
+     "textDate": "02/16/02",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/cityofmist.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": null
+   }
+  },
+  {
+   "name": "Wraith of Jaxion",
+   "npcTypes": [
+    90004
+   ],
+   "levels": [
+    45,
+    45
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "roamingPlaceholder",
+     "group": "takp:g222991",
+     "points": [
+      "takp:327600"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 90004,
+       "name": "Wraith of Jaxion",
+       "rawWeight": 25,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 90006,
+       "name": "gyrating goo",
+       "rawWeight": 75,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 25,
+     "chancePerRandomKillPct": 0.16,
+     "respawnSeconds": [
+      1440
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [
+      31
+     ],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 25% within 1 point. In play, 11 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "partly corroborated",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": true,
+     "textDate": "02/16/02",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/cityofmist.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": null
+   }
+  },
+  {
+   "name": "spectral courier",
+   "npcTypes": [
+    90165
+   ],
+   "levels": [
+    35,
+    35
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "shared entry at four points or fewer",
+   "appearances": [
+    {
+     "class": "stationaryPlaceholder",
+     "group": "takp:g90165",
+     "points": [
+      "takp:327594",
+      "takp:327595",
+      "takp:327727"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 90017,
+       "name": "spurbone skeleton",
+       "rawWeight": 15,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 90044,
+       "name": "a shadow",
+       "rawWeight": 15,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 90133,
+       "name": "a haze golem",
+       "rawWeight": 15,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 90165,
+       "name": "spectral courier",
+       "rawWeight": 10,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 90173,
+       "name": "plaguebone skeleton",
+       "rawWeight": 15,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 90175,
+       "name": "a shadow",
+       "rawWeight": 15,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 90187,
+       "name": "plaguebone skeleton",
+       "rawWeight": 15,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 10,
+     "chancePerRandomKillPct": 0.2,
+     "respawnSeconds": [
+      1440
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "points are independent, so several members, including two of this named, can be alive unless the NPC has its own limit",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 10% within 1 point. In play, 29 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "partly corroborated",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": true,
+     "textDate": "02/16/02",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/cityofmist.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": null
+   }
+  }
+ ]
+}

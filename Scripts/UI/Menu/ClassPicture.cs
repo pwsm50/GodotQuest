@@ -78,6 +78,6 @@ internal sealed partial class ClassPicture : TextureRect
 
     public override void _Process(double delta)
     {
-        if ((_left -= delta) <= 0) Show((_index + 1) % _times.Length);
+        if (_frame != null && (_left -= delta) <= 0) Show((_index + 1) % _times.Length);
     }
 }

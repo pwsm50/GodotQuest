@@ -1,0 +1,1533 @@
+{
+ "schemaVersion": 1,
+ "zone": "firiona",
+ "stats": {
+  "takpPoints": 379,
+  "takpGroups": 129,
+  "takpGrids": 31,
+  "takpWaypoints": 1522,
+  "peqPoints": 491,
+  "peqGrids": 213,
+  "samePlace": 120,
+  "multiEntryGroups": 29,
+  "linkedPools": 0,
+  "rares": 26,
+  "laterOnlyPoints": 6,
+  "flaggedPoints": 0,
+  "byKind": {
+   "mob": 244,
+   "named": 45,
+   "questNpc": 24,
+   "guard": 23,
+   "merchant": 31,
+   "banker": 2,
+   "trainer": 8,
+   "invisibleTrigger": 2
+  },
+  "issues": {
+   "floorMismatch": 10,
+   "duplicatePoint": 1
+  }
+ },
+ "transform": {
+  "method": "share of spawn points with a surface 10 below to 3 above the origin in the extracted collision mesh, for all 8 axis conventions",
+  "verified": true,
+  "best": {
+   "sceneX": "-y",
+   "sceneZ": "x",
+   "supported": 374,
+   "tested": 379
+  },
+  "runnerUp": {
+   "sceneX": "y",
+   "sceneZ": "x",
+   "supported": 42
+  },
+  "recommendedGameMetres": "(-y, z, x) * 0.3048"
+ },
+ "crossCheck": {
+  "eqAtlas": {
+   "url": "https://eqatlas.ca/firionavie.html",
+   "textDate": "06/04/01",
+   "mapDate": "12/23/01",
+   "maintainerUpdated": null,
+   "types": [
+    "Pilgrims",
+    "Venomous Lamprey",
+    "Frenzied Leech",
+    "Drolvarg Savages",
+    "Scavengers",
+    "Snarlers",
+    "and Growlers",
+    "Froglok Ton Knights",
+    "Shin Warriors",
+    "Shin Knights",
+    "Tal Shamans",
+    "and Nok Shamans",
+    "Goblin Battlecasters",
+    "Marauders",
+    "Plaguebringers",
+    "Pillagers",
+    "Adepts",
+    "and Raiders",
+    "Drachnid Webspinners",
+    "Weblurkers",
+    "Webstranders",
+    "Silkspinners",
+    "Silkstranders",
+    "and Silklurkers",
+    "Firiona Drixie",
+    "Forest Giant Arbors and Verdants"
+   ],
+   "notable": [
+    "An Ancient Jasarth",
+    "Red Eye Jack",
+    "Pirate Destroyer",
+    "Pirate Cartographer",
+    "Vekis"
+   ],
+   "unmatchedTypes": [
+    "Goblin Battlecasters"
+   ],
+   "unmatchedNotable": [
+    "An Ancient Jasarth"
+   ]
+  },
+  "eqlWiki": null,
+  "wikiTimerTable": null,
+  "modalRespawnSeconds": 350
+ },
+ "scriptedSpawns": [
+  {
+   "call": "unique_spawn",
+   "npcTypeId": 84007,
+   "grid": 23,
+   "x": 2884,
+   "y": -3028,
+   "z": -77,
+   "heading": 128,
+   "line": 4,
+   "source": "takp-quests",
+   "file": "firiona/#Sir_Hobble.lua",
+   "name": "Squire Fuzzmin"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 84401,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 14,
+   "source": "takp-quests",
+   "file": "firiona/Hero_Goxnok.lua",
+   "name": "Hero Goxnok"
+  },
+  {
+   "call": "unique_spawn",
+   "npcTypeId": 84005,
+   "grid": 22,
+   "x": -3148,
+   "y": -1305,
+   "z": 256,
+   "heading": 0,
+   "line": 20,
+   "source": "takp-quests",
+   "file": "firiona/Lenka_Stoutheart.lua",
+   "name": "Sir Hobble"
+  },
+  {
+   "call": "unique_spawn",
+   "npcTypeId": 84017,
+   "grid": 0,
+   "x": 2490,
+   "y": -518,
+   "z": -24,
+   "heading": 135,
+   "line": 8,
+   "source": "takp-quests",
+   "file": "firiona/Sergeant_Daelione.lua",
+   "name": "Vekis"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 84319,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 11,
+   "source": "takp-quests",
+   "file": "firiona/Tracker_Azeal_.lua",
+   "name": "Hero Goxnok"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 84311,
+   "grid": 0,
+   "x": -1822,
+   "y": 617,
+   "z": 142.5,
+   "heading": 103,
+   "line": 12,
+   "source": "takp-quests",
+   "file": "firiona/Tracker_Azeal_.lua",
+   "name": "a drachnid spy"
+  },
+  {
+   "call": "unique_spawn",
+   "npcTypeId": 84026,
+   "grid": 26,
+   "x": 2945,
+   "y": -3812,
+   "z": -49,
+   "heading": 0,
+   "line": 10,
+   "source": "takp-quests",
+   "file": "firiona/Vekis.lua",
+   "name": "Commander Streaven"
+  },
+  {
+   "call": "unique_spawn",
+   "npcTypeId": 84029,
+   "grid": 0,
+   "x": 2140,
+   "y": -2589,
+   "z": -78,
+   "heading": 108,
+   "line": 11,
+   "source": "takp-quests",
+   "file": "firiona/Vekis.lua",
+   "name": "Frode"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 84401,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 19,
+   "source": "peq-quests",
+   "file": "firiona/Hero_Goxnok.pl",
+   "name": "Hero Goxnok"
+  },
+  {
+   "call": "unique_spawn",
+   "npcTypeId": 84312,
+   "grid": 0,
+   "x": 1985,
+   "y": -2243,
+   "z": -75,
+   "heading": null,
+   "line": 8,
+   "source": "peq-quests",
+   "file": "firiona/Sir_Hobble.pl",
+   "name": null
+  },
+  {
+   "call": "unique_spawn",
+   "npcTypeId": 84028,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 19,
+   "source": "peq-quests",
+   "file": "firiona/Tracker_Azeal.pl",
+   "name": "Tracker Azeal"
+  },
+  {
+   "call": "unique_spawn",
+   "npcTypeId": 84319,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 17,
+   "source": "peq-quests",
+   "file": "firiona/Tracker_Azeal_.pl",
+   "name": "Hero Goxnok"
+  },
+  {
+   "call": "unique_spawn",
+   "npcTypeId": 84311,
+   "grid": 0,
+   "x": -1822,
+   "y": 617,
+   "z": 142.5,
+   "heading": 206,
+   "line": 18,
+   "source": "peq-quests",
+   "file": "firiona/Tracker_Azeal_.pl",
+   "name": "a drachnid spy"
+  },
+  {
+   "call": "unique_spawn",
+   "npcTypeId": 84277,
+   "grid": 0,
+   "x": 2268,
+   "y": -2828,
+   "z": -74.8,
+   "heading": 475,
+   "line": 31,
+   "source": "peq-quests",
+   "file": "firiona/Tracker_Azeal_.pl",
+   "name": null
+  }
+ ],
+ "scripts": [
+  {
+   "source": "takp-quests",
+   "file": "firiona/#Hero_Goxnok.lua",
+   "npcName": "Hero Goxnok",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "firiona/#Kwinn_the_Outlander.lua",
+   "npcName": "Kwinn the Outlander",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "firiona/#Realla_Segoan.lua",
+   "npcName": "Realla Segoan",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "firiona/#Sir_Hobble.lua",
+   "npcName": "Sir Hobble",
+   "say": true,
+   "trade": true,
+   "death": true,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "firiona/Ailerina_the_Gentle.lua",
+   "npcName": "Ailerina the Gentle",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "firiona/Alex_McDarnin.lua",
+   "npcName": "Alex McDarnin",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "firiona/Allaria_Sneakyfeet.lua",
+   "npcName": "Allaria Sneakyfeet",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "firiona/a_drachnid_spy.lua",
+   "npcName": "a drachnid spy",
+   "say": true,
+   "trade": true,
+   "death": true,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "firiona/Barnal_Flamehand.lua",
+   "npcName": "Barnal Flamehand",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "firiona/Brisha_Fyrestone.lua",
+   "npcName": "Brisha Fyrestone",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "firiona/Bronto_Thudfoot.lua",
+   "npcName": "Bronto Thudfoot",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": true
+  },
+  {
+   "source": "takp-quests",
+   "file": "firiona/Captain_Keatar.lua",
+   "npcName": "Captain Keatar",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "firiona/Captain_Nealith.lua",
+   "npcName": "Captain Nealith",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "firiona/Despondo.lua",
+   "npcName": "Despondo",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "firiona/Dionin_Needlespin.lua",
+   "npcName": "Dionin Needlespin",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "firiona/Dom_Pathfinder.lua",
+   "npcName": "Dom Pathfinder",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "firiona/Drake_Mountainstorm.lua",
+   "npcName": "Drake Mountainstorm",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "firiona/Dune.lua",
+   "npcName": "Dune",
+   "say": false,
+   "trade": true,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "firiona/Foloal_Stormforest.lua",
+   "npcName": "Foloal Stormforest",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "firiona/Frist_Furtun.lua",
+   "npcName": "Frist Furtun",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "firiona/Frode.lua",
+   "npcName": "Frode",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "firiona/Frothy.lua",
+   "npcName": "Frothy",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "firiona/Gearin_Gaxx.lua",
+   "npcName": "Gearin Gaxx",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "firiona/Gillia_Brissok.lua",
+   "npcName": "Gillia Brissok",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "firiona/Glinya_Sweetpie.lua",
+   "npcName": "Glinya Sweetpie",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "firiona/Gracie_F-Liler.lua",
+   "npcName": "Gracie F-Liler",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "firiona/Guard_Andile.lua",
+   "npcName": "Guard Andile",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "firiona/Guard_Eldarn.lua",
+   "npcName": "Guard Eldarn",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "firiona/Guard_Figwynn.lua",
+   "npcName": "Guard Figwynn",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "firiona/Guard_Frandan.lua",
+   "npcName": "Guard Frandan",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "firiona/Guard_Grizma.lua",
+   "npcName": "Guard Grizma",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "firiona/Guard_Ivak.lua",
+   "npcName": "Guard Ivak",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "firiona/Guard_Legolin.lua",
+   "npcName": "Guard Legolin",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "firiona/Guard_Lithomin.lua",
+   "npcName": "Guard Lithomin",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "firiona/Guard_Meyana.lua",
+   "npcName": "Guard Meyana",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "firiona/Guard_Opano.lua",
+   "npcName": "Guard Opano",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "firiona/Guard_Tobiah.lua",
+   "npcName": "Guard Tobiah",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "firiona/Guard_Vitar.lua",
+   "npcName": "Guard Vitar",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "firiona/Guard_Winis.lua",
+   "npcName": "Guard Winis",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "firiona/Hero_Goxnok.lua",
+   "npcName": "Hero Goxnok",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": true,
+   "signal": true
+  },
+  {
+   "source": "takp-quests",
+   "file": "firiona/Hiptal_Frizzleboth.lua",
+   "npcName": "Hiptal Frizzleboth",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "firiona/Kaydin_Gaxx.lua",
+   "npcName": "Kaydin Gaxx",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "firiona/Lenka_Stoutheart.lua",
+   "npcName": "Lenka Stoutheart",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": true,
+   "signal": true
+  },
+  {
+   "source": "takp-quests",
+   "file": "firiona/Lieutenant_Darakor.lua",
+   "npcName": "Lieutenant Darakor",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "firiona/Luminare_Pasinia.lua",
+   "npcName": "Luminare Pasinia",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "firiona/Maidens_Voyage.lua",
+   "npcName": "Maidens Voyage",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "firiona/Marlyn_McMerin.lua",
+   "npcName": "Marlyn McMerin",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "firiona/Mister_Fizzle.lua",
+   "npcName": "Mister Fizzle",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "firiona/Nadia_Starfeast.lua",
+   "npcName": "Nadia Starfeast",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "firiona/Noilgin_Mindtune.lua",
+   "npcName": "Noilgin Mindtune",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "firiona/player.lua",
+   "npcName": "player",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "firiona/Quegmor_O-Cranic.lua",
+   "npcName": "Quegmor O-Cranic",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "firiona/Quizan_Gaxx.lua",
+   "npcName": "Quizan Gaxx",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "firiona/Samitha_Lightheart.lua",
+   "npcName": "Samitha Lightheart",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "firiona/Samson.lua",
+   "npcName": "Samson",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "firiona/Scout_Bladethorn.lua",
+   "npcName": "Scout Bladethorn",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "firiona/Scout_Bowfist.lua",
+   "npcName": "Scout Bowfist",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "firiona/Scout_Tallstump.lua",
+   "npcName": "Scout Tallstump",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "firiona/Scout_Treekill.lua",
+   "npcName": "Scout Treekill",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "firiona/Sergeant_Daelione.lua",
+   "npcName": "Sergeant Daelione",
+   "say": false,
+   "trade": false,
+   "death": true,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "firiona/Shrub_Marwood.lua",
+   "npcName": "Shrub Marwood",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "firiona/Soulbinder_Tardon.lua",
+   "npcName": "Soulbinder Tardon",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "firiona/Squire_Fuzzmin.lua",
+   "npcName": "Squire Fuzzmin",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "firiona/Tiblner_Milnik.lua",
+   "npcName": "Tiblner Milnik",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "firiona/Tracker_Azeal.lua",
+   "npcName": "Tracker Azeal",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "firiona/Tracker_Azeal_.lua",
+   "npcName": "Tracker Azeal",
+   "say": false,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "firiona/Vekis.lua",
+   "npcName": "Vekis",
+   "say": false,
+   "trade": true,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "firiona/Wella_Fargin.lua",
+   "npcName": "Wella Fargin",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "firiona/Wellford_Fargin.lua",
+   "npcName": "Wellford Fargin",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "firiona/#a_drolvarg_scavenger.pl",
+   "npcName": "a drolvarg scavenger",
+   "say": false,
+   "trade": false,
+   "death": true,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "firiona/#Hero_Goxnok.pl",
+   "npcName": "Hero Goxnok",
+   "say": true,
+   "trade": false,
+   "death": true,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "firiona/#Kwinn_the_Outlander.pl",
+   "npcName": "Kwinn the Outlander",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "firiona/#Realla_Segoan.pl",
+   "npcName": "Realla Segoan",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "firiona/#Translocator_Drabilt.pl",
+   "npcName": "Translocator Drabilt",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "firiona/84400.pl",
+   "npcName": "",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "firiona/Alex_McDarnin.pl",
+   "npcName": "Alex McDarnin",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "firiona/Allaria_Sneakyfeet.pl",
+   "npcName": "Allaria Sneakyfeet",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "firiona/Assistant_Buford.pl",
+   "npcName": "Assistant Buford",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "firiona/a_drachnid_spy.pl",
+   "npcName": "a drachnid spy",
+   "say": true,
+   "trade": false,
+   "death": true,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "firiona/Barnal_Flamehand.pl",
+   "npcName": "Barnal Flamehand",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "firiona/Brisha_Fyrestone.pl",
+   "npcName": "Brisha Fyrestone",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "firiona/Bronto_Thudfoot.pl",
+   "npcName": "Bronto Thudfoot",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "firiona/Captain_Nealith.pl",
+   "npcName": "Captain Nealith",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "firiona/Corfia_Nultethen.lua",
+   "npcName": "Corfia Nultethen",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "firiona/Despondo.pl",
+   "npcName": "Despondo",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "firiona/Dom_Pathfinder.pl",
+   "npcName": "Dom Pathfinder",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "firiona/Drake_Mountainstorm.pl",
+   "npcName": "Drake Mountainstorm",
+   "say": false,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "firiona/Dune.pl",
+   "npcName": "Dune",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "firiona/Foloal_Stormforest.pl",
+   "npcName": "Foloal Stormforest",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "firiona/Frist_Furtun.lua",
+   "npcName": "Frist Furtun",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "firiona/Frothy.pl",
+   "npcName": "Frothy",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "firiona/Gearin_Gaxx.pl",
+   "npcName": "Gearin Gaxx",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "firiona/Gillia_Brissok.pl",
+   "npcName": "Gillia Brissok",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "firiona/Gracie_F-Liler.pl",
+   "npcName": "Gracie F-Liler",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "firiona/Guard_Ivak.pl",
+   "npcName": "Guard Ivak",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "firiona/Guard_Tobiah.pl",
+   "npcName": "Guard Tobiah",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "firiona/Hero_Goxnok.pl",
+   "npcName": "Hero Goxnok",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": true,
+   "signal": true
+  },
+  {
+   "source": "peq-quests",
+   "file": "firiona/Hiptal_Frizzleboth.pl",
+   "npcName": "Hiptal Frizzleboth",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "firiona/Lenka_Stoutheart.pl",
+   "npcName": "Lenka Stoutheart",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "firiona/Luminare_Pasinia.pl",
+   "npcName": "Luminare Pasinia",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "firiona/Marlyn_McMerin.pl",
+   "npcName": "Marlyn McMerin",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "firiona/Nadia_Starfeast.pl",
+   "npcName": "Nadia Starfeast",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "firiona/Noilgin_Mindtune.pl",
+   "npcName": "Noilgin Mindtune",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "firiona/Quegmor_O-Cranic.pl",
+   "npcName": "Quegmor O-Cranic",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "firiona/Rinnala_Sweetsong.pl",
+   "npcName": "Rinnala Sweetsong",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "firiona/Samitha_Lightheart.pl",
+   "npcName": "Samitha Lightheart",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "firiona/Samson.pl",
+   "npcName": "Samson",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "firiona/Scout_Bladethorn.pl",
+   "npcName": "Scout Bladethorn",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "firiona/Scout_Bowfist.pl",
+   "npcName": "Scout Bowfist",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "firiona/Shrub_Marwood.pl",
+   "npcName": "Shrub Marwood",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "firiona/Sir_Hobble.pl",
+   "npcName": "Sir Hobble",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "firiona/Soulbinder_Tardon.pl",
+   "npcName": "Soulbinder Tardon",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "firiona/Squire_Fuzzmin.pl",
+   "npcName": "Squire Fuzzmin",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "firiona/Tiblner_Milnik.pl",
+   "npcName": "Tiblner Milnik",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "firiona/Tracker_Azeal.pl",
+   "npcName": "Tracker Azeal",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "firiona/Tracker_Azeal_.pl",
+   "npcName": "Tracker Azeal",
+   "say": false,
+   "trade": true,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "firiona/Vorla_Diensk.pl",
+   "npcName": "Vorla Diensk",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "firiona/Wekland_Greenfoot.pl",
+   "npcName": "Wekland Greenfoot",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "firiona/Wellford_Fargin.pl",
+   "npcName": "Wellford Fargin",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  }
+ ],
+ "issues": [
+  {
+   "code": "floorMismatch",
+   "ref": "takp:332079",
+   "detail": "z 11.1, surfaces [-283.4,-6.6,15.4,18.4,716.6]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:332130",
+   "detail": "z 375.9, surfaces [0,365,1000]"
+  },
+  {
+   "code": "duplicatePoint",
+   "ref": "takp:332168",
+   "detail": "same group and place as takp:332030"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:332244",
+   "detail": "z 133.8, surfaces [-283.7,118.2,716.3]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:332249",
+   "detail": "z 131.2, surfaces [-283.6,115.7,716.4]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:332250",
+   "detail": "z 126.9, surfaces [-283.6,111.3,716.4]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:1137",
+   "detail": "z -62.35, surfaces [-283.4,-149.5,716.6]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:14548",
+   "detail": "z 126.88, surfaces [-283.6,111.3,716.4]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:14549",
+   "detail": "z 133.75, surfaces [-283.7,118.2,716.3]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:14550",
+   "detail": "z 131.25, surfaces [-283.6,115.6,716.4]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:14661",
+   "detail": "z -24.88, surfaces [-283.4,-20.8,716.6]"
+  }
+ ]
+}

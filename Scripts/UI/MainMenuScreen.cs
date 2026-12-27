@@ -14,6 +14,8 @@ public partial class MainMenuScreen : CanvasLayer
 {
     public event Action<CharacterDraft>? CharacterConfirmed;
     public event Action? QuitRequested;
+    /// <summary>To the list of servers.</summary>
+    internal event Action? OnlineRequested;
     /// <summary>Raised when another character is chosen, before entering the world.</summary>
     internal event Action<CharacterSave>? CharacterSelected;
     /// <summary>Raised when the character being made looks different or starts elsewhere.</summary>
@@ -24,6 +26,8 @@ public partial class MainMenuScreen : CanvasLayer
     private readonly ColorRect _backdrop;
     private readonly Control _titlePage;
     private bool _overWorld;
+    /// <summary>The name of the server the characters live on, or null for this computer.</summary>
+    private readonly string? _server;
 
     /// <summary>The chosen character, once they enter the world. Null for a new one.</summary>
     public CharacterSave? SelectedSave { get; private set; }
@@ -35,8 +39,9 @@ public partial class MainMenuScreen : CanvasLayer
     /// <summary>The page in front of the world now.</summary>
     internal ScenePage? Scene => IsCreating ? Creation : Select;
 
-    public MainMenuScreen(string? assetsRoot = null, IReadOnlyList<CharacterSave>? saves = null)
+    public MainMenuScreen(string? assetsRoot = null, IReadOnlyList<CharacterSave>? saves = null, string? server = null, Func<string, bool>? nameTaken = null)
     {
+        _server = server;
         _saves = saves ?? [];
         Layer = 60;
         Name = "MainMenu";
@@ -50,7 +55,7 @@ public partial class MainMenuScreen : CanvasLayer
         if (_saves.Count == 0) _titlePage = Welcome();
         else
         {
-            _root.AddChild(_titlePage = Select = new CharacterSelectPage(_saves, ShowCreation, () => QuitRequested?.Invoke()));
+            _root.AddChild(_titlePage = Select = new CharacterSelectPage(_saves, ShowCreation, () => QuitRequested?.Invoke(), () => OnlineRequested?.Invoke(), server));
             Select.Selected += index => CharacterSelected?.Invoke(_saves[index]);
             Select.EnterPressed += () =>
             {
@@ -58,7 +63,7 @@ public partial class MainMenuScreen : CanvasLayer
                 CharacterConfirmed?.Invoke(SelectedSave.Draft.Clone());
             };
         }
-        Creation = new CharacterCreationPage(_saves, assetsRoot ?? EqAssetsIndex.ResolveAssetsRoot()) { Visible = false };
+        Creation = new CharacterCreationPage(_saves, assetsRoot ?? EqAssetsIndex.ResolveAssetsRoot(), nameTaken) { Visible = false };
         _root.AddChild(Creation);
         Creation.Back += ShowTitle;
         Creation.Changed += draft => Making?.Invoke(draft);
@@ -67,10 +72,10 @@ public partial class MainMenuScreen : CanvasLayer
 
     private Control Welcome()
     {
-        var page = At(_root, new Control { Name = "Welcome" }, 0, 0, 900, 470);
+        var page = At(_root, new Control { Name = "Welcome" }, 0, 0, 900, 530);
         void CenterWelcome()
         {
-            page.Scale = Vector2.One * Math.Min(1, Math.Min(_root.Size.X / 960, _root.Size.Y / 520));
+            page.Scale = Vector2.One * Math.Min(1, Math.Min(_root.Size.X / 960, _root.Size.Y / 580));
             page.Position = (_root.Size - page.Size * page.Scale) / 2;
         }
         _root.Resized += CenterWelcome;
@@ -78,7 +83,9 @@ public partial class MainMenuScreen : CanvasLayer
         At(page, CourtTheme.Seal(), 200, 0, 500, 160);
         Txt(page, "EverQuest", 0, 168, 900, 92, 64, Gold, true, Center, space: 10);
         Rule(page, 155, 300, 590);
+        if (_server != null) Txt(page, _server, 0, 306, 900, 44, 25, "d9b468", align: Center, bold: true);
         Btn(page, "Create Character", 230, 362, 440, 82, ShowCreation, true, 30);
+        Btn(page, "Change Server", 310, 462, 280, 60, () => OnlineRequested?.Invoke(), size: 24);
         return page;
     }
 

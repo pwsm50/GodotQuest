@@ -72,6 +72,6 @@ void fragment() {
 		march(eye, ray, max(from, hole.y), to, jitter, glow, clear);
 	}
 	if (clear > 0.995) discard;
-	ALBEDO = glow * brightness * exp(-min(from, 2000.0) * fog_density);
+	ALBEDO = glow * brightness * exp(-min(from, 2000.0) * zone_haze);
 	ALPHA = (1.0 - clear * clear) * 0.95; // thin flame still hides the sky's blue
 }

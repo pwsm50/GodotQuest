@@ -40,7 +40,7 @@ internal static class SmokeChecks
         var gone = new ShaderMaterial { Shader = new Shader { Code = "shader_type spatial; void vertex() { POSITION = vec4(2.0, 2.0, 2.0, 1.0); }" } };
         if (painted)
         {
-            volumes = world.Smoke.Build(world.WorldRoot.GetChildren().OfType<WorldEnvironment>().First().Environment, true);
+            volumes = world.Smoke.Build(true);
             world.WorldRoot.AddChild(volumes);
             volumes.Hide();
             foreach (var mesh in NearMobTemplate.FindAll<MeshInstance3D>(world.Zone).Select(n => n.Mesh).Distinct())

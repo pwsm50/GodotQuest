@@ -1,0 +1,109 @@
+using CampCheck.Net;
+using CampCheck.UI;
+using CampCheck.Game.Content;
+using Godot;
+
+namespace CampCheck;
+
+// Logging in to a server, and what changes for the rest of the app while the player is there: characters come from the
+// server and go back to it, and nothing of theirs is written to the single player folders.
+public abstract partial class CampCheckApp
+{
+    private OnlineClient? _online;
+    private string? _lost;
+    private OnlinePage? _loginPage;
+    /// <summary>Ends the wait for a choice in character select, to show the characters of another place.</summary>
+    private Action? _reselect;
+
+    internal OnlineClient? Online => _online;
+    internal OnlinePage? LoginPage => _loginPage;
+
+    internal void OpenLogin(string notice = "")
+    {
+        if (_menu == null || _loginPage != null) return;
+        var page = _loginPage = new OnlinePage(notice, _online?.Server);
+        page.Closed += CloseLogin;
+        page.PrivateChosen += () => { CloseLogin(); LogOut(); };
+        page.Submitted += form => _ = LogInAsync(page, form);
+        _menu.AddChild(page);
+    }
+
+    private void CloseLogin()
+    {
+        _loginPage?.QueueFree();
+        _loginPage = null;
+    }
+
+    private async Task LogInAsync(OnlinePage page, LoginForm form)
+    {
+        OnlineClient client;
+        try { client = await OnlineClient.LogInAsync(this, form); }
+        catch (OnlineException ex)
+        {
+            if (page == _loginPage) page.Fail(ex.Message);
+            return;
+        }
+        catch (Exception ex)
+        {
+            GD.PushError("Logging in failed: " + ex);
+            if (page == _loginPage) page.Fail("Something went wrong. See the game log for details.");
+            return;
+        }
+        if (page != _loginPage || _reselect == null) { client.Close(); return; }
+        CloseLogin();
+        ForgetServer();
+        _online = client;
+        WorldSave.OnlineFolder = client.ZoneFolder;
+        GameClock.Ahead = client.ClockAhead;
+        client.Lost += why => _lost = why;
+        client.Ending += _ => { if (_session?.Gameplay != null && !_changingZone && !Entering) SaveNow(); };
+        GD.Print($"EverQuest: online on {client.Server.Name} as {client.Server.Account}");
+        _reselect();
+    }
+
+    /// <summary>Back to the private world of this computer.</summary>
+    internal void LogOut()
+    {
+        if (_online == null || _reselect == null) return;
+        ForgetServer();
+        _reselect();
+    }
+
+    private void ForgetServer()
+    {
+        _online?.Close();
+        _online = null;
+        _lost = null;
+        WorldSave.OnlineFolder = null;
+        GameClock.Ahead = 0;
+    }
+
+    /// <summary>Tells the server that the character is in this zone now. The world is complete by then.</summary>
+    private async Task JoinAsync()
+    {
+        if (_online is not { } net || _save == null || _session is not { Gameplay: { } game, Player: not null } world) return;
+        if (await net.EnterAsync(_save.Id, world.ZoneCode, game.LookNow(), game.MoveNow()) is { } problem) _lost ??= problem;
+    }
+
+    /// <summary>After the connection has ended. A change of zone or character finishes first.</summary>
+    private void LeaveLostServer()
+    {
+        if (_lost is not { } why || Entering || _changingZone || _staging is { IsCompleted: false } || _online == null || _opts == null) return;
+        GD.Print("EverQuest: offline. " + why);
+        ForgetServer();
+        _save = null;
+        if (_session != null)
+        {
+            _session.DisposeWorld();
+            _session = null;
+            _ = SelectCharacterAsync(_opts, notice: why);
+        }
+        else if (_reselect != null)
+        {
+            _notice = why;
+            _reselect();
+        }
+    }
+
+    private string? _notice;
+}

@@ -1,0 +1,15 @@
+{
+ "schemaVersion": 1,
+ "zone": "burningwood",
+ "axes": "server X, Y, Z",
+ "notes": "Landmark names from map labels and wiki keys come from later or modern sources. They describe a place, not proof that it looked the same in 1999.",
+ "exitCheck": {"mapExits":8,"agreeWithDatabase":7,"conflicting":["to Frontier Mountains"],"notStoredInDatabase":[],"mapLabelsRejected":false},
+ "lifts": [],
+ "landmarks": [
+  {"name":"zone line to Skyfire Mountains","kind":"exit","x":1742.5,"y":5241.8,"z":-163.8,"radius":350,"source":"map label"},
+  {"name":"zone line to Chardok","kind":"exit","x":-4144.7,"y":7049.1,"z":-235.9,"radius":350,"source":"map label"},
+  {"name":"zone line to The Dreadlands","kind":"exit","x":-814.7,"y":-4937.2,"z":196.6,"radius":350,"source":"map label"},
+  {"name":"zone line to Frontier Mountains","kind":"exit","x":-4625,"y":-2804,"z":-20,"radius":350,"source":"map label"},
+  {"name":"Drethall","kind":"place","x":-2306,"y":1847,"z":-237,"radius":250,"source":"map label"}
+ ]
+}

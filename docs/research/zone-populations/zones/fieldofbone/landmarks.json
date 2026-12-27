@@ -1,0 +1,20 @@
+{
+ "schemaVersion": 1,
+ "zone": "fieldofbone",
+ "axes": "server X, Y, Z",
+ "notes": "Landmark names from map labels and wiki keys come from later or modern sources. They describe a place, not proof that it looked the same in 1999.",
+ "exitCheck": {"mapExits":12,"agreeWithDatabase":8,"conflicting":["to Warsliks Woods","to Emerald Jungle","to The Warsliks Woods","to The Emerald Jungle"],"notStoredInDatabase":[],"mapLabelsRejected":false},
+ "lifts": [],
+ "landmarks": [
+  {"name":"zone line to Kurn's Tower","kind":"exit","x":997.3,"y":459.5,"z":61.3,"radius":270,"source":"map label"},
+  {"name":"zone line to Kaesora","kind":"exit","x":-168.6,"y":-1892.7,"z":-131.4,"radius":270,"source":"map label"},
+  {"name":"zone line to East Cabilis","kind":"exit","x":3600.7,"y":-2649.2,"z":4.1,"radius":270,"source":"map label"},
+  {"name":"zone line to Swamp of No Hope","kind":"exit","x":1130.4,"y":-3223.5,"z":8.6,"radius":270,"source":"map label"},
+  {"name":"zone line to Kurn`s Tower","kind":"exit","x":997.3,"y":459.5,"z":61.3,"radius":270,"source":"map label"},
+  {"name":"zone line to Cabilis East","kind":"exit","x":3600.7,"y":-2649.2,"z":4.1,"radius":270,"source":"map label"},
+  {"name":"zone line to The Swamp of No Hope","kind":"exit","x":1130.4,"y":-3223.5,"z":8.6,"radius":270,"source":"map label"},
+  {"name":"zone line to Warsliks Woods","kind":"exit","x":4325,"y":1410,"z":4,"radius":270,"source":"takp zone_points"},
+  {"name":"zone line to The Emerald Jungle","kind":"exit","x":-1265,"y":-1900,"z":-2,"radius":270,"source":"takp zone_points"},
+  {"name":"Knowledge Portal","kind":"place","x":1845.9,"y":-3010.5,"z":8.6,"radius":193,"source":"map label"}
+ ]
+}

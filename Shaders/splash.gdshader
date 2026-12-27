@@ -3,7 +3,9 @@ render_mode unshaded, cull_disabled, depth_draw_never, shadows_disabled;
 
 // Torn foam spreading over the water, with a faint ripple running ahead of it.
 uniform sampler2D foam_tex : repeat_enable, filter_linear_mipmap;
+global uniform vec3 zone_light;
 uniform float age = 0.0;
+uniform float own_light = 0.0;
 uniform float strength = 0.7;
 uniform float churn = 0.0;
 uniform float seed = 0.0;
@@ -25,6 +27,6 @@ void fragment() {
 	float cover = max(body * 0.9, rim * 0.8);
 	float foam = smoothstep(0.62 - cover * 0.3 + age * 0.12, 0.74 + age * 0.08, speckle + cover * 0.12) * cover;
 	float ripple = smoothstep(0.05, 0.0, abs(length(p) - mix(0.2, 0.92, spread))) * 0.15 * smoothstep(0.38, 0.62, coarse);
-	ALBEDO = color;
+	ALBEDO = color * mix(zone_light, vec3(1.0), own_light);
 	ALPHA = clamp(foam + ripple, 0.0, 1.0) * strength * pow(1.0 - age, 1.2) * smoothstep(1.0, 0.85, length(p));
 }

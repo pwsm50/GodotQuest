@@ -26,6 +26,10 @@ public sealed class CmdLineOptions
     public string? Cache { get; set; }
     public string? Assets { get; set; }
     public string? ReportPath { get; set; }
+    /// <summary>Run as the server for online play, without a window. docs/reference/online.md.</summary>
+    public bool Server { get; set; }
+    public string? ServerData { get; set; }
+    public int? Port { get; set; }
 
     public const int DefaultMobCount = 500;
 
@@ -73,6 +77,9 @@ public sealed class CmdLineOptions
                 case "zone": o.Zone = TakeValue(); break;
                 case "cache": o.Cache = TakeValue(); break;
                 case "assets": o.Assets = TakeValue(); break;
+                case "server": o.Server = true; break;
+                case "server-data": o.ServerData = Require("server-data", TakeValue()); break;
+                case "port": o.Port = Math.Clamp((int)ParseFloat("port", TakeValue()), 1, 65535); break;
                 case "report": o.ReportPath = TakeValue(); break;
                 default: throw new ArgumentException($"Unknown option '--{key}'. Use --help.");
             }
@@ -109,6 +116,9 @@ K UI edit mode, X sit, Z crouch, Escape menu (Options sliders + Copy Diagnostics
   --fullscreen           Use fullscreen instead of the 3440x1440 window.
   --no-quit              Keep the benchmark window open after the report is written.
   --report <file>        Extra path for the benchmark JSON report.
+  --server               Run as the server for online play. Use it with Godot's own --headless.
+  --server-data <dir>    Where the server keeps accounts and characters (default: "server" in the save folder).
+  --port <1..65535>      UDP port of the server, in place of the one in server.json.
   -h, --help             Show this help.
 
 Examples (arguments after -- go to the game):

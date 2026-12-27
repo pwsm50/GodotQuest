@@ -187,6 +187,7 @@ internal sealed partial class WaterSplashes : Node3D
         s.Water.SetShaderParameter("surface", at.Y);
         s.Haze.SetShaderParameter("surface", at.Y);
         bool lava = _water.IsLava(at + Vector3.Down * .1f), slime = _water.IsSlime(at + Vector3.Down * .1f);
+        foreach (var m in new[] { s.Foam, s.Water }) m.SetShaderParameter("own_light", lava ? 1f : 0f);
         s.Foam.SetShaderParameter("color", lava ? new Vector3(1f, .42f, .08f) : slime ? new Vector3(.5f, .66f, .25f) : new Vector3(.84f, .92f, .96f));
         s.Water.SetShaderParameter("color", lava ? new Vector3(1f, .36f, .05f) : slime ? new Vector3(.45f, .62f, .2f) : new Vector3(.86f, .94f, 1f));
         s.Haze.SetShaderParameter("color", lava ? new Vector3(.9f, .25f, .04f) : slime ? new Vector3(.45f, .6f, .25f) : new Vector3(.86f, .94f, 1f));
