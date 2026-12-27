@@ -1,0 +1,140 @@
+using CampCheck.Game.Characters;
+using CampCheck.Game.Items;
+using System.Text.Json;
+
+namespace CampCheck.Game.Tradeskills;
+
+internal sealed record Bench(string Key, string Name, int Type, int BagId = 0);
+internal sealed record CraftReport(bool Rolled, string Message);
+
+// Shared reference data only. Each request receives its actor and the authoritative nearby stations.
+internal sealed class Workshop
+{
+    private sealed record Data(Recipe[] Recipes, Station[] Objects, Dictionary<int,int> Bags);
+    internal static string FilePath(string name)
+    {
+        string relative = Path.Combine("Scripts","Game","Content",name);
+        if (File.Exists(relative)) return relative;
+        for (var dir = new DirectoryInfo(AppContext.BaseDirectory); dir != null; dir = dir.Parent)
+        {
+            string path = Path.Combine(dir.FullName,relative);
+            if (File.Exists(path)) return path;
+        }
+        throw new FileNotFoundException(relative);
+    }
+
+    internal static readonly Lazy<Workshop> Shared = new(() => new Workshop());
+    internal readonly RecipeBook Book;
+    private readonly Dictionary<int,int> _bags;
+    private readonly Dictionary<int,Recipe[]> _byTool;
+    private const int Era = 0;
+
+    private Workshop()
+    {
+        var data = JsonSerializer.Deserialize<Data>(File.ReadAllText(FilePath("Recipes.json")))!;
+        Book = new(data.Recipes,data.Objects);
+        _bags = data.Bags;
+        _byTool = data.Recipes.Where(r=>r.Enabled && r.From<=Era && (r.To<0 || Era<=r.To)
+                && r.Required=="" && r.Inputs.Count>0)
+            .SelectMany(r=>r.Containers.Select(id=>(id,r))).GroupBy(x=>x.id)
+            .ToDictionary(g=>g.Key,g=>g.Select(x=>x.r).OrderBy(r=>r.Name).ToArray());
+    }
+
+    internal IEnumerable<Station> Stations(string zone) => Book.Objects.Where(s=>s.Zone==zone &&
+        _byTool.ContainsKey(s.Type) && s.From<=Era && (s.To<0 || s.To>=Era) && s.Required=="");
+
+    internal static string StationName(int type) => type switch
+    {
+        15=>"Oven",16=>"Loom",17=>"Forge",19=>"Brew barrel",21=>"Pottery wheel",22=>"Kiln",
+        30=>"Mixing station",_=>"Cultural forge"
+    };
+
+    internal static string Trade(int trade) => trade switch
+    {
+        55=>"Fishing",56=>"Make Poison",57=>"Tinkering",58=>"Research",59=>"Alchemy",
+        60=>"Baking",61=>"Tailoring",63=>"Blacksmithing",64=>"Fletching",65=>"Brewing",
+        68=>"Jewelcraft",69=>"Pottery",_=>"Assembly"
+    };
+
+    private static readonly Lazy<Dictionary<string,Dictionary<string,int[]>>> Caps = new(() =>
+        JsonSerializer.Deserialize<Dictionary<string,Dictionary<string,int[]>>>(File.ReadAllText(FilePath("SkillCaps.json")))!);
+    internal static int Cap(CharacterState actor,string skill) =>
+        Caps.Value[actor.Class.ToString().ToUpperInvariant()].GetValueOrDefault(skill)?[Math.Clamp(actor.Level,1,50)] ?? 0;
+
+    internal static string Name(int number) => ItemDatabase.Get(DroppedItems.FindId(number) ?? "")?.Name ?? "Unavailable item";
+    internal IEnumerable<Bench> Tools(CharacterState actor,IEnumerable<Station> nearby)
+    {
+        foreach(var s in nearby) yield return new($"station/{s.Zone}/{s.Id}",StationName(s.Type),s.Type);
+        foreach(var id in actor.Inventory.Root.Contents().Select(i=>i.Id).Distinct())
+        {
+            if(DroppedItems.NumberOf(id) is not int eq) continue;
+            int type=_bags.GetValueOrDefault(eq);
+            if(_byTool.ContainsKey(eq) || _byTool.ContainsKey(type))
+                yield return new($"kit/{eq}",Name(eq),type,eq);
+        }
+    }
+
+    internal IEnumerable<Recipe> Choices(Bench bench) =>
+        _byTool.GetValueOrDefault(bench.Type,[]).Concat(_byTool.GetValueOrDefault(bench.BagId,[]))
+            .DistinctBy(r=>r.Id);
+
+    internal static Dictionary<string,int> Counts(CharacterState actor) =>
+        actor.Inventory.Root.Contents().Where(i=>!i.Contents().Any()).GroupBy(i=>i.Id)
+            .ToDictionary(g=>g.Key,g=>g.Sum(i=>i.Count));
+
+    internal static bool Ready(Recipe r,Dictionary<string,int> have) =>
+        r.Inputs.All(p=>DroppedItems.FindId(p.Key) is {} id && have.GetValueOrDefault(id)>=p.Value);
+
+    internal CraftReport Attempt(CharacterState actor,IEnumerable<Station> nearby,string tool,int recipe,Random rng)
+    {
+        if(!actor.IsAlive) return new(false,"You must be alive to combine items.");
+        var bench=Tools(actor,nearby).FirstOrDefault(b=>b.Key==tool);
+        if(bench==null) return new(false,"Move closer to the station or retrieve your kit.");
+        var r=Choices(bench).FirstOrDefault(r=>r.Id==recipe);
+        if(r==null) return new(false,"This recipe cannot be made here.");
+        if(r.Success.Keys.Concat(r.Failure.Keys).Any(i=>DroppedItems.FindId(i)==null))
+            return new(false,"A result is unavailable. Your materials are safe.");
+
+        // Reserve actual slots without mutating them. Never consume a bag containing other items.
+        var pack=actor.Inventory;
+        var needs=new Dictionary<string,int>();
+        foreach(var (number,count) in r.Inputs)
+        {
+            if(DroppedItems.FindId(number) is not {} id) return new(false,"Ingredient unavailable.");
+            needs[id]=needs.GetValueOrDefault(id)+count;
+        }
+        var picks=new List<(InventoryItem Bag,int Slot,int Count)>();
+        var bags=pack.Root.Contents().Where(i=>i.Slots.Length>0).Prepend(pack.Root).ToArray();
+        string? kit=bench.BagId>0 ? DroppedItems.FindId(bench.BagId) : null;
+        var holder=bags.FirstOrDefault(i=>i.Id==kit && (!r.Replace || !i.Contents().Any()));
+        if(kit!=null && holder==null) return new(false,"Empty the consumed kit first.");
+        foreach(var bag in bags)
+        for(int i=0;i<bag.Slots.Length;i++)
+        {
+            if(bag.Slots[i] is not {} stack || stack==holder || stack.Contents().Any()) continue;
+            int n=Math.Min(stack.Count,needs.GetValueOrDefault(stack.Id));
+            if(n<=0) continue;
+            picks.Add((bag,i,n));
+            needs[stack.Id]-=n;
+        }
+        if(needs.Values.Any(n=>n>0)) return new(false,"Missing ingredients. Check quantities and empty any required bags.");
+        string skill=Trade(r.Trade);
+        int value=actor.GetSkill(skill);
+        var artisan=new Artisan((int)actor.Class+1,(int)actor.Race+1,actor.Level,value,Cap(actor,skill),
+            actor.GetStat(StatId.Strength),actor.GetStat(StatId.Dexterity),actor.GetStat(StatId.Wisdom),actor.GetStat(StatId.Intelligence));
+        var result=Book.Combine(recipe,r.Containers.Contains(bench.BagId)?bench.BagId:bench.Type,
+            r.Inputs.SelectMany(p=>Enumerable.Repeat(p.Key,p.Value)),artisan,rng,Era);
+        if(result==null) return new(false,"Your skill, class, race or level does not meet this recipe’s requirements.");
+        foreach(var (bag,i,n) in picks)
+            if((bag.Slots[i]!.Count-=n)==0) bag.Slots[i]=null;
+        if(result.ConsumeContainer && holder!=null)
+            foreach(var bag in bags)
+                if(Array.IndexOf(bag.Slots,holder) is >=0 and var index) bag.Slots[index]=null;
+        foreach(var (number,count) in result.Returns)
+            for(int n=0;n<count;n++) pack.Grant(DroppedItems.IdOf(number));
+        if(result.SkillUp) actor.SetSkill(skill,value+1);
+        string products=string.Join(", ",result.Returns.Select(p=>$"{Name(p.Key)} ×{p.Value}"));
+        return new(true,(result.Success?"Success":"Failed")+(products==""?"":" · "+products)
+            +(result.SkillUp?$" · {skill} increased to {value+1}":""));
+    }
+}

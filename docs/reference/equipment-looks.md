@@ -25,6 +25,10 @@ Every item has an EverQuest material number and sometimes a color.
 
 - Each item uses the model of its EverQuest item number. Models keep their own size and grow only with the body.
 - A shield sits on the forearm, turned half around because the extractor mirrored it. Anything else in the off hand is held like the main weapon.
+- Drums (`it11501`, `it10602`, `it10509`) and the tambourine (`it137`) are the exception in the off hand. Their side touches the grip, so they stay as EverQuest places them on the bone. That puts them against the palm, where the drumming animation expects them.
+- The hand bones have their own scale in EverQuest's models. A dwarf man's off hand draws things 2.4 times their size, twice as big as his main hand. A troll's off hand and an ogre's main hand also draw them larger. This is left as it is.
+- `it62` (Fiery Avenger, SoulFire, Flaming Sword of Xuzl) and `it160` (Fiery Defender) have a blade of flames. The mesh of `it62` cannot be read, so the plain two-handed sword `it2` stands under the flames.
+- `it68` and `it210` are nearly invisible on purpose. Their textures are transparent.
 - A torch carries one flame of the [volumetric fire](fire.md), which follows the hand and burns straight up.
 - 20 items, such as lightstones, coins and Fire Beetle Eyes, have no model of their own. EverQuest shows a small pouch, and so does this game.
 - Bows and arrows are not drawn while they are only worn.
@@ -52,4 +56,4 @@ Also unknown or missing:
 
 `CAMP_CHECK_LOOKS=1` with the self-test dresses all 24 bodies in every material and looks for missing textures, meshes and models. With a display it saves pictures named `look-*` to `BenchmarkResults/visual`. `CAMP_CHECK_LOOKS=items` lists what has no sourced look.
 
-`CAMP_CHECK_LOOKS=held` takes pictures of every held model in the hand, and `=instruments` of every instrument on every body, standing, running and playing. `CAMP_CHECK_HOLD_MODELS` and `CAMP_CHECK_HOLD_BODIES` narrow both down.
+`CAMP_CHECK_LOOKS=held` takes pictures of every held model in the hand, and `=instruments` of every instrument on every body, standing, running and playing. `=doll` puts every held item in each hand that takes it on the character window's doll and fails when one does not show. `CAMP_CHECK_HOLD_MODELS` and `CAMP_CHECK_HOLD_BODIES` narrow both down.

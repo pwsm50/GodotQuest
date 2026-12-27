@@ -438,7 +438,8 @@ public partial class CharacterDollView : SubViewportContainer
             _weaponNode = null;
         }
         ItemDef? weapon = character.GetEquippedItem(EquipSlot.MainHand);
-        if (weapon == null || !weapon.IsWeapon) return;
+        // Horns, orbs and wands are held too, though they do no damage.
+        if (weapon?.WeaponVisual == null) return;
 
         WeaponVisualDef visual = look.Weapon ?? EquipmentVisualResolver.ResolveWeaponVisual(weapon);
         if (_raceHolder != null)

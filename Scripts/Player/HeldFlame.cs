@@ -8,12 +8,20 @@ public partial class HeldFlame : MultiMeshInstance3D
 {
     /// <summary>Half width and height, in the torch's own units.</summary>
     public Vector2 Size { get; init; }
+    /// <summary>The flame lies along the blade (+X of the item) and turns with it, instead of burning straight up.</summary>
+    public bool AlongBlade { get; init; }
     private Skeleton3D? _skeleton;
 
     public override void _Ready()
     {
         Multimesh = FireVolumes.Single();
         CastShadow = ShadowCastingSetting.Off;
+        if (AlongBlade)
+        {
+            Basis = new Basis(Vector3.Forward, MathF.PI / 2) * Basis.FromScale(new Vector3(Size.X, Size.Y, Size.X));
+            SetProcess(false);
+            return;
+        }
         // The character sheet draws on a clear background, where there is nothing to bend.
         if (GetViewport().TransparentBg) { Rise(); return; }
         var air = FireVolumes.HotAir();

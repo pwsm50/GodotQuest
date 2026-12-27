@@ -198,6 +198,7 @@ public abstract partial class CampCheckApp : Node3D
                 catch (Exception e) { GD.Print("ZONELINES failed "+e); Leave(1); }
                 return;
             }
+            if (OS.GetEnvironment("CAMP_CHECK_WORKSHOP_ONLY") == "1") { Leave(WorkshopChecks.Run(this)); return; }
             string factions = OS.GetEnvironment("CAMP_CHECK_FACTION_ONLY");
             if (factions != "")
             {
