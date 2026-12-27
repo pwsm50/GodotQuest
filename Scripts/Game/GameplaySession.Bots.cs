@@ -150,7 +150,7 @@ public partial class GameplaySession
         var actor=new SpawnedNpc {Def=new NpcDef {Id="test_player_"+index,Name=name+" [Bot]",
             ModelCode=state.RaceDef.ModelCode(draft.Gender),HeightFeet=ClassicHeights.GetHeightFeet(race),Level=level,MaxHp=state.MaxHp,
             Outfit=state.GetEquippedItem(EquipSlot.Chest)?.ArmorVisual?.OlderLook is int look and <=3 ? look : 0},
-            CurrentHp=state.Hp};
+            CurrentHp=state.Hp,IsPlayer=true};
         Place(actor,home);
         var engine=new CombatEngine(state,Combat);
         var bot=new TestPlayer(actor,state,engine,gear,home);

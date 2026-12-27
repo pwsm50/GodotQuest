@@ -29,6 +29,8 @@ public sealed class SpawnedNpc
     /// <summary>Fighting, chasing or walking home. Patrol movement waits until this clears.</summary>
     internal bool Busy { get; set; }
     internal bool Swimming { get; set; }
+    /// <summary>Another player or a test player, rather than one of the zone's people and creatures.</summary>
+    internal bool IsPlayer { get; init; }
     /// <summary>What someone does who stands still, such as sitting. Null for just standing.</summary>
     internal World.AvatarAnimState? Pose { get; set; }
     /// <summary>Seconds until it looks around for enemies among the other creatures.</summary>
@@ -62,6 +64,8 @@ public sealed class SpawnedNpc
     internal ushort Number { get; set; }
     /// <summary>Somebody else did most to kill it and gets what it carried.</summary>
     internal bool LootIsOthers { get; set; }
+    /// <summary>Decides what this one carries, from when it comes up until it dies. The server's number counts online, so everyone sees the same.</summary>
+    internal int LootSeed { get; set; } = Random.Shared.Next();
     public bool IsRoamer => !string.IsNullOrEmpty(Def.RoamPathId);
 }
 
@@ -698,6 +702,7 @@ public sealed partial class ContentRuntime
         npc.RespawnTimer = npc.Def.Point is { } point ? NextTimer(point) : MathF.Max(1f, npc.Def.RespawnSeconds);
         npc.KillCredited = credited;
         NpcKilled?.Invoke(npc, killer);
+        npc.LootSeed = Random.Shared.Next();
         if (credited) Quests.NotifyKill(npc.Def.KillCreditId ?? npc.Def.Id, amount, (entry, step) => QuestProgress?.Invoke(entry, step));
         if (!npc.IsRemote) FollowDeath(npc);
         if (InDialog) RefreshDialog();
