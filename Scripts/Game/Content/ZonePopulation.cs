@@ -138,54 +138,6 @@ internal static class GameClock
     public static string Describe() => $"{HourOf(Minutes):00}:{Minutes % 60:00}";
 }
 
-/// <summary>How the factions of a zone's creatures regard one character, from the later TAKP faction tables.</summary>
-internal static class FactionTable
-{
-    private sealed record Group(int Primary, bool Social, int[] Foes);
-    private sealed record Faction(string Name, int Base, Dictionary<string, int> Mods);
-
-    private static readonly Dictionary<int, Group> Groups = new();
-    private static readonly Dictionary<int, Faction> Factions = new();
-
-    static FactionTable()
-    {
-        using var doc = ZonePopulation.Open("_factions")!;
-        foreach (var g in doc.RootElement.GetProperty("groups").EnumerateObject())
-            Groups[int.Parse(g.Name)] = new(g.Value.GetProperty("p").GetInt32(), g.Value.TryGetProperty("social", out _),
-                g.Value.TryGetProperty("foes", out var foes) ? foes.EnumerateArray().Select(f => f.GetInt32()).ToArray() : []);
-        foreach (var f in doc.RootElement.GetProperty("factions").EnumerateObject())
-            Factions[int.Parse(f.Name)] = new(f.Value.GetProperty("n").GetString()!, f.Value.GetProperty("b").GetInt32(),
-                f.Value.TryGetProperty("mods", out var mods) ? mods.EnumerateObject().ToDictionary(m => m.Name, m => m.Value.GetInt32()) : new());
-    }
-
-    /// <summary>The faction whose members stand by this creature, or null for loners.</summary>
-    public static string? Clan(int group) => Groups.TryGetValue(group, out var g) && g.Social && g.Primary > 0 ? "faction " + g.Primary : null;
-    public static int Primary(int group) => Groups.TryGetValue(group, out var g) ? g.Primary : 0;
-    public static bool Fights(int group, int other) => Primary(other) is > 0 and var foe && Groups.TryGetValue(group, out var g) && Array.IndexOf(g.Foes, foe) >= 0;
-
-    private static int DeityNumber(DeityId deity) => deity switch
-    {
-        DeityId.Bertoxxulous => 201, DeityId.BrellSerilis => 202, DeityId.CazicThule => 203, DeityId.ErollisiMarr => 204,
-        DeityId.Bristlebane => 205, DeityId.Innoruuk => 206, DeityId.Karana => 207, DeityId.MithanielMarr => 208,
-        DeityId.Prexus => 209, DeityId.Quellious => 210, DeityId.RallosZek => 211, DeityId.RodcetNife => 212,
-        DeityId.SolusekRo => 213, DeityId.TheTribunal => 214, DeityId.Tunare => 215, DeityId.Veeshan => 216, _ => 140,
-    };
-
-    public static int Standing(int group, RaceId race, ClassId cls, DeityId deity) => Standing(group, (int)race + 1, cls, deity);
-
-    /// <param name="race">EverQuest's race number. Factions have no opinion of races that nobody can play.</param>
-    public static int Standing(int group, int race, ClassId cls, DeityId deity)
-    {
-        if (!Factions.TryGetValue(Primary(group), out var f)) return 0;
-        // The game's race and class lists run in EverQuest's own order.
-        return f.Base + f.Mods.GetValueOrDefault("r" + race) + f.Mods.GetValueOrDefault("c" + ((int)cls + 1))
-            + f.Mods.GetValueOrDefault("d" + DeityNumber(deity));
-    }
-
-    /// <summary>Chance that a creature attacks this character on sight. "Threatening" ones only sometimes do.</summary>
-    public static float Hostility(int standing) => standing < -750 ? 1f : standing < -500 ? .15f : 0f;
-}
-
 /// <summary>
 /// Every researched spawn of one zone, read from Populations/&lt;zone&gt;.json. tools/build-populations.cjs writes
 /// those files. Weights and timers come from a later emulator database, not from launch.

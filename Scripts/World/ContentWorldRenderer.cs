@@ -308,6 +308,14 @@ public partial class ContentWorldRenderer : Node3D
         if (_target == npc) InvalidateMarker();
     }
 
+    /// <summary>The name changes color when a character turns hostile or calms down.</summary>
+    internal void RefreshLabel(SpawnedNpc npc)
+    {
+        if (!_actors.TryGetValue(npc.Id, out var actor)) return;
+        actor.Label.Text = BuildLabelText(npc);
+        actor.Label.Modulate = LabelColor(npc.Def.Kind, npc.Def.IsAttackable);
+    }
+
     internal void RemoveActor(string npcId)
     {
         if (!_actors.Remove(npcId, out var gone)) return;

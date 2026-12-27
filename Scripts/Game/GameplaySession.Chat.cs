@@ -187,10 +187,12 @@ public partial class GameplaySession
                     if (Target is {} n)
                     {
                         int diff=n.Def.Level-Character.Level;
+                        Info(Consider(n));
                         Info($"{n.Name} · Level {n.Def.Level} · {(diff==0?"Even match":diff>0?$"{diff} levels higher":$"{-diff} levels lower")} · HP {n.CurrentHp}/{n.MaxHp}");
                     }
                     else Info(TargetingSelf ? $"{Character.Name} · Level {Character.Level}" : "Select a target first.");
                     break;
+                case "/faction": case "/factions": FactionCommand(arg); break;
                 case "/assist": case "/ass":
                     if (TargetingSelf && Combat.Mobs.FirstOrDefault(m=>m.Aggroed && m.IsAlive && !m.AggroPet) is {} attacker)
                         SelectTarget(Content.FindNpc(attacker.DefId));
@@ -244,6 +246,7 @@ public partial class GameplaySession
                     Info("/newchat [name] · /renamechat name · /clear view · Right-click for filters");
                     Info("/say /em /shout /ooc /auction /g /gu /tell (local only) · %t inserts target");
                     Info("/tar /con /assist /hail /attack /cast /doability /melody /stopsong /sit /stand /duck");
+                    Info("/faction lists your standings · /faction Guards of Qeynos looks one up");
                     Info("/loc /who /time /random /book /inventory /journal /map /camp"); break;
                 default: Info("Unknown command. Type /help for commands."); break;
             }

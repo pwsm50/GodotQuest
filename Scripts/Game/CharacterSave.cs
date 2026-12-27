@@ -91,6 +91,8 @@ public sealed class CharacterSave
     public string[] Melody {get;set;}=[];
     // Version 1 saves may only have the old gem array.
     public string[] Gems { get; set; } = [];
+    /// <summary>Earned standing by faction number, without race, class and deity. Missing in older saves.</summary>
+    public Dictionary<int,int>? Factions { get; set; }
     public Dictionary<string,int[]> Quests { get; set; } = new();
     public string[] Completed { get; set; } = [];
     public ActiveEffect[] Effects { get; set; } = [];
@@ -134,6 +136,7 @@ public sealed class CharacterSave
         GearUsed = new(c.SpentCharges);
         Skills = new(c.Skills);
         Abilities = new(c.KnownAbilitySources);
+        Factions = game.Factions.Snapshot();
         Hotbars = game.ActionBar.Snapshot();
         Melody = game.Combat.MelodySlots.ToArray();
         DebugAbilities = c.AllAbilities;
@@ -152,6 +155,7 @@ public sealed class CharacterSave
         g.DropSkyKeys();
         g.Character.SetAllAbilities(DebugEnabled && DebugAbilities);
         (g.OtherHotbars,g.OtherMelody) = (OtherHotbars ?? [],OtherMelody ?? []);
+        g.Factions.Restore(Factions);
         g.Combat.AddCoins(Copper);
         g.Loot.Restore(ZoneLoot.GetValueOrDefault(world.ZoneCode)??[],LootRules);
         g.Combat.RestoreCompanionAndCooldowns(Pet,Cooldowns);

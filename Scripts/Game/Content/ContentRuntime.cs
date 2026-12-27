@@ -203,10 +203,10 @@ public sealed partial class ContentRuntime
 
     internal ContentRuntime(ZoneContentDef zone, float originX = 0f, float originZ = 0f, Func<float, float, float, float>? groundHeight = null, float originY = 0f,
         Random? rolls = null, bool epic = false, Func<string,int?>? savedType = null,
-        WorldProbe? probe = null, Func<int, float>? hostility = null, Func<string, WorldSave.Spawn?>? saved = null)
+        WorldProbe? probe = null, Func<NpcDef, FactionCon>? regard = null, Func<string, WorldSave.Spawn?>? saved = null)
     {
         _probe = probe;
-        _hostility = hostility;
+        _regard = regard;
         _rolls = rolls ?? Random.Shared;
         _epic = epic;
         _zone = zone ?? throw new ArgumentNullException(nameof(zone));
@@ -226,6 +226,8 @@ public sealed partial class ContentRuntime
             // Guild masters and merchants stand only on a known spot, never at a stand-in offset.
             if ((point.IsGuildMaster || point.IsMerchant) && point.GroundHintY == null) continue;
             var def = point.SelectOccupant(_rolls, savedType?.Invoke(point.Id), _epic);
+            // The zone's own record outlives this visit and must not learn what its people think of the player.
+            if (def.FactionGroup > 0) def = def.Copy();
             var spawned = new SpawnedNpc
             {
                 Def = def,
@@ -240,6 +242,7 @@ public sealed partial class ContentRuntime
                 PathDirection = 1,
             };
             UpdateWorldPosition(spawned, initial: true);
+            Weigh(spawned);
             _npcs.Add(spawned);
             _byId[def.Id] = spawned;
         }
@@ -335,7 +338,6 @@ public sealed partial class ContentRuntime
             if (npc.Def.Point != null) continue;
             if (!npc.IsAlive)
             {
-                if (!npc.Def.IsAttackable && npc.RespawnTimer <= 0f) continue;
                 npc.RespawnTimer -= dt;
                 if (npc.RespawnTimer <= 0f) Respawn(npc);
                 continue;
@@ -407,7 +409,10 @@ public sealed partial class ContentRuntime
     {
         if (npc.Def.Point != null) { Roll(npc); return; }
         var previous = npc.Def.OccupantType;
+        bool fought = npc.Def.IsAttackable;
         npc.Def = npc.Def.SelectOccupant(_rolls, null, _epic);
+        npc.Def.Provoked = false;
+        Weigh(npc);
         npc.OffsetX = npc.Def.OffsetX;
         npc.OffsetZ = npc.Def.OffsetZ;
         npc.CurrentHp = npc.Def.MaxHp;
@@ -418,7 +423,7 @@ public sealed partial class ContentRuntime
         npc.WaitTimer = 0f;
         npc.Busy = npc.Swimming = false;
         UpdateWorldPosition(npc, initial: true);
-        if (previous != npc.Def.OccupantType) OccupantChanged?.Invoke(npc);
+        if (previous != npc.Def.OccupantType || fought != npc.Def.IsAttackable) OccupantChanged?.Invoke(npc);
     }
 
     internal void RestoreOccupant(SpawnedNpc npc, int type)
@@ -426,6 +431,7 @@ public sealed partial class ContentRuntime
         if (npc.Def.Choices == null || npc.Def.OccupantType == type) return;
         int previous = npc.Def.OccupantType;
         npc.Def = npc.Def.SelectOccupant(_rolls, type, _epic);
+        Weigh(npc);
         npc.Route = npc.IsRoamer ? _zone.FindRoamPath(npc.Def.RoamPathId!) : null;
         if (previous != npc.Def.OccupantType) OccupantChanged?.Invoke(npc);
     }

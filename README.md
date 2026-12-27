@@ -10,6 +10,8 @@ Press **Enter** or **/** for chat. Target an NPC and use `/moblog [optional note
 
 Merchants sell their classic stock ([merchants](docs/reference/merchants.md)). Every creature drops its own classic loot. See [loot tables](docs/reference/loot-tables.md) for the source and gaps, and [loot by zone](docs/research/loot/README.md) for the chances.
 
+See [factions](docs/reference/factions.md) for how guards, merchants and creatures judge you.
+
 See [zone populations](docs/reference/zone-populations.md) for the spawns, timers and routes of the launch zones.
 
 See the [Greater Faydark population handoff](docs/reference/gfaydark-population.md) for sources, import steps, geometry checks and remaining work.
@@ -176,6 +178,7 @@ dotnet run --project tools/CampCheck.Converter -c Release -- --zone gfaydark --m
 - The converter rewrites `<cache>/<zone>/` from scratch, writes `zone.json`, `cells/cell_x_z.bin`, `collision.bin`, `map.bin`, `mob_far.bin`, `textures/<hash>.rgba`, and records the zone in `<cache>/last_zone.txt`.
 - Converter options: `--assets`, `--cache`, `--zone`, `--mob`, `--cell-size` (64), `--scale`, `--max-texture` (1024), `--list`, `--verbose`, `--help`.
 - `--icons` copies the spell and item icons from the EverQuest install (`--eq <folder>` to point at another one) into `<assets>\icons` and stops. `run.ps1` does this when they are missing. See `docs/reference/icons.md`.
+- `--loading-art` puts the painting behind the loading screen together from the EverQuest login screen files and writes `<assets>\screens\loading.png`. `run.ps1` does this when it is missing. Without it the loading screen has a plain background.
 
 ### Play the interactive slice
 

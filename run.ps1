@@ -153,6 +153,13 @@ if (($Mode -in @("game", "visual", "bake")) -and -not (Test-Path -LiteralPath (J
     if ($LASTEXITCODE -ne 0) { Write-Host "WARNING: no EverQuest icons. The game will use its drawn symbols." -ForegroundColor Yellow }
 }
 
+# The painting behind the loading screen, from the same install. Without it the screen has a plain background.
+if (($Mode -in @("game", "visual", "bake")) -and -not (Test-Path -LiteralPath (Join-Path $Assets "screens\loading.png") -PathType Leaf)) {
+    Write-Step "Copying the loading screen painting from the EverQuest install"
+    & dotnet run --project $convProj -c Release --no-build -- --loading-art --assets $Assets
+    if ($LASTEXITCODE -ne 0) { Write-Host "WARNING: no loading screen painting. The loading screen will have a plain background." -ForegroundColor Yellow }
+}
+
 $common = @("--zone", $Zone, "--mobs", "$Mobs", "--assets", $Assets, "--cache", $Cache)
 
 function Invoke-Bake {

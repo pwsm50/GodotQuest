@@ -66,6 +66,14 @@ public sealed class NpcDef
     internal CreatureType? Creature { get; private set; }
     /// <summary>Whether this creature attacks the current character on sight, once its faction has been weighed.</summary>
     internal bool? Hostile { get; set; }
+    /// <summary>It regards the player threateningly: near them it may attack at any moment, but need not.</summary>
+    internal bool Wary { get; set; }
+    /// <summary>A peaceful character the player has attacked, or who came to help one. Lasts until it comes up again.</summary>
+    internal bool Provoked { get; set; }
+    private bool _attackable;
+    /// <summary>The creature's faction group in the research, or 0. Its primary faction judges the player, and its death moves several.</summary>
+    internal int FactionGroup => Creature?.Faction ?? FactionTable.FaydarkGroup(NpcTypeId);
+    internal NpcDef Copy() => (NpcDef)MemberwiseClone();
     /// <summary>Guild masters and quest givers keep their name and role whatever the point rolls.</summary>
     private bool _keepsRole;
 
@@ -87,6 +95,7 @@ public sealed class NpcDef
         result.AggroRangeMeters = type.AggroMeters;
         result.IsRaidBoss = type.Raid;
         result.Hostile = false;
+        result.Wary = result.Provoked = false;
         if (_keepsRole) return result;
         result.Name = type.Name;
         result.Kind = type.Kind;
@@ -162,7 +171,12 @@ public sealed class NpcDef
     /// <summary>EQ model/race code used for looking up a local model, e.g. hum, elf, gfm, orc, wolf.</summary>
     public string ModelCode { get; set; } = "hum";
     public float HeightFeet { get; set; } = 5.0f;
-    public bool IsAttackable { get; set; }
+    /// <summary>Townspeople can only be fought while they hate the player or have been attacked.</summary>
+    public bool IsAttackable
+    {
+        get => _attackable || Provoked || Kind != NpcKind.Mob && (Hostile == true || Wary);
+        set => _attackable = value;
+    }
     public float AggroRangeMeters { get; set; }
     /// <summary>Raid bosses are the only mobs that give up a chase. They go home and heal.</summary>
     public bool IsRaidBoss { get; set; }
@@ -212,7 +226,7 @@ public sealed class NpcDef
     /// Hostile races and the undead attack on sight, wildlife does not.
     /// See docs/reference/combat-movement.md for the source.
     /// </summary>
-    public bool AttacksOnSight => Kind == NpcKind.Mob && IsAttackable
+    public bool AttacksOnSight => Kind != NpcKind.Mob ? Hostile == true : IsAttackable
         && (Hostile ?? SocialGroup == "orc" || !OnlyOrcsAttack && (IsUndead || SocialGroup is "goblin" or "gnoll" or "kobold" or "bandit" or "lizardman" or "minotaur"));
 
     /// <summary>The undead and raid bosses fight to the end.</summary>
