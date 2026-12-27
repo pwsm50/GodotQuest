@@ -1,5 +1,10 @@
 # EverQuest changelog
 
+## Unreleased — New characters step out of the mist
+
+The create character screen loads only the surroundings of each starting place and hides the rest in mist. All of them are prepared ahead, so another race appears in about a tenth of a second and another gender or face at once. When you enter the game, the mist spreads out and vanishes while the real zone takes its place. New characters no longer start facing a wall, and the camera keeps its distance from whoever does.
+
+
 ## Unreleased — A rare crash while entering a zone
 
 Creatures of one kind share their animations. Building one in the background could throw away the running animation of another, which now and then closed the game while a zone was loading. Shared animations are now left alone once they are set up.

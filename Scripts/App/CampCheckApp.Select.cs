@@ -65,6 +65,7 @@ public abstract partial class CampCheckApp
         _ending = true;
         _startingZones?.Cancel();
         foreach (var stage in _stages) stage.StopWarming();
+        _stage?.StopWarming();
         EngineWork.Stop();
         var clock = Stopwatch.StartNew();
         // One piece of loading may start the next in the frame after.
@@ -252,38 +253,40 @@ public abstract partial class CampCheckApp
         string assets = EqAssetsIndex.ResolveAssetsRoot(opts.Assets), cache = EqAssetsIndex.ResolveCacheRoot(opts.Cache);
         string code = EqAssetsIndex.CleanKey(save is { Zone.Length: > 0 } ? save.Zone : start.ZoneCode);
         bool Stale() => _wanted != role && loading == null;
-        if (save == null && _stage == null)
-        {
-            // Behind the first page there is nothing yet.
-            await _curtain!.Fade(1f, 0);
-        }
-        var known = _stages.Find(s => s.ZoneCode == code);
-        // Another face, or a race that starts at the same spot, needs no cut.
-        bool stays = save == null && known != null && known == _stage && _shot != null && known.Home(start).Place.DistanceTo(known.Player!.GlobalPosition) < 2f;
-        if (stays)
-        {
-            var body = await known!.LoadBody(role.Draft);
-            if (Stale())
-            {
-                body?.Template.Free();
-                return false;
-            }
-            var (place, yaw, before) = (known.Player!.GlobalPosition, known.Player.FacingYaw, _shot!);
-            known.ReplacePlayer(role.Draft, body);
-            Dress(known, null);
-            known.Player!.TeleportTo(place);
-            known.Player.SetFacingYaw(yaw);
-            before.QueueFree();
-            known.WorldRoot.AddChild(_shot = new CharacterShot(known, before));
-            _ = _curtain!.Fade(0f, .3);
-            Timed($"{role.Name} on the same spot", clock);
-            return true;
-        }
         if (save == null)
         {
-            await Wait(ChoiceSettles);
-            if (Stale()) return false;
+            // Behind the first page there is nothing yet.
+            if (_stage == null) await _curtain!.Fade(1f, 0);
+            if (_library == null) (_library, _settings) = (new StageLibrary(this, opts), new GameSettings());
+            var library = _library;
+            bool converted = library.Converted(role.Draft);
+            var cast = library.Ready(role.Draft);
+            if (cast == null)
+            {
+                await Wait(ChoiceSettles);
+                if (Stale()) return false;
+                if (!converted && EqAssetsIndex.Load(assets).Zones.TryGetValue(code, out var fresh))
+                {
+                    report($"Preparing {ZoneNames.Of(code)} for the first visit.");
+                    await PrepareAsync(assets, cache, fresh);
+                    if (Stale()) return false;
+                }
+                cast = await library.Get(role.Draft);
+                if (Stale()) return false;
+            }
+            if (cast != null)
+            {
+                await ShowSetAsync(cast);
+                library.Focus(role.Draft);
+                CodeWarmUp.Start();
+                report("");
+                Timed($"{role.Name} in {code}", clock);
+                _ = LoadRestLater(cast.World);
+                return true;
+            }
+            // Without a set, the whole zone does as well.
         }
+        var known = _stages.Find(s => s.ZoneCode == code);
         Task down = loading == null ? _curtain!.Fade(1f, .28) : Task.CompletedTask;
         if (known == null)
         {
@@ -331,26 +334,59 @@ public abstract partial class CampCheckApp
         // Shaders and textures of a new zone reach the graphics card in its first frames.
         await ContentWorldRenderer.WarmOutline(known.WorldRoot, known.Player!.ModelRoot, 3);
         report("");
-        if (save != null) known.WarmUp();
-        else _ = WarmUpLater();
+        known.WarmUp();
         CodeWarmUp.Start();
         if (!Stale()) _ = _curtain!.Fade(0f, .45);
         Timed($"{role.Name} in {code}{(loading != null ? ", first load" : sameZone ? ", same zone" : "")}", clock);
         return true;
+    }
 
-        // The creatures of a city are only worth loading once somebody lingers there.
-        async Task WarmUpLater()
-        {
-            await Wait(1.5);
-            if (_stage == known && !Entering && _menu != null) known.WarmUp();
-        }
+    private StageLibrary? _library;
+
+    /// <summary>
+    /// Swaps finished pieces, which takes one frame. Someone else on the same spot appears at once and the camera stays.
+    /// For another place the picture dips to black for a moment.
+    /// </summary>
+    private async Task ShowSetAsync(Cast cast)
+    {
+        var world = cast.World;
+        bool stays = _stage == world && _shot != null;
+        if (!stays) await _curtain!.Fade(1f, .07);
+        var before = stays ? _shot : null;
+        if (!stays) Park();
+        world.Show(cast);
+        world.Sun.ShadowEnabled = _settings.Shadows;
+        world.CameraRig.Camera.Far = _settings.ViewDistanceMeters;
+        world.Player!.AnimationSpeedMultiplier = _settings.AnimationSpeedScale;
+        world.Parked = false;
+        before?.QueueFree();
+        world.WorldRoot.AddChild(_shot = new CharacterShot(world, before, cast.Front));
+        _stage = world;
+        await Frame();
+        _ = _curtain!.Fade(0f, .2);
+    }
+
+    private GameSettings _settings = null!;
+
+    /// <summary>The rest of the zone is only worth loading once somebody lingers there.</summary>
+    private async Task LoadRestLater(WorldSession world)
+    {
+        await Wait(2.5);
+        if (_stage != world || !world.IsSet || Entering || _menu == null || _ending) return;
+        try { await world.LoadRestAsync(); }
+        // Entering tries again and shows what is wrong.
+        catch (Exception ex) { GD.PushWarning($"EverQuest: {world.ZoneCode} was not loaded ahead: {ex.Message}"); }
     }
 
     private void Park()
     {
         _shot?.QueueFree();
         _shot = null;
-        if (_stage != null) _stage.Parked = true;
+        if (_stage != null)
+        {
+            _stage.Parked = true;
+            _stage.DropRest();
+        }
         _stage = null;
     }
 
@@ -389,6 +425,9 @@ public abstract partial class CampCheckApp
     private void ClearStages(WorldSession? keep)
     {
         foreach (var stage in _stages) if (stage != keep) stage.DisposeWorld();
+        keep?.KeepBody();
+        _library?.Close(keep);
+        _library = null;
         _stages.Clear();
         (_stage, _shown, _wanted, _staging) = (null, null, null, null);
     }
@@ -434,6 +473,11 @@ public abstract partial class CampCheckApp
         var work = Stopwatch.StartNew();
         try
         {
+            if (world.IsSet)
+            {
+                await world.CompleteAsync();
+                world.Mist?.Open(2.6f);
+            }
             await world.PopulateAsync(this, opts, false, null, new Arrival(entrance.AddCreature, () =>
             {
                 entrance.AddPanels();

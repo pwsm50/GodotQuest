@@ -21,7 +21,7 @@ internal sealed record Arrival(Action<Node3D> Creature, Action Added, Func<IEnum
 /// Builds and owns the runtime world: baked zone meshes, collision, sky/sun, camera, mobs, HUD and map.
 /// BuildAsync is the only place that touches disk or creates GPU resources during load.
 /// </summary>
-public sealed class WorldSession
+public sealed partial class WorldSession
 {
     public const float FarClipMeters = 1800f;
     private const float TickStep = 1f / 30f;
@@ -71,13 +71,17 @@ public sealed class WorldSession
     public Vector3? HomeSpawn { get; private set; }
 
     private Vector3[]? _collisionFaces;
-    private readonly Dictionary<(int X, int Z), List<int>> _floorGrid = new();
+    private Dictionary<(int X, int Z), List<int>> _floorGrid = new();
     private static int Cell(float p) => Mathf.FloorToInt(p / 12f);
     public long FloorSamples { get; private set; }
     public long FloorCandidates { get; private set; }
 
-    private void IndexFloor(Vector3[] faces)
+    private void SetFloor(Vector3[] faces, Dictionary<(int X, int Z), List<int>> grid)
+        => (_collisionFaces, _floorGrid, CollisionFaceCount) = (faces, grid, faces.Length / 3);
+
+    private static Dictionary<(int X, int Z), List<int>> IndexFloor(Vector3[] faces)
     {
+        var grid = new Dictionary<(int X, int Z), List<int>>();
         // Match the query's edge allowance so points on cell boundaries see both triangles.
         for (int i = 0; i + 2 < faces.Length; i += 3)
         {
@@ -87,11 +91,12 @@ public sealed class WorldSession
             for (int x = Cell(min.X - .02f); x <= Cell(max.X + .02f); x++)
             for (int z = Cell(min.Z - .02f); z <= Cell(max.Z + .02f); z++)
             {
-                if (!_floorGrid.TryGetValue((x,z), out var bucket))
-                    _floorGrid[(x,z)] = bucket = new List<int>();
+                if (!grid.TryGetValue((x,z), out var bucket))
+                    grid[(x,z)] = bucket = new List<int>();
                 bucket.Add(i);
             }
         }
+        return grid;
     }
     private double _tickAccum;
     private bool _warnedNoAnimation;
@@ -216,27 +221,10 @@ public sealed class WorldSession
         await NextFrame(host);
 
         Dictionary<string, Texture2D> textures = TextureFactory.CreateTextures(imageResult.Images);
-        int maxMaterialId = -1;
-        foreach (MaterialMeta m in meta.Materials) maxMaterialId = Math.Max(maxMaterialId, m.Id);
-        var zoneMaterials = new Material[Math.Max(maxMaterialId + 1, meta.Materials.Count)];
         var fire = new FireVolumes();
         var smoke = new SmokeVolumes();
-        foreach (MaterialMeta m in meta.Materials)
-        {
-            textures.TryGetValue(TextureFactory.KeyFor(m), out Texture2D? tex);
-            tex = fire.Register(m, tex, zoneCode);
-            smoke.Register(m, zoneCode);
-            zoneMaterials[m.Id] = WaterSurface.TryCreate(m, tex, zoneCode) ?? (Material)TextureFactory.CreateMaterial(m, tex);
-        }
-
-        ImageTexture white = TextureFactory.CreateWhiteTexture();
-        var farMaterials = new Material[meta.Mob.Materials.Count];
-        for (int i = 0; i < meta.Mob.Materials.Count; i++)
-        {
-            MaterialMeta m = meta.Mob.Materials[i];
-            textures.TryGetValue(TextureFactory.KeyFor(m), out Texture2D? tex);
-            farMaterials[i] = TextureFactory.CreateFarMobMaterial(m, tex, white);
-        }
+        var zoneMaterials = MakeMaterials(meta, meta.Materials, textures, fire, smoke, zoneCode);
+        var farMaterials = MakeFarMaterials(meta, textures);
 
         loading?.SetStatus("Building zone meshes and far-mob LOD...", 0.66, $"{meta.Cells.Count} cells, {meta.Mob.Materials.Count} mob material(s)");
         await NextFrame(host);
@@ -313,6 +301,35 @@ public sealed class WorldSession
         return session;
     }
 
+    /// <summary>The materials by their id. Fire and smoke learn which ones are theirs.</summary>
+    private static Material[] MakeMaterials(ZoneCacheMeta meta, List<MaterialMeta> used, Dictionary<string, Texture2D> textures, FireVolumes fire, SmokeVolumes smoke, string zoneCode)
+    {
+        int maxMaterialId = -1;
+        foreach (MaterialMeta m in meta.Materials) maxMaterialId = Math.Max(maxMaterialId, m.Id);
+        var zoneMaterials = new Material[Math.Max(maxMaterialId + 1, meta.Materials.Count)];
+        foreach (MaterialMeta m in used)
+        {
+            textures.TryGetValue(TextureFactory.KeyFor(m), out Texture2D? tex);
+            tex = fire.Register(m, tex, zoneCode);
+            smoke.Register(m, zoneCode);
+            zoneMaterials[m.Id] = WaterSurface.TryCreate(m, tex, zoneCode) ?? (Material)TextureFactory.CreateMaterial(m, tex);
+        }
+        return zoneMaterials;
+    }
+
+    private static Material[] MakeFarMaterials(ZoneCacheMeta meta, Dictionary<string, Texture2D> textures)
+    {
+        ImageTexture white = TextureFactory.CreateWhiteTexture();
+        var farMaterials = new Material[meta.Mob.Materials.Count];
+        for (int i = 0; i < meta.Mob.Materials.Count; i++)
+        {
+            MaterialMeta m = meta.Mob.Materials[i];
+            textures.TryGetValue(TextureFactory.KeyFor(m), out Texture2D? tex);
+            farMaterials[i] = TextureFactory.CreateFarMobMaterial(m, tex, white);
+        }
+        return farMaterials;
+    }
+
     /// <summary>
     /// A third-person player at the class guild hall, or at the offset an arrival asks for.
     /// Benchmark mode stays camera-only and deterministic.
@@ -358,7 +375,10 @@ public sealed class WorldSession
         float yaw = GameplaySession.YawOf(start.EqHeading);
         // The numbers are for the middle of the body, a little above the floor.
         if (Places is { } places && places.ToWorld(start.EqX, start.EqY, start.EqZ) is var at && Map.Contains(at.X, at.Z))
-            return (new Vector3(at.X, ClosestFloor(at.X, at.Z, at.Y - ZonePopulation.StandingUnits * .3048f, 3f) + .1f, at.Z), yaw);
+        {
+            var place = new Vector3(at.X, ClosestFloor(at.X, at.Z, at.Y - ZonePopulation.StandingUnits * .3048f, 3f) + .1f, at.Z);
+            return (place, OpenFacing(place, yaw, ClassicHeights.GetHeightMeters(start.Race)));
+        }
         return (GuildHall(start.Class), yaw);
     }
 
@@ -404,9 +424,12 @@ public sealed class WorldSession
         return EngineWork.Run(() => TryLoadRaceTemplate(draft, AssetsRoot, msg => GD.Print("EverQuest: " + msg)));
     }
 
+    // The create screen keeps the bodies on its sets.
+    private bool _sharedBody;
+
     private void FreePlayerTemplate()
     {
-        if (_playerTemplate != NearTemplate && GodotObject.IsInstanceValid(_playerTemplate.Template)) _playerTemplate.Template.Free();
+        if (!_sharedBody && _playerTemplate != NearTemplate && GodotObject.IsInstanceValid(_playerTemplate.Template)) _playerTemplate.Template.Free();
     }
 
     /// <summary>The player's gear when character select has already put it on.</summary>
@@ -430,7 +453,7 @@ public sealed class WorldSession
 
     private ActorModels? _models;
     private Task? _warming;
-    private readonly CancellationTokenSource _leaving = new();
+    private CancellationTokenSource _leaving = new();
 
     /// <summary>Loads creature models and game data on another thread, so that entering only has to place them.</summary>
     internal void WarmUp()
@@ -632,7 +655,7 @@ public sealed class WorldSession
         StopWarming();
         if (_models is { } unused) _warming!.ContinueWith(_ => unused.Free());
         // MobManager frees the shared model once there are mobs.
-        if (Mobs == null && GodotObject.IsInstanceValid(NearTemplate.Template)) NearTemplate.Template.QueueFree();
+        if (Mobs == null && NearTemplate != null && GodotObject.IsInstanceValid(NearTemplate.Template)) NearTemplate.Template.QueueFree();
         WorldRoot?.QueueFree();
     }
 
@@ -652,17 +675,20 @@ public sealed class WorldSession
             faces[i] = new Vector3(collisionFloats[i * 3], collisionFloats[i * 3 + 1], collisionFloats[i * 3 + 2]);
             LowestCollisionY = Math.Min(LowestCollisionY, faces[i].Y);
         }
-        CollisionShape = new ConcavePolygonShape3D { BackfaceCollision = true };
-        CollisionShape.SetFaces(faces);
-        _collisionFaces = faces;
-        IndexFloor(faces);
-        CollisionFaceCount = faces.Length / 3;
+        SetFloor(faces, IndexFloor(faces));
+        (var body, CollisionShape) = SolidBody(faces);
+        WorldRoot.AddChild(body);
+    }
 
+    private static (StaticBody3D, ConcavePolygonShape3D) SolidBody(Vector3[] faces)
+    {
+        var shape = new ConcavePolygonShape3D { BackfaceCollision = true };
+        shape.SetFaces(faces);
         // Mask 3 also covers the player's layer 2, so collision works from both bodies' point of view.
         var body = new StaticBody3D { Name = "ZoneCollision", CollisionLayer = 1, CollisionMask = 3 };
-        var shapeNode = new CollisionShape3D { Name = "CollisionShape", Shape = CollisionShape };
+        var shapeNode = new CollisionShape3D { Name = "CollisionShape", Shape = shape };
         body.AddChild(shapeNode);
-        WorldRoot.AddChild(body);
+        return (body, shape);
     }
 
     /// <summary>

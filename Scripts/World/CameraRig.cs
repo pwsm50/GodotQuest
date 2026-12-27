@@ -19,7 +19,9 @@ public partial class CameraRig : Node3D
     public const float FollowMaxDistance = 20f;
     public const float FollowElevation = 0.28f;
 
-    private readonly MapFileData _map;
+    private MapFileData _map;
+    /// <summary>The heights to stay above. A set gets them with the rest of its zone.</summary>
+    internal MapFileData Map { set => _map = value; }
     private readonly bool _benchmarkMode;
     private PlayerController? _follow;
     private Vector3 _target;
@@ -83,13 +85,14 @@ public partial class CameraRig : Node3D
     }
 
     /// <summary>Attach the interactive camera to the player and snap behind it.</summary>
-    public void Follow(PlayerController player)
+    /// <param name="facing">Where the player looks. Without it both get a usual direction.</param>
+    public void Follow(PlayerController player, float? facing = null)
     {
         if (_benchmarkMode) return;
         _follow = player;
         _distance = FollowDistance;
         _elevation = FollowElevation;
-        _yaw = 0.42f;
+        _yaw = facing - MathF.PI ?? .42f;
         // Start with the character facing the same way as the camera so W moves into the view.
         player.SetFacingYaw(_yaw + MathF.PI);
         _target = player.GlobalPosition + new Vector3(0f, PlayerController.PivotHeight, 0f);

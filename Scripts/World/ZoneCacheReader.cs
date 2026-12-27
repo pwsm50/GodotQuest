@@ -45,16 +45,23 @@ public static class ZoneCacheReader
     /// because it is drawn in order of distance. Surfaces that EverQuest never shows are left out.
     /// </summary>
     internal static List<ZoneBlock> BuildBlocks(byte[][] cellBytes, ZoneCacheMeta meta, Material[] materials, Predicate<MeshSurfaceData>? replaced = null)
+        => BuildBlocks(Array.ConvertAll(cellBytes, Surfaces), meta, materials, replaced);
+
+    /// <summary>What a baked cell shows in full detail.</summary>
+    internal static List<MeshSurfaceData> Surfaces(byte[] cell) => ZoneBinary.ReadCell(cell).Lods.First(l => l.Tier == 0).Surfaces;
+
+    /// <param name="cells">The surfaces of each cell, in the order of the zone's cells. The lists are used up.</param>
+    internal static List<ZoneBlock> BuildBlocks(List<MeshSurfaceData>[] cells, ZoneCacheMeta meta, Material[] materials, Predicate<MeshSurfaceData>? replaced = null)
     {
         var solid = new Dictionary<(int X, int Z), Dictionary<int, List<MeshSurfaceData>>>();
         var result = new List<ZoneBlock>();
         int side = Math.Max(1, (int)(ZoneRenderer.BlockMeters / meta.CellSize));
         bool Clear(int id) => id >= 0 && id < materials.Length && materials[id] is not StandardMaterial3D { Transparency: not BaseMaterial3D.TransparencyEnum.Alpha };
         bool Unseen(int id) => id >= 0 && id < materials.Length && materials[id] is StandardMaterial3D { AlbedoTexture: null, AlbedoColor.A: 0f, Transparency: BaseMaterial3D.TransparencyEnum.Alpha };
-        for (int c = 0; c < cellBytes.Length; c++)
+        for (int c = 0; c < cells.Length; c++)
         {
             var cell = meta.Cells[c];
-            var surfaces = ZoneBinary.ReadCell(cellBytes[c]).Lods.First(l => l.Tier == 0).Surfaces;
+            var surfaces = cells[c];
             if (replaced != null) surfaces.RemoveAll(replaced);
             surfaces.RemoveAll(s => s.VertexCount == 0 || s.Indices.Length < 3 || Unseen(s.MaterialId));
             var clear = surfaces.Where(s => Clear(s.MaterialId)).ToList();
