@@ -271,6 +271,13 @@ public sealed partial class ContentRuntime
         return npc;
     }
 
+    /// <summary>Takes away a creature that was added while playing. Not safe while something walks the spawn list.</summary>
+    internal void RemoveCreated(SpawnedNpc npc)
+    {
+        _byId.Remove(npc.Id);
+        _npcs.Remove(npc);
+    }
+
     public SpawnedNpc? FindNpc(string id)
         => _byId.TryGetValue(id, out SpawnedNpc? npc) ? npc : null;
 

@@ -1,0 +1,127 @@
+using CampCheck.Game.Combat;
+using CampCheck.Game.Content;
+using CampCheck.World;
+using Godot;
+
+namespace CampCheck;
+
+// What mob classes and spells do to the world: who a mob is, casting poses, summoned pets, being summoned and being blind.
+public partial class GameplaySession
+{
+    private const string PetPrefix = "pet_";
+    private const float PetFollowMeters = 3f;
+    private const float PetCorpseSeconds = 5f;
+
+    private readonly Dictionary<string, float> _petCorpses = new();
+    private readonly List<string> _petsGone = new();
+    private ColorRect? _blindness;
+
+    private void WireMobAbilities()
+    {
+        Combat.CanSeePlayer = mob => Content.FindNpc(mob.DefId) is not { } npc || HasLineOfSight(npc, new Vector3(Combat.PlayerX, Combat.PlayerY, Combat.PlayerZ));
+        Combat.MobCastStarted += (mob, spell, target) =>
+        {
+            Actors.PlayOneShot(mob.DefId, AvatarAnimState.Cast);
+            // A patrolling mob stops to finish its spell.
+            if (Content.FindNpc(mob.DefId) is { Busy: false, Route: not null } npc) npc.WaitTimer = MathF.Max(npc.WaitTimer, spell.CastSeconds);
+        };
+        Combat.MobSpecialAttack += (mob, _) => Actors.PlayOneShot(mob.DefId, AvatarAnimState.Attack);
+        Combat.PlayerSummoned += SummonPlayer;
+        Combat.MobPetSummoned += SpawnMobPet;
+        Combat.MobKilled += mob => { if (mob.Owner != null) _petCorpses[mob.DefId] = PetCorpseSeconds; };
+    }
+
+    private void SetMobClass(CombatMob mob, NpcDef def)
+    {
+        mob.Profile = MobClassDatabase.Find(def.NpcTypeId, _world.ZoneCode, def.Name, mob.Level, def.GuildClass);
+        mob.SetRaid(RaidMobs.Find(def.NpcTypeId));
+    }
+
+    private void SummonPlayer(CombatMob mob)
+    {
+        if (_world.Player is not { } player) return;
+        player.TeleportTo(new Vector3(mob.X, mob.Y + .05f, mob.Z));
+        Combat.SetPlayerPosition(mob.X, mob.Y, mob.Z);
+        _trail.Clear();
+    }
+
+    private void SpawnMobPet(CombatMob owner, MobPetTemplate pet)
+    {
+        if (Content.FindNpc(owner.DefId) is not { IsAlive: true } master) return;
+        // One step to the side, on ground the owner can also stand on.
+        Vector3 side = new Vector3(MathF.Cos(master.Yaw), 0f, -MathF.Sin(master.Yaw)) * 1.5f;
+        Vector3 at = At(master);
+        float floor = _world.ClosestFloor(at.X + side.X, at.Z + side.Z, at.Y, StepMeters, float.NaN);
+        if (!float.IsNaN(floor)) at = new Vector3(at.X + side.X, floor, at.Z + side.Z);
+        MobProfile kind = pet.Profile;
+        SpawnedNpc npc = Content.AddDebugMob(new NpcDef
+        {
+            Id = PetPrefix + Guid.NewGuid().ToString("N"), Name = owner.Name + "'s pet", Kind = NpcKind.Mob, IsAttackable = true, ModelCode = PetModel(pet),
+            Level = kind.Level, HeightFeet = pet.Size, MaxHp = pet.Hp, DamageMin = Math.Max(1, kind.ListedMinHit), DamageMax = Math.Max(1, kind.ListedMaxHit),
+            AttackDelaySeconds = 3f, RespawnSeconds = float.PositiveInfinity,
+            OffsetX = at.X - Content.OriginX, OffsetZ = at.Z - Content.OriginZ, GroundHintY = at.Y,
+        });
+        PlaceCreated(npc);
+        CombatMob mob = _combatMobs[npc.Id];
+        mob.Profile = kind;
+        mob.AttacksOnSight = false;
+        mob.Owner = owner;
+        owner.Pet = mob;
+        mob.Aggroed = owner.Aggroed;
+    }
+
+    private static string PetModel(MobPetTemplate pet) => pet.Race switch
+    {
+        60 => "ske", 75 => "ele", 120 => "wol", 127 => "ana", _ => "ele",
+    };
+
+    /// <summary>A pet fights whoever its owner fights and otherwise stays at its owner's side. True when it needs nothing more this tick.</summary>
+    private bool FollowOwner(SpawnedNpc npc, CombatMob mob, float dt)
+    {
+        CombatMob owner = mob.Owner!;
+        if (!owner.IsAlive || Content.FindNpc(owner.DefId) is not { IsAlive: true } master) { Combat.DismissMob(mob); return true; }
+        if (owner.Aggroed || mob.Aggroed) { owner.Aggroed = mob.Aggroed = true; return false; }
+        if (!mob.CanMove || mob.Casting != null) return true;
+        Pursuit p = Engage(npc);
+        p.Home = At(master);
+        if (At(npc).DistanceTo(p.Home) > PetFollowMeters) Chase(npc, p, p.Home, PetFollowMeters, ChaseSpeed, dt, followTrail: false);
+        return true;
+    }
+
+    private void TickMobPets(float dt)
+    {
+        foreach (string id in _petCorpses.Keys.ToList())
+        {
+            if ((_petCorpses[id] -= dt) > 0f) continue;
+            _petCorpses.Remove(id);
+            _petsGone.Add(id);
+        }
+        foreach (string id in _petsGone)
+        {
+            if (Content.FindNpc(id) is not { } npc) continue;
+            if (Target == npc) SelectTarget(null, announce: false);
+            if (_combatMobs.Remove(id, out CombatMob? mob)) Combat.RemoveMob(mob.Id);
+            if (_npcToCandidateId.Remove(id, out int candidate)) _candidateToNpc.Remove(candidate);
+            _pursuits.Remove(id);
+            Actors.RemoveActor(id);
+            Content.RemoveCreated(npc);
+        }
+        _petsGone.Clear();
+    }
+
+    /// <summary>Blindness hides the world and leaves the windows.</summary>
+    private void ShowBlindness()
+    {
+        bool blind = Character.IsBlind && Character.IsAlive;
+        if (_blindness == null)
+        {
+            if (!blind) return;
+            var layer = new CanvasLayer { Name = "Blindness", Layer = 1 };
+            _blindness = new ColorRect { Color = new Color(0f, 0f, 0f, .97f), MouseFilter = Control.MouseFilterEnum.Ignore };
+            _blindness.SetAnchorsPreset(Control.LayoutPreset.FullRect);
+            layer.AddChild(_blindness);
+            AddChild(layer);
+        }
+        _blindness.Visible = blind;
+    }
+}

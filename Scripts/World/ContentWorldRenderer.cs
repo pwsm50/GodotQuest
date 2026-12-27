@@ -38,6 +38,7 @@ public partial class ContentWorldRenderer : Node3D
         public AvatarAnimState AnimState = AvatarAnimState.Idle;
         public float AnimSpeedScale = -1f;
         public float ShotRemaining;
+        public float Still;
         public ClipLayer? Shot;
         public Skeleton3D? Rig;
         public bool Splits = true;
@@ -281,6 +282,13 @@ public partial class ContentWorldRenderer : Node3D
         if (_target == npc) InvalidateMarker();
     }
 
+    internal void RemoveActor(string npcId)
+    {
+        if (!_actors.Remove(npcId, out var gone)) return;
+        gone.Holder.Visible = false;
+        gone.Holder.QueueFree();
+    }
+
     internal void SpawnActor(SpawnedNpc npc) => _actors[npc.Id]=BuildActor(npc);
 
     private Actor BuildActor(SpawnedNpc npc)
@@ -511,7 +519,7 @@ public partial class ContentWorldRenderer : Node3D
                 float lead = state == AvatarAnimState.Run ? GaitBlend.LeadOf(actor.Rig, old, next) : -GaitBlend.LeadOf(actor.Rig, next, old);
                 seek = Mathf.PosMod(ap.Player.CurrentAnimationPosition / old.Length + lead, 1.0) * next.Length;
             }
-            ap.Player.Play(clip, seek == null ? 0.15 : 0.2);
+            ap.Player.Play(clip, (seek == null ? 0.15 : 0.2) * rate); // Godot runs the fade at the clip's speed
             if (seek is { } time) ap.Player.Seek(time);
             ap.CurrentClip = clip;
         }
@@ -642,6 +650,9 @@ public partial class ContentWorldRenderer : Node3D
                 float scale = want == AvatarAnimState.Idle
                     ? 1f
                     : Mathf.Clamp(speed / baseSpeed, 0.25f, 2.5f) * Mathf.Clamp(AnimationSpeedMultiplier, 0.25f, 3f);
+                // One frame without movement is not a stop. Changing back and forth would cut the fades short.
+                a.Still = want == AvatarAnimState.Idle ? a.Still + delta : 0f;
+                if (want == AvatarAnimState.Idle && a.Still < .08f && (a.AnimState is AvatarAnimState.Walk or AvatarAnimState.Run or AvatarAnimState.Swim)) continue;
                 SetActorState(a, want, scale);
                 if (a.Shot != null) a.Shot.FullBody = want == AvatarAnimState.Idle;
             }

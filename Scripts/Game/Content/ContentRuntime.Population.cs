@@ -243,11 +243,13 @@ public sealed partial class ContentRuntime
     internal void Occupy(SpawnedNpc npc, CreatureType type, bool attacks = false)
     {
         int before = npc.Def.OccupantType, level = npc.Def.Level;
+        // Boss rules rewrite a boss's numbers, so they have to be applied again every time.
+        bool boss = npc.Def.IsRaidBoss || type.Raid;
         npc.Def = npc.Def.As(type, _rolls.Next(type.Level, Math.Max(type.Level, type.MaxLevel) + 1));
         Weigh(npc);
         if (attacks) npc.Def.Hostile = true;
         Stand(npc);
-        if (before != type.Id || level != npc.Def.Level || attacks) OccupantChanged?.Invoke(npc);
+        if (before != type.Id || level != npc.Def.Level || attacks || boss) OccupantChanged?.Invoke(npc);
     }
 
     private void Weigh(SpawnedNpc npc)

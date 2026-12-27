@@ -1,0 +1,259 @@
+using CampCheck.Game.Characters;
+using CampCheck.Game.Combat;
+using CampCheck.Game.Content;
+using Godot;
+
+namespace CampCheck.Diagnostics;
+
+/// <summary>Raid bosses. CAMP_CHECK_RAID_ONLY=1 checks the rules without a world, a zone code checks how they act on the world.</summary>
+internal static class RaidChecks
+{
+    private static int _failures;
+
+    private static void Check(bool ok, string text)
+    {
+        GD.Print($"RAID {(ok ? "ok  " : "FAIL")} {text}");
+        if (!ok) _failures++;
+    }
+
+    private static bool Done()
+    {
+        GD.Print($"RAID {_failures} failures");
+        return _failures == 0;
+    }
+
+    private static CombatEngine Arena(int seed = 3)
+    {
+        var draft = new CharacterDraft { Name = "Tester", Race = RaceId.Human, Class = ClassId.Warrior, Deity = CharacterCreationRules.GetAvailableDeities(RaceId.Human, ClassId.Warrior)[0] };
+        draft.SetBonus(StatId.Stamina, CharacterCreationRules.BonusAttributePoints);
+        var player = new CharacterState(draft);
+        player.SetLevel(50);
+        player.RestoreAll();
+        player.DebugUnkillable = true;
+        var engine = new CombatEngine(player, seed);
+        engine.SetPlayerFacing(0f);
+        return engine;
+    }
+
+    private static CombatMob Boss(CombatEngine engine, int type, float distance = 1.5f)
+    {
+        RaidRules rules = RaidMobs.Find(type)!;
+        MobProfile profile = MobClassDatabase.Find(type, "", rules.Name, 55);
+        int hp = rules.Hp > 0 ? rules.Hp : 32000;
+        var mob = new CombatMob { Id = type, DefId = "raid" + type, Name = rules.Name, Level = rules.Level > 0 ? rules.Level : profile.Level, Hp = hp, MaxHp = hp, DamageMin = 1, DamageMax = 2, Z = distance, Yaw = MathF.PI };
+        mob.Profile = profile;
+        mob.SetRaid(rules);
+        engine.AddMob(mob);
+        return mob;
+    }
+
+    private static void Run(CombatEngine engine, float seconds)
+    {
+        for (float t = 0; t < seconds; t += 1f) { engine.Tick(1f); engine.Player.Heal(100000); }
+    }
+
+    internal static bool RunRules()
+    {
+        _failures = 0;
+        Data();
+        DeathTouch();
+        Fear();
+        Spells();
+        Summoning();
+        return Done();
+    }
+
+    private static void Data()
+    {
+        Check(RaidMobs.All.Count == 22, $"{RaidMobs.All.Count} raid bosses");
+        foreach (RaidRules rules in RaidMobs.All)
+        {
+            MobProfile profile = MobClassDatabase.Find(rules.TypeId, "", rules.Name, 55);
+            MobProfile raid = RaidMobs.Adjust(profile, rules);
+            bool touched = profile.Spells.Entries.Any(e => e.Spell.Name == "Cazic Touch");
+            Check(profile.TypeId == rules.TypeId && profile.Source == MobClassSource.Takp && raid.Has(MobSpecial.Summon)
+                && touched == rules.DeathTouchSeconds > 0f && raid.Spells.Entries.All(e => e.Spell.Name != "Cazic Touch")
+                && !raid.Has(MobSpecial.Rampage) && !raid.Has(MobSpecial.Flurry),
+                $"{rules.Name}: level {profile.Level} {raid.Class}, summons, {(touched ? "death touch" : "no death touch")}");
+        }
+        bool Enrages(int type) => MobClassDatabase.Find(type, "", RaidMobs.Find(type)!.Name, 55).Has(MobSpecial.Enrage);
+        Check(!new[] { 32040, 73057, 64001, 39138, 72005, 72006, 76003, 76006, 71059, 71012, 71013 }.Any(Enrages) && new[] { 71021, 71034, 71057, 71060, 71065, 71072, 71075, 71076 }.All(Enrages), "only the Sky bosses that should enrage do");
+    }
+
+    private static void DeathTouch()
+    {
+        List<string> Names(int type, float distance, float seconds, int resist, out int damage)
+        {
+            CombatEngine engine = Arena();
+            engine.Player.AddEffect(new ActiveEffect { Id = "mr", Name = "mr", DurationSeconds = 9999, RemainingSeconds = 9999, ResistModifiers = { ["SV_MAGIC"] = resist } });
+            CombatMob boss = Boss(engine, type, distance);
+            boss.CastsFromList = false;
+            var said = new List<string>();
+            int most = 0;
+            engine.RaidShout += (_, text) => { if (text == "TESTER") said.Add(text); };
+            engine.DamageReceived += (_, amount) => { if (amount >= 20000) most++; };
+            boss.Aggroed = true;
+            Run(engine, seconds);
+            damage = most;
+            return said;
+        }
+        int close = Names(76003, 1.5f, 95, 300, out int hits).Count;
+        Check(close == 3 && hits == 3, $"Innoruuk calls the name every 30 seconds and nothing helps beside him ({close} calls, {hits} deaths in 95 s)");
+        int far = Names(76003, 40f, 610, 100, out hits).Count;
+        Check(far == 20 && hits is > 0 and < 16, $"at a distance magic resistance saves some ({hits} of {far} deaths)");
+        far = Names(76003, 40f, 610, 0, out int bare).Count;
+        Check(bare > hits, $"and without resistance more land ({bare} of {far})");
+        Check(Names(71075, 1.5f, 4, 0, out _).Count == 1, "the Keeper of Souls opens with it");
+        Check(Names(71012, 1.5f, 40, 0, out _).Count == 0, "the Spiroc Lord waits 45 seconds");
+    }
+
+    private static void Fear()
+    {
+        CombatEngine engine = Arena();
+        CombatMob thule = Boss(engine, 72005, 200f), dread = Boss(engine, 72007), idle = Boss(engine, 72009, 100f);
+        var said = new List<string>();
+        engine.RaidShout += (mob, text) => { if (mob == thule) said.Add(text); };
+        Run(engine, 40);
+        Check(said.Count == 0, "Cazic Thule is quiet while nobody fights");
+        dread.Aggroed = true;
+        dread.PlayerDamage = 1;
+        Run(engine, 65);
+        Check(said.Count(s => s == "TESTER") == 2 && !thule.Aggroed, $"fighting Dread makes him death touch from across the plane ({said.Count})");
+        dread.Aggroed = false;
+        said.Clear();
+        thule.Aggroed = true;
+        engine.Tick(1);
+        Check(said.Count == 1 && said[0].StartsWith("Denizens of Fear") && dread.Aggroed && idle.Aggroed, "attacking him calls the whole plane");
+
+        engine = Arena();
+        thule = Boss(engine, 72005, 200f);
+        Boss(engine, 72007, 10f).AttacksOnSight = false;
+        said.Clear();
+        var heard = new List<string>();
+        engine.RaidShout += (_, text) => said.Add(text);
+        engine.Message += heard.Add;
+        Run(engine, 605);
+        Check(said.Count == 1 && said[0].StartsWith("Beware all infidels") && heard.Contains("Dread says, 'Such is the will of Cazic-Thule!'"), "every ten minutes he threatens, and his minions answer");
+    }
+
+    private static void Spells()
+    {
+        Dictionary<string, int> Cast(int type, float seconds, out CombatEngine engine, out CombatMob boss)
+        {
+            var cast = new Dictionary<string, int>();
+            engine = Arena();
+            boss = Boss(engine, type);
+            engine.MobCastFinished += (_, spell, _, _) => cast[spell.Name] = cast.GetValueOrDefault(spell.Name) + 1;
+            boss.Aggroed = true;
+            // Some spells wait until the boss is hurt.
+            boss.Hp = boss.MaxHp * 9 / 10;
+            Run(engine, seconds);
+            return cast;
+        }
+        string Text(Dictionary<string, int> cast) => string.Join(", ", cast.Select(c => $"{c.Key} x{c.Value}"));
+        var nagafen = Cast(32040, 120, out _, out _);
+        Check(nagafen.GetValueOrDefault("Lava Breath") is >= 6 and <= 10 && nagafen.GetValueOrDefault("Dragon Roar") is >= 3 and <= 4, "Lord Nagafen in two minutes: " + Text(nagafen));
+        var vox = Cast(73057, 60, out _, out CombatMob lady);
+        Check(vox.GetValueOrDefault("Frost Breath") >= 3 && vox.GetValueOrDefault("Dragon Roar") >= 1, "Lady Vox: " + Text(vox));
+
+        // Hurt, she heals. Drained, she cannot.
+        foreach (bool drained in new[] { false, true })
+        {
+            CombatEngine arena = Arena();
+            lady = Boss(arena, 73057);
+            lady.Hp = 12000;
+            lady.Aggroed = true;
+            for (int i = 0; i < 60; i++) { if (drained) lady.Mana = 0; arena.Tick(1); arena.Player.Heal(100000); }
+            Check(drained ? lady.Hp == 12000 : lady.Hp > 12000, $"Lady Vox {(drained ? "without mana cannot heal" : "heals herself")} ({lady.Hp})");
+        }
+        var fear = Cast(72006, 120, out _, out _);
+        Check(fear.GetValueOrDefault("Rotting Flesh") >= 3 && fear.GetValueOrDefault("Dragon Roar") >= 3, "a dracoliche: " + Text(fear));
+        var maestro = Cast(76006, 60, out _, out CombatMob rancor);
+        Check(maestro.GetValueOrDefault("Life Drain") >= 2 && rancor.Spells.First(e => e.Spell.Name == "Life Drain").Spell.Resist == ResistType.Poison && rancor.Profile.Has(MobSpecial.DualWield), "Maestro of Rancor: " + Text(maestro));
+        Check(MobClassDatabase.Spell("Life Drain")!.Resist == ResistType.Magic, "the Maestro's own version leaves the shared spell alone");
+
+        CombatEngine tap = Arena();
+        rancor = Boss(tap, 76006);
+        rancor.Hp = 1000;
+        for (int i = 0; i < 20; i++) tap.MobCastNow(rancor, rancor.Spells.First(e => e.Spell.Name == "Life Drain").Spell);
+        Check(rancor.Hp > 1000, $"Life Drain gives the Maestro health ({rancor.Hp})");
+
+        CombatEngine thrown = Arena();
+        CombatMob thule = Boss(thrown, 72005);
+        var throws = new List<(float Out, float Up)>();
+        thrown.PlayerThrown += (_, outward, upward) => throws.Add((outward, upward));
+        thrown.MobCastNow(thule, MobClassDatabase.Spell("Avatar Power")!);
+        for (int i = 0; i < 10 && throws.Count < 2; i++) thrown.MobCastNow(thule, MobClassDatabase.Spell("Gravity Flux")!);
+        Check(throws.Count == 2 && throws[0].Out > 20 && throws[1].Up > throws[0].Up, "Avatar Power throws back and Gravity Flux up");
+    }
+
+    private static void Summoning()
+    {
+        CombatEngine engine = Arena();
+        CombatMob boss = Boss(engine, 72008, 40f);
+        boss.Level = 50;
+        int summons = 0;
+        engine.PlayerSummoned += _ => summons++;
+        boss.Aggroed = true;
+        boss.Hp = boss.MaxHp / 2;
+        boss.PlayerDamage = boss.MaxHp / 10;
+        engine.Tick(5);
+        Check(summons == 0, "no summoning at ten percent of its health");
+        boss.PlayerDamage = boss.MaxHp / 10 + 1;
+        engine.Tick(5);
+        Check(summons == 1, "one point more and it summons");
+    }
+
+    /// <summary>How a boss, a throw and a fright act on the world.</summary>
+    internal static async Task<bool> RunZone(GameplaySession game, WorldSession world)
+    {
+        _failures = 0;
+        var player = world.Player!;
+        game.Character.DebugUnkillable = true;
+        // Everything else stays out of this.
+        foreach (CombatMob mob in game.Combat.Mobs) mob.AttacksOnSight = false;
+        Vector3 at = player.GlobalPosition;
+        NpcDef Def(int type, string name, int level, int hp) => new()
+        {
+            Id = "raid_" + type, Name = name, Kind = NpcKind.Mob, IsAttackable = true, ModelCode = "hum", Level = level, HeightFeet = 6, SourceType = type,
+            MaxHp = hp, DamageMin = 1, DamageMax = 2, AttackDelaySeconds = 2, RespawnSeconds = float.PositiveInfinity,
+            OffsetX = at.X + 2 - game.Content.OriginX, OffsetZ = at.Z - game.Content.OriginZ, GroundHintY = at.Y,
+        };
+        SpawnedNpc phinigel = game.SpawnForTest(Def(64001, "Phinigel Autropos", 53, 16250));
+        CombatMob wizard = game.Combat.Mobs.Single(m => m.DefId == phinigel.Id);
+        Check(phinigel.Def.IsRaidBoss && wizard.Raid != null && wizard is { Level: 50, MaxHp: 9550, Hp: 9550 } && phinigel.CurrentHp == 9550, "Phinigel is a raid boss with level 50 and 9,550 health");
+        game.Combat.DismissMob(wizard);
+        SpawnedNpc imitation = game.SpawnForTest(Def(0, "Lord Nagafen", 55, 32000));
+        Check(!imitation.Def.IsRaidBoss, "a name alone makes no raid boss");
+        game.Combat.DismissMob(game.Combat.Mobs.Single(m => m.DefId == imitation.Id));
+
+        SpawnedNpc npc = game.SpawnForTest(Def(72007, "Dread", 51, 15616));
+        CombatMob boss = game.Combat.Mobs.Single(m => m.DefId == npc.Id);
+        boss.CastsFromList = false;
+        game.TickForTest(1, 20);
+        Check(boss.Aggroed, "Dread attacks on sight");
+        boss.Aggroed = boss.AttacksOnSight = false;
+
+        async Task Wait(double seconds) => await player.ToSignal(player.GetTree().CreateTimer(seconds), SceneTreeTimer.SignalName.Timeout);
+        MobSpell power = MobClassDatabase.Spell("Avatar Power")!;
+        Vector3 before = player.GlobalPosition;
+        game.Combat.SetPlayerPosition(before.X, before.Y, before.Z);
+        game.Combat.MobCastNow(boss, power);
+        float top = 0f;
+        for (int i = 0; i < 12; i++) { await Wait(.2); top = MathF.Max(top, player.GlobalPosition.Y - before.Y); }
+        float flown = new Vector2(player.GlobalPosition.X - before.X, player.GlobalPosition.Z - before.Z).Length();
+        Check(top > 1f && flown > 5f, $"Avatar Power throws the player {flown:F0} m, {top:F1} m high");
+
+        player.TeleportTo(before);
+        await Wait(.5);
+        before = player.GlobalPosition;
+        game.Character.AddEffect(new ActiveEffect { Id = "fear", Name = "Fear", IsDebuff = true, IsFear = true, DurationSeconds = 3, RemainingSeconds = 3 });
+        float ran = 0f;
+        for (int i = 0; i < 10; i++) { await Wait(.2); ran = MathF.Max(ran, player.GlobalPosition.DistanceTo(before)); }
+        Check(ran > 3f && player.DrivenDirection != null, $"a frightened player runs ({ran:F0} m in 2 s)");
+        game.Character.ClearEffects();
+        await Wait(.3);
+        Check(player.DrivenDirection == null && player.InputEnabled, "and is in control again afterward");
+        return Done();
+    }
+}

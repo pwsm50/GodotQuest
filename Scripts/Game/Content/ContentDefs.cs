@@ -103,6 +103,11 @@ public sealed class NpcDef
         result.RoamPathId = IsGuildMaster || IsMerchant ? null : point.RoamPathId;
         return result.As(point.Creature!, point.Level);
     }
+    /// <summary>
+    /// The creature's npc_types number in the research data, or 0 when it has none. The numbers are TAKP's,
+    /// except in Greater Faydark, which keeps ProjectEQ's because saves depend on them.
+    /// </summary>
+    internal int NpcTypeId => OccupantType != 0 ? OccupantType : SourceType ?? 0;
 
     // Copy only scalar occupant fields. Placement, services and route belong to the point.
     internal NpcDef SelectOccupant(Random rng, int? savedType, bool epic)

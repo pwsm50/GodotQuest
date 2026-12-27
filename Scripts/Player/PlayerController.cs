@@ -139,6 +139,9 @@ public partial class PlayerController : CharacterBody3D
     /// <summary>World-space direction the visible avatar faces (model local +X after the facing offset).</summary>
     /// <summary>When false, WASD/Space/Shift input is ignored (menus, UI edit mode, stun/mez).</summary>
     public bool InputEnabled { get; set; } = true;
+    /// <summary>Runs this way whatever the player does, as in fear. Null leaves them in control.</summary>
+    internal Vector3? DrivenDirection { get; set; }
+    private Vector3? _launch;
 
     /// <summary>Current run speed from the character sheet (buffs such as Selo's/SoW raise this).</summary>
     public bool DebugMovement { get; private set; }
@@ -417,6 +420,11 @@ public partial class PlayerController : CharacterBody3D
             Vector3 facingRight = new(-MathF.Cos(FacingYaw), 0f, MathF.Sin(FacingYaw));
             wishDir = facingForward * moveInput.Y + facingRight * moveInput.X;
         }
+        if (DrivenDirection is { } driven && !_dead)
+        {
+            wishDir = driven;
+            FacingYaw = MathF.Atan2(driven.X, driven.Z);
+        }
         if (wishDir.LengthSquared() > 1f) wishDir = wishDir.Normalized();
         if (wishDir.LengthSquared() < 1e-6f) wishDir = Vector3.Zero;
 
@@ -499,6 +507,13 @@ public partial class PlayerController : CharacterBody3D
             Velocity = new Vector3(Velocity.X, Velocity.Y - Gravity * dt, Velocity.Z);
         else if (!Flying && !_swimming && Velocity.Y < 0f)
             Velocity = new Vector3(Velocity.X, 0f, Velocity.Z);
+
+        if (_launch is { } launch)
+        {
+            _launch = null;
+            Velocity = launch;
+            grounded = false;
+        }
 
         Vector3 before = GlobalPosition;
         bool runningOnGround = grounded && !Flying && horizontalBefore.LengthSquared() > 1e-6f;
@@ -745,8 +760,12 @@ public partial class PlayerController : CharacterBody3D
         {
             var (gait, rate, seek) = Gait.Move(planarSpeed, dt, _baseSeconds > .2f);
             rate *= Mathf.Clamp(AnimationSpeedMultiplier, 0.25f, 3f);
+            double? stride = (_baseState is AvatarAnimState.Jump or AvatarAnimState.Fall) && _currentClip != null && _currentClip != gait
+                ? Gait.Closest(_currentClip, _animPlayers[0].CurrentAnimation == _currentClip ? _animPlayers[0].CurrentAnimationPosition : _animPlayers[0].GetAnimation(_currentClip).Length)
+                : null;
             PlayClip(gait, rate, force: false, seek == null ? BlendSeconds(_baseState, want) : 0f);
             if (seek is { } time) _animPlayers[0].Seek(time, true);
+            else if (stride is { } landing) _animPlayers[0].Seek(landing);
             _baseState = want;
             _currentState = _oneShotState ?? want;
             return;
@@ -779,8 +798,10 @@ public partial class PlayerController : CharacterBody3D
     // Short enough to keep the snap of the classic animations. Big changes of posture get longer.
     private static float BlendSeconds(AvatarAnimState from, AvatarAnimState to)
     {
-        if (to == AvatarAnimState.Jump) return .07f;
-        if (to == AvatarAnimState.Death || from is AvatarAnimState.Jump or AvatarAnimState.Fall) return .1f;
+        if (to == AvatarAnimState.Death) return .1f;
+        if (to is AvatarAnimState.Jump) return .12f;
+        // Landing swings the arms a long way, so it needs longer than other steps.
+        if (from is AvatarAnimState.Jump or AvatarAnimState.Fall) return .25f;
         if (Posture(from) || Posture(to)) return .22f;
         return to is AvatarAnimState.Idle or AvatarAnimState.Cast ? .16f : .12f;
 
@@ -821,7 +842,7 @@ public partial class PlayerController : CharacterBody3D
             player.SpeedScale = speedScale;
             if (first)
             {
-                player.Play(clip, blend);
+                player.Play(clip, blend * speedScale); // Godot runs the fade at the clip's speed
                 first = false;
             }
             else
@@ -973,6 +994,12 @@ public partial class PlayerController : CharacterBody3D
         _testJumpHeld = false;
         _testWalk = false;
         _jumpWasHeld = false;
+    }
+
+    /// <summary>Throws the character through the air. Flying and the dead stay where they are.</summary>
+    internal void Launch(Vector3 velocity)
+    {
+        if (!Flying && !_dead) _launch = velocity;
     }
 
     public void TeleportTo(Vector3 position)

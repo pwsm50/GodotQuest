@@ -18,31 +18,50 @@ internal static class BlendChecks
         public float Worst;
         public string Bone = "";
         public Func<string>? Trace;
+        /// <summary>Fastest upper arm over at least 30 ms, in degrees a second. A fade that is over too soon shows here.</summary>
+        public float ArmSpeed;
+        private readonly int[] _arms;
+        private readonly Quaternion[] _armFrom = new Quaternion[2];
+        private float _armSpan;
+        private bool _armReady;
 
         public PopMeter(Skeleton3D rig)
         {
             _rig = rig;
             _last = new Quaternion[rig.GetBoneCount()];
+            _arms = new[] { rig.FindBone("bi_l"), rig.FindBone("bi_r") }.Where(b => b >= 0).ToArray();
             rig.SkeletonUpdated += Sample;
         }
 
         public void Clear() { Worst = 0; Bone = ""; }
+        public void ClearArms() { ArmSpeed = 0; _armReady = false; _armSpan = 1; }
         public void Stop() => _rig.SkeletonUpdated -= Sample;
 
         private void Sample()
         {
             ulong now = Godot.Time.GetTicksUsec();
-            float allowed = (now - _when) / 1e6f * 2400f;
+            // Clips advance by the engine's frame time, which trails the clock when a frame runs long.
+            float step = Math.Max((now - _when) / 1e6f, (float)_rig.GetProcessDeltaTime());
+            float allowed = step * 2400f;
+            _armSpan += step;
             _when = now;
             for (int i = 0; i < _last.Length; i++)
             {
                 var turn = _rig.GetBonePoseRotation(i).Normalized();
                 float jump = _fresh ? 0 : Mathf.RadToDeg(turn.AngleTo(_last[i])) - allowed;
-                if (jump > 3 && Trace != null) GD.Print($"JUMP {_rig.GetBoneName(i)} {jump:F1} allowed {allowed:F1} " + Trace());
+                if (jump > 9 && Trace != null) GD.Print($"JUMP {_rig.GetBoneName(i)} {jump:F1} allowed {allowed:F1} " + Trace());
                 if (jump > Worst) (Worst, Bone) = (jump, _rig.GetBoneName(i));
                 _last[i] = turn;
             }
             _fresh = false;
+            if (_armSpan < .03f) return;
+            for (int i = 0; i < _arms.Length; i++)
+            {
+                if (_armReady) ArmSpeed = Math.Max(ArmSpeed, Mathf.RadToDeg(_last[_arms[i]].AngleTo(_armFrom[i])) / _armSpan);
+                _armFrom[i] = _last[_arms[i]];
+            }
+            _armReady = true;
+            _armSpan = 0;
         }
     }
 
@@ -146,6 +165,23 @@ internal static class BlendChecks
         await Smooth("standing flinch", () => player.PlayOneShot(AvatarAnimState.Damage), .8);
         await Smooth("jump", () => player.SetTestInput(Vector2.Zero, jumpHeld: true), .3);
         await Smooth("landing", () => player.SetTestInput(Vector2.Zero), 1);
+        foreach (bool walk in new[] { true, false })
+        {
+            string name = walk ? "walk" : "run";
+            player.TeleportTo(start);
+            Go(walk);
+            await Wait(.6);
+            await Smooth($"jump at a {name}", () => player.SetTestInput(new Vector2(0, 1), jumpHeld: true, walk: walk), .1);
+            pops.Clear();
+            Go(walk);
+            for (int i = 0; i < 400 && !player.IsOnFloor(); i++) await Frame();
+            pops.ClearArms();
+            await Wait(.35);
+            Check(player.CurrentState == (walk ? AvatarAnimState.Walk : AvatarAnimState.Run) && pops.Worst < 9 && pops.ArmSpeed < 1000,
+                $"landing at a {name}: largest jump {pops.Worst:F1} degrees {pops.Bone}, arms swing back at up to {pops.ArmSpeed:F0} degrees a second");
+        }
+        player.SetTestInput(Vector2.Zero);
+        await Wait(.4);
         await Smooth("sit", () => player.SetSitting(true), .6);
         await Smooth("stand up", () => player.SetSitting(false), .6);
         await Smooth("cast", () => player.PlayState(AvatarAnimState.Cast), .6);
@@ -161,7 +197,7 @@ internal static class BlendChecks
             var (body, mover, _) = game.Actors.Animation(foe.Id);
             if (body == null) { Check(false, model + " has a skeleton"); continue; }
             look = () => (new Vector3(foe.WorldX, foe.WorldY + .95f, foe.WorldZ), player.VisualForward.Cross(Vector3.Up));
-            var meter = new PopMeter(body);
+            var meter = new PopMeter(body) { Trace = () => $"{model} {mover.CurrentAnimation} at {mover.CurrentAnimationPosition:F3} x{mover.SpeedScale:F2}" };
             float along = 0;
             var from = new Vector3(foe.WorldX, foe.WorldY, foe.WorldZ);
             float speed = 0;

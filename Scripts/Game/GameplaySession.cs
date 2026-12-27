@@ -177,7 +177,7 @@ public partial class GameplaySession : Node
         AddChild(Sheet);
         AddChild(ActionBar);
         InitializeChat();
-        Loot=new LootLedger(Character,Combat);
+        Loot=new LootLedger(Character,Combat,Content.Zone.ZoneCode);
         LootPanel=new LootWindow(Loot);
         AddChild(LootPanel);
         Loot.Created+=Actors.ShowCorpse;
@@ -190,7 +190,7 @@ public partial class GameplaySession : Node
         };
         Content.NpcKilled+=(npc,_)=>{
             if(!npc.KillCredited) { Actors.ShowUnclaimedCorpse(npc); return; }
-            Loot.Kill(npc,npc.Def.CoinRewardCopper);
+            Loot.Kill(npc);
             LootPanel.OpenForKill();
         };
         Sheet.OpenLoot+=()=>LootPanel.Open();
@@ -373,7 +373,9 @@ public partial class GameplaySession : Node
         Combat.CombatText += (mob,kind,value) =>
         {
             string subject=mob?.Name ?? (kind=="Pet" ? "Your pet" : Character.Name);
-            Say(ChatKind.Combat,kind=="Miss" ? $"Attack missed {subject}." : $"{subject} · {kind} {value:+#;-#;0}");
+            // A resisted spell has its own message.
+            if (kind=="Resist") return;
+            Say(ChatKind.Combat,kind=="Miss" ? $"Attack missed {subject}." : kind=="Absorbed" ? $"A rune protects {subject}." : $"{subject} · {kind} {value:+#;-#;0}");
         };
         Content.DialogChanged += () =>
         {
@@ -381,6 +383,8 @@ public partial class GameplaySession : Node
                 Say(ChatKind.Say,$"{speaker.Name} says, “{node.NpcText}”");
         };
         Combat.MobKilled += OnMobKilled;
+        WireMobAbilities();
+        WireRaids();
         Combat.PlayerDied += OnPlayerDied;
         Combat.DamageDealt += OnDamageDealt;
         Combat.MobSwung += mob => Actors.PlayOneShot(mob.DefId, AvatarAnimState.Attack);
@@ -817,6 +821,7 @@ public partial class GameplaySession : Node
             _candidateToNpc.Remove(gone.Id);
             RegisterActor(npc, Content.Npcs.ToList().IndexOf(npc));
         }
+        PrepareRaidBoss(npc);
         if (_combatMobs.TryGetValue(npc.Id, out var mob))
         {
             mob.Name = npc.Name;
@@ -828,6 +833,8 @@ public partial class GameplaySession : Node
             mob.AttackDelaySeconds = npc.Def.AttackDelaySeconds > .2f ? npc.Def.AttackDelaySeconds : 2.5f;
             mob.BodyRadius = BodyRadius(npc.Def);
             mob.AttacksOnSight = npc.Def.AttacksOnSight;
+            mob.AppliedHpBonus = 0;
+            SetMobClass(mob, npc.Def);
             // The normal respawn sync reinstates this combat slot after death.
         }
         Actors.ReplaceActor(npc);
@@ -836,6 +843,7 @@ public partial class GameplaySession : Node
 
     private void RegisterActor(SpawnedNpc npc, int index)
     {
+        PrepareRaidBoss(npc);
         int candidateId;
         if (npc.Def.IsAttackable)
         {
@@ -863,6 +871,7 @@ public partial class GameplaySession : Node
                 Z = npc.WorldZ,
                 Yaw = npc.Yaw,
             };
+            SetMobClass(mob, npc.Def);
             _combatMobs[npc.Def.Id] = mob;
             // Empty points join the fight once something comes up there.
             if (npc.IsAlive) Combat.AddMob(mob);
@@ -1065,12 +1074,15 @@ public partial class GameplaySession : Node
                 mob.AggroPet = false;
                 mob.PlayerDamage = 0;
                 mob.AttackTimer = 0.8f;
+                mob.ResetAbilities();
                 Combat.AddMob(mob);
             }
             if (npc.IsAlive && mob.IsAlive) npc.CurrentHp = mob.Hp;
             TickPursuit(npc, mob, step);
         }
         TickGuards(step);
+        TickMobPets(step);
+        ShowBlindness();
 
         if (Character.IsAlive && _reviveTimer <= 0f)
         {
@@ -1172,6 +1184,7 @@ public partial class GameplaySession : Node
             mob.Aggroed = false;
             mob.AggroPet = false;
             mob.PlayerDamage = 0;
+            mob.ResetAbilities();
             if (npc == null || !npc.IsAlive) { mob.Hp = 0; continue; }
             mob.Hp = Math.Max(1, npc.Def.MaxHp);
             npc.CurrentHp = mob.Hp;
@@ -1208,9 +1221,10 @@ public partial class GameplaySession : Node
         if (_world.Player != null)
         {
             bool canMove = !typing && Character.IsAlive && _reviveTimer <= 0f &&
-                           !Character.IsStunned && !Character.IsMezzed && !Character.IsRooted && !Character.IsFeared;
+                           !Character.IsHelpless && !Character.IsRooted;
             _world.Player.InputEnabled = canMove;
             if (!canMove && !typing) _world.CameraRig.ReleaseDrag();
+            RunInFear();
         }
         if (ActionBar != null) ActionBar.HotkeysEnabled = !typing && !Escape.IsOpen && !UiEdit.IsEditing && !Dialog.IsShowing && Character.IsAlive && _reviveTimer <= 0f;
     }
