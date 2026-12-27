@@ -31,7 +31,7 @@ public partial class GameplaySession
         Doors.Sounded += (name, door, repeat) => Sounds.AtDoor(name, door, repeat);
         _world.WorldRoot.AddChild(Doors);
         foreach (var door in Doors.All.Where(d => d.Def.Kind == DoorKind.Teleporter)) Platforms?.Hide(door.Rest.Origin);
-        GD.Print($"Camp Check: {Doors.All.Count} doors, levers, lifts and other objects in {_world.ZoneCode}" +
+        GD.Print($"EverQuest: {Doors.All.Count} doors, levers, lifts and other objects in {_world.ZoneCode}" +
                  (Doors.Missing.Count > 0 ? $", no model for {string.Join(", ", Doors.Missing)}" : "") + ".");
     }
 
@@ -43,7 +43,7 @@ public partial class GameplaySession
         if (installations.Count == 0
             || EqZoneMapper.TryLoad(_world.AssetsRoot, _world.ZoneCode, _world.Meta.UnitScale) is not { } mapper)
         {
-            GD.PushWarning($"Camp Check: {_world.ZoneCode} has doors, but the EverQuest installation or the zone's regions map was not found, so none are shown.");
+            GD.PushWarning($"EverQuest: {_world.ZoneCode} has doors, but the EverQuest installation or the zone's regions map was not found, so none are shown.");
             return;
         }
         try
@@ -53,7 +53,7 @@ public partial class GameplaySession
         }
         catch (Exception ex) when (ex is IOException or InvalidDataException or UnauthorizedAccessException or ArgumentException or InvalidOperationException)
         {
-            GD.PushWarning($"Camp Check: the door models of {_world.ZoneCode} cannot be read: {ex.Message}");
+            GD.PushWarning($"EverQuest: the door models of {_world.ZoneCode} cannot be read: {ex.Message}");
             return;
         }
         _doorMapper = mapper;

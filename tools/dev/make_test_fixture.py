@@ -2,7 +2,7 @@
 """Generate a synthetic EQ-asset-layout fixture for Phase 0 converter/headless tests.
 
 Nothing here comes from EverQuest. It writes a small zone glTF + collision OBJ + PNG textures and a
-skinned, animated humanoid mob glTF under the same manifest layout the Camp Check extractor uses:
+skinned, animated humanoid mob glTF under the same manifest layout tools/EqExtractor uses:
   <out>/manifest.json                    races
   <out>/world/world-manifest.json        zones + mobs
   <out>/world/testzone.gltf|.bin         synthetic hilly zone, two materials, props node transform

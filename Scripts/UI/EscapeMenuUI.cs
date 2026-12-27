@@ -269,7 +269,8 @@ public partial class EscapeMenuUI : CanvasLayer
     {
         var box = UiKit.VBox(12);
         box.AddChild(CourtTheme.Seal());
-        var title = CourtTheme.Heading("C A M P   C H E C K", 53);
+        var title = CourtTheme.Heading("EverQuest", 53);
+        title.AddThemeFontOverride("font", new FontVariation { BaseFont = CourtTheme.Serif(), SpacingGlyph = 12 });
         title.HorizontalAlignment = HorizontalAlignment.Center;
         box.AddChild(title);
         _characterSummary = UiKit.Label("", 19, CourtTheme.Violet, false);
