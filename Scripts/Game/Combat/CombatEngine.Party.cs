@@ -124,7 +124,11 @@ public sealed partial class CombatEngine
         mob.Holder = AsHolder;
         mob.AggroPet = false;
         // The player's engine has every mob of the zone already.
-        if (_world != null) AddMob(mob);
+        if (_world == null) return;
+        // A first blow can kill, and adding a mob without health would fill it up again.
+        int hp = mob.Hp;
+        AddMob(mob);
+        mob.Hp = hp;
     }
 
     /// <summary>A taunt puts the character just above everyone else. It may fail against someone else's mob.</summary>

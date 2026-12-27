@@ -53,6 +53,7 @@ public partial class GameplaySession : IFarFights
             if (!all) return;
             HasCreatures = true;
             _standing = null;
+            BringBodies();
             return;
         }
         if (kind == Msg.Motions)
@@ -76,6 +77,13 @@ public partial class GameplaySession : IFarFights
             if (Enum.IsDefined(channel)) Say(channel, text);
             return;
         }
+        if (kind == Msg.Bodies)
+        {
+            for (int n = r.ReadUInt16(); n > 0; n--) ReceiveBody(SharedBody.Read(r));
+            return;
+        }
+        if (kind == Msg.Bereft) { LoseBody(r.ReadShort()); return; }
+        if (kind == Msg.Granted) { ReceiveGrant(SharedBody.Read(r).What); return; }
         if (kind == Msg.Doors)
         {
             for (int n = r.ReadUInt16(); n > 0; n--) Doors?.Show(r.ReadInt32(), r.ReadBoolean(), Math.Max(0f, r.ReadFinite()));
@@ -126,6 +134,7 @@ public partial class GameplaySession : IFarFights
         _tracks.Clear();
         _pursuits.Clear();
         ClearBots();
+        ForgetBodies();
         Doors?.Share(shared ? (id, creature) => Online?.Tell(Msg.UseDoor, w => { w.Write(id); w.Write(creature); }) : null);
         foreach (var npc in Content.Npcs)
         {
@@ -285,6 +294,7 @@ public partial class GameplaySession : IFarFights
         if (!IsShared || Online is not { } net || !HasCreatures) return;
         double then = Clock - _serverAhead - CreatureDelay * 1000;
         foreach (var track in _tracks.Values) if (track.Npc.IsAlive) Follow(track, then);
+        TickBodies(dt);
         bool standing = Combat.CanFight && _reviveTimer <= 0f;
         if (standing == _standing) return;
         _standing = standing;
