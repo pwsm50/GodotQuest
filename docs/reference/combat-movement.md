@@ -36,7 +36,7 @@ Code: `CombatEngine.Melee.cs`. The rules are those of the [EQMacEmu (TAKP) serve
 - A fighter's offense is weapon skill, plus attack from items and spells, plus two thirds of strength above 75.
 - Each blow compares two rolls, one of offense and one of mitigation, and does 0.1 to 2 times the weapon's damage. Equal numbers average about the plain weapon damage. Half of the blows (65% for monks) then gain a little more, depending on offense.
 - From level 28 fighters add a bonus to main hand blows: 1, and 1 more every three levels. Two-handed weapons add more the slower they are.
-- Fists do 2 damage every 3.5 seconds. A monk's do 4 at level 1 and 14 every 2.9 seconds at level 50.
+- Fists do 2 damage every 3.5 seconds. A monk's do 4 at level 1 and 14 every 2.9 seconds at level 50. A monk's empty off hand punches too, as often as Dual Wield allows, bare-handed or beside a one-handed weapon.
 - Guards and pets roll the same way between their lowest and highest damage, with an offense from their level.
 - **Double Attack** gives a second blow with the same swing, with a chance of (skill + level) / 500. The off hand gets one only from skill 150 on, which is level 29. Weapon effects still trigger at most once a swing. Test players follow the same rule.
 

@@ -968,13 +968,16 @@ public sealed partial class CombatEngine
         PlayerSwung?.Invoke(Target);
     }
 
-    private bool HasOffHandWeapon
-        => _player.GetEquippedItem(EquipSlot.OffHand)?.IsWeapon == true && SkillDatabase.IsUsable(_player, SkillDatabase.DualWield);
+    /// <summary>A second weapon, or a monk's bare fist unless the main hand needs both.</summary>
+    private bool OffHandStrikes
+        => SkillDatabase.IsUsable(_player, SkillDatabase.DualWield)
+           && (_player.GetEquippedItem(EquipSlot.OffHand) is { } held ? held.IsWeapon
+               : _player.Class == ClassId.Monk && _player.GetEquippedItem(EquipSlot.MainHand)?.IsTwoHanded != true);
 
     /// <summary>Each time the off hand is ready, Dual Wield decides whether it strikes: (skill + level) / 400.</summary>
     private void TickOffHand(CombatMob target, float dt)
     {
-        if (!HasOffHandWeapon) { _offSwingTimer = 0f; return; }
+        if (!OffHandStrikes) { _offSwingTimer = 0f; return; }
         _offSwingTimer -= dt;
         if (_offSwingTimer > 0f) return;
         _offSwingTimer = GetWeaponDelaySeconds(EquipSlot.OffHand);
@@ -1727,6 +1730,31 @@ public sealed partial class CombatEngine
         spar.StartAutoAttack();
         for (int i = 0; i < 20000; i++) { spar.Tick(.1f); veteran.Heal(100000); }
         Check(swung > 300 && struck > swung * 1.4 && struck < swung * 1.62, $"{swung} swings gave {struck} blows");
+
+        // A monk's off hand punches when it is empty. Nobody else's does.
+        int Punches(ClassId cls, string mainHand)
+        {
+            CharacterState fighter = NewChar(RaceId.Human, cls, "Puncher");
+            fighter.SetLevel(50);
+            SkillDatabase.SetAllSkillsToCap(fighter);
+            fighter.Unequip(EquipSlot.MainHand);
+            fighter.Unequip(EquipSlot.OffHand);
+            if (mainHand != "")
+            {
+                ItemDef weapon = ItemDatabase.All.First(i => i.IsWeapon && i.Slot == EquipSlot.MainHand && i.IsTwoHanded == (mainHand == "two") && fighter.Equip(i.Id, EquipSlot.MainHand));
+                Check(fighter.GetEquippedItem(EquipSlot.MainHand)?.Id == weapon.Id, "no weapon in the main hand");
+            }
+            var bout = new CombatEngine(fighter, 8642);
+            int thrown = 0;
+            bout.PlayerSwung += _ => thrown++;
+            var bag = new CombatMob { Id = 11, Name = "Bag", Level = 50, Hp = 1000000, MaxHp = 1000000, Ac = 190 };
+            for (int i = 0; i < 1000; i++) bout.TickOffHand(bag, 10f);
+            return thrown;
+        }
+        int bare = Punches(ClassId.Monk, "");
+        Check(bare is > 550 and < 700, $"a bare-handed monk's off hand punched {bare} of 1000 times");
+        Check(Punches(ClassId.Monk, "one") == bare && Punches(ClassId.Monk, "two") == 0, "a monk's free hand should punch beside a one-handed weapon only");
+        Check(Punches(ClassId.Warrior, "") == 0, "a bare-handed warrior punched with the off hand");
 
         // Rest: everyone recovers a little, those who meditate much more, and nobody casts sitting down.
         CharacterState sleeper = NewChar(RaceId.Human, ClassId.Cleric, "Sleeper");

@@ -1,5 +1,9 @@
 # EverQuest changelog
 
+## Unreleased — Monks punch with both hands
+
+A monk's empty off hand now punches as well, bare-handed or beside a one-handed weapon.
+
 ## Unreleased — Double Attack works
 
 Warriors and monks learn Double Attack at level 15, rogues at 16, and paladins, rangers and shadow knights at 20. A swing then often lands two blows, about half of the time at level 50. The off hand joins in from skill 150. Bards no longer have the skill. See [combat](docs/reference/combat-movement.md#blows-and-armor).
