@@ -1,0 +1,522 @@
+{
+ "schemaVersion": 1,
+ "zone": "fieldofbone",
+ "stats": {
+  "takpPoints": 351,
+  "takpGroups": 52,
+  "takpGrids": 17,
+  "takpWaypoints": 422,
+  "peqPoints": 366,
+  "peqGrids": 258,
+  "samePlace": 38,
+  "multiEntryGroups": 23,
+  "linkedPools": 1,
+  "rares": 20,
+  "laterOnlyPoints": 3,
+  "flaggedPoints": 0,
+  "byKind": {
+   "mob": 211,
+   "animal": 117,
+   "questNpc": 10,
+   "named": 7,
+   "merchant": 4,
+   "invisibleTrigger": 1,
+   "trainer": 1
+  },
+  "issues": {
+   "floorMismatch": 5
+  }
+ },
+ "transform": {
+  "method": "share of spawn points with a surface 10 below to 3 above the origin in the extracted collision mesh, for all 8 axis conventions",
+  "verified": true,
+  "best": {
+   "sceneX": "-y",
+   "sceneZ": "x",
+   "supported": 347,
+   "tested": 351
+  },
+  "runnerUp": {
+   "sceneX": "y",
+   "sceneZ": "x",
+   "supported": 86
+  },
+  "recommendedGameMetres": "(-y, z, x) * 0.3048"
+ },
+ "crossCheck": {
+  "eqAtlas": {
+   "url": "https://eqatlas.ca/fieldofbone.html",
+   "textDate": "03/07/01",
+   "mapDate": "08/22/01",
+   "maintainerUpdated": null,
+   "types": [
+    "Decaying Skeleton",
+    "Skeleton",
+    "Militia Skeleton",
+    "Scalebone Skeleton",
+    "Greater Scalebone Skeleton",
+    "Greater Skeleton",
+    "Lesser Icebone Skeleton",
+    "Lesser Charbone Skeleton",
+    "Scorpion",
+    "Large Scorpion",
+    "Giant Scorpion",
+    "Heartsting Scorpion",
+    "Large Heartsting Scorpions",
+    "Iksar Footpad",
+    "Iksar Bandit",
+    "Iksar Manslayer",
+    "Iksar Brigand",
+    "Iksar Dakoit",
+    "Scaled Wolf Pup",
+    "Scaled Wolf Cub",
+    "Scaled Wolf",
+    "Scaled Wolf Hunter",
+    "Scaled Wolf Stalker",
+    "Scaled Wolf Tracker",
+    "Carrion Beetle Hatchling",
+    "Carrion Shredder",
+    "Bonecrawler Hatchling",
+    "Bonecrawler",
+    "Bonebinder Hatchling",
+    "Bonebinder",
+    "Emerald Scarab",
+    "Emerald Fencer",
+    "Burynai Excavator",
+    "Burynai Burrower",
+    "Burynai Cutter",
+    "Burynai Sapper",
+    "Bandits",
+    "Servant of Sythrax",
+    "Sythrax Guardian",
+    "Skeletal Jester"
+   ],
+   "notable": [
+    "Carrion Queen",
+    "Targishin",
+    "Tangrin",
+    "Jairnel Mafury",
+    "Burynaibane Spider",
+    "Kerosh Blackhand",
+    "Gharg Oberbord",
+    "Scourgetail Scorpion"
+   ],
+   "unmatchedTypes": [],
+   "unmatchedNotable": [
+    "Jairnel Mafury"
+   ]
+  },
+  "eqlWiki": null,
+  "wikiTimerTable": null,
+  "modalRespawnSeconds": 36
+ },
+ "scriptedSpawns": [
+  {
+   "call": "spawn2",
+   "npcTypeId": 78211,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 3,
+   "source": "takp-quests",
+   "file": "fieldofbone/an_Iksar_manslayer.lua",
+   "name": "a lesser spirit"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 78000,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 12,
+   "source": "takp-quests",
+   "file": "fieldofbone/Oracle_Qulin.lua",
+   "name": "An Arisen Iksar"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 78211,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 8,
+   "source": "peq-quests",
+   "file": "fieldofbone/#an_iksar_manslayer.pl",
+   "name": "a lesser spirit"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 78212,
+   "grid": 0,
+   "x": 920,
+   "y": 518,
+   "z": 175,
+   "heading": 130,
+   "line": 23,
+   "source": "peq-quests",
+   "file": "fieldofbone/Mardic_Crimsonsteel.lua",
+   "name": null
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 78213,
+   "grid": 0,
+   "x": 985,
+   "y": 520,
+   "z": 175,
+   "heading": 130,
+   "line": 30,
+   "source": "peq-quests",
+   "file": "fieldofbone/Mardic_Crimsonsteel.lua",
+   "name": null
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 78215,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 13,
+   "source": "peq-quests",
+   "file": "fieldofbone/Oracle_Qulin.lua",
+   "name": "bonecrawler"
+  }
+ ],
+ "scripts": [
+  {
+   "source": "takp-quests",
+   "file": "fieldofbone/an_Iksar_manslayer.lua",
+   "npcName": "an Iksar manslayer",
+   "say": false,
+   "trade": true,
+   "death": true,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "fieldofbone/a_lesser_spirit.lua",
+   "npcName": "a lesser spirit",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "fieldofbone/Crusader_Quarg.lua",
+   "npcName": "Crusader Quarg",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "fieldofbone/Gharg_Oberbord.lua",
+   "npcName": "Gharg Oberbord",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "fieldofbone/Oracle_Qulin.lua",
+   "npcName": "Oracle Qulin",
+   "say": false,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "fieldofbone/Oracle_Vauris.lua",
+   "npcName": "Oracle Vauris",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "fieldofbone/Pendle_Dashinger.lua",
+   "npcName": "Pendle Dashinger",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "fieldofbone/Trooper_Chikzik.lua",
+   "npcName": "Trooper Chikzik",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "fieldofbone/Trooper_Grouko.lua",
+   "npcName": "Trooper Grouko",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "fieldofbone/Trooper_Gummin.lua",
+   "npcName": "Trooper Gummin",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "fieldofbone/Trooper_Harpin.lua",
+   "npcName": "Trooper Harpin",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "fieldofbone/Trooper_Mozo.lua",
+   "npcName": "Trooper Mozo",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "fieldofbone/Trooper_Taer.lua",
+   "npcName": "Trooper Taer",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "fieldofbone/Warlord_Zyzz.lua",
+   "npcName": "Warlord Zyzz",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "fieldofbone/#an_iksar_manslayer.pl",
+   "npcName": "an iksar manslayer",
+   "say": false,
+   "trade": false,
+   "death": true,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "fieldofbone/#Berserker-s_Image.lua",
+   "npcName": "Berserker-s Image",
+   "say": false,
+   "trade": false,
+   "death": true,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "fieldofbone/a_lesser_spirit.pl",
+   "npcName": "a lesser spirit",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "fieldofbone/Berserker-s_Image.pl",
+   "npcName": "Berserker-s Image",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "fieldofbone/Crusader_Quarg.lua",
+   "npcName": "Crusader Quarg",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "fieldofbone/Immug_Lashtail.pl",
+   "npcName": "Immug Lashtail",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "fieldofbone/Kerosh_Blackhand.pl",
+   "npcName": "Kerosh Blackhand",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "fieldofbone/Mardic_Crimsonsteel.lua",
+   "npcName": "Mardic Crimsonsteel",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": true,
+   "signal": true
+  },
+  {
+   "source": "peq-quests",
+   "file": "fieldofbone/Oracle_Qulin.lua",
+   "npcName": "Oracle Qulin",
+   "say": false,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "fieldofbone/Oracle_Vauris.lua",
+   "npcName": "Oracle Vauris",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "fieldofbone/Trooper_Drix.pl",
+   "npcName": "Trooper Drix",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "fieldofbone/Trooper_Gummin.pl",
+   "npcName": "Trooper Gummin",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "fieldofbone/Trooper_Mozo.pl",
+   "npcName": "Trooper Mozo",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "fieldofbone/Trooper_Taer.pl",
+   "npcName": "Trooper Taer",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "fieldofbone/Vesh_Tailwhip.pl",
+   "npcName": "Vesh Tailwhip",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "fieldofbone/Warlord_Zyzz.pl",
+   "npcName": "Warlord Zyzz",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  }
+ ],
+ "issues": [
+  {
+   "code": "floorMismatch",
+   "ref": "takp:331811",
+   "detail": "z -0.2, surfaces [-279.5,-12.1,564.4]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:331878",
+   "detail": "z 66.4, surfaces [-279.5,-49.2,564.4]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:331939",
+   "detail": "z -130.2, surfaces [-279.5,-146.8,564.4]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:368221",
+   "detail": "z 49.7, surfaces [-279.5,-53.6,564.4]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:14275",
+   "detail": "z -126.25, surfaces [-279.5,-142.5,564.4]"
+  }
+ ]
+}
