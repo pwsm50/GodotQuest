@@ -10,6 +10,13 @@ Code: `WaterSurface.cs` and `Shaders/water.gdshader` (surface), `UnderwaterView.
 - A fall never carries the player more than about 3 m under, whatever the height (`PlungeSpeed`).
 - Water sounds play on the `Environment` audio bus, which has its own slider in the audio settings. `GameSettings.Apply` creates the bus.
 
+## Slime
+
+- The slime of Upper Guk, Lower Guk, Runnyeye and Cazic-Thule is marked `waterblocklos` in the region files, EverQuest's water that blocks the line of sight. It swims like water at the same speed. The view inside is green and fades within a few metres, and splashes are green. In Upper Guk it is a layer of 0.6 m on top of ordinary water, and Lower Guk has one patch about 3 m wide.
+- It does no damage. No source says that it did in EverQuest, and none says outright that it did not.
+- Creatures keep their line of sight through it, unlike in EverQuest.
+- `CAMP_CHECK_FEEL_ONLY=slime` with `--self-test --zone` checks a zone.
+
 ## Lava
 
 - The zone files mark lava in the same region tree as water (`lava` in `<zone>_regions.json`), so no new bake is needed. `ZoneRegions.Contains` is true in both, `IsLava` only in lava, and `Burns` also in the walls of fire below. Everything that works in water, such as mobs swimming after the player, works in lava.

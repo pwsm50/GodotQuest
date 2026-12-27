@@ -3,6 +3,11 @@
 ## Unreleased — Turn-ins that did nothing
 
 Every new character's guild note is now taken in the city where they begin. New characters of some deities start in another city for that, as in EverQuest, and the journal names the guild master who takes the note. Existing characters keep their home and get the right note. Guild masters and others with an apostrophe in their name take part in their quests again, and trades that earn only words, faction or a spell can be made and completed. See [quests](docs/reference/quests.md).
+
+## Unreleased — Slime is a liquid too
+
+You no longer walk through the slime in Guk, Runnyeye and Cazic-Thule as if it were air. It swims like water, with a murky green view inside, and does no damage.
+
 ## Unreleased — Lava is a liquid, and it burns
 
 - Lava now behaves like thick water. You wade and swim in it more slowly than in water, it splashes and glows, and under the surface you see almost nothing.
