@@ -7,20 +7,20 @@ namespace CampCheck.UI;
 
 /// <summary>
 /// Portraits of every face a race and gender can have, taken of the same model that will walk in the world.
-/// Each face is drawn once by its own small camera.
+/// Each face is drawn once by its own small camera and kept as a picture on disk.
 /// </summary>
 internal sealed partial class FaceGallery : Node
 {
-    private const int Pixels = 320;
-    // Far enough apart that nobody stands in another one's picture.
-    private const float Apart = 40f;
+    private const int Pixels = 256;
+    // Goes up when the pictures would come out differently.
+    private const int Version = 1;
 
     private readonly string _assetsRoot;
     private readonly List<SubViewport> _views = new();
-    private readonly List<Node3D> _models = new();
     private World3D? _studio;
-    private (RaceId, GenderId)? _shown;
-    private int _version;
+    private readonly Dictionary<(RaceId, GenderId), Texture2D[]> _done = new();
+    private readonly SemaphoreSlim _drawing = new(1, 1);
+    private bool _ended;
 
     internal FaceGallery(string assetsRoot)
     {
@@ -28,40 +28,79 @@ internal sealed partial class FaceGallery : Node
         _assetsRoot = assetsRoot;
     }
 
-    /// <summary>The portraits in the order of the faces, or null when this was overtaken by another race or has no model.</summary>
+    /// <summary>The portraits in the order of the faces if they are there already, or null.</summary>
+    internal Texture2D[]? Ready(RaceId race, GenderId gender) => _done.GetValueOrDefault((race, gender));
+
+    /// <summary>The portraits in the order of the faces, or null when there is no model.</summary>
     internal async Task<Texture2D[]?> TakeAsync(RaceId race, GenderId gender)
     {
-        int version = ++_version;
-        var faces = CharacterCreationRules.GetFaces(race, gender);
-        if (_shown == (race, gender)) return Pictures(faces.Count);
-        string code = ClassicCharacterData.GetRace(race).ModelCode(gender);
-        if (EqRaceModels.Resolve(_assetsRoot, code, _ => { }) is not { } info || !File.Exists(info.ModelPath)) return null;
-        var models = await EngineWork.Run(() =>
+        if (Ready(race, gender) is { } known) return known;
+        await _drawing.WaitAsync();
+        try
         {
-            var loaded = new Node3D?[faces.Count];
-            Parallel.For(0, faces.Count, new ParallelOptions { MaxDegreeOfParallelism = 4 }, i =>
-            {
-                if (version == _version) loaded[i] = EqGltfLoader.LoadScene(info.ModelPath, faces[i], code, _ => { }, out string _, animations: ["p01"]);
-            });
-            return loaded;
-        });
-        if (version != _version || !IsInsideTree() || models.Any(m => m == null))
-        {
-            foreach (var model in models) model?.Free();
-            return null;
+            if (_ended) return null;
+            if (Ready(race, gender) is { } made) return made;
+            string code = ClassicCharacterData.GetRace(race).ModelCode(gender);
+            var faces = CharacterCreationRules.GetFaces(race, gender);
+            if (EqRaceModels.Resolve(_assetsRoot, code, _ => { }) is not { } info || !File.Exists(info.ModelPath)) return null;
+            var model = new FileInfo(info.ModelPath);
+            string folder = ProjectSettings.GlobalizePath("user://faces");
+            string[] files = faces.Select(f => Path.Combine(folder, $"v{Version}_{code}_{model.Length}_{model.LastWriteTimeUtc.Ticks}_{f}.png")).ToArray();
+            var pictures = await EngineWork.Run(() => files.All(File.Exists) ? Array.ConvertAll(files, Read) : null);
+            if (pictures == null || pictures.Contains(null)) pictures = await DrawAsync(info.ModelPath, code, faces, files);
+            if (pictures == null || _ended) return null;
+            return _done[(race, gender)] = pictures!;
         }
-        foreach (var old in _models) old.QueueFree();
-        _models.Clear();
-        _shown = null;
+        finally { _drawing.Release(); }
+    }
+
+    private bool _all;
+
+    /// <summary>Gets everyone's portraits ready, one race after the other.</summary>
+    internal async Task TakeAllAsync()
+    {
+        if (_all) return;
+        _all = true;
+        foreach (var gender in CharacterCreationRules.GetGenders())
+            foreach (var race in Enum.GetValues<RaceId>())
+            {
+                if (_ended) return;
+                try { await TakeAsync(race, gender); }
+                catch (Exception ex) { GD.PushWarning($"EverQuest: no portraits of {race}: {ex.Message}"); }
+            }
+    }
+
+    private static Texture2D? Read(string file)
+    {
+        var image = new Image();
+        return image.Load(file) == Error.Ok ? Texture(image) : null;
+    }
+
+    private static Texture2D Texture(Image image)
+    {
+        image.GenerateMipmaps();
+        return ImageTexture.CreateFromImage(image);
+    }
+
+    private async Task<Texture2D[]?> DrawAsync(string path, string code, IReadOnlyList<int> faces, string[] files)
+    {
+        // Without a display nothing is drawn.
+        if (DisplayServer.GetName() == "headless") return null;
         if (_studio == null) Build();
-        while (_views.Count < faces.Count) AddView();
+        if (_views.Count == 0) AddView();
+        var pictures = new Texture2D[faces.Count];
         Aabb head = default;
-        for (int i = 0; i < models.Length; i++)
+        for (int i = 0; i < faces.Count; i++)
         {
-            var model = models[i]!;
-            _views[i].AddChild(model);
-            _models.Add(model);
-            model.Position = new Vector3(i * Apart, 0f, 0f);
+            int face = faces[i];
+            var model = await EngineWork.Run(() => EqGltfLoader.LoadScene(path, face, code, _ => { }, out string _, animations: ["p01"]));
+            if (model == null || _ended)
+            {
+                model?.Free();
+                return null;
+            }
+            var view = _views[0];
+            view.AddChild(model);
             foreach (var player in NearMobTemplate.FindAll<AnimationPlayer>(model))
                 if (player.GetAnimationList().FirstOrDefault(n => n != "RESET") is { } pose)
                 {
@@ -71,22 +110,27 @@ internal sealed partial class FaceGallery : Node
                 }
             // They all have the same shape.
             if (i == 0) head = Head(model);
-            var middle = head.GetCenter() + new Vector3(i * Apart, 0f, 0f);
+            var middle = head.GetCenter();
             float size = Math.Max(head.Size.Y, head.Size.Z);
-            var camera = _views[i].GetCamera3D();
+            var camera = view.GetCamera3D();
             // The models look along +X. A little from the side shows the shape of the face.
-            var from = middle + new Vector3(1f, .06f, .34f).Normalized() * size * 3.6f;
-            camera.LookAtFromPosition(from, middle, Vector3.Up);
+            camera.LookAtFromPosition(middle + new Vector3(1f, .06f, .34f).Normalized() * size * 3.6f, middle, Vector3.Up);
             (camera.Near, camera.Far) = (size * .5f, size * 20f);
-            _views[i].RenderTargetUpdateMode = SubViewport.UpdateMode.Once;
+            view.RenderTargetUpdateMode = SubViewport.UpdateMode.Once;
+            for (int f = 0; f < 2; f++) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+            if (_ended) return null;
+            var image = view.GetTexture().GetImage();
+            model.QueueFree();
+            string file = files[i];
+            pictures[i] = await EngineWork.Run(() =>
+            {
+                Directory.CreateDirectory(Path.GetDirectoryName(file)!);
+                image.SavePng(file);
+                return Texture(image);
+            });
         }
-        for (int i = 0; i < 2; i++) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
-        if (version != _version || !IsInstanceValid(this)) return null;
-        _shown = (race, gender);
-        return Pictures(faces.Count);
+        return pictures;
     }
-
-    private Texture2D[] Pictures(int count) => _views.Take(count).Select(v => (Texture2D)v.GetTexture()).ToArray();
 
     private void Build()
     {
@@ -151,5 +195,5 @@ internal sealed partial class FaceGallery : Node
         return space ?? new Aabb(new Vector3(-.5f, 5f, -.5f), Vector3.One);
     }
 
-    public override void _ExitTree() => _version++;
+    public override void _ExitTree() => _ended = true;
 }

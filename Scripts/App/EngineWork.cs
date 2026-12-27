@@ -23,5 +23,19 @@ internal static class EngineWork
         });
     }
 
+    /// <summary>For what is not needed yet. It gives way to the game.</summary>
+    internal static Task<T> RunQuietly<T>(Func<T> work)
+    {
+        Interlocked.Increment(ref _running);
+        var done = new TaskCompletionSource<T>(TaskCreationOptions.RunContinuationsAsynchronously);
+        new Thread(() =>
+        {
+            try { done.SetResult(work()); }
+            catch (Exception ex) { done.SetException(ex); }
+            finally { Interlocked.Decrement(ref _running); }
+        }) { IsBackground = true, Priority = ThreadPriority.Lowest, Name = "Ahead" }.Start();
+        return done.Task;
+    }
+
     internal static Task Run(Action work) => Run(() => { work(); return true; });
 }

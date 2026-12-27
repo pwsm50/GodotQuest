@@ -33,7 +33,8 @@ internal sealed partial class CharacterShot : Camera3D
     private TaskCompletionSource? _done;
 
     /// <param name="before">The camera of someone who stood at the same spot. The view stays as it was, at the height of the new face.</param>
-    internal CharacterShot(WorldSession world, CharacterShot? before = null)
+    /// <param name="front">Where the camera starts, when that is known already.</param>
+    internal CharacterShot(WorldSession world, CharacterShot? before = null, Pose? front = null)
     {
         Name = "CharacterShot";
         _world = world;
@@ -53,7 +54,7 @@ internal sealed partial class CharacterShot : Camera3D
         foreach (var part in NearMobTemplate.FindAll<VisualInstance3D>(_player.ModelRoot)) part.Layers |= LampLayer;
         if (before == null)
         {
-            _pose = _wanted = Front();
+            _pose = _wanted = front ?? Front();
             return;
         }
         float grown = height / before._player.VisualHeightMeters;
@@ -69,21 +70,38 @@ internal sealed partial class CharacterShot : Camera3D
         Place(0f);
     }
 
+    /// <summary>The open space in front of someone that the camera needs to show all of them.</summary>
+    internal static float RoomFor(float height) => height * 2.15f + Gap + .15f;
+
     /// <summary>In front of the face, or as near to it as walls and hills allow, preferably with a view behind the character.</summary>
-    private Pose Front()
+    private Pose Front() => Front(_player.GlobalPosition, _player.FacingYaw, _player.VisualHeightMeters, Open);
+
+    /// <summary>The same for someone who is not on the set yet. Works on any thread.</summary>
+    internal static Pose Front(WorldSession set, Vector3 place, float yaw, float height)
+        => Front(place, yaw, height, (from, way, reach) => set.SetReach(from, way, reach) ?? reach);
+
+    /// <summary>How far away the camera gets from someone who looks this way, in their own heights.</summary>
+    internal static float ClearFor(WorldSession set, Vector3 place, float yaw, float height)
     {
-        float height = _player.VisualHeightMeters, distance = height * 2.15f, best = float.MinValue;
-        var pose = new Pose(_player.FacingYaw, .05f, distance, height * .55f, 45f);
-        var pivot = _player.GlobalPosition + Vector3.Up * pose.Height;
+        var pose = Front(set, place, yaw, height);
+        return ((set.SetReach(place + Vector3.Up * pose.Height, Way(pose.Yaw, pose.Pitch), pose.Distance + Gap) ?? pose.Distance) - Gap) / height;
+    }
+
+    private static Pose Front(Vector3 place, float yaw, float height, Func<Vector3, Vector3, float, float> open)
+    {
+        float distance = height * 2.15f, best = float.MinValue;
+        var pose = new Pose(yaw, .05f, distance, height * .55f, 45f);
+        var pivot = place + Vector3.Up * pose.Height;
         var found = pose;
         for (int i = 0; i <= 24; i++)
             foreach (float pitch in new[] { .05f, .17f, .32f })
             {
                 float side = (i + 1) / 2 * Mathf.Pi / 12f * (i % 2 == 0 ? 1f : -1f);
                 var way = Way(pose.Yaw + side, pitch);
-                float open = Open(pivot, way, distance + Gap) / (distance + Gap);
-                float view = Open(pivot, new Vector3(-way.X, .06f, -way.Z).Normalized(), 40f) / 40f;
-                float score = open * 2f + view * .5f - MathF.Abs(side) * .8f - pitch * .6f;
+                float room = open(pivot, way, distance + Gap) / (distance + Gap);
+                float view = open(pivot, new Vector3(-way.X, .06f, -way.Z).Normalized(), 40f) / 40f;
+                // Too close is worse than a view from the side.
+                float score = room * 2f - Math.Max(0f, .8f - room) * 6f + view * .5f - MathF.Abs(side) * .8f - pitch * .6f;
                 if (score <= best) continue;
                 best = score;
                 found = pose with { Yaw = pose.Yaw + side, Pitch = pitch };
@@ -96,6 +114,7 @@ internal sealed partial class CharacterShot : Camera3D
 
     private float Open(Vector3 from, Vector3 way, float reach)
     {
+        if (_world.SetReach(from, way, reach) is { } known) return known;
         var query = PhysicsRayQueryParameters3D.Create(from, from + way * reach, 1);
         query.Exclude = [_player.GetRid()];
         var hit = _world.WorldRoot.GetWorld3D().DirectSpaceState.IntersectRay(query);

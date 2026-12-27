@@ -1,5 +1,10 @@
 # EverQuest changelog
 
+## Unreleased — New characters step out of the mist
+
+The create character screen loads only the surroundings of each starting place and hides the rest in mist. All of them are prepared ahead, so another race appears in about a tenth of a second and another gender or face at once. When you enter the game, the mist spreads out and vanishes while the real zone takes its place. New characters no longer start facing a wall, and the camera keeps its distance from whoever does.
+
+
 ## Unreleased — Turn-ins that did nothing
 
 Every new character's guild note is now taken in the city where they begin. New characters of some deities start in another city for that, as in EverQuest, and the journal names the guild master who takes the note. Existing characters keep their home and get the right note. Guild masters and others with an apostrophe in their name take part in their quests again, and trades that earn only words, faction or a spell can be made and completed. See [quests](docs/reference/quests.md).

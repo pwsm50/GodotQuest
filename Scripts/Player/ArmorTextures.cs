@@ -21,7 +21,7 @@ internal sealed class ArmorTextures
         AlbedoColor = new Color(0, 0, 0, 0), Transparency = BaseMaterial3D.TransparencyEnum.AlphaScissor, AlphaScissorThreshold = .5f,
         ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded,
     };
-    private static readonly System.Collections.Concurrent.ConcurrentDictionary<(string Model, int Face), EqBodyVariant?> Variants = new();
+    private static readonly System.Collections.Concurrent.ConcurrentDictionary<string, Lazy<EqBodyVariant?>> Variants = new();
 
     private readonly List<(MeshInstance3D Mesh, int Index, Material? Previous)> _changes = new();
     private readonly List<MeshInstance3D> _added = new();
@@ -130,14 +130,13 @@ internal sealed class ArmorTextures
     private static EqBodyVariant? Variant(string models, string code, int number, int face, MeshInstance3D body)
     {
         string file = System.IO.Path.Combine(models, $"{code}_{number:00}.gltf");
-        if (!Variants.TryGetValue((file, face), out var variant))
+        return Variants.GetOrAdd(file, _ => new(() =>
         {
             var ordinary = new Dictionary<string, Godot.Collections.Array>(StringComparer.OrdinalIgnoreCase);
             for (int i = 0; i < body.Mesh.GetSurfaceCount(); i++)
                 if (Bare(body, i) is var image && Part.IsMatch(image)) ordinary[image] = body.Mesh.SurfaceGetArrays(i);
-            Variants[(file, face)] = variant = EqBodyVariant.Load(file, code, face, ordinary);
-        }
-        return variant;
+            return EqBodyVariant.Load(file, code, 0, ordinary);
+        })).Value?.WithFace(code, face);
     }
 
     /// <summary>The texture of one body part in an EverQuest material, or null when the race has none.</summary>
