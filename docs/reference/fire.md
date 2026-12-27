@@ -2,7 +2,7 @@
 
 Code: `FireVolumes.cs`, `Shaders/fire.gdshader` (torches, braziers, campfires), `Shaders/fire_wall.gdshader` (the Plane of Fear ring), `Shaders/fire.gdshaderinc` (shared colour and depth).
 
-- Zone materials are matched by texture name when the zone loads, so no new bake is needed. `fire1` is orange, `bfire1` blue, `gfire1` green and `rfire1` red. Velious adds `blueflame01`, `pflame01` (purple, Veksar) and `crystalsurf01` (green, Skyshrine). `thule00` is the Plane of Fear ring. All glowing textures of the 102 extracted zones were looked at. Lava, coals, smoke and glowing stone keep their textures. New zones may need a name added in `FireVolumes`.
+- Zone materials are matched by texture name when the zone loads, so no new bake is needed. `fire1` is orange, `bfire1` blue, `gfire1` green and `rfire1` red. The later zones add `blueflame01` (blue), `pflame01` (purple, Veksar) and `crystalsurf01` (green, Skyshrine). `thule00` is the Plane of Fear ring. All glowing textures of the 102 extracted zones were looked at. Lava, coals, smoke and glowing stone keep their textures. New zones may need a name added in `FireVolumes`.
 - The fire cards are not drawn. Touching cards are grouped, and each group gives one flame its place, size and direction. A group wider than 30 m whose points lie on a circle becomes a ring.
 - `gbfire1` (Highpass), `hearth1` (Runnyeye) and `grobbfp1` (Grobb) are walls with a fire painted in. The painted flames are darkened to soot and a real flame stands in front.
 - Both shaders march a ray through moving 3D noise and stop at whatever is drawn in front or inside. The step count falls with distance. The camera can be inside the fire.

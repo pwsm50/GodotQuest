@@ -10,7 +10,7 @@ namespace CampCheck.World;
 /// </summary>
 internal sealed partial class FireVolumes
 {
-    // Flame cards of the classic zones and of Velious, plus the Plane of Fear ring. Lava, coals and glowing stone stay as they are.
+    // Flame cards of the classic and later zones, plus the Plane of Fear ring. Lava, coals and glowing stone stay as they are.
     [GeneratedRegex(@"^(?<hue>[bgr]?)fire1$|^thule00$|^(?<hue>blueflame|pflame|crystalsurf)01$")]
     private static partial Regex Card();
     [GeneratedRegex(@"^(d|tm|ta|tau|t\d+)_")]
