@@ -12,6 +12,7 @@ public partial class GameplaySession
     private const float BoardingMeters = 25f;
     /// <summary>A wider step than this between two looks is a teleport, not running.</summary>
     private const float LongestStepMeters = 10f;
+    private const float BodyReachMeters = .5f;
 
     /// <summary>The player leaves for another zone. Without a destination they go to their guild hall.</summary>
     internal event Action<string, SpellDestination?>? TravelRequested;
@@ -41,13 +42,15 @@ public partial class GameplaySession
         if (from.DistanceTo(to) > LongestStepMeters) from = to;
         // Some volumes are thinner than a fast runner's step.
         int steps = Math.Max(1, (int)MathF.Ceiling(from.DistanceTo(to) / .25f));
+        Vector3 ahead = _world.Player is { } walker ? new Vector3(MathF.Sin(walker.FacingYaw), 0f, MathF.Cos(walker.FacingYaw)) * BodyReachMeters : Vector3.Zero;
         ZoneRegions.Line? line = null;
         ZoneDoors.Placed? touched = null;
         for (int i = 1; i <= steps && line == null && touched == null; i++)
         {
             Vector3 at = from.Lerp(to, (float)i / steps);
             // One in the canals of Freeport lies flat on the bottom, so the feet count too.
-            line = regions?.LineAt(at + Vector3.Up * .8f) ?? regions?.LineAt(at);
+            // So does the front of the body: some portals stand on a sill that only a good jump reaches.
+            line = regions?.LineAt(at + Vector3.Up * .8f) ?? regions?.LineAt(at) ?? regions?.LineAt(at + ahead + Vector3.Up * .8f);
             if (line?.Exit == null) touched = Doors?.Touched(at);
         }
         if (line == null && touched == null) { _lineArmed = true; return; }

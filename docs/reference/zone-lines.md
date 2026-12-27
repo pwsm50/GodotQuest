@@ -8,6 +8,7 @@ Every way out of a zone uses EverQuest's own places. The full tables, up to and 
 - Each volume either names its destination or has a number that `ZoneLines.json` looks up.
 - A line can keep one of your coordinates. Along a wide border you arrive at the point where you crossed.
 - You face the way EverQuest says, or keep facing the way you were going.
+- The front of your body counts too, so a jump against a portal on a high sill is enough. The one to the Plane of Fear stands on such a sill.
 - After arriving, lines do nothing until you have stood clear of all of them. This keeps you from being sent straight back.
 - Some lines stay in the same zone, such as the teleporters in Erudin, Felwithe and Paineel.
 - The first visit to a zone prepares it, which takes a moment. You can keep moving meanwhile.

@@ -113,20 +113,30 @@ internal static class ZoneWalkChecks
             back[start] = (from, start, 0f);
             queue.Enqueue(start, 0f);
             var done = new HashSet<(int, int, int)>();
+            List<Vector3> Way((int, int, int) last, Vector3 end, Vector3 on)
+            {
+                var way = new List<Vector3> { end + on * 3f, end };
+                for (var k = last; ; k = back[k].From) { way.Add(back[k].At); if (k == back[k].From) break; }
+                way.Reverse();
+                return way;
+            }
             while (queue.TryDequeue(out var key, out _))
             {
                 if (!done.Add(key) || done.Count > limit) { if (done.Count > limit) { tooFar = true; Note($"gave up after {limit}, closest {done.Where(back.ContainsKey).Min(k => Left(back[k].At)):0.0} m at {back[done.MinBy(k => Left(back[k].At))].At:0.0}"); return null; } continue; }
                 var (p, _, cost) = back[key];
+                // Pressed against a sill, on foot or in a jump, as the game looks ahead.
+                for (int k = 0; k < 8; k++)
+                {
+                    var on = new Vector3(MathF.Cos(k * MathF.Tau / 8), 0, MathF.Sin(k * MathF.Tau / 8));
+                    if (Is(p + on * .45f + Vector3.Up * .9f, t) || Is(p + on * .45f + Vector3.Up * 1.8f, t)) return Way(key, p, on);
+                }
                 foreach (var (q, extra) in Steps(p, t, mask).ToList())
                 {
-                    bool here = Is(q + (q - p) with { Y = 0 } * 1.6f + Vector3.Up * .9f, t);
+                    bool here = false;
                     for (float s = .25f; s <= 1f && !here; s += .25f) here = In(p.Lerp(q, s), t);
                     if (here)
                     {
-                        var way = new List<Vector3> { q + ((q - p) with { Y = 0 }).Normalized() * 3f, q };
-                        for (var k = key; ; k = back[k].From) { way.Add(back[k].At); if (k == back[k].From) break; }
-                        way.Reverse();
-                        return way;
+                        return Way(key, q, ((q - p) with { Y = 0 }).Normalized());
                     }
                     if (LineOf(q) is { } line && Leads(line)) { other ??= line; continue; }
                     var next = Key(q);
@@ -228,7 +238,9 @@ internal static class ZoneWalkChecks
             foreach (var (from, exit) in landings.Where(l => l.From == t.To && t.To != zone))
             {
                 // A kept coordinate is the traveller's own: the middle of this line.
-                Vector3 mine = regions.ToServer(t.Inside.MinBy(v => v.Y + v.DistanceTo((t.Low + t.High) / 2) * .01f));
+                Vector3 middle = (t.Low + t.High) / 2;
+                Vector3 mine = regions.ToServer(t.Inside.OrderBy(v => v.DistanceTo(middle)).Where((_, i) => i % Math.Max(1, t.Inside.Count / 400) == 0)
+                    .Select(v => Ray(v + Vector3.Up, v + Vector3.Down * 3f, Solid) is { } under && In(under.At + Vector3.Up * .02f, t) ? under.At : (Vector3?)null).FirstOrDefault(v => v != null) ?? middle);
                 var place = exit.From(mine.X, mine.Y, mine.Z, 0);
                 Vector3 at = mapper.ToWorld(place.X, place.Y, place.Z);
                 if (at.DistanceTo(at.Clamp(t.Low, t.High)) < 160f) starts.Add(($"the arrival from {from}", at, true));
@@ -252,7 +264,7 @@ internal static class ZoneWalkChecks
                 Vector3 on = hit.At + Vector3.Up * .05f;
                 if (LineOf(on) == null && Ray(on + Vector3.Up * .3f, on + Vector3.Up * 1.6f, Solid) == null) around.Add((off, on));
             }
-            starts.AddRange(around.OrderBy(s => s.Far).Take(16).Concat(above.Take(8)).Select(s => ($"{s.Far:0} m away", s.At, false)));
+            starts.AddRange(around.OrderBy(s => s.Far).Where((_, i) => i < 6 || i % Math.Max(1, around.Count / 14) == 0).Take(20).Concat(above.Take(8)).Select(s => ($"{s.Far:0} m away", s.At, false)));
 
             // Under a floating zone: nothing to stand on, so fall into it.
             if (starts.Count == 0 || t.High.X - t.Low.X > 1000f && t.High.Z - t.Low.Z > 1000f) starts.Insert(0, ("a fall", new Vector3((t.Low.X + t.High.X) / 2, t.High.Y + 6f, (t.Low.Z + t.High.Z) / 2), false));
@@ -289,7 +301,7 @@ internal static class ZoneWalkChecks
                     why = $"{result} (from {name}, {way.Count} steps)";
                     if (again == 0 && Path(at, t, Solid, lands ? 25000 : pass == 0 ? 5000 : 40000, out _) is not { } retry) break;
                 }
-                if (how != null || ++walks >= 6) break;
+                if (how != null || ++walks >= 14) break;
             }
             if (instead?.Exit is { } same && same.To == t.To) { GD.Print($"ZONEWALK ok: {what} is behind line {instead.Number}, which leads there too"); continue; }
             if (how != null && back != null && !how.StartsWith("the arrival from " + t.To)) { bad++; GD.Print($"ZONEWALK FAILED: {what}: {back}, only from {how} at {origin:0.0}"); continue; }
