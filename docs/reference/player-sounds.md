@@ -1,0 +1,7 @@
+# Casting, walking and level sounds
+
+Successful spells and bard songs play local effects. Ground travel alternates footsteps and a level gain plays the local levelup cue.
+
+ClassicSounds reads snd*.pfs in Quarm first, then the manifest install and Legends. The first matching name wins. Verified all eleven cue names in Quarm. The five spell effects are assigned by school and instrument family as a design choice. There were no distinct bard instrument one-shots in the Quarm names. Songs play once at cast completion, without repeated pulses. No tracks or effects copied. No new engine events.
+
+The local movement mix uses horizontal displacement, a 3.5 m/s run threshold, 1.1 and 1.75 m step intervals and ignores jumps over 3 m per frame. Footsteps use Environment and skip swimming, falling, flight, levitation and death. These values are tuning choices.

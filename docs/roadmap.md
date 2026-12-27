@@ -134,7 +134,7 @@ Do not "fix" these.
 | Gap | State | Size | Era | Depends on |
 | --- | --- | --- | --- | --- |
 | **Zone ambience.** Wind, birds, caves, crowds. | missing | M | Now | None |
-| **Spell, song, footstep, level-up and button sounds.** | missing | M | Now | None |
+| **Button sounds.** | missing | M | Now | None |
 | **Day and night you can see.** The clock runs and changes some spawns, but every zone has the same fixed daylight. | in progress | M | Now | None |
 | **A mood for each zone: sky, fog and light.** Paul's examples: the Plane of Fear has a red sky and always feels like night, Greater Faydark is always darker, and Unrest is always night. Dungeons are as bright as fields today. | in progress | L | Now | Zone light data |
 | **Light sources and night vision.** They only matter once it can be dark. | missing | M | Now | Night and dungeon light |
@@ -198,7 +198,7 @@ Paul chose to start with online play. The rest of the order is Claude's proposal
 3. **Make classes work.** Defensive skills, growing melee abilities, pets with bodies and orders, charm, the class skills that do nothing.
 4. **Finish the combat basics.** Ranged attacks, real numbers for early spells, missing spells, reagents, ranges, skill training, falling and drowning.
 5. **Play together.** Groups, chat, trading and corpse consent with real people.
-6. **Sound.** Ambience, spell and footstep sounds.
+6. **Sound.** Ambience and button sounds.
 7. **Build the economy.** Bank, item rules, weight, food, tradeskills, foraging, fishing. This also unlocks the blocked quests.
 8. **Improve creatures and travel.** Pathfinding, traps, creature spells, sailing boats.
 9. **Finish and test.** Key rebinding, character deletion, everyday commands, then play every zone, raid and a sample of quests with several players and fix what breaks. Release v1.
