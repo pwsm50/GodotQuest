@@ -1,5 +1,7 @@
 # Camp Check — Godot Port (Classic Gameplay Slice)
 
+**Looking for work to pick up?** See the [to-do list](TODO.md) for known gaps and the working rules for AI assistants.
+
 Type **/** to browse commands. Use **↑/↓** to highlight and **Tab** or a click to complete. Type **/macros** to create a sequence and drag its saved name onto a hotbar. See [macro examples and controls](docs/reference/chat-and-reports.md#macros).
 
 Drag any edge or corner of an unlocked hotbar or chat panel. Hotbars snap to the five-pixel grid as you drag and fit snugly around the icons on release. Chat panels snap to the grid on release. A hotbar wraps its twelve fixed-size icons to fit the width. Drag vertically to choose a row count. Right-click the bar background to change icon size.
