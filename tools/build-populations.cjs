@@ -70,6 +70,7 @@ for (const zone of fs.readdirSync(ZONES)) {
         const row = { n: t.name, m: model, k: kindOf(zone, t, t.name), lv: t.level, sz: num(t.size || 6), hp: t.hp, d: [n.mindmg, n.maxdmg, n.attack_delay], w: num(n.walkspeed ?? 0.4), r: n.aggroradius || 70 };
         if (t.maxLevel > t.level) row.lx = t.maxLevel;
         if (n.texture > 0 && n.texture < 100) row.t = n.texture;
+        if (n.helmtexture > 0 && n.helmtexture < 100) row.h = n.helmtexture;
         if (faction) row.f = faction;
         if (RULES.runners[zone]?.includes(t.name)) row.w = num(n.runspeed);
         if (RULES.respawn[zone]?.[t.name]) row.rt = RULES.respawn[zone][t.name];

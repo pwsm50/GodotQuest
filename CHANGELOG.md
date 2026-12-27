@@ -1,5 +1,9 @@
 # Camp Check changelog
 
+## Unreleased — Giants get their own heads, shields turn around, torches burn
+
+Fire, hill, sand and ice giants no longer have a cyclops head. Every creature now wears the head that EverQuest lists for it, which also corrects polar bears, spirocs, Lady Vox, some golems and several town guards. Shields stand upright with their painted side out. Held torches burn with the volumetric fire, in either hand and on the character sheet.
+
 ## Unreleased — Gear looks as it does in EverQuest
 
 Armor, robes, helmets, weapons and shields now use the material, color and model from EverQuest's item data, on all twelve races and both genders. Robes and helmets have their real shapes. Items without a color are no longer gray, and monks get their own armor. The off hand is drawn too, on the player and on the character sheet. Torches, lutes, drums and shovels are held the right way. 14 items have no match and are listed in [equipment looks](docs/reference/equipment-looks.md).

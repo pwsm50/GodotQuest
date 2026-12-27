@@ -21,6 +21,8 @@ internal sealed class CreatureType
     public float Pace { get; init; }
     public float AggroMeters { get; init; }
     public int Texture { get; init; }
+    /// <summary>EverQuest's helmtexture: which head the model wears.</summary>
+    public int Head { get; init; }
     public int Faction { get; init; }
     /// <summary>A timer of its own that replaces the point's when it dies, in seconds. Zero for none.</summary>
     public float RespawnSeconds { get; init; }
@@ -229,7 +231,7 @@ internal sealed class ZonePopulation
                 Kind = Enum.Parse<NpcKind>(t.GetProperty("k").GetString()!), Level = level, MaxLevel = I(t, "lx", level),
                 Size = F(t, "sz", 6), Hp = Math.Max(1, I(t, "hp", 10)), DamageMin = hit[0].GetInt32(), DamageMax = hit[1].GetInt32(),
                 AttackDelay = hit[2].GetInt32() * .1f, Pace = F(t, "w") * MetersPerSpeed, AggroMeters = F(t, "r") * MetersPerUnit,
-                Texture = I(t, "t"), Faction = I(t, "f"), Limit = I(t, "lim"), RespawnSeconds = F(t, "rt"),
+                Texture = I(t, "t"), Head = I(t, "h"), Faction = I(t, "f"), Limit = I(t, "lim"), RespawnSeconds = F(t, "rt"),
                 Raid = t.TryGetProperty("raid", out _), Swims = t.TryGetProperty("swim", out _), Flies = t.TryGetProperty("fly", out _),
             };
         }

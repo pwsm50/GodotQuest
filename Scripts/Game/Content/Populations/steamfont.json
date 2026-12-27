@@ -1,6 +1,6 @@
 {"zone":"steamfont","source":"TAKP alkabor_2026-11-18, reconstruction, not launch data",
 "types":{
-"56005":{"n":"Driver Bryggin","m":"gnm","k":"Mob","lv":12,"sz":3,"hp":350,"d":[2,26,30],"w":0.5,"r":60,"t":3,"f":1594},
+"56005":{"n":"Driver Bryggin","m":"gnm","k":"Mob","lv":12,"sz":3,"hp":350,"d":[2,26,30],"w":0.5,"r":60,"t":3,"h":2,"f":1594},
 "56006":{"n":"Meldrath The Malignant","m":"gnm","k":"Mob","lv":35,"sz":3,"hp":1675,"d":[14,74,30],"w":0.5,"r":60,"t":2,"f":53},
 "56007":{"n":"a large rat","m":"rat","k":"Mob","lv":1,"sz":7,"hp":16,"d":[1,4,30],"w":0.5,"r":30,"f":1538},
 "56008":{"n":"a lesser ebon drake","m":"drk","k":"Mob","lv":8,"sz":7,"hp":190,"d":[1,18,30],"w":0.5,"r":60,"lx":10,"f":1503},

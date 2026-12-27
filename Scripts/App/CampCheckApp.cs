@@ -4,6 +4,7 @@ using CampCheck.Diagnostics;
 using CampCheck.Game.Characters;
 using CampCheck.Game.Content;
 using CampCheck.Shared;
+using CampCheck.Player;
 using CampCheck.UI;
 using CampCheck.World;
 using Godot;
@@ -315,6 +316,23 @@ public abstract partial class CampCheckApp : Node3D
                         if (DisplayServer.GetName() == "headless") continue;
                         dressed.Sheet.Open();
                         await CaptureAsync("look-game-" + gear);
+                        dressed.Sheet.Close();
+                    }
+                    // A torch burns upright in either hand.
+                    foreach (var slot in new[] { CampCheck.Game.Items.EquipSlot.OffHand, CampCheck.Game.Items.EquipSlot.MainHand })
+                    {
+                        EquipmentLookChecks.Dress(dressed.Character, 3);
+                        var worn = (Dictionary<CampCheck.Game.Items.EquipSlot, string>)dressed.Character.EquippedItemIds;
+                        worn[slot] = CampCheck.Game.Items.ItemDatabase.All.First(i => i.WeaponVisual?.EqModelCode == EqWeaponModels.Torch).Id;
+                        dressed.Equipment.Refresh(dressed.Character);
+                        if (DisplayServer.GetName() != "headless") await CaptureAsync("look-game-torch-" + slot);
+                        else for (int frame = 0; frame < 3; frame++) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+                        int lit = NearMobTemplate.FindAll<HeldFlame>(this).Count(f => f.IsInsideTree() && f.GlobalBasis.Y.Normalized().Dot(Vector3.Up) > .999f);
+                        GD.Print($"LOOK torch {slot}: {lit} upright flames of {string.Join(" ", NearMobTemplate.FindAll<HeldFlame>(this).Select(f => $"{f.GlobalBasis.Y.Normalized().Dot(Vector3.Up):0.0000}"))}");
+                        shown &= lit > 0;
+                        if (DisplayServer.GetName() == "headless") continue;
+                        dressed.Sheet.Open();
+                        await CaptureAsync("look-game-torch-sheet-" + slot);
                         dressed.Sheet.Close();
                     }
                     GetTree().Quit(shown ? 0 : 1);

@@ -21,7 +21,7 @@
 "66053":{"n":"a froglok zol knight","m":"fmt.frog","k":"Mob","lv":36,"sz":6,"hp":2454,"d":[4,76,30],"w":0.5,"r":35,"lx":40,"f":601},
 "66059":{"n":"a froglok vis knight","m":"fmt.frog","k":"Mob","lv":30,"sz":6,"hp":1194,"d":[3,64,30],"w":0.5,"r":35,"lx":33,"f":601},
 "66060":{"n":"a froglok wan knight","m":"fmt.frog","k":"Mob","lv":33,"sz":6,"hp":1635,"d":[3,70,30],"w":0.5,"r":35,"lx":37,"f":601},
-"66062":{"n":"a basilisk","m":"all","k":"Mob","lv":28,"sz":12,"hp":1110,"d":[3,60,30],"w":0.5,"r":55,"lx":32,"t":1,"f":79},
+"66062":{"n":"a basilisk","m":"all","k":"Mob","lv":28,"sz":12,"hp":1110,"d":[3,60,30],"w":0.5,"r":55,"lx":32,"t":1,"h":1,"f":79},
 "66064":{"n":"a yun ghoul wizard","m":"fmt.frog","k":"Mob","lv":36,"sz":6,"hp":1332,"d":[4,76,30],"w":0.5,"r":35,"lx":40,"t":1,"f":618},
 "66067":{"n":"a froglok jin shaman","m":"fmt.frog","k":"Mob","lv":42,"sz":6,"hp":3561,"d":[4,86,30],"w":0.5,"r":35,"lx":46,"f":601},
 "66069":{"n":"a froglok kor shaman","m":"fmt.frog","k":"Mob","lv":39,"sz":6,"hp":2490,"d":[4,82,30],"w":0.5,"r":35,"lx":43,"f":601},

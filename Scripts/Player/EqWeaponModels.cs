@@ -15,6 +15,7 @@ public static class EqWeaponModels
     public const string MainHandBone = "r_point";
     public const string OffHandBone = "l_point";
     public const string ShieldBone = "shield_point";
+    public const string Torch = "it36";
 
     /// <summary>
     /// In model space +X is forward and +Y is up. Pitch around +Z to preserve the outward lean.
@@ -108,6 +109,12 @@ public static class EqWeaponModels
         // The torch's mesh was extracted without the scale of its first bone.
         if (bones != null && bones.GetBoneCount() > 0 && bones.GetBoneRest(0).Basis.Scale.X is var boneScale && MathF.Abs(boneScale - 1) > .01f) wrapper.Scale = Vector3.One * boneScale;
         wrapper.AddChild(scene);
+        if (resolvedCode.Equals(Torch, StringComparison.OrdinalIgnoreCase))
+        {
+            float wide = MathF.Max(bounds.Size.Y, bounds.Size.Z);
+            var middle = bounds.GetCenter();
+            wrapper.AddChild(new HeldFlame { Name = "Flame", Size = new Vector2(wide * .75f, wide * 3f), Position = new Vector3(bounds.End.X - wide * .55f, middle.Y, middle.Z) });
+        }
         return wrapper;
     }
 
@@ -172,8 +179,14 @@ public static class EqWeaponModels
             };
             skeleton.AddChild(attachment);
 
-            // A shield is modeled in place on the forearm.
-            if (boneName == ShieldBone) { attachment.AddChild(item); return attachment; }
+            // A shield is modeled in place on the forearm. The extractor mirrored it like every model without bones, so it
+            // has to be turned around to stand upright with its painted side out.
+            if (boneName == ShieldBone)
+            {
+                if (!NearMobTemplate.FindAll<Skeleton3D>(item).Any()) item.Basis = new Basis(Vector3.Up, MathF.PI) * item.Basis;
+                attachment.AddChild(item);
+                return attachment;
+            }
             var bladeDirection = item.HasMeta("eq_blade_dir") ? (Vector3)item.GetMeta("eq_blade_dir") : Vector3.Up;
             var align = BladeAlignment(bladeDirection, boneName == OffHandBone ? DesiredBladeDirection * new Vector3(1, 1, -1) : DesiredBladeDirection);
             item.Basis = EqWeaponGrip.LocalBasis(characterRoot, skeleton, idx, align) * item.Basis;
