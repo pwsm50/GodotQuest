@@ -107,8 +107,8 @@ No arguments needed. `run.cmd` checks .NET 10, finds your Godot 4.8 .NET `.exe` 
 | Command | What it does |
 | --- | --- |
 | `.\play.cmd` | Get the latest `main` from GitHub, then play the game |
-| `.\server.cmd` | Get the latest `main` from GitHub, then run a server for online play. See [online play](docs/reference/online.md) |
-| `.\server-files.cmd` | Gather the zone files that a server on another computer needs. See [online play](docs/reference/online.md#give-the-server-the-zones) |
+| `.\server.cmd` | Get the latest `main` from GitHub, then run a server for online play. See [host a server and play together](docs/hosting.md) |
+| `.\server-files.cmd` | Gather the zone files that a server on another computer needs. See [online play](docs/hosting.md#give-the-server-its-zones) |
 | `.\run.cmd` | Benchmark (the gate): 3440×1440, 500 mobs, vsync off, shadows on, 20 s sample, then summary |
 | `.\run.cmd game` | Play the game (character select or creation → world; see Controls below) |
 | `.\run.cmd visual` | Open Godot, capture the title and creation screens, load a Wood Elf Bard, capture gameplay, settings, two gear sets and a skeleton attack when present, then exit. Review the PNGs in `BenchmarkResults/visual/`. This skips character submission and does not compare images automatically. |
