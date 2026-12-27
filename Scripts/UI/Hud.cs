@@ -44,6 +44,7 @@ public partial class Hud : CanvasLayer
     private PlayerFrame _target = null!, _targetOfTarget = null!;
     private ExtendedTargets _extended = null!;
     private EffectStrip _buffs = null!, _debuffs = null!;
+    private SongRow _songs = null!;
     private CharacterState? _character;
     private string? _assets;
     public event Action<string>? ExtendedTargetSelected;
@@ -251,6 +252,10 @@ public partial class Hud : CanvasLayer
         UiKit.Place(_extended,Control.LayoutPreset.CenterRight,-348,-24,-28,20);
         _buffs=Folio.At(_root,new EffectStrip(false),28,152,48,48);
         _debuffs=Folio.At(_root,new EffectStrip(true),28,210,48,48);
+        _songs=new SongRow();
+        _root.AddChild(_songs);
+        // Just above the cast bar.
+        UiKit.Place(_songs,Control.LayoutPreset.CenterBottom,-SongRow.MinWidth/2,-170-SongRow.RowHeight,SongRow.MinWidth/2,-170);
     }
 
     private void BuildWorldMapOverlay()
@@ -303,6 +308,7 @@ public partial class Hud : CanvasLayer
             list.Add(("hud_extended","Extended Targets",_extended));
             list.Add(("hud_buffs","Buffs",_buffs));
             list.Add(("hud_debuffs","Debuffs",_debuffs));
+            list.Add(("hud_songs","Bard Songs",_songs));
         }
         return list;
     }
@@ -315,6 +321,7 @@ public partial class Hud : CanvasLayer
         FloatingPanel.AttachHud(_extended,"extended",.88f);
         FloatingPanel.AttachHud(_buffs,"buffs",.88f);
         FloatingPanel.AttachHud(_debuffs,"debuffs",.88f);
+        FloatingPanel.AttachHud(_songs,"songs",1f);
         FloatingPanel.AttachHud(_minimapPanel,"minimap",.76f);
         FloatingPanel.AttachHud(_perfPanel,"fps",.87f);
     }
@@ -380,6 +387,12 @@ public partial class Hud : CanvasLayer
         if (_benchmarkMode || _character==null) return;
         _buffs.Sync(_character.ActiveEffects);
         _debuffs.Sync(_character.ActiveEffects);
+    }
+
+    internal SongRow Songs => _songs;
+    internal void UpdateSongs(IReadOnlyList<SongStatus> songs)
+    {
+        if (!_benchmarkMode) _songs.Sync(songs);
     }
 
     public static string FormatCoins(int copper) => CampCheck.Game.Items.Currency.Format(copper);

@@ -1,5 +1,11 @@
 # Camp Check changelog
 
+## Unreleased — Bard song row
+
+A row above the cast bar shows the bard's songs in playing order, apart from the buff and debuff strips. Each icon has its place in the order, the seconds left and a bar underneath. The song being sung is outlined and named on top. Red means six seconds or less. While Melody runs the row follows its slots. By hand, a song keeps its place from the first time it is sung until it fades. Songs on enemies count too, and drop out when the enemy dies. The row moves and resizes like the buff strips and hides when nothing is playing.
+
+The full self-test (91 checks, on the small test zone) and CAMP_CHECK_MELODY_ONLY passed, the latter also on screen.
+
 ## Unreleased — Bard Melody slots
 
 Bards have five Melody slots above the inventory in the character sheet. Clicking one opens the spell book on songs, and clicking a learned song fills the slot. Right-click clears it. Play, the Melody ability and /melody start or stop the rotation, which sings the filled slots in order. A song sung by hand ends it. The slots are saved with the character.
