@@ -42,6 +42,8 @@ public partial class PlayerController : CharacterBody3D
     /// </summary>
     public const float ModelFacingOffsetYaw = -MathF.PI * 0.5f;
 
+    /// <summary>The pace of the swimming clip where it also has to serve for treading water.</summary>
+    internal const float SwimIdleRate = .6f;
     public const float TurnAnimationSeconds = 0.22f;
     public const float TurnRateRadiansPerSecond = 2.8f;
     /// <summary>Base multiplier for walk/run clip playback; the options slider changes it at runtime.</summary>
@@ -138,7 +140,26 @@ public partial class PlayerController : CharacterBody3D
     }
 
     public override void _Process(double delta)
-        => _modelRoot.Position = VisualPosition - GlobalPosition + Vector3.Up * _modelLift;
+    {
+        bool swims = _baseState is AvatarAnimState.Swim or AvatarAnimState.SwimIdle;
+        _tilt.Step(swims ? _swimShape : null, _swum, _atSurface, _onBed, (float)delta);
+        Aim();
+        _modelRoot.Position = VisualPosition - GlobalPosition + Vector3.Up * _modelLift
+            + _tilt.Shift(_swimShape, _modelLift, _modelScale).Rotated(Vector3.Up, FacingYaw + ModelFacingOffsetYaw);
+    }
+
+    private readonly SwimTilt _tilt = new();
+    private SwimShape _swimShape = null!;
+    /// <summary>The way they swim, without sinking after a fall.</summary>
+    private Vector3 _swum;
+    private bool _atSurface, _onBed, _plunging;
+    /// <summary>From the end of a swim until the feet reach the bottom, which is no jump.</summary>
+    private bool _touchingDown;
+    /// <summary>How far the body is tipped in the water, in radians with the nose up.</summary>
+    internal float SwimPitch => _tilt.Pitch;
+    internal float TreadPitch => _swimShape.RestPitch;
+
+    private void Aim() => _modelRoot.Rotation = new Vector3(0f, FacingYaw + ModelFacingOffsetYaw, _tilt.Pitch);
     public bool HasMoveClip => _walkClip != null || _runClip != null;
     public AvatarAnimState CurrentState => _currentState;
     public string CurrentClip => Shot?.Clip ?? _currentClip ?? "";
@@ -205,10 +226,9 @@ public partial class PlayerController : CharacterBody3D
     {
         get
         {
-            Basis basis = IsInsideTree() ? _modelRoot.GlobalTransform.Basis : _modelRoot.Transform.Basis;
-            Vector3 forward = basis.X;
-            forward.Y = 0f;
-            return forward.LengthSquared() > 1e-8f ? forward.Normalized() : Vector3.Zero;
+            // Level, also while the body is tipped in the water.
+            float yaw = (IsInsideTree() ? GlobalRotation.Y : Rotation.Y) + FacingYaw;
+            return new Vector3(MathF.Sin(yaw), 0f, MathF.Cos(yaw));
         }
     }
 
@@ -249,7 +269,7 @@ public partial class PlayerController : CharacterBody3D
         AddChild(_modelRoot);
 
         FacingYaw = facingYaw;
-        _modelRoot.Rotation = new Vector3(0f, FacingYaw + ModelFacingOffsetYaw, 0f);
+        Aim();
         Position = spawn;
         _lastSafe = spawn;
         BuildAvatar(template);
@@ -264,9 +284,11 @@ public partial class PlayerController : CharacterBody3D
             _modelHeight = (template.IdleBounds ?? template.RestBounds).Size.Y;
         });
         ApplyRaceSize();
+        _swimShape = SwimShape.Of(template);
         Node avatar = template.Copy();
         _modelRoot.AddChild(avatar);
         CollectClips(avatar);
+        if (_swimShape.TreadsLying && _clips.TryGetValue(AvatarAnimState.Swim, out string? stroke)) _clips[AvatarAnimState.SwimIdle] = stroke;
         PlayClip(_idleClip, 1f, force: true);
         _baseState = _currentState = AvatarAnimState.Idle;
     }
@@ -480,7 +502,7 @@ public partial class PlayerController : CharacterBody3D
                 // stays where it is and only the character turns.
                 if (!_camera.Orbiting && _camera.IsFollowingPlayer)
                     _camera.AddYaw(deltaYaw);
-                _modelRoot.Rotation = new Vector3(0f, FacingYaw + ModelFacingOffsetYaw, 0f);
+                Aim();
             }
             // FacingYaw uses the +Z convention (forward = sin/cos); right = forward x up = (-cos, 0, sin).
             Vector3 facingForward = new(MathF.Sin(FacingYaw), 0f, MathF.Cos(FacingYaw));
@@ -535,6 +557,7 @@ public partial class PlayerController : CharacterBody3D
             float rise = _dead ? -.6f : ((jumpHeld ? 1 : 0) - (walk ? 1 : 0)) * speed;
             // The swimming pose fills the upper part of the standing height, so this leaves only the head out.
             if (rise > 0f && !Submerged(.55f, rise * dt)) rise = 0f;
+            _plunging = Velocity.Y < -speed;
             // The water takes a moment to stop a fall.
             float sink = Velocity.Y < -speed ? Mathf.MoveToward(MathF.Max(Velocity.Y, -MathF.Max(PlungeSpeed, speed)), rise, (lava ? 60f : 34f) * dt) : rise;
             Velocity = new Vector3(horizontalBefore.X, sink, horizontalBefore.Z);
@@ -609,7 +632,7 @@ public partial class PlayerController : CharacterBody3D
             float actualYaw = Mathf.Atan2(actualDelta.X, actualDelta.Z);
             FacingYaw = Mathf.LerpAngle(FacingYaw, actualYaw, 1f - MathF.Exp(-22f * dt));
         }
-        _modelRoot.Rotation = new Vector3(0f, FacingYaw + ModelFacingOffsetYaw, 0f);
+        Aim();
 
         // Track the airborne apex so short jumps never switch to the Fall animation.
         if (IsGrounded || _swimming || Phasing)
@@ -646,7 +669,18 @@ public partial class PlayerController : CharacterBody3D
         // Animate at the distance covered along the hill, excluding vertical stair snaps.
         float strideSpeed = runningOnGround && IsOnFloor()
             ? Math.Min(actualDelta.Length() / dt, horizontalBefore.Length()) : planarSpeed;
-        UpdateAnimation(_swimming ? Velocity.Length() : strideSpeed, IsGrounded || _swimming || Phasing || IsLevitating, dt);
+        if (_swimming) _touchingDown = true;
+        else if (IsGrounded || jumpPressed || Flying || IsLevitating || Velocity.Y > .1f) _touchingDown = false;
+        if (!_swimming && _touchingDown) _swum = new Vector3(actualDelta.X, 0f, actualDelta.Z) / dt;
+        if (_swimming)
+        {
+            _swum = actualDelta / dt;
+            // Falling in is no dive.
+            if (_plunging) _swum.Y = 0f;
+            _atSurface = !Submerged(.65f);
+            _onBed = IsOnFloor();
+        }
+        UpdateAnimation(_swimming ? _swum.Length() : strideSpeed, IsGrounded || _swimming || Phasing || IsLevitating, dt);
         UpdateInstrument();
 
         // A long drop from a platform can still have valid terrain below it.
@@ -777,13 +811,14 @@ public partial class PlayerController : CharacterBody3D
         if (_oneShotState.HasValue && Shot == null) return _oneShotState.Value;
         if (_forcedState.HasValue) return _forcedState.Value;
         if (_sitting) return AvatarAnimState.Sit;
-        if (_swimming) return AvatarAnimState.Swim;
+        if (_swimming) return planarSpeed < SwimTilt.StillSpeed ? AvatarAnimState.SwimIdle : AvatarAnimState.Swim;
 
         if (!grounded)
         {
             float drop = _apexY - GlobalPosition.Y;
             if (drop > FallAnimationDropMeters && Velocity.Y < -0.5f && _clips.ContainsKey(AvatarAnimState.Fall))
                 return AvatarAnimState.Fall;
+            if (_touchingDown) return planarSpeed < SwimTilt.StillSpeed ? AvatarAnimState.SwimIdle : AvatarAnimState.Swim;
             if (_clips.ContainsKey(AvatarAnimState.Jump)) return AvatarAnimState.Jump;
             if (Velocity.Y < -1.5f && drop > FallAnimationDropMeters && _clips.ContainsKey(AvatarAnimState.Fall)) return AvatarAnimState.Fall;
             return AvatarAnimState.Idle;
@@ -807,6 +842,7 @@ public partial class PlayerController : CharacterBody3D
             if (_lastPlanarSpeed > 0.6f && !string.IsNullOrEmpty(_jumpAcrossClip)) return _jumpAcrossClip;
             if (!string.IsNullOrEmpty(_jumpInPlaceClip)) return _jumpInPlaceClip;
         }
+        if (state == AvatarAnimState.SwimIdle && _swimShape.TreadsLying) speedScale = SwimIdleRate;
         if (_clips.TryGetValue(state, out string? clip)) return clip;
         switch (state)
         {
@@ -822,6 +858,9 @@ public partial class PlayerController : CharacterBody3D
                 break;
             case AvatarAnimState.Swim:
                 if (_clips.TryGetValue(AvatarAnimState.Walk, out clip)) return clip;
+                break;
+            case AvatarAnimState.SwimIdle:
+                if (_clips.TryGetValue(AvatarAnimState.Swim, out clip)) { speedScale = SwimIdleRate; return clip; }
                 break;
             case AvatarAnimState.Turning:
             case AvatarAnimState.Sit:
@@ -894,11 +933,13 @@ public partial class PlayerController : CharacterBody3D
         if (to is AvatarAnimState.Fall) return .25f;
         // Landing swings the arms a long way, so it needs longer than other steps.
         if (from is AvatarAnimState.Jump or AvatarAnimState.Fall) return .25f;
+        if (Swims(from) || Swims(to)) return .3f;
         if (Posture(from) || Posture(to)) return .22f;
         return to is AvatarAnimState.Idle or AvatarAnimState.Cast ? .16f : .12f;
 
         static bool Posture(AvatarAnimState state)
-            => state is AvatarAnimState.Sit or AvatarAnimState.Kneel or AvatarAnimState.Crouch or AvatarAnimState.Swim;
+            => state is AvatarAnimState.Sit or AvatarAnimState.Kneel or AvatarAnimState.Crouch;
+        static bool Swims(AvatarAnimState state) => state is AvatarAnimState.Swim or AvatarAnimState.SwimIdle;
     }
 
     /// <summary>Play a song's clip over the current movement, or fade it out with null.</summary>
@@ -1051,14 +1092,14 @@ public partial class PlayerController : CharacterBody3D
     {
         if (_dead || !InputEnabled || MathF.Abs(deltaYaw) < 1e-6f) return;
         FacingYaw += deltaYaw;
-        _modelRoot.Rotation = new Vector3(0f, FacingYaw + ModelFacingOffsetYaw, 0f);
+        Aim();
     }
 
     /// <summary>Set the facing yaw directly (used by camera-aligned right-drag movement).</summary>
     public void SetFacingYaw(float yaw)
     {
         FacingYaw = yaw;
-        _modelRoot.Rotation = new Vector3(0f, FacingYaw + ModelFacingOffsetYaw, 0f);
+        Aim();
     }
 
     /// <summary>Turn the avatar toward a world direction and show the turn animation if standing still.</summary>
@@ -1071,7 +1112,7 @@ public partial class PlayerController : CharacterBody3D
         if (MathF.Abs(YawDelta(FacingYaw, target)) > 0.02f && !_dead)
             _turnAnimRemaining = TurnAnimationSeconds;
         FacingYaw = target;
-        _modelRoot.Rotation = new Vector3(0f, FacingYaw + ModelFacingOffsetYaw, 0f);
+        Aim();
     }
 
     /// <summary>Deterministic input for headless tests. Move is (strafe right, forward) relative to the camera.</summary>

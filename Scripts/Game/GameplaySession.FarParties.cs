@@ -1,0 +1,196 @@
+using CampCheck.Game.Characters;
+using CampCheck.Game.Combat;
+using CampCheck.Net;
+using CampCheck.UI;
+using CampCheck.World;
+
+namespace CampCheck;
+
+// Groups and raids with real people, and help between them. The server keeps who is with whom, over all zones.
+// This game shows it and asks for changes. docs/online-play.md.
+public partial class GameplaySession
+{
+    private const float VitalsSeconds = .5f;
+
+    /// <summary>Stand for the other players in the windows of the group and raid, and as friends in fights.</summary>
+    private readonly Dictionary<ushort, CharacterState> _persons = new();
+    /// <summary>Where those are who are in another zone.</summary>
+    private readonly Dictionary<CharacterState, string> _elsewhere = new();
+    private (int, int, int, int) _vitalsSent;
+    private float _vitalsIn;
+    private bool _farOffer;
+
+    internal string? WhereForTest(string name) => _elsewhere.FirstOrDefault(e => e.Key.Name == name).Value;
+
+    private void ShareParties(OnlineClient net)
+    {
+        Parties.Far = (act, member, second, number) =>
+        {
+            AskParty(act, member?.Name ?? "", second, number);
+            return false;
+        };
+        // The server decides whose loot it is, and who shares the experience.
+        Loot.Roster = null;
+        Combat.Sharers = null;
+        net.Partied += HearParty;
+        TreeExiting += () => net.Partied -= HearParty;
+        _partyUi.Whereabouts = member => _elsewhere.TryGetValue(member, out string? zone) ? ZoneNames.Of(zone) : null;
+    }
+
+    private void AskParty(PartyAct act, string name = "", string second = "", int number = 0)
+        => Online?.Tell(Msg.PartyAsk, w => { w.Write((byte)act); w.Write(name); w.Write(second); w.Write(number); });
+
+    /// <summary>The one object that stands for a player here, whatever names them.</summary>
+    private CharacterState PersonOf(ushort id, PlayerLook look)
+    {
+        if (id == Online?.Id) return Character;
+        if (_persons.TryGetValue(id, out var known) && known.Name == look.Name)
+        {
+            if (known.Level != look.Level) known.SetLevel(Math.Clamp((int)look.Level, 1, CharacterState.MaxLevel));
+            return known;
+        }
+        return _persons[id] = StandIn(look);
+    }
+
+    private Peer? PeerOf(CharacterState person)
+    {
+        foreach (var (id, peer) in _peers) if (_persons.GetValueOrDefault(id) == person) return peer;
+        return null;
+    }
+
+    private CharacterState? PersonAt(Game.Content.SpawnedNpc? actor)
+    {
+        if (actor == null) return null;
+        foreach (var (id, peer) in _peers) if (peer.Actor == actor) return PersonOf(id, peer.Look);
+        return null;
+    }
+
+    private CombatEngine FriendOf(ushort id, Peer peer)
+    {
+        if (peer.Engine is { } known) return known;
+        var engine = peer.Engine = new CombatEngine(PersonOf(id, peer.Look), Combat);
+        engine.SetPlayerPosition(peer.Actor.WorldX, peer.Actor.WorldY, peer.Actor.WorldZ);
+        engine.Aid = new FarAid(this, id);
+        return engine;
+    }
+
+    private void HearParty(Msg kind, BinaryReader r)
+    {
+        if (!IsInstanceValid(Chat)) return;
+        switch (kind)
+        {
+            case Msg.Party: ReceiveParty(r); break;
+            case Msg.PartyVitals:
+                ushort whose = r.ReadUInt16();
+                int hp = r.ReadInt32(), maxHp = r.ReadInt32(), mana = r.ReadInt32(), maxMana = r.ReadInt32();
+                if (_persons.TryGetValue(whose, out var person)) person.Mirror(hp, maxHp, mana, maxMana);
+                break;
+            case Msg.PartyOffer:
+                string from = r.ReadString();
+                bool raid = r.ReadBoolean();
+                string detail = r.ReadString();
+                if (from == "")
+                {
+                    if (_farOffer) Say(ChatKind.System, "That invitation is no longer open.");
+                    _farOffer = false;
+                    Invitation.Hide();
+                    break;
+                }
+                _farOffer = true;
+                Invitation.Ask(from, raid, detail);
+                break;
+            case Msg.Aid: ReceiveAid(r); break;
+        }
+    }
+
+    private bool AnswerFar(bool join)
+    {
+        if (!_farOffer) return false;
+        _farOffer = false;
+        Invitation.Hide();
+        Online?.Tell(Msg.PartyAnswer, w => w.Write(join));
+        return true;
+    }
+
+    private void ReceiveParty(BinaryReader r)
+    {
+        _elsewhere.Clear();
+        List<CharacterState> People()
+        {
+            var all = new List<CharacterState>();
+            for (int n = r.ReadByte(); n > 0; n--)
+            {
+                ushort id = r.ReadUInt16();
+                var person = PersonOf(id, PlayerLook.Read(r));
+                string zone = r.ReadString();
+                if (zone != _world.ZoneCode && person != Character) _elsewhere[person] = zone;
+                all.Add(person);
+            }
+            return all;
+        }
+        bool raid = r.ReadBoolean();
+        var own = People();
+        if (!raid) Parties.Mirror(own, null, [], null, RaidLoot.Free, 100);
+        else
+        {
+            var groups = Enumerable.Range(0, 4).Select(_ => People()).ToList();
+            var loose = People();
+            ushort leader = r.ReadUInt16();
+            Parties.Mirror(own, groups, loose, leader == Online?.Id ? Character : _persons.GetValueOrDefault(leader), (RaidLoot)r.ReadByte(), r.ReadInt32());
+        }
+        // The newcomers do not know how the player is.
+        _vitalsSent = default;
+    }
+
+    private void TickFarParties(float dt)
+    {
+        foreach (var (id, peer) in _peers)
+        {
+            var person = PersonOf(id, peer.Look);
+            // Those who are not in the group are known only by how much of their health is left.
+            if (!Parties.Allied(person)) person.Mirror(peer.Actor.CurrentHp * person.MaxHp / 100, person.MaxHp, person.Mana, person.MaxMana);
+            else if (peer.Actor.CurrentHp <= 0 && person.IsAlive) person.Mirror(0, person.MaxHp, 0, person.MaxMana);
+        }
+        if ((_vitalsIn -= dt) > 0f) return;
+        _vitalsIn = VitalsSeconds;
+        if (Parties.Own == null && !Parties.InRaid(Character)) return;
+        var now = (Character.Hp, Character.MaxHp, Character.Mana, Character.MaxMana);
+        if (now == _vitalsSent) return;
+        _vitalsSent = now;
+        Online?.Tell(Msg.PartyVitals, w => { w.Write(now.Hp); w.Write(now.MaxHp); w.Write(now.Mana); w.Write(now.MaxMana); });
+    }
+
+    // ------------------------------------------------------------------------------------------------ help
+
+    /// <summary>Sends a player's help to the game of whoever gets it.</summary>
+    private sealed class FarAid(GameplaySession game, ushort to) : IFarAid
+    {
+        private void Send(AidKind kind, AbilityDef ability, Action<BinaryWriter> body)
+            => game.Online?.Tell(Msg.Aid, w => { w.Write(to); w.Write((byte)kind); w.Write(ability.Id); body(w); });
+
+        void IFarAid.Heal(AbilityDef ability, int amount) => Send(AidKind.Heal, ability, w => w.Write(amount));
+        void IFarAid.Strengthen(AbilityDef ability, ActiveEffect effect) => Send(AidKind.Effect, ability, w => SharedZone.WriteEffect(w, effect));
+        void IFarAid.Land(AbilityDef ability, float power, bool pulse, int healing, int longer)
+            => Send(AidKind.Spell, ability, w => { w.Write(power); w.Write(pulse); w.Write(healing); w.Write(longer); });
+    }
+
+    private void ReceiveAid(BinaryReader r)
+    {
+        ushort from = r.ReadUInt16();
+        var kind = (AidKind)r.ReadByte();
+        if (AbilityDatabase.Get(r.ReadShort(100)) is not { TargetsSelfOrGroup: true } ability || !_peers.TryGetValue(from, out var peer) || !Character.IsAlive || _reviveTimer > 0f) return;
+        var friend = FriendOf(from, peer);
+        bool pulse = false;
+        switch (kind)
+        {
+            case AidKind.Heal: friend.HealFriend(Combat, ability, Math.Clamp(r.ReadInt32(), 0, 100_000)); break;
+            case AidKind.Effect: friend.StrengthenFriend(Combat, ability, SharedZone.ReadEffect(r)); break;
+            case AidKind.Spell:
+                float power = Math.Clamp(r.ReadFinite(), 0f, 10f);
+                pulse = r.ReadBoolean();
+                Combat.LandFrom(friend, ability, power, pulse, Math.Clamp(r.ReadInt32(), 0, 200), Math.Clamp(r.ReadInt32(), 0, 200));
+                break;
+        }
+        if (!pulse) ShowAlly(ability, Combat);
+    }
+}

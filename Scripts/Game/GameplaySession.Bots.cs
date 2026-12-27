@@ -150,7 +150,7 @@ public partial class GameplaySession
         var actor=new SpawnedNpc {Def=new NpcDef {Id="test_player_"+index,Name=name+" [Bot]",
             ModelCode=state.RaceDef.ModelCode(draft.Gender),HeightFeet=ClassicHeights.GetHeightFeet(race),Level=level,MaxHp=state.MaxHp,
             Outfit=state.GetEquippedItem(EquipSlot.Chest)?.ArmorVisual?.OlderLook is int look and <=3 ? look : 0},
-            CurrentHp=state.Hp};
+            CurrentHp=state.Hp,IsPlayer=true};
         Place(actor,home);
         var engine=new CombatEngine(state,Combat);
         var bot=new TestPlayer(actor,state,engine,gear,home);
@@ -206,6 +206,8 @@ public partial class GameplaySession
     {
         if(friend==Combat) Feedback.Play(spell,null,false);
         else if(_bots.FirstOrDefault(b=>b.Engine==friend) is {} bot) Feedback.Play(spell,Stand(bot),false);
+        else if(_peers.Values.FirstOrDefault(p=>p.Engine==friend) is {} peer)
+            Feedback.Play(spell,new() {DefId=peer.Actor.Id,Position=peer.Actor.WorldPosition,Yaw=peer.Actor.Yaw},false);
     }
 
     private void Announce(SpawnedNpc npc,CombatMob mob,string text)
@@ -214,7 +216,12 @@ public partial class GameplaySession
         else Nearby(npc,ChatKind.Combat,text);
     }
 
-    internal CombatEngine? EngineOf(CharacterState member)=>member==Character ? Combat : _bots.FirstOrDefault(b=>b.State==member)?.Engine;
+    internal CombatEngine? EngineOf(CharacterState member)=>member==Character ? Combat : _bots.FirstOrDefault(b=>b.State==member)?.Engine??FriendOf(member);
+    private CombatEngine? FriendOf(CharacterState person)
+    {
+        foreach(var (id,peer) in _peers) if(_persons.GetValueOrDefault(id)==person) return FriendOf(id,peer);
+        return null;
+    }
     private IEnumerable<CombatEngine> GroupOf(CharacterState member)=>Parties.Of(member)?.Members.Select(EngineOf).OfType<CombatEngine>()??[];
 
     private void BotChat(TestPlayer b)

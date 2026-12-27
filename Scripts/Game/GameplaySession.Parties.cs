@@ -1,5 +1,6 @@
 using CampCheck.Game.Characters;
 using CampCheck.Game.Content;
+using CampCheck.Net;
 using CampCheck.UI;
 using Godot;
 
@@ -35,6 +36,7 @@ public partial class GameplaySession
         _partyUi=new PartyWindows(Parties,_world.AssetsRoot,member=>{
             if(member==Character) SelectTarget(null,self:true);
             else if(_bots.FirstOrDefault(b=>b.State==member) is {} bot) SelectTarget(bot.Actor);
+            else if(PeerOf(member) is {} peer) SelectTarget(peer.Actor);
         });
         AddChild(_partyUi);
         AddChild(Invitation);
@@ -46,7 +48,7 @@ public partial class GameplaySession
             if(LootPanel is {Visible:true}) LootPanel.RefreshList();
         };
         if(_world.Hud.TargetPanel is PlayerFrame frame)
-            frame.Actions=()=>ActionsFor(TargetingSelf ? Character : _bots.FirstOrDefault(b=>b.Actor==Target)?.State);
+            frame.Actions=()=>ActionsFor(TargetingSelf ? Character : _bots.FirstOrDefault(b=>b.Actor==Target)?.State??PersonAt(Target));
         Escape.VisibilityChanged+=()=>_partyUi.Visible=!Escape.Visible;
     }
 
@@ -66,10 +68,11 @@ public partial class GameplaySession
 
     private CharacterState? Member(string name)
     {
-        if(name.Length==0) return _bots.FirstOrDefault(b=>b.Actor==Target)?.State;
+        if(name.Length==0) return _bots.FirstOrDefault(b=>b.Actor==Target)?.State??PersonAt(Target);
         if(name.Equals("self",StringComparison.OrdinalIgnoreCase)) return Character;
         return _bots.FirstOrDefault(b=>b.State.Name.Equals(name,StringComparison.OrdinalIgnoreCase) ||
-            b.Actor.Name.Equals(name,StringComparison.OrdinalIgnoreCase))?.State;
+            b.Actor.Name.Equals(name,StringComparison.OrdinalIgnoreCase))?.State??
+            _persons.Values.FirstOrDefault(p=>p.Name.Equals(name,StringComparison.OrdinalIgnoreCase));
     }
 
     private void FormBotGroup(string arg)
@@ -99,7 +102,13 @@ public partial class GameplaySession
                 else Say(ChatKind.System,"/raidloot free | leader | roundrobin | random | roll 100");
                 return;
         }
-        if(Member(arg) is not {} m) { Say(ChatKind.System,"Target a bot or specify its name. Use /bot list to see names."); return; }
+        if(Online!=null && arg.Length>0 && !arg.Equals("self",StringComparison.OrdinalIgnoreCase))
+        {
+            // They may be in any zone, so the server looks for them.
+            AskParty(cmd switch {"/invite"=>PartyAct.Invite,"/kick"=>PartyAct.Kick,"/raidinvite"=>PartyAct.RaidInvite,"/raidkick"=>PartyAct.RaidKick,_=>PartyAct.Promote},arg);
+            return;
+        }
+        if(Member(arg) is not {} m) { Say(ChatKind.System,"Target a player or give their name."); return; }
         switch(cmd)
         {
             case "/invite": Parties.Invite(Character,m); break;

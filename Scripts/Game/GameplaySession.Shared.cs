@@ -209,6 +209,7 @@ public partial class GameplaySession : IFarFights
             return;
         }
         npc.IsAlive = true;
+        npc.LootSeed = state.LootSeed;
         npc.LootIsOthers = false;
         npc.KillCredited = true;
         if (state.Side >= 0) ChangeSides(npc, state.Side);
@@ -258,9 +259,7 @@ public partial class GameplaySession : IFarFights
     {
         if (_peers.TryGetValue(id, out var peer))
         {
-            peer.Engine ??= new CombatEngine(StandIn(peer.Look), Combat);
-            peer.Engine.SetPlayerPosition(peer.Actor.WorldX, peer.Actor.WorldY, peer.Actor.WorldZ);
-            return peer.Engine;
+            return FriendOf(id, peer);
         }
         return _stranger ??= new CombatEngine(new CharacterState(_draft), Combat);
     }

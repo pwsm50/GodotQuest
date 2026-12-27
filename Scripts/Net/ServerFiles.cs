@@ -47,7 +47,8 @@ internal static class ServerFiles
             foreach (string zone in zones)
             {
                 string regions = Path.Combine("world", zone, "Zone", zone + "_regions.json");
-                if (File.Exists(Path.Combine(assets, regions))) Copy(Path.Combine(assets, regions), Path.Combine(target, "assets", regions));
+                // Zones of the later eras come from another installation and lie in a folder of its own.
+                if (EqAssetsIndex.RegionsFile(assets, zone) is { } source) Copy(source, Path.Combine(target, "assets", regions));
                 else dry.Add(zone);
             }
             long bytes = new DirectoryInfo(target).EnumerateFiles("*", SearchOption.AllDirectories).Sum(x => x.Length);

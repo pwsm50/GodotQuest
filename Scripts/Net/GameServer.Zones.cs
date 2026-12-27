@@ -52,6 +52,7 @@ internal sealed partial class GameServer
         {
             if (!IsProcessing()) { awake.Close(); return; }
             _zones[zone] = awake;
+            (awake.Allies, awake.Looter) = (AlliesOf, LooterOf);
             Log($"{ZoneName(zone)} is awake with {awake.Creatures} creatures.");
         }
         foreach (var guest in _guests.Values.Where(g => g.Playing && g.Zone == zone).ToList())
@@ -64,7 +65,7 @@ internal sealed partial class GameServer
         foreach (var guest in _guests.Values)
         {
             if (guest.Id != to || !guest.Playing) continue;
-            guest.Peer.Send(steady ? Wire.Steady : Wire.Quick, data, steady ? (int)ENetPacketPeer.FlagReliable : 0);
+            Send(guest, data, steady);
             return;
         }
     }

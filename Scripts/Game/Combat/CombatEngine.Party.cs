@@ -46,7 +46,7 @@ public sealed partial class CombatEngine
 {
     /// <summary>How far above the holder's threat someone must get before the mob turns to them.</summary>
     private const float TurnNear = 1.1f, TurnFar = 1.3f;
-    private const float KillShareMeters = 100f;
+    internal const float KillShareMeters = 100f;
 
     /// <summary>The player's engine, for a test player. Null for the player's own.</summary>
     private readonly CombatEngine? _world;
@@ -207,8 +207,16 @@ public sealed partial class CombatEngine
         return Group().Append(this).Distinct().Where(e => e._player.IsAlive && DistanceTo(e) <= SongRangeMeters).ToList();
     }
 
-    private void HealFriend(CombatEngine friend, AbilityDef ability, int amount)
+    internal void HealFriend(CombatEngine friend, AbilityDef ability, int amount)
     {
+        if (friend.Aid is { } far)
+        {
+            far.Heal(ability, amount);
+            HealedFar(friend, amount);
+            Message?.Invoke($"{ability.Name} heals {friend._player.Name}.");
+            AllyReached?.Invoke(ability, friend);
+            return;
+        }
         int healed = friend.ApplyHealing(amount);
         HealThreat(friend, healed);
         Message?.Invoke($"{ability.Name} heals {friend._player.Name} for {healed}.");
@@ -217,9 +225,10 @@ public sealed partial class CombatEngine
         AllyReached?.Invoke(ability, friend);
     }
 
-    private void StrengthenFriend(CombatEngine friend, AbilityDef ability, ActiveEffect effect)
+    internal void StrengthenFriend(CombatEngine friend, AbilityDef ability, ActiveEffect effect)
     {
-        if (!friend._player.AddEffect(effect.Clone()) && !ability.IsSong) Message?.Invoke(NoHold);
+        if (friend.Aid is { } far) far.Strengthen(ability, effect);
+        else if (!friend._player.AddEffect(effect.Clone()) && !ability.IsSong) Message?.Invoke(NoHold);
         if (friend != this && ability.HealMax <= 0f) AllyReached?.Invoke(ability, friend);
     }
 
