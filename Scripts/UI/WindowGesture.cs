@@ -13,6 +13,8 @@ internal partial class WindowGesture : Node
     private float _startScale;
     private bool _held;
     public float MinScale, MaxScale;
+    /// <summary>For a panel with a shape of its own: which way a spot on it pulls when it is resized. Zero moves it instead.</summary>
+    public Func<Vector2,Vector2>? Grip;
     public Func<bool>? Locked;
     public Func<Control,bool>? EmptySlot;
     /// <summary>A press and release without a drag, on whatever EmptySlot let the gesture take over.</summary>
@@ -28,6 +30,7 @@ internal partial class WindowGesture : Node
 
     private Vector2 Edges(Vector2 mouse)
     {
+        if (Grip!=null) return Grip(_panel.GetGlobalTransform().AffineInverse()*mouse);
         var rect=_panel.GetGlobalRect();
         float padding=SidePadding?.Invoke() ?? 0;
         rect=rect.GrowIndividual(padding,0,padding,0);
@@ -146,7 +149,7 @@ internal partial class WindowGesture : Node
             _direction = Edges(click.Position);
             if (_direction == Vector2.Zero && EmptySlot?.Invoke(hit) != true)
                 for (Node? n = hit; n != _panel; n = n.GetParent())
-                    if (n is PlayerFrame or BaseButton or LineEdit or TextEdit or Godot.Range or SpinBox or SubViewportContainer or ItemList or Tree)
+                    if (n is PlayerFrame or ContactList or BaseButton or LineEdit or TextEdit or Godot.Range or SpinBox or SubViewportContainer or ItemList or Tree)
                         return;
             viewport.GuiReleaseFocus();
             _held = true;
@@ -155,7 +158,8 @@ internal partial class WindowGesture : Node
             _pressed = Clicked != null && _direction == Vector2.Zero ? hit : null;
             _startScale = PreferredScale?.Invoke() ?? _panel.Scale.X;
             _startSize = _panel.Size * _panel.Scale;
-            _fixedCorner = _origin + _startSize * (-_direction).Max(Vector2.Zero);
+            // A pull on one side keeps the middle of the opposite side where it is.
+            _fixedCorner = _origin + _startSize * (Reflow != null ? (-_direction).Max(Vector2.Zero) : (Vector2.One - _direction) / 2);
             viewport.SetInputAsHandled();
         }
         if (!_held || input is not InputEventMouseMotion motion) return;
@@ -173,9 +177,11 @@ internal partial class WindowGesture : Node
                 viewport.SetInputAsHandled();
                 return;
             }
-            var room = new Vector2(_direction.X > 0 ? bounds.X - _fixedCorner.X : _fixedCorner.X,
-                                   _direction.Y > 0 ? bounds.Y - _fixedCorner.Y : _fixedCorner.Y) / _panel.Size;
-            var change = (delta * _direction).Dot(_panel.Size) / _panel.Size.LengthSquared();
+            static float Room(float direction, float corner, float bound)
+                => direction > 0 ? bound - corner : direction < 0 ? corner : Math.Min(corner, bound - corner) * 2;
+            var room = new Vector2(Room(_direction.X, _fixedCorner.X, bounds.X), Room(_direction.Y, _fixedCorner.Y, bounds.Y)) / _panel.Size;
+            var pulled = _panel.Size * _direction.Abs();
+            var change = (delta * _direction).Dot(pulled) / pulled.LengthSquared();
             scale = Math.Min(Math.Clamp(_startScale + change, MinScale, MaxScale), Math.Min(room.X, room.Y));
             pos = _fixedCorner - GridSize(_panel.GetParent<Control>(), _panel.Size * scale) * (Vector2.One - _direction) / 2;
         }

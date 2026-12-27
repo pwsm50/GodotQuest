@@ -34,6 +34,7 @@ public sealed class CharacterSave
         if (Draft.Class != next.Class)
         {
             Effects = [];
+            DebugSkills = null;
             EffectTimer = 0;
             Pet = null;
             Cooldowns.Clear();
@@ -82,6 +83,8 @@ public sealed class CharacterSave
     /// <summary>Charges spent of worn items. Missing in older saves.</summary>
     public Dictionary<EquipSlot,int>? GearUsed { get; set; }
     public Dictionary<string,int> Skills { get; set; } = new();
+    /// <summary>Skills set with the debug buttons, for this class only. Missing in older saves.</summary>
+    public Dictionary<string,int>? DebugSkills { get; set; }
     public Dictionary<string,string> Abilities { get; set; } = new();
     public string[] Bag { get; set; } = [];
     public Inventory? Pack {get;set;}
@@ -136,7 +139,8 @@ public sealed class CharacterSave
         Gear = new(c.EquippedItemIds);
         GearCounts = new(c.EquippedCounts);
         GearUsed = new(c.SpentCharges);
-        Skills = new(c.Skills);
+        Skills = c.OwnSkills();
+        DebugSkills = c.DebugSkills.Count > 0 ? new(c.DebugSkills) : null;
         Abilities = new(c.KnownAbilitySources);
         Factions = game.Factions.Snapshot();
         QuestRecord = game.QuestRecord;

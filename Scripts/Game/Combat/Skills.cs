@@ -305,7 +305,7 @@ public static class SkillDatabase
             case DisarmTraps:
                 return cls switch { "ROGUE" => 200, "BARD" => 100, _ => 0 };
             case Track:
-                return cls is "RANGER" or "DRUID" or "BARD" ? 200 : 0;
+                return Tracking.TrackingRules.Cap(cls, ClassicLeveling.MaxLevel);
             case FeignDeath:
                 return cls is "MONK" or "SHADOWKNIGHT" or "BARD" ? 200 : 0;
             case Taunt:
@@ -398,14 +398,28 @@ public static class SkillDatabase
         if (skillId == Backstab && level < 1) return 0;
         if (skillId == PickLock && level < 5) return 0;
         if (skillId == PickPocket && level < 5) return 0;
-        if (skillId == Track && level < 1) return 0;
+        if (skillId == Track) return Tracking.TrackingRules.Cap(cls, level);
         if (skillId == FeignDeath && cls == "SHADOWKNIGHT" && level < 24) return 0;
         int levelCapDefense = 5 * (level + 1);
         return Math.Min(defenseCap, levelCapDefense);
     }
 
-    public static int GetCap(CharacterState ch, string skillId) => GetCap(ch.Class.ToString(), ch.Level, skillId);
+    /// <summary>A skill set with the debug buttons counts as usable whatever the level.</summary>
+    public static int GetCap(CharacterState ch, string skillId)
+        => GetCap(ch.Class.ToString(), ch.Level, skillId) is var cap && ch.DebugSkills.TryGetValue(skillId, out int set) ? Math.Max(cap, set) : cap;
     public static bool IsUsable(CharacterState ch, string skillId) => GetCap(ch, skillId) > 0;
+
+    /// <summary>The highest value the class can ever reach, at any level. Zero for a skill it never learns.</summary>
+    public static int GetFinalCap(CharacterState ch, string skillId) => GetCap(ch.Class.ToString(), ClassicLeveling.MaxLevel, skillId);
+
+    /// <summary>Teaches tracking at the level it starts, at the value that level allows. True when it is new.</summary>
+    public static bool LearnTracking(CharacterState ch)
+    {
+        int cap = GetCap(ch, Track);
+        if (cap <= 0 || ch.GetSkill(Track) > 0) return false;
+        ch.SetSkill(Track, cap);
+        return true;
+    }
 
     // ------------------------------------------------------------------ skill-ups
 

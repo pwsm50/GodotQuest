@@ -815,6 +815,9 @@ public sealed partial class CombatEngine
             RollSkillUp(ability.SkillId);
     }
 
+    /// <summary>One chance to get better at something done outside of a fight.</summary>
+    internal void Practice(string skillId) => RollSkillUp(skillId);
+
     private void RollSkillUp(string skillId)
     {
         if (string.IsNullOrWhiteSpace(skillId) || SkillDatabase.GetCap(_player, skillId) <= 0) return;

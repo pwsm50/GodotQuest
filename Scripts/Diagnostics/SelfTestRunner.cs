@@ -354,8 +354,9 @@ public static class SelfTestRunner
                 $"map grid is {session.Map.Width}×{session.Map.Height}");
             Check(session.Map.Rgba.Length == session.Map.Width * session.Map.Height * 4 && session.Map.Heights.Length == session.Map.Width * session.Map.Height,
                 "map pixel and height buffers are complete");
-            Check(session.MapTexture.GetWidth() == meta.Map.Width && session.MapTexture.GetHeight() == meta.Map.Height,
-                $"map texture uploaded at {session.MapTexture.GetWidth()}×{session.MapTexture.GetHeight()}");
+            var drawnMap = await session.MapTask!;
+            Check(drawnMap.HeightTexture.GetWidth() == drawnMap.Width && drawnMap.Land.HasArea() && drawnMap.Exits.Count > 0,
+                $"zone map drawn at {drawnMap.Width}×{drawnMap.Height} with {drawnMap.Exits.Count} ways out and {drawnMap.TreeCount} trees in {drawnMap.BuildMs:0} ms");
             Check(session.TextureCount > 0 && session.TextureFallbackCount == 0,
                 $"zone/mob textures loaded from cache: {session.TextureCount}, fallbacks: {session.TextureFallbackCount}");
 
@@ -405,7 +406,7 @@ public static class SelfTestRunner
             if (opts.NearLimit > 0 && opts.NearDistance >= 10f)
                 Check(session.Mobs.NearAnimationCount == session.Mobs.NearCount, $"near AnimationPlayers still active after ticks: {session.Mobs.NearAnimationCount} / {session.Mobs.NearCount}");
 
-            Check(session.Hud.Minimap != null && session.Hud.WorldMapCanvas != null, "HUD minimap and world-map canvas exist");
+            Check(session.Hud.Minimap != null && session.Hud.WorldMap != null, "HUD minimap and world-map canvas exist");
             bool mapBefore = session.Hud.WorldMapVisible;
             session.Hud.ToggleWorldMap();
             bool mapOpen = session.Hud.WorldMapVisible;
@@ -446,9 +447,10 @@ public static class SelfTestRunner
                     $"camera follows the player ({camDistance:0.0} m from pivot, track error {trackError:0.00} m)");
 
                 session.Process(1.0 / 60.0);
-                MinimapCanvas minimap = session.Hud.Minimap!;
-                MinimapCanvas worldMap = session.Hud.WorldMapCanvas!;
-                Check(minimap.HasPlayerMarker && worldMap.HasPlayerMarker, "minimap and world map show the player marker");
+                session.Hud.ToggleWorldMap();
+                session.Process(1.0 / 60.0);
+                session.Hud.ToggleWorldMap();
+                Check(session.Hud.Minimap!.View is { HasPlayer: true, HasMap: true } && session.Hud.WorldMap.View is { HasPlayer: true, HasMap: true }, "minimap and world map show the zone and the player");
 
                 Check(PlayerController.ResolveLateral(-1, false, true) == (-1f, 0f)
                     && PlayerController.ResolveLateral(1, false, true) == (1f, 0f)

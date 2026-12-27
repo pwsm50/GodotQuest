@@ -138,12 +138,6 @@ public static class TextureFactory
         return textures;
     }
 
-    public static ImageTexture CreateMapTexture(MapFileData map)
-    {
-        var image = Image.CreateFromData(map.Width, map.Height, false, Image.Format.Rgba8, map.Rgba);
-        return ImageTexture.CreateFromImage(image);
-    }
-
     public static StandardMaterial3D CreateMaterial(MaterialMeta m, Texture2D? texture)
     {
         float fr = m.BaseColorFactor.Length > 0 ? m.BaseColorFactor[0] : 1f;

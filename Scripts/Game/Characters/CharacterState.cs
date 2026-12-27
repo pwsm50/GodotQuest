@@ -261,6 +261,35 @@ public sealed class CharacterState
     public IReadOnlyList<string> KnownAbilityIds => _knownAbilities;
     public IReadOnlyDictionary<string, string> KnownAbilitySources => _abilitySources;
     public IReadOnlyDictionary<string, int> Skills => _skills;
+    /// <summary>Skills set with the debug buttons. The character's own values wait in OwnSkills.</summary>
+    internal IReadOnlyDictionary<string, int> DebugSkills => _debugSkills;
+    private readonly Dictionary<string, int> _debugSkills = new(StringComparer.OrdinalIgnoreCase);
+    private readonly Dictionary<string, int> _ownSkills = new(StringComparer.OrdinalIgnoreCase);
+    /// <summary>The skills as they are without the debug buttons, for the save.</summary>
+    internal Dictionary<string, int> OwnSkills()
+    {
+        var own = new Dictionary<string, int>(_skills);
+        foreach (var (id, value) in _ownSkills) own[id] = value;
+        return own;
+    }
+
+    internal void SetDebugSkill(string skillId, int value)
+    {
+        _ownSkills.TryAdd(skillId, GetSkill(skillId));
+        SetSkill(skillId, value);
+        _debugSkills[skillId] = GetSkill(skillId);
+    }
+
+    /// <summary>Takes the debug values back, of one skill or of all.</summary>
+    internal void ResetDebugSkills(string? only = null)
+    {
+        foreach (string id in _ownSkills.Keys.Where(k => only == null || k.Equals(only, StringComparison.OrdinalIgnoreCase)).ToArray())
+        {
+            _skills[id] = _ownSkills[id];
+            _ownSkills.Remove(id);
+            _debugSkills.Remove(id);
+        }
+    }
     public IReadOnlyCollection<string> ActiveQuestIds => _activeQuests;
     public IReadOnlyCollection<string> CompletedQuestIds => _completedQuests;
 
@@ -331,7 +360,11 @@ public sealed class CharacterState
             else Inventory.Grant(item.Id);
         }
         _skills.Clear();
+        _ownSkills.Clear();
+        _debugSkills.Clear();
         foreach (var pair in save.Skills) _skills[pair.Key] = pair.Value;
+        if (save.DebugEnabled && save.DebugSkills != null)
+            foreach (var (id, value) in save.DebugSkills) SetDebugSkill(id, value);
         _knownAbilities.Clear();
         _abilitySources.Clear();
         foreach (var (id,source) in save.Abilities)
