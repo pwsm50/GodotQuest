@@ -9,3 +9,20 @@ Code: `WaterSurface.cs` and `Shaders/water.gdshader` (surface), `UnderwaterView.
 - `WaterSplashes.cs` makes the splashes for the player and for mobs within 70 m. Entering water faster than 2.5 m/s makes a big one sized by speed and body. Moving through water shallower than 72% of body height makes a small one for each stride. Sounds are `waterin` and `wattrd_1/2`. Every wading step is heard, quietly and with random pitch, volume, spacing and spray so no two sound or look alike, but swimming at the surface sounds only every 2.4 s.
 - A fall never carries the player more than about 3 m under, whatever the height (`PlungeSpeed`).
 - Water sounds play on the `Environment` audio bus, which has its own slider in the audio settings. `GameSettings.Apply` creates the bus.
+
+## Lava
+
+- The zone files mark lava in the same region tree as water (`lava` in `<zone>_regions.json`), so no new bake is needed. `ZoneRegions.Contains` is true in both, `IsLava` only in lava, and `Burns` also in the walls of fire below. Everything that works in water, such as mobs swimming after the player, works in lava.
+- Nine extracted zones have it: Lavastorm Mountains, Solusek's Eye, Nagafen's Lair, the Temple of Solusek Ro, Grobb, the Plane of Fear and North Freeport, and from later eras Skyfire Mountains and Veeshan's Peak.
+- In the Plane of Fear the lava volume is the ring of fire, and in North Freeport a thin glowing pane. Both burn but are not liquid (`OnlyFire` in `ZoneRegions.cs`).
+- Swimming is 50% of normal speed instead of 70%, and wading with lava above a quarter of body height 75%. Under the surface the fog leaves about a metre and glowing swirls cover the rest. Splashes glow, and the water sounds play at 62% pitch, because EverQuest has none for lava.
+- Lava burns the player at once and then every 2 seconds: 50, less one point for every 3 points of fire resistance, never below 10 (`CombatEngine.Lava.cs`). A character with no fire gear has 25 resistance and takes 42. Veeshan's Peak starts from 200. Levitating over it, invulnerability and debug flying are safe. A burn can interrupt a spell.
+- Creatures, pets and test players are never hurt by lava.
+
+Where the damage comes from:
+
+- The most and the least, 50 and 10, are the defaults in the [EQEmu zone table](https://github.com/EQEmu/Server/blob/master/common/repositories/base/base_zone_repository.h), and its packet notes say the live game sent the same.
+- The step of 3 is worked out from what players reported: [21 a hit at 88 fire resistance](https://everquest.allakhazam.com/wiki/EQ_Mob:Eejag) in Lavastorm, and in a [Project 1999 thread](https://www.project1999.com/forums/archive/index.php/t-170126.html), read only through search summaries, the least at 120 to 125, and 184 at 50 and 154 at 140 in Veeshan's Peak. The rule fits all of them.
+- The 2 seconds are an estimate from the same Lavastorm report, 2,000 damage at 21 a hit in a little over 3 minutes. Another player wrote once a second. Nothing from March 2000 was found.
+
+`CAMP_CHECK_FEEL_ONLY=lava` with `--self-test --zone` checks a zone and, with a display, takes pictures.

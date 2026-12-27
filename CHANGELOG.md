@@ -1,5 +1,11 @@
 # EverQuest changelog
 
+## Unreleased — Lava is a liquid, and it burns
+
+- Lava now behaves like thick water. You wade and swim in it more slowly than in water, it splashes and glows, and under the surface you see almost nothing.
+- It burns at once and then every two seconds, for 42 without fire gear and less with fire resistance, down to 10. Levitating over it is safe. The ring of fire in the Plane of Fear burns the same way.
+- Creatures are not hurt by lava, and they swim after you through it.
+
 ## Unreleased — A rare crash while entering a zone
 
 Creatures of one kind share their animations. Building one in the background could throw away the running animation of another, which now and then closed the game while a zone was loading. Shared animations are now left alone once they are set up.

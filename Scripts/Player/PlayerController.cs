@@ -15,6 +15,8 @@ public partial class PlayerController : CharacterBody3D
     public const float RunSpeed = 5.6f;
     public const float WalkSpeed = 2.2f;
     public const float SwimSpeedFactor = 0.7f;
+    /// <summary>Lava is thicker than water, and drags at the legs of someone wading too.</summary>
+    public const float LavaSwimSpeedFactor = 0.5f, LavaWadeSpeedFactor = 0.75f;
     /// <summary>The fastest anyone sinks after a fall. It keeps every plunge to a few metres, whatever the height.</summary>
     private const float PlungeSpeed = 9f;
     /// <summary>How fast a levitating player sinks. No source gives a number, so it is set by feel.</summary>
@@ -122,6 +124,8 @@ public partial class PlayerController : CharacterBody3D
     /// <summary>True while a swing, flinch or cast gesture is playing.</summary>
     public bool InOneShot => _oneShotState.HasValue;
     internal ZoneRegions? Water { get; set; }
+    /// <summary>The same volumes, also in a zone without water or lava to swim in.</summary>
+    internal ZoneRegions? Regions { get; set; }
     private readonly KinematicCollision3D _footing = new();
 
     /// <summary>Whether the bottom is close enough to stand on with the head well clear of the water.</summary>
@@ -132,6 +136,9 @@ public partial class PlayerController : CharacterBody3D
     // and a swimmer lies near the surface.
     private bool Submerged(float bodyFraction, float lift = 0f)
         => Water?.Contains(GlobalPosition + Vector3.Up * (_visualHeight * bodyFraction + lift)) == true;
+    /// <summary>Whether the feet are in lava or a wall of fire. A levitating character floats just above lava.</summary>
+    internal bool IsBurning => !Flying && Regions?.Burns(GlobalPosition + Vector3.Up * _visualHeight * .1f) == true;
+    private bool LavaAt(float bodyFraction) => Water?.IsLava(GlobalPosition + Vector3.Up * _visualHeight * bodyFraction) == true;
     /// <summary>Overlay that plays a bard's instrument over the walk, run or stand; null when the rig cannot split.</summary>
     public ClipLayer? Instrument { get; private set; }
     /// <summary>Swings, flinches and emotes, over the walk or run.</summary>
@@ -486,6 +493,7 @@ public partial class PlayerController : CharacterBody3D
         float runSpeed = MathF.Max(0.5f, MoveSpeedMetersPerSecond);
         // Shift dives while swimming, so it does not also slow the swimmer.
         float speed = DebugMovement ? DebugSpeed : walk && !_swimming ? WalkSpeed * (runSpeed / RunSpeed) : runSpeed;
+        if (!Flying && !_swimming && !IsLevitating && LavaAt(.25f)) speed *= LavaWadeSpeedFactor;
         Vector3 horizontalBefore;
         float yawBefore = FacingYaw;
 
@@ -496,14 +504,15 @@ public partial class PlayerController : CharacterBody3D
         }
         else if (_swimming)
         {
-            speed *= SwimSpeedFactor;
+            bool lava = LavaAt(.3f);
+            speed *= lava ? LavaSwimSpeedFactor : SwimSpeedFactor;
             // Same controls as flying: level movement, Space up, Shift down.
             horizontalBefore = wishDir * speed;
             float rise = _dead ? -.6f : ((jumpHeld ? 1 : 0) - (walk ? 1 : 0)) * speed;
             // The swimming pose fills the upper part of the standing height, so this leaves only the head out.
             if (rise > 0f && !Submerged(.55f, rise * dt)) rise = 0f;
             // The water takes a moment to stop a fall.
-            float sink = Velocity.Y < -speed ? Mathf.MoveToward(MathF.Max(Velocity.Y, -MathF.Max(PlungeSpeed, speed)), rise, 34f * dt) : rise;
+            float sink = Velocity.Y < -speed ? Mathf.MoveToward(MathF.Max(Velocity.Y, -MathF.Max(PlungeSpeed, speed)), rise, (lava ? 60f : 34f) * dt) : rise;
             Velocity = new Vector3(horizontalBefore.X, sink, horizontalBefore.Z);
             grounded = false;
             jumpPressed = false;

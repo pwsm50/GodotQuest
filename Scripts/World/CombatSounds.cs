@@ -14,7 +14,7 @@ internal sealed partial class CombatSounds : Node3D
     private readonly WorldSession _world;
     private readonly GameplaySession _game;
     private readonly AudioStreamPlayer _underwater = new() { VolumeDb = -12f, Bus = GameSettings.EnvironmentBus };
-    /// <summary>Null in zones without water.</summary>
+    /// <summary>Null in zones without water or lava.</summary>
     internal WaterSplashes? Splashes { get; }
     private bool _wasSwimming, _wasSubmerged;
     private float _hurtPause;
@@ -31,7 +31,7 @@ internal sealed partial class CombatSounds : Node3D
             _shared = EngineWork.Run(() => new ClassicSounds(world.AssetsRoot));
         }
         AddChild(_underwater);
-        if (world.Water is { } wet) AddChild(Splashes = new WaterSplashes(world, game, wet, (name, at, volume, vary) => Play(name, at, volume, GameSettings.EnvironmentBus, vary)));
+        if (world.Water is { } wet) AddChild(Splashes = new WaterSplashes(world, game, wet, (name, at, volume, vary) => Play(name, at, volume, GameSettings.EnvironmentBus, vary, Thickness(wet, at + Vector3.Down * .1f))));
         CombatEngine combat = game.Combat;
         combat.PlayerSwung += _ => AtPlayer("swing", -4f);
         combat.PlayerStruck += (mob, skill, hit) => { if (hit) AtMob(mob, WeaponSound(skill)); };
@@ -102,11 +102,14 @@ internal sealed partial class CombatSounds : Node3D
         player.Finished += () => { if (IsInsideTree() && door.IsMoving) AtDoor(name, door, true); };
     }
 
-    private AudioStreamPlayer3D? Play(string name, Vector3 at, float volume, string bus = "Master", float vary = .04f)
+    /// <summary>EverQuest has no sounds for lava, so it borrows those of water, deeper and slower.</summary>
+    private static float Thickness(ZoneRegions liquid, Vector3 at) => liquid.IsLava(at) ? .62f : 1f;
+
+    private AudioStreamPlayer3D? Play(string name, Vector3 at, float volume, string bus = "Master", float vary = .04f, float pitch = 1f)
     {
         if (name.Length == 0 || _playing >= 16 || DisplayServer.GetName() == "headless" || _shared is not { IsCompletedSuccessfully: true }) return null;
         if (_shared.Result.Get(name) is not { } sound) return null;
-        var player = new AudioStreamPlayer3D { Stream = sound, Bus = bus, VolumeDb = volume, UnitSize = 9f, MaxDistance = 60f, PitchScale = 1f - vary + Random.Shared.NextSingle() * vary * 2f };
+        var player = new AudioStreamPlayer3D { Stream = sound, Bus = bus, VolumeDb = volume, UnitSize = 9f, MaxDistance = 60f, PitchScale = pitch * (1f - vary + Random.Shared.NextSingle() * vary * 2f) };
         AddChild(player);
         player.GlobalPosition = at;
         _playing++;
@@ -124,7 +127,7 @@ internal sealed partial class CombatSounds : Node3D
             _wasSwimming = body.IsSwimming;
             // Falling in already made its own splash.
             if (!_wasSwimming || Splashes == null || Splashes.PlayerFellAt + 1500 < Time.GetTicksMsec())
-                Play(_wasSwimming ? "waterin" : "waterout", body.GlobalPosition + Vector3.Up, -4f, GameSettings.EnvironmentBus);
+                Play(_wasSwimming ? "waterin" : "waterout", body.GlobalPosition + Vector3.Up, -4f, GameSettings.EnvironmentBus, pitch: Thickness(water, body.GlobalPosition));
         }
         bool submerged = water.Contains(_world.CameraRig.Camera.GlobalPosition);
         if (submerged == _wasSubmerged) return;
@@ -133,6 +136,7 @@ internal sealed partial class CombatSounds : Node3D
         if (DisplayServer.GetName() == "headless" || _shared is not { IsCompletedSuccessfully: true } || _shared.Result.Get("watundlp") is not { } loop) return;
         loop.LoopMode = AudioStreamWav.LoopModeEnum.Forward;
         loop.LoopEnd = (int)(loop.GetLength() * loop.MixRate);
+        _underwater.PitchScale = Thickness(water, _world.CameraRig.Camera.GlobalPosition);
         _underwater.Stream = loop;
         _underwater.Play();
     }
