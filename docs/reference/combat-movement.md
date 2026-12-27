@@ -28,6 +28,30 @@ Code: `GameplaySession.Pursuit.cs` (chasing, guards, going home), `CombatEngine.
 - A swing starts the animation, and the hit resolves `CombatEngine.ImpactSeconds` later. Flinches never interrupt a swing.
 - `ClassicSounds` reads `snd*.pfs` from the client named in the asset manifest. Nothing is copied, and without a client the game is silent.
 
+## Blows and armor
+
+Code: `CombatEngine.Melee.cs`. The rules are those of the [EQMacEmu (TAKP) server](https://github.com/EQMacEmu/Server) (`zone/attack.cpp`), which took them from logged fights and the client. No source from March 2000 gives them, so they count as later.
+
+- A creature's mitigation is three times its level below level 15 (2 more at level 1 and 2), then level x 4.1 - 15, at most 200. Level 50 has 190. Quest scripts can only raise it above 200. A quarter of a spell's armor is added or taken off.
+- A fighter's offense is weapon skill, plus attack from items and spells, plus two thirds of strength above 75.
+- Each blow compares two rolls, one of offense and one of mitigation, and does 0.1 to 2 times the weapon's damage. Equal numbers average about the plain weapon damage. Half of the blows (65% for monks) then gain a little more, depending on offense.
+- From level 28 fighters add a bonus to main hand blows: 1, and 1 more every three levels. Two-handed weapons add more the slower they are.
+- Fists do 2 damage every 3.5 seconds. A monk's do 4 at level 1 and 14 every 2.9 seconds at level 50.
+- Guards and pets roll the same way between their lowest and highest damage, with an offense from their level.
+- Not changed: the chance to hit, double attack (the skill exists but does nothing), and what mobs do to players. Player armor still takes `armor / (100 + armor)` off, so level 50 mobs hit armored players less hard than in EverQuest.
+
+## Rest
+
+Code: `CombatEngine.Recovery.cs`, for the player and test players alike. Also from TAKP (`zone/client_mods.cpp`). A [newsgroup thread of October 2003](https://groups.google.com/g/alt.games.everquest/c/eVVahdJkg8o) has players report the same mana numbers. Nothing from March 2000 was found.
+
+| Every six seconds | Standing | Sitting |
+| --- | --- | --- |
+| Health | 1 | 2, after a minute 3 from level 20 and 4 at level 50 |
+| Mana, no Meditate skill or a bard | 1 | 2 |
+| Mana with Meditate | 1 | 4 + skill / 15, so 19 at a skill of 235 |
+
+Trolls recover twice the health. Meditating trains the skill. Nobody casts or sings sitting down. Attacking makes the player stand up. Every blow hits someone who sits, and for full damage.
+
 ## Particle sheets
 
 Extracted spell textures are stored upside down and are flipped on load. Sheets are square grids of 4 or 16 frames. The frame count comes from the majority of `spellsnew.edd` entries that use the texture.

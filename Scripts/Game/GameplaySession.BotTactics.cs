@@ -21,8 +21,6 @@ public partial class GameplaySession
     /// <summary>A raid boss gives up 60 m from its home, so it is fought near there.</summary>
     private const float BossReach=35f;
     private const float BandReach=BotRadius+30f;
-    /// <summary>Health and mana that rest gives back every six seconds. The game itself has no natural recovery yet.</summary>
-    private const float RestShare=.05f;
 
     private sealed class Band
     {
@@ -196,7 +194,6 @@ public partial class GameplaySession
             b.Actor.CurrentHp=b.State.Hp;
         }
         if((b.Talk-=dt)<=0f) BotChat(b);
-        Recover(b,dt);
         var at=At(b.Actor);
         var engine=b.Engine;
         engine.SetPlayerPosition(at.X,at.Y,at.Z);
@@ -204,11 +201,13 @@ public partial class GameplaySession
         if((b.Think-=dt)<=0f)
         {
             b.Think=ThinkSeconds+_botRandom.NextSingle()*.15f;
+            engine.PlayerSitting=false;
             Think(b,band);
         }
         // A spell needs a caster who stands still. Songs do not.
         if(!engine.IsFeigned && !(engine.IsCasting && !engine.IsSongCasting)) Move(b,band,at,dt);
         engine.PlayerMoving=At(b.Actor)!=at;
+        engine.PlayerSitting=Sits(b,band);
         at=At(b.Actor);
         engine.SetPlayerPosition(at.X,at.Y,at.Z);
         engine.SetPlayerFacing(b.Actor.Yaw);
@@ -221,14 +220,12 @@ public partial class GameplaySession
         Nearby(b.Actor,ChatKind.Combat,$"{b.Actor.Name} has fallen.");
     }
 
-    private void Recover(TestPlayer b,float dt)
+    /// <summary>Everyone sits when there is nothing to do, and casters also in a fight, as long as no enemy is after them.</summary>
+    private static bool Sits(TestPlayer b,Band band)
     {
-        if((b.Regen-=dt)>0f) return;
-        b.Regen=CombatEngine.EffectTickSeconds;
-        var s=b.State;
-        if(b.Band.Fighting) { s.Heal(1+s.Level/25); s.RestoreMana(2+s.Level/10); return; }
-        s.Heal(Math.Max(1,(int)(s.MaxHp*RestShare)));
-        s.RestoreMana(Math.Max(1,(int)(s.MaxMana*RestShare)));
+        var (s,engine)=(b.State,b.Engine);
+        if(engine.PlayerMoving || engine.IsCasting || engine.IsAutoAttacking || engine.IsFeigned || s.IsHelpless || s.Hp>=s.MaxHp && s.Mana>=s.MaxMana) return false;
+        return !band.Fighting || s.MaxMana>0 && !SummonGear.Fights(b.Class) && !band.Foes.Any(m=>m.Holder==engine);
     }
 
     private void Move(TestPlayer b,Band band,Vector3 at,float dt)

@@ -242,6 +242,8 @@ public sealed class CharacterState
     public int MaxEndurance => _maxEndurance;
     public int ArmorClass => _armorClass;
     public int AttackPower => _attackPower;
+    /// <summary>Attack from worn items and spells, without strength and level.</summary>
+    internal int AttackBonus => EquipmentStatTotal("ATK") + _effects.Sum(e => e.AttackModifier);
     public float HastePct => _hastePct;
     internal bool DebugUnkillable { get; set; }
     public bool IsAlive => _hp > 0;
