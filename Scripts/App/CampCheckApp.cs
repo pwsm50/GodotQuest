@@ -175,6 +175,20 @@ public abstract partial class CampCheckApp : Node3D
                 Leave(LiquidChecks.RunAll(places, EqAssetsIndex.ResolveAssetsRoot(opts.Assets)) ? 0 : 1);
                 return;
             }
+            string zoneWalk = OS.GetEnvironment("CAMP_CHECK_ZONEWALK_ONLY");
+            if (zoneWalk != "")
+            {
+                try
+                {
+                    await StartWorldAsync(opts,false,CreateDefaultDraft(),zoneWalk,null,"Zone line walk");
+                    if (_session?.Gameplay is not {} walkGame) { Leave(1); return; }
+                    // The lines ask for the trip, but nobody leaves.
+                    _changingZone = true;
+                    Leave(await ZoneWalkChecks.RunZone(walkGame,_session) ? 0 : 1);
+                }
+                catch (Exception e) { GD.Print("ZONEWALK failed "+e); Leave(1); }
+                return;
+            }
             string zoneLines = OS.GetEnvironment("CAMP_CHECK_ZONELINES_ONLY");
             if (zoneLines != "")
             {

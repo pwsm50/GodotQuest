@@ -5,6 +5,7 @@ Every door, lever and lift that EverQuest's server places in a zone stands in th
 ## Playing
 
 - Click a door, lever, lift or teleporter from within 8 m. **U** uses the nearest door or lever within 4 m.
+- Some teleporters (open type 57) need no click: walk into one and it takes you. The entrance of the Temple of Solusek Ro is an unseen one. They are not solid.
 - Doors shut again by themselves after 5 seconds. A click on an open door shuts it.
 - A locked door opens for whoever carries its key, anywhere in the inventory. The key stays. Rogues can pick many locks with Lockpicks in the inventory and enough Pick Lock skill. Otherwise it says "It's locked and you're not holding the key."
 - Creatures open the unlocked doors that they walk up to.

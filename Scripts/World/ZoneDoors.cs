@@ -45,6 +45,7 @@ public partial class ZoneDoors : Node3D
     private readonly Dictionary<int, Placed> _byId = new();
     private readonly HashSet<Placed> _busy = new();
     private readonly List<Placed> _spinning = new();
+    private readonly List<Placed> _byTouch = new();
     private readonly float _meters;
     private CharacterBody3D? _player;
     private double _clock;
@@ -90,10 +91,11 @@ public partial class ZoneDoors : Node3D
         AddChild(body);
         _all.Add(placed);
         _byId[def.Id] = placed;
+        if (def.ByTouch && def.Usable) _byTouch.Add(placed);
         if (def.Kind == DoorKind.Spinner && def.Inverted || def.Type == 130) _spinning.Add(placed);
     }
 
-    private static uint Layer(Placed door, bool solid) => PickLayer | (solid && door.Model.Solid ? SolidLayer : 0u);
+    private static uint Layer(Placed door, bool solid) => PickLayer | (solid && door.Model.Solid && !door.Def.ByTouch ? SolidLayer : 0u);
 
     // ---------------------------------------------------------------- movement
 
@@ -283,6 +285,18 @@ public partial class ZoneDoors : Node3D
         if (hit.Count == 0) return null;
         GodotObject body = hit["collider"].AsGodotObject();
         return _all.Find(d => d.Body == body) is { } door ? (door, hit["position"].AsVector3()) : null;
+    }
+
+    /// <summary>The teleporter that a body standing here touches, of those that need no click.</summary>
+    internal Placed? Touched(Vector3 feet)
+    {
+        foreach (Placed door in _byTouch)
+        {
+            Aabb box = door.Bounds;
+            Vector3 on = feet.Clamp(box.Position, box.End);
+            if (new Vector2(on.X - feet.X, on.Z - feet.Z).LengthSquared() < .4f * .4f && box.End.Y > feet.Y && box.Position.Y < feet.Y + 1.7f) return door;
+        }
+        return null;
     }
 
     /// <summary>The closest thing to use from here, for the key that needs no aim. Lifts work by their levers or a click.</summary>
