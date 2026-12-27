@@ -87,11 +87,15 @@ internal static class ShadowmanChecks
         await Frames(2);
         foreach (var man in men)
         {
-            // Where the body is now, since it sways and one can click between its legs.
-            var rig = NearMobTemplate.FindFirst<Skeleton3D>(game.Actors.BodyOf(man.Id)!)!;
-            var hits = new[] { "pe", "ch", "ne", "he" }.Select(bone => rig.GlobalTransform * rig.GetBoneGlobalPose(rig.FindBone(bone)).Origin)
+            // Spread over the body as it is drawn, swings included. Skeleton3D's own bones leave those out.
+            var skin = NearMobTemplate.FindAll<MeshInstance3D>(game.Actors.BodyOf(man.Id)!).First(m => m.Mesh != null && m.Skin != null);
+            var shape = BodyShape.Read(skin.Mesh);
+            var surface = shape.Surfaces.MaxBy(s => s.Corners.Length);
+            var points = shape.Posed(skin, surface).ToArray();
+            var hits = Enumerable.Range(0, 40).Select(n => n * (surface.Corners.Length / 3) / 40 * 3)
+                .Select(t => skin.GlobalTransform * ((points[surface.Corners[t]] + points[surface.Corners[t + 1]] + points[surface.Corners[t + 2]]) / 3))
                 .Select(at => game.Actors.PickVisible(camera, camera.UnprojectPosition(at))?.Id ?? "nothing").ToArray();
-            Check(hits.Count(id => id == man.Id) >= 3, $"{man.Id} can be clicked on the body ({string.Join(" ", hits)})");
+            Check(hits.Count(id => id == man.Id) >= 38, $"{man.Id} can be clicked all over the body ({hits.Count(id => id == man.Id)} of 40)");
         }
         game.Actors.ShowNames = true;
         if (capture == null) return Fight();
