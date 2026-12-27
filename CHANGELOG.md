@@ -1,5 +1,11 @@
 # EverQuest changelog
 
+## Unreleased — Swimmers stay in the water
+
+- Creatures that live in water no longer walk through the air above it, as the goblins of Dagnor's Cauldron did. They swim under the surface with the swimming animation.
+- Goblins and others that can walk come ashore after you and swim home afterwards. Fish never leave the water.
+- Creatures no longer swim back and forth along a bank instead of climbing out.
+
 ## Unreleased — A bigger moon
 
 - The moon is twice as wide and shows dark seas, craters and bright rays. Stars no longer shine through it.
