@@ -37,7 +37,7 @@ Online, a group spell such as Circle of Commons takes along everyone in the cast
 `CAMP_CHECK_WORMHOLE` with `--self-test`, and `--zone` for where to start:
 
 - `rules`: breaking off, casting again, death, the short way, there and back. Runs without a window.
-- `pictures:commons`: a picture of each stage in `BenchmarkResults/visual`.
+- `pictures:commons`: a picture of each stage in `BenchmarkResults/visual`. `pictures:commons,0,now` does without the cast, so that the zone is finished only inside the tunnel.
 - `cancel:commons`: pictures of a wormhole that closes.
 - `times:southkarana,qeynos2`: the longest frames, and what they were spent on.
 - `stress:commons,freportw,gfaydark`: one teleport after another.

@@ -7,7 +7,7 @@ using Godot;
 namespace CampCheck.Diagnostics;
 
 /// <summary>
-/// Teleports through wormholes. "pictures:zone" saves a picture of each stage, "times:zone,zone" measures the longest frames,
+/// Teleports through wormholes. "pictures:zone" saves a picture of each stage, "pictures:zone,0,now" those of a teleport without a cast, "times:zone,zone" measures the longest frames,
 /// "rules" breaks spells off, dies and jumps within a zone, and "stress:zone,zone" goes back and forth without a rest.
 /// </summary>
 internal static partial class WormholeChecks
@@ -117,8 +117,9 @@ internal static partial class WormholeChecks
                 app.World!.CameraRig.AddYaw(float.Parse(zones[1], System.Globalization.CultureInfo.InvariantCulture));
                 await Wait(.3);
             }
-            Game().OpenPort(new Port(zone, place, seconds));
-            foreach (float at in new[] { .5f, 1.3f, 2.5f, 4f, 6.6f })
+            bool now = zones.Contains("now");
+            if (!now) Game().OpenPort(new Port(zone, place, seconds));
+            foreach (float at in now ? [] : new[] { .5f, 1.3f, 2.5f, 4f, 6.6f })
             {
                 await Until(() => app.Hole!.Age >= at);
                 GD.Print($"WORMHOLE picture cast-{at} {app.Hole!.Now}");

@@ -29,6 +29,14 @@ internal sealed partial class Mist : MeshInstance3D
         Reach(0f);
     }
 
+    /// <summary>Takes the colors of a place whose sky is not the one on screen, see <see cref="ZoneSky.Aside"/>.</summary>
+    internal void Match(SkyLook sky)
+    {
+        _look.SetShaderParameter("low", sky.Fog.Darkened(.25f));
+        _look.SetShaderParameter("high", sky.Horizon);
+        _look.SetShaderParameter("shared", 0f);
+    }
+
     /// <summary>Lets the mist spread out until it is gone.</summary>
     internal void Open(float seconds)
     {
@@ -64,6 +72,7 @@ internal sealed partial class Mist : MeshInstance3D
         uniform float begins = 14.0;
         uniform float closed = 60.0;
         uniform float amount = 1.0;
+        uniform float shared = 0.8;
 
         float hash(vec3 p) { p = fract(p * .3183099 + .1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
         float noise(vec3 x) {
@@ -88,7 +97,7 @@ internal sealed partial class Mist : MeshInstance3D
             float thick = smoothstep(begins, closed, far * (.82 + swell * .42));
             // Lower ground lies deeper in it.
             thick = max(thick, smoothstep(closed * .85, closed, far));
-            ALBEDO = mix(low.rgb, high.rgb, clamp(way.y * 1.2 + .4 + (swell - .5) * 1.5, 0.0, 1.0)) * mix(vec3(1.0), zone_light, .8);
+            ALBEDO = mix(low.rgb, high.rgb, clamp(way.y * 1.2 + .4 + (swell - .5) * 1.5, 0.0, 1.0)) * mix(vec3(1.0), zone_light, shared);
             ALPHA = clamp(thick * amount, 0.0, 1.0);
         }
         """;

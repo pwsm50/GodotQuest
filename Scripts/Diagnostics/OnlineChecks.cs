@@ -676,10 +676,10 @@ internal static class OnlineChecks
         Check(true, "they hear each other's group talk");
 
         // The friend kills alone, with the player near: both learn, the friend gets the loot.
-        // The checks before may have killed them all. The wolves are back within a minute.
+        // Which creatures are there is chance, and the checks before may have killed some. The player must still learn from this one.
         SpawnedNpc prey = null!;
-        await Until(() => (prey = game.Content.Npcs.Where(n => n.IsRemote && n.IsAlive && n.Def.IsAttackable && n.Def.Level >= 5 && game.MobOf(n) is { AttacksOnSight: false, Aggroed: false }).MinBy(n => n.Def.Level)!) != null, "something to hunt", 90);
-        game.Character.SetLevel(8);
+        await Until(() => (prey = game.Content.Npcs.Where(n => n.IsRemote && n.IsAlive && n.Def.IsAttackable && game.MobOf(n) is { AttacksOnSight: false, Aggroed: false }).MaxBy(n => n.Def.Level)!) != null, "something to hunt", 90);
+        game.Character.SetLevel(Math.Clamp(prey.Def.Level, 1, 8));
         app.World.Player.TeleportTo(new Vector3(prey.WorldX + 20, prey.WorldY + .1f, prey.WorldZ));
         walk(new Vector3(prey.WorldX - 2, prey.WorldY, prey.WorldZ));
         await Wait(.6);
@@ -688,6 +688,7 @@ internal static class OnlineChecks
         await Until(() => !prey.IsAlive && end != null, "the kill", 5);
         await Wait(.3);
         Check(game.Character.Experience > experience && prey.LootIsOthers && end is { Credited: true, Loot: true }, $"a friend's kill nearby teaches both ({game.Character.Experience - experience}), and the loot is the friend's");
+        game.Character.SetLevel(8);
 
         // Spells from the friend.
         var heal = AbilityDatabase.Get("cleric_minor_healing")!;

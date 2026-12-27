@@ -152,6 +152,7 @@ public abstract partial class CampCheckApp
             for (int i = 0; i < 2; i++) await Frame();
             if (next.Dropped || _ending) return;
             next.Look = world.CameraRig.Camera.GlobalTransform;
+            world.Mist?.Match(world.Sky.Look);
             next.Shown = true;
             PortTimed($"{port.Zone}, surroundings", clock);
             ShowDestination();
@@ -260,6 +261,10 @@ public abstract partial class CampCheckApp
             while (!inside.IsCompleted) await Fade();
             // The rest is not far behind, and is easier to add while nobody stands there.
             while (!far.Whole && far.Problem == null) await Frame();
+            // The pictures of it must be finished before the zone moves out of the world they are taken in.
+            while (!hole.Current && far.Problem == null) await Frame();
+            await Frame();
+            await Frame();
             PortTimed("inside", clock);
             if (filling.IsFaulted) await filling;
             if (far.Problem != null) throw new InvalidOperationException(far.Problem);

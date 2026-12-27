@@ -23,7 +23,10 @@ internal sealed partial class Wormhole : CanvasLayer
     private readonly ColorRect _screen = new() { MouseFilter = Control.MouseFilterEnum.Ignore };
     private readonly WorldSession _near;
     private readonly bool _drawn = DisplayServer.GetName() != "headless";
-    private readonly SubViewport[] _views = new SubViewport[6];
+    private static readonly string[] Names = ["front", "left", "right", "up", "down", "back"];
+    /// <summary>The pictures on show, and the newer ones that replace them all at once when the last is drawn.</summary>
+    private SubViewport[]? _views, _newer;
+    private int _drying;
     private readonly Queue<int> _toDraw = new();
     private readonly Vector3 _start;
     private readonly float _facing, _seconds;
@@ -113,27 +116,29 @@ internal sealed partial class Wormhole : CanvasLayer
         if (!_drawn) return;
         Basis At(Vector3 way, Vector3 up) => from.Basis * Basis.LookingAt(way, up);
         Basis[] ways = [from.Basis, At(Vector3.Left, Vector3.Up), At(Vector3.Right, Vector3.Up), At(Vector3.Up, Vector3.Back), At(Vector3.Down, Vector3.Forward), At(Vector3.Back, Vector3.Up)];
-        string[] names = ["front", "left", "right", "up", "down", "back"];
+        Drop(_newer);
+        _newer = new SubViewport[6];
         _toDraw.Clear();
         for (int i = 0; i < 6; i++)
         {
-            if (_views[i] == null)
+            // Slightly wider than a sixth of the view, so that the seams are not seen.
+            var camera = new Camera3D { Name = "Eye", Fov = Mathf.RadToDeg(2f * MathF.Atan(1f / Tile)), Near = .1f, Far = far, CullMask = layers, Current = true };
+            _newer[i] = new SubViewport
             {
-                // Slightly wider than a sixth of the view, so that the seams are not seen.
-                var camera = new Camera3D { Name = "Eye", Fov = Mathf.RadToDeg(2f * MathF.Atan(1f / Tile)), Near = .1f, Far = far, CullMask = layers, Current = true };
-                _views[i] = new SubViewport
-                {
-                    Name = names[i], Size = Vector2I.One * Side, RenderTargetUpdateMode = SubViewport.UpdateMode.Disabled, World3D = world,
-                    PositionalShadowAtlasSize = 0, Msaa3D = Viewport.Msaa.Disabled, HandleInputLocally = false, GuiDisableInput = true,
-                };
-                _views[i].AddChild(camera);
-                AddChild(_views[i]);
-                _look.SetShaderParameter(names[i], _views[i].GetTexture());
-            }
-            _views[i].World3D = world;
-            _views[i].GetChild<Camera3D>(0).GlobalTransform = new Transform3D(ways[i], from.Origin);
+                Name = Names[i], Size = Vector2I.One * Side, RenderTargetUpdateMode = SubViewport.UpdateMode.Disabled, World3D = world,
+                PositionalShadowAtlasSize = 0, Msaa3D = Viewport.Msaa.Disabled, HandleInputLocally = false, GuiDisableInput = true,
+            };
+            _newer[i].AddChild(camera);
+            AddChild(_newer[i]);
+            camera.GlobalTransform = new Transform3D(ways[i], from.Origin);
             _toDraw.Enqueue(i);
         }
+        _drying = 2;
+    }
+
+    private static void Drop(SubViewport[]? pictures)
+    {
+        foreach (var picture in pictures ?? []) picture.QueueFree();
     }
 
     private const float Tile = .996f;
@@ -219,12 +224,19 @@ internal sealed partial class Wormhole : CanvasLayer
         if (_drawn && !_left) Draw();
     }
 
+    /// <summary>The pictures show the destination as it was at the last call of Show.</summary>
+    internal bool Current => _newer == null;
+
     /// <summary>One picture in each frame, the one ahead first.</summary>
     private void DrawNext()
     {
-        if (!_drawn || Far == null) return;
-        if (_toDraw.Count == 0) { _pictured = true; return; }
-        _views[_toDraw.Dequeue()].RenderTargetUpdateMode = SubViewport.UpdateMode.Once;
+        if (_newer == null) return;
+        if (_toDraw.TryDequeue(out int next)) { _newer[next].RenderTargetUpdateMode = SubViewport.UpdateMode.Once; return; }
+        // The last one is drawn at the end of its frame.
+        if (--_drying > 0) return;
+        for (int i = 0; i < 6; i++) _look.SetShaderParameter(Names[i], _newer[i].GetTexture());
+        Drop(_views);
+        (_views, _newer, _pictured) = (_newer, null, true);
     }
 
     private void Opening()
