@@ -98,6 +98,10 @@ internal sealed partial class ZoneMapView : Control
         _stale = true;
     }
 
+    private float _roof = -1;
+    /// <summary>1 shows the floors near the player, 0 everything as seen from the sky.</summary>
+    internal float Roof { get => _roof; set { if (value != _roof) _paint.SetShaderParameter("roof", _roof = value); } }
+
     /// <summary>Shows the player where they are now. Called on every frame while the map is on screen.</summary>
     internal void Follow(Vector3 feet, float yaw)
     {

@@ -18,6 +18,7 @@ internal sealed partial class ZoneSky : Node3D
     private static readonly WeatherNow Measured = OS.GetEnvironment("CAMP_CHECK_SKY_RAIN") == "1" ? new(Falling.Rain, 3, 1f) : default;
 
     private static NoiseTexture2D? _noise;
+    private static ImageTexture? _moon;
     private readonly string _zone;
     private readonly Godot.Environment _env;
     private readonly DirectionalLight3D _sun;
@@ -75,8 +76,18 @@ internal sealed partial class ZoneSky : Node3D
             Width = 512, Height = 512, Seamless = true, GenerateMipmaps = true,
             Noise = new FastNoiseLite { Seed = 71, Frequency = .008f, NoiseType = FastNoiseLite.NoiseTypeEnum.SimplexSmooth, FractalOctaves = 4 },
         });
+        look.SetShaderParameter("moon_tex", _moon ??= Picture("res://Textures/moon.png"));
         if (Mood.Sky == 4) look.SetShaderParameter("stretch", new Vector2(.35f, 1.5f));
         return Everywhere(new MeshInstance3D { Name = "Dome", Mesh = new QuadMesh { Size = Vector2.One, Material = look } });
+    }
+
+    /// <summary>Read as it is, because Textures is hidden from Godot's importer.</summary>
+    private static ImageTexture? Picture(string path)
+    {
+        var image = Image.LoadFromFile(ProjectSettings.GlobalizePath(path));
+        if (image == null || image.IsEmpty()) return null;
+        image.GenerateMipmaps();
+        return ImageTexture.CreateFromImage(image);
     }
 
     private static MeshInstance3D Everywhere(MeshInstance3D node)

@@ -6,6 +6,10 @@
 - Their weapons, books and balls are plain to see. A weapon they hold is one you can loot. See [shadowmen](docs/reference/shadowmen.md).
 - Game and server must both be updated.
 
+## Unreleased — A bigger moon
+
+- The moon is twice as wide and shows dark seas, craters and bright rays. Stars no longer shine through it.
+
 ## Unreleased — Online: the same creatures for everyone
 
 - On a server, all players in a zone see and fight the same creatures. Damage, spells on them and whom they attack are shared.
@@ -36,6 +40,10 @@
 - Dwarf men hold off-hand items at the same scale as in the main hand, not twice as big. The character window steps back for dwarf, troll and ogre bodies, so that both hands and the shield fit.
 - Horns, orbs, wands and other held things that are not weapons show on the character window's doll too.
 - The Fiery Avenger, SoulFire, the Flaming Sword of Xuzl and the Fiery Defender have blades of fire. See [equipment looks](docs/reference/equipment-looks.md).
+
+## Unreleased — Maps under the open sky
+
+- Under the open sky both maps show everything from above, at any height. Only under a roof do they show the floor you are on. Trees do not count as a roof, and doorways and bridges do not make the map flip.
 
 ## Unreleased — Compass and tracking tools
 

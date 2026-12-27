@@ -171,6 +171,19 @@ internal static class SkyChecks
             GameClock.SkipTo(hour);
             await Wait(.6);
             await Shots($"{hour:0.#}", field, hour is > 19 or (> 5 and < 7) ? [("", 0)] : [("", 0), ("-up", 32)]);
+            if (world.Sky.Look is { MoonDisc: > .2f } night)
+            {
+                // Once as the player sees it, turned to the moon, and once from close by to judge its picture.
+                camera.GlobalPosition = field + Vector3.Up * 2.2f;
+                camera.Basis = Basis.LookingAt(night.ToMoon, Vector3.Up);
+                foreach (var (name, fov) in new[] { ("-moon", 68f), ("-moon-near", 12f) })
+                {
+                    camera.Fov = fov;
+                    await Wait(.35);
+                    await capture($"sky-{zone}-{hour:0.#}{name}");
+                }
+                camera.Fov = 68;
+            }
             if (pool is not { } wet) continue;
             await Shots($"{hour:0.#}", wet - Vector3.Up * 2.2f, ("-under", 0));
             await Shots($"{hour:0.#}", wet + Vector3.Up * 2f, ("-water", -12));
