@@ -1,0 +1,118 @@
+using System.Numerics;
+using CampCheck.World;
+
+namespace CampCheck.Game.Content;
+
+// At which height a creature stands, swims or flies. docs/reference/zone-populations.md, "Water".
+public sealed partial class ContentRuntime
+{
+    private static bool Flies(SpawnedNpc npc) => npc.Def.Creature is { Flies: true };
+    /// <summary>Never leaves the water.</summary>
+    internal static bool IsFish(SpawnedNpc npc) => npc.Def.Creature is { Swims: true } || npc.Def.IsAquatic;
+    /// <summary>At home in the water, whether or not it can also walk.</summary>
+    private static bool Floats(SpawnedNpc npc) => IsFish(npc) || npc.Def.Point is { InWater: true };
+
+    /// <summary>How deep the feet are when it swims at the surface. Shallower water it wades through.</summary>
+    private static float DraughtOf(SpawnedNpc npc)
+    {
+        if (npc.DraughtOf != npc.Def)
+        {
+            npc.DraughtOf = npc.Def;
+            npc.Draught = IsFish(npc) ? .6f : Math.Clamp(EqModelSizes.Height(npc.Def.ModelCode, npc.Def.HeightFeet) * .7f, .6f, 3f);
+        }
+        return npc.Draught;
+    }
+
+    /// <summary>Whether the liquid is deep enough to swim in for someone with their feet here.</summary>
+    private bool IsDeep(SpawnedNpc npc, float x, float y, float z) => _probe?.IsWet(new Vector3(x, y + DraughtOf(npc), z)) == true;
+
+    /// <summary>
+    /// The height of a creature's feet at a place, coming from one height and heading for another. In liquid it keeps to
+    /// that line, under the surface and above the bed. Elsewhere it walks on the ground. NaN when there is neither, and
+    /// for a fish also when there is only ground.
+    /// </summary>
+    private float HeightAt(SpawnedNpc npc, float x, float z, float from, float line, float reach, bool arriving = false)
+    {
+        if (Flies(npc) || _probe == null) return line;
+        bool fish = IsFish(npc);
+        float y;
+        // Someone on their feet beside or above water stays on them.
+        float ground = fish || npc.Swimming ? float.NaN : Ground();
+        if (!float.IsNaN(ground)) y = IsDeep(npc, x, ground, z) ? UnderSurface(npc, x, z, ground, line) : ground;
+        else if (IsDeep(npc, x, line, z)) y = line;
+        else if (IsDeep(npc, x, from, z)) y = UnderSurface(npc, x, z, from, line);
+        else
+        {
+            ground = Ground();
+            if (float.IsNaN(ground)) ground = Below();
+            if (float.IsNaN(ground) || !IsDeep(npc, x, ground, z)) return fish ? float.NaN : ground;
+            y = UnderSurface(npc, x, z, ground, line);
+        }
+        if (!IsDeep(npc, x, y, z)) return y;
+        float bed = _probe.Floor(x, z, y, reach);
+        if (!(bed > y)) return y;
+        return fish && !IsDeep(npc, x, bed, z) ? float.NaN : bed;
+
+        float Ground()
+        {
+            // Keep to the ground underfoot. Where there is none in reach, look around the line to the next waypoint.
+            float floor = _probe.Floor(x, z, arriving ? line : from, reach);
+            if (float.IsNaN(floor)) floor = _probe.Floor(x, z, line, 5f);
+            // Outdoors, a hill too steep for that is climbed anyway. The height map also holds the surface of lakes.
+            if (float.IsNaN(floor) && _openCountry && _probe.Surface(x, z) is var top && !_probe.IsWet(new Vector3(x, top - .5f, z))) floor = top;
+            return floor;
+        }
+
+        // The first ground or liquid underneath, for someone who would otherwise hang in the air.
+        float Below()
+        {
+            float high = MathF.Max(from, line);
+            for (float down = 2f; down <= 80f; down += 2f)
+            {
+                if (IsDeep(npc, x, high - down, z)) return high - down;
+                float floor = _probe.Floor(x, z, high - down, 1.1f);
+                if (!float.IsNaN(floor)) return floor;
+            }
+            return float.NaN;
+        }
+    }
+
+    /// <summary>Between a height in the liquid and one that may be above it: the second, or as high as it can swim.</summary>
+    private float UnderSurface(SpawnedNpc npc, float x, float z, float wet, float goal)
+    {
+        if (goal <= wet || IsDeep(npc, x, goal, z)) return MathF.Max(goal, wet);
+        float dry = goal;
+        for (int i = 0; i < 12 && dry - wet > .02f; i++)
+        {
+            float middle = (wet + dry) * .5f;
+            if (IsDeep(npc, x, middle, z)) wet = middle;
+            else dry = middle;
+        }
+        return wet;
+    }
+
+    private void Sink(SpawnedNpc npc, float from, float hint, float reach)
+    {
+        float y = HeightAt(npc, npc.WorldX, npc.WorldZ, from, hint, reach, arriving: true);
+        if (!float.IsNaN(y)) npc.WorldY = y;
+        npc.Swimming = !Flies(npc) && IsDeep(npc, npc.WorldX, npc.WorldY, npc.WorldZ);
+    }
+
+    /// <summary>
+    /// After a chase or a loaded save: whether it swims now. One that was left in the air comes down.
+    /// </summary>
+    internal void Rest(SpawnedNpc npc)
+    {
+        npc.Swimming = false;
+        if (npc.Def.Point == null || _probe == null || Flies(npc)) return;
+        float x = npc.WorldX, y = npc.WorldY, z = npc.WorldZ;
+        npc.Swimming = IsDeep(npc, x, y, z);
+        if (npc.Swimming || !float.IsNaN(_probe.Floor(x, z, y, 1.5f)) || _probe.IsWet(new Vector3(x, y + .1f, z))) return;
+        if (_openCountry && _probe.Surface(x, z) is var top && MathF.Abs(top - y) < 1.5f && !_probe.IsWet(new Vector3(x, top - .5f, z))) return;
+        Sink(npc, y, y, 1.5f);
+    }
+
+    /// <summary>Where a fall ends that would otherwise go to the bed of a lake.</summary>
+    internal float FallEnd(SpawnedNpc npc, float x, float z, float from, float ground)
+        => IsDeep(npc, x, ground, z) ? UnderSurface(npc, x, z, ground, from) : ground;
+}

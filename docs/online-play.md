@@ -99,7 +99,7 @@ Weather and time come from the clock, and boats stand still. The scripts of a sh
 1. **Meet.** Done 2026-12-27. Server, accounts, online characters. See each other move and change zones, and talk.
 2. **Same creatures.** Done 2026-12-27. The server runs the zone. Everyone sees the same creatures and can fight them together, sharing the experience. The loot goes to whoever did the most damage.
 3. **Same consequences.** Done 2026-12-27. Corpses and loot, doors and lifts, quests and the creatures they call, things on the ground, time and weather.
-4. **Play together.** Groups and raids with real people, helpful spells on each other, trading, tells and `/who`, consent for corpses.
+4. **Play together.** Done 2026-12-27: groups and raids with real people, helpful spells on each other, tells and `/who`. Missing: trading, resurrecting each other, consent for corpses, other players' pets.
 5. **Comfort.** Server list with status, reconnecting after a drop, backups, admin commands, a packaged server that needs no build tools, starting with Windows.
 
 Each step goes to main when it works. Single player is checked with every one.

@@ -26,6 +26,14 @@ internal interface IFarFights
     void Heal(CombatMob mob, int amount);
 }
 
+/// <summary>The way to another player who gets help. Their own game works out what it does.</summary>
+internal interface IFarAid
+{
+    void Heal(AbilityDef ability, int amount);
+    void Strengthen(AbilityDef ability, ActiveEffect effect);
+    void Land(AbilityDef ability, float power, bool pulse, int healing, int longer);
+}
+
 // Creatures that a server and several games share. The server keeps their health, effects and hate, with one engine per
 // player. The game of the player a creature is after runs its swings and spells. docs/online-play.md.
 public sealed partial class CombatEngine
@@ -38,6 +46,24 @@ public sealed partial class CombatEngine
     internal bool Away { get; private set; }
     /// <summary>On a server, what someone near a creature would hear.</summary>
     internal Action<CombatMob, string>? Overheard { get; set; }
+
+    // ------------------------------------------------------------------------------------------------ other players
+
+    /// <summary>Set for somebody who plays on another computer.</summary>
+    internal IFarAid? Aid { get; set; }
+    /// <summary>What their gear adds to the healing and length of the spell that arrives.</summary>
+    private (int Healing, int Longer) _aidFocus;
+
+    /// <summary>Another player's spell reaches this one.</summary>
+    internal void LandFrom(CombatEngine caster, AbilityDef ability, float power, bool pulse, int healing, int longer)
+    {
+        if (ability.Spell is not { } spell) return;
+        caster._aidFocus = (healing, longer);
+        LandOnPlayer(spell, new ClassCast(caster, ability, power, pulse));
+    }
+
+    /// <summary>What creatures think of a heal elsewhere. How much of it was needed is only known roughly.</summary>
+    private void HealedFar(CombatEngine friend, int amount) => HealThreat(friend, Math.Min(amount, friend._player.MaxHp - friend._player.Hp));
 
     // ------------------------------------------------------------------------------------------------ in a player's game
 

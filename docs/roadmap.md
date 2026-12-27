@@ -148,7 +148,7 @@ Paul wants this in v1 and work on it has started: a small group of players on th
 
 | Gap | State | Size | Depends on |
 | --- | --- | --- | --- |
-| **Client and server split.** The server runs the creatures, doors, lifts, free corpses, quests and things on the ground. Each game keeps its own character. Groups and helpful spells between players are missing. | in progress | XL | None |
+| **Client and server split.** The server runs the creatures, doors, lifts, free corpses, quests and things on the ground. Each game keeps its own character. Trading between players, resurrecting each other and other players' pets are missing. | in progress | XL | None |
 | **Headless server for Windows.** One program to start, with the world, saves and settings on that computer. It needs the zone collision and spawn data, but no models or textures. | in progress | M | Server split |
 | **Server selection.** The list of known servers, the login and the characters of each server are there. Status and number of players in the list are missing. | in progress | S | None |
 | **Other players in the world.** Movement, gestures, zone changes and chat work. Armor beyond the basic look, held weapons, swings and spell effects are missing. | in progress | L | None |

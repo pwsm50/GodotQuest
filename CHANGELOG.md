@@ -7,9 +7,22 @@
 - It sticks to whoever was in it, drips off, dries, and takes about a minute and a half to come off on land. Clean water washes it off in seconds.
 - The same sludge in the Crypt of Decay, the Planes of Innovation, Torment, Tranquility and Time looks like it too, in brown. Nothing about swimming or damage has changed.
 
-## Unreleased — Real glass in Torment
+## Unreleased — Rainbows of light
 
-- The windows of Torment, the Plane of Pain, are dark glass that you can see through from both sides, with a soft sheen that moves as you do. They were a painted picture before. They are still solid.
+- The painted rainbows in the Plane of Air are now soft bands of light with depth. They follow the arc and colours of the original picture, can be seen from every side and from inside, and shimmer and sparkle a little.
+- The two small rainbows that teleport no longer show a grey rectangle around them in fog. They work as before.
+
+## Unreleased — Swimmers stay in the water
+
+- Creatures that live in water no longer walk through the air above it, as the goblins of Dagnor's Cauldron did. They swim under the surface with the swimming animation.
+- Goblins and others that can walk come ashore after you and swim home afterwards. Fish never leave the water.
+- Creatures no longer swim back and forth along a bank instead of climbing out.
+
+## Unreleased — Real glass
+
+- Painted windows are dark glass that you can see through from both sides, with a soft sheen that moves as you do. This covers Torment, Katta Castellum, the Plane of Knowledge, Mischief, Thurgadina, Sunset Home, Siren's Grotto, and the Planes of Justice and Tactics. The glass is still solid.
+- In the Plane of Justice the emblem in the glass floors shows as an etching.
+- The blue fire in the Plane of Earth moves: tinted glass with flames that climb, flicker and go out unevenly at the top. It was a still picture.
 
 ## Unreleased — Swimming where you are headed
 
@@ -36,6 +49,7 @@
 
 - On a server, all players in a zone see and fight the same creatures. Damage, spells on them and whom they attack are shared.
 - Doors, levers and lifts move for everyone.
+- Real players can form groups and raids, talk in them, share experience, and heal and strengthen each other.
 - Quests run on the server: talk is heard by those nearby, rewards go to whoever earned them, and called creatures are there for everyone.
 - Things lying on the ground are there once, and the first to pick one up gets it.
 - Everyone sees the same corpses. Loot left lying for 3 minutes is free for all.

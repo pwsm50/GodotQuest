@@ -1,0 +1,148 @@
+using CampCheck.Game;
+using CampCheck.Game.Content;
+using CampCheck.World;
+using Godot;
+
+namespace CampCheck.Diagnostics;
+
+/// <summary>
+/// Looks for creatures that hang in the air, and for fish on land. CAMP_CHECK_HEIGHTS=zone,zone runs zones the way a server
+/// does, without pictures: every spawn point, every route, and twenty minutes of walking.
+/// </summary>
+internal static class HeightChecks
+{
+    private enum Place { Ground, Liquid, Air, Ashore }
+
+    private static bool IsFish(SpawnedNpc n) => n.Def.Creature is { Swims: true } || n.Def.IsAquatic;
+
+    private static Place PlaceOf(WorldSession world, SpawnedNpc npc) => PlaceOf(world, new Vector3(npc.WorldX, npc.WorldY, npc.WorldZ), IsFish(npc));
+
+    private static Place PlaceOf(WorldSession world, Vector3 at, bool fish)
+    {
+        if (world.Water?.Contains(at + Vector3.Up * .3f) == true) return Place.Liquid;
+        if (fish && !float.IsFinite(world.ClosestFloor(at.X, at.Z, at.Y, 1.5f, float.NaN))) return Place.Ashore;
+        if (float.IsFinite(world.ClosestFloor(at.X, at.Z, at.Y, 1.5f, float.NaN))) return Place.Ground;
+        // Floors leave out steep ground. The height map has it, but also the surface of lakes.
+        if (world.Map.Contains(at.X, at.Z) && world.Map.SampleHeight(at.X, at.Z, float.NaN) is var top && MathF.Abs(top - at.Y) < 1.5f
+            && world.Water?.Contains(new Vector3(at.X, top - .5f, at.Z)) != true) return Place.Ground;
+        return Place.Air;
+    }
+
+    internal static async Task<bool> RunAll(Node host, CmdLineOptions opts, string cache, string assets, string zones)
+    {
+        int bad = 0;
+        foreach (string zone in zones.Split(','))
+        {
+            var clock = System.Diagnostics.Stopwatch.StartNew();
+            var folder = Directory.CreateTempSubdirectory("eq-heights-");
+            var space = new SubViewport { OwnWorld3D = true, RenderTargetUpdateMode = SubViewport.UpdateMode.Disabled, Size = new Vector2I(2, 2) };
+            try
+            {
+                if (!WorldSession.CanServe(cache, zone)) { GD.Print($"HEIGHT {zone} ISSUE is not converted"); bad++; continue; }
+                var world = await WorldSession.BuildShellAsync(cache, assets, zone);
+                var game = await EngineWork.Run(() => GameplaySession.Serve(host, world, opts, folder.FullName));
+                host.AddChild(space);
+                space.AddChild(world.WorldRoot);
+                game.SetProcess(false);
+                world.WorldRoot.AddChild(game);
+                game.Wake();
+                await host.ToSignal(host.GetTree(), SceneTree.SignalName.PhysicsFrame);
+                bad += Zone(game, world, clock);
+            }
+            catch (Exception e) { GD.Print($"HEIGHT {zone} ISSUE {e}"); bad++; }
+            finally
+            {
+                space.QueueFree();
+                folder.Delete(true);
+            }
+            await host.ToSignal(host.GetTree(), SceneTree.SignalName.ProcessFrame);
+        }
+        GD.Print($"HEIGHT finished, {bad} creatures or zones with issues");
+        return bad == 0;
+    }
+
+    private static int Zone(GameplaySession game, WorldSession world, System.Diagnostics.Stopwatch clock)
+    {
+        var content = game.Content;
+        string Loc(System.Numerics.Vector3 p) => world.Regions?.ToServer(new Vector3(p.X, p.Y, p.Z)) is { } s ? $"{s.X:0},{s.Y:0},{s.Z:0}" : $"{p.X:0},{p.Y:0},{p.Z:0} m";
+        bool Counts(SpawnedNpc n) => n.IsAlive && n.Def.Creature is not { Flies: true };
+        var moved = new HashSet<SpawnedNpc>();
+        var wrong = new Dictionary<SpawnedNpc, (int Seen, string Where)>();
+        string Under(SpawnedNpc n)
+        {
+            float floor = float.NaN, over = float.NaN;
+            for (float d = 0; d < 200 && float.IsNaN(floor); d += 1) floor = world.ClosestFloor(n.WorldX, n.WorldZ, n.WorldY - d, .6f, float.NaN);
+            for (float d = 0; d < 200 && float.IsNaN(over); d += 1) over = world.ClosestFloor(n.WorldX, n.WorldZ, n.WorldY + d, .6f, float.NaN);
+            return $"floor {floor - n.WorldY:0.0} and {over - n.WorldY:+0.0} m";
+        }
+        void Look(SpawnedNpc n, string when)
+        {
+            var place = PlaceOf(world, n);
+            // The sirens of the Ocean of Tears sit on their island. Nothing else that swims may leave the water.
+            if (place == Place.Ground && IsFish(n) && (n.Def.Point is { InWater: true } || moved.Contains(n))) place = Place.Ashore;
+            if (place is not (Place.Air or Place.Ashore)) return;
+            var old = wrong.GetValueOrDefault(n);
+            wrong[n] = (old.Seen + 1, old.Where ?? $"{n.Name} {n.Def.ModelCode} {n.Def.RoamPathId} {when} {(place == Place.Air ? "in the air" : "out of the water")} at {Loc(n.WorldPosition)}, {Under(n)}");
+        }
+
+        // ----- Every creature that can come up on every point.
+        int stood = 0;
+        if (content.Population is { } data)
+            foreach (var npc in content.Populated.Where(n => n.Def.Point!.Event == null).ToList())
+                foreach (int type in npc.Def.Point!.Group.Entries.Select(e => e.Type).Where(t => t != 0).DistinctBy(t => (data.Types[t].Swims, data.Types[t].Flies, data.Types[t].Model)).Take(4).ToList())
+                {
+                    content.Occupy(npc, data.Types[type]);
+                    if (!Counts(npc)) continue;
+                    stood++;
+                    Look(npc, "stands");
+                }
+        int spawns = wrong.Count;
+
+        // ----- Somebody on every route that only quest scripts use.
+        if (content.QuestRoutes is { } scripted)
+            foreach (var route in scripted.Routes.Where(r => r.Points.Count > 1 && !content.Npcs.Any(n => n.Route == r)).ToList())
+            {
+                var start = route.Points[0];
+                var walker = new CreatureType { Id = 1, Name = "a walker", Model = "hum", Kind = NpcKind.Npc, Level = 1, MaxLevel = 1, Size = 6, Hp = 10, Pace = 2 };
+                content.AddScripted(scripted, walker, new System.Numerics.Vector3(content.OriginX + start.OffsetX, start.FloorHint ?? 0, content.OriginZ + start.OffsetZ), 0, route);
+            }
+
+        // ----- Twenty minutes of walking, with somebody near everyone.
+        var all = content.Npcs.ToList();
+        content.Viewers = all.Where(n => n.IsAlive).Select(n => n.WorldPosition).DistinctBy(p => ((int)(p.X / 100), (int)(p.Z / 100))).ToList();
+        var from = all.ToDictionary(n => n, n => n.WorldPosition);
+        int samples = 0, swimming = 0, liars = 0;
+        const int Steps = 2400;
+        var tick = new System.Diagnostics.Stopwatch();
+        for (int i = 0; i < Steps; i++)
+        {
+            tick.Start();
+            content.Tick(.5f);
+            tick.Stop();
+            if (i % 8 != 0) continue;
+            foreach (var n in all)
+            {
+                if (!Counts(n)) continue;
+                samples++;
+                if (n.Swimming) swimming++;
+                if (n.Swimming && PlaceOf(world, n) != Place.Liquid) liars++;
+                if (System.Numerics.Vector3.Distance(n.WorldPosition, from[n]) > 1f) moved.Add(n);
+                Look(n, "walks");
+            }
+        }
+        // A fish whose route leads out of the water has nowhere to go, which is worth knowing.
+        int fish = all.Count(n => n.IsAlive && IsFish(n) && n.Route is { Points.Count: > 1 }), stuck = all.Count(n => n.IsAlive && IsFish(n) && n.Route is { Points.Count: > 1 } && !moved.Contains(n));
+        int dry = 0, places = 0;
+        foreach (var route in (content.Population ?? content.QuestRoutes)?.Routes ?? [])
+            foreach (var p in route.Points)
+            {
+                places++;
+                if (PlaceOf(world, new Vector3(content.OriginX + p.OffsetX, p.FloorHint ?? 0, content.OriginZ + p.OffsetZ), false) == Place.Air) dry++;
+            }
+        int often = wrong.Values.Sum(w => w.Seen);
+        GD.Print($"HEIGHT {world.ZoneCode} {(wrong.Count == 0 ? "ok" : "FAIL")}: {all.Count} points, {stood} stood, {spawns} of them wrong, {wrong.Count} creatures wrong, {often} of {samples} samples, "
+            + $"{swimming} swimming, {liars} swimming on land, {stuck} of {fish} fish stuck, {dry} of {places} route points in the air, tick {tick.Elapsed.TotalMilliseconds / Steps:0.00} ms, {clock.Elapsed.TotalSeconds:0} s");
+        foreach (var (seen, where) in wrong.Values.OrderByDescending(w => w.Seen).Take(6)) GD.Print($"HEIGHT {world.ZoneCode} ISSUE {seen}x {where}");
+        return wrong.Count;
+    }
+}
