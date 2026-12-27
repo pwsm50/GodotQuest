@@ -1,0 +1,14 @@
+{
+ "schemaVersion": 1,
+ "zone": "skyfire",
+ "axes": "server X, Y, Z",
+ "notes": "Landmark names from map labels and wiki keys come from later or modern sources. They describe a place, not proof that it looked the same in 1999.",
+ "exitCheck": {"mapExits":3,"agreeWithDatabase":3,"conflicting":[],"notStoredInDatabase":[],"mapLabelsRejected":false},
+ "lifts": [],
+ "landmarks": [
+  {"name":"zone line to The Overthere","kind":"exit","x":-4304.7,"y":-1147.3,"z":36.2,"radius":350,"source":"map label"},
+  {"name":"zone line to The Burning Woods","kind":"exit","x":1774.1,"y":-5722.5,"z":-163.8,"radius":350,"source":"map label"},
+  {"name":"zone line to Veeshan`s Peak","kind":"exit","x":2985.8,"y":2801.1,"z":-80.8,"radius":350,"source":"map label"},
+  {"name":"Dragon Graveyard","kind":"place","x":985.9,"y":-3027.3,"z":-171.7,"radius":250,"source":"map label"}
+ ]
+}

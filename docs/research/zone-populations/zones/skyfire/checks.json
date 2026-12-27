@@ -1,0 +1,319 @@
+{
+ "schemaVersion": 1,
+ "zone": "skyfire",
+ "stats": {
+  "takpPoints": 252,
+  "takpGroups": 49,
+  "takpGrids": 8,
+  "takpWaypoints": 885,
+  "peqPoints": 238,
+  "peqGrids": 153,
+  "samePlace": 6,
+  "multiEntryGroups": 7,
+  "linkedPools": 1,
+  "rares": 12,
+  "laterOnlyPoints": 1,
+  "flaggedPoints": 0,
+  "byKind": {
+   "mob": 245,
+   "named": 5,
+   "merchant": 1,
+   "questNpc": 1
+  },
+  "issues": {}
+ },
+ "transform": {
+  "method": "share of spawn points with a surface 10 below to 3 above the origin in the extracted collision mesh, for all 8 axis conventions",
+  "verified": false,
+  "best": {
+   "sceneX": "-y",
+   "sceneZ": "x",
+   "supported": 96,
+   "tested": 252
+  },
+  "runnerUp": {
+   "sceneX": "-x",
+   "sceneZ": "-y",
+   "supported": 27
+  },
+  "recommendedGameMetres": null
+ },
+ "crossCheck": {
+  "eqAtlas": {
+   "url": "https://eqatlas.ca/skyfiremtns.html",
+   "textDate": "03/13/01",
+   "mapDate": "02/26/01",
+   "maintainerUpdated": null,
+   "types": [
+    "Wyvern",
+    "Mature Wyvern",
+    "Elder Wyvern",
+    "Ancient Wyvern",
+    "Wurm",
+    "Old Wurm",
+    "Martial Wurm",
+    "Guardian Wurm",
+    "Skycinder Drake",
+    "Chromadrac",
+    "Mature Chromodrac",
+    "Bottomless Gnawer",
+    "Feaster",
+    "Gnasher",
+    "and Devourer",
+    "Skyash Drakes",
+    "Skycinder Drakes",
+    "Skyfire Drakes"
+   ],
+   "notable": [
+    "Black Scar",
+    "Eldrig the Old",
+    "Faerie of Dismay",
+    "Felia Goldenwing",
+    "Guardian of Felia",
+    "Jennus Lyklobar",
+    "Lava Walker",
+    "Shadow Drake",
+    "Soul Devourer",
+    "Talendar",
+    "Wandering Wurm",
+    "Wurm Spirit",
+    "Zordakilicus Ragefire"
+   ],
+   "unmatchedTypes": [
+    "Martial Wurm",
+    "Mature Chromodrac",
+    "Gnasher"
+   ],
+   "unmatchedNotable": [
+    "Talendar",
+    "Zordakilicus Ragefire"
+   ]
+  },
+  "eqlWiki": null,
+  "wikiTimerTable": null,
+  "modalRespawnSeconds": 1200
+ },
+ "scriptedSpawns": [
+  {
+   "call": "unique_spawn",
+   "npcTypeId": 91005,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 13,
+   "source": "takp-quests",
+   "file": "skyfire/Warder_Cecilia.lua",
+   "name": "Zordak Ragefire"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 91006,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 3,
+   "source": "takp-quests",
+   "file": "skyfire/Zordak_Ragefire.lua",
+   "name": "Zordakalicus Ragefire"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 91097,
+   "grid": 0,
+   "x": 921.7,
+   "y": 936.8,
+   "z": -172.7,
+   "heading": 288.8,
+   "line": 14,
+   "source": "peq-quests",
+   "file": "skyfire/#Dragon_Trigger.pl",
+   "name": null
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 91193,
+   "grid": 0,
+   "x": 2696,
+   "y": 2377,
+   "z": -95,
+   "heading": 128,
+   "line": 8,
+   "source": "peq-quests",
+   "file": "skyfire/Dry_Sapara.pl",
+   "name": null
+  },
+  {
+   "call": "unique_spawn",
+   "npcTypeId": 91096,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 18,
+   "source": "peq-quests",
+   "file": "skyfire/Warder_Cecilia.pl",
+   "name": null
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 91090,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 8,
+   "source": "peq-quests",
+   "file": "skyfire/Zordak_Ragefire.pl",
+   "name": null
+  }
+ ],
+ "scripts": [
+  {
+   "source": "takp-quests",
+   "file": "skyfire/Felia_Goldenwing.lua",
+   "npcName": "Felia Goldenwing",
+   "say": false,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "skyfire/Jennus_Lyklobar.lua",
+   "npcName": "Jennus Lyklobar",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "skyfire/Warder_Cecilia.lua",
+   "npcName": "Warder Cecilia",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "skyfire/Zordak_Ragefire.lua",
+   "npcName": "Zordak Ragefire",
+   "say": false,
+   "trade": true,
+   "death": true,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "skyfire/#Dragon_Trigger.pl",
+   "npcName": "Dragon Trigger",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "skyfire/#Rithnok_the_Tormented.lua",
+   "npcName": "Rithnok the Tormented",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "skyfire/91097.pl",
+   "npcName": "",
+   "say": false,
+   "trade": false,
+   "death": true,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "skyfire/Dry_Sapara.pl",
+   "npcName": "Dry Sapara",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "skyfire/Enrid_Ebonclaw.pl",
+   "npcName": "Enrid Ebonclaw",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "skyfire/Felia_Goldenwing.pl",
+   "npcName": "Felia Goldenwing",
+   "say": false,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "skyfire/Jennus_Lyklobar.pl",
+   "npcName": "Jennus Lyklobar",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "skyfire/player.pl",
+   "npcName": "player",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "skyfire/Warder_Cecilia.pl",
+   "npcName": "Warder Cecilia",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "skyfire/Zordak_Ragefire.pl",
+   "npcName": "Zordak Ragefire",
+   "say": false,
+   "trade": false,
+   "death": true,
+   "timer": false,
+   "signal": false
+  }
+ ],
+ "issues": []
+}
