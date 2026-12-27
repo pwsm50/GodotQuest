@@ -7,6 +7,10 @@
 - Every zone has its own fog and light. The Plane of Fear lies under a red night sky, Unrest and Mistmoore are always dark, and Greater Faydark is dimmer than open country. Dungeons no longer have daylight.
 - In debug mode, `/time 9 pm` and `/weather rain`, `snow`, `clear` or `auto` change them. See [time, weather and zone moods](docs/reference/sky-and-weather.md).
 
+## Unreleased — Class and level skill ceilings
+
+Imported 22,424 TAKP cap rows for the fourteen classic classes through level 50. Bards no longer qualify for Feign Death. [Details](docs/reference/skill-caps.md)
+
 ## Unreleased — Foraging and fishing by zone and skill
 
 Imported 1,213 forage and 149 fishing records. The server can resolve an attempt without changing inventory. [Details](docs/reference/gathering.md)

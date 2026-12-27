@@ -53,7 +53,6 @@ Do not "fix" these.
 | **Bows, throwing and ammunition.** | missing | M | Now | Arrow damage in the loot importer |
 | **Skills start at their cap.** `EnsureInitialSkills` fills missing skills to the level's maximum, so skill-ups hardly matter. | stand-in | S | Now | Skill training |
 | **Training with guild masters** using practice points. | missing | M | Now | Skill start values |
-| **Skill caps per class.** Simplified. Feign Death, for example, has a cap for bards. | partial | M | Now | A caps source |
 | **Consider.** It shows the exact level and hit points, where EverQuest only gave a colour and a sentence. Light blue came in November 2001. | stand-in | S | Now | Paul's taste |
 | **Attack stamina.** The endurance bar exists, but swinging does not tire you. | partial | S | Now | Food and drink |
 | **Disciplines.** | missing | M | Later | Levels above 50 |
