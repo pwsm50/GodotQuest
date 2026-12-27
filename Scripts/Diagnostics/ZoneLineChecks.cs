@@ -110,6 +110,8 @@ internal static class ZoneLineChecks
 
         // Everyone who comes here from anywhere lands on something, or in the water, and is not sent straight back.
         var arrivals = ZoneExits.Zones.Where(z => ZoneExits.IsOpen(zone, z)).SelectMany(z => ZoneExits.Of(z).Where(e => e.Value.To == zone && ZoneExits.IsOpen(z, zone)).Select(e => (What: $"{z} {e.Key}", e.Value)))
+            .Concat(ZoneDoorData.Zones.Where(z => z != zone && ZoneExits.IsOpen(zone, z)).SelectMany(z => ZoneDoorData.Load(z).Where(d => !d.OutOfEra && d.Kind == DoorKind.Teleporter && d.To?.Zone == zone)
+                .Select(d => (What: $"{z} {d.Model} {d.Id}", Value: new ZoneExit(zone, d.To!.X, d.To.Y, d.To.Z, d.To.Heading)))))
             .Concat(ZoneExits.Boats.Where(b => b.To.To == zone).Select(b => (What: b.Name, Value: b.To)))
             .Concat(ZoneExits.Spells.Where(s => s.At?.To == zone).Select(s => (What: s.Name, Value: s.At!)));
         foreach (var (what, exit) in arrivals)
@@ -126,6 +128,12 @@ internal static class ZoneLineChecks
                 $"arrival from {what} {(wet ? "in the water" : drop ? "falls" : "stands")}{(asked != null ? " and is sent on to " + asked.Value.Zone : "")} ({at:0.0} -> {now:0.0})");
         }
 
+        foreach (var door in game.Doors?.All.Where(d => d.Def.Kind == DoorKind.Teleporter && !d.Def.OutOfEra && d.Def.To!.Zone != zone).ToArray() ?? [])
+        {
+            asked = null;
+            player.TeleportTo(door.Rest.Origin);
+            Check(game.UseDoor(door, player.GlobalPosition) && asked?.Zone == door.Def.To!.Zone, $"a click on {door.Def.Model} {door.Def.Id} leads to {asked?.Zone}");
+        }
         foreach (Ferries.Moored boat in game.Ferries?.All ?? [])
         {
             asked = null;
