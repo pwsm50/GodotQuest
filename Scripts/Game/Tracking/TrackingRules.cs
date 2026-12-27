@@ -8,20 +8,13 @@ internal static class TrackingRules
 {
     private const float MetersPerUnit = .3048f;
 
-    /// <summary>The level at which a class starts to track, or 0 when it never does.</summary>
-    internal static int StartLevel(string cls) => cls switch { "RANGER" => 1, "DRUID" => 20, "BARD" => 35, _ => 0 };
+    /// <summary>
+    /// Paul's choice (2026-12-27): all three classes track from level 1, and only their highest skill differs. The imported table in
+    /// SkillCaps.json starts Druids at 20 and Bards at 35. It must not replace this.
+    /// </summary>
+    internal static int Highest(string cls) => cls switch { "RANGER" => 200, "DRUID" => 125, "BARD" => 100, _ => 0 };
 
-    internal static int Cap(string cls, int level)
-    {
-        int start = StartLevel(cls);
-        if (start == 0 || level < start) return 0;
-        return cls switch
-        {
-            "RANGER" => Math.Min(200, 5 * (level + 1)),
-            "DRUID" => Math.Min(125, 5 * (level + 1)),
-            _ => 100,
-        };
-    }
+    internal static int Cap(string cls, int level) => Math.Min(Highest(cls), 5 * (level + 1));
 
     /// <summary>How far a skill reaches: 12 units a point for Rangers, 10 for Druids, 7 for Bards.</summary>
     internal static float RangeMeters(string cls, int skill) => skill * MetersPerUnit * cls switch { "RANGER" => 12f, "DRUID" => 10f, "BARD" => 7f, _ => 0f };

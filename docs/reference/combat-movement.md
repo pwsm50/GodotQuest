@@ -23,6 +23,14 @@ Code: `GameplaySession.Pursuit.cs` (chasing, guards, going home), `CombatEngine.
 - Mobs following the player's trail measure their steps the same way.
 - `CAMP_CHECK_STAIRS=freportw,neriakb` with `--self-test` finds real stairs and ramps in those zones, runs them both ways, and has a mob chase the player along the longest ones. Add `--headless --fixed-fps 60` before the `--`.
 
+## Falling
+
+- A fall speeds up at 24 m/s² to at most 30 m/s, reached after about 19 m (`PlayerController.MaxFallSpeed`). Creatures that drop after the player have the same limit. The number is set by feel, and there was no limit before 2026-12-27.
+- The falling clip (`l05`) repeats. In many races it ends with a tenth of a second of standing still, which `NearMobTemplate.EvenLoop` removes when the model loads.
+- The falling pose only starts 2 m below the highest point of the drop, so jumps, stairs and slopes never show it.
+- The body moves in 60 physics steps a second, and the screen refreshes at another rate. `PlayerController.VisualPosition` is the place between the last two steps. The model, the camera and the target ring use it, and anything else drawn at the player should too. Rules use `GlobalPosition`.
+- The camera trails behind by a distance that must not depend on the length of a frame. Otherwise the character shakes on screen (`CameraRig._Process`).
+
 ## Temper
 
 - `NpcDef.AttacksOnSight` decides who starts fights. In Greater Faydark only orcs do, following the [Project 1999 wiki](https://wiki.project1999.com/Greater_Faydark). Elsewhere it is a guess from the name: the undead, orcs, goblins, gnolls, kobolds, bandits, lizardmen and minotaurs.
@@ -88,6 +96,7 @@ Run with `--self-test`. The `CAMP_CHECK_FEEL_ONLY` variable selects the part, so
 | `slime` | Swimming in slime (`--zone guktop`, `runnyeye` or `cazicthule`) |
 | `water` | Saves pictures of water from above and below (butcher). Needs a display |
 | `swim` | 3D chase, surface limit, shore (`--zone butcher`, needs a current bake) |
+| `fall` | Two long falls: speed, shaking on screen, and the falling clip of every playable race. Take the shaking with a display |
 | `click` | How long a click on each kind of creature holds the game up, in the `--zone` given. Take the times with a display and `CAMP_CHECK_OFFSCREEN=full` |
 | `fx` | Saves a picture for each kind of particle sheet. Needs a display |
 

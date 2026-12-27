@@ -517,7 +517,7 @@ public partial class GameplaySession
             Vector3 at = At(npc);
             if (p.Falling)
             {
-                p.FallSpeed += PlayerController.Gravity * step;
+                p.FallSpeed = MathF.Min(p.FallSpeed + PlayerController.Gravity * step, PlayerController.MaxFallSpeed);
                 at.Y = MathF.Max(p.FallTo, at.Y - p.FallSpeed * step);
                 p.Falling = at.Y > p.FallTo;
                 Place(npc, at);

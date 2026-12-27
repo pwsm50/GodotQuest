@@ -29,7 +29,7 @@ internal static class StairChecks
         var steps = climbs.Where(c => c.Kind == "steps").ToList();
         var ramps = climbs.Where(c => c.Kind == "ramp").ToList();
         GD.Print($"STAIRS {world.ZoneCode}: {steps.Count} flights of steps and {ramps.Count} ramps to run");
-        int slow = 0, lost = 0;
+        int slow = 0, lost = 0, falls = 0;
 
         async Task Settle(Vector3 at)
         {
@@ -60,6 +60,7 @@ internal static class StairChecks
                 {
                     await host.ToSignal(tree, SceneTree.SignalName.PhysicsFrame);
                     ticks++;
+                    if (player.CurrentState == AvatarAnimState.Fall) falls++;
                 }
                 float expectedY = path[^4].Y;
                 ratios[way] = Flat(start, player.GlobalPosition) * Engine.PhysicsTicksPerSecond / ticks / player.MoveSpeedMetersPerSecond;
@@ -104,8 +105,8 @@ internal static class StairChecks
             mob.Aggroed = false;
             npc.IsAlive = false;
         }
-        GD.Print($"STAIRS {world.ZoneCode}: {slow} of {climbs.Count} climbs off speed, {lost} chases lost");
-        return slow == 0 && lost == 0;
+        GD.Print($"STAIRS {world.ZoneCode}: {slow} of {climbs.Count} climbs off speed, {lost} chases lost, {falls} ticks with the falling animation");
+        return slow == 0 && lost == 0 && falls == 0;
     }
 
     /// <summary>Straight climbs with room to run, from even samples of the zone's floors.</summary>

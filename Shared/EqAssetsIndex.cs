@@ -266,6 +266,15 @@ public sealed class EqAssetsIndex
         }
     }
 
+    /// <summary>A zone's region file, whichever installation the zone came from (world, quarm). Null when it has none.</summary>
+    public static string? RegionsFile(string? assetsRoot, string code)
+    {
+        if (string.IsNullOrWhiteSpace(assetsRoot) || !Directory.Exists(assetsRoot)) return null;
+        string In(string folder) => Path.Combine(folder, code, "Zone", code + "_regions.json");
+        string main = In(Path.Combine(assetsRoot, "world"));
+        return File.Exists(main) ? main : Directory.EnumerateDirectories(assetsRoot).Select(In).FirstOrDefault(File.Exists);
+    }
+
     public static string CleanKey(string key)
     {
         key = key.Trim().ToLowerInvariant().Replace('@', '.');

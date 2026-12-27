@@ -335,7 +335,11 @@ public sealed class NearMobTemplate
         SkeletonCount = FindAll<Skeleton3D>(Template).Count();
         MeasureRestBounds();
 
-        foreach (AnimationPlayer player in FindAll<AnimationPlayer>(Template)) ConfigureClips(player);
+        foreach (AnimationPlayer player in FindAll<AnimationPlayer>(Template))
+        {
+            ConfigureClips(player);
+            if (PickClip(player, AvatarAnimState.Fall, out _) is { } fall) EvenLoop(player.GetAnimation(fall));
+        }
     }
 
     private void MeasureRestBounds()
@@ -434,14 +438,14 @@ public sealed class NearMobTemplate
     public static bool IsLoopingState(AvatarAnimState state) => state is
         AvatarAnimState.Idle or AvatarAnimState.Walk or AvatarAnimState.Run or AvatarAnimState.Swim or
         AvatarAnimState.Cast or AvatarAnimState.Sit or AvatarAnimState.Crouch or AvatarAnimState.Turning or
-        AvatarAnimState.Climb or AvatarAnimState.Kneel or AvatarAnimState.InstrumentPercussion or
+        AvatarAnimState.Climb or AvatarAnimState.Kneel or AvatarAnimState.Fall or AvatarAnimState.InstrumentPercussion or
         AvatarAnimState.InstrumentStrings or AvatarAnimState.InstrumentBrass;
 
     public static bool IsOneShotState(AvatarAnimState state) => state is
         AvatarAnimState.Attack or AvatarAnimState.Ranged or AvatarAnimState.Damage or AvatarAnimState.Death or
         AvatarAnimState.Cheer or AvatarAnimState.Wave or AvatarAnimState.Dance or AvatarAnimState.Salute or
         AvatarAnimState.Bow or AvatarAnimState.Point or AvatarAnimState.Laugh or AvatarAnimState.Cry or
-        AvatarAnimState.Yawn or AvatarAnimState.Jump or AvatarAnimState.Fall;
+        AvatarAnimState.Yawn or AvatarAnimState.Jump;
 
     public static AvatarAnimState ToAvatarState(MobClipKind kind) => (AvatarAnimState)(int)kind;
 
@@ -541,6 +545,29 @@ public sealed class NearMobTemplate
         foreach (AvatarAnimState state in Enum.GetValues<AvatarAnimState>())
             if (PickClip(player, state, out _) is { } clip) loops[clip] = loops.GetValueOrDefault(clip) || IsLoopingState(state);
         foreach (var (clip, loop) in loops) ConfigureClip(player, clip, loop);
+    }
+
+    /// <summary>
+    /// Many falls end on the pose they start with, held for a tenth of a second, so a repeat would hesitate there.
+    /// Shortens that end until it moves as fast as the rest. Only while nobody else shares the clip yet.
+    /// </summary>
+    private static void EvenLoop(Animation clip)
+    {
+        const double tick = 1 / 60.0;
+        double end = clip.Length;
+        var tracks = Enumerable.Range(0, clip.GetTrackCount()).Where(t => clip.TrackGetKeyCount(t) > 0).ToArray();
+        var turning = tracks.Where(t => clip.TrackGetType(t) == Animation.TrackType.Rotation3D).ToArray();
+        float Turned(double a, double b) => turning.Sum(t => clip.RotationTrackInterpolate(t, a).Normalized().AngleTo(clip.RotationTrackInterpolate(t, b).Normalized()));
+        double pace = 0, from = end;
+        for (double at = 0; at + tick <= end; at += tick) pace += Turned(at, at + tick) / end;
+        while (from > end * .5 && Turned(from - tick, from) < pace * tick * .3) from -= tick;
+        if (from == end || pace <= 0) return;
+        double keep = Math.Max(.005, Turned(from, end) / pace) / (end - from);
+        if (keep >= 1) return;
+        foreach (int t in tracks)
+            for (int k = 0; k < clip.TrackGetKeyCount(t); k++)
+                if (clip.TrackGetKeyTime(t, k) is var time && time > from) clip.TrackSetKeyTime(t, k, from + (time - from) * keep);
+        clip.Length = (float)(from + (end - from) * keep);
     }
 
     /// <summary>

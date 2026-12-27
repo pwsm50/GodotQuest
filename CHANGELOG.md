@@ -1,5 +1,12 @@
 # EverQuest changelog
 
+## Unreleased — Smoother falling
+
+- The falling animation repeats without a pause for every race, instead of freezing on its last frame.
+- Falling gets no faster than 30 meters a second. Before, long falls kept getting faster without a limit.
+- The character no longer shakes on screen in a fall.
+- Other players in the air show their jump or fall instead of running there. See [falling](docs/reference/combat-movement.md#falling).
+
 ## Unreleased — Epic weapons at their right size
 
 - The Singing Short Sword and 46 other held models were read from EverQuest wrongly. Most epic weapons were gigantic, and wands, torches and two-handed swords sat beside the hand. The game reads them again once, at the next start. See [the extractor](docs/reference/eq-extractor.md).
@@ -11,12 +18,20 @@
 
 - Both maps are drawn from the real terrain of each zone, with north up, trees, water, buildings and the ways to other zones. In dungeons and cities they show the floor you are on.
 - The mini map has no frame. Drag its rim to resize it, and switch between a circle and a square with the button. Zone, time and position stand below it. The full map is resized at its corners.
-- Rangers track from level 1, Druids from 20 and Bards from 35. They see creatures in a ring that grows with the skill, and a list of them in the full map. Everyone else sees only the terrain.
+- Rangers, Druids and Bards track from level 1, up to a skill of 200, 125 and 100. They see creatures in a ring that grows with the skill, and a list of them in the full map. Everyone else sees only the terrain.
 - Click a creature in the list and a wisp of light runs along the ground to it, around walls and up stairs. The maps draw a line to it. Click it again to stop.
 - Debug mode has "Raise or lower skills" to try any skill at any value. Your own values come back when you reset them. See [tracking and the maps](docs/reference/tracking.md).
 
+## Unreleased — Water that holds you in every zone
+
+- You swim in Cobalt Scar and in every other zone from Velious to Planes of Power, where you used to fall through. Their pools and waterfalls have the same moving water as the older zones. Lava burns there too, and the zone lines of those zones work.
+- Pools that EverQuest painted but forgot to fill now hold you, such as those of the Halls of Honor. See [water](docs/reference/water.md#zones-and-gaps).
+
 ## Unreleased — Day, night, weather and zone moods
 
+- It now rains and snows in every open zone that has weather. An invisible ceiling had kept Qeynos Hills, North Ro, Everfrost and others dry.
+- Nights are brighter, so that you can play without a torch. Dungeons are slightly brighter too.
+- The hard line below the horizon is gone, and Lavastorm has a red sky instead of a purple one.
 - The sun crosses the sky in 48 minutes and the moon in 24. `/time` tells the hour.
 - It rains and snows where EverQuest has it, never under a roof or in a cave. Heavy rain brings thunder.
 - Every zone has its own fog and light. The Plane of Fear lies under a red night sky, Unrest and Mistmoore are always dark, and Greater Faydark is dimmer than open country. Dungeons no longer have daylight.

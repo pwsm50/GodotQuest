@@ -165,6 +165,11 @@ internal static class BlendChecks
         await Smooth("standing flinch", () => player.PlayOneShot(AvatarAnimState.Damage), .8);
         await Smooth("jump", () => player.SetTestInput(Vector2.Zero, jumpHeld: true), .3);
         await Smooth("landing", () => player.SetTestInput(Vector2.Zero), 1);
+        await Smooth("a long fall that repeats", () => player.TeleportTo(player.GlobalPosition + Vector3.Up * 60f), 2.4);
+        Check(player.CurrentState == AvatarAnimState.Fall && mixer.IsPlaying(), "still falling, and still moving");
+        await Smooth("landing after a long fall", () => { }, 1.5);
+        player.TeleportTo(start);
+        await Wait(.4);
         foreach (bool walk in new[] { true, false })
         {
             string name = walk ? "walk" : "run";

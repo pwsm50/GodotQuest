@@ -25,6 +25,7 @@ public partial class CameraRig : Node3D
     private readonly bool _benchmarkMode;
     private PlayerController? _follow;
     private Vector3 _target;
+    private float _wantedY;
     private float _yaw = 0.42f;
     private float _elevation = FollowElevation;
     private float _distance = FollowDistance;
@@ -96,6 +97,7 @@ public partial class CameraRig : Node3D
         // Start with the character facing the same way as the camera so W moves into the view.
         player.SetFacingYaw(_yaw + MathF.PI);
         _target = player.GlobalPosition + new Vector3(0f, PlayerController.PivotHeight, 0f);
+        _wantedY = _target.Y;
         UpdateCamera();
     }
 
@@ -119,11 +121,18 @@ public partial class CameraRig : Node3D
 
         if (_follow != null && IsInstanceValid(_follow))
         {
-            Vector3 p = _follow.GlobalPosition;
+            Vector3 p = _follow.VisualPosition;
             _target.X = p.X;
             _target.Z = p.Z;
             float wantY = p.Y + PlayerController.PivotHeight;
-            _target.Y = Mathf.Lerp(_target.Y, wantY, 1f - MathF.Exp(-14f * dt));
+            // Count the player's movement during the frame. Otherwise the distance the camera trails behind in a fall
+            // changes with the length of each frame, and the character shakes on screen.
+            if (dt > 0f)
+            {
+                float trail = (wantY - _wantedY) / (14f * dt);
+                _target.Y = wantY - trail + (_target.Y - _wantedY + trail) * MathF.Exp(-14f * dt);
+            }
+            _wantedY = wantY;
             if (MathF.Abs(_target.Y - wantY) < 0.01f) _target.Y = wantY;
             UpdateCamera();
             return;
