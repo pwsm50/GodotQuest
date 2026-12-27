@@ -50,6 +50,13 @@ for (const zone of fs.readdirSync(zonesDir).sort()) {
         known.add(cleanName(row.name));
         addType(zone, row);
     }
+    // Creatures that only events bring are not in the zone file. Their numbers share the zone's thousand.
+    const blocks = Object.keys(takp.npcTypes).map(id => Math.floor(id / 1000));
+    const block = blocks.sort((a, b) => blocks.filter(v => v === b).length - blocks.filter(v => v === a).length)[0];
+    const events = [...npcs.values()].filter(row => Math.floor(row.id / 1000) === block && cleanName(row.name)
+        && !known.has(cleanName(row.name)));
+    for (const row of events) addType(zone, row);
+    for (const row of events) known.add(cleanName(row.name));
     // Names that only the ProjectEQ export has. It gives a class and level but no stats.
     const peq = JSON.parse(fs.readFileSync(path.join(zonesDir, zone, 'peq.json')));
     for (const row of Object.values(peq.npcTypes))

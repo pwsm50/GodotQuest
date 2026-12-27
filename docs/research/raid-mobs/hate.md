@@ -4,7 +4,7 @@ Opened about 31 October to 3 November 1999. Spawns and loot changed on 10 April 
 
 ## Innoruuk
 
-TAKP id 76003. Level 55 wizard, 32,000 hit points (capture about 32,247), hits 64 to 425 every 1.8 s. Resists magic 380, cold 380, disease 290, fire 290, poison 100. Immune to all control, nonmagical weapons and ranged spells, except that a druid reported snaring him on the first try (newsgroup, 3 April 2000).
+TAKP id 76003. Level 55 wizard, 32,000 hit points (capture about 32,247), hits 64 to 425 every 1.8 s. Resists magic 380, cold 380, disease 290, fire 290, poison 100. Immune to all control and nonmagical weapons, except that a druid reported snaring him on the first try (newsgroup, 3 April 2000).
 
 | Mechanic | Values | Evidence | Confidence |
 | --- | --- | --- | --- |

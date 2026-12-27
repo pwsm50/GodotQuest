@@ -203,6 +203,7 @@ internal static class MobClassChecks
         arena.Tick(5);
         Check(summons == 0, "no summoning while unhurt");
         summoner.Hp = summoner.MaxHp / 2;
+        summoner.PlayerDamage = summoner.MaxHp / 2;
         arena.Tick(5);
         Check(summons == 1, "a hurt creature summons the player");
     }

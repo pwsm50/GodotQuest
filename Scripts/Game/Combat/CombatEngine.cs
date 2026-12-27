@@ -1332,6 +1332,8 @@ public sealed partial class CombatEngine
             if (!mob.IsAlive) continue;
             TickMobEffects(mob, dt);
             if (!mob.IsAlive) continue;
+            TickRaid(mob, dt);
+            if (!_player.IsAlive) break;
             TickMobAbilities(mob, dt);
             if (!_player.IsAlive) break;
             if (!mob.IsAlive) continue;

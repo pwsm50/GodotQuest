@@ -375,6 +375,7 @@ public partial class GameplaySession : Node
         };
         Combat.MobKilled += OnMobKilled;
         WireMobAbilities();
+        WireRaids();
         Combat.PlayerDied += OnPlayerDied;
         Combat.DamageDealt += OnDamageDealt;
         Combat.MobSwung += mob => Actors.PlayOneShot(mob.DefId, AvatarAnimState.Attack);
@@ -792,6 +793,7 @@ public partial class GameplaySession : Node
 
     private void RefreshOccupant(SpawnedNpc npc)
     {
+        PrepareRaidBoss(npc);
         if (_combatMobs.TryGetValue(npc.Id, out var mob))
         {
             mob.Name = npc.Name;
@@ -813,6 +815,7 @@ public partial class GameplaySession : Node
 
     private void RegisterActor(SpawnedNpc npc, int index)
     {
+        PrepareRaidBoss(npc);
         int candidateId;
         if (npc.Def.IsAttackable)
         {
@@ -1190,6 +1193,7 @@ public partial class GameplaySession : Node
                            !Character.IsHelpless && !Character.IsRooted;
             _world.Player.InputEnabled = canMove;
             if (!canMove && !typing) _world.CameraRig.ReleaseDrag();
+            RunInFear();
         }
         if (ActionBar != null) ActionBar.HotkeysEnabled = !typing && !Escape.IsOpen && !UiEdit.IsEditing && !Dialog.IsShowing && Character.IsAlive && _reviveTimer <= 0f;
     }
