@@ -138,7 +138,7 @@ internal static class RaidChecks
 
     private static void Spells()
     {
-        Dictionary<string, int> Cast(int type, float seconds, out CombatEngine engine, out CombatMob boss)
+        Dictionary<string, int> Cast(int type, float seconds, out CombatEngine engine, out CombatMob boss, int healthPercent = 90)
         {
             var cast = new Dictionary<string, int>();
             engine = Arena();
@@ -146,7 +146,7 @@ internal static class RaidChecks
             engine.MobCastFinished += (_, spell, _, _) => cast[spell.Name] = cast.GetValueOrDefault(spell.Name) + 1;
             boss.Aggroed = true;
             // Some spells wait until the boss is hurt.
-            boss.Hp = boss.MaxHp * 9 / 10;
+            boss.Hp = boss.MaxHp * healthPercent / 100;
             Run(engine, seconds);
             return cast;
         }
@@ -168,7 +168,8 @@ internal static class RaidChecks
         }
         var fear = Cast(72006, 120, out _, out _);
         Check(fear.GetValueOrDefault("Rotting Flesh") >= 3 && fear.GetValueOrDefault("Dragon Roar") >= 3, "a dracoliche: " + Text(fear));
-        var maestro = Cast(76006, 60, out _, out CombatMob rancor);
+        // His touches heal him, so he starts low enough to stay hurt for the whole minute.
+        var maestro = Cast(76006, 60, out _, out CombatMob rancor, healthPercent: 50);
         Check(maestro.GetValueOrDefault("Life Drain") >= 2 && rancor.Spells.First(e => e.Spell.Name == "Life Drain").Spell.Resist == ResistType.Poison && rancor.Profile.Has(MobSpecial.DualWield), "Maestro of Rancor: " + Text(maestro));
         Check(MobClassDatabase.Spell("Life Drain")!.Resist == ResistType.Magic, "the Maestro's own version leaves the shared spell alone");
 

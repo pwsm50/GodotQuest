@@ -36,6 +36,12 @@ internal static class MobClassChecks
         MobProfile vox = MobClassDatabase.Find(73057, "permafrost", "Lady Vox", 55);
         Check(vox.Class == ClassId.Cleric && vox.Source == MobClassSource.Takp && vox.Spells.Entries.Any(e => e.Spell.Name == "Complete Healing"), "Lady Vox is a cleric with Complete Healing");
         MobProfile oracle = MobClassDatabase.Find(54001, "gfaydark", "orc oracle", 5);
+        string[] later = ["Annul Magic", "Rune V", "Tashanian", "Asphyxiate", "Fetter", "Calefaction"];
+        Check(!all.Any(p => p.Spells.Entries.Any(e => later.Contains(e.Spell.Name))), "no creature knows a spell from after March 2000");
+        Check(!all.Any(p => p.Has(MobSpecial.Flurry) || p.Has(MobSpecial.Rampage) || p.Has(MobSpecial.AreaRampage)), "flurry and rampage came later");
+        Check(MobClassDatabase.Find(0, "gukbottom", "a froglok tal shaman", 30).Spells.Entries.Any(e => e.Spell.Name == "Companion Spirit"), "a froglok tal shaman calls the pet it was seen with");
+        Check(all.Where(p => p.Class == ClassId.Wizard && p.Level > 50 && p.Source == MobClassSource.Takp && p.Spells.Entries.Count > 0)
+            .All(p => p.Spells.Entries.Any(e => e.Use.HasFlag(MobSpellUse.Nuke) && e.MinLevel <= p.Level && e.MaxLevel >= p.Level)), "wizards above level 50 still have nukes");
         Check(oracle.Class == ClassId.Shaman && oracle.Spells.Entries.Count > 0, "the Greater Faydark orc oracle is a shaman by name");
         Check(MobClassDatabase.Find(0, "nowhere", "a made up wizard", 10) is { Class: ClassId.Wizard, Source: MobClassSource.Inferred }, "an unknown wizard is one by name");
         Check(MobClassDatabase.Find(0, "nowhere", "a large rat", 1).Class == ClassId.Warrior, "an unknown animal fights as a warrior");

@@ -16,7 +16,9 @@ CAMP_CHECK_RAID_ONLY checks the rules, or how they act in a zone.
 
 ## Unreleased — Mob classes, spells and abilities
 
-Mobs have their EverQuest class with mana, stamina, resists and abilities, and use them. Casters nuke, heal, root, snare, slow, buff themselves and call pets. Warriors bash and kick, rogues backstab, monks strike and shadowknights use Harm Touch. Snakes poison, ghouls root, and strong creatures summon, enrage or flurry. The player's spells can now be resisted, and creatures immune to stun, mez, charm, fear, snare, magic or weapons are. Mobs from level 8 can attack twice. The data covers 6,665 creatures in the 73 launch zones and Greater Faydark. It is a later reconstruction and not launch data. See [mob classes](docs/reference/mob-classes.md).
+Mobs have their EverQuest class with mana, stamina, resists and abilities, and use them. Casters nuke, heal, root, snare, slow, buff themselves and call pets. Warriors bash and kick, rogues backstab, monks strike and shadowknights use Harm Touch. Snakes poison, ghouls root, and strong creatures summon or enrage. The player's spells can now be resisted, and creatures immune to stun, mez, charm, fear, snare, magic or weapons are. Mobs from level 8 can attack twice. The data covers 6,898 creatures in the 73 launch zones and Greater Faydark. It is a later reconstruction and not launch data. See [mob classes](docs/reference/mob-classes.md).
+
+Spells follow the game's own spell file of 14 March 2000, just before the first expansion: no spells above level 50, no rampage and no flurry, which came later. 27 creatures call the pets that players saw them with around January 2000.
 
 CAMP_CHECK_MOBCLASS_ONLY checks the rules and a casting fight.
 
