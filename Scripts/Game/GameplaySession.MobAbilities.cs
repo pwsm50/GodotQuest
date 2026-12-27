@@ -18,17 +18,24 @@ public partial class GameplaySession
 
     private void WireMobAbilities()
     {
-        Combat.CanSeePlayer = mob => Content.FindNpc(mob.DefId) is not { } npc || HasLineOfSight(npc, new Vector3(Combat.PlayerX, Combat.PlayerY, Combat.PlayerZ));
-        Combat.MobCastStarted += (mob, spell, target) =>
+        WireMobActions(Combat);
+        Combat.PlayerSummoned += SummonPlayer;
+        Combat.MobKilled += mob => { if (mob.Owner != null) _petCorpses[mob.DefId] = PetCorpseSeconds; };
+    }
+
+    /// <summary>What mobs do in a fight, whoever they fight.</summary>
+    private void WireMobActions(CombatEngine engine)
+    {
+        engine.CanSeePlayer = mob => Content.FindNpc(mob.DefId) is not { } npc || HasLineOfSight(npc, new Vector3(engine.PlayerX, engine.PlayerY, engine.PlayerZ));
+        engine.MobCastStarted += (mob, spell, target) =>
         {
             Actors.PlayOneShot(mob.DefId, AvatarAnimState.Cast);
             // A patrolling mob stops to finish its spell.
             if (Content.FindNpc(mob.DefId) is { Busy: false, Route: not null } npc) npc.WaitTimer = MathF.Max(npc.WaitTimer, spell.CastSeconds);
         };
-        Combat.MobSpecialAttack += (mob, _) => Actors.PlayOneShot(mob.DefId, AvatarAnimState.Attack);
-        Combat.PlayerSummoned += SummonPlayer;
-        Combat.MobPetSummoned += SpawnMobPet;
-        Combat.MobKilled += mob => { if (mob.Owner != null) _petCorpses[mob.DefId] = PetCorpseSeconds; };
+        engine.MobSpecialAttack += (mob, _) => Actors.PlayOneShot(mob.DefId, AvatarAnimState.Attack);
+        engine.MobSwung += mob => Actors.PlayOneShot(mob.DefId, AvatarAnimState.Attack);
+        engine.MobPetSummoned += SpawnMobPet;
     }
 
     private void SetMobClass(CombatMob mob, NpcDef def)
@@ -67,7 +74,7 @@ public partial class GameplaySession
         mob.AttacksOnSight = false;
         mob.Owner = owner;
         owner.Pet = mob;
-        mob.Aggroed = owner.Aggroed;
+        if (owner.Aggroed) (owner.Holder ?? Combat).Anger(mob);
     }
 
     private static string PetModel(MobPetTemplate pet) => pet.Race switch
@@ -80,7 +87,13 @@ public partial class GameplaySession
     {
         CombatMob owner = mob.Owner!;
         if (!owner.IsAlive || Content.FindNpc(owner.DefId) is not { IsAlive: true } master) { Combat.DismissMob(mob); return true; }
-        if (owner.Aggroed || mob.Aggroed) { owner.Aggroed = mob.Aggroed = true; return false; }
+        if (owner.Aggroed || mob.Aggroed)
+        {
+            // They share whoever one of them is after.
+            CombatMob busy = owner.Aggroed ? owner : mob, idle = busy == owner ? mob : owner;
+            if (!idle.Aggroed) (busy.Holder ?? Combat).Anger(idle);
+            return false;
+        }
         if (!mob.CanMove || mob.Casting != null) return true;
         Pursuit p = Engage(npc);
         p.Home = At(master);

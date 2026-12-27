@@ -24,7 +24,7 @@ Known gaps to tackle later, for Paul, ChatGPT, Claude or anyone else picking up 
 
 Reported by earlier work. Paul has not ranked these.
 
-- **Quest leftovers.** Creatures do not fight each other in scripted battles, creatures of Kunark and later zones have no loot yet, and tradeskill combines, foraging and fishing are missing, so some quests cannot be finished. See [quests](docs/reference/quests.md#known-gaps).
+- **Quest leftovers.** Nobody joins a scripted duel, so larger battles may not play out in full, creatures of Kunark and later zones have no loot yet, and tradeskill combines, foraging and fishing are missing, so some quests cannot be finished. See [quests](docs/reference/quests.md#known-gaps).
 - **Most spells on sale are not in the game.** Merchants list 650 scrolls, and about 500 of them have no matching ability yet. See [merchants](docs/reference/merchants.md#scrolls).
 - **A few gear looks are missing.** 14 hand-written items have no match in EverQuest, and townspeople do not wear robes or hold weapons from the item data. See [equipment looks](docs/reference/equipment-looks.md#not-matched).
 - **Bows, throwing weapons and arrows cannot be fired.** They can be worn and their stats count, but the game has no ranged attack. Arrow damage is not in `Loot.items.json`, because the importer only keeps damage that comes with a delay. See [gear slots](docs/reference/loot-and-inventory.md#gear-slots).

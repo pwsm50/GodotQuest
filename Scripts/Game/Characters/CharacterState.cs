@@ -69,6 +69,8 @@ public sealed class ActiveEffect
     public int ZoomPercent { get; set; }
     public int PoisonCounters { get; set; }
     public int DiseaseCounters { get; set; }
+    /// <summary>Whose spell it is, when it works on a mob.</summary>
+    [System.Text.Json.Serialization.JsonIgnore] internal Combat.CombatEngine? Caster { get; set; }
 
     public bool IsPermanent => DurationSeconds <= 0f;
     internal const string WornPrefix = "worn:";

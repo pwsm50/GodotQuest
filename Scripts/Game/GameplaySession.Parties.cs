@@ -8,7 +8,6 @@ namespace CampCheck;
 public partial class GameplaySession
 {
     internal PartyRoster Parties {get;private set;}=null!;
-    private CharacterState? _botAttacker;
     private PartyWindows _partyUi=null!;
     internal InvitePrompt Invitation {get;}=new();
     internal PlayerFrame TargetFrameForTest=>(PlayerFrame)_world.Hud.TargetPanel;
@@ -25,6 +24,11 @@ public partial class GameplaySession
     {
         Parties=new PartyRoster(Character);
         Loot.Roster=Parties;
+        Combat.IsAlly=engine=>Parties.Allied(engine.Player);
+        Combat.Sharers=()=>Parties.InRaid(Character) ? Parties.Raiders.Count() : Parties.Own?.Members.Count??1;
+        Combat.Group=()=>GroupOf(Character);
+        Combat.OtherHit+=ShowOtherHit;
+        Combat.AllyReached+=ShowAlly;
         Loot.Wallet=c=>_bots.FirstOrDefault(b=>b.State==c)?.Engine;
         Parties.Notice+=s=>Say(ChatKind.System,s);
         _partyUi=new PartyWindows(Parties,_world.AssetsRoot,member=>{
@@ -35,6 +39,7 @@ public partial class GameplaySession
         AddChild(Invitation);
         Invitation.Answered+=AnswerInvitation;
         Parties.Changed+=()=>{
+            _bandsChanged=true;
             if(!Parties.InRaid(Character)) Loot.EndRaid();
             CheckInvitation();
             if(LootPanel is {Visible:true}) LootPanel.RefreshList();

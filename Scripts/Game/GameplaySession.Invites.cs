@@ -83,27 +83,38 @@ public partial class GameplaySession
         else Parties.Invite(offer.From,Character);
     }
 
-    private void SummonParty(bool raid)
+    /// <summary>A tank, a healer, someone for crowd control or songs, and two who deal damage.</summary>
+    private ClassId[] GroupMix()=>[Any(ClassId.Warrior,ClassId.Paladin,ClassId.ShadowKnight),Any(ClassId.Cleric,ClassId.Druid,ClassId.Shaman),
+        Any(ClassId.Enchanter,ClassId.Bard),Any(ClassId.Rogue,ClassId.Monk,ClassId.Ranger),Any(ClassId.Wizard,ClassId.Magician,ClassId.Necromancer)];
+
+    /// <summary>All fourteen classes in four groups. The last group has the free spot.</summary>
+    private static readonly ClassId[] RaidMix=[
+        ClassId.Warrior,ClassId.Cleric,ClassId.Shaman,ClassId.Bard,ClassId.Rogue,ClassId.Monk,
+        ClassId.Paladin,ClassId.Cleric,ClassId.Druid,ClassId.Enchanter,ClassId.Ranger,ClassId.Rogue,
+        ClassId.ShadowKnight,ClassId.Cleric,ClassId.Bard,ClassId.Enchanter,ClassId.Necromancer,ClassId.Magician,
+        ClassId.Warrior,ClassId.Cleric,ClassId.Wizard,ClassId.Wizard,ClassId.Magician];
+
+    private void SummonParty(bool raid,string arg)
     {
         void Info(string text)=>Say(ChatKind.System,text);
+        string command=raid ? "/summonraid" : "/summongroup";
         int need=raid ? 23 : 5;
+        if(ReadOrder(arg,counted:false) is not {} order || order.Classes.Length>need)
+        { Info($"Use {command} [{SummonHelp}], such as {command} best 50."); return; }
         if(raid && (Parties.Own!=null || Parties.InRaid(Character)))
         { Info("Leave your group with /leave before you summon a raid."); return; }
-        // A raid needs every test player there is, so it takes in those already here.
-        int free=raid ? _bots.Count : _bots.Count(b=>Parties.Of(b.State)==null && !Parties.InRaid(b.State));
-        int spawn=Math.Min(need,BotNames.Length-_bots.Count);
-        if(spawn+free<need) { Info("Too many test players are grouped already. Use /bot clear first."); return; }
-        if(spawn>0 && !SummonBots(spawn)) return;
+        if(raid) ClearBots();
+        else if(BotNames.Length-_bots.Count<need) { Info("Too many test players are here already. Use /bot clear first."); return; }
 
+        // Classes that were asked for take the places of the least important ones.
+        var mix=raid ? RaidMix.ToList() : GroupMix().ToList();
+        foreach(var cls in order.Classes) if(!mix.Remove(cls)) mix.RemoveAt(mix.Count-1);
+        if(!SummonBots(order,order.Classes.Concat(mix).ToArray())) return;
+
+        var members=_bots.TakeLast(need).Select(b=>b.State).ToArray();
         Parties.Quiet=true;
-        CharacterState[] members;
         try
         {
-            if(raid)
-                foreach(var b in _bots)
-                    if(Parties.Of(b.State)!=null || Parties.InRaid(b.State)) Parties.Leave(b.State);
-            // The newest come first in a group, because they stand next to the player.
-            members=_bots.Select(b=>b.State).Where(s=>Parties.Of(s)==null && !Parties.InRaid(s)).TakeLast(need).ToArray();
             foreach(var party in members.Chunk(6))
             {
                 Parties.CreateGroup(party[0]);
@@ -114,8 +125,9 @@ public partial class GameplaySession
             }
         }
         finally { Parties.Quiet=false; }
-        if(raid) Info($"{members[0].Name} leads a raid of 23. The group of {members[18].Name} has a free spot. " +
+        string kind=$"level {order.Level} with {GearName(order.Gear)}";
+        if(raid) Info($"{members[0].Name} leads a raid of 23, {kind}. The group of {members[18].Name} has a free spot. " +
             $"/tell {members[18].Name} invite please asks for a group invite, /tell {members[1].Name} invite please for a raid invite.");
-        else Info($"{members[0].Name} leads a group of five. /tell {members[1].Name} invite please asks to join.");
+        else Info($"{members[0].Name} leads a group of five, {kind}: {string.Join(", ",members.Select(m=>$"{m.Name} ({m.ClassName})"))}. /tell {members[1].Name} invite please asks to join.");
     }
 }

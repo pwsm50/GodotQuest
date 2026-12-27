@@ -174,10 +174,10 @@ public sealed partial class CombatEngine
     private void LandItemSpell(MobSpell spell, CombatMob? target)
     {
         const int areaAroundTarget = 8;
-        if (spell.Effects.FirstOrDefault(e => e.Kind == GoodwillEffect) is { } goodwill)
+        if (spell.Has(GoodwillEffect))
         {
             VisualEffect?.Invoke(spell.Look, null, false);
-            Befriended?.Invoke(goodwill.Value(_player.Level, _rng), true);
+            Befriended?.Invoke(spell.Effects.First(e => e.Kind == GoodwillEffect).Value(_player.Level, _rng), true);
             return;
         }
         if (!HitsEnemies(spell) || spell.IsBeneficial && target == null) { LandOnPlayer(spell); return; }
@@ -247,7 +247,7 @@ public sealed partial class CombatEngine
         if (WrongKind(spell, mob) != null) return;
         if (mob.Profile.Has(MobSpecial.MagicImmune) || mob.Profile.Has(MobSpecial.PlayerImmune))
         {
-            mob.Aggroed = true;
+            Anger(mob);
             Message?.Invoke($"{mob.Name} is immune to magic.");
             return;
         }
@@ -256,7 +256,7 @@ public sealed partial class CombatEngine
             : SpellStrength(spell.Resist, mob.Resist(spell.Resist), level, mob.Level, spell.ResistAdjust, spell.IsDirectDamage, targetIsPlayer: false, spell.IsLifetap);
         if (strength <= 0)
         {
-            mob.Aggroed = true;
+            Anger(mob);
             Message?.Invoke($"{mob.Name} resisted your {spell.Name}!");
             CombatText?.Invoke(mob, "Resist", 0);
             return;
@@ -277,13 +277,14 @@ public sealed partial class CombatEngine
         ActiveEffect? lasting = SpellEffects.Build(spell, level, mob.Level, onPlayer: false, _rng);
         if (lasting != null && TrimForImmunity(mob, lasting))
         {
+            lasting.Caster = this;
             mob.Effects.RemoveAll(e => e.Id == lasting.Id);
             mob.Effects.Add(lasting);
             SyncHpBonus(mob);
             if (mob.IsControlled && mob.Casting != null) InterruptMobCast(mob);
         }
-        if (forgets) { mob.Aggroed = mob.AggroPet = false; Message?.Invoke($"{mob.Name} forgets you."); return; }
-        if (lasting?.IsLull != true) mob.Aggroed = true;
+        if (forgets) { Lose(mob); Message?.Invoke($"{mob.Name} forgets you."); return; }
+        if (lasting?.IsLull != true) Anger(mob, lasting == null ? 1f : EffectThreat(lasting));
         if (damage <= 0) return;
         int taken = Math.Min(damage, mob.Hp);
         DamageMob(mob, damage, spell.Name);

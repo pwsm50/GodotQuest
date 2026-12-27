@@ -1,0 +1,217 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text.Json.Serialization;
+using CampCheck.Game.Characters;
+
+namespace CampCheck.Game.Combat;
+
+public sealed partial class CombatMob
+{
+    private bool _aggroed;
+    private int _playerDamage;
+
+    /// <summary>In a fight with <see cref="Holder"/>. Ending the fight forgets everyone who took part.</summary>
+    public bool Aggroed
+    {
+        get => _aggroed;
+        set
+        {
+            _aggroed = value;
+            if (value) return;
+            Holder = null;
+            Threat.Clear();
+        }
+    }
+
+    /// <summary>The test player this mob is after, or null for the player.</summary>
+    [JsonIgnore] public CombatEngine? Holder { get; internal set; }
+    /// <summary>How much the mob hates everyone in the fight.</summary>
+    [JsonIgnore] internal Dictionary<CombatEngine, float> Threat { get; } = new();
+
+    /// <summary>Damage from players, test players and their pets this life. Only a mob they have hurt calls its friends.</summary>
+    public int PlayerDamage
+    {
+        get => _playerDamage;
+        set { _playerDamage = value; if (value == 0) OthersDamage = 0; }
+    }
+    /// <summary>The part of <see cref="PlayerDamage"/> that test players did.</summary>
+    internal int OthersDamage { get; set; }
+    internal int LocalDamage => PlayerDamage - OthersDamage;
+}
+
+// Several characters in one fight. Each has an engine of their own, and all of them share the zone's mobs. The engine
+// of whoever holds a mob's attention moves its timers, so a mob never acts twice. docs/reference/test-players.md.
+public sealed partial class CombatEngine
+{
+    /// <summary>How far above the holder's threat someone must get before the mob turns to them.</summary>
+    private const float TurnNear = 1.1f, TurnFar = 1.3f;
+    private const float KillShareMeters = 100f;
+
+    /// <summary>The player's engine, for a test player. Null for the player's own.</summary>
+    private readonly CombatEngine? _world;
+    private CombatEngine? _castAlly;
+
+    /// <summary>A test player's engine. Mobs, their deaths and all text belong to the player's engine.</summary>
+    internal CombatEngine(CharacterState player, CombatEngine world) : this(player)
+    {
+        _world = world;
+        _clock = world._clock;
+    }
+
+    /// <summary>The group in reach of group spells and songs, with this character in it.</summary>
+    internal Func<IEnumerable<CombatEngine>>? Group { get; set; }
+    /// <summary>Whether a test player's kill counts for the player.</summary>
+    internal Func<CombatEngine, bool>? IsAlly { get; set; }
+    /// <summary>How many share the experience of a kill.</summary>
+    internal Func<int>? Sharers { get; set; }
+    /// <summary>Who gets helpful spells for one character. Null for the caster.</summary>
+    internal CombatEngine? AllyTarget { get; set; }
+    /// <summary>The friend a spell is being cast on.</summary>
+    internal CombatEngine? CastAlly => _casting != null ? _castAlly : null;
+    /// <summary>A helpful spell reached somebody else.</summary>
+    internal event Action<AbilityDef, CombatEngine>? AllyReached;
+    /// <summary>A test player hurt a mob.</summary>
+    internal event Action<CombatEngine, CombatMob, int>? OtherHit;
+
+    private IReadOnlyList<CombatMob> AllMobs => (_world ?? this)._mobs;
+    /// <summary>What <see cref="CombatMob.Holder"/> says when a mob is after this character.</summary>
+    private CombatEngine? AsHolder => _world == null ? null : this;
+    internal bool Holds(CombatMob mob) => ReferenceEquals(mob.Holder, AsHolder);
+    private bool TakesPart(CombatMob mob) => Holds(mob) || mob.Threat.ContainsKey(this);
+    private float DistanceTo(CombatEngine other)
+        => MathF.Sqrt(MathF.Pow(other._playerX - _playerX, 2) + MathF.Pow(other._playerY - _playerY, 2) + MathF.Pow(other._playerZ - _playerZ, 2));
+    private bool _retired;
+    private bool CanFight => _player.IsAlive && !_feigned && !_retired;
+
+    /// <summary>The fights that matter to the player: their own and those of their group or raid.</summary>
+    internal IReadOnlyList<CombatMob> OwnFights()
+        => _mobs.All(m => m.Holder == null) ? _mobs : _mobs.Where(m => m.Holder == null || m.Threat.ContainsKey(this) || IsAlly?.Invoke(m.Holder) == true).ToList();
+
+    /// <summary>Time goes on for spells and timers of mobs while the player lies dead.</summary>
+    internal void PassTime(float dt) => _clock += dt;
+
+    // ------------------------------------------------------------------------------------------------ threat
+
+    /// <summary>Starts a fight with this character, or adds to their threat in one that is under way.</summary>
+    internal void Anger(CombatMob mob, float threat = 1f)
+    {
+        // What a fallen test player's spells still do angers nobody.
+        if (_world != null && !CanFight) return;
+        if (!mob.Aggroed)
+        {
+            mob.Aggroed = true;
+            Take(mob);
+        }
+        float mine = mob.Threat[this] = mob.Threat.GetValueOrDefault(this) + threat;
+        if (Holds(mob)) return;
+        CombatEngine holder = mob.Holder ?? _world!;
+        float needed = mob.Threat.GetValueOrDefault(holder) * (InMeleeRange(mob) ? TurnNear : TurnFar);
+        if (!holder.CanFight || mine > needed) Take(mob);
+    }
+
+    private void Take(CombatMob mob)
+    {
+        mob.Holder = AsHolder;
+        mob.AggroPet = false;
+        // The player's engine has every mob of the zone already.
+        if (_world != null) AddMob(mob);
+    }
+
+    /// <summary>A taunt puts the character just above everyone else. It may fail against someone else's mob.</summary>
+    private void Taunt(CombatMob mob)
+    {
+        if (mob.Aggroed && !Holds(mob) && !Roll(Math.Clamp(60 + (_player.Level - mob.Level) * 5, 10, 95)))
+        {
+            Message?.Invoke($"You fail to taunt {mob.Name}.");
+            Anger(mob);
+            return;
+        }
+        Anger(mob);
+        mob.Threat[this] = mob.Threat.Values.Max() + 1f;
+        Take(mob);
+        Message?.Invoke($"You taunt {mob.Name}!");
+    }
+
+    /// <summary>The mob forgets this character and turns to the next, or the fight is over.</summary>
+    internal void Forget(CombatMob mob) => Lose(mob);
+
+    private void Lose(CombatMob mob)
+    {
+        mob.Threat.Remove(this);
+        if (!mob.Aggroed || !Holds(mob)) return;
+        CombatEngine? next = mob.Threat.Where(t => t.Key.CanFight).OrderByDescending(t => t.Value).Select(t => t.Key).FirstOrDefault();
+        if (next != null) next.Take(mob);
+        else mob.Aggroed = mob.AggroPet = false;
+    }
+
+    /// <summary>Everything forgets this character, as when they feign death or leave.</summary>
+    internal void LoseAll()
+    {
+        foreach (CombatMob mob in AllMobs) Lose(mob);
+    }
+
+    /// <summary>A test player goes for good.</summary>
+    internal void Retire()
+    {
+        _retired = true;
+        LoseAll();
+    }
+
+    /// <summary>Hands the character's fights to the others in them. Without others the mobs stay as they are.</summary>
+    private void PassOnFights()
+    {
+        foreach (CombatMob mob in AllMobs)
+            if (_world != null || mob.Threat.Any(t => t.Key != this && t.Key.CanFight)) Lose(mob);
+    }
+
+    private void HealThreat(CombatEngine healed, int amount)
+    {
+        if (amount <= 0) return;
+        foreach (CombatMob mob in AllMobs)
+            if (mob.IsAlive && mob.Aggroed && healed.TakesPart(mob)) Anger(mob, amount * .5f);
+    }
+
+    /// <summary>What a harmful effect is worth in threat, by level, so that crowd control draws attention.</summary>
+    private float EffectThreat(ActiveEffect effect) => effect.IsLull ? 0f : 5f + _player.Level * (effect.IsMez || effect.IsStun || effect.SlowPct > 0f ? 1.5f : .5f);
+
+    // ------------------------------------------------------------------------------------------------ friends
+
+    /// <summary>Everyone a helpful ability reaches.</summary>
+    private List<CombatEngine> Friends(AbilityDef ability)
+    {
+        if (ability.TargetType == AbilityTarget.SingleAlly) return [_castAlly is { _player.IsAlive: true } ally ? ally : this];
+        if (ability.TargetType != AbilityTarget.Group || Group == null) return [this];
+        return Group().Append(this).Distinct().Where(e => e._player.IsAlive && DistanceTo(e) <= SongRangeMeters).ToList();
+    }
+
+    private void HealFriend(CombatEngine friend, AbilityDef ability, int amount)
+    {
+        int healed = friend.ApplyHealing(amount);
+        HealThreat(friend, healed);
+        Message?.Invoke($"{ability.Name} heals {friend._player.Name} for {healed}.");
+        if (friend == this) return;
+        friend.Message?.Invoke($"{_player.Name}'s {ability.Name} heals you for {healed}.");
+        AllyReached?.Invoke(ability, friend);
+    }
+
+    private void StrengthenFriend(CombatEngine friend, AbilityDef ability, ActiveEffect effect)
+    {
+        friend._player.AddEffect(effect.Clone());
+        if (friend != this && ability.HealMax <= 0f) AllyReached?.Invoke(ability, friend);
+    }
+
+    // ------------------------------------------------------------------------------------------------ kills
+
+    /// <summary>A test player's kill. It counts for the player when they helped, or when their group or raid made it.</summary>
+    private void FinishKill(CombatMob mob, CombatEngine killer)
+        => HandleMobDeath(mob, killer._player.Name, credited: mob.LocalDamage > 0 || IsAlly?.Invoke(killer) == true);
+
+    private int Share(CombatMob mob, int xp)
+    {
+        int among = Math.Max(1, Sharers?.Invoke() ?? 1);
+        // Whoever stays behind learns nothing from what the others do.
+        if (mob.LocalDamage <= 0 && DistanceToPlayer(mob) > KillShareMeters) return 0;
+        return Math.Max(1, xp / among);
+    }
+}

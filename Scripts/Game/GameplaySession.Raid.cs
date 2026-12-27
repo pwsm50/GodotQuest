@@ -15,11 +15,7 @@ public partial class GameplaySession
 
     private void WireRaids()
     {
-        Combat.RaidShout += (mob, text) =>
-        {
-            Say(ChatKind.Shout, $"{mob.Name} shouts, '{text}'");
-            ShowMessage($"{mob.Name} shouts, '{text}'", 5.0);
-        };
+        Combat.RaidShout += ShowRaidShout;
         Combat.PlayerThrown += (mob, outward, upward) =>
         {
             if (_world.Player is not { } player) return;
@@ -28,6 +24,12 @@ public partial class GameplaySession
             away = away.LengthSquared() < 0.01f ? new Vector3(MathF.Sin(mob.Yaw), 0f, MathF.Cos(mob.Yaw)) : away.Normalized();
             player.Launch(away * outward + Vector3.Up * upward);
         };
+    }
+
+    private void ShowRaidShout(CombatMob mob, string text)
+    {
+        Say(ChatKind.Shout, $"{mob.Name} shouts, '{text}'");
+        ShowMessage($"{mob.Name} shouts, '{text}'", 5.0);
     }
 
     /// <summary>Raid bosses are known by their type, so the spawn data needs no mark for them.</summary>
@@ -60,7 +62,7 @@ public partial class GameplaySession
         {
             _fearTurn = 1.5f + Random.Shared.NextSingle() * 1.5f;
             Vector3 at = player.GlobalPosition;
-            CombatMob? terror = Combat.Mobs.Where(m => m.IsAlive && m.Aggroed).MinBy(m => m.DistanceTo(at.X, at.Y, at.Z));
+            CombatMob? terror = Combat.Mobs.Where(m => m.IsAlive && m.Aggroed && m.Holder == null).MinBy(m => m.DistanceTo(at.X, at.Y, at.Z));
             Vector3 away = terror == null ? Vector3.Zero : new Vector3(at.X - terror.X, 0f, at.Z - terror.Z);
             away = away.LengthSquared() < 0.01f ? Vector3.Forward.Rotated(Vector3.Up, Random.Shared.NextSingle() * MathF.Tau) : away.Normalized();
             _fearDirection = away.Rotated(Vector3.Up, (Random.Shared.NextSingle() - 0.5f) * 2f);

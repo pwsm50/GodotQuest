@@ -88,6 +88,7 @@ internal static class ItemEffectChecks
             engine.PlayerGated += () => seen++;
             engine.PlayerShadowStepped += () => seen++;
             engine.ItemSummoned += _ => seen++;
+            engine.Befriended += (_, _) => seen++;
             engine.Message += text => { if (!text.EndsWith("begins to glow.")) seen++; };
             player.TakeDamage(100);
             player.RestoreEndurance(-20);
@@ -194,6 +195,14 @@ internal static class ItemEffectChecks
         Check(player.IllusionRace is 6 or 60 && player.ActiveEffects.Count(e => e.IllusionRace != 0) == 1, "only one illusion at a time");
         player.RemoveEffect(player.ActiveEffects.First(e => e.IllusionRace != 0).Id);
         Check(player.IllusionRace == 0, "taking the buff off ends it");
+        int lent = 0;
+        engine.FriendTarget = _ => null;
+        engine.Befriended += (points, _) => lent += points;
+        var glamour = ItemDatabase.All.First(item => item.Name == "Ornate Velium Pendant" && item.Click != null && ItemSpells.Get(item.Click.SpellId)!.Has(19));
+        Check(ItemSpells.Get(glamour.Click!.SpellId)!.Effects.First(e => e.Kind == 19).Value(50, new Random(1)) == 100, "the pendant lends 100 points of standing");
+        engine.TryUseItem(new ItemUse(glamour, true, () => -1, () => { }));
+        Finish(engine);
+        Check(lent == 100, $"using the pendant lends them ({lent}, {said.Last()})");
 
         engine.TryUseItem(guise);
         player.Inventory.Root.Slots[Array.FindIndex(player.Inventory.Root.Slots, s => s?.Id == "guise_of_the_deceiver")] = null;

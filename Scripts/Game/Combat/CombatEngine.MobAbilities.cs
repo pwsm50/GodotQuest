@@ -238,7 +238,7 @@ public sealed partial class CombatEngine
         if (Roll(list.SelfChance) && TryList(mob, helpful, mob, false)) return;
         if (Roll(list.AllyChance))
         {
-            CombatMob? friend = _mobs.FirstOrDefault(m => m.IsAlive && m != mob && m.Hp * 2 <= m.MaxHp && IsFriend(mob, m)
+            CombatMob? friend = AllMobs.FirstOrDefault(m => m.IsAlive && m != mob && m.Hp * 2 <= m.MaxHp && IsFriend(mob, m)
                 && m.DistanceTo(mob.X, mob.Y, mob.Z) <= AllyCastMeters);
             if (friend != null && TryList(mob, MobSpellUse.Heal, friend, false)) return;
         }
@@ -677,7 +677,7 @@ public sealed partial class CombatEngine
         int strength = SpellStrength(ability.Resist, mob.Resist(ability.Resist), _player.Level, mob.Level, ability.HealMax > 0f ? -200 : 0,
             ability.DamageMax > 0f, targetIsPlayer: false);
         if (strength > 0) return strength;
-        mob.Aggroed = true;
+        Anger(mob);
         Message?.Invoke($"{mob.Name} resisted your {ability.Name}!");
         CombatText?.Invoke(mob, "Resist", 0);
         return 0;
@@ -692,6 +692,7 @@ public sealed partial class CombatEngine
     /// <summary>A combat message that only matters to someone close enough to notice.</summary>
     private void Near(CombatMob mob, string text)
     {
-        if (DistanceToPlayer(mob) <= IdleCastMeters) Message?.Invoke(text);
+        CombatEngine audience = _world ?? this;
+        if (audience.DistanceToPlayer(mob) <= IdleCastMeters) audience.Message?.Invoke(text);
     }
 }

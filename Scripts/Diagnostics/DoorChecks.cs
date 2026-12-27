@@ -9,7 +9,8 @@ using Godot;
 namespace CampCheck.Diagnostics;
 
 /// <summary>
-/// Doors, levers and lifts. CAMP_CHECK_DOORS_ONLY=1 checks the data without a world, any zone code also uses every door
+/// Doors, levers and lifts. CAMP_CHECK_DOORS_ONLY=1 checks the data without a world, models also looks for
+/// the door models of every extracted zone, any zone code also uses every door
 /// of that zone, and a zone code with a number such as gfaydark:69 only rides that lift.
 /// A zone needs its door models, so it needs an EverQuest installation.
 /// </summary>
@@ -38,6 +39,25 @@ internal static class DoorChecks
         Check(zones["gfaydark"].Count(d => d.Kind == DoorKind.Lift) == 3 && zones["paineel"].Count(d => d.Kind == DoorKind.Lift) == 1, "lifts: " + lifts);
         Check(all.All(x => x.Door.Kind != DoorKind.Teleporter || x.Door.To != null), "every teleporter leads somewhere");
         GD.Print($"DOORS rules: {_failures} failures");
+        return _failures == 0;
+    }
+
+    internal static bool RunModels(string assetsRoot)
+    {
+        _failures = 0;
+        int zones = 0, found = 0;
+        foreach (string zone in CampCheck.Shared.EqAssetsIndex.Load(assetsRoot).Zones.Keys)
+        {
+            var wanted = ZoneDoorData.Load(zone).Where(d => !d.OutOfEra && d.Kind != DoorKind.Hidden).Select(d => d.Model).ToHashSet(StringComparer.OrdinalIgnoreCase);
+            if (wanted.Count == 0) continue;
+            if (EqObjectModels.Installation(assetsRoot, zone) is not { } folder) { Check(false, zone + " has no EverQuest folder"); continue; }
+            var models = EqObjectModels.Load(folder, zone, wanted);
+            var missing = wanted.Where(w => !models.Models.ContainsKey(w)).ToList();
+            var bare = models.Models.Values.SelectMany(p => p).Where(p => p.Blend != EqModelBlend.Hidden && p.Texture != "" && models.Texture(p.Texture) == null).Select(p => p.Texture).Distinct().ToList();
+            zones++; found += wanted.Count - missing.Count;
+            if (missing.Count + bare.Count > 0) Check(false, $"{zone}: no model for {string.Join(", ", missing)}; no texture {string.Join(", ", bare)}");
+        }
+        Check(zones > 0, $"{found} door models found for {zones} zones");
         return _failures == 0;
     }
 

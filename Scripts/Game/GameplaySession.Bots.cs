@@ -19,23 +19,61 @@ public partial class GameplaySession
         "Who's pulling next?", "I should have brought another bag.", "Anyone else working on their spells?"
     ];
 
+    private static readonly HashSet<string> Women=["Kessa","Miriel","Lysa","Vella","Cerys","Delia","Enid","Greta","Iris","Juno","Kira","Mara"];
+    private const float ReviveSeconds=10f;
+    private const string SummonHelp="basic, medium or best · level 1 to 50 · class names";
+
     // Bots are session actors only. They never enter the roster, spawn pool or world save.
-    private sealed class TestPlayer(SpawnedNpc actor,CharacterState state,Vector3 home)
+    private sealed class TestPlayer(SpawnedNpc actor,CharacterState state,CombatEngine engine,GearTier gear,Vector3 home)
     {
         public readonly SpawnedNpc Actor=actor;
         public readonly CharacterState State=state;
-        public readonly CombatEngine Engine=new(state);
-        public readonly Vector3 Home=home;
+        public readonly CombatEngine Engine=engine;
+        public readonly GearTier Gear=gear;
+        public readonly AbilityDef[] Abilities=state.KnownAbilityIds.Select(AbilityDatabase.Get).OfType<AbilityDef>().Where(a=>!a.LendsGoodwill).ToArray();
         public readonly Pursuit Steering=new();
+        public Vector3 Home=home;
         public Vector3 Goal=home;
-        public SpawnedNpc? Enemy;
-        public CombatMob? Live,Opponent;
-        public float Think,Talk,Roam,Spell,Revive,Hunt;
+        public Band Band=null!;
+        public int Place;
+        public float Think,Talk,Roam,Revive,Regen;
         public int LastLine=-1;
+        public bool SingsForBattle;
+        public ClassId Class=>State.Class;
+        public bool Up=>State.IsAlive;
     }
+
+    /// <summary>What to summon: gear, level, and classes to put in front of the usual mix.</summary>
+    private readonly record struct SummonOrder(GearTier Gear,int Level,ClassId[] Classes,int Count);
+
     private readonly List<TestPlayer> _bots=new();
     private readonly Random _botRandom=new();
     internal IEnumerable<(SpawnedNpc Actor,CharacterState State)> TestPlayers=>_bots.Select(b=>(b.Actor,b.State));
+
+    private static string GearName(GearTier gear)=>gear switch {GearTier.Medium=>"medium gear",GearTier.BestInSlot=>"best-in-slot gear",_=>"basic gear"};
+
+    private SummonOrder? ReadOrder(string arg,bool counted)
+    {
+        var gear=GearTier.Starter;
+        int count=1,level=Math.Max(6,Character.Level);
+        var classes=new List<ClassId>();
+        foreach(string word in arg.ToLowerInvariant().Replace("best in slot","best").Replace("shadow knight","shadowknight").Split([' ',','],StringSplitOptions.RemoveEmptyEntries))
+        {
+            if(int.TryParse(word,out int n))
+            {
+                if(counted) { count=n; counted=false; }
+                else if(n is >=1 and <=CharacterState.MaxLevel) level=n;
+                else return null;
+                if(count<1) return null;
+            }
+            else if(word is "basic" or "starter") gear=GearTier.Starter;
+            else if(word is "medium" or "mid") gear=GearTier.Medium;
+            else if(word is "best" or "bis" or "best-in-slot" or "bestinslot") gear=GearTier.BestInSlot;
+            else if(Enum.TryParse<ClassId>(ItemDatabase.NormalizeClassName(word),true,out var cls) && Enum.IsDefined(cls)) classes.Add(cls);
+            else return null;
+        }
+        return new(gear,level,classes.ToArray(),Math.Max(count,classes.Count));
+    }
 
     private void BotCommand(string arg)
     {
@@ -44,79 +82,139 @@ public partial class GameplaySession
         switch(arg.ToLowerInvariant())
         {
             case "list":
+                if(_bandsChanged) FormBands();
                 Info($"{_bots.Count} local test players in this zone.");
                 foreach(var b in _bots)
-                    Info($"{b.Actor.Name} · level {b.State.Level} Cleric · {b.State.Hp}/{b.State.MaxHp} HP · {b.State.Mana}/{b.State.MaxMana} mana · {b.State.ActiveEffects.Count} buffs · {b.Enemy?.Name??(b.State.IsAlive?"roaming":"reviving")}");
+                    Info($"{b.Actor.Name} · level {b.State.Level} {b.State.RaceName} {b.State.ClassName} · {GearName(b.Gear)} · {b.State.Hp}/{b.State.MaxHp} HP · {b.State.Mana}/{b.State.MaxMana} mana · {b.State.ActiveEffects.Count} buffs · {(b.Up ? b.Band.Doing : "fallen")}");
                 return;
-            case "clear":
-                if(_bots.Any(b=>b.Actor==Target)) SelectTarget(null,false);
-                Parties.Quiet=true;
-                foreach(var b in _bots) { if(Parties.Of(b.State)!=null || Parties.InRaid(b.State)) Parties.Leave(b.State); Actors.RemoveTestPlayer(b.Actor.Id); }
-                Parties.Quiet=false;
-                _bots.Clear();
-                CheckInvitation();
-                Info("Dismissed all local test players.");
-                return;
+            case "clear": ClearBots(); Info("Dismissed all local test players."); return;
+            case "hold": _botsHold=true; Info("Test players stop pulling. They still defend themselves, you and their group."); return;
+            case "hunt": _botsHold=false; Info("Test players hunt again."); return;
         }
-        if(!int.TryParse(arg==""?"1":arg,out int count) || count<1 || count>BotNames.Length-_bots.Count)
+        if(ReadOrder(arg,counted:true) is not {} order || order.Count>BotNames.Length-_bots.Count)
         {
-            Info("Use /bot [count], /bot list or /bot clear. Up to 23 local test players.");
+            Info($"Use /bot [count] [{SummonHelp}], /bot list, /bot hold, /bot hunt or /bot clear. Up to 23 local test players.");
             return;
         }
-        if(SummonBots(count)) Info("Local test players hunt within 60 m. Their kills affect the zone. Use /bot clear to dismiss them.");
+        var classes=order.Classes.Concat(Shuffled(Enum.GetValues<ClassId>())).Concat(Shuffled(Enum.GetValues<ClassId>())).Take(order.Count).ToArray();
+        if(SummonBots(order,classes)) Info("Local test players hunt within 60 m. Their kills affect the zone. Use /bot clear to dismiss them.");
     }
 
-    private bool SummonBots(int count)
+    private T[] Shuffled<T>(T[] all) { _botRandom.Shuffle(all); return all; }
+    private T Any<T>(params T[] choices)=>choices[_botRandom.Next(choices.Length)];
+
+    private void ClearBots()
+    {
+        if(_bots.Any(b=>b.Actor==Target)) SelectTarget(null,false);
+        Parties.Quiet=true;
+        foreach(var b in _bots)
+        {
+            b.Engine.Retire();
+            if(Parties.Of(b.State)!=null || Parties.InRaid(b.State)) Parties.Leave(b.State);
+            Actors.RemoveTestPlayer(b.Actor.Id);
+        }
+        Parties.Quiet=false;
+        _bots.Clear();
+        _bandsChanged=true;
+        CheckInvitation();
+    }
+
+    private bool SummonBots(SummonOrder order,IReadOnlyList<ClassId> classes)
     {
         if(_world.Player is not {} player) return false;
         var home=player.GlobalPosition;
         home.Y=_world.ClosestFloor(home.X,home.Z,home.Y,4,float.NaN);
         if(!float.IsFinite(home.Y)) { Say(ChatKind.System,"Stand near solid ground to summon test players."); return false; }
-        for(int i=0;i<count;i++) SpawnBot(home);
+        foreach(var cls in classes) SpawnBot(home,cls,order.Gear,order.Level);
+        _bandsChanged=true;
         return true;
     }
 
-    private void SpawnBot(Vector3 home)
+    private void SpawnBot(Vector3 home,ClassId cls,GearTier gear,int level)
     {
         int index=_bots.Count;
-        var draft=new CharacterDraft {Name=BotNames[index],Race=RaceId.Human,Class=ClassId.Cleric,
-            Gender=index is 0 or 3 or 5 or 7 ? GenderId.Female : GenderId.Male,
-            Deity=CharacterCreationRules.GetAvailableDeities(RaceId.Human,ClassId.Cleric)[0]};
-        draft.SetBonus(StatId.Stamina,CharacterCreationRules.BonusAttributePoints);
+        string name=BotNames[index];
+        var def=ClassicCharacterData.GetClass(cls);
+        var race=def.PlayableRaces[_botRandom.Next(def.PlayableRaces.Count)];
+        var draft=new CharacterDraft {Name=name,Race=race,Class=cls,Gender=Women.Contains(name)?GenderId.Female:GenderId.Male,
+            Deity=CharacterCreationRules.GetAvailableDeities(race,cls)[0]};
+        draft.SetBonus(SummonGear.Fights(cls)?StatId.Stamina:def.ManaStat??StatId.Stamina,CharacterCreationRules.BonusAttributePoints);
         var state=new CharacterState(draft);
-        state.SetLevel(Math.Max(6,Character.Level));
-        state.SetEquipmentSet(GearTier.Starter);
+        state.SetLevel(level);
         SkillDatabase.SetAllSkillsToCap(state);
-        ProgressionHelper.LearnAutoAbilities(state);
-        foreach(string spell in new[]{"cleric_minor_warding","cleric_healing","cleric_smite"}) state.LearnAbility(spell);
+        SummonGear.Dress(state,gear);
+        // Everything the class has by this level, scrolls from merchants included.
+        foreach(var ability in AbilityDatabase.ForClass(cls.ToString()).Where(a=>a.Level<=level && a.Kind!=AbilityKind.Instrument)) state.LearnAbility(ability.Id);
         state.RestoreAll();
-        var actor=new SpawnedNpc {Def=new NpcDef {Id="test_player_"+index,Name=draft.Name+" [Bot]",
-            ModelCode=draft.Gender==GenderId.Female?"huf":"hum",HeightFeet=6,Level=state.Level,MaxHp=state.MaxHp},
+        var actor=new SpawnedNpc {Def=new NpcDef {Id="test_player_"+index,Name=name+" [Bot]",
+            ModelCode=state.RaceDef.ModelCode(draft.Gender),HeightFeet=ClassicHeights.GetHeightFeet(race),Level=level,MaxHp=state.MaxHp,
+            Outfit=state.GetEquippedItem(EquipSlot.Chest)?.ArmorVisual?.Look is int look and <=3 ? look : 0},
             CurrentHp=state.Hp};
         Place(actor,home);
-        var bot=new TestPlayer(actor,state,home);
+        var engine=new CombatEngine(state,Combat);
+        var bot=new TestPlayer(actor,state,engine,gear,home) {Regen=_botRandom.NextSingle()*CombatEngine.EffectTickSeconds};
         var entry=home+Vector3.Right.Rotated(Vector3.Up,index*2.4f)*2;
         for(int i=0;i<4;i++) StepToward(actor,bot.Steering,At(actor),entry,.4f);
         Actors.SpawnActor(actor);
         _bots.Add(bot);
-        bot.Engine.PlayerSwung+=_=>Actors.PlayOneShot(actor.Id,AvatarAnimState.Attack);
-        bot.Engine.MobSwung+=_=>{if(bot.Enemy!=null) Actors.PlayOneShot(bot.Enemy.Id,AvatarAnimState.Attack);};
-        bot.Engine.VisualEffect+=(spell,_,cast)=>{
-            if(cast) Actors.PlayOneShot(actor.Id,AvatarAnimState.Cast);
-            var subject=!cast && spell.TargetType==AbilityTarget.SingleEnemy ? bot.Live :
-                new CombatMob {DefId=actor.Id,Position=actor.WorldPosition,Yaw=actor.Yaw};
-            if(subject!=null) Feedback.Play(spell,subject,cast);
-        };
-        bot.Engine.AbilityCast+=spell=>Nearby(actor,ChatKind.Combat,$"{actor.Name} casts {spell.Name}.");
-        bot.Engine.DamageDealt+=(target,amount)=>{
-            if(target!=bot.Opponent || bot.Live==null || bot.Enemy==null) return;
-            _botAttacker=bot.State;
-            try { Combat.TestPlayerHit(bot.Live,actor.Name,amount); }
-            finally { _botAttacker=null; }
-            bot.Enemy.CurrentHp=bot.Live.Hp;
-        };
+        WireBot(bot);
         BotChat(bot);
     }
+
+    private void WireBot(TestPlayer bot)
+    {
+        var (engine,actor)=(bot.Engine,bot.Actor);
+        WireMobActions(engine);
+        engine.Group=()=>GroupOf(bot.State);
+        engine.PlayerSwung+=_=>Actors.PlayOneShot(actor.Id,AvatarAnimState.Attack);
+        engine.DamageReceived+=(_,_)=>Actors.PlayOneShot(actor.Id,AvatarAnimState.Damage);
+        engine.VisualEffect+=(spell,mob,cast)=>{
+            if(cast && spell.Kind!=AbilityKind.Ability) Actors.PlayOneShot(actor.Id,AvatarAnimState.Cast);
+            if(mob==null && !cast && spell.TargetType==AbilityTarget.SingleAlly && engine.CastAlly!=null) return;
+            Feedback.Play(spell,mob??Stand(bot),cast);
+        };
+        engine.AllyReached+=ShowAlly;
+        engine.AbilityCast+=ability=>{ if(Notable(bot,null)) Nearby(actor,ChatKind.Combat,$"{actor.Name} {(ability.IsSong?"sings":ability.IsSpell?"casts":"uses")} {ability.Name}."); };
+        engine.RaidShout+=ShowRaidShout;
+        engine.PlayerSummoned+=mob=>Place(actor,new Vector3(mob.X,mob.Y,mob.Z));
+        engine.PlayerThrown+=(mob,outward,_)=>{
+            var at=At(actor);
+            var away=new Vector3(at.X-mob.X,0,at.Z-mob.Z);
+            away=away.LengthSquared()<.01f ? Vector3.Forward : away.Normalized();
+            for(int i=0;i<Math.Min(20,(int)outward);i++) StepToward(actor,bot.Steering,At(actor),At(actor)+away*2,1);
+        };
+    }
+
+    /// <summary>A stand-in for effects that play on a test player.</summary>
+    private static CombatMob Stand(TestPlayer bot)=>new() {DefId=bot.Actor.Id,Position=bot.Actor.WorldPosition,Yaw=bot.Actor.Yaw};
+
+    /// <summary>A raid says far too much. From one, the player reads about their own group and their own target.</summary>
+    private bool Notable(TestPlayer bot,CombatMob? mob)
+        =>!Parties.InRaid(bot.State) || Parties.Own!=null && Parties.Of(bot.State)==Parties.Own || mob!=null && mob.DefId==Target?.Id;
+
+    private void ShowOtherHit(CombatEngine engine,CombatMob mob,int amount)
+    {
+        if(_bots.FirstOrDefault(b=>b.Engine==engine) is not {} bot) return;
+        if(mob.IsAlive) Actors.PlayOneShot(mob.DefId,AvatarAnimState.Damage);
+        if(!Notable(bot,mob) || !Combat.InTextRange(mob)) return;
+        Feedback.Float(mob,"Damage",-amount);
+        Say(ChatKind.Combat,$"{bot.Actor.Name} hits {mob.Name} for {amount}.");
+    }
+
+    private void ShowAlly(AbilityDef spell,CombatEngine friend)
+    {
+        if(friend==Combat) Feedback.Play(spell,null,false);
+        else if(_bots.FirstOrDefault(b=>b.Engine==friend) is {} bot) Feedback.Play(spell,Stand(bot),false);
+    }
+
+    private void Announce(SpawnedNpc npc,CombatMob mob,string text)
+    {
+        if(mob.Holder==null) ShowMessage(text);
+        else Nearby(npc,ChatKind.Combat,text);
+    }
+
+    internal CombatEngine? EngineOf(CharacterState member)=>member==Character ? Combat : _bots.FirstOrDefault(b=>b.State==member)?.Engine;
+    private IEnumerable<CombatEngine> GroupOf(CharacterState member)=>Parties.Of(member)?.Members.Select(EngineOf).OfType<CombatEngine>()??[];
 
     private void BotChat(TestPlayer b)
     {
@@ -129,109 +227,5 @@ public partial class GameplaySession
             Say(ChatKind.Group,$"[Group] {b.Actor.Name}  {Banter[line]}");
         else Nearby(b.Actor,ChatKind.Say,$"{b.Actor.Name} says, “{Banter[line]}”");
         b.Talk=_botRandom.Next(16,46);
-    }
-
-    private void ReleaseEnemy(TestPlayer b)
-    {
-        if(b.Opponent!=null) b.Engine.RemoveMob(b.Opponent.Id);
-        b.Engine.ClearMobs();
-        b.Enemy=null;
-        b.Opponent=b.Live=null;
-        b.Think=1;
-        b.Roam=0;
-    }
-
-    private void FindEnemy(TestPlayer b)
-    {
-        var at=At(b.Actor);
-        foreach(var npc in Content.Npcs.Where(n=>n.IsAlive && n.Def.Kind==NpcKind.Mob && n.Def.IsAttackable &&
-            !n.Def.IsRaidBoss && !n.Busy && n.Def.Level<=b.State.Level+2 && n!=Target &&
-            At(n).DistanceSquaredTo(b.Home)<=BotRadius*BotRadius && Math.Abs(n.WorldY-at.Y)<5 &&
-            !_bots.Any(other=>other.Enemy==n)).OrderBy(n=>At(n).DistanceSquaredTo(at)).Take(6))
-        {
-            if(!_combatMobs.TryGetValue(npc.Id,out var mob) || mob.Owner!=null || !mob.IsAlive || mob.Aggroed || mob.IsCharmed ||
-                mob.DebugUnkillable || mob.PlayerDamage>0 || !HasLineOfSight(npc,at)) continue;
-            b.Enemy=npc;
-            b.Live=mob;
-            b.Hunt=25;
-            // Isolate swing timers and aggro so a bot's opponent never attacks the player by proxy.
-            b.Opponent=new CombatMob {Id=mob.Id,DefId=mob.DefId,Name=mob.Name,Hp=mob.Hp,MaxHp=mob.MaxHp,
-                Level=mob.Level,Ac=mob.Ac,Position=mob.Position,BodyRadius=mob.BodyRadius,
-                DamageMin=mob.DamageMin,DamageMax=mob.DamageMax,AttackDelaySeconds=mob.AttackDelaySeconds};
-            b.Engine.SetTarget(b.Opponent);
-            break;
-        }
-    }
-
-    internal void TickBots(float dt)
-    {
-        Loot.TickClaims(dt);
-        foreach(var b in _bots)
-        {
-            if(!b.State.IsAlive)
-            {
-                if((b.Revive-=dt)>0) continue;
-                Place(b.Actor,b.Home);
-                b.State.RestoreAll();
-                b.Actor.IsAlive=true;
-            }
-            if((b.Talk-=dt)<=0) BotChat(b);
-            b.Spell-=dt;
-            var at=At(b.Actor);
-            var engine=b.Engine;
-            if(b.Enemy!=null && (!b.Enemy.IsAlive || b.Live is not {IsAlive:true,Aggroed:false,PlayerDamage:0} ||
-                b.Enemy==Target || b.Enemy.Busy || At(b.Enemy).DistanceTo(b.Home)>BotRadius || (b.Hunt-=dt)<0))
-                ReleaseEnemy(b);
-            if((b.Think-=dt)<=0)
-            {
-                b.Think=.8f;
-                if(b.Enemy!=null && !HasLineOfSight(b.Enemy,at)) ReleaseEnemy(b);
-                else if(b.Enemy==null && b.State.Hp>b.State.MaxHp/3) FindEnemy(b);
-            }
-            if(b.Opponent!=null && b.Live!=null)
-            {
-                b.Opponent.Position=b.Live.Position;
-                b.Opponent.Hp=b.Live.Hp;
-            }
-            engine.SetPlayerPosition(at.X,at.Y,at.Z);
-            engine.PlayerMoving=false;
-            if(!engine.IsCasting && b.Spell<=0)
-            {
-                b.Spell=1;
-                if(b.State.Hp<b.State.MaxHp*.55f) engine.TryCast("cleric_healing");
-                else if(!b.State.ActiveEffects.Any(e=>e.Id=="cleric_minor_warding" || e.Name=="Minor Warding"))
-                    engine.TryCast("cleric_minor_warding");
-                else if(b.Enemy!=null && at.DistanceTo(At(b.Enemy))<3 && engine.TryCast("cleric_smite",b.Opponent))
-                    b.Spell=6;
-            }
-            if(b.Enemy!=null)
-            {
-                b.Goal=At(b.Enemy);
-                Face(b.Actor,b.Goal);
-                if(!engine.IsCasting && at.DistanceTo(b.Goal)<2 && !engine.IsAutoAttacking) engine.StartAutoAttack();
-            }
-            else if((b.Roam-=dt)<=0 || Planar(at,b.Goal)<1)
-            {
-                b.Roam=5;
-                b.Goal=b.Home+Vector3.Right.Rotated(Vector3.Up,_botRandom.NextSingle()*Mathf.Tau)*_botRandom.Next(5,59);
-            }
-            if(!engine.IsCasting && Planar(at,b.Goal)>1.25f)
-            {
-                var goal=b.Goal;
-                goal.Y=at.Y;
-                StepToward(b.Actor,b.Steering,at,goal,(b.Enemy==null?2.7f:5f)*dt);
-                if(At(b.Actor).DistanceTo(b.Home)>BotRadius) { Place(b.Actor,at); b.Roam=0; }
-                engine.PlayerMoving=At(b.Actor)!=at;
-            }
-            engine.Tick(dt);
-            b.Actor.CurrentHp=b.State.Hp;
-            if(!b.State.IsAlive)
-            {
-                ReleaseEnemy(b);
-                b.Actor.IsAlive=false;
-                b.Revive=10;
-                Nearby(b.Actor,ChatKind.Combat,$"{b.Actor.Name} has fallen.");
-            }
-        }
     }
 }

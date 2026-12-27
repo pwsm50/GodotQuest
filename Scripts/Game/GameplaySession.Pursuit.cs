@@ -187,9 +187,11 @@ public partial class GameplaySession
 
         if (mob.Owner != null && FollowOwner(npc, mob, dt)) return;
 
-        Vector3 player = new(Combat.PlayerX, Combat.PlayerY, Combat.PlayerZ);
+        // Whoever holds the mob's attention: a test player, or the player.
+        CombatEngine foe = mob.Holder ?? Combat;
+        Vector3 player = new(foe.PlayerX, foe.PlayerY, foe.PlayerZ);
         Vector3 at = At(npc);
-        bool playerUp = Character.IsAlive && !Combat.IsFeigned && _reviveTimer <= 0f;
+        bool playerUp = foe.Player.IsAlive && !foe.IsFeigned && (foe != Combat || _reviveTimer <= 0f);
         _pursuits.TryGetValue(npc.Id, out Pursuit? p);
 
         if (!playerUp)
@@ -201,6 +203,7 @@ public partial class GameplaySession
             // A boss that has given up ignores the player until it is home.
             bool retreating = p?.ReturningAfterExit==true || npc.Def.IsRaidBoss && npc.Busy;
             if (!retreating && (mob.AttacksOnSight || mob.Wary)) TryAggro(npc, mob, at, player);
+            if (!retreating && !mob.Aggroed && mob.AttacksOnSight && _bots.Count > 0) NoticeBots(npc, mob, at);
         }
         else if (npc.Def.IsRaidBoss && at.DistanceTo(Engage(npc).Home) > RaidLeashMeters)
         {
@@ -210,7 +213,7 @@ public partial class GameplaySession
             mob.Hp = npc.CurrentHp = mob.MaxHp;
             mob.ResetAbilities();
             if (mob.Pet != null) mob.Pet.Aggroed = false;
-            ShowMessage($"{npc.Name} loses interest and returns home.");
+            Announce(npc, mob, $"{npc.Name} loses interest and returns home.");
         }
 
         // Townspeople at peace with the player are moved by TickGuards.
@@ -229,7 +232,7 @@ public partial class GameplaySession
             else if (mob.Fleeing) mob.Cornered = !mob.IsFeared;
             // Casting roots a mob to the spot.
             else if (mob.Casting != null) Face(npc, player);
-            else if (mob.CanMove) Chase(npc, p, player, CombatEngine.MeleeRange(mob), ChaseSpeed * (1f - mob.SnarePercent / 100f), dt, followTrail: true);
+            else if (mob.CanMove) Chase(npc, p, player, CombatEngine.MeleeRange(mob), ChaseSpeed * (1f - mob.SnarePercent / 100f), dt, followTrail: foe == Combat);
             else if (!mob.IsControlled) Face(npc, player);
         }
         else if (p is { Foe: { } enemyOf } && (p.Hunts || p.ToDeath || enemyOf.Def.Kind != NpcKind.Guard))
@@ -268,6 +271,22 @@ public partial class GameplaySession
         ShowMessage($"{npc.Name} attacks you!", 4.0);
     }
 
+    /// <summary>What attacks the player on sight does the same to test players.</summary>
+    private void NoticeBots(SpawnedNpc npc, CombatMob mob, Vector3 at)
+    {
+        float aggro = npc.Def.AggroRangeMeters > 0.1f ? npc.Def.AggroRangeMeters : 8f;
+        if (mob.IsCharmed || mob.IsControlled || mob.IsLulled) return;
+        foreach (TestPlayer b in _bots)
+        {
+            if (!b.Up || b.Engine.IsFeigned || mob.Overlooks(b.State) || npc.Def.Level - b.State.Level < -5 && !npc.Def.IsUndead && !npc.Def.IsBold) continue;
+            Vector3 there = At(b.Actor);
+            if (Planar(at, there) > aggro || MathF.Abs(at.Y - there.Y) > AggroVerticalMeters + Planar(at, there) * 0.4f || !HasLineOfSight(npc, there)) continue;
+            b.Engine.Anger(mob);
+            mob.AttackTimer = MathF.Max(mob.AttackTimer, 1.0f);
+            return;
+        }
+    }
+
     /// <summary>A hurt mob runs once nobody of its own kind is fighting beside it.</summary>
     private bool WantsToRun(SpawnedNpc npc, CombatMob mob, Vector3 at)
     {
@@ -302,14 +321,14 @@ public partial class GameplaySession
         p.CallTimer -= dt;
         if (p.CallTimer > 0f || mob.PlayerDamage <= 0 || mob.IsControlled) return;
         p.CallTimer = 1f;
-        CallTownspeople(npc, at);
+        CallTownspeople(npc, mob, at);
         foreach (var (friend, other) in Friends(npc, at, CallMeters, called: true))
         {
             if (other.Aggroed || other.IsControlled || other.IsLulled || !HasLineOfSight(friend, at)) continue;
             if (_pursuits.TryGetValue(friend.Id, out Pursuit? busy) && busy.Foe != null) continue;
-            other.Aggroed = true;
+            (mob.Holder ?? Combat).Anger(other);
             other.AttackTimer = MathF.Max(other.AttackTimer, 1f);
-            ShowMessage($"{friend.Name} comes to the aid of {npc.Name}!");
+            Announce(friend, mob, $"{friend.Name} comes to the aid of {npc.Name}!");
         }
     }
 

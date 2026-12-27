@@ -25,8 +25,8 @@ Every door, lever and lift that EverQuest's server places in a zone stands in th
 ## Code
 
 - `tools/import-doors.cjs <takp dump>` writes `Scripts/Game/Content/Doors/<zone>.json` and [zones.md](../research/doors/zones.md). Change the script, not the files. `outOfEra` marks what is not there in March 2000, or at the opening of a later zone's own expansion.
-- `ZoneDoorData` reads those files. `EqObjectModels` reads the models from the player's EverQuest installation while the zone loads, and nothing is copied. `DoorModels` turns them into meshes and collision.
+- `ZoneDoorData` reads those files. `EqObjectModels` reads the models from the EverQuest installation that the zone was extracted from while the zone loads, and nothing is copied. `DoorModels` turns them into meshes and collision.
 - `ZoneDoors` places and moves everything. `GameplaySession.Doors.cs` decides who may use it.
 - Doors have physics layers of their own: `SolidLayer` stops the player and the camera, `PickLayer` is what the mouse sees.
 - A clicked object that leads to another zone calls `GameplaySession.Travel` with the destination in `DoorDef.To`. See [zone lines](zone-lines.md).
-- `CAMP_CHECK_DOORS_ONLY=1` with `--self-test` checks the data. A zone code opens every door of that zone and rides its lifts, and `gfaydark:69` rides only that lift. A zone needs its EverQuest files.
+- `CAMP_CHECK_DOORS_ONLY=1` with `--self-test` checks the data. A zone code opens every door of that zone and rides its lifts, and `gfaydark:69` rides only that lift. `models` looks for the door models of every zone. A zone needs its EverQuest files.

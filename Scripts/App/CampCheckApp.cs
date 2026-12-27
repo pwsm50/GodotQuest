@@ -230,7 +230,8 @@ public abstract partial class CampCheckApp : Node3D
                 try
                 {
                     bool passed = DoorChecks.RunRules();
-                    if (doors != "1")
+                    if (doors == "models") passed &= DoorChecks.RunModels(EqAssetsIndex.ResolveAssetsRoot(opts.Assets));
+                    else if (doors != "1")
                     {
                         await StartWorldAsync(opts,false,CreateDefaultDraft(),doors.Split(':')[0],null,"Door checks");
                         if (_session?.Gameplay is not {} doorGame) { GetTree().Quit(1); return; }
@@ -372,6 +373,16 @@ public abstract partial class CampCheckApp : Node3D
                 bool shown = DisplayServer.GetName() != "headless";
                 try { GetTree().Quit(await PartyWindowChecks.Run(partyGame,name => shown ? CaptureAsync(name,.4) : Task.CompletedTask) ? 0 : 1); }
                 catch (Exception e) { GD.Print("PARTY failed "+e); GetTree().Quit(1); }
+                return;
+            }
+            string botPart = OS.GetEnvironment("CAMP_CHECK_BOTS_ONLY");
+            if (botPart != "")
+            {
+                await StartWorldAsync(opts,false,CreateDefaultDraft(),"gfaydark",null,"Test player fights");
+                if (_session?.Gameplay is not {} botGame) { GetTree().Quit(1); return; }
+                await ToSignal(GetTree().CreateTimer(.4),SceneTreeTimer.SignalName.Timeout);
+                try { GetTree().Quit(BotFightChecks.Run(botGame,botPart) ? 0 : 1); }
+                catch (Exception e) { GD.Print("BOTS failed "+e); GetTree().Quit(1); }
                 return;
             }
             string services = OS.GetEnvironment("CAMP_CHECK_SERVICES");
