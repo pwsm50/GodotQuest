@@ -33,6 +33,7 @@ public sealed partial class ContentRuntime
     private readonly Func<int, float>? _hostility;
     private ZonePopulation? _population;
     private float _clockTimer;
+    internal readonly Dictionary<int, float> _eventLocks = new();
 
     /// <summary>Where the player is. Movement far from here is coarser.</summary>
     internal Vector3 Viewer { get; set; }
@@ -83,8 +84,10 @@ public sealed partial class ContentRuntime
             if (npc.Def.Point!.Group.Limit == 0 && npc.Def.Point.Event == null && IsActive(npc.Def.Point)) Roll(npc);
         }
         foreach (var group in _limited.Values) FillGroup(group);
+        _opened = true;
     }
 
+    private bool _opened;
     private bool IsActive(SpawnPoint point) => point.Condition == 0 || _conditionValues.GetValueOrDefault(point.Condition) >= point.ConditionMin;
 
     private void TickPopulation(float dt)
@@ -94,6 +97,7 @@ public sealed partial class ContentRuntime
         if (_clockTimer <= 0f)
         {
             _clockTimer = 1f;
+            foreach (int type in _eventLocks.Keys.ToList()) _eventLocks[type] -= 1f;
             ReadClock();
         }
         foreach (var group in _limited.Values)
@@ -121,6 +125,7 @@ public sealed partial class ContentRuntime
                     if (npc.RespawnTimer > 0f) continue;
                     npc.RespawnTimer = Idle;
                     if (point.Event.Cycle > 0) ReturnSet(point.Event);
+                    else Occupy(npc, point.Zone.Types[point.Event.Spawn[0]], point.Event.Attacks);
                     continue;
                 }
                 npc.RespawnTimer = MathF.Max(0f, npc.RespawnTimer - dt);
@@ -158,10 +163,25 @@ public sealed partial class ContentRuntime
         else if (dead.Def.Creature is { RespawnSeconds: > 0 and var timer }) dead.RespawnTimer = timer;
         foreach (var e in point.Zone.Events)
         {
-            if (Array.IndexOf(e.On, dead.Def.OccupantType) < 0 || _rolls.NextSingle() * 100f >= e.Chance) continue;
+            if (Array.IndexOf(e.On, dead.Def.OccupantType) < 0) continue;
+            if (e.While.Length > 0)
+            {
+                if (_populated.Any(n => n.IsAlive && !n.Busy && e.While.Contains(n.Def.OccupantType))) dead.RespawnTimer = 1f;
+                continue;
+            }
+            if (e.Last && _populated.Any(n => n.IsAlive && n != dead && e.On.Contains(n.Def.OccupantType)) || _rolls.NextSingle() * 100f >= e.Chance) continue;
             int type = e.Spawn[_rolls.Next(e.Spawn.Length)];
             if (e.Unique && _populated.Any(n => n.IsAlive && n.Def.OccupantType == type)) continue;
             var free = PointsOf(e).Where(n => !n.IsAlive && n != dead).ToList();
+            if (e.DelayMax > 0f)
+            {
+                // The same arrival may have several causes, and they share one timer and one lock.
+                var waiting = _populated.Where(n => n.Def.Point!.Event is { DelayMax: > 0f } other && other.Spawn[0] == type);
+                if (_eventLocks.GetValueOrDefault(type) > 0f || waiting.Any(n => n.RespawnTimer >= 0f) || free.Count == 0) continue;
+                _eventLocks[type] = e.Lock;
+                free[0].RespawnTimer = float.Lerp(e.DelayMin, e.DelayMax, _rolls.NextSingle());
+                continue;
+            }
             int count = _rolls.Next(e.CountMin, e.CountMax + 1);
             for (int i = 0; i < count && free.Count > 0; i++)
             {
@@ -237,6 +257,12 @@ public sealed partial class ContentRuntime
         }
         if (type == 0) { npc.RespawnTimer = NextTimer(point); return; }
         Occupy(npc, point.Zone.Types[type]);
+        if (_opened && point.Zone.Repop is var (caller, rule) && caller == type)
+            foreach (var other in _populated.Where(n => n.Def.Point!.Condition == rule && !n.Busy))
+            {
+                if (other.IsAlive) Vanish(other, waits: false);
+                else other.RespawnTimer = other.Def.Point!.Group.Limit > 0 ? Idle : 0f;
+            }
     }
 
     /// <summary>Brings a creature to life on a point.</summary>
@@ -304,7 +330,7 @@ public sealed partial class ContentRuntime
 
     private static readonly HashSet<string> OpenCountry = new(StringComparer.OrdinalIgnoreCase)
     {
-        "butcher", "cauldron", "commons", "eastkarana", "ecommons", "erudsxing", "everfrost", "feerrott", "innothule", "kithicor", "lakerathe",
+        "butcher", "cauldron", "commons", "eastkarana", "ecommons", "erudsxing", "everfrost", "fearplane", "feerrott", "innothule", "kithicor", "lakerathe",
         "lavastorm", "lfaydark", "misty", "nektulos", "northkarana", "nro", "oasis", "oot", "qey2hh1", "qeytoqrg", "rathemtn", "southkarana",
         "sro", "steamfont", "tox", "qeynos2", "freporte", "freportw",
     };

@@ -6,6 +6,7 @@
   "runners": {"butcher":["Qued","orc centurion","orc pawn","orc runner"],"eastkarana":["Droon","Proon"],"everfrost":["Arnis McLish","Tundra Jack"],"freportw":["Krazen Loosh"],"qey2hh1":["Basil","Paglan"],"qeynos":["a sewer rat"],"qeynos2":["Fippy Darkpaw","Grarrax Darkpaw","Nixx Darkpaw"],"rathemtn":["Hasten Bootstrutter"]},
   "respawn": {"blackburrow":{"an elite gnoll guard":360,"Lord Elgnub":360}},
   "flyers": {"airplane":["an azarack","a windrider drake","a fatestealer drake","a heartsbane drake","a watchful guard","a gorgalask","Gorgalosk","a shimmering meteor","a sprited harpie","an essence harvester","a blade storm","Bzzazzt","Bazzzazzt","Bazzazzt","Bizazzzt","Bzzzt","Bazzt Zzzt"]},
+  "repops": {"fearplane":[72005,1]},
   "zones": {
     "southkarana": { "share": {"takp:g223791":{"14139":11}}, "events": [
       {"on":"Shaman Lenrel","spawn":14124,"unique":1,"at":[[2038,-4821,20,0],[2050,-1545,0,0]]},
@@ -86,7 +87,27 @@
       {"on":"an essence carrier","spawn":71071,"aggro":1},
       {"on":"an essence harvester","spawn":71110,"n":[2,2],"aggro":1},
       {"on":"a soul carrier","spawn":71070,"n":[2,2],"aggro":1},
-      {"on":"a soul harvester","spawn":71100,"aggro":1}
+      {"on":"a soul harvester","spawn":71100,"aggro":1},
+      {"on":"an azarack","spawn":71059,"unique":1,"last":1,"at":[[-386,-236,-317,0]]},
+      {"on":"Noble Dojorn","spawn":71034,"at":[[-540.6,767.1,174.1,130]]},
+      {"on":71034,"spawn":71060,"grid":48,"at":[[-1462.2,-270.1,1250.9,125.8]]},
+      {"on":71101,"spawn":71072,"unique":1,"despawn":4800},
+      {"on":71100,"spawn":71075,"unique":1,"delay":[2880,4800],"lock":14400,"despawn":2880,"at":[[-1484,720,146,0]]},
+      {"on":71071,"spawn":71075,"unique":1,"delay":[2880,4800],"lock":14400,"despawn":2880,"at":[[-1484,720,146,0]]},
+      {"on":"a thunder spirit princess","spawn":71058,"unique":1,"despawn":1200},
+      {"on":71059,"spawn":71058,"unique":1,"despawn":1200},
+      {"on":"Gorgalosk","spawn":71058,"unique":1,"despawn":1200},
+      {"on":71075,"spawn":71058,"unique":1,"despawn":1200},
+      {"on":"The Spiroc Lord","spawn":71058,"unique":1,"despawn":1200},
+      {"on":71072,"spawn":71058,"unique":1,"despawn":1200},
+      {"on":71008,"while":[71022]},
+      {"on":71007,"while":[71008]},
+      {"on":71015,"while":[71009]},
+      {"on":71011,"while":[71020]},
+      {"on":71010,"while":[71011]},
+      {"on":71014,"while":[71015]},
+      {"on":71012,"while":[71013]},
+      {"on":71013,"while":[71014,71007,71010]}
     ] }
   }
 }

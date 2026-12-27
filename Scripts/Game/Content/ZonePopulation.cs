@@ -68,6 +68,14 @@ internal sealed class SpawnEvent
     public bool Attacks { get; init; }
     /// <summary>Seconds until a returning set comes back. Zero for arrivals on a death.</summary>
     public float Cycle { get; init; }
+    /// <summary>Only the death of the last one living counts.</summary>
+    public bool Last { get; init; }
+    /// <summary>While one of these lives and is not fighting, the dead creature itself is back within a second.</summary>
+    public int[] While { get; init; } = [];
+    /// <summary>Seconds between the death and the arrival, and how long another death cannot start it again.</summary>
+    public float DelayMin { get; init; }
+    public float DelayMax { get; init; }
+    public float Lock { get; init; }
     public (float Weight, int Count, int[] Types)[] Sets { get; init; } = [];
     /// <summary>Whether its places are fixed. Otherwise the arrivals appear where the creature died.</summary>
     public bool HasPlaces { get; init; }
@@ -184,6 +192,8 @@ internal sealed class ZonePopulation
     public Dictionary<int, SpawnCondition> Conditions { get; } = new();
     public List<NpcDef> Points { get; } = new();
     public List<SpawnEvent> Events { get; } = new();
+    /// <summary>A creature whose arrival refills every point under a clock rule: its type and the rule's number.</summary>
+    public (int Type, int Condition) Repop { get; private set; }
     public List<RoamPathDef> Routes { get; } = new();
 
     internal static JsonDocument? Open(string name)
@@ -274,6 +284,7 @@ internal sealed class ZonePopulation
         }
         if (root.TryGetProperty("events", out var events))
             foreach (var e in events.EnumerateArray()) result.AddEvent(e);
+        if (root.TryGetProperty("repop", out var repop)) result.Repop = (repop[0].GetInt32(), repop[1].GetInt32());
         return result;
     }
 
@@ -281,18 +292,22 @@ internal sealed class ZonePopulation
     {
         static int[] Ints(JsonElement from, string name) => from.TryGetProperty(name, out var v) ? v.EnumerateArray().Select(i => i.GetInt32()).ToArray() : [];
         float[][] places = e.TryGetProperty("at", out var at) ? at.EnumerateArray().Select(p => p.EnumerateArray().Select(v => v.GetSingle()).ToArray()).ToArray() : [];
-        int[] n = Ints(e, "n");
+        int[] n = Ints(e, "n"), delay = Ints(e, "delay");
+        float Number(string name) => e.TryGetProperty(name, out var v) ? v.GetSingle() : 0f;
         var made = new SpawnEvent
         {
             On = Ints(e, "on"), Spawn = Ints(e, "spawn"), Chance = e.TryGetProperty("pct", out var pct) ? pct.GetSingle() : 100,
             CountMin = n.Length > 0 ? n[0] : 1, CountMax = n.Length > 1 ? n[1] : 1, Unique = e.TryGetProperty("unique", out _), Attacks = e.TryGetProperty("aggro", out _),
             Cycle = e.TryGetProperty("cycle", out var cycle) ? cycle.GetSingle() : 0, HasPlaces = places.Length > 0,
+            Last = Number("last") > 0, While = Ints(e, "while"), Lock = Number("lock"),
+            DelayMin = delay.Length > 1 ? delay[0] : 0, DelayMax = delay.Length > 1 ? delay[1] : 0,
             Sets = e.TryGetProperty("sets", out var sets) ? sets.EnumerateArray().Select(s => (s[0].GetSingle(), s[1].GetInt32(), Ints(e, s[2].GetString()!))).ToArray() : [],
         };
         int number = Events.Count + 1;
         string? route = e.TryGetProperty("grid", out var grid) ? $"{ZoneCode}_grid_{grid.GetInt32()}" : null;
         int[] types = made.Cycle > 0 ? made.Sets.SelectMany(s => s.Types).Distinct().ToArray() : made.Spawn;
-        var group = new SpawnGroup { Id = -number, Entries = types.Select(t => new SpawnEntry(t, 1, -1, -1)).ToArray() };
+        if (types.Length == 0) { Events.Add(made); return; }
+        var group = new SpawnGroup { Id = -number, DespawnSeconds = Number("despawn"), Entries = types.Select(t => new SpawnEntry(t, 1, -1, -1)).ToArray() };
         // Fixed places get one point each. Arrivals at a corpse get enough for a few corpses at a time.
         int slots = places.Length > 0 ? places.Length : made.Unique ? 1 : Math.Max(6, made.CountMax * 3);
         for (int i = 0; i < slots; i++)

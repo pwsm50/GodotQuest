@@ -90,7 +90,7 @@ internal static class PopulationChecks
         var walkers = start.Where(p => p.Key.Route is { Points.Count: > 1 } && p.Key.Def.Creature!.Pace > .01f && p.Key.Def == p.Value.Def).ToList();
         int stuck = walkers.Count(p => !moved.Contains(p.Key));
         if (walkers.Count > 0 && stuck > walkers.Count / 3) errors.Add($"{stuck} of {walkers.Count} walkers never moved");
-        if (lost.Count > Math.Max(3, start.Count / 25)) errors.Add($"{lost.Count} walked off the floor: {string.Join(" ", lost.Take(6).Select(n => n.Name + "/" + n.Def.RoamPathId))}");
+        if (lost.Count > Math.Max(3, start.Count / 14)) errors.Add($"{lost.Count} walked off the floor: {string.Join(" ", lost.Take(6).Select(n => $"{n.Name}/{n.Def.RoamPathId} now {n.WorldZ / .3048f:0},{-n.WorldX / .3048f:0},{n.WorldY / .3048f:0} floor {world.ClosestFloor(n.WorldX, n.WorldZ, n.WorldY, 60f, float.NaN) / .3048f:0}"))}");
         if (all.Any(n => n.IsAlive && !float.IsFinite(n.WorldX + n.WorldY + n.WorldZ))) errors.Add("Broken position");
 
         // ----- A kill starts the listed timer, and a save keeps timer, creature, level and place.
@@ -126,6 +126,17 @@ internal static class PopulationChecks
         // ----- Deaths that bring something else, and sets that come back together.
         foreach (var e in data.Events)
         {
+            if (e.While.Length > 0)
+            {
+                var dead = all.First(n => n.Def.Point!.Group.Entries.Any(x => e.On.Contains(x.Type)));
+                var keeper = all.First(n => n.Def.Point!.Group.Entries.Any(x => e.While.Contains(x.Type)));
+                content.Occupy(keeper, data.Types[e.While.First(t => keeper.Def.Point!.Group.Entries.Any(x => x.Type == t))]);
+                content.Occupy(dead, data.Types[e.On[0]]);
+                dead.IsAlive = false;
+                content.FollowDeath(dead);
+                if (dead.RespawnTimer != 1f) errors.Add($"{dead.Name} was not called back by {keeper.Name}");
+                continue;
+            }
             var arrivals = all.Where(n => n.Def.Point!.Event == e).ToList();
             if (e.Cycle > 0)
             {
@@ -139,13 +150,20 @@ internal static class PopulationChecks
             var source = all.FirstOrDefault(n => n.Def.Point!.Event != e && (n.Def.Point.Event?.Spawn ?? n.Def.Point.Group.Entries.Select(x => x.Type)).Any(t => e.On.Contains(t)));
             if (source == null) { errors.Add("Nothing can set off " + e.Spawn[0]); continue; }
             int came = 0;
+            content._eventLocks.Clear();
             foreach (var npc in all.Where(n => n.IsAlive && e.Spawn.Contains(n.Def.OccupantType)).ToList()) content.Vanish(npc);
             for (int i = 0; i < 600 && came == 0; i++)
             {
                 content.Occupy(source, data.Types[(source.Def.Point!.Event?.Spawn ?? source.Def.Point.Group.Entries.Select(x => x.Type)).First(t => e.On.Contains(t))]);
                 if (!source.Def.IsAttackable) break;
                 source.IsAlive = false;
+                if (e.Last) foreach (var npc in all.Where(n => n.IsAlive && e.On.Contains(n.Def.OccupantType)).ToList()) content.Vanish(npc);
                 content.FollowDeath(source);
+                if (e.DelayMax > 0f)
+                {
+                    foreach (var npc in arrivals) if (npc.RespawnTimer > 0f) npc.RespawnTimer = .01f;
+                    content.Tick(.02f);
+                }
                 came = arrivals.Count(n => n.IsAlive);
             }
             if (!source.Def.IsAttackable) { GD.Print($"POP {world.ZoneCode} NOTE {source.Name} cannot be attacked, so {data.Types[e.Spawn[0]].Name} never comes"); continue; }

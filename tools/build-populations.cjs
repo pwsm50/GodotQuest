@@ -140,6 +140,7 @@ for (const zone of fs.readdirSync(ZONES)) {
             events: src.clockEvents.filter(e => e.condition === id && e.enabled).map(e => [e.hour, e.minute, e.periodMinutes, e.setsValue]) };
     });
     if (events.length) out.events = events;
+    if (RULES.repops[zone]) out.repop = RULES.repops[zone];
     // One creature, group or point to a line keeps later changes readable in a diff.
     const lines = o => '{\n' + Object.entries(o).map(([k, v]) => JSON.stringify(k) + ':' + JSON.stringify(v)).join(',\n') + '\n}';
     const text = `{"zone":${JSON.stringify(zone)},"source":${JSON.stringify(out.source)},\n"types":${lines(types)},\n"groups":${lines(out.groups)},\n"grids":${lines(grids)},\n`
