@@ -169,6 +169,7 @@ public partial class GameplaySession : IFarFights
             return;
         }
         npc.IsAlive = true;
+        npc.LootSeed = state.LootSeed;
         npc.LootIsOthers = false;
         npc.KillCredited = true;
         if (state.Provoked) Provoke(npc);

@@ -615,6 +615,16 @@ public abstract partial class CampCheckApp : Node3D
                 catch (Exception e) { GD.Print("MAP failed "+e); Leave(1); }
                 return;
             }
+            if (feel == "shadow")
+            {
+                CharacterSave.TestFolder ??= Path.Combine(Path.GetTempPath(), "camp-check-shadow", Guid.NewGuid().ToString("N"));
+                await StartWorldAsync(opts,false,CreateDefaultDraft(),opts.Zone ?? "commons",null,"Shadowed men");
+                if (_session?.Gameplay is not {} shadowGame) { Leave(1); return; }
+                await ToSignal(GetTree().CreateTimer(.4),SceneTreeTimer.SignalName.Timeout);
+                try { Leave(await ShadowmanChecks.Run(shadowGame,_session,DisplayServer.GetName()=="headless" ? null : CaptureAsync) ? 0 : 1); }
+                catch (Exception e) { GD.Print("SHADOW failed "+e); Leave(1); }
+                return;
+            }
             if (feel != "")
             {
                 await StartWorldAsync(opts,false,CreateDefaultDraft(),feel is "floors" ? opts.Zone ?? "freportn" : feel is "fire" or "smoke" or "click" or "lava" or "slime" or "liquid" ? opts.Zone ?? "gfaydark" : feel is "swim" or "dive" or "water" ? "butcher" : "gfaydark",null,"Combat checks");

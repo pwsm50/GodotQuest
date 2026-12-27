@@ -1,4 +1,5 @@
 using CampCheck.Game.Content;
+using CampCheck.Game.Items;
 using CampCheck.Player;
 using CampCheck.Shared;
 using Godot;
@@ -46,6 +47,8 @@ public partial class ContentWorldRenderer : Node3D
         public float LastY;
         public float LastZ;
         public bool HasLastPosition;
+        public int LootSeed;
+        public readonly List<BoneAttachment3D> InHands = new();
     }
 
     private readonly ContentRuntime _runtime;
@@ -219,7 +222,8 @@ public partial class ContentWorldRenderer : Node3D
         if (_actors.Remove(id,out var actor)) actor.Holder.QueueFree();
     }
 
-    private Actor BuildActor(SpawnedNpc npc)
+    /// <param name="held">What is in its hands, when that is known already.</param>
+    private Actor BuildActor(SpawnedNpc npc, string[]? held = null)
     {
         NearMobTemplate template = _models.Get(npc.Def);
         var holder = new Node3D { Name = "Npc_" + npc.Id };
@@ -305,8 +309,9 @@ public partial class ContentWorldRenderer : Node3D
         {
             Npc = npc, Holder = holder, Label = label, HeightMeters = height, Model = modelRoot, Rest = modelRoot.Position, Swing = swing,
             Rig = NearMobTemplate.FindFirst<Skeleton3D>(instance), Template = template, AnimPlayers = animPlayers, LastX = npc.WorldX, LastY = npc.WorldY, LastZ = npc.WorldZ, HasLastPosition = true,
-            CenterY = height * .58f, Span = height
+            CenterY = height * .58f, Span = height, LootSeed = npc.LootSeed
         };
+        FillHands(actor, held ?? LootTables.InHands(_models.Zone, npc));
 
         template.FitStandingPose(modelRoot, sole =>
         {
@@ -513,6 +518,12 @@ public partial class ContentWorldRenderer : Node3D
                 a.Shot?.Reset();
                 a.HasLastPosition = false;
                 continue;
+            }
+            if (a.LootSeed != npc.LootSeed)
+            {
+                // The same kind came up again, with other things in its hands.
+                a.LootSeed = npc.LootSeed;
+                if (LootTables.InHands(_models.Zone, npc) is { } held) FillHands(a, held);
             }
             if (a.Holder.Position != position) a.Holder.Position = position;
             var rotation = new Vector3(0f, npc.Yaw + ModelYawOffset, 0f);

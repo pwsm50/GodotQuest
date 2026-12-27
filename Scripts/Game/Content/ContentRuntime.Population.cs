@@ -429,6 +429,7 @@ public sealed partial class ContentRuntime
         if (npc.Def.Point is not { } point) npc.RespawnTimer = waits ? MathF.Max(1f, npc.Def.RespawnSeconds) : float.PositiveInfinity;
         else npc.RespawnTimer = point.Event != null ? Idle : waits ? NextTimer(point) : point.Group.Limit > 0 ? Idle : 0f;
         Vanished?.Invoke(npc);
+        npc.LootSeed = Random.Shared.Next();
     }
 
     // ------------------------------------------------------------------------------------------------ wandering

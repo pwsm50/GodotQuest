@@ -24,7 +24,7 @@ internal enum Msg : byte
 internal static class Wire
 {
     /// <summary>Raise this whenever a message changes. Game and server have to agree on it.</summary>
-    internal const int Protocol = 3;
+    internal const int Protocol = 4;
     internal const int DefaultPort = 27960;
     internal const uint Magic = 0x43435145;
     /// <summary>The certificate carries this name, whatever the address of the server.</summary>
@@ -159,18 +159,18 @@ internal enum CastPhase : byte { Begun, Done, Broken }
 /// <param name="Type">Who stands at that point now.</param>
 /// <param name="Provoked">A peaceful one that somebody has attacked.</param>
 /// <param name="Pet">What kind of pet it is, for one that a creature has called.</param>
-internal sealed record CreatureState(ushort Number, string Id, int Type, byte Level, bool Alive, bool Provoked, CreatureVitals Vitals, float X, float Y, float Z, float Yaw, string Pet, ushort Owner)
+internal sealed record CreatureState(ushort Number, string Id, int Type, byte Level, bool Alive, bool Provoked, CreatureVitals Vitals, float X, float Y, float Z, float Yaw, string Pet, ushort Owner, int LootSeed)
 {
     internal void Write(BinaryWriter w)
     {
         w.Write(Number); w.Write(Id); w.Write(Type); w.Write(Level); w.Write(Alive); w.Write(Provoked);
         Vitals.Write(w);
-        w.Write(X); w.Write(Y); w.Write(Z); w.Write(Yaw); w.Write(Pet); w.Write(Owner);
+        w.Write(X); w.Write(Y); w.Write(Z); w.Write(Yaw); w.Write(Pet); w.Write(Owner); w.Write(LootSeed);
     }
 
     internal static CreatureState Read(BinaryReader r)
         => new(r.ReadUInt16(), r.ReadShort(200), r.ReadInt32(), r.ReadByte(), r.ReadBoolean(), r.ReadBoolean(), CreatureVitals.Read(r),
-            r.ReadFinite(), r.ReadFinite(), r.ReadFinite(), r.ReadFinite(), r.ReadShort(), r.ReadUInt16());
+            r.ReadFinite(), r.ReadFinite(), r.ReadFinite(), r.ReadFinite(), r.ReadShort(), r.ReadUInt16(), r.ReadInt32());
 }
 
 /// <param name="Holder">The player it is after, or 0.</param>
