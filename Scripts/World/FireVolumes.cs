@@ -1,0 +1,256 @@
+using System.Text.RegularExpressions;
+using CampCheck.Shared;
+using Godot;
+
+namespace CampCheck.World;
+
+/// <summary>
+/// Takes the painted fire cards out of a zone and puts volumetric fire where they stood. The cards give
+/// each fire its place and size, so no new bake is needed.
+/// </summary>
+internal sealed partial class FireVolumes
+{
+    // Flame cards across the classic zones, plus the Plane of Fear ring. Lava, coals and glowing stone stay as they are.
+    [GeneratedRegex(@"^(?<hue>[bgr]?)fire1$|^thule00$")]
+    private static partial Regex Card();
+    [GeneratedRegex(@"^(d|tm|ta|tau|t\d+)_")]
+    private static partial Regex Prefix();
+    // Hearths with the fire painted into the stone: where it sits in the texture as left, top, width, height.
+    private static readonly Dictionary<string, Rect2> Hearths = new()
+    {
+        ["gbfire1"] = new(.35f, .62f, .32f, .38f),
+        ["hearth1"] = new(.28f, .58f, .44f, .42f),
+        ["grobbfp1"] = new(.03f, .05f, .9f, .95f),
+    };
+
+    internal enum Kind { None, Card, Hearth }
+
+    internal readonly record struct Flame(Vector3 Base, float Yaw, Vector3 Size, Color Hue);
+    internal readonly record struct Ring(Vector3 Base, float Inner, float Outer, float Height, Color Hue);
+
+    private readonly record struct Tri(Vector3 A, Vector3 B, Vector3 C, int Material)
+    {
+        public Vector3 Low => A.Min(B).Min(C);
+        public Vector3 High => A.Max(B).Max(C);
+    }
+
+    private readonly Dictionary<int, (Kind Kind, string Name, Color Hue)> _materials = new();
+    private readonly List<Tri> _cards = new();
+    private static Texture3D? _noise;
+
+    internal List<Flame> Flames { get; } = new();
+    internal List<Ring> Rings { get; } = new();
+    internal int CardTriangles => _cards.Count;
+
+    private static string Clean(string material, string zone)
+    {
+        string name = Prefix().Replace(material.Trim().ToLowerInvariant(), "");
+        if (name.StartsWith(zone + "_", StringComparison.Ordinal)) name = name[(zone.Length + 1)..];
+        return name.StartsWith("obj_", StringComparison.Ordinal) ? name[4..] : name;
+    }
+
+    internal static Kind Classify(string material, string zone)
+    {
+        string name = Clean(material, zone);
+        return Card().IsMatch(name) ? Kind.Card : Hearths.ContainsKey(name) ? Kind.Hearth : Kind.None;
+    }
+
+    /// <summary>Note a zone material. Returns the texture to draw it with, with any painted flames put out.</summary>
+    internal Texture2D? Register(MaterialMeta meta, Texture2D? painted, string zone)
+    {
+        var kind = Classify(meta.Name, zone);
+        if (kind == Kind.None) return painted;
+        string name = Clean(meta.Name, zone);
+        var hue = Card().Match(name).Groups["hue"].Value switch
+        {
+            "b" => new Color(.13f, .38f, 1f),
+            "g" => new Color(.12f, 1f, .22f),
+            "r" => new Color(1f, .09f, .05f),
+            _ => new Color(1f, .39f, .07f),
+        };
+        _materials[meta.Id] = (kind, name, hue);
+        return kind == Kind.Hearth ? Douse(painted, Hearths[name]) : painted;
+    }
+
+    private static Texture2D? Douse(Texture2D? painted, Rect2 area)
+    {
+        if (painted?.GetImage() is not { } image || image.IsEmpty()) return painted;
+        if (image.IsCompressed()) image.Decompress();
+        image.ClearMipmaps();
+        int w = image.GetWidth(), h = image.GetHeight();
+        area = area.Grow(.06f);
+        for (int y = 0; y < h; y++)
+            for (int x = 0; x < w; x++)
+            {
+                if (!area.HasPoint(new Vector2((x + .5f) / w, (y + .5f) / h))) continue;
+                var c = image.GetPixel(x, y);
+                float hot = Mathf.SmoothStep(.06f, .2f, c.R - c.B);
+                image.SetPixel(x, y, c.Lerp(new Color(.035f, .03f, .028f, c.A), hot));
+            }
+        image.GenerateMipmaps();
+        return ImageTexture.CreateFromImage(image);
+    }
+
+    /// <summary>True when the surface is a fire card and must not be drawn. Called once per cell surface, off the main thread.</summary>
+    internal bool Take(MeshSurfaceData s, int tier)
+    {
+        if (!_materials.TryGetValue(s.MaterialId, out var fire)) return false;
+        if (tier == 0)
+            for (int i = 0; i + 2 < s.Indices.Length; i += 3)
+            {
+                if (fire.Kind == Kind.Card) _cards.Add(new Tri(At(s, s.Indices[i]), At(s, s.Indices[i + 1]), At(s, s.Indices[i + 2]), s.MaterialId));
+                else AddHearth(s, i, Hearths[fire.Name], fire.Hue);
+            }
+        return fire.Kind == Kind.Card;
+    }
+
+    private static Vector3 At(MeshSurfaceData s, int v) => new(s.Positions[v * 3], s.Positions[v * 3 + 1], s.Positions[v * 3 + 2]);
+
+    // Maps the painted fire's place in the texture onto the wall.
+    private void AddHearth(MeshSurfaceData s, int i, Rect2 area, Color hue)
+    {
+        int a = s.Indices[i], b = s.Indices[i + 1], c = s.Indices[i + 2];
+        Vector2 Uv(int v) => new(s.Uvs[v * 2], s.Uvs[v * 2 + 1]);
+        Vector2 ua = Uv(a), e1 = Uv(b) - ua, e2 = Uv(c) - ua;
+        float det = e1.Cross(e2);
+        if (MathF.Abs(det) < 1e-6f) return;
+        Vector3 pa = At(s, a), d1 = At(s, b) - pa, d2 = At(s, c) - pa;
+        Vector3 du = (d1 * e2.Y - d2 * e1.Y) / det, dv = (d2 * e1.X - d1 * e2.X) / det;
+        var wall = d1.Cross(d2).Normalized(); // the drawn side; stored normals can point into the wall
+        if (MathF.Abs(wall.Y) > .5f) return;
+        Vector2 low = ua.Min(Uv(b)).Min(Uv(c)), high = ua.Max(Uv(b)).Max(Uv(c)), mid = area.GetCenter();
+        for (float u = MathF.Floor(low.X); u <= high.X; u++)
+            for (float v = MathF.Floor(low.Y); v <= high.Y; v++)
+            {
+                var from = mid + new Vector2(u, v) - ua;
+                float x = from.Cross(e2) / det, y = e1.Cross(from) / det;
+                if (x < 0 || y < 0 || x + y >= 1) continue; // the other half of the wall has it
+                Vector3 size = new(du.Length() * area.Size.X * .55f, dv.Length() * area.Size.Y * 1.15f, 0);
+                size.Z = size.X * .7f;
+                var foot = pa + du * from.X + dv * (from.Y + area.Size.Y * .5f) + wall * size.Z * .55f;
+                Flames.Add(new Flame(foot, MathF.Atan2(wall.X, wall.Z), size, hue));
+            }
+    }
+
+    /// <summary>Group touching cards into fires. Call once, after every cell has been taken.</summary>
+    internal void Solve()
+    {
+        const float Touch = .02f;
+        var order = Enumerable.Range(0, _cards.Count).OrderBy(i => _cards[i].Low.X).ToArray();
+        var parent = Enumerable.Range(0, _cards.Count).ToArray();
+        int Root(int i) { while (parent[i] != i) i = parent[i] = parent[parent[i]]; return i; }
+        var open = new List<int>();
+        foreach (int i in order)
+        {
+            Vector3 low = _cards[i].Low - Vector3.One * Touch, high = _cards[i].High + Vector3.One * Touch;
+            open.RemoveAll(j => _cards[j].High.X < low.X);
+            foreach (int j in open)
+            {
+                Vector3 l = _cards[j].Low, h = _cards[j].High;
+                if (_cards[i].Material == _cards[j].Material && l.Y <= high.Y && h.Y >= low.Y && l.Z <= high.Z && h.Z >= low.Z) parent[Root(j)] = Root(i);
+            }
+            open.Add(i);
+        }
+        foreach (var group in Enumerable.Range(0, _cards.Count).GroupBy(Root))
+        {
+            var points = group.SelectMany(i => new[] { _cards[i].A, _cards[i].B, _cards[i].C }).ToArray();
+            var hue = _materials[_cards[group.First()].Material].Hue;
+            Vector3 low = points.Aggregate((a, b) => a.Min(b)), high = points.Aggregate((a, b) => a.Max(b)), size = high - low;
+            if (size.Y < .03f) continue;
+            if (size.X > 30 && size.Z > 30)
+            {
+                var center = new Vector2(low.X + high.X, low.Z + high.Z) * .5f;
+                var radii = points.Select(p => center.DistanceTo(new Vector2(p.X, p.Z))).ToArray();
+                if (radii.Min() > radii.Max() * .6f)
+                {
+                    Rings.Add(new Ring(new Vector3(center.X, low.Y, center.Y), radii.Min(), radii.Max(), size.Y, hue));
+                    continue;
+                }
+            }
+            Flames.Add(Fit(points, low, size, hue));
+        }
+    }
+
+    // Turn the box to the cards when they form a row, as in a grate.
+    private static Flame Fit(Vector3[] points, Vector3 low, Vector3 size, Color hue)
+    {
+        var mid = low + size * .5f;
+        float xx = 0, zz = 0, xz = 0;
+        foreach (var p in points) { float x = p.X - mid.X, z = p.Z - mid.Z; xx += x * x; zz += z * z; xz += x * z; }
+        float angle = .5f * MathF.Atan2(2 * xz, xx - zz);
+        Vector2 along = new(MathF.Cos(angle), MathF.Sin(angle)), side = new(-along.Y, along.X);
+        float length = 0, width = 0;
+        foreach (var p in points)
+        {
+            var o = new Vector2(p.X - mid.X, p.Z - mid.Z);
+            length = MathF.Max(length, MathF.Abs(o.Dot(along)));
+            width = MathF.Max(width, MathF.Abs(o.Dot(side)));
+        }
+        if (length < width * 1.35f) { angle = 0; length = width = (size.X + size.Z) * .25f; }
+        width = MathF.Max(width, length * .25f);
+        // Cards are filled edge to edge; a flame needs a little room to sway.
+        return new Flame(new Vector3(mid.X, low.Y, mid.Z), -angle, new Vector3(length * 1.15f, size.Y * 1.12f, width * 1.15f), hue);
+    }
+
+    internal Node3D Build(float fogDensity)
+    {
+        var root = new Node3D { Name = "Fire" };
+        if (Flames.Count + Rings.Count == 0) return root;
+        ShaderMaterial Material(string file)
+        {
+            var material = new ShaderMaterial { Shader = GD.Load<Shader>($"res://Shaders/{file}.gdshader") };
+            material.SetShaderParameter("noise_tex", _noise ??= new NoiseTexture3D
+            {
+                Width = 64, Height = 64, Depth = 64, Seamless = true, SeamlessBlendSkirt = .3f,
+                Noise = new FastNoiseLite { Seed = 5, Frequency = .07f, NoiseType = FastNoiseLite.NoiseTypeEnum.SimplexSmooth, FractalOctaves = 3 }
+            });
+            material.SetShaderParameter("fog_density", fogDensity);
+            return material;
+        }
+        if (Flames.Count > 0)
+        {
+            var box = new BoxMesh { Size = new Vector3(2, 1, 2), Material = Material("fire") };
+            var mesh = new ArrayMesh();
+            // Stand the box on its base.
+            using (var arrays = box.GetMeshArrays())
+            {
+                var points = arrays[(int)Mesh.ArrayType.Vertex].AsVector3Array();
+                for (int i = 0; i < points.Length; i++) points[i].Y += .5f;
+                arrays[(int)Mesh.ArrayType.Vertex] = points;
+                mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, arrays);
+            }
+            mesh.SurfaceSetMaterial(0, box.Material);
+            // Small groups, so fires out of view cost nothing.
+            foreach (var group in Flames.GroupBy(f => ((int)MathF.Floor(f.Base.X / 48), (int)MathF.Floor(f.Base.Z / 48))))
+            {
+                var flames = group.ToArray();
+                var many = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseColors = true, UseCustomData = true, Mesh = mesh, InstanceCount = flames.Length };
+                for (int i = 0; i < flames.Length; i++)
+                {
+                    var f = flames[i];
+                    many.SetInstanceTransform(i, new Transform3D(new Basis(Vector3.Up, f.Yaw) * Basis.FromScale(f.Size), f.Base));
+                    many.SetInstanceColor(i, f.Hue);
+                    many.SetInstanceCustomData(i, new Color(Mathf.PosMod(f.Base.X * .731f + f.Base.Y * .377f + f.Base.Z * .519f, 1f), 0, 0));
+                }
+                root.AddChild(new MultiMeshInstance3D { Multimesh = many, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off });
+            }
+        }
+        foreach (var ring in Rings)
+        {
+            var material = Material("fire_wall");
+            material.SetShaderParameter("center", ring.Base);
+            material.SetShaderParameter("inner_radius", ring.Inner);
+            material.SetShaderParameter("outer_radius", ring.Outer);
+            material.SetShaderParameter("height", ring.Height);
+            material.SetShaderParameter("hue", new Vector3(ring.Hue.R, ring.Hue.G, ring.Hue.B));
+            float tall = ring.Height * 1.2f;
+            root.AddChild(new MeshInstance3D
+            {
+                Name = "FireRing", CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
+                Mesh = new BoxMesh { Size = new Vector3(ring.Outer * 2, tall, ring.Outer * 2), Material = material },
+                Position = ring.Base + Vector3.Up * tall * .5f,
+            });
+        }
+        return root;
+    }
+}

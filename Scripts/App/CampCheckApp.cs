@@ -200,12 +200,18 @@ public abstract partial class CampCheckApp : Node3D
             string feel = OS.GetEnvironment("CAMP_CHECK_FEEL_ONLY");
             if (feel != "")
             {
-                await StartWorldAsync(opts,false,CreateDefaultDraft(),feel is "swim" or "dive" or "water" ? "butcher" : "gfaydark",null,"Combat checks");
+                await StartWorldAsync(opts,false,CreateDefaultDraft(),feel is "fire" ? opts.Zone ?? "gfaydark" : feel is "swim" or "dive" or "water" ? "butcher" : "gfaydark",null,"Combat checks");
                 if (_session?.Gameplay is not {} feelGame) { GetTree().Quit(1); return; }
                 await ToSignal(GetTree().CreateTimer(.4),SceneTreeTimer.SignalName.Timeout);
                 if (feel=="dive") { GetTree().Quit(await CheckDivingAsync() ? 0 : 1); return; }
                 if (feel=="water") { await CaptureWaterAsync(feelGame); GetTree().Quit(0); return; }
                 if (feel=="outline") { await CaptureOutlineAsync(feelGame); GetTree().Quit(0); return; }
+                if (feel=="fire")
+                {
+                    try { GetTree().Quit(await FireChecks.Run(feelGame,_session,CaptureAsync) ? 0 : 1); }
+                    catch (Exception e) { GD.Print("FIRE failed "+e); GetTree().Quit(1); }
+                    return;
+                }
                 if (feel=="fx") { await CaptureEffectsAsync(feelGame); GetTree().Quit(0); return; }
                 try { GetTree().Quit(CombatFeelChecks.Run(feel,feelGame,_session) ? 0 : 1); }
                 catch (Exception e) { GD.Print("FEEL failed "+e); GetTree().Quit(1); }

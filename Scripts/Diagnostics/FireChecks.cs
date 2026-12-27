@@ -1,0 +1,121 @@
+using CampCheck.World;
+using Godot;
+
+namespace CampCheck.Diagnostics;
+
+/// <summary>Volumetric fire in whichever zone is loaded: nothing painted left, pictures, and what it costs. CAMP_CHECK_FEEL_ONLY=fire.</summary>
+internal static class FireChecks
+{
+    internal static async Task<bool> Run(GameplaySession game, WorldSession world, Func<string,double,Task> capture)
+    {
+        bool ok = true;
+        void Check(bool good, string text) { GD.Print($"FIRE {(good ? "ok  " : "FAIL")} {text}"); ok &= good; }
+        string zone = world.ZoneCode;
+        var fire = world.Fire;
+        int left = NearMobTemplate.FindAll<MeshInstance3D>(world.Zone).Sum(node => Enumerable.Range(0, node.Mesh.GetSurfaceCount())
+            .Count(i => FireVolumes.Classify(node.Mesh.SurfaceGetMaterial(i)?.ResourceName ?? "", zone) == FireVolumes.Kind.Card));
+        int painted = world.Meta.Materials.Count(m => FireVolumes.Classify(m.Name, zone) != FireVolumes.Kind.None);
+        Check(left == 0, $"{zone}: no fire cards drawn, {fire.CardTriangles} triangles replaced");
+        Check(painted == 0 || fire.Flames.Count + fire.Rings.Count > 0, $"{painted} fire materials became {fire.Flames.Count} flames and {fire.Rings.Count} rings");
+        Check(fire.Flames.All(f => f.Size.Y is > .02f and < 30 && f.Size.X < 30), "every flame has a sensible size");
+        foreach (var kind in fire.Flames.GroupBy(f => f.Size.Snapped(.1f)))
+            GD.Print($"FIRE size {kind.Key} x{kind.Count()} first {kind.First().Base}");
+        foreach (var r in fire.Rings) GD.Print($"FIRE ring {r}");
+        if (DisplayServer.GetName().Equals("headless", StringComparison.OrdinalIgnoreCase)) return ok;
+
+        world.Player!.InputEnabled = false;
+        game.Character.DebugUnkillable = true;
+        game.ActionBar.Hide();
+        game.Chat.Hide();
+        world.Hud.Hide();
+        var camera = new Camera3D { Fov = 60, Far = 1800 };
+        game.AddChild(camera);
+        camera.MakeCurrent();
+        await game.ToSignal(game.GetTree().CreateTimer(1.5), SceneTreeTimer.SignalName.Timeout); // the noise builds on a thread
+        var view = game.GetViewport();
+        var rid = view.GetViewportRid();
+        RenderingServer.ViewportSetMeasureRenderTime(rid, true);
+        var root = world.WorldRoot.GetNode<Node3D>("Fire");
+        async Task<double> Gpu()
+        {
+            var times = new List<double>();
+            for (int i = 0; i < 70; i++)
+            {
+                await game.ToSignal(game.GetTree(), SceneTree.SignalName.ProcessFrame);
+                if (i >= 20) times.Add(RenderingServer.ViewportGetMeasuredRenderTimeGpu(rid));
+            }
+            times.Sort();
+            return times[times.Count / 2];
+        }
+        async Task Shot(string name, Vector3 at, Vector3 look)
+        {
+            camera.GlobalPosition = at;
+            camera.LookAt(look);
+            await capture($"fire-{zone}-{name}", .3);
+            if (OS.GetEnvironment("CAMP_CHECK_NO_TIMING") == "1") return;
+            view.Scaling3DScale = 2; // the check window is a quarter of 3440x1440
+            double with = await Gpu();
+            root.Hide();
+            double without = await Gpu();
+            root.Show();
+            view.Scaling3DScale = 1;
+            GD.Print($"FIRE gpu {name}: {without:F2} ms without, {with:F2} ms with, fire {with - without:F2} ms");
+        }
+        // Stand where the ground is open and look at the fire from there.
+        Vector3 Clear(Vector3 target, float distance, float lift)
+        {
+            var space = view.World3D.DirectSpaceState;
+            return Enumerable.Range(0, 24).Select(i => target + Vector3.Forward.Rotated(Vector3.Up, i * Mathf.Pi / 12) * distance + Vector3.Up * lift)
+                .MaxBy(p =>
+                {
+                    var hit = space.IntersectRay(PhysicsRayQueryParameters3D.Create(p, target, 1));
+                    return hit.Count == 0 ? 1000 : 1000 - ((Vector3)hit["position"]).DistanceTo(target);
+                });
+        }
+        async Task Around(string name, FireVolumes.Flame f)
+        {
+            var mid = f.Base + Vector3.Up * f.Size.Y * .5f;
+            float near = MathF.Max(1.6f, f.Size.Y * 2.6f);
+            await Shot(name + "-near", Clear(mid, near, f.Size.Y * .2f), mid);
+            await Shot(name + "-far", Clear(mid, near * 4, f.Size.Y), mid);
+        }
+        var flames = fire.Flames;
+        int Company(FireVolumes.Flame f) => flames.Count(g => g.Base.DistanceTo(f.Base) < 45);
+        if (zone == "butcher") {
+            // Dock torches stand over water.
+            bool OverWater(FireVolumes.Flame f) => Enumerable.Range(1, 12).Any(i => world.Water!.Contains(f.Base + Vector3.Down * i));
+            var dock = flames.Where(f => f.Size.X < .4f && OverWater(f)).ToList();
+            GD.Print($"FIRE {dock.Count} torches over water: {string.Join(" ", dock.Select(f => f.Base.Round()))}");
+            await Around("dock", dock.MaxBy(f => dock.Count(g => g.Base.DistanceTo(f.Base) < 60)));
+        }
+        else if (zone == "gfaydark") {
+            foreach (var line in game.Content.Zone.ZoneLines) GD.Print($"FIRE line {System.Text.Json.JsonSerializer.Serialize(line)}");
+            foreach (var f in flames.Where(f => f.Size.Y > 1.05f)) GD.Print($"FIRE big {f}");
+            await Around("tunnel", flames.MaxBy(f => f.Size.Y));
+        }
+        else if (world.Meta.Materials.Any(m => FireVolumes.Classify(m.Name, zone) == FireVolumes.Kind.Hearth))
+        {
+            var f = flames[0];
+            var mid = f.Base + Vector3.Up * f.Size.Y * .5f;
+            await Shot("hearth", mid + new Vector3(MathF.Sin(f.Yaw), .15f, MathF.Cos(f.Yaw)) * f.Size.Y * 1.6f, mid);
+        } // hearths are found while the cells load, before the cards are grouped
+        else foreach (var kind in flames.GroupBy(f => (f.Hue, f.Size.Snapped(.2f))).OrderByDescending(k => k.First().Size.Y).Take(3).Select((k, i) => (k, i)))
+            await Around("kind" + kind.i, kind.k.First());
+        foreach (var ring in fire.Rings)
+        {
+            float Ground(Vector3 p) => world.Map.SampleHeight(p.X, p.Z, ring.Base.Y);
+            Vector3 Spot(float radius, float angle, float lift)
+            {
+                var p = ring.Base + Vector3.Forward.Rotated(Vector3.Up, angle) * radius;
+                return new Vector3(p.X, Ground(p) + lift, p.Z);
+            }
+            await Shot("ring-outside", Spot(ring.Outer + 70, 1.2f, 6), Spot(ring.Outer, 1.2f, 16));
+            await Shot("ring-close", Spot(ring.Outer + 14, 1.2f, 2), Spot(ring.Outer, 1.35f, 12));
+            await Shot("ring-within", Spot((ring.Inner + ring.Outer) * .5f, 1.2f, 2), Spot(ring.Outer, 1.5f, 6));
+            await Shot("ring-inside", Spot(ring.Inner * .5f, 1.2f, 6), Spot(ring.Inner, 1.2f, 14));
+            await Shot("ring-above", ring.Base + Vector3.Forward.Rotated(Vector3.Up, 1.2f) * (ring.Outer + 170) + Vector3.Up * 130, ring.Base);
+        }
+        camera.QueueFree();
+        return ok;
+    }
+}

@@ -35,6 +35,7 @@ public sealed class WorldSession
     public Node3D WorldRoot { get; private set; } = null!;
     public DirectionalLight3D Sun { get; private set; } = null!;
     internal WaterRegions? Water { get; private set; }
+    internal FireVolumes Fire { get; private set; } = null!;
     public ConcavePolygonShape3D? CollisionShape { get; private set; }
     public int CollisionFaceCount { get; private set; }
     internal float LowestCollisionY { get; private set; }
@@ -194,9 +195,11 @@ public sealed class WorldSession
         int maxMaterialId = -1;
         foreach (MaterialMeta m in meta.Materials) maxMaterialId = Math.Max(maxMaterialId, m.Id);
         var zoneMaterials = new Material[Math.Max(maxMaterialId + 1, meta.Materials.Count)];
+        var fire = new FireVolumes();
         foreach (MaterialMeta m in meta.Materials)
         {
             textures.TryGetValue(TextureFactory.KeyFor(m), out Texture2D? tex);
+            tex = fire.Register(m, tex, zoneCode);
             zoneMaterials[m.Id] = WaterSurface.TryCreate(m, tex, zoneCode) ?? (Material)TextureFactory.CreateMaterial(m, tex);
         }
 
@@ -213,7 +216,12 @@ public sealed class WorldSession
         await NextFrame(host);
 
         var meshWatch = Stopwatch.StartNew();
-        Task<List<CellRenderData>> meshTask = Task.Run(() => ZoneCacheReader.BuildCellMeshes(cellBytes, meta, zoneMaterials));
+        Task<List<CellRenderData>> meshTask = Task.Run(() =>
+        {
+            var cells = ZoneCacheReader.BuildCellMeshes(cellBytes, meta, zoneMaterials, fire);
+            fire.Solve();
+            return cells;
+        });
         Task<ArrayMesh?> farMeshTask = Task.Run(() => ZoneCacheReader.BuildMobFarMesh(mobFarBytes, farMaterials));
         List<CellRenderData> cellMeshes = await meshTask;
         ArrayMesh? farMesh = await farMeshTask;
@@ -259,6 +267,9 @@ public sealed class WorldSession
         session.Zone = new ZoneRenderer { Name = "Zone" };
         session.WorldRoot.AddChild(session.Zone);
         session.Zone.Build(cellMeshes, Lod1StartMeters, Lod2StartMeters, FarClipMeters, meta.CellSize);
+
+        session.Fire = fire;
+        session.WorldRoot.AddChild(fire.Build(sky.Environment.FogDensity));
 
         session.BuildCollision(collisionFloats);
 

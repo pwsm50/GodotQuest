@@ -334,7 +334,8 @@ public static class SelfTestRunner
             Check(session.Zone.LodNodeCount == expectedLodNodes, $"ZoneRenderer created {session.Zone.LodNodeCount} LOD MeshInstance3D nodes (expected {expectedLodNodes})");
             Check(session.Zone.TierNodeCounts[0] == meta.Cells.Count,
                 $"near tier nodes: {session.Zone.TierNodeCounts[0]}, mid tier nodes: {session.Zone.TierNodeCounts[1]}, far tier nodes: {session.Zone.TierNodeCounts[2]}");
-            Check(session.Zone.TotalTier0Triangles == tier0Triangles && tier0Triangles > 0, $"tier0 triangles on GPU: {session.Zone.TotalTier0Triangles:N0}");
+            Check(session.Zone.TotalTier0Triangles + session.Fire.CardTriangles == tier0Triangles && tier0Triangles > 0,
+                $"tier0 triangles on GPU: {session.Zone.TotalTier0Triangles:N0}, fire cards replaced: {session.Fire.CardTriangles:N0}");
             var normalCell = new CellMeta { X = 2, Z = -3, Bounds = new BoundsDto { MinX = 130, MaxX = 190, MinY = 0, MaxY = 40, MinZ = -190, MaxZ = -130 } };
             var tallCell = new CellMeta { X = 2, Z = -3, Bounds = new BoundsDto { MinX = 130, MaxX = 190, MinY = -50, MaxY = 1400, MinZ = -190, MaxZ = -130 } };
             var wideCell = new CellMeta { X = 2, Z = -3, Bounds = new BoundsDto { MinX = 0, MaxX = 900, MinY = 0, MaxY = 40, MinZ = -190, MaxZ = -130 } };

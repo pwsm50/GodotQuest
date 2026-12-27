@@ -1,5 +1,11 @@
 # Camp Check changelog
 
+## Unreleased — Volumetric fire
+
+Every painted fire in the zones is now volumetric: torches, braziers, campfires, lanterns, the blue, green and red fires, three painted fireplaces and the ring around the temple in the Plane of Fear. See [fire](docs/reference/fire.md).
+
+Checked with pictures in Butcherblock, Greater Faydark, the Plane of Fear, Highpass, Runnyeye, Grobb and Neriak. On an RTX 3070 Laptop at 3440x1440 the ring costs 0.3 to 1.4 ms of GPU time from outside or above and 2.6 ms with the camera in the flames. Torches and campfires cost under 1 ms. The full self-test has the same 3 terrain detail failures as before.
+
 ## Unreleased — Instruments on the move
 
 Bards play their instrument from the chest up while the legs keep walking or running. Standing still, the whole body plays. A swing takes the arms back before the hit lands, and the instrument returns after it while the song goes on. Wind songs now use the wind instrument clip instead of the spell gesture. Sung songs have no instrument and only gesture while standing. See [combat movement](docs/reference/combat-movement.md).
