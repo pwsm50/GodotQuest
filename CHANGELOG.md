@@ -1,5 +1,10 @@
 # EverQuest changelog
 
+## Unreleased — Rainbows of light
+
+- The painted rainbows in the Plane of Air are now soft bands of light with depth. They follow the arc and colours of the original picture, can be seen from every side and from inside, and shimmer and sparkle a little.
+- The two small rainbows that teleport no longer show a grey rectangle around them in fog. They work as before.
+
 ## Unreleased — Swimmers stay in the water
 
 - Creatures that live in water no longer walk through the air above it, as the goblins of Dagnor's Cauldron did. They swim under the surface with the swimming animation.
