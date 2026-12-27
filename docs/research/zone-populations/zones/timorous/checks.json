@@ -1,0 +1,1253 @@
+{
+ "schemaVersion": 1,
+ "zone": "timorous",
+ "stats": {
+  "takpPoints": 243,
+  "takpGroups": 45,
+  "takpGrids": 13,
+  "takpWaypoints": 235,
+  "peqPoints": 301,
+  "peqGrids": 22,
+  "samePlace": 94,
+  "multiEntryGroups": 9,
+  "linkedPools": 0,
+  "rares": 22,
+  "laterOnlyPoints": 2,
+  "flaggedPoints": 0,
+  "byKind": {
+   "named": 39,
+   "invisibleTrigger": 5,
+   "trainer": 1,
+   "questNpc": 10,
+   "merchant": 3,
+   "mob": 185
+  },
+  "issues": {
+   "floorMismatch": 15,
+   "duplicatePoint": 1
+  }
+ },
+ "transform": {
+  "method": "share of spawn points with a surface 10 below to 3 above the origin in the extracted collision mesh, for all 8 axis conventions",
+  "verified": true,
+  "best": {
+   "sceneX": "-y",
+   "sceneZ": "x",
+   "supported": 229,
+   "tested": 243
+  },
+  "runnerUp": {
+   "sceneX": "-y",
+   "sceneZ": "-x",
+   "supported": 131
+  },
+  "recommendedGameMetres": "(-y, z, x) * 0.3048"
+ },
+ "crossCheck": {
+  "eqAtlas": {
+   "url": "https://eqatlas.ca/timorousdeep",
+   "textDate": null,
+   "mapDate": null,
+   "maintainerUpdated": null,
+   "types": [
+    "Streamers",
+    "Elven Rangers",
+    "Scouts",
+    "and War Scouts",
+    "Iksar Bandits",
+    "Fallen Iksars",
+    "Ogre Raiders",
+    "Ogre Wise One",
+    "Raider Watchman",
+    "Golras",
+    "Hulking Golras",
+    "Spiroc Lightfoots",
+    "Provens",
+    "Watchers",
+    "Warriors",
+    "Lightbringers",
+    "Raptors"
+   ],
+   "notable": [
+    "Faydedar",
+    "Great Oowomp",
+    "Halara",
+    "Master",
+    "Ugrak Da Raider",
+    "Xiblin Fizzlebik"
+   ],
+   "unmatchedTypes": [],
+   "unmatchedNotable": []
+  },
+  "eqlWiki": null,
+  "wikiTimerTable": null,
+  "modalRespawnSeconds": 1200
+ },
+ "scriptedSpawns": [
+  {
+   "call": "unique_spawn",
+   "npcTypeId": 96318,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 24,
+   "source": "takp-quests",
+   "file": "timorous/an_Iksar_master.lua",
+   "name": "Grandmaster Rinmark"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 96073,
+   "grid": 0,
+   "x": -2178,
+   "y": -11745,
+   "z": -0.63,
+   "heading": 63,
+   "line": 18,
+   "source": "takp-quests",
+   "file": "timorous/Dolgin_Codslayer.lua",
+   "name": "Faydedar"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 96010,
+   "grid": 0,
+   "x": 1985,
+   "y": -9170,
+   "z": 10,
+   "heading": 0,
+   "line": 23,
+   "source": "takp-quests",
+   "file": "timorous/Draz_Nurakk.lua",
+   "name": "Draz Nurakks Image"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 96010,
+   "grid": 0,
+   "x": 1986,
+   "y": -9204,
+   "z": 10,
+   "heading": 0,
+   "line": 24,
+   "source": "takp-quests",
+   "file": "timorous/Draz_Nurakk.lua",
+   "name": "Draz Nurakks Image"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 96010,
+   "grid": 0,
+   "x": 1958,
+   "y": -9204,
+   "z": 10,
+   "heading": 0,
+   "line": 25,
+   "source": "takp-quests",
+   "file": "timorous/Draz_Nurakk.lua",
+   "name": "Draz Nurakks Image"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 96010,
+   "grid": 0,
+   "x": 1975,
+   "y": -9218,
+   "z": 10,
+   "heading": 0,
+   "line": 26,
+   "source": "takp-quests",
+   "file": "timorous/Draz_Nurakk.lua",
+   "name": "Draz Nurakks Image"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 96010,
+   "grid": 0,
+   "x": 2009,
+   "y": -9214,
+   "z": 11,
+   "heading": 0,
+   "line": 27,
+   "source": "takp-quests",
+   "file": "timorous/Draz_Nurakk.lua",
+   "name": "Draz Nurakks Image"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 96010,
+   "grid": 0,
+   "x": 2004,
+   "y": -9181,
+   "z": 10,
+   "heading": 0,
+   "line": 28,
+   "source": "takp-quests",
+   "file": "timorous/Draz_Nurakk.lua",
+   "name": "Draz Nurakks Image"
+  },
+  {
+   "call": "unique_spawn",
+   "npcTypeId": 96319,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 9,
+   "source": "takp-quests",
+   "file": "timorous/Grandmaster_Rinmark.lua",
+   "name": "Master Rinmark"
+  },
+  {
+   "call": "unique_spawn",
+   "npcTypeId": 96086,
+   "grid": 21,
+   "x": -1886,
+   "y": -11661,
+   "z": 1,
+   "heading": 192,
+   "line": 8,
+   "source": "takp-quests",
+   "file": "timorous/Jhassad_Oceanson.lua",
+   "name": "Avatar of Water"
+  },
+  {
+   "call": "unique_spawn",
+   "npcTypeId": 96320,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 9,
+   "source": "takp-quests",
+   "file": "timorous/Master_Rinmark.lua",
+   "name": "Rinmark"
+  },
+  {
+   "call": "unique_spawn",
+   "npcTypeId": 96080,
+   "grid": 0,
+   "x": -2198,
+   "y": -11601,
+   "z": 76,
+   "heading": 192,
+   "line": 22,
+   "source": "takp-quests",
+   "file": "timorous/Omat_Vastsea.lua",
+   "name": "Natasha Whitewater"
+  },
+  {
+   "call": "unique_spawn",
+   "npcTypeId": 96080,
+   "grid": 0,
+   "x": -2198,
+   "y": -11601,
+   "z": 76,
+   "heading": 192,
+   "line": 26,
+   "source": "takp-quests",
+   "file": "timorous/Omat_Vastsea.lua",
+   "name": "Natasha Whitewater"
+  },
+  {
+   "call": "unique_spawn",
+   "npcTypeId": 96074,
+   "grid": 0,
+   "x": -1781,
+   "y": -11959,
+   "z": 14.3,
+   "heading": 1,
+   "line": 30,
+   "source": "takp-quests",
+   "file": "timorous/Omat_Vastsea.lua",
+   "name": "Jhassad Oceanson"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 96003,
+   "grid": 0,
+   "x": 1988,
+   "y": -9203,
+   "z": 10,
+   "heading": 0,
+   "line": 12,
+   "source": "takp-quests",
+   "file": "timorous/Scout_Sihmoj.lua",
+   "name": "Draz Nurakk"
+  },
+  {
+   "call": "unique_spawn",
+   "npcTypeId": 96011,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 13,
+   "source": "takp-quests",
+   "file": "timorous/Scout_Sihmoj.lua",
+   "name": "Scout Sihmoj"
+  },
+  {
+   "call": "unique_spawn",
+   "npcTypeId": 96088,
+   "grid": 0,
+   "x": 3122.8,
+   "y": 5725.2,
+   "z": 7.9,
+   "heading": 13,
+   "line": 22,
+   "source": "takp-quests",
+   "file": "timorous/The_Great_Oowomp.lua",
+   "name": "a dancing skeleton"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 96369,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 27,
+   "source": "peq-quests",
+   "file": "timorous/96368.lua",
+   "name": null
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 96369,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 28,
+   "source": "peq-quests",
+   "file": "timorous/96368.lua",
+   "name": null
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 96369,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 34,
+   "source": "peq-quests",
+   "file": "timorous/96368.lua",
+   "name": null
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 96369,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 35,
+   "source": "peq-quests",
+   "file": "timorous/96368.lua",
+   "name": null
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 96369,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 36,
+   "source": "peq-quests",
+   "file": "timorous/96368.lua",
+   "name": null
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 96369,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 46,
+   "source": "peq-quests",
+   "file": "timorous/96368.lua",
+   "name": null
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 96369,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 47,
+   "source": "peq-quests",
+   "file": "timorous/96368.lua",
+   "name": null
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 96369,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 48,
+   "source": "peq-quests",
+   "file": "timorous/96368.lua",
+   "name": null
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 96318,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 35,
+   "source": "peq-quests",
+   "file": "timorous/an_Iksar_master.pl",
+   "name": "Grandmaster Rinmark"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 96073,
+   "grid": 0,
+   "x": -2178,
+   "y": -11745,
+   "z": -0.63,
+   "heading": 126,
+   "line": 18,
+   "source": "peq-quests",
+   "file": "timorous/Dolgin_Codslayer.pl",
+   "name": "Faydedar"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 96319,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 14,
+   "source": "peq-quests",
+   "file": "timorous/Grandmaster_Rinmark.pl",
+   "name": "Master Rinmark"
+  },
+  {
+   "call": "unique_spawn",
+   "npcTypeId": 96086,
+   "grid": 21,
+   "x": -1886,
+   "y": -11661,
+   "z": 1,
+   "heading": 384,
+   "line": 9,
+   "source": "peq-quests",
+   "file": "timorous/Jhassad_Oceanson.pl",
+   "name": "Avatar of Water"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 96320,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 22,
+   "source": "peq-quests",
+   "file": "timorous/Master_Rinmark.pl",
+   "name": "Rinmark"
+  },
+  {
+   "call": "unique_spawn",
+   "npcTypeId": 96074,
+   "grid": 0,
+   "x": -1781,
+   "y": -11959,
+   "z": 14.3,
+   "heading": 2,
+   "line": 6,
+   "source": "peq-quests",
+   "file": "timorous/Omat_Vastsea.pl",
+   "name": "Jhassad Oceanson"
+  },
+  {
+   "call": "unique_spawn",
+   "npcTypeId": 96080,
+   "grid": 0,
+   "x": -2198,
+   "y": -11601,
+   "z": 76,
+   "heading": null,
+   "line": 42,
+   "source": "peq-quests",
+   "file": "timorous/Omat_Vastsea.pl",
+   "name": "Natasha Whitewater"
+  },
+  {
+   "call": "unique_spawn",
+   "npcTypeId": 96080,
+   "grid": 0,
+   "x": -2198,
+   "y": -11601,
+   "z": 76,
+   "heading": null,
+   "line": 48,
+   "source": "peq-quests",
+   "file": "timorous/Omat_Vastsea.pl",
+   "name": "Natasha Whitewater"
+  },
+  {
+   "call": "unique_spawn",
+   "npcTypeId": 96074,
+   "grid": 0,
+   "x": -1781,
+   "y": -11959,
+   "z": 14.3,
+   "heading": 2,
+   "line": 54,
+   "source": "peq-quests",
+   "file": "timorous/Omat_Vastsea.pl",
+   "name": "Jhassad Oceanson"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 96368,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 64,
+   "source": "peq-quests",
+   "file": "timorous/Omat_Vastsea.pl",
+   "name": "a Spiroc Lightbringer"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 893,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 6,
+   "source": "peq-quests",
+   "file": "timorous/player.lua",
+   "name": null
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": null,
+   "grid": null,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 54,
+   "source": "peq-quests",
+   "file": "timorous/The_Great_Oowomp.pl",
+   "name": null
+  }
+ ],
+ "scripts": [
+  {
+   "source": "takp-quests",
+   "file": "timorous/#Faydedar.lua",
+   "npcName": "Faydedar",
+   "say": false,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "timorous/#Scout_Sihmoj.lua",
+   "npcName": "Scout Sihmoj",
+   "say": false,
+   "trade": true,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "timorous/Alrik_Farsight.lua",
+   "npcName": "Alrik Farsight",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": true
+  },
+  {
+   "source": "takp-quests",
+   "file": "timorous/an_Iksar_master.lua",
+   "npcName": "an Iksar master",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "timorous/Avatar_of_Water.lua",
+   "npcName": "Avatar of Water",
+   "say": false,
+   "trade": true,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "timorous/a_dancing_skeleton.lua",
+   "npcName": "a dancing skeleton",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": true,
+   "signal": true
+  },
+  {
+   "source": "takp-quests",
+   "file": "timorous/Barrel_Barge.lua",
+   "npcName": "Barrel Barge",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "timorous/Bloated_Belly.lua",
+   "npcName": "Bloated Belly",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "timorous/Captains_Skiff.lua",
+   "npcName": "Captains Skiff",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": true
+  },
+  {
+   "source": "takp-quests",
+   "file": "timorous/Cursed_Traveler.lua",
+   "npcName": "Cursed Traveler",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "timorous/Dolgin_Codslayer.lua",
+   "npcName": "Dolgin Codslayer",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "timorous/Draz_Nurakk.lua",
+   "npcName": "Draz Nurakk",
+   "say": false,
+   "trade": false,
+   "death": true,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "timorous/Draz_Nurakks_Image.lua",
+   "npcName": "Draz Nurakks Image",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "timorous/Drendico_Metalbones.lua",
+   "npcName": "Drendico Metalbones",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "timorous/Faydedar.lua",
+   "npcName": "Faydedar",
+   "say": false,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "timorous/Grandmaster_Rinmark.lua",
+   "npcName": "Grandmaster Rinmark",
+   "say": false,
+   "trade": true,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "timorous/Island_Shuttle.lua",
+   "npcName": "Island Shuttle",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": true
+  },
+  {
+   "source": "takp-quests",
+   "file": "timorous/Jhassad_Oceanson.lua",
+   "npcName": "Jhassad Oceanson",
+   "say": false,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "timorous/Lheao.lua",
+   "npcName": "Lheao",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "timorous/Maidens_Voyage.lua",
+   "npcName": "Maidens Voyage",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "timorous/Master_Rinmark.lua",
+   "npcName": "Master Rinmark",
+   "say": false,
+   "trade": true,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "timorous/Muckskimmer.lua",
+   "npcName": "Muckskimmer",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "timorous/Natasha_Whitewater.lua",
+   "npcName": "Natasha Whitewater",
+   "say": false,
+   "trade": true,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "timorous/Omat_Vastsea.lua",
+   "npcName": "Omat Vastsea",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "timorous/player.lua",
+   "npcName": "player",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": true
+  },
+  {
+   "source": "takp-quests",
+   "file": "timorous/Rinmark.lua",
+   "npcName": "Rinmark",
+   "say": false,
+   "trade": true,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "timorous/Scout_Sihmoj.lua",
+   "npcName": "Scout Sihmoj",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "timorous/Shuttle_I.lua",
+   "npcName": "Shuttle I",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": true
+  },
+  {
+   "source": "takp-quests",
+   "file": "timorous/Shuttle_II.lua",
+   "npcName": "Shuttle II",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": true
+  },
+  {
+   "source": "takp-quests",
+   "file": "timorous/Shuttle_III.lua",
+   "npcName": "Shuttle III",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": true
+  },
+  {
+   "source": "takp-quests",
+   "file": "timorous/Shuttle_IV.lua",
+   "npcName": "Shuttle IV",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": true
+  },
+  {
+   "source": "takp-quests",
+   "file": "timorous/The_Great_Oowomp.lua",
+   "npcName": "The Great Oowomp",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "timorous/Xiblin_Fizzlebik.lua",
+   "npcName": "Xiblin Fizzlebik",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": true,
+   "signal": true
+  },
+  {
+   "source": "peq-quests",
+   "file": "timorous/#Faydedar.pl",
+   "npcName": "Faydedar",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "timorous/#Translocator_Deela.pl",
+   "npcName": "Translocator Deela",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "timorous/#_#.pl",
+   "npcName": "#",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "timorous/#_#_4.pl",
+   "npcName": "#",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "timorous/#_8_.pl",
+   "npcName": "8",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "timorous/96368.lua",
+   "npcName": "",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "timorous/Alrik_Farsight.pl",
+   "npcName": "Alrik Farsight",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": true
+  },
+  {
+   "source": "peq-quests",
+   "file": "timorous/an_Iksar_master.pl",
+   "npcName": "an Iksar master",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "timorous/Avatar_of_Water.pl",
+   "npcName": "Avatar of Water",
+   "say": false,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "timorous/a_dancing_skeleton.pl",
+   "npcName": "a dancing skeleton",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": true,
+   "signal": true
+  },
+  {
+   "source": "peq-quests",
+   "file": "timorous/Cursed_Traveler.pl",
+   "npcName": "Cursed Traveler",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "timorous/Dolgin_Codslayer.pl",
+   "npcName": "Dolgin Codslayer",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "timorous/Draz_Nurakk.pl",
+   "npcName": "Draz Nurakk",
+   "say": false,
+   "trade": false,
+   "death": true,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "timorous/Drendico_Metalbones.pl",
+   "npcName": "Drendico Metalbones",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "timorous/Faydedar.pl",
+   "npcName": "Faydedar",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "timorous/Grandmaster_Rinmark.pl",
+   "npcName": "Grandmaster Rinmark",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "timorous/Jhassad_Oceanson.pl",
+   "npcName": "Jhassad Oceanson",
+   "say": false,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "timorous/Lheao.pl",
+   "npcName": "Lheao",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "timorous/Master_Rinmark.pl",
+   "npcName": "Master Rinmark",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "timorous/Natasha_Whitewater.lua",
+   "npcName": "Natasha Whitewater",
+   "say": false,
+   "trade": true,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "timorous/Omat_Vastsea.pl",
+   "npcName": "Omat Vastsea",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "timorous/player.lua",
+   "npcName": "player",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "timorous/Rinmark.pl",
+   "npcName": "Rinmark",
+   "say": false,
+   "trade": false,
+   "death": true,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "timorous/Scout_Sihmoj.pl",
+   "npcName": "Scout Sihmoj",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "timorous/Silithis_Sisnta.lua",
+   "npcName": "Silithis Sisnta",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "timorous/The_Great_Oowomp.pl",
+   "npcName": "The Great Oowomp",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "timorous/Xiblin_Fizzlebik.pl",
+   "npcName": "Xiblin Fizzlebik",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": true,
+   "signal": true
+  }
+ ],
+ "issues": [
+  {
+   "code": "floorMismatch",
+   "ref": "takp:356078",
+   "detail": "z -2, surfaces [-618.6,-211.6,-140.9,-131.9,811.7]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:356079",
+   "detail": "z -4, surfaces [-618.6,-140.9,811.7]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:356308",
+   "detail": "z -4, surfaces [-618.6,-140.9,-90.3,-76.9,811.7]"
+  },
+  {
+   "code": "duplicatePoint",
+   "ref": "takp:356310",
+   "detail": "same group and place as takp:356309"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:368243",
+   "detail": "z -2, surfaces [-618.6,-140.9,811.7]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:368285",
+   "detail": "z -2, surfaces [-618.6,-211.6,-140.9,-131.9,811.7]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:11448430",
+   "detail": "z -3.9, surfaces [-618.6,-140.9,811.7]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:11448431",
+   "detail": "z -3.9, surfaces [-618.6,-140.9,811.7]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:11448432",
+   "detail": "z -3.9, surfaces [-618.6,-140.9,811.7]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:11448433",
+   "detail": "z -3.9, surfaces [-618.6,-140.9,811.7]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:1135",
+   "detail": "z 58.79, surfaces [-618.6,-140.9,811.7]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:1145",
+   "detail": "z 0.2, surfaces [-618.6,-211.6,-140.9,-131.7,811.7]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:1150",
+   "detail": "z -2, surfaces [-618.6,-211.6,-186.6,-150,-140.9,-111.6,-37,811.7]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:1153",
+   "detail": "z -1.79, surfaces [-618.6,-140.9,811.7]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:21710",
+   "detail": "z -4.3, surfaces [-618.6,-140.9,-92.3,-74.9,811.7]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:21714",
+   "detail": "z 58, surfaces [-618.6,-140.9,-108.1,-85.9,-75.7,-64.2,811.7]"
+  }
+ ]
+}
