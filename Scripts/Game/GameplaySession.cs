@@ -736,7 +736,9 @@ public partial class GameplaySession : Node
         _resumeDebug = enabled;
         if (enabled && DebugTools == null)
         {
-            DebugTools = new DebugWindow(_world, _draft);
+            var names = Content.PlaceholderLinks(false).Select(link => link.Name)
+                .Distinct(StringComparer.OrdinalIgnoreCase).Order(StringComparer.OrdinalIgnoreCase).ToList();
+            DebugTools = new DebugWindow(_world, _draft, names, DebugPlaceholders);
             DebugTools.PlayerProtectionChanged += on => Character.DebugUnkillable = on;
             DebugTools.Spawn += SpawnDebugMob;
             DebugTools.ChangeCharacter += next => DebugCharacterRequested?.Invoke(next);
@@ -849,6 +851,26 @@ public partial class GameplaySession : Node
         }
         _npcToCandidateId[npc.Def.Id] = candidateId;
         _candidateToNpc[candidateId] = npc;
+    }
+
+    internal int DebugPlaceholders(string name, bool kill)
+    {
+        if (!Escape.DebugEnabled || !Character.IsAlive) return 0;
+        bool Matches(string value) => string.Equals(value, name, StringComparison.OrdinalIgnoreCase);
+        // Snapshot once. Death events can replace occupants or spawn the requested mob mid-pass.
+        var victims = Content.PlaceholderLinks(true)
+            .Where(link => Matches(link.Name) && !Matches(link.Slot.Def.Name) && !Matches(link.Slot.Def.Creature?.Name ?? ""))
+            .Select(link => link.Slot).Distinct().Select(slot => (slot, def: slot.Def))
+            .Where(v => _combatMobs.GetValueOrDefault(v.def.Id) is { IsAlive: true, IsAttackable: true }).ToList();
+        if (!kill) return victims.Count;
+        int killed = 0;
+        foreach (var (slot, def) in victims)
+        {
+            if (slot.Def != def || !slot.IsAlive || !_combatMobs.TryGetValue(def.Id, out var mob) || !mob.IsAlive) continue;
+            Combat.DebugKill(mob);
+            if (!mob.IsAlive) killed++;
+        }
+        return killed;
     }
 
     private void SpawnDebugMob(NpcDef spec)

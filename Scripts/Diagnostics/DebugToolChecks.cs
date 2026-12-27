@@ -47,6 +47,26 @@ internal static class DebugToolChecks
         game.Escape.SetDebugEnabled(true);
         await Frames();
         Check(!c.AllAbilities && !c.KnowsAbility("wizard_ice_bolt"),"debug mode alone keeps the normal limits");
+        if(OS.GetEnvironment("CAMP_CHECK_PLACEHOLDERS_ONLY")=="1")
+        {
+            var player=world.Player!;
+            float y=player.GlobalPosition.Y;
+            player.SetTestInput(Vector2.Zero,walk:true);
+            for(int i=0;i<30;i++) player._PhysicsProcess(1.0/60);
+            player.ClearTestInput();
+            Check(player.Phasing && player.GlobalPosition.Y < y-1,"flight descends through the ground");
+            player.SetDebugMovement(true,false);
+            Check(!player.Phasing,"dropping restores collision");
+            var links=game.Content.PlaceholderLinks(true).ToList();
+            var name=links.Select(l=>l.Name).Distinct().First(n=>game.DebugPlaceholders(n,false)>0);
+            var live=game.Content.Npcs.Where(n=>n.IsAlive).ToList();
+            var expected=links.Where(l=>l.Name==name && l.Slot.Name!=name).Select(l=>l.Slot).ToHashSet();
+            Check(game.DebugPlaceholders(name,true)==expected.Count,"all eligible occupants killed");
+            game.TickForTest(.1f,2);
+            Check(live.All(n=>n.IsAlive!=expected.Contains(n)),"selected name and unrelated slots spared");
+            Check(game.DebugPlaceholders(name,true)==0,"no repeat credit for corpses");
+            return;
+        }
         await Click(game.DebugTools!.AllAbilitiesForTest);
         Check(c.AllAbilities && AbilityDatabase.All.All(c.CanUse),$"the button allows all {AbilityDatabase.All.Count} abilities at level {c.Level}");
         Check(Slots()==slots,"the hotbars start out as they were");

@@ -104,7 +104,9 @@ public partial class PlayerController : CharacterBody3D
     public string RunClip => _runClip ?? "";
     public int AnimationPlayerCount => _animPlayers.Count;
     public int FallRescueCount { get; private set; }
-    public bool IsGrounded => IsOnFloor();
+    // MoveAndSlide retains its last floor contact while noclip bypasses physics.
+    private bool _phased;
+    public bool IsGrounded => !_phased && IsOnFloor();
     public Vector3 LastSafePosition => _lastSafe;
     public bool HasMoveClip => _walkClip != null || _runClip != null;
     public AvatarAnimState CurrentState => _currentState;
@@ -146,6 +148,7 @@ public partial class PlayerController : CharacterBody3D
     /// <summary>Current run speed from the character sheet (buffs such as Selo's/SoW raise this).</summary>
     public bool DebugMovement { get; private set; }
     public bool Flying { get; private set; }
+    public bool Phasing => Flying && !_dead;
     public float DebugSpeed { get; set; } = 18f;
     private double _spaceWindow;
 
@@ -442,7 +445,7 @@ public partial class PlayerController : CharacterBody3D
             }
             else if (jumpPressed) _spaceWindow = .32;
         }
-        bool grounded = IsOnFloor();
+        bool grounded = IsGrounded;
         // Shallow ground ends the swim.
         _swimming = !Flying && (_swimming ? Submerged(.1f) && (Submerged(.6f) || !CanStand(grounded)) : Submerged(.7f));
         float runSpeed = MathF.Max(0.5f, MoveSpeedMetersPerSecond);
@@ -517,7 +520,10 @@ public partial class PlayerController : CharacterBody3D
 
         Vector3 before = GlobalPosition;
         bool runningOnGround = grounded && !Flying && horizontalBefore.LengthSquared() > 1e-6f;
-        if (runningOnGround)
+        _phased = Phasing;
+        if (_phased)
+            GlobalPosition += Velocity * dt;
+        else if (runningOnGround)
             MoveAlongGround(horizontalBefore, dt);
         else
             MoveAndSlide();
@@ -534,7 +540,7 @@ public partial class PlayerController : CharacterBody3D
         _modelRoot.Rotation = new Vector3(0f, FacingYaw + ModelFacingOffsetYaw, 0f);
 
         // Track the airborne apex so short jumps never switch to the Fall animation.
-        if (IsOnFloor() || _swimming)
+        if (IsGrounded || _swimming || Phasing)
         {
             _airborne = false;
         }
@@ -568,16 +574,16 @@ public partial class PlayerController : CharacterBody3D
         // Animate at the distance covered along the hill, excluding vertical stair snaps.
         float strideSpeed = runningOnGround && IsOnFloor()
             ? Math.Min(actualDelta.Length() / dt, horizontalBefore.Length()) : planarSpeed;
-        UpdateAnimation(_swimming ? Velocity.Length() : strideSpeed, IsOnFloor() || _swimming, dt);
+        UpdateAnimation(_swimming ? Velocity.Length() : strideSpeed, IsGrounded || _swimming || Phasing, dt);
         UpdateInstrument();
 
         // A long drop from a platform can still have valid terrain below it.
         // Wait until the entire capsule is below every collision triangle in the zone.
-        if (GlobalPosition.Y + _capsuleHeightMeters < _lowestCollisionY)
+        if (!Phasing && GlobalPosition.Y + _capsuleHeightMeters < _lowestCollisionY)
         {
             Rescue();
         }
-        else if (IsOnFloor())
+        else if (IsGrounded)
         {
             _safeTimer += dt;
             if (_safeTimer >= SafeRecordInterval)

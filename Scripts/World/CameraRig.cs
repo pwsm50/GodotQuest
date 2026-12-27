@@ -276,7 +276,7 @@ public partial class CameraRig : Node3D
         Vector3 pivot = _target;
         Vector3 position = pivot + offsetDir * _distance;
 
-        if (_follow != null && IsInsideTree())
+        if (_follow is { Phasing: false } && IsInsideTree())
         {
             try
             {

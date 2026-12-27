@@ -44,7 +44,7 @@ internal partial class DebugWindow : CanvasLayer
     public event Action<CharacterDraft>? ChangeCharacter;
     public event Action<EqZoneRef>? Travel;
 
-    public DebugWindow(WorldSession world, CharacterDraft draft)
+    public DebugWindow(WorldSession world, CharacterDraft draft, List<string> placeholderNames, Func<string,bool,int> placeholders)
     {
         _draft=draft.Clone();
         _player=world.Player!;
@@ -122,10 +122,10 @@ internal partial class DebugWindow : CanvasLayer
         var status=Box(p,38,1124,1684,66);
         _status=Txt(status,"",18,0,1648,66,22,Gold);
         Report($"{mobNames.Count} mob names    ·    {zones.Count} zones    ·    Choose a name or search.");
-        void Browser(int x,string title,List<string> names,string action,Action<int> select,Action<int>? changed=null)
+        void Browser(int x,string title,List<string> names,string action,Action<int> select,Action<int>? changed=null,Button? appearances=null)
         {
             Box(p,x,194,568,756);
-            Section(p,title,x+22,216,524);
+            if(appearances==null) Section(p,title,x+22,216,524);
             var search=At(p,new LineEdit {ClearButtonEnabled=true,PlaceholderText="Search by name"},x+22,269,524,64);
             Field(search,22);
             var list=At(p,new ItemList {AllowSearch=false,FocusMode=Control.FocusModeEnum.None},x+22,347,524,426);
@@ -135,7 +135,10 @@ internal partial class DebugWindow : CanvasLayer
             list.AddThemeColorOverride("font_selected_color",new Color(Gold));
             list.AddThemeFontSizeOverride("font_size",22);
             list.AddThemeConstantOverride("v_separation",10);
+            bool clearing=false;
+            var source=names;
             var filtered=new List<int>();
+            Label? summary=null;
             int Selected()=>list.GetSelectedItems() is [var i] && i<filtered.Count ? filtered[i] : -1;
             void Run()
             {
@@ -143,26 +146,61 @@ internal partial class DebugWindow : CanvasLayer
                 int i=Selected();
                 if(i<0) { Report("Select a name first."); return; }
                 search.ReleaseFocus();
-                select(i);
+                if(!clearing) { select(i); return; }
+                string name=source[i];
+                int killed=placeholders(name,true);
+                Report($"{name}   ·   {killed} placeholders killed   ·   Normal respawn rules apply.");
+                Preview();
+            }
+            void Preview()
+            {
+                int i=Selected();
+                if(!clearing) changed?.Invoke(i);
+                else summary!.Text=i<0 ? "No matching spawn groups in this zone" :
+                    $"{placeholders(source[i],false)} live placeholders in this zone";
             }
             void Filter(string term)
             {
                 term=term.Trim();
                 list.Clear();
                 filtered.Clear();
-                for(int i=0;i<names.Count;i++)
-                    if(names[i].Contains(term,StringComparison.OrdinalIgnoreCase))
+                for(int i=0;i<source.Count;i++)
+                    if(source[i].Contains(term,StringComparison.OrdinalIgnoreCase))
                     {
                         filtered.Add(i);
-                        list.AddItem(names[i]);
+                        list.AddItem(source[i]);
                     }
                 if(filtered.Count>0) list.Select(0);
-                changed?.Invoke(Selected());
+                Preview();
             }
             search.TextChanged+=Filter;
-            list.ItemSelected+=_=>changed?.Invoke(Selected());
-            list.ItemActivated+=_=>Run();
-            _actions.Add(Btn(p,action,x+22,863,524,62,Run,true));
+            list.ItemSelected+=_=>Preview();
+            list.ItemActivated+=_=>{ if(!clearing) Run(); };
+            var run=Btn(p,action,x+22,863,524,62,Run,true);
+            _actions.Add(run);
+            if(appearances!=null)
+            {
+                summary=Txt(p,"",x+22,789,524,54,21,Muted);
+                summary.Hide();
+                var spawn=Btn(p,"Spawn mob",x+22,204,240,54,()=>{},true,21);
+                var rare=Btn(p,"Placeholders",x+272,204,274,54,()=>{},false,21);
+                void Switch(bool mode)
+                {
+                    clearing=mode;
+                    Mark(spawn,!mode);
+                    Mark(rare,mode);
+                    appearances.Visible=!mode;
+                    summary.Visible=mode;
+                    source=mode ? placeholderNames : names;
+                    run.Text=mode ? "Kill all placeholders" : action;
+                    search.PlaceholderText=mode ? "Search this zone by mob name" : "Search by name";
+                    search.Text="";
+                    Filter("");
+                }
+                spawn.Pressed+=()=>Switch(false);
+                rare.Pressed+=()=>Switch(true);
+                VisibilityChanged+=()=>{ if(Visible && clearing) Preview(); };
+            }
             Filter("");
         }
         int variant=0;
@@ -180,7 +218,7 @@ internal partial class DebugWindow : CanvasLayer
             current=i<0 ? "" : mobNames[i];
             variant=0;
             cycle.Disabled=i<0 || variants[current].Count<=1;
-        });
+        },cycle);
         Txt(p,"First visit prepares the zone locally.",1174,789,518,54,21,Muted);
         Browser(1152,"TELEPORT",zones.Select(z=>z.Name).ToList(),"Teleport",i=>Travel?.Invoke(zones[i]));
     }
@@ -227,6 +265,6 @@ internal partial class DebugWindow : CanvasLayer
         if (_flight.Text==title) return;
         _flight.Text=title;
         Mark(_flight,_player.Flying);
-        _state.Text=_player.Flying ? "Flight enabled" : "Ground movement";
+        _state.Text=_player.Flying ? "Flight · No collision" : "Ground movement";
     }
 }

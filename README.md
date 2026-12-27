@@ -136,7 +136,8 @@ Start with `.\run.cmd game`. Open **Esc → Debug mode** and resume. **F8** hide
 
 With debug mode enabled, target a living attackable mob and enter `/kill`. This bypasses practice protection for one hit. The usual XP, quest credit, loot tables, party rules, corpse and respawn logic apply. Summoned enemy pets still grant no reward.
 
-- Flight starts enabled. Hold Space to rise or Shift to descend. Double-tap Space to drop or resume flying. Speed applies both on the ground and in flight, from 1 to 150 m/s.
+- Flight starts enabled. Both player and camera pass through terrain and buildings while flying. Hold Space to rise or Shift to descend. Double-tap Space to drop or resume flying. Return to open space before dropping to restore normal collision. Speed applies both on the ground and in flight, from 1 to 150 m/s.
+- Under **F8 → Placeholders**, search the current zone by the desired mob's name. Select a row to preview the live count, then choose **Kill all placeholders** for one pass with normal kill rewards. Use **Teleport** first for another zone. The search uses weighted spawn slots, timed sets and direct death triggers. Other named mobs sharing the same slots can be placeholders. The selected name is spared. Respawn timers, time windows and spawn chances still apply.
 - Search for a mob by name. Choose **Next appearance** if multiple models share a name. Double-click a row or choose **Spawn ahead** to spawn a persistent enemy five meters ahead and target it.
 - Race, class and face changes **save to the current character** when you choose **Apply character**. Options follow character creation rules. A new class gets starter gear. Returning to a class restores its bag, equipment, skills, abilities and hotbars.
 - Search for a zone and double-click or choose **Teleport**. The first visit builds missing cache data from local assets. Wait for preparation to finish. Returning to a visited zone reloads its saved population.
