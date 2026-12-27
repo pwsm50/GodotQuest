@@ -1,0 +1,4 @@
+rule	loot_table	enabled	min_level	max_level	rare	raid	race	class	bodytype	zone	gates
+1	97356	1	35	0	∅	∅	∅	∅	∅	∅	-1/-1/Classic_OldWorldDrops/
+2	97358	1	0	0	∅	∅	51	∅	∅	48	0/2//
+3	97426	1	20	0	∅	∅	∅	∅	∅	48	0/2//
