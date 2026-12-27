@@ -1,6 +1,6 @@
 # Later zones
 
-Inventory only. Nothing here is researched, and expansion labels are those of the TAKP zone table (2026-11-18). For each zone the earliest documented version should be researched first.
+The Kunark rows link to population reports. Veksar is a later comparison only. Other rows are an inventory. Expansion labels are those of the TAKP zone table (2026-11-18). For each zone the earliest documented version should be researched first.
 
 - The Hole opened in the Kunark era and has a dataset in the main index.
 - Stonebrunt Mountains and The Warrens are labelled Velious by TAKP. One source dates Stonebrunt to August 2001. No date was found for The Warrens.
@@ -10,34 +10,34 @@ Inventory only. Nothing here is researched, and expansion labels are those of th
 
 | Short name | Zone | Spawn points in TAKP |
 | --- | --- | --- |
-| `burningwood` | The Burning Wood | 255 |
-| `cabeast` | Cabilis East | 148 |
-| `cabwest` | Cabilis West | 66 |
-| `charasis` | The Howling Stones | 246 |
-| `chardok` | Chardok | 598 |
-| `citymist` | The City of Mist | 152 |
-| `dalnir` | The Crypt of Dalnir | 151 |
-| `dreadlands` | The Dreadlands | 262 |
-| `droga` | Mines of Droga | 467 |
-| `emeraldjungle` | The Emerald Jungle | 264 |
-| `fieldofbone` | Field of Bone | 351 |
-| `firiona` | Firiona Vie | 379 |
-| `frontiermtns` | Frontier Mountains | 327 |
-| `hole` | The Hole | 370 |
-| `kaesora` | Kaesora | 112 |
-| `karnor` | Karnor's Castle | 137 |
-| `kurn` | Kurn's Tower | 270 |
-| `lakeofillomen` | Lake of Ill Omen | 343 |
-| `nurga` | Mines of Nurga | 92 |
-| `overthere` | The Overthere | 423 |
-| `sebilis` | Ruins of Sebilis | 260 |
-| `skyfire` | Skyfire Mountains | 252 |
-| `swampofnohope` | Swamp of No Hope | 469 |
-| `timorous` | Timorous Deep | 243 |
-| `trakanon` | Trakanon's Teeth | 275 |
-| `veeshan` | Veeshan's Peak | 75 |
-| `veksar` | Veksar | 0 |
-| `warslikswood` | Warsliks Woods | 457 |
+| `burningwood` | [The Burning Wood](zones/burningwood/research.md) | 255 |
+| `cabeast` | [Cabilis East](zones/cabeast/research.md) | 148 |
+| `cabwest` | [Cabilis West](zones/cabwest/research.md) | 66 |
+| `charasis` | [The Howling Stones](zones/charasis/research.md) | 246 |
+| `chardok` | [Chardok](zones/chardok/research.md) | 598 |
+| `citymist` | [The City of Mist](zones/citymist/research.md) | 152 |
+| `dalnir` | [The Crypt of Dalnir](zones/dalnir/research.md) | 151 |
+| `dreadlands` | [The Dreadlands](zones/dreadlands/research.md) | 262 |
+| `droga` | [Mines of Droga](zones/droga/research.md) | 467 |
+| `emeraldjungle` | [The Emerald Jungle](zones/emeraldjungle/research.md) | 264 |
+| `fieldofbone` | [Field of Bone](zones/fieldofbone/research.md) | 351 |
+| `firiona` | [Firiona Vie](zones/firiona/research.md) | 379 |
+| `frontiermtns` | [Frontier Mountains](zones/frontiermtns/research.md) | 327 |
+| `hole` | [The Hole](zones/hole/research.md) | 370 |
+| `kaesora` | [Kaesora](zones/kaesora/research.md) | 112 |
+| `karnor` | [Karnor's Castle](zones/karnor/research.md) | 137 |
+| `kurn` | [Kurn's Tower](zones/kurn/research.md) | 270 |
+| `lakeofillomen` | [Lake of Ill Omen](zones/lakeofillomen/research.md) | 343 |
+| `nurga` | [Mines of Nurga](zones/nurga/research.md) | 92 |
+| `overthere` | [The Overthere](zones/overthere/research.md) | 423 |
+| `sebilis` | [Ruins of Sebilis](zones/sebilis/research.md) | 260 |
+| `skyfire` | [Skyfire Mountains](zones/skyfire/research.md) | 252 |
+| `swampofnohope` | [Swamp of No Hope](zones/swampofnohope/research.md) | 469 |
+| `timorous` | [Timorous Deep](zones/timorous/research.md) | 243 |
+| `trakanon` | [Trakanon's Teeth](zones/trakanon/research.md) | 275 |
+| `veeshan` | [Veeshan's Peak](zones/veeshan/research.md) | 75 |
+| `veksar` | [Veksar](zones/veksar/research.md) | 0 |
+| `warslikswood` | [Warsliks Woods](zones/warslikswood/research.md) | 457 |
 
 ## Scars of Velious (21)
 
