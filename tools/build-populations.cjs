@@ -1,42 +1,51 @@
 // Turns the zone research into the population files the game loads.
 //
-//   node tools/build-populations.cjs <research zones folder> <dump folder>
+//   node tools/build-populations.cjs <dump folder> [zone or expansion number...]
 //
-// The research folder is docs/research/zone-populations/zones. The dump folder holds the parsed TAKP tables
-// (npc_types, grid, grid_entries, npc_faction, npc_faction_entries, faction_list, faction_list_mod) as
-// {cols, rows} JSON. Every creature keeps its TAKP npc_types id and every point its TAKP spawn2 id.
+// The dump folder holds the parsed TAKP tables (npc_types, grid, grid_entries, npc_faction and those that
+// zone-research.cjs names) as {cols, rows} JSON. Without zones it does all of them. The later ones read their
+// collision meshes, which takes a while: run the expansions 0 to 4 side by side.
+// Every creature keeps its TAKP npc_types id and every point its TAKP spawn2 id.
 // All weights and timers are from a later emulator database. None is proven for 1999.
 const fs = require('node:fs'), path = require('node:path');
-const [, , ZONES, DUMP] = process.argv, OUT = path.join(__dirname, '../Scripts/Game/Content/Populations');
+const [, , DUMP, ...WANTED] = process.argv, OUT = path.join(__dirname, '../Scripts/Game/Content/Populations');
 const table = n => { const { cols, rows } = JSON.parse(fs.readFileSync(path.join(DUMP, n + '.json'), 'utf8')); return rows.map(r => Object.fromEntries(cols.map((c, i) => [c, r[i]]))); };
 const byKey = (rows, key) => { const m = new Map(); for (const r of rows) (m.get(r[key]) ?? m.set(r[key], []).get(r[key])).push(r); return m; };
 const RULES = JSON.parse(fs.readFileSync(path.join(__dirname, 'population-rules.json'), 'utf8'));
 
-const MODELS = require('./eq-race-models.cjs');
+const MODELS = require('./eq-race-models.cjs'), { inExpansion, isBoss } = require('./zone-research.cjs');
+const research = require('./zone-research.cjs')(table), Mesh = require('../docs/research/zone-populations/tools/mesh.cjs');
+const ASSETS = process.env.CAMPCHECK_EQ_ASSETS || path.join(process.env.APPDATA || '', 'CampCheck', 'eq-assets');
 const BOATS = new Set([72, 73, 114, 141]);
 // Races that make up a town's population, against animals and raiders who happen to be inside the walls.
-const FOLK = new Set([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 15, 23, 44, 55, 67, 71, 77, 78, 81, 88, 90, 92, 93, 94, 106, 112]);
-const CITIES = new Set(RULES.cities), DUNGEONS = new Set(RULES.dungeons);
+const FOLK = new Set(RULES.folk);
+const CITIES = new Set(RULES.cities), DUNGEONS = new Set(RULES.dungeons), OUTPOSTS = new Set(RULES.outposts);
 
 const npcRows = new Map(table('npc_types').map(r => [r.id, r]));
 const gridEntries = byKey(table('grid_entries'), 'zoneid'), gridTypes = byKey(table('grid'), 'zoneid');
 const npcFaction = new Map(table('npc_faction').map(r => [r.id, r]));
 // Levels and hit points seen in game from November 1999 to January 2000, by zone and name.
 const SEEN = JSON.parse(fs.readFileSync(path.join(__dirname, '../docs/research/zone-populations/npc-levels-2000-01.json'), 'utf8')).zones;
+// Later data gives some bosses the class of a merchant so that they talk. Run import-loot.cjs first, it writes the stock.
+const STOCKED = JSON.parse(fs.readFileSync(path.join(__dirname, '../Scripts/Game/Content/Merchants.json'), 'utf8')).npcs;
 const plain = n => n.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
 let corrected = 0;
-// The state of March 2000. The research marks the state at launch, so eligibility is worked out again here.
-const inEra = e => e.minExpansion <= 0 && (e.maxExpansion < 0 || e.maxExpansion >= 0) && (!e.requiresFlag || RULES.flags.includes(e.requiresFlag)) && !RULES.flags.includes(e.disabledByFlag);
+// The state of March 2000 for the old zones, and of the time a later zone's own expansion was the newest. The research marks
+// the state at launch, so eligibility is worked out again here.
+let expansion = 0;
+const inEra = e => inExpansion(e.minExpansion, e.maxExpansion, expansion) && (!e.requiresFlag || RULES.flags.includes(e.requiresFlag)) && !RULES.flags.includes(e.disabledByFlag);
 const num = v => Math.round(v * 100) / 100;
 
-function kindOf(zone, t, name) {
+function kindOf(zone, t, name, n) {
+    if (expansion && RULES.bosses.includes(name)) return 'Mob';
+    if (expansion && t.kind === 'merchant' && !STOCKED[n.id]) return n.hp > 30000 ? 'Mob' : 'Npc';
     if (name === 'Priest of Discord' || name === 'Soulbinder') return 'Npc';
     const folk = FOLK.has(t.race), city = CITIES.has(zone);
     switch (t.kind) {
         case 'merchant': return 'Merchant';
         case 'banker': return 'Npc';
         case 'trainer': return 'Trainer';
-        case 'guard': return city && t.race === 60 || folk && !DUNGEONS.has(zone) && (city || !/^an? /.test(name)) ? 'Guard' : 'Mob';
+        case 'guard': return city && t.race === 60 || folk && (expansion ? city || OUTPOSTS.has(zone) : !DUNGEONS.has(zone)) && (city || !/^an? /.test(name)) ? 'Guard' : 'Mob';
         case 'questNpc': return city && (folk || t.race === 60) ? 'QuestNpc' : 'Mob';
         case 'named': return city && (folk || t.race === 60 && zone === 'paineel') ? 'Npc' : 'Mob';
         default: return city && folk && RULES.townsfolk.some(w => new RegExp(w, 'i').test(name)) ? 'Npc' : 'Mob';
@@ -45,8 +54,12 @@ function kindOf(zone, t, name) {
 
 fs.mkdirSync(OUT, { recursive: true });
 const totals = {}, missingModel = new Map(), report = [];
-for (const zone of fs.readdirSync(ZONES)) {
-    const src = JSON.parse(fs.readFileSync(path.join(ZONES, zone, 'takp.json'), 'utf8'));
+const wanted = z => !WANTED.length || WANTED.includes(z) || WANTED.includes(String(research.expansionOf(z)));
+for (const zone of [...research.classic, ...research.later].filter(wanted)) {
+    expansion = research.expansionOf(zone);
+    const mesh = expansion ? Mesh.load(ASSETS, zone) : null;
+    if (expansion && !mesh) throw Error(`${zone} has no collision mesh in ${ASSETS}`);
+    const src = research.load(zone, mesh && ((x, y, z) => ({ supportZ: Mesh.support(mesh.heights(-y / 10, x / 10), z), medium: (mesh.region(-y / 10, z / 10, x / 10) || []).join('+') || 'air' })));
     const rules = RULES.zones[zone] ?? {}, groups = new Map(src.groups.map(g => [g.id, g]));
     const stats = { points: 0, later: 0, boats: 0, unseen: 0, empty: 0, off: 0 };
     const types = {}, outGroups = {}, points = [], gridsUsed = new Set(), conditions = new Set();
@@ -59,7 +72,7 @@ for (const zone of fs.readdirSync(ZONES)) {
         const model = MODELS[t.race]?.[t.gender] ?? MODELS[t.race]?.[0];
         if (!model) { missingModel.set(t.race, `${t.name} (${zone})`); return false; }
         const faction = npcFaction.has(n.npc_faction_id) ? n.npc_faction_id : 0;
-        const row = { n: t.name, m: model, k: kindOf(zone, t, t.name), lv: t.level, sz: num(t.size || 6), hp: t.hp, d: [n.mindmg, n.maxdmg, n.attack_delay], w: num(n.walkspeed ?? 0.4), r: n.aggroradius || 70 };
+        const row = { n: t.name, m: model, k: kindOf(zone, t, t.name, n), lv: t.level, sz: num(t.size || 6), hp: t.hp, d: [n.mindmg, n.maxdmg, n.attack_delay], w: num(n.walkspeed ?? 0.4), r: n.aggroradius || 70 };
         if (t.maxLevel > t.level) row.lx = t.maxLevel;
         if (n.texture > 0 && n.texture < 100) row.t = n.texture;
         if (n.helmtexture > 0 && n.helmtexture < 100) row.h = n.helmtexture;
@@ -67,7 +80,7 @@ for (const zone of fs.readdirSync(ZONES)) {
         if (RULES.runners[zone]?.includes(t.name)) row.w = num(n.runspeed);
         if (RULES.respawn[zone]?.[t.name]) row.rt = RULES.respawn[zone][t.name];
         if (t.spawnLimit) row.lim = t.spawnLimit;
-        if (n.raid_target) row.raid = true;
+        if (row.k === 'Mob' && isBoss(n, expansion)) row.raid = true;
         if (n.underwater || [24, 61, 74, 103, 105, 110, 116, 35].includes(t.race)) row.swim = true;
         if (n.flymode > 0 && n.flymode !== 2 || RULES.flyers[zone]?.includes(t.name)) row.fly = true;
         types[id] = row;
@@ -150,10 +163,10 @@ for (const zone of fs.readdirSync(ZONES)) {
         grids[id] = { t: type?.type ?? 0, p: type?.type2 ?? 0, w: list.map(e => { const w = [num(e.x), num(e.y), num(e.z), e.heading < 0 ? -1 : num(e.heading * 2), e.pause]; if (e.centerpoint) w.push(1); return w; }) };
     }
     for (const p of points) if (p.grid && !grids[p.grid]) delete p.grid;
-    const out = { zone, source: 'TAKP alkabor_2026-11-18, reconstruction, not launch data', types, groups: Object.fromEntries(Object.entries(outGroups).map(([k, v]) => [k.replace('takp:g', ''), v])), grids, points };
+    const out = { zone, source: `TAKP alkabor_2026-11-18, reconstruction, not ${expansion ? 'data of its time' : 'launch data'}`, types, groups: Object.fromEntries(Object.entries(outGroups).map(([k, v]) => [k.replace('takp:g', ''), v])), grids, points };
     if (conditions.size) out.conditions = [...conditions].map(id => {
         const c = src.conditions.find(x => x.id === id);
-        return { id, name: c?.name ?? '', boot: c?.bootValue ?? 0, change: c?.onChange ?? 0,
+        return { id, name: c?.name ?? '', boot: rules.boot?.[id] ?? c?.bootValue ?? 0, change: c?.onChange ?? 0,
             events: src.clockEvents.filter(e => e.condition === id && e.enabled).map(e => [e.hour, e.minute, e.periodMinutes, e.setsValue]) };
     });
     if (events.length) out.events = events;

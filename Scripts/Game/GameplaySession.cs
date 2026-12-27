@@ -145,7 +145,7 @@ public partial class GameplaySession : Node
             probe: new WorldProbe((x, z, y, reach) => _world.ClosestFloor(x, z, y, reach, float.NaN),
                 (x, z) => _world.Map.Contains(x, z) ? _world.Map.SampleHeight(x, z, float.NaN) : float.NaN,
                 p => _world.Water?.Contains(new Vector3(p.X, p.Y, p.Z)) == true,
-                (p, way) => Blocked(new Vector3(p.X, p.Y, p.Z), new Vector3(way.X, way.Y, way.Z))),
+                (p, way) => Blocked(new Vector3(p.X, p.Y, p.Z), new Vector3(way.X, way.Y, way.Z))) { Steep = _world.ClosestSlope },
             // Each player's own game knows who dislikes them. To the server everyone is a stranger.
             regard: IsServer ? null : def => Factions.Regard(def),
             saved: id => populated && _initialWorld is { } old && old.PopulationRevision >= ZonePopulation.Revision ? old.Actors.GetValueOrDefault(id) : null);
@@ -350,7 +350,7 @@ public partial class GameplaySession : Node
             Vector3 from = new(npc.WorldX, npc.WorldY + MathF.Min(1.4f, MathF.Max(0.5f, height * 0.65f)), npc.WorldZ);
             Vector3 to = new(playerPosition.X, playerPosition.Y + 1.0f, playerPosition.Z);
             if (from.DistanceSquaredTo(to) < 1e-4f) return true;
-            PhysicsRayQueryParameters3D query = PhysicsRayQueryParameters3D.Create(from, to, 1);
+            using PhysicsRayQueryParameters3D query = PhysicsRayQueryParameters3D.Create(from, to, 1);
             query.CollideWithAreas = false;
             query.CollideWithBodies = true;
             Godot.Collections.Dictionary hit = space.IntersectRay(query);
@@ -659,7 +659,7 @@ public partial class GameplaySession : Node
     {
         if (Actors.PickVisible(_world.CameraRig.Camera, screenPos) is { } npc)
         {
-            if (HandOver(npc)) return;
+            if (Sheet.IsCarrying && TradeWith(npc) || HandOver(npc)) return;
             SelectTarget(npc);
         }
         else if (!ClickCorpse(screenPos) && !ClickGround(screenPos) && !ClickDoor(screenPos) && !ClickBoat(screenPos)) ClickPlatform(screenPos);
@@ -1018,6 +1018,7 @@ public partial class GameplaySession : Node
         {
             var windows = new (bool Open,int Layer,Action Close)[] {
                 (_craft.Visible,_craft.Layer,_craft.Close),
+                (Trading?.Visible==true,25,LeaveTrade),
                 (LootPanel.Visible,LootPanel.Layer,LootPanel.Close),
                 (MacroEditor.Visible,MacroEditor.Layer,MacroEditor.Close),
                 (IconPicker?.Visible == true, IconPickerUI.WindowLayer, () => IconPicker?.Close()),

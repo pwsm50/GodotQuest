@@ -1,5 +1,19 @@
 # EverQuest changelog
 
+## Unreleased — Filth in the Plane of Disease
+
+- The "water" of the Plane of Disease is thick, diseased sludge instead of a painted picture: a wrinkled skin of scum, clots, oily patches, bubbles that swell and burst, and froth along the banks.
+- Under it the view is murky, with shreds floating by, but you can still see your character. Coming up, muck runs down the view for two seconds.
+- It sticks to whoever was in it, drips off, dries, and takes about a minute and a half to come off on land. Clean water washes it off in seconds.
+- The same sludge in the Crypt of Decay, the Planes of Innovation, Torment, Tranquility and Time looks like it too, in brown. Nothing about swimming or damage has changed.
+
+## Unreleased — Kunark, Velious, Luclin and the Planes of Power are inhabited
+
+- 97 zones of the four later expansions have their creatures, townspeople, guards, merchants and raid bosses, with their timers, routes, levels, spells, loot and factions: about 25,500 places to spawn. Each zone is as it was when its own expansion was the newest.
+- Merchants there sell their goods, and quest characters answer.
+- Models that could only stand still now move and fight, among them the Coldain, the sirens and the Iksar skeletons.
+- The old zones keep the creatures of March 2000. Which zones can be reached has not changed.
+
 ## Unreleased — The Temple of Solusek Ro opens
 
 - Walking into the entrance in Lavastorm leads to the Temple of Solusek Ro. An unseen object across the tunnel stopped you instead of taking you in.
@@ -17,12 +31,14 @@
 - Creatures that live in water no longer walk through the air above it, as the goblins of Dagnor's Cauldron did. They swim under the surface with the swimming animation.
 - Goblins and others that can walk come ashore after you and swim home afterwards. Fish never leave the water.
 - Creatures no longer swim back and forth along a bank instead of climbing out.
+- Walkers no longer cut through solid rock where there is no floor, as in the Qeynos sewers and Unrest. The rats, the wolf and the bat of the city quests stand on the ground.
 
 ## Unreleased — Real glass
 
 - Painted windows are dark glass that you can see through from both sides, with a soft sheen that moves as you do. This covers Torment, Katta Castellum, the Plane of Knowledge, Mischief, Thurgadina, Sunset Home, Siren's Grotto, and the Planes of Justice and Tactics. The glass is still solid.
 - In the Plane of Justice the emblem in the glass floors shows as an etching.
-- The blue fire in the Plane of Earth moves: tinted glass with flames that climb, flicker and go out unevenly at the top. It was a still picture.
+- The blue fire in the Planes of Earth, Innovation and Time moves: tinted glass with flames that climb, flicker and go out unevenly at the top. It was a still picture.
+- More still pictures move with EverQuest's own frames, blended smoothly: the plasma lamps in Innovation, the glowing coals in the braziers of Tranquility and Bastion of Thunder, the mud in the Plane of Earth, the small rain in Tranquility, and the water in the buckets of Justice and Knowledge.
 
 ## Unreleased — Swimming where you are headed
 
@@ -39,7 +55,9 @@
 ## Unreleased — Puddles and red rain
 
 - Rain leaves puddles on flat ground, with rings where drops hit. On slopes the water runs downhill, faster where it is steep. It all dries within some 8 minutes after the rain. Ground under a roof stays dry.
-- It rains red in the Plane of Fear, and more often than before.
+- The water is clear. It is hard to see until the sun or moon glints in it.
+- It rains red in the Plane of Fear, and more often than before. Puddles and streams are red there too.
+- The first rain no longer stops the game for a moment, and wet ground costs little on the graphics card.
 
 ## Unreleased — A bigger moon
 
@@ -49,13 +67,16 @@
 
 - On a server, all players in a zone see and fight the same creatures. Damage, spells on them and whom they attack are shared.
 - Doors, levers and lifts move for everyone.
+- There is a [guide for hosts and players](docs/hosting.md).
+- Players can resurrect each other and drag each other's corpses with leave (`/consent`).
+- Players can trade items and money with each other.
 - Real players can form groups and raids, talk in them, share experience, and heal and strengthen each other.
 - Quests run on the server: talk is heard by those nearby, rewards go to whoever earned them, and called creatures are there for everyone.
 - Things lying on the ground are there once, and the first to pick one up gets it.
 - Everyone sees the same corpses. Loot left lying for 3 minutes is free for all.
 - A creature killed by the first blow of a test player no longer gets up again at full health.
 - Everyone who hurt a creature shares the experience. The loot goes to whoever did the most damage.
-- The server needs the zone files once: start `server-files.cmd` on a computer that plays the game and copy the folder to the server. See [online play](docs/reference/online.md#give-the-server-the-zones).
+- The server needs the zone files once: start `server-files.cmd` on a computer that plays the game and copy the folder to the server. See [online play](docs/hosting.md#give-the-server-its-zones).
 - Game and server must both be updated.
 
 ## Unreleased — Smooth maps to drag and click

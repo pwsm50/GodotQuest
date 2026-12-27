@@ -53,6 +53,8 @@ public partial class GameplaySession
         net.Shared += HearZone;
         Combat.Far = this;
         ShareParties(net);
+        ShareTrades(net);
+        ShareGraves(net);
         if (_world.Player != null) _world.Player.Gestured += SendGesture;
         TreeExiting += GoOffline;
     }
@@ -98,6 +100,8 @@ public partial class GameplaySession
             peer.Engine?.SetPlayerPosition(peer.Actor.WorldX, peer.Actor.WorldY, peer.Actor.WorldZ);
         }
         TickFarParties(dt);
+        TickTrade();
+        TickGraves();
         _sendIn -= dt;
         _sinceMove += dt;
         if (_sendIn > 0) return;

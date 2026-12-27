@@ -118,7 +118,7 @@ public partial class GameplaySession
             bool patrol = npc.Route != null;
             _pursuits[npc.Id] = p = new Pursuit
             {
-                Home = patrol || npc.Def.Point != null ? HomeOf(npc) : new Vector3(Content.OriginX + npc.Def.OffsetX, npc.HomeY, Content.OriginZ + npc.Def.OffsetZ),
+                Home = patrol || npc.Haunt != null || npc.Def.Point != null ? HomeOf(npc) : new Vector3(Content.OriginX + npc.Def.OffsetX, npc.HomeY, Content.OriginZ + npc.Def.OffsetZ),
                 HomeYaw = patrol || npc.Def.Point?.Box != null ? npc.Yaw : npc.Def.SpawnYaw,
                 CheckedAt = At(npc),
             };
@@ -128,7 +128,7 @@ public partial class GameplaySession
     }
 
     /// <summary>Walkers resume where they broke off. Researched spawns that stand still go back to where they came up.</summary>
-    private Vector3 HomeOf(SpawnedNpc npc) => npc.Route != null || npc.Def.Point!.Box != null ? At(npc)
+    private Vector3 HomeOf(SpawnedNpc npc) => npc.Route != null || npc.Haunt != null || npc.Def.Point!.Box != null ? At(npc)
         : new Vector3(Content.OriginX + npc.HomeX, npc.HomeY, Content.OriginZ + npc.HomeZ);
 
     private void EndPursuit(SpawnedNpc npc)
@@ -639,7 +639,7 @@ public partial class GameplaySession
     private bool RayHits(Vector3 from, Vector3 to)
     {
         if (!IsInsideTree()) return false;
-        var query = PhysicsRayQueryParameters3D.Create(from, to, 1);
+        using var query = PhysicsRayQueryParameters3D.Create(from, to, 1);
         return _world.WorldRoot.GetWorld3D().DirectSpaceState.IntersectRay(query).Count > 0;
     }
 

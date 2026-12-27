@@ -1,6 +1,8 @@
 {
   "flags": ["May1999", "OldPlane_Fear", "OldPlane_Hate_Sky"],
-  "cities": ["akanon","erudnext","erudnint","felwithea","felwitheb","freporte","freportn","freportw","grobb","halas","highpass","highkeep","kaladima","kaladimb","kerraridge","neriaka","neriakb","neriakc","oggok","paineel","qeynos","qeynos2","qrg","rivervale","soltemple","arena"],
+  "cities": ["akanon","erudnext","erudnint","felwithea","felwitheb","freporte","freportn","freportw","grobb","halas","highpass","highkeep","kaladima","kaladimb","kerraridge","neriaka","neriakb","neriakc","oggok","paineel","qeynos","qeynos2","qrg","rivervale","soltemple","arena","cabeast","cabwest","thurgadina","thurgadinb","sharvahl","shadowhaven","katta","nexus","bazaar","poknowledge","potranquility"],
+  "folk": [1,2,3,4,5,6,7,8,9,10,11,12,15,23,44,55,67,71,77,78,81,88,90,92,93,94,106,112,128,130,139,183,190,208,217,237,239],
+  "outposts": ["firiona","overthere","shadeweaver","hollowshade"],
   "dungeons": ["airplane","befallen","blackburrow","cazicthule","crushbone","fearplane","gukbottom","guktop","hateplane","hole","kedge","mistmoore","najena","paw","permafrost","runnyeye","soldunga","soldungb","unrest","beholder"],
   "townsfolk": ["citizen","noble","beggar","drunk","patron","traveler","commoner","squire","student","apprentice","acolyte","halfling","mechanic","accountant","^a maid","drudge","lady in waiting","catfisher"],
   "about": "Judgements the research data cannot make by itself. Events come from the death scripts of the TAKP quest repository; a chance or place without a 1999 source stays a reconstruction.",
@@ -8,7 +10,9 @@
   "respawn": {"blackburrow":{"an elite gnoll guard":360,"Lord Elgnub":360}},
   "flyers": {"airplane":["an azarack","a windrider drake","a fatestealer drake","a heartsbane drake","a watchful guard","a gorgalask","Gorgalosk","a shimmering meteor","a sprited harpie","an essence harvester","a blade storm","Bzzazzt","Bazzzazzt","Bazzazzt","Bizazzzt","Bzzzt","Bazzt Zzzt"]},
   "repops": {"fearplane":[72005,1]},
+  "bosses": ["Dain Frostreaver IV"],
   "zones": {
+    "hollowshade": { "note": "The war starts with every camp in its owner's hands. Its script says the same.", "boot": { "5": 0, "6": 0, "7": 0, "8": 0, "9": 0, "10": 0, "11": 0, "12": 0, "13": 0 } },
     "southkarana": { "share": {"takp:g223791":{"14139":11}}, "events": [
       {"on":"Shaman Lenrel","spawn":14124,"unique":1,"at":[[2038,-4821,20,0],[2050,-1545,0,0]]},
       {"on":"Shaman Ren`Rex","spawn":14011,"unique":1,"at":[[-2482,-7426,53,0],[-258,-6483,3,0]]}

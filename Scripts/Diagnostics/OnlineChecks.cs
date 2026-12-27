@@ -239,7 +239,10 @@ internal static class OnlineChecks
             string prey = await SharedCreatures(app, friend, p => friend.Move(Now(p, AvatarAnimState.Idle)), Check, Until, Wait, Picture);
             if (zone == "gfaydark") await SharedQuests(app, friend, p => friend.Move(Now(p, AvatarAnimState.Idle)), Check, Until, Wait);
 
+            await Rescues(app, friend, p => friend.Move(Now(p, AvatarAnimState.Idle)), Check, Until, Wait, Picture);
+            game = app.World!.Gameplay!;
             await Together(app, friend, p => friend.Move(Now(p, AvatarAnimState.Idle)), Check, Until, Wait, Picture);
+            await Trades(app, friend, p => friend.Move(Now(p, AvatarAnimState.Idle)), Check, Until, Wait, Picture);
 
             // Another zone and back out.
             string far = zone == "butcher" ? "gfaydark" : "butcher";
@@ -673,7 +676,9 @@ internal static class OnlineChecks
         Check(true, "they hear each other's group talk");
 
         // The friend kills alone, with the player near: both learn, the friend gets the loot.
-        var prey = game.Content.Npcs.Where(n => n.IsRemote && n.IsAlive && n.Def.IsAttackable && n.Def.Level >= 5 && game.MobOf(n) is { AttacksOnSight: false, Aggroed: false }).MinBy(n => n.Def.Level)!;
+        // The checks before may have killed them all. The wolves are back within a minute.
+        SpawnedNpc prey = null!;
+        await Until(() => (prey = game.Content.Npcs.Where(n => n.IsRemote && n.IsAlive && n.Def.IsAttackable && n.Def.Level >= 5 && game.MobOf(n) is { AttacksOnSight: false, Aggroed: false }).MinBy(n => n.Def.Level)!) != null, "something to hunt", 90);
         game.Character.SetLevel(8);
         app.World.Player.TeleportTo(new Vector3(prey.WorldX + 20, prey.WorldY + .1f, prey.WorldZ));
         walk(new Vector3(prey.WorldX - 2, prey.WorldY, prey.WorldZ));
@@ -735,6 +740,226 @@ internal static class OnlineChecks
         Check(!game.Invitation.Visible, "and the button joins");
         game.Character.RestoreAll();
         game.Loot.Restore([], game.Loot.Rules);
+    }
+
+    /// <summary>Goods and money change hands only when both accept the same offers, and are never lost.</summary>
+    private static async Task Trades(CampCheckApp app, OnlineClient friend, Action<Vector3> walk, Action<bool, string> Check, Func<Func<bool>, string, double, Task> Until, Func<double, Task> Wait, Func<string, double, Task> Picture)
+    {
+        var game = app.World!.Gameplay!;
+        var pack = game.Character.Inventory;
+        ushort me = app.Online!.Id;
+        int trade = 0, version = 0, copper = 0, paid = 0, ends = 0;
+        bool mine = false, theirs = false;
+        string goods = "", got = "", why = "";
+        friend.Traded += (kind, r) =>
+        {
+            trade = r.ReadInt32();
+            if (kind == Msg.TradeState)
+            {
+                r.ReadUInt16(); r.ReadString(); version = r.ReadInt32(); r.ReadUInt32();
+                (mine, theirs, copper, goods) = (r.ReadBoolean(), r.ReadBoolean(), r.ReadInt32(), r.ReadText());
+            }
+            else { (why, paid, got) = (r.ReadString(), r.ReadInt32(), r.ReadText()); ends++; }
+        };
+        uint serial = 0;
+        void Offer(int coins, params InventoryItem[] items) => friend.Tell(Msg.TradeOffer, w => { w.Write(trade); w.Write(++serial); w.Write(coins); w.WriteText(System.Text.Json.JsonSerializer.Serialize(items)); });
+        void Accept(int seen) => friend.Tell(Msg.TradeAccept, w => { w.Write(trade); w.Write(++serial); w.Write(seen); w.Write(true); });
+        void Press(BaseButton b) => b.EmitSignal(BaseButton.SignalName.Pressed);
+        int Held(string id) => pack.AllIds().Count(i => i == id);
+
+        while (pack.Root.Slots.All(s => s != null)) pack.Root.Slots[^1] = null;
+        for (int i = 6; i < 12; i++) pack.Root.Slots[i] = null;
+        var plain = ItemDatabase.All.Where(i => i.InWorld && !i.IsNoDrop && i.BagSlots == 0 && i.StackLimit <= 1).Take(3).ToArray();
+        var bag = ItemDatabase.All.First(i => i.InWorld && !i.IsNoDrop && i.BagSlots >= 4);
+        var bound = ItemDatabase.All.First(i => i.InWorld && i.IsNoDrop && i.BagSlots == 0);
+        var stacked = ItemDatabase.All.First(i => i.InWorld && !i.IsNoDrop && i.StackLimit >= 20 && i.BagSlots == 0);
+        InventoryItem Bag(params InventoryItem?[] inside) => new() { Id = bag.Id, Slots = inside.Concat(new InventoryItem?[bag.BagSlots]).Take(bag.BagSlots).ToArray() };
+        pack.Root.Slots[6] = new() { Id = plain[0].Id };
+        pack.Root.Slots[7] = Bag(new InventoryItem { Id = plain[1].Id }, new InventoryItem { Id = stacked.Id, Count = 7 });
+        pack.Root.Slots[8] = Bag(new InventoryItem { Id = bound.Id });
+        pack.Root.Slots[9] = new() { Id = bound.Id };
+        int first = Held(plain[0].Id), second = Held(plain[1].Id), third = Held(plain[2].Id), bounds = Held(bound.Id), heap = Held(stacked.Id);
+        game.Combat.AddCoins(5000);
+        int purse = game.Combat.CoinsCopper;
+        game.Sheet.Refresh();
+
+        // From too far away nothing opens.
+        walk(app.World.Player!.GlobalPosition + new Vector3(12, 0, 0));
+        await Wait(.6);
+        game.SelectTarget(game.OtherPlayers.Single());
+        game.ChatInput("/trade");
+        await Wait(.4);
+        Check(pack.Offer == null && trade == 0, "someone far away cannot be traded with");
+        walk(app.World.Player.GlobalPosition + new Vector3(3, 0, 0));
+        await Wait(.6);
+        game.ChatInput("/trade");
+        await Until(() => game.Trading.Visible && trade > 0, "the trade", 5);
+        Check(game.Trading.PartnerName == "Second", "a trade opens for both");
+
+        // The player's side: with clicks as in the inventory.
+        Press(game.Sheet.CellForTest(6)); Press(game.Trading.GiveForTest(0));
+        Press(game.Sheet.CellForTest(7)); Press(game.Trading.GiveForTest(1));
+        Press(game.Sheet.CellForTest(9)); Press(game.Trading.GiveForTest(2));
+        game.Sheet.PutBack();
+        Press(game.Sheet.CellForTest(8)); Press(game.Trading.GiveForTest(2));
+        game.Sheet.PutBack();
+        var line = game.Trading.CoinForTest(0);
+        line.Text = "2"; line.EmitSignal(LineEdit.SignalName.TextChanged, "2");
+        await Until(() => copper == 2000 && goods.Contains(plain[0].Id) && goods.Contains(plain[1].Id), "the player's offer", 5);
+        Check(!goods.Contains(bound.Id) && Held(bound.Id) == bounds, "No Drop items stay, in a bag as well");
+        Check(game.Combat.CoinsCopper == purse - 2000 && Held(plain[0].Id) == first - 1, "what is offered is set aside");
+        Offer(345, new InventoryItem { Id = plain[2].Id }, new InventoryItem { Id = "no_such_thing" });
+        await Until(() => game.Trading.Theirs.Count == 1, "the friend's offer", 5);
+        Check(game.Trading.Theirs[0].Id == plain[2].Id, "the friend's offer shows, without things that do not exist");
+        await Picture("3h-trade", .5);
+
+        // An offer that changes undoes the yes to the old one.
+        Press(game.Trading.AcceptForTest);
+        await Until(() => theirs, "the player's yes", 5);
+        Press(game.Sheet.CellForTest(10));
+        Press(game.Trading.GiveForTest(0));
+        Check(!game.Sheet.IsCarrying && pack.Offer!.Slots[0]?.Id == plain[0].Id, "after a yes the offer is closed");
+        int old = version;
+        Offer(300, new InventoryItem { Id = plain[2].Id });
+        await Until(() => !theirs && !pack.Sealed && version > old, "the new offer", 5);
+        Accept(old);
+        await Wait(.4);
+        Press(game.Trading.AcceptForTest);
+        await Until(() => theirs, "the player's yes to the new offer", 5);
+        await Wait(.3);
+        Check(game.Trading.Visible && ends == 0 && !mine, "a yes to an older offer does not count");
+        await Picture("3i-accepted", .5);
+
+        // A save in the middle keeps everything.
+        var kept = System.Text.Json.JsonSerializer.Deserialize<Inventory>(System.Text.Json.JsonSerializer.Serialize(pack))!;
+        Check(kept.ReturnOffer() == 2000 && kept.AllIds().Count(i => i == plain[0].Id) == first && kept.AllIds().Count(i => i == plain[1].Id) == second && kept.AllIds().Count(i => i == stacked.Id) == heap, "a game that ends during a trade loses nothing");
+
+        Accept(version);
+        await Until(() => ends == 1 && !game.Trading.Visible, "the end of the trade", 5);
+        Check(why == "" && paid == 2000 && got.Contains(plain[0].Id) && got.Contains(plain[1].Id) && got.Contains(stacked.Id), "the friend gets the item, the full bag and the money");
+        Check(Held(plain[0].Id) == first - 1 && Held(plain[1].Id) == second - 1 && Held(stacked.Id) == heap - 7 && Held(plain[2].Id) == third + 1 && game.Combat.CoinsCopper == purse - 2000 + 300 && pack.Offer == null, "and the player gets the friend's");
+
+        // The other one asks, and it comes to nothing.
+        serial = 0; trade = 0;
+        friend.Tell(Msg.TradeAsk, w => w.Write(me));
+        await Until(() => game.Trading.Visible && trade > 0, "the friend's trade", 5);
+        Press(game.Sheet.CellForTest(7)); game.Sheet.PutBack();
+        pack.Root.Slots[6] = new() { Id = plain[0].Id };
+        game.Sheet.Refresh();
+        Press(game.Sheet.CellForTest(6)); Press(game.Trading.GiveForTest(5));
+        line.Text = "999999"; line.EmitSignal(LineEdit.SignalName.TextChanged, "999999");
+        Check(game.Combat.CoinsCopper == 0 && pack.OfferCopper == purse - 1700, "nobody can offer more money than they have");
+        await Wait(.3);
+        friend.Tell(Msg.TradeEnd, w => w.Write(trade));
+        await Until(() => !game.Trading.Visible, "the end by the friend", 5);
+        Check(Held(plain[0].Id) == first && game.Combat.CoinsCopper == purse - 1700 && pack.Offer == null, "a trade that is called off gives everything back");
+        serial = 0; trade = 0;
+        game.ChatInput("/trade");
+        await Until(() => game.Trading.Visible && trade > 0, "the third trade", 5);
+        Press(game.Sheet.CellForTest(6)); Press(game.Trading.GiveForTest(5));
+        if (pack.Offer!.Slots.All(s => s == null)) { Press(game.Sheet.CellForTest(Array.FindIndex(pack.Root.Slots, s => s?.Id == plain[0].Id))); Press(game.Trading.GiveForTest(5)); }
+        await Wait(.2);
+        walk(app.World.Player.GlobalPosition + new Vector3(40, 0, 0));
+        await Until(() => !game.Trading.Visible, "the end by distance", 5);
+        Check(Held(plain[0].Id) == first && game.Chat.Texts.Any(t => t.Contains("too far apart")), "and so does walking away");
+        for (int i = 6; i < 12; i++) pack.Root.Slots[i] = null;
+        game.SelectTarget(null);
+        game.Sheet.Refresh();
+    }
+
+    /// <summary>Corpses of players: who sees them, who may move them, and how somebody else calls the dead back.</summary>
+    private static async Task Rescues(CampCheckApp app, OnlineClient friend, Action<Vector3> walk, Action<bool, string> Check, Func<Func<bool>, string, double, Task> Until, Func<double, Task> Wait, Func<string, double, Task> Picture)
+    {
+        var game = app.World!.Gameplay!;
+        string zone = app.World.ZoneCode;
+        var spell = AbilityDatabase.Get("cleric_resurrection")!;
+        var seen = new Dictionary<string, Vector3>();
+        Vector3? dragged = null;
+        string by = "";
+        var told = new List<string>();
+        friend.Heard += (_, _, text) => told.Add(text);
+        friend.Rescued += (kind, r) =>
+        {
+            if (kind == Msg.RaiseOffer) by = r.ReadString();
+            else { r.ReadString(); dragged = new Vector3(r.ReadSingle(), r.ReadSingle(), r.ReadSingle()); }
+        };
+        friend.Shared += (kind, r) =>
+        {
+            r.BaseStream.Position = 1;
+            if (kind == Msg.Bereft) seen.Remove(r.ReadString());
+            if (kind != Msg.Bodies) return;
+            for (int n = r.ReadUInt16(); n > 0; n--) if (SharedBody.Read(r) is { Named: true } body) seen[body.What.Id] = new Vector3(body.What.X, body.What.Y, body.What.Z);
+        };
+        var at = app.World.Player!.GlobalPosition;
+        void Lie(Vector3 where, bool raisable = true) => friend.Tell(Msg.Graves, w => { w.Write((byte)1); new Grave("friends", zone, "x", "hum", 6, where, 0, raisable).Write(w); });
+
+        // The friend's corpse.
+        walk(at + new Vector3(3, 0, 0));
+        Lie(at + new Vector3(10, 0, 0));
+        await Until(() => game.Bodies.Any(b => b is { Named: true, What.Name: "Second's corpse" }), "the friend's corpse", 5);
+        Check(game.Actors.CorpseCount > 0, "the corpse of another player shows, with their name");
+        game.ChatInput("/corpse");
+        await Until(() => game.Chat.Texts.Any(t => t.Contains("/consent Firsty")), "the refusal", 5);
+        Check(dragged == null, "nobody drags a corpse without leave");
+        friend.Tell(Msg.Consent, w => w.Write("firsty"));
+        await Wait(.4);
+        game.ChatInput("/corpse");
+        await Until(() => dragged != null, "the drag", 5);
+        Lie(dragged!.Value);
+        await Until(() => game.Bodies.Any(b => b.Named && new Vector3(b.What.X, b.What.Y, b.What.Z).DistanceTo(dragged.Value) < .1f), "the corpse at the player's feet", 5);
+        Check(true, "with leave it comes to one's feet");
+        game.RaiseOwn(spell);
+        await Until(() => by == "Firsty", "the call", 5);
+        friend.Tell(Msg.RaiseAnswer, w => w.Write(true));
+        await Until(() => game.Chat.Texts.Any(t => t.Contains("Second returns to their corpse")), "the answer", 5);
+        Lie(dragged.Value, raisable: false);
+        await Wait(.3);
+        game.RaiseOwn(spell);
+        await Until(() => game.Chat.Texts.Any(t => t.Contains("can no longer be resurrected")), "the second refusal", 5);
+        Check(true, "a resurrection calls its owner, once");
+        friend.Tell(Msg.Graves, w => w.Write((byte)0));
+        await Until(() => !game.Bodies.Any(b => b.Named), "the corpse to go", 5);
+
+        // The player's own. The call comes while they are still down.
+        game.Character.TakeDamage(1_000_000);
+        await Until(() => seen.Count == 1, "the player's corpse", 10);
+        string mine = game.Graves.All.Single().Id;
+        friend.Tell(Msg.RaiseAsk, w => { w.Write(mine); w.Write(spell.Id); });
+        await Until(() => game.RaisePrompt.Visible, "the friend's call", 5);
+        await Wait(3.5);
+        Check(!game.Character.IsAlive, "the dead wait while they are being called");
+        await Picture("3j-called", .3);
+        game.RaisePrompt.JoinForTest.EmitSignal(BaseButton.SignalName.Pressed);
+        await Until(() => game.Character.IsAlive, "the way back", 5);
+        await Wait(.3);
+        Check(!game.RaisePrompt.Visible && game.Graves.All.Single() is { Raised: true, CalledWith: null } own && app.World.Player.GlobalPosition.DistanceTo(new Vector3(own.X, own.Y, own.Z)) < 2f && game.Character.Hp <= game.Character.MaxHp / 3, "a friend's resurrection brings the player back to the corpse");
+        Check(game.LootCorpse(game.Graves.All.Single()), "with all belongings");
+
+        // Once more, from another zone.
+        game.Character.TakeDamage(1_000_000);
+        await Until(() => game.Character.IsAlive, "the bind point", 15);
+        await Until(() => game.Graves.All.Any(c => c.CanRaise) && seen.Count > 0, "the second corpse", 5);
+        mine = game.Graves.All.First(c => c.CanRaise).Id;
+        await app.TravelAsync(app.World, zone == "butcher" ? "gfaydark" : "butcher", null);
+        await Wait(1);
+        game = app.World!.Gameplay!;
+        Check(seen.ContainsKey(mine), "a corpse stays when its owner goes to another zone");
+        walk(seen[mine]);
+        await Wait(.4);
+        friend.Tell(Msg.RaiseAsk, w => { w.Write(mine); w.Write(spell.Id); });
+        await Until(() => game.RaisePrompt.Visible, "the call from another zone", 5);
+        game.RaisePrompt.JoinForTest.EmitSignal(BaseButton.SignalName.Pressed);
+        await Until(() => app.World is { } w && w.ZoneCode == zone && w.Gameplay != null && !app.Entering && w.Gameplay.Graves.All.Any(c => c.Id == mine && c.Raised), "the journey back", 60);
+        game = app.World!.Gameplay!;
+        await Wait(.5);
+        var there = game.Graves.All.First(c => c.Id == mine);
+        var stands = app.World.Player!.GlobalPosition;
+        // The stand-in zones have no floor there, so only the place counts.
+        Check(new Vector2(stands.X - there.X, stands.Z - there.Z).Length() < 2f, $"a call reaches the player in another zone and brings them back ({app.World.Player.GlobalPosition}, corpse {there.X}, {there.Y}, {there.Z})");
+        game.LootCorpse(there);
+        foreach (var c in game.Graves.All.ToList()) game.Graves.Remove(c);
+        await Until(() => seen.Count == 0 && game.OtherPlayers.Any() && game.HasCreatures, "an empty field", 10);
+        game.Character.RestoreAll();
     }
 
     private static Vector3 PlaceOf(GameplaySession game) => game.OtherPlayers.Single() is var other ? new Vector3(other.WorldX, other.WorldY, other.WorldZ) : default;

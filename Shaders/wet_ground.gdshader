@@ -1,5 +1,5 @@
 shader_type spatial;
-render_mode blend_mix, depth_draw_never, shadows_disabled, cull_back;
+render_mode unshaded, blend_mix, depth_draw_never, shadows_disabled, cull_back;
 
 // Rain on the ground, drawn once more over everything open and not too steep: damp earth, puddles where it is flat, and
 // water running down where it is not. Everything follows from the place, the hour and the slope.
@@ -10,6 +10,11 @@ uniform vec2 cover_size = vec2(1.0);
 uniform float wet = 0.0; // how much rain lies on the ground
 uniform float rain = 0.0; // how hard it rains right now
 uniform vec3 water_color : source_color = vec3(0.10, 0.12, 0.13);
+uniform vec3 light = vec3(1.0); // what falls on level ground
+uniform vec3 sky_low = vec3(0.3);
+uniform vec3 sky_high = vec3(0.2);
+uniform vec3 sun_dir = vec3(0.0, 1.0, 0.0); // toward the sun or moon
+uniform vec3 sun_light = vec3(0.0);
 uniform float thickness = 0.0; // 0 for clear water, 1 hides the ground
 
 const float REACH = 160.0;
@@ -54,16 +59,22 @@ float open_sky(vec3 at, vec2 slope) {
 	vec2 first = floor(spot);
 	vec2 part = spot - first;
 	vec2 meters = cover_size / cells;
-	float result = 0.0;
-	for (int i = 0; i < 4; i++) {
-		vec2 corner = vec2(float(i & 1), float(i >> 1));
-		// The ground goes on to that corner at its own slope.
-		float ground = at.y + dot(slope, (corner - part) * meters);
-		vec2 share = mix(1.0 - part, part, corner);
-		float top = texelFetch(cover_tex, clamp(ivec2(first + corner), ivec2(0), ivec2(cells) - 1), 0).r;
-		result += share.x * share.y * step(top, ground + 1.0);
+	// The ground goes on to each of the four corners at its own slope. In the order of textureGather: (0,1) (1,1) (1,0) (0,0).
+	vec4 tops = textureGather(cover_tex, clamp((first + 1.0) / cells, vec2(0.0), vec2(1.0)));
+	vec4 ground = at.y + (vec4(0.0, 1.0, 1.0, 0.0) - part.x) * slope.x * meters.x + (vec4(1.0, 1.0, 0.0, 0.0) - part.y) * slope.y * meters.y;
+	vec4 share = vec4(1.0 - part.x, part.x, part.x, 1.0 - part.x) * vec4(part.y, part.y, 1.0 - part.y, 1.0 - part.y);
+	return dot(share, step(tops, ground + 1.0));
+}
+
+// Whether a hill or a house stands between a place and the sun, as far as the map of heights tells.
+float lit(vec3 at) {
+	float free = 1.0;
+	for (float way = 3.0; way < 90.0; way *= 1.7) {
+		vec3 there = at + sun_dir * way;
+		float top = textureLod(cover_tex, (there.xz - cover_from) / cover_size, 0.0).r;
+		free *= 1.0 - smoothstep(0.5, 2.0, top - there.y);
 	}
-	return result;
+	return free;
 }
 
 // Thin lines of water along one direction, and how the light plays on them.
@@ -86,8 +97,8 @@ void fragment() {
 
 	float steep = 1.0 - n.y;
 	float broad = texture(noise_tex, place.xz / 23.0).r * 0.66 + texture(noise_tex, place.xz / 6.1 + 0.4).r * 0.34;
-	float edge = mix(0.80, 0.545, wet);
-	float puddle = smoothstep(edge, edge + 0.05, broad - smoothstep(0.0015, 0.010, steep) * 0.6) * smoothstep(0.0, 0.25, wet);
+	float edge = mix(0.80, 0.575, wet);
+	float puddle = smoothstep(edge, edge + 0.13, broad - smoothstep(0.0015, 0.010, steep) * 0.6) * smoothstep(0.0, 0.25, wet);
 
 	float stream = 0.0;
 	float play = 0.5;
@@ -114,16 +125,34 @@ void fragment() {
 		shape.xz += waves.xy * 0.6;
 		hits = waves.z;
 	}
-	shape.xz += (play - 0.5) * 1.1 * stream * vec2(1.0, 0.7);
+	shape.xz += (play - 0.5) * 0.7 * stream * vec2(1.0, 0.7);
+	// Air that moves over the puddles, so that the sun breaks up in them.
+	if (reach < 60.0 && puddle > 0.0) {
+		vec2 breeze = vec2(texture(noise_tex, place.xz / 1.9 + TIME * vec2(0.031, 0.013)).r, texture(noise_tex, place.zx / 1.6 - TIME * vec2(0.017, 0.029)).r) - 0.5;
+		breeze += 0.6 * (texture(noise_tex, place.zx / 0.47 + TIME * vec2(0.05, -0.07)).rr - 0.5) * vec2(1.0, -0.7);
+		shape.xz += breeze * 0.12 * puddle * (1.0 - smoothstep(30.0, 60.0, reach));
+	}
 	shape = normalize(shape);
-	NORMAL = normalize((VIEW_MATRIX * vec4(shape, 0.0)).xyz);
 
-	float glance = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 4.0);
-	float crest = stream * smoothstep(0.55, 0.75, play);
-	ALBEDO = mix(vec3(0.015), water_color, water) + vec3(0.30) * mix(vec3(1.0), water_color * 3.0, thickness) * (crest + hits * 0.5);
-	ROUGHNESS = mix(0.85, mix(0.06, 0.25, max(stream, thickness)), water);
-	SPECULAR = mix(0.2, mix(1.0, 0.1, thickness), water);
-	float damp = 0.34 * smoothstep(0.0, 0.35, wet);
-	float body = mix(mix(0.72, 0.95, glance), 0.85, thickness * 0.8);
-	ALPHA = mix(damp, body, water * mix(1.0, 0.8, stream)) * open * near;
+	// Clear water shows the ground, a little darker. What is seen of the water itself is the sky, faintly and more so at
+	// a flat angle, and the sun where it glints into the eye. Lit by hand, because Godot's own light costs several times
+	// as much for a layer that fills the view.
+	vec3 gaze = normalize(mat3(INV_VIEW_MATRIX) * VERTEX);
+	vec3 back = reflect(gaze, shape);
+	float mirror = 0.02 + 0.30 * pow(1.0 - clamp(dot(shape, -gaze), 0.0, 1.0), 5.0);
+	vec3 seen = mix(sky_low, sky_high, 1.0 - pow(1.0 - clamp(back.y, 0.0, 1.0), 6.0)); // as in zone_sky.gdshader
+	vec3 shine = seen * mirror + light * hits * 0.05;
+	float toward = max(dot(back, sun_dir), 0.0);
+	float glint = pow(toward, 1400.0) * 8.0 + pow(toward, 160.0) * 0.22;
+	if (glint * water > 0.004) shine += sun_light * glint * lit(place);
+	shine *= water;
+
+	float damp = 0.20 * smoothstep(0.0, 0.35, wet);
+	float hidden = mix(damp, mix(0.30, 0.62, thickness), water * mix(1.0, 0.6, stream * (1.0 - thickness)));
+	vec3 own = mix(vec3(0.015), water_color, water * mix(0.4, 1.0, thickness)) * light;
+	// The light of the water comes on top of the ground, not in its place.
+	float over = clamp(max(shine.r, max(shine.g, shine.b)) * 0.5, 0.0, 0.9);
+	float body = 1.0 - (1.0 - hidden) * (1.0 - over);
+	ALBEDO = (own * hidden + shine) / max(body, 0.001);
+	ALPHA = body * open * near;
 }

@@ -4,14 +4,16 @@
 const fs=require('fs'),path=require('path');
 const {spellRow,isPetSpell}=require('./eq-spells.cjs');
 const readTables=require('./takp-dump.cjs');
-const {slug,stacks,effectsOf:effects,itemRow}=require('./item-rows.cjs');
-const repo=path.join(__dirname,'..'),zonesDir=path.join(repo,'docs/research/zone-populations/zones');
+const {slug,stacks,effectsOf:effects,itemRow,usualModels,drawable}=require('./item-rows.cjs');
+const research=require('./zone-research.cjs');
+const repo=path.join(__dirname,'..');
 const [,,source,compare]=process.argv;
 if(!source) throw Error('usage: node tools/import-loot.cjs <takp.sql> [quarm.sql]');
 
-// The state of the world these tables describe: March 2000, before the first expansion, with the planes open.
+// The state of the world these tables describe: March 2000, before the first expansion, with the planes open. The zones of
+// each later expansion get theirs from the time when that expansion was the newest.
 // Paul also wants every item that had been removed by then, so what only the earlier states dropped is added below.
-const EXPANSION=0, FLAGS=new Set(['OldPlane_Hate_Sky','OldPlane_Fear','May1999','GoingPostal']);
+let EXPANSION=0; const FLAGS=new Set(['OldPlane_Hate_Sky','OldPlane_Fear','May1999','GoingPostal']);
 // Earlier states: before 1999-10-13, and the planes as they first opened.
 const EARLIER=[new Set(['Classic_OldWorldDrops','OldPlane_Hate_Sky','OldPlane_Fear','May1999','GoingPostal']),new Set(['Classic_OldWorldDrops','OldPlane_Fear','May1999','GoingPostal'])];
 const active=(x,flags=FLAGS)=>!!x && !(x.min_expansion>-1 && EXPANSION<x.min_expansion) && !(x.max_expansion>-1 && EXPANSION>x.max_expansion)
@@ -20,20 +22,21 @@ const anyState=x=>[FLAGS,...EARLIER].some(flags=>active(x,flags));
 function split(s){return (s||'').split(',').filter(Boolean)}
 
 function readDump(file){
-  const db=readTables(file,['npc_types','loottable','loottable_entries','lootdrop','lootdrop_entries','items','global_loot','spells_new','merchantlist','pets']);
+  const db=readTables(file,['npc_types','loottable','loottable_entries','lootdrop','lootdrop_entries','items','global_loot','spells_new','merchantlist','pets',...research.TABLES]);
   const group=(rows,key)=>{const o=new Map;for(const r of rows)(o.get(r[key])??o.set(r[key],[]).get(r[key])).push(r);return o};
   const index=(rows,key)=>new Map(rows.map(r=>[r[key],r]));
   return {npcs:index(db.npc_types,'id'),items:index(db.items,'id'),tables:index(db.loottable,'id'),drops:index(db.lootdrop,'id'),
     tableEntries:group(db.loottable_entries,'loottable_id'),dropEntries:group(db.lootdrop_entries,'lootdrop_id'),
-    globals:db.global_loot,pets:db.pets,stock:group(db.merchantlist,'merchantid'),spells:index(db.spells_new,'id')};
+    rows:db,globals:db.global_loot,pets:db.pets,stock:group(db.merchantlist,'merchantid'),spells:index(db.spells_new,'id')};
 }
 const db=readDump(source);
 
 // ---------------------------------------------------------------- creatures
 const zones=[{short:'gfaydark',name:'Greater Faydark',id:54,types:[...db.npcs.keys()].filter(id=>Math.floor(id/1000)===54)}];
-const laterOnly=new Set;
-for(const short of fs.readdirSync(zonesDir).sort()){
-  const z=JSON.parse(fs.readFileSync(path.join(zonesDir,short,'takp.json'))),seen=new Map,open=new Map;
+const laterOnly=new Set,book=research(db.rows);
+for(const short of [...book.classic,...book.later]){
+  EXPANSION=book.expansionOf(short);
+  const z=book.load(short),seen=new Map,open=new Map;
   // Creatures of the launch state keep their tables too, so that a zone can still use its first version, as with the old Splitpaw.
   const here=e=>!e||[FLAGS,new Set(['Classic_OldWorldDrops','May1999','GoingPostal'])].some(flags=>
     active({min_expansion:e.minExpansion,max_expansion:e.maxExpansion,content_flags:e.requiresFlag,content_flags_disabled:e.disabledByFlag},flags));
@@ -42,9 +45,11 @@ for(const short of fs.readdirSync(zonesDir).sort()){
     seen.set(e.npc,seen.get(e.npc)||open.get(g.id)!==false&&here(e.era));
   const types=new Set(Object.keys(z.npcTypes).map(Number));
   for(const id of db.npcs.keys()) if(Math.floor(id/1000)===z.zone.id) types.add(id);
-  for(const [id,ok] of seen) if(!ok) laterOnly.add(id);
-  zones.push({short,name:z.zone.name,id:z.zone.id,types:[...types].filter(id=>db.npcs.has(id)).sort((a,b)=>a-b)});
+  for(const [id,ok] of seen) if(!ok){ if(!EXPANSION) laterOnly.add(id); else types.delete(+id); }
+  zones.push({short,name:z.zone.name,id:z.zone.id,expansion:EXPANSION,types:[...types].filter(id=>db.npcs.has(id)).sort((a,b)=>a-b)});
 }
+
+EXPANSION=0;
 
 // Removed drops that the database no longer has, from an October 1999 Lower Guk list (docs/reference/loot-tables.md).
 // It calls one item of each named creature common and one rare, which the database stores as 75 and 25.
@@ -66,14 +71,14 @@ const clean=s=>s.replace(/^#+/,'').replace(/_/g,' ').replace(/`/g,"'").trim();
 const num=x=>+(+x).toFixed(4);
 const tables={},drops={},used=new Set,rejected=new Set;
 // No classic item had a required level, so these are ungated drops from later revamps.
-const later=id=>db.items.get(id).reqlevel>0&&!!rejected.add(db.items.get(id).Name);
+const later=id=>!EXPANSION&&db.items.get(id).reqlevel>0&&!!rejected.add(db.items.get(id).Name);
 const usable=(x,flags)=>active(x,flags)&&x.chance>0&&db.items.has(x.item_id)&&!later(x.item_id);
 const listed=(id,flags)=>active(db.drops.get(id),flags)?(db.dropEntries.get(id)??[]).filter(x=>usable(x,flags)):[];
 
 // The items that creatures dropped earlier and that nothing drops in March 2000.
 const removed=new Set;
 {
-  const creatures=zones.flatMap(z=>z.types).filter(id=>!laterOnly.has(id)).map(id=>db.npcs.get(id).loottable_id);
+  const creatures=zones.filter(z=>!z.expansion).flatMap(z=>z.types).filter(id=>!laterOnly.has(id)).map(id=>db.npcs.get(id).loottable_id);
   const itemsOf=flags=>new Set([...new Set(creatures),...db.globals.filter(g=>g.enabled&&active(g,flags)).map(g=>g.loottable_id)]
     .filter(id=>active(db.tables.get(id),flags)).flatMap(id=>db.tableEntries.get(id)??[]).filter(e=>e.probability&&e.multiplier).flatMap(e=>listed(e.lootdrop_id,flags)).map(x=>x.item_id));
   const now=itemsOf(FLAGS);
@@ -83,7 +88,7 @@ const removed=new Set;
 function tableLists(id){
   const rows=db.tableEntries.get(id)??[],lists=new Map;
   if(active(db.tables.get(id))) for(const e of rows) if(e.probability&&e.multiplier){ const l=listed(e.lootdrop_id,FLAGS); if(l.length) lists.set(e,l); }
-  for(const e of rows){
+  if(!EXPANSION) for(const e of rows){
     if(!e.probability||!e.multiplier) continue;
     const old=EARLIER.map(flags=>listed(e.lootdrop_id,flags)).find(l=>l.some(x=>removed.has(x.item_id)));
     if(!old) continue;
@@ -103,29 +108,42 @@ function tableLists(id){
   }
   return lists;
 }
+// A table, drop list or stock that differs between expansions gets a number of its own for each.
+const LATER_COPY=10000000;
+/** Stores a value under its number, or under a later copy's number when an earlier time left another value there. */
+function keep(store,id,value){
+  const text=JSON.stringify(value);
+  for(const key of [id,...[1,2,3,4].map(n=>id+n*LATER_COPY)]){
+    if(!store[key]){ store[key]=value; return key; }
+    if(JSON.stringify(store[key])===text) return key;
+    if(!EXPANSION) throw Error(`list ${id} differs between tables`);
+  }
+  throw Error(`too many versions of ${id}`);
+}
+const added=new Map;
 function addTable(id,minLevel){
-  const t=db.tables.get(id);
+  const t=db.tables.get(id),known=EXPANSION+'|'+id;
   if(!t||!anyState(t)) return 0;
-  if(tables[id]) return id;
+  if(added.has(known)) return added.get(known);
   const lists=tableLists(id);
   if(!active(t)&&!lists.size) return 0;
   const groups=[];
   for(const [e,entries] of lists){
     const rows=entries.map(x=>{ used.add(x.item_id); const item=db.items.get(x.item_id);
       return [x.item_id,num(x.chance),stacks(item)?Math.max(1,x.item_charges):1,Math.max(1,x.multiplier)]; });
-    if(drops[e.lootdrop_id]&&JSON.stringify(drops[e.lootdrop_id])!==JSON.stringify(rows)) throw Error(`drop list ${e.lootdrop_id} differs between tables`);
-    drops[e.lootdrop_id]=rows;
-    groups.push([e.lootdrop_id,e.multiplier,e.probability,e.droplimit,e.mindrop,e.multiplier_min]);
+    groups.push([keep(drops,e.lootdrop_id,rows),e.multiplier,e.probability,e.droplimit,e.mindrop,e.multiplier_min]);
   }
   const [low,high]=[Math.min(t.mincash,t.maxcash),Math.max(t.mincash,t.maxcash)];
-  tables[id]={coin:[low,high,t.avgcoin>=low&&t.avgcoin<=high?t.avgcoin:0],groups,...(minLevel?{minLevel}:{})};
-  return id;
+  const key=keep(tables,id,{coin:[low,high,t.avgcoin>=low&&t.avgcoin<=high?t.avgcoin:0],groups,...(minLevel?{minLevel}:{})});
+  added.set(known,key);
+  return key;
 }
 const npcs={},zoneIndex={};
 for(const z of zones){
-  zoneIndex[z.short]=[];
+  zoneIndex[z.short]=[]; EXPANSION=z.expansion??0;
   for(const id of z.types){
-    if(laterOnly.has(id)) continue;
+    if(!EXPANSION&&laterOnly.has(id)) continue;
+    if(npcs[id]){ zoneIndex[z.short].push(id); continue; }
     const n=db.npcs.get(id),extra=[];
     for(const g of db.globals){
       if(!g.enabled||!anyState(g)||!active(g)&&tableLists(g.loottable_id).size===0||g.zone!=null&&!String(g.zone).split('|').includes(String(z.id))) continue;
@@ -140,14 +158,16 @@ for(const z of zones){
 // ---------------------------------------------------------------- merchants
 const dropped=new Set(used),merchants={},faydark={},stock={},prices={};
 for(const z of zones) for(const id of z.types){
-  if(laterOnly.has(id)) continue;
+  EXPANSION=z.expansion??0;
+  if(!EXPANSION&&laterOnly.has(id)||merchants[id]) continue;
   const n=db.npcs.get(id),list=(db.stock.get(n.merchant_id)??[]).filter(x=>active(x)&&db.items.has(x.item)&&!later(x.item)).sort((a,b)=>a.slot-b.slot);
   if(!n.merchant_id||!list.length) continue;
-  stock[n.merchant_id]=list.map(x=>x.item);
+  const shop=keep(stock,n.merchant_id,list.map(x=>x.item));
   for(const {item} of list){ const i=db.items.get(item); used.add(item); prices[item]=Math.round(i.price*i.sellrate); }
   // The creatures of Greater Faydark have numbers from another database, so its merchants go by name.
-  if(z.short==='gfaydark') faydark[clean(n.name)]=[n.merchant_id,n.greed]; else merchants[id]=[n.merchant_id,n.greed];
+  if(z.short==='gfaydark') faydark[clean(n.name)]=[shop,n.greed]; else merchants[id]=[shop,n.greed];
 }
+EXPANSION=0;
 
 // The keys that Sirran trades in the Plane of Sky (docs/reference/plane-of-sky.md). The database calls two of the plane's
 // keys Veeshan's Key; later map labels call the one to the quest room Efreeti's Key.
@@ -165,13 +185,17 @@ for(const id of [...used]){
   const s=db.spells.get(effectsOf(db.items.get(id)).click?.[0]);
   for(let k=1;s&&k<=12;k++) if(s['effectid'+k]===SUMMON_ITEM&&db.items.has(s['effect_base_value'+k])) used.add(s['effect_base_value'+k]);
 }
-// Saves hold these ids. What only merchants sell comes last and never changes the id of something that drops.
+// Saves hold these ids, so an item that has one keeps it. What only merchants sell comes last and never changes the id of something that drops.
 const names=new Map; for(const id of dropped){const k=slug(db.items.get(id).Name);names.set(k,(names.get(k)??0)+1)}
 const sold=[...used].filter(id=>!dropped.has(id)).sort((a,b)=>a-b),taken=new Set([...names.keys()]);
 const soldKeys=new Map; for(const id of sold){const k=slug(db.items.get(id).Name);soldKeys.set(id,taken.has(k)?`${k}_${id}`:k);taken.add(k)}
-const items=[...[...dropped].sort((a,b)=>a-b),...sold].map(id=>{
+// The hand-written items of the game stand for the first EverQuest item of their name, so the known ones also keep their order.
+const before=new Map,place=new Map; for(const file of ['Items.json','Loot.items.json']){ const list=JSON.parse(fs.readFileSync(path.join(repo,'Scripts/Game/Content',file))); for(const i of list.items??list) before.set(i.eq,i.id); }
+for(const file of ['Loot.items.json','Items.json']){ const list=JSON.parse(fs.readFileSync(path.join(repo,'Scripts/Game/Content',file))); for(const i of list.items??list) if(!place.has(i.eq)) place.set(i.eq,place.size); }
+const usual=usualModels(db.items.values());
+const items=[...[...dropped].sort((a,b)=>a-b),...sold].sort((a,b)=>(place.get(a)??1e9)-(place.get(b)??1e9)).map(id=>{
   const i=db.items.get(id),key=slug(i.Name);
-  return itemRow(i,soldKeys.get(id)??(names.get(key)>1?`${key}_${id}`:key),known);
+  return drawable(itemRow(i,before.get(id)??soldKeys.get(id)??(names.get(key)>1?`${key}_${id}`:key),known),usual);
 });
 const itemSpells=new Set(items.flatMap(i=>[i.click,i.proc,i.worn].filter(Boolean).map(e=>e[0])));
 

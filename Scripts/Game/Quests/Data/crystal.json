@@ -1,8 +1,6 @@
 {"zone":"crystal","source":"TAKP alkabor_2026-11-18","id":121,"name":"Crystal Caverns",
 "types":{
-"121015":{"n":"Ghost of Burdael","m":"gdm","k":"Mob","lv":49,"sz":6,"hp":8500,"d":[26,103,25],"w":0.5,"r":70,"t":1},
-"121026":{"n":"Guard Evercold","m":"hum","k":"Mob","lv":35,"sz":4,"hp":2562,"d":[12,86,26],"w":0.5,"r":55,"t":1,"h":1,"f":447},
-"121027":{"n":"Guard Slacey","m":"hum","k":"Mob","lv":35,"sz":4,"hp":2562,"d":[12,86,26],"w":0.5,"r":55,"t":1,"h":1,"f":447}
+"121015":{"n":"Ghost of Burdael","m":"gdm","k":"Mob","lv":49,"sz":6,"hp":8500,"d":[26,103,25],"w":0.5,"r":70,"t":1}
 },
 "groups":{
 

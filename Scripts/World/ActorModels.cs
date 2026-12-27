@@ -105,7 +105,8 @@ internal sealed class ActorModels(string zone, NearMobTemplate fallback, string?
                     SourceMtimeUtcTicks = fi.LastWriteTimeUtc.Ticks,
                     HeightMeters = EqRaceHeights.HeightMetersForRace(mob.Code, mob.Name),
                 };
-                result = NearMobTemplate.Load(meta, assetsRoot!, _ => { },skin,face);
+                string? teacher = Teachers.TryGetValue(code, out string? other) && _index.Mobs.TryGetValue(other, out EqMobRef? moves) && File.Exists(moves.FileFull) ? moves.FileFull : null;
+                result = NearMobTemplate.Load(meta, assetsRoot!, _ => { },skin,face,teacher);
                 if (shadow)
                     foreach (var part in NearMobTemplate.FindAll<MeshInstance3D>(result.Template))
                         (part.MaterialOverride, part.CastShadow) = (Ghostly.Value, GeometryInstance3D.ShadowCastingSetting.Off);
@@ -125,6 +126,15 @@ internal sealed class ActorModels(string zone, NearMobTemplate fallback, string?
         return result;
     }
 
+    /// <summary>
+    /// Models whose files hold no movements, or no fighting ones, and the model with the same bones that EverQuest or a
+    /// comparison of the skeletons gives for them: the Coldain, sirens, dragons of Aerin`Dar's kind, dryads and others.
+    /// </summary>
+    private static readonly Dictionary<string, string> Teachers = new(StringComparer.OrdinalIgnoreCase)
+    {
+        ["com"] = "cok", ["cof"] = "cok", ["sir"] = "hag", ["pri"] = "dr2", ["nyd"] = "nym", ["fmo"] = "drk", ["sdf"] = "sdm", ["kes"] = "vsg",
+    };
+
     private static readonly Dictionary<string, string[]> ActorModelAliases = new(StringComparer.OrdinalIgnoreCase)
     {
         ["fairy"] = new[] { "pixie", "faerie", "fae", "fairy" },
@@ -141,10 +151,11 @@ internal sealed class ActorModels(string zone, NearMobTemplate fallback, string?
         code = EqModelSizes.CodeOf(code);
         if (index.Mobs.TryGetValue(code, out EqMobRef? exactMob))
         {
-            // Some archives hold a second copy of a model that cannot stand or walk.
-            bool still = !exactMob.Animations.Contains("p01") && !exactMob.Animations.Contains("o01");
+            // Some archives hold a second copy of a model that cannot stand, walk or fight. The Iksar skeleton is one.
+            bool still = !exactMob.Animations.Contains("p01") && !exactMob.Animations.Contains("o01")
+                || code == "iks";
             // The invisible man has a body only in his second copy. Whoever is meant to stay unseen keeps the first.
-            return still && exactMob.Animations.Count < 5 && index.Mobs.TryGetValue(code + "." + code, out EqMobRef? moving)
+            return still && exactMob.Animations.Count < 8 && index.Mobs.TryGetValue(code + "." + code, out EqMobRef? moving)
                 && moving.Animations.Contains("p01") && (code != Shadowman.Model || shadow) ? moving : exactMob;
         }
         if (index.Races.TryGetValue(code, out EqMobRef? exactRace)) return exactRace;

@@ -57,6 +57,7 @@ public sealed partial class ContentRuntime
         {
             // Keep to the ground underfoot. Where there is none in reach, look around the line to the next waypoint.
             float floor = _probe.Floor(x, z, arriving ? line : from, reach);
+            if (float.IsNaN(floor)) floor = _probe.Steep(x, z, arriving ? line : from, reach);
             if (float.IsNaN(floor)) floor = _probe.Floor(x, z, line, 5f);
             // Outdoors, a hill too steep for that is climbed anyway. The height map also holds the surface of lakes.
             if (float.IsNaN(floor) && _openCountry && _probe.Surface(x, z) is var top && !_probe.IsWet(new Vector3(x, top - .5f, z))) floor = top;
@@ -91,6 +92,99 @@ public sealed partial class ContentRuntime
         return wet;
     }
 
+    private readonly Dictionary<(RoamPathDef Route, int From, int To), bool> _legs = new();
+
+    /// <summary>
+    /// Whether there is ground or liquid all the way between two points of a route. -1 stands for where the creature is now,
+    /// and is not remembered. A gap that takes only a few steps does not count.
+    /// </summary>
+    private bool HasGround(SpawnedNpc npc, RoamPathDef route, int from, int to)
+    {
+        if (_probe == null || from == to) return true;
+        if (from >= 0 && _legs.TryGetValue((route, from, to), out bool known)) return known;
+        const float step = 1.5f, gap = 4f;
+        var goal = route.Points[to];
+        var (x, y, z) = from < 0 ? (npc.OffsetX, npc.WorldY, npc.OffsetZ) : (route.Points[from].OffsetX, route.Points[from].FloorHint ?? npc.WorldY, route.Points[from].OffsetZ);
+        float dx = goal.OffsetX - x, dz = goal.OffsetZ - z, goalY = goal.FloorHint ?? y, missing = 0f;
+        int steps = (int)(MathF.Sqrt(dx * dx + dz * dz) / step);
+        bool swam = npc.Swimming;
+        for (int i = 1; i < steps && missing < gap; i++)
+        {
+            float line = float.Lerp(y, goalY, 1f / (steps - i + 1));
+            float atX = OriginX + x + dx * i / steps, atZ = OriginZ + z + dz * i / steps;
+            float next = HeightAt(npc, atX, atZ, y, line, step * 2f);
+            missing = float.IsNaN(next) ? missing + step : 0f;
+            y = float.IsNaN(next) ? line : next;
+            npc.Swimming = IsDeep(npc, atX, y, atZ);
+        }
+        npc.Swimming = swam;
+        bool sound = missing < gap;
+        if (from >= 0) _legs[(route, from, to)] = sound;
+        return sound;
+    }
+
+    /// <summary>
+    /// Our own quest animals have made-up places. Where those have no ground, the animal wanders around the nearest spot
+    /// of the zone's researched people instead.
+    /// </summary>
+    private void Shelter(SpawnedNpc npc)
+    {
+        npc.Haunt = null;
+        if (_probe == null || !npc.Def.IsAttackable || npc.Def.Creature != null || npc.Route is not { Points.Count: > 0 } route) return;
+        if (!float.IsNaN(_probe.Steep(npc.WorldX, npc.WorldZ, npc.WorldY, 1.5f)) && Enumerable.Range(0, route.Points.Count).All(i => HasGround(npc, route, i, (i + 1) % route.Points.Count))) return;
+        const float range = 6f;
+        foreach (var near in _zone.Npcs.Where(n => n is { Point.InWater: false, GroundHintY: not null })
+            .OrderBy(n => (n.OffsetX - npc.OffsetX) * (n.OffsetX - npc.OffsetX) + (n.OffsetZ - npc.OffsetZ) * (n.OffsetZ - npc.OffsetZ)))
+            for (int i = 0; i < 8; i++)
+            {
+                var (sin, cos) = MathF.SinCos(i * MathF.Tau / 8f);
+                float x = near.OffsetX + cos * 3f, z = near.OffsetZ + sin * 3f, floor = _probe.Floor(OriginX + x, OriginZ + z, near.GroundHintY!.Value, 1.2f);
+                if (float.IsNaN(floor) || _probe.IsWet(new Vector3(OriginX + x, floor + .3f, OriginZ + z))
+                    || _probe.IsBlocked(new Vector3(OriginX + near.OffsetX, floor, OriginZ + near.OffsetZ), new Vector3(cos, 0, sin))) continue;
+                (npc.OffsetX, npc.OffsetZ, npc.WorldX, npc.WorldY, npc.WorldZ) = (x, z, OriginX + x, floor, OriginZ + z);
+                npc.HomeY = floor;
+                npc.Route = null;
+                npc.Heading = null;
+                npc.Haunt = (x - range, x + range, z - range, z + range);
+                return;
+            }
+    }
+
+    /// <summary>Whether there is ground or liquid at a point of a route.</summary>
+    private bool IsFooting(SpawnedNpc npc, PathPointDef p)
+        => p.FloorHint is not { } y || !float.IsNaN(HeightAt(npc, OriginX + p.OffsetX, OriginZ + p.OffsetZ, y, y, 2.5f, arriving: true));
+
+    /// <summary>Whether a creature that never walks has neither ground nor liquid at its place or anywhere near.</summary>
+    private bool IsLost(SpawnedNpc npc)
+    {
+        if (_probe == null || Flies(npc) || npc.Def.RoamPathId != null || npc.Def.Point!.Box != null) return false;
+        var trial = new SpawnedNpc { Def = npc.Def, OffsetX = npc.OffsetX, OffsetZ = npc.OffsetZ, WorldX = OriginX + npc.OffsetX, WorldZ = OriginZ + npc.OffsetZ };
+        float hint = npc.Def.GroundHintY ?? _originY;
+        return !_probe.IsWet(new Vector3(trial.WorldX, hint + .3f, trial.WorldZ))
+            && float.IsNaN(_probe.Steep(trial.WorldX, trial.WorldZ, hint, 15f)) && (!_openCountry || float.IsNaN(_probe.Surface(trial.WorldX, trial.WorldZ)))
+            && float.IsNaN(HeightAt(trial, trial.WorldX, trial.WorldZ, hint, hint, 1.2f, arriving: true)) && !FindGround(trial, hint);
+    }
+
+    /// <summary>Moves someone who would stand in the void to the nearest ground, if there is any close by.</summary>
+    private bool FindGround(SpawnedNpc npc, float hint)
+    {
+        if (_probe == null || IsFish(npc) || _probe.IsWet(new Vector3(npc.WorldX, hint, npc.WorldZ))) return false;
+        float below = HeightAt(npc, npc.WorldX, npc.WorldZ, hint, hint, 1.2f, arriving: true);
+        if (!float.IsNaN(below)) return false;
+        for (float far = 2f; far <= 60f; far += 2f)
+            for (int i = 0; i < 16; i++)
+            {
+                var (sin, cos) = MathF.SinCos(i * MathF.Tau / 16f);
+                float x = npc.WorldX + cos * far, z = npc.WorldZ + sin * far, floor = _probe.Floor(x, z, hint, 10f);
+                // Not on the very edge.
+                if (float.IsNaN(floor) || float.IsNaN(_probe.Floor(x + cos, z + sin, floor, 1f)) || _probe.IsWet(new Vector3(x, floor + .6f, z))) continue;
+                (npc.WorldX, npc.WorldY, npc.WorldZ) = (x, floor, z);
+                (npc.OffsetX, npc.OffsetZ) = (x - OriginX, z - OriginZ);
+                return true;
+            }
+        return false;
+    }
+
     private void Sink(SpawnedNpc npc, float from, float hint, float reach)
     {
         float y = HeightAt(npc, npc.WorldX, npc.WorldZ, from, hint, reach, arriving: true);
@@ -107,7 +201,7 @@ public sealed partial class ContentRuntime
         if (npc.Def.Point == null || _probe == null || Flies(npc)) return;
         float x = npc.WorldX, y = npc.WorldY, z = npc.WorldZ;
         npc.Swimming = IsDeep(npc, x, y, z);
-        if (npc.Swimming || !float.IsNaN(_probe.Floor(x, z, y, 1.5f)) || _probe.IsWet(new Vector3(x, y + .1f, z))) return;
+        if (npc.Swimming || !float.IsNaN(_probe.Steep(x, z, y, 1.5f)) || _probe.IsWet(new Vector3(x, y + .1f, z))) return;
         if (_openCountry && _probe.Surface(x, z) is var top && MathF.Abs(top - y) < 1.5f && !_probe.IsWet(new Vector3(x, top - .5f, z))) return;
         Sink(npc, y, y, 1.5f);
     }

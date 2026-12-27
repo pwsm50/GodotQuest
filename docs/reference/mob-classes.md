@@ -20,7 +20,7 @@ The game shows the state of March 2000, so:
 - Spells that only creatures cast stay, even the few that the March 2000 file does not have. Those belong to later versions of raid creatures and Cazic-Thule.
 - Rampage and flurry are out. The patch of 8 December 2000 brought them. The engine knows them, the data does not use them.
 - 27 creatures call the pet they were seen with, which the later database lacks.
-- Beastlords did not exist. The few in the database are shamans here.
+- Beastlords did not exist in March 2000, and the game has no such class. All of them are shamans here, in the [later zones](later-zones.md) too. Those zones keep the higher levels, rampage and flurry of their time.
 
 `docs/research/zone-populations/npc-levels-2000-01.json` has the levels and hit points from the same captures.
 
