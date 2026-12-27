@@ -16,6 +16,15 @@ The game is getting a headless server, so that a small group can play together. 
 - Use stable ids, never list positions.
 - No new static state about the current zone or character. New save fields are optional.
 
+## EverQuest files you can read
+
+Two EverQuest installs are on Paul's computer. Use either to fill gaps, including music and sounds:
+
+- EverQuest Legends.
+- TAKP/Project Quarm, in `C:\TAKPv22`.
+
+Only read them. Do not change, move or delete anything in either, since the game loads some door models from the Quarm folder. Nothing extracted from them goes to GitHub.
+
 ## In progress elsewhere
 
 Claude is changing these files now, so leave them alone:
