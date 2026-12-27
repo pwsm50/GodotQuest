@@ -121,7 +121,7 @@ public partial class GameplaySession
     /// <summary>Clears a creature that was made while playing out of targeting, combat and sight.</summary>
     private void TakeOut(SpawnedNpc npc)
     {
-        if (Target == npc) SelectTarget(null, announce: false);
+        if (Target == npc) SelectTarget(null);
         if (_combatMobs.Remove(npc.Id, out CombatMob? mob)) Combat.RemoveMob(mob.Id);
         if (_npcToCandidateId.Remove(npc.Id, out int candidate)) _candidateToNpc.Remove(candidate);
         _pursuits.Remove(npc.Id);

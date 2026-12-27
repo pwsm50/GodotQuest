@@ -1,5 +1,9 @@
 # EverQuest changelog
 
+## Unreleased — Targeting stays out of the chat
+
+Picking a target by click, Tab, name or party window no longer writes a line in the chat, and neither does Tab when nothing is in range.
+
 ## Unreleased — Full speed on stairs
 
 Stairs no longer slow you down, in either direction. EverQuest's usual one-foot steps used to count as a wall and could stop a climb almost completely, and ramps slowed you more the steeper they were. Stairs drawn as ramps look no different from hills to the game, so hills up to 65 degrees now keep full speed as well. Chasing mobs keep their pace on stairs too. See [stairs and slopes](docs/reference/combat-movement.md#stairs-and-slopes).

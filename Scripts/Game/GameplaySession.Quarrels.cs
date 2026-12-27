@@ -128,7 +128,7 @@ public partial class GameplaySession
             foe.Def.Provoked = true;
             Content.NotifyNpcKilled(foe.Id, striker.Name, credited: false);
             EndPursuit(foe);
-            if (Target == foe) SelectTarget(null, announce: false);
+            if (Target == foe) SelectTarget(null);
         }
     }
 }

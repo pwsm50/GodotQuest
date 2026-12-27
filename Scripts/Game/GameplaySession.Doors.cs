@@ -128,7 +128,7 @@ public partial class GameplaySession
     {
         foreach (var mob in _combatMobs.Values) mob.Aggroed = mob.AggroPet = false;
         if (Combat.IsAutoAttacking) Combat.StopAutoAttack();
-        SelectTarget(null, announce: false);
+        SelectTarget(null);
         Content.EndDialog();
         MovePlayer(at);
         _world.Player!.SetFacingYaw(yaw);
