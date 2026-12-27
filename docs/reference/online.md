@@ -6,13 +6,15 @@ Doors, levers and lifts, the time of day and the weather are the same for everyo
 
 Everyone sees corpses with something on them, and the corpses of players. A corpse whose loot is not free disappears for the others when its owner leaves the zone, and comes back with them.
 
-**Not shared yet:** groups, helpful spells on other players, and creatures that a quest calls.
+**Not shared yet:** groups and helpful spells on other players.
 
 ## Fighting together
 
 - A creature attacks whoever it hates most, and everyone sees whom it hits.
 - Everyone who hurt it shares the experience. The loot goes to whoever did the most damage. If they leave it lying for 3 minutes while somebody else is in the zone, it becomes free for all: everyone finds it in the loot window (`/loot`), and the first to take something gets the whole corpse. The 3 minutes are an estimate.
 - Whether a creature attacks on sight depends on each player's own level and faction.
+- Quests run on the server. Whoever talks or trades gets the answer window, the reward and the faction changes, and others nearby hear the talk. Creatures that a quest calls are there for everyone.
+- Something lying on the ground is there once. The first to reach for it gets it.
 - A creature lets go when its foe dies, feigns death, leaves the zone or logs out.
 - Test players (`/bot`, `/summongroup`, `/summonraid`) do not work in shared zones.
 

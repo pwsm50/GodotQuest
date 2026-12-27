@@ -87,7 +87,10 @@ internal static class ShadowmanChecks
         await Frames(2);
         foreach (var man in men)
         {
-            var hits = new[] { -.2f, 0f, .2f, .4f }.Select(up => game.Actors.PickVisible(camera, camera.UnprojectPosition(game.Actors.GetActorCenter(man) + Vector3.Up * up))?.Id ?? "nothing").ToArray();
+            // Where the body is now, since it sways and one can click between its legs.
+            var rig = NearMobTemplate.FindFirst<Skeleton3D>(game.Actors.BodyOf(man.Id)!)!;
+            var hits = new[] { "pe", "ch", "ne", "he" }.Select(bone => rig.GlobalTransform * rig.GetBoneGlobalPose(rig.FindBone(bone)).Origin)
+                .Select(at => game.Actors.PickVisible(camera, camera.UnprojectPosition(at))?.Id ?? "nothing").ToArray();
             Check(hits.Count(id => id == man.Id) >= 3, $"{man.Id} can be clicked on the body ({string.Join(" ", hits)})");
         }
         game.Actors.ShowNames = true;

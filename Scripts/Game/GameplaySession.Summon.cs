@@ -74,7 +74,7 @@ public partial class GameplaySession
         def.SpawnYaw = yaw;
         SpawnedNpc npc = Content.AddDebugMob(def);
         PlaceCreated(npc);
-        Quests?.Arrive(npc);
+        QuestArrival(npc);
         return npc;
     }
 

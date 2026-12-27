@@ -54,6 +54,7 @@ public partial class GameplaySession : IFarFights
             HasCreatures = true;
             _standing = null;
             BringBodies();
+            TellQuests(Msg.QuestEnter);
             return;
         }
         if (kind == Msg.Motions)
@@ -89,6 +90,13 @@ public partial class GameplaySession : IFarFights
             for (int n = r.ReadUInt16(); n > 0; n--) Doors?.Show(r.ReadInt32(), r.ReadBoolean(), Math.Max(0f, r.ReadFinite()));
             return;
         }
+        if (kind == Msg.Deed)
+        {
+            if ((Deed)r.ReadByte() is var deed && Enum.IsDefined(deed)) Receive(deed, r);
+            return;
+        }
+        if (kind == Msg.Things) { ReceiveThings(r); return; }
+        if (kind == Msg.ThingGone) { LoseThing(r.ReadInt32()); return; }
         if (kind == Msg.Vitals)
         {
             for (int n = r.ReadUInt16(); n > 0; n--)
@@ -116,11 +124,19 @@ public partial class GameplaySession : IFarFights
             case Msg.Cast:
                 if (npc.IsAlive && mob != null) ShowCast(npc, mob, r.ReadInt32(), (CastPhase)r.ReadByte());
                 break;
-            case Msg.Died: Die(npc, mob, r.ReadByte(), r.ReadBoolean(), r.ReadBoolean()); break;
+            case Msg.Died:
+                var (sharers, credited, loot) = (r.ReadByte(), r.ReadBoolean(), r.ReadBoolean());
+                for (int n = r.ReadByte(); n > 0; n--)
+                {
+                    int item = r.ReadInt32();
+                    if (Quests != null) _questWorld.AddLoot(npc, item);
+                }
+                Die(npc, mob, sharers, credited, loot);
+                break;
             case Msg.Removed:
                 _tracks.Remove(npc.Number);
                 TakeOut(npc);
-                Content.RemoveCreated(npc);
+                Content.RemoveScripted(npc);
                 break;
         }
     }
@@ -128,7 +144,15 @@ public partial class GameplaySession : IFarFights
     /// <summary>Hands the zone's own creatures to the server, or takes them back when it cannot run them.</summary>
     private void ShareCreatures(bool shared)
     {
+        _zoneKnown = true;
         if (Content.IsShared == shared) return;
+        if (shared) EndQuests();
+        else
+        {
+            DropTalk();
+            ForgetThings();
+            DropQuestCreatures();
+        }
         Content.IsShared = shared;
         HasCreatures = false;
         _tracks.Clear();
@@ -138,8 +162,8 @@ public partial class GameplaySession : IFarFights
         Doors?.Share(shared ? (id, creature) => Online?.Tell(Msg.UseDoor, w => { w.Write(id); w.Write(creature); }) : null);
         foreach (var npc in Content.Npcs)
         {
-            // What quests and debug tools made here stays here.
-            if (npc.Id.StartsWith("debug_", StringComparison.Ordinal) || npc.Id.StartsWith(ContentRuntime.QuestPrefix, StringComparison.Ordinal) || npc.Id.StartsWith(PetPrefix, StringComparison.Ordinal)) continue;
+            // What debug tools made here stays here.
+            if (npc.Id.StartsWith("debug_", StringComparison.Ordinal) || npc.Id.StartsWith(PetPrefix, StringComparison.Ordinal)) continue;
             npc.IsRemote = shared;
             npc.Busy = false;
             if (!_combatMobs.TryGetValue(npc.Id, out var mob)) continue;
@@ -153,6 +177,12 @@ public partial class GameplaySession : IFarFights
     private void Receive(CreatureState state)
     {
         var npc = Content.FindNpc(state.Id);
+        if (npc == null && state.Id.StartsWith(ContentRuntime.QuestPrefix, StringComparison.Ordinal))
+        {
+            if (!state.Alive || Content.Zone.Scripted is not { } zone || zone.Types.GetValueOrDefault(state.Type) is not { Unseen: false } kind) return;
+            npc = Content.AddScripted(zone, kind, new(state.X, state.Y, state.Z), state.Yaw, null, state.Id, state.Level);
+            PlaceCreated(npc);
+        }
         if (npc == null)
         {
             if (state.Pet == "" || !state.Alive || MobClassDatabase.Pet(state.Pet) is not { } pet
@@ -181,7 +211,13 @@ public partial class GameplaySession : IFarFights
         npc.LootSeed = state.LootSeed;
         npc.LootIsOthers = false;
         npc.KillCredited = true;
+        if (state.Side >= 0) ChangeSides(npc, state.Side);
         if (state.Provoked) Provoke(npc);
+        if (state.Height > 0f && MathF.Abs(state.Height - npc.Def.HeightFeet) > .01f)
+        {
+            npc.Def.HeightFeet = state.Height;
+            Actors.ReplaceActor(npc);
+        }
         track.Spots.Clear();
         Place(npc, new Vector3(state.X, state.Y, state.Z));
         npc.Yaw = state.Yaw;

@@ -4,6 +4,7 @@ using CampCheck.Game.Combat;
 using CampCheck.Game.Content;
 using CampCheck.Game.Items;
 using CampCheck.Game.Quests;
+using CampCheck.Net;
 using CampCheck.Player;
 using CampCheck.UI;
 using CampCheck.World;
@@ -39,7 +40,7 @@ public partial class GameplaySession
     private void LoadQuests()
     {
         if (Content.Zone.Scripted == null) return;
-        _questWorld = new SessionQuestWorld(this);
+        _questWorld = IsServer ? new ServedQuestWorld(this) : new SessionQuestWorld(this);
         _questStage = new RehearsalWorld(_questWorld);
         var raised = Content.Zone.Scripted.Events.SelectMany(e => e.On.Append(e.Say).Concat(e.Cycle > 0 ? e.Sets.SelectMany(s => s.Types) : [])).ToHashSet();
         var speakers = Content.Zone.Dialogs.Select(d => d.Speaker).Where(s => s != 0).ToHashSet();
@@ -59,16 +60,7 @@ public partial class GameplaySession
         Journal.Notes = () => QuestRecord.Notes.Select(n => (n, QuestRecord.Entry(n, HeldByName)));
         Journal.Tracked = () => QuestRecord.Tracked;
         if (Quests == null) return;
-
-        Content.Appeared += npc => { _questWorld.Forget(npc); Quests.Arrive(npc); };
-        Content.Arrived += (npc, stop) => Quests.Reach(npc, stop);
-        Content.Vanished += npc => Quests.Later(() => Quests.Leave(npc));
-        Content.NpcKilled += (npc, _) =>
-        {
-            bool mine = npc.KillCredited;
-            Quests.Later(() => Quests.Die(npc, mine));
-            _questWorld.Died(npc);
-        };
+        FollowQuestCreatures();
         var roll = Loot.Roll;
         Loot.Roll = npc =>
         {
@@ -77,18 +69,68 @@ public partial class GameplaySession
                 if (DroppedItems.FindId(item) is { } id) loot.Drops.Add(new InventoryItem { Id = id });
             return loot;
         };
-        foreach (var npc in Content.Npcs) if (npc.IsAlive) Quests.Arrive(npc);
+    }
+
+    /// <summary>The scripts run here. On a server's zone they run on the server, and a game only asks them.</summary>
+    private bool _questsRun;
+
+    private void FollowQuestCreatures()
+    {
+        Content.Appeared += npc => { _questWorld.Forget(npc); QuestArrival(npc); };
+        Content.Arrived += (npc, stop) => { if (_questsRun) Quests!.Reach(npc, stop); };
+        Content.Vanished += npc => { if (_questsRun) Quests!.Later(() => Quests.Leave(npc)); };
+        Content.NpcKilled += (npc, _) =>
+        {
+            if (!_questsRun) return;
+            _questWorld.Fell(npc);
+            _questWorld.Died(npc);
+        };
+    }
+
+    /// <summary>Tells the scripts about a creature that has just come. Before they begin nobody needs to, since they look around then.</summary>
+    private void QuestArrival(SpawnedNpc npc) { if (_questsRun) Quests!.Arrive(npc); }
+
+    private void BeginQuests()
+    {
+        _questsRun = true;
+        foreach (var npc in Content.Npcs) if (npc.IsAlive) Quests!.Arrive(npc);
         _questWorld.BringUnseen();
         _questWorld.LayGround();
-        Quests.Later(() => Quests.FirePlayer("enter_zone"));
+        if (!IsServer) Quests!.Later(() => Quests.FirePlayer("enter_zone"));
+    }
+
+    /// <summary>A server takes over. Whatever the scripts here made goes away, and they start anew if it gives the zone back.</summary>
+    private void EndQuests()
+    {
+        if (!_questsRun) return;
+        _questsRun = false;
+        DropQuestCreatures();
+        _questWorld.Unlay();
+        LoadQuests();
+    }
+
+    private void DropQuestCreatures()
+    {
+        foreach (var npc in Content.Npcs.Where(n => n.Id.StartsWith(ContentRuntime.QuestPrefix, StringComparison.Ordinal)).ToList())
+        {
+            if (Content.DialogNpc == npc) Content.EndDialog();
+            TakeOut(npc);
+            Content.RemoveScripted(npc);
+        }
     }
 
     private void TickQuests(float dt)
     {
         if (Quests == null) return;
-        _questWorld.Tick(dt);
-        Quests.Tick(dt);
-        _questWorld.Clear(dt);
+        // On a server the scripts wait until it has said who runs this zone.
+        if (!_questsRun && !IsShared && (Online == null || _zoneKnown)) BeginQuests();
+        if (_questsRun)
+        {
+            _questWorld.Tick(dt);
+            Quests.Tick(dt);
+            _questWorld.Clear(dt);
+        }
+        if (IsServer) return;
         // Whoever left or turned on the player no longer talks.
         if (Content.DialogNpc is { } npc && (!npc.IsAlive || Aggressive(npc))) Content.EndDialog();
     }
@@ -177,16 +219,23 @@ public partial class GameplaySession
     // ------------------------------------------------------------------------------------------------ talk
 
     /// <summary>Says something to a creature and shows its answer. False when it has none.</summary>
-    internal bool Converse(SpawnedNpc npc, string words)
+    /// <param name="otherwise">On a server the answer takes a moment. This happens when there is none.</param>
+    internal bool Converse(SpawnedNpc npc, string words, Action? otherwise = null)
     {
-        if (Quests == null) return false;
+        if (Quests == null || IsShared && !HasCreatures) return false;
         bool hail = words.StartsWith("hail", StringComparison.OrdinalIgnoreCase);
         if (!Quests.Handles(npc, "say") && !(hail && Quests.Handles(npc, "trade"))) return false;
         // The trades are looked up first. The answer itself can end the creature's stay.
         var offers = _questTrial.Exchanges(npc, _questStage);
+        if (IsShared) { AskServer(new Talk(npc, offers, hail, otherwise), Msg.QuestSay, w => w.Write(words)); return true; }
         Listen(npc);
         try { Quests.Say(npc, words); }
         finally { _listening = null; }
+        return HearAnswer(npc, offers, hail);
+    }
+
+    private bool HearAnswer(SpawnedNpc npc, List<Exchange> offers, bool hail)
+    {
         string text = string.Join("\n", _heard);
         foreach (int item in _received) Deliver(npc, item, text);
         if (text.Length == 0 && _received.Count == 0)
@@ -242,7 +291,8 @@ public partial class GameplaySession
         if (option.Offer is { } offer) { Hand(npc, offer); return; }
         Say(ChatKind.Say, $"{Character.Name} says, “{option.Text}”");
         _topics.RemoveAll(t => t.Words == option.Words);
-        if (!Converse(npc, option.Words)) Present(npc, $"{npc.Name} has nothing more to say about that.", fresh: false);
+        void Nothing() => Present(npc, $"{npc.Name} has nothing more to say about that.", fresh: false);
+        if (!Converse(npc, option.Words, Nothing)) Nothing();
     }
 
     // ------------------------------------------------------------------------------------------------ trades
@@ -250,7 +300,7 @@ public partial class GameplaySession
     private bool CanHand(Exchange e)
         => Combat.CoinsCopper >= e.Copper && (e.AnyOf ? e.Wants.Any(i => HeldOf(i) > 0) : e.Wants.GroupBy(i => i).All(g => HeldOf(g.Key) >= g.Count()));
 
-    private bool Hand(SpawnedNpc npc, Exchange e)
+    internal bool Hand(SpawnedNpc npc, Exchange e)
     {
         if (!CanHand(e)) { ShowMessage("You no longer have everything for that."); return false; }
         var items = e.AnyOf ? e.Wants.SelectMany(i => Enumerable.Repeat(i, HeldOf(i))).Take(4).ToList() : e.Wants.ToList();
@@ -259,16 +309,31 @@ public partial class GameplaySession
 
     private bool HandItems(SpawnedNpc npc, List<int> items, int copper, Exchange? known)
     {
-        if (Quests == null) return false;
+        if (Quests == null || _talk != null || IsShared && !HasCreatures) return false;
         Sheet.PutBack();
         foreach (int item in items) if (!Character.Inventory.Take(ItemId(item))) return false;
         if (copper > 0 && !Combat.TrySpendCoins(copper)) return false;
         string given = string.Join(", ", items.GroupBy(i => i).Select(g => (g.Count() > 1 ? g.Count() + " " : "") + QuestRecord.NameOf(g.Key)).Append(copper > 0 ? Currency.Format(copper) : "").Where(s => s.Length > 0));
         Say(ChatKind.Loot, $"You hand {given} to {npc.Name}.");
+        if (IsShared)
+        {
+            AskServer(new Talk(npc, [], false, null) { Items = items, Copper = copper, Known = known }, Msg.QuestTrade, w =>
+            {
+                w.Write((byte)items.Count);
+                foreach (int item in items) w.Write(item);
+                w.Write(copper);
+            });
+            return true;
+        }
         Listen(npc);
         bool taken;
         try { taken = Quests.Trade(npc, items, copper); }
         finally { _listening = null; }
+        return EndTrade(npc, items, known, taken);
+    }
+
+    private bool EndTrade(SpawnedNpc npc, List<int> items, Exchange? known, bool taken)
+    {
         string text = string.Join("\n", _heard);
         if (taken)
         {
@@ -358,6 +423,7 @@ public partial class GameplaySession
     {
         if (thing.Taken || _ground.PlaceOf(thing) is not { } at || !Character.IsAlive) return false;
         if (_world.Player is { } player && player.GlobalPosition.DistanceTo(at) > GrabMeters) { ShowMessage("You are too far away to pick that up."); return true; }
+        if (IsShared) { ReachFor(thing); return true; }
         if (Character.Inventory.Store(ItemId(thing.Item)) > 0) { ShowMessage("Your inventory is full."); return true; }
         Say(ChatKind.Loot, $"You pick up {QuestRecord.NameOf(thing.Item)}.");
         _questWorld.Lift(thing);
@@ -388,16 +454,29 @@ public partial class GameplaySession
 
     /// <summary>Some doors open others or need more than a key.</summary>
     private void ClickQuestDoor(int door)
-        => Quests?.Later(() => Quests.FirePlayer("click_door", e => e["door"] = Quests.Wrap(new DoorThing(Quests, door))));
+    {
+        if (Quests == null) return;
+        if (IsShared) { TellQuests(Msg.QuestDoor, w => w.Write(door)); return; }
+        Quests.Later(() => FireDoor(door));
+    }
+
+    private void FireDoor(int door) => Quests!.FirePlayer("click_door", e => e["door"] = Quests.Wrap(new DoorThing(Quests, door)));
+
+    /// <summary>The player says something out loud, and creatures that watch a place may hear it.</summary>
+    private void SayNearQuests(string words)
+    {
+        if (IsShared) TellQuests(Msg.QuestHear, w => w.Write(words));
+        else Quests?.Overhear(words);
+    }
 
     // ------------------------------------------------------------------------------------------------ the world for the scripts
 
-    private sealed class SessionQuestWorld : QuestWorld
+    private class SessionQuestWorld : QuestWorld
     {
-        private readonly GameplaySession _game;
+        protected readonly GameplaySession _game;
         private readonly Dictionary<string, int> _typesByName = new(StringComparer.OrdinalIgnoreCase);
         private readonly Dictionary<int, SpawnedNpc> _points = new();
-        private readonly List<SpawnedNpc> _unseen = [];
+        protected readonly List<SpawnedNpc> _unseen = [];
         private readonly List<(NpcDef Def, double Due)> _unseenLater = [];
         private readonly List<GroundThing> _ground = [];
         private readonly List<(double Due, Action Act)> _groundLater = [];
@@ -451,7 +530,7 @@ public partial class GameplaySession
             return _game._mapper?.ToWorld(at.X, at.Y, z) ?? new Vector3(at.X, z, at.Y) * Unit;
         }
 
-        private EqPlace ToEq(Vector3 at, float yaw)
+        protected EqPlace ToEq(Vector3 at, float yaw)
         {
             Vector3 eq = _game._mapper?.ToEq(at) ?? new Vector3(at.X, at.Z, at.Y) / Unit;
             float heading = (yaw + MathF.PI / 2) / MathF.Tau * 256f % 256f;
@@ -462,7 +541,7 @@ public partial class GameplaySession
         private static System.Numerics.Vector3 Plain(Vector3 v) => new(v.X, v.Y, v.Z);
 
         /// <summary>Scripts place creatures by server height, which can be off the floor by a step.</summary>
-        private Vector3 Floor(EqPlace place)
+        protected Vector3 Floor(EqPlace place)
         {
             Vector3 at = ToWorld(place);
             float floor = _game._world.ClosestFloor(at.X, at.Z, at.Y, 3f, float.NaN);
@@ -538,11 +617,17 @@ public partial class GameplaySession
         }
 
         private static bool Made(SpawnedNpc npc) => npc.Id.StartsWith(ContentRuntime.QuestPrefix, StringComparison.Ordinal);
+        /// <summary>Tells the scripts of a death.</summary>
+        internal virtual void Fell(SpawnedNpc npc)
+        {
+            bool mine = npc.KillCredited;
+            _game.Quests!.Later(() => _game.Quests.Die(npc, mine));
+        }
         internal void Died(SpawnedNpc npc) { if (Made(npc)) _leaving[npc.Id] = GoneSeconds; }
         internal void Forget(SpawnedNpc npc) => _loot.Remove(npc);
 
         /// <summary>Takes creatures that scripts brought out of the game once they are gone.</summary>
-        internal void Clear(float dt)
+        internal virtual void Clear(float dt)
         {
             foreach (string id in _leaving.Keys.ToList())
             {
@@ -588,13 +673,13 @@ public partial class GameplaySession
         public override void Play(SpawnedNpc npc, int animation)
         {
             AvatarAnimState? shown = animation switch { >= 1 and <= 11 => AvatarAnimState.Attack, >= 42 and <= 44 => AvatarAnimState.Cast, _ => null };
-            if (shown is { } state) _game.Actors.PlayOneShot(npc.Id, state);
+            if (shown is { } state) _game.Act(npc.Id, state);
         }
         public override void Resize(SpawnedNpc npc, float feet)
         {
             if (feet <= 0f || _unseen.Contains(npc)) return;
             npc.Def.HeightFeet = feet;
-            _game.Actors.ReplaceActor(npc);
+            _game.Actors?.ReplaceActor(npc);
         }
         public override void AddLoot(SpawnedNpc npc, int item)
         {
@@ -605,7 +690,7 @@ public partial class GameplaySession
 
         // ---- fights
 
-        private CombatMob? Mob(SpawnedNpc npc) => _game._combatMobs.GetValueOrDefault(npc.Id);
+        protected CombatMob? Mob(SpawnedNpc npc) => _game._combatMobs.GetValueOrDefault(npc.Id);
         public override bool Fighting(SpawnedNpc npc) => Mob(npc) is { IsAlive: true, Aggroed: true } || FoeOf(npc) != null;
         public override SpawnedNpc? FoeOf(SpawnedNpc npc) => Mob(npc) is { Aggroed: true } ? null : _game.DuelFoeOf(npc);
         public override void AttackCreature(SpawnedNpc npc, SpawnedNpc foe) { if (!_unseen.Contains(npc) && !_unseen.Contains(foe)) _game.StartQuarrel(npc, foe, toDeath: true); }
@@ -649,12 +734,12 @@ public partial class GameplaySession
             if (MobClassDatabase.Spell(spell) is not { } magic) { Log($"{Zone}: spell {spell} is not in the game"); return; }
             if (target == null && magic.Destination is { } place) { _game.Travel(place); return; }
             if (target != null && target != npc && Mob(target) == null) return;
-            if (!_unseen.Contains(npc)) _game.Actors.PlayOneShot(npc.Id, AvatarAnimState.Cast);
+            if (!_unseen.Contains(npc)) _game.Act(npc.Id, AvatarAnimState.Cast);
             _game.Combat.MobCastNow(Mob(npc) ?? Caster(npc), magic, target == null ? null : Mob(target) ?? Caster(target));
         }
 
         /// <summary>Someone peaceful has no place in combat, so a stand-in casts for them.</summary>
-        private static CombatMob Caster(SpawnedNpc npc) => new()
+        protected static CombatMob Caster(SpawnedNpc npc) => new()
         {
             Id = -1, DefId = npc.Id, Name = npc.Name, Level = Math.Max(1, npc.Def.Level), X = npc.WorldX, Y = npc.WorldY, Z = npc.WorldZ, IsNpc = true, IsAttackable = false,
         };
@@ -740,6 +825,8 @@ public partial class GameplaySession
                 for (int i = 0; i < spawn.Count; i++) Lay(spawn);
         }
 
+        internal void Unlay() { foreach (var thing in _ground) Hide(thing); }
+
         private void Lay(GroundSpawn spawn)
         {
             float x = spawn.X1 + (spawn.X2 - spawn.X1) * GD.Randf(), y = spawn.Y1 + (spawn.Y2 - spawn.Y1) * GD.Randf();
@@ -753,8 +840,11 @@ public partial class GameplaySession
             _ground.Add(thing);
             if (from != null) _regrow[thing] = from;
             // Unlike creatures, things are listed at the floor itself.
-            _game._ground.Show(thing, QuestRecord.NameOf(thing.Item), Floor(thing.At with { Z = thing.At.Z + ZonePopulation.StandingUnits }));
+            Show(thing, Floor(thing.At with { Z = thing.At.Z + ZonePopulation.StandingUnits }));
         }
+
+        protected virtual void Show(GroundThing thing, Vector3 at) => _game._ground.Show(thing, QuestRecord.NameOf(thing.Item), at);
+        protected virtual void Hide(GroundThing thing) => _game._ground.Hide(thing);
 
         public override void Drop(int item, EqPlace at, float seconds)
         {
@@ -768,7 +858,7 @@ public partial class GameplaySession
             if (thing.Taken) return;
             thing.Taken = true;
             _ground.Remove(thing);
-            _game._ground.Hide(thing);
+            Hide(thing);
             if (_regrow.Remove(thing, out var spawn)) _groundLater.Add((_now + spawn.RespawnSeconds, () => Lay(spawn)));
         }
 

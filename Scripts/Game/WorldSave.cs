@@ -178,7 +178,7 @@ public partial class GameplaySession
                 npc = Content.AddDebugMob(created);
                 RegisterActor(npc);
                 Actors?.SpawnActor(npc);
-                Quests?.Arrive(npc);
+                QuestArrival(npc);
             }
             if (npc == null) continue;
             if (save.PopulationRevision < 1 && _world.ZoneCode == "gfaydark" && state.Created == null)
