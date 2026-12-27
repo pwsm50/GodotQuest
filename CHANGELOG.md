@@ -6,6 +6,7 @@
 - Merchants there sell their goods, and quest characters answer.
 - Models that could only stand still now move and fight, among them the Coldain, the sirens and the Iksar skeletons.
 - The old zones keep the creatures of March 2000. Which zones can be reached has not changed.
+
 ## Unreleased — Rainbows of light
 
 - The painted rainbows in the Plane of Air are now soft bands of light with depth. They follow the arc and colours of the original picture, can be seen from every side and from inside, and shimmer and sparkle a little.
