@@ -53,6 +53,11 @@ internal static class SelectChecks
                 await Switch();
                 return failures == 0;
             }
+            if (OS.GetEnvironment("CAMP_CHECK_SELECT_ONLY") == "liquid")
+            {
+                await Liquid();
+                return failures == 0;
+            }
             // Quits in the middle of everything that loads for a new character.
             if (OS.GetEnvironment("CAMP_CHECK_SELECT_ONLY") == "quit")
             {
@@ -157,6 +162,54 @@ internal static class SelectChecks
         return failures == 0;
 
         // Every frame of standing at character select, entering and playing. CAMP_CHECK_SELECT_SAVES names a folder of saves to copy.
+        // Someone who logged out in lava or slime swims there, and can be seen.
+        async Task Liquid()
+        {
+            CharacterSave In(string name, RaceId race, ClassId profession, string zone, float x, float y, float z)
+            {
+                var save = Make(name, race, profession, GenderId.Female, 20, zone);
+                save.Location = [x, y, z, 0f];
+                return save;
+            }
+            var made = new[]
+            {
+                In("Deep", RaceId.WoodElf, ClassId.Ranger, "lavastorm", 403.5f, -8.5f, 252.4f),
+                In("Shallow", RaceId.Dwarf, ClassId.Cleric, "lavastorm", 403.5f, -5.6f, 252.4f),
+                In("Nagafen", RaceId.HighElf, ClassId.Wizard, "soldungb", 188.9f, -37f, 60.6f),
+                In("Froglok", RaceId.WoodElf, ClassId.Druid, "guktop", -73.9f, -12f, 5f),
+            };
+            foreach (var save in made.Reverse())
+            {
+                save.Write(CharacterSave.DirectoryPath);
+                File.SetLastWriteTimeUtc(Path.Combine(CharacterSave.DirectoryPath, save.Id + ".json"), DateTime.UtcNow.AddMinutes(-Array.IndexOf(made, save) - 1));
+            }
+            _ = select();
+            for (int i = 0; i < made.Length; i++)
+            {
+                if (i > 0) Press("Character" + i);
+                await Until(() => app.SelectReady && app.Stage?.Draft?.Name == made[i].Draft.Name, made[i].Draft.Name);
+                await Wait(1.6);
+                var stage = app.Stage!;
+                var player = stage.Player!;
+                var camera = app.GetViewport().GetCamera3D();
+                GD.Print($"SELECT {made[i].Draft.Name} at {player.GlobalPosition}, camera {camera.GlobalPosition}, camera in lava {stage.Water!.IsLava(camera.GlobalPosition)}, fog {stage.WorldRoot.GetWorld3D().Environment?.FogDensity:F3}");
+                Check(player.IsSwimming, $"{made[i].Draft.Name} swims");
+                await Picture($"liquid-{i}");
+            }
+            Press("Character0");
+            await Until(() => app.SelectReady && app.Stage?.Draft?.Name == "Deep", "the first again");
+            await Wait(.6);
+            Press("EnterWorld");
+            await Until(() => app.World?.Gameplay != null && app.Entering, "the game");
+            if (pictures) for (int i = 0; i < 4; i++) await Picture($"liquid-swing-{i}", .3);
+            await Until(() => !app.Entering, "the swing");
+            await Picture("liquid-playing", .3);
+            // The view sees the game camera on its next frame.
+            for (int i = 0; i < 2; i++) await app.ToSignal(app.GetTree(), SceneTree.SignalName.ProcessFrame);
+            Check(app.World!.Player!.IsSwimming, "and still swims in the game");
+            Check(app.World.Zone != null && World.LavaSurface.Of(app.World.Zone).All(m => !m.Shader.ResourcePath.Contains("veil")), "the lava is solid to the eye again");
+        }
+
         async Task Speed()
         {
             Directory.CreateDirectory(CharacterSave.DirectoryPath);

@@ -371,7 +371,7 @@ internal static class OnlineChecks
         int full = mob.Hp;
         GD.Print($"ONLINE      fighting {prey.Name}, level {prey.Def.Level}, {full} health, {prey.WorldX:0} {prey.WorldY:0} {prey.WorldZ:0}");
         Ask(Msg.Hit, prey, w => { w.Write(5); w.Write(true); });
-        await Until(() => mob.Hp < full && mob.Aggroed, "the friend's blow", 5);
+        await Until(() => mob.Hp < full && mob.Aggroed && vitals.GetValueOrDefault(prey.Number).Hp < full, "the friend's blow", 5);
         Check(mob.Hp == full - 5 && mob.Holder != null && vitals.GetValueOrDefault(prey.Number).Hp == full - 5, "the second player's blow is seen by both, and the creature turns on them");
         await Wait(1);
         Check(!game.Combat.HasEngagedEnemy(), "the first player is not in that fight");

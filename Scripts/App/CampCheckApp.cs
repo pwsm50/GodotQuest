@@ -641,7 +641,7 @@ public abstract partial class CampCheckApp : Node3D
                 }
                 if (feel=="liquid")
                 {
-                    try { Leave(await LiquidChecks.Run(feelGame,_session) ? 0 : 1); }
+                    try { Leave(await LiquidChecks.Run(feelGame,_session,CaptureAsync) ? 0 : 1); }
                     catch (Exception e) { GD.Print("LIQUID failed "+e); Leave(1); }
                     return;
                 }

@@ -7,6 +7,12 @@
 - The server needs the zone files once: start `server-files.cmd` on a computer that plays the game and copy the folder to the server. See [online play](docs/reference/online.md#give-the-server-the-zones).
 - Game and server must both be updated.
 
+## Unreleased — Molten lava
+
+- Lava is no longer a painted picture. Dark crust drifts over glowing rock, cracks open and close, and lava falls run down.
+- You see a little farther under lava, enough to make out your own character.
+- A character who logged out in lava swims on the select screen in plain view, with a light orange tint. The same goes for water and slime in their own colors.
+
 ## Unreleased — Smoother falling
 
 - The falling animation repeats without a pause for every race, instead of freezing on its last frame.
@@ -28,7 +34,7 @@
 
 ## Unreleased — Water that holds you in every zone
 
-- You swim in Cobalt Scar and in every other zone from Velious to Planes of Power, where you used to fall through. Lava burns there too, and the zone lines of those zones work.
+- You swim in Cobalt Scar and in every other zone from Velious to Planes of Power, where you used to fall through. Their pools and waterfalls have the same moving water as the older zones. Lava burns there too, and the zone lines of those zones work.
 - Pools that EverQuest painted but forgot to fill now hold you, such as those of the Halls of Honor. See [water](docs/reference/water.md#zones-and-gaps).
 
 ## Unreleased — Day, night, weather and zone moods
