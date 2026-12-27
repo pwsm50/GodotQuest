@@ -1,0 +1,212 @@
+using CampCheck.Game.Content;
+using Godot;
+
+namespace CampCheck.World;
+
+/// <summary>Splashes where anyone falls into water or wades through the shallows.</summary>
+internal sealed partial class WaterSplashes : Node3D
+{
+    private const float ViewMeters = 70f;
+    /// <summary>Entering slower than this is stepping in, not falling in.</summary>
+    private const float FallSpeed = 2.5f;
+    /// <summary>Deeper than this share of body height and people swim instead of wading.</summary>
+    private const float WadeDepth = .72f;
+
+    private sealed class Walker
+    {
+        public Vector3 At;
+        public bool Wet, Left;
+        public float Stride;
+        public ulong Frame;
+    }
+
+    private sealed class Splash
+    {
+        public required CpuParticles3D Drops, Mist;
+        public required MeshInstance3D Ring;
+        public required ShaderMaterial Foam, Water, Haze;
+        public float Age = 1f, Life = 1f;
+    }
+
+    private readonly WorldSession _world;
+    private readonly GameplaySession _game;
+    private readonly WaterRegions _water;
+    private readonly Action<string, Vector3, float> _sound;
+    private readonly Dictionary<string, Walker> _walkers = new();
+    private readonly List<Splash> _pool = new();
+    private int _next;
+    private ulong _frame;
+
+    /// <summary>Counters for the checks.</summary>
+    internal int Falls { get; private set; }
+    internal int Steps { get; private set; }
+    internal Vector3 Last { get; private set; }
+    /// <summary>When the player last fell in, so the swimming sound does not double the splash.</summary>
+    internal ulong PlayerFellAt { get; private set; }
+
+    internal WaterSplashes(WorldSession world, GameplaySession game, WaterRegions water, Action<string, Vector3, float> sound)
+    {
+        Name = "WaterSplashes";
+        _world = world;
+        _game = game;
+        _water = water;
+        _sound = sound;
+    }
+
+    public override void _Ready()
+    {
+        var drop = new QuadMesh { Size = new Vector2(.035f, .035f) };
+        var mist = new QuadMesh { Size = new Vector2(.42f, .42f) };
+        var fade = new Gradient { Offsets = [0f, .6f, 1f], Colors = [Colors.White, Colors.White, new Color(1, 1, 1, 0)] };
+        var foamShader = GD.Load<Shader>("res://Shaders/splash.gdshader");
+        var dropShader = GD.Load<Shader>("res://Shaders/splash_drop.gdshader");
+        for (int i = 0; i < 28; i++)
+        {
+            var foam = new ShaderMaterial { Shader = foamShader, RenderPriority = 1 };
+            foam.SetShaderParameter("foam_tex", WaterSurface.Foam);
+            var water = new ShaderMaterial { Shader = dropShader, RenderPriority = 2 };
+            var haze = new ShaderMaterial { Shader = dropShader, RenderPriority = 2 };
+            haze.SetShaderParameter("opacity", .11f);
+            var splash = new Splash
+            {
+                Foam = foam, Water = water, Haze = haze,
+                Drops = Emitter(drop, water),
+                Mist = Emitter(mist, haze),
+                Ring = new MeshInstance3D
+                {
+                    Mesh = new PlaneMesh { Size = Vector2.One * 2f }, MaterialOverride = foam, Visible = false,
+                    CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
+                },
+            };
+            AddChild(splash.Drops);
+            AddChild(splash.Mist);
+            AddChild(splash.Ring);
+            _pool.Add(splash);
+        }
+
+        CpuParticles3D Emitter(Mesh mesh, Material material) => new()
+        {
+            Emitting = false, OneShot = true, Explosiveness = .9f, LocalCoords = false, Mesh = mesh, MaterialOverride = material, ColorRamp = fade,
+            Direction = Vector3.Up, Gravity = new Vector3(0, -9.8f, 0), ScaleAmountMin = .5f, ScaleAmountMax = 1.5f,
+            EmissionShape = CpuParticles3D.EmissionShapeEnum.Sphere, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
+        };
+    }
+
+    public override void _PhysicsProcess(double delta)
+    {
+        float dt = (float)delta;
+        if (dt <= 0f) return;
+        _frame++;
+        if (_world.Player is not { } player) return;
+        Track("", player.GlobalPosition, player.VisualHeightMeters, dt, true);
+        Vector3 eye = player.GlobalPosition;
+        foreach (SpawnedNpc npc in _game.Content.Npcs)
+        {
+            var at = new Vector3(npc.WorldX, npc.WorldY, npc.WorldZ);
+            if (npc.IsAlive && at.DistanceSquaredTo(eye) < ViewMeters * ViewMeters)
+                Track(npc.Id, at, MathF.Max(.5f, npc.Def.HeightFeet * EqRaceHeights.CharacterMetersPerFoot), dt, false);
+        }
+    }
+
+    private void Track(string id, Vector3 at, float height, float dt, bool isPlayer)
+    {
+        bool wet = _water.Contains(at + Vector3.Up * .04f);
+        if (!_walkers.TryGetValue(id, out Walker? w)) _walkers[id] = w = new Walker();
+        Vector3 moved = at - w.At;
+        // Newly in view, or teleported.
+        bool known = w.Frame == _frame - 1 && moved.LengthSquared() < 16f;
+        bool wasWet = w.Wet;
+        w.At = at;
+        w.Wet = wet;
+        w.Frame = _frame;
+        if (!known || !wet) { if (!known) w.Stride = 0f; return; }
+        float down = -moved.Y / dt;
+        if (!wasWet && down > FallSpeed)
+        {
+            float force = Math.Clamp(down / 9f, .4f, 1.5f) * Math.Clamp(height / 1.8f, .4f, 2.2f);
+            Vector3 surface = Surface(at, MathF.Max(1f, -moved.Y + .5f));
+            Falls++;
+            if (isPlayer) PlayerFellAt = Time.GetTicksMsec();
+            Show(surface, Vector3.Zero, force, true);
+            _sound("waterin", surface, Math.Clamp(-6f + force * 5f, -8f, 3f));
+            w.Stride = 0f;
+            return;
+        }
+        float planar = new Vector2(moved.X, moved.Z).Length(), speed = planar / dt;
+        if (speed < .4f || _water.Contains(at + Vector3.Up * height * WadeDepth)) return;
+        w.Stride += planar;
+        // Strides lengthen with speed and body size.
+        if (w.Stride < (speed > 3.5f ? 1.15f : .75f) * Math.Clamp(height / 1.8f, .4f, 2f)) return;
+        w.Stride = 0f;
+        w.Left = !w.Left;
+        Vector3 ahead = new Vector3(moved.X, 0, moved.Z).Normalized();
+        Vector3 foot = Surface(at, height) + new Vector3(ahead.Z, 0, -ahead.X) * height * (w.Left ? .09f : -.09f) + ahead * height * .12f;
+        float power = Math.Clamp(speed / 5.6f, .25f, 1.2f) * Math.Clamp(height / 1.8f, .35f, 2f);
+        Steps++;
+        Show(foot, ahead * speed, power * .85f, false);
+        _sound(w.Left ? "wattrd_1" : "wattrd_2", foot, -14f + power * 6f);
+    }
+
+    /// <summary>The top of the water above a wet point.</summary>
+    private Vector3 Surface(Vector3 wet, float reach)
+    {
+        float low = .04f, high = low;
+        while (high < reach + 2f && _water.Contains(wet + Vector3.Up * high)) { low = high; high += .2f; }
+        for (int i = 0; i < 6; i++)
+        {
+            float middle = (low + high) / 2f;
+            if (_water.Contains(wet + Vector3.Up * middle)) low = middle; else high = middle;
+        }
+        return wet + Vector3.Up * high;
+    }
+
+    private void Show(Vector3 at, Vector3 travel, float force, bool fall)
+    {
+        Last = at;
+        if (_pool.Count == 0) return;
+        Splash s = _pool[_next];
+        _next = (_next + 1) % _pool.Count;
+        float up = fall ? 3.2f + 2.2f * force : 1.1f + 2.2f * force;
+        s.Water.SetShaderParameter("surface", at.Y);
+        s.Haze.SetShaderParameter("surface", at.Y);
+        Emit(s.Drops, fall ? (int)Math.Clamp(190 * force, 70, 380) : (int)Math.Clamp(90 * force, 12, 110), up);
+        Emit(s.Mist, fall ? (int)Math.Clamp(22 * force, 8, 40) : (int)Math.Clamp(9 * force, 2, 8), up * .7f);
+
+        void Emit(CpuParticles3D d, int amount, float speed)
+        {
+            d.GlobalPosition = at;
+            d.Amount = amount;
+            d.EmissionSphereRadius = fall ? .28f * force : .07f;
+            d.InitialVelocityMin = speed * .25f;
+            d.InitialVelocityMax = speed;
+            d.Spread = fall ? 32f : 48f;
+            // Feet kick the spray along with them.
+            d.Direction = (Vector3.Up * 2.2f + travel * .35f).Normalized();
+            d.Lifetime = 2f * speed / 9.8f;
+            d.Restart();
+        }
+
+        s.Age = 0f;
+        s.Life = fall ? 1.5f + .4f * force : .9f;
+        s.Ring.GlobalPosition = at + Vector3.Up * .02f;
+        float size = fall ? 1.3f + 1.4f * force : .4f + .8f * force;
+        s.Ring.Scale = Vector3.One * size;
+        s.Foam.SetShaderParameter("size", size);
+        s.Ring.Visible = true;
+        s.Foam.SetShaderParameter("age", 0f);
+        s.Foam.SetShaderParameter("seed", Random.Shared.NextSingle() * 6f);
+        s.Foam.SetShaderParameter("strength", fall ? .85f : .6f);
+        s.Foam.SetShaderParameter("churn", fall ? 1f : .6f);
+    }
+
+    public override void _Process(double delta)
+    {
+        foreach (Splash s in _pool)
+        {
+            if (!s.Ring.Visible) continue;
+            s.Age += (float)delta / s.Life;
+            s.Ring.Visible = s.Age < 1f;
+            s.Foam.SetShaderParameter("age", MathF.Min(1f, s.Age));
+        }
+    }
+}

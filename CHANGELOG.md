@@ -6,6 +6,10 @@ Each bag opens in its own window that moves, snaps, rewraps and locks like a hot
 
 CAMP_CHECK_INVENTORY_ONLY drives all of this with pointer events and passed headlessly and on screen, and the chat and loot check still passes.
 
+## Unreleased — Swimming controls and splashes
+
+Swimming now uses the flying controls: Space goes up, Shift goes down and the camera's tilt no longer matters. Anyone falling into water makes a splash, and so does each stride through water too shallow to swim in. A swimmer over a shallow bottom stands up instead of hovering. See [water](docs/reference/water.md). The dive, swim, chase, guards, temper and combat checks passed. The splash pictures are from Butcherblock.
+
 ## Unreleased — Target outline stays behind closer models
 
 The target outline compares its own depth with the scene at every pixel, so the player, other mobs, weapons and walls hide it wherever they are closer to the camera. It previously used one distance for the whole target, which let a large mob's outline show through a player standing next to it. The line still shows where a foot meets the ground.

@@ -109,6 +109,11 @@ public partial class PlayerController : CharacterBody3D
     /// <summary>True while a swing, flinch or cast gesture is playing.</summary>
     public bool InOneShot => _oneShotState.HasValue;
     internal WaterRegions? Water { get; set; }
+    private readonly KinematicCollision3D _footing = new();
+
+    /// <summary>Whether the bottom is close enough to stand on with the head well clear of the water.</summary>
+    private bool CanStand(bool grounded)
+        => grounded || TestMove(GlobalTransform, Vector3.Down * _visualHeight * .5f, _footing) && !Submerged(.6f, _footing.GetTravel().Y);
 
     // Swimming starts with the water at the chest and ends well below that, so the edge does not flicker
     // and a swimmer lies near the surface.
@@ -412,9 +417,10 @@ public partial class PlayerController : CharacterBody3D
         }
         bool grounded = IsOnFloor();
         // The swimming pose lies low on the body, so a floating swimmer rides high. Shallow ground ends the swim.
-        _swimming = !Flying && (_swimming ? Submerged(.1f) && (!grounded || Submerged(.6f)) : Submerged(.7f));
+        _swimming = !Flying && (_swimming ? Submerged(.1f) && (Submerged(.6f) || !CanStand(grounded)) : Submerged(.7f));
         float runSpeed = MathF.Max(0.5f, MoveSpeedMetersPerSecond);
-        float speed = DebugMovement ? DebugSpeed : walk ? WalkSpeed * (runSpeed / RunSpeed) : runSpeed;
+        // Shift dives while swimming, so it does not also slow the swimmer.
+        float speed = DebugMovement ? DebugSpeed : walk && !_swimming ? WalkSpeed * (runSpeed / RunSpeed) : runSpeed;
         Vector3 horizontalBefore;
         float yawBefore = FacingYaw;
 
@@ -426,15 +432,14 @@ public partial class PlayerController : CharacterBody3D
         else if (_swimming)
         {
             speed *= SwimSpeedFactor;
-            // Forward follows the camera's tilt, so looking down dives. Space rises.
-            float pitch = _dead || moveInput.Y == 0f || legacyCameraRelative ? 0f : _camera.SwimPitch * MathF.Sign(moveInput.Y);
-            horizontalBefore = wishDir * speed * MathF.Cos(pitch);
-            float rise = _dead ? -.6f : MathF.Sin(pitch) * speed * MathF.Min(1f, wishDir.Length()) + (jumpHeld ? speed * .8f : 0f);
+            // Same controls as flying: level movement, Space up, Shift down.
+            horizontalBefore = wishDir * speed;
+            float rise = _dead ? -.6f : ((jumpHeld ? 1 : 0) - (walk ? 1 : 0)) * speed;
             // Float with the head out of the water instead of leaping from it.
             if (rise > 0f && !Submerged(.2f, rise * dt)) rise = 0f;
-            Vector3 drift = Velocity.MoveToward(new Vector3(horizontalBefore.X, rise, horizontalBefore.Z), 34f * dt);
-            if (rise == 0f && drift.Y > 0f) drift.Y = 0f;
-            Velocity = drift;
+            // The water takes a moment to stop a fall.
+            float sink = Velocity.Y < -speed ? Mathf.MoveToward(Velocity.Y, rise, 34f * dt) : rise;
+            Velocity = new Vector3(horizontalBefore.X, sink, horizontalBefore.Z);
             grounded = false;
             jumpPressed = false;
         }

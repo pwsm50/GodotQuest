@@ -13,6 +13,8 @@ internal sealed partial class CombatSounds : Node3D
     private readonly WorldSession _world;
     private readonly GameplaySession _game;
     private readonly AudioStreamPlayer _underwater = new() { VolumeDb = -12f };
+    /// <summary>Null in zones without water.</summary>
+    internal WaterSplashes? Splashes { get; }
     private bool _wasSwimming, _wasSubmerged;
     private float _hurtPause;
     private int _playing;
@@ -28,6 +30,7 @@ internal sealed partial class CombatSounds : Node3D
             _shared = Task.Run(() => new ClassicSounds(world.AssetsRoot));
         }
         AddChild(_underwater);
+        if (world.Water is { } wet) AddChild(Splashes = new WaterSplashes(world, game, wet, Play));
         CombatEngine combat = game.Combat;
         combat.PlayerSwung += _ => AtPlayer("swing", -4f);
         combat.PlayerStruck += (mob, skill, hit) => { if (hit) AtMob(mob, WeaponSound(skill)); };
@@ -110,7 +113,9 @@ internal sealed partial class CombatSounds : Node3D
         if (body.IsSwimming != _wasSwimming)
         {
             _wasSwimming = body.IsSwimming;
-            AtPlayer(_wasSwimming ? "waterin" : "waterout", -4f);
+            // Falling in already made its own splash.
+            if (!_wasSwimming || Splashes == null || Splashes.PlayerFellAt + 1500 < Time.GetTicksMsec())
+                AtPlayer(_wasSwimming ? "waterin" : "waterout", -4f);
         }
         bool submerged = water.Contains(_world.CameraRig.Camera.GlobalPosition);
         if (submerged == _wasSubmerged) return;

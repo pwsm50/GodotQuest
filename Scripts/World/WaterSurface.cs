@@ -18,6 +18,8 @@ internal static partial class WaterSurface
 
     private static Texture2D? _rippleA, _rippleB, _foam;
 
+    internal static Texture2D Foam => _foam ??= Noise(37, .03f, false);
+
     internal enum Kind { None, Pool, Fall }
 
     internal static Kind Classify(string material, string zone)
@@ -33,11 +35,10 @@ internal static partial class WaterSurface
         if (kind == Kind.None) return null;
         _rippleA ??= Noise(11, .012f, true);
         _rippleB ??= Noise(23, .02f, true);
-        _foam ??= Noise(37, .03f, false);
         var material = new ShaderMaterial { ResourceName = meta.Name, Shader = GD.Load<Shader>("res://Shaders/water.gdshader") };
         material.SetShaderParameter("ripple_a", _rippleA);
         material.SetShaderParameter("ripple_b", _rippleB);
-        material.SetShaderParameter("foam_tex", _foam);
+        material.SetShaderParameter("foam_tex", Foam);
         // Keep each zone's character: swamps stay green, the blood-red pools stay red.
         Color deep = Average(painted);
         material.SetShaderParameter("deep_color", deep);

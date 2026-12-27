@@ -55,8 +55,6 @@ public partial class CameraRig : Node3D
     public bool BenchmarkMode => _benchmarkMode;
     public Vector3 Target => _target;
     public float Yaw => _yaw;
-    /// <summary>Climb angle for swimming forward: level at the usual view height, down when looking down from above.</summary>
-    public float SwimPitch => Math.Clamp(FollowElevation - _elevation, -1.2f, 1.2f);
     public bool IsFollowingPlayer => _follow != null;
     public float Distance => _distance;
 

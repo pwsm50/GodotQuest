@@ -676,13 +676,19 @@ public abstract partial class CampCheckApp : Node3D
         int failures = 0;
         void Check(bool ok, string text) { GD.Print($"FEEL {(ok ? "ok  " : "FAIL")} {text}"); if (!ok) failures++; }
         async Task Wait(double seconds) => await ToSignal(GetTree().CreateTimer(seconds),SceneTreeTimer.SignalName.Timeout);
+        var splashes = _session.Gameplay!.GetNode<CombatSounds>("CombatSounds").Splashes!;
         player.TeleportTo(new Vector3(bed.X,surface+4,bed.Z));
         player.SetTestInput(Vector2.Zero);
         await Wait(3);
+        Check(splashes.Falls==1 && Math.Abs(splashes.Last.Y-surface)<.2f,$"{splashes.Falls} splash on falling in, {splashes.Last.Y-surface:F2} m off the surface");
         float rest = player.GlobalPosition.Y;
         Check(player.IsSwimming && rest<surface-.5f && rest>bed.Y+2,$"fell in and floats {surface-rest:F1} m down, bed {surface-bed.Y:F0} m");
         await Wait(1);
         Check(Math.Abs(player.GlobalPosition.Y-rest)<.05f,"holds its depth");
+        player.SetTestInput(Vector2.Zero,false,true);
+        float high = player.GlobalPosition.Y;
+        await Wait(1);
+        Check(high-player.GlobalPosition.Y is > 3f and < 4.4f,$"Shift dives {high-player.GlobalPosition.Y:F1} m in 1 s");
         player.SetTestInput(Vector2.Zero,true);
         await Wait(4);
         float top = surface-player.GlobalPosition.Y;
@@ -695,6 +701,35 @@ public abstract partial class CampCheckApp : Node3D
         await Wait(2);
         float speed = from.DistanceTo(player.GlobalPosition)/2;
         Check(speed is > 3.2f and < 4.1f && player.CurrentState==AvatarAnimState.Swim,$"swims at {speed:F1} m/s, {player.CurrentState}");
+        // Wade: out of swimming depth, a splash for each stride and none while standing.
+        var (shallow, along) = CombatFeelChecks.Shallows(_session);
+        player.SetTestInput(Vector2.Zero);
+        player.TeleportTo(shallow+Vector3.Up*.05f);
+        await Wait(1);
+        int steps = splashes.Steps, falls = splashes.Falls;
+        await Wait(1);
+        Check(splashes.Steps==steps && !player.IsSwimming,"stands quietly in the shallows");
+        _session.CameraRig.AddYaw(MathF.Atan2(-along.X,-along.Z)-_session.CameraRig.Yaw);
+        player.SetTestInput(new Vector2(0,1));
+        await Wait(.8);
+        int ran = splashes.Steps-steps;
+        Check(ran is >= 2 and <= 6 && splashes.Falls==falls && Math.Abs(splashes.Last.Y-surface)<.2f,$"{ran} splashes in 0.8 s of running, {splashes.Last.Y-surface:F2} m off the surface");
+        player.TeleportTo(shallow+Vector3.Up*.05f);
+        player.SetTestInput(Vector2.Zero);
+        await Wait(.5);
+        steps = splashes.Steps;
+        player.SetTestInput(new Vector2(0,1),false,true);
+        await Wait(2);
+        Check(splashes.Steps-steps is >= 2 and <= 7,$"{splashes.Steps-steps} splashes in 2 s of walking");
+        // Someone else falling in.
+        var game = _session.Gameplay!;
+        var diver = CombatFeelChecks.Spawn(game,new Vector3(bed.X,surface+3,bed.Z),"orc");
+        player.SetTestInput(Vector2.Zero);
+        player.TeleportTo(new Vector3(bed.X+5,surface-1,bed.Z));
+        await Wait(.3);
+        falls = splashes.Falls;
+        for (int i=0; i<40; i++) { diver.WorldY -= .15f; await ToSignal(GetTree(),SceneTree.SignalName.PhysicsFrame); }
+        Check(splashes.Falls==falls+1,$"{splashes.Falls-falls} splash for a falling orc");
         player.TeleportTo(_session.PlayerSpawn);
         await Wait(1.5);
         Check(!player.IsSwimming,"walks again on land");
@@ -740,6 +775,22 @@ public abstract partial class CampCheckApp : Node3D
         await Shot("shore",beach+out_*14+Vector3.Up*3.5f,beach);
         await Shot("beach",beach-out_*4+Vector3.Up*3,beach+out_*20);
         await Shot("wide",beach+Vector3.Up*22-out_*10,beach+out_*60);
+        // The moment after falling in, and a run through the shallows.
+        player.SetTestInput(Vector2.Zero);
+        player.TeleportTo(new Vector3(bed.X,surface+3,bed.Z));
+        camera.GlobalPosition = new Vector3(bed.X+4,surface+2,bed.Z+4);
+        camera.LookAt(new Vector3(bed.X,surface+.4f,bed.Z));
+        await CaptureAsync("water-fall",.95);
+        await CaptureAsync("water-fall2",.45);
+        var (shallow, along) = CombatFeelChecks.Shallows(_session);
+        _session.CameraRig.AddYaw(MathF.Atan2(-along.X,-along.Z)-_session.CameraRig.Yaw);
+        player.TeleportTo(shallow+Vector3.Up*.05f);
+        var middle = shallow+along*3.5f;
+        camera.GlobalPosition = middle+along.Rotated(Vector3.Up,Mathf.Pi/2)*4+Vector3.Up*2.2f+along*1.5f;
+        camera.LookAt(middle+Vector3.Up*.6f);
+        await ToSignal(GetTree().CreateTimer(.6),SceneTreeTimer.SignalName.Timeout);
+        player.SetTestInput(new Vector2(0,1));
+        await CaptureAsync("water-wade",.62);
     }
 
     /// <summary>The zone's own orc, up close, and the place where debug travel arrives.</summary>

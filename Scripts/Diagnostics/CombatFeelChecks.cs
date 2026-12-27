@@ -25,7 +25,7 @@ internal static class CombatFeelChecks
         return errors.Count == 0;
     }
 
-    private static SpawnedNpc Spawn(GameplaySession game, Vector3 at, string model, float aggro=8, bool boss=false, int hp=100000)
+    internal static SpawnedNpc Spawn(GameplaySession game, Vector3 at, string model, float aggro=8, bool boss=false, int hp=100000)
     {
         var npc = game.SpawnForTest(new NpcDef
         {
@@ -207,6 +207,37 @@ internal static class CombatFeelChecks
             .SelectMany(m=>new[]{"att","hit","die"}.SelectMany(a=>CombatSounds.MobSounds(m,a))).Where(n=>!sounds.Has(n))).ToArray();
         check(sounds.Count>500 && missing.Length==0 && sounds.Get("orc_hit") is { } clip && clip.GetLength()>.1,$"{sounds.Count} classic sounds, missing: {string.Join(' ',missing)}");
         GD.Print("FEEL silent models: "+string.Join(' ',game.Content.Npcs.Where(n=>n.Def.IsAttackable && CombatSounds.MobSounds(n.Def.ModelCode,"hit").Length==0).Select(n=>n.Def.ModelCode).Distinct()));
+    }
+
+    /// <summary>Finds level shallows to wade through: a spot and a direction with five metres of knee to waist deep water.</summary>
+    internal static (Vector3 From, Vector3 Along) Shallows(WorldSession world)
+    {
+        var bounds = world.Meta.Bounds;
+        var rng = new Random(11);
+        bool Knee(float x, float z, out float bed)
+        {
+            bed = world.Map.SampleHeight(x,z,float.NaN);
+            bed = float.IsNaN(bed) ? bed : world.ClosestFloor(x,z,bed-.5f,1.6f,float.NaN);
+            return !float.IsNaN(bed) && world.Water!.Contains(new(x,bed+.15f,z)) && !world.Water.Contains(new(x,bed+.95f,z));
+        }
+        for (int i=0; i<200000; i++)
+        {
+            float x = Mathf.Lerp(bounds.MinX,bounds.MaxX,rng.NextSingle()), z = Mathf.Lerp(bounds.MinZ,bounds.MaxZ,rng.NextSingle());
+            if (!Knee(x,z,out float bed)) continue;
+            for (int a=0; a<16; a++)
+            {
+                var along = Vector3.Forward.Rotated(Vector3.Up,a*Mathf.Pi/8);
+                float last = bed;
+                bool good = true;
+                for (float d=.5f; d<=5 && good; d+=.5f)
+                {
+                    good = Knee(x+along.X*d,z+along.Z*d,out float next) && Math.Abs(next-last)<.3f;
+                    last = next;
+                }
+                if (good) return (new(x,bed,z),along);
+            }
+        }
+        throw new InvalidOperationException("No shallows");
     }
 
     /// <summary>Finds deep open water for the player checks and pictures: the bed below and the dry point above.</summary>
