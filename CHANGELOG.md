@@ -1,5 +1,55 @@
 # EverQuest changelog
 
+## Unreleased — New maps, and tracking
+
+- Both maps are drawn from the real terrain of each zone, with north up, trees, water, buildings and the ways to other zones. In dungeons and cities they show the floor you are on.
+- The mini map has no frame. Drag its rim to resize it, and switch between a circle and a square with the button. Zone, time and position stand below it. The full map is resized at its corners.
+- Rangers track from level 1, Druids from 20 and Bards from 35. They see creatures in a ring that grows with the skill, and a list of them in the full map. Everyone else sees only the terrain.
+- Click a creature in the list and a wisp of light runs along the ground to it, around walls and up stairs. The maps draw a line to it. Click it again to stop.
+- Debug mode has "Raise or lower skills" to try any skill at any value. Your own values come back when you reset them. See [tracking and the maps](docs/reference/tracking.md).
+
+## Unreleased — Day, night, weather and zone moods
+
+- The sun crosses the sky in 48 minutes and the moon in 24. `/time` tells the hour.
+- It rains and snows where EverQuest has it, never under a roof or in a cave. Heavy rain brings thunder.
+- Every zone has its own fog and light. The Plane of Fear lies under a red night sky, Unrest and Mistmoore are always dark, and Greater Faydark is dimmer than open country. Dungeons no longer have daylight.
+- In debug mode, `/time 9 pm` and `/weather rain`, `snow`, `clear` or `auto` change them. See [time, weather and zone moods](docs/reference/sky-and-weather.md).
+
+## Unreleased — Class and level skill ceilings
+
+Imported 22,424 TAKP cap rows for the fourteen classic classes through level 50. Bards no longer qualify for Feign Death. [Details](docs/reference/skill-caps.md)
+
+## Unreleased — Online play, first step
+
+- `server.cmd` runs a server without graphics on any Windows computer. **Change Server** at character select leads to the list of servers and the login.
+- Players on the same server see each other move, sit, wave and change zones. Say, shout, tells and `/who` reach other people.
+- Every server is a world of its own. A character plays only on the server that made it. Your characters so far belong to the private world of your computer and are unchanged.
+- Creatures are not shared yet. Each player still fights their own copy of the zone. See [online play](docs/reference/online.md).
+
+## Unreleased — Foraging and fishing by zone and skill
+
+Imported 1,213 forage and 149 fishing records. The server can resolve an attempt without changing inventory. [Details](docs/reference/gathering.md)
+
+## Unreleased — Faster levels, and deaths that matter
+
+- Kills give as much experience as on Project 1999, 5 to 15 times more than before. Good zones such as Crushbone pay more, light blue creatures half, green ones nothing. Consider colors follow the same table.
+- When you die, everything you wear and carry stays on your corpse. Click it to take it all back, or use `/corpse` to find it or drag it.
+- You never lose experience or a level. The next 10% of the level is earned at half the rate instead.
+- You wake at your bind point. Casters and priests can move it with Bind Affinity.
+- Clerics learn Revive, Resuscitate and Resurrection. A cleric test player in your group raises you after the fight, unless you type `/release`.
+
+## Unreleased — Casting, walking and level sounds
+
+Successful spells and bard songs play local effects. Ground travel alternates footsteps and a level gain plays the local levelup cue. [Details](docs/reference/player-sounds.md)
+
+## Unreleased — Local zone music and fades
+
+The client plays local zone music with fades and Environment volume. No audio assets are bundled. [Details](docs/reference/zone-music.md)
+
+## Unreleased — Tradeskill recipes and combine rolls
+
+Imported 7,399 recipes and 277 object records. Combines validate quantities, trades, containers and era gates and return products, failure returns and skill gains. [Details](docs/reference/tradeskills.md)
+
 ## Unreleased — New characters step out of the mist
 
 The create character screen loads only the surroundings of each starting place and hides the rest in mist. All of them are prepared ahead, so another race appears in about a tenth of a second and another gender or face at once. When you enter the game, the mist spreads out and vanishes while the real zone takes its place. New characters no longer start facing a wall, and the camera keeps its distance from whoever does.

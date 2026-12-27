@@ -9,8 +9,6 @@ namespace CampCheck.World;
 /// <summary>Swings, impacts, grunts and splashes, placed where they happen.</summary>
 internal sealed partial class CombatSounds : Node3D
 {
-    private static Task<ClassicSounds>? _shared;
-    private static string? _root;
     private readonly WorldSession _world;
     private readonly GameplaySession _game;
     private readonly AudioStreamPlayer _underwater = new() { VolumeDb = -12f, Bus = GameSettings.EnvironmentBus };
@@ -25,12 +23,9 @@ internal sealed partial class CombatSounds : Node3D
         Name = "CombatSounds";
         _world = world;
         _game = game;
-        if (_shared == null || _root != world.AssetsRoot)
-        {
-            _root = world.AssetsRoot;
-            _shared = EngineWork.Run(() => new ClassicSounds(world.AssetsRoot));
-        }
+        ClassicSounds.Open(world.AssetsRoot);
         AddChild(_underwater);
+        AddChild(new ZoneMusic(world.AssetsRoot, world.ZoneCode));
         if (world.Water is { } wet) AddChild(Splashes = new WaterSplashes(world, game, wet, (name, at, volume, vary) => Play(name, at, volume, GameSettings.EnvironmentBus, vary, Thickness(wet, at + Vector3.Down * .1f))));
         CombatEngine combat = game.Combat;
         combat.PlayerSwung += _ => AtPlayer("swing", -4f);
@@ -107,8 +102,8 @@ internal sealed partial class CombatSounds : Node3D
 
     private AudioStreamPlayer3D? Play(string name, Vector3 at, float volume, string bus = "Master", float vary = .04f, float pitch = 1f)
     {
-        if (name.Length == 0 || _playing >= 16 || DisplayServer.GetName() == "headless" || _shared is not { IsCompletedSuccessfully: true }) return null;
-        if (_shared.Result.Get(name) is not { } sound) return null;
+        if (name.Length == 0 || _playing >= 16 || DisplayServer.GetName() == "headless" || ClassicSounds.Shared is not { } sounds) return null;
+        if (sounds.Get(name) is not { } sound) return null;
         var player = new AudioStreamPlayer3D { Stream = sound, Bus = bus, VolumeDb = volume, UnitSize = 9f, MaxDistance = 60f, PitchScale = pitch * (1f - vary + Random.Shared.NextSingle() * vary * 2f) };
         AddChild(player);
         player.GlobalPosition = at;
@@ -120,6 +115,7 @@ internal sealed partial class CombatSounds : Node3D
 
     public override void _Process(double delta)
     {
+        Footsteps(delta);
         _hurtPause -= (float)delta;
         if (_world.Player is not { } body || _world.Water is not { } water) return;
         if (body.IsSwimming != _wasSwimming)
@@ -133,7 +129,7 @@ internal sealed partial class CombatSounds : Node3D
         if (submerged == _wasSubmerged) return;
         _wasSubmerged = submerged;
         if (!submerged) { _underwater.Stop(); return; }
-        if (DisplayServer.GetName() == "headless" || _shared is not { IsCompletedSuccessfully: true } || _shared.Result.Get("watundlp") is not { } loop) return;
+        if (DisplayServer.GetName() == "headless" || ClassicSounds.Shared?.Get("watundlp") is not { } loop) return;
         loop.LoopMode = AudioStreamWav.LoopModeEnum.Forward;
         loop.LoopEnd = (int)(loop.GetLength() * loop.MixRate);
         _underwater.PitchScale = Thickness(water, _world.CameraRig.Camera.GlobalPosition);

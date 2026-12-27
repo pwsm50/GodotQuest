@@ -41,12 +41,12 @@ void fragment() {
 		float thick = smoothstep(0.1, 0.9, n) * edge.x * edge.y * edge.z;
 		float lit = clamp(0.6 + (n - texture(noise_tex, at + TO_SUN * 0.05).r) * 2.2, 0.0, 1.0);
 		float stop = exp(-thick * dl * 0.55);
-		light += clear * (1.0 - stop) * mix(shade_color, lit_color, lit);
+		light += clear * (1.0 - stop) * mix(shade_color, lit_color, lit) * zone_light;
 		clear *= stop;
 	}
 	if (clear > 0.997) discard;
-	float haze = exp(-reach * from * fog_density);
-	light = mix(fog_color * (1.0 - clear), light, haze);
+	float haze = exp(-reach * from * zone_haze);
+	light = mix(zone_fog * (1.0 - clear), light, haze);
 	ALBEDO = light;
 	ALPHA = 1.0 - clear;
 }

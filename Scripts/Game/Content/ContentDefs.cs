@@ -214,6 +214,7 @@ public sealed class NpcDef
     public float AggroRangeMeters { get; set; }
     /// <summary>Raid bosses are the only mobs that give up a chase. They go home and heal.</summary>
     public bool IsRaidBoss { get; set; }
+    /// <summary>Not used. Experience follows from the level and the zone, see <see cref="Combat.Experience"/>.</summary>
     public int XpReward { get; set; }
     public int CoinRewardCopper { get; set; }
     public string? RoamPathId { get; set; }

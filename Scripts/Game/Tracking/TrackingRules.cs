@@ -18,9 +18,8 @@ internal static class TrackingRules
         return cls switch
         {
             "RANGER" => Math.Min(200, 5 * (level + 1)),
-            "DRUID" => Math.Min(125, 5 * (level - 9)),
-            // The Bard's steps are a guess. Only the start and the end are written down.
-            _ => Math.Min(100, 5 * (level - 24)),
+            "DRUID" => Math.Min(125, 5 * (level + 1)),
+            _ => 100,
         };
     }
 

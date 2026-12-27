@@ -1,0 +1,173 @@
+using System.Security.Cryptography;
+using System.Text.Json;
+using CampCheck.Game;
+using CampCheck.Game.Characters;
+using CampCheck.Game.Items;
+
+namespace CampCheck.Net;
+
+/// <summary>What the host may change by hand, in server.json. The server reads it when it starts.</summary>
+internal sealed class ServerSettings
+{
+    public string Name { get; set; } = "EverQuest";
+    /// <summary>Tells this world from all others. Its characters carry it and are worth nothing elsewhere.</summary>
+    public string World { get; set; } = "";
+    public int Port { get; set; } = Wire.DefaultPort;
+    public int MaxPlayers { get; set; } = 12;
+    /// <summary>The first part of the server code. Whoever has it can make an account.</summary>
+    public string Secret { get; set; } = "";
+}
+
+internal sealed class Account
+{
+    public string Name { get; set; } = "";
+    public string Salt { get; set; } = "";
+    public string Hash { get; set; } = "";
+    public int Rounds { get; set; }
+    /// <summary>Ids of their characters.</summary>
+    public List<string> Characters { get; set; } = [];
+}
+
+/// <summary>Everything the server keeps on its disk: settings, accounts and characters.</summary>
+internal sealed class ServerStore
+{
+    private const int Rounds = 210_000;
+    private const int CharactersEach = 12;
+    private static readonly JsonSerializerOptions Readable = new() { WriteIndented = true };
+    private readonly Dictionary<string, Account> _accounts = new(StringComparer.OrdinalIgnoreCase);
+    private readonly Dictionary<string, CharacterSave> _characters = new();
+
+    internal string Folder { get; }
+    internal ServerSettings Settings { get; }
+    internal IReadOnlyCollection<Account> Accounts => _accounts.Values;
+    internal string CharacterFolder => Path.Combine(Folder, "characters");
+
+    internal ServerStore(string folder)
+    {
+        Folder = folder;
+        Directory.CreateDirectory(folder);
+        Settings = Load<ServerSettings>("server") ?? new ServerSettings();
+        if (Settings.World == "") Settings.World = Guid.NewGuid().ToString("N");
+        if (Settings.Secret.Length != Wire.SecretLetters) NewSecret();
+        else Put("server", Settings);
+        foreach (var account in Load<List<Account>>("accounts") ?? []) _accounts[account.Name] = account;
+        foreach (var save in CharacterSave.Read(CharacterFolder).Where(s => s.World == Settings.World)) _characters[save.Id] = save;
+    }
+
+    internal void NewSecret()
+    {
+        Settings.Secret = Wire.Spell(RandomNumberGenerator.GetBytes(8), Wire.SecretLetters);
+        Put("server", Settings);
+    }
+
+    // A damaged accounts file must stop the server. Starting without it would write an empty one over it.
+    private T? Load<T>(string name) where T : class
+    {
+        string path = Path.Combine(Folder, name + ".json");
+        if (!File.Exists(path)) return null;
+        try { return JsonSerializer.Deserialize<T>(File.ReadAllText(path)); }
+        catch (JsonException ex)
+        {
+            throw new InvalidDataException($"{path} is damaged ({ex.Message}). The copy before it is {name}.json.bak.");
+        }
+    }
+
+    private void Put<T>(string name, T value) => WorldSave.Store(Folder, name, JsonSerializer.Serialize(value, Readable));
+
+    // ------------------------------------------------------------------------------------------------ accounts
+
+    private static byte[] HashOf(string password, byte[] salt, int rounds) => Rfc2898DeriveBytes.Pbkdf2(password, salt, rounds, HashAlgorithmName.SHA256, 32);
+
+    /// <summary>Takes a moment on purpose. Any thread may do this.</summary>
+    internal static bool Matches(Account? account, string password)
+    {
+        // An unknown name takes as long as a wrong password, so the time does not tell them apart.
+        byte[] salt = account != null ? Convert.FromBase64String(account.Salt) : new byte[16];
+        byte[] hash = HashOf(password, salt, account?.Rounds ?? Rounds);
+        return account != null && CryptographicOperations.FixedTimeEquals(hash, Convert.FromBase64String(account.Hash));
+    }
+
+    internal static Account Make(string name, string password)
+    {
+        byte[] salt = RandomNumberGenerator.GetBytes(16);
+        return new Account { Name = name, Salt = Convert.ToBase64String(salt), Hash = Convert.ToBase64String(HashOf(password, salt, Rounds)), Rounds = Rounds };
+    }
+
+    internal Account? Find(string name) => _accounts.GetValueOrDefault(name);
+
+    internal static string? WhyNotAccount(string name, string password)
+    {
+        if (name.Length is < 3 or > 20 || !name.All(char.IsAsciiLetterOrDigit)) return "An account name has 3 to 20 letters and digits.";
+        return password.Length is < 8 or > 100 ? "A password has at least 8 characters." : null;
+    }
+
+    internal bool Add(Account account)
+    {
+        if (!_accounts.TryAdd(account.Name, account)) return false;
+        PutAccounts();
+        return true;
+    }
+
+    internal void ChangePassword(Account account, string password)
+    {
+        var fresh = Make(account.Name, password);
+        (account.Salt, account.Hash, account.Rounds) = (fresh.Salt, fresh.Hash, fresh.Rounds);
+        PutAccounts();
+    }
+
+    private void PutAccounts() => Put("accounts", _accounts.Values.ToList());
+
+    // ------------------------------------------------------------------------------------------------ characters
+
+    internal IEnumerable<CharacterSave> Of(Account account) => account.Characters.Select(id => _characters.GetValueOrDefault(id)).OfType<CharacterSave>();
+    internal IEnumerable<string> Names => _characters.Values.Select(c => c.Draft.Name);
+
+    /// <summary>Why this account may not play or keep a character of that id and name, or null.</summary>
+    internal string? WhyNotCharacter(Account account, string id, string name)
+    {
+        if (account.Characters.Contains(id))
+            return _characters.TryGetValue(id, out var own) && !own.Draft.Name.Equals(name, StringComparison.OrdinalIgnoreCase) && NameTaken(name, id)
+                ? "That name is already in use on this server." : null;
+        if (!Guid.TryParseExact(id, "N", out _) || _characters.ContainsKey(id)) return "That character belongs to somebody else.";
+        if (account.Characters.Count >= CharactersEach) return $"An account has room for {CharactersEach} characters.";
+        return NameTaken(name, id) ? "That name is already in use on this server." : null;
+    }
+
+    private bool NameTaken(string name, string id) => _characters.Values.Any(c => c.Id != id && c.Draft.Name.Equals(name, StringComparison.OrdinalIgnoreCase));
+
+    /// <summary>Everyone begins at level 1 with nothing earned.</summary>
+    private static bool IsNew(CharacterSave save)
+    {
+        if (save.Level != 1 || save.Xp != 0 || save.Copper != 0 || save.Completed.Length > 0 || save.ClassLoadouts is not { Count: 0 }) return false;
+        var fresh = new CharacterState(save.Draft);
+        fresh.SetEquipmentSet(GearTier.Starter);
+        return save.Gear.All(g => fresh.EquippedItemIds.GetValueOrDefault(g.Key) == g.Value);
+    }
+
+    /// <summary>Keeps a character as their game sent it. Returns what is wrong with it, or null.</summary>
+    internal string? Keep(Account account, string id, string text)
+    {
+        CharacterSave save;
+        try
+        {
+            save = CharacterSave.Parse(text, id);
+            if (WhyNotCharacter(account, id, save.Draft.Name) is { } problem) return problem;
+            if (save.World != Settings.World) return "It was made on another server.";
+            if (!account.Characters.Contains(id))
+            {
+                CharacterCreationRules.ValidateOrThrow(save.Draft);
+                if (!IsNew(save)) return "A character has to begin on this server.";
+            }
+        }
+        catch (Exception ex) when (ex is JsonException or InvalidDataException or ArgumentException or InvalidOperationException)
+        {
+            return "The server cannot read this character: " + ex.Message;
+        }
+        WorldSave.Store(CharacterFolder, id, text);
+        _characters[id] = save;
+        if (account.Characters.Contains(id)) return null;
+        account.Characters.Add(id);
+        PutAccounts();
+        return null;
+    }
+}

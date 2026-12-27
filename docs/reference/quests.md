@@ -23,7 +23,7 @@ EverQuest's quests through Planes of Power run from their original server script
 - **New characters** carry their guild note. The journal and the tracker name the guild master who takes it and the zone, because a city can have several of one class: in North Freeport, Valeron Dushire takes the paladin note of Mithaniel Marr and Gygus Remnara the one of Erollisi Marr. Another guild master gives it back and the game says whose it is. Characters made before this existed do not get a note, and one whose note was for another city's guild gets the right one when the game loads.
 - **Creatures that say nothing** when greeted still offer "Give" when you carry what they want. Trades that earn only words, faction or a spell are offered and completed like the others.
 - **Rewards** give items, money, experience and faction. One reward gives at most a quarter of a level, as in EverQuest, unless the script gives a percentage.
-- **Binding** through a script changes where Gate leads. It is saved.
+- **Binding** through a script changes where Gate and death lead. It is saved.
 - The hand-written dialog of a creature gives way to its script. The hand-written kill quests stay as extra responses. They are not from EverQuest.
 - The keys and platforms of the [Plane of Sky](plane-of-sky.md) and the [raid conversations](raid-bosses.md#conversations) keep their own code.
 - 248 quest givers that later expansions added to classic zones stand there now.
@@ -66,4 +66,3 @@ Six zones passed on a made-up map: Greater Faydark, Rathe Mountains, West Freepo
 - No tradeskill combines, foraging or fishing. Quests that need their products can only be finished with items from elsewhere.
 - Emotes kept in the server's database rather than in a script are missing.
 - Items on the ground all look like a small bag.
-- Dying returns you to the guild hall, not to the bind point.

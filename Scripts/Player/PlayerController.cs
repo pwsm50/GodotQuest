@@ -956,8 +956,12 @@ public partial class PlayerController : CharacterBody3D
     /// Play a one-shot state (attack, ranged, damage, death, wave, cheer, ...). Returns false when the loaded
     /// model has no clip for that state. Death also stops movement until <see cref="Revive"/>.
     /// </summary>
+    /// <summary>A swing, flinch or emote began, for others to see.</summary>
+    internal event Action<AvatarAnimState>? Gestured;
+
     public bool PlayOneShot(AvatarAnimState state, float speedScale = 1f)
     {
+        Gestured?.Invoke(state);
         if (state == AvatarAnimState.Death) _dead = true;
         if (!_clips.TryGetValue(state, out string? clip))
         {

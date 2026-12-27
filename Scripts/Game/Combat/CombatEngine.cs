@@ -26,7 +26,6 @@ public sealed partial class CombatMob
     public float Y { get; set; }
     public float Z { get; set; }
     public float Yaw { get; set; }
-    public int XpReward { get; set; }
     public int CoinReward { get; set; }
     public bool AggroPet { get; set; }
     /// <summary>Starts a fight with a player who comes close. Everything else waits to be attacked.</summary>
@@ -246,6 +245,10 @@ public sealed partial class CombatEngine
     /// <summary>Such a spell has landed on that target: points of standing, and whether to say so.</summary>
     internal event Action<int, bool>? Befriended;
     public event Action? PlayerDied;
+    /// <summary>The caster made this place their home.</summary>
+    public event Action? PlayerBound;
+    /// <summary>A resurrection was cast.</summary>
+    public event Action<AbilityDef>? CorpseRaised;
     public event Action<string>? Message;
     public event Action<CombatMob, int>? DamageDealt;
     public event Action<CombatMob?,string,int>? CombatText;
@@ -551,6 +554,9 @@ public sealed partial class CombatEngine
                 else PlayerGated?.Invoke();
                 return;
             }
+            if (ability.HasFlag("bind")) { VisualEffect?.Invoke(ability, null, false); PlayerBound?.Invoke(); return; }
+            if (ability.HasFlag("resurrect")) { VisualEffect?.Invoke(ability, null, false); CorpseRaised?.Invoke(ability); return; }
+            if (ability.HasFlag("seekcorpse")) { VisualEffect?.Invoke(ability, null, false); CorpseSought?.Invoke(); return; }
             if (ability.HasFlag("feign"))
             {
                 DoFeignDeath();
@@ -1113,7 +1119,7 @@ public sealed partial class CombatEngine
         mob.KillCredited = credited;
         mob.Casting = null;
         mob.EnrageRemaining = 0f;
-        int xp = credited ? Share(mob, mob.XpReward > 0 ? mob.XpReward : DefaultXpReward(mob.Level)) : 0;
+        int xp = credited ? Share(mob) : 0;
         mob.PlayerDamage = 0;
         mob.Effects.Clear();
         mob.Aggroed = false;
@@ -1131,17 +1137,12 @@ public sealed partial class CombatEngine
         if (!credited) return;
         if (_player.IsAlive && xp > 0)
         {
-            _player.AddExperience(xp);
-            XpGained?.Invoke(xp);
-            Message?.Invoke($"{mob.Name} dies! You gain {xp} experience.");
+            bool owing = _player.ExperienceDebt > 0;
+            long gained = _player.AddExperience(xp);
+            XpGained?.Invoke(gained);
+            Message?.Invoke($"{mob.Name} dies! You gain {gained} experience{(owing ? ", less for your debt" : "")}.");
             SyncLearnedAbilities();
         }
-    }
-
-    public static int DefaultXpReward(int mobLevel)
-    {
-        int level = Math.Max(1, mobLevel);
-        return Math.Max(1, level * level * 5 + level * 10);
     }
 
     /// <summary>Grants any missing auto-learned class abilities for the current level (capped at 20).</summary>

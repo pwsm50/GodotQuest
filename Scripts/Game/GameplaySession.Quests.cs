@@ -700,8 +700,7 @@ public partial class GameplaySession
         private void Learn(long xp)
         {
             if (xp <= 0) return;
-            Player.AddExperience(xp);
-            _game.Say(ChatKind.Quest, $"You gain {xp:N0} experience.");
+            _game.Say(ChatKind.Quest, $"You gain {Player.AddExperience(xp):N0} experience.");
         }
         public override void HurtPlayer(int damage) { if (damage > 0 && Player.IsAlive) Player.SetHp(Math.Max(1, Player.Hp - damage)); }
         public override void SetPlayerHp(int hp) { if (Player.IsAlive) Player.SetHp(Math.Clamp(hp, 1, Player.MaxHp)); }

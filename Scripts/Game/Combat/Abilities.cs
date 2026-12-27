@@ -92,6 +92,8 @@ public sealed class AbilityDef
     public string Description { get; init; } = "";
     /// <summary>Where a travel spell leads. Gate has none, since it leads home.</summary>
     public SpellDestination? Destination { get; init; }
+    /// <summary>How much of a death's debt a resurrection takes away.</summary>
+    public int RestoresPercent { get; init; }
     /// <summary>EverQuest's own spell behind this ability. The numbers above then only sum it up, and it decides what happens.</summary>
     internal MobSpell? Spell { get; init; }
     private readonly System.Collections.Concurrent.ConcurrentDictionary<int, ActiveEffect> _lasting = new();
@@ -164,6 +166,7 @@ public static class AbilityDatabase
         BuildMagician();
         BuildEnchanter();
         BuildTravel();
+        BuildLifeAndDeath();
         BuildClassSpells();
         foreach (AbilityDef ability in _all) _byId[ability.Id] = ability;
     }
@@ -256,6 +259,24 @@ public static class AbilityDatabase
                 Description = spell.At == null ? "Takes you to your home." : $"Takes you to {ZoneExits.NameOf(spell.At.To)}.",
             });
         }
+    }
+
+    /// <summary>Bind Affinity, Locate Corpse and the resurrections. Sources: docs/reference/experience-and-death.md.</summary>
+    private static void BuildLifeAndDeath()
+    {
+        void Alteration(string cls, string name, int level, float mana, float recast, string flag, string description, int restores = 0, float cast = 6f) => Add(new AbilityDef
+        {
+            Id = cls.ToLowerInvariant() + "_" + name.ToLowerInvariant().Replace(' ', '_'), Name = name, ClassName = cls, Level = level, Kind = AbilityKind.Spell,
+            TargetType = AbilityTarget.Self, ManaCost = mana, CastTimeSeconds = cast, RecastSeconds = recast, School = MagicSchool.Alteration,
+            SkillId = nameof(MagicSchool.Alteration), Flags = [flag], RestoresPercent = restores, Description = description,
+        });
+        foreach (string cls in new[] { "CLERIC", "DRUID", "SHAMAN", "NECROMANCER", "WIZARD", "MAGICIAN", "ENCHANTER" })
+            Alteration(cls, "Bind Affinity", cls is "CLERIC" or "DRUID" or "SHAMAN" ? 14 : 12, 100, 12, "bind", "Makes this place your home. Gate and death bring you here.");
+        foreach (var (cls, level) in new[] { ("NECROMANCER", 1), ("SHADOWKNIGHT", 9) })
+            Alteration(cls, "Locate Corpse", level, 5, 3, "seekcorpse", "Tells where your corpse lies.", cast: 1.5f);
+        Alteration("CLERIC", "Revive", 29, 300, 20, "resurrect", "Calls the dead back to their corpse. Their debt stays.");
+        Alteration("CLERIC", "Resuscitate", 39, 500, 20, "resurrect", "Calls the dead back to their corpse and takes away half the debt of that death.", 50);
+        Alteration("CLERIC", "Resurrection", 49, 700, 20, "resurrect", "Calls the dead back to their corpse and takes away 90% of the debt of that death.", 90);
     }
 
     /// <summary>EverQuest's own spells, wherever a class has nothing of that name yet.</summary>

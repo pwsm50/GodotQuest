@@ -16,22 +16,52 @@ internal sealed class ClassicSounds
     private readonly Dictionary<string, Entry> _entries = new(StringComparer.OrdinalIgnoreCase);
     private readonly Dictionary<string, AudioStreamWav?> _loaded = new(StringComparer.OrdinalIgnoreCase);
 
+    private static Task<ClassicSounds>? _shared;
+    private static string? _root;
+
+    /// <summary>Starts reading the installation's sounds on another thread.</summary>
+    internal static void Open(string assetsRoot)
+    {
+        if (_shared != null && _root == assetsRoot) return;
+        _root = assetsRoot;
+        _shared = EngineWork.Run(() => new ClassicSounds(assetsRoot));
+    }
+
+    /// <summary>The sounds everything plays from, or null until they are read.</summary>
+    internal static ClassicSounds? Shared => _shared is { IsCompletedSuccessfully: true } ? _shared.Result : null;
+
     internal int Count => _entries.Count;
     internal bool Has(string name) => _entries.ContainsKey(name);
 
     internal ClassicSounds(string assetsRoot)
     {
+        var folders = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        void Include(string? path)
+        {
+            if (!Directory.Exists(path) || !folders.Add(path)) return;
+            try
+            {
+                foreach (string archive in Directory.GetFiles(path, "snd*.pfs").Order(StringComparer.OrdinalIgnoreCase))
+                {
+                    try { Index(archive); }
+                    catch (Exception ex) when (ex is IOException or InvalidDataException or UnauthorizedAccessException or InvalidOperationException)
+                    { GD.PushWarning($"Skipping {Path.GetFileName(archive)}: {ex.Message}"); }
+                }
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { GD.PushWarning(ex.Message); }
+        }
+        Include(@"C:\TAKPv22");
         try
         {
             using var manifest = JsonDocument.Parse(File.ReadAllBytes(Path.Combine(assetsRoot, "manifest.json")));
             string? source = manifest.RootElement.GetProperty("source").GetString();
-            if (!Directory.Exists(source)) return;
-            foreach (string archive in Directory.GetFiles(source, "snd*.pfs")) Index(archive);
+            Include(source);
         }
         catch (Exception ex) when (ex is IOException or JsonException or KeyNotFoundException or InvalidDataException or UnauthorizedAccessException or InvalidOperationException)
         {
-            GD.PushWarning("EverQuest: no classic sounds: " + ex.Message);
+            GD.PushWarning("Sound manifest: " + ex.Message);
         }
+        Include(@"C:\Users\Public\Daybreak Game Company\Installed Games\EverQuest Legends");
     }
 
     private void Index(string archive)

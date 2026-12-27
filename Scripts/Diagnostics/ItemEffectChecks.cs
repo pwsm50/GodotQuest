@@ -86,6 +86,7 @@ internal static class ItemEffectChecks
             int seen = 0;
             engine.PlayerTeleported += _ => seen++;
             engine.PlayerGated += () => seen++;
+            engine.CorpseSought += () => seen++;
             engine.PlayerShadowStepped += () => seen++;
             engine.ItemSummoned += _ => seen++;
             engine.Befriended += (_, _) => seen++;

@@ -1,0 +1,226 @@
+using CampCheck.Game.Characters;
+using CampCheck.Game.Content;
+using CampCheck.Game.Items;
+using CampCheck.Net;
+using CampCheck.UI;
+using CampCheck.World;
+using Godot;
+
+namespace CampCheck;
+
+// Other people in the same zone. The server says who they are and where; this draws them and tells it about the player.
+// docs/reference/online.md.
+public partial class GameplaySession
+{
+    /// <summary>Movement is shown this much late, so that there is always a next position to walk towards.</summary>
+    private const double PeerDelay = .2;
+    private const double SendSeconds = .1;
+    private const float PeerJumpMeters = 15f;
+    internal const string PeerPrefix = "player_";
+
+    private sealed class Peer(PlayerLook look, SpawnedNpc actor)
+    {
+        internal PlayerLook Look = look;
+        internal SpawnedNpc Actor = actor;
+        internal readonly List<PlayerMove> Path = [];
+        /// <summary>This computer's clock minus theirs, by the quickest message so far.</summary>
+        internal double Ahead = double.MaxValue;
+        internal uint Newest => Path.Count > 0 ? Path[^1].Time : 0;
+    }
+
+    private readonly Dictionary<ushort, Peer> _peers = new();
+    private double _sendIn, _sinceMove;
+    private PlayerMove _sent;
+    private PlayerLook? _sentLook;
+
+    /// <summary>The server the player is on, or null in single player.</summary>
+    internal OnlineClient? Online { get; private set; }
+    internal IEnumerable<SpawnedNpc> OtherPlayers => _peers.Values.Select(p => p.Actor);
+
+    /// <summary>Listens to the server from here on. The app then tells the server that the player is here.</summary>
+    internal void GoOnline(OnlineClient net)
+    {
+        Online = net;
+        net.Appeared += ShowPeer;
+        net.Gone += RemovePeer;
+        net.Moved += MovePeer;
+        net.Gestured += PeerGesture;
+        net.Heard += Hear;
+        net.Listed += ListPlayers;
+        net.SaveRefused += WarnUnsaved;
+        if (_world.Player != null) _world.Player.Gestured += SendGesture;
+        TreeExiting += GoOffline;
+    }
+
+    private void GoOffline()
+    {
+        if (Online is not { } net) return;
+        Online = null;
+        net.Appeared -= ShowPeer;
+        net.Gone -= RemovePeer;
+        net.Moved -= MovePeer;
+        net.Gestured -= PeerGesture;
+        net.Heard -= Hear;
+        net.Listed -= ListPlayers;
+        net.SaveRefused -= WarnUnsaved;
+        if (_world.Player != null && IsInstanceValid(_world.Player)) _world.Player.Gestured -= SendGesture;
+    }
+
+    private static uint Clock => (uint)Time.GetTicksMsec();
+    private void SendGesture(AvatarAnimState state) => Online?.Gesture((byte)state);
+    private void WarnUnsaved(string why) => Say(ChatKind.System, "The server did not save your character. " + why);
+
+    internal PlayerLook LookNow() => new(Character.Name, (byte)Character.Draft.Race, (byte)Character.Draft.Class, (byte)Character.Draft.Gender,
+        (byte)Character.Draft.FaceIndex, (byte)Character.Level, (sbyte)(Character.GetEquippedItem(EquipSlot.Chest)?.ArmorVisual?.OlderLook is int look and <= 3 ? look : 0));
+
+    internal PlayerMove MoveNow()
+    {
+        var player = _world.Player!;
+        var at = player.GlobalPosition;
+        var state = player.IsDead ? AvatarAnimState.Death : player.IsSitting ? AvatarAnimState.Sit : player.InOneShot ? AvatarAnimState.Idle : player.CurrentState;
+        return new PlayerMove(Clock, at.X, at.Y, at.Z, player.FacingYaw, (byte)state, (byte)Math.Clamp(100 * Character.Hp / Math.Max(1, Character.MaxHp), Character.IsAlive ? 1 : 0, 100));
+    }
+
+    private void TickOnline(float dt)
+    {
+        if (Online is not { } net || _world.Player == null) return;
+        foreach (var peer in _peers.Values) Follow(peer);
+        _sendIn -= dt;
+        _sinceMove += dt;
+        if (_sendIn > 0) return;
+        _sendIn = SendSeconds;
+        var now = MoveNow();
+        // Someone who stands still is only heard from once a second.
+        if (now with { Time = _sent.Time } != _sent || _sinceMove >= 1)
+        {
+            net.Move(_sent = now);
+            _sinceMove = 0;
+        }
+        var look = LookNow();
+        if (_sentLook != null && look != _sentLook) net.Look(look);
+        _sentLook = look;
+    }
+
+    // ------------------------------------------------------------------------------------------------ the others
+
+    private void ShowPeer(ushort id, PlayerLook look, PlayerMove move)
+    {
+        if (!Enum.IsDefined((RaceId)look.Race) || !Enum.IsDefined((GenderId)look.Gender) || !Enum.IsDefined((ClassId)look.Class)) return;
+        _peers.TryGetValue(id, out var old);
+        // A new level needs a new label only, but new clothes need a new body. Both are rare.
+        bool targeted = old != null && Target == old.Actor;
+        var race = ClassicCharacterData.GetRace((RaceId)look.Race);
+        var actor = new SpawnedNpc
+        {
+            Def = new NpcDef
+            {
+                Id = PeerPrefix + id, Name = look.Name, Kind = NpcKind.Npc, ModelCode = race.ModelCode((GenderId)look.Gender),
+                HeightFeet = ClassicHeights.GetHeightFeet((RaceId)look.Race), Level = look.Level, MaxHp = 100, Outfit = look.Outfit,
+            },
+            CurrentHp = move.Health,
+        };
+        if (old != null)
+        {
+            Actors.RemoveTestPlayer(old.Actor.Id);
+            (old.Look, old.Actor) = (look, actor);
+        }
+        else _peers[id] = old = new Peer(look, actor);
+        Pose(actor, move);
+        if (old.Path.Count == 0) AddMove(old, move);
+        Actors.SpawnActor(actor);
+        if (targeted) SelectTarget(actor);
+    }
+
+    private void RemovePeer(ushort id)
+    {
+        if (!_peers.Remove(id, out var peer)) return;
+        if (Target == peer.Actor) SelectTarget(null);
+        Actors.RemoveTestPlayer(peer.Actor.Id);
+    }
+
+    private void MovePeer(ushort id, PlayerMove move)
+    {
+        if (_peers.TryGetValue(id, out var peer)) AddMove(peer, move);
+    }
+
+    private static void AddMove(Peer peer, PlayerMove move)
+    {
+        if (peer.Path.Count > 0 && move.Time <= peer.Newest) return; // It was overtaken on the way.
+        double ahead = Clock - (double)move.Time;
+        // The clocks of two computers drift apart, so an old best is slowly given up.
+        peer.Ahead = peer.Ahead == double.MaxValue ? ahead : Math.Min(ahead, peer.Ahead + .5);
+        peer.Path.Add(move);
+        if (peer.Path.Count > 30) peer.Path.RemoveAt(0);
+    }
+
+    /// <summary>Puts them where they were a moment ago, between the two positions around that time.</summary>
+    private void Follow(Peer peer)
+    {
+        double then = Clock - peer.Ahead - PeerDelay * 1000;
+        while (peer.Path.Count > 1 && peer.Path[1].Time <= then) peer.Path.RemoveAt(0);
+        if (peer.Path.Count == 0) return;
+        var past = peer.Path[0];
+        if (peer.Path.Count == 1 || then <= past.Time) { Pose(peer.Actor, past); return; }
+        var to = peer.Path[1];
+        Vector3 a = new(past.X, past.Y, past.Z), b = new(to.X, to.Y, to.Z);
+        // After standing still the last position is old. They set off about when the next one was sent.
+        double start = Math.Max(past.Time, to.Time - SendSeconds * 2000);
+        float part = a.DistanceTo(b) > PeerJumpMeters ? 0f : (float)Math.Clamp((then - start) / Math.Max(1, to.Time - start), 0, 1);
+        var at = a.Lerp(b, part);
+        Pose(peer.Actor, past with { X = at.X, Y = at.Y, Z = at.Z, Yaw = Mathf.LerpAngle(past.Yaw, to.Yaw, part) });
+    }
+
+    private void Pose(SpawnedNpc actor, PlayerMove move)
+    {
+        Place(actor, new Vector3(move.X, move.Y, move.Z));
+        actor.Yaw = move.Yaw;
+        actor.CurrentHp = move.Health;
+        var state = (AvatarAnimState)move.State;
+        actor.Swimming = state == AvatarAnimState.Swim;
+        actor.Pose = state is AvatarAnimState.Sit or AvatarAnimState.Crouch or AvatarAnimState.Death or AvatarAnimState.Cast or AvatarAnimState.Jump or AvatarAnimState.Fall
+            or AvatarAnimState.InstrumentPercussion or AvatarAnimState.InstrumentStrings or AvatarAnimState.InstrumentBrass ? state : null;
+    }
+
+    private void PeerGesture(ushort id, byte state)
+    {
+        if (Enum.IsDefined((AvatarAnimState)state) && _peers.TryGetValue(id, out var peer)) Actors.PlayOneShot(peer.Actor.Id, (AvatarAnimState)state);
+    }
+
+    // ------------------------------------------------------------------------------------------------ talk
+
+    private static string Spoken(ChatKind kind, string name, string text) => kind switch
+    {
+        ChatKind.Emote => $"{name} {text}",
+        ChatKind.Shout => $"{name} shouts, “{text}”",
+        ChatKind.Ooc => $"{name} says out of character, “{text}”",
+        ChatKind.Auction => $"{name} auctions, “{text}”",
+        ChatKind.Tell => $"{name} tells you, “{text}”",
+        _ => $"{name} says, “{text}”",
+    };
+
+    /// <summary>Sends what the player said. False for channels that stay on this computer.</summary>
+    private bool TalkOnline(ChatKind kind, string text)
+    {
+        if (kind == ChatKind.Tell)
+        {
+            string[] parts = text.Split(' ', 2);
+            if (_bots.Any(b => Addressed(text, b.Actor.Name, out _) || Addressed(text, b.State.Name, out _)) || Content.Npcs.Any(n => n.IsAlive && Addressed(text, n.Name, out _))) return false;
+            Online!.Say(kind, parts[0], parts[1]);
+            Say(kind, $"You tell {parts[0]}, “{parts[1]}”");
+            return true;
+        }
+        if (kind is not (ChatKind.Say or ChatKind.Emote or ChatKind.Shout or ChatKind.Ooc or ChatKind.Auction)) return false;
+        Online!.Say(kind, "", text);
+        Say(kind, Spoken(kind, Character.Name, text));
+        return true;
+    }
+
+    private void Hear(ChatKind kind, string from, string text) => Say(kind, kind == ChatKind.System ? text : Spoken(kind, from, text));
+
+    private void ListPlayers(IReadOnlyList<(PlayerLook Look, string Zone)> all)
+    {
+        Say(ChatKind.System, $"{all.Count} {(all.Count == 1 ? "player" : "players")} on {Online?.Server.Name}:");
+        foreach (var (look, zone) in all.OrderBy(p => p.Look.Name))
+            Say(ChatKind.System, $"{look.Name} · {look.Level} {ClassicCharacterData.GetRace((RaceId)look.Race).Name} {ClassicCharacterData.GetClass((ClassId)look.Class).Name} · {ZoneNames.Of(zone)}");
+    }
+}

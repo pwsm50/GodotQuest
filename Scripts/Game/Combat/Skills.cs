@@ -335,7 +335,36 @@ public static class SkillDatabase
     }
 
     /// <summary>Returns the maximum skill value for a class at a level (0 when the class cannot train it yet).</summary>
+    private static readonly Lazy<Dictionary<string, Dictionary<string, int[]>>> Caps = new(LoadCaps);
+
+    private static Dictionary<string, Dictionary<string, int[]>> LoadCaps()
+    {
+        const string file = "Scripts/Game/Content/SkillCaps.json";
+        var path = file;
+        for (var dir = new DirectoryInfo(AppContext.BaseDirectory); !File.Exists(path) && dir != null; dir = dir.Parent)
+            path = Path.Combine(dir.FullName, file);
+        return System.Text.Json.JsonSerializer.Deserialize<Dictionary<string, Dictionary<string, int[]>>>(
+            File.ReadAllText(path)) ?? throw new InvalidDataException(path);
+    }
+
     public static int GetCap(string className, int level, string skillId)
+    {
+        if (Get(skillId) is not { } skill) return 0;
+        // Track is owned by the tracking work. Defense directly contributes to player AC.
+        if (skill.Id is Track or Defense) return SetupCap(className, level, skill.Id);
+        var cls = AbilityDatabase.NormalizeClass(className);
+        if (!Caps.Value.TryGetValue(cls, out var table) || !table.TryGetValue(skill.Id, out var levels)) return 0;
+        return levels[Math.Clamp(level, 1, ClassicLeveling.MaxLevel)];
+    }
+
+    private static int InitialCap(CharacterState ch, string id)
+    {
+        int cap = GetCap(ch, id);
+        return ch.Level == 1 && cap > 0 ? SetupCap(ch.Class.ToString(), ch.Level, id) : cap;
+    }
+
+    // Preserve level-one setup values for available skills.
+    private static int SetupCap(string className, int level, string skillId)
     {
         string cls = AbilityDatabase.NormalizeClass(className);
         level = Math.Clamp(level, 1, ClassicLeveling.MaxLevel);
@@ -457,7 +486,7 @@ public static class SkillDatabase
     {
         foreach (SkillDef def in _all)
         {
-            int cap = GetCap(ch, def.Id);
+            int cap = InitialCap(ch, def.Id);
             if (cap > 0) ch.SetSkill(def.Id, cap);
         }
     }
@@ -467,7 +496,7 @@ public static class SkillDatabase
     {
         foreach (SkillDef def in _all)
         {
-            int cap = GetCap(ch, def.Id);
+            int cap = InitialCap(ch, def.Id);
             if (cap > 0 && ch.GetSkill(def.Id) == 0) ch.SetSkill(def.Id, cap);
         }
     }

@@ -207,11 +207,13 @@ public sealed partial class CombatEngine
     private void FinishKill(CombatMob mob, CombatEngine killer)
         => HandleMobDeath(mob, killer._player.Name, credited: mob.LocalDamage > 0 || IsAlly?.Invoke(killer) == true);
 
-    private int Share(CombatMob mob, int xp)
+    /// <summary>How much this zone teaches. See <see cref="Experience.ZoneModifier"/>.</summary>
+    internal int ZoneModifier { get; set; } = Experience.UsualZone;
+
+    private int Share(CombatMob mob)
     {
-        int among = Math.Max(1, Sharers?.Invoke() ?? 1);
         // Whoever stays behind learns nothing from what the others do.
         if (mob.LocalDamage <= 0 && DistanceToPlayer(mob) > KillShareMeters) return 0;
-        return Math.Max(1, xp / among);
+        return Experience.ForKill(_player, mob.Level, ZoneModifier, Sharers?.Invoke() ?? 1);
     }
 }

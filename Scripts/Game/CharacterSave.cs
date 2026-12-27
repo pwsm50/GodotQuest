@@ -60,6 +60,8 @@ public sealed class CharacterSave
 
     public int Version { get; set; } = 1;
     public string Id { get; set; } = Guid.NewGuid().ToString("N");
+    /// <summary>The id of the server that made this character, the only one it can ever play on. Empty for the private world of this computer.</summary>
+    public string World { get; set; } = "";
     public CharacterDraft Draft { get; set; } = new();
     public string Zone { get; set; } = "";
     public bool DebugEnabled { get; set; }
@@ -73,6 +75,8 @@ public sealed class CharacterSave
     public float[] Location { get; set; } = [];
     public int Level { get; set; }
     public long Xp { get; set; }
+    /// <summary>Progress still earned at half the rate after deaths. Missing in older saves.</summary>
+    public long? XpDebt { get; set; }
     public int Hp { get; set; }
     public int Mana { get; set; }
     public int Endurance { get; set; }
@@ -89,6 +93,8 @@ public sealed class CharacterSave
     public string[] Bag { get; set; } = [];
     public Inventory? Pack {get;set;}
     public Dictionary<string,List<Remains>> ZoneLoot {get;set;}=new();
+    /// <summary>The character's corpses in every zone. Missing in older saves.</summary>
+    public List<PlayerCorpse>? Corpses {get;set;}
     public Dictionary<string,LootRule> LootRules {get;set;}=new();
     public HotbarSave[] Hotbars {get;set;}=[];
     public string[] Melody {get;set;}=[];
@@ -124,6 +130,7 @@ public sealed class CharacterSave
         if (!c.IsAlive) Location = [];
         Level = c.Level;
         Xp = c.Experience;
+        XpDebt = c.ExperienceDebt;
         Hp = c.Hp;
         Mana = c.Mana;
         Endurance = c.Endurance;
@@ -136,6 +143,7 @@ public sealed class CharacterSave
         Bag = Pack.AllIds().ToArray();
         ZoneLoot[Zone] = game.Loot.Pending;
         LootRules = game.Loot.Rules;
+        Corpses = game.Graves.All;
         Gear = new(c.EquippedItemIds);
         GearCounts = new(c.EquippedCounts);
         GearUsed = new(c.SpentCharges);
@@ -174,6 +182,7 @@ public sealed class CharacterSave
         g.Combat.AddCoins(Copper);
         yield return "quests";
         g.Loot.Restore(ZoneLoot.GetValueOrDefault(world.ZoneCode)??[],LootRules);
+        g.Graves.Restore(Corpses);
         yield return "corpses";
         g.Combat.RestoreCompanionAndCooldowns(Pet,Cooldowns);
         g.Content.Quests.Restore(g.Content.Zone, this);
@@ -222,6 +231,20 @@ public sealed class CharacterSave
         return () => WorldSave.Store(folder, Id, text);
     }
 
+    /// <summary>Reads one character and checks that nothing the game relies on is missing.</summary>
+    internal static CharacterSave Parse(string text, string id)
+    {
+        var save = JsonSerializer.Deserialize<CharacterSave>(text);
+        if (save == null || save.Version != 1 || !Guid.TryParseExact(save.Id, "N", out _)
+            || save.Id != id || save.Level is < 1 or > 50
+            || save.World == null || save.Draft == null || string.IsNullOrWhiteSpace(save.Draft.Name)
+            || save.Bag == null || save.Gear == null || save.Skills == null || save.Abilities == null
+            || save.Gems == null || save.Quests == null || save.Completed == null || save.Location == null
+            || save.Cooldowns == null || save.Effects == null || save.Effects.Any(e=>e==null))
+            throw new InvalidDataException("Invalid character record");
+        return save;
+    }
+
     public static List<CharacterSave> Read(string folder)
     {
         var saves = new List<CharacterSave>();
@@ -233,14 +256,7 @@ public sealed class CharacterSave
                 if (!File.Exists(candidate)) continue;
                 try
                 {
-                    var save = JsonSerializer.Deserialize<CharacterSave>(File.ReadAllText(candidate));
-                    if (save == null || save.Version != 1 || !Guid.TryParseExact(save.Id, "N", out _)
-                        || save.Id != Path.GetFileNameWithoutExtension(path) || save.Level is < 1 or > 50
-                        || save.Draft == null || string.IsNullOrWhiteSpace(save.Draft.Name)
-                        || save.Bag == null || save.Gear == null || save.Skills == null || save.Abilities == null
-                        || save.Gems == null || save.Quests == null || save.Completed == null || save.Location == null
-                        || save.Cooldowns == null || save.Effects == null || save.Effects.Any(e=>e==null))
-                        throw new InvalidDataException("Invalid character record");
+                    var save = Parse(File.ReadAllText(candidate), Path.GetFileNameWithoutExtension(path));
                     saves.Add(save);
                     break;
                 }

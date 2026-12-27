@@ -341,6 +341,7 @@ public sealed class CharacterState
     {
         _level = save.Level;
         _experience = Math.Max(0, save.Xp);
+        ExperienceDebt = Math.Max(0, save.XpDebt ?? 0);
         Inventory=save.Pack??new();
         if(save.Pack==null) foreach(var id in save.Bag) Inventory.Grant(id);
         _equipped.Clear();
@@ -562,6 +563,43 @@ public sealed class CharacterState
         _equipped.Remove(slot);
         _equippedCounts.Remove(slot);
         _equippedUsed.Remove(slot);
+    }
+
+    /// <summary>Everything worn and carried goes from the character to their corpse.</summary>
+    internal void LeaveBelongings(PlayerCorpse corpse)
+    {
+        foreach (var (slot, id) in _equipped)
+            corpse.Gear[slot] = new InventoryItem { Id = id, Count = EquippedCount(slot), Used = EquippedUsed(slot) };
+        corpse.Pack = Inventory;
+        Inventory = new();
+        foreach (EquipSlot slot in corpse.Gear.Keys) TakeOff(slot);
+        GearChanged();
+    }
+
+    /// <summary>Takes back what fits: bags with everything in them, gear on the body or else into the bags. The rest stays on the corpse.</summary>
+    internal void TakeBelongings(PlayerCorpse corpse)
+    {
+        InventoryItem?[] theirs = corpse.Pack.Root.Slots, mine = Inventory.Root.Slots;
+        for (int i = 0; i < theirs.Length; i++)
+        {
+            if (theirs[i] is not { } item) continue;
+            int free = i < mine.Length && mine[i] == null ? i : Array.IndexOf(mine, null);
+            if (free >= 0) mine[free] = item;
+            else if (item.Contents().Any() || (item.Count = Inventory.Store(item.Id, item.Count, item.Used)) > 0) continue;
+            theirs[i] = null;
+        }
+        foreach (EquipSlot slot in corpse.Gear.Keys.ToArray())
+        {
+            InventoryItem item = corpse.Gear[slot];
+            if (ItemDatabase.Get(item.Id) is { } def && !_equipped.ContainsKey(slot) && CannotEquip(def, slot) == null) Wear(def, slot, item.Count, item.Used);
+            else if ((item.Count = Inventory.Store(item.Id, item.Count, item.Used)) > 0) continue;
+            corpse.Gear.Remove(slot);
+        }
+        // These had no slot before either.
+        Inventory.Overflow.AddRange(corpse.Pack.Overflow);
+        corpse.Pack.Overflow.Clear();
+        Inventory.Recover();
+        GearChanged();
     }
 
     private void GearChanged()
@@ -858,10 +896,41 @@ public sealed class CharacterState
 
     // ----------------------------------------------------------------- leveling
 
-    /// <summary>Adds XP and levels up as needed (classic curve, multiple levels in one call supported).</summary>
-    public void AddExperience(long amount)
+    /// <summary>How much of the progress still ahead is earned at half the rate, because of past deaths.</summary>
+    public long ExperienceDebt { get; private set; }
+
+    private const decimal DebtPerDeath = .1m;
+    private const int MostDeathsOwed = 10;
+
+    /// <summary>A death costs no experience. Instead the next tenth of a level is earned at half the rate. Several deaths add up, to one level at most.</summary>
+    /// <returns>What this death added.</returns>
+    internal long OweForDeath()
     {
-        if (amount <= 0 || _level >= MaxLevel) return;
+        if (_level >= MaxLevel) return 0;
+        long each = (long)(ExperienceSpanForLevel * DebtPerDeath), before = ExperienceDebt;
+        ExperienceDebt = Math.Max(before, Math.Min(before + each, each * MostDeathsOwed));
+        NotifyChanged();
+        return ExperienceDebt - before;
+    }
+
+    /// <summary>A resurrection takes back part of what a death added.</summary>
+    internal void ForgiveDebt(long amount)
+    {
+        ExperienceDebt = Math.Max(0, ExperienceDebt - Math.Max(0, amount));
+        NotifyChanged();
+    }
+
+    /// <summary>Adds XP and levels up as needed (classic curve, multiple levels in one call supported).</summary>
+    /// <returns>What counted. Half of what is learned is lost until the debt is worked off.</returns>
+    public long AddExperience(long amount)
+    {
+        if (amount <= 0 || _level >= MaxLevel) return 0;
+        if (ExperienceDebt > 0)
+        {
+            long halved = Math.Min(Math.Max(1, amount / 2), ExperienceDebt);
+            ExperienceDebt -= halved;
+            amount = halved + Math.Max(0, amount - halved * 2);
+        }
         int oldLevel = _level;
         int oldMaxHp = _maxHp;
         int oldMaxMana = _maxMana;
@@ -890,6 +959,7 @@ public sealed class CharacterState
         {
             NotifyChanged();
         }
+        return amount;
     }
 
     /// <summary>Debug/setup helper. Sets the level, places XP at the start of that level, and restores resources.</summary>

@@ -235,6 +235,8 @@ internal partial class ChatUI : CanvasLayer
     }
     internal void ClearView() { _active.Cleared=_seq; _active.Feed.Clear(); }
 
+    internal IEnumerable<string> Texts => _lines.Select(l => l.Text);
+
     internal void Write(ChatKind kind,string text,DateTimeOffset time)
     {
         var line=new Line(++_seq,time,kind,text);

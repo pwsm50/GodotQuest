@@ -12,7 +12,7 @@ internal partial class ChatUI
         "help ? kill give bot summonmob summongroup summonraid invite kick leave groupcreate raidcreate raidinvite raidkick groupleader raiddisband raidloot raid rs loot lootrules macros macro stopmacro moblog logmob moblogclear clearmoblog logs log " +
         "say s em me emote sh shout ooc auc auction g gsay group gu guildsay t tell hail h " +
         "newchat renamechat clear tar target con consider faction factions assist ass attack autoattack cast doability melody stopsong " +
-        "sit stand duck book inventory map journal loc location who w time random ran roll camp " +
+        "sit stand duck book inventory map journal loc location who w time weather random ran roll camp " +
         "1 2 3 4 5 6 7 8 9 10 11 12").Split(' ').Select(c=>"/"+c).ToArray();
     // Commands that take a name out of a long list.
     private static readonly (string Command,Func<INameSearch> List)[] Named=[("/give ",()=>ItemSearch.Catalog),("/summonmob ",()=>MobCatalog.Catalog)];
@@ -66,6 +66,8 @@ internal partial class ChatUI
         _ when Lookup(cmd) is var (_,list,name)=>list.HintFor(name),
         "/give"=>"debug · item name [count]",
         "/summonmob"=>"debug · any creature by name [count]",
+        "/time"=>"the hour in Norrath · debug: 9 pm sets it",
+        "/weather"=>"the weather here · debug: rain / snow / clear / auto [1-3]",
         "/macro"=>"name · run saved macro",
         "/macros"=>"open editor",
         "/stopmacro"=>"cancel sequence",
@@ -84,6 +86,8 @@ internal partial class ChatUI
         "/newchat"=>"[window name]",
         "/random" or "/roll"=>"[min] [max]",
         "/camp"=>"return to roster",
+        "/corpse"=>"find or drag your corpse",
+        "/release"=>"do not wait for a resurrection",
         _ when char.IsDigit(cmd[1])=>"first hotbar slot",
         _=>""
     };

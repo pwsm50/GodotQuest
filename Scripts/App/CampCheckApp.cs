@@ -37,7 +37,7 @@ public abstract partial class CampCheckApp : Node3D
         {
             _writing.Wait();
             files();
-            return true;
+            return _online == null || _online.Flush();
         }
         catch (Exception ex)
         {
@@ -64,7 +64,7 @@ public abstract partial class CampCheckApp : Node3D
         try
         {
             _save.Capture(_session);
-            files = _save.Writer(CharacterSave.DirectoryPath);
+            files = _online != null ? _online.Writer(_save) : _save.Writer(CharacterSave.DirectoryPath);
             if (!_session.Gameplay.WorldSaveBlocked)
                 files += _session.Gameplay.CaptureWorld(_save.Id).Writer(WorldSave.DirectoryPath);
             _worldChanged = false;
@@ -114,6 +114,12 @@ public abstract partial class CampCheckApp : Node3D
         {
             GD.Print(CmdLineOptions.Usage);
             Leave(0);
+            return;
+        }
+
+        if (opts.Server)
+        {
+            Net.GameServer.Start(this, opts, Leave);
             return;
         }
 
@@ -206,6 +212,24 @@ public abstract partial class CampCheckApp : Node3D
                 catch (Exception e) { GD.Print("FACTION failed "+e); Leave(1); }
                 return;
             }
+            string death = OS.GetEnvironment("CAMP_CHECK_DEATH_ONLY");
+            if (death != "")
+            {
+                try
+                {
+                    bool passed = DeathChecks.RunRules();
+                    if (death != "1")
+                    {
+                        await StartWorldAsync(opts,false,DeathChecks.Cleric(),death,null,"Death checks");
+                        if (_session?.Gameplay is not {} deathGame) { Leave(1); return; }
+                        await ToSignal(GetTree().CreateTimer(.4),SceneTreeTimer.SignalName.Timeout);
+                        passed &= DeathChecks.RunZone(deathGame,_session);
+                    }
+                    Leave(passed ? 0 : 1);
+                }
+                catch (Exception e) { GD.Print("DEATH failed "+e); Leave(1); }
+                return;
+            }
             string quests = OS.GetEnvironment("CAMP_CHECK_QUESTS_ONLY");
             if (quests != "")
             {
@@ -276,6 +300,28 @@ public abstract partial class CampCheckApp : Node3D
                     Leave(passed ? 0 : 1);
                 }
                 catch (Exception e) { GD.Print("ITEMFX failed "+e); Leave(1); }
+                return;
+            }
+            string skies = OS.GetEnvironment("CAMP_CHECK_SKY_ONLY");
+            if (skies != "")
+            {
+                try
+                {
+                    bool passed = SkyChecks.RunRules(), shown = DisplayServer.GetName() != "headless";
+                    if (skies != "1")
+                        foreach (string code in skies.Split(','))
+                        {
+                            await StartWorldAsync(opts,false,CreateDefaultDraft(),code,null,"Sky checks");
+                            if (_session?.Gameplay is not {} skyGame) { Leave(1); return; }
+                            await ToSignal(GetTree().CreateTimer(.4),SceneTreeTimer.SignalName.Timeout);
+                            passed &= await SkyChecks.RunZone(skyGame,_session,name => shown ? CaptureAsync(name,.3) : Task.CompletedTask);
+                            _session.DisposeWorld();
+                            _session = null;
+                            await ToSignal(GetTree(),SceneTree.SignalName.ProcessFrame);
+                        }
+                    Leave(passed ? 0 : 1);
+                }
+                catch (Exception e) { GD.Print("SKY failed "+e); Leave(1); }
                 return;
             }
             string doors = OS.GetEnvironment("CAMP_CHECK_DOORS_ONLY");
@@ -435,6 +481,8 @@ public abstract partial class CampCheckApp : Node3D
                 await StartWorldAsync(opts,false,CreateDefaultDraft(),"gfaydark",null,"Test player fights");
                 if (_session?.Gameplay is not {} botGame) { Leave(1); return; }
                 await ToSignal(GetTree().CreateTimer(.4),SceneTreeTimer.SignalName.Timeout);
+                DeathChecks.StandOnGround(_session);
+                botGame.TickForTest(1,10);
                 try { Leave(BotFightChecks.Run(botGame,botPart) ? 0 : 1); }
                 catch (Exception e) { GD.Print("BOTS failed "+e); Leave(1); }
                 return;
@@ -717,6 +765,12 @@ public abstract partial class CampCheckApp : Node3D
                 foreach (string error in errors) GD.PrintErr(error);
                 GD.Print($"Combat checks: {errors.Count} failures");
                 Leave(errors.Count == 0 ? 0 : 1);
+                return;
+            }
+            if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") != "")
+            {
+                bool passed = await OnlineChecks.RunAsync(this, () => SelectCharacterAsync(opts), CaptureAsync);
+                Leave(passed ? 0 : 1);
                 return;
             }
             if (OS.GetEnvironment("CAMP_CHECK_SELECT_ONLY") != "")
@@ -1526,7 +1580,7 @@ public abstract partial class CampCheckApp : Node3D
         await ChangeZoneAsync(zone.Code, zone.Name);
     }
 
-    private async Task TravelAsync(WorldSession world, string code, SpellDestination? place)
+    internal async Task TravelAsync(WorldSession world, string code, SpellDestination? place)
     {
         if (_changingZone || _preparing || world != _session || world.Gameplay is not { } game) return;
         if (!EqAssetsIndex.Load(world.AssetsRoot).Zones.TryGetValue(code, out EqZoneRef? zone))
@@ -1632,6 +1686,7 @@ public abstract partial class CampCheckApp : Node3D
                 GD.Print($"EverQuest: no map to place the arrival in {to}; using the zone's middle.");
             if (_save != null)
             {
+                if (_online != null) _session.Gameplay!.GoOnline(_online);
                 _session.Gameplay!.BindChat(_save.Id);
                 _session.Gameplay.RestoreWorld(WorldSave.DirectoryPath, _save.Id);
             }
@@ -1639,6 +1694,7 @@ public abstract partial class CampCheckApp : Node3D
             {
                 game.DebugTools!.SetProtection(protectPlayer, protectSpawns);
             }
+            await JoinAsync();
             SaveNow();
         }
         catch (Exception ex)
@@ -1655,6 +1711,7 @@ public abstract partial class CampCheckApp : Node3D
 
     public override void _Process(double delta)
     {
+        LeaveLostServer();
         _session?.Process(delta);
         if (_save != null && !_changingZone && !Entering && (_saveTimer += delta) >= (_worldChanged ? 1 : 15))
         {

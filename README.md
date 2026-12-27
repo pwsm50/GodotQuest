@@ -12,6 +12,10 @@ Merchants sell their classic stock ([merchants](docs/reference/merchants.md)). E
 
 See [quests](docs/reference/quests.md) for how talking, turn-ins and the journal work, where the scripts come from and what is missing.
 
+See [time, weather and zone moods](docs/reference/sky-and-weather.md) for the clock, day and night, rain and snow, and the light of each zone.
+
+See [experience and death](docs/reference/experience-and-death.md) for how fast you level, what a death costs and how to get your things back.
+
 See [factions](docs/reference/factions.md) for how guards, merchants and creatures judge you.
 
 See [zone populations](docs/reference/zone-populations.md) for the spawns, timers and routes of the launch zones.
@@ -101,6 +105,7 @@ No arguments needed. `run.cmd` checks .NET 10, finds your Godot 4.8 .NET `.exe` 
 | Command | What it does |
 | --- | --- |
 | `.\play.cmd` | Get the latest `main` from GitHub, then play the game |
+| `.\server.cmd` | Get the latest `main` from GitHub, then run a server for online play. See [online play](docs/reference/online.md) |
 | `.\run.cmd` | Benchmark (the gate): 3440×1440, 500 mobs, vsync off, shadows on, 20 s sample, then summary |
 | `.\run.cmd game` | Play the game (character select or creation → world; see Controls below) |
 | `.\run.cmd visual` | Open Godot, capture the title and creation screens, load a Wood Elf Bard, capture gameplay, settings, two gear sets and a skeleton attack when present, then exit. Review the PNGs in `BenchmarkResults/visual/`. This skips character submission and does not compare images automatically. |
@@ -318,7 +323,7 @@ dotnet run --project tools/CampCheck.Converter -c Release -- --assets "$env:TEMP
 - **UI (`Scripts/UI`):** rewritten live HUD, main menu/character creation with 3D doll, character sheet with equipment doll, Escape menu with GameSettings (graphics tab + gameplay/debug tab), UI edit mode, dialog window that fits its content, with the responses under the text, quest journal, 12-slot action bar with cast bar, and spell vendor window.
 - **Zone:** each cell/tier is a static `MeshInstance3D` with visibility ranges 0–130 m, 130–360 m, 360–1800 m; sun with 2 shadow splits; `ConcavePolygonShape3D` collision.
 - **Mobs:** `MobSimulation` is a deterministic 30 Hz orbit simulation (seeded, golden-angle spiral in a 42 m field around focus, 500 mobs). The nearest `--near` (default 16) mobs within `--near-distance` (default 85 m) are individual skinned scenes with their own `Skeleton3D` + `AnimationPlayer` (engine skinning, idle clip looped). Near mobs are normalized to the same height in meters as the far LOD using the rest-pose bounds of the scene Godot actually imported. Every remaining mob is drawn by one `MultiMesh` using the far LOD mesh and `Shaders/mob_far.gdshader`, which animates bob, sway and lean from `INSTANCE_CUSTOM` phase + `TIME`. Near slots stay preallocated in the MultiMesh and are parked below the world, so no instance buffer is reallocated during play.
-- **HUD/map:** code-built Godot Controls (`UiKit`, `Hud`, `MinimapCanvas`); no theme or font assets required.
+- **HUD/map:** code-built Godot Controls (`UiKit`, `Hud`, `ZoneMapView`); no theme or font assets required.
 - **Camera:** `CameraRig` — interactive third-person follow (right-drag orbit, wheel zoom, physics ray keeps terrain/walls from blocking the view), the old free-pan fallback when no player is attached, or the fixed benchmark orbit.
 
 ```
@@ -330,7 +335,7 @@ Scripts/World/           WorldSession, ZoneCacheReader, ZoneRenderer, CameraRig,
                          MobNearTemplate, MobManager, TextureFactory, ContentWorldRenderer, Animations/
 Scripts/Game/            GameplaySession + Characters/, Items/, Combat/, Content/
 Scripts/UI/              Hud, MainMenuScreen, CharacterSheetUI, EscapeMenuUI, UiEditController,
-                         DialogOverlay, QuestJournalUI, ActionBarUI, SpellVendorUI, MinimapCanvas, …
+                         DialogOverlay, QuestJournalUI, ActionBarUI, SpellVendorUI, ZoneMapView, …
 Scripts/Benchmark/       BenchmarkRunner + BenchmarkResult
 Scripts/Diagnostics/     SelfTestRunner
 Shared/                  cache models, binary IO, asset index, map data, mob simulation

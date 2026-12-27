@@ -2,7 +2,7 @@
 uniform sampler3D noise_tex : repeat_enable, filter_linear;
 uniform sampler2D depth_tex : hint_depth_texture, repeat_disable, filter_nearest;
 uniform float brightness = 1.45;
-uniform float fog_density = 0.0009;
+global uniform float zone_haze;
 
 // Ember to white-hot in the fire's own hue, so blue, green and red fires work too.
 vec3 fire_color(vec3 hue, float heat) {

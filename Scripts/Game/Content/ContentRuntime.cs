@@ -29,6 +29,8 @@ public sealed class SpawnedNpc
     /// <summary>Fighting, chasing or walking home. Patrol movement waits until this clears.</summary>
     internal bool Busy { get; set; }
     internal bool Swimming { get; set; }
+    /// <summary>What someone does who stands still, such as sitting. Null for just standing.</summary>
+    internal World.AvatarAnimState? Pose { get; set; }
     /// <summary>Seconds until it looks around for enemies among the other creatures.</summary>
     internal float QuarrelWait { get; set; }
     internal float HomeY { get; set; }

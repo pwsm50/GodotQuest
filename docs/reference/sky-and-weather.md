@@ -1,0 +1,44 @@
+# Time, weather and zone moods
+
+## Clock
+
+`GameClock` (`Scripts/Game/Content/GameClock.cs`) is the only place to read the time. A day lasts 72 minutes, as in EverQuest. It follows the computer's clock. `Ahead` shifts it, which is how a server or debug mode sets it.
+
+- `Describe()` gives "8:45 PM", `Hour` 0 to 23, `TimeOfDay` hours with fractions.
+- Spawns that depend on the hour use the same clock.
+
+## Weather
+
+`Weather.At(zone)` computes rain or snow from the clock and the zone's name. Computers with the same clock agree without sending anything. Only `Weather.Force` and `Weather.Release` change it, and a server only has to send those.
+
+It follows the emulator: every 200 of Norrath's minutes a dry zone throws one of its four chances. Rain or snow then lasts the listed hours, and a pause as long follows. That makes some zones wet: Qeynos and Everfrost have weather over 40% of the time, Unrest half of it.
+
+## Moods
+
+`ZoneMood` holds a zone's kind, sky, fog, fixed hour, brightness and weather chances.
+
+- **Source:** `ZoneSkies.json`, from the TAKP database of 2026-11-18, a later rebuild of early EverQuest. Rebuild it with `node tools/build-skies.cjs <dump.sql>`.
+- **By hand**, in `ZoneMood.Change`: Paul asked for a red sky and night in the Plane of Fear, a darker Greater Faydark and night in Unrest. Claude added night in Mistmoore, and darker light in Lesser Faydark, Nektulos and Kithicor.
+- **Indoor zones** have no sun, sky or weather. They get a dim light in the color of their fog. Indoor cities are brighter.
+- **Estimates:** EverQuest's table of hourly light was found only as a picture, so the curve of the day (`SkyLook`) is an estimate. Fog keeps EverQuest's colors and the order of thin and thick air, but shows much farther than the original.
+
+## Drawing
+
+`ZoneSky` reads the three above and draws them. It never changes them.
+
+- The sky gradient lights the zone, so it is only redrawn when a color changes visibly. Clouds, sun, moon and stars are a separate sheet (`sky_dome.gdshader`).
+- Rain and snow are one mesh around the camera (`falling.gdshader`). `RoofMap` knows the highest solid surface everywhere, so it stays dry in houses and caves.
+- Shaders that color themselves (water, smoke, splashes) read `zone_light`, `zone_fog` and `zone_haze`, or they would glow at night.
+- The benchmark is always early afternoon and dry.
+- Rain and thunder use `rainloop`, `thunder1` and `thunder2` from the EverQuest installation, when it has them.
+
+## Try it
+
+In debug mode: `/time 9 pm`, `/weather rain 3`, `/weather snow`, `/weather clear`, `/weather auto`. Setting the hour also moves the spawns that depend on it.
+
+`CAMP_CHECK_SKY_ONLY=1` with `--self-test` checks the rules. Zone codes instead of 1, such as `unrest,gfaydark`, also take pictures. `CAMP_CHECK_SKY_HOURS=13,0` picks the hours.
+
+## Missing
+
+- Torches, lanterns and other lights do not light their surroundings, and races do not see differently in the dark.
+- Wind and other ambient sounds.

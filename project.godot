@@ -31,6 +31,22 @@ window/vsync/vsync_mode=0
 
 project/assembly_name="CampCheckGodot"
 
+[shader_globals]
+
+; Set by Scripts/World/ZoneSky.cs, for shaders that color themselves: the brightness of the hour, the fog and its density.
+zone_light={
+"type": "vec3",
+"value": Vector3(1, 1, 1)
+}
+zone_fog={
+"type": "vec3",
+"value": Vector3(0.33, 0.43, 0.55)
+}
+zone_haze={
+"type": "float",
+"value": 0.0009
+}
+
 [rendering]
 
 renderer/rendering_method="forward_plus"
