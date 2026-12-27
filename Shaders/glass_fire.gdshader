@@ -5,7 +5,6 @@ render_mode unshaded, blend_premul_alpha, cull_back, depth_draw_never, shadows_d
 uniform sampler3D noise_tex : repeat_enable, filter_linear;
 uniform vec3 glass : source_color = vec3(0.10, 0.13, 0.85);
 uniform vec3 flame : source_color = vec3(0.22, 0.30, 1.0);
-uniform float painted_top = 0.66; // how far up the painting the wall reaches
 uniform float rise = 3.2; // meters a second
 
 varying vec3 world;
@@ -17,13 +16,14 @@ void vertex() {
 }
 
 void fragment() {
-	float h = clamp(-UV.y / painted_top, 0.0, 1.0);
+	float h = clamp(UV.y, 0.0, 1.0);
+	float way = TIME * rise * UV.x; // down, for a column that hangs
 	// Noise through space instead of over the wall, so the ring has no seam.
-	vec3 slow = vec3(world.x, world.y * 0.35 - TIME * rise * 0.35, world.z);
+	vec3 slow = vec3(world.x, world.y * 0.35 - way * 0.35, world.z);
 	float sway = texture(noise_tex, slow * 0.022).r - 0.5;
-	vec3 climb = vec3(world.x + sway * 5.0, world.y * 0.28 - TIME * rise * 0.6, world.z + sway * 5.0);
+	vec3 climb = vec3(world.x + sway * 5.0, world.y * 0.28 - way * 0.6, world.z + sway * 5.0);
 	float tongue = texture(noise_tex, climb * 0.05).r;
-	float lick = texture(noise_tex, vec3(world.x + sway * 3.0, world.y * 0.4 - TIME * rise * 1.1, world.z) * 0.14).r;
+	float lick = texture(noise_tex, vec3(world.x + sway * 3.0, world.y * 0.4 - way * 1.1, world.z) * 0.14).r;
 
 	// Each stretch of the wall burns to its own height, which keeps changing.
 	float height = 0.42 + 0.55 * smoothstep(0.25, 0.75, tongue) + (lick - 0.5) * 0.3;

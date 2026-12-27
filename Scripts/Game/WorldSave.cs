@@ -204,6 +204,9 @@ public partial class GameplaySession
                     (npc.HomeX, npc.HomeY, npc.HomeZ, npc.HomeYaw) = npc.Def.Point.Event != null ? (state.X, state.Y, state.Z, state.Yaw) : (npc.HomeX, npc.HomeY, npc.HomeZ, npc.HomeYaw);
                 }
             }
+            if (npc.Lost) continue;
+            if (npc.Haunt is { } haunt && (state.X < haunt.X1 || state.X > haunt.X2 || state.Z < haunt.Z1 || state.Z > haunt.Z2))
+                (state.X, state.Y, state.Z) = (npc.OffsetX, npc.WorldY, npc.OffsetZ); // From before it had ground to stand on.
             if ((npc.Def.IsGuildMaster || npc.Def.IsMerchant) && npc.Route == null && state.Created == null)
             {
                 // They never leave their spot, so a save from before that spot was known is wrong.

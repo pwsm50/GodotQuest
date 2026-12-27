@@ -42,6 +42,9 @@ Code: `ContentRuntime.Heights.cs`, for the game and the server alike.
 - **Animation.** Swimmers use the swimming clip, and tread water when they stop. Fish keep their own idle. Skeletons, snakes and others whose EverQuest model has no such clip walk instead.
 - **Fish** (piranhas, sharks, sailfins, seahorses, swordfish, mermaids, kedge) turn back where the water ends, also in a chase. The sirens of the Ocean of Tears sit on their island because EverQuest puts them there.
 - **Chases.** Everyone else climbs out after the player and swims home afterwards.
+- **Routes through rock.** Many round trips close with a straight line through solid rock. A creature on such a route turns back at its end. Where a route picks its next point at random, it picks one with ground on the way. Someone whose own place has no way to the route begins on it. Gaps of under 4 m are crossed.
+- **Steep roofs** count as ground for whoever stands on them, as in the Plane of Hate.
+- **Places outside the map.** One that never walks and has no ground within 60 m does not come up. The check lists these as "left out". Our own quest animals wander near the closest researched creature when their made-up place has no ground.
 - **Saves.** A creature that an older save left in the air comes down when the zone loads.
 
 `CAMP_CHECK_HEIGHTS=zone,zone` with `--self-test` looks for creatures in the air and fish on land: every spawn point, every route and twenty minutes of walking. It needs converted zones but loads no pictures. `CAMP_CHECK_FEEL_ONLY=swimmers` with `--zone` checks animation and a chase, and takes pictures with a display.
@@ -60,7 +63,6 @@ Code: `ContentRuntime.Heights.cs`, for the game and the server alike.
 - Gkzzallk and Hollish Tnoops come through [their quests](quests.md).
 - 13 merchants have no stock. See [merchants](merchants.md#known-gaps).
 - The Keeper's four hour lock is not saved.
-- In the Plane of Hate about nine creatures cross between floors through the air for part of their route.
 
 ## Rebuilding and checking
 
