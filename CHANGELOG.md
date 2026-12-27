@@ -29,6 +29,7 @@
 - Creatures that live in water no longer walk through the air above it, as the goblins of Dagnor's Cauldron did. They swim under the surface with the swimming animation.
 - Goblins and others that can walk come ashore after you and swim home afterwards. Fish never leave the water.
 - Creatures no longer swim back and forth along a bank instead of climbing out.
+- Walkers no longer cut through solid rock where there is no floor, as in the Qeynos sewers and Unrest. The rats, the wolf and the bat of the city quests stand on the ground.
 
 ## Unreleased — Real glass
 
