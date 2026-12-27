@@ -41,6 +41,8 @@ for (const zone of fs.readdirSync(zonesDir).sort()) {
     for (const row of Object.values(peq.npcTypes))
         if (!known.has(cleanName(row.name))) addProjectEq(zone, row);
 }
+// Raid bosses that only an event brings, so the zone files do not list them.
+for (const id of [71034, 71059, 71060, 71072, 71075, 71076]) addType('airplane', npcs.get(id));
 // Greater Faydark keeps ProjectEQ ids in the game, so its rows are matched by name and level.
 for (const row of npcs.values())
     if (row.id >= 54000 && row.id < 55000) addType('gfaydark', row);

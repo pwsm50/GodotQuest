@@ -1,6 +1,6 @@
 # Raid mobs: mechanics
 
-How each raid mob in the 73 launch zones fought, what the evidence is, and what the game builds. Where they spawn is in [zone populations](../zone-populations/README.md), and what they drop is in [loot](../loot/README.md).
+How each raid mob in the 73 launch zones fought, what the evidence is, and what the game builds. How it is built, and what is still missing, is in [raid bosses](../../reference/raid-bosses.md). Where they spawn is in [zone populations](../zone-populations/README.md), and what they drop is in [loot](../loot/README.md).
 
 | File | Raid mobs |
 | --- | --- |
@@ -32,7 +32,8 @@ Order of preference: file, patch and capture first, then posts, then TAKP, then 
 | Rule | Evidence | Built |
 | --- | --- | --- |
 | Summons its target to itself | patch, June 1999: only a character who has done **more than 10% damage** to it can be summoned. Post 15396: Vox summoned one player and ignored another for three minutes | Yes, with the 10% rule |
-| Immune to nonmagical weapons | TAKP, all of them | Yes |
+| Immune to nonmagical weapons | TAKP, most of them | Marked, but it has no effect until items say whether they are magical |
+| Immune to spells cast from outside melee range | TAKP, some. Doubtful: posts describe wizards nuking from afar | No |
 | Immune to fear, stun, charm, mesmerize, snare, slow | TAKP, differs per mob. Post 19941 (June 2000): Cazic Thule was snared, though TAKP says immune | Per mob, as TAKP except where noted |
 | Returns home and heals when dragged away | TAKP scripts for the two dragons. Paul's rule: only raid bosses leash | Yes, 60 m |
 | Death touch, called with the victim's name | posts 11901, 15217, 16997, 20334. The file says magic resist and range 250; TAKP says unresistable and range 1,000 | Yes, see below |
@@ -42,7 +43,7 @@ Order of preference: file, patch and capture first, then posts, then TAKP, then 
 
 ### Death touch
 
-Cazic Touch does 20,000 damage. Until about December 1999 Cazic Thule used it on the first attacker only. By 15 December 1999 he called names across the whole zone, one about every 30 seconds (posts 11891, 11901). A player away from him could resist it or block it with invulnerability. Next to him nothing helped.
+Cazic Touch does 20,000 damage. Until about December 1999 Cazic Thule used it on the first attacker only. By 15 December 1999 he called names across the whole zone, one about every 30 seconds (posts 11891, 11901). A player away from him could resist it or block it with invulnerability, which the game does not have. Next to him nothing helped.
 
 The caster shouts the name of the victim: "Innoruuk shouts 'CRIER'" (15217).
 
