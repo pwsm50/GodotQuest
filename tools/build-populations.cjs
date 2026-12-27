@@ -31,6 +31,8 @@ const factionList = new Map(table('faction_list').map(r => [r.id, r])), factionM
 const SEEN = JSON.parse(fs.readFileSync(path.join(__dirname, '../docs/research/zone-populations/npc-levels-2000-01.json'), 'utf8')).zones;
 const plain = n => n.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
 let corrected = 0;
+// The state of March 2000. The research marks the state at launch, so eligibility is worked out again here.
+const inEra = e => e.minExpansion <= 0 && (e.maxExpansion < 0 || e.maxExpansion >= 0) && (!e.requiresFlag || RULES.flags.includes(e.requiresFlag)) && !RULES.flags.includes(e.disabledByFlag);
 const usedFactions = new Set(), usedGroups = new Set();
 const num = v => Math.round(v * 100) / 100;
 
@@ -81,8 +83,8 @@ for (const zone of fs.readdirSync(ZONES)) {
     for (const p of src.points) {
         const g = groups.get(p.group);
         if (!p.enabled) { stats.off++; continue; }
-        if (p.era.classicEligible === false) { stats.later++; continue; }
-        const entries = g.entries.filter(e => e.era.classicEligible !== false && !e.zeroWeight);
+        if (!inEra(p.era)) { stats.later++; continue; }
+        const entries = g.entries.filter(e => inEra(e.era) && !e.zeroWeight);
         if (!entries.length) { g.entries.length && g.entries.every(e => e.zeroWeight) ? stats.empty++ : stats.later++; continue; }
         if (entries.every(e => BOATS.has(src.npcTypes[e.npc].race))) { stats.boats++; continue; }
         if (entries.every(e => !src.npcTypes[e.npc].render)) { stats.unseen++; continue; }

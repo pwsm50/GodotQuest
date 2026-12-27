@@ -1,13 +1,15 @@
 # Zone populations
 
-Every classic zone in the research list except the Arena, which has no spawns, is filled from [the zone research](../research/zone-populations/README.md): 10,798 spawn points with their timers, weights, hours, routes and factions. Greater Faydark keeps its own [data and rules](gfaydark-population.md).
+Every classic zone in the research list except the Arena, which has no spawns, is filled from [the zone research](../research/zone-populations/README.md): 10,924 spawn points with their timers, weights, hours, routes and factions. Greater Faydark keeps its own [data and rules](gfaydark-population.md).
 
 **This is a reconstruction.** Weights, timers, chances and routes come from the TAKP emulator database of November 2026. No 1999 source for them was found. Two things differ from the database:
 
-- **Levels.** 419 creature types whose database level lies outside what players saw in game from November 1999 to January 2000 use the seen level and hit points. This is the only period evidence in the data ([list](../research/zone-populations/npc-levels-2000-01.json)). The database's numbers stay beside them under `db` as level, highest level, hit points and highest hit. Their damage is scaled to the new level, which is an estimate.
+- **Levels.** 422 creature types whose database level lies outside what players saw in game from November 1999 to January 2000 use the seen level and hit points. This is the only period evidence in the data ([list](../research/zone-populations/npc-levels-2000-01.json)). The database's numbers stay beside them under `db` as level, highest level, hit points and highest hit. Their damage is scaled to the new level, which is an estimate.
 - **Quillmane.** His share of the South Karana pool is set to 11%. That rests on player logs from 2018 to 2026, not on a 1999 source, as [his dossier](../research/zone-populations/zones/southkarana/quillmane.md) explains.
 
-The state is March 2000, just before Kunark, which Paul chose for the whole game. The planes and the Temple of Solusek Ro are in. Splitpaw keeps its first, low-level gnolls, because the patch of 10 April 2000 replaced them.
+The state is March 2000, just before Kunark, which Paul chose for the whole game. The planes, the Temple of Solusek Ro and the quest creatures of late 1999 are in. The `flags` line of the rules file holds this choice. The research files mark the state at launch instead.
+
+**Splitpaw is the rebuilt one.** Its date is disputed: search extracts give 10 April 2000, but newsgroup posts discuss "the new Paw" from 1 January 2000 ([loot tables](loot-tables.md#era)). The dated posts won. The old gnolls and their shamans roam South Karana, and one is in Quillmane's pool. No date was found for Kerra Isle, so it has the database's only version.
 
 ## Where the parts are
 
@@ -38,11 +40,11 @@ Ids stay fixed because saves use them: a spawn is `<zone>_spawn_<TAKP spawn2 id>
 
 - **Plane of Sky:** the last azarack brings the Protector of Sky. Noble Dojorn brings the Overseer of Air, who brings the Hand of Veeshan. Bees split until Bzzzt brings Bazzt Zzzt. Carriers and harvesters split. An essence or soul tamer starts the 48 to 80 minute wait for the Keeper of Souls, with a four hour lock. The spirocs call each other back. Sirran appears after each island's boss for 20 minutes.
 - **Plane of Fear:** Cazic Thule's return refills the plane.
-- **Others:** Varsoon, Rathyl, Kizdean Gix, Zixx Nenix, Terrorantula, minotaur slavers, Queen Klicnik and more.
+- **Others:** Varsoon, Rathyl, Kizdean Gix, Zixx Nenix, Broon, Zahal the Vile, Shaman Lenrel and Shaman Ren`Rex, Terrorantula, minotaur slavers, Queen Klicnik and more.
 
 ## Not in the game
 
-- 1,778 points of later expansions or patches, 48 boats and 184 invisible helpers are left out on purpose.
+- 1,652 points of later expansions or patches, 48 boats and 184 invisible helpers are left out on purpose.
 - The Sister of the Spire needs the riddle spoken to Sirran on the sixth island, and his conversations are not written. Gkzzallk needs a payment of gold.
 - Hollish Tnoops waits for the death of Shintl Lowbrew, who cannot be attacked.
 - Most merchants have no stock. They stand in place and sell nothing.

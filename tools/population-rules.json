@@ -1,4 +1,5 @@
 {
+  "flags": ["May1999", "OldPlane_Fear", "OldPlane_Hate_Sky"],
   "cities": ["akanon","erudnext","erudnint","felwithea","felwitheb","freporte","freportn","freportw","grobb","halas","highpass","highkeep","kaladima","kaladimb","kerraridge","neriaka","neriakb","neriakc","oggok","paineel","qeynos","qeynos2","qrg","rivervale","soltemple","arena"],
   "dungeons": ["airplane","befallen","blackburrow","cazicthule","crushbone","fearplane","gukbottom","guktop","hateplane","hole","kedge","mistmoore","najena","paw","permafrost","runnyeye","soldunga","soldungb","unrest","beholder"],
   "townsfolk": ["citizen","noble","beggar","drunk","patron","traveler","commoner","squire","student","apprentice","acolyte","halfling","mechanic","accountant","^a maid","drudge","lady in waiting","catfisher"],

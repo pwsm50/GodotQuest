@@ -2,9 +2,9 @@
 
 ## Unreleased — Every launch zone has its population
 
-72 launch zones now hold their researched creatures: 10,798 spawn points with their own timers, chances, hours, routes and factions. Rare creatures share pools with their placeholders, Quillmane included. Night and day change who is out. Deaths can bring something else, which builds the Plane of Sky boss chain. Creatures attack on sight by the character's race, class and deity.
+72 launch zones now hold their researched creatures: 10,924 spawn points with their own timers, chances, hours, routes and factions. Rare creatures share pools with their placeholders, Quillmane included. Night and day change who is out. Deaths can bring something else, which builds the Plane of Sky boss chain. Creatures attack on sight by the character's race, class and deity.
 
-Weights, timers and routes are a reconstruction from a later emulator database, because no 1999 values were found. 419 creatures use levels and hit points seen in game around January 2000 instead. `/time` shows Norrath's time. Older saves start these zones fresh and keep the character. See [zone populations](docs/reference/zone-populations.md).
+Weights, timers and routes are a reconstruction from a later emulator database, because no 1999 values were found. 422 creatures use levels and hit points seen in game around January 2000 instead. `/time` shows Norrath's time. The state is March 2000, with the rebuilt Splitpaw. Older saves start these zones fresh and keep the character. See [zone populations](docs/reference/zone-populations.md).
 
 ## Unreleased — Loot of March 2000
 

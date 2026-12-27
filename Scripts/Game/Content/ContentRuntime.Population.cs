@@ -330,7 +330,7 @@ public sealed partial class ContentRuntime
 
     private static readonly HashSet<string> OpenCountry = new(StringComparer.OrdinalIgnoreCase)
     {
-        "butcher", "cauldron", "commons", "eastkarana", "ecommons", "erudsxing", "everfrost", "fearplane", "feerrott", "innothule", "kithicor", "lakerathe",
+        "beholder", "butcher", "cauldron", "commons", "eastkarana", "ecommons", "erudsxing", "everfrost", "fearplane", "feerrott", "innothule", "kithicor", "lakerathe",
         "lavastorm", "lfaydark", "misty", "nektulos", "northkarana", "nro", "oasis", "oot", "qey2hh1", "qeytoqrg", "rathemtn", "southkarana",
         "sro", "steamfont", "tox", "qeynos2", "freporte", "freportw",
     };
