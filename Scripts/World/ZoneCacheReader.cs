@@ -180,6 +180,7 @@ public static class ZoneCacheReader
                     mesh.SurfaceSetMaterial(before, materials[s.MaterialId]);
                 added++;
             }
+            Pace.Mesh(vertices.Length + indices.Length / 3);
         }
         if (mesh.GetSurfaceCount() == 0)
         {

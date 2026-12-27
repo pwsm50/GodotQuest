@@ -41,6 +41,8 @@ internal sealed partial class ZonePlayer : AudioStreamPlayer
     private (string Path, int Index) _current, _wanted;
     private float _gain;
     private LocalSequence? _sequence;
+    /// <summary>Windows takes up to a quarter of a second to open its synthesizer, so that happens on another thread.</summary>
+    private Task<LocalSequence>? _opening;
 
     internal void Release(ZoneMusic owner)
     {
@@ -104,6 +106,13 @@ internal sealed partial class ZonePlayer : AudioStreamPlayer
 
     public override void _Process(double delta)
     {
+        if (_opening is { } opening)
+        {
+            if (!opening.IsCompleted) return;
+            _opening = null;
+            if (opening.IsCompletedSuccessfully) _sequence = opening.Result;
+            else GD.PushWarning("Zone music unavailable. " + opening.Exception!.GetBaseException().Message);
+        }
         if (_current == default && _wanted == default) return;
         _gain = Mathf.MoveToward(_gain, _current == _wanted ? .25f : 0f, (float)delta * .16f);
         VolumeDb = Mathf.LinearToDb(Math.Max(.00001f,_gain));
@@ -111,23 +120,29 @@ internal sealed partial class ZonePlayer : AudioStreamPlayer
         if (_current == _wanted || _gain > 0) return;
         Stop();
         Stream = null;
-        _sequence?.Dispose();
+        var old = _sequence;
         _sequence = null;
         _current = _wanted;
+        if (_current.Path?.EndsWith(".xmi") == true)
+        {
+            var (path, index) = _current;
+            _opening = Task.Run(() =>
+            {
+                old?.Dispose();
+                return new LocalSequence(File.ReadAllBytes(path), index);
+            });
+            return;
+        }
+        if (old != null) Task.Run(old.Dispose);
         if (_current == default) return;
         try
         {
-            var bytes = File.ReadAllBytes(_current.Path);
-            if (_current.Path.EndsWith(".xmi"))
-                _sequence = new LocalSequence(bytes,_current.Index);
-            else
-            {
-                var audio = AudioStreamMP3.LoadFromBuffer(bytes);
-                if (audio == null) return;
-                audio.Loop = true;
-                Stream = audio;
-                Play();
-            }
+            var bytes = File.ReadAllBytes(_current.Path!);
+            var audio = AudioStreamMP3.LoadFromBuffer(bytes);
+            if (audio == null) return;
+            audio.Loop = true;
+            Stream = audio;
+            Play();
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException or InvalidDataException or OverflowException)
         {
@@ -141,7 +156,11 @@ internal sealed partial class ZonePlayer : AudioStreamPlayer
         return i < 0 || AudioServer.IsBusMute(i) ? 0 : Mathf.DbToLinear(AudioServer.GetBusVolumeDb(i));
     }
 
-    public override void _ExitTree() => _sequence?.Dispose();
+    public override void _ExitTree()
+    {
+        _opening?.ContinueWith(late => { if (late.IsCompletedSuccessfully) late.Result.Dispose(); });
+        _sequence?.Dispose();
+    }
 }
 
 // Read the selected local XMIDI stream in memory. Only live channel messages go to Windows.

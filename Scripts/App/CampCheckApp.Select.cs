@@ -74,10 +74,21 @@ public abstract partial class CampCheckApp
             await Frame();
             if (!EngineWork.Idle || !_writing.IsCompleted) quiet = -1;
         }
+        ClearTestFolder();
         // Godot aborts when the collector frees one of its objects while it shuts C# down.
         GC.Collect();
         GC.WaitForPendingFinalizers();
         GetTree().Quit(code);
+    }
+
+    /// <summary>A check plays in a temporary folder and takes it away again. CAMP_CHECK_KEEP=1 leaves it to look at.</summary>
+    private static void ClearTestFolder()
+    {
+        if (CharacterSave.TestFolder is not { } folder || System.Environment.GetEnvironmentVariable("CAMP_CHECK_KEEP") == "1") return;
+        string temp = Path.GetFullPath(Path.GetTempPath()), full = Path.GetFullPath(folder);
+        if (full.Length <= temp.Length || !full.StartsWith(temp, StringComparison.OrdinalIgnoreCase)) return;
+        try { if (Directory.Exists(full)) Directory.Delete(full, true); }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { GD.Print($"The test folder {full} could not be removed: {ex.Message}"); }
     }
 
     private bool _ending;
@@ -106,6 +117,7 @@ public abstract partial class CampCheckApp
             AddChild(loading = new LoadingScreen("CHARACTER SELECT"));
             await Frame();
         }
+        await EffectShaders.PrepareAsync(this);
         _menu = menu;
         var choice = new TaskCompletionSource<CharacterDraft?>();
         menu.CharacterConfirmed += draft => choice.TrySetResult(draft);
@@ -566,8 +578,10 @@ public abstract partial class CampCheckApp
 
     private async Task ReturnToRoster()
     {
-        if (_session?.Gameplay == null || _opts == null || _changingZone || Entering || !SaveNow()) return;
+        if (_session?.Gameplay == null || _opts == null || _changingZone || Passing || Entering || !SaveNow()) return;
         var (world, save, player) = (_session, _save!, _session.Player!);
+        CloseWormhole();
+        DropDestination();
         Entering = true;
         var clock = Stopwatch.StartNew();
         world.CameraRig.ReleaseDrag();

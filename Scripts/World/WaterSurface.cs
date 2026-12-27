@@ -24,6 +24,14 @@ internal static partial class WaterSurface
 
     private static Texture2D? _rippleA, _rippleB, _foam;
 
+    /// <summary>The engine paints the first version of a noise texture on the main thread, which takes a while.</summary>
+    internal static void PrepareNoise()
+    {
+        _rippleA ??= Noise(11, .012f, true);
+        _rippleB ??= Noise(23, .02f, true);
+        _ = Foam;
+    }
+
     internal static Texture2D Foam => _foam ??= Noise(37, .03f, false);
 
     internal enum Kind { None, Pool, Fall }
@@ -51,6 +59,12 @@ internal static partial class WaterSurface
         float most = MathF.Max(.001f, MathF.Max(deep.R, MathF.Max(deep.G, deep.B)));
         material.SetShaderParameter("absorption", new Vector3(Soak(deep.R), Soak(deep.G), Soak(deep.B)));
         if (kind == Kind.Fall) material.SetShaderParameter("fall_speed", 5f);
+        // The painting of the Planes also covers streams, which bend and hardly slope. The solid one is a stream on nearly level ground.
+        if (meta.Name.Contains("blufall01", StringComparison.OrdinalIgnoreCase) && MovingFrames.Frames(meta.OriginalTexturePath, "01", 16) is { } frames)
+        {
+            material.SetShaderParameter("painting", frames);
+            material.SetShaderParameter("painted_flow", meta.Name.StartsWith("d_", StringComparison.OrdinalIgnoreCase) ? .05f : .35f);
+        }
         return material;
 
         float Soak(float channel) => Mathf.Lerp(.32f, .07f, channel / most);

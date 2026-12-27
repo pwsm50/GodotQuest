@@ -82,7 +82,8 @@ public partial class GameplaySession
         else ShowMessage("There is no door or lever close enough.");
     }
 
-    internal bool UseDoor(ZoneDoors.Placed door, Vector3 at)
+    /// <param name="onFoot">Walked into, as an entrance, instead of clicked.</param>
+    internal bool UseDoor(ZoneDoors.Placed door, Vector3 at, bool onFoot = false)
     {
         if (_world.Player is not { } player || !Character.IsAlive || _reviveTimer > 0f || !door.Def.Usable) return false;
         if (player.GlobalPosition.DistanceTo(at) > DoorReachMeters) { ShowMessage("You are too far away."); return false; }
@@ -92,7 +93,7 @@ public partial class GameplaySession
         if (door.Def.Kind != DoorKind.Teleporter) return Doors!.Use(door);
         DoorDestination to = door.Def.To!;
         if (to.Zone == _world.ZoneCode) { StepThrough(to); return true; }
-        return Travel(new SpellDestination(to.Zone, to.X, to.Y, to.Z, to.Heading));
+        return Travel(new SpellDestination(to.Zone, to.X, to.Y, to.Z, to.Heading), onFoot);
     }
 
     private bool Unlock(DoorDef door)
@@ -119,8 +120,8 @@ public partial class GameplaySession
         // The server gives the middle of the body.
         float floor = _world.ClosestFloor(at.X, at.Z, at.Y, 3f, float.NaN);
         if (!float.IsNaN(floor)) at.Y = floor + .05f;
-        Arrive(at, to.Heading * MathF.Tau / 512f - MathF.PI / 2f);
-        WorldChanged?.Invoke();
+        float yaw = YawOf(to.Heading);
+        Jump(at, yaw, () => { Arrive(at, yaw); WorldChanged?.Invoke(); });
     }
 
     /// <summary>Moves the player within the zone, out of reach of whatever followed.</summary>

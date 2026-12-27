@@ -649,12 +649,16 @@ internal static class OnlineChecks
             if (kind == Msg.Aid) { r.ReadUInt16(); aid.Add(((AidKind)r.ReadByte(), r.ReadString())); }
         };
         friend.Shared += (kind, r) => { if (kind == Msg.Died) { r.BaseStream.Position = 4; end = (r.ReadBoolean(), r.ReadBoolean()); } };
+        var known = Vector3.Zero;
+        friend.Moved += (_, m) => known = new Vector3(m.X, m.Y, m.Z);
         void Ask(PartyAct act, string name = "", string second = "", int number = 0)
             => friend.Tell(Msg.PartyAsk, w => { w.Write((byte)act); w.Write(name); w.Write(second); w.Write(number); });
 
         var at = app.World.Player!.GlobalPosition;
         walk(at + new Vector3(3, 0, 0));
         await Wait(.6);
+        // The stand-in zones have places without a floor. This lasts until the trades are done.
+        app.World.Player.SetDebugMovement(true, true);
         game.SelectTarget(null);
         game.ChatInput("/invite Nobody");
         await Until(() => game.Chat.Texts.Any(t => t.Contains("Nobody is not online")), "word that nobody is there", 5);
@@ -666,9 +670,9 @@ internal static class OnlineChecks
         var other = game.Parties.Own!.Members[1];
         Check(game.Parties.Own.Leader == game.Character && other.Name == "Second", "two people are a group, led by whoever invited");
         await Until(() => health.MaxHp == game.Character.MaxHp, "the first player's health", 5);
-        friend.Tell(Msg.PartyVitals, w => { w.Write(40); w.Write(200); w.Write(30); w.Write(60); });
-        await Until(() => other is { Hp: 40, MaxHp: 200, Mana: 30 }, "the friend's health", 5);
-        Check(true, "each sees the other's real health");
+        friend.Tell(Msg.PartyVitals, w => { w.Write(40); w.Write(200); w.Write(30); w.Write(60); w.Write(77); w.Write(99); w.Write((sbyte)1); SharedZone.WriteEffect(w, new ActiveEffect { Id = "cleric_courage", Name = "Courage", DurationSeconds = 100, RemainingSeconds = 90 }); });
+        await Until(() => other is { Hp: 40, MaxHp: 200, Mana: 30, Endurance: 77, MaxEndurance: 99, ActiveEffects: [{ Name: "Courage" }] }, "the friend's health", 5);
+        Check(true, "each sees the other's real health, stamina and buffs");
         await Picture("3e-group", .5);
         game.ChatInput("/g On me");
         friend.Say(ChatKind.Group, "", "Coming");
@@ -676,18 +680,19 @@ internal static class OnlineChecks
         Check(true, "they hear each other's group talk");
 
         // The friend kills alone, with the player near: both learn, the friend gets the loot.
-        // The checks before may have killed them all. The wolves are back within a minute.
+        // Which creatures are there is chance, and the checks before may have killed some. The player must still learn from this one.
         SpawnedNpc prey = null!;
-        await Until(() => (prey = game.Content.Npcs.Where(n => n.IsRemote && n.IsAlive && n.Def.IsAttackable && n.Def.Level >= 5 && game.MobOf(n) is { AttacksOnSight: false, Aggroed: false }).MinBy(n => n.Def.Level)!) != null, "something to hunt", 90);
-        game.Character.SetLevel(8);
+        await Until(() => (prey = game.Content.Npcs.Where(n => n.IsRemote && n.IsAlive && n.Def.IsAttackable && game.MobOf(n) is { AttacksOnSight: false, Aggroed: false }).MaxBy(n => n.Def.Level)!) != null, "something to hunt", 90);
+        game.Character.SetLevel(Math.Clamp(prey.Def.Level, 1, 8));
         app.World.Player.TeleportTo(new Vector3(prey.WorldX + 20, prey.WorldY + .1f, prey.WorldZ));
         walk(new Vector3(prey.WorldX - 2, prey.WorldY, prey.WorldZ));
-        await Wait(.6);
+        await Until(() => known.DistanceTo(new Vector3(prey.WorldX, prey.WorldY, prey.WorldZ)) < 40f, "the server to know that the player is near", 10);
         long experience = game.Character.Experience;
         friend.Tell(Msg.Hit, w => { w.Write(prey.Number); w.Write(1_000_000); w.Write(false); });
         await Until(() => !prey.IsAlive && end != null, "the kill", 5);
         await Wait(.3);
-        Check(game.Character.Experience > experience && prey.LootIsOthers && end is { Credited: true, Loot: true }, $"a friend's kill nearby teaches both ({game.Character.Experience - experience}), and the loot is the friend's");
+        Check(game.Character.Experience > experience && prey.LootIsOthers && end is { Credited: true, Loot: true }, $"a friend's kill nearby teaches both ({game.Character.Experience - experience}, {prey.Name} of level {prey.Def.Level}), and the loot is the friend's");
+        game.Character.SetLevel(8);
 
         // Spells from the friend.
         var heal = AbilityDatabase.Get("cleric_minor_healing")!;
@@ -710,6 +715,34 @@ internal static class OnlineChecks
         game.Combat.HealFriend(game.Combat.AllyTarget!, heal, 10);
         await Until(() => aid.Contains((AidKind.Heal, heal.Id)), "the heal for the friend", 5);
         Check(true, "a heal on them goes to their game");
+
+        // A spell that takes the whole group elsewhere, first the friend's, then the player's.
+        var way = AbilityDatabase.All.First(a => a.HasFlag("travel") && a.TargetType == AbilityTarget.Group && a.Destination is { Zone: "commons" or "ecommons" or "northkarana" or "nro" });
+        var ports = new List<string>();
+        game.PortOpened += port => ports.Add($"open {port.Zone} {port.Seconds:0}");
+        game.PortClosed += () => ports.Add("closed");
+        game.PortTaken += port => ports.Add($"gone {port.Zone}");
+        void Way(AidKind kind) => friend.Tell(Msg.Aid, w => { w.Write(me); w.Write((byte)kind); w.Write(way.Id); w.Write(9f); });
+        string to = CampCheck.Shared.EqAssetsIndex.CleanKey(way.Destination!.Zone);
+        Way(AidKind.PortOpened);
+        await Until(() => ports.Contains($"open {to} 9"), "the friend's wormhole", 5);
+        Way(AidKind.PortClosed);
+        await Until(() => ports.LastOrDefault() == "closed", "its end", 5);
+        Way(AidKind.PortTaken);
+        await Until(() => ports.LastOrDefault() == $"gone {to}", "the way through", 5);
+        Check(ports.Count == 3, "a friend's group teleport opens, closes and takes the player along: " + string.Join(", ", ports));
+        ports.Clear();
+        game.Character.SetLevel(50);
+        game.Character.SetAllAbilities(true);
+        game.Character.RestoreAll();
+        game.Combat.RestoreCompanionAndCooldowns(null, []);
+        Check(game.TryCastForTest(way.Id), $"the player casts {way.Name}");
+        await Until(() => aid.Contains((AidKind.PortOpened, way.Id)), "word of it for the friend", 5);
+        game.Combat.CancelCast();
+        await Until(() => aid.Contains((AidKind.PortClosed, way.Id)), "word that it was broken off", 5);
+        Check(!aid.Contains((AidKind.PortTaken, way.Id)), "the friend sees it open and close, and stays");
+        game.Character.SetAllAbilities(false);
+        game.Character.SetLevel(8);
         game.SelectTarget(null);
 
         // A raid of the two and its loot rule.
@@ -862,6 +895,7 @@ internal static class OnlineChecks
         walk(app.World.Player.GlobalPosition + new Vector3(40, 0, 0));
         await Until(() => !game.Trading.Visible, "the end by distance", 5);
         Check(Held(plain[0].Id) == first && game.Chat.Texts.Any(t => t.Contains("too far apart")), "and so does walking away");
+        app.World.Player.SetDebugMovement(false, false);
         for (int i = 6; i < 12; i++) pack.Root.Slots[i] = null;
         game.SelectTarget(null);
         game.Sheet.Refresh();

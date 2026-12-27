@@ -29,7 +29,7 @@ public sealed partial class WorldSession
     private sealed record Source(ZoneCacheMeta Meta, string Dir, List<MeshSurfaceData>[] Cells, Vector3[] Collision);
 
     /// <summary>Everything a set lacks to be the zone.</summary>
-    private sealed record Rest(MapFileData Map, Vector3[] Faces, Dictionary<(int, int), List<int>> Grid, StaticBody3D Body, ConcavePolygonShape3D Shape,
+    private sealed record Rest(MapFileData Map, Vector3[] Faces, Dictionary<(int, int), List<int>> Grid, StaticBody3D? Body, ConcavePolygonShape3D? Shape,
         ZoneRenderer Zone, FireVolumes Fire, Node3D Fires, SmokeVolumes Smoke, Node3D Smokes, RainbowVolumes Rainbows, Node3D Bows, ArrayMesh Far, NearMobTemplate Near, ZoneRegions? Regions, int Textures, int Missing);
 
     private Vector3[]? _setFaces;
@@ -63,7 +63,7 @@ public sealed partial class WorldSession
         return sets;
     }
 
-    private static WorldSession MakeSet(Node host, CmdLineOptions opts, Source source, Dictionary<string, Texture2D> textures, Vector3 middle, StartLocationDef start, string cacheRoot, string assetsRoot)
+    private static WorldSession MakeSet(Node host, CmdLineOptions opts, Source source, Dictionary<string, Texture2D> textures, Vector3 middle, StartLocationDef start, string cacheRoot, string assetsRoot, Ground? ground = null)
     {
         var meta = source.Meta;
         var area = new Rect2(middle.X - SetMeters, middle.Z - SetMeters, SetMeters * 2f, SetMeters * 2f);
@@ -78,7 +78,8 @@ public sealed partial class WorldSession
         {
             Meta = meta, ZoneCode = EqAssetsIndex.CleanKey(meta.ZoneCode), CacheRoot = cacheRoot, AssetsRoot = assetsRoot, StartLocation = start, IsSet = true,
             // Enough to know what lies in the zone. The heights come with the rest.
-            Map = new MapFileData { MinX = bounds.MinX, MaxX = bounds.MaxX, MinZ = bounds.MinZ, MaxZ = bounds.MaxZ },
+            Map = ground?.Map ?? new MapFileData { MinX = bounds.MinX, MaxX = bounds.MaxX, MinZ = bounds.MinZ, MaxZ = bounds.MaxZ },
+            _ground = ground, Regions = ground?.Regions,
             _host = host, _parked = true, _loadClock = System.Diagnostics.Stopwatch.StartNew(), _sharedBody = true,
             WorldRoot = new Node3D { Name = "World" },
         };
@@ -93,18 +94,19 @@ public sealed partial class WorldSession
         session.Smoke.Solve();
         session.Rainbows.Solve();
 
-        var faces = Cut(source.Collision, area);
+        var faces = ground?.Faces ?? Cut(source.Collision, area);
         session.LowestCollisionY = source.Collision.Length > 0 ? source.Collision.Min(p => p.Y) : bounds.MinY;
-        session.SetFloor(faces, IndexFloor(faces));
-        session._setFaces = faces;
-        var (body, shape) = SolidBody(faces);
+        session.SetFloor(faces, ground?.Grid ?? IndexFloor(faces));
+        session._setFaces = ground == null ? faces : null;
+        var (body, shape) = ground == null ? SolidBody(faces) : SolidParts(faces);
         session.CollisionShape = shape;
         session._setNodes = [session.Zone, session.Fire.Build(), session.Smoke.Build(), session.Rainbows.Build(), body];
         foreach (var node in session._setNodes) session.WorldRoot.AddChild(node);
 
         session.CameraRig = new CameraRig(session.Map, middle, false);
         session.WorldRoot.AddChild(session.CameraRig);
-        var (place, _) = session.Home(start);
+        var place = ground != null ? middle : session.Home(start).Place;
+        if (ground != null) faces = Cut(faces, new Rect2(place.X - 60f, place.Z - 60f, 120f, 120f));
         // The mist is as bright as the place: pale under the sky, dim in a cave.
         int open = 0;
         const int ways = 48;
@@ -115,6 +117,40 @@ public sealed partial class WorldSession
         }
         session.WorldRoot.AddChild(session.Mist = new Mist(place, Math.Min(1f, open * 4f / ways)));
         return session;
+    }
+
+    /// <summary>
+    /// The ground in squares. The physics engine sorts each shape when it gets it, on the main thread, and a whole zone at once
+    /// would take a quarter of a second.
+    /// </summary>
+    private static (StaticBody3D, ConcavePolygonShape3D) SolidParts(Vector3[] faces)
+    {
+        const float side = 96f;
+        const int most = 1500 * 3;
+        var squares = new Dictionary<(int, int), List<Vector3>>();
+        for (int i = 0; i + 2 < faces.Length; i += 3)
+        {
+            var mid = (faces[i] + faces[i + 1] + faces[i + 2]) / 3f;
+            var key = (Mathf.FloorToInt(mid.X / side), Mathf.FloorToInt(mid.Z / side));
+            if (!squares.TryGetValue(key, out var square)) squares[key] = square = new();
+            square.Add(faces[i]);
+            square.Add(faces[i + 1]);
+            square.Add(faces[i + 2]);
+        }
+        StaticBody3D? all = null;
+        ConcavePolygonShape3D? first = null;
+        foreach (var part in squares.Values.SelectMany(s => s.Chunk(most)))
+        {
+            var (body, shape) = SolidBody(part);
+            Pace.Solid(part.Length / 3);
+            if (all == null) { (all, first) = (body, shape); continue; }
+            var node = body.GetChild(0);
+            body.RemoveChild(node);
+            body.Free();
+            node.Name = $"CollisionShape{all.GetChildCount()}";
+            all.AddChild(node);
+        }
+        return (all!, first!);
     }
 
     /// <summary>Makes a character for this set, dressed and ready. For another thread than the main one.</summary>
@@ -164,11 +200,11 @@ public sealed partial class WorldSession
     {
         if (!IsSet) return;
         if (_rest != null) { await _rest; return; }
-        var mine = _rest = EngineWork.Run(ReadRest);
+        var mine = _rest = EngineWork.Run(() => _ground != null ? Pace.Gently(ReadRest) : ReadRest());
         var rest = await mine;
         if (_rest != mine) return;
         NearTemplate = rest.Near;
-        WarmUp();
+        Pace.Step("warm up", WarmUp);
     }
 
     private Rest ReadRest()
@@ -177,32 +213,37 @@ public sealed partial class WorldSession
         MapFileData map = null!;
         Vector3[] faces = null!;
         Dictionary<(int, int), List<int>> grid = null!;
-        (StaticBody3D Body, ConcavePolygonShape3D Shape) solid = default;
+        (StaticBody3D? Body, ConcavePolygonShape3D? Shape) solid = default;
         ArrayMesh? far = null;
         NearMobTemplate near = null!;
         ZoneRegions? regions = null;
         ImageLoadResult images = null!;
         var (zone, fire, smoke, rainbows) = (new ZoneRenderer { Name = "Zone" }, new FireVolumes(), new SmokeVolumes(), new RainbowVolumes());
         Parallel.Invoke(
-            () => map = ZoneCacheReader.LoadMap(dir, Meta),
+            () => map = _ground?.Map ?? ZoneCacheReader.LoadMap(dir, Meta),
             () =>
             {
+                if (_ground != null) { (faces, grid) = (_ground.Faces, _ground.Grid); return; }
                 faces = Points(ZoneCacheReader.LoadCollision(dir, Meta));
                 grid = IndexFloor(faces);
                 solid = SolidBody(faces);
             },
-            () => near = NearMobTemplate.Load(Meta.Mob, AssetsRoot, _ => { }),
-            () => regions = ZoneRegions.TryLoad(AssetsRoot, ZoneCode, Meta.UnitScale),
+            () => { near = NearMobTemplate.Load(Meta.Mob, AssetsRoot, _ => { }); Pace.Mark("near read"); },
+            () => regions = _ground != null ? _ground.Regions : ZoneRegions.TryLoad(AssetsRoot, ZoneCode, Meta.UnitScale),
             () =>
             {
                 images = TextureFactory.LoadImages(TextureFactory.BuildJobs(Meta, dir));
+                Pace.Mark("images read");
                 var textures = TextureFactory.CreateTextures(images.Images);
+                Pace.Mark("textures made");
                 far = ZoneCacheReader.BuildMobFarMesh(ZoneCacheReader.LoadMobFarBytes(dir, Meta.Mob), MakeFarMaterials(Meta, textures));
                 var materials = MakeMaterials(Meta, Meta.Materials, textures, fire, smoke, rainbows, ZoneCode);
                 zone.Build(ZoneCacheReader.BuildBlocks(ZoneCacheReader.ReadCellFiles(dir, Meta), Meta, materials, out int undersides, s => fire.Take(s) || smoke.Take(s) || rainbows.Take(s)), undersides);
+                Pace.Mark("zone made");
                 fire.Solve();
                 smoke.Solve();
                 rainbows.Solve();
+                Pace.Mark("fires made");
             });
         if (far == null) throw new InvalidDataException("Baked far-mob buffer produced no mesh surfaces.");
         return new Rest(map, faces, grid, solid.Body, solid.Shape, zone, fire, fire.Build(), smoke, smoke.Build(), rainbows, rainbows.Build(), far, near, regions, images.Images.Count, images.Failed);
@@ -215,25 +256,31 @@ public sealed partial class WorldSession
         await LoadRestAsync();
         var rest = await _rest!;
         _rest = null;
-        WorldRoot.AddChild(rest.Zone);
+        Pace.Step("zone", () => WorldRoot.AddChild(rest.Zone));
         _setNodes[0].QueueFree();
         await NextFrame(_host);
-        WorldRoot.AddChild(rest.Fires);
-        WorldRoot.AddChild(rest.Smokes);
+        Pace.Step("fires", () => WorldRoot.AddChild(rest.Fires));
+        Pace.Step("smokes", () => WorldRoot.AddChild(rest.Smokes));
         WorldRoot.AddChild(rest.Bows);
         _setNodes[1].QueueFree();
         _setNodes[2].QueueFree();
         _setNodes[3].QueueFree();
         await NextFrame(_host);
-        WorldRoot.AddChild(rest.Body);
-        _setNodes[4].QueueFree();
+        if (_ground == null)
+        {
+            WorldRoot.AddChild(rest.Body);
+            _setNodes[4].QueueFree();
+            CollisionShape = rest.Shape;
+        }
         _setNodes.Clear();
-        (Map, Zone, Fire, Smoke, Rainbows, Regions, CollisionShape, _farMesh) = (rest.Map, rest.Zone, rest.Fire, rest.Smoke, rest.Rainbows, rest.Regions, rest.Shape, rest.Far);
+        (Map, Zone, Fire, Smoke, Rainbows, Regions, _farMesh) = (rest.Map, rest.Zone, rest.Fire, rest.Smoke, rest.Rainbows, rest.Regions, rest.Far);
         (TextureCount, TextureFallbackCount) = (rest.Textures, rest.Missing);
-        SetFloor(rest.Faces, rest.Grid);
+        if (_ground == null) SetFloor(rest.Faces, rest.Grid);
+        else Pace.Step("sky", () => Sky.Under(rest.Faces, rest.Map, rest.Zone));
+        _ground = null;
         CameraRig.Map = Map;
         (Player!.Water, Player.Regions) = (Water, Regions);
-        DrawMap(null);
+        Pace.Step("map", () => DrawMap(null));
         if (Water != null) WorldRoot.AddChild(new UnderwaterView(Water, Sky, ZoneCode));
         IsSet = false;
         await NextFrame(_host);
@@ -260,7 +307,7 @@ public sealed partial class WorldSession
             try
             {
                 var gone = await rest;
-                foreach (var node in new Node[] { gone.Zone, gone.Fires, gone.Smokes, gone.Bows, gone.Body, gone.Near.Template })
+                foreach (var node in new Node?[] { gone.Zone, gone.Fires, gone.Smokes, gone.Bows, gone.Body, gone.Near.Template })
                     if (GodotObject.IsInstanceValid(node)) node.Free();
             }
             // Whoever enters this zone will see the reason.

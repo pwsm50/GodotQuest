@@ -113,7 +113,11 @@ for (const zone of [...research.classic, ...research.later].filter(wanted)) {
             if (g.despawnSeconds) o.despawn = g.despawnSeconds;
         }
         const row = { id: Number(p.id.replace('takp:', '')), g: g.id.replace('takp:g', ''), at: [num(p.server.x), num(p.server.y), num(p.server.z), num(p.heading.value * 512 / p.heading.unitsPerTurn)], s: p.respawnSeconds };
-        if (p.floor?.supportZ != null) row.floor = p.floor.supportZ;
+        // A place outside the map, corrected by hand. "estimate" in the rule says that no source confirms it.
+        const move = rules.move?.[row.id];
+        if (move) row.at.splice(0, 3, ...move.at);
+        if (move) row.floor = move.floor;
+        else if (p.floor?.supportZ != null) row.floor = p.floor.supportZ;
         if (p.floor?.medium && p.floor.medium !== 'air') row.wet = true;
         if (p.varianceSeconds) row.v = p.varianceSeconds;
         if (p.grid) { row.grid = p.grid; gridsUsed.add(p.grid); }

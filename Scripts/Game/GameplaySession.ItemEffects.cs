@@ -22,7 +22,7 @@ public partial class GameplaySession
 
     private void WireItemEffects()
     {
-        Combat.PlayerTeleported += place => TravelBySpell(place.Zone, place);
+        Combat.PlayerTeleported += place => { TakeGroupAlong(); TravelBySpell(place.Zone, place); };
         Combat.PlayerGated += () => TravelBySpell(QuestRecord.Bind?.Zone ?? _start.ZoneCode, QuestRecord.Bind);
         Combat.PlayerShadowStepped += ShadowStep;
         Combat.ItemSummoned += _ => { Sheet.UpdateBag(); WorldChanged?.Invoke(); };
@@ -35,12 +35,20 @@ public partial class GameplaySession
         };
     }
 
-    private void TravelBySpell(string zone, SpellDestination? place)
+    /// <param name="quietly">After a death, which is no teleport to look at.</param>
+    private void TravelBySpell(string zone, SpellDestination? place, bool quietly = false)
     {
         zone = EqAssetsIndex.CleanKey(zone);
-        if (zone != EqAssetsIndex.CleanKey(_world.ZoneCode)) { TravelRequested?.Invoke(zone, place); return; }
-        if (place != null) Arrive(place);
-        else MovePlayer(_world.HomeSpawn ?? _spawnPosition);
+        if (zone != EqAssetsIndex.CleanKey(_world.ZoneCode))
+        {
+            if (quietly) TravelRequested?.Invoke(zone, place);
+            else TakePort(zone, place);
+            return;
+        }
+        if (LandingHere(place) is not { } spot) return;
+        void Go() { if (place != null) Arrive(place); else MovePlayer(spot.At); }
+        if (quietly) Go();
+        else Jump(spot.At, spot.Yaw, Go);
     }
 
     private void MovePlayer(Vector3 at)

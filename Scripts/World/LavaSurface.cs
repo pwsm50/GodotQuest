@@ -30,6 +30,12 @@ internal static partial class LavaSurface
         return name.Groups["pool"].Success ? Kind.Pool : name.Groups["fall"].Success ? Kind.Fall : name.Groups["bed"].Success ? Kind.Bed : Kind.None;
     }
 
+    internal static void PrepareNoise()
+    {
+        _ = Plates;
+        _ = Clouds;
+    }
+
     internal static ShaderMaterial? TryCreate(MaterialMeta meta)
     {
         Kind kind = Classify(meta.Name);

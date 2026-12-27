@@ -124,7 +124,7 @@ public partial class GameplaySession
         MovePlayer(_spawnPosition);
         string home = QuestRecord.Bind?.Zone ?? _start.ZoneCode;
         ShowMessage($"You return to {ZoneExits.NameOf(home)}. Type /corpse to learn where your belongings are.", 6.0);
-        TravelBySpell(home, QuestRecord.Bind);
+        TravelBySpell(home, QuestRecord.Bind, quietly: true);
     }
 
     // ------------------------------------------------------------------------------------------------ resurrection and binding

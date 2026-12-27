@@ -876,6 +876,19 @@ public abstract partial class CampCheckApp : Node3D
                 Leave(passed ? 0 : 1);
                 return;
             }
+            if (OS.GetEnvironment("CAMP_CHECK_WORMHOLE") is { Length: > 0 } wormhole)
+            {
+                WormholeInChecks = true;
+                CharacterSave.TestFolder ??= Path.Combine(Path.GetTempPath(), "camp-check-wormhole", Guid.NewGuid().ToString("N"));
+                await StartWorldAsync(opts,false,CreateDefaultDraft(ClassId.Druid),opts.Zone ?? "gfaydark",null,"Wormhole checks");
+                if (_session?.Gameplay == null) { Leave(1); return; }
+                bool passed = false;
+                try { passed = await WormholeChecks.Run(this,wormhole); }
+                catch (Exception e) { GD.Print("WORMHOLE failed "+e); }
+                StopSaving();
+                Leave(passed ? 0 : 1);
+                return;
+            }
             if (OS.GetEnvironment("CAMP_CHECK_SELECT_ONLY") != "")
             {
                 bool passed = await SelectChecks.RunAsync(this, () => SelectCharacterAsync(opts), CaptureAsync);
@@ -1633,6 +1646,7 @@ public abstract partial class CampCheckApp : Node3D
         AddChild(_loading);
         try
         {
+            await EffectShaders.PrepareAsync(this);
             _session = await WorldSession.BuildAsync(this, opts, benchmark, _loading, draft, zoneOverride, spawnOffset);
             _loading.QueueFree();
             _loading = null;
@@ -1668,6 +1682,7 @@ public abstract partial class CampCheckApp : Node3D
         world.Gameplay.WorldChanged += () => _worldChanged = true;
         world.Gameplay.DebugTravelRequested += zone => _ = DebugTravelAsync(world, zone);
         world.Gameplay.TravelRequested += (zone, place) => _ = TravelAsync(world, zone, place);
+        WireWormhole(world);
         world.Gameplay.DebugCharacterRequested += next => _ = ChangeZoneAsync(world.ZoneCode, world.Meta.ZoneName, next);
     }
 
@@ -1680,7 +1695,9 @@ public abstract partial class CampCheckApp : Node3D
             panel.Report($"{zone.Name} ready.", false);
             if (!world.Gameplay.Escape.DebugEnabled) return;
         }
-        await ChangeZoneAsync(zone.Code, zone.Name);
+        if ((!_opts!.SelfTest || WormholeInChecks) && EqAssetsIndex.CleanKey(zone.Code) != EqAssetsIndex.CleanKey(world.ZoneCode))
+            await PassAsync(world, new Port(EqAssetsIndex.CleanKey(zone.Code), null, 0f), middle: true);
+        else await ChangeZoneAsync(zone.Code, zone.Name);
     }
 
     internal async Task TravelAsync(WorldSession world, string code, SpellDestination? place)
@@ -1748,6 +1765,8 @@ public abstract partial class CampCheckApp : Node3D
         _changingZone = true;
         // The camera is still swinging around the character in this zone.
         while (Entering) await Frame();
+        CloseWormhole();
+        DropDestination();
         if (_session == null || !SaveNow())
         {
             _changingZone = false;
@@ -1815,7 +1834,9 @@ public abstract partial class CampCheckApp : Node3D
     public override void _Process(double delta)
     {
         LeaveLostServer();
-        _session?.Process(delta);
+        // Between two zones the old one stands still. The new one starts once it is complete.
+        if (!_still) _session?.Process(delta);
+        ForgetOldDestination();
         if (_save != null && !_changingZone && !Entering && (_saveTimer += delta) >= (_worldChanged ? 1 : 15))
         {
             _saveTimer = 0;

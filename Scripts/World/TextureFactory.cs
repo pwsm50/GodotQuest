@@ -134,6 +134,7 @@ public static class TextureFactory
         {
             var tex = ImageTexture.CreateFromImage(kv.Value);
             textures[kv.Key] = tex;
+            Pace.Texture(kv.Value);
         }
         return textures;
     }

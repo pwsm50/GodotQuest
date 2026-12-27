@@ -1,0 +1,56 @@
+using System.Diagnostics;
+using Godot;
+
+namespace CampCheck;
+
+/// <summary>
+/// Keeps loading on other threads from being felt. What such a thread makes for the graphics card is carried over by the main
+/// thread at the start of the next frame, all of it at once. Work inside <see cref="Gently"/> therefore stops when it has made
+/// enough for one frame. Everything else runs as fast as it can.
+/// </summary>
+internal static class Pace
+{
+    private const double MsPerFrame = 5;
+    private static readonly AsyncLocal<Budget?> Current = new();
+    /// <summary>Set by the checks: steps on the main thread that take long are printed.</summary>
+    internal static bool Report;
+
+    private sealed class Budget { internal double Spent; internal ulong Frame; }
+
+    internal static T Gently<T>(Func<T> work)
+    {
+        Current.Value = new Budget();
+        try { return work(); }
+        finally { Current.Value = null; }
+    }
+
+    internal static void Texture(Image image) => Spend(.12 + image.GetDataSize() / 1.5e6);
+    internal static void Mesh(int points) => Spend(.12 + points / 30000.0);
+
+    internal static void Solid(int triangles) => Spend(.05 + triangles / 400.0);
+
+    /// <summary>Says how long the main thread will need for what was just made, and waits when that is enough for now.</summary>
+    private static void Spend(double ms)
+    {
+        if (Current.Value is not { } budget) return;
+        lock (budget)
+        {
+            ulong now = Engine.GetProcessFrames();
+            if (now != budget.Frame) (budget.Frame, budget.Spent) = (now, 0);
+            budget.Spent += ms;
+            if (budget.Spent < MsPerFrame) return;
+            // The main thread may itself be waiting for this work, so never for long.
+            for (var clock = Stopwatch.StartNew(); Engine.GetProcessFrames() == now && clock.ElapsedMilliseconds < 60 && !EngineWork.Closing.IsCancellationRequested;) Thread.Sleep(1);
+        }
+    }
+
+    /// <summary>For finding out what a slow frame was busy with.</summary>
+    internal static void Mark(string text) { if (Report) GD.Print($"EverQuest: step at {Time.GetTicksMsec()} {text}"); }
+
+    internal static void Step(string name, Action work)
+    {
+        var clock = Stopwatch.StartNew();
+        work();
+        if (Report && clock.Elapsed.TotalMilliseconds > 5) Mark($"{name} took {clock.Elapsed.TotalMilliseconds:0} ms");
+    }
+}

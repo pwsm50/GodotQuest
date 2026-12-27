@@ -1,5 +1,14 @@
 # EverQuest changelog
 
+## Unreleased — Teleport through a wormhole
+
+- Teleports no longer show a loading screen. A wormhole opens in front of you while you cast, and the zone you are going to comes into focus in it as it loads. Then it draws you in and opens out around you.
+- This covers druid and wizard travel, Gate, evacuations, items, and clicked stones and portals. Teleports inside a zone take a short version.
+- Online, group travel spells take the real players in your group along. All of them see the wormhole.
+- If the cast is interrupted, the wormhole shrinks away and you stay where you are, in control all the time.
+- A zone's music no longer holds the game up when it starts.
+- See [wormholes](docs/reference/wormhole.md).
+
 ## Unreleased — Filth in the Plane of Disease
 
 - The "water" of the Plane of Disease is thick, diseased sludge instead of a painted picture: a wrinkled skin of scum, clots, oily patches, bubbles that swell and burst, and froth along the banks.
@@ -39,6 +48,7 @@
 - In the Plane of Justice the emblem in the glass floors shows as an etching.
 - The blue fire in the Planes of Earth, Innovation and Time moves: tinted glass with flames that climb, flicker and go out unevenly at the top. It was a still picture.
 - More still pictures move with EverQuest's own frames, blended smoothly: the plasma lamps in Innovation, the glowing coals in the braziers of Tranquility and Bastion of Thunder, the mud in the Plane of Earth, the small rain in Tranquility, and the water in the buckets of Justice and Knowledge.
+- The streams and waterfalls in the Planes of Nightmare, Storms and Time follow their bends with long white streaks, instead of straight stripes.
 
 ## Unreleased — Swimming where you are headed
 
@@ -55,7 +65,7 @@
 ## Unreleased — Puddles and red rain
 
 - Rain leaves puddles on flat ground, with rings where drops hit. On slopes the water runs downhill, faster where it is steep. It all dries within some 8 minutes after the rain. Ground under a roof stays dry.
-- The water is clear. It is hard to see until the sun or moon glints in it.
+- The water is clear, and the ground shows through it. It is hard to see until the sun or moon catches its small waves and sparkles. Nothing glints while it rains or in shadow.
 - It rains red in the Plane of Fear, and more often than before. Puddles and streams are red there too.
 - The first rain no longer stops the game for a moment, and wet ground costs little on the graphics card.
 

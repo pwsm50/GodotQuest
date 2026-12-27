@@ -15,7 +15,8 @@ namespace CampCheck;
 /// <param name="Added">Called after each part, before a frame is drawn.</param>
 /// <param name="Begin">The last parts, once the session is complete.</param>
 /// <param name="Save">The character who will be restored, or null for a new one.</param>
-internal sealed record Arrival(Action<Node3D> Creature, Action Added, Func<IEnumerable<string>> Begin, Game.CharacterSave? Save);
+/// <param name="Entered">Nothing enters the scene before this. Until then the player is still in another zone.</param>
+internal sealed record Arrival(Action<Node3D> Creature, Action Added, Func<IEnumerable<string>> Begin, Game.CharacterSave? Save, Task? Entered = null);
 
 /// <summary>
 /// Builds and owns the runtime world: baked zone meshes, collision, sky/sun, camera, mobs, HUD and map.
@@ -529,7 +530,10 @@ public sealed partial class WorldSession
     internal IEnumerable<Node> Living => WorldRoot.GetChildren().Where(n => n != Player && !_scenery.Contains(n));
 
     /// <summary>Removes everything <see cref="PopulateAsync"/> and the gameplay session added. The zone stays loaded.</summary>
-    internal void Depopulate()
+    internal void Depopulate() => _ = Empty(true);
+
+    /// <param name="stays">False when the zone goes too, so the next one who comes here needs nothing ready.</param>
+    private Task Empty(bool stays)
     {
         var gone = new List<Node>();
         if (Gameplay != null) gone.Add(Gameplay);
@@ -549,8 +553,9 @@ public sealed partial class WorldSession
             node.ProcessMode = Node.ProcessModeEnum.Disabled;
             foreach (var layer in node.GetChildren().Append(node).OfType<CanvasLayer>()) layer.Visible = false;
         }
-        _ = ClearAwayAsync(gone);
+        var clearing = ClearAwayAsync(gone);
         Player = null;
+        if (!stays) return clearing;
         // The creatures took their shared model with them.
         if (!GodotObject.IsInstanceValid(NearTemplate.Template))
         {
@@ -558,6 +563,7 @@ public sealed partial class WorldSession
             NearTemplate = NearMobTemplate.Load(Meta.Mob, AssetsRoot, msg => GD.Print("EverQuest: " + msg));
             if (shared) _playerTemplate = NearTemplate;
         }
+        return clearing;
     }
 
     /// <summary>Frees a few nodes each frame. A crowded zone takes a quarter of a second to take apart, which would show.</summary>
@@ -568,7 +574,7 @@ public sealed partial class WorldSession
             foreach (Node node in root.GetChildren().Append(root))
             {
                 // The whole zone may have been freed meanwhile.
-                if (GodotObject.IsInstanceValid(node)) node.Free();
+                if (GodotObject.IsInstanceValid(node)) Pace.Step("free " + node.Name, node.Free);
                 if (clock.Elapsed.TotalMilliseconds < 3) continue;
                 await NextFrame(_host);
                 clock.Restart();
@@ -587,6 +593,7 @@ public sealed partial class WorldSession
         LongestPartMs = 0;
         if (arrival != null) _loadClock.Restart();
         if (_warming != null) await _warming;
+        double warmed = _loadClock.Elapsed.TotalMilliseconds;
         var (meta, map, template, draft, start) = (Meta, Map, NearTemplate, Draft, StartLocation);
         Vector3 focus = new(meta.Focus.X, meta.Focus.Y, meta.Focus.Z);
         // Gameplay overlays and classic character session exist only when a draft was confirmed in the main menu.
@@ -604,6 +611,10 @@ public sealed partial class WorldSession
         }
         // Never on the main thread: parts of this run side by side and need the main thread to answer the engine.
         await EngineWork.Run(Build);
+        if (arrival?.Entered is { } entered) await entered;
+        double built = _loadClock.Elapsed.TotalMilliseconds, work = 0;
+        int parts = 0;
+        var slowest = new List<(double Ms, string Part)>();
 
         IEnumerable<string> Parts()
         {
@@ -624,9 +635,17 @@ public sealed partial class WorldSession
             if (arrival == null) continue;
             arrival.Added();
             LongestPartMs = Math.Max(LongestPartMs, clock.Elapsed.TotalMilliseconds);
+            work += clock.Elapsed.TotalMilliseconds;
+            parts++;
+            if (clock.Elapsed.TotalMilliseconds > 8) slowest.Add((clock.Elapsed.TotalMilliseconds, part));
+            Pace.Mark("after " + part);
             await NextFrame(host);
             clock.Restart();
         }
+
+        if (arrival != null)
+            GD.Print($"EverQuest: {ZoneCode} filled: models {warmed:0} ms, prepared {built - warmed:0} ms, {parts} parts {_loadClock.Elapsed.TotalMilliseconds - built:0} ms, of which work {work:0} ms; " +
+                string.Join(", ", slowest.OrderByDescending(s => s.Ms).Take(6).Select(s => $"{s.Part} {s.Ms:0}")));
 
         // Let the first frame (including UI layout and first draw) complete before stopping the load timer.
         await NextFrame(host);

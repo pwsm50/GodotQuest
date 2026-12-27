@@ -207,6 +207,9 @@ public sealed partial class CombatEngine
         return Group().Append(this).Distinct().Where(e => e._player.IsAlive && DistanceTo(e) <= SongRangeMeters).ToList();
     }
 
+    /// <summary>The others whom a group spell reaches now.</summary>
+    internal IEnumerable<CombatEngine> Companions(AbilityDef ability) => Friends(ability).Where(f => f != this);
+
     internal void HealFriend(CombatEngine friend, AbilityDef ability, int amount)
     {
         if (friend.Aid is { } far)

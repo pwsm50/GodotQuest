@@ -77,6 +77,7 @@ internal static class MovingChecks
                 camera.LookAt(spot.At);
                 string file = $"moving-{world.ZoneCode}-{name}-{++number}";
                 await capture(file, .6);
+                if (number == 1) await Clip(game, file);
                 using var before = await Grab();
                 await game.ToSignal(game.GetTree().CreateTimer(.35), SceneTreeTimer.SignalName.Timeout);
                 using var after = await Grab();
@@ -110,5 +111,21 @@ internal static class MovingChecks
             GD.Print($"MOVING graphics card {times[0][50]:F2} ms with {name} moving, {times[1][50]:F2} ms with a plain one");
         }
         return ok;
+    }
+
+    /// <summary>Two seconds of small pictures, to make a clip of.</summary>
+    private static async Task Clip(GameplaySession game, string name)
+    {
+        string folder = Path.Combine(ProjectSettings.GlobalizePath("res://BenchmarkResults/visual/clip"), name);
+        Directory.CreateDirectory(folder);
+        ulong start = Time.GetTicksMsec();
+        for (int i = 0; i < 24; i++)
+        {
+            while (Time.GetTicksMsec() < start + (ulong)i * 83) await game.ToSignal(game.GetTree(), SceneTree.SignalName.ProcessFrame);
+            await game.ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
+            using var image = game.GetViewport().GetTexture().GetImage();
+            image.Resize(860, 860 * image.GetHeight() / image.GetWidth(), Image.Interpolation.Bilinear);
+            image.SaveJpg(Path.Combine(folder, $"{i:D2}.jpg"), .92f);
+        }
     }
 }
