@@ -65,8 +65,12 @@ public sealed class WeaponVisualDef
 public sealed class ArmorVisualDef
 {
     public string TextureKey { get; set; } = "cloth01";
+    /// <summary>The item's color, multiplied with the texture. White leaves the texture as it is.</summary>
     public string TintHex { get; set; } = "#FFFFFF";
     public string Material { get; set; } = "cloth";
+    /// <summary>EverQuest's material number: 0 cloth, 1 leather, 2 chain, 3 plate, 4 monk, 10 to 16 robes.</summary>
+    public int Look { get => _look ?? Material switch { "leather" => 1, "chain" => 2, "plate" or "bronze" => 3, _ => 0 }; set => _look = value; }
+    private int? _look;
 }
 
 public sealed class ItemDef
@@ -89,6 +93,8 @@ public sealed class ItemDef
     public string WeaponSkill { get; set; } = "";
     public WeaponVisualDef? WeaponVisual { get; set; }
     public ArmorVisualDef? ArmorVisual { get; set; }
+    /// <summary>Whether the item's look comes from EverQuest's item data and is not a guess.</summary>
+    internal bool HasSourcedLook { get; set; }
     /// <summary>EverQuest item icon number, or 0 when Icons.json decides.</summary>
     public int EqIcon { get; set; }
     public string IconGlyph { get; set; } = "?";

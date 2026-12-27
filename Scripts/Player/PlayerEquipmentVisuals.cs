@@ -17,6 +17,11 @@ public sealed class PlayerEquipmentVisuals
     private Node3D? _weaponRoot;
     private Node? _weaponAttach;
     private readonly ArmorTextures _armor = new();
+    private readonly EqOffHand _offHand = new();
+    /// <summary>The EverQuest model in the off hand, or "".</summary>
+    public string OffHandModel => _offHand.Model;
+    /// <summary>The robe and helmet meshes in use, such as "hum_00 hum_03".</summary>
+    public string ArmorMeshes => _armor.Meshes;
     public int MissingArmorTextures => _armor.Missing;
     public int ArmorTextureCount => _armor.Count;
     private string _armorTintHex = "#FFFFFF";
@@ -50,6 +55,7 @@ public sealed class PlayerEquipmentVisuals
         if (character == null) return;
         ApplyArmor(character);
         ApplyWeapon(character);
+        _offHand.Apply(_player.ModelRoot, character, _assetsRoot);
     }
 
     private static Color ParseColor(string? hex, Color fallback)
@@ -179,7 +185,7 @@ public sealed class PlayerEquipmentVisuals
             if (_loggedWeaponKey != key)
             {
                 _loggedWeaponKey = key;
-                GD.Print($"Camp Check: main-hand '{item.Name}' uses EQ item model {resolvedCode} attached to r_point ({((bool)eqModel.GetMeta("eq_scaled8", false) ? "scaled 8x (longest side < 1 unit)" : "raw scale")}).");
+                GD.Print($"Camp Check: main-hand '{item.Name}' uses EQ item model {resolvedCode} attached to r_point.");
             }
             return;
         }

@@ -26,11 +26,9 @@ The count of race models includes data beyond the playable character creation ch
 
 ## Equipped appearance
 
-The private Minecraft project at revision `5e1fa29` has three relevant classes. `ArmLook.java` determines worn materials, `EqPlayerModels.java` selects images by body region and `EqAssets.java` recolors them. The small inventory icons are separate from the worn appearance.
+`EqGltfLoader` associates each imported glTF material with its base color source. `ArmorTextures` uses that on the live avatar and in the character preview to give each body part the texture of its item, and to add robe and helmet meshes. The rules, sources and unmatched items are in [equipment looks](docs/reference/equipment-looks.md).
 
-In Godot, `EqGltfLoader` associates each imported glTF material with its base color source. `ArmorTextures` uses that information on the live avatar and in the character preview. It restores original materials before each change, selects variants for the equipped slots, preserves alpha and uses the item's color with the reference renderer's brightness adjustment. The first wrist takes priority, then the second. The face is independent. Jewelry and helmets do not have separate surfaces in this mapping.
-
-The Godot material families use leather, chain and plate variants. Cloth currently shares the light armor variant. Missing variants retain the original material. The diagnostics report includes applied and missing surface counts. Reopen the game after changing local images. Race scene cache version 4 retains the material information and populates automatically.
+The diagnostics report includes applied and missing surface counts. Reopen the game after changing local images. Race scene cache version 4 retains the material information and populates automatically.
 
 ## Bringing original artwork into Godot
 

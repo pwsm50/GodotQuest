@@ -19,7 +19,7 @@ public static class EqGltfLoader
     private static readonly Dictionary<string, Dictionary<string, string>> IndexCache = new(StringComparer.OrdinalIgnoreCase);
     private static readonly HashSet<string> LoggedMissing = new(StringComparer.OrdinalIgnoreCase);
 
-    public static Node3D? LoadScene(string gltfPath, int faceIndex, string? faceCode, Action<string>? log, out string error, int bodySkin = 0)
+    public static Node3D? LoadScene(string gltfPath, int faceIndex, string? faceCode, Action<string>? log, out string error, int bodySkin = 0, string[]? animations = null)
     {
         error = "";
         Action<string> warn = log ?? (message => GD.PushWarning("Camp Check assets: " + message));
@@ -79,6 +79,13 @@ public static class EqGltfLoader
                     ? EqAssetPaths.BuildTextureIndex(assetsRoot, modelDir, manifestTextures)
                     : EqAssetPaths.BuildTextureIndex(modelDir, modelDir, manifestTextures);
                 bool changed = false;
+                // Reading only the wanted clips is much faster. None at all leaves the bind pose.
+                if (animations != null && obj["animations"] is JsonArray clips)
+                {
+                    var kept = clips.Where(c => animations.Contains(c?["name"]?.GetValue<string>() ?? "", StringComparer.OrdinalIgnoreCase)).Select(c => c!.DeepClone()).ToArray();
+                    if (kept.Length == 0) obj.Remove("animations"); else obj["animations"] = new JsonArray(kept);
+                    changed = true;
+                }
                 var missing = new List<string>();
 
                 if (obj["images"] is JsonArray images)

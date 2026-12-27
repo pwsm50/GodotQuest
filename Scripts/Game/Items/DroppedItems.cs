@@ -8,11 +8,13 @@ namespace CampCheck.Game.Items;
 /// </summary>
 internal static class DroppedItems
 {
-    private sealed record Row(int Eq, string Id, string Name, int Icon, int Price, int Type, int Slots = 0,
+    private sealed record Row(int Eq, string Id = "", string Name = "", int Icon = 0, int Price = 0, int Type = 0, int Slots = 0,
         Dictionary<string, int>? Stats = null, int Damage = 0, int Delay = 0, string? Model = null, int Material = 0,
         string? Color = null, int Stack = 1, int Bag = 0, int Book = 0, string? Classes = null, string? Races = null,
         int Haste = 0, string? Worn = null, string? Click = null, string? Proc = null, string? Flags = null);
 
+    /// <summary>EverQuest shows a small pouch for things without a model of their own.</summary>
+    internal const string NoModel = "it63";
     private static readonly Dictionary<int, string> Ids = new();
 
     /// <summary>The game id for an EverQuest item number used by the loot tables.</summary>
@@ -60,12 +62,32 @@ internal static class DroppedItems
             items.Add(item);
             Ids[row.Eq] = item.Id;
         }
+        ApplyLooks(items.Where(i => !i.HasSourcedLook));
+    }
+
+    /// <summary>Looks of the hand-written items that no creature or merchant has, from ItemLooks.json (tools/import-looks.cjs).</summary>
+    private static void ApplyLooks(IEnumerable<ItemDef> items)
+    {
+        using var stream = typeof(DroppedItems).Assembly.GetManifestResourceStream("ItemLooks.json")
+            ?? throw new InvalidOperationException("ItemLooks.json is not embedded");
+        var looks = new Dictionary<string, Row>(JsonSerializer.Deserialize<Dictionary<string, Row>>(stream, new JsonSerializerOptions(JsonSerializerDefaults.Web))!, StringComparer.OrdinalIgnoreCase);
+        foreach (ItemDef item in items)
+        {
+            if (!looks.TryGetValue(item.Name, out Row? look)) continue;
+            if (item.WeaponVisual != null) item.WeaponVisual.EqModelCode = look.Model ?? NoModel;
+            else if (item.ArmorVisual != null)
+                item.ArmorVisual = new ArmorVisualDef { TextureKey = item.ArmorVisual.TextureKey, Material = item.ArmorVisual.Material, Look = look.Material, TintHex = look.Color == null ? "#FFFFFF" : "#" + look.Color.ToUpperInvariant() };
+            item.HasSourcedLook = true;
+        }
     }
 
     private static void Correct(ItemDef known, ItemDef source)
     {
         known.Name = source.Name;
         known.OtherSlots = source.OtherSlots;
+        known.WeaponVisual = source.WeaponVisual;
+        known.ArmorVisual = source.ArmorVisual;
+        known.HasSourcedLook = true;
         known.Stats = new(source.Stats, StringComparer.OrdinalIgnoreCase);
         known.WeaponDamage = source.WeaponDamage;
         known.IsMagic = source.IsMagic;
@@ -124,19 +146,20 @@ internal static class DroppedItems
             AllowedClasses = slot == null || row.Classes == null ? new() : row.Classes.Split(' ').ToList(),
             IconGlyph = "IT",
             IconColorHex = tint,
+            HasSourcedLook = true,
         };
         if (held)
             item.WeaponVisual = new WeaponVisualDef
             {
-                ModelKey = row.Id, EqModelCode = row.Model ?? row.Id, Style = style, TintHex = "#C4C4C4",
+                ModelKey = row.Id, EqModelCode = row.Model ?? NoModel, Style = style, TintHex = "#C4C4C4",
                 IsTwoHanded = row.Type is 1 or 4 or 5 or 35, IsRanged = row.Type == 5,
                 LengthMeters = style switch { "dagger" => .42f, "fist" => .22f, "mace" or "hammer" => .75f, "staff" => 1.9f, "spear" => 1.8f, "bow" => 1.3f, _ => row.Type == 1 ? 1.45f : 1f },
                 GripOffset = style switch { "staff" => .8f, "shield" => 0f, "spear" or "bow" => .55f, "fist" => .03f, _ => .12f },
             };
         else if (slot != null)
         {
-            string material = row.Material switch { 1 => "leather", 2 => "chain", 3 or 4 => "plate", _ => jewelry ? "metal" : "cloth" };
-            item.ArmorVisual = new ArmorVisualDef { Material = material, TextureKey = material switch { "metal" => "jewelry01", "plate" => "plate01", _ => material + "01" }, TintHex = tint };
+            string material = row.Material switch { 1 or 4 => "leather", 2 => "chain", 3 => "plate", _ => jewelry ? "metal" : "cloth" };
+            item.ArmorVisual = new ArmorVisualDef { Material = material, TextureKey = material switch { "metal" => "jewelry01", "plate" => "plate01", _ => material + "01" }, TintHex = tint, Look = row.Material };
         }
         item.Description = Describe(row);
         return item;

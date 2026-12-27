@@ -1,0 +1,50 @@
+# Equipment looks
+
+What worn and held items look like on the player and on the character sheet. The code is in `Scripts/Player`: `ArmorTextures.cs`, `EqBodyVariant.cs`, `EqWeaponModels.cs` and `EqOffHand.cs`.
+
+## Armor
+
+Every item has an EverQuest material number and sometimes a color.
+
+| Material | Look |
+| --- | --- |
+| 0 | Cloth. The body's own clothes, tinted when the item has a color |
+| 1, 2, 3 | Leather, chain and plate textures of the race |
+| 4 | Monk armor. Only humans and erudites have it, and other races show leather. Gnomes also have a cap |
+| 10 to 16 | Robes. A mesh of its own with textures `clk04` to `clk10` |
+
+- **Each part shows its own item**: chest, arms, wrist, hands, legs and feet. The first wrist wins over the second.
+- **Color** is multiplied with the texture. An item without a color keeps the texture as it is. Before, such items turned gray.
+- **Robes** replace the chest, arms and legs. They come with their own hands and feet, which still show gloves and boots. Erudites wear the matching hood.
+- **Helmets** are head meshes: one leather, one chain and one plate for each race and gender. The chosen face stays. Cloth caps do not show.
+- Belts, shoulders, cloaks and jewelry never show in EverQuest.
+
+## Held items
+
+- Each item uses the model of its EverQuest item number. Models keep their own size and grow only with the body.
+- A shield sits on the forearm. Anything else in the off hand is held like the main weapon.
+- 20 items, such as lightstones, coins and Fire Beetle Eyes, have no model of their own. EverQuest shows a small pouch, and so does this game.
+- Bows and arrows are not drawn while they are only worn.
+
+## Sources
+
+Materials, colors and models come from the items table of the TAKP (EQMacEmu) database, a later source than March 2000. The meshes and textures come from the local EverQuest files.
+
+Items that creatures drop or merchants sell are in `Loot.items.json`. The looks of the other hand-written items are in `ItemLooks.json`, made with `tools/import-looks.cjs`. Where a name is not in EverQuest, the tool takes the piece of the same set for that slot, for example Valorium Chestplate for the Valorium Breastplate. The Silk set takes Raw Silk, whose chest piece is a robe.
+
+## Not matched
+
+These hand-written items are not in the database. They keep a guessed look:
+
+- Scale Helm, Jacket, Sleeves, Leggings, Gloves, Boots and Bracers
+- Rusty Quarterstaff, Hand Wraps, Fine Steel Mace, Fine Steel Battle Axe, Fine Steel Long Bow, Fighting Batons, Runed Mace
+
+Also unknown or missing:
+
+- The exact brightness of tinted armor in the 2000 client.
+- Torches and glowing weapons have no flame or particles.
+- Creatures and townspeople do not wear robes or hold weapons from this data.
+
+## Checks
+
+`CAMP_CHECK_LOOKS=1` with the self-test dresses all 24 bodies in every material and looks for missing textures, meshes and models. With a display it saves pictures named `look-*` to `BenchmarkResults/visual`. `CAMP_CHECK_LOOKS=items` lists what has no sourced look.

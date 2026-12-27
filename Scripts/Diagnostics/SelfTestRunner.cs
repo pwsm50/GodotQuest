@@ -736,6 +736,8 @@ public static class SelfTestRunner
                 IReadOnlyList<string> bisIds = ItemDatabase.GetGearSet("CLERIC", GearTier.BestInSlot);
                 bool bisOk = bisIds.Count == 16 && gs.Character.EquippedItemIds.Values.All(v => bisIds.Contains(v));
                 Check(mediumOk && bisOk && gs.Equipment.HasWeaponMesh, "debug gear buttons equip full Medium and Best-in-Slot sets and rebuild the weapon mesh");
+                var looks = EquipmentLookChecks.Items(session.AssetsRoot);
+                Check(looks.Count == 0 && gs.Equipment.MissingArmorTextures == 0, "held items have EverQuest models and worn items a known material" + (looks.Count == 0 ? "" : ": " + string.Join("; ", looks.Take(5))));
                 gs.Escape.Close();
 
                 // Action bar and guild-hall scroll vendor (level 50 Cleric, scrolls 21-50).

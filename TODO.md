@@ -25,12 +25,6 @@ Known gaps to tackle later, for Paul, ChatGPT, Claude or anyone else picking up 
 - **Done when:** the player can trade for each key and use it to reach the next island.
 - **Start at:** [raid bosses](docs/reference/raid-bosses.md#not-in-the-game-yet), [Plane of Sky research](docs/research/raid-mobs/sky.md) and `Scripts/Game/Content/CreatureTalk.cs`, which holds Sirran's existing lines.
 
-### 5. Equipment models and textures
-
-- **Now:** it has not been checked that each item looks as it should when worn or held. Jewelry and helmets have no worn surface, cloth shares the light armor texture, and an item without a model uses a stand-in.
-- **Done when:** every weapon, shield and piece of armor shows the model, texture and color it has in EverQuest, on every playable race and both genders. Items that cannot be matched are listed.
-- **Start at:** [the texture guide](TEXTURES.md). The models and textures are only on Paul's computer, in `%APPDATA%\CampCheck\eq-assets`. Shields and off-hand weapons are now worn in `EquipSlot.OffHand`, but they are not drawn on the player or the character sheet yet.
-
 ### 6. Correct size for all models, especially dragons
 
 - **Now:** every creature and race has its EverQuest size, and Lord Nagafen and Lady Vox are 9.7 m tall. Paul has not seen them in the game yet.
@@ -44,6 +38,7 @@ Reported by earlier work. Paul has not ranked these.
 - **Two creatures never appear.** Gkzzallk (Plane of Sky) needs a payment of gold that is not written. Hollish Tnoops waits for the death of Shintl Lowbrew, who cannot be attacked. See [zone populations](docs/reference/zone-populations.md#not-in-the-game).
 - **Journeyman's Boots quest.** The quest is not in the game, although its pieces drop.
 - **Most spells on sale are not in the game.** Merchants list 650 scrolls, and about 550 of them have no matching ability yet. See [merchants](docs/reference/merchants.md#scrolls).
+- **A few gear looks are missing.** 14 hand-written items have no match in EverQuest, torches have no flame, and townspeople do not wear robes or hold weapons from the item data. See [equipment looks](docs/reference/equipment-looks.md#not-matched).
 - **Bows, throwing weapons and arrows cannot be fired.** They can be worn and their stats count, but the game has no ranged attack. Arrow damage is not in `Loot.items.json`, because the importer only keeps damage that comes with a delay. See [gear slots](docs/reference/loot-and-inventory.md#gear-slots).
 - **Bard mobs have no songs.** The source data gives them none, so a list has to be found or chosen. See [mob classes](docs/reference/mob-classes.md#where-the-game-differs).
 - **Illusion, levitation and invisibility spells do nothing.** See [mob classes](docs/reference/mob-classes.md#where-the-game-differs).
@@ -59,6 +54,7 @@ Reported by earlier work. Paul has not ranked these.
 - [Merchants](docs/reference/merchants.md)
 - [Mob classes and abilities](docs/reference/mob-classes.md)
 - [Raid bosses](docs/reference/raid-bosses.md)
+- [Equipment looks](docs/reference/equipment-looks.md)
 - [Model sizes](docs/reference/model-sizes.md)
 - [Zone populations](docs/reference/zone-populations.md)
 - [Icons](docs/reference/icons.md)

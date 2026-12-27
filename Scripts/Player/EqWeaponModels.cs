@@ -8,15 +8,13 @@ namespace CampCheck.Player;
 /// <summary>
 /// Loads real EQ held-item models from manifest.equipment (it1, it3, ...) and attaches them to the
 /// character skeleton's hand bones (r_point main hand, l_point off hand, shield_point shield). The item
-/// mesh is used raw with no extra X mirror; items whose longest side is under 1 model unit scale up 8x.
+/// mesh keeps its own size, because EverQuest scales it only with the body.
 /// </summary>
 public static class EqWeaponModels
 {
     public const string MainHandBone = "r_point";
     public const string OffHandBone = "l_point";
     public const string ShieldBone = "shield_point";
-    public const float SmallItemThreshold = 1.0f;
-    public const float SmallItemScale = 8f;
 
     /// <summary>
     /// In model space +X is forward and +Y is up. Pitch around +Z to preserve the outward lean.
@@ -100,35 +98,32 @@ public static class EqWeaponModels
         }
         Node3D? scene = EqGltfLoader.LoadScene(equipment.FileFull, 0, null, log, out error);
         if (scene == null) return null;
+        Skeleton3D? bones = NearMobTemplate.FindAll<Skeleton3D>(scene).FirstOrDefault();
         Aabb bounds = MeasureBounds(scene);
-        Vector3 size = bounds.Size;
-        float longest = MathF.Max(size.X, MathF.Max(size.Y, size.Z));
         var wrapper = new Node3D { Name = "EqWeapon_" + resolvedCode };
         wrapper.SetMeta("eq_code", resolvedCode);
-        wrapper.SetMeta("eq_longest_side", longest);
-        // The item origin is the grip; the blade runs along the longest bounds axis away from the origin.
-        Vector3 bladeDirection = FindBladeDirection(bounds, out int bladeAxis);
+        Vector3 bladeDirection = FindBladeDirection(bounds, bones != null, out int bladeAxis);
         wrapper.SetMeta("eq_blade_dir", bladeDirection);
         wrapper.SetMeta("eq_blade_axis", bladeAxis);
-        if (longest > 1e-4f && longest < SmallItemThreshold)
-        {
-            wrapper.Scale = Vector3.One * SmallItemScale;
-            wrapper.SetMeta("eq_scaled8", true);
-        }
+        // The torch's mesh was extracted without the scale of its first bone.
+        if (bones != null && bones.GetBoneCount() > 0 && bones.GetBoneRest(0).Basis.Scale.X is var boneScale && MathF.Abs(boneScale - 1) > .01f) wrapper.Scale = Vector3.One * boneScale;
         wrapper.AddChild(scene);
         return wrapper;
     }
 
-    /// <summary>Returns the item-local direction from the grip origin toward the blade tip (longest bounds axis).</summary>
-    public static Vector3 FindBladeDirection(Aabb bounds, out int axis)
+    /// <summary>Returns the item-local direction from the grip toward the blade tip, along the longest axis.</summary>
+    public static Vector3 FindBladeDirection(Aabb bounds, bool boned, out int axis)
     {
         Vector3 size = bounds.Size;
         axis = 0;
         if (size.Y > size.X && size.Y >= size.Z) axis = 1;
         else if (size.Z > size.X && size.Z > size.Y) axis = 2;
         Vector3 center = bounds.GetCenter();
-        float along = axis == 0 ? center.X : axis == 1 ? center.Y : center.Z;
-        Vector3 positive = axis == 0 ? Vector3.Right : axis == 1 ? Vector3.Up : Vector3.Back;
+        // Most models lie along X, and the extractor mirrored those without bones. A torch, shovel or lute is longer
+        // on the other side of the grip, so the longer side does not tell which way it points.
+        if (axis == 0) return boned ? Vector3.Right : Vector3.Left;
+        float along = axis == 1 ? center.Y : center.Z;
+        Vector3 positive = axis == 1 ? Vector3.Up : Vector3.Back;
         return along < 0f ? -positive : positive;
     }
 
@@ -177,8 +172,10 @@ public static class EqWeaponModels
             };
             skeleton.AddChild(attachment);
 
+            // A shield is modeled in place on the forearm.
+            if (boneName == ShieldBone) { attachment.AddChild(item); return attachment; }
             var bladeDirection = item.HasMeta("eq_blade_dir") ? (Vector3)item.GetMeta("eq_blade_dir") : Vector3.Up;
-            var align = BladeAlignment(bladeDirection, DesiredBladeDirection);
+            var align = BladeAlignment(bladeDirection, boneName == OffHandBone ? DesiredBladeDirection * new Vector3(1, 1, -1) : DesiredBladeDirection);
             item.Basis = EqWeaponGrip.LocalBasis(characterRoot, skeleton, idx, align) * item.Basis;
             attachment.AddChild(item);
             return attachment;

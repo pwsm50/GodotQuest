@@ -677,6 +677,7 @@ internal static class ClassicItems
                 WeaponSkill = item.WeaponSkill,
                 WeaponVisual = item.WeaponVisual,
                 ArmorVisual = item.ArmorVisual,
+                HasSourcedLook = item.HasSourcedLook,
                 IconGlyph = item.IconGlyph,
                 IconColorHex = item.IconColorHex,
                 ValueCopper = item.ValueCopper,

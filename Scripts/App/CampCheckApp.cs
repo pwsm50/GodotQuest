@@ -281,6 +281,32 @@ public abstract partial class CampCheckApp : Node3D
                 GetTree().Quit(wrong == 0 ? 0 : 1);
                 return;
             }
+            if (OS.GetEnvironment("CAMP_CHECK_LOOKS") is { Length: > 0 } looks)
+            {
+                if (looks == "game")
+                {
+                    await StartWorldAsync(opts,false,CreateDefaultDraft(),"gfaydark",null,"Look checks");
+                    var dressed = _session!.Gameplay!;
+                    bool shown = true;
+                    foreach (string gear in new[] { "plate", "robe" })
+                    {
+                        EquipmentLookChecks.Dress(dressed.Character, gear == "robe" ? 12 : 3);
+                        dressed.Equipment.Refresh(dressed.Character);
+                        GD.Print($"LOOK {gear}: {dressed.Equipment.ArmorMeshes}, off hand {dressed.Equipment.OffHandModel}, missing {dressed.Equipment.MissingArmorTextures}");
+                        shown &= dressed.Equipment.OffHandModel != "" && dressed.Equipment.ArmorMeshes != "" && dressed.Equipment.MissingArmorTextures == 0;
+                        if (DisplayServer.GetName() == "headless") continue;
+                        dressed.Sheet.Open();
+                        await CaptureAsync("look-game-" + gear);
+                        dressed.Sheet.Close();
+                    }
+                    GetTree().Quit(shown ? 0 : 1);
+                    return;
+                }
+                var checks = new EquipmentLookChecks(this, opts.Assets, DisplayServer.GetName() == "headless" ? null : CaptureAsync);
+                try { GetTree().Quit(await checks.Run(looks) ? 0 : 1); }
+                catch (Exception e) { GD.Print("LOOK failed "+e); GetTree().Quit(1); }
+                return;
+            }
             string sizes = OS.GetEnvironment("CAMP_CHECK_SIZES");
             if (sizes != "")
             {

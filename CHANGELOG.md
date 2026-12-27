@@ -1,5 +1,9 @@
 # Camp Check changelog
 
+## Unreleased — Gear looks as it does in EverQuest
+
+Armor, robes, helmets, weapons and shields now use the material, color and model from EverQuest's item data, on all twelve races and both genders. Robes and helmets have their real shapes. Items without a color are no longer gray, and monks get their own armor. The off hand is drawn too, on the player and on the character sheet. Torches, lutes, drums and shovels are held the right way. 14 items have no match and are listed in [equipment looks](docs/reference/equipment-looks.md).
+
 ## Unreleased — Dragons and every other model at EverQuest size
 
 Lord Nagafen and Lady Vox stand 9.7 m tall and 21 m long instead of the height of a man. Every creature is now drawn as EverQuest does it, at its model's own size times its listed size, so rats, snakes and fish are small again, giants and treants tower, and flyers hover. Women of most races are a little shorter than men. Melee reach grows with the body.

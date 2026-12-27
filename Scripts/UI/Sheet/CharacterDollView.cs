@@ -21,6 +21,7 @@ public partial class CharacterDollView : SubViewportContainer
     private const float AutoRotateSpeed = 0.28f;
 
     private readonly ArmorTextures _armor = new();
+    private readonly EqOffHand _offHand = new();
 
     private sealed class MannequinPart
     {
@@ -420,6 +421,7 @@ public partial class CharacterDollView : SubViewportContainer
         }
 
         if (!_portraitMode) RebuildWeapon(character, look);
+        if (!_portraitMode && _raceHolder != null) _offHand.Apply(_raceHolder, character, _assetsRoot);
     }
 
     private void RebuildWeapon(CharacterState character, EquippedLook look)
