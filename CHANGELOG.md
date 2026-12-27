@@ -6,6 +6,10 @@ Spells, songs and items show their real EverQuest icons in the hotbars, spell bo
 
 CAMP_CHECK_ICONS_ONLY passed on screen, as did the inventory, melody, chat and loot, and combat checks. The full self-test has the same 3 terrain detail failures as before.
 
+## Unreleased — Landing into a run
+
+A running or walking jump now fades back into the stride over a quarter of a second and picks up the closest step. The fade used to run at the speed of the run clip and was over in about 0.05 s. The same fix gives every other fade into a walk or run its full length, for mobs too. CAMP_CHECK_BLEND_ONLY now jumps at a walk and a run and measures the landing.
+
 ## Unreleased — Animation blending
 
 Walking and running mix by speed with the feet in step. Swings, flinches and emotes use the upper body while the legs keep moving, for the player and for mobs that stand on two legs. Every other change of animation has a short crossfade, and a dying mob falls from what it was doing. See [combat movement](docs/reference/combat-movement.md#animation-blending).

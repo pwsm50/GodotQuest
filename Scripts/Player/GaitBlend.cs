@@ -78,6 +78,35 @@ public partial class GaitBlend : SkeletonModifier3D
 
     public void Stop() => _moving = false;
 
+    /// <summary>Time in the base gait whose pose is closest to where another clip is now, so a landing picks up the nearest stride.</summary>
+    public double Closest(string clip, double time)
+    {
+        const int steps = 24;
+        if (_player.GetAnimation(clip) is not { } from) return 0;
+        var gait = Base == _walk ? _walkClip : _runClip;
+        var pairs = new List<(int Track, Quaternion Turn)>();
+        foreach (var track in Base == _walk ? _walkTracks : _runTracks)
+        {
+            if (track.Position) continue;
+            int other = from.FindTrack(gait.TrackGetPath(track.Index), Animation.TrackType.Rotation3D);
+            if (other >= 0) pairs.Add((track.Index, from.RotationTrackInterpolate(other, time).Normalized()));
+        }
+        double best = 0;
+        float least = float.MaxValue;
+        for (int i = 0; i < steps; i++)
+        {
+            double at = gait.Length * i / steps;
+            float off = 0;
+            foreach (var (track, turn) in pairs)
+            {
+                float angle = gait.RotationTrackInterpolate(track, at).Normalized().AngleTo(turn);
+                off += angle * angle;
+            }
+            if (off < least) (least, best) = (off, at);
+        }
+        return best;
+    }
+
     private double Length(string clip) => Math.Max(.01, clip == _walk ? _walkClip.Length : _runClip.Length);
 
     public override void _Process(double delta)

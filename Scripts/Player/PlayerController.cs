@@ -745,8 +745,12 @@ public partial class PlayerController : CharacterBody3D
         {
             var (gait, rate, seek) = Gait.Move(planarSpeed, dt, _baseSeconds > .2f);
             rate *= Mathf.Clamp(AnimationSpeedMultiplier, 0.25f, 3f);
+            double? stride = (_baseState is AvatarAnimState.Jump or AvatarAnimState.Fall) && _currentClip != null && _currentClip != gait
+                ? Gait.Closest(_currentClip, _animPlayers[0].CurrentAnimation == _currentClip ? _animPlayers[0].CurrentAnimationPosition : _animPlayers[0].GetAnimation(_currentClip).Length)
+                : null;
             PlayClip(gait, rate, force: false, seek == null ? BlendSeconds(_baseState, want) : 0f);
             if (seek is { } time) _animPlayers[0].Seek(time, true);
+            else if (stride is { } landing) _animPlayers[0].Seek(landing);
             _baseState = want;
             _currentState = _oneShotState ?? want;
             return;
@@ -779,8 +783,10 @@ public partial class PlayerController : CharacterBody3D
     // Short enough to keep the snap of the classic animations. Big changes of posture get longer.
     private static float BlendSeconds(AvatarAnimState from, AvatarAnimState to)
     {
-        if (to == AvatarAnimState.Jump) return .07f;
-        if (to == AvatarAnimState.Death || from is AvatarAnimState.Jump or AvatarAnimState.Fall) return .1f;
+        if (to == AvatarAnimState.Death) return .1f;
+        if (to is AvatarAnimState.Jump) return .12f;
+        // Landing swings the arms a long way, so it needs longer than other steps.
+        if (from is AvatarAnimState.Jump or AvatarAnimState.Fall) return .25f;
         if (Posture(from) || Posture(to)) return .22f;
         return to is AvatarAnimState.Idle or AvatarAnimState.Cast ? .16f : .12f;
 
@@ -821,7 +827,7 @@ public partial class PlayerController : CharacterBody3D
             player.SpeedScale = speedScale;
             if (first)
             {
-                player.Play(clip, blend);
+                player.Play(clip, blend * speedScale); // Godot runs the fade at the clip's speed
                 first = false;
             }
             else
