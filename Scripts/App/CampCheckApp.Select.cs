@@ -74,6 +74,9 @@ public abstract partial class CampCheckApp
             await Frame();
             if (!EngineWork.Idle || !_writing.IsCompleted) quiet = -1;
         }
+        // Godot aborts when the collector frees one of its objects while it shuts C# down.
+        GC.Collect();
+        GC.WaitForPendingFinalizers();
         GetTree().Quit(code);
     }
 

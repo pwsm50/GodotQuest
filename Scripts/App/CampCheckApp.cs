@@ -649,8 +649,8 @@ public abstract partial class CampCheckApp : Node3D
             }
             if (feel != "")
             {
-                if (feel is "glass" or "glassfire" or "moving") CharacterSave.TestFolder ??= Path.Combine(Path.GetTempPath(), "camp-check-glass", Guid.NewGuid().ToString("N"));
-                await StartWorldAsync(opts,false,CreateDefaultDraft(),feel is "floors" ? opts.Zone ?? "freportn" : feel is "fire" or "smoke" or "rainbow" or "click" or "lava" or "slime" or "liquid" or "swimmers" ? opts.Zone ?? "gfaydark" : feel is "glass" or "moving" ? opts.Zone ?? "potorment" : feel is "glassfire" ? opts.Zone ?? "poearthb" : feel is "swim" or "dive" or "water" or "swimpose" ? "butcher" : "gfaydark",null,"Combat checks");
+                if (feel is "glass" or "glassfire" or "moving" or "sludge") CharacterSave.TestFolder ??= Path.Combine(Path.GetTempPath(), "camp-check-glass", Guid.NewGuid().ToString("N"));
+                await StartWorldAsync(opts,false,CreateDefaultDraft(),feel is "floors" ? opts.Zone ?? "freportn" : feel is "fire" or "smoke" or "rainbow" or "click" or "lava" or "slime" or "sludge" or "liquid" or "swimmers" ? opts.Zone ?? "gfaydark" : feel is "glass" or "moving" ? opts.Zone ?? "potorment" : feel is "glassfire" ? opts.Zone ?? "poearthb" : feel is "swim" or "dive" or "water" or "swimpose" ? "butcher" : "gfaydark",null,"Combat checks");
                 if (_session?.Gameplay is not {} feelGame) { Leave(1); return; }
                 await ToSignal(GetTree().CreateTimer(.4),SceneTreeTimer.SignalName.Timeout);
                 if (feel=="dive") { Leave(await CheckDivingAsync() ? 0 : 1); return; }
@@ -702,6 +702,12 @@ public abstract partial class CampCheckApp : Node3D
                 {
                     try { Leave(await LiquidChecks.Run(feelGame,_session,CaptureAsync) ? 0 : 1); }
                     catch (Exception e) { GD.Print("LIQUID failed "+e); Leave(1); }
+                    return;
+                }
+                if (feel=="sludge")
+                {
+                    try { Leave(await SludgeChecks.Run(feelGame,_session,CaptureAsync) ? 0 : 1); }
+                    catch (Exception e) { GD.Print("SLUDGE failed "+e); Leave(1); }
                     return;
                 }
                 if (feel=="swimmers")

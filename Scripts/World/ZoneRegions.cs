@@ -26,6 +26,14 @@ internal sealed class ZoneRegions
         using var stream = typeof(ZoneRegions).Assembly.GetManifestResourceStream("WaterGaps.json") ?? throw new InvalidOperationException("WaterGaps.json is not embedded");
         return JsonSerializer.Deserialize<Dictionary<string, JsonElement[][]>>(stream)!;
     });
+    // The liquids whose surface is the painted sludge (SludgeSurface.cs). The volumes themselves say water, or lava in the Crypt
+    // of Decay. The Plane of Time also has clean water, so there only the two pools of its disease wing count, in metres.
+    private static readonly Dictionary<string, Aabb[]> Filthy = new(StringComparer.OrdinalIgnoreCase)
+    {
+        ["podisease"] = [], ["codecay"] = [],
+        ["potimeb"] = [new(new(50, -20, -120), new(70, 22, 70)), new(new(-118, 95, -120), new(68, 12, 70))],
+    };
+    private Aabb[]? _filthy;
     private readonly Gap[] _gaps;
     private readonly float _unitScale;
     private readonly Region[] _nodes;
@@ -69,7 +77,7 @@ internal sealed class ZoneRegions
             if (!water && !nodes.Any(n => n.Line != null || n.Burns)) return null;
             var toWorld = new Transform3D(new Vector3(m[0], m[1], m[2]), new Vector3(m[4], m[5], m[6]),
                 new Vector3(m[8], m[9], m[10]), new Vector3(m[12], m[13], m[14])).Scaled(Vector3.One * unitScale);
-            return new ZoneRegions(nodes, toWorld.AffineInverse(), gaps, unitScale) { HasWater = water };
+            return new ZoneRegions(nodes, toWorld.AffineInverse(), gaps, unitScale) { HasWater = water, _filthy = Filthy.GetValueOrDefault(code) };
         }
         catch (Exception ex) when (ex is JsonException or KeyNotFoundException or InvalidOperationException or IOException or FormatException)
         {
@@ -104,6 +112,9 @@ internal sealed class ZoneRegions
     internal bool IsLava(Vector3 world) => LiquidAt(world) is { Wet: true, Burns: true };
     /// <summary>EverQuest's water that blocks the line of sight: the slime of Guk, Runnyeye and Cazic-Thule.</summary>
     internal bool IsSlime(Vector3 world) => LiquidAt(world).Slime;
+    /// <summary>Whether there is sludge anywhere, and whether a point is in it. It is also water or lava, and acts like that.</summary>
+    internal bool HasSludge => HasWater && _filthy != null;
+    internal bool IsSludge(Vector3 world) => _filthy != null && (_filthy.Length == 0 || _filthy.Any(b => b.HasPoint(world))) && LiquidAt(world).Wet;
     /// <summary>Whether a point is in lava or in a wall of fire.</summary>
     internal bool Burns(Vector3 world) => LiquidAt(world).Burns;
     internal Line? LineAt(Vector3 world) => LeafAt(world).Line;

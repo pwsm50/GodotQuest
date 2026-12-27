@@ -109,6 +109,7 @@ internal sealed partial class GameServer : Node
             _nextSweep = now + 1;
             SweepOffers();
             SweepTrades();
+            SweepCalls();
             Sweep(now);
         }
         if (_stopAt is not { } end || now < end && _guests.Count > 0) return;
@@ -221,6 +222,7 @@ internal sealed partial class GameServer : Node
                 if (guest.Look != null && _zones.TryGetValue(guest.Zone, out var zone)) zone.Handle(guest.Id, kind, r);
                 break;
             case >= Msg.Party and <= Msg.Aid: HandleParty(guest, kind, r); break;
+            case >= Msg.Graves and <= Msg.Consent: HandleGrave(guest, kind, r); break;
             case >= Msg.TradeAsk and <= Msg.TradeEnd: HandleTrade(guest, kind, r); break;
             default: throw new InvalidDataException($"Its kind {(byte)kind} is unknown.");
         }
@@ -332,6 +334,7 @@ internal sealed partial class GameServer : Node
             Show(guest, other);
         }
         JoinParties(guest);
+        OfferRaise(guest);
         ShareZone(guest);
         Log(arrives ? $"{look.Name} enters the world in {zone}." : $"{look.Name} is now in {zone}.");
         if (arrives) Tell(_guests.Values.Where(g => g != guest && g.Playing), $"{look.Name} has come online.");
@@ -350,6 +353,7 @@ internal sealed partial class GameServer : Node
         (guest.Look, guest.Move) = (null, null);
         if (quiet) return;
         LeaveParties(guest.Id);
+        ForgetCalls(guest.Id);
         Log($"{name} has left.");
         Tell(_guests.Values.Where(g => g.Playing), $"{name} has gone offline.");
     }

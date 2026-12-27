@@ -9,7 +9,7 @@ namespace CampCheck.UI;
 internal partial class ChatUI
 {
     private static readonly string[] Commands = (
-        "help ? kill give bot summonmob summongroup summonraid invite kick leave groupcreate raidcreate raidinvite raidkick groupleader raiddisband raidloot trade raid rs loot lootrules macros macro stopmacro moblog logmob moblogclear clearmoblog logs log " +
+        "help ? kill give bot summonmob summongroup summonraid invite kick leave groupcreate raidcreate raidinvite raidkick groupleader raiddisband raidloot trade consent raid rs loot lootrules macros macro stopmacro moblog logmob moblogclear clearmoblog logs log " +
         "say s em me emote sh shout ooc auc auction g gsay group gu guildsay t tell hail h " +
         "newchat renamechat clear tar target con consider faction factions assist ass attack autoattack cast doability melody stopsong " +
         "sit stand duck book inventory map journal loc location who w time weather random ran roll camp " +
@@ -86,7 +86,9 @@ internal partial class ChatUI
         "/newchat"=>"[window name]",
         "/random" or "/roll"=>"[min] [max]",
         "/camp"=>"return to roster",
-        "/corpse"=>"find or drag your corpse",
+        "/corpse"=>"find or drag your corpse, or a friend's",
+        "/consent"=>"name · may drag your corpses",
+        "/trade"=>"trade with the targeted player",
         "/release"=>"do not wait for a resurrection",
         _ when char.IsDigit(cmd[1])=>"first hotbar slot",
         _=>""

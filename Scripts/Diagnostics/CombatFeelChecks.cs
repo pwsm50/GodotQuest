@@ -204,6 +204,7 @@ internal static class CombatFeelChecks
         check(new[]{"d_lava001","d_lavastorm_lava001","t75_newlav1","d_hotlava01","d_lava","t50_veelava1"}.All(n=>LavaSurface.Classify(n)==LavaSurface.Kind.Pool)
             && new[]{"d_lfall01","d_hlfall01","d_lavafall1"}.All(n=>LavaSurface.Classify(n)==LavaSurface.Kind.Fall)
             && new[]{"d_lavaflo01","d_lavaceil01","d_maglava01","d_lava2","d_slava","d_lavabrick","d_lavastorm_wall1"}.All(n=>LavaSurface.Classify(n)==LavaSurface.Kind.None),"molten lava is told apart from cooled lava");
+        check(new[]{"d_a12_01","t75_a12_01","d_cd_falls01","t75_cd_falls01"}.All(SludgeSurface.Classify) && !new[]{"d_cd_ceiling01","t75_newwat1","d_newlav1","d_falls1","t75_charpoop1"}.Any(SludgeSurface.Classify),"sludge is told apart from water, lava and stone");
         var sounds = new ClassicSounds(world.AssetsRoot);
         string[] basics = ["swing","punchhit","club","stab","flshhit1","flshhit2","kickhit","bashshld","waterin","waterout","watundlp","gethit1m","gethit4fb","death_m","death_fl"];
         var missing = basics.Where(n=>!sounds.Has(n)).Concat(game.Content.Npcs.Where(n=>n.Def.IsAttackable).Select(n=>n.Def.ModelCode).Distinct()

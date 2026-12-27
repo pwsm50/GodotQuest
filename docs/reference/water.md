@@ -2,7 +2,7 @@
 
 Code: `WaterSurface.cs` and `Shaders/water.gdshader` (surface), `UnderwaterView.cs` and `Shaders/underwater.gdshader` (view under water), `ZoneRegions.cs` (volumes), `PlayerController.cs` (swimming).
 
-- Zone materials are matched by texture name when the zone loads, so no new bake is needed. Lava has its own surface, see below. Slime, blood and stone keep their textures. New zones may need a name added in `WaterSurface.Classify`. The names of Velious to Planes of Power are in, except the brown sludge of the Crypt of Decay and the Planes of Innovation and Time, and the beds that share their pool's texture. The maps use the same names to draw water.
+- Zone materials are matched by texture name when the zone loads, so no new bake is needed. Lava has its own surface, see below. Slime, blood and stone keep their textures. New zones may need a name added in `WaterSurface.Classify`. The names of Velious to Planes of Power are in, except the sludge, which has its own surface too, and the beds that share their pool's texture. The maps use the same names to draw water.
 - The shader works in world space: moving ripples, refraction, colour that deepens with distance through the water, sky reflection and foam where water meets something. The colour comes from the average of the painted texture, so each zone keeps its hue.
 - Under water the fog thickens and a full-screen shader moves the picture by about 0.2% to 0.3% of its size. Interface panels are not affected.
 - Swimming starts with water at 70% of body height. The controls match debug flying without the double tap: level movement, Space up, Shift down. Speed is 70% of normal, and Shift does not slow the swimmer. Space stops with only the head above the surface, and stands up where the bottom is within reach.
@@ -29,6 +29,15 @@ Code: `WaterSurface.cs` and `Shaders/water.gdshader` (surface), `UnderwaterView.
 - It does no damage. No source says that it did in EverQuest, and none says outright that it did not.
 - Creatures keep their line of sight through it, unlike in EverQuest.
 - `CAMP_CHECK_FEEL_ONLY=slime` with `--self-test --zone` checks a zone.
+
+## Sludge
+
+- The sewage of the later planes is one painted liquid, `a12_01` for pools and `cd_falls01` for falls: green in the Plane of Disease, brown in the Crypt of Decay and the Planes of Innovation, Torment, Tranquility and Time. `SludgeSurface.cs` replaces it with `Shaders/sludge.gdshader` and holds the two sets of colours. The maps draw it as slime.
+- It is only a look. The volumes stay what EverQuest marked: water in the Plane of Disease and the Plane of Time, lava in the Crypt of Decay, where it burns as before. In the Planes of Innovation, Torment and Tranquility the sludge has no volume of its own. `ZoneRegions.IsSludge` knows which volumes have it on top; in the Plane of Time that is two pools, listed in `Filthy`.
+- `UnderwaterView.SludgeSight` sets how far one sees in it. Muck runs off the view for 2.2 s after coming up.
+- `SludgeLife.cs` has the big bubbles within 24 m, the shreds under the surface, and the filth on the player (`Shaders/sludge_coat.gdshader`, drawn once more over body and gear). It stays for 12 s and falls off over 75 s, or 5 s in clean water. Waders are dirty only as far up as they stood in it. Other players and creatures stay clean.
+- A screen mostly full of sludge costs about 1.8 ms on Paul's graphics card at 3440 x 1440.
+- `CAMP_CHECK_FEEL_ONLY=sludge` with `--self-test --zone` checks a zone and, with a display, takes pictures.
 
 ## Lava
 

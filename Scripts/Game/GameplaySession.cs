@@ -350,7 +350,7 @@ public partial class GameplaySession : Node
             Vector3 from = new(npc.WorldX, npc.WorldY + MathF.Min(1.4f, MathF.Max(0.5f, height * 0.65f)), npc.WorldZ);
             Vector3 to = new(playerPosition.X, playerPosition.Y + 1.0f, playerPosition.Z);
             if (from.DistanceSquaredTo(to) < 1e-4f) return true;
-            PhysicsRayQueryParameters3D query = PhysicsRayQueryParameters3D.Create(from, to, 1);
+            using PhysicsRayQueryParameters3D query = PhysicsRayQueryParameters3D.Create(from, to, 1);
             query.CollideWithAreas = false;
             query.CollideWithBodies = true;
             Godot.Collections.Dictionary hit = space.IntersectRay(query);
