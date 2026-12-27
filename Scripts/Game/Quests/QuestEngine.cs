@@ -273,7 +273,7 @@ internal sealed partial class QuestEngine
         var life = LifeOf(npc);
         life.Kept.Clear();
         _gifts = _checks = 0;
-        _returned = false;
+        _returned = _accepted = _refused = false;
         Table? trade = null;
         bool heard = Fire(npc, "trade", e =>
         {
@@ -293,7 +293,7 @@ internal sealed partial class QuestEngine
         }
         foreach (int item in back) World.Give(item, 1);
         if (coins > 0) World.AddCopper(coins);
-        return heard && (_gifts > 0 || back.Count + (coins > 0 ? 1 : 0) == 0 && !_returned);
+        return heard && (_gifts > 0 || _accepted || back.Count + (coins > 0 ? 1 : 0) == 0 && !_refused);
     }
 
     private Table TradeTable(IReadOnlyList<int> items, int copper)
@@ -309,7 +309,8 @@ internal sealed partial class QuestEngine
         => (int)((t.Get("platinum").CastToNumber() ?? 0) * 1000 + (t.Get("gold").CastToNumber() ?? 0) * 100 + (t.Get("silver").CastToNumber() ?? 0) * 10 + (t.Get("copper").CastToNumber() ?? 0));
 
     private int _gifts, _checks;
-    private bool _returned;
+    /// <summary>The script gave back what was left, found its set complete, and had something left to give back.</summary>
+    private bool _returned, _accepted, _refused;
 
     /// <summary>A script rewarded the player.</summary>
     internal void Gave() => _gifts++;

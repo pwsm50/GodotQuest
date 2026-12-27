@@ -16,6 +16,8 @@ public sealed class CharacterDraft
     public GenderId Gender { get; set; } = GenderId.Male;
     public int FaceIndex { get; set; }
     public DeityId Deity { get; set; } = DeityId.Tunare;
+    /// <summary>The home city depends on the deity too. False for characters made before it did.</summary>
+    public bool DeityHome { get; set; }
     public Dictionary<StatId, int> BonusPoints { get; set; } = new();
 
     public int TotalBonusPoints => BonusPoints.Values.Sum();
@@ -37,6 +39,7 @@ public sealed class CharacterDraft
             Gender = Gender,
             FaceIndex = FaceIndex,
             Deity = Deity,
+            DeityHome = DeityHome,
             BonusPoints = new Dictionary<StatId, int>(BonusPoints),
         };
     }
@@ -182,6 +185,7 @@ public static class CharacterCreationRules
             Race = RaceId.WoodElf,
             Class = ClassId.Ranger,
             Deity = DeityId.Tunare,
+            DeityHome = true,
             Gender = GenderId.Male,
             FaceIndex = 0,
             Name = "Leafrunner",

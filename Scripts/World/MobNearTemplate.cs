@@ -541,7 +541,10 @@ public sealed class NearMobTemplate
         if (clip == null || !player.HasAnimation(clip)) return 0;
         Animation? anim = player.GetAnimation(clip);
         if (anim == null) return 0;
-        anim.LoopMode = loop ? Animation.LoopModeEnum.Linear : Animation.LoopModeEnum.None;
+        // Players and creatures of one race share the clip, and a change is announced to every player of it. While a
+        // zone loads that would come from another thread, so only a real change is written.
+        var mode = loop ? Animation.LoopModeEnum.Linear : Animation.LoopModeEnum.None;
+        if (anim.LoopMode != mode) anim.LoopMode = mode;
         return anim.Length;
     }
 

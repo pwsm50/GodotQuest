@@ -1050,7 +1050,7 @@ public partial class GameplaySession : Node
     private void TryTalkToTarget(bool said = false)
     {
         if (Target == null) { ShowMessage("Target an NPC first (Tab or click), then press H."); return; }
-        if (!said && Quests?.Handles(Target, "say") == true && !Aggressive(Target))
+        if (!said && (Quests?.Handles(Target, "say") == true || Quests?.Handles(Target, "trade") == true) && !Aggressive(Target))
         {
             if (!InTalkRange(Target)) { ShowMessage($"Move closer to {Target.Name} to talk."); return; }
             var npc = Target;

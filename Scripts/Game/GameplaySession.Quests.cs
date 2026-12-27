@@ -96,33 +96,76 @@ public partial class GameplaySession
     private string HomeName(SpawnedNpc npc) => npc.Def.HomeZone is { } home ? ZoneExits.NameOf(home) : _world.Meta.ZoneName;
     private bool Aggressive(SpawnedNpc npc) => _combatMobs.TryGetValue(npc.Id, out var mob) && mob.Aggroed;
 
+    /// <summary>A line of the table of starting notes: who gets which, and who takes it where.</summary>
+    internal sealed record StartNote(int Race, int Cls, int Deity, string Zone, int Item, string At, string To);
+
+    private static readonly Lazy<List<StartNote>> StartNotes = new(() =>
+    {
+        using var doc = ZonePopulation.Open("_start", "Quests");
+        return doc?.RootElement.EnumerateArray().Select(e => new StartNote(e.GetProperty("race").GetInt32(), e.GetProperty("cls").GetInt32(), e.GetProperty("deity").GetInt32(),
+            e.GetProperty("zone").GetString()!, e.GetProperty("item").GetInt32(), e.GetProperty("at").GetString()!, e.GetProperty("to").GetString()!)).Where(n => n.To.Length > 0).ToList() ?? [];
+    });
+
+    /// <summary>
+    /// The note of EverQuest for this character. One for a guild in the home city goes before one for another city,
+    /// and the character's own deity goes before a note for everyone.
+    /// </summary>
+    internal static StartNote? NoteFor(CharacterDraft draft)
+    {
+        var home = StartLocationResolver.Get(draft);
+        int race = (int)draft.Race + 1, cls = (int)draft.Class + 1, deity = FactionTable.DeityNumber(draft.Deity);
+        var fits = StartNotes.Value.Where(n => n.Race == race && n.Cls == cls)
+            .GroupBy(n => (n.Deity == 0 || n.Deity == deity, n.Zone == home.ZoneCode || n.At == home.ZoneCode, n.At == home.ZoneCode) switch
+            {
+                (true, true, _) => n.Deity == 0 ? 1 : 0,
+                (false, _, true) => 2,
+                (true, false, _) => n.Deity == 0 ? 4 : 3,
+                _ => 5,
+            }).MinBy(g => g.Key)?.ToList();
+        if (fits is not { Count: > 1 }) return fits?[0];
+        // No guild of the city follows the deity, but several would take the character. The nearest hall is the one they stand in.
+        var folk = ZonePopulation.Load(home.ZoneCode)?.Points;
+        return fits.MinBy(n => folk?.Find(p => IsCalled(p.Name, n.To)) is { } master ? Math.Pow(master.EqX - home.EqX, 2) + Math.Pow(master.EqY - home.EqY, 2) : double.MaxValue);
+    }
+
     /// <summary>The note that sends a new character to the guild master, as in EverQuest.</summary>
     internal void GiveStartingNote()
     {
-        using var doc = ZonePopulation.Open("_start", "Quests");
-        if (doc == null) return;
-        int race = (int)_draft.Race + 1, cls = (int)_draft.Class + 1, deity = FactionTable.DeityNumber(_draft.Deity);
-        int Number(System.Text.Json.JsonElement e, string key) => e.GetProperty(key).GetInt32();
-        var fits = doc.RootElement.EnumerateArray().Where(e => Number(e, "race") == race && Number(e, "cls") == cls && Number(e, "deity") is var d && (d == 0 || d == deity)).ToList();
-        if (fits.Count == 0) return;
-        var note = fits.OrderByDescending(e => e.GetProperty("zone").GetString() == _start.ZoneCode).ThenByDescending(e => Number(e, "deity")).First();
-        int item = Number(note, "item");
-        if (DroppedItems.FindId(item) is not { } id) return;
+        if (NoteFor(_draft) is not { } note || DroppedItems.FindId(note.Item) is not { } id) return;
         Character.Inventory.Grant(id);
-        string master = _start.GuildHallName.Length > 0 ? _start.GuildHallName : "your guild";
-        QuestRecord.Notes.Add(new QuestNote
-        {
-            Id = "errand|" + item, Title = QuestRecord.NameOf(item), Npc = Character.ClassName + " guild master", ZoneName = _world.Meta.ZoneName,
-            Said = $"You carry a note for {master}. Hand it to your guild master to be welcomed.", Wants = [item], Pieces = 1, Errand = true,
-        });
+        QuestRecord.Notes.Add(Describe(note, new QuestNote()));
         Sheet.UpdateBag();
         Journal.Refresh();
+    }
+
+    private static QuestNote Describe(StartNote from, QuestNote note)
+    {
+        string where = ZoneExits.NameOf(from.At);
+        (note.Id, note.Title, note.Npc, note.ZoneName) = ("errand|" + from.Item, QuestRecord.NameOf(from.Item), from.To, where);
+        (note.Said, note.Wants, note.Pieces, note.Errand) = ($"You carry a note for your guild. Hand it to {from.To} in {where} to be welcomed.", [from.Item], 1, true);
+        return note;
     }
 
     internal void RestoreQuests(QuestRecord? saved)
     {
         QuestRecord = saved ?? new QuestRecord();
+        MendStartingNote();
         Journal.Refresh();
+    }
+
+    /// <summary>Some characters once got a note for a guild in another city, and none was told who takes it.</summary>
+    private void MendStartingNote()
+    {
+        var note = QuestRecord.Notes.Find(n => n is { Errand: true, Done: false, Wants.Length: 1 } && !n.Title.StartsWith("Deliver ") && StartNotes.Value.Any(s => s.Item == n.Wants[0]));
+        if (note == null || NoteFor(_draft) is not { } right) return;
+        if (note.Wants[0] != right.Item)
+        {
+            if (DroppedItems.FindId(right.Item) is not { } id || !Character.Inventory.Take(ItemId(note.Wants[0]))) return;
+            Character.Inventory.Grant(id);
+            int at = QuestRecord.Tracked.IndexOf(note.Id);
+            if (at >= 0) QuestRecord.Tracked[at] = "errand|" + right.Item;
+        }
+        Describe(right, note);
     }
 
     private int HeldOf(int item)
@@ -136,8 +179,9 @@ public partial class GameplaySession
     /// <summary>Says something to a creature and shows its answer. False when it has none.</summary>
     internal bool Converse(SpawnedNpc npc, string words)
     {
-        if (Quests == null || !Quests.Handles(npc, "say")) return false;
+        if (Quests == null) return false;
         bool hail = words.StartsWith("hail", StringComparison.OrdinalIgnoreCase);
+        if (!Quests.Handles(npc, "say") && !(hail && Quests.Handles(npc, "trade"))) return false;
         // The trades are looked up first. The answer itself can end the creature's stay.
         var offers = _questTrial.Exchanges(npc, _questStage);
         Listen(npc);
@@ -145,7 +189,12 @@ public partial class GameplaySession
         finally { _listening = null; }
         string text = string.Join("\n", _heard);
         foreach (int item in _received) Deliver(npc, item, text);
-        if (text.Length == 0 && _received.Count == 0) return false;
+        if (text.Length == 0 && _received.Count == 0)
+        {
+            // Someone with nothing to say still takes what they wait for.
+            if (!hail || !npc.IsAlive || !offers.Any(CanHand)) return false;
+            text = $"{npc.Name} looks at what you carry.";
+        }
         Learn(npc, offers, text, hail);
         if (npc.IsAlive && !Aggressive(npc)) Present(npc, text, hail);
         else Content.EndDialog();
@@ -174,7 +223,7 @@ public partial class GameplaySession
         if (_topics.Count > MostTopics) _topics.RemoveRange(MostTopics, _topics.Count - MostTopics);
 
         var node = new DialogNodeDef { Id = "quest", NpcText = text, Heard = true };
-        foreach (var offer in _questTrial.Exchanges(npc, _questStage).Where(e => e.Rewards && CanHand(e)).DistinctBy(QuestRecord.List))
+        foreach (var offer in _questTrial.Exchanges(npc, _questStage).Where(CanHand).DistinctBy(QuestRecord.List))
             node.Options.Add(new DialogOptionDef { Text = $"Give {QuestRecord.List(offer)}.", Action = DialogAction.Hand, Offer = offer });
         foreach (var (shown, words) in _topics)
             node.Options.Add(new DialogOptionDef { Text = char.ToUpperInvariant(shown[0]) + shown[1..], Action = DialogAction.Ask, Words = words });
@@ -225,7 +274,7 @@ public partial class GameplaySession
         {
             var type = _questWorld.TypeOf(npc);
             foreach (var note in QuestRecord.Notes.Where(n => !n.Done && n.Errand && items.Contains(n.Wants[0]))) note.Done = true;
-            if (known != null && (_wasRewarded || known.Rewards))
+            if (known != null)
             {
                 QuestRecord.Learn(npc, type, DataZone(npc.Def), HomeName(npc), known, text);
                 var note = QuestRecord.Find(QuestRecord.IdOf(type, DataZone(npc.Def), known))!;
@@ -234,6 +283,8 @@ public partial class GameplaySession
             }
             foreach (int item in _received) if (!items.Contains(item)) Deliver(npc, item, text);
         }
+        else if (QuestRecord.Notes.Find(n => !n.Done && n.Errand && items.Contains(n.Wants[0]) && !n.Title.StartsWith("Deliver ") && !IsCalled(npc.Name, n.Npc)) is { } meant)
+            ShowMessage($"{meant.Title} is for {meant.Npc} in {meant.ZoneName}.", 6.0);
         Sheet.Refresh();
         ActionBar.Refresh();
         Journal.Refresh();
@@ -280,6 +331,9 @@ public partial class GameplaySession
         Journal.Refresh();
     }
 
+    /// <summary>The scripts' data writes "O`Danos" where the game has "O'Danos".</summary>
+    internal static bool IsCalled(string shown, string name) => shown.Replace('`', '\'').Equals(name.Replace('`', '\''), StringComparison.OrdinalIgnoreCase);
+
     internal static bool Mentions(string text, string item)
     {
         if (text.Contains(item, StringComparison.OrdinalIgnoreCase)) return true;
@@ -314,7 +368,21 @@ public partial class GameplaySession
     }
 
     internal List<Exchange> ExchangesForTest(SpawnedNpc npc) => _questTrial.Exchanges(npc, _questStage);
-    internal bool HandForTest(SpawnedNpc npc, Exchange offer) => Hand(npc, offer);
+    internal int TypeForTest(SpawnedNpc npc) => _questWorld.TypeOf(npc);
+    /// <summary>Another race, class and deity, with nothing done yet. The body stays.</summary>
+    internal void BecomeForTest(CharacterDraft draft)
+    {
+        (_draft.Race, _draft.Class, _draft.Deity, _draft.DeityHome) = (draft.Race, draft.Class, draft.Deity, draft.DeityHome);
+        Factions.Restore(null);
+        QuestRecord = new QuestRecord();
+    }
+    internal void CalmForTest() { foreach (var mob in _combatMobs.Values) mob.Aggroed = mob.AggroPet = false; }
+    /// <summary>Whoever is after the player forgets it, and this creature likes them.</summary>
+    internal void TrustForTest(SpawnedNpc npc)
+    {
+        CalmForTest();
+        Factions.Add(FactionTable.Primary(npc.Def.FactionGroup), 2000);
+    }
     internal List<GroundThing> GroundForTest => _questWorld.Ground.ToList();
     internal Vector3 PlaceForTest(GroundThing thing) => _ground.PlaceOf(thing) ?? Vector3.Zero;
 

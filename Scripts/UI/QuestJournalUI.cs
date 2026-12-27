@@ -163,7 +163,7 @@ public partial class QuestJournalUI : CanvasLayer
     private string Need(Entry e)
     {
         // A delivery notes who gave the item. Only the guild note says who it is for.
-        if (e.Ready) return e.Note is { Errand: true } ? (e.Quest.Title.StartsWith("Deliver ") ? "Given by " : "Take it to your ") + e.Giver : "Ready for " + e.Giver;
+        if (e.Ready) return e.Note is { Errand: true } ? (e.Quest.Title.StartsWith("Deliver ") ? "Given by " : "Take it to ") + e.Giver : "Ready for " + e.Giver;
         return string.Join("  ·  ", e.Active!.Steps.Where(s => !s.Done).Select(s => StepDescription(s.Def) + (s.Def.Count > 1 ? $" {s.Current}/{s.Def.Count}" : "")));
     }
 

@@ -93,7 +93,7 @@ internal sealed partial class CharacterSelectPage : ScenePage
     }
 
     private static string ZoneName(CharacterSave save)
-        => ZoneNames.Of(save.Zone.Length > 0 ? save.Zone : StartLocationResolver.Get(save.Draft.Race, save.Draft.Class).ZoneCode);
+        => ZoneNames.Of(save.Zone.Length > 0 ? save.Zone : StartLocationResolver.Get(save.Draft).ZoneCode);
 
     private static Button Row(VBoxContainer list, Action press)
     {

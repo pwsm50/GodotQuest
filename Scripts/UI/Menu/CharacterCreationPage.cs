@@ -197,6 +197,7 @@ internal sealed partial class CharacterCreationPage : ScenePage
     internal void Use(CharacterDraft draft)
     {
         Draft = draft.Clone();
+        Draft.DeityHome = true;
         Sanitize();
         Refresh();
     }
@@ -315,7 +316,7 @@ internal sealed partial class CharacterCreationPage : ScenePage
             plus.Disabled = left <= 0;
         }
 
-        var start = StartLocationResolver.Get(Draft.Race, Draft.Class);
+        var start = StartLocationResolver.Get(Draft);
         _zone.Text = start.ZoneName.ToUpperInvariant();
         _title.Text = $"{race.Name} {profession.Name}";
         _hall.Text = start.CityName == start.ZoneName ? "" : $"Starting in {start.CityName}";
@@ -323,7 +324,7 @@ internal sealed partial class CharacterCreationPage : ScenePage
         _problem.Text = string.Join("  ", problems);
         _create.Disabled = problems.Count > 0;
 
-        string look = $"{Draft.Race}|{Draft.Class}|{Draft.Gender}|{Draft.FaceIndex}";
+        string look = $"{Draft.Race}|{Draft.Class}|{Draft.Gender}|{Draft.FaceIndex}|{start.ZoneCode}|{start.EqX}";
         if (look == _seen || !IsVisibleInTree()) return;
         _seen = look;
         // The one on the set is complete already, whatever is still to be filled in here.

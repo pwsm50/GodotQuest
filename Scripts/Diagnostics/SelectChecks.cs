@@ -215,7 +215,7 @@ internal static class SelectChecks
                     page.Pick(profession);
                     await Until(() => app.SelectReady, $"{race} {profession}");
                     var world = app.Stage!;
-                    var start = StartLocationResolver.Get(race, profession);
+                    var start = StartLocationResolver.Get(page.Draft);
                     var at = world.Player!.GlobalPosition;
                     var home = world.Home(start).Place;
                     var eq = EqZoneMapper.TryLoad(world.AssetsRoot, world.ZoneCode, world.Meta.UnitScale)!.ToEq(at);

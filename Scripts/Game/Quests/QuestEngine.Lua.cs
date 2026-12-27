@@ -172,6 +172,7 @@ internal sealed partial class QuestEngine
                 int before = kept?.Count ?? 0;
                 var result = context.Call(original, Rest(a));
                 if (kept != null && check == "check_turn_in" && !result.CastToBool() && kept.Count > before) kept.RemoveRange(before, kept.Count - before);
+                if (check == "check_turn_in" && result.CastToBool()) _accepted = true;
                 return result;
             });
         }
@@ -180,6 +181,7 @@ internal sealed partial class QuestEngine
         {
             var result = context.Call(give, Rest(a));
             _returned = true;
+            _refused |= result.CastToBool();
             return result;
         });
     }

@@ -149,8 +149,21 @@ for (const code of fs.readdirSync(SCRIPTS)) {
 }
 
 // ---- the note a new character carries to the guild
+// Who takes a note, and where: [zone, name].
+const scripts = fs.readdirSync(SCRIPTS, { recursive: true }).filter(f => f.endsWith('.lua')).map(f => [f.replace(/\\/g, '/'), fs.readFileSync(path.join(SCRIPTS, f), 'latin1')]);
+const names = new Map(db.npc_types.map(n => [fileName(plain(n.name)), plain(n.name)]));
+function takersOf(item) {
+    const asks = new RegExp(`item\\d\\s*=\\s*${item}\\b`);
+    return scripts.filter(([, text]) => asks.test(text)).map(([file]) => {
+        const [zone, name] = file.slice(0, -4).split('/');
+        return [zone, names.get(name) ?? plain(npcs.get(Number(name))?.name ?? name)];
+    });
+}
 const notes = db.starting_items.filter(s => s.itemid >= 18000 && s.itemid < 19000 && s.gm === 0 && s.min_expansion <= LAST_EXPANSION)
-    .map(s => ({ race: s.race, cls: s.class, deity: s.deityid, zone: codes.get(s.zoneid) ?? '', item: s.itemid }));
+    .map(s => {
+        const zone = codes.get(s.zoneid) ?? '', takers = takersOf(s.itemid), by = takers.find(t => t[0] === zone) ?? takers[0];
+        return { race: s.race, cls: s.class, deity: s.deityid, zone, item: s.itemid, at: by?.[0] ?? '', to: by?.[1] ?? '' };
+    });
 fs.writeFileSync(path.join(DATA, '_start.json'), '[\n' + notes.map(n => JSON.stringify(n)).join(',\n') + '\n]\n');
 // Every zone a script can name, by EverQuest's number.
 fs.writeFileSync(path.join(DATA, '_zones.json'), lines(Object.fromEntries([...codes].filter(([id]) => id > 0).sort((a, b) => a[0] - b[0]).map(([id, code]) => [id, [code, zones.get(code).long_name, zones.get(code).safe_x, zones.get(code).safe_y, zones.get(code).safe_z]]))) + '\n');

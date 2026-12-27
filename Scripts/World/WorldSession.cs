@@ -135,7 +135,7 @@ public sealed class WorldSession
         loading?.SetStatus("Resolving converted zone...", 0.05, $"Cache: {cacheRoot}");
         await NextFrame(host);
 
-        StartLocationDef? start = draft != null ? StartLocationResolver.Get(draft.Race, draft.Class) : null;
+        StartLocationDef? start = draft != null ? StartLocationResolver.Get(draft) : null;
         bool startFallback = false;
         string zoneNotice = "";
         string? zoneCode;
@@ -389,7 +389,7 @@ public sealed class WorldSession
             Player.QueueFree();
         }
         FreePlayerTemplate();
-        (Draft, StartLocation, HomeSpawn, Equipment) = (draft, StartLocationResolver.Get(draft.Race, draft.Class), null, null);
+        (Draft, StartLocation, HomeSpawn, Equipment) = (draft, StartLocationResolver.Get(draft), null, null);
         _playerTemplate = body ?? NearTemplate;
         PlacePlayer(null);
     }
