@@ -331,29 +331,6 @@ internal sealed class ZoneBuilder
         return path;
     }
 
-    public ZoneLineDef AddZoneLine(string toZone, float x, float z, float radius, float destX, float destZ, float destYaw, string note)
-    {
-        string id = $"line_{Zone.ZoneCode}_to_{toZone}";
-        int dup = 2;
-        while (Zone.ZoneLines.Exists(l => l.Id == id)) id = $"line_{Zone.ZoneCode}_to_{toZone}_{dup++}";
-        var line = new ZoneLineDef
-        {
-            Id = id,
-            FromZone = Zone.ZoneCode,
-            ToZone = toZone,
-            ToZoneName = ClassicZoneContentDatabase.ZoneDisplayName(toZone),
-            OffsetX = x,
-            OffsetZ = z,
-            RadiusMeters = radius,
-            DestinationOffsetX = destX,
-            DestinationOffsetZ = destZ,
-            DestinationYawRadians = destYaw,
-            Note = note,
-        };
-        Zone.ZoneLines.Add(line);
-        return line;
-    }
-
     public void SetNpcEq(string npcId, float eqX, float eqY, float eqZ)
     {
         NpcDef? npc = Zone.FindNpc(npcId);
@@ -386,19 +363,6 @@ internal sealed class ZoneBuilder
         path.EqX = eqX;
         path.EqY = eqY;
         path.EqZ = eqZ;
-    }
-
-    public void SetZoneLineEq(string toZone, float eqX, float eqY, float eqZ)
-    {
-        foreach (ZoneLineDef line in Zone.ZoneLines)
-        {
-            if (!string.Equals(line.ToZone, toZone, StringComparison.OrdinalIgnoreCase)) continue;
-            line.HasEqCoords = true;
-            line.EqX = eqX;
-            line.EqY = eqY;
-            line.EqZ = eqZ;
-            return;
-        }
     }
 
     private string MobName(string mobId)

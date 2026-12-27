@@ -33,7 +33,7 @@ internal sealed partial class WaterSplashes : Node3D
 
     private readonly WorldSession _world;
     private readonly GameplaySession _game;
-    private readonly WaterRegions _water;
+    private readonly ZoneRegions _water;
     private readonly Action<string, Vector3, float, float> _sound;
     private readonly Dictionary<string, Walker> _walkers = new();
     private readonly List<Splash> _pool = new();
@@ -48,7 +48,7 @@ internal sealed partial class WaterSplashes : Node3D
     /// <summary>When the player last fell in, so the swimming sound does not double the splash.</summary>
     internal ulong PlayerFellAt { get; private set; }
 
-    internal WaterSplashes(WorldSession world, GameplaySession game, WaterRegions water, Action<string, Vector3, float, float> sound)
+    internal WaterSplashes(WorldSession world, GameplaySession game, ZoneRegions water, Action<string, Vector3, float, float> sound)
     {
         Name = "WaterSplashes";
         _world = world;

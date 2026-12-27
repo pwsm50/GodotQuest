@@ -5,7 +5,7 @@ namespace CampCheck.World;
 /// <summary>Murk, tint and a very slight wobble while the camera is below the surface.</summary>
 internal sealed partial class UnderwaterView : CanvasLayer
 {
-    private readonly WaterRegions _water;
+    private readonly ZoneRegions _water;
     private readonly Godot.Environment _environment;
     private readonly ShaderMaterial _shader = new();
     private readonly ColorRect _screen = new();
@@ -15,7 +15,7 @@ internal sealed partial class UnderwaterView : CanvasLayer
 
     internal bool Submerged { get; private set; }
 
-    internal UnderwaterView(WaterRegions water, Godot.Environment environment)
+    internal UnderwaterView(ZoneRegions water, Godot.Environment environment)
     {
         Name = "UnderwaterView";
         // Over the 3D view, under every panel.

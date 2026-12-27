@@ -14,9 +14,6 @@ public partial class GameplaySession
     /// <summary>The spell gives no distance. This is a guess.</summary>
     private const float ShadowStepMeters = 15f;
 
-    /// <summary>A spell takes the player to another zone. Without a destination they go to their guild hall.</summary>
-    internal event Action<string, SpellDestination?>? SpellTravelRequested;
-
     private int _shownRace;
     private readonly Dictionary<string, NearMobTemplate?> _illusionLooks = new();
 
@@ -41,20 +38,9 @@ public partial class GameplaySession
     private void TravelBySpell(string zone, SpellDestination? place)
     {
         zone = EqAssetsIndex.CleanKey(zone);
-        if (zone != EqAssetsIndex.CleanKey(_world.ZoneCode)) { SpellTravelRequested?.Invoke(zone, place); return; }
+        if (zone != EqAssetsIndex.CleanKey(_world.ZoneCode)) { TravelRequested?.Invoke(zone, place); return; }
         if (place != null) Arrive(place);
         else MovePlayer(_world.HomeSpawn ?? _spawnPosition);
-    }
-
-    /// <summary>Puts the player where a spell leads. False when the zone's map cannot place it.</summary>
-    internal bool Arrive(SpellDestination place)
-    {
-        if (EqZoneMapper.TryLoad(_world.AssetsRoot, _world.ZoneCode, _world.Meta.UnitScale) is not { } mapper) return false;
-        Vector3 at = mapper.ToWorld(place.X, place.Y, place.Z);
-        if (!_world.Map.Contains(at.X, at.Z)) return false;
-        MovePlayer(new Vector3(at.X, _world.ClosestFloor(at.X, at.Z, at.Y, 6f, at.Y) + .05f, at.Z));
-        _world.Player?.SetFacingYaw(place.Heading * MathF.Tau / 512f);
-        return true;
     }
 
     private void MovePlayer(Vector3 at)
@@ -63,6 +49,8 @@ public partial class GameplaySession
         player.TeleportTo(at);
         Combat.SetPlayerPosition(at.X, at.Y, at.Z);
         _trail.Clear();
+        _lineArmed = false;
+        _lineFrom = null;
     }
 
     /// <summary>A short jump in a random direction, over ground the player could have walked.</summary>

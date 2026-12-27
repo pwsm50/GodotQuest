@@ -121,7 +121,7 @@ public partial class PlayerController : CharacterBody3D
     public bool IsSwimming => _swimming;
     /// <summary>True while a swing, flinch or cast gesture is playing.</summary>
     public bool InOneShot => _oneShotState.HasValue;
-    internal WaterRegions? Water { get; set; }
+    internal ZoneRegions? Water { get; set; }
     private readonly KinematicCollision3D _footing = new();
 
     /// <summary>Whether the bottom is close enough to stand on with the head well clear of the water.</summary>

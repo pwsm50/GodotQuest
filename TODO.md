@@ -26,7 +26,7 @@ Reported by earlier work. Paul has not ranked these.
 
 - **Two creatures never appear.** Gkzzallk (Plane of Sky) needs a payment of gold that is not written. Hollish Tnoops waits for the death of Shintl Lowbrew, who cannot be attacked. See [zone populations](docs/reference/zone-populations.md#not-in-the-game).
 - **Journeyman's Boots quest.** The quest is not in the game, although its pieces drop.
-- **Most spells on sale are not in the game.** Merchants list 650 scrolls, and about 550 of them have no matching ability yet. See [merchants](docs/reference/merchants.md#scrolls).
+- **Most spells on sale are not in the game.** Merchants list 650 scrolls, and about 500 of them have no matching ability yet. See [merchants](docs/reference/merchants.md#scrolls).
 - **A few gear looks are missing.** 14 hand-written items have no match in EverQuest, and townspeople do not wear robes or hold weapons from the item data. See [equipment looks](docs/reference/equipment-looks.md#not-matched).
 - **Bows, throwing weapons and arrows cannot be fired.** They can be worn and their stats count, but the game has no ranged attack. Arrow damage is not in `Loot.items.json`, because the importer only keeps damage that comes with a delay. See [gear slots](docs/reference/loot-and-inventory.md#gear-slots).
 - **Bard mobs have no songs.** The source data gives them none, so a list has to be found or chosen. See [mob classes](docs/reference/mob-classes.md#where-the-game-differs).
@@ -34,6 +34,9 @@ Reported by earlier work. Paul has not ranked these.
 - **Item effect leftovers.** The player's own illusion, levitation and invisibility spells are not in the game, though items with them work. The Eye of Zomm does nothing. Items cannot go on the hotbar. See [item effects](docs/reference/item-effects.md#known-gaps).
 - **Door leftovers.** Traps such as spears and falling blocks do no harm, creatures do not ride lifts, and the speed of doors and lifts is an estimate. See [doors](docs/reference/doors.md#where-the-game-differs-or-guesses).
 - **Faction leftovers.** Alliance-type spells do not raise standing, and six scripted changes of allegiance are missing. See [factions](docs/reference/factions.md#known-gaps).
+- **Boats do not sail.** They lie at their piers and a click takes you to the next one. Real moving boats need passengers to stand on them and cross zones together. Kunark and Velious boats are only researched. See [zone lines](docs/reference/zone-lines.md#where-the-game-differs).
+- **Eleven zone line volumes lead nowhere.** No source names their destination. See [the research](docs/research/zone-lines/README.md#volumes-without-a-known-destination).
+- **Group travel spells take only the caster.** See [zone lines](docs/reference/zone-lines.md#travel-spells).
 - **Falling does no damage.** This also makes the Plane of Sky's Gravity Flux, which throws the player upward, weaker than it should be. See [raid bosses](docs/reference/raid-bosses.md#not-in-the-game-yet).
 - **18 skills have no real icon.** Paul can choose them in the game: debug mode, then F8, then Pick icons. Picks are saved in `%APPDATA%\CampCheck\icon-choices.json` on Paul's computer. Someone then has to copy them into `Scripts/Game/Content/Icons.json`. See [icons](docs/reference/icons.md#picking-icons-by-hand) for the steps and a format limit.
 - **Fires do not light their surroundings.** Ask Paul first; Paul has not said whether they want this. See [fire](docs/reference/fire.md).
@@ -51,6 +54,7 @@ Reported by earlier work. Paul has not ranked these.
 - [Equipment looks](docs/reference/equipment-looks.md)
 - [Doors, levers and lifts](docs/reference/doors.md)
 - [Plane of Sky travel](docs/reference/plane-of-sky.md)
+- [Zone lines, boats and travel spells](docs/reference/zone-lines.md)
 - [Model sizes](docs/reference/model-sizes.md)
 - [Zone populations](docs/reference/zone-populations.md)
 - [Icons](docs/reference/icons.md)

@@ -89,7 +89,6 @@ internal static class FireChecks
             await Around("dock", dock.MaxBy(f => dock.Count(g => g.Base.DistanceTo(f.Base) < 60)));
         }
         else if (zone == "gfaydark") {
-            foreach (var line in game.Content.Zone.ZoneLines) GD.Print($"FIRE line {System.Text.Json.JsonSerializer.Serialize(line)}");
             foreach (var f in flames.Where(f => f.Size.Y > 1.05f)) GD.Print($"FIRE big {f}");
             await Around("tunnel", flames.MaxBy(f => f.Size.Y));
         }

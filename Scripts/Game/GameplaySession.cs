@@ -68,7 +68,6 @@ public partial class GameplaySession : Node
 
     private SpellBookUI Book => SpellBook;
 
-    public event Action<ZoneLineDef>? ZoneChangeRequested;
 
     public GameplaySession(Node host, WorldSession world, CmdLineOptions opts, CharacterDraft draft,
         StartLocationDef start, bool startFallback, string zoneNotice)
@@ -112,7 +111,7 @@ public partial class GameplaySession : Node
             {
                 int placed = ZoneEqPlacement.Apply(def, mapper, focus, out int unresolved);
                 placementNote = $"eqPlaced={placed} fallbackOffsets={unresolved}";
-                GD.Print($"EverQuest: EQ placement for {_world.ZoneCode} via {Path.GetFileName(mapper.SourcePath)}: {placed} spawn/line/hall entries converted, {unresolved} kept at fallback offsets.");
+                GD.Print($"EverQuest: EQ placement for {_world.ZoneCode} via {Path.GetFileName(mapper.SourcePath)}: {placed} spawn/hall entries converted, {unresolved} kept at fallback offsets.");
             }
             else
             {
@@ -121,7 +120,7 @@ public partial class GameplaySession : Node
             }
         }
         ZoneContentSummary = $"zone={def.ZoneCode} npcs={def.Npcs.Count} mobs={def.Npcs.FindAll(n => n.IsAttackable).Count} " +
-                             $"quests={def.Quests.Count} roam={def.RoamPaths.Count} lines={def.ZoneLines.Count}" +
+                             $"quests={def.Quests.Count} roam={def.RoamPaths.Count}" +
                              (placementNote.Length > 0 ? $" {placementNote}" : "");
         // Resolve saved occupants before building combat records and rendering any models.
         if ((def.ZoneCode == "gfaydark" || populated) && !_opts.SelfTest && !_opts.SkipMenu && !_opts.Benchmark)
@@ -355,6 +354,7 @@ public partial class GameplaySession : Node
         WireItemEffects();
         WireFactions();
         WireSkyTravel();
+        WireFerries();
         WireDoors();
         Combat.PlayerDied += OnPlayerDied;
         Combat.DamageDealt += OnDamageDealt;
@@ -606,7 +606,7 @@ public partial class GameplaySession : Node
             if (HandOver(npc)) return;
             SelectTarget(npc);
         }
-        else if (!ClickDoor(screenPos)) ClickPlatform(screenPos);
+        else if (!ClickDoor(screenPos) && !ClickBoat(screenPos)) ClickPlatform(screenPos);
     }
 
     private void UpdateTargetFrame()
@@ -1206,27 +1206,6 @@ public partial class GameplaySession : Node
             Combat.AddMob(mob);
         }
         _world.Player?.SetCombat(false);
-    }
-
-    private void CheckZoneLines(Vector3 pp)
-    {
-        ZoneLineDef? line = Content.CheckZoneLines(pp.X, pp.Z);
-        if (line == null) return;
-        string to = EqAssetsIndex.CleanKey(line.ToZone);
-        if (!CacheLayout.IsCacheCurrent(_world.CacheRoot, to))
-        {
-            string msg = $"Zone line to {line.ToZoneName} ({to}) — that zone is not converted yet.";
-            if (msg != _lastZoneMsg)
-            {
-                _lastZoneMsg = msg;
-                ShowMessage(msg, 5.0);
-            }
-            GD.Print($"EverQuest: zone line {line.Id} -> {to} (not converted)");
-            return;
-        }
-        ShowMessage($"Crossing into {line.ToZoneName}...", 3.0);
-        GD.Print($"EverQuest: zone line {line.Id} -> {to}");
-        ZoneChangeRequested?.Invoke(line);
     }
 
     private void UpdateInputState()
