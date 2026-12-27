@@ -32,6 +32,9 @@ public sealed partial class CombatMob
     public bool AggroPet { get; set; }
     /// <summary>Starts a fight with a player who comes close. Everything else waits to be attacked.</summary>
     public bool AttacksOnSight { get; set; }
+    /// <summary>Regards the player threateningly, so each look at them nearby may start a fight.</summary>
+    public bool Wary { get; set; }
+    internal double NextWaryLook;
     /// <summary>Running away. It only hits back while cornered.</summary>
     public bool Fleeing { get; set; }
     public bool Cornered { get; set; }

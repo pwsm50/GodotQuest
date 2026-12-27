@@ -65,11 +65,17 @@ internal static class MerchantStock
 
     /// <summary>
     /// How many times the listed price a merchant asks: 1.25 at 75 charisma and never under 1.05. The curve is the
-    /// emulator's fit to recorded prices, for a merchant who neither likes nor dislikes the buyer.
+    /// emulator's fit to recorded prices. Merchants who like the buyer count 11 more charisma, and apprehensive ones ask more.
     /// </summary>
-    internal static double Markup(int charisma, int greed)
+    internal static double Markup(int charisma, int greed, FactionCon regard = FactionCon.Indifferent)
     {
         double extra = greed / 100.0;
+        if (regard <= FactionCon.Amiable) charisma += 11;
+        if (regard > FactionCon.Indifferent)
+            return Math.Max(1.05, charisma <= 60 ? 1 + (143.574 - charisma) / 196.434 + extra
+                : charisma <= 75 ? 1.4 + extra
+                : greed > 0 ? -.25 + 2.073662 / (1 + charisma / 135.0) + .25 + extra
+                : charisma >= 145 ? 1.05 : 1 / (1 - (145 - charisma) / 280.0));
         double asked = charisma <= 60 ? 1 + (120 - charisma) / 220.0 + extra
             : charisma <= 75 ? 1.25 + extra
             : greed > 0 ? -.2487768 + 1.8484118 / (1 + Math.Pow(charisma / 135.1495, 1.001983)) + .25 + extra

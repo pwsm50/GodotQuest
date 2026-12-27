@@ -26,7 +26,7 @@ Guild scroll sellers also keep the list of class spells they had before, because
 
 - **13 merchants are empty.** Six sell only goods from later expansions: Valentin Fireheart, Kif, Liln Sedder, Mar Sedder, Tortuk Everhot and Rezslog. Seven have no stock in the database: Elytan Rantas, Tam Slyspan, Falia Frikniller, Agryn Moonfield, Jail Clerk Maryl, Dealer Shonta and Treasurer Lynn.
 - **Merchant Vaelias** in Greater Faydark is not in the database. The general goods there are copied from the neighbors, which is a guess.
-- Merchants serve everyone. In EverQuest they refuse characters their faction dislikes.
+- Merchants refuse characters their faction dislikes. See [factions](factions.md).
 - Food, drink, light, containers for tradeskills and similar goods can be bought, but most have no use in the game yet.
 - Stock never runs out, and what the player sells does not appear at a merchant.
 

@@ -1,5 +1,9 @@
 # Camp Check changelog
 
+## Unreleased — Factions
+
+Every EverQuest faction up to Planes of Power now counts. Kills change your standing with the classic messages, and it is saved with your character. Guards and townspeople who hate you attack on sight and can be fought, so a dark elf is no longer safe in Kelethin. Merchants refuse people they dislike and charge friends less. You can attack peaceful townspeople by pressing attack twice, and their friends will help them. `/con` shows how the target regards you, and `/faction` lists your standings. See [factions](docs/reference/factions.md).
+
 ## Unreleased — Coins collect themselves, and a new character sheet layout
 
 Coins from a kill go straight into your purse, and a corpse that held only coins no longer needs looting. Coins still waiting on corpses in an older save are collected when it loads. Raid loot still goes to whoever it is assigned to. On the character sheet, armor is on the left, jewelry and the face slot on the right, and weapons and ammo below the character. Health and endurance bars are gone from there, and experience sits under the stats. Item icons fill their cells, and stack sizes and charges are in the tooltip.

@@ -1,3 +1,4 @@
+using CampCheck.Game;
 using CampCheck.Game.Characters;
 using CampCheck.Game.Combat;
 using CampCheck.Game.Content;
@@ -195,7 +196,7 @@ public partial class GameplaySession
         {
             // A boss that has given up ignores the player until it is home.
             bool retreating = p?.ReturningAfterExit==true || npc.Def.IsRaidBoss && npc.Busy;
-            if (!retreating && mob.AttacksOnSight) TryAggro(npc, mob, at, player);
+            if (!retreating && (mob.AttacksOnSight || mob.Wary)) TryAggro(npc, mob, at, player);
         }
         else if (npc.Def.IsRaidBoss && at.DistanceTo(Engage(npc).Home) > RaidLeashMeters)
         {
@@ -207,6 +208,9 @@ public partial class GameplaySession
             if (mob.Pet != null) mob.Pet.Aggroed = false;
             ShowMessage($"{npc.Name} loses interest and returns home.");
         }
+
+        // A guard at peace with the player keeps its post in TickGuards.
+        if (npc.Def.Kind == NpcKind.Guard && !mob.Aggroed) return;
 
         if (mob.Aggroed)
         {
@@ -242,13 +246,13 @@ public partial class GameplaySession
     {
         float aggro = npc.Def.AggroRangeMeters > 0.1f ? npc.Def.AggroRangeMeters : 8f;
         if (mob.IsCharmed || mob.IsControlled || mob.IsLulled || mob.Overlooks(Character)) return;
-        // Creatures far below the player's level know better. The undead do not.
-        if (npc.Def.Level - Character.Level < -5 && !npc.Def.IsUndead) return;
+        // Creatures far below the player's level know better. The undead do not, and seasoned townspeople do not care.
+        if (npc.Def.Level - Character.Level < -5 && !npc.Def.IsUndead && (npc.Def.Kind == NpcKind.Mob || npc.Def.Level < 18)) return;
         // On land a mob notices what is on its own level. In water it can look up and down as well.
         bool near = IsWet(at) && IsWet(player)
             ? at.DistanceTo(player) <= aggro
             : Planar(at, player) <= aggro && MathF.Abs(at.Y - player.Y) <= AggroVerticalMeters + Planar(at, player) * 0.4f;
-        if (!near || !HasLineOfSight(npc, player)) return;
+        if (!near || !mob.AttacksOnSight && !LosesPatience(mob) || !HasLineOfSight(npc, player)) return;
         mob.Aggroed = true;
         mob.AttackTimer = MathF.Max(mob.AttackTimer, 1.0f);
         ShowMessage($"{npc.Name} attacks you!", 4.0);
@@ -266,12 +270,14 @@ public partial class GameplaySession
     private IEnumerable<(SpawnedNpc Npc, CombatMob Mob)> Friends(SpawnedNpc npc, Vector3 at, float radius)
     {
         string? group = npc.Def.SocialGroup;
-        if (group == null) yield break;
+        int faction = npc.Def.FactionGroup;
+        if (group == null && faction == 0) yield break;
         foreach (CombatMob other in _combatMobs.Values)
         {
             if (!other.IsAlive || other.DefId == npc.Id || other.IsCharmed) continue;
             if (MathF.Abs(other.X - at.X) > radius || MathF.Abs(other.Z - at.Z) > radius || MathF.Abs(other.Y - at.Y) > 4f) continue;
-            if (Content.FindNpc(other.DefId) is { IsAlive: true } friend && friend.Def.SocialGroup == group) yield return (friend, other);
+            if (Content.FindNpc(other.DefId) is { IsAlive: true } friend
+                && (group != null && friend.Def.SocialGroup == group || !friend.Def.IsMerchant && FactionTable.Helps(friend.Def.FactionGroup, faction))) yield return (friend, other);
         }
     }
 
@@ -284,6 +290,7 @@ public partial class GameplaySession
         p.CallTimer -= dt;
         if (p.CallTimer > 0f || mob.PlayerDamage <= 0 || mob.IsControlled) return;
         p.CallTimer = 1f;
+        CallTownspeople(npc, at);
         foreach (var (friend, other) in Friends(npc, at, CallMeters))
         {
             if (other.Aggroed || other.IsControlled || other.IsLulled || !HasLineOfSight(friend, at)) continue;
@@ -341,6 +348,8 @@ public partial class GameplaySession
         foreach (SpawnedNpc guard in Content.Npcs)
         {
             if (guard.Def.Kind != NpcKind.Guard || !guard.IsAlive) continue;
+            // Busy with the player: TickPursuit moves it.
+            if (guard.Def.IsAttackable && _combatMobs.GetValueOrDefault(guard.Id) is { Aggroed: true }) continue;
             _pursuits.TryGetValue(guard.Id, out Pursuit? p);
             if (p?.Foe != null)
             {

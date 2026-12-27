@@ -10,6 +10,8 @@ Press **Enter** or **/** for chat. Target an NPC and use `/moblog [optional note
 
 Merchants sell their classic stock ([merchants](docs/reference/merchants.md)). Every creature drops its own classic loot. See [loot tables](docs/reference/loot-tables.md) for the source and gaps, and [loot by zone](docs/research/loot/README.md) for the chances.
 
+See [factions](docs/reference/factions.md) for how guards, merchants and creatures judge you.
+
 See [zone populations](docs/reference/zone-populations.md) for the spawns, timers and routes of the launch zones.
 
 See the [Greater Faydark population handoff](docs/reference/gfaydark-population.md) for sources, import steps, geometry checks and remaining work.

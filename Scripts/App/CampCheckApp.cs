@@ -132,6 +132,25 @@ public abstract partial class CampCheckApp : Node3D
                 catch (Exception e) { GD.Print("RAID failed "+e); GetTree().Quit(1); }
                 return;
             }
+            string factions = OS.GetEnvironment("CAMP_CHECK_FACTION_ONLY");
+            if (factions != "")
+            {
+                try
+                {
+                    bool passed = true;
+                    if (factions == "1") passed = FactionChecks.RunRules();
+                    else
+                    {
+                        await StartWorldAsync(opts,false,CreateDefaultDraft(),factions,null,"Faction checks");
+                        if (_session?.Gameplay is not {} factionGame) { GetTree().Quit(1); return; }
+                        await ToSignal(GetTree().CreateTimer(.4),SceneTreeTimer.SignalName.Timeout);
+                        passed = FactionChecks.RunZone(factionGame,_session);
+                    }
+                    GetTree().Quit(passed ? 0 : 1);
+                }
+                catch (Exception e) { GD.Print("FACTION failed "+e); GetTree().Quit(1); }
+                return;
+            }
             string mobClass = OS.GetEnvironment("CAMP_CHECK_MOBCLASS_ONLY");
             if (mobClass == "1")
             {
