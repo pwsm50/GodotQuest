@@ -9,7 +9,7 @@ internal sealed class ItemCell(Button button,Label amount,Func<InventoryItem> ba
 {
     private TextureRect? _tile;
     private string? _shown="";
-    private int _used;
+    private int _used, _count;
     private bool _marked;
     private int _icons;
     internal Button Button=>button;
@@ -31,21 +31,31 @@ internal sealed class ItemCell(Button button,Label amount,Func<InventoryItem> ba
     {
         var stack=Stack;
         var item=stack==null ? null : ItemDatabase.Get(stack.Id);
-        amount.Text=stack==null || item==null ? "" : stack.Slots.Length>0 ? $"{stack.Slots.Count(x=>x!=null)}/{stack.Slots.Length}" :
-            stack.Count>1 ? $"×{stack.Count}" : item.StackLimit<=1 && item.ChargesLeft(stack.Used) is >=0 and var left ? $"{left} left" : item.ItemType;
-        if(_shown==stack?.Id && _used==(stack?.Used??0) && _icons==GameIcons.Version) return;
+        amount.Text=stack is {Slots.Length:>0} ? $"{stack.Slots.Count(x=>x!=null)}/{stack.Slots.Length}" : "";
+        if(_shown==stack?.Id && _used==(stack?.Used??0) && _count==(stack?.Count??0) && _icons==GameIcons.Version) return;
+        _count=stack?.Count??0;
         _icons=GameIcons.Version;
         _shown=stack?.Id;
         _used=stack?.Used??0;
         _tile?.QueueFree();
         _tile=null;
-        button.Text=item==null ? stack?.Id??"" : "";
-        button.TooltipText=stack==null ? "Empty slot" : item?.Kind!=ItemKind.Other ? "" :
-            $"{item.Name}  ·  {item.ItemType}\n{(item.IsUsable ? Folded(item.Description)+"\nRight-click to use\n" : "")}Sell value  {Currency.Format(item.ValueCopper)}";
+        button.Text="";
+        button.TooltipText=stack==null ? "Empty slot" : item==null ? stack.Id : "";
         if(item==null) return;
+        if(item.Kind==ItemKind.Other)
+        {
+            string details=$"{item.Name}  ·  {item.ItemType}\n";
+            if(stack!.Count>1) details+=$"Quantity  {stack.Count}\n";
+            if(item.IsUsable)
+            {
+                if(item.ChargesLeft(stack.Used) is >=0 and var left) details+=$"Charges  {left}\n";
+                details+=Folded(item.Description)+"\nRight-click to use\n";
+            }
+            button.TooltipText=details+$"Sell value  {Currency.Format(item.ValueCopper)}";
+        }
         var (symbol,tone)=CharacterSheetUI.ItemSymbol(item);
-        int side=height-42;
-        _tile=Icon(button,symbol,(120-side)/2,6,side,tone);
+        int side=Math.Min(120,height)-8;
+        _tile=Icon(button,symbol,(120-side)/2,(height-side)/2,side,tone);
     }
 }
 
@@ -97,7 +107,11 @@ public partial class CharacterSheetUI
     {
         ItemCell cell=null!;
         var button=Btn(parent,"",x,y,120,height,()=>ClickCell(cell),size:21);
-        cell=new(button,Txt(button,"",4,height-36,112,34,21,Gold,align:Center,bold:true),bag,i,height);
+        var amount=Txt(button,"",4,height-40,112,34,21,Gold,align:Center,bold:true);
+        amount.ZIndex=1;
+        amount.AddThemeColorOverride("font_outline_color",Colors.Black);
+        amount.AddThemeConstantOverride("outline_size",5);
+        cell=new(button,amount,bag,i,height);
         button.GuiInput+=e=>{
             if(e is InputEventMouseButton {Pressed:true,ButtonIndex:MouseButton.Right} && TakesRightClick(cell))
             {
@@ -107,7 +121,7 @@ public partial class CharacterSheetUI
             }
         };
         button.MouseEntered+=()=>{
-            if(cell.Stack is {} entry && ItemDatabase.Get(entry.Id) is {Kind:not ItemKind.Other} item) ShowItem(item,tipRoot,entry.Used);
+            if(cell.Stack is {} entry && ItemDatabase.Get(entry.Id) is {Kind:not ItemKind.Other} item) ShowItem(item,tipRoot,entry.Used,entry.Count);
         };
         button.MouseExited+=HideItem;
         FollowRow(button,()=>_tip);

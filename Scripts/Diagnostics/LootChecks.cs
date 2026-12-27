@@ -30,6 +30,8 @@ internal static class LootChecks
         ledger.Roll=_=>new(coin,[new(){Id="bone_chip"}]);
         foreach(var npc in victims) game.Content.NotifyNpcKilled(npc.Id);
         Check(game.LootPanel.Visible && ledger.Pending.Count==2 && game.Actors.CorpseCount==2,"kill aggregation");
+        int coins=coin*victims.Length;
+        Check(game.Combat.CoinsCopper==before+coins && ledger.Pending.All(c=>c.Copper==0),"automatic coin credit");
         int checkedClips=0;
         foreach(var corpse in ledger.Pending)
         {
@@ -60,8 +62,7 @@ internal static class LootChecks
         Check(saved.Pack!.Root.Slots[2]!.Slots[0]!.Slots[0]!.Count==20,"nested save");
         ledger.Restore(saved.ZoneLoot[world.ZoneCode],saved.LootRules);
         Check(ledger.Rules[material]==LootRule.Sell && ledger.Pending.Count==2 && ledger.Pending[0].Id==first.Id,"loot save");
-        Check(game.Combat.CoinsCopper==before,"no premature coin credit");
-        int coins=ledger.Pending.Sum(c=>c.Copper);
+        Check(game.Combat.CoinsCopper==before+coins,"no duplicate credit on restore");
         game.Character.Inventory.Grant("field_pouch");
         game.Sheet.UpdateBag();
         ledger.TakeAll();
@@ -92,6 +93,12 @@ internal static class LootChecks
         ledger.TakeAll();
         Check(ledger.Pending.Count==0 && game.LootPanel.Visible,"a kill does not take over a window the player opened");
         game.LootPanel.Close();
+        ledger.Roll=_=>new(13,[]);
+        int prior=game.Combat.CoinsCopper;
+        ledger.Kill(victims[0]);
+        Check(ledger.Pending.Count==0 && game.Combat.CoinsCopper==prior+13,"coin-only kill");
+        ledger.Restore([new Remains{Copper=9}],ledger.Rules);
+        Check(ledger.Pending.Count==0 && game.Combat.CoinsCopper==prior+22,"collect legacy coins");
         GD.Print("CHAT loot passed: corpses, rules, currency, aggregation, capacity, nested bags, save round trip");
     }
 }

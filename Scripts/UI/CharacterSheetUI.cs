@@ -12,27 +12,26 @@ namespace CampCheck.UI;
 
 /// <summary>
 /// Classic-style character sheet (E key, wired by the game): all attributes and derived stats with
-/// modifier highlighting and source tooltips, active effects, and a rotating character doll surrounded
+/// modifier highlighting and source tooltips, inventory, and a rotating character doll surrounded
 /// by the 21 equipment slots. Built entirely in code so it works without theme assets.
 /// </summary>
 public partial class CharacterSheetUI : CanvasLayer
 {
     private static readonly EquipSlot[] LeftSlots =
     {
-        EquipSlot.Head, EquipSlot.Neck, EquipSlot.Ear1, EquipSlot.Ear2,
-        EquipSlot.Face, EquipSlot.Chest, EquipSlot.Arms, EquipSlot.Wrist1,
+        EquipSlot.Head, EquipSlot.Shoulders, EquipSlot.Back, EquipSlot.Chest,
+        EquipSlot.Arms, EquipSlot.Hands, EquipSlot.Waist, EquipSlot.Legs, EquipSlot.Feet,
     };
 
     private static readonly EquipSlot[] RightSlots =
     {
-        EquipSlot.Wrist2, EquipSlot.Hands, EquipSlot.Finger1, EquipSlot.Finger2,
-        EquipSlot.Waist, EquipSlot.Legs, EquipSlot.Feet, EquipSlot.MainHand,
+        EquipSlot.Face, EquipSlot.Ear1, EquipSlot.Ear2, EquipSlot.Neck,
+        EquipSlot.Wrist1, EquipSlot.Wrist2, EquipSlot.Finger1, EquipSlot.Finger2,
     };
 
-    // Below the doll.
     private static readonly EquipSlot[] LowerSlots =
     {
-        EquipSlot.Shoulders, EquipSlot.Back, EquipSlot.OffHand, EquipSlot.Range, EquipSlot.Ammo,
+        EquipSlot.MainHand, EquipSlot.OffHand, EquipSlot.Range, EquipSlot.Ammo,
     };
 
     private static readonly EquipSlot[] AllSlots = LeftSlots.Concat(RightSlots).Concat(LowerSlots).ToArray();
@@ -111,7 +110,9 @@ public partial class CharacterSheetUI : CanvasLayer
     private readonly Dictionary<EquipSlot, (string? Id, TextureRect Icon)> _worn = new();
     private readonly Dictionary<EquipSlot, Label> _wornCounts = new();
     private readonly Dictionary<string, (Control row, Label value, Label bonus)> _values = new();
-    private readonly List<(Label label, Control fill)> _bars = new();
+    private readonly Label _xpLabel;
+    private readonly Control _xpFill;
+    private const int XpWidth = 784;
     private int _wornIcons;
     private bool _open;
     private double _refreshAccum;
@@ -142,19 +143,24 @@ public partial class CharacterSheetUI : CanvasLayer
             "");
         Txt(p, character.Name, 184, 190, 572, 60, 40, Gold, true, Center);
         _identity = Txt(p, "", 184, 248, 572, 40, 23, Muted, align: Center);
-        Box(p, 194, 440, 552, 552, "0a0d13", "29231c", 276);
+        Box(p, 194, 514, 552, 552, "0a0d13", "29231c", 276);
         _doll = new CharacterDollView { CustomMinimumSize = Vector2.Zero };
         _doll.SetAutoRotate(false);
-        At(p, _doll, 180, 296, 580, 850);
+        At(p, _doll, 180, 296, 580, 1002);
         _doll.TooltipText = "Drag to rotate   ·   Scroll to zoom";
-        for (int i = 0; i < AllSlots.Length; i++)
+        for (int i = 0; i < LeftSlots.Length; i++)
+            AddSlot(LeftSlots[i], 58, 202 + i * 144);
+        for (int i = 0; i < RightSlots.Length; i++)
+            AddSlot(RightSlots[i], 774, 202 + i * 164);
+        for (int i = 0; i < LowerSlots.Length; i++)
+            AddSlot(LowerSlots[i], 200 + i * 144, 1310);
+
+        void AddSlot(EquipSlot slot, int x, int y)
         {
-            var slot = AllSlots[i];
-            int x = i < 8 ? 58 : i < 16 ? 774 : 188 + (i - 16) * 114, y = i < 16 ? 246 + i % 8 * 152 : 1158;
             var (icon, tone) = Symbol(slot);
             var b = _gear[slot] = Btn(p, "", x, y, 108, 108, () => { });
             _worn[slot] = (null, Icon(b, icon, 0, 0, 108, tone));
-            Txt(p, ItemDatabase.SlotDisplayName(slot).ToUpperInvariant(), x - 17, y + 110, 142, 34, i < 16 ? 17 : 15, Muted, align: Center, space: i < 16 ? 2 : 1);
+            Txt(p, ItemDatabase.SlotDisplayName(slot).ToUpperInvariant(), x - 17, y + 110, 142, 34, 17, Muted, align: Center, space: 2);
             _wornCounts[slot] = Txt(b, "", 4, 72, 98, 34, 21, Gold, align: Right, bold: true);
             _wornCounts[slot].ZIndex = 1;
             b.MouseEntered += () => ShowItem(_character.GetEquippedItem(slot), used: _character.EquippedUsed(slot));
@@ -162,19 +168,13 @@ public partial class CharacterSheetUI : CanvasLayer
             FollowRow(b, () => _tip);
             BindGear(b, slot);
         }
-        int by = 1312;
-        foreach (var (name, color) in new[] { ("Health", "d98372"), ("Endurance", "dbac55"), ("Experience", "7fd48e") })
-        {
-            Txt(p, name, 194, by, 210, 42, 22, Muted);
-            var value = Txt(p, "", 400, by, 344, 42, 22, "d0c6b5", align: Right, bold: true);
-            Box(p, 194, by + 46, 552, 12, "06080c", Line, 6);
-            var fill = Box(p, 196, by + 48, 548, 8, color, color, 4);
-            _bars.Add((value, fill));
-            by += 62;
-        }
         Box(p, 930, 196, 856, 1298);
         Section(p, "Vitals", 964, 220, 374); Section(p, "Resists", 1378, 220, 374);
         Section(p, "Attributes", 964, 516, 374); Section(p, "Defense", 1378, 574, 374);
+        Txt(p, "Experience", 964, 970, 210, 40, 22, Muted);
+        _xpLabel = Txt(p, "", 1180, 970, 572, 40, 22, "d0c6b5", align: Right, bold: true);
+        Box(p, 964, 1012, XpWidth + 4, 12, "06080c", Line, 6);
+        _xpFill = Box(p, 966, 1014, XpWidth, 8, "7fd48e", "7fd48e", 4);
         BuildInventory(p);
         void Column(int x, int y, string[] keys)
         {
@@ -200,21 +200,14 @@ public partial class CharacterSheetUI : CanvasLayer
         SetOpen(false);
     }
 
-    private void Bar(int i, long current, long max)
-    {
-        var (label, fill) = _bars[i];
-        label.Text = $"{current:N0} / {max:N0}";
-        fill.Size = new Vector2(548 * Math.Clamp((float)current / Math.Max(1, max), 0, 1), 8);
-        fill.Visible = current > 0;
-    }
-
     public void Refresh()
     {
         var c = _character;
-        Bar(0, c.Hp, c.MaxHp);
-        Bar(1, c.Endurance, c.MaxEndurance);
-        Bar(2, c.ExperienceIntoLevel, c.ExperienceSpanForLevel);
-        _badge.Text = $"Level {c.Level}   •   {_bars[2].label.Text} XP";
+        _xpLabel.Text = $"{c.ExperienceIntoLevel:N0} / {c.ExperienceSpanForLevel:N0}";
+        float progress = Math.Clamp((float)c.ExperienceIntoLevel / Math.Max(1, c.ExperienceSpanForLevel), 0, 1);
+        _xpFill.Size = new Vector2(XpWidth * progress, 8);
+        _xpFill.Visible = progress > 0;
+        _badge.Text = $"Level {c.Level}   •   {_xpLabel.Text} XP";
         _identity.Text = $"{c.RaceName}  ·  {c.ClassName}  ·  Level {c.Level}";
         foreach (var line in c.GetAttributeLines())
         {
@@ -246,7 +239,7 @@ public partial class CharacterSheetUI : CanvasLayer
     private void HideItem() { _tip?.Hide(); _tip?.QueueFree(); _tip = null; }
     internal Button EquipmentButton(EquipSlot slot) => _gear[slot];
     internal Rect2? ItemTipBounds => _tip?.GetGlobalRect();
-    private void ShowItem(ItemDef? item, Control? root = null, int used = 0)
+    private void ShowItem(ItemDef? item, Control? root = null, int used = 0, int quantity = 1)
     {
         HideItem();
         if (item == null || IsCarrying || GetViewport().GuiIsDragging()) return;
@@ -260,6 +253,7 @@ public partial class CharacterSheetUI : CanvasLayer
             Txt(t, value, 218, y, 368, 46, 25, "ffffff", bold: true);
             y += 46;
         }
+        if (quantity > 1) Fact("Quantity", quantity.ToString());
         if (item.IsWeapon)
         {
             Fact("Skill", item.WeaponSkill.Replace("1HSlash", "1H Slash"));

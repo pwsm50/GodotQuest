@@ -483,10 +483,12 @@ public abstract partial class CampCheckApp : Node3D
                         restored.SelectTargetForTest(spawned.Id);
                         if(loadedMob!=null) loadedMob.DebugUnkillable=true;
                         long xp=restored.Character.Experience;
+                        int priorCoins=restored.Combat.CoinsCopper;
                         restored.Loot.Roll=_=>new(42,[new(){Id="bone_chip"}]);
                         restored.ChatInput("/kill");
                         if(loadedMob?.IsAlive!=false || !loadedMob.KillCredited || restored.Character.Experience<=xp ||
-                            !restored.Loot.Pending.Any(c=>c.Copper==42 && c.Drops.Any(d=>d.Id=="bone_chip")))
+                            restored.Combat.CoinsCopper!=priorCoins+42 ||
+                            !restored.Loot.Pending.Any(c=>c.Copper==0 && c.Drops.Any(d=>d.Id=="bone_chip")))
                             errors.Add("Debug kill failed to grant normal credit, XP and rolled loot.");
                         if (restored.CaptureWorld(record.Id).Actors.ContainsKey(spawned.Id))
                             errors.Add("A killed debug spawn would return.");

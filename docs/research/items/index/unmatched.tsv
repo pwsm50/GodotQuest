@@ -1,0 +1,160 @@
+id	source	role	labels	example_1	example_2	example_3
+12	t	Combine vessel	74	Anger Of Incapacitation #203	Anger Of Incapacitation #204	Celestial Essence #13342
+12	q	Combine vessel	74	Anger Of Incapacitation #203	Anger Of Incapacitation #204	Celestial Essence #13342
+15	t	Combine vessel	347	Anaconda Casserole #13506	Anaconda Melt #1482	Anaconda Stir Fry #1483
+15	q	Combine vessel	348	Anaconda Casserole #13506	Anaconda Melt #1482	Anaconda Stir Fry #1483
+16	t	Combine vessel	657	Acrylia Reinforced Belt #2394	Acrylia Reinforced Boots #2395	Acrylia Reinforced Cloak #2396
+16	q	Combine vessel	658	Acrylia Reinforced Belt #2394	Acrylia Reinforced Boots #2395	Acrylia Reinforced Cloak #2396
+17	t	Combine vessel	1446	A Crude Bolt #3531	A Ruby #3532	Acrylia Bits #3533
+17	t	Failure	1	Sharp Felwithe Defenders Sword #5953	∅	∅
+17	q	Combine vessel	1450	A Crude Bolt #3531	A Ruby #3532	Acrylia Bits #3533
+17	q	Failure	1	Sharp Felwithe Defenders Sword #5953	∅	∅
+18	t	Combine vessel	7	Class 5 Ceramic Hooked Arrow #7181	Signet Featherwood Bow #7524	Stonewood Compound Bow #7535
+18	q	Combine vessel	7	Class 5 Ceramic Hooked Arrow #7181	Signet Featherwood Bow #7524	Stonewood Compound Bow #7535
+19	t	Combine vessel	193	2x Brewed 2x Stout Dwarven Ale #7547	A Pulsing Black Vial #7574	A Pulsing Blue Vial #7575
+19	q	Combine vessel	194	2x Brewed 2x Stout Dwarven Ale #7547	A Pulsing Black Vial #7574	A Pulsing Blue Vial #7575
+20	t	Combine vessel	11	Bone Bracelet Of Corruption #7890	Cloudy Ring Of Pneumatic Force #7921	Grandmaster Jeweler's Eyeglass #8076
+20	q	Combine vessel	11	Bone Bracelet Of Corruption #7890	Cloudy Ring Of Pneumatic Force #7921	Grandmaster Jeweler's Eyeglass #8076
+21	t	Combine vessel	233	Block Of Clay #8545	Block Of Clay #8546	Block Of Magic Clay #8547
+21	q	Combine vessel	233	Block Of Clay #8545	Block Of Clay #8546	Block Of Magic Clay #8547
+22	t	Combine vessel	128	Advanced Poison Vial #8467	Air-sealed Arador #8470	Animal Shaped Cookie Cutter #8471
+22	q	Combine vessel	128	Advanced Poison Vial #8467	Air-sealed Arador #8470	Animal Shaped Cookie Cutter #8471
+24	t	Combine vessel	18	Runed Lepertoloth Bone Segment #13607	Spell: Common Portal #646	Spell: Energy Storm #13109
+24	q	Combine vessel	18	Runed Lepertoloth Bone Segment #13607	Spell: Common Portal #646	Spell: Energy Storm #13109
+25	t	Combine vessel	34	Runed Lepertoloth Bone Segment #13607	Spell:  Summon Heatstone #10250	Spell: Conjuration: Air #648
+25	q	Combine vessel	34	Runed Lepertoloth Bone Segment #13607	Spell:  Summon Heatstone #10250	Spell: Conjuration: Air #648
+26	t	Combine vessel	30	Runed Lepertoloth Bone Segment #13607	Spell: Animate Dead #605	Spell: Banshee Aura #619
+26	q	Combine vessel	30	Runed Lepertoloth Bone Segment #13607	Spell: Animate Dead #605	Spell: Banshee Aura #619
+27	t	Combine vessel	34	Runed Lepertoloth Bone Segment #13607	Salil's Writ Pg. 153 (left) #593	Salil's Writ Pg. 282 (right) #594
+27	t	Ground	1	templeveeshan	∅	∅
+27	q	Combine vessel	34	Runed Lepertoloth Bone Segment #13607	Salil's Writ Pg. 153 (left) #593	Salil's Writ Pg. 282 (right) #594
+27	q	Ground	1	templeveeshan	∅	∅
+30	t	Combine vessel	6	Greenmist #9814	Greenmist Khukri Blade #9815	Long Iron Rod #9875
+30	q	Combine vessel	6	Greenmist #9814	Greenmist Khukri Blade #9815	Long Iron Rod #9875
+31	t	Combine vessel	136	Artkeeper's Mithril Boots #3618	Artkeeper's Mithril Bracelet #3619	Artkeeper's Mithril Cape #3620
+31	q	Combine vessel	136	Artkeeper's Mithril Boots #3618	Artkeeper's Mithril Bracelet #3619	Artkeeper's Mithril Cape #3620
+32	t	Combine vessel	160	Adamantite Chain Jointing #3563	Adamantite Rings #3565	Block Of Adamantite #3775
+32	q	Combine vessel	160	Adamantite Chain Jointing #3563	Adamantite Rings #3565	Block Of Adamantite #3775
+33	t	Combine vessel	185	Adamantite Chain Jointing #3562	Adamantite Rings #3564	Blackened Darkscale Boots #3706
+33	q	Combine vessel	185	Adamantite Chain Jointing #3562	Adamantite Rings #3564	Blackened Darkscale Boots #3706
+34	t	Combine vessel	200	Block Of Brellium #3776	Block Of Ore #3781	Block Of Velium #3782
+34	q	Combine vessel	200	Block Of Brellium #3776	Block Of Ore #3781	Block Of Velium #3782
+36	t	Combine vessel	79	Artificer's Ringmail Boots #3606	Artificer's Ringmail Bracer #3607	Artificer's Ringmail Cape #3608
+36	q	Combine vessel	61	Artificer's Ringmail Boots #3606	Artificer's Ringmail Bracer #3607	Artificer's Ringmail Cape #3608
+38	t	Combine vessel	50	Cabilis Scale Belt #3897	Cabilis Scale Boots #3898	Cabilis Scale Bracelet #3899
+38	q	Combine vessel	50	Cabilis Scale Belt #3897	Cabilis Scale Boots #3898	Cabilis Scale Bracelet #3899
+39	t	Combine vessel	344	Antonian Javelin #3585	Antonian Long Sword #3586	Block Of High Quality Ore #3778
+39	q	Combine vessel	344	Antonian Javelin #3585	Antonian Long Sword #3586	Block Of High Quality Ore #3778
+40	t	Combine vessel	344	Antonian Javelin #3585	Antonian Long Sword #3586	Block Of High Quality Ore #3778
+40	q	Combine vessel	344	Antonian Javelin #3585	Antonian Long Sword #3586	Block Of High Quality Ore #3778
+47	t	Combine vessel	55	Acrylia-Bladed Wakizashi #13515	Balanced Zweihander #13517	Darkly Pulsing Orb #4102
+47	q	Combine vessel	73	Acrylia-Bladed Wakizashi #13515	Balanced Zweihander #13517	Darkly Pulsing Orb #4102
+48	t	Combine vessel	51	Blessed Arrow Heads #3744	Block Of Ore #3781	Block Of Velium #3782
+48	q	Combine vessel	51	Blessed Arrow Heads #3744	Block Of Ore #3781	Block Of Velium #3782
+49	t	Combine vessel	5	Infused Platinum Thread #4995	Infused Vale Boning #4996	Infused Vale Chainweave #4997
+49	q	Combine vessel	5	Infused Platinum Thread #4995	Infused Vale Boning #4996	Infused Vale Chainweave #4997
+50	t	Combine vessel	2	Enchanted Platinum Thread #4315	Enchanted Steel Thread #4323	∅
+50	q	Combine vessel	2	Enchanted Platinum Thread #4315	Enchanted Steel Thread #4323	∅
+2661	t	Script loot	1	grimling/GrimlingWar	∅	∅
+2662	q	Drop	1	Mayong Mistmoore	∅	∅
+2662	q	Hand-in	11	butcher/Lorisyn_Oakwynd	ecommons/Lorisyn_Oakwynd	everfrost/Lorisyn_Oakwynd
+2666	q	Drop	3	Lady Vox (fireice)	Lord Nagafen (fireice)	Mayong Mistmoore
+5639	t	Summoned	1	The Breaking	∅	∅
+5639	q	Summoned	1	The Breaking	∅	∅
+5640	t	Summoned	1	The Breaking	∅	∅
+5640	q	Summoned	1	The Breaking	∅	∅
+7516	q	Drop	2	Itraer`Renthias (akheva)	Renthias`Dator (akheva)	∅
+7517	q	Drop	2	Itraer`Renthias (akheva)	Renthias`Dator (akheva)	∅
+7519	q	Drop	2	Itraer`Renthias (akheva)	Renthias`Dator (akheva)	∅
+7520	q	Drop	2	Itraer`Renthias (akheva)	Renthias`Dator (akheva)	∅
+7521	q	Drop	2	Itraer`Renthias (akheva)	Renthias`Dator (akheva)	∅
+7530	q	Drop	2	Vius Tatrua (akheva)	Xaui Tatrua (akheva)	∅
+7732	q	Vendor	6	Brogdog (oggok)	Scribe Kaleej (sharvahl)	Shenigan Mc`Macky (halas)
+9227	t	Reagent	1	SummonTest1	∅	∅
+9227	q	Reagent	1	SummonTest1	∅	∅
+12081	t	Ingredient	1	Glowing Box Of Protection #4588	∅	∅
+12081	q	Ingredient	1	Glowing Box Of Protection #4588	∅	∅
+13532	q	Craft	1	Summoned: 10 Dose Scoriae Bite #10084	∅	∅
+13900	q	Hand-in	1	qey2hh1/Tiny_Miller	∅	∅
+17155	t	Summoned	1	Summon Hat Rim	∅	∅
+17155	q	Summoned	1	Summon Hat Rim	∅	∅
+17770	t	Summoned	1	Unfold Medicine Bag	∅	∅
+17770	q	Summoned	1	Unfold Medicine Bag	∅	∅
+17771	t	Summoned	1	Unfold Bearskin Bag	∅	∅
+17771	q	Summoned	1	Unfold Bearskin Bag	∅	∅
+21601	t	Summoned	1	Conceal Rapier	∅	∅
+21601	t	Reagent	1	Unconceal Rapier	∅	∅
+21601	q	Summoned	1	Conceal Rapier	∅	∅
+21601	q	Reagent	1	Unconceal Rapier	∅	∅
+21602	t	Reagent	1	Conceal Rapier	∅	∅
+21602	t	Summoned	1	Unconceal Rapier	∅	∅
+21602	q	Reagent	1	Conceal Rapier	∅	∅
+21602	q	Summoned	1	Unconceal Rapier	∅	∅
+21603	t	Reagent	1	Conceal Rapier	∅	∅
+21603	t	Summoned	1	Unconceal Rapier	∅	∅
+21603	q	Reagent	1	Conceal Rapier	∅	∅
+21603	q	Summoned	1	Unconceal Rapier	∅	∅
+21604	t	Summoned	1	Conceal Rapier	∅	∅
+21604	t	Reagent	1	Unconceal Rapier	∅	∅
+21604	q	Summoned	1	Conceal Rapier	∅	∅
+21604	q	Reagent	1	Unconceal Rapier	∅	∅
+21605	t	Reagent	1	Conceal Rapier	∅	∅
+21605	t	Summoned	1	Unconceal Rapier	∅	∅
+21605	q	Reagent	1	Conceal Rapier	∅	∅
+21605	q	Summoned	1	Unconceal Rapier	∅	∅
+21606	t	Reagent	1	Conceal Rapier	∅	∅
+21606	t	Summoned	1	Unconceal Rapier	∅	∅
+21606	q	Reagent	1	Conceal Rapier	∅	∅
+21606	q	Summoned	1	Unconceal Rapier	∅	∅
+21607	t	Summoned	1	Conceal Rapier	∅	∅
+21607	t	Reagent	1	Unconceal Rapier	∅	∅
+21607	q	Summoned	1	Conceal Rapier	∅	∅
+21607	q	Reagent	1	Unconceal Rapier	∅	∅
+21608	t	Reagent	1	Conceal Rapier	∅	∅
+21608	t	Summoned	1	Unconceal Rapier	∅	∅
+21608	q	Reagent	1	Conceal Rapier	∅	∅
+21608	q	Summoned	1	Unconceal Rapier	∅	∅
+21609	t	Reagent	1	Conceal Rapier	∅	∅
+21609	t	Summoned	1	Unconceal Rapier	∅	∅
+21609	q	Reagent	1	Conceal Rapier	∅	∅
+21609	q	Summoned	1	Unconceal Rapier	∅	∅
+21682	t	Summoned	1	Summon Dark Venom	∅	∅
+21682	q	Summoned	1	Summon Dark Venom	∅	∅
+28079	t	Hand-in	1	poknowledge/Gammle_Hecht	∅	∅
+28079	q	Hand-in	1	poknowledge/Gammle_Hecht	∅	∅
+29326	t	Summoned	1	Unsheath Dagger	∅	∅
+29326	q	Summoned	1	Unsheath Dagger	∅	∅
+29651	t	Summoned	1	Prayer	∅	∅
+29651	q	Summoned	1	Prayer	∅	∅
+29665	t	Summoned	1	Open Mithril Box	∅	∅
+29665	q	Summoned	1	Open Mithril Box	∅	∅
+29782	t	Craft	1	Karana's Heartfruit Salad #10072	∅	∅
+29782	q	Craft	1	Karana's Heartfruit Salad #10072	∅	∅
+29783	t	Ingredient	1	Karana's Heartfruit Salad #10072	∅	∅
+29783	t	Craft	1	Rainwater Dressing #10074	∅	∅
+29783	q	Ingredient	1	Karana's Heartfruit Salad #10072	∅	∅
+29783	q	Craft	1	Rainwater Dressing #10074	∅	∅
+29786	t	Ingredient	1	Karana's Heartfruit Salad #10072	∅	∅
+29786	t	Craft	1	Spiced Heartfruit Greens #10073	∅	∅
+29786	q	Ingredient	1	Karana's Heartfruit Salad #10072	∅	∅
+29786	q	Craft	1	Spiced Heartfruit Greens #10073	∅	∅
+31863	q	Vendor	1	Quartermaster (cshome cshome2)	∅	∅
+32544	t	Summoned	1	Essence of the Elements	∅	∅
+32544	q	Summoned	1	Essence of the Elements	∅	∅
+48037	t	Hand-in	1	cabwest/Harbinger_Glosk	∅	∅
+55003	t	Hand-in	1	freporte/Guard_Bribbely	∅	∅
+55003	q	Hand-in	1	freporte/Guard_Bribbely	∅	∅
+55523	t	Hand-in	1	rivervale/Rellix	∅	∅
+55523	q	Hand-in	1	rivervale/Rellix	∅	∅
+55524	t	Quest grant	1	rivervale/Rellix	∅	∅
+55524	q	Quest grant	1	rivervale/Rellix	∅	∅
+59005	t	Summoned	1	Luggald Blood	∅	∅
+59005	q	Summoned	1	Luggald Blood	∅	∅
+62092	t	Hand-in	1	firiona/Gillia_Brissok	∅	∅
+62092	q	Hand-in	1	firiona/Gillia_Brissok	∅	∅
+62093	t	Hand-in	1	firiona/Gillia_Brissok	∅	∅
+62093	q	Hand-in	1	firiona/Gillia_Brissok	∅	∅
+62202	t	Quest grant	1	firiona/Gillia_Brissok	∅	∅
+62202	q	Quest grant	1	firiona/Gillia_Brissok	∅	∅
+67030	t	Script loot	1	chardok/#Historian_Silren_Di-zok	∅	∅
+67030	q	Script loot	1	chardok/#Historian_Silren_Di-zok	∅	∅
