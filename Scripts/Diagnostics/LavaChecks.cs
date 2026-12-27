@@ -115,6 +115,41 @@ internal static class LavaChecks
             camera.LookAt(new Vector3(deep.Bed.X, deep.Top + .4f, deep.Bed.Z));
             await capture($"lava-{zone}-splash", .75);
             Check(view?.InLava != true, "the view clears above it");
+            player.TeleportTo(world.PlayerSpawn);
+            var middle = new Vector3(deep.Bed.X, deep.Top, deep.Bed.Z);
+            camera.GlobalPosition = middle + new Vector3(0, 7, 0);
+            camera.LookAt(middle + new Vector3(18, 0, 14));
+            await capture($"lava-{zone}-wide", .6);
+            var lava = LavaSurface.Of(world.Zone);
+            GD.Print($"LAVA {lava.Count} molten materials: {string.Join(' ', lava.Select(m => m.ResourceName))}");
+            if (lava.Count > 0)
+            {
+                // What the molten surface costs, against a flat color in its place.
+                var rid = game.GetViewport().GetViewportRid();
+                RenderingServer.ViewportSetMeasureRenderTime(rid, true);
+                var flat = new Shader { Code = "shader_type spatial; void fragment() { ALBEDO = vec3(0.5, 0.1, 0.0); }" };
+                var shaders = lava.Select(m => m.Shader).ToArray();
+                var times = new[] { new List<double>(), new List<double>() };
+                for (int turn = 0; turn < 8; turn++)
+                {
+                    for (int i = 0; i < lava.Count; i++) lava[i].Shader = turn % 2 == 0 ? shaders[i] : flat;
+                    for (int i = 0; i < 40; i++)
+                    {
+                        await game.ToSignal(game.GetTree(), SceneTree.SignalName.ProcessFrame);
+                        if (i >= 15) times[turn % 2].Add(RenderingServer.ViewportGetMeasuredRenderTimeGpu(rid));
+                    }
+                }
+                for (int i = 0; i < lava.Count; i++) lava[i].Shader = shaders[i];
+                foreach (var list in times) list.Sort();
+                GD.Print($"LAVA frame on the graphics card: {times[0][times[0].Count / 2]:F2} ms with molten lava, {times[1][times[1].Count / 2]:F2} ms with a flat color, at {game.GetViewport().GetVisibleRect().Size}");
+                var fall = Fall(world.Zone);
+                if (fall is { } spot)
+                {
+                    camera.GlobalPosition = spot.At - spot.Out * 9 + Vector3.Up * 3;
+                    camera.LookAt(spot.At);
+                    await capture($"lava-{zone}-fall", .4);
+                }
+            }
         }
 
         // Out of the lava nothing burns, and in it a weak character dies.
@@ -196,6 +231,22 @@ internal static class LavaChecks
         Check(!player.IsSwimming, "walks again on land");
         GD.Print($"SLIME finished {world.ZoneCode}: {(ok ? "ok" : "problems")}");
         return ok;
+    }
+
+    /// <summary>A place on a lava fall and the way it faces.</summary>
+    private static (Vector3 At, Vector3 Out)? Fall(Node zone)
+    {
+        foreach (var node in NearMobTemplate.FindAll<MeshInstance3D>(zone))
+            for (int i = 0; i < node.Mesh.GetSurfaceCount(); i++)
+            {
+                if (LavaSurface.Classify(node.Mesh.SurfaceGetMaterial(i)?.ResourceName ?? "") != LavaSurface.Kind.Fall) continue;
+                var data = node.Mesh.SurfaceGetArrays(i);
+                var places = data[(int)Mesh.ArrayType.Vertex].AsVector3Array();
+                var ways = data[(int)Mesh.ArrayType.Normal].AsVector3Array();
+                for (int v = 0; v < Math.Min(places.Length, ways.Length); v++)
+                    if (MathF.Abs(ways[v].Y) < .3f) return (node.GlobalTransform * places[v], (node.GlobalBasis * ways[v]).Normalized());
+            }
+        return null;
     }
 
     private static Vector3 At(SpawnedNpc npc) => new(npc.WorldX, npc.WorldY, npc.WorldZ);
