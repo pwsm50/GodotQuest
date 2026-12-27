@@ -61,11 +61,15 @@ internal static class GearSets
     internal static string SetKey(string className, GearTier tier)
         => $"{ItemDatabase.NormalizeClassName(className)}|{tier}";
 
-    internal static Dictionary<string, IReadOnlyList<string>> EnsureAndBuild(List<ItemDef> items)
+    internal static void AddPieces(List<ItemDef> items)
     {
         AddPlanarArmor(items);
         ClassicItems.AddPairedMirrors(items);
+    }
 
+    /// <summary>Builds the sets. Every item must be in the list, because sets also use dropped items.</summary>
+    internal static Dictionary<string, IReadOnlyList<string>> Build(List<ItemDef> items)
+    {
         var result = new Dictionary<string, IReadOnlyList<string>>(StringComparer.OrdinalIgnoreCase);
         var byId = new Dictionary<string, ItemDef>(StringComparer.OrdinalIgnoreCase);
         foreach (ItemDef item in items)
@@ -167,7 +171,7 @@ internal static class GearSets
             map[EquipSlot.Ear1] = ear;
             map[EquipSlot.Ear2] = ear + "_2";
             map[EquipSlot.Neck] = "golden_black_pearl_choker";
-            map[EquipSlot.Face] = "dented_brass_mask";
+            map[EquipSlot.Face] = caster || cls == "DRUID" ? "turquoise_eyepatch" : "dented_brass_mask";
             map[EquipSlot.Finger1] = "jagged_band";
             map[EquipSlot.Finger2] = "jagged_band_2";
             map[EquipSlot.MainHand] = MediumWeapon(cls);
@@ -179,7 +183,7 @@ internal static class GearSets
             map[EquipSlot.Wrist2] = $"planar_{cls.ToLowerInvariant()}_wrist_2";
             map[EquipSlot.Ear1] = "black_sapphire_electrum_earring";
             map[EquipSlot.Ear2] = "black_sapphire_electrum_earring_2";
-            map[EquipSlot.Neck] = caster || priestCaster ? "polished_mithril_torque" : "amulet_of_the_sphinx_eye";
+            map[EquipSlot.Neck] = caster || priestCaster ? "glowing_bone_collar" : "amulet_of_the_sphinx_eye";
             map[EquipSlot.Face] = caster || priestCaster ? "tobrins_mystical_eyepatch" : "polished_mithril_mask";
             map[EquipSlot.Finger1] = "platinum_fire_wedding_ring";
             map[EquipSlot.Finger2] = "djarns_amethyst_ring_2";

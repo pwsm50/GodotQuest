@@ -141,7 +141,7 @@ public partial class GameplaySession
             At(n).DistanceSquaredTo(b.Home)<=BotRadius*BotRadius && Math.Abs(n.WorldY-at.Y)<5 &&
             !_bots.Any(other=>other.Enemy==n)).OrderBy(n=>At(n).DistanceSquaredTo(at)).Take(6))
         {
-            if(!_combatMobs.TryGetValue(npc.Id,out var mob) || !mob.IsAlive || mob.Aggroed || mob.IsCharmed ||
+            if(!_combatMobs.TryGetValue(npc.Id,out var mob) || mob.Owner!=null || !mob.IsAlive || mob.Aggroed || mob.IsCharmed ||
                 mob.DebugUnkillable || mob.PlayerDamage>0 || !HasLineOfSight(npc,at)) continue;
             b.Enemy=npc;
             b.Live=mob;

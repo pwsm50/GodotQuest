@@ -6,8 +6,20 @@ Code: `IconExtractor.cs` (converter), `Shared/IconSheets.cs` (sheet layout), `Sc
 - `SpellsNN.tga` holds the spell icons, 6 by 6, 40 px, counted along the rows from 0. `dragitemN.dds` holds the item icons, 6 by 6, 40 px, counted down the columns from 500. `gemiconsNN.tga` holds 24 px gem icons, which are extracted but not used yet.
 - Spell icon numbers come from `spells_us.txt` in the install. The install has no item list, so item icon numbers come from the EverQuest Legends wiki.
 - `Icons.json` stores the number, the EverQuest name it came from, and how it matched: `exact` (same name), `renamed` (same thing, other wording) or `similar` (borrowed from something close).
+- Items from the [loot tables](loot-tables.md) bring their own item icon number and are not in `Icons.json`.
 - An ability or item without an entry, or a missing icon folder, falls back to the drawn symbol.
+- A pick made by hand (below) wins over `Icons.json`.
 - `CAMP_CHECK_ICONS_ONLY=1` with `--self-test` checks every icon, the fallback, and takes pictures of each window.
+
+## Picking icons by hand
+
+Turn on debug mode in the Escape menu, then choose Pick icons in the debug window (F8). The Missing, Borrowed, Picked and All tabs list every spell, song, ability and item by name. Clicking an icon on the right gives it to the selected entry and saves at once. Abilities or items with the same name share a pick. Clicking the icon that a borrowed entry already has confirms it.
+
+Picks are written to `%APPDATA%\CampCheck\icon-choices.json`, outside the project, with the previous version next to it as `.bak`. `CAMPCHECK_ICON_CHOICES` points to another file. Each entry holds the name, the picked icon as `<sheet family>/<number>`, what it had before and the time. The game shows picks whether or not debug mode is on.
+
+To make picks permanent, copy them into `Icons.json`, then remove them from the choices file. `Icons.json` only holds a number, and reads it from the spell sheets for abilities and the item sheets for items. A pick from the other family needs that format extended first.
+
+`CAMP_CHECK_DEBUGTOOLS_ONLY=1` with `--self-test` checks the picker and Use all abilities, on a temporary choices file.
 
 ## Borrowed icons (`similar`)
 

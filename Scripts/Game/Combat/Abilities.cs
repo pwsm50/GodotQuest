@@ -151,6 +151,8 @@ public static class AbilityDatabase
 
     public static IReadOnlyList<AbilityDef> All => _all;
     public static AbilityDef? Get(string id) => !string.IsNullOrWhiteSpace(id) && _byId.TryGetValue(id.Trim(), out AbilityDef? def) ? def : null;
+    /// <summary>The spell or song behind an active effect, if one is.</summary>
+    public static AbilityDef? ForEffect(string effectId) => Get(effectId.StartsWith("song:", StringComparison.Ordinal) ? effectId[5..] : effectId);
     public static PetTemplateDef? GetPetTemplate(string id) => !string.IsNullOrWhiteSpace(id) && _pets.TryGetValue(id.Trim(), out PetTemplateDef? def) ? def : null;
     public static IReadOnlyList<PetTemplateDef> PetTemplates => _pets.Values.ToList();
 
@@ -185,6 +187,13 @@ public static class AbilityDatabase
     {
         string wanted = NormalizeClass(className);
         return _all.Where(a => a.ClassName == wanted).OrderBy(a => a.Level).ThenBy(a => a.Kind).ThenBy(a => a.Name, StringComparer.OrdinalIgnoreCase).ToList();
+    }
+
+    /// <summary>The character's own class, or every class while debug mode allows all abilities. The own class comes first.</summary>
+    internal static IReadOnlyList<AbilityDef> For(CharacterState character)
+    {
+        var own = ForClass(character.Class);
+        return character.AllAbilities ? own.Concat(_all.Except(own)).ToList() : own;
     }
 
     public static IReadOnlyList<AbilityDef> ForClass(ClassId classId) => ForClass(classId.ToString());
@@ -614,7 +623,7 @@ public static class ProgressionHelper
         int level = Math.Min(character.Level, ClassicLeveling.AutoGrantMaxLevel);
         foreach (AbilityDef ability in AbilityDatabase.GetAutoLearned(character.Class.ToString(), level))
         {
-            if (character.KnowsAbility(ability.Id)) continue;
+            if (character.HasLearned(ability.Id)) continue;
             if (character.LearnAbility(ability.Id, "auto")) learned.Add(ability.Id);
         }
         return learned;
@@ -651,7 +660,7 @@ public static class MerchantSpellCatalog
         if (character == null || ability == null) return false;
         if (ability.ClassName != AbilityDatabase.NormalizeClass(character.Class.ToString())) return false;
         if (ability.Level <= VendorMinLevelExclusive || ability.Level > character.Level) return false;
-        if (character.KnowsAbility(ability.Id)) return false;
+        if (character.HasLearned(ability.Id)) return false;
         priceCopper = GetScrollPriceCopper(ability);
         if (payCoins != null && !payCoins(priceCopper)) return false;
         return character.LearnAbility(ability.Id, "merchant");

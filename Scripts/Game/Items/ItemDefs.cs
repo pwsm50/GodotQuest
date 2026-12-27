@@ -76,10 +76,14 @@ public sealed class ItemDef
     public int RunSpeedPct { get; set; }
     public int HastePct { get; set; }
     public int WeaponDamage { get; set; }
+    /// <summary>Magic weapons and gloves can hurt creatures that ordinary ones cannot.</summary>
+    public bool IsMagic { get; set; }
     public int WeaponDelay { get; set; }
     public string WeaponSkill { get; set; } = "";
     public WeaponVisualDef? WeaponVisual { get; set; }
     public ArmorVisualDef? ArmorVisual { get; set; }
+    /// <summary>EverQuest item icon number, or 0 when Icons.json decides.</summary>
+    public int EqIcon { get; set; }
     public string IconGlyph { get; set; } = "?";
     public string IconColorHex { get; set; } = "#B8B8B8";
     public int ValueCopper { get; set; }
@@ -119,11 +123,14 @@ public static class ItemDatabase
     {
         var items = new List<ItemDef>();
         ClassicItems.AddAll(items);
-        var sets = GearSets.EnsureAndBuild(items);
+        GearSets.AddPieces(items);
         items.Add(new(){Id="field_pouch",Name="Field Pouch",Kind=ItemKind.Other,ItemType="Bag",BagSlots=6,ValueCopper=80});
         foreach(var (id,name,price) in new[]{("hide_scrap","Hide Scrap",3),("bone_chip","Bone Chip",4),
             ("silk_thread","Silk Thread",6),("worn_token","Worn Token",5)})
             items.Add(new(){Id=id,Name=name,Kind=ItemKind.Other,ItemType="Material",StackLimit=20,ValueCopper=price});
+
+        DroppedItems.AddAll(items);
+        var sets = GearSets.Build(items);
 
         // Keep insertion order, drop duplicate ids if two builders reused the same classic item.
         var unique = new List<ItemDef>();

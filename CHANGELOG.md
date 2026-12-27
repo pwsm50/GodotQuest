@@ -1,5 +1,43 @@
 # Camp Check changelog
 
+## Unreleased — Launch drops and magic weapons
+
+Evil eyes in Lower Guk drop the Manastone and ghoul assassins the Guise of the Deceiver, as an October 1999 list shows. Their chances are inferred from the same list. See [period evidence](docs/reference/loot-tables.md#period-evidence).
+
+Items know whether they are magic. Creatures such as will-o-wisps are now only hurt by magic weapons, a monk's fists from level 30, or the fists of a monk or bard in magic gloves.
+
+## Unreleased — Raid boss mechanics
+
+22 raid bosses fight as they did around March 2000: Lord Nagafen, Lady Vox, Phinigel Autropos, Master Yael, five in the Plane of Fear, two in the Plane of Hate and eleven in the Plane of Sky. Dragons breathe, roar in fear and strip buffs. Cazic Thule, Innoruuk and others shout a name and kill its owner. Cazic Thule calls his whole plane, and fighting his dracoliche or golems wakes him. The Maestro heals by what his area lifetap takes. Avatar Power and Gravity Flux throw the player. Rampage and flurry are off for them, because they came later. See [raid bosses](docs/reference/raid-bosses.md) and [the research](docs/research/raid-mobs/README.md).
+
+For every creature: a frightened player now runs instead of standing still, and summoning needs more than 10% damage done to the summoner.
+
+CAMP_CHECK_RAID_ONLY checks the rules, or how they act in a zone.
+
+## Unreleased — Mob classes, spells and abilities
+
+Mobs have their EverQuest class with mana, stamina, resists and abilities, and use them. Casters nuke, heal, root, snare, slow, buff themselves and call pets. Warriors bash and kick, rogues backstab, monks strike and shadowknights use Harm Touch. Snakes poison, ghouls root, and strong creatures summon or enrage. The player's spells can now be resisted, and creatures immune to stun, mez, charm, fear, snare, magic or weapons are. Mobs from level 8 can attack twice. The data covers 6,898 creatures in the 73 launch zones and Greater Faydark. It is a later reconstruction and not launch data. See [mob classes](docs/reference/mob-classes.md).
+
+Spells follow the game's own spell file of 14 March 2000, just before the first expansion: no spells above level 50, no rampage and no flurry, which came later. 27 creatures call the pets that players saw them with around January 2000.
+
+CAMP_CHECK_MOBCLASS_ONLY checks the rules and a casting fight.
+
+## Unreleased — Loot tables
+
+Every creature in the 73 launch zones and Greater Faydark drops its own items and coin at its own chances, raid bosses included. This replaces the placeholder materials and Field Pouch. 2,291 dropped items are in the game, and hand-written items with the same name now have the sourced stats, classes and sell value. The rates come from a later emulator database, because no 1999 rates were found. See [loot tables](docs/reference/loot-tables.md) for the era and gaps, and [loot by zone](docs/research/loot/README.md) for the chances.
+
+Two debug gear sets changed because their class cannot wear the old piece: Medium face for druids and pure casters, and Best in Slot neck for casters and priests.
+
+The chat and loot, inventory and combat checks and the full self-test passed on a test zone without EverQuest files. The icon pictures were not checked on screen.
+
+## Unreleased — All abilities and an icon picker in debug mode
+
+The debug window (F8) has two new buttons.
+
+Use all abilities lets the character use every spell, song and ability of every class. They need no level, mana or class skill, do not fizzle, and are not interrupted by hits. Range, targets, reuse timers and moving still count. The spell book lists every class and every class gets Melody slots. Nothing is learned, casting raises no skill, and hotbar and Melody slots have a separate debug set. Turning it off, or turning debug mode off, brings back the learned abilities and the normal slots, and ends borrowed songs, buffs and pets. Experience and loot from kills are real either way.
+
+Pick icons lists every spell, song, ability and item, with tabs for what is missing or borrowed, and assigns any EverQuest icon with a click. Picks are saved in `%APPDATA%\CampCheck\icon-choices.json`. See [icons](docs/reference/icons.md#picking-icons-by-hand).
+
 ## Unreleased — Click to pick up items
 
 Clicking an item puts it on the cursor and clicking again drops it or swaps it with the item there. Escape puts it back. Shift-click equips and unequips without replacing worn gear, and Ctrl-click asks how many of a stack to take. Dragging still works.
@@ -11,6 +49,10 @@ CAMP_CHECK_INVENTORY_ONLY covers these with pointer events.
 Spells, songs and items show their real EverQuest icons in the hotbars, spell book, Melody slots, song row, buff strips, bags, worn gear, loot window, scroll merchants and quest rewards. The icons are copied once from the EverQuest Legends install into the local asset folder. Without them the game keeps its drawn symbols. Some spells and items borrow a close match, and 25 class skills keep a drawn symbol. See [icons](docs/reference/icons.md) for both lists.
 
 CAMP_CHECK_ICONS_ONLY passed on screen, as did the inventory, melody, chat and loot, and combat checks. The full self-test has the same 3 terrain detail failures as before.
+
+## Unreleased — Landing into a run
+
+A running or walking jump now fades back into the stride over a quarter of a second and picks up the closest step. The fade used to run at the speed of the run clip and was over in about 0.05 s. The same fix gives every other fade into a walk or run its full length, for mobs too. CAMP_CHECK_BLEND_ONLY now jumps at a walk and a run and measures the landing.
 
 ## Unreleased — Animation blending
 

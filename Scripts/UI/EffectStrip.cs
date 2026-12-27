@@ -14,6 +14,7 @@ internal partial class EffectStrip : Panel
     private readonly List<(ActiveEffect Effect, Label Timer)> _slots = new();
     private bool _names;
     private IReadOnlyList<ActiveEffect> _effects = [];
+    private int _icons;
 
     public EffectStrip(bool? debuff)
     {
@@ -42,6 +43,7 @@ internal partial class EffectStrip : Panel
     public void Sync(IReadOnlyList<ActiveEffect> effects)
     {
         _effects = effects;
+        if (_icons != GameIcons.Version) { Rebuild(); return; }
         int index = 0;
         foreach (var effect in effects)
         {
@@ -75,6 +77,7 @@ internal partial class EffectStrip : Panel
 
     private void Rebuild()
     {
+        _icons = GameIcons.Version;
         Clear(_items);
         _slots.Clear();
         bool player = _debuff.HasValue;
@@ -96,7 +99,7 @@ internal partial class EffectStrip : Panel
             int i = _slots.Count;
             int x = (player ? 6 : 0) + (i%columns)*cell;
             int y = (player ? 6 : 0) + (i/columns)*cell;
-            var ability = AbilityDatabase.Get(e.Id.StartsWith("song:") ? e.Id[5..] : e.Id);
+            var ability = AbilityDatabase.ForEffect(e.Id);
             var (symbol,tone) = ability != null ? SpellBookUI.Symbol(ability) : (e.IsDebuff ? "bolt" : "shield",e.IsDebuff ? 2 : 6);
             var row = At(_items,new Control { MouseFilter=MouseFilterEnum.Pass },x,y,_names ? rowWidth : cell-3,cell-3);
             row.TooltipText = CharacterSheetUI.EffectTooltip(e,false) +

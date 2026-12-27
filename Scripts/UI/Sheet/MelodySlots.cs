@@ -12,15 +12,17 @@ public partial class CharacterSheetUI
     private readonly string?[] _songsShown=new string?[CombatEngine.MelodySlotCount];
     private CombatEngine? _melody;
     private Button _play=null!;
+    private Control _melodyPanel=null!;
+    private int _songIcons;
     internal event Action? MelodyChanged;
     internal Button MelodySlotForTest(int i)=>_songs[i];
     internal Button MelodyPlayForTest=>_play;
 
     internal void BindMelody(CombatEngine combat,SpellBookUI book)
     {
-        if(_character.Class!=ClassId.Bard) return;
         _melody=combat;
-        var p=_root.GetChild<Control>(0);
+        // Other classes only sing while debug mode allows every ability.
+        var p=_melodyPanel=At(_root.GetChild<Control>(0),new Control {MouseFilter=Control.MouseFilterEnum.Ignore},0,0,0,0);
         Section(p,"Melody",1378,812,250);
         _play=Btn(p,"",1642,802,110,52,()=>{ combat.ToggleMelody(); UpdateMelody(); },size:21);
         _play.TooltipText="Plays the songs in order until you stop it or start another song yourself.\nThe Melody ability and /melody do the same.";
@@ -47,6 +49,8 @@ public partial class CharacterSheetUI
     private void UpdateMelody()
     {
         if(_melody==null) return;
+        _melodyPanel.Visible=_character.Class==ClassId.Bard || _character.AllAbilities;
+        if(_songIcons!=GameIcons.Version) { _songIcons=GameIcons.Version; Array.Fill(_songsShown,null); }
         _play.Text=_melody.IsMelodyEnabled ? "Stop" : "Play";
         _play.Disabled=!_melody.MelodySlots.Any(id=>id.Length>0);
         for(int i=0;i<_songs.Length;i++)

@@ -289,7 +289,7 @@ public partial class SpellVendorUI : CanvasLayer
 
     private Control BuildRow(int index, AbilityDef ability)
     {
-        bool known = _character.KnowsAbility(ability.Id);
+        bool known = _character.HasLearned(ability.Id);
         bool levelOk = _character.Level >= ability.Level;
         int price = MerchantSpellCatalog.GetScrollPriceCopper(ability);
 
@@ -360,7 +360,7 @@ public partial class SpellVendorUI : CanvasLayer
             return false;
         }
         AbilityDef ability = _items[index];
-        if (_character.KnowsAbility(ability.Id))
+        if (_character.HasLearned(ability.Id))
         {
             SetFeedback($"{ability.Name} is already known.");
             return false;

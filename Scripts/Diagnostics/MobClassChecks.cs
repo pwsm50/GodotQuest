@@ -1,0 +1,321 @@
+using CampCheck.Game.Characters;
+using CampCheck.Game.Combat;
+using CampCheck.Game.Content;
+using CampCheck.Game.Items;
+using Godot;
+
+namespace CampCheck.Diagnostics;
+
+/// <summary>Mob classes, spells and special abilities. CAMP_CHECK_MOBCLASS_ONLY=1 checks the rules without a world, any zone code checks that zone in play.</summary>
+internal static class MobClassChecks
+{
+    private static int _failures;
+
+    private static void Check(bool ok, string text)
+    {
+        GD.Print($"MOBCLASS {(ok ? "ok  " : "FAIL")} {text}");
+        if (!ok) _failures++;
+    }
+
+    internal static bool RunRules()
+    {
+        _failures = 0;
+        Data();
+        Casting();
+        Fighting();
+        Defending();
+        foreach (string error in CombatEngine.CombatSelfCheck()) Check(false, "combat self-check: " + error);
+        GD.Print($"MOBCLASS rules: {_failures} failures");
+        return _failures == 0;
+    }
+
+    private static void Data()
+    {
+        var all = MobClassDatabase.Profiles;
+        Check(all.Count > 6000, $"{all.Count} creatures loaded");
+        MobProfile vox = MobClassDatabase.Find(73057, "permafrost", "Lady Vox", 55);
+        Check(vox.Class == ClassId.Cleric && vox.Source == MobClassSource.Takp && vox.Spells.Entries.Any(e => e.Spell.Name == "Complete Healing"), "Lady Vox is a cleric with Complete Healing");
+        MobProfile oracle = MobClassDatabase.Find(54001, "gfaydark", "orc oracle", 5);
+        string[] later = ["Annul Magic", "Rune V", "Tashanian", "Asphyxiate", "Fetter", "Calefaction"];
+        Check(!all.Any(p => p.Spells.Entries.Any(e => later.Contains(e.Spell.Name))), "no creature knows a spell from after March 2000");
+        Check(!all.Any(p => p.Has(MobSpecial.Flurry) || p.Has(MobSpecial.Rampage) || p.Has(MobSpecial.AreaRampage)), "flurry and rampage came later");
+        Check(MobClassDatabase.Find(0, "gukbottom", "a froglok tal shaman", 30).Spells.Entries.Any(e => e.Spell.Name == "Companion Spirit"), "a froglok tal shaman calls the pet it was seen with");
+        Check(all.Where(p => p.Class == ClassId.Wizard && p.Level > 50 && p.Source == MobClassSource.Takp && p.Spells.Entries.Count > 0)
+            .All(p => p.Spells.Entries.Any(e => e.Use.HasFlag(MobSpellUse.Nuke) && e.MinLevel <= p.Level && e.MaxLevel >= p.Level)), "wizards above level 50 still have nukes");
+        Check(oracle.Class == ClassId.Shaman && oracle.Spells.Entries.Count > 0, "the Greater Faydark orc oracle is a shaman by name");
+        Check(MobClassDatabase.Find(0, "nowhere", "a made up wizard", 10) is { Class: ClassId.Wizard, Source: MobClassSource.Inferred }, "an unknown wizard is one by name");
+        Check(MobClassDatabase.Find(0, "nowhere", "a large rat", 1).Class == ClassId.Warrior, "an unknown animal fights as a warrior");
+        foreach (var (caster, floor) in new[] { (ClassId.Wizard, 1), (ClassId.Cleric, 1), (ClassId.Shaman, 1), (ClassId.Necromancer, 1) })
+        {
+            var bare = all.Where(p => p.Class == caster && p.Level >= floor && p.Spells.Entries.Count == 0).ToList();
+            Check(bare.Count == 0, $"every {caster} has spells ({string.Join(", ", bare.Take(3).Select(p => p.Name))})");
+        }
+        // Known values from the game's own spell descriptions.
+        var rng = new Random(1);
+        int Value(string name, int kind, int level) => MobClassDatabase.Spell(name)!.Effects.First(e => e.Kind == kind).Value(level, rng);
+        Check(Value("Snare", 3, 10) == -50 && Value("Snare", 3, 40) == -55, "Snare slows 50% at level 10 and stops at 55%");
+        Check(Value("Walking Sleep", 11, 20) == 75, "Walking Sleep leaves 75% attack speed at level 20");
+        Check(Value("Harm Touch", 0, 20) == -201, "Harm Touch does 201 at level 20");
+        Check(MobClassDatabase.Spell("Stun")!.Effects[0].Value(30, rng) == 4000, "Stun holds 4 seconds");
+    }
+
+    private static CharacterState Player(ClassId cls, int level)
+    {
+        var draft = new CharacterDraft { Name = "Tester", Race = RaceId.Human, Class = cls, Deity = CharacterCreationRules.GetAvailableDeities(RaceId.Human, cls)[0] };
+        draft.SetBonus(StatId.Stamina, CharacterCreationRules.BonusAttributePoints);
+        var state = new CharacterState(draft);
+        state.SetLevel(level);
+        SkillDatabase.SetAllSkillsToCap(state);
+        state.RestoreAll();
+        return state;
+    }
+
+    private static CombatMob Mob(CombatEngine engine, string name, string zone, int level, float distance = 1.5f, int hp = 100000)
+    {
+        var mob = new CombatMob { Id = engine.Mobs.Count + 1, DefId = "test" + engine.Mobs.Count, Name = name, Level = level, Hp = hp, MaxHp = hp, DamageMin = 1, DamageMax = 2, Z = distance, Yaw = MathF.PI };
+        mob.Profile = MobClassDatabase.Find(0, zone, name, level);
+        engine.AddMob(mob);
+        return mob;
+    }
+
+    /// <summary>Only some magicians in the source keep pets, so the checks borrow the list of one that does.</summary>
+    private static MobProfile PetMagician(int level) => MobClassDatabase.Profiles.First(p => p.Class == ClassId.Magician && p.Spells.Entries.Any(e => e.Use == MobSpellUse.Pet && level >= e.MinLevel && level <= e.MaxLevel));
+
+    private static CombatMob Custom(CombatEngine engine, ClassId cls, int level, params MobSpecial[] specials)
+    {
+        CombatMob mob = Mob(engine, "a test " + cls, "nowhere", level);
+        mob.Profile = new MobProfile { Level = level, Class = cls, Specials = specials.ToDictionary(s => s, _ => Array.Empty<int>()) };
+        return mob;
+    }
+
+    private static CombatEngine Engine(CharacterState player, int seed = 7)
+    {
+        var engine = new CombatEngine(player, seed);
+        engine.SetPlayerFacing(0f);
+        return engine;
+    }
+
+    /// <summary>Runs a fight in which neither side can die from ordinary hits.</summary>
+    private static void Fight(CombatEngine engine, float seconds)
+    {
+        for (float t = 0; t < seconds; t += 1f) { engine.Tick(1f); engine.Player.Heal(100000); }
+    }
+
+    private static void Casting()
+    {
+        CharacterState player = Player(ClassId.Warrior, 20);
+        player.DebugUnkillable = true;
+        CombatEngine engine = Engine(player);
+        CombatMob wizard = Mob(engine, "a test wizard", "nowhere", 20, 15f);
+        var cast = new Dictionary<string, int>();
+        int started = 0, damage = 0;
+        engine.MobCastStarted += (_, _, _) => started++;
+        engine.MobCastFinished += (_, spell, _, _) => cast[spell.Name] = cast.GetValueOrDefault(spell.Name) + 1;
+        engine.CombatText += (mob, kind, value) => { if (mob == null && kind == "Damage") damage -= value; };
+        wizard.Aggroed = true;
+        int full = wizard.Mana;
+        Fight(engine, 120);
+        Check(started > 0 && damage > 0, $"a wizard out of reach nukes: {string.Join(", ", cast.Select(p => p.Key + " x" + p.Value))}, {damage} damage");
+        Check(wizard.Mana < full, $"spells cost mana ({wizard.Mana}/{full})");
+        wizard.Aggroed = false;
+        engine.Tick(10);
+        for (int i = 0; i < 40; i++) engine.Tick(10);
+        Check(wizard.Mana == full, "mana comes back at rest");
+        Check(wizard.Effects.Any(e => e.Rune > 0), "a resting wizard shields itself");
+
+        wizard.Effects.Clear();
+        MobSpell slow = MobClassDatabase.Spell("Frost Shock")!;
+        int interrupted = 0;
+        engine.MobCastInterrupted += (_, _) => interrupted++;
+        Check(engine.MobBeginCast(wizard, slow) && wizard.Casting == slow, "a script can start a spell");
+        wizard.Effects.Add(new ActiveEffect { Id = "stun", IsStun = true, DurationSeconds = 1, RemainingSeconds = 1 });
+        engine.Tick(.2f);
+        Check(interrupted == 1 && wizard.Casting == null, "a stun interrupts it");
+
+        engine = Engine(Player(ClassId.Warrior, 30));
+        CombatMob cleric = Mob(engine, "a test cleric", "nowhere", 30, hp: 1000);
+        cleric.Aggroed = true;
+        cleric.Hp = 400;
+        Fight(engine, 60);
+        Check(cleric.Hp > 400, $"a hurt cleric heals itself ({cleric.Hp}/1000)");
+
+        engine = Engine(Player(ClassId.Warrior, 30));
+        CombatMob magician = Mob(engine, "a test magician", "nowhere", 20, 10f);
+        magician.Profile = PetMagician(20);
+        string pet = "";
+        engine.MobPetSummoned += (owner, template) =>
+        {
+            pet = template.Type;
+            var summoned = new CombatMob { Id = 99, DefId = "pet", Name = "pet", Level = template.Profile.Level, Hp = 50, MaxHp = 50, Owner = owner };
+            owner.Pet = summoned;
+            engine.AddMob(summoned);
+        };
+        engine.Tick(10); engine.Tick(10); engine.Tick(10); engine.Tick(10);
+        Check(pet != "", $"a resting magician calls a pet ({pet})");
+        if (magician.Pet is { } called)
+        {
+            engine.DismissMob(magician);
+            Check(!called.IsAlive && !called.KillCredited, "the pet goes with its owner and gives no reward");
+        }
+
+        player = Player(ClassId.Warrior, 20);
+        engine = Engine(player);
+        CombatMob ghoul = Mob(engine, "a ghoul", "unrest", 13);
+        for (int i = 0; i < 40 && !player.IsRooted; i++) engine.MobCastNow(ghoul, MobClassDatabase.Spell("GhoulRoot")!);
+        Check(player.IsRooted, "ghoul root holds the player");
+        player.ClearEffects();
+        for (int i = 0; i < 40 && !player.IsFeared; i++) engine.MobCastNow(ghoul, MobClassDatabase.Spell("Dragon Roar")!);
+        Check(player.IsFeared && player.IsHelpless, "Dragon Roar frightens the player");
+    }
+
+    private static void Fighting()
+    {
+        foreach (var (cls, level, word) in new[] { (ClassId.Warrior, 20, "bashes"), (ClassId.Warrior, 20, "kicks"), (ClassId.Rogue, 20, "backstabs"), (ClassId.Monk, 30, "flying kicks"), (ClassId.Ranger, 20, "kicks"), (ClassId.Cleric, 20, "bashes") })
+        {
+            CharacterState player = Player(ClassId.Warrior, level);
+            player.DebugUnkillable = true;
+            CombatEngine engine = Engine(player);
+            CombatMob mob = Custom(engine, cls, level);
+            if (cls == ClassId.Rogue) engine.SetPlayerFacing(MathF.PI);
+            int used = 0;
+            engine.MobSpecialAttack += (_, name) => { if (name == word) used++; };
+            mob.Aggroed = true;
+            int stamina = mob.Stamina;
+            Fight(engine, 60);
+            Check(used is > 0 and <= 8 && mob.Stamina < stamina, $"a {cls} {word} ({used} in a minute, stamina {mob.Stamina}/{stamina})");
+        }
+
+        CharacterState victim = Player(ClassId.Warrior, 20);
+        CombatEngine arena = Engine(victim);
+        CombatMob knight = Custom(arena, ClassId.ShadowKnight, 20);
+        int touches = 0;
+        arena.MobCastFinished += (_, spell, _, _) => { if (spell.Name == "Harm Touch") touches++; };
+        knight.Aggroed = true;
+        victim.DebugUnkillable = true;
+        Fight(arena, 60);
+        Check(touches == 1, $"a shadowknight uses Harm Touch once ({touches})");
+
+        arena = Engine(Player(ClassId.Warrior, 20));
+        CombatMob summoner = Custom(arena, ClassId.Warrior, 60, MobSpecial.Summon);
+        summoner.Z = 40f;
+        int summons = 0;
+        arena.PlayerSummoned += _ => summons++;
+        summoner.Aggroed = true;
+        arena.Tick(5);
+        Check(summons == 0, "no summoning while unhurt");
+        summoner.Hp = summoner.MaxHp / 2;
+        summoner.PlayerDamage = summoner.MaxHp / 2;
+        arena.Tick(5);
+        Check(summons == 1, "a hurt creature summons the player");
+    }
+
+    private static void Defending()
+    {
+        CharacterState player = Player(ClassId.Warrior, 50);
+        player.DebugUnkillable = true;
+        CombatEngine engine = Engine(player);
+        CombatMob mob = Custom(engine, ClassId.Warrior, 50, MobSpecial.Enrage);
+        mob.CastsFromList = false;
+        var said = new List<string>();
+        engine.Message += said.Add;
+        engine.SetTarget(mob);
+        mob.Hp = mob.MaxHp / 20;
+        int hp = mob.Hp;
+        engine.StartAutoAttack();
+        Fight(engine, 8);
+        Check(mob.IsEnraged && mob.Hp == hp && said.Any(s => s.Contains("ripostes")), "an enraged creature ripostes everything from the front");
+        Fight(engine, 60);
+        Check(!mob.IsEnraged && mob.Hp < hp, "enrage ends");
+
+        bool Hurts(ClassId cls, int level, string weapon, string? gloves = null)
+        {
+            CharacterState fighter = Player(cls, level);
+            fighter.DebugUnkillable = true;
+            fighter.Equip(weapon);
+            if (gloves != null) fighter.Equip(gloves);
+            CombatEngine e = Engine(fighter);
+            CombatMob wisp = Custom(e, ClassId.Warrior, 10, MobSpecial.MagicWeaponOnly);
+            e.SetTarget(wisp);
+            e.StartAutoAttack();
+            Fight(e, 30);
+            return wisp.Hp < wisp.MaxHp;
+        }
+        Check(!Hurts(ClassId.Warrior, 20, "fine_steel_long_sword") && Hurts(ClassId.Warrior, 20, "short_sword_of_the_ykesha"), "only a magic weapon hurts a wisp");
+        Check(!Hurts(ClassId.Monk, 20, "hand_wraps") && Hurts(ClassId.Monk, 30, "hand_wraps") && Hurts(ClassId.Monk, 20, "hand_wraps", "gauntlets_of_fiery_might"), "so do a monk's fists from level 30 or in magic gloves");
+
+        CharacterState enchanter = Player(ClassId.Enchanter, 50);
+        AbilityDef mez = AbilityDatabase.All.First(a => a.HasFlag("mez") && a.TargetType == AbilityTarget.SingleEnemy && a.Kind == AbilityKind.Spell);
+        int Mezzed(params MobSpecial[] specials)
+        {
+            int count = 0;
+            for (int i = 0; i < 30; i++)
+            {
+                CharacterState caster = Player(ClassId.Enchanter, 50);
+                caster.LearnAbility(mez.Id, "test");
+                CombatEngine e = Engine(caster, i);
+                CombatMob target = Custom(e, ClassId.Warrior, 20, specials);
+                e.TryUseAbility(mez.Id, target);
+                e.Tick(6);
+                if (target.IsMezzed) count++;
+            }
+            return count;
+        }
+        Check(Mezzed() > 15, $"{mez.Name} holds an ordinary creature");
+        Check(Mezzed(MobSpecial.MezImmune) == 0 && Mezzed(MobSpecial.MagicImmune) == 0, "and does nothing to an immune one");
+
+        int Landed(int resist, int targetLevel) => Enumerable.Range(0, 1000).Count(_ => engine.SpellStrength(ResistType.Magic, resist, 20, targetLevel, 0, false, false) > 0);
+        int easy = Landed(25, 20), hard = Landed(150, 20), above = Landed(25, 30);
+        Check(easy > 800 && hard < 350 && above < 100, $"resists: {easy / 10}% land on an even creature, {hard / 10}% at 150 resist, {above / 10}% ten levels up");
+    }
+
+    /// <summary>Every creature of a zone as the game sees it, and one of its casters in a fight.</summary>
+    internal static bool RunZone(GameplaySession game, WorldSession world)
+    {
+        _failures = 0;
+        var mobs = game.Combat.Mobs.ToList();
+        foreach (var group in mobs.GroupBy(m => (m.Profile.Class, m.Profile.Source)).OrderByDescending(g => g.Count()))
+            GD.Print($"MOBCLASS {world.ZoneCode} {group.Key.Class} from {group.Key.Source}: {group.Count()}");
+        Check(mobs.Count > 0 && mobs.All(m => m.MaxStamina > 0 && (!m.Profile.IsCaster || m.MaxMana > 0)), $"{mobs.Count} creatures have stamina, and casters have mana");
+        foreach (string name in mobs.Where(m => m.Profile.Source == MobClassSource.Inferred).Select(m => m.Name).Distinct()) GD.Print("MOBCLASS inferred " + name);
+
+        game.Character.DebugUnkillable = true;
+        var player = world.Player!;
+        player.InputEnabled = false;
+        var at = player.GlobalPosition + new Vector3(3, 0, 0);
+        SpawnedNpc npc = game.SpawnForTest(new NpcDef
+        {
+            Id = "mobclass_" + Guid.NewGuid().ToString("N"), Name = "a test magician", Kind = NpcKind.Mob, IsAttackable = true, ModelCode = "hum", Level = 20, HeightFeet = 6,
+            MaxHp = 100000, DamageMin = 1, DamageMax = 2, AttackDelaySeconds = 2, RespawnSeconds = float.PositiveInfinity,
+            OffsetX = at.X - game.Content.OriginX, OffsetZ = at.Z - game.Content.OriginZ, GroundHintY = at.Y,
+        });
+        CombatMob mob = game.Combat.Mobs.Single(m => m.DefId == npc.Id);
+        mob.Profile = PetMagician(20);
+        for (int i = 0; i < 60 && mob.Pet == null; i++) game.TickForTest(1, 10);
+        Check(mob.Pet != null, "a magician calls a pet into the world");
+        if (mob.Pet is { } pet)
+        {
+            int before = game.Content.Npcs.Count;
+            Check(game.Content.FindNpc(pet.DefId) is { IsAlive: true }, "the pet stands in the world");
+            Check(!game.CaptureWorld("test").Actors.ContainsKey(pet.DefId), "a pet is not saved");
+            mob.Aggroed = true;
+            game.TickForTest(1, 10);
+            Check(pet.Aggroed, "it joins its owner's fight");
+            Vector3 stood = default;
+            bool still = true, casting = false;
+            for (int i = 0; i < 900; i++)
+            {
+                game.TickForTest(.1f, 1);
+                var now = new Vector3(npc.WorldX, npc.WorldY, npc.WorldZ);
+                if (mob.Casting != null && casting) still &= now.DistanceTo(stood) < .01f;
+                casting = mob.Casting != null;
+                stood = now;
+            }
+            Check(mob.Mana < mob.MaxMana && still, $"it casts standing still ({mob.Mana}/{mob.MaxMana} mana left)");
+            game.Combat.DismissMob(mob);
+            game.TickForTest(8, 80);
+            Check(game.Content.FindNpc(pet.DefId) == null && game.Content.Npcs.Count < before, "the pet leaves with its owner");
+        }
+        GD.Print($"MOBCLASS {world.ZoneCode}: {_failures} failures");
+        return _failures == 0;
+    }
+}

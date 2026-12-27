@@ -10,6 +10,7 @@ internal sealed class ItemCell(Button button,Label amount,Func<InventoryItem> ba
     private TextureRect? _tile;
     private string? _shown="";
     private bool _marked;
+    private int _icons;
     internal Button Button=>button;
     internal InventoryItem Bag=>bag();
     internal int Index=>index;
@@ -28,7 +29,8 @@ internal sealed class ItemCell(Button button,Label amount,Func<InventoryItem> ba
         var item=stack==null ? null : ItemDatabase.Get(stack.Id);
         amount.Text=stack==null || item==null ? "" : stack.Slots.Length>0 ? $"{stack.Slots.Count(x=>x!=null)}/{stack.Slots.Length}" :
             stack.Count>1 ? $"×{stack.Count}" : item.ItemType;
-        if(_shown==stack?.Id) return;
+        if(_shown==stack?.Id && _icons==GameIcons.Version) return;
+        _icons=GameIcons.Version;
         _shown=stack?.Id;
         _tile?.QueueFree();
         _tile=null;

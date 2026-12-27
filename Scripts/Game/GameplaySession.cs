@@ -1,5 +1,6 @@
 using System.Text;
 using CampCheck.Diagnostics;
+using CampCheck.Game;
 using CampCheck.Game.Characters;
 using CampCheck.Game.Combat;
 using CampCheck.Game.Content;
@@ -167,7 +168,7 @@ public partial class GameplaySession : Node
         AddChild(Sheet);
         AddChild(ActionBar);
         InitializeChat();
-        Loot=new LootLedger(Character,Combat);
+        Loot=new LootLedger(Character,Combat,Content.Zone.ZoneCode);
         InitializeParties();
         LootPanel=new LootWindow(Loot);
         AddChild(LootPanel);
@@ -181,7 +182,7 @@ public partial class GameplaySession : Node
         };
         Content.NpcKilled+=(npc,_)=>{
             if(!npc.KillCredited && (_botAttacker==null || !Parties.Allied(_botAttacker))) { Actors.ShowUnclaimedCorpse(npc); return; }
-            Loot.Kill(npc,npc.Def.CoinRewardCopper);
+            Loot.Kill(npc);
             LootPanel.OpenForKill();
         };
         Sheet.OpenLoot+=()=>LootPanel.Open();
@@ -365,7 +366,9 @@ public partial class GameplaySession : Node
         {
             if(mob!=null && !Combat.InTextRange(mob)) return;
             string subject=mob?.Name ?? (kind=="Pet" ? "Your pet" : Character.Name);
-            Say(ChatKind.Combat,kind=="Miss" ? $"Attack missed {subject}." : $"{subject} · {kind} {value:+#;-#;0}");
+            // A resisted spell has its own message.
+            if (kind=="Resist") return;
+            Say(ChatKind.Combat,kind=="Miss" ? $"Attack missed {subject}." : kind=="Absorbed" ? $"A rune protects {subject}." : $"{subject} · {kind} {value:+#;-#;0}");
         };
         Content.DialogChanged += () =>
         {
@@ -373,6 +376,8 @@ public partial class GameplaySession : Node
                 Nearby(speaker,ChatKind.Say,$"{speaker.Name} says, “{node.NpcText}”");
         };
         Combat.MobKilled += OnMobKilled;
+        WireMobAbilities();
+        WireRaids();
         Combat.PlayerDied += OnPlayerDied;
         Combat.DamageDealt += OnDamageDealt;
         Combat.MobSwung += mob => Actors.PlayOneShot(mob.DefId, AvatarAnimState.Attack);
@@ -707,9 +712,51 @@ public partial class GameplaySession : Node
     internal DebugWindow? DebugTools { get; private set; }
     internal event Action<CharacterDraft>? DebugCharacterRequested;
     internal event Action<EqZoneRef>? DebugTravelRequested;
+    internal IconPickerUI? IconPicker { get; private set; }
     private bool _resumeDebug;
     // Escape temporarily hides the panel while the player chooses Exit to Character Select.
     internal bool DebugPanelOpen => Escape.Visible ? _resumeDebug : DebugTools?.Visible == true;
+
+    // The hotbars and Melody slots that are not in use: the normal ones while all abilities are on, else the debug ones.
+    internal HotbarSave[] OtherHotbars = [];
+    internal string[] OtherMelody = [];
+
+    /// <summary>Debug: allows every ability of every class, or goes back to what the character learned.</summary>
+    internal void SetAllAbilities(bool on)
+    {
+        if (on == Character.AllAbilities || on && !Escape.DebugEnabled) return;
+        var bars = ActionBar.Snapshot();
+        var melody = Combat.MelodySlots.ToArray();
+        // The first time, the debug set starts as a copy of the normal one.
+        var nextBars = on && OtherHotbars.Length == 0 ? ActionBar.Snapshot() : OtherHotbars;
+        var nextMelody = on && OtherMelody.Length == 0 ? melody : OtherMelody;
+        // Only what is in the slots differs. A bar that was moved or resized stays that way.
+        foreach (var (next, now) in nextBars.Zip(bars))
+            (next.X, next.Y, next.Scale, next.Columns, next.Locked, next.View) = (now.X, now.Y, now.Scale, now.Columns, now.Locked, now.View);
+        Character.SetAllAbilities(on);
+        if (!on) Combat.DropUnlearned();
+        (OtherHotbars, OtherMelody) = (bars, melody);
+        ActionBar.Restore(nextBars, []);
+        for (int i = 0; i < CombatEngine.MelodySlotCount; i++) Combat.SetMelodySlot(i, nextMelody.ElementAtOrDefault(i));
+        DebugTools?.ShowAllAbilities(on);
+        SpellBook.Redraw();
+        Sheet.Refresh();
+        RefreshHudNow();
+        ShowMessage(on ? "Debug: every spell, song and ability of every class is yours to use. They need no level or mana."
+            : "Debug: back to the abilities you have learned.");
+        WorldChanged?.Invoke();
+    }
+
+    private void RefreshIcons()
+    {
+        ActionBar.Refresh();
+        SpellBook.Redraw();
+        Sheet.Refresh();
+        foreach (var bag in Sheet.BagWindows) bag.UpdateCells();
+        Journal.Refresh();
+        if (LootPanel.Visible) LootPanel.RefreshList();
+        RefreshHudNow();
+    }
 
     private void SetDebugMode(bool enabled)
     {
@@ -722,10 +769,25 @@ public partial class GameplaySession : Node
             DebugTools.Spawn += SpawnDebugMob;
             DebugTools.ChangeCharacter += next => DebugCharacterRequested?.Invoke(next);
             DebugTools.Travel += zone => DebugTravelRequested?.Invoke(zone);
+            DebugTools.AllAbilitiesChanged += SetAllAbilities;
+            DebugTools.PickIcons += () =>
+            {
+                if (IconPicker == null)
+                {
+                    IconPicker = new IconPickerUI();
+                    IconPicker.Changed += RefreshIcons;
+                    AddChild(IconPicker);
+                }
+                DebugTools.Hide();
+                IconPicker.Open();
+            };
+            DebugTools.ShowAllAbilities(Character.AllAbilities);
             AddChild(DebugTools);
         }
         if (!enabled)
         {
+            SetAllAbilities(false);
+            IconPicker?.Close();
             DebugTools?.SetProtection(false, false);
             foreach (var mob in _combatMobs.Values) mob.DebugUnkillable = false;
         }
@@ -734,6 +796,7 @@ public partial class GameplaySession : Node
 
     private void RefreshOccupant(SpawnedNpc npc)
     {
+        PrepareRaidBoss(npc);
         if (_combatMobs.TryGetValue(npc.Id, out var mob))
         {
             mob.Name = npc.Name;
@@ -745,6 +808,8 @@ public partial class GameplaySession : Node
             mob.AttackDelaySeconds = npc.Def.AttackDelaySeconds > .2f ? npc.Def.AttackDelaySeconds : 2.5f;
             mob.BodyRadius = BodyRadius(npc.Def);
             mob.AttacksOnSight = npc.Def.AttacksOnSight;
+            mob.AppliedHpBonus = 0;
+            SetMobClass(mob, npc.Def);
             // The normal respawn sync reinstates this combat slot after death.
         }
         Actors.ReplaceActor(npc);
@@ -753,6 +818,7 @@ public partial class GameplaySession : Node
 
     private void RegisterActor(SpawnedNpc npc, int index)
     {
+        PrepareRaidBoss(npc);
         int candidateId;
         if (npc.Def.IsAttackable)
         {
@@ -780,6 +846,7 @@ public partial class GameplaySession : Node
                 Z = npc.WorldZ,
                 Yaw = npc.Yaw,
             };
+            SetMobClass(mob, npc.Def);
             _combatMobs[npc.Def.Id] = mob;
             Combat.AddMob(mob);
         }
@@ -841,6 +908,7 @@ public partial class GameplaySession : Node
             var windows = new (bool Open,int Layer,Action Close)[] {
                 (LootPanel.Visible,LootPanel.Layer,LootPanel.Close),
                 (MacroEditor.Visible,MacroEditor.Layer,MacroEditor.Close),
+                (IconPicker?.Visible == true, IconPickerUI.WindowLayer, () => IconPicker?.Close()),
                 (DebugTools?.Visible == true, 23, () => DebugTools?.Hide()),
                 (Vendor.IsOpen,Vendor.Layer,Vendor.Close),
                 (Sheet.IsOpen,Sheet.Layer,Sheet.Close),
@@ -978,6 +1046,7 @@ public partial class GameplaySession : Node
                 mob.AggroPet = false;
                 mob.PlayerDamage = 0;
                 mob.AttackTimer = 0.8f;
+                mob.ResetAbilities();
                 Combat.AddMob(mob);
             }
             if (npc.IsAlive && mob.IsAlive) npc.CurrentHp = mob.Hp;
@@ -985,6 +1054,8 @@ public partial class GameplaySession : Node
         }
         TickGuards(step);
         TickBots(step);
+        TickMobPets(step);
+        ShowBlindness();
 
         if (Character.IsAlive && _reviveTimer <= 0f)
         {
@@ -1086,6 +1157,7 @@ public partial class GameplaySession : Node
             mob.Aggroed = false;
             mob.AggroPet = false;
             mob.PlayerDamage = 0;
+            mob.ResetAbilities();
             if (npc == null || !npc.IsAlive) { mob.Hp = 0; continue; }
             mob.Hp = Math.Max(1, npc.Def.MaxHp);
             npc.CurrentHp = mob.Hp;
@@ -1122,9 +1194,10 @@ public partial class GameplaySession : Node
         if (_world.Player != null)
         {
             bool canMove = !typing && Character.IsAlive && _reviveTimer <= 0f &&
-                           !Character.IsStunned && !Character.IsMezzed && !Character.IsRooted && !Character.IsFeared;
+                           !Character.IsHelpless && !Character.IsRooted;
             _world.Player.InputEnabled = canMove;
             if (!canMove && !typing) _world.CameraRig.ReleaseDrag();
+            RunInFear();
         }
         if (ActionBar != null) ActionBar.HotkeysEnabled = !typing && !Escape.IsOpen && !UiEdit.IsEditing && !Dialog.IsShowing && Character.IsAlive && _reviveTimer <= 0f;
     }

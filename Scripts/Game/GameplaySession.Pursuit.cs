@@ -142,6 +142,8 @@ public partial class GameplaySession
             return;
         }
 
+        if (mob.Owner != null && FollowOwner(npc, mob, dt)) return;
+
         Vector3 player = new(Combat.PlayerX, Combat.PlayerY, Combat.PlayerZ);
         Vector3 at = At(npc);
         bool playerUp = Character.IsAlive && !Combat.IsFeigned && _reviveTimer <= 0f;
@@ -163,6 +165,8 @@ public partial class GameplaySession
             mob.Effects.Clear();
             mob.PlayerDamage = 0;
             mob.Hp = npc.CurrentHp = mob.MaxHp;
+            mob.ResetAbilities();
+            if (mob.Pet != null) mob.Pet.Aggroed = false;
             ShowMessage($"{npc.Name} loses interest and returns home.");
         }
 
@@ -175,6 +179,8 @@ public partial class GameplaySession
             if (!mob.Fleeing) mob.Cornered = false;
             if (mob.Fleeing && !mob.IsRooted && !mob.IsStunned && !mob.IsMezzed) Flee(npc, mob, p, player, dt);
             else if (mob.Fleeing) mob.Cornered = !mob.IsFeared;
+            // Casting roots a mob to the spot.
+            else if (mob.Casting != null) Face(npc, player);
             else if (mob.CanMove) Chase(npc, p, player, CombatEngine.MeleeRange(mob), ChaseSpeed * (1f - mob.SnarePercent / 100f), dt, followTrail: true);
             else if (!mob.IsControlled) Face(npc, player);
         }
@@ -190,7 +196,7 @@ public partial class GameplaySession
             p.SwingTimer = MathF.Max(0.5f, mob.AttackDelaySeconds);
             Actors.PlayOneShot(npc.Id, AvatarAnimState.Attack);
         }
-        else if (npc.Busy && mob.CanMove) GoHome(npc, Engage(npc), ChaseSpeed, dt);
+        else if (npc.Busy && mob.CanMove && mob.Casting == null) GoHome(npc, Engage(npc), ChaseSpeed, dt);
     }
 
     private void TryAggro(SpawnedNpc npc, CombatMob mob, Vector3 at, Vector3 player)
@@ -212,7 +218,7 @@ public partial class GameplaySession
     /// <summary>A hurt mob runs once nobody of its own kind is fighting beside it.</summary>
     private bool WantsToRun(SpawnedNpc npc, CombatMob mob, Vector3 at)
     {
-        if (!npc.Def.RunsWhenHurt || mob.DebugUnkillable) return false;
+        if (!npc.Def.RunsWhenHurt || mob.DebugUnkillable || mob.Owner != null || mob.Profile.Has(MobSpecial.NeverFlees)) return false;
         float health = (float)mob.Hp / Math.Max(1, mob.MaxHp);
         if (mob.Fleeing) return health <= FleeHealth + 0.1f;
         return health <= FleeHealth && !Friends(npc, at, AllyMeters).Any(f => f.Mob.Aggroed && !f.Mob.Fleeing);

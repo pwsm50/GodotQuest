@@ -35,7 +35,9 @@ internal static class PartyChecks
         Check(r.Move(me,b,2) && r.Groups[2].Leader==b && r.Move(me,b,1),"move");
         game.ChatInput("/raidloot leader");
         var loot=game.Loot;
-        loot.Kill(bot[0].Actor,45);
+        var originalRoll=loot.Roll;
+        loot.Roll=_=>new(45,[new(){Id="bone_chip"}]);
+        loot.Kill(bot[0].Actor);
         var corpse=loot.Pending.Last();
         loot.Take(corpse,null);
         Check(corpse.Copper==45 && loot.NeedsLeader(corpse),"assignment lock");
@@ -44,7 +46,8 @@ internal static class PartyChecks
         Check(!loot.Pending.Contains(corpse) && a.Inventory.AllIds().Count()>count,"award");
         game.ChatInput("/raidloot free");
         int pending=loot.Pending.Count;
-        loot.Kill(bot[0].Actor,5);
+        loot.Kill(bot[0].Actor);
+        loot.Roll=originalRoll;
         Check(loot.Pending.Count==pending+1,"free for all");
         loot.TickClaims(21);
         Check(loot.Pending.Count==pending,"bot claim");

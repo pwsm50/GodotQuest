@@ -6,7 +6,7 @@ using System.Text;
 namespace CampCheck.World;
 
 // Adapted from the project's Minecraft SpellEffectData and SpellFxClient.
-// Only resolve the spells that the current ability database can actually use.
+// Only resolve the spells that the player's abilities and the mobs' spell lists can actually use.
 internal sealed class SpellEffects
 {
     // The extracted sheets are stored bottom row first, so they are flipped on load. The effect data
@@ -31,7 +31,7 @@ internal sealed class SpellEffects
         string dir = Path.Combine(assets,"spells");
         try
         {
-            var names = AbilityDatabase.All.Select(a => a.Name).ToHashSet(StringComparer.OrdinalIgnoreCase);
+            var names = AbilityDatabase.All.Select(a => a.Name).Concat(MobClassDatabase.Spells.Select(s => s.Name)).ToHashSet(StringComparer.OrdinalIgnoreCase);
             var effects = File.ReadAllBytes(Path.Combine(dir,"spellsnew.eff"));
             var data = File.ReadAllBytes(Path.Combine(dir,"spellsnew.edd"));
             // A few entries disagree with the rest about how a sheet is divided. Trust the majority.
@@ -128,11 +128,11 @@ public partial class CombatFeedback : Node3D
         if (_numbers.Count >= 32 || mob!=null && !_game.Combat.InTextRange(mob)) return;
         var color = kind switch
         {
-            "Miss" => new Color("e4e2ef"), "DoT" => new Color("e699ff"),
+            "Miss" or "Resist" or "Absorbed" => new Color("e4e2ef"), "DoT" => new Color("e699ff"),
             "Heal" or "HoT" => new Color("66ffb3"), _ => mob == null ? new Color("ff7362") : new Color("ffdf8a")
         };
         string suffix = kind is "DoT" or "HoT" or "Pet" ? "  "+kind : "";
-        var label = UiKit.Label(kind == "Miss" ? "Miss" : amount.ToString("+0;-0;0")+suffix, 38, color);
+        var label = UiKit.Label(amount == 0 ? kind : amount.ToString("+0;-0;0")+suffix, 38, color);
         label.AddThemeConstantOverride("outline_size", 7);
         label.HorizontalAlignment = HorizontalAlignment.Center;
         label.Size = new Vector2(300,64);
