@@ -778,7 +778,7 @@ public partial class PlayerController : CharacterBody3D
 
         // A ray sees the tread itself, where the body would only feel its edge.
         var above = raised.Origin + way * (_capsuleRadiusMeters + .06f);
-        var ray = PhysicsRayQueryParameters3D.Create(above, above + Vector3.Down * (rise + StepHeight), CollisionMask);
+        using var ray = PhysicsRayQueryParameters3D.Create(above, above + Vector3.Down * (rise + StepHeight), CollisionMask);
         var tread = GetWorld3D().DirectSpaceState.IntersectRay(ray);
         if (tread.Count == 0 || IsSteep(tread["normal"].AsVector3().Abs())) return false;
 
