@@ -86,6 +86,7 @@ Run with `--self-test`. The `CAMP_CHECK_FEEL_ONLY` variable selects the part, so
 | `dive` | The player's swimming (`--zone butcher`, needs a current bake) |
 | `water` | Saves pictures of water from above and below (butcher). Needs a display |
 | `swim` | 3D chase, surface limit, shore (`--zone butcher`, needs a current bake) |
+| `click` | How long a click on each kind of creature holds the game up, in the `--zone` given. Take the times with a display and `CAMP_CHECK_OFFSCREEN=full` |
 | `fx` | Saves a picture for each kind of particle sheet. Needs a display |
 
 Range, facing and guard credit also run in `CAMP_CHECK_COMBAT_ONLY`.

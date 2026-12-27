@@ -1,6 +1,6 @@
 # Merchants
 
-1,024 of the 1,037 merchants in the 73 launch zones and Greater Faydark sell what their EverQuest counterparts sold. Target one and press H. Those without lines of their own open their wares at once.
+1,024 of the 1,037 merchants in the 73 launch zones and Greater Faydark sell what their EverQuest counterparts sold. Right-click one within 14 m to open the shop. Hailing (target one and press H) works too: those without lines of their own open their wares at once, the others offer them in the conversation.
 
 ## Source
 
@@ -14,7 +14,10 @@
 - Charisma changes it with the emulator's formula: 1.25 times the listed price at 75 charisma, never under 1.05. A few merchants are greedier. The emulator's authors call the formula a fit to recorded prices, because the real one is unknown.
 - Two keys in the Plane of Sky have prices from 2000 instead: 420 platinum for the Key of Swords and 200 for the Key of the Misplaced, taken as what a player with 75 charisma paid. See [Plane of Sky](plane-of-sky.md).
 - Guild scroll sellers use the listed prices too, where a scroll of that name exists. The others keep the older price by level.
-- Selling works as before, from the inventory, for the full value and without a merchant. No item can be sold for more than it costs.
+- The Sell tab pays the item's price divided by the same markup, as the emulator does: 80% at 75 charisma, 95% at best. Charisma, faction and greed count as they do for buying.
+- The Sell tab lists everything in the bags, one piece or a whole stack at a time. No Drop items, worthless items and bags that hold something are shown but refused. Worn gear is not listed.
+- Merchants are the only buyers since 2026-12-27; the Sell button in the inventory is gone. The auto-sell loot rule pays half the value anywhere, whatever the charisma or faction (Paul: "so there still a reason to seek out merchants"). It leaves No Drop items on the corpse. Tubal Weaver, Noresa Sparkle and Sonsa Fromp are so greedy that they pay less than half (about 44%) at 75 charisma.
+- No item can be sold for more than it costs.
 
 ## Scrolls
 
@@ -24,7 +27,7 @@ Guild scroll sellers offer every spell of their class above level 20, 570 in all
 
 ## Known gaps
 
-- **13 merchants are empty.** Six sell only goods from later expansions: Valentin Fireheart, Kif, Liln Sedder, Mar Sedder, Tortuk Everhot and Rezslog. Seven have no stock in the database: Elytan Rantas, Tam Slyspan, Falia Frikniller, Agryn Moonfield, Jail Clerk Maryl, Dealer Shonta and Treasurer Lynn.
+- **13 merchants have nothing to sell.** They still buy. Six sell only goods from later expansions: Valentin Fireheart, Kif, Liln Sedder, Mar Sedder, Tortuk Everhot and Rezslog. Seven have no stock in the database: Elytan Rantas, Tam Slyspan, Falia Frikniller, Agryn Moonfield, Jail Clerk Maryl, Dealer Shonta and Treasurer Lynn.
 - **Merchant Vaelias** in Greater Faydark is not in the database. The general goods there are copied from the neighbors, which is a guess.
 - Merchants refuse characters their faction dislikes. See [factions](factions.md).
 - Food, drink, light, containers for tradeskills and similar goods can be bought, but most have no use in the game yet.
@@ -33,5 +36,5 @@ Guild scroll sellers offer every spell of their class above level 20, 570 in all
 ## In the game
 
 - `Scripts/Game/Content/Merchants.json` holds the lists and `Loot.items.json` the items. Both are written by `tools/import-loot.cjs` ([how to run it](loot-tables.md#import-again)). In `Loot.items.json`, what only merchants sell comes after everything that drops, so that the ids of dropped items never change.
-- `MerchantStock` finds a merchant's stock and works out prices. `SpellVendorUI` is the window.
-- `CAMP_CHECK_CHAT_ONLY=1` with `--self-test` checks every merchant's stock, prices and icons, and buys from one.
+- `MerchantStock` finds a merchant's stock and works out prices. `SpellVendorUI` is the window, with the Sell tab in `SpellVendorUI.Sell.cs`. `CameraRig.RightClicked` tells a short right-click from turning the camera.
+- `CAMP_CHECK_CHAT_ONLY=1` with `--self-test` checks every merchant's stock, prices and icons, buys from one, sells to it and right-clicks it.

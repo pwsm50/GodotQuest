@@ -4,9 +4,25 @@
 
 Stairs no longer slow you down, in either direction. EverQuest's usual one-foot steps used to count as a wall and could stop a climb almost completely, and ramps slowed you more the steeper they were. Stairs drawn as ramps look no different from hills to the game, so hills up to 65 degrees now keep full speed as well. Chasing mobs keep their pace on stairs too. See [stairs and slopes](docs/reference/combat-movement.md#stairs-and-slopes).
 
+## Unreleased — Clicking no longer freezes the game
+
+Clicking a townsperson or creature held the game up for about a tenth of a second, and longer in a crowd. It now takes about a millisecond. The first target of a session and messages in the chat no longer cause a stutter either.
+
+## Unreleased — Auto-sell pays half
+
+The auto-sell loot rule now pays half of an item's value and leaves No Drop items on the corpse. The Sell button in the inventory is gone, so merchants pay best.
+
+## Unreleased — blue, purple and green flames
+
+- The flat blue flames in Thurgadin, Icewell Keep, Skyshrine, the Tower of Frozen Shadow and the Plane of Mischief, the green ones in Skyshrine and the purple hearth in Veksar are now volumetric, in their own colors, with the same heat shimmer as other fires.
+
 ## Unreleased — Monks punch with both hands
 
 A monk's empty off hand now punches as well, bare-handed or beside a one-handed weapon.
+
+## Unreleased — Sell to merchants, and right-click to trade
+
+The merchant window has a Sell tab with everything in your bags, singly or by the stack. Merchants pay EverQuest's price, about 80% of an item's value at 75 charisma, and more with charisma or their good regard. No Drop items are refused. A right-click on a merchant opens the shop without hailing. The window has the look of the new dialog window. See [merchants](docs/reference/merchants.md).
 
 ## Unreleased — Double Attack works
 
@@ -20,6 +36,10 @@ Races, classes and deities on the create character screen are described the way 
 ## Unreleased — A smaller dialog window and a quest tracker
 
 Dialog responses now stand under the text, and the window is only as tall as its content. The tracker lists every quest you track, each with a short line on what it still needs. Click one to open it in the journal. Tracked quests are saved with the character.
+
+## Unreleased — Heat shimmer over fires
+
+What stands behind a torch, candle, brazier, campfire or the fire ring in the Plane of Fear now shimmers in the heat, as it does behind steam. The torch in your hand does it too. See [fire](docs/reference/fire.md).
 
 ## Unreleased — Volumetric steam and smoke
 

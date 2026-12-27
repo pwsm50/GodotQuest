@@ -54,31 +54,34 @@ public partial class ContentWorldRenderer
             foreach (var part in NearMobTemplate.FindAll<MeshInstance3D>(actor.Model))
             {
                 if (!part.IsVisibleInTree() || part.Mesh == null) continue;
-                // Only bake on click, and only for actors close to the ray.
-                using var pose = part.Skin != null && part.GetNodeOrNull<Skeleton3D>(part.Skeleton) != null
-                    ? part.BakeMeshFromCurrentSkeletonPose() : null;
-                var triangles = (pose ?? part.Mesh).GetFaces();
                 var inverse = part.GlobalTransform.AffineInverse();
                 var start = inverse * origin;
                 var direction = inverse.Basis * ray;
-                for (int i=0; i+2<triangles.Length; i+=3)
+                var shape = actor.Template.ShapeOf(part.Mesh);
+                foreach (var surface in shape.Surfaces)
                 {
-                    // Two-sided ray/triangle intersection. Keep t in world meters.
-                    var edge = triangles[i+1] - triangles[i];
-                    var side = triangles[i+2] - triangles[i];
-                    var p = direction.Cross(side);
-                    float det = edge.Dot(p);
-                    if (Math.Abs(det) < 1e-9f) continue;
-                    var from = start - triangles[i];
-                    float u = from.Dot(p) / det;
-                    if (u < 0 || u > 1) continue;
-                    var q = from.Cross(edge);
-                    float v = direction.Dot(q) / det;
-                    if (v < 0 || u + v > 1) continue;
-                    float t = side.Dot(q) / det;
-                    if (t <= 0 || t >= nearest) continue;
-                    nearest = t;
-                    best = actor.Npc;
+                    var points = shape.Posed(part, surface);
+                    var corners = surface.Corners;
+                    for (int i=0; i+2<corners.Length; i+=3)
+                    {
+                        // Two-sided ray/triangle intersection. Keep t in world meters.
+                        var a = points[corners[i]];
+                        var edge = points[corners[i+1]] - a;
+                        var side = points[corners[i+2]] - a;
+                        var p = direction.Cross(side);
+                        float det = edge.Dot(p);
+                        if (Math.Abs(det) < 1e-9f) continue;
+                        var from = start - a;
+                        float u = from.Dot(p) / det;
+                        if (u < 0 || u > 1) continue;
+                        var q = from.Cross(edge);
+                        float v = direction.Dot(q) / det;
+                        if (v < 0 || u + v > 1) continue;
+                        float t = side.Dot(q) / det;
+                        if (t <= 0 || t >= nearest) continue;
+                        nearest = t;
+                        best = actor.Npc;
+                    }
                 }
             }
         }

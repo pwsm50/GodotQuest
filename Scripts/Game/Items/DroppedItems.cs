@@ -118,6 +118,7 @@ internal static class DroppedItems
         known.Stats = new(source.Stats, StringComparer.OrdinalIgnoreCase);
         known.WeaponDamage = source.WeaponDamage;
         known.IsMagic = source.IsMagic;
+        known.IsNoDrop = source.IsNoDrop;
         known.WeaponDelay = source.WeaponDelay;
         known.WeaponSkill = source.WeaponSkill;
         known.HastePct = source.HastePct;
@@ -169,6 +170,7 @@ internal static class DroppedItems
             Stats = new(row.Stats ?? new(), StringComparer.OrdinalIgnoreCase),
             HastePct = row.Haste,
             IsMagic = row.Flags?.Split(", ").Contains("Magic") == true,
+            IsNoDrop = row.Flags?.Split(", ").Contains("No Drop") == true,
             WeaponDamage = weapon ? row.Damage : 0,
             WeaponDelay = weapon ? row.Delay : 0,
             WeaponSkill = weapon ? skill : "",
