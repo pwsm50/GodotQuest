@@ -1,0 +1,19 @@
+{
+ "schemaVersion": 1,
+ "zone": "dalnir",
+ "axes": "server X, Y, Z",
+ "notes": "Landmark names from map labels and wiki keys come from later or modern sources. They describe a place, not proof that it looked the same in 1999.",
+ "exitCheck": {"mapExits":3,"agreeWithDatabase":3,"conflicting":[],"notStoredInDatabase":[],"mapLabelsRejected":false},
+ "lifts": [],
+ "landmarks": [
+  {"name":"zone line to The Warsliks Woods","kind":"exit","x":-77.4,"y":-320.3,"z":-181.9,"radius":63,"source":"map label"},
+  {"name":"zone line to The Warsliks Woods","kind":"exit","x":95,"y":-6,"z":0,"radius":63,"source":"map label"},
+  {"name":"zone line to The Warsliks Woods","kind":"exit","x":-734.9,"y":294.1,"z":-84,"radius":63,"source":"map label"},
+  {"name":"Crypt Entrance to Sublevel 2","kind":"place","x":300,"y":-150,"z":null,"radius":45,"source":"map label"},
+  {"name":"1 Way Crypt Entrance to Sublevel 2","kind":"place","x":-731.1,"y":97.2,"z":0,"radius":45,"source":"map label"},
+  {"name":"Crusader Room","kind":"place","x":-359.1,"y":137.7,"z":-180.4,"radius":45,"source":"map label"},
+  {"name":"Dining Room","kind":"place","x":-77.1,"y":-94.9,"z":-175.4,"radius":45,"source":"map label"},
+  {"name":"Overseer Room","kind":"place","x":-78.1,"y":-257.9,"z":-180.4,"radius":45,"source":"map label"},
+  {"name":"BBQ Room","kind":"place","x":-314.2,"y":393.5,"z":-179.8,"radius":45,"source":"map label"}
+ ]
+}

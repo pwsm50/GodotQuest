@@ -1,0 +1,412 @@
+{
+ "schemaVersion": 1,
+ "zone": "sebilis",
+ "stats": {
+  "takpPoints": 260,
+  "takpGroups": 134,
+  "takpGrids": 51,
+  "takpWaypoints": 803,
+  "peqPoints": 248,
+  "peqGrids": 45,
+  "samePlace": 197,
+  "multiEntryGroups": 117,
+  "linkedPools": 0,
+  "rares": 37,
+  "laterOnlyPoints": 2,
+  "flaggedPoints": 0,
+  "byKind": {
+   "mob": 251,
+   "merchant": 1,
+   "guard": 4,
+   "named": 4
+  },
+  "issues": {
+   "weightSum": 23,
+   "floorMismatch": 4
+  }
+ },
+ "transform": {
+  "method": "share of spawn points with a surface 10 below to 3 above the origin in the extracted collision mesh, for all 8 axis conventions",
+  "verified": true,
+  "best": {
+   "sceneX": "-y",
+   "sceneZ": "x",
+   "supported": 258,
+   "tested": 260
+  },
+  "runnerUp": {
+   "sceneX": "-y",
+   "sceneZ": "-x",
+   "supported": 29
+  },
+  "recommendedGameMetres": "(-y, z, x) * 0.3048"
+ },
+ "crossCheck": {
+  "eqAtlas": {
+   "url": "https://eqatlas.ca/sebilis.html",
+   "textDate": "12/23/01",
+   "mapDate": "12/23/01",
+   "maintainerUpdated": null,
+   "types": [
+    "Froglok Bok Knight",
+    "Bok Shaman",
+    "Bok Wizards",
+    "Dar Knight",
+    "Ilis Knight",
+    "Ilis Shaman",
+    "Ilis Wizard",
+    "Jin Shaman",
+    "Jin Wizard",
+    "Kor Shaman",
+    "Kor Shaman",
+    "Krup Knight",
+    "Krup Shaman",
+    "Krup Wizard",
+    "Krup Ghoul Knight",
+    "Reet Knight",
+    "Reet Shaman",
+    "Reet Wizard",
+    "Zol Knight",
+    "Myconid Adepts",
+    "Priests",
+    "Reavers",
+    "and Warriors",
+    "Sebilite Golems",
+    "Guardians",
+    "and Juggernauts",
+    "Imperial Crypt Guardian",
+    "Pox Scarab",
+    "Leprous Scarab",
+    "Sepsis Scarab",
+    "Iksar Necromancer",
+    "Skeletal Baron",
+    "Champion",
+    "Crusader",
+    "Duke",
+    "Harbinger",
+    "and Heirophant"
+   ],
+   "notable": [
+    "Arch Duke Iatol",
+    "Arch Heirophant Galek",
+    "Baron Yosig",
+    "Blood of Chottal",
+    "Brogg",
+    "Crypt Caretaker",
+    "Emperor Chottal",
+    "Frenzied Pox Scarab",
+    "Froggy",
+    "Froglok Armorer",
+    "Froglok Armsman",
+    "Froglok Chef",
+    "Froglok Commander",
+    "Froglok Ostiary",
+    "Froglok Pickler",
+    "Gangrenous Scarab",
+    "Gruplinort",
+    "Harbinger Freglor",
+    "Heirophant Prime Grekal",
+    "Myconid Spore King",
+    "Sebilite Protector",
+    "Tolapumj",
+    "Trakanon"
+   ],
+   "unmatchedTypes": [
+    "and Heirophant"
+   ],
+   "unmatchedNotable": [
+    "Arch Heirophant Galek",
+    "Heirophant Prime Grekal"
+   ]
+  },
+  "eqlWiki": null,
+  "wikiTimerTable": null,
+  "modalRespawnSeconds": 1560
+ },
+ "scriptedSpawns": [
+  {
+   "call": "spawn2",
+   "npcTypeId": 89039,
+   "grid": 0,
+   "x": -693,
+   "y": -2103,
+   "z": -140.62,
+   "heading": 0,
+   "line": 39,
+   "source": "takp-quests",
+   "file": "sebilis/An_Undead_Bard.lua",
+   "name": "Trakanon"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 89183,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 12,
+   "source": "takp-quests",
+   "file": "sebilis/a_fallen_monk.lua",
+   "name": "a fallen iksar master"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 89182,
+   "grid": 0,
+   "x": 546,
+   "y": -592,
+   "z": -50,
+   "heading": 128,
+   "line": 4,
+   "source": "peq-quests",
+   "file": "sebilis/#froglok_krup_knight.pl",
+   "name": null
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 89181,
+   "grid": 0,
+   "x": -693,
+   "y": -2103,
+   "z": -140.62,
+   "heading": 0,
+   "line": 47,
+   "source": "peq-quests",
+   "file": "sebilis/An_Undead_Bard.pl",
+   "name": null
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 89183,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 17,
+   "source": "peq-quests",
+   "file": "sebilis/a_fallen_monk.pl",
+   "name": "a fallen iksar master"
+  }
+ ],
+ "scripts": [
+  {
+   "source": "takp-quests",
+   "file": "sebilis/#Trakanon.lua",
+   "npcName": "Trakanon",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "sebilis/An_Undead_Bard.lua",
+   "npcName": "An Undead Bard",
+   "say": true,
+   "trade": true,
+   "death": true,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "sebilis/a_fallen_iksar_master.lua",
+   "npcName": "a fallen iksar master",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "sebilis/a_fallen_monk.lua",
+   "npcName": "a fallen monk",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "sebilis/#froglok_krup_knight.pl",
+   "npcName": "froglok krup knight",
+   "say": false,
+   "trade": false,
+   "death": true,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "sebilis/An_Undead_Bard.pl",
+   "npcName": "An Undead Bard",
+   "say": true,
+   "trade": true,
+   "death": true,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "sebilis/a_fallen_monk.pl",
+   "npcName": "a fallen monk",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "sebilis/script_init.lua",
+   "npcName": "script init",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  }
+ ],
+ "issues": [
+  {
+   "code": "weightSum",
+   "ref": "peq:18196",
+   "detail": "raw weights total 75"
+  },
+  {
+   "code": "weightSum",
+   "ref": "peq:18197",
+   "detail": "raw weights total 101"
+  },
+  {
+   "code": "weightSum",
+   "ref": "peq:18198",
+   "detail": "raw weights total 101"
+  },
+  {
+   "code": "weightSum",
+   "ref": "peq:18199",
+   "detail": "raw weights total 101"
+  },
+  {
+   "code": "weightSum",
+   "ref": "peq:18200",
+   "detail": "raw weights total 101"
+  },
+  {
+   "code": "weightSum",
+   "ref": "peq:18201",
+   "detail": "raw weights total 101"
+  },
+  {
+   "code": "weightSum",
+   "ref": "peq:18202",
+   "detail": "raw weights total 101"
+  },
+  {
+   "code": "weightSum",
+   "ref": "peq:18203",
+   "detail": "raw weights total 101"
+  },
+  {
+   "code": "weightSum",
+   "ref": "peq:18233",
+   "detail": "raw weights total 101"
+  },
+  {
+   "code": "weightSum",
+   "ref": "peq:18235",
+   "detail": "raw weights total 102"
+  },
+  {
+   "code": "weightSum",
+   "ref": "peq:18238",
+   "detail": "raw weights total 101"
+  },
+  {
+   "code": "weightSum",
+   "ref": "peq:18322",
+   "detail": "raw weights total 86"
+  },
+  {
+   "code": "weightSum",
+   "ref": "peq:18323",
+   "detail": "raw weights total 104"
+  },
+  {
+   "code": "weightSum",
+   "ref": "peq:18326",
+   "detail": "raw weights total 104"
+  },
+  {
+   "code": "weightSum",
+   "ref": "peq:18328",
+   "detail": "raw weights total 104"
+  },
+  {
+   "code": "weightSum",
+   "ref": "peq:18329",
+   "detail": "raw weights total 104"
+  },
+  {
+   "code": "weightSum",
+   "ref": "peq:18331",
+   "detail": "raw weights total 101"
+  },
+  {
+   "code": "weightSum",
+   "ref": "peq:18332",
+   "detail": "raw weights total 104"
+  },
+  {
+   "code": "weightSum",
+   "ref": "peq:18333",
+   "detail": "raw weights total 104"
+  },
+  {
+   "code": "weightSum",
+   "ref": "peq:18335",
+   "detail": "raw weights total 104"
+  },
+  {
+   "code": "weightSum",
+   "ref": "peq:18338",
+   "detail": "raw weights total 102"
+  },
+  {
+   "code": "weightSum",
+   "ref": "peq:18341",
+   "detail": "raw weights total 102"
+  },
+  {
+   "code": "weightSum",
+   "ref": "peq:18342",
+   "detail": "raw weights total 104"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:349360",
+   "detail": "z -133.9, surfaces [-143.9,-48.3]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:364404",
+   "detail": "z -131.4, surfaces [-143.9,4]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:18194",
+   "detail": "z -133.88, surfaces [-143.9,4]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:18439",
+   "detail": "z -131.38, surfaces [-143.9,4]"
+  }
+ ]
+}

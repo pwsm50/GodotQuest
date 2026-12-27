@@ -1,0 +1,23 @@
+{
+ "schemaVersion": 1,
+ "zone": "charasis",
+ "axes": "server X, Y, Z",
+ "notes": "Landmark names from map labels and wiki keys come from later or modern sources. They describe a place, not proof that it looked the same in 1999.",
+ "exitCheck": {"mapExits":4,"agreeWithDatabase":1,"conflicting":["to The Overthere"],"notStoredInDatabase":["Portal to Zone In","Portal to Zone In"],"mapLabelsRejected":false},
+ "lifts": [],
+ "landmarks": [
+  {"name":"zone line to The Overthere","kind":"exit","x":-95,"y":-765,"z":-17,"radius":76,"source":"map label"},
+  {"name":"zone line to Zone In","kind":"exit","x":685,"y":-76,"z":18,"radius":76,"source":"map label"},
+  {"name":"zone line to Zone In","kind":"exit","x":10,"y":640,"z":-17,"radius":76,"source":"map label"},
+  {"name":"One Way Ledge","kind":"place","x":451,"y":-145,"z":null,"radius":54,"source":"map label"},
+  {"name":"The Crypt Devourer (Hunter)","kind":"place","x":-312.1,"y":63.6,"z":-179.8,"radius":54,"source":"map label"},
+  {"name":"The Crypt Excavator (Hunter)","kind":"place","x":-441.4,"y":114.6,"z":19.7,"radius":54,"source":"map label"},
+  {"name":"The Crypt Feaster (Hunter)","kind":"place","x":46.1,"y":-399.2,"z":0.2,"radius":54,"source":"map label"},
+  {"name":"The Crypt Feaster (Hunter)","kind":"place","x":-1.8,"y":-605,"z":2.2,"radius":54,"source":"map label"},
+  {"name":"The Crypt Feaster (Hunter)","kind":"place","x":-315.2,"y":-330.5,"z":0,"radius":54,"source":"map label"},
+  {"name":"The Crypt Keeper (Hunter)","kind":"place","x":26.1,"y":549.9,"z":-13.8,"radius":54,"source":"map label"},
+  {"name":"The Crypt Specter (Hunter)","kind":"place","x":-139.6,"y":-181.7,"z":18.2,"radius":54,"source":"map label"},
+  {"name":"The Crypt Specter (Hunter)","kind":"place","x":151.5,"y":-238.5,"z":1.7,"radius":54,"source":"map label"},
+  {"name":"The Crypt Specter (Hunter)","kind":"place","x":-107.4,"y":-547.2,"z":0,"radius":54,"source":"map label"}
+ ]
+}

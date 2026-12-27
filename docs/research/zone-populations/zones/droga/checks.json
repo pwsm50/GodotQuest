@@ -1,0 +1,208 @@
+{
+ "schemaVersion": 1,
+ "zone": "droga",
+ "stats": {
+  "takpPoints": 467,
+  "takpGroups": 20,
+  "takpGrids": 98,
+  "takpWaypoints": 1492,
+  "peqPoints": 464,
+  "peqGrids": 98,
+  "samePlace": 466,
+  "multiEntryGroups": 14,
+  "linkedPools": 0,
+  "rares": 10,
+  "laterOnlyPoints": 4,
+  "flaggedPoints": 0,
+  "byKind": {
+   "mob": 460,
+   "named": 4,
+   "empty": 1,
+   "questNpc": 1,
+   "invisibleTrigger": 1
+  },
+  "issues": {
+   "missingGroup": 1,
+   "weightSum": 1,
+   "duplicatePoint": 1
+  }
+ },
+ "transform": {
+  "method": "share of spawn points with a surface 10 below to 3 above the origin in the extracted collision mesh, for all 8 axis conventions",
+  "verified": true,
+  "best": {
+   "sceneX": "-y",
+   "sceneZ": "x",
+   "supported": 467,
+   "tested": 467
+  },
+  "runnerUp": {
+   "sceneX": "-y",
+   "sceneZ": "-x",
+   "supported": 50
+  },
+  "recommendedGameMetres": "(-y, z, x) * 0.3048"
+ },
+ "crossCheck": {
+  "eqAtlas": {
+   "url": "https://eqatlas.ca/templeofdroga.html",
+   "textDate": "05/27/01",
+   "mapDate": "04/24/02",
+   "maintainerUpdated": null,
+   "types": [
+    "Goblin Whipcrackers",
+    "Firedrowsers",
+    "Slinkers",
+    "Dirtcallers",
+    "Mosstroopers",
+    "Slavedrivers",
+    "Flashdrowsers",
+    "Boneseers",
+    "Stonechanters",
+    "Blightcallers",
+    "Taskmasters",
+    "Cavehunters",
+    "Boneslavers",
+    "Deredators",
+    "Dirtscribers",
+    "Penmasters",
+    "Adepts",
+    "Stalagknights",
+    "Backbiters",
+    "Warders"
+   ],
+   "notable": [
+    "Bodyguard",
+    "Chief RukGus",
+    "Goblin Canyoneer",
+    "Maddened Burynai",
+    "Soothsayer Dregzak",
+    "Stitcher"
+   ],
+   "unmatchedTypes": [
+    "Deredators"
+   ],
+   "unmatchedNotable": [
+    "Chief RukGus",
+    "Stitcher"
+   ]
+  },
+  "eqlWiki": null,
+  "wikiTimerTable": null,
+  "modalRespawnSeconds": 1050
+ },
+ "scriptedSpawns": [
+  {
+   "call": "unique_spawn",
+   "npcTypeId": 81006,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 29,
+   "source": "takp-quests",
+   "file": "droga/an_angry_goblin.lua",
+   "name": "Warlord Skargus"
+  }
+ ],
+ "scripts": [
+  {
+   "source": "takp-quests",
+   "file": "droga/81003.lua",
+   "npcName": "",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "droga/81469.lua",
+   "npcName": "",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "droga/an_angry_goblin.lua",
+   "npcName": "an angry goblin",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "droga/an_enslaved_iksar.lua",
+   "npcName": "an enslaved iksar",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "droga/a_goblin_traitor.lua",
+   "npcName": "a goblin traitor",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "droga/Jeren_Manri.lua",
+   "npcName": "Jeren Manri",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "droga/Warlord_Skargus.lua",
+   "npcName": "Warlord Skargus",
+   "say": false,
+   "trade": true,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "droga/Jeren_Manri.lua",
+   "npcName": "Jeren Manri",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  }
+ ],
+ "issues": [
+  {
+   "code": "missingGroup",
+   "ref": "takp:g0",
+   "detail": "no spawngroup row"
+  },
+  {
+   "code": "weightSum",
+   "ref": "takp:g0",
+   "detail": "raw weights total 0"
+  },
+  {
+   "code": "duplicatePoint",
+   "ref": "takp:328954",
+   "detail": "same group and place as takp:328951"
+  }
+ ]
+}

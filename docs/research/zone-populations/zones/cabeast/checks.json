@@ -1,0 +1,1502 @@
+{
+ "schemaVersion": 1,
+ "zone": "cabeast",
+ "stats": {
+  "takpPoints": 148,
+  "takpGroups": 114,
+  "takpGrids": 8,
+  "takpWaypoints": 151,
+  "peqPoints": 177,
+  "peqGrids": 58,
+  "samePlace": 123,
+  "multiEntryGroups": 1,
+  "linkedPools": 0,
+  "rares": 13,
+  "laterOnlyPoints": 7,
+  "flaggedPoints": 0,
+  "byKind": {
+   "animal": 34,
+   "questNpc": 26,
+   "merchant": 51,
+   "named": 13,
+   "banker": 2,
+   "trainer": 18,
+   "invisibleTrigger": 1,
+   "mob": 3
+  },
+  "issues": {
+   "floorMismatch": 1
+  }
+ },
+ "transform": {
+  "method": "share of spawn points with a surface 10 below to 3 above the origin in the extracted collision mesh, for all 8 axis conventions",
+  "verified": true,
+  "best": {
+   "sceneX": "-y",
+   "sceneZ": "x",
+   "supported": 146,
+   "tested": 148
+  },
+  "runnerUp": {
+   "sceneX": "x",
+   "sceneZ": "-y",
+   "supported": 27
+  },
+  "recommendedGameMetres": "(-y, z, x) * 0.3048"
+ },
+ "crossCheck": {
+  "eqAtlas": {
+   "url": "https://eqatlas.ca/cabilis.html",
+   "textDate": "12/23/01",
+   "mapDate": "12/23/01",
+   "maintainerUpdated": null,
+   "types": null,
+   "notable": null,
+   "unmatchedTypes": null,
+   "unmatchedNotable": null
+  },
+  "eqlWiki": null,
+  "wikiTimerTable": null,
+  "modalRespawnSeconds": 1200
+ },
+ "scriptedSpawns": [
+  {
+   "call": "unique_spawn",
+   "npcTypeId": 106302,
+   "grid": 0,
+   "x": 120,
+   "y": 563,
+   "z": 4,
+   "heading": 0,
+   "line": 27,
+   "source": "takp-quests",
+   "file": "cabeast/Klok_Unlar.lua",
+   "name": "Bugrin the Gatherer"
+  },
+  {
+   "call": "unique_spawn",
+   "npcTypeId": 106301,
+   "grid": 0,
+   "x": -113,
+   "y": 1000,
+   "z": -23.9,
+   "heading": 30,
+   "line": 29,
+   "source": "takp-quests",
+   "file": "cabeast/Lord_Qyzar.lua",
+   "name": "an Iksar crusader"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 106301,
+   "grid": 0,
+   "x": -113,
+   "y": 1000,
+   "z": -23.9,
+   "heading": 60,
+   "line": 22,
+   "source": "peq-quests",
+   "file": "cabeast/Lord_Qyzar.pl",
+   "name": "an Iksar crusader"
+  }
+ ],
+ "scripts": [
+  {
+   "source": "takp-quests",
+   "file": "cabeast/#Prime_Patriarch_Vuzx.lua",
+   "npcName": "Prime Patriarch Vuzx",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "cabeast/an_Iksar_crusader.lua",
+   "npcName": "an Iksar crusader",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "cabeast/Arch_Duke_Xog.lua",
+   "npcName": "Arch Duke Xog",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "cabeast/a_froglok_slave.lua",
+   "npcName": "a froglok slave",
+   "say": false,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "cabeast/Brewer_Prixal.lua",
+   "npcName": "Brewer Prixal",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "cabeast/Bugrin_the_Gatherer.lua",
+   "npcName": "Bugrin the Gatherer",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "cabeast/Clerk_Doval.lua",
+   "npcName": "Clerk Doval",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "cabeast/Crusader_Zixo.lua",
+   "npcName": "Crusader Zixo",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "cabeast/Drill_Master_Dal.lua",
+   "npcName": "Drill Master Dal",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "cabeast/Drill_Master_Kyg.lua",
+   "npcName": "Drill Master Kyg",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "cabeast/Drill_Master_Vygan.lua",
+   "npcName": "Drill Master Vygan",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "cabeast/Grand_Master_Glox.lua",
+   "npcName": "Grand Master Glox",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "cabeast/Grype.lua",
+   "npcName": "Grype",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "cabeast/Haggle_Baron_Klok.lua",
+   "npcName": "Haggle Baron Klok",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "cabeast/Half_Elf_Maiden.lua",
+   "npcName": "Half Elf Maiden",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "cabeast/Hierophant_Dexl.lua",
+   "npcName": "Hierophant Dexl",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "cabeast/Hierophant_Granix.lua",
+   "npcName": "Hierophant Granix",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "cabeast/Hierophant_Oxyn.lua",
+   "npcName": "Hierophant Oxyn",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "cabeast/Hierophant_Zand.lua",
+   "npcName": "Hierophant Zand",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "cabeast/Himart_Kichith.lua",
+   "npcName": "Himart Kichith",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "cabeast/Klok_Dytar.lua",
+   "npcName": "Klok Dytar",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "cabeast/Klok_Ephmir.lua",
+   "npcName": "Klok Ephmir",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "cabeast/Klok_Foxmyr.lua",
+   "npcName": "Klok Foxmyr",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "cabeast/Klok_Gogon.lua",
+   "npcName": "Klok Gogon",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "cabeast/Klok_Hoga.lua",
+   "npcName": "Klok Hoga",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "cabeast/Klok_Ixmid.lua",
+   "npcName": "Klok Ixmid",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "cabeast/Klok_Mugruk.lua",
+   "npcName": "Klok Mugruk",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "cabeast/Klok_Poklon.lua",
+   "npcName": "Klok Poklon",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "cabeast/Klok_Scaznar.lua",
+   "npcName": "Klok Scaznar",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "cabeast/Klok_Tempar.lua",
+   "npcName": "Klok Tempar",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "cabeast/Klok_Unlar.lua",
+   "npcName": "Klok Unlar",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "cabeast/Klok_Vednir.lua",
+   "npcName": "Klok Vednir",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "cabeast/Klok_Wyga.lua",
+   "npcName": "Klok Wyga",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "cabeast/Librarian_Zimor.lua",
+   "npcName": "Librarian Zimor",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "cabeast/Lord_Gikzic.lua",
+   "npcName": "Lord Gikzic",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "cabeast/Lord_Korzin.lua",
+   "npcName": "Lord Korzin",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "cabeast/Lord_Qyzar.lua",
+   "npcName": "Lord Qyzar",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "cabeast/Master_Bain.lua",
+   "npcName": "Master Bain",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "cabeast/Master_Glox.lua",
+   "npcName": "Master Glox",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "cabeast/Master_Niska.lua",
+   "npcName": "Master Niska",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "cabeast/Master_Raska.lua",
+   "npcName": "Master Raska",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "cabeast/Prime_Hierophant_Vek.lua",
+   "npcName": "Prime Hierophant Vek",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "cabeast/Sarth_Scarscale.lua",
+   "npcName": "Sarth Scarscale",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "cabeast/Shezlie_Furscale.lua",
+   "npcName": "Shezlie Furscale",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "cabeast/Sirtha_Scarscale.lua",
+   "npcName": "Sirtha Scarscale",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "cabeast/Smithy_Bashdyn.lua",
+   "npcName": "Smithy Bashdyn",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "cabeast/Smithy_Krikt.lua",
+   "npcName": "Smithy Krikt",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "cabeast/Smithy_Qag.lua",
+   "npcName": "Smithy Qag",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "cabeast/Smithy_Vyx.lua",
+   "npcName": "Smithy Vyx",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "cabeast/Smithy_Xzatik.lua",
+   "npcName": "Smithy Xzatik",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "cabeast/Smithy_Ygen.lua",
+   "npcName": "Smithy Ygen",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "cabeast/Soulbinder_Shakar.lua",
+   "npcName": "Soulbinder Shakar",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "cabeast/Squire_Gristle.lua",
+   "npcName": "Squire Gristle",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "cabeast/The_Toilmaster.lua",
+   "npcName": "The Toilmaster",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "cabeast/Trooper_Azalin.lua",
+   "npcName": "Trooper Azalin",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "cabeast/Trooper_Begzei.lua",
+   "npcName": "Trooper Begzei",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "cabeast/Trooper_Byzin.lua",
+   "npcName": "Trooper Byzin",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "cabeast/Trooper_Feglesh.lua",
+   "npcName": "Trooper Feglesh",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "cabeast/Trooper_Fryp.lua",
+   "npcName": "Trooper Fryp",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "cabeast/Trooper_Googin.lua",
+   "npcName": "Trooper Googin",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "cabeast/Trooper_Ishlin.lua",
+   "npcName": "Trooper Ishlin",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "cabeast/Trooper_Keplar.lua",
+   "npcName": "Trooper Keplar",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "cabeast/Trooper_Nagraz.lua",
+   "npcName": "Trooper Nagraz",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "cabeast/Trooper_Nishnish.lua",
+   "npcName": "Trooper Nishnish",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "cabeast/Trooper_Rofylin.lua",
+   "npcName": "Trooper Rofylin",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "cabeast/Trooper_Shestar.lua",
+   "npcName": "Trooper Shestar",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "cabeast/War_Baron_Eator.lua",
+   "npcName": "War Baron Eator",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "cabeast/War_Historian_Kobl.lua",
+   "npcName": "War Historian Kobl",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "cabeast/Weaponsmith_Grugl.lua",
+   "npcName": "Weaponsmith Grugl",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "cabeast/Zazlan_Furscale.lua",
+   "npcName": "Zazlan Furscale",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "cabeast/#Prime_Patriarch_Vuzx.pl",
+   "npcName": "Prime Patriarch Vuzx",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "cabeast/an_Iksar_crusader.pl",
+   "npcName": "an Iksar crusader",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "cabeast/Arch_Duke_Xog.pl",
+   "npcName": "Arch Duke Xog",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "cabeast/Artisan_Sieeva_Koan.lua",
+   "npcName": "Artisan Sieeva Koan",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "cabeast/Brewer_Prixal.pl",
+   "npcName": "Brewer Prixal",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "cabeast/Bugrin_the_Gatherer.pl",
+   "npcName": "Bugrin the Gatherer",
+   "say": false,
+   "trade": false,
+   "death": true,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "cabeast/Clerk_Doval.pl",
+   "npcName": "Clerk Doval",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "cabeast/Crusader_Zixo.pl",
+   "npcName": "Crusader Zixo",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "cabeast/Drill_Master_Dal.pl",
+   "npcName": "Drill Master Dal",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "cabeast/Drill_Master_Kyg.pl",
+   "npcName": "Drill Master Kyg",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "cabeast/Drill_Master_Vygan.pl",
+   "npcName": "Drill Master Vygan",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "cabeast/Elder_Patriarch_Ixthal.pl",
+   "npcName": "Elder Patriarch Ixthal",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "cabeast/Exterminator_Sahizz.pl",
+   "npcName": "Exterminator Sahizz",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "cabeast/Grand_Master_Glox.pl",
+   "npcName": "Grand Master Glox",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "cabeast/Grype.pl",
+   "npcName": "Grype",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "cabeast/Half_Elf_Maiden.pl",
+   "npcName": "Half Elf Maiden",
+   "say": false,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "cabeast/Hierophant_Dexl.lua",
+   "npcName": "Hierophant Dexl",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "cabeast/Hierophant_Granix.lua",
+   "npcName": "Hierophant Granix",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "cabeast/Hierophant_Oxyn.lua",
+   "npcName": "Hierophant Oxyn",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "cabeast/Hierophant_Zand.lua",
+   "npcName": "Hierophant Zand",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "cabeast/Klok_Dytar.pl",
+   "npcName": "Klok Dytar",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "cabeast/Klok_Ephmir.pl",
+   "npcName": "Klok Ephmir",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "cabeast/Klok_Ixmid.pl",
+   "npcName": "Klok Ixmid",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "cabeast/Klok_Mugruk.pl",
+   "npcName": "Klok Mugruk",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "cabeast/Klok_Poklon.lua",
+   "npcName": "Klok Poklon",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "cabeast/Klok_Scaznar.pl",
+   "npcName": "Klok Scaznar",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "cabeast/Klok_Unlar.pl",
+   "npcName": "Klok Unlar",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "cabeast/Klok_Vednir.pl",
+   "npcName": "Klok Vednir",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "cabeast/Klok_Wyga.pl",
+   "npcName": "Klok Wyga",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "cabeast/Librarian_Zimor.pl",
+   "npcName": "Librarian Zimor",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "cabeast/Lord_Gikzic.pl",
+   "npcName": "Lord Gikzic",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "cabeast/Lord_Korzin.pl",
+   "npcName": "Lord Korzin",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "cabeast/Lord_Qyzar.pl",
+   "npcName": "Lord Qyzar",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "cabeast/Master_Bain.pl",
+   "npcName": "Master Bain",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "cabeast/Master_Glox.pl",
+   "npcName": "Master Glox",
+   "say": true,
+   "trade": false,
+   "death": true,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "cabeast/Master_Niska.pl",
+   "npcName": "Master Niska",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "cabeast/Master_Raska.pl",
+   "npcName": "Master Raska",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "cabeast/Pagnar_Vyng.pl",
+   "npcName": "Pagnar Vyng",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "cabeast/player.pl",
+   "npcName": "player",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "cabeast/Prime_Hierophant_Vek.pl",
+   "npcName": "Prime Hierophant Vek",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "cabeast/Sarth_Scarscale.pl",
+   "npcName": "Sarth Scarscale",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "cabeast/Shezlie_Furscale.pl",
+   "npcName": "Shezlie Furscale",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "cabeast/Sirtha_Scarscale.pl",
+   "npcName": "Sirtha Scarscale",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "cabeast/Smithy_Bashdyn.pl",
+   "npcName": "Smithy Bashdyn",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "cabeast/Smithy_Krikt.pl",
+   "npcName": "Smithy Krikt",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "cabeast/Smithy_Vyx.pl",
+   "npcName": "Smithy Vyx",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "cabeast/Smithy_Xzatik.pl",
+   "npcName": "Smithy Xzatik",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "cabeast/Smithy_Ygen.pl",
+   "npcName": "Smithy Ygen",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "cabeast/Soulbinder_Shakar.pl",
+   "npcName": "Soulbinder Shakar",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "cabeast/Squire_Gristle.pl",
+   "npcName": "Squire Gristle",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "cabeast/the_Court_Chronicler.pl",
+   "npcName": "the Court Chronicler",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "cabeast/The_Toilmaster.pl",
+   "npcName": "The Toilmaster",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "cabeast/Trooper_Azalin.pl",
+   "npcName": "Trooper Azalin",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "cabeast/Trooper_Begzei.pl",
+   "npcName": "Trooper Begzei",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "cabeast/Trooper_Byzin.pl",
+   "npcName": "Trooper Byzin",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "cabeast/Trooper_Feglesh.pl",
+   "npcName": "Trooper Feglesh",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "cabeast/Trooper_Fryp.pl",
+   "npcName": "Trooper Fryp",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "cabeast/Trooper_Ishlin.pl",
+   "npcName": "Trooper Ishlin",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "cabeast/Trooper_Keplar.pl",
+   "npcName": "Trooper Keplar",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "cabeast/Trooper_Nagraz.pl",
+   "npcName": "Trooper Nagraz",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "cabeast/Trooper_Nishnish.pl",
+   "npcName": "Trooper Nishnish",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "cabeast/Trooper_Rofylin.pl",
+   "npcName": "Trooper Rofylin",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "cabeast/Trooper_Shestar.pl",
+   "npcName": "Trooper Shestar",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "cabeast/War_Baron_Eator.pl",
+   "npcName": "War Baron Eator",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "cabeast/War_Historian_Kobl.pl",
+   "npcName": "War Historian Kobl",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "cabeast/Weaponsmith_Grugl.pl",
+   "npcName": "Weaponsmith Grugl",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "cabeast/Zauz_Malgorne.lua",
+   "npcName": "Zauz Malgorne",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "cabeast/Zazlan_Furscale.pl",
+   "npcName": "Zazlan Furscale",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "cabeast/Zreezas.pl",
+   "npcName": "Zreezas",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  }
+ ],
+ "issues": [
+  {
+   "code": "floorMismatch",
+   "ref": "takp:326661",
+   "detail": "z 3.7, surfaces [56,70]"
+  }
+ ]
+}

@@ -1,0 +1,282 @@
+{
+ "schemaVersion": 1,
+ "zone": "dalnir",
+ "stats": {
+  "takpPoints": 151,
+  "takpGroups": 29,
+  "takpGrids": 40,
+  "takpWaypoints": 701,
+  "peqPoints": 152,
+  "peqGrids": 68,
+  "samePlace": 102,
+  "multiEntryGroups": 19,
+  "linkedPools": 0,
+  "rares": 9,
+  "laterOnlyPoints": 1,
+  "flaggedPoints": 0,
+  "byKind": {
+   "mob": 150,
+   "invisibleTrigger": 1
+  },
+  "issues": {
+   "weightSum": 1,
+   "floorMismatch": 2
+  }
+ },
+ "transform": {
+  "method": "share of spawn points with a surface 10 below to 3 above the origin in the extracted collision mesh, for all 8 axis conventions",
+  "verified": true,
+  "best": {
+   "sceneX": "-y",
+   "sceneZ": "x",
+   "supported": 149,
+   "tested": 151
+  },
+  "runnerUp": {
+   "sceneX": "y",
+   "sceneZ": "x",
+   "supported": 40
+  },
+  "recommendedGameMetres": "(-y, z, x) * 0.3048"
+ },
+ "crossCheck": {
+  "eqAtlas": {
+   "url": "https://eqatlas.ca/dalnir.html",
+   "textDate": "04/24/02",
+   "mapDate": "03/03/01",
+   "maintainerUpdated": null,
+   "types": [
+    "Ravenous Nibbler",
+    "Coerced Erudites",
+    "Iksar",
+    "Dwarves",
+    "Tier'Dal",
+    "Gnomes",
+    "and Goblins",
+    "Smoldering Goo",
+    "Gyrating Goo",
+    "Kly Follower",
+    "Kly Acolyte",
+    "Kly Believer",
+    "Kly Invoker",
+    "Kly Evoker"
+   ],
+   "notable": [
+    "Coerced Channeler",
+    "Coerced Crusader",
+    "Coerced Penkeeper",
+    "Coerced Revenant",
+    "Coerced Smith",
+    "Kly Imprecator",
+    "Overseer of Kly",
+    "The Kly",
+    "Spectral Crusader",
+    "Undead Blacksmith",
+    "Lumpy Goo"
+   ],
+   "unmatchedTypes": [
+    "Dwarves",
+    "Tier'Dal"
+   ],
+   "unmatchedNotable": [
+    "Overseer of Kly"
+   ]
+  },
+  "eqlWiki": null,
+  "wikiTimerTable": null,
+  "modalRespawnSeconds": 640
+ },
+ "scriptedSpawns": [
+  {
+   "call": "spawn2",
+   "npcTypeId": 104075,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 13,
+   "source": "takp-quests",
+   "file": "dalnir/a_tormented_tradesman.lua",
+   "name": "Haggle Baron Dalnir"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 104075,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 19,
+   "source": "takp-quests",
+   "file": "dalnir/a_tormented_tradesman.lua",
+   "name": "Haggle Baron Dalnir"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 104075,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 13,
+   "source": "peq-quests",
+   "file": "dalnir/a_tormented_tradesman.pl",
+   "name": "Haggle Baron Dalnir"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 104075,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 23,
+   "source": "peq-quests",
+   "file": "dalnir/a_tormented_tradesman.pl",
+   "name": "Haggle Baron Dalnir"
+  }
+ ],
+ "scripts": [
+  {
+   "source": "takp-quests",
+   "file": "dalnir/an_Iksar_prisoner.lua",
+   "npcName": "an Iksar prisoner",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "dalnir/a_coerced_channeler.lua",
+   "npcName": "a coerced channeler",
+   "say": false,
+   "trade": true,
+   "death": true,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "dalnir/a_coerced_smith.lua",
+   "npcName": "a coerced smith",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "dalnir/a_spectral_crusader.lua",
+   "npcName": "a spectral crusader",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "dalnir/a_tormented_tradesman.lua",
+   "npcName": "a tormented tradesman",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "dalnir/Haggle_Baron_Dalnir.lua",
+   "npcName": "Haggle Baron Dalnir",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "dalnir/The_undead_entity.lua",
+   "npcName": "The undead entity",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": true
+  },
+  {
+   "source": "peq-quests",
+   "file": "dalnir/an_Iksar_prisoner.lua",
+   "npcName": "an Iksar prisoner",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "dalnir/a_coerced_channeler.lua",
+   "npcName": "a coerced channeler",
+   "say": false,
+   "trade": true,
+   "death": true,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "dalnir/a_spectral_crusader.pl",
+   "npcName": "a spectral crusader",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "dalnir/a_tormented_tradesman.pl",
+   "npcName": "a tormented tradesman",
+   "say": false,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "dalnir/Haggle_Baron_Dalnir.pl",
+   "npcName": "Haggle Baron Dalnir",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  }
+ ],
+ "issues": [
+  {
+   "code": "weightSum",
+   "ref": "peq:12653",
+   "detail": "raw weights total 90"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:328274",
+   "detail": "z 10.6, surfaces [0,14]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:328277",
+   "detail": "z 10.6, surfaces [0,14]"
+  }
+ ]
+}

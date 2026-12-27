@@ -1,0 +1,18 @@
+{
+ "schemaVersion": 1,
+ "zone": "lakeofillomen",
+ "axes": "server X, Y, Z",
+ "notes": "Landmark names from map labels and wiki keys come from later or modern sources. They describe a place, not proof that it looked the same in 1999.",
+ "exitCheck": {"mapExits":5,"agreeWithDatabase":5,"conflicting":[],"notStoredInDatabase":[],"mapLabelsRejected":false},
+ "lifts": [],
+ "landmarks": [
+  {"name":"zone line to Firiona Vie","kind":"exit","x":-4379,"y":1297,"z":207,"radius":350,"source":"map label"},
+  {"name":"zone line to Cabilis West","kind":"exit","x":-6700,"y":6415,"z":35,"radius":350,"source":"map label"},
+  {"name":"zone line to Warsliks Woods","kind":"exit","x":1135,"y":4297,"z":47,"radius":350,"source":"map label"},
+  {"name":"zone line to Frontier Mountains","kind":"exit","x":3345,"y":-410,"z":111,"radius":350,"source":"map label"},
+  {"name":"zone line to Veksar","kind":"exit","x":-49,"y":-380,"z":null,"radius":350,"source":"map label"},
+  {"name":"Goblin Mines","kind":"place","x":3060,"y":3380,"z":160,"radius":250,"source":"map label"},
+  {"name":"Barracks","kind":"place","x":2952,"y":4524,"z":null,"radius":250,"source":"map label"},
+  {"name":"Undead Ruins","kind":"place","x":-1951,"y":-3025,"z":null,"radius":250,"source":"map label"}
+ ]
+}

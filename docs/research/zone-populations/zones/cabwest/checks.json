@@ -1,0 +1,781 @@
+{
+ "schemaVersion": 1,
+ "zone": "cabwest",
+ "stats": {
+  "takpPoints": 66,
+  "takpGroups": 49,
+  "takpGrids": 4,
+  "takpWaypoints": 299,
+  "peqPoints": 68,
+  "peqGrids": 22,
+  "samePlace": 39,
+  "multiEntryGroups": 0,
+  "linkedPools": 0,
+  "rares": 4,
+  "laterOnlyPoints": 3,
+  "flaggedPoints": 0,
+  "byKind": {
+   "animal": 18,
+   "questNpc": 21,
+   "named": 4,
+   "merchant": 18,
+   "trainer": 5
+  },
+  "issues": {}
+ },
+ "transform": {
+  "method": "share of spawn points with a surface 10 below to 3 above the origin in the extracted collision mesh, for all 8 axis conventions",
+  "verified": true,
+  "best": {
+   "sceneX": "-y",
+   "sceneZ": "x",
+   "supported": 65,
+   "tested": 66
+  },
+  "runnerUp": {
+   "sceneX": "y",
+   "sceneZ": "x",
+   "supported": 6
+  },
+  "recommendedGameMetres": "(-y, z, x) * 0.3048"
+ },
+ "crossCheck": {
+  "eqAtlas": {
+   "url": "https://eqatlas.ca/cabilis.html",
+   "textDate": "12/23/01",
+   "mapDate": "12/23/01",
+   "maintainerUpdated": null,
+   "types": null,
+   "notable": null,
+   "unmatchedTypes": null,
+   "unmatchedNotable": null
+  },
+  "eqlWiki": null,
+  "wikiTimerTable": null,
+  "modalRespawnSeconds": 1200
+ },
+ "scriptedSpawns": [],
+ "scripts": [
+  {
+   "source": "takp-quests",
+   "file": "cabwest/an_Iksar_hermit.lua",
+   "npcName": "an Iksar hermit",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "cabwest/a_mortician.lua",
+   "npcName": "a mortician",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "cabwest/Gryzil.lua",
+   "npcName": "Gryzil",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "cabwest/Harbinger_Glosk.lua",
+   "npcName": "Harbinger Glosk",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "cabwest/Izarod_Fristan.lua",
+   "npcName": "Izarod Fristan",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "cabwest/Jaxxtz.lua",
+   "npcName": "Jaxxtz",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "cabwest/Jondin.lua",
+   "npcName": "Jondin",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "cabwest/Kamzar.lua",
+   "npcName": "Kamzar",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "cabwest/Keeper_Bile.lua",
+   "npcName": "Keeper Bile",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "cabwest/Keeper_Pain.lua",
+   "npcName": "Keeper Pain",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "cabwest/Keeper_Rott.lua",
+   "npcName": "Keeper Rott",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "cabwest/Lybar.lua",
+   "npcName": "Lybar",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "cabwest/Marthor.lua",
+   "npcName": "Marthor",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "cabwest/Master_Kyvix.lua",
+   "npcName": "Master Kyvix",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "cabwest/Master_Rixiz.lua",
+   "npcName": "Master Rixiz",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "cabwest/Master_Xydoz.lua",
+   "npcName": "Master Xydoz",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "cabwest/Mohin.lua",
+   "npcName": "Mohin",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "cabwest/Nihilist_Yeegarn.lua",
+   "npcName": "Nihilist Yeegarn",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "cabwest/Nihilist_Zeegarn.lua",
+   "npcName": "Nihilist Zeegarn",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "cabwest/Sartar_the_Unrivaled.lua",
+   "npcName": "Sartar the Unrivaled",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "cabwest/Trooper_Dagnav.lua",
+   "npcName": "Trooper Dagnav",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "cabwest/Trooper_Eglo.lua",
+   "npcName": "Trooper Eglo",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "cabwest/Trooper_Egrephit.lua",
+   "npcName": "Trooper Egrephit",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "cabwest/Trooper_Gegren.lua",
+   "npcName": "Trooper Gegren",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "cabwest/Trooper_Gryfkyz.lua",
+   "npcName": "Trooper Gryfkyz",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "cabwest/Trooper_Hylpik.lua",
+   "npcName": "Trooper Hylpik",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "cabwest/Trooper_Moggoz.lua",
+   "npcName": "Trooper Moggoz",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "cabwest/Trooper_Neozite.lua",
+   "npcName": "Trooper Neozite",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "cabwest/Trooper_Ogmire.lua",
+   "npcName": "Trooper Ogmire",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "cabwest/Trooper_Ozlot.lua",
+   "npcName": "Trooper Ozlot",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "cabwest/Trooper_Ryzee.lua",
+   "npcName": "Trooper Ryzee",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "cabwest/Trooper_Shyzin.lua",
+   "npcName": "Trooper Shyzin",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "cabwest/Trooper_Tygar.lua",
+   "npcName": "Trooper Tygar",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "cabwest/Trooper_Xaxxot.lua",
+   "npcName": "Trooper Xaxxot",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "cabwest/Trooper_Yegmesh.lua",
+   "npcName": "Trooper Yegmesh",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "cabwest/an_Iksar_hermit.pl",
+   "npcName": "an Iksar hermit",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "cabwest/a_mortician.pl",
+   "npcName": "a mortician",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "cabwest/Exterminator_Jaliss.lua",
+   "npcName": "Exterminator Jaliss",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "cabwest/Gryzil.pl",
+   "npcName": "Gryzil",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "cabwest/Harbinger_Glosk.pl",
+   "npcName": "Harbinger Glosk",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "cabwest/Izarod_Fristan.pl",
+   "npcName": "Izarod Fristan",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "cabwest/Jaxxtz.lua",
+   "npcName": "Jaxxtz",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "cabwest/Jondin.pl",
+   "npcName": "Jondin",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "cabwest/Kamzar.pl",
+   "npcName": "Kamzar",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "cabwest/Keeper_Bile.pl",
+   "npcName": "Keeper Bile",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "cabwest/Keeper_Pain.pl",
+   "npcName": "Keeper Pain",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "cabwest/Keeper_Rott.pl",
+   "npcName": "Keeper Rott",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "cabwest/Lybar.pl",
+   "npcName": "Lybar",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "cabwest/Marthor.pl",
+   "npcName": "Marthor",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "cabwest/Master_Kyvix.pl",
+   "npcName": "Master Kyvix",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "cabwest/Master_Rixiz.pl",
+   "npcName": "Master Rixiz",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "cabwest/Master_Xydoz.pl",
+   "npcName": "Master Xydoz",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "cabwest/Mohin.pl",
+   "npcName": "Mohin",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "cabwest/Nihilist_Yeegarn.pl",
+   "npcName": "Nihilist Yeegarn",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "cabwest/Nihilist_Zeegarn.pl",
+   "npcName": "Nihilist Zeegarn",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "cabwest/player.pl",
+   "npcName": "player",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "cabwest/Sartar_the_Unrivaled.pl",
+   "npcName": "Sartar the Unrivaled",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "cabwest/Trooper_Dagnav.pl",
+   "npcName": "Trooper Dagnav",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "cabwest/Trooper_Eglo.pl",
+   "npcName": "Trooper Eglo",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "cabwest/Trooper_Egrephit.pl",
+   "npcName": "Trooper Egrephit",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "cabwest/Trooper_Gegren.pl",
+   "npcName": "Trooper Gegren",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "cabwest/Trooper_Gryfkyz.pl",
+   "npcName": "Trooper Gryfkyz",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "cabwest/Trooper_Hylpik.pl",
+   "npcName": "Trooper Hylpik",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "cabwest/Trooper_Moggoz.pl",
+   "npcName": "Trooper Moggoz",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "cabwest/Trooper_Ogmire.pl",
+   "npcName": "Trooper Ogmire",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "cabwest/Trooper_Ozlot.pl",
+   "npcName": "Trooper Ozlot",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "cabwest/Trooper_Ryzee.pl",
+   "npcName": "Trooper Ryzee",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "cabwest/Trooper_Shyzin.pl",
+   "npcName": "Trooper Shyzin",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "cabwest/Trooper_Tygar.pl",
+   "npcName": "Trooper Tygar",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "cabwest/Trooper_Xaxxot.pl",
+   "npcName": "Trooper Xaxxot",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "cabwest/Trooper_Yegmesh.pl",
+   "npcName": "Trooper Yegmesh",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "cabwest/Yzilimn_Pxikn.lua",
+   "npcName": "Yzilimn Pxikn",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  }
+ ],
+ "issues": []
+}

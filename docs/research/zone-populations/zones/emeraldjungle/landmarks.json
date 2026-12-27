@@ -1,0 +1,18 @@
+{
+ "schemaVersion": 1,
+ "zone": "emeraldjungle",
+ "axes": "server X, Y, Z",
+ "notes": "Landmark names from map labels and wiki keys come from later or modern sources. They describe a place, not proof that it looked the same in 1999.",
+ "exitCheck": {"mapExits":6,"agreeWithDatabase":6,"conflicting":[],"notStoredInDatabase":[],"mapLabelsRejected":false},
+ "lifts": [],
+ "landmarks": [
+  {"name":"zone line to Field of Bone","kind":"exit","x":5212.7,"y":-1918.3,"z":-9.6,"radius":350,"source":"map label"},
+  {"name":"zone line to Trakanon's Teeth","kind":"exit","x":1510.4,"y":-3382.8,"z":-344.5,"radius":350,"source":"map label"},
+  {"name":"zone line to The City of Mist","kind":"exit","x":-1912.2,"y":301.1,"z":-335,"radius":350,"source":"map label"},
+  {"name":"zone line to The Field of Bone","kind":"exit","x":5212.7,"y":-1918.3,"z":-9.6,"radius":350,"source":"map label"},
+  {"name":"zone line to Trakanon`s Teeth","kind":"exit","x":1510.4,"y":-3382.8,"z":-344.5,"radius":350,"source":"map label"},
+  {"name":"Iksar Camp","kind":"place","x":-1443.4,"y":4195.1,"z":-342.6,"radius":250,"source":"map label"},
+  {"name":"Iksar Bandit Camp","kind":"place","x":2222,"y":2797.8,"z":-343.9,"radius":250,"source":"map label"},
+  {"name":"Iksar Bandit Camp","kind":"place","x":689.8,"y":1549.6,"z":-341.4,"radius":250,"source":"map label"}
+ ]
+}

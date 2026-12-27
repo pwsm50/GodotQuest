@@ -1,0 +1,102 @@
+{
+ "schemaVersion": 1,
+ "zone": "kurn",
+ "stats": {
+  "takpPoints": 270,
+  "takpGroups": 28,
+  "takpGrids": 85,
+  "takpWaypoints": 1394,
+  "peqPoints": 251,
+  "peqGrids": 78,
+  "samePlace": 170,
+  "multiEntryGroups": 22,
+  "linkedPools": 0,
+  "rares": 11,
+  "laterOnlyPoints": 0,
+  "flaggedPoints": 0,
+  "byKind": {
+   "mob": 164,
+   "named": 106
+  },
+  "issues": {}
+ },
+ "transform": {
+  "method": "share of spawn points with a surface 10 below to 3 above the origin in the extracted collision mesh, for all 8 axis conventions",
+  "verified": true,
+  "best": {
+   "sceneX": "-y",
+   "sceneZ": "x",
+   "supported": 270,
+   "tested": 270
+  },
+  "runnerUp": {
+   "sceneX": "y",
+   "sceneZ": "x",
+   "supported": 130
+  },
+  "recommendedGameMetres": "(-y, z, x) * 0.3048"
+ },
+ "crossCheck": {
+  "eqAtlas": {
+   "url": "https://eqatlas.ca/kurnstower.html",
+   "textDate": "12/20/00",
+   "mapDate": "12/20/00",
+   "maintainerUpdated": null,
+   "types": [
+    "Scalebone Skeletons",
+    "Lesser Scalebone Skeletons",
+    "Greater Skeletons",
+    "Lesser Charbone Skeletons",
+    "Ice Bone Skeletons",
+    "Greater Scarbone Skeletons",
+    "Burynai Burrowers",
+    "Burynai Sappers",
+    "Burynai Excavators"
+   ],
+   "notable": [
+    "Bargynn",
+    "Burynai Forager",
+    "Fingered Skeleton",
+    "an Odd Mole",
+    "Skeleton Cook",
+    "Thick Boned Skeleton",
+    "Undead Crusader",
+    "Undead Jester"
+   ],
+   "unmatchedTypes": [
+    "Ice Bone Skeletons",
+    "Greater Scarbone Skeletons"
+   ],
+   "unmatchedNotable": [
+    "Skeleton Cook"
+   ]
+  },
+  "eqlWiki": null,
+  "wikiTimerTable": null,
+  "modalRespawnSeconds": 880
+ },
+ "scriptedSpawns": [],
+ "scripts": [
+  {
+   "source": "takp-quests",
+   "file": "kurn/a_skeletal_cook.lua",
+   "npcName": "a skeletal cook",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "kurn/a_skeletal_cook.pl",
+   "npcName": "a skeletal cook",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  }
+ ],
+ "issues": []
+}
