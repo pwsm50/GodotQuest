@@ -4,6 +4,10 @@
 
 Creatures whose factions hate each other now fight, such as bandits and lions in the Karanas. You get no experience, loot or faction for what they kill. Enchanters get Alliance and Benevolence, and bards get Cinda's Charismatic Carillon, which lift your standing with the target's faction until you leave the zone. Items that cast Alliance work too. Characters that change sides in a quest now do, and some merchants keep goods back from customers who only got in with a spell.
 
+## Unreleased — Doors the right way up
+
+The pictures on doors, gates, levers and lifts were upside down in every zone. They now stand upright, also in the zones that come from the second EverQuest installation.
+
 ## Unreleased — Death ends every effect
 
 Dying now removes every spell and song on you: fear, stun, mesmerize, root, snare, poison and also your buffs. Before, you came back with whatever had not run out. Effects of worn items stay. The same holds for test players.
