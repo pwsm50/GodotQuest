@@ -130,36 +130,69 @@ public partial class ContentWorldRenderer
         }
         """;
 
+    // The graphics card prepares a shader when it first draws, about 50 ms for these. They live as long as the game, so
+    // that this happens once, and WarmOutline has it happen before play.
+    private static readonly Shader MaskClear = new() { Code = MaskClearCode }, MaskDepth = new() { Code = MaskDepthCode },
+        OutlineShader = new() { Code = OutlineCode };
+
     private void CreateMask()
     {
-        _mask = new SubViewport {
+        (_mask, _maskCamera, _edgeQuad, _edge) = BuildMask(this);
+        ProcessPriority = 100;
+    }
+
+    /// <summary>Draws an invisible outline around a model for a few frames, so that the first target does not hold the game up.</summary>
+    internal static async Task WarmOutline(Node3D world, Node3D model, int frames)
+    {
+        var (mask, eye, quad, edge) = BuildMask(world);
+        var parts = NearMobTemplate.FindAll<MeshInstance3D>(model).Select(part => (Part: part, part.Layers)).ToList();
+        foreach (var (part, layers) in parts) part.Layers = layers | SelectionLayer;
+        edge.SetShaderParameter("extent", -Vector2.One); // discards every pixel
+        mask.Size = new(256, 256);
+        mask.RenderTargetUpdateMode = SubViewport.UpdateMode.Always;
+        quad.Visible = true;
+        for (int i = 0; i < frames; i++)
+        {
+            if (world.GetViewport().GetCamera3D() is { } camera)
+                (eye.GlobalTransform, eye.Fov, eye.Near, eye.Far) = (camera.GlobalTransform, camera.Fov, camera.Near, camera.Far);
+            await world.ToSignal(world.GetTree(), SceneTree.SignalName.ProcessFrame);
+            if (!IsInstanceValid(world) || !world.IsInsideTree()) return;
+        }
+        foreach (var (part, layers) in parts) if (IsInstanceValid(part)) part.Layers = layers;
+        mask.QueueFree();
+        quad.QueueFree();
+    }
+
+    private static (SubViewport, Camera3D, MeshInstance3D, ShaderMaterial) BuildMask(Node parent)
+    {
+        var mask = new SubViewport {
             TransparentBg = true, UseHdr2D = true, Msaa3D = Viewport.Msaa.Msaa2X,
             RenderTargetUpdateMode = SubViewport.UpdateMode.Disabled,
             GuiDisableInput = true
         };
-        AddChild(_mask);
-        _maskCamera = new Camera3D {
+        parent.AddChild(mask);
+        var camera = new Camera3D {
             CullMask = SelectionLayer | MaskQuadLayer, Current = true,
             Environment = new Godot.Environment { BackgroundMode = Godot.Environment.BGMode.ClearColor }
         };
-        _mask.AddChild(_maskCamera);
-        _mask.AddChild(MaskQuad(MaskClearCode, 126));
-        _mask.AddChild(MaskQuad(MaskDepthCode, 127));
-        _edge = new ShaderMaterial { Shader = new Shader { Code = OutlineCode }, RenderPriority = 100 };
-        _edge.SetShaderParameter("silhouette", _mask.GetTexture());
-        _edgeQuad = new MeshInstance3D {
-            Mesh = new QuadMesh { Size = Vector2.One * 2 }, MaterialOverride = _edge,
+        mask.AddChild(camera);
+        mask.AddChild(MaskQuad(MaskClear, 126));
+        mask.AddChild(MaskQuad(MaskDepth, 127));
+        var edge = new ShaderMaterial { Shader = OutlineShader, RenderPriority = 100 };
+        edge.SetShaderParameter("silhouette", mask.GetTexture());
+        var quad = new MeshInstance3D {
+            Mesh = new QuadMesh { Size = Vector2.One * 2 }, MaterialOverride = edge,
             IgnoreOcclusionCulling = true, ExtraCullMargin = 16384,
             CastShadow = GeometryInstance3D.ShadowCastingSetting.Off, Visible = false
         };
-        AddChild(_edgeQuad);
-        ProcessPriority = 100;
+        parent.AddChild(quad);
+        return (mask, camera, quad, edge);
     }
 
-    private static MeshInstance3D MaskQuad(string code, int priority) => new()
+    private static MeshInstance3D MaskQuad(Shader shader, int priority) => new()
     {
         Mesh = new QuadMesh { Size = Vector2.One * 2 }, Layers = MaskQuadLayer,
-        MaterialOverride = new ShaderMaterial { Shader = new Shader { Code = code }, RenderPriority = priority },
+        MaterialOverride = new ShaderMaterial { Shader = shader, RenderPriority = priority },
         IgnoreOcclusionCulling = true, ExtraCullMargin = 16384,
         CastShadow = GeometryInstance3D.ShadowCastingSetting.Off
     };

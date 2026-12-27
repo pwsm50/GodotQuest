@@ -1,5 +1,9 @@
 # EverQuest changelog
 
+## Unreleased — Clicking no longer freezes the game
+
+Clicking a townsperson or creature held the game up for about a tenth of a second, and longer in a crowd. It now takes about a millisecond. The first target of a session and messages in the chat no longer cause a stutter either.
+
 ## Unreleased — Monks punch with both hands
 
 A monk's empty off hand now punches as well, bare-handed or beside a one-handed weapon.
