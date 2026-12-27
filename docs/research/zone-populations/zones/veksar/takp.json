@@ -1,0 +1,38 @@
+{
+ "schemaVersion": 1,
+ "dataset": "takp-2026-11-18",
+ "zone": {
+  "short": "veksar",
+  "name": "Veksar",
+  "id": 109,
+  "era": "post-pop",
+  "eraConfidence": "medium"
+ },
+ "units": {
+  "position": "EQ units, server X/Y/Z",
+  "loc": "/loc order Y, X, Z",
+  "heading": "value of unitsPerTurn",
+  "time": "seconds"
+ },
+ "transform": {
+  "method": "share of spawn points with a surface 10 below to 3 above the origin in the extracted collision mesh, for all 8 axis conventions",
+  "verified": false,
+  "best": null,
+  "runnerUp": null,
+  "recommendedGameMetres": null
+ },
+ "conditions": [],
+ "clockEvents": [],
+ "npcTypes": {
+
+},
+ "groups": [
+
+],
+ "points": [
+
+],
+ "grids": [
+
+]
+}

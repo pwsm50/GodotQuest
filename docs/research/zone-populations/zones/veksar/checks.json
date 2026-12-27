@@ -1,0 +1,186 @@
+{
+ "schemaVersion": 1,
+ "zone": "veksar",
+ "stats": {
+  "takpPoints": 0,
+  "takpGroups": 0,
+  "takpGrids": 0,
+  "takpWaypoints": 0,
+  "peqPoints": 207,
+  "peqGrids": 13,
+  "samePlace": 0,
+  "multiEntryGroups": 0,
+  "linkedPools": 0,
+  "rares": 0,
+  "laterOnlyPoints": 0,
+  "flaggedPoints": 0,
+  "byKind": {},
+  "issues": {}
+ },
+ "transform": {
+  "method": "share of spawn points with a surface 10 below to 3 above the origin in the extracted collision mesh, for all 8 axis conventions",
+  "verified": false,
+  "best": null,
+  "runnerUp": null,
+  "recommendedGameMetres": null
+ },
+ "crossCheck": {
+  "eqAtlas": null,
+  "eqlWiki": null,
+  "wikiTimerTable": null,
+  "modalRespawnSeconds": null
+ },
+ "scriptedSpawns": [
+  {
+   "call": "spawn2",
+   "npcTypeId": 109093,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 14,
+   "source": "peq-quests",
+   "file": "veksar/#a_bloodgill_warrior.pl",
+   "name": null
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 109107,
+   "grid": 0,
+   "x": -245,
+   "y": -115,
+   "z": -14,
+   "heading": 380,
+   "line": 13,
+   "source": "peq-quests",
+   "file": "veksar/#Spirit_of_Garudon.pl",
+   "name": null
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 109093,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 16,
+   "source": "peq-quests",
+   "file": "veksar/a_bloodgill_shaman.pl",
+   "name": null
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 109093,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 16,
+   "source": "peq-quests",
+   "file": "veksar/a_bloodgill_warrior.pl",
+   "name": null
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 109906,
+   "grid": 0,
+   "x": -437,
+   "y": 291,
+   "z": -22.9,
+   "heading": 356,
+   "line": 14,
+   "source": "peq-quests",
+   "file": "veksar/player.lua",
+   "name": null
+  },
+  {
+   "call": "unique_spawn",
+   "npcTypeId": 109907,
+   "grid": 0,
+   "x": -347.25,
+   "y": -549.5,
+   "z": -17.15,
+   "heading": 468,
+   "line": 19,
+   "source": "peq-quests",
+   "file": "veksar/player.lua",
+   "name": null
+  }
+ ],
+ "scripts": [
+  {
+   "source": "peq-quests",
+   "file": "veksar/#a_bloodgill_warrior.pl",
+   "npcName": "a bloodgill warrior",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "veksar/#a_raging_bloodgill_goblin.pl",
+   "npcName": "a raging bloodgill goblin",
+   "say": false,
+   "trade": false,
+   "death": true,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "veksar/#Spirit_of_Garudon.pl",
+   "npcName": "Spirit of Garudon",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "veksar/a_bloodgill_shaman.pl",
+   "npcName": "a bloodgill shaman",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "veksar/a_bloodgill_warrior.pl",
+   "npcName": "a bloodgill warrior",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "veksar/Decaying_Lord_Galuk_Drek.lua",
+   "npcName": "Decaying Lord Galuk Drek",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "veksar/player.lua",
+   "npcName": "player",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  }
+ ],
+ "issues": []
+}
