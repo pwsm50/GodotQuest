@@ -59,7 +59,7 @@ public sealed partial class CombatEngine
         => _player.Class == ClassId.Monk && _player.Level > 27 ? 3.5f - .1f * ((_player.Level - 24) / 4) : 3.5f;
 
     /// <summary>A blow from a guard or a pet, between its lowest and highest damage.</summary>
-    private int CreatureBlow(int level, int min, int max, CombatMob mob)
+    private int CreatureBlow(int level, int min, int max, CombatMob mob, int strength = 0)
     {
         min = Math.Max(1, min);
         max = Math.Max(min, max);
@@ -67,6 +67,7 @@ public sealed partial class CombatEngine
         int skilled = level is > 45 and < 51 ? 45 : Math.Max(1, level);
         int offense = skilled < 6 ? skilled * 5
             : Math.Min(320, skilled * 55 / 10 - 4) + (skilled < 30 ? skilled / 2 + 1 : skilled * 2 - 40);
+        offense += strength * 2 / 3;
         return min + (int)MathF.Round((max - min) * (RollBlow(offense, mob.Mitigation) - 1) / 19f);
     }
 }

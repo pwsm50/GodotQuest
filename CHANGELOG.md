@@ -1,5 +1,9 @@
 # EverQuest changelog
 
+## Unreleased — Every class has its spells through level 50
+
+All casting classes and bards now have EverQuest's own spells and songs up to level 50, 962 in all, from the game's spell file of March 2000: Complete Healing, Ice Comet, the Symbols, shaman slows, real pets, illusions, runes, rains and damage shields. Guild merchants sell the scrolls. Spells of one kind no longer add up; the stronger one holds. Some spells the game taught too early moved to their real level, such as Clarity to 29 and Greater Healing to 24, and invented ones above level 20 are gone. Test players use the new spells. See [class spells](docs/reference/class-spells.md).
+
 ## Unreleased — Melee damage and rest as in EverQuest
 
 Armor of creatures took about 80% off every weapon blow at level 50. Blows now use EverQuest's own roll of offense against mitigation, for you, pets, guards and test players. Health and mana come back by themselves, faster when you sit, and much faster for those who can meditate. Casting needs you to stand, and whatever hits you while you sit always hits for full damage. See [combat](docs/reference/combat-movement.md#blows-and-armor).

@@ -66,8 +66,8 @@ public sealed partial class CombatMob
     public bool IsCharmed => Effects.Any(e => e.IsCharm);
     public bool IsLulled => Effects.Any(e => e.IsLull);
     public bool IsControlled => IsStunned || IsMezzed || IsFeared;
-    public float SlowPercent => Math.Clamp(Effects.Sum(e => Math.Max(0f, e.SlowPct)), 0f, 85f);
-    public float SnarePercent => Math.Clamp(Effects.Where(e => e.IsSnare).Sum(e => Math.Max(0f, e.SlowPct)), 0f, 85f);
+    public float SlowPercent => Math.Clamp(Effects.Where(e => !e.OnlySlowsFeet).Select(e => e.SlowPct).DefaultIfEmpty().Max(), 0f, 85f);
+    public float SnarePercent => Math.Clamp(Effects.Where(e => e.IsSnare).Select(e => e.SlowPct).DefaultIfEmpty().Max(), 0f, 85f);
     /// <summary>Held in place, but a rooted mob can still swing at anything in reach.</summary>
     public bool CanMove => !IsControlled && !IsRooted && !IsCharmed;
 
@@ -97,6 +97,12 @@ public sealed class PetState
     [System.Text.Json.Serialization.JsonIgnore]
     public CombatMob? Target { get; set; }
     public bool Defensive { get; set; } = true;
+    public bool IsUndead { get; set; }
+    /// <summary>Spells on the pet.</summary>
+    public List<ActiveEffect> Effects { get; set; } = new();
+    internal float HastePct => Effects.Select(e => e.HastePct).DefaultIfEmpty().Max();
+    internal int Strength => Effects.Sum(e => e.StatModifiers.GetValueOrDefault(StatId.Strength));
+    internal int Armor => 10 + Level * 3 + Effects.Sum(e => e.AcModifier);
     internal const string FromItem = "item:";
     /// <summary>An item made this pet, so no ability has to be known for it.</summary>
     internal bool IsFromItem => TemplateId.StartsWith(FromItem, StringComparison.Ordinal);
@@ -111,6 +117,7 @@ public sealed class PetState
             TemplateId = template.Id,
             Name = template.Name,
             ModelCode = template.ModelCode,
+            IsUndead = template.Family == "Skeleton",
             Level = level,
             Hp = hp,
             MaxHp = hp,
@@ -374,7 +381,8 @@ public sealed partial class CombatEngine
             reason = "Already casting.";
             return false;
         }
-        if (ability.TargetType == AbilityTarget.SingleEnemy)
+        if (WhyNoSpell(ability, Target) is { } hindrance) { reason = hindrance; return false; }
+        if (NeedsEnemy(ability, Target))
         {
             CombatMob? target = Target;
             if (target == null || !target.IsAlive) { reason = "No valid target."; return false; }
@@ -405,7 +413,7 @@ public sealed partial class CombatEngine
         if (_casting != null && ability.Kind == AbilityKind.Spell) { Message?.Invoke("You are already casting."); return false; }
         if (_casting != null && ability.Kind == AbilityKind.Song && _casting.Kind == AbilityKind.Spell) { Message?.Invoke("You are already casting."); return false; }
 
-        if (ability.TargetType == AbilityTarget.SingleEnemy)
+        if (NeedsEnemy(ability, target ?? Target))
         {
             if (target != null) SetTarget(target);
             CombatMob? resolved = target ?? Target;
@@ -415,6 +423,7 @@ public sealed partial class CombatEngine
             if (IsMelee(ability) && !IsFacing(resolved)) { Message?.Invoke(FacingMessage); return false; }
         }
 
+        if (WhyNoSpell(ability, target ?? Target) is { } hindrance) { Message?.Invoke(hindrance); return false; }
         if (ability.LendsGoodwill && FriendTarget?.Invoke(ability.IsSong ? 100f : 200f) is { } unfriendly) { Message?.Invoke(unfriendly); return false; }
         if (ability.TargetType != AbilityTarget.SingleAlly || ally is not { _player.IsAlive: true }) ally = null;
         else if (DistanceTo(ally) > SpellRangeMeters) { Message?.Invoke("Your target is too far away."); return false; }
@@ -515,6 +524,12 @@ public sealed partial class CombatEngine
         {
             // Instrument resonance (1.5 basic drum/lute/flute/horn, 2.0, 2.4) scaled by instrument skill versus cap.
             songPower = SkillDatabase.SongPowerMultiplier(ability.InstrumentType, _player);
+        }
+
+        if (ability.Spell != null)
+        {
+            CastClassSpell(ability, target, songPower, pulse);
+            return;
         }
 
         if (ability.IsPetSummon && !pulse)
@@ -645,7 +660,7 @@ public sealed partial class CombatEngine
            a.HpPerTick != 0 || a.ManaPerTick != 0 || a.RunSpeedPct != 0f || a.HastePct != 0f || a.SlowPct != 0f ||
            a.HasFlag("root") || a.HasFlag("mez") || a.HasFlag("stun") || a.HasFlag("silence") || a.HasFlag("charm") || a.HasFlag("fear") || a.HasFlag("lull");
 
-    private static ActiveEffect BuildEffect(AbilityDef a, float power = 1f)
+    internal static ActiveEffect BuildEffect(AbilityDef a, float power = 1f)
     {
         float duration = a.DurationSeconds > 0f ? a.DurationSeconds : 0f;
         if (a.Kind == AbilityKind.Song && duration <= 0f) duration = SongDurationSeconds;
@@ -675,8 +690,22 @@ public sealed partial class CombatEngine
             IsCharm = a.HasFlag("charm"),
             IsLull = a.HasFlag("lull"),
             IsFear = a.HasFlag("fear"),
+            OnlySlowsFeet = a.HasFlag("snare"),
+            Lines = LinesOf(a),
             IconGlyph = string.IsNullOrEmpty(a.Name) ? "*" : a.Name.Substring(0, 1).ToUpperInvariant(),
         };
+    }
+
+    /// <summary>An older ability takes the slots of the spell it is named after, with its own strength.</summary>
+    private static int[][] LinesOf(AbilityDef a)
+    {
+        if (ClassSpells.Named(a.ClassName, a.Name) is not { } row) return [];
+        return row.Spell.Effects.Where(e => SpellStacking.Competes(e.Kind)).Select(e => new[] { e.Slot, e.Kind, (int)(e.Kind switch
+        {
+            0 => Math.Max(0, a.HpPerTick), 1 => Math.Max(0, a.AcModifier * 3), 3 => Math.Max(a.RunSpeedPct, a.HasFlag("snare") ? a.SlowPct : 0f),
+            >= 4 and <= 10 => Math.Abs(a.StatModifiers.GetValueOrDefault(SpellEffects.StatOf(e.Kind))), 11 => Math.Max(a.HastePct, a.SlowPct), 15 => a.ManaPerTick,
+            >= 46 and <= 50 => Math.Abs(a.ResistModifiers.GetValueOrDefault(ResistCode(SpellEffects.ResistOf(e.Kind)))), _ => 0,
+        }) }).Where(line => line[2] > 0).ToArray();
     }
 
     private void ApplyEffectToMob(CombatMob mob, ActiveEffect effect, AbilityDef ability)
@@ -685,9 +714,7 @@ public sealed partial class CombatEngine
         if (!TrimForImmunity(mob, copy)) { Anger(mob); return; }
         copy.IsDebuff = true;
         copy.Caster = this;
-        int existing = mob.Effects.FindIndex(e => string.Equals(e.Id, copy.Id, StringComparison.OrdinalIgnoreCase));
-        if (existing >= 0) mob.Effects[existing] = copy;
-        else mob.Effects.Add(copy);
+        if (!SpellStacking.Place(mob.Effects, copy)) Message?.Invoke(NoHold);
         if (!copy.IsLull) Anger(mob, EffectThreat(copy));
         // Charm keeps the effect on the mob; CombatMob.IsCharmed / IsControlled read it dynamically.
     }
@@ -724,7 +751,7 @@ public sealed partial class CombatEngine
         if (ability == null || !_player.IsAlive) return;
         if (ReferenceEquals(ability, _itemLook)) { FinishItemCast(target); return; }
 
-        if (ability.TargetType == AbilityTarget.SingleEnemy && (target == null || !target.IsAlive))
+        if (NeedsEnemy(ability, target) && (target == null || !target.IsAlive))
         {
             Message?.Invoke($"{ability.Name} has no target.");
             if (ability.Kind == AbilityKind.Song && _melodyEnabled) _melodyTimer = 0.5f;
@@ -800,7 +827,8 @@ public sealed partial class CombatEngine
     private void SummonPet(AbilityDef ability)
     {
         PetTemplateDef? template = AbilityDatabase.GetPetTemplate(ability.PetTemplateId);
-        if (template == null)
+        ItemPet? creature = ClassSpells.Pet(ability.PetTemplateId);
+        if (template == null && creature == null)
         {
             Message?.Invoke("The pet cannot be summoned (unknown template).");
             return;
@@ -810,7 +838,8 @@ public sealed partial class CombatEngine
             Message?.Invoke($"{_pet.Name} is dismissed.");
             _pet = null;
         }
-        _pet = PetState.Create(template, _player.Level);
+        if (creature != null) { SummonCreature(ability.PetTemplateId, ability.PetTemplateId, creature); return; }
+        _pet = PetState.Create(template!, _player.Level);
         Message?.Invoke($"{_pet.Name} answers your call.");
     }
 
@@ -1110,13 +1139,14 @@ public sealed partial class CombatEngine
     /// <summary>Grants any missing auto-learned class abilities for the current level (capped at 20).</summary>
     public IReadOnlyList<string> SyncLearnedAbilities()
     {
+        const int named = 5;
         IReadOnlyList<string> learned = ProgressionHelper.LearnAutoAbilities(_player);
         foreach (string id in learned)
         {
-            AbilityDef? ability = AbilityDatabase.Get(id);
             AbilityLearned?.Invoke(id);
-            if (ability != null) Message?.Invoke($"You have learned {ability.Name}!");
+            if (learned.Count <= named && AbilityDatabase.Get(id) is { } ability) Message?.Invoke($"You have learned {ability.Name}!");
         }
+        if (learned.Count > named) Message?.Invoke($"You have learned {learned.Count} new spells and abilities!");
         return learned;
     }
 
@@ -1162,7 +1192,7 @@ public sealed partial class CombatEngine
         if (!_player.IsAlive || !mob.IsAlive || _feigned || mob.IsControlled || mob.IsCharmed) return false;
         // Defensive pet takes the blow when it has aggro and is alive.
         PetState? pet = PetGuards(mob);
-        int targetAc = pet != null ? 10 + pet.Level * 3 : _player.ArmorClass + _player.GetSkill(SkillDatabase.Defense) / 5;
+        int targetAc = pet != null ? pet.Armor : _player.ArmorClass + _player.GetSkill(SkillDatabase.Defense) / 5;
         float hitChance = 0.58f + (mob.Level - _player.Level) * 0.03f;
         hitChance = Math.Clamp(hitChance, 0.2f, 0.92f);
         bool sitting = pet == null && PlayerSitting;
@@ -1259,6 +1289,8 @@ public sealed partial class CombatEngine
     private void TickPet(float dt)
     {
         if (_pet == null || !_pet.IsAlive) return;
+        foreach (ActiveEffect effect in _pet.Effects) effect.RemainingSeconds -= dt;
+        _pet.Effects.RemoveAll(e => e.RemainingSeconds <= 0f);
         CombatMob? target = _pet.Target;
         if (target == null || !target.IsAlive)
         {
@@ -1272,11 +1304,11 @@ public sealed partial class CombatEngine
             return;
         }
         if (target.DistanceTo(_playerX, _playerY, _playerZ) > PetRangeMeters) return;
-        _pet.AttackTimer -= dt;
+        _pet.AttackTimer -= dt * (1f + _pet.HastePct / 100f);
         if (_pet.AttackTimer > 0f) return;
         _pet.AttackTimer = Math.Max(0.8f, _pet.AttackDelaySeconds);
         if (_rng.NextDouble() > 0.82) { CombatText?.Invoke(target,"Miss",0); return; }
-        int damage = CreatureBlow(_pet.Level, _pet.DamageMin, _pet.DamageMax, target);
+        int damage = CreatureBlow(_pet.Level, _pet.DamageMin, _pet.DamageMax, target, _pet.Strength);
         if (!target.Aggroed) Anger(target);
         if (Holds(target)) target.AggroPet = true;
         DamageMob(target, damage, _pet.Name, "Pet");
@@ -1420,6 +1452,7 @@ public sealed partial class CombatEngine
 
         // Player melee.
         TickAutoAttack(dt);
+        TickRains(dt);
 
         // Pet.
         TickPet(dt);
@@ -1742,21 +1775,24 @@ public sealed partial class CombatEngine
             else clericEngine.Tick(1.3f);
         }
         Check(smiteLanded, "cleric Smite did not damage the dummy (fizzle retries exhausted)");
+        cleric.SetLevel(16);
+        SkillDatabase.SetAllSkillsToCap(cleric);
+        ProgressionHelper.LearnAutoAbilities(cleric);
         cleric.RestoreAll();
         bool buffLanded = false;
         for (int attempt = 0; attempt < 20 && !buffLanded; attempt++)
         {
-            if (clericEngine.TryUseAbility("cleric_bravery"))
+            if (clericEngine.TryUseAbility("cleric_blessing_of_faith"))
             {
-                clericEngine.Tick(2.6f);
-                buffLanded = cleric.HasEffect("cleric_bravery");
+                clericEngine.Tick(3.1f);
+                buffLanded = cleric.HasEffect("cleric_blessing_of_faith");
             }
             else clericEngine.Tick(1.3f);
         }
-        Check(buffLanded, "Cleric Bravery buff was not applied");
-        Check(cleric.GetStatModifiers(StatId.Stamina).Any(m => m.SourceType == ModifierSourceType.Buff && m.Source.Contains("Bravery") && m.Amount == 5),
+        Check(buffLanded, "Cleric Blessing of Faith buff was not applied");
+        Check(cleric.GetStatModifiers(StatId.Stamina).Any(m => m.SourceType == ModifierSourceType.Buff && m.Source.Contains("Blessing of Faith") && m.Amount == 8),
             "buff stat modifier is not listed in GetStatModifiers for tooltips");
-        Check(cleric.GetStatModifiers(StatId.Stamina).Any(m => m.SourceType == ModifierSourceType.Buff && m.Amount == 5),
+        Check(cleric.GetStatModifiers(StatId.Stamina).Any(m => m.SourceType == ModifierSourceType.Buff && m.Amount == 8),
             "buff source type should be Buff");
 
         // 3) Bard songs: Chords PBAE DoT and Selo's run-speed buff.
@@ -1901,10 +1937,10 @@ public sealed partial class CombatEngine
         IReadOnlyList<string> buyerAuto = ProgressionHelper.LearnAutoAbilities(buyer);
         Check(buyerAuto.All(id => AbilityDatabase.Get(id)?.Level <= 20), "auto-granted ability above level 20");
         buyer.SetLevel(24);
-        Check(MerchantSpellCatalog.GetScrollsForSale("CLERIC", 24).Any(a => a.Id == "cleric_complete_healing"), "Complete Healing missing from level 24 cleric vendor list");
-        Check(!buyer.KnowsAbility("cleric_complete_healing"), "level 24 spell should not be auto-known at level 24");
-        bool bought = MerchantSpellCatalog.TryBuyScroll(buyer, "cleric_complete_healing", out int price);
-        Check(bought && price > 0 && buyer.KnowsAbility("cleric_complete_healing"), "merchant scroll purchase did not teach the spell");
+        Check(MerchantSpellCatalog.GetScrollsForSale("CLERIC", 24).Any(a => a.Id == "cleric_greater_healing"), "Greater Healing missing from level 24 cleric vendor list");
+        Check(!buyer.KnowsAbility("cleric_greater_healing"), "level 24 spell should not be auto-known at level 24");
+        bool bought = MerchantSpellCatalog.TryBuyScroll(buyer, "cleric_greater_healing", out int price);
+        Check(bought && price > 0 && buyer.KnowsAbility("cleric_greater_healing"), "merchant scroll purchase did not teach the spell");
         Check(!MerchantSpellCatalog.TryBuyScroll(buyer, "cleric_smite", out _), "level 1 spell should not be sold as a level 21+ scroll");
 
         // 7) Tab targeting and screen-ray click selection.

@@ -38,12 +38,26 @@ internal static class MerchantStock
         return prices;
     });
 
-    private static string Plain(string name) => string.Concat(name.Where(char.IsLetterOrDigit)).ToLowerInvariant();
+    /// <summary>Scrolls whose later names differ from the spell's in March 2000.</summary>
+    private static readonly Dictionary<string, string> Renamed = new()
+    {
+        ["illusionhalfling"] = "illusionhalfing", ["instill"] = "enstill", ["invisibilityvsundead"] = "invisibilityversusundead", ["malaise"] = "malise", ["malaisement"] = "malisement",
+    };
+
+    internal static string Plain(string name)
+    {
+        string plain = string.Concat(name.Where(char.IsLetterOrDigit)).ToLowerInvariant();
+        return Renamed.GetValueOrDefault(plain, plain);
+    }
 
     /// <summary>The spell or song that a scroll is named after, or null for everything else.</summary>
     internal static string? ScrollName(string item)
         => item.StartsWith("Spell: ", StringComparison.OrdinalIgnoreCase) || item.StartsWith("Song: ", StringComparison.OrdinalIgnoreCase)
             ? item[(item.IndexOf(':') + 2)..] : null;
+
+    /// <summary>The spells and songs that some merchant lists a scroll of.</summary>
+    internal static IEnumerable<string> AllScrolls()
+        => Source.Prices.Keys.Select(item => ScrollName(ItemDatabase.Get(DroppedItems.IdOf(item))!.Name)).OfType<string>().Distinct();
 
     /// <summary>What a merchant asks for this ability's scroll, or null when no scroll of that name is sold.</summary>
     internal static int? ScrollPrice(AbilityDef ability) => ScrollPrices.Value.TryGetValue(Plain(ability.Name), out int price) ? price : null;

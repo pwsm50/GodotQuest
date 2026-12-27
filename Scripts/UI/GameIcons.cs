@@ -33,7 +33,14 @@ internal static class GameIcons
         return JsonSerializer.Deserialize<Dictionary<string,Dictionary<string,IconEntry>>>(stream,options)!;
     });
 
-    internal static IReadOnlyDictionary<string,IconEntry> SpellTable=>Table.Value["spells"];
+    internal static IReadOnlyDictionary<string,IconEntry> SpellTable=>Spells.Value;
+    /// <summary>Icons.json first, then the number that EverQuest's own spell brings along.</summary>
+    private static readonly Lazy<Dictionary<string,IconEntry>> Spells=new(()=>{
+        var spells=new Dictionary<string,IconEntry>(Table.Value["spells"]);
+        foreach(var row in Game.Combat.AbilityDatabase.All)
+            if(row.Spell is {} spell && Game.Combat.ClassSpells.Get(spell.Id) is {} own) spells.TryAdd(row.Id,new(own.Icon,IconMatch.Exact,row.Name));
+        return spells;
+    });
     internal static IReadOnlyDictionary<string,IconEntry> ItemTable=>Items.Value;
     /// <summary>Icons.json first, then the number that a dropped item brings along.</summary>
     private static readonly Lazy<Dictionary<string,IconEntry>> Items=new(()=>{

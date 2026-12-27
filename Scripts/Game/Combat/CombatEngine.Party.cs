@@ -197,7 +197,7 @@ public sealed partial class CombatEngine
 
     private void StrengthenFriend(CombatEngine friend, AbilityDef ability, ActiveEffect effect)
     {
-        friend._player.AddEffect(effect.Clone());
+        if (!friend._player.AddEffect(effect.Clone()) && !ability.IsSong) Message?.Invoke(NoHold);
         if (friend != this && ability.HealMax <= 0f) AllyReached?.Invoke(ability, friend);
     }
 
