@@ -2,6 +2,8 @@
 
 Known gaps to tackle later, for Paul, ChatGPT, Claude or anyone else picking up work. Written 2026-12-27; nothing here has been started. When an item is finished, remove it here and note it in [CHANGELOG.md](CHANGELOG.md).
 
+For the wide view of everything EverQuest had that this game does not, see the [roadmap](docs/roadmap.md).
+
 ## Rules for any LLM working here
 
 - Work directly on `main` until v1 is released. No branches or pull requests.

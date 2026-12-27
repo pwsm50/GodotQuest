@@ -90,7 +90,7 @@ public sealed partial class WorldSession
         (session.Fire, session.Smoke) = (new FireVolumes(), new SmokeVolumes());
         var painted = MakeMaterials(meta, materials, textures, session.Fire, session.Smoke, session.ZoneCode);
         session.Zone = new ZoneRenderer { Name = "Zone" };
-        session.Zone.Build(ZoneCacheReader.BuildBlocks(cells, meta, painted, s => session.Fire.Take(s) || session.Smoke.Take(s)));
+        session.Zone.Build(ZoneCacheReader.BuildBlocks(cells, meta, painted, out int undersides, s => session.Fire.Take(s) || session.Smoke.Take(s)), undersides);
         session.Fire.Solve();
         session.Smoke.Solve();
 
@@ -123,7 +123,7 @@ public sealed partial class WorldSession
     {
         void Log(string text) { }
         var body = TryLoadRaceTemplate(draft, AssetsRoot, Log) ?? NearMobTemplate.Load(Meta.Mob, AssetsRoot, Log);
-        var (place, yaw) = Home(StartLocationResolver.Get(draft.Race, draft.Class));
+        var (place, yaw) = Home(StartLocationResolver.Get(draft));
         // They stand still from the first moment, so nothing is left to fall.
         place.Y -= .09f;
         var player = new PlayerController(Meta, LowestCollisionY, body, CameraRig, place, yaw) { InputEnabled = false };
@@ -145,7 +145,7 @@ public sealed partial class WorldSession
             WorldRoot.AddChild(Player = cast.Player);
         }
         (Draft, _playerTemplate, Equipment) = (cast.Draft, cast.Body, cast.Equipment);
-        StartLocation = StartLocationResolver.Get(cast.Draft.Race, cast.Draft.Class);
+        StartLocation = StartLocationResolver.Get(cast.Draft);
         HomeSpawn = PlayerSpawn = cast.Player.GlobalPosition;
         CameraRig.Follow(Player, cast.Facing);
     }
@@ -201,7 +201,7 @@ public sealed partial class WorldSession
                 var textures = TextureFactory.CreateTextures(images.Images);
                 far = ZoneCacheReader.BuildMobFarMesh(ZoneCacheReader.LoadMobFarBytes(dir, Meta.Mob), MakeFarMaterials(Meta, textures));
                 var materials = MakeMaterials(Meta, Meta.Materials, textures, fire, smoke, ZoneCode);
-                zone.Build(ZoneCacheReader.BuildBlocks(ZoneCacheReader.ReadCellFiles(dir, Meta), Meta, materials, s => fire.Take(s) || smoke.Take(s)));
+                zone.Build(ZoneCacheReader.BuildBlocks(ZoneCacheReader.ReadCellFiles(dir, Meta), Meta, materials, out int undersides, s => fire.Take(s) || smoke.Take(s)), undersides);
                 fire.Solve();
                 smoke.Solve();
             });
@@ -231,7 +231,7 @@ public sealed partial class WorldSession
         (TextureCount, TextureFallbackCount) = (rest.Textures, rest.Missing);
         SetFloor(rest.Faces, rest.Grid);
         CameraRig.Map = Map;
-        Player!.Water = Water;
+        (Player!.Water, Player.Regions) = (Water, Regions);
         if (Water != null) WorldRoot.AddChild(new UnderwaterView(Water, _air));
         IsSet = false;
         await NextFrame(_host);

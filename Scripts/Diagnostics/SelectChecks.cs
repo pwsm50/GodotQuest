@@ -257,30 +257,36 @@ internal static class SelectChecks
             Check(app.Stage!.Draft!.Race == page.Draft.Race && app.Stage.Draft.Class == page.Draft.Class && app.Stages.Count <= 3, "168 quick changes end on the last one");
             foreach (var race in Enum.GetValues<RaceId>())
             {
-                foreach (var profession in CharacterCreationRules.GetAvailableClasses(race).OrderBy(c => c == CharacterCreationRules.GetDefaultClass(race) ? 1 : 0).ThenBy(c => StartLocationResolver.Get(race, c).ZoneCode)
-                    .Where(c => OS.GetEnvironment("CAMP_CHECK_SELECT_ONLY") != "races" || c == CharacterCreationRules.GetDefaultClass(race)))
+                var starts = CharacterCreationRules.GetAvailableClasses(race).OrderBy(c => c == CharacterCreationRules.GetDefaultClass(race) ? 1 : 0).ThenBy(c => StartLocationResolver.Get(race, c).ZoneCode)
+                    .Where(c => OS.GetEnvironment("CAMP_CHECK_SELECT_ONLY") != "races" || c == CharacterCreationRules.GetDefaultClass(race))
+                    // Some deities start elsewhere.
+                    .SelectMany(c => CharacterCreationRules.GetAvailableDeities(race, c).DistinctBy(god => WorldSession.PlaceKey(StartLocationResolver.Get(new CharacterDraft { Race = race, Class = c, Deity = god, DeityHome = true }))).Select(god => (Class: c, Deity: god)));
+                foreach (var (profession, deity) in starts)
                 {
                     page.Pick(race);
                     page.Pick(profession);
-                    await Until(() => app.SelectReady, $"{race} {profession}");
+                    var chosen = page.Draft.Clone();
+                    chosen.Deity = deity;
+                    page.Use(chosen);
+                    await Until(() => app.SelectReady, $"{race} {profession} of {deity}");
                     var world = app.Stage!;
-                    var start = StartLocationResolver.Get(race, profession);
+                    var start = StartLocationResolver.Get(page.Draft);
                     var at = world.Player!.GlobalPosition;
                     var home = world.Home(start).Place;
                     // They come down on the ground after a physics step.
                     for (int i = 0; i < 6; i++) await app.ToSignal(app.GetTree(), SceneTree.SignalName.PhysicsFrame);
                     float distance = app.GetViewport().GetCamera3D().GlobalPosition.DistanceTo(at + Vector3.Up * world.Player.VisualHeightMeters * .55f);
-                    Check(MathF.Abs(Mathf.AngleDifference(world.Player.FacingYaw, world.Home(start).Yaw)) < .02f, $"{race} {profession} looks the right way");
-                    Check(distance > world.Player.VisualHeightMeters * 1.6f, $"the camera is {distance:0.0} m from a {world.Player.VisualHeightMeters:0.0} m tall {race} {profession}");
+                    Check(MathF.Abs(Mathf.AngleDifference(world.Player.FacingYaw, world.Home(start).Yaw)) < .02f, $"{race} {profession} of {deity} looks the right way");
+                    Check(distance > world.Player.VisualHeightMeters * 1.6f, $"the camera is {distance:0.0} m from a {world.Player.VisualHeightMeters:0.0} m tall {race} {profession} of {deity}");
                     // Whoever logs out here may look any way, also at a wall.
                     float near = Enumerable.Range(0, 8).Min(i => World.CharacterShot.ClearFor(world, home, i * Mathf.Pi / 4f, world.Player.VisualHeightMeters));
-                    Check(near > 1.4f, $"facing any way, the camera stays {near:0.0} body heights from a {race} {profession}");
+                    Check(near > 1.4f, $"facing any way, the camera stays {near:0.0} body heights from a {race} {profession} of {deity}");
                     var eq = EqZoneMapper.TryLoad(world.AssetsRoot, world.ZoneCode, world.Meta.UnitScale)!.ToEq(at);
                     Check(world.ZoneCode == start.ZoneCode && at.DistanceTo(home) < 2f && MathF.Abs(eq.Z - start.EqZ + 3f) < 5f && world.Player.IsGrounded,
-                        $"{race} {profession} in {world.ZoneCode} at {eq.X:0} {eq.Y:0} {eq.Z:0}, EverQuest says {start.EqX:0} {start.EqY:0} {start.EqZ:0}");
+                        $"{race} {profession} of {deity} in {world.ZoneCode} at {eq.X:0} {eq.Y:0} {eq.Z:0}, EverQuest says {start.EqX:0} {start.EqY:0} {start.EqZ:0}");
                     if (!pictures) continue;
                     await Until(() => page.FacesReady, "the faces");
-                    await Picture($"create-{race}-{profession}", .5);
+                    await Picture($"create-{race}-{profession}-{deity}", .5);
                 }
             }
         }

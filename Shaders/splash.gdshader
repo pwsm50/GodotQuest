@@ -8,6 +8,7 @@ uniform float strength = 0.7;
 uniform float churn = 0.0;
 uniform float seed = 0.0;
 uniform float size = 1.0;
+uniform vec3 color = vec3(0.84, 0.92, 0.96);
 
 void fragment() {
 	vec2 p = UV * 2.0 - 1.0;
@@ -24,6 +25,6 @@ void fragment() {
 	float cover = max(body * 0.9, rim * 0.8);
 	float foam = smoothstep(0.62 - cover * 0.3 + age * 0.12, 0.74 + age * 0.08, speckle + cover * 0.12) * cover;
 	float ripple = smoothstep(0.05, 0.0, abs(length(p) - mix(0.2, 0.92, spread))) * 0.15 * smoothstep(0.38, 0.62, coarse);
-	ALBEDO = vec3(0.84, 0.92, 0.96);
+	ALBEDO = color;
 	ALPHA = clamp(foam + ripple, 0.0, 1.0) * strength * pow(1.0 - age, 1.2) * smoothstep(1.0, 0.85, length(p));
 }

@@ -12,7 +12,7 @@ namespace CampCheck;
 /// </summary>
 internal sealed class StageLibrary
 {
-    private readonly record struct Look(RaceId Race, ClassId Class, GenderId Gender, int Face);
+    private readonly record struct Look(RaceId Race, ClassId Class, GenderId Gender, int Face, DeityId Deity);
 
     /// <summary>More than are ever wanted at once, so going back is quick too.</summary>
     private const int CastsKept = 72;
@@ -32,7 +32,7 @@ internal sealed class StageLibrary
     internal StageLibrary(Node host, CmdLineOptions opts)
     {
         (_host, _opts, _cache) = (host, opts, EqAssetsIndex.ResolveCacheRoot(opts.Cache));
-        foreach (var zone in StartLocationResolver.All.Values.GroupBy(s => EqAssetsIndex.CleanKey(s.ZoneCode)))
+        foreach (var zone in StartLocationResolver.Everywhere.GroupBy(s => EqAssetsIndex.CleanKey(s.ZoneCode)))
         {
             var starts = zone.ToList();
             _sets[zone.Key] = new(() => WorldSession.MakeSets(host, opts, starts));
@@ -62,26 +62,38 @@ internal sealed class StageLibrary
     {
         var now = Of(draft);
         var other = now.Gender == GenderId.Male ? GenderId.Female : GenderId.Male;
-        var order = new List<Look> { now, Fit(now with { Gender = other }) };
-        var races = Enum.GetValues<RaceId>().Select(race => Fit(now with { Race = race })).ToList();
-        order.AddRange(races);
+        // The page keeps the deity as long as it can, see CharacterCreationPage.Sanitize.
+        Look As(RaceId race, ClassId profession, GenderId gender, int face)
+        {
+            if (!CharacterCreationRules.GetAvailableClasses(race).Contains(profession)) profession = CharacterCreationRules.GetDefaultClass(race);
+            var faces = CharacterCreationRules.GetFaces(race, gender);
+            return Same(new Look(race, profession, gender, faces.Contains(face) ? face : faces[0], draft.Deity));
+        }
+        var order = new List<Look> { now, As(now.Race, now.Class, other, now.Face) };
+        var races = Enum.GetValues<RaceId>();
+        order.AddRange(races.Select(race => As(race, now.Class, now.Gender, now.Face)));
         order.AddRange(CharacterCreationRules.GetFaces(now.Race, now.Gender).Select(face => now with { Face = face }));
-        order.AddRange(CharacterCreationRules.GetAvailableClasses(now.Race).Select(c => now with { Class = c }));
-        order.AddRange(races.Select(look => Fit(look with { Gender = other })));
+        order.AddRange(CharacterCreationRules.GetAvailableClasses(now.Race).Select(c => As(now.Race, c, now.Gender, now.Face)));
+        order.AddRange(CharacterCreationRules.GetAvailableDeities(now.Race, now.Class).Select(god => Same(now with { Deity = god })));
+        order.AddRange(races.Select(race => As(race, now.Class, other, now.Face)));
         _order = order.Distinct().ToList();
         while (_working < Workers) if (!Next()) break;
     }
 
-    /// <summary>What the creation screen makes of a choice, see CharacterCreationPage.Pick.</summary>
-    private static Look Fit(Look look)
+    private static Look Of(CharacterDraft draft) => Same(new Look(draft.Race, draft.Class, draft.Gender, draft.FaceIndex, draft.Deity));
+
+    /// <summary>One look for all deities that start at the same spot. It names the first of them.</summary>
+    private static Look Same(Look look)
     {
-        if (!CharacterCreationRules.GetAvailableClasses(look.Race).Contains(look.Class)) look = look with { Class = CharacterCreationRules.GetDefaultClass(look.Race) };
-        var faces = CharacterCreationRules.GetFaces(look.Race, look.Gender);
-        return faces.Contains(look.Face) ? look : look with { Face = faces[0] };
+        var gods = CharacterCreationRules.GetAvailableDeities(look.Race, look.Class);
+        string place = WorldSession.PlaceKey(Start(gods.Contains(look.Deity) ? look : look with { Deity = gods[0] }));
+        return look with { Deity = gods.First(god => WorldSession.PlaceKey(Start(look with { Deity = god })) == place) };
     }
 
-    private static Look Of(CharacterDraft draft) => new(draft.Race, draft.Class, draft.Gender, draft.FaceIndex);
-    private static string Zone(Look look) => EqAssetsIndex.CleanKey(StartLocationResolver.Get(look.Race, look.Class).ZoneCode);
+    private static StartLocationDef Start(Look look)
+        => StartLocationResolver.Get(new CharacterDraft { Race = look.Race, Class = look.Class, Deity = look.Deity, DeityHome = true });
+
+    private static string Zone(Look look) => EqAssetsIndex.CleanKey(Start(look).ZoneCode);
 
     private bool Next()
     {
@@ -106,10 +118,9 @@ internal sealed class StageLibrary
 
     private Task<Cast?> Make(Look look, Func<Func<Cast?>, Task<Cast?>> run)
     {
-        var draft = new CharacterDraft { Name = "Newcomer", Race = look.Race, Class = look.Class, Gender = look.Gender, FaceIndex = look.Face };
-        draft.Deity = CharacterCreationRules.GetAvailableDeities(look.Race, look.Class)[0];
+        var draft = new CharacterDraft { Name = "Newcomer", Race = look.Race, Class = look.Class, Gender = look.Gender, FaceIndex = look.Face, Deity = look.Deity, DeityHome = true };
         draft.SetBonus(StatId.Stamina, CharacterCreationRules.BonusAttributePoints);
-        var start = StartLocationResolver.Get(look.Race, look.Class);
+        var start = Start(look);
         var sets = _sets[Zone(look)];
         return _casts[look] = run(() =>
         {

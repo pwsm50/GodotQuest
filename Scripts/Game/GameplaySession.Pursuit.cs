@@ -30,8 +30,8 @@ public partial class GameplaySession
     internal const float FleeHealth = 0.2f;
     private const float AllyMeters = 15f;
     private const float CallMeters = 12f;
-    /// <summary>Everyone is slower in water, so the chase stays as close as it is on land.</summary>
-    private static float WaterPace => PlayerController.SwimSpeedFactor;
+    /// <summary>Everyone is slower in water and lava, so the chase stays as close as it is on land.</summary>
+    private float SwimPace(SpawnedNpc npc) => _world.Water?.IsLava(At(npc) + Vector3.Up * WadeMeters) == true ? PlayerController.LavaSwimSpeedFactor : PlayerController.SwimSpeedFactor;
 
     private sealed class Pursuit
     {
@@ -79,6 +79,7 @@ public partial class GameplaySession
     internal static float BodyRadius(NpcDef def)
         => Math.Clamp(MathF.Max(EqModelSizes.Height(def.ModelCode, def.HeightFeet) * .22f, EqModelSizes.Length(def.ModelCode, def.HeightFeet) * .18f), .2f, 4.5f);
 
+    /// <summary>In water or lava.</summary>
     internal bool IsWet(Vector3 feet) => _world.Water?.Contains(feet + Vector3.Up * WadeMeters) == true;
     internal SpawnedNpc? FoeOf(string npcId) => _pursuits.GetValueOrDefault(npcId)?.Foe;
     internal bool IsBusy(string npcId) => Content.FindNpc(npcId)?.Busy == true;
@@ -360,7 +361,7 @@ public partial class GameplaySession
         float health = Math.Clamp((float)mob.Hp / Math.Max(1, mob.MaxHp) / FleeHealth, 0f, 1f);
         float speed = ChaseSpeed * (mob.IsFeared ? 0.75f : 0.45f + 0.3f * health) * (1f - mob.SnarePercent / 100f);
         if (p.Falling) { Travel(npc, p, at, speed, dt, false, 0f); return; }
-        if (npc.Swimming) speed *= WaterPace;
+        if (npc.Swimming) speed *= SwimPace(npc);
         StepToward(npc, p, at, at + p.FleeDirection * 6f, speed * dt);
         p.CheckTimer += dt;
         if (p.CheckTimer < StuckSeconds) return;
@@ -524,7 +525,7 @@ public partial class GameplaySession
             }
             float remaining = at.DistanceTo(goal) - stopShort;
             if (remaining <= 0.02f) return;
-            float move = MathF.Min((npc.Swimming ? speed * WaterPace : speed) * step, remaining);
+            float move = MathF.Min((npc.Swimming ? speed * SwimPace(npc) : speed) * step, remaining);
             if (p.Ghost > 0f) p.Ghost -= step;
 
             if (p.Crumb >= 0) FollowTrail(npc, p, at, goal, move);
@@ -681,8 +682,13 @@ public partial class GameplaySession
             return;
         }
         Vector3 next = at.MoveToward(crumb, move);
-        // Hug the ground on slopes and stairs, but let a lift carry the mob straight up.
-        if (MathF.Abs(crumb.Y - at.Y) <= Planar(crumb, at) * 1.5f + 0.1f) next.Y = _world.ClosestFloor(next.X, next.Z, next.Y, 0.6f, next.Y);
+        // Hug the ground on slopes and stairs, at the same pace as on the flat like the player. A lift carries the mob straight up.
+        float across = Planar(crumb, at);
+        if (MathF.Abs(crumb.Y - at.Y) <= across * 2.2f + 0.1f)
+        {
+            next = at.Lerp(crumb, MathF.Min(1f, move / MathF.Max(across, 0.001f)));
+            next.Y = _world.ClosestFloor(next.X, next.Z, next.Y, 0.6f, next.Y);
+        }
         Place(npc, next);
     }
 }

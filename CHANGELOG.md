@@ -5,6 +5,32 @@
 The create character screen loads only the surroundings of each starting place and hides the rest in mist. All of them are prepared ahead, so another race appears in about a tenth of a second and another gender or face at once. When you enter the game, the mist spreads out and vanishes while the real zone takes its place. New characters no longer start facing a wall, and the camera keeps its distance from whoever does.
 
 
+## Unreleased — Turn-ins that did nothing
+
+Every new character's guild note is now taken in the city where they begin. New characters of some deities start in another city for that, as in EverQuest, and the journal names the guild master who takes the note. Existing characters keep their home and get the right note. Guild masters and others with an apostrophe in their name take part in their quests again, and trades that earn only words, faction or a spell can be made and completed. See [quests](docs/reference/quests.md).
+
+## Unreleased — Slime is a liquid too
+
+You no longer walk through the slime in Guk, Runnyeye and Cazic-Thule as if it were air. It swims like water, with a murky green view inside, and does no damage.
+
+## Unreleased — Lava is a liquid, and it burns
+
+- Lava now behaves like thick water. You wade and swim in it more slowly than in water, it splashes and glows, and under the surface you see almost nothing.
+- It burns at once and then every two seconds, for 42 without fire gear and less with fire resistance, down to 10. Levitating over it is safe. The ring of fire in the Plane of Fear burns the same way.
+- Creatures are not hurt by lava, and they swim after you through it.
+
+## Unreleased — Floors you could see through from below
+
+EverQuest left out the underside of some floors, so from the pool under North Freeport's marble hall Lanis Herion seemed to float: you looked straight through the balcony she stands on. Such floors now get an underside when a zone loads, in every zone, and ceilings that show from above get a top. Glass skylights stay open to the sky.
+
+## Unreleased — Targeting stays out of the chat
+
+Picking a target by click, Tab, name or party window no longer writes a line in the chat, and neither does Tab when nothing is in range.
+
+## Unreleased — Full speed on stairs
+
+Stairs no longer slow you down, in either direction. EverQuest's usual one-foot steps used to count as a wall and could stop a climb almost completely, and ramps slowed you more the steeper they were. Stairs drawn as ramps look no different from hills to the game, so hills up to 65 degrees now keep full speed as well. Chasing mobs keep their pace on stairs too. See [stairs and slopes](docs/reference/combat-movement.md#stairs-and-slopes).
+
 ## Unreleased — A rare crash while entering a zone
 
 Creatures of one kind share their animations. Building one in the background could throw away the running animation of another, which now and then closed the game while a zone was loading. Shared animations are now left alone once they are set up.

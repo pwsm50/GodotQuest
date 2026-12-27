@@ -37,7 +37,7 @@ public sealed partial class WorldSession
     public MobSimulation Simulation { get; private set; } = null!;
     public Node3D WorldRoot { get; private set; } = null!;
     public DirectionalLight3D Sun { get; private set; } = null!;
-    /// <summary>Water and zone line volumes. Water is the same tree, or null in a dry zone.</summary>
+    /// <summary>Water, lava and zone line volumes. Water is the same tree, or null in a zone with nothing to swim in.</summary>
     internal ZoneRegions? Regions { get; private set; }
     internal ZoneRegions? Water => Regions is { HasWater: true } ? Regions : null;
     internal FireVolumes Fire { get; private set; } = null!;
@@ -140,7 +140,7 @@ public sealed partial class WorldSession
         loading?.SetStatus("Resolving converted zone...", 0.05, $"Cache: {cacheRoot}");
         await NextFrame(host);
 
-        StartLocationDef? start = draft != null ? StartLocationResolver.Get(draft.Race, draft.Class) : null;
+        StartLocationDef? start = draft != null ? StartLocationResolver.Get(draft) : null;
         bool startFallback = false;
         string zoneNotice = "";
         string? zoneCode;
@@ -230,9 +230,10 @@ public sealed partial class WorldSession
         await NextFrame(host);
 
         var meshWatch = Stopwatch.StartNew();
+        int undersides = 0;
         Task<List<ZoneBlock>> meshTask = EngineWork.Run(() =>
         {
-            var cells = ZoneCacheReader.BuildBlocks(cellBytes, meta, zoneMaterials, s => fire.Take(s) || smoke.Take(s));
+            var cells = ZoneCacheReader.BuildBlocks(cellBytes, meta, zoneMaterials, out undersides, s => fire.Take(s) || smoke.Take(s));
             fire.Solve();
             smoke.Solve();
             return cells;
@@ -279,7 +280,7 @@ public sealed partial class WorldSession
 
         session.Zone = new ZoneRenderer { Name = "Zone" };
         session.WorldRoot.AddChild(session.Zone);
-        session.Zone.Build(blocks);
+        session.Zone.Build(blocks, undersides);
 
         session.Fire = fire;
         session.WorldRoot.AddChild(fire.Build(sky.Environment.FogDensity));
@@ -365,6 +366,7 @@ public sealed partial class WorldSession
             GD.Print($"EverQuest: player race={raceDef.Name} gender={draft.Gender} model={raceDef.ModelCode(draft.Gender)} face={draft.FaceIndex} height={ClassicHeights.GetHeightMeters(draft.Race):0.00}m template={_playerTemplate.SourcePath}");
         }
         Player.Water = Water;
+        Player.Regions = Regions;
         WorldRoot.AddChild(Player);
         CameraRig.Follow(Player);
     }
@@ -409,7 +411,7 @@ public sealed partial class WorldSession
             Player.QueueFree();
         }
         FreePlayerTemplate();
-        (Draft, StartLocation, HomeSpawn, Equipment) = (draft, StartLocationResolver.Get(draft.Race, draft.Class), null, null);
+        (Draft, StartLocation, HomeSpawn, Equipment) = (draft, StartLocationResolver.Get(draft), null, null);
         _playerTemplate = body ?? NearTemplate;
         PlacePlayer(null);
     }

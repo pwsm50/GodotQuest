@@ -13,7 +13,7 @@ public static partial class ClassicZoneContentDatabase
             "Classic-era reconstruction from the local ProjectEQ export, P99 and EQ Atlas. See docs/reference/gfaydark-population.md.");
 
         // ----- Kelethin guild halls (5 Wood Elf classes) with researched guildmasters and newbie quests. -----
-        b.AddGuildMaster("WARRIOR", "The Emerald Warriors", "Regren Steelforger", "Wood Elf", "elf", 5.0f,
+        b.AddGuildMaster("WARRIOR", "The Emerald Warriors", "Regren", "Wood Elf", "elf", 5.0f,
             new ZoneBuilder.QuestSpec { Title = "Wasp Drones of the Faydark", Summary = "Regren asks new warriors to thin the giant wasp drones near Kelethin.", KillMobId = "mob_gfay_wasp_drone", KillCount = 5, XpReward = 400, CoinCopper = 80 },
             KillQuest("quest_gfay_wasp_drones", "Wasp Drones of the Faydark", "Regren asks new warriors to thin the giant wasp drones near Kelethin.", "mob_gfay_wasp_drone", 5, 400, 80));
         b.AddGuildMaster("RANGER", "Faydark's Champions", "Maesyn Trueshot", "Wood Elf", "elf", 5.0f,

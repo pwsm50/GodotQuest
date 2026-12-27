@@ -36,10 +36,12 @@ public static class StartLocationResolver
     public const float GuildHallRingRadiusMeters = 18f;
 
     private static readonly Dictionary<(RaceId, ClassId), StartLocationDef> _starts;
+    private static readonly Dictionary<(RaceId, ClassId, DeityId), StartLocationDef> _byDeity;
 
     static StartLocationResolver()
     {
         _starts = BuildStarts();
+        _byDeity = BuildByDeity();
         foreach (RaceDef race in ClassicCharacterData.Races.Values)
         {
             foreach (ClassId cls in race.PlayableClasses)
@@ -84,10 +86,64 @@ public static class StartLocationResolver
         };
     }
 
+    /// <summary>Where this character begins and belongs. Characters from before the deity counted keep the home they had.</summary>
+    public static StartLocationDef Get(CharacterDraft draft)
+        => draft.DeityHome && _byDeity.TryGetValue((draft.Race, draft.Class, draft.Deity), out var home) ? home : Get(draft.Race, draft.Class);
+
+    /// <summary>Every start, with those that depend on the deity.</summary>
+    public static IEnumerable<StartLocationDef> Everywhere => _starts.Values.Concat(_byDeity.Values);
+
     public static bool TryGet(RaceId race, ClassId cls, out StartLocationDef? location)
         => _starts.TryGetValue((race, cls), out location);
 
     public static string ClassDisplayName(ClassId cls) => ClassicCharacterData.GetClass(cls).Name;
+
+    /// <summary>
+    /// Followers of these deities start in another city than the rest of their class, with a guild that takes them.
+    /// From start_zones of the TAKP database of November 2026.
+    /// </summary>
+    private static Dictionary<(RaceId, ClassId, DeityId), StartLocationDef> BuildByDeity()
+    {
+        var map = new Dictionary<(RaceId, ClassId, DeityId), StartLocationDef>();
+        void Move(RaceId race, ClassId cls, string zone, float x, float y, float z, float heading, params DeityId[] deities)
+        {
+            var one = new Dictionary<(RaceId, ClassId), StartLocationDef>();
+            Add(one, race, cls, zone, x, y, z, heading, "By deity.");
+            foreach (var deity in deities) map[(race, cls, deity)] = one[(race, cls)];
+        }
+            Move(RaceId.Erudite, ClassId.Cleric, "paineel", 504, 1147, -38.22f, 0, DeityId.CazicThule);
+            Move(RaceId.HalfElf, ClassId.Bard, "qeynos", -110, 537, 3.31f, 0, DeityId.Karana, DeityId.RodcetNife);
+            Move(RaceId.HalfElf, ClassId.Paladin, "felwithea", -284, 0, 4f, 0, DeityId.Tunare);
+            Move(RaceId.HalfElf, ClassId.Paladin, "qeynos", -441, -186, 3.31f, 0, DeityId.Karana);
+            Move(RaceId.HalfElf, ClassId.Paladin, "qeynos2", -259, -162, 3.75f, 0, DeityId.RodcetNife);
+            Move(RaceId.HalfElf, ClassId.Rogue, "gfaydark", -210, -501, 161.41f, 0, DeityId.Tunare);
+            Move(RaceId.HalfElf, ClassId.Rogue, "qeynos2", 358, 54, 3.75f, 0, DeityId.Bertoxxulous, DeityId.Karana, DeityId.RodcetNife);
+            Move(RaceId.HalfElf, ClassId.Warrior, "freporte", -290, -141, -80f, 0, DeityId.Innoruuk);
+            Move(RaceId.HalfElf, ClassId.Warrior, "gfaydark", 304, 370, 77.41f, 0, DeityId.Tunare);
+            Move(RaceId.HalfElf, ClassId.Warrior, "qeynos", -544, 58, 31.44f, 0, DeityId.Bertoxxulous, DeityId.Karana, DeityId.RodcetNife);
+            Move(RaceId.Human, ClassId.Bard, "qeynos", -110, 537, 3.75f, 0, DeityId.Karana, DeityId.RodcetNife);
+            Move(RaceId.Human, ClassId.Cleric, "freporte", -290, -141, -80f, 0, DeityId.Innoruuk);
+            Move(RaceId.Human, ClassId.Cleric, "qeynos", -441, -186, 3.75f, 0, DeityId.Bertoxxulous, DeityId.Karana);
+            Move(RaceId.Human, ClassId.Cleric, "qeynos2", -259, -162, 3.75f, 0, DeityId.RodcetNife);
+            Move(RaceId.Human, ClassId.Enchanter, "freporte", -290, -141, -80f, 0, DeityId.Innoruuk);
+            Move(RaceId.Human, ClassId.Enchanter, "qeynos", -433, -22, -24.25f, 0, DeityId.Bertoxxulous);
+            Move(RaceId.Human, ClassId.Enchanter, "qeynos", -587, 351, 3.75f, 0, DeityId.Karana, DeityId.RodcetNife);
+            Move(RaceId.Human, ClassId.Magician, "freporte", -290, -141, -80f, 0, DeityId.Innoruuk);
+            Move(RaceId.Human, ClassId.Magician, "qeynos", -433, -22, -24.25f, 0, DeityId.Bertoxxulous);
+            Move(RaceId.Human, ClassId.Magician, "qeynos", -587, 351, 3.75f, 0, DeityId.Karana, DeityId.RodcetNife);
+            Move(RaceId.Human, ClassId.Monk, "freportw", -790, -196, -24f, 0, DeityId.Quellious);
+            Move(RaceId.Human, ClassId.Necromancer, "qeynos", -433, -22, -24.25f, 0, DeityId.Bertoxxulous);
+            Move(RaceId.Human, ClassId.Paladin, "qeynos", -441, -186, 3.75f, 0, DeityId.Karana);
+            Move(RaceId.Human, ClassId.Paladin, "qeynos2", -259, -162, 3.75f, 0, DeityId.RodcetNife);
+            Move(RaceId.Human, ClassId.Rogue, "qeynos2", 358, 54, 3.75f, 0, DeityId.Bertoxxulous, DeityId.Karana, DeityId.RodcetNife);
+            Move(RaceId.Human, ClassId.ShadowKnight, "qeynos", -433, -22, -24.25f, 0, DeityId.Bertoxxulous);
+            Move(RaceId.Human, ClassId.Warrior, "freporte", -290, -141, -80f, 0, DeityId.Innoruuk);
+            Move(RaceId.Human, ClassId.Warrior, "qeynos", -544, 58, 31.75f, 0, DeityId.Bertoxxulous, DeityId.Karana, DeityId.RodcetNife);
+            Move(RaceId.Human, ClassId.Wizard, "freporte", -290, -141, -80f, 0, DeityId.Innoruuk);
+            Move(RaceId.Human, ClassId.Wizard, "qeynos", -433, -22, -24.25f, 0, DeityId.Bertoxxulous);
+            Move(RaceId.Human, ClassId.Wizard, "qeynos", -587, 351, 3.75f, 0, DeityId.Karana, DeityId.RodcetNife);
+        return map;
+    }
 
     private static Dictionary<(RaceId, ClassId), StartLocationDef> BuildStarts()
     {
@@ -215,6 +271,7 @@ public static class StartLocationResolver
         "freportw" => ("West Freeport", "Freeport"),
         "freportn" => ("North Freeport", "Freeport"),
         "freporte" => ("East Freeport", "Freeport"),
+        "qeynos" => ("South Qeynos", "Qeynos"),
         "qeynos2" => ("North Qeynos", "Qeynos"),
         "qrg" => ("Surefall Glade", "Surefall Glade"),
         "halas" => ("Halas", "Halas"),

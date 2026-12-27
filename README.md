@@ -1,6 +1,6 @@
 # EverQuest — Godot Port (Classic Gameplay Slice)
 
-**Looking for work to pick up?** See the [to-do list](TODO.md) for known gaps and the working rules for AI assistants.
+**Looking for work to pick up?** See the [to-do list](TODO.md) for known gaps and the working rules for AI assistants. The [roadmap](docs/roadmap.md) compares the whole game with EverQuest and proposes an order of work.
 
 Type **/** to browse commands. Use **↑/↓** to highlight and **Tab** or a click to complete. Type **/macros** to create a sequence and drag its saved name onto a hotbar. See [macro examples and controls](docs/reference/chat-and-reports.md#macros).
 

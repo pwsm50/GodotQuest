@@ -43,7 +43,7 @@ public partial class GameplaySession
         if (Sheet.CarriedId is not { } carried || !npc.IsAlive) return false;
         DialogOptionDef? trade = SkyPlatforms.Tokens.Where(t => ItemId(t) == carried).Select(t => Content.TradeFor(npc, t)).FirstOrDefault(t => t != null);
         if (trade == null) return HandCarried(npc, carried);
-        SelectTarget(npc, announce: false);
+        SelectTarget(npc);
         if (!InTalkRange(npc)) ShowMessage($"Move closer to {npc.Name} first.");
         else if (_combatMobs.TryGetValue(npc.Def.Id, out var mob) && mob.Aggroed) ShowMessage($"{npc.Name} is fighting.");
         else if (!Content.Trade(npc, trade)) ShowMessage($"You already have {ItemDatabase.Get(ItemId(trade.Gives))!.Name}.");

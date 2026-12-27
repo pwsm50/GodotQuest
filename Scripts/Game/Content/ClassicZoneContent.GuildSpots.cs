@@ -97,6 +97,7 @@ public static partial class ClassicZoneContentDatabase
             string id = $"npc_{spot.Zone}_{spot.Class.ToLowerInvariant()}";
             var master = zone.FindNpc(id + "_gm") ?? throw new InvalidOperationException(id);
             Stand(master, spot.Master);
+            master.Name = spot.Master.Name;
             if (spot.Seller != null)
             {
                 var seller = zone.FindNpc(id + "_scrolls") ?? throw new InvalidOperationException(id);

@@ -1,4 +1,5 @@
 using CampCheck.Game;
+using CampCheck.Game.Characters;
 using CampCheck.Game.Content;
 using CampCheck.Game.Items;
 using CampCheck.Game.Quests;
@@ -181,12 +182,64 @@ internal static class QuestChecks
         hastenEngine.Trade(hasten, [12268, 7100], 325000);
         Check(rathe.Pack.SequenceEqual([2300]) && rathe.Copper == 0, $"the boots: {string.Join(",", rathe.Pack)} and {rathe.Copper} copper");
 
+        // Everyone's note is for someone in or beside the city where they begin.
+        var beside = new HashSet<(string, string)> { ("qeynos", "qcat"), ("freportn", "freportw") };
+        foreach (var race in Enum.GetValues<RaceId>())
+            foreach (var cls in CharacterCreationRules.GetAvailableClasses(race))
+                foreach (var deity in CharacterCreationRules.GetAvailableDeities(race, cls))
+                    foreach (bool old in new[] { false, true })
+                    {
+                        var draft = new CharacterDraft { Race = race, Class = cls, Deity = deity, DeityHome = !old };
+                        string home = StartLocationResolver.Get(draft).ZoneCode;
+                        var note = GameplaySession.NoteFor(draft);
+                        Check(note != null && (note.At == home || beside.Contains((home, note.At))), $"{race} {cls} of {deity}{(old ? ", made earlier," : "")} begins in {home} with a note for {note?.To} in {note?.At}");
+                    }
+
         // Marks: any scope, and an end.
         var memory = new QuestMemory();
         memory.Set("a", "1", 5, 7, 0);
         memory.Set("b", "2", 0, 0, 100);
         Check(memory.For(5, 7, 50).Count() == 2 && memory.For(6, 7, 50).Single().Name == "b" && !memory.For(6, 7, 101).Any(), "marks");
         return errors;
+    }
+
+    /// <summary>Every race, class and deity whose note is for someone here: the note, the greeting, the response, the welcome.</summary>
+    private static (int Notes, int Folk) StartingNotes(GameplaySession game, WorldSession world, Action<bool, string> check)
+    {
+        var seen = new HashSet<int>();
+        int folk = 0;
+        var before = game.QuestRecord;
+        var own = world.Draft!.Clone();
+        foreach (var race in Enum.GetValues<RaceId>())
+            foreach (var cls in CharacterCreationRules.GetAvailableClasses(race))
+                foreach (var deity in CharacterCreationRules.GetAvailableDeities(race, cls))
+                {
+                    var draft = new CharacterDraft { Race = race, Class = cls, Deity = deity, DeityHome = true };
+                    if (GameplaySession.NoteFor(draft) is not { } note || note.At != world.ZoneCode) continue;
+                    folk++;
+                    seen.Add(note.Item);
+                    string who = $"{race} {cls} of {deity}, {QuestRecord.NameOf(note.Item)} {note.Item} for {note.To}";
+                    game.BecomeForTest(draft);
+                    game.GiveStartingNote();
+                    var journal = game.QuestRecord.Notes[^1];
+                    var master = game.Content.Npcs.FirstOrDefault(n => n.IsAlive && GameplaySession.IsCalled(n.Name, note.To));
+                    if (master == null) { check(false, $"{who}: nobody of that name"); continue; }
+                    game.CalmForTest();
+                    check((int)game.Factions.Con(master) < (int)FactionCon.Threatening, $"{who}: {game.Factions.Con(master)}");
+                    world.Player!.TeleportTo(new Vector3(master.WorldX + 1f, master.WorldY + .1f, master.WorldZ));
+                    game.Content.EndDialog();
+                    game.SelectTarget(master);
+                    game.TryTalkForTest();
+                    int give = game.Content.DialogOptions.ToList().FindIndex(o => o.Text == $"Give {QuestRecord.NameOf(note.Item)}.");
+                    if (give < 0) { check(false, who + ": not among the responses"); continue; }
+                    int pack = game.Character.Inventory.AllIds().Count();
+                    game.Content.ChooseDialogOption(give);
+                    check(journal.Done && !game.Character.Inventory.Take(DroppedItems.IdOf(note.Item)), who + ": not taken");
+                    check(game.Character.Inventory.AllIds().Count() >= pack, who + ": no gift");
+                }
+        game.BecomeForTest(own);
+        game.RestoreQuests(before);
+        return (seen.Count, folk);
     }
 
     /// <summary>The game itself: talk, trades, the journal, spawns, things on the ground and a save.</summary>
@@ -201,12 +254,14 @@ internal static class QuestChecks
         int asked = 0, answered = 0, traded = 0, topics = 0;
         void Near(SpawnedNpc npc) => world.Player!.TeleportTo(new Vector3(npc.WorldX + 1f, npc.WorldY + .1f, npc.WorldZ));
 
+        var (notes, folk) = StartingNotes(game, world, Check);
+
         foreach (var npc in game.Content.Npcs.Where(n => n.IsAlive).ToList())
         {
             if (!npc.IsAlive || !engine.Handles(npc, "say") || npc.Def.IsRaidBoss) continue;
             asked++;
             Near(npc);
-            game.SelectTarget(npc, announce: false);
+            game.SelectTarget(npc);
             if (!game.Converse(npc, "Hail, " + npc.Name)) continue;
             answered++;
             if (!npc.IsAlive || !game.Content.InDialog) continue;
@@ -217,27 +272,49 @@ internal static class QuestChecks
             game.TickForTest(.2f, 2);
         }
 
-        foreach (var npc in game.Content.Npcs.Where(n => n.IsAlive).ToList())
+        // Every trade, the way a player makes it: greet, and pick the response that hands the things over.
+        int gone = 0, bare = 0;
+        var met = new HashSet<int>();
+        void TradeWith(SpawnedNpc npc)
         {
-            if (!npc.IsAlive || !engine.Handles(npc, "trade") || npc.Def.IsRaidBoss) continue;
+            if (!npc.IsAlive || !engine.Handles(npc, "trade") || npc.Def.IsRaidBoss) return;
+            met.Add(game.TypeForTest(npc));
             Near(npc);
-            var offers = game.ExchangesForTest(npc).Where(e => e.Rewards && !e.AnyOf).ToList();
-            foreach (var offer in offers)
+            foreach (var offer in game.ExchangesForTest(npc))
             {
-                if (!npc.IsAlive) break;
+                game.TrustForTest(npc);
+                if (!npc.IsAlive) { gone++; continue; }
+                string what = $"{npc.Name}: {QuestRecord.List(offer)}";
                 // Rewards that a script rolls itself differ from the rehearsal, so some may still lie in the pack.
                 foreach (int item in offer.Wants) while (game.Character.Inventory.Take(DroppedItems.IdOf(item))) { }
-                foreach (int item in offer.Wants) game.Character.Inventory.Grant(DroppedItems.IdOf(item));
+                foreach (int item in offer.AnyOf ? Enumerable.Repeat(offer.Wants[0], offer.Pieces) : offer.Wants) game.Character.Inventory.Grant(DroppedItems.IdOf(item));
                 game.Combat.AddCoins(offer.Copper);
                 int coins = game.Combat.CoinsCopper;
-                Check(game.HandForTest(npc, offer), $"{npc.Name} did not take {QuestRecord.List(offer)}");
+                game.Content.EndDialog();
+                game.SelectTarget(npc);
+                game.TryTalkForTest();
+                int give = game.Content.DialogOptions.ToList().FindIndex(o => o.Text == $"Give {QuestRecord.List(offer)}.");
+                if (give < 0) { errors.Add($"{what} is not among the responses{(npc.IsAlive ? "" : ", gone after the greeting")}"); continue; }
+                game.Content.ChooseDialogOption(give);
+                Check(game.QuestRecord.Find(QuestRecord.IdOf(game.TypeForTest(npc), npc.Def.HomeZone ?? world.ZoneCode, offer)) is { Done: true }, $"{what} is not complete");
                 foreach (int item in offer.Wants.Distinct().Where(i => !offer.Gives.Any(g => g.Contains(i))))
-                    while (game.Character.Inventory.Take(DroppedItems.IdOf(item))) errors.Add($"{npc.Name} left {QuestRecord.NameOf(item)} behind");
-                Check(game.Combat.CoinsCopper >= coins - offer.Copper, $"{npc.Name} took too much money");
+                    while (game.Character.Inventory.Take(DroppedItems.IdOf(item))) errors.Add($"{what}: {QuestRecord.NameOf(item)} came back");
+                Check(game.Combat.CoinsCopper >= coins - offer.Copper, $"{what} took too much money");
                 foreach (var g in offer.Gives) foreach (int item in g) while (game.Character.Inventory.Take(DroppedItems.IdOf(item))) { }
                 traded++;
+                if (!offer.Rewards) bare++;
             }
             game.TickForTest(.2f, 2);
+        }
+        foreach (var npc in game.Content.Npcs.Where(n => n.IsAlive).ToList()) TradeWith(npc);
+        // Those who only come now and then, or when a script calls them.
+        int called = 0;
+        foreach (var type in game.Content.Zone.Scripted?.Types.Values.Where(t => !met.Contains(t.Id)).ToList() ?? [])
+        {
+            if (QuestScripts.Find(world.ZoneCode, type.Id, type.Name) == null || engine.World.Spawn(type.Id, 0, engine.World.PlayerPlace) is not { } guest) continue;
+            called++;
+            TradeWith(guest);
+            if (guest.IsAlive) engine.World.Remove(guest, false);
         }
         Check(game.QuestRecord.Notes.Count > 0 || traded == 0, "nothing in the journal");
         game.Journal.Open();
@@ -251,6 +328,7 @@ internal static class QuestChecks
         if (game.GroundForTest.FirstOrDefault() is { } thing)
         {
             world.Player!.TeleportTo(game.PlaceForTest(thing));
+            foreach (string id in game.Character.Inventory.AllIds().ToList()) game.Character.Inventory.Take(id);
             int before = game.Character.Inventory.AllIds().Count();
             Check(game.PickUp(thing) && game.Character.Inventory.AllIds().Count() == before + 1 && game.GroundForTest.Count == ground - 1, "picking up " + thing.Item);
         }
@@ -270,7 +348,7 @@ internal static class QuestChecks
         var clock = System.Diagnostics.Stopwatch.StartNew();
         int count = game.Content.Npcs.Count;
         game.TickForTest(120f, 1200);
-        GD.Print($"QUESTS {world.ZoneCode}: {asked} with talk, {answered} answered a hail, {topics} follow-ups, {traded} trades, {ground} things on the ground, "
+        GD.Print($"QUESTS {world.ZoneCode}: {asked} with talk, {answered} answered a hail, {topics} follow-ups, {traded} trades ({bare} without a reward, {gone} not tried, the creature had left), {called} called for it, {notes} starting notes for {folk} kinds of character, {ground} things on the ground, "
             + $"{game.QuestRecord.Notes.Count} notes, {count} then {game.Content.Npcs.Count} creatures, two minutes took {clock.Elapsed.TotalSeconds:0.0} s");
         return Report(world.ZoneCode, errors) == 0;
     }
