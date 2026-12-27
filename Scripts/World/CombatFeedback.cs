@@ -125,7 +125,7 @@ public partial class CombatFeedback : Node3D
     private Vector3 Foot(CombatMob? mob) => mob == null ? _world.Player!.GlobalPosition : new(mob.X,mob.Y,mob.Z);
     public void Float(CombatMob? mob, string kind, int amount)
     {
-        if (_numbers.Count >= 32) return;
+        if (_numbers.Count >= 32 || mob!=null && !_game.Combat.ShowsText(mob)) return;
         var color = kind switch
         {
             "Miss" or "Resist" or "Absorbed" => new Color("e4e2ef"), "DoT" => new Color("e699ff"),

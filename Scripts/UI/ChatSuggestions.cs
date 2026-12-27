@@ -6,7 +6,7 @@ namespace CampCheck.UI;
 internal partial class ChatUI
 {
     private static readonly string[] Commands = (
-        "help ? loot lootrules macros macro stopmacro moblog logmob moblogclear clearmoblog logs log " +
+        "help ? kill bot invite kick leave groupcreate raidcreate raidinvite raidkick groupleader raiddisband raidloot raid rs loot lootrules macros macro stopmacro moblog logmob moblogclear clearmoblog logs log " +
         "say s em me emote sh shout ooc auc auction g gsay group gu guildsay t tell hail h " +
         "newchat renamechat clear tar target con consider assist ass attack autoattack cast doability melody stopsong " +
         "sit stand duck book inventory map journal loc location who w time random ran roll camp " +
@@ -53,6 +53,8 @@ internal partial class ChatUI
         "/macro"=>"name · run saved macro",
         "/macros"=>"open editor",
         "/stopmacro"=>"cancel sequence",
+        "/kill"=>"debug · defeat targeted mob",
+        "/bot"=>"[count] · list · clear",
         "/moblog" or "/logmob"=>"[note] · report target",
         "/moblogclear" or "/clearmoblog"=>"archive reports",
         "/cast" or "/doability"=>"name or slot",

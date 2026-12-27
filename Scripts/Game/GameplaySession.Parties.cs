@@ -1,0 +1,99 @@
+using CampCheck.Game.Characters;
+using CampCheck.Game.Content;
+using CampCheck.UI;
+using Godot;
+
+namespace CampCheck;
+
+public partial class GameplaySession
+{
+    internal PartyRoster Parties {get;private set;}=null!;
+    private CharacterState? _botAttacker;
+    private PartyWindows _partyUi=null!;
+
+    internal static bool InChatRange(ChatKind channel,float meters)=>meters<=(channel==ChatKind.Say?30f:20f);
+    private void Nearby(SpawnedNpc source,ChatKind channel,string message)
+    {
+        var here=_world.Player?.GlobalPosition??new Vector3(Combat.PlayerX,Combat.PlayerY,Combat.PlayerZ);
+        if(InChatRange(channel,At(source).DistanceTo(here))) Say(channel,message);
+    }
+
+    private void InitializeParties()
+    {
+        Parties=new PartyRoster(Character);
+        Loot.Roster=Parties;
+        Loot.Wallet=c=>_bots.FirstOrDefault(b=>b.State==c)?.Engine;
+        Parties.Notice+=s=>Say(ChatKind.System,s);
+        _partyUi=new PartyWindows(Parties,_world.AssetsRoot,member=>{
+            if(member==Character) SelectTarget(null,self:true);
+            else if(_bots.FirstOrDefault(b=>b.State==member) is {} bot) SelectTarget(bot.Actor);
+        });
+        AddChild(_partyUi);
+        Parties.Changed+=()=>{
+            if(Parties.RaidLeader==null) Loot.EndRaid();
+            if(LootPanel is {Visible:true}) LootPanel.RefreshList();
+        };
+        if(_world.Hud.TargetPanel is PlayerFrame frame)
+            frame.Actions=()=>ActionsFor(_bots.FirstOrDefault(b=>b.Actor==Target)?.State);
+        Escape.VisibilityChanged+=()=>_partyUi.Visible=!Escape.Visible;
+    }
+
+    private List<(string,Action)> ActionsFor(CharacterState? member)
+    {
+        List<(string,Action)> rows=[];
+        if(member==null) return rows;
+        if(Parties.Of(member)==null && (Parties.Own==null || Parties.Own.Leader==Character) &&
+            (Parties.InRaid(member)==Parties.InRaid(Character) || Parties.RaidLeader==Character))
+            rows.Add(("Invite to group",()=>Parties.Invite(Character,member)));
+        if(!Parties.InRaid(member) && (Parties.RaidLeader==null || Parties.RaidLeader==Character))
+            rows.Add(("Invite to raid",()=>Parties.RaidInvite(Character,member)));
+        rows.AddRange(_partyUi.MemberActions(member));
+        return rows;
+    }
+
+    private CharacterState? Member(string name)
+    {
+        if(name.Length==0) return _bots.FirstOrDefault(b=>b.Actor==Target)?.State;
+        if(name.Equals("self",StringComparison.OrdinalIgnoreCase)) return Character;
+        return _bots.FirstOrDefault(b=>b.State.Name.Equals(name,StringComparison.OrdinalIgnoreCase) ||
+            b.Actor.Name.Equals(name,StringComparison.OrdinalIgnoreCase))?.State;
+    }
+
+    private void FormBotGroup(string arg)
+    {
+        var names=arg.Split([' ',','],StringSplitOptions.RemoveEmptyEntries);
+        var members=names.Select(Member).OfType<CharacterState>().Distinct().ToArray();
+        if(members.Length!=names.Length || members.Length is <1 or >6 ||
+            members.Any(c=>c==Character || Parties.Of(c)!=null || Parties.InRaid(c)))
+        { Say(ChatKind.System,"Use /bot group Kessa Orlen with up to six different ungrouped bots."); return; }
+        Parties.CreateGroup(members[0]);
+        foreach(var m in members.Skip(1)) Parties.Invite(members[0],m);
+    }
+
+    private void PartyCommand(string cmd,string arg)
+    {
+        switch(cmd)
+        {
+            case "/groupcreate": Parties.CreateGroup(Character); return;
+            case "/raidcreate": Parties.CreateRaid(Character); return;
+            case "/raiddisband": Parties.DisbandRaid(Character); return;
+            case "/leave": Parties.Remove(Character); return;
+            case "/raidloot":
+                var fields=arg.Split(' ',StringSplitOptions.RemoveEmptyEntries);
+                if(fields.Length>0 && Enum.TryParse<RaidLoot>(fields[0],true,out var mode) && Enum.IsDefined(mode)
+                    && fields.Length<=2 && (fields.Length==1 || int.TryParse(fields[1],out _)))
+                    Parties.SetLoot(Character,mode,fields.Length==1?100:int.Parse(fields[1]));
+                else Say(ChatKind.System,"/raidloot free | leader | roundrobin | random | roll 100");
+                return;
+        }
+        if(Member(arg) is not {} m) { Say(ChatKind.System,"Target a bot or specify its name. Use /bot list to see names."); return; }
+        switch(cmd)
+        {
+            case "/invite": Parties.Invite(Character,m); break;
+            case "/kick": Parties.Kick(Character,m); break;
+            case "/raidinvite": Parties.RaidInvite(Character,m); break;
+            case "/raidkick": Parties.RaidKick(Character,m); break;
+            case "/groupleader": Parties.Promote(Character,m); break;
+        }
+    }
+}

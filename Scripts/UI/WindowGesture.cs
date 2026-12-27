@@ -138,7 +138,7 @@ internal partial class WindowGesture : Node
             _direction = Edges(click.Position);
             if (_direction == Vector2.Zero && EmptySlot?.Invoke(hit) != true)
                 for (Node? n = hit; n != _panel; n = n.GetParent())
-                    if (n is BaseButton or LineEdit or TextEdit or Godot.Range or SpinBox or SubViewportContainer or ItemList or Tree)
+                    if (n is PlayerFrame or BaseButton or LineEdit or TextEdit or Godot.Range or SpinBox or SubViewportContainer or ItemList or Tree)
                         return;
             viewport.GuiReleaseFocus();
             _held = true;

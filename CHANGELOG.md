@@ -2,13 +2,13 @@
 
 ## Unreleased — Every launch zone has its population
 
-72 launch zones now hold their researched creatures: 10,798 spawn points with their own timers, chances, hours, routes and factions. Rare creatures share pools with their placeholders, Quillmane included. Night and day change who is out. Deaths can bring something else, which builds the Plane of Sky boss chain. Creatures attack on sight by the character's race, class and deity.
+72 launch zones now hold their researched creatures: 10,924 spawn points with their own timers, chances, hours, routes and factions. Rare creatures share pools with their placeholders, Quillmane included. Night and day change who is out. Deaths can bring something else, which builds the Plane of Sky boss chain. Creatures attack on sight by the character's race, class and deity.
 
-Weights, timers and routes are a reconstruction from a later emulator database, because no 1999 values were found. 419 creatures use levels and hit points seen in game around January 2000 instead. `/time` shows Norrath's time. Older saves start these zones fresh and keep the character. See [zone populations](docs/reference/zone-populations.md).
+Weights, timers and routes are a reconstruction from a later emulator database, because no 1999 values were found. 422 creatures use levels and hit points seen in game around January 2000 instead. `/time` shows Norrath's time. The state is March 2000, with the rebuilt Splitpaw. Older saves start these zones fresh and keep the character. See [zone populations](docs/reference/zone-populations.md).
 
-## Unreleased — Loot of March 2000
+## Unreleased — Loot of March 2000 and every removed drop
 
-Loot now matches March 2000, like the raid bosses and mob spells. The quest pieces from around the opening of the Temple of Solusek Ro drop, along with Ravenscale armor, the Mask of Deception and the loot of the rebuilt Splitpaw. Items that had been taken out by then no longer drop, such as the Manastone, Guise of the Deceiver, Rubicite armor and Drelzna's Journeyman's Boots. Characters who have them keep them. See [the era](docs/reference/loot-tables.md#era).
+Loot now matches March 2000, like the raid bosses and mob spells. The quest pieces from around the opening of the Temple of Solusek Ro drop, along with Ravenscale armor, the Mask of Deception and the loot of the rebuilt Splitpaw. The 28 items that had been taken out by then drop as well, such as the Manastone, Guise of the Deceiver, Rubicite armor, Box of Abu-Kar and Drelzna's Journeyman's Boots. Where an old and a new item had the same place, each gets half the chance. See [the era](docs/reference/loot-tables.md#era).
 
 ## Unreleased — Launch drops and magic weapons
 

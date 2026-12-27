@@ -7,11 +7,13 @@ const [,,source,compare]=process.argv;
 if(!source) throw Error('usage: node tools/import-loot.cjs <takp.sql> [quarm.sql]');
 
 // The state of the world these tables describe: March 2000, before the first expansion, with the planes open.
-// Adding 'Classic_OldWorldDrops' gives the launch drops, from before 1999-10-13.
+// Paul also wants every item that had been removed by then, so what only the earlier states dropped is added below.
 const EXPANSION=0, FLAGS=new Set(['OldPlane_Hate_Sky','OldPlane_Fear','May1999','GoingPostal']);
-const LAUNCH='Classic_OldWorldDrops';
+// Earlier states: before 1999-10-13, and the planes as they first opened.
+const EARLIER=[new Set(['Classic_OldWorldDrops','OldPlane_Hate_Sky','OldPlane_Fear','May1999','GoingPostal']),new Set(['Classic_OldWorldDrops','OldPlane_Fear','May1999','GoingPostal'])];
 const active=(x,flags=FLAGS)=>!!x && !(x.min_expansion>-1 && EXPANSION<x.min_expansion) && !(x.max_expansion>-1 && EXPANSION>x.max_expansion)
   && split(x.content_flags).every(f=>flags.has(f)) && !split(x.content_flags_disabled).some(f=>flags.has(f));
+const anyState=x=>[FLAGS,...EARLIER].some(flags=>active(x,flags));
 function split(s){return (s||'').split(',').filter(Boolean)}
 
 function readDump(file){
@@ -57,7 +59,7 @@ const laterOnly=new Set;
 for(const short of fs.readdirSync(zonesDir).sort()){
   const z=JSON.parse(fs.readFileSync(path.join(zonesDir,short,'takp.json'))),seen=new Map,open=new Map;
   // Creatures of the launch state keep their tables too, so that a zone can still use its first version, as with the old Splitpaw.
-  const here=e=>!e||[FLAGS,new Set([LAUNCH,'May1999','GoingPostal'])].some(flags=>
+  const here=e=>!e||[FLAGS,new Set(['Classic_OldWorldDrops','May1999','GoingPostal'])].some(flags=>
     active({min_expansion:e.minExpansion,max_expansion:e.maxExpansion,content_flags:e.requiresFlag,content_flags_disabled:e.disabledByFlag},flags));
   for(const p of z.points) open.set(p.group,open.get(p.group)||here(p.era));
   for(const g of z.groups) for(const e of g.entries)
@@ -68,15 +70,15 @@ for(const short of fs.readdirSync(zonesDir).sort()){
   zones.push({short,name:z.zone.name,id:z.zone.id,types:[...types].filter(id=>db.npcs.has(id)).sort((a,b)=>a-b)});
 }
 
-// Only for the launch state: drops that the database no longer has, from an October 1999 Lower Guk list (docs/reference/loot-tables.md).
+// Removed drops that the database no longer has, from an October 1999 Lower Guk list (docs/reference/loot-tables.md).
 // It calls one item of each named creature common and one rare, which the database stores as 75 and 25.
-const LAUNCH_DROPS={
-  22513:{npc:171,entries:[['Guise of the Deceiver',2469,75],['Serrated Bone Dirk',7502,25]]}, // ghoul assassin; the mask became Mask of Deception
+const LOST_DROPS={
+  22513:{npc:171,entries:[['Guise of the Deceiver',2469,37.5],['Mask of Deception',2472,37.5],['Serrated Bone Dirk',7502,25]]}, // ghoul assassin; the mask replaced the guise, so they share its 75
   106004:{npc:135,entries:[['Bag of Sewn Evil-Eye',17354,75],['Manastone',13401,25]]}, // evil eye
 };
-if(FLAGS.has(LAUNCH)) for(const [drop,{npc,entries}] of Object.entries(LAUNCH_DROPS)){
+for(const [drop,{npc,entries}] of Object.entries(LOST_DROPS)){
   const rows=db.dropEntries.get(+drop);
-  if(!rows||!(db.tableEntries.get(db.npcs.get(66000+npc)?.loottable_id)??[]).some(e=>e.lootdrop_id===+drop)) throw Error(`drop list ${drop} moved, check LAUNCH_DROPS`);
+  if(!rows||!(db.tableEntries.get(db.npcs.get(66000+npc)?.loottable_id)??[]).some(e=>e.lootdrop_id===+drop)) throw Error(`drop list ${drop} moved, check LOST_DROPS`);
   db.dropEntries.set(+drop,entries.map(([name,id,chance])=>{
     if(db.items.get(id)?.Name.replace(/`/g,"'").toLowerCase()!==name.toLowerCase()) throw Error(`item ${id} is not ${name}`);
     return {...rows[0],item_id:id,chance};
@@ -89,17 +91,54 @@ const num=x=>+(+x).toFixed(4);
 const tables={},drops={},used=new Set,rejected=new Set;
 // No classic item had a required level, so these are ungated drops from later revamps.
 const later=id=>db.items.get(id).reqlevel>0&&!!rejected.add(db.items.get(id).Name);
+const usable=(x,flags)=>active(x,flags)&&x.chance>0&&db.items.has(x.item_id)&&!later(x.item_id);
+const listed=(id,flags)=>active(db.drops.get(id),flags)?(db.dropEntries.get(id)??[]).filter(x=>usable(x,flags)):[];
+
+// The items that creatures dropped earlier and that nothing drops in March 2000.
+const removed=new Set;
+{
+  const creatures=zones.flatMap(z=>z.types).filter(id=>!laterOnly.has(id)).map(id=>db.npcs.get(id).loottable_id);
+  const itemsOf=flags=>new Set([...new Set(creatures),...db.globals.filter(g=>g.enabled&&active(g,flags)).map(g=>g.loottable_id)]
+    .filter(id=>active(db.tables.get(id),flags)).flatMap(id=>db.tableEntries.get(id)??[]).filter(e=>e.probability&&e.multiplier).flatMap(e=>listed(e.lootdrop_id,flags)).map(x=>x.item_id));
+  const now=itemsOf(FLAGS);
+  for(const flags of EARLIER) for(const id of itemsOf(flags)) if(!now.has(id)) removed.add(id);
+}
+/** The lists of a table in March 2000, with the removed items back in them. */
+function tableLists(id){
+  const rows=db.tableEntries.get(id)??[],lists=new Map;
+  if(active(db.tables.get(id))) for(const e of rows) if(e.probability&&e.multiplier){ const l=listed(e.lootdrop_id,FLAGS); if(l.length) lists.set(e,l); }
+  for(const e of rows){
+    if(!e.probability||!e.multiplier) continue;
+    const old=EARLIER.map(flags=>listed(e.lootdrop_id,flags)).find(l=>l.some(x=>removed.has(x.item_id)));
+    if(!old) continue;
+    const back=old.filter(x=>removed.has(x.item_id)),current=lists.get(e);
+    if(current){
+      // Same list: a removed item shares the chance of the item that took its place, or takes its own place back.
+      const gone=current.filter(x=>!old.some(o=>o.item_id===x.item_id)),half=gone.length===back.length&&gone.every((x,i)=>x.chance===back[i].chance);
+      if(gone.length&&!half) throw Error(`drop list ${e.lootdrop_id}: cannot split the chance`);
+      lists.set(e,[...current.map(x=>gone.includes(x)?{...x,chance:x.chance/2}:x),...back.map(x=>half?{...x,chance:x.chance/2}:x)]);
+      continue;
+    }
+    // A list of its own. Where a newer version of it exists, the two become one, so that nothing drops twice.
+    const newer=[...lists].find(([,l])=>l.some(x=>old.some(o=>o.item_id===x.item_id)));
+    if(!newer) lists.set(e,back);
+    else if(newer[1].every(x=>old.some(o=>o.item_id===x.item_id))){ lists.delete(newer[0]); lists.set(e,old); }
+    else lists.set(newer[0],[...newer[1],...back]);
+  }
+  return lists;
+}
 function addTable(id,minLevel){
   const t=db.tables.get(id);
-  if(!t||!active(t)) return 0;
+  if(!t||!anyState(t)) return 0;
   if(tables[id]) return id;
+  const lists=tableLists(id);
+  if(!active(t)&&!lists.size) return 0;
   const groups=[];
-  for(const e of db.tableEntries.get(id)??[]){
-    if(!active(db.drops.get(e.lootdrop_id))||!e.probability||!e.multiplier) continue;
-    const entries=(db.dropEntries.get(e.lootdrop_id)??[]).filter(x=>active(x)&&x.chance>0&&db.items.has(x.item_id)&&!later(x.item_id));
-    if(!entries.length) continue;
-    drops[e.lootdrop_id]??=entries.map(x=>{ used.add(x.item_id); const item=db.items.get(x.item_id);
+  for(const [e,entries] of lists){
+    const rows=entries.map(x=>{ used.add(x.item_id); const item=db.items.get(x.item_id);
       return [x.item_id,num(x.chance),item.stackable?Math.max(1,x.item_charges):1,Math.max(1,x.multiplier)]; });
+    if(drops[e.lootdrop_id]&&JSON.stringify(drops[e.lootdrop_id])!==JSON.stringify(rows)) throw Error(`drop list ${e.lootdrop_id} differs between tables`);
+    drops[e.lootdrop_id]=rows;
     groups.push([e.lootdrop_id,e.multiplier,e.probability,e.droplimit,e.mindrop,e.multiplier_min]);
   }
   const [low,high]=[Math.min(t.mincash,t.maxcash),Math.max(t.mincash,t.maxcash)];
@@ -113,7 +152,7 @@ for(const z of zones){
     if(laterOnly.has(id)) continue;
     const n=db.npcs.get(id),extra=[];
     for(const g of db.globals){
-      if(!g.enabled||!active(g)||g.zone!=null&&!String(g.zone).split('|').includes(String(z.id))) continue;
+      if(!g.enabled||!anyState(g)||!active(g)&&tableLists(g.loottable_id).size===0||g.zone!=null&&!String(g.zone).split('|').includes(String(z.id))) continue;
       if(g.race!=null&&!String(g.race).split('|').includes(String(n.race))||Math.max(n.level,n.maxlevel)<g.min_level) continue;
       const t=addTable(g.loottable_id,g.min_level); if(t) extra.push(t);
     }
@@ -128,14 +167,6 @@ const RACES='Human Barbarian Erudite,Wood Elf,High Elf,Dark Elf,Half Elf,Dwarf,T
 const STATS={ac:'AC',hp:'HP',mana:'MANA',astr:'STR',asta:'STA',aagi:'AGI',adex:'DEX',awis:'WIS',aint:'INT',acha:'CHA',
   mr:'SV_MAGIC',fr:'SV_FIRE',cr:'SV_COLD',dr:'SV_DISEASE',pr:'SV_POISON'};
 const slug=s=>s.toLowerCase().replace(/[`']/g,'').replace(/[^a-z0-9]+/g,'_').replace(/^_|_$/g,'');
-// Items that only dropped at launch stay in the game, for saved characters and the hand-written gear.
-if(!FLAGS.has(LAUNCH)){
-  for(const {entries} of Object.values(LAUNCH_DROPS)) for(const e of entries) used.add(e[1]);
-  const lists=new Set(Object.keys(npcs).flatMap(id=>db.tableEntries.get(db.npcs.get(+id).loottable_id)??[]).concat(db.globals.flatMap(g=>db.tableEntries.get(g.loottable_id)??[])).map(e=>e.lootdrop_id));
-  FLAGS.add(LAUNCH);
-  for(const id of lists) if(active(db.drops.get(id))) for(const e of db.dropEntries.get(id)??[]) if(active(e)&&e.chance>0&&db.items.has(e.item_id)&&!later(e.item_id)) used.add(e.item_id);
-  FLAGS.delete(LAUNCH);
-}
 const names=new Map; for(const id of used){const k=slug(db.items.get(id).Name);names.set(k,(names.get(k)??0)+1)}
 const spell=id=>id>0?db.spells.get(id)?.name:undefined;
 const items=[...used].sort((a,b)=>a-b).map(id=>{
@@ -219,4 +250,5 @@ if(compare){
   cross=`\n## Compared with Project Quarm\n\nQuarm descends from the same data, so this shows edits, not independent proof. Of ${both} creatures with a table in both, ${same} have the same item list. Of ${rates} shared drops, ${rate} have a stored chance within 10%. Quarm holds these back until later than classic:\n\n${[...gated].map(([i,n])=>`- ${itemName.get(i)??i}: ${[...new Set(n)].slice(0,6).join(', ')}`).join('\n')}\n`;
 }
 fs.writeFileSync(path.join(docs,'README.md'),`# Loot by zone\n\nGenerated by \`tools/import-loot.cjs\` from \`${path.basename(source)}\`. [How the tables work and where they come from](../../reference/loot-tables.md).\n\n| Zone | Creature types | With loot or coin | With neither |\n| --- | --- | --- | --- |\n${summary.join('\n')}\n\n## Left out\n\nThese drops carry a required level, which no classic item had. The database does not mark them as later: ${[...rejected].sort().join(', ')}.\n${cross}`);
+console.log('removed drops that are back:',[...removed].map(id=>db.items.get(id).Name).sort().join(', '));
 console.log({npcs:Object.keys(npcs).length,laterOnly:laterOnly.size,tables:Object.keys(tables).length,drops:Object.keys(drops).length,items:items.length,maxIcon:Math.max(...items.map(i=>i.icon)),minIcon:Math.min(...items.map(i=>i.icon))});

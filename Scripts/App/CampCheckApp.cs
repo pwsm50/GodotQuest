@@ -233,10 +233,12 @@ public abstract partial class CampCheckApp : Node3D
                         if (actor.WorldY < 10f && !errors.Contains(actor.Def.Name)) errors.Add(actor.Def.Name);
                 }
                 FaydarkSpawnChecks.Run(game, errors);
-                GD.Print($"GFAY {grounded}/{game.Content.Npcs.Count} supported, {routes} grids, {supported}/{elevated} elevated, {errors.Count} issues");
+                int population=game.Content.Npcs.Count;
+                BotChecks.Run(game,errors); // Adds one temporary opponent after counting the zone.
+                GD.Print($"GFAY {grounded}/{population} supported, {routes} grids, {supported}/{elevated} elevated, {errors.Count} issues");
                 foreach (var error in errors.Take(10)) GD.Print("GFAY " + error);
                 GetTree().Quit(errors.Count == 0 && game.Content.Zone.RoamPaths.Count==244 && routes is 243 or 244 &&
-                    elevated == 104 && game.Content.Npcs.Count == 382 ? 0 : 1);
+                    elevated == 104 && population == 382 ? 0 : 1);
                 return;
             }
             string services = OS.GetEnvironment("CAMP_CHECK_SERVICES");
@@ -336,7 +338,11 @@ public abstract partial class CampCheckApp : Node3D
                         var victim = game.Content.Npcs.First(n=>n.Def.IsAttackable && n != spawned);
                         game.Content.NotifyNpcKilled(victim.Id);
                         var practice = game.Combat.Mobs.Single(m=>m.DefId==spawned.Id);
+                        game.ChatInput("/kill");
+                        if(!practice.IsAlive) errors.Add("Debug kill allowed with debug mode off.");
                         practice.Hp = 7;
+                        practice.Aggroed = practice.AggroPet = true;
+                        practice.Effects.Add(new ActiveEffect { Id="old-dot", HpPerTick=-1, DurationSeconds=12, RemainingSeconds=10 });
                         practice.Effects.Add(new ActiveEffect { Id="probe", RemainingSeconds=9, DurationSeconds=12 });
                         var record = new CharacterSave();
                         record.Capture(_session);
@@ -349,6 +355,12 @@ public abstract partial class CampCheckApp : Node3D
                         record.Write(folder.FullName);
                         record = CharacterSave.Read(folder.FullName).Single();
                         var zone = game.CaptureWorld(record.Id);
+                        var chase=zone.Actors[spawned.Id];
+                        if(!practice.Aggroed || chase.Aggro || chase.AggroPet || chase.ReturnTo==null)
+                            errors.Add("Saving changed live aggro or persisted threat.");
+                        // Simulate a chase that ended far from the break point and a long absence.
+                        chase.X+=30;
+                        if(chase.ReturnTo is {} post) chase.ReturnTo=post with {StartedMs=post.StartedMs-60000};
                         zone.Write(folder.FullName);
                         var originalTimer = victim.RespawnTimer;
                         _session.DisposeWorld();
@@ -365,9 +377,16 @@ public abstract partial class CampCheckApp : Node3D
                         var loadedMob = restored.Combat.Mobs.SingleOrDefault(m=>m.DefId==spawned.Id);
                         if (dead == null || dead.IsAlive || dead.RespawnTimer!=originalTimer ||
                             loadedMob?.Hp!=7 || loadedMob.Effects.SingleOrDefault()?.Id!="probe" ||
-                            restored.Actors.ActorCount!=before+1 || loadedMob.X!=spawned.WorldX)
+                            restored.Actors.ActorCount!=before+1 || Math.Abs(loadedMob.X-spawned.WorldX)>.01f || loadedMob.Aggroed || loadedMob.AggroPet)
                             errors.Add("World round trip lost a death, timer, position, effect or debug spawn.");
-                        restored.Content.NotifyNpcKilled(spawned.Id);
+                        restored.SelectTargetForTest(spawned.Id);
+                        if(loadedMob!=null) loadedMob.DebugUnkillable=true;
+                        long xp=restored.Character.Experience;
+                        restored.Loot.Roll=_=>new(42,[new(){Id="bone_chip"}]);
+                        restored.ChatInput("/kill");
+                        if(loadedMob?.IsAlive!=false || !loadedMob.KillCredited || restored.Character.Experience<=xp ||
+                            !restored.Loot.Pending.Any(c=>c.Copper==42 && c.Drops.Any(d=>d.Id=="bone_chip")))
+                            errors.Add("Debug kill failed to grant normal credit, XP and rolled loot.");
                         if (restored.CaptureWorld(record.Id).Actors.ContainsKey(spawned.Id))
                             errors.Add("A killed debug spawn would return.");
                         File.Delete(Path.Combine(folder.FullName,record.Id+".json"));
