@@ -1,0 +1,194 @@
+# Other · script directory
+
+[Catalog](../README.md) · [Zone directory](../zones.md)
+
+| Actor or script | Zone | Source | Scope |
+|---|---|---|---|
+| [](../zones/chardokb/i-chardokb.md#i00865) | chardokb | I00865 | other |
+| [](../zones/corathus/i-corathus.md#i00991) | corathus | I00991 | empty |
+| [](../zones/drachnidhive/i-drachnidhive.md#i01142) | drachnidhive | I01142 | other |
+| [](../zones/erudsxing/t-erudsxing.md#t00876) | erudsxing | T00876 | other |
+| [](../zones/erudsxing/q-erudsxing.md#q01031) | erudsxing | Q01031 | other |
+| [](../zones/global/i-global.md#i02400) | global | I02400 | empty |
+| [](../zones/global/i-global.md#i02445) | global | I02445 | empty |
+| [](../zones/global/i-global.md#i02446) | global | I02446 | empty |
+| [](../zones/hole/i-hole.md#i03018) | hole | I03018 | other |
+| [](../zones/kael/t-kael.md#t01912) | kael | T01912 | other |
+| [](../zones/kael/q-kael.md#q02115) | kael | Q02115 | other |
+| [](../zones/kithicor/q-kithicor.md#q02465) | kithicor | Q02465 | other |
+| [](../zones/lakeofillomen/i-lakeofillomen.md#i03725) | lakeofillomen | I03725 | quest lead |
+| [](../zones/nadox/i-nadox.md#i03927) | nadox | I03927 | empty |
+| [](../zones/necropolis/t-necropolis.md#t02439) | necropolis | T02439 | dialogue |
+| [](../zones/necropolis/q-necropolis.md#q02670) | necropolis | Q02670 | dialogue |
+| [](../zones/necropolis/i-necropolis.md#i04010) | necropolis | I04010 | dialogue |
+| [](../zones/nightmareb/i-nightmareb.md#i04194) | nightmareb | I04194 | other |
+| [](../zones/pojustice/t-pojustice.md#t02975) | pojustice | T02975 | dialogue |
+| [](../zones/pojustice/t-pojustice.md#t02976) | pojustice | T02976 | dialogue |
+| [](../zones/pojustice/q-pojustice.md#q03213) | pojustice | Q03213 | dialogue |
+| [](../zones/pojustice/q-pojustice.md#q03214) | pojustice | Q03214 | dialogue |
+| [](../zones/postorms/i-postorms.md#i05020) | postorms | I05020 | other |
+| [](../zones/postorms/i-postorms.md#i05047) | postorms | I05047 | empty |
+| [](../zones/potactics/i-potactics.md#i05088) | potactics | I05088 | empty |
+| [](../zones/potimea/t-potimea.md#t03256) | potimea | T03256 | dialogue |
+| [](../zones/potimea/q-potimea.md#q03496) | potimea | Q03496 | dialogue |
+| [](../zones/potimeb/t-potimeb.md#t03258) | potimeb | T03258 | dialogue, quest lead |
+| [](../zones/potimeb/q-potimeb.md#q03498) | potimeb | Q03498 | dialogue, quest lead |
+| [](../zones/potimeb/i-potimeb.md#i05123) | potimeb | I05123 | other |
+| [](../zones/qeynos/t-qeynos.md#t03500) | qeynos | T03500 | other |
+| [](../zones/qeynos/q-qeynos.md#q03746) | qeynos | Q03746 | other |
+| [](../zones/sncrematory/i-sncrematory.md#i06617) | sncrematory | I06617 | dialogue |
+| [](../zones/sncrematory/i-sncrematory.md#i06618) | sncrematory | I06618 | other |
+| [](../zones/snlair/i-snlair.md#i06619) | snlair | I06619 | dialogue |
+| [](../zones/snpool/i-snpool.md#i06628) | snpool | I06628 | dialogue |
+| [](../zones/soldungb/t-soldungb.md#t04570) | soldungb | T04570 | other |
+| [](../zones/soldungc/i-soldungc.md#i06649) | soldungc | I06649 | empty |
+| [](../zones/ssratemple/t-ssratemple.md#t05011) | ssratemple | T05011 | other |
+| [](../zones/ssratemple/q-ssratemple.md#q05260) | ssratemple | Q05260 | other |
+| [](../zones/tenebrous/t-tenebrous.md#t05161) | tenebrous | T05161 | other |
+| [](../zones/tenebrous/q-tenebrous.md#q05412) | tenebrous | Q05412 | other |
+| [](../zones/thurgadina/t-thurgadina.md#t05201) | thurgadina | T05201 | other |
+| [](../zones/thurgadina/q-thurgadina.md#q05487) | thurgadina | Q05487 | other |
+| [](../zones/thurgadinb/t-thurgadinb.md#t05294) | thurgadinb | T05294 | other |
+| [](../zones/thurgadinb/q-thurgadinb.md#q05581) | thurgadinb | Q05581 | other |
+| [](../zones/txevu/i-txevu.md#i07502) | txevu | I07502 | other |
+| [#](../zones/firiona/i-firiona.md#i01857) | firiona | I01857 | other |
+| [#](../zones/timorous/i-timorous.md#i07260) | timorous | I07260 | other |
+| [# 2](../zones/oasis/i-oasis.md#i04264) | oasis | I04264 | other |
+| [# 4](../zones/timorous/i-timorous.md#i07261) | timorous | I07261 | other |
+| [# 5](../zones/northro/i-northro.md#i04225) | northro | I04225 | empty |
+| [# 5](../zones/nro/i-nro.md#i04243) | nro | I04243 | empty |
+| [# 6](../zones/overthere/i-overthere.md#i04346) | overthere | I04346 | other |
+| [1 an erudite spirit](../zones/gunthak/i-gunthak.md#i02673) | gunthak | I02673 | empty |
+| [10183](../zones/freporte/t-freporte.md#t01074) | freporte | T01074 | dialogue |
+| [10183](../zones/freporte/q-freporte.md#q01259) | freporte | Q01259 | dialogue |
+| [108040](../zones/veeshan/i-veeshan.md#i07747) | veeshan | I07747 | empty |
+| [108043](../zones/veeshan/i-veeshan.md#i07748) | veeshan | I07748 | empty |
+| [108047](../zones/veeshan/i-veeshan.md#i07749) | veeshan | I07749 | empty |
+| [108048](../zones/veeshan/i-veeshan.md#i07750) | veeshan | I07750 | empty |
+| [108050](../zones/veeshan/i-veeshan.md#i07751) | veeshan | I07751 | empty |
+| [108053](../zones/veeshan/i-veeshan.md#i07752) | veeshan | I07752 | empty |
+| [110115](../zones/iceclad/i-iceclad.md#i03058) | iceclad | I03058 | empty |
+| [111154](../zones/frozenshadow/i-frozenshadow.md#i02276) | frozenshadow | I02276 | empty |
+| [113553](../zones/kael/i-kael.md#i03346) | kael | I03346 | empty |
+| [11575](../zones/spells/i-spells.md#i06753) | spells | I06753 | empty |
+| [116006](../zones/eastwastes/i-eastwastes.md#i01366) | eastwastes | I01366 | empty |
+| [116012](../zones/eastwastes/i-eastwastes.md#i01367) | eastwastes | I01367 | empty |
+| [116548](../zones/eastwastes/i-eastwastes.md#i01368) | eastwastes | I01368 | empty |
+| [116556](../zones/eastwastes/i-eastwastes.md#i01369) | eastwastes | I01369 | empty |
+| [116577](../zones/eastwastes/i-eastwastes.md#i01370) | eastwastes | I01370 | empty |
+| [11658](../zones/spells/i-spells.md#i06754) | spells | I06754 | empty |
+| [123105](../zones/necropolis/i-necropolis.md#i04007) | necropolis | I04007 | empty |
+| [128040](../zones/sleeper/i-sleeper.md#i06602) | sleeper | I06602 | empty |
+| [12869](../zones/spells/i-spells.md#i06755) | spells | I06755 | empty |
+| [129097](../zones/thurgadinb/i-thurgadinb.md#i07236) | thurgadinb | I07236 | empty |
+| [129098](../zones/thurgadinb/i-thurgadinb.md#i07237) | thurgadinb | I07237 | empty |
+| [13129](../zones/spells/i-spells.md#i06756) | spells | I06756 | empty |
+| [1337](../zones/spells/i-spells.md#i06757) | spells | I06757 | other |
+| [1371](../zones/spells/i-spells.md#i06758) | spells | I06758 | empty |
+| [1372](../zones/spells/i-spells.md#i06759) | spells | I06759 | other |
+| [1373](../zones/spells/i-spells.md#i06760) | spells | I06760 | other |
+| [156057](../zones/paludal/i-paludal.md#i04456) | paludal | I04456 | empty |
+| [156062](../zones/paludal/i-paludal.md#i04457) | paludal | I04457 | empty |
+| [156063](../zones/paludal/i-paludal.md#i04458) | paludal | I04458 | empty |
+| [156098](../zones/paludal/i-paludal.md#i04459) | paludal | I04459 | empty |
+| [156099](../zones/paludal/i-paludal.md#i04460) | paludal | I04460 | empty |
+| [164085](../zones/thedeep/i-thedeep.md#i07084) | thedeep | I07084 | empty |
+| [164100](../zones/thedeep/i-thedeep.md#i07085) | thedeep | I07085 | empty |
+| [164104](../zones/thedeep/i-thedeep.md#i07086) | thedeep | I07086 | empty |
+| [164108](../zones/thedeep/i-thedeep.md#i07087) | thedeep | I07087 | empty |
+| [164118](../zones/thedeep/i-thedeep.md#i07088) | thedeep | I07088 | empty |
+| [172136](../zones/tenebrous/i-tenebrous.md#i07065) | tenebrous | I07065 | empty |
+| [172168](../zones/tenebrous/i-tenebrous.md#i07066) | tenebrous | I07066 | empty |
+| [172186](../zones/tenebrous/i-tenebrous.md#i07067) | tenebrous | I07067 | empty |
+| [172190](../zones/tenebrous/i-tenebrous.md#i07068) | tenebrous | I07068 | empty |
+| [189119](../zones/tutorialb/i-tutorialb.md#i07429) | tutorialb | I07429 | empty |
+| [189120](../zones/tutorialb/i-tutorialb.md#i07430) | tutorialb | I07430 | empty |
+| [1951](../zones/spells/i-spells.md#i06761) | spells | I06761 | empty |
+| [2 an erudite spirit](../zones/gunthak/i-gunthak.md#i02674) | gunthak | I02674 | empty |
+| [201078](../zones/pojustice/i-pojustice.md#i04663) | pojustice | I04663 | empty |
+| [201434](../zones/pojustice/i-pojustice.md#i04664) | pojustice | I04664 | empty |
+| [202365](../zones/solrotower/i-solrotower.md#i06657) | solrotower | I06657 | empty |
+| [202366](../zones/solrotower/i-solrotower.md#i06658) | solrotower | I06658 | empty |
+| [202367](../zones/solrotower/i-solrotower.md#i06659) | solrotower | I06659 | empty |
+| [202368](../zones/hohonora/i-hohonora.md#i02964) | hohonora | I02964 | empty |
+| [202368](../zones/solrotower/i-solrotower.md#i06660) | solrotower | I06660 | empty |
+| [203377](../zones/potranquility/i-potranquility.md#i05273) | potranquility | I05273 | empty |
+| [206000](../zones/poinnovation/i-poinnovation.md#i04626) | poinnovation | I04626 | empty |
+| [206001](../zones/poinnovation/i-poinnovation.md#i04627) | poinnovation | I04627 | empty |
+| [206002](../zones/poinnovation/i-poinnovation.md#i04628) | poinnovation | I04628 | empty |
+| [206069](../zones/poinnovation/i-poinnovation.md#i04629) | poinnovation | I04629 | empty |
+| [206070](../zones/poinnovation/i-poinnovation.md#i04630) | poinnovation | I04630 | empty |
+| [206071](../zones/poinnovation/i-poinnovation.md#i04631) | poinnovation | I04631 | empty |
+| [206072](../zones/poinnovation/i-poinnovation.md#i04632) | poinnovation | I04632 | empty |
+| [206086](../zones/poinnovation/i-poinnovation.md#i04633) | poinnovation | I04633 | empty |
+| [207031](../zones/potorment/i-potorment.md#i05249) | potorment | I05249 | empty |
+| [207032](../zones/potorment/i-potorment.md#i05250) | potorment | I05250 | empty |
+| [207033](../zones/potorment/i-potorment.md#i05251) | potorment | I05251 | empty |
+| [212067](../zones/solrotower/i-solrotower.md#i06661) | solrotower | I06661 | empty |
+| [212068](../zones/solrotower/i-solrotower.md#i06662) | solrotower | I06662 | empty |
+| [212069](../zones/solrotower/i-solrotower.md#i06663) | solrotower | I06663 | empty |
+| [212070](../zones/solrotower/i-solrotower.md#i06664) | solrotower | I06664 | empty |
+| [212071](../zones/solrotower/i-solrotower.md#i06665) | solrotower | I06665 | empty |
+| [214105](../zones/solrotower/i-solrotower.md#i06666) | solrotower | I06666 | empty |
+| [215438](../zones/poair/i-poair.md#i04501) | poair | I04501 | empty |
+| [215447](../zones/poair/i-poair.md#i04502) | poair | I04502 | empty |
+| [215460](../zones/poair/i-poair.md#i04503) | poair | I04503 | empty |
+| [218068](../zones/codecay/i-codecay.md#i00911) | codecay | I00911 | empty |
+| [218068](../zones/hohonora/i-hohonora.md#i02965) | hohonora | I02965 | empty |
+| [218068](../zones/poeartha/i-poeartha.md#i04558) | poeartha | I04558 | empty |
+| [218068](../zones/potorment/i-potorment.md#i05252) | potorment | I05252 | empty |
+| [218068](../zones/solrotower/i-solrotower.md#i06667) | solrotower | I06667 | empty |
+| [251](../zones/spells/i-spells.md#i06762) | spells | I06762 | empty |
+| [2522](../zones/spells/i-spells.md#i06763) | spells | I06763 | empty |
+| [2747](../zones/spells/i-spells.md#i06764) | spells | I06764 | empty |
+| [281030](../zones/qinimi/i-qinimi.md#i05739) | qinimi | I05739 | empty |
+| [281098](../zones/qinimi/i-qinimi.md#i05740) | qinimi | I05740 | empty |
+| [2854](../zones/spells/i-spells.md#i06765) | spells | I06765 | empty |
+| [293222](../zones/kodtaz/i-kodtaz.md#i03694) | kodtaz | I03694 | empty |
+| [293223](../zones/kodtaz/i-kodtaz.md#i03695) | kodtaz | I03695 | empty |
+| [3089](../zones/spells/i-spells.md#i06766) | spells | I06766 | empty |
+| [3789](../zones/spells/i-spells.md#i06767) | spells | I06767 | empty |
+| [38016](../zones/tox/i-tox.md#i07325) | tox | I07325 | empty |
+| [4176](../zones/spells/i-spells.md#i06768) | spells | I06768 | other |
+| [4177](../zones/spells/i-spells.md#i06769) | spells | I06769 | other |
+| [48030](../zones/cazicthule/i-cazicthule.md#i00804) | cazicthule | I00804 | empty |
+| [48057](../zones/cazicthule/i-cazicthule.md#i00807) | cazicthule | I00807 | empty |
+| [545](../zones/spells/i-spells.md#i06778) | spells | I06778 | empty |
+| [564](../zones/spells/i-spells.md#i06786) | spells | I06786 | empty |
+| [566](../zones/air_instanced/q-air_instanced.md#q00029) | air\_instanced | Q00029 | other |
+| [566](../zones/airplane/t-airplane.md#t00027) | airplane | T00027 | other |
+| [566](../zones/airplane/q-airplane.md#q00146) | airplane | Q00146 | other |
+| [605](../zones/spells/i-spells.md#i06790) | spells | I06790 | empty |
+| [632](../zones/air_instanced/q-air_instanced.md#q00048) | air\_instanced | Q00048 | other |
+| [632](../zones/airplane/t-airplane.md#t00046) | airplane | T00046 | other |
+| [632](../zones/airplane/q-airplane.md#q00165) | airplane | Q00165 | other |
+| [633](../zones/air_instanced/q-air_instanced.md#q00049) | air\_instanced | Q00049 | other |
+| [633](../zones/airplane/t-airplane.md#t00047) | airplane | T00047 | other |
+| [633](../zones/airplane/q-airplane.md#q00166) | airplane | Q00166 | other |
+| [634](../zones/air_instanced/q-air_instanced.md#q00050) | air\_instanced | Q00050 | other |
+| [634](../zones/airplane/t-airplane.md#t00048) | airplane | T00048 | other |
+| [634](../zones/airplane/q-airplane.md#q00167) | airplane | Q00167 | other |
+| [663](../zones/air_instanced/q-air_instanced.md#q00051) | air\_instanced | Q00051 | other |
+| [663](../zones/airplane/t-airplane.md#t00049) | airplane | T00049 | other |
+| [663](../zones/airplane/q-airplane.md#q00168) | airplane | Q00168 | other |
+| [79127](../zones/warslikswood/i-warslikswood.md#i07958) | warslikswood | I07958 | empty |
+| [8](../zones/timorous/i-timorous.md#i07262) | timorous | I07262 | other |
+| [8235](../zones/spells/i-spells.md#i06793) | spells | I06793 | other |
+| [8236](../zones/spells/i-spells.md#i06794) | spells | I06794 | other |
+| [91097](../zones/skyfire/i-skyfire.md#i06524) | skyfire | I06524 | empty |
+| [9177](../zones/spells/i-spells.md#i06795) | spells | I06795 | empty |
+| [92118](../zones/frontiermtns/t-frontiermtns.md#t01309) | frontiermtns | T01309 | trade, say, dialogue, quest lead |
+| [92118](../zones/frontiermtns/q-frontiermtns.md#q01434) | frontiermtns | Q01434 | trade, say, dialogue, quest lead |
+| [982](../zones/spells/i-spells.md#i06796) | spells | I06796 | dialogue |
+| [999201](../zones/poknowledge/i-poknowledge.md#i04736) | poknowledge | I04736 | empty |
+| [999202](../zones/poknowledge/i-poknowledge.md#i04737) | poknowledge | I04737 | empty |
+| [999203](../zones/poknowledge/i-poknowledge.md#i04738) | poknowledge | I04738 | empty |
+| [999204](../zones/poknowledge/i-poknowledge.md#i04739) | poknowledge | I04739 | empty |
+| [999205](../zones/poknowledge/i-poknowledge.md#i04740) | poknowledge | I04740 | empty |
+| [999206](../zones/poknowledge/i-poknowledge.md#i04741) | poknowledge | I04741 | empty |
+| [999207](../zones/poknowledge/i-poknowledge.md#i04742) | poknowledge | I04742 | empty |
+| [999208](../zones/poknowledge/i-poknowledge.md#i04743) | poknowledge | I04743 | empty |
+| [999209](../zones/poknowledge/i-poknowledge.md#i04744) | poknowledge | I04744 | empty |
+| [999210](../zones/poknowledge/i-poknowledge.md#i04745) | poknowledge | I04745 | empty |
+| [999211](../zones/poknowledge/i-poknowledge.md#i04746) | poknowledge | I04746 | empty |
+| [999212](../zones/poknowledge/i-poknowledge.md#i04747) | poknowledge | I04747 | empty |

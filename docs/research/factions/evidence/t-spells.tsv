@@ -1,0 +1,7 @@
+spell	name	slot	base	max	formula	duration	duration_formula	target
+173	Benevolence	1	200	0	100	0	0	5
+298	Alliance	1	100	0	100	0	0	5
+708	Cinda`s Charismatic Carillon	1	10	0	10	3	5	5
+810	Guide Alliance	1	2200	0	100	270	3	5
+1219	Guide Alliance	1	2200	0	100	270	3	5
+1687	Collaboration	1	300	0	100	0	0	5

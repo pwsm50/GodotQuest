@@ -1,0 +1,8 @@
+script	zone	actor	candidate_ids	line	handler	path	condition	new_group	group_label	new_primary	primary_label	source
+Q00572	cauldron	Captain Klunga	70072	30	event_waypoint_arrive	29	e.wp ==2	79	KOS_assist	5017	KOS	https://github.com/SecretsOTheP/quests/blob/57bd492d5abf9961fa547fcfe53a775ea2ff3e25/cauldron/Captain_Klunga.lua#L30
+Q01281	freporte	Imxil Tbrow	10012	11	event_combat	10	not e.joined and factionId ~= 0	factionId	runtime value	∅	∅	https://github.com/SecretsOTheP/quests/blob/57bd492d5abf9961fa547fcfe53a775ea2ff3e25/freporte/Imxil_Tbrow.lua#L11
+Q01281	freporte	Imxil Tbrow	10012	44	event_signal	42	e.signal == 10	0	clear group	0	None	https://github.com/SecretsOTheP/quests/blob/57bd492d5abf9961fa547fcfe53a775ea2ff3e25/freporte/Imxil_Tbrow.lua#L44
+Q01317	freporte	Talym Shoontar	10182	19	event_combat	18	not e.joined and factionId ~= 0	factionId	runtime value	∅	∅	https://github.com/SecretsOTheP/quests/blob/57bd492d5abf9961fa547fcfe53a775ea2ff3e25/freporte/Talym_Shoontar.lua#L19
+Q01317	freporte	Talym Shoontar	10182	54	event_signal	52	e.signal == 10	0	clear group	0	None	https://github.com/SecretsOTheP/quests/blob/57bd492d5abf9961fa547fcfe53a775ea2ff3e25/freporte/Talym_Shoontar.lua#L54
+Q03141	poinnovation	Nitram Anizok	206033	109	event_trade	103	not walking and Copper Node #9295 + Bundle of Super Conductive Wires #9426 + Intact Power Cell #9434	1006	Nitram_Anizok	5033	Nitram	https://github.com/SecretsOTheP/quests/blob/57bd492d5abf9961fa547fcfe53a775ea2ff3e25/poinnovation/Nitram_Anizok.lua#L109
+Q03511	potorment	Argan Milek	207309	2	event_spawn	-	∅	0	clear group	0	None	https://github.com/SecretsOTheP/quests/blob/57bd492d5abf9961fa547fcfe53a775ea2ff3e25/potorment/%23Argan_Milek.lua#L2

@@ -1,0 +1,1370 @@
+npc	name	zones	primary	faction	item	item_name	list	faction_required	level	class_mask	gates
+55359	a_clockwork_tailor	akanon	288	Merchants of Ak`Anon	1013	Small Cloth Cap	55359	-100	0	32767	-1/-1//
+55378	a_clockwork_tailor	akanon	288	Merchants of Ak`Anon	1013	Small Cloth Cap	55359	-100	0	32767	-1/-1//
+55379	a_clockwork_tailor	akanon	288	Merchants of Ak`Anon	1013	Small Cloth Cap	55359	-100	0	32767	-1/-1//
+55144	a_clockwork_tailor	akanon	288	Merchants of Ak`Anon	1013	Small Cloth Cap	55144	-100	0	32767	-1/-1//
+55359	a_clockwork_tailor	akanon	288	Merchants of Ak`Anon	1014	Small Cloth Veil	55359	-100	0	32767	-1/-1//
+55378	a_clockwork_tailor	akanon	288	Merchants of Ak`Anon	1014	Small Cloth Veil	55359	-100	0	32767	-1/-1//
+55379	a_clockwork_tailor	akanon	288	Merchants of Ak`Anon	1014	Small Cloth Veil	55359	-100	0	32767	-1/-1//
+55144	a_clockwork_tailor	akanon	288	Merchants of Ak`Anon	1014	Small Cloth Veil	55144	-100	0	32767	-1/-1//
+55359	a_clockwork_tailor	akanon	288	Merchants of Ak`Anon	1015	Small Cloth Choker	55359	-100	0	32767	-1/-1//
+55378	a_clockwork_tailor	akanon	288	Merchants of Ak`Anon	1015	Small Cloth Choker	55359	-100	0	32767	-1/-1//
+55379	a_clockwork_tailor	akanon	288	Merchants of Ak`Anon	1015	Small Cloth Choker	55359	-100	0	32767	-1/-1//
+55144	a_clockwork_tailor	akanon	288	Merchants of Ak`Anon	1015	Small Cloth Choker	55144	-100	0	32767	-1/-1//
+55359	a_clockwork_tailor	akanon	288	Merchants of Ak`Anon	1016	Small Cloth Shirt	55359	-100	0	32767	-1/-1//
+55378	a_clockwork_tailor	akanon	288	Merchants of Ak`Anon	1016	Small Cloth Shirt	55359	-100	0	32767	-1/-1//
+55379	a_clockwork_tailor	akanon	288	Merchants of Ak`Anon	1016	Small Cloth Shirt	55359	-100	0	32767	-1/-1//
+55144	a_clockwork_tailor	akanon	288	Merchants of Ak`Anon	1016	Small Cloth Shirt	55144	-100	0	32767	-1/-1//
+55359	a_clockwork_tailor	akanon	288	Merchants of Ak`Anon	1017	Small Cloth Shawl	55359	-100	0	32767	-1/-1//
+55378	a_clockwork_tailor	akanon	288	Merchants of Ak`Anon	1017	Small Cloth Shawl	55359	-100	0	32767	-1/-1//
+55379	a_clockwork_tailor	akanon	288	Merchants of Ak`Anon	1017	Small Cloth Shawl	55359	-100	0	32767	-1/-1//
+55144	a_clockwork_tailor	akanon	288	Merchants of Ak`Anon	1017	Small Cloth Shawl	55144	-100	0	32767	-1/-1//
+55359	a_clockwork_tailor	akanon	288	Merchants of Ak`Anon	1018	Small Cloth Cape	55359	-100	0	32767	-1/-1//
+55378	a_clockwork_tailor	akanon	288	Merchants of Ak`Anon	1018	Small Cloth Cape	55359	-100	0	32767	-1/-1//
+55379	a_clockwork_tailor	akanon	288	Merchants of Ak`Anon	1018	Small Cloth Cape	55359	-100	0	32767	-1/-1//
+55144	a_clockwork_tailor	akanon	288	Merchants of Ak`Anon	1018	Small Cloth Cape	55144	-100	0	32767	-1/-1//
+55359	a_clockwork_tailor	akanon	288	Merchants of Ak`Anon	1019	Small Cloth Cord	55359	-100	0	32767	-1/-1//
+55378	a_clockwork_tailor	akanon	288	Merchants of Ak`Anon	1019	Small Cloth Cord	55359	-100	0	32767	-1/-1//
+55379	a_clockwork_tailor	akanon	288	Merchants of Ak`Anon	1019	Small Cloth Cord	55359	-100	0	32767	-1/-1//
+55144	a_clockwork_tailor	akanon	288	Merchants of Ak`Anon	1019	Small Cloth Cord	55144	-100	0	32767	-1/-1//
+55359	a_clockwork_tailor	akanon	288	Merchants of Ak`Anon	1020	Small Cloth Sleeves	55359	-100	0	32767	-1/-1//
+55378	a_clockwork_tailor	akanon	288	Merchants of Ak`Anon	1020	Small Cloth Sleeves	55359	-100	0	32767	-1/-1//
+55379	a_clockwork_tailor	akanon	288	Merchants of Ak`Anon	1020	Small Cloth Sleeves	55359	-100	0	32767	-1/-1//
+55144	a_clockwork_tailor	akanon	288	Merchants of Ak`Anon	1020	Small Cloth Sleeves	55144	-100	0	32767	-1/-1//
+55359	a_clockwork_tailor	akanon	288	Merchants of Ak`Anon	1021	Small Cloth Wristband	55359	-100	0	32767	-1/-1//
+55378	a_clockwork_tailor	akanon	288	Merchants of Ak`Anon	1021	Small Cloth Wristband	55359	-100	0	32767	-1/-1//
+55379	a_clockwork_tailor	akanon	288	Merchants of Ak`Anon	1021	Small Cloth Wristband	55359	-100	0	32767	-1/-1//
+55144	a_clockwork_tailor	akanon	288	Merchants of Ak`Anon	1021	Small Cloth Wristband	55144	-100	0	32767	-1/-1//
+55359	a_clockwork_tailor	akanon	288	Merchants of Ak`Anon	1022	Small Cloth Gloves	55359	-100	0	32767	-1/-1//
+55378	a_clockwork_tailor	akanon	288	Merchants of Ak`Anon	1022	Small Cloth Gloves	55359	-100	0	32767	-1/-1//
+55379	a_clockwork_tailor	akanon	288	Merchants of Ak`Anon	1022	Small Cloth Gloves	55359	-100	0	32767	-1/-1//
+55144	a_clockwork_tailor	akanon	288	Merchants of Ak`Anon	1022	Small Cloth Gloves	55144	-100	0	32767	-1/-1//
+55359	a_clockwork_tailor	akanon	288	Merchants of Ak`Anon	1023	Small Cloth Pants	55359	-100	0	32767	-1/-1//
+55378	a_clockwork_tailor	akanon	288	Merchants of Ak`Anon	1023	Small Cloth Pants	55359	-100	0	32767	-1/-1//
+55379	a_clockwork_tailor	akanon	288	Merchants of Ak`Anon	1023	Small Cloth Pants	55359	-100	0	32767	-1/-1//
+55144	a_clockwork_tailor	akanon	288	Merchants of Ak`Anon	1023	Small Cloth Pants	55144	-100	0	32767	-1/-1//
+55371	a_clockwork_armorer	akanon	288	Merchants of Ak`Anon	3013	Small Chain Coif	55372	-100	0	32767	-1/-1//
+55372	a_clockwork_armorer	akanon	288	Merchants of Ak`Anon	3013	Small Chain Coif	55372	-100	0	32767	-1/-1//
+55371	a_clockwork_armorer	akanon	288	Merchants of Ak`Anon	3014	Small Iron Mask	55372	-100	0	32767	-1/-1//
+55372	a_clockwork_armorer	akanon	288	Merchants of Ak`Anon	3014	Small Iron Mask	55372	-100	0	32767	-1/-1//
+55371	a_clockwork_armorer	akanon	288	Merchants of Ak`Anon	3015	Small Chainmail Neckguard	55372	-100	0	32767	-1/-1//
+55372	a_clockwork_armorer	akanon	288	Merchants of Ak`Anon	3015	Small Chainmail Neckguard	55372	-100	0	32767	-1/-1//
+55371	a_clockwork_armorer	akanon	288	Merchants of Ak`Anon	3016	Small Chainmail Coat	55372	-100	0	32767	-1/-1//
+55372	a_clockwork_armorer	akanon	288	Merchants of Ak`Anon	3016	Small Chainmail Coat	55372	-100	0	32767	-1/-1//
+55371	a_clockwork_armorer	akanon	288	Merchants of Ak`Anon	3017	Small Chainmail Mantle	55372	-100	0	32767	-1/-1//
+55372	a_clockwork_armorer	akanon	288	Merchants of Ak`Anon	3017	Small Chainmail Mantle	55372	-100	0	32767	-1/-1//
+55371	a_clockwork_armorer	akanon	288	Merchants of Ak`Anon	3018	Small Chainmail Cape	55372	-100	0	32767	-1/-1//
+55372	a_clockwork_armorer	akanon	288	Merchants of Ak`Anon	3018	Small Chainmail Cape	55372	-100	0	32767	-1/-1//
+55371	a_clockwork_armorer	akanon	288	Merchants of Ak`Anon	3019	Small Chainmail Belt	55372	-100	0	32767	-1/-1//
+55372	a_clockwork_armorer	akanon	288	Merchants of Ak`Anon	3019	Small Chainmail Belt	55372	-100	0	32767	-1/-1//
+55371	a_clockwork_armorer	akanon	288	Merchants of Ak`Anon	3020	Small Iron Armplates	55372	-100	0	32767	-1/-1//
+55372	a_clockwork_armorer	akanon	288	Merchants of Ak`Anon	3020	Small Iron Armplates	55372	-100	0	32767	-1/-1//
+55371	a_clockwork_armorer	akanon	288	Merchants of Ak`Anon	3021	Small Chainmail Bracelet	55372	-100	0	32767	-1/-1//
+55372	a_clockwork_armorer	akanon	288	Merchants of Ak`Anon	3021	Small Chainmail Bracelet	55372	-100	0	32767	-1/-1//
+55371	a_clockwork_armorer	akanon	288	Merchants of Ak`Anon	3022	Small Chainmail Gloves	55372	-100	0	32767	-1/-1//
+55372	a_clockwork_armorer	akanon	288	Merchants of Ak`Anon	3022	Small Chainmail Gloves	55372	-100	0	32767	-1/-1//
+55371	a_clockwork_armorer	akanon	288	Merchants of Ak`Anon	3023	Small Iron Legplates	55372	-100	0	32767	-1/-1//
+55372	a_clockwork_armorer	akanon	288	Merchants of Ak`Anon	3023	Small Iron Legplates	55372	-100	0	32767	-1/-1//
+55141	a_clockwork_armorer	akanon	288	Merchants of Ak`Anon	4013	Small Platemail Helm	55141	-100	0	32767	-1/-1//
+55357	a_clockwork_armorer	akanon	288	Merchants of Ak`Anon	4013	Small Platemail Helm	55141	-100	0	32767	-1/-1//
+55141	a_clockwork_armorer	akanon	288	Merchants of Ak`Anon	4014	Small Steel Mask	55141	-100	0	32767	-1/-1//
+55357	a_clockwork_armorer	akanon	288	Merchants of Ak`Anon	4014	Small Steel Mask	55141	-100	0	32767	-1/-1//
+55141	a_clockwork_armorer	akanon	288	Merchants of Ak`Anon	4015	Small Steel Collar	55141	-100	0	32767	-1/-1//
+55357	a_clockwork_armorer	akanon	288	Merchants of Ak`Anon	4015	Small Steel Collar	55141	-100	0	32767	-1/-1//
+55141	a_clockwork_armorer	akanon	288	Merchants of Ak`Anon	4016	Small Steel Breastplate	55141	-100	0	32767	-1/-1//
+55357	a_clockwork_armorer	akanon	288	Merchants of Ak`Anon	4016	Small Steel Breastplate	55141	-100	0	32767	-1/-1//
+55141	a_clockwork_armorer	akanon	288	Merchants of Ak`Anon	4017	Small Steel Pauldron	55141	-100	0	32767	-1/-1//
+55357	a_clockwork_armorer	akanon	288	Merchants of Ak`Anon	4017	Small Steel Pauldron	55141	-100	0	32767	-1/-1//
+55141	a_clockwork_armorer	akanon	288	Merchants of Ak`Anon	4018	Small Splinted Cloak	55141	-100	0	32767	-1/-1//
+55357	a_clockwork_armorer	akanon	288	Merchants of Ak`Anon	4018	Small Splinted Cloak	55141	-100	0	32767	-1/-1//
+55141	a_clockwork_armorer	akanon	288	Merchants of Ak`Anon	4019	Small Plate Girdle	55141	-100	0	32767	-1/-1//
+55357	a_clockwork_armorer	akanon	288	Merchants of Ak`Anon	4019	Small Plate Girdle	55141	-100	0	32767	-1/-1//
+55141	a_clockwork_armorer	akanon	288	Merchants of Ak`Anon	4020	Small Steel Vambraces	55141	-100	0	32767	-1/-1//
+55357	a_clockwork_armorer	akanon	288	Merchants of Ak`Anon	4020	Small Steel Vambraces	55141	-100	0	32767	-1/-1//
+55141	a_clockwork_armorer	akanon	288	Merchants of Ak`Anon	4021	Small Steel Bracers	55141	-100	0	32767	-1/-1//
+55357	a_clockwork_armorer	akanon	288	Merchants of Ak`Anon	4021	Small Steel Bracers	55141	-100	0	32767	-1/-1//
+55141	a_clockwork_armorer	akanon	288	Merchants of Ak`Anon	4022	Small Plate Gauntlets	55141	-100	0	32767	-1/-1//
+55357	a_clockwork_armorer	akanon	288	Merchants of Ak`Anon	4022	Small Plate Gauntlets	55141	-100	0	32767	-1/-1//
+55141	a_clockwork_armorer	akanon	288	Merchants of Ak`Anon	4023	Small Steel Greaves	55141	-100	0	32767	-1/-1//
+55357	a_clockwork_armorer	akanon	288	Merchants of Ak`Anon	4023	Small Steel Greaves	55141	-100	0	32767	-1/-1//
+55382	a_clockwork_weaponsmith	akanon	288	Merchants of Ak`Anon	5001	Short Sword	55382	-100	0	32767	-1/-1//
+55381	a_clockwork_weaponsmith	akanon	288	Merchants of Ak`Anon	5001	Short Sword	55381	-100	0	32767	-1/-1//
+55353	a_clockwork_weaponsmith	akanon	288	Merchants of Ak`Anon	5001	Short Sword	55353	-100	0	32767	-1/-1//
+55114	a_clockwork_rogue	akanon	288	Merchants of Ak`Anon	5001	Short Sword	55114	-100	0	32767	-1/-1//
+55383	a_clockwork_weaponsmith	akanon	288	Merchants of Ak`Anon	5001	Short Sword	55383	-100	0	32767	-1/-1//
+42059	Cazum_N`Tan	neriakc	239	The Dead	5001	Short Sword	42059	-100	0	32767	-1/-1//
+45063	Felia_Milltorn	qcat	221	Bloodsabers	5001	Short Sword	45063	-100	0	32767	-1/-1//
+55382	a_clockwork_weaponsmith	akanon	288	Merchants of Ak`Anon	5002	Long Sword	55382	-100	0	32767	-1/-1//
+55383	a_clockwork_weaponsmith	akanon	288	Merchants of Ak`Anon	5002	Long Sword	55383	-100	0	32767	-1/-1//
+55353	a_clockwork_weaponsmith	akanon	288	Merchants of Ak`Anon	5002	Long Sword	55353	-100	0	32767	-1/-1//
+42059	Cazum_N`Tan	neriakc	239	The Dead	5002	Long Sword	42059	-100	0	32767	-1/-1//
+45063	Felia_Milltorn	qcat	221	Bloodsabers	5002	Long Sword	45063	-100	0	32767	-1/-1//
+55383	a_clockwork_weaponsmith	akanon	288	Merchants of Ak`Anon	5003	Battle Axe	55383	-100	0	32767	-1/-1//
+55353	a_clockwork_weaponsmith	akanon	288	Merchants of Ak`Anon	5003	Battle Axe	55353	-100	0	32767	-1/-1//
+42059	Cazum_N`Tan	neriakc	239	The Dead	5003	Battle Axe	42059	-100	0	32767	-1/-1//
+45063	Felia_Milltorn	qcat	221	Bloodsabers	5003	Battle Axe	45063	-100	0	32767	-1/-1//
+55382	a_clockwork_weaponsmith	akanon	288	Merchants of Ak`Anon	5004	Bastard Sword	55382	-100	0	32767	-1/-1//
+55382	a_clockwork_weaponsmith	akanon	288	Merchants of Ak`Anon	5005	Two Handed Sword	55382	-100	0	32767	-1/-1//
+42059	Cazum_N`Tan	neriakc	239	The Dead	5005	Two Handed Sword	42059	-100	0	32767	-1/-1//
+45063	Felia_Milltorn	qcat	221	Bloodsabers	5005	Two Handed Sword	45063	-100	0	32767	-1/-1//
+55383	a_clockwork_weaponsmith	akanon	288	Merchants of Ak`Anon	5006	Halberd	55383	-100	0	32767	-1/-1//
+55353	a_clockwork_weaponsmith	akanon	288	Merchants of Ak`Anon	5006	Halberd	55353	-100	0	32767	-1/-1//
+55383	a_clockwork_weaponsmith	akanon	288	Merchants of Ak`Anon	5007	Axe	55383	-100	0	32767	-1/-1//
+55353	a_clockwork_weaponsmith	akanon	288	Merchants of Ak`Anon	5007	Axe	55353	-100	0	32767	-1/-1//
+55114	a_clockwork_rogue	akanon	288	Merchants of Ak`Anon	5007	Axe	55114	-100	0	32767	-1/-1//
+55382	a_clockwork_weaponsmith	akanon	288	Merchants of Ak`Anon	5008	Broad Sword	55382	-100	0	32767	-1/-1//
+55382	a_clockwork_weaponsmith	akanon	288	Merchants of Ak`Anon	5009	Scimitar	55382	-100	0	32767	-1/-1//
+55382	a_clockwork_weaponsmith	akanon	288	Merchants of Ak`Anon	5011	Claymore	55382	-100	0	32767	-1/-1//
+40100	Thrack	neriaka	236	Dark Bargainers	5013	Rusty Short Sword	40100	-100	0	32767	-1/-1//
+40100	Thrack	neriaka	236	Dark Bargainers	5014	Rusty Axe	40100	-100	0	32767	-1/-1//
+40100	Thrack	neriaka	236	Dark Bargainers	5015	Rusty Scythe	40100	-100	0	32767	-1/-1//
+40100	Thrack	neriaka	236	Dark Bargainers	5016	Rusty Broad Sword	40100	-100	0	32767	-1/-1//
+40100	Thrack	neriaka	236	Dark Bargainers	5019	Rusty Long Sword	40100	-100	0	32767	-1/-1//
+40100	Thrack	neriaka	236	Dark Bargainers	5020	Rusty Battle Axe	40100	-100	0	32767	-1/-1//
+40100	Thrack	neriaka	236	Dark Bargainers	5021	Rusty Scimitar	40100	-100	0	32767	-1/-1//
+40100	Thrack	neriaka	236	Dark Bargainers	5023	Rusty Two Handed Sword	40100	-100	0	32767	-1/-1//
+103100	Haggle_Baron_Dry`dn	chardok chardok_instanced	451	Brood of Di`Zok	5826	Deep Cavern Toadstool	103100	-100	0	32767	-1/-1//
+103100	Haggle_Baron_Dry`dn	chardok chardok_instanced	451	Brood of Di`Zok	5827	Chokidai Jerky	103100	-100	0	32767	-1/-1//
+103100	Haggle_Baron_Dry`dn	chardok chardok_instanced	451	Brood of Di`Zok	5828	Louie's Thick 'n Hearty	103100	-100	0	32767	-1/-1//
+103100	Haggle_Baron_Dry`dn	chardok chardok_instanced	451	Brood of Di`Zok	5829	Sarnak Travel Canteen	103100	-100	0	32767	-1/-1//
+103100	Haggle_Baron_Dry`dn	chardok chardok_instanced	451	Brood of Di`Zok	5830	Di'zok Faithshaker	103100	-100	0	32767	-1/-1//
+103100	Haggle_Baron_Dry`dn	chardok chardok_instanced	451	Brood of Di`Zok	5831	Bathezid's Carnage	103100	-100	0	32767	-1/-1//
+55114	a_clockwork_rogue	akanon	288	Merchants of Ak`Anon	6001	Club	55114	-100	0	32767	-1/-1//
+55104	a_clockwork_weaponsmith	akanon	288	Merchants of Ak`Anon	6001	Club	55104	-100	0	32767	-1/-1//
+55104	a_clockwork_weaponsmith	akanon	288	Merchants of Ak`Anon	6002	Staff	55104	-100	0	32767	-1/-1//
+55383	a_clockwork_weaponsmith	akanon	288	Merchants of Ak`Anon	6003	Mace	55383	-100	0	32767	-1/-1//
+55353	a_clockwork_weaponsmith	akanon	288	Merchants of Ak`Anon	6003	Mace	55353	-100	0	32767	-1/-1//
+42059	Cazum_N`Tan	neriakc	239	The Dead	6003	Mace	42059	-100	0	32767	-1/-1//
+45063	Felia_Milltorn	qcat	221	Bloodsabers	6003	Mace	45063	-100	0	32767	-1/-1//
+55104	a_clockwork_weaponsmith	akanon	288	Merchants of Ak`Anon	6004	Great Staff	55104	-100	0	32767	-1/-1//
+55104	a_clockwork_weaponsmith	akanon	288	Merchants of Ak`Anon	6005	Two Handed Hammer	55104	-100	0	32767	-1/-1//
+55383	a_clockwork_weaponsmith	akanon	288	Merchants of Ak`Anon	6006	Warhammer	55383	-100	0	32767	-1/-1//
+55353	a_clockwork_weaponsmith	akanon	288	Merchants of Ak`Anon	6006	Warhammer	55353	-100	0	32767	-1/-1//
+55104	a_clockwork_weaponsmith	akanon	288	Merchants of Ak`Anon	6007	Flail	55104	-100	0	32767	-1/-1//
+55104	a_clockwork_weaponsmith	akanon	288	Merchants of Ak`Anon	6008	Morning Star	55104	-100	0	32767	-1/-1//
+40100	Thrack	neriaka	236	Dark Bargainers	6010	Pickbringers Chainmail Coif	40100	-100	0	32767	-1/-1//
+40100	Thrack	neriaka	236	Dark Bargainers	6014	Rusty Warhammer	40100	-100	0	32767	-1/-1//
+55390	a_clockwork_merchant	akanon	288	Merchants of Ak`Anon	7001	Dagger	55390	-100	0	32767	-1/-1//
+55382	a_clockwork_weaponsmith	akanon	288	Merchants of Ak`Anon	7001	Dagger	55382	-100	0	32767	-1/-1//
+55381	a_clockwork_weaponsmith	akanon	288	Merchants of Ak`Anon	7001	Dagger	55381	-100	0	32767	-1/-1//
+55353	a_clockwork_weaponsmith	akanon	288	Merchants of Ak`Anon	7001	Dagger	55353	-100	0	32767	-1/-1//
+55389	a_clockwork_merchant	akanon	288	Merchants of Ak`Anon	7001	Dagger	55389	-100	0	32767	-1/-1//
+55114	a_clockwork_rogue	akanon	288	Merchants of Ak`Anon	7001	Dagger	55114	-100	0	32767	-1/-1//
+55391	a_clockwork_merchant	akanon	288	Merchants of Ak`Anon	7001	Dagger	55391	-100	0	32767	-1/-1//
+55383	a_clockwork_weaponsmith	akanon	288	Merchants of Ak`Anon	7001	Dagger	55383	-100	0	32767	-1/-1//
+55382	a_clockwork_weaponsmith	akanon	288	Merchants of Ak`Anon	7002	Rapier	55382	-100	0	32767	-1/-1//
+55114	a_clockwork_rogue	akanon	288	Merchants of Ak`Anon	7002	Rapier	55114	-100	0	32767	-1/-1//
+55383	a_clockwork_weaponsmith	akanon	288	Merchants of Ak`Anon	7003	Spear	55383	-100	0	32767	-1/-1//
+55353	a_clockwork_weaponsmith	akanon	288	Merchants of Ak`Anon	7003	Spear	55353	-100	0	32767	-1/-1//
+42059	Cazum_N`Tan	neriakc	239	The Dead	7003	Spear	42059	-100	0	32767	-1/-1//
+45063	Felia_Milltorn	qcat	221	Bloodsabers	7003	Spear	45063	-100	0	32767	-1/-1//
+55381	a_clockwork_weaponsmith	akanon	288	Merchants of Ak`Anon	7004	Main Gauche	55381	-100	0	32767	-1/-1//
+40100	Thrack	neriaka	236	Dark Bargainers	7007	Rusty Dagger	40100	-100	0	32767	-1/-1//
+40100	Thrack	neriaka	236	Dark Bargainers	7008	Rusty Rapier	40100	-100	0	32767	-1/-1//
+40100	Thrack	neriaka	236	Dark Bargainers	7009	Rusty Spear	40100	-100	0	32767	-1/-1//
+159218	Agrur_Halden	sseru	1484	Hand of Seru	7601	Spell: Sanctuary	159218	-100	0	32767	-1/-1//
+159415	Adelia_Jolanta	sseru	1486	Heart of Seru	7601	Spell: Sanctuary	159415	-100	0	32767	-1/-1//
+159408	Grelan_Mandek	sseru	1485	Eye of Seru	7601	Spell: Sanctuary	159408	-100	0	32767	-1/-1//
+159218	Agrur_Halden	sseru	1484	Hand of Seru	7602	Spell: Celestial Remedy	159218	-100	0	32767	-1/-1//
+159415	Adelia_Jolanta	sseru	1486	Heart of Seru	7602	Spell: Celestial Remedy	159415	-100	0	32767	-1/-1//
+159408	Grelan_Mandek	sseru	1485	Eye of Seru	7602	Spell: Celestial Remedy	159408	-100	0	32767	-1/-1//
+159218	Agrur_Halden	sseru	1484	Hand of Seru	7603	Spell: Sermon of the Righteous	159218	-100	0	32767	-1/-1//
+159415	Adelia_Jolanta	sseru	1486	Heart of Seru	7603	Spell: Sermon of the Righteous	159415	-100	0	32767	-1/-1//
+159408	Grelan_Mandek	sseru	1485	Eye of Seru	7603	Spell: Sermon of the Righteous	159408	-100	0	32767	-1/-1//
+159218	Agrur_Halden	sseru	1484	Hand of Seru	7604	Spell: Sacred Word	159218	-100	0	32767	-1/-1//
+159415	Adelia_Jolanta	sseru	1486	Heart of Seru	7604	Spell: Sacred Word	159415	-100	0	32767	-1/-1//
+159408	Grelan_Mandek	sseru	1485	Eye of Seru	7604	Spell: Sacred Word	159408	-100	0	32767	-1/-1//
+159218	Agrur_Halden	sseru	1484	Hand of Seru	7605	Spell: Armor of the Faithful	159218	-100	0	32767	-1/-1//
+159415	Adelia_Jolanta	sseru	1486	Heart of Seru	7605	Spell: Armor of the Faithful	159415	-100	0	32767	-1/-1//
+159408	Grelan_Mandek	sseru	1485	Eye of Seru	7605	Spell: Armor of the Faithful	159408	-100	0	32767	-1/-1//
+159407	Glendra_Torin	sseru	1486	Heart of Seru	7631	Spell: Summon Elemental Defender	159407	-100	0	32767	-1/-1//
+159407	Glendra_Torin	sseru	1486	Heart of Seru	7632	Spell: Summon Phantom Leather	159407	-100	0	32767	-1/-1//
+159407	Glendra_Torin	sseru	1486	Heart of Seru	7633	Spell: Summon Phantom Chain	159407	-100	0	32767	-1/-1//
+159407	Glendra_Torin	sseru	1486	Heart of Seru	7634	Spell: Summon Phantom Plate	159407	-100	0	32767	-1/-1//
+159407	Glendra_Torin	sseru	1486	Heart of Seru	7635	Spell: Summon Elemental Blanket	159407	-100	0	32767	-1/-1//
+159218	Agrur_Halden	sseru	1484	Hand of Seru	7651	Spell: O'Kiels Embers	159218	-100	0	32767	-1/-1//
+159408	Grelan_Mandek	sseru	1485	Eye of Seru	7651	Spell: O'Kiels Embers	159408	-100	0	32767	-1/-1//
+159407	Glendra_Torin	sseru	1486	Heart of Seru	7651	Spell: O'Kiels Embers	159407	-100	0	32767	-1/-1//
+159218	Agrur_Halden	sseru	1484	Hand of Seru	7652	Spell: Garrisons Mighty Mana Shock	159218	-100	0	32767	-1/-1//
+159408	Grelan_Mandek	sseru	1485	Eye of Seru	7652	Spell: Garrisons Mighty Mana Shock	159408	-100	0	32767	-1/-1//
+159407	Glendra_Torin	sseru	1486	Heart of Seru	7652	Spell: Garrisons Mighty Mana Shock	159407	-100	0	32767	-1/-1//
+159218	Agrur_Halden	sseru	1484	Hand of Seru	7653	Spell: Minor Familiar	159218	-100	0	32767	-1/-1//
+159408	Grelan_Mandek	sseru	1485	Eye of Seru	7653	Spell: Minor Familiar	159408	-100	0	32767	-1/-1//
+159407	Glendra_Torin	sseru	1486	Heart of Seru	7653	Spell: Minor Familiar	159407	-100	0	32767	-1/-1//
+159218	Agrur_Halden	sseru	1484	Hand of Seru	7654	Spell: Elnericks Entombment of Ice	159218	-100	0	32767	-1/-1//
+159408	Grelan_Mandek	sseru	1485	Eye of Seru	7654	Spell: Elnericks Entombment of Ice	159408	-100	0	32767	-1/-1//
+159407	Glendra_Torin	sseru	1486	Heart of Seru	7654	Spell: Elnericks Entombment of Ice	159407	-100	0	32767	-1/-1//
+159218	Agrur_Halden	sseru	1484	Hand of Seru	7655	Spell: Lesser Familiar	159218	-100	0	32767	-1/-1//
+159408	Grelan_Mandek	sseru	1485	Eye of Seru	7655	Spell: Lesser Familiar	159408	-100	0	32767	-1/-1//
+159407	Glendra_Torin	sseru	1486	Heart of Seru	7655	Spell: Lesser Familiar	159407	-100	0	32767	-1/-1//
+159408	Grelan_Mandek	sseru	1485	Eye of Seru	7661	Spell: Intellectual Advancement	159408	-100	0	32767	-1/-1//
+159407	Glendra_Torin	sseru	1486	Heart of Seru	7661	Spell: Intellectual Advancement	159407	-100	0	32767	-1/-1//
+159408	Grelan_Mandek	sseru	1485	Eye of Seru	7662	Spell: Intellectual Superiority	159408	-100	0	32767	-1/-1//
+159407	Glendra_Torin	sseru	1486	Heart of Seru	7662	Spell: Intellectual Superiority	159407	-100	0	32767	-1/-1//
+159408	Grelan_Mandek	sseru	1485	Eye of Seru	7663	Spell: Haunting Visage	159408	-100	0	32767	-1/-1//
+159407	Glendra_Torin	sseru	1486	Heart of Seru	7663	Spell: Haunting Visage	159407	-100	0	32767	-1/-1//
+159408	Grelan_Mandek	sseru	1485	Eye of Seru	7664	Spell: Calming Visage	159408	-100	0	32767	-1/-1//
+159407	Glendra_Torin	sseru	1486	Heart of Seru	7664	Spell: Calming Visage	159407	-100	0	32767	-1/-1//
+159408	Grelan_Mandek	sseru	1485	Eye of Seru	7665	Spell: Illusion: Imp	159408	-100	0	32767	-1/-1//
+159407	Glendra_Torin	sseru	1486	Heart of Seru	7665	Spell: Illusion: Imp	159407	-100	0	32767	-1/-1//
+159218	Agrur_Halden	sseru	1484	Hand of Seru	7681	Spell: Cease	159218	-100	0	32767	-1/-1//
+159218	Agrur_Halden	sseru	1484	Hand of Seru	7682	Spell: Desist	159218	-100	0	32767	-1/-1//
+159218	Agrur_Halden	sseru	1484	Hand of Seru	7683	Spell: Instrument of Nife	159218	-100	0	32767	-1/-1//
+159218	Agrur_Halden	sseru	1484	Hand of Seru	7684	Spell: Divine Vigor	159218	-100	0	32767	-1/-1//
+159218	Agrur_Halden	sseru	1484	Hand of Seru	7685	Spell: Valor of Marr	159218	-100	0	32767	-1/-1//
+159415	Adelia_Jolanta	sseru	1486	Heart of Seru	7691	Spell: Tangling Weeds	159415	-100	0	32767	-1/-1//
+159408	Grelan_Mandek	sseru	1485	Eye of Seru	7691	Spell: Tangling Weeds	159408	-100	0	32767	-1/-1//
+159218	Agrur_Halden	sseru	1484	Hand of Seru	7691	Spell: Tangling Weeds	159218	-100	0	32767	-1/-1//
+159415	Adelia_Jolanta	sseru	1486	Heart of Seru	7692	Spell: Hawk Eye	159415	-100	0	32767	-1/-1//
+159408	Grelan_Mandek	sseru	1485	Eye of Seru	7692	Spell: Hawk Eye	159408	-100	0	32767	-1/-1//
+159218	Agrur_Halden	sseru	1484	Hand of Seru	7692	Spell: Hawk Eye	159218	-100	0	32767	-1/-1//
+159415	Adelia_Jolanta	sseru	1486	Heart of Seru	7693	Spell: Riftwind's Protection	159415	-100	0	32767	-1/-1//
+159408	Grelan_Mandek	sseru	1485	Eye of Seru	7693	Spell: Riftwind's Protection	159408	-100	0	32767	-1/-1//
+159218	Agrur_Halden	sseru	1484	Hand of Seru	7693	Spell: Riftwind's Protection	159218	-100	0	32767	-1/-1//
+159218	Agrur_Halden	sseru	1484	Hand of Seru	7694	Spell: Nature's Precision	159218	-100	0	32767	-1/-1//
+159415	Adelia_Jolanta	sseru	1486	Heart of Seru	7694	Spell: Nature's Precision	159415	-100	0	32767	-1/-1//
+159408	Grelan_Mandek	sseru	1485	Eye of Seru	7694	Spell: Nature's Precision	159408	-100	0	32767	-1/-1//
+159218	Agrur_Halden	sseru	1484	Hand of Seru	7695	Spell: Force of Nature	159218	-100	0	32767	-1/-1//
+159415	Adelia_Jolanta	sseru	1486	Heart of Seru	7695	Spell: Force of Nature	159415	-100	0	32767	-1/-1//
+159408	Grelan_Mandek	sseru	1485	Eye of Seru	7695	Spell: Force of Nature	159408	-100	0	32767	-1/-1//
+55381	a_clockwork_weaponsmith	akanon	288	Merchants of Ak`Anon	8001	Throwing Knife	55381	-100	0	32767	-1/-1//
+55114	a_clockwork_rogue	akanon	288	Merchants of Ak`Anon	8001	Throwing Knife	55114	-100	0	32767	-1/-1//
+113173	Ymik	kael	448	Kromzek	8003	Longbow	113173	-100	0	32767	-1/-1//
+103100	Haggle_Baron_Dry`dn	chardok chardok_instanced	451	Brood of Di`Zok	8005	Arrow	103100	-100	0	32767	-1/-1//
+113173	Ymik	kael	448	Kromzek	8005	Arrow	113173	-100	0	32767	-1/-1//
+55381	a_clockwork_weaponsmith	akanon	288	Merchants of Ak`Anon	8007	Shuriken	55381	-100	0	32767	-1/-1//
+55114	a_clockwork_rogue	akanon	288	Merchants of Ak`Anon	8007	Shuriken	55114	-100	0	32767	-1/-1//
+55383	a_clockwork_weaponsmith	akanon	288	Merchants of Ak`Anon	8008	Throwing Axe	55383	-100	0	32767	-1/-1//
+55353	a_clockwork_weaponsmith	akanon	288	Merchants of Ak`Anon	8008	Throwing Axe	55353	-100	0	32767	-1/-1//
+55114	a_clockwork_rogue	akanon	288	Merchants of Ak`Anon	8008	Throwing Axe	55114	-100	0	32767	-1/-1//
+42059	Cazum_N`Tan	neriakc	239	The Dead	8009	Short Bow	42059	-100	0	32767	-1/-1//
+45063	Felia_Milltorn	qcat	221	Bloodsabers	8009	Short Bow	45063	-100	0	32767	-1/-1//
+19034	Joana_Jinklebelly	rivervale	292	Merchants of Rivervale	8050	Large Groove Nocks	19034	-100	0	32767	-1/-1//
+19034	Joana_Jinklebelly	rivervale	292	Merchants of Rivervale	8051	Medium Groove Nocks	19034	-100	0	32767	-1/-1//
+19034	Joana_Jinklebelly	rivervale	292	Merchants of Rivervale	8052	Small Groove Nocks	19034	-100	0	32767	-1/-1//
+19034	Joana_Jinklebelly	rivervale	292	Merchants of Rivervale	8055	Field Point Arrowheads	19034	-100	0	32767	-1/-1//
+19034	Joana_Jinklebelly	rivervale	292	Merchants of Rivervale	8056	Hooked Arrowheads	19034	-100	0	32767	-1/-1//
+19034	Joana_Jinklebelly	rivervale	292	Merchants of Rivervale	8057	Silver Tipped Arrowheads	19034	-100	0	32767	-1/-1//
+19034	Joana_Jinklebelly	rivervale	292	Merchants of Rivervale	8060	Bundled Wooden Arrow Shafts	19034	-100	0	32767	-1/-1//
+19034	Joana_Jinklebelly	rivervale	292	Merchants of Rivervale	8061	Bundled Bone Arrow Shafts	19034	-100	0	32767	-1/-1//
+19034	Joana_Jinklebelly	rivervale	292	Merchants of Rivervale	8062	Bundled Ceramic Arrow Shafts	19034	-100	0	32767	-1/-1//
+19034	Joana_Jinklebelly	rivervale	292	Merchants of Rivervale	8063	Bundled Steel Arrow Shafts	19034	-100	0	32767	-1/-1//
+19034	Joana_Jinklebelly	rivervale	292	Merchants of Rivervale	8064	Several Round Cut Fletchings	19034	-100	0	32767	-1/-1//
+19034	Joana_Jinklebelly	rivervale	292	Merchants of Rivervale	8065	Several Parabolic Cut Fletchings	19034	-100	0	32767	-1/-1//
+19034	Joana_Jinklebelly	rivervale	292	Merchants of Rivervale	8066	Several Shield Cut Fletchings	19034	-100	0	32767	-1/-1//
+19034	Joana_Jinklebelly	rivervale	292	Merchants of Rivervale	8067	Set of Wooden Arrow Vanes	19034	-100	0	32767	-1/-1//
+19034	Joana_Jinklebelly	rivervale	292	Merchants of Rivervale	8068	Set of Bone Arrow Vanes	19034	-100	0	32767	-1/-1//
+19034	Joana_Jinklebelly	rivervale	292	Merchants of Rivervale	8069	Set of Ceramic Arrow Vanes	19034	-100	0	32767	-1/-1//
+42059	Cazum_N`Tan	neriakc	239	The Dead	9002	Round Shield	42059	-100	0	32767	-1/-1//
+45063	Felia_Milltorn	qcat	221	Bloodsabers	9002	Round Shield	45063	-100	0	32767	-1/-1//
+55381	a_clockwork_weaponsmith	akanon	288	Merchants of Ak`Anon	9008	Parrying Dagger	55381	-100	0	32767	-1/-1//
+55114	a_clockwork_rogue	akanon	288	Merchants of Ak`Anon	9008	Parrying Dagger	55114	-100	0	32767	-1/-1//
+159066	Gaston_Facetmaker	sseru	1499	Citizens of Seru	9731	Celestial Solvent	159066	-100	0	32767	-1/-1//
+159066	Gaston_Facetmaker	sseru	1499	Citizens of Seru	9962	Tiny Jade Inlaid Coffin	159066	-100	0	32767	-1/-1//
+55375	a_clockwork_jeweler	akanon	288	Merchants of Ak`Anon	10011	Carnelian	55375	-100	0	32767	-1/-1//
+114481	Tulgadin	skyshrine	430	Claws of Veeshan	10011	Carnelian	114481	-100	0	32767	-1/-1//
+129005	Coldain_Outcast	thurgadinb	406	Coldain	10011	Carnelian	129005	-100	0	32767	-1/-1//
+55375	a_clockwork_jeweler	akanon	288	Merchants of Ak`Anon	10015	Malachite	55375	-100	0	32767	-1/-1//
+159066	Gaston_Facetmaker	sseru	1499	Citizens of Seru	10015	Malachite	159066	-100	0	32767	-1/-1//
+114481	Tulgadin	skyshrine	430	Claws of Veeshan	10015	Malachite	114481	-100	0	32767	-1/-1//
+113173	Ymik	kael	448	Kromzek	10015	Malachite	113173	-100	0	32767	-1/-1//
+129005	Coldain_Outcast	thurgadinb	406	Coldain	10015	Malachite	129005	-100	0	32767	-1/-1//
+55375	a_clockwork_jeweler	akanon	288	Merchants of Ak`Anon	10016	Lapis Lazuli	55375	-100	0	32767	-1/-1//
+114481	Tulgadin	skyshrine	430	Claws of Veeshan	10016	Lapis Lazuli	114481	-100	0	32767	-1/-1//
+129005	Coldain_Outcast	thurgadinb	406	Coldain	10016	Lapis Lazuli	129005	-100	0	32767	-1/-1//
+55375	a_clockwork_jeweler	akanon	288	Merchants of Ak`Anon	10017	Turquoise	55375	-100	0	32767	-1/-1//
+114481	Tulgadin	skyshrine	430	Claws of Veeshan	10017	Turquoise	114481	-100	0	32767	-1/-1//
+129005	Coldain_Outcast	thurgadinb	406	Coldain	10017	Turquoise	129005	-100	0	32767	-1/-1//
+55375	a_clockwork_jeweler	akanon	288	Merchants of Ak`Anon	10018	Hematite	55375	-100	0	32767	-1/-1//
+114481	Tulgadin	skyshrine	430	Claws of Veeshan	10018	Hematite	114481	-100	0	32767	-1/-1//
+129005	Coldain_Outcast	thurgadinb	406	Coldain	10018	Hematite	129005	-100	0	32767	-1/-1//
+55375	a_clockwork_jeweler	akanon	288	Merchants of Ak`Anon	10019	Bloodstone	55375	-100	0	32767	-1/-1//
+159066	Gaston_Facetmaker	sseru	1499	Citizens of Seru	10019	Bloodstone	159066	-100	0	32767	-1/-1//
+114481	Tulgadin	skyshrine	430	Claws of Veeshan	10019	Bloodstone	114481	-100	0	32767	-1/-1//
+129005	Coldain_Outcast	thurgadinb	406	Coldain	10019	Bloodstone	129005	-100	0	32767	-1/-1//
+55375	a_clockwork_jeweler	akanon	288	Merchants of Ak`Anon	10020	Jasper	55375	-100	0	32767	-1/-1//
+114481	Tulgadin	skyshrine	430	Claws of Veeshan	10020	Jasper	114481	-100	0	32767	-1/-1//
+129005	Coldain_Outcast	thurgadinb	406	Coldain	10020	Jasper	129005	-100	0	32767	-1/-1//
+55375	a_clockwork_jeweler	akanon	288	Merchants of Ak`Anon	10021	Star Rose Quartz	55375	-100	0	32767	-1/-1//
+114481	Tulgadin	skyshrine	430	Claws of Veeshan	10021	Star Rose Quartz	114481	-100	0	32767	-1/-1//
+129005	Coldain_Outcast	thurgadinb	406	Coldain	10021	Star Rose Quartz	129005	-100	0	32767	-1/-1//
+55375	a_clockwork_jeweler	akanon	288	Merchants of Ak`Anon	10022	Amber	55375	-100	0	32767	-1/-1//
+159066	Gaston_Facetmaker	sseru	1499	Citizens of Seru	10022	Amber	159066	-100	0	32767	-1/-1//
+114481	Tulgadin	skyshrine	430	Claws of Veeshan	10022	Amber	114481	-100	0	32767	-1/-1//
+129005	Coldain_Outcast	thurgadinb	406	Coldain	10022	Amber	129005	-100	0	32767	-1/-1//
+55375	a_clockwork_jeweler	akanon	288	Merchants of Ak`Anon	10023	Jade	55375	-100	0	32767	-1/-1//
+114481	Tulgadin	skyshrine	430	Claws of Veeshan	10023	Jade	114481	-100	0	32767	-1/-1//
+129005	Coldain_Outcast	thurgadinb	406	Coldain	10023	Jade	129005	-100	0	32767	-1/-1//
+55375	a_clockwork_jeweler	akanon	288	Merchants of Ak`Anon	10024	Pearl	55375	-100	0	32767	-1/-1//
+103100	Haggle_Baron_Dry`dn	chardok chardok_instanced	451	Brood of Di`Zok	10024	Pearl	103100	-100	0	32767	-1/-1//
+159066	Gaston_Facetmaker	sseru	1499	Citizens of Seru	10024	Pearl	159066	-100	0	32767	-1/-1//
+114481	Tulgadin	skyshrine	430	Claws of Veeshan	10024	Pearl	114481	-100	0	32767	-1/-1//
+129005	Coldain_Outcast	thurgadinb	406	Coldain	10024	Pearl	129005	-100	0	32767	-1/-1//
+55375	a_clockwork_jeweler	akanon	288	Merchants of Ak`Anon	10025	Topaz	55375	-100	0	32767	-1/-1//
+114481	Tulgadin	skyshrine	430	Claws of Veeshan	10025	Topaz	114481	-100	0	32767	-1/-1//
+129005	Coldain_Outcast	thurgadinb	406	Coldain	10025	Topaz	129005	-100	0	32767	-1/-1//
+55375	a_clockwork_jeweler	akanon	288	Merchants of Ak`Anon	10026	Cat's Eye Agate	55375	-100	0	32767	-1/-1//
+159066	Gaston_Facetmaker	sseru	1499	Citizens of Seru	10026	Cat's Eye Agate	159066	-100	0	32767	-1/-1//
+114481	Tulgadin	skyshrine	430	Claws of Veeshan	10026	Cat's Eye Agate	114481	-100	0	32767	-1/-1//
+129005	Coldain_Outcast	thurgadinb	406	Coldain	10026	Cat's Eye Agate	129005	-100	0	32767	-1/-1//
+55375	a_clockwork_jeweler	akanon	288	Merchants of Ak`Anon	10027	Onyx	55375	-100	0	32767	-1/-1//
+114481	Tulgadin	skyshrine	430	Claws of Veeshan	10027	Onyx	114481	-100	0	32767	-1/-1//
+129005	Coldain_Outcast	thurgadinb	406	Coldain	10027	Onyx	129005	-100	0	32767	-1/-1//
+55375	a_clockwork_jeweler	akanon	288	Merchants of Ak`Anon	10028	Peridot	55375	-100	0	32767	-1/-1//
+103100	Haggle_Baron_Dry`dn	chardok chardok_instanced	451	Brood of Di`Zok	10028	Peridot	103100	-100	0	32767	-1/-1//
+159066	Gaston_Facetmaker	sseru	1499	Citizens of Seru	10028	Peridot	159066	-100	0	32767	-1/-1//
+114481	Tulgadin	skyshrine	430	Claws of Veeshan	10028	Peridot	114481	-100	0	32767	-1/-1//
+113173	Ymik	kael	448	Kromzek	10028	Peridot	113173	-100	0	32767	-1/-1//
+126180	#a_jovial_white_knight	∅	0	None	10028	Peridot	126180	-100	0	32767	-1/-1//
+129005	Coldain_Outcast	thurgadinb	406	Coldain	10028	Peridot	129005	-100	0	32767	-1/-1//
+55375	a_clockwork_jeweler	akanon	288	Merchants of Ak`Anon	10029	Emerald	55375	-100	0	32767	-1/-1//
+103100	Haggle_Baron_Dry`dn	chardok chardok_instanced	451	Brood of Di`Zok	10029	Emerald	103100	-100	0	32767	-1/-1//
+159066	Gaston_Facetmaker	sseru	1499	Citizens of Seru	10029	Emerald	159066	-100	0	32767	-1/-1//
+114481	Tulgadin	skyshrine	430	Claws of Veeshan	10029	Emerald	114481	-100	0	32767	-1/-1//
+129005	Coldain_Outcast	thurgadinb	406	Coldain	10029	Emerald	129005	-100	0	32767	-1/-1//
+55375	a_clockwork_jeweler	akanon	288	Merchants of Ak`Anon	10030	Opal	55375	-100	0	32767	-1/-1//
+114481	Tulgadin	skyshrine	430	Claws of Veeshan	10030	Opal	114481	-100	0	32767	-1/-1//
+129005	Coldain_Outcast	thurgadinb	406	Coldain	10030	Opal	129005	-100	0	32767	-1/-1//
+159265	Asotha_Balais	sseru	1499	Citizens of Seru	10031	Fire Opal	159265	-100	0	32767	-1/-1//
+55100	a_clockwork_jeweler	akanon	288	Merchants of Ak`Anon	10031	Fire Opal	55351	-100	0	32767	-1/-1//
+55351	a_clockwork_jeweler	akanon	288	Merchants of Ak`Anon	10031	Fire Opal	55351	-100	0	32767	-1/-1//
+55375	a_clockwork_jeweler	akanon	288	Merchants of Ak`Anon	10031	Fire Opal	55375	-100	0	32767	-1/-1//
+159265	Asotha_Balais	sseru	1499	Citizens of Seru	10032	Star Ruby	159265	-100	0	32767	-1/-1//
+55100	a_clockwork_jeweler	akanon	288	Merchants of Ak`Anon	10032	Star Ruby	55351	-100	0	32767	-1/-1//
+55351	a_clockwork_jeweler	akanon	288	Merchants of Ak`Anon	10032	Star Ruby	55351	-100	0	32767	-1/-1//
+159265	Asotha_Balais	sseru	1499	Citizens of Seru	10033	Fire Emerald	159265	-100	0	32767	-1/-1//
+55100	a_clockwork_jeweler	akanon	288	Merchants of Ak`Anon	10033	Fire Emerald	55351	-100	0	32767	-1/-1//
+55351	a_clockwork_jeweler	akanon	288	Merchants of Ak`Anon	10033	Fire Emerald	55351	-100	0	32767	-1/-1//
+55375	a_clockwork_jeweler	akanon	288	Merchants of Ak`Anon	10034	Sapphire	55375	-100	0	32767	-1/-1//
+55375	a_clockwork_jeweler	akanon	288	Merchants of Ak`Anon	10035	Ruby	55375	-100	0	32767	-1/-1//
+114481	Tulgadin	skyshrine	430	Claws of Veeshan	10035	Ruby	114481	-100	0	32767	-1/-1//
+129005	Coldain_Outcast	thurgadinb	406	Coldain	10035	Ruby	129005	-100	0	32767	-1/-1//
+52049	Raztara	grobb	376	Grobb Merchants	10073	Dufrenite	52049	-100	0	32767	-1/-1//
+9066	Lysa_Truegreen	freportw	220	Arcane Scientists	10307	Fire Beetle Eye	9066	-100	0	32767	-1/-1//
+20080	Jeena_Firechaser	kithicor	346	Commons Residents	10307	Fire Beetle Eye	20080	-100	0	32767	-1/-1//
+19034	Joana_Jinklebelly	rivervale	292	Merchants of Rivervale	10763	Arrow Shaft Mold	19034	-100	0	32767	-1/-1//
+129008	Coldain_Outcast	thurgadinb	406	Coldain	12004	Small Gorget Mold	129008	-100	0	32767	-1/-1//
+129008	Coldain_Outcast	thurgadinb	406	Coldain	12005	Small Bracer Sectional Mold	129008	-100	0	32767	-1/-1//
+40000	#Putad	neriaka	236	Dark Bargainers	12012	File Mold	40008	-100	0	32767	-1/-1//
+40008	Ungia	neriaka	236	Dark Bargainers	12012	File Mold	40008	-100	0	32767	-1/-1//
+40000	#Putad	neriaka	236	Dark Bargainers	12013	Lantern Casing Mold	40008	-100	0	32767	-1/-1//
+40008	Ungia	neriaka	236	Dark Bargainers	12013	Lantern Casing Mold	40008	-100	0	32767	-1/-1//
+129008	Coldain_Outcast	thurgadinb	406	Coldain	12013	Lantern Casing Mold	129008	-100	0	32767	-1/-1//
+40000	#Putad	neriaka	236	Dark Bargainers	12019	Needle Mold	40008	-100	0	32767	-1/-1//
+40008	Ungia	neriaka	236	Dark Bargainers	12019	Needle Mold	40008	-100	0	32767	-1/-1//
+42001	Hutyn_L`Lozz	neriakc	236	Dark Bargainers	12019	Needle Mold	42001	-100	0	32767	-1/-1//
+40000	#Putad	neriaka	236	Dark Bargainers	12027	Hinge Mold	40008	-100	0	32767	-1/-1//
+40008	Ungia	neriaka	236	Dark Bargainers	12027	Hinge Mold	40008	-100	0	32767	-1/-1//
+129008	Coldain_Outcast	thurgadinb	406	Coldain	12028	Small Boot Mold	129008	-100	0	32767	-1/-1//
+129008	Coldain_Outcast	thurgadinb	406	Coldain	12029	Small Helm Mold	129008	-100	0	32767	-1/-1//
+129008	Coldain_Outcast	thurgadinb	406	Coldain	12030	Small Mask Mold	129008	-100	0	32767	-1/-1//
+129008	Coldain_Outcast	thurgadinb	406	Coldain	12031	Small Mantle Sectional Mold	129008	-100	0	32767	-1/-1//
+129008	Coldain_Outcast	thurgadinb	406	Coldain	12032	Small Cloak Sectional Mold	129008	-100	0	32767	-1/-1//
+129008	Coldain_Outcast	thurgadinb	406	Coldain	12033	Small Belt Sectional Mold	129008	-100	0	32767	-1/-1//
+129008	Coldain_Outcast	thurgadinb	406	Coldain	12034	Small Sleeves Sectional Mold	129008	-100	0	32767	-1/-1//
+129008	Coldain_Outcast	thurgadinb	406	Coldain	12035	Small Leggings Sectional Mold	129008	-100	0	32767	-1/-1//
+159264	Boloth_Daeron	sseru	1499	Citizens of Seru	12036	Dual-Edged Blade Mold	159264	-100	0	32767	-1/-1//
+159264	Boloth_Daeron	sseru	1499	Citizens of Seru	12037	Heavy Steel Blade Mold	159264	-100	0	32767	-1/-1//
+159264	Boloth_Daeron	sseru	1499	Citizens of Seru	12045	Spiked Ball Mold	159264	-100	0	32767	-1/-1//
+55374	a_clockwork_armorer	akanon	288	Merchants of Ak`Anon	12046	Hilt Mold	55374	-100	0	32767	-1/-1//
+159264	Boloth_Daeron	sseru	1499	Citizens of Seru	12046	Hilt Mold	159264	-100	0	32767	-1/-1//
+40000	#Putad	neriaka	236	Dark Bargainers	12057	Thimble Mold	40008	-100	0	32767	-1/-1//
+40008	Ungia	neriaka	236	Dark Bargainers	12057	Thimble Mold	40008	-100	0	32767	-1/-1//
+42001	Hutyn_L`Lozz	neriakc	236	Dark Bargainers	12057	Thimble Mold	42001	-100	0	32767	-1/-1//
+159264	Boloth_Daeron	sseru	1499	Citizens of Seru	12060	Pommel Mold	159264	-100	0	32767	-1/-1//
+40000	#Putad	neriaka	236	Dark Bargainers	12061	Small Container Base Mold	40008	-100	0	32767	-1/-1//
+40008	Ungia	neriaka	236	Dark Bargainers	12061	Small Container Base Mold	40008	-100	0	32767	-1/-1//
+40000	#Putad	neriaka	236	Dark Bargainers	12062	Container Base Mold	40008	-100	0	32767	-1/-1//
+40008	Ungia	neriaka	236	Dark Bargainers	12062	Container Base Mold	40008	-100	0	32767	-1/-1//
+40000	#Putad	neriaka	236	Dark Bargainers	12063	Large Container Base Mold	40008	-100	0	32767	-1/-1//
+40008	Ungia	neriaka	236	Dark Bargainers	12063	Large Container Base Mold	40008	-100	0	32767	-1/-1//
+129008	Coldain_Outcast	thurgadinb	406	Coldain	12064	Small Mail Sectional Mold	129008	-100	0	32767	-1/-1//
+40000	#Putad	neriaka	236	Dark Bargainers	12068	Small Container Lid Mold	40008	-100	0	32767	-1/-1//
+40008	Ungia	neriaka	236	Dark Bargainers	12068	Small Container Lid Mold	40008	-100	0	32767	-1/-1//
+40000	#Putad	neriaka	236	Dark Bargainers	12069	Container Lid Mold	40008	-100	0	32767	-1/-1//
+40008	Ungia	neriaka	236	Dark Bargainers	12069	Container Lid Mold	40008	-100	0	32767	-1/-1//
+40000	#Putad	neriaka	236	Dark Bargainers	12070	Large Container Lid Mold	40008	-100	0	32767	-1/-1//
+40008	Ungia	neriaka	236	Dark Bargainers	12070	Large Container Lid Mold	40008	-100	0	32767	-1/-1//
+40000	#Putad	neriaka	236	Dark Bargainers	12077	Toolbox Mold	40008	-100	0	32767	-1/-1//
+40008	Ungia	neriaka	236	Dark Bargainers	12077	Toolbox Mold	40008	-100	0	32767	-1/-1//
+55380	a_clockwork_tailor	akanon	288	Merchants of Ak`Anon	12087	Fleeting Quiver Pattern	55380	-100	0	32767	-1/-1//
+159267	Laren_Goldthimble	sseru	1499	Citizens of Seru	12087	Fleeting Quiver Pattern	159267	-100	0	32767	-1/-1//
+42001	Hutyn_L`Lozz	neriakc	236	Dark Bargainers	12087	Fleeting Quiver Pattern	42001	-100	0	32767	-1/-1//
+55380	a_clockwork_tailor	akanon	288	Merchants of Ak`Anon	12088	Quiver Pattern	55380	-100	0	32767	-1/-1//
+159267	Laren_Goldthimble	sseru	1499	Citizens of Seru	12088	Quiver Pattern	159267	-100	0	32767	-1/-1//
+42001	Hutyn_L`Lozz	neriakc	236	Dark Bargainers	12088	Quiver Pattern	42001	-100	0	32767	-1/-1//
+55380	a_clockwork_tailor	akanon	288	Merchants of Ak`Anon	12089	Backpack Pattern	55380	-100	0	32767	-1/-1//
+159267	Laren_Goldthimble	sseru	1499	Citizens of Seru	12089	Backpack Pattern	159267	-100	0	32767	-1/-1//
+42001	Hutyn_L`Lozz	neriakc	236	Dark Bargainers	12089	Backpack Pattern	42001	-100	0	32767	-1/-1//
+129008	Coldain_Outcast	thurgadinb	406	Coldain	12091	Small Gauntlet Mold	129008	-100	0	32767	-1/-1//
+55380	a_clockwork_tailor	akanon	288	Merchants of Ak`Anon	12094	Robe Pattern	55380	-100	0	32767	-1/-1//
+159267	Laren_Goldthimble	sseru	1499	Citizens of Seru	12094	Robe Pattern	159267	-100	0	32767	-1/-1//
+21069	Noresa_Sparkle	commons	346	Commons Residents	12353	A Sparkling Sapphire	21069	-100	0	32767	-1/-1//
+9123	Toxdil	freportw	371	Ghouls of Neriak	12630	Purification Tablet	9123	-100	0	32767	-1/-1//
+114469	Raelrik	skyshrine	430	Claws of Veeshan	12647	Scorpion Meat	114469	-100	0	32767	-1/-1//
+181034	##Selia_Wetstone	∅	1597	Residents of Jaggedpine	13001	Wooden Flute	181182	-100	0	32767	-1/-1//
+181182	#Selia_Wetstone	jaggedpine	1597	Residents of Jaggedpine	13001	Wooden Flute	181182	-100	0	32767	-1/-1//
+181034	##Selia_Wetstone	∅	1597	Residents of Jaggedpine	13002	Torch	181182	-100	0	32767	-1/-1//
+181182	#Selia_Wetstone	jaggedpine	1597	Residents of Jaggedpine	13002	Torch	181182	-100	0	32767	-1/-1//
+170149	Frantip_Dalonus	twilight	1502	Katta Castellum Citizens	13002	Torch	170149	-100	0	32767	-1/-1//
+55390	a_clockwork_merchant	akanon	288	Merchants of Ak`Anon	13002	Torch	55390	-100	0	32767	-1/-1//
+55389	a_clockwork_merchant	akanon	288	Merchants of Ak`Anon	13002	Torch	55389	-100	0	32767	-1/-1//
+159003	Falwin_Sugero	sseru	1499	Citizens of Seru	13002	Torch	159003	-100	0	32767	-1/-1//
+159004	Taldris_Copio	sseru	1499	Citizens of Seru	13002	Torch	159003	-100	0	32767	-1/-1//
+159011	Tala_Praebo	sseru	1499	Citizens of Seru	13002	Torch	159003	-100	0	32767	-1/-1//
+159013	Nyrick_Exorno	sseru	1499	Citizens of Seru	13002	Torch	159003	-100	0	32767	-1/-1//
+159016	Cobaen_Venum	sseru	1499	Citizens of Seru	13002	Torch	159003	-100	0	32767	-1/-1//
+55391	a_clockwork_merchant	akanon	288	Merchants of Ak`Anon	13002	Torch	55391	-100	0	32767	-1/-1//
+114469	Raelrik	skyshrine	430	Claws of Veeshan	13002	Torch	114469	-100	0	32767	-1/-1//
+181034	##Selia_Wetstone	∅	1597	Residents of Jaggedpine	13003	Small Lantern	181182	-100	0	32767	-1/-1//
+181182	#Selia_Wetstone	jaggedpine	1597	Residents of Jaggedpine	13003	Small Lantern	181182	-100	0	32767	-1/-1//
+170149	Frantip_Dalonus	twilight	1502	Katta Castellum Citizens	13003	Small Lantern	170149	-100	0	32767	-1/-1//
+55390	a_clockwork_merchant	akanon	288	Merchants of Ak`Anon	13003	Small Lantern	55390	-100	0	32767	-1/-1//
+55389	a_clockwork_merchant	akanon	288	Merchants of Ak`Anon	13003	Small Lantern	55389	-100	0	32767	-1/-1//
+159003	Falwin_Sugero	sseru	1499	Citizens of Seru	13003	Small Lantern	159003	-100	0	32767	-1/-1//
+159004	Taldris_Copio	sseru	1499	Citizens of Seru	13003	Small Lantern	159003	-100	0	32767	-1/-1//
+159011	Tala_Praebo	sseru	1499	Citizens of Seru	13003	Small Lantern	159003	-100	0	32767	-1/-1//
+159013	Nyrick_Exorno	sseru	1499	Citizens of Seru	13003	Small Lantern	159003	-100	0	32767	-1/-1//
+159016	Cobaen_Venum	sseru	1499	Citizens of Seru	13003	Small Lantern	159003	-100	0	32767	-1/-1//
+55391	a_clockwork_merchant	akanon	288	Merchants of Ak`Anon	13003	Small Lantern	55391	-100	0	32767	-1/-1//
+114469	Raelrik	skyshrine	430	Claws of Veeshan	13003	Small Lantern	114469	-100	0	32767	-1/-1//
+181034	##Selia_Wetstone	∅	1597	Residents of Jaggedpine	13004	Large Lantern	181182	-100	0	32767	-1/-1//
+181182	#Selia_Wetstone	jaggedpine	1597	Residents of Jaggedpine	13004	Large Lantern	181182	-100	0	32767	-1/-1//
+55390	a_clockwork_merchant	akanon	288	Merchants of Ak`Anon	13004	Large Lantern	55390	-100	0	32767	-1/-1//
+55389	a_clockwork_merchant	akanon	288	Merchants of Ak`Anon	13004	Large Lantern	55389	-100	0	32767	-1/-1//
+159003	Falwin_Sugero	sseru	1499	Citizens of Seru	13004	Large Lantern	159003	-100	0	32767	-1/-1//
+159004	Taldris_Copio	sseru	1499	Citizens of Seru	13004	Large Lantern	159003	-100	0	32767	-1/-1//
+159011	Tala_Praebo	sseru	1499	Citizens of Seru	13004	Large Lantern	159003	-100	0	32767	-1/-1//
+159013	Nyrick_Exorno	sseru	1499	Citizens of Seru	13004	Large Lantern	159003	-100	0	32767	-1/-1//
+159016	Cobaen_Venum	sseru	1499	Citizens of Seru	13004	Large Lantern	159003	-100	0	32767	-1/-1//
+55391	a_clockwork_merchant	akanon	288	Merchants of Ak`Anon	13004	Large Lantern	55391	-100	0	32767	-1/-1//
+114469	Raelrik	skyshrine	430	Claws of Veeshan	13004	Large Lantern	114469	-100	0	32767	-1/-1//
+114467	Grudash_the_Baker	skyshrine	430	Claws of Veeshan	13005	Iron Ration	114467	-100	0	32767	-1/-1//
+114639	#Grudash_the_Baker	skyshrine	430	Claws of Veeshan	13005	Iron Ration	114467	-100	0	32767	-1/-1//
+159365	Mal_Garton	sseru	1499	Citizens of Seru	13005	Iron Ration	159365	-100	0	32767	-1/-1//
+170149	Frantip_Dalonus	twilight	1502	Katta Castellum Citizens	13005	Iron Ration	170149	-100	0	32767	-1/-1//
+40042	Tal_Drana	neriaka	236	Dark Bargainers	13005	Iron Ration	40042	-100	0	32767	-1/-1//
+55390	a_clockwork_merchant	akanon	288	Merchants of Ak`Anon	13005	Iron Ration	55390	-100	0	32767	-1/-1//
+55389	a_clockwork_merchant	akanon	288	Merchants of Ak`Anon	13005	Iron Ration	55389	-100	0	32767	-1/-1//
+55391	a_clockwork_merchant	akanon	288	Merchants of Ak`Anon	13005	Iron Ration	55391	-100	0	32767	-1/-1//
+114496	Ruru_the_Cook	skyshrine	430	Claws of Veeshan	13005	Iron Ration	114496	-100	0	32767	-1/-1//
+114467	Grudash_the_Baker	skyshrine	430	Claws of Veeshan	13006	Water Flask	114467	-100	0	32767	-1/-1//
+114639	#Grudash_the_Baker	skyshrine	430	Claws of Veeshan	13006	Water Flask	114467	-100	0	32767	-1/-1//
+159365	Mal_Garton	sseru	1499	Citizens of Seru	13006	Water Flask	159365	-100	0	32767	-1/-1//
+170149	Frantip_Dalonus	twilight	1502	Katta Castellum Citizens	13006	Water Flask	170149	-100	0	32767	-1/-1//
+55391	a_clockwork_merchant	akanon	288	Merchants of Ak`Anon	13006	Water Flask	55391	-100	0	32767	-1/-1//
+55390	a_clockwork_merchant	akanon	288	Merchants of Ak`Anon	13006	Water Flask	55390	-100	0	32767	-1/-1//
+40042	Tal_Drana	neriaka	236	Dark Bargainers	13006	Water Flask	40042	-100	0	32767	-1/-1//
+55389	a_clockwork_merchant	akanon	288	Merchants of Ak`Anon	13006	Water Flask	55389	-100	0	32767	-1/-1//
+159003	Falwin_Sugero	sseru	1499	Citizens of Seru	13006	Water Flask	159003	-100	0	32767	-1/-1//
+159004	Taldris_Copio	sseru	1499	Citizens of Seru	13006	Water Flask	159003	-100	0	32767	-1/-1//
+159011	Tala_Praebo	sseru	1499	Citizens of Seru	13006	Water Flask	159003	-100	0	32767	-1/-1//
+159013	Nyrick_Exorno	sseru	1499	Citizens of Seru	13006	Water Flask	159003	-100	0	32767	-1/-1//
+159016	Cobaen_Venum	sseru	1499	Citizens of Seru	13006	Water Flask	159003	-100	0	32767	-1/-1//
+114469	Raelrik	skyshrine	430	Claws of Veeshan	13006	Water Flask	114469	-100	0	32767	-1/-1//
+114496	Ruru_the_Cook	skyshrine	430	Claws of Veeshan	13006	Water Flask	114496	-100	0	32767	-1/-1//
+170149	Frantip_Dalonus	twilight	1502	Katta Castellum Citizens	13007	Ration	170149	-100	0	32767	-1/-1//
+114467	Grudash_the_Baker	skyshrine	430	Claws of Veeshan	13007	Ration	114467	-100	0	32767	-1/-1//
+114639	#Grudash_the_Baker	skyshrine	430	Claws of Veeshan	13007	Ration	114467	-100	0	32767	-1/-1//
+159365	Mal_Garton	sseru	1499	Citizens of Seru	13007	Ration	159365	-100	0	32767	-1/-1//
+40042	Tal_Drana	neriaka	236	Dark Bargainers	13007	Ration	40042	-100	0	32767	-1/-1//
+55390	a_clockwork_merchant	akanon	288	Merchants of Ak`Anon	13007	Ration	55390	-100	0	32767	-1/-1//
+55389	a_clockwork_merchant	akanon	288	Merchants of Ak`Anon	13007	Ration	55389	-100	0	32767	-1/-1//
+55391	a_clockwork_merchant	akanon	288	Merchants of Ak`Anon	13007	Ration	55391	-100	0	32767	-1/-1//
+114496	Ruru_the_Cook	skyshrine	430	Claws of Veeshan	13007	Ration	114496	-100	0	32767	-1/-1//
+159381	Filtin_Meran	sseru	1486	Heart of Seru	13008	Mead	159381	-100	0	32767	-1/-1//
+159382	Gaif_Dula	sseru	1486	Heart of Seru	13008	Mead	159381	-100	0	32767	-1/-1//
+181034	##Selia_Wetstone	∅	1597	Residents of Jaggedpine	13008	Mead	181182	-100	0	32767	-1/-1//
+181182	#Selia_Wetstone	jaggedpine	1597	Residents of Jaggedpine	13008	Mead	181182	-100	0	32767	-1/-1//
+170149	Frantip_Dalonus	twilight	1502	Katta Castellum Citizens	13008	Mead	170149	-100	0	32767	-1/-1//
+55391	a_clockwork_merchant	akanon	288	Merchants of Ak`Anon	13008	Mead	55391	-100	0	32767	-1/-1//
+55390	a_clockwork_merchant	akanon	288	Merchants of Ak`Anon	13008	Mead	55390	-100	0	32767	-1/-1//
+55389	a_clockwork_merchant	akanon	288	Merchants of Ak`Anon	13008	Mead	55389	-100	0	32767	-1/-1//
+159006	Top_McCallto	sseru	1484	Hand of Seru	13008	Mead	159007	-100	0	32767	-1/-1//
+159007	Mallon_Fraz	sseru	1485	Eye of Seru	13008	Mead	159007	-100	0	32767	-1/-1//
+159042	Miklos_Tiost	sseru	1487	Shoulders of Seru	13008	Mead	159007	-100	0	32767	-1/-1//
+181034	##Selia_Wetstone	∅	1597	Residents of Jaggedpine	13009	Bandages	181182	-100	0	32767	-1/-1//
+181182	#Selia_Wetstone	jaggedpine	1597	Residents of Jaggedpine	13009	Bandages	181182	-100	0	32767	-1/-1//
+170149	Frantip_Dalonus	twilight	1502	Katta Castellum Citizens	13009	Bandages	170149	-100	0	32767	-1/-1//
+55391	a_clockwork_merchant	akanon	288	Merchants of Ak`Anon	13009	Bandages	55391	-100	0	32767	-1/-1//
+55390	a_clockwork_merchant	akanon	288	Merchants of Ak`Anon	13009	Bandages	55390	-100	0	32767	-1/-1//
+55389	a_clockwork_merchant	akanon	288	Merchants of Ak`Anon	13009	Bandages	55389	-100	0	32767	-1/-1//
+159003	Falwin_Sugero	sseru	1499	Citizens of Seru	13009	Bandages	159003	-100	0	32767	-1/-1//
+159004	Taldris_Copio	sseru	1499	Citizens of Seru	13009	Bandages	159003	-100	0	32767	-1/-1//
+159011	Tala_Praebo	sseru	1499	Citizens of Seru	13009	Bandages	159003	-100	0	32767	-1/-1//
+159013	Nyrick_Exorno	sseru	1499	Citizens of Seru	13009	Bandages	159003	-100	0	32767	-1/-1//
+159016	Cobaen_Venum	sseru	1499	Citizens of Seru	13009	Bandages	159003	-100	0	32767	-1/-1//
+55114	a_clockwork_rogue	akanon	288	Merchants of Ak`Anon	13009	Bandages	55114	-100	0	32767	-1/-1//
+103100	Haggle_Baron_Dry`dn	chardok chardok_instanced	451	Brood of Di`Zok	13009	Bandages	103100	-100	0	32767	-1/-1//
+42059	Cazum_N`Tan	neriakc	239	The Dead	13009	Bandages	42059	-100	0	32767	-1/-1//
+45063	Felia_Milltorn	qcat	221	Bloodsabers	13009	Bandages	45063	-100	0	32767	-1/-1//
+114469	Raelrik	skyshrine	430	Claws of Veeshan	13009	Bandages	114469	-100	0	32767	-1/-1//
+55114	a_clockwork_rogue	akanon	288	Merchants of Ak`Anon	13010	Lockpicks	55114	-100	0	32767	-1/-1//
+181034	##Selia_Wetstone	∅	1597	Residents of Jaggedpine	13011	Lute	181182	-100	0	32767	-1/-1//
+181182	#Selia_Wetstone	jaggedpine	1597	Residents of Jaggedpine	13011	Lute	181182	-100	0	32767	-1/-1//
+181034	##Selia_Wetstone	∅	1597	Residents of Jaggedpine	13012	Horn	181182	-100	0	32767	-1/-1//
+181182	#Selia_Wetstone	jaggedpine	1597	Residents of Jaggedpine	13012	Horn	181182	-100	0	32767	-1/-1//
+114467	Grudash_the_Baker	skyshrine	430	Claws of Veeshan	13014	Muffin	114467	-100	0	32767	-1/-1//
+114639	#Grudash_the_Baker	skyshrine	430	Claws of Veeshan	13014	Muffin	114467	-100	0	32767	-1/-1//
+170149	Frantip_Dalonus	twilight	1502	Katta Castellum Citizens	13014	Muffin	170149	-100	0	32767	-1/-1//
+40042	Tal_Drana	neriaka	236	Dark Bargainers	13014	Muffin	40042	-100	0	32767	-1/-1//
+159002	Milner_McHazlo	sseru	1499	Citizens of Seru	13014	Muffin	159002	-100	0	32767	-1/-1//
+114496	Ruru_the_Cook	skyshrine	430	Claws of Veeshan	13014	Muffin	114496	-100	0	32767	-1/-1//
+114469	Raelrik	skyshrine	430	Claws of Veeshan	13014	Muffin	114469	-100	0	32767	-1/-1//
+159365	Mal_Garton	sseru	1499	Citizens of Seru	13015	Loaf of Bread	159365	-100	0	32767	-1/-1//
+114467	Grudash_the_Baker	skyshrine	430	Claws of Veeshan	13015	Loaf of Bread	114467	-100	0	32767	-1/-1//
+114639	#Grudash_the_Baker	skyshrine	430	Claws of Veeshan	13015	Loaf of Bread	114467	-100	0	32767	-1/-1//
+170149	Frantip_Dalonus	twilight	1502	Katta Castellum Citizens	13015	Loaf of Bread	170149	-100	0	32767	-1/-1//
+40042	Tal_Drana	neriaka	236	Dark Bargainers	13015	Loaf of Bread	40042	-100	0	32767	-1/-1//
+159002	Milner_McHazlo	sseru	1499	Citizens of Seru	13015	Loaf of Bread	159002	-100	0	32767	-1/-1//
+114469	Raelrik	skyshrine	430	Claws of Veeshan	13015	Loaf of Bread	114469	-100	0	32767	-1/-1//
+114496	Ruru_the_Cook	skyshrine	430	Claws of Veeshan	13015	Loaf of Bread	114496	-100	0	32767	-1/-1//
+114467	Grudash_the_Baker	skyshrine	430	Claws of Veeshan	13016	Bottle of Kalish	114467	-100	0	32767	-1/-1//
+114639	#Grudash_the_Baker	skyshrine	430	Claws of Veeshan	13016	Bottle of Kalish	114467	-100	0	32767	-1/-1//
+159365	Mal_Garton	sseru	1499	Citizens of Seru	13016	Bottle of Kalish	159365	-100	0	32767	-1/-1//
+40042	Tal_Drana	neriaka	236	Dark Bargainers	13016	Bottle of Kalish	40042	-100	0	32767	-1/-1//
+114496	Ruru_the_Cook	skyshrine	430	Claws of Veeshan	13016	Bottle of Kalish	114496	-100	0	32767	-1/-1//
+159365	Mal_Garton	sseru	1499	Citizens of Seru	13017	Meat Pie	159365	-100	0	32767	-1/-1//
+159365	Mal_Garton	sseru	1499	Citizens of Seru	13018	Short Ale	159365	-100	0	32767	-1/-1//
+159006	Top_McCallto	sseru	1484	Hand of Seru	13018	Short Ale	159007	-100	0	32767	-1/-1//
+159007	Mallon_Fraz	sseru	1485	Eye of Seru	13018	Short Ale	159007	-100	0	32767	-1/-1//
+159042	Miklos_Tiost	sseru	1487	Shoulders of Seru	13018	Short Ale	159007	-100	0	32767	-1/-1//
+159381	Filtin_Meran	sseru	1486	Heart of Seru	13030	Red Wine	159381	-100	0	32767	-1/-1//
+159382	Gaif_Dula	sseru	1486	Heart of Seru	13030	Red Wine	159381	-100	0	32767	-1/-1//
+159006	Top_McCallto	sseru	1484	Hand of Seru	13030	Red Wine	159007	-100	0	32767	-1/-1//
+159007	Mallon_Fraz	sseru	1485	Eye of Seru	13030	Red Wine	159007	-100	0	32767	-1/-1//
+159042	Miklos_Tiost	sseru	1487	Shoulders of Seru	13030	Red Wine	159007	-100	0	32767	-1/-1//
+4073	Wyle_Bimlin	qeytoqrg	291	Merchants of Qeynos	13030	Red Wine	4073	-100	0	32767	-1/-1//
+159381	Filtin_Meran	sseru	1486	Heart of Seru	13031	White Wine	159381	-100	0	32767	-1/-1//
+159382	Gaif_Dula	sseru	1486	Heart of Seru	13031	White Wine	159381	-100	0	32767	-1/-1//
+159006	Top_McCallto	sseru	1484	Hand of Seru	13031	White Wine	159007	-100	0	32767	-1/-1//
+159007	Mallon_Fraz	sseru	1485	Eye of Seru	13031	White Wine	159007	-100	0	32767	-1/-1//
+159042	Miklos_Tiost	sseru	1487	Shoulders of Seru	13031	White Wine	159007	-100	0	32767	-1/-1//
+159009	Vantak_Mere	sseru	1484	Hand of Seru	13031	White Wine	159015	-100	0	32767	-1/-1//
+159015	Crispin_Falca	sseru	1485	Eye of Seru	13031	White Wine	159015	-100	0	32767	-1/-1//
+159041	Yurik_Pyorale	sseru	1487	Shoulders of Seru	13031	White Wine	159015	-100	0	32767	-1/-1//
+159383	Aldis_Rynka	sseru	1486	Heart of Seru	13031	White Wine	159015	-100	0	32767	-1/-1//
+170149	Frantip_Dalonus	twilight	1502	Katta Castellum Citizens	13032	Short Beer	170149	-100	0	32767	-1/-1//
+159006	Top_McCallto	sseru	1484	Hand of Seru	13032	Short Beer	159007	-100	0	32767	-1/-1//
+159007	Mallon_Fraz	sseru	1485	Eye of Seru	13032	Short Beer	159007	-100	0	32767	-1/-1//
+159042	Miklos_Tiost	sseru	1487	Shoulders of Seru	13032	Short Beer	159007	-100	0	32767	-1/-1//
+159381	Filtin_Meran	sseru	1486	Heart of Seru	13033	Honey Mead	159381	-100	0	32767	-1/-1//
+159382	Gaif_Dula	sseru	1486	Heart of Seru	13033	Honey Mead	159381	-100	0	32767	-1/-1//
+159006	Top_McCallto	sseru	1484	Hand of Seru	13033	Honey Mead	159007	-100	0	32767	-1/-1//
+159007	Mallon_Fraz	sseru	1485	Eye of Seru	13033	Honey Mead	159007	-100	0	32767	-1/-1//
+159042	Miklos_Tiost	sseru	1487	Shoulders of Seru	13033	Honey Mead	159007	-100	0	32767	-1/-1//
+4073	Wyle_Bimlin	qeytoqrg	291	Merchants of Qeynos	13033	Honey Mead	4073	-100	0	32767	-1/-1//
+159006	Top_McCallto	sseru	1484	Hand of Seru	13034	Brandy	159007	-100	0	32767	-1/-1//
+159007	Mallon_Fraz	sseru	1485	Eye of Seru	13034	Brandy	159007	-100	0	32767	-1/-1//
+159042	Miklos_Tiost	sseru	1487	Shoulders of Seru	13034	Brandy	159007	-100	0	32767	-1/-1//
+159381	Filtin_Meran	sseru	1486	Heart of Seru	13035	Elven Wine	159381	-100	0	32767	-1/-1//
+159382	Gaif_Dula	sseru	1486	Heart of Seru	13035	Elven Wine	159381	-100	0	32767	-1/-1//
+159009	Vantak_Mere	sseru	1484	Hand of Seru	13035	Elven Wine	159015	-100	0	32767	-1/-1//
+159015	Crispin_Falca	sseru	1485	Eye of Seru	13035	Elven Wine	159015	-100	0	32767	-1/-1//
+159041	Yurik_Pyorale	sseru	1487	Shoulders of Seru	13035	Elven Wine	159015	-100	0	32767	-1/-1//
+159383	Aldis_Rynka	sseru	1486	Heart of Seru	13035	Elven Wine	159015	-100	0	32767	-1/-1//
+159009	Vantak_Mere	sseru	1484	Hand of Seru	13036	Dwarven Ale	159015	-100	0	32767	-1/-1//
+159015	Crispin_Falca	sseru	1485	Eye of Seru	13036	Dwarven Ale	159015	-100	0	32767	-1/-1//
+159041	Yurik_Pyorale	sseru	1487	Shoulders of Seru	13036	Dwarven Ale	159015	-100	0	32767	-1/-1//
+159383	Aldis_Rynka	sseru	1486	Heart of Seru	13036	Dwarven Ale	159015	-100	0	32767	-1/-1//
+159009	Vantak_Mere	sseru	1484	Hand of Seru	13037	Gnomish Spirits	159015	-100	0	32767	-1/-1//
+159015	Crispin_Falca	sseru	1485	Eye of Seru	13037	Gnomish Spirits	159015	-100	0	32767	-1/-1//
+159041	Yurik_Pyorale	sseru	1487	Shoulders of Seru	13037	Gnomish Spirits	159015	-100	0	32767	-1/-1//
+159383	Aldis_Rynka	sseru	1486	Heart of Seru	13037	Gnomish Spirits	159015	-100	0	32767	-1/-1//
+4073	Wyle_Bimlin	qeytoqrg	291	Merchants of Qeynos	13038	Ogre Swill	4073	-100	0	32767	-1/-1//
+159009	Vantak_Mere	sseru	1484	Hand of Seru	13038	Ogre Swill	159015	-100	0	32767	-1/-1//
+159015	Crispin_Falca	sseru	1485	Eye of Seru	13038	Ogre Swill	159015	-100	0	32767	-1/-1//
+159041	Yurik_Pyorale	sseru	1487	Shoulders of Seru	13038	Ogre Swill	159015	-100	0	32767	-1/-1//
+159383	Aldis_Rynka	sseru	1486	Heart of Seru	13038	Ogre Swill	159015	-100	0	32767	-1/-1//
+159006	Top_McCallto	sseru	1484	Hand of Seru	13039	Ale	159007	-100	0	32767	-1/-1//
+159007	Mallon_Fraz	sseru	1485	Eye of Seru	13039	Ale	159007	-100	0	32767	-1/-1//
+159042	Miklos_Tiost	sseru	1487	Shoulders of Seru	13039	Ale	159007	-100	0	32767	-1/-1//
+159014	Fylin_Cyups	sseru	1484	Hand of Seru	13039	Ale	159014	-100	0	32767	-1/-1//
+4073	Wyle_Bimlin	qeytoqrg	291	Merchants of Qeynos	13040	Fish Wine	4073	-100	0	32767	-1/-1//
+159006	Top_McCallto	sseru	1484	Hand of Seru	13040	Fish Wine	159007	-100	0	32767	-1/-1//
+159007	Mallon_Fraz	sseru	1485	Eye of Seru	13040	Fish Wine	159007	-100	0	32767	-1/-1//
+159042	Miklos_Tiost	sseru	1487	Shoulders of Seru	13040	Fish Wine	159007	-100	0	32767	-1/-1//
+159381	Filtin_Meran	sseru	1486	Heart of Seru	13052	Gypsy Wine	159381	-100	0	32767	-1/-1//
+159382	Gaif_Dula	sseru	1486	Heart of Seru	13052	Gypsy Wine	159381	-100	0	32767	-1/-1//
+181034	##Selia_Wetstone	∅	1597	Residents of Jaggedpine	13068	Bat Wing	181182	-100	0	32767	-1/-1//
+181182	#Selia_Wetstone	jaggedpine	1597	Residents of Jaggedpine	13068	Bat Wing	181182	-100	0	32767	-1/-1//
+159066	Gaston_Facetmaker	sseru	1499	Citizens of Seru	13068	Bat Wing	159066	-100	0	32767	-1/-1//
+113173	Ymik	kael	448	Kromzek	13068	Bat Wing	113173	-100	0	32767	-1/-1//
+20080	Jeena_Firechaser	kithicor	346	Commons Residents	13069	Bat Fur	20080	-100	0	32767	-1/-1//
+20080	Jeena_Firechaser	kithicor	346	Commons Residents	13071	Rat Whiskers	20080	-100	0	32767	-1/-1//
+126379	#a_maniacal_dark_knight	∅	0	None	13073	Bone Chips	126379	-100	0	32767	-1/-1//
+181034	##Selia_Wetstone	∅	1597	Residents of Jaggedpine	13076	Fish Scales	181182	-100	0	32767	-1/-1//
+181182	#Selia_Wetstone	jaggedpine	1597	Residents of Jaggedpine	13076	Fish Scales	181182	-100	0	32767	-1/-1//
+113173	Ymik	kael	448	Kromzek	13076	Fish Scales	113173	-100	0	32767	-1/-1//
+159066	Gaston_Facetmaker	sseru	1499	Citizens of Seru	13080	Tiny Dagger	159066	-100	0	32767	-1/-1//
+20080	Jeena_Firechaser	kithicor	346	Commons Residents	13083	Pine Needles	20080	-100	0	32767	-1/-1//
+181038	##Nerdala_Darkcloud	∅	1597	Residents of Jaggedpine	13087	Bottle of Milk	181165	-100	0	32767	-1/-1//
+181165	#Nerdala_Darkcloud	jaggedpine	1597	Residents of Jaggedpine	13087	Bottle of Milk	181165	-100	0	32767	-1/-1//
+55391	a_clockwork_merchant	akanon	288	Merchants of Ak`Anon	13087	Bottle of Milk	55391	-100	0	32767	-1/-1//
+55390	a_clockwork_merchant	akanon	288	Merchants of Ak`Anon	13087	Bottle of Milk	55390	-100	0	32767	-1/-1//
+55389	a_clockwork_merchant	akanon	288	Merchants of Ak`Anon	13087	Bottle of Milk	55389	-100	0	32767	-1/-1//
+159002	Milner_McHazlo	sseru	1499	Citizens of Seru	13087	Bottle of Milk	159002	-100	0	32767	-1/-1//
+55391	a_clockwork_merchant	akanon	288	Merchants of Ak`Anon	13100	Fishing Pole	55391	-100	0	32767	-1/-1//
+55390	a_clockwork_merchant	akanon	288	Merchants of Ak`Anon	13100	Fishing Pole	55390	-100	0	32767	-1/-1//
+55389	a_clockwork_merchant	akanon	288	Merchants of Ak`Anon	13100	Fishing Pole	55389	-100	0	32767	-1/-1//
+55391	a_clockwork_merchant	akanon	288	Merchants of Ak`Anon	13101	Fishing Bait	55391	-100	0	32767	-1/-1//
+55390	a_clockwork_merchant	akanon	288	Merchants of Ak`Anon	13101	Fishing Bait	55390	-100	0	32767	-1/-1//
+55389	a_clockwork_merchant	akanon	288	Merchants of Ak`Anon	13101	Fishing Bait	55389	-100	0	32767	-1/-1//
+181038	##Nerdala_Darkcloud	∅	1597	Residents of Jaggedpine	13193	Cup of Flour	181165	-100	0	32767	-1/-1//
+181165	#Nerdala_Darkcloud	jaggedpine	1597	Residents of Jaggedpine	13193	Cup of Flour	181165	-100	0	32767	-1/-1//
+159002	Milner_McHazlo	sseru	1499	Citizens of Seru	13193	Cup of Flour	159002	-100	0	32767	-1/-1//
+55140	a_clockwork_baker	akanon	288	Merchants of Ak`Anon	13193	Cup of Flour	55140	-100	0	32767	-1/-1//
+114469	Raelrik	skyshrine	430	Claws of Veeshan	13404	Bear Meat	114469	-100	0	32767	-1/-1//
+114469	Raelrik	skyshrine	430	Claws of Veeshan	13405	Lion Meat	114469	-100	0	32767	-1/-1//
+114469	Raelrik	skyshrine	430	Claws of Veeshan	13406	Gator Meat	114469	-100	0	32767	-1/-1//
+114469	Raelrik	skyshrine	430	Claws of Veeshan	13408	Rat Meat	114469	-100	0	32767	-1/-1//
+114469	Raelrik	skyshrine	430	Claws of Veeshan	13412	Snake Meat	114469	-100	0	32767	-1/-1//
+181038	##Nerdala_Darkcloud	∅	1597	Residents of Jaggedpine	13425	Spices	181165	-100	0	32767	-1/-1//
+181165	#Nerdala_Darkcloud	jaggedpine	1597	Residents of Jaggedpine	13425	Spices	181165	-100	0	32767	-1/-1//
+159002	Milner_McHazlo	sseru	1499	Citizens of Seru	13425	Spices	159002	-100	0	32767	-1/-1//
+181038	##Nerdala_Darkcloud	∅	1597	Residents of Jaggedpine	13426	Garnish	181165	-100	0	32767	-1/-1//
+181165	#Nerdala_Darkcloud	jaggedpine	1597	Residents of Jaggedpine	13426	Garnish	181165	-100	0	32767	-1/-1//
+159002	Milner_McHazlo	sseru	1499	Citizens of Seru	13426	Garnish	159002	-100	0	32767	-1/-1//
+181038	##Nerdala_Darkcloud	∅	1597	Residents of Jaggedpine	13427	Jug of Sauces	181165	-100	0	32767	-1/-1//
+181165	#Nerdala_Darkcloud	jaggedpine	1597	Residents of Jaggedpine	13427	Jug of Sauces	181165	-100	0	32767	-1/-1//
+159002	Milner_McHazlo	sseru	1499	Citizens of Seru	13427	Jug of Sauces	159002	-100	0	32767	-1/-1//
+181038	##Nerdala_Darkcloud	∅	1597	Residents of Jaggedpine	13428	Vinegar	181165	-100	0	32767	-1/-1//
+181165	#Nerdala_Darkcloud	jaggedpine	1597	Residents of Jaggedpine	13428	Vinegar	181165	-100	0	32767	-1/-1//
+159002	Milner_McHazlo	sseru	1499	Citizens of Seru	13428	Vinegar	159002	-100	0	32767	-1/-1//
+181038	##Nerdala_Darkcloud	∅	1597	Residents of Jaggedpine	13429	Frosting	181165	-100	0	32767	-1/-1//
+181165	#Nerdala_Darkcloud	jaggedpine	1597	Residents of Jaggedpine	13429	Frosting	181165	-100	0	32767	-1/-1//
+159002	Milner_McHazlo	sseru	1499	Citizens of Seru	13429	Frosting	159002	-100	0	32767	-1/-1//
+55376	a_clockwork_merchant	akanon	288	Merchants of Ak`Anon	13665	Gold Jr Apprentice Robe*	55376	-100	0	32767	-1/-1//
+55376	a_clockwork_merchant	akanon	288	Merchants of Ak`Anon	13671	Gold Sr Apprentice Robe*	55376	-100	0	32767	-1/-1//
+55391	a_clockwork_merchant	akanon	288	Merchants of Ak`Anon	13770	Raw Bamboo	55391	-100	0	32767	-1/-1//
+55390	a_clockwork_merchant	akanon	288	Merchants of Ak`Anon	13770	Raw Bamboo	55390	-100	0	32767	-1/-1//
+55389	a_clockwork_merchant	akanon	288	Merchants of Ak`Anon	13770	Raw Bamboo	55389	-100	0	32767	-1/-1//
+170149	Frantip_Dalonus	twilight	1502	Katta Castellum Citizens	13772	Unfinished Brass Trumpet	170149	-100	0	32767	-1/-1//
+170149	Frantip_Dalonus	twilight	1502	Katta Castellum Citizens	13777	Box of Lute Strings	170149	-100	0	32767	-1/-1//
+20078	Lena_Leatherspinner	kithicor	346	Commons Residents	13801	Cap Pattern	20078	-100	0	32767	-1/-1//
+55380	a_clockwork_tailor	akanon	288	Merchants of Ak`Anon	13801	Cap Pattern	55380	-100	0	32767	-1/-1//
+159267	Laren_Goldthimble	sseru	1499	Citizens of Seru	13801	Cap Pattern	159267	-100	0	32767	-1/-1//
+55380	a_clockwork_tailor	akanon	288	Merchants of Ak`Anon	13802	Mask Pattern	55380	-100	0	32767	-1/-1//
+159267	Laren_Goldthimble	sseru	1499	Citizens of Seru	13802	Mask Pattern	159267	-100	0	32767	-1/-1//
+42001	Hutyn_L`Lozz	neriakc	236	Dark Bargainers	13802	Mask Pattern	42001	-100	0	32767	-1/-1//
+55380	a_clockwork_tailor	akanon	288	Merchants of Ak`Anon	13803	Gorget Pattern	55380	-100	0	32767	-1/-1//
+159267	Laren_Goldthimble	sseru	1499	Citizens of Seru	13803	Gorget Pattern	159267	-100	0	32767	-1/-1//
+55380	a_clockwork_tailor	akanon	288	Merchants of Ak`Anon	13804	Tunic Pattern	55380	-100	0	32767	-1/-1//
+159267	Laren_Goldthimble	sseru	1499	Citizens of Seru	13804	Tunic Pattern	159267	-100	0	32767	-1/-1//
+55380	a_clockwork_tailor	akanon	288	Merchants of Ak`Anon	13805	Shoulderpad Pattern	55380	-100	0	32767	-1/-1//
+159267	Laren_Goldthimble	sseru	1499	Citizens of Seru	13805	Shoulderpad Pattern	159267	-100	0	32767	-1/-1//
+42001	Hutyn_L`Lozz	neriakc	236	Dark Bargainers	13805	Shoulderpad Pattern	42001	-100	0	32767	-1/-1//
+55380	a_clockwork_tailor	akanon	288	Merchants of Ak`Anon	13806	Cloak Pattern	55380	-100	0	32767	-1/-1//
+159267	Laren_Goldthimble	sseru	1499	Citizens of Seru	13806	Cloak Pattern	159267	-100	0	32767	-1/-1//
+42001	Hutyn_L`Lozz	neriakc	236	Dark Bargainers	13806	Cloak Pattern	42001	-100	0	32767	-1/-1//
+55380	a_clockwork_tailor	akanon	288	Merchants of Ak`Anon	13807	Belt Pattern	55380	-100	0	32767	-1/-1//
+159267	Laren_Goldthimble	sseru	1499	Citizens of Seru	13807	Belt Pattern	159267	-100	0	32767	-1/-1//
+42001	Hutyn_L`Lozz	neriakc	236	Dark Bargainers	13807	Belt Pattern	42001	-100	0	32767	-1/-1//
+55380	a_clockwork_tailor	akanon	288	Merchants of Ak`Anon	13808	Sleeve Pattern	55380	-100	0	32767	-1/-1//
+159267	Laren_Goldthimble	sseru	1499	Citizens of Seru	13808	Sleeve Pattern	159267	-100	0	32767	-1/-1//
+55380	a_clockwork_tailor	akanon	288	Merchants of Ak`Anon	13809	Wristband Pattern	55380	-100	0	32767	-1/-1//
+159267	Laren_Goldthimble	sseru	1499	Citizens of Seru	13809	Wristband Pattern	159267	-100	0	32767	-1/-1//
+42001	Hutyn_L`Lozz	neriakc	236	Dark Bargainers	13809	Wristband Pattern	42001	-100	0	32767	-1/-1//
+20078	Lena_Leatherspinner	kithicor	346	Commons Residents	13810	Glove Pattern	20078	-100	0	32767	-1/-1//
+55380	a_clockwork_tailor	akanon	288	Merchants of Ak`Anon	13810	Glove Pattern	55380	-100	0	32767	-1/-1//
+159267	Laren_Goldthimble	sseru	1499	Citizens of Seru	13810	Glove Pattern	159267	-100	0	32767	-1/-1//
+55380	a_clockwork_tailor	akanon	288	Merchants of Ak`Anon	13811	Pant Pattern	55380	-100	0	32767	-1/-1//
+159267	Laren_Goldthimble	sseru	1499	Citizens of Seru	13811	Pant Pattern	159267	-100	0	32767	-1/-1//
+20078	Lena_Leatherspinner	kithicor	346	Commons Residents	13812	Boot Pattern	20078	-100	0	32767	-1/-1//
+55380	a_clockwork_tailor	akanon	288	Merchants of Ak`Anon	13812	Boot Pattern	55380	-100	0	32767	-1/-1//
+159267	Laren_Goldthimble	sseru	1499	Citizens of Seru	13812	Boot Pattern	159267	-100	0	32767	-1/-1//
+159006	Top_McCallto	sseru	1484	Hand of Seru	13817	Capt. Orlin's Spiced Ale	159007	-100	0	32767	-1/-1//
+159007	Mallon_Fraz	sseru	1485	Eye of Seru	13817	Capt. Orlin's Spiced Ale	159007	-100	0	32767	-1/-1//
+159042	Miklos_Tiost	sseru	1487	Shoulders of Seru	13817	Capt. Orlin's Spiced Ale	159007	-100	0	32767	-1/-1//
+159014	Fylin_Cyups	sseru	1484	Hand of Seru	13817	Capt. Orlin's Spiced Ale	159014	-100	0	32767	-1/-1//
+4073	Wyle_Bimlin	qeytoqrg	291	Merchants of Qeynos	13829	Drom's Champagne	4073	-100	0	32767	-1/-1//
+4073	Wyle_Bimlin	qeytoqrg	291	Merchants of Qeynos	13853	Zap Doodle Tonic	4073	-100	0	32767	-1/-1//
+4073	Wyle_Bimlin	qeytoqrg	291	Merchants of Qeynos	14003	Potion of Disease Warding	4073	-100	0	32767	-1/-1//
+4073	Wyle_Bimlin	qeytoqrg	291	Merchants of Qeynos	14013	Potion of Sustenance	4073	-100	0	32767	-1/-1//
+52049	Raztara	grobb	376	Grobb Merchants	14510	Chipped Bone Rod	52049	-100	0	32767	-1/-1//
+52049	Raztara	grobb	376	Grobb Merchants	14511	Harvest Crystal	52049	-100	0	32767	-1/-1//
+52049	Raztara	grobb	376	Grobb Merchants	14514	Cloudy Potion	52049	-100	0	32767	-1/-1//
+103100	Haggle_Baron_Dry`dn	chardok chardok_instanced	451	Brood of Di`Zok	14514	Cloudy Potion	103100	-100	0	32767	-1/-1//
+52049	Raztara	grobb	376	Grobb Merchants	14517	Fish Gill Extract	52049	-100	0	32767	-1/-1//
+52049	Raztara	grobb	376	Grobb Merchants	14518	Crimson Potion	52049	-100	0	32767	-1/-1//
+52049	Raztara	grobb	376	Grobb Merchants	14519	Bark Potion	52049	-100	0	32767	-1/-1//
+52049	Raztara	grobb	376	Grobb Merchants	14524	Crystallized Pumice	52049	-100	0	32767	-1/-1//
+55079	Clockwork_Merchant	akanon	238	Dark Reflection	15009	Spell: Superior Healing	55079	-100	0	32767	-1/-1//
+114602	Salginor	skyshrine	430	Claws of Veeshan	15010	Spell: Augmentation	114602	-100	0	32767	-1/-1//
+55387	Clockwork_Merchant	akanon	238	Dark Reflection	15011	Spell: Holy Armor	55387	-100	0	32767	-1/-1//
+55079	Clockwork_Merchant	akanon	238	Dark Reflection	15012	Spell: Healing	55079	-100	0	32767	-1/-1//
+55079	Clockwork_Merchant	akanon	238	Dark Reflection	15013	Spell: Complete Healing	55079	-100	0	32767	-1/-1//
+55387	Clockwork_Merchant	akanon	238	Dark Reflection	15014	Spell: Strike	55387	-100	0	32767	-1/-1//
+55079	Clockwork_Merchant	akanon	238	Dark Reflection	15015	Spell: Greater Healing	55079	-100	0	32767	-1/-1//
+55386	Clockwork_Merchant	akanon	238	Dark Reflection	15016	Spell: Smite	55386	-100	0	32767	-1/-1//
+55079	Clockwork_Merchant	akanon	238	Dark Reflection	15017	Spell: Light Healing	55079	-100	0	32767	-1/-1//
+55305	Clockwork_Merchant	akanon	238	Dark Reflection	15018	Spell: Guard	55305	-100	0	32767	-1/-1//
+55303	Clockwork_Merchant	akanon	238	Dark Reflection	15019	Spell: Armor of Faith	55303	-100	0	32767	-1/-1//
+114603	Guardian_Trekolz	skyshrine	430	Claws of Veeshan	15023	Spell: Force Strike	114168	-100	0	32767	-1/-1//
+55370	Clockwork_Merchant	akanon	238	Dark Reflection	15031	Spell: Scourge	55370	-100	0	32767	-1/-1//
+55388	Clockwork_Merchant	akanon	288	Merchants of Ak`Anon	15033	Spell: Brilliance	55388	-100	0	32767	-1/-1//
+114600	Zildainez	skyshrine	430	Claws of Veeshan	15033	Spell: Brilliance	114600	-100	0	32767	-1/-1//
+114604	Guardian_Seacly	skyshrine	430	Claws of Veeshan	15033	Spell: Brilliance	114604	-100	0	32767	-1/-1//
+55386	Clockwork_Merchant	akanon	238	Dark Reflection	15035	Spell: Bind Affinity	55386	-100	0	32767	-1/-1//
+55329	a_clockwork_merchant	akanon	238	Dark Reflection	15035	Spell: Bind Affinity	55329	-100	0	32767	-1/-1//
+55387	Clockwork_Merchant	akanon	238	Dark Reflection	15036	Spell: Gate	55387	-100	0	32767	-1/-1//
+55329	a_clockwork_merchant	akanon	238	Dark Reflection	15036	Spell: Gate	55329	-100	0	32767	-1/-1//
+55385	Clockwork_Merchant	akanon	238	Dark Reflection	15037	Spell: Hammer of Striking	55385	-100	0	32767	-1/-1//
+55333	Clockwork_Merchant	akanon	288	Merchants of Ak`Anon	15040	Spell: Strengthen	55333	-100	0	32767	-1/-1//
+55333	Clockwork_Merchant	akanon	288	Merchants of Ak`Anon	15041	Spell: Weaken	55333	-100	0	32767	-1/-1//
+55329	a_clockwork_merchant	akanon	238	Dark Reflection	15042	Spell: Invisibility	55329	-100	0	32767	-1/-1//
+55385	Clockwork_Merchant	akanon	238	Dark Reflection	15043	Spell: Yaulp II	55385	-100	0	32767	-1/-1//
+55303	Clockwork_Merchant	akanon	238	Dark Reflection	15044	Spell: Yaulp III	55303	-100	0	32767	-1/-1//
+55303	Clockwork_Merchant	akanon	238	Dark Reflection	15045	Spell: Pacify	55303	-100	0	32767	-1/-1//
+202213	Illusionist_Sevat	poknowledge	1636	Inhabitants of Tanaan	15045	Spell: Pacify	202213	-100	0	32767	-1/-1//
+114602	Salginor	skyshrine	430	Claws of Veeshan	15045	Spell: Pacify	114602	-100	0	32767	-1/-1//
+55385	Clockwork_Merchant	akanon	238	Dark Reflection	15047	Spell: Calm	55385	-100	0	32767	-1/-1//
+55386	Clockwork_Merchant	akanon	238	Dark Reflection	15048	Spell: Cancel Magic	55386	-100	0	32767	-1/-1//
+55329	a_clockwork_merchant	akanon	238	Dark Reflection	15048	Spell: Cancel Magic	55329	-100	0	32767	-1/-1//
+55303	Clockwork_Merchant	akanon	238	Dark Reflection	15049	Spell: Nullify Magic	55303	-100	0	32767	-1/-1//
+55386	Clockwork_Merchant	akanon	238	Dark Reflection	15050	Spell: Summon Food	55386	-100	0	32767	-1/-1//
+55305	Clockwork_Merchant	akanon	238	Dark Reflection	15052	Spell: Abundant Drink	55305	-100	0	32767	-1/-1//
+55305	Clockwork_Merchant	akanon	238	Dark Reflection	15053	Spell: Abundant Food	55305	-100	0	32767	-1/-1//
+55370	Clockwork_Merchant	akanon	238	Dark Reflection	15059	Spell: Panic the Dead	55370	-100	0	32767	-1/-1//
+55305	Clockwork_Merchant	akanon	238	Dark Reflection	15059	Spell: Panic the Dead	55305	-100	0	32767	-1/-1//
+55305	Clockwork_Merchant	akanon	238	Dark Reflection	15060	Spell: Resist Fire	55305	-100	0	32767	-1/-1//
+55303	Clockwork_Merchant	akanon	238	Dark Reflection	15061	Spell: Resist Cold	55303	-100	0	32767	-1/-1//
+55305	Clockwork_Merchant	akanon	238	Dark Reflection	15062	Spell: Resist Poison	55305	-100	0	32767	-1/-1//
+55303	Clockwork_Merchant	akanon	238	Dark Reflection	15063	Spell: Resist Disease	55303	-100	0	32767	-1/-1//
+55370	Clockwork_Merchant	akanon	238	Dark Reflection	15063	Spell: Resist Disease	55370	-100	0	32767	-1/-1//
+55303	Clockwork_Merchant	akanon	238	Dark Reflection	15064	Spell: Resist Magic	55303	-100	0	32767	-1/-1//
+55329	a_clockwork_merchant	akanon	238	Dark Reflection	15065	Spell: Major Shielding	55329	-100	0	32767	-1/-1//
+55329	a_clockwork_merchant	akanon	238	Dark Reflection	15066	Spell: Greater Shielding	55329	-100	0	32767	-1/-1//
+55329	a_clockwork_merchant	akanon	238	Dark Reflection	15067	Spell: Arch Shielding	55329	-100	0	32767	-1/-1//
+114601	Hytloc	skyshrine	430	Claws of Veeshan	15069	Spell: Cinder Bolt	114601	-100	0	32767	-1/-1//
+114604	Guardian_Seacly	skyshrine	430	Claws of Veeshan	15070	Spell: Lava Bolt	114604	-100	0	32767	-1/-1//
+114602	Salginor	skyshrine	430	Claws of Veeshan	15071	Spell: Anarchy	114602	-100	0	32767	-1/-1//
+55388	Clockwork_Merchant	akanon	288	Merchants of Ak`Anon	15072	Spell: Group Resist Magic	55388	-100	0	32767	-1/-1//
+114600	Zildainez	skyshrine	430	Claws of Veeshan	15072	Spell: Group Resist Magic	114600	-100	0	32767	-1/-1//
+114604	Guardian_Seacly	skyshrine	430	Claws of Veeshan	15072	Spell: Group Resist Magic	114604	-100	0	32767	-1/-1//
+55329	a_clockwork_merchant	akanon	238	Dark Reflection	15080	Spell: See Invisible	55329	-100	0	32767	-1/-1//
+114601	Hytloc	skyshrine	430	Claws of Veeshan	15081	Spell: Phantom Chain	114601	-100	0	32767	-1/-1//
+114604	Guardian_Seacly	skyshrine	430	Claws of Veeshan	15082	Spell: Phantom Plate	114604	-100	0	32767	-1/-1//
+55385	Clockwork_Merchant	akanon	238	Dark Reflection	15089	Spell: Daring	55385	-100	0	32767	-1/-1//
+55079	Clockwork_Merchant	akanon	238	Dark Reflection	15095	Spell: Counteract Poison	55079	-100	0	32767	-1/-1//
+55370	Clockwork_Merchant	akanon	238	Dark Reflection	15096	Spell: Counteract Disease	55370	-100	0	32767	-1/-1//
+55079	Clockwork_Merchant	akanon	238	Dark Reflection	15097	Spell: Abolish Poison	55079	-100	0	32767	-1/-1//
+114604	Guardian_Seacly	skyshrine	430	Claws of Veeshan	15107	Spell: Burnout III	114604	-100	0	32767	-1/-1//
+114601	Hytloc	skyshrine	430	Claws of Veeshan	15107	Spell: Burnout III	114601	-100	0	32767	-1/-1//
+114603	Guardian_Trekolz	skyshrine	430	Claws of Veeshan	15109	Spell: Elemental Armor	114168	-100	0	32767	-1/-1//
+114604	Guardian_Seacly	skyshrine	430	Claws of Veeshan	15109	Spell: Elemental Armor	114604	-100	0	32767	-1/-1//
+114604	Guardian_Seacly	skyshrine	430	Claws of Veeshan	15111	Spell: Malaisement	114604	-100	0	32767	-1/-1//
+114604	Guardian_Seacly	skyshrine	430	Claws of Veeshan	15114	Spell: Shock of Swords	114604	-100	0	32767	-1/-1//
+55303	Clockwork_Merchant	akanon	238	Dark Reflection	15115	Spell: Dismiss Summoned	55303	-100	0	32767	-1/-1//
+114601	Hytloc	skyshrine	430	Claws of Veeshan	15115	Spell: Dismiss Summoned	114601	-100	0	32767	-1/-1//
+114604	Guardian_Seacly	skyshrine	430	Claws of Veeshan	15116	Spell: Banish Summoned	114604	-100	0	32767	-1/-1//
+55385	Clockwork_Merchant	akanon	238	Dark Reflection	15117	Spell: Dismiss Undead	55385	-100	0	32767	-1/-1//
+55370	Clockwork_Merchant	akanon	238	Dark Reflection	15117	Spell: Dismiss Undead	55370	-100	0	32767	-1/-1//
+55303	Clockwork_Merchant	akanon	238	Dark Reflection	15118	Spell: Banish Undead	55303	-100	0	32767	-1/-1//
+114601	Hytloc	skyshrine	430	Claws of Veeshan	15120	Spell: Blaze	114601	-100	0	32767	-1/-1//
+114601	Hytloc	skyshrine	430	Claws of Veeshan	15121	Spell: Rain of Lava	114601	-100	0	32767	-1/-1//
+114601	Hytloc	skyshrine	430	Claws of Veeshan	15122	Spell: Flame Arc	114601	-100	0	32767	-1/-1//
+55385	Clockwork_Merchant	akanon	238	Dark Reflection	15123	Spell: Holy Might	55385	-100	0	32767	-1/-1//
+55305	Clockwork_Merchant	akanon	238	Dark Reflection	15124	Spell: Force	55305	-100	0	32767	-1/-1//
+55385	Clockwork_Merchant	akanon	238	Dark Reflection	15126	Spell: Inspire Fear	55385	-100	0	32767	-1/-1//
+55303	Clockwork_Merchant	akanon	238	Dark Reflection	15127	Spell: Invoke Fear	55303	-100	0	32767	-1/-1//
+202213	Illusionist_Sevat	poknowledge	1636	Inhabitants of Tanaan	15127	Spell: Invoke Fear	202213	-100	0	32767	-1/-1//
+114602	Salginor	skyshrine	430	Claws of Veeshan	15127	Spell: Invoke Fear	114602	-100	0	32767	-1/-1//
+55385	Clockwork_Merchant	akanon	238	Dark Reflection	15128	Spell: Wave of Fear	55385	-100	0	32767	-1/-1//
+55305	Clockwork_Merchant	akanon	238	Dark Reflection	15130	Spell: Divine Barrier	55305	-100	0	32767	-1/-1//
+55305	Clockwork_Merchant	akanon	238	Dark Reflection	15131	Spell: Instill	55305	-100	0	32767	-1/-1//
+55305	Clockwork_Merchant	akanon	238	Dark Reflection	15134	Spell: Blinding Luminance	55305	-100	0	32767	-1/-1//
+55079	Clockwork_Merchant	akanon	238	Dark Reflection	15135	Spell: Word of Health	55079	-100	0	32767	-1/-1//
+55079	Clockwork_Merchant	akanon	238	Dark Reflection	15136	Spell: Word of Healing	55079	-100	0	32767	-1/-1//
+114602	Salginor	skyshrine	430	Claws of Veeshan	15162	Spell: Listless Power	114602	-100	0	32767	-1/-1//
+55388	Clockwork_Merchant	akanon	288	Merchants of Ak`Anon	15163	Spell: Incapacitate	55388	-100	0	32767	-1/-1//
+114600	Zildainez	skyshrine	430	Claws of Veeshan	15163	Spell: Incapacitate	114600	-100	0	32767	-1/-1//
+114604	Guardian_Seacly	skyshrine	430	Claws of Veeshan	15163	Spell: Incapacitate	114604	-100	0	32767	-1/-1//
+202213	Illusionist_Sevat	poknowledge	1636	Inhabitants of Tanaan	15171	Spell: Celerity	202213	-100	0	32767	-1/-1//
+114602	Salginor	skyshrine	430	Claws of Veeshan	15171	Spell: Celerity	114602	-100	0	32767	-1/-1//
+55388	Clockwork_Merchant	akanon	288	Merchants of Ak`Anon	15172	Spell: Swift like the Wind	55388	-100	0	32767	-1/-1//
+114600	Zildainez	skyshrine	430	Claws of Veeshan	15172	Spell: Swift like the Wind	114600	-100	0	32767	-1/-1//
+114602	Salginor	skyshrine	430	Claws of Veeshan	15174	Spell: Clarity	114602	-100	0	32767	-1/-1//
+202213	Illusionist_Sevat	poknowledge	1636	Inhabitants of Tanaan	15175	Spell: Insight	202213	-100	0	32767	-1/-1//
+114602	Salginor	skyshrine	430	Claws of Veeshan	15175	Spell: Insight	114602	-100	0	32767	-1/-1//
+55388	Clockwork_Merchant	akanon	288	Merchants of Ak`Anon	15176	Spell: Berserker Spirit	55388	-100	0	32767	-1/-1//
+114600	Zildainez	skyshrine	430	Claws of Veeshan	15176	Spell: Berserker Spirit	114600	-100	0	32767	-1/-1//
+114604	Guardian_Seacly	skyshrine	430	Claws of Veeshan	15176	Spell: Berserker Spirit	114604	-100	0	32767	-1/-1//
+55388	Clockwork_Merchant	akanon	288	Merchants of Ak`Anon	15181	Spell: Weakness	55388	-100	0	32767	-1/-1//
+114600	Zildainez	skyshrine	430	Claws of Veeshan	15181	Spell: Weakness	114600	-100	0	32767	-1/-1//
+114604	Guardian_Seacly	skyshrine	430	Claws of Veeshan	15181	Spell: Weakness	114604	-100	0	32767	-1/-1//
+202213	Illusionist_Sevat	poknowledge	1636	Inhabitants of Tanaan	15183	Spell: Cajoling Whispers	202213	-100	0	32767	-1/-1//
+114602	Salginor	skyshrine	430	Claws of Veeshan	15183	Spell: Cajoling Whispers	114602	-100	0	32767	-1/-1//
+114602	Salginor	skyshrine	430	Claws of Veeshan	15188	Spell: Entrance	114602	-100	0	32767	-1/-1//
+55388	Clockwork_Merchant	akanon	288	Merchants of Ak`Anon	15190	Spell: Dazzle	55388	-100	0	32767	-1/-1//
+114600	Zildainez	skyshrine	430	Claws of Veeshan	15190	Spell: Dazzle	114600	-100	0	32767	-1/-1//
+114604	Guardian_Seacly	skyshrine	430	Claws of Veeshan	15190	Spell: Dazzle	114604	-100	0	32767	-1/-1//
+55388	Clockwork_Merchant	akanon	288	Merchants of Ak`Anon	15195	Spell: Gasping Embrace	55388	-100	0	32767	-1/-1//
+114600	Zildainez	skyshrine	430	Claws of Veeshan	15195	Spell: Gasping Embrace	114600	-100	0	32767	-1/-1//
+114604	Guardian_Seacly	skyshrine	430	Claws of Veeshan	15195	Spell: Gasping Embrace	114604	-100	0	32767	-1/-1//
+55370	Clockwork_Merchant	akanon	238	Dark Reflection	15197	Spell: Beguile Undead	55370	-100	0	32767	-1/-1//
+55079	Clockwork_Merchant	akanon	238	Dark Reflection	15200	Spell: Minor Healing	55079	-100	0	32767	-1/-1//
+55387	Clockwork_Merchant	akanon	238	Dark Reflection	15201	Spell: Flash of Light	55387	-100	0	32767	-1/-1//
+55387	Clockwork_Merchant	akanon	238	Dark Reflection	15202	Spell: Courage	55387	-100	0	32767	-1/-1//
+55079	Clockwork_Merchant	akanon	238	Dark Reflection	15203	Spell: Cure Poison	55079	-100	0	32767	-1/-1//
+55387	Clockwork_Merchant	akanon	238	Dark Reflection	15205	Spell: True North	55387	-100	0	32767	-1/-1//
+55329	a_clockwork_merchant	akanon	238	Dark Reflection	15205	Spell: True North	55329	-100	0	32767	-1/-1//
+55387	Clockwork_Merchant	akanon	238	Dark Reflection	15207	Spell: Divine Aura	55387	-100	0	32767	-1/-1//
+55333	Clockwork_Merchant	akanon	288	Merchants of Ak`Anon	15208	Spell: Lull	55333	-100	0	32767	-1/-1//
+55387	Clockwork_Merchant	akanon	238	Dark Reflection	15208	Spell: Lull	55387	-100	0	32767	-1/-1//
+55377	a_clockwork_merchant	akanon	238	Dark Reflection	15209	Spell: Spook the Dead	55377	-100	0	32767	-1/-1//
+55387	Clockwork_Merchant	akanon	238	Dark Reflection	15209	Spell: Spook the Dead	55387	-100	0	32767	-1/-1//
+55387	Clockwork_Merchant	akanon	238	Dark Reflection	15210	Spell: Yaulp	55387	-100	0	32767	-1/-1//
+55387	Clockwork_Merchant	akanon	238	Dark Reflection	15211	Spell: Summon Drink	55387	-100	0	32767	-1/-1//
+55079	Clockwork_Merchant	akanon	238	Dark Reflection	15212	Spell: Cure Blindness	55079	-100	0	32767	-1/-1//
+55079	Clockwork_Merchant	akanon	238	Dark Reflection	15213	Spell: Cure Disease	55079	-100	0	32767	-1/-1//
+55387	Clockwork_Merchant	akanon	238	Dark Reflection	15215	Spell: Reckless Strength	55387	-100	0	32767	-1/-1//
+55387	Clockwork_Merchant	akanon	238	Dark Reflection	15216	Spell: Stun	55387	-100	0	32767	-1/-1//
+55377	a_clockwork_merchant	akanon	238	Dark Reflection	15218	Spell: Ward Undead	55377	-100	0	32767	-1/-1//
+55387	Clockwork_Merchant	akanon	238	Dark Reflection	15218	Spell: Ward Undead	55387	-100	0	32767	-1/-1//
+55386	Clockwork_Merchant	akanon	238	Dark Reflection	15219	Spell: Center	55386	-100	0	32767	-1/-1//
+55377	a_clockwork_merchant	akanon	238	Dark Reflection	15221	Spell: Sense the Dead	55377	-100	0	32767	-1/-1//
+55386	Clockwork_Merchant	akanon	238	Dark Reflection	15221	Spell: Sense the Dead	55386	-100	0	32767	-1/-1//
+55079	Clockwork_Merchant	akanon	238	Dark Reflection	15222	Spell: Invigor	55079	-100	0	32767	-1/-1//
+55386	Clockwork_Merchant	akanon	238	Dark Reflection	15223	Spell: Hammer of Wrath	55386	-100	0	32767	-1/-1//
+55386	Clockwork_Merchant	akanon	238	Dark Reflection	15224	Spell: Endure Fire	55386	-100	0	32767	-1/-1//
+55377	a_clockwork_merchant	akanon	238	Dark Reflection	15225	Spell: Endure Cold	55377	-100	0	32767	-1/-1//
+55386	Clockwork_Merchant	akanon	238	Dark Reflection	15225	Spell: Endure Cold	55386	-100	0	32767	-1/-1//
+55386	Clockwork_Merchant	akanon	238	Dark Reflection	15226	Spell: Endure Disease	55386	-100	0	32767	-1/-1//
+55386	Clockwork_Merchant	akanon	238	Dark Reflection	15227	Spell: Endure Poison	55386	-100	0	32767	-1/-1//
+55385	Clockwork_Merchant	akanon	238	Dark Reflection	15228	Spell: Endure Magic	55385	-100	0	32767	-1/-1//
+55377	a_clockwork_merchant	akanon	238	Dark Reflection	15229	Spell: Fear	55377	-100	0	32767	-1/-1//
+55333	Clockwork_Merchant	akanon	288	Merchants of Ak`Anon	15229	Spell: Fear	55333	-100	0	32767	-1/-1//
+55386	Clockwork_Merchant	akanon	238	Dark Reflection	15229	Spell: Fear	55386	-100	0	32767	-1/-1//
+55386	Clockwork_Merchant	akanon	238	Dark Reflection	15230	Spell: Root	55386	-100	0	32767	-1/-1//
+55329	a_clockwork_merchant	akanon	238	Dark Reflection	15230	Spell: Root	55329	-100	0	32767	-1/-1//
+55386	Clockwork_Merchant	akanon	238	Dark Reflection	15231	Spell: Word of Pain	55386	-100	0	32767	-1/-1//
+55386	Clockwork_Merchant	akanon	238	Dark Reflection	15232	Spell: Sense Summoned	55386	-100	0	32767	-1/-1//
+55305	Clockwork_Merchant	akanon	238	Dark Reflection	15233	Spell: Expulse Undead	55305	-100	0	32767	-1/-1//
+55386	Clockwork_Merchant	akanon	238	Dark Reflection	15233	Spell: Expulse Undead	55386	-100	0	32767	-1/-1//
+55386	Clockwork_Merchant	akanon	238	Dark Reflection	15234	Spell: Halo of Light	55386	-100	0	32767	-1/-1//
+8112	Donala_Baris	freportn	281	Knights of Truth	15235	Spell: Invisibility vs Undead	8112	-100	0	32767	-1/-1//
+55377	a_clockwork_merchant	akanon	238	Dark Reflection	15235	Spell: Invisibility vs Undead	55377	-100	0	32767	-1/-1//
+55386	Clockwork_Merchant	akanon	238	Dark Reflection	15235	Spell: Invisibility vs Undead	55386	-100	0	32767	-1/-1//
+55385	Clockwork_Merchant	akanon	238	Dark Reflection	15244	Spell: Bravery	55385	-100	0	32767	-1/-1//
+55329	a_clockwork_merchant	akanon	238	Dark Reflection	15246	Spell: Lesser Shielding	55329	-100	0	32767	-1/-1//
+55385	Clockwork_Merchant	akanon	238	Dark Reflection	15248	Spell: Ward Summoned	55385	-100	0	32767	-1/-1//
+55333	Clockwork_Merchant	akanon	288	Merchants of Ak`Anon	15285	Spell: Pendril's Animation	55333	-100	0	32767	-1/-1//
+55333	Clockwork_Merchant	akanon	288	Merchants of Ak`Anon	15286	Spell: Shallow Breath	55333	-100	0	32767	-1/-1//
+55333	Clockwork_Merchant	akanon	288	Merchants of Ak`Anon	15287	Spell: Minor Illusion	55333	-100	0	32767	-1/-1//
+55329	a_clockwork_merchant	akanon	238	Dark Reflection	15288	Spell: Minor Shielding	55329	-100	0	32767	-1/-1//
+55333	Clockwork_Merchant	akanon	288	Merchants of Ak`Anon	15289	Spell: Taper Enchantment	55333	-100	0	32767	-1/-1//
+55333	Clockwork_Merchant	akanon	288	Merchants of Ak`Anon	15290	Spell: Color Flux	55333	-100	0	32767	-1/-1//
+55333	Clockwork_Merchant	akanon	288	Merchants of Ak`Anon	15291	Spell: Enfeeblement	55333	-100	0	32767	-1/-1//
+55333	Clockwork_Merchant	akanon	288	Merchants of Ak`Anon	15292	Spell: Mesmerize	55333	-100	0	32767	-1/-1//
+55333	Clockwork_Merchant	akanon	288	Merchants of Ak`Anon	15293	Spell: Haze	55333	-100	0	32767	-1/-1//
+55333	Clockwork_Merchant	akanon	288	Merchants of Ak`Anon	15294	Spell: Suffocating Sphere	55333	-100	0	32767	-1/-1//
+55329	a_clockwork_merchant	akanon	238	Dark Reflection	15305	Spell: Identify	55329	-100	0	32767	-1/-1//
+55329	a_clockwork_merchant	akanon	238	Dark Reflection	15309	Spell: Shielding	55329	-100	0	32767	-1/-1//
+55305	Clockwork_Merchant	akanon	238	Dark Reflection	15312	Spell: Valor	55305	-100	0	32767	-1/-1//
+55303	Clockwork_Merchant	akanon	238	Dark Reflection	15314	Spell: Resolution	55303	-100	0	32767	-1/-1//
+55305	Clockwork_Merchant	akanon	238	Dark Reflection	15329	Spell: Wrath	55305	-100	0	32767	-1/-1//
+55377	a_clockwork_merchant	akanon	238	Dark Reflection	15331	Spell: Reclaim Energy	55377	-100	0	32767	-1/-1//
+55377	a_clockwork_merchant	akanon	238	Dark Reflection	15340	Spell: Disease Cloud	55377	-100	0	32767	-1/-1//
+55377	a_clockwork_merchant	akanon	238	Dark Reflection	15342	Spell: Locate Corpse	55377	-100	0	32767	-1/-1//
+55377	a_clockwork_merchant	akanon	238	Dark Reflection	15343	Spell: Siphon Strength	55377	-100	0	32767	-1/-1//
+55377	a_clockwork_merchant	akanon	238	Dark Reflection	15344	Spell: Clinging Darkness	55377	-100	0	32767	-1/-1//
+55377	a_clockwork_merchant	akanon	238	Dark Reflection	15347	Spell: Numb the Dead	55377	-100	0	32767	-1/-1//
+55377	a_clockwork_merchant	akanon	238	Dark Reflection	15351	Spell: Bone Walk	55377	-100	0	32767	-1/-1//
+55377	a_clockwork_merchant	akanon	238	Dark Reflection	15352	Spell: Deadeye	55377	-100	0	32767	-1/-1//
+55377	a_clockwork_merchant	akanon	238	Dark Reflection	15353	Spell: Mend Bones	55377	-100	0	32767	-1/-1//
+55377	a_clockwork_merchant	akanon	238	Dark Reflection	15354	Spell: Shadow Step	55377	-100	0	32767	-1/-1//
+55377	a_clockwork_merchant	akanon	238	Dark Reflection	15355	Spell: Engulfing Darkness	55377	-100	0	32767	-1/-1//
+55377	a_clockwork_merchant	akanon	238	Dark Reflection	15359	Spell: Vampiric Embrace	55377	-100	0	32767	-1/-1//
+55377	a_clockwork_merchant	akanon	238	Dark Reflection	15362	Spell: Convoke Shadow	55377	-100	0	32767	-1/-1//
+55385	Clockwork_Merchant	akanon	238	Dark Reflection	15368	Spell: Spirit Armor	55385	-100	0	32767	-1/-1//
+114603	Guardian_Trekolz	skyshrine	430	Claws of Veeshan	15387	Spell: Leatherskin	114168	-100	0	32767	-1/-1//
+55079	Clockwork_Merchant	akanon	238	Dark Reflection	15388	Spell: Resuscitate	55079	-100	0	32767	-1/-1//
+55079	Clockwork_Merchant	akanon	238	Dark Reflection	15391	Spell: Revive	55079	-100	0	32767	-1/-1//
+55079	Clockwork_Merchant	akanon	238	Dark Reflection	15392	Spell: Resurrection	55079	-100	0	32767	-1/-1//
+114603	Guardian_Trekolz	skyshrine	430	Claws of Veeshan	15393	Spell: Steelskin	114168	-100	0	32767	-1/-1//
+55370	Clockwork_Merchant	akanon	238	Dark Reflection	15393	Spell: Steelskin	55370	-100	0	32767	-1/-1//
+114603	Guardian_Trekolz	skyshrine	430	Claws of Veeshan	15394	Spell: Diamondskin	114168	-100	0	32767	-1/-1//
+55305	Clockwork_Merchant	akanon	238	Dark Reflection	15405	Spell: Tremor	55305	-100	0	32767	-1/-1//
+55303	Clockwork_Merchant	akanon	238	Dark Reflection	15406	Spell: Earthquake	55303	-100	0	32767	-1/-1//
+114602	Salginor	skyshrine	430	Claws of Veeshan	15407	Spell: Cast Sight	114602	-100	0	32767	-1/-1//
+114602	Salginor	skyshrine	430	Claws of Veeshan	15408	Spell: Curse of the Simple Mind	114602	-100	0	32767	-1/-1//
+114601	Hytloc	skyshrine	430	Claws of Veeshan	15409	Spell: Rain of Spikes	114601	-100	0	32767	-1/-1//
+114604	Guardian_Seacly	skyshrine	430	Claws of Veeshan	15410	Spell: Rain of Swords	114604	-100	0	32767	-1/-1//
+114604	Guardian_Seacly	skyshrine	430	Claws of Veeshan	15412	Spell: Shield of Lava	114604	-100	0	32767	-1/-1//
+55385	Clockwork_Merchant	akanon	238	Dark Reflection	15413	Spell: Word of Shadow	55385	-100	0	32767	-1/-1//
+55305	Clockwork_Merchant	akanon	238	Dark Reflection	15414	Spell: Word of Spirit	55305	-100	0	32767	-1/-1//
+55370	Clockwork_Merchant	akanon	238	Dark Reflection	15414	Spell: Word of Spirit	55370	-100	0	32767	-1/-1//
+55303	Clockwork_Merchant	akanon	238	Dark Reflection	15415	Spell: Word of Souls	55303	-100	0	32767	-1/-1//
+55079	Clockwork_Merchant	akanon	238	Dark Reflection	15417	Spell: Extinguish Fatigue	55079	-100	0	32767	-1/-1//
+55370	Clockwork_Merchant	akanon	238	Dark Reflection	15435	Spell: Venom of the Snake	55370	-100	0	32767	-1/-1//
+114602	Salginor	skyshrine	430	Claws of Veeshan	15450	Spell: Suffocate	114602	-100	0	32767	-1/-1//
+55370	Clockwork_Merchant	akanon	238	Dark Reflection	15451	Spell: Boil Blood	55370	-100	0	32767	-1/-1//
+55370	Clockwork_Merchant	akanon	238	Dark Reflection	15452	Spell: Dooming Darkness	55370	-100	0	32767	-1/-1//
+114603	Guardian_Trekolz	skyshrine	430	Claws of Veeshan	15464	Spell: Frost Shock	114168	-100	0	32767	-1/-1//
+114603	Guardian_Trekolz	skyshrine	430	Claws of Veeshan	15465	Spell: Inferno Shock	114168	-100	0	32767	-1/-1//
+114603	Guardian_Trekolz	skyshrine	430	Claws of Veeshan	15466	Spell: Lightning Shock	114168	-100	0	32767	-1/-1//
+114603	Guardian_Trekolz	skyshrine	430	Claws of Veeshan	15470	Spell: Thunder Strike	114168	-100	0	32767	-1/-1//
+114601	Hytloc	skyshrine	430	Claws of Veeshan	15479	Spell: Inferno Shield	114601	-100	0	32767	-1/-1//
+55305	Clockwork_Merchant	akanon	238	Dark Reflection	15480	Spell: Atone	55305	-100	0	32767	-1/-1//
+114602	Salginor	skyshrine	430	Claws of Veeshan	15483	Spell: Rune III	114602	-100	0	32767	-1/-1//
+55388	Clockwork_Merchant	akanon	288	Merchants of Ak`Anon	15484	Spell: Rune IV	55388	-100	0	32767	-1/-1//
+114600	Zildainez	skyshrine	430	Claws of Veeshan	15484	Spell: Rune IV	114600	-100	0	32767	-1/-1//
+114604	Guardian_Seacly	skyshrine	430	Claws of Veeshan	15484	Spell: Rune IV	114604	-100	0	32767	-1/-1//
+55386	Clockwork_Merchant	akanon	238	Dark Reflection	15485	Spell: Symbol of Transal	55386	-100	0	32767	-1/-1//
+55385	Clockwork_Merchant	akanon	238	Dark Reflection	15486	Spell: Symbol of Ryltan	55385	-100	0	32767	-1/-1//
+55305	Clockwork_Merchant	akanon	238	Dark Reflection	15487	Spell: Symbol of Pinzarn	55305	-100	0	32767	-1/-1//
+55303	Clockwork_Merchant	akanon	238	Dark Reflection	15488	Spell: Symbol of Naltron	55303	-100	0	32767	-1/-1//
+55377	a_clockwork_merchant	akanon	238	Dark Reflection	15491	Spell: Leering Corpse	55377	-100	0	32767	-1/-1//
+55386	Clockwork_Merchant	akanon	238	Dark Reflection	15501	Spell: Soothe	55386	-100	0	32767	-1/-1//
+55305	Clockwork_Merchant	akanon	238	Dark Reflection	15504	Spell: Frenzied Strength	55305	-100	0	32767	-1/-1//
+55370	Clockwork_Merchant	akanon	238	Dark Reflection	15524	Spell: Spirit Tap	55370	-100	0	32767	-1/-1//
+55370	Clockwork_Merchant	akanon	238	Dark Reflection	15525	Spell: Drain Spirit	55370	-100	0	32767	-1/-1//
+114603	Guardian_Trekolz	skyshrine	430	Claws of Veeshan	15528	Spell: Yonder	114168	-100	0	32767	-1/-1//
+55387	Clockwork_Merchant	akanon	238	Dark Reflection	15560	Spell: Furor	55387	-100	0	32767	-1/-1//
+114601	Hytloc	skyshrine	430	Claws of Veeshan	15575	Spell: Greater Summoning: Fire	114601	-100	0	32767	-1/-1//
+114603	Guardian_Trekolz	skyshrine	430	Claws of Veeshan	15612	Spell: Markar`s Clash	114168	-100	0	32767	-1/-1//
+114602	Salginor	skyshrine	430	Claws of Veeshan	15619	Spell: Dyn`s Dizzying Draught	114602	-100	0	32767	-1/-1//
+114601	Hytloc	skyshrine	430	Claws of Veeshan	15620	Spell: Minor Conjuration: Earth	114601	-100	0	32767	-1/-1//
+114601	Hytloc	skyshrine	430	Claws of Veeshan	15621	Spell: Minor Conjuration: Water	114601	-100	0	32767	-1/-1//
+114601	Hytloc	skyshrine	430	Claws of Veeshan	15626	Spell: Lesser Conjuration: Fire	114601	-100	0	32767	-1/-1//
+114601	Hytloc	skyshrine	430	Claws of Veeshan	15627	Spell: Lesser Conjuration: Air	114601	-100	0	32767	-1/-1//
+114604	Guardian_Seacly	skyshrine	430	Claws of Veeshan	15630	Spell: Conjuration: Fire	114604	-100	0	32767	-1/-1//
+114604	Guardian_Seacly	skyshrine	430	Claws of Veeshan	15632	Spell: Greater Conjuration: Earth	114604	-100	0	32767	-1/-1//
+114601	Hytloc	skyshrine	430	Claws of Veeshan	15635	Spell: Greater Conjuration: Air	114601	-100	0	32767	-1/-1//
+114603	Guardian_Trekolz	skyshrine	430	Claws of Veeshan	15636	Spell: Bonds of Force	114168	-100	0	32767	-1/-1//
+55388	Clockwork_Merchant	akanon	288	Merchants of Ak`Anon	15647	Spell: Adorning Grace	55388	-100	0	32767	-1/-1//
+114600	Zildainez	skyshrine	430	Claws of Veeshan	15647	Spell: Adorning Grace	114600	-100	0	32767	-1/-1//
+114601	Hytloc	skyshrine	430	Claws of Veeshan	15647	Spell: Adorning Grace	114601	-100	0	32767	-1/-1//
+202213	Illusionist_Sevat	poknowledge	1636	Inhabitants of Tanaan	15648	Spell: Rampage	202213	-100	0	32767	-1/-1//
+114602	Salginor	skyshrine	430	Claws of Veeshan	15648	Spell: Rampage	114602	-100	0	32767	-1/-1//
+114602	Salginor	skyshrine	430	Claws of Veeshan	15652	Spell: Obscure	114602	-100	0	32767	-1/-1//
+202213	Illusionist_Sevat	poknowledge	1636	Inhabitants of Tanaan	15653	Spell: Shade	202213	-100	0	32767	-1/-1//
+114602	Salginor	skyshrine	430	Claws of Veeshan	15653	Spell: Shade	114602	-100	0	32767	-1/-1//
+55388	Clockwork_Merchant	akanon	288	Merchants of Ak`Anon	15654	Spell: Shadow	55388	-100	0	32767	-1/-1//
+114600	Zildainez	skyshrine	430	Claws of Veeshan	15654	Spell: Shadow	114600	-100	0	32767	-1/-1//
+114601	Hytloc	skyshrine	430	Claws of Veeshan	15654	Spell: Shadow	114601	-100	0	32767	-1/-1//
+114603	Guardian_Trekolz	skyshrine	430	Claws of Veeshan	15658	Spell: Ice Shock	114168	-100	0	32767	-1/-1//
+114603	Guardian_Trekolz	skyshrine	430	Claws of Veeshan	15659	Spell: Conflagration	114168	-100	0	32767	-1/-1//
+114603	Guardian_Trekolz	skyshrine	430	Claws of Veeshan	15660	Spell: Frost Storm	114168	-100	0	32767	-1/-1//
+55370	Clockwork_Merchant	akanon	238	Dark Reflection	15661	Spell: Augment Death	55370	-100	0	32767	-1/-1//
+55305	Clockwork_Merchant	akanon	238	Dark Reflection	15662	Spell: Expel Undead	55305	-100	0	32767	-1/-1//
+55370	Clockwork_Merchant	akanon	238	Dark Reflection	15662	Spell: Expel Undead	55370	-100	0	32767	-1/-1//
+114601	Hytloc	skyshrine	430	Claws of Veeshan	15664	Spell: Expel Summoned	114601	-100	0	32767	-1/-1//
+55303	Clockwork_Merchant	akanon	238	Dark Reflection	15672	Spell: Retribution	55303	-100	0	32767	-1/-1//
+55388	Clockwork_Merchant	akanon	288	Merchants of Ak`Anon	15673	Spell: Discordant Mind	55388	-100	0	32767	-1/-1//
+114600	Zildainez	skyshrine	430	Claws of Veeshan	15673	Spell: Discordant Mind	114600	-100	0	32767	-1/-1//
+114604	Guardian_Seacly	skyshrine	430	Claws of Veeshan	15673	Spell: Discordant Mind	114604	-100	0	32767	-1/-1//
+55303	Clockwork_Merchant	akanon	238	Dark Reflection	15675	Spell: Hammer of Requital	55303	-100	0	32767	-1/-1//
+55333	Clockwork_Merchant	akanon	288	Merchants of Ak`Anon	15676	Spell: Tashan	55333	-100	0	32767	-1/-1//
+114601	Hytloc	skyshrine	430	Claws of Veeshan	15680	Spell: Barrier of Combustion	114601	-100	0	32767	-1/-1//
+55333	Clockwork_Merchant	akanon	288	Merchants of Ak`Anon	15681	Spell: Juli`s Animation	55333	-100	0	32767	-1/-1//
+114603	Guardian_Trekolz	skyshrine	430	Claws of Veeshan	15755	Spell: Rend	114168	-100	0	32767	-1/-1//
+55370	Clockwork_Merchant	akanon	238	Dark Reflection	15858	Spell: Scent of Darkness	55370	-100	0	32767	-1/-1//
+55385	Clockwork_Merchant	akanon	238	Dark Reflection	15887	Spell: Imbue Ruby	55385	-100	0	32767	1/99//
+55385	Clockwork_Merchant	akanon	238	Dark Reflection	15898	Spell: Imbue Peridot	55385	-100	0	32767	1/99//
+202213	Illusionist_Sevat	poknowledge	1636	Inhabitants of Tanaan	16231	Spell: Resist Magic	202213	-100	0	32767	-1/-1//
+202213	Illusionist_Sevat	poknowledge	1636	Inhabitants of Tanaan	16232	Spell: Gravity Flux	202213	-100	0	32767	-1/-1//
+202213	Illusionist_Sevat	poknowledge	1636	Inhabitants of Tanaan	16233	Spell: Immobilize	202213	-100	0	32767	-1/-1//
+202213	Illusionist_Sevat	poknowledge	1636	Inhabitants of Tanaan	16234	Spell: Mind Wipe	202213	-100	0	32767	-1/-1//
+55380	a_clockwork_tailor	akanon	288	Merchants of Ak`Anon	16479	Whip Pattern	55380	-100	0	32767	-1/-1//
+159267	Laren_Goldthimble	sseru	1499	Citizens of Seru	16479	Whip Pattern	159267	-100	0	32767	-1/-1//
+42001	Hutyn_L`Lozz	neriakc	236	Dark Bargainers	16479	Whip Pattern	42001	-100	0	32767	-1/-1//
+159006	Top_McCallto	sseru	1484	Hand of Seru	16481	Packet of Kiola Sap	159007	-100	0	32767	-1/-1//
+159007	Mallon_Fraz	sseru	1485	Eye of Seru	16481	Packet of Kiola Sap	159007	-100	0	32767	-1/-1//
+159042	Miklos_Tiost	sseru	1487	Shoulders of Seru	16481	Packet of Kiola Sap	159007	-100	0	32767	-1/-1//
+159265	Asotha_Balais	sseru	1499	Citizens of Seru	16500	Silver Bar	159265	-100	0	32767	-1/-1//
+55100	a_clockwork_jeweler	akanon	288	Merchants of Ak`Anon	16500	Silver Bar	55351	-100	0	32767	-1/-1//
+55351	a_clockwork_jeweler	akanon	288	Merchants of Ak`Anon	16500	Silver Bar	55351	-100	0	32767	-1/-1//
+159265	Asotha_Balais	sseru	1499	Citizens of Seru	16501	Electrum Bar	159265	-100	0	32767	-1/-1//
+55100	a_clockwork_jeweler	akanon	288	Merchants of Ak`Anon	16501	Electrum Bar	55351	-100	0	32767	-1/-1//
+55351	a_clockwork_jeweler	akanon	288	Merchants of Ak`Anon	16501	Electrum Bar	55351	-100	0	32767	-1/-1//
+159265	Asotha_Balais	sseru	1499	Citizens of Seru	16502	Gold Bar	159265	-100	0	32767	-1/-1//
+55100	a_clockwork_jeweler	akanon	288	Merchants of Ak`Anon	16502	Gold Bar	55351	-100	0	32767	-1/-1//
+55351	a_clockwork_jeweler	akanon	288	Merchants of Ak`Anon	16502	Gold Bar	55351	-100	0	32767	-1/-1//
+159265	Asotha_Balais	sseru	1499	Citizens of Seru	16503	Platinum Bar	159265	-100	0	32767	-1/-1//
+55100	a_clockwork_jeweler	akanon	288	Merchants of Ak`Anon	16503	Platinum Bar	55351	-100	0	32767	-1/-1//
+55351	a_clockwork_jeweler	akanon	288	Merchants of Ak`Anon	16503	Platinum Bar	55351	-100	0	32767	-1/-1//
+159381	Filtin_Meran	sseru	1486	Heart of Seru	16580	Cask	159381	-100	0	32767	-1/-1//
+159382	Gaif_Dula	sseru	1486	Heart of Seru	16580	Cask	159381	-100	0	32767	-1/-1//
+159006	Top_McCallto	sseru	1484	Hand of Seru	16580	Cask	159007	-100	0	32767	-1/-1//
+159007	Mallon_Fraz	sseru	1485	Eye of Seru	16580	Cask	159007	-100	0	32767	-1/-1//
+159042	Miklos_Tiost	sseru	1487	Shoulders of Seru	16580	Cask	159007	-100	0	32767	-1/-1//
+159006	Top_McCallto	sseru	1484	Hand of Seru	16592	Grapes	159007	-100	0	32767	-1/-1//
+159007	Mallon_Fraz	sseru	1485	Eye of Seru	16592	Grapes	159007	-100	0	32767	-1/-1//
+159042	Miklos_Tiost	sseru	1487	Shoulders of Seru	16592	Grapes	159007	-100	0	32767	-1/-1//
+55391	a_clockwork_merchant	akanon	288	Merchants of Ak`Anon	16598	Bottle	55391	-100	0	32767	-1/-1//
+55390	a_clockwork_merchant	akanon	288	Merchants of Ak`Anon	16598	Bottle	55390	-100	0	32767	-1/-1//
+55389	a_clockwork_merchant	akanon	288	Merchants of Ak`Anon	16598	Bottle	55389	-100	0	32767	-1/-1//
+159006	Top_McCallto	sseru	1484	Hand of Seru	16598	Bottle	159007	-100	0	32767	-1/-1//
+159007	Mallon_Fraz	sseru	1485	Eye of Seru	16598	Bottle	159007	-100	0	32767	-1/-1//
+159042	Miklos_Tiost	sseru	1487	Shoulders of Seru	16598	Bottle	159007	-100	0	32767	-1/-1//
+159381	Filtin_Meran	sseru	1486	Heart of Seru	16599	Shotglass	159381	-100	0	32767	-1/-1//
+159382	Gaif_Dula	sseru	1486	Heart of Seru	16599	Shotglass	159381	-100	0	32767	-1/-1//
+159006	Top_McCallto	sseru	1484	Hand of Seru	16599	Shotglass	159007	-100	0	32767	-1/-1//
+159007	Mallon_Fraz	sseru	1485	Eye of Seru	16599	Shotglass	159007	-100	0	32767	-1/-1//
+159042	Miklos_Tiost	sseru	1487	Shoulders of Seru	16599	Shotglass	159007	-100	0	32767	-1/-1//
+55027	Rylin_Coil	akanon	288	Merchants of Ak`Anon	16850	Metal Rod	55027	-100	0	32767	-1/-1//
+55027	Rylin_Coil	akanon	288	Merchants of Ak`Anon	16852	Grease	55027	-100	0	32767	-1/-1//
+55027	Rylin_Coil	akanon	288	Merchants of Ak`Anon	16894	Large Black Lodestone	55027	-100	0	32767	-1/-1//
+159410	Thecia_Sulter	sseru	1499	Citizens of Seru	16895	Idol Sketch	159410	-100	0	32767	-1/-1//
+42005	Petra_D`Dbth	neriakc	236	Dark Bargainers	16895	Idol Sketch	42005	-100	0	32767	-1/-1//
+159410	Thecia_Sulter	sseru	1499	Citizens of Seru	16900	Small Block of Clay	159410	-100	0	32767	-1/-1//
+159410	Thecia_Sulter	sseru	1499	Citizens of Seru	16901	Block of Clay	159410	-100	0	32767	-1/-1//
+159410	Thecia_Sulter	sseru	1499	Citizens of Seru	16902	Large Block of Clay	159410	-100	0	32767	-1/-1//
+159410	Thecia_Sulter	sseru	1499	Citizens of Seru	16903	Glass Shard	159410	-100	0	32767	-1/-1//
+159410	Thecia_Sulter	sseru	1499	Citizens of Seru	16906	Firing Sheet	159410	-100	0	32767	-1/-1//
+159410	Thecia_Sulter	sseru	1499	Citizens of Seru	16907	Quality Firing Sheet	159410	-100	0	32767	-1/-1//
+159410	Thecia_Sulter	sseru	1499	Citizens of Seru	16908	High Quality Firing Sheet	159410	-100	0	32767	-1/-1//
+42005	Petra_D`Dbth	neriakc	236	Dark Bargainers	16909	Barbarian Template	42005	-100	0	32767	-1/-1//
+42005	Petra_D`Dbth	neriakc	236	Dark Bargainers	16911	Troll Template	42005	-100	0	32767	-1/-1//
+159266	Rhowick_Dragur	sseru	1499	Citizens of Seru	16912	Animal Template	159266	-100	0	32767	-1/-1//
+42005	Petra_D`Dbth	neriakc	236	Dark Bargainers	16912	Animal Template	42005	-100	0	32767	-1/-1//
+42005	Petra_D`Dbth	neriakc	236	Dark Bargainers	16950	Skewers Sketch	42005	-100	0	32767	-1/-1//
+42005	Petra_D`Dbth	neriakc	236	Dark Bargainers	16951	Small Jar Sketch	42005	-100	0	32767	-1/-1//
+42005	Petra_D`Dbth	neriakc	236	Dark Bargainers	16952	Medium Jar Sketch	42005	-100	0	32767	-1/-1//
+42005	Petra_D`Dbth	neriakc	236	Dark Bargainers	16953	Large Jar Sketch	42005	-100	0	32767	-1/-1//
+42005	Petra_D`Dbth	neriakc	236	Dark Bargainers	16954	Bowl Sketch	42005	-100	0	32767	-1/-1//
+42005	Petra_D`Dbth	neriakc	236	Dark Bargainers	16955	Pot Sketch	42005	-100	0	32767	-1/-1//
+159410	Thecia_Sulter	sseru	1499	Citizens of Seru	16956	Small Deity Sketch	159410	-100	0	32767	-1/-1//
+42005	Petra_D`Dbth	neriakc	236	Dark Bargainers	16956	Small Deity Sketch	42005	-100	0	32767	-1/-1//
+42005	Petra_D`Dbth	neriakc	236	Dark Bargainers	16957	Smoker Sketch	42005	-100	0	32767	-1/-1//
+42005	Petra_D`Dbth	neriakc	236	Dark Bargainers	16958	Pie Tin Sketch	42005	-100	0	32767	-1/-1//
+42005	Petra_D`Dbth	neriakc	236	Dark Bargainers	16959	Cake Round Sketch	42005	-100	0	32767	-1/-1//
+42005	Petra_D`Dbth	neriakc	236	Dark Bargainers	16960	Muffin Tin Sketch	42005	-100	0	32767	-1/-1//
+42005	Petra_D`Dbth	neriakc	236	Dark Bargainers	16961	Medium Bowl Sketch	42005	-100	0	32767	-1/-1//
+42005	Petra_D`Dbth	neriakc	236	Dark Bargainers	16963	Large Bowl Sketch	42005	-100	0	32767	-1/-1//
+159410	Thecia_Sulter	sseru	1499	Citizens of Seru	16964	Ceramic Lining Sketch	159410	-100	0	32767	-1/-1//
+42005	Petra_D`Dbth	neriakc	236	Dark Bargainers	16964	Ceramic Lining Sketch	42005	-100	0	32767	-1/-1//
+9123	Toxdil	freportw	371	Ghouls of Neriak	16965	Poison Vial	9123	-100	0	32767	-1/-1//
+9123	Toxdil	freportw	371	Ghouls of Neriak	16966	Lined Poison Vial	9123	-100	0	32767	-1/-1//
+9123	Toxdil	freportw	371	Ghouls of Neriak	16967	Sealed Poison Vial	9123	-100	0	32767	-1/-1//
+159410	Thecia_Sulter	sseru	1499	Citizens of Seru	16968	Vial Sketch	159410	-100	0	32767	-1/-1//
+159410	Thecia_Sulter	sseru	1499	Citizens of Seru	16969	Lined Vial Sketch	159410	-100	0	32767	-1/-1//
+159410	Thecia_Sulter	sseru	1499	Citizens of Seru	16970	Sealed Vial Sketch	159410	-100	0	32767	-1/-1//
+9123	Toxdil	freportw	371	Ghouls of Neriak	16980	Suspension	9123	-100	0	32767	-1/-1//
+9123	Toxdil	freportw	371	Ghouls of Neriak	16981	Constrict Suspension	9123	-100	0	32767	-1/-1//
+9123	Toxdil	freportw	371	Ghouls of Neriak	16982	Larent Suspension	9123	-100	0	32767	-1/-1//
+55319	a_clockwork_merchant	akanon	288	Merchants of Ak`Anon	17001	Wrist Pouch	55319	-100	0	32767	-1/-1//
+159003	Falwin_Sugero	sseru	1499	Citizens of Seru	17002	Belt Pouch	159003	-100	0	32767	-1/-1//
+159004	Taldris_Copio	sseru	1499	Citizens of Seru	17002	Belt Pouch	159003	-100	0	32767	-1/-1//
+159011	Tala_Praebo	sseru	1499	Citizens of Seru	17002	Belt Pouch	159003	-100	0	32767	-1/-1//
+159013	Nyrick_Exorno	sseru	1499	Citizens of Seru	17002	Belt Pouch	159003	-100	0	32767	-1/-1//
+159016	Cobaen_Venum	sseru	1499	Citizens of Seru	17002	Belt Pouch	159003	-100	0	32767	-1/-1//
+114469	Raelrik	skyshrine	430	Claws of Veeshan	17002	Belt Pouch	114469	-100	0	32767	-1/-1//
+159003	Falwin_Sugero	sseru	1499	Citizens of Seru	17004	Large Bag	159003	-100	0	32767	-1/-1//
+159004	Taldris_Copio	sseru	1499	Citizens of Seru	17004	Large Bag	159003	-100	0	32767	-1/-1//
+159011	Tala_Praebo	sseru	1499	Citizens of Seru	17004	Large Bag	159003	-100	0	32767	-1/-1//
+159013	Nyrick_Exorno	sseru	1499	Citizens of Seru	17004	Large Bag	159003	-100	0	32767	-1/-1//
+159016	Cobaen_Venum	sseru	1499	Citizens of Seru	17004	Large Bag	159003	-100	0	32767	-1/-1//
+114469	Raelrik	skyshrine	430	Claws of Veeshan	17004	Large Bag	114469	-100	0	32767	-1/-1//
+159003	Falwin_Sugero	sseru	1499	Citizens of Seru	17005	Backpack	159003	-100	0	32767	-1/-1//
+159004	Taldris_Copio	sseru	1499	Citizens of Seru	17005	Backpack	159003	-100	0	32767	-1/-1//
+159011	Tala_Praebo	sseru	1499	Citizens of Seru	17005	Backpack	159003	-100	0	32767	-1/-1//
+159013	Nyrick_Exorno	sseru	1499	Citizens of Seru	17005	Backpack	159003	-100	0	32767	-1/-1//
+159016	Cobaen_Venum	sseru	1499	Citizens of Seru	17005	Backpack	159003	-100	0	32767	-1/-1//
+55114	a_clockwork_rogue	akanon	288	Merchants of Ak`Anon	17005	Backpack	55114	-100	0	32767	-1/-1//
+42059	Cazum_N`Tan	neriakc	239	The Dead	17005	Backpack	42059	-100	0	32767	-1/-1//
+45063	Felia_Milltorn	qcat	221	Bloodsabers	17005	Backpack	45063	-100	0	32767	-1/-1//
+114469	Raelrik	skyshrine	430	Claws of Veeshan	17005	Backpack	114469	-100	0	32767	-1/-1//
+159066	Gaston_Facetmaker	sseru	1499	Citizens of Seru	17355	Jade Inlaid Coffin	159066	-100	0	32767	-1/-1//
+113172	Bendad_the_Trader	kael	448	Kromzek	17807	Large Barrel	113172	-100	0	32767	-1/-1//
+113172	Bendad_the_Trader	kael	448	Kromzek	17808	Giant Belt Pouch	113172	-100	0	32767	-1/-1//
+113172	Bendad_the_Trader	kael	448	Kromzek	17809	Giant Sack	113172	-100	0	32767	-1/-1//
+113172	Bendad_the_Trader	kael	448	Kromzek	17810	White Cauldron	113172	-100	0	32767	-1/-1//
+55380	a_clockwork_tailor	akanon	288	Merchants of Ak`Anon	17880	Large Sewing Kit	55380	-100	0	32767	-1/-1//
+159267	Laren_Goldthimble	sseru	1499	Citizens of Seru	17880	Large Sewing Kit	159267	-100	0	32767	-1/-1//
+42001	Hutyn_L`Lozz	neriakc	236	Dark Bargainers	17880	Large Sewing Kit	42001	-100	0	32767	-1/-1//
+159410	Thecia_Sulter	sseru	1499	Citizens of Seru	17882	Glaze Mortar	159410	-100	0	32767	-1/-1//
+151222	Merchant_Tekrama	bazaar	1508	Traders of the Haven	17899	Trader's Satchel	151222	-100	0	32767	-1/-1//
+55383	a_clockwork_weaponsmith	akanon	288	Merchants of Ak`Anon	17901	Medicine Bag	55383	-100	0	32767	-1/-1//
+55353	a_clockwork_weaponsmith	akanon	288	Merchants of Ak`Anon	17901	Medicine Bag	55353	-100	0	32767	-1/-1//
+55027	Rylin_Coil	akanon	288	Merchants of Ak`Anon	17902	Toolbox	55027	-100	0	32767	-1/-1//
+9123	Toxdil	freportw	371	Ghouls of Neriak	17904	Mortar and Pestle	9123	-100	0	32767	-1/-1//
+114467	Grudash_the_Baker	skyshrine	430	Claws of Veeshan	17906	Mixing Bowl	114467	-100	0	32767	-1/-1//
+114639	#Grudash_the_Baker	skyshrine	430	Claws of Veeshan	17906	Mixing Bowl	114467	-100	0	32767	-1/-1//
+40042	Tal_Drana	neriaka	236	Dark Bargainers	17906	Mixing Bowl	40042	-100	0	32767	-1/-1//
+159002	Milner_McHazlo	sseru	1499	Citizens of Seru	17906	Mixing Bowl	159002	-100	0	32767	-1/-1//
+114496	Ruru_the_Cook	skyshrine	430	Claws of Veeshan	17906	Mixing Bowl	114496	-100	0	32767	-1/-1//
+55359	a_clockwork_tailor	akanon	288	Merchants of Ak`Anon	17908	Small Sewing Kit	55359	-100	0	32767	-1/-1//
+55378	a_clockwork_tailor	akanon	288	Merchants of Ak`Anon	17908	Small Sewing Kit	55359	-100	0	32767	-1/-1//
+55379	a_clockwork_tailor	akanon	288	Merchants of Ak`Anon	17908	Small Sewing Kit	55359	-100	0	32767	-1/-1//
+55144	a_clockwork_tailor	akanon	288	Merchants of Ak`Anon	17908	Small Sewing Kit	55144	-100	0	32767	-1/-1//
+19034	Joana_Jinklebelly	rivervale	292	Merchants of Rivervale	17910	Fletching Kit	19034	-100	0	32767	-1/-1//
+159265	Asotha_Balais	sseru	1499	Citizens of Seru	17912	Jeweller's Kit	159265	-100	0	32767	-1/-1//
+55100	a_clockwork_jeweler	akanon	288	Merchants of Ak`Anon	17912	Jeweller's Kit	55351	-100	0	32767	-1/-1//
+55351	a_clockwork_jeweler	akanon	288	Merchants of Ak`Anon	17912	Jeweller's Kit	55351	-100	0	32767	-1/-1//
+114481	Tulgadin	skyshrine	430	Claws of Veeshan	17912	Jeweller's Kit	114481	-100	0	32767	-1/-1//
+129005	Coldain_Outcast	thurgadinb	406	Coldain	17912	Jeweller's Kit	129005	-100	0	32767	-1/-1//
+113172	Bendad_the_Trader	kael	448	Kromzek	17919	Large Velium Candy Jar	113172	-100	0	32767	-1/-1//
+159002	Milner_McHazlo	sseru	1499	Citizens of Seru	17947	Spit	159002	-100	0	32767	-1/-1//
+103100	Haggle_Baron_Dry`dn	chardok chardok_instanced	451	Brood of Di`Zok	17989	Rhinohide Backpack	103100	-100	0	32767	-1/-1//
+42001	Hutyn_L`Lozz	neriakc	236	Dark Bargainers	18100	How To Sew: Medium Sizes	42001	-100	0	32767	-1/-1//
+55359	a_clockwork_tailor	akanon	288	Merchants of Ak`Anon	18101	How To Sew: Small Sizes	55359	-100	0	32767	-1/-1//
+55378	a_clockwork_tailor	akanon	288	Merchants of Ak`Anon	18101	How To Sew: Small Sizes	55359	-100	0	32767	-1/-1//
+55379	a_clockwork_tailor	akanon	288	Merchants of Ak`Anon	18101	How To Sew: Small Sizes	55359	-100	0	32767	-1/-1//
+55144	a_clockwork_tailor	akanon	288	Merchants of Ak`Anon	18101	How To Sew: Small Sizes	55144	-100	0	32767	-1/-1//
+42001	Hutyn_L`Lozz	neriakc	236	Dark Bargainers	18101	How To Sew: Small Sizes	42001	-100	0	32767	-1/-1//
+42001	Hutyn_L`Lozz	neriakc	236	Dark Bargainers	18102	How To Sew: Large Sizes	42001	-100	0	32767	-1/-1//
+114467	Grudash_the_Baker	skyshrine	430	Claws of Veeshan	18104	Mixxy's Delicacies Vol 1	114467	-100	0	32767	-1/-1//
+114639	#Grudash_the_Baker	skyshrine	430	Claws of Veeshan	18104	Mixxy's Delicacies Vol 1	114467	-100	0	32767	-1/-1//
+181038	##Nerdala_Darkcloud	∅	1597	Residents of Jaggedpine	18104	Mixxy's Delicacies Vol 1	181165	-100	0	32767	-1/-1//
+181165	#Nerdala_Darkcloud	jaggedpine	1597	Residents of Jaggedpine	18104	Mixxy's Delicacies Vol 1	181165	-100	0	32767	-1/-1//
+40042	Tal_Drana	neriaka	236	Dark Bargainers	18104	Mixxy's Delicacies Vol 1	40042	-100	0	32767	-1/-1//
+19033	Uma_Sweetcookie	rivervale	292	Merchants of Rivervale	18104	Mixxy's Delicacies Vol 1	19033	-100	0	32767	-1/-1//
+159411	Pawil_Ocirak	sseru	1499	Citizens of Seru	18104	Mixxy's Delicacies Vol 1	159411	-100	0	32767	-1/-1//
+114496	Ruru_the_Cook	skyshrine	430	Claws of Veeshan	18104	Mixxy's Delicacies Vol 1	114496	-100	0	32767	-1/-1//
+114467	Grudash_the_Baker	skyshrine	430	Claws of Veeshan	18105	Mixxy's Delicacies Vol 2	114467	-100	0	32767	-1/-1//
+114639	#Grudash_the_Baker	skyshrine	430	Claws of Veeshan	18105	Mixxy's Delicacies Vol 2	114467	-100	0	32767	-1/-1//
+181038	##Nerdala_Darkcloud	∅	1597	Residents of Jaggedpine	18105	Mixxy's Delicacies Vol 2	181165	-100	0	32767	-1/-1//
+181165	#Nerdala_Darkcloud	jaggedpine	1597	Residents of Jaggedpine	18105	Mixxy's Delicacies Vol 2	181165	-100	0	32767	-1/-1//
+40042	Tal_Drana	neriaka	236	Dark Bargainers	18105	Mixxy's Delicacies Vol 2	40042	-100	0	32767	-1/-1//
+19033	Uma_Sweetcookie	rivervale	292	Merchants of Rivervale	18105	Mixxy's Delicacies Vol 2	19033	-100	0	32767	-1/-1//
+159411	Pawil_Ocirak	sseru	1499	Citizens of Seru	18105	Mixxy's Delicacies Vol 2	159411	-100	0	32767	-1/-1//
+114496	Ruru_the_Cook	skyshrine	430	Claws of Veeshan	18105	Mixxy's Delicacies Vol 2	114496	-100	0	32767	-1/-1//
+181038	##Nerdala_Darkcloud	∅	1597	Residents of Jaggedpine	18106	Binelen's Quick Treats	181165	-100	0	32767	-1/-1//
+181165	#Nerdala_Darkcloud	jaggedpine	1597	Residents of Jaggedpine	18106	Binelen's Quick Treats	181165	-100	0	32767	-1/-1//
+40042	Tal_Drana	neriaka	236	Dark Bargainers	18106	Binelen's Quick Treats	40042	-100	0	32767	-1/-1//
+19033	Uma_Sweetcookie	rivervale	292	Merchants of Rivervale	18106	Binelen's Quick Treats	19033	-100	0	32767	-1/-1//
+159411	Pawil_Ocirak	sseru	1499	Citizens of Seru	18106	Binelen's Quick Treats	159411	-100	0	32767	-1/-1//
+114467	Grudash_the_Baker	skyshrine	430	Claws of Veeshan	18106	Binelen's Quick Treats	114467	-100	0	32767	-1/-1//
+114639	#Grudash_the_Baker	skyshrine	430	Claws of Veeshan	18106	Binelen's Quick Treats	114467	-100	0	32767	-1/-1//
+114496	Ruru_the_Cook	skyshrine	430	Claws of Veeshan	18106	Binelen's Quick Treats	114496	-100	0	32767	-1/-1//
+181038	##Nerdala_Darkcloud	∅	1597	Residents of Jaggedpine	18107	Binelen's Succulence	181165	-100	0	32767	-1/-1//
+181165	#Nerdala_Darkcloud	jaggedpine	1597	Residents of Jaggedpine	18107	Binelen's Succulence	181165	-100	0	32767	-1/-1//
+40042	Tal_Drana	neriaka	236	Dark Bargainers	18107	Binelen's Succulence	40042	-100	0	32767	-1/-1//
+159411	Pawil_Ocirak	sseru	1499	Citizens of Seru	18107	Binelen's Succulence	159411	-100	0	32767	-1/-1//
+19033	Uma_Sweetcookie	rivervale	292	Merchants of Rivervale	18107	Binelen's Succulence	19033	-100	0	32767	-1/-1//
+114467	Grudash_the_Baker	skyshrine	430	Claws of Veeshan	18107	Binelen's Succulence	114467	-100	0	32767	-1/-1//
+114639	#Grudash_the_Baker	skyshrine	430	Claws of Veeshan	18107	Binelen's Succulence	114467	-100	0	32767	-1/-1//
+114496	Ruru_the_Cook	skyshrine	430	Claws of Veeshan	18107	Binelen's Succulence	114496	-100	0	32767	-1/-1//
+181038	##Nerdala_Darkcloud	∅	1597	Residents of Jaggedpine	18109	Xectia's Favored Flavors	181165	-100	0	32767	-1/-1//
+181165	#Nerdala_Darkcloud	jaggedpine	1597	Residents of Jaggedpine	18109	Xectia's Favored Flavors	181165	-100	0	32767	-1/-1//
+159411	Pawil_Ocirak	sseru	1499	Citizens of Seru	18109	Xectia's Favored Flavors	159411	-100	0	32767	-1/-1//
+19033	Uma_Sweetcookie	rivervale	292	Merchants of Rivervale	18109	Xectia's Favored Flavors	19033	-100	0	32767	-1/-1//
+181038	##Nerdala_Darkcloud	∅	1597	Residents of Jaggedpine	18111	Xectia's Hot Pie	181165	-100	0	32767	-1/-1//
+181165	#Nerdala_Darkcloud	jaggedpine	1597	Residents of Jaggedpine	18111	Xectia's Hot Pie	181165	-100	0	32767	-1/-1//
+159411	Pawil_Ocirak	sseru	1499	Citizens of Seru	18111	Xectia's Hot Pie	159411	-100	0	32767	-1/-1//
+19033	Uma_Sweetcookie	rivervale	292	Merchants of Rivervale	18111	Xectia's Hot Pie	19033	-100	0	32767	-1/-1//
+159410	Thecia_Sulter	sseru	1499	Citizens of Seru	18114	Basic Pottery	159410	-100	0	32767	-1/-1//
+19034	Joana_Jinklebelly	rivervale	292	Merchants of Rivervale	18115	Fletching	19034	-100	0	32767	-1/-1//
+42001	Hutyn_L`Lozz	neriakc	236	Dark Bargainers	18117	Tailoring	42001	-100	0	32767	-1/-1//
+55027	Rylin_Coil	akanon	288	Merchants of Ak`Anon	18118	Journal of Gimblestan XI	55027	-100	0	32767	-1/-1//
+181038	##Nerdala_Darkcloud	∅	1597	Residents of Jaggedpine	18119	Vaashar's Sweet Treats	181165	-100	0	32767	-1/-1//
+181165	#Nerdala_Darkcloud	jaggedpine	1597	Residents of Jaggedpine	18119	Vaashar's Sweet Treats	181165	-100	0	32767	-1/-1//
+159411	Pawil_Ocirak	sseru	1499	Citizens of Seru	18119	Vaashar's Sweet Treats	159411	-100	0	32767	-1/-1//
+19033	Uma_Sweetcookie	rivervale	292	Merchants of Rivervale	18119	Vaashar's Sweet Treats	19033	-100	0	32767	-1/-1//
+181038	##Nerdala_Darkcloud	∅	1597	Residents of Jaggedpine	18120	Vaashar's Sweet Revenge	181165	-100	0	32767	-1/-1//
+181165	#Nerdala_Darkcloud	jaggedpine	1597	Residents of Jaggedpine	18120	Vaashar's Sweet Revenge	181165	-100	0	32767	-1/-1//
+159411	Pawil_Ocirak	sseru	1499	Citizens of Seru	18120	Vaashar's Sweet Revenge	159411	-100	0	32767	-1/-1//
+19033	Uma_Sweetcookie	rivervale	292	Merchants of Rivervale	18120	Vaashar's Sweet Revenge	19033	-100	0	32767	-1/-1//
+181038	##Nerdala_Darkcloud	∅	1597	Residents of Jaggedpine	18121	Ghumim's Delights	181165	-100	0	32767	-1/-1//
+181165	#Nerdala_Darkcloud	jaggedpine	1597	Residents of Jaggedpine	18121	Ghumim's Delights	181165	-100	0	32767	-1/-1//
+159411	Pawil_Ocirak	sseru	1499	Citizens of Seru	18121	Ghumim's Delights	159411	-100	0	32767	-1/-1//
+19033	Uma_Sweetcookie	rivervale	292	Merchants of Rivervale	18121	Ghumim's Delights	19033	-100	0	32767	-1/-1//
+181038	##Nerdala_Darkcloud	∅	1597	Residents of Jaggedpine	18122	Ghumim's Classical Dishes	181165	-100	0	32767	-1/-1//
+181165	#Nerdala_Darkcloud	jaggedpine	1597	Residents of Jaggedpine	18122	Ghumim's Classical Dishes	181165	-100	0	32767	-1/-1//
+159411	Pawil_Ocirak	sseru	1499	Citizens of Seru	18122	Ghumim's Classical Dishes	159411	-100	0	32767	-1/-1//
+19033	Uma_Sweetcookie	rivervale	292	Merchants of Rivervale	18122	Ghumim's Classical Dishes	19033	-100	0	32767	-1/-1//
+181038	##Nerdala_Darkcloud	∅	1597	Residents of Jaggedpine	18126	Rohand's Sea Treats	181165	-100	0	32767	-1/-1//
+181165	#Nerdala_Darkcloud	jaggedpine	1597	Residents of Jaggedpine	18126	Rohand's Sea Treats	181165	-100	0	32767	-1/-1//
+159411	Pawil_Ocirak	sseru	1499	Citizens of Seru	18126	Rohand's Sea Treats	159411	-100	0	32767	-1/-1//
+19033	Uma_Sweetcookie	rivervale	292	Merchants of Rivervale	18126	Rohand's Sea Treats	19033	-100	0	32767	-1/-1//
+181038	##Nerdala_Darkcloud	∅	1597	Residents of Jaggedpine	18127	Rohand's Edibles	181165	-100	0	32767	-1/-1//
+181165	#Nerdala_Darkcloud	jaggedpine	1597	Residents of Jaggedpine	18127	Rohand's Edibles	181165	-100	0	32767	-1/-1//
+159411	Pawil_Ocirak	sseru	1499	Citizens of Seru	18127	Rohand's Edibles	159411	-100	0	32767	-1/-1//
+19033	Uma_Sweetcookie	rivervale	292	Merchants of Rivervale	18127	Rohand's Edibles	19033	-100	0	32767	-1/-1//
+181038	##Nerdala_Darkcloud	∅	1597	Residents of Jaggedpine	18128	Sorin's Treats on the Go	181165	-100	0	32767	-1/-1//
+181165	#Nerdala_Darkcloud	jaggedpine	1597	Residents of Jaggedpine	18128	Sorin's Treats on the Go	181165	-100	0	32767	-1/-1//
+159411	Pawil_Ocirak	sseru	1499	Citizens of Seru	18128	Sorin's Treats on the Go	159411	-100	0	32767	-1/-1//
+19033	Uma_Sweetcookie	rivervale	292	Merchants of Rivervale	18128	Sorin's Treats on the Go	19033	-100	0	32767	-1/-1//
+159411	Pawil_Ocirak	sseru	1499	Citizens of Seru	18129	Sorin's Tasty Kills	159411	-100	0	32767	-1/-1//
+19033	Uma_Sweetcookie	rivervale	292	Merchants of Rivervale	18129	Sorin's Tasty Kills	19033	-100	0	32767	-1/-1//
+40042	Tal_Drana	neriaka	236	Dark Bargainers	18142	Delivered Note	40042	-100	0	32767	-1/-1//
+114467	Grudash_the_Baker	skyshrine	430	Claws of Veeshan	18142	Delivered Note	114467	-100	0	32767	-1/-1//
+114639	#Grudash_the_Baker	skyshrine	430	Claws of Veeshan	18142	Delivered Note	114467	-100	0	32767	-1/-1//
+114496	Ruru_the_Cook	skyshrine	430	Claws of Veeshan	18142	Delivered Note	114496	-100	0	32767	-1/-1//
+9123	Toxdil	freportw	371	Ghouls of Neriak	18143	An Old Delivered Book	9123	-100	0	32767	-1/-1//
+55027	Rylin_Coil	akanon	288	Merchants of Ak`Anon	18147	Journal of Gimblestan XXXIII	55027	-100	0	32767	-1/-1//
+19034	Joana_Jinklebelly	rivervale	292	Merchants of Rivervale	18149	Tailoring Quivers	19034	-100	0	32767	-1/-1//
+47348	Klob_Pulp	feerrott	338	Merchants of Oggok	18276	Da Swamp News Vol. 7	47348	-100	0	32767	-1/-1//
+114496	Ruru_the_Cook	skyshrine	430	Claws of Veeshan	18615	Liber Brassica Felix v 4	114496	-100	0	32767	-1/-1//
+40042	Tal_Drana	neriaka	236	Dark Bargainers	18619	Liber Brassica Felix v 8	40042	-100	0	32767	-1/-1//
+114467	Grudash_the_Baker	skyshrine	430	Claws of Veeshan	18624	Reconstructing Mythology, Notes	114467	-100	0	32767	-1/-1//
+114639	#Grudash_the_Baker	skyshrine	430	Claws of Veeshan	18624	Reconstructing Mythology, Notes	114467	-100	0	32767	-1/-1//
+159265	Asotha_Balais	sseru	1499	Citizens of Seru	18926	Legacy of Jewel Craft	159265	-100	0	32767	-1/-1//
+55100	a_clockwork_jeweler	akanon	288	Merchants of Ak`Anon	18926	Legacy of Jewel Craft	55351	-100	0	32767	-1/-1//
+55351	a_clockwork_jeweler	akanon	288	Merchants of Ak`Anon	18926	Legacy of Jewel Craft	55351	-100	0	32767	-1/-1//
+114481	Tulgadin	skyshrine	430	Claws of Veeshan	18926	Legacy of Jewel Craft	114481	-100	0	32767	-1/-1//
+129005	Coldain_Outcast	thurgadinb	406	Coldain	18926	Legacy of Jewel Craft	129005	-100	0	32767	-1/-1//
+5016	Marlin_Shirtov	highpass	0	None	20002	Room Key # 6	5016	-100	0	32767	-1/-1//
+5016	Marlin_Shirtov	highpass	0	None	20003	Room Key # 5	5016	-100	0	32767	-1/-1//
+5016	Marlin_Shirtov	highpass	0	None	20004	Room Key # 4	5016	-100	0	32767	-1/-1//
+5016	Marlin_Shirtov	highpass	0	None	20005	Room Key # 3	5016	-100	0	32767	-1/-1//
+5016	Marlin_Shirtov	highpass	0	None	20006	Room Key # 2	5016	-100	0	32767	-1/-1//
+5016	Marlin_Shirtov	highpass	0	None	20007	Room Key # 1	5016	-100	0	32767	-1/-1//
+103100	Haggle_Baron_Dry`dn	chardok chardok_instanced	451	Brood of Di`Zok	21508	Forged Javelin	103100	-100	0	32767	-1/-1//
+159410	Thecia_Sulter	sseru	1499	Citizens of Seru	21625	Sculpting Tools	159410	-100	0	32767	-1/-1//
+55374	a_clockwork_armorer	akanon	288	Merchants of Ak`Anon	22018	Small Plate Gorget Mold	55374	-100	0	32767	-1/-1//
+55374	a_clockwork_armorer	akanon	288	Merchants of Ak`Anon	22019	Small Plate Bracer Mold	55374	-100	0	32767	-1/-1//
+55374	a_clockwork_armorer	akanon	288	Merchants of Ak`Anon	22020	Small Plate Boot Mold	55374	-100	0	32767	-1/-1//
+55374	a_clockwork_armorer	akanon	288	Merchants of Ak`Anon	22021	Small Plate Helm Mold	55374	-100	0	32767	-1/-1//
+55374	a_clockwork_armorer	akanon	288	Merchants of Ak`Anon	22022	Small Plate Visor Mold	55374	-100	0	32767	-1/-1//
+55374	a_clockwork_armorer	akanon	288	Merchants of Ak`Anon	22023	Small Plate Pauldron Mold	55374	-100	0	32767	-1/-1//
+55374	a_clockwork_armorer	akanon	288	Merchants of Ak`Anon	22024	Small Plate Belt Mold	55374	-100	0	32767	-1/-1//
+55374	a_clockwork_armorer	akanon	288	Merchants of Ak`Anon	22025	Small Plate Vambrace Mold	55374	-100	0	32767	-1/-1//
+55374	a_clockwork_armorer	akanon	288	Merchants of Ak`Anon	22026	Small Plate Greaves Mold	55374	-100	0	32767	-1/-1//
+55374	a_clockwork_armorer	akanon	288	Merchants of Ak`Anon	22027	Small Breastplate Mold	55374	-100	0	32767	-1/-1//
+55374	a_clockwork_armorer	akanon	288	Merchants of Ak`Anon	22030	Small Plate Gauntlet Mold	55374	-100	0	32767	-1/-1//
+10131	Daria_Smith	freporte	229	Coalition of Tradefolk	22033	Chainmail Coif Pattern	10131	-100	0	32767	-1/-1//
+159362	Faber_Alazona	sseru	1499	Citizens of Seru	22033	Chainmail Coif Pattern	159364	-100	0	32767	-1/-1//
+159364	Faber_Hintoa	sseru	1499	Citizens of Seru	22033	Chainmail Coif Pattern	159364	-100	0	32767	-1/-1//
+10131	Daria_Smith	freporte	229	Coalition of Tradefolk	22034	Chainmail Veil Pattern	10131	-100	0	32767	-1/-1//
+159362	Faber_Alazona	sseru	1499	Citizens of Seru	22034	Chainmail Veil Pattern	159364	-100	0	32767	-1/-1//
+159364	Faber_Hintoa	sseru	1499	Citizens of Seru	22034	Chainmail Veil Pattern	159364	-100	0	32767	-1/-1//
+10131	Daria_Smith	freporte	229	Coalition of Tradefolk	22035	Chainmail Neckguard Pattern	10131	-100	0	32767	-1/-1//
+159362	Faber_Alazona	sseru	1499	Citizens of Seru	22035	Chainmail Neckguard Pattern	159364	-100	0	32767	-1/-1//
+159364	Faber_Hintoa	sseru	1499	Citizens of Seru	22035	Chainmail Neckguard Pattern	159364	-100	0	32767	-1/-1//
+10131	Daria_Smith	freporte	229	Coalition of Tradefolk	22036	Chainmail Tunic Pattern	10131	-100	0	32767	-1/-1//
+159362	Faber_Alazona	sseru	1499	Citizens of Seru	22036	Chainmail Tunic Pattern	159364	-100	0	32767	-1/-1//
+159364	Faber_Hintoa	sseru	1499	Citizens of Seru	22036	Chainmail Tunic Pattern	159364	-100	0	32767	-1/-1//
+10131	Daria_Smith	freporte	229	Coalition of Tradefolk	22037	Chainmail Mantle Pattern	10131	-100	0	32767	-1/-1//
+159362	Faber_Alazona	sseru	1499	Citizens of Seru	22037	Chainmail Mantle Pattern	159364	-100	0	32767	-1/-1//
+159364	Faber_Hintoa	sseru	1499	Citizens of Seru	22037	Chainmail Mantle Pattern	159364	-100	0	32767	-1/-1//
+10131	Daria_Smith	freporte	229	Coalition of Tradefolk	22038	Chainmail Cloak Pattern	10131	-100	0	32767	-1/-1//
+159362	Faber_Alazona	sseru	1499	Citizens of Seru	22038	Chainmail Cloak Pattern	159364	-100	0	32767	-1/-1//
+159364	Faber_Hintoa	sseru	1499	Citizens of Seru	22038	Chainmail Cloak Pattern	159364	-100	0	32767	-1/-1//
+10131	Daria_Smith	freporte	229	Coalition of Tradefolk	22039	Chainmail Skirt Pattern	10131	-100	0	32767	-1/-1//
+159362	Faber_Alazona	sseru	1499	Citizens of Seru	22039	Chainmail Skirt Pattern	159364	-100	0	32767	-1/-1//
+159364	Faber_Hintoa	sseru	1499	Citizens of Seru	22039	Chainmail Skirt Pattern	159364	-100	0	32767	-1/-1//
+10131	Daria_Smith	freporte	229	Coalition of Tradefolk	22040	Chainmail Sleeve Pattern	10131	-100	0	32767	-1/-1//
+159362	Faber_Alazona	sseru	1499	Citizens of Seru	22040	Chainmail Sleeve Pattern	159364	-100	0	32767	-1/-1//
+159364	Faber_Hintoa	sseru	1499	Citizens of Seru	22040	Chainmail Sleeve Pattern	159364	-100	0	32767	-1/-1//
+10131	Daria_Smith	freporte	229	Coalition of Tradefolk	22041	Chainmail Bracelet Pattern	10131	-100	0	32767	-1/-1//
+159362	Faber_Alazona	sseru	1499	Citizens of Seru	22041	Chainmail Bracelet Pattern	159364	-100	0	32767	-1/-1//
+159364	Faber_Hintoa	sseru	1499	Citizens of Seru	22041	Chainmail Bracelet Pattern	159364	-100	0	32767	-1/-1//
+10131	Daria_Smith	freporte	229	Coalition of Tradefolk	22042	Chainmail Glove Pattern	10131	-100	0	32767	-1/-1//
+159362	Faber_Alazona	sseru	1499	Citizens of Seru	22042	Chainmail Glove Pattern	159364	-100	0	32767	-1/-1//
+159364	Faber_Hintoa	sseru	1499	Citizens of Seru	22042	Chainmail Glove Pattern	159364	-100	0	32767	-1/-1//
+10131	Daria_Smith	freporte	229	Coalition of Tradefolk	22043	Chainmail Pant Pattern	10131	-100	0	32767	-1/-1//
+159362	Faber_Alazona	sseru	1499	Citizens of Seru	22043	Chainmail Pant Pattern	159364	-100	0	32767	-1/-1//
+159364	Faber_Hintoa	sseru	1499	Citizens of Seru	22043	Chainmail Pant Pattern	159364	-100	0	32767	-1/-1//
+55374	a_clockwork_armorer	akanon	288	Merchants of Ak`Anon	22055	Small Field Splinted Cloak Mold	55374	-100	0	32767	-1/-1//
+55374	a_clockwork_armorer	akanon	288	Merchants of Ak`Anon	22064	Small Buckler Mold	55374	-100	0	32767	-1/-1//
+55374	a_clockwork_armorer	akanon	288	Merchants of Ak`Anon	22065	Small Round Shield Mold	55374	-100	0	32767	-1/-1//
+55374	a_clockwork_armorer	akanon	288	Merchants of Ak`Anon	22066	Small Targ Shield Mold	55374	-100	0	32767	-1/-1//
+55374	a_clockwork_armorer	akanon	288	Merchants of Ak`Anon	22067	Small Kite Shield Mold	55374	-100	0	32767	-1/-1//
+55374	a_clockwork_armorer	akanon	288	Merchants of Ak`Anon	22068	Small Tower Shield Mold	55374	-100	0	32767	-1/-1//
+159264	Boloth_Daeron	sseru	1499	Citizens of Seru	22074	Dagger Blade Mold	159264	-100	0	32767	-1/-1//
+159264	Boloth_Daeron	sseru	1499	Citizens of Seru	22075	Thin Blade Mold	159264	-100	0	32767	-1/-1//
+159264	Boloth_Daeron	sseru	1499	Citizens of Seru	22076	Short Blade Mold	159264	-100	0	32767	-1/-1//
+159264	Boloth_Daeron	sseru	1499	Citizens of Seru	22077	Axe Head Mold	159264	-100	0	32767	-1/-1//
+159264	Boloth_Daeron	sseru	1499	Citizens of Seru	22078	Halberd Head Mold	159264	-100	0	32767	-1/-1//
+159264	Boloth_Daeron	sseru	1499	Citizens of Seru	22079	Curved Blade Mold	159264	-100	0	32767	-1/-1//
+159264	Boloth_Daeron	sseru	1499	Citizens of Seru	22080	Mace Head Mold	159264	-100	0	32767	-1/-1//
+159264	Boloth_Daeron	sseru	1499	Citizens of Seru	22081	Throwing Knife Mold	159264	-100	0	32767	-1/-1//
+159264	Boloth_Daeron	sseru	1499	Citizens of Seru	22082	Javelin Mold	159264	-100	0	32767	-1/-1//
+159264	Boloth_Daeron	sseru	1499	Citizens of Seru	22083	Shuriken Mold	159264	-100	0	32767	-1/-1//
+159264	Boloth_Daeron	sseru	1499	Citizens of Seru	22084	Throwing Axe Mold	159264	-100	0	32767	-1/-1//
+159264	Boloth_Daeron	sseru	1499	Citizens of Seru	22085	Long Blade Mold	159264	-100	0	32767	-1/-1//
+159264	Boloth_Daeron	sseru	1499	Citizens of Seru	22086	Hammer Head Mold	159264	-100	0	32767	-1/-1//
+159264	Boloth_Daeron	sseru	1499	Citizens of Seru	22087	Spear Head Mold	159264	-100	0	32767	-1/-1//
+159264	Boloth_Daeron	sseru	1499	Citizens of Seru	22088	Pick Head Mold	159264	-100	0	32767	-1/-1//
+55373	a_clockwork_armorer	akanon	288	Merchants of Ak`Anon	22200	Small Chainmail Coif Pattern	55373	-100	0	32767	-1/-1//
+19106	Charlotte_Diggs	rivervale	292	Merchants of Rivervale	22201	Small Chainmail Veil Pattern	19106	-100	0	32767	-1/-1//
+55373	a_clockwork_armorer	akanon	288	Merchants of Ak`Anon	22201	Small Chainmail Veil Pattern	55373	-100	0	32767	-1/-1//
+19106	Charlotte_Diggs	rivervale	292	Merchants of Rivervale	22202	Small Chainmail Neckguard Pattern	19106	-100	0	32767	-1/-1//
+55373	a_clockwork_armorer	akanon	288	Merchants of Ak`Anon	22202	Small Chainmail Neckguard Pattern	55373	-100	0	32767	-1/-1//
+19106	Charlotte_Diggs	rivervale	292	Merchants of Rivervale	22203	Small Chainmail Tunic Pattern	19106	-100	0	32767	-1/-1//
+55373	a_clockwork_armorer	akanon	288	Merchants of Ak`Anon	22203	Small Chainmail Tunic Pattern	55373	-100	0	32767	-1/-1//
+19106	Charlotte_Diggs	rivervale	292	Merchants of Rivervale	22204	Small Chainmail Mantle Pattern	19106	-100	0	32767	-1/-1//
+55373	a_clockwork_armorer	akanon	288	Merchants of Ak`Anon	22204	Small Chainmail Mantle Pattern	55373	-100	0	32767	-1/-1//
+19106	Charlotte_Diggs	rivervale	292	Merchants of Rivervale	22205	Small Chainmail Cloak Pattern	19106	-100	0	32767	-1/-1//
+55373	a_clockwork_armorer	akanon	288	Merchants of Ak`Anon	22205	Small Chainmail Cloak Pattern	55373	-100	0	32767	-1/-1//
+19106	Charlotte_Diggs	rivervale	292	Merchants of Rivervale	22206	Small Chainmail Skirt Pattern	19106	-100	0	32767	-1/-1//
+55373	a_clockwork_armorer	akanon	288	Merchants of Ak`Anon	22206	Small Chainmail Skirt Pattern	55373	-100	0	32767	-1/-1//
+19106	Charlotte_Diggs	rivervale	292	Merchants of Rivervale	22207	Small Chainmail Sleeve Pattern	19106	-100	0	32767	-1/-1//
+55373	a_clockwork_armorer	akanon	288	Merchants of Ak`Anon	22207	Small Chainmail Sleeve Pattern	55373	-100	0	32767	-1/-1//
+19106	Charlotte_Diggs	rivervale	292	Merchants of Rivervale	22208	Small Chainmail Bracelet Pattern	19106	-100	0	32767	-1/-1//
+55373	a_clockwork_armorer	akanon	288	Merchants of Ak`Anon	22208	Small Chainmail Bracelet Pattern	55373	-100	0	32767	-1/-1//
+19106	Charlotte_Diggs	rivervale	292	Merchants of Rivervale	22209	Small Chainmail Glove Pattern	19106	-100	0	32767	-1/-1//
+55373	a_clockwork_armorer	akanon	288	Merchants of Ak`Anon	22209	Small Chainmail Glove Pattern	55373	-100	0	32767	-1/-1//
+19106	Charlotte_Diggs	rivervale	292	Merchants of Rivervale	22210	Small Chainmail Pant Pattern	19106	-100	0	32767	-1/-1//
+55373	a_clockwork_armorer	akanon	288	Merchants of Ak`Anon	22210	Small Chainmail Pant Pattern	55373	-100	0	32767	-1/-1//
+19106	Charlotte_Diggs	rivervale	292	Merchants of Rivervale	22211	Small Chainmail Boot Pattern	19106	-100	0	32767	-1/-1//
+55373	a_clockwork_armorer	akanon	288	Merchants of Ak`Anon	22211	Small Chainmail Boot Pattern	55373	-100	0	32767	-1/-1//
+10131	Daria_Smith	freporte	229	Coalition of Tradefolk	22224	Chainmail Boot Pattern	10131	-100	0	32767	-1/-1//
+159362	Faber_Alazona	sseru	1499	Citizens of Seru	22224	Chainmail Boot Pattern	159364	-100	0	32767	-1/-1//
+159364	Faber_Hintoa	sseru	1499	Citizens of Seru	22224	Chainmail Boot Pattern	159364	-100	0	32767	-1/-1//
+151252	Jolum	bazaar	1508	Traders of the Haven	23516	Spell: Summon Brass Choker	151252	-100	0	32767	-1/-1//
+151252	Jolum	bazaar	1508	Traders of the Haven	23517	Spell: Summon Silver Choker	151252	-100	0	32767	-1/-1//
+151252	Jolum	bazaar	1508	Traders of the Haven	23518	Spell: Summon Golden Choker	151252	-100	0	32767	-1/-1//
+151252	Jolum	bazaar	1508	Traders of the Haven	23519	Spell: Summon Linen Mantle	151252	-100	0	32767	-1/-1//
+151252	Jolum	bazaar	1508	Traders of the Haven	23520	Spell: Summon Leather Mantle	151252	-100	0	32767	-1/-1//
+151252	Jolum	bazaar	1508	Traders of the Haven	23521	Spell: Summon Silken Mantle	151252	-100	0	32767	-1/-1//
+151252	Jolum	bazaar	1508	Traders of the Haven	23522	Spell: Summon Jade Bracelet	151252	-100	0	32767	-1/-1//
+151252	Jolum	bazaar	1508	Traders of the Haven	23523	Spell: Summon Opal Bracelet	151252	-100	0	32767	-1/-1//
+151252	Jolum	bazaar	1508	Traders of the Haven	23524	Spell: Summon Ruby Bracelet	151252	-100	0	32767	-1/-1//
+151252	Jolum	bazaar	1508	Traders of the Haven	23525	Spell: Summon Tiny Ring	151252	-100	0	32767	-1/-1//
+151252	Jolum	bazaar	1508	Traders of the Haven	23526	Spell: Summon Twisted Ring	151252	-100	0	32767	-1/-1//
+151252	Jolum	bazaar	1508	Traders of the Haven	23527	Spell: Summon Studded Ring	151252	-100	0	32767	-1/-1//
+151252	Jolum	bazaar	1508	Traders of the Haven	23528	Spell: Summon Tarnished Bauble	151252	-100	0	32767	-1/-1//
+151252	Jolum	bazaar	1508	Traders of the Haven	23529	Spell: Summon Shiny Bauble	151252	-100	0	32767	-1/-1//
+151252	Jolum	bazaar	1508	Traders of the Haven	23530	Spell: Summon Brilliant Bauble	151252	-100	0	32767	-1/-1//
+113066	Graggaz_Fleshflayer	kael	419	Kromrif	25157	Othmir Hide Skullcap	113066	-100	0	32767	-1/-1//
+113066	Graggaz_Fleshflayer	kael	419	Kromrif	25158	Othmir Hide Mask	113066	-100	0	32767	-1/-1//
+113066	Graggaz_Fleshflayer	kael	419	Kromrif	25159	Othmir Hide Gorget	113066	-100	0	32767	-1/-1//
+113066	Graggaz_Fleshflayer	kael	419	Kromrif	25160	Othmir Hide Tunic	113066	-100	0	32767	-1/-1//
+113066	Graggaz_Fleshflayer	kael	419	Kromrif	25161	Othmir Hide Shoulderpads	113066	-100	0	32767	-1/-1//
+113066	Graggaz_Fleshflayer	kael	419	Kromrif	25162	Othmir Hide Cloak	113066	-100	0	32767	-1/-1//
+113066	Graggaz_Fleshflayer	kael	419	Kromrif	25163	Othmir Hide Belt	113066	-100	0	32767	-1/-1//
+113066	Graggaz_Fleshflayer	kael	419	Kromrif	25164	Othmir Hide Sleeves	113066	-100	0	32767	-1/-1//
+113066	Graggaz_Fleshflayer	kael	419	Kromrif	25165	Othmir Hide Wristbands	113066	-100	0	32767	-1/-1//
+113066	Graggaz_Fleshflayer	kael	419	Kromrif	25166	Othmir Hide Gloves	113066	-100	0	32767	-1/-1//
+113066	Graggaz_Fleshflayer	kael	419	Kromrif	25167	Othmir Hide Leggings	113066	-100	0	32767	-1/-1//
+113066	Graggaz_Fleshflayer	kael	419	Kromrif	25168	Othmir Hide Boots	113066	-100	0	32767	-1/-1//
+113066	Graggaz_Fleshflayer	kael	419	Kromrif	25169	Othmir Hide Robe	113066	-100	0	32767	-1/-1//
+113066	Graggaz_Fleshflayer	kael	419	Kromrif	25170	White Wolf Hide Robe	113066	-100	0	32767	-1/-1//
+151252	Jolum	bazaar	1508	Traders of the Haven	29011	Spell: Celestial Health	151252	-100	0	32767	-1/-1//
+114496	Ruru_the_Cook	skyshrine	430	Claws of Veeshan	29100	Roasted Walrus with Plum Sauce	114496	-100	0	32767	-1/-1//
+151252	Jolum	bazaar	1508	Traders of the Haven	29364	Spell: Rod of Mystical Transvergan	151252	-100	0	32767	-1/-1//
+159009	Vantak_Mere	sseru	1484	Hand of Seru	29851	Dawnshroud Cider	159015	-100	0	32767	-1/-1//
+159015	Crispin_Falca	sseru	1485	Eye of Seru	29851	Dawnshroud Cider	159015	-100	0	32767	-1/-1//
+159041	Yurik_Pyorale	sseru	1487	Shoulders of Seru	29851	Dawnshroud Cider	159015	-100	0	32767	-1/-1//
+159383	Aldis_Rynka	sseru	1486	Heart of Seru	29851	Dawnshroud Cider	159015	-100	0	32767	-1/-1//
+129006	Coldain_Outcast	thurgadinb	406	Coldain	30210	Coldain Velium Long Sword	129006	-100	0	32767	-1/-1//
+129006	Coldain_Outcast	thurgadinb	406	Coldain	30211	Coldain Velium Two Handed Sword	129006	-100	0	32767	-1/-1//
+129006	Coldain_Outcast	thurgadinb	406	Coldain	30212	Coldain Velium Short Sword	129006	-100	0	32767	-1/-1//
+129006	Coldain_Outcast	thurgadinb	406	Coldain	30213	Coldain Velium Scimitar	129006	-100	0	32767	-1/-1//
+129006	Coldain_Outcast	thurgadinb	406	Coldain	30214	Coldain Velium Warhammer	129006	-100	0	32767	-1/-1//
+129006	Coldain_Outcast	thurgadinb	406	Coldain	30215	Coldain Velium Morning Star	129006	-100	0	32767	-1/-1//
+129006	Coldain_Outcast	thurgadinb	406	Coldain	30216	Coldain Velium Great Staff	129006	-100	0	32767	-1/-1//
+129006	Coldain_Outcast	thurgadinb	406	Coldain	30217	Coldain Velium Dagger	129006	-100	0	32767	-1/-1//
+129006	Coldain_Outcast	thurgadinb	406	Coldain	30218	Coldain Velium Spear	129006	-100	0	32767	-1/-1//
+129006	Coldain_Outcast	thurgadinb	406	Coldain	30219	Coldain Velium Rapier	129006	-100	0	32767	-1/-1//
+114603	Guardian_Trekolz	skyshrine	430	Claws of Veeshan	30399	Spell: Wakening Lands Portal	114168	-100	0	32767	-1/-1//
+114603	Guardian_Trekolz	skyshrine	430	Claws of Veeshan	30418	Spell: Iceclad Portal	114168	-100	0	32767	-1/-1//
+114603	Guardian_Trekolz	skyshrine	430	Claws of Veeshan	30423	Spell: Great Divide Portal	114168	-100	0	32767	-1/-1//
+114603	Guardian_Trekolz	skyshrine	430	Claws of Veeshan	30425	Spell: Cobalt Scar Portal	114168	-100	0	32767	-1/-1//
+165106	Barkeep_Mog	shadeweaver	1500	Gor Taku	30630	Dloog	165238	-100	0	32767	-1/-1//
+165238	a_Gor_Taku_barkeep	shadeweaver	1500	Gor Taku	30630	Dloog	165238	-100	0	32767	-1/-1//
+165106	Barkeep_Mog	shadeweaver	1500	Gor Taku	30631	Blugha	165238	-100	0	32767	-1/-1//
+165238	a_Gor_Taku_barkeep	shadeweaver	1500	Gor Taku	30631	Blugha	165238	-100	0	32767	-1/-1//
+165106	Barkeep_Mog	shadeweaver	1500	Gor Taku	30632	Placht	165238	-100	0	32767	-1/-1//
+165238	a_Gor_Taku_barkeep	shadeweaver	1500	Gor Taku	30632	Placht	165238	-100	0	32767	-1/-1//
+165106	Barkeep_Mog	shadeweaver	1500	Gor Taku	30633	Holpa Glub	165238	-100	0	32767	-1/-1//
+165238	a_Gor_Taku_barkeep	shadeweaver	1500	Gor Taku	30633	Holpa Glub	165238	-100	0	32767	-1/-1//
+165106	Barkeep_Mog	shadeweaver	1500	Gor Taku	30634	Holpa Mlech	165238	-100	0	32767	-1/-1//
+165238	a_Gor_Taku_barkeep	shadeweaver	1500	Gor Taku	30634	Holpa Mlech	165238	-100	0	32767	-1/-1//
+165002	Gak_Tob_the_smith	shadeweaver	1500	Gor Taku	30635	Slook	165103	-100	0	32767	-1/-1//
+165103	a_Gor_Taku_blacksmith	shadeweaver	1500	Gor Taku	30635	Slook	165103	-100	0	32767	-1/-1//
+165002	Gak_Tob_the_smith	shadeweaver	1500	Gor Taku	30636	Patonk	165103	-100	0	32767	-1/-1//
+165103	a_Gor_Taku_blacksmith	shadeweaver	1500	Gor Taku	30636	Patonk	165103	-100	0	32767	-1/-1//
+165002	Gak_Tob_the_smith	shadeweaver	1500	Gor Taku	30637	Gor	165103	-100	0	32767	-1/-1//
+165103	a_Gor_Taku_blacksmith	shadeweaver	1500	Gor Taku	30637	Gor	165103	-100	0	32767	-1/-1//
+165002	Gak_Tob_the_smith	shadeweaver	1500	Gor Taku	30638	Shlis	165103	-100	0	32767	-1/-1//
+165103	a_Gor_Taku_blacksmith	shadeweaver	1500	Gor Taku	30638	Shlis	165103	-100	0	32767	-1/-1//
+165002	Gak_Tob_the_smith	shadeweaver	1500	Gor Taku	30639	Palocht	165103	-100	0	32767	-1/-1//
+165103	a_Gor_Taku_blacksmith	shadeweaver	1500	Gor Taku	30639	Palocht	165103	-100	0	32767	-1/-1//
+165002	Gak_Tob_the_smith	shadeweaver	1500	Gor Taku	30641	Gor Plakta	165103	-100	0	32767	-1/-1//
+165103	a_Gor_Taku_blacksmith	shadeweaver	1500	Gor Taku	30641	Gor Plakta	165103	-100	0	32767	-1/-1//

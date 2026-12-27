@@ -1,0 +1,7 @@
+script	zone	actor	candidate_ids	line	handler	path	condition	new_group	group_label	new_primary	primary_label	source
+T00443	cauldron	Captain Klunga	70072	30	event_waypoint_arrive	29	e.wp ==2	79	KOS_assist	5017	KOS	https://github.com/EQMacEmu/quests/blob/32a97f184674f37eaba375fa0cbe50044386f6c8/cauldron/Captain_Klunga.lua#L30
+T01115	freporte	Imxil Tbrow	10012	11	event_combat	10	not e.joined and factionId ~= 0	factionId	runtime value	∅	∅	https://github.com/EQMacEmu/quests/blob/32a97f184674f37eaba375fa0cbe50044386f6c8/freporte/Imxil_Tbrow.lua#L11
+T01115	freporte	Imxil Tbrow	10012	40	event_signal	38	e.signal == 10	0	clear group	0	None	https://github.com/EQMacEmu/quests/blob/32a97f184674f37eaba375fa0cbe50044386f6c8/freporte/Imxil_Tbrow.lua#L40
+T01151	freporte	Talym Shoontar	10182	19	event_combat	18	not e.joined and factionId ~= 0	factionId	runtime value	∅	∅	https://github.com/EQMacEmu/quests/blob/32a97f184674f37eaba375fa0cbe50044386f6c8/freporte/Talym_Shoontar.lua#L19
+T01151	freporte	Talym Shoontar	10182	54	event_signal	52	e.signal == 10	0	clear group	0	None	https://github.com/EQMacEmu/quests/blob/32a97f184674f37eaba375fa0cbe50044386f6c8/freporte/Talym_Shoontar.lua#L54
+T02903	poinnovation	Nitram Anizok	206033	104	event_trade	99	not walking and Copper Node #9295 + Bundle of Super Conductive Wires #9426 + Intact Power Cell #9434	1006	Nitram_Anizok	5033	Nitram	https://github.com/EQMacEmu/quests/blob/32a97f184674f37eaba375fa0cbe50044386f6c8/poinnovation/Nitram_Anizok.lua#L104

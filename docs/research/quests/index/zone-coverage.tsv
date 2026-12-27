@@ -1,0 +1,641 @@
+zone	label	expansion	source	files	trade_handlers	dialogue_rows	record
+abysmal	abysmal	∅	i	240	199	618	zones/abysmal/i-abysmal.md
+acrylia	Acrylia Caverns	3	t	11	0	30	zones/acrylia/t-acrylia.md
+acrylia	Acrylia Caverns	3	q	12	0	30	zones/acrylia/q-acrylia.md
+acrylia	Acrylia Caverns	3	i	17	0	12	zones/acrylia/i-acrylia.md
+air_instanced	Plane of Sky (Instanced)	0	q	117	49	356	zones/air_instanced/q-air_instanced.md
+airplane	Plane of Sky	0	t	116	48	344	zones/airplane/t-airplane.md
+airplane	Plane of Sky	0	q	117	49	356	zones/airplane/q-airplane.md
+airplane	Plane of Sky	0	i	117	36	333	zones/airplane/i-airplane.md
+akanon	Ak'Anon	0	t	87	52	451	zones/akanon/t-akanon.md
+akanon	Ak'Anon	0	q	87	52	453	zones/akanon/q-akanon.md
+akanon	Ak'Anon	0	i	58	54	284	zones/akanon/i-akanon.md
+akheva	Akheva Ruins	3	t	21	2	20	zones/akheva/t-akheva.md
+akheva	Akheva Ruins	3	q	20	2	22	zones/akheva/q-akheva.md
+akheva	Akheva Ruins	3	i	25	2	19	zones/akheva/i-akheva.md
+anguish	anguish	∅	i	6	1	12	zones/anguish/i-anguish.md
+arena	The Arena	0	t	1	1	2	zones/arena/t-arena.md
+arena	The Arena	0	q	1	1	2	zones/arena/q-arena.md
+arena	The Arena	0	i	3	1	1	zones/arena/i-arena.md
+barindu	barindu	∅	i	24	9	71	zones/barindu/i-barindu.md
+bazaar	The Bazaar	3	t	9	9	21	zones/bazaar/t-bazaar.md
+bazaar	The Bazaar	3	q	11	11	21	zones/bazaar/q-bazaar.md
+bazaar	The Bazaar	3	i	16	13	34	zones/bazaar/i-bazaar.md
+befallen	Befallen	0	t	9	2	7	zones/befallen/t-befallen.md
+befallen	Befallen	0	q	9	2	7	zones/befallen/q-befallen.md
+befallen	Befallen	0	i	12	2	12	zones/befallen/i-befallen.md
+beholder	Gorge of King Xorbb	0	t	1	1	3	zones/beholder/t-beholder.md
+beholder	Gorge of King Xorbb	0	q	1	1	3	zones/beholder/q-beholder.md
+beholder	Gorge of King Xorbb	0	i	1	1	3	zones/beholder/i-beholder.md
+blackburrow	Blackburrow	0	t	4	1	1	zones/blackburrow/t-blackburrow.md
+blackburrow	Blackburrow	0	q	4	1	1	zones/blackburrow/q-blackburrow.md
+bloodfields	bloodfields	∅	i	24	7	89	zones/bloodfields/i-bloodfields.md
+bothunder	Bastion of Thunder	4	t	35	0	36	zones/bothunder/t-bothunder.md
+bothunder	Bastion of Thunder	4	q	37	0	36	zones/bothunder/q-bothunder.md
+bothunder	Bastion of Thunder	4	i	35	0	15	zones/bothunder/i-bothunder.md
+broodlands	broodlands	∅	i	3	0	9	zones/broodlands/i-broodlands.md
+burningwood	The Burning Wood	1	t	7	7	40	zones/burningwood/t-burningwood.md
+burningwood	The Burning Wood	1	q	10	10	50	zones/burningwood/q-burningwood.md
+burningwood	The Burning Wood	1	i	14	7	46	zones/burningwood/i-burningwood.md
+butcher	Butcherblock Mountains	0	t	35	10	81	zones/butcher/t-butcher.md
+butcher	Butcherblock Mountains	0	q	37	11	87	zones/butcher/q-butcher.md
+butcher	Butcherblock Mountains	0	i	41	15	98	zones/butcher/i-butcher.md
+cabeast	Cabilis East	1	t	70	39	449	zones/cabeast/t-cabeast.md
+cabeast	Cabilis East	1	q	71	40	456	zones/cabeast/q-cabeast.md
+cabeast	Cabilis East	1	i	70	43	335	zones/cabeast/i-cabeast.md
+cabwest	Cabilis West	1	t	35	16	159	zones/cabwest/t-cabwest.md
+cabwest	Cabilis West	1	q	35	16	160	zones/cabwest/q-cabwest.md
+cabwest	Cabilis West	1	i	36	16	126	zones/cabwest/i-cabwest.md
+cauldron	Dagnor's Cauldron	0	t	8	5	36	zones/cauldron/t-cauldron.md
+cauldron	Dagnor's Cauldron	0	q	9	6	39	zones/cauldron/q-cauldron.md
+cauldron	Dagnor's Cauldron	0	i	20	6	43	zones/cauldron/i-cauldron.md
+causeway	causeway	∅	i	23	6	75	zones/causeway/i-causeway.md
+cazicthule	Accursed Temple of CazicThule	0	t	11	1	32	zones/cazicthule/t-cazicthule.md
+cazicthule	Accursed Temple of CazicThule	0	q	11	1	32	zones/cazicthule/q-cazicthule.md
+cazicthule	Accursed Temple of CazicThule	0	i	41	4	23	zones/cazicthule/i-cazicthule.md
+chambersa	chambersa	∅	i	3	0	2	zones/chambersa/i-chambersa.md
+chambersb	chambersb	∅	i	3	0	2	zones/chambersb/i-chambersb.md
+chambersc	chambersc	∅	i	3	0	2	zones/chambersc/i-chambersc.md
+chambersd	chambersd	∅	i	3	0	2	zones/chambersd/i-chambersd.md
+chamberse	chamberse	∅	i	3	0	2	zones/chamberse/i-chamberse.md
+chambersf	chambersf	∅	i	3	0	2	zones/chambersf/i-chambersf.md
+charasis	The Howling Stones	1	t	7	5	3	zones/charasis/t-charasis.md
+charasis	The Howling Stones	1	q	7	5	3	zones/charasis/q-charasis.md
+charasis	The Howling Stones	1	i	6	4	10	zones/charasis/i-charasis.md
+chardok	Chardok	1	t	16	4	29	zones/chardok/t-chardok.md
+chardok	Chardok	1	q	18	4	39	zones/chardok/q-chardok.md
+chardok	Chardok	1	i	14	3	33	zones/chardok/i-chardok.md
+chardokb	chardokb	∅	i	15	0	10	zones/chardokb/i-chardokb.md
+citymist	The City of Mist	1	t	11	11	13	zones/citymist/t-citymist.md
+citymist	The City of Mist	1	q	11	11	13	zones/citymist/q-citymist.md
+citymist	The City of Mist	1	i	14	6	13	zones/citymist/i-citymist.md
+cobaltscar	Cobaltscar	2	t	10	5	37	zones/cobaltscar/t-cobaltscar.md
+cobaltscar	Cobaltscar	2	q	10	5	37	zones/cobaltscar/q-cobaltscar.md
+cobaltscar	Cobaltscar	2	i	12	8	45	zones/cobaltscar/i-cobaltscar.md
+codecay	The Crypt of Decay	4	t	27	0	44	zones/codecay/t-codecay.md
+codecay	The Crypt of Decay	4	q	27	0	46	zones/codecay/q-codecay.md
+codecay	The Crypt of Decay	4	i	20	0	14	zones/codecay/i-codecay.md
+commands	commands	∅	i	4	0	106	zones/commands/i-commands.md
+commonlands	commonlands	∅	i	30	4	21	zones/commonlands/i-commonlands.md
+commons	West Commonlands	0	t	14	10	50	zones/commons/t-commons.md
+commons	West Commonlands	0	q	14	10	49	zones/commons/q-commons.md
+commons	West Commonlands	0	i	16	10	50	zones/commons/i-commons.md
+constants	constants	∅	i	1	0	0	zones/constants/i-constants.md
+corathus	corathus	∅	i	36	0	1	zones/corathus/i-corathus.md
+crescent	crescent	∅	i	50	2	19	zones/crescent/i-crescent.md
+crushbone	Crushbone	0	t	17	6	74	zones/crushbone/t-crushbone.md
+crushbone	Crushbone	0	q	17	6	74	zones/crushbone/q-crushbone.md
+crushbone	Crushbone	0	i	19	6	80	zones/crushbone/i-crushbone.md
+crystal	Crystal Caverns	2	t	21	20	43	zones/crystal/t-crystal.md
+crystal	Crystal Caverns	2	q	21	20	43	zones/crystal/q-crystal.md
+crystal	Crystal Caverns	2	i	3	2	17	zones/crystal/i-crystal.md
+cshome	Sunset Home	0	t	3	0	10	zones/cshome/t-cshome.md
+cshome	Sunset Home	0	q	3	0	10	zones/cshome/q-cshome.md
+cshome	Sunset Home	0	i	3	0	10	zones/cshome/i-cshome.md
+cshome2	cshome2	∅	q	8	0	38	zones/cshome2/q-cshome2.md
+dalnir	The Crypt of Dalnir	1	t	7	5	16	zones/dalnir/t-dalnir.md
+dalnir	The Crypt of Dalnir	1	q	7	5	16	zones/dalnir/q-dalnir.md
+dalnir	The Crypt of Dalnir	1	i	5	4	12	zones/dalnir/i-dalnir.md
+dawnshroud	The Dawnshroud Peaks	3	t	39	8	59	zones/dawnshroud/t-dawnshroud.md
+dawnshroud	The Dawnshroud Peaks	3	q	40	9	61	zones/dawnshroud/q-dawnshroud.md
+dawnshroud	The Dawnshroud Peaks	3	i	42	0	2	zones/dawnshroud/i-dawnshroud.md
+delvea	delvea	∅	i	4	0	0	zones/delvea/i-delvea.md
+delveb	delveb	∅	i	2	0	1	zones/delveb/i-delveb.md
+drachnidhive	drachnidhive	∅	i	5	0	2	zones/drachnidhive/i-drachnidhive.md
+dranik	dranik	∅	i	35	4	60	zones/dranik/i-dranik.md
+dranikcatacombsa	dranikcatacombsa	∅	i	1	0	0	zones/dranikcatacombsa/i-dranikcatacombsa.md
+dranikcatacombsb	dranikcatacombsb	∅	i	1	0	0	zones/dranikcatacombsb/i-dranikcatacombsb.md
+dranikcatacombsc	dranikcatacombsc	∅	i	1	0	0	zones/dranikcatacombsc/i-dranikcatacombsc.md
+dranikhollowsa	dranikhollowsa	∅	i	1	0	0	zones/dranikhollowsa/i-dranikhollowsa.md
+dranikhollowsb	dranikhollowsb	∅	i	1	0	0	zones/dranikhollowsb/i-dranikhollowsb.md
+dranikhollowsc	dranikhollowsc	∅	i	2	1	1	zones/dranikhollowsc/i-dranikhollowsc.md
+draniksewersa	draniksewersa	∅	i	1	0	0	zones/draniksewersa/i-draniksewersa.md
+draniksewersb	draniksewersb	∅	i	1	0	0	zones/draniksewersb/i-draniksewersb.md
+draniksewersc	draniksewersc	∅	i	1	0	0	zones/draniksewersc/i-draniksewersc.md
+draniksscar	draniksscar	∅	i	21	6	565	zones/draniksscar/i-draniksscar.md
+dreadlands	The Dreadlands	1	t	4	4	29	zones/dreadlands/t-dreadlands.md
+dreadlands	The Dreadlands	1	q	4	4	29	zones/dreadlands/q-dreadlands.md
+dreadlands	The Dreadlands	1	i	10	6	41	zones/dreadlands/i-dreadlands.md
+dreadspire	dreadspire	∅	i	17	3	56	zones/dreadspire/i-dreadspire.md
+droga	Mines of Droga	1	t	7	7	27	zones/droga/t-droga.md
+droga	Mines of Droga	1	q	7	7	27	zones/droga/q-droga.md
+droga	Mines of Droga	1	i	32	7	67	zones/droga/i-droga.md
+dulak	dulak	∅	i	38	2	12	zones/dulak/i-dulak.md
+eastkarana	Eastern Plains of Karana	0	t	20	9	71	zones/eastkarana/t-eastkarana.md
+eastkarana	Eastern Plains of Karana	0	q	20	9	71	zones/eastkarana/q-eastkarana.md
+eastkarana	Eastern Plains of Karana	0	i	43	11	89	zones/eastkarana/i-eastkarana.md
+eastwastes	Eastern Wastes	2	t	31	16	114	zones/eastwastes/t-eastwastes.md
+eastwastes	Eastern Wastes	2	q	34	19	121	zones/eastwastes/q-eastwastes.md
+eastwastes	Eastern Wastes	2	i	63	16	101	zones/eastwastes/i-eastwastes.md
+echo	Echo Caverns	3	t	77	2	136	zones/echo/t-echo.md
+echo	Echo Caverns	3	q	78	4	142	zones/echo/q-echo.md
+echo	Echo Caverns	3	i	24	0	0	zones/echo/i-echo.md
+ecommons	East Commonlands	0	t	7	2	17	zones/ecommons/t-ecommons.md
+ecommons	East Commonlands	0	q	16	4	47	zones/ecommons/q-ecommons.md
+ecommons	East Commonlands	0	i	14	2	20	zones/ecommons/i-ecommons.md
+emeraldjungle	The Emerald Jungle	1	t	7	5	29	zones/emeraldjungle/t-emeraldjungle.md
+emeraldjungle	The Emerald Jungle	1	q	7	5	29	zones/emeraldjungle/q-emeraldjungle.md
+emeraldjungle	The Emerald Jungle	1	i	7	3	46	zones/emeraldjungle/i-emeraldjungle.md
+encounters	encounters	∅	i	138	0	810	zones/encounters/i-encounters.md
+erudnext	Erudin	0	t	51	24	424	zones/erudnext/t-erudnext.md
+erudnext	Erudin	0	q	51	24	423	zones/erudnext/q-erudnext.md
+erudnext	Erudin	0	i	43	28	199	zones/erudnext/i-erudnext.md
+erudnint	Erudin Palace	0	t	39	13	452	zones/erudnint/t-erudnint.md
+erudnint	Erudin Palace	0	q	41	14	453	zones/erudnint/q-erudnint.md
+erudnint	Erudin Palace	0	i	20	15	113	zones/erudnint/i-erudnint.md
+erudsxing	Erud's Crossing	0	t	12	2	46	zones/erudsxing/t-erudsxing.md
+erudsxing	Erud's Crossing	0	q	12	2	46	zones/erudsxing/q-erudsxing.md
+erudsxing	Erud's Crossing	0	i	12	2	75	zones/erudsxing/i-erudsxing.md
+everfrost	Everfrost Peaks	0	t	14	10	57	zones/everfrost/t-everfrost.md
+everfrost	Everfrost Peaks	0	q	16	12	77	zones/everfrost/q-everfrost.md
+everfrost	Everfrost Peaks	0	i	24	13	77	zones/everfrost/i-everfrost.md
+fangnash	fangnash	∅	i	19	5	84	zones/fangnash/i-fangnash.md
+fear_instanced	Plane of Fear (Instanced)	3	q	26	3	46	zones/fear_instanced/q-fear_instanced.md
+fearplane	Plane of Fear	0	t	26	3	46	zones/fearplane/t-fearplane.md
+fearplane	Plane of Fear	0	q	26	3	46	zones/fearplane/q-fearplane.md
+fearplane	Plane of Fear	0	i	28	3	44	zones/fearplane/i-fearplane.md
+feerrott	The Feerrott	0	t	14	8	47	zones/feerrott/t-feerrott.md
+feerrott	The Feerrott	0	q	15	9	60	zones/feerrott/q-feerrott.md
+feerrott	The Feerrott	0	i	15	8	58	zones/feerrott/i-feerrott.md
+feerrott2	feerrott2	∅	i	2	0	17	zones/feerrott2/i-feerrott2.md
+felwithea	Northern Felwithe	0	t	34	13	250	zones/felwithea/t-felwithea.md
+felwithea	Northern Felwithe	0	q	35	13	252	zones/felwithea/q-felwithea.md
+felwithea	Northern Felwithe	0	i	26	16	152	zones/felwithea/i-felwithea.md
+felwitheb	Southern Felwithe	0	t	14	7	92	zones/felwitheb/t-felwitheb.md
+felwitheb	Southern Felwithe	0	q	14	7	92	zones/felwitheb/q-felwitheb.md
+felwitheb	Southern Felwithe	0	i	9	8	55	zones/felwitheb/i-felwitheb.md
+ferubi	ferubi	∅	i	40	1	18	zones/ferubi/i-ferubi.md
+fieldofbone	Field of Bone	1	t	14	8	64	zones/fieldofbone/t-fieldofbone.md
+fieldofbone	Field of Bone	1	q	15	9	66	zones/fieldofbone/q-fieldofbone.md
+fieldofbone	Field of Bone	1	i	16	9	45	zones/fieldofbone/i-fieldofbone.md
+firiona	Firiona Vie	1	t	69	62	194	zones/firiona/t-firiona.md
+firiona	Firiona Vie	1	q	68	62	187	zones/firiona/q-firiona.md
+firiona	Firiona Vie	1	i	53	33	153	zones/firiona/i-firiona.md
+freeporteast	freeporteast	∅	i	92	78	407	zones/freeporteast/i-freeporteast.md
+freeportwest	freeportwest	∅	i	78	58	457	zones/freeportwest/i-freeportwest.md
+freporte	East Freeport	0	t	94	49	578	zones/freporte/t-freporte.md
+freporte	East Freeport	0	q	75	50	389	zones/freporte/q-freporte.md
+freporte	East Freeport	0	i	69	55	313	zones/freporte/i-freporte.md
+freportn	North Freeport	0	t	68	41	561	zones/freportn/t-freportn.md
+freportn	North Freeport	0	q	49	41	262	zones/freportn/q-freportn.md
+freportn	North Freeport	0	i	52	40	229	zones/freportn/i-freportn.md
+freportw	West Freeport	0	t	74	39	488	zones/freportw/t-freportw.md
+freportw	West Freeport	0	q	52	39	268	zones/freportw/q-freportw.md
+freportw	West Freeport	0	i	56	43	249	zones/freportw/i-freportw.md
+frontiermtns	Frontier Mountains	1	t	6	4	13	zones/frontiermtns/t-frontiermtns.md
+frontiermtns	Frontier Mountains	1	q	6	4	13	zones/frontiermtns/q-frontiermtns.md
+frontiermtns	Frontier Mountains	1	i	14	8	39	zones/frontiermtns/i-frontiermtns.md
+frozenshadow	Tower of Frozen Shadow	2	t	37	1	7	zones/frozenshadow/t-frozenshadow.md
+frozenshadow	Tower of Frozen Shadow	2	q	37	1	7	zones/frozenshadow/q-frozenshadow.md
+frozenshadow	Tower of Frozen Shadow	2	i	48	2	3	zones/frozenshadow/i-frozenshadow.md
+fungusgrove	The Fungus Grove	3	t	8	3	20	zones/fungusgrove/t-fungusgrove.md
+fungusgrove	The Fungus Grove	3	q	8	3	20	zones/fungusgrove/q-fungusgrove.md
+fungusgrove	The Fungus Grove	3	i	8	1	20	zones/fungusgrove/i-fungusgrove.md
+gfaydark	Greater Faydark	0	t	65	30	634	zones/gfaydark/t-gfaydark.md
+gfaydark	Greater Faydark	0	q	68	32	649	zones/gfaydark/q-gfaydark.md
+gfaydark	Greater Faydark	0	i	52	30	212	zones/gfaydark/i-gfaydark.md
+global	global	∅	t	8	2	11	zones/global/t-global.md
+global	global	∅	q	8	2	49	zones/global/q-global.md
+global	global	∅	i	84	1	48	zones/global/i-global.md
+greatdivide	The Great Divide	2	t	25	8	97	zones/greatdivide/t-greatdivide.md
+greatdivide	The Great Divide	2	q	26	9	100	zones/greatdivide/q-greatdivide.md
+greatdivide	The Great Divide	2	i	46	16	55	zones/greatdivide/i-greatdivide.md
+griegsend	Grieg's End	3	t	5	0	2	zones/griegsend/t-griegsend.md
+griegsend	Grieg's End	3	q	5	0	2	zones/griegsend/q-griegsend.md
+griegsend	Grieg's End	3	i	23	0	14	zones/griegsend/i-griegsend.md
+grimling	Grimling Forest	3	t	24	10	165	zones/grimling/t-grimling.md
+grimling	Grimling Forest	3	q	24	10	165	zones/grimling/q-grimling.md
+grimling	Grimling Forest	3	i	23	0	0	zones/grimling/i-grimling.md
+grobb	Grobb	0	t	43	17	399	zones/grobb/t-grobb.md
+grobb	Grobb	0	q	44	18	404	zones/grobb/q-grobb.md
+grobb	Grobb	0	i	27	19	192	zones/grobb/i-grobb.md
+growthplane	Plane of Growth	2	t	20	5	70	zones/growthplane/t-growthplane.md
+growthplane	Plane of Growth	2	q	20	5	70	zones/growthplane/q-growthplane.md
+growthplane	Plane of Growth	2	i	49	5	42	zones/growthplane/i-growthplane.md
+guildhall	guildhall	∅	i	4	3	41	zones/guildhall/i-guildhall.md
+guildlobby	guildlobby	∅	i	11	3	37	zones/guildlobby/i-guildlobby.md
+gukbottom	Ruins of Old Guk	0	t	1	1	1	zones/gukbottom/t-gukbottom.md
+gukbottom	Ruins of Old Guk	0	q	1	1	1	zones/gukbottom/q-gukbottom.md
+gukbottom	Ruins of Old Guk	0	i	3	1	1	zones/gukbottom/i-gukbottom.md
+guke	guke	∅	i	2	0	0	zones/guke/i-guke.md
+gukg	gukg	∅	i	2	0	0	zones/gukg/i-gukg.md
+gukta	gukta	∅	i	7	0	0	zones/gukta/i-gukta.md
+guktop	Guk	0	t	4	1	5	zones/guktop/t-guktop.md
+guktop	Guk	0	q	4	1	5	zones/guktop/q-guktop.md
+guktop	Guk	0	i	9	1	10	zones/guktop/i-guktop.md
+gunthak	gunthak	∅	i	86	3	28	zones/gunthak/i-gunthak.md
+gyrospireb	gyrospireb	∅	i	1	0	0	zones/gyrospireb/i-gyrospireb.md
+halas	Halas	0	t	45	33	258	zones/halas/t-halas.md
+halas	Halas	0	q	46	34	260	zones/halas/q-halas.md
+halas	Halas	0	i	43	28	175	zones/halas/i-halas.md
+halloween_event	halloween_event	∅	i	11	0	0	zones/halloween_event/i-halloween_event.md
+harbingers	harbingers	∅	i	7	0	10	zones/harbingers/i-harbingers.md
+hate_instanced	Plane of Hate (Instanced)	3	q	20	0	12	zones/hate_instanced/q-hate_instanced.md
+hateplane	Plane of Hate	0	t	21	0	12	zones/hateplane/t-hateplane.md
+hateplane	Plane of Hate	0	q	21	0	12	zones/hateplane/q-hateplane.md
+hateplaneb	hateplaneb	∅	i	3	0	14	zones/hateplaneb/i-hateplaneb.md
+hatesfury	hatesfury	∅	i	32	0	0	zones/hatesfury/i-hatesfury.md
+highkeep	High Keep	0	t	63	57	736	zones/highkeep/t-highkeep.md
+highkeep	High Keep	0	q	62	56	733	zones/highkeep/q-highkeep.md
+highkeep	High Keep	0	i	59	55	125	zones/highkeep/i-highkeep.md
+highpass	Highpass Hold	0	t	36	12	140	zones/highpass/t-highpass.md
+highpass	Highpass Hold	0	q	36	12	139	zones/highpass/q-highpass.md
+highpass	Highpass Hold	0	i	20	11	85	zones/highpass/i-highpass.md
+highpasshold	highpasshold	∅	i	31	10	107	zones/highpasshold/i-highpasshold.md
+hohonora	Halls of Honor	4	t	18	0	74	zones/hohonora/t-hohonora.md
+hohonora	Halls of Honor	4	q	18	0	74	zones/hohonora/q-hohonora.md
+hohonora	Halls of Honor	4	i	40	2	47	zones/hohonora/i-hohonora.md
+hohonorb	Temple of Marr	4	t	5	0	4	zones/hohonorb/t-hohonorb.md
+hohonorb	Temple of Marr	4	q	5	0	4	zones/hohonorb/q-hohonorb.md
+hohonorb	Temple of Marr	4	i	6	0	0	zones/hohonorb/i-hohonorb.md
+hole	The Hole	1	t	6	6	21	zones/hole/t-hole.md
+hole	The Hole	1	q	6	6	21	zones/hole/q-hole.md
+hole	The Hole	1	i	20	6	83	zones/hole/i-hole.md
+hole_instanced	The Hole (Instanced)	0	q	6	6	21	zones/hole_instanced/q-hole_instanced.md
+hollowshade	Hollowshade Moor	3	t	14	7	129	zones/hollowshade/t-hollowshade.md
+hollowshade	Hollowshade Moor	3	q	14	7	129	zones/hollowshade/q-hollowshade.md
+hollowshade	Hollowshade Moor	3	i	32	10	61	zones/hollowshade/i-hollowshade.md
+iceclad	Iceclad Ocean	2	t	44	19	169	zones/iceclad/t-iceclad.md
+iceclad	Iceclad Ocean	2	q	45	19	172	zones/iceclad/q-iceclad.md
+iceclad	Iceclad Ocean	2	i	35	21	142	zones/iceclad/i-iceclad.md
+iceclad2	iceclad2	∅	q	45	19	171	zones/iceclad2/q-iceclad2.md
+ikkinz	ikkinz	∅	i	76	3	196	zones/ikkinz/i-ikkinz.md
+illsalin	illsalin	∅	i	2	0	5	zones/illsalin/i-illsalin.md
+inktuta	inktuta	∅	i	46	0	87	zones/inktuta/i-inktuta.md
+innothule	Innothule Swamp	0	t	5	4	16	zones/innothule/t-innothule.md
+innothule	Innothule Swamp	0	q	6	5	27	zones/innothule/q-innothule.md
+innothule	Innothule Swamp	0	i	9	3	18	zones/innothule/i-innothule.md
+innothuleb	innothuleb	∅	i	5	2	12	zones/innothuleb/i-innothuleb.md
+items	items	∅	i	89	0	0	zones/items/i-items.md
+jaggedpine	Jaggedpine Forest	3	t	34	16	286	zones/jaggedpine/t-jaggedpine.md
+jaggedpine	Jaggedpine Forest	3	q	34	16	286	zones/jaggedpine/q-jaggedpine.md
+jaggedpine	Jaggedpine Forest	3	i	21	12	169	zones/jaggedpine/i-jaggedpine.md
+kael	Kael Drakkel	2	t	160	41	705	zones/kael/t-kael.md
+kael	Kael Drakkel	2	q	160	41	705	zones/kael/q-kael.md
+kael	Kael Drakkel	2	i	69	44	441	zones/kael/i-kael.md
+kaesora	Kaesora	1	t	6	6	8	zones/kaesora/t-kaesora.md
+kaesora	Kaesora	1	q	6	6	8	zones/kaesora/q-kaesora.md
+kaesora	Kaesora	1	i	6	5	23	zones/kaesora/i-kaesora.md
+kaladima	South Kaladim	0	t	36	12	425	zones/kaladima/t-kaladima.md
+kaladima	South Kaladim	0	q	36	12	425	zones/kaladima/q-kaladima.md
+kaladima	South Kaladim	0	i	22	15	111	zones/kaladima/i-kaladima.md
+kaladimb	North Kaladim	0	t	37	20	304	zones/kaladimb/t-kaladimb.md
+kaladimb	North Kaladim	0	q	37	20	305	zones/kaladimb/q-kaladimb.md
+kaladimb	North Kaladim	0	i	34	22	160	zones/kaladimb/i-kaladimb.md
+karnor	Karnor's Castle	1	t	5	3	5	zones/karnor/t-karnor.md
+karnor	Karnor's Castle	1	q	5	3	5	zones/karnor/q-karnor.md
+karnor	Karnor's Castle	1	i	5	3	5	zones/karnor/i-karnor.md
+katta	Katta Castellum	3	t	136	38	345	zones/katta/t-katta.md
+katta	Katta Castellum	3	q	136	38	345	zones/katta/q-katta.md
+katta	Katta Castellum	3	i	127	2	11	zones/katta/i-katta.md
+kedge	Kedge Keep	0	t	6	0	0	zones/kedge/t-kedge.md
+kedge	Kedge Keep	0	q	5	0	0	zones/kedge/q-kedge.md
+kedge	Kedge Keep	0	i	5	0	0	zones/kedge/i-kedge.md
+kedge_tryout	kedge_tryout	∅	q	5	0	0	zones/kedge_tryout/q-kedge_tryout.md
+kerraridge	Kerra Isle	0	t	19	13	89	zones/kerraridge/t-kerraridge.md
+kerraridge	Kerra Isle	0	q	19	13	89	zones/kerraridge/q-kerraridge.md
+kerraridge	Kerra Isle	0	i	16	14	78	zones/kerraridge/i-kerraridge.md
+kithicor	Kithicor Forest	0	t	19	15	80	zones/kithicor/t-kithicor.md
+kithicor	Kithicor Forest	0	q	20	15	78	zones/kithicor/q-kithicor.md
+kithicor	Kithicor Forest	0	i	53	17	63	zones/kithicor/i-kithicor.md
+kodtaz	kodtaz	∅	i	48	4	102	zones/kodtaz/i-kodtaz.md
+kurn	Kurn's Tower	1	t	1	1	2	zones/kurn/t-kurn.md
+kurn	Kurn's Tower	1	q	1	1	2	zones/kurn/q-kurn.md
+kurn	Kurn's Tower	1	i	1	1	2	zones/kurn/i-kurn.md
+lakeofillomen	Lake of Ill Omen	1	t	17	16	39	zones/lakeofillomen/t-lakeofillomen.md
+lakeofillomen	Lake of Ill Omen	1	q	18	17	41	zones/lakeofillomen/q-lakeofillomen.md
+lakeofillomen	Lake of Ill Omen	1	i	31	9	38	zones/lakeofillomen/i-lakeofillomen.md
+lakerathe	Lake Rathetear	0	t	25	17	101	zones/lakerathe/t-lakerathe.md
+lakerathe	Lake Rathetear	0	q	25	17	99	zones/lakerathe/q-lakerathe.md
+lakerathe	Lake Rathetear	0	i	42	21	140	zones/lakerathe/i-lakerathe.md
+lavastorm	Lavastorm Mountains	0	t	6	2	7	zones/lavastorm/t-lavastorm.md
+lavastorm	Lavastorm Mountains	0	q	7	2	8	zones/lavastorm/q-lavastorm.md
+lavastorm	Lavastorm Mountains	0	i	9	4	12	zones/lavastorm/i-lavastorm.md
+letalis	Mons Letalis	3	t	13	0	12	zones/letalis/t-letalis.md
+letalis	Mons Letalis	3	q	13	0	12	zones/letalis/q-letalis.md
+letalis	Mons Letalis	3	i	4	1	3	zones/letalis/i-letalis.md
+lfaydark	Lesser Faydark	0	t	16	9	27	zones/lfaydark/t-lfaydark.md
+lfaydark	Lesser Faydark	0	q	16	9	27	zones/lfaydark/q-lfaydark.md
+lfaydark	Lesser Faydark	0	i	21	9	38	zones/lfaydark/i-lfaydark.md
+lua_modules	lua_modules	∅	t	11	0	46	zones/lua_modules/t-lua_modules.md
+lua_modules	lua_modules	∅	q	30	0	143	zones/lua_modules/q-lua_modules.md
+lua_modules	lua_modules	∅	i	7	0	26	zones/lua_modules/i-lua_modules.md
+maiden	The Maiden's Eye	3	t	6	0	3	zones/maiden/t-maiden.md
+maiden	The Maiden's Eye	3	q	7	1	5	zones/maiden/q-maiden.md
+maiden	The Maiden's Eye	3	i	2	0	0	zones/maiden/i-maiden.md
+mirb	mirb	∅	i	4	0	36	zones/mirb/i-mirb.md
+mischiefplane	Plane of Mischief	2	t	36	7	75	zones/mischiefplane/t-mischiefplane.md
+mischiefplane	Plane of Mischief	2	q	36	7	75	zones/mischiefplane/q-mischiefplane.md
+mischiefplane	Plane of Mischief	2	i	16	13	32	zones/mischiefplane/i-mischiefplane.md
+mistmoore	Castle of Mistmoore	0	t	5	3	16	zones/mistmoore/t-mistmoore.md
+mistmoore	Castle of Mistmoore	0	q	6	3	18	zones/mistmoore/q-mistmoore.md
+mistmoore	Castle of Mistmoore	0	i	6	4	20	zones/mistmoore/i-mistmoore.md
+misty	Misty Thicket	0	t	16	9	78	zones/misty/t-misty.md
+misty	Misty Thicket	0	q	16	10	89	zones/misty/q-misty.md
+misty	Misty Thicket	0	i	27	10	83	zones/misty/i-misty.md
+mistythicket	mistythicket	∅	i	22	4	26	zones/mistythicket/i-mistythicket.md
+mmcc	mmcc	∅	i	4	0	10	zones/mmcc/i-mmcc.md
+mseru	Marus Seru	3	t	4	2	11	zones/mseru/t-mseru.md
+mseru	Marus Seru	3	q	4	2	11	zones/mseru/q-mseru.md
+mseru	Marus Seru	3	i	4	0	0	zones/mseru/i-mseru.md
+nadox	nadox	∅	i	48	0	1	zones/nadox/i-nadox.md
+najena	Najena	0	t	4	3	16	zones/najena/t-najena.md
+najena	Najena	0	q	4	3	16	zones/najena/q-najena.md
+najena	Najena	0	i	5	3	14	zones/najena/i-najena.md
+natimbi	natimbi	∅	i	23	12	56	zones/natimbi/i-natimbi.md
+necropolis	Dragon Necropolis	2	t	23	6	63	zones/necropolis/t-necropolis.md
+necropolis	Dragon Necropolis	2	q	23	6	63	zones/necropolis/q-necropolis.md
+necropolis	Dragon Necropolis	2	i	30	7	50	zones/necropolis/i-necropolis.md
+nedaria	nedaria	∅	i	43	12	154	zones/nedaria/i-nedaria.md
+nektulos	Nektulos Forest	0	t	10	1	20	zones/nektulos/t-nektulos.md
+nektulos	Nektulos Forest	0	q	10	1	20	zones/nektulos/q-nektulos.md
+nektulos	Nektulos Forest	0	i	14	4	20	zones/nektulos/i-nektulos.md
+neriaka	Neriak - Foreign Quarter	0	t	21	12	259	zones/neriaka/t-neriaka.md
+neriaka	Neriak - Foreign Quarter	0	q	22	12	260	zones/neriaka/q-neriaka.md
+neriaka	Neriak - Foreign Quarter	0	i	19	11	73	zones/neriaka/i-neriaka.md
+neriakb	Neriak - Commons	0	t	40	18	326	zones/neriakb/t-neriakb.md
+neriakb	Neriak - Commons	0	q	42	19	328	zones/neriakb/q-neriakb.md
+neriakb	Neriak - Commons	0	i	35	20	128	zones/neriakb/i-neriakb.md
+neriakc	Neriak - 3rd Gate	0	t	38	23	326	zones/neriakc/t-neriakc.md
+neriakc	Neriak - 3rd Gate	0	q	38	23	325	zones/neriakc/q-neriakc.md
+neriakc	Neriak - 3rd Gate	0	i	34	24	173	zones/neriakc/i-neriakc.md
+netherbian	Netherbian Lair	3	t	18	4	46	zones/netherbian/t-netherbian.md
+netherbian	Netherbian Lair	3	q	18	4	46	zones/netherbian/q-netherbian.md
+netherbian	Netherbian Lair	3	i	6	0	2	zones/netherbian/i-netherbian.md
+nexus	Nexus	3	t	20	19	33	zones/nexus/t-nexus.md
+nexus	Nexus	3	q	20	19	33	zones/nexus/q-nexus.md
+nexus	Nexus	3	i	20	0	13	zones/nexus/i-nexus.md
+nightmareb	The Lair of Terris Thule	4	t	3	0	8	zones/nightmareb/t-nightmareb.md
+nightmareb	The Lair of Terris Thule	4	q	3	0	8	zones/nightmareb/q-nightmareb.md
+nightmareb	The Lair of Terris Thule	4	i	4	0	5	zones/nightmareb/i-nightmareb.md
+northkarana	Northern Plains of Karana	0	t	19	11	81	zones/northkarana/t-northkarana.md
+northkarana	Northern Plains of Karana	0	q	19	11	81	zones/northkarana/q-northkarana.md
+northkarana	Northern Plains of Karana	0	i	26	12	58	zones/northkarana/i-northkarana.md
+northro	northro	∅	i	18	2	30	zones/northro/i-northro.md
+nro	Northern Desert of Ro	0	t	3	0	6	zones/nro/t-nro.md
+nro	Northern Desert of Ro	0	q	4	0	8	zones/nro/q-nro.md
+nro	Northern Desert of Ro	0	i	20	1	34	zones/nro/i-nro.md
+nurga	Mines of Nurga	1	t	1	1	2	zones/nurga/t-nurga.md
+nurga	Mines of Nurga	1	q	1	1	2	zones/nurga/q-nurga.md
+nurga	Mines of Nurga	1	i	2	1	2	zones/nurga/i-nurga.md
+oasis	Oasis of Marr	0	t	5	2	14	zones/oasis/t-oasis.md
+oasis	Oasis of Marr	0	q	6	2	19	zones/oasis/q-oasis.md
+oasis	Oasis of Marr	0	i	8	2	12	zones/oasis/i-oasis.md
+oceanoftears	oceanoftears	∅	i	17	4	45	zones/oceanoftears/i-oceanoftears.md
+oggok	Oggok	0	t	41	21	315	zones/oggok/t-oggok.md
+oggok	Oggok	0	q	41	21	315	zones/oggok/q-oggok.md
+oggok	Oggok	0	i	34	22	137	zones/oggok/i-oggok.md
+oot	Ocean of Tears	0	t	25	7	89	zones/oot/t-oot.md
+oot	Ocean of Tears	0	q	23	7	85	zones/oot/q-oot.md
+oot	Ocean of Tears	0	i	19	9	73	zones/oot/i-oot.md
+overthere	The Overthere	1	t	54	38	156	zones/overthere/t-overthere.md
+overthere	The Overthere	1	q	55	39	158	zones/overthere/q-overthere.md
+overthere	The Overthere	1	i	47	23	131	zones/overthere/i-overthere.md
+paineel	Paineel	0	t	65	28	261	zones/paineel/t-paineel.md
+paineel	Paineel	0	q	65	28	261	zones/paineel/q-paineel.md
+paineel	Paineel	0	i	68	27	198	zones/paineel/i-paineel.md
+paludal	The Paludal Caverns	3	t	6	1	14	zones/paludal/t-paludal.md
+paludal	The Paludal Caverns	3	q	6	1	14	zones/paludal/q-paludal.md
+paludal	The Paludal Caverns	3	i	12	1	8	zones/paludal/i-paludal.md
+paw	Lair of the Splitpaw	0	t	5	2	17	zones/paw/t-paw.md
+paw	Lair of the Splitpaw	0	q	5	2	17	zones/paw/q-paw.md
+paw	Lair of the Splitpaw	0	i	2	1	13	zones/paw/i-paw.md
+permafrost	Permafrost Caverns	0	t	5	2	7	zones/permafrost/t-permafrost.md
+permafrost	Permafrost Caverns	0	q	5	2	5	zones/permafrost/q-permafrost.md
+permafrost	Permafrost Caverns	0	i	4	1	5	zones/permafrost/i-permafrost.md
+poair	Plane of Air	4	t	26	0	4	zones/poair/t-poair.md
+poair	Plane of Air	4	q	27	0	4	zones/poair/q-poair.md
+poair	Plane of Air	4	i	61	0	4	zones/poair/i-poair.md
+podisease	Plane of Disease	4	t	9	1	12	zones/podisease/t-podisease.md
+podisease	Plane of Disease	4	q	9	1	15	zones/podisease/q-podisease.md
+podisease	Plane of Disease	4	i	8	0	0	zones/podisease/i-podisease.md
+poeartha	Plane of Earth	4	t	12	0	19	zones/poeartha/t-poeartha.md
+poeartha	Plane of Earth	4	q	12	0	59	zones/poeartha/q-poeartha.md
+poeartha	Plane of Earth	4	i	47	0	2	zones/poeartha/i-poeartha.md
+poearthb	Plane of Earth	4	t	12	0	4	zones/poearthb/t-poearthb.md
+poearthb	Plane of Earth	4	q	14	0	8	zones/poearthb/q-poearthb.md
+poearthb	Plane of Earth	4	i	18	0	11	zones/poearthb/i-poearthb.md
+pofire	Plane of Fire	4	t	4	0	8	zones/pofire/t-pofire.md
+pofire	Plane of Fire	4	q	4	0	16	zones/pofire/q-pofire.md
+pofire	Plane of Fire	4	i	12	0	0	zones/pofire/i-pofire.md
+poinnovation	Plane of Innovation	4	t	14	2	41	zones/poinnovation/t-poinnovation.md
+poinnovation	Plane of Innovation	4	q	14	2	41	zones/poinnovation/q-poinnovation.md
+poinnovation	Plane of Innovation	4	i	26	0	0	zones/poinnovation/i-poinnovation.md
+pojustice	Plane of Justice	4	t	79	4	269	zones/pojustice/t-pojustice.md
+pojustice	Plane of Justice	4	q	79	5	276	zones/pojustice/q-pojustice.md
+pojustice	Plane of Justice	4	i	79	3	67	zones/pojustice/i-pojustice.md
+poknowledge	Plane of Knowledge	4	t	193	171	594	zones/poknowledge/t-poknowledge.md
+poknowledge	Plane of Knowledge	4	q	195	173	622	zones/poknowledge/q-poknowledge.md
+poknowledge	Plane of Knowledge	4	i	255	26	243	zones/poknowledge/i-poknowledge.md
+ponightmare	Plane of Nightmares	4	t	24	1	55	zones/ponightmare/t-ponightmare.md
+ponightmare	Plane of Nightmares	4	q	24	1	67	zones/ponightmare/q-ponightmare.md
+ponightmare	Plane of Nightmares	4	i	32	1	13	zones/ponightmare/i-ponightmare.md
+postorms	Plane of Storms	4	t	22	2	254	zones/postorms/t-postorms.md
+postorms	Plane of Storms	4	q	22	2	256	zones/postorms/q-postorms.md
+postorms	Plane of Storms	4	i	59	1	177	zones/postorms/i-postorms.md
+potactics	Drunder, the Fortress of Zek	4	t	29	1	41	zones/potactics/t-potactics.md
+potactics	Drunder, the Fortress of Zek	4	q	29	1	37	zones/potactics/q-potactics.md
+potactics	Drunder, the Fortress of Zek	4	i	25	1	9	zones/potactics/i-potactics.md
+potimea	Plane of Time	4	t	2	0	7	zones/potimea/t-potimea.md
+potimea	Plane of Time	4	q	2	0	15	zones/potimea/q-potimea.md
+potimea	Plane of Time	4	i	10	0	47	zones/potimea/i-potimea.md
+potimeb	Plane of Time	4	t	13	0	79	zones/potimeb/t-potimeb.md
+potimeb	Plane of Time	4	q	13	0	82	zones/potimeb/q-potimeb.md
+potimeb	Plane of Time	4	i	140	0	210	zones/potimeb/i-potimeb.md
+potorment	Torment, the Plane of Pain	4	t	32	0	31	zones/potorment/t-potorment.md
+potorment	Torment, the Plane of Pain	4	q	33	0	33	zones/potorment/q-potorment.md
+potorment	Torment, the Plane of Pain	4	i	26	1	23	zones/potorment/i-potorment.md
+potranquility	Plane of Tranquility	4	t	50	8	152	zones/potranquility/t-potranquility.md
+potranquility	Plane of Tranquility	4	q	51	9	165	zones/potranquility/q-potranquility.md
+potranquility	Plane of Tranquility	4	i	46	1	7	zones/potranquility/i-potranquility.md
+povalor	Plane of Valor	4	t	43	5	108	zones/povalor/t-povalor.md
+povalor	Plane of Valor	4	q	44	5	111	zones/povalor/q-povalor.md
+povalor	Plane of Valor	4	i	30	1	17	zones/povalor/i-povalor.md
+powater	Plane of Water	4	t	6	0	16	zones/powater/t-powater.md
+powater	Plane of Water	4	q	6	0	11	zones/powater/q-powater.md
+powater	Plane of Water	4	i	26	0	2	zones/powater/i-powater.md
+provinggrounds	provinggrounds	∅	i	11	2	76	zones/provinggrounds/i-provinggrounds.md
+qcat	Qeynos Aqueduct System	0	t	38	24	190	zones/qcat/t-qcat.md
+qcat	Qeynos Aqueduct System	0	q	39	24	190	zones/qcat/q-qcat.md
+qcat	Qeynos Aqueduct System	0	i	32	24	127	zones/qcat/i-qcat.md
+qey2hh1	Western Plains of Karana	0	t	53	21	244	zones/qey2hh1/t-qey2hh1.md
+qey2hh1	Western Plains of Karana	0	q	55	23	257	zones/qey2hh1/q-qey2hh1.md
+qey2hh1	Western Plains of Karana	0	i	54	23	158	zones/qey2hh1/i-qey2hh1.md
+qeynos	South Qeynos	0	t	144	77	1329	zones/qeynos/t-qeynos.md
+qeynos	South Qeynos	0	q	143	78	1242	zones/qeynos/q-qeynos.md
+qeynos	South Qeynos	0	i	129	80	516	zones/qeynos/i-qeynos.md
+qeynos2	North Qeynos	0	t	85	42	972	zones/qeynos2/t-qeynos2.md
+qeynos2	North Qeynos	0	q	84	42	951	zones/qeynos2/q-qeynos2.md
+qeynos2	North Qeynos	0	i	87	46	478	zones/qeynos2/i-qeynos2.md
+qeytoqrg	Qeynos Hills	0	t	52	11	164	zones/qeytoqrg/t-qeytoqrg.md
+qeytoqrg	Qeynos Hills	0	q	56	13	183	zones/qeytoqrg/q-qeytoqrg.md
+qeytoqrg	Qeynos Hills	0	i	40	12	106	zones/qeytoqrg/i-qeytoqrg.md
+qinimi	qinimi	∅	i	25	1	6	zones/qinimi/i-qinimi.md
+qrg	Surefall Glade	0	t	33	17	431	zones/qrg/t-qrg.md
+qrg	Surefall Glade	0	q	33	17	430	zones/qrg/q-qrg.md
+qrg	Surefall Glade	0	i	22	19	169	zones/qrg/i-qrg.md
+qvic	qvic	∅	i	25	0	17	zones/qvic/i-qvic.md
+rathemtn	Rathe Mountains	0	t	27	19	135	zones/rathemtn/t-rathemtn.md
+rathemtn	Rathe Mountains	0	q	27	19	133	zones/rathemtn/q-rathemtn.md
+rathemtn	Rathe Mountains	0	i	64	28	166	zones/rathemtn/i-rathemtn.md
+riftseekers	riftseekers	∅	i	3	0	0	zones/riftseekers/i-riftseekers.md
+rivervale	Rivervale	0	t	79	66	827	zones/rivervale/t-rivervale.md
+rivervale	Rivervale	0	q	79	66	827	zones/rivervale/q-rivervale.md
+rivervale	Rivervale	0	i	82	70	319	zones/rivervale/i-rivervale.md
+riwwi	riwwi	∅	i	53	2	94	zones/riwwi/i-riwwi.md
+rujd	rujd	∅	i	1	0	0	zones/rujd/i-rujd.md
+rujg	rujg	∅	i	3	0	9	zones/rujg/i-rujg.md
+runnyeye	Liberated Citadel of Runnyeye	0	t	14	0	13	zones/runnyeye/t-runnyeye.md
+runnyeye	Liberated Citadel of Runnyeye	0	q	14	0	13	zones/runnyeye/q-runnyeye.md
+runnyeye	Liberated Citadel of Runnyeye	0	i	15	0	12	zones/runnyeye/i-runnyeye.md
+scarlet	Scarlet Desert	3	t	1	0	3	zones/scarlet/t-scarlet.md
+scarlet	Scarlet Desert	3	q	1	0	3	zones/scarlet/q-scarlet.md
+scarlet	Scarlet Desert	3	i	8	1	7	zones/scarlet/i-scarlet.md
+sebilis	Ruins of Sebilis	1	t	4	2	11	zones/sebilis/t-sebilis.md
+sebilis	Ruins of Sebilis	1	q	4	2	11	zones/sebilis/q-sebilis.md
+sebilis	Ruins of Sebilis	1	i	4	2	10	zones/sebilis/i-sebilis.md
+shadeweaver	Shadeweaver's Thicket	3	t	38	37	164	zones/shadeweaver/t-shadeweaver.md
+shadeweaver	Shadeweaver's Thicket	3	q	38	37	164	zones/shadeweaver/q-shadeweaver.md
+shadeweaver	Shadeweaver's Thicket	3	i	34	2	11	zones/shadeweaver/i-shadeweaver.md
+shadowhaven	Shadow Haven	3	t	285	16	494	zones/shadowhaven/t-shadowhaven.md
+shadowhaven	Shadow Haven	3	q	285	16	494	zones/shadowhaven/q-shadowhaven.md
+shadowhaven	Shadow Haven	3	i	261	2	4	zones/shadowhaven/i-shadowhaven.md
+shadowrest	shadowrest	∅	i	3	0	0	zones/shadowrest/i-shadowrest.md
+sharvahl	The City of Shar Vahl	3	t	218	215	4228	zones/sharvahl/t-sharvahl.md
+sharvahl	The City of Shar Vahl	3	q	218	215	4237	zones/sharvahl/q-sharvahl.md
+sharvahl	The City of Shar Vahl	3	i	186	6	37	zones/sharvahl/i-sharvahl.md
+sirens	Siren's Grotto	2	q	1	1	2	zones/sirens/q-sirens.md
+sirens	Siren's Grotto	2	i	6	1	0	zones/sirens/i-sirens.md
+skyfire	Skyfire Mountains	1	t	4	4	5	zones/skyfire/t-skyfire.md
+skyfire	Skyfire Mountains	1	q	4	4	5	zones/skyfire/q-skyfire.md
+skyfire	Skyfire Mountains	1	i	8	2	3	zones/skyfire/i-skyfire.md
+skyshrine	Skyshrine	2	t	84	30	366	zones/skyshrine/t-skyshrine.md
+skyshrine	Skyshrine	2	q	82	30	356	zones/skyshrine/q-skyshrine.md
+skyshrine	Skyshrine	2	i	60	45	373	zones/skyshrine/i-skyshrine.md
+sleeper	Sleeper's Tomb	2	t	4	0	3	zones/sleeper/t-sleeper.md
+sleeper	Sleeper's Tomb	2	q	4	0	4	zones/sleeper/q-sleeper.md
+sleeper	Sleeper's Tomb	2	i	19	1	4	zones/sleeper/i-sleeper.md
+sncrematory	sncrematory	∅	i	10	1	19	zones/sncrematory/i-sncrematory.md
+snlair	snlair	∅	i	3	1	22	zones/snlair/i-snlair.md
+snplant	snplant	∅	i	2	0	0	zones/snplant/i-snplant.md
+snpool	snpool	∅	i	5	1	19	zones/snpool/i-snpool.md
+soldunga	Solusek's Eye	0	t	3	1	1	zones/soldunga/t-soldunga.md
+soldunga	Solusek's Eye	0	q	3	1	1	zones/soldunga/q-soldunga.md
+soldunga	Solusek's Eye	0	i	2	1	1	zones/soldunga/i-soldunga.md
+soldungb	Nagafen's Lair	0	t	6	2	9	zones/soldungb/t-soldungb.md
+soldungb	Nagafen's Lair	0	q	5	2	7	zones/soldungb/q-soldungb.md
+soldungb	Nagafen's Lair	0	i	5	1	5	zones/soldungb/i-soldungb.md
+soldungb_tryout	soldungb_tryout	∅	q	3	1	5	zones/soldungb_tryout/q-soldungb_tryout.md
+soldungc	soldungc	∅	i	20	2	20	zones/soldungc/i-soldungc.md
+solrotower	Tower of Solusek Ro	4	t	20	0	34	zones/solrotower/t-solrotower.md
+solrotower	Tower of Solusek Ro	4	q	20	0	34	zones/solrotower/q-solrotower.md
+solrotower	Tower of Solusek Ro	4	i	28	0	12	zones/solrotower/i-solrotower.md
+soltemple	Temple of Solusek Ro	0	t	28	20	229	zones/soltemple/t-soltemple.md
+soltemple	Temple of Solusek Ro	0	q	28	20	229	zones/soltemple/q-soltemple.md
+soltemple	Temple of Solusek Ro	0	i	31	20	197	zones/soltemple/i-soltemple.md
+southkarana	Southern Plains of Karana	0	t	19	11	129	zones/southkarana/t-southkarana.md
+southkarana	Southern Plains of Karana	0	q	19	11	128	zones/southkarana/q-southkarana.md
+southkarana	Southern Plains of Karana	0	i	20	13	120	zones/southkarana/i-southkarana.md
+southro	southro	∅	i	18	6	47	zones/southro/i-southro.md
+spells	spells	∅	i	44	0	1	zones/spells/i-spells.md
+sro	Southern Desert of Ro	0	t	6	4	27	zones/sro/t-sro.md
+sro	Southern Desert of Ro	0	q	5	4	26	zones/sro/q-sro.md
+sro	Southern Desert of Ro	0	i	19	6	39	zones/sro/i-sro.md
+sseru	Sanctus Seru	3	t	361	17	9886	zones/sseru/t-sseru.md
+sseru	Sanctus Seru	3	q	362	17	9886	zones/sseru/q-sseru.md
+sseru	Sanctus Seru	3	i	41	0	1	zones/sseru/i-sseru.md
+ssratemple	Ssraeshza Temple	3	t	15	1	25	zones/ssratemple/t-ssratemple.md
+ssratemple	Ssraeshza Temple	3	q	15	1	26	zones/ssratemple/q-ssratemple.md
+ssratemple	Ssraeshza Temple	3	i	41	1	9	zones/ssratemple/i-ssratemple.md
+steamfont	Steamfont Mountains	0	t	31	7	71	zones/steamfont/t-steamfont.md
+steamfont	Steamfont Mountains	0	q	32	8	82	zones/steamfont/q-steamfont.md
+steamfont	Steamfont Mountains	0	i	38	9	77	zones/steamfont/i-steamfont.md
+steamfontmts	steamfontmts	∅	i	28	4	33	zones/steamfontmts/i-steamfontmts.md
+stillmoona	stillmoona	∅	i	7	3	10	zones/stillmoona/i-stillmoona.md
+stillmoonb	stillmoonb	∅	i	2	0	17	zones/stillmoonb/i-stillmoonb.md
+stonebrunt	Stonebrunt Mountains	2	t	48	16	117	zones/stonebrunt/t-stonebrunt.md
+stonebrunt	Stonebrunt Mountains	2	q	48	16	117	zones/stonebrunt/q-stonebrunt.md
+stonebrunt	Stonebrunt Mountains	2	i	14	10	52	zones/stonebrunt/i-stonebrunt.md
+swampofnohope	Swamp of No Hope	1	t	20	14	57	zones/swampofnohope/t-swampofnohope.md
+swampofnohope	Swamp of No Hope	1	q	21	15	59	zones/swampofnohope/q-swampofnohope.md
+swampofnohope	Swamp of No Hope	1	i	18	10	56	zones/swampofnohope/i-swampofnohope.md
+tacvi	tacvi	∅	i	21	0	17	zones/tacvi/i-tacvi.md
+takc	takc	∅	i	2	0	0	zones/takc/i-takc.md
+templeveeshan	Temple of Veeshan	2	t	30	3	50	zones/templeveeshan/t-templeveeshan.md
+templeveeshan	Temple of Veeshan	2	q	30	3	47	zones/templeveeshan/q-templeveeshan.md
+templeveeshan	Temple of Veeshan	2	i	26	3	32	zones/templeveeshan/i-templeveeshan.md
+tenebrous	The Tenebrous Mountains	3	t	27	9	68	zones/tenebrous/t-tenebrous.md
+tenebrous	The Tenebrous Mountains	3	q	27	9	68	zones/tenebrous/q-tenebrous.md
+tenebrous	The Tenebrous Mountains	3	i	30	0	3	zones/tenebrous/i-tenebrous.md
+tests	tests	∅	q	34	0	113	zones/tests/q-tests.md
+thedeep	The Deep	3	t	6	1	18	zones/thedeep/t-thedeep.md
+thedeep	The Deep	3	q	7	2	27	zones/thedeep/q-thedeep.md
+thedeep	The Deep	3	i	10	0	0	zones/thedeep/i-thedeep.md
+thegrey	The Grey	3	t	14	0	7	zones/thegrey/t-thegrey.md
+thegrey	The Grey	3	q	14	0	7	zones/thegrey/q-thegrey.md
+thegrey	The Grey	3	i	16	1	5	zones/thegrey/i-thegrey.md
+thenest	thenest	∅	i	11	1	16	zones/thenest/i-thenest.md
+thuledream	thuledream	∅	i	6	0	30	zones/thuledream/i-thuledream.md
+thundercrest	thundercrest	∅	i	16	0	15	zones/thundercrest/i-thundercrest.md
+thurgadina	The City of Thurgadin	2	t	91	37	325	zones/thurgadina/t-thurgadina.md
+thurgadina	The City of Thurgadin	2	q	92	39	327	zones/thurgadina/q-thurgadina.md
+thurgadina	The City of Thurgadin	2	i	91	71	430	zones/thurgadina/i-thurgadina.md
+thurgadinb	Icewell Keep	2	t	32	6	96	zones/thurgadinb/t-thurgadinb.md
+thurgadinb	Icewell Keep	2	q	32	6	96	zones/thurgadinb/q-thurgadinb.md
+thurgadinb	Icewell Keep	2	i	24	10	52	zones/thurgadinb/i-thurgadinb.md
+timorous	Timorous Deep	1	t	33	20	75	zones/timorous/t-timorous.md
+timorous	Timorous Deep	1	q	35	20	81	zones/timorous/q-timorous.md
+timorous	Timorous Deep	1	i	26	13	79	zones/timorous/i-timorous.md
+tipt	tipt	∅	i	12	1	43	zones/tipt/i-tipt.md
+torgiran	torgiran	∅	i	25	0	7	zones/torgiran/i-torgiran.md
+towerbone	Field of Bone (Alt)	1	q	14	9	62	zones/towerbone/q-towerbone.md
+tox	Toxxulia Forest	0	t	19	11	51	zones/tox/t-tox.md
+tox	Toxxulia Forest	0	q	20	12	62	zones/tox/q-tox.md
+tox	Toxxulia Forest	0	i	31	10	47	zones/tox/i-tox.md
+toxxulia	toxxulia	∅	i	26	3	8	zones/toxxulia/i-toxxulia.md
+trakanon	Trakanon's Teeth	1	t	6	5	26	zones/trakanon/t-trakanon.md
+trakanon	Trakanon's Teeth	1	q	6	5	26	zones/trakanon/q-trakanon.md
+trakanon	Trakanon's Teeth	1	i	36	5	28	zones/trakanon/i-trakanon.md
+tutoriala	tutoriala	∅	i	3	0	0	zones/tutoriala/i-tutoriala.md
+tutorialb	tutorialb	∅	i	40	3	5	zones/tutorialb/i-tutorialb.md
+twilight	Twilight	3	t	34	31	356	zones/twilight/t-twilight.md
+twilight	Twilight	3	q	34	31	356	zones/twilight/q-twilight.md
+twilight	Twilight	3	i	34	0	2	zones/twilight/i-twilight.md
+txevu	txevu	∅	i	36	0	34	zones/txevu/i-txevu.md
+umbral	The Umbral Plains	3	t	13	1	16	zones/umbral/t-umbral.md
+umbral	The Umbral Plains	3	q	13	1	14	zones/umbral/q-umbral.md
+umbral	The Umbral Plains	3	i	26	0	4	zones/umbral/i-umbral.md
+unrest	The Estate of Unrest	0	t	3	2	7	zones/unrest/t-unrest.md
+unrest	The Estate of Unrest	0	q	3	2	7	zones/unrest/q-unrest.md
+unrest	The Estate of Unrest	0	i	16	2	8	zones/unrest/i-unrest.md
+uqua	uqua	∅	i	69	2	95	zones/uqua/i-uqua.md
+utility	utility	∅	i	1	0	0	zones/utility/i-utility.md
+v0	v0	∅	i	16	12	38	zones/v0/i-v0.md
+v1	v1	∅	i	92	30	226	zones/v1/i-v1.md
+veeshan	Veeshan's Peak	1	t	2	0	1	zones/veeshan/t-veeshan.md
+veeshan	Veeshan's Peak	1	q	2	0	1	zones/veeshan/q-veeshan.md
+veeshan	Veeshan's Peak	1	i	8	0	7	zones/veeshan/i-veeshan.md
+veksar	Veksar	1	i	7	0	2	zones/veksar/i-veksar.md
+velketor	Velketor's Labyrinth	2	t	29	0	38	zones/velketor/t-velketor.md
+velketor	Velketor's Labyrinth	2	q	29	0	38	zones/velketor/q-velketor.md
+velketor	Velketor's Labyrinth	2	i	21	0	32	zones/velketor/i-velketor.md
+vergalid	vergalid	∅	i	1	0	0	zones/vergalid/i-vergalid.md
+vexthal	Vex Thal	3	t	14	0	0	zones/vexthal/t-vexthal.md
+vexthal	Vex Thal	3	q	14	0	0	zones/vexthal/q-vexthal.md
+vexthal	Vex Thal	3	i	84	0	1	zones/vexthal/i-vexthal.md
+vxed	vxed	∅	i	9	0	14	zones/vxed/i-vxed.md
+wakening	The Wakening Land	2	t	37	22	114	zones/wakening/t-wakening.md
+wakening	The Wakening Land	2	q	39	23	116	zones/wakening/q-wakening.md
+wakening	The Wakening Land	2	i	43	29	122	zones/wakening/i-wakening.md
+wallofslaughter	wallofslaughter	∅	i	30	5	70	zones/wallofslaughter/i-wallofslaughter.md
+warrens	The Warrens	2	t	7	5	11	zones/warrens/t-warrens.md
+warrens	The Warrens	2	q	7	5	11	zones/warrens/q-warrens.md
+warrens	The Warrens	2	i	6	5	14	zones/warrens/i-warrens.md
+warslikswood	Warsliks Woods	1	t	14	6	33	zones/warslikswood/t-warslikswood.md
+warslikswood	Warsliks Woods	1	q	16	8	42	zones/warslikswood/q-warslikswood.md
+warslikswood	Warsliks Woods	1	i	13	7	28	zones/warslikswood/i-warslikswood.md
+westkorlach	westkorlach	∅	i	1	0	5	zones/westkorlach/i-westkorlach.md
+westwastes	Western Wastes	2	t	16	10	111	zones/westwastes/t-westwastes.md
+westwastes	Western Wastes	2	q	19	12	121	zones/westwastes/q-westwastes.md
+westwastes	Western Wastes	2	i	24	12	83	zones/westwastes/i-westwastes.md
+yxtta	yxtta	∅	i	31	1	68	zones/yxtta/i-yxtta.md

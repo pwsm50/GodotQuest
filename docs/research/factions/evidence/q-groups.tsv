@@ -1,0 +1,1623 @@
+group	label	primary	primary_name	ignore_primary_assist	entry_count	kill_count	changes
+1	an_emperor_fae_drake	397	Sky Talons (good)	0	1	1	Sky Talons (good) [397] -3
+2	Crushbone2	234	Crushbone Orcs	0	8	5	Crushbone Orcs [234] -2 | Storm Guard [312] +1 | Faydarks Champions [246] +1 | Indigo Brotherhood [270] -1 | Emerald Warriors [326] +1
+3	BurningDead5	1630	Burning Dead	0	1	1	Burning Dead [1630] -5
+4	GuardsofQeynos2	262	Guards of Qeynos	0	5	5	Guards of Qeynos [262] -2 | Antonius Bayle [219] -1 | Corrupt Qeynos Guards [230] +1 | Circle of Unseen Hands [223] +1 | Merchants of Qeynos [291] -1
+5	Cazic_Thule	203	CazicThule	0	2	1	CazicThule [203] -2000
+6	heretic2kos	265	Heretics	0	9	5	Heretics [265] -2 | Gate Callers [254] +2 | Deepwater Knights [242] +2 | Crimson Hands [233] +2 | Craftkeepers [231] +2
+7	Crushbone3	234	Crushbone Orcs	0	5	5	Crushbone Orcs [234] -3 | Storm Guard [312] +1 | Faydarks Champions [246] +1 | Indigo Brotherhood [270] -1 | Emerald Warriors [326] +1
+8	KaranaResidents100	345	Karana Residents	0	9	4	Guards of Qeynos [262] -25 | Karana Residents [345] -100 | Knights of Thunder [280] -30 | Priests of Life [341] -15
+9	stone_spider	5017	KOS	0	1	1	Solusek Mining Co. [323] +10
+10	Crushbone200	234	Crushbone Orcs	0	5	5	Crushbone Orcs [234] -200 | Storm Guard [312] +10 | Faydarks Champions [246] +30 | Indigo Brotherhood [270] -20 | Emerald Warriors [326] +30
+11	Freeport_Militia200	330	The Freeport Militia	0	19	4	Coalition of Tradefolk Underground [336] -30 | The Freeport Militia [330] -200 | Knights of Truth [281] +20 | Priests of Marr [362] +20
+12	Mayong_Mistmoore4	285	Mayong Mistmoore	0	5	5	Mayong Mistmoore [285] -4 | King Tearis Thex [279] +1 | League of Antonican Bards [284] +1 | Agents of Mistmoore [426] -4 | Ring of Scale [304] +1
+13	Najena2	372	Najena	0	1	1	Najena [372] -2
+14	FrogloksGuk2	251	Frogloks of Guk	0	2	1	Frogloks of Guk [251] -2
+15	vox1	319	Vox	0	4	2	Nagafen [249] -1 | Vox [319] -1
+16	MucktailGnolls105	373	Mucktail Gnolls	0	9	4	Highpass Guards [332] +10 | Karana Bandits [366] +5 | Karana Residents [345] +10 | Mucktail Gnolls [373] -105
+17	KaranaResidents200	345	Karana Residents	0	4	4	Guards of Qeynos [262] -50 | Karana Residents [345] -200 | Knights of Thunder [280] -60 | Priests of Life [341] -30
+18	Crushbone50	234	Crushbone Orcs	0	5	5	Crushbone Orcs [234] -50 | Storm Guard [312] +2 | Faydarks Champions [246] +7 | Indigo Brotherhood [270] -5 | Emerald Warriors [326] +7
+19	Meldrath5	287	Meldrath	0	3	3	Gem Choppers [255] +3 | King Ak`Anon [333] +5 | Meldrath [287] -5
+20	Clurg1000	228	Clurg	0	5	5	Clurg [228] -1000 | Craknek Warriors [232] -1000 | Green Blood Knights [261] -1000 | Kazon Stormhammer [274] +1000 | Oggok Guards [337] -1000
+21	GoblinsofFirePeak4	258	Goblins of Fire Peak	0	1	1	Goblins of Fire Peak [258] -4
+22	PaladinofUnderfoot1	297	Paladins of Underfoot	0	4	4	Clerics of Underfoot [227] -1 | Kazon Stormhammer [274] -1 | Paladins of Underfoot [297] -1 | Veeshan [216] +1
+23	Skytalons2	397	Sky Talons (good)	0	1	1	Sky Talons (good) [397] -2
+24	ButcherblockBandit15	379	Butcherblock Bandits	0	3	3	Butcherblock Bandits [379] -15 | Miners Guild 628 [322] +1 | Storm Guard [312] +1
+25	Corflunk	5013	Ogre Warriors	0	4	4	Clurg [228] -1 | Craknek Warriors [232] -1 | Green Blood Knights [261] +1 | Ogre Warriors [5013] -5
+26	ProtectorsofPine270	302	Protectors of Pine	0	5	4	Guards of Qeynos [262] -67 | Jaggedpine Treefolk [272] -67 | Protectors of Pine [302] -270 | Sabertooths of Blackburrow [306] +40
+27	SilentFistClan50	309	Silent Fist Clan	0	3	3	Ashen Order [361] -2 | Guards of Qeynos [262] -7 | Silent Fist Clan [309] -50
+28	Deeppockets2	241	Deeppockets	0	6	5	Carson McCabe [329] -1 | Circle of Unseen Hands [223] -1 | Coalition of Tradefolk Underground [336] -1 | Deeppockets [241] -2 | Merchants of Rivervale [292] +1
+29	knights_of_Thunder50	280	Knights of Thunder	0	4	4	Knights of Thunder [280] -50 | Bloodsabers [221] +50 | Priests of Life [341] -37 | Guards of Qeynos [262] -37
+30	PriestofLife5	341	Priests of Life	0	6	5	Priests of Life [341] -5 | Knights of Thunder [280] -1 | Guards of Qeynos [262] -2 | Bloodsabers [221] +1 | Antonius Bayle [219] -1
+31	League of Antonican Bards 2	284	League of Antonican Bards	0	5	5	League of Antonican Bards [284] -2 | Knights of Truth [281] -1 | Guards of Qeynos [262] -1 | Ring of Scale [304] +1 | Mayong Mistmoore [285] +1
+32	Crushbone1	234	Crushbone Orcs	0	7	5	Crushbone Orcs [234] -1 | Emerald Warriors [326] +1 | Faydarks Champions [246] +1 | Indigo Brotherhood [270] -1 | Storm Guard [312] +1
+33	A_Rabid_Grizzly	5018	KOS_animal	0	0	0	∅
+34	PickclawGoblins1	365	Pickclaw Goblins	0	3	3	Pickclaw Goblins [365] -1 | Guardians of the Vale [263] +1 | King Xorbb [475] +1
+35	ClanRunnyeye50	225	Clan Runnyeye	0	6	5	Clan Runnyeye [225] -50 | Guardians of the Vale [263] +5 | King Xorbb [475] +5 | Storm Guard [312] +2 | Storm Reapers [355] +2
+36	Slaythe	252	Frogloks of Kunark	0	4	4	Frogloks of Kunark [252] -10 | Sarnak Collective [307] +1 | Dreadguard Inner [370] +1 | Iksar [178] +1
+37	KaranaResidents	345	Karana Residents	0	0	0	∅
+38	Noob_Monsters	5023	Noobie Monsters KOS to Guards	1	0	0	∅
+39	QRG5	343	QRG Protected Animals	0	4	4	QRG Protected Animals [343] -5 | Jaggedpine Treefolk [272] -1 | Karana Bandits [366] +1 | Protectors of Pine [302] -1
+40	Denizens_of_Fear	5007	Denizens of Fear	0	2	0	∅
+41	Fizzlethorp2	205	Fizzlethorp	0	1	1	Fizzlethorp [205] -2
+42	Meldrath20	287	Meldrath	0	3	3	King Ak`Anon [333] +20 | Gem Choppers [255] +15 | Meldrath [287] -20
+43	Mayong_Mistmoore5	285	Mayong Mistmoore	0	6	5	Mayong Mistmoore [285] -5 | King Tearis Thex [279] +1 | Agents of Mistmoore [426] -5 | League of Antonican Bards [284] +1 | Ring of Scale [304] +1
+44	DervishCutthroat5	368	Dervish Cutthroats	0	1	1	Dervish Cutthroats [368] -5
+45	KejekVillage2	5011	Kejek Village	0	2	2	Kejek Village [5011] -2 | Peace Keepers [298] -1
+46	Fairie2	388	Fairie	0	1	1	Fairie [388] -2
+47	CorruptQeynos80	230	Corrupt Qeynos Guards	0	11	5	Kane Bayle [273] -12 | Circle of Unseen Hands [223] -8 | Bloodsabers [221] -12 | Guards of Qeynos [262] +12 | Corrupt Qeynos Guards [230] -80
+48	MerchantsQeynos50	291	Merchants of Qeynos	0	5	5	Merchants of Qeynos [291] -50 | Circle of Unseen Hands [223] +10 | Antonius Bayle [219] -7 | Coalition of Tradefolk [229] -5 | Guards of Qeynos [262] -10
+49	Dark_Reflection50	238	Dark Reflection	0	4	4	Dark Reflection [238] -50 | Eldritch Collective [245] +5 | Gem Choppers [255] +5 | Deepmuses [240] +5
+50	Sabertooth1	306	Sabertooths of Blackburrow	0	8	5	Guards of Qeynos [262] +1 | Jaggedpine Treefolk [272] +1 | Merchants of Qeynos [291] +1 | Sabertooths of Blackburrow [306] -1 | Silent Fist Clan [309] +1
+51	vox25	319	Vox	0	2	2	Vox [319] -25 | Nagafen [249] -1
+52	EldritchCollective300	245	Eldritch Collective	0	5	5	Eldritch Collective [245] -300 | Dark Reflection [238] +45 | The Dead [239] +15 | Gem Choppers [255] -45 | King Ak`Anon [333] -45
+53	Meldrath50	287	Meldrath	0	3	3	Meldrath [287] -50 | Gem Choppers [255] +37 | King Ak`Anon [333] +50
+54	ClanRunnyeye2	225	Clan Runnyeye	0	6	5	Clan Runnyeye [225] -2 | Guardians of the Vale [263] +1 | Storm Guard [312] +1 | Storm Reapers [355] +1 | King Xorbb [475] +1
+55	Meldrath10	287	Meldrath	0	3	3	Meldrath [287] -10 | Gem Choppers [255] +7 | King Ak`Anon [333] +10
+56	FaydarkChampion25	246	Faydarks Champions	0	9	5	Faydarks Champions [246] -25 | King Tearis Thex [279] -6 | Clerics of Tunare [226] -6 | Soldiers of Tunare [310] -6 | Crushbone Orcs [234] +6
+57	KingAkanon5	333	King Ak`Anon	0	5	5	Dark Reflection [238] +1 | Meldrath [287] +1 | King Ak`Anon [333] -5 | Eldritch Collective [245] -1 | Gem Choppers [255] -1
+58	KejekVillage25	5011	Kejek Village	0	2	2	Kejek Village [5011] -25 | Peace Keepers [298] -2
+59	KingAkanon2	333	King Ak`Anon	0	5	5	King Ak`Anon [333] -2 | Eldritch Collective [245] -1 | Gem Choppers [255] -1 | Dark Reflection [238] +1 | Meldrath [287] +1
+60	HighpassGuards150	332	Highpass Guards	0	10	5	Carson McCabe [329] -22 | Corrupt Qeynos Guards [230] -7 | The Freeport Militia [330] -7 | Highpass Guards [332] -150 | Merchants of Highpass [331] -22
+61	PriestofLIve100	341	Priests of Life	0	5	5	Antonius Bayle [219] -15 | Bloodsabers [221] +25 | Guards of Qeynos [262] -50 | Knights of Thunder [280] -30 | Priests of Life [341] -100
+62	ClanGrikbar1	1604	Clan Grikbar	0	2	2	Clan Grikbar [1604] -1 | Gem Choppers [255] +1
+63	EldrichCollection	245	Eldritch Collective	0	0	0	∅
+64	Lizard_Man1	101	Lizard Man	0	1	1	Lizard Man [101] -1
+65	KnightsofTruth5	281	Knights of Truth	0	5	5	Dismal Rage [271] +1 | The Freeport Militia [330] +1 | Knights of Truth [281] -5 | Priests of Marr [362] -1 | Steel Warriors [311] -1
+66	Coldain3	406	Coldain	0	4	4	Coldain [406] -3 | Dain Frostreaver IV [405] -1 | Kromzek [448] +1 | Kromrif [419] +1
+67	KingXorbb1	475	King Xorbb	0	3	3	Clan Runnyeye [225] +1 | King Xorbb [475] -1 | Pickclaw Goblins [365] +1
+68	ClanRunnyeye3	225	Clan Runnyeye	0	5	5	King Xorbb [475] +1 | Clan Runnyeye [225] -3 | Storm Reapers [355] +1 | Guardians of the Vale [263] +1 | Storm Guard [312] +1
+69	BurningDead2	1630	Burning Dead	0	1	1	Burning Dead [1630] -2
+70	Pixie2	106	Pixie	0	1	1	Pixie [106] -2
+71	Nagafen200	249	Nagafen	0	3	3	Nagafen [249] -200 | Vox [319] -20 | Solusek Mining Co. [323] +30
+72	CoalitionTradefolks50	229	Coalition of Tradefolk	0	4	4	Coalition of Tradefolk [229] -50 | Coalition of Tradefolk Underground [336] -50 | Knights of Truth [281] -50 | Merchants of Qeynos [291] -37
+73	Shadowed_Man3	416	Shadowed Men	0	2	2	Shadowed Men [416] -3 | Temple of Solusek Ro [415] +1
+74	Wolves_of_the_North5	320	Wolves of the North	0	17	4	Merchants of Halas [328] -1 | Shamen of Justice [327] -1 | Steel Warriors [311] -1 | Wolves of the North [320] -5
+75	FaydarksChampions200	246	Faydarks Champions	0	5	5	Crushbone Orcs [234] +50 | Faydarks Champions [246] -200 | King Tearis Thex [279] -50 | Clerics of Tunare [226] -50 | Soldiers of Tunare [310] -50
+76	Splitpaw3	321	Split Paw Clan	0	4	4	Guards of Qeynos [262] +1 | Karana Residents [345] +1 | Sabertooths of Blackburrow [306] -1 | Split Paw Clan [321] -3
+77	PhinigelAutropos2	299	Phinigel Autropos	0	1	1	Phinigel Autropos [299] -2
+78	EldritchCollective4	245	Eldritch Collective	0	5	5	Eldritch Collective [245] -4 | Dark Reflection [238] +1 | The Dead [239] +1 | Gem Choppers [255] -1 | King Ak`Anon [333] -1
+79	KOS_assist	5017	KOS	0	1	0	∅
+80	kos_animal	5018	KOS_animal	0	0	0	∅
+81	UndeadFroglokGuk8	317	Undead Frogloks of Guk	0	2	2	Frogloks of Guk [251] +1 | Undead Frogloks of Guk [317] -8
+82	IndigoBrotherhood10	270	Indigo Brotherhood	0	4	4	Indigo Brotherhood [270] -10 | Emerald Warriors [326] +1 | Steel Warriors [311] +1 | Primordial Malice [1522] +20
+83	DefectiveClockwork2	385	Defective Clockwork	0	1	1	Defective Clockwork [385] -2
+84	JaggedPineTreeFolk2	272	Jaggedpine Treefolk	0	8	5	Guards of Qeynos [262] -1 | Jaggedpine Treefolk [272] -2 | Protectors of Pine [302] -1 | QRG Protected Animals [343] -1 | Unkempt Druids [324] +1
+85	DaBasher2	235	Da Bashers	0	2	2	Da Bashers [235] -2 | Broken Skull Clan [222] +1
+86	TempleofSol250	415	Temple of Solusek Ro	0	2	2	Shadowed Men [416] +2 | Temple of Solusek Ro [415] -250
+87	UnrestInhabitant	386	Unrest Inhabitants	0	0	0	∅
+88	A_Werewolf	64	Werewolf	0	17	1	Werewolf [64] -10
+89	Heretics10	265	Heretics	0	5	5	Craftkeepers [231] +10 | Crimson Hands [233] +10 | Deepwater Knights [242] +10 | Gate Callers [254] +10 | Heretics [265] -10
+90	Kromrif-KOS30	5017	KOS	0	5	4	Kromrif [419] -30 | Kromzek [448] -7 | Coldain [406] +15 | Claws of Veeshan [430] +3
+91	KaranaResidents2	345	Karana Residents	0	7	4	Karana Residents [345] -2 | Guards of Qeynos [262] -1 | Priests of Life [341] -1 | Knights of Thunder [280] -1
+92	League of Antonican Bards 65	284	League of Antonican Bards	0	5	5	League of Antonican Bards [284] -65 | Mayong Mistmoore [285] +3 | Guards of Qeynos [262] -9 | Ring of Scale [304] +3 | Knights of Truth [281] -9
+93	CoalitionTradefolks5	229	Coalition of Tradefolk	0	4	4	Coalition of Tradefolk [229] -5 | Coalition of Tradefolk Underground [336] -5 | Knights of Truth [281] -3 | Merchants of Qeynos [291] -5
+94	Merchants_of_Halas5	328	Merchants of Halas	0	3	3	Merchants of Halas [328] -5 | Shamen of Justice [327] -3 | Wolves of the North [320] -3
+95	Brohan_Ironforge	291	Merchants of Qeynos	0	5	5	Antonius Bayle [219] -30 | Circle of Unseen Hands [223] +10 | Coalition of Tradefolk [229] -30 | Guards of Qeynos [262] -30 | Merchants of Qeynos [291] -30
+96	CoalitionTradefolks	229	Coalition of Tradefolk	0	0	0	∅
+97	IndigoBrotherhood75	270	Indigo Brotherhood	0	6	4	Emerald Warriors [326] +11 | Indigo Brotherhood [270] -75 | Primordial Malice [1522] +150 | Steel Warriors [311] +3
+98	IndingoBrotherhood200	270	Indigo Brotherhood	0	4	4	Emerald Warriors [326] +30 | Indigo Brotherhood [270] -200 | Steel Warriors [311] +10 | Primordial Malice [1522] +400
+99	hateplane	425	Inhabitants of Hate	0	6	6	Inhabitants of Hate [425] -120 | Servants of Tunare [438] +60 | Clerics of Tunare [226] +60 | Soldiers of Tunare [310] +60 | Faydarks Champions [246] +60 | Protectors of Growth [469] +60
+100	elementals	125	Elemental	0	1	0	∅
+101	PriestofLIve30	341	Priests of Life	0	5	5	Priests of Life [341] -30 | Antonius Bayle [219] -4 | Knights of Thunder [280] -9 | Guards of Qeynos [262] -15 | Bloodsabers [221] +7
+102	RiptideGoblin1	398	Riptide Goblins	0	4	4	Emerald Warriors [326] +1 | Gem Choppers [255] +1 | Riptide Goblins [398] -1 | Storm Guard [312] +1
+103	Aviak	63	Aviak	0	1	0	∅
+104	Sabertooth3	306	Sabertooths of Blackburrow	0	6	5	Guards of Qeynos [262] +1 | Jaggedpine Treefolk [272] +1 | Merchants of Qeynos [291] +1 | Sabertooths of Blackburrow [306] -3 | Silent Fist Clan [309] +1
+105	GuardofQeynos150	262	Guards of Qeynos	0	18	5	Guards of Qeynos [262] -150 | Antonius Bayle [219] -22 | Merchants of Qeynos [291] -15 | Corrupt Qeynos Guards [230] +22 | Circle of Unseen Hands [223] +37
+106	ClericTunare10	226	Clerics of Tunare	0	3	3	Anti-mage [5002] -7 | Clerics of Tunare [226] -10 | King Tearis Thex [279] -10
+107	Emerald_Warriors5	326	Emerald Warriors	0	4	4	Emerald Warriors [326] -5 | Indigo Brotherhood [270] +1 | Kelethin Merchants [276] -1 | Merchants of Felwithe [325] -1
+108	KingXorbb9	475	King Xorbb	0	3	3	Clan Runnyeye [225] +1 | King Xorbb [475] -9 | Pickclaw Goblins [365] +1
+109	GuardofQeynos80	262	Guards of Qeynos	0	11	5	Antonius Bayle [219] -12 | Circle of Unseen Hands [223] +20 | Corrupt Qeynos Guards [230] +12 | Guards of Qeynos [262] -80 | Merchants of Qeynos [291] -8
+110	vox3	319	Vox	0	2	2	Nagafen [249] -1 | Vox [319] -3
+111	vox14	319	Vox	0	2	2	Nagafen [249] -1 | Vox [319] -14
+112	SoldiersofTunare10	310	Soldiers of Tunare	0	3	3	Soldiers of Tunare [310] -10 | King Tearis Thex [279] -1 | Faydarks Champions [246] -1
+113	GuardiansoftheVale10	263	Guardians of the Vale	0	19	5	Dreadguard Outer [334] +1 | Guardians of the Vale [263] -10 | Mayor Gubbin [286] -1 | Merchants of Rivervale [292] -1 | Storm Reapers [355] -1
+114	League of Antonican Bards 10	284	League of Antonican Bards	0	5	5	League of Antonican Bards [284] -10 | Knights of Truth [281] -1 | Guards of Qeynos [262] -1 | Ring of Scale [304] +1 | Mayong Mistmoore [285] +1
+115	KeeperoftheArt20	275	Keepers of the Art	0	4	4	Keepers of the Art [275] -20 | King Tearis Thex [279] -5 | Faydarks Champions [246] -3 | The Dead [239] +5
+116	Goblin2	90	Goblin	0	1	1	Goblin [90] -2
+117	RallosZek75	211	Rallos Zek	0	1	1	Rallos Zek [211] -75
+118	Orc2	104	Orc	0	1	1	Orc [104] -2
+119	GorgeHoundKOS	5017	KOS	0	2	0	∅
+120	Crushbone5	234	Crushbone Orcs	0	5	5	Crushbone Orcs [234] -5 | Emerald Warriors [326] +1 | Faydarks Champions [246] +1 | Indigo Brotherhood [270] -1 | Storm Guard [312] +1
+121	Circle450	223	Circle of Unseen Hands	0	5	5	Kane Bayle [273] -45 | Circle of Unseen Hands [223] -450 | Merchants of Qeynos [291] +67 | Corrupt Qeynos Guards [230] -67 | Guards of Qeynos [262] +67
+122	Shamen_of_Justice5	327	Shamen of Justice	0	5	5	Circle of Unseen Hands [223] +1 | Ebon Mask [244] +1 | Merchants of Halas [328] -1 | Shamen of Justice [327] -5 | Coalition of Tradefolk Underground [336] +1
+123	Anelia_Thrywiel	5002	Anti-mage	0	4	4	Anti-mage [5002] -30 | Emerald Warriors [326] -30 | Faydarks Champions [246] -30 | Kelethin Merchants [276] -30
+124	MerchantOgguk10	338	Merchants of Oggok	1	3	3	Clurg [228] -10 | Merchants of Oggok [338] -10 | Oggok Guards [337] -10
+125	CoationofTradefolkUnderground	336	Coalition of Tradefolk Underground	0	0	0	∅
+126	Ankhefenmut50	417	Ankhefenmut	0	2	2	Zazamoukh [418] +12 | Ankhefenmut [417] -50
+127	FaydarkChampion5	246	Faydarks Champions	0	5	5	Clerics of Tunare [226] -1 | Crushbone Orcs [234] +1 | Faydarks Champions [246] -5 | King Tearis Thex [279] -1 | Soldiers of Tunare [310] -1
+128	ClericsTunare20	226	Clerics of Tunare	0	3	3	Clerics of Tunare [226] -20 | King Tearis Thex [279] -20 | Anti-mage [5002] -15
+129	KnightsofTruth100	281	Knights of Truth	0	5	5	Dismal Rage [271] +15 | The Freeport Militia [330] +15 | Knights of Truth [281] -100 | Priests of Marr [362] -20 | Steel Warriors [311] -10
+130	Bloodsaber2	221	Bloodsabers	0	6	5	Bloodsabers [221] -2 | Corrupt Qeynos Guards [230] -1 | Guards of Qeynos [262] +1 | Opal Darkbriar [296] -1 | Priests of Life [341] +1
+131	Steel Warriors10	311	Steel Warriors	0	5	5	Corrupt Qeynos Guards [230] +1 | The Freeport Militia [330] +1 | Guards of Qeynos [262] -2 | Knights of Truth [281] -2 | Steel Warriors [311] -10
+132	PriestofLIve10	341	Priests of Life	0	5	5	Priests of Life [341] -10 | Knights of Thunder [280] -3 | Guards of Qeynos [262] -5 | Bloodsabers [221] +2 | Antonius Bayle [219] -1
+133	Song_Weavers10	401	Song Weavers	0	1	1	Song Weavers [401] -10
+134	MinerGuild628-5	322	Miners Guild 628	0	19	5	Ebon Mask [244] +1 | Miners Guild 628 [322] -5 | Circle of Unseen Hands [223] +1 | Butcherblock Bandits [379] +1 | Deeppockets [241] -1
+135	Steel Warriors5	311	Steel Warriors	0	5	5	Steel Warriors [311] -5 | Corrupt Qeynos Guards [230] +1 | The Freeport Militia [330] +1 | Guards of Qeynos [262] -1 | Knights of Truth [281] -1
+136	DeepwaterKnights1	242	Deepwater Knights	0	3	3	Deepwater Knights [242] -1 | Heretics [265] +1 | High Council of Erudin [266] -1
+137	CorruptQeynos250	230	Corrupt Qeynos Guards	0	10	5	Corrupt Qeynos Guards [230] -250 | Guards of Qeynos [262] +37 | Kane Bayle [273] -37 | Circle of Unseen Hands [223] -25 | Bloodsabers [221] -37
+138	CarsonMcCabe85	329	Carson McCabe	0	5	5	Carson McCabe [329] -85 | Highpass Guards [332] -85 | Merchants of Highpass [331] -85 | Ring of Scale [304] +21 | Coalition of Tradefolk Underground [336] -63
+139	Kelethin_Merchants	276	Kelethin Merchants	0	4	4	Anti-mage [5002] -1 | Emerald Warriors [326] -1 | Faydarks Champions [246] -1 | Kelethin Merchants [276] -10
+140	Opal_Dark_Briar5	296	Opal Darkbriar	0	5	5	Bloodsabers [221] -1 | Dark Reflection [238] -1 | Dismal Rage [271] -1 | Opal Darkbriar [296] -5 | The Dead [239] -1
+141	ButcherblockBandit5	379	Butcherblock Bandits	0	3	3	Butcherblock Bandits [379] -5 | Miners Guild 628 [322] +1 | Storm Guard [312] +1
+142	CoalitionTradefolkUnderground35	336	Coalition of Tradefolk Underground	0	5	5	Carson McCabe [329] -3 | Coalition of Tradefolk [229] -35 | Coalition of Tradefolk Underground [336] -35 | Corrupt Qeynos Guards [230] -1 | The Freeport Militia [330] -5
+143	ShamenWar10	394	Shamen of War	0	1	1	Shamen of War [394] -10
+144	MerchantsQeynos5	291	Merchants of Qeynos	0	5	5	Merchants of Qeynos [291] -5 | Circle of Unseen Hands [223] +1 | Antonius Bayle [219] -1 | Coalition of Tradefolk [229] -1 | Guards of Qeynos [262] -1
+145	DaBashers10	235	Da Bashers	0	2	2	Da Bashers [235] -10 | Broken Skull Clan [222] +1
+146	Order of Three10	342	Order of Three	0	4	4	Order of Three [342] -10 | Bloodsabers [221] +2 | Guards of Qeynos [262] -1 | Opal Darkbriar [296] +1
+147	GuardofQeynos130	262	Guards of Qeynos	0	14	5	Guards of Qeynos [262] -130 | Antonius Bayle [219] -19 | Corrupt Qeynos Guards [230] +19 | Circle of Unseen Hands [223] +32 | Merchants of Qeynos [291] -13
+148	PickclawGoblins10	365	Pickclaw Goblins	0	3	3	Pickclaw Goblins [365] -10 | Guardians of the Vale [263] +1 | King Xorbb [475] +1
+149	TheSpurned15	363	The Spurned	0	2	2	The Dead [239] +1 | The Spurned [363] -15
+150	ArcaneScientists25	220	Arcane Scientists	0	4	4	Arcane Scientists [220] -25 | The Freeport Militia [330] +3 | Knights of Truth [281] -6 | Opal Darkbriar [296] +3
+151	DreadguardOuter125	334	Dreadguard Outer	0	15	5	Dreadguard Outer [334] -125 | Dark Bargainers [236] -18 | Indigo Brotherhood [270] -12 | Dreadguard Inner [370] -31 | Emerald Warriors [326] +1
+152	EldritchCollective10	245	Eldritch Collective	0	5	5	Dark Reflection [238] +1 | Eldritch Collective [245] -10 | Gem Choppers [255] -1 | King Ak`Anon [333] -1 | The Dead [239] +1
+153	StormReapers20	355	Storm Reapers	0	6	4	Unkempt Druids [324] +3 | Mayor Gubbin [286] -2 | Merchants of Rivervale [292] -3 | Storm Reapers [355] -20
+154	knights_of_thunder2	280	Knights of Thunder	0	7	4	Knights of Thunder [280] -2 | Guards of Qeynos [262] -1 | Bloodsabers [221] +2 | Priests of Life [341] -1
+155	TizmakClan20	465	Tizmak Clan	0	1	1	Tizmak Clan [465] -20
+156	MerchantsofRivervale15	292	Merchants of Rivervale	0	5	5	Coalition of Tradefolk Underground [336] +1 | Deeppockets [241] -1 | Guardians of the Vale [263] -2 | Mayor Gubbin [286] -2 | Merchants of Rivervale [292] -15
+157	MerchantsAkanon1	288	Merchants of Ak`Anon	0	4	4	Deepmuses [240] -1 | Gem Choppers [255] -1 | King Ak`Anon [333] -1 | Merchants of Ak`Anon [288] -1
+158	GreenBloodKnights75	261	Green Blood Knights	0	4	4	Green Blood Knights [261] -75 | Clurg [228] -37 | Storm Guard [312] +11 | Shadowknights of Night Keep [308] +11
+159	OggukGuards200	337	Oggok Guards	0	2	2	Clurg [228] -150 | Oggok Guards [337] -200
+160	TizmakClan10	465	Tizmak Clan	0	1	1	Tizmak Clan [465] -10
+161	Glorin_Binfurr	144	Kaladim Citizens	0	1	1	Kaladim Citizens [144] -100
+162	OggokGuards15	337	Oggok Guards	0	13	2	Clurg [228] -11 | Oggok Guards [337] -15
+163	MerchantOgguk	338	Merchants of Oggok	0	0	0	∅
+164	RogueWhiteRose5	305	Rogues of the White Rose	0	1	1	Rogues of the White Rose [305] -5
+165	MinersGuild249-15	293	Miners Guild 249	0	4	4	Miners Guild 249 [293] -15 | Kazon Stormhammer [274] -11 | Storm Guard [312] -11 | Clerics of Underfoot [227] -11
+166	KaranaBandits10	366	Karana Bandits	0	7	5	Karana Bandits [366] -10 | Circle of Unseen Hands [223] +1 | Guards of Qeynos [262] +1 | Highpass Guards [332] +1 | Karana Residents [345] +1
+167	SteelWarriors20	311	Steel Warriors	0	5	5	Steel Warriors [311] -20 | Guards of Qeynos [262] -4 | Corrupt Qeynos Guards [230] +3 | The Freeport Militia [330] +3 | Knights of Truth [281] -4
+168	MerchantsofRivervale150	292	Merchants of Rivervale	0	5	5	Merchants of Rivervale [292] -150 | Deeppockets [241] -7 | Guardians of the Vale [263] -22 | Mayor Gubbin [286] -22 | Coalition of Tradefolk Underground [336] +7
+169	Sporali200	474	Sporali	0	3	3	Sporali [474] -200 | Pickclaw Goblins [365] -20 | Clan Runnyeye [225] -20
+170	PriestofLIve1	341	Priests of Life	0	5	5	Antonius Bayle [219] +1 | Bloodsabers [221] +1 | Guards of Qeynos [262] -1 | Knights of Thunder [280] -1 | Priests of Life [341] -1
+171	Freeport_Militia100	330	The Freeport Militia	0	21	4	Coalition of Tradefolk Underground [336] -15 | The Freeport Militia [330] -100 | Knights of Truth [281] +10 | Priests of Marr [362] +10
+172	AshenOrder	361	Ashen Order	0	0	0	∅
+173	SilentFistClan10	309	Silent Fist Clan	0	3	3	Ashen Order [361] -1 | Guards of Qeynos [262] -1 | Silent Fist Clan [309] -10
+174	Bloodsaber	221	Bloodsabers	0	0	0	∅
+175	Koboldsof FirePit15	282	Kobolds of Fire Pit	0	2	2	Kobolds of Fire Pit [282] -15 | Solusek Mining Co. [323] +1
+176	PickclawGoblins15	365	Pickclaw Goblins	0	3	3	Pickclaw Goblins [365] -15 | Guardians of the Vale [263] +1 | King Xorbb [475] +1
+177	StormGuard5	312	Storm Guard	0	5	5	Craknek Warriors [232] +1 | Kazon Stormhammer [274] -1 | Merchants of Kaladim [290] -1 | Miners Guild 249 [293] -1 | Storm Guard [312] -5
+178	Steel Warriors100	311	Steel Warriors	0	5	5	Steel Warriors [311] -100 | Guards of Qeynos [262] -20 | Corrupt Qeynos Guards [230] +15 | The Freeport Militia [330] +15 | Knights of Truth [281] -20
+179	LeagueofAntonicanBard20	284	League of Antonican Bards	0	5	5	Guards of Qeynos [262] -3 | Knights of Truth [281] -3 | League of Antonican Bards [284] -20 | Mayong Mistmoore [285] +1 | Ring of Scale [304] +1
+180	PickclawGoblins12	365	Pickclaw Goblins	0	3	3	Pickclaw Goblins [365] -12 | Guardians of the Vale [263] +1 | King Xorbb [475] +1
+181	GuardofQeynos400	262	Guards of Qeynos	0	13	5	Antonius Bayle [219] -60 | Circle of Unseen Hands [223] +100 | Corrupt Qeynos Guards [230] +60 | Guards of Qeynos [262] -400 | Merchants of Qeynos [291] -40
+182	HighpassGuards15	332	Highpass Guards	0	8	5	Carson McCabe [329] -2 | Corrupt Qeynos Guards [230] -1 | The Freeport Militia [330] -1 | Highpass Guards [332] -15 | Merchants of Highpass [331] -2
+183	MinersGuild628-10	322	Miners Guild 628	0	5	5	Miners Guild 628 [322] -10 | Deeppockets [241] -1 | Circle of Unseen Hands [223] +1 | Butcherblock Bandits [379] +1 | Ebon Mask [244] +2
+184	PickclawGoblins30	365	Pickclaw Goblins	0	3	3	Guardians of the Vale [263] +3 | King Xorbb [475] +3 | Pickclaw Goblins [365] -30
+185	KithicorResidents	269	Kithicor Residents	0	0	0	∅
+186	Dismal_Rage2	271	Dismal Rage	0	3	3	Dismal Rage [271] -2 | Knights of Truth [281] +1 | Opal Darkbriar [296] -1
+187	EldritchCollective250	245	Eldritch Collective	0	5	5	The Dead [239] +12 | Gem Choppers [255] -37 | Dark Reflection [238] +37 | Eldritch Collective [245] -250 | King Ak`Anon [333] -37
+188	Clurg10	228	Clurg	0	5	5	Clurg [228] -10 | Craknek Warriors [232] -10 | Green Blood Knights [261] -10 | Kazon Stormhammer [274] +10 | Oggok Guards [337] -10
+189	Knights_of_Thunder20	280	Knights of Thunder	0	5	4	Bloodsabers [221] +20 | Guards of Qeynos [262] -15 | Knights of Thunder [280] -20 | Priests of Life [341] -15
+190	PickclawGoblins150	365	Pickclaw Goblins	0	3	3	Pickclaw Goblins [365] -150 | Guardians of the Vale [263] +15 | King Xorbb [475] +15
+191	GreenbloodKnight2	261	Green Blood Knights	0	4	4	Clurg [228] -1 | Green Blood Knights [261] -2 | Shadowknights of Night Keep [308] +1 | Storm Guard [312] +1
+192	KaranaResidents5	345	Karana Residents	0	4	4	Guards of Qeynos [262] -1 | Karana Residents [345] -5 | Knights of Thunder [280] -1 | Priests of Life [341] -1
+193	FaydarkChampion2	246	Faydarks Champions	0	5	5	Faydarks Champions [246] -2 | King Tearis Thex [279] -1 | Clerics of Tunare [226] -1 | Soldiers of Tunare [310] -1 | Crushbone Orcs [234] +1
+194	TizmakClan100	465	Tizmak Clan	0	1	1	Tizmak Clan [465] -100
+195	PriestsofLife	341	Priests of Life	0	0	0	∅
+196	KingAkanon15	333	King Ak`Anon	0	5	5	Dark Reflection [238] +1 | Eldritch Collective [245] -2 | Gem Choppers [255] -2 | King Ak`Anon [333] -15 | Meldrath [287] +2
+197	PriestofLIve50	341	Priests of Life	0	7	5	Antonius Bayle [219] -7 | Priests of Life [341] -50 | Knights of Thunder [280] -15 | Guards of Qeynos [262] -25 | Bloodsabers [221] +12
+198	Circle200	223	Circle of Unseen Hands	0	5	5	Circle of Unseen Hands [223] -200 | Merchants of Qeynos [291] +30 | Corrupt Qeynos Guards [230] -30 | Guards of Qeynos [262] +30 | Kane Bayle [273] -20
+199	fairie15	388	Fairie	0	1	1	Fairie [388] -15
+201	Guardian_of_K`Arnon	402	Oracle of K`Arnon	0	2	2	Oracle of K`Arnon [402] -50 | Oracle of Marud [403] +50
+202	ProtectorsofPine5	302	Protectors of Pine	0	4	4	Protectors of Pine [302] -5 | Jaggedpine Treefolk [272] -1 | Guards of Qeynos [262] -1 | Sabertooths of Blackburrow [306] +1
+203	JaggedpineTreefolk100	272	Jaggedpine Treefolk	0	6	5	Guards of Qeynos [262] -15 | Jaggedpine Treefolk [272] -100 | Protectors of Pine [302] -25 | QRG Protected Animals [343] -15 | Unkempt Druids [324] +25
+204	JaggedpineTreefolk5	272	Jaggedpine Treefolk	0	7	5	Jaggedpine Treefolk [272] -5 | Protectors of Pine [302] -1 | QRG Protected Animals [343] -1 | Guards of Qeynos [262] -1 | Unkempt Druids [324] +1
+205	ButcherblockBandits50	379	Butcherblock Bandits	0	3	3	Butcherblock Bandits [379] -50 | Miners Guild 628 [322] +4 | Storm Guard [312] +2
+206	SolusekMiningCo3	323	Solusek Mining Co.	0	5	5	Gem Choppers [255] -1 | King Ak`Anon [333] -1 | Merchants of Ak`Anon [288] -1 | Miners Guild 628 [322] -1 | Solusek Mining Co. [323] -3
+207	Order of Three68	342	Order of Three	0	4	4	Bloodsabers [221] +17 | Guards of Qeynos [262] -10 | Opal Darkbriar [296] +10 | Order of Three [342] -68
+208	MerchantsErudin10	289	Merchants of Erudin	0	3	3	Merchants of Erudin [289] -10 | High Guard of Erudin [267] -7 | High Council of Erudin [266] -7
+209	TheDead20	239	The Dead	0	6	6	Eldritch Collective [245] +3 | Keepers of the Art [275] +3 | King Naythox Thex [278] +3 | Primordial Malice [1522] +40 | Queen Cristanos Thex [303] -3 | The Dead [239] -20
+210	MerchantsErudin175	289	Merchants of Erudin	0	3	3	High Council of Erudin [266] -131 | High Guard of Erudin [267] -131 | Merchants of Erudin [289] -175
+211	MerchantsofHalas100	328	Merchants of Halas	0	3	3	Shamen of Justice [327] -75 | Wolves of the North [320] -75 | Merchants of Halas [328] -100
+212	LeagueofAntonicanBard	284	League of Antonican Bards	0	0	0	∅
+213	DeathfistOrc1	375	Death Fist Orcs	0	7	5	Ashen Order [361] +1 | Commons Residents [346] +1 | Death Fist Orcs [375] -1 | Guardians of the Vale [263] +1 | Knights of Truth [281] +1
+214	PickclawGoblins250	365	Pickclaw Goblins	0	3	3	King Xorbb [475] +25 | Guardians of the Vale [263] +25 | Pickclaw Goblins [365] -250
+215	Nagafen7	249	Nagafen	0	3	3	Nagafen [249] -7 | Solusek Mining Co. [323] +1 | Vox [319] -1
+216	KaladimCitizen5	144	Kaladim Citizens	0	1	1	Kaladim Citizens [144] -5
+217	Circle2	223	Circle of Unseen Hands	0	6	5	Circle of Unseen Hands [223] -2 | Corrupt Qeynos Guards [230] -1 | Guards of Qeynos [262] +1 | Kane Bayle [273] -1 | Merchants of Qeynos [291] +1
+218	Coldain4	406	Coldain	0	4	4	Coldain [406] -4 | Dain Frostreaver IV [405] -1 | Kromzek [448] +1 | Kromrif [419] +2
+219	PirateofGunthak10	313	Pirates of Gunthak	0	2	2	Pirates of Gunthak [313] -10 | Inhabitants of Firiona Vie [248] +1
+220	MayorGubbin2	286	Mayor Gubbin	0	5	5	Priests of Mischief [300] -2 | Guardians of the Vale [263] -2 | Mayor Gubbin [286] -2 | Merchants of Rivervale [292] -2 | Clan Runnyeye [225] +1
+221	Dark_Reflection10	238	Dark Reflection	0	4	4	Dark Reflection [238] -10 | Deepmuses [240] +1 | Eldritch Collective [245] +1 | Gem Choppers [255] +1
+222	FaydarkChampion10	246	Faydarks Champions	0	5	5	Clerics of Tunare [226] -2 | Crushbone Orcs [234] +2 | Faydarks Champions [246] -10 | King Tearis Thex [279] -2 | Soldiers of Tunare [310] -2
+223	Dimlore_Stormhammer	274	Kazon Stormhammer	0	5	5	Clurg [228] +5 | Kazon Stormhammer [274] -5 | Mayong Mistmoore [285] +1 | Ring of Scale [304] +2 | Storm Guard [312] -5
+224	DreadguardInner25	370	Dreadguard Inner	0	4	4	Dark Bargainers [236] -3 | Dreadguard Inner [370] -25 | Indigo Brotherhood [270] -3 | Primordial Malice [1522] +37
+225	Deeppockets	241	Deeppockets	0	0	0	∅
+226	PiratesofGunthuk3	313	Pirates of Gunthak	0	2	2	Pirates of Gunthak [313] -3 | Inhabitants of Firiona Vie [248] +1
+227	Human300	51	Human	0	1	1	Human [51] -300
+228	StoneHiveBixies2	378	Stone Hive Bixies	0	4	2	Stone Hive Bixies [378] -2 | Guardians of the Vale [263] +1
+229	QeynosCitizen200	121	Qeynos Citizens	0	1	1	Qeynos Citizens [121] -200
+230	MerchantsQeynos20	291	Merchants of Qeynos	0	5	5	Merchants of Qeynos [291] -20 | Circle of Unseen Hands [223] +4 | Antonius Bayle [219] -3 | Coalition of Tradefolk [229] -2 | Guards of Qeynos [262] -4
+231	ClericsUnderfoot100	227	Clerics of Underfoot	0	3	3	Clerics of Underfoot [227] -100 | Kazon Stormhammer [274] -100 | Miners Guild 249 [293] -75
+232	OggokCitizen2	143	Oggok Citizen	0	1	1	Oggok Citizen [143] -2
+233	ProtectorsofPine	302	Protectors of Pine	0	0	0	∅
+234	Deeppockets100	241	Deeppockets	0	5	5	Carson McCabe [329] -5 | Circle of Unseen Hands [223] -5 | Coalition of Tradefolk Underground [336] -5 | Merchants of Rivervale [292] +5 | Deeppockets [241] -100
+235	highpassguards400	332	Highpass Guards	0	5	5	Highpass Guards [332] -400 | Carson McCabe [329] -60 | Merchants of Highpass [331] -60 | Corrupt Qeynos Guards [230] -20 | The Freeport Militia [330] -20
+236	wolvesofthenorth	320	Wolves of the North	0	2	0	∅
+237	Shadowed_Man5	416	Shadowed Men	0	3	2	Shadowed Men [416] -5 | Temple of Solusek Ro [415] +1
+238	EbonMask	244	Ebon Mask	0	0	0	∅
+239	MerchantsofRivervale5	292	Merchants of Rivervale	0	5	5	Merchants of Rivervale [292] -5 | Deeppockets [241] -1 | Guardians of the Vale [263] -1 | Mayor Gubbin [286] -1 | Coalition of Tradefolk Underground [336] +1
+240	Expin	316	Scouts of Tunare	0	1	1	Scouts of Tunare [316] -800
+241	SoldiersofTunare100	310	Soldiers of Tunare	0	6	3	King Tearis Thex [279] -15 | Faydarks Champions [246] -15 | Soldiers of Tunare [310] -100
+242	Findlegrob	41	Class41	0	1	1	Class41 [41] -30
+243	Nagafen12	249	Nagafen	0	3	3	Nagafen [249] -12 | Solusek Mining Co. [323] +1 | Vox [319] -1
+244	GoblinsofFirePeak1	258	Goblins of Fire Peak	0	1	1	Goblins of Fire Peak [258] -1
+245	Circle	223	Circle of Unseen Hands	0	0	0	∅
+246	CorruptQeynos5	230	Corrupt Qeynos Guards	0	13	5	Corrupt Qeynos Guards [230] -5 | Guards of Qeynos [262] +1 | Kane Bayle [273] -1 | Circle of Unseen Hands [223] -1 | Bloodsabers [221] -1
+247	JaggedpineTreefolk50	272	Jaggedpine Treefolk	0	5	5	Guards of Qeynos [262] -7 | Jaggedpine Treefolk [272] -50 | Protectors of Pine [302] -12 | QRG Protected Animals [343] -7 | Unkempt Druids [324] +12
+248	Wolves of the North1	320	Wolves of the North	0	4	4	Wolves of the North [320] -1 | Shamen of Justice [327] -1 | Merchants of Halas [328] -1 | Steel Warriors [311] -1
+249	Heretics15	265	Heretics	0	5	5	Craftkeepers [231] +15 | Crimson Hands [233] +15 | Heretics [265] -15 | Deepwater Knights [242] +15 | Gate Callers [254] +15
+250	PriestofLIve640	341	Priests of Life	0	6	5	Knights of Thunder [280] -192 | Antonius Bayle [219] -96 | Bloodsabers [221] +160 | Priests of Life [341] -640 | Guards of Qeynos [262] -320
+251	EldrichCollection25	245	Eldritch Collective	0	10	5	Dark Reflection [238] +3 | Eldritch Collective [245] -25 | King Ak`Anon [333] -3 | Gem Choppers [255] -3 | The Dead [239] +1
+252	MerchantsofRivervale2	292	Merchants of Rivervale	0	5	5	Merchants of Rivervale [292] -2 | Deeppockets [241] -1 | Guardians of the Vale [263] -1 | Mayor Gubbin [286] -1 | Coalition of Tradefolk Underground [336] +1
+253	Heretics2	265	Heretics	0	5	5	Crimson Hands [233] +2 | Heretics [265] -2 | Deepwater Knights [242] +2 | Gate Callers [254] +2 | Craftkeepers [231] +2
+254	GrobbMerchants5	376	Grobb Merchants	0	1	1	Grobb Merchants [376] -5
+255	CoalitionTradefolksUnderground15	336	Coalition of Tradefolk Underground	0	5	5	Carson McCabe [329] -1 | Coalition of Tradefolk Underground [336] -15 | Corrupt Qeynos Guards [230] -1 | The Freeport Militia [330] -2 | Coalition of Tradefolk [229] -15
+256	felguard	326	Emerald Warriors	0	4	4	Emerald Warriors [326] -15 | Indigo Brotherhood [270] +2 | Merchants of Felwithe [325] -1 | Kelethin Merchants [276] -1
+257	Heretics5	265	Heretics	0	5	5	Heretics [265] -5 | Deepwater Knights [242] +5 | Gate Callers [254] +5 | Craftkeepers [231] +5 | Crimson Hands [233] +5
+258	Heretics4	265	Heretics	0	5	5	Crimson Hands [233] +4 | Heretics [265] -4 | Deepwater Knights [242] +4 | Gate Callers [254] +4 | Craftkeepers [231] +4
+259	Heretics25	265	Heretics	0	6	5	Crimson Hands [233] +25 | Heretics [265] -25 | Deepwater Knights [242] +25 | Gate Callers [254] +25 | Craftkeepers [231] +25
+260	Heretics1000	265	Heretics	0	5	5	Craftkeepers [231] +1000 | Crimson Hands [233] +1000 | Heretics [265] -1000 | Deepwater Knights [242] +1000 | Gate Callers [254] +1000
+261	Rungupp	237	Dark Ones	0	3	3	Dark Ones [237] -2 | Shadowknights of Night Keep [308] -1 | Frogloks of Guk [251] +1
+262	kerraisle200	382	Kerra Isle	0	1	1	Kerra Isle [382] -200
+263	kerraisle7	382	Kerra Isle	0	1	1	Kerra Isle [382] -7
+264	StormGuard10	312	Storm Guard	0	30	5	Craknek Warriors [232] +2 | Kazon Stormhammer [274] -1 | Merchants of Kaladim [290] -2 | Miners Guild 249 [293] -1 | Storm Guard [312] -10
+265	Deeppockets150	241	Deeppockets	0	5	5	Deeppockets [241] -150 | Circle of Unseen Hands [223] -7 | Merchants of Rivervale [292] +7 | Coalition of Tradefolk Underground [336] -7 | Carson McCabe [329] -7
+266	kerraisle4	382	Kerra Isle	0	1	1	Kerra Isle [382] -4
+267	kerraisle5	382	Kerra Isle	0	1	1	Kerra Isle [382] -5
+268	DreadguardOuter100	334	Dreadguard Outer	0	18	5	Dark Bargainers [236] -15 | Dreadguard Inner [370] -25 | Dreadguard Outer [334] -100 | Emerald Warriors [326] +1 | Indigo Brotherhood [270] -10
+269	kerraisle6	382	Kerra Isle	0	1	1	Kerra Isle [382] -6
+270	kerraisle1	382	Kerra Isle	0	1	1	Kerra Isle [382] -1
+271	Lizard_Man2	101	Lizard Man	0	1	1	Lizard Man [101] -2
+272	kerraisle2	382	Kerra Isle	0	1	1	Kerra Isle [382] -2
+273	QeynosCitizen1	121	Qeynos Citizens	0	1	1	Qeynos Citizens [121] -1
+274	EruditeCitizen10	694	Erudite Citizen (Race)	0	1	1	Erudite Citizen (Race) [694] -10
+275	peacekeepers5	298	Peace Keepers	0	3	3	Peace Keepers [298] -5 | High Council of Erudin [266] -1 | Heretics [265] +1
+276	Hills_Guard	262	Guards of Qeynos	0	18	5	Antonius Bayle [219] -30 | Circle of Unseen Hands [223] +50 | Corrupt Qeynos Guards [230] +30 | Guards of Qeynos [262] -200 | Merchants of Qeynos [291] -20
+277	CrimsonHands10	233	Crimson Hands	0	4	4	High Council of Erudin [266] -1 | High Guard of Erudin [267] -1 | Heretics [265] +1 | Crimson Hands [233] -10
+278	HighGuardEruden350	267	High Guard of Erudin	0	5	5	High Guard of Erudin [267] -350 | High Council of Erudin [266] -75 | Merchants of Erudin [289] -250 | Heretics [265] +75 | Kerran (Race) [73] +75
+279	KeepersoftheArt190	275	Keepers of the Art	0	4	4	The Dead [239] +47 | Keepers of the Art [275] -190 | King Tearis Thex [279] -47 | Faydarks Champions [246] -28
+280	HighGuardEruden10	267	High Guard of Erudin	0	15	5	High Guard of Erudin [267] -10 | Merchants of Erudin [289] -5 | High Council of Erudin [266] -3 | Heretics [265] +3 | Kerran (Race) [73] +3
+281	Emerald_Warriors15	326	Emerald Warriors	0	21	4	Emerald Warriors [326] -15 | Indigo Brotherhood [270] +2 | Kelethin Merchants [276] -1 | Merchants of Felwithe [325] -1
+282	Nomala	209	Prexus	0	1	1	Prexus [209] -10
+283	DeepwaterKnight35	242	Deepwater Knights	0	3	3	Deepwater Knights [242] -35 | High Council of Erudin [266] -5 | Heretics [265] +5
+284	ShadowknightsofNightKeep2	308	Shadowknights of Night Keep	0	4	4	Broken Skull Clan [222] +1 | Da Bashers [235] -1 | Green Blood Knights [261] +1 | Shadowknights of Night Keep [308] -2
+285	GuardofQeynos50	262	Guards of Qeynos	0	14	5	Circle of Unseen Hands [223] +12 | Merchants of Qeynos [291] -5 | Guards of Qeynos [262] -50 | Antonius Bayle [219] -7 | Corrupt Qeynos Guards [230] +7
+286	GuardofQeynos100	262	Guards of Qeynos	0	25	5	Circle of Unseen Hands [223] +25 | Merchants of Qeynos [291] -10 | Antonius Bayle [219] -15 | Corrupt Qeynos Guards [230] +15 | Guards of Qeynos [262] -100
+287	CorruptQeynos100	230	Corrupt Qeynos Guards	0	14	5	Corrupt Qeynos Guards [230] -100 | Guards of Qeynos [262] +15 | Kane Bayle [273] -15 | Circle of Unseen Hands [223] -10 | Bloodsabers [221] -15
+288	MayorGubbin2000	286	Mayor Gubbin	0	5	5	Mayor Gubbin [286] -2000 | Guardians of the Vale [263] -2000 | Merchants of Rivervale [292] -2000 | Priests of Mischief [300] -2000 | Clan Runnyeye [225] +1000
+289	Oracle_of_K`Arnon	402	Oracle of K`Arnon	0	2	2	Oracle of K`Arnon [402] -100 | Oracle of Marud [403] +100
+290	PaladinofUnderfoot100	297	Paladins of Underfoot	0	4	4	Clerics of Underfoot [227] -100 | Kazon Stormhammer [274] -75 | Paladins of Underfoot [297] -100 | Veeshan [216] +1
+291	ResidentsofJaggedpine50	1597	Residents of Jaggedpine	0	4	4	Guards of Qeynos [262] -5 | Residents of Jaggedpine [1597] -50 | Jaggedpine Treefolk [272] -25 | Protectors of Pine [302] -25
+292	CraknekWarrior10	232	Craknek Warriors	0	3	3	Craknek Warriors [232] -10 | Clurg [228] -1 | Green Blood Knights [261] +1
+293	Hojo	209	Prexus	0	2	1	Prexus [209] -3
+294	GuardiansoftheVale2	263	Guardians of the Vale	0	5	5	Guardians of the Vale [263] -2 | Mayor Gubbin [286] -1 | Storm Reapers [355] -1 | Merchants of Rivervale [292] -1 | Dreadguard Outer [334] +1
+295	StormReaper300	355	Storm Reapers	0	4	4	Mayor Gubbin [286] -30 | Merchants of Rivervale [292] -45 | Storm Reapers [355] -300 | Unkempt Druids [324] +45
+296	ProtectorsofPine20	302	Protectors of Pine	0	4	4	Jaggedpine Treefolk [272] -5 | Guards of Qeynos [262] -5 | Protectors of Pine [302] -20 | Sabertooths of Blackburrow [306] +3
+297	NeriakOgre550	353	Neriak Ogre	0	1	1	Neriak Ogre [353] -550
+298	Nagafen10	249	Nagafen	0	3	3	Nagafen [249] -10 | Solusek Mining Co. [323] +1 | Vox [319] -1
+299	CarsonMcCabe75	329	Carson McCabe	0	5	5	Carson McCabe [329] -75 | Coalition of Tradefolk Underground [336] -56 | Highpass Guards [332] -75 | Merchants of Highpass [331] -75 | Ring of Scale [304] +18
+300	GuardofQeynos60	262	Guards of Qeynos	0	6	5	Guards of Qeynos [262] -60 | Antonius Bayle [219] -9 | Corrupt Qeynos Guards [230] +9 | Circle of Unseen Hands [223] +15 | Merchants of Qeynos [291] -6
+301	Najena5	372	Najena	0	1	1	Najena [372] -5
+302	ProtectorsofPine200	302	Protectors of Pine	0	4	4	Protectors of Pine [302] -200 | Jaggedpine Treefolk [272] -50 | Sabertooths of Blackburrow [306] +30 | Guards of Qeynos [262] -50
+303	ResidentsofJaggedpine75	1597	Residents of Jaggedpine	0	4	4	Jaggedpine Treefolk [272] -37 | Residents of Jaggedpine [1597] -75 | Protectors of Pine [302] -37 | Guards of Qeynos [262] -7
+304	Circle150	223	Circle of Unseen Hands	0	6	5	Kane Bayle [273] -15 | Circle of Unseen Hands [223] -150 | Merchants of Qeynos [291] +22 | Corrupt Qeynos Guards [230] -22 | Guards of Qeynos [262] +22
+305	AshenOrder50	361	Ashen Order	0	3	3	Ashen Order [361] -50 | Knights of Truth [281] -7 | Silent Fist Clan [309] -2
+306	TheDead	239	The Dead	0	0	0	∅
+307	FelGuard100	156	FelGuard	0	1	1	FelGuard [156] -100
+308	ProtectorsofPine100	302	Protectors of Pine	0	4	4	Protectors of Pine [302] -100 | Jaggedpine Treefolk [272] -25 | Sabertooths of Blackburrow [306] +15 | Guards of Qeynos [262] -25
+309	StormReapers25	355	Storm Reapers	0	4	4	Storm Reapers [355] -25 | Mayor Gubbin [286] -2 | Merchants of Rivervale [292] -3 | Unkempt Druids [324] +3
+310	GuardofQeynos20	262	Guards of Qeynos	0	5	5	Corrupt Qeynos Guards [230] +3 | Circle of Unseen Hands [223] +5 | Merchants of Qeynos [291] -2 | Guards of Qeynos [262] -20 | Antonius Bayle [219] -3
+311	Lylanthian	156	FelGuard	0	0	0	∅
+312	PiratesofIceclad10	447	Pirates of Iceclad	0	1	1	Pirates of Iceclad [447] -10
+313	StormReapers100	355	Storm Reapers	0	4	4	Storm Reapers [355] -100 | Mayor Gubbin [286] -10 | Merchants of Rivervale [292] -15 | Unkempt Druids [324] +15
+314	MerchantsofRivervale30KOS	5017	KOS	0	5	5	Coalition of Tradefolk Underground [336] +1 | Deeppockets [241] -1 | Guardians of the Vale [263] -4 | Mayor Gubbin [286] -4 | Merchants of Rivervale [292] -30
+315	GuardofQeynos3	262	Guards of Qeynos	0	5	5	Antonius Bayle [219] -1 | Corrupt Qeynos Guards [230] +1 | Circle of Unseen Hands [223] +1 | Merchants of Qeynos [291] -1 | Guards of Qeynos [262] -3
+316	GateCallers10	254	Gate Callers	0	4	4	High Guard of Erudin [267] -1 | Heretics [265] +1 | Gate Callers [254] -10 | High Council of Erudin [266] -1
+317	MerchantofHighpass5	331	Merchants of Highpass	0	4	3	Merchants of Highpass [331] -5 | Highpass Guards [332] -5 | Carson McCabe [329] -5
+318	KaranaResidents10	345	Karana Residents	0	12	4	Karana Residents [345] -10 | Guards of Qeynos [262] -2 | Priests of Life [341] -1 | Knights of Thunder [280] -3
+319	QeynosCitizen5	121	Qeynos Citizens	0	1	1	Qeynos Citizens [121] -5
+320	CrimsonHands50	233	Crimson Hands	0	4	4	Crimson Hands [233] -50 | High Council of Erudin [266] -5 | Heretics [265] +7 | High Guard of Erudin [267] -7
+321	GuardofQeynos90	262	Guards of Qeynos	0	6	5	Corrupt Qeynos Guards [230] +13 | Circle of Unseen Hands [223] +22 | Merchants of Qeynos [291] -9 | Guards of Qeynos [262] -90 | Antonius Bayle [219] -13
+322	Nerbilik	222	Broken Skull Clan	0	2	2	Broken Skull Clan [222] +7 | Da Bashers [235] -50
+323	Bloodsaber5	221	Bloodsabers	0	5	5	Bloodsabers [221] -5 | Guards of Qeynos [262] +1 | Opal Darkbriar [296] -1 | Priests of Life [341] +1 | Corrupt Qeynos Guards [230] -1
+324	MayorGubbin10	286	Mayor Gubbin	0	5	5	Mayor Gubbin [286] -10 | Guardians of the Vale [263] -10 | Merchants of Rivervale [292] -10 | Priests of Mischief [300] -10 | Clan Runnyeye [225] +5
+325	ArcaneScientists5	220	Arcane Scientists	0	4	4	Arcane Scientists [220] -5 | The Freeport Militia [330] +1 | Knights of Truth [281] -1 | Opal Darkbriar [296] -1
+326	KaranaResidents50	345	Karana Residents	0	6	4	Karana Residents [345] -50 | Guards of Qeynos [262] -12 | Priests of Life [341] -7 | Knights of Thunder [280] -15
+327	GuardofQeynos300	262	Guards of Qeynos	0	13	5	Guards of Qeynos [262] -300 | Antonius Bayle [219] -45 | Corrupt Qeynos Guards [230] +45 | Circle of Unseen Hands [223] +75 | Merchants of Qeynos [291] -30
+328	Craftkeeper20	231	Craftkeepers	0	4	4	Craftkeepers [231] -20 | Heretics [265] +3 | High Council of Erudin [266] -2 | High Guard of Erudin [267] -3
+329	JaggedPineTreeFolk	272	Jaggedpine Treefolk	0	0	0	∅
+330	EruditeCitizen15	694	Erudite Citizen (Race)	0	1	1	Erudite Citizen (Race) [694] -15
+331	Circle10	223	Circle of Unseen Hands	0	5	5	Guards of Qeynos [262] +1 | Kane Bayle [273] -1 | Merchants of Qeynos [291] +1 | Corrupt Qeynos Guards [230] -1 | Circle of Unseen Hands [223] -10
+332	GuardofQeynos5	262	Guards of Qeynos	0	5	5	Merchants of Qeynos [291] -1 | Guards of Qeynos [262] -5 | Antonius Bayle [219] -1 | Corrupt Qeynos Guards [230] +1 | Circle of Unseen Hands [223] +1
+333	ClericsUnderfoot10	227	Clerics of Underfoot	0	3	3	Clerics of Underfoot [227] -10 | Kazon Stormhammer [274] -10 | Miners Guild 249 [293] -7
+334	CarsonMcCabe750	329	Carson McCabe	0	5	5	Carson McCabe [329] -750 | Coalition of Tradefolk Underground [336] -396 | Highpass Guards [332] -750 | Merchants of Highpass [331] -750 | Ring of Scale [304] +187
+335	Karana2	207	Karana	0	1	1	Karana [207] -2
+336	KnightsofTruth25	281	Knights of Truth	0	5	5	Priests of Marr [362] -5 | The Freeport Militia [330] +3 | Knights of Truth [281] -25 | Dismal Rage [271] +3 | Steel Warriors [311] -2
+337	Najena10	372	Najena	0	1	1	Najena [372] -10
+338	CoalitionTradefolkUnderground122	336	Coalition of Tradefolk Underground	0	5	5	Carson McCabe [329] -12 | Coalition of Tradefolk [229] -122 | Coalition of Tradefolk Underground [336] -122 | Corrupt Qeynos Guards [230] -6 | The Freeport Militia [330] -18
+339	Dark_Reflection25	238	Dark Reflection	0	4	4	Dark Reflection [238] -25 | Eldritch Collective [245] +2 | Gem Choppers [255] +2 | Deepmuses [240] +2
+340	Freeport_Militia1	330	The Freeport Militia	0	4	4	The Freeport Militia [330] -1 | Knights of Truth [281] +1 | Priests of Marr [362] +1 | Coalition of Tradefolk Underground [336] -1
+341	MayorGubbin5	286	Mayor Gubbin	0	5	5	Merchants of Rivervale [292] -5 | Priests of Mischief [300] -5 | Clan Runnyeye [225] +2 | Mayor Gubbin [286] -5 | Guardians of the Vale [263] -5
+342	BefallenInhabitants30	0	None	0	1	1	Befallen Inhabitants [387] -30
+343	MerchantofAkanon	288	Merchants of Ak`Anon	0	0	0	∅
+344	GemChoppers25	255	Gem Choppers	0	5	5	Dark Reflection [238] +6 | Clan Grikbar [1604] +1 | Gem Choppers [255] -25 | King Ak`Anon [333] -6 | Merchants of Ak`Anon [288] -6
+345	ResidentsofJaggedpine25	1597	Residents of Jaggedpine	0	4	4	Residents of Jaggedpine [1597] -25 | Jaggedpine Treefolk [272] -12 | Protectors of Pine [302] -12 | Guards of Qeynos [262] -2
+346	PriestsofInnoruuk25	340	Priests of Innoruuk	0	6	6	Priests of Innoruuk [340] -25 | King Naythox Thex [278] -3 | Priests of Marr [362] +8 | Clerics of Tunare [226] +6 | Priests of Life [341] +3 | Primordial Malice [1522] +100
+347	CorruptQeynos90	230	Corrupt Qeynos Guards	0	6	5	Corrupt Qeynos Guards [230] -90 | Guards of Qeynos [262] +13 | Kane Bayle [273] -13 | Circle of Unseen Hands [223] -9 | Bloodsabers [221] -13
+348	HighGuardEruden300	267	High Guard of Erudin	0	16	5	Heretics [265] +45 | High Council of Erudin [266] -45 | High Guard of Erudin [267] -300 | Kerran (Race) [73] +45 | Merchants of Erudin [289] -225
+349	PriestsMarr50	362	Priests of Marr	0	3	3	The Freeport Militia [330] +5 | Knights of Truth [281] -7 | Priests of Marr [362] -50
+350	Najena1	372	Najena	0	1	1	Najena [372] -1
+351	kromrif5	419	Kromrif	0	4	4	Kromrif [419] -5 | Kromzek [448] -1 | Coldain [406] +2 | Claws of Veeshan [430] +1
+352	GateCallers10	254	Gate Callers	0	4	4	Gate Callers [254] -10 | Heretics [265] +1 | High Council of Erudin [266] -1 | High Guard of Erudin [267] -1
+353	CoalitionTradefolkUnderground10	336	Coalition of Tradefolk Underground	0	5	5	Carson McCabe [329] -1 | Coalition of Tradefolk [229] -10 | Coalition of Tradefolk Underground [336] -10 | Corrupt Qeynos Guards [230] -1 | The Freeport Militia [330] -1
+354	GemChoppers10	255	Gem Choppers	0	5	5	Merchants of Ak`Anon [288] -2 | Clan Grikbar [1604] +1 | Dark Reflection [238] +2 | Gem Choppers [255] -10 | King Ak`Anon [333] -2
+355	StormGuard25	312	Storm Guard	0	12	5	Craknek Warriors [232] +6 | Kazon Stormhammer [274] -3 | Merchants of Kaladim [290] -6 | Miners Guild 249 [293] -3 | Storm Guard [312] -25
+356	KnightsofTruth	281	Knights of Truth	0	0	0	∅
+357	CorruptQeynos70	230	Corrupt Qeynos Guards	0	5	5	Guards of Qeynos [262] +10 | Kane Bayle [273] -10 | Circle of Unseen Hands [223] -7 | Bloodsabers [221] -10 | Corrupt Qeynos Guards [230] -70
+358	bloodsaber130	221	Bloodsabers	0	5	5	Corrupt Qeynos Guards [230] -6 | Bloodsabers [221] -130 | Guards of Qeynos [262] +19 | Opal Darkbriar [296] -13 | Priests of Life [341] +32
+359	League of Antonican Bards 125	284	League of Antonican Bards	0	5	5	League of Antonican Bards [284] -125 | Knights of Truth [281] -18 | Guards of Qeynos [262] -18 | Mayong Mistmoore [285] +6 | Ring of Scale [304] +6
+360	GreenBloodKnight10	261	Green Blood Knights	0	4	4	Green Blood Knights [261] -10 | Shadowknights of Night Keep [308] +1 | Storm Guard [312] +1 | Clurg [228] -5
+361	WaspIndifferent	5042	Indifferent-wasp	0	2	0	∅
+362	kos-indifferent-assist	5017	KOS	0	2	0	∅
+363	ClericsUnderfoot50	227	Clerics of Underfoot	0	4	3	Clerics of Underfoot [227] -50 | Kazon Stormhammer [274] -50 | Miners Guild 249 [293] -37
+364	Order of Three5	342	Order of Three	0	4	4	Order of Three [342] -5 | Bloodsabers [221] +1 | Guards of Qeynos [262] -1 | Opal Darkbriar [296] +1
+365	ClericsTunare100	226	Clerics of Tunare	0	3	3	Anti-mage [5002] -75 | Clerics of Tunare [226] -100 | King Tearis Thex [279] -100
+366	EldritchCollective	245	Eldritch Collective	0	0	0	∅
+367	Fel_Merchants	325	Merchants of Felwithe	0	0	0	∅
+368	PriestsofMischief10	300	Priests of Mischief	0	3	3	Guardians of the Vale [263] -1 | Mayor Gubbin [286] -1 | Priests of Mischief [300] -10
+369	DeepwaterKnight50	242	Deepwater Knights	0	4	3	Deepwater Knights [242] -50 | Heretics [265] +7 | High Council of Erudin [266] -7
+370	KoS-FroglokofGuk2	5017	KOS	0	1	0	∅
+371	QRG4	343	QRG Protected Animals	0	4	4	QRG Protected Animals [343] -4 | Protectors of Pine [302] -1 | Jaggedpine Treefolk [272] -1 | Karana Bandits [366] +1
+372	Togahn_Sorast	309	Silent Fist Clan	0	3	3	Ashen Order [361] -17 | Guards of Qeynos [262] -51 | Silent Fist Clan [309] -344
+373	GateCallers5	254	Gate Callers	0	4	4	Gate Callers [254] -5 | Heretics [265] +1 | High Council of Erudin [266] -1 | High Guard of Erudin [267] -1
+374	Wolves_of_the_North50	320	Wolves of the North	0	13	4	Merchants of Halas [328] -12 | Shamen of Justice [327] -10 | Steel Warriors [311] -2 | Wolves of the North [320] -50
+375	Coldain	406	Coldain	0	4	0	∅
+376	MerchantsRivervale	292	Merchants of Rivervale	0	0	0	∅
+377	QeynosCitizen	121	Qeynos Citizens	0	0	0	∅
+378	Circle5	223	Circle of Unseen Hands	0	7	5	Kane Bayle [273] -1 | Circle of Unseen Hands [223] -5 | Merchants of Qeynos [291] +1 | Corrupt Qeynos Guards [230] -1 | Guards of Qeynos [262] +1
+379	QRG6	343	QRG Protected Animals	0	4	4	QRG Protected Animals [343] -6 | Protectors of Pine [302] -1 | Jaggedpine Treefolk [272] -1 | Karana Bandits [366] +1
+380	GemChoppers50	255	Gem Choppers	0	5	5	Clan Grikbar [1604] +2 | Gem Choppers [255] -50 | King Ak`Anon [333] -12 | Merchants of Ak`Anon [288] -12 | Dark Reflection [238] +12
+381	GemChoppers20	255	Gem Choppers	0	13	5	Gem Choppers [255] -20 | Merchants of Ak`Anon [288] -5 | King Ak`Anon [333] -5 | Dark Reflection [238] +5 | Clan Grikbar [1604] +1
+382	GemChoppers20(guards)	255	Gem Choppers	0	17	5	Clan Grikbar [1604] +1 | Dark Reflection [238] +5 | Gem Choppers [255] -20 | King Ak`Anon [333] -5 | Merchants of Ak`Anon [288] -5
+383	splitpaw100	321	Split Paw Clan	0	4	4	Split Paw Clan [321] -100 | Guards of Qeynos [262] +15 | Sabertooths of Blackburrow [306] -15 | Karana Residents [345] +15
+384	PriestofLIve1005	341	Priests of Life	0	5	5	Priests of Life [341] -1005 | Knights of Thunder [280] -301 | Guards of Qeynos [262] -502 | Bloodsabers [221] +251 | Antonius Bayle [219] -150
+385	splitpaw5	321	Split Paw Clan	0	4	4	Split Paw Clan [321] -5 | Guards of Qeynos [262] +1 | Sabertooths of Blackburrow [306] -1 | Karana Residents [345] +1
+386	Dark_Reflection1	238	Dark Reflection	0	4	4	Deepmuses [240] +1 | Dark Reflection [238] -1 | Eldritch Collective [245] +1 | Gem Choppers [255] +1
+387	Zazamoukh	418	Zazamoukh	0	2	2	Zazamoukh [418] -30 | Ankhefenmut [417] +10
+388	FreeportMilitia5	330	The Freeport Militia	0	17	4	The Freeport Militia [330] -5 | Coalition of Tradefolk Underground [336] -1 | Knights of Truth [281] +1 | Priests of Marr [362] +1
+389	wolves of the North200	320	Wolves of the North	0	4	4	Merchants of Halas [328] -50 | Shamen of Justice [327] -40 | Steel Warriors [311] -10 | Wolves of the North [320] -200
+390	SarnakCollective5	307	Sarnak Collective	0	3	3	Brood of Di`Zok [451] -5 | Legion of Cabilis [441] +1 | Sarnak Collective [307] -5
+391	ThrallOfKly1	450	Thrall of Kly	0	1	1	Thrall of Kly [450] -1
+392	PriestsofInnoruuk10	340	Priests of Innoruuk	0	6	6	Clerics of Tunare [226] +2 | Priests of Innoruuk [340] -10 | Priests of Life [341] +1 | Priests of Marr [362] +3 | Primordial Malice [1522] +40 | King Naythox Thex [278] -1
+393	TheForsaken2	446	The Forsaken	0	4	4	Brood of Kotiz [443] +1 | Legion of Cabilis [441] +1 | The Forsaken [446] -2 | Cabilisian Exiles [20004] -2
+394	RingofScale50	304	Ring of Scale	1	4	4	League of Antonican Bards [284] +12 | Mayong Mistmoore [285] +7 | Ring of Scale [304] -50 | Venril Sathir [318] +2
+395	heretic20	265	Heretics	0	5	5	Deepwater Knights [242] +20 | Heretics [265] -20 | Crimson Hands [233] +20 | Craftkeepers [231] +20 | Gate Callers [254] +20
+396	Trakanon500	315	Trakanon	0	3	2	Legion of Cabilis [441] +25 | Trakanon [315] -500
+397	BrokenSkullClan50	222	Broken Skull Clan	0	3	3	Broken Skull Clan [222] -50 | Da Bashers [235] +5 | Shadowknights of Night Keep [308] +5
+398	Bertoxxulous20	201	Bertoxxulous	0	1	1	Bertoxxulous [201] -20
+399	ShralokOrcs10	364	Shralok Orcs	0	5	3	Highpass Guards [332] +1 | Kithicor Residents [269] +1 | Shralok Orcs [364] -10
+400	Circle50	223	Circle of Unseen Hands	0	8	5	Merchants of Qeynos [291] +7 | Corrupt Qeynos Guards [230] -7 | Guards of Qeynos [262] +7 | Kane Bayle [273] -5 | Circle of Unseen Hands [223] -50
+401	TheKromdul3	250	The Kromdul	0	1	1	The Kromdul [250] -3
+402	MerchantsQeynos10	291	Merchants of Qeynos	0	5	5	Guards of Qeynos [262] -2 | Merchants of Qeynos [291] -10 | Circle of Unseen Hands [223] +2 | Antonius Bayle [219] -1 | Coalition of Tradefolk [229] -1
+403	VenrilSathir10	318	Venril Sathir	0	1	1	Venril Sathir [318] -10
+404	CraknekWarriors50	232	Craknek Warriors	0	3	3	Craknek Warriors [232] -50 | Clurg [228] -7 | Green Blood Knights [261] +7
+405	SarnakCollective1	307	Sarnak Collective	0	3	3	Brood of Di`Zok [451] -1 | Legion of Cabilis [441] +1 | Sarnak Collective [307] -1
+406	MerchantsQeynos350	291	Merchants of Qeynos	0	5	5	Antonius Bayle [219] -52 | Coalition of Tradefolk [229] -35 | Guards of Qeynos [262] -70 | Merchants of Qeynos [291] -350 | Circle of Unseen Hands [223] +70
+407	Bloodgills1	256	Bloodgills	0	2	2	Bloodgills [256] -1 | Pirates of Gunthak [313] +1
+408	PackofTomar2	283	Pack of Tomar	1	1	1	Pack of Tomar [283] -2
+409	Sabertooth5	306	Sabertooths of Blackburrow	0	7	5	Sabertooths of Blackburrow [306] -5 | Guards of Qeynos [262] +1 | Silent Fist Clan [309] +1 | Jaggedpine Treefolk [272] +1 | Merchants of Qeynos [291] +1
+410	Wolves_of_the_North15	320	Wolves of the North	0	13	4	Merchants of Halas [328] -3 | Steel Warriors [311] -1 | Wolves of the North [320] -15 | Shamen of Justice [327] -3
+411	BroodofDi'Zok50	451	Brood of Di`Zok	0	3	3	Brood of Di`Zok [451] -50 | Goblins of Mountain Death [259] +2 | Sarnak Collective [307] -50
+412	vox5	319	Vox	0	2	2	Vox [319] -5 | Nagafen [249] -1
+413	vox15	319	Vox	0	2	2	Vox [319] -15 | Nagafen [249] -1
+414	Trakanon	315	Trakanon	0	0	0	∅
+415	Trakanon3	315	Trakanon	0	2	2	Legion of Cabilis [441] +1 | Trakanon [315] -3
+416	Kane_Bayle	273	Kane Bayle	0	0	0	∅
+417	Bloodsaber100	221	Bloodsabers	0	5	5	Bloodsabers [221] -100 | Guards of Qeynos [262] +15 | Opal Darkbriar [296] -10 | Priests of Life [341] +25 | Corrupt Qeynos Guards [230] -5
+418	Bloodsaber10	221	Bloodsabers	0	5	5	Guards of Qeynos [262] +1 | Opal Darkbriar [296] -1 | Priests of Life [341] +2 | Corrupt Qeynos Guards [230] -1 | Bloodsabers [221] -10
+419	GuardofQeynos10	262	Guards of Qeynos	0	15	5	Antonius Bayle [219] -1 | Corrupt Qeynos Guards [230] +1 | Circle of Unseen Hands [223] +2 | Merchants of Qeynos [291] -1 | Guards of Qeynos [262] -10
+420	ClericsTunare25	226	Clerics of Tunare	0	8	3	Anti-mage [5002] -18 | Clerics of Tunare [226] -25 | King Tearis Thex [279] -25
+421	TheHotwingz2	452	The Hotwingz	0	1	1	The Hotwingz [452] -2
+422	InhabitantsofFirionaVie100	248	Inhabitants of Firiona Vie	0	10	5	Emerald Warriors [326] -75 | Legion of Cabilis [441] +5 | Pirates of Gunthak [313] +5 | Storm Guard [312] -75 | Inhabitants of Firiona Vie [248] -100
+423	WolvesoftheNorth20	320	Wolves of the North	0	5	4	Wolves of the North [320] -30 | Shamen of Justice [327] -4 | Merchants of Halas [328] -5 | Steel Warriors [311] -1
+424	AgentsofMistmoore2	426	Agents of Mistmoore	0	4	2	Agents of Mistmoore [426] -2 | Mayong Mistmoore [285] -2
+425	BroodofDi'Zok5	451	Brood of Di`Zok	0	3	3	Brood of Di`Zok [451] -5 | Goblins of Mountain Death [259] +1 | Sarnak Collective [307] -5
+426	RyGorrClanSnowOrcs3	407	Ry`Gorr Clan Snow Orcs	0	3	2	Ry`Gorr Clan Snow Orcs [407] -3 | Citizens of Froststone [460] +1
+427	QeynosCitizen2	121	Qeynos Citizens	0	1	1	Qeynos Citizens [121] -2
+428	kromrif20	419	Kromrif	0	4	4	Claws of Veeshan [430] +2 | Coldain [406] +10 | Kromrif [419] -20 | Kromzek [448] -5
+429	TizmakClan30	465	Tizmak Clan	0	1	1	Tizmak Clan [465] -30
+430	Velketor_the_Sorcerer	435	Velketor	0	2	2	King Tormax [429] +100 | Velketor [435] -200
+431	kromrif	419	Kromrif	0	0	0	∅
+432	RD: Crystal Caverns Terrors	461	Crystal Denizens	0	0	0	∅
+433	RyGorrClanSnowOrcs1	407	Ry`Gorr Clan Snow Orcs	0	2	2	Ry`Gorr Clan Snow Orcs [407] -1 | Citizens of Froststone [460] +1
+434	Chetari10	462	Chetari	0	3	3	Chetari [462] -10 | Paebala [463] +1 | Zlandicar [464] -1
+435	SnowfangGnolls10	439	Snowfang Gnolls	0	3	2	Snowfang Gnolls [439] -10 | Ulthork [431] +1
+436	Gelistial10	456	Gelistial	0	2	2	Gelistial [456] -10 | Lithiniath [459] +1
+437	PriestofLIve330	341	Priests of Life	0	7	5	Priests of Life [341] -330 | Knights of Thunder [280] -99 | Guards of Qeynos [262] -165 | Bloodsabers [221] +82 | Antonius Bayle [219] -49
+438	holgresh10	457	Holgresh	0	1	1	Holgresh [457] -10
+439	Yelinak1500	436	Yelinak	0	5	4	Claws of Veeshan [430] -1500 | King Tormax [429] +750 | Yelinak [436] -1500 | Kromzek [448] +750
+440	ClawsofVeeshan25	430	Claws of Veeshan	0	3	3	Claws of Veeshan [430] -32 | Kromzek [448] +25 | Yelinak [436] -12
+441	Paebala20	463	Paebala	0	3	3	Chetari [462] +2 | Paebala [463] -20 | Zlandicar [464] +2
+442	Zlandicar	464	Zlandicar	0	4	4	Chetari [462] -50 | Claws of Veeshan [430] +100 | Ring of Scale [304] +50 | Zlandicar [464] -1000
+443	vox20	319	Vox	0	2	2	Nagafen [249] -1 | Vox [319] -20
+444	Dain_Frostreaver_IV50	405	Dain Frostreaver IV	0	3	3	Coldain [406] -50 | Dain Frostreaver IV [405] -50 | King Tormax [429] +25
+445	ClawsofVeeshan	430	Claws of Veeshan	0	0	0	∅
+446	GeonidCollective1	458	Geonid Collective	0	1	1	Geonid Collective [458] -1
+447	CitizensofFroststone5	460	Citizens of Froststone	0	3	1	Citizens of Froststone [460] -5
+448	aProtectorofGrowth100	469	Protectors of Growth	0	5	4	Clerics of Tunare [226] -200 | Faydarks Champions [246] -200 | Protectors of Growth [469] -100 | Soldiers of Tunare [310] -200
+449	Brother_Balatin	5017	KOS	0	3	3	Combine Empire [268] -12 | Swift Tails [444] +12 | Whistling Fist Brotherhood [264] -50
+450	Othmir10	432	Othmir	0	2	2	Othmir [432] -10 | Ulthork [431] +1
+451	GuardofQeynos220	262	Guards of Qeynos	0	17	5	Guards of Qeynos [262] -220 | Antonius Bayle [219] -33 | Corrupt Qeynos Guards [230] +33 | Circle of Unseen Hands [223] +55 | Merchants of Qeynos [291] -22
+452	SwiftTails500	444	Swift Tails	0	3	2	Legion of Cabilis [441] -125 | Swift Tails [444] -500
+453	Chetari15	462	Chetari	0	3	3	Chetari [462] -15 | Paebala [463] +1 | Zlandicar [464] -1
+454	Jaled_Dar`s_Shade	433	Jaled Dar	0	4	4	Claws of Veeshan [430] -50 | Jaled Dar [433] -500 | Ring of Scale [304] -50 | Trakanon [315] +50
+455	Chamberlain_Krystorf	405	Dain Frostreaver IV	0	5	5	Coldain [406] -30 | Dain Frostreaver IV [405] -30 | King Tormax [429] +10 | Kromrif [419] +10 | Kromzek [448] +10
+456	LegionofCabilis50	441	Legion of Cabilis	0	19	5	Cabilis Residents [440] -12 | Crusaders of Greenmist [442] -12 | Legion of Cabilis [441] -50 | Scaled Mystics [445] -12 | Swift Tails [444] -12
+457	EWRingKoS	5017	KOS	0	3	0	∅
+458	ArcaneScientists50	220	Arcane Scientists	0	4	4	Knights of Truth [281] -12 | Opal Darkbriar [296] +7 | The Freeport Militia [330] +7 | Arcane Scientists [220] -50
+459	a_Greenblood_Emissary	425	Inhabitants of Hate	0	4	4	Clurg [228] -30 | Green Blood Knights [261] -30 | Shadowknights of Night Keep [308] +10 | Storm Guard [312] +10
+460	vox6	319	Vox	0	2	2	Vox [319] -6 | Nagafen [249] -1
+461	InhabitantsofFirionaVie	248	Inhabitants of Firiona Vie	0	1	0	∅
+462	vox7	319	Vox	0	2	2	Vox [319] -7 | Nagafen [249] -1
+463	vox18	319	Vox	0	2	2	Nagafen [249] -1 | Vox [319] -18
+464	RallosZek100	211	Rallos Zek	0	1	1	Rallos Zek [211] -100
+465	Coldain25	406	Coldain	0	4	4	Coldain [406] -25 | Dain Frostreaver IV [405] -6 | Kromrif [419] +12 | Kromzek [448] +2
+466	ClawsofVeeshan15	430	Claws of Veeshan	0	4	3	Claws of Veeshan [430] -15 | Kromzek [448] +7 | Yelinak [436] -3
+467	GreenbloodKnight100	261	Green Blood Knights	0	4	4	Green Blood Knights [261] -100 | Clurg [228] -50 | Storm Guard [312] +15 | Shadowknights of Night Keep [308] +15
+468	Karana_Bandits3	366	Karana Bandits	0	5	5	Highpass Guards [332] +1 | Circle of Unseen Hands [223] +1 | Karana Bandits [366] -3 | Karana Residents [345] +1 | Guards of Qeynos [262] +1
+469	League of Antonican Bards 300	284	League of Antonican Bards	0	5	5	Ring of Scale [304] +15 | Knights of Truth [281] -45 | Guards of Qeynos [262] -45 | Mayong Mistmoore [285] +15 | League of Antonican Bards [284] -300
+470	Dragon Necropolis - KOS	5017	KOS	0	1	0	∅
+471	Sporali10	474	Sporali	0	3	3	Sporali [474] -10 | Pickclaw Goblins [365] -1 | Clan Runnyeye [225] -1
+472	ClanRunnyeye5	225	Clan Runnyeye	0	5	5	Clan Runnyeye [225] -5 | Guardians of the Vale [263] +1 | King Xorbb [475] +1 | Storm Guard [312] +1 | Storm Reapers [355] +1
+473	PriestofMarr25	362	Priests of Marr	0	3	3	Priests of Marr [362] -25 | The Freeport Militia [330] +2 | Knights of Truth [281] -3
+474	ClanRunnyeye1	225	Clan Runnyeye	0	7	5	Storm Guard [312] +1 | Guardians of the Vale [263] +1 | King Xorbb [475] +1 | Clan Runnyeye [225] -1 | Storm Reapers [355] +1
+475	Ulthork30	431	Ulthork	0	3	3	Ulthork [431] -30 | Othmir [432] +3 | Snowfang Gnolls [439] +3
+476	EvilEye9	71	Evil Eye	0	2	1	Evil Eye [71] -9
+477	Bloodsaber1	221	Bloodsabers	0	6	5	Opal Darkbriar [296] -1 | Priests of Life [341] +1 | Bloodsabers [221] -1 | Guards of Qeynos [262] +1 | Corrupt Qeynos Guards [230] -1
+478	VerishMal10	423	Verish Mal	0	1	1	Verish Mal [423] -10
+479	MerchantsAkanon5	288	Merchants of Ak`Anon	0	4	4	Deepmuses [240] -1 | Gem Choppers [255] -1 | King Ak`Anon [333] -1 | Merchants of Ak`Anon [288] -5
+480	Order of Three15	342	Order of Three	0	4	4	Order of Three [342] -15 | Bloodsabers [221] +3 | Guards of Qeynos [262] -2 | Opal Darkbriar [296] +2
+481	TempleSolRo1	415	Temple of Solusek Ro	0	2	2	Temple of Solusek Ro [415] -1 | Shadowed Men [416] +1
+482	CrusaderofGreenmist50	442	Crusaders of Greenmist	0	4	2	Crusaders of Greenmist [442] -50 | Legion of Cabilis [441] -12
+483	CrusaderofGreenmist100	442	Crusaders of Greenmist	0	8	2	Crusaders of Greenmist [442] -100 | Legion of Cabilis [441] -25
+484	Ulthork20	431	Ulthork	0	3	3	Snowfang Gnolls [439] +2 | Ulthork [431] -20 | Othmir [432] +2
+485	SwiftTail100	444	Swift Tails	0	3	2	Swift Tails [444] -100 | Legion of Cabilis [441] -50
+486	TempleSolRo2	415	Temple of Solusek Ro	0	2	2	Shadowed Men [416] +1 | Temple of Solusek Ro [415] -2
+487	DenizenofMischief (non assist)	437	Denizens of Mischief	1	0	0	∅
+488	DenizenofMischief (assist)	437	Denizens of Mischief	0	0	0	∅
+489	Steel Warriors2	311	Steel Warriors	0	5	5	Knights of Truth [281] -1 | The Freeport Militia [330] +1 | Guards of Qeynos [262] -1 | Corrupt Qeynos Guards [230] +1 | Steel Warriors [311] -2
+490	Templeveeshan_HoT_Mobs	467	Guardians of Veeshan	0	1	0	∅
+491	HighHoldCitizen5	117	High Hold Citizen	0	1	1	High Hold Citizen [117] -5
+492	A_Cliff_Spider	88	Giant Spider	0	1	1	Giant Spider [88] -30
+493	LegionofCabilis100	441	Legion of Cabilis	0	30	5	Cabilis Residents [440] -25 | Crusaders of Greenmist [442] -25 | Legion of Cabilis [441] -100 | Scaled Mystics [445] -25 | Swift Tails [444] -25
+494	Bloodsabers25	221	Bloodsabers	0	5	5	Bloodsabers [221] -25 | Corrupt Qeynos Guards [230] -1 | Guards of Qeynos [262] +3 | Opal Darkbriar [296] -2 | Priests of Life [341] +6
+495	KejekVillage5	5011	Kejek Village	0	2	2	Kejek Village [5011] -5 | Peace Keepers [298] -1
+496	KejekVillage10	5011	Kejek Village	0	2	2	Kejek Village [5011] -10 | Peace Keepers [298] -1
+497	ClericsTunare50	226	Clerics of Tunare	0	4	3	Clerics of Tunare [226] -50 | King Tearis Thex [279] -50 | Anti-mage [5002] -37
+498	ulthork10	431	Ulthork	0	3	3	Snowfang Gnolls [439] +1 | Othmir [432] +1 | Ulthork [431] -10
+499	RyGorrClanSnowOrcs100	407	Ry`Gorr Clan Snow Orcs	0	3	2	Ry`Gorr Clan Snow Orcs [407] -100 | Citizens of Froststone [460] +10
+500	DeepMuses40	240	Deepmuses	0	4	4	Dark Reflection [238] +6 | Deepmuses [240] -40 | Gem Choppers [255] -6 | Merchants of Ak`Anon [288] -6
+501	Kromzek	448	Kromzek	0	0	0	∅
+502	RogueWhiteRose1	305	Rogues of the White Rose	0	1	1	Rogues of the White Rose [305] -1
+503	An_Undead_Bard	5028	Indifferent	0	0	0	∅
+504	RyGorrClanSnowOrcs30	407	Ry`Gorr Clan Snow Orcs	0	3	2	Ry`Gorr Clan Snow Orcs [407] -30 | Citizens of Froststone [460] +3
+505	a_Heretic_of_Odus	425	Inhabitants of Hate	0	5	5	Craftkeepers [231] +10 | Crimson Hands [233] +10 | Deepwater Knights [242] +10 | Gate Callers [254] +10 | Heretics [265] -30
+506	Beta_Neutral	344	Beta Neutral	0	0	0	∅
+507	Lodikai1	1519	Lodikai	0	3	3	Gor Taku [1500] -1 | Guardians of Shar Vahl [1513] +1 | Lodikai [1519] -1
+508	LakeReconditeBandits	1559	Lake Recondite Bandits	0	0	0	∅
+509	Akheva1	1521	Akheva	0	4	3	Akheva [1521] -1 | Shak Dratha [1501] -1 | Whisperling [1520] +1
+510	TheRecuso10	1488	The Recuso	0	7	6	Eye of Seru [1485] +1 | Hand of Seru [1484] +1 | Haven Smugglers [1542] -1 | Heart of Seru [1486] +1 | Shoulders of Seru [1487] +1 | The Recuso [1488] -10
+511	HandLegionnaries10	1541	Hand Legionnaries	0	8	7	Eye of Seru [1485] +1 | Hand Legionnaries [1541] -10 | Hand of Seru [1484] -10 | Heart of Seru [1486] +1 | Magus Conlegium [1504] +1 | Seru [1483] -1 | Validus Custodus [1503] +2
+512	GrimlingoftheMoor2	1490	Grimlings of the Moor	0	1	1	Grimlings of the Moor [1490] -2
+513	CultoftheGreatSaprophyte5	1583	Cult of the Great Saprophyte	0	1	1	Cult of the Great Saprophyte [1583] -5
+514	HavenSmugglers10	1542	Haven Smugglers	0	5	5	Haven Smugglers [1542] -10 | House of Fordel [1510] +5 | House of Midst [1511] +5 | House of Stout [1512] +5 | Lake Recondite Bandits [1559] -1
+515	SpireSpirits25	1527	Spire Spirits	0	8	8	Citizens of Seru [1499] +2 | Eye of Seru [1485] +2 | Hand of Seru [1484] +2 | Heart of Seru [1486] +2 | Seru [1483] +2 | Shoulders of Seru [1487] +2 | The Recuso [1488] -2 | Spire Spirits [1527] -25
+516	OutcastsandMutants5	1582	Outcasts and Mutants	0	1	1	Outcasts and Mutants [1582] -5
+517	TarmokTribe5	1565	Tarmok Tribe	0	1	1	Tarmok Tribe [1565] -5
+518	paludal_mushrooms	5039	Paludal_Mushrooms	0	1	0	∅
+519	Gobin1	90	Goblin	1	1	1	Goblin [90] -1
+520	KingdomofAboveandBelow100	1576	Kingdom of Above and Below	0	1	1	Kingdom of Above and Below [1576] -100
+521	KingdomofAboveandBelow25	1576	Kingdom of Above and Below	0	6	1	Kingdom of Above and Below [1576] -25
+522	an_underbulk	532	Underbulk	0	1	0	∅
+523	Emerald_Warriors10	326	Emerald Warriors	0	13	4	Emerald Warriors [326] -10 | Indigo Brotherhood [270] +1 | Merchants of Felwithe [325] -1 | Kelethin Merchants [276] -1
+524	DarkOnes2	237	Dark Ones	0	3	3	Dark Ones [237] -2 | Shadowknights of Night Keep [308] -1 | Frogloks of Guk [251] +1
+525	TheGrolBakuClan1	1549	The Grol Baku Clan	0	4	4	The Cral Ligi Clan [1550] -1 | The Grol Baku Clan [1549] -1 | The Tro Jeg Clan [1551] +1 | The Vas Ren Clan [1548] -1
+526	UnkemptDruid100	324	Unkempt Druids	0	4	4	Unkempt Druids [324] -100 | QRG Protected Animals [343] -50 | Guards of Qeynos [262] +25 | Jaggedpine Treefolk [272] +75
+527	a_needlite	5027	Needlite	0	1	0	∅
+528	paludal_underbulk	5040	Paludal_Underbulk	1	1	0	∅
+529	HavenDefenders5	1509	Haven Defenders	0	5	3	Haven Defenders [1509] -5 | Haven Smugglers [1542] +2 | House of Fordel [1510] -5
+530	Indifferent	5028	Indifferent	0	0	0	∅
+531	ShakDratha1	1501	Shak Dratha	0	2	2	Gor Taku [1500] +1 | Shak Dratha [1501] -1
+532	Luclin30	1556	Luclin	0	2	2	Grieg [1555] -30 | Luclin [1556] -30
+533	ServantsofTerra1	1544	Servants of Terra	0	5	5	Servants of Aero [1543] -1 | Servants of Hydro [1546] -1 | Servants of Inferno [1545] -1 | Servants of Terra [1544] -1 | Vornol Transon [1547] +1
+534	CoterieoftheEternalNight1	1506	Coterie of the Eternal Night	0	4	4	Coterie of the Eternal Night [1506] -1 | Nathyn Illuminious [1505] +1 | Valdanov Zevfeer [1507] -1 | Validus Custodus [1503] +1
+535	UnkemptDruid250	324	Unkempt Druids	0	4	4	Unkempt Druids [324] -250 | QRG Protected Animals [343] -125 | Guards of Qeynos [262] +62 | Jaggedpine Treefolk [272] +187
+536	a_guardian_spirit	1520	Whisperling	0	1	0	∅
+537	CitizensofFroststone20	460	Citizens of Froststone	0	1	1	Citizens of Froststone [460] -20
+538	UnkemptDruid20	324	Unkempt Druids	0	4	4	Jaggedpine Treefolk [272] +15 | Unkempt Druids [324] -20 | QRG Protected Animals [343] -10 | Guards of Qeynos [262] +5
+539	TheTruth30	1577	The Truth	0	1	1	The Truth [1577] -30
+540	UnkemptDruid30	324	Unkempt Druids	0	4	4	Unkempt Druids [324] -30 | Guards of Qeynos [262] +7 | Jaggedpine Treefolk [272] +22 | QRG Protected Animals [343] -15
+541	AllizeTaeew1	218	Allize Taeew	0	2	2	Allize Volew [217] +1 | Allize Taeew [218] -1
+542	Veltar	444	Swift Tails	0	1	1	Swift Tails [444] -30
+543	AllizeVolew2	217	Allize Volew	0	1	1	Allize Volew [217] -2
+544	OggokCitizen15	143	Oggok Citizen	0	1	1	Oggok Citizen [143] -15
+545	KromzekKOS	5049	KOS_Kael	0	0	0	∅
+546	HavenSmugglers500	1542	Haven Smugglers	0	5	5	Haven Smugglers [1542] -500 | House of Fordel [1510] +250 | House of Midst [1511] +250 | House of Stout [1512] +250 | Lake Recondite Bandits [1559] -50
+547	AllizeTaeew22	218	Allize Taeew	0	2	2	Allize Taeew [218] -22 | Allize Volew [217] +2
+548	AllizeTaeew19	218	Allize Taeew	0	2	2	Allize Taeew [218] -19 | Allize Volew [217] +1
+549	VS_Royal_Guard	1513	Guardians of Shar Vahl	0	5	1	Guardians of Shar Vahl [1513] -60
+550	KattaCastellumCitizens2	1502	Katta Castellum Citizens	0	6	6	Katta Castellum Citizens [1502] -2 | Validus Custodus [1503] -1 | Magus Conlegium [1504] -1 | Citizens of Seru [1499] +1 | Seru [1483] +1 | Shoulders of Seru [1487] +1
+551	ConcilliumUniversus100	1561	Concilium Universus	0	3	3	Concilium Universus [1561] -100 | Seru [1483] +10 | Heart of Seru [1486] +50
+552	MagusConlegium1	1504	Magus Conlegium	0	7	7	Magus Conlegium [1504] -1 | Katta Castellum Citizens [1502] -1 | Validus Custodus [1503] -1 | Seru [1483] +1 | Hand of Seru [1484] +1 | Eye of Seru [1485] +1 | Hand Legionnaries [1541] +1
+553	ValidusCastodus4	1503	Validus Custodus	0	9	9	Coterie of the Eternal Night [1506] +1 | Eye of Seru [1485] +1 | Hand Legionnaries [1541] +1 | Hand of Seru [1484] +2 | Magus Conlegium [1504] -1 | Nathyn Illuminious [1505] +1 | Seru [1483] +1 | Validus Custodus [1503] -4 | Katta Castellum Citizens [1502] -1
+554	ValidusCastodus	1503	Validus Custodus	0	0	0	∅
+555	AnchoriteofBrellSerilis100	1598	Anchorites of Brell Serilis	0	1	1	Anchorites of Brell Serilis [1598] -100
+556	Residents_of_Jaggedpine	1597	Residents of Jaggedpine	0	0	0	∅
+557	poinnovation KOS	5030	KOS Plane of Innovation	0	1	0	∅
+558	KoS Plane of Nightmare	5029	KOS Plane of Nightmare	0	0	0	∅
+559	AllizeTaeew27	218	Allize Taeew	0	2	2	Allize Volew [217] +2 | Allize Taeew [218] -27
+560	an_obsolete_unit	5028	Indifferent	0	1	0	∅
+561	GreaterVindGiants1	1612	Greater Vind Giants	0	6	3	Askr the Lost [1609] +1 | Greater Vind Giants [1612] -1 | Lesser Vind Giants [1616] -1
+562	Gralloks10	1629	Gralloks	0	1	1	Gralloks [1629] -10
+563	Guardians of Justice	1625	Guardians of Justice	0	5	0	∅
+564	AskrtheLost2	1609	Askr the Lost	0	2	2	Askr the Lost [1609] -2 | Storm Guardians [1618] -2
+565	LostKingdomofLok	1659	Lost Kingdom of Lok	0	0	0	∅
+566	CreaturesofJustice10	1628	Creatures of Justice	0	2	2	Creatures of Justice [1628] -10 | Prisoners of Justice [1627] +10
+567	AllizeTaeew28	218	Allize Taeew	0	2	2	Allize Volew [217] +2 | Allize Taeew [218] -28
+568	AllizeTaeew31	218	Allize Taeew	0	2	2	Allize Volew [217] +3 | Allize Taeew [218] -31
+569	LostKingdomofLok1	1659	Lost Kingdom of Lok	0	1	1	Lost Kingdom of Lok [1659] -1
+570	Evynd_Firestorm	2	Cleric	0	0	0	∅
+571	AllizeTaeew30	218	Allize Taeew	0	2	2	Allize Volew [217] +3 | Allize Taeew [218] -30
+572	AllizeTaeew33	218	Allize Taeew	0	2	2	Allize Taeew [218] -33 | Allize Volew [217] +3
+573	Makil_Rargon	415	Temple of Solusek Ro	0	1	1	Temple of Solusek Ro [415] -30
+574	LegionofCabilis	441	Legion of Cabilis	0	0	0	∅
+575	BroodofDi'Zok3	451	Brood of Di`Zok	0	3	3	Brood of Di`Zok [451] -3 | Sarnak Collective [307] -3 | Goblins of Mountain Death [259] +1
+576	Legionnaire_Falion	1484	Hand of Seru	0	3	3	Coterie of the Eternal Night [1506] +10 | Eye of Seru [1485] +10 | Hand of Seru [1484] -30
+577	ShamenWar	394	Shamen of War	0	0	0	∅
+578	RyGorrClanSnowOrcs5	407	Ry`Gorr Clan Snow Orcs	0	3	2	Ry`Gorr Clan Snow Orcs [407] -5 | Citizens of Froststone [460] +1
+579	DaBashers50	235	Da Bashers	1	16	2	Da Bashers [235] -50 | Broken Skull Clan [222] +7
+580	HavenSmugglers5	1542	Haven Smugglers	0	5	5	Haven Smugglers [1542] -5 | House of Fordel [1510] +2 | House of Midst [1511] +2 | House of Stout [1512] +2 | Lake Recondite Bandits [1559] -1
+581	HavenDefenders10	1509	Haven Defenders	0	8	3	Haven Defenders [1509] -10 | Haven Smugglers [1542] +5 | House of Fordel [1510] -10
+582	HavenDefenders100	1542	Haven Smugglers	0	5	5	Lake Recondite Bandits [1559] -10 | Haven Smugglers [1542] -100 | House of Fordel [1510] +50 | House of Midst [1511] +50 | House of Stout [1512] +50
+583	HouseofFordel	1510	House of Fordel	0	0	0	∅
+584	HandLegionnaries5	1541	Hand Legionnaries	0	9	7	Eye of Seru [1485] +1 | Hand Legionnaries [1541] -5 | Hand of Seru [1484] -5 | Heart of Seru [1486] +1 | Magus Conlegium [1504] +1 | Seru [1483] -1 | Validus Custodus [1503] +1
+585	GuardiansofSharVahl1	1513	Guardians of Shar Vahl	0	8	1	Guardians of Shar Vahl [1513] -1
+586	GuardiansofSharVahl	1513	Guardians of Shar Vahl	0	0	0	∅
+587	CitizenofSharVahl	1584	Citizens of Shar Vahl	0	0	0	∅
+588	KattaCastellumCitizens10	1502	Katta Castellum Citizens	0	6	6	Citizens of Seru [1499] +5 | Katta Castellum Citizens [1502] -10 | Magus Conlegium [1504] -1 | Seru [1483] +1 | Shoulders of Seru [1487] +2 | Validus Custodus [1503] -1
+589	ValidusCastodus5	1503	Validus Custodus	0	10	9	Coterie of the Eternal Night [1506] +1 | Eye of Seru [1485] +1 | Hand Legionnaries [1541] +1 | Hand of Seru [1484] +2 | Katta Castellum Citizens [1502] -1 | Magus Conlegium [1504] -1 | Nathyn Illuminious [1505] +1 | Seru [1483] +1 | Validus Custodus [1503] -5
+590	ConcilliumUniversus1000	1561	Concilium Universus	0	3	3	Concilium Universus [1561] -1000 | Heart of Seru [1486] +500 | Seru [1483] +100
+591	KattaCastellumCitizens5	1502	Katta Castellum Citizens	0	6	6	Validus Custodus [1503] -1 | Citizens of Seru [1499] +2 | Katta Castellum Citizens [1502] -5 | Magus Conlegium [1504] -1 | Shoulders of Seru [1487] +1 | Seru [1483] +1
+592	NathynIlluminous20	1505	Nathyn Illuminious	0	5	5	Coterie of the Eternal Night [1506] +2 | Heart of Seru [1486] +2 | Nathyn Illuminious [1505] -20 | Shoulders of Seru [1487] +5 | Validus Custodus [1503] +2
+593	ShikNar25	5015	Shik Nar	0	1	1	Shik Nar [5015] -25
+594	A_Tri-Headed_Leech	1528	Thought Leeches	0	8	8	Citizens of Seru [1499] +10 | Eye of Seru [1485] +10 | Hand of Seru [1484] +10 | Heart of Seru [1486] +10 | Seru [1483] +10 | Shoulders of Seru [1487] +10 | The Recuso [1488] -30 | Thought Leeches [1528] -30
+595	FrogloksGuk1	251	Frogloks of Guk	0	2	1	Frogloks of Guk [251] -1
+596	HouseofStout	1512	House of Stout	0	0	0	∅
+597	HavenDefenders75	1509	Haven Defenders	0	5	3	Haven Defenders [1509] -75 | House of Fordel [1510] -75 | Haven Smugglers [1542] +37
+598	FrogloksGuk3	251	Frogloks of Guk	0	2	1	Frogloks of Guk [251] -3
+599	FrogloksGuk4	251	Frogloks of Guk	0	1	1	Frogloks of Guk [251] -4
+600	a_cleric_of_Tallon_Zek	429	King Tormax	0	4	4	Claws of Veeshan [430] +10 | King Tormax [429] -30 | Kromrif [419] -30 | Kromzek [448] -30
+601	FrogloksGuk5	251	Frogloks of Guk	0	1	1	Frogloks of Guk [251] -5
+602	ShouldersofSeru10	1487	Shoulders of Seru	0	6	6	Eye of Seru [1485] +1 | Heart of Seru [1486] +1 | Katta Castellum Citizens [1502] +2 | Nathyn Illuminious [1505] +2 | Seru [1483] -1 | Shoulders of Seru [1487] -10
+603	HandofSeru10	1484	Hand of Seru	0	7	7	Eye of Seru [1485] +1 | Hand Legionnaries [1541] -10 | Hand of Seru [1484] -10 | Heart of Seru [1486] +1 | Magus Conlegium [1504] +1 | Seru [1483] -1 | Validus Custodus [1503] +5
+604	CitizensofSeru10	1499	Citizens of Seru	0	6	6	Citizens of Seru [1499] -10 | Eye of Seru [1485] -1 | Hand of Seru [1484] -1 | Heart of Seru [1486] -1 | Katta Castellum Citizens [1502] +5 | Shoulders of Seru [1487] -1
+605	HeartofSeru10	1486	Heart of Seru	0	6	6	Concilium Universus [1561] +5 | Eye of Seru [1485] +1 | Heart of Seru [1486] -10 | Nathyn Illuminious [1505] +1 | Seru [1483] -1 | Shoulders of Seru [1487] +1
+606	Centurion_Giff	1483	Seru	0	7	7	Eye of Seru [1485] +10 | Hand Legionnaries [1541] -30 | Hand of Seru [1484] -30 | Heart of Seru [1486] +10 | Magus Conlegium [1504] +10 | Seru [1483] -30 | Validus Custodus [1503] +10
+607	EyeofSeru50	1485	Eye of Seru	0	7	7	Eye of Seru [1485] -50 | Hand of Seru [1484] +5 | Haven Smugglers [1542] +5 | Heart of Seru [1486] +5 | Magus Conlegium [1504] +12 | Seru [1483] -2 | Validus Custodus [1503] +5
+608	ShouldersofSeru25	1487	Shoulders of Seru	0	6	6	Eye of Seru [1485] +2 | Heart of Seru [1486] +2 | Katta Castellum Citizens [1502] +6 | Nathyn Illuminious [1505] +6 | Seru [1483] -1 | Shoulders of Seru [1487] -25
+609	Seru50	1483	Seru	0	9	9	Concilium Universus [1561] +5 | Eye of Seru [1485] -50 | Hand of Seru [1484] -50 | Heart of Seru [1486] -50 | Katta Castellum Citizens [1502] +5 | Magus Conlegium [1504] +5 | Seru [1483] -50 | Shoulders of Seru [1487] -50 | Validus Custodus [1503] +5
+610	EyeofSeru10	1485	Eye of Seru	0	7	7	Eye of Seru [1485] -10 | Haven Smugglers [1542] +1 | Hand of Seru [1484] +1 | Heart of Seru [1486] +1 | Magus Conlegium [1504] +2 | Seru [1483] -1 | Validus Custodus [1503] +1
+611	FrogloksGuk50	251	Frogloks of Guk	0	1	1	Frogloks of Guk [251] -50
+612	Dayle_Jornin	313	Pirates of Gunthak	0	2	2	Pirates of Gunthak [313] -1 | Inhabitants of Firiona Vie [248] +1
+613	UndeadFroglokGuk10	317	Undead Frogloks of Guk	0	2	2	Undead Frogloks of Guk [317] -10 | Frogloks of Guk [251] +1
+614	Beta_Neutral-Hits	344	Beta Neutral	0	1	0	∅
+615	kromrif3	419	Kromrif	0	4	4	Claws of Veeshan [430] +1 | Coldain [406] +1 | Kromrif [419] -3 | Kromzek [448] -1
+616	coldain20	406	Coldain	0	5	4	Coldain [406] -20 | Dain Frostreaver IV [405] -5 | Kromrif [419] +10 | Kromzek [448] +2
+617	DainFrostreaverIV	405	Dain Frostreaver IV	0	0	0	∅
+618	UndeadFroglokGuk15	317	Undead Frogloks of Guk	0	2	2	Undead Frogloks of Guk [317] -15 | Frogloks of Guk [251] +1
+619	UndeadFroglokGuk20	317	Undead Frogloks of Guk	0	2	2	Undead Frogloks of Guk [317] -20 | Frogloks of Guk [251] +1
+620	Deathfist_Orcs8	375	Death Fist Orcs	0	5	5	Death Fist Orcs [375] -8 | Knights of Truth [281] +1 | Guardians of the Vale [263] +1 | Ashen Order [361] +1 | Commons Residents [346] +1
+621	ClericTunare	226	Clerics of Tunare	0	0	0	∅
+622	ServantsofTunare100	438	Servants of Tunare	0	8	8	Clerics of Tunare [226] -200 | Faydarks Champions [246] -200 | Servants of Tunare [438] -100 | Soldiers of Tunare [310] -200 | The Dead [239] +50 | Dreadguard Inner [370] +50 | The Spurned [363] +50 | Inhabitants of Hate [425] +20
+623	KOS_non-assist	5017	KOS	1	0	0	∅
+624	TserrinaSyl'Tor10	409	Tserrina Syl`Tor	0	1	1	Tserrina Syl`Tor [409] -10
+625	a_glimmering_drake	430	Claws of Veeshan	0	4	4	Claws of Veeshan [430] -30 | Guardians of Veeshan [467] -30 | Kromzek [448] +10 | Yelinak [436] -30
+626	ClawsofVeeshan5	430	Claws of Veeshan	0	5	3	Claws of Veeshan [430] -5 | Kromzek [448] +2 | Yelinak [436] -1
+627	ClawsofVeeshan20	430	Claws of Veeshan	0	4	3	Kromzek [448] +10 | Claws of Veeshan [430] -20 | Yelinak [436] -5
+628	GuardiansofVeeshan10	467	Guardians of Veeshan	0	2	2	Claws of Veeshan [430] -10 | Guardians of Veeshan [467] -10
+629	Coldain50	406	Coldain	0	4	4	Coldain [406] -50 | Dain Frostreaver IV [405] -12 | Kromrif [419] +25 | Kromzek [448] +5
+630	ClawofVeeshan500	430	Claws of Veeshan	0	3	3	Claws of Veeshan [430] -500 | Kromzek [448] +250 | Yelinak [436] -125
+631	FrogloksGuk25	251	Frogloks of Guk	0	1	1	Frogloks of Guk [251] -25
+632	FrogloksGuk100	251	Frogloks of Guk	0	1	1	Frogloks of Guk [251] -100
+633	UndeadFroglokGuk5	317	Undead Frogloks of Guk	0	2	2	Frogloks of Guk [251] +1 | Undead Frogloks of Guk [317] -5
+634	Velketor_Non-Assist	435	Velketor	0	1	1	Velketor [435] -30
+635	Crystal_Guardian	435	Velketor	0	1	1	Velketor [435] -30
+636	AgentsofMistmoore3	426	Agents of Mistmoore	0	2	2	Agents of Mistmoore [426] -3 | Mayong Mistmoore [285] -3
+637	TrueSpirit	404	Truespirit	0	0	0	∅
+638	ScaledMystics100	445	Scaled Mystics	0	3	2	Scaled Mystics [445] -100 | Legion of Cabilis [441] -25
+639	BroodofKotiz50	443	Brood of Kotiz	0	2	2	Brood of Kotiz [443] -50 | Legion of Cabilis [441] -12
+640	Master_Glox	444	Swift Tails	0	1	0	∅
+641	a_Champion_of_Innoruuk	425	Inhabitants of Hate	0	6	6	Inhabitants of Hate [425] -120 | Servants of Tunare [438] +60 | Clerics of Tunare [226] +60 | Soldiers of Tunare [310] +60 | Faydarks Champions [246] +60 | Protectors of Growth [469] +60
+642	UndeadFroglokGuk100	317	Undead Frogloks of Guk	0	2	2	Undead Frogloks of Guk [317] -100 | Frogloks of Guk [251] +5
+643	InhabitantsofFiriona5	248	Inhabitants of Firiona Vie	0	10	5	Emerald Warriors [326] -3 | Legion of Cabilis [441] +1 | Pirates of Gunthak [313] +1 | Storm Guard [312] -3 | Inhabitants of Firiona Vie [248] -5
+644	Human2	51	Human	0	1	1	Human [51] -2
+645	FrogloksofKunark1	252	Frogloks of Kunark	0	1	1	Frogloks of Kunark [252] -1
+646	GoblinsofCleavingTooth2	257	Goblins of Cleaving Tooth	0	6	4	Goblins of Cleaving Tooth [257] -2 | Goblins of Mountain Death [259] -2 | Legion of Cabilis [441] +1 | Inhabitants of Firiona Vie [248] +1
+647	IndigoBrotherhood15	270	Indigo Brotherhood	0	5	4	Primordial Malice [1522] +30 | Steel Warriors [311] +1 | Indigo Brotherhood [270] -15 | Emerald Warriors [326] +2
+648	TrueSpirit1	404	Truespirit	0	1	1	Truespirit [404] -1
+649	RyGorrClanSnowOrcs2	407	Ry`Gorr Clan Snow Orcs	0	1	1	Ry`Gorr Clan Snow Orcs [407] -2
+650	EmeraldWarriors	326	Emerald Warriors	0	0	0	∅
+651	BroodofDi`Zok50	451	Brood of Di`Zok	0	3	3	Brood of Di`Zok [451] -50 | Sarnak Collective [307] -50 | Goblins of Mountain Death [259] +2
+652	CoalitionUnderground5	336	Coalition of Tradefolk Underground	0	5	5	The Freeport Militia [330] -1 | Corrupt Qeynos Guards [230] -1 | Coalition of Tradefolk Underground [336] -5 | Coalition of Tradefolk [229] -5 | Carson McCabe [329] -1
+653	GeonidCollective5	458	Geonid Collective	0	1	1	Geonid Collective [458] -5
+654	Dismal_Rage5	271	Dismal Rage	0	3	3	Knights of Truth [281] +1 | Opal Darkbriar [296] -1 | Dismal Rage [271] -5
+655	CoalitionUnderground100	336	Coalition of Tradefolk Underground	0	5	5	Coalition of Tradefolk Underground [336] -100 | Coalition of Tradefolk [229] -100 | Carson McCabe [329] -10 | Corrupt Qeynos Guards [230] -5 | The Freeport Militia [330] -15
+656	FreeportMilitia2000	330	The Freeport Militia	0	4	4	Priests of Marr [362] +200 | The Freeport Militia [330] -2000 | Coalition of Tradefolk Underground [336] -300 | Knights of Truth [281] +200
+657	FreeportMilitia400	330	The Freeport Militia	0	12	4	The Freeport Militia [330] -400 | Coalition of Tradefolk Underground [336] -60 | Knights of Truth [281] +40 | Priests of Marr [362] +40
+658	GreaterVindGiants2	1612	Greater Vind Giants	0	6	3	Lesser Vind Giants [1616] -2 | Greater Vind Giants [1612] -2 | Askr the Lost [1609] +1
+659	HordeofXalgoz3	247	Horde of Xalgoz	0	2	2	Horde of Xalgoz [247] -3 | Venril Sathir [318] -1
+660	FreeportMilitia2	330	The Freeport Militia	0	6	4	Priests of Marr [362] +1 | Knights of Truth [281] +1 | The Freeport Militia [330] -2 | Coalition of Tradefolk Underground [336] -1
+661	Servants of Saryrn	1624	Servants of Saryrn	0	2	1	Servants of Saryrn [1624] -1
+662	Battalion of MarrKoS1000	479	Beta KOS	0	1	1	Battalion of Marr [1656] -1000
+663	KoS Plane of Disease	1654	Inhabitants of Disease	0	0	0	∅
+664	Greater Brann Giants1	1611	Greater Brann Giants	0	6	3	Greater Brann Giants [1611] -1 | Lesser Brann Giants [1615] -1 | Askr the Lost [1609] +1
+665	a_lesser_jord_kjal	2	Cleric	0	3	3	Cleric [2] -30 | Magician [13] +10 | Merchants of Halas [328] +10
+666	Greater Vann Giants1	1613	Greater Vann Giants	0	6	3	Askr the Lost [1609] +1 | Greater Vann Giants [1613] -1 | Lesser Vann Giants [1617] -1
+667	a_vind_druid	1612	Greater Vind Giants	0	3	3	Magician [13] +10 | Greater Vind Giants [1612] -30 | Lesser Vind Giants [1616] -30
+668	a_vind_geistlig	1616	Lesser Vind Giants	0	3	3	Magician [13] +10 | Greater Vind Giants [1612] -30 | Lesser Vind Giants [1616] -30
+669	Greater Brann Giants2	1611	Greater Brann Giants	0	6	3	Greater Brann Giants [1611] -2 | Lesser Brann Giants [1615] -2 | Askr the Lost [1609] +1
+670	Rorek_Steelthorn	1614	Lesser Jord Giants	0	3	3	Magician [13] +10 | Greater Jord Giants [1610] -30 | Lesser Jord Giants [1614] -30
+671	PriestsofMarr10	362	Priests of Marr	0	3	3	Priests of Marr [362] -10 | The Freeport Militia [330] +1 | Knights of Truth [281] -1
+672	CoalitionTradefolks20	229	Coalition of Tradefolk	0	4	4	Coalition of Tradefolk [229] -20 | Knights of Truth [281] -20 | Merchants of Qeynos [291] -15 | Coalition of Tradefolk Underground [336] -20
+673	GoblinsofMountainDeath3	259	Goblins of Mountain Death	0	3	2	Brood of Di`Zok [451] +1 | Goblins of Mountain Death [259] -3
+674	KOS_Nightmare	5029	KOS Plane of Nightmare	0	1	0	∅
+675	Trakanon2	315	Trakanon	0	2	2	Legion of Cabilis [441] +1 | Trakanon [315] -2
+676	Trakanon3	315	Trakanon	0	2	2	Legion of Cabilis [441] +1 | Trakanon [315] -3
+677	MinionsofScale1	455	Minions of Scale	0	2	2	Minions of Scale [455] -1 | Ring of Scale [304] -1
+678	FrogloksofKunark3	252	Frogloks of Kunark	0	2	1	Frogloks of Kunark [252] -3
+679	Mystic_Dovan	445	Scaled Mystics	0	0	0	∅
+680	LegionofCabilis150	441	Legion of Cabilis	0	7	5	Cabilis Residents [440] -37 | Scaled Mystics [445] -37 | Crusaders of Greenmist [442] -37 | Swift Tails [444] -37 | Legion of Cabilis [441] -150
+681	LegionofCabilis200	441	Legion of Cabilis	0	19	5	Cabilis Residents [440] -50 | Crusaders of Greenmist [442] -50 | Legion of Cabilis [441] -200 | Scaled Mystics [445] -50 | Swift Tails [444] -50
+682	KaranaBandits2	366	Karana Bandits	0	8	5	Circle of Unseen Hands [223] +1 | Guards of Qeynos [262] +1 | Highpass Guards [332] +1 | Karana Bandits [366] -2 | Karana Residents [345] +1
+683	BurynaiLegion2	253	Burynai Legion	0	1	1	Burynai Legion [253] -2
+684	MerchantsKaladim2	290	Merchants of Kaladim	0	5	5	Miners Guild 628 [322] +1 | Kazon Stormhammer [274] -1 | Miners Guild 249 [293] -1 | Merchants of Kaladim [290] -2 | Storm Guard [312] -1
+685	ScaledMystics900	445	Scaled Mystics	0	2	2	Legion of Cabilis [441] -225 | Scaled Mystics [445] -900
+686	RingofScale500	304	Ring of Scale	0	5	4	League of Antonican Bards [284] +125 | Mayong Mistmoore [285] +75 | Ring of Scale [304] -500 | Venril Sathir [318] +25
+687	VenrilSathir5	318	Venril Sathir	0	1	1	Venril Sathir [318] -5
+688	VenrilSathir200	318	Venril Sathir	0	1	1	Venril Sathir [318] -200
+689	SpirocsOfTimorous5	427	Spirocs of Timorous	0	1	1	Spirocs of Timorous [427] -5
+690	KeepersoftheArts	275	Keepers of the Art	0	0	0	∅
+691	LFay Rangers	326	Emerald Warriors	0	11	4	Emerald Warriors [326] -1 | Indigo Brotherhood [270] +1 | Kelethin Merchants [276] -1 | Merchants of Felwithe [325] -1
+692	LegionofCabilis	441	Legion of Cabilis	0	0	0	∅
+693	AllizeVolew1	217	Allize Volew	0	1	1	Allize Volew [217] -1
+694	AllizeTaeew25	218	Allize Taeew	0	2	2	Allize Taeew [218] -25 | Allize Volew [217] +2
+695	GeonidCollective10	458	Geonid Collective	0	1	1	Geonid Collective [458] -10
+696	CoalitionofTradefolkUnderground50	336	Coalition of Tradefolk Underground	0	5	5	Coalition of Tradefolk Underground [336] -50 | The Freeport Militia [330] -7 | Carson McCabe [329] -5 | Corrupt Qeynos Guards [230] -2 | Coalition of Tradefolk [229] -50
+697	SteelWarriors1	311	Steel Warriors	0	8	5	Steel Warriors [311] -1 | Guards of Qeynos [262] -1 | Corrupt Qeynos Guards [230] +1 | The Freeport Militia [330] +1 | Knights of Truth [281] -1
+698	Deathfist_Orcs2	375	Death Fist Orcs	0	7	5	Ashen Order [361] +1 | Commons Residents [346] +1 | Death Fist Orcs [375] -2 | Guardians of the Vale [263] +1 | Knights of Truth [281] +1
+699	Initiate_Firansad	330	The Freeport Militia	0	4	4	Coalition of Tradefolk Underground [336] -30 | The Freeport Militia [330] -30 | Knights of Truth [281] +10 | Priests of Marr [362] +10
+700	StormReapers10	355	Storm Reapers	0	4	4	Mayor Gubbin [286] -1 | Merchants of Rivervale [292] -1 | Storm Reapers [355] -10 | Unkempt Druids [324] +1
+701	dubiously-unrest-assist	5043	dubiously	0	3	0	∅
+702	CommonsResidents	346	Commons Residents	0	0	0	∅
+703	dubiously	5043	dubiously	1	0	0	∅
+704	Koboldsof FirePit3	282	Kobolds of Fire Pit	0	2	2	Kobolds of Fire Pit [282] -3 | Solusek Mining Co. [323] +1
+705	Dark_Bargainers1	236	Dark Bargainers	0	3	3	Dark Bargainers [236] -1 | Dreadguard Inner [370] -1 | Dreadguard Outer [334] -1
+706	ScaledMystic500	445	Scaled Mystics	0	2	2	Scaled Mystics [445] -500 | Legion of Cabilis [441] -125
+707	BroodofKotiz500	443	Brood of Kotiz	0	2	2	Brood of Kotiz [443] -500 | Legion of Cabilis [441] -125
+708	BroodofKotiz1000	443	Brood of Kotiz	0	2	2	Brood of Kotiz [443] -1000 | Legion of Cabilis [441] -250
+709	DarkOnes10	237	Dark Ones	0	3	3	Dark Ones [237] -10 | Frogloks of Guk [251] +2 | Shadowknights of Night Keep [308] -2
+710	GuardiansofSharVahl5	1513	Guardians of Shar Vahl	0	8	1	Guardians of Shar Vahl [1513] -5
+711	GuardiansofSharVahl20	1513	Guardians of Shar Vahl	0	1	1	Guardians of Shar Vahl [1513] -20
+712	TheDead15	239	The Dead	0	6	6	Eldritch Collective [245] +2 | Keepers of the Art [275] +2 | King Naythox Thex [278] +2 | Primordial Malice [1522] +30 | Queen Cristanos Thex [303] -2 | The Dead [239] -15
+713	KhatiSha5	1532	Khati Sha	0	1	1	Khati Sha [1532] -5
+714	SirensoftheGrotto10	434	Sirens of the Grotto	0	1	1	Sirens of the Grotto [434] -10
+715	Jharin5	1531	Jharin	0	1	1	Jharin [1531] -5
+716	KhalaDun5	1529	Khala Dun	0	1	1	Khala Dun [1529] -5
+717	Taruun5	1530	Taruun	0	1	1	Taruun [1530] -5
+718	DarKhura5	1533	Dar Khura	0	1	1	Dar Khura [1533] -5
+719	ShakDratha2	1501	Shak Dratha	0	2	2	Shak Dratha [1501] -2 | Gor Taku [1500] +1
+720	indifferent-walus-iceclad	5048	indifferent-walus-iceclad	0	0	0	∅
+721	ShakDratha100	1501	Shak Dratha	0	2	2	Gor Taku [1500] +10 | Shak Dratha [1501] -100
+722	GorTaku2	1500	Gor Taku	0	2	2	Shak Dratha [1501] +1 | Gor Taku [1500] -2
+723	GrimlingoftheForest	1516	Grimlings of the Forest	0	3	0	∅
+724	PickclawGoblins50	365	Pickclaw Goblins	0	3	3	Pickclaw Goblins [365] -50 | Guardians of the Vale [263] +5 | King Xorbb [475] +5
+725	GorTaku3	1500	Gor Taku	0	2	2	Shak Dratha [1501] +1 | Gor Taku [1500] -3
+726	UnrestInhabitant	386	Unrest Inhabitants	0	1	0	∅
+727	SolusekMiningCo3-non-assist	323	Solusek Mining Co.	0	5	5	Merchants of Ak`Anon [288] -1 | Solusek Mining Co. [323] -3 | Gem Choppers [255] -1 | Miners Guild 628 [322] -1 | King Ak`Anon [333] -1
+728	Brother_Trintle	5028	Indifferent	0	1	0	∅
+729	OggokCitizen	143	Oggok Citizen	0	0	0	∅
+730	threateningly	5044	Threateningly	0	0	0	∅
+731	DeepMuses10	240	Deepmuses	0	4	4	Deepmuses [240] -10 | Gem Choppers [255] -1 | King Ak`Anon [333] -1 | Merchants of Ak`Anon [288] -1
+732	dubiously-assist	5043	dubiously	0	0	0	∅
+733	NeriakGhoul1	371	Ghouls of Neriak	0	1	1	Ghouls of Neriak [371] -1
+734	A_Krag_Elder	412	Krag	0	2	2	Krag [412] -1 | Storm Guard [312] +1
+735	EbonMask825	244	Ebon Mask	0	5	5	Ebon Mask [244] -825 | Wolves of the North [320] +206 | Carson McCabe [329] +206 | Guardians of the Vale [263] +82 | Guards of Qeynos [262] +41
+736	StoneHiveBixies1	378	Stone Hive Bixies	0	3	2	Guardians of the Vale [263] +1 | Stone Hive Bixies [378] -1
+737	SteelWarriors	311	Steel Warriors	0	0	0	∅
+738	CommonsResidents25	346	Commons Residents	0	4	4	Commons Residents [346] -25 | The Freeport Militia [330] -6 | Knights of Truth [281] -6 | Priests of Marr [362] -3
+739	MerchantsQeynos	291	Merchants of Qeynos	0	0	0	∅
+740	DeepwaterKnight15	242	Deepwater Knights	0	3	3	Heretics [265] +2 | Deepwater Knights [242] -15 | High Council of Erudin [266] -2
+741	KosXorbb9	475	King Xorbb	0	3	3	Clan Runnyeye [225] +1 | King Xorbb [475] -9 | Pickclaw Goblins [365] +1
+742	Corrupt_Qeynos_Guard 1	230	Corrupt Qeynos Guards	0	5	5	Circle of Unseen Hands [223] -1 | Bloodsabers [221] -1 | Kane Bayle [273] -1 | Corrupt Qeynos Guards [230] -1 | Guards of Qeynos [262] +1
+743	TheForsaken1	446	The Forsaken	0	4	4	The Forsaken [446] -1 | Legion of Cabilis [441] +1 | Brood of Kotiz [443] +1 | Cabilisian Exiles [20004] -1
+744	PriestsofLife20	341	Priests of Life	0	6	5	Antonius Bayle [219] -3 | Bloodsabers [221] +5 | Knights of Thunder [280] -6 | Guards of Qeynos [262] -10 | Priests of Life [341] -20
+745	Scouts_of_Tunare10	316	Scouts of Tunare	0	1	1	Scouts of Tunare [316] -10
+746	EldritchCollective20	245	Eldritch Collective	0	5	5	Dark Reflection [238] +3 | Eldritch Collective [245] -20 | Gem Choppers [255] -3 | King Ak`Anon [333] -3 | The Dead [239] +1
+747	Fungusman1	78	FungusMan	0	1	1	FungusMan [78] -1
+748	GeonidCollective20	458	Geonid Collective	0	1	1	Geonid Collective [458] -20
+749	StormGuard300	312	Storm Guard	0	6	5	Merchants of Kaladim [290] -75 | Kazon Stormhammer [274] -45 | Miners Guild 249 [293] -45 | Storm Guard [312] -300 | Craknek Warriors [232] +75
+750	GeonidCollective30	458	Geonid Collective	0	1	1	Geonid Collective [458] -30
+751	Holgresh20	457	Holgresh	0	1	1	Holgresh [457] -20
+752	MerchantsKaladim	290	Merchants of Kaladim	0	0	0	∅
+753	Tumpy_Irontoe	5025	Kaladim Merchants	0	0	0	∅
+754	KazonStormhammer50	274	Kazon Stormhammer	0	5	5	Clurg [228] +50 | Kazon Stormhammer [274] -50 | Mayong Mistmoore [285] +12 | Ring of Scale [304] +25 | Storm Guard [312] -50
+755	ClericsUnderfoot20	227	Clerics of Underfoot	0	4	3	Clerics of Underfoot [227] -20 | Kazon Stormhammer [274] -20 | Miners Guild 249 [293] -15
+756	kerraisle3	382	Kerra Isle	0	1	1	Kerra Isle [382] -3
+757	Brownie	65	Brownie	0	3	1	Brownie [65] -2
+758	DreadguardInner15	370	Dreadguard Inner	0	4	4	Dreadguard Inner [370] -15 | Dark Bargainers [236] -2 | Indigo Brotherhood [270] -2 | Primordial Malice [1522] +22
+759	DreadguardOuter15	334	Dreadguard Outer	0	13	5	Emerald Warriors [326] +1 | Indigo Brotherhood [270] -1 | Dark Bargainers [236] -2 | Dreadguard Inner [370] -3 | Dreadguard Outer [334] -15
+760	brokenskullclanKoS	5017	KOS	0	3	3	Da Bashers [235] +1 | Broken Skull Clan [222] -5 | Shadowknights of Night Keep [308] +1
+761	TheKromdul2	250	The Kromdul	0	1	1	The Kromdul [250] -2
+762	EbonMask15	244	Ebon Mask	0	5	5	Carson McCabe [329] +3 | Guardians of the Vale [263] +1 | Ebon Mask [244] -15 | Wolves of the North [320] +3 | Guards of Qeynos [262] +1
+763	DarkBargainers5	236	Dark Bargainers	0	3	3	Dark Bargainers [236] -5 | Dreadguard Inner [370] -1 | Dreadguard Outer [334] -1
+764	TheKromdul25	250	The Kromdul	0	1	1	The Kromdul [250] -25
+765	SoldiersofTunare20	310	Soldiers of Tunare	0	3	3	Soldiers of Tunare [310] -20 | Faydarks Champions [246] -3 | King Tearis Thex [279] -3
+766	Wolves of the North2	320	Wolves of the North	0	9	4	Merchants of Halas [328] -1 | Shamen of Justice [327] -1 | Steel Warriors [311] -1 | Wolves of the North [320] -2
+767	A_Treant	343	QRG Protected Animals	0	6	5	Guards of Qeynos [262] -30 | Jaggedpine Treefolk [272] -30 | Protectors of Pine [302] -30 | QRG Protected Animals [343] -30 | Unkempt Druids [324] +10
+768	MerchantsofHighpass	331	Merchants of Highpass	0	0	0	∅
+769	Renux_Herkanor	223	Circle of Unseen Hands	0	2	2	Guards of Qeynos [262] +10 | Merchants of Qeynos [291] +10
+770	Corrupt	230	Corrupt Qeynos Guards	0	5	5	Corrupt Qeynos Guards [230] -5 | Guards of Qeynos [262] +1 | Kane Bayle [273] -1 | Circle of Unseen Hands [223] -1 | Bloodsabers [221] -1
+771	SplitPawClan20	321	Split Paw Clan	0	4	4	Split Paw Clan [321] -20 | Sabertooths of Blackburrow [306] -3 | Guards of Qeynos [262] +3 | Karana Residents [345] +3
+772	riptide200	398	Riptide Goblins	0	4	4	Riptide Goblins [398] -200 | Storm Guard [312] +10 | Gem Choppers [255] +10 | Emerald Warriors [326] +10
+773	Deeppockets25	241	Deeppockets	0	5	5	Coalition of Tradefolk Underground [336] -1 | Deeppockets [241] -25 | Carson McCabe [329] -1 | Merchants of Rivervale [292] +1 | Circle of Unseen Hands [223] -1
+774	DervishCutthroats2	368	Dervish Cutthroats	0	1	1	Dervish Cutthroats [368] -2
+775	Indifferent-AncientCyc	5028	Indifferent	0	1	0	∅
+776	ClanGrikbar2	1604	Clan Grikbar	0	2	2	Clan Grikbar [1604] -2 | Gem Choppers [255] +1
+777	MerchantsErudin	289	Merchants of Erudin	0	0	0	∅
+778	Heretics_Guards10	265	Heretics	0	12	5	Crimson Hands [233] +10 | Heretics [265] -10 | Craftkeepers [231] +10 | Gate Callers [254] +10 | Deepwater Knights [242] +10
+779	PickclawGoblins5	365	Pickclaw Goblins	0	3	3	Guardians of the Vale [263] +1 | King Xorbb [475] +1 | Pickclaw Goblins [365] -5
+780	FrogloksofKunark2	252	Frogloks of Kunark	0	1	1	Frogloks of Kunark [252] -2
+781	PriestofMarr20	362	Priests of Marr	0	4	3	The Freeport Militia [330] +3 | Knights of Truth [281] -3 | Priests of Marr [362] -20
+782	MayongMistmoore300	285	Mayong Mistmoore	0	5	5	Ring of Scale [304] +15 | Mayong Mistmoore [285] -300 | King Tearis Thex [279] +75 | Agents of Mistmoore [426] -300 | League of Antonican Bards [284] +75
+783	TempleofSolRo	415	Temple of Solusek Ro	0	0	0	∅
+784	MucktailGnolls2	373	Mucktail Gnolls	0	10	4	Highpass Guards [332] +1 | Karana Bandits [366] +1 | Karana Residents [345] +1 | Mucktail Gnolls [373] -2
+785	TunareanCourt30	449	Tunarean Court	0	1	1	Tunarean Court [449] -30
+786	DefectiveClockwork5	385	Defective Clockwork	0	1	1	Defective Clockwork [385] -5
+787	A_Gaduladian_Widemouth	344	Beta Neutral	0	0	0	∅
+788	Kobold	98	Kobold	0	0	0	∅
+789	SoNH-Ind-kos	5023	Noobie Monsters KOS to Guards	0	1	0	∅
+790	indifferent-FroglokKunark	5045	indifferent-FroglokKunark	0	0	0	∅
+791	Knight_of_Truth	281	Knights of Truth	0	6	5	Dismal Rage [271] +10 | The Freeport Militia [330] +10 | Knights of Truth [281] -30 | Priests of Marr [362] -30 | Steel Warriors [311] -30
+792	HordeofXalgoz	247	Horde of Xalgoz	0	0	0	∅
+793	GoblinsofCleavingTooth1	257	Goblins of Cleaving Tooth	0	6	4	Goblins of Cleaving Tooth [257] -1 | Goblins of Mountain Death [259] -1 | Legion of Cabilis [441] +1 | Inhabitants of Firiona Vie [248] +1
+794	PiratesofthePine5	1601	Pirates of the Pine	0	2	2	Pirates of the Pine [1601] -5 | Residents of Jaggedpine [1597] +2
+795	CabilisResidents100	440	Cabilis Residents	0	2	2	Cabilis Residents [440] -100 | Legion of Cabilis [441] -25
+796	HordeofXalgoz2	247	Horde of Xalgoz	0	2	2	Horde of Xalgoz [247] -2 | Venril Sathir [318] -1
+797	ThrallOfKly3	450	Thrall of Kly	0	2	1	Thrall of Kly [450] -3
+798	TheKromdek3	295	The Kromdek	0	1	1	The Kromdek [295] -3
+799	CabilisResidents3	440	Cabilis Residents	0	2	2	Cabilis Residents [440] -3 | Legion of Cabilis [441] -1
+800	ScaledMystic2	445	Scaled Mystics	0	3	2	Legion of Cabilis [441] -1 | Scaled Mystics [445] -2
+801	PriestsofInnoruuk100	340	Priests of Innoruuk	0	6	6	Clerics of Tunare [226] +25 | King Naythox Thex [278] -15 | Priests of Innoruuk [340] -100 | Priests of Life [341] +15 | Priests of Marr [362] +35 | Primordial Malice [1522] +400
+802	Dragoon_Szorn	278	King Naythox Thex	0	5	5	Indigo Brotherhood [270] -75 | King Naythox Thex [278] -100 | King Tearis Thex [279] +100 | Queen Cristanos Thex [303] +100 | The Dead [239] +75
+803	QRG300	343	QRG Protected Animals	0	4	4	Jaggedpine Treefolk [272] -60 | Karana Bandits [366] +45 | Protectors of Pine [302] -60 | QRG Protected Animals [343] -300
+804	ThrallOfKly2	450	Thrall of Kly	0	2	1	Thrall of Kly [450] -2
+805	GoblinsofCleavingTooth3	257	Goblins of Cleaving Tooth	0	5	4	Inhabitants of Firiona Vie [248] +1 | Legion of Cabilis [441] +1 | Goblins of Mountain Death [259] -3 | Goblins of Cleaving Tooth [257] -3
+806	GoblinsofMountainDeath	259	Goblins of Mountain Death	0	0	0	∅
+807	CabilisResidents	440	Cabilis Residents	0	0	0	∅
+808	CrusaderofGreenmist	442	Crusaders of Greenmist	0	0	0	∅
+809	ScaledMystics	445	Scaled Mystics	0	0	0	∅
+810	ThrallOfKly10	450	Thrall of Kly	0	1	1	Thrall of Kly [450] -10
+811	ShralokOrcs3	364	Shralok Orcs	0	4	3	Kithicor Residents [269] +1 | Shralok Orcs [364] -3 | Highpass Guards [332] +1
+812	ThrallOfKly5	450	Thrall of Kly	0	2	1	Thrall of Kly [450] -5
+813	MinionofUnderfoot1	428	Minions of Underfoot	0	1	1	Minions of Underfoot [428] -10
+814	Gelistial1000	456	Gelistial	0	2	2	Gelistial [456] -1000 | Lithiniath [459] +100
+815	PiratesofIceclad250	447	Pirates of Iceclad	0	1	1	Pirates of Iceclad [447] -250
+816	coerced_smith	5046	coerced_smith	0	0	0	∅
+817	InhabitantsofFirionaVie10	248	Inhabitants of Firiona Vie	0	10	5	Legion of Cabilis [441] +1 | Pirates of Gunthak [313] +1 | Inhabitants of Firiona Vie [248] -10 | Emerald Warriors [326] -7 | Storm Guard [312] -7
+818	InhabitantsofFirionaVie200	248	Inhabitants of Firiona Vie	0	5	5	Pirates of Gunthak [313] +10 | Inhabitants of Firiona Vie [248] -200 | Emerald Warriors [326] -150 | Storm Guard [312] -150 | Legion of Cabilis [441] +10
+819	PiratesofIceclad5	447	Pirates of Iceclad	0	1	1	Pirates of Iceclad [447] -5
+820	SnowfangGnolls50	439	Snowfang Gnolls	0	2	2	Snowfang Gnolls [439] -50 | Ulthork [431] +5
+821	CitizensofFroststone30	460	Citizens of Froststone	0	1	1	Citizens of Froststone [460] -30
+822	RyGorrClanSnowOrcs20	407	Ry`Gorr Clan Snow Orcs	0	3	2	Ry`Gorr Clan Snow Orcs [407] -20 | Citizens of Froststone [460] +2
+823	TunareanCourt10	449	Tunarean Court	0	1	1	Tunarean Court [449] -10
+824	ClawsofVeeshan30	430	Claws of Veeshan	0	4	3	Yelinak [436] -7 | Claws of Veeshan [430] -30 | Kromzek [448] +15
+825	InhabitantsofFirionaVie50	248	Inhabitants of Firiona Vie	0	5	5	Storm Guard [312] -37 | Legion of Cabilis [441] +2 | Pirates of Gunthak [313] +2 | Inhabitants of Firiona Vie [248] -50 | Emerald Warriors [326] -37
+826	KromzekKOS20	5049	KOS_Kael	0	4	4	Claws of Veeshan [430] +10 | King Tormax [429] -5 | Kromrif [419] -5 | Kromzek [448] -20
+827	Ulthork5	431	Ulthork	0	3	3	Othmir [432] +1 | Snowfang Gnolls [439] +1 | Ulthork [431] -5
+828	Othmir30	432	Othmir	0	2	2	Othmir [432] -30 | Ulthork [431] +3
+829	BroodofDi`Zok10	451	Brood of Di`Zok	0	3	3	Brood of Di`Zok [451] -10 | Goblins of Mountain Death [259] +1 | Sarnak Collective [307] -10
+830	ClanKolbok1	471	Clan Kolbok	0	3	3	Clan Kolbok [471] -1 | Heretics [265] +1 | High Guard of Erudin [267] +1
+831	TheDead5	239	The Dead	0	6	6	Primordial Malice [1522] +1 | Eldritch Collective [245] +1 | Keepers of the Art [275] +1 | King Naythox Thex [278] +1 | Queen Cristanos Thex [303] -1 | The Dead [239] -5
+832	KOS-ScaledWolfStalker	5017	KOS	0	1	0	∅
+833	AntoniusBayle25	219	Antonius Bayle	0	5	5	Antonius Bayle [219] -25 | Guards of Qeynos [262] -25 | Kane Bayle [273] +25 | Merchants of Qeynos [291] -25 | Ring of Scale [304] +12
+834	SarnakCollective2	307	Sarnak Collective	0	4	3	Brood of Di`Zok [451] -2 | Goblins of Mountain Death [259] +1 | Sarnak Collective [307] -2
+835	Blyle_Bundin	144	Kaladim Citizens	0	1	1	Kaladim Citizens [144] -10
+836	VenrilSathir125	318	Venril Sathir	0	8	1	Venril Sathir [318] -125
+837	TradersoftheHaven	1508	Traders of the Haven	0	0	0	∅
+838	VenrilSathir150	318	Venril Sathir	0	1	1	Venril Sathir [318] -150
+839	BroodofSsraeshza3	1535	Brood of Ssraeshza	0	3	3	Brood of Ssraeshza [1535] -3 | Disciples of Rhag`Zadune [1562] -1 | Emperor Ssraeshza [1536] -3
+840	DisciplesofRhag'Zadune3	1562	Disciples of Rhag`Zadune	0	3	3	Brood of Ssraeshza [1535] -1 | Disciples of Rhag`Zadune [1562] -3 | Emperor Ssraeshza [1536] -3
+841	GorTaku1	1500	Gor Taku	0	2	2	Gor Taku [1500] -1 | Shak Dratha [1501] +1
+842	CoterieoftheEternalNight5	1506	Coterie of the Eternal Night	0	4	4	Coterie of the Eternal Night [1506] -5 | Nathyn Illuminious [1505] +1 | Valdanov Zevfeer [1507] -1 | Validus Custodus [1503] +1
+843	TheSambataTribe1	1563	The Sambata Tribe	0	1	1	The Sambata Tribe [1563] -1
+844	Deeppockets10	241	Deeppockets	0	5	5	Carson McCabe [329] -1 | Circle of Unseen Hands [223] -1 | Coalition of Tradefolk Underground [336] -1 | Deeppockets [241] -10 | Merchants of Rivervale [292] +1
+845	ShakDratha3	1501	Shak Dratha	0	2	2	Gor Taku [1500] +1 | Shak Dratha [1501] -3
+846	VenrilSathir50	318	Venril Sathir	0	1	1	Venril Sathir [318] -50
+847	JaggedpineTreefolk2	272	Jaggedpine Treefolk	0	5	5	Guards of Qeynos [262] -1 | Jaggedpine Treefolk [272] -2 | Protectors of Pine [302] -1 | QRG Protected Animals [343] -1 | Unkempt Druids [324] +1
+848	KeeperoftheArt10	275	Keepers of the Art	0	4	4	Faydarks Champions [246] -1 | Keepers of the Art [275] -10 | King Tearis Thex [279] -2 | The Dead [239] +2
+849	SnowfangGnolls100	439	Snowfang Gnolls	0	3	2	Snowfang Gnolls [439] -100 | Ulthork [431] +10
+850	Zabaltin_Draux	1483	Seru	0	7	7	Eye of Seru [1485] -30 | Hand of Seru [1484] +10 | Haven Smugglers [1542] +10 | Heart of Seru [1486] +10 | Magus Conlegium [1504] +10 | Seru [1483] -30 | Validus Custodus [1503] +10
+851	KosXorbb2	5017	KOS	0	3	3	Clan Runnyeye [225] +1 | King Xorbb [475] -2 | Pickclaw Goblins [365] +1
+852	DarkReflection	238	Dark Reflection	0	0	0	∅
+853	ServantsofTunare1000	438	Servants of Tunare	0	8	8	Faydarks Champions [246] -1200 | Servants of Tunare [438] -1000 | Clerics of Tunare [226] -1200 | Soldiers of Tunare [310] -1200 | The Dead [239] +600 | The Spurned [363] +600 | Dreadguard Inner [370] +600 | Inhabitants of Hate [425] +500
+854	VenrilSathir	318	Venril Sathir	0	0	0	∅
+855	Disciple_of_Rodcet	219	Antonius Bayle	0	0	0	∅
+856	BefallenInhabitants2	387	Befallen Inhabitants	0	1	1	Befallen Inhabitants [387] -2
+857	DarkpawsofJaggedpine1	1599	Darkpaws of Jaggedpine	0	4	4	Darkpaws of Jaggedpine [1599] -1 | Jaggedpine Treefolk [272] +1 | Protectors of Pine [302] +1 | Residents of Jaggedpine [1597] +1
+858	VenrilSathir100	318	Venril Sathir	0	1	1	Venril Sathir [318] -100
+859	TreantsofJaggedpine50	1620	Treants of Jaggedpine	0	2	2	Residents of Jaggedpine [1597] -25 | Treants of Jaggedpine [1620] -50
+860	VenrilSathir500	318	Venril Sathir	0	1	1	Venril Sathir [318] -500
+861	EbonMask10	244	Ebon Mask	0	5	5	Carson McCabe [329] +2 | Ebon Mask [244] -10 | Guardians of the Vale [263] +1 | Guards of Qeynos [262] +1 | Wolves of the North [320] +2
+862	EbonMask2	244	Ebon Mask	0	5	5	Carson McCabe [329] +1 | Guardians of the Vale [263] +1 | Guards of Qeynos [262] +1 | Wolves of the North [320] +1 | Ebon Mask [244] -2
+863	ArboreansFaydark3	1622	Arboreans of the Faydark	0	6	5	Arboreans of the Faydark [1622] -3 | Emerald Warriors [326] +1 | Faydarks Champions [246] +1 | Scouts of Tunare [316] +1 | Soldiers of Tunare [310] +1
+864	PriestsofMarr5	362	Priests of Marr	0	3	3	The Freeport Militia [330] +1 | Knights of Truth [281] -1 | Priests of Marr [362] -5
+865	VenrilSathir1	318	Venril Sathir	0	1	1	Venril Sathir [318] -1
+866	DeepshadeCollective3	1568	Deepshade Collective	0	1	1	Deepshade Collective [1568] -3
+867	DeepwaterKnight5	242	Deepwater Knights	0	3	3	Deepwater Knights [242] -5 | Heretics [265] +1 | High Council of Erudin [266] -1
+868	Venril-KoS	5047	Venril-KoS	0	3	0	∅
+869	QeynosCitizen50	121	Qeynos Citizens	0	1	1	Qeynos Citizens [121] -50
+870	DrusellaSathir	454	Drusella Sathir	0	0	0	∅
+871	Trakanon100	315	Trakanon	0	2	2	Legion of Cabilis [441] +5 | Trakanon [315] -100
+872	GreaterVindGiants5	1612	Greater Vind Giants	0	3	3	Greater Vind Giants [1612] -5 | Lesser Vind Giants [1616] -5 | Askr the Lost [1609] +1
+873	A_Mangled_Traveller	315	Trakanon	0	2	2	Magician [13] -30 | Trakanon [315] -30
+874	UnkemptDruid5	324	Unkempt Druids	0	4	4	Guards of Qeynos [262] +1 | Jaggedpine Treefolk [272] +3 | QRG Protected Animals [343] -2 | Unkempt Druids [324] -5
+875	Trakanon7	315	Trakanon	0	2	2	Trakanon [315] -7 | Legion of Cabilis [441] +1
+876	ThoughtLeeches50	1528	Thought Leeches	0	8	8	Citizens of Seru [1499] +5 | Eye of Seru [1485] +5 | Hand of Seru [1484] +5 | Heart of Seru [1486] +5 | Seru [1483] +5 | Shoulders of Seru [1487] +5 | The Recuso [1488] -5 | Thought Leeches [1528] -50
+877	BurynaiLegion3	253	Burynai Legion	0	1	1	Burynai Legion [253] -3
+878	Dawnhoppers1	1564	Dawnhoppers	0	2	2	Dawnhoppers [1564] -1 | The Sambata Tribe [1563] +1
+879	GoblinsofMountainDeath1	259	Goblins of Mountain Death	0	3	2	Brood of Di`Zok [451] +1 | Goblins of Mountain Death [259] -1
+880	BurynaiLegion	253	Burynai Legion	0	0	0	∅
+881	Kobold3	98	Kobold	0	1	1	Kobold [98] -3
+882	HavenSmugglers	1542	Haven Smugglers	0	0	0	∅
+883	FaydarkChampions	246	Faydarks Champions	0	0	0	∅
+884	SarnakCollective4	307	Sarnak Collective	0	3	3	Sarnak Collective [307] -4 | Legion of Cabilis [441] +1 | Brood of Di`Zok [451] -4
+885	Circle100	223	Circle of Unseen Hands	0	5	5	Circle of Unseen Hands [223] -100 | Corrupt Qeynos Guards [230] -15 | Guards of Qeynos [262] +15 | Kane Bayle [273] -10 | Merchants of Qeynos [291] +15
+886	Knights_of_Thunder5	280	Knights of Thunder	0	5	4	Bloodsabers [221] +5 | Guards of Qeynos [262] -3 | Knights of Thunder [280] -5 | Priests of Life [341] -3
+887	TheKromdul4	250	The Kromdul	0	1	1	The Kromdul [250] -4
+888	DeepMuses2	240	Deepmuses	0	4	4	Dark Reflection [238] +1 | Deepmuses [240] -2 | Gem Choppers [255] -1 | Merchants of Ak`Anon [288] -1
+889	Winex_Kloktik	333	King Ak`Anon	0	5	5	Dark Reflection [238] +10 | Eldritch Collective [245] -30 | Gem Choppers [255] -30 | King Ak`Anon [333] -30 | The Dead [239] +10
+890	Greater Jord Giants1	1610	Greater Jord Giants	0	6	3	Askr the Lost [1609] +1 | Greater Jord Giants [1610] -1 | Lesser Jord Giants [1614] -1
+891	HighCouncilofErudin25	266	High Council of Erudin	0	5	5	Heretics [265] +25 | High Council of Erudin [266] -25 | High Guard of Erudin [267] -25 | Kerra Isle [382] +12 | Ring of Scale [304] +12
+892	an_accused_traitor	5017	KOS	0	1	0	∅
+893	BroodofDi'Zok2	451	Brood of Di`Zok	0	3	3	Brood of Di`Zok [451] -2 | Sarnak Collective [307] -2 | Goblins of Mountain Death [259] +1
+894	VenrilSathir3	318	Venril Sathir	0	1	1	Venril Sathir [318] -3
+895	MinionsofScale2	455	Minions of Scale	0	2	2	Minions of Scale [455] -2 | Ring of Scale [304] -3
+896	bloodsaber915	221	Bloodsabers	0	6	5	Bloodsabers [221] -915 | Priests of Life [341] +300 | Guards of Qeynos [262] +200 | Opal Darkbriar [296] -91 | Corrupt Qeynos Guards [230] -45
+897	MinionsofScale	455	Minions of Scale	0	1	0	∅
+898	CrittersofJaggedpine1	1602	Critters of Jaggedpine	0	2	2	Critters of Jaggedpine [1602] -1 | Residents of Jaggedpine [1597] -1
+899	Nortlav_the_Scalekeeper	5028	Indifferent	0	1	0	∅
+900	FrogloksofKunark	252	Frogloks of Kunark	0	0	0	∅
+901	SarnakCollective30	307	Sarnak Collective	0	3	3	Sarnak Collective [307] -30 | Legion of Cabilis [441] +1 | Brood of Di`Zok [451] -30
+902	MasterYael	5017	KOS	0	1	0	∅
+903	ClanKolbok5	471	Clan Kolbok	0	3	3	Clan Kolbok [471] -5 | High Guard of Erudin [267] +1 | Heretics [265] +1
+904	ClanKolbok3	471	Clan Kolbok	0	3	3	High Guard of Erudin [267] +1 | Heretics [265] +1 | Clan Kolbok [471] -3
+905	ClanKolbok10	471	Clan Kolbok	0	3	3	High Guard of Erudin [267] +1 | Heretics [265] +1 | Clan Kolbok [471] -10
+906	kerraisle	382	Kerra Isle	0	0	0	∅
+907	SabertoothofBlackburrow10	306	Sabertooths of Blackburrow	0	6	5	Guards of Qeynos [262] +1 | Jaggedpine Treefolk [272] +1 | Merchants of Qeynos [291] +1 | Sabertooths of Blackburrow [306] -10 | Silent Fist Clan [309] +1
+908	KingXorbb50	475	King Xorbb	0	3	3	Clan Runnyeye [225] +5 | King Xorbb [475] -50 | Pickclaw Goblins [365] +5
+909	ClanKolbok50	471	Clan Kolbok	0	3	3	Heretics [265] +5 | Clan Kolbok [471] -50 | High Guard of Erudin [267] +5
+910	ClanKolbok20	471	Clan Kolbok	0	3	3	Heretics [265] +2 | High Guard of Erudin [267] +2 | Clan Kolbok [471] -20
+911	ClanKolbok30	471	Clan Kolbok	0	3	3	Clan Kolbok [471] -30 | High Guard of Erudin [267] +3 | Heretics [265] +3
+912	ServantsofTunare500	438	Servants of Tunare	0	8	8	Servants of Tunare [438] -500 | Clerics of Tunare [226] -1000 | Soldiers of Tunare [310] -1000 | Faydarks Champions [246] -1000 | The Dead [239] +500 | The Spurned [363] +500 | Dreadguard Inner [370] +500 | Inhabitants of Hate [425] +250
+913	ServantsofTunare50	438	Servants of Tunare	0	8	8	Soldiers of Tunare [310] -100 | Faydarks Champions [246] -100 | Servants of Tunare [438] -50 | Clerics of Tunare [226] -100 | The Dead [239] +25 | The Spurned [363] +25 | Dreadguard Inner [370] +25 | Inhabitants of Hate [425] +15
+914	Indifferent_Assist	5028	Indifferent	0	1	0	∅
+915	an_arborean_sprout	1622	Arboreans of the Faydark	0	1	0	∅
+916	LeagueofAntonicanBard15	284	League of Antonican Bards	0	5	5	League of Antonican Bards [284] -15 | Knights of Truth [281] -2 | Guards of Qeynos [262] -2 | Ring of Scale [304] +1 | Mayong Mistmoore [285] +1
+917	Edvard_Tommels	5028	Indifferent	0	1	1	Qeynos Citizens [121] -10
+918	Othmir1000	432	Othmir	0	2	2	Othmir [432] -1000 | Ulthork [431] +100
+919	Guard_Simkin	230	Corrupt Qeynos Guards	0	2	0	∅
+920	Guard_Monroe	219	Antonius Bayle	0	6	0	∅
+921	CarsonMcCabe	329	Carson McCabe	0	0	0	∅
+922	an_orc_berserker	364	Shralok Orcs	0	0	0	∅
+923	Freeport_Guards	281	Knights of Truth	0	8	4	Coalition of Tradefolk Underground [336] +10 | The Freeport Militia [330] +10 | Knights of Truth [281] -30 | Priests of Marr [362] -30
+924	a_teir`dal_assassin	244	Ebon Mask	0	5	5	Carson McCabe [329] +10 | Ebon Mask [244] -30 | Guardians of the Vale [263] +10 | Guards of Qeynos [262] +10 | Wolves of the North [320] +10
+925	StormReaper	355	Storm Reapers	0	7	0	∅
+926	Translocator_Ionie	344	Beta Neutral	0	1	1	Beta Neutral [344] -30
+927	DeathfistOrcs	375	Death Fist Orcs	0	0	0	∅
+928	DeepwaterKnights30	242	Deepwater Knights	0	3	3	Deepwater Knights [242] -30 | Heretics [265] +4 | High Council of Erudin [266] -4
+929	a_fungus_man_tracker	78	FungusMan	0	0	0	∅
+930	DaBashers200	235	Da Bashers	0	16	2	Broken Skull Clan [222] +30 | Da Bashers [235] -200
+931	Watchman_Grep	288	Merchants of Ak`Anon	0	6	0	∅
+932	a_wraithish_ancille	426	Agents of Mistmoore	0	0	0	∅
+933	KeeperoftheArt15	275	Keepers of the Art	0	4	4	Faydarks Champions [246] -2 | Keepers of the Art [275] -15 | King Tearis Thex [279] -3 | The Dead [239] +3
+934	Crushbone	234	Crushbone Orcs	0	0	0	∅
+935	aqua_goblin_marauder	398	Riptide Goblins	0	0	0	∅
+936	Guard_Burr	274	Kazon Stormhammer	0	0	0	∅
+937	SarnakCollective3	307	Sarnak Collective	0	3	3	Brood of Di`Zok [451] -3 | Legion of Cabilis [441] +1 | Sarnak Collective [307] -3
+938	Syrik_Iceblood	5016	Syrik Iceblood	0	1	1	Syrik Iceblood [5016] -30
+939	Gloomingdeep_Animals	5023	Noobie Monsters KOS to Guards	0	2	1	King Xorbb [475] +10
+940	DrusellaSathir20	454	Drusella Sathir	0	4	3	Drusella Sathir [454] -20 | Venril Sathir [318] -40 | Mayong Mistmoore [285] +1
+941	Gloomingdeep_Guards	475	King Xorbb	0	6	2	King Xorbb [475] -30 | Beta Good [476] -30
+942	Gloomingdeep_Neutral	476	Beta Good	0	1	1	Beta Good [476] -30
+943	Gloomingdeep_Mobs	424	Inhabitants of Sky	0	1	1	Inhabitants of Sky [424] -30
+944	Freeport_Militia50	330	The Freeport Militia	0	19	4	Priests of Marr [362] +5 | Coalition of Tradefolk Underground [336] -7 | Knights of Truth [281] +5 | The Freeport Militia [330] -50
+945	Qeynos_Guards	262	Guards of Qeynos	0	10	5	Antonius Bayle [219] -30 | Circle of Unseen Hands [223] +10 | Corrupt Qeynos Guards [230] +10 | Guards of Qeynos [262] -30 | Merchants of Qeynos [291] -30
+946	Guard_Imkar	262	Guards of Qeynos	0	2	0	∅
+947	RD: Kael Giants on Kromrif	419	Kromrif	0	5	4	Claws of Veeshan [430] +3 | Coldain [406] +5 | Kromrif [419] -10 | Kromzek [448] -8
+948	DrusellaSathir15	454	Drusella Sathir	0	4	3	Drusella Sathir [454] -15 | Mayong Mistmoore [285] +1 | Venril Sathir [318] -30
+949	splitpaw1	321	Split Paw Clan	0	4	4	Guards of Qeynos [262] +1 | Residents of Karanas [5014] +1 | Split Paw Clan [321] -1 | Sabertooths of Blackburrow [306] -1
+950	Lithiniath20	459	Lithiniath	0	2	2	Gelistial [456] +2 | Lithiniath [459] -20
+951	BroodofDi'Zok	451	Brood of Di`Zok	0	0	0	∅
+952	#Phinigel_Autropos	299	Phinigel Autropos	0	1	1	Phinigel Autropos [299] -50
+953	TradersoftheHaven75	1508	Traders of the Haven	0	4	4	Traders of the Haven [1508] -75 | House of Fordel [1510] -7 | House of Midst [1511] -7 | House of Stout [1512] -7
+954	GuardiansofSharVahl100	1513	Guardians of Shar Vahl	0	1	1	Guardians of Shar Vahl [1513] -100
+955	LakeReconditeBandits10	1559	Lake Recondite Bandits	0	3	3	Haven Defenders [1509] +1 | Haven Smugglers [1542] -1 | Lake Recondite Bandits [1559] -10
+956	#Lord_Inquisitor_Seru	1483	Seru	0	9	9	Concilium Universus [1561] +75 | Eye of Seru [1485] -100 | Hand of Seru [1484] -100 | Heart of Seru [1486] -100 | Katta Castellum Citizens [1502] +75 | Magus Conlegium [1504] +75 | Seru [1483] -200 | Shoulders of Seru [1487] -150 | Validus Custodus [1503] +75
+957	#Lord_Inquisitor_Seru	1484	Hand of Seru	0	9	9	Concilium Universus [1561] +10 | Eye of Seru [1485] -30 | Hand of Seru [1484] -30 | Heart of Seru [1486] -30 | Katta Castellum Citizens [1502] +10 | Magus Conlegium [1504] +10 | Seru [1483] -30 | Shoulders of Seru [1487] -30 | Validus Custodus [1503] +10
+958	MagusConlegium5	1504	Magus Conlegium	0	7	7	Eye of Seru [1485] +1 | Hand Legionnaries [1541] +1 | Hand of Seru [1484] +1 | Katta Castellum Citizens [1502] -1 | Magus Conlegium [1504] -5 | Seru [1483] +1 | Validus Custodus [1503] -1
+959	CoterieoftheEternalNight20	1506	Coterie of the Eternal Night	0	4	4	Validus Custodus [1503] +2 | Coterie of the Eternal Night [1506] -20 | Nathyn Illuminious [1505] +2 | Valdanov Zevfeer [1507] -2
+960	Grieg Sendings	1557	Dark Sendings	0	3	3	Dark Sendings [1557] -1 | Grieg [1555] -1 | Luclin [1556] -1
+961	A_Writhing_Vision	1555	Grieg	0	3	3	Dark Sendings [1557] -30 | Grieg [1555] -30 | Luclin [1556] -30
+962	VahShirCrusader9	1552	Vah Shir Crusaders	0	3	1	Vah Shir Crusaders [1552] -9
+963	Grieg5	1555	Grieg	0	7	7	Grieg [1555] -5 | Hand Legionnaries [1541] +5 | Hand of Seru [1484] +5 | Heart of Seru [1486] +5 | Luclin [1556] -1 | Seru [1483] +5 | Shoulders of Seru [1487] +5
+964	#Grieg_Veneficus	1555	Grieg	0	7	7	Grieg [1555] -1000 | Luclin [1556] -1000 | Seru [1483] +1000 | Hand of Seru [1484] +1000 | Shoulders of Seru [1487] +1000 | Heart of Seru [1486] +1000 | Hand Legionnaries [1541] +1000
+965	ValdanovZevfeer500	1507	Valdanov Zevfeer	0	2	2	Coterie of the Eternal Night [1506] -50 | Valdanov Zevfeer [1507] -500
+966	ValidusCustodus10	1503	Validus Custodus	0	9	9	Coterie of the Eternal Night [1506] +1 | Eye of Seru [1485] +1 | Hand Legionnaries [1541] +1 | Hand of Seru [1484] +5 | Katta Castellum Citizens [1502] -1 | Magus Conlegium [1504] -1 | Nathyn Illuminious [1505] +1 | Seru [1483] +1 | Validus Custodus [1503] -10
+967	SpireSpirits50	1527	Spire Spirits	0	8	8	Spire Spirits [1527] -50 | Seru [1483] +5 | Hand of Seru [1484] +5 | Eye of Seru [1485] +5 | Heart of Seru [1486] +5 | Shoulders of Seru [1487] +5 | Citizens of Seru [1499] +5 | The Recuso [1488] -5
+968	ThoughtLeeches100	1528	Thought Leeches	0	8	8	Citizens of Seru [1499] +10 | Eye of Seru [1485] +10 | Hand of Seru [1484] +10 | Heart of Seru [1486] +10 | Seru [1483] +10 | The Recuso [1488] -10 | Thought Leeches [1528] -100 | Shoulders of Seru [1487] +10
+969	ServantsofInferno1	1545	Servants of Inferno	0	5	5	Servants of Aero [1543] -1 | Servants of Hydro [1546] -1 | Servants of Inferno [1545] -1 | Servants of Terra [1544] -1 | Vornol Transon [1547] +1
+970	ServantsofAero1	1543	Servants of Aero	0	5	5	Servants of Aero [1543] -1 | Servants of Hydro [1546] -1 | Servants of Inferno [1545] -1 | Servants of Terra [1544] -1 | Vornol Transon [1547] +1
+971	a_Xakra_Shah	1562	Disciples of Rhag`Zadune	0	2	2	Brood of Ssraeshza [1535] -30 | Disciples of Rhag`Zadune [1562] -30
+972	DisciplesofRhag'Zadune4	1562	Disciples of Rhag`Zadune	0	3	3	Brood of Ssraeshza [1535] -2 | Disciples of Rhag`Zadune [1562] -4 | Emperor Ssraeshza [1536] -4
+973	TheCralLigiClan1	1550	The Cral Ligi Clan	0	4	4	The Cral Ligi Clan [1550] -1 | The Grol Baku Clan [1549] -1 | The Tro Jeg Clan [1551] +1 | The Vas Ren Clan [1548] -1
+974	TheCralLigiClan5	1550	The Cral Ligi Clan	0	4	4	The Cral Ligi Clan [1550] -5 | The Vas Ren Clan [1548] -1 | The Grol Baku Clan [1549] -1 | The Tro Jeg Clan [1551] +1
+975	MinionsoftheSunlord5	1574	Minions of the Sunlord	0	1	1	Minions of the Sunlord [1574] -5
+976	TheBloodTribe5	1573	The Bloodtribe	0	1	1	The Bloodtribe [1573] -5
+977	TheTroJegClan1	1551	The Tro Jeg Clan	0	4	4	The Cral Ligi Clan [1550] +1 | The Grol Baku Clan [1549] +1 | The Tro Jeg Clan [1551] -1 | The Vas Ren Clan [1548] +1
+978	SheiVinitras100	1571	Shei Vinitras	0	3	3	Shak Dratha [1501] -10 | Shei Vinitras [1571] -100 | Whisperling [1520] +10
+979	TunareanCourt	449	Tunarean Court	0	0	0	∅
+980	Melalafen	84	Giant Bat	0	4	4	Claws of Veeshan [430] -30 | Giant Bat [84] -701 | Kromzek [448] +10 | Ring of Scale [304] -30
+981	Gunthak KOS	5026	Gunthaks Clan	0	1	0	∅
+982	Beetle	72	Fire Beetle	0	1	0	∅
+983	Overlord_Mata_Muram	194	Burynai	0	4	4	Burynai [194] -30 | Riptide Goblins [398] +10 | Guide1 [410] +10 | Velketor [435] +10
+984	FreeportMilitia1000	330	The Freeport Militia	0	4	4	Coalition of Tradefolk Underground [336] -150 | The Freeport Militia [330] -1000 | Knights of Truth [281] +50 | Priests of Marr [362] +50
+985	CorruptQeynos50	230	Corrupt Qeynos Guards	0	10	5	Bloodsabers [221] -7 | Circle of Unseen Hands [223] -5 | Corrupt Qeynos Guards [230] -50 | Guards of Qeynos [262] +7 | Kane Bayle [273] -7
+986	a_fanged_darkwing_bat	5018	KOS_animal	1	1	0	∅
+987	CoterieoftheEternalNight3	1506	Coterie of the Eternal Night	0	4	4	Coterie of the Eternal Night [1506] -3 | Nathyn Illuminious [1505] +1 | Valdanov Zevfeer [1507] -1 | Validus Custodus [1503] +1
+988	Gunthak_an_erudite_spirit	694	Erudite Citizen (Race)	0	2	1	Erudite Citizen (Race) [694] -10
+989	Nadox KOS	472	Warders of The Claw	0	2	2	Clan Runnyeye [225] -30 | Warders of The Claw [472] -30
+990	Heretics1	265	Heretics	1	5	5	Craftkeepers [231] +1 | Crimson Hands [233] +1 | Deepwater Knights [242] +1 | Gate Callers [254] +1 | Heretics [265] -1
+991	aviak_sk	63	Aviak	0	1	0	∅
+992	Wisps	119	Will-O-Wisp	0	1	0	∅
+993	Yelloweyes	1559	Lake Recondite Bandits	0	1	0	∅
+994	GoblinsofFirePeak3	258	Goblins of Fire Peak	0	2	2	Goblins of Fire Peak [258] -3 | Priests of Life [341] +3
+995	Rusbek_the_Inhospitable	5028	Indifferent	0	1	0	∅
+996	Rusbeks_Dogs	5018	KOS_animal	0	1	0	∅
+997	#Hunter_Gitog	5028	Indifferent	0	2	2	Goblins of Fire Peak [258] +10 | Priests of Life [341] -30
+998	Cmdr_Windstream	27	GUILDMASTERNECRO	0	2	2	GUILDMASTERNECRO [27] -30 | Truespirit [404] -30
+999	FrogloksGuk	251	Frogloks of Guk	0	0	0	∅
+1000	PackofTomar3	283	Pack of Tomar	0	1	1	Pack of Tomar [283] -3
+1001	Inhabitant of Sky	424	Inhabitants of Sky	0	1	0	∅
+1002	InhabitantsofSky200	424	Inhabitants of Sky	0	2	1	Inhabitants of Sky [424] -200
+1003	KOS Inhabitant of Sky	5017	KOS	0	2	0	∅
+1004	#a_greasy_clockwork	5030	KOS Plane of Innovation	0	0	0	∅
+1005	Dar_Guards	264	Whistling Fist Brotherhood	0	10	0	∅
+1006	Nitram_Anizok	5033	Nitram	0	2	0	∅
+1007	#a_norrathian_maiden	5032	HoHMaiden	0	0	0	∅
+1008	a_crazed_norrathian	5028	Indifferent	0	1	0	∅
+1009	a_Storm_Cloud	2	Cleric	0	1	1	Cleric [2] -10
+1010	PoJ_KOS	5017	KOS	0	2	0	∅
+1011	PrisonersofJustice10	1627	Prisoners of Justice	0	2	2	Creatures of Justice [1628] +10 | Prisoners of Justice [1627] -10
+1012	KOS_animal_assist	5018	KOS_animal	0	1	0	∅
+1013	Gloomingdeep Residents	476	Beta Good	0	4	2	King Xorbb [475] +30 | Beta Good [476] +30
+1014	other_gloom_Mobs	401	Song Weavers	0	1	1	Song Weavers [401] +30
+1015	noobie_mobs	5023	Noobie Monsters KOS to Guards	0	1	0	∅
+1016	Queen_Gloomfang	401	Song Weavers	0	2	2	Song Weavers [401] -30 | Beta Good [476] +10
+1017	Villager_Room	5035	VillagerRoom	0	0	0	∅
+1018	Enemy_Room	5017	KOS	0	1	0	∅
+1019	#The_Avatar_of_Suffering	288	Merchants of Ak`Anon	0	0	0	∅
+1020	KingdomofAboveandBelow10	1576	Kingdom of Above and Below	0	1	1	Kingdom of Above and Below [1576] -10
+1021	SRo_Mummy	5017	KOS	0	1	0	∅
+1022	Sro_Madmen	5034	Madmen	0	0	0	∅
+1023	Coldain10	406	Coldain	0	7	4	Coldain [406] -10 | Dain Frostreaver IV [405] -2 | Kromrif [419] +5 | Kromzek [448] +1
+1024	bloodsaber200	221	Bloodsabers	0	7	5	Bloodsabers [221] -200 | Corrupt Qeynos Guards [230] -10 | Guards of Qeynos [262] +30 | Opal Darkbriar [296] -20 | Priests of Life [341] +50
+1025	Anlut_Heavenfall	360	Iskar	0	0	0	∅
+1026	GoblinsofCleavingTooth10	257	Goblins of Cleaving Tooth	0	4	4	Goblins of Cleaving Tooth [257] -10 | Goblins of Mountain Death [259] -10 | Legion of Cabilis [441] +1 | Inhabitants of Firiona Vie [248] +1
+1027	UnkemptDruids10	324	Unkempt Druids	0	4	4	Guards of Qeynos [262] +2 | Jaggedpine Treefolk [272] +7 | QRG Protected Animals [343] -5 | Unkempt Druids [324] -10
+1028	CrimsonHands1	233	Crimson Hands	0	4	4	Crimson Hands [233] -1 | Heretics [265] +1 | High Council of Erudin [266] -1 | High Guard of Erudin [267] -1
+1029	VenrilSathir600	318	Venril Sathir	0	1	1	Venril Sathir [318] -600
+1030	HouseofFordel75	1510	House of Fordel	0	3	3	Haven Defenders [1509] -75 | House of Fordel [1510] -75 | Traders of the Haven [1508] -7
+1031	HouseofMidst75	1511	House of Midst	0	2	2	House of Midst [1511] -75 | Traders of the Haven [1508] -7
+1032	HouseofStout75	1512	House of Stout	0	2	2	House of Stout [1512] -75 | Traders of the Haven [1508] -7
+1033	#Kerafyrm	5031	KOS Plane of Time	0	5	0	∅
+1034	ResidentsofJaggedpine20	1597	Residents of Jaggedpine	0	4	4	Residents of Jaggedpine [1597] -20 | Jaggedpine Treefolk [272] -10 | Protectors of Pine [302] -10 | Guards of Qeynos [262] -2
+1035	StormReapers	355	Storm Reapers	0	0	0	∅
+1036	MerchantsofRivervale10	292	Merchants of Rivervale	0	5	5	Coalition of Tradefolk Underground [336] +1 | Deeppockets [241] -1 | Guardians of the Vale [263] -1 | Mayor Gubbin [286] -1 | Merchants of Rivervale [292] -10
+1037	Dark_Bargainers	236	Dark Bargainers	0	0	0	∅
+1038	Inte_Akera	242	Deepwater Knights	0	1	1	Deepwater Knights [242] -30
+1039	GuardiansofVeeshan100	467	Guardians of Veeshan	0	2	2	Claws of Veeshan [430] -100 | Guardians of Veeshan [467] -100
+1040	Norraths Keepers	429	King Tormax	0	4	4	Firiona Vie [1022] -30 | Truespirit [404] +10 | Inhabitants of Hate [425] +10 | King Tormax [429] -30
+1041	PiratesofGunthak5	313	Pirates of Gunthak	0	2	2	Pirates of Gunthak [313] -5 | Inhabitants of Firiona Vie [248] +1
+1042	ClericsofTunare	226	Clerics of Tunare	0	0	0	∅
+1043	Stomples	5017	KOS	0	1	1	Denizens of Mischief [437] -1
+1044	Sniffles	437	Denizens of Mischief	0	1	1	Denizens of Mischief [437] -1
+1045	Debbis_the_Fish	437	Denizens of Mischief	0	1	1	Denizens of Mischief [437] -2
+1046	A_Boruk_hunter	288	Merchants of Ak`Anon	0	1	1	Merchants of Ak`Anon [288] -10
+1047	OmensQuestNPCS	410	Guide1	0	1	1	Guide1 [410] -5
+1048	DranikScarUkun	432	Othmir	0	4	4	Riptide Goblins [398] +1 | Guide1 [410] +1 | Othmir [432] -1 | Velketor [435] +1
+1049	dranikscarNamedUkun	432	Othmir	0	4	4	Riptide Goblins [398] +2 | Guide1 [410] +2 | Othmir [432] -2 | Velketor [435] +2
+1050	OmensBatsRatsa	485	Faydrake	0	1	0	∅
+1051	dranikscardragorn	398	Riptide Goblins	0	2	2	Riptide Goblins [398] -1 | Othmir [432] +1
+1052	OmensMurkDranikScar	487	Ratman	0	1	0	∅
+1053	A_Netherbian	5023	Noobie Monsters KOS to Guards	0	0	0	∅
+1054	Battalion of Marr1000	1656	Battalion of Marr	0	2	1	Battalion of Marr [1656] -1000
+1055	Branis_Noolright	284	League of Antonican Bards	0	1	1	League of Antonican Bards [284] -30
+1056	#Sorrowsong	5017	KOS	0	1	0	∅
+1057	a_kromzek_spy	5028	Indifferent	0	4	4	Claws of Veeshan [430] +10 | King Tormax [429] -30 | Kromrif [419] -30 | Kromzek [448] -30
+1058	Indifferent-KOS	5028	Indifferent	0	1	0	∅
+1059	POS_KOS	5038	KOS Plane of Storms	0	1	0	∅
+1060	KingAkanon	333	King Ak`Anon	0	1	0	∅
+1061	CircleofUnseenHands400	223	Circle of Unseen Hands	0	5	5	Circle of Unseen Hands [223] -400 | Corrupt Qeynos Guards [230] -60 | Guards of Qeynos [262] +60 | Kane Bayle [273] -40 | Merchants of Qeynos [291] +60
+1062	wharf_rat	5028	Indifferent	0	1	1	Kerra Isle [382] +10
+1063	corathus_KOS	5017	KOS	0	1	0	∅
+1064	#Proteri_Amari	5012	Nihil	0	0	0	∅
+1065	Nihil	5012	Nihil	0	1	1	Nihil [5012] -10
+1066	Hexxt	144	Kaladim Citizens	0	2	2	Kaladim Citizens [144] -10 | Nihil [5012] +2
+1067	Rav	270	Indigo Brotherhood	0	2	2	Nihil [5012] +2 | Indigo Brotherhood [270] -10
+1068	Pixtt	270	Indigo Brotherhood	0	2	2	Nihil [5012] +2 | Gate Callers [254] -10
+1069	Iceclad_Shawl_Kromrif	419	Kromrif	0	3	3	Coldain [406] +10 | Kromrif [419] -30 | Kromzek [448] -30
+1070	SambataKOS1	5017	KOS	0	1	1	The Sambata Tribe [1563] -1
+1071	Yunjo_Slave_Resistance	363	The Spurned	0	2	2	The Spurned [363] -10 | Shadowed Men [416] +1
+1072	Gladiators_of_Mata	416	Shadowed Men	0	2	2	The Spurned [363] +10 | Shadowed Men [416] -15
+1073	Coldain30	406	Coldain	0	6	4	Coldain [406] -30 | Dain Frostreaver IV [405] -7 | Kromrif [419] +15 | Kromzek [448] +3
+1074	Crescent_Guards	493	Man-Eating Plant	0	3	0	∅
+1075	a_restless_soul	5017	KOS	0	1	1	Troll [59] -10
+1076	KromzekKOS1000	5049	KOS_Kael	0	7	7	Claws of Veeshan [430] +500 | King Tormax [429] -250 | Kromrif [419] -250 | Kromzek [448] -1000 | Yelinak [436] +500 | Dain Frostreaver IV [405] +500 | Coldain [406] +500
+1077	RingofScale100	304	Ring of Scale	0	5	4	League of Antonican Bards [284] +24 | Mayong Mistmoore [285] +14 | Ring of Scale [304] -100 | Venril Sathir [318] +4
+1078	GuardiansofVeeshan500	467	Guardians of Veeshan	0	2	2	Claws of Veeshan [430] -500 | Guardians of Veeshan [467] -500
+1079	ClawsofVeeshan200	430	Claws of Veeshan	0	3	3	Claws of Veeshan [430] -200 | Kromzek [448] +100 | Yelinak [436] -50
+1080	HoHB_Large_Hits	16	Berserker	0	1	1	Berserker [16] -150
+1081	remains_of_Vah_Kerrath	1520	Whisperling	0	2	2	Akheva [1521] +10 | Whisperling [1520] -30
+1082	#Sir_Lindeal	280	Knights of Thunder	0	1	1	Knights of Thunder [280] -10
+1083	RyGorrClanSnowOrcs10	407	Ry`Gorr Clan Snow Orcs	0	3	2	Ry`Gorr Clan Snow Orcs [407] -10 | Citizens of Froststone [460] +1
+1084	Treskar	308	Shadowknights of Night Keep	0	4	4	Broken Skull Clan [222] +10 | Da Bashers [235] -30 | Frogloks of Guk [251] +10 | Shadowknights of Night Keep [308] -30
+1085	ShadowknightsofNightKeep10	308	Shadowknights of Night Keep	0	4	4	Broken Skull Clan [222] +2 | Da Bashers [235] -1 | Green Blood Knights [261] +1 | Shadowknights of Night Keep [308] -10
+1086	Aid_Eino	470	Peoples Republic of Thurgadin	0	0	0	∅
+1087	a_commanded_destroyer	447	Pirates of Iceclad	0	1	1	Pirates of Iceclad [447] -10
+1088	SoldiersofTunare	310	Soldiers of Tunare	0	0	0	∅
+1089	an_onyx_protector	5028	Indifferent	0	1	0	∅
+1090	KingTormax1500	429	King Tormax	0	6	6	Dain Frostreaver IV [405] +750 | King Tormax [429] -1500 | Kromzek [448] -1500 | Yelinak [436] +750 | Coldain [406] +750 | Claws of Veeshan [430] +750
+1091	KingTormax100	429	King Tormax	0	4	4	Dain Frostreaver IV [405] +50 | King Tormax [429] -100 | Kromzek [448] -100 | Yelinak [436] +50
+1092	MinersGuild628-305	322	Miners Guild 628	0	5	5	Butcherblock Bandits [379] +15 | Circle of Unseen Hands [223] +15 | Deeppockets [241] -15 | Miners Guild 628 [322] -305 | Ebon Mask [244] +45
+1093	MinersGuild249	293	Miners Guild 249	0	0	0	∅
+1094	Nyzil_Bloodforge	5028	Indifferent	0	9	0	∅
+1095	Granin_O`Gill	5028	Indifferent	0	3	0	∅
+1096	Bunk_Odon_Innothule	312	Storm Guard	0	9	5	Craknek Warriors [232] +10 | Kazon Stormhammer [274] -30 | Merchants of Kaladim [290] -30 | Miners Guild 249 [293] -30 | Storm Guard [312] -30
+1097	Gwynn_Marthank_Innothule	262	Guards of Qeynos	0	8	4	Guards of Qeynos [262] -30 | Karana Residents [345] -30 | Knights of Thunder [280] -30 | Priests of Life [341] -30
+1098	Hogus_Durmas_Innothule	326	Emerald Warriors	0	8	4	Emerald Warriors [326] -10 | Indigo Brotherhood [270] +1 | Kelethin Merchants [276] -1 | Merchants of Felwithe [325] -1
+1099	Tal_Godin_Innothule	289	Merchants of Erudin	0	11	4	Heretics [265] +10 | High Council of Erudin [266] -30 | High Guard of Erudin [267] -30 | Merchants of Erudin [289] -30
+1100	Zepin_Winsle_Innothule	291	Merchants of Qeynos	0	9	5	Antonius Bayle [219] -30 | Circle of Unseen Hands [223] +10 | Corrupt Qeynos Guards [230] +10 | Guards of Qeynos [262] -30 | Merchants of Qeynos [291] -30
+1101	ChoonFroon	5017	KOS	0	2	0	∅
+1102	TempleSolRo5	415	Temple of Solusek Ro	0	3	2	Shadowed Men [416] +1 | Temple of Solusek Ro [415] -5
+1103	VerishMal	423	Verish Mal	0	0	0	∅
+1104	DarkBargainers15	236	Dark Bargainers	0	3	3	Dark Bargainers [236] -15 | Dreadguard Inner [370] -1 | Dreadguard Outer [334] -1
+1105	IndigoBrotherhood	270	Indigo Brotherhood	0	0	0	∅
+1106	a_froglok_slave_cabeast	5028	Indifferent	0	1	1	Frogloks of Kunark [252] -30
+1107	OrderofAutarkicUmbrage10	1570	Order of Autarkic Umbrage	0	5	5	Akheva [1521] +1 | Coterie of the Eternal Night [1506] -5 | Order of Autarkic Umbrage [1570] -10 | Shak Dratha [1501] +1 | Valdanov Zevfeer [1507] -1
+1108	FaydarksChampion	246	Faydarks Champions	0	0	0	∅
+1109	VenrilSathir75	318	Venril Sathir	0	9	1	Venril Sathir [318] -75
+1110	Heretics	265	Heretics	0	13	0	∅
+1111	Clerics	226	Clerics of Tunare	0	0	0	∅
+1112	ProtectorsofPine	302	Protectors of Pine	0	0	0	∅
+1113	JaggedPineTree	272	Jaggedpine Treefolk	0	0	0	∅
+1114	ServantsofHydro1	1546	Servants of Hydro	0	5	5	Servants of Aero [1543] -1 | Servants of Hydro [1546] -1 | Servants of Inferno [1545] -1 | Servants of Terra [1544] -1 | Vornol Transon [1547] +1
+1115	KromzekKOS100	5049	KOS_Kael	0	4	4	Claws of Veeshan [430] +50 | King Tormax [429] -25 | Kromrif [419] -25 | Kromzek [448] -100
+1116	Disciples of Kerafyrm	84	Giant Bat	0	4	4	Claws of Veeshan [430] +10 | Giant Bat [84] -30 | Kromrif [419] -30 | Kromzek [448] -30
+1117	Izatri	445	Scaled Mystics	0	0	0	∅
+1118	noob_spiders	5041	Spider	0	1	0	∅
+1119	Craftkeepers10	231	Craftkeepers	0	4	4	High Council of Erudin [266] -1 | Heretics [265] +1 | High Guard of Erudin [267] -1 | Craftkeepers [231] +10
+1120	Craftkeepers10	231	Craftkeepers	0	4	4	Craftkeepers [231] -10 | High Council of Erudin [266] -1 | High Guard of Erudin [267] -1 | Heretics [265] +1
+200	Brohan_Ironforge	291	Merchants of Qeynos	0	5	5	Merchants of Qeynos [291] -100 | Circle of Unseen Hands [223] +20 | Antonius Bayle [219] -15 | Coalition of Tradefolk [229] -10 | Guards of Qeynos [262] -20
+1121	Kromzek20	448	Kromzek	0	4	4	King Tormax [429] -5 | Claws of Veeshan [430] +10 | Kromzek [448] -20 | Kromrif [419] -5
+1122	KingTormax30	429	King Tormax	0	4	4	King Tormax [429] -30 | Kromzek [448] -30 | Yelinak [436] +15 | Dain Frostreaver IV [405] +15
+1123	Kromrif10	419	Kromrif	0	4	4	Kromrif [419] -10 | Kromzek [448] -2 | Coldain [406] +5 | Claws of Veeshan [430] +1
+1124	Kromzek50	448	Kromzek	0	4	4	Kromrif [419] -12 | King Tormax [429] -12 | Claws of Veeshan [430] +25 | Kromzek [448] -50
+1125	Kromrif50	419	Kromrif	0	4	4	Coldain [406] +25 | Claws of Veeshan [430] +5 | Kromzek [448] -12 | Kromrif [419] -50
+1126	Kromzek10	448	Kromzek	0	4	4	Kromzek [448] -10 | Kromrif [419] -2 | King Tormax [429] -2 | Claws of Veeshan [430] +5
+1127	Kromrif30	419	Kromrif	0	5	4	Kromrif [419] -30 | Kromzek [448] -7 | Coldain [406] +15 | Claws of Veeshan [430] +3
+1128	Kromzek30	448	Kromzek	0	4	4	Kromzek [448] -30 | Kromrif [419] -7 | King Tormax [429] -7 | Claws of Veeshan [430] +15
+1129	Kromrif1	419	Kromrif	0	4	4	Kromrif [419] -1 | Kromzek [448] -1 | Coldain [406] +1 | Claws of Veeshan [430] +1
+1130	Kromzek1	448	Kromzek	0	4	4	Claws of Veeshan [430] +1 | Kromzek [448] -1 | Kromrif [419] -1 | King Tormax [429] -1
+1131	Kromzek100	448	Kromzek	0	4	4	Claws of Veeshan [430] +50 | Kromzek [448] -100 | Kromrif [419] -25 | King Tormax [429] -25
+1132	KingTormax50	429	King Tormax	0	4	4	Dain Frostreaver IV [405] +25 | King Tormax [429] -50 | Kromzek [448] -50 | Yelinak [436] +25
+1133	ClawsofVeeshan8	430	Claws of Veeshan	0	4	3	Kromzek [448] +4 | Yelinak [436] -2 | Claws of Veeshan [430] -8
+1134	ClawsofVeeshan10	430	Claws of Veeshan	0	5	3	Claws of Veeshan [430] -10 | Yelinak [436] -2 | Kromzek [448] +5
+1135	DainFrostreaverIV1500	405	Dain Frostreaver IV	0	6	6	Coldain [406] -1500 | King Tormax [429] +750 | Dain Frostreaver IV [405] -1500 | Kromzek [448] +750 | Claws of Veeshan [430] +750 | Yelinak [436] +750
+1136	Coldain10	406	Coldain	0	6	4	Kromzek [448] +1 | Kromrif [419] +5 | Coldain [406] -10 | Dain Frostreaver IV [405] -2
+1137	DainFrostreaverIV100	405	Dain Frostreaver IV	0	3	3	Dain Frostreaver IV [405] -100 | Coldain [406] -100 | King Tormax [429] +50
+1138	ClawsofVeeshan1	430	Claws of Veeshan	0	3	3	Yelinak [436] -1 | Kromzek [448] +1 | Claws of Veeshan [430] -1
+1139	ClawsofVeeshan2	430	Claws of Veeshan	0	3	3	Yelinak [436] -1 | Kromzek [448] +1 | Claws of Veeshan [430] -2
+1140	ClawsofVeeshan3	430	Claws of Veeshan	0	3	3	Kromzek [448] +1 | Claws of Veeshan [430] -3 | Yelinak [436] -1
+1141	DainFrostreaverIV30	405	Dain Frostreaver IV	0	3	3	Dain Frostreaver IV [405] -30 | Coldain [406] -30 | King Tormax [429] +15
+1142	Orge15	60	Ogre	0	1	1	Ogre [60] -15
+1143	NeriakOgre650	353	Neriak Ogre	0	1	1	Neriak Ogre [353] -650
+1144	NeriakTroll100	354	Neriak Troll	0	1	1	Neriak Troll [354] -100
+1145	NeriakTroll	354	Neriak Troll	0	0	0	∅
+1146	NeriakTroll75	354	Neriak Troll	0	1	1	Neriak Troll [354] -75
+1147	NeriakTroll50	354	Neriak Troll	0	1	1	Neriak Troll [354] -50
+1148	PriestsofInnoruuk15	340	Priests of Innoruuk	0	6	6	Priests of Innoruuk [340] -15 | King Naythox Thex [278] -2 | Priests of Marr [362] +5 | Clerics of Tunare [226] +3 | Priests of Life [341] +2 | Primordial Malice [1522] +60
+1149	TheSpurned275	363	The Spurned	0	2	2	The Spurned [363] -275 | The Dead [239] +41
+1150	TheSpurned245	363	The Spurned	0	2	2	The Spurned [363] -245 | The Dead [239] +36
+1151	DarkBargainers100	236	Dark Bargainers	0	3	3	Dark Bargainers [236] -100 | Dreadguard Outer [334] -10 | Dreadguard Inner [370] -10
+1152	DarkBargainers50	236	Dark Bargainers	0	3	3	Dark Bargainers [236] -50 | Dreadguard Inner [370] -5 | Dreadguard Outer [334] -5
+1153	CoalitionofTradefolkUnderground5	336	Coalition of Tradefolk Underground	0	5	5	Coalition of Tradefolk Underground [336] -5 | Coalition of Tradefolk [229] -5 | Carson McCabe [329] -1 | Corrupt Qeynos Guards [230] -1 | The Freeport Militia [330] -1
+1154	FallenofBloodyKithicor50	420	Fallen of Bloody Kithicor	0	1	1	Fallen of Bloody Kithicor [420] -50
+1155	ShadowedMen3	416	Shadowed Men	0	2	2	Shadowed Men [416] -3 | Temple of Solusek Ro [415] +1
+1156	FallenofBloodyKithicor30	420	Fallen of Bloody Kithicor	0	1	1	Fallen of Bloody Kithicor [420] -30
+1157	KithicorResidents5	269	Kithicor Residents	0	4	4	Kithicor Residents [269] -5 | Protectors of Pine [302] -1 | Jaggedpine Treefolk [272] -1 | Unkempt Druids [324] +1
+1158	KithicorResidents2	269	Kithicor Residents	0	4	4	Kithicor Residents [269] -2 | Protectors of Pine [302] -1 | Jaggedpine Treefolk [272] -1 | Unkempt Druids [324] +1
+1159	KithicorResidents50	269	Kithicor Residents	0	4	4	Kithicor Residents [269] -50 | Protectors of Pine [302] -7 | Jaggedpine Treefolk [272] -7 | Unkempt Druids [324] +7
+1160	FallenofBloodyKithicor33	420	Fallen of Bloody Kithicor	0	1	1	Fallen of Bloody Kithicor [420] -33
+1161	FallenofBloodyKithicor25	420	Fallen of Bloody Kithicor	0	1	1	Fallen of Bloody Kithicor [420] -25
+1162	FallenofBloodyKithicor37	420	Fallen of Bloody Kithicor	0	1	1	Fallen of Bloody Kithicor [420] -37
+1163	KithicorResidents1000	269	Kithicor Residents	0	4	4	Kithicor Residents [269] -1000 | Protectors of Pine [302] -150 | Jaggedpine Treefolk [272] -150 | Unkempt Druids [324] +150
+1164	FallenofBloodyKithicor34	420	Fallen of Bloody Kithicor	0	1	1	Fallen of Bloody Kithicor [420] -34
+1165	FallenofBloodyKithicor36	420	Fallen of Bloody Kithicor	0	1	1	Fallen of Bloody Kithicor [420] -36
+1166	HighpassGuards5	332	Highpass Guards	0	5	5	Highpass Guards [332] -5 | Carson McCabe [329] -1 | Merchants of Highpass [331] -1 | Corrupt Qeynos Guards [230] -1 | The Freeport Militia [330] -1
+1167	HighpassGuards1	332	Highpass Guards	0	5	5	Highpass Guards [332] -1 | Carson McCabe [329] -1 | Merchants of Highpass [331] -1 | Corrupt Qeynos Guards [230] -1 | The Freeport Militia [330] -1
+1168	HighpassGuards2	332	Highpass Guards	0	5	5	Highpass Guards [332] -2 | Carson McCabe [329] -1 | Merchants of Highpass [331] -1 | Corrupt Qeynos Guards [230] -1 | The Freeport Militia [330] -1
+1169	Donovon5	367	Donovon	0	1	1	Donovon [367] -5
+1170	CarsonMcCabe10	329	Carson McCabe	0	5	5	Carson McCabe [329] -10 | Coalition of Tradefolk Underground [336] -7 | Ring of Scale [304] +2 | Highpass Guards [332] -10 | Merchants of Highpass [331] -10
+1171	MerchantsofHighpass5	331	Merchants of Highpass	0	3	3	Merchants of Highpass [331] -5 | Highpass Guards [332] -5 | Carson McCabe [329] -5
+1172	DismalRage115	271	Dismal Rage	0	3	3	Dismal Rage [271] -115 | Knights of Truth [281] +17 | Opal Darkbriar [296] -23
+1173	CarsonMcCabe5	329	Carson McCabe	0	5	5	Carson McCabe [329] -5 | Coalition of Tradefolk Underground [336] -3 | Ring of Scale [304] +1 | Highpass Guards [332] -5 | Merchants of Highpass [331] -5
+1174	PickclawGoblins20	365	Pickclaw Goblins	0	3	3	Pickclaw Goblins [365] -20 | Guardians of the Vale [263] +2 | King Xorbb [475] +2
+1175	CarsonMcCabe2	329	Carson McCabe	0	7	5	Carson McCabe [329] -2 | Coalition of Tradefolk Underground [336] -1 | Ring of Scale [304] +1 | Highpass Guards [332] -2 | Merchants of Highpass [331] -2
+1176	CarsonMcCabe50	329	Carson McCabe	0	5	5	Carson McCabe [329] -50 | Coalition of Tradefolk Underground [336] -37 | Ring of Scale [304] +12 | Highpass Guards [332] -50 | Merchants of Highpass [331] -50
+1177	LeagueofAntonicanBards10	284	League of Antonican Bards	0	5	5	League of Antonican Bards [284] -10 | Knights of Truth [281] -1 | Guards of Qeynos [262] -1 | Ring of Scale [304] +1 | Mayong Mistmoore [285] +1
+1178	FaydarksChampions30	246	Faydarks Champions	0	5	5	Faydarks Champions [246] -30 | King Tearis Thex [279] -7 | Clerics of Tunare [226] -7 | Soldiers of Tunare [310] -7 | Crushbone Orcs [234] +7
+1179	LeagueofAntonicanBards3	284	League of Antonican Bards	0	5	5	League of Antonican Bards [284] -3 | Knights of Truth [281] -1 | Guards of Qeynos [262] -1 | Ring of Scale [304] +1 | Mayong Mistmoore [285] +1
+1180	PickclawGoblins2	365	Pickclaw Goblins	0	3	3	Pickclaw Goblins [365] -2 | Guardians of the Vale [263] +1 | King Xorbb [475] +1
+1181	HighpassGuards25	332	Highpass Guards	0	10	5	Highpass Guards [332] -25 | Carson McCabe [329] -3 | Merchants of Highpass [331] -3 | Corrupt Qeynos Guards [230] -1 | The Freeport Militia [330] -1
+1182	CoalitionofTradefolk5	229	Coalition of Tradefolk	0	4	4	Coalition of Tradefolk [229] -5 | Knights of Truth [281] -5 | Merchants of Qeynos [291] -3 | Coalition of Tradefolk Underground [336] -5
+1183	HighpassGuards200	332	Highpass Guards	0	5	5	Highpass Guards [332] -200 | Carson McCabe [329] -30 | Merchants of Highpass [331] -30 | Corrupt Qeynos Guards [230] -10 | The Freeport Militia [330] -10
+1184	MerchantsofHighpass10	331	Merchants of Highpass	0	3	3	Merchants of Highpass [331] -10 | Highpass Guards [332] -10 | Carson McCabe [329] -10
+1185	ArcaneScientists250	220	Arcane Scientists	0	4	4	Arcane Scientists [220] -250 | Knights of Truth [281] -62 | Opal Darkbriar [296] +37 | The Freeport Militia [330] +37
+1186	HighpassGuards105	332	Highpass Guards	0	5	5	Highpass Guards [332] -105 | Carson McCabe [329] -15 | Merchants of Highpass [331] -15 | Corrupt Qeynos Guards [230] -5 | The Freeport Militia [330] -5
+1187	HighpassGuards500	332	Highpass Guards	0	5	5	Highpass Guards [332] -500 | Carson McCabe [329] -75 | Merchants of Highpass [331] -75 | Corrupt Qeynos Guards [230] -25 | The Freeport Militia [330] -25
+1188	CoalitionTradefolk3	229	Coalition of Tradefolk	0	4	4	Coalition of Tradefolk [229] -3 | Knights of Truth [281] -3 | Merchants of Qeynos [291] -2 | Coalition of Tradefolk Underground [336] -2
+1189	CommonsResidents10	346	Commons Residents	0	4	4	Commons Residents [346] -10 | The Freeport Militia [330] -2 | Knights of Truth [281] -2 | Priests of Marr [362] -1
+1190	PriestsofMarr200	362	Priests of Marr	0	3	3	Priests of Marr [362] -200 | The Freeport Militia [330] +20 | Knights of Truth [281] -30
+1191	CoalitionTradefolk24	229	Coalition of Tradefolk	0	4	4	Coalition of Tradefolk [229] -24 | Knights of Truth [281] -24 | Merchants of Qeynos [291] -18 | Coalition of Tradefolk Underground [336] -24
+1192	CarsonMcCabe125	329	Carson McCabe	0	5	5	Ring of Scale [304] +31 | Carson McCabe [329] -125 | Coalition of Tradefolk Underground [336] -93 | Highpass Guards [332] -125 | Merchants of Highpass [331] -125
+1193	CarsonMcCabe140	329	Carson McCabe	0	5	5	Carson McCabe [329] -140 | Coalition of Tradefolk Underground [336] -105 | Ring of Scale [304] +35 | Highpass Guards [332] -140 | Merchants of Highpass [331] -140
+1194	CarsonMcCabe185	329	Carson McCabe	0	5	5	Carson McCabe [329] -185 | Coalition of Tradefolk Underground [336] -138 | Ring of Scale [304] +46 | Highpass Guards [332] -185 | Merchants of Highpass [331] -185
+1195	HighpassGuards257	332	Highpass Guards	0	8	5	Highpass Guards [332] -257 | Carson McCabe [329] -38 | Merchants of Highpass [331] -38 | Corrupt Qeynos Guards [230] -12 | The Freeport Militia [330] -12
+1196	TempleofSolRo100	415	Temple of Solusek Ro	0	2	2	Temple of Solusek Ro [415] -100 | Shadowed Men [416] +1
+1197	KaranaBandits45	366	Karana Bandits	0	5	5	Karana Bandits [366] -45 | Karana Residents [345] +4 | Guards of Qeynos [262] +4 | Highpass Guards [332] +2 | Circle of Unseen Hands [223] +6
+1198	KaranaBandits65	366	Karana Bandits	0	5	5	Karana Bandits [366] -65 | Karana Residents [345] +6 | Guards of Qeynos [262] +6 | Highpass Guards [332] +3 | Circle of Unseen Hands [223] +9
+1199	KaranaBandits25	366	Karana Bandits	0	5	5	Karana Bandits [366] -25 | Karana Residents [345] +2 | Guards of Qeynos [262] +2 | Highpass Guards [332] +1 | Circle of Unseen Hands [223] +3
+1200	CarsonMcCabe110	329	Carson McCabe	0	5	5	Carson McCabe [329] -110 | Coalition of Tradefolk Underground [336] -82 | Ring of Scale [304] +27 | Highpass Guards [332] -110 | Merchants of Highpass [331] -110
+1201	KaranaBandits	366	Karana Bandits	0	0	0	∅
+1202	SoldiersofTunare20	310	Soldiers of Tunare	0	0	0	∅
+1203	SteelWarriors20	311	Steel Warriors	0	0	0	∅
+1204	FaydarksChampions	246	Faydarks Champions	0	0	0	∅
+1205	StormReapers	355	Storm Reapers	0	0	0	∅
+1206	king	475	King Xorbb	0	0	0	∅
+1207	KaranaResidents	345	Karana Residents	0	0	0	∅
+1208	KaranaBandits3	366	Karana Bandits	0	8	5	Karana Bandits [366] -3 | Karana Residents [345] +1 | Guards of Qeynos [262] +1 | Highpass Guards [332] +1 | Circle of Unseen Hands [223] +1
+1209	MucktailGnolls	373	Mucktail Gnolls	0	0	0	∅
+1210	KaranaResidents2	345	Karana Residents	0	0	0	∅
+1211	JaggedpineTreefolk2	272	Jaggedpine Treefolk	0	0	0	∅
+1212	ProtectorsofPine	302	Protectors of Pine	0	0	0	∅
+1213	KaranaBandits	366	Karana Bandits	0	0	0	∅
+1214	PiratesofthePine	1601	Pirates of the Pine	0	0	0	∅
+1215	KaranaResidents50	345	Karana Residents	0	0	0	∅
+1216	MucktailGnolls	373	Mucktail Gnolls	0	0	0	∅
+1217	PickclawGoblins	365	Pickclaw Goblins	0	0	0	∅
+1218	AntoniusBayle20	219	Antonius Bayle	0	5	5	Merchants of Qeynos [291] -20 | Ring of Scale [304] +10 | Kane Bayle [273] +20 | Antonius Bayle [219] -20 | Guards of Qeynos [262] -20
+1219	Valorankt_Zekkin	0	None	0	0	0	∅
+1220	SirenIndifferent	5028	Indifferent	0	2	0	∅
+1221	ClawsofVeeshan100	430	Claws of Veeshan	0	3	3	Claws of Veeshan [430] -100 | Yelinak [436] -25 | Kromzek [448] +50
+1222	ClawsofVeeshan150	430	Claws of Veeshan	0	3	3	Claws of Veeshan [430] -150 | Yelinak [436] -37 | Kromzek [448] +75
+1223	KOS-ClawsofVeeshan100	5017	KOS	0	3	3	Claws of Veeshan [430] -100 | Yelinak [436] -25 | Kromzek [448] +50
+1224	PiratesofIceclad25	447	Pirates of Iceclad	0	1	1	Pirates of Iceclad [447] -25
+1225	Chetari5	462	Chetari	0	3	3	Chetari [462] -5 | Zlandicar [464] -1 | Paebala [463] +1
+1226	Chetari25	462	Chetari	0	3	3	Chetari [462] -25 | Zlandicar [464] -2 | Paebala [463] +2
+1227	Paebala50	463	Paebala	0	3	3	Paebala [463] -50 | Zlandicar [464] +5 | Chetari [462] +5
+1228	Paebala500	463	Paebala	0	3	3	Paebala [463] -500 | Zlandicar [464] +50 | Chetari [462] +50
+1229	GuardiansofVeeshan50	467	Guardians of Veeshan	0	2	2	Guardians of Veeshan [467] -50 | Claws of Veeshan [430] -50
+1230	WardersOfTheClaw	472	Warders of The Claw	0	2	1	Warders of The Claw [472] -50
+1231	DenizenofMischief (kos-assist)	5017	KOS	0	1	0	∅
+1232	ServantsofTunare	438	Servants of Tunare	0	0	0	∅
+1233	Innoruuk_Puppet	425	Inhabitants of Hate	0	0	0	∅
+1234	GuardianoftheVale	263	Guardians of the Vale	0	0	0	∅
+1235	KOS-pom	5051	KOS pom	0	0	0	∅
+1236	RingofScale10	304	Ring of Scale	0	4	4	Ring of Scale [304] -10 | League of Antonican Bards [284] +1 | Mayong Mistmoore [285] +1 | Venril Sathir [318] +1
+1237	Coldain100	406	Coldain	0	4	4	Coldain [406] -100 | Dain Frostreaver IV [405] -25 | Kromrif [419] +50 | Kromzek [448] +10
+1238	MayorGubbin	286	Mayor Gubbin	0	0	0	∅
+1239	kos-dubi-assist	5017	KOS	0	1	0	∅
+1240	TradersoftheHaven100	1508	Traders of the Haven	0	4	4	Traders of the Haven [1508] -100 | House of Fordel [1510] -10 | House of Midst [1511] -10 | House of Stout [1512] -10
+1241	RunsalarkAmiable	5052	amiable	0	2	0	∅
+1242	HouseofMidst	1511	House of Midst	0	0	0	∅
+1243	faerie100	388	Fairie	0	1	1	Fairie [388] -100
+1244	DefectiveClockwork50	385	Defective Clockwork	0	1	1	Defective Clockwork [385] -50
+1245	OutcastsandMutants10	1582	Outcasts and Mutants	0	1	1	Outcasts and Mutants [1582] -10
+1246	OutcastsandMutants100	1582	Outcasts and Mutants	0	1	1	Outcasts and Mutants [1582] -100
+1247	CultoftheGreatSaprophyte20	1583	Cult of the Great Saprophyte	0	1	1	Cult of the Great Saprophyte [1583] -20
+1248	HouseofStout5	1512	House of Stout	0	2	2	House of Stout [1512] -5 | Traders of the Haven [1508] -1
+1249	HouseofStout10	1512	House of Stout	0	2	2	House of Stout [1512] -10 | Traders of the Haven [1508] -1
+1250	KingdomofAboveandBelow15	1576	Kingdom of Above and Below	0	1	1	Kingdom of Above and Below [1576] -15
+1251	KingdomofAboveandBelow	1576	Kingdom of Above and Below	0	0	0	∅
+1252	KingdomofAboveandBelow30	1576	Kingdom of Above and Below	0	1	1	Kingdom of Above and Below [1576] -30
+1253	KingdomofAboveandBelow50	1576	Kingdom of Above and Below	0	1	1	Kingdom of Above and Below [1576] -50
+1254	CultoftheGreatSaprophyte10	1583	Cult of the Great Saprophyte	0	1	1	Cult of the Great Saprophyte [1583] -10
+1255	apprehensive	5053	apprehensive	0	0	0	∅
+1256	CrushboneOrcs20	234	Crushbone Orcs	0	5	5	Crushbone Orcs [234] -20 | Storm Guard [312] +1 | Faydarks Champions [246] +3 | Indigo Brotherhood [270] -2 | Emerald Warriors [326] +3
+1257	DeepMuses3	240	Deepmuses	0	4	4	Merchants of Ak`Anon [288] -1 | Deepmuses [240] -3 | Gem Choppers [255] -1 | Dark Reflection [238] +1
+1258	TheRecuso50	1488	The Recuso	0	7	6	The Recuso [1488] -50 | Hand of Seru [1484] +1 | Heart of Seru [1486] +1 | Eye of Seru [1485] +1 | Shoulders of Seru [1487] +1 | Haven Smugglers [1542] -5
+1259	PaladinsofUnderfoot	297	Paladins of Underfoot	0	0	0	∅
+1260	ClericsofUnderfoot	227	Clerics of Underfoot	0	0	0	∅
+1261	OwlbearAttacker	5043	dubiously	0	2	0	∅
+1262	GrimlingAttacker	5043	dubiously	0	2	0	∅
+1263	SonicAttacker	5043	dubiously	0	2	0	∅
+1264	an_owlbear_defender	1492	Owlbears of the Moor	0	0	0	∅
+1265	a_grimling_defender	1490	Grimlings of the Moor	0	0	0	∅
+1266	a_sonic_defender	1491	Sonic Wolves of the Moor	0	0	0	∅
+1267	SeruRace10	5054	Seru Race	0	1	1	Seru Race [5054] -10
+1268	DawnshroudOne	5055	DawnshroudOne	0	0	0	∅
+1269	DawnshroudTwo	5056	DawnshroudTwo	0	4	0	∅
+1270	DawnshroudThree	5057	DawnshroudThree	0	4	0	∅
+1271	DawnshroudFour	5058	DawnshroudFour	0	4	0	∅
+1272	DawnshroudFive	5059	DawnshroudFive	0	4	0	∅
+1273	ServantsofInferno10	1545	Servants of Inferno	0	5	5	Servants of Inferno [1545] -10 | Servants of Aero [1543] -1 | Servants of Hydro [1546] -1 | Servants of Terra [1544] -1 | Vornol Transon [1547] +1
+1274	ServantsofTerra10	1544	Servants of Terra	0	5	5	Servants of Terra [1544] -10 | Servants of Aero [1543] -1 | Servants of Hydro [1546] -1 | Servants of Inferno [1545] -1 | Vornol Transon [1547] +1
+1275	ServantsofAero10	1543	Servants of Aero	0	5	5	Servants of Aero [1543] -10 | Servants of Terra [1544] -1 | Servants of Inferno [1545] -1 | Servants of Hydro [1546] -1 | Vornol Transon [1547] +1
+1276	ServantsofHydro10	1546	Servants of Hydro	0	5	5	Servants of Hydro [1546] -10 | Servants of Aero [1543] -1 | Servants of Inferno [1545] -1 | Servants of Terra [1544] -1 | Vornol Transon [1547] +1
+1277	TheVasRenClan1	1548	The Vas Ren Clan	0	4	4	The Vas Ren Clan [1548] -1 | The Grol Baku Clan [1549] -1 | The Cral Ligi Clan [1550] -1 | The Tro Jeg Clan [1551] +1
+1278	TheGrolBakuClan5	1549	The Grol Baku Clan	0	4	4	The Grol Baku Clan [1549] -5 | The Vas Ren Clan [1548] -1 | The Cral Ligi Clan [1550] -1 | The Tro Jeg Clan [1551] +1
+1279	VornolTranson50	1547	Vornol Transon	0	1	1	Vornol Transon [1547] -50
+1280	VornolTranson1000	1547	Vornol Transon	0	1	1	Vornol Transon [1547] -1000
+1281	TheVasRenClan100	1548	The Vas Ren Clan	0	4	4	The Vas Ren Clan [1548] -100 | The Grol Baku Clan [1549] -10 | The Cral Ligi Clan [1550] -10 | The Tro Jeg Clan [1551] +10
+1282	TheVasRenClan5	1548	The Vas Ren Clan	0	4	4	The Vas Ren Clan [1548] -5 | The Grol Baku Clan [1549] -1 | The Cral Ligi Clan [1550] -1 | The Tro Jeg Clan [1551] +1
+1283	ServantsofAero100	1543	Servants of Aero	0	5	5	Servants of Aero [1543] -100 | Servants of Terra [1544] -10 | Servants of Inferno [1545] -10 | Servants of Hydro [1546] -10 | Vornol Transon [1547] +10
+1284	ServantsofHydro100	1546	Servants of Hydro	0	5	5	Servants of Hydro [1546] -100 | Servants of Aero [1543] -10 | Servants of Terra [1544] -10 | Servants of Inferno [1545] -10 | Vornol Transon [1547] +10
+1285	ServantsofInferno100	1545	Servants of Inferno	0	5	5	Servants of Inferno [1545] -100 | Servants of Aero [1543] -10 | Servants of Hydro [1546] -10 | Servants of Terra [1544] -10 | Vornol Transon [1547] +10
+1286	ServantsofTerra100	1544	Servants of Terra	0	5	5	Servants of Terra [1544] -100 | Servants of Aero [1543] -10 | Servants of Hydro [1546] -10 | Servants of Inferno [1545] -10 | Vornol Transon [1547] +10
+1287	TheCralLigiClan100	1550	The Cral Ligi Clan	0	4	4	The Cral Ligi Clan [1550] -100 | The Vas Ren Clan [1548] -10 | The Grol Baku Clan [1549] -10 | The Tro Jeg Clan [1551] +10
+1288	TheGrolBakuClan100	1549	The Grol Baku Clan	0	4	4	The Grol Baku Clan [1549] -100 | The Vas Ren Clan [1548] -10 | The Cral Ligi Clan [1550] -10 | The Tro Jeg Clan [1551] +10
+1289	DawnshroudZelniak	5060	DawnshroudZelniak	1	0	0	∅
+1290	DawnshroudWolves	5061	DawnshroudWolves	0	0	0	∅
+1291	TheBloodTribe2	1573	The Bloodtribe	0	1	1	The Bloodtribe [1573] -2
+1292	TheGrolBakuClan2	1549	The Grol Baku Clan	0	4	4	The Grol Baku Clan [1549] -2 | The Vas Ren Clan [1548] -1 | The Cral Ligi Clan [1550] -1 | The Tro Jeg Clan [1551] +1
+1293	TheTroJegClan2	1551	The Tro Jeg Clan	0	4	4	The Tro Jeg Clan [1551] -2 | The Cral Ligi Clan [1550] +1 | The Vas Ren Clan [1548] +1 | The Grol Baku Clan [1549] +1
+1294	TheVasRenClan2	1548	The Vas Ren Clan	0	4	4	The Vas Ren Clan [1548] -2 | The Grol Baku Clan [1549] -1 | The Cral Ligi Clan [1550] -1 | The Tro Jeg Clan [1551] +1
+1295	TheTroJegClan5	1551	The Tro Jeg Clan	0	4	4	The Tro Jeg Clan [1551] -5 | The Cral Ligi Clan [1550] +1 | The Vas Ren Clan [1548] +1 | The Grol Baku Clan [1549] +1
+1296	MinionsoftheSunlord2	1574	Minions of the Sunlord	0	1	1	Minions of the Sunlord [1574] -2
+1297	TheTroJegClan25	1551	The Tro Jeg Clan	0	4	4	The Tro Jeg Clan [1551] -25 | The Cral Ligi Clan [1550] +2 | The Vas Ren Clan [1548] +2 | The Grol Baku Clan [1549] +2
+1298	TheBloodTribe25	1573	The Bloodtribe	0	1	1	The Bloodtribe [1573] -25
+1299	MinionsoftheSunlord25	1574	Minions of the Sunlord	0	1	1	Minions of the Sunlord [1574] -25
+1300	TheVasRenClan25	1548	The Vas Ren Clan	0	4	4	The Vas Ren Clan [1548] -25 | The Grol Baku Clan [1549] -2 | The Cral Ligi Clan [1550] -2 | The Tro Jeg Clan [1551] +2
+1301	TheGrolBakuClan25	1549	The Grol Baku Clan	0	4	4	The Grol Baku Clan [1549] -25 | The Vas Ren Clan [1548] -2 | The Cral Ligi Clan [1550] -2 | The Tro Jeg Clan [1551] +2
+1302	MinionsoftheSunlord	1574	Minions of the Sunlord	0	0	0	∅
+1303	TheGrolBakuClan100	1549	The Grol Baku Clan	0	4	4	The Grol Baku Clan [1549] -100 | The Vas Ren Clan [1548] -10 | The Cral Ligi Clan [1550] -10 | The Tro Jeg Clan [1551] +10
+1304	TheTroJegClan100	1551	The Tro Jeg Clan	0	4	4	The Tro Jeg Clan [1551] -100 | The Cral Ligi Clan [1550] +10 | The Vas Ren Clan [1548] +10 | The Grol Baku Clan [1549] +10
+1305	NathynIlluminious5	1505	Nathyn Illuminious	0	6	5	Validus Custodus [1503] +1 | Nathyn Illuminious [1505] -5 | Coterie of the Eternal Night [1506] +1 | Heart of Seru [1486] +1 | Shoulders of Seru [1487] +1
+1306	OrderofAutarkicUmbrage2	1570	Order of Autarkic Umbrage	0	5	5	Order of Autarkic Umbrage [1570] -2 | Coterie of the Eternal Night [1506] -1 | Valdanov Zevfeer [1507] -1 | Akheva [1521] +1 | Shak Dratha [1501] +1
+1307	OrderofAutarkicUmbrage50	1570	Order of Autarkic Umbrage	0	5	5	Order of Autarkic Umbrage [1570] -50 | Coterie of the Eternal Night [1506] -25 | Valdanov Zevfeer [1507] -5 | Akheva [1521] +5 | Shak Dratha [1501] +5
+1308	NathynIlluminous800	1505	Nathyn Illuminious	0	5	5	Nathyn Illuminious [1505] -800 | Validus Custodus [1503] +80 | Coterie of the Eternal Night [1506] +80 | Heart of Seru [1486] +80 | Shoulders of Seru [1487] +200
+1309	ValidusCustodus50	1503	Validus Custodus	0	9	9	Validus Custodus [1503] -50 | Katta Castellum Citizens [1502] -5 | Magus Conlegium [1504] -5 | Nathyn Illuminious [1505] +5 | Coterie of the Eternal Night [1506] +5 | Seru [1483] +5 | Hand of Seru [1484] +25 | Eye of Seru [1485] +5 | Hand Legionnaries [1541] +5
+1310	KattaCastellumCitizens4	1502	Katta Castellum Citizens	0	6	6	Katta Castellum Citizens [1502] -4 | Validus Custodus [1503] -1 | Magus Conlegium [1504] -1 | Citizens of Seru [1499] +2 | Seru [1483] +1 | Shoulders of Seru [1487] +1
+1311	HavenSmugglerAssociates4	1605	Haven Smuggler Associates	0	2	2	Haven Smuggler Associates [1605] -4 | Haven Smugglers [1542] -4
+1312	MagusConlegium100	1504	Magus Conlegium	0	7	7	Magus Conlegium [1504] -100 | Katta Castellum Citizens [1502] -10 | Validus Custodus [1503] -10 | Seru [1483] +10 | Hand of Seru [1484] +10 | Eye of Seru [1485] +25 | Hand Legionnaries [1541] +25
+1313	SpiritsofKattaCastellum2	1538	Spirits of Katta Castellum	0	3	3	Spirits of Katta Castellum [1538] -2 | Nathyn Illuminious [1505] +1 | Katta Castellum Citizens [1502] -1
+1314	KattaCastellumCitizens50	1502	Katta Castellum Citizens	0	6	6	Katta Castellum Citizens [1502] -50 | Validus Custodus [1503] -5 | Magus Conlegium [1504] -5 | Citizens of Seru [1499] +25 | Seru [1483] +5 | Shoulders of Seru [1487] +12
+1315	KattaCastellumCitizens25	1502	Katta Castellum Citizens	0	6	6	Katta Castellum Citizens [1502] -25 | Validus Custodus [1503] -2 | Magus Conlegium [1504] -2 | Citizens of Seru [1499] +12 | Seru [1483] +2 | Shoulders of Seru [1487] +6
+1316	KattaCastellumCitizens20	1502	Katta Castellum Citizens	0	6	6	Katta Castellum Citizens [1502] -20 | Validus Custodus [1503] -2 | Magus Conlegium [1504] -2 | Citizens of Seru [1499] +10 | Seru [1483] +2 | Shoulders of Seru [1487] +5
+1317	ConcilliumUniversus200	1561	Concilium Universus	0	4	3	Concilium Universus [1561] -200 | Seru [1483] +20 | Heart of Seru [1486] +100
+1318	KattaCastellumCitizens200	1502	Katta Castellum Citizens	0	6	6	Katta Castellum Citizens [1502] -200 | Validus Custodus [1503] -20 | Magus Conlegium [1504] -20 | Citizens of Seru [1499] +100 | Seru [1483] +20 | Shoulders of Seru [1487] +50
+1319	ConcilliumUniversus400	1561	Concilium Universus	0	3	3	Concilium Universus [1561] -400 | Seru [1483] +40 | Heart of Seru [1486] +200
+1320	HouseofMidst100	1511	House of Midst	0	2	2	House of Midst [1511] -100 | Traders of the Haven [1508] -10
+1321	ValidusCastodus100	1503	Validus Custodus	0	9	9	Validus Custodus [1503] -100 | Katta Castellum Citizens [1502] -10 | Magus Conlegium [1504] -10 | Nathyn Illuminious [1505] +10 | Coterie of the Eternal Night [1506] +10 | Seru [1483] +10 | Hand of Seru [1484] +50 | Eye of Seru [1485] +10 | Hand Legionnaries [1541] +10
+1322	NathynIlluminious	1505	Nathyn Illuminious	0	0	0	∅
+1323	NathynIlluminious4	1505	Nathyn Illuminious	0	5	5	Nathyn Illuminious [1505] -4 | Validus Custodus [1503] +1 | Coterie of the Eternal Night [1506] +1 | Heart of Seru [1486] +1 | Shoulders of Seru [1487] +1
+1324	CoterieoftheEternalNight8	1506	Coterie of the Eternal Night	0	4	4	Coterie of the Eternal Night [1506] -8 | Validus Custodus [1503] +1 | Nathyn Illuminious [1505] +1 | Valdanov Zevfeer [1507] -1
+1325	CoterieElite5	1525	Coterie Elite	0	5	5	Coterie Elite [1525] -5 | Validus Custodus [1503] +1 | Nathyn Illuminious [1505] +1 | Valdanov Zevfeer [1507] -1 | Johanius Barleou [1524] +5
+1326	ValidusCustodus2	1503	Validus Custodus	0	9	9	Validus Custodus [1503] -2 | Katta Castellum Citizens [1502] -1 | Magus Conlegium [1504] -1 | Nathyn Illuminious [1505] +1 | Coterie of the Eternal Night [1506] +1 | Seru [1483] +1 | Hand of Seru [1484] +1 | Eye of Seru [1485] +1 | Hand Legionnaries [1541] +1
+1327	CoterieoftheEternalNight40	1506	Coterie of the Eternal Night	0	4	4	Coterie of the Eternal Night [1506] -40 | Validus Custodus [1503] +4 | Nathyn Illuminious [1505] +4 | Valdanov Zevfeer [1507] -4
+1328	JohaniusBarleou35	1524	Johanius Barleou	0	5	5	Johanius Barleou [1524] -35 | Katta Castellum Citizens [1502] -3 | Magus Conlegium [1504] -3 | Nathyn Illuminious [1505] +3 | Coterie of the Eternal Night [1506] +3
+1329	HouseofStout50	1512	House of Stout	0	2	2	House of Stout [1512] -50 | Traders of the Haven [1508] -5
+1330	TheCralLigiClan2	1550	The Cral Ligi Clan	0	4	4	The Cral Ligi Clan [1550] -2 | The Vas Ren Clan [1548] -1 | The Grol Baku Clan [1549] -1 | The Tro Jeg Clan [1551] +1
+1331	OrderofAutarkicUmbrage4	1570	Order of Autarkic Umbrage	0	5	5	Order of Autarkic Umbrage [1570] -4 | Coterie of the Eternal Night [1506] -1 | Valdanov Zevfeer [1507] -1 | Akheva [1521] +1 | Shak Dratha [1501] +1
+1332	Kanaad	1560	Kanaad	0	0	0	∅
+1333	SpireSpirits100	1527	Spire Spirits	0	8	8	Spire Spirits [1527] -100 | Seru [1483] +10 | Hand of Seru [1484] +10 | Eye of Seru [1485] +10 | Heart of Seru [1486] +10 | Shoulders of Seru [1487] +10 | Citizens of Seru [1499] +10 | The Recuso [1488] -10
+1334	VahShirCrusader	1552	Vah Shir Crusaders	0	1	0	∅
+1335	DarkpawsofJaggedpine2	1599	Darkpaws of Jaggedpine	0	4	4	Jaggedpine Treefolk [272] +1 | Residents of Jaggedpine [1597] +2 | Darkpaws of Jaggedpine [1599] -2 | Protectors of Pine [302] +1
+1336	DryadsoftheGrove	1603	Dryads of the Grove	0	1	1	Dryads of the Grove [1603] -50
+1337	PiratesofthePine2	1601	Pirates of the Pine	0	4	2	Pirates of the Pine [1601] -2 | Residents of Jaggedpine [1597] +1
+1338	PiratesofthePine20	1601	Pirates of the Pine	0	3	2	Pirates of the Pine [1601] -20 | Residents of Jaggedpine [1597] +10
+1339	DarkpawsofJaggedpine20	1599	Darkpaws of Jaggedpine	0	4	4	Darkpaws of Jaggedpine [1599] -20 | Residents of Jaggedpine [1597] +20 | Jaggedpine Treefolk [272] +10 | Protectors of Pine [302] +10
+1340	JP_Threateningly	5062	JP_Threateningly	0	0	0	∅
+1341	AnchoriteofBrellSerilis	1598	Anchorites of Brell Serilis	0	0	0	∅
+1342	ResidentsofJaggedpine500	1597	Residents of Jaggedpine	0	4	4	Residents of Jaggedpine [1597] -500 | Jaggedpine Treefolk [272] -250 | Protectors of Pine [302] -250 | Guards of Qeynos [262] -50
+1343	TradersoftheHaven5	1508	Traders of the Haven	0	4	4	Traders of the Haven [1508] -5 | House of Fordel [1510] -1 | House of Midst [1511] -1 | House of Stout [1512] -1
+1344	TheDead10	239	The Dead	0	6	6	The Dead [239] -10 | Queen Cristanos Thex [303] -1 | King Naythox Thex [278] +1 | Keepers of the Art [275] +1 | Eldritch Collective [245] +1 | Primordial Malice [1522] +20
+1345	CallerKos	5017	KOS	0	0	0	∅
+1346	BroodofSsraeshza2	1535	Brood of Ssraeshza	0	3	3	Brood of Ssraeshza [1535] -2 | Emperor Ssraeshza [1536] -2 | Disciples of Rhag`Zadune [1562] -1
+1347	BroodofSsraeshza50	1535	Brood of Ssraeshza	0	3	3	Brood of Ssraeshza [1535] -50 | Emperor Ssraeshza [1536] -50 | Disciples of Rhag`Zadune [1562] -25
+1348	AcryliaSkellyKoS	5017	KOS	0	1	0	∅
+1349	ShouldersofSeru15	1487	Shoulders of Seru	0	6	6	Shoulders of Seru [1487] -15 | Heart of Seru [1486] +1 | Eye of Seru [1485] +1 | Seru [1483] -1 | Katta Castellum Citizens [1502] +3 | Nathyn Illuminious [1505] +3
+1350	HandofSeru15	1484	Hand of Seru	0	7	7	Hand of Seru [1484] -15 | Eye of Seru [1485] +1 | Heart of Seru [1486] +1 | Seru [1483] -1 | Hand Legionnaries [1541] -15 | Validus Custodus [1503] +7 | Magus Conlegium [1504] +1
+1351	HandofSeru20	1484	Hand of Seru	0	7	7	Hand of Seru [1484] -20 | Eye of Seru [1485] +2 | Heart of Seru [1486] +2 | Seru [1483] -1 | Hand Legionnaries [1541] -20 | Validus Custodus [1503] +10 | Magus Conlegium [1504] +2
+1352	Seru2000	1483	Seru	0	9	9	Seru [1483] -2000 | Hand of Seru [1484] -2000 | Eye of Seru [1485] -2000 | Heart of Seru [1486] -2000 | Shoulders of Seru [1487] -2000 | Katta Castellum Citizens [1502] +200 | Validus Custodus [1503] +200 | Magus Conlegium [1504] +200 | Concilium Universus [1561] +200
+1353	HeartofSeru5	1486	Heart of Seru	0	6	6	Heart of Seru [1486] -5 | Eye of Seru [1485] +1 | Shoulders of Seru [1487] +1 | Seru [1483] -1 | Concilium Universus [1561] +2 | Nathyn Illuminious [1505] +1
+1354	HeartofSeru20	1486	Heart of Seru	0	6	6	Heart of Seru [1486] -20 | Eye of Seru [1485] +2 | Shoulders of Seru [1487] +2 | Seru [1483] -1 | Concilium Universus [1561] +10 | Nathyn Illuminious [1505] +2
+1355	HandofSeru25	1484	Hand of Seru	0	7	7	Hand of Seru [1484] -25 | Eye of Seru [1485] +2 | Heart of Seru [1486] +2 | Seru [1483] -1 | Hand Legionnaries [1541] -25 | Validus Custodus [1503] +12 | Magus Conlegium [1504] +2
+1356	ShouldersofSeru2000	1487	Shoulders of Seru	0	6	6	Shoulders of Seru [1487] -2000 | Heart of Seru [1486] +200 | Eye of Seru [1485] +200 | Seru [1483] -100 | Katta Castellum Citizens [1502] +500 | Nathyn Illuminious [1505] +500
+1357	HeartofSeru2000	1486	Heart of Seru	0	6	6	Heart of Seru [1486] -2000 | Eye of Seru [1485] +200 | Shoulders of Seru [1487] +200 | Seru [1483] -100 | Concilium Universus [1561] +500 | Nathyn Illuminious [1505] +500
+1358	EyeofSeru2000	1485	Eye of Seru	0	7	7	Eye of Seru [1485] -2000 | Hand of Seru [1484] +200 | Heart of Seru [1486] +200 | Seru [1483] -100 | Haven Smugglers [1542] +200 | Validus Custodus [1503] +500 | Magus Conlegium [1504] +500
+1359	HandofSeru2000	1484	Hand of Seru	0	7	7	Hand of Seru [1484] -2000 | Eye of Seru [1485] +200 | Heart of Seru [1486] +200 | Seru [1483] -100 | Hand Legionnaries [1541] -2000 | Validus Custodus [1503] +500 | Magus Conlegium [1504] +500
+1360	HandofSeru50	1484	Hand of Seru	0	7	7	Hand of Seru [1484] -50 | Eye of Seru [1485] +5 | Heart of Seru [1486] +5 | Seru [1483] -2 | Hand Legionnaries [1541] -50 | Validus Custodus [1503] +25 | Magus Conlegium [1504] +5
+1361	CitizensofSeru500	1499	Citizens of Seru	0	6	6	Citizens of Seru [1499] -500 | Hand of Seru [1484] -50 | Heart of Seru [1486] -50 | Eye of Seru [1485] -50 | Shoulders of Seru [1487] -50 | Katta Castellum Citizens [1502] +250
+1362	CitizensofSeru40	1499	Citizens of Seru	0	7	6	Citizens of Seru [1499] -40 | Hand of Seru [1484] -4 | Heart of Seru [1486] -4 | Eye of Seru [1485] -4 | Shoulders of Seru [1487] -4 | Katta Castellum Citizens [1502] +20
+1363	ShouldersofSeru50	1487	Shoulders of Seru	0	6	6	Shoulders of Seru [1487] -50 | Heart of Seru [1486] +5 | Eye of Seru [1485] +5 | Seru [1483] -2 | Katta Castellum Citizens [1502] +12 | Nathyn Illuminious [1505] +12
+1364	HeartofSeru50	1486	Heart of Seru	0	6	6	Heart of Seru [1486] -50 | Eye of Seru [1485] +5 | Shoulders of Seru [1487] +5 | Seru [1483] -2 | Concilium Universus [1561] +25 | Nathyn Illuminious [1505] +5
+1365	CitizensofSeru	1499	Citizens of Seru	0	0	0	∅
+1366	HeartofSeru25	1486	Heart of Seru	0	6	6	Heart of Seru [1486] -25 | Eye of Seru [1485] +2 | Shoulders of Seru [1487] +2 | Seru [1483] -1 | Concilium Universus [1561] +12 | Nathyn Illuminious [1505] +2
+1367	HeartofSeru15	1486	Heart of Seru	0	6	6	Heart of Seru [1486] -15 | Eye of Seru [1485] +1 | Shoulders of Seru [1487] +1 | Seru [1483] -1 | Concilium Universus [1561] +7 | Nathyn Illuminious [1505] +1
+1368	EyeofSeru25	1485	Eye of Seru	0	7	7	Eye of Seru [1485] -25 | Hand of Seru [1484] +2 | Heart of Seru [1486] +2 | Seru [1483] -1 | Haven Smugglers [1542] +2 | Validus Custodus [1503] +2 | Magus Conlegium [1504] +6
+1369	EyeofSeru	1485	Eye of Seru	0	0	0	∅
+1370	CitizensofSeru20	1499	Citizens of Seru	0	6	6	Citizens of Seru [1499] -20 | Hand of Seru [1484] -2 | Heart of Seru [1486] -2 | Eye of Seru [1485] -2 | Shoulders of Seru [1487] -2 | Katta Castellum Citizens [1502] +10
+1371	ValidusCastodus20	1503	Validus Custodus	0	9	9	Validus Custodus [1503] -20 | Katta Castellum Citizens [1502] -2 | Magus Conlegium [1504] -2 | Nathyn Illuminious [1505] +2 | Coterie of the Eternal Night [1506] +2 | Seru [1483] +2 | Hand of Seru [1484] +10 | Eye of Seru [1485] +2 | Hand Legionnaries [1541] +2
+1372	Citizens of Seru50	1499	Citizens of Seru	0	6	6	Citizens of Seru [1499] -50 | Hand of Seru [1484] -5 | Heart of Seru [1486] -5 | Eye of Seru [1485] -5 | Shoulders of Seru [1487] -5 | Katta Castellum Citizens [1502] +25
+1373	CitizensofSeru30	1499	Citizens of Seru	0	6	6	Citizens of Seru [1499] -30 | Hand of Seru [1484] -3 | Heart of Seru [1486] -3 | Eye of Seru [1485] -3 | Shoulders of Seru [1487] -3 | Katta Castellum Citizens [1502] +15
+1374	CitizensofSeru2	1499	Citizens of Seru	0	6	6	Citizens of Seru [1499] -2 | Hand of Seru [1484] -1 | Heart of Seru [1486] -1 | Eye of Seru [1485] -1 | Shoulders of Seru [1487] -1 | Katta Castellum Citizens [1502] +1
+1375	sseru_arena_kos	5017	KOS	0	0	0	∅
+1376	Akheva3	1521	Akheva	0	4	3	Akheva [1521] -3 | Whisperling [1520] +1 | Shak Dratha [1501] -1
+1377	akheva	1521	Akheva	0	0	0	∅
+1378	KoS-ME	5063	KoS-ME	0	0	0	∅
+1379	Akheva5	1521	Akheva	0	4	3	Akheva [1521] -5 | Whisperling [1520] +1 | Shak Dratha [1501] -1
+1380	DeepshadeCollective10	1568	Deepshade Collective	0	1	1	Deepshade Collective [1568] -10
+1381	DeepshadeCollective200	1568	Deepshade Collective	0	1	1	Deepshade Collective [1568] -200
+1382	DeepshadeCollective400	1568	Deepshade Collective	0	1	1	Deepshade Collective [1568] -400
+1388	SavageSpirit	5064	Savage Spirit	0	0	0	∅
+1383	Deklean_Korgad	1569	Deklean Korgad	0	0	0	∅
+1384	VahShirCrusader100	1552	Vah Shir Crusaders	0	2	1	Vah Shir Crusaders [1552] -100
+1385	BroodofSsraeshza100	1535	Brood of Ssraeshza	0	3	3	Brood of Ssraeshza [1535] -100 | Emperor Ssraeshza [1536] -100 | Disciples of Rhag`Zadune [1562] -50
+1386	DisciplesofRhagZadune100	1562	Disciples of Rhag`Zadune	0	3	3	Disciples of Rhag`Zadune [1562] -100 | Brood of Ssraeshza [1535] -50 | Emperor Ssraeshza [1536] -100
+1387	Akheva10	1521	Akheva	0	3	3	Akheva [1521] -10 | Whisperling [1520] +1 | Shak Dratha [1501] -1
+1389	Emperor_Ssraeshza	1535	Brood of Ssraeshza	0	3	3	Brood of Ssraeshza [1535] -1000 | Emperor Ssraeshza [1536] -1000 | Disciples of Rhag`Zadune [1562] -500
+1390	InvisManKos	5065	KOSInvisMan	1	0	0	∅
+1391	ResidentofJaggedpine (non-assist)	1597	Residents of Jaggedpine	1	0	0	∅
+1392	Lord_Soptyvr	475	King Xorbb	0	3	3	Clan Runnyeye [225] +5 | Pickclaw Goblins [365] +5 | King Xorbb [475] -50
+1393	Servitor_of_Luclin	1556	Luclin	0	2	2	Luclin [1556] -75 | Grieg [1555] -7
+1394	#Gesha_Mraal	1552	Vah Shir Crusaders	0	2	1	Vah Shir Crusaders [1552] -10
+1395	ME_Goranga_kos	1534	Luclin Monsters	0	0	0	∅
+1396	velketor assisting trash	435	Velketor	0	1	0	∅
+1397	Iksar Temple Slaves	1537	Iksar Temple Slaves	0	0	0	∅
+1398	The Diaku	1643	The Diaku	0	1	0	∅
+1399	a_greater_skeleton	5001	oot_skeleton	0	1	0	∅
+1400	GhoulofNeriak	371	Ghouls of Neriak	0	0	0	∅
+1401	Rats of Justice	1657	Rats of Justice	0	2	0	∅
+1426	DenizensofStorm	1658	Denizens of Storm	0	3	0	∅
+1402	PrisonersofJustice (neutral)	5037	Planes_Neutral	0	0	0	∅
+1403	GuardiansoftheVale20	263	Guardians of the Vale	0	5	5	Mayor Gubbin [286] -3 | Guardians of the Vale [263] -20 | Storm Reapers [355] -2 | Merchants of Rivervale [292] -3 | Dreadguard Outer [334] +3
+1404	Jacosh_Steldenn	1626	Jacosh Steldenn	0	0	0	∅
+1405	PrisonersofJustice15	1627	Prisoners of Justice	0	2	2	Prisoners of Justice [1627] -15 | Creatures of Justice [1628] +15
+1406	PrisonersofJustice20	1627	Prisoners of Justice	0	2	2	Prisoners of Justice [1627] -20 | Creatures of Justice [1628] +20
+1407	JacoshSteldenn10	1626	Jacosh Steldenn	0	2	2	Jacosh Steldenn [1626] -10 | Guardians of Justice [1625] -2
+1408	CreaturesofJustice15	1628	Creatures of Justice	0	2	2	Creatures of Justice [1628] -15 | Prisoners of Justice [1627] +15
+1409	CreaturesofJustice20	1628	Creatures of Justice	0	2	2	Creatures of Justice [1628] -20 | Prisoners of Justice [1627] +20
+1410	cazicthule	5017	KOS	0	2	0	∅
+1411	Beta Neutral assist	344	Beta Neutral	0	1	0	∅
+1412	Thelin_Poxbourne	5067	WehateThelin	0	1	0	∅
+1413	Sporali	474	Sporali	0	3	3	Pickclaw Goblins [365] -1 | Clan Runnyeye [225] -1 | Sporali [474] -2
+1414	Mayong_Mistmoore1000	285	Mayong Mistmoore	0	5	5	Ring of Scale [304] +100 | League of Antonican Bards [284] +100 | Agents of Mistmoore [426] -1000 | King Tearis Thex [279] +100 | Mayong Mistmoore [285] -1000
+1415	Megalodon	5017	KOS	0	1	1	Riptide Goblins [398] +1
+1416	Ithiosar	304	Ring of Scale	0	6	4	League of Antonican Bards [284] +24 | Ring of Scale [304] -100 | Mayong Mistmoore [285] +50 | Venril Sathir [318] +4
+1417	KithicorResident10	269	Kithicor Residents	0	4	4	Kithicor Residents [269] -10 | Protectors of Pine [302] -1 | Jaggedpine Treefolk [272] -1 | Unkempt Druids [324] +1
+1418	AskrtheLost	1609	Askr the Lost	0	0	0	∅
+1419	Koka'VorTribe1	1660	Koka'Vor Tribe	0	1	1	Koka'Vor Tribe [1660] -1
+1420	AskrtheLost10	1609	Askr the Lost	0	2	2	Askr the Lost [1609] -10 | Storm Guardians [1618] -10
+1421	AskrtheLost15	1609	Askr the Lost	0	2	2	Storm Guardians [1618] -15 | Askr the Lost [1609] -15
+1422	Vox450	319	Vox	0	2	2	Vox [319] -450 | Nagafen [249] -22
+1423	Troglodytes	1540	Troglodytes	0	0	0	∅
+1424	InhabitantsofTanaan	1636	Inhabitants of Tanaan	0	0	0	∅
+1425	Inhabitants of Tranquility	1650	Inhabitants of Tranquility	0	0	0	∅
+1427	Inhabitants of Valor	1655	Inhabitants of Valor	0	1	0	∅
+1428	A_Valorian_Guard	649	Valorian (War Soldier)	0	1	0	∅
+1429	Beta Dubious	686	Beta Dubious	0	1	0	∅
+1430	Beta KOS	479	Beta KOS	0	1	0	∅
+1431	KingdomOfLok10	1659	Lost Kingdom of Lok	0	1	1	Lost Kingdom of Lok [1659] -10
+1432	KokaVor0	1660	Koka'Vor Tribe	0	1	0	∅
+1433	PoStorms Diaku	1643	The Diaku	0	1	0	∅
+1434	GreaterVindGiants0	1612	Greater Vind Giants	0	1	0	∅
+1435	GreaterJordGiants2	1610	Greater Jord Giants	0	6	3	Greater Jord Giants [1610] -2 | Lesser Jord Giants [1614] -2 | Askr the Lost [1609] +1
+1436	GreaterJordGiants10	1610	Greater Jord Giants	0	6	3	Greater Jord Giants [1610] -10 | Lesser Jord Giants [1614] -10 | Askr the Lost [1609] +2
+1437	GreaterVannGiants10	1613	Greater Vann Giants	0	6	3	Greater Vann Giants [1613] -10 | Lesser Vann Giants [1617] -10 | Askr the Lost [1609] +2
+1438	GreaterVannGiants2	1613	Greater Vann Giants	0	6	3	Greater Vann Giants [1613] -2 | Lesser Vann Giants [1617] -2 | Askr the Lost [1609] +1
+1439	GreaterVindGiants10	1612	Greater Vind Giants	0	6	3	Greater Vind Giants [1612] -10 | Lesser Vind Giants [1616] -10 | Askr the Lost [1609] +2
+1440	GreaterBrannGiants1	1611	Greater Brann Giants	0	2	2	Greater Brann Giants [1611] -1 | Lesser Brann Giants [1615] -1
+1441	GreaterBrannGiants0	1611	Greater Brann Giants	0	1	0	∅
+1442	GreaterJordGiants0	1610	Greater Jord Giants	0	1	0	∅
+1443	GreaterVannGiants0	1613	Greater Vann Giants	0	1	0	∅
+1444	GreaterVannGiants5	1613	Greater Vann Giants	0	3	3	Greater Vann Giants [1613] -5 | Lesser Vann Giants [1617] -5 | Askr the Lost [1609] +1
+1445	GreaterJordGiants5	1610	Greater Jord Giants	0	3	3	Greater Jord Giants [1610] -5 | Lesser Jord Giants [1614] -5 | Askr the Lost [1609] +1
+1446	BetaNPCKOS-PC Non-Assist	1043	BetaNPCKOS-PC	1	0	0	∅
+1447	ShralokOrcs100	364	Shralok Orcs	0	3	3	Shralok Orcs [364] -100 | Highpass Guards [332] +15 | Kithicor Residents [269] +10
+1448	Beta_Dubiuos_NonAssist	686	Beta Dubious	1	0	0	∅
+1449	Stampeding War Boar	1652	Stampeding War Boar	0	0	0	∅
+1450	Gladiators of Drunder	1647	Gladiators of Drunder	0	1	0	∅
+1451	Rallos Zek	1638	Rallos Zek, The Warlord	0	0	0	∅
+1452	The Decorus	1646	The Decorus	0	5	0	∅
+1453	The Gindan	1644	The Gindan	0	5	0	∅
+1454	The Hendin	1645	The Hendin	0	5	0	∅
+1455	Tallon_Zek	1639	Tallon Zek	0	3	0	∅
+1456	Vallon_Zek	1640	Vallon Zek	0	3	0	∅
+1457	A_Valiant_Spirit	344	Beta Neutral	0	2	0	∅
+1458	Agnarr_the_Storm_Lord	1621	Agnarr	0	3	3	Agnarr [1621] -150 | The Rainkeeper [1619] +30 | Askr the Lost [1609] +30
+1459	Agnarr1	1621	Agnarr	0	3	3	Agnarr [1621] -1 | The Rainkeeper [1619] +1 | Askr the Lost [1609] +1
+1460	Agnarr20	1621	Agnarr	0	3	3	Agnarr [1621] -20 | The Rainkeeper [1619] +4 | Askr the Lost [1609] +4
+1461	Karana	1619	The Rainkeeper	0	0	0	∅
+1462	ErudinCitizen	128	Erudin Citizens	0	0	0	∅
+1463	SolusekRo	213	Solusek Ro	0	0	0	∅
+1464	StormGuard	312	Storm Guard	0	0	0	∅
+1465	Greater Brann Giants10	1611	Greater Brann Giants	0	6	3	Greater Brann Giants [1611] -10 | Lesser Brann Giants [1615] -10 | Askr the Lost [1609] +2
+1466	Askr_the_Lost50	1609	Askr the Lost	0	2	2	Askr the Lost [1609] -50 | Storm Guardians [1618] -50
+1467	an_alluring_siren	687	Beta Threatening	0	1	0	∅
+1468	Dwellers of the Deep	1635	Dwellers of the Deep	0	2	0	∅
+1469	Fish Lords	1634	Fish Lords	0	0	0	∅
+1470	Minions of Coirnav	1633	Minions of Coirnav	0	1	0	∅
+1471	Denizens of Water	1632	Denizens of Water	0	1	0	∅
+1472	Coirnav_the_Avatar_of_Water	5017	KOS	0	1	0	∅
+1473	Coirnav Phase 3 Adds	1633	Minions of Coirnav	0	2	0	∅
+1474	giant_rat	86	Giant Rat	0	0	0	∅
+1475	qcat-beetle	1159	Nature Animal - Beetle	0	1	0	∅
+1476	a_mossy_skeleton	110	Skeleton	0	0	0	∅
+1477	a_smuggler	5068	Qcat-Smugglers	0	0	0	∅
+1478	a_cave_myotis_bat	84	Giant Bat	0	1	0	∅
+1479	DarkBargainers20	236	Dark Bargainers	0	3	3	Dark Bargainers [236] -20 | Dreadguard Outer [334] -2 | Dreadguard Inner [370] -2
+1480	GuardianoftheVale225	263	Guardians of the Vale	0	7	5	Guardians of the Vale [263] -225 | Mayor Gubbin [286] -33 | Storm Reapers [355] -23 | Merchants of Rivervale [292] -33 | Dreadguard Outer [334] +33
+1481	GuardianoftheVale300	263	Guardians of the Vale	0	5	5	Guardians of the Vale [263] -300 | Mayor Gubbin [286] -45 | Storm Reapers [355] -30 | Merchants of Rivervale [292] -45 | Dreadguard Outer [334] +45
+1482	The_Sleeper	468	The Sleeper	0	3	0	∅
+1483	brownie_scout	65	Brownie	0	3	0	∅
+1484	Skeleton	110	Skeleton	0	0	0	∅
+1485	a_mangy_rat	5017	KOS	0	6	0	∅
+1486	a_restless_skeleton	5017	KOS	0	1	0	∅
+1487	Giant Rat - Assist	86	Giant Rat	0	1	0	∅
+1488	IndigoBrotherhood20	270	Indigo Brotherhood	0	4	4	Indigo Brotherhood [270] -20 | Emerald Warriors [326] +3 | Steel Warriors [311] +1 | Primordial Malice [1522] +40
+1489	Draftling10	243	Drafling	0	3	3	Drafling [243] -10 | Mayor Gubbin [286] -7 | Guardians of the Vale [263] -7
+1490	Hastashi	160	Mermaid	0	1	1	Mermaid [160] -10
+1491	fish	74	Fish	0	0	0	∅
+1492	piranha	124	Piranha	0	3	0	∅
+1493	sabertooth60	306	Sabertooths of Blackburrow	0	6	5	Sabertooths of Blackburrow [306] -60 | Guards of Qeynos [262] +3 | Silent Fist Clan [309] +3 | Jaggedpine Treefolk [272] +3 | Merchants of Qeynos [291] +3
+1494	Giant Bat - Assist	84	Giant Bat	0	1	0	∅
+1495	Alligator - Qcat	141	Alligator	0	2	0	∅
+1496	Alligator - Swamp	141	Alligator	0	1	0	∅
+1497	Giant Snake - Assist	87	Giant Snake	0	1	0	∅
+1498	Giant Spider - Assist	88	Giant Spider	0	2	0	∅
+1499	Skunk - Assist	133	Skunk	0	1	0	∅
+1500	Basilisk	1154	Nature Animal - Basilisk	0	1	0	∅
+1501	Basilisk - (Lava Dragon)	99	Lava Dragon	0	1	0	∅
+1502	Drake - Assist	139	Drake	0	1	0	∅
+1503	Drake - non Assist	139	Drake	0	2	0	∅
+1504	Griffon	97	Griffon	0	2	0	∅
+1505	craknek15	232	Craknek Warriors	0	3	3	Craknek Warriors [232] -15 | Clurg [228] -2 | Green Blood Knights [261] +2
+1506	Hill Giants and Cyclops	68	Cyclops	0	13	0	∅
+1507	Mammoth	157	Mammoth	0	1	0	∅
+1508	FroglokGuk6	251	Frogloks of Guk	0	1	1	Frogloks of Guk [251] -6
+1509	FroglokGuk7	251	Frogloks of Guk	0	1	1	Frogloks of Guk [251] -7
+1510	FroglokGuk10	251	Frogloks of Guk	0	1	1	Frogloks of Guk [251] +10
+1511	Harpy - Assist	161	Harpie	0	1	0	∅
+1512	krag10	412	Krag	0	2	2	Krag [412] -10 | Storm Guard [312] +1
+1513	NK Consortium	693	Qeynos Citizen (Race)	0	0	0	∅
+1514	GemChopper0	255	Gem Choppers	0	0	0	∅
+1515	Beta Threatening	687	Beta Threatening	0	1	0	∅
+1516	Puma and Leopard (Dubious)	126	Puma	0	1	0	∅
+1517	Armadillo	137	Armadillo	0	1	0	∅
+1518	KOS Scorpion - Non Assist	179	Scorpion	0	1	0	∅
+1519	Scaled Wolf KOS - Assist	92	Wolf	0	2	0	∅
+1520	ShamenWar20	394	Shamen of War	0	1	1	Shamen of War [394] -20
+1521	Dervish Thug	5017	KOS	1	1	1	Dervish Cutthroats [368] -3
+1522	Stormreaper50	355	Storm Reapers	0	4	4	Storm Reapers [355] -50 | Mayor Gubbin [286] -5 | Merchants of Rivervale [292] -7 | Unkempt Druids [324] +7
+1523	Brigand	5017	KOS	1	7	5	Karana Bandits [366] -3 | Karana Residents [345] +1 | Guards of Qeynos [262] +1 | Highpass Guards [332] +1 | Circle of Unseen Hands [223] +1
+1524	Centaur - Thunder Hooves	383	Thunder Hooves	0	1	0	∅
+1525	Verish Mal Gnolls (Splitpaw)	423	Verish Mal	0	1	0	∅
+1526	verishmal50	423	Verish Mal	0	2	1	Verish Mal [423] -50
+1527	Zombie_Lake_Rathe	120	Zombie	0	3	0	∅
+1528	splitpawclan25	321	Split Paw Clan	0	4	4	Split Paw Clan [321] -25 | Guards of Qeynos [262] +3 | Sabertooths of Blackburrow [306] -3 | Karana Residents [345] +3
+1529	splitpawclan10	321	Split Paw Clan	0	4	4	Split Paw Clan [321] -10 | Guards of Qeynos [262] +1 | Sabertooths of Blackburrow [306] -1 | Karana Residents [345] +1
+1530	unkemptdruids2	324	Unkempt Druids	0	4	4	Unkempt Druids [324] -2 | Guards of Qeynos [262] +1 | Jaggedpine Treefolk [272] +1 | QRG Protected Animals [343] -1
+1531	riptide50	398	Riptide Goblins	0	4	4	Riptide Goblins [398] -50 | Storm Guard [312] +2 | Gem Choppers [255] +2 | Emerald Warriors [326] +2
+1532	verishmal25	423	Verish Mal	0	1	1	Verish Mal [423] -25
+1533	Jonah_Brucker	5070	Jonah Brucker	0	0	0	∅
+1534	stone_skeleton	5069	Stone Skeleton	0	1	0	∅
+1535	Riptidegoblins	398	Riptide Goblins	0	4	0	∅
+1536	a_carrion_bat	686	Beta Dubious	0	1	0	∅
+1537	Giant Bat - Non Assist	84	Giant Bat	1	0	0	∅
+1538	Giant Rat - Non Assist	86	Giant Rat	1	0	0	∅
+1539	Dervish - Non Assist	150	Dervish	1	0	0	∅
+1540	Scarecrow	132	Scarecrow	0	0	0	∅
+1541	#a_diseased_rat Misty	5017	KOS	0	1	0	∅
+1542	a_black_wolf Misty	5018	KOS_animal	0	1	0	∅
+1543	Giant Snake - Non Assist	87	Giant Snake	1	0	0	∅
+1544	clockworksofakanon5	138	Clockworks of Ak`Anon	0	1	1	Clockworks of Ak`Anon [138] -5
+1545	a_large_piranha Qcat	5017	KOS	0	1	0	∅
+1546	an_elf_skeleton	110	Skeleton	1	1	0	∅
+1547	Dry Bones LakeRathe	5017	KOS	0	1	0	∅
+1548	a_skeleton LakeRathe	110	Skeleton	0	0	0	∅
+1549	Alligator - Non Assist	141	Alligator	1	0	0	∅
+1550	MerchantsofHighpass0	331	Merchants of Highpass	0	0	0	∅
+1551	scouts_of_tunare20	316	Scouts of Tunare	0	1	1	Scouts of Tunare [316] +20
+1552	thurg mines non assist	461	Crystal Denizens	1	1	0	∅
+1553	crystal spiders assist	658	Crystal Spider (Race)	0	1	0	∅
+1554	Inhabitantsoffirionavie75	248	Inhabitants of Firiona Vie	0	10	5	Inhabitants of Firiona Vie [248] -75 | Storm Guard [312] -56 | Pirates of Gunthak [313] +3 | Emerald Warriors [326] -56 | Legion of Cabilis [441] +3
+1555	a_nuisance - Shik Nar	5015	Shik Nar	1	0	0	∅
+1556	a_lesser_shade	5017	KOS	0	1	0	∅
+5000	Princess_Lenya_Thex	246	Faydarks Champions	0	5	5	King Tearis Thex [279] -200 | Faydarks Champions [246] -200 | Mayong Mistmoore [285] +1 | King Naythox Thex [278] +1 | Ring of Scale [304] +1
+1557	Meldrath0	287	Meldrath	0	0	0	∅
+1558	Minotaur	103	Minotaur	0	1	1	Minotaur [103] -10
+1559	Varsoon_the_Undying	5017	KOS	0	14	0	∅
+1560	clockworksofakanon10	138	Clockworks of Ak`Anon	0	1	1	Clockworks of Ak`Anon [138] -10
+1561	darkones100	237	Dark Ones	0	3	3	Dark Ones [237] -100 | Frogloks of Guk [251] +15 | Shadowknights of Night Keep [308] -25
+1562	kingtearisthex	279	King Tearis Thex	1	0	0	∅
+1563	Decaying Skeleton	5071	Decaying Skeleton	1	0	0	∅
+1564	Beggar_Wyllin	5028	Indifferent	0	0	0	∅
+1565	a_sewer_rat qcat	86	Giant Rat	0	1	0	∅
+1566	phinigel2nonassist	299	Phinigel Autropos	1	1	1	Phinigel Autropos [299] -2
+4200	The Oakwynd Twins	20000	The Oakwynd Twins	0	2	2	The Oakwynd Twins [20000] -1000 | Planar Anomalies of Decay [20001] +400
+4201	Anomalies of Decay	20001	Planar Anomalies of Decay	0	2	2	The Oakwynd Twins [20000] +1 | Planar Anomalies of Decay [20001] -1
+1567	Pegasus	175	Pegasus	0	0	0	∅
+1568	Bertoxxulous5	201	Bertoxxulous	0	1	1	Bertoxxulous [201] -5
+1569	Kunark Raptors	494	Raptor	0	0	0	∅
+1570	Kunark Cockatrices	146	Cockatrice	0	0	0	∅
+1571	Kunark Sabertooth Cats	169	Saber-toothed Cat	0	0	0	∅
+1572	Kunark Mosquito	184	Mosquito	0	0	0	∅
+1573	Kunark Leeches	154	Leech	0	0	0	∅
+1574	Kunark Man-Eating Plants	493	Man-Eating Plant	0	0	0	∅
+1575	Kunark Cactus Man	498	Cactus Man	0	0	0	∅
+1576	Kunark Rhinos	185	Rhino	0	0	0	∅
+1577	Kunark Gorilla	91	Gorilla	0	0	0	∅
+1578	Kunark Yeti	188	Yeti	0	0	0	∅
+1579	Banker Faction	5003	Banker	0	1	1	Banker [5003] -10
+1580	mayongmistmoore300	285	Mayong Mistmoore	0	5	5	King Tearis Thex [279] +75 | League of Antonican Bards [284] +75 | Mayong Mistmoore [285] -300 | Ring of Scale [304] +15 | Agents of Mistmoore [426] -300
+1581	minionsofthesunlord100	1574	Minions of the Sunlord	0	1	1	Minions of the Sunlord [1574] -100
+1582	Ghoul_Assist	83	Ghoul	0	0	0	∅
+4202	Triumvirate of Water	20002	Triumvirate of Water	0	2	2	Disciples of Klaugg [20003] -1000 | Cabilisian Exiles [20004] +400
+4203	Disciples of Klaugg	20003	Disciples of Klaugg	0	2	2	Triumvirate of Water [20002] +1 | Disciples of Klaugg [20003] -1
+1583	Oggokresident15	374	Oggok Resident	0	1	1	Oggok Resident [374] -15
+1584	oggokresident2	374	Oggok Resident	0	1	1	Oggok Resident [374] -2
+1585	templeofsolro10	415	Temple of Solusek Ro	0	2	2	Temple of Solusek Ro [415] -10 | Shadowed Men [416] +1
+1586	Lavastorm_Elemental	125	Elemental	0	1	0	∅
+1587	Deathfistorcs20	375	Death Fist Orcs	0	7	5	Guardians of the Vale [263] +2 | Knights of Truth [281] +2 | Commons Residents [346] +3 | Ashen Order [361] +2 | Death Fist Orcs [375] -20
+1588	Zixx_Nenix	304	Ring of Scale	0	6	5	League of Antonican Bards [284] +2 | Mayong Mistmoore [285] +1 | Ring of Scale [304] -10 | Trakanon [315] +1 | Carson McCabe [329] +1
+1589	Mister Fizzle	686	Beta Dubious	0	1	0	∅
+1590	Paebala5	463	Paebala	0	3	3	Chetari [462] +1 | Paebala [463] -5 | Zlandicar [464] +1
+1591	Dartain_the_Lost	686	Beta Dubious	0	1	0	∅
+1592	phinigel10	299	Phinigel Autropos	0	1	1	Phinigel Autropos [299] -10
+1593	kelethinmerchants2	276	Kelethin Merchants	0	3	3	Faydarks Champions [246] -1 | Kelethin Merchants [276] -2 | Emerald Warriors [326] -1
+1594	gemchopper15	255	Gem Choppers	0	5	5	Dark Reflection [238] +3 | Gem Choppers [255] -15 | Merchants of Ak`Anon [288] -3 | King Ak`Anon [333] -3 | Clan Grikbar [1604] +1
+1595	wolvesofthenorth10	320	Wolves of the North	0	12	4	Steel Warriors [311] -1 | Wolves of the North [320] -10 | Shamen of Justice [327] -2 | Merchants of Halas [328] -2
+1596	Dreadguardouter10	334	Dreadguard Outer	0	5	5	Dark Bargainers [236] -1 | Indigo Brotherhood [270] -1 | Emerald Warriors [326] +1 | Dreadguard Outer [334] -10 | Dreadguard Inner [370] -2
+1597	Verix_Venril	318	Venril Sathir	0	2	1	Venril Sathir [318] -1
+1598	Forsaken5	446	The Forsaken	0	4	4	Legion of Cabilis [441] +1 | Brood of Kotiz [443] +1 | The Forsaken [446] -5 | Cabilisian Exiles [20004] -5
+1599	Iksar Citizen	189	Iksar Citizen	0	0	0	∅
+1600	xorbb15	475	King Xorbb	0	3	3	Clan Runnyeye [225] +1 | Pickclaw Goblins [365] +1 | King Xorbb [475] -15
+1601	clanrunnyeye9	225	Clan Runnyeye	0	5	5	Clan Runnyeye [225] -9 | Guardians of the Vale [263] +1 | Storm Guard [312] +1 | Storm Reapers [355] +1 | King Xorbb [475] +1
+1602	broodofkotiz5	443	Brood of Kotiz	0	2	2	Legion of Cabilis [441] -1 | Brood of Kotiz [443] -5
+1603	AllizeTaeew	218	Allize Taeew	0	0	0	∅
+1604	EK_Undead_Gnolls	5017	KOS	0	2	0	∅
+1605	Shark_Assist	347	Shark	0	0	0	∅
+1606	Shark_Non_Assist	347	Shark	1	0	0	∅
+1607	Imp_Assist	96	Imp	0	1	0	∅
+1608	Efreeti	151	Efreeti	0	0	0	∅
+1609	Scarecrow	132	Scarecrow	1	0	0	∅
+1610	Ghoul_Non_Assist	83	Ghoul	1	0	0	∅
+1611	Zombie_Non_Assist	120	Zombie	1	0	0	∅
+1612	Skeleton_Non_Assist	110	Skeleton	1	0	0	∅
+1613	Elven_Skeleton_GFay	5072	Elven Skeleton	1	0	0	∅
+1614	Pixie	106	Pixie	0	0	0	∅
+1615	Zahal - Innoruuk	206	Innoruuk	0	1	0	∅
+20004	Cabilisian_Exiles	20004	Cabilisian Exiles	0	8	4	Legion of Cabilis [441] +1 | Brood of Kotiz [443] +1 | The Forsaken [446] -5 | Cabilisian Exiles [20004] -5
+2000	OldDisciplesOfKerafyrm	1526	Old Disciples of Kerafyrm	0	4	4	Ring of Scale [304] -500 | Claws of Veeshan [430] -500 | Old Disciples of Kerafyrm [1526] -2000 | Kromzek [448] +500

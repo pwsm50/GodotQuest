@@ -1,0 +1,55 @@
+class	source	grant_item	name	key	zone	actor	line	path	record
+Bard	t	20542	Singing Short Sword	T00633	dreadlands	Baldric Slezaf	25	23	zones/dreadlands/t-dreadlands.md#t00633
+Beastlord	t	8495	Claw of the Savage Spirit	T04308	sharvahl	Elder Animist Dumul	45	42	zones/sharvahl/t-sharvahl.md#t04308
+Beastlord	t	8496	Claw of the Savage Spirit	T04308	sharvahl	Elder Animist Dumul	45	42	zones/sharvahl/t-sharvahl.md#t04308
+Cleric	t	5532	Water Sprinkler of Nem Ankh	T05325	timorous	Avatar of Water	11	9	zones/timorous/t-timorous.md#t05325
+Druid	t	20490	Nature Walker's Scimitar	T02618	northkarana	Xanuusus	18	16	zones/northkarana/t-northkarana.md#t02618
+Enchanter	t	10650	Staff of the Serpent	T00301	burningwood	a sarnak imitator	32	30	zones/burningwood/t-burningwood.md#t00301
+Magician	t	19436	Spell: Summon Orb	T00012	airplane	Master of Elements	17	15	zones/airplane/t-airplane.md#t00012
+Monk	t	10652	Celestial Fists	T05374	trakanon	Kaiaren	29	27	zones/trakanon/t-trakanon.md#t05374
+Monk	t	10652	Celestial Fists	T05377	trakanon	Kaiaren	24	22	zones/trakanon/t-trakanon.md#t05377
+Necromancer	t	20544	Scythe of the Shadowed Soul	T02297	lakerathe	Kazen Fecae	41	39	zones/lakerathe/t-lakerathe.md#t02297
+Paladin	t	10099	Fiery Defender	T00907	fearplane	Irak Altil	37	35	zones/fearplane/t-fearplane.md#t00907
+Ranger	t	20487	Swiftwind	T00297	burningwood	Faelin Bloodbriar	20	18	zones/burningwood/t-burningwood.md#t00297
+Ranger	t	20488	Earthcaller	T02618	northkarana	Xanuusus	15	13	zones/northkarana/t-northkarana.md#t02618
+Rogue	t	11057	Ragebringer	T01711	highpass	Stanos Herkanor	100	93	zones/highpass/t-highpass.md#t01711
+Shaman	t	10651	Spear of Fate	T00785	emeraldjungle	Spirit Sentinel	32	29	zones/emeraldjungle/t-emeraldjungle.md#t00785
+Shadow Knight	t	14383	Innoruuk's Curse	T00486	citymist	Marl Kastane	21	18	zones/citymist/t-citymist.md#t00486
+Warrior	t	17859	Red Scabbard	T01124	freporte	Kargek Redblade	19	17	zones/freporte/t-freporte.md#t01124
+Wizard	t	14341	Staff of the Four	T04607	soltemple	Solomen	20	17	zones/soltemple/t-soltemple.md#t04607
+Bard	q	20542	Singing Short Sword	Q00773	dreadlands	Baldric Slezaf	25	23	zones/dreadlands/q-dreadlands.md#q00773
+Beastlord	q	8495	Claw of the Savage Spirit	Q04556	sharvahl	Elder Animist Dumul	45	42	zones/sharvahl/q-sharvahl.md#q04556
+Beastlord	q	8496	Claw of the Savage Spirit	Q04556	sharvahl	Elder Animist Dumul	45	42	zones/sharvahl/q-sharvahl.md#q04556
+Cleric	q	5532	Water Sprinkler of Nem Ankh	Q05612	timorous	Avatar of Water	11	9	zones/timorous/q-timorous.md#q05612
+Druid	q	20490	Nature Walker's Scimitar	Q02852	northkarana	Xanuusus	18	16	zones/northkarana/q-northkarana.md#q02852
+Enchanter	q	10650	Staff of the Serpent	Q00426	burningwood	a sarnak imitator	32	30	zones/burningwood/q-burningwood.md#q00426
+Magician	q	19436	Spell: Summon Orb	Q00013	air_instanced	Master of Elements	17	15	zones/air_instanced/q-air_instanced.md#q00013
+Magician	q	19436	Spell: Summon Orb	Q00130	airplane	Master of Elements	17	15	zones/airplane/q-airplane.md#q00130
+Monk	q	10652	Celestial Fists	Q05678	trakanon	Kaiaren	29	27	zones/trakanon/q-trakanon.md#q05678
+Monk	q	10652	Celestial Fists	Q05681	trakanon	Kaiaren	23	21	zones/trakanon/q-trakanon.md#q05681
+Necromancer	q	20544	Scythe of the Shadowed Soul	Q02506	lakerathe	Kazen Fecae	41	39	zones/lakerathe/q-lakerathe.md#q02506
+Paladin	q	10099	Fiery Defender	Q01064	fear_instanced	Irak Altil	37	35	zones/fear_instanced/q-fear_instanced.md#q01064
+Paladin	q	10099	Fiery Defender	Q01090	fearplane	Irak Altil	37	35	zones/fearplane/q-fearplane.md#q01090
+Ranger	q	20487	Swiftwind	Q00421	burningwood	Faelin Bloodbriar	20	18	zones/burningwood/q-burningwood.md#q00421
+Ranger	q	20488	Earthcaller	Q02852	northkarana	Xanuusus	15	13	zones/northkarana/q-northkarana.md#q02852
+Rogue	q	11057	Ragebringer	Q01861	highpass	Stanos Herkanor	100	93	zones/highpass/q-highpass.md#q01861
+Shaman	q	10651	Spear of Fate	Q00938	emeraldjungle	Spirit Sentinel	32	29	zones/emeraldjungle/q-emeraldjungle.md#q00938
+Shadow Knight	q	14383	Innoruuk's Curse	Q00617	citymist	Marl Kastane	21	18	zones/citymist/q-citymist.md#q00617
+Warrior	q	17859	Red Scabbard	Q01290	freporte	Kargek Redblade	19	17	zones/freporte/q-freporte.md#q01290
+Wizard	q	14341	Staff of the Four	Q04856	soltemple	Solomen	20	17	zones/soltemple/q-soltemple.md#q04856
+Bard	i	20542	Singing Short Sword	I01214	dreadlands	Baldric Slezaf	29	27	zones/dreadlands/i-dreadlands.md#i01214
+Cleric	i	5532	Water Sprinkler of Nem Ankh	I07264	timorous	Avatar of Water	10	8	zones/timorous/i-timorous.md#i07264
+Enchanter	i	10650	Staff of the Serpent	I00594	burningwood	a sarnak imitator	34	30	zones/burningwood/i-burningwood.md#i00594
+Magician	i	19436	Spell: Summon Orb	I00258	airplane	Master of Elements	18	16	zones/airplane/i-airplane.md#i00258
+Monk	i	10652	Celestial Fists	I07378	trakanon	Kaiaren	35	32	zones/trakanon/i-trakanon.md#i07378
+Necromancer	i	20544	Scythe of the Shadowed Soul	I03775	lakerathe	Kazen Fecae	48	45	zones/lakerathe/i-lakerathe.md#i03775
+Paladin	i	10099	Fiery Defender	I01722	fearplane	Irak Altil	38	36	zones/fearplane/i-fearplane.md#i01722
+Ranger	i	20487	Swiftwind	I00588	burningwood	Faelin Bloodbriar	13	10	zones/burningwood/i-burningwood.md#i00588
+Ranger	i	20488	Earthcaller	I04218	northkarana	Xanuusus	17	15	zones/northkarana/i-northkarana.md#i04218
+Rogue	i	11057	Ragebringer	I02923	highpass	Stanos Herkanor	49	47	zones/highpass/i-highpass.md#i02923
+Rogue	i	11057	Ragebringer	I02952	highpasshold	Stanos Herkanor	61	59	zones/highpasshold/i-highpasshold.md#i02952
+Shaman	i	10651	Spear of Fate	I01456	emeraldjungle	Spirit Sentinel	27	24	zones/emeraldjungle/i-emeraldjungle.md#i01456
+Shadow Knight	i	14383	Innoruuk's Curse	I00883	citymist	Marl Kastane	21	18	zones/citymist/i-citymist.md#i00883
+Warrior	i	17859	Red Scabbard	I01949	freeporteast	Kargek Redblade	24	22	zones/freeporteast/i-freeporteast.md#i01949
+Warrior	i	17859	Red Scabbard	I02107	freporte	Kargek Redblade	23	21	zones/freporte/i-freporte.md#i02107
+Wizard	i	14341	Staff of the Four	I06699	soltemple	Solomen	23	21	zones/soltemple/i-soltemple.md#i06699

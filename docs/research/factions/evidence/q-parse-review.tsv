@@ -1,0 +1,2 @@
+script	file	reason
+Q04810	sleeper/encounters/Sleeper.lua	[66:1] 'end' expected near 'if'
