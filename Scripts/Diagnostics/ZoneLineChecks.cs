@@ -69,6 +69,9 @@ internal static class ZoneLineChecks
             await player.ToSignal(player.GetTree(), SceneTree.SignalName.ProcessFrame);
         }
 
+        // A level 1 character can be dead by now in a place like Skyfire. Nothing works until they are back.
+        for (int i = 0; i < 60 && !game.Character.IsAlive; i++) await Frames(30);
+
         if (world.Regions is { } regions)
         {
             foreach (string row in Godot.FileAccess.GetFileAsString("res://docs/research/zone-lines/zone-lines.tsv").Split('\n').Skip(1))
@@ -101,6 +104,13 @@ internal static class ZoneLineChecks
                 }
                 if (step is not { } found) { Check(false, $"line {c[2]} to {c[5]}: no way into its volume found"); continue; }
                 player.TeleportTo(found.Out - Vector3.Up * .9f);
+                // The front of the body counts, so look away from the line first.
+                for (int k = 0; k < 16; k++)
+                {
+                    float yaw = k * MathF.Tau / 16;
+                    player.SetFacingYaw(yaw);
+                    if (regions.LineAt(found.Out + new Vector3(MathF.Sin(yaw), 0f, MathF.Cos(yaw)) * .6f) == null) break;
+                }
                 game.StepLineForTest(found.Out - Vector3.Up * .9f, true);
                 asked = null;
                 Vector3 before = player.GlobalPosition;
@@ -111,7 +121,7 @@ internal static class ZoneLineChecks
             }
         }
 
-        // First, while the traveller is well: a level 1 character does not last long at some landings.
+        // Before the landings, which may be far from here.
         foreach (var door in game.Doors?.All.Where(d => d.Def.Kind == DoorKind.Teleporter && !d.Def.OutOfEra && d.Def.Usable).ToArray() ?? [])
         {
             asked = null;
