@@ -1,5 +1,11 @@
 # EverQuest changelog
 
+## Unreleased — Molten lava
+
+- Lava is no longer a painted picture. Dark crust drifts over glowing rock, cracks open and close, and lava falls run down.
+- You see a little farther under lava, enough to make out your own character.
+- A character who logged out in lava swims on the select screen in plain view, with a light orange tint. The same goes for water and slime in their own colors.
+
 ## Unreleased — Smoother falling
 
 - The falling animation repeats without a pause for every race, instead of freezing on its last frame.

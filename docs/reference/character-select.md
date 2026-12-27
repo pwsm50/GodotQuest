@@ -5,6 +5,7 @@ The chosen character stands where they logged out, in their own zone and wearing
 - Click a character or use the up and down arrows. Enter or **Enter World** starts the game.
 - Drag to look around. Scroll to move closer, up to the face.
 - A zone that is not converted yet is prepared first, with a note above the button.
+- Someone who logged out in water, slime or lava swims there. `UnderwaterView` leaves only a light tint of the liquid, and a lava surface lets the body show through (`molten_veil.gdshader`). The thick view comes back as the camera swings into the game.
 
 ## Create a character
 
@@ -31,4 +32,4 @@ A new character stands where EverQuest starts that race, class and deity. Only t
 
 ## Checks
 
-`CAMP_CHECK_SELECT_ONLY=1` with `--self-test` switches, enters, leaves and enters again with made-up characters in a temporary folder, and prints how long each step took. `new` instead of `1` covers a new character and a death, `create` checks every race, class and starting place, `races` only the usual class of each race, `switch` measures how long another race, gender, class or face takes, and `speed` measures frame times. `CAMP_CHECK_SELECT_PICTURES=1` also saves pictures, which slows the swing.
+`CAMP_CHECK_SELECT_ONLY=1` with `--self-test` switches, enters, leaves and enters again with made-up characters in a temporary folder, and prints how long each step took. `new` instead of `1` covers a new character and a death, `create` checks every race, class and starting place, `races` only the usual class of each race, `liquid` characters who logged out in lava and slime (needs `lavastorm`, `soldungb` and `guktop` converted), `switch` measures how long another race, gender, class or face takes, and `speed` measures frame times. `CAMP_CHECK_SELECT_PICTURES=1` also saves pictures, which slows the swing.

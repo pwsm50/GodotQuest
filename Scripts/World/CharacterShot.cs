@@ -16,6 +16,10 @@ internal sealed partial class CharacterShot : Camera3D
     private const uint LampLayer = 1u << 19;
     private const float LampEnergy = 1.7f, BlurAmount = .045f, Gap = .35f;
 
+    /// <summary>1 while the character is on show, 0 once this is the game camera's view.</summary>
+    internal float Portrait => _portrait;
+    internal Vector3 Subject => IsInstanceValid(_player) && _player.IsInsideTree() ? _player.GlobalPosition : GlobalPosition;
+
     private readonly WorldSession _world;
     private readonly PlayerController _player;
     private readonly OmniLight3D _lamp;
