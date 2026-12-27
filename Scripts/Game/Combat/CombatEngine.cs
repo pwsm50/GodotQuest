@@ -1129,6 +1129,7 @@ public sealed partial class CombatEngine
     {
         if (_deathHandled) return;
         _deathHandled = true;
+        _player.ClearEffects();
         _autoAttack = false;
         _casting = null;
         _castTarget = null;

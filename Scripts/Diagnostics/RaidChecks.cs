@@ -258,6 +258,17 @@ internal static class RaidChecks
         game.Character.ClearEffects();
         await Wait(.3);
         Check(player.DrivenDirection == null && player.InputEnabled, "and is in control again afterward");
+
+        // Lord Nagafen frightens and then kills. Whoever wakes up is no longer afraid.
+        game.Character.DebugUnkillable = false;
+        game.Character.AddEffect(new ActiveEffect { Id = "fear", Name = "Fear", IsDebuff = true, IsFear = true, DurationSeconds = 600, RemainingSeconds = 600 });
+        await Wait(.3);
+        bool ranFirst = player.DrivenDirection != null;
+        game.Character.TakeDamage(1000000);
+        bool died = !game.Character.IsAlive;
+        for (int i = 0; i < 30 && !game.Character.IsAlive; i++) await Wait(.2);
+        await Wait(.3);
+        Check(ranFirst && died && game.Character.IsAlive && !game.Character.IsFeared && player.DrivenDirection == null && player.InputEnabled, "death ends the fear, and the player wakes up in control");
         return Done();
     }
 
