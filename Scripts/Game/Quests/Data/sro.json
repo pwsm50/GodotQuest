@@ -1,0 +1,16 @@
+{"zone":"sro","source":"TAKP alkabor_2026-11-18","id":35,"name":"Southern Desert of Ro",
+"types":{
+"35030":{"n":"Andad Filla","m":"hum","k":"Mob","lv":51,"sz":6,"hp":9750,"d":[75,207,30],"w":0.5,"r":60,"t":2}
+},
+"groups":{
+"q35030":{"e":[[35030,100]]}
+},
+"grids":{
+
+},
+"ground":[
+
+],
+"points":[
+{"id":352110,"g":"q35030","at":[1211,-3044,-23,36.72],"s":280,"x":1,"floor":-26.8}
+]}

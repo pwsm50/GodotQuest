@@ -74,11 +74,12 @@ public partial class GameplaySession
         def.SpawnYaw = yaw;
         SpawnedNpc npc = Content.AddDebugMob(def);
         PlaceCreated(npc);
+        Quests?.Arrive(npc);
         return npc;
     }
 
     /// <summary>A summoned creature's death or words brought another.</summary>
-    private void OnArrived(CatalogMob mob, bool attacks, System.Numerics.Vector3 at, float yaw)
+    private void OnFollowed(CatalogMob mob, bool attacks, System.Numerics.Vector3 at, float yaw)
     {
         NpcDef def = mob.Make(Random.Shared);
         def.Ambushes |= attacks;
@@ -94,6 +95,12 @@ public partial class GameplaySession
         NpcDef def = mob.Make(Random.Shared, saved.Level);
         (def.Id, def.OffsetX, def.OffsetZ, def.GroundHintY, def.SpawnYaw) = (saved.Id, saved.OffsetX, saved.OffsetZ, saved.GroundHintY, saved.SpawnYaw);
         return def;
+    }
+
+    internal void RemoveForTest(SpawnedNpc npc)
+    {
+        TakeOut(npc);
+        Content.RemoveCreated(npc);
     }
 
     private void SummonCommand(string text)

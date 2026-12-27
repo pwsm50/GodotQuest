@@ -104,7 +104,7 @@ public sealed partial class ContentRuntime
         {
             foreach (var npc in group.Points)
             {
-                if (npc.IsAlive || npc.RespawnTimer < 0f) continue;
+                if (npc.IsAlive || npc.Off || npc.RespawnTimer < 0f) continue;
                 npc.RespawnTimer = MathF.Max(0f, npc.RespawnTimer - dt);
                 if (npc.RespawnTimer > 0f) continue;
                 npc.RespawnTimer = Idle;
@@ -117,7 +117,7 @@ public sealed partial class ContentRuntime
             var point = npc.Def.Point!;
             if (!npc.IsAlive)
             {
-                if (point.Group.Limit > 0) continue;
+                if (npc.Off || point.Group.Limit > 0) continue;
                 if (point.Event != null)
                 {
                     if (npc.RespawnTimer < 0f) continue;
@@ -134,6 +134,8 @@ public sealed partial class ContentRuntime
             }
             npc.Age += dt;
             if (npc.Busy) { npc.Debt = 0f; continue; }
+            if (npc.Errand != null) { RunErrand(npc, dt); continue; }
+            if (npc.Halted) continue;
             if (point.Group.DespawnSeconds > 0f && npc.Age > point.Group.DespawnSeconds) { Vanish(npc); continue; }
             Wander(npc, dt);
         }
@@ -208,11 +210,7 @@ public sealed partial class ContentRuntime
     /// <summary>What a creature brings after hearing the right words.</summary>
     internal void Answer(SpawnedNpc speaker)
     {
-        if (speaker.Def.Point == null && !IsNative(speaker))
-        {
-            AnswerStranger(speaker);
-            return;
-        }
+        if (speaker.Def.Point == null && !IsNative(speaker)) return;
         foreach (var e in _population!.Events.Where(e => e.Say != 0 && e.Say == speaker.Def.OccupantType))
         {
             int type = e.Spawn[0];
@@ -227,15 +225,20 @@ public sealed partial class ContentRuntime
         {
             int value = c.ValueAt(GameClock.Minutes), before = _conditionValues.GetValueOrDefault(c.Id);
             _conditionValues[c.Id] = value;
-            foreach (var npc in _populated)
-            {
-                var point = npc.Def.Point!;
-                if (point.Condition != c.Id || c.Change == 0) continue;
-                bool active = value >= point.ConditionMin;
-                if (!active && npc.IsAlive && !npc.Busy) Vanish(npc, waits: false);
-                // Coming on fills the point at once, whatever its timer says.
-                else if (active && before < point.ConditionMin && !npc.IsAlive && c.Change >= 2) npc.RespawnTimer = point.Group.Limit > 0 ? Idle : 0f;
-            }
+            Condition(c, before, value);
+        }
+    }
+
+    private void Condition(SpawnCondition c, int before, int value)
+    {
+        foreach (var npc in _populated)
+        {
+            var point = npc.Def.Point!;
+            if (point.Condition != c.Id || c.Change == 0) continue;
+            bool active = value >= point.ConditionMin;
+            if (!active && npc.IsAlive && !npc.Busy) Vanish(npc, waits: false);
+            // Coming on fills the point at once, whatever its timer says.
+            else if (active && before < point.ConditionMin && !npc.IsAlive && c.Change >= 2) npc.RespawnTimer = point.Group.Limit > 0 ? Idle : 0f;
         }
     }
 
@@ -245,7 +248,7 @@ public sealed partial class ContentRuntime
         int taken = group.Points.Count(p => p.IsAlive || p.RespawnTimer >= 0f);
         while (taken < group.Group.Limit)
         {
-            var free = group.Points.Where(p => !p.IsAlive && p.RespawnTimer < 0f && IsActive(p.Def.Point!)).ToList();
+            var free = group.Points.Where(p => !p.IsAlive && !p.Off && p.RespawnTimer < 0f && IsActive(p.Def.Point!)).ToList();
             if (free.Count == 0) return;
             // Groups of several never refill the point that has just come up. A group of one may.
             if (group.Group.Limit > 1 && free.Count > 1 && group.Last != null) free.Remove(group.Last);
@@ -297,6 +300,7 @@ public sealed partial class ContentRuntime
         Weigh(npc);
         npc.Def.Hostile |= attacks;
         Stand(npc);
+        Appeared?.Invoke(npc);
         if (before != type.Id || level != npc.Def.Level || attacks || boss || fought != npc.Def.IsAttackable) OccupantChanged?.Invoke(npc);
     }
 
@@ -334,6 +338,8 @@ public sealed partial class ContentRuntime
         npc.PathIndex = npc.Goal = 0;
         npc.PathDirection = 1;
         npc.Heading = null;
+        npc.Errand = null;
+        npc.Halted = npc.Runs = false;
         npc.Busy = npc.Swimming = false;
         npc.Route = npc.Def.RoamPathId == null ? null : _zone.FindRoamPath(npc.Def.RoamPathId);
         PlaceAtPoint(npc);
@@ -416,8 +422,8 @@ public sealed partial class ContentRuntime
         if (!npc.IsAlive) return;
         npc.IsAlive = false;
         npc.CurrentHp = 0;
-        var point = npc.Def.Point!;
-        npc.RespawnTimer = point.Event != null ? Idle : waits ? NextTimer(point) : point.Group.Limit > 0 ? Idle : 0f;
+        if (npc.Def.Point is not { } point) npc.RespawnTimer = waits ? MathF.Max(1f, npc.Def.RespawnSeconds) : float.PositiveInfinity;
+        else npc.RespawnTimer = point.Event != null ? Idle : waits ? NextTimer(point) : point.Group.Limit > 0 ? Idle : 0f;
         Vanished?.Invoke(npc);
     }
 
@@ -427,7 +433,7 @@ public sealed partial class ContentRuntime
     {
         bool grid = npc.Route is { Points.Count: > 0 };
         if (!grid && npc.Def.Point!.Box == null) return;
-        float pace = npc.Def.Creature?.Pace ?? 0f;
+        float pace = PaceOf(npc);
         if (pace <= 0.01f) return;
         bool watched = MathF.Abs(npc.WorldX - Viewer.X) < WatchedMeters && MathF.Abs(npc.WorldZ - Viewer.Z) < WatchedMeters;
         if (!watched)
@@ -452,8 +458,21 @@ public sealed partial class ContentRuntime
     {
         if (npc.PathIndex < 0 || npc.PathIndex >= route.Points.Count) npc.PathIndex = 0;
         var target = route.Points[npc.PathIndex];
-        float dx = target.OffsetX - npc.OffsetX, dz = target.OffsetZ - npc.OffsetZ;
-        float left = MathF.Sqrt(dx * dx + dz * dz), goalY = target.FloorHint ?? npc.WorldY;
+        float goalY = target.FloorHint ?? npc.WorldY;
+        if (!StepTowards(npc, target.OffsetX, target.OffsetZ, goalY, move)) return;
+        npc.WaitTimer = PauseAt(route, target.WaitSeconds);
+        if (target.EqWaypoint is { } p && p[3] >= 0 && npc.WaitTimer > 0) npc.Yaw = p[3] * MathF.Tau / 512 - MathF.PI / 2;
+        int stop = npc.PathIndex;
+        if (route.Wander is WanderKind.OneWayRespawn or WanderKind.OneWayVanish && stop == route.Points.Count - 1) { Arrived?.Invoke(npc, stop); Vanish(npc); return; }
+        NextWaypoint(npc, route);
+        Arrived?.Invoke(npc, stop);
+    }
+
+    /// <summary>Walks part of the way to a place. True once it is there.</summary>
+    private bool StepTowards(SpawnedNpc npc, float x, float z, float goalY, float move)
+    {
+        float dx = x - npc.OffsetX, dz = z - npc.OffsetZ;
+        float left = MathF.Sqrt(dx * dx + dz * dz);
         if (left > .05f) npc.Yaw = MathF.Atan2(dx, dz);
         if (left > move)
         {
@@ -476,15 +495,12 @@ public sealed partial class ContentRuntime
                 if (!float.IsNaN(floor) && _probe!.IsWet(new Vector3(npc.WorldX, floor + 2f, npc.WorldZ))) floor = float.NaN;
             }
             npc.WorldY = float.IsNaN(floor) ? line : floor;
-            return;
+            return false;
         }
-        npc.OffsetX = target.OffsetX;
-        npc.OffsetZ = target.OffsetZ;
+        npc.OffsetX = x;
+        npc.OffsetZ = z;
         Settle(npc, goalY);
-        npc.WaitTimer = PauseAt(route, target.WaitSeconds);
-        if (target.EqWaypoint is { } p && p[3] >= 0 && npc.WaitTimer > 0) npc.Yaw = p[3] * MathF.Tau / 512 - MathF.PI / 2;
-        if (route.Wander is WanderKind.OneWayRespawn or WanderKind.OneWayVanish && npc.PathIndex == route.Points.Count - 1) { Vanish(npc); return; }
-        NextWaypoint(npc, route);
+        return true;
     }
 
     private float PauseAt(RoamPathDef route, float seconds)

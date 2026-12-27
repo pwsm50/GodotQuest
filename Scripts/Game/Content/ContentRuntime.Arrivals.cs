@@ -1,13 +1,13 @@
 namespace CampCheck.Game.Content;
 
-// What a creature brings when it dies or speaks away from home. Its own zone has fixed places for that, other zones do not,
+// What a creature brings when it dies away from home. Its own zone has fixed places for that, other zones do not,
 // so there everything appears where the creature was.
 public sealed partial class ContentRuntime
 {
     private sealed record Arrival(string Zone, int Type, bool Attacks, float X, float Y, float Z, float Yaw) { public float Wait; }
     private readonly List<Arrival> _arrivals = new();
     /// <summary>A creature wants to appear at a world position: its entry in the MobCatalog, whether it attacks, where, and which way it faces.</summary>
-    internal event Action<CatalogMob, bool, System.Numerics.Vector3, float>? Arrived;
+    internal event Action<CatalogMob, bool, System.Numerics.Vector3, float>? Followed;
 
     /// <summary>Whether this zone's own spawn rules know the creature.</summary>
     private bool IsNative(SpawnedNpc npc) => _population != null && npc.Def.HomeZone == _zone.ZoneCode;
@@ -22,12 +22,6 @@ public sealed partial class ContentRuntime
             if (e.Last && e.On.Any(type => Lives(type, dead)) || _rolls.NextSingle() * 100f >= e.Chance) continue;
             Bring(e, dead, _rolls.Next(e.CountMin, e.CountMax + 1));
         }
-    }
-
-    private void AnswerStranger(SpawnedNpc speaker)
-    {
-        if (speaker.Def.HomeZone is not { } home || speaker.Def.Creature is not { } creature) return;
-        foreach (var e in MobCatalog.Catalog.Events(home).Where(e => e.Say != 0 && e.Say == creature.Id)) Bring(e, speaker, 1);
     }
 
     private void Bring(SpawnEvent e, SpawnedNpc from, int count)
@@ -55,7 +49,7 @@ public sealed partial class ContentRuntime
             var a = _arrivals[i];
             if ((a.Wait -= dt) > 0f) continue;
             _arrivals.RemoveAt(i);
-            if (MobCatalog.Catalog.ByType(a.Zone, a.Type) is { } mob) Arrived?.Invoke(mob, a.Attacks, new(a.X, a.Y, a.Z), a.Yaw);
+            if (MobCatalog.Catalog.ByType(a.Zone, a.Type) is { } mob) Followed?.Invoke(mob, a.Attacks, new(a.X, a.Y, a.Z), a.Yaw);
         }
     }
 }

@@ -30,7 +30,7 @@ public static class ContentSelfCheck
                 mobCount += zone.Npcs.Count(n => n.IsMob);
             }
             summary = $"zones={ClassicZoneContentDatabase.Zones.Count} npcs={npcCount} mobs={mobCount} guildHalls={hallCount} " +
-                      $"dialogs={dialogCount} quests={questCount} roamPaths={roamCount} zoneLines={ClassicZoneContentDatabase.GetAllZoneLines().Count}";
+                      $"dialogs={dialogCount} quests={questCount} roamPaths={roamCount}";
         }
         catch (Exception ex)
         {
@@ -85,14 +85,12 @@ public static class ContentSelfCheck
             if (zone.Quests.Count == 0) errors.Add($"{z}: no quests");
             if (zone.GuildHalls.Count == 0) errors.Add($"{z}: no guild halls");
             if (!zone.Npcs.Any(n => n.IsMob)) errors.Add($"{z}: no attackable mobs");
-            if (zone.ZoneLines.Count == 0) errors.Add($"{z}: no zone lines");
             if (!zone.Npcs.Any(n => n.Kind == NpcKind.Guard || n.Kind == NpcKind.Merchant)) errors.Add($"{z}: no guard or merchant NPC");
 
             CheckUnique(zone.Npcs.Select(n => n.Id), $"{z} NPC", errors);
             CheckUnique(zone.Dialogs.Select(d => d.Id), $"{z} dialog", errors);
             CheckUnique(zone.Quests.Select(q => q.Id), $"{z} quest", errors);
             CheckUnique(zone.RoamPaths.Select(p => p.Id), $"{z} roam path", errors);
-            CheckUnique(zone.ZoneLines.Select(l => l.Id), $"{z} zone line", errors);
 
             foreach (NpcDef npc in zone.Npcs)
             {
@@ -158,21 +156,6 @@ public static class ContentSelfCheck
                 if (!hasComplete) errors.Add($"{z}: quest '{quest.Id}' has no dialog option to complete it");
             }
         }
-
-        var allLineIds = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-        foreach (ZoneLineDef line in ClassicZoneContentDatabase.GetAllZoneLines())
-        {
-            if (!allLineIds.Add(line.Id)) errors.Add($"duplicate zone line id '{line.Id}'");
-            if (!ClassicZoneContentDatabase.ZoneNames.ContainsKey(line.ToZone))
-                errors.Add($"zone line '{line.Id}' points to unknown zone '{line.ToZone}'");
-            if (line.RadiusMeters <= 0f) errors.Add($"zone line '{line.Id}' has non-positive radius");
-            if (float.IsNaN(line.OffsetX) || float.IsNaN(line.OffsetZ) || MathF.Abs(line.OffsetX) > 500f || MathF.Abs(line.OffsetZ) > 500f)
-                errors.Add($"zone line '{line.Id}' has an out-of-range offset");
-        }
-        if (!ClassicZoneContentDatabase.GetZoneLines("butcher").Any(l => string.Equals(l.ToZone, "gfaydark", StringComparison.OrdinalIgnoreCase)))
-            errors.Add("reverse zone line Butcherblock -> gfaydark was not generated");
-        ZoneLineDef? gfayLine = ClassicZoneContentDatabase.GetZone("gfaydark")?.ZoneLines.FirstOrDefault(l => l.ToZone == "crushbone");
-        if (gfayLine == null) errors.Add("gfaydark -> crushbone zone line missing");
     }
 
     private static void CheckUnique(IEnumerable<string> ids, string label, List<string> errors)
@@ -253,21 +236,6 @@ public static class ContentSelfCheck
         int endIndex = FindOption(drt.DialogOptions, DialogAction.End, "");
         if (endIndex < 0 || !drt.ChooseDialogOption(endIndex) || drt.InDialog)
             errors.Add("End dialog option did not close the dialog");
-
-        // Zone line detection and 3 second cooldown.
-        ZoneLineDef? line = gfay.ZoneLines.FirstOrDefault();
-        if (line == null) errors.Add("gfaydark has no zone line to test");
-        else
-        {
-            var zrt = new ContentRuntime(gfay);
-            ZoneLineDef? first = zrt.CheckZoneLines(line.OffsetX, line.OffsetZ);
-            if (first == null || first.Id != line.Id) errors.Add("zone line did not fire at its offset");
-            ZoneLineDef? blocked = zrt.CheckZoneLines(line.OffsetX, line.OffsetZ);
-            if (blocked != null) errors.Add("zone line fired twice inside the 3 second cooldown");
-            for (int i = 0; i < 8; i++) zrt.Tick(0.5f);
-            ZoneLineDef? again = zrt.CheckZoneLines(line.OffsetX, line.OffsetZ);
-            if (again == null) errors.Add("zone line did not fire again after cooldown");
-        }
     }
 
     private static int FindOption(IReadOnlyList<DialogOptionView> options, DialogAction action, string questId)

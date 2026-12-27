@@ -40,7 +40,9 @@ public partial class QuestJournalUI : CanvasLayer
     }
 
     public bool IsOpen => _root.Visible;
-    public int ActiveCount => _runtime.Quests.ActiveCount + _otherZones.Count;
+    public int ActiveCount => _runtime.Quests.ActiveCount + _otherZones.Count + (Notes?.Invoke().Count(n => !n.Note.Done) ?? 0);
+    /// <summary>EverQuest's own quests, from every zone.</summary>
+    internal Func<IEnumerable<(Game.Quests.QuestNote Note, QuestEntry Entry)>>? Notes { get; set; }
     public string SelectedQuestId => _selectedQuestId ?? "";
 
     private readonly CharacterState _character;
@@ -138,6 +140,8 @@ public partial class QuestJournalUI : CanvasLayer
         foreach (var entry in _runtime.Quests.ActiveEntries)
             yield return new Entry(entry.Def, Area(entry.Def.Id), entry);
         foreach (var e in _otherZones) yield return e;
+        foreach (var (note, entry) in Notes?.Invoke() ?? [])
+            yield return new Entry(entry.Def, new ZoneContentDef { ZoneName = note.ZoneName }, note.Done ? null : entry);
         foreach (var id in _runtime.Quests.CompletedQuestIds.Distinct())
         {
             var area = Area(id);
@@ -202,7 +206,7 @@ public partial class QuestJournalUI : CanvasLayer
         if (chosen == null)
         {
             Txt(_listBox, all.Count == 0 ? "No quests yet" : "No matching quests", 0, 0, 740, 66, 30, Gold, true);
-            Txt(_detailBox, all.Count == 0 ? "Speak to a quest giver to begin." : "Try resetting your filters.", 0, 0, 750, 64, 25, Muted);
+            Txt(_detailBox, all.Count == 0 ? "Hail the people of Norrath. What they ask for is noted here." : "Try resetting your filters.", 0, 0, 750, 64, 25, Muted);
             return;
         }
         var q = chosen.Quest;
@@ -228,7 +232,7 @@ public partial class QuestJournalUI : CanvasLayer
         }
         Fact("Quest Giver", chosen.Giver);
         Fact("Location", chosen.Zone.ZoneName);
-        Fact("Suggested Level", q.MinLevel.ToString());
+        if (q.MinLevel > 0) Fact("Suggested Level", q.MinLevel.ToString());
         Heading("Description");
         var description = Txt(canvas, q.Summary, 0, y, 826, 78, 26, "d6cfc2", wrap: true);
         y += Math.Max(88, (int)description.GetMinimumSize().Y) + 14;
@@ -243,9 +247,9 @@ public partial class QuestJournalUI : CanvasLayer
             Txt(canvas, $"{current} / {step.Count}", 712, y, 116, 62, 24, done ? Green : Gold, align: Right);
             y += 78;
         }
-        Heading("Rewards");
-        Fact("Experience", $"{q.XpReward:N0} XP");
-        Fact("Coin", FormatCopper(q.CoinRewardCopper));
+        if (q.XpReward > 0 || q.CoinRewardCopper > 0 || q.ItemRewards.Count > 0) Heading("Rewards");
+        if (q.XpReward > 0) Fact("Experience", $"{q.XpReward:N0} XP");
+        if (q.CoinRewardCopper > 0) Fact("Coin", FormatCopper(q.CoinRewardCopper));
         foreach (string item in q.ItemRewards)
         {
             Box(canvas, 0, y + 10, 824, 102, "111318");

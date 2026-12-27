@@ -30,6 +30,10 @@ public enum DialogAction
     Call,
     /// <summary>The player hands over one item and gets another. Shown only to a player who has the first and lacks the second.</summary>
     Trade,
+    /// <summary>The player says the option's words to someone with a quest script.</summary>
+    Ask,
+    /// <summary>The player hands over everything an exchange asks for.</summary>
+    Hand,
 }
 
 public enum QuestStepKind
@@ -275,6 +279,8 @@ public sealed class DialogOptionDef
     /// <summary>EverQuest item numbers for a trade: what the speaker takes, and what the player gets for it.</summary>
     internal int Takes { get; init; }
     internal int Gives { get; init; }
+    internal string Words { get; init; } = "";
+    internal Quests.Exchange? Offer { get; init; }
 }
 
 public sealed class DialogNodeDef
@@ -287,6 +293,8 @@ public sealed class DialogNodeDef
     internal string[] Hears { get; init; } = [];
     /// <summary>What the speaker does once it has said this.</summary>
     internal DialogAction Then { get; init; }
+    /// <summary>The lines were already heard as they were spoken.</summary>
+    internal bool Heard { get; init; }
     public List<DialogOptionDef> Options { get; set; } = new();
 }
 
@@ -339,27 +347,6 @@ public sealed class RoamPathDef
     public float EqZ { get; set; }
 }
 
-/// <summary>Classic zone line. Positions are offsets (metres) from each zone's focus anchor.</summary>
-public sealed class ZoneLineDef
-{
-    public string Id { get; set; } = "";
-    public string FromZone { get; set; } = "";
-    public string ToZone { get; set; } = "";
-    public string ToZoneName { get; set; } = "";
-    public float OffsetX { get; set; }
-    public float OffsetZ { get; set; }
-    public float RadiusMeters { get; set; } = 5f;
-    public float DestinationOffsetX { get; set; }
-    public float DestinationOffsetZ { get; set; }
-    public float DestinationYawRadians { get; set; }
-    /// <summary>EQ zone coordinates of the trigger when known (for example the Crushbone tunnel).</summary>
-    public bool HasEqCoords { get; set; }
-    public float EqX { get; set; }
-    public float EqY { get; set; }
-    public float EqZ { get; set; }
-    public string Note { get; set; } = "";
-}
-
 public sealed class GuildHallDef
 {
     public string ZoneCode { get; set; } = "";
@@ -387,8 +374,9 @@ public sealed class ZoneContentDef
     public List<DialogNodeDef> Dialogs { get; set; } = new();
     public List<QuestDef> Quests { get; set; } = new();
     public List<RoamPathDef> RoamPaths { get; set; } = new();
-    public List<ZoneLineDef> ZoneLines { get; set; } = new();
     public List<GuildHallDef> GuildHalls { get; set; } = new();
+    /// <summary>Creatures, routes and items that the zone's quest scripts use.</summary>
+    internal ZonePopulation? Scripted { get; set; }
 
     public NpcDef? FindNpc(string id)
     {

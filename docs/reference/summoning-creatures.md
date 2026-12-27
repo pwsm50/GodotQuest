@@ -1,6 +1,6 @@
 # Summoning creatures by name
 
-Debug mode can bring up any creature of any classic zone, anywhere. Use **F8 → Creatures** or `/summonmob name [count]`, up to 20 at a time.
+Debug mode can bring up any creature the game has data for, anywhere: everything in the classic zones, and the quest creatures of later zones up to the Planes of Power. Use **F8 → Creatures** or `/summonmob name [count]`, up to 20 at a time.
 
 ## What it is
 
@@ -21,11 +21,12 @@ Names shared by several creatures show their zone and level range, and the creat
 - It does not come back after it dies.
 - Follow-ups with fixed places appear there only in the creature's own zone. Elsewhere they appear at the body. A delayed one, such as the Keeper of Souls, is lost when you leave the zone.
 - Groups that return together or call each other back only do so at home.
-- Quest givers keep their conversations and quests only in their own zone.
+- Quest characters talk and take trades anywhere, but scripted scenes around them only run in their own zone.
+- Quest creatures of zones after the classic ones may have no loot yet, because the loot tables cover the classic zones.
 
 ## Code
 
-- `Scripts/Game/Content/MobCatalog.cs` builds the list from `ZonePopulation.Merge` of every zone, about 5,000 entries, in half a second on another thread when debug mode is turned on. New creatures in the data show up by themselves.
+- `Scripts/Game/Content/MobCatalog.cs` builds the list from `ZonePopulation.Census` of every zone, about 7,500 entries from 161 zones, in half a second on another thread when debug mode is turned on. New creatures in the data show up by themselves.
 - `NpcDef.SummonedAs` ("zone/number") marks a summoned creature. `HomeZone` comes from it. Anything that looks up data by zone must use `HomeZone` before the current zone, because Greater Faydark and the other zones number their creatures differently.
 - Saves keep that entry, the level and the place. The rest is read from the data again.
 - `Scripts/Game/GameplaySession.Summon.cs` places them, and `ContentRuntime.Arrivals.cs` handles follow-ups away from home.

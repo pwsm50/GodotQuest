@@ -1,0 +1,16 @@
+{"zone":"beholder","source":"TAKP alkabor_2026-11-18","id":16,"name":"Gorge of King Xorbb",
+"types":{
+"16013":{"n":"Diggs Duggun","m":"dwm","k":"Mob","lv":61,"sz":4,"hp":20000,"d":[143,287,29],"w":0.5,"r":35,"t":1}
+},
+"groups":{
+"q16013":{"e":[[16013,100]]}
+},
+"grids":{
+
+},
+"ground":[
+
+],
+"points":[
+{"id":325879,"g":"q16013","at":[-544,1262,5.2,0],"s":1200,"x":1,"floor":2.9}
+]}

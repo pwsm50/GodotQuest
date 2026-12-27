@@ -6,7 +6,7 @@ internal sealed class CatalogMob
     /// <summary>The zone and the creature's number there, or its name when it has none. Saves keep this.</summary>
     public string Key { get; init; } = "";
     public string Zone { get; init; } = "";
-    public string ZoneName => ClassicZoneContentDatabase.ZoneDisplayName(Zone);
+    public string ZoneName => ZoneExits.NameOf(Zone);
     public string Name { get; init; } = "";
     public NpcKind Kind { get; init; }
     public int Level { get; init; }
@@ -37,7 +37,7 @@ internal sealed class CatalogMob
 }
 
 /// <summary>
-/// Every creature that lives in a classic zone, found by name. It is built from the same data as the zones, so a
+/// Every creature the game has data for, found by name. It is built from the same data as the zones, so a
 /// summoned creature has its own level, health, faction, class, loot and scripted follow-ups.
 /// </summary>
 internal sealed class MobCatalog : NameSearch<CatalogMob>
@@ -52,6 +52,7 @@ internal sealed class MobCatalog : NameSearch<CatalogMob>
 
     private readonly Dictionary<string, ZonePopulation> _zones;
     private readonly Dictionary<string, CatalogMob> _byKey;
+    private readonly Dictionary<string, int> _scriptTypes = new();
     internal IReadOnlyCollection<CatalogMob> Mobs => _byKey.Values;
 
     private MobCatalog(List<CatalogMob> mobs, Dictionary<string, ZonePopulation> zones) : base(Sources(mobs), MaxCount, m => $"{m.ZoneName} · {m.Levels}")
@@ -63,6 +64,13 @@ internal sealed class MobCatalog : NameSearch<CatalogMob>
 
     internal CatalogMob? ByKey(string key) => _byKey.GetValueOrDefault(key);
     internal CatalogMob? ByType(string zone, int type) => ByKey($"{zone}/{type}");
+    /// <summary>The number quest scripts know a creature by. Greater Faydark's own spawns carry other numbers and go by name.</summary>
+    internal int ScriptType(NpcDef def)
+    {
+        if (def.Creature != null || def.HomeZone is not { } home || !_zones.TryGetValue(home, out var zone)) return def.NpcTypeId;
+        if (_scriptTypes.TryGetValue(def.SummonedAs!, out int known)) return known;
+        return _scriptTypes[def.SummonedAs!] = zone.Types.Values.Where(t => t.Name.Equals(def.Name, StringComparison.OrdinalIgnoreCase)).OrderBy(t => Quests.QuestScripts.Find(home, t.Id, t.Name) == null).FirstOrDefault()?.Id ?? 0;
+    }
     internal IReadOnlyList<SpawnEvent> Events(string zone) => _zones.TryGetValue(zone, out var z) ? z.Events : [];
 
     private static IEnumerable<Source> Sources(List<CatalogMob> mobs)
@@ -80,37 +88,38 @@ internal sealed class MobCatalog : NameSearch<CatalogMob>
         var zones = new Dictionary<string, ZonePopulation>();
         foreach (string code in ZonePopulation.Codes.Union(ClassicZoneContentDatabase.Zones.Keys).Order())
         {
-            if (ZonePopulation.Merge(code, "", ClassicZoneContentDatabase.GetZone(code)) is not { } content) continue;
-            var population = content.Npcs.FirstOrDefault(n => n.Point != null)?.Point!.Zone;
+            var (population, npcs) = ZonePopulation.Census(code);
+            zones[code] = population;
+            var spawns = population.Points.Concat(npcs).Select(n => n.Point).OfType<SpawnPoint>().Distinct();
+            var standing = spawns.Where(p => p.Event is not { Attacks: true }).SelectMany(p => p.Group.Entries).Select(e => e.Type).ToHashSet();
+            var ambushers = population.Events.Where(e => e.Attacks).SelectMany(e => e.Spawn).Where(t => !standing.Contains(t)).ToHashSet();
+            var hosts = npcs.Where(n => n.KeepsRole).ToLookup(n => n.Name, StringComparer.OrdinalIgnoreCase);
+            // Greater Faydark's own spawns have other numbers than its quest creatures, and the names decide which is which.
+            var own = npcs.Where(n => n.Point == null || n.KeepsRole).ToList();
+            var ownNames = code == "gfaydark" ? own.SelectMany(n => n.Choices?.Select(c => c.Name) ?? [n.Name]).ToHashSet(StringComparer.OrdinalIgnoreCase) : [];
             var names = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-            if (population != null)
+            foreach (var type in population.Types.Values)
             {
-                zones[code] = population;
-                var spawns = population.Points.Concat(content.Npcs.Where(n => n.Point != null)).Select(n => n.Point!).Distinct().ToList();
-                var standing = spawns.Where(p => p.Event is not { Attacks: true }).SelectMany(p => p.Group.Entries).Select(e => e.Type).ToHashSet();
-                foreach (var type in population.Types.Values)
+                if (type.Unseen || ownNames.Contains(type.Name)) continue;
+                names.Add(type.Name);
+                string key = $"{code}/{type.Id}";
+                mobs[key] = new CatalogMob
                 {
-                    names.Add(type.Name);
-                    string key = $"{code}/{type.Id}";
-                    mobs[key] = new CatalogMob
-                    {
-                        Key = key, Zone = code, Name = type.Name, Kind = type.Kind, Level = type.Level, MaxLevel = Math.Max(type.Level, type.MaxLevel), Type = type,
-                        Character = content.Npcs.FirstOrDefault(n => n.KeepsRole && n.Name.Equals(type.Name, StringComparison.OrdinalIgnoreCase)),
-                        Credit = population.Credits.GetValueOrDefault(type.Id), Ambushes = !standing.Contains(type.Id),
-                    };
-                }
+                    Key = key, Zone = code, Name = type.Name, Kind = type.Kind, Level = type.Level, MaxLevel = Math.Max(type.Level, type.MaxLevel), Type = type,
+                    Character = hosts[type.Name].FirstOrDefault(), Credit = population.Credits.GetValueOrDefault(type.Id), Ambushes = ambushers.Contains(type.Id),
+                };
             }
-            foreach (var npc in content.Npcs)
-            {
-                if (npc.Point != null && !npc.KeepsRole || names.Contains(npc.Name)) continue;
+            foreach (var npc in own)
                 foreach (var choice in npc.Choices?.Where(c => c.Weight > 0) ?? [null!])
                 {
                     string name = choice?.Name ?? npc.Name;
+                    if (names.Contains(name)) continue;
                     int type = choice?.Type ?? npc.SourceType ?? 0, level = choice?.Level ?? npc.Level;
                     string key = $"{code}/{(type > 0 && npc.Point == null ? type.ToString() : name)}";
+                    // A quest creature may already hold the same number.
+                    if (mobs.TryGetValue(key, out var taken) && taken.Type != null) key = $"{code}/{name}";
                     mobs.TryAdd(key, new CatalogMob { Key = key, Zone = code, Name = name, Kind = npc.Kind, Level = level, MaxLevel = level, Character = npc, ChoiceType = type });
                 }
-            }
         }
         return new(mobs.Values.ToList(), zones);
     }

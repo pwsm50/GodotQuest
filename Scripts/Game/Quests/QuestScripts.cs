@@ -1,0 +1,47 @@
+using System.IO.Compression;
+using System.Text;
+using System.Text.RegularExpressions;
+
+namespace CampCheck.Game.Quests;
+
+/// <summary>The emulator's quest scripts, unchanged, from the zip inside the game. docs/reference/quests.md says where they come from.</summary>
+internal static partial class QuestScripts
+{
+    private static readonly Lazy<Dictionary<string, ZipArchiveEntry>> Files = new(() =>
+    {
+        var stream = typeof(QuestScripts).Assembly.GetManifestResourceStream("Quests.zip") ?? throw new InvalidOperationException("Quests.zip is not embedded");
+        return new ZipArchive(stream).Entries.Where(e => e.FullName.EndsWith(".lua", StringComparison.OrdinalIgnoreCase))
+            .ToDictionary(e => e.FullName.Replace('\\', '/')[..^4], StringComparer.OrdinalIgnoreCase);
+    });
+
+    internal static IEnumerable<string> All => Files.Value.Keys;
+    internal static IEnumerable<string> In(string zone) => All.Where(f => f.StartsWith(zone + "/", StringComparison.OrdinalIgnoreCase));
+    internal static bool Exists(string path) => Files.Value.ContainsKey(path);
+
+    internal static string? Read(string path)
+    {
+        if (!Files.Value.TryGetValue(path, out var entry)) return null;
+        lock (Files.Value)
+        {
+            using var reader = new StreamReader(entry.Open(), Encoding.Latin1);
+            return reader.ReadToEnd();
+        }
+    }
+
+    /// <summary>Every item some creature takes in a trade.</summary>
+    internal static HashSet<int> Wanted => WantedItems.Value;
+    private static readonly Lazy<HashSet<int>> WantedItems = new(() => All
+        .SelectMany(f => TradeItem().Matches(Read(f)!).Select(m => int.Parse(m.Groups[1].Value))).ToHashSet());
+    [GeneratedRegex(@"\bitem[1-4]\s*=\s*(\d{4,6})\b")]
+    private static partial Regex TradeItem();
+
+    /// <summary>The script of a creature: by number, then by name, first the zone's own and then the one for every zone.</summary>
+    internal static string? Find(string zone, int type, string name)
+    {
+        string file = name.Trim().Replace(' ', '_').Replace('`', '-');
+        foreach (string folder in new[] { zone, "global" })
+            foreach (string candidate in new[] { type.ToString(), file, "#" + file })
+                if (candidate.Length > 0 && Exists($"{folder}/{candidate}")) return $"{folder}/{candidate}";
+        return null;
+    }
+}

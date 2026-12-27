@@ -14,13 +14,10 @@ public static partial class ClassicZoneContentDatabase
 {
     private static readonly Dictionary<string, ZoneContentDef> _zones = new(StringComparer.OrdinalIgnoreCase);
     private static readonly Dictionary<string, string> _zoneNames = BuildZoneNames();
-    private static readonly Dictionary<string, List<ZoneLineDef>> _linesByZone = new(StringComparer.OrdinalIgnoreCase);
-    private static readonly List<ZoneLineDef> _allLines = new();
 
     static ClassicZoneContentDatabase()
     {
         BuildAllZones();
-        BuildZoneLineIndex();
     }
 
     public static IReadOnlyDictionary<string, ZoneContentDef> Zones => _zones;
@@ -38,15 +35,6 @@ public static partial class ClassicZoneContentDatabase
 
     public static bool HasZone(string code) => _zones.ContainsKey(code);
     public static ZoneContentDef? GetZone(string code) => _zones.TryGetValue(code, out ZoneContentDef? zone) ? zone : null;
-
-    public static IReadOnlyList<ZoneLineDef> GetAllZoneLines() => _allLines;
-
-    public static IReadOnlyList<ZoneLineDef> GetZoneLines(string zoneCode)
-    {
-        return _linesByZone.TryGetValue(zoneCode, out List<ZoneLineDef>? lines)
-            ? lines
-            : Array.Empty<ZoneLineDef>();
-    }
 
     public static string ZoneDisplayName(string zoneCode)
     {
@@ -155,88 +143,7 @@ public static partial class ClassicZoneContentDatabase
             ["misty"] = "Misty Thicket",
             ["kithicor"] = "Kithicor Forest",
             ["akanon"] = "Ak'Anon",
-            ["airplane"] = "Plane of Sky",
-            ["arena"] = "The Arena",
-            ["befallen"] = "Befallen",
-            ["beholder"] = "Gorge of King Xorbb",
-            ["cauldron"] = "Dagnor's Cauldron",
-            ["cazicthule"] = "Lost Temple of Cazic-Thule",
-            ["eastkarana"] = "Eastern Plains of Karana",
-            ["fearplane"] = "Plane of Fear",
-            ["gukbottom"] = "Lower Guk",
-            ["guktop"] = "Upper Guk",
-            ["hateplane"] = "Plane of Hate",
-            ["highkeep"] = "High Keep",
-            ["highpass"] = "Highpass Hold",
-            ["kedge"] = "Kedge Keep",
-            ["kerraridge"] = "Kerra Isle",
-            ["lakerathe"] = "Lake Rathetear",
-            ["lavastorm"] = "Lavastorm Mountains",
-            ["najena"] = "Najena",
-            ["northkarana"] = "Northern Plains of Karana",
-            ["oasis"] = "Oasis of Marr",
-            ["paw"] = "Splitpaw Lair",
-            ["permafrost"] = "Permafrost Keep",
-            ["rathemtn"] = "Rathe Mountains",
-            ["runnyeye"] = "Runnyeye Citadel",
-            ["soldunga"] = "Solusek's Eye",
-            ["soldungb"] = "Nagafen's Lair",
-            ["soltemple"] = "Temple of Solusek Ro",
-            ["southkarana"] = "Southern Plains of Karana",
-            ["sro"] = "Southern Desert of Ro",
-            ["unrest"] = "Estate of Unrest",
         };
     }
 
-    private static void BuildZoneLineIndex()
-    {
-        void AddLine(ZoneLineDef line, List<ZoneLineDef> target)
-        {
-            target.Add(line);
-        }
-
-        foreach (ZoneContentDef zone in _zones.Values)
-        {
-            if (!_linesByZone.TryGetValue(zone.ZoneCode, out List<ZoneLineDef>? list))
-            {
-                list = new List<ZoneLineDef>();
-                _linesByZone[zone.ZoneCode] = list;
-            }
-            foreach (ZoneLineDef line in zone.ZoneLines)
-            {
-                AddLine(line, list);
-                _allLines.Add(line);
-            }
-        }
-
-        // Add reverse links for adjacent zones that do not have their own content file (dungeons,
-        // newbie zones). Modeled zones already declare their own lines explicitly.
-        foreach (ZoneLineDef line in _allLines.ToList())
-        {
-            if (_zones.ContainsKey(line.ToZone)) continue;
-            if (!_linesByZone.TryGetValue(line.ToZone, out List<ZoneLineDef>? target))
-            {
-                target = new List<ZoneLineDef>();
-                _linesByZone[line.ToZone] = target;
-            }
-            string reverseId = "rev_" + line.Id;
-            if (target.Any(l => l.Id == reverseId)) continue;
-            var reverse = new ZoneLineDef
-            {
-                Id = reverseId,
-                FromZone = line.ToZone,
-                ToZone = line.FromZone,
-                ToZoneName = ZoneDisplayName(line.FromZone),
-                OffsetX = line.DestinationOffsetX,
-                OffsetZ = line.DestinationOffsetZ,
-                RadiusMeters = line.RadiusMeters,
-                DestinationOffsetX = line.OffsetX,
-                DestinationOffsetZ = line.OffsetZ,
-                DestinationYawRadians = line.DestinationYawRadians + MathF.PI,
-                Note = "Reverse of " + line.Id + " (auto-generated).",
-            };
-            AddLine(reverse, target);
-            _allLines.Add(reverse);
-        }
-    }
 }

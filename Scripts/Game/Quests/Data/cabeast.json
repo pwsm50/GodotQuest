@@ -1,0 +1,17 @@
+{"zone":"cabeast","source":"TAKP alkabor_2026-11-18","id":106,"name":"Cabilis East",
+"types":{
+"106301":{"n":"an Iksar crusader","m":"hum","k":"Mob","lv":30,"sz":6,"hp":34500,"d":[8,67,28],"w":0.5,"r":55,"t":2,"f":692},
+"106302":{"n":"Bugrin the Gatherer","m":"hum","k":"Mob","lv":3,"sz":6,"hp":50,"d":[1,8,30],"w":0.5,"r":70,"f":692}
+},
+"groups":{
+
+},
+"grids":{
+
+},
+"ground":[
+{"i":14158,"n":1,"box":[-342,-342,385,385],"z":16,"s":300}
+],
+"points":[
+
+]}

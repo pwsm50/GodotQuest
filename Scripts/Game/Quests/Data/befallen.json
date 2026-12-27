@@ -1,0 +1,18 @@
+{"zone":"befallen","source":"TAKP alkabor_2026-11-18","id":36,"name":"Befallen",
+"types":{
+"36091":{"n":"Sir Ariam Arcanum","m":"ivm","k":"Npc","lv":1,"sz":5,"hp":35,"d":[1,4,30],"w":0.5,"r":35,"unseen":true},
+"36092":{"n":"a skeletal foreman","m":"ske","k":"Mob","lv":12,"sz":7,"hp":243,"d":[1,26,30],"w":0.5,"r":35},
+"36096":{"n":"Cmdr Windstream","m":"zom","k":"Mob","lv":25,"sz":6,"hp":810,"d":[3,52,30],"w":0.5,"r":35,"f":3}
+},
+"groups":{
+
+},
+"grids":{
+
+},
+"ground":[
+
+],
+"points":[
+
+]}

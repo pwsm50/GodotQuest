@@ -1,0 +1,27 @@
+{"zone":"dawnshroud","source":"TAKP alkabor_2026-11-18","id":174,"name":"The Dawnshroud Peaks",
+"types":{
+"174027":{"n":"An Age Old Rockhopper","m":"hum","k":"Mob","lv":46,"sz":14,"hp":8100,"d":[31,120,22],"w":0.5,"r":100,"t":2,"f":878},
+"174032":{"n":"Sambata Tribal Leader Garn","m":"hum","k":"Mob","lv":47,"sz":10,"hp":6872,"d":[32,123,22],"w":0.5,"r":100,"f":843},
+"174033":{"n":"Carre Harger","m":"ham","k":"Mob","lv":44,"sz":5.5,"hp":20000,"d":[29,114,23],"w":0.5,"r":100,"t":2},
+"174034":{"n":"a ravenous beast","m":"wol","k":"Mob","lv":35,"sz":6,"hp":3000,"d":[14,82,26],"w":0.5,"r":100,"t":2,"f":80},
+"174035":{"n":"an enraged beast","m":"wol","k":"Mob","lv":33,"sz":6,"hp":3000,"d":[11,76,27],"w":0.5,"r":100,"t":1,"f":80},
+"174036":{"n":"a bloodthirsty wolf","m":"wol","k":"Mob","lv":35,"sz":6,"hp":3000,"d":[14,82,26],"w":0.5,"r":100,"t":2,"f":80},
+"174037":{"n":"a rabid beast","m":"wol","k":"Mob","lv":36,"sz":6,"hp":3000,"d":[15,83,26],"w":0.5,"r":100,"t":3,"f":80},
+"174042":{"n":"A wolf","m":"ivm","k":"Npc","lv":40,"sz":14,"hp":1344,"d":[1,5,28],"w":0,"r":40,"f":623,"unseen":true},
+"174073":{"n":"Wils Otton","m":"elm","k":"Mob","lv":44,"sz":5,"hp":20000,"d":[29,142,23],"w":0.5,"r":100,"t":1,"f":1271},
+"174116":{"n":"a blood starved wolf","m":"wol","k":"Mob","lv":32,"sz":6,"hp":2000,"d":[10,73,28],"w":0.5,"r":100,"lx":36,"t":3,"f":80},
+"174117":{"n":"a fungi shroom","m":"hum","k":"Mob","lv":28,"sz":4,"hp":1220,"d":[6,61,29],"w":0.5,"r":100,"lx":31,"f":623},
+"174266":{"n":"Rock Worker","m":"ivm","k":"Npc","lv":50,"sz":6,"hp":8750,"d":[5,102,20],"w":0.5,"r":70,"unseen":true}
+},
+"groups":{
+
+},
+"grids":{
+
+},
+"ground":[
+
+],
+"points":[
+
+]}

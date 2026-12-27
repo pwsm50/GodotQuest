@@ -42,11 +42,11 @@ internal static class SummonChecks
         var clock=System.Diagnostics.Stopwatch.StartNew();
         var catalog=MobCatalog.Catalog;
         GD.Print($"SUMMON {catalog.Count} creatures of {catalog.Mobs.Select(m=>m.Zone).Distinct().Count()} zones, waited {clock.ElapsedMilliseconds} ms");
-        Check(ZonePopulation.Codes.All(z=>ClassicZoneContentDatabase.ZoneNames.ContainsKey(z)),"every zone has a name");
+        Check(ZonePopulation.Codes.All(z=>ZoneExits.NameOf(z)!=z),"every zone has a name");
         foreach(string zone in ZonePopulation.Codes)
             if(ZonePopulation.Load(zone) is {} population)
                 foreach(var type in population.Types.Values)
-                    if(catalog.ByType(zone,type.Id)?.Name!=type.Name) throw new InvalidOperationException($"{type.Name} of {zone} is missing");
+                    if(!type.Unseen && catalog.ByType(zone,type.Id)?.Name!=type.Name) throw new InvalidOperationException($"{type.Name} of {zone} is missing");
         var labels=catalog.Find("",int.MaxValue,out _);
         var wrong=labels.FirstOrDefault(e=>catalog.Named(e.Label)!=e || catalog.Named(e.Item.Key)!=e);
         Check(wrong==null,"every name in the list leads to its own creature"+(wrong==null ? "" : ": "+wrong.Label));
@@ -130,6 +130,17 @@ internal static class SummonChecks
         Check(second.Any(n=>n.Name=="Varsoon the Undying" && n.Def.Level>1),"Varsoon's death brings Varsoon the Undying");
         var sharks=await After(One("a diseased shark"));
         Check(sharks.Count(n=>n.Name=="a young shark")==3,"a diseased shark leaves three young ones");
+
+        // ----- quests, away from home as well
+        int scripted=0;
+        foreach(var giver in catalog.Mobs.Where(m=>m.Zone!=world.ZoneCode && m.Kind==NpcKind.QuestNpc).Take(60))
+        {
+            if(game.Summon(giver).FirstOrDefault() is not {} npc) continue;
+            if(!npc.Def.IsAttackable && game.Converse(npc,"Hail")) scripted++;
+            game.Content.EndDialog();
+            game.RemoveForTest(npc);
+        }
+        Check(scripted>10,$"{scripted} of 60 quest characters from other zones answer a hail");
 
         // ----- saving
         var folder=Directory.CreateTempSubdirectory("campcheck-summon");

@@ -25,13 +25,16 @@ The death of each island's boss brings a different Sirran, who takes only that i
 
 The Key Master on the first island asks 420 platinum for the Key of Swords, 200 for the Key of the Misplaced and 1 copper for Efreeti's Key, at 75 charisma.
 
+## Falling off
+
+Below the islands is a zone line to East Freeport, so falling off takes you there.
+
 ## Where the game differs
 
 - The two platforms that lead back, and any whose model the EverQuest installation lacks, are stand-ins: a stone disc with glowing runes. The others have [their own model](doors.md).
 - The two ways back were places to walk into. Here they are platforms to click.
 - Creatures that were chasing you give up when you use a platform. This is a choice for this game.
 - The keys vanish when you enter another zone, as in the later emulator.
-- Falling off returns you to safe ground. In EverQuest it sent you to another zone.
 - Sirran's bracketed words that have no known answer, such as "hassle", are not written.
 
 ## Code and checks

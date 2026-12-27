@@ -108,7 +108,8 @@ public sealed record MobSpell
 }
 
 /// <summary>A place in EverQuest's own coordinates, with the heading in its 512 steps.</summary>
-public sealed record SpellDestination(string Zone, float X, float Y, float Z, float Heading);
+/// <param name="AnyHeight">Land on the floor nearest to Z, however far away it is.</param>
+public sealed record SpellDestination(string Zone, float X, float Y, float Z, float Heading, bool AnyHeight = false);
 
 /// <summary>One line of a spell list. A priority of 0 is cast whenever it is ready.</summary>
 public sealed record MobSpellEntry(MobSpell Spell, MobSpellUse Use, int MinLevel, int MaxLevel, int Priority, int Mana, int Recast, int ResistAdjust);

@@ -524,6 +524,13 @@ public sealed partial class CombatEngine
                     Message?.Invoke($"You taunt {target.Name}!");
                 }
             }
+            if (ability.HasFlag("travel"))
+            {
+                VisualEffect?.Invoke(ability, null, false);
+                if (ability.Destination is { } place) PlayerTeleported?.Invoke(place);
+                else PlayerGated?.Invoke();
+                return;
+            }
             if (ability.HasFlag("feign"))
             {
                 DoFeignDeath();
