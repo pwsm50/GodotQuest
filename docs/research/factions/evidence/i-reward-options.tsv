@@ -1,0 +1,5 @@
+script	zone	actor	candidate_ids	line	handler	path	requirements	arguments	source
+I07670	v1	Tatsujiro the Serene	∅	53	event_trade	45>51	? #57208 → otherwise	e.self { faction = { don.faction_id.good, 20 } }	https://github.com/brynnb/idlequest-content/blob/8371fc940b9b6a2d59eb3c401de5654a11db444b/effective/quests/v1/%2523Tatsujiro_the_Serene.lua#L53
+I07673	v1	Xeib Darkskies	∅	55	event_trade	47>53	? #57209 → otherwise	e.self { faction = { don.faction_id.evil, 20 } }	https://github.com/brynnb/idlequest-content/blob/8371fc940b9b6a2d59eb3c401de5654a11db444b/effective/quests/v1/%2523Xeib_Darkskies.lua#L55
+I07703	v1	Wayfarers Mercenary Limann	∅	17	event_trade	14	? #57209	e.self { faction = { don.faction_id.evil, 20 } }	https://github.com/brynnb/idlequest-content/blob/8371fc940b9b6a2d59eb3c401de5654a11db444b/effective/quests/v1/Wayfarers_Mercenary_Limann.lua#L17
+I07705	v1	Wayfarers Mercenary Youra	∅	17	event_trade	14	? #57208	e.self { faction = { don.faction_id.good, 20 } }	https://github.com/brynnb/idlequest-content/blob/8371fc940b9b6a2d59eb3c401de5654a11db444b/effective/quests/v1/Wayfarers_Mercenary_Youra.lua#L17

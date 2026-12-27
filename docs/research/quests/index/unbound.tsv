@@ -1,0 +1,390 @@
+key	zone	actor	path	record
+I00153	abysmal	Neysia Morningbloom	abysmal/Neysia_Morningbloom.lua	zones/abysmal/i-abysmal.md#i00153
+Q00029	air_instanced	566	air_instanced/566.lua	zones/air_instanced/q-air_instanced.md#q00029
+Q00048	air_instanced	632	air_instanced/632.lua	zones/air_instanced/q-air_instanced.md#q00048
+Q00049	air_instanced	633	air_instanced/633.lua	zones/air_instanced/q-air_instanced.md#q00049
+Q00050	air_instanced	634	air_instanced/634.lua	zones/air_instanced/q-air_instanced.md#q00050
+Q00051	air_instanced	663	air_instanced/663.lua	zones/air_instanced/q-air_instanced.md#q00051
+T00027	airplane	566	airplane/566.lua	zones/airplane/t-airplane.md#t00027
+T00046	airplane	632	airplane/632.lua	zones/airplane/t-airplane.md#t00046
+T00047	airplane	633	airplane/633.lua	zones/airplane/t-airplane.md#t00047
+T00048	airplane	634	airplane/634.lua	zones/airplane/t-airplane.md#t00048
+T00049	airplane	663	airplane/663.lua	zones/airplane/t-airplane.md#t00049
+Q00146	airplane	566	airplane/566.lua	zones/airplane/q-airplane.md#q00146
+Q00165	airplane	632	airplane/632.lua	zones/airplane/q-airplane.md#q00165
+Q00166	airplane	633	airplane/633.lua	zones/airplane/q-airplane.md#q00166
+Q00167	airplane	634	airplane/634.lua	zones/airplane/q-airplane.md#q00167
+Q00168	airplane	663	airplane/663.lua	zones/airplane/q-airplane.md#q00168
+I00375	akanon	Artisan Vidi Cogsworthy	akanon/Artisan_Vidi_Cogsworthy.lua	zones/akanon/i-akanon.md#i00375
+I00588	burningwood	Faelin Bloodbriar	burningwood/Faelin_Bloodbriar.lua	zones/burningwood/i-burningwood.md#i00588
+Q00440	butcher	Lorisyn Oakwynd	butcher/Lorisyn_Oakwynd.lua	zones/butcher/q-butcher.md#q00440
+I00606	butcher	Ebenizer Sprooket	butcher/Ebenizer_Sprooket.lua	zones/butcher/i-butcher.md#i00606
+I00608	butcher	Firin McYorth	butcher/Firin_McYorth.lua	zones/butcher/i-butcher.md#i00608
+I00615	butcher	Hagbletha	butcher/Hagbletha.lua	zones/butcher/i-butcher.md#i00615
+I00616	butcher	Horgram	butcher/Horgram.lua	zones/butcher/i-butcher.md#i00616
+I00599	butcher	Translocator Stumpeh	butcher/%23Translocator_Stumpeh.lua	zones/butcher/i-butcher.md#i00599
+I00639	cabeast	Artisan Sieeva Koan	cabeast/Artisan_Sieeva_Koan.lua	zones/cabeast/i-cabeast.md#i00639
+Q00582	cazicthule	a lizard herald	cazicthule/a_lizard_herald.lua	zones/cazicthule/q-cazicthule.md#q00582
+Q00583	cazicthule	a lizard protector	cazicthule/a_lizard_protector.lua	zones/cazicthule/q-cazicthule.md#q00583
+Q00584	cazicthule	a lizard sentinel	cazicthule/a_lizard_sentinel.lua	zones/cazicthule/q-cazicthule.md#q00584
+T00468	chardok	Historian Silren Di-zok	chardok/#Historian_Silren_Di-zok.lua	zones/chardok/t-chardok.md#t00468
+Q00597	chardok	Historian Silren Di-zok	chardok/#Historian_Silren_Di-zok.lua	zones/chardok/q-chardok.md#q00597
+I00926	commands	don	commands/don.lua	zones/commands/i-commands.md#i00926
+I00927	commands	endurance	commands/endurance.lua	zones/commands/i-commands.md#i00927
+I00928	commands	lockouts	commands/lockouts.lua	zones/commands/i-commands.md#i00928
+I00929	commands	time left	commands/time_left.lua	zones/commands/i-commands.md#i00929
+I00976	constants	instance versions	constants/instance_versions.lua	zones/constants/i-constants.md#i00976
+Q00725	cshome2	projection of Druzzil Ro	cshome2/projection_of_Druzzil_Ro.lua	zones/cshome2/q-cshome2.md#q00725
+Q00931	ecommons	a shady smuggler	ecommons/a_shady_smuggler.lua	zones/ecommons/q-ecommons.md#q00931
+Q00918	ecommons	Agent of Druzzil	ecommons/Agent_of_Druzzil.lua	zones/ecommons/q-ecommons.md#q00918
+Q00927	ecommons	Lorisyn Oakwynd	ecommons/Lorisyn_Oakwynd.lua	zones/ecommons/q-ecommons.md#q00927
+I01474	encounters	behind closed doors	encounters/behind_closed_doors.lua	zones/encounters/i-encounters.md#i01474
+I01483	encounters	death comes swiftly	encounters/death_comes_swiftly.lua	zones/encounters/i-encounters.md#i01483
+I01484	encounters	diving for lavarocks	encounters/diving_for_lavarocks.lua	zones/encounters/i-encounters.md#i01484
+I01485	encounters	dragons egg	encounters/dragons_egg.lua	zones/encounters/i-encounters.md#i01485
+I01491	encounters	forbins elixir	encounters/forbins_elixir.lua	zones/encounters/i-encounters.md#i01491
+I01495	encounters	goblins	encounters/goblins.lua	zones/encounters/i-encounters.md#i01495
+I01496	encounters	grounding the drakes	encounters/grounding_the_drakes.lua	zones/encounters/i-encounters.md#i01496
+I01508	encounters	infested	encounters/infested.lua	zones/encounters/i-encounters.md#i01508
+I01517	encounters	lavaspinner hunting	encounters/lavaspinner_hunting.lua	zones/encounters/i-encounters.md#i01517
+I01518	encounters	lavaspinners locals	encounters/lavaspinners_locals.lua	zones/encounters/i-encounters.md#i01518
+I01547	encounters	raiders	encounters/raiders.lua	zones/encounters/i-encounters.md#i01547
+I01552	encounters	rival party	encounters/rival_party.lua	zones/encounters/i-encounters.md#i01552
+I01560	encounters	scrap metal	encounters/scrap_metal.lua	zones/encounters/i-encounters.md#i01560
+I01566	encounters	spiders eye	encounters/spiders_eye.lua	zones/encounters/i-encounters.md#i01566
+I01578	encounters	the drake menace	encounters/the_drake_menace.lua	zones/encounters/i-encounters.md#i01578
+I01579	encounters	the gilded scroll	encounters/the_gilded_scroll.lua	zones/encounters/i-encounters.md#i01579
+I01593	encounters	web of lies	encounters/web_of_lies.lua	zones/encounters/i-encounters.md#i01593
+I01639	erudnext	a diseased shark	erudnext/a_diseased_shark.lua	zones/erudnext/i-erudnext.md#i01639
+I01603	erudnext	Artisan Gorion Telld-Mare	erudnext/Artisan_Gorion_Telld-Mare.lua	zones/erudnext/i-erudnext.md#i01603
+Q01050	everfrost	Lorisyn Oakwynd	everfrost/Lorisyn_Oakwynd.lua	zones/everfrost/q-everfrost.md#q01050
+I01675	everfrost	Arnis McLish	everfrost/Arnis_McLish.lua	zones/everfrost/i-everfrost.md#i01675
+I01676	everfrost	Bryndin McMill	everfrost/Bryndin_McMill.lua	zones/everfrost/i-everfrost.md#i01676
+I01682	everfrost	Lich of Miragul	everfrost/Lich_of_Miragul.lua	zones/everfrost/i-everfrost.md#i01682
+I01683	everfrost	Mathii Fauris	everfrost/Mathii_Fauris.lua	zones/everfrost/i-everfrost.md#i01683
+I01685	everfrost	Qileour Bahiael	everfrost/Qileour_Bahiael.lua	zones/everfrost/i-everfrost.md#i01685
+I01687	everfrost	Snowflake	everfrost/Snowflake.lua	zones/everfrost/i-everfrost.md#i01687
+I01688	everfrost	Soulbinder Garnog	everfrost/Soulbinder_Garnog.lua	zones/everfrost/i-everfrost.md#i01688
+I01689	everfrost	Sulgar	everfrost/Sulgar.lua	zones/everfrost/i-everfrost.md#i01689
+I01696	everfrost	tainted wooly mammoth	everfrost/tainted_wooly_mammoth.lua	zones/everfrost/i-everfrost.md#i01696
+I01690	everfrost	Talin O-Donal	everfrost/Talin_O-Donal.lua	zones/everfrost/i-everfrost.md#i01690
+I01692	everfrost	Trankia	everfrost/Trankia.lua	zones/everfrost/i-everfrost.md#i01692
+I01693	everfrost	Trelsa McKindle	everfrost/Trelsa_McKindle.lua	zones/everfrost/i-everfrost.md#i01693
+I01694	everfrost	Tundra Jack	everfrost/Tundra_Jack.lua	zones/everfrost/i-everfrost.md#i01694
+I01702	fangnash	Fangnash False Trail	fangnash/Fangnash_False_Trail.lua	zones/fangnash/i-fangnash.md#i01702
+I01703	fangnash	Fangnash Hound Handler	fangnash/Fangnash_Hound_Handler.lua	zones/fangnash/i-fangnash.md#i01703
+Q01066	fear_instanced	Wraith of a Shissar	fear_instanced/Wraith_of_a_Shissar.lua	zones/fear_instanced/q-fear_instanced.md#q01066
+T00909	fearplane	Wraith of a Shissar	fearplane/Wraith_of_a_Shissar.lua	zones/fearplane/t-fearplane.md#t00909
+Q01092	fearplane	Wraith of a Shissar	fearplane/Wraith_of_a_Shissar.lua	zones/fearplane/q-fearplane.md#q01092
+Q01120	feerrott	Lorisyn Oakwynd	feerrott/Lorisyn_Oakwynd.lua	zones/feerrott/q-feerrott.md#q01120
+I01754	feerrott	Klob Pulp	feerrott/Klob_Pulp.lua	zones/feerrott/i-feerrott.md#i01754
+I01763	felwithea	Artisan Elistar Vorann	felwithea/Artisan_Elistar_Vorann.lua	zones/felwithea/i-felwithea.md#i01763
+T01026	firiona	Gillia Brissok	firiona/Gillia_Brissok.lua	zones/firiona/t-firiona.md#t01026
+Q01212	firiona	Gillia Brissok	firiona/Gillia_Brissok.lua	zones/firiona/q-firiona.md#q01212
+I01975	freeporteast	Sir Artanis	freeporteast/Sir_Artanis.lua	zones/freeporteast/i-freeporteast.md#i01975
+I02071	freeportwest	Velan Torresk	freeportwest/Velan_Torresk.lua	zones/freeportwest/i-freeportwest.md#i02071
+T01074	freporte	10183	freporte/10183.lua	zones/freporte/t-freporte.md#t01074
+T01090	freporte	Guard Bribbely	freporte/Guard_Bribbely.lua	zones/freporte/t-freporte.md#t01090
+T01146	freporte	Sir Artanis	freporte/Sir_Artanis.lua	zones/freporte/t-freporte.md#t01146
+Q01259	freporte	10183	freporte/10183.lua	zones/freporte/q-freporte.md#q01259
+Q01275	freporte	Guard Bribbely	freporte/Guard_Bribbely.lua	zones/freporte/q-freporte.md#q01275
+Q01312	freporte	Sir Artanis	freporte/Sir_Artanis.lua	zones/freporte/q-freporte.md#q01312
+I02078	freporte	Artisan Vivian Selgan	freporte/Artisan_Vivian_Selgan.lua	zones/freporte/i-freporte.md#i02078
+I02128	freporte	Sir Artanis	freporte/Sir_Artanis.lua	zones/freporte/i-freporte.md#i02128
+T01231	freportn	Zigg Flinn	freportn/Zigg_Flinn.lua	zones/freportn/t-freportn.md#t01231
+Q01378	freportn	Zigg Flinn	freportn/Zigg_Flinn.lua	zones/freportn/q-freportn.md#q01378
+T01309	frontiermtns	92118	frontiermtns/92118.lua	zones/frontiermtns/t-frontiermtns.md#t01309
+Q01434	frontiermtns	92118	frontiermtns/92118.lua	zones/frontiermtns/q-frontiermtns.md#q01434
+T01353	fungusgrove	Draz Nuraks Warder	fungusgrove/#Draz_Nuraks_Warder.lua	zones/fungusgrove/t-fungusgrove.md#t01353
+Q01478	fungusgrove	Draz Nuraks Warder	fungusgrove/#Draz_Nuraks_Warder.lua	zones/fungusgrove/q-fungusgrove.md#q01478
+Q01521	gfaydark	Gwelian Wyn	gfaydark/Gwelian_Wyn.lua	zones/gfaydark/q-gfaydark.md#q01521
+Q01534	gfaydark	Lorisyn Oakwynd	gfaydark/Lorisyn_Oakwynd.lua	zones/gfaydark/q-gfaydark.md#q01534
+I02326	gfaydark	Artisan Calian Silverlake	gfaydark/Artisan_Calian_Silverlake.lua	zones/gfaydark/i-gfaydark.md#i02326
+I02327	gfaydark	Artisan Nala Goldenthorn	gfaydark/Artisan_Nala_Goldenthorn.lua	zones/gfaydark/i-gfaydark.md#i02327
+T01476	grimling	Veteran Darznel	grimling/Veteran_Darznel.lua	zones/grimling/t-grimling.md#t01476
+Q01605	grimling	Veteran Darznel	grimling/Veteran_Darznel.lua	zones/grimling/q-grimling.md#q01605
+T01569	halas	Dom McMarrin	halas/Dom_McMarrin.lua	zones/halas/t-halas.md#t01569
+T01572	halas	Garn McMarrin	halas/Garn_McMarrin.lua	zones/halas/t-halas.md#t01572
+T01582	halas	Lish McMarrin	halas/Lish_McMarrin.lua	zones/halas/t-halas.md#t01582
+Q01699	halas	Dom McMarrin	halas/Dom_McMarrin.lua	zones/halas/q-halas.md#q01699
+Q01703	halas	Garn McMarrin	halas/Garn_McMarrin.lua	zones/halas/q-halas.md#q01703
+Q01713	halas	Lish McMarrin	halas/Lish_McMarrin.lua	zones/halas/q-halas.md#q01713
+I02755	halas	Artisan Kjell Sunrunner	halas/Artisan_Kjell_Sunrunner.lua	zones/halas/i-halas.md#i02755
+I02942	highpasshold	Guard Becker	highpasshold/Guard_Becker.lua	zones/highpasshold/i-highpasshold.md#i02942
+I02944	highpasshold	Guard Stald	highpasshold/Guard_Stald.lua	zones/highpasshold/i-highpasshold.md#i02944
+I02950	highpasshold	Scar	highpasshold/Scar.lua	zones/highpasshold/i-highpasshold.md#i02950
+T01810	innothule	Forager Grik	innothule/Forager_Grik.lua	zones/innothule/t-innothule.md#t01810
+Q02012	innothule	Forager Grik	innothule/Forager_Grik.lua	zones/innothule/q-innothule.md#q02012
+Q02013	innothule	Lorisyn Oakwynd	innothule/Lorisyn_Oakwynd.lua	zones/innothule/q-innothule.md#q02013
+I03218	innothule	Forager Grik	innothule/Forager_Grik.lua	zones/innothule/i-innothule.md#i03218
+I03225	innothuleb	Forager Grik	innothuleb/Forager_Grik.lua	zones/innothuleb/i-innothuleb.md#i03225
+I03227	innothuleb	Lynuga	innothuleb/Lynuga.lua	zones/innothuleb/i-innothuleb.md#i03227
+I03232	items	CHRMAllResist	items/CHRMAllResist.lua	zones/items/i-items.md#i03232
+I03230	items	CHRMATandBeg	items/CHRMATandBeg.lua	zones/items/i-items.md#i03230
+I03233	items	CHRMBaneWeapon	items/CHRMBaneWeapon.lua	zones/items/i-items.md#i03233
+I03234	items	CHRMBrotherhood	items/CHRMBrotherhood.lua	zones/items/i-items.md#i03234
+I03235	items	CHRMCasterWeapon	items/CHRMCasterWeapon.lua	zones/items/i-items.md#i03235
+I03236	items	CHRMCastingSpecial	items/CHRMCastingSpecial.lua	zones/items/i-items.md#i03236
+I03237	items	CHRMChaGain	items/CHRMChaGain.lua	zones/items/i-items.md#i03237
+I03238	items	CHRMCommonLang	items/CHRMCommonLang.lua	zones/items/i-items.md#i03238
+I03239	items	CHRMDay	items/CHRMDay.lua	zones/items/i-items.md#i03239
+I03241	items	CHRMDexGain	items/CHRMDexGain.lua	zones/items/i-items.md#i03241
+I03242	items	CHRMEmeraldWarrior	items/CHRMEmeraldWarrior.lua	zones/items/i-items.md#i03242
+I03245	items	CHRMFewerMemmed	items/CHRMFewerMemmed.lua	zones/items/i-items.md#i03245
+I03244	items	CHRMFewPlayers	items/CHRMFewPlayers.lua	zones/items/i-items.md#i03244
+I03246	items	CHRMGoDHour	items/CHRMGoDHour.lua	zones/items/i-items.md#i03246
+I03247	items	CHRMGold	items/CHRMGold.lua	zones/items/i-items.md#i03247
+I03248	items	CHRMGroupHPVal	items/CHRMGroupHPVal.lua	zones/items/i-items.md#i03248
+I03249	items	CHRMHighAgiDex	items/CHRMHighAgiDex.lua	zones/items/i-items.md#i03249
+I03250	items	CHRMHighCha	items/CHRMHighCha.lua	zones/items/i-items.md#i03250
+I03251	items	CHRMHighIntDex	items/CHRMHighIntDex.lua	zones/items/i-items.md#i03251
+I03253	items	CHRMHighWisAgi	items/CHRMHighWisAgi.lua	zones/items/i-items.md#i03253
+I03254	items	CHRMHunger	items/CHRMHunger.lua	zones/items/i-items.md#i03254
+I03255	items	CHRMIllusion	items/CHRMIllusion.lua	zones/items/i-items.md#i03255
+I03256	items	CHRMIllusionDecay	items/CHRMIllusionDecay.lua	zones/items/i-items.md#i03256
+I03258	items	CHRMLDoNAC	items/CHRMLDoNAC.lua	zones/items/i-items.md#i03258
+I03259	items	CHRMLDoNAGI	items/CHRMLDoNAGI.lua	zones/items/i-items.md#i03259
+I03260	items	CHRMLDoNCHA	items/CHRMLDoNCHA.lua	zones/items/i-items.md#i03260
+I03261	items	CHRMLDoNDEX	items/CHRMLDoNDEX.lua	zones/items/i-items.md#i03261
+I03262	items	CHRMLDoNINT	items/CHRMLDoNINT.lua	zones/items/i-items.md#i03262
+I03263	items	CHRMLDoNSTA	items/CHRMLDoNSTA.lua	zones/items/i-items.md#i03263
+I03264	items	CHRMLDoNSTR	items/CHRMLDoNSTR.lua	zones/items/i-items.md#i03264
+I03265	items	CHRMLDoNWIS	items/CHRMLDoNWIS.lua	zones/items/i-items.md#i03265
+I03266	items	CHRMLightMeleeWeap	items/CHRMLightMeleeWeap.lua	zones/items/i-items.md#i03266
+I03267	items	CHRMLowWeight	items/CHRMLowWeight.lua	zones/items/i-items.md#i03267
+I03269	items	CHRMNight	items/CHRMNight.lua	zones/items/i-items.md#i03269
+I03270	items	CHRMNoBuffs	items/CHRMNoBuffs.lua	zones/items/i-items.md#i03270
+I03271	items	CHRMNoHasteBuff	items/CHRMNoHasteBuff.lua	zones/items/i-items.md#i03271
+I03272	items	CHRMPlateWeapon	items/CHRMPlateWeapon.lua	zones/items/i-items.md#i03272
+I03273	items	CHRMPlatinum	items/CHRMPlatinum.lua	zones/items/i-items.md#i03273
+I03276	items	CHRMPriestWeapon	items/CHRMPriestWeapon.lua	zones/items/i-items.md#i03276
+I03278	items	CHRMRaining	items/CHRMRaining.lua	zones/items/i-items.md#i03278
+I03279	items	CHRMRareLang	items/CHRMRareLang.lua	zones/items/i-items.md#i03279
+I03280	items	CHRMRarundel	items/CHRMRarundel.lua	zones/items/i-items.md#i03280
+I03281	items	CHRMSafeFall	items/CHRMSafeFall.lua	zones/items/i-items.md#i03281
+I03283	items	CHRMTimeInZone2	items/CHRMTimeInZone2.lua	zones/items/i-items.md#i03283
+I03285	items	OOWBazuCharm	items/OOWBazuCharm.lua	zones/items/i-items.md#i03285
+I03286	items	OOWFeranCharm	items/OOWFeranCharm.lua	zones/items/i-items.md#i03286
+I03287	items	OOWMagneticCharm	items/OOWMagneticCharm.lua	zones/items/i-items.md#i03287
+I03288	items	OOWMurkCharm	items/OOWMurkCharm.lua	zones/items/i-items.md#i03288
+T01887	kael	Sentinel Mjakkor	kael/#Sentinel_Mjakkor.lua	zones/kael/t-kael.md#t01887
+Q02090	kael	Sentinel Mjakkor	kael/#Sentinel_Mjakkor.lua	zones/kael/q-kael.md#q02090
+I03413	kaladima	Artisan Yar Shiverbrow	kaladima/Artisan_Yar_Shiverbrow.lua	zones/kaladima/i-kaladima.md#i03413
+I03432	kaladima	Taldrik Stumpystout	kaladima/Taldrik_Stumpystout.lua	zones/kaladima/i-kaladima.md#i03432
+T02064	kaladimb	Guard Jure	kaladimb/Guard_Jure.lua	zones/kaladimb/t-kaladimb.md#t02064
+Q02267	kaladimb	Guard Jure	kaladimb/Guard_Jure.lua	zones/kaladimb/q-kaladimb.md#q02267
+T02114	katta	Did	katta/Did.lua	zones/katta/t-katta.md#t02114
+Q02317	katta	Did	katta/Did.lua	zones/katta/q-katta.md#q02317
+Q02523	lavastorm	Agent of Druzzil	lavastorm/Agent_of_Druzzil.lua	zones/lavastorm/q-lavastorm.md#q02523
+Q02632	mistmoore	Durac Goturmominaheadlok	mistmoore/Durac_Goturmominaheadlok.lua	zones/mistmoore/q-mistmoore.md#q02632
+Q02651	misty	Lorisyn Oakwynd	misty/Lorisyn_Oakwynd.lua	zones/misty/q-misty.md#q02651
+I03864	misty	Deputy Asler	misty/Deputy_Asler.lua	zones/misty/i-misty.md#i03864
+T02459	nektulos	Vol T-Vke	nektulos/Vol_T-Vke.lua	zones/nektulos/t-nektulos.md#t02459
+Q02690	nektulos	Vol T-Vke	nektulos/Vol_T-Vke.lua	zones/nektulos/q-nektulos.md#q02690
+T02463	neriaka	Andara C-Luzz	neriaka/Andara_C-Luzz.lua	zones/neriaka/t-neriaka.md#t02463
+Q02694	neriaka	Andara C-Luzz	neriaka/Andara_C-Luzz.lua	zones/neriaka/q-neriaka.md#q02694
+I04080	neriaka	Andara C-Luzz	neriaka/Andara_C-Luzz.lua	zones/neriaka/i-neriaka.md#i04080
+I04091	neriaka	Soulbinder Novalu	neriaka/Soulbinder_Novalu.lua	zones/neriaka/i-neriaka.md#i04091
+I04100	neriakb	Artisan Dosan Vis-moor	neriakb/Artisan_Dosan_Vis-moor.lua	zones/neriakb/i-neriakb.md#i04100
+T02549	neriakc	Qrixat Du-voy	neriakc/Qrixat_Du-voy.lua	zones/neriakc/t-neriakc.md#t02549
+Q02783	neriakc	Qrixat Du-voy	neriakc/Qrixat_Du-voy.lua	zones/neriakc/q-neriakc.md#q02783
+T02589	nexus	Eslof Runsalark	nexus/Eslof_Runsalark.lua	zones/nexus/t-nexus.md#t02589
+T02598	nexus	Serisn Galaskof	nexus/Serisn_Galaskof.lua	zones/nexus/t-nexus.md#t02598
+Q02823	nexus	Eslof Runsalark	nexus/Eslof_Runsalark.lua	zones/nexus/q-nexus.md#q02823
+Q02832	nexus	Serisn Galaskof	nexus/Serisn_Galaskof.lua	zones/nexus/q-nexus.md#q02832
+T02611	northkarana	Gorri Fallstine	northkarana/Gorri_Fallstine.lua	zones/northkarana/t-northkarana.md#t02611
+Q02845	northkarana	Gorri Fallstine	northkarana/Gorri_Fallstine.lua	zones/northkarana/q-northkarana.md#q02845
+I04215	northkarana	Norrath Scion	northkarana/Norrath_Scion.lua	zones/northkarana/i-northkarana.md#i04215
+I04254	nro	Tarakix V-Rasym	nro/Tarakix_V-Rasym.lua	zones/nro/i-nro.md#i04254
+I04290	oggok	Artisan Garth Okken	oggok/Artisan_Garth_Okken.lua	zones/oggok/i-oggok.md#i04290
+I04318	oggok	Uglan	oggok/Uglan.lua	zones/oggok/i-oggok.md#i04318
+T02697	overthere	High Priest I-Xar	overthere/#High_Priest_I-Xar.lua	zones/overthere/t-overthere.md#t02697
+Q02931	overthere	High Priest I-Xar	overthere/#High_Priest_I-Xar.lua	zones/overthere/q-overthere.md#q02931
+I04391	paineel	Artisan Korzan Virimove	paineel/Artisan_Korzan_Virimove.lua	zones/paineel/i-paineel.md#i04391
+I04714	pojustice	an accursed prisoner	pojustice/an_accursed_prisoner.lua	zones/pojustice/i-pojustice.md#i04714
+I04729	poknowledge	Mister Lockout	poknowledge/%23Mister_Lockout.lua	zones/poknowledge/i-poknowledge.md#i04729
+I04903	poknowledge	Ratlan Matrick	poknowledge/Ratlan_Matrick.lua	zones/poknowledge/i-poknowledge.md#i04903
+I05045	postorms	Woodspirit Trigger	postorms/Woodspirit_Trigger.lua	zones/postorms/i-postorms.md#i05045
+Q03716	qey2hh1	Lorisyn Oakwynd	qey2hh1/Lorisyn_Oakwynd.lua	zones/qey2hh1/q-qey2hh1.md#q03716
+I05497	qeynos	Dravel Axethrasher	qeynos/Dravel_Axethrasher.lua	zones/qeynos/i-qeynos.md#i05497
+T03663	qeynos2	Guard Ginton	qeynos2/Guard_Ginton.lua	zones/qeynos2/t-qeynos2.md#t03663
+T03670	qeynos2	Guard Shorm	qeynos2/Guard_Shorm.lua	zones/qeynos2/t-qeynos2.md#t03670
+T03671	qeynos2	Guard Simkin	qeynos2/Guard_Simkin.lua	zones/qeynos2/t-qeynos2.md#t03671
+Q03908	qeynos2	Guard Ginton	qeynos2/Guard_Ginton.lua	zones/qeynos2/q-qeynos2.md#q03908
+Q03914	qeynos2	Guard Shorm	qeynos2/Guard_Shorm.lua	zones/qeynos2/q-qeynos2.md#q03914
+Q03915	qeynos2	Guard Simkin	qeynos2/Guard_Simkin.lua	zones/qeynos2/q-qeynos2.md#q03915
+Q03988	qeytoqrg	Lorisyn Oakwynd	qeytoqrg/Lorisyn_Oakwynd.lua	zones/qeytoqrg/q-qeytoqrg.md#q03988
+Q04000	qeytoqrg	Soulbinder Torvald	qeytoqrg/Soulbinder_Torvald.lua	zones/qeytoqrg/q-qeytoqrg.md#q04000
+I05808	rathemtn	Artisan Srekta Froreki	rathemtn/Artisan_Srekta_Froreki.lua	zones/rathemtn/i-rathemtn.md#i05808
+I05846	rathemtn	Soulbinder Zlippi	rathemtn/Soulbinder_Zlippi.lua	zones/rathemtn/i-rathemtn.md#i05846
+T03843	rivervale	Deputy Alltin	rivervale/Deputy_Alltin.lua	zones/rivervale/t-rivervale.md#t03843
+T03846	rivervale	Deputy Beedo	rivervale/Deputy_Beedo.lua	zones/rivervale/t-rivervale.md#t03846
+T03847	rivervale	Deputy Cheel	rivervale/Deputy_Cheel.lua	zones/rivervale/t-rivervale.md#t03847
+T03849	rivervale	Deputy Deego	rivervale/Deputy_Deego.lua	zones/rivervale/t-rivervale.md#t03849
+T03851	rivervale	Deputy Finlip	rivervale/Deputy_Finlip.lua	zones/rivervale/t-rivervale.md#t03851
+T03852	rivervale	Deputy Fozon	rivervale/Deputy_Fozon.lua	zones/rivervale/t-rivervale.md#t03852
+T03854	rivervale	Deputy Gozan	rivervale/Deputy_Gozan.lua	zones/rivervale/t-rivervale.md#t03854
+T03855	rivervale	Deputy Heepo	rivervale/Deputy_Heepo.lua	zones/rivervale/t-rivervale.md#t03855
+T03858	rivervale	Deputy Hiltop	rivervale/Deputy_Hiltop.lua	zones/rivervale/t-rivervale.md#t03858
+T03859	rivervale	Deputy Jeggin	rivervale/Deputy_Jeggin.lua	zones/rivervale/t-rivervale.md#t03859
+T03864	rivervale	Deputy Niepo	rivervale/Deputy_Niepo.lua	zones/rivervale/t-rivervale.md#t03864
+T03865	rivervale	Deputy Olo	rivervale/Deputy_Olo.lua	zones/rivervale/t-rivervale.md#t03865
+T03867	rivervale	Deputy Pigon	rivervale/Deputy_Pigon.lua	zones/rivervale/t-rivervale.md#t03867
+T03868	rivervale	Deputy Pittin	rivervale/Deputy_Pittin.lua	zones/rivervale/t-rivervale.md#t03868
+T03875	rivervale	Deputy Tilo	rivervale/Deputy_Tilo.lua	zones/rivervale/t-rivervale.md#t03875
+T03876	rivervale	Deputy Tizzin	rivervale/Deputy_Tizzin.lua	zones/rivervale/t-rivervale.md#t03876
+T03877	rivervale	Deputy Tocat	rivervale/Deputy_Tocat.lua	zones/rivervale/t-rivervale.md#t03877
+T03879	rivervale	Deputy Zopo	rivervale/Deputy_Zopo.lua	zones/rivervale/t-rivervale.md#t03879
+T03902	rivervale	Rellix	rivervale/Rellix.lua	zones/rivervale/t-rivervale.md#t03902
+Q04091	rivervale	Deputy Alltin	rivervale/Deputy_Alltin.lua	zones/rivervale/q-rivervale.md#q04091
+Q04094	rivervale	Deputy Beedo	rivervale/Deputy_Beedo.lua	zones/rivervale/q-rivervale.md#q04094
+Q04095	rivervale	Deputy Cheel	rivervale/Deputy_Cheel.lua	zones/rivervale/q-rivervale.md#q04095
+Q04097	rivervale	Deputy Deego	rivervale/Deputy_Deego.lua	zones/rivervale/q-rivervale.md#q04097
+Q04099	rivervale	Deputy Finlip	rivervale/Deputy_Finlip.lua	zones/rivervale/q-rivervale.md#q04099
+Q04100	rivervale	Deputy Fozon	rivervale/Deputy_Fozon.lua	zones/rivervale/q-rivervale.md#q04100
+Q04102	rivervale	Deputy Gozan	rivervale/Deputy_Gozan.lua	zones/rivervale/q-rivervale.md#q04102
+Q04103	rivervale	Deputy Heepo	rivervale/Deputy_Heepo.lua	zones/rivervale/q-rivervale.md#q04103
+Q04106	rivervale	Deputy Hiltop	rivervale/Deputy_Hiltop.lua	zones/rivervale/q-rivervale.md#q04106
+Q04107	rivervale	Deputy Jeggin	rivervale/Deputy_Jeggin.lua	zones/rivervale/q-rivervale.md#q04107
+Q04112	rivervale	Deputy Niepo	rivervale/Deputy_Niepo.lua	zones/rivervale/q-rivervale.md#q04112
+Q04113	rivervale	Deputy Olo	rivervale/Deputy_Olo.lua	zones/rivervale/q-rivervale.md#q04113
+Q04115	rivervale	Deputy Pigon	rivervale/Deputy_Pigon.lua	zones/rivervale/q-rivervale.md#q04115
+Q04116	rivervale	Deputy Pittin	rivervale/Deputy_Pittin.lua	zones/rivervale/q-rivervale.md#q04116
+Q04123	rivervale	Deputy Tilo	rivervale/Deputy_Tilo.lua	zones/rivervale/q-rivervale.md#q04123
+Q04124	rivervale	Deputy Tizzin	rivervale/Deputy_Tizzin.lua	zones/rivervale/q-rivervale.md#q04124
+Q04125	rivervale	Deputy Tocat	rivervale/Deputy_Tocat.lua	zones/rivervale/q-rivervale.md#q04125
+Q04127	rivervale	Deputy Zopo	rivervale/Deputy_Zopo.lua	zones/rivervale/q-rivervale.md#q04127
+Q04150	rivervale	Rellix	rivervale/Rellix.lua	zones/rivervale/q-rivervale.md#q04150
+I05867	rivervale	Artisan Bill Whistletop copy	rivervale/Artisan_Bill_Whistletop%20copy.lua	zones/rivervale/i-rivervale.md#i05867
+I05981	riwwi	Animal Handler Yluxx	riwwi/Animal_Handler_Yluxx.lua	zones/riwwi/i-riwwi.md#i05981
+I05948	riwwi	Animal Trainer Kayzlc	riwwi/%23Animal_Trainer_Kayzlc.lua	zones/riwwi/i-riwwi.md#i05948
+T03915	runnyeye	A layer	runnyeye/A_layer.lua	zones/runnyeye/t-runnyeye.md#t03915
+T04298	sharvahl	Dar Khura Guraat	sharvahl/Dar_Khura_Guraat.lua	zones/sharvahl/t-sharvahl.md#t04298
+Q04546	sharvahl	Dar Khura Guraat	sharvahl/Dar_Khura_Guraat.lua	zones/sharvahl/q-sharvahl.md#q04546
+I06362	sharvahl	Artisan Vuro Padfoot	sharvahl/Artisan_Vuro_Padfoot.lua	zones/sharvahl/i-sharvahl.md#i06362
+T04479	skyshrine	The Sleeper	skyshrine/#The_Sleeper.lua	zones/skyshrine/t-skyshrine.md#t04479
+Q04728	skyshrine	The Sleeper	skyshrine/#The_Sleeper.lua	zones/skyshrine/q-skyshrine.md#q04728
+T04565	soldunga	safetynet	soldunga/#safetynet.lua	zones/soldunga/t-soldunga.md#t04565
+Q04812	soldunga	safetynet	soldunga/#safetynet.lua	zones/soldunga/q-soldunga.md#q04812
+I06750	southro	Terrorantula	southro/Terrorantula.lua	zones/southro/i-southro.md#i06750
+I06757	spells	1337	spells/1337.lua	zones/spells/i-spells.md#i06757
+I06759	spells	1372	spells/1372.lua	zones/spells/i-spells.md#i06759
+I06760	spells	1373	spells/1373.lua	zones/spells/i-spells.md#i06760
+I06768	spells	4176	spells/4176.lua	zones/spells/i-spells.md#i06768
+I06769	spells	4177	spells/4177.lua	zones/spells/i-spells.md#i06769
+I06793	spells	8235	spells/8235.lua	zones/spells/i-spells.md#i06793
+I06794	spells	8236	spells/8236.lua	zones/spells/i-spells.md#i06794
+I06796	spells	982	spells/982.lua	zones/spells/i-spells.md#i06796
+T04891	sseru	A Praetor of the Hand	sseru/A_Praetor_of_the_Hand.lua	zones/sseru/t-sseru.md#t04891
+T04652	sseru	Actuarii Silverlake	sseru/#Actuarii_Silverlake.lua	zones/sseru/t-sseru.md#t04652
+T04987	sseru	Quastorius Martolin	sseru/Quastorius_Martolin.lua	zones/sseru/t-sseru.md#t04987
+T04990	sseru	Rhowick Dragus	sseru/Rhowick_Dragus.lua	zones/sseru/t-sseru.md#t04990
+T04991	sseru	Sclestus Venator Taol	sseru/Sclestus_Venator_Taol.lua	zones/sseru/t-sseru.md#t04991
+Q05139	sseru	A Praetor of the Hand	sseru/A_Praetor_of_the_Hand.lua	zones/sseru/q-sseru.md#q05139
+Q04900	sseru	Actuarii Silverlake	sseru/#Actuarii_Silverlake.lua	zones/sseru/q-sseru.md#q04900
+Q05235	sseru	Quastorius Martolin	sseru/Quastorius_Martolin.lua	zones/sseru/q-sseru.md#q05235
+Q05238	sseru	Rhowick Dragus	sseru/Rhowick_Dragus.lua	zones/sseru/q-sseru.md#q05238
+Q05239	sseru	Sclestus Venator Taol	sseru/Sclestus_Venator_Taol.lua	zones/sseru/q-sseru.md#q05239
+Q05288	steamfont	Lorisyn Oakwynd	steamfont/Lorisyn_Oakwynd.lua	zones/steamfont/q-steamfont.md#q05288
+T05143	templeveeshan	Lurien	templeveeshan/Lurien.lua	zones/templeveeshan/t-templeveeshan.md#t05143
+Q05394	templeveeshan	Lurien	templeveeshan/Lurien.lua	zones/templeveeshan/q-templeveeshan.md#q05394
+Q05430	tests	air ring recovery test	tests/air_ring_recovery_test.lua	zones/tests/q-tests.md#q05430
+Q05442	tests	air spawn audit	tests/fixtures/air_spawn_audit.lua	zones/tests/q-tests.md#q05442
+Q05431	tests	air travel trash test	tests/air_travel_trash_test.lua	zones/tests/q-tests.md#q05431
+Q05432	tests	arbitor persistence test	tests/arbitor_persistence_test.lua	zones/tests/q-tests.md#q05432
+Q05433	tests	baraguj entry respawn test	tests/baraguj_entry_respawn_test.lua	zones/tests/q-tests.md#q05433
+Q05434	tests	bertox recovery test	tests/bertox_recovery_test.lua	zones/tests/q-tests.md#q05434
+Q05435	tests	coirnav recovery test	tests/coirnav_recovery_test.lua	zones/tests/q-tests.md#q05435
+Q05436	tests	dust boss add recovery test	tests/dust_boss_add_recovery_test.lua	zones/tests/q-tests.md#q05436
+Q05437	tests	earth controller recovery test	tests/earth_controller_recovery_test.lua	zones/tests/q-tests.md#q05437
+Q05438	tests	earth ring failure message test	tests/earth_ring_failure_message_test.lua	zones/tests/q-tests.md#q05438
+Q05439	tests	earth ring guard test	tests/earth_ring_guard_test.lua	zones/tests/q-tests.md#q05439
+Q05440	tests	earth ring late cleanup test	tests/earth_ring_late_cleanup_test.lua	zones/tests/q-tests.md#q05440
+Q05441	tests	fennin recovery test	tests/fennin_recovery_test.lua	zones/tests/q-tests.md#q05441
+Q05443	tests	flagger test fixture	tests/flagger_test_fixture.lua	zones/tests/q-tests.md#q05443
+Q05444	tests	flagging travel test	tests/flagging_travel_test.lua	zones/tests/q-tests.md#q05444
+Q05445	tests	grimror alternate access test	tests/grimror_alternate_access_test.lua	zones/tests/q-tests.md#q05445
+Q05446	tests	karana claims test	tests/karana_claims_test.lua	zones/tests/q-tests.md#q05446
+Q05447	tests	library mounted teleport test	tests/library_mounted_teleport_test.lua	zones/tests/q-tests.md#q05447
+Q05448	tests	maze routing test	tests/maze_routing_test.lua	zones/tests/q-tests.md#q05448
+Q05449	tests	mud ring recovery test	tests/mud_ring_recovery_test.lua	zones/tests/q-tests.md#q05449
+Q05450	tests	pok library teleports test	tests/pok_library_teleports_test.lua	zones/tests/q-tests.md#q05450
+Q05451	tests	pok spell turnins	tests/pok_spell_turnins.lua	zones/tests/q-tests.md#q05451
+Q05452	tests	pop internal access test	tests/pop_internal_access_test.lua	zones/tests/q-tests.md#q05452
+Q05453	tests	pop level access test	tests/pop_level_access_test.lua	zones/tests/q-tests.md#q05453
+Q05454	tests	pop raid willing test	tests/pop_raid_willing_test.lua	zones/tests/q-tests.md#q05454
+Q05455	tests	potime phase1 resume test	tests/potime_phase1_resume_test.lua	zones/tests/q-tests.md#q05455
+Q05456	tests	projection eligibility test	tests/projection_eligibility_test.lua	zones/tests/q-tests.md#q05456
+Q05457	tests	quintessence progression test	tests/quintessence_progression_test.lua	zones/tests/q-tests.md#q05457
+Q05458	tests	rahlgon event spawn test	tests/rahlgon_event_spawn_test.lua	zones/tests/q-tests.md#q05458
+Q05459	tests	rallos copy leash test	tests/rallos_copy_leash_test.lua	zones/tests/q-tests.md#q05459
+Q05460	tests	rallos recovery test	tests/rallos_recovery_test.lua	zones/tests/q-tests.md#q05460
+Q05461	tests	rathe recovery test	tests/rathe_recovery_test.lua	zones/tests/q-tests.md#q05461
+Q05462	tests	solro chamber raid willing test	tests/solro_chamber_raid_willing_test.lua	zones/tests/q-tests.md#q05462
+Q05463	tests	torment horror corpse washout test	tests/torment_horror_corpse_washout_test.lua	zones/tests/q-tests.md#q05463
+T05257	thurgadina	Loremaster Einar	thurgadina/Loremaster_Einar.lua	zones/thurgadina/t-thurgadina.md#t05257
+Q05544	thurgadina	Loremaster Einar	thurgadina/Loremaster_Einar.lua	zones/thurgadina/q-thurgadina.md#q05544
+I07191	thurgadina	Initiate Sirchthain	thurgadina/Initiate_Sirchthain.lua	zones/thurgadina/i-thurgadina.md#i07191
+Q05670	tox	Lorisyn Oakwynd	tox/Lorisyn_Oakwynd.lua	zones/tox/q-tox.md#q05670
+I07345	tox	a heretic prophet	tox/a_heretic_prophet.lua	zones/tox/i-tox.md#i07345
+I07563	unrest	Khrixs Abomination	unrest/Khrixs_Abomination.lua	zones/unrest/i-unrest.md#i07563
+I07638	utility	comments-helper-generator	utility/comments-helper-generator.lua	zones/utility/i-utility.md#i07638
+I07649	v0	a fire sprite	v0/a_fire_sprite.lua	zones/v0/i-v0.md#i07649
+I07650	v0	a goblin traitor	v0/a_goblin_traitor.lua	zones/v0/i-v0.md#i07650
+I07651	v0	an angry goblin	v0/an_angry_goblin.lua	zones/v0/i-v0.md#i07651
+I07645	v0	Brother Hayle	v0/Brother_Hayle.lua	zones/v0/i-v0.md#i07645
+I07653	v0	goblin runner	v0/goblin_runner.lua	zones/v0/i-v0.md#i07653
+I07654	v0	goblin scout	v0/goblin_scout.lua	zones/v0/i-v0.md#i07654
+I07647	v0	Tizina	v0/Tizina.lua	zones/v0/i-v0.md#i07647
+I07706	v1	a bloated drogan spider	v1/a_bloated_drogan_spider.lua	zones/v1/i-v1.md#i07706
+I07710	v1	a fire elemental blazemaster	v1/a_fire_elemental_blazemaster.lua	zones/v1/i-v1.md#i07710
+I07711	v1	a fire elemental raider	v1/a_fire_elemental_raider.lua	zones/v1/i-v1.md#i07711
+I07712	v1	a fire goblin scout	v1/a_fire_goblin_scout.lua	zones/v1/i-v1.md#i07712
+I07713	v1	a fire sprite	v1/a_fire_sprite.lua	zones/v1/i-v1.md#i07713
+I07714	v1	a fog golem	v1/a_fog_golem.lua	zones/v1/i-v1.md#i07714
+I07674	v1	a gnoll prisoner	v1/%23a_gnoll_prisoner.lua	zones/v1/i-v1.md#i07674
+I07733	v1	a haze golem	v1/a_haze_golem.lua	zones/v1/i-v1.md#i07733
+I07675	v1	a mighty golem	v1/%23a_mighty_golem.lua	zones/v1/i-v1.md#i07675
+I07734	v1	a mist golem	v1/a_mist_golem.lua	zones/v1/i-v1.md#i07734
+I07737	v1	a vapor golem	v1/a_vapor_golem.lua	zones/v1/i-v1.md#i07737
+I07738	v1	a water elemental invader	v1/a_water_elemental_invader.lua	zones/v1/i-v1.md#i07738
+I07739	v1	a water elemental wavecrasher	v1/a_water_elemental_wavecrasher.lua	zones/v1/i-v1.md#i07739
+I07740	v1	an air elemental breeze lord	v1/an_air_elemental_breeze_lord.lua	zones/v1/i-v1.md#i07740
+I07741	v1	an air elemental infiltrator	v1/an_air_elemental_infiltrator.lua	zones/v1/i-v1.md#i07741
+I07742	v1	an army behemoth	v1/an_army_behemoth.lua	zones/v1/i-v1.md#i07742
+I07743	v1	an earth elemental intruder	v1/an_earth_elemental_intruder.lua	zones/v1/i-v1.md#i07743
+I07744	v1	an earth elemental rockshaper	v1/an_earth_elemental_rockshaper.lua	zones/v1/i-v1.md#i07744
+I07656	v1	Bianca Galbraith	v1/%23Bianca_Galbraith.lua	zones/v1/i-v1.md#i07656
+I07658	v1	Boldger Bristlebeard	v1/%23Boldger_Bristlebeard.lua	zones/v1/i-v1.md#i07658
+I07682	v1	Captain Aleeth Zyrv	v1/Captain_Aleeth_Zyrv.lua	zones/v1/i-v1.md#i07682
+I07683	v1	Captain Areha Burina	v1/Captain_Areha_Burina.lua	zones/v1/i-v1.md#i07683
+I07659	v1	Celrak Blightblood	v1/%23Celrak_Blightblood.lua	zones/v1/i-v1.md#i07659
+I07684	v1	Chieftain Relae Aderi	v1/Chieftain_Relae_Aderi.lua	zones/v1/i-v1.md#i07684
+I07685	v1	Commander Zaerr Ty-Dar	v1/Commander_Zaerr_Ty-Dar.lua	zones/v1/i-v1.md#i07685
+I07660	v1	Daleynn Spiritshadow	v1/%23Daleynn_Spiritshadow.lua	zones/v1/i-v1.md#i07660
+I07687	v1	General Lereh Dirr	v1/General_Lereh_Dirr.lua	zones/v1/i-v1.md#i07687
+I07662	v1	Gillamina Garstobidokis	v1/%23Gillamina_Garstobidokis.lua	zones/v1/i-v1.md#i07662
+I07663	v1	Gordish Frozenheart	v1/%23Gordish_Frozenheart.lua	zones/v1/i-v1.md#i07663
+I07664	v1	Kanetheus Forestwalker	v1/%23Kanetheus_Forestwalker.lua	zones/v1/i-v1.md#i07664
+I07688	v1	Keeper Dilar Nelune	v1/Keeper_Dilar_Nelune.lua	zones/v1/i-v1.md#i07688
+I07689	v1	Kilidna	v1/Kilidna.lua	zones/v1/i-v1.md#i07689
+I07690	v1	Laura Rako	v1/Laura_Rako.lua	zones/v1/i-v1.md#i07690
+I07691	v1	Lieutenant Ekiltu Verlor	v1/Lieutenant_Ekiltu_Verlor.lua	zones/v1/i-v1.md#i07691
+I07692	v1	Officer Sirrikis Ryktor	v1/Officer_Sirrikis_Ryktor.lua	zones/v1/i-v1.md#i07692
+I07693	v1	Officer Vacax Rol-Tas	v1/Officer_Vacax_Rol-Tas.lua	zones/v1/i-v1.md#i07693
+I07666	v1	Pericolo L-Morte	v1/%23Pericolo_L-Morte.lua	zones/v1/i-v1.md#i07666
+I07694	v1	Private Nylaen Kel-Ther	v1/Private_Nylaen_Kel-Ther.lua	zones/v1/i-v1.md#i07694
+I07667	v1	Retharg	v1/%23Retharg.lua	zones/v1/i-v1.md#i07667
+I07669	v1	Talontar	v1/%23Talontar.lua	zones/v1/i-v1.md#i07669
+I07698	v1	Talwyn Flamecaller	v1/Talwyn_Flamecaller.lua	zones/v1/i-v1.md#i07698
+I07670	v1	Tatsujiro the Serene	v1/%23Tatsujiro_the_Serene.lua	zones/v1/i-v1.md#i07670
+I07699	v1	Tizina	v1/Tizina.lua	zones/v1/i-v1.md#i07699
+I07700	v1	Wayfarers Mercenary Bitral	v1/Wayfarers_Mercenary_Bitral.lua	zones/v1/i-v1.md#i07700
+I07701	v1	Wayfarers Mercenary Elanye	v1/Wayfarers_Mercenary_Elanye.lua	zones/v1/i-v1.md#i07701
+I07702	v1	Wayfarers Mercenary Jeryx	v1/Wayfarers_Mercenary_Jeryx.lua	zones/v1/i-v1.md#i07702
+I07703	v1	Wayfarers Mercenary Limann	v1/Wayfarers_Mercenary_Limann.lua	zones/v1/i-v1.md#i07703
+I07704	v1	Wayfarers Mercenary Varein	v1/Wayfarers_Mercenary_Varein.lua	zones/v1/i-v1.md#i07704
+I07705	v1	Wayfarers Mercenary Youra	v1/Wayfarers_Mercenary_Youra.lua	zones/v1/i-v1.md#i07705
+I07673	v1	Xeib Darkskies	v1/%23Xeib_Darkskies.lua	zones/v1/i-v1.md#i07673
+T05484	wakening	Gnome Mercenary	wakening/Gnome_Mercenary.lua	zones/wakening/t-wakening.md#t05484
+Q05789	wakening	Gnome Mercenary	wakening/Gnome_Mercenary.lua	zones/wakening/q-wakening.md#q05789

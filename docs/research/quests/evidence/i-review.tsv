@@ -1,0 +1,5 @@
+key	path	problem
+I03755	effective/quests/lakerathe/%23Ancient_Megalodon.lua	[1:0] unexpected symbol '#' near 'Quest'
+I04993	effective/quests/ponightmare/Etumer.lua	[1:0] unexpected symbol '#' near 'Text'
+I05055	effective/quests/postorms/a_hleytis_maor.lua	[1:0] unexpected symbol '#' near 'Notifies'
+I07638	effective/quests/utility/comments-helper-generator.lua	[2:0] unexpected symbol '#' near 'Author'

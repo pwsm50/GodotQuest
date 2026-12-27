@@ -1,0 +1,1261 @@
+npc	differences	T_name	T_zones	T_group	T_primary	T_faction	T_kills	Q_name	Q_zones	Q_group	Q_primary	Q_faction	Q_kills
+1084	kill changes	Lylanthian	qeynos	311	156	FelGuard	FelGuard [156] -25 | Fayguard [162] -25	Lylanthian	qeynos	311	156	FelGuard	∅
+1135	T only	Brian_Willman	qeynos	315	262	Guards of Qeynos	Antonius Bayle [219] -1 | Circle of Unseen Hands [223] +1 | Corrupt Qeynos Guards [230] +1 | Guards of Qeynos [262] -3 | Merchants of Qeynos [291] -1	∅	∅	∅	∅	∅	∅
+2004	group, primary, primary label, kill changes	Tyokan_Mekase	qeynos2	744	341	Priests of Life	Antonius Bayle [219] -3 | Bloodsabers [221] +5 | Guards of Qeynos [262] -10 | Knights of Thunder [280] -6 | Priests of Life [341] -20	Tyokan_Mekase	qeynos2	144	291	Merchants of Qeynos	Merchants of Qeynos [291] -5 | Circle of Unseen Hands [223] +1 | Antonius Bayle [219] -1 | Coalition of Tradefolk [229] -1 | Guards of Qeynos [262] -1
+2076	group, primary, primary label, kill changes	Shenro_Kazpur	qeynos2	173	309	Silent Fist Clan	Guards of Qeynos [262] -1 | Silent Fist Clan [309] -10 | Ashen Order [361] -1	Shenro_Kazpur	qeynos2	144	291	Merchants of Qeynos	Merchants of Qeynos [291] -5 | Circle of Unseen Hands [223] +1 | Antonius Bayle [219] -1 | Coalition of Tradefolk [229] -1 | Guards of Qeynos [262] -1
+3039	group, primary, primary label, kill changes	Bukem_Breewood	qrg	248	320	Wolves of the North	Steel Warriors [311] -1 | Wolves of the North [320] -1 | Shamen of Justice [327] -1 | Merchants of Halas [328] -1	Bukem_Breewood	qrg	233	302	Protectors of Pine	∅
+6006	T only	Princess_Lenya	highkeep	56	246	Faydarks Champions	Clerics of Tunare [226] -6 | Crushbone Orcs [234] +6 | Faydarks Champions [246] -25 | King Tearis Thex [279] -6 | Soldiers of Tunare [310] -6	∅	∅	∅	∅	∅	∅
+6007	T only	#Princess_Lenya	∅	56	246	Faydarks Champions	Clerics of Tunare [226] -6 | Crushbone Orcs [234] +6 | Faydarks Champions [246] -25 | King Tearis Thex [279] -6 | Soldiers of Tunare [310] -6	∅	∅	∅	∅	∅	∅
+6008	T only	#Tearon_Bleanix	highkeep	420	226	Clerics of Tunare	Clerics of Tunare [226] -25 | King Tearis Thex [279] -25 | Anti-mage [5002] -18	∅	∅	∅	∅	∅	∅
+6009	T only	a_Pickclaw_warrior	highkeep	1174	365	Pickclaw Goblins	Guardians of the Vale [263] +2 | Pickclaw Goblins [365] -20 | King Xorbb [475] +2	∅	∅	∅	∅	∅	∅
+9036	T only	Trissa_Whistlesong	freportw	114	284	League of Antonican Bards	Guards of Qeynos [262] -1 | Knights of Truth [281] -1 | League of Antonican Bards [284] -10 | Mayong Mistmoore [285] +1 | Ring of Scale [304] +1	∅	∅	∅	∅	∅	∅
+12018	T only	a_farmer	qey2hh1	1208	366	Karana Bandits	Circle of Unseen Hands [223] +1 | Guards of Qeynos [262] +1 | Highpass Guards [332] +1 | Karana Residents [345] +1 | Karana Bandits [366] -3	∅	∅	∅	∅	∅	∅
+12020	T only	a_farmer	qey2hh1	1208	366	Karana Bandits	Circle of Unseen Hands [223] +1 | Guards of Qeynos [262] +1 | Highpass Guards [332] +1 | Karana Residents [345] +1 | Karana Bandits [366] -3	∅	∅	∅	∅	∅	∅
+13014	T only	a_farmer	northkarana	91	345	Karana Residents	Guards of Qeynos [262] -1 | Knights of Thunder [280] -1 | Priests of Life [341] -1 | Karana Residents [345] -2	∅	∅	∅	∅	∅	∅
+14126	group, primary, primary label	Gnawfang	southkarana	80	5018	KOS_animal	∅	Gnawfang	southkarana	0	0	None	∅
+14135	group, kill changes	Groi_Gutblade	southkarana	1568	201	Bertoxxulous	Bertoxxulous [201] -5	Groi_Gutblade	southkarana	398	201	Bertoxxulous	Bertoxxulous [201] -20
+15013	T only	a_highwayman	eastkarana	682	366	Karana Bandits	Circle of Unseen Hands [223] +1 | Guards of Qeynos [262] +1 | Highpass Guards [332] +1 | Karana Residents [345] +1 | Karana Bandits [366] -2	∅	∅	∅	∅	∅	∅
+15014	T only	a_highwayman	eastkarana	682	366	Karana Bandits	Circle of Unseen Hands [223] +1 | Guards of Qeynos [262] +1 | Highpass Guards [332] +1 | Karana Residents [345] +1 | Karana Bandits [366] -2	∅	∅	∅	∅	∅	∅
+15015	T only	a_highwayman	eastkarana	682	366	Karana Bandits	Circle of Unseen Hands [223] +1 | Guards of Qeynos [262] +1 | Highpass Guards [332] +1 | Karana Residents [345] +1 | Karana Bandits [366] -2	∅	∅	∅	∅	∅	∅
+15016	T only	a_highwayman	eastkarana	1523	5017	KOS	Circle of Unseen Hands [223] +1 | Guards of Qeynos [262] +1 | Highpass Guards [332] +1 | Karana Residents [345] +1 | Karana Bandits [366] -3	∅	∅	∅	∅	∅	∅
+15171	group, primary, primary label	Tarbul_Earthstrider	eastkarana	79	5017	KOS	∅	Tarbul_Earthstrider	eastkarana	0	0	None	∅
+16000	T only	an_evil_eye	beholder	54	225	Clan Runnyeye	Clan Runnyeye [225] -2 | Guardians of the Vale [263] +1 | Storm Guard [312] +1 | Storm Reapers [355] +1 | King Xorbb [475] +1	∅	∅	∅	∅	∅	∅
+16001	T only	an_evil_eye	beholder	54	225	Clan Runnyeye	Clan Runnyeye [225] -2 | Guardians of the Vale [263] +1 | Storm Guard [312] +1 | Storm Reapers [355] +1 | King Xorbb [475] +1	∅	∅	∅	∅	∅	∅
+16002	T only	a_chasm_minotaur	beholder	54	225	Clan Runnyeye	Clan Runnyeye [225] -2 | Guardians of the Vale [263] +1 | Storm Guard [312] +1 | Storm Reapers [355] +1 | King Xorbb [475] +1	∅	∅	∅	∅	∅	∅
+16003	T only	a_goblin_lookout	beholder	54	225	Clan Runnyeye	Clan Runnyeye [225] -2 | Guardians of the Vale [263] +1 | Storm Guard [312] +1 | Storm Reapers [355] +1 | King Xorbb [475] +1	∅	∅	∅	∅	∅	∅
+16004	T only	a_goblin_sentry	beholder	54	225	Clan Runnyeye	Clan Runnyeye [225] -2 | Guardians of the Vale [263] +1 | Storm Guard [312] +1 | Storm Reapers [355] +1 | King Xorbb [475] +1	∅	∅	∅	∅	∅	∅
+16005	T only	a_goblin_veteran	beholder	54	225	Clan Runnyeye	Clan Runnyeye [225] -2 | Guardians of the Vale [263] +1 | Storm Guard [312] +1 | Storm Reapers [355] +1 | King Xorbb [475] +1	∅	∅	∅	∅	∅	∅
+16008	T only	a_gorge_minotaur	beholder	54	225	Clan Runnyeye	Clan Runnyeye [225] -2 | Guardians of the Vale [263] +1 | Storm Guard [312] +1 | Storm Reapers [355] +1 | King Xorbb [475] +1	∅	∅	∅	∅	∅	∅
+16011	T only	a_muddite_elder	beholder	54	225	Clan Runnyeye	Clan Runnyeye [225] -2 | Guardians of the Vale [263] +1 | Storm Guard [312] +1 | Storm Reapers [355] +1 | King Xorbb [475] +1	∅	∅	∅	∅	∅	∅
+16012	T only	a_muddite_minor	beholder	54	225	Clan Runnyeye	Clan Runnyeye [225] -2 | Guardians of the Vale [263] +1 | Storm Guard [312] +1 | Storm Reapers [355] +1 | King Xorbb [475] +1	∅	∅	∅	∅	∅	∅
+16015	T only	Brahhm	beholder	35	225	Clan Runnyeye	Clan Runnyeye [225] -50 | Guardians of the Vale [263] +5 | Storm Guard [312] +2 | Storm Reapers [355] +2 | King Xorbb [475] +5	∅	∅	∅	∅	∅	∅
+16017	T only	Lord_Soptyvr	beholder	472	225	Clan Runnyeye	Clan Runnyeye [225] -5 | Guardians of the Vale [263] +1 | Storm Guard [312] +1 | Storm Reapers [355] +1 | King Xorbb [475] +1	∅	∅	∅	∅	∅	∅
+16020	T only	Lord_Sviir	beholder	472	225	Clan Runnyeye	Clan Runnyeye [225] -5 | Guardians of the Vale [263] +1 | Storm Guard [312] +1 | Storm Reapers [355] +1 | King Xorbb [475] +1	∅	∅	∅	∅	∅	∅
+16021	T only	Lord_Syrkl	beholder	472	225	Clan Runnyeye	Clan Runnyeye [225] -5 | Guardians of the Vale [263] +1 | Storm Guard [312] +1 | Storm Reapers [355] +1 | King Xorbb [475] +1	∅	∅	∅	∅	∅	∅
+16022	T only	Qlei	beholder	35	225	Clan Runnyeye	Clan Runnyeye [225] -50 | Guardians of the Vale [263] +5 | Storm Guard [312] +2 | Storm Reapers [355] +2 | King Xorbb [475] +5	∅	∅	∅	∅	∅	∅
+19000	group, primary, primary label	Large_Piranha	rivervale	1430	479	Beta KOS	∅	Large_Piranha	rivervale	79	5017	KOS	∅
+19016	T only	Beek_Guinders	rivervale	368	300	Priests of Mischief	Guardians of the Vale [263] -1 | Mayor Gubbin [286] -1 | Priests of Mischief [300] -10	∅	∅	∅	∅	∅	∅
+19019	T only	Hendi_Mrubble	rivervale	368	300	Priests of Mischief	Guardians of the Vale [263] -1 | Mayor Gubbin [286] -1 | Priests of Mischief [300] -10	∅	∅	∅	∅	∅	∅
+19030	T only	Gapeers_Johhanis	rivervale	368	300	Priests of Mischief	Guardians of the Vale [263] -1 | Mayor Gubbin [286] -1 | Priests of Mischief [300] -10	∅	∅	∅	∅	∅	∅
+19047	group, primary, primary label	a_trout	rivervale	1491	74	Fish	∅	a_trout	rivervale	0	0	None	∅
+19070	group, primary, primary label, kill changes	Gaffin_Deeppockets	rivervale	156	292	Merchants of Rivervale	Deeppockets [241] -1 | Guardians of the Vale [263] -2 | Mayor Gubbin [286] -2 | Merchants of Rivervale [292] -15 | Coalition of Tradefolk Underground [336] +1	Gaffin_Deeppockets	rivervale	225	241	Deeppockets	∅
+19071	T only	Uner_Gnarltrunk	rivervale	1035	355	Storm Reapers	∅	∅	∅	∅	∅	∅	∅
+19075	T only	Reebo_Leafsway	rivervale	1035	355	Storm Reapers	∅	∅	∅	∅	∅	∅	∅
+19086	T only	Hibbs_Rootenpaw	rivervale	700	355	Storm Reapers	Mayor Gubbin [286] -1 | Merchants of Rivervale [292] -1 | Unkempt Druids [324] +1 | Storm Reapers [355] -10	∅	∅	∅	∅	∅	∅
+19092	T only	Thekela_Meepup	rivervale	368	300	Priests of Mischief	Guardians of the Vale [263] -1 | Mayor Gubbin [286] -1 | Priests of Mischief [300] -10	∅	∅	∅	∅	∅	∅
+19096	T only	Rueppy_Kutpurse	rivervale	844	241	Deeppockets	Circle of Unseen Hands [223] -1 | Deeppockets [241] -10 | Merchants of Rivervale [292] +1 | Carson McCabe [329] -1 | Coalition of Tradefolk Underground [336] -1	∅	∅	∅	∅	∅	∅
+19097	T only	Hebber_Druneny	rivervale	844	241	Deeppockets	Circle of Unseen Hands [223] -1 | Deeppockets [241] -10 | Merchants of Rivervale [292] +1 | Carson McCabe [329] -1 | Coalition of Tradefolk Underground [336] -1	∅	∅	∅	∅	∅	∅
+19099	T only	Toelia_Snuckery	rivervale	844	241	Deeppockets	Circle of Unseen Hands [223] -1 | Deeppockets [241] -10 | Merchants of Rivervale [292] +1 | Carson McCabe [329] -1 | Coalition of Tradefolk Underground [336] -1	∅	∅	∅	∅	∅	∅
+19100	T only	Lendel_Deeppockets	rivervale	844	241	Deeppockets	Circle of Unseen Hands [223] -1 | Deeppockets [241] -10 | Merchants of Rivervale [292] +1 | Carson McCabe [329] -1 | Coalition of Tradefolk Underground [336] -1	∅	∅	∅	∅	∅	∅
+19114	T only	Marshal_Ghobber	rivervale	113	263	Guardians of the Vale	Guardians of the Vale [263] -10 | Mayor Gubbin [286] -1 | Merchants of Rivervale [292] -1 | Dreadguard Outer [334] +1 | Storm Reapers [355] -1	∅	∅	∅	∅	∅	∅
+19117	T only	Marshal_Lanena	rivervale	113	263	Guardians of the Vale	Guardians of the Vale [263] -10 | Mayor Gubbin [286] -1 | Merchants of Rivervale [292] -1 | Dreadguard Outer [334] +1 | Storm Reapers [355] -1	∅	∅	∅	∅	∅	∅
+19119	T only	Marshal_Anrey	rivervale	113	263	Guardians of the Vale	Guardians of the Vale [263] -10 | Mayor Gubbin [286] -1 | Merchants of Rivervale [292] -1 | Dreadguard Outer [334] +1 | Storm Reapers [355] -1	∅	∅	∅	∅	∅	∅
+19120	T only	Sheriff_Roglio	rivervale	113	263	Guardians of the Vale	Guardians of the Vale [263] -10 | Mayor Gubbin [286] -1 | Merchants of Rivervale [292] -1 | Dreadguard Outer [334] +1 | Storm Reapers [355] -1	∅	∅	∅	∅	∅	∅
+20026	T only	a_zombie	kithicor	623	5017	KOS	∅	∅	∅	∅	∅	∅	∅
+21004	group, primary, primary label	a_griffin	commons	1515	687	Beta Threatening	∅	a_griffin	commons	1504	97	Griffon	∅
+21008	T only	a_zombie	commons	623	5017	KOS	∅	∅	∅	∅	∅	∅	∅
+22017	T only	a_zombie	ecommons	79	5017	KOS	∅	∅	∅	∅	∅	∅	∅
+22018	T only	a_parched_zombie	ecommons	623	5017	KOS	∅	∅	∅	∅	∅	∅	∅
+22187	group, primary, primary label	a_griffin	ecommons	1515	687	Beta Threatening	∅	a_griffin	ecommons	1504	97	Griffon	∅
+24121	group, primary, primary label, kill changes	a_young_shark	∅	253	265	Heretics	Craftkeepers [231] +2 | Crimson Hands [233] +2 | Deepwater Knights [242] +2 | Gate Callers [254] +2 | Heretics [265] -2	a_young_shark	∅	79	5017	KOS	∅
+26006	group, primary, primary label	Brakis_Stonebrunt	cshome	530	5028	Indifferent	∅	Brakis_Stonebrunt	cshome cshome2	0	0	None	∅
+29027	group, primary, primary label, kill changes	Holana_Oleary	halas	122	327	Shamen of Justice	Circle of Unseen Hands [223] +1 | Ebon Mask [244] +1 | Shamen of Justice [327] -5 | Merchants of Halas [328] -1 | Coalition of Tradefolk Underground [336] +1	Holana_Oleary	halas	94	328	Merchants of Halas	Merchants of Halas [328] -5 | Shamen of Justice [327] -3 | Wolves of the North [320] -3
+32003	group, primary, primary label	#Zordak_Ragefire	∅	506	344	Beta Neutral	∅	#Zordak_Ragefire	soldungb	0	0	None	∅
+32005	T only	__	soldungb	0	0	None	∅	∅	∅	∅	∅	∅	∅
+32067	group, primary, primary label	Targin_the_Rock	soldungb	1430	479	Beta KOS	∅	Targin_the_Rock	soldungb	0	0	None	∅
+33146	kill changes	Slaythe	∅	36	252	Frogloks of Kunark	Frogloks of Kunark [252] -50	Slaythe	∅	36	252	Frogloks of Kunark	Frogloks of Kunark [252] -10 | Sarnak Collective [307] +1 | Dreadguard Inner [370] +1 | Iksar [178] +1
+34015	T only	a_zombie	nro	79	5017	KOS	∅	∅	∅	∅	∅	∅	∅
+34025	group, primary, primary label	a_puma	nro	1516	126	Puma	∅	a_puma	nro	1012	5018	KOS_animal	∅
+35001	group, primary, primary label	a_puma	sro	1516	126	Puma	∅	a_puma	sro	80	5018	KOS_animal	∅
+35010	T only	a_zombie	sro	79	5017	KOS	∅	∅	∅	∅	∅	∅	∅
+35176	group, primary, primary label	Obretl	sro	530	5028	Indifferent	∅	Obretl	sro	79	5017	KOS	∅
+36103	group, primary, primary label, kill changes	Gynok_Moltor	befallen	342	387	Befallen Inhabitants	Befallen Inhabitants [387] -30	Gynok_Moltor	befallen	0	0	None	∅
+37003	T only	a_zombie	oasis	1021	5017	KOS	∅	∅	∅	∅	∅	∅	∅
+37005	T only	a_zombie	oasis	1021	5017	KOS	∅	∅	∅	∅	∅	∅	∅
+37007	T only	a_orc_warrior	oasis	118	104	Orc	Orc [104] -2	∅	∅	∅	∅	∅	∅
+37022	group, primary, primary label	a_puma	oasis	1516	126	Puma	∅	a_puma	oasis	80	5018	KOS_animal	∅
+37155	group, primary, primary label	Hatar	oasis	1506	68	Cyclops	∅	Hatar	oasis	623	5017	KOS	∅
+37157	group, primary, primary label	Cazel	oasis	1506	68	Cyclops	∅	Cazel	oasis	0	0	None	∅
+38063	group, primary, primary label	Martyn_Firechaser	tox	506	344	Beta Neutral	∅	Martyn_Firechaser	tox	0	0	None	∅
+38172	name	kobold_caster	∅	830	471	Clan Kolbok	Heretics [265] +1 | High Guard of Erudin [267] +1 | Clan Kolbok [471] -1	a_kobold_caster	∅	830	471	Clan Kolbok	Clan Kolbok [471] -1 | Heretics [265] +1 | High Guard of Erudin [267] +1
+42112	group, primary, primary label	Verina_Tomb	neriakc	1400	371	Ghouls of Neriak	∅	Verina_Tomb	neriakc	0	0	None	∅
+49001	T only	Garakbar	oggok	124	338	Merchants of Oggok	Clurg [228] -10 | Oggok Guards [337] -10 | Merchants of Oggok [338] -10	∅	∅	∅	∅	∅	∅
+50015	T only	Theodast_Wuggmump	rathemtn	874	324	Unkempt Druids	Guards of Qeynos [262] +1 | Jaggedpine Treefolk [272] +3 | Unkempt Druids [324] -5 | QRG Protected Animals [343] -2	∅	∅	∅	∅	∅	∅
+50016	T only	Unkempt_preserver	rathemtn	540	324	Unkempt Druids	Guards of Qeynos [262] +7 | Jaggedpine Treefolk [272] +22 | Unkempt Druids [324] -30 | QRG Protected Animals [343] -15	∅	∅	∅	∅	∅	∅
+51067	group, primary, primary label	Dunndrylla	lakerathe	1513	693	Qeynos Citizen (Race)	∅	Dunndrylla	lakerathe	0	0	None	∅
+51068	group, primary, primary label	Dreana	lakerathe	1513	693	Qeynos Citizen (Race)	∅	Dreana	lakerathe	0	0	None	∅
+52000	T only	Grabah	grobb	254	376	Grobb Merchants	Grobb Merchants [376] -5	∅	∅	∅	∅	∅	∅
+55158	group, primary, primary label	Priest_of_Discord	akanon	530	5028	Indifferent	∅	Priest_of_Discord	akanon	0	0	None	∅
+56010	group, primary, primary label	a_puma	steamfont	1516	126	Puma	∅	a_puma	steamfont	80	5018	KOS_animal	∅
+56192	name	a_kobold_shaman	steamfont	62	1604	Clan Grikbar	Gem Choppers [255] +1 | Clan Grikbar [1604] -1	a_kobold_runt	steamfont	62	1604	Clan Grikbar	Clan Grikbar [1604] -1 | Gem Choppers [255] +1
+57035	group, primary, primary label, kill changes	pained_unicorn	lfaydark	241	310	Soldiers of Tunare	Faydarks Champions [246] -15 | King Tearis Thex [279] -15 | Soldiers of Tunare [310] -100	pained_unicorn	lfaydark	0	0	None	∅
+57091	group, primary, primary label	Equestrielle_the_Corrupted	lfaydark	623	5017	KOS	∅	Equestrielle_the_Corrupted	lfaydark	0	0	None	∅
+57096	group, primary, primary label	tainted_brownie	lfaydark	1483	65	Brownie	∅	tainted_brownie	lfaydark	0	0	None	∅
+57110	group, primary, primary label, kill changes	Shadowman_Leader	lfaydark	530	5028	Indifferent	∅	Shadowman_Leader	lfaydark	237	416	Shadowed Men	Shadowed Men [416] -5 | Temple of Solusek Ro [415] +1
+57117	group, primary, primary label	corrupted_brownie	∅	1483	65	Brownie	∅	corrupted_brownie	∅	0	0	None	∅
+57225	group, primary, primary label	brownie_scout	lfaydark	1483	65	Brownie	∅	brownie_scout	lfaydark	0	0	None	∅
+59015	name	a_gypsy_musician	mistmoore	623	5017	KOS	∅	a_gypsy_dancer	mistmoore	623	5017	KOS	∅
+59144	name	a_gypsy_dancer	mistmoore	623	5017	KOS	∅	a_gypsy_musician	mistmoore	623	5017	KOS	∅
+60006	T only	Buggle_Palkin	∅	752	290	Merchants of Kaladim	∅	∅	∅	∅	∅	∅	∅
+60011	group, primary, primary label, kill changes	Tumpy_Irontoe	kaladima	355	312	Storm Guard	Craknek Warriors [232] +6 | Kazon Stormhammer [274] -3 | Merchants of Kaladim [290] -6 | Miners Guild 249 [293] -3 | Storm Guard [312] -25	Tumpy_Irontoe	kaladima	752	290	Merchants of Kaladim	∅
+60080	group, primary, primary label, kill changes	Handaaf_Orcslicer	kaladima	355	312	Storm Guard	Craknek Warriors [232] +6 | Kazon Stormhammer [274] -3 | Merchants of Kaladim [290] -6 | Miners Guild 249 [293] -3 | Storm Guard [312] -25	Handaaf_Orcslicer	kaladima	752	290	Merchants of Kaladim	∅
+61085	group, primary, primary label, kill changes	Lieutenant_Rosaed	felwithea	497	226	Clerics of Tunare	Clerics of Tunare [226] -50 | King Tearis Thex [279] -50 | Anti-mage [5002] -37	Lieutenant_Rosaed	felwithea	0	0	None	∅
+63001	T only	zombie_of_an_Unrest_noble	unrest	87	386	Unrest Inhabitants	∅	∅	∅	∅	∅	∅	∅
+63052	group, primary, primary label, kill changes	a_priest_of_najena	unrest	13	372	Najena	Najena [372] -2	a_priest_of_najena	unrest	0	0	None	∅
+65001	group	a_large_heart_spider	guktop	1616	5017	KOS	∅	a_large_heart_spider	guktop	623	5017	KOS	∅
+65003	group, primary, primary label	a_skeleton_monk	guktop	1430	479	Beta KOS	∅	a_skeleton_monk	guktop	79	5017	KOS	∅
+65009	T only	a_froglok_tal_shaman	guktop	601	251	Frogloks of Guk	Frogloks of Guk [251] -5	∅	∅	∅	∅	∅	∅
+65026	group, primary, primary label	a_heart_spider	guktop	1617	88	Giant Spider	∅	a_heart_spider	guktop	914	5028	Indifferent	∅
+65146	group	a_giant_heart_spider	guktop	1616	5017	KOS	∅	a_giant_heart_spider	guktop	623	5017	KOS	∅
+65254	group	a_heart_spider	guktop	1616	5017	KOS	∅	a_heart_spider	guktop	623	5017	KOS	∅
+66002	T only	a_vampire_bat	gukbottom	1430	479	Beta KOS	∅	∅	∅	∅	∅	∅	∅
+66004	T only	a_greater_ice_bones	gukbottom	633	317	Undead Frogloks of Guk	Frogloks of Guk [251] +1 | Undead Frogloks of Guk [317] -5	∅	∅	∅	∅	∅	∅
+66006	T only	a_froglok_nok_shaman	gukbottom	601	251	Frogloks of Guk	Frogloks of Guk [251] -5	∅	∅	∅	∅	∅	∅
+66007	T only	a_nok_ghoul_wizard	gukbottom	1619	317	Undead Frogloks of Guk	Frogloks of Guk [251] +1 | Undead Frogloks of Guk [317] -6	∅	∅	∅	∅	∅	∅
+66008	T only	the_ghoul_arch_magi	gukbottom	618	317	Undead Frogloks of Guk	Frogloks of Guk [251] +1 | Undead Frogloks of Guk [317] -15	∅	∅	∅	∅	∅	∅
+66009	T only	a_tsu_ghoul_wizard	gukbottom	1619	317	Undead Frogloks of Guk	Frogloks of Guk [251] +1 | Undead Frogloks of Guk [317] -6	∅	∅	∅	∅	∅	∅
+66219	group, kill changes	a_minotaur_patriarch	gukbottom	631	251	Frogloks of Guk	Frogloks of Guk [251] -25	a_minotaur_patriarch	gukbottom	14	251	Frogloks of Guk	Frogloks of Guk [251] -2
+67016	group, primary, primary label, kill changes	Myre	kaladimb	183	322	Miners Guild 628	Circle of Unseen Hands [223] +1 | Deeppockets [241] -1 | Ebon Mask [244] +2 | Miners Guild 628 [322] -10 | Butcherblock Bandits [379] +1	Myre	kaladimb	752	290	Merchants of Kaladim	∅
+67025	group, primary, primary label, kill changes	Tempia_Lauley	kaladimb	755	227	Clerics of Underfoot	Clerics of Underfoot [227] -20 | Kazon Stormhammer [274] -20 | Miners Guild 249 [293] -15	Tempia_Lauley	kaladimb	752	290	Merchants of Kaladim	∅
+67053	group, primary, primary label, kill changes	Kafia_Ratsbone	kaladimb	183	322	Miners Guild 628	Circle of Unseen Hands [223] +1 | Deeppockets [241] -1 | Ebon Mask [244] +2 | Miners Guild 628 [322] -10 | Butcherblock Bandits [379] +1	Kafia_Ratsbone	kaladimb	752	290	Merchants of Kaladim	∅
+68073	group, primary, primary label, kill changes	Deldryn_Splendyr	butcher	139	276	Kelethin Merchants	Faydarks Champions [246] -1 | Kelethin Merchants [276] -10 | Emerald Warriors [326] -1 | Anti-mage [5002] -1	Deldryn_Splendyr	butcher	123	5002	Anti-mage	Anti-mage [5002] -30 | Emerald Warriors [326] -30 | Faydarks Champions [246] -30 | Kelethin Merchants [276] -30
+68090	group, primary, primary label, kill changes	Gibi_Bilgum	butcher	216	144	Kaladim Citizens	Kaladim Citizens [144] -5	Gibi_Bilgum	butcher	0	0	None	∅
+69074	group, primary, primary label, kill changes	Doran_Vargnus	oot	355	312	Storm Guard	Craknek Warriors [232] +6 | Kazon Stormhammer [274] -3 | Merchants of Kaladim [290] -6 | Miners Guild 249 [293] -3 | Storm Guard [312] -25	Doran_Vargnus	oot	752	290	Merchants of Kaladim	∅
+71023	T only	Sirran_the_Lunatic	∅	1002	424	Inhabitants of Sky	Inhabitants of Sky [424] -200	∅	∅	∅	∅	∅	∅
+71025	T only	Sirran_the_Lunatic	∅	1002	424	Inhabitants of Sky	Inhabitants of Sky [424] -200	∅	∅	∅	∅	∅	∅
+71026	T only	Sirran_the_Lunatic	∅	1002	424	Inhabitants of Sky	Inhabitants of Sky [424] -200	∅	∅	∅	∅	∅	∅
+71029	T only	Sirran_the_Lunatic	∅	1002	424	Inhabitants of Sky	Inhabitants of Sky [424] -200	∅	∅	∅	∅	∅	∅
+71036	T only	Sirran_the_Lunatic	∅	1002	424	Inhabitants of Sky	Inhabitants of Sky [424] -200	∅	∅	∅	∅	∅	∅
+71078	T only	Sirran_the_Lunatic	∅	1002	424	Inhabitants of Sky	Inhabitants of Sky [424] -200	∅	∅	∅	∅	∅	∅
+74003	T only	High_Princess_Mitty	kerraridge	267	382	Kerra Isle	Kerra Isle [382] -5	∅	∅	∅	∅	∅	∅
+76000	kill changes	an_Elite_Dragoon	hateplane	99	425	Inhabitants of Hate	Inhabitants of Hate [425] -30	an_Elite_Dragoon	hate_instanced hateplane	99	425	Inhabitants of Hate	Inhabitants of Hate [425] -120 | Servants of Tunare [438] +60 | Clerics of Tunare [226] +60 | Soldiers of Tunare [310] +60 | Faydarks Champions [246] +60 | Protectors of Growth [469] +60
+76001	kill changes	an_abhorrent	hateplane	99	425	Inhabitants of Hate	Inhabitants of Hate [425] -30	an_abhorrent	hate_instanced hateplane	99	425	Inhabitants of Hate	Inhabitants of Hate [425] -120 | Servants of Tunare [438] +60 | Clerics of Tunare [226] +60 | Soldiers of Tunare [310] +60 | Faydarks Champions [246] +60 | Protectors of Growth [469] +60
+76002	kill changes	an_ashenbone_drake	hateplane	99	425	Inhabitants of Hate	Inhabitants of Hate [425] -30	an_ashenbone_drake	hate_instanced hateplane	99	425	Inhabitants of Hate	Inhabitants of Hate [425] -120 | Servants of Tunare [438] +60 | Clerics of Tunare [226] +60 | Soldiers of Tunare [310] +60 | Faydarks Champions [246] +60 | Protectors of Growth [469] +60
+76003	kill changes	#Innoruuk	hateplane	99	425	Inhabitants of Hate	Inhabitants of Hate [425] -30	#Innoruuk	hateplane	99	425	Inhabitants of Hate	Inhabitants of Hate [425] -120 | Servants of Tunare [438] +60 | Clerics of Tunare [226] +60 | Soldiers of Tunare [310] +60 | Faydarks Champions [246] +60 | Protectors of Growth [469] +60
+76004	kill changes	a_forsaken_revenant	hateplane	99	425	Inhabitants of Hate	Inhabitants of Hate [425] -30	a_forsaken_revenant	hate_instanced hateplane	99	425	Inhabitants of Hate	Inhabitants of Hate [425] -120 | Servants of Tunare [438] +60 | Clerics of Tunare [226] +60 | Soldiers of Tunare [310] +60 | Faydarks Champions [246] +60 | Protectors of Growth [469] +60
+76005	kill changes	a_forsaken_revenant	hateplane	99	425	Inhabitants of Hate	Inhabitants of Hate [425] -30	a_forsaken_revenant	hate_instanced hateplane	99	425	Inhabitants of Hate	Inhabitants of Hate [425] -120 | Servants of Tunare [438] +60 | Clerics of Tunare [226] +60 | Soldiers of Tunare [310] +60 | Faydarks Champions [246] +60 | Protectors of Growth [469] +60
+76006	kill changes	Maestro_of_Rancor	hateplane	99	425	Inhabitants of Hate	Inhabitants of Hate [425] -30	Maestro_of_Rancor	hateplane	99	425	Inhabitants of Hate	Inhabitants of Hate [425] -120 | Servants of Tunare [438] +60 | Clerics of Tunare [226] +60 | Soldiers of Tunare [310] +60 | Faydarks Champions [246] +60 | Protectors of Growth [469] +60
+76007	kill changes	#Innoruuk	hateplane	99	425	Inhabitants of Hate	Inhabitants of Hate [425] -30	#Innoruuk	hate_instanced hateplane	99	425	Inhabitants of Hate	Inhabitants of Hate [425] -120 | Servants of Tunare [438] +60 | Clerics of Tunare [226] +60 | Soldiers of Tunare [310] +60 | Faydarks Champions [246] +60 | Protectors of Growth [469] +60
+76011	kill changes	Maestro_of_Rancor	hateplane	99	425	Inhabitants of Hate	Inhabitants of Hate [425] -30	Maestro_of_Rancor	hateplane	99	425	Inhabitants of Hate	Inhabitants of Hate [425] -120 | Servants of Tunare [438] +60 | Clerics of Tunare [226] +60 | Soldiers of Tunare [310] +60 | Faydarks Champions [246] +60 | Protectors of Growth [469] +60
+76012	kill changes	a_revultant_rat	hateplane	99	425	Inhabitants of Hate	Inhabitants of Hate [425] -30	a_revultant_rat	hate_instanced hateplane	99	425	Inhabitants of Hate	Inhabitants of Hate [425] -120 | Servants of Tunare [438] +60 | Clerics of Tunare [226] +60 | Soldiers of Tunare [310] +60 | Faydarks Champions [246] +60 | Protectors of Growth [469] +60
+76014	kill changes	a_spite_golem	hateplane	99	425	Inhabitants of Hate	Inhabitants of Hate [425] -30	a_spite_golem	hate_instanced hateplane	99	425	Inhabitants of Hate	Inhabitants of Hate [425] -120 | Servants of Tunare [438] +60 | Clerics of Tunare [226] +60 | Soldiers of Tunare [310] +60 | Faydarks Champions [246] +60 | Protectors of Growth [469] +60
+76015	kill changes	#Corrupter_of_Life	hateplane	99	425	Inhabitants of Hate	Inhabitants of Hate [425] -30	#Corrupter_of_Life	hate_instanced hateplane	99	425	Inhabitants of Hate	Inhabitants of Hate [425] -120 | Servants of Tunare [438] +60 | Clerics of Tunare [226] +60 | Soldiers of Tunare [310] +60 | Faydarks Champions [246] +60 | Protectors of Growth [469] +60
+76016	kill changes	#Lord_of_Loathing	hateplane	99	425	Inhabitants of Hate	Inhabitants of Hate [425] -30	#Lord_of_Loathing	hate_instanced hateplane	99	425	Inhabitants of Hate	Inhabitants of Hate [425] -120 | Servants of Tunare [438] +60 | Clerics of Tunare [226] +60 | Soldiers of Tunare [310] +60 | Faydarks Champions [246] +60 | Protectors of Growth [469] +60
+76021	kill changes	a_Knight_of_Innoruuk	hateplane	99	425	Inhabitants of Hate	Inhabitants of Hate [425] -30	a_Knight_of_Innoruuk	hate_instanced hateplane	99	425	Inhabitants of Hate	Inhabitants of Hate [425] -120 | Servants of Tunare [438] +60 | Clerics of Tunare [226] +60 | Soldiers of Tunare [310] +60 | Faydarks Champions [246] +60 | Protectors of Growth [469] +60
+76025	kill changes	an_elite_dragoon	hateplane	99	425	Inhabitants of Hate	Inhabitants of Hate [425] -30	an_elite_dragoon	hate_instanced hateplane	99	425	Inhabitants of Hate	Inhabitants of Hate [425] -120 | Servants of Tunare [438] +60 | Clerics of Tunare [226] +60 | Soldiers of Tunare [310] +60 | Faydarks Champions [246] +60 | Protectors of Growth [469] +60
+76026	kill changes	an_Evangelist_of_Hate	hateplane	641	425	Inhabitants of Hate	Inhabitants of Hate [425] -30	an_Evangelist_of_Hate	hate_instanced hateplane	641	425	Inhabitants of Hate	Inhabitants of Hate [425] -120 | Servants of Tunare [438] +60 | Clerics of Tunare [226] +60 | Soldiers of Tunare [310] +60 | Faydarks Champions [246] +60 | Protectors of Growth [469] +60
+76028	kill changes	a_Seeker_of_the_Dark_Truth	hateplane	641	425	Inhabitants of Hate	Inhabitants of Hate [425] -30	a_Seeker_of_the_Dark_Truth	hate_instanced hateplane	641	425	Inhabitants of Hate	Inhabitants of Hate [425] -120 | Servants of Tunare [438] +60 | Clerics of Tunare [226] +60 | Soldiers of Tunare [310] +60 | Faydarks Champions [246] +60 | Protectors of Growth [469] +60
+76030	kill changes	a_Steel_Warrior	hateplane	641	425	Inhabitants of Hate	Inhabitants of Hate [425] -30	a_Steel_Warrior	hate_instanced hateplane	641	425	Inhabitants of Hate	Inhabitants of Hate [425] -120 | Servants of Tunare [438] +60 | Clerics of Tunare [226] +60 | Soldiers of Tunare [310] +60 | Faydarks Champions [246] +60 | Protectors of Growth [469] +60
+76031	kill changes	a_Dismal_Rager	hateplane	641	425	Inhabitants of Hate	Inhabitants of Hate [425] -30	a_Dismal_Rager	hate_instanced hateplane	641	425	Inhabitants of Hate	Inhabitants of Hate [425] -120 | Servants of Tunare [438] +60 | Clerics of Tunare [226] +60 | Soldiers of Tunare [310] +60 | Faydarks Champions [246] +60 | Protectors of Growth [469] +60
+76032	kill changes	a_Greenmist_Diplomat	hateplane	641	425	Inhabitants of Hate	Inhabitants of Hate [425] -30	a_Greenmist_Diplomat	hate_instanced hateplane	641	425	Inhabitants of Hate	Inhabitants of Hate [425] -120 | Servants of Tunare [438] +60 | Clerics of Tunare [226] +60 | Soldiers of Tunare [310] +60 | Faydarks Champions [246] +60 | Protectors of Growth [469] +60
+76033	kill changes	a_Nightkeep_Warder	hateplane	641	425	Inhabitants of Hate	Inhabitants of Hate [425] -30	a_Nightkeep_Warder	hate_instanced hateplane	641	425	Inhabitants of Hate	Inhabitants of Hate [425] -120 | Servants of Tunare [438] +60 | Clerics of Tunare [226] +60 | Soldiers of Tunare [310] +60 | Faydarks Champions [246] +60 | Protectors of Growth [469] +60
+76035	kill changes	a_Craknek_Emissary	hateplane	641	425	Inhabitants of Hate	Inhabitants of Hate [425] -30	a_Craknek_Emissary	hate_instanced hateplane	641	425	Inhabitants of Hate	Inhabitants of Hate [425] -120 | Servants of Tunare [438] +60 | Clerics of Tunare [226] +60 | Soldiers of Tunare [310] +60 | Faydarks Champions [246] +60 | Protectors of Growth [469] +60
+76037	kill changes	a_Kotiz_Ambassador	hateplane	641	425	Inhabitants of Hate	Inhabitants of Hate [425] -30	a_Kotiz_Ambassador	hate_instanced hateplane	641	425	Inhabitants of Hate	Inhabitants of Hate [425] -120 | Servants of Tunare [438] +60 | Clerics of Tunare [226] +60 | Soldiers of Tunare [310] +60 | Faydarks Champions [246] +60 | Protectors of Growth [469] +60
+76039	kill changes	Cleric_of_Innoruuk	hateplane	99	425	Inhabitants of Hate	Inhabitants of Hate [425] -30	Cleric_of_Innoruuk	hate_instanced hateplane	99	425	Inhabitants of Hate	Inhabitants of Hate [425] -120 | Servants of Tunare [438] +60 | Clerics of Tunare [226] +60 | Soldiers of Tunare [310] +60 | Faydarks Champions [246] +60 | Protectors of Growth [469] +60
+76040	kill changes	a_loathling_lich	hateplane	99	425	Inhabitants of Hate	Inhabitants of Hate [425] -30	a_loathling_lich	hate_instanced hateplane	99	425	Inhabitants of Hate	Inhabitants of Hate [425] -120 | Servants of Tunare [438] +60 | Clerics of Tunare [226] +60 | Soldiers of Tunare [310] +60 | Faydarks Champions [246] +60 | Protectors of Growth [469] +60
+76042	kill changes	Innoruuk`s_Chosen	hateplane	99	425	Inhabitants of Hate	Inhabitants of Hate [425] -30	Innoruuk`s_Chosen	hate_instanced hateplane	99	425	Inhabitants of Hate	Inhabitants of Hate [425] -120 | Servants of Tunare [438] +60 | Clerics of Tunare [226] +60 | Soldiers of Tunare [310] +60 | Faydarks Champions [246] +60 | Protectors of Growth [469] +60
+76045	kill changes	#Mistress_of_Scorn	hateplane	99	425	Inhabitants of Hate	Inhabitants of Hate [425] -30	#Mistress_of_Scorn	hate_instanced hateplane	99	425	Inhabitants of Hate	Inhabitants of Hate [425] -120 | Servants of Tunare [438] +60 | Clerics of Tunare [226] +60 | Soldiers of Tunare [310] +60 | Faydarks Champions [246] +60 | Protectors of Growth [469] +60
+76047	kill changes	#Coercer_T`vala	hateplane	99	425	Inhabitants of Hate	Inhabitants of Hate [425] -30	#Coercer_T`vala	hate_instanced hateplane	99	425	Inhabitants of Hate	Inhabitants of Hate [425] -120 | Servants of Tunare [438] +60 | Clerics of Tunare [226] +60 | Soldiers of Tunare [310] +60 | Faydarks Champions [246] +60 | Protectors of Growth [469] +60
+76051	kill changes	#Ashenbone_Broodmaster	hateplane	99	425	Inhabitants of Hate	Inhabitants of Hate [425] -30	#Ashenbone_Broodmaster	hate_instanced hateplane	99	425	Inhabitants of Hate	Inhabitants of Hate [425] -120 | Servants of Tunare [438] +60 | Clerics of Tunare [226] +60 | Soldiers of Tunare [310] +60 | Faydarks Champions [246] +60 | Protectors of Growth [469] +60
+76055	kill changes	a_Basher_captain	hateplane	99	425	Inhabitants of Hate	Inhabitants of Hate [425] -30	a_Basher_captain	hate_instanced hateplane	99	425	Inhabitants of Hate	Inhabitants of Hate [425] -120 | Servants of Tunare [438] +60 | Clerics of Tunare [226] +60 | Soldiers of Tunare [310] +60 | Faydarks Champions [246] +60 | Protectors of Growth [469] +60
+76057	kill changes	#The_Deathrot_Knight	hateplane	99	425	Inhabitants of Hate	Inhabitants of Hate [425] -30	#The_Deathrot_Knight	hate_instanced hateplane	99	425	Inhabitants of Hate	Inhabitants of Hate [425] -120 | Servants of Tunare [438] +60 | Clerics of Tunare [226] +60 | Soldiers of Tunare [310] +60 | Faydarks Champions [246] +60 | Protectors of Growth [469] +60
+76062	kill changes	a_Minister_of_Bertoxxulous	hateplane	99	425	Inhabitants of Hate	Inhabitants of Hate [425] -30	a_Minister_of_Bertoxxulous	hate_instanced hateplane	99	425	Inhabitants of Hate	Inhabitants of Hate [425] -120 | Servants of Tunare [438] +60 | Clerics of Tunare [226] +60 | Soldiers of Tunare [310] +60 | Faydarks Champions [246] +60 | Protectors of Growth [469] +60
+76087	kill changes	a_Champion_of_Innoruuk	hateplane	99	425	Inhabitants of Hate	Inhabitants of Hate [425] -30	a_Champion_of_Innoruuk	hate_instanced hateplane	99	425	Inhabitants of Hate	Inhabitants of Hate [425] -120 | Servants of Tunare [438] +60 | Clerics of Tunare [226] +60 | Soldiers of Tunare [310] +60 | Faydarks Champions [246] +60 | Protectors of Growth [469] +60
+76170	kill changes	a_haunted_chest	hateplane	99	425	Inhabitants of Hate	Inhabitants of Hate [425] -30	a_haunted_chest	hate_instanced hateplane	99	425	Inhabitants of Hate	Inhabitants of Hate [425] -120 | Servants of Tunare [438] +60 | Clerics of Tunare [226] +60 | Soldiers of Tunare [310] +60 | Faydarks Champions [246] +60 | Protectors of Growth [469] +60
+76193	kill changes	a_kiraikuei	hateplane	99	425	Inhabitants of Hate	Inhabitants of Hate [425] -30	a_kiraikuei	hate_instanced hateplane	99	425	Inhabitants of Hate	Inhabitants of Hate [425] -120 | Servants of Tunare [438] +60 | Clerics of Tunare [226] +60 | Soldiers of Tunare [310] +60 | Faydarks Champions [246] +60 | Protectors of Growth [469] +60
+76215	kill changes	a_Disciple_of_Innoruuk	hateplane	99	425	Inhabitants of Hate	Inhabitants of Hate [425] -30	a_Disciple_of_Innoruuk	hate_instanced hateplane	99	425	Inhabitants of Hate	Inhabitants of Hate [425] -120 | Servants of Tunare [438] +60 | Clerics of Tunare [226] +60 | Soldiers of Tunare [310] +60 | Faydarks Champions [246] +60 | Protectors of Growth [469] +60
+76302	kill changes	a_scorn_banshee	hateplane	99	425	Inhabitants of Hate	Inhabitants of Hate [425] -30	a_scorn_banshee	hate_instanced hateplane	99	425	Inhabitants of Hate	Inhabitants of Hate [425] -120 | Servants of Tunare [438] +60 | Clerics of Tunare [226] +60 | Soldiers of Tunare [310] +60 | Faydarks Champions [246] +60 | Protectors of Growth [469] +60
+76325	kill changes	#Lord_of_Ire	hateplane	99	425	Inhabitants of Hate	Inhabitants of Hate [425] -30	#Lord_of_Ire	hate_instanced hateplane	99	425	Inhabitants of Hate	Inhabitants of Hate [425] -120 | Servants of Tunare [438] +60 | Clerics of Tunare [226] +60 | Soldiers of Tunare [310] +60 | Faydarks Champions [246] +60 | Protectors of Growth [469] +60
+76326	kill changes	#Magi_P`tasa	hateplane	99	425	Inhabitants of Hate	Inhabitants of Hate [425] -30	#Magi_P`tasa	hate_instanced hateplane	99	425	Inhabitants of Hate	Inhabitants of Hate [425] -120 | Servants of Tunare [438] +60 | Clerics of Tunare [226] +60 | Soldiers of Tunare [310] +60 | Faydarks Champions [246] +60 | Protectors of Growth [469] +60
+76329	kill changes	#Avatar_of_Abhorrence	hateplane	99	425	Inhabitants of Hate	Inhabitants of Hate [425] -30	#Avatar_of_Abhorrence	hate_instanced hateplane	99	425	Inhabitants of Hate	Inhabitants of Hate [425] -120 | Servants of Tunare [438] +60 | Clerics of Tunare [226] +60 | Soldiers of Tunare [310] +60 | Faydarks Champions [246] +60 | Protectors of Growth [469] +60
+76331	kill changes	#Master_of_Spite	hateplane	99	425	Inhabitants of Hate	Inhabitants of Hate [425] -30	#Master_of_Spite	hate_instanced hateplane	99	425	Inhabitants of Hate	Inhabitants of Hate [425] -120 | Servants of Tunare [438] +60 | Clerics of Tunare [226] +60 | Soldiers of Tunare [310] +60 | Faydarks Champions [246] +60 | Protectors of Growth [469] +60
+76346	kill changes	a_Sage_of_Innoruuk	hateplane	99	425	Inhabitants of Hate	Inhabitants of Hate [425] -30	a_Sage_of_Innoruuk	hate_instanced hateplane	99	425	Inhabitants of Hate	Inhabitants of Hate [425] -120 | Servants of Tunare [438] +60 | Clerics of Tunare [226] +60 | Soldiers of Tunare [310] +60 | Faydarks Champions [246] +60 | Protectors of Growth [469] +60
+76361	kill changes	#Grandmaster_R`tal	hateplane	99	425	Inhabitants of Hate	Inhabitants of Hate [425] -30	#Grandmaster_R`tal	hate_instanced hateplane	99	425	Inhabitants of Hate	Inhabitants of Hate [425] -120 | Servants of Tunare [438] +60 | Clerics of Tunare [226] +60 | Soldiers of Tunare [310] +60 | Faydarks Champions [246] +60 | Protectors of Growth [469] +60
+76382	kill changes	#Hand_of_the_Maestro	hateplane	99	425	Inhabitants of Hate	Inhabitants of Hate [425] -30	#Hand_of_the_Maestro	hate_instanced hateplane	99	425	Inhabitants of Hate	Inhabitants of Hate [425] -120 | Servants of Tunare [438] +60 | Clerics of Tunare [226] +60 | Soldiers of Tunare [310] +60 | Faydarks Champions [246] +60 | Protectors of Growth [469] +60
+76383	kill changes	an_Agent_of_Innoruuk	hateplane	99	425	Inhabitants of Hate	Inhabitants of Hate [425] -30	an_Agent_of_Innoruuk	hate_instanced hateplane	99	425	Inhabitants of Hate	Inhabitants of Hate [425] -120 | Servants of Tunare [438] +60 | Clerics of Tunare [226] +60 | Soldiers of Tunare [310] +60 | Faydarks Champions [246] +60 | Protectors of Growth [469] +60
+76384	kill changes	an_ire_ghast	hateplane	99	425	Inhabitants of Hate	Inhabitants of Hate [425] -30	an_ire_ghast	hate_instanced hateplane	99	425	Inhabitants of Hate	Inhabitants of Hate [425] -120 | Servants of Tunare [438] +60 | Clerics of Tunare [226] +60 | Soldiers of Tunare [310] +60 | Faydarks Champions [246] +60 | Protectors of Growth [469] +60
+76385	kill changes	#High_Priest_M`kari	hateplane	99	425	Inhabitants of Hate	Inhabitants of Hate [425] -30	#High_Priest_M`kari	hate_instanced hateplane	99	425	Inhabitants of Hate	Inhabitants of Hate [425] -120 | Servants of Tunare [438] +60 | Clerics of Tunare [226] +60 | Soldiers of Tunare [310] +60 | Faydarks Champions [246] +60 | Protectors of Growth [469] +60
+76386	kill changes	an_evil_little_imp	∅	99	425	Inhabitants of Hate	Inhabitants of Hate [425] -30	an_evil_little_imp	∅	99	425	Inhabitants of Hate	Inhabitants of Hate [425] -120 | Servants of Tunare [438] +60 | Clerics of Tunare [226] +60 | Soldiers of Tunare [310] +60 | Faydarks Champions [246] +60 | Protectors of Growth [469] +60
+76387	kill changes	thought_destroyer	∅	99	425	Inhabitants of Hate	Inhabitants of Hate [425] -30	thought_destroyer	∅	99	425	Inhabitants of Hate	Inhabitants of Hate [425] -120 | Servants of Tunare [438] +60 | Clerics of Tunare [226] +60 | Soldiers of Tunare [310] +60 | Faydarks Champions [246] +60 | Protectors of Growth [469] +60
+76388	kill changes	A_Very_Unpleasant_Hand	∅	99	425	Inhabitants of Hate	Inhabitants of Hate [425] -30	A_Very_Unpleasant_Hand	∅	99	425	Inhabitants of Hate	Inhabitants of Hate [425] -120 | Servants of Tunare [438] +60 | Clerics of Tunare [226] +60 | Soldiers of Tunare [310] +60 | Faydarks Champions [246] +60 | Protectors of Growth [469] +60
+76392	kill changes	Cleric_of_Innoruuk	hateplane	99	425	Inhabitants of Hate	Inhabitants of Hate [425] -30	Cleric_of_Innoruuk	hate_instanced hateplane	99	425	Inhabitants of Hate	Inhabitants of Hate [425] -120 | Servants of Tunare [438] +60 | Clerics of Tunare [226] +60 | Soldiers of Tunare [310] +60 | Faydarks Champions [246] +60 | Protectors of Growth [469] +60
+76393	kill changes	a_spite_golem	hateplane	99	425	Inhabitants of Hate	Inhabitants of Hate [425] -30	a_spite_golem	hate_instanced hateplane	99	425	Inhabitants of Hate	Inhabitants of Hate [425] -120 | Servants of Tunare [438] +60 | Clerics of Tunare [226] +60 | Soldiers of Tunare [310] +60 | Faydarks Champions [246] +60 | Protectors of Growth [469] +60
+78003	kill changes	Iksar_Dakoit	fieldofbone	393	446	The Forsaken	Legion of Cabilis [441] +1 | Brood of Kotiz [443] +1 | The Forsaken [446] -2	Iksar_Dakoit	fieldofbone towerbone	393	446	The Forsaken	Brood of Kotiz [443] +1 | Legion of Cabilis [441] +1 | The Forsaken [446] -2 | Cabilisian Exiles [20004] -2
+78012	kill changes	a_rogue_shaman	fieldofbone	393	446	The Forsaken	Legion of Cabilis [441] +1 | Brood of Kotiz [443] +1 | The Forsaken [446] -2	a_rogue_shaman	fieldofbone towerbone	393	446	The Forsaken	Brood of Kotiz [443] +1 | Legion of Cabilis [441] +1 | The Forsaken [446] -2 | Cabilisian Exiles [20004] -2
+78046	kill changes	an_iksar_bandit	fieldofbone	393	446	The Forsaken	Legion of Cabilis [441] +1 | Brood of Kotiz [443] +1 | The Forsaken [446] -2	an_iksar_bandit	fieldofbone towerbone	393	446	The Forsaken	Brood of Kotiz [443] +1 | Legion of Cabilis [441] +1 | The Forsaken [446] -2 | Cabilisian Exiles [20004] -2
+78066	kill changes	an_Iksar_manslayer	fieldofbone	393	446	The Forsaken	Legion of Cabilis [441] +1 | Brood of Kotiz [443] +1 | The Forsaken [446] -2	an_Iksar_manslayer	fieldofbone towerbone	393	446	The Forsaken	Brood of Kotiz [443] +1 | Legion of Cabilis [441] +1 | The Forsaken [446] -2 | Cabilisian Exiles [20004] -2
+78099	kill changes	an_Iksar_marauder	fieldofbone	393	446	The Forsaken	Legion of Cabilis [441] +1 | Brood of Kotiz [443] +1 | The Forsaken [446] -2	an_Iksar_marauder	fieldofbone towerbone	393	446	The Forsaken	Brood of Kotiz [443] +1 | Legion of Cabilis [441] +1 | The Forsaken [446] -2 | Cabilisian Exiles [20004] -2
+78108	kill changes	an_Iksar_footpad	fieldofbone	393	446	The Forsaken	Legion of Cabilis [441] +1 | Brood of Kotiz [443] +1 | The Forsaken [446] -2	an_Iksar_footpad	fieldofbone towerbone	393	446	The Forsaken	Brood of Kotiz [443] +1 | Legion of Cabilis [441] +1 | The Forsaken [446] -2 | Cabilisian Exiles [20004] -2
+78118	kill changes	an_Iksar_brigand	fieldofbone	393	446	The Forsaken	Legion of Cabilis [441] +1 | Brood of Kotiz [443] +1 | The Forsaken [446] -2	an_Iksar_brigand	fieldofbone towerbone	393	446	The Forsaken	Brood of Kotiz [443] +1 | Legion of Cabilis [441] +1 | The Forsaken [446] -2 | Cabilisian Exiles [20004] -2
+78132	kill changes	Kerosh_Blackhand	fieldofbone	393	446	The Forsaken	Legion of Cabilis [441] +1 | Brood of Kotiz [443] +1 | The Forsaken [446] -2	Kerosh_Blackhand	fieldofbone towerbone	393	446	The Forsaken	Brood of Kotiz [443] +1 | Legion of Cabilis [441] +1 | The Forsaken [446] -2 | Cabilisian Exiles [20004] -2
+78356	kill changes	an_Iksar_bandit	fieldofbone	393	446	The Forsaken	Legion of Cabilis [441] +1 | Brood of Kotiz [443] +1 | The Forsaken [446] -2	an_Iksar_bandit	fieldofbone towerbone	393	446	The Forsaken	Brood of Kotiz [443] +1 | Legion of Cabilis [441] +1 | The Forsaken [446] -2 | Cabilisian Exiles [20004] -2
+79000	kill changes	a_rogue_shaman	warslikswood	743	446	The Forsaken	Legion of Cabilis [441] +1 | Brood of Kotiz [443] +1 | The Forsaken [446] -1	a_rogue_shaman	warslikswood	743	446	The Forsaken	The Forsaken [446] -1 | Legion of Cabilis [441] +1 | Brood of Kotiz [443] +1 | Cabilisian Exiles [20004] -1
+79028	kill changes	Iksar_pariah	warslikswood	393	446	The Forsaken	Legion of Cabilis [441] +1 | Brood of Kotiz [443] +1 | The Forsaken [446] -2	Iksar_pariah	warslikswood	393	446	The Forsaken	Brood of Kotiz [443] +1 | Legion of Cabilis [441] +1 | The Forsaken [446] -2 | Cabilisian Exiles [20004] -2
+79032	group, primary, primary label	a_skulking_brute	warslikswood	1578	188	Yeti	∅	a_skulking_brute	warslikswood	79	5017	KOS	∅
+79062	kill changes	an_Iksar_footpad	warslikswood	393	446	The Forsaken	Legion of Cabilis [441] +1 | Brood of Kotiz [443] +1 | The Forsaken [446] -2	an_Iksar_footpad	warslikswood	393	446	The Forsaken	Brood of Kotiz [443] +1 | Legion of Cabilis [441] +1 | The Forsaken [446] -2 | Cabilisian Exiles [20004] -2
+79064	kill changes	an_Iksar_bandit	warslikswood	743	446	The Forsaken	Legion of Cabilis [441] +1 | Brood of Kotiz [443] +1 | The Forsaken [446] -1	an_Iksar_bandit	warslikswood	743	446	The Forsaken	The Forsaken [446] -1 | Legion of Cabilis [441] +1 | Brood of Kotiz [443] +1 | Cabilisian Exiles [20004] -1
+79068	kill changes	an_Iksar_marauder	warslikswood	393	446	The Forsaken	Legion of Cabilis [441] +1 | Brood of Kotiz [443] +1 | The Forsaken [446] -2	an_Iksar_marauder	warslikswood	393	446	The Forsaken	Brood of Kotiz [443] +1 | Legion of Cabilis [441] +1 | The Forsaken [446] -2 | Cabilisian Exiles [20004] -2
+79073	group, primary, primary label	a_skulking_runtling	warslikswood	1578	188	Yeti	∅	a_skulking_runtling	warslikswood	623	5017	KOS	∅
+79079	kill changes	an_Iksar_manslayer	warslikswood	743	446	The Forsaken	Legion of Cabilis [441] +1 | Brood of Kotiz [443] +1 | The Forsaken [446] -1	an_Iksar_manslayer	warslikswood	743	446	The Forsaken	The Forsaken [446] -1 | Legion of Cabilis [441] +1 | Brood of Kotiz [443] +1 | Cabilisian Exiles [20004] -1
+79101	group, primary, primary label	a_pygmy_skulking_brute	warslikswood	1578	188	Yeti	∅	a_pygmy_skulking_brute	warslikswood	79	5017	KOS	∅
+79110	kill changes	an_Iksar_brigand	warslikswood	393	446	The Forsaken	Legion of Cabilis [441] +1 | Brood of Kotiz [443] +1 | The Forsaken [446] -2	an_Iksar_brigand	warslikswood	393	446	The Forsaken	Brood of Kotiz [443] +1 | Legion of Cabilis [441] +1 | The Forsaken [446] -2 | Cabilisian Exiles [20004] -2
+79116	kill changes	Iksar_Bandit_Lord	warslikswood	393	446	The Forsaken	Legion of Cabilis [441] +1 | Brood of Kotiz [443] +1 | The Forsaken [446] -2	Iksar_Bandit_Lord	warslikswood	393	446	The Forsaken	Brood of Kotiz [443] +1 | Legion of Cabilis [441] +1 | The Forsaken [446] -2 | Cabilisian Exiles [20004] -2
+79323	group, primary, primary label	a_skulking_brutling	warslikswood	1578	188	Yeti	∅	a_skulking_brutling	warslikswood	79	5017	KOS	∅
+79418	kill changes	Iksar_exile	warslikswood	393	446	The Forsaken	Legion of Cabilis [441] +1 | Brood of Kotiz [443] +1 | The Forsaken [446] -2	Iksar_exile	warslikswood	393	446	The Forsaken	Brood of Kotiz [443] +1 | Legion of Cabilis [441] +1 | The Forsaken [446] -2 | Cabilisian Exiles [20004] -2
+81014	kill changes	a_crazed_iksar_slave	droga	1598	446	The Forsaken	Legion of Cabilis [441] +1 | Brood of Kotiz [443] +1 | The Forsaken [446] -5	a_crazed_iksar_slave	droga	1598	446	The Forsaken	Legion of Cabilis [441] +1 | Brood of Kotiz [443] +1 | The Forsaken [446] -5 | Cabilisian Exiles [20004] -5
+82039	group, primary, primary label, kill changes	Klok_Scaleroot	cabwest	795	440	Cabilis Residents	Cabilis Residents [440] -100 | Legion of Cabilis [441] -25	Klok_Scaleroot	cabwest	639	443	Brood of Kotiz	Brood of Kotiz [443] -50 | Legion of Cabilis [441] -12
+83001	group, primary, primary label	Ichorspike	swampofnohope	1572	184	Mosquito	∅	Ichorspike	swampofnohope	0	0	None	∅
+83003	group, primary, primary label	Weeping_Mantrap	swampofnohope	1574	493	Man-Eating Plant	∅	Weeping_Mantrap	swampofnohope	79	5017	KOS	∅
+83005	group, primary, primary label	Bloodgorge	swampofnohope	1573	154	Leech	∅	Bloodgorge	swampofnohope	79	5017	KOS	∅
+83006	group, primary, primary label	Ebon_Bloodrose	swampofnohope	1574	493	Man-Eating Plant	∅	Ebon_Bloodrose	swampofnohope	79	5017	KOS	∅
+83007	group, primary, primary label	Grimewurm	swampofnohope	1573	154	Leech	∅	Grimewurm	swampofnohope	79	5017	KOS	∅
+83008	group, primary, primary label	Venomwing	swampofnohope	1572	184	Mosquito	∅	Venomwing	swampofnohope	79	5017	KOS	∅
+83009	group, primary, primary label	Heartblood_Fern	swampofnohope	1574	493	Man-Eating Plant	∅	Heartblood_Fern	swampofnohope	79	5017	KOS	∅
+83012	group, primary, primary label	Bloodvein	swampofnohope	1572	184	Mosquito	∅	Bloodvein	swampofnohope	79	5017	KOS	∅
+83017	group, primary, primary label	Bulsgor	swampofnohope	1573	154	Leech	∅	Bulsgor	swampofnohope	79	5017	KOS	∅
+83022	group, primary, primary label	man_eating_vine	swampofnohope	1574	493	Man-Eating Plant	∅	man_eating_vine	swampofnohope	79	5017	KOS	∅
+83023	kill changes	Fakraa_the_Forsaken	swampofnohope	393	446	The Forsaken	Legion of Cabilis [441] +1 | Brood of Kotiz [443] +1 | The Forsaken [446] -2	Fakraa_the_Forsaken	swampofnohope	393	446	The Forsaken	Brood of Kotiz [443] +1 | Legion of Cabilis [441] +1 | The Forsaken [446] -2 | Cabilisian Exiles [20004] -2
+83024	kill changes	Deadeye	swampofnohope	393	446	The Forsaken	Legion of Cabilis [441] +1 | Brood of Kotiz [443] +1 | The Forsaken [446] -2	Deadeye	swampofnohope	393	446	The Forsaken	Brood of Kotiz [443] +1 | Legion of Cabilis [441] +1 | The Forsaken [446] -2 | Cabilisian Exiles [20004] -2
+83026	group, primary, primary label	man_eating_fern	swampofnohope	1574	493	Man-Eating Plant	∅	man_eating_fern	swampofnohope	79	5017	KOS	∅
+83035	group, primary, primary label	a_morass_leech	swampofnohope	1573	154	Leech	∅	a_morass_leech	swampofnohope	79	5017	KOS	∅
+83049	group, primary, primary label	man_eating_shrub	swampofnohope	1574	493	Man-Eating Plant	∅	man_eating_shrub	swampofnohope	79	5017	KOS	∅
+83055	kill changes	an_Iksar_bandit	swampofnohope	743	446	The Forsaken	Legion of Cabilis [441] +1 | Brood of Kotiz [443] +1 | The Forsaken [446] -1	an_Iksar_bandit	swampofnohope	743	446	The Forsaken	The Forsaken [446] -1 | Legion of Cabilis [441] +1 | Brood of Kotiz [443] +1 | Cabilisian Exiles [20004] -1
+83060	kill changes	Farik_the_Vile	swampofnohope	393	446	The Forsaken	Legion of Cabilis [441] +1 | Brood of Kotiz [443] +1 | The Forsaken [446] -2	Farik_the_Vile	swampofnohope	393	446	The Forsaken	Brood of Kotiz [443] +1 | Legion of Cabilis [441] +1 | The Forsaken [446] -2 | Cabilisian Exiles [20004] -2
+83078	kill changes	Crackclaw	swampofnohope	393	446	The Forsaken	Legion of Cabilis [441] +1 | Brood of Kotiz [443] +1 | The Forsaken [446] -2	Crackclaw	swampofnohope	393	446	The Forsaken	Brood of Kotiz [443] +1 | Legion of Cabilis [441] +1 | The Forsaken [446] -2 | Cabilisian Exiles [20004] -2
+83080	group, primary, primary label	a_scourgewing_mosquito	swampofnohope	1572	184	Mosquito	∅	a_scourgewing_mosquito	swampofnohope	730	5044	Threateningly	∅
+83088	kill changes	Scalek	swampofnohope	393	446	The Forsaken	Legion of Cabilis [441] +1 | Brood of Kotiz [443] +1 | The Forsaken [446] -2	Scalek	swampofnohope	393	446	The Forsaken	Brood of Kotiz [443] +1 | Legion of Cabilis [441] +1 | The Forsaken [446] -2 | Cabilisian Exiles [20004] -2
+83089	kill changes	Thirgus	swampofnohope	393	446	The Forsaken	Legion of Cabilis [441] +1 | Brood of Kotiz [443] +1 | The Forsaken [446] -2	Thirgus	swampofnohope	393	446	The Forsaken	Brood of Kotiz [443] +1 | Legion of Cabilis [441] +1 | The Forsaken [446] -2 | Cabilisian Exiles [20004] -2
+83093	group, primary, primary label	venomous_lamprey	swampofnohope	1573	154	Leech	∅	venomous_lamprey	swampofnohope	79	5017	KOS	∅
+83097	kill changes	Iksar_pariah	swampofnohope	393	446	The Forsaken	Legion of Cabilis [441] +1 | Brood of Kotiz [443] +1 | The Forsaken [446] -2	Iksar_pariah	swampofnohope	393	446	The Forsaken	Brood of Kotiz [443] +1 | Legion of Cabilis [441] +1 | The Forsaken [446] -2 | Cabilisian Exiles [20004] -2
+83108	kill changes	an_Iksar_manslayer	swampofnohope	743	446	The Forsaken	Legion of Cabilis [441] +1 | Brood of Kotiz [443] +1 | The Forsaken [446] -1	an_Iksar_manslayer	swampofnohope	743	446	The Forsaken	The Forsaken [446] -1 | Legion of Cabilis [441] +1 | Brood of Kotiz [443] +1 | Cabilisian Exiles [20004] -1
+83110	group, primary, primary label	man_eating_plant	swampofnohope	1574	493	Man-Eating Plant	∅	man_eating_plant	swampofnohope	79	5017	KOS	∅
+83111	group, primary, primary label	man_eating_creeper	swampofnohope	1574	493	Man-Eating Plant	∅	man_eating_creeper	swampofnohope	79	5017	KOS	∅
+83116	group, primary, primary label	a_mire_leech	swampofnohope	1573	154	Leech	∅	a_mire_leech	swampofnohope	79	5017	KOS	∅
+83120	group, primary, primary label	a_bloodvein_mosquito	swampofnohope	1572	184	Mosquito	∅	a_bloodvein_mosquito	swampofnohope	730	5044	Threateningly	∅
+83129	group, primary, primary label	a_giant_mire_leech	swampofnohope	1573	154	Leech	∅	a_giant_mire_leech	swampofnohope	79	5017	KOS	∅
+83136	group, primary, primary label	a_giant_mosquito	swampofnohope	1572	184	Mosquito	∅	a_giant_mosquito	swampofnohope	730	5044	Threateningly	∅
+83142	kill changes	an_Iksar_footpad	swampofnohope	743	446	The Forsaken	Legion of Cabilis [441] +1 | Brood of Kotiz [443] +1 | The Forsaken [446] -1	an_Iksar_footpad	swampofnohope	743	446	The Forsaken	The Forsaken [446] -1 | Legion of Cabilis [441] +1 | Brood of Kotiz [443] +1 | Cabilisian Exiles [20004] -1
+83153	kill changes	an_Iksar_brigand	swampofnohope	743	446	The Forsaken	Legion of Cabilis [441] +1 | Brood of Kotiz [443] +1 | The Forsaken [446] -1	an_Iksar_brigand	swampofnohope	743	446	The Forsaken	The Forsaken [446] -1 | Legion of Cabilis [441] +1 | Brood of Kotiz [443] +1 | Cabilisian Exiles [20004] -1
+83187	group, primary, primary label	large_bloodvein_mosquito	swampofnohope	1572	184	Mosquito	∅	large_bloodvein_mosquito	swampofnohope	730	5044	Threateningly	∅
+83190	kill changes	an_Iksar_marauder	swampofnohope	743	446	The Forsaken	Legion of Cabilis [441] +1 | Brood of Kotiz [443] +1 | The Forsaken [446] -1	an_Iksar_marauder	swampofnohope	743	446	The Forsaken	The Forsaken [446] -1 | Legion of Cabilis [441] +1 | Brood of Kotiz [443] +1 | Cabilisian Exiles [20004] -1
+83192	kill changes	an_Iksar_outcast	swampofnohope	743	446	The Forsaken	Legion of Cabilis [441] +1 | Brood of Kotiz [443] +1 | The Forsaken [446] -1	an_Iksar_outcast	swampofnohope	743	446	The Forsaken	The Forsaken [446] -1 | Legion of Cabilis [441] +1 | Brood of Kotiz [443] +1 | Cabilisian Exiles [20004] -1
+83235	kill changes	Iksar_exile	swampofnohope	393	446	The Forsaken	Legion of Cabilis [441] +1 | Brood of Kotiz [443] +1 | The Forsaken [446] -2	Iksar_exile	swampofnohope	393	446	The Forsaken	Brood of Kotiz [443] +1 | Legion of Cabilis [441] +1 | The Forsaken [446] -2 | Cabilisian Exiles [20004] -2
+83278	group, primary, primary label	giant_bloodvein_mosquito	swampofnohope	1572	184	Mosquito	∅	giant_bloodvein_mosquito	swampofnohope	79	5017	KOS	∅
+83454	group, primary, primary label	a_giant_morass_leech	swampofnohope	1573	154	Leech	∅	a_giant_morass_leech	swampofnohope	79	5017	KOS	∅
+83455	kill changes	Zagran_the_Mad	swampofnohope	393	446	The Forsaken	Legion of Cabilis [441] +1 | Brood of Kotiz [443] +1 | The Forsaken [446] -2	Zagran_the_Mad	swampofnohope	393	446	The Forsaken	Brood of Kotiz [443] +1 | Legion of Cabilis [441] +1 | The Forsaken [446] -2 | Cabilisian Exiles [20004] -2
+84024	group, primary, primary label	a_frenzied_leech	firiona	1573	154	Leech	∅	a_frenzied_leech	firiona	79	5017	KOS	∅
+84025	group, primary, primary label	venomous_lamprey	firiona	1573	154	Leech	∅	venomous_lamprey	firiona	79	5017	KOS	∅
+84032	name	Mister_Fizzle	firiona	1589	686	Beta Dubious	∅	Mister Fizzle	firiona	1589	686	Beta Dubious	∅
+85014	group, primary, primary label	a_sabertooth_grimalkin	lakeofillomen	1571	169	Saber-toothed Cat	∅	a_sabertooth_grimalkin	lakeofillomen	79	5017	KOS	∅
+85018	group, primary, primary label	a_sabertooth_tiger	lakeofillomen	1571	169	Saber-toothed Cat	∅	a_sabertooth_tiger	lakeofillomen	79	5017	KOS	∅
+85030	group, primary, primary label	a_sabertooth_tigress	lakeofillomen	1571	169	Saber-toothed Cat	∅	a_sabertooth_tigress	lakeofillomen	79	5017	KOS	∅
+85067	kill changes	Iksar_pariah	lakeofillomen	393	446	The Forsaken	Legion of Cabilis [441] +1 | Brood of Kotiz [443] +1 | The Forsaken [446] -2	Iksar_pariah	lakeofillomen	393	446	The Forsaken	Brood of Kotiz [443] +1 | Legion of Cabilis [441] +1 | The Forsaken [446] -2 | Cabilisian Exiles [20004] -2
+85077	group, primary, primary label	a_sabertooth_kitten	lakeofillomen	1571	169	Saber-toothed Cat	∅	a_sabertooth_kitten	lakeofillomen	79	5017	KOS	∅
+85103	kill changes	an_Iksar_brigand	lakeofillomen	743	446	The Forsaken	Legion of Cabilis [441] +1 | Brood of Kotiz [443] +1 | The Forsaken [446] -1	an_Iksar_brigand	lakeofillomen	743	446	The Forsaken	The Forsaken [446] -1 | Legion of Cabilis [441] +1 | Brood of Kotiz [443] +1 | Cabilisian Exiles [20004] -1
+85115	group, primary, primary label	a_sabertooth_cub	lakeofillomen	1571	169	Saber-toothed Cat	∅	a_sabertooth_cub	lakeofillomen	79	5017	KOS	∅
+85117	kill changes	an_Iksar_footpad	lakeofillomen	393	446	The Forsaken	Legion of Cabilis [441] +1 | Brood of Kotiz [443] +1 | The Forsaken [446] -2	an_Iksar_footpad	lakeofillomen	393	446	The Forsaken	Brood of Kotiz [443] +1 | Legion of Cabilis [441] +1 | The Forsaken [446] -2 | Cabilisian Exiles [20004] -2
+85129	group, primary, primary label	a_sabertooth_kit	lakeofillomen	1571	169	Saber-toothed Cat	∅	a_sabertooth_kit	lakeofillomen	79	5017	KOS	∅
+85165	kill changes	an_Iksar_bandit	lakeofillomen	393	446	The Forsaken	Legion of Cabilis [441] +1 | Brood of Kotiz [443] +1 | The Forsaken [446] -2	an_Iksar_bandit	lakeofillomen	393	446	The Forsaken	Brood of Kotiz [443] +1 | Legion of Cabilis [441] +1 | The Forsaken [446] -2 | Cabilisian Exiles [20004] -2
+85173	kill changes	an_Iksar_marauder	lakeofillomen	743	446	The Forsaken	Legion of Cabilis [441] +1 | Brood of Kotiz [443] +1 | The Forsaken [446] -1	an_Iksar_marauder	lakeofillomen	743	446	The Forsaken	The Forsaken [446] -1 | Legion of Cabilis [441] +1 | Brood of Kotiz [443] +1 | Cabilisian Exiles [20004] -1
+85292	kill changes	an_Iksar_manslayer	lakeofillomen	743	446	The Forsaken	Legion of Cabilis [441] +1 | Brood of Kotiz [443] +1 | The Forsaken [446] -1	an_Iksar_manslayer	lakeofillomen	743	446	The Forsaken	The Forsaken [446] -1 | Legion of Cabilis [441] +1 | Brood of Kotiz [443] +1 | Cabilisian Exiles [20004] -1
+85385	kill changes	Iksar_exile	lakeofillomen	393	446	The Forsaken	Legion of Cabilis [441] +1 | Brood of Kotiz [443] +1 | The Forsaken [446] -2	Iksar_exile	lakeofillomen	393	446	The Forsaken	Brood of Kotiz [443] +1 | Legion of Cabilis [441] +1 | The Forsaken [446] -2 | Cabilisian Exiles [20004] -2
+85393	group, primary, primary label	a_sabertooth_cat	lakeofillomen	1571	169	Saber-toothed Cat	∅	a_sabertooth_cat	lakeofillomen	79	5017	KOS	∅
+86001	group, primary, primary label	rotting_skeleton	dreadlands	530	5028	Indifferent	∅	rotting_skeleton	dreadlands dreadlands_instanced	0	0	None	∅
+86008	group, primary, primary label	a_petrifier_cockatrice	dreadlands	1570	146	Cockatrice	∅	a_petrifier_cockatrice	dreadlands dreadlands_instanced	79	5017	KOS	∅
+86028	group, primary, primary label	a_tundra_yeti	dreadlands	1578	188	Yeti	∅	a_tundra_yeti	dreadlands dreadlands_instanced	79	5017	KOS	∅
+86033	group, primary, primary label	a_voracious_brute	dreadlands	1578	188	Yeti	∅	a_voracious_brute	dreadlands dreadlands_instanced	623	5017	KOS	∅
+86045	group, primary, primary label	a_stonegazer_cockatrice	dreadlands	1570	146	Cockatrice	∅	a_stonegazer_cockatrice	dreadlands dreadlands_instanced	79	5017	KOS	∅
+86069	group, primary, primary label	a_petrafier_cockatrice	dreadlands	1570	146	Cockatrice	∅	a_petrafier_cockatrice	dreadlands dreadlands_instanced	79	5017	KOS	∅
+86075	group, primary, primary label	a_glacier_yeti	dreadlands	1578	188	Yeti	∅	a_glacier_yeti	dreadlands dreadlands_instanced	79	5017	KOS	∅
+86078	group, primary, primary label	a_stoneleer_cockatrice	dreadlands	1570	146	Cockatrice	∅	a_stoneleer_cockatrice	dreadlands dreadlands_instanced	79	5017	KOS	∅
+87005	group, primary, primary label	Gullerback	burningwood	1577	91	Gorilla	∅	Gullerback	burningwood	623	5017	KOS	∅
+87011	group, primary, primary label	a_tatterback_ape	burningwood	1577	91	Gorilla	∅	a_tatterback_ape	burningwood	79	5017	KOS	∅
+87014	group, primary, primary label	Ixiblat_Fer	∅	1430	479	Beta KOS	∅	Ixiblat_Fer	∅	0	0	None	∅
+87018	group, primary, primary label	Gullerback	burningwood	1577	91	Gorilla	∅	Gullerback	burningwood	623	5017	KOS	∅
+87022	group, primary, primary label	a_moldering_gorilla	burningwood	1577	91	Gorilla	∅	a_moldering_gorilla	burningwood	79	5017	KOS	∅
+87043	group, primary, primary label	a_tatterback_gorilla	burningwood	1577	91	Gorilla	∅	a_tatterback_gorilla	burningwood	79	5017	KOS	∅
+87108	group, primary, primary label	a_tottering_gorilla	burningwood	1577	91	Gorilla	∅	a_tottering_gorilla	burningwood	79	5017	KOS	∅
+89010	group, kill changes	crypt_caretaker	sebilis	415	315	Trakanon	Trakanon [315] -3 | Legion of Cabilis [441] +1	crypt_caretaker	sebilis	414	315	Trakanon	∅
+89017	group, kill changes	Arch_Duke_Iatol	sebilis	875	315	Trakanon	Trakanon [315] -7 | Legion of Cabilis [441] +1	Arch_Duke_Iatol	sebilis	414	315	Trakanon	∅
+89018	group, kill changes	blood_of_chottal	sebilis	875	315	Trakanon	Trakanon [315] -7 | Legion of Cabilis [441] +1	blood_of_chottal	sebilis	414	315	Trakanon	∅
+89034	group, kill changes	Harbinger_Freglor	sebilis	875	315	Trakanon	Trakanon [315] -7 | Legion of Cabilis [441] +1	Harbinger_Freglor	sebilis	414	315	Trakanon	∅
+89035	group, kill changes	Hierophant_Prime_Grekal	sebilis	875	315	Trakanon	Trakanon [315] -7 | Legion of Cabilis [441] +1	Hierophant_Prime_Grekal	sebilis	414	315	Trakanon	∅
+89036	group, kill changes	Baron_Yosig	sebilis	875	315	Trakanon	Trakanon [315] -7 | Legion of Cabilis [441] +1	Baron_Yosig	sebilis	414	315	Trakanon	∅
+89039	group, primary, primary label, kill changes	#Trakanon	∅	396	315	Trakanon	Trakanon [315] -500 | Legion of Cabilis [441] +25	#Trakanon	∅	0	0	None	∅
+91011	T only	a_wurm_spirit	skyfire	677	455	Minions of Scale	Ring of Scale [304] -1 | Minions of Scale [455] -1	∅	∅	∅	∅	∅	∅
+92026	group, primary, primary label	Joojooga	∅	1578	188	Yeti	∅	Joojooga	∅	623	5017	KOS	∅
+92036	group, primary, primary label	a_berserk_brute	∅	1578	188	Yeti	∅	a_berserk_brute	∅	79	5017	KOS	∅
+92037	group, primary, primary label	a_diseased_brute	∅	1578	188	Yeti	∅	a_diseased_brute	∅	79	5017	KOS	∅
+92038	group, primary, primary label	a_mangy_brute	∅	1578	188	Yeti	∅	a_mangy_brute	∅	79	5017	KOS	∅
+92039	group, primary, primary label	a_rabid_brute	∅	1578	188	Yeti	∅	a_rabid_brute	∅	79	5017	KOS	∅
+92056	group, primary, primary label	a_gorging_brute	∅	1578	188	Yeti	∅	a_gorging_brute	∅	79	5017	KOS	∅
+92071	group, primary, primary label	a_gorging_brute	frontiermtns	1578	188	Yeti	∅	a_gorging_brute	frontiermtns	79	5017	KOS	∅
+92080	group, primary, primary label	a_ravenous_brute	frontiermtns	1578	188	Yeti	∅	a_ravenous_brute	frontiermtns	79	5017	KOS	∅
+92176	group, primary, primary label	Boogoog	∅	1578	188	Yeti	∅	Boogoog	∅	79	5017	KOS	∅
+93013	group, primary, primary label	a_stoneleer_cockatrice	overthere	1570	146	Cockatrice	∅	a_stoneleer_cockatrice	overthere	623	5017	KOS	∅
+93029	group, primary, primary label	sabretooth_tigress	overthere	1571	169	Saber-toothed Cat	∅	sabretooth_tigress	overthere	623	5017	KOS	∅
+93032	group, primary, primary label	sabretooth_tiger	overthere	1571	169	Saber-toothed Cat	∅	sabretooth_tiger	overthere	623	5017	KOS	∅
+93033	group, primary, primary label	a_kunark_rhino	overthere	1576	185	Rhino	∅	a_kunark_rhino	overthere	79	5017	KOS	∅
+93034	group, primary, primary label	a_spiked_succulent	overthere	1575	498	Cactus Man	∅	a_spiked_succulent	overthere	530	5028	Indifferent	∅
+93045	group, primary, primary label	a_thorny_succulent	overthere	1575	498	Cactus Man	∅	a_thorny_succulent	overthere	530	5028	Indifferent	∅
+93046	group, primary, primary label	a_prickly_succulent	overthere	1575	498	Cactus Man	∅	a_prickly_succulent	overthere	530	5028	Indifferent	∅
+93049	group, primary, primary label	a_sabertooth_tiger	overthere	1571	169	Saber-toothed Cat	∅	a_sabertooth_tiger	overthere	623	5017	KOS	∅
+93062	group, primary, primary label	a_stoneglint_cockatrice	overthere	1570	146	Cockatrice	∅	a_stoneglint_cockatrice	overthere	623	5017	KOS	∅
+93064	group, primary, primary label	a_sabertooth_tigress	overthere	1571	169	Saber-toothed Cat	∅	a_sabertooth_tigress	overthere	623	5017	KOS	∅
+93068	group, primary, primary label	a_stonegazer_cockatrice	overthere	1570	146	Cockatrice	∅	a_stonegazer_cockatrice	overthere	623	5017	KOS	∅
+93071	group, primary, primary label	a_stonepeep_cockatrice	overthere	1570	146	Cockatrice	∅	a_stonepeep_cockatrice	overthere	623	5017	KOS	∅
+93092	group, primary, primary label	a_bristly_succulent	overthere	1575	498	Cactus Man	∅	a_bristly_succulent	overthere	530	5028	Indifferent	∅
+93099	group, primary, primary label	a_sabertooth_cat	overthere	1571	169	Saber-toothed Cat	∅	a_sabertooth_cat	overthere	623	5017	KOS	∅
+93161	group, primary, primary label	a_barbed_succulent	overthere	1575	498	Cactus Man	∅	a_barbed_succulent	overthere	530	5028	Indifferent	∅
+93190	group, primary, primary label	a_Kunark_rhino	overthere	1576	185	Rhino	∅	a_Kunark_rhino	overthere	79	5017	KOS	∅
+94003	kill changes	an_Iksar_tomb_raider	emeraldjungle	393	446	The Forsaken	Legion of Cabilis [441] +1 | Brood of Kotiz [443] +1 | The Forsaken [446] -2	an_Iksar_tomb_raider	emeraldjungle	393	446	The Forsaken	Brood of Kotiz [443] +1 | Legion of Cabilis [441] +1 | The Forsaken [446] -2 | Cabilisian Exiles [20004] -2
+94004	kill changes	an_Iksar_anchoret	emeraldjungle	393	446	The Forsaken	Legion of Cabilis [441] +1 | Brood of Kotiz [443] +1 | The Forsaken [446] -2	an_Iksar_anchoret	emeraldjungle	393	446	The Forsaken	Brood of Kotiz [443] +1 | Legion of Cabilis [441] +1 | The Forsaken [446] -2 | Cabilisian Exiles [20004] -2
+94005	group, primary, primary label	a_tottering_gorilla	emeraldjungle	1577	91	Gorilla	∅	a_tottering_gorilla	emeraldjungle	79	5017	KOS	∅
+94006	group, primary, primary label	tainted_gorilla	emeraldjungle	1577	91	Gorilla	∅	tainted_gorilla	emeraldjungle	79	5017	KOS	∅
+94007	group, primary, primary label	#tainted_gorilla	emeraldjungle	1577	91	Gorilla	∅	#tainted_gorilla	emeraldjungle	79	5017	KOS	∅
+94008	group, primary, primary label	corrupted_gorilla	∅	1577	91	Gorilla	∅	corrupted_gorilla	∅	79	5017	KOS	∅
+94009	group, primary, primary label	engorged_soulsipper	emeraldjungle	1572	184	Mosquito	∅	engorged_soulsipper	emeraldjungle	0	0	None	∅
+94010	group, primary, primary label	a_trakanasaur	emeraldjungle	1569	494	Raptor	∅	a_trakanasaur	emeraldjungle	79	5017	KOS	∅
+94011	group, primary, primary label	nekrasaur	emeraldjungle	1569	494	Raptor	∅	nekrasaur	emeraldjungle	79	5017	KOS	∅
+94012	group, primary, primary label	Erollisi_Thornslinger	emeraldjungle	1574	493	Man-Eating Plant	∅	Erollisi_Thornslinger	emeraldjungle	79	5017	KOS	∅
+94014	group, primary, primary label	a_frenzied_tiger	emeraldjungle	1571	169	Saber-toothed Cat	∅	a_frenzied_tiger	emeraldjungle	79	5017	KOS	∅
+94020	group, primary, primary label	Erollisi_bloodthorn	emeraldjungle	1574	493	Man-Eating Plant	∅	Erollisi_bloodthorn	emeraldjungle	79	5017	KOS	∅
+94036	group, primary, primary label	a_trakaraptor	emeraldjungle	1569	494	Raptor	∅	a_trakaraptor	emeraldjungle	79	5017	KOS	∅
+94044	kill changes	an_Iksar_abductor	emeraldjungle	393	446	The Forsaken	Legion of Cabilis [441] +1 | Brood of Kotiz [443] +1 | The Forsaken [446] -2	an_Iksar_abductor	emeraldjungle	393	446	The Forsaken	Brood of Kotiz [443] +1 | Legion of Cabilis [441] +1 | The Forsaken [446] -2 | Cabilisian Exiles [20004] -2
+94045	group, primary, primary label	a_raging_gorilla	emeraldjungle	1577	91	Gorilla	∅	a_raging_gorilla	emeraldjungle	79	5017	KOS	∅
+94047	group, primary, primary label	a_tottering_ape	emeraldjungle	1577	91	Gorilla	∅	a_tottering_ape	emeraldjungle	79	5017	KOS	∅
+94053	group, primary, primary label	a_raging_tiger	emeraldjungle	1571	169	Saber-toothed Cat	∅	a_raging_tiger	emeraldjungle	79	5017	KOS	∅
+94055	group, primary, primary label	a_giant_frenzied_leech	emeraldjungle	1573	154	Leech	∅	a_giant_frenzied_leech	emeraldjungle	79	5017	KOS	∅
+94067	group, primary, primary label	a_soulsipper	emeraldjungle	1572	184	Mosquito	∅	a_soulsipper	emeraldjungle	79	5017	KOS	∅
+94079	group, primary, primary label	a_tatterback_ape	emeraldjungle	1577	91	Gorilla	∅	a_tatterback_ape	emeraldjungle	79	5017	KOS	∅
+94082	group, primary, primary label	a_frenzied_gorilla	emeraldjungle	1577	91	Gorilla	∅	a_frenzied_gorilla	emeraldjungle	79	5017	KOS	∅
+94084	group, primary, primary label	a_frenzied_leech	emeraldjungle	1573	154	Leech	∅	a_frenzied_leech	emeraldjungle	79	5017	KOS	∅
+94087	kill changes	an_Iksar_picaroon	emeraldjungle	393	446	The Forsaken	Legion of Cabilis [441] +1 | Brood of Kotiz [443] +1 | The Forsaken [446] -2	an_Iksar_picaroon	emeraldjungle	393	446	The Forsaken	Brood of Kotiz [443] +1 | Legion of Cabilis [441] +1 | The Forsaken [446] -2 | Cabilisian Exiles [20004] -2
+94088	kill changes	an_Iksar_anchorite	emeraldjungle	393	446	The Forsaken	Legion of Cabilis [441] +1 | Brood of Kotiz [443] +1 | The Forsaken [446] -2	an_Iksar_anchorite	emeraldjungle	393	446	The Forsaken	Brood of Kotiz [443] +1 | Legion of Cabilis [441] +1 | The Forsaken [446] -2 | Cabilisian Exiles [20004] -2
+94105	group, primary, primary label	giant_scourgewing_mosquito	emeraldjungle	1572	184	Mosquito	∅	giant_scourgewing_mosquito	emeraldjungle	0	0	None	∅
+94225	group, primary, primary label	a_moldering_ape	emeraldjungle	1577	91	Gorilla	∅	a_moldering_ape	emeraldjungle	79	5017	KOS	∅
+94236	group, primary, primary label	Erollisi_mantrap	emeraldjungle	1574	493	Man-Eating Plant	∅	Erollisi_mantrap	emeraldjungle	79	5017	KOS	∅
+95002	group, primary, primary label	Bloodeye	trakanon	1569	494	Raptor	∅	Bloodeye	trakanon	79	5017	KOS	∅
+95010	group, primary, primary label	Dragontail	trakanon	1570	146	Cockatrice	∅	Dragontail	trakanon	79	5017	KOS	∅
+95014	group, primary, primary label	Ebon_lotus	trakanon	1574	493	Man-Eating Plant	∅	Ebon_lotus	trakanon	79	5017	KOS	∅
+95017	group, primary, primary label	Erollisi_man-trap	trakanon	1574	493	Man-Eating Plant	∅	Erollisi_man-trap	trakanon	623	5017	KOS	∅
+95018	group, primary, primary label	Hangman	trakanon	1574	493	Man-Eating Plant	∅	Hangman	trakanon	79	5017	KOS	∅
+95030	group, primary, primary label	Sigra	trakanon	1571	169	Saber-toothed Cat	∅	Sigra	trakanon	79	5017	KOS	∅
+95031	group, primary, primary label	Silvermane	trakanon	1571	169	Saber-toothed Cat	∅	Silvermane	trakanon	79	5017	KOS	∅
+95035	group, primary, primary label	Trakanasaurus_Rex	trakanon	1569	494	Raptor	∅	Trakanasaurus_Rex	trakanon	79	5017	KOS	∅
+95041	kill changes	Iksar_treasure_hunter	trakanon	393	446	The Forsaken	Legion of Cabilis [441] +1 | Brood of Kotiz [443] +1 | The Forsaken [446] -2	Iksar_treasure_hunter	trakanon	393	446	The Forsaken	Brood of Kotiz [443] +1 | Legion of Cabilis [441] +1 | The Forsaken [446] -2 | Cabilisian Exiles [20004] -2
+95042	group, primary, primary label	Stonebeak	trakanon	1570	146	Cockatrice	∅	Stonebeak	trakanon	79	5017	KOS	∅
+95043	group, primary, primary label	pained_soul	trakanon	530	5028	Indifferent	∅	pained_soul	trakanon	0	0	None	∅
+95053	group, primary, primary label	a_trakanasaur	trakanon	1569	494	Raptor	∅	a_trakanasaur	trakanon	79	5017	KOS	∅
+95055	group, primary, primary label	a_stonegazer_cockatrice	trakanon	1570	146	Cockatrice	∅	a_stonegazer_cockatrice	trakanon	623	5017	KOS	∅
+95070	group, primary, primary label	sabretooth_tigress	trakanon	1571	169	Saber-toothed Cat	∅	sabretooth_tigress	trakanon	623	5017	KOS	∅
+95087	group, primary, primary label	Erollisi_bloodthorn	trakanon	1574	493	Man-Eating Plant	∅	Erollisi_bloodthorn	trakanon	623	5017	KOS	∅
+95091	group, primary, primary label	a_trakaraptor	trakanon	1569	494	Raptor	∅	a_trakaraptor	trakanon	623	5017	KOS	∅
+95095	group, primary, primary label	petrifier_cockatrice	trakanon	1570	146	Cockatrice	∅	petrifier_cockatrice	trakanon	623	5017	KOS	∅
+95097	group, primary, primary label	sabretooth_tiger	trakanon	1571	169	Saber-toothed Cat	∅	sabretooth_tiger	trakanon	623	5017	KOS	∅
+95142	kill changes	Iksar_mercenary	trakanon	393	446	The Forsaken	Legion of Cabilis [441] +1 | Brood of Kotiz [443] +1 | The Forsaken [446] -2	Iksar_mercenary	trakanon	393	446	The Forsaken	Brood of Kotiz [443] +1 | Legion of Cabilis [441] +1 | The Forsaken [446] -2 | Cabilisian Exiles [20004] -2
+95144	group, primary, primary label	a_stoneleer_cockatrice	trakanon	1570	146	Cockatrice	∅	a_stoneleer_cockatrice	trakanon	623	5017	KOS	∅
+95148	group, primary, primary label	a_stonegazer_cockatrice	trakanon	1570	146	Cockatrice	∅	a_stonegazer_cockatrice	trakanon	623	5017	KOS	∅
+95184	group, primary, primary label	Zhaoku	∅	1569	494	Raptor	∅	Zhaoku	∅	79	5017	KOS	∅
+96008	group, primary, primary label	Dinus	timorous	1569	494	Raptor	∅	Dinus	timorous	79	5017	KOS	∅
+96021	group, primary, primary label	a_Vicious_Raptor	timorous	1569	494	Raptor	∅	a_Vicious_Raptor	timorous	79	5017	KOS	∅
+96073	group, primary, primary label, kill changes	#Faydedar	∅	686	304	Ring of Scale	League of Antonican Bards [284] +125 | Mayong Mistmoore [285] +75 | Ring of Scale [304] -500 | Venril Sathir [318] +25	#Faydedar	∅	0	0	None	∅
+96170	group, primary, primary label	a_Raptor	timorous	1569	494	Raptor	∅	a_Raptor	timorous	79	5017	KOS	∅
+102021	group, primary, primary label	#Venril_Sathir	∅	623	5017	KOS	∅	#Venril_Sathir	∅	0	0	None	∅
+103167	T only	a_shivering_slave	chardok	0	0	None	∅	∅	∅	∅	∅	∅	∅
+106008	kill changes	an_Iksar_outcast	cabeast	743	446	The Forsaken	Legion of Cabilis [441] +1 | Brood of Kotiz [443] +1 | The Forsaken [446] -1	an_Iksar_outcast	cabeast	743	446	The Forsaken	The Forsaken [446] -1 | Legion of Cabilis [441] +1 | Brood of Kotiz [443] +1 | Cabilisian Exiles [20004] -1
+113000	kill changes	The_Statue_of_Rallos_Zek	kael	1076	5049	KOS_Kael	Kromrif [419] -250 | King Tormax [429] -250 | Claws of Veeshan [430] +500 | Kromzek [448] -1000	The_Statue_of_Rallos_Zek	kael	1076	5049	KOS_Kael	Claws of Veeshan [430] +500 | King Tormax [429] -250 | Kromrif [419] -250 | Kromzek [448] -1000 | Yelinak [436] +500 | Dain Frostreaver IV [405] +500 | Coldain [406] +500
+113190	group, kill changes	Gragek_Mjlorkigar	kael	1124	448	Kromzek	Kromrif [419] -12 | King Tormax [429] -12 | Claws of Veeshan [430] +25 | Kromzek [448] -50	Gragek_Mjlorkigar	kael	1121	448	Kromzek	King Tormax [429] -5 | Claws of Veeshan [430] +10 | Kromzek [448] -20 | Kromrif [419] -5
+113215	kill changes	King_Tormax	kael	1090	429	King Tormax	Dain Frostreaver IV [405] +750 | King Tormax [429] -1500 | Yelinak [436] +750 | Kromzek [448] -1500	King_Tormax	kael	1090	429	King Tormax	Dain Frostreaver IV [405] +750 | King Tormax [429] -1500 | Kromzek [448] -1500 | Yelinak [436] +750 | Coldain [406] +750 | Claws of Veeshan [430] +750
+113244	kill changes	The_Avatar_of_War	∅	1076	5049	KOS_Kael	Kromrif [419] -250 | King Tormax [429] -250 | Claws of Veeshan [430] +500 | Kromzek [448] -1000	The_Avatar_of_War	∅	1076	5049	KOS_Kael	Claws of Veeshan [430] +500 | King Tormax [429] -250 | Kromrif [419] -250 | Kromzek [448] -1000 | Yelinak [436] +500 | Dain Frostreaver IV [405] +500 | Coldain [406] +500
+113255	group, primary, primary label, kill changes	a_Storm_Giant_Warlord	kael	1122	429	King Tormax	Dain Frostreaver IV [405] +15 | King Tormax [429] -30 | Yelinak [436] +15 | Kromzek [448] -30	a_Storm_Giant_Warlord	kael	1128	448	Kromzek	Kromzek [448] -30 | Kromrif [419] -7 | King Tormax [429] -7 | Claws of Veeshan [430] +15
+113341	group, kill changes	#The_Idol_of_Rallos_Zek	∅	545	5049	KOS_Kael	∅	#The_Idol_of_Rallos_Zek	∅	1076	5049	KOS_Kael	Claws of Veeshan [430] +500 | King Tormax [429] -250 | Kromrif [419] -250 | Kromzek [448] -1000 | Yelinak [436] +500 | Dain Frostreaver IV [405] +500 | Coldain [406] +500
+114618	kill changes	Lord_Yelinak	skyshrine	439	436	Yelinak	King Tormax [429] +750 | Claws of Veeshan [430] -1500 | Yelinak [436] -1500	Lord_Yelinak	skyshrine	439	436	Yelinak	Claws of Veeshan [430] -1500 | King Tormax [429] +750 | Yelinak [436] -1500 | Kromzek [448] +750
+116041	group, primary, primary label	a_snow_bunny	eastwastes	1620	507	Snow Bunny	∅	a_snow_bunny	eastwastes	33	5018	KOS_animal	∅
+118083	group, primary, primary label, kill changes	Narandi_the_Wretched	∅	79	5017	KOS	∅	Narandi_the_Wretched	∅	1090	429	King Tormax	Dain Frostreaver IV [405] +750 | King Tormax [429] -1500 | Kromzek [448] -1500 | Yelinak [436] +750 | Coldain [406] +750 | Claws of Veeshan [430] +750
+125002	group, primary, primary label, kill changes	#shimmering_sea_spirit	sirens	714	434	Sirens of the Grotto	Sirens of the Grotto [434] -10	#shimmering_sea_spirit	sirens	79	5017	KOS	∅
+125003	group, primary, primary label, kill changes	an_icy_servant	sirens	714	434	Sirens of the Grotto	Sirens of the Grotto [434] -10	an_icy_servant	sirens	79	5017	KOS	∅
+125008	T only	#The_Behemoth	sirens	714	434	Sirens of the Grotto	Sirens of the Grotto [434] -10	∅	∅	∅	∅	∅	∅
+125011	group, primary, primary label, kill changes	an_enthralled_bulthar	sirens	714	434	Sirens of the Grotto	Sirens of the Grotto [434] -10	an_enthralled_bulthar	sirens	79	5017	KOS	∅
+125025	group, primary, primary label, kill changes	an_enthralled_ulthork	sirens	714	434	Sirens of the Grotto	Sirens of the Grotto [434] -10	an_enthralled_ulthork	sirens	79	5017	KOS	∅
+125035	group, primary, primary label, kill changes	an_enthralled_molkor	sirens	714	434	Sirens of the Grotto	Sirens of the Grotto [434] -10	an_enthralled_molkor	sirens	79	5017	KOS	∅
+125036	group, primary, primary label, kill changes	a_watery_servant	sirens	714	434	Sirens of the Grotto	Sirens of the Grotto [434] -10	a_watery_servant	sirens	79	5017	KOS	∅
+127000	kill changes	a_thifling_sprite	growthplane	622	438	Servants of Tunare	Clerics of Tunare [226] -200 | Faydarks Champions [246] -200 | Soldiers of Tunare [310] -200 | Servants of Tunare [438] -100	a_thifling_sprite	growthplane	622	438	Servants of Tunare	Clerics of Tunare [226] -200 | Faydarks Champions [246] -200 | Servants of Tunare [438] -100 | Soldiers of Tunare [310] -200 | The Dead [239] +50 | Dreadguard Inner [370] +50 | The Spurned [363] +50 | Inhabitants of Hate [425] +20
+127001	kill changes	#_Tunare	∅	853	438	Servants of Tunare	Clerics of Tunare [226] -1200 | Faydarks Champions [246] -1200 | Soldiers of Tunare [310] -1200 | Servants of Tunare [438] -1000	#_Tunare	∅	853	438	Servants of Tunare	Faydarks Champions [246] -1200 | Servants of Tunare [438] -1000 | Clerics of Tunare [226] -1200 | Soldiers of Tunare [310] -1200 | The Dead [239] +600 | The Spurned [363] +600 | Dreadguard Inner [370] +600 | Inhabitants of Hate [425] +500
+127002	kill changes	#Tunare	∅	853	438	Servants of Tunare	Clerics of Tunare [226] -1200 | Faydarks Champions [246] -1200 | Soldiers of Tunare [310] -1200 | Servants of Tunare [438] -1000	#Tunare	∅	853	438	Servants of Tunare	Faydarks Champions [246] -1200 | Servants of Tunare [438] -1000 | Clerics of Tunare [226] -1200 | Soldiers of Tunare [310] -1200 | The Dead [239] +600 | The Spurned [363] +600 | Dreadguard Inner [370] +600 | Inhabitants of Hate [425] +500
+127004	kill changes	a_warm_light	growthplane	622	438	Servants of Tunare	Clerics of Tunare [226] -200 | Faydarks Champions [246] -200 | Soldiers of Tunare [310] -200 | Servants of Tunare [438] -100	a_warm_light	growthplane	622	438	Servants of Tunare	Clerics of Tunare [226] -200 | Faydarks Champions [246] -200 | Servants of Tunare [438] -100 | Soldiers of Tunare [310] -200 | The Dead [239] +50 | Dreadguard Inner [370] +50 | The Spurned [363] +50 | Inhabitants of Hate [425] +20
+127006	kill changes	a_thifling_focuser	growthplane	622	438	Servants of Tunare	Clerics of Tunare [226] -200 | Faydarks Champions [246] -200 | Soldiers of Tunare [310] -200 | Servants of Tunare [438] -100	a_thifling_focuser	growthplane	622	438	Servants of Tunare	Clerics of Tunare [226] -200 | Faydarks Champions [246] -200 | Servants of Tunare [438] -100 | Soldiers of Tunare [310] -200 | The Dead [239] +50 | Dreadguard Inner [370] +50 | The Spurned [363] +50 | Inhabitants of Hate [425] +20
+127007	kill changes	Guardian_of_Tunare	growthplane	622	438	Servants of Tunare	Clerics of Tunare [226] -200 | Faydarks Champions [246] -200 | Soldiers of Tunare [310] -200 | Servants of Tunare [438] -100	Guardian_of_Tunare	growthplane	622	438	Servants of Tunare	Clerics of Tunare [226] -200 | Faydarks Champions [246] -200 | Servants of Tunare [438] -100 | Soldiers of Tunare [310] -200 | The Dead [239] +50 | Dreadguard Inner [370] +50 | The Spurned [363] +50 | Inhabitants of Hate [425] +20
+127008	kill changes	Guardian_of_Tunare	growthplane	622	438	Servants of Tunare	Clerics of Tunare [226] -200 | Faydarks Champions [246] -200 | Soldiers of Tunare [310] -200 | Servants of Tunare [438] -100	Guardian_of_Tunare	growthplane	622	438	Servants of Tunare	Clerics of Tunare [226] -200 | Faydarks Champions [246] -200 | Servants of Tunare [438] -100 | Soldiers of Tunare [310] -200 | The Dead [239] +50 | Dreadguard Inner [370] +50 | The Spurned [363] +50 | Inhabitants of Hate [425] +20
+127009	kill changes	#a_thifling_sprite	growthplane	622	438	Servants of Tunare	Clerics of Tunare [226] -200 | Faydarks Champions [246] -200 | Soldiers of Tunare [310] -200 | Servants of Tunare [438] -100	#a_thifling_sprite	growthplane	622	438	Servants of Tunare	Clerics of Tunare [226] -200 | Faydarks Champions [246] -200 | Servants of Tunare [438] -100 | Soldiers of Tunare [310] -200 | The Dead [239] +50 | Dreadguard Inner [370] +50 | The Spurned [363] +50 | Inhabitants of Hate [425] +20
+127012	kill changes	a_spirit_flux_wolf	growthplane	622	438	Servants of Tunare	Clerics of Tunare [226] -200 | Faydarks Champions [246] -200 | Soldiers of Tunare [310] -200 | Servants of Tunare [438] -100	a_spirit_flux_wolf	growthplane	622	438	Servants of Tunare	Clerics of Tunare [226] -200 | Faydarks Champions [246] -200 | Servants of Tunare [438] -100 | Soldiers of Tunare [310] -200 | The Dead [239] +50 | Dreadguard Inner [370] +50 | The Spurned [363] +50 | Inhabitants of Hate [425] +20
+127013	kill changes	a_reverent_treant	growthplane	622	438	Servants of Tunare	Clerics of Tunare [226] -200 | Faydarks Champions [246] -200 | Soldiers of Tunare [310] -200 | Servants of Tunare [438] -100	a_reverent_treant	growthplane	622	438	Servants of Tunare	Clerics of Tunare [226] -200 | Faydarks Champions [246] -200 | Servants of Tunare [438] -100 | Soldiers of Tunare [310] -200 | The Dead [239] +50 | Dreadguard Inner [370] +50 | The Spurned [363] +50 | Inhabitants of Hate [425] +20
+127014	kill changes	a_mosscovered_treant	growthplane	622	438	Servants of Tunare	Clerics of Tunare [226] -200 | Faydarks Champions [246] -200 | Soldiers of Tunare [310] -200 | Servants of Tunare [438] -100	a_mosscovered_treant	growthplane	622	438	Servants of Tunare	Clerics of Tunare [226] -200 | Faydarks Champions [246] -200 | Servants of Tunare [438] -100 | Soldiers of Tunare [310] -200 | The Dead [239] +50 | Dreadguard Inner [370] +50 | The Spurned [363] +50 | Inhabitants of Hate [425] +20
+127015	kill changes	Undogo_Digolo	growthplane	912	438	Servants of Tunare	Clerics of Tunare [226] -1000 | Faydarks Champions [246] -1000 | Soldiers of Tunare [310] -1000 | Servants of Tunare [438] -500	Undogo_Digolo	growthplane	912	438	Servants of Tunare	Servants of Tunare [438] -500 | Clerics of Tunare [226] -1000 | Soldiers of Tunare [310] -1000 | Faydarks Champions [246] -1000 | The Dead [239] +500 | The Spurned [363] +500 | Dreadguard Inner [370] +500 | Inhabitants of Hate [425] +250
+127016	kill changes	keeper_of_the_glades	growthplane	912	438	Servants of Tunare	Clerics of Tunare [226] -1000 | Faydarks Champions [246] -1000 | Soldiers of Tunare [310] -1000 | Servants of Tunare [438] -500	keeper_of_the_glades	growthplane	912	438	Servants of Tunare	Servants of Tunare [438] -500 | Clerics of Tunare [226] -1000 | Soldiers of Tunare [310] -1000 | Faydarks Champions [246] -1000 | The Dead [239] +500 | The Spurned [363] +500 | Dreadguard Inner [370] +500 | Inhabitants of Hate [425] +250
+127017	kill changes	Sarik_the_Fang	growthplane	912	438	Servants of Tunare	Clerics of Tunare [226] -1000 | Faydarks Champions [246] -1000 | Soldiers of Tunare [310] -1000 | Servants of Tunare [438] -500	Sarik_the_Fang	growthplane	912	438	Servants of Tunare	Servants of Tunare [438] -500 | Clerics of Tunare [226] -1000 | Soldiers of Tunare [310] -1000 | Faydarks Champions [246] -1000 | The Dead [239] +500 | The Spurned [363] +500 | Dreadguard Inner [370] +500 | Inhabitants of Hate [425] +250
+127018	kill changes	Fayl_Everstrong	growthplane	853	438	Servants of Tunare	Clerics of Tunare [226] -1200 | Faydarks Champions [246] -1200 | Soldiers of Tunare [310] -1200 | Servants of Tunare [438] -1000	Fayl_Everstrong	growthplane	853	438	Servants of Tunare	Faydarks Champions [246] -1200 | Servants of Tunare [438] -1000 | Clerics of Tunare [226] -1200 | Soldiers of Tunare [310] -1200 | The Dead [239] +600 | The Spurned [363] +600 | Dreadguard Inner [370] +600 | Inhabitants of Hate [425] +500
+127019	kill changes	Rumbleroot	growthplane	853	438	Servants of Tunare	Clerics of Tunare [226] -1200 | Faydarks Champions [246] -1200 | Soldiers of Tunare [310] -1200 | Servants of Tunare [438] -1000	Rumbleroot	growthplane	853	438	Servants of Tunare	Faydarks Champions [246] -1200 | Servants of Tunare [438] -1000 | Clerics of Tunare [226] -1200 | Soldiers of Tunare [310] -1200 | The Dead [239] +600 | The Spurned [363] +600 | Dreadguard Inner [370] +600 | Inhabitants of Hate [425] +500
+127020	kill changes	Ail_the_Elder	growthplane	853	438	Servants of Tunare	Clerics of Tunare [226] -1200 | Faydarks Champions [246] -1200 | Soldiers of Tunare [310] -1200 | Servants of Tunare [438] -1000	Ail_the_Elder	growthplane	853	438	Servants of Tunare	Faydarks Champions [246] -1200 | Servants of Tunare [438] -1000 | Clerics of Tunare [226] -1200 | Soldiers of Tunare [310] -1200 | The Dead [239] +600 | The Spurned [363] +600 | Dreadguard Inner [370] +600 | Inhabitants of Hate [425] +500
+127021	kill changes	Treah_Greenroot	growthplane	853	438	Servants of Tunare	Clerics of Tunare [226] -1200 | Faydarks Champions [246] -1200 | Soldiers of Tunare [310] -1200 | Servants of Tunare [438] -1000	Treah_Greenroot	growthplane	853	438	Servants of Tunare	Faydarks Champions [246] -1200 | Servants of Tunare [438] -1000 | Clerics of Tunare [226] -1200 | Soldiers of Tunare [310] -1200 | The Dead [239] +600 | The Spurned [363] +600 | Dreadguard Inner [370] +600 | Inhabitants of Hate [425] +500
+127022	kill changes	Grahl_Strongback	growthplane	912	438	Servants of Tunare	Clerics of Tunare [226] -1000 | Faydarks Champions [246] -1000 | Soldiers of Tunare [310] -1000 | Servants of Tunare [438] -500	Grahl_Strongback	growthplane	912	438	Servants of Tunare	Servants of Tunare [438] -500 | Clerics of Tunare [226] -1000 | Soldiers of Tunare [310] -1000 | Faydarks Champions [246] -1000 | The Dead [239] +500 | The Spurned [363] +500 | Dreadguard Inner [370] +500 | Inhabitants of Hate [425] +250
+127023	kill changes	Galiel_Spirithoof	growthplane	912	438	Servants of Tunare	Clerics of Tunare [226] -1000 | Faydarks Champions [246] -1000 | Soldiers of Tunare [310] -1000 | Servants of Tunare [438] -500	Galiel_Spirithoof	growthplane	912	438	Servants of Tunare	Servants of Tunare [438] -500 | Clerics of Tunare [226] -1000 | Soldiers of Tunare [310] -1000 | Faydarks Champions [246] -1000 | The Dead [239] +500 | The Spurned [363] +500 | Dreadguard Inner [370] +500 | Inhabitants of Hate [425] +250
+127025	kill changes	a_serene_forest_spirit	growthplane	622	438	Servants of Tunare	Clerics of Tunare [226] -200 | Faydarks Champions [246] -200 | Soldiers of Tunare [310] -200 | Servants of Tunare [438] -100	a_serene_forest_spirit	growthplane	622	438	Servants of Tunare	Clerics of Tunare [226] -200 | Faydarks Champions [246] -200 | Servants of Tunare [438] -100 | Soldiers of Tunare [310] -200 | The Dead [239] +50 | Dreadguard Inner [370] +50 | The Spurned [363] +50 | Inhabitants of Hate [425] +20
+127026	kill changes	an_entoling_harvester	growthplane	622	438	Servants of Tunare	Clerics of Tunare [226] -200 | Faydarks Champions [246] -200 | Soldiers of Tunare [310] -200 | Servants of Tunare [438] -100	an_entoling_harvester	growthplane	622	438	Servants of Tunare	Clerics of Tunare [226] -200 | Faydarks Champions [246] -200 | Servants of Tunare [438] -100 | Soldiers of Tunare [310] -200 | The Dead [239] +50 | Dreadguard Inner [370] +50 | The Spurned [363] +50 | Inhabitants of Hate [425] +20
+127027	kill changes	an_entoling_culler	growthplane	622	438	Servants of Tunare	Clerics of Tunare [226] -200 | Faydarks Champions [246] -200 | Soldiers of Tunare [310] -200 | Servants of Tunare [438] -100	an_entoling_culler	growthplane	622	438	Servants of Tunare	Clerics of Tunare [226] -200 | Faydarks Champions [246] -200 | Servants of Tunare [438] -100 | Soldiers of Tunare [310] -200 | The Dead [239] +50 | Dreadguard Inner [370] +50 | The Spurned [363] +50 | Inhabitants of Hate [425] +20
+127029	kill changes	a_phase_puma	growthplane	622	438	Servants of Tunare	Clerics of Tunare [226] -200 | Faydarks Champions [246] -200 | Soldiers of Tunare [310] -200 | Servants of Tunare [438] -100	a_phase_puma	growthplane	622	438	Servants of Tunare	Clerics of Tunare [226] -200 | Faydarks Champions [246] -200 | Servants of Tunare [438] -100 | Soldiers of Tunare [310] -200 | The Dead [239] +50 | Dreadguard Inner [370] +50 | The Spurned [363] +50 | Inhabitants of Hate [425] +20
+127030	kill changes	a_tranquil_treant	growthplane	622	438	Servants of Tunare	Clerics of Tunare [226] -200 | Faydarks Champions [246] -200 | Soldiers of Tunare [310] -200 | Servants of Tunare [438] -100	a_tranquil_treant	growthplane	622	438	Servants of Tunare	Clerics of Tunare [226] -200 | Faydarks Champions [246] -200 | Servants of Tunare [438] -100 | Soldiers of Tunare [310] -200 | The Dead [239] +50 | Dreadguard Inner [370] +50 | The Spurned [363] +50 | Inhabitants of Hate [425] +20
+127031	kill changes	an_agitated_forest_spirit	growthplane	622	438	Servants of Tunare	Clerics of Tunare [226] -200 | Faydarks Champions [246] -200 | Soldiers of Tunare [310] -200 | Servants of Tunare [438] -100	an_agitated_forest_spirit	growthplane	622	438	Servants of Tunare	Clerics of Tunare [226] -200 | Faydarks Champions [246] -200 | Servants of Tunare [438] -100 | Soldiers of Tunare [310] -200 | The Dead [239] +50 | Dreadguard Inner [370] +50 | The Spurned [363] +50 | Inhabitants of Hate [425] +20
+127033	kill changes	a_skittering_forest_spirit	growthplane	622	438	Servants of Tunare	Clerics of Tunare [226] -200 | Faydarks Champions [246] -200 | Soldiers of Tunare [310] -200 | Servants of Tunare [438] -100	a_skittering_forest_spirit	growthplane	622	438	Servants of Tunare	Clerics of Tunare [226] -200 | Faydarks Champions [246] -200 | Servants of Tunare [438] -100 | Soldiers of Tunare [310] -200 | The Dead [239] +50 | Dreadguard Inner [370] +50 | The Spurned [363] +50 | Inhabitants of Hate [425] +20
+127034	kill changes	a_gleaming_sphere_of_light	growthplane	912	438	Servants of Tunare	Clerics of Tunare [226] -1000 | Faydarks Champions [246] -1000 | Soldiers of Tunare [310] -1000 | Servants of Tunare [438] -500	a_gleaming_sphere_of_light	growthplane	912	438	Servants of Tunare	Servants of Tunare [438] -500 | Clerics of Tunare [226] -1000 | Soldiers of Tunare [310] -1000 | Faydarks Champions [246] -1000 | The Dead [239] +500 | The Spurned [363] +500 | Dreadguard Inner [370] +500 | Inhabitants of Hate [425] +250
+127035	kill changes	Guardian_of_Takish	growthplane	853	438	Servants of Tunare	Clerics of Tunare [226] -1200 | Faydarks Champions [246] -1200 | Soldiers of Tunare [310] -1200 | Servants of Tunare [438] -1000	Guardian_of_Takish	growthplane	853	438	Servants of Tunare	Faydarks Champions [246] -1200 | Servants of Tunare [438] -1000 | Clerics of Tunare [226] -1200 | Soldiers of Tunare [310] -1200 | The Dead [239] +600 | The Spurned [363] +600 | Dreadguard Inner [370] +600 | Inhabitants of Hate [425] +500
+127036	kill changes	entrancing_water_nymph	growthplane	622	438	Servants of Tunare	Clerics of Tunare [226] -200 | Faydarks Champions [246] -200 | Soldiers of Tunare [310] -200 | Servants of Tunare [438] -100	entrancing_water_nymph	growthplane	622	438	Servants of Tunare	Clerics of Tunare [226] -200 | Faydarks Champions [246] -200 | Servants of Tunare [438] -100 | Soldiers of Tunare [310] -200 | The Dead [239] +50 | Dreadguard Inner [370] +50 | The Spurned [363] +50 | Inhabitants of Hate [425] +20
+127037	kill changes	a_guardian_power	growthplane	912	438	Servants of Tunare	Clerics of Tunare [226] -1000 | Faydarks Champions [246] -1000 | Soldiers of Tunare [310] -1000 | Servants of Tunare [438] -500	a_guardian_power	growthplane	912	438	Servants of Tunare	Servants of Tunare [438] -500 | Clerics of Tunare [226] -1000 | Soldiers of Tunare [310] -1000 | Faydarks Champions [246] -1000 | The Dead [239] +500 | The Spurned [363] +500 | Dreadguard Inner [370] +500 | Inhabitants of Hate [425] +250
+127038	kill changes	a_contemplative_thifling	growthplane	622	438	Servants of Tunare	Clerics of Tunare [226] -200 | Faydarks Champions [246] -200 | Soldiers of Tunare [310] -200 | Servants of Tunare [438] -100	a_contemplative_thifling	growthplane	622	438	Servants of Tunare	Clerics of Tunare [226] -200 | Faydarks Champions [246] -200 | Servants of Tunare [438] -100 | Soldiers of Tunare [310] -200 | The Dead [239] +50 | Dreadguard Inner [370] +50 | The Spurned [363] +50 | Inhabitants of Hate [425] +20
+127039	kill changes	Ordros_assistant	growthplane	622	438	Servants of Tunare	Clerics of Tunare [226] -200 | Faydarks Champions [246] -200 | Soldiers of Tunare [310] -200 | Servants of Tunare [438] -100	Ordros_assistant	growthplane	622	438	Servants of Tunare	Clerics of Tunare [226] -200 | Faydarks Champions [246] -200 | Servants of Tunare [438] -100 | Soldiers of Tunare [310] -200 | The Dead [239] +50 | Dreadguard Inner [370] +50 | The Spurned [363] +50 | Inhabitants of Hate [425] +20
+127040	kill changes	Ordro	growthplane	622	438	Servants of Tunare	Clerics of Tunare [226] -200 | Faydarks Champions [246] -200 | Soldiers of Tunare [310] -200 | Servants of Tunare [438] -100	Ordro	growthplane	622	438	Servants of Tunare	Clerics of Tunare [226] -200 | Faydarks Champions [246] -200 | Servants of Tunare [438] -100 | Soldiers of Tunare [310] -200 | The Dead [239] +50 | Dreadguard Inner [370] +50 | The Spurned [363] +50 | Inhabitants of Hate [425] +20
+127041	kill changes	a_thifling_orator	growthplane	622	438	Servants of Tunare	Clerics of Tunare [226] -200 | Faydarks Champions [246] -200 | Soldiers of Tunare [310] -200 | Servants of Tunare [438] -100	a_thifling_orator	growthplane	622	438	Servants of Tunare	Clerics of Tunare [226] -200 | Faydarks Champions [246] -200 | Servants of Tunare [438] -100 | Soldiers of Tunare [310] -200 | The Dead [239] +50 | Dreadguard Inner [370] +50 | The Spurned [363] +50 | Inhabitants of Hate [425] +20
+127042	kill changes	Tunarean_Earthmelder	growthplane	912	438	Servants of Tunare	Clerics of Tunare [226] -1000 | Faydarks Champions [246] -1000 | Soldiers of Tunare [310] -1000 | Servants of Tunare [438] -500	Tunarean_Earthmelder	growthplane	912	438	Servants of Tunare	Servants of Tunare [438] -500 | Clerics of Tunare [226] -1000 | Soldiers of Tunare [310] -1000 | Faydarks Champions [246] -1000 | The Dead [239] +500 | The Spurned [363] +500 | Dreadguard Inner [370] +500 | Inhabitants of Hate [425] +250
+127043	kill changes	a_thifling_lord	growthplane	622	438	Servants of Tunare	Clerics of Tunare [226] -200 | Faydarks Champions [246] -200 | Soldiers of Tunare [310] -200 | Servants of Tunare [438] -100	a_thifling_lord	growthplane	622	438	Servants of Tunare	Clerics of Tunare [226] -200 | Faydarks Champions [246] -200 | Servants of Tunare [438] -100 | Soldiers of Tunare [310] -200 | The Dead [239] +50 | Dreadguard Inner [370] +50 | The Spurned [363] +50 | Inhabitants of Hate [425] +20
+127044	kill changes	a_thifling_chanter	growthplane	622	438	Servants of Tunare	Clerics of Tunare [226] -200 | Faydarks Champions [246] -200 | Soldiers of Tunare [310] -200 | Servants of Tunare [438] -100	a_thifling_chanter	growthplane	622	438	Servants of Tunare	Clerics of Tunare [226] -200 | Faydarks Champions [246] -200 | Servants of Tunare [438] -100 | Soldiers of Tunare [310] -200 | The Dead [239] +50 | Dreadguard Inner [370] +50 | The Spurned [363] +50 | Inhabitants of Hate [425] +20
+127045	kill changes	a_vigilant_convoker	growthplane	622	438	Servants of Tunare	Clerics of Tunare [226] -200 | Faydarks Champions [246] -200 | Soldiers of Tunare [310] -200 | Servants of Tunare [438] -100	a_vigilant_convoker	growthplane	622	438	Servants of Tunare	Clerics of Tunare [226] -200 | Faydarks Champions [246] -200 | Servants of Tunare [438] -100 | Soldiers of Tunare [310] -200 | The Dead [239] +50 | Dreadguard Inner [370] +50 | The Spurned [363] +50 | Inhabitants of Hate [425] +20
+127046	kill changes	a_mumbling_totem_man	growthplane	622	438	Servants of Tunare	Clerics of Tunare [226] -200 | Faydarks Champions [246] -200 | Soldiers of Tunare [310] -200 | Servants of Tunare [438] -100	a_mumbling_totem_man	growthplane	622	438	Servants of Tunare	Clerics of Tunare [226] -200 | Faydarks Champions [246] -200 | Servants of Tunare [438] -100 | Soldiers of Tunare [310] -200 | The Dead [239] +50 | Dreadguard Inner [370] +50 | The Spurned [363] +50 | Inhabitants of Hate [425] +20
+127047	kill changes	Ancient_Totem	growthplane	912	438	Servants of Tunare	Clerics of Tunare [226] -1000 | Faydarks Champions [246] -1000 | Soldiers of Tunare [310] -1000 | Servants of Tunare [438] -500	Ancient_Totem	growthplane	912	438	Servants of Tunare	Servants of Tunare [438] -500 | Clerics of Tunare [226] -1000 | Soldiers of Tunare [310] -1000 | Faydarks Champions [246] -1000 | The Dead [239] +500 | The Spurned [363] +500 | Dreadguard Inner [370] +500 | Inhabitants of Hate [425] +250
+127053	kill changes	a_sylvan_protector	growthplane	622	438	Servants of Tunare	Clerics of Tunare [226] -200 | Faydarks Champions [246] -200 | Soldiers of Tunare [310] -200 | Servants of Tunare [438] -100	a_sylvan_protector	growthplane	622	438	Servants of Tunare	Clerics of Tunare [226] -200 | Faydarks Champions [246] -200 | Servants of Tunare [438] -100 | Soldiers of Tunare [310] -200 | The Dead [239] +50 | Dreadguard Inner [370] +50 | The Spurned [363] +50 | Inhabitants of Hate [425] +20
+127062	kill changes	a_feral_amalgam	growthplane	622	438	Servants of Tunare	Clerics of Tunare [226] -200 | Faydarks Champions [246] -200 | Soldiers of Tunare [310] -200 | Servants of Tunare [438] -100	a_feral_amalgam	growthplane	622	438	Servants of Tunare	Clerics of Tunare [226] -200 | Faydarks Champions [246] -200 | Servants of Tunare [438] -100 | Soldiers of Tunare [310] -200 | The Dead [239] +50 | Dreadguard Inner [370] +50 | The Spurned [363] +50 | Inhabitants of Hate [425] +20
+127063	kill changes	a_bloodthorned_spectre	growthplane	622	438	Servants of Tunare	Clerics of Tunare [226] -200 | Faydarks Champions [246] -200 | Soldiers of Tunare [310] -200 | Servants of Tunare [438] -100	a_bloodthorned_spectre	growthplane	622	438	Servants of Tunare	Clerics of Tunare [226] -200 | Faydarks Champions [246] -200 | Servants of Tunare [438] -100 | Soldiers of Tunare [310] -200 | The Dead [239] +50 | Dreadguard Inner [370] +50 | The Spurned [363] +50 | Inhabitants of Hate [425] +20
+127064	kill changes	a_sanguine_kodiak	growthplane	622	438	Servants of Tunare	Clerics of Tunare [226] -200 | Faydarks Champions [246] -200 | Soldiers of Tunare [310] -200 | Servants of Tunare [438] -100	a_sanguine_kodiak	growthplane	622	438	Servants of Tunare	Clerics of Tunare [226] -200 | Faydarks Champions [246] -200 | Servants of Tunare [438] -100 | Soldiers of Tunare [310] -200 | The Dead [239] +50 | Dreadguard Inner [370] +50 | The Spurned [363] +50 | Inhabitants of Hate [425] +20
+127071	kill changes	a_spirit_stalker	growthplane	622	438	Servants of Tunare	Clerics of Tunare [226] -200 | Faydarks Champions [246] -200 | Soldiers of Tunare [310] -200 | Servants of Tunare [438] -100	a_spirit_stalker	growthplane	622	438	Servants of Tunare	Clerics of Tunare [226] -200 | Faydarks Champions [246] -200 | Servants of Tunare [438] -100 | Soldiers of Tunare [310] -200 | The Dead [239] +50 | Dreadguard Inner [370] +50 | The Spurned [363] +50 | Inhabitants of Hate [425] +20
+127073	kill changes	a_glade_stalker	growthplane	622	438	Servants of Tunare	Clerics of Tunare [226] -200 | Faydarks Champions [246] -200 | Soldiers of Tunare [310] -200 | Servants of Tunare [438] -100	a_glade_stalker	growthplane	622	438	Servants of Tunare	Clerics of Tunare [226] -200 | Faydarks Champions [246] -200 | Servants of Tunare [438] -100 | Soldiers of Tunare [310] -200 | The Dead [239] +50 | Dreadguard Inner [370] +50 | The Spurned [363] +50 | Inhabitants of Hate [425] +20
+127089	kill changes	a_gale_wolf	growthplane	622	438	Servants of Tunare	Clerics of Tunare [226] -200 | Faydarks Champions [246] -200 | Soldiers of Tunare [310] -200 | Servants of Tunare [438] -100	a_gale_wolf	growthplane	622	438	Servants of Tunare	Clerics of Tunare [226] -200 | Faydarks Champions [246] -200 | Servants of Tunare [438] -100 | Soldiers of Tunare [310] -200 | The Dead [239] +50 | Dreadguard Inner [370] +50 | The Spurned [363] +50 | Inhabitants of Hate [425] +20
+127090	kill changes	a_rolling_plains_steed	growthplane	622	438	Servants of Tunare	Clerics of Tunare [226] -200 | Faydarks Champions [246] -200 | Soldiers of Tunare [310] -200 | Servants of Tunare [438] -100	a_rolling_plains_steed	growthplane	622	438	Servants of Tunare	Clerics of Tunare [226] -200 | Faydarks Champions [246] -200 | Servants of Tunare [438] -100 | Soldiers of Tunare [310] -200 | The Dead [239] +50 | Dreadguard Inner [370] +50 | The Spurned [363] +50 | Inhabitants of Hate [425] +20
+127093	kill changes	Farstride_Unicorn	growthplane	622	438	Servants of Tunare	Clerics of Tunare [226] -200 | Faydarks Champions [246] -200 | Soldiers of Tunare [310] -200 | Servants of Tunare [438] -100	Farstride_Unicorn	growthplane	622	438	Servants of Tunare	Clerics of Tunare [226] -200 | Faydarks Champions [246] -200 | Servants of Tunare [438] -100 | Soldiers of Tunare [310] -200 | The Dead [239] +50 | Dreadguard Inner [370] +50 | The Spurned [363] +50 | Inhabitants of Hate [425] +20
+127096	kill changes	Prince_Thirneg	growthplane	853	438	Servants of Tunare	Clerics of Tunare [226] -1200 | Faydarks Champions [246] -1200 | Soldiers of Tunare [310] -1200 | Servants of Tunare [438] -1000	Prince_Thirneg	growthplane	853	438	Servants of Tunare	Faydarks Champions [246] -1200 | Servants of Tunare [438] -1000 | Clerics of Tunare [226] -1200 | Soldiers of Tunare [310] -1200 | The Dead [239] +600 | The Spurned [363] +600 | Dreadguard Inner [370] +600 | Inhabitants of Hate [425] +500
+127103	kill changes	an_entoling_essence_channeler	growthplane	622	438	Servants of Tunare	Clerics of Tunare [226] -200 | Faydarks Champions [246] -200 | Soldiers of Tunare [310] -200 | Servants of Tunare [438] -100	an_entoling_essence_channeler	growthplane	622	438	Servants of Tunare	Clerics of Tunare [226] -200 | Faydarks Champions [246] -200 | Servants of Tunare [438] -100 | Soldiers of Tunare [310] -200 | The Dead [239] +50 | Dreadguard Inner [370] +50 | The Spurned [363] +50 | Inhabitants of Hate [425] +20
+127104	kill changes	a_whorl_of_natural_energy	growthplane	913	438	Servants of Tunare	Clerics of Tunare [226] -100 | Faydarks Champions [246] -100 | Soldiers of Tunare [310] -100 | Servants of Tunare [438] -50	a_whorl_of_natural_energy	growthplane	913	438	Servants of Tunare	Soldiers of Tunare [310] -100 | Faydarks Champions [246] -100 | Servants of Tunare [438] -50 | Clerics of Tunare [226] -100 | The Dead [239] +25 | The Spurned [363] +25 | Dreadguard Inner [370] +25 | Inhabitants of Hate [425] +15
+127106	kill changes	a_thifling_focuser	growthplane	622	438	Servants of Tunare	Clerics of Tunare [226] -200 | Faydarks Champions [246] -200 | Soldiers of Tunare [310] -200 | Servants of Tunare [438] -100	a_thifling_focuser	growthplane	622	438	Servants of Tunare	Clerics of Tunare [226] -200 | Faydarks Champions [246] -200 | Servants of Tunare [438] -100 | Soldiers of Tunare [310] -200 | The Dead [239] +50 | Dreadguard Inner [370] +50 | The Spurned [363] +50 | Inhabitants of Hate [425] +20
+127108	kill changes	a_serene_forest_spirit	growthplane	622	438	Servants of Tunare	Clerics of Tunare [226] -200 | Faydarks Champions [246] -200 | Soldiers of Tunare [310] -200 | Servants of Tunare [438] -100	a_serene_forest_spirit	growthplane	622	438	Servants of Tunare	Clerics of Tunare [226] -200 | Faydarks Champions [246] -200 | Servants of Tunare [438] -100 | Soldiers of Tunare [310] -200 | The Dead [239] +50 | Dreadguard Inner [370] +50 | The Spurned [363] +50 | Inhabitants of Hate [425] +20
+127110	kill changes	a_feral_amalgam	growthplane	622	438	Servants of Tunare	Clerics of Tunare [226] -200 | Faydarks Champions [246] -200 | Soldiers of Tunare [310] -200 | Servants of Tunare [438] -100	a_feral_amalgam	growthplane	622	438	Servants of Tunare	Clerics of Tunare [226] -200 | Faydarks Champions [246] -200 | Servants of Tunare [438] -100 | Soldiers of Tunare [310] -200 | The Dead [239] +50 | Dreadguard Inner [370] +50 | The Spurned [363] +50 | Inhabitants of Hate [425] +20
+127112	kill changes	a_glade_stalker	growthplane	622	438	Servants of Tunare	Clerics of Tunare [226] -200 | Faydarks Champions [246] -200 | Soldiers of Tunare [310] -200 | Servants of Tunare [438] -100	a_glade_stalker	growthplane	622	438	Servants of Tunare	Clerics of Tunare [226] -200 | Faydarks Champions [246] -200 | Servants of Tunare [438] -100 | Soldiers of Tunare [310] -200 | The Dead [239] +50 | Dreadguard Inner [370] +50 | The Spurned [363] +50 | Inhabitants of Hate [425] +20
+127114	kill changes	a_gale_wolf	growthplane	622	438	Servants of Tunare	Clerics of Tunare [226] -200 | Faydarks Champions [246] -200 | Soldiers of Tunare [310] -200 | Servants of Tunare [438] -100	a_gale_wolf	growthplane	622	438	Servants of Tunare	Clerics of Tunare [226] -200 | Faydarks Champions [246] -200 | Servants of Tunare [438] -100 | Soldiers of Tunare [310] -200 | The Dead [239] +50 | Dreadguard Inner [370] +50 | The Spurned [363] +50 | Inhabitants of Hate [425] +20
+127116	kill changes	a_rolling_plains_steed	growthplane	622	438	Servants of Tunare	Clerics of Tunare [226] -200 | Faydarks Champions [246] -200 | Soldiers of Tunare [310] -200 | Servants of Tunare [438] -100	a_rolling_plains_steed	growthplane	622	438	Servants of Tunare	Clerics of Tunare [226] -200 | Faydarks Champions [246] -200 | Servants of Tunare [438] -100 | Soldiers of Tunare [310] -200 | The Dead [239] +50 | Dreadguard Inner [370] +50 | The Spurned [363] +50 | Inhabitants of Hate [425] +20
+127117	kill changes	a_rolling_plains_steed	growthplane	622	438	Servants of Tunare	Clerics of Tunare [226] -200 | Faydarks Champions [246] -200 | Soldiers of Tunare [310] -200 | Servants of Tunare [438] -100	a_rolling_plains_steed	growthplane	622	438	Servants of Tunare	Clerics of Tunare [226] -200 | Faydarks Champions [246] -200 | Servants of Tunare [438] -100 | Soldiers of Tunare [310] -200 | The Dead [239] +50 | Dreadguard Inner [370] +50 | The Spurned [363] +50 | Inhabitants of Hate [425] +20
+129003	kill changes	#Dain_Frostreaver_IV	thurgadinb	1135	405	Dain Frostreaver IV	Dain Frostreaver IV [405] -1500 | Coldain [406] -1500 | King Tormax [429] +750	#Dain_Frostreaver_IV	thurgadinb	1135	405	Dain Frostreaver IV	Coldain [406] -1500 | King Tormax [429] +750 | Dain Frostreaver IV [405] -1500 | Kromzek [448] +750 | Claws of Veeshan [430] +750 | Yelinak [436] +750
+129101	kill changes	#Dain_Frostreaver_IV	thurgadinb	1135	405	Dain Frostreaver IV	Dain Frostreaver IV [405] -1500 | Coldain [406] -1500 | King Tormax [429] +750	#Dain_Frostreaver_IV	∅	1135	405	Dain Frostreaver IV	Coldain [406] -1500 | King Tormax [429] +750 | Dain Frostreaver IV [405] -1500 | Kromzek [448] +750 | Claws of Veeshan [430] +750 | Yelinak [436] +750
+162491	primary, primary label	Emperor_Ssraeshza_	∅	1389	1536	Emperor Ssraeshza	Brood of Ssraeshza [1535] -1000 | Emperor Ssraeshza [1536] -1000 | Disciples of Rhag`Zadune [1562] -500	Emperor_Ssraeshza_	∅	1389	1535	Brood of Ssraeshza	Brood of Ssraeshza [1535] -1000 | Emperor Ssraeshza [1536] -1000 | Disciples of Rhag`Zadune [1562] -500
+171012	group, kill changes	Crusader_Kezzal	thegrey	1346	1535	Brood of Ssraeshza	Brood of Ssraeshza [1535] -2 | Emperor Ssraeshza [1536] -2 | Disciples of Rhag`Zadune [1562] -1	Crusader_Kezzal	thegrey	1347	1535	Brood of Ssraeshza	Brood of Ssraeshza [1535] -50 | Emperor Ssraeshza [1536] -50 | Disciples of Rhag`Zadune [1562] -25
+202340	group, primary, primary label	Priest_of_Discord	poknowledge	1424	1636	Inhabitants of Tanaan	∅	Priest_of_Discord	poknowledge	0	0	None	∅
+2317	Q only	∅	∅	∅	∅	∅	∅	a_bat	qeynos2	1537	84	Giant Bat	∅
+2503	Q only	∅	∅	∅	∅	∅	∅	a_snake	qeynos2	1543	87	Giant Snake	∅
+2514	Q only	∅	∅	∅	∅	∅	∅	a_Klicnik_worker	qeynos2	982	72	Fire Beetle	∅
+2515	Q only	∅	∅	∅	∅	∅	∅	a_Klicnik_warrior	qeynos2	982	72	Fire Beetle	∅
+2518	Q only	∅	∅	∅	∅	∅	∅	a_Klicnik_noble	qeynos2	982	72	Fire Beetle	∅
+2521	Q only	∅	∅	∅	∅	∅	∅	a_Klicnik_drone	qeynos2	982	72	Fire Beetle	∅
+2528	Q only	∅	∅	∅	∅	∅	∅	a_bat	qeynos2	1537	84	Giant Bat	∅
+4342	Q only	∅	∅	∅	∅	∅	∅	a_giant_bat	qeytoqrg	1494	84	Giant Bat	∅
+4343	Q only	∅	∅	∅	∅	∅	∅	a_large_bat	∅	1494	84	Giant Bat	∅
+4502	Q only	∅	∅	∅	∅	∅	∅	a_giant_bat	qeytoqrg	1494	84	Giant Bat	∅
+4507	Q only	∅	∅	∅	∅	∅	∅	a_large_rat	qeytoqrg	1487	86	Giant Rat	∅
+4514	Q only	∅	∅	∅	∅	∅	∅	a_bat	qeytoqrg	1537	84	Giant Bat	∅
+4517	Q only	∅	∅	∅	∅	∅	∅	a_snake	qeytoqrg	1543	87	Giant Snake	∅
+4518	Q only	∅	∅	∅	∅	∅	∅	a_large_snake	qeytoqrg	1497	87	Giant Snake	∅
+4551	Q only	∅	∅	∅	∅	∅	∅	a_large_bat	qeytoqrg	1494	84	Giant Bat	∅
+4580	Q only	∅	∅	∅	∅	∅	∅	a_giant_rat	qeytoqrg	1487	86	Giant Rat	∅
+4756	Q only	∅	∅	∅	∅	∅	∅	a_mysterious_tunnel	∅	0	0	None	∅
+4757	Q only	∅	∅	∅	∅	∅	∅	a_gnoll_scout_leader	∅	0	0	None	∅
+4758	Q only	∅	∅	∅	∅	∅	∅	Gorenaire_imbued_Iksar	∅	686	304	Ring of Scale	League of Antonican Bards [284] +125 | Mayong Mistmoore [285] +75 | Ring of Scale [304] -500 | Venril Sathir [318] +25
+4759	Q only	∅	∅	∅	∅	∅	∅	Longdale_the_Vengeful	∅	26	302	Protectors of Pine	Guards of Qeynos [262] -67 | Jaggedpine Treefolk [272] -67 | Protectors of Pine [302] -270 | Sabertooths of Blackburrow [306] +40
+6572	Q only	∅	∅	∅	∅	∅	∅	Princess_Lenya	highkeep	5000	246	Faydarks Champions	King Tearis Thex [279] -200 | Faydarks Champions [246] -200 | Mayong Mistmoore [285] +1 | King Naythox Thex [278] +1 | Ring of Scale [304] +1
+6573	Q only	∅	∅	∅	∅	∅	∅	#Princess_Lenya	∅	5000	246	Faydarks Champions	King Tearis Thex [279] -200 | Faydarks Champions [246] -200 | Mayong Mistmoore [285] +1 | King Naythox Thex [278] +1 | Ring of Scale [304] +1
+6578	Q only	∅	∅	∅	∅	∅	∅	Tearon_Bleanix	highkeep	420	226	Clerics of Tunare	Anti-mage [5002] -18 | Clerics of Tunare [226] -25 | King Tearis Thex [279] -25
+9305	Q only	∅	∅	∅	∅	∅	∅	a_bat	freportw	1537	84	Giant Bat	∅
+11503	Q only	∅	∅	∅	∅	∅	∅	dazed_goblin_shaman	∅	68	225	Clan Runnyeye	King Xorbb [475] +1 | Clan Runnyeye [225] -3 | Storm Reapers [355] +1 | Guardians of the Vale [263] +1 | Storm Guard [312] +1
+11504	Q only	∅	∅	∅	∅	∅	∅	goblin_elite_guard	∅	472	225	Clan Runnyeye	Clan Runnyeye [225] -5 | Guardians of the Vale [263] +1 | King Xorbb [475] +1 | Storm Guard [312] +1 | Storm Reapers [355] +1
+11506	Q only	∅	∅	∅	∅	∅	∅	goblin_elite_guard	∅	472	225	Clan Runnyeye	Clan Runnyeye [225] -5 | Guardians of the Vale [263] +1 | King Xorbb [475] +1 | Storm Guard [312] +1 | Storm Reapers [355] +1
+11508	Q only	∅	∅	∅	∅	∅	∅	goblin_elite_guard	∅	472	225	Clan Runnyeye	Clan Runnyeye [225] -5 | Guardians of the Vale [263] +1 | King Xorbb [475] +1 | Storm Guard [312] +1 | Storm Reapers [355] +1
+11509	Q only	∅	∅	∅	∅	∅	∅	dazed_goblin_guard	∅	68	225	Clan Runnyeye	King Xorbb [475] +1 | Clan Runnyeye [225] -3 | Storm Reapers [355] +1 | Guardians of the Vale [263] +1 | Storm Guard [312] +1
+11510	Q only	∅	∅	∅	∅	∅	∅	goblin_elite_guard	∅	472	225	Clan Runnyeye	Clan Runnyeye [225] -5 | Guardians of the Vale [263] +1 | King Xorbb [475] +1 | Storm Guard [312] +1 | Storm Reapers [355] +1
+11511	Q only	∅	∅	∅	∅	∅	∅	dazed_goblin_guard	∅	68	225	Clan Runnyeye	King Xorbb [475] +1 | Clan Runnyeye [225] -3 | Storm Reapers [355] +1 | Guardians of the Vale [263] +1 | Storm Guard [312] +1
+11512	Q only	∅	∅	∅	∅	∅	∅	goblin_elite_guard	∅	472	225	Clan Runnyeye	Clan Runnyeye [225] -5 | Guardians of the Vale [263] +1 | King Xorbb [475] +1 | Storm Guard [312] +1 | Storm Reapers [355] +1
+11513	Q only	∅	∅	∅	∅	∅	∅	goblin_elite_guard	∅	472	225	Clan Runnyeye	Clan Runnyeye [225] -5 | Guardians of the Vale [263] +1 | King Xorbb [475] +1 | Storm Guard [312] +1 | Storm Reapers [355] +1
+11514	Q only	∅	∅	∅	∅	∅	∅	dazed_goblin_guard	∅	68	225	Clan Runnyeye	King Xorbb [475] +1 | Clan Runnyeye [225] -3 | Storm Reapers [355] +1 | Guardians of the Vale [263] +1 | Storm Guard [312] +1
+11518	Q only	∅	∅	∅	∅	∅	∅	goblin_elite_guard	∅	472	225	Clan Runnyeye	Clan Runnyeye [225] -5 | Guardians of the Vale [263] +1 | King Xorbb [475] +1 | Storm Guard [312] +1 | Storm Reapers [355] +1
+11520	Q only	∅	∅	∅	∅	∅	∅	goblin_elite_guard	∅	472	225	Clan Runnyeye	Clan Runnyeye [225] -5 | Guardians of the Vale [263] +1 | King Xorbb [475] +1 | Storm Guard [312] +1 | Storm Reapers [355] +1
+11522	Q only	∅	∅	∅	∅	∅	∅	dazed_goblin_shaman	∅	68	225	Clan Runnyeye	King Xorbb [475] +1 | Clan Runnyeye [225] -3 | Storm Reapers [355] +1 | Guardians of the Vale [263] +1 | Storm Guard [312] +1
+11525	Q only	∅	∅	∅	∅	∅	∅	dazed_goblin_shaman	∅	68	225	Clan Runnyeye	King Xorbb [475] +1 | Clan Runnyeye [225] -3 | Storm Reapers [355] +1 | Guardians of the Vale [263] +1 | Storm Guard [312] +1
+11530	Q only	∅	∅	∅	∅	∅	∅	dazed_goblin_shaman	∅	68	225	Clan Runnyeye	King Xorbb [475] +1 | Clan Runnyeye [225] -3 | Storm Reapers [355] +1 | Guardians of the Vale [263] +1 | Storm Guard [312] +1
+11535	Q only	∅	∅	∅	∅	∅	∅	dazed_goblin_miner	∅	68	225	Clan Runnyeye	King Xorbb [475] +1 | Clan Runnyeye [225] -3 | Storm Reapers [355] +1 | Guardians of the Vale [263] +1 | Storm Guard [312] +1
+11538	Q only	∅	∅	∅	∅	∅	∅	dazed_goblin_miner	∅	68	225	Clan Runnyeye	King Xorbb [475] +1 | Clan Runnyeye [225] -3 | Storm Reapers [355] +1 | Guardians of the Vale [263] +1 | Storm Guard [312] +1
+11541	Q only	∅	∅	∅	∅	∅	∅	a_goblin_worker	∅	474	225	Clan Runnyeye	Storm Guard [312] +1 | Guardians of the Vale [263] +1 | King Xorbb [475] +1 | Clan Runnyeye [225] -1 | Storm Reapers [355] +1
+11543	Q only	∅	∅	∅	∅	∅	∅	dazed_goblin_shaman	∅	68	225	Clan Runnyeye	King Xorbb [475] +1 | Clan Runnyeye [225] -3 | Storm Reapers [355] +1 | Guardians of the Vale [263] +1 | Storm Guard [312] +1
+11545	Q only	∅	∅	∅	∅	∅	∅	a_goblin_worker	∅	474	225	Clan Runnyeye	Storm Guard [312] +1 | Guardians of the Vale [263] +1 | King Xorbb [475] +1 | Clan Runnyeye [225] -1 | Storm Reapers [355] +1
+11546	Q only	∅	∅	∅	∅	∅	∅	a_goblin_worker	∅	474	225	Clan Runnyeye	Storm Guard [312] +1 | Guardians of the Vale [263] +1 | King Xorbb [475] +1 | Clan Runnyeye [225] -1 | Storm Reapers [355] +1
+11548	Q only	∅	∅	∅	∅	∅	∅	a_Goblin_Knight	∅	68	225	Clan Runnyeye	King Xorbb [475] +1 | Clan Runnyeye [225] -3 | Storm Reapers [355] +1 | Guardians of the Vale [263] +1 | Storm Guard [312] +1
+11549	Q only	∅	∅	∅	∅	∅	∅	dazed_goblin_miner	∅	68	225	Clan Runnyeye	King Xorbb [475] +1 | Clan Runnyeye [225] -3 | Storm Reapers [355] +1 | Guardians of the Vale [263] +1 | Storm Guard [312] +1
+11552	Q only	∅	∅	∅	∅	∅	∅	dazed_goblin_guard	∅	68	225	Clan Runnyeye	King Xorbb [475] +1 | Clan Runnyeye [225] -3 | Storm Reapers [355] +1 | Guardians of the Vale [263] +1 | Storm Guard [312] +1
+11554	Q only	∅	∅	∅	∅	∅	∅	a_Goblin_Knight	∅	68	225	Clan Runnyeye	King Xorbb [475] +1 | Clan Runnyeye [225] -3 | Storm Reapers [355] +1 | Guardians of the Vale [263] +1 | Storm Guard [312] +1
+11555	Q only	∅	∅	∅	∅	∅	∅	a_Goblin_Wizard	∅	54	225	Clan Runnyeye	Clan Runnyeye [225] -2 | Guardians of the Vale [263] +1 | Storm Guard [312] +1 | Storm Reapers [355] +1 | King Xorbb [475] +1
+11557	Q only	∅	∅	∅	∅	∅	∅	dazed_goblin_miner	∅	68	225	Clan Runnyeye	King Xorbb [475] +1 | Clan Runnyeye [225] -3 | Storm Reapers [355] +1 | Guardians of the Vale [263] +1 | Storm Guard [312] +1
+11558	Q only	∅	∅	∅	∅	∅	∅	dazed_goblin_miner	∅	68	225	Clan Runnyeye	King Xorbb [475] +1 | Clan Runnyeye [225] -3 | Storm Reapers [355] +1 | Guardians of the Vale [263] +1 | Storm Guard [312] +1
+11559	Q only	∅	∅	∅	∅	∅	∅	a_Goblin_Knight	∅	68	225	Clan Runnyeye	King Xorbb [475] +1 | Clan Runnyeye [225] -3 | Storm Reapers [355] +1 | Guardians of the Vale [263] +1 | Storm Guard [312] +1
+11567	Q only	∅	∅	∅	∅	∅	∅	Sludge_Dankmire	∅	472	225	Clan Runnyeye	Clan Runnyeye [225] -5 | Guardians of the Vale [263] +1 | King Xorbb [475] +1 | Storm Guard [312] +1 | Storm Reapers [355] +1
+11573	Q only	∅	∅	∅	∅	∅	∅	a_sludge_guppy	∅	474	225	Clan Runnyeye	Storm Guard [312] +1 | Guardians of the Vale [263] +1 | King Xorbb [475] +1 | Clan Runnyeye [225] -1 | Storm Reapers [355] +1
+11574	Q only	∅	∅	∅	∅	∅	∅	a_sludge_guppy	∅	474	225	Clan Runnyeye	Storm Guard [312] +1 | Guardians of the Vale [263] +1 | King Xorbb [475] +1 | Clan Runnyeye [225] -1 | Storm Reapers [355] +1
+11575	Q only	∅	∅	∅	∅	∅	∅	a_sludge_guppy	∅	474	225	Clan Runnyeye	Storm Guard [312] +1 | Guardians of the Vale [263] +1 | King Xorbb [475] +1 | Clan Runnyeye [225] -1 | Storm Reapers [355] +1
+11578	Q only	∅	∅	∅	∅	∅	∅	a_Goblin_Knight	∅	68	225	Clan Runnyeye	King Xorbb [475] +1 | Clan Runnyeye [225] -3 | Storm Reapers [355] +1 | Guardians of the Vale [263] +1 | Storm Guard [312] +1
+11585	Q only	∅	∅	∅	∅	∅	∅	dazed_goblin_shaman	∅	68	225	Clan Runnyeye	King Xorbb [475] +1 | Clan Runnyeye [225] -3 | Storm Reapers [355] +1 | Guardians of the Vale [263] +1 | Storm Guard [312] +1
+11587	Q only	∅	∅	∅	∅	∅	∅	dazed_goblin_shaman	∅	68	225	Clan Runnyeye	King Xorbb [475] +1 | Clan Runnyeye [225] -3 | Storm Reapers [355] +1 | Guardians of the Vale [263] +1 | Storm Guard [312] +1
+11590	Q only	∅	∅	∅	∅	∅	∅	a_goblin_worker	∅	474	225	Clan Runnyeye	Storm Guard [312] +1 | Guardians of the Vale [263] +1 | King Xorbb [475] +1 | Clan Runnyeye [225] -1 | Storm Reapers [355] +1
+11591	Q only	∅	∅	∅	∅	∅	∅	a_goblin_worker	∅	474	225	Clan Runnyeye	Storm Guard [312] +1 | Guardians of the Vale [263] +1 | King Xorbb [475] +1 | Clan Runnyeye [225] -1 | Storm Reapers [355] +1
+11592	Q only	∅	∅	∅	∅	∅	∅	a_goblin_worker	∅	474	225	Clan Runnyeye	Storm Guard [312] +1 | Guardians of the Vale [263] +1 | King Xorbb [475] +1 | Clan Runnyeye [225] -1 | Storm Reapers [355] +1
+11594	Q only	∅	∅	∅	∅	∅	∅	a_Goblin_Wizard	∅	54	225	Clan Runnyeye	Clan Runnyeye [225] -2 | Guardians of the Vale [263] +1 | Storm Guard [312] +1 | Storm Reapers [355] +1 | King Xorbb [475] +1
+11595	Q only	∅	∅	∅	∅	∅	∅	goblin_elite_guard	∅	472	225	Clan Runnyeye	Clan Runnyeye [225] -5 | Guardians of the Vale [263] +1 | King Xorbb [475] +1 | Storm Guard [312] +1 | Storm Reapers [355] +1
+11596	Q only	∅	∅	∅	∅	∅	∅	a_Goblin_Wizard	∅	54	225	Clan Runnyeye	Clan Runnyeye [225] -2 | Guardians of the Vale [263] +1 | Storm Guard [312] +1 | Storm Reapers [355] +1 | King Xorbb [475] +1
+11600	Q only	∅	∅	∅	∅	∅	∅	dazed_goblin_shaman	∅	68	225	Clan Runnyeye	King Xorbb [475] +1 | Clan Runnyeye [225] -3 | Storm Reapers [355] +1 | Guardians of the Vale [263] +1 | Storm Guard [312] +1
+11602	Q only	∅	∅	∅	∅	∅	∅	a_Goblin_Wizard	∅	54	225	Clan Runnyeye	Clan Runnyeye [225] -2 | Guardians of the Vale [263] +1 | Storm Guard [312] +1 | Storm Reapers [355] +1 | King Xorbb [475] +1
+11604	Q only	∅	∅	∅	∅	∅	∅	a_Goblin_Wizard	∅	54	225	Clan Runnyeye	Clan Runnyeye [225] -2 | Guardians of the Vale [263] +1 | Storm Guard [312] +1 | Storm Reapers [355] +1 | King Xorbb [475] +1
+11607	Q only	∅	∅	∅	∅	∅	∅	a_Goblin_Knight	∅	68	225	Clan Runnyeye	King Xorbb [475] +1 | Clan Runnyeye [225] -3 | Storm Reapers [355] +1 | Guardians of the Vale [263] +1 | Storm Guard [312] +1
+11608	Q only	∅	∅	∅	∅	∅	∅	dazed_goblin_miner	∅	68	225	Clan Runnyeye	King Xorbb [475] +1 | Clan Runnyeye [225] -3 | Storm Reapers [355] +1 | Guardians of the Vale [263] +1 | Storm Guard [312] +1
+11610	Q only	∅	∅	∅	∅	∅	∅	goblin_elite_guard	∅	472	225	Clan Runnyeye	Clan Runnyeye [225] -5 | Guardians of the Vale [263] +1 | King Xorbb [475] +1 | Storm Guard [312] +1 | Storm Reapers [355] +1
+11611	Q only	∅	∅	∅	∅	∅	∅	dazed_goblin_guard	∅	68	225	Clan Runnyeye	King Xorbb [475] +1 | Clan Runnyeye [225] -3 | Storm Reapers [355] +1 | Guardians of the Vale [263] +1 | Storm Guard [312] +1
+11619	Q only	∅	∅	∅	∅	∅	∅	dazed_goblin_miner	∅	68	225	Clan Runnyeye	King Xorbb [475] +1 | Clan Runnyeye [225] -3 | Storm Reapers [355] +1 | Guardians of the Vale [263] +1 | Storm Guard [312] +1
+11626	Q only	∅	∅	∅	∅	∅	∅	dazed_goblin_miner	∅	68	225	Clan Runnyeye	King Xorbb [475] +1 | Clan Runnyeye [225] -3 | Storm Reapers [355] +1 | Guardians of the Vale [263] +1 | Storm Guard [312] +1
+11628	Q only	∅	∅	∅	∅	∅	∅	dazed_goblin_miner	∅	68	225	Clan Runnyeye	King Xorbb [475] +1 | Clan Runnyeye [225] -3 | Storm Reapers [355] +1 | Guardians of the Vale [263] +1 | Storm Guard [312] +1
+11631	Q only	∅	∅	∅	∅	∅	∅	dazed_goblin_shaman	∅	68	225	Clan Runnyeye	King Xorbb [475] +1 | Clan Runnyeye [225] -3 | Storm Reapers [355] +1 | Guardians of the Vale [263] +1 | Storm Guard [312] +1
+11632	Q only	∅	∅	∅	∅	∅	∅	Progressing	∅	0	0	None	∅
+11633	Q only	∅	∅	∅	∅	∅	∅	You_are	∅	0	0	None	∅
+11634	Q only	∅	∅	∅	∅	∅	∅	An_unbelievable	∅	0	0	None	∅
+11635	Q only	∅	∅	∅	∅	∅	∅	a_pile_of_mold	∅	0	0	None	∅
+11636	Q only	∅	∅	∅	∅	∅	∅	a_sporelit	∅	0	0	None	∅
+11637	Q only	∅	∅	∅	∅	∅	∅	A_layer	∅	0	0	None	∅
+11638	Q only	∅	∅	∅	∅	∅	∅	If_the	∅	0	0	None	∅
+11639	Q only	∅	∅	∅	∅	∅	∅	A_sharp_rock	∅	0	0	None	∅
+11640	Q only	∅	∅	∅	∅	∅	∅	Perhaps	∅	0	0	None	∅
+11641	Q only	∅	∅	∅	∅	∅	∅	You_feel	∅	0	0	None	∅
+11643	Q only	∅	∅	∅	∅	∅	∅	Thoughts	∅	0	0	None	∅
+11646	Q only	∅	∅	∅	∅	∅	∅	Borxx	∅	35	225	Clan Runnyeye	Clan Runnyeye [225] -50 | Guardians of the Vale [263] +5 | King Xorbb [475] +5 | Storm Guard [312] +2 | Storm Reapers [355] +2
+11647	Q only	∅	∅	∅	∅	∅	∅	the_Goblin_King	∅	35	225	Clan Runnyeye	Clan Runnyeye [225] -50 | Guardians of the Vale [263] +5 | King Xorbb [475] +5 | Storm Guard [312] +2 | Storm Reapers [355] +2
+11648	Q only	∅	∅	∅	∅	∅	∅	a_goblin_captain	∅	472	225	Clan Runnyeye	Clan Runnyeye [225] -5 | Guardians of the Vale [263] +1 | King Xorbb [475] +1 | Storm Guard [312] +1 | Storm Reapers [355] +1
+11649	Q only	∅	∅	∅	∅	∅	∅	a_goblin_warlord	∅	472	225	Clan Runnyeye	Clan Runnyeye [225] -5 | Guardians of the Vale [263] +1 | King Xorbb [475] +1 | Storm Guard [312] +1 | Storm Reapers [355] +1
+11700	Q only	∅	∅	∅	∅	∅	∅	a_goblin	∅	54	225	Clan Runnyeye	Clan Runnyeye [225] -2 | Guardians of the Vale [263] +1 | Storm Guard [312] +1 | Storm Reapers [355] +1 | King Xorbb [475] +1
+11701	Q only	∅	∅	∅	∅	∅	∅	a_goblin	∅	54	225	Clan Runnyeye	Clan Runnyeye [225] -2 | Guardians of the Vale [263] +1 | Storm Guard [312] +1 | Storm Reapers [355] +1 | King Xorbb [475] +1
+11702	Q only	∅	∅	∅	∅	∅	∅	a_goblin	∅	54	225	Clan Runnyeye	Clan Runnyeye [225] -2 | Guardians of the Vale [263] +1 | Storm Guard [312] +1 | Storm Reapers [355] +1 | King Xorbb [475] +1
+11703	Q only	∅	∅	∅	∅	∅	∅	a_goblin	∅	54	225	Clan Runnyeye	Clan Runnyeye [225] -2 | Guardians of the Vale [263] +1 | Storm Guard [312] +1 | Storm Reapers [355] +1 | King Xorbb [475] +1
+11704	Q only	∅	∅	∅	∅	∅	∅	a_goblin	∅	54	225	Clan Runnyeye	Clan Runnyeye [225] -2 | Guardians of the Vale [263] +1 | Storm Guard [312] +1 | Storm Reapers [355] +1 | King Xorbb [475] +1
+11705	Q only	∅	∅	∅	∅	∅	∅	a_goblin	∅	54	225	Clan Runnyeye	Clan Runnyeye [225] -2 | Guardians of the Vale [263] +1 | Storm Guard [312] +1 | Storm Reapers [355] +1 | King Xorbb [475] +1
+11706	Q only	∅	∅	∅	∅	∅	∅	a_goblin	∅	54	225	Clan Runnyeye	Clan Runnyeye [225] -2 | Guardians of the Vale [263] +1 | Storm Guard [312] +1 | Storm Reapers [355] +1 | King Xorbb [475] +1
+11707	Q only	∅	∅	∅	∅	∅	∅	a_goblin	∅	54	225	Clan Runnyeye	Clan Runnyeye [225] -2 | Guardians of the Vale [263] +1 | Storm Guard [312] +1 | Storm Reapers [355] +1 | King Xorbb [475] +1
+11708	Q only	∅	∅	∅	∅	∅	∅	a_goblin	∅	54	225	Clan Runnyeye	Clan Runnyeye [225] -2 | Guardians of the Vale [263] +1 | Storm Guard [312] +1 | Storm Reapers [355] +1 | King Xorbb [475] +1
+11709	Q only	∅	∅	∅	∅	∅	∅	a_goblin_merchant	∅	474	225	Clan Runnyeye	Storm Guard [312] +1 | Guardians of the Vale [263] +1 | King Xorbb [475] +1 | Clan Runnyeye [225] -1 | Storm Reapers [355] +1
+11710	Q only	∅	∅	∅	∅	∅	∅	a_goblin_merchant	∅	474	225	Clan Runnyeye	Storm Guard [312] +1 | Guardians of the Vale [263] +1 | King Xorbb [475] +1 | Clan Runnyeye [225] -1 | Storm Reapers [355] +1
+11711	Q only	∅	∅	∅	∅	∅	∅	a_goblin_merchant	∅	474	225	Clan Runnyeye	Storm Guard [312] +1 | Guardians of the Vale [263] +1 | King Xorbb [475] +1 | Clan Runnyeye [225] -1 | Storm Reapers [355] +1
+11712	Q only	∅	∅	∅	∅	∅	∅	a_goblin_merchant	∅	474	225	Clan Runnyeye	Storm Guard [312] +1 | Guardians of the Vale [263] +1 | King Xorbb [475] +1 | Clan Runnyeye [225] -1 | Storm Reapers [355] +1
+11713	Q only	∅	∅	∅	∅	∅	∅	a_goblin_banker	∅	474	225	Clan Runnyeye	Storm Guard [312] +1 | Guardians of the Vale [263] +1 | King Xorbb [475] +1 | Clan Runnyeye [225] -1 | Storm Reapers [355] +1
+11714	Q only	∅	∅	∅	∅	∅	∅	a_goblin_banker	∅	474	225	Clan Runnyeye	Storm Guard [312] +1 | Guardians of the Vale [263] +1 | King Xorbb [475] +1 | Clan Runnyeye [225] -1 | Storm Reapers [355] +1
+11715	Q only	∅	∅	∅	∅	∅	∅	a_goblin_banker	∅	474	225	Clan Runnyeye	Storm Guard [312] +1 | Guardians of the Vale [263] +1 | King Xorbb [475] +1 | Clan Runnyeye [225] -1 | Storm Reapers [355] +1
+11716	Q only	∅	∅	∅	∅	∅	∅	a_goblin_bartender	∅	474	225	Clan Runnyeye	Storm Guard [312] +1 | Guardians of the Vale [263] +1 | King Xorbb [475] +1 | Clan Runnyeye [225] -1 | Storm Reapers [355] +1
+11717	Q only	∅	∅	∅	∅	∅	∅	a_goblin_bartender	∅	474	225	Clan Runnyeye	Storm Guard [312] +1 | Guardians of the Vale [263] +1 | King Xorbb [475] +1 | Clan Runnyeye [225] -1 | Storm Reapers [355] +1
+12549	Q only	∅	∅	∅	∅	∅	∅	a_ghoul	∅	623	5017	KOS	∅
+12550	Q only	∅	∅	∅	∅	∅	∅	a_zombie	∅	623	5017	KOS	∅
+12551	Q only	∅	∅	∅	∅	∅	∅	a_skeleton	∅	623	5017	KOS	∅
+19504	Q only	∅	∅	∅	∅	∅	∅	Mayor_Gubbin,_the_Fallen	∅	0	0	None	∅
+22500	Q only	∅	∅	∅	∅	∅	∅	Myriah_C'Re	∅	20002	∅	UNRESOLVED	∅
+22501	Q only	∅	∅	∅	∅	∅	∅	A_Shady_Banker	∅	530	5028	Indifferent	∅
+22502	Q only	∅	∅	∅	∅	∅	∅	a_lion	ecommons	80	5018	KOS_animal	∅
+22503	Q only	∅	∅	∅	∅	∅	∅	Priest_of_Order	∅	0	0	None	∅
+22504	Q only	∅	∅	∅	∅	∅	∅	Rober_R'gen	∅	530	5028	Indifferent	∅
+22505	Q only	∅	∅	∅	∅	∅	∅	Torrid_Deparrs	∅	530	5028	Indifferent	∅
+22506	Q only	∅	∅	∅	∅	∅	∅	Speedz_the_Quickhand	∅	530	5028	Indifferent	∅
+22507	Q only	∅	∅	∅	∅	∅	∅	a_giant_leaf_scarab	ecommons	982	72	Fire Beetle	∅
+22508	Q only	∅	∅	∅	∅	∅	∅	Ehroz	∅	530	5028	Indifferent	∅
+22509	Q only	∅	∅	∅	∅	∅	∅	Bla'yen_the_Sturdy	∅	530	5028	Indifferent	∅
+22510	Q only	∅	∅	∅	∅	∅	∅	Lionel	∅	530	5028	Indifferent	∅
+22511	Q only	∅	∅	∅	∅	∅	∅	a_keeper_of_decay	∅	530	5028	Indifferent	∅
+22512	Q only	∅	∅	∅	∅	∅	∅	S`Dahg	∅	0	0	None	∅
+22519	Q only	∅	∅	∅	∅	∅	∅	a_large_leaf_scarab	ecommons	982	72	Fire Beetle	∅
+22522	Q only	∅	∅	∅	∅	∅	∅	Caducaeus_Twinfang	∅	530	5028	Indifferent	∅
+22589	Q only	∅	∅	∅	∅	∅	∅	Priest_of_Discord	∅	0	0	None	∅
+22783	Q only	∅	∅	∅	∅	∅	∅	a_lioness	ecommons	80	5018	KOS_animal	∅
+25503	Q only	∅	∅	∅	∅	∅	∅	a_spiderling	nektulos	1498	88	Giant Spider	∅
+25515	Q only	∅	∅	∅	∅	∅	∅	a_fire_beetle	nektulos	982	72	Fire Beetle	∅
+25529	Q only	∅	∅	∅	∅	∅	∅	a_large_spider	nektulos	1498	88	Giant Spider	∅
+25563	Q only	∅	∅	∅	∅	∅	∅	a_mail_courier	∅	114	284	League of Antonican Bards	League of Antonican Bards [284] -10 | Knights of Truth [281] -1 | Guards of Qeynos [262] -1 | Ring of Scale [304] +1 | Mayong Mistmoore [285] +1
+25816	Q only	∅	∅	∅	∅	∅	∅	a_snake	nektulos	1543	87	Giant Snake	∅
+29500	Q only	∅	∅	∅	∅	∅	∅	Ervan_O`Connor	∅	122	327	Shamen of Justice	Circle of Unseen Hands [223] +1 | Ebon Mask [244] +1 | Merchants of Halas [328] -1 | Shamen of Justice [327] -5 | Coalition of Tradefolk Underground [336] +1
+30500	Q only	∅	∅	∅	∅	∅	∅	Jarris_O`Connor	everfrost	122	327	Shamen of Justice	Circle of Unseen Hands [223] +1 | Ebon Mask [244] +1 | Merchants of Halas [328] -1 | Shamen of Justice [327] -5 | Coalition of Tradefolk Underground [336] +1
+32302	Q only	∅	∅	∅	∅	∅	∅	fire_giant_warrior	∅	243	249	Nagafen	Nagafen [249] -12 | Solusek Mining Co. [323] +1 | Vox [319] -1
+32306	Q only	∅	∅	∅	∅	∅	∅	greater_kobold	∅	704	282	Kobolds of Fire Pit	Kobolds of Fire Pit [282] -3 | Solusek Mining Co. [323] +1
+32309	Q only	∅	∅	∅	∅	∅	∅	Solusek_kobold	∅	704	282	Kobolds of Fire Pit	Kobolds of Fire Pit [282] -3 | Solusek Mining Co. [323] +1
+32310	Q only	∅	∅	∅	∅	∅	∅	a_kobold_advisor	∅	175	282	Kobolds of Fire Pit	Kobolds of Fire Pit [282] -15 | Solusek Mining Co. [323] +1
+32311	Q only	∅	∅	∅	∅	∅	∅	greater_kobold_shaman	∅	704	282	Kobolds of Fire Pit	Kobolds of Fire Pit [282] -3 | Solusek Mining Co. [323] +1
+32315	Q only	∅	∅	∅	∅	∅	∅	noxious_spider	∅	79	5017	KOS	∅
+32320	Q only	∅	∅	∅	∅	∅	∅	Warlord_Skarlon	∅	243	249	Nagafen	Nagafen [249] -12 | Solusek Mining Co. [323] +1 | Vox [319] -1
+32322	Q only	∅	∅	∅	∅	∅	∅	King_Tranix	∅	298	249	Nagafen	Nagafen [249] -10 | Solusek Mining Co. [323] +1 | Vox [319] -1
+32324	Q only	∅	∅	∅	∅	∅	∅	lava_beetle	∅	79	5017	KOS	∅
+32328	Q only	∅	∅	∅	∅	∅	∅	lava_duct_crawler	∅	79	5017	KOS	∅
+32333	Q only	∅	∅	∅	∅	∅	∅	lava_guardian	∅	79	5017	KOS	∅
+32335	Q only	∅	∅	∅	∅	∅	∅	imp_protector	∅	79	5017	KOS	∅
+32338	Q only	∅	∅	∅	∅	∅	∅	Zordak_Ragefire	∅	0	0	None	∅
+32340	Q only	∅	∅	∅	∅	∅	∅	Lord_Nagafen	∅	71	249	Nagafen	Nagafen [249] -200 | Vox [319] -20 | Solusek Mining Co. [323] +30
+32341	Q only	∅	∅	∅	∅	∅	∅	Magus_Rokyl	∅	215	249	Nagafen	Nagafen [249] -7 | Solusek Mining Co. [323] +1 | Vox [319] -1
+32342	Q only	∅	∅	∅	∅	∅	∅	sonic_bat	∅	79	5017	KOS	∅
+32343	Q only	∅	∅	∅	∅	∅	∅	a_kobold_guardian	∅	175	282	Kobolds of Fire Pit	Kobolds of Fire Pit [282] -15 | Solusek Mining Co. [323] +1
+32344	Q only	∅	∅	∅	∅	∅	∅	Solusek_kobold_shaman	∅	704	282	Kobolds of Fire Pit	Kobolds of Fire Pit [282] -3 | Solusek Mining Co. [323] +1
+32345	Q only	∅	∅	∅	∅	∅	∅	kobold_champion	∅	704	282	Kobolds of Fire Pit	Kobolds of Fire Pit [282] -3 | Solusek Mining Co. [323] +1
+32351	Q only	∅	∅	∅	∅	∅	∅	Neiroth	∅	298	249	Nagafen	Nagafen [249] -10 | Solusek Mining Co. [323] +1 | Vox [319] -1
+32354	Q only	∅	∅	∅	∅	∅	∅	fire_giant_wizard	∅	215	249	Nagafen	Nagafen [249] -7 | Solusek Mining Co. [323] +1 | Vox [319] -1
+32357	Q only	∅	∅	∅	∅	∅	∅	stone_spider	∅	9	5017	KOS	Solusek Mining Co. [323] +10
+32359	Q only	∅	∅	∅	∅	∅	∅	kobold_priest	∅	704	282	Kobolds of Fire Pit	Kobolds of Fire Pit [282] -3 | Solusek Mining Co. [323] +1
+32360	Q only	∅	∅	∅	∅	∅	∅	a_greater_kobold	∅	704	282	Kobolds of Fire Pit	Kobolds of Fire Pit [282] -3 | Solusek Mining Co. [323] +1
+32362	Q only	∅	∅	∅	∅	∅	∅	Efreeti_Lord_Djarn	∅	79	5017	KOS	∅
+32363	Q only	∅	∅	∅	∅	∅	∅	kobold_noble	∅	704	282	Kobolds of Fire Pit	Kobolds of Fire Pit [282] -3 | Solusek Mining Co. [323] +1
+32366	Q only	∅	∅	∅	∅	∅	∅	Solusek_kobold_king	∅	704	282	Kobolds of Fire Pit	Kobolds of Fire Pit [282] -3 | Solusek Mining Co. [323] +1
+32367	Q only	∅	∅	∅	∅	∅	∅	Targin_the_Rock	∅	0	0	None	∅
+32368	Q only	∅	∅	∅	∅	∅	∅	guano_harvester	∅	994	258	Goblins of Fire Peak	Goblins of Fire Peak [258] -3 | Priests of Life [341] +3
+32383	Q only	∅	∅	∅	∅	∅	∅	death_beetle	∅	79	5017	KOS	∅
+33520	Q only	∅	∅	∅	∅	∅	∅	a_giant_bat	misty	1494	84	Giant Bat	∅
+33525	Q only	∅	∅	∅	∅	∅	∅	a_large_bat	misty	1494	84	Giant Bat	∅
+33550	Q only	∅	∅	∅	∅	∅	∅	a_large_wasp	misty	361	5042	Indifferent-wasp	∅
+33726	Q only	∅	∅	∅	∅	∅	∅	a_giant_wasp	misty	361	5042	Indifferent-wasp	∅
+39538	Q only	∅	∅	∅	∅	∅	∅	Master_Yael	hole_instanced	902	5017	KOS	∅
+39648	Q only	∅	∅	∅	∅	∅	∅	Nortlav_the_Scalekeeper	∅	899	5028	Indifferent	∅
+45484	Q only	∅	∅	∅	∅	∅	∅	a_bat	qcat	1478	84	Giant Bat	∅
+45520	Q only	∅	∅	∅	∅	∅	∅	a_snake	qcat	1543	87	Giant Snake	∅
+45524	Q only	∅	∅	∅	∅	∅	∅	a_decaying_skeleton	qcat	1476	110	Skeleton	∅
+47527	Q only	∅	∅	∅	∅	∅	∅	Bouncer_Fug	∅	162	337	Oggok Guards	Clurg [228] -11 | Oggok Guards [337] -15
+47628	Q only	∅	∅	∅	∅	∅	∅	Bouncer_Prud	∅	162	337	Oggok Guards	Clurg [228] -11 | Oggok Guards [337] -15
+48500	Q only	∅	∅	∅	∅	∅	∅	Avatar_of_Fear	cazicthule_old	694	218	Allize Taeew	Allize Taeew [218] -25 | Allize Volew [217] +2
+48501	Q only	∅	∅	∅	∅	∅	∅	a_lizard_crusader	cazicthule_old	694	218	Allize Taeew	Allize Taeew [218] -25 | Allize Volew [217] +2
+48502	Q only	∅	∅	∅	∅	∅	∅	a_silvered_guard	∅	694	218	Allize Taeew	Allize Taeew [218] -25 | Allize Volew [217] +2
+48503	Q only	∅	∅	∅	∅	∅	∅	a_lizard_judicator	cazicthule_old	694	218	Allize Taeew	Allize Taeew [218] -25 | Allize Volew [217] +2
+48504	Q only	∅	∅	∅	∅	∅	∅	a_lizard_zealot	cazicthule_old	694	218	Allize Taeew	Allize Taeew [218] -25 | Allize Volew [217] +2
+48505	Q only	∅	∅	∅	∅	∅	∅	a_lizard_judicator	∅	694	218	Allize Taeew	Allize Taeew [218] -25 | Allize Volew [217] +2
+48506	Q only	∅	∅	∅	∅	∅	∅	a_lizard_zealot	cazicthule_old	694	218	Allize Taeew	Allize Taeew [218] -25 | Allize Volew [217] +2
+48507	Q only	∅	∅	∅	∅	∅	∅	Tae_Ew_Diviner	cazicthule_old	694	218	Allize Taeew	Allize Taeew [218] -25 | Allize Volew [217] +2
+48508	Q only	∅	∅	∅	∅	∅	∅	Tae_Ew_Templar	cazicthule_old	694	218	Allize Taeew	Allize Taeew [218] -25 | Allize Volew [217] +2
+48509	Q only	∅	∅	∅	∅	∅	∅	Tae_Ew_Archon	cazicthule_old	694	218	Allize Taeew	Allize Taeew [218] -25 | Allize Volew [217] +2
+48510	Q only	∅	∅	∅	∅	∅	∅	a_lizard_defender	cazicthule_old	694	218	Allize Taeew	Allize Taeew [218] -25 | Allize Volew [217] +2
+48511	Q only	∅	∅	∅	∅	∅	∅	a_lizard_justicar	cazicthule_old	694	218	Allize Taeew	Allize Taeew [218] -25 | Allize Volew [217] +2
+48512	Q only	∅	∅	∅	∅	∅	∅	a_lizard_disciple	cazicthule_old	694	218	Allize Taeew	Allize Taeew [218] -25 | Allize Volew [217] +2
+48513	Q only	∅	∅	∅	∅	∅	∅	a_lizard_probationer	cazicthule_old	694	218	Allize Taeew	Allize Taeew [218] -25 | Allize Volew [217] +2
+48514	Q only	∅	∅	∅	∅	∅	∅	a_lizard_page	cazicthule_old	694	218	Allize Taeew	Allize Taeew [218] -25 | Allize Volew [217] +2
+48515	Q only	∅	∅	∅	∅	∅	∅	a_lizard_sentinel	cazicthule_old	694	218	Allize Taeew	Allize Taeew [218] -25 | Allize Volew [217] +2
+48516	Q only	∅	∅	∅	∅	∅	∅	a_clay_golem	cazicthule_old	694	218	Allize Taeew	Allize Taeew [218] -25 | Allize Volew [217] +2
+48517	Q only	∅	∅	∅	∅	∅	∅	a_lizard_herald	cazicthule_old	694	218	Allize Taeew	Allize Taeew [218] -25 | Allize Volew [217] +2
+48518	Q only	∅	∅	∅	∅	∅	∅	a_lizard_protector	cazicthule_old	694	218	Allize Taeew	Allize Taeew [218] -25 | Allize Volew [217] +2
+48519	Q only	∅	∅	∅	∅	∅	∅	a_lizard_fanatic	cazicthule_old	694	218	Allize Taeew	Allize Taeew [218] -25 | Allize Volew [217] +2
+48520	Q only	∅	∅	∅	∅	∅	∅	a_lizard_justicar	cazicthule_old	694	218	Allize Taeew	Allize Taeew [218] -25 | Allize Volew [217] +2
+48521	Q only	∅	∅	∅	∅	∅	∅	a_stone_golem	cazicthule_old	694	218	Allize Taeew	Allize Taeew [218] -25 | Allize Volew [217] +2
+48522	Q only	∅	∅	∅	∅	∅	∅	Cazic_Cenobite	cazicthule_old	694	218	Allize Taeew	Allize Taeew [218] -25 | Allize Volew [217] +2
+48523	Q only	∅	∅	∅	∅	∅	∅	a_steel_golem	cazicthule_old	694	218	Allize Taeew	Allize Taeew [218] -25 | Allize Volew [217] +2
+48524	Q only	∅	∅	∅	∅	∅	∅	a_hulking_gorilla	cazicthule_old	694	218	Allize Taeew	Allize Taeew [218] -25 | Allize Volew [217] +2
+48525	Q only	∅	∅	∅	∅	∅	∅	a_lizard_ritualist	cazicthule_old	694	218	Allize Taeew	Allize Taeew [218] -25 | Allize Volew [217] +2
+48600	Q only	∅	∅	∅	∅	∅	∅	an_alligator	cazicthule_old	19471	∅	UNRESOLVED	∅
+48700	Q only	∅	∅	∅	∅	∅	∅	Radiant	cazicthule_old	694	218	Allize Taeew	Allize Taeew [218] -25 | Allize Volew [217] +2
+48802	Q only	∅	∅	∅	∅	∅	∅	a_lizard_broodling	cazicthule_old	694	218	Allize Taeew	Allize Taeew [218] -25 | Allize Volew [217] +2
+48803	Q only	∅	∅	∅	∅	∅	∅	a_Tae_Ew_justicar	∅	694	218	Allize Taeew	Allize Taeew [218] -25 | Allize Volew [217] +2
+48814	Q only	∅	∅	∅	∅	∅	∅	a_Tae_Ew_sentinel	∅	694	218	Allize Taeew	Allize Taeew [218] -25 | Allize Volew [217] +2
+48816	Q only	∅	∅	∅	∅	∅	∅	a_Tae_Ew_sentinel	∅	694	218	Allize Taeew	Allize Taeew [218] -25 | Allize Volew [217] +2
+48824	Q only	∅	∅	∅	∅	∅	∅	a_Tae_Ew_justicar	∅	694	218	Allize Taeew	Allize Taeew [218] -25 | Allize Volew [217] +2
+48834	Q only	∅	∅	∅	∅	∅	∅	a_Tae_Ew_page	∅	694	218	Allize Taeew	Allize Taeew [218] -25 | Allize Volew [217] +2
+48836	Q only	∅	∅	∅	∅	∅	∅	a_Tae_Ew_justicar	∅	694	218	Allize Taeew	Allize Taeew [218] -25 | Allize Volew [217] +2
+48853	Q only	∅	∅	∅	∅	∅	∅	a_lizard_page	cazicthule_old	694	218	Allize Taeew	Allize Taeew [218] -25 | Allize Volew [217] +2
+48854	Q only	∅	∅	∅	∅	∅	∅	a_lizard_probationer	cazicthule_old	694	218	Allize Taeew	Allize Taeew [218] -25 | Allize Volew [217] +2
+48868	Q only	∅	∅	∅	∅	∅	∅	a_Tae_Ew_sentinel	∅	694	218	Allize Taeew	Allize Taeew [218] -25 | Allize Volew [217] +2
+48882	Q only	∅	∅	∅	∅	∅	∅	a_Tae_Ew_defender	∅	694	218	Allize Taeew	Allize Taeew [218] -25 | Allize Volew [217] +2
+48883	Q only	∅	∅	∅	∅	∅	∅	a_lizard_warder	∅	541	218	Allize Taeew	Allize Volew [217] +1 | Allize Taeew [218] -1
+48884	Q only	∅	∅	∅	∅	∅	∅	a_Tae_Ew_defender	∅	694	218	Allize Taeew	Allize Taeew [218] -25 | Allize Volew [217] +2
+48885	Q only	∅	∅	∅	∅	∅	∅	a_lizard_warder	∅	1467	687	Beta Threatening	∅
+48886	Q only	∅	∅	∅	∅	∅	∅	a_Tae_Ew_page	∅	694	218	Allize Taeew	Allize Taeew [218] -25 | Allize Volew [217] +2
+48890	Q only	∅	∅	∅	∅	∅	∅	a_Tae_Ew_defender	∅	694	218	Allize Taeew	Allize Taeew [218] -25 | Allize Volew [217] +2
+54500	Q only	∅	∅	∅	∅	∅	∅	a_bat	gfaydark	1537	84	Giant Bat	∅
+54501	Q only	∅	∅	∅	∅	∅	∅	a_large_bat	∅	1537	84	Giant Bat	∅
+54502	Q only	∅	∅	∅	∅	∅	∅	a_giant_bat	gfaydark	1494	84	Giant Bat	∅
+54517	Q only	∅	∅	∅	∅	∅	∅	a_giant_wasp	gfaydark	361	5042	Indifferent-wasp	∅
+56301	Q only	∅	∅	∅	∅	∅	∅	a_giant_spider	steamfont	1498	88	Giant Spider	∅
+56319	Q only	∅	∅	∅	∅	∅	∅	a_kobold_scout	steamfont	776	1604	Clan Grikbar	Clan Grikbar [1604] -2 | Gem Choppers [255] +1
+56500	Q only	∅	∅	∅	∅	∅	∅	Wendyn_Feralheart	∅	0	0	None	∅
+56584	Q only	∅	∅	∅	∅	∅	∅	a_puma	steamfont	80	5018	KOS_animal	∅
+64500	Q only	∅	∅	∅	∅	∅	∅	a_lancer_swordfish	∅	77	299	Phinigel Autropos	Phinigel Autropos [299] -2
+64501	Q only	∅	∅	∅	∅	∅	∅	Phinigel_Autropos	∅	77	299	Phinigel Autropos	Phinigel Autropos [299] -2
+64503	Q only	∅	∅	∅	∅	∅	∅	a_seahorse_patriarch	∅	77	299	Phinigel Autropos	Phinigel Autropos [299] -2
+64505	Q only	∅	∅	∅	∅	∅	∅	a_stingtooth_piranha	∅	1566	299	Phinigel Autropos	Phinigel Autropos [299] -2
+64513	Q only	∅	∅	∅	∅	∅	∅	Estrella_of_gloomwater	∅	77	299	Phinigel Autropos	Phinigel Autropos [299] -2
+64514	Q only	∅	∅	∅	∅	∅	∅	a_cauldron_hammerhead	∅	77	299	Phinigel Autropos	Phinigel Autropos [299] -2
+64517	Q only	∅	∅	∅	∅	∅	∅	a_crimson_sailfin	∅	0	0	None	∅
+64518	Q only	∅	∅	∅	∅	∅	∅	a_cerulean_sailfin	∅	77	299	Phinigel Autropos	Phinigel Autropos [299] -2
+64519	Q only	∅	∅	∅	∅	∅	∅	an_emerald_sailfin	∅	1491	74	Fish	∅
+64520	Q only	∅	∅	∅	∅	∅	∅	a_fierce_impaler	∅	77	299	Phinigel Autropos	Phinigel Autropos [299] -2
+64525	Q only	∅	∅	∅	∅	∅	∅	a_cauldron_shark	∅	77	299	Phinigel Autropos	Phinigel Autropos [299] -2
+64527	Q only	∅	∅	∅	∅	∅	∅	#Nyrein_the_Beguiled	∅	77	299	Phinigel Autropos	Phinigel Autropos [299] -2
+64528	Q only	∅	∅	∅	∅	∅	∅	a_cobalt_sailfin	∅	0	0	None	∅
+64529	Q only	∅	∅	∅	∅	∅	∅	Priestess_Auraia	∅	77	299	Phinigel Autropos	Phinigel Autropos [299] -2
+64537	Q only	∅	∅	∅	∅	∅	∅	#Auraline	∅	0	0	None	∅
+64540	Q only	∅	∅	∅	∅	∅	∅	a_stiletto_tooth_piranha	∅	1566	299	Phinigel Autropos	Phinigel Autropos [299] -2
+64541	Q only	∅	∅	∅	∅	∅	∅	a_stiletto_fang_piranha	∅	1566	299	Phinigel Autropos	Phinigel Autropos [299] -2
+64542	Q only	∅	∅	∅	∅	∅	∅	a_squallsurge_seahorse	∅	77	299	Phinigel Autropos	Phinigel Autropos [299] -2
+64548	Q only	∅	∅	∅	∅	∅	∅	tainted_seahorse	∅	79	5017	KOS	∅
+64549	Q only	∅	∅	∅	∅	∅	∅	a_swirlspine_seahorse	∅	77	299	Phinigel Autropos	Phinigel Autropos [299] -2
+64550	Q only	∅	∅	∅	∅	∅	∅	corrupted_seahorse	∅	79	5017	KOS	∅
+64554	Q only	∅	∅	∅	∅	∅	∅	a_mermaid	∅	77	299	Phinigel Autropos	Phinigel Autropos [299] -2
+64555	Q only	∅	∅	∅	∅	∅	∅	a_spinereef_seahorse	∅	77	299	Phinigel Autropos	Phinigel Autropos [299] -2
+64562	Q only	∅	∅	∅	∅	∅	∅	a_gloomwater_mermaid	∅	77	299	Phinigel Autropos	Phinigel Autropos [299] -2
+64563	Q only	∅	∅	∅	∅	∅	∅	a_piercer_swordfish	∅	77	299	Phinigel Autropos	Phinigel Autropos [299] -2
+64564	Q only	∅	∅	∅	∅	∅	∅	a_gloomstalker_mermaid	∅	77	299	Phinigel Autropos	Phinigel Autropos [299] -2
+64575	Q only	∅	∅	∅	∅	∅	∅	a_shimmering_sailfin	∅	77	299	Phinigel Autropos	Phinigel Autropos [299] -2
+64580	Q only	∅	∅	∅	∅	∅	∅	a_soothebrine_seahorse	∅	77	299	Phinigel Autropos	Phinigel Autropos [299] -2
+64581	Q only	∅	∅	∅	∅	∅	∅	a_cauldron_shark	∅	77	299	Phinigel Autropos	Phinigel Autropos [299] -2
+64583	Q only	∅	∅	∅	∅	∅	∅	aqua_goblin_prisoner	∅	0	0	None	∅
+64585	Q only	∅	∅	∅	∅	∅	∅	a_bull_shark	∅	77	299	Phinigel Autropos	Phinigel Autropos [299] -2
+64587	Q only	∅	∅	∅	∅	∅	∅	Undertow	∅	77	299	Phinigel Autropos	Phinigel Autropos [299] -2
+64589	Q only	∅	∅	∅	∅	∅	∅	Cauldronboil	∅	77	299	Phinigel Autropos	Phinigel Autropos [299] -2
+64591	Q only	∅	∅	∅	∅	∅	∅	a_frenzied_bull_shark	∅	77	299	Phinigel Autropos	Phinigel Autropos [299] -2
+64592	Q only	∅	∅	∅	∅	∅	∅	Swirlspine_Guardian	∅	77	299	Phinigel Autropos	Phinigel Autropos [299] -2
+64593	Q only	∅	∅	∅	∅	∅	∅	Shellara_Ebbhunter	∅	77	299	Phinigel Autropos	Phinigel Autropos [299] -2
+64594	Q only	∅	∅	∅	∅	∅	∅	Cauldronbubble	∅	77	299	Phinigel Autropos	Phinigel Autropos [299] -2
+64596	Q only	∅	∅	∅	∅	∅	∅	a_golden_haired_mermaid	∅	77	299	Phinigel Autropos	Phinigel Autropos [299] -2
+64600	Q only	∅	∅	∅	∅	∅	∅	a_ferocious_hammerhead	∅	77	299	Phinigel Autropos	Phinigel Autropos [299] -2
+64601	Q only	∅	∅	∅	∅	∅	∅	an_impaler_swordfish	∅	77	299	Phinigel Autropos	Phinigel Autropos [299] -2
+64603	Q only	∅	∅	∅	∅	∅	∅	a_spinereef_seahorse	∅	77	299	Phinigel Autropos	Phinigel Autropos [299] -2
+64604	Q only	∅	∅	∅	∅	∅	∅	a_spinereef_seahorse	∅	77	299	Phinigel Autropos	Phinigel Autropos [299] -2
+64605	Q only	∅	∅	∅	∅	∅	∅	a_seahorse_matriarch	∅	77	299	Phinigel Autropos	Phinigel Autropos [299] -2
+64606	Q only	∅	∅	∅	∅	∅	∅	a_soothebrine_seahorse	∅	77	299	Phinigel Autropos	Phinigel Autropos [299] -2
+64607	Q only	∅	∅	∅	∅	∅	∅	Coralyn_Kelpmaiden	∅	77	299	Phinigel Autropos	Phinigel Autropos [299] -2
+64608	Q only	∅	∅	∅	∅	∅	∅	a_frenzied_cauldron_shark	∅	77	299	Phinigel Autropos	Phinigel Autropos [299] -2
+64609	Q only	∅	∅	∅	∅	∅	∅	a_ravenous_stiletto_fang	∅	1566	299	Phinigel Autropos	Phinigel Autropos [299] -2
+71512	Q only	∅	∅	∅	∅	∅	∅	The_Spiroc_Lord	air_instanced	1003	5017	KOS	∅
+71521	Q only	∅	∅	∅	∅	∅	∅	Gorgalosk	air_instanced	1001	424	Inhabitants of Sky	∅
+71532	Q only	∅	∅	∅	∅	∅	∅	a_thunder_spirit_princess	air_instanced	1001	424	Inhabitants of Sky	∅
+71534	Q only	∅	∅	∅	∅	∅	∅	Overseer_of_Air	∅	1001	424	Inhabitants of Sky	∅
+71556	Q only	∅	∅	∅	∅	∅	∅	Key_Master	∅	1002	424	Inhabitants of Sky	Inhabitants of Sky [424] -200
+71557	Q only	∅	∅	∅	∅	∅	∅	Noble_Dojorn	air_instanced	1001	424	Inhabitants of Sky	∅
+71559	Q only	∅	∅	∅	∅	∅	∅	Protector_of_Sky	∅	1003	5017	KOS	∅
+71560	Q only	∅	∅	∅	∅	∅	∅	the_Hand_of_Veeshan	∅	1003	5017	KOS	∅
+71565	Q only	∅	∅	∅	∅	∅	∅	Eye_of_Veeshan	air_instanced	0	0	None	∅
+71572	Q only	∅	∅	∅	∅	∅	∅	Bazzt_Zzzt	∅	1003	5017	KOS	∅
+71575	Q only	∅	∅	∅	∅	∅	∅	Keeper_of_Souls	∅	1003	5017	KOS	∅
+71576	Q only	∅	∅	∅	∅	∅	∅	#Sister_of_the_Spire	∅	1003	5017	KOS	∅
+71656	Q only	∅	∅	∅	∅	∅	∅	Key_Master	freporte	1002	424	Inhabitants of Sky	Inhabitants of Sky [424] -200
+71657	Q only	∅	∅	∅	∅	∅	∅	Efreeti_Weapon_Polisher	freporte	1002	424	Inhabitants of Sky	Inhabitants of Sky [424] -200
+72500	Q only	∅	∅	∅	∅	∅	∅	Cazic_Thule	fearplane	5	203	CazicThule	CazicThule [203] -2000
+72501	Q only	∅	∅	∅	∅	∅	∅	Fright	fearplane	40	5007	Denizens of Fear	∅
+72502	Q only	∅	∅	∅	∅	∅	∅	Dread	fearplane	40	5007	Denizens of Fear	∅
+72504	Q only	∅	∅	∅	∅	∅	∅	Terror	fearplane	40	5007	Denizens of Fear	∅
+72590	Q only	∅	∅	∅	∅	∅	∅	a_dracoliche	fearplane	40	5007	Denizens of Fear	∅
+72595	Q only	∅	∅	∅	∅	∅	∅	Garudon_the_Reviled	∅	40	5007	Denizens of Fear	∅
+72600	Q only	∅	∅	∅	∅	∅	∅	Cazic_Thule	fear_instanced	5	203	CazicThule	CazicThule [203] -2000
+72601	Q only	∅	∅	∅	∅	∅	∅	Fright	fear_instanced	40	5007	Denizens of Fear	∅
+72602	Q only	∅	∅	∅	∅	∅	∅	Dread	fear_instanced	40	5007	Denizens of Fear	∅
+72604	Q only	∅	∅	∅	∅	∅	∅	Terror	fear_instanced	40	5007	Denizens of Fear	∅
+72690	Q only	∅	∅	∅	∅	∅	∅	a_dracoliche	fear_instanced	40	5007	Denizens of Fear	∅
+72691	Q only	∅	∅	∅	∅	∅	∅	a_dracoliche	∅	40	5007	Denizens of Fear	∅
+72693	Q only	∅	∅	∅	∅	∅	∅	a_dracolichen	∅	40	5007	Denizens of Fear	∅
+73500	Q only	∅	∅	∅	∅	∅	∅	a_goblin_champion	∅	413	319	Vox	Vox [319] -15 | Nagafen [249] -1
+73501	Q only	∅	∅	∅	∅	∅	∅	an_ice_goblin	∅	110	319	Vox	Nagafen [249] -1 | Vox [319] -3
+73502	Q only	∅	∅	∅	∅	∅	∅	an_ice_goblin	∅	110	319	Vox	Nagafen [249] -1 | Vox [319] -3
+73503	Q only	∅	∅	∅	∅	∅	∅	an_elite_goblin_guard	∅	460	319	Vox	Vox [319] -6 | Nagafen [249] -1
+73504	Q only	∅	∅	∅	∅	∅	∅	an_elite_honor_guard	∅	110	319	Vox	Nagafen [249] -1 | Vox [319] -3
+73506	Q only	∅	∅	∅	∅	∅	∅	High_Priest_Zaharn	∅	443	319	Vox	Nagafen [249] -1 | Vox [319] -20
+73513	Q only	∅	∅	∅	∅	∅	∅	the_goblin_sage	∅	443	319	Vox	Nagafen [249] -1 | Vox [319] -20
+73516	Q only	∅	∅	∅	∅	∅	∅	a_goblin_mendicant	∅	110	319	Vox	Nagafen [249] -1 | Vox [319] -3
+73519	Q only	∅	∅	∅	∅	∅	∅	an_ice_goblin	∅	110	319	Vox	Nagafen [249] -1 | Vox [319] -3
+73522	Q only	∅	∅	∅	∅	∅	∅	a_goblin_scryer	∅	413	319	Vox	Vox [319] -15 | Nagafen [249] -1
+73523	Q only	∅	∅	∅	∅	∅	∅	an_injured_polar_bear	∅	80	5018	KOS_animal	∅
+73526	Q only	∅	∅	∅	∅	∅	∅	a_goblin_evoker	∅	412	319	Vox	Vox [319] -5 | Nagafen [249] -1
+73528	Q only	∅	∅	∅	∅	∅	∅	a_goblin_priest	∅	412	319	Vox	Vox [319] -5 | Nagafen [249] -1
+73532	Q only	∅	∅	∅	∅	∅	∅	an_icy_goblin	∅	412	319	Vox	Vox [319] -5 | Nagafen [249] -1
+73533	Q only	∅	∅	∅	∅	∅	∅	an_icy_terror	∅	79	5017	KOS	∅
+73536	Q only	∅	∅	∅	∅	∅	∅	a_dire_wolf	∅	0	0	None	∅
+73539	Q only	∅	∅	∅	∅	∅	∅	The_Ice_Witch	∅	110	319	Vox	Nagafen [249] -1 | Vox [319] -3
+73544	Q only	∅	∅	∅	∅	∅	∅	a_goblin_wizard	∅	412	319	Vox	Vox [319] -5 | Nagafen [249] -1
+73548	Q only	∅	∅	∅	∅	∅	∅	a_dire_pup	∅	0	0	None	∅
+73550	Q only	∅	∅	∅	∅	∅	∅	a_giant_polar_bear	∅	80	5018	KOS_animal	∅
+73556	Q only	∅	∅	∅	∅	∅	∅	an_ice_giant_priest	∅	443	319	Vox	Nagafen [249] -1 | Vox [319] -20
+73557	Q only	∅	∅	∅	∅	∅	∅	Lady_Vox	∅	443	319	Vox	Nagafen [249] -1 | Vox [319] -20
+73558	Q only	∅	∅	∅	∅	∅	∅	a_priest_of_Nagafen	∅	71	249	Nagafen	Nagafen [249] -200 | Vox [319] -20 | Solusek Mining Co. [323] +30
+73561	Q only	∅	∅	∅	∅	∅	∅	an_ice_giant_diplomat	∅	462	319	Vox	Vox [319] -7 | Nagafen [249] -1
+73562	Q only	∅	∅	∅	∅	∅	∅	an_ice_giant_magus	∅	463	319	Vox	Nagafen [249] -1 | Vox [319] -18
+73565	Q only	∅	∅	∅	∅	∅	∅	giant_wooly_spider	∅	79	5017	KOS	∅
+73568	Q only	∅	∅	∅	∅	∅	∅	a_goblin_preacher	∅	15	319	Vox	Nagafen [249] -1 | Vox [319] -1
+73569	Q only	∅	∅	∅	∅	∅	∅	an_ice_giant	∅	463	319	Vox	Nagafen [249] -1 | Vox [319] -18
+73571	Q only	∅	∅	∅	∅	∅	∅	a_goblin_prelate	∅	412	319	Vox	Vox [319] -5 | Nagafen [249] -1
+73579	Q only	∅	∅	∅	∅	∅	∅	an_ice_giant_youth	∅	111	319	Vox	Nagafen [249] -1 | Vox [319] -14
+73583	Q only	∅	∅	∅	∅	∅	∅	Scout_Janomin	∅	0	0	None	∅
+73588	Q only	∅	∅	∅	∅	∅	∅	a_young_dire_wolf	∅	0	0	None	∅
+73590	Q only	∅	∅	∅	∅	∅	∅	Greshvoule	∅	794	1601	Pirates of the Pine	Pirates of the Pine [1601] -5 | Residents of Jaggedpine [1597] +2
+73594	Q only	∅	∅	∅	∅	∅	∅	a_giant_dire_wolf	∅	80	5018	KOS_animal	∅
+73601	Q only	∅	∅	∅	∅	∅	∅	Several_roars	∅	0	0	None	∅
+73602	Q only	∅	∅	∅	∅	∅	∅	a_goblin_patriarch	∅	460	319	Vox	Vox [319] -6 | Nagafen [249] -1
+73603	Q only	∅	∅	∅	∅	∅	∅	King_Thex`Ka_IV	∅	51	319	Vox	Vox [319] -25 | Nagafen [249] -1
+73604	Q only	∅	∅	∅	∅	∅	∅	a_goblin_jailmaster	∅	412	319	Vox	Vox [319] -5 | Nagafen [249] -1
+73605	Q only	∅	∅	∅	∅	∅	∅	a_goblin_alchemist	∅	412	319	Vox	Vox [319] -5 | Nagafen [249] -1
+73606	Q only	∅	∅	∅	∅	∅	∅	a_goblin_archeologist	∅	412	319	Vox	Vox [319] -5 | Nagafen [249] -1
+73703	Q only	∅	∅	∅	∅	∅	∅	a_goblin_diviner	∅	110	319	Vox	Nagafen [249] -1 | Vox [319] -3
+73716	Q only	∅	∅	∅	∅	∅	∅	a_large_dire_wolf	∅	0	0	None	∅
+73717	Q only	∅	∅	∅	∅	∅	∅	an_ice_giant	∅	463	319	Vox	Nagafen [249] -1 | Vox [319] -18
+73718	Q only	∅	∅	∅	∅	∅	∅	an_ice_giant	∅	463	319	Vox	Nagafen [249] -1 | Vox [319] -18
+73719	Q only	∅	∅	∅	∅	∅	∅	an_ice_giant_magus	∅	463	319	Vox	Nagafen [249] -1 | Vox [319] -18
+73720	Q only	∅	∅	∅	∅	∅	∅	no_lev	∅	0	0	None	∅
+76500	Q only	∅	∅	∅	∅	∅	∅	#Innoruuk	hateplane	99	425	Inhabitants of Hate	Inhabitants of Hate [425] -120 | Servants of Tunare [438] +60 | Clerics of Tunare [226] +60 | Soldiers of Tunare [310] +60 | Faydarks Champions [246] +60 | Protectors of Growth [469] +60
+76548	Q only	∅	∅	∅	∅	∅	∅	#Quillmane	∅	0	0	None	∅
+76549	Q only	∅	∅	∅	∅	∅	∅	#Quillmane	∅	0	0	None	∅
+76600	Q only	∅	∅	∅	∅	∅	∅	#Innoruuk	hate_instanced	99	425	Inhabitants of Hate	Inhabitants of Hate [425] -120 | Servants of Tunare [438] +60 | Clerics of Tunare [226] +60 | Soldiers of Tunare [310] +60 | Faydarks Champions [246] +60 | Protectors of Growth [469] +60
+76611	Q only	∅	∅	∅	∅	∅	∅	Maestro_of_Rancor	hate_instanced	99	425	Inhabitants of Hate	Inhabitants of Hate [425] -120 | Servants of Tunare [438] +60 | Clerics of Tunare [226] +60 | Soldiers of Tunare [310] +60 | Faydarks Champions [246] +60 | Protectors of Growth [469] +60
+76682	Q only	∅	∅	∅	∅	∅	∅	#Hand_of_the_Maestro	∅	99	425	Inhabitants of Hate	Inhabitants of Hate [425] -120 | Servants of Tunare [438] +60 | Clerics of Tunare [226] +60 | Soldiers of Tunare [310] +60 | Faydarks Champions [246] +60 | Protectors of Growth [469] +60
+77500	Q only	∅	∅	∅	∅	∅	∅	Lord_Nagafen	fireice	71	249	Nagafen	Nagafen [249] -200 | Vox [319] -20 | Solusek Mining Co. [323] +30
+77501	Q only	∅	∅	∅	∅	∅	∅	Lady_Vox	fireice	443	319	Vox	Nagafen [249] -1 | Vox [319] -20
+78500	Q only	∅	∅	∅	∅	∅	∅	#Liason_Kroq	∅	493	441	Legion of Cabilis	Cabilis Residents [440] -25 | Crusaders of Greenmist [442] -25 | Legion of Cabilis [441] -100 | Scaled Mystics [445] -25 | Swift Tails [444] -25
+78501	Q only	∅	∅	∅	∅	∅	∅	#Fallen_Scout	∅	493	441	Legion of Cabilis	Cabilis Residents [440] -25 | Crusaders of Greenmist [442] -25 | Legion of Cabilis [441] -100 | Scaled Mystics [445] -25 | Swift Tails [444] -25
+78502	Q only	∅	∅	∅	∅	∅	∅	Silez_Scalestalker	∅	20004	20004	Cabilisian Exiles	Legion of Cabilis [441] +1 | Brood of Kotiz [443] +1 | The Forsaken [446] -5 | Cabilisian Exiles [20004] -5
+78503	Q only	∅	∅	∅	∅	∅	∅	Traken_Darkstep	∅	20004	20004	Cabilisian Exiles	Legion of Cabilis [441] +1 | Brood of Kotiz [443] +1 | The Forsaken [446] -5 | Cabilisian Exiles [20004] -5
+78504	Q only	∅	∅	∅	∅	∅	∅	Scout_Zralex	∅	20004	20004	Cabilisian Exiles	Legion of Cabilis [441] +1 | Brood of Kotiz [443] +1 | The Forsaken [446] -5 | Cabilisian Exiles [20004] -5
+78505	Q only	∅	∅	∅	∅	∅	∅	Scout_J'luz	∅	20004	20004	Cabilisian Exiles	Legion of Cabilis [441] +1 | Brood of Kotiz [443] +1 | The Forsaken [446] -5 | Cabilisian Exiles [20004] -5
+78506	Q only	∅	∅	∅	∅	∅	∅	Scout_Ssavan	∅	20004	20004	Cabilisian Exiles	Legion of Cabilis [441] +1 | Brood of Kotiz [443] +1 | The Forsaken [446] -5 | Cabilisian Exiles [20004] -5
+78507	Q only	∅	∅	∅	∅	∅	∅	Scout_Ista	∅	20004	20004	Cabilisian Exiles	Legion of Cabilis [441] +1 | Brood of Kotiz [443] +1 | The Forsaken [446] -5 | Cabilisian Exiles [20004] -5
+78508	Q only	∅	∅	∅	∅	∅	∅	Xhotal	∅	20004	20004	Cabilisian Exiles	Legion of Cabilis [441] +1 | Brood of Kotiz [443] +1 | The Forsaken [446] -5 | Cabilisian Exiles [20004] -5
+78509	Q only	∅	∅	∅	∅	∅	∅	Khizas	∅	20004	20004	Cabilisian Exiles	Legion of Cabilis [441] +1 | Brood of Kotiz [443] +1 | The Forsaken [446] -5 | Cabilisian Exiles [20004] -5
+78510	Q only	∅	∅	∅	∅	∅	∅	Lahriz	∅	20004	20004	Cabilisian Exiles	Legion of Cabilis [441] +1 | Brood of Kotiz [443] +1 | The Forsaken [446] -5 | Cabilisian Exiles [20004] -5
+78511	Q only	∅	∅	∅	∅	∅	∅	Krula	∅	20004	20004	Cabilisian Exiles	Legion of Cabilis [441] +1 | Brood of Kotiz [443] +1 | The Forsaken [446] -5 | Cabilisian Exiles [20004] -5
+78512	Q only	∅	∅	∅	∅	∅	∅	Mozesh	∅	20004	20004	Cabilisian Exiles	Legion of Cabilis [441] +1 | Brood of Kotiz [443] +1 | The Forsaken [446] -5 | Cabilisian Exiles [20004] -5
+78513	Q only	∅	∅	∅	∅	∅	∅	Yvesk	∅	20004	20004	Cabilisian Exiles	Legion of Cabilis [441] +1 | Brood of Kotiz [443] +1 | The Forsaken [446] -5 | Cabilisian Exiles [20004] -5
+78514	Q only	∅	∅	∅	∅	∅	∅	Quartermaster_Zevrex	∅	20004	20004	Cabilisian Exiles	Legion of Cabilis [441] +1 | Brood of Kotiz [443] +1 | The Forsaken [446] -5 | Cabilisian Exiles [20004] -5
+78515	Q only	∅	∅	∅	∅	∅	∅	Rex	∅	20004	20004	Cabilisian Exiles	Legion of Cabilis [441] +1 | Brood of Kotiz [443] +1 | The Forsaken [446] -5 | Cabilisian Exiles [20004] -5
+78516	Q only	∅	∅	∅	∅	∅	∅	Regina	∅	20004	20004	Cabilisian Exiles	Legion of Cabilis [441] +1 | Brood of Kotiz [443] +1 | The Forsaken [446] -5 | Cabilisian Exiles [20004] -5
+78517	Q only	∅	∅	∅	∅	∅	∅	Hand_of_Kerosh	∅	393	446	The Forsaken	Brood of Kotiz [443] +1 | Legion of Cabilis [441] +1 | The Forsaken [446] -2 | Cabilisian Exiles [20004] -2
+82500	Q only	∅	∅	∅	∅	∅	∅	Priest_of_Discord	cabeast	0	0	None	∅
+84305	Q only	∅	∅	∅	∅	∅	∅	Marinda_Flockwings	firiona	643	248	Inhabitants of Firiona Vie	Emerald Warriors [326] -3 | Legion of Cabilis [441] +1 | Pirates of Gunthak [313] +1 | Storm Guard [312] -3 | Inhabitants of Firiona Vie [248] -5
+89514	Q only	∅	∅	∅	∅	∅	∅	Trakanon_the_Blightfallen	∅	623	5017	KOS	∅
+91095	Q only	∅	∅	∅	∅	∅	∅	a_lava_walker	skyfire	0	0	None	∅
+93185	Q only	∅	∅	∅	∅	∅	∅	Ixpacan	overthere	0	0	None	∅
+93189	Q only	∅	∅	∅	∅	∅	∅	child_of_Charasis	∅	623	5017	KOS	∅
+93528	Q only	∅	∅	∅	∅	∅	∅	Tin_Banker_Assistant	overthere	530	5028	Indifferent	∅
+94073	Q only	∅	∅	∅	∅	∅	∅	an_angered_spirit	emeraldjungle	623	5017	KOS	∅
+95131	Q only	∅	∅	∅	∅	∅	∅	an_iksar_marauder	∅	1457	344	Beta Neutral	∅
+97501	Q only	∅	∅	∅	∅	∅	∅	lesser_arisen_skeleton	towerfrost	79	5017	KOS	∅
+97505	Q only	∅	∅	∅	∅	∅	∅	fragment_of_Bargynn	towerfrost	79	5017	KOS	∅
+97508	Q only	∅	∅	∅	∅	∅	∅	minor_arisen_skeleton	towerfrost	79	5017	KOS	∅
+97510	Q only	∅	∅	∅	∅	∅	∅	arisen_skeleton	towerfrost	79	5017	KOS	∅
+97518	Q only	∅	∅	∅	∅	∅	∅	greater_arisen_skeleton	towerfrost	79	5017	KOS	∅
+97519	Q only	∅	∅	∅	∅	∅	∅	major_arisen_skeleton	towerfrost	79	5017	KOS	∅
+97520	Q only	∅	∅	∅	∅	∅	∅	arch_arisen_skeleton	towerfrost	79	5017	KOS	∅
+97521	Q only	∅	∅	∅	∅	∅	∅	superior_arisen_skeleton	towerfrost	79	5017	KOS	∅
+97549	Q only	∅	∅	∅	∅	∅	∅	a_lesser_dark_elf_corruptor	towerfrost	79	5017	KOS	∅
+104146	Q only	∅	∅	∅	∅	∅	∅	a_shivering_slave	chardok chardok_instanced	0	0	None	∅
+108600	Q only	∅	∅	∅	∅	∅	∅	Phara_Don`t	∅	686	304	Ring of Scale	League of Antonican Bards [284] +125 | Mayong Mistmoore [285] +75 | Ring of Scale [304] -500 | Venril Sathir [318] +25
+108601	Q only	∅	∅	∅	∅	∅	∅	Phara_Don`t	∅	686	304	Ring of Scale	League of Antonican Bards [284] +125 | Mayong Mistmoore [285] +75 | Ring of Scale [304] -500 | Venril Sathir [318] +25
+109001	Q only	∅	∅	∅	∅	∅	∅	a_highborn_commander	veksar	79	5017	KOS	∅
+109002	Q only	∅	∅	∅	∅	∅	∅	a_highborn	veksar	79	5017	KOS	∅
+109004	Q only	∅	∅	∅	∅	∅	∅	a_revenant	veksar	79	5017	KOS	∅
+109007	Q only	∅	∅	∅	∅	∅	∅	a_shopkeeper	veksar	79	5017	KOS	∅
+109009	Q only	∅	∅	∅	∅	∅	∅	a_wraith	veksar	79	5017	KOS	∅
+109012	Q only	∅	∅	∅	∅	∅	∅	a_store_clerk	veksar	79	5017	KOS	∅
+109013	Q only	∅	∅	∅	∅	∅	∅	an_Iksar_golem	veksar	79	5017	KOS	∅
+109017	Q only	∅	∅	∅	∅	∅	∅	a_bloodgill_warrior	veksar	79	5017	KOS	∅
+109019	Q only	∅	∅	∅	∅	∅	∅	a_bloodgill_shaman	veksar	79	5017	KOS	∅
+109020	Q only	∅	∅	∅	∅	∅	∅	an_animated_hand	veksar	79	5017	KOS	∅
+109024	Q only	∅	∅	∅	∅	∅	∅	a_noble	veksar	79	5017	KOS	∅
+109026	Q only	∅	∅	∅	∅	∅	∅	a_rotting_hunter	veksar	79	5017	KOS	∅
+109027	Q only	∅	∅	∅	∅	∅	∅	a_decaying_scaled_wolf	veksar	79	5017	KOS	∅
+109029	Q only	∅	∅	∅	∅	∅	∅	a_duke	veksar	79	5017	KOS	∅
+109030	Q only	∅	∅	∅	∅	∅	∅	an_animist	veksar	79	5017	KOS	∅
+109031	Q only	∅	∅	∅	∅	∅	∅	a_rotting_peasant	veksar	79	5017	KOS	∅
+109033	Q only	∅	∅	∅	∅	∅	∅	a_massive_golem	veksar	79	5017	KOS	∅
+109035	Q only	∅	∅	∅	∅	∅	∅	a_commoner	veksar	79	5017	KOS	∅
+109038	Q only	∅	∅	∅	∅	∅	∅	a_crusader	veksar	79	5017	KOS	∅
+109039	Q only	∅	∅	∅	∅	∅	∅	a_phantom	veksar	79	5017	KOS	∅
+109042	Q only	∅	∅	∅	∅	∅	∅	an_undead_slave	veksar	79	5017	KOS	∅
+109043	Q only	∅	∅	∅	∅	∅	∅	a_decaying_slave	veksar	79	5017	KOS	∅
+109045	Q only	∅	∅	∅	∅	∅	∅	a_master	veksar	79	5017	KOS	∅
+109046	Q only	∅	∅	∅	∅	∅	∅	a_cook	veksar	79	5017	KOS	∅
+109048	Q only	∅	∅	∅	∅	∅	∅	a_duke	veksar	79	5017	KOS	∅
+109053	Q only	∅	∅	∅	∅	∅	∅	a_sentry	veksar	79	5017	KOS	∅
+109057	Q only	∅	∅	∅	∅	∅	∅	a_trooper	veksar	79	5017	KOS	∅
+109058	Q only	∅	∅	∅	∅	∅	∅	a_feral_squire	veksar	79	5017	KOS	∅
+109062	Q only	∅	∅	∅	∅	∅	∅	a_spellbinder	veksar	79	5017	KOS	∅
+109063	Q only	∅	∅	∅	∅	∅	∅	a_commander	veksar	79	5017	KOS	∅
+109064	Q only	∅	∅	∅	∅	∅	∅	a_vessel	veksar	79	5017	KOS	∅
+109067	Q only	∅	∅	∅	∅	∅	∅	a_reaver	veksar	79	5017	KOS	∅
+109068	Q only	∅	∅	∅	∅	∅	∅	a_curate	veksar	79	5017	KOS	∅
+109070	Q only	∅	∅	∅	∅	∅	∅	a_primalist	veksar	79	5017	KOS	∅
+109072	Q only	∅	∅	∅	∅	∅	∅	a_wraith	veksar	79	5017	KOS	∅
+109074	Q only	∅	∅	∅	∅	∅	∅	a_grandmaster	veksar	79	5017	KOS	∅
+109075	Q only	∅	∅	∅	∅	∅	∅	a_highborn_noble	veksar	79	5017	KOS	∅
+109076	Q only	∅	∅	∅	∅	∅	∅	an_insane_noble	veksar	79	5017	KOS	∅
+109077	Q only	∅	∅	∅	∅	∅	∅	a_cursed_slave	veksar	79	5017	KOS	∅
+109079	Q only	∅	∅	∅	∅	∅	∅	an_initiate	veksar	79	5017	KOS	∅
+109080	Q only	∅	∅	∅	∅	∅	∅	a_diviner	veksar	79	5017	KOS	∅
+109082	Q only	∅	∅	∅	∅	∅	∅	a_cursed_hand	veksar	79	5017	KOS	∅
+109083	Q only	∅	∅	∅	∅	∅	∅	a_seer	veksar	79	5017	KOS	∅
+109084	Q only	∅	∅	∅	∅	∅	∅	#Hierophant_Vradik	veksar	79	5017	KOS	∅
+109086	Q only	∅	∅	∅	∅	∅	∅	a_diviner	veksar	79	5017	KOS	∅
+109087	Q only	∅	∅	∅	∅	∅	∅	a_nihilist	veksar	79	5017	KOS	∅
+109088	Q only	∅	∅	∅	∅	∅	∅	#Luminary_Salox	veksar	79	5017	KOS	∅
+109090	Q only	∅	∅	∅	∅	∅	∅	#a_Kylong_crusader	veksar	79	5017	KOS	∅
+109091	Q only	∅	∅	∅	∅	∅	∅	#a_bloodgill_warlord	veksar	79	5017	KOS	∅
+109092	Q only	∅	∅	∅	∅	∅	∅	#a_bloodgill_soothsayer	veksar	79	5017	KOS	∅
+109094	Q only	∅	∅	∅	∅	∅	∅	#a_decaying_slavemaster	veksar	79	5017	KOS	∅
+109096	Q only	∅	∅	∅	∅	∅	∅	#a_rotting_shopkeeper	veksar	79	5017	KOS	∅
+109097	Q only	∅	∅	∅	∅	∅	∅	#a_sad_slave	veksar	79	5017	KOS	∅
+109098	Q only	∅	∅	∅	∅	∅	∅	#a_plagued_slave	veksar	79	5017	KOS	∅
+109099	Q only	∅	∅	∅	∅	∅	∅	#an_Iksar_behemoth	veksar	79	5017	KOS	∅
+109100	Q only	∅	∅	∅	∅	∅	∅	#an_undead_chef	veksar	79	5017	KOS	∅
+109101	Q only	∅	∅	∅	∅	∅	∅	#an_undead_thief	veksar	79	5017	KOS	∅
+109102	Q only	∅	∅	∅	∅	∅	∅	#an_undying_blacksmith	veksar	79	5017	KOS	∅
+109103	Q only	∅	∅	∅	∅	∅	∅	#Brother_Eruk	veksar	79	5017	KOS	∅
+109104	Q only	∅	∅	∅	∅	∅	∅	#Champion_Kamak	veksar	79	5017	KOS	∅
+109105	Q only	∅	∅	∅	∅	∅	∅	#Explorer_Gamus	veksar	79	5017	KOS	∅
+109106	Q only	∅	∅	∅	∅	∅	∅	#Feral_Lord_Gulok	veksar	79	5017	KOS	∅
+109108	Q only	∅	∅	∅	∅	∅	∅	#remains_of_Sythrax	veksar	79	5017	KOS	∅
+109109	Q only	∅	∅	∅	∅	∅	∅	#Hierophant_Ginai	veksar	79	5017	KOS	∅
+109110	Q only	∅	∅	∅	∅	∅	∅	#Lord_Sasil	veksar	79	5017	KOS	∅
+109111	Q only	∅	∅	∅	∅	∅	∅	#Trooper_Muruk	veksar	79	5017	KOS	∅
+109112	Q only	∅	∅	∅	∅	∅	∅	#Warlock_Dirloz	veksar	79	5017	KOS	∅
+109113	Q only	∅	∅	∅	∅	∅	∅	#Warlock_Gurag	veksar	79	5017	KOS	∅
+109114	Q only	∅	∅	∅	∅	∅	∅	#an_Iksar_highborn	veksar	79	5017	KOS	∅
+109116	Q only	∅	∅	∅	∅	∅	∅	#a_Kylong_lich	veksar	79	5017	KOS	∅
+109120	Q only	∅	∅	∅	∅	∅	∅	#a_bound_scout	veksar	79	5017	KOS	∅
+109901	Q only	∅	∅	∅	∅	∅	∅	a_revenant	veksar	79	5017	KOS	∅
+120126	Q only	∅	∅	∅	∅	∅	∅	Melalafen	westwastes	2000	1526	Old Disciples of Kerafyrm	Ring of Scale [304] -500 | Claws of Veeshan [430] -500 | Old Disciples of Kerafyrm [1526] -2000 | Kromzek [448] +500
+125001	Q only	∅	∅	∅	∅	∅	∅	#Ulth_the_Enraged	sirens	79	5017	KOS	∅
+151998	Q only	∅	∅	∅	∅	∅	∅	Priest_of_Duplicity	bazaar	0	0	None	∅
+156557	Q only	∅	∅	∅	∅	∅	∅	a_large_wetfang	∅	79	5017	KOS	∅
+1100000	Q only	∅	∅	∅	∅	∅	∅	Durac	∅	530	5028	Indifferent	∅
+1100001	Q only	∅	∅	∅	∅	∅	∅	Druzzil_Ro	∅	0	0	None	∅
+1100003	Q only	∅	∅	∅	∅	∅	∅	Mayong_Mistmoore	∅	0	0	None	∅
+1100011	Q only	∅	∅	∅	∅	∅	∅	Harley	∅	530	5028	Indifferent	∅
+1200001	Q only	∅	∅	∅	∅	∅	∅	a_decaying_terror	∅	4201	20001	Planar Anomalies of Decay	The Oakwynd Twins [20000] +1 | Planar Anomalies of Decay [20001] -1
+1200002	Q only	∅	∅	∅	∅	∅	∅	a_decaying_templar	∅	4201	20001	Planar Anomalies of Decay	The Oakwynd Twins [20000] +1 | Planar Anomalies of Decay [20001] -1
+1200003	Q only	∅	∅	∅	∅	∅	∅	a_decaying_fighter	∅	4201	20001	Planar Anomalies of Decay	The Oakwynd Twins [20000] +1 | Planar Anomalies of Decay [20001] -1
+1200004	Q only	∅	∅	∅	∅	∅	∅	Rook_of_Decay	∅	4201	20001	Planar Anomalies of Decay	The Oakwynd Twins [20000] +1 | Planar Anomalies of Decay [20001] -1
+1200005	Q only	∅	∅	∅	∅	∅	∅	a_crypt_spreader	∅	4201	20001	Planar Anomalies of Decay	The Oakwynd Twins [20000] +1 | Planar Anomalies of Decay [20001] -1
+1200006	Q only	∅	∅	∅	∅	∅	∅	a_crypt_prelate	∅	4201	20001	Planar Anomalies of Decay	The Oakwynd Twins [20000] +1 | Planar Anomalies of Decay [20001] -1
+1200007	Q only	∅	∅	∅	∅	∅	∅	a_crypt_skulker	∅	4201	20001	Planar Anomalies of Decay	The Oakwynd Twins [20000] +1 | Planar Anomalies of Decay [20001] -1
+1200008	Q only	∅	∅	∅	∅	∅	∅	a_bubonic_shardling	∅	4201	20001	Planar Anomalies of Decay	The Oakwynd Twins [20000] +1 | Planar Anomalies of Decay [20001] -1
+1200009	Q only	∅	∅	∅	∅	∅	∅	a_bubonic_shardcaster	∅	4201	20001	Planar Anomalies of Decay	The Oakwynd Twins [20000] +1 | Planar Anomalies of Decay [20001] -1
+1200010	Q only	∅	∅	∅	∅	∅	∅	Cryptkeeper_of_the_Shard	∅	4201	20001	Planar Anomalies of Decay	The Oakwynd Twins [20000] +1 | Planar Anomalies of Decay [20001] -1
+1200011	Q only	∅	∅	∅	∅	∅	∅	Bubonic_Plaguebearer	∅	4201	20001	Planar Anomalies of Decay	The Oakwynd Twins [20000] +1 | Planar Anomalies of Decay [20001] -1
+1200012	Q only	∅	∅	∅	∅	∅	∅	Avatar_of_Decay	∅	4201	20001	Planar Anomalies of Decay	The Oakwynd Twins [20000] +1 | Planar Anomalies of Decay [20001] -1
+1200013	Q only	∅	∅	∅	∅	∅	∅	To_The_Karanas	∅	4200	20000	The Oakwynd Twins	The Oakwynd Twins [20000] -1000 | Planar Anomalies of Decay [20001] +400
+1200014	Q only	∅	∅	∅	∅	∅	∅	To_Ro	∅	4200	20000	The Oakwynd Twins	The Oakwynd Twins [20000] -1000 | Planar Anomalies of Decay [20001] +400
+1200015	Q only	∅	∅	∅	∅	∅	∅	To_Innothule	∅	4200	20000	The Oakwynd Twins	The Oakwynd Twins [20000] -1000 | Planar Anomalies of Decay [20001] +400
+1200016	Q only	∅	∅	∅	∅	∅	∅	To_The_Faydark	∅	4200	20000	The Oakwynd Twins	The Oakwynd Twins [20000] -1000 | Planar Anomalies of Decay [20001] +400
+1200017	Q only	∅	∅	∅	∅	∅	∅	To_Paineel	∅	4200	20000	The Oakwynd Twins	The Oakwynd Twins [20000] -1000 | Planar Anomalies of Decay [20001] +400
+1200020	Q only	∅	∅	∅	∅	∅	∅	Projection_of_Decay	∅	4201	20001	Planar Anomalies of Decay	The Oakwynd Twins [20000] +1 | Planar Anomalies of Decay [20001] -1
+1200021	Q only	∅	∅	∅	∅	∅	∅	Agent_of_Druzzil	burningwood cauldron dawnshroud echo greatdivide maiden sirens thurgadina wakening westwastes	0	0	None	∅
+1200045	Q only	∅	∅	∅	∅	∅	∅	Agent_of_Solusek	thedeep	0	0	None	∅
+1501001	Q only	∅	∅	∅	∅	∅	∅	a_klaugg_whelp	myriah	4203	20003	Disciples of Klaugg	Triumvirate of Water [20002] +1 | Disciples of Klaugg [20003] -1
+1501002	Q only	∅	∅	∅	∅	∅	∅	a_klaugg_frostthrower	myriah	4203	20003	Disciples of Klaugg	Triumvirate of Water [20002] +1 | Disciples of Klaugg [20003] -1
+1501003	Q only	∅	∅	∅	∅	∅	∅	a_klaugg_trinketmaker	myriah	4203	20003	Disciples of Klaugg	Triumvirate of Water [20002] +1 | Disciples of Klaugg [20003] -1
+1501004	Q only	∅	∅	∅	∅	∅	∅	a_klaugg_frostfeller	myriah	4203	20003	Disciples of Klaugg	Triumvirate of Water [20002] +1 | Disciples of Klaugg [20003] -1
+1501005	Q only	∅	∅	∅	∅	∅	∅	a_klaugg_reveler	myriah	4203	20003	Disciples of Klaugg	Triumvirate of Water [20002] +1 | Disciples of Klaugg [20003] -1
+1501006	Q only	∅	∅	∅	∅	∅	∅	a_klaugg_frostfoiler	myriah	4203	20003	Disciples of Klaugg	Triumvirate of Water [20002] +1 | Disciples of Klaugg [20003] -1
+1501007	Q only	∅	∅	∅	∅	∅	∅	a_klaugg_disciple	myriah	4203	20003	Disciples of Klaugg	Triumvirate of Water [20002] +1 | Disciples of Klaugg [20003] -1
+1501008	Q only	∅	∅	∅	∅	∅	∅	a_klaugg_icechanter	myriah	4203	20003	Disciples of Klaugg	Triumvirate of Water [20002] +1 | Disciples of Klaugg [20003] -1
+1501009	Q only	∅	∅	∅	∅	∅	∅	Verrrriiioouuussssssssssss	∅	79	5017	KOS	∅
+1501010	Q only	∅	∅	∅	∅	∅	∅	Free_Buffs	cshome2	0	0	None	∅
+1501011	Q only	∅	∅	∅	∅	∅	∅	Teleportr	cshome2	0	0	None	∅
+1501012	Q only	∅	∅	∅	∅	∅	∅	King_Mortenson	cshome2	0	0	None	∅
+1501013	Q only	∅	∅	∅	∅	∅	∅	a_shady_smuggler	cshome2 warslikswood	0	0	None	∅
+1501015	Q only	∅	∅	∅	∅	∅	∅	Priest_of_Discord	cabwest	0	0	None	∅
+1501016	Q only	∅	∅	∅	∅	∅	∅	Soulbinder_Shakar	∅	0	0	None	∅
+1501018	Q only	∅	∅	∅	∅	∅	∅	Translocator_Gethia	butcher	0	0	None	∅
+1501019	Q only	∅	∅	∅	∅	∅	∅	Translocator_Deela	timorous	0	0	None	∅
+1501020	Q only	∅	∅	∅	∅	∅	∅	Translocator_Jorbin	timorous	0	0	None	∅
+1501021	Q only	∅	∅	∅	∅	∅	∅	Translocator_Tradil	oasis	0	0	None	∅
+1501022	Q only	∅	∅	∅	∅	∅	∅	Translocator_Seranin	nro	0	0	None	∅
+1501023	Q only	∅	∅	∅	∅	∅	∅	Translocator_Remina	iceclad iceclad2	0	0	None	∅
+6100101	Q only	∅	∅	∅	∅	∅	∅	Shackled_Monstrosity	injustice injustice2 injustice3 injustice4 injustice5 injustice6	79	5017	KOS	∅
+6100102	Q only	∅	∅	∅	∅	∅	∅	a_shackled_champion	injustice injustice2 injustice3 injustice4 injustice5 injustice6	79	5017	KOS	∅
+6100103	Q only	∅	∅	∅	∅	∅	∅	a_shackled_illusionist	injustice injustice2 injustice3 injustice4 injustice5 injustice6	79	5017	KOS	∅
+6100104	Q only	∅	∅	∅	∅	∅	∅	a_shackled_seer	injustice injustice2 injustice3 injustice4 injustice5 injustice6	79	5017	KOS	∅
+6100105	Q only	∅	∅	∅	∅	∅	∅	a_shackled_knave	injustice injustice2 injustice3 injustice4 injustice5 injustice6	79	5017	KOS	∅
+6100106	Q only	∅	∅	∅	∅	∅	∅	a_devoted_patroller	injustice injustice2 injustice3 injustice4 injustice5 injustice6	79	5017	KOS	∅
+6100107	Q only	∅	∅	∅	∅	∅	∅	Skritch_Fangtail	injustice injustice2 injustice3 injustice4 injustice5 injustice6	79	5017	KOS	∅
+6100201	Q only	∅	∅	∅	∅	∅	∅	Wretched_Fiend	injustice injustice2 injustice3 injustice4 injustice5 injustice6	79	5017	KOS	∅
+6100202	Q only	∅	∅	∅	∅	∅	∅	a_wretched_vanguard	injustice injustice2 injustice3 injustice4 injustice5 injustice6	79	5017	KOS	∅
+6100203	Q only	∅	∅	∅	∅	∅	∅	a_wretched_beguiler	injustice injustice2 injustice3 injustice4 injustice5 injustice6	79	5017	KOS	∅
+6100204	Q only	∅	∅	∅	∅	∅	∅	a_wretched_invoker	injustice injustice2 injustice3 injustice4 injustice5 injustice6	79	5017	KOS	∅
+6100205	Q only	∅	∅	∅	∅	∅	∅	a_wretched_blackguard	injustice injustice2 injustice3 injustice4 injustice5 injustice6	79	5017	KOS	∅
+6100206	Q only	∅	∅	∅	∅	∅	∅	a_steadfast_lookout	injustice injustice2 injustice3 injustice4 injustice5 injustice6	79	5017	KOS	∅
+6100207	Q only	∅	∅	∅	∅	∅	∅	Warden_of_Lost_Shakers	injustice injustice2 injustice3 injustice4 injustice5 injustice6	79	5017	KOS	∅
+6100301	Q only	∅	∅	∅	∅	∅	∅	Forsaken_Golem	injustice injustice2 injustice3 injustice4 injustice5 injustice6	79	5017	KOS	∅
+6100302	Q only	∅	∅	∅	∅	∅	∅	a_forsaken_blademaster	injustice injustice2 injustice3 injustice4 injustice5 injustice6	79	5017	KOS	∅
+6100303	Q only	∅	∅	∅	∅	∅	∅	a_forsaken_veilbinder	injustice injustice2 injustice3 injustice4 injustice5 injustice6	79	5017	KOS	∅
+6100304	Q only	∅	∅	∅	∅	∅	∅	a_forsaken_weaver	injustice injustice2 injustice3 injustice4 injustice5 injustice6	79	5017	KOS	∅
+6100305	Q only	∅	∅	∅	∅	∅	∅	a_forsaken_vagabond	injustice injustice2 injustice3 injustice4 injustice5 injustice6	79	5017	KOS	∅
+6100306	Q only	∅	∅	∅	∅	∅	∅	a_fierce_lookout	injustice injustice2 injustice3 injustice4 injustice5 injustice6	79	5017	KOS	∅
+6100307	Q only	∅	∅	∅	∅	∅	∅	Thraxxus_the_Chained	injustice injustice2 injustice3 injustice4 injustice5 injustice6	79	5017	KOS	∅
+6100401	Q only	∅	∅	∅	∅	∅	∅	Doomed_Wraith	injustice injustice2 injustice3 injustice4 injustice5 injustice6	79	5017	KOS	∅
+6100402	Q only	∅	∅	∅	∅	∅	∅	a_doomed_shieldbearer	injustice injustice2 injustice3 injustice4 injustice5 injustice6	79	5017	KOS	∅
+6100403	Q only	∅	∅	∅	∅	∅	∅	a_doomed_charmwright	injustice injustice2 injustice3 injustice4 injustice5 injustice6	79	5017	KOS	∅
+6100404	Q only	∅	∅	∅	∅	∅	∅	a_doomed_arcanist	injustice injustice2 injustice3 injustice4 injustice5 injustice6	79	5017	KOS	∅
+6100405	Q only	∅	∅	∅	∅	∅	∅	a_doomed_nightblade	injustice injustice2 injustice3 injustice4 injustice5 injustice6	79	5017	KOS	∅
+6100406	Q only	∅	∅	∅	∅	∅	∅	a_watchful_protector	injustice injustice2 injustice3 injustice4 injustice5 injustice6	79	5017	KOS	∅
+6100407	Q only	∅	∅	∅	∅	∅	∅	Ashkarn_the_Unbound	injustice injustice2 injustice3 injustice4 injustice5 injustice6	79	5017	KOS	∅
+6100491	Q only	∅	∅	∅	∅	∅	∅	a_doomed_defender	injustice injustice2 injustice3 injustice4 injustice5 injustice6	79	5017	KOS	∅
+6100501	Q only	∅	∅	∅	∅	∅	∅	Shadowbound_Horror	injustice injustice2 injustice3 injustice4 injustice5 injustice6	79	5017	KOS	∅
+6100502	Q only	∅	∅	∅	∅	∅	∅	a_shadowbound_warlord	injustice injustice2 injustice3 injustice4 injustice5 injustice6	79	5017	KOS	∅
+6100503	Q only	∅	∅	∅	∅	∅	∅	a_shadowbound_mindshaper	injustice injustice2 injustice3 injustice4 injustice5 injustice6	79	5017	KOS	∅
+6100504	Q only	∅	∅	∅	∅	∅	∅	a_shadowbound_spellbinder	injustice injustice2 injustice3 injustice4 injustice5 injustice6	79	5017	KOS	∅
+6100505	Q only	∅	∅	∅	∅	∅	∅	a_shadowbound_skulker	injustice injustice2 injustice3 injustice4 injustice5 injustice6	79	5017	KOS	∅
+6100506	Q only	∅	∅	∅	∅	∅	∅	a_vigilant_guardian	injustice injustice2 injustice3 injustice4 injustice5 injustice6	79	5017	KOS	∅
+6100507	Q only	∅	∅	∅	∅	∅	∅	Ssythar_the_Dreadcoil	injustice injustice2 injustice3 injustice4 injustice5 injustice6	79	5017	KOS	∅
+6130101	Q only	∅	∅	∅	∅	∅	∅	Shackled_Monstrosity	injustice30	79	5017	KOS	∅
+6130102	Q only	∅	∅	∅	∅	∅	∅	a_shackled_champion	injustice30	79	5017	KOS	∅
+6130103	Q only	∅	∅	∅	∅	∅	∅	a_shackled_illusionist	injustice30	79	5017	KOS	∅
+6130104	Q only	∅	∅	∅	∅	∅	∅	a_shackled_seer	injustice30	79	5017	KOS	∅
+6130105	Q only	∅	∅	∅	∅	∅	∅	a_shackled_knave	injustice30	79	5017	KOS	∅
+6130106	Q only	∅	∅	∅	∅	∅	∅	a_devoted_patroller	injustice30	79	5017	KOS	∅
+6130107	Q only	∅	∅	∅	∅	∅	∅	Skritch_Fangtail	injustice30	79	5017	KOS	∅
+6130201	Q only	∅	∅	∅	∅	∅	∅	Wretched_Fiend	injustice30	79	5017	KOS	∅
+6130202	Q only	∅	∅	∅	∅	∅	∅	a_wretched_vanguard	injustice30	79	5017	KOS	∅
+6130203	Q only	∅	∅	∅	∅	∅	∅	a_wretched_beguiler	injustice30	79	5017	KOS	∅
+6130204	Q only	∅	∅	∅	∅	∅	∅	a_wretched_invoker	injustice30	79	5017	KOS	∅
+6130205	Q only	∅	∅	∅	∅	∅	∅	a_wretched_blackguard	injustice30	79	5017	KOS	∅
+6130206	Q only	∅	∅	∅	∅	∅	∅	a_steadfast_lookout	injustice30	79	5017	KOS	∅
+6130207	Q only	∅	∅	∅	∅	∅	∅	Warden_of_Lost_Shakers	injustice30	79	5017	KOS	∅
+6130301	Q only	∅	∅	∅	∅	∅	∅	Forsaken_Golem	injustice30	79	5017	KOS	∅
+6130302	Q only	∅	∅	∅	∅	∅	∅	a_forsaken_blademaster	injustice30	79	5017	KOS	∅
+6130303	Q only	∅	∅	∅	∅	∅	∅	a_forsaken_veilbinder	injustice30	79	5017	KOS	∅
+6130304	Q only	∅	∅	∅	∅	∅	∅	a_forsaken_weaver	injustice30	79	5017	KOS	∅
+6130305	Q only	∅	∅	∅	∅	∅	∅	a_forsaken_vagabond	injustice30	79	5017	KOS	∅
+6130306	Q only	∅	∅	∅	∅	∅	∅	a_fierce_lookout	injustice30	79	5017	KOS	∅
+6130307	Q only	∅	∅	∅	∅	∅	∅	Thraxxus_the_Chained	injustice30	79	5017	KOS	∅
+6130401	Q only	∅	∅	∅	∅	∅	∅	Doomed_Wraith	injustice30	79	5017	KOS	∅
+6130402	Q only	∅	∅	∅	∅	∅	∅	a_doomed_shieldbearer	injustice30	79	5017	KOS	∅
+6130403	Q only	∅	∅	∅	∅	∅	∅	a_doomed_charmwright	injustice30	79	5017	KOS	∅
+6130404	Q only	∅	∅	∅	∅	∅	∅	a_doomed_arcanist	injustice30	79	5017	KOS	∅
+6130405	Q only	∅	∅	∅	∅	∅	∅	a_doomed_nightblade	injustice30	79	5017	KOS	∅
+6130406	Q only	∅	∅	∅	∅	∅	∅	a_watchful_protector	injustice30	79	5017	KOS	∅
+6130407	Q only	∅	∅	∅	∅	∅	∅	Ashkarn_the_Unbound	injustice30	79	5017	KOS	∅
+6130491	Q only	∅	∅	∅	∅	∅	∅	a_doomed_defender	injustice30	79	5017	KOS	∅
+6130501	Q only	∅	∅	∅	∅	∅	∅	Shadowbound_Horror	injustice30	79	5017	KOS	∅
+6130502	Q only	∅	∅	∅	∅	∅	∅	a_shadowbound_warlord	injustice30	79	5017	KOS	∅
+6130503	Q only	∅	∅	∅	∅	∅	∅	a_shadowbound_mindshaper	injustice30	79	5017	KOS	∅
+6130504	Q only	∅	∅	∅	∅	∅	∅	a_shadowbound_spellbinder	injustice30	79	5017	KOS	∅
+6130505	Q only	∅	∅	∅	∅	∅	∅	a_shadowbound_skulker	injustice30	79	5017	KOS	∅
+6130506	Q only	∅	∅	∅	∅	∅	∅	a_vigilant_guardian	injustice30	79	5017	KOS	∅
+6130507	Q only	∅	∅	∅	∅	∅	∅	Ssythar_the_Dreadcoil	injustice30	79	5017	KOS	∅
+6130701	Q only	∅	∅	∅	∅	∅	∅	Thisisnottheway's_corpse	∅	0	0	None	∅
+6130702	Q only	∅	∅	∅	∅	∅	∅	a_defeated_raider's corpse	∅	0	0	None	∅
+6130703	Q only	∅	∅	∅	∅	∅	∅	a_defeated_raider	∅	0	0	None	∅
+6130704	Q only	∅	∅	∅	∅	∅	∅	a_raid_cleric	∅	0	0	None	∅
+6130705	Q only	∅	∅	∅	∅	∅	∅	a_raid_bard	∅	0	0	None	∅
+6130706	Q only	∅	∅	∅	∅	∅	∅	a_scornful_enchanter	∅	0	0	None	∅
+6130707	Q only	∅	∅	∅	∅	∅	∅	a_raid_leader	∅	0	0	None	∅
+6130708	Q only	∅	∅	∅	∅	∅	∅	a_punctual_raider	∅	0	0	None	∅
+6130709	Q only	∅	∅	∅	∅	∅	∅	an_excited_raider	∅	0	0	None	∅
+6130710	Q only	∅	∅	∅	∅	∅	∅	an_impatient_raider	∅	0	0	None	∅
+6130711	Q only	∅	∅	∅	∅	∅	∅	an_impatient_raider's_pet	∅	0	0	None	∅
+6130712	Q only	∅	∅	∅	∅	∅	∅	a_druid_raider	∅	0	0	None	∅
+6130713	Q only	∅	∅	∅	∅	∅	∅	a_nosey_novice	∅	0	0	None	∅
+6130714	Q only	∅	∅	∅	∅	∅	∅	a_hesitant_monk	∅	0	0	None	∅
+6130801	Q only	∅	∅	∅	∅	∅	∅	Seeker_of_Unbound_Tokens	injustice30	0	0	None	∅
+6130802	Q only	∅	∅	∅	∅	∅	∅	a_group_ranger	injustice30	0	0	None	∅
+6130803	Q only	∅	∅	∅	∅	∅	∅	an_afk_druid	injustice30	0	0	None	∅
+6130804	Q only	∅	∅	∅	∅	∅	∅	a_port_beggar	injustice30	0	0	None	∅
+6130805	Q only	∅	∅	∅	∅	∅	∅	a_sow_beggar	injustice30	0	0	None	∅
+6130806	Q only	∅	∅	∅	∅	∅	∅	a_lfg_paladin	injustice30	0	0	None	∅
+6130807	Q only	∅	∅	∅	∅	∅	∅	a_capitalistic_cleric	injustice30	0	0	None	∅
+6130808	Q only	∅	∅	∅	∅	∅	∅	a_lazy_monk	injustice30	0	0	None	∅
+6130809	Q only	∅	∅	∅	∅	∅	∅	a_group_necro	injustice30	0	0	None	∅
+6130810	Q only	∅	∅	∅	∅	∅	∅	a_group_rogue	injustice30	0	0	None	∅
+6130811	Q only	∅	∅	∅	∅	∅	∅	a_group_enchanter	injustice30	0	0	None	∅
+6130812	Q only	∅	∅	∅	∅	∅	∅	a_group_warrior	injustice30	0	0	None	∅
+6130813	Q only	∅	∅	∅	∅	∅	∅	a_circling_bard	injustice30	0	0	None	∅
+6130814	Q only	∅	∅	∅	∅	∅	∅	a_medding_wizard	injustice30	0	0	None	∅
+6130815	Q only	∅	∅	∅	∅	∅	∅	Peny	injustice30	0	0	None	∅
+6130816	Q only	∅	∅	∅	∅	∅	∅	Khris	injustice30	0	0	None	∅
+6130817	Q only	∅	∅	∅	∅	∅	∅	Anna	injustice30	0	0	None	∅
+6130818	Q only	∅	∅	∅	∅	∅	∅	Smoke	injustice30	0	0	None	∅
+6130819	Q only	∅	∅	∅	∅	∅	∅	Straha	injustice30	0	0	None	∅
+6130820	Q only	∅	∅	∅	∅	∅	∅	Maguna	injustice30	0	0	None	∅
+6130821	Q only	∅	∅	∅	∅	∅	∅	Fist	injustice30	0	0	None	∅
+6130822	Q only	∅	∅	∅	∅	∅	∅	Waist	injustice30	0	0	None	∅
+6130823	Q only	∅	∅	∅	∅	∅	∅	Down	injustice30	0	0	None	∅
+6130901	Q only	∅	∅	∅	∅	∅	∅	The_Lord_of_Injustice	∅	79	5017	KOS	∅
+6130902	Q only	∅	∅	∅	∅	∅	∅	Harbinger_of_Tyranny	∅	79	5017	KOS	∅
+6130903	Q only	∅	∅	∅	∅	∅	∅	Spectre_of_Retribution	∅	79	5017	KOS	∅
+6130904	Q only	∅	∅	∅	∅	∅	∅	Sentinel_of_Iniquity	∅	79	5017	KOS	∅
+6130999	Q only	∅	∅	∅	∅	∅	∅	Projection_of_Justice	∅	0	0	None	∅
+6140101	Q only	∅	∅	∅	∅	∅	∅	Shackled_Monstrosity	injustice40	79	5017	KOS	∅
+6140102	Q only	∅	∅	∅	∅	∅	∅	a_shackled_champion	injustice40	79	5017	KOS	∅
+6140103	Q only	∅	∅	∅	∅	∅	∅	a_shackled_illusionist	injustice40	79	5017	KOS	∅
+6140104	Q only	∅	∅	∅	∅	∅	∅	a_shackled_seer	injustice40	79	5017	KOS	∅
+6140105	Q only	∅	∅	∅	∅	∅	∅	a_shackled_knave	injustice40	79	5017	KOS	∅
+6140106	Q only	∅	∅	∅	∅	∅	∅	a_devoted_patroller	injustice40	79	5017	KOS	∅
+6140107	Q only	∅	∅	∅	∅	∅	∅	Skritch_Fangtail	injustice40	79	5017	KOS	∅
+6140201	Q only	∅	∅	∅	∅	∅	∅	Wretched_Fiend	injustice40	79	5017	KOS	∅
+6140202	Q only	∅	∅	∅	∅	∅	∅	a_wretched_vanguard	injustice40	79	5017	KOS	∅
+6140203	Q only	∅	∅	∅	∅	∅	∅	a_wretched_beguiler	injustice40	79	5017	KOS	∅
+6140204	Q only	∅	∅	∅	∅	∅	∅	a_wretched_invoker	injustice40	79	5017	KOS	∅
+6140205	Q only	∅	∅	∅	∅	∅	∅	a_wretched_blackguard	injustice40	79	5017	KOS	∅
+6140206	Q only	∅	∅	∅	∅	∅	∅	a_steadfast_lookout	injustice40	79	5017	KOS	∅
+6140207	Q only	∅	∅	∅	∅	∅	∅	Warden_of_Lost_Shakers	injustice40	79	5017	KOS	∅
+6140301	Q only	∅	∅	∅	∅	∅	∅	Forsaken_Golem	injustice40	79	5017	KOS	∅
+6140302	Q only	∅	∅	∅	∅	∅	∅	a_forsaken_blademaster	injustice40	79	5017	KOS	∅
+6140303	Q only	∅	∅	∅	∅	∅	∅	a_forsaken_veilbinder	injustice40	79	5017	KOS	∅
+6140304	Q only	∅	∅	∅	∅	∅	∅	a_forsaken_weaver	injustice40	79	5017	KOS	∅
+6140305	Q only	∅	∅	∅	∅	∅	∅	a_forsaken_vagabond	injustice40	79	5017	KOS	∅
+6140306	Q only	∅	∅	∅	∅	∅	∅	a_fierce_lookout	injustice40	79	5017	KOS	∅
+6140307	Q only	∅	∅	∅	∅	∅	∅	Thraxxus_the_Chained	injustice40	79	5017	KOS	∅
+6140401	Q only	∅	∅	∅	∅	∅	∅	Doomed_Wraith	injustice40	79	5017	KOS	∅
+6140402	Q only	∅	∅	∅	∅	∅	∅	a_doomed_shieldbearer	injustice40	79	5017	KOS	∅
+6140403	Q only	∅	∅	∅	∅	∅	∅	a_doomed_charmwright	injustice40	79	5017	KOS	∅
+6140404	Q only	∅	∅	∅	∅	∅	∅	a_doomed_arcanist	injustice40	79	5017	KOS	∅
+6140405	Q only	∅	∅	∅	∅	∅	∅	a_doomed_nightblade	injustice40	79	5017	KOS	∅
+6140406	Q only	∅	∅	∅	∅	∅	∅	a_watchful_protector	injustice40	79	5017	KOS	∅
+6140407	Q only	∅	∅	∅	∅	∅	∅	Ashkarn_the_Unbound	injustice40	79	5017	KOS	∅
+6140491	Q only	∅	∅	∅	∅	∅	∅	a_doomed_defender	injustice40	79	5017	KOS	∅
+6140501	Q only	∅	∅	∅	∅	∅	∅	Shadowbound_Horror	injustice40	79	5017	KOS	∅
+6140502	Q only	∅	∅	∅	∅	∅	∅	a_shadowbound_warlord	injustice40	79	5017	KOS	∅
+6140503	Q only	∅	∅	∅	∅	∅	∅	a_shadowbound_mindshaper	injustice40	79	5017	KOS	∅
+6140504	Q only	∅	∅	∅	∅	∅	∅	a_shadowbound_spellbinder	injustice40	79	5017	KOS	∅
+6140505	Q only	∅	∅	∅	∅	∅	∅	a_shadowbound_skulker	injustice40	79	5017	KOS	∅
+6140506	Q only	∅	∅	∅	∅	∅	∅	a_vigilant_guardian	injustice40	79	5017	KOS	∅
+6140507	Q only	∅	∅	∅	∅	∅	∅	Ssythar_the_Dreadcoil	injustice40	79	5017	KOS	∅
+6140701	Q only	∅	∅	∅	∅	∅	∅	Thisisnottheway's_corpse	∅	0	0	None	∅
+6140702	Q only	∅	∅	∅	∅	∅	∅	a_defeated_raider's corpse	∅	0	0	None	∅
+6140703	Q only	∅	∅	∅	∅	∅	∅	a_defeated_raider	∅	0	0	None	∅
+6140704	Q only	∅	∅	∅	∅	∅	∅	a_raid_cleric	∅	0	0	None	∅
+6140705	Q only	∅	∅	∅	∅	∅	∅	a_raid_bard	∅	0	0	None	∅
+6140706	Q only	∅	∅	∅	∅	∅	∅	a_scornful_enchanter	∅	0	0	None	∅
+6140707	Q only	∅	∅	∅	∅	∅	∅	a_raid_leader	∅	0	0	None	∅
+6140708	Q only	∅	∅	∅	∅	∅	∅	a_punctual_raider	∅	0	0	None	∅
+6140709	Q only	∅	∅	∅	∅	∅	∅	an_excited_raider	∅	0	0	None	∅
+6140710	Q only	∅	∅	∅	∅	∅	∅	an_impatient_raider	∅	0	0	None	∅
+6140711	Q only	∅	∅	∅	∅	∅	∅	an_impatient_raider's_pet	∅	0	0	None	∅
+6140712	Q only	∅	∅	∅	∅	∅	∅	a_druid_raider	∅	0	0	None	∅
+6140713	Q only	∅	∅	∅	∅	∅	∅	a_nosey_novice	∅	0	0	None	∅
+6140714	Q only	∅	∅	∅	∅	∅	∅	a_hesitant_monk	∅	0	0	None	∅
+6140801	Q only	∅	∅	∅	∅	∅	∅	Seeker_of_Unbound_Tokens	injustice40	0	0	None	∅
+6140802	Q only	∅	∅	∅	∅	∅	∅	a_group_ranger	injustice40	0	0	None	∅
+6140803	Q only	∅	∅	∅	∅	∅	∅	an_afk_druid	injustice40	0	0	None	∅
+6140804	Q only	∅	∅	∅	∅	∅	∅	a_port_beggar	injustice40	0	0	None	∅
+6140805	Q only	∅	∅	∅	∅	∅	∅	a_sow_beggar	injustice40	0	0	None	∅
+6140806	Q only	∅	∅	∅	∅	∅	∅	a_lfg_paladin	injustice40	0	0	None	∅
+6140807	Q only	∅	∅	∅	∅	∅	∅	a_capitalistic_cleric	injustice40	0	0	None	∅
+6140808	Q only	∅	∅	∅	∅	∅	∅	a_lazy_monk	injustice40	0	0	None	∅
+6140809	Q only	∅	∅	∅	∅	∅	∅	a_group_necro	injustice40	0	0	None	∅
+6140810	Q only	∅	∅	∅	∅	∅	∅	a_group_rogue	injustice40	0	0	None	∅
+6140811	Q only	∅	∅	∅	∅	∅	∅	a_group_enchanter	injustice40	0	0	None	∅
+6140812	Q only	∅	∅	∅	∅	∅	∅	a_group_warrior	injustice40	0	0	None	∅
+6140813	Q only	∅	∅	∅	∅	∅	∅	a_circling_bard	injustice40	0	0	None	∅
+6140814	Q only	∅	∅	∅	∅	∅	∅	a_medding_wizard	injustice40	0	0	None	∅
+6140815	Q only	∅	∅	∅	∅	∅	∅	Peny	injustice40	0	0	None	∅
+6140816	Q only	∅	∅	∅	∅	∅	∅	Khris	injustice40	0	0	None	∅
+6140817	Q only	∅	∅	∅	∅	∅	∅	Anna	injustice40	0	0	None	∅
+6140818	Q only	∅	∅	∅	∅	∅	∅	Smoke	injustice40	0	0	None	∅
+6140819	Q only	∅	∅	∅	∅	∅	∅	Straha	injustice40	0	0	None	∅
+6140820	Q only	∅	∅	∅	∅	∅	∅	Maguna	injustice40	0	0	None	∅
+6140821	Q only	∅	∅	∅	∅	∅	∅	Fist	injustice40	0	0	None	∅
+6140822	Q only	∅	∅	∅	∅	∅	∅	Waist	injustice40	0	0	None	∅
+6140823	Q only	∅	∅	∅	∅	∅	∅	Down	injustice40	0	0	None	∅
+6140901	Q only	∅	∅	∅	∅	∅	∅	The_Lord_of_Injustice	∅	79	5017	KOS	∅
+6140902	Q only	∅	∅	∅	∅	∅	∅	Harbinger_of_Tyranny	∅	79	5017	KOS	∅
+6140903	Q only	∅	∅	∅	∅	∅	∅	Spectre_of_Retribution	∅	79	5017	KOS	∅
+6140904	Q only	∅	∅	∅	∅	∅	∅	Sentinel_of_Iniquity	∅	79	5017	KOS	∅
+6140999	Q only	∅	∅	∅	∅	∅	∅	Projection_of_Justice	∅	0	0	None	∅
+6150101	Q only	∅	∅	∅	∅	∅	∅	Shackled_Monstrosity	injustice50	79	5017	KOS	∅
+6150102	Q only	∅	∅	∅	∅	∅	∅	a_shackled_champion	injustice50	79	5017	KOS	∅
+6150103	Q only	∅	∅	∅	∅	∅	∅	a_shackled_illusionist	injustice50	79	5017	KOS	∅
+6150104	Q only	∅	∅	∅	∅	∅	∅	a_shackled_seer	injustice50	79	5017	KOS	∅
+6150105	Q only	∅	∅	∅	∅	∅	∅	a_shackled_knave	injustice50	79	5017	KOS	∅
+6150106	Q only	∅	∅	∅	∅	∅	∅	a_devoted_patroller	injustice50	79	5017	KOS	∅
+6150107	Q only	∅	∅	∅	∅	∅	∅	Skritch_Fangtail	injustice50	79	5017	KOS	∅
+6150201	Q only	∅	∅	∅	∅	∅	∅	Wretched_Fiend	injustice50	79	5017	KOS	∅
+6150202	Q only	∅	∅	∅	∅	∅	∅	a_wretched_vanguard	injustice50	79	5017	KOS	∅
+6150203	Q only	∅	∅	∅	∅	∅	∅	a_wretched_beguiler	injustice50	79	5017	KOS	∅
+6150204	Q only	∅	∅	∅	∅	∅	∅	a_wretched_invoker	injustice50	79	5017	KOS	∅
+6150205	Q only	∅	∅	∅	∅	∅	∅	a_wretched_blackguard	injustice50	79	5017	KOS	∅
+6150206	Q only	∅	∅	∅	∅	∅	∅	a_steadfast_lookout	injustice50	79	5017	KOS	∅
+6150207	Q only	∅	∅	∅	∅	∅	∅	Warden_of_Lost_Shakers	injustice50	79	5017	KOS	∅
+6150301	Q only	∅	∅	∅	∅	∅	∅	Forsaken_Golem	injustice50	79	5017	KOS	∅
+6150302	Q only	∅	∅	∅	∅	∅	∅	a_forsaken_blademaster	injustice50	79	5017	KOS	∅
+6150303	Q only	∅	∅	∅	∅	∅	∅	a_forsaken_veilbinder	injustice50	79	5017	KOS	∅
+6150304	Q only	∅	∅	∅	∅	∅	∅	a_forsaken_weaver	injustice50	79	5017	KOS	∅
+6150305	Q only	∅	∅	∅	∅	∅	∅	a_forsaken_vagabond	injustice50	79	5017	KOS	∅
+6150306	Q only	∅	∅	∅	∅	∅	∅	a_fierce_lookout	injustice50	79	5017	KOS	∅
+6150307	Q only	∅	∅	∅	∅	∅	∅	Thraxxus_the_Chained	injustice50	79	5017	KOS	∅
+6150401	Q only	∅	∅	∅	∅	∅	∅	Doomed_Wraith	injustice50	79	5017	KOS	∅
+6150402	Q only	∅	∅	∅	∅	∅	∅	a_doomed_shieldbearer	injustice50	79	5017	KOS	∅
+6150403	Q only	∅	∅	∅	∅	∅	∅	a_doomed_charmwright	injustice50	79	5017	KOS	∅
+6150404	Q only	∅	∅	∅	∅	∅	∅	a_doomed_arcanist	injustice50	79	5017	KOS	∅
+6150405	Q only	∅	∅	∅	∅	∅	∅	a_doomed_nightblade	injustice50	79	5017	KOS	∅
+6150406	Q only	∅	∅	∅	∅	∅	∅	a_watchful_protector	injustice50	79	5017	KOS	∅
+6150407	Q only	∅	∅	∅	∅	∅	∅	Ashkarn_the_Unbound	injustice50	79	5017	KOS	∅
+6150491	Q only	∅	∅	∅	∅	∅	∅	a_doomed_defender	injustice50	79	5017	KOS	∅
+6150501	Q only	∅	∅	∅	∅	∅	∅	Shadowbound_Horror	injustice50	79	5017	KOS	∅
+6150502	Q only	∅	∅	∅	∅	∅	∅	a_shadowbound_warlord	injustice50	79	5017	KOS	∅
+6150503	Q only	∅	∅	∅	∅	∅	∅	a_shadowbound_mindshaper	injustice50	79	5017	KOS	∅
+6150504	Q only	∅	∅	∅	∅	∅	∅	a_shadowbound_spellbinder	injustice50	79	5017	KOS	∅
+6150505	Q only	∅	∅	∅	∅	∅	∅	a_shadowbound_skulker	injustice50	79	5017	KOS	∅
+6150506	Q only	∅	∅	∅	∅	∅	∅	a_vigilant_guardian	injustice50	79	5017	KOS	∅
+6150507	Q only	∅	∅	∅	∅	∅	∅	Ssythar_the_Dreadcoil	injustice50	79	5017	KOS	∅
+6150701	Q only	∅	∅	∅	∅	∅	∅	Thisisnottheway's_corpse	∅	0	0	None	∅
+6150702	Q only	∅	∅	∅	∅	∅	∅	a_defeated_raider's corpse	∅	0	0	None	∅
+6150703	Q only	∅	∅	∅	∅	∅	∅	a_defeated_raider	∅	0	0	None	∅
+6150704	Q only	∅	∅	∅	∅	∅	∅	a_raid_cleric	∅	0	0	None	∅
+6150705	Q only	∅	∅	∅	∅	∅	∅	a_raid_bard	∅	0	0	None	∅
+6150706	Q only	∅	∅	∅	∅	∅	∅	a_scornful_enchanter	∅	0	0	None	∅
+6150707	Q only	∅	∅	∅	∅	∅	∅	a_raid_leader	∅	0	0	None	∅
+6150708	Q only	∅	∅	∅	∅	∅	∅	a_punctual_raider	∅	0	0	None	∅
+6150709	Q only	∅	∅	∅	∅	∅	∅	an_excited_raider	∅	0	0	None	∅
+6150710	Q only	∅	∅	∅	∅	∅	∅	an_impatient_raider	∅	0	0	None	∅
+6150711	Q only	∅	∅	∅	∅	∅	∅	an_impatient_raider's_pet	∅	0	0	None	∅
+6150712	Q only	∅	∅	∅	∅	∅	∅	a_druid_raider	∅	0	0	None	∅
+6150713	Q only	∅	∅	∅	∅	∅	∅	a_nosey_novice	∅	0	0	None	∅
+6150714	Q only	∅	∅	∅	∅	∅	∅	a_hesitant_monk	∅	0	0	None	∅
+6150801	Q only	∅	∅	∅	∅	∅	∅	Seeker_of_Unbound_Tokens	injustice50	0	0	None	∅
+6150802	Q only	∅	∅	∅	∅	∅	∅	a_group_ranger	injustice50	0	0	None	∅
+6150803	Q only	∅	∅	∅	∅	∅	∅	an_afk_druid	injustice50	0	0	None	∅
+6150804	Q only	∅	∅	∅	∅	∅	∅	a_port_beggar	injustice50	0	0	None	∅
+6150805	Q only	∅	∅	∅	∅	∅	∅	a_sow_beggar	injustice50	0	0	None	∅
+6150806	Q only	∅	∅	∅	∅	∅	∅	a_lfg_paladin	injustice50	0	0	None	∅
+6150807	Q only	∅	∅	∅	∅	∅	∅	a_capitalistic_cleric	injustice50	0	0	None	∅
+6150808	Q only	∅	∅	∅	∅	∅	∅	a_lazy_monk	injustice50	0	0	None	∅
+6150809	Q only	∅	∅	∅	∅	∅	∅	a_group_necro	injustice50	0	0	None	∅
+6150810	Q only	∅	∅	∅	∅	∅	∅	a_group_rogue	injustice50	0	0	None	∅
+6150811	Q only	∅	∅	∅	∅	∅	∅	a_group_enchanter	injustice50	0	0	None	∅
+6150812	Q only	∅	∅	∅	∅	∅	∅	a_group_warrior	injustice50	0	0	None	∅
+6150813	Q only	∅	∅	∅	∅	∅	∅	a_circling_bard	injustice50	0	0	None	∅
+6150814	Q only	∅	∅	∅	∅	∅	∅	a_medding_wizard	injustice50	0	0	None	∅
+6150815	Q only	∅	∅	∅	∅	∅	∅	Peny	injustice50	0	0	None	∅
+6150816	Q only	∅	∅	∅	∅	∅	∅	Khris	injustice50	0	0	None	∅
+6150817	Q only	∅	∅	∅	∅	∅	∅	Anna	injustice50	0	0	None	∅
+6150818	Q only	∅	∅	∅	∅	∅	∅	Smoke	injustice50	0	0	None	∅
+6150819	Q only	∅	∅	∅	∅	∅	∅	Straha	injustice50	0	0	None	∅
+6150820	Q only	∅	∅	∅	∅	∅	∅	Maguna	injustice50	0	0	None	∅
+6150821	Q only	∅	∅	∅	∅	∅	∅	Fist	injustice50	0	0	None	∅
+6150822	Q only	∅	∅	∅	∅	∅	∅	Waist	injustice50	0	0	None	∅
+6150823	Q only	∅	∅	∅	∅	∅	∅	Down	injustice50	0	0	None	∅
+6150901	Q only	∅	∅	∅	∅	∅	∅	The_Lord_of_Injustice	∅	79	5017	KOS	∅
+6150902	Q only	∅	∅	∅	∅	∅	∅	Harbinger_of_Tyranny	∅	79	5017	KOS	∅
+6150903	Q only	∅	∅	∅	∅	∅	∅	Spectre_of_Retribution	∅	79	5017	KOS	∅
+6150904	Q only	∅	∅	∅	∅	∅	∅	Sentinel_of_Iniquity	∅	79	5017	KOS	∅
+6150999	Q only	∅	∅	∅	∅	∅	∅	Projection_of_Justice	∅	0	0	None	∅
+6151000	Q only	∅	∅	∅	∅	∅	∅	Belner_Snuckery	cabeast	795	440	Cabilis Residents	Cabilis Residents [440] -100 | Legion of Cabilis [441] -25
+7151001	Q only	∅	∅	∅	∅	∅	∅	Agent_of_Druzzil	nexus	0	0	None	∅
+7151002	Q only	∅	∅	∅	∅	∅	∅	Plane of Valor	potranquility	0	0	None	∅
+7151003	Q only	∅	∅	∅	∅	∅	∅	Plane of Torment	potranquility	0	0	None	∅
+7151004	Q only	∅	∅	∅	∅	∅	∅	Crypt of Decay	potranquility	0	0	None	∅
+7151005	Q only	∅	∅	∅	∅	∅	∅	Plane of Water	potranquility	0	0	None	∅
+7151006	Q only	∅	∅	∅	∅	∅	∅	Plane of Fire	potranquility	0	0	None	∅
+7151007	Q only	∅	∅	∅	∅	∅	∅	Plane of Air	potranquility	0	0	None	∅
+7151008	Q only	∅	∅	∅	∅	∅	∅	Plane of Earth	potranquility	0	0	None	∅
+7151009	Q only	∅	∅	∅	∅	∅	∅	EarthB	poeartha	0	0	None	∅
+7151010	Q only	∅	∅	∅	∅	∅	∅	Plane of Justice	potranquility	0	0	None	∅
+7151011	Q only	∅	∅	∅	∅	∅	∅	Plane of Disease	potranquility	0	0	None	∅
+7151012	Q only	∅	∅	∅	∅	∅	∅	Plane of Nightmare	potranquility	0	0	None	∅
+7151013	Q only	∅	∅	∅	∅	∅	∅	Lair_of_Terris_Thule	ponightmare	0	0	None	∅
+7151014	Q only	∅	∅	∅	∅	∅	∅	Plane of Innovation	potranquility	0	0	None	∅
+7151200	Q only	∅	∅	∅	∅	∅	∅	Timekeeper_of_Druzzil_Ro	potranquility	0	0	None	∅
+7151201	Q only	∅	∅	∅	∅	∅	∅	Soluseks Tower	potranquility	0	0	None	∅
+7151202	Q only	∅	∅	∅	∅	∅	∅	Temple of Marr	potranquility	0	0	None	∅
+7151203	Q only	∅	∅	∅	∅	∅	∅	Halls of Honor	potranquility	0	0	None	∅
+7151204	Q only	∅	∅	∅	∅	∅	∅	Plane of Storms	potranquility	0	0	None	∅
+7151205	Q only	∅	∅	∅	∅	∅	∅	Bastion of Thunder	potranquility	0	0	None	∅
+7151206	Q only	∅	∅	∅	∅	∅	∅	Plane of Tactics	potranquility	0	0	None	∅
+7151207	Q only	∅	∅	∅	∅	∅	∅	Plane of Time	potranquility	0	0	None	∅
+7151301	Q only	∅	∅	∅	∅	∅	∅	Gork,_Theoretical_Physicist	poknowledge	1424	1636	Inhabitants of Tanaan	∅
+7151302	Q only	∅	∅	∅	∅	∅	∅	Mork,_Applied_Physicist	poknowledge	1424	1636	Inhabitants of Tanaan	∅
