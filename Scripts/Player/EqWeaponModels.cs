@@ -197,6 +197,7 @@ public static class EqWeaponModels
                 BoneIdx = idx,
             };
             skeleton.AddChild(attachment);
+            if (boneName == OffHandBone) item.Scale *= OffHandShrink(skeleton, idx);
 
             // A shield is modeled in place on the forearm, and a drum in place against the palm. The extractor mirrored it like every model without bones, so it
             // has to be turned around to stand upright with its painted side out.
@@ -213,6 +214,25 @@ public static class EqWeaponModels
             return attachment;
         }
         return null;
+    }
+
+    /// <summary>
+    /// A dwarf man's off hand draws things twice as big as his main hand in EverQuest. Here both hands match.
+    /// The smaller difference between a troll's hands stays.
+    /// </summary>
+    private static float OffHandShrink(Skeleton3D skeleton, int offHand)
+    {
+        int mainHand = skeleton.FindBone(MainHandBone);
+        if (mainHand < 0) return 1f;
+        // GetBoneGlobalRest on a skeleton that is not in the scene yet leaves it stuck in its rest pose.
+        float Size(int bone)
+        {
+            float size = 1f;
+            for (; bone >= 0; bone = skeleton.GetBoneParent(bone)) size *= skeleton.GetBoneRest(bone).Basis.Scale.X;
+            return size;
+        }
+        float ratio = Size(offHand) / Size(mainHand);
+        return ratio > 1.5f ? 1f / ratio : 1f;
     }
 
     public static Aabb MeasureBounds(Node root)

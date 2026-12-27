@@ -206,6 +206,7 @@ public abstract partial class CampCheckApp : Node3D
                 return;
             }
             if (OS.GetEnvironment("CAMP_CHECK_WORKSHOP_ONLY") == "1") { Leave(WorkshopChecks.Run(this)); return; }
+            if (OS.GetEnvironment("CAMP_CHECK_GATHERING_ONLY") == "1") { Leave(GatheringChecks.Run()); return; }
             string factions = OS.GetEnvironment("CAMP_CHECK_FACTION_ONLY");
             if (factions != "")
             {

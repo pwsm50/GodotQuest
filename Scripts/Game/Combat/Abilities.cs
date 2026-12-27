@@ -168,6 +168,7 @@ public static class AbilityDatabase
         BuildTravel();
         BuildLifeAndDeath();
         BuildClassSpells();
+        Tradeskills.Gathering.Register();
         foreach (AbilityDef ability in _all) _byId[ability.Id] = ability;
     }
 
@@ -214,7 +215,7 @@ public static class AbilityDatabase
     /// <summary>The character's own class, or every class while debug mode allows all abilities. The own class comes first.</summary>
     internal static IReadOnlyList<AbilityDef> For(CharacterState character)
     {
-        var own = ForClass(character.Class);
+        var own = ForClass(character.Class).Concat(Tradeskills.Gathering.Available(character)).ToList();
         return character.AllAbilities ? own.Concat(_all.Except(own)).ToList() : own;
     }
 
@@ -636,6 +637,7 @@ public static class ProgressionHelper
             if (character.HasLearned(ability.Id)) continue;
             if (character.LearnAbility(ability.Id, "auto")) learned.Add(ability.Id);
         }
+        Tradeskills.Gathering.Learn(character, learned);
         // Nobody sells tracking, so Bards learn it with the level too.
         foreach (AbilityDef ability in AbilityDatabase.All)
             if (ability.IsTracking && ability.Level <= character.Level && ability.ClassName == AbilityDatabase.NormalizeClass(character.Class.ToString())

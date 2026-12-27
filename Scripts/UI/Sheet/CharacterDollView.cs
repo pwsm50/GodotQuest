@@ -39,6 +39,7 @@ public partial class CharacterDollView : SubViewportContainer
     private Node3D? _weaponNode;
     private Aabb _raceBounds;
     private float _raceScale = 1f;
+    private float _reach;
     private string _loadedKey = "";
     private float _heightMeters = 1.8f;
     private CharacterState? _character;
@@ -181,6 +182,7 @@ public partial class CharacterDollView : SubViewportContainer
         _raceHolder = null;
         _weaponNode = null;
         _raceScale = 1f;
+        _reach = 0f;
         _raceBounds = new Aabb();
         TintedSurfaceCount = 0;
         LoadedSource = "mannequin";
@@ -235,6 +237,7 @@ public partial class CharacterDollView : SubViewportContainer
                 Animation? anim = player.GetAnimation(clip);
                 if (anim != null) anim.LoopMode = Animation.LoopModeEnum.Linear;
                 player.Play(clip);
+                if (anim != null) _reach = HandReach(scene, anim) * scale;
             }
             return true;
         }
@@ -243,6 +246,37 @@ public partial class CharacterDollView : SubViewportContainer
             GD.PushWarning("EverQuest character sheet: race model preview unavailable, using mannequin. " + ex.Message);
             return false;
         }
+    }
+
+    /// <summary>How far the farther hand is from the middle of the body in the first frame of a clip, in model units.</summary>
+    private static float HandReach(Node scene, Animation clip)
+    {
+        float reach = 0f;
+        foreach (Skeleton3D rig in FindAll<Skeleton3D>(scene))
+        {
+            var pose = new Transform3D[rig.GetBoneCount()];
+            for (int i = 0; i < pose.Length; i++) pose[i] = rig.GetBoneRest(i);
+            for (int t = 0; t < clip.GetTrackCount(); t++)
+            {
+                NodePath path = clip.TrackGetPath(t);
+                if (path.GetSubNameCount() != 1 || clip.TrackGetKeyCount(t) == 0 || rig.FindBone(path.GetSubName(0)) is not (>= 0 and var bone)) continue;
+                if (clip.TrackGetType(t) == Animation.TrackType.Rotation3D)
+                    pose[bone].Basis = new Basis(clip.RotationTrackInterpolate(t, 0)).Scaled(Vector3.One * pose[bone].Basis.Scale.X);
+                else if (clip.TrackGetType(t) == Animation.TrackType.Position3D)
+                    pose[bone].Origin = clip.PositionTrackInterpolate(t, 0);
+            }
+            foreach (string hand in new[] { EqWeaponModels.MainHandBone, EqWeaponModels.OffHandBone, EqWeaponModels.ShieldBone })
+            {
+                int bone = rig.FindBone(hand);
+                if (bone < 0) continue;
+                Transform3D at = Transform3D.Identity;
+                for (; bone >= 0; bone = rig.GetBoneParent(bone)) at = pose[bone] * at;
+                for (Node? node = rig; node != null; node = node == scene ? null : node.GetParent())
+                    if (node is Node3D part) at = part.Transform * at;
+                reach = MathF.Max(reach, MathF.Abs(at.Origin.Z));
+            }
+        }
+        return reach;
     }
 
     private static string? PickIdleClip(AnimationPlayer player)
@@ -604,7 +638,9 @@ public partial class CharacterDollView : SubViewportContainer
     private void FrameCamera(float height)
     {
         Vector3 target = new(0f, height * Mathf.Clamp(1.05f-.55f/_zoom,.5f,.916f), 0f);
-        Vector3 pos = new(0f, target.Y, height * 2.18f/_zoom);
+        // A dwarf's hands reach past the sides of the window, and his shield with them. The camera steps back until they fit.
+        float wide = _portraitMode ? 1f : MathF.Max(1f, (_reach + height * .1f) / (height * .355f));
+        Vector3 pos = new(0f, target.Y, height * 2.18f * wide / _zoom);
         _camera.LookAtFromPosition(pos, target, Vector3.Up);
     }
 
