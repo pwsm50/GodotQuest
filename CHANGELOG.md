@@ -5,6 +5,28 @@
 - The painted rainbows in the Plane of Air are now soft bands of light with depth. They follow the arc and colours of the original picture, can be seen from every side and from inside, and shimmer and sparkle a little.
 - The two small rainbows that teleport no longer show a grey rectangle around them in fog. They work as before.
 
+## Unreleased — Swimmers stay in the water
+
+- Creatures that live in water no longer walk through the air above it, as the goblins of Dagnor's Cauldron did. They swim under the surface with the swimming animation.
+- Goblins and others that can walk come ashore after you and swim home afterwards. Fish never leave the water.
+- Creatures no longer swim back and forth along a bank instead of climbing out.
+
+## Unreleased — Real glass in Torment
+
+- The windows of Torment, the Plane of Pain, are dark glass that you can see through from both sides, with a soft sheen that moves as you do. They were a painted picture before. They are still solid.
+
+## Unreleased — Swimming where you are headed
+
+- A swimmer's body points the way it moves: head down when diving, up when rising, and level along the surface.
+- Stopping in water, lava or slime now plays the animation for treading water. At the surface only the head stays out.
+- Swimming, treading, wading and standing blend into each other. The same goes for other players, test players and the character select screen.
+
+## Unreleased — Shadowmen
+
+- Shadowmen are faint, ghostly outlines, by day and by night. Before, nothing of them showed but the name.
+- Their weapons, books and balls are plain to see. A weapon they hold is one you can loot. See [shadowmen](docs/reference/shadowmen.md).
+- Game and server must both be updated.
+
 ## Unreleased — Puddles and red rain
 
 - Rain leaves puddles on flat ground, with rings where drops hit. On slopes the water runs downhill, faster where it is steep. It all dries within some 8 minutes after the rain. Ground under a roof stays dry.

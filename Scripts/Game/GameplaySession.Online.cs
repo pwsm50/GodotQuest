@@ -83,7 +83,8 @@ public partial class GameplaySession
     {
         var player = _world.Player!;
         var at = player.GlobalPosition;
-        var state = player.IsDead ? AvatarAnimState.Death : player.IsSitting ? AvatarAnimState.Sit : player.InOneShot ? AvatarAnimState.Idle : player.CurrentState;
+        var state = player.IsDead ? AvatarAnimState.Death : player.IsSitting ? AvatarAnimState.Sit : player.CurrentState == AvatarAnimState.SwimIdle || player.InOneShot && player.IsSwimming ? AvatarAnimState.Swim // Others see from the movement which of the two it is.
+            : player.InOneShot ? AvatarAnimState.Idle : player.CurrentState;
         return new PlayerMove(Clock, at.X, at.Y, at.Z, player.FacingYaw, (byte)state, (byte)Math.Clamp(100 * Character.Hp / Math.Max(1, Character.MaxHp), Character.IsAlive ? 1 : 0, 100));
     }
 
@@ -127,7 +128,7 @@ public partial class GameplaySession
                 Id = PeerPrefix + id, Name = look.Name, Kind = NpcKind.Npc, ModelCode = race.ModelCode((GenderId)look.Gender),
                 HeightFeet = ClassicHeights.GetHeightFeet((RaceId)look.Race), Level = look.Level, MaxHp = 100, Outfit = look.Outfit,
             },
-            CurrentHp = move.Health,
+            CurrentHp = move.Health, IsPlayer = true,
         };
         if (old != null)
         {

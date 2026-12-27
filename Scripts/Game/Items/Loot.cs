@@ -18,6 +18,8 @@ public sealed class Remains
     public float Yaw {get;set;}
     public int Copper {get;set;}
     public List<InventoryItem> Drops {get;set;}=[];
+    /// <summary>The models in its main and off hand, when they show. Missing in older saves.</summary>
+    public string[]? Held {get;set;}
     /// <summary>The id of the creature that it was, while the game runs.</summary>
     [System.Text.Json.Serialization.JsonIgnore] internal string Source="";
 }
@@ -124,13 +126,13 @@ internal sealed class LootLedger(CharacterState character, CombatEngine combat, 
     }
 
     /// <summary>What a kill yields. Checks replace it to get a known result.</summary>
-    internal Func<SpawnedNpc,LootRoll> Roll {get;set;}=npc=>LootTables.Roll(npc.Def.HomeZone ?? zone,npc.Def,Random.Shared);
+    internal Func<SpawnedNpc,LootRoll> Roll {get;set;}=npc=>LootTables.Roll(npc.Def.HomeZone ?? zone,npc.Def,new Random(npc.LootSeed));
 
     internal void Kill(SpawnedNpc npc)
     {
         var (copper,drops)=Roll(npc);
         var corpse=new Remains {Name=npc.Name, Model=npc.Def.ModelCode, Height=npc.Def.HeightFeet,
-            X=npc.WorldX,Y=npc.WorldY,Z=npc.WorldZ,Yaw=npc.Yaw,Copper=copper,Drops=drops,Source=npc.Id};
+            X=npc.WorldX,Y=npc.WorldY,Z=npc.WorldZ,Yaw=npc.Yaw,Copper=copper,Drops=drops,Source=npc.Id,Held=LootTables.InHands(zone,npc)};
         Pending.Add(corpse);
         Created?.Invoke(corpse,false);
         if(copper==0 && drops.Count==0) { Finish(corpse); Changed?.Invoke(); return; }

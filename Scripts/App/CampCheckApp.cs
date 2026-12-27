@@ -175,6 +175,11 @@ public abstract partial class CampCheckApp : Node3D
                 Leave(LiquidChecks.RunAll(places, EqAssetsIndex.ResolveAssetsRoot(opts.Assets)) ? 0 : 1);
                 return;
             }
+            if (OS.GetEnvironment("CAMP_CHECK_HEIGHTS") is { Length: > 0 } heights)
+            {
+                Leave(await HeightChecks.RunAll(this, opts, opts.Cache, EqAssetsIndex.ResolveAssetsRoot(opts.Assets), heights) ? 0 : 1);
+                return;
+            }
             string zoneLines = OS.GetEnvironment("CAMP_CHECK_ZONELINES_ONLY");
             if (zoneLines != "")
             {
@@ -618,9 +623,20 @@ public abstract partial class CampCheckApp : Node3D
                 catch (Exception e) { GD.Print("MAP failed "+e); Leave(1); }
                 return;
             }
+            if (feel == "shadow")
+            {
+                CharacterSave.TestFolder ??= Path.Combine(Path.GetTempPath(), "camp-check-shadow", Guid.NewGuid().ToString("N"));
+                await StartWorldAsync(opts,false,CreateDefaultDraft(),opts.Zone ?? "commons",null,"Shadowed men");
+                if (_session?.Gameplay is not {} shadowGame) { Leave(1); return; }
+                await ToSignal(GetTree().CreateTimer(.4),SceneTreeTimer.SignalName.Timeout);
+                try { Leave(await ShadowmanChecks.Run(shadowGame,_session,DisplayServer.GetName()=="headless" ? null : CaptureAsync) ? 0 : 1); }
+                catch (Exception e) { GD.Print("SHADOW failed "+e); Leave(1); }
+                return;
+            }
             if (feel != "")
             {
-                await StartWorldAsync(opts,false,CreateDefaultDraft(),feel is "floors" ? opts.Zone ?? "freportn" : feel is "fire" or "smoke" or "rainbow" or "click" or "lava" or "slime" or "liquid" ? opts.Zone ?? "gfaydark" : feel is "swim" or "dive" or "water" ? "butcher" : "gfaydark",null,"Combat checks");
+                if (feel=="glass") CharacterSave.TestFolder ??= Path.Combine(Path.GetTempPath(), "camp-check-glass", Guid.NewGuid().ToString("N"));
+                await StartWorldAsync(opts,false,CreateDefaultDraft(),feel is "floors" ? opts.Zone ?? "freportn" : feel is "fire" or "smoke" or "rainbow" or "click" or "lava" or "slime" or "liquid" or "swimmers" ? opts.Zone ?? "gfaydark" : feel is "glass" ? "potorment" : feel is "swim" or "dive" or "water" or "swimpose" ? "butcher" : "gfaydark",null,"Combat checks");
                 if (_session?.Gameplay is not {} feelGame) { Leave(1); return; }
                 await ToSignal(GetTree().CreateTimer(.4),SceneTreeTimer.SignalName.Timeout);
                 if (feel=="dive") { Leave(await CheckDivingAsync() ? 0 : 1); return; }
@@ -644,6 +660,12 @@ public abstract partial class CampCheckApp : Node3D
                     catch (Exception e) { GD.Print("RAINBOW failed "+e); Leave(1); }
                     return;
                 }
+                if (feel=="glass")
+                {
+                    try { Leave(await GlassChecks.Run(feelGame,_session,CaptureAsync) ? 0 : 1); }
+                    catch (Exception e) { GD.Print("GLASS failed "+e); Leave(1); }
+                    return;
+                }
                 if (feel=="smoke")
                 {
                     try { Leave(await SmokeChecks.Run(feelGame,_session,CaptureAsync) ? 0 : 1); }
@@ -654,6 +676,12 @@ public abstract partial class CampCheckApp : Node3D
                 {
                     try { Leave(await LiquidChecks.Run(feelGame,_session,CaptureAsync) ? 0 : 1); }
                     catch (Exception e) { GD.Print("LIQUID failed "+e); Leave(1); }
+                    return;
+                }
+                if (feel=="swimmers")
+                {
+                    try { Leave(await SwimmerChecks.Run(feelGame,_session,DisplayServer.GetName()=="headless" ? null : CaptureAsync) ? 0 : 1); }
+                    catch (Exception e) { GD.Print("SWIMMER failed "+e); Leave(1); }
                     return;
                 }
                 if (feel=="slime")
@@ -678,6 +706,13 @@ public abstract partial class CampCheckApp : Node3D
                 {
                     try { Leave(await FallChecks.Run(this,_session,DisplayServer.GetName()=="headless" ? null : CaptureAsync) ? 0 : 1); }
                     catch (Exception e) { GD.Print("FALL failed "+e); Leave(1); }
+                    return;
+                }
+                if (feel is "swimpose" or "swimraces")
+                {
+                    Func<string,double,Task>? capture = DisplayServer.GetName()=="headless" ? null : CaptureAsync;
+                    try { Leave(await (feel=="swimpose" ? SwimChecks.Pose(feelGame,_session,capture) : SwimChecks.Models(this,_session,capture)) ? 0 : 1); }
+                    catch (Exception e) { GD.Print("SWIM failed "+e); Leave(1); }
                     return;
                 }
                 if (feel=="fx") { await CaptureEffectsAsync(feelGame); Leave(0); return; }

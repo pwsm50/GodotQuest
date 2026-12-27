@@ -152,7 +152,12 @@ internal sealed partial class GameServer : Node
     private static string Describe(Guest g) => g.Look?.Name ?? g.Account?.Name ?? g.Address;
 
     private void Send(Guest to, Msg kind, Action<BinaryWriter>? body = null) => Send(to, Wire.Pack(kind, body));
-    private static void Send(Guest to, byte[] data) => to.Peer.Send(Wire.Steady, data, (int)ENetPacketPeer.FlagReliable);
+    /// <summary>Two can leave in the same moment. The second is then already gone when the others are told about the first.</summary>
+    private static void Send(Guest to, byte[] data, bool steady = true)
+    {
+        if (to.Peer.GetState() != ENetPacketPeer.PeerState.Connected) return;
+        to.Peer.Send(steady ? Wire.Steady : Wire.Quick, data, steady ? (int)ENetPacketPeer.FlagReliable : 0);
+    }
 
     private IEnumerable<Guest> Near(Guest who) => _guests.Values.Where(g => g != who && g.Playing && g.Zone == who.Zone);
 
@@ -354,7 +359,7 @@ internal sealed partial class GameServer : Node
                     w.Write((byte)others.Count);
                     foreach (var g in others) { w.Write(g.Id); g.Move!.Value.Write(w); }
                 });
-                to.Peer.Send(Wire.Quick, data, 0);
+                Send(to, data, steady: false);
             }
             foreach (var g in moved) g.Moved = false;
         }

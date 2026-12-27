@@ -64,7 +64,7 @@ internal sealed partial class GameServer
         foreach (var guest in _guests.Values)
         {
             if (guest.Id != to || !guest.Playing) continue;
-            guest.Peer.Send(steady ? Wire.Steady : Wire.Quick, data, steady ? (int)ENetPacketPeer.FlagReliable : 0);
+            Send(guest, data, steady);
             return;
         }
     }
