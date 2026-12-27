@@ -162,7 +162,7 @@ public partial class GameplaySession : Node
 
     private void MakeOverlays(CharacterSave? save)
     {
-        Actors = new ContentWorldRenderer(Content, _world.TakeModels(), _world.AssetsRoot);
+        Actors = new ContentWorldRenderer(Content, _world.TakeModels(), _world.AssetsRoot) { Water = _world.Water };
         // By far the most work, and nothing below needs it.
         var bodies = EngineWork.Run(Actors.SpawnAll);
         Content.PlayerName = Character.Name;

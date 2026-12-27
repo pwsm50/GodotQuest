@@ -37,6 +37,8 @@ public enum AvatarAnimState
     InstrumentPercussion = 25,
     InstrumentStrings = 26,
     InstrumentBrass = 27,
+    /// <summary>Treading water.</summary>
+    SwimIdle = 28,
 }
 
 /// <summary>Legacy name kept for callers that still use MobClipKind; same values as AvatarAnimState.</summary>
@@ -374,6 +376,7 @@ public sealed class NearMobTemplate
         AvatarAnimState.Walk => new[] { "l01", "l06" },
         AvatarAnimState.Run => new[] { "l02", "l03", "l01" },
         AvatarAnimState.Swim => new[] { "p06", "l09", "c10" },
+        AvatarAnimState.SwimIdle => new[] { "l09" },
         AvatarAnimState.Cast => new[] { "t05", "t04", "t06" },
         AvatarAnimState.Sit => new[] { "p02", "o03", "p07" },
         AvatarAnimState.Crouch => new[] { "l08", "l06", "p05" },
@@ -407,6 +410,7 @@ public sealed class NearMobTemplate
         AvatarAnimState.Walk => new[] { "walk forward", "walk", "move" },
         AvatarAnimState.Run => new[] { "run", "jog", "sprint" },
         AvatarAnimState.Swim => new[] { "swim", "tread" },
+        AvatarAnimState.SwimIdle => new[] { "tread" },
         AvatarAnimState.Cast => new[] { "spell general", "cast general", "cast", "spell", "push forward", "channel" },
         AvatarAnimState.Sit => new[] { "sit" },
         AvatarAnimState.Crouch => new[] { "crouch", "sneak", "stealth", "duck down" },
@@ -439,7 +443,7 @@ public sealed class NearMobTemplate
         AvatarAnimState.Idle or AvatarAnimState.Walk or AvatarAnimState.Run or AvatarAnimState.Swim or
         AvatarAnimState.Cast or AvatarAnimState.Sit or AvatarAnimState.Crouch or AvatarAnimState.Turning or
         AvatarAnimState.Climb or AvatarAnimState.Kneel or AvatarAnimState.Fall or AvatarAnimState.InstrumentPercussion or
-        AvatarAnimState.InstrumentStrings or AvatarAnimState.InstrumentBrass;
+        AvatarAnimState.InstrumentStrings or AvatarAnimState.InstrumentBrass or AvatarAnimState.SwimIdle;
 
     public static bool IsOneShotState(AvatarAnimState state) => state is
         AvatarAnimState.Attack or AvatarAnimState.Ranged or AvatarAnimState.Damage or AvatarAnimState.Death or

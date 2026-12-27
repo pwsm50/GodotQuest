@@ -1,5 +1,11 @@
 # EverQuest changelog
 
+## Unreleased — Swimming where you are headed
+
+- A swimmer's body points the way it moves: head down when diving, up when rising, and level along the surface.
+- Stopping in water, lava or slime now plays the animation for treading water. At the surface only the head stays out.
+- Swimming, treading, wading and standing blend into each other. The same goes for other players, test players and the character select screen.
+
 ## Unreleased — A bigger moon
 
 - The moon is twice as wide and shows dark seas, craters and bright rays. Stars no longer shine through it.
