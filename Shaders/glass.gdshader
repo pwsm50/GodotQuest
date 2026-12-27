@@ -6,6 +6,8 @@ global uniform vec3 zone_light;
 uniform sampler2D clouds : repeat_enable, filter_linear_mipmap;
 uniform vec3 tint : source_color = vec3(0.012, 0.011, 0.014);
 uniform float dim = 0.42;
+uniform sampler2D etching : repeat_enable, filter_linear_mipmap_anisotropic;
+uniform float etched = 0.0; // how plainly the painting shows as an etching
 uniform vec3 sheen : source_color = vec3(0.62, 0.55, 0.56);
 
 varying vec3 world;
@@ -30,6 +32,9 @@ void fragment() {
 	float shine = 0.05 + 0.20 * streak + 0.45 * slant;
 	vec3 lit = sheen * max(zone_light, vec3(0.18)) * shine;
 	float cover = clamp(dim + 0.3 * slant, 0.0, 0.8);
+	float etch = etched > 0.0 ? etched * smoothstep(0.32, 0.8, dot(texture(etching, UV).rgb, vec3(0.333))) : 0.0;
+	lit += sheen * max(zone_light, vec3(0.18)) * etch * 0.5;
+	cover = clamp(cover + etch * 0.25, 0.0, 0.8);
 	// Alpha blending scales the color by the cover, and the sheen lies on top of the tint.
 	ALBEDO = tint + lit / cover * 0.55;
 	ALPHA = cover;

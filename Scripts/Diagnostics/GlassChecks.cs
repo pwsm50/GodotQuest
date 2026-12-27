@@ -1,4 +1,5 @@
 using CampCheck.Game;
+using CampCheck.Game.Content;
 using CampCheck.World;
 using Godot;
 
@@ -11,6 +12,7 @@ internal static class GlassChecks
 
     internal static async Task<bool> Run(GameplaySession game, WorldSession world, Func<string, double, Task> capture)
     {
+        if (world.ZoneCode != "potorment") return await Tour(game, world, capture);
         bool ok = true;
         void Check(bool good, string text) { GD.Print($"GLASS {(good ? "ok  " : "FAIL")} {text}"); ok &= good; }
         var space = game.GetViewport().World3D.DirectSpaceState;
@@ -129,5 +131,70 @@ internal static class GlassChecks
         foreach (var list in times) list.Sort();
         GD.Print($"GLASS frame on the graphics card: {times[0][times[0].Count / 2]:F2} ms with glass over the whole view, {times[1][times[1].Count / 2]:F2} ms without, at {game.GetViewport().GetVisibleRect().Size}, {Engine.GetFramesPerSecond()} frames a second");
         return ok;
+    }
+
+    /// <summary>The largest panes of any other zone, from both sides.</summary>
+    private static async Task<bool> Tour(GameplaySession game, WorldSession world, Func<string, double, Task> capture)
+    {
+        string zone = world.ZoneCode;
+        var space = game.GetViewport().World3D.DirectSpaceState;
+        var panes = world.Zone.GetChildren().OfType<MeshInstance3D>().Where(n => n.Mesh.GetSurfaceCount() == 1 && GlassPanes.IsGlass(n.Mesh.SurfaceGetMaterial(0))).Select(node =>
+        {
+            var arrays = node.Mesh.SurfaceGetArrays(0);
+            var p = arrays[(int)Mesh.ArrayType.Vertex].AsVector3Array();
+            float area = 0;
+            for (int i = 0; i + 2 < p.Length; i += 3) area += (p[i + 1] - p[i]).Cross(p[i + 2] - p[i]).Length() * .5f;
+            return (Node: node, Middle: (p[0] + p[1] + p[2]) / 3f, Out: arrays[(int)Mesh.ArrayType.Normal].AsVector3Array()[0], Area: area);
+        }).OrderByDescending(p => p.Area).ToList();
+        float? Room(Vector3 from, Vector3 way, float far) => space.IntersectRay(new PhysicsRayQueryParameters3D { From = from, To = from + way * far, CollisionMask = 1, HitBackFaces = true }) is { Count: > 0 } hit ? from.DistanceTo((Vector3)hit["position"]) : null;
+        int solid = panes.Count(p => Room(p.Middle + p.Out * .5f, -p.Out, 1f) != null), upright = panes.Count(p => MathF.Abs(p.Out.Y) < .5f);
+        GD.Print($"GLASS {zone}: {panes.Count} tiles, {upright} upright, {panes.Sum(p => p.Area):F0} m2, {solid} solid");
+        if (panes.Count == 0) return false;
+        if (DisplayServer.GetName().Equals("headless", StringComparison.OrdinalIgnoreCase)) return true;
+        world.Player!.InputEnabled = false;
+        world.Hud.Hide();
+        game.ActionBar.Hide();
+        game.Chat.Hide();
+        foreach (var layer in game.FindChildren("*", "CanvasLayer", true, false).OfType<CanvasLayer>()) layer.Hide();
+        var camera = new Camera3D { Fov = 70, Far = 1800 };
+        game.AddChild(camera);
+        camera.MakeCurrent();
+        var seen = new List<Vector3>();
+        var shown = new Dictionary<string, int>();
+        GameClock.SkipTo(12.5);
+        foreach (var pane in panes)
+        {
+            string kind = pane.Node.Mesh.SurfaceGetMaterial(0).ResourceName;
+            if (shown.GetValueOrDefault(kind) == 3 || seen.Any(m => m.DistanceTo(pane.Middle) < 25f)) continue;
+            shown[kind] = shown.GetValueOrDefault(kind) + 1;
+            seen.Add(pane.Middle);
+            foreach (int side in new[] { 1, -1 })
+            {
+                var way = (pane.Out * side + Vector3.Up * .12f + pane.Out.Cross(MathF.Abs(pane.Out.Y) < .9f ? Vector3.Up : Vector3.Right) * .25f).Normalized();
+                float room = Room(pane.Middle + pane.Out * side * .8f, way, 9f) is { } wall ? MathF.Max(.4f, wall - .5f) : 9f;
+                camera.GlobalPosition = pane.Middle + pane.Out * side * .8f + way * room;
+                camera.LookAt(pane.Middle, MathF.Abs(way.Y) < .95f ? Vector3.Up : Vector3.Right);
+                await capture($"pane-{zone}-{seen.Count}{(side > 0 ? "a" : "b")}", .35);
+            }
+            GD.Print($"GLASS {zone} pane {seen.Count} {kind} at {pane.Middle} faces {pane.Out} {pane.Area:F1} m2");
+        }
+        var rid = game.GetViewport().GetViewportRid();
+        RenderingServer.ViewportSetMeasureRenderTime(rid, true);
+        var (gpu, cpu) = (new[] { new List<double>(), new List<double>() }, new[] { new List<double>(), new List<double>() });
+        for (int turn = 0; turn < 8; turn++)
+        {
+            foreach (var pane in panes) pane.Node.Visible = turn % 2 == 0;
+            for (int i = 0; i < 40; i++)
+            {
+                await game.ToSignal(game.GetTree(), SceneTree.SignalName.ProcessFrame);
+                if (i < 15) continue;
+                gpu[turn % 2].Add(RenderingServer.ViewportGetMeasuredRenderTimeGpu(rid));
+                cpu[turn % 2].Add(RenderingServer.ViewportGetMeasuredRenderTimeCpu(rid));
+            }
+        }
+        foreach (var pane in panes) pane.Node.Show();
+        static double Mid(List<double> list) { list.Sort(); return list[list.Count / 2]; }
+        GD.Print($"GLASS {zone} frame: graphics card {Mid(gpu[0]):F2} ms with glass, {Mid(gpu[1]):F2} without, processor {Mid(cpu[0]):F2} with, {Mid(cpu[1]):F2} without");
+        return true;
     }
 }

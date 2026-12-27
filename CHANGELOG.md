@@ -1,14 +1,21 @@
 # EverQuest changelog
 
+## Unreleased — Rainbows of light
+
+- The painted rainbows in the Plane of Air are now soft bands of light with depth. They follow the arc and colours of the original picture, can be seen from every side and from inside, and shimmer and sparkle a little.
+- The two small rainbows that teleport no longer show a grey rectangle around them in fog. They work as before.
+
 ## Unreleased — Swimmers stay in the water
 
 - Creatures that live in water no longer walk through the air above it, as the goblins of Dagnor's Cauldron did. They swim under the surface with the swimming animation.
 - Goblins and others that can walk come ashore after you and swim home afterwards. Fish never leave the water.
 - Creatures no longer swim back and forth along a bank instead of climbing out.
 
-## Unreleased — Real glass in Torment
+## Unreleased — Real glass
 
-- The windows of Torment, the Plane of Pain, are dark glass that you can see through from both sides, with a soft sheen that moves as you do. They were a painted picture before. They are still solid.
+- Painted windows are dark glass that you can see through from both sides, with a soft sheen that moves as you do. This covers Torment, Katta Castellum, the Plane of Knowledge, Mischief, Thurgadina, Sunset Home, Siren's Grotto, and the Planes of Justice and Tactics. The glass is still solid.
+- In the Plane of Justice the emblem in the glass floors shows as an etching.
+- The blue fire in the Plane of Earth moves: tinted glass with flames that climb, flicker and go out unevenly at the top. It was a still picture.
 
 ## Unreleased — Swimming where you are headed
 

@@ -30,7 +30,7 @@ public sealed partial class WorldSession
 
     /// <summary>Everything a set lacks to be the zone.</summary>
     private sealed record Rest(MapFileData Map, Vector3[] Faces, Dictionary<(int, int), List<int>> Grid, StaticBody3D Body, ConcavePolygonShape3D Shape,
-        ZoneRenderer Zone, FireVolumes Fire, Node3D Fires, SmokeVolumes Smoke, Node3D Smokes, ArrayMesh Far, NearMobTemplate Near, ZoneRegions? Regions, int Textures, int Missing);
+        ZoneRenderer Zone, FireVolumes Fire, Node3D Fires, SmokeVolumes Smoke, Node3D Smokes, RainbowVolumes Rainbows, Node3D Bows, ArrayMesh Far, NearMobTemplate Near, ZoneRegions? Regions, int Textures, int Missing);
 
     private Vector3[]? _setFaces;
     private readonly System.Collections.Concurrent.ConcurrentDictionary<(Vector3, float), CharacterShot.Pose> _fronts = new();
@@ -85,12 +85,13 @@ public sealed partial class WorldSession
         session.WorldRoot.TreeExiting += () => { if (!session._parked) session.FreePlayerTemplate(); };
         session.Sky = EnvironmentBuilder.Build(session.WorldRoot, session.ZoneCode, opts.Shadows);
 
-        (session.Fire, session.Smoke) = (new FireVolumes(), new SmokeVolumes());
-        var painted = MakeMaterials(meta, materials, textures, session.Fire, session.Smoke, session.ZoneCode);
+        (session.Fire, session.Smoke, session.Rainbows) = (new FireVolumes(), new SmokeVolumes(), new RainbowVolumes());
+        var painted = MakeMaterials(meta, materials, textures, session.Fire, session.Smoke, session.Rainbows, session.ZoneCode);
         session.Zone = new ZoneRenderer { Name = "Zone" };
-        session.Zone.Build(ZoneCacheReader.BuildBlocks(cells, meta, painted, out int undersides, s => session.Fire.Take(s) || session.Smoke.Take(s)), undersides);
+        session.Zone.Build(ZoneCacheReader.BuildBlocks(cells, meta, painted, out int undersides, s => session.Fire.Take(s) || session.Smoke.Take(s) || session.Rainbows.Take(s)), undersides);
         session.Fire.Solve();
         session.Smoke.Solve();
+        session.Rainbows.Solve();
 
         var faces = Cut(source.Collision, area);
         session.LowestCollisionY = source.Collision.Length > 0 ? source.Collision.Min(p => p.Y) : bounds.MinY;
@@ -98,7 +99,7 @@ public sealed partial class WorldSession
         session._setFaces = faces;
         var (body, shape) = SolidBody(faces);
         session.CollisionShape = shape;
-        session._setNodes = [session.Zone, session.Fire.Build(), session.Smoke.Build(), body];
+        session._setNodes = [session.Zone, session.Fire.Build(), session.Smoke.Build(), session.Rainbows.Build(), body];
         foreach (var node in session._setNodes) session.WorldRoot.AddChild(node);
 
         session.CameraRig = new CameraRig(session.Map, middle, false);
@@ -181,7 +182,7 @@ public sealed partial class WorldSession
         NearMobTemplate near = null!;
         ZoneRegions? regions = null;
         ImageLoadResult images = null!;
-        var (zone, fire, smoke) = (new ZoneRenderer { Name = "Zone" }, new FireVolumes(), new SmokeVolumes());
+        var (zone, fire, smoke, rainbows) = (new ZoneRenderer { Name = "Zone" }, new FireVolumes(), new SmokeVolumes(), new RainbowVolumes());
         Parallel.Invoke(
             () => map = ZoneCacheReader.LoadMap(dir, Meta),
             () =>
@@ -197,13 +198,14 @@ public sealed partial class WorldSession
                 images = TextureFactory.LoadImages(TextureFactory.BuildJobs(Meta, dir));
                 var textures = TextureFactory.CreateTextures(images.Images);
                 far = ZoneCacheReader.BuildMobFarMesh(ZoneCacheReader.LoadMobFarBytes(dir, Meta.Mob), MakeFarMaterials(Meta, textures));
-                var materials = MakeMaterials(Meta, Meta.Materials, textures, fire, smoke, ZoneCode);
-                zone.Build(ZoneCacheReader.BuildBlocks(ZoneCacheReader.ReadCellFiles(dir, Meta), Meta, materials, out int undersides, s => fire.Take(s) || smoke.Take(s)), undersides);
+                var materials = MakeMaterials(Meta, Meta.Materials, textures, fire, smoke, rainbows, ZoneCode);
+                zone.Build(ZoneCacheReader.BuildBlocks(ZoneCacheReader.ReadCellFiles(dir, Meta), Meta, materials, out int undersides, s => fire.Take(s) || smoke.Take(s) || rainbows.Take(s)), undersides);
                 fire.Solve();
                 smoke.Solve();
+                rainbows.Solve();
             });
         if (far == null) throw new InvalidDataException("Baked far-mob buffer produced no mesh surfaces.");
-        return new Rest(map, faces, grid, solid.Body, solid.Shape, zone, fire, fire.Build(), smoke, smoke.Build(), far, near, regions, images.Images.Count, images.Failed);
+        return new Rest(map, faces, grid, solid.Body, solid.Shape, zone, fire, fire.Build(), smoke, smoke.Build(), rainbows, rainbows.Build(), far, near, regions, images.Images.Count, images.Failed);
     }
 
     /// <summary>Turns the set into the whole zone. The mist still hides the difference.</summary>
@@ -218,13 +220,15 @@ public sealed partial class WorldSession
         await NextFrame(_host);
         WorldRoot.AddChild(rest.Fires);
         WorldRoot.AddChild(rest.Smokes);
+        WorldRoot.AddChild(rest.Bows);
         _setNodes[1].QueueFree();
         _setNodes[2].QueueFree();
+        _setNodes[3].QueueFree();
         await NextFrame(_host);
         WorldRoot.AddChild(rest.Body);
-        _setNodes[3].QueueFree();
+        _setNodes[4].QueueFree();
         _setNodes.Clear();
-        (Map, Zone, Fire, Smoke, Regions, CollisionShape, _farMesh) = (rest.Map, rest.Zone, rest.Fire, rest.Smoke, rest.Regions, rest.Shape, rest.Far);
+        (Map, Zone, Fire, Smoke, Rainbows, Regions, CollisionShape, _farMesh) = (rest.Map, rest.Zone, rest.Fire, rest.Smoke, rest.Rainbows, rest.Regions, rest.Shape, rest.Far);
         (TextureCount, TextureFallbackCount) = (rest.Textures, rest.Missing);
         SetFloor(rest.Faces, rest.Grid);
         CameraRig.Map = Map;
@@ -256,7 +260,7 @@ public sealed partial class WorldSession
             try
             {
                 var gone = await rest;
-                foreach (var node in new Node[] { gone.Zone, gone.Fires, gone.Smokes, gone.Body, gone.Near.Template })
+                foreach (var node in new Node[] { gone.Zone, gone.Fires, gone.Smokes, gone.Bows, gone.Body, gone.Near.Template })
                     if (GodotObject.IsInstanceValid(node)) node.Free();
             }
             // Whoever enters this zone will see the reason.
