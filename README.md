@@ -120,7 +120,8 @@ The script remembers the Godot path it found in `%LOCALAPPDATA%\CampCheck\godot-
 
 All characters in the local roster share one world. Each visited zone has a save in `user://world/zones`, separate from the rebuildable terrain cache. To back up a game, keep that folder and `user://characters` together. Existing characters work without migration. Previously discarded world changes cannot be recovered.
 
-- Returning to a zone restores NPC health, position, facing, patrol progress, effects and remaining respawn time. Simulation pauses in unloaded zones and while the game is closed. A normal enemy returns when its remaining timer runs out in the active zone.
+- Returning to a zone restores NPC health, facing, patrol progress, beneficial effects and remaining respawn time. Respawn timers pause while the zone is unloaded.
+- Zoning or logging out clears player and pet aggro. Pursuers run back to their posts or the point where they left their patrol. Time away counts toward the return. Old saves without a patrol break point use the saved waypoint. Returning mobs ignore proximity until they get home, but a fresh attack can engage them.
 - Living debug spawns persist, including their practice protection. Killing one removes it permanently. Turn debug mode on and then off to clear protection in the current zone.
 - Quests, character stats, inventory, personal effects, ability cooldowns and summoned pets belong to the character. Aggro does not transfer to another character. Selecting targets, casting and auto-attacking are manual actions on login.
 - The game saves every 15 seconds, within a second of a kill or debug spawn, and on travel, character selection or normal exit. Each zone keeps its previous file as a backup. Tests and benchmarks do not write to the live world.
@@ -128,6 +129,8 @@ All characters in the local roster share one world. Each visited zone has a save
 ## Debug controls
 
 Start with `.\run.cmd game`. Open **Esc → Debug mode** and resume. **F8** hides or shows the movable window. Hiding it keeps debug movement active. Turn debug mode off in the Escape menu to restore normal movement.
+
+With debug mode enabled, target a living attackable mob and enter `/kill`. This bypasses practice protection for one hit. The usual XP, quest credit, loot tables, party rules, corpse and respawn logic apply. Summoned enemy pets still grant no reward.
 
 - Flight starts enabled. Hold Space to rise or Shift to descend. Double-tap Space to drop or resume flying. Speed applies both on the ground and in flight, from 1 to 150 m/s.
 - Search for a mob by name. Choose **Next appearance** if multiple models share a name. Double-click a row or choose **Spawn ahead** to spawn a persistent enemy five meters ahead and target it.

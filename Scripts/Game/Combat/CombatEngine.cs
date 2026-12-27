@@ -966,6 +966,20 @@ public sealed partial class CombatEngine
         HandleMobDeath(mob, guard, credited: false);
     }
 
+    internal void DebugKill(CombatMob mob)
+    {
+        // Explicit debug kills bypass practice protection and mitigation for
+        // this hit alone. All credit, XP and pet cleanup stay in HandleMobDeath.
+        if (!mob.IsAlive || !mob.IsAttackable || !_player.IsAlive) return;
+        bool protectedTarget=mob.DebugUnkillable;
+        try
+        {
+            mob.DebugUnkillable=false;
+            DamageMob(mob,mob.Hp,_player.Name);
+        }
+        finally { mob.DebugUnkillable=protectedTarget; }
+    }
+
     internal bool InTextRange(CombatMob mob)=>mob.DistanceTo(_playerX,_playerY,_playerZ)<=20f;
 
     // Test characters resolve their own spells and swings. Only this engine

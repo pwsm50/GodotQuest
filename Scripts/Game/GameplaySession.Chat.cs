@@ -155,6 +155,14 @@ public partial class GameplaySession
                     Info("Chat logging is always on. "+(_chatId==null ? "No roster character." : _logs.CharacterFile(_chatId)));
                     Info("Mob reports: "+_logs.Reports); break;
                 case "/newchat": Chat.NewWindow(arg); break;
+                case "/kill":
+                    if(!Escape.DebugEnabled) Info("Enable Debug Mode in the Escape menu to use /kill.");
+                    else if(arg.Length!=0) Info("Usage: /kill with a mob targeted.");
+                    else if(!Character.IsAlive) Info("You must be alive to use /kill.");
+                    else if(Target is not {IsAlive:true} victim || !_combatMobs.TryGetValue(victim.Id,out var enemy) ||
+                            !enemy.IsAlive || !enemy.IsAttackable) Info("Target a living, attackable mob first.");
+                    else Combat.DebugKill(enemy);
+                    break;
                 case "/bot": BotCommand(arg); break;
                 case "/invite": case "/kick": case "/raidinvite": case "/raidkick": case "/groupleader":
                 case "/groupcreate": case "/raidcreate": case "/raiddisband": case "/leave": case "/raidloot":
@@ -224,6 +232,7 @@ public partial class GameplaySession
                 case "/help": case "/?":
                     Info("/macros opens the editor · /macro name · /stopmacro · /1 through /12 cast first-bar abilities");
                     Info("/moblog [note] · /moblogclear archives reports · /logs shows files");
+                    Info("/kill · Debug Mode only · defeat your targeted mob with normal kill rewards");
                     Info("/bot [count] · /bot list · /bot clear · /bot group Kessa Orlen");
                     Info("/invite · /kick · /leave · /raidinvite · /raidkick · /groupleader · /raidloot · /raiddisband");
                     Info("/newchat [name] · /renamechat name · /clear view · Right-click for filters");
