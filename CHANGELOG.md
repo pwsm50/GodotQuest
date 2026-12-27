@@ -1,5 +1,11 @@
 # EverQuest changelog
 
+## Unreleased — Swimmers stay in the water
+
+- Creatures that live in water no longer walk through the air above it, as the goblins of Dagnor's Cauldron did. They swim under the surface with the swimming animation.
+- Goblins and others that can walk come ashore after you and swim home afterwards. Fish never leave the water.
+- Creatures no longer swim back and forth along a bank instead of climbing out.
+
 ## Unreleased — Real glass in Torment
 
 - The windows of Torment, the Plane of Pain, are dark glass that you can see through from both sides, with a soft sheen that moves as you do. They were a painted picture before. They are still solid.

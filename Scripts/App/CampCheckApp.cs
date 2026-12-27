@@ -175,6 +175,11 @@ public abstract partial class CampCheckApp : Node3D
                 Leave(LiquidChecks.RunAll(places, EqAssetsIndex.ResolveAssetsRoot(opts.Assets)) ? 0 : 1);
                 return;
             }
+            if (OS.GetEnvironment("CAMP_CHECK_HEIGHTS") is { Length: > 0 } heights)
+            {
+                Leave(await HeightChecks.RunAll(this, opts, opts.Cache, EqAssetsIndex.ResolveAssetsRoot(opts.Assets), heights) ? 0 : 1);
+                return;
+            }
             string zoneLines = OS.GetEnvironment("CAMP_CHECK_ZONELINES_ONLY");
             if (zoneLines != "")
             {
@@ -631,7 +636,7 @@ public abstract partial class CampCheckApp : Node3D
             if (feel != "")
             {
                 if (feel=="glass") CharacterSave.TestFolder ??= Path.Combine(Path.GetTempPath(), "camp-check-glass", Guid.NewGuid().ToString("N"));
-                await StartWorldAsync(opts,false,CreateDefaultDraft(),feel is "floors" ? opts.Zone ?? "freportn" : feel is "fire" or "smoke" or "click" or "lava" or "slime" or "liquid" ? opts.Zone ?? "gfaydark" : feel is "glass" ? "potorment" : feel is "swim" or "dive" or "water" or "swimpose" ? "butcher" : "gfaydark",null,"Combat checks");
+                await StartWorldAsync(opts,false,CreateDefaultDraft(),feel is "floors" ? opts.Zone ?? "freportn" : feel is "fire" or "smoke" or "click" or "lava" or "slime" or "liquid" or "swimmers" ? opts.Zone ?? "gfaydark" : feel is "glass" ? "potorment" : feel is "swim" or "dive" or "water" or "swimpose" ? "butcher" : "gfaydark",null,"Combat checks");
                 if (_session?.Gameplay is not {} feelGame) { Leave(1); return; }
                 await ToSignal(GetTree().CreateTimer(.4),SceneTreeTimer.SignalName.Timeout);
                 if (feel=="dive") { Leave(await CheckDivingAsync() ? 0 : 1); return; }
@@ -665,6 +670,12 @@ public abstract partial class CampCheckApp : Node3D
                 {
                     try { Leave(await LiquidChecks.Run(feelGame,_session,CaptureAsync) ? 0 : 1); }
                     catch (Exception e) { GD.Print("LIQUID failed "+e); Leave(1); }
+                    return;
+                }
+                if (feel=="swimmers")
+                {
+                    try { Leave(await SwimmerChecks.Run(feelGame,_session,DisplayServer.GetName()=="headless" ? null : CaptureAsync) ? 0 : 1); }
+                    catch (Exception e) { GD.Print("SWIMMER failed "+e); Leave(1); }
                     return;
                 }
                 if (feel=="slime")

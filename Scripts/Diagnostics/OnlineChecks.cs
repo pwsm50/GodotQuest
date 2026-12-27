@@ -363,7 +363,8 @@ internal static class OnlineChecks
         void Ask(Msg kind, SpawnedNpc npc, Action<BinaryWriter> body) => friend.Tell(kind, w => { w.Write(npc.Number); body(w); });
 
         // A lonely creature that is no match for two.
-        var prey = mine.Where(n => n.IsAlive && n.Def.IsAttackable && n.Def.Level is >= 5 and <= 8 && game.MobOf(n) is { AttacksOnSight: false })
+        // Not one of those that come back within a minute: later the zone must fall asleep with it dead.
+        var prey = mine.Where(n => n.IsAlive && n.Def.IsAttackable && n.Def.Level is >= 5 and <= 8 && game.MobOf(n) is { AttacksOnSight: false } && n.Def.Point is not { RespawnSeconds: < 300 })
             .MaxBy(n => mine.Where(o => o != n && o.IsAlive).Min(o => System.Numerics.Vector3.Distance(o.WorldPosition, n.WorldPosition)))!;
         var mob = game.MobOf(prey)!;
         string dead = prey.Id;
