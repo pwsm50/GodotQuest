@@ -1,27 +1,12 @@
-# Tasks for ChatGPT
+# Next tasks for ChatGPT
 
-Work that can be done in Paul's local folder while Claude builds other parts. Written 2026-12-27. Paste the brief below, then name one task.
+Six pieces of work to pick up next, chosen so that they do not collide with what Claude is building at the same time. Written 2026-12-27. Take them in order unless Paul names one.
 
-## Brief to paste
+If a task turns out to need a file listed as in progress elsewhere, leave that part out, finish the rest and tell Paul what is left. Pull before starting and before each commit, commit only your own files, and push each finished piece. When a task is done, take it out of the [roadmap](roadmap.md).
 
-> You are working on the Godot 4.8 .NET (C#) game in `C:\Projects\GodotQuest`. Read `docs/chatgpt-tasks.md`, `docs/online-play.md` (section "Rules for new code"), `docs/roadmap.md` and the rules at the top of `TODO.md`. Then do the one task I name, following the habits and limits in `docs/chatgpt-tasks.md`. Do only that task. If it seems to need a file that is off limits, leave that part out, finish the rest, and tell me what is left.
+## New since your last work: rules for online play
 
-## Habits
-
-1. Work on `main`. No branches or pull requests.
-2. Before starting, and again before every commit, run `git pull --rebase --autostash origin main`.
-3. Commit small finished pieces and push at once. Stage your own files by name. Never use `git add -A`, `git add .`, `git commit -a`, `git stash drop`, `git reset --hard` or a forced push.
-4. If a pull conflicts in a file you did not mean to change, run `git rebase --abort` and tell Paul. Do not guess.
-5. Before pushing, run `dotnet build CampCheckGodot.csproj` and the self-test of the part you changed. Paul's `play.cmd` pulls `main`, so a broken build stops the game.
-6. Do not reformat, rename or tidy code you are not changing.
-7. Generated files are changed through their generator in `tools/`, never by hand.
-8. Never commit anything extracted from EverQuest: no sounds, music, models, textures or icons.
-9. Era: creatures, classes and skills as of March 2000. Items, quests and recipes up to Planes of Power. Name the source of every number, and say when it is a later source.
-10. When done, add a page under `docs/reference/`, a short entry at the top of `CHANGELOG.md`, and take the item out of `docs/roadmap.md`. Do these three last, right after a pull, since everyone edits them.
-
-## Rules for new code
-
-From [online play](online-play.md), which has the full list:
+The game is getting a headless server, so that a small group can play together. [Online play](online-play.md) has the plan. It changes how new code is written:
 
 - Decide whether a thing belongs to the world or to one character, and do not mix them in one method.
 - Never assume there is only one player. Take the character as a parameter.
@@ -31,16 +16,16 @@ From [online play](online-play.md), which has the full list:
 - Use stable ids, never list positions.
 - No new static state about the current zone or character. New save fields are optional.
 
-## Off limits for now
+## In progress elsewhere
 
-Claude is changing these:
+Claude is changing these files now, so leave them alone:
 
 - `Scripts/App`, `Scripts/Player`, `Scripts/Game/GameplaySession*.cs`, `CharacterSave.cs`, `WorldSave.cs`, `project.godot`, `*.cmd` and `tools/CampCheck.Converter` (online play, death, tracking)
 - `Scripts/Game/Characters`, `Scripts/Game/Items/Inventory.cs`, `Loot.cs`, `Scripts/Game/Combat/CombatEngine*.cs` and `Abilities.cs` (death, experience, ability levels)
 - `Scripts/World/EnvironmentBuilder.cs`, `WorldSession.cs` and anything about sky, light, fog, weather or time (day and night)
 - Maps, the mini map, `Hud.cs`, the character select and create screens, and `EscapeMenuUI.cs`
 
-## Tasks, best first
+## Tasks, in order
 
 ### 1. Tradeskill recipes and combines
 
