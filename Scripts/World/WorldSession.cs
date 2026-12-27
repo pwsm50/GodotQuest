@@ -41,6 +41,7 @@ public sealed class WorldSession
     internal ZoneRegions? Regions { get; private set; }
     internal ZoneRegions? Water => Regions is { HasWater: true } ? Regions : null;
     internal FireVolumes Fire { get; private set; } = null!;
+    internal SmokeVolumes Smoke { get; private set; } = null!;
     public ConcavePolygonShape3D? CollisionShape { get; private set; }
     public int CollisionFaceCount { get; private set; }
     internal float LowestCollisionY { get; private set; }
@@ -217,10 +218,12 @@ public sealed class WorldSession
         foreach (MaterialMeta m in meta.Materials) maxMaterialId = Math.Max(maxMaterialId, m.Id);
         var zoneMaterials = new Material[Math.Max(maxMaterialId + 1, meta.Materials.Count)];
         var fire = new FireVolumes();
+        var smoke = new SmokeVolumes();
         foreach (MaterialMeta m in meta.Materials)
         {
             textures.TryGetValue(TextureFactory.KeyFor(m), out Texture2D? tex);
             tex = fire.Register(m, tex, zoneCode);
+            smoke.Register(m, zoneCode);
             zoneMaterials[m.Id] = WaterSurface.TryCreate(m, tex, zoneCode) ?? (Material)TextureFactory.CreateMaterial(m, tex);
         }
 
@@ -239,8 +242,9 @@ public sealed class WorldSession
         var meshWatch = Stopwatch.StartNew();
         Task<List<ZoneBlock>> meshTask = EngineWork.Run(() =>
         {
-            var cells = ZoneCacheReader.BuildBlocks(cellBytes, meta, zoneMaterials, fire);
+            var cells = ZoneCacheReader.BuildBlocks(cellBytes, meta, zoneMaterials, s => fire.Take(s) || smoke.Take(s));
             fire.Solve();
+            smoke.Solve();
             return cells;
         });
         Task<ArrayMesh?> farMeshTask = EngineWork.Run(() => ZoneCacheReader.BuildMobFarMesh(mobFarBytes, farMaterials));
@@ -289,6 +293,8 @@ public sealed class WorldSession
 
         session.Fire = fire;
         session.WorldRoot.AddChild(fire.Build(sky.Environment.FogDensity));
+        session.Smoke = smoke;
+        session.WorldRoot.AddChild(smoke.Build(sky.Environment));
 
         session.BuildCollision(collisionFloats);
 

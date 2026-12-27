@@ -18,9 +18,9 @@
 
 ## Scrolls
 
-Level 1 to 20 spells are still learned for free, and a scroll above that teaches its spell when bought. Scrolls that would teach the buyer nothing are listed, but cannot be bought: those of other classes, those already known, and those whose spell the game does not have. Merchants sell 650 different scrolls and the game lacks the spell for about 500 of them. A scroll starts to work by itself once an ability with its name is added to `Abilities.cs`.
+Level 1 to 20 spells are still learned for free, and a scroll above that teaches its spell when bought. Scrolls that would teach the buyer nothing are listed, but cannot be bought: those of other classes, those already known, and those whose spell the game does not have. Merchants sell 657 different scrolls, and 637 of them have their spell. The other 20 are for [spells left out of the game](class-spells.md#not-in-the-game). A scroll works by itself once an ability with its name exists.
 
-Guild scroll sellers also keep the list of class spells they had before, because some of those have no scroll in the database.
+Guild scroll sellers offer every spell of their class above level 20, 570 in all. 498 of those are also on some merchant's own list. The other 72 came from drops or research in EverQuest and are only sold because the game has neither for them.
 
 ## Known gaps
 

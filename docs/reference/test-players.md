@@ -38,9 +38,24 @@ All three are built for the zones the game has, which is classic before Kunark, 
 - They get up again ten seconds after the fight is over, at the camp. They leave on logout or zoning, and are never saved. They can get stuck on complex terrain, since there is no full path planner.
 - Weapons are not drawn on them. Armor shows by its material.
 
-## What limits high levels
+## How long fights take at level 50
 
-The spells and songs of the game end at level 32 to 34 for every class. This holds for you as well.
+Measured in `BotFightChecks` on 2026-12-27, before and after creatures' armor, resting and the [class spells](class-spells.md) were brought in line with EverQuest. Times vary by about a fifth from run to run.
+
+| Fight | Before | After |
+| --- | --- | --- |
+| Raid of 23, basic gear, practice boss of 60,000 health | 517 s | 312 to 319 s |
+| The same in best gear | 323 s | 183 s |
+| Raid in best gear, Lord Nagafen (32,000) | 367 s | 158 to 183 s |
+| Raid in best gear, Cazic Thule (32,000) | not killed in 300 s, 7 deaths | 130 to 141 s, 1 to 3 deaths |
+| Group of 5 in best gear, fire giant warrior (about 14,000) | 402 s | 198 to 236 s |
+| Group of 5 in best gear, four mobs of 3,750 at once | 3 killed in 400 s | all in 240 to 360 s |
+| The same in medium gear | 2 killed in 400 s | 3 |
+| The same in basic gear | 2 killed in 400 s | 2 |
+
+Mana sets the pace of small groups now. Real level 50 spells cost 200 to 400 mana, and a caster in basic or medium gear has about 1,000.
+
+Test players buff only as far as they still have half of their mana for the next fight, healers two thirds. Everyone gets health, speed and mana buffs, fighters also haste and strength, and tanks armor.
 
 ## Local groups and raids
 

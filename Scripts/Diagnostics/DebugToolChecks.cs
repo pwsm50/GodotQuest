@@ -80,22 +80,32 @@ internal static class DebugToolChecks
         var mob=combat.Mobs.Single(m=>m.DefId==dummy.Id);
         var failed=new List<string>();
         AbilityDef? cast=null;
+        string said="";
+        game.SelectTarget(dummy);
         void OnCast(AbilityDef a)=>cast=a;
+        void OnMessage(string text)=>said=text;
         combat.AbilityCast+=OnCast;
+        combat.Message+=OnMessage;
         foreach(var a in AbilityDatabase.All.Where(a=>a.Id!="bard_melody" && !a.HasFlag("travel")))
         {
             var at=world.Player!.GlobalPosition;
             (mob.X,mob.Y,mob.Z,mob.Hp)=(at.X,at.Y,at.Z,mob.MaxHp);
-            cast=null;
+            // Every spell starts afresh, and what only works on some creatures is left to CAMP_CHECK_COMBAT_ONLY.
+            mob.Effects.Clear();
+            c.ClearEffects();
+            if(!CombatEngine.Suits(a,mob)) continue;
+            if(a.TargetType==AbilityTarget.Pet) { combat.TryUseAbility("necromancer_cavorting_bones"); combat.Tick(10f); }
+            (cast,said)=(null,"");
             bool began=combat.TryUseAbility(a.Id,mob);
-            for(int i=0;i<150 && cast==null && combat.IsCasting;i++)
+            for(int i=0;i<400 && cast==null && combat.IsCasting;i++)
             {
                 (mob.X,mob.Y,mob.Z)=(at.X,at.Y,at.Z);
                 combat.Tick(.1f);
             }
-            if(!began || cast?.Id!=a.Id) failed.Add(a.Id);
+            if(!began || cast?.Id!=a.Id) failed.Add($"{a.Id}: {said}");
         }
         combat.AbilityCast-=OnCast;
+        combat.Message-=OnMessage;
         Check(failed.Count==0,$"every ability can be cast without mana, failed: [{string.Join(", ",failed)}]");
         Check(State()==before,"casting them teaches nothing and raises no skill");
         Check(combat.Pet!=null && c.ActiveEffects.Any(e=>!e.IsDebuff),"spells of other classes work");
@@ -103,7 +113,7 @@ internal static class DebugToolChecks
         combat.StopSong();
         game.SpellBook.Open();
         await Frames();
-        Check(game.SpellBook.FilteredCount==AbilityDatabase.All.Count && game.SpellBook.TotalKnownCount==AbilityDatabase.All.Count,"the spell book lists every class");
+        Check(game.SpellBook.FilteredCount==AbilityDatabase.All.Count(a=>a.Level<=ClassicLeveling.MaxLevel) && game.SpellBook.TotalKnownCount==AbilityDatabase.All.Count,"the spell book lists every class");
         await capture("debug-book");
         game.SpellBook.SetNameFilterForTest("wizard");
         Check(game.SpellBook.FilteredAbilities.Count>0 && game.SpellBook.FilteredAbilities.All(a=>a.ClassName=="WIZARD" || a.Name.Contains("wizard",StringComparison.OrdinalIgnoreCase)),"searching for a class works");

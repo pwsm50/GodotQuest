@@ -1,0 +1,191 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text.Json;
+using CampCheck.Game.Characters;
+using CampCheck.Game.Items;
+
+namespace CampCheck.Game.Combat;
+
+/// <summary>EverQuest's own spells of the player classes, from ClassSpells.json (written by tools/import-class-spells.cjs).
+/// Sources and rules are in docs/reference/class-spells.md.</summary>
+internal static class ClassSpells
+{
+    internal sealed record Row(MobSpell Spell, int Skill, int Icon, float AreaSeconds, IReadOnlyDictionary<string, int> Classes);
+
+    internal const string PetPrefix = "spell:";
+    private const int SelfTarget = 6, GroupTarget = 3, AroundCaster = 4, PetTarget = 14;
+
+    private static readonly Lazy<(Dictionary<int, Row> Rows, Dictionary<string, ItemPet> Pets, Dictionary<string, Row> Named)> Loaded = new(Load);
+
+    internal static IReadOnlyCollection<Row> All => Loaded.Value.Rows.Values;
+    internal static Row? Get(int id) => Loaded.Value.Rows.GetValueOrDefault(id);
+    /// <summary>The spell of this name that the class learns, whatever its punctuation.</summary>
+    internal static Row? Named(string className, string name) => Loaded.Value.Named.GetValueOrDefault(className + " " + Plain(name));
+    /// <summary>The creature behind a pet template of this file.</summary>
+    internal static ItemPet? Pet(string templateId)
+        => templateId.StartsWith(PetPrefix, StringComparison.Ordinal) ? Loaded.Value.Pets.GetValueOrDefault(templateId[PetPrefix.Length..]) : null;
+
+    internal static string Plain(string name) => string.Concat(name.Where(char.IsLetterOrDigit)).ToLowerInvariant();
+
+    private static (Dictionary<int, Row>, Dictionary<string, ItemPet>, Dictionary<string, Row>) Load()
+    {
+        using var stream = typeof(ClassSpells).Assembly.GetManifestResourceStream("ClassSpells.json") ?? throw new InvalidOperationException("ClassSpells.json is not embedded");
+        using var json = JsonDocument.Parse(stream);
+        var rows = new Dictionary<int, Row>();
+        var named = new Dictionary<string, Row>();
+        foreach (JsonProperty entry in json.RootElement.GetProperty("spells").EnumerateObject())
+        {
+            JsonElement row = entry.Value;
+            var classes = row.GetProperty("classes").EnumerateObject().ToDictionary(c => c.Name, c => c.Value.GetInt32());
+            var made = new Row(MobClassDatabase.ReadSpell(int.Parse(entry.Name), row), row.GetProperty("skill").GetInt32(), row.GetProperty("icon").GetInt32(),
+                row.GetProperty("areaDuration").GetInt32() / 1000f, classes);
+            rows[made.Spell.Id] = made;
+            foreach (string cls in classes.Keys) named[cls + " " + Plain(made.Spell.Name)] = made;
+        }
+        var pets = json.RootElement.GetProperty("pets").EnumerateObject().ToDictionary(p => p.Name, p =>
+        {
+            int[] n = p.Value.EnumerateArray().Select(v => v.GetInt32()).ToArray();
+            return new ItemPet(n[0], n[1], n[2], n[3], n[4], n[5]);
+        });
+        return (rows, pets, named);
+    }
+
+    // ------------------------------------------------------------------------------------------------ as abilities
+
+    /// <summary>The spell as an ability of one class. Its numbers run from the level where it is learned to level 50.</summary>
+    /// <param name="taken">Whether an older ability has this id already.</param>
+    internal static AbilityDef Ability(Row row, string className, int level, Func<string, bool> taken)
+    {
+        MobSpell spell = row.Spell;
+        bool song = className == "BARD";
+        int top = ClassicLeveling.MaxLevel;
+        BardInstrument instrument = row.Skill switch { 12 => BardInstrument.Brass, 49 => BardInstrument.Stringed, 54 => BardInstrument.Wind, 70 => BardInstrument.Percussion, _ => BardInstrument.Singing };
+        MagicSchool school = row.Skill switch { 4 => MagicSchool.Abjuration, 14 => MagicSchool.Conjuration, 18 => MagicSchool.Divination, 24 => MagicSchool.Evocation, _ => MagicSchool.Alteration };
+        ActiveEffect? lasting = SpellEffects.Build(spell, top, top, spell.IsBeneficial, new Random(1));
+        var (hurtLow, healLow) = Direct(spell, level);
+        var (hurtHigh, healHigh) = Direct(spell, top);
+        var flags = new List<string>();
+        void Flag(bool on, string flag) { if (on) flags.Add(flag); }
+        if (lasting != null)
+        {
+            Flag(lasting.IsRoot, "root"); Flag(lasting.IsMez, "mez"); Flag(lasting.IsStun, "stun"); Flag(lasting.IsCharm, "charm"); Flag(lasting.IsFear, "fear");
+            Flag(lasting.IsLull, "lull"); Flag(lasting.IsSilence, "silence"); Flag(lasting.IsSnare, "snare"); Flag(lasting.IsBlind, "blind");
+            Flag(lasting.IsInvisible || lasting.HidesFromUndead || lasting.IllusionRace != 0 || lasting.IsInvulnerable, "utility");
+        }
+        Flag(spell.Has(74), "feign");
+        Flag(spell.Has(27), "dispel");
+        Flag(spell.Effects.Any(e => e.Kind == 35 && e.Base < 0), "cure_disease");
+        Flag(spell.Effects.Any(e => e.Kind == 36 && e.Base < 0), "cure_poison");
+        if (lasting == null && flags.Count == 0 && healHigh <= 0 && hurtHigh <= 0 && spell.PetType == "") flags.Add("utility");
+        string id = className.ToLowerInvariant() + "_" + string.Concat(spell.Name.ToLowerInvariant().Replace(' ', '_').Where(c => c == '_' || char.IsLetterOrDigit(c)));
+        return new AbilityDef
+        {
+            Id = taken(id) ? id + "_spell" : id,
+            Name = spell.Name, ClassName = className, Level = level, Kind = song ? AbilityKind.Song : AbilityKind.Spell, Spell = spell,
+            TargetType = spell.TargetType switch
+            {
+                SelfTarget => AbilityTarget.Self,
+                GroupTarget => AbilityTarget.Group,
+                AroundCaster => AbilityTarget.PBAE,
+                PetTarget => AbilityTarget.Pet,
+                // A necromancer mends their own skeleton. Calming and stripping magic are kind only by the book.
+                10 when healHigh > 0 && spell.IsBeneficial => AbilityTarget.Pet,
+                _ => spell.IsBeneficial && !spell.Has(18, 27, 30, 63, 86) ? AbilityTarget.SingleAlly : AbilityTarget.SingleEnemy,
+            },
+            ManaCost = song ? 0 : spell.Mana, CastTimeSeconds = song ? CombatEngine.SongCastSeconds : spell.CastSeconds, RecastSeconds = song ? 0 : spell.RecastSeconds,
+            DurationSeconds = lasting == null ? 0f : song ? CombatEngine.SongDurationSeconds : lasting.DurationSeconds,
+            School = song ? MagicSchool.None : school, SkillId = song ? instrument.ToString() : school.ToString(), InstrumentType = song ? instrument : BardInstrument.None,
+            DamageMin = Math.Min(hurtLow, hurtHigh), DamageMax = hurtHigh, HealMin = Math.Min(healLow, healHigh), HealMax = healHigh,
+            HpPerTick = lasting?.HpPerTick ?? 0, ManaPerTick = lasting?.ManaPerTick ?? 0, RunSpeedPct = lasting?.RunSpeedPct ?? 0f, HastePct = lasting?.HastePct ?? 0f,
+            SlowPct = lasting?.SlowPct ?? 0f, AcModifier = lasting?.AcModifier ?? 0, StatModifiers = lasting?.StatModifiers ?? new(), ResistModifiers = lasting?.ResistModifiers ?? new(),
+            Flags = flags, PetTemplateId = spell.PetType == "" ? "" : PetPrefix + spell.PetType, Resist = spell.Resist, IsDebuff = !spell.IsBeneficial || spell.Has(18, 30, 63, 86),
+            Description = Describe(row, level, top),
+        };
+    }
+
+    /// <summary>Damage and healing at the moment the spell lands. A spell that takes life does both.</summary>
+    internal static (int Damage, int Healing) Direct(MobSpell spell, int level)
+    {
+        var steady = new Random(1);
+        int sum = spell.Effects.Where(e => e.Kind == 79 || e.Kind == 0 && spell.DurationFormula == 0).Sum(e => e.Value(level, steady));
+        return sum > 0 ? (0, sum) : (-sum, spell.IsLifetap ? -sum : 0);
+    }
+
+    private static string Describe(Row row, int from, int to)
+    {
+        MobSpell spell = row.Spell;
+        bool lasts = spell.DurationFormula != 0;
+        var parts = new List<string>();
+        foreach (MobSpellEffect fx in spell.Effects)
+        {
+            int low = fx.Value(from, new Random(1)), high = fx.Value(to, new Random(1));
+            string Span(Func<int, int> of) { int a = of(low), b = of(high); return a == b ? $"{a}" : $"{a} to {b}"; }
+            string size = Span(Math.Abs), more = high >= 0 ? "more" : "less";
+            string? part = fx.Kind switch
+            {
+                0 when lasts => high >= 0 ? $"heals {size} every six seconds" : $"does {size} damage every six seconds",
+                0 or 79 => high >= 0 ? $"heals {size}" : $"does {size} damage",
+                1 => $"{Span(v => Math.Abs(v / 3))} {more} armor",
+                2 => $"{size} {more} attack",
+                3 => $"{size}% {(high >= 0 ? "faster" : "slower")} on foot",
+                4 => $"{size} {more} strength", 5 => $"{size} {more} dexterity", 6 => $"{size} {more} agility", 7 => $"{size} {more} stamina",
+                8 => $"{size} {more} intelligence", 9 => $"{size} {more} wisdom", 10 => $"{size} {more} charisma",
+                11 => high >= 100 ? $"attacks {Span(v => v - 100)}% faster" : $"attacks {Span(v => 100 - v)}% slower",
+                12 => "invisible to most creatures", 13 => "sees the invisible", 14 => "breathes under water", 28 => "unseen by the undead",
+                15 when lasts => $"{size} {more} mana every six seconds", 15 => high >= 0 ? $"gives {size} mana" : $"takes {size} mana",
+                18 => "calms", 24 => high <= 0 ? $"gives {size} endurance" : $"takes {size} endurance", 30 or 86 => "makes a creature less watchful", 20 => lasts ? "blinds" : "cures blindness", 21 or 64 => $"stuns for {Math.Abs(fx.Base) / 1000f:0.#} seconds", 22 => "charms", 23 => "frightens",
+                27 => "removes magic", 31 => "puts to sleep", 32 => $"makes {ItemDatabase.Get(DroppedItems.FindId(fx.Base) ?? "")?.Name ?? "an item"}",
+                33 or 71 => Loaded.IsValueCreated && Loaded.Value.Pets.TryGetValue(spell.PetType, out ItemPet? pet) ? $"calls a servant of level {pet.Level}" : "calls a servant",
+                35 when fx.Base < 0 => "cures disease", 36 when fx.Base < 0 => "cures poison", 40 => "nothing can harm the target, who cannot act either", 42 => "moves a short way",
+                46 => $"{size} {more} resistance to fire", 47 => $"{size} {more} resistance to cold", 48 => $"{size} {more} resistance to poison",
+                49 => $"{size} {more} resistance to disease", 50 => $"{size} {more} resistance to magic",
+                55 => $"soaks up {size} damage", 57 => "floats", 58 => "looks like something else", 59 => $"hurts attackers for {size}", 63 => "makes the target forget",
+                65 or 66 => "sees in the dark", 68 => "sends the servant back for its mana", 69 => $"{size} {more} health at most", 74 => "looks dead", 85 => "gives the weapon a spell of its own",
+                87 => "sees farther", 96 => "silences", 97 => $"{size} {more} mana at most", 99 => "roots to the spot", _ => null,
+            };
+            if (part != null && !parts.Contains(part)) parts.Add(part);
+        }
+        if (spell.IsLifetap) parts.Add(spell.IsBeneficial ? "at the caster's own expense" : "for the caster's own good");
+        if (spell.TargetType is 9 or 10 or 11) parts.Add(spell.TargetType switch { 9 => "only animals", 10 => "only the undead", _ => "only summoned creatures" });
+        if (spell.TargetType == CombatEngine.AreaAroundTarget) parts.Add("around the target");
+        string text = string.Join(", ", parts);
+        return text.Length == 0 ? "" : char.ToUpperInvariant(text[0]) + text[1..] + ".";
+    }
+}
+
+/// <summary>Which of two spells wins when both change the same thing, as EverQuest decides it: slot by slot.</summary>
+internal static class SpellStacking
+{
+    internal enum Outcome { Apart, Stronger, Weaker }
+
+    /// <summary>Effects that two spells cannot both have in the same slot.</summary>
+    internal static bool Competes(int kind) => kind is 0 or 1 or 2 or 3 or >= 4 and <= 11 or 15 or >= 46 and <= 50 or 55 or 58 or 59 or 69 or 85 or 97;
+
+    /// <summary>How the new effect fares against one that is there. Equal strength counts as stronger, so that a spell can be renewed.</summary>
+    internal static Outcome Compare(ActiveEffect there, ActiveEffect next)
+    {
+        if (there.IsDebuff != next.IsDebuff || there.IsPermanent) return Outcome.Apart;
+        bool meets = false;
+        foreach (int[] line in next.Lines)
+            foreach (int[] other in there.Lines)
+            {
+                if (line[0] != other[0] || line[1] != other[1]) continue;
+                if (line[2] < other[2]) return Outcome.Weaker;
+                meets = true;
+            }
+        return meets ? Outcome.Stronger : Outcome.Apart;
+    }
+
+    /// <summary>Puts the effect in the list in place of what it outdoes. False when something stronger is there.</summary>
+    internal static bool Place(List<ActiveEffect> effects, ActiveEffect next)
+    {
+        bool Same(ActiveEffect e) => string.Equals(e.Id, next.Id, StringComparison.OrdinalIgnoreCase);
+        if (effects.Any(e => !Same(e) && Compare(e, next) == Outcome.Weaker)) return false;
+        effects.RemoveAll(e => !Same(e) && Compare(e, next) == Outcome.Stronger);
+        int index = effects.FindIndex(Same);
+        if (index >= 0) effects[index] = next;
+        else effects.Add(next);
+        return true;
+    }
+}

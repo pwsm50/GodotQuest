@@ -173,7 +173,6 @@ public sealed partial class CombatEngine
 
     private void LandItemSpell(MobSpell spell, CombatMob? target)
     {
-        const int areaAroundTarget = 8;
         if (spell.Has(GoodwillEffect))
         {
             VisualEffect?.Invoke(spell.Look, null, false);
@@ -181,7 +180,7 @@ public sealed partial class CombatEngine
             return;
         }
         if (!HitsEnemies(spell) || spell.IsBeneficial && target == null) { LandOnPlayer(spell); return; }
-        if (!spell.IsAroundCaster && spell.TargetType != areaAroundTarget)
+        if (!spell.IsAroundCaster && spell.TargetType != AreaAroundTarget)
         {
             if (target != null) LandOnMob(spell, target);
             return;
@@ -195,14 +194,28 @@ public sealed partial class CombatEngine
         }
     }
 
-    private void LandOnPlayer(MobSpell spell)
+    /// <param name="by">The class spell behind it, or null when an item casts.</param>
+    private void LandOnPlayer(MobSpell spell, ClassCast? by = null)
     {
-        int level = _player.Level;
+        int level = by?.Caster._player.Level ?? _player.Level;
         bool instant = spell.DurationFormula == 0;
-        VisualEffect?.Invoke(spell.Look, null, false);
-        if (spell.OnYou != "") Message?.Invoke(spell.OnYou);
+        if (by == null) VisualEffect?.Invoke(spell.Look, null, false);
+        if (spell.OnYou != "" && by?.Pulse != true) Message?.Invoke(spell.OnYou);
         if (spell.PetType != "") { SummonItemPet(spell.PetType); return; }
         if (spell.Destination is { } place) { PlayerTeleported?.Invoke(place); return; }
+        // More health at most comes before what fills it.
+        ActiveEffect? lasting = by != null ? by.Caster.LastingPart(by, _player.Level, onPlayer: true) : SpellEffects.Build(spell, level, level, onPlayer: true, _rng);
+        if (lasting != null)
+        {
+            if (by == null) lasting.Source = "Item";
+            if (!_player.AddEffect(lasting))
+            {
+                if (by is not { Pulse: true }) (by?.Caster ?? this).Message?.Invoke(NoHold);
+                return;
+            }
+            if (lasting.IllusionRace != 0) Cure(e => e.IllusionRace != 0 && e.Id != lasting.Id);
+            if (lasting.IsInvulnerable) StopAutoAttack();
+        }
         foreach (MobSpellEffect fx in spell.Effects)
         {
             int value = fx.Value(level, _rng);
@@ -210,7 +223,8 @@ public sealed partial class CombatEngine
             {
                 case 0 when !instant: break;
                 case 0 or 79:
-                    if (value > 0) ApplyHealing(value);
+                    if (value > 0 && by != null) by.Caster.HealFriend(this, by.Ability, by.Scaled(value + value * by.Caster.Focus(MoreHealing, by.Ability) / 100));
+                    else if (value > 0) ApplyHealing(value);
                     else if (value < 0) { CombatText?.Invoke(null, "Damage", -Math.Min(_player.Hp, -value)); _player.TakeDamage(-value); }
                     break;
                 case 15 when instant: _player.RestoreMana(value); break;
@@ -229,11 +243,6 @@ public sealed partial class CombatEngine
                 case 77: Message?.Invoke("You have no corpse to find."); break;
             }
         }
-        if (SpellEffects.Build(spell, level, level, onPlayer: true, _rng) is not { } lasting) return;
-        if (lasting.IllusionRace != 0) Cure(e => e.IllusionRace != 0);
-        lasting.Source = "Item";
-        _player.AddEffect(lasting);
-        if (lasting.IsInvulnerable) StopAutoAttack();
     }
 
     private void Cure(Func<ActiveEffect, bool> cured)
@@ -241,9 +250,9 @@ public sealed partial class CombatEngine
         foreach (string id in _player.ActiveEffects.Where(e => !e.IsWorn && cured(e)).Select(e => e.Id).ToList()) _player.RemoveEffect(id);
     }
 
-    private void LandOnMob(MobSpell spell, CombatMob mob)
+    private void LandOnMob(MobSpell spell, CombatMob mob, ClassCast? by = null)
     {
-        VisualEffect?.Invoke(spell.Look, mob, false);
+        VisualEffect?.Invoke(by?.Ability ?? spell.Look, mob, false);
         if (WrongKind(spell, mob) != null) return;
         if (mob.Profile.Has(MobSpecial.MagicImmune) || mob.Profile.Has(MobSpecial.PlayerImmune))
         {
@@ -261,7 +270,7 @@ public sealed partial class CombatEngine
             CombatText?.Invoke(mob, "Resist", 0);
             return;
         }
-        if (spell.OnOther != "") Near(mob, mob.Name + spell.OnOther);
+        if (spell.OnOther != "" && by?.Pulse != true) Near(mob, mob.Name + spell.OnOther);
 
         int damage = 0;
         bool forgets = false;
@@ -270,16 +279,20 @@ public sealed partial class CombatEngine
             int value = fx.Value(level, _rng);
             if (fx.Kind == 63) forgets |= Roll(value);
             if (fx.Kind is 0 or 79 && value < 0 && (spell.DurationFormula == 0 || fx.Kind == 79)) damage += Math.Max(1, -value * strength / 100);
+            else if (fx.Kind == 0 && value > 0 && spell.DurationFormula == 0) HealMob(mob, value);
             else if (fx.Kind == 15 && spell.DurationFormula == 0 && value < 0) mob.Mana = Math.Max(0, mob.Mana + value);
             else if (fx.Kind == 27) DispelMob(mob, value);
             else if (fx.HasLevelLimit && fx.Max > 0 && mob.Level > fx.Max) Message?.Invoke($"{mob.Name} is too powerful for {spell.Name}.");
         }
-        ActiveEffect? lasting = SpellEffects.Build(spell, level, mob.Level, onPlayer: false, _rng);
+        if (by != null) damage = by.Scaled(damage + damage * Focus(MoreDamage, by.Ability) / 100);
+        ActiveEffect? lasting = by != null ? LastingPart(by, mob.Level, onPlayer: false) : SpellEffects.Build(spell, level, mob.Level, onPlayer: false, _rng);
         if (lasting != null && TrimForImmunity(mob, lasting))
         {
             lasting.Caster = this;
-            mob.Effects.RemoveAll(e => e.Id == lasting.Id);
-            mob.Effects.Add(lasting);
+            // Kind spells such as a calming one count as harm to a creature that hates the caster.
+            if (by != null) lasting.IsDebuff = true;
+            if (!SpellStacking.Place(mob.Effects, lasting)) Message?.Invoke(NoHold);
+            else if (by != null && spell.IsLifetap) TakeOpposite(lasting);
             SyncHpBonus(mob);
             if (mob.IsControlled && mob.Casting != null) InterruptMobCast(mob);
         }
@@ -317,17 +330,7 @@ public sealed partial class CombatEngine
 
     private void SummonItemPet(string type)
     {
-        if (ItemSpells.Pet(type) is not { } pet || _pet is { IsAlive: true }) return;
-        var (name, model) = pet.Race switch
-        {
-            60 => ("Skeleton", "skeleton"), 75 => ("Fire Elemental", "elemental_fire"), 120 => (type == "Mistwalker" ? type : "Spirit Wolf", "wolf"), _ => ("Pet", ""),
-        };
-        _pet = new PetState
-        {
-            TemplateId = PetState.FromItem + type, Level = pet.Level, Hp = pet.Hp, MaxHp = pet.Hp, DamageMin = pet.DamageMin, DamageMax = pet.DamageMax,
-            AttackDelaySeconds = pet.Delay / 10f, Name = name, ModelCode = model,
-        };
-        Message?.Invoke($"{_pet.Name} answers your call.");
+        if (ItemSpells.Pet(type) is { } pet && _pet is not { IsAlive: true }) SummonCreature(PetState.FromItem + type, type, pet);
     }
 
     /// <summary>Sends the pet back for most of the mana its spell costs, less when it is hurt.</summary>
@@ -378,6 +381,6 @@ public sealed partial class CombatEngine
 
     private void Proc(ItemEffect proc, CombatMob mob)
     {
-        if (ItemSpells.Get(proc.SpellId) is { } spell) LandItemSpell(spell, mob);
+        if ((ItemSpells.Get(proc.SpellId) ?? ClassSpells.Get(proc.SpellId)?.Spell) is { } spell) LandItemSpell(spell, mob);
     }
 }
