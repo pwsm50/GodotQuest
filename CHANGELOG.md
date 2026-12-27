@@ -1,5 +1,12 @@
 # EverQuest changelog
 
+## Unreleased — Smoother falling
+
+- The falling animation repeats without a pause for every race, instead of freezing on its last frame.
+- Falling gets no faster than 30 meters a second. Before, long falls kept getting faster without a limit.
+- The character no longer shakes on screen in a fall.
+- Other players in the air show their jump or fall instead of running there. See [falling](docs/reference/combat-movement.md#falling).
+
 ## Unreleased — New maps, and tracking
 
 - Both maps are drawn from the real terrain of each zone, with north up, trees, water, buildings and the ways to other zones. In dungeons and cities they show the floor you are on.

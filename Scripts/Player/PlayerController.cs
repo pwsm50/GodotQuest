@@ -24,6 +24,8 @@ public partial class PlayerController : CharacterBody3D
     private const float LevitateRiseSpeed = 2f;
     public const float JumpHeightMeters = 1.2f;
     public const float Gravity = 24f;
+    /// <summary>Falling gets no faster than this, after about 19 m. Set by feel: no source gives a number.</summary>
+    public const float MaxFallSpeed = 30f;
     public const float StepHeight = 1.0f;
     private const float MaxSlopeDegrees = 80f;
     private const float FullSpeedDegrees = 65f;
@@ -98,6 +100,9 @@ public partial class PlayerController : CharacterBody3D
     private string? _jumpAcrossClip;
     private string? _jumpInPlaceClip;
     private float _lastPlanarSpeed;
+    private Vector3 _stepFrom, _stepTo;
+    private ulong _stepFrame;
+    private float _modelLift;
 
     public float FacingYaw { get; private set; }
     /// <summary>Options slider value: scales walk/run animation speed (movement-speed scaling is applied on top).</summary>
@@ -116,6 +121,24 @@ public partial class PlayerController : CharacterBody3D
     private bool _phased;
     public bool IsGrounded => !_phased && IsOnFloor();
     public Vector3 LastSafePosition => _lastSafe;
+
+    /// <summary>
+    /// Where to draw the character this frame. The body moves in physics steps, 60 a second, and the screen usually
+    /// refreshes at another rate, so this runs from the previous step to the last one. Rules use GlobalPosition.
+    /// </summary>
+    public Vector3 VisualPosition
+    {
+        get
+        {
+            var at = GlobalPosition;
+            // Put somewhere else since the last step, or no longer stepping.
+            if (at != _stepTo || Engine.GetPhysicsFrames() - _stepFrame > 1) return at;
+            return _stepFrom.Lerp(at, Math.Clamp((float)Engine.GetPhysicsInterpolationFraction(), 0f, 1f));
+        }
+    }
+
+    public override void _Process(double delta)
+        => _modelRoot.Position = VisualPosition - GlobalPosition + Vector3.Up * _modelLift;
     public bool HasMoveClip => _walkClip != null || _runClip != null;
     public AvatarAnimState CurrentState => _currentState;
     public string CurrentClip => Shot?.Clip ?? _currentClip ?? "";
@@ -288,7 +311,8 @@ public partial class PlayerController : CharacterBody3D
         _modelScale = EqModelSizes.Scale(_modelCode, _raceSize);
         _visualHeight = _modelHeight > 0f ? _modelHeight * _modelScale : EqModelSizes.Height(_modelCode, _raceSize);
         _modelRoot.Scale = Vector3.One * _modelScale;
-        _modelRoot.Position = new Vector3(0f, -_modelSole * _modelScale, 0f);
+        _modelLift = -_modelSole * _modelScale;
+        _modelRoot.Position = new Vector3(0f, _modelLift, 0f);
 
         // Capsule matches the character's race height so big races do not clip through doorways/ceilings.
         _capsuleHeightMeters = Mathf.Clamp(_visualHeight, 0.9f, 3.4f);
@@ -555,7 +579,7 @@ public partial class PlayerController : CharacterBody3D
             Velocity = new Vector3(Velocity.X, Submerged(.05f) ? LevitateRiseSpeed : Submerged(-.02f) && Velocity.Y <= LevitateRiseSpeed ? 0f
                 : MathF.Max(Velocity.Y - Gravity * dt, -LevitateSinkSpeed), Velocity.Z);
         else if ((!Flying || _dead) && !grounded && !_swimming)
-            Velocity = new Vector3(Velocity.X, Velocity.Y - Gravity * dt, Velocity.Z);
+            Velocity = new Vector3(Velocity.X, MathF.Max(Velocity.Y - Gravity * dt, -MaxFallSpeed), Velocity.Z);
         else if (!Flying && !_swimming && Velocity.Y < 0f)
             Velocity = new Vector3(Velocity.X, 0f, Velocity.Z);
 
@@ -627,7 +651,8 @@ public partial class PlayerController : CharacterBody3D
 
         // A long drop from a platform can still have valid terrain below it.
         // Wait until the entire capsule is below every collision triangle in the zone.
-        if (!Phasing && GlobalPosition.Y + _capsuleHeightMeters < _lowestCollisionY)
+        bool rescued = !Phasing && GlobalPosition.Y + _capsuleHeightMeters < _lowestCollisionY;
+        if (rescued)
         {
             Rescue();
         }
@@ -644,6 +669,7 @@ public partial class PlayerController : CharacterBody3D
         {
             _safeTimer = 0f;
         }
+        (_stepFrom, _stepTo, _stepFrame) = (rescued ? GlobalPosition : before, GlobalPosition, Engine.GetPhysicsFrames());
     }
 
     private static float YawDelta(float from, float to) => MathF.Atan2(MathF.Sin(to - from), MathF.Cos(to - from));
@@ -864,6 +890,8 @@ public partial class PlayerController : CharacterBody3D
     {
         if (to == AvatarAnimState.Death) return .1f;
         if (to is AvatarAnimState.Jump) return .12f;
+        // The jump ends in another posture than the fall begins in.
+        if (to is AvatarAnimState.Fall) return .25f;
         // Landing swings the arms a long way, so it needs longer than other steps.
         if (from is AvatarAnimState.Jump or AvatarAnimState.Fall) return .25f;
         if (Posture(from) || Posture(to)) return .22f;

@@ -28,6 +28,7 @@ public static class SelfTestRunner
         var center = world.PlayerSpawn + Vector3.Up*300;
         var tree = host.GetTree();
         bool passed = true;
+        int falls = 0;
         foreach (int angle in new[] { 0, 45, 60, 70, 80 })
         {
             ramp.Rotation = Vector3.Back * Mathf.DegToRad(angle);
@@ -42,7 +43,11 @@ public static class SelfTestRunner
                 player.SetTestInput(input);
                 var start = player.GlobalPosition;
                 const int ticks = 12;
-                for (int i=0;i<ticks;i++) await host.ToSignal(tree,SceneTree.SignalName.PhysicsFrame);
+                for (int i=0;i<ticks;i++)
+                {
+                    await host.ToSignal(tree,SceneTree.SignalName.PhysicsFrame);
+                    if (player.CurrentState == AvatarAnimState.Fall) falls++;
+                }
                 var move = player.GlobalPosition-start;
                 // At camera yaw zero, right is +X and forward is -Z.
                 var heading = new Vector2(move.X,-move.Z).Normalized();
@@ -69,7 +74,8 @@ public static class SelfTestRunner
         for (int i=0;i<3;i++) await host.ToSignal(tree,SceneTree.SignalName.PhysicsFrame);
         bool rescued = player.FallRescueCount == rescues+1 && player.GlobalPosition.DistanceTo(center)<1f;
         GD.Print($"Slope checks passed: {passed}, long fall landed: {landed}, below-zone rescue: {rescued}");
-        passed &= landed && rescued;
+        GD.Print($"Slope ticks with the falling animation: {falls}");
+        passed &= landed && rescued && falls == 0;
         return passed;
     }
 
