@@ -63,7 +63,6 @@ Code: `ContentRuntime.Heights.cs`, for the game and the server alike.
 - Gkzzallk and Hollish Tnoops come through [their quests](quests.md).
 - 13 merchants have no stock. See [merchants](merchants.md#known-gaps).
 - The Keeper's four hour lock is not saved.
-- In the Plane of Hate about nine creatures cross between floors through the air for part of their route.
 
 ## Rebuilding and checking
 

@@ -673,7 +673,9 @@ internal static class OnlineChecks
         Check(true, "they hear each other's group talk");
 
         // The friend kills alone, with the player near: both learn, the friend gets the loot.
-        var prey = game.Content.Npcs.Where(n => n.IsRemote && n.IsAlive && n.Def.IsAttackable && n.Def.Level >= 5 && game.MobOf(n) is { AttacksOnSight: false, Aggroed: false }).MinBy(n => n.Def.Level)!;
+        // The checks before may have killed them all. The wolves are back within a minute.
+        SpawnedNpc prey = null!;
+        await Until(() => (prey = game.Content.Npcs.Where(n => n.IsRemote && n.IsAlive && n.Def.IsAttackable && n.Def.Level >= 5 && game.MobOf(n) is { AttacksOnSight: false, Aggroed: false }).MinBy(n => n.Def.Level)!) != null, "something to hunt", 90);
         game.Character.SetLevel(8);
         app.World.Player.TeleportTo(new Vector3(prey.WorldX + 20, prey.WorldY + .1f, prey.WorldZ));
         walk(new Vector3(prey.WorldX - 2, prey.WorldY, prey.WorldZ));
