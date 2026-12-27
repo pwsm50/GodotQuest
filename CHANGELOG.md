@@ -37,6 +37,7 @@
 - In the Plane of Justice the emblem in the glass floors shows as an etching.
 - The blue fire in the Planes of Earth, Innovation and Time moves: tinted glass with flames that climb, flicker and go out unevenly at the top. It was a still picture.
 - More still pictures move with EverQuest's own frames, blended smoothly: the plasma lamps in Innovation, the glowing coals in the braziers of Tranquility and Bastion of Thunder, the mud in the Plane of Earth, the small rain in Tranquility, and the water in the buckets of Justice and Knowledge.
+- The streams and waterfalls in the Planes of Nightmare, Storms and Time follow their bends with long white streaks, instead of straight stripes.
 
 ## Unreleased — Swimming where you are headed
 
