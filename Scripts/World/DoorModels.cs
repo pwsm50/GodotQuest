@@ -96,6 +96,8 @@ internal sealed class DoorModels
         if (image.IsCompressed() && image.Decompress() != Error.Ok) return null;
         if (image.HasMipmaps()) image.ClearMipmaps();
         image.Convert(Image.Format.Rgba8);
+        // EverQuest stores a DDS bottom row first. A BMP already comes out upright.
+        if (!bmp) image.FlipY();
         if (bmp && masked && bytes.Length > 58 && BitConverter.ToInt16(bytes, 28) <= 8)
         {
             int palette = 14 + BitConverter.ToInt32(bytes, 14);

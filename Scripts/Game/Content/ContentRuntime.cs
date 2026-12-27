@@ -29,6 +29,8 @@ public sealed class SpawnedNpc
     /// <summary>Fighting, chasing or walking home. Patrol movement waits until this clears.</summary>
     internal bool Busy { get; set; }
     internal bool Swimming { get; set; }
+    /// <summary>Seconds until it looks around for enemies among the other creatures.</summary>
+    internal float QuarrelWait { get; set; }
     internal float HomeY { get; set; }
     /// <summary>Researched spawns: where it came up, in offsets, which is not always the listed point.</summary>
     internal float HomeX { get; set; }
@@ -414,6 +416,7 @@ public sealed partial class ContentRuntime
         bool fought = npc.Def.IsAttackable;
         npc.Def = npc.Def.SelectOccupant(_rolls, null, _epic);
         npc.Def.Provoked = false;
+        npc.Def.Allegiance = null;
         Weigh(npc);
         npc.OffsetX = npc.Def.OffsetX;
         npc.OffsetZ = npc.Def.OffsetZ;

@@ -68,6 +68,8 @@ public sealed class NpcDef
     /// <summary>The researched spawn point behind this spawn, with its timers, weights and rules.</summary>
     internal SpawnPoint? Point { get; set; }
     internal CreatureType? Creature { get; private set; }
+    /// <summary>Armor that a person without research data wears: 0 cloth, 1 leather, 2 chain, 3 plate.</summary>
+    internal int Outfit { get; init; }
     /// <summary>Whether this creature attacks the current character on sight, once its faction has been weighed.</summary>
     internal bool? Hostile { get; set; }
     /// <summary>It regards the player threateningly: near them it may attack at any moment, but need not.</summary>
@@ -76,7 +78,13 @@ public sealed class NpcDef
     internal bool Provoked { get; set; }
     private bool _attackable;
     /// <summary>The creature's faction group in the research, or 0. Its primary faction judges the player, and its death moves several.</summary>
-    internal int FactionGroup => Creature?.Faction ?? FactionTable.FaydarkGroup(NpcTypeId);
+    internal int FactionGroup => Allegiance ?? Creature?.Faction ?? FactionTable.FaydarkGroup(NpcTypeId);
+    /// <summary>The group a quest script moved it to. Zero means none. Lasts until it comes up again.</summary>
+    internal int? Allegiance { get; set; }
+    /// <summary>Attacks other creatures whose faction its group hates. Those who offer a service never leave their spot for it.</summary>
+    internal bool Quarrels => !IsMerchant && !IsGuildMaster && !IsRaidBoss && (Creature != null ? FactionTable.Quarrels(NpcTypeId) : FactionTable.FaydarkQuarrels(NpcTypeId));
+    internal bool IsBold => Creature != null && FactionTable.IsBold(NpcTypeId);
+    internal float HearingMeters => Creature != null ? FactionTable.HearingMeters(NpcTypeId) : 0f;
     internal NpcDef Copy() => (NpcDef)MemberwiseClone();
     /// <summary>Guild masters and quest givers keep their name and role whatever the point rolls.</summary>
     private bool _keepsRole;
@@ -99,6 +107,7 @@ public sealed class NpcDef
         GroundHintY = null;
         Hostile = null;
         Wary = Provoked = false;
+        Allegiance = null;
     }
 
     /// <summary>The same point occupied by another creature.</summary>
@@ -120,6 +129,7 @@ public sealed class NpcDef
         result.IsRaidBoss = type.Raid;
         result.Hostile = false;
         result.Wary = result.Provoked = false;
+        result.Allegiance = null;
         if (_keepsRole) return result;
         result.Name = type.Name;
         result.Kind = type.Kind;
@@ -241,7 +251,7 @@ public sealed class NpcDef
 
     /// <summary>Creatures of one group help each other. Null for animals and loners.</summary>
     public string? SocialGroup => Kind != NpcKind.Mob ? null
-        : Creature != null ? FactionTable.Clan(Creature.Faction)
+        : Creature != null ? FactionTable.Clan(FactionGroup)
         : Named("orc") ? "orc" : Named("goblin") ? "goblin" : Named("gnoll") ? "gnoll" : Named("kobold") ? "kobold"
         : Named("bandit", "brigand") ? "bandit" : Named("faerie", "pixie") ? "faerie" : Named("brownie") ? "brownie"
         : Named("lizard") ? "lizardman" : Named("minotaur") ? "minotaur" : null;

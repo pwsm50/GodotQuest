@@ -165,8 +165,8 @@ public partial class GameplaySession
                 case "/give": GiveCommand(arg); break;
                 case "/summonmob": SummonCommand(arg); break;
                 case "/bot": BotCommand(arg); break;
-                case "/summongroup": SummonParty(false); break;
-                case "/summonraid": SummonParty(true); break;
+                case "/summongroup": SummonParty(false,arg); break;
+                case "/summonraid": SummonParty(true,arg); break;
                 case "/invite": case "/kick": case "/raidinvite": case "/raidkick": case "/groupleader":
                 case "/groupcreate": case "/raidcreate": case "/raiddisband": case "/leave": case "/raidloot":
                     PartyCommand(cmd,arg); break;
@@ -193,10 +193,13 @@ public partial class GameplaySession
                     break;
                 case "/faction": case "/factions": FactionCommand(arg); break;
                 case "/assist": case "/ass":
-                    if (TargetingSelf && Combat.Mobs.FirstOrDefault(m=>m.Aggroed && m.IsAlive && !m.AggroPet) is {} attacker)
+                    if (TargetingSelf && Combat.Mobs.FirstOrDefault(m=>m.Aggroed && m.IsAlive && m.Holder==null && !m.AggroPet) is {} attacker)
                         SelectTarget(Content.FindNpc(attacker.DefId));
                     else if (Target!=null && _combatMobs.TryGetValue(Target.Id,out var enemy) && enemy.Aggroed && !enemy.AggroPet)
-                        SelectTarget(null,self:true);
+                    {
+                        if (_bots.FirstOrDefault(b=>b.Engine==enemy.Holder) is {} fighter) SelectTarget(fighter.Actor);
+                        else SelectTarget(null,self:true);
+                    }
                     else Info("No available assist target.");
                     break;
                 case "/attack": case "/autoattack":
@@ -240,8 +243,8 @@ public partial class GameplaySession
                     Info("/kill · Debug Mode only · defeat your targeted mob with normal kill rewards");
                     Info("/give item name [count] · Debug Mode only · puts any item in your inventory");
                     Info("/summonmob name [count] · Debug Mode only · brings up any creature of any zone, as it is in the wild");
-                    Info("/bot [count] · /bot list · /bot clear · /bot group Kessa Orlen");
-                    Info("/summongroup · /summonraid · test players with one free spot · /tell Kessa invite please asks to join");
+                    Info("/bot [count] [gear] [level] [classes] · /bot list · /bot hold · /bot hunt · /bot clear · /bot group Kessa Orlen");
+                    Info("/summongroup · /summonraid [basic, medium or best] [level] · test players with one free spot · /tell Kessa invite please asks to join");
                     Info("/invite · /kick · /leave · /raidinvite · /raidkick · /groupleader · /raidloot · /raiddisband");
                     Info("/newchat [name] · /renamechat name · /clear view · Right-click for filters");
                     Info("/say /em /shout /ooc /auction /g /gu /tell (local only) · %t inserts target");

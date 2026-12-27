@@ -69,6 +69,8 @@ public sealed class ActiveEffect
     public int ZoomPercent { get; set; }
     public int PoisonCounters { get; set; }
     public int DiseaseCounters { get; set; }
+    /// <summary>Whose spell it is, when it works on a mob.</summary>
+    [System.Text.Json.Serialization.JsonIgnore] internal Combat.CombatEngine? Caster { get; set; }
 
     public bool IsPermanent => DurationSeconds <= 0f;
     internal const string WornPrefix = "worn:";
@@ -570,7 +572,8 @@ public sealed class CharacterState
 
     public void AddEffect(ActiveEffect effect)
     {
-        if (effect == null || string.IsNullOrWhiteSpace(effect.Id)) return;
+        // The rest of the spell that killed must not follow the character back to life.
+        if (effect == null || string.IsNullOrWhiteSpace(effect.Id) || !IsAlive) return;
         if (effect.DurationSeconds > 0f && effect.RemainingSeconds <= 0f)
             effect.RemainingSeconds = effect.DurationSeconds;
         int index = _effects.FindIndex(e => string.Equals(e.Id, effect.Id, StringComparison.OrdinalIgnoreCase));
@@ -596,6 +599,7 @@ public sealed class CharacterState
     public ActiveEffect? GetEffect(string id)
         => _effects.FirstOrDefault(e => string.Equals(e.Id, id, StringComparison.OrdinalIgnoreCase));
 
+    /// <summary>Ends every spell and song, good or bad. What worn items give stays.</summary>
     public void ClearEffects()
     {
         if (_effects.Count == 0) return;

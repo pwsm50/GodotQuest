@@ -7,6 +7,7 @@ Every EverQuest faction through Planes of Power is in the game: 508 factions, 1,
 | Data | `Scripts/Game/Content/Factions.json`, written by `node tools/build-factions.cjs`. Never edit it by hand |
 | Lookup and the character's standings | `Scripts/Game/Factions.cs` |
 | What standing does in the world | `Scripts/Game/GameplaySession.Factions.cs` |
+| Fights among creatures | `Scripts/Game/GameplaySession.Quarrels.cs` |
 | Checks | `Scripts/Diagnostics/FactionChecks.cs` |
 
 ## Rules
@@ -15,11 +16,30 @@ Every EverQuest faction through Planes of Power is in the game: 508 factions, 1,
 - **Reactions**, by standing: Ally 1,100, Warmly 750, Kindly 500, Amiable 100, Indifferent 0, Apprehensive −100, Dubious −500, Threatening −750, Scowls below that.
 - **Kills** move every faction of the victim's group, with the classic messages. A kill counts when it would also give the player loot, so a guard's kill changes nothing.
 - **Attack on sight.** Those who scowl attack. Threatening ones look once a second at a player beside them and attack one time in four. The chance is the emulator's, the interval is a guess. In Greater Faydark only orcs do this among creatures, and there threatening orcs attack at once.
+- **Bold creatures.** 276 creatures, such as the orcs and gnolls of Highpass, attack however far the player is above their level.
 - **Townspeople** and guards who hate the player attack too, and can then be fought. Merchants never start a fight. Guards and others of level 18 and up attack however high the player's level is.
 - **Attacking peaceful townspeople** takes a second press of attack within five seconds. Friends of the victim within their own watch distance join in. They respawn at peace unless their faction now hates the player.
 - **Merchants** refuse dubious or worse customers, with EverQuest's own words, and customers they cannot see. Amiable or better counts as 11 more charisma, and apprehensive merchants charge more.
+- **Goods kept back.** 125 merchants hold back some goods from anyone whose own standing is below −100. This only shows when an Alliance spell or a worn item opened the shop, because neither counts here.
+- **Alliance** (enchanter 8), **Benevolence** (20), **Collaboration** (51, above the level limit) and **Cinda's Charismatic Carillon** (bard 11) lift the standing with the target's faction by 100, 200, 300 and 10 plus 10 a level, never more than 300. The lift lasts until the spell wins over another faction or the character dies or leaves the zone. The Rod of Insidious Glamour and the Ornate Velium Pendant cast Alliance. The Celestial Scabard casts the guides' version, worth 2,200.
 - **Illusions** replace the race. Factions marked `sees` look through shapes that nobody is born with, such as a skeleton. Tree and minor illusion hide the race entirely.
+- **Feigning death** makes everyone indifferent, and a charmed creature judges its master amiably.
 - **Greater Faydark** uses ProjectEQ's creature numbers, so its creatures are matched to TAKP by name in the research crosswalk. Merchant Vaelias, the orc legionnaire and Feyana Lightwing got the group of a neighbor, which is a guess. Stefan and Seana Marsinger have none.
+
+## Fights among creatures
+
+1,687 creatures attack others whose faction their group hates, such as bandits and lions in the Karanas. They look around about once a second within their own watch distance, by the same level rule as for players. The loser dies with no reward or faction change for the player.
+
+Some limits are choices, not research:
+
+- Fights only start within 150 m of the player, so that zones do not empty themselves unseen.
+- A creature gives up 60 m from its post, as guards do.
+- Townspeople and guards fight back but are not hurt. Merchants, guild masters and raid bosses take no part.
+- Friends do not join a fight between creatures.
+
+A quest script can also set two characters on each other. That fight is to the death, for townspeople too, and the loser comes back at peace.
+
+Scripts can move a character to another faction group, or to none, until it comes up again. Six do: Captain Klunga, Nitram Anizok, and Imxil Tbrow and Talym Shoontar twice each.
 
 ## For quests
 
@@ -33,8 +53,14 @@ Every EverQuest faction through Planes of Power is in the game: 508 factions, 1,
 
 ## Known gaps
 
-- Alliance, Benevolence, Collaboration and Cinda's Charismatic Carillon do not raise standing yet.
-- Captain Klunga and five other scripted changes of allegiance are not in the game ([list](../research/factions/evidence/t-switches.tsv)).
+- The quest script for Kael's armor raises faction 188, which is Yeti. Kromrif (419) was probably meant. The scripts are unchanged, so the mistake is in the game.
+- Of 125 merchants that keep goods back, 52 are in the merchant data. The others stand in zones without it.
+
+## Research the game does not use
+
+- The Quarm and IdleQuest tables describe two other servers and are there for comparison.
+- 1,610 of the 2,118 faction records have no creature, quest or item that touches them.
+- Everything for zones that cannot be entered yet is loaded, and works once the zone opens.
 
 ## Checking
 

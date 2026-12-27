@@ -59,7 +59,7 @@ public sealed partial class CombatEngine
         }
         if (rules.DeathTouchSeconds > 0f)
         {
-            bool woken = fighting || present && _mobs.Any(m => m.IsAlive && m.Aggroed && m.PlayerDamage > 0 && m.Raid?.Wakes == rules.TypeId);
+            bool woken = fighting || present && AllMobs.Any(m => m.IsAlive && m.Aggroed && TakesPart(m) && m.PlayerDamage > 0 && m.Raid?.Wakes == rules.TypeId);
             if (woken)
             {
                 mob.TouchWait -= dt;
@@ -74,17 +74,17 @@ public sealed partial class CombatEngine
         if (mob.IdleShoutWait > 0f) return;
         mob.IdleShoutWait = IdleShoutSeconds;
         RaidShout?.Invoke(mob, rules.IdleShout);
-        foreach (CombatMob other in _mobs.Where(m => m.IsAlive && m != mob && Hears(rules, m) && DistanceToPlayer(m) <= HearMeters).DistinctBy(m => m.Name))
+        foreach (CombatMob other in AllMobs.Where(m => m.IsAlive && m != mob && Hears(rules, m) && DistanceToPlayer(m) <= HearMeters).DistinctBy(m => m.Name))
             Message?.Invoke($"{other.Name} says, '{rules.IdleAnswer}'");
     }
 
     private void CallZone(CombatMob mob, RaidRules rules)
     {
         RaidShout?.Invoke(mob, rules.CallsZone);
-        foreach (CombatMob other in _mobs)
+        foreach (CombatMob other in AllMobs)
         {
             if (other == mob || !other.IsAlive || other.Aggroed || other.IsCharmed || other.IsControlled || !Hears(rules, other)) continue;
-            other.Aggroed = true;
+            Anger(other);
             other.AttackTimer = Math.Max(other.AttackTimer, 1f);
         }
     }

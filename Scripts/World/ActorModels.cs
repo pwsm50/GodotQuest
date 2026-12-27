@@ -61,7 +61,7 @@ internal sealed class ActorModels(string zone, NearMobTemplate fallback, string?
         string code = def.ModelCode.Trim().ToLowerInvariant();
         if (code.Length == 0) return fallback;
         int skin = RegionalSkin(def.HomeZone ?? zone,code,def.Name);
-        if (skin==0) skin=def.Creature?.Texture ?? 0;
+        if (skin==0) skin=def.Creature?.Texture ?? def.Outfit;
         int face=code=="hum" && def.Name=="Priest of Discord" ? 4 : 0;
         int head=face>0 ? 0 : def.Creature?.Head ?? 0;
         string key = (face>0 ? $"{code}:face{face}" : skin==0 ? code : $"{code}:skin{skin}") + (head==0 ? "" : $":head{head}");

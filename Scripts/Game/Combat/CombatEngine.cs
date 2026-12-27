@@ -28,7 +28,6 @@ public sealed partial class CombatMob
     public float Yaw { get; set; }
     public int XpReward { get; set; }
     public int CoinReward { get; set; }
-    public bool Aggroed { get; set; }
     public bool AggroPet { get; set; }
     /// <summary>Starts a fight with a player who comes close. Everything else waits to be attacked.</summary>
     public bool AttacksOnSight { get; set; }
@@ -42,8 +41,6 @@ public sealed partial class CombatMob
     public string Flags { get; set; } = "";
     /// <summary>Distance from the middle of the body to its edge. Large creatures reach, and can be reached, from farther out.</summary>
     public float BodyRadius { get; set; } = 0.4f;
-    /// <summary>Damage from the player and pet this life. Only a mob the player has hurt calls its friends.</summary>
-    public int PlayerDamage { get; set; }
     /// <summary>False when a guard made the kill, which gives no experience, loot or quest credit.</summary>
     public bool KillCredited { get; internal set; } = true;
     public bool IsFeignedTarget { get; set; }
@@ -245,6 +242,10 @@ public sealed partial class CombatEngine
     public float PlayerZ => _playerZ;
 
     public event Action<CombatMob>? MobKilled;
+    /// <summary>Chooses the player's target, who need not be an enemy, for a spell such as Alliance. Takes the range in EverQuest's units and says what is wrong, if anything.</summary>
+    internal Func<float, string?>? FriendTarget;
+    /// <summary>Such a spell has landed on that target: points of standing, and whether to say so.</summary>
+    internal event Action<int, bool>? Befriended;
     public event Action? PlayerDied;
     public event Action<string>? Message;
     public event Action<CombatMob, int>? DamageDealt;
@@ -321,6 +322,9 @@ public sealed partial class CombatEngine
     /// <summary>Alias for TryUseAbility; both instant abilities and cast-time spells/songs are supported.</summary>
     public bool TryCast(string abilityId, CombatMob? target = null) => TryUseAbility(abilityId, target);
 
+    /// <summary>Casts a helpful spell on a friend.</summary>
+    internal bool TryCast(string abilityId, CombatEngine ally) => TryUseAbility(abilityId, null, ally);
+
     public void CommandPetAttack(CombatMob? mob = null)
     {
         if (_pet == null || !_pet.IsAlive) return;
@@ -328,7 +332,7 @@ public sealed partial class CombatEngine
         if (target == null || !target.IsAlive) return;
         AddMob(target);
         _pet.Target = target;
-        target.Aggroed = true;
+        Anger(target);
         Message?.Invoke($"{_pet.Name} attacks {target.Name}!");
     }
 
@@ -393,7 +397,9 @@ public sealed partial class CombatEngine
 
     // ------------------------------------------------------------------------------------------------ ability use
 
-    public bool TryUseAbility(string abilityId, CombatMob? target = null)
+    public bool TryUseAbility(string abilityId, CombatMob? target = null) => TryUseAbility(abilityId, target, AllyTarget);
+
+    private bool TryUseAbility(string abilityId, CombatMob? target, CombatEngine? ally)
     {
         AbilityDef? ability = AbilityDatabase.Get(abilityId);
         if (ability == null) return false;
@@ -416,6 +422,10 @@ public sealed partial class CombatEngine
             if (!InRange(ability, resolved)) { Message?.Invoke("Your target is too far away."); return false; }
             if (IsMelee(ability) && !IsFacing(resolved)) { Message?.Invoke(FacingMessage); return false; }
         }
+
+        if (ability.LendsGoodwill && FriendTarget?.Invoke(ability.IsSong ? 100f : 200f) is { } unfriendly) { Message?.Invoke(unfriendly); return false; }
+        if (ability.TargetType != AbilityTarget.SingleAlly || ally is not { _player.IsAlive: true }) ally = null;
+        else if (DistanceTo(ally) > SpellRangeMeters) { Message?.Invoke("Your target is too far away."); return false; }
 
         if (GetCooldownRemaining(ability.Id) > 0f)
         {
@@ -480,6 +490,7 @@ public sealed partial class CombatEngine
             _songPulseTimer = 0f;
         }
 
+        _castAlly = ally;
         if (ability.CastTimeSeconds > 0.001f && ability.Kind != AbilityKind.Ability)
         {
             _casting = ability;
@@ -518,11 +529,7 @@ public sealed partial class CombatEngine
             if (ability.HasFlag("taunt"))
             {
                 if (target != null && target.IsAlive)
-                {
-                    target.Aggroed = true;
-                    target.AggroPet = false;
-                    Message?.Invoke($"You taunt {target.Name}!");
-                }
+                    Taunt(target);
             }
             if (ability.HasFlag("travel"))
             {
@@ -535,6 +542,14 @@ public sealed partial class CombatEngine
             {
                 DoFeignDeath();
             }
+        }
+
+        if (ability.LendsGoodwill)
+        {
+            // A song follows the singer's target. A spell stays with whoever it was begun on.
+            if (!pulse || FriendTarget?.Invoke(100f) == null) Befriended?.Invoke(ability.GoodwillAt(_player.Level), !pulse);
+            if (!pulse) VisualEffect?.Invoke(ability, null, false);
+            return;
         }
 
         bool enemyTargeted = ability.TargetType is AbilityTarget.SingleEnemy or AbilityTarget.PBAE;
@@ -551,8 +566,8 @@ public sealed partial class CombatEngine
         if (!pulse && !enemyTargeted && ability.HealMax > 0f)
         {
             int heal = RollRange(ability.HealMin, ability.HealMax);
-            heal = ApplyHealing(heal + heal * Focus(MoreHealing, ability) / 100);
-            Message?.Invoke($"{ability.Name} heals {Player.Name} for {heal}.");
+            heal += heal * Focus(MoreHealing, ability) / 100;
+            foreach (CombatEngine friend in Friends(ability)) HealFriend(friend, ability, heal);
         }
 
         if (!pulse && enemyTargeted)
@@ -613,7 +628,7 @@ public sealed partial class CombatEngine
             }
             else
             {
-                _player.AddEffect(effect);
+                foreach (CombatEngine friend in Friends(ability)) StrengthenFriend(friend, ability, effect);
             }
         }
     }
@@ -669,12 +684,13 @@ public sealed partial class CombatEngine
     private void ApplyEffectToMob(CombatMob mob, ActiveEffect effect, AbilityDef ability)
     {
         ActiveEffect copy = effect.Clone();
-        if (!TrimForImmunity(mob, copy)) { mob.Aggroed = true; return; }
+        if (!TrimForImmunity(mob, copy)) { Anger(mob); return; }
         copy.IsDebuff = true;
+        copy.Caster = this;
         int existing = mob.Effects.FindIndex(e => string.Equals(e.Id, copy.Id, StringComparison.OrdinalIgnoreCase));
         if (existing >= 0) mob.Effects[existing] = copy;
         else mob.Effects.Add(copy);
-        if (!copy.IsLull) mob.Aggroed = true;
+        if (!copy.IsLull) Anger(mob, EffectThreat(copy));
         // Charm keeps the effect on the mob; CombatMob.IsCharmed / IsControlled read it dynamically.
     }
 
@@ -855,7 +871,7 @@ public sealed partial class CombatEngine
     private bool HasEngagedEnemy()
     {
         foreach (var enemy in _mobs)
-            if (enemy.IsAlive && enemy.Aggroed && !enemy.IsCharmed) return true;
+            if (enemy.IsAlive && enemy.Aggroed && !enemy.IsCharmed && TakesPart(enemy)) return true;
         return false;
     }
 
@@ -916,7 +932,7 @@ public sealed partial class CombatEngine
         if (_swingTimer > 0f) return;
         _swingTimer = GetWeaponDelaySeconds();
         BreakInvisibility();
-        Target.Aggroed = true;
+        Anger(Target);
         _strikeTarget = Target;
         _strikeTimer = ImpactSeconds;
         PlayerSwung?.Invoke(Target);
@@ -935,7 +951,7 @@ public sealed partial class CombatEngine
         RollSkillUp(SkillDatabase.DualWield);
         if (_rng.Next(400) >= _player.GetSkill(SkillDatabase.DualWield) + _player.Level) return;
         BreakInvisibility();
-        target.Aggroed = true;
+        Anger(target);
         _offStrikeTarget = target;
         _offStrikeTimer = ImpactSeconds;
         PlayerSwung?.Invoke(target);
@@ -962,7 +978,7 @@ public sealed partial class CombatEngine
         }
         PlayerStruck?.Invoke(mob, skillId, hit);
         if (!hit) { CombatText?.Invoke(mob,"Miss",0); return; }
-        if (IsImmuneToMelee(mob, hand)) { mob.Aggroed = true; Message?.Invoke($"Your weapon has no effect on {mob.Name}."); return; }
+        if (IsImmuneToMelee(mob, hand)) { Anger(mob); Message?.Invoke($"Your weapon has no effect on {mob.Name}."); return; }
 
         int weaponDamage;
         if (weapon != null && weapon.IsWeapon && weapon.WeaponDamage > 0) weaponDamage = _player.Scaled(weapon, weapon.WeaponDamage) + ExtraDamage(weapon, mob);
@@ -1000,15 +1016,19 @@ public sealed partial class CombatEngine
         if (mob == null || !mob.IsAlive || amount <= 0) return;
         mob.HitsWhileCasting++;
         if (melee || kind == "Pet") amount = SoakWithRune(mob.Effects, amount);
-        if (amount <= 0) { mob.Aggroed = true; CombatText?.Invoke(mob,"Absorbed",0); return; }
+        if (amount <= 0) { Anger(mob); CombatText?.Invoke(mob,"Absorbed",0); return; }
         // Practice targets still trigger aggro, combat text and hit reactions.
         int applied = mob.DebugUnkillable ? amount : Math.Min(mob.Hp, amount);
         if (!mob.DebugUnkillable) mob.Hp -= applied;
         mob.PlayerDamage += applied;
-        mob.Aggroed = true;
+        if (_world != null) mob.OthersDamage += applied;
+        Anger(mob, applied);
         CombatText?.Invoke(mob,kind,-applied);
         DamageDealt?.Invoke(mob, applied);
-        if (mob.Hp <= 0) HandleMobDeath(mob, source);
+        _world?.OtherHit?.Invoke(this, mob, applied);
+        if (mob.Hp > 0) return;
+        if (_world != null) _world.FinishKill(mob, this);
+        else HandleMobDeath(mob, source);
     }
 
     /// <summary>A guard's swing. It draws no player aggro, and its kills never reward the player.</summary>
@@ -1047,19 +1067,7 @@ public sealed partial class CombatEngine
 
     internal bool InTextRange(CombatMob mob)=>mob.DistanceTo(_playerX,_playerY,_playerZ)<=20f;
     // The player's own fights always show, since spells reach well past the text range.
-    internal bool ShowsText(CombatMob mob)=>mob.PlayerDamage>0 || mob.Aggroed || mob.AggroPet || InTextRange(mob);
-
-    // Test characters resolve their own spells and swings. Only this engine
-    // commits damage to a live spawn, without assigning threat to the local player.
-    internal void TestPlayerHit(CombatMob mob,string name,int damage)
-    {
-        if (!mob.IsAlive || damage<=0 || mob.DebugUnkillable || mob.Aggroed || mob.PlayerDamage>0) return;
-        int applied=Math.Min(mob.Hp,damage);
-        mob.Hp-=applied;
-        CombatText?.Invoke(mob,"Damage",-applied);
-        if(InTextRange(mob)) Message?.Invoke($"{name} hits {mob.Name} for {applied}.");
-        if(mob.Hp==0) HandleMobDeath(mob,name,credited:false);
-    }
+    internal bool ShowsText(CombatMob mob)=>mob.LocalDamage>0 || Holds(mob) && (mob.Aggroed || mob.AggroPet) || InTextRange(mob);
 
     /// <summary>Ends a mob without a reward, such as a summoned pet whose owner is gone.</summary>
     public void DismissMob(CombatMob mob)
@@ -1074,6 +1082,7 @@ public sealed partial class CombatEngine
         mob.KillCredited = credited;
         mob.Casting = null;
         mob.EnrageRemaining = 0f;
+        int xp = credited ? Share(mob, mob.XpReward > 0 ? mob.XpReward : DefaultXpReward(mob.Level)) : 0;
         mob.PlayerDamage = 0;
         mob.Effects.Clear();
         mob.Aggroed = false;
@@ -1089,7 +1098,6 @@ public sealed partial class CombatEngine
         if (mob.Pet is { IsAlive: true } pet) DismissMob(pet);
         mob.Pet = null;
         if (!credited) return;
-        int xp = mob.XpReward > 0 ? mob.XpReward : DefaultXpReward(mob.Level);
         if (_player.IsAlive && xp > 0)
         {
             _player.AddExperience(xp);
@@ -1126,11 +1134,7 @@ public sealed partial class CombatEngine
         if (_casting != null) InterruptCast("");
         _activeSong = null;
         _melodyEnabled = false;
-        foreach (CombatMob mob in _mobs)
-        {
-            mob.Aggroed = false;
-            mob.AggroPet = false;
-        }
+        LoseAll();
         Message?.Invoke($"{_player.Name} feigns death.");
     }
 
@@ -1138,6 +1142,7 @@ public sealed partial class CombatEngine
     {
         if (_deathHandled) return;
         _deathHandled = true;
+        _player.ClearEffects();
         _autoAttack = false;
         _casting = null;
         _castTarget = null;
@@ -1152,6 +1157,7 @@ public sealed partial class CombatEngine
             _pet = null;
         }
         Message?.Invoke($"{_player.Name} has died.");
+        PassOnFights();
         PlayerDied?.Invoke();
     }
 
@@ -1248,7 +1254,7 @@ public sealed partial class CombatEngine
             {
                 ActiveEffect effect = mob.Effects[i];
                 if (effect.HpPerTick < 0 && mob.IsAlive)
-                    DamageMob(mob, -effect.HpPerTick, effect.Name, "DoT");
+                    (effect.Caster ?? this).DamageMob(mob, -effect.HpPerTick, effect.Name, "DoT");
                 else if (effect.HpPerTick > 0 && mob.IsAlive)
                     mob.Hp = Math.Min(mob.MaxHp, mob.Hp + effect.HpPerTick);
             }
@@ -1265,7 +1271,7 @@ public sealed partial class CombatEngine
             // Defensive pets pick up a mob already attacking the owner.
             if (_pet.Defensive)
             {
-                CombatMob? attacker = _mobs.FirstOrDefault(m => m.IsAlive && m.Aggroed && !m.IsControlled && !m.IsCharmed && m.DistanceTo(_playerX, _playerY, _playerZ) <= PetRangeMeters);
+                CombatMob? attacker = _mobs.FirstOrDefault(m => m.IsAlive && m.Aggroed && TakesPart(m) && !m.IsControlled && !m.IsCharmed && m.DistanceTo(_playerX, _playerY, _playerZ) <= PetRangeMeters);
                 if (attacker != null) _pet.Target = attacker;
             }
             return;
@@ -1277,7 +1283,8 @@ public sealed partial class CombatEngine
         if (_rng.NextDouble() > 0.82) { CombatText?.Invoke(target,"Miss",0); return; }
         int raw = _rng.Next(Math.Max(1, _pet.DamageMin), Math.Max(_pet.DamageMin, _pet.DamageMax) + 1);
         int damage = Math.Max(1, (int)MathF.Round(raw * 100f / (100f + target.EffectiveAc)));
-        target.AggroPet = true;
+        if (!target.Aggroed) Anger(target);
+        if (Holds(target)) target.AggroPet = true;
         DamageMob(target, damage, _pet.Name, "Pet");
     }
 
@@ -1425,9 +1432,9 @@ public sealed partial class CombatEngine
         for (int i = 0; i < _mobs.Count; i++)
         {
             CombatMob mob = _mobs[i];
-            if (!mob.IsAlive) continue;
+            if (!mob.IsAlive || !Holds(mob)) continue;
             TickMobEffects(mob, dt);
-            if (!mob.IsAlive) continue;
+            if (!mob.IsAlive || !Holds(mob)) continue;
             TickRaid(mob, dt);
             if (!_player.IsAlive) break;
             TickMobAbilities(mob, dt);

@@ -67,7 +67,8 @@ internal abstract class QuestWorld
 
     // ---- fights
     public virtual bool Fighting(SpawnedNpc npc) => false;
-    /// <summary>Whether the player is among those it fights.</summary>
+    /// <summary>The creature a script set it on, while it is not fighting the player.</summary>
+    public virtual SpawnedNpc? FoeOf(SpawnedNpc npc) => null;
     public virtual void Attack(SpawnedNpc npc) { }
     public virtual void AttackCreature(SpawnedNpc npc, SpawnedNpc foe) { }
     public virtual void Calm(SpawnedNpc npc) { }
@@ -114,6 +115,8 @@ internal abstract class QuestWorld
     public virtual int Standing(int faction) => 0;
     public virtual int StandingWith(SpawnedNpc npc) => 0;
     public virtual void ChangeStanding(int faction, int amount) { }
+    /// <summary>Moves a creature to another faction group. Zero is none.</summary>
+    public virtual void ChangeSides(SpawnedNpc npc, int group) { }
 
     // ---- what the character's quests remember
     public abstract QuestMemory Memory { get; }
