@@ -24,5 +24,5 @@
 {"id":24,"model":"CRATEG","kind":"hidden","x":-2599.42,"y":-2953.45,"z":285.95,"heading":453.11,"type":53,"fixed":true},
 {"id":25,"model":"CRATEG","kind":"hidden","x":-2611.28,"y":-2954.92,"z":285.87,"heading":313.69,"type":53,"fixed":true},
 {"id":26,"model":"CRATEG","kind":"hidden","x":-97.04,"y":-24.37,"z":272.1,"heading":256,"type":53,"inverted":true,"fixed":true},
-{"id":77,"model":"POKTELE500","kind":"teleporter","x":-1811.42,"y":14.55,"z":389.44,"heading":272,"type":58,"to":{"zone":"poknowledge","x":-235,"y":393,"z":-157,"heading":405},"outOfEra":true}
+{"id":77,"model":"POKTELE500","kind":"teleporter","x":-1811.42,"y":14.55,"z":389.44,"heading":272,"type":58,"to":{"zone":"poknowledge","x":-235,"y":393,"z":-157,"heading":405},"from":4}
 ]

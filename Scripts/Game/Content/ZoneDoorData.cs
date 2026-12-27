@@ -22,12 +22,14 @@ internal sealed record DoorDestination(string Zone, float X, float Y, float Z, f
 /// <param name="TriggerType">255 moves only when something else triggers it.</param>
 /// <param name="Lock">The Pick Lock skill that opens it. 0 cannot be picked.</param>
 /// <param name="Keys">Any of these EverQuest items opens it. An empty list means that the player never can.</param>
-/// <param name="OutOfEra">Not there in the state of the world that the game shows.</param>
+/// <param name="OutOfEra">Never there in the state of the world that the game shows.</param>
+/// <param name="From">The expansion that brings it to a zone that was there before.</param>
 internal sealed record DoorDef(int Id, string Model, DoorKind Kind, float X, float Y, float Z, float Heading, int Type, float Incline = 0f,
     float Size = 100f, float Travel = 0f, bool Inverted = false, float Stay = 5f, bool Fixed = false, int Trigger = 0, int TriggerType = 0,
-    int Lock = 0, int[]? Keys = null, DoorDestination? To = null, bool OutOfEra = false)
+    int Lock = 0, int[]? Keys = null, DoorDestination? To = null, bool OutOfEra = false, int From = 0)
 {
     internal const int OnlyTriggered = 255;
+    internal bool Present => !OutOfEra && Expansions.Has(From);
     /// <summary>Takes whoever walks into it, without a click. The entrance of the Temple of Solusek Ro is an unseen one.</summary>
     internal bool ByTouch => Kind == DoorKind.Teleporter && Type == 57;
     internal bool IsLocked => Lock > 0 || Keys != null;

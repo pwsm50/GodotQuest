@@ -1,5 +1,5 @@
 [
-{"id":77,"model":"POKTELE500","kind":"teleporter","x":1843.5,"y":-3010.88,"z":8.38,"heading":0,"type":58,"to":{"zone":"poknowledge","x":36,"y":-655,"z":-156,"heading":1},"outOfEra":true},
+{"id":77,"model":"POKTELE500","kind":"teleporter","x":1843.5,"y":-3010.88,"z":8.38,"heading":0,"type":58,"to":{"zone":"poknowledge","x":36,"y":-655,"z":-156,"heading":1},"from":4},
 {"id":86,"model":"IKCOL102","kind":"hidden","x":3831.07,"y":1896.22,"z":173.97,"heading":256,"type":54},
 {"id":87,"model":"IKCOL102","kind":"hidden","x":3775.13,"y":1900.27,"z":142.78,"heading":10,"type":54}
 ]

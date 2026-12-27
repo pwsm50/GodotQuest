@@ -1,5 +1,5 @@
 [
 {"id":1,"model":"ACDOORS310","kind":"hidden","x":479.3,"y":29.12,"z":-21.55,"heading":256.78,"type":54,"incline":128},
-{"id":2,"model":"POKTELE500","kind":"teleporter","x":481.66,"y":44.91,"z":-30.9,"heading":384,"type":58,"to":{"zone":"poknowledge","x":-76,"y":381,"z":-157.9,"heading":1},"outOfEra":true},
-{"id":78,"model":"POKTELE500","kind":"teleporter","x":481.66,"y":44.91,"z":-30.9,"heading":384,"type":58,"to":{"zone":"poknowledge","x":-76,"y":381,"z":-157.9,"heading":1},"outOfEra":true}
+{"id":2,"model":"POKTELE500","kind":"teleporter","x":481.66,"y":44.91,"z":-30.9,"heading":384,"type":58,"to":{"zone":"poknowledge","x":-76,"y":381,"z":-157.9,"heading":1},"from":4},
+{"id":78,"model":"POKTELE500","kind":"teleporter","x":481.66,"y":44.91,"z":-30.9,"heading":384,"type":58,"to":{"zone":"poknowledge","x":-76,"y":381,"z":-157.9,"heading":1},"from":4}
 ]

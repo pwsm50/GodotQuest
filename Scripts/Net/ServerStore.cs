@@ -16,6 +16,8 @@ internal sealed class ServerSettings
     public int MaxPlayers { get; set; } = 12;
     /// <summary>Whether the server asks the router to let players in from the internet. The host's command "internet on".</summary>
     public bool Internet { get; set; }
+    /// <summary>The last expansion that is open: 0 classic, 1 Kunark, 2 Velious, 3 Luclin, 4 Planes of Power. The host changes it on the page.</summary>
+    public int Expansions { get; set; }
     /// <summary>A name of duckdns.org that follows the address of this home, and the password for it.</summary>
     public string DuckName { get; set; } = "";
     public string DuckToken { get; set; } = "";

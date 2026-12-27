@@ -39,5 +39,5 @@
 {"id":40,"model":"CRATEG","kind":"hidden","x":2449.73,"y":1716.46,"z":-5.77,"heading":224.86,"type":53,"fixed":true},
 {"id":41,"model":"FAYDOOR","kind":"hidden","x":3621.3,"y":-138.62,"z":146.55,"heading":152,"type":54},
 {"id":42,"model":"FAYDOOR","kind":"door","x":2746.91,"y":-2858.22,"z":-79.87,"heading":0,"type":0},
-{"id":77,"model":"POKTELE500","kind":"teleporter","x":4717.31,"y":-455.37,"z":10.13,"heading":384,"type":58,"to":{"zone":"poknowledge","x":-279,"y":-363,"z":-157,"heading":383},"outOfEra":true}
+{"id":77,"model":"POKTELE500","kind":"teleporter","x":4717.31,"y":-455.37,"z":10.13,"heading":384,"type":58,"to":{"zone":"poknowledge","x":-279,"y":-363,"z":-157,"heading":383},"from":4}
 ]

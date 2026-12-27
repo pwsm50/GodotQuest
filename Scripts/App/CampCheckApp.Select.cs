@@ -142,6 +142,7 @@ public abstract partial class CampCheckApp
         }
         AddChild(menu);
         menu.OnlineRequested += () => OpenLogin();
+        menu.ExpansionsRequested += OpenExpansions;
         menu.FilesRequested += () => _ = ChangeFolderAsync();
         bool elsewhere = false;
         _reselect = () => { elsewhere = true; choice.TrySetResult(null); };

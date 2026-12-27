@@ -20,5 +20,5 @@
 {"id":24,"model":"MONU6","kind":"scenery","x":484.4,"y":-1061.95,"z":-8.67,"heading":246.29,"type":58},
 {"id":25,"model":"DEDPINE1","kind":"scenery","x":425.83,"y":-1122,"z":-8.63,"heading":416.52,"type":58},
 {"id":26,"model":"CAMPFIRE","kind":"scenery","x":758.84,"y":-468.19,"z":-8.75,"heading":11.13,"type":58,"fixed":true},
-{"id":78,"model":"POKTELE500","kind":"teleporter","x":-342.48,"y":742.97,"z":-8.35,"heading":267.81,"type":58,"to":{"zone":"poknowledge","x":132,"y":-841,"z":-157,"heading":257},"outOfEra":true}
+{"id":78,"model":"POKTELE500","kind":"teleporter","x":-342.48,"y":742.97,"z":-8.35,"heading":267.81,"type":58,"to":{"zone":"poknowledge","x":132,"y":-841,"z":-157,"heading":257},"from":4}
 ]

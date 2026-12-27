@@ -42,10 +42,10 @@ internal static class ZoneLineChecks
         Check(ZoneExits.IsOpen("fieldofbone", "kurn") && ZoneExits.IsOpen("fieldofbone", "cabeast") && !ZoneExits.IsOpen("fieldofbone", "nexus"), "but not to someone already in one");
 
         var spells = AbilityDatabase.All.Where(a => a.HasFlag("travel")).ToList();
-        Check(spells.Count == ZoneExits.Spells.Count && spells.Count(a => a.Destination == null) == 7, $"{spells.Count} travel spells, 7 of them Gate");
-        Check(spells.All(a => a.Level is > 0 and <= 50 && a.ManaCost > 0 && a.CastTimeSeconds > 0 && a.Destination is not { } to || ZoneExits.IsOpen("gfaydark", a.Destination!.Zone)), "all of them can be learned and lead to open zones");
+        Check(spells.Count == ZoneExits.Spells.Count && spells.All(a => ZoneExits.Era(a.Destination?.Zone ?? "") <= a.Era) && spells.Count(a => a.Destination == null) == 7, $"{spells.Count} travel spells, 7 of them Gate");
+        Check(spells.All(a => a.Level is > 0 and <= 50 && a.ManaCost > 0 && a.CastTimeSeconds > 0 && (!a.IsOpen || a.Destination is not { } to || ZoneExits.IsOpen("gfaydark", to.Zone))), "all of them can be learned and lead to open zones");
         Check(spells.Any(a => a.Destination?.Zone == "hateplane") && spells.Any(a => a.Destination?.Zone == "airplane"), "wizards reach the Planes of Hate and Sky");
-        Check(ZoneExits.Boats.All(b => ZoneExits.IsOpen(b.Zone, b.To.To)) && ZoneExits.Boats.All(b => ZoneExits.Boats.Any(o => o.Zone == b.To.To)), "every boat leads to a pier with another boat");
+        Check(ZoneExits.Boats.All(b => ZoneExits.Boats.Any(o => o.Zone == b.To.To)), "every boat leads to a pier with another boat");
         GD.Print($"ZONELINES rules: {_failures} failures");
         return _failures == 0;
     }
@@ -122,7 +122,7 @@ internal static class ZoneLineChecks
         }
 
         // Before the landings, which may be far from here.
-        foreach (var door in game.Doors?.All.Where(d => d.Def.Kind == DoorKind.Teleporter && !d.Def.OutOfEra && d.Def.Usable).ToArray() ?? [])
+        foreach (var door in game.Doors?.All.Where(d => d.Def.Kind == DoorKind.Teleporter && d.Def.Present && d.Def.Usable).ToArray() ?? [])
         {
             asked = null;
             player.TeleportTo(door.Rest.Origin);
@@ -147,7 +147,7 @@ internal static class ZoneLineChecks
 
         // Everyone who comes here from anywhere lands on something, or in the water, and is not sent straight back.
         var arrivals = ZoneExits.Zones.Where(z => ZoneExits.IsOpen(zone, z)).SelectMany(z => ZoneExits.Of(z).Where(e => e.Value.To == zone && ZoneExits.IsOpen(z, zone)).Select(e => (What: $"{z} {e.Key}", e.Value)))
-            .Concat(ZoneDoorData.Zones.Where(z => z != zone && ZoneExits.IsOpen(zone, z)).SelectMany(z => ZoneDoorData.Load(z).Where(d => !d.OutOfEra && d.Kind == DoorKind.Teleporter && d.To?.Zone == zone)
+            .Concat(ZoneDoorData.Zones.Where(z => z != zone && ZoneExits.IsOpen(zone, z)).SelectMany(z => ZoneDoorData.Load(z).Where(d => d.Present && d.Kind == DoorKind.Teleporter && d.To?.Zone == zone)
                 .Select(d => (What: $"{z} {d.Model} {d.Id}", Value: new ZoneExit(zone, d.To!.X, d.To.Y, d.To.Z, d.To.Heading)))))
             .Concat(ZoneExits.Boats.Where(b => b.To.To == zone).Select(b => (What: b.Name, Value: b.To)))
             .Concat(ZoneExits.Spells.Where(s => s.At?.To == zone).Select(s => (What: s.Name, Value: s.At!)));

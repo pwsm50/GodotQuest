@@ -1,6 +1,6 @@
 [
 {"id":1,"model":"DOOR1","kind":"door","x":-267.92,"y":-140.68,"z":0,"heading":510,"type":0},
-{"id":2,"model":"COMTORCH304","kind":"scenery","x":-513,"y":36,"z":39,"heading":0.6,"type":58,"outOfEra":true},
-{"id":3,"model":"ACRUBY301","kind":"teleporter","x":-513,"y":36,"z":48,"heading":0.6,"type":58,"to":{"zone":"jaggedpine","x":1790,"y":1315,"z":-13,"heading":128},"outOfEra":true},
+{"id":2,"model":"COMTORCH304","kind":"scenery","x":-513,"y":36,"z":39,"heading":0.6,"type":58,"from":3},
+{"id":3,"model":"ACRUBY301","kind":"teleporter","x":-513,"y":36,"z":48,"heading":0.6,"type":58,"to":{"zone":"jaggedpine","x":1790,"y":1315,"z":-13,"heading":128},"from":3},
 {"id":4,"model":"DOOR1","kind":"door","x":-29.99,"y":112.17,"z":0,"heading":0.1,"type":0}
 ]

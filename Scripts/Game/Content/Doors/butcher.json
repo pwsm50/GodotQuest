@@ -21,7 +21,7 @@
 {"id":27,"model":"KALHSEDR","kind":"door","x":-792.02,"y":2068.59,"z":-3.4,"heading":256,"type":0},
 {"id":28,"model":"KALHSEDR","kind":"door","x":-935.75,"y":2725.86,"z":-3.4,"heading":384,"type":0},
 {"id":29,"model":"KALHSEDR","kind":"door","x":-909.36,"y":2797.74,"z":-3.4,"heading":128,"type":0},
-{"id":78,"model":"POKTELE500","kind":"teleporter","x":-506.76,"y":1754.95,"z":-3.65,"heading":258.96,"type":58,"incline":511,"to":{"zone":"poknowledge","x":474,"y":829,"z":-157,"heading":511},"outOfEra":true},
+{"id":78,"model":"POKTELE500","kind":"teleporter","x":-506.76,"y":1754.95,"z":-3.65,"heading":258.96,"type":58,"incline":511,"to":{"zone":"poknowledge","x":474,"y":829,"z":-157,"heading":511},"from":4},
 {"id":80,"model":"ORCTENT1","kind":"scenery","x":3539.85,"y":-1867.72,"z":-11.55,"heading":384.34,"type":58,"incline":3,"fixed":true},
 {"id":81,"model":"CAMPFIRE","kind":"scenery","x":3501.45,"y":-1868.75,"z":-7.82,"heading":448.21,"type":58,"fixed":true},
 {"id":86,"model":"ORCTENT","kind":"scenery","x":2906.09,"y":-669.89,"z":2.23,"heading":211,"type":58,"incline":4,"fixed":true},

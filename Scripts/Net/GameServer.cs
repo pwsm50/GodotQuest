@@ -57,6 +57,7 @@ internal sealed partial class GameServer : Node
     {
         Name = "GameServer";
         _store = store;
+        Expansions.Set(store.Settings.Expansions);
         _opts = opts;
         (_cache, _assets) = ZoneFolders(store.Folder, opts);
         OpenParties();
@@ -121,6 +122,7 @@ internal sealed partial class GameServer : Node
         _stopAt = null;
         SetProcess(false);
         CloseZones();
+        _page?.Dispose();
         _host.Destroy();
         Log("The server has stopped.");
         Stopped?.Invoke(0);
@@ -310,6 +312,7 @@ internal sealed partial class GameServer : Node
             w.Write(guest.Id);
             w.Write(_store.Settings.World);
             w.Write(GameClock.Exact);
+            w.Write((byte)Expansions.Open);
             w.Write(own.Count);
             foreach (var save in own)
             {
@@ -483,7 +486,7 @@ internal sealed partial class GameServer : Node
         switch (parts[0].ToLowerInvariant())
         {
             case "help":
-                GD.Print("who                      Who is playing\ncode                     Show the server code\nnewcode                  Make a new server code. Accounts keep working\naccounts                 List the accounts\npassword <name> <new>    Give an account a new password\nkick <name>              Send a player away\nsay <text>               Tell everyone something\nzones                    Show the zones that are awake\ninternet on|off          Let players in from outside your home, or not\nduckdns <name> <token>   Keep a free name of duckdns.org on this home's address\nstop                     Save and stop the server");
+                GD.Print("who                      Who is playing\ncode                     Show the server code\nnewcode                  Make a new server code. Accounts keep working\naccounts                 List the accounts\npassword <name> <new>    Give an account a new password\nkick <name>              Send a player away\nsay <text>               Tell everyone something\nzones                    Show the zones that are awake\nexpansions [name]        Show or change which expansions are open\nsettings                 Open the page with the checkboxes\ninternet on|off          Let players in from outside your home, or not\nduckdns <name> <token>   Keep a free name of duckdns.org on this home's address\nstop                     Save and stop the server");
                 break;
             case "who":
                 GD.Print($"{Playing} playing.");
@@ -507,6 +510,11 @@ internal sealed partial class GameServer : Node
                 foreach (var g in gone) Close(g, "The host has sent you away.");
                 break;
             case "internet": SetInternet(arg); break;
+            case "expansions" or "expansion": SetExpansion(arg); break;
+            case "settings":
+                if (_page == null) GD.Print("The settings page could not be opened when the server started. Use the command expansions.");
+                else { GD.Print(_page.Address); OS.ShellOpen(_page.Address); }
+                break;
             case "duckdns":
                 string[] duck = arg.Split(' ', 2, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
                 if (duck.Length < 2) { GD.Print("Use: duckdns <name> <token>"); break; }
@@ -594,6 +602,7 @@ internal sealed partial class GameServer : Node
             server.CountZones();
             if (server._store.Settings.Internet) server.OpenDoor();
             server.UpdateName(true);
+            server.OpenPage();
             GD.Print("Type help for commands, stop to end.\n");
             new System.Threading.Thread(() =>
             {

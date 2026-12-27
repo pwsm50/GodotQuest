@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Server settings</title>
+<style>
+  :root { color-scheme: dark; }
+  body { margin: 0; background: #0b0d12; color: #d8d0c0; font: 17px/1.5 Georgia, "Times New Roman", serif; }
+  main { max-width: 680px; margin: 0 auto; padding: 48px 24px; }
+  h1 { margin: 0; color: #e6c47c; font-size: 36px; font-weight: normal; }
+  p { margin: 8px 0 24px; color: #a79e8f; }
+  label { display: flex; gap: 16px; padding: 16px 0; border-top: 1px solid #2b2620; cursor: pointer; }
+  label.always { cursor: default; }
+  input { width: 24px; height: 24px; margin: 2px 0 0; flex: none; accent-color: #c9a662; cursor: inherit; }
+  b { display: block; color: #f2ece0; font-size: 20px; font-weight: normal; }
+  small { color: #a79e8f; font-size: 16px; }
+  #said { min-height: 26px; margin-top: 24px; color: #b9d59a; }
+  #said.bad { color: #e8a27a; }
+</style>
+</head>
+<body>
+<main>
+  <h1 id="name">Server</h1>
+  <p>Check an expansion to open it for everyone. Each one needs those above it. Changes work at once and are kept.</p>
+  <form id="list"></form>
+  <div id="said" role="status"></div>
+</main>
+<script>
+const list = document.getElementById('list'), said = document.getElementById('said');
+function say(text, bad) { said.textContent = text; said.className = bad ? 'bad' : ''; }
+function show(state) {
+  document.getElementById('name').textContent = document.title = state.name;
+  if (!list.childElementCount) state.expansions.forEach((e, i) => {
+    const row = document.createElement('label'), box = document.createElement('input'), text = document.createElement('span'), title = document.createElement('b'), about = document.createElement('small');
+    box.type = 'checkbox';
+    box.disabled = i === 0;
+    if (i === 0) row.className = 'always';
+    box.addEventListener('change', () => choose(box.checked ? i : i - 1));
+    title.textContent = e.name;
+    about.textContent = e.about;
+    text.append(title, about);
+    row.append(box, text);
+    list.append(row);
+  });
+  list.querySelectorAll('input').forEach((box, i) => { box.checked = i <= state.open; });
+}
+async function ask(path, options) {
+  const answer = await fetch(path, options);
+  if (!answer.ok) throw new Error(await answer.text());
+  return answer.json();
+}
+async function choose(open) {
+  try { const state = await ask('/open', { method: 'POST', body: JSON.stringify(open) }); show(state); say('Saved. The server now has ' + state.says + '.'); }
+  catch (e) { say(e instanceof TypeError ? 'The server does not answer. Is it still running?' : e.message, true); refresh(true); }
+}
+async function refresh(quiet) {
+  try { show(await ask('/state')); if (!quiet && said.className) say(''); }
+  catch { if (!quiet) say('The server does not answer. Is it still running?', true); }
+}
+refresh();
+setInterval(refresh, 5000);
+</script>
+</body>
+</html>

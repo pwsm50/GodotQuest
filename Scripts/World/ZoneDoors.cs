@@ -70,7 +70,7 @@ public partial class ZoneDoors : Node3D
         foreach (DoorDef def in _defs)
         {
             // Invisible objects matter only when a click on them does something.
-            if (def.OutOfEra || def.Kind == DoorKind.Hidden) continue;
+            if (!def.Present || def.Kind == DoorKind.Hidden) continue;
             bool loose = def.Kind is DoorKind.Scenery or DoorKind.Teleporter or DoorKind.Spinner or DoorKind.Trap;
             if (models.Get(def.Model, def.Size, loose) is not { } model) { missing.Add(def.Model); continue; }
             Add(def, model, mapper.ToWorld(def.X, def.Y, def.Z));

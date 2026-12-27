@@ -162,7 +162,7 @@ Paul wants this in v1 and work on it has started: a small group of players on th
 
 ## 9. Later expansions
 
-Their zones, zone lines, doors, items, quest scripts and factions are largely in. `ZoneExits.OpenExpansion` keeps the way closed. Each expansion still needs spawns, routes, loot, mob classes and raid bosses, which is about what the launch zones needed.
+Their zones, zone lines, doors, items, quest scripts and factions are largely in. The host [opens them](reference/expansions.md), and until then the way is closed. Each expansion still needs spawns, routes, loot, mob classes and raid bosses, which is about what the launch zones needed.
 
 | Expansion | Zones | Also needs | Size |
 | --- | ---: | --- | --- |

@@ -25,7 +25,7 @@ Every door, lever and lift that EverQuest's server places in a zone stands in th
 
 ## Code
 
-- `tools/import-doors.cjs <takp dump>` writes `Scripts/Game/Content/Doors/<zone>.json` and [zones.md](../research/doors/zones.md). Change the script, not the files. `outOfEra` marks what is not there in March 2000, or at the opening of a later zone's own expansion.
+- `tools/import-doors.cjs <takp dump>` writes `Scripts/Game/Content/Doors/<zone>.json` and [zones.md](../research/doors/zones.md). Change the script, not the files. `from` names the expansion that adds an object to an older zone, and `outOfEra` marks what never belongs there: not in March 2000, nor at the opening of a later zone's own expansion.
 - `ZoneDoorData` reads those files. `EqObjectModels` reads the models from the EverQuest installation that the zone was extracted from while the zone loads, then from the others, and nothing is copied. The keys of the Tower of Frozen Shadow work its mirrors, which the server does with a script. `DoorModels` turns them into meshes and collision.
 - `DoorBook` knows what is open and when it shuts, without any models. `ZoneDoors` places and moves everything. `GameplaySession.Doors.cs` decides who may use it.
 - Doors have physics layers of their own: `SolidLayer` stops the player and the camera, `PickLayer` is what the mouse sees.

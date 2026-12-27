@@ -3,5 +3,5 @@
 {"id":2,"model":"CRATEG","kind":"hidden","x":-1010,"y":-2206,"z":-180.06,"heading":192.74,"type":53,"fixed":true},
 {"id":3,"model":"CRATEG","kind":"hidden","x":-891,"y":-842,"z":-252.76,"heading":0,"type":53,"fixed":true},
 {"id":4,"model":"CRATEG","kind":"hidden","x":-906,"y":-927,"z":-241.53,"heading":0,"type":53,"fixed":true},
-{"id":78,"model":"POKTELE500","kind":"teleporter","x":-2425.1,"y":-3011.8,"z":-218.34,"heading":494,"type":58,"incline":511,"to":{"zone":"poknowledge","x":-293,"y":364,"z":-157,"heading":383},"outOfEra":true}
+{"id":78,"model":"POKTELE500","kind":"teleporter","x":-2425.1,"y":-3011.8,"z":-218.34,"heading":494,"type":58,"incline":511,"to":{"zone":"poknowledge","x":-293,"y":364,"z":-157,"heading":383},"from":4}
 ]

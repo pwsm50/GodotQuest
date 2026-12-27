@@ -1,5 +1,12 @@
 # EverQuest changelog
 
+## Unreleased — The host opens the expansions
+
+- A server has a settings page with a checkbox for each expansion. Type `settings` in the server window. The private world has the same under "Expansions" on the first screen.
+- An open expansion can be reached the way it was in EverQuest: ships to Kunark and Velious, the spires to the Nexus on Luclin, and the books of the Plane of Knowledge. Druids and wizards get its portal spells.
+- Changes work at once, also while people play. Game and server have to be updated together.
+- See [expansions](docs/reference/expansions.md).
+
 ## Unreleased — One setup file, and one folder for the game's files
 
 - The first launch asks which folder everything is read from: zones, creatures, animations, textures, icons, sounds and music. It takes an EverQuest installation, several side by side, or files that are ready, and says what it found and what is missing. Computers that already play are not asked.

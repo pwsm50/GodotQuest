@@ -48,7 +48,7 @@ public partial class GameplaySession
         }
         try
         {
-            var wanted = defs.Where(d => !d.OutOfEra && d.Kind != DoorKind.Hidden).Select(d => d.Model).ToHashSet(StringComparer.OrdinalIgnoreCase);
+            var wanted = defs.Where(d => d.Present && d.Kind != DoorKind.Hidden).Select(d => d.Model).ToHashSet(StringComparer.OrdinalIgnoreCase);
             Doors = new ZoneDoors(defs, EqObjectModels.Load(installations, _world.ZoneCode, wanted), mapper, _world.Player);
         }
         catch (Exception ex) when (ex is IOException or InvalidDataException or UnauthorizedAccessException or ArgumentException or InvalidOperationException)

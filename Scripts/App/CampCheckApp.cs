@@ -151,6 +151,8 @@ public abstract partial class CampCheckApp : Node3D
             return;
         }
 
+        // Checks begin with the classic game, whatever this computer's private world has.
+        if (!opts.SelfTest) Expansions.Set(Expansions.Private);
         GameIcons.UseAssets(EqAssetsIndex.ResolveAssetsRoot(opts.Assets)); // The loading screen shows art before the world sets this.
         WindowSetup.Apply(opts, benchmark);
         GD.Print($"EverQuest: mode={(benchmark ? "benchmark" : "game")}, mobs={opts.Mobs}, " +
@@ -165,6 +167,11 @@ public abstract partial class CampCheckApp : Node3D
                 await ToSignal(GetTree().CreateTimer(.4),SceneTreeTimer.SignalName.Timeout);
                 try { ChatChecks.Run(chatGame,_session.Player!.ModelRoot,_session); Leave(0); }
                 catch (Exception e) { GD.Print("CHAT failed "+e); Leave(1); }
+                return;
+            }
+            if (OS.GetEnvironment("CAMP_CHECK_EXPANSIONS_ONLY") != "")
+            {
+                Leave(await ExpansionChecks.RunAsync(this, CaptureAsync) ? 0 : 1);
                 return;
             }
             if (OS.GetEnvironment("CAMP_CHECK_FOLDER_ONLY") == "1")

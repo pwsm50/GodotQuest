@@ -181,6 +181,17 @@ internal static class OnlineChecks
             Check(seen == "Firsty" && game.OtherPlayers.Single().Name == "Second", "both see each other");
             await Picture("3-together", .5);
 
+            // The host opens an expansion while they play.
+            Check(friend.Expansion == Expansions.Classic && !ZoneExits.IsOpen("oasis", "timorous"), "a new server has only the classic game open");
+            Tell("expansions kunark");
+            await Until(() => friend.Expansion == Expansions.Kunark && Expansions.Open == Expansions.Kunark, "word of the opened expansion", 10);
+            Check(ZoneExits.IsOpen("oasis", "timorous") && !ZoneExits.IsOpen("nro", "iceclad"), "the host opens Kunark for everybody at once, and nothing later");
+            await Until(() => heard.Any(h => h.Contains("has opened The Ruins of Kunark")), "the line in the chat", 5);
+            Check(ServerSaves().Contains("\"Expansions\": 1"), "and the server remembers it");
+            Tell("expansions classic");
+            await Until(() => Expansions.Open == Expansions.Classic, "word of the closed expansion", 10);
+            Check(!ZoneExits.IsOpen("oasis", "timorous"), "it can be closed again");
+
             float longest = 0;
             var before = PlaceOf(game);
             for (int i = 0; i < 20; i++)
@@ -498,7 +509,7 @@ internal static class OnlineChecks
         game.FreeAfter = 180;
 
         // Doors, levers and lifts. The first player's game has them only where EverQuest is installed.
-        var doors = ZoneDoorData.Load(app.World.ZoneCode).Where(d => !d.OutOfEra && d.Usable).ToList();
+        var doors = ZoneDoorData.Load(app.World.ZoneCode).Where(d => d.Present && d.Usable).ToList();
         var stands = new Dictionary<int, bool>();
         friend.Shared += (kind, r) => { if (kind == Msg.Doors) for (int n = r.ReadUInt16(); n > 0; n--) { int id = r.ReadInt32(); stands[id] = r.ReadBoolean(); r.ReadSingle(); } };
         if (doors.Find(d => d.Kind == DoorKind.Lever && d.Trigger > 0) is { } lever)

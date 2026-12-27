@@ -9,6 +9,6 @@
 {"id":30,"model":"DOOR620X20","kind":"door","x":-172.11,"y":68.07,"z":-147.94,"heading":128,"type":5},
 {"id":31,"model":"DOOR620X20","kind":"door","x":-222.86,"y":-7.57,"z":-37.97,"heading":0,"type":0},
 {"id":33,"model":"DOOR620X20","kind":"door","x":8.3,"y":-41.48,"z":-37.98,"heading":18.88,"type":0},
-{"id":34,"model":"COMTORCH304","kind":"teleporter","x":150,"y":165,"z":-158.94,"heading":0,"type":58,"to":{"zone":"jaggedpine","x":2730,"y":270,"z":-2,"heading":84},"outOfEra":true},
-{"id":35,"model":"ACRUBY301","kind":"teleporter","x":150,"y":165,"z":-149.94,"heading":204.2,"type":58,"to":{"zone":"jaggedpine","x":2730,"y":270,"z":-2,"heading":84},"outOfEra":true}
+{"id":34,"model":"COMTORCH304","kind":"teleporter","x":150,"y":165,"z":-158.94,"heading":0,"type":58,"to":{"zone":"jaggedpine","x":2730,"y":270,"z":-2,"heading":84},"from":3},
+{"id":35,"model":"ACRUBY301","kind":"teleporter","x":150,"y":165,"z":-149.94,"heading":204.2,"type":58,"to":{"zone":"jaggedpine","x":2730,"y":270,"z":-2,"heading":84},"from":3}
 ]

@@ -30,5 +30,5 @@
 {"id":41,"model":"ORCTENT","kind":"scenery","x":118.39,"y":-1068.45,"z":33.65,"heading":53,"type":58,"incline":1,"fixed":true},
 {"id":42,"model":"CAMPFIRE","kind":"scenery","x":150.68,"y":-1028.08,"z":34.28,"heading":310.51,"type":58,"incline":509,"fixed":true},
 {"id":43,"model":"HOBDOOR","kind":"door","x":-1154.7,"y":-342.99,"z":-0.23,"heading":256,"type":5},
-{"id":44,"model":"POKTELE500","kind":"teleporter","x":-1262.71,"y":-559.55,"z":6.89,"heading":2,"type":58,"to":{"zone":"poknowledge","x":1227,"y":830,"z":-157,"heading":511},"outOfEra":true}
+{"id":44,"model":"POKTELE500","kind":"teleporter","x":-1262.71,"y":-559.55,"z":6.89,"heading":2,"type":58,"to":{"zone":"poknowledge","x":1227,"y":830,"z":-157,"heading":511},"from":4}
 ]

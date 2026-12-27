@@ -67,9 +67,9 @@ Stops from the TAKP movement grids, as x, y, z. The piers were read off the coll
 | North Ro and Iceclad Ocean (Velious) | Pirate runners' skiff | `nro` -952, 796. `iceclad` -20394, 3929 |
 | Within one zone | The Gwenavyne, Gondola, Icebreaker | `halas` 12, -441 to 12, -100. `cabwest` 470, -104 to 891, 266. `iceclad` 231, 5368 to -19033, 4035 |
 
-The boats of the later expansions are not in the game yet.
+In the game the later ships lie at the nearest shore or pier: `PIERS` in the tool has the places.
 
 ## Making the tables again
 
 1. Add `doors` and `spells_new` to the list in `docs/research/zone-populations/tools/parse-dump.cjs` and run it on the TAKP dump named in `sources.json` there.
-2. Run `node tools/build-zone-lines.cjs <the folder it wrote>`.
+2. Run `node tools/build-zone-lines.cjs <the folder it wrote> <folder with the spdat files of eq-archives>`. With `--keep-lines` it leaves the zone lines alone and needs no zone files.

@@ -99,6 +99,6 @@
 {"id":105,"model":"FAYDOOR","kind":"hidden","x":-288.1,"y":-2079.05,"z":6.11,"heading":352.02,"type":54},
 {"id":106,"model":"FAYLEVATOR","kind":"hidden","x":-306.66,"y":-2033.83,"z":29.69,"heading":346.55,"type":54,"incline":128},
 {"id":107,"model":"FAYDOOR","kind":"hidden","x":-302.38,"y":-2047.37,"z":5.89,"heading":348.44,"type":54},
-{"id":108,"model":"POKTELE500","kind":"teleporter","x":-1820.6,"y":-2260.51,"z":-1.68,"heading":17,"type":58,"to":{"zone":"poknowledge","x":97,"y":812,"z":-157,"heading":380},"outOfEra":true},
-{"id":109,"model":"POKTELE500","kind":"teleporter","x":-758,"y":-173.6,"z":-4.09,"heading":163.29,"type":58,"to":{"zone":"poknowledge","x":882,"y":838,"z":-157,"heading":2},"outOfEra":true}
+{"id":108,"model":"POKTELE500","kind":"teleporter","x":-1820.6,"y":-2260.51,"z":-1.68,"heading":17,"type":58,"to":{"zone":"poknowledge","x":97,"y":812,"z":-157,"heading":380},"from":4},
+{"id":109,"model":"POKTELE500","kind":"teleporter","x":-758,"y":-173.6,"z":-4.09,"heading":163.29,"type":58,"to":{"zone":"poknowledge","x":882,"y":838,"z":-157,"heading":2},"from":4}
 ]

@@ -366,6 +366,8 @@ public partial class GameplaySession : Node
     {
         Character.LeveledUp += OnLeveledUp;
         Character.LevelChanged += OnLevelChanged;
+        Expansions.Changed += OnExpansionsChanged;
+        TreeExiting += () => Expansions.Changed -= OnExpansionsChanged;
 
         Escape.ResumeRequested += () => RefreshHudNow();
         Escape.SettingsChanged += () => RefreshHudNow();
@@ -498,6 +500,9 @@ public partial class GameplaySession : Node
         Escape.RefreshDebugLabels();
         RefreshHudNow();
     }
+
+    /// <summary>The host has opened or closed an expansion. Spells and the level cap follow at once, boats and doors in the next zone.</summary>
+    private void OnExpansionsChanged() => OnLevelChanged(Character.Level);
 
     private void OnDebugLevelChanged(int level)
     {

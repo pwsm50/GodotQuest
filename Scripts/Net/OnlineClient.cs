@@ -99,6 +99,9 @@ internal sealed partial class OnlineClient : Node
     /// <summary>The id its characters carry.</summary>
     internal string World { get; private set; } = "";
     internal double ClockAhead { get; private set; }
+    /// <summary>The last expansion that the host has opened.</summary>
+    internal int Expansion { get; private set; }
+    internal event Action<int>? Unlocked;
     internal bool Connected => _peer != null && !_closed;
     /// <summary>The connection has ended, for the reason given.</summary>
     internal event Action<string>? Lost;
@@ -218,6 +221,7 @@ internal sealed partial class OnlineClient : Node
         World = r.ReadShort();
         // The day passes on the server's clock, however wrong this computer's is.
         ClockAhead = r.ReadDouble() - (GameClock.Exact - GameClock.Ahead);
+        Expansion = r.ReadByte();
         int count = r.ReadInt32();
         lock (_keeping)
             for (int i = 0; i < count; i++) _characters.Add((r.ReadShort(), r.ReadText()));
@@ -300,6 +304,10 @@ internal sealed partial class OnlineClient : Node
                 var all = new List<(PlayerLook, string)>();
                 for (int n = r.ReadByte(); n > 0; n--) all.Add((PlayerLook.Read(r), r.ReadString()));
                 Listed?.Invoke(all);
+                break;
+            case Msg.Unlocked:
+                Expansion = r.ReadByte();
+                Unlocked?.Invoke(Expansion);
                 break;
             case >= Msg.Zone and <= Msg.ThingGone: Shared?.Invoke(kind, r); break;
             case Msg.RaiseOffer or Msg.GraveMoved: Rescued?.Invoke(kind, r); break;

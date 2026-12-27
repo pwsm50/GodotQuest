@@ -26,7 +26,7 @@ public partial class GameplaySession
 
     private void WireFerries()
     {
-        var here = ZoneExits.Boats.Where(b => b.Zone == _world.ZoneCode).ToList();
+        var here = ZoneExits.Boats.Where(b => b.Zone == _world.ZoneCode && ZoneExits.IsOpen(b.Zone, b.To.To)).ToList();
         if (here.Count == 0 || EqZoneMapper.TryLoad(_world.AssetsRoot, _world.ZoneCode, _world.Meta.UnitScale) is not { } mapper) return;
         Ferries = new Ferries(mapper, _world.AssetsRoot, here, _world.Meta.UnitScale);
         _world.WorldRoot.AddChild(Ferries);
@@ -35,6 +35,7 @@ public partial class GameplaySession
     private void CheckZoneLines(Vector3 feet)
     {
         NoticeBoats(feet);
+        if (WaitInPortal(feet)) return;
         var regions = _world.Regions;
         if (regions == null && Doors == null) return;
         Vector3 to = feet + Vector3.Up * .1f, from = _lineFrom ?? to;
@@ -86,6 +87,39 @@ public partial class GameplaySession
         var near = Ferries?.All.FirstOrDefault(b => b.Dock.DistanceTo(feet) <= BoardingMeters);
         if (near != null && near != _nearBoat) ShowMessage($"{near.Def.Name} is moored here. Click the boat to sail to {ZoneExits.NameOf(near.Def.To.To)}.", 6.0);
         _nearBoat = near;
+    }
+
+    private const double PortalSeconds = 10;
+    private (Portal Def, Vector3 At, float Reach)[]? _portals;
+    private Portal? _inPortal;
+    private double _portalSince;
+    /// <summary>Off after every arrival until the player has left the circle, like the zone lines.</summary>
+    private bool _portalArmed;
+
+    /// <summary>Whoever stays in the circle of the spires for a while goes to the Nexus or back.</summary>
+    private bool WaitInPortal(Vector3 feet)
+    {
+        if (_portals == null)
+        {
+            var here = ZoneExits.Portals.Where(p => p.Zone == _world.ZoneCode).ToArray();
+            _portals = here.Length > 0 && EqZoneMapper.TryLoad(_world.AssetsRoot, _world.ZoneCode, _world.Meta.UnitScale) is { } mapper
+                ? here.Select(p => (p, mapper.ToWorld(p.At[0], p.At[1], p.At[2]), mapper.ToWorld(p.Reach, 0f, 0f).DistanceTo(mapper.ToWorld(0f, 0f, 0f)))).ToArray() : [];
+        }
+        Portal? inside = null;
+        foreach (var (def, at, reach) in _portals)
+            if (new Vector2(at.X - feet.X, at.Z - feet.Z).Length() <= reach && Math.Abs(at.Y - feet.Y) < 4f) inside = def;
+        if (inside == null) { (_inPortal, _portalArmed) = (null, true); return false; }
+        if (!_portalArmed || !Character.IsAlive || !ZoneExits.IsOpen(inside.Zone, inside.To.To)) return false;
+        double now = Time.GetTicksMsec() / 1000.0;
+        if (inside != _inPortal)
+        {
+            (_inPortal, _portalSince) = (inside, now);
+            ShowMessage($"The portal to {inside.Name} opens in {PortalSeconds:0} seconds. Stay where you are to go through.", 6.0);
+            return false;
+        }
+        if (now - _portalSince < PortalSeconds) return false;
+        (_inPortal, _portalArmed) = (null, false);
+        return Travel(inside.To.From(0, 0, 0, 0), onFoot: true);
     }
 
     private bool ClickBoat(Vector2 screen)

@@ -48,7 +48,7 @@ internal static class DoorChecks
         int zones = 0, found = 0;
         foreach (string zone in CampCheck.Shared.EqAssetsIndex.Load(assetsRoot).Zones.Keys)
         {
-            var wanted = ZoneDoorData.Load(zone).Where(d => !d.OutOfEra && d.Kind != DoorKind.Hidden).Select(d => d.Model).ToHashSet(StringComparer.OrdinalIgnoreCase);
+            var wanted = ZoneDoorData.Load(zone).Where(d => d.Present && d.Kind != DoorKind.Hidden).Select(d => d.Model).ToHashSet(StringComparer.OrdinalIgnoreCase);
             if (wanted.Count == 0) continue;
             var folders = EqObjectModels.Installations(assetsRoot, zone);
             if (folders.Count == 0) { Check(false, zone + " has no EverQuest folder"); continue; }

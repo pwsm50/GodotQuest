@@ -1,0 +1,62 @@
+using System.Text.Json;
+using CampCheck.Game.Content;
+using Godot;
+
+namespace CampCheck.Net;
+
+// Which expansions are open on this server. The host decides on the settings page or with a command. docs/reference/expansions.md.
+internal sealed partial class GameServer
+{
+    private HostPage? _page;
+
+    /// <summary>The page with the checkboxes, on the port after the game's.</summary>
+    internal void OpenPage()
+    {
+        var page = new HostPage(PageState, open => _due.Enqueue(() => Unlock(open)));
+        if (!page.Start(_store.Settings.Port + 1)) { GD.Print("The settings page could not be opened, because its ports are taken."); return; }
+        _page = page;
+        GD.Print($"Settings page, on this computer only: {page.Address}");
+    }
+
+    internal string? PageAddress => _page?.Address;
+
+    /// <summary>The page asks from another thread, and right after a choice that the server has yet to carry out.</summary>
+    private string PageState()
+    {
+        if (!_due.IsEmpty)
+        {
+            // It may be set after nobody waits any more, so it is not disposed here.
+            var done = new ManualResetEventSlim();
+            _due.Enqueue(done.Set);
+            done.Wait(2000);
+        }
+        int open = Expansions.Open;
+        return JsonSerializer.Serialize(new { name = _store.Settings.Name, open, says = Expansions.Describe(open), expansions = Expansions.Names.Select((n, i) => new { name = n, about = Expansions.Brings[i] }) });
+    }
+
+    private void SetExpansion(string arg)
+    {
+        if (arg != "")
+        {
+            int chosen = int.TryParse(arg, out int number) ? number - 1 : Array.FindIndex(Expansions.Names, n => n.Contains(arg, StringComparison.OrdinalIgnoreCase));
+            if (chosen < 0 || chosen != Expansions.Clean(chosen)) { GD.Print("There is no such expansion."); arg = ""; }
+            else Unlock(chosen);
+        }
+        for (int i = 0; i < Expansions.Names.Length; i++) GD.Print($"  {i + 1}  {(Expansions.Has(i) ? "[x]" : "[ ]")} {Expansions.Names[i]}");
+        if (arg == "") GD.Print("Use: expansions <number or name>. It opens that expansion and all before it, and closes the later ones.");
+    }
+
+    private void Unlock(int open)
+    {
+        open = Expansions.Clean(open);
+        if (open == Expansions.Open) return;
+        bool more = open > Expansions.Open;
+        string what = Expansions.Names[more ? open : open + 1];
+        _store.Settings.Expansions = open;
+        _store.SaveSettings();
+        Expansions.Set(open);
+        foreach (var guest in _guests.Values.Where(g => g.Account != null)) Send(guest, Msg.Unlocked, w => w.Write((byte)open));
+        Tell(_guests.Values.Where(g => g.Playing), more ? $"The host has opened {what}." : $"The host has closed {what}. Those who are there can still leave.");
+        Log($"The server now has {Expansions.Describe(open)}.");
+    }
+}

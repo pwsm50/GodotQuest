@@ -117,6 +117,9 @@ public sealed class AbilityDef
     public bool IsManaUser => ManaCost > 0f;
     public bool IsPetSummon => !string.IsNullOrWhiteSpace(PetTemplateId);
     public bool IsInstant => CastTimeSeconds <= 0.001f;
+    /// <summary>The expansion that the ability came with.</summary>
+    public int Era { get; init; }
+    public bool IsOpen => Expansions.Has(Era);
     public bool IsAutoGranted => Level <= ClassicLeveling.AutoGrantMaxLevel;
     public bool HasFlag(string flag) => Flags.Any(f => string.Equals(f, flag, StringComparison.OrdinalIgnoreCase));
     public bool TargetsEnemy => TargetType is AbilityTarget.SingleEnemy or AbilityTarget.PBAE;
@@ -209,7 +212,7 @@ public static class AbilityDatabase
     public static IReadOnlyList<AbilityDef> ForClass(string className)
     {
         string wanted = NormalizeClass(className);
-        return _all.Where(a => a.ClassName == wanted).OrderBy(a => a.Level).ThenBy(a => a.Kind).ThenBy(a => a.Name, StringComparer.OrdinalIgnoreCase).ToList();
+        return _all.Where(a => a.ClassName == wanted && a.IsOpen).OrderBy(a => a.Level).ThenBy(a => a.Kind).ThenBy(a => a.Name, StringComparer.OrdinalIgnoreCase).ToList();
     }
 
     /// <summary>The character's own class, or every class while debug mode allows all abilities. The own class comes first.</summary>
@@ -226,7 +229,7 @@ public static class AbilityDatabase
     {
         int cap = Math.Clamp(level, 1, ClassicLeveling.AutoGrantMaxLevel);
         string wanted = NormalizeClass(className);
-        return _all.Where(a => a.ClassName == wanted && a.Level <= cap && a.Kind != AbilityKind.Instrument)
+        return _all.Where(a => a.ClassName == wanted && a.IsOpen && a.Level <= cap && a.Kind != AbilityKind.Instrument)
             .OrderBy(a => a.Level).ThenBy(a => a.Id, StringComparer.OrdinalIgnoreCase).ToList();
     }
 
@@ -235,7 +238,7 @@ public static class AbilityDatabase
     {
         string wanted = NormalizeClass(className);
         int min = Math.Max(minLevelExclusive, ClassicLeveling.AutoGrantMaxLevel);
-        return _all.Where(a => a.ClassName == wanted && a.Level > min && a.Level <= maxLevel && a.HasVendorScroll)
+        return _all.Where(a => a.ClassName == wanted && a.IsOpen && a.Level > min && a.Level <= maxLevel && a.HasVendorScroll)
             .OrderBy(a => a.Level).ThenBy(a => a.Name, StringComparer.OrdinalIgnoreCase).ToList();
     }
 
@@ -253,7 +256,7 @@ public static class AbilityDatabase
             string id = spell.Class.ToLowerInvariant() + "_" + new string(spell.Name.ToLowerInvariant().Replace(' ', '_').Where(c => c == '_' || char.IsLetterOrDigit(c)).ToArray());
             Add(new AbilityDef
             {
-                Id = id, Name = spell.Name, ClassName = spell.Class, Level = spell.Level, Kind = AbilityKind.Spell,
+                Id = id, Name = spell.Name, ClassName = spell.Class, Level = spell.Level, Era = spell.Era, Kind = AbilityKind.Spell,
                 TargetType = spell.Group ? AbilityTarget.Group : AbilityTarget.Self, ManaCost = spell.Mana, CastTimeSeconds = spell.Cast,
                 RecastSeconds = spell.Recast, School = MagicSchool.Alteration, SkillId = nameof(MagicSchool.Alteration), Flags = ["travel"],
                 Destination = spell.At?.From(0, 0, 0, 0),

@@ -21,5 +21,5 @@
 {"id":22,"model":"OVERROCK102","kind":"scenery","x":-399.36,"y":-728.63,"z":-389.11,"heading":134.54,"type":57},
 {"id":23,"model":"CRATEG","kind":"hidden","x":2381,"y":2780.75,"z":-46.67,"heading":219.02,"type":53,"fixed":true},
 {"id":24,"model":"KURDOOR100","kind":"door","x":2180.04,"y":2812.97,"z":-53.09,"heading":0,"type":0},
-{"id":77,"model":"POKTELE500","kind":"teleporter","x":1937.59,"y":3134.56,"z":-53.34,"heading":384,"type":58,"to":{"zone":"poknowledge","x":884,"y":-840,"z":-157,"heading":254},"outOfEra":true}
+{"id":77,"model":"POKTELE500","kind":"teleporter","x":1937.59,"y":3134.56,"z":-53.34,"heading":384,"type":58,"to":{"zone":"poknowledge","x":884,"y":-840,"z":-157,"heading":254},"from":4}
 ]

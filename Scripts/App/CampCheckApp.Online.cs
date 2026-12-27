@@ -36,6 +36,14 @@ public abstract partial class CampCheckApp
         _loginPage = null;
     }
 
+    private void OpenExpansions()
+    {
+        if (_menu == null || _menu.FindChild("ExpansionsPage", true, false) != null) return;
+        var page = new ExpansionsPage(_online?.Server.Name);
+        page.Closed += page.QueueFree;
+        _menu.AddChild(page);
+    }
+
     private async Task LogInAsync(OnlinePage page, LoginForm form)
     {
         OnlineClient client;
@@ -57,6 +65,8 @@ public abstract partial class CampCheckApp
         _online = client;
         WorldSave.OnlineFolder = client.ZoneFolder;
         GameClock.Ahead = client.ClockAhead;
+        Expansions.Set(client.Expansion);
+        client.Unlocked += Expansions.Set;
         client.Lost += why => _lost = why;
         client.Ending += _ => { if (_session?.Gameplay != null && !_changingZone && !Entering) SaveNow(); };
         GD.Print($"EverQuest: online on {client.Server.Name} as {client.Server.Account}");
@@ -78,6 +88,7 @@ public abstract partial class CampCheckApp
         _lost = null;
         WorldSave.OnlineFolder = null;
         GameClock.Ahead = 0;
+        Expansions.Set(Expansions.Private);
     }
 
     /// <summary>Tells the server that the character is in this zone now. The world is complete by then.</summary>

@@ -1,9 +1,11 @@
 // Builds Scripts/Game/Content/ZoneLines.json and the tables in docs/research/zone-lines.
-// Usage: node tools/build-zone-lines.cjs <folder with zone.json, zone_points.json, doors.json and spells_new.json>
+// Usage: node tools/build-zone-lines.cjs <folder with zone.json, zone_points.json, doors.json and spells_new.json> <folder with the dated spdat files> [--keep-lines]
+// --keep-lines leaves the zone lines as they are and only makes boats, portals and spells again. It needs no zone files.
 // Those four files are tables of the TAKP database, parsed by docs/research/zone-populations/tools/parse-dump.cjs after adding
 // doors and spells_new to its list. The zone files come from %APPDATA%/CampCheck/eq-assets and are only read.
 const fs = require('fs'), path = require('path');
-const [, , tables] = process.argv, root = path.join(__dirname, '..'), assets = path.join(process.env.APPDATA, 'CampCheck/eq-assets');
+const [, , tables, spellFiles] = process.argv, root = path.join(__dirname, '..'), assets = path.join(process.env.APPDATA ?? '', 'CampCheck/eq-assets'), keepLines = process.argv.includes('--keep-lines');
+const spellEra = require('./spell-eras.cjs')(spellFiles), target = path.join(root, 'Scripts/Game/Content/ZoneLines.json');
 const table = n => { const { cols, rows } = JSON.parse(fs.readFileSync(path.join(tables, n + '.json'))); return rows.map(r => Object.fromEntries(cols.map((c, i) => [c, r[i]]))); };
 const zones = table('zone').filter(z => z.expansion <= 4), byId = new Map(zones.map(z => [z.zoneidnumber, z.short_name.toLowerCase()])), points = table('zone_points');
 const KEEP = 900000, r1 = v => Math.round(v * 10) / 10;
@@ -60,7 +62,8 @@ const arrival = (zone, n, p, to) => { const [x, y] = MIRRORED.has(zone + '|' + n
 const SAME = { 'soldungb|4': 10 };
 const row = (zone, n) => points.find(r => r.zone.toLowerCase() === zone && r.number === (SAME[zone + '|' + n] ?? n)), where = e => `${e.x ?? 'same'}, ${e.y ?? 'same'}, ${e.z ?? 'same'}`;
 const out = { source: 'TAKP database 2026-11-18, see docs/research/zone-lines/README.md', zones: {} }, tsv = [], used = new Set(), names = new Map(zones.map(z => [z.short_name.toLowerCase(), z]));
-for (const z of [...zones].sort((a, b) => a.expansion - b.expansion || a.short_name.localeCompare(b.short_name))) {
+if (keepLines) out.zones = JSON.parse(fs.readFileSync(target)).zones;
+else for (const z of [...zones].sort((a, b) => a.expansion - b.expansion || a.short_name.localeCompare(b.short_name))) {
   const zone = z.short_name.toLowerCase(), entry = out.zones[zone] = { name: z.long_name, era: era(z) }, vols = volumes(zone), lines = {}, add = (n, v, to, e, note) => tsv.push([ERAS[era(z)], zone, n, v ? v.min.map(Math.round).join(', ') : '', v ? v.max.map(Math.round).join(', ') : '', to, e ? where(e) : '', e?.h ?? 'same', note].join('\t'));
   for (const [key, v] of vols ?? []) {
     if (v.line.type !== 'reference') { const known = names.has(v.line.zone); add('own', v, v.line.zone ?? 'zone ' + v.line.zoneId, exit(v.line.zone, v.line.y, v.line.x, v.line.z, v.line.heading), known ? 'target stored in the client' : 'added long after Planes of Power, does nothing'); continue; }
@@ -80,21 +83,42 @@ for (const z of [...zones].sort((a, b) => a.expansion - b.expansion || a.short_n
 
 // ---- boats. Stops are where the database's boats wait at a pier, docks are the pier beside them, read off the collision mesh.
 // At Erudin the ship waited off the shore and a small boat, Sabrina, went between. Here the ship itself lies at the pier.
-const PIERS = { freporte: [-1080, -5, -77, -1008, -5, -58], ootWest: [-9185, 225, -20, -9196, 288, -2], ootEast: [7486, -2095, -20, 7549, -2084, -2], butcher: [3300, 1344, -15, 3237, 1355, 5.9], qeynos: [277, 3, -22, 217, 25, -2], erudsxing: [621, -1780, -22, 684, -1769, -2], erudnext: [-350, 24, -2, -350, 85, 18] };
-const SAILS = [['freporte', 'ootWest', "Siren's Bane"], ['ootWest', 'butcher', "Siren's Bane"], ['butcher', 'ootEast', 'Stormbreaker'], ['ootEast', 'freporte', 'Stormbreaker'], ['qeynos', 'erudsxing', 'Sea King'], ['erudsxing', 'erudnext', 'Sea King'], ['erudnext', 'qeynos', 'Golden Maiden']], pierZone = p => p.startsWith('oot') ? 'oot' : p;
+// The ships of Kunark and Velious waited farther out, and small boats went between. Here they lie at the shore or the pier too.
+const PIERS = {
+  freporte: [-1080, -5, -77, -1008, -5, -58], ootWest: [-9185, 225, -20, -9196, 288, -2], ootEast: [7486, -2095, -20, 7549, -2084, -2], butcher: [3300, 1344, -15, 3237, 1355, 5.9],
+  qeynos: [277, 3, -22, 217, 25, -2], erudsxing: [621, -1780, -22, 684, -1769, -2], erudnext: [-350, 24, -2, -350, 85, 18],
+  oasis: [-880, 870, -4, -760, 868, 3], timorousNorth: [3400, 7090, -4, 3290, 6960, 6], timorousEast: [3770, 6040, -4, 3770, 6158, 10], overthere: [2732, 3510, -181, 2732, 3440, -159.7],
+  butcherSouth: [3090, 915, -13, 3090, 860, 9.9], timorousWest: [-3365, -4700, -4, -3300, -4700, 17.7], timorousSouth: [-3188, -4700, -4, -3250, -4700, 17.7], firiona: [1400, -4466, -126, 1400, -4405, -104.7],
+  nro: [-930, 800, -5, -810, 800, 1], icecladIsle: [-20405, 3940, -40, -20320, 3945, -27], icecladWest: [-19165, 4100, -40, -19230, 4100, -18], icecladEast: [285, 5320, -40, 345, 5320, -18],
+};
+const SAILS = [['freporte', 'ootWest', "Siren's Bane"], ['ootWest', 'butcher', "Siren's Bane"], ['butcher', 'ootEast', 'Stormbreaker'], ['ootEast', 'freporte', 'Stormbreaker'], ['qeynos', 'erudsxing', 'Sea King'], ['erudsxing', 'erudnext', 'Sea King'], ['erudnext', 'qeynos', 'Golden Maiden'],
+  ['oasis', 'timorousNorth', 'Barrel Barge'], ['timorousNorth', 'oasis', 'Barrel Barge'], ['timorousEast', 'overthere', 'Bloated Belly'], ['overthere', 'timorousEast', 'Bloated Belly'],
+  ['butcherSouth', 'timorousWest', "Captain's Skiff"], ['timorousWest', 'butcherSouth', "Captain's Skiff"], ['timorousSouth', 'firiona', "Maiden's Voyage"], ['firiona', 'timorousSouth', "Maiden's Voyage"],
+  ['nro', 'icecladIsle', "Pirate Runners' Skiff"], ['icecladIsle', 'nro', "Pirate Runners' Skiff"], ['icecladWest', 'icecladEast', 'Icebreaker'], ['icecladEast', 'icecladWest', 'Icebreaker']];
+const pierZone = p => p.startsWith('oot') ? 'oot' : p.replace(/(North|East|South|West|Isle)$/, '');
 out.boats = SAILS.map(([a, b, name]) => { const [x, y, z, dx, dy, dz] = PIERS[a], [bx, by, , lx, ly, lz] = PIERS[b]; return { name, zone: pierZone(a), at: [x, y, z], dock: [dx, dy, dz], to: { to: pierZone(b), x: lx, y: ly, z: lz, h: Math.round(((Math.atan2(lx - bx, ly - by) / Math.PI * 256) + 512) % 512) } }; });
+
+// ---- the spires between Norrath and the Nexus. The middles are where the database's own spire creatures stand, the way back leads to its
+// zone points where it has them. The portals to Odus and Velious share one platform, so each has the side where its keeper stands.
+const SPIRES = [['northkarana', 1206, -3685, -7.9, 40, 'Antonica', -362, 41, 30, [1209, -3685, -5]], ['gfaydark', -450, -2017, 0, 40, 'Faydwer', 29, 349, 30, [-450, -2017, 3]], ['tox', -911, -1514, -36.8, 40, 'Odus', 351, -25, 17, [-911, -1514, -34]],
+  ['dreadlands', 9659, 3069, 1049.2, 40, 'Kunark', 109, -460, 30, [9658, 3047, 1052]], ['greatdivide', -2699, -1891, -45.6, 40, 'Velious', 387, -25, 17, [-2643, -1887, -47]]];
+out.portals = SPIRES.flatMap(([zone, x, y, z, reach, land, nx, ny, nreach, back]) => [
+  { name: 'the Nexus', zone, at: [x, y, z], reach, to: { to: 'nexus', x: 0, y: 0, z: -32, h: 128 } }, { name: land, zone: 'nexus', at: [nx, ny, -48], reach: nreach, to: { to: zone, x: back[0], y: back[1], z: back[2], h: 128 } }]);
+
+// No database says how Veksar was entered. Its two ways out end on both sides of a sunken tomb in the Lake of Ill Omen, so the way in is inside that tomb.
+out.portals.push({ name: 'Veksar', zone: 'lakeofillomen', at: [-70, -380, -196], reach: 12, to: { to: 'veksar', x: 1, y: -486, z: -27, h: 256 } });
 
 // ---- travel spells of the player classes
 const CLASSES = { 2: 'CLERIC', 6: 'DRUID', 10: 'SHAMAN', 11: 'NECROMANCER', 12: 'WIZARD', 13: 'MAGICIAN', 14: 'ENCHANTER' }, spells = [], spellTsv = [];
 for (const s of table('spells_new')) {
   const kinds = Array.from({ length: 12 }, (_, i) => s['effectid' + (i + 1)]), kind = [26, 83, 88, 104].find(k => kinds.includes(k)); if (!kind) continue;
   const to = String(s.teleport_zone ?? '').toLowerCase(), target = names.get(to), gate = kind === 26;
-  // Spell numbers grew with the expansions: everything from 1000 on came with Kunark or later.
-  const when = gate ? 0 : Math.max(target ? era(target) : 0, s.id < 1000 ? 0 : s.id < 1400 ? 1 : 2);
   for (const c in CLASSES) { const level = s['classes' + c]; if (!level || level > 65) continue;
+    const when = gate ? 0 : Math.max(target ? era(target) : 0, spellEra(s.id, +c, level));
     const at = target ? { to, x: s.effect_base_value2, y: s.effect_base_value1, z: s.effect_base_value3, h: s.effect_base_value4 } : null, way = kind === 104 ? 'someone else' : s.targettype === 6 ? 'self' : 'group';
     spellTsv.push([ERAS[when], s.name, CLASSES[c], level, s.mana, s.cast_time / 1000, way, at ? to : gate ? 'home' : 'same zone or chosen', at ? where(at) : ''].join('\t'));
-    if (when === 0 && (gate || at)) spells.push({ name: s.name, class: CLASSES[c], level, mana: s.mana, cast: s.cast_time / 1000, recast: s.recast_time / 1000, group: way === 'group', ...(at && { at }) }); }
+    // Level 1 belongs to special abilities of Luclin, and what takes somebody else needs their consent.
+    if ((gate || at && (level > 1 || when === 0)) && way !== 'someone else' && s.targettype !== 5) spells.push({ name: s.name, class: CLASSES[c], level, ...(when && { era: when }), mana: s.mana, cast: s.cast_time / 1000, recast: s.recast_time / 1000, group: way === 'group', ...(at && { at }) }); }
 }
 out.spells = spells;
 
@@ -102,9 +126,9 @@ out.spells = spells;
 const clicks = table('doors').filter(d => [57, 58].includes(d.opentype) && d.dest_zone && !/^(none|0)$/i.test(d.dest_zone) && names.has(d.zone.toLowerCase())).map(d => [ERAS[Math.max(era(names.get(d.zone.toLowerCase())), d.min_expansion)], d.zone.toLowerCase(), d.name, [d.pos_x, d.pos_y, d.pos_z].map(Math.round).join(', '), d.keyitem || '', d.dest_zone.toLowerCase(), [d.dest_x, d.dest_y, d.dest_z].map(Math.round).join(', '), d.dest_heading].join('\t'));
 
 const save = (name, head, rows) => fs.writeFileSync(path.join(root, 'docs/research/zone-lines', name), head.join('\t') + '\n' + rows.join('\n') + '\n');
-save('zone-lines.tsv', ['era', 'zone', 'number', 'from x, y, z', 'to x, y, z', 'leads to', 'arrival x, y, z', 'heading', 'source'], tsv);
+if (!keepLines) save('zone-lines.tsv', ['era', 'zone', 'number', 'from x, y, z', 'to x, y, z', 'leads to', 'arrival x, y, z', 'heading', 'source'], tsv);
 save('click-teleports.tsv', ['era', 'zone', 'object', 'x, y, z', 'key item', 'leads to', 'arrival x, y, z', 'heading'], clicks);
 save('travel-spells.tsv', ['era', 'spell', 'class', 'level', 'mana', 'cast s', 'takes', 'leads to', 'arrival x, y, z'], spellTsv);
 const body = Object.entries(out.zones).map(([z, e]) => `  ${JSON.stringify(z)}: ${JSON.stringify(e)}`).join(',\n'), list = a => a.map(v => '  ' + JSON.stringify(v)).join(',\n');
-fs.writeFileSync(path.join(root, 'Scripts/Game/Content/ZoneLines.json'), `{\n "source": ${JSON.stringify(out.source)},\n "zones": {\n${body}\n },\n "boats": [\n${list(out.boats)}\n ],\n "spells": [\n${list(spells)}\n ]\n}\n`);
+fs.writeFileSync(target, `{\n "source": ${JSON.stringify(out.source)},\n "zones": {\n${body}\n },\n "boats": [\n${list(out.boats)}\n ],\n "portals": [\n${list(out.portals)}\n ],\n "spells": [\n${list(spells)}\n ]\n}\n`);
 console.log('zones', zones.length, 'lines', Object.values(out.zones).reduce((s, z) => s + Object.keys(z.lines ?? {}).length, 0), 'rows', tsv.length, 'clicks', clicks.length, 'spells', spells.length, 'of', spellTsv.length, 'boats', out.boats.length);

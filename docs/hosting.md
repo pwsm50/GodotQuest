@@ -39,6 +39,15 @@ Players at home need nothing more. For everybody else the router must pass UDP p
 
 What this exposes: anybody on the internet can send something to that one port. The connection is encrypted, an account needs the server code, and the server cuts off whoever does not log in. Nothing else on the computer is reachable through it.
 
+### Choose the expansions 🔸
+
+A new server has only the classic game open.
+
+1. Type `settings` in the server window. A page opens in the browser of that computer.
+2. Check the expansions you want. It works at once, also while people play.
+
+[What each one opens](reference/expansions.md).
+
 ### Keep the laptop awake 🔸
 
 - **Settings → System → Power**: never sleep while plugged in.
@@ -95,6 +104,8 @@ Type these in the server window:
 | `password name newpassword` | For somebody who forgot theirs |
 | `kick name` | Sends a player away |
 | `zones` | The zones in use |
+| `settings` | Opens the page with the checkboxes for the expansions |
+| `expansions kunark` | The same without the page. `expansions` alone shows what is open |
 | `internet on`, `internet off` | Opens or closes the port on the router |
 | `duckdns name token` | Keeps a DuckDNS name pointing at this server |
 | `help` | All of these |

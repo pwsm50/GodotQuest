@@ -66,7 +66,7 @@
 {"id":93,"model":"DOOR1","kind":"hidden","x":-339.14,"y":-167.22,"z":-13.44,"heading":128,"type":54},
 {"id":153,"model":"DOOR1","kind":"hidden","x":-433.61,"y":-12.49,"z":-18.74,"heading":394.32,"type":54},
 {"id":154,"model":"DOOR1","kind":"hidden","x":-894.14,"y":127.19,"z":-15.78,"heading":256.02,"type":54},
-{"id":177,"model":"POKTELE500","kind":"teleporter","x":77.37,"y":-682.06,"z":-34.8,"heading":0,"type":58,"to":{"zone":"poknowledge","x":-234,"y":-406,"z":-157,"heading":258},"outOfEra":true},
+{"id":177,"model":"POKTELE500","kind":"teleporter","x":77.37,"y":-682.06,"z":-34.8,"heading":0,"type":58,"to":{"zone":"poknowledge","x":-234,"y":-406,"z":-157,"heading":258},"from":4},
 {"id":178,"model":"DOOR1","kind":"door","x":-443.92,"y":-138.49,"z":-13.99,"heading":2,"type":0},
 {"id":179,"model":"DOOR1","kind":"door","x":-411.87,"y":-138.59,"z":-13.99,"heading":0,"type":0},
 {"id":180,"model":"DOOR1","kind":"door","x":-887.69,"y":126.49,"z":-27.99,"heading":0,"type":0}

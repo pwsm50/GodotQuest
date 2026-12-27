@@ -27,6 +27,12 @@ A ship lies at each pier. Click it from within 25 m of the boarding spot to sail
 | South Qeynos | Erud's Crossing |
 | Erud's Crossing | Erudin |
 | Erudin | South Qeynos |
+| Oasis of Marr | Timorous Deep, north (Kunark), and back |
+| Timorous Deep, north | The Overthere, and back |
+| Butcherblock Mountains, south pier | Timorous Deep, southwest (Kunark), and back |
+| Timorous Deep, southwest | Firiona Vie, and back |
+| North Ro | Iceclad Ocean, the pirates' island (Velious), and back |
+| Iceclad Ocean, west | Iceclad Ocean, east, and back |
 
 ## Travel spells
 
@@ -36,7 +42,7 @@ The Plane of Fear is entered through its portal in the Feerrott, which is a zone
 
 ## Later expansions
 
-`ZoneExits.OpenExpansion` is the last expansion that can be entered, and is 0 for the classic game. A line to a later one says that the way is not open yet. Raise the number to open them: the destinations through Planes of Power are already in the data. Zones that were never extracted from the client still need their files. Someone already in a later zone, through debug travel, can move around within its era.
+Their ways stay closed until the host [opens them](expansions.md). Someone already in a later zone, through debug travel, can move around within its era.
 
 ## Where the game differs
 
