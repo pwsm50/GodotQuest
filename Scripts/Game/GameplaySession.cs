@@ -608,7 +608,7 @@ public partial class GameplaySession : Node
         }
         Target = npc;
         TargetingSelf = self;
-        Combat.AllyTarget = _bots.FirstOrDefault(b => b.Actor == npc)?.Engine;
+        Combat.AllyTarget = _bots.FirstOrDefault(b => b.Actor == npc)?.Engine ?? (PersonAt(npc) is { } person ? FriendOf(person) : null);
         if (Actors != null) Actors.SetTarget(npc, self ? _world.Player : null);
         if (npc != null && npc.Def.IsAttackable && _combatMobs.TryGetValue(npc.Def.Id, out CombatMob? mob) && mob.IsAlive)
         {

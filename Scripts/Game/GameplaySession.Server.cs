@@ -95,12 +95,14 @@ public partial class GameplaySession
     }
 
     /// <summary>Enough of a character to stand for somebody whose own game has the rest.</summary>
-    private static CharacterState StandIn(PlayerLook look)
+    internal static CharacterState StandIn(PlayerLook look)
     {
         var state = new CharacterState(Sketch(look.Name, (RaceId)look.Race, (ClassId)look.Class, (GenderId)look.Gender));
         state.SetLevel(Math.Clamp((int)look.Level, 1, CharacterState.MaxLevel));
         return state;
     }
+
+    internal static CharacterState Nobody() => new(Sketch("Nobody", RaceId.Human, ClassId.Warrior, GenderId.Male));
 
     private static CharacterDraft Sketch(string name, RaceId race, ClassId cls, GenderId gender)
     {

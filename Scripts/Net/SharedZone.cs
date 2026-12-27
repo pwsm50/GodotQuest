@@ -47,6 +47,10 @@ internal sealed class SharedZone : IZoneEar
 
     internal string Zone => _world.ZoneCode;
     internal int Creatures => _game.Content.Npcs.Count(n => n.IsAlive);
+    /// <summary>Everyone a player is grouped with, and the player.</summary>
+    internal Func<ushort, IReadOnlyCollection<ushort>> Allies = id => [id];
+    /// <summary>Who of those present gets the loot, by what each did.</summary>
+    internal Func<IReadOnlyDictionary<ushort, int>, IReadOnlyCollection<ushort>, ushort> Looter = (damage, here) => damage.Where(d => here.Contains(d.Key)).OrderByDescending(d => d.Value).Select(d => d.Key).FirstOrDefault();
     /// <summary>Seconds since the last player left.</summary>
     internal double Empty { get; private set; }
 
@@ -446,13 +450,18 @@ internal sealed class SharedZone : IZoneEar
     public void Died(SpawnedNpc npc, IReadOnlyDictionary<ushort, int> damage)
     {
         if (npc.Number == 0) return;
-        var shares = damage.Where(d => _here.Contains(d.Key)).ToList();
-        ushort most = shares.Count > 0 ? shares.MaxBy(d => d.Value).Key : (ushort)0;
+        // Friends of whoever hurt it share the experience if they are near, or did something themselves.
+        var at = new Vector3(npc.WorldX, npc.WorldY, npc.WorldZ);
+        var shares = damage.Keys.Where(_here.Contains).ToHashSet();
+        foreach (ushort id in shares.ToList())
+            foreach (ushort friend in Allies(id))
+                if (_here.Contains(friend) && _game.Fighters.TryGetValue(friend, out var f) && f.At.DistanceTo(at) <= CombatEngine.KillShareMeters) shares.Add(friend);
+        ushort most = Looter(damage, _here);
         var extra = _game.QuestLootOf(npc);
         foreach (ushort id in _here)
             Send(id, Msg.Died, w =>
             {
-                w.Write(npc.Number); w.Write((byte)Math.Min(255, shares.Count)); w.Write(damage.ContainsKey(id)); w.Write(id == most);
+                w.Write(npc.Number); w.Write((byte)Math.Min(255, shares.Count)); w.Write(shares.Contains(id)); w.Write(id == most);
                 var own = id == most ? extra : [];
                 w.Write((byte)Math.Min(255, own.Count));
                 foreach (int item in own.Take(255)) w.Write(item);

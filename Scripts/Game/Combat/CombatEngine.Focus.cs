@@ -16,6 +16,7 @@ public sealed partial class CombatEngine
     private int Focus(int kind, AbilityDef ability)
     {
         if (ability.Kind != AbilityKind.Spell) return 0;
+        if (Aid != null) return kind == MoreHealing ? _aidFocus.Healing : kind == LongerSpell ? _aidFocus.Longer : 0;
         int best = 0;
         foreach (EquipSlot slot in Enum.GetValues<EquipSlot>())
         {
