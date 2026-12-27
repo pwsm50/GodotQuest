@@ -22,7 +22,7 @@ Items know whether they are magic. Creatures such as will-o-wisps are now only h
 
 For every creature: a frightened player now runs instead of standing still, and summoning needs more than 10% damage done to the summoner.
 
-CAMP_CHECK_RAID_ONLY checks the rules, or how they act in a zone.
+CAMP_CHECK_RAID_ONLY checks the rules, or how they act in a zone. 21 of the 22 come up in their zones; the Sister of the Spire waits for Sirran's riddle. Cazic Thule's return now really refills the Plane of Fear, because the rule had been missing from the zone's data.
 
 ## Unreleased — Mob classes, spells and abilities
 
