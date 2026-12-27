@@ -52,6 +52,7 @@ public partial class GameplaySession
         net.SaveRefused += WarnUnsaved;
         net.Shared += HearZone;
         Combat.Far = this;
+        ShareParties(net);
         if (_world.Player != null) _world.Player.Gestured += SendGesture;
         TreeExiting += GoOffline;
     }
@@ -96,6 +97,7 @@ public partial class GameplaySession
             Follow(peer);
             peer.Engine?.SetPlayerPosition(peer.Actor.WorldX, peer.Actor.WorldY, peer.Actor.WorldZ);
         }
+        TickFarParties(dt);
         _sendIn -= dt;
         _sinceMove += dt;
         if (_sendIn > 0) return;
@@ -206,6 +208,8 @@ public partial class GameplaySession
         ChatKind.Ooc => $"{name} says out of character, “{text}”",
         ChatKind.Auction => $"{name} auctions, “{text}”",
         ChatKind.Tell => $"{name} tells you, “{text}”",
+        ChatKind.Group => $"{name} tells the group, “{text}”",
+        ChatKind.Raid => $"{name} tells the raid, “{text}”",
         _ => $"{name} says, “{text}”",
     };
 
@@ -220,7 +224,7 @@ public partial class GameplaySession
             Say(kind, $"You tell {parts[0]}, “{parts[1]}”");
             return true;
         }
-        if (kind is not (ChatKind.Say or ChatKind.Emote or ChatKind.Shout or ChatKind.Ooc or ChatKind.Auction)) return false;
+        if (kind is not (ChatKind.Say or ChatKind.Emote or ChatKind.Shout or ChatKind.Ooc or ChatKind.Auction or ChatKind.Group or ChatKind.Raid)) return false;
         Online!.Say(kind, "", text);
         Say(kind, Spoken(kind, Character.Name, text));
         return true;

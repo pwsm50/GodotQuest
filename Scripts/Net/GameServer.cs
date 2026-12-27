@@ -57,6 +57,7 @@ internal sealed partial class GameServer : Node
         _store = store;
         _opts = opts;
         (_cache, _assets) = ZoneFolders(store.Folder, opts);
+        OpenParties();
     }
 
     private static void Log(string text) => GD.Print($"{DateTime.Now:HH:mm:ss}  {text}");
@@ -106,6 +107,7 @@ internal sealed partial class GameServer : Node
         if (now >= _nextSweep)
         {
             _nextSweep = now + 1;
+            SweepOffers();
             Sweep(now);
         }
         if (_stopAt is not { } end || now < end && _guests.Count > 0) return;
@@ -202,6 +204,8 @@ internal sealed partial class GameServer : Node
                 if (guest.Look == null) break;
                 guest.Look = look with { Name = guest.Look.Name };
                 foreach (var other in Near(guest)) Show(other, guest);
+                if (_people.TryGetValue(guest.Id, out var person)) person.SetLevel(Math.Clamp((int)look.Level, 1, CharacterState.MaxLevel));
+                TellParties();
                 break;
             case Msg.Chat: Talk(guest, r.ReadByte(), r.ReadShort(), r.ReadShort(Wire.MaxChat)); break;
             case Msg.Who:
@@ -215,6 +219,7 @@ internal sealed partial class GameServer : Node
             case >= Msg.Hit and <= Msg.PickThing:
                 if (guest.Look != null && _zones.TryGetValue(guest.Zone, out var zone)) zone.Handle(guest.Id, kind, r);
                 break;
+            case >= Msg.Party and <= Msg.Aid: HandleParty(guest, kind, r); break;
             default: throw new InvalidDataException($"Its kind {(byte)kind} is unknown.");
         }
     }
@@ -324,6 +329,7 @@ internal sealed partial class GameServer : Node
             Show(other, guest);
             Show(guest, other);
         }
+        JoinParties(guest);
         ShareZone(guest);
         Log(arrives ? $"{look.Name} enters the world in {zone}." : $"{look.Name} is now in {zone}.");
         if (arrives) Tell(_guests.Values.Where(g => g != guest && g.Playing), $"{look.Name} has come online.");
@@ -340,6 +346,7 @@ internal sealed partial class GameServer : Node
         string name = guest.Look.Name;
         (guest.Look, guest.Move) = (null, null);
         if (quiet) return;
+        LeaveParties(guest.Id);
         Log($"{name} has left.");
         Tell(_guests.Values.Where(g => g.Playing), $"{name} has gone offline.");
     }
@@ -387,6 +394,12 @@ internal sealed partial class GameServer : Node
                 var target = _guests.Values.FirstOrDefault(g => g.Playing && g.Look!.Name.Equals(to, StringComparison.OrdinalIgnoreCase));
                 if (target == null) { Tell([from], $"{to} is not online."); return; }
                 hear = [target];
+                break;
+            case UI.ChatKind.Group or UI.ChatKind.Raid:
+                if (!_people.TryGetValue(from.Id, out var me)) return;
+                bool raid = kind == UI.ChatKind.Raid;
+                if (raid ? !_parties.InRaid(me) : _parties.Of(me) == null) { Tell([from], $"You are not in a {(raid ? "raid" : "group")}."); return; }
+                hear = (raid ? _parties.Raiders : _parties.Of(me)!.Members).Where(p => p != me).Select(p => GuestOf(IdOf(p))).OfType<Guest>();
                 break;
             default: return;
         }
