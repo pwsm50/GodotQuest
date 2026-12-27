@@ -921,6 +921,7 @@ public sealed partial class CombatEngine
                 {
                     PlayerMeleeSwing(struck);
                     TryWeaponProc(struck, EquipSlot.MainHand);
+                    TryDoubleAttack(struck, EquipSlot.MainHand);
                 }
                 if (!_autoAttack) return;
             }
@@ -936,6 +937,7 @@ public sealed partial class CombatEngine
                 {
                     PlayerMeleeSwing(struck, EquipSlot.OffHand);
                     TryWeaponProc(struck, EquipSlot.OffHand);
+                    TryDoubleAttack(struck, EquipSlot.OffHand);
                 }
                 if (!_autoAttack) return;
             }
@@ -1684,6 +1686,47 @@ public sealed partial class CombatEngine
         double weak = Average(20), strong = Average(200);
         Check(strong is > 22 and < 34 && weak < strong * .6, $"a weapon of 20 damage does {strong:0.0} at skill 200 and {weak:0.0} at skill 20");
         Check(bout.DamageBonus(null) == 8 && bout.FistDamage == 2, "damage bonus of a level 50 warrior is off");
+
+        // Double Attack: classic levels, skills and chances, and a second blow in real swings.
+        int[] doubles = [15, 20, 20, 20, 16, 15, 0];
+        ClassId[] fighters = [ClassId.Warrior, ClassId.Paladin, ClassId.Ranger, ClassId.ShadowKnight, ClassId.Rogue, ClassId.Monk, ClassId.Bard];
+        int DoubleCap(ClassId cls, int level) => SkillDatabase.GetCap(cls.ToString(), level, SkillDatabase.DoubleAttack);
+        for (int i = 0; i < fighters.Length; i++)
+        {
+            int taughtAt = Enumerable.Range(1, 50).FirstOrDefault(level => DoubleCap(fighters[i], level) > 0);
+            Check(taughtAt == doubles[i] && (taughtAt == 0 || DoubleCap(fighters[i], taughtAt) == 5 * (taughtAt + 1)), $"{fighters[i]} learns Double Attack at level {taughtAt}");
+        }
+        Check(DoubleCap(ClassId.Warrior, 50) == 205 && DoubleCap(ClassId.Monk, 50) == 210 && DoubleCap(ClassId.Rogue, 50) == 200 && DoubleCap(ClassId.Cleric, 50) == 0, "Double Attack at level 50 is off");
+        double Doubles(int level, int skill, EquipSlot hand)
+        {
+            veteran.SetLevel(level);
+            veteran.SetSkill(SkillDatabase.DoubleAttack, skill);
+            var ring = new CombatEngine(veteran, 1357);
+            veteran.SetSkill(SkillDatabase.DoubleAttack, skill);
+            var post = new CombatMob { Id = 9, Name = "Post", Level = 50, Hp = int.MaxValue, MaxHp = int.MaxValue, Ac = 190 };
+            int blows = 0;
+            ring.PlayerStruck += (_, _, _) => blows++;
+            for (int i = 0; i < 10000; i++) ring.TryDoubleAttack(post, hand);
+            return blows / 10000.0;
+        }
+        double main = Doubles(50, 205, EquipSlot.MainHand), off = Doubles(50, 205, EquipSlot.OffHand);
+        Check(Math.Abs(main - .51) < .02 && Math.Abs(off - .51) < .02, $"a level 50 warrior strikes twice in {main:P0} of swings, off hand {off:P0}");
+        Check(Doubles(28, 145, EquipSlot.OffHand) == 0 && Doubles(28, 145, EquipSlot.MainHand) > .3, "the off hand strikes twice before skill 150");
+        Check(Doubles(14, 75, EquipSlot.MainHand) == 0, "a warrior strikes twice before level 15");
+        veteran.SetLevel(50);
+        SkillDatabase.SetAllSkillsToCap(veteran);
+        veteran.RestoreAll();
+        var spar = new CombatEngine(veteran, 97531);
+        var stuffed = new CombatMob { Id = 10, Name = "Dummy", Level = 50, Hp = 1000000, MaxHp = 1000000, Ac = 190, DamageMin = 1, DamageMax = 1, Z = 1.5f };
+        spar.AddMob(stuffed);
+        spar.SetPlayerFacing(0f);
+        spar.SetTarget(stuffed);
+        int swung = 0, struck = 0;
+        spar.PlayerSwung += _ => swung++;
+        spar.PlayerStruck += (_, _, _) => struck++;
+        spar.StartAutoAttack();
+        for (int i = 0; i < 20000; i++) { spar.Tick(.1f); veteran.Heal(100000); }
+        Check(swung > 300 && struck > swung * 1.4 && struck < swung * 1.62, $"{swung} swings gave {struck} blows");
 
         // Rest: everyone recovers a little, those who meditate much more, and nobody casts sitting down.
         CharacterState sleeper = NewChar(RaceId.Human, ClassId.Cleric, "Sleeper");

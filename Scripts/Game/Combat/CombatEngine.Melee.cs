@@ -58,6 +58,16 @@ public sealed partial class CombatEngine
     private float FistDelaySeconds
         => _player.Class == ClassId.Monk && _player.Level > 27 ? 3.5f - .1f * ((_player.Level - 24) / 4) : 3.5f;
 
+    /// <summary>A second blow with the same swing: (skill + level) / 500. The off hand gets one only from skill 150.</summary>
+    private void TryDoubleAttack(CombatMob mob, EquipSlot hand)
+    {
+        if (!mob.IsAlive || !_player.IsAlive || !SkillDatabase.IsUsable(_player, SkillDatabase.DoubleAttack)) return;
+        if (hand == EquipSlot.MainHand) RollSkillUp(SkillDatabase.DoubleAttack);
+        int skill = _player.GetSkill(SkillDatabase.DoubleAttack);
+        if (hand == EquipSlot.OffHand && skill < 150) return;
+        if (_rng.Next(500) < skill + _player.Level) PlayerMeleeSwing(mob, hand);
+    }
+
     /// <summary>A blow from a guard or a pet, between its lowest and highest damage.</summary>
     private int CreatureBlow(int level, int min, int max, CombatMob mob, int strength = 0)
     {

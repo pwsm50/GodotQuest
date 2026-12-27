@@ -1,5 +1,9 @@
 # EverQuest changelog
 
+## Unreleased — Double Attack works
+
+Warriors and monks learn Double Attack at level 15, rogues at 16, and paladins, rangers and shadow knights at 20. A swing then often lands two blows, about half of the time at level 50. The off hand joins in from skill 150. Bards no longer have the skill. See [combat](docs/reference/combat-movement.md#blows-and-armor).
+
 ## Unreleased — Words from Norrath, and a clean exit
 
 Races, classes and deities on the create character screen are described the way EverQuest's own creation texts speak, and the panels have a darker shade behind them. Closing the game while a character is still loading no longer hangs or crashes.
