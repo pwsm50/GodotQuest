@@ -6,11 +6,12 @@ const repo=path.join(__dirname,'..'),zonesDir=path.join(repo,'docs/research/zone
 const [,,source,compare]=process.argv;
 if(!source) throw Error('usage: node tools/import-loot.cjs <takp.sql> [quarm.sql]');
 
-// The state of the world these tables describe. Must agree with docs/research/zone-populations/SCHEMA.md:
-// classic only, launch drops (before 1999-10-13) on, planes open.
-const EXPANSION=0, FLAGS=new Set(['Classic_OldWorldDrops','OldPlane_Hate_Sky','OldPlane_Fear','May1999','GoingPostal']);
-const active=x=>!!x && !(x.min_expansion>-1 && EXPANSION<x.min_expansion) && !(x.max_expansion>-1 && EXPANSION>x.max_expansion)
-  && split(x.content_flags).every(f=>FLAGS.has(f)) && !split(x.content_flags_disabled).some(f=>FLAGS.has(f));
+// The state of the world these tables describe: March 2000, before the first expansion, with the planes open.
+// Adding 'Classic_OldWorldDrops' gives the launch drops, from before 1999-10-13.
+const EXPANSION=0, FLAGS=new Set(['OldPlane_Hate_Sky','OldPlane_Fear','May1999','GoingPostal']);
+const LAUNCH='Classic_OldWorldDrops';
+const active=(x,flags=FLAGS)=>!!x && !(x.min_expansion>-1 && EXPANSION<x.min_expansion) && !(x.max_expansion>-1 && EXPANSION>x.max_expansion)
+  && split(x.content_flags).every(f=>flags.has(f)) && !split(x.content_flags_disabled).some(f=>flags.has(f));
 function split(s){return (s||'').split(',').filter(Boolean)}
 
 function readDump(file){
@@ -55,22 +56,25 @@ const zones=[{short:'gfaydark',name:'Greater Faydark',id:54,types:[...db.npcs.ke
 const laterOnly=new Set;
 for(const short of fs.readdirSync(zonesDir).sort()){
   const z=JSON.parse(fs.readFileSync(path.join(zonesDir,short,'takp.json'))),seen=new Map,open=new Map;
-  for(const p of z.points) open.set(p.group,open.get(p.group)||p.era?.classicEligible!==false);
+  // Creatures of the launch state keep their tables too, so that a zone can still use its first version, as with the old Splitpaw.
+  const here=e=>!e||[FLAGS,new Set([LAUNCH,'May1999','GoingPostal'])].some(flags=>
+    active({min_expansion:e.minExpansion,max_expansion:e.maxExpansion,content_flags:e.requiresFlag,content_flags_disabled:e.disabledByFlag},flags));
+  for(const p of z.points) open.set(p.group,open.get(p.group)||here(p.era));
   for(const g of z.groups) for(const e of g.entries)
-    seen.set(e.npc,seen.get(e.npc)||open.get(g.id)!==false&&e.era?.classicEligible!==false);
+    seen.set(e.npc,seen.get(e.npc)||open.get(g.id)!==false&&here(e.era));
   const types=new Set(Object.keys(z.npcTypes).map(Number));
   for(const id of db.npcs.keys()) if(Math.floor(id/1000)===z.zone.id) types.add(id);
   for(const [id,ok] of seen) if(!ok) laterOnly.add(id);
   zones.push({short,name:z.zone.name,id:z.zone.id,types:[...types].filter(id=>db.npcs.has(id)).sort((a,b)=>a-b)});
 }
 
-// Launch drops that the database no longer has, from an October 1999 Lower Guk list (docs/reference/loot-tables.md).
+// Only for the launch state: drops that the database no longer has, from an October 1999 Lower Guk list (docs/reference/loot-tables.md).
 // It calls one item of each named creature common and one rare, which the database stores as 75 and 25.
 const LAUNCH_DROPS={
   22513:{npc:171,entries:[['Guise of the Deceiver',2469,75],['Serrated Bone Dirk',7502,25]]}, // ghoul assassin; the mask became Mask of Deception
   106004:{npc:135,entries:[['Bag of Sewn Evil-Eye',17354,75],['Manastone',13401,25]]}, // evil eye
 };
-for(const [drop,{npc,entries}] of Object.entries(LAUNCH_DROPS)){
+if(FLAGS.has(LAUNCH)) for(const [drop,{npc,entries}] of Object.entries(LAUNCH_DROPS)){
   const rows=db.dropEntries.get(+drop);
   if(!rows||!(db.tableEntries.get(db.npcs.get(66000+npc)?.loottable_id)??[]).some(e=>e.lootdrop_id===+drop)) throw Error(`drop list ${drop} moved, check LAUNCH_DROPS`);
   db.dropEntries.set(+drop,entries.map(([name,id,chance])=>{
@@ -124,6 +128,14 @@ const RACES='Human Barbarian Erudite,Wood Elf,High Elf,Dark Elf,Half Elf,Dwarf,T
 const STATS={ac:'AC',hp:'HP',mana:'MANA',astr:'STR',asta:'STA',aagi:'AGI',adex:'DEX',awis:'WIS',aint:'INT',acha:'CHA',
   mr:'SV_MAGIC',fr:'SV_FIRE',cr:'SV_COLD',dr:'SV_DISEASE',pr:'SV_POISON'};
 const slug=s=>s.toLowerCase().replace(/[`']/g,'').replace(/[^a-z0-9]+/g,'_').replace(/^_|_$/g,'');
+// Items that only dropped at launch stay in the game, for saved characters and the hand-written gear.
+if(!FLAGS.has(LAUNCH)){
+  for(const {entries} of Object.values(LAUNCH_DROPS)) for(const e of entries) used.add(e[1]);
+  const lists=new Set(Object.keys(npcs).flatMap(id=>db.tableEntries.get(db.npcs.get(+id).loottable_id)??[]).concat(db.globals.flatMap(g=>db.tableEntries.get(g.loottable_id)??[])).map(e=>e.lootdrop_id));
+  FLAGS.add(LAUNCH);
+  for(const id of lists) if(active(db.drops.get(id))) for(const e of db.dropEntries.get(id)??[]) if(active(e)&&e.chance>0&&db.items.has(e.item_id)&&!later(e.item_id)) used.add(e.item_id);
+  FLAGS.delete(LAUNCH);
+}
 const names=new Map; for(const id of used){const k=slug(db.items.get(id).Name);names.set(k,(names.get(k)??0)+1)}
 const spell=id=>id>0?db.spells.get(id)?.name:undefined;
 const items=[...used].sort((a,b)=>a-b).map(id=>{

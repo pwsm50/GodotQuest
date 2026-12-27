@@ -6,6 +6,10 @@
 
 Weights, timers and routes are a reconstruction from a later emulator database, because no 1999 values were found. 419 creatures use levels and hit points seen in game around January 2000 instead. `/time` shows Norrath's time. Older saves start these zones fresh and keep the character. See [zone populations](docs/reference/zone-populations.md).
 
+## Unreleased — Loot of March 2000
+
+Loot now matches March 2000, like the raid bosses and mob spells. The quest pieces from around the opening of the Temple of Solusek Ro drop, along with Ravenscale armor, the Mask of Deception and the loot of the rebuilt Splitpaw. Items that had been taken out by then no longer drop, such as the Manastone, Guise of the Deceiver, Rubicite armor and Drelzna's Journeyman's Boots. Characters who have them keep them. See [the era](docs/reference/loot-tables.md#era).
+
 ## Unreleased — Launch drops and magic weapons
 
 Evil eyes in Lower Guk drop the Manastone and ghoul assassins the Guise of the Deceiver, as an October 1999 list shows. Their chances are inferred from the same list. See [period evidence](docs/reference/loot-tables.md#period-evidence).
