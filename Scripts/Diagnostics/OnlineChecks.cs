@@ -17,8 +17,15 @@ namespace CampCheck.Diagnostics;
 /// </summary>
 internal static class OnlineChecks
 {
-    private const int Port = 27971;
+    /// <summary>A free one, so that two checks can run on one computer.</summary>
+    private static readonly int Port = FreePort();
     private const string Password = "test password";
+
+    private static int FreePort()
+    {
+        using var probe = new System.Net.Sockets.UdpClient(0);
+        return ((System.Net.IPEndPoint)probe.Client.LocalEndPoint!).Port;
+    }
 
     internal static async Task<bool> RunAsync(CampCheckApp app, Func<Task> select, Func<string, double, Task> capture)
     {
