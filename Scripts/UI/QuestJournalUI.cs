@@ -31,6 +31,8 @@ public partial class QuestJournalUI : CanvasLayer
         _runtime = runtime ?? throw new ArgumentNullException(nameof(runtime));
         Name = "QuestJournalUI";
         Layer = 22;
+        List<string> own = [];
+        Tracked = () => own;
         BuildUi();
         _runtime.QuestAccepted += OnQuestAccepted;
         _runtime.QuestProgress += OnQuestProgress;
@@ -40,6 +42,7 @@ public partial class QuestJournalUI : CanvasLayer
     }
 
     public bool IsOpen => _root.Visible;
+    internal Control TrackerPanel => _tracker.Panel;
     public int ActiveCount => _runtime.Quests.ActiveCount + _otherZones.Count + (Notes?.Invoke().Count(n => !n.Note.Done) ?? 0);
     /// <summary>EverQuest's own quests, from every zone.</summary>
     internal Func<IEnumerable<(Game.Quests.QuestNote Note, QuestEntry Entry)>>? Notes { get; set; }
@@ -52,10 +55,12 @@ public partial class QuestJournalUI : CanvasLayer
     private int _status;
     private Label _badge = null!;
     private Button _track = null!, _copy = null!;
-    private string? _tracked;
+    /// <summary>The followed quests, in the order they were picked. Saved with the character.</summary>
+    internal Func<List<string>> Tracked { get; set; }
+    private readonly QuestTracker _tracker = new();
+    private double _look;
     private ScrollContainer _details = null!;
-    private Label _tracker = null!;
-    private record Entry(QuestDef Quest, ZoneContentDef Zone, QuestEntry? Active)
+    private record Entry(QuestDef Quest, ZoneContentDef Zone, QuestEntry? Active, Game.Quests.QuestNote? Note = null)
     {
         public string Giver => Zone.FindNpc(Quest.GiverNpcId)?.Name ?? Quest.GiverNpcId;
         public bool Ready => Active?.ReadyToTurnIn == true;
@@ -97,7 +102,8 @@ public partial class QuestJournalUI : CanvasLayer
         Rule(p, 936, 1374, 926);
         _track = Btn(p, "Track quest", 976, 1398, 204, 68, () =>
         {
-            _tracked = _tracked == _selectedQuestId ? null : _selectedQuestId;
+            if (_selectedQuestId is not { } id) return;
+            if (!Tracked().Remove(id)) Tracked().Add(id);
             Refresh();
         });
         _copy = Btn(p, "Copy details", 1590, 1398, 232, 68, () =>
@@ -107,12 +113,8 @@ public partial class QuestJournalUI : CanvasLayer
             DisplayServer.ClipboardSet($"{entry.Quest.Title} · {entry.Zone.ZoneName} · {entry.Giver}\n{entry.Quest.Summary}\n{entry.State}");
             _copy.Text = "Copied";
         });
-        _tracker = new Label { MouseFilter = Control.MouseFilterEnum.Ignore, Visible = false, HorizontalAlignment = Center };
-        _tracker.AddThemeColorOverride("font_color", new Color(Gold));
-        _tracker.AddThemeConstantOverride("outline_size", 6);
-        _tracker.AddThemeFontSizeOverride("font_size", 25);
         AddChild(_tracker);
-        UiKit.Place(_tracker, Control.LayoutPreset.CenterTop, -560, 84, 560, 172);
+        _tracker.Chosen += id => { _status = 0; _zone.Selected = 0; _search.Text = ""; _selectedQuestId = id; Open(); };
         _root.Hide();
     }
 
@@ -141,7 +143,7 @@ public partial class QuestJournalUI : CanvasLayer
             yield return new Entry(entry.Def, Area(entry.Def.Id), entry);
         foreach (var e in _otherZones) yield return e;
         foreach (var (note, entry) in Notes?.Invoke() ?? [])
-            yield return new Entry(entry.Def, new ZoneContentDef { ZoneName = note.ZoneName }, note.Done ? null : entry);
+            yield return new Entry(entry.Def, new ZoneContentDef { ZoneName = note.ZoneName }, note.Done ? null : entry, note);
         foreach (var id in _runtime.Quests.CompletedQuestIds.Distinct())
         {
             var area = Area(id);
@@ -150,11 +152,19 @@ public partial class QuestJournalUI : CanvasLayer
     }
     private void UpdateTracker()
     {
-        var active = _tracked == null ? null : Entries().FirstOrDefault(e => e.Quest.Id == _tracked)?.Active;
-        _tracker.Visible = active != null && !IsOpen;
-        if (active == null) return;
-        var step = active.Steps.FirstOrDefault(s => !s.Done);
-        _tracker.Text = active.Def.Title + "   ·   " + (step == null ? "Ready to turn in" : $"{StepDescription(step.Def)}  {step.Current}/{step.Def.Count}");
+        var tracked = Tracked();
+        if (tracked.Count == 0) { _tracker.Show([]); return; }
+        var known = Entries().GroupBy(e => e.Quest.Id).ToDictionary(g => g.Key, g => g.First());
+        tracked.RemoveAll(id => known.TryGetValue(id, out var e) && e.Active == null);
+        _tracker.Show(tracked.Where(known.ContainsKey).Select(id => known[id]).Select(e => new QuestTracker.Line(e.Quest.Id, e.Quest.Title, Need(e), e.Ready)).ToList());
+    }
+
+    /// <summary>What is left to do, in a few words.</summary>
+    private string Need(Entry e)
+    {
+        // A delivery notes who gave the item. Only the guild note says who it is for.
+        if (e.Ready) return e.Note is { Errand: true } ? (e.Quest.Title.StartsWith("Deliver ") ? "Given by " : "Take it to your ") + e.Giver : "Ready for " + e.Giver;
+        return string.Join("  ·  ", e.Active!.Steps.Where(s => !s.Done).Select(s => StepDescription(s.Def) + (s.Def.Count > 1 ? $" {s.Current}/{s.Def.Count}" : "")));
     }
 
     public void Refresh()
@@ -163,6 +173,7 @@ public partial class QuestJournalUI : CanvasLayer
         UpdateTracker();
         _badge.Text = $"{_character.Name}   •   {_character.ClassName}   •   Level {_character.Level}";
         var all = Entries().ToList();
+        var tracked = Tracked();
         var old = _zone.Selected <= 0 ? "All zones" : _zone.Text;
         _zone.Clear();
         _zone.AddItem("All zones");
@@ -194,13 +205,13 @@ public partial class QuestJournalUI : CanvasLayer
                 Txt(row, e.Quest.Title, 122, 8, 496, 52, e.Quest.Title.Length > 25 ? 24 : 29, Gold, true);
                 Txt(row, e.Giver, 122, 56, 496, 44, 22, Muted);
                 Box(row, 626, 30, 118, 48, e.Ready ? "19281e" : "211f1f", e.Ready ? "466945" : "614f30", 12);
-                Txt(row, (_tracked == e.Quest.Id ? "● " : "") + e.State, 626, 30, 118, 48, 21, e.Ready ? Green : Gold, align: Center, bold: true);
+                Txt(row, (tracked.Contains(e.Quest.Id) ? "● " : "") + e.State, 626, 30, 118, 48, 21, e.Ready ? Green : Gold, align: Center, bold: true);
             }
         }
         Clear(_detailBox);
         _details.ScrollVertical = 0;
         _track.Visible = chosen?.Active != null;
-        _track.Text = _tracked == _selectedQuestId ? "Tracking" : "Track quest";
+        _track.Text = _selectedQuestId is { } id && tracked.Contains(id) ? "Tracking" : "Track quest";
         _copy.Visible = chosen != null;
         _copy.Text = "Copy details";
         if (chosen == null)
@@ -294,6 +305,10 @@ public partial class QuestJournalUI : CanvasLayer
     public override void _Process(double delta)
     {
         if (IsOpen && _dirty) Refresh();
+        // Wanted items come and go through loot, trades and the bags.
+        if ((_look += delta) < .5) return;
+        _look = 0;
+        UpdateTracker();
     }
 
     private string NpcName(string npcId)

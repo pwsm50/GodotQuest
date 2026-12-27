@@ -57,6 +57,7 @@ public partial class GameplaySession
         _world.WorldRoot.AddChild(_ground);
         Content.ScriptedChoice += OnScriptedChoice;
         Journal.Notes = () => QuestRecord.Notes.Select(n => (n, QuestRecord.Entry(n, HeldByName)));
+        Journal.Tracked = () => QuestRecord.Tracked;
         if (Quests == null) return;
 
         Content.Appeared += npc => { _questWorld.Forget(npc); Quests.Arrive(npc); };

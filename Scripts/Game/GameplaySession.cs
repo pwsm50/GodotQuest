@@ -443,6 +443,7 @@ public partial class GameplaySession : Node
         TryRegister("actionbar", "Action Bar", ActionBar.GetNodeOrNull<Control>("ActionBarRoot"));
         TryRegister("dialog", "NPC Dialog", Dialog.FindChild("DialogBand", true, false) as Control);
         TryRegister("journal", "Quest Journal", Journal.GetNodeOrNull<Control>("QuestJournalRoot"));
+        TryRegister("tracker", "Quest Tracker", Journal.TrackerPanel);
         TryRegister("sheet", "Character Sheet", Sheet.GetNodeOrNull<Control>("CharacterSheetRoot"));
         TryRegister("escape", "Escape Menu", Escape.GetNodeOrNull<Control>("EscapeRoot"));
         TryRegister("vendor", "Spell Vendor", Vendor.GetNodeOrNull<Control>("SpellVendorRoot"));

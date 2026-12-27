@@ -5,6 +5,10 @@
 Races, classes and deities on the create character screen are described the way EverQuest's own creation texts speak, and the panels have a darker shade behind them. Closing the game while a character is still loading no longer hangs or crashes.
 
 
+## Unreleased — A smaller dialog window and a quest tracker
+
+Dialog responses now stand under the text, and the window is only as tall as its content. The tracker lists every quest you track, each with a short line on what it still needs. Click one to open it in the journal. Tracked quests are saved with the character.
+
 ## Unreleased — Volumetric steam and smoke
 
 The flat steam and smoke pictures are gone from all 30 zones that have them, such as Lavastorm, Solusek's Eye, Steamfont and Veeshan's Peak. Steam now rises in real volume, you can walk through it, and what stands behind it shimmers in the heat. In zones where a mistake hid the smoke completely, it shows again. See [steam and smoke](docs/reference/smoke.md).

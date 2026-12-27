@@ -36,7 +36,7 @@ Drag the background of a window or hotbar to move it and drag any corner to resi
 
 Right-click gear on the character sheet to put it in the bag, or right-click an item in the bag to equip it.
 
-In character creation and on the **E** character sheet, drag the doll to rotate it and scroll over it to zoom to the face. Hover over equipment or spellbook rows for details. Press **J** to search the journal by quest, giver or zone. Tracking pins one objective on the HUD. Copy details puts the selected quest on the clipboard.
+In character creation and on the **E** character sheet, drag the doll to rotate it and scroll over it to zoom to the face. Hover over equipment or spellbook rows for details. Press **J** to search the journal by quest, giver or zone. Tracked quests are listed below the minimap with what each still needs. Copy details puts the selected quest on the clipboard.
 
 The visual test checks the spellbook filters, cursor tooltip placement and an isolated character save and reload. It previews both doll cameras and fills the test journal with local quests. Its combat image uses staged text and a song effect on a skeleton to check visibility.
 
@@ -218,7 +218,7 @@ Controls:
 | **Wheel** | Zoom camera |
 | **Tab** / **left click** | Smart target (front cone, nearest hostile first, falls back to nearby NPCs); click a model or click empty ground to clear |
 | **Q** or **F** | Start auto-attack on a nearby hostile target or stop it even without a target |
-| **H** | Talk to the targeted NPC (opens the bottom dialog box; options are left of the NPC text; number keys 1–9 select) |
+| **H** | Talk to the targeted NPC (opens the dialog window; the window fits its content, with the responses under the NPC text; number keys 1–9 select) |
 | **1–0, -, =** / **PageUp/PageDown** | Use ability slot / switch the keyboard to another hotbar |
 | **E** | Character sheet with attributes, modifier tooltips, equipment slots and 3D doll |
 | **V** | Scrollable class spellbook with drag-to-hotbar assignment, optional locked entries, sorting and filters for name, type, level range and category (Buffs, Direct Damage, DoT, HoT, Heal, Debuff, Crowd Control, Pet, Utility, Song) |
@@ -315,7 +315,7 @@ dotnet run --project tools/CampCheck.Converter -c Release -- --assets "$env:TEMP
 - **Character and items (`Scripts/Game/Characters`, `Scripts/Game/Items`):** 12 classic races, 14 classes, 17 deities, valid classic race/class/deity combos, 68 start locations + guild hall ring offsets, classic XP curve to level 50, modifiers with source tooltips, effects, skills, equipment slots, about 2,700 items, 42 full 16-slot class gear sets (Starter/Medium/Best-in-Slot), and visual metadata for armor texture/tint and weapon model style.
 - **Combat (`Scripts/Game/Combat`):** 210 abilities, 52 skills, 11 pet templates, auto-granted abilities 1–20 for every class, vendor scrolls 21–50, bard songs/instruments/melody twisting, buffs/debuffs/CC, fizzles, skill-ups, auto-attack, coins, XP and smart Tab/click targeting.
 - **World content (`Scripts/Game/Content`):** 21 researched classic zones with 257 NPCs/62 mobs, 80 guild halls, 369 dialog nodes, 77 quests, 31 roam paths; `ContentRuntime` handles spawning, roaming, respawn, dialogs, quest log, and vendors; `ContentWorldRenderer` spawns zone actors with name labels and target ring; `GameplaySession` wires input, targeting, combat, rewards, death/revive and zone travel.
-- **UI (`Scripts/UI`):** rewritten live HUD, main menu/character creation with 3D doll, character sheet with equipment doll, Escape menu with GameSettings (graphics tab + gameplay/debug tab), UI edit mode, dialog overlay with bottom fade gradient and options left, quest journal, 12-slot action bar with cast bar, and spell vendor window.
+- **UI (`Scripts/UI`):** rewritten live HUD, main menu/character creation with 3D doll, character sheet with equipment doll, Escape menu with GameSettings (graphics tab + gameplay/debug tab), UI edit mode, dialog window that fits its content, with the responses under the text, quest journal, 12-slot action bar with cast bar, and spell vendor window.
 - **Zone:** each cell/tier is a static `MeshInstance3D` with visibility ranges 0–130 m, 130–360 m, 360–1800 m; sun with 2 shadow splits; `ConcavePolygonShape3D` collision.
 - **Mobs:** `MobSimulation` is a deterministic 30 Hz orbit simulation (seeded, golden-angle spiral in a 42 m field around focus, 500 mobs). The nearest `--near` (default 16) mobs within `--near-distance` (default 85 m) are individual skinned scenes with their own `Skeleton3D` + `AnimationPlayer` (engine skinning, idle clip looped). Near mobs are normalized to the same height in meters as the far LOD using the rest-pose bounds of the scene Godot actually imported. Every remaining mob is drawn by one `MultiMesh` using the far LOD mesh and `Shaders/mob_far.gdshader`, which animates bob, sway and lean from `INSTANCE_CUSTOM` phase + `TIME`. Near slots stay preallocated in the MultiMesh and are parked below the world, so no instance buffer is reallocated during play.
 - **HUD/map:** code-built Godot Controls (`UiKit`, `Hud`, `MinimapCanvas`); no theme or font assets required.
