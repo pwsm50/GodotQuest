@@ -1,5 +1,10 @@
 # EverQuest changelog
 
+## Unreleased — Rainbows of light
+
+- The painted rainbows in the Plane of Air are now soft bands of light with depth. They follow the arc and colours of the original picture, can be seen from every side and from inside, and shimmer and sparkle a little.
+- The two small rainbows that teleport no longer show a grey rectangle around them in fog. They work as before.
+
 ## Unreleased — Puddles and red rain
 
 - Rain leaves puddles on flat ground, with rings where drops hit. On slopes the water runs downhill, faster where it is steep. It all dries within some 8 minutes after the rain. Ground under a roof stays dry.

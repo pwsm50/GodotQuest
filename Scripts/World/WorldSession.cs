@@ -44,6 +44,7 @@ public sealed partial class WorldSession
     internal ZoneRegions? Water => Regions is { HasWater: true } ? Regions : null;
     internal FireVolumes Fire { get; private set; } = null!;
     internal SmokeVolumes Smoke { get; private set; } = null!;
+    internal RainbowVolumes Rainbows { get; private set; } = null!;
     public ConcavePolygonShape3D? CollisionShape { get; private set; }
     public int CollisionFaceCount { get; private set; }
     internal float LowestCollisionY { get; private set; }
@@ -228,7 +229,8 @@ public sealed partial class WorldSession
         Dictionary<string, Texture2D> textures = TextureFactory.CreateTextures(imageResult.Images);
         var fire = new FireVolumes();
         var smoke = new SmokeVolumes();
-        var zoneMaterials = MakeMaterials(meta, meta.Materials, textures, fire, smoke, zoneCode);
+        var rainbows = new RainbowVolumes();
+        var zoneMaterials = MakeMaterials(meta, meta.Materials, textures, fire, smoke, rainbows, zoneCode);
         var farMaterials = MakeFarMaterials(meta, textures);
 
         loading?.SetStatus("Building zone meshes and far-mob LOD...", 0.66, $"{meta.Cells.Count} cells, {meta.Mob.Materials.Count} mob material(s)");
@@ -238,9 +240,10 @@ public sealed partial class WorldSession
         int undersides = 0;
         Task<List<ZoneBlock>> meshTask = EngineWork.Run(() =>
         {
-            var cells = ZoneCacheReader.BuildBlocks(cellBytes, meta, zoneMaterials, out undersides, s => fire.Take(s) || smoke.Take(s));
+            var cells = ZoneCacheReader.BuildBlocks(cellBytes, meta, zoneMaterials, out undersides, s => fire.Take(s) || smoke.Take(s) || rainbows.Take(s));
             fire.Solve();
             smoke.Solve();
+            rainbows.Solve();
             return cells;
         });
         Task<ArrayMesh?> farMeshTask = EngineWork.Run(() => ZoneCacheReader.BuildMobFarMesh(mobFarBytes, farMaterials));
@@ -290,6 +293,8 @@ public sealed partial class WorldSession
         session.WorldRoot.AddChild(fire.Build());
         session.Smoke = smoke;
         session.WorldRoot.AddChild(smoke.Build());
+        session.Rainbows = rainbows;
+        session.WorldRoot.AddChild(rainbows.Build());
 
         session.BuildCollision(collisionFloats);
         session.DrawMap(cellBytes);
@@ -307,8 +312,8 @@ public sealed partial class WorldSession
         return session;
     }
 
-    /// <summary>The materials by their id. Fire and smoke learn which ones are theirs.</summary>
-    private static Material[] MakeMaterials(ZoneCacheMeta meta, List<MaterialMeta> used, Dictionary<string, Texture2D> textures, FireVolumes fire, SmokeVolumes smoke, string zoneCode)
+    /// <summary>The materials by their id. Fire, smoke and rainbows learn which ones are theirs.</summary>
+    private static Material[] MakeMaterials(ZoneCacheMeta meta, List<MaterialMeta> used, Dictionary<string, Texture2D> textures, FireVolumes fire, SmokeVolumes smoke, RainbowVolumes rainbows, string zoneCode)
     {
         int maxMaterialId = -1;
         foreach (MaterialMeta m in meta.Materials) maxMaterialId = Math.Max(maxMaterialId, m.Id);
@@ -318,6 +323,7 @@ public sealed partial class WorldSession
             textures.TryGetValue(TextureFactory.KeyFor(m), out Texture2D? tex);
             tex = fire.Register(m, tex, zoneCode);
             smoke.Register(m, zoneCode);
+            rainbows.Register(m, tex, zoneCode);
             zoneMaterials[m.Id] = WaterSurface.TryCreate(m, tex, zoneCode) ?? LavaSurface.TryCreate(m) ?? (Material)TextureFactory.CreateMaterial(m, tex);
         }
         return zoneMaterials;

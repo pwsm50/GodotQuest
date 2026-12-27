@@ -620,7 +620,7 @@ public abstract partial class CampCheckApp : Node3D
             }
             if (feel != "")
             {
-                await StartWorldAsync(opts,false,CreateDefaultDraft(),feel is "floors" ? opts.Zone ?? "freportn" : feel is "fire" or "smoke" or "click" or "lava" or "slime" or "liquid" ? opts.Zone ?? "gfaydark" : feel is "swim" or "dive" or "water" ? "butcher" : "gfaydark",null,"Combat checks");
+                await StartWorldAsync(opts,false,CreateDefaultDraft(),feel is "floors" ? opts.Zone ?? "freportn" : feel is "fire" or "smoke" or "rainbow" or "click" or "lava" or "slime" or "liquid" ? opts.Zone ?? "gfaydark" : feel is "swim" or "dive" or "water" ? "butcher" : "gfaydark",null,"Combat checks");
                 if (_session?.Gameplay is not {} feelGame) { Leave(1); return; }
                 await ToSignal(GetTree().CreateTimer(.4),SceneTreeTimer.SignalName.Timeout);
                 if (feel=="dive") { Leave(await CheckDivingAsync() ? 0 : 1); return; }
@@ -636,6 +636,12 @@ public abstract partial class CampCheckApp : Node3D
                 {
                     try { Leave(await OpenFloorChecks.Run(feelGame,_session,CaptureAsync) ? 0 : 1); }
                     catch (Exception e) { GD.Print("FLOORS failed "+e); Leave(1); }
+                    return;
+                }
+                if (feel=="rainbow")
+                {
+                    try { Leave(await RainbowChecks.Run(feelGame,_session,CaptureAsync) ? 0 : 1); }
+                    catch (Exception e) { GD.Print("RAINBOW failed "+e); Leave(1); }
                     return;
                 }
                 if (feel=="smoke")
