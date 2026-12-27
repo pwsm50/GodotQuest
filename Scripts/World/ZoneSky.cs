@@ -52,6 +52,8 @@ internal sealed partial class ZoneSky : Node3D
     internal ZoneSky(string zone, Godot.Environment env, DirectionalLight3D sun, bool pinned)
     {
         (Name, _zone, _env, _sun, _pinned, Mood) = ("ZoneSky", zone, env, sun, pinned, ZoneMood.Of(zone));
+        // The light of a hidden moon would glint white in red puddles.
+        if (Mood.RainColor != null) sun.LightSpecular = 0f;
         if (Mood.Indoors)
         {
             env.BackgroundMode = Godot.Environment.BGMode.Color;
