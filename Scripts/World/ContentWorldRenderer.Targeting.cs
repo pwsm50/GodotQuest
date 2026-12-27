@@ -36,12 +36,42 @@ public partial class ContentWorldRenderer
 
     // The second camera sees only the selected meshes. Reuse their animation, cutouts
     // and skinning, and dilate the transparent viewport's alpha outside the silhouette.
+    // Its color holds the target's depth, so the line can hide behind anything closer.
     private const uint SelectionLayer = 1u << 19;
+    // Outside the 20 layers an ordinary camera sees, so these quads reach only the mask.
+    private const uint MaskQuadLayer = 1u << 24;
     private SubViewport? _mask;
     private Camera3D _maskCamera = null!;
     private MeshInstance3D _edgeQuad = null!;
     private ShaderMaterial _edge = null!;
     private float _outlineSpan;
+    // Blended surfaces write no depth. Blacken their color first, so black means "depth unknown".
+    private const string MaskClearCode = """
+        shader_type spatial;
+        render_mode unshaded, fog_disabled, cull_disabled, depth_draw_never, depth_test_disabled, shadows_disabled, blend_mul;
+        void vertex() { POSITION = vec4(VERTEX.xy, 1.0, 1.0); }
+        void fragment() { ALBEDO = vec3(0.0); ALPHA = 1.0; }
+        """;
+    // The inverted test against a quad at the far plane keeps the antialiased coverage in alpha.
+    private const string MaskDepthCode = """
+        shader_type spatial;
+        render_mode unshaded, fog_disabled, cull_disabled, depth_draw_never, depth_test_inverted, shadows_disabled;
+        uniform sampler2D own_depth : hint_depth_texture, filter_nearest, repeat_disable;
+        void vertex() { POSITION = vec4(VERTEX.xy, 0.000001, 1.0); }
+        void fragment() {
+            ivec2 at = ivec2(FRAGCOORD.xy);
+            float z = texelFetch(own_depth, at, 0).r;
+            if (z <= 0.000001) {
+                // A partly covered pixel can resolve to the empty background.
+                ivec2 last = textureSize(own_depth, 0) - 1;
+                for (int y=-1; y<=1; y++) for (int x=-1; x<=1; x++)
+                    z = max(z, texelFetch(own_depth, clamp(at + ivec2(x,y), ivec2(0), last), 0).r);
+            }
+            vec4 view = INV_PROJECTION_MATRIX * vec4(SCREEN_UV * 2.0 - 1.0, z, 1.0);
+            ALBEDO = vec3(1.0 / (1.0 - view.z / view.w));
+            ALPHA = 1.0;
+        }
+        """;
     private const string OutlineCode = """
         shader_type spatial;
         render_mode unshaded, fog_disabled, cull_disabled, depth_draw_never, depth_test_disabled, shadows_disabled;
@@ -56,12 +86,32 @@ public partial class ContentWorldRenderer
         void vertex() {
             POSITION = vec4(VERTEX.xy, 1.0, 1.0);
         }
+        // One over the distance along the view, which changes evenly across a flat surface.
+        float nearness(vec2 uv, mat4 inv_projection) {
+            vec4 view = inv_projection * vec4(uv * 2.0 - 1.0, textureLod(scene_depth, uv, 0.0).r, 1.0);
+            return -view.w / view.z;
+        }
+        float gentler(float a, float b) { return abs(a) < abs(b) ? a : b; }
+        // The silhouette at uv, or nothing where the surface under this pixel is closer to the camera.
+        float seen(vec2 uv, float surface) {
+            vec4 mask = texture(silhouette, uv);
+            if (mask.a < 0.004) return 0.0;
+            float code = mask.r / mask.a;
+            float target = code > 0.0002 ? 1.0 / code - 1.0 : near_depth;
+            return 1.0 / max(surface, 0.000001) < target * 0.996 - 0.02 ? 0.0 : mask.a;
+        }
         void fragment() {
             vec2 uv = SCREEN_UV;
             if (any(greaterThan(abs(uv - center_uv), extent))) discard;
-            float z = textureLod(scene_depth, uv, 0.0).r;
-            vec4 view = INV_PROJECTION_MATRIX * vec4(uv * 2.0 - 1.0, z, 1.0);
-            if (-view.z / view.w < near_depth) discard;
+            float here = nearness(uv, INV_PROJECTION_MATRIX);
+            // Follow the surface's own slope to each sample. Otherwise the ground just in front
+            // of a foot, slightly closer than the foot, would erase the line under it.
+            vec2 px = 1.0 / VIEWPORT_SIZE;
+            vec2 slope = vec2(
+                gentler(nearness(uv + vec2(px.x,0.0), INV_PROJECTION_MATRIX) - here, here - nearness(uv - vec2(px.x,0.0), INV_PROJECTION_MATRIX)),
+                gentler(nearness(uv + vec2(0.0,px.y), INV_PROJECTION_MATRIX) - here, here - nearness(uv - vec2(0.0,px.y), INV_PROJECTION_MATRIX)));
+            // On something thin, such as a sword, both neighbors are background. Limit the reach.
+            float most = here * 0.04;
             float inside = texture(silhouette,uv).a;
             if (inside > 0.995) discard;
             vec2 step_uv = max(0.85, width_px) / VIEWPORT_SIZE;
@@ -70,8 +120,9 @@ public partial class ContentWorldRenderer
             for (int i=0; i<12; i++) {
                 float angle = float(i) * 0.523598776;
                 vec2 offset = vec2(cos(angle),sin(angle))*step_uv;
-                line += texture(silhouette,uv+offset).a;
-                if (glow > 0.0) halo += texture(silhouette,uv+offset*1.85).a;
+                float drift = dot(slope, offset * VIEWPORT_SIZE);
+                line += seen(uv+offset, here + clamp(drift,-most,most));
+                if (glow > 0.0) halo += seen(uv+offset*1.85, here + clamp(drift*1.85,-most,most));
             }
             float edge = smoothstep(0.0, 3.8, line);
             ALBEDO = tint.rgb;
@@ -82,16 +133,18 @@ public partial class ContentWorldRenderer
     private void CreateMask()
     {
         _mask = new SubViewport {
-            TransparentBg = true, Msaa3D = Viewport.Msaa.Msaa2X,
+            TransparentBg = true, UseHdr2D = true, Msaa3D = Viewport.Msaa.Msaa2X,
             RenderTargetUpdateMode = SubViewport.UpdateMode.Disabled,
             GuiDisableInput = true
         };
         AddChild(_mask);
         _maskCamera = new Camera3D {
-            CullMask = SelectionLayer, Current = true,
+            CullMask = SelectionLayer | MaskQuadLayer, Current = true,
             Environment = new Godot.Environment { BackgroundMode = Godot.Environment.BGMode.ClearColor }
         };
         _mask.AddChild(_maskCamera);
+        _mask.AddChild(MaskQuad(MaskClearCode, 126));
+        _mask.AddChild(MaskQuad(MaskDepthCode, 127));
         _edge = new ShaderMaterial { Shader = new Shader { Code = OutlineCode }, RenderPriority = 100 };
         _edge.SetShaderParameter("silhouette", _mask.GetTexture());
         _edgeQuad = new MeshInstance3D {
@@ -102,6 +155,14 @@ public partial class ContentWorldRenderer
         AddChild(_edgeQuad);
         ProcessPriority = 100;
     }
+
+    private static MeshInstance3D MaskQuad(string code, int priority) => new()
+    {
+        Mesh = new QuadMesh { Size = Vector2.One * 2 }, Layers = MaskQuadLayer,
+        MaterialOverride = new ShaderMaterial { Shader = new Shader { Code = code }, RenderPriority = priority },
+        IgnoreOcclusionCulling = true, ExtraCullMargin = 16384,
+        CastShadow = GeometryInstance3D.ShadowCastingSetting.Off
+    };
 
     public override void _Process(double delta)
     {

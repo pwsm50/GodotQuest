@@ -157,6 +157,7 @@ public abstract partial class CampCheckApp : Node3D
                 await ToSignal(GetTree().CreateTimer(.4),SceneTreeTimer.SignalName.Timeout);
                 if (feel=="dive") { GetTree().Quit(await CheckDivingAsync() ? 0 : 1); return; }
                 if (feel=="water") { await CaptureWaterAsync(feelGame); GetTree().Quit(0); return; }
+                if (feel=="outline") { await CaptureOutlineAsync(feelGame); GetTree().Quit(0); return; }
                 if (feel=="fx") { await CaptureEffectsAsync(feelGame); GetTree().Quit(0); return; }
                 try { GetTree().Quit(CombatFeelChecks.Run(feel,feelGame,_session) ? 0 : 1); }
                 catch (Exception e) { GD.Print("FEEL failed "+e); GetTree().Quit(1); }
@@ -714,6 +715,58 @@ public abstract partial class CampCheckApp : Node3D
     }
 
     /// <summary>One picture for each differently divided particle sheet, to spot tiling or upside down art.</summary>
+    /// <summary>A targeted dragon with the player and another mob in front, then both behind it.</summary>
+    private async Task CaptureOutlineAsync(GameplaySession game)
+    {
+        var player = _session!.Player!;
+        player.InputEnabled = false;
+        game.Character.DebugUnkillable = true;
+        var settings = new GameSettings(false) { OutlineTargets = true };
+        settings.Outline.MatchCon = false;
+        settings.Outline.Tint = Colors.Lime;
+        settings.Outline.Glow = 60;
+        game.Actors.ConfigureMarker(settings, game.Character);
+        var camera = new Camera3D { Fov = 60 };
+        AddChild(camera);
+        camera.MakeCurrent();
+        game.ActionBar.Hide();
+        game.Chat.Hide();
+        _session.Hud.Hide();
+        // A routed spawn on the forest floor has open ground around it.
+        var guide = game.Content.Npcs.Where(n => n.Route?.Points.Count > 3 && n.WorldY < 12).MaxBy(n => n.Route!.Points.Count)!;
+        player.TeleportTo(new Vector3(guide.WorldX, guide.WorldY, guide.WorldZ));
+        var feet = player.GlobalPosition;
+        SpawnedNpc Place(string model, float feetTall, Vector3 at) => game.SpawnForTest(new NpcDef
+        {
+            Id = "outline_" + model, Name = model, Kind = NpcKind.Mob, IsAttackable = true, ModelCode = model,
+            Level = 5, HeightFeet = feetTall, MaxHp = 100, AttackDelaySeconds = 2, RespawnSeconds = float.PositiveInfinity,
+            OffsetX = at.X - game.Content.OriginX, OffsetZ = at.Z - game.Content.OriginZ, GroundHintY = at.Y
+        });
+        var space = GetViewport().World3D.DirectSpaceState;
+        float Open(Vector3 way)
+        {
+            var from = feet + Vector3.Up * 1.5f;
+            var hit = space.IntersectRay(PhysicsRayQueryParameters3D.Create(from, from + way * 40, 1));
+            return hit.Count == 0 ? 40 : from.DistanceTo((Vector3)hit["position"]);
+        }
+        var way = Enumerable.Range(0,24).Select(i => Vector3.Forward.Rotated(Vector3.Up, i * Mathf.Pi / 12))
+            .MaxBy(d => Math.Min(Open(d), 14) + Math.Min(Open(-d), 14));
+        var side = way.Cross(Vector3.Up);
+        var dragon = Place("dra", 20, feet + way * 4);
+        Place("orc", 6, feet + way + side * 1.8f);
+        game.Actors.SetTarget(dragon);
+        async Task Shoot(string name, Vector3 from)
+        {
+            camera.GlobalPosition = from;
+            camera.LookAt(feet + way * 2 + Vector3.Up * 1.4f);
+            await CaptureAsync(name);
+        }
+        await Shoot("outline-front", feet - way * 5 + Vector3.Up * 2.6f);
+        await Shoot("outline-close", feet - way * 2.5f + Vector3.Up * 2 - side * .8f);
+        await Shoot("outline-behind", feet + way * 14 + Vector3.Up * 3);
+        await Shoot("outline-side", feet + way * 2 + side * 11 + Vector3.Up * 3);
+    }
+
     private async Task CaptureEffectsAsync(GameplaySession game)
     {
         var player = _session!.Player!;

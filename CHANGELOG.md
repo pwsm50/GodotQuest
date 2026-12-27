@@ -1,5 +1,11 @@
 # Camp Check changelog
 
+## Unreleased — Target outline stays behind closer models
+
+The target outline compares its own depth with the scene at every pixel, so the player, other mobs, weapons and walls hide it wherever they are closer to the camera. It previously used one distance for the whole target, which let a large mob's outline show through a player standing next to it. The line still shows where a foot meets the ground.
+
+CAMP_CHECK_FEEL_ONLY=outline (needs a display) saves pictures of a targeted dragon with the player and an orc in front and behind. They were viewed with glow on. The combat check passed and the full self-test has the same nine failures as before. Partly transparent models still use the old single distance.
+
 ## Unreleased — Aggro, fleeing, swimming, sounds and water
 
 Orcs in Greater Faydark attack on sight, and a hurt mob calls nearby mobs of its own kind. Lone hurt mobs flee. Attack can be armed from any distance and starts on closing in. Melee damage lands 0.3 s into the swing, with a flinch and the classic sounds read from the installed EverQuest client. The player can swim. A shader replaces the painted water and waterfall textures, and the view tints and wobbles slightly under water. Mobs still stack inside each other on purpose. See [combat movement](docs/reference/combat-movement.md) and [water](docs/reference/water.md).
