@@ -45,6 +45,8 @@ public sealed partial class ContentRuntime
     internal event Action<SpawnedNpc>? Vanished;
     internal IReadOnlyList<SpawnedNpc> Populated => _populated;
     internal ZonePopulation? Population => _population;
+    /// <summary>The zone's research, which also holds the routes that only quest scripts use.</summary>
+    internal ZonePopulation? QuestRoutes => _zone.Scripted;
 
     private SpawnedNpc AddPoint(NpcDef def, float originX, float originZ, WorldSave.Spawn? saved)
     {
@@ -367,9 +369,10 @@ public sealed partial class ContentRuntime
             for (int i = 0; i < 6; i++)
             {
                 float x = float.Lerp(box.X1, box.X2, _rolls.NextSingle()), z = float.Lerp(box.Z1, box.Z2, _rolls.NextSingle());
-                float y = _probe?.Surface(OriginX + x, OriginZ + z) ?? float.NaN;
-                if (float.IsNaN(y) || _probe!.IsWet(new Vector3(OriginX + x, y + .6f, OriginZ + z)) != Floats(npc)) continue;
-                if (!Floats(npc) && float.IsNaN(_probe.Floor(OriginX + x, OriginZ + z, y, .5f))) continue;
+                float y = Floats(npc) ? HeightAt(npc, OriginX + x, OriginZ + z, npc.WorldY, npc.WorldY, 1.2f)
+                    : _probe?.Surface(OriginX + x, OriginZ + z) ?? float.NaN;
+                if (float.IsNaN(y) || (Floats(npc) ? !IsDeep(npc, OriginX + x, y, OriginZ + z) : _probe!.IsWet(new Vector3(OriginX + x, y + .6f, OriginZ + z)))) continue;
+                if (!Floats(npc) && float.IsNaN(_probe!.Floor(OriginX + x, OriginZ + z, y, .5f))) continue;
                 (npc.OffsetX, npc.OffsetZ, npc.WorldY) = (x, z, y);
                 Settle(npc, y);
                 break;
@@ -388,7 +391,6 @@ public sealed partial class ContentRuntime
     };
     private bool _openCountry => OpenCountry.Contains(_zone.ZoneCode);
 
-    private static bool Floats(SpawnedNpc npc) => npc.Def.Creature is { Swims: true } || npc.Def.Point is { InWater: true };
 
     private void PlaceAtPoint(SpawnedNpc npc)
     {
@@ -398,23 +400,29 @@ public sealed partial class ContentRuntime
         npc.WorldY = hint;
         npc.Yaw = npc.Def.SpawnYaw;
         npc.HomeYaw = npc.Yaw;
-        if (Floats(npc)) return;
+        if (Floats(npc))
+        {
+            Sink(npc, hint, hint, 1.2f);
+            // The sirens of the Ocean of Tears sit on dry land.
+            if (npc.Swimming) return;
+        }
         float floor = _probe?.Floor(npc.WorldX, npc.WorldZ, hint, 1.2f) ?? float.NaN;
         // Some points hover a little too high or sit in the floor. Look further before trusting the bare number.
         if (float.IsNaN(floor)) floor = _probe?.Floor(npc.WorldX, npc.WorldZ, hint, 4f) ?? float.NaN;
         if (float.IsNaN(floor)) floor = _probe?.Floor(npc.WorldX, npc.WorldZ, hint, 15f) ?? float.NaN;
         bool found = !float.IsNaN(floor);
+        if (!found && !Flies(npc)) { Sink(npc, hint, hint, 1.2f); return; }
         if (found && !(npc.Def.Creature is { Flies: true } && hint - floor > 1.2f)) npc.WorldY = floor;
+        npc.Swimming = !Flies(npc) && IsDeep(npc, npc.WorldX, npc.WorldY, npc.WorldZ);
     }
 
     private void Settle(SpawnedNpc npc, float hint, float reach = 2.5f)
     {
         npc.WorldX = OriginX + npc.OffsetX;
         npc.WorldZ = OriginZ + npc.OffsetZ;
+        float from = npc.WorldY;
         npc.WorldY = hint;
-        if (Floats(npc)) return;
-        float floor = _probe?.Floor(npc.WorldX, npc.WorldZ, hint, reach) ?? float.NaN;
-        if (!float.IsNaN(floor)) npc.WorldY = floor;
+        Sink(npc, from, hint, reach);
     }
 
     private float NextTimer(SpawnPoint point)
@@ -429,6 +437,7 @@ public sealed partial class ContentRuntime
         if (npc.Def.Point is not { } point) npc.RespawnTimer = waits ? MathF.Max(1f, npc.Def.RespawnSeconds) : float.PositiveInfinity;
         else npc.RespawnTimer = point.Event != null ? Idle : waits ? NextTimer(point) : point.Group.Limit > 0 ? Idle : 0f;
         Vanished?.Invoke(npc);
+        npc.LootSeed = Random.Shared.Next();
     }
 
     // ------------------------------------------------------------------------------------------------ wandering
@@ -478,34 +487,22 @@ public sealed partial class ContentRuntime
     {
         float dx = x - npc.OffsetX, dz = z - npc.OffsetZ;
         float left = MathF.Sqrt(dx * dx + dz * dz);
+        bool there = left <= move;
+        float part = there ? 1f : move / left;
+        float toX = there ? x : npc.OffsetX + dx * part, toZ = there ? z : npc.OffsetZ + dz * part;
+        float line = float.Lerp(npc.WorldY, goalY, part);
+        // On the way the ground underfoot counts, at the end the height of the place itself.
+        float y = HeightAt(npc, OriginX + toX, OriginZ + toZ, npc.WorldY, line, there ? 2.5f : MathF.Max(1.2f, move * 2f), there);
+        // A fish turns back where the water ends.
+        if (float.IsNaN(y) && IsFish(npc)) return true;
         if (left > .05f) npc.Yaw = MathF.Atan2(dx, dz);
-        if (left > move)
-        {
-            float part = move / left;
-            npc.OffsetX += dx * part;
-            npc.OffsetZ += dz * part;
-            // Keep to the ground underfoot. Where there is none in reach, head for the height of the next waypoint.
-            float hint = npc.WorldY, line = float.Lerp(npc.WorldY, goalY, part);
-            npc.WorldX = OriginX + npc.OffsetX;
-            npc.WorldZ = OriginZ + npc.OffsetZ;
-            float floor = Floats(npc) || npc.Def.Creature is { Flies: true } ? float.NaN
-                : _probe?.Floor(npc.WorldX, npc.WorldZ, hint, MathF.Max(1.2f, move * 2f)) ?? float.NaN;
-            if (float.IsNaN(floor) && !Floats(npc) && npc.Def.Creature is not { Flies: true })
-                floor = _probe?.Floor(npc.WorldX, npc.WorldZ, line, 5f) ?? float.NaN;
-            // Outdoors, a hill too steep for that is climbed anyway.
-            if (float.IsNaN(floor) && _openCountry && !Floats(npc) && npc.Def.Creature is not { Flies: true })
-            {
-                floor = _probe?.Surface(npc.WorldX, npc.WorldZ) ?? float.NaN;
-                // Over deep water it swims across at the height of its route instead of walking the bottom.
-                if (!float.IsNaN(floor) && _probe!.IsWet(new Vector3(npc.WorldX, floor + 2f, npc.WorldZ))) floor = float.NaN;
-            }
-            npc.WorldY = float.IsNaN(floor) ? line : floor;
-            return false;
-        }
-        npc.OffsetX = x;
-        npc.OffsetZ = z;
-        Settle(npc, goalY);
-        return true;
+        npc.OffsetX = toX;
+        npc.OffsetZ = toZ;
+        npc.WorldX = OriginX + toX;
+        npc.WorldZ = OriginZ + toZ;
+        npc.WorldY = float.IsNaN(y) ? line : y;
+        npc.Swimming = !Flies(npc) && IsDeep(npc, npc.WorldX, npc.WorldY, npc.WorldZ);
+        return there;
     }
 
     private float PauseAt(RoamPathDef route, float seconds)
@@ -592,7 +589,11 @@ public sealed partial class ContentRuntime
                 stop = _probe.IsBlocked(new Vector3(npc.WorldX, npc.WorldY, npc.WorldZ), new Vector3(dx / left, 0, dz / left));
             }
             bool wet = _probe?.IsWet(new Vector3(x, y + .6f, z)) == true;
-            if (Floats(npc)) stop |= !wet;
+            if (Floats(npc))
+            {
+                y = HeightAt(npc, x, z, y, y, MathF.Max(1.2f, move * 2f));
+                stop |= float.IsNaN(y) || !IsDeep(npc, x, y, z);
+            }
             else
             {
                 float floor = _probe?.Floor(x, z, y, MathF.Max(.6f, move * 1.5f)) ?? float.NaN;
@@ -606,6 +607,7 @@ public sealed partial class ContentRuntime
                 npc.OffsetX = x - OriginX;
                 npc.OffsetZ = z - OriginZ;
                 npc.Yaw = MathF.Atan2(dx, dz);
+                npc.Swimming = !Flies(npc) && IsDeep(npc, x, y, z);
                 return;
             }
         }

@@ -83,6 +83,37 @@ internal static class LootTables
         return new(copper, drops);
     }
 
+    // What EverQuest puts into the hand of these two kinds of shadowed men (d_melee_texture1), whether or not it drops.
+    private static readonly Dictionary<int, string> AlwaysHeld = new() { [95903] = "it28", [95904] = "it72" };
+
+    /// <summary>
+    /// The models in a shadowed man's main and off hand, "" for an empty one, or null for creatures that do not show theirs.
+    /// They are what it will drop, so a floating sword can be won.
+    /// </summary>
+    internal static string[]? InHands(string zone, SpawnedNpc npc)
+    {
+        if (!Shadowman.Is(npc.Def)) return null;
+        zone = npc.Def.HomeZone ?? zone;
+        string main = "", off = "";
+        foreach (InventoryItem drop in Roll(zone, npc.Def, new Random(npc.LootSeed)).Drops
+                     .OrderByDescending(d => ItemDatabase.Get(d.Id)?.WeaponDamage > 0))
+        {
+            if (ItemDatabase.Get(drop.Id) is not { WeaponVisual: { } look } item) continue;
+            if (main == "" && item.Slots.Contains(EquipSlot.MainHand))
+            {
+                main = look.EqModelCode;
+                if (look.IsTwoHanded) return [main, ""];
+            }
+            else if (off == "" && !look.IsTwoHanded && item.Slots.Contains(EquipSlot.OffHand)) off = look.EqModelCode;
+        }
+        if (Find(zone, npc.Def) is { } creature && AlwaysHeld.TryGetValue(creature.Table, out string? always) && main != always && off != always)
+        {
+            if (main == "") main = always;
+            else if (off == "") off = always;
+        }
+        return [main, off];
+    }
+
     private static int Coin(Table t, Random random)
     {
         if (t.MaxCoin <= t.MinCoin) return t.MinCoin;

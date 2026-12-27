@@ -152,7 +152,12 @@ internal sealed partial class GameServer : Node
     private static string Describe(Guest g) => g.Look?.Name ?? g.Account?.Name ?? g.Address;
 
     private void Send(Guest to, Msg kind, Action<BinaryWriter>? body = null) => Send(to, Wire.Pack(kind, body));
-    private static void Send(Guest to, byte[] data) => to.Peer.Send(Wire.Steady, data, (int)ENetPacketPeer.FlagReliable);
+    /// <summary>Two can leave in the same moment. The second is then already gone when the others are told about the first.</summary>
+    private static void Send(Guest to, byte[] data, bool steady = true)
+    {
+        if (to.Peer.GetState() != ENetPacketPeer.PeerState.Connected) return;
+        to.Peer.Send(steady ? Wire.Steady : Wire.Quick, data, steady ? (int)ENetPacketPeer.FlagReliable : 0);
+    }
 
     private IEnumerable<Guest> Near(Guest who) => _guests.Values.Where(g => g != who && g.Playing && g.Zone == who.Zone);
 
@@ -207,7 +212,7 @@ internal sealed partial class GameServer : Node
                     foreach (var g in all.Take(255)) { g.Look!.Write(w); w.Write(g.Zone); }
                 });
                 break;
-            case >= Msg.Hit and <= Msg.UseDoor:
+            case >= Msg.Hit and <= Msg.PickThing:
                 if (guest.Look != null && _zones.TryGetValue(guest.Zone, out var zone)) zone.Handle(guest.Id, kind, r);
                 break;
             default: throw new InvalidDataException($"Its kind {(byte)kind} is unknown.");
@@ -354,7 +359,7 @@ internal sealed partial class GameServer : Node
                     w.Write((byte)others.Count);
                     foreach (var g in others) { w.Write(g.Id); g.Move!.Value.Write(w); }
                 });
-                to.Peer.Send(Wire.Quick, data, 0);
+                Send(to, data, steady: false);
             }
             foreach (var g in moved) g.Moved = false;
         }
@@ -410,7 +415,8 @@ internal sealed partial class GameServer : Node
         void Hang()
         {
             if (Now < at) { _later.Add(Hang); return; }
-            guest.Peer.PeerDisconnectLater();
+            // Their game may have hung up first.
+            if (guest.Peer.IsActive()) guest.Peer.PeerDisconnectLater();
         }
         _later.Add(Hang);
     }

@@ -36,9 +36,12 @@ Within 10 m of the followed creature, height included, the trail ends by itself.
 ## How it works
 
 - `Scripts/Game/Tracking` has the rules and the `Tracker`, which looks around four times a second for one character and keeps plain data. The maps and the trail only read it.
-- `ZoneMap` draws each zone from its own geometry on another thread while the zone loads, with up to four floors on top of each other. The maps show the floor nearest to the player. North is up: in the world that is -X, and east is -Z. Convert with `ZoneMap.Flat`.
+- `ZoneMap` draws each zone from its own geometry on another thread while the zone loads, with up to four floors on top of each other. Under the open sky the maps show the highest surface everywhere. Under a roof they show the floor nearest to the player. `OpenSky` decides which, from the highest solid thing `ZoneMap` drew over the player and around them. It does not use the rain's `RoofMap`, because there tree crowns count as roofs. Zones without a sky always show one floor. North is up: in the world that is -X, and east is -Z. Convert with `ZoneMap.Flat`.
 - `GuideFinder` searches a way over those floors on another thread. `GuideTrail` weaves the light along it and searches again only when the creature moved 4 m or the player left the way.
 - Debug mode, "Raise or lower skills", sets a skill up to the most the class ever reaches, at any level. The character's own values are kept beside it and come back with Reset or when debug mode is switched off.
+
+- `ZoneMap.Smooth.cs` makes the soft picture of outdoor zones: `Settle` tells hills from buildings where the name of a picture does not, removes water under land and a lid over a whole zone, and `Soften` blurs colors, heights and shapes by the size of the zone's own triangles. The shader draws buildings sharp on top. Zones without a sky do not use it.
+- `MapPad` takes the pointer on the full map: 5 pixels of movement make a drag, anything less is a click. Overlapping dots list their names, and the nearest one takes the click.
 
 ## Checks
 

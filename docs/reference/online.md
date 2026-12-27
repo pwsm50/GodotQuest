@@ -4,13 +4,17 @@ What works now are steps 1 and 2 of [the plan](../online-play.md): players on on
 
 Doors, levers and lifts, the time of day and the weather are the same for everyone too.
 
-**Not shared yet:** corpses, groups, helpful spells on other players, and creatures that a quest calls.
+Everyone sees corpses with something on them, and the corpses of players. A corpse whose loot is not free disappears for the others when its owner leaves the zone, and comes back with them.
+
+**Not shared yet:** groups and helpful spells on other players.
 
 ## Fighting together
 
 - A creature attacks whoever it hates most, and everyone sees whom it hits.
-- Everyone who hurt it shares the experience. The loot goes to whoever did the most damage, and nobody else sees it on the corpse.
+- Everyone who hurt it shares the experience. The loot goes to whoever did the most damage. If they leave it lying for 3 minutes while somebody else is in the zone, it becomes free for all: everyone finds it in the loot window (`/loot`), and the first to take something gets the whole corpse. The 3 minutes are an estimate.
 - Whether a creature attacks on sight depends on each player's own level and faction.
+- Quests run on the server. Whoever talks or trades gets the answer window, the reward and the faction changes, and others nearby hear the talk. Creatures that a quest calls are there for everyone.
+- Something lying on the ground is there once. The first to reach for it gets it.
 - A creature lets go when its foe dies, feigns death, leaves the zone or logs out.
 - Test players (`/bot`, `/summongroup`, `/summonraid`) do not work in shared zones.
 
@@ -41,11 +45,11 @@ Set Windows to stay awake with the lid closed: Settings → System → Power.
 
 The server needs each zone's ground, walls and water, about 10 MB a zone. They come from the converted zones on a computer that plays the game. They must never go to GitHub.
 
-1. On that computer, start `server-files.cmd`. It opens a folder that contains the folder `world`.
+1. On that computer, start `server-files.cmd`. It prepares every zone that the EverQuest extraction holds, through Planes of Power, also those you have never visited. That takes some minutes the first time. Then it opens a folder that contains the folder `world`.
 2. Copy `world` to the server, over the home network or with a USB stick, into `%APPDATA%\Godot\app_userdata\Camp Check\server`.
 3. Restart the server. It says how many zones have shared creatures.
 
-Do it again after new zones were converted, or when the changelog says that zones are read again. If the game also runs on the server computer, nothing needs copying: without a `world` folder the server uses the zones of that game.
+Do it again when zones were added to the extraction, or when the changelog says that zones are read again. New creatures, spawns, loot and quests need no new files: the server gets them with its update from GitHub. If a zone has no files, players in it are told that its creatures are theirs alone, and the server's window names the zone. If the game also runs on the server computer, nothing needs copying: without a `world` folder the server uses the zones of that game.
 
 A zone wakes when a player enters it and sleeps 5 minutes after the last one has left. Dead creatures come back on time while it sleeps. `zones` lists those awake.
 
@@ -90,6 +94,7 @@ A player's computer keeps `online.json` (addresses, account names and certificat
 - `GameServer.Zones.cs` wakes and stops zones. `SharedZone.cs` is one zone on the server: it compares every creature with what it last told, ten times a second, and sends the difference.
 - `WorldSession.Server.cs` loads a zone without pictures. `GameplaySession.Server.cs` runs its creatures, with one `Fighter` for each player.
 - `GameplaySession.Shared.cs` is the game's side: it shows the server's creatures and runs the swings and spells of those that are after its own player. `CombatEngine.Shared.cs` has what both need of combat.
+- `GameplaySession.Bodies.cs` tells the server about corpses and free loot. What is on a corpse belongs to one game, or to the server once it is free, and never to two.
 - `DoorBook.cs` knows which doors are open. The private world and the server use the same class. Online, a game asks the server to move a door and shows what it answers.
 - `ServerFiles.cs` gathers the zone files (`--server-files <folder>`).
 - The time of day follows the server's clock.

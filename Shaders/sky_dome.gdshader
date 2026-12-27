@@ -9,6 +9,7 @@ uniform vec3 sun_color : source_color = vec3(1.0, 0.9, 0.7);
 uniform float sun_amount = 1.0;
 uniform vec3 moon_dir = vec3(0.0, -1.0, 0.0);
 uniform float moon_amount = 0.0;
+uniform sampler2D moon_tex : source_color, repeat_disable, filter_linear_mipmap_anisotropic; // tools/build-moon.py
 uniform float stars = 0.0;
 uniform vec3 cloud_lit : source_color = vec3(1.0);
 uniform vec3 cloud_shade : source_color = vec3(0.6);
@@ -36,15 +37,20 @@ void fragment() {
 	light += sun_color * sun_amount * above * (smoothstep(0.99955, 0.99975, toward) * 2.5 + pow(max(toward, 0.0), 350.0) * 0.5 + pow(max(toward, 0.0), 12.0) * 0.12);
 
 	float moonward = dot(dir, moon_dir);
+	float disc = 0.0;
 	if (moon_amount > 0.0 && moonward > 0.9) {
 		vec3 side = normalize(cross(moon_dir, vec3(0.0, 1.0, 0.0)));
-		vec2 face = vec2(dot(dir, side), dot(dir, cross(side, moon_dir))) / 0.030;
-		float disc = smoothstep(1.0, 0.95, length(face));
-		float seas = texture(noise_tex, face * 0.09 + 0.3).r;
-		light += moon_amount * above * (vec3(0.85, 0.88, 0.95) * disc * mix(0.55, 1.0, smoothstep(0.35, 0.6, seas)) + vec3(0.10, 0.13, 0.22) * pow(moonward, 160.0));
+		vec2 face = vec2(dot(dir, side), dot(dir, cross(moon_dir, side))) / 0.060;
+		// The picture's disc fills 97 percent of it. The edge is one pixel wide at any resolution.
+		vec2 at = face * 0.97 * 0.5 + 0.5;
+		float pixel = max(length(dFdx(dir)), 1e-6) / 0.060;
+		disc = clamp((1.0 - length(face)) / pixel + 0.5, 0.0, 1.0) * min(moon_amount, 1.0) * above;
+		vec3 surface = textureGrad(moon_tex, at, vec2(pixel * 0.485, 0.0), vec2(0.0, pixel * 0.485)).rgb;
+		light += moon_amount * above * vec3(0.07, 0.09, 0.15) * pow(moonward, 100.0) * (1.0 - disc);
+		light = mix(light, surface * vec3(0.95, 0.98, 1.05), disc);
 	}
 
-	if (stars > 0.0 && dir.y > 0.0) {
+	if (stars > 0.0 && dir.y > 0.0 && disc < 0.5) {
 		vec3 p = dir * 170.0;
 		vec3 cell = floor(p);
 		float pick = hash(cell);
@@ -71,5 +77,5 @@ void fragment() {
 	light = mix(light, cloud, solid);
 	light += vec3(0.55, 0.6, 0.75) * flash * (0.25 + 0.75 * solid);
 	ALBEDO = light;
-	ALPHA = solid;
+	ALPHA = max(solid, disc);
 }

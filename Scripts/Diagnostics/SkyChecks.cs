@@ -44,6 +44,23 @@ internal static class SkyChecks
         var one = Weather.Of("qeynos", 1000).First();
         Check(Weather.At("qeynos", one.From).Strength == 0 && Weather.At("qeynos", (one.From + one.To) / 2).Strength == 1, "rain fades in");
 
+        // Puddles: fuller while it rains, drier afterward, and never a jump, not even at the turn of a week.
+        foreach (string zone in new[] { "qeynos", "fearplane", "unrest" })
+        {
+            float most = 0, jump = 0, last = Weather.Wet(zone, 1000 * 7 * 1440.0);
+            for (double at = 1000 * 7 * 1440.0; at < 1003 * 7 * 1440.0; at += 1)
+            {
+                float wet = Weather.Wet(zone, at);
+                (most, jump, last) = (Mathf.Max(most, wet), Mathf.Max(jump, Mathf.Abs(wet - last)), wet);
+            }
+            Check(most is > .5f and <= 1f && jump < .03f, $"{zone}: puddles fill to {most:P0}, by at most {jump:P1} in three seconds");
+        }
+        var bout = Weather.Of("qeynos", 1000).MaxBy(s => s.To - s.From);
+        Check(Weather.Wet("qeynos", bout.To + 40) is > 0 and var damp && damp < Weather.Wet("qeynos", bout.To), "the ground stays wet for a while after the rain");
+        Check(Weather.Of("everfrost", 1000).All(s => Weather.Wet("everfrost", s.To) == 0) || ZoneMood.Of("everfrost").Rain.Length > 0, "snow makes no puddles");
+        double red = Enumerable.Range(1000, 40).SelectMany(c => Weather.Of("fearplane", c)).Sum(s => s.To - s.From) / (40 * 7 * 1440);
+        Check(ZoneMood.Of("fearplane").RainColor is { R: > .4f, G: < .1f } && red is > .05 and < .4, $"it rains red in Fear, {red:P0} of the time");
+
         // No jump anywhere in a day: the light must not change by more than an eye notices in a few seconds.
         foreach (string zone in new[] { "qeytoqrg", "gfaydark", "fearplane", "nro" })
         {
@@ -122,8 +139,10 @@ internal static class SkyChecks
             RenderingServer.ViewportSetMeasureRenderTime(rid, true);
             var clouds = world.Sky.GetNodeOrNull<MeshInstance3D>("Dome");
             var drops = world.Sky.GetNodeOrNull<MeshInstance3D>("Drops");
-            async Task<double> Gpu(bool sky, bool rain)
+            var ground = world.Sky.GetNodeOrNull<Node3D>("WetGround");
+            async Task<double> Gpu(bool sky, bool rain, bool wet)
             {
+                if (ground != null) ground.Position = Vector3.Up * (wet ? 0f : -1e6f);
                 if (clouds != null) clouds.Layers = sky ? 1u : 0u;
                 if (drops != null) drops.Layers = rain ? 1u : 0u;
                 var times = new List<double>();
@@ -135,10 +154,10 @@ internal static class SkyChecks
                 times.Sort();
                 return times[times.Count / 2];
             }
-            var turns = new List<(double None, double Clouds, double Rain)>();
-            for (int turn = 0; turn < 15; turn++) turns.Add((await Gpu(false, false), await Gpu(true, false), await Gpu(true, true)));
-            double Middle(Func<(double None, double Clouds, double Rain), double> f) => turns.Select(f).Order().ElementAt(turns.Count / 2);
-            GD.Print($"SKY gpu {zone} at {DisplayServer.WindowGetSize()}: whole picture {Middle(t => t.None):F2} ms, clouds {(clouds == null ? "none here" : $"add {Middle(t => t.Clouds - t.None):F2}")}, {(drops == null ? "no rain" : $"heavy rain adds {Middle(t => t.Rain - t.Clouds):F2}")}");
+            var turns = new List<(double None, double Clouds, double Rain, double Wet)>();
+            for (int turn = 0; turn < 15; turn++) turns.Add((await Gpu(false, false, false), await Gpu(true, false, false), await Gpu(true, true, false), await Gpu(true, true, true)));
+            double Middle(Func<(double None, double Clouds, double Rain, double Wet), double> f) => turns.Select(f).Order().ElementAt(turns.Count / 2);
+            GD.Print($"SKY gpu {zone} at {DisplayServer.WindowGetSize()}: whole picture {Middle(t => t.None):F2} ms, clouds {(clouds == null ? "none here" : $"add {Middle(t => t.Clouds - t.None):F2}")}, {(drops == null ? "no rain" : $"heavy rain adds {Middle(t => t.Rain - t.Clouds):F2}")}, wet ground adds {Middle(t => t.Wet - t.Rain):F2}");
         }
         // Where most creatures are near, so that something can be seen at all.
         Vector3? Busy(IEnumerable<Vector3> places) => places.Take(120).Select(p => (Vector3?)p).MaxBy(p => stands.Count(o => o.DistanceTo(p!.Value) is > 4 and < 45));
@@ -147,6 +166,34 @@ internal static class SkyChecks
         {
             Check(world.Sky.Falls is { Strength: 1f } f && f.Kind == falls, $"{zone}: {falls} falls");
             await Shots(falls.ToString().ToLowerInvariant(), field, ("", 0));
+            // Where the water goes: a flat place and a slope near the most creatures, once the rain has lasted.
+            GameClock.SkipTo(14.5);
+            for (int i = 0; i < 40 && !(world.Sky.Wet > .9f || falls == Falling.Snow); i++) await Wait(.25);
+            Check(falls == Falling.Snow ? world.Sky.Wet == 0 : world.Sky.Wet > .9f, $"{zone}: the ground is {world.Sky.Wet:P0} wet");
+            float Lean(Vector3 p) => new Vector2(Over(p + Vector3.Right * 2) - Over(p - Vector3.Right * 2), Over(p + Vector3.Back * 2) - Over(p - Vector3.Back * 2)).Length() / 4f;
+            var dice2 = new Random(9);
+            var around = Enumerable.Range(0, 6000).Select(_ => field + new Vector3(dice2.NextSingle() - .5f, 0, dice2.NextSingle() - .5f) * 260f).Select(p => p with { Y = Over(p) }).Where(p => p.Y > -1e5f && world.Water?.Contains(p + Vector3.Up * .3f) != true).OrderBy(p => p.DistanceTo(field)).ToArray();
+            async Task Look(string name, Func<float, bool> lean)
+            {
+                if (around.Where(p => new[] { Vector3.Zero, Vector3.Right * 3, Vector3.Left * 3, Vector3.Back * 3, Vector3.Forward * 3 }.All(o => lean(Lean(p + o)))).Take(1).ToArray() is not [var at]) { GD.Print($"SKY {zone}: no {name} here"); return; }
+                // From below a slope, looking up it.
+                var fall = new Vector3(Over(at - Vector3.Right * 2) - Over(at + Vector3.Right * 2), 0, Over(at - Vector3.Back * 2) - Over(at + Vector3.Back * 2));
+                fall = fall.Length() > .1f ? fall.Normalized() : Vector3.Right;
+                foreach (var (way, back, high) in new[] { ("", 7f, 2.6f), ("-near", 2.5f, 1.8f) })
+                {
+                    var eye = at + fall * back;
+                    camera.GlobalPosition = eye with { Y = Mathf.Max(Over(eye), at.Y) + high };
+                    camera.LookAt(at, Vector3.Up);
+                    await Wait(.35);
+                    await capture($"sky-{zone}-wet-{name}{way}");
+                }
+            }
+            if (falls == Falling.Rain)
+            {
+                await Look("flat", l => l < .03f);
+                await Look("slope", l => l is > .25f and < .7f);
+                await Look("steep", l => l is > .8f and < 1.6f);
+            }
             if (Busy(stands.Where(p => Over(p) > p.Y + 2.5f && Over(p) < p.Y + 60f)) is { } house) await Shots(falls.ToString().ToLowerInvariant(), house, ("-inside", 0));
         }
         if (OS.GetEnvironment("CAMP_CHECK_SKY_TIMING") == "1" && !mood.Indoors) { await Time(); Weather.Release(zone); camera.QueueFree(); return _ok; }
@@ -171,6 +218,19 @@ internal static class SkyChecks
             GameClock.SkipTo(hour);
             await Wait(.6);
             await Shots($"{hour:0.#}", field, hour is > 19 or (> 5 and < 7) ? [("", 0)] : [("", 0), ("-up", 32)]);
+            if (world.Sky.Look is { MoonDisc: > .2f } night)
+            {
+                // Once as the player sees it, turned to the moon, and once from close by to judge its picture.
+                camera.GlobalPosition = field + Vector3.Up * 2.2f;
+                camera.Basis = Basis.LookingAt(night.ToMoon, Vector3.Up);
+                foreach (var (name, fov) in new[] { ("-moon", 68f), ("-moon-near", 12f) })
+                {
+                    camera.Fov = fov;
+                    await Wait(.35);
+                    await capture($"sky-{zone}-{hour:0.#}{name}");
+                }
+                camera.Fov = 68;
+            }
             if (pool is not { } wet) continue;
             await Shots($"{hour:0.#}", wet - Vector3.Up * 2.2f, ("-under", 0));
             await Shots($"{hour:0.#}", wet + Vector3.Up * 2f, ("-water", -12));
@@ -180,6 +240,7 @@ internal static class SkyChecks
         Check(world.Sky.Relit - relit <= 1, $"{zone}: relit {world.Sky.Relit - relit} times in 1.5 s of standing still");
         camera.QueueFree();
         Weather.Release(zone);
+       
         return _ok;
     }
 }

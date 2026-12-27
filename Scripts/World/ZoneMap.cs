@@ -5,7 +5,7 @@ using Godot;
 
 namespace CampCheck.World;
 
-internal enum Ground : byte { None, Earth, Grass, Path, Rock, Sand, Snow, Water, Lava, Slime, Floor, Cliff, Wall }
+internal enum Ground : byte { None, Earth, Grass, Path, Rock, Sand, Snow, Water, Lava, Slime, Floor, Cliff, Wall, MaybeRock, MaybeEarth, MaybeGrass }
 
 /// <summary>
 /// The terrain of a zone seen from above, with up to four floors on top of each other in every pixel. It is drawn from the zone's own
@@ -46,6 +46,8 @@ internal sealed partial class ZoneMap
     private byte[] _ground = [];
     private float[] _top = [];
     private bool[] _roofed = [];
+    /// <summary>The highest solid thing over each pixel, ceilings included. Trees, water and what cannot be seen do not count.</summary>
+    private Half[] _cover = [];
 
     /// <summary>A place as the maps show it: east to the right and south down. In the world, north is towards -X and east towards -Z.</summary>
     internal static Vector2 Flat(float x, float z) => new(-z, x);
@@ -55,6 +57,13 @@ internal sealed partial class ZoneMap
     /// <summary>The height of a floor, or NaN when the pixel has no such floor.</summary>
     internal float HeightOf(int pixel, int floor) => (float)_heights[pixel * Floors + floor] is var h && h > Missing + 1 ? h + Base : float.NaN;
     internal Ground GroundOf(int pixel, int floor) => (Ground)(_ground[pixel * Floors + floor] >> 4);
+
+    /// <summary>How high the highest roof or ground over a spot is.</summary>
+    internal float CoverAt(float x, float z)
+    {
+        var (px, pz) = Pixel(x, z);
+        return px < 0 || pz < 0 || px >= Width || pz >= Height ? float.MinValue : (float)_cover[pz * Width + px] + Base;
+    }
 
     /// <summary>The floor nearest to a height, or -1 where there is none.</summary>
     internal int FloorAt(int px, int pz, float y)
@@ -100,6 +109,9 @@ internal sealed partial class ZoneMap
         _top = new float[pixels];
         Array.Fill(_top, float.MinValue);
         _roofed = new bool[pixels];
+        _cover = new Half[pixels];
+        Array.Fill(_cover, (Half)Missing);
+        var crowns = meta.Materials.Where(IsTree).Select(m => m.Id).ToHashSet();
         var materials = new Dictionary<int, (Ground Ground, bool Leaf, bool Skip)>();
         var paths = new Dictionary<int, bool[]>();
         foreach (var m in meta.Materials)
@@ -107,6 +119,7 @@ internal sealed partial class ZoneMap
             materials[m.Id] = Classify(m, meta.ZoneCode, zoneDir);
             if (materials[m.Id].Ground == Ground.Path && PathTile(m, zoneDir) is { } tile) paths[m.Id] = tile;
         }
+        double grain = 0, spread = 0;
         var walls = new List<WallPiece>();
         var leaves = new List<Vector3>();
         foreach (byte[] bytes in cells)
@@ -121,7 +134,8 @@ internal sealed partial class ZoneMap
                     for (int i = 0; i + 2 < s.Positions.Length; i += 3) leaves.Add(new(s.Positions[i], s.Positions[i + 1], s.Positions[i + 2]));
                 if (skip || leaf) continue;
                 var tile = paths.GetValueOrDefault(s.MaterialId);
-                bool natural = ground is Ground.Earth or Ground.Grass or Ground.Rock or Ground.Sand or Ground.Snow or Ground.Path;
+                bool tree = crowns.Contains(s.MaterialId);
+                bool natural = ground >= Ground.MaybeRock || ground is Ground.Earth or Ground.Grass or Ground.Rock or Ground.Sand or Ground.Snow or Ground.Path;
                 bool liquid = ground is Ground.Water or Ground.Lava or Ground.Slime;
                 for (int i = 0; i + 2 < s.Indices.Length; i += 3)
                 {
@@ -138,8 +152,9 @@ internal sealed partial class ZoneMap
                         if (!liquid) walls.Add(Piece(a, b, c, natural ? Ground.Cliff : Ground.Wall));
                         continue;
                     }
+                    if ((natural || ground >= Ground.MaybeRock) && up > 0) { grain += Math.Sqrt(area) * area; spread += area; }
                     float light = Math.Clamp((face.X * -.53f + face.Y * .66f + face.Z * .53f) / area, 0, 1);
-                    Fill(a, b, c, light, up < 0 ? Ground.None : up < .5f && natural ? Ground.Cliff : ground, tile,
+                    Fill(a, b, c, light, up < 0 ? Ground.None : up < .5f && natural ? Ground.Cliff : ground, !tree && !liquid, tile,
                         tile == null ? default : new(s.Uvs[ia * 2], s.Uvs[ia * 2 + 1]), tile == null ? default : new(s.Uvs[ib * 2], s.Uvs[ib * 2 + 1]), tile == null ? default : new(s.Uvs[ic * 2], s.Uvs[ic * 2 + 1]));
                 }
             }
@@ -161,6 +176,8 @@ internal sealed partial class ZoneMap
         Covered = land == 0 ? 0 : covered / (float)land;
         (_top, _roofed) = ([], []);
         foreach (var w in walls) Trace(Indoors ? w with { As = Ground.Wall } : w);
+        Settle(Game.Content.ZoneMood.Of(meta.ZoneCode).Kind != Game.Content.ZoneMood.Place.Outdoors);
+        if (!Indoors) Soften(spread > 0 ? (float)(grain / spread) : 10, Game.Content.ZoneMood.Of(meta.ZoneCode).Kind != Game.Content.ZoneMood.Place.Outdoors);
         PlantTrees(leaves, meta, assetsRoot);
     }
 
@@ -173,7 +190,7 @@ internal sealed partial class ZoneMap
         return new(p.X, p.Z, q.X, q.Z, MathF.Min(a.Y, MathF.Min(b.Y, c.Y)), MathF.Max(a.Y, MathF.Max(b.Y, c.Y)), kind);
     }
 
-    private void Fill(Vector3 a, Vector3 b, Vector3 c, float light, Ground ground, bool[]? tile, Vector2 ta, Vector2 tb, Vector2 tc)
+    private void Fill(Vector3 a, Vector3 b, Vector3 c, float light, Ground ground, bool covers, bool[]? tile, Vector2 ta, Vector2 tb, Vector2 tc)
     {
         float ax = (a.X - MinX) / PerPixel - .5f, az = (a.Z - MinZ) / PerPixel - .5f, bx = (b.X - MinX) / PerPixel - .5f, bz = (b.Z - MinZ) / PerPixel - .5f,
             cx = (c.X - MinX) / PerPixel - .5f, cz = (c.Z - MinZ) / PerPixel - .5f;
@@ -189,6 +206,7 @@ internal sealed partial class ZoneMap
                 float y = a.Y * u + b.Y * v + c.Y * w;
                 int i = z * Width + x;
                 if (y > _top[i]) { _top[i] = y; _roofed[i] = ground == Ground.None; }
+                if (covers && y - Base > (float)_cover[i]) _cover[i] = (Half)(y - Base);
                 if (ground == Ground.None) continue;
                 var kind = ground;
                 if (tile != null && kind == Ground.Path && (ta * u + tb * v + tc * w) is var t && !tile[Mathf.PosMod((int)MathF.Floor(t.Y * TileSide), TileSide) * TileSide + Mathf.PosMod((int)MathF.Floor(t.X * TileSide), TileSide)])
@@ -211,7 +229,8 @@ internal sealed partial class ZoneMap
             if (y > h + .05f || y > h - .05f && ground == Ground.Path) { _heights[first + i] = (Half)y; _ground[first + i] = paint; }
             return;
         }
-        if (count == Floors) return;
+        // The highest floor is the one seen from above, so it is never the one left out.
+        if (count == Floors && y < (float)_heights[first + --count]) return;
         int at = count;
         for (; at > 0 && (float)_heights[first + at - 1] > y; at--)
         {
@@ -357,12 +376,16 @@ internal sealed partial class ZoneMap
 
     [GeneratedRegex(@"^(d|tm|ta|tau|t\d+)_")] private static partial Regex Prefix();
     [GeneratedRegex(@"tree|leaf|leav|branch|br\d|pine|cedar|palm|fern|bush|shrub|vine|viflat|oak|maple|willow|plant|mulberry|maranta|trebr|nekbr")] private static partial Regex LeafName();
-    [GeneratedRegex(@"path|road|trail|coble|cobble|kpath|street")] private static partial Regex PathName();
+    [GeneratedRegex(@"path|^xp\d|road|trail|coble|cobble|kpath|street")] private static partial Regex PathName();
     [GeneratedRegex(@"grass|xgra|grs|moss|lawn|field")] private static partial Regex GrassName();
     [GeneratedRegex(@"sand|beach|dune|desert")] private static partial Regex SandName();
     [GeneratedRegex(@"snow|ice|frost")] private static partial Regex SnowName();
-    [GeneratedRegex(@"rock|cliff|mount|mnt|crag|cave|boulder")] private static partial Regex RockName();
+    [GeneratedRegex(@"rock|canwall|cliff|mount|mnt|crag|cave|boulder")] private static partial Regex RockName();
+    [GeneratedRegex(@"(?<!city|res|head|tomb|grave)stone\d*$|stump|firewood")] private static partial Regex LooseName();
     [GeneratedRegex(@"wood|plank|floor|flr|roof|brick|tile|wall|stair|step|marb|carpet|rug|metal|shingle|thatch|board|deck|dock|rivet|bridge|ramp|ceil|door|window|trim|pillar|column|beam|stone|platform|log")] private static partial Regex BuiltName();
+
+    /// <summary>Some trees have crowns without holes in them.</summary>
+    private static bool IsTree(MaterialMeta m) => m.Name.ToLowerInvariant() is var name && LeafName().IsMatch(name) && !BuiltName().IsMatch(name);
 
     private static (Ground, bool Leaf, bool Skip) Classify(MaterialMeta m, string zone, string zoneDir)
     {
@@ -378,7 +401,11 @@ internal sealed partial class ZoneMap
         if (SandName().IsMatch(name)) return (Ground.Sand, false, false);
         if (SnowName().IsMatch(name)) return (Ground.Snow, false, false);
         if (RockName().IsMatch(name)) return (Ground.Rock, false, false);
-        if (BuiltName().IsMatch(name)) return (Ground.Floor, false, false);
+        // Stones and stumps that lie about.
+        if (m.Name.Contains("_obj_", StringComparison.OrdinalIgnoreCase) && LooseName().IsMatch(name)) return (Ground.Rock, false, false);
+        // Without "obj" it belongs to the zone itself, and may as well be a hill. Settle finds out.
+        if (BuiltName().IsMatch(name))
+            return (name.StartsWith("obj") || m.Name.Contains("_obj_", StringComparison.OrdinalIgnoreCase) ? Ground.Floor : ByColour(m, zoneDir) switch { Ground.Grass => Ground.MaybeGrass, Ground.Earth or Ground.Sand => Ground.MaybeEarth, _ => Ground.MaybeRock }, false, false);
         if (name.Contains("dirt") || name.Contains("mud")) return (Ground.Earth, false, false);
         return (ByColour(m, zoneDir), false, false);
     }

@@ -109,6 +109,20 @@ internal static class LavaChecks
             camera.GlobalPosition = new Vector3(body.X + 1.2f, MathF.Max(deep.Bed.Y + .2f, deep.Top - 1f), body.Z + 1.2f);
             camera.LookAt(body + Vector3.Up * .9f);
             await capture($"lava-{zone}-below", .3);
+            // As in play, at the usual and the farthest distance of the game camera, against the nearest wall.
+            float under = MathF.Max(deep.Bed.Y + .3f, deep.Top - 6f);
+            player.TeleportTo(new Vector3(deep.Bed.X, under, deep.Bed.Z));
+            var chest = new Vector3(deep.Bed.X, under + 1f, deep.Bed.Z);
+            float Room(Vector3 way) => game.GetViewport().World3D.DirectSpaceState.IntersectRay(PhysicsRayQueryParameters3D.Create(chest, chest + way * 40f, 1, [player.GetRid()])) is { Count: > 0 } hit ? chest.DistanceTo((Vector3)hit["position"]) : 40f;
+            var ways = Enumerable.Range(0, 24).Select(i => Vector3.Forward.Rotated(Vector3.Up, i * Mathf.Tau / 24f)).ToArray();
+            var ahead = ways.OrderBy(w => MathF.Abs(Room(w) - 5f) + (Room(-w) < 21f ? 30f - Room(-w) : 0f)).First();
+            GD.Print($"LAVA pictures {deep.Top - under:F1} m under, a wall {Room(ahead):F1} m behind the character, {Room(-ahead):F1} m of room for the camera");
+            foreach (float far in new[] { CameraRig.FollowDistance, CameraRig.FollowMaxDistance })
+            {
+                camera.GlobalPosition = chest - ahead * MathF.Min(far, Room(-ahead) - .4f) + Vector3.Up * (far * .1f);
+                camera.LookAt(chest);
+                await capture($"lava-{zone}-play{far:F0}", .3);
+            }
             Check((view is { Submerged: true, InLava: true }) != wall, wall ? "the view stays clear in fire" : "the view is under lava");
             player.TeleportTo(new Vector3(deep.Bed.X, deep.Top + 2.5f, deep.Bed.Z));
             camera.GlobalPosition = new Vector3(deep.Bed.X + 4, deep.Top + 1.8f, deep.Bed.Z + 4);

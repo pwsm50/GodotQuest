@@ -24,11 +24,23 @@ internal static class Weather
     internal readonly record struct Spell(double From, double To, Falling Kind, int Force);
 
     private static readonly ConcurrentDictionary<string, Spell> Forced = new();
+    /// <summary>How wet the ground was when somebody last changed the weather by hand.</summary>
+    private static readonly ConcurrentDictionary<string, (double At, float Wet)> Left = new();
     private static readonly ConcurrentDictionary<(string Zone, long Cycle), Spell[]> Known = new();
 
     /// <summary>Sets the weather of a zone by hand, until <see cref="Release"/>. The only way to change it.</summary>
-    internal static void Force(string zone, Falling kind, int force) => Forced[zone] = new Spell(GameClock.Exact, double.MaxValue, kind, Math.Clamp(force, 1, 3));
-    internal static void Release(string zone) => Forced.TryRemove(zone, out _);
+    internal static void Force(string zone, Falling kind, int force)
+    {
+        Left[zone] = (GameClock.Exact, Wet(zone));
+        Forced[zone] = new Spell(GameClock.Exact, double.MaxValue, kind, Math.Clamp(force, 1, 3));
+    }
+
+    internal static void Release(string zone)
+    {
+        Left[zone] = (GameClock.Exact, Wet(zone));
+        Forced.TryRemove(zone, out _);
+    }
+
     internal static bool IsForced(string zone) => Forced.ContainsKey(zone);
 
     internal static WeatherNow At(string zone) => At(zone, GameClock.Exact);
@@ -43,6 +55,36 @@ internal static class Weather
 
     private static WeatherNow Now(Spell spell, double minutes)
         => new(spell.Kind, spell.Force, spell.Kind == Falling.Dry ? 0f : (float)Math.Clamp(Math.Min(minutes - spell.From, spell.To - minutes) / FadeMinutes, 0, 1));
+
+    /// <summary>How long a storm takes to fill the puddles, and how long full ones take to dry: about 3 and 8 minutes.</summary>
+    internal const double FillMinutes = 60, DryMinutes = 160;
+
+    /// <summary>How much rain lies on open ground, from 0 to 1. It follows from the clock as the rain itself does.</summary>
+    internal static float Wet(string zone) => Wet(zone, GameClock.Exact);
+
+    internal static float Wet(string zone, double minutes)
+    {
+        var left = Left.TryGetValue(zone, out var l) && l.At <= minutes ? l : (At: double.MinValue, Wet: 0f);
+        if (Forced.TryGetValue(zone, out var set)) return (float)Soak(left.Wet, set, left.At, minutes);
+        double wet = 0, at = minutes - DryMinutes * 10;
+        long cycle = (long)Math.Floor(minutes / Cycle);
+        // What fell the week before may still lie there.
+        foreach (var spell in Of(zone, cycle - 1).Concat(Of(zone, cycle)))
+        {
+            if (spell.From >= minutes) break;
+            wet = Soak(Math.Max(0, wet - Math.Max(0, spell.From - at) / DryMinutes), spell, spell.From, Math.Min(spell.To, minutes));
+            at = spell.To;
+        }
+        if (minutes > at) wet = Math.Max(0, wet - (minutes - at) / DryMinutes);
+        return (float)Math.Max(wet, left.Wet - (minutes - left.At) / DryMinutes);
+    }
+
+    // Light rain fills the puddles more slowly, and never as far.
+    private static double Soak(double wet, Spell spell, double from, double to)
+    {
+        double most = spell.Kind == Falling.Rain ? .4 + .2 * spell.Force : 0, time = Math.Max(0, to - from);
+        return wet > most ? Math.Max(most, wet - time / DryMinutes) : Math.Min(most, wet + time / FillMinutes * spell.Force / 3);
+    }
 
     /// <summary>All rain and snow of a zone in one week of Norrath.</summary>
     internal static Spell[] Of(string zone, long cycle)

@@ -2,6 +2,7 @@ using System.Text.Json;
 using CampCheck.Game.Characters;
 using CampCheck.Game.Combat;
 using CampCheck.Game.Content;
+using CampCheck.Game.Items;
 using CampCheck.UI;
 using CampCheck.World;
 using Godot;
@@ -23,7 +24,7 @@ internal sealed class SharedZone : IZoneEar
     private sealed class Known
     {
         internal SpawnedNpc Npc = null!;
-        internal (int Type, int Level, bool Alive, bool Provoked) Look;
+        internal (int Type, int Level, bool Alive, bool Provoked, float Height, int? Side) Look;
         internal CreatureVitals Vitals;
         internal long Effects;
         internal Vector3 At;
@@ -41,6 +42,8 @@ internal sealed class SharedZone : IZoneEar
     private int _round;
     private bool _striking;
     private readonly DoorBook _doors;
+    private const int MostBodies = 300;
+    private readonly Dictionary<string, (ushort Owner, SharedBody Body)> _bodies = new();
 
     internal string Zone => _world.ZoneCode;
     internal int Creatures => _game.Content.Npcs.Count(n => n.IsAlive);
@@ -96,7 +99,10 @@ internal sealed class SharedZone : IZoneEar
             w.Write((ushort)all.Count);
             foreach (var k in all) StateOf(k).Write(w);
         });
+        var bodies = _bodies.Values.Select(b => b.Body).Concat(_game.FreeCorpses.Values.Select(FreeBody)).ToList();
+        if (bodies.Count > 0) Send(id, Msg.Bodies, w => WriteBodies(w, bodies));
         if (_doors.Moved.ToArray() is { Length: > 0 } moved) Send(id, Msg.Doors, w => WriteDoors(w, moved));
+        if (_game.Things is { Count: > 0 } things) Send(id, Msg.Things, w => WriteThings(w, things));
         foreach (var k in _known.Where(k => k.Effects != 0)) Send(id, Msg.Effects, w => WriteEffects(w, k));
     }
 
@@ -104,6 +110,8 @@ internal sealed class SharedZone : IZoneEar
     {
         _here.Remove(id);
         _game.RemoveFighter(id);
+        // What was on them goes with their owner.
+        foreach (string body in _bodies.Where(b => b.Value.Owner == id).Select(b => b.Key).ToList()) Bury(body);
     }
 
     internal void Move(ushort id, PlayerMove at)
@@ -116,6 +124,8 @@ internal sealed class SharedZone : IZoneEar
         if (!_game.Fighters.TryGetValue(id, out var fighter)) return;
         var engine = fighter.Engine;
         if (kind == Msg.Standing) { engine.GoAway(!r.ReadBoolean()); return; }
+        if (kind is Msg.Body or Msg.BodyGone or Msg.ClaimBody) { HandleBody(id, kind, r); return; }
+        if (kind is >= Msg.QuestEnter and <= Msg.PickThing) { HandleQuest(id, kind, r); return; }
         if (kind == Msg.UseDoor)
         {
             int door = r.ReadInt32();
@@ -195,7 +205,7 @@ internal sealed class SharedZone : IZoneEar
             if (_known.Count >= ushort.MaxValue - 1) break;
             npc.Number = (ushort)(_known.Count + 1);
             // Nothing is known of it yet, so it counts as changed below.
-            _known.Add(new Known { Npc = npc, Look = (-1, 0, false, false) });
+            _known.Add(new Known { Npc = npc, Look = (-1, 0, false, false, 0, null) });
         }
         var fresh = new List<Known>();
         var vital = new List<Known>();
@@ -206,7 +216,7 @@ internal sealed class SharedZone : IZoneEar
             var k = _known[i];
             var npc = k.Npc;
             if (npc.Number == 0) continue;
-            var look = (npc.Def.OccupantType, npc.Def.Level, npc.IsAlive, npc.Def.Provoked);
+            var look = (npc.Def.OccupantType, npc.Def.Level, npc.IsAlive, npc.Def.Provoked, npc.Def.HeightFeet, npc.Def.Allegiance);
             var vitals = VitalsOf(npc);
             var at = new Vector3(npc.WorldX, npc.WorldY, npc.WorldZ);
             if (look != k.Look)
@@ -270,7 +280,7 @@ internal sealed class SharedZone : IZoneEar
         var npc = k.Npc;
         ushort owner = _game.MobOf(npc)?.Owner is { } master && _game.Content.FindNpc(master.DefId) is { } found ? found.Number : (ushort)0;
         return new(npc.Number, npc.Id, npc.Def.OccupantType, (byte)Math.Clamp(npc.Def.Level, 1, 255), npc.IsAlive && npc.Number != 0, npc.Def.Provoked, VitalsOf(npc),
-            npc.WorldX, npc.WorldY, npc.WorldZ, npc.Yaw, _game.PetTypeOf(npc), owner);
+            npc.WorldX, npc.WorldY, npc.WorldZ, npc.Yaw, _game.PetTypeOf(npc), owner, npc.Def.HeightFeet, npc.Def.Allegiance ?? -1, npc.LootSeed);
     }
 
     /// <summary>Tells everyone about a creature's effects when others came, went or were renewed.</summary>
@@ -298,10 +308,105 @@ internal sealed class SharedZone : IZoneEar
         }
     }
 
+    // ------------------------------------------------------------------------------------------------ corpses
+
+    private static SharedBody FreeBody(Remains what) => new() { What = what, Free = true };
+
+    private static void WriteBodies(BinaryWriter w, IReadOnlyCollection<SharedBody> bodies)
+    {
+        w.Write((ushort)bodies.Count);
+        foreach (var body in bodies) body.Write(w);
+    }
+
+    private void HandleBody(ushort id, Msg kind, BinaryReader r)
+    {
+        if (kind == Msg.Body)
+        {
+            var body = SharedBody.Read(r);
+            string name = body.What.Id;
+            if (_game.FreeCorpses.ContainsKey(name) || _bodies.TryGetValue(name, out var known) && known.Owner != id) return;
+            if (body.Free)
+            {
+                _bodies.Remove(name);
+                _game.FreeCorpses[name] = body.What;
+                // The oldest rot away.
+                if (_game.FreeCorpses.Count > MostBodies) Bury(_game.FreeCorpses.Keys.First());
+                All(Msg.Bodies, w => WriteBodies(w, [body]));
+                return;
+            }
+            if (_bodies.Count >= MostBodies) return;
+            body.What.Drops = [];
+            body.What.Copper = 0;
+            _bodies[name] = (id, body);
+            All(Msg.Bodies, w => WriteBodies(w, [body]), but: id);
+            return;
+        }
+        string wanted = r.ReadShort();
+        if (kind == Msg.BodyGone)
+        {
+            if (_bodies.TryGetValue(wanted, out var own) && own.Owner == id) Bury(wanted);
+        }
+        else if (_game.FreeCorpses.Remove(wanted, out var what))
+        {
+            Send(id, Msg.Granted, FreeBody(what).Write);
+            var shown = new SharedBody { What = new Remains { Id = what.Id, Name = what.Name, Model = what.Model, Height = what.Height, X = what.X, Y = what.Y, Z = what.Z, Yaw = what.Yaw } };
+            _bodies[wanted] = (id, shown);
+            All(Msg.Bodies, w => WriteBodies(w, [shown]), but: id);
+        }
+    }
+
+    private void Bury(string id)
+    {
+        if (_bodies.Remove(id) | _game.FreeCorpses.Remove(id)) All(Msg.Bereft, w => w.Write(id));
+    }
+
     private static void WriteDoors(BinaryWriter w, (int Id, bool Open, float Since)[] doors)
     {
         w.Write((ushort)doors.Length);
         foreach (var (id, open, since) in doors) { w.Write(id); w.Write(open); w.Write(since); }
+    }
+
+    // ------------------------------------------------------------------------------------------------ quests
+
+    private const int MostHanded = 8;
+
+    private void HandleQuest(ushort id, Msg kind, BinaryReader r)
+    {
+        SpawnedNpc? Npc() => r.ReadUInt16() is > 0 and var n && n <= _known.Count && _known[n - 1].Npc is var npc && _game.Content.FindNpc(npc.Id) == npc ? npc : null;
+        switch (kind)
+        {
+            case Msg.QuestEnter: _game.QuestEnter(id, QuestVisitor.Read(r)); break;
+            case Msg.QuestSay: _game.QuestSay(id, Npc(), r.ReadShort(Wire.MaxChat), QuestVisitor.Read(r)); break;
+            case Msg.QuestTrade:
+                var to = Npc();
+                int count = r.ReadByte();
+                if (count > MostHanded) throw new InvalidDataException("That is too much for one trade.");
+                var items = Enumerable.Range(0, count).Select(_ => r.ReadInt32()).ToList();
+                _game.QuestTrade(id, to, items, Math.Max(0, r.ReadInt32()), QuestVisitor.Read(r));
+                break;
+            case Msg.QuestDoor: _game.QuestDoor(id, r.ReadInt32(), QuestVisitor.Read(r)); break;
+            case Msg.QuestHear: _game.QuestHear(id, r.ReadShort(Wire.MaxChat), QuestVisitor.Read(r)); break;
+            case Msg.PickThing: _game.PickThing(id, r.ReadInt32()); break;
+        }
+    }
+
+    private static void WriteThings(BinaryWriter w, IReadOnlyList<(int Number, int Item, Vector3 At)> things)
+    {
+        w.Write((ushort)things.Count);
+        foreach (var (number, item, at) in things) { w.Write(number); w.Write(item); w.Write(at.X); w.Write(at.Y); w.Write(at.Z); }
+    }
+
+    public void Do(ushort to, Deed deed, Action<BinaryWriter> body)
+    {
+        if (_here.Contains(to)) Send(to, Msg.Deed, w => { w.Write((byte)deed); body(w); });
+    }
+
+    public void Laid(int number, int item, Vector3 at) => All(Msg.Things, w => WriteThings(w, [(number, item, at)]));
+    public void Lifted(int number) => All(Msg.ThingGone, w => w.Write(number));
+
+    public void UseDoor(int id, bool open)
+    {
+        if (_doors.Moved.Any(d => d.Id == id && d.Open) != open) _doors.Use(id);
     }
 
     // ------------------------------------------------------------------------------------------------ what the creatures do
@@ -343,8 +448,15 @@ internal sealed class SharedZone : IZoneEar
         if (npc.Number == 0) return;
         var shares = damage.Where(d => _here.Contains(d.Key)).ToList();
         ushort most = shares.Count > 0 ? shares.MaxBy(d => d.Value).Key : (ushort)0;
+        var extra = _game.QuestLootOf(npc);
         foreach (ushort id in _here)
-            Send(id, Msg.Died, w => { w.Write(npc.Number); w.Write((byte)Math.Min(255, shares.Count)); w.Write(damage.ContainsKey(id)); w.Write(id == most); });
+            Send(id, Msg.Died, w =>
+            {
+                w.Write(npc.Number); w.Write((byte)Math.Min(255, shares.Count)); w.Write(damage.ContainsKey(id)); w.Write(id == most);
+                var own = id == most ? extra : [];
+                w.Write((byte)Math.Min(255, own.Count));
+                foreach (int item in own.Take(255)) w.Write(item);
+            });
     }
 
     public void Removed(SpawnedNpc npc)

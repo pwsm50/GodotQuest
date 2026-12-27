@@ -50,7 +50,7 @@ Also unknown or missing:
 
 - The exact brightness of tinted armor in the 2000 client.
 - Glowing weapons have no particles, and a held torch does not light its surroundings.
-- Creatures and townspeople do not wear robes or hold weapons from this data.
+- Creatures and townspeople do not wear robes or hold weapons from this data. Only [shadowmen](shadowmen.md) hold what they carry.
 
 ## Checks
 

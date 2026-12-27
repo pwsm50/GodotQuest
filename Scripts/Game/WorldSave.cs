@@ -27,6 +27,8 @@ internal sealed class WorldSave
     public Dictionary<string,Spawn> Actors { get; set; } = new();
     /// <summary>When a server put the zone to sleep, or 0. Its creatures come back on time although nobody is there.</summary>
     public long SleptMs { get; set; }
+    /// <summary>On a server: corpses that anybody may loot.</summary>
+    public List<Game.Items.Remains>? Free { get; set; }
 
     // Offsets use the same zone origin as Spawn.X/Z. A saved pursuit is a
     // return journey, never a reference to a character in another session.
@@ -56,6 +58,8 @@ internal sealed class WorldSave
         /// <summary>Missing in older saves, which leaves the mob at full mana.</summary>
         public int? Mana { get; set; }
         public int? Stamina { get; set; }
+        /// <summary>What a shadowed man holds. Missing in older saves and for creatures that do not show theirs.</summary>
+        public int? LootSeed { get; set; }
         public float EffectTimer { get; set; }
         public ActiveEffect[]? Effects { get; set; }
     }
@@ -151,6 +155,7 @@ public partial class GameplaySession
                 ReturnTo = npc.IsAlive ? CaptureReturn(npc,mob?.Aggroed==true) : null,
                 Protected = mob?.DebugUnkillable == true,
                 Mana = mob?.Mana < mob?.MaxMana ? mob?.Mana : null, Stamina = mob?.Stamina < mob?.MaxStamina ? mob?.Stamina : null,
+                LootSeed = npc.IsAlive && Shadowman.Is(npc.Def) ? npc.LootSeed : null,
                 AttackTimer = mob?.AttackTimer ?? 0, EffectTimer = mob?.EffectTickAccum ?? 0,
                 Effects = mob?.Effects.Count > 0 ? mob.Effects.Select(e=>e.Clone()).ToArray() : null
             };
@@ -173,7 +178,7 @@ public partial class GameplaySession
                 npc = Content.AddDebugMob(created);
                 RegisterActor(npc);
                 Actors?.SpawnActor(npc);
-                Quests?.Arrive(npc);
+                QuestArrival(npc);
             }
             if (npc == null) continue;
             if (save.PopulationRevision < 1 && _world.ZoneCode == "gfaydark" && state.Created == null)
@@ -208,6 +213,7 @@ public partial class GameplaySession
                 state.Yaw = npc.Yaw;
             }
             Content.RestoreOccupant(npc, state.OccupantType);
+            npc.LootSeed = state.LootSeed ?? npc.LootSeed;
             npc.OffsetX = state.X;
             npc.OffsetZ = state.Z;
             npc.WorldX = Content.OriginX + state.X;
@@ -242,6 +248,7 @@ public partial class GameplaySession
                     !e.IsRoot && !e.IsCharm && !e.IsFear && !e.IsMez && !e.IsStun && !e.IsSnare));
         }
         ResumePosts(save);
+        foreach (var corpse in save.Free ?? []) FreeCorpses[corpse.Id] = corpse;
         if (IsServer) return;
         Actors.Sync(0, _world.CameraRig.Camera.GlobalPosition);
         RefreshHudNow();

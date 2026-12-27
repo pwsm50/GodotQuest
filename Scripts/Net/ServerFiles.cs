@@ -16,21 +16,45 @@ internal static class ServerFiles
         string target = Path.Combine(Path.GetFullPath(opts.ServerFiles!), GameServer.WorldFolder);
         try
         {
-            var zones = CacheLayout.ListConvertedZones(cache);
-            if (zones.Count == 0) { GD.PrintErr($"There are no converted zones in {cache}. Start the game once first."); return 1; }
-            long bytes = 0;
-            int dry = 0;
+            string cooked = Path.Combine(target, "cache");
+            var ready = CacheLayout.ListConvertedZones(cache).ToHashSet(StringComparer.OrdinalIgnoreCase);
+            var all = File.Exists(Path.Combine(assets, "manifest.json")) ? EqAssetsIndex.Load(assets).Zones.Values.ToList() : [];
+            foreach (string zone in ready) Keep(cache, zone, cooked);
+            // The game prepares a zone on its first visit. A server needs those that nobody has visited too.
+            var missing = all.Where(z => !ready.Contains(z.Code) && !Kept(cooked, z)).ToList();
+            var problems = new System.Collections.Concurrent.ConcurrentBag<string>();
+            if (missing.Count > 0)
+            {
+                GD.Print($"Preparing {missing.Count} zones that this computer has not visited yet. This takes some minutes, only the first time.");
+                int done = 0;
+                Task.Run(() => Parallel.ForEachAsync(missing, new ParallelOptions { MaxDegreeOfParallelism = Math.Clamp(System.Environment.ProcessorCount / 2, 1, 4) }, async (zone, _) =>
+                {
+                    // Not into the game's own folder: with its pictures and models all zones together would take many gigabytes there.
+                    var draft = Directory.CreateTempSubdirectory("eq-server-zone-");
+                    try
+                    {
+                        if (await CampCheckApp.ConvertZoneAsync(assets, draft.FullName, zone) is { } problem) problems.Add($"{zone.Name} ({zone.Code}): {problem.Trim()}");
+                        else Keep(draft.FullName, zone.Code, cooked);
+                    }
+                    catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException) { problems.Add($"{zone.Name} ({zone.Code}): {ex.Message}"); }
+                    finally { draft.Delete(true); }
+                    GD.Print($"  {Interlocked.Increment(ref done)} of {missing.Count}: {zone.Name}");
+                })).GetAwaiter().GetResult();
+            }
+            var zones = CacheLayout.ListConvertedZones(cooked);
+            if (zones.Count == 0) { GD.PrintErr($"There are no zones in {cache} or {assets}. Start the game once first."); return 1; }
+            var dry = new List<string>();
             foreach (string zone in zones)
             {
-                var meta = ZoneCacheReader.LoadMeta(cache, zone);
-                string from = ZoneCacheReader.ZoneDir(cache, zone), to = Path.Combine(target, "cache", zone);
-                foreach (string file in new[] { meta.Map.File, meta.Collision.File, CacheFormat.ZoneMetaFileName }) bytes += Copy(Path.Combine(from, file), Path.Combine(to, file));
                 string regions = Path.Combine("world", zone, "Zone", zone + "_regions.json");
-                if (File.Exists(Path.Combine(assets, regions))) bytes += Copy(Path.Combine(assets, regions), Path.Combine(target, "assets", regions));
-                else dry++;
+                // Zones of the later eras come from another installation and lie in a folder of its own.
+                if (EqAssetsIndex.RegionsFile(assets, zone) is { } source) Copy(source, Path.Combine(target, "assets", regions));
+                else dry.Add(zone);
             }
+            long bytes = new DirectoryInfo(target).EnumerateFiles("*", SearchOption.AllDirectories).Sum(x => x.Length);
             GD.Print($"{zones.Count} zones, {bytes / 1048576.0:0} MB, are in\n  {target}");
-            if (dry > 0) GD.Print($"{dry} of them have no regions file, so their creatures only stand near their real places.");
+            if (dry.Count > 0) GD.Print($"No regions file, so creatures only stand near their real places: {string.Join(", ", dry)}");
+            foreach (string problem in problems) GD.PrintErr("Not prepared: " + problem);
             GD.Print($"Copy that folder to the server's computer, into\n  %APPDATA%\\Godot\\app_userdata\\Camp Check\\server\nso that it is called {GameServer.WorldFolder} there. Then restart the server.");
             return 0;
         }
@@ -41,10 +65,21 @@ internal static class ServerFiles
         }
     }
 
-    private static long Copy(string from, string to)
+    /// <summary>Copies what a server needs of a converted zone.</summary>
+    private static void Keep(string cache, string zone, string into)
+    {
+        var meta = ZoneCacheReader.LoadMeta(cache, zone);
+        string from = ZoneCacheReader.ZoneDir(cache, zone), to = Path.Combine(into, zone);
+        foreach (string file in new[] { meta.Map.File, meta.Collision.File, CacheFormat.ZoneMetaFileName }) Copy(Path.Combine(from, file), Path.Combine(to, file));
+    }
+
+    /// <summary>An earlier run has it, and it was not extracted again since.</summary>
+    private static bool Kept(string cache, EqZoneRef zone)
+        => CacheLayout.IsCacheCurrent(cache, zone.Code) && File.GetLastWriteTimeUtc(CacheLayout.ZoneMetaPath(cache, zone.Code)) >= File.GetLastWriteTimeUtc(zone.FileFull);
+
+    private static void Copy(string from, string to)
     {
         Directory.CreateDirectory(Path.GetDirectoryName(to)!);
         File.Copy(from, to, overwrite: true);
-        return new FileInfo(to).Length;
     }
 }

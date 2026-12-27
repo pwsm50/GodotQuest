@@ -29,7 +29,9 @@ public partial class Hud : CanvasLayer
     private Vector3 _markPosition;
     private float _markYaw;
     private bool _marked;
-    private ulong _lastMapText;
+    private ulong _lastMapText, _lastSky;
+    private readonly OpenSky _openSky = new();
+    internal OpenSky OpenSky => _openSky;
     private Label _perfLabel = null!;
     private Label _infoDetails = null!;
     private Label _benchTitle = null!;
@@ -254,9 +256,10 @@ public partial class Hud : CanvasLayer
         string city = _places.Count == 1 ? _places[0].Name : "";
         _worldMap = new MapWindow(mapLayer, _meta.ZoneName, city, ToggleWorldMap);
         _worldMap.Picked += id => TrailPicked?.Invoke(id);
+        _minimap.Picked += id => TrailPicked?.Invoke(id);
     }
 
-    /// <summary>A creature picked in the list of the full map, or null to let go of it.</summary>
+    /// <summary>A creature picked on a map or in the list, or null to let go of it.</summary>
     internal event Action<string?>? TrailPicked;
 
     /// <summary>Both maps show what this tracker finds.</summary>
@@ -303,7 +306,7 @@ public partial class Hud : CanvasLayer
         FloatingPanel.AttachHud(_buffs,"buffs",.88f);
         FloatingPanel.AttachHud(_debuffs,"debuffs",.88f);
         FloatingPanel.AttachHud(_songs,"songs",1f);
-        FloatingPanel.AttachHud(_minimap,"minimap",.8f,_minimap.Grip);
+        FloatingPanel.AttachHud(_minimap,"minimap",.8f,_minimap.Grip,_=>_minimap.PickPointed());
         if (_compass != null) FloatingPanel.AttachHud(_compass,"compass",.8f);
         FloatingPanel.AttachHud(_perfPanel,"fps",.87f);
     }
@@ -476,6 +479,13 @@ public partial class Hud : CanvasLayer
         {
             _minimap.View.SetMap(drawn.Result, _places);
             _worldMap.View.SetMap(drawn.Result, _places);
+        }
+        if (_session?.MapTask is { IsCompletedSuccessfully: true } known)
+        {
+            ulong now = Time.GetTicksMsec();
+            _openSky.Tick(MathF.Min(.25f, (now - _lastSky) / 1000f), known.Result, !Game.Content.ZoneMood.Of(_meta.ZoneCode).Indoors, _markPosition);
+            _lastSky = now;
+            _minimap.View.Roof = _worldMap.View.Roof = _openSky.Roof;
         }
         var server = _session?.Regions?.ToServer(_markPosition) ?? new Vector3(_markPosition.Z, -_markPosition.X, _markPosition.Y) / .3048f;
         if (_minimap.IsVisibleInTree())

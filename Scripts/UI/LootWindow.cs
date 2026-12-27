@@ -87,12 +87,12 @@ internal partial class LootWindow : CanvasLayer
             return;
         }
         if(_automatic && _loot.Pending.Count==0) { Close(); return; }
-        foreach(var corpse in _loot.Pending)
+        foreach(var corpse in _loot.Pending.Concat(_loot.Free))
         {
             var header=new Control{CustomMinimumSize=new Vector2(0,58)};
             _rows.AddChild(header);
             bool assign=_loot.Assignable(corpse);
-            Txt(header,corpse.Name,8,0,assign?282:532,58,27,Gold,true);
+            Txt(header,_loot.Free.Contains(corpse)?corpse.Name+"  ·  free for all":corpse.Name,8,0,assign?282:532,58,27,Gold,true);
             if(assign)
             {
                 var select=At(header,new OptionButton(),294,2,238,54);
@@ -107,10 +107,10 @@ internal partial class LootWindow : CanvasLayer
             foreach(var drop in corpse.Drops)
                 if(ItemDatabase.Get(drop.Id) is {} item) ItemRow(item,corpse,drop);
         }
-        _all.Disabled=_loot.Pending.All(_loot.NeedsLeader);
+        _all.Disabled=_loot.Free.Count==0 && _loot.Pending.All(_loot.NeedsLeader);
         if(_all.Disabled && _loot.Pending.Count>0) { _status.Text="Assign each kill to a raid member above."; return; }
         _status.Text=_all.Disabled ? "No unclaimed loot in this zone." :
-            $"{_loot.Pending.Count} remaining   ·   Click, or drag to a slot, to collect   ·   /loot";
+            $"{_loot.Pending.Count+_loot.Free.Count} remaining   ·   Click, or drag to a slot, to collect   ·   /loot";
     }
 
     private void ItemRow(ItemDef item,Remains? corpse,InventoryItem? drop)

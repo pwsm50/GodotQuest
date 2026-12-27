@@ -34,6 +34,18 @@ Ids stay fixed because saves use them: a spawn is `<zone>_spawn_<TAKP spawn2 id>
 - **City people.** Hand-written characters take over the researched spot of the same name and keep their dialogs, quests and services. Guild masters and merchants stay on their spot.
 - **Saves** keep the creature, level, place and timer of every point. A save from before this change starts these zones fresh; the character is not touched.
 
+## Water
+
+Code: `ContentRuntime.Heights.cs`, for the game and the server alike.
+
+- **Swimming.** In liquid deeper than about 70% of its height a creature swims. It keeps to the line between its route points, under the surface and above the bed. Where that line leaves the water, as between the hills around Dagnor's Cauldron, it swims just under the surface and walks on where the ground begins.
+- **Animation.** Swimmers use the swimming clip, and tread water when they stop. Fish keep their own idle. Skeletons, snakes and others whose EverQuest model has no such clip walk instead.
+- **Fish** (piranhas, sharks, sailfins, seahorses, swordfish, mermaids, kedge) turn back where the water ends, also in a chase. The sirens of the Ocean of Tears sit on their island because EverQuest puts them there.
+- **Chases.** Everyone else climbs out after the player and swims home afterwards.
+- **Saves.** A creature that an older save left in the air comes down when the zone loads.
+
+`CAMP_CHECK_HEIGHTS=zone,zone` with `--self-test` looks for creatures in the air and fish on land: every spawn point, every route and twenty minutes of walking. It needs converted zones but loads no pictures. `CAMP_CHECK_FEEL_ONLY=swimmers` with `--zone` checks animation and a chase, and takes pictures with a display.
+
 ## Scripted arrivals
 
 `events` in the rules file. A death can bring something else, at the body or at fixed places, at once or after a delay. A set can return together, like the Upper Guk crocodiles. A living guard can call its companions back.

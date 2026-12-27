@@ -6,18 +6,67 @@
 - Coming from North Kaladima no longer puts you on top of the tunnel.
 - A new check walks a character into every zone line of a zone, with real movement and collision. See [zone lines](docs/reference/zone-lines.md#code-and-checks).
 
+## Unreleased — Rainbows of light
+
+- The painted rainbows in the Plane of Air are now soft bands of light with depth. They follow the arc and colours of the original picture, can be seen from every side and from inside, and shimmer and sparkle a little.
+- The two small rainbows that teleport no longer show a grey rectangle around them in fog. They work as before.
+
+## Unreleased — Swimmers stay in the water
+
+- Creatures that live in water no longer walk through the air above it, as the goblins of Dagnor's Cauldron did. They swim under the surface with the swimming animation.
+- Goblins and others that can walk come ashore after you and swim home afterwards. Fish never leave the water.
+- Creatures no longer swim back and forth along a bank instead of climbing out.
+
+## Unreleased — Real glass
+
+- Painted windows are dark glass that you can see through from both sides, with a soft sheen that moves as you do. This covers Torment, Katta Castellum, the Plane of Knowledge, Mischief, Thurgadina, Sunset Home, Siren's Grotto, and the Planes of Justice and Tactics. The glass is still solid.
+- In the Plane of Justice the emblem in the glass floors shows as an etching.
+- The blue fire in the Plane of Earth moves: tinted glass with flames that climb, flicker and go out unevenly at the top. It was a still picture.
+
+## Unreleased — Swimming where you are headed
+
+- A swimmer's body points the way it moves: head down when diving, up when rising, and level along the surface.
+- Stopping in water, lava or slime now plays the animation for treading water. At the surface only the head stays out.
+- Swimming, treading, wading and standing blend into each other. The same goes for other players, test players and the character select screen.
+
+## Unreleased — Shadowmen
+
+- Shadowmen are faint, ghostly outlines, by day and by night. Before, nothing of them showed but the name.
+- Their weapons, books and balls are plain to see. A weapon they hold is one you can loot. See [shadowmen](docs/reference/shadowmen.md).
+- Game and server must both be updated.
+
+## Unreleased — Puddles and red rain
+
+- Rain leaves puddles on flat ground, with rings where drops hit. On slopes the water runs downhill, faster where it is steep. It all dries within some 8 minutes after the rain. Ground under a roof stays dry.
+- It rains red in the Plane of Fear, and more often than before.
+
+## Unreleased — A bigger moon
+
+- The moon is twice as wide and shows dark seas, craters and bright rays. Stars no longer shine through it.
+
 ## Unreleased — Online: the same creatures for everyone
 
 - On a server, all players in a zone see and fight the same creatures. Damage, spells on them and whom they attack are shared.
 - Doors, levers and lifts move for everyone.
+- Quests run on the server: talk is heard by those nearby, rewards go to whoever earned them, and called creatures are there for everyone.
+- Things lying on the ground are there once, and the first to pick one up gets it.
+- Everyone sees the same corpses. Loot left lying for 3 minutes is free for all.
+- A creature killed by the first blow of a test player no longer gets up again at full health.
 - Everyone who hurt a creature shares the experience. The loot goes to whoever did the most damage.
 - The server needs the zone files once: start `server-files.cmd` on a computer that plays the game and copy the folder to the server. See [online play](docs/reference/online.md#give-the-server-the-zones).
 - Game and server must both be updated.
 
+## Unreleased — Smooth maps to drag and click
+
+- Maps of outdoor zones no longer show the triangles and squares the land is built from. Shores, roads and hills are smooth, and hills cover the water under them. Dungeon maps stay crisp.
+- Drag the full map to look around. "Center on me" brings it back, and the header still moves the window.
+- Point at a creature on either map to see its name. Click it to follow its trail, and click again to stop.
+- The Plane of Hate's map shows the town instead of the lid over it.
+
 ## Unreleased — Molten lava
 
 - Lava is no longer a painted picture. Dark crust drifts over glowing rock, cracks open and close, and lava falls run down. This covers every zone through Planes of Power.
-- You see a little farther under lava, enough to make out your own character.
+- Under lava you plainly see your own character at the usual camera distance, and walls within some 15 m through a hot haze.
 - A character who logged out in lava swims on the select screen in plain view, with a light orange tint. The same goes for water and slime in their own colors.
 
 ## Unreleased — Smoother falling
@@ -34,6 +83,10 @@
 - Dwarf men hold off-hand items at the same scale as in the main hand, not twice as big. The character window steps back for dwarf, troll and ogre bodies, so that both hands and the shield fit.
 - Horns, orbs, wands and other held things that are not weapons show on the character window's doll too.
 - The Fiery Avenger, SoulFire, the Flaming Sword of Xuzl and the Fiery Defender have blades of fire. See [equipment looks](docs/reference/equipment-looks.md).
+
+## Unreleased — Maps under the open sky
+
+- Under the open sky both maps show everything from above, at any height. Only under a roof do they show the floor you are on. Trees do not count as a roof, and doorways and bridges do not make the map flip.
 
 ## Unreleased — Compass and tracking tools
 
