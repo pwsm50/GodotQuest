@@ -1,5 +1,6 @@
 using CampCheck.Game;
 using CampCheck.Game.Characters;
+using CampCheck.Game.Content;
 using CampCheck.Game.Items;
 using CampCheck.Shared;
 using Godot;
@@ -37,9 +38,19 @@ internal static class SelectChecks
 
         try
         {
+            if (OS.GetEnvironment("CAMP_CHECK_SELECT_ONLY") == "speed")
+            {
+                await Speed();
+                return failures == 0;
+            }
             if (OS.GetEnvironment("CAMP_CHECK_SELECT_ONLY") == "new")
             {
                 await NewCharacter();
+                return failures == 0;
+            }
+            if (OS.GetEnvironment("CAMP_CHECK_SELECT_ONLY") == "create")
+            {
+                await Create();
                 return failures == 0;
             }
             string cache = EqAssetsIndex.ResolveCacheRoot(null);
@@ -128,6 +139,82 @@ internal static class SelectChecks
         }
         return failures == 0;
 
+        // Every frame of standing at character select, entering and playing. CAMP_CHECK_SELECT_SAVES names a folder of saves to copy.
+        async Task Speed()
+        {
+            Directory.CreateDirectory(CharacterSave.DirectoryPath);
+            if (OS.GetEnvironment("CAMP_CHECK_SELECT_SAVES") is { Length: > 0 } from)
+                foreach (string file in Directory.GetFiles(from, "*.json")) File.Copy(file, Path.Combine(CharacterSave.DirectoryPath, Path.GetFileName(file)));
+            else Make("Thessaly", RaceId.WoodElf, ClassId.Ranger, GenderId.Female, 24, "gfaydark").Write(CharacterSave.DirectoryPath);
+            DisplayServer.WindowSetVsyncMode(DisplayServer.VSyncMode.Disabled);
+            _ = select();
+            await Until(() => app.SelectReady, "the first character");
+            DisplayServer.WindowSetVsyncMode(DisplayServer.VSyncMode.Disabled);
+            var meter = new FrameMeter();
+            app.AddChild(meter);
+            await Wait(4);
+            meter.Begin("select");
+            await Wait(4);
+            meter.Begin("entering");
+            Press("EnterWorld");
+            await Until(() => app.World?.Gameplay != null && !app.Entering, "the game");
+            DisplayServer.WindowSetVsyncMode(DisplayServer.VSyncMode.Disabled);
+            meter.Begin("first second");
+            await Wait(1);
+            meter.Begin("playing");
+            await Wait(4);
+            meter.Begin("leaving");
+            app.World!.Gameplay!.Escape.CampToRoster();
+            await Until(() => app.SelectReady, "character select again");
+            meter.Begin("");
+        }
+
+        // Every race and class where EverQuest starts them, the rules between race, class and face, and quick changes.
+        async Task Create()
+        {
+            _ = select();
+            await Until(() => app.Menu != null, "the welcome page");
+            var menu = app.Menu!;
+            menu.ShowCreation();
+            await Until(() => app.SelectReady && menu.Creation.FacesReady, "the first set");
+            await Wait(.8);
+            await Picture("create-first");
+            var page = menu.Creation;
+            Check(app.Stage is { Gameplay: null } && app.World == null, "nothing lives on the set");
+            foreach (var profession in Enum.GetValues<ClassId>())
+                foreach (var race in Enum.GetValues<RaceId>())
+                {
+                    page.Pick(ClassicCharacterData.Races.Values.First(r => r.PlayableClasses.Contains(profession)).Id);
+                    page.Pick(profession);
+                    page.Pick(race);
+                    bool able = CharacterCreationRules.GetAvailableClasses(race).Contains(profession);
+                    if (page.Draft.Race != race || page.Draft.Class != (able ? profession : CharacterCreationRules.GetDefaultClass(race)))
+                        Check(false, $"{race} after a {profession} became {page.Draft.Race} {page.Draft.Class}");
+                    if (CharacterCreationRules.GetAvailableDeities(race, page.Draft.Class) is var gods && !gods.Contains(page.Draft.Deity)) Check(false, $"{race} {page.Draft.Class} follows {page.Draft.Deity}");
+                }
+            await Until(() => app.SelectReady, "the end of many quick changes");
+            Check(app.Stage!.Draft!.Race == page.Draft.Race && app.Stage.Draft.Class == page.Draft.Class && app.Stages.Count <= 3, "168 quick changes end on the last one");
+            foreach (var race in Enum.GetValues<RaceId>())
+            {
+                foreach (var profession in CharacterCreationRules.GetAvailableClasses(race).OrderBy(c => c == CharacterCreationRules.GetDefaultClass(race) ? 1 : 0).ThenBy(c => StartLocationResolver.Get(race, c).ZoneCode))
+                {
+                    page.Pick(race);
+                    page.Pick(profession);
+                    await Until(() => app.SelectReady, $"{race} {profession}");
+                    var world = app.Stage!;
+                    var start = StartLocationResolver.Get(race, profession);
+                    var at = world.Player!.GlobalPosition;
+                    var home = world.Home(start).Place;
+                    var eq = EqZoneMapper.TryLoad(world.AssetsRoot, world.ZoneCode, world.Meta.UnitScale)!.ToEq(at);
+                    Check(world.ZoneCode == start.ZoneCode && at.DistanceTo(home) < 2f && MathF.Abs(eq.Z - start.EqZ + 3f) < 5f && world.Player.IsGrounded,
+                        $"{race} {profession} in {world.ZoneCode} at {eq.X:0} {eq.Y:0} {eq.Z:0}, EverQuest says {start.EqX:0} {start.EqY:0} {start.EqZ:0}");
+                }
+                await Until(() => page.FacesReady, "the faces");
+                await Wait(.6);
+                await Picture($"create-{race}");
+            }
+        }
+
         // No characters yet, then a new one, a death, and a way back.
         async Task NewCharacter()
         {
@@ -137,10 +224,15 @@ internal static class SelectChecks
             app.Menu.ShowCreation();
             var draft = Make("Newcomer", RaceId.WoodElf, ClassId.Druid, GenderId.Female, 1, "gfaydark").Draft;
             app.Menu.SetDraft(draft);
+            await Until(() => app.SelectReady, "the set of the new character");
+            Check(app.Stage is { ZoneCode: "gfaydark", Gameplay: null }, "the new character stands on a set in Greater Faydark");
+            await Wait(.6);
+            var spot = app.Stage!.Player!.GlobalPosition;
             Check(app.Menu.ConfirmDraftForTest(), "a new character is accepted");
             await Until(() => app.World?.Gameplay != null && !app.Entering, "the new character's game");
             await Wait(.3);
             var world = app.World!;
+            Check(world.Player!.GlobalPosition.DistanceTo(spot) < .3f, "the game begins on the same spot");
             Check(world.Gameplay!.Character.Name == "Newcomer" && world.CameraRig.Camera.Current && world.Player!.InputEnabled, "the new character can play");
             Check(CharacterSave.Read(CharacterSave.DirectoryPath) is [{ Zone: "gfaydark", Draft.Name: "Newcomer" }], "the new character is saved");
             await Picture("8-new");
@@ -167,5 +259,43 @@ internal static class SelectChecks
         var state = new CharacterState(draft);
         state.SetEquipmentSet(GearTier.Starter);
         return new CharacterSave { Draft = draft, Level = level, Zone = zone, Gear = new(state.EquippedItemIds) };
+    }
+}
+
+/// <summary>Prints how smooth each stretch of time was: the rate, the slow frames and what the processor and graphics card spent.</summary>
+internal sealed partial class FrameMeter : Node
+{
+    private readonly List<(double At, double Ms)> _frames = new();
+    private readonly System.Diagnostics.Stopwatch _clock = System.Diagnostics.Stopwatch.StartNew();
+    private double _last, _cpu, _gpu;
+    private string _name = "";
+
+    public override void _Ready() => RenderingServer.ViewportSetMeasureRenderTime(GetViewport().GetViewportRid(), true);
+
+    internal void Begin(string name)
+    {
+        if (_name.Length > 0 && _frames.Count > 0)
+        {
+            double all = _frames.Sum(f => f.Ms);
+            var slow = _frames.OrderByDescending(f => f.Ms).ToList();
+            GD.Print($"SPEED {_name}: {_frames.Count / all * 1000:F0} fps over {all / 1000:F1} s, drawing {_cpu / _frames.Count:F1} ms processor {_gpu / _frames.Count:F1} ms card, 1 in 100 over {slow[_frames.Count / 100].Ms:F0} ms, " +
+                $"{_frames.Count(f => f.Ms > 33)} frames over 33 ms, {Performance.GetMonitor(Performance.Monitor.RenderTotalDrawCallsInFrame)} draws, {Performance.GetMonitor(Performance.Monitor.RenderTotalPrimitivesInFrame) / 1e6:F1} M triangles; worst: " +
+                string.Join(", ", slow.Take(14).Where(f => f.Ms > 20).OrderBy(f => f.At).Select(f => $"{f.Ms:F0} at {f.At / 1000:F2} s")));
+        }
+        _name = name;
+        _frames.Clear();
+        _cpu = _gpu = 0;
+        _clock.Restart();
+        _last = 0;
+    }
+
+    public override void _Process(double delta)
+    {
+        double now = _clock.Elapsed.TotalMilliseconds;
+        _frames.Add((now, now - _last));
+        _last = now;
+        var view = GetViewport().GetViewportRid();
+        _cpu += RenderingServer.ViewportGetMeasuredRenderTimeCpu(view) + RenderingServer.GetFrameSetupTimeCpu();
+        _gpu += RenderingServer.ViewportGetMeasuredRenderTimeGpu(view);
     }
 }

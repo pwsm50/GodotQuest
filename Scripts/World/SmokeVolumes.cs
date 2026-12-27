@@ -40,17 +40,16 @@ internal sealed partial class SmokeVolumes
     }
 
     /// <summary>True when the surface is painted smoke and must not be drawn. Called once per cell surface, off the main thread.</summary>
-    internal bool Take(MeshSurfaceData s, int tier)
+    internal bool Take(MeshSurfaceData s)
     {
         if (!_materials.Contains(s.MaterialId)) return false;
-        if (tier == 0)
-            for (int i = 0; i + 2 < s.Indices.Length; i += 3)
-            {
-                int a = s.Indices[i], b = s.Indices[i + 1], c = s.Indices[i + 2];
-                float va = s.Uvs[a * 2 + 1], vb = s.Uvs[b * 2 + 1], vc = s.Uvs[c * 2 + 1];
-                var tri = new FireVolumes.Tri(FireVolumes.At(s, a), FireVolumes.At(s, b), FireVolumes.At(s, c), s.MaterialId);
-                _cards.Add(new Card3(tri, MathF.Min(va, MathF.Min(vb, vc)), MathF.Max(va, MathF.Max(vb, vc))));
-            }
+        for (int i = 0; i + 2 < s.Indices.Length; i += 3)
+        {
+            int a = s.Indices[i], b = s.Indices[i + 1], c = s.Indices[i + 2];
+            float va = s.Uvs[a * 2 + 1], vb = s.Uvs[b * 2 + 1], vc = s.Uvs[c * 2 + 1];
+            var tri = new FireVolumes.Tri(FireVolumes.At(s, a), FireVolumes.At(s, b), FireVolumes.At(s, c), s.MaterialId);
+            _cards.Add(new Card3(tri, MathF.Min(va, MathF.Min(vb, vc)), MathF.Max(va, MathF.Max(vb, vc))));
+        }
         return !KeepPainted;
     }
 

@@ -7,7 +7,8 @@ internal static class Folio
 {
     public const string Gold = "f6d68b", Muted = "978e7e", Ink = "0a0c12", White = "f3efe6", Green = "76d68b", Line = "302a22";
     public const HorizontalAlignment Right = HorizontalAlignment.Right, Center = HorizontalAlignment.Center;
-    private static readonly Dictionary<(bool, bool, int), Font> Fonts = new();
+    // Panels are also built off the main thread.
+    private static readonly System.Collections.Concurrent.ConcurrentDictionary<(bool, bool, int), Font> Fonts = new();
     private static Font Typeface(bool serif, bool bold, int spacing)
     {
         var key = (serif, bold, spacing);
@@ -218,8 +219,9 @@ internal static class Folio
         row.AddThemeStyleboxOverride("hover", Highlight());
         return row;
     }
-    private static readonly Dictionary<(string, int), Texture2D> Icons = new();
-    public static TextureRect Icon(Control parent, string kind, int x, int y, int size, int tone = 0)
+    private static readonly System.Collections.Concurrent.ConcurrentDictionary<(string, int), Texture2D> Icons = new();
+    /// <summary>The picture for <see cref="Icon"/>, drawn once.</summary>
+    internal static Texture2D Picture(string kind, int tone = 0)
     {
         bool game = kind.Contains('/');
         if (!Icons.TryGetValue((kind, tone), out var texture) && game) Icons[(kind, tone)] = texture = GameIcons.Texture(kind);
@@ -286,6 +288,12 @@ internal static class Folio
               """);
             Icons[(kind, tone)] = texture;
         }
+        return texture;
+    }
+
+    public static TextureRect Icon(Control parent, string kind, int x, int y, int size, int tone = 0)
+    {
+        var texture = Picture(kind, tone);
         var rect = new TextureRect { Texture = texture, ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize, MouseFilter = Control.MouseFilterEnum.Ignore };
         rect.TextureFilter = CanvasItem.TextureFilterEnum.LinearWithMipmaps;
         return At(parent, rect, x, y, size, size);

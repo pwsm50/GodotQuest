@@ -193,7 +193,7 @@ public sealed class RaceDef
     /// <summary>Union of deities allowed for at least one playable class of this race.</summary>
     public IReadOnlyList<DeityId> Deities { get; internal set; } = Array.Empty<DeityId>();
     /// <summary>EQ head texture variants: faces 0..9 (10 faces per race/gender).</summary>
-    public int FaceCount { get; init; } = 10;
+    public int FaceCount { get; init; } = ClassicCharacterData.DefaultFaceCount;
     public float HeightFeet { get; init; }
     /// <summary>0.36 m per EQ foot, the approved EverQuest character scale (Wood Elf = 1.80 m).</summary>
     public float HeightMeters => HeightFeet * ClassicHeights.MetersPerFoot;
@@ -238,7 +238,7 @@ public static class ClassicCharacterData
     private static readonly Dictionary<DeityId, DeityDef> _deities;
     private static readonly Dictionary<(RaceId Race, ClassId Class), IReadOnlyList<DeityId>> _allowedDeities;
 
-    public const int DefaultFaceCount = 10;
+    public const int DefaultFaceCount = 8;
 
     static ClassicCharacterData()
     {

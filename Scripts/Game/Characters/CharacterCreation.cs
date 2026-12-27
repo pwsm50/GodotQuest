@@ -60,6 +60,27 @@ public static class CharacterCreationRules
     public static IReadOnlyList<int> GetFaces(RaceId race)
         => ClassicCharacterData.GetFaces(race);
 
+    /// <summary>The faces that look different. Human and dwarf women have no first one, and would show the third instead.</summary>
+    public static IReadOnlyList<int> GetFaces(RaceId race, GenderId gender)
+        => gender == GenderId.Female && race is (RaceId.Human or RaceId.Dwarf) ? GetFaces(race).Skip(1).ToArray() : GetFaces(race);
+
+    /// <summary>The class a race starts with when it cannot be what was chosen before.</summary>
+    public static ClassId GetDefaultClass(RaceId race) => race switch
+    {
+        RaceId.Human => ClassId.Paladin,
+        RaceId.Barbarian or RaceId.Ogre => ClassId.Warrior,
+        RaceId.Erudite => ClassId.Wizard,
+        RaceId.WoodElf => ClassId.Ranger,
+        RaceId.HighElf => ClassId.Enchanter,
+        RaceId.DarkElf => ClassId.Necromancer,
+        RaceId.HalfElf => ClassId.Bard,
+        RaceId.Dwarf => ClassId.Cleric,
+        RaceId.Troll => ClassId.ShadowKnight,
+        RaceId.Halfling => ClassId.Druid,
+        RaceId.Gnome => ClassId.Magician,
+        _ => GetAvailableClasses(race)[0],
+    };
+
     public static IReadOnlyList<GenderId> GetGenders() => new[] { GenderId.Male, GenderId.Female };
 
     /// <summary>Race base attributes plus the class adjustments (before the creation bonus points).</summary>

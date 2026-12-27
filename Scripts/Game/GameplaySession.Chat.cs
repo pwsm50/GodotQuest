@@ -16,11 +16,8 @@ public partial class GameplaySession
 
     private void InitializeChat()
     {
-        _logs = new ChatLog(ProjectSettings.GlobalizePath("user://logs"));
-        Chat = new ChatUI();
         AddChild(Chat);
         Chat.Submitted += ChatInput;
-        MacroEditor=new MacroWindow(Macros,Character);
         AddChild(MacroEditor);
         Macros.Command+=line=>ChatInput(line);
         Macros.Message+=message=>Say(ChatKind.System,message);

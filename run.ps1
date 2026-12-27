@@ -160,6 +160,13 @@ if (($Mode -in @("game", "visual", "bake")) -and -not (Test-Path -LiteralPath (J
     if ($LASTEXITCODE -ne 0) { Write-Host "WARNING: no loading screen painting. The loading screen will have a plain background." -ForegroundColor Yellow }
 }
 
+# The moving class pictures of the character creation screen, from the same install. Without them drawn symbols stay.
+if (($Mode -in @("game", "visual", "bake")) -and -not (Test-Path -LiteralPath (Join-Path $Assets "classes\classes.json") -PathType Leaf)) {
+    Write-Step "Copying the class pictures from the EverQuest install"
+    & dotnet run --project $convProj -c Release --no-build -- --class-art --assets $Assets
+    if ($LASTEXITCODE -ne 0) { Write-Host "WARNING: no class pictures. Character creation will use drawn symbols." -ForegroundColor Yellow }
+}
+
 $common = @("--zone", $Zone, "--mobs", "$Mobs", "--assets", $Assets, "--cache", $Cache)
 
 function Invoke-Bake {

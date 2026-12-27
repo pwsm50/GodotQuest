@@ -97,7 +97,7 @@ public static class StartLocationResolver
             Add(map, RaceId.Human, ClassId.Bard, "freportn", 560, -145, 17.75f, 0, "North Freeport (classic human pick).");
             Add(map, RaceId.Human, ClassId.Cleric, "freportn", 201, -126, 17.75f, 0, "North Freeport.");
             Add(map, RaceId.Human, ClassId.Druid, "qrg", -430, -209, 6.75f, 384, "Surefall Glade.");
-            Add(map, RaceId.Human, ClassId.Enchanter, "freportw", 72, -812, -52.22f, 0, "West Freeport.");
+            Add(map, RaceId.Human, ClassId.Enchanter, "freportw", -812, 72, -52.22f, 0, "West Freeport."); // the source has x and y swapped
             Add(map, RaceId.Human, ClassId.Magician, "freportw", -747, 146, 31.75f, 0, "West Freeport.");
             Add(map, RaceId.Human, ClassId.Monk, "qeynos2", 288, 344, 3.75f, 128, "North Qeynos (agnostic monk start).");
             Add(map, RaceId.Human, ClassId.Necromancer, "freporte", -184, -68, -94.22f, 0, "East Freeport.");
@@ -146,7 +146,7 @@ public static class StartLocationResolver
             Add(map, RaceId.HalfElf, ClassId.Paladin, "freportn", 328, 118, -24.56f, 0, "North Freeport.");
             Add(map, RaceId.HalfElf, ClassId.Ranger, "qrg", 84, 133, 2.44f, 128, "Surefall Glade.");
             Add(map, RaceId.HalfElf, ClassId.Rogue, "freporte", -864, -309, -108.53f, 0, "East Freeport.");
-            Add(map, RaceId.HalfElf, ClassId.Warrior, "freportw", -291, -44, -10.56f, 0, "West Freeport.");
+            Add(map, RaceId.HalfElf, ClassId.Warrior, "freportw", -44, -291, -10.56f, 0, "West Freeport."); // the source has x and y swapped
 
             Add(map, RaceId.Dwarf, ClassId.Cleric, "kaladimb", 132, 771, 2.5f, 0, "North Kaladim.");
             Add(map, RaceId.Dwarf, ClassId.Paladin, "kaladimb", 132, 1351, 46.47f, 128, "North Kaladim.");

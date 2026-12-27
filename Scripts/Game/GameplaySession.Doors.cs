@@ -27,6 +27,16 @@ public partial class GameplaySession
 
     private void WireDoors()
     {
+        if (Doors == null) return;
+        Doors.Sounded += (name, door, repeat) => Sounds.AtDoor(name, door, repeat);
+        _world.WorldRoot.AddChild(Doors);
+        foreach (var door in Doors.All.Where(d => d.Def.Kind == DoorKind.Teleporter)) Platforms?.Hide(door.Rest.Origin);
+        GD.Print($"Camp Check: {Doors.All.Count} doors, levers, lifts and other objects in {_world.ZoneCode}" +
+                 (Doors.Missing.Count > 0 ? $", no model for {string.Join(", ", Doors.Missing)}" : "") + ".");
+    }
+
+    private void LoadDoors()
+    {
         DoorDef[] defs = ZoneDoorData.Load(_world.ZoneCode);
         if (defs.Length == 0) return;
         var installations = EqObjectModels.Installations(_world.AssetsRoot, _world.ZoneCode);
@@ -47,11 +57,6 @@ public partial class GameplaySession
             return;
         }
         _doorMapper = mapper;
-        Doors.Sounded += (name, door, repeat) => Sounds.AtDoor(name, door, repeat);
-        _world.WorldRoot.AddChild(Doors);
-        foreach (var door in Doors.All.Where(d => d.Def.Kind == DoorKind.Teleporter)) Platforms?.Hide(door.Rest.Origin);
-        GD.Print($"Camp Check: {Doors.All.Count} doors, levers, lifts and other objects in {_world.ZoneCode}" +
-                 (Doors.Missing.Count > 0 ? $", no model for {string.Join(", ", Doors.Missing)}" : "") + ".");
     }
 
     /// <summary>A click in the world that hit no creature. False when it hit no door either.</summary>

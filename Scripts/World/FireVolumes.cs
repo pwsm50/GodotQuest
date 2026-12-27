@@ -92,15 +92,14 @@ internal sealed partial class FireVolumes
     }
 
     /// <summary>True when the surface is a fire card and must not be drawn. Called once per cell surface, off the main thread.</summary>
-    internal bool Take(MeshSurfaceData s, int tier)
+    internal bool Take(MeshSurfaceData s)
     {
         if (!_materials.TryGetValue(s.MaterialId, out var fire)) return false;
-        if (tier == 0)
-            for (int i = 0; i + 2 < s.Indices.Length; i += 3)
-            {
-                if (fire.Kind == Kind.Card) _cards.Add(new Tri(At(s, s.Indices[i]), At(s, s.Indices[i + 1]), At(s, s.Indices[i + 2]), s.MaterialId));
-                else AddHearth(s, i, Hearths[fire.Name], fire.Hue);
-            }
+        for (int i = 0; i + 2 < s.Indices.Length; i += 3)
+        {
+            if (fire.Kind == Kind.Card) _cards.Add(new Tri(At(s, s.Indices[i]), At(s, s.Indices[i + 1]), At(s, s.Indices[i + 2]), s.MaterialId));
+            else AddHearth(s, i, Hearths[fire.Name], fire.Hue);
+        }
         return fire.Kind == Kind.Card;
     }
 

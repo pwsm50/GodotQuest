@@ -1,118 +1,106 @@
+using static CampCheck.UI.Folio;
 using Godot;
 
 namespace CampCheck.UI;
 
-/// <summary>Classic dark-stone and gold-brass styling helpers for the main menu and creation screen.</summary>
+/// <summary>What the screens in front of the world share: shades that fade into the picture, bare rows and the big button.</summary>
 internal static class MenuStyles
 {
-    public static readonly Color Parchment = new(0.94f, 0.89f, 0.80f, 1f);
-    public static readonly Color Dim = new(0.64f, 0.64f, 0.62f, 1f);
-    public static readonly Color Deep = new(0.025f, 0.032f, 0.048f, 0.97f);
-    public static readonly Color PanelDark = new(0.048f, 0.060f, 0.086f, 0.96f);
-    public static readonly Color FieldBg = new(0.018f, 0.024f, 0.036f, 1f);
-    public static readonly Color Gold = UiKit.Gold;
-    public static readonly Color Green = new(0.55f, 0.88f, 0.55f, 1f);
-    public static readonly Color Red = new(0.95f, 0.48f, 0.42f, 1f);
+    private const string Clear = "00000000";
 
-    public static StyleBoxFlat Box(Color bg, Color border, int borderWidth = 2, int radius = 5, int padH = 14, int padV = 8)
+    internal static GradientTexture2D Ramp(Color color, Vector2 from, Vector2 to) => new()
     {
-        return new StyleBoxFlat
+        Width = 128, Height = 128, FillFrom = from, FillTo = to,
+        // The middle stop makes the end of the shade invisible.
+        Gradient = new Gradient { Offsets = [0f, .45f, 1f], Colors = [color, color with { A = color.A * .42f }, color with { A = 0f }] },
+    };
+
+    /// <summary>Darkens one side of the picture, so that text on it can be read.</summary>
+    /// <param name="reach">How far the shade goes into the picture.</param>
+    internal static void Shade(Control page, Side side, float strength, int reach)
+    {
+        var (preset, from, to) = side switch
         {
-            BgColor = bg,
-            BorderColor = border,
-            BorderWidthLeft = borderWidth,
-            BorderWidthTop = borderWidth,
-            BorderWidthRight = borderWidth,
-            BorderWidthBottom = borderWidth,
-            CornerRadiusTopLeft = radius,
-            CornerRadiusTopRight = radius,
-            CornerRadiusBottomLeft = radius,
-            CornerRadiusBottomRight = radius,
-            ContentMarginLeft = padH,
-            ContentMarginTop = padV,
-            ContentMarginRight = padH,
-            ContentMarginBottom = padV,
-            ShadowColor = new Color(0f, 0f, 0f, 0.35f),
-            ShadowSize = 4,
+            Side.Left => (Control.LayoutPreset.LeftWide, new Vector2(0, 0), new Vector2(1, 0)),
+            Side.Right => (Control.LayoutPreset.RightWide, new Vector2(1, 0), new Vector2(0, 0)),
+            _ => (Control.LayoutPreset.BottomWide, new Vector2(0, 1), new Vector2(0, 0)),
         };
+        var shade = Picture(Ramp(new Color(.012f, .016f, .026f, strength), from, to));
+        page.AddChild(shade);
+        shade.SetAnchorsAndOffsetsPreset(preset);
+        if (side == Side.Left) shade.OffsetRight = reach;
+        else if (side == Side.Right) shade.OffsetLeft = -reach;
+        else shade.OffsetTop = -reach;
     }
 
-    public static StyleBoxFlat PanelBox(bool light = false)
+    internal static TextureRect Picture(Texture2D? texture) => new()
     {
-        return Box(light ? PanelDark : Deep, new Color(0.42f, 0.35f, 0.23f, 0.95f), 2, 8, 20, 18);
+        Texture = texture, ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize, MouseFilter = Control.MouseFilterEnum.Ignore,
+    };
+
+    /// <summary>The golden glow behind a chosen row, with a bar at its left edge.</summary>
+    internal static Control Glow(Control row, int width, int height)
+    {
+        var mark = At(row, Picture(Ramp(new Color(.90f, .70f, .33f, .30f), new Vector2(0, 0), new Vector2(1, 0))), 0, 0, width, height);
+        At(mark, new ColorRect { Color = new Color(Gold), MouseFilter = Control.MouseFilterEnum.Ignore }, 0, 0, 5, height);
+        return mark;
     }
 
-    public static StyleBoxFlat RowBox()
+    /// <summary>A button without a frame, which only lights up under the mouse.</summary>
+    internal static Button Plain(Control parent, string title, int x, int y, int w, int h, Action press, int size = 24)
     {
-        return Box(new Color(0.07f, 0.085f, 0.115f, 0.72f), new Color(0.24f, 0.24f, 0.24f, 0.55f), 1, 4, 10, 6);
+        var row = Btn(parent, title, x, y, w, h, press, size: size);
+        foreach (var (state, fill) in new[] { ("normal", Clear), ("hover", "ffffff12"), ("pressed", "ffffff1c"), ("disabled", Clear) })
+            row.AddThemeStyleboxOverride(state, Style(fill, Clear, 0, 0));
+        return row;
     }
 
-    public static void StyleButton(Button button, bool primary = false, int fontSize = 21, int minHeight = 46)
+    internal static Button Main(Control parent, string title, int x, int y, int w, int h, Action press)
     {
-        Color bg = primary ? new Color(0.28f, 0.21f, 0.10f, 1f) : new Color(0.10f, 0.12f, 0.16f, 1f);
-        Color hover = primary ? new Color(0.40f, 0.30f, 0.14f, 1f) : new Color(0.16f, 0.19f, 0.25f, 1f);
-        Color pressed = primary ? new Color(0.20f, 0.15f, 0.07f, 1f) : new Color(0.07f, 0.085f, 0.12f, 1f);
-        Color border = primary ? Gold : new Color(0.42f, 0.39f, 0.33f, 0.9f);
-        button.AddThemeStyleboxOverride("normal", Box(bg, border, primary ? 2 : 1, 4, 14, 8));
-        button.AddThemeStyleboxOverride("hover", Box(hover, Gold, 2, 4, 14, 8));
-        button.AddThemeStyleboxOverride("pressed", Box(pressed, Gold, 2, 4, 14, 8));
-        button.AddThemeStyleboxOverride("disabled", Box(new Color(0.06f, 0.065f, 0.075f, 0.8f), new Color(0.22f, 0.22f, 0.22f, 0.6f), 1, 4, 14, 8));
-        button.AddThemeStyleboxOverride("focus", Box(hover, Gold, 2, 4, 14, 8));
-        button.AddThemeColorOverride("font_color", Parchment);
-        button.AddThemeColorOverride("font_hover_color", Colors.White);
-        button.AddThemeColorOverride("font_pressed_color", Gold);
-        button.AddThemeColorOverride("font_focus_color", Colors.White);
-        button.AddThemeColorOverride("font_hover_pressed_color", Gold);
-        button.AddThemeColorOverride("font_disabled_color", new Color(0.45f, 0.45f, 0.45f, 0.8f));
-        button.AddThemeFontSizeOverride("font_size", fontSize);
-        button.CustomMinimumSize = new Vector2(button.CustomMinimumSize.X, minHeight);
-        button.MouseDefaultCursorShape = Control.CursorShape.PointingHand;
+        var button = Btn(parent, title, x, y, w, h, press, true, 34);
+        button.AddThemeFontOverride("font", CourtTheme.Serif());
+        foreach (var (state, fill, edge) in new[] { ("normal", "2a2114e6", "b98f48"), ("hover", "4a3719f2", Gold), ("pressed", "6b4f22f2", Gold), ("disabled", "14120fcc", "4a4032") })
+            button.AddThemeStyleboxOverride(state, Style(fill, edge, 6));
+        return button;
     }
 
-    public static void StyleOption(OptionButton option, int fontSize = 21)
+    /// <summary>A soft dark edge for text that stands on the picture itself.</summary>
+    internal static Label Outline(Label label)
     {
-        option.AddThemeStyleboxOverride("normal", Box(FieldBg, new Color(0.42f, 0.39f, 0.33f, 0.9f), 1, 4, 12, 7));
-        option.AddThemeStyleboxOverride("hover", Box(new Color(0.08f, 0.10f, 0.14f, 1f), Gold, 1, 4, 12, 7));
-        option.AddThemeStyleboxOverride("pressed", Box(new Color(0.05f, 0.065f, 0.095f, 1f), Gold, 1, 4, 12, 7));
-        option.AddThemeStyleboxOverride("focus", Box(new Color(0.08f, 0.10f, 0.14f, 1f), Gold, 1, 4, 12, 7));
-        option.AddThemeColorOverride("font_color", Parchment);
-        option.AddThemeColorOverride("font_hover_color", Colors.White);
-        option.AddThemeColorOverride("font_pressed_color", Gold);
-        option.AddThemeColorOverride("font_focus_color", Colors.White);
-        option.AddThemeFontSizeOverride("font_size", fontSize);
-        option.CustomMinimumSize = new Vector2(option.CustomMinimumSize.X, 44);
-        option.MouseDefaultCursorShape = Control.CursorShape.PointingHand;
-    }
-
-    public static void StyleField(LineEdit field, int fontSize = 22)
-    {
-        field.AddThemeStyleboxOverride("normal", Box(FieldBg, new Color(0.42f, 0.39f, 0.33f, 0.9f), 1, 4, 12, 8));
-        field.AddThemeStyleboxOverride("focus", Box(new Color(0.045f, 0.06f, 0.09f, 1f), Gold, 2, 4, 12, 8));
-        field.AddThemeColorOverride("font_color", Parchment);
-        field.AddThemeColorOverride("font_placeholder_color", new Color(0.48f, 0.48f, 0.48f, 0.9f));
-        field.AddThemeColorOverride("caret_color", Gold);
-        field.AddThemeColorOverride("selection_color", new Color(0.35f, 0.30f, 0.18f, 0.8f));
-        field.AddThemeFontSizeOverride("font_size", fontSize);
-        field.CustomMinimumSize = new Vector2(field.CustomMinimumSize.X, 46);
-    }
-
-    public static Label Label(string text, int fontSize, Color? color = null, bool wrap = false, bool outline = false)
-    {
-        var label = UiKit.Label(text, fontSize, color ?? Parchment, outline);
-        if (wrap)
-        {
-            label.AutowrapMode = TextServer.AutowrapMode.WordSmart;
-            label.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
-        }
+        label.AddThemeColorOverride("font_shadow_color", new Color(0, 0, 0, .75f));
+        label.AddThemeConstantOverride("shadow_outline_size", 10);
+        label.AddThemeConstantOverride("shadow_offset_x", 0);
+        label.AddThemeConstantOverride("shadow_offset_y", 2);
         return label;
     }
+}
 
-    public static HSeparator Divider()
+/// <summary>A page in front of the world. Drags and the wheel on its empty parts turn and move the camera.</summary>
+internal abstract partial class ScenePage : Control
+{
+    /// <summary>The canvas is this high on a wide screen and grows on narrower ones, so the panels grow with it.</summary>
+    protected const float DrawnHeight = 1440f;
+    protected const int Margin = 96;
+    private bool _dragging;
+
+    internal event Action<Vector2>? Dragged;
+    internal event Action<float>? Zoomed;
+
+    protected float PanelScale => Mathf.Clamp(Size.Y / DrawnHeight, .5f, 1.35f);
+
+    public override void _GuiInput(InputEvent @event)
     {
-        var sep = new HSeparator { MouseFilter = Control.MouseFilterEnum.Ignore };
-        sep.AddThemeConstantOverride("separation", 12);
-        var line = new StyleBoxFlat { BgColor = new Color(0.45f, 0.37f, 0.23f, 0.55f), ContentMarginTop = 1, ContentMarginBottom = 1 };
-        sep.AddThemeStyleboxOverride("separator", line);
-        return sep;
+        switch (@event)
+        {
+            case InputEventMouseButton { ButtonIndex: MouseButton.Left or MouseButton.Right } button:
+                _dragging = button.Pressed;
+                if (button.Pressed) GetViewport().GuiReleaseFocus();
+                break;
+            case InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.WheelUp }: Zoomed?.Invoke(1 / 1.12f); break;
+            case InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.WheelDown }: Zoomed?.Invoke(1.12f); break;
+            case InputEventMouseMotion motion when _dragging: Dragged?.Invoke(motion.Relative); break;
+            default: return;
+        }
+        AcceptEvent();
     }
 }
