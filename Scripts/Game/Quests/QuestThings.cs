@@ -101,7 +101,7 @@ internal sealed class NpcThing(QuestEngine engine, Life life) : BodyThing(engine
             case "GetHateList" or "GetHateListClients": return Engine.ListOf(World.Fighting(Npc) ? [Engine.Wrap(new HateThing(Engine, Engine.Player))] : []);
             case "GetHateTop" or "GetHateRandom" or "GetHateRandomClient" or "GetTarget" or "GetHateMost" or "GetHateClosest": return World.Fighting(Npc) ? Engine.Player : Engine.Nobody;
             case "GetHateAmount": return Of(World.Fighting(Npc) && a.IsPlayer(0) ? 1 : 0);
-            case "SetTarget" or "SetAssistRange" or "SetAggroRange" or "SetNPCAggro" or "SetCastRateDetrimental" or "AddAISpell" or "SetEndurance": return Done;
+            case "SetTarget" or "SetAssistRange" or "SetAggroRange" or "SetNPCAggro" or "SetCastRateDetrimental" or "AddAISpell" or "SetEndurance" or "SetSkill": return Done;
             case "SetBodyType": if (acts) SetSafe(a.Int(0) is 11 or 60 or 65 or 66 or 67); return Done;
             case "SetSpecialAbility":
                 // 24 attacks no one, 25 cannot be fought, 35 takes no harm from players.
@@ -275,12 +275,12 @@ internal sealed class ClientThing(QuestEngine engine) : BodyThing(engine)
             case "SetBindPoint": if (acts) World.BindHere(a.Int(0), new EqPlace(a.Float(2), a.Float(3), a.Float(4), 0)); return Done;
             case "GetBindZoneID": return Of(0);
 
-            case "CastSpell" or "SpellFinished": if (acts) World.CastOnPlayer(a.Int(0)); return Of(true);
+            case "CastSpell" or "SpellFinished" or "SelfCast": if (acts) World.CastOnPlayer(a.Int(0)); return Of(true);
             case "Damage": if (acts) World.HurtPlayer(a.Int(1)); return Done;
             case "SetHP": if (acts) World.SetPlayerHp(a.Int(0)); return Done;
             case "Heal": if (acts) World.SetPlayerHp(World.PlayerMaxHp); return Done;
             case "Kill": if (acts) World.HurtPlayer(World.PlayerHp); return Done;
-            case "SetBoatID" or "SetBoatName" or "SendMarqueeMessage" or "DoAnim" or "SetAppearance" or "RefundAA" or "ResetAA" or "MoveToGraveyard": return Done;
+            case "SetBoatID" or "SetBoatName" or "SendMarqueeMessage" or "DoAnim" or "SetAppearance" or "ResumeWandering" or "RefundAA" or "ResetAA" or "MoveToGraveyard": return Done;
             case "GetBoatID": return Of(0);
             case "GetBoatName": return Of("");
             case "GetCorpseCount" or "GetCorpseID" or "GetCorpseItemAt": return Of(0);

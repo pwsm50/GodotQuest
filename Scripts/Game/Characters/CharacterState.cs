@@ -747,6 +747,14 @@ public sealed class CharacterState
 
     // ----------------------------------------------------------------- resources and combat
 
+    /// <summary>Sets the hit points of a living character, for quest scripts.</summary>
+    internal void SetHp(int hp)
+    {
+        if (_hp <= 0) return;
+        _hp = Math.Clamp(hp, 1, _maxHp);
+        NotifyChanged();
+    }
+
     /// <summary>Applies damage. Returns true when the character is dead (HP reached 0 or was already 0).</summary>
     public bool TakeDamage(int amount)
     {

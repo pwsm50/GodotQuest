@@ -152,6 +152,25 @@ public abstract partial class CampCheckApp : Node3D
                 catch (Exception e) { GD.Print("FACTION failed "+e); GetTree().Quit(1); }
                 return;
             }
+            string quests = OS.GetEnvironment("CAMP_CHECK_QUESTS_ONLY");
+            if (quests != "")
+            {
+                try
+                {
+                    bool passed = true;
+                    if (quests == "1") passed = QuestChecks.RunRules();
+                    else
+                    {
+                        await StartWorldAsync(opts,false,CreateDefaultDraft(),quests,null,"Quest checks");
+                        if (_session?.Gameplay is not {} questGame) { GetTree().Quit(1); return; }
+                        await ToSignal(GetTree().CreateTimer(.4),SceneTreeTimer.SignalName.Timeout);
+                        passed = QuestChecks.RunZone(questGame,_session);
+                    }
+                    GetTree().Quit(passed ? 0 : 1);
+                }
+                catch (Exception e) { GD.Print("QUESTS failed "+e); GetTree().Quit(1); }
+                return;
+            }
             string mobClass = OS.GetEnvironment("CAMP_CHECK_MOBCLASS_ONLY");
             if (mobClass == "1")
             {
@@ -919,6 +938,7 @@ public abstract partial class CampCheckApp : Node3D
         await StartWorldAsync(opts, false, confirmed, selected?.Zone, null, "ENTERING WORLD");
         if (_session?.Gameplay == null) return;
         selected?.Restore(_session);
+        if (selected == null) _session.Gameplay.GiveStartingNote();
         _save = selected ?? new CharacterSave();
         _session.Gameplay.BindChat(_save.Id);
         _session.Gameplay.RestoreWorld(WorldSave.DirectoryPath, _save.Id);

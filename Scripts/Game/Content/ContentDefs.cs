@@ -30,6 +30,10 @@ public enum DialogAction
     Call,
     /// <summary>The player hands over one item and gets another. Shown only to a player who has the first and lacks the second.</summary>
     Trade,
+    /// <summary>The player says the option's words to someone with a quest script.</summary>
+    Ask,
+    /// <summary>The player hands over everything an exchange asks for.</summary>
+    Hand,
 }
 
 public enum QuestStepKind
@@ -255,6 +259,8 @@ public sealed class DialogOptionDef
     /// <summary>EverQuest item numbers for a trade: what the speaker takes, and what the player gets for it.</summary>
     internal int Takes { get; init; }
     internal int Gives { get; init; }
+    internal string Words { get; init; } = "";
+    internal Quests.Exchange? Offer { get; init; }
 }
 
 public sealed class DialogNodeDef
@@ -267,6 +273,8 @@ public sealed class DialogNodeDef
     internal string[] Hears { get; init; } = [];
     /// <summary>What the speaker does once it has said this.</summary>
     internal DialogAction Then { get; init; }
+    /// <summary>The lines were already heard as they were spoken.</summary>
+    internal bool Heard { get; init; }
     public List<DialogOptionDef> Options { get; set; } = new();
 }
 

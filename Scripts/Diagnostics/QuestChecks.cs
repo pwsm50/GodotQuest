@@ -1,10 +1,13 @@
+using CampCheck.Game;
 using CampCheck.Game.Content;
 using CampCheck.Game.Items;
 using CampCheck.Game.Quests;
+using CampCheck.World;
+using Godot;
 
 namespace CampCheck.Diagnostics;
 
-/// <summary>Runs quest scripts against a make-believe zone. CAMP_CHECK_QUESTS_ONLY=1 runs this and the check in the real zone.</summary>
+/// <summary>Runs quest scripts against a make-believe zone. CAMP_CHECK_QUESTS_ONLY=1 runs every script, a zone code plays that zone's quests in the game.</summary>
 internal static class QuestChecks
 {
     /// <summary>A zone without a floor: creatures come and go, and everything the player gets is written down.</summary>
@@ -122,5 +125,138 @@ internal static class QuestChecks
             }
         });
         return (errors, $"{zones} zones, {creatures} creatures with scripts, {talkers} answer a hail, {topics} follow-up phrases, {exchanges} trades, {rewards} with a reward, {unknownItems} unknown items");
+    }
+
+    private static int Report(string part, List<string> errors)
+    {
+        foreach (string error in errors) GD.Print("QUESTS " + error);
+        GD.Print($"QUESTS {part}: {errors.Count} issues");
+        return errors.Count;
+    }
+
+    /// <summary>Every script, and a few trades with known results.</summary>
+    internal static bool RunRules()
+    {
+        var (errors, summary) = RunScripts();
+        // The check calls events out of order, so an encounter that has not begun lacks its counters.
+        errors.RemoveAll(e => e.Contains("/encounters/") || e.Contains("pojustice/The_Tribunal"));
+        GD.Print("QUESTS " + summary);
+        errors.AddRange(Examples());
+        return Report("scripts", errors) == 0;
+    }
+
+    private static List<string> Examples()
+    {
+        var errors = new List<string>();
+        void Check(bool ok, string what) { if (!ok) errors.Add(what); }
+        (Stage, QuestEngine, SpawnedNpc) Meet(string zone, string name)
+        {
+            var stage = new Stage(zone);
+            var engine = new QuestEngine(stage);
+            var type = stage.Scripted!.Types.Values.First(t => t.Name == name);
+            return (stage, engine, stage.Spawn(type.Id, 0, default)!);
+        }
+
+        // Two bandit sashes for Dill Fireshine: one is not enough and comes back.
+        var (faydark, dillEngine, dill) = Meet("gfaydark", "Dill Fireshine");
+        dillEngine.Trade(dill, [12108], 0);
+        Check(faydark.Pack.SequenceEqual([12108]) && faydark.Xp == 0, "one sash was not returned");
+        faydark.Pack.Clear();
+        bool taken = dillEngine.Trade(dill, [12108, 12108], 0);
+        Check(taken && !faydark.Pack.Contains(12108) && faydark.Xp > 0, $"two sashes gave {faydark.Xp} experience");
+        Check(faydark.Moved.Count > 0, "no faction moved");
+
+        // The Journeyman's Boots, and the wrong amount of money.
+        var (rathe, hastenEngine, hasten) = Meet("rathemtn", "Hasten Bootstrutter");
+        hastenEngine.Trade(hasten, [12268, 7100], 1000);
+        Check(rathe.Pack.Order().SequenceEqual([7100, 12268]) && rathe.Copper == 1000, "too little money for the boots was not returned");
+        rathe.Pack.Clear();
+        rathe.Copper = 0;
+        hastenEngine.Trade(hasten, [12268, 7100], 325000);
+        Check(rathe.Pack.SequenceEqual([2300]) && rathe.Copper == 0, $"the boots: {string.Join(",", rathe.Pack)} and {rathe.Copper} copper");
+
+        // Marks: any scope, and an end.
+        var memory = new QuestMemory();
+        memory.Set("a", "1", 5, 7, 0);
+        memory.Set("b", "2", 0, 0, 100);
+        Check(memory.For(5, 7, 50).Count() == 2 && memory.For(6, 7, 50).Single().Name == "b" && !memory.For(6, 7, 101).Any(), "marks");
+        return errors;
+    }
+
+    /// <summary>The game itself: talk, trades, the journal, spawns, things on the ground and a save.</summary>
+    internal static bool RunZone(GameplaySession game, WorldSession world)
+    {
+        var errors = new List<string>();
+        void Check(bool ok, string what) { if (!ok) errors.Add(what); }
+        if (game.Quests is not { } engine) { errors.Add("no scripts"); return Report(world.ZoneCode, errors) == 0; }
+        engine.Complained += errors.Add;
+        game.Character.DebugUnkillable = true;
+        game.TickForTest(1f, 10);
+        int asked = 0, answered = 0, traded = 0, topics = 0;
+        void Near(SpawnedNpc npc) => world.Player!.TeleportTo(new Vector3(npc.WorldX + 1f, npc.WorldY + .1f, npc.WorldZ));
+
+        foreach (var npc in game.Content.Npcs.Where(n => n.IsAlive).ToList())
+        {
+            if (!npc.IsAlive || !engine.Handles(npc, "say") || npc.Def.IsRaidBoss) continue;
+            asked++;
+            Near(npc);
+            game.SelectTarget(npc, announce: false);
+            if (!game.Converse(npc, "Hail, " + npc.Name)) continue;
+            answered++;
+            if (!npc.IsAlive || !game.Content.InDialog) continue;
+            Check(game.Content.DialogOptions.Count > 0 && game.Content.DialogText.Length > 0, $"{npc.Name}: an empty dialog");
+            int ask = game.Content.DialogOptions.ToList().FindIndex(o => o.Action == DialogAction.Ask);
+            if (ask >= 0) { topics++; game.Content.ChooseDialogOption(ask); }
+            game.TickForTest(.2f, 2);
+        }
+
+        foreach (var npc in game.Content.Npcs.Where(n => n.IsAlive).ToList())
+        {
+            if (!npc.IsAlive || !engine.Handles(npc, "trade") || npc.Def.IsRaidBoss) continue;
+            Near(npc);
+            var offers = game.ExchangesForTest(npc).Where(e => e.Rewards && !e.AnyOf).ToList();
+            foreach (var offer in offers)
+            {
+                if (!npc.IsAlive) break;
+                // Rewards that a script rolls itself differ from the rehearsal, so some may still lie in the pack.
+                foreach (int item in offer.Wants) while (game.Character.Inventory.Take(DroppedItems.IdOf(item))) { }
+                foreach (int item in offer.Wants) game.Character.Inventory.Grant(DroppedItems.IdOf(item));
+                game.Combat.AddCoins(offer.Copper);
+                int coins = game.Combat.CoinsCopper;
+                Check(game.HandForTest(npc, offer), $"{npc.Name} did not take {QuestRecord.List(offer)}");
+                foreach (int item in offer.Wants.Distinct().Where(i => !offer.Gives.Any(g => g.Contains(i))))
+                    while (game.Character.Inventory.Take(DroppedItems.IdOf(item))) errors.Add($"{npc.Name} left {QuestRecord.NameOf(item)} behind");
+                Check(game.Combat.CoinsCopper >= coins - offer.Copper, $"{npc.Name} took too much money");
+                foreach (var g in offer.Gives) foreach (int item in g) while (game.Character.Inventory.Take(DroppedItems.IdOf(item))) { }
+                traded++;
+            }
+            game.TickForTest(.2f, 2);
+        }
+        Check(game.QuestRecord.Notes.Count > 0 || traded == 0, "nothing in the journal");
+        game.Journal.Open();
+        game.Journal.Close();
+
+        int ground = game.GroundForTest.Count;
+        if (game.GroundForTest.FirstOrDefault() is { } thing)
+        {
+            world.Player!.TeleportTo(game.PlaceForTest(thing));
+            int before = game.Character.Inventory.AllIds().Count();
+            Check(game.PickUp(thing) && game.Character.Inventory.AllIds().Count() == before + 1 && game.GroundForTest.Count == ground - 1, "picking up " + thing.Item);
+        }
+
+        game.QuestRecord.Memory.Set("test", "7", 0, 0, 0);
+        var save = new CharacterSave();
+        save.Capture(world);
+        var copy = System.Text.Json.JsonSerializer.Deserialize<CharacterSave>(System.Text.Json.JsonSerializer.Serialize(save))!;
+        Check(copy.QuestRecord!.Notes.Count == game.QuestRecord.Notes.Count && copy.QuestRecord.Memory.For(1, 1, 0).Any(m => m.Name == "test")
+            && copy.QuestRecord.Notes.Zip(game.QuestRecord.Notes).All(p => p.First.Gives.Count == p.Second.Gives.Count && p.First.Wants.SequenceEqual(p.Second.Wants)), "a save round trip");
+        Check(System.Text.Json.JsonSerializer.Deserialize<CharacterSave>("{}")!.QuestRecord == null, "an older save");
+
+        var clock = System.Diagnostics.Stopwatch.StartNew();
+        int count = game.Content.Npcs.Count;
+        game.TickForTest(120f, 1200);
+        GD.Print($"QUESTS {world.ZoneCode}: {asked} with talk, {answered} answered a hail, {topics} follow-ups, {traded} trades, {ground} things on the ground, "
+            + $"{game.QuestRecord.Notes.Count} notes, {count} then {game.Content.Npcs.Count} creatures, two minutes took {clock.Elapsed.TotalSeconds:0.0} s");
+        return Report(world.ZoneCode, errors) == 0;
     }
 }

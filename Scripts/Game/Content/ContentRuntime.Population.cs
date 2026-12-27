@@ -104,7 +104,7 @@ public sealed partial class ContentRuntime
         {
             foreach (var npc in group.Points)
             {
-                if (npc.IsAlive || npc.RespawnTimer < 0f) continue;
+                if (npc.IsAlive || npc.Off || npc.RespawnTimer < 0f) continue;
                 npc.RespawnTimer = MathF.Max(0f, npc.RespawnTimer - dt);
                 if (npc.RespawnTimer > 0f) continue;
                 npc.RespawnTimer = Idle;
@@ -117,7 +117,7 @@ public sealed partial class ContentRuntime
             var point = npc.Def.Point!;
             if (!npc.IsAlive)
             {
-                if (point.Group.Limit > 0) continue;
+                if (npc.Off || point.Group.Limit > 0) continue;
                 if (point.Event != null)
                 {
                     if (npc.RespawnTimer < 0f) continue;
@@ -243,7 +243,7 @@ public sealed partial class ContentRuntime
         int taken = group.Points.Count(p => p.IsAlive || p.RespawnTimer >= 0f);
         while (taken < group.Group.Limit)
         {
-            var free = group.Points.Where(p => !p.IsAlive && p.RespawnTimer < 0f && IsActive(p.Def.Point!)).ToList();
+            var free = group.Points.Where(p => !p.IsAlive && !p.Off && p.RespawnTimer < 0f && IsActive(p.Def.Point!)).ToList();
             if (free.Count == 0) return;
             // Groups of several never refill the point that has just come up. A group of one may.
             if (group.Group.Limit > 1 && free.Count > 1 && group.Last != null) free.Remove(group.Last);

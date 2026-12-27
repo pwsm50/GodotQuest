@@ -50,6 +50,8 @@ public sealed class SpawnedNpc
     /// <summary>Told by a quest script to stand still.</summary>
     internal bool Halted { get; set; }
     internal bool Runs { get; set; }
+    /// <summary>A quest script switched its point off, so nothing comes up there.</summary>
+    internal bool Off { get; set; }
     public bool IsRoamer => !string.IsNullOrEmpty(Def.RoamPathId);
 }
 
@@ -338,6 +340,7 @@ public sealed partial class ContentRuntime
             if (npc.Def.Point != null) continue;
             if (!npc.IsAlive)
             {
+                if (npc.Off) continue;
                 npc.RespawnTimer -= dt;
                 if (npc.RespawnTimer <= 0f) Respawn(npc);
                 continue;
@@ -546,6 +549,12 @@ public sealed partial class ContentRuntime
             case DialogAction.Trade:
                 return DialogNpc != null && Trade(DialogNpc, option);
 
+            case DialogAction.Ask:
+            case DialogAction.Hand:
+                if (DialogNpc == null) return false;
+                ScriptedChoice?.Invoke(DialogNpc, option);
+                return true;
+
             case DialogAction.OpenVendor:
             {
                 if (DialogNpc == null) return false;
@@ -557,6 +566,17 @@ public sealed partial class ContentRuntime
                 Transition(option.NextNodeId);
                 return true;
         }
+    }
+
+    /// <summary>The player picked words or things for a creature with a quest script.</summary>
+    internal event Action<SpawnedNpc, DialogOptionDef>? ScriptedChoice;
+
+    /// <summary>Shows what a quest script made a creature say.</summary>
+    internal void ShowScripted(SpawnedNpc npc, DialogNodeDef node)
+    {
+        if (DialogNpc != npc) Quests.NotifyTalk(npc.Def.Id, (entry, step) => QuestProgress?.Invoke(entry, step));
+        DialogNpc = npc;
+        Show(node);
     }
 
     private void Transition(string nextNodeId)

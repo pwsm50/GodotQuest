@@ -1,10 +1,11 @@
 using System.IO.Compression;
 using System.Text;
+using System.Text.RegularExpressions;
 
 namespace CampCheck.Game.Quests;
 
 /// <summary>The emulator's quest scripts, unchanged, from the zip inside the game. docs/reference/quests.md says where they come from.</summary>
-internal static class QuestScripts
+internal static partial class QuestScripts
 {
     private static readonly Lazy<Dictionary<string, ZipArchiveEntry>> Files = new(() =>
     {
@@ -26,6 +27,13 @@ internal static class QuestScripts
             return reader.ReadToEnd();
         }
     }
+
+    /// <summary>Every item some creature takes in a trade.</summary>
+    internal static HashSet<int> Wanted => WantedItems.Value;
+    private static readonly Lazy<HashSet<int>> WantedItems = new(() => All
+        .SelectMany(f => TradeItem().Matches(Read(f)!).Select(m => int.Parse(m.Groups[1].Value))).ToHashSet());
+    [GeneratedRegex(@"\bitem[1-4]\s*=\s*(\d{4,6})\b")]
+    private static partial Regex TradeItem();
 
     /// <summary>The script of a creature: by number, then by name, first the zone's own and then the one for every zone.</summary>
     internal static string? Find(string zone, int type, string name)

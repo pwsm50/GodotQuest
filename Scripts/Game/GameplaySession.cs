@@ -334,7 +334,7 @@ public partial class GameplaySession : Node
         Content.DialogChanged += () =>
         {
             if (Content.DialogNpc is {} speaker && Content.DialogNode != null)
-                if (Content.DialogText.Length>0) Nearby(speaker,ChatKind.Say,$"{speaker.Name} says, “{Content.DialogText}”");
+                if (Content.DialogText.Length>0 && !Content.DialogNode.Heard) Nearby(speaker,ChatKind.Say,$"{speaker.Name} says, “{Content.DialogText}”");
         };
         Content.DialogDeed += (npc, deed) =>
         {
@@ -346,6 +346,7 @@ public partial class GameplaySession : Node
         WireItemEffects();
         WireFactions();
         WireSkyTravel();
+        WireQuests();
         Combat.PlayerDied += OnPlayerDied;
         Combat.DamageDealt += OnDamageDealt;
         Combat.MobSwung += mob => Actors.PlayOneShot(mob.DefId, AvatarAnimState.Attack);
@@ -596,7 +597,7 @@ public partial class GameplaySession : Node
             if (HandOver(npc)) return;
             SelectTarget(npc);
         }
-        else ClickPlatform(screenPos);
+        else if (!ClickGround(screenPos)) ClickPlatform(screenPos);
     }
 
     private void UpdateTargetFrame()
@@ -973,9 +974,19 @@ public partial class GameplaySession : Node
         _hudTimer = 1f;
     }
 
-    private void TryTalkToTarget()
+    /// <param name="said">The hail was typed, so it has been heard already.</param>
+    private void TryTalkToTarget(bool said = false)
     {
         if (Target == null) { ShowMessage("Target an NPC first (Tab or click), then press H."); return; }
+        if (!said && Quests?.Handles(Target, "say") == true && !Aggressive(Target))
+        {
+            if (!InTalkRange(Target)) { ShowMessage($"Move closer to {Target.Name} to talk."); return; }
+            var npc = Target;
+            string hail = "Hail, " + npc.Name;
+            Say(ChatKind.Say, $"{Character.Name} says, “{hail}”");
+            if (Converse(npc, hail) || !npc.IsAlive) return;
+        }
+        if (Target == null) return;
         if (Target.Def.IsAttackable && (Target.Def.DialogId == null && Target.Def.Kind == NpcKind.Mob || _combatMobs.TryGetValue(Target.Def.Id, out var foe) && foe.Aggroed)) { ShowMessage("You cannot talk to a hostile mob."); return; }
         bool silent = string.IsNullOrWhiteSpace(Target.Def.DialogId);
         if (silent && !Target.Def.IsMerchant) { ShowMessage($"{Target.Name} has nothing to say."); return; }
@@ -996,7 +1007,8 @@ public partial class GameplaySession : Node
 
     /// <summary>Speaks to the target. A creature that knows the words answers; a fighting one does not listen.</summary>
     internal bool SpeakToTarget(string words)
-        => Target is { } npc && InTalkRange(npc) && !(_combatMobs.TryGetValue(npc.Def.Id, out var mob) && mob.Aggroed) && Content.Hear(npc, words);
+        => Target is { } npc && InTalkRange(npc) && !(_combatMobs.TryGetValue(npc.Def.Id, out var mob) && mob.Aggroed)
+            && (Content.Hear(npc, words) || Converse(npc, words));
 
     private void ToggleSit()
     {
@@ -1043,6 +1055,7 @@ public partial class GameplaySession : Node
         PlayerController? player = _world.Player;
         if (player != null) Content.Viewer = new(player.GlobalPosition.X, player.GlobalPosition.Y, player.GlobalPosition.Z);
         Content.Tick(step);
+        TickQuests(step);
         if (Character.IsAlive) Macros.Tick(delta,Combat.IsCasting);
         else Macros.Stop();
 

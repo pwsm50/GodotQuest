@@ -129,8 +129,9 @@ public partial class GameplaySession
             Say(kind,kind==ChatKind.Emote ? $"{Character.Name} {message}" :
                 kind==ChatKind.Say ? $"{Character.Name} says, “{message}”" : $"[local] {Character.Name}  {message}");
             if (kind==ChatKind.Tell) AnswerTell(message);
+            if (kind==ChatKind.Say) Quests?.Overhear(message);
             if (kind==ChatKind.Say && Target!=null && !SpeakToTarget(message) && message.StartsWith("hail",StringComparison.OrdinalIgnoreCase))
-                TryTalkToTarget();
+                TryTalkToTarget(said:true);
         }
         try
         {
