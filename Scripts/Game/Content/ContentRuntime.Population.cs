@@ -392,7 +392,7 @@ public sealed partial class ContentRuntime
         "trakanon", "warslikswood",
         "cobaltscar", "eastwastes", "greatdivide", "growthplane", "iceclad", "stonebrunt", "wakening", "westwastes",
         "dawnshroud", "grimling", "hollowshade", "jaggedpine", "letalis", "maiden", "mseru", "scarlet", "shadeweaver", "tenebrous", "thegrey", "twilight", "umbral",
-        "hohonora", "poair", "podisease", "poeartha", "pofire", "postorms", "potranquility", "povalor",
+        "hohonora", "poair", "podisease", "ponightmare", "poeartha", "pofire", "postorms", "potranquility", "povalor",
     };
     private bool _openCountry => OpenCountry.Contains(_zone.ZoneCode);
 
