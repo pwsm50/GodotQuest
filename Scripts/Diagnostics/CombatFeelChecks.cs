@@ -198,7 +198,7 @@ internal static class CombatFeelChecks
         for (int i=0; i<150; i++) game.TickForTest(.1f,3);
         check(!Mob(game,hurt).Fleeing && Gap(hurt,player.GlobalPosition)<=CombatEngine.MeleeRange(Mob(game,hurt))+.1f,"it comes back once healed");
 
-        string[] pools = ["d_w1","t50_agua1","d_ow1","tox_w1","t75_everfrost_w1","d_halas_halaswater1","t50_water1"], solid = ["d_rockw2","d_btow1","d_ektow1","d_gfaydark_rockw2","d_lava001","d_underwater1","d_pawwater","d_hayplow1"];
+        string[] pools = ["d_w1","t50_agua1","d_ow1","tox_w1","t75_everfrost_w1","d_halas_halaswater1","t50_water1","t50_newwat1","d_gnewwat1","t75_grnwat01","tau_gdw1","d_vkwater01","t75_vewater1"], solid = ["d_rockw2","d_btow1","d_ektow1","d_gfaydark_rockw2","d_lava001","d_underwater1","d_pawwater","d_hayplow1","d_vewater1","d_vtunderwat1","d_birdwater","d_newlav1","d_blackgoo0001"];
         check(pools.All(n=>WaterSurface.Classify(n,n.Contains("tox") ? "tox" : n.Contains("halas") ? "halas" : "everfrost")==WaterSurface.Kind.Pool)
             && solid.All(n=>WaterSurface.Classify(n,"butcher")==WaterSurface.Kind.None) && WaterSurface.Classify("t50_falls1","hole")==WaterSurface.Kind.Fall,"water is told apart from stone and lava");
         var sounds = new ClassicSounds(world.AssetsRoot);

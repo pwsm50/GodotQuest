@@ -2,7 +2,7 @@
 
 Code: `WaterSurface.cs` and `Shaders/water.gdshader` (surface), `UnderwaterView.cs` and `Shaders/underwater.gdshader` (view under water), `ZoneRegions.cs` (volumes), `PlayerController.cs` (swimming).
 
-- Zone materials are matched by texture name when the zone loads, so no new bake is needed. Lava, slime, blood and stone keep their textures. New zones may need a name added in `WaterSurface.Classify`.
+- Zone materials are matched by texture name when the zone loads, so no new bake is needed. Lava, slime, blood and stone keep their textures. New zones may need a name added in `WaterSurface.Classify`. The names of Velious to Planes of Power are in, except the brown sludge of the Crypt of Decay and the Planes of Innovation and Time, and the beds that share their pool's texture. The maps use the same names to draw water.
 - The shader works in world space: moving ripples, refraction, colour that deepens with distance through the water, sky reflection and foam where water meets something. The colour comes from the average of the painted texture, so each zone keeps its hue.
 - Under water the fog thickens and a full-screen shader moves the picture by about 0.2% to 0.3% of its size. Interface panels are not affected.
 - Swimming starts with water at 70% of body height. The controls match debug flying without the double tap: level movement, Space up, Shift down. Speed is 70% of normal, and Shift does not slow the swimmer. Space stops with only the head above the surface, and stands up where the bottom is within reach.
@@ -16,7 +16,7 @@ Code: `WaterSurface.cs` and `Shaders/water.gdshader` (surface), `UnderwaterView.
 - Icy water (`freezingwater`: Sleeper's Tomb and part of the Acrylia Caverns) swims like any other.
 - EverQuest painted some pools without marking a volume, for example all the water of the Halls of Honor and much of the Dawnshroud Peaks. Some seas also run on past the last volume, as in Cobalt Scar and Timorous Deep. `WaterGaps.json` fills those from the surface down to the floor. `node tools/build-water-gaps.cjs` finds them in every extracted zone. Run it again after extracting a zone, and add a new liquid's texture name to its list.
 - The Tower of Solusek Ro is left out, as its lava without a volume hangs over rooms and filling it would flood them.
-- `CAMP_CHECK_FEEL_ONLY=liquid` with `--self-test --zone` drops the player into the liquid of any zone at several places. `CAMP_CHECK_LIQUIDS` asks all zones at once, see the tool.
+- `CAMP_CHECK_FEEL_ONLY=liquid` with `--self-test --zone` drops the player into the liquid of any zone at several places, and takes pictures with a display. `CAMP_CHECK_LIQUIDS` asks all zones at once, see the tool.
 
 ## Slime
 
