@@ -70,9 +70,9 @@ internal sealed partial class GameServer
         if (guest.Look == null || !_people.TryGetValue(guest.Id, out var me)) return;
         if (kind == Msg.PartyVitals)
         {
-            int hp = r.ReadInt32(), maxHp = r.ReadInt32(), mana = r.ReadInt32(), maxMana = r.ReadInt32();
+            byte[] state = r.ReadBytes(16_000);
             foreach (var other in With(me)) if (other != me && GuestOf(IdOf(other)) is { } g)
-                    Send(g, Msg.PartyVitals, w => { w.Write(guest.Id); w.Write(hp); w.Write(maxHp); w.Write(mana); w.Write(maxMana); });
+                    Send(g, Msg.PartyVitals, w => { w.Write(guest.Id); w.Write(state); });
             return;
         }
         if (kind == Msg.Aid)

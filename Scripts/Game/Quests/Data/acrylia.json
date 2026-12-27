@@ -28,8 +28,8 @@
 "154037":{"n":"a runed grimling","m":"gmm","k":"Npc","lv":50,"sz":6,"hp":11600,"d":[44,147,20],"w":0.5,"r":50,"lx":52,"f":723},
 "154038":{"n":"a grimling skullcracker","m":"gmm","k":"Npc","lv":45,"sz":6,"hp":5960,"d":[34,141,24],"w":0.5,"r":70,"lx":49,"f":723},
 "154039":{"n":"TronMan","m":"ivm","k":"Npc","lv":1,"sz":6,"hp":11,"d":[1,4,30],"w":0.5,"r":70,"unseen":true},
-"154040":{"n":"Archmage Gorraferg","m":"gmf","k":"Mob","lv":62,"sz":8,"hp":600000,"d":[175,650,11],"w":0.5,"r":100,"f":723},
-"154041":{"n":"Witchdoctor Gnorgtarg","m":"gmn","k":"Mob","lv":63,"sz":9,"hp":700000,"d":[239,524,11],"w":0,"r":100,"f":723},
+"154040":{"n":"Archmage Gorraferg","m":"gmf","k":"Mob","lv":62,"sz":8,"hp":600000,"d":[175,650,11],"w":0.5,"r":100,"f":723,"raid":true},
+"154041":{"n":"Witchdoctor Gnorgtarg","m":"gmn","k":"Mob","lv":63,"sz":9,"hp":700000,"d":[239,524,11],"w":0,"r":100,"f":723,"raid":true},
 "154042":{"n":"a grimling alchemist","m":"gmn","k":"Mob","lv":59,"sz":6,"hp":25000,"d":[83,225,11],"w":0.5,"r":50,"f":723},
 "154043":{"n":"a grimling battlepriest","m":"gmn","k":"Mob","lv":59,"sz":6,"hp":25000,"d":[83,225,11],"w":0.5,"r":50,"f":723},
 "154044":{"n":"a grimling cleanser","m":"gmm","k":"Mob","lv":59,"sz":6,"hp":25000,"d":[83,225,11],"w":0.5,"r":50,"f":723},
@@ -56,7 +56,7 @@
 "154363":{"n":"a summoned grimling","m":"gmn","k":"Mob","lv":60,"sz":9,"hp":100000,"d":[165,450,11],"w":0,"r":15,"f":723},
 "154364":{"n":"a summoned grimling","m":"gmf","k":"Mob","lv":60,"sz":9,"hp":100000,"d":[165,450,11],"w":0,"r":15,"f":723},
 "154365":{"n":"a summoned grimling","m":"gmm","k":"Mob","lv":60,"sz":9,"hp":100000,"d":[165,450,11],"w":0,"r":15,"f":723},
-"154366":{"n":"Foreman Gworknop","m":"gmm","k":"Mob","lv":62,"sz":8,"hp":700000,"d":[180,750,11],"w":0,"r":25,"f":723}
+"154366":{"n":"Foreman Gworknop","m":"gmm","k":"Mob","lv":62,"sz":8,"hp":700000,"d":[180,750,11],"w":0,"r":25,"f":723,"raid":true}
 },
 "groups":{
 "q154130":{"e":[[154130,100]]},

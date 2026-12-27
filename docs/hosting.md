@@ -73,13 +73,13 @@ These files come from EverQuest. Do not put them on GitHub or anywhere public.
 2. Get the EverQuest files in one of two ways. 🔸
    - **Another computer in your home already plays the game.** Copy these from it to exactly the same places:
 
-     | Folder | What it gives |
-     | --- | --- |
-     | `%APPDATA%\CampCheck\eq-assets` | Zones, creatures, items and icons |
-     | The EverQuest Legends folder, usually `C:\Users\Public\Daybreak Game Company\Installed Games\EverQuest Legends` | Sounds, music, doors |
-     | `C:\TAKPv22`, if it is there | Later zones, sounds, music, doors |
+     | Folder | What it gives | Size |
+     | --- | --- | --- |
+     | `%APPDATA%\CampCheck\eq-assets` | Zones, creatures, items and icons | 9.4 GB |
+     | The EverQuest Legends folder, usually `C:\Users\Public\Daybreak Game Company\Installed Games\EverQuest Legends` | Sounds, music, doors | 7.2 GB |
+     | `C:\TAKPv22`, if it is there | More sounds, music and doors | 2.4 GB |
 
-     Without the last two the game runs, but quietly and with doors missing.
+     Without the last two the game runs, but without sound and with doors missing. The first folder has over 140,000 small files, so it copies much faster as one zip file. Do not copy `%APPDATA%\CampCheck\godot-cache`: the game makes it again, and a copy would lack textures.
    - **You have your own EverQuest installation.** The [extractor](reference/eq-extractor.md) writes `eq-assets` from it. Nobody has yet done that from nothing on a new computer, and player models may be missing. Take the first way if you can.
 3. Double-click `play.cmd`. The first start builds the game and prepares the first zone. Each other zone is prepared on its first visit.
 
@@ -88,7 +88,7 @@ These files come from EverQuest. Do not put them on GitHub or anywhere public.
 ### In the same home 🔸
 
 1. The host finds the server's address: on the server computer, open PowerShell and type `ipconfig`. It is the **IPv4 Address**, and looks like `192.168.1.20`.
-2. The player starts `play.cmd`. At character select, press **Change Server**.
+2. The player starts `play.cmd`. On the first screen, press **Change Server**.
 3. Enter the address, an account name and a password of your choice, and the server code. Press **Create Account**.
 4. Make a character and enter the world. It lives on this server only.
 

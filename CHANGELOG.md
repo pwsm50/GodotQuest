@@ -13,6 +13,7 @@
 - Merchants there sell their goods, and quest characters answer.
 - Models that could only stand still now move and fight, among them the Coldain, the sirens and the Iksar skeletons.
 - The old zones keep the creatures of March 2000. Which zones can be reached has not changed.
+
 ## Unreleased — The Temple of Solusek Ro opens
 
 - Walking into the entrance in Lavastorm leads to the Temple of Solusek Ro. An unseen object across the tunnel stopped you instead of taking you in.
@@ -29,12 +30,15 @@
 - Creatures that live in water no longer walk through the air above it, as the goblins of Dagnor's Cauldron did. They swim under the surface with the swimming animation.
 - Goblins and others that can walk come ashore after you and swim home afterwards. Fish never leave the water.
 - Creatures no longer swim back and forth along a bank instead of climbing out.
+- Walkers no longer cut through solid rock where there is no floor, as in the Qeynos sewers and Unrest. The rats, the wolf and the bat of the city quests stand on the ground.
 
 ## Unreleased — Real glass
 
 - Painted windows are dark glass that you can see through from both sides, with a soft sheen that moves as you do. This covers Torment, Katta Castellum, the Plane of Knowledge, Mischief, Thurgadina, Sunset Home, Siren's Grotto, and the Planes of Justice and Tactics. The glass is still solid.
 - In the Plane of Justice the emblem in the glass floors shows as an etching.
-- The blue fire in the Plane of Earth moves: tinted glass with flames that climb, flicker and go out unevenly at the top. It was a still picture.
+- The blue fire in the Planes of Earth, Innovation and Time moves: tinted glass with flames that climb, flicker and go out unevenly at the top. It was a still picture.
+- More still pictures move with EverQuest's own frames, blended smoothly: the plasma lamps in Innovation, the glowing coals in the braziers of Tranquility and Bastion of Thunder, the mud in the Plane of Earth, the small rain in Tranquility, and the water in the buckets of Justice and Knowledge.
+- The streams and waterfalls in the Planes of Nightmare, Storms and Time follow their bends with long white streaks, instead of straight stripes.
 
 ## Unreleased — Swimming where you are headed
 

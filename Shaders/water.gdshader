@@ -14,6 +14,9 @@ uniform vec3 deep_color : source_color = vec3(0.02, 0.13, 0.17);
 uniform vec3 absorption = vec3(0.42, 0.16, 0.12);
 uniform float ripple_strength = 0.16;
 uniform float fall_speed = 0.0;
+// Water that runs along the painting instead of straight down, for streams that bend and slope: how many pictures it runs a second.
+uniform float painted_flow = 0.0;
+uniform sampler2DArray painting : source_color, repeat_enable, filter_linear_mipmap_anisotropic; // its 16 frames, 100 ms each
 
 varying vec3 world;
 varying vec3 face;
@@ -44,6 +47,16 @@ void fragment() {
 	vec2 slope = (texture(ripple_a, (flat_uv * 0.045 + drift * 0.045) * stretch + vec2(0.011, 0.007) * TIME).xy
 		+ texture(ripple_b, (flat_uv * 0.13 + drift * 0.13) * stretch - vec2(0.013, 0.021) * TIME).xy
 		+ texture(ripple_a, (flat_uv.yx * 0.31 + drift.yx * 0.31) * stretch.yx + vec2(-0.03, 0.026) * TIME).xy * 0.6) - vec2(1.3);
+	vec2 run = UV - vec2(0.0, painted_flow * TIME);
+	if (painted_flow > 0.0) {
+		// Whole numbers only, because the painting starts over at every whole coordinate.
+		up = normalize(cross(dFdx(world), dFdy(world))); // the stored normals of these models are unreliable
+		if (dot(up, INV_VIEW_MATRIX[3].xyz - world) < 0.0) up = -up;
+		side = normalize(cross(vec3(0.0, 1.0, 0.0), up) + vec3(0.0001, 0.0, 0.0));
+		along = cross(up, side);
+		slope = texture(ripple_a, run * vec2(3.0, 1.0)).xy + texture(ripple_b, run * vec2(7.0, 2.0) - vec2(0.0, painted_flow * TIME)).xy
+			+ texture(ripple_a, run * vec2(13.0, 4.0) - vec2(0.0, painted_flow * 2.0 * TIME)).xy * 0.6 - vec2(1.3);
+	}
 	// Fine ripples turn into noise far away.
 	slope *= ripple_strength * mix(1.0, 0.25, smoothstep(30.0, 350.0, surface_distance));
 	vec3 bumpy = normalize(up + side * slope.x + along * slope.y);
@@ -76,7 +89,18 @@ void fragment() {
 	float speckle = texture(foam_tex, flat_uv * 0.35 * stretch + drift * 0.09 + slope * 0.4).r;
 	float edge = below ? 0.0 : 1.0 - smoothstep(0.05, 0.55, straight);
 	float foam = edge * smoothstep(0.42, 0.62, speckle + edge * 0.25) * 0.4;
-	if (falling) foam = max(foam, smoothstep(0.45, 0.7, speckle) * 0.6);
+	if (painted_flow > 0.0) {
+		// The streaks of the painting are the foam. From one frame to the next they slide down a little, so both are moved to meet halfway.
+		float at = mod(TIME * 10.0, 16.0);
+		float part = fract(at);
+		vec2 slide = vec2(0.0, 6.0 / 256.0);
+		vec3 streaks = mix(texture(painting, vec3(UV - slide * part, floor(at))).rgb, texture(painting, vec3(UV + slide * (1.0 - part), mod(floor(at) + 1.0, 16.0))).rgb, part);
+		float spray = texture(foam_tex, run * vec2(9.0, 3.0) - vec2(0.0, painted_flow * 2.0 * TIME)).r;
+		float steep = 1.0 - smoothstep(0.5, 0.97, abs(up.y));
+		float white = dot(streaks, vec3(0.45, 0.4, 0.15)) * mix(0.75, 1.25, spray);
+		foam = max(foam * 0.4, smoothstep(0.015, 0.30, white) * mix(0.45, 0.85, steep));
+		mirror *= 0.4;
+	} else if (falling) foam = max(foam, smoothstep(0.45, 0.7, speckle) * 0.6);
 
 	ALBEDO = vec3(foam);
 	EMISSION = body * (1.0 - mirror) * (1.0 - foam);

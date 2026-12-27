@@ -10,6 +10,7 @@
   "respawn": {"blackburrow":{"an elite gnoll guard":360,"Lord Elgnub":360}},
   "flyers": {"airplane":["an azarack","a windrider drake","a fatestealer drake","a heartsbane drake","a watchful guard","a gorgalask","Gorgalosk","a shimmering meteor","a sprited harpie","an essence harvester","a blade storm","Bzzazzt","Bazzzazzt","Bazzazzt","Bizazzzt","Bzzzt","Bazzt Zzzt"]},
   "repops": {"fearplane":[72005,1]},
+  "bosses": ["Dain Frostreaver IV"],
   "zones": {
     "hollowshade": { "note": "The war starts with every camp in its owner's hands. Its script says the same.", "boot": { "5": 0, "6": 0, "7": 0, "8": 0, "9": 0, "10": 0, "11": 0, "12": 0, "13": 0 } },
     "southkarana": { "share": {"takp:g223791":{"14139":11}}, "events": [

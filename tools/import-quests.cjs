@@ -8,7 +8,7 @@ const readTables = require('./takp-dump.cjs'), MODELS = require('./eq-race-model
 const [, , SOURCE, DUMP] = process.argv, ROOT = path.join(__dirname, '..');
 const SCRIPTS = path.join(ROOT, 'Quests'), DATA = path.join(ROOT, 'Scripts/Game/Quests/Data');
 const POPULATIONS = path.join(ROOT, 'Scripts/Game/Content/Populations');
-const research = require('./zone-research.cjs'), Mesh = require('../docs/research/zone-populations/tools/mesh.cjs');
+const { isBoss } = require('./zone-research.cjs'), research = require('./zone-research.cjs'), Mesh = require('../docs/research/zone-populations/tools/mesh.cjs');
 const ASSETS = process.env.CAMPCHECK_EQ_ASSETS || path.join(process.env.APPDATA || '', 'CampCheck', 'eq-assets');
 const RULES = JSON.parse(fs.readFileSync(path.join(__dirname, 'population-rules.json'), 'utf8'));
 // Planes of Power is expansion 4.
@@ -47,20 +47,20 @@ const plain = name => name.replace(/^#+/, '').replace(/_/g, ' ').trim();
 const fileName = name => name.replace(/ /g, '_').replace(/`/g, '-');
 const missing = new Set();
 
-function creature(id, city, later) {
+function creature(id, city, expansion) {
     const n = npcs.get(id), abilities = new Set((n.special_abilities ?? '').split('^').filter(a => a.split(',')[1] !== '0').map(a => Number(a.split(',')[0])));
     const model = MODELS[n.race]?.[n.gender] ?? MODELS[n.race]?.[0];
     if (!model) missing.add(n.race);
     const folk = FOLK.has(n.race), safe = abilities.has(35) || abilities.has(24) && abilities.has(25) || [11, 60, 66, 67].includes(n.bodytype);
     const row = {
-        n: plain(n.name), m: model ?? 'hum', k: safe ? 'Npc' : later && n.raid_target ? 'Mob' : city && folk ? 'QuestNpc' : 'Mob', lv: n.level, sz: num(n.size || 6), hp: n.hp,
+        n: plain(n.name), m: model ?? 'hum', k: safe ? 'Npc' : city && folk ? 'QuestNpc' : 'Mob', lv: n.level, sz: num(n.size || 6), hp: n.hp,
         d: [n.mindmg, n.maxdmg, n.attack_delay], w: num(n.walkspeed ?? .4), r: n.aggroradius || 70,
     };
     if (n.maxlevel > n.level) row.lx = n.maxlevel;
     if (n.texture > 0 && n.texture < 100) row.t = n.texture;
     if (n.helmtexture > 0 && n.helmtexture < 100) row.h = n.helmtexture;
     if (factions.has(n.npc_faction_id)) row.f = n.npc_faction_id;
-    if (later && n.raid_target) row.raid = true;
+    if (row.k === 'Mob' && isBoss(n, expansion)) row.raid = true;
     if (n.underwater || [24, 61, 74, 103, 105, 110, 116, 35].includes(n.race)) row.swim = true;
     if (n.flymode > 0 && n.flymode !== 2) row.fly = true;
     // Triggers and controllers have no body. They still run their scripts.

@@ -4,7 +4,7 @@
 const fs=require('fs'),path=require('path');
 const {spellRow,isPetSpell}=require('./eq-spells.cjs');
 const readTables=require('./takp-dump.cjs');
-const {slug,stacks,effectsOf:effects,itemRow}=require('./item-rows.cjs');
+const {slug,stacks,effectsOf:effects,itemRow,usualModels,drawable}=require('./item-rows.cjs');
 const research=require('./zone-research.cjs');
 const repo=path.join(__dirname,'..');
 const [,,source,compare]=process.argv;
@@ -192,9 +192,10 @@ const soldKeys=new Map; for(const id of sold){const k=slug(db.items.get(id).Name
 // The hand-written items of the game stand for the first EverQuest item of their name, so the known ones also keep their order.
 const before=new Map,place=new Map; for(const file of ['Items.json','Loot.items.json']){ const list=JSON.parse(fs.readFileSync(path.join(repo,'Scripts/Game/Content',file))); for(const i of list.items??list) before.set(i.eq,i.id); }
 for(const file of ['Loot.items.json','Items.json']){ const list=JSON.parse(fs.readFileSync(path.join(repo,'Scripts/Game/Content',file))); for(const i of list.items??list) if(!place.has(i.eq)) place.set(i.eq,place.size); }
+const usual=usualModels(db.items.values());
 const items=[...[...dropped].sort((a,b)=>a-b),...sold].sort((a,b)=>(place.get(a)??1e9)-(place.get(b)??1e9)).map(id=>{
   const i=db.items.get(id),key=slug(i.Name);
-  return itemRow(i,before.get(id)??soldKeys.get(id)??(names.get(key)>1?`${key}_${id}`:key),known);
+  return drawable(itemRow(i,before.get(id)??soldKeys.get(id)??(names.get(key)>1?`${key}_${id}`:key),known),usual);
 });
 const itemSpells=new Set(items.flatMap(i=>[i.click,i.proc,i.worn].filter(Boolean).map(e=>e[0])));
 

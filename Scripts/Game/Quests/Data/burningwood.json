@@ -1,6 +1,6 @@
 {"zone":"burningwood","source":"TAKP alkabor_2026-11-18","id":87,"name":"The Burning Wood",
 "types":{
-"87014":{"n":"Ixiblat Fer","m":"ele","k":"Mob","lv":62,"sz":30,"hp":32000,"d":[148,575,15],"w":0.5,"r":100,"t":1,"f":1430},
+"87014":{"n":"Ixiblat Fer","m":"ele","k":"Mob","lv":62,"sz":30,"hp":32000,"d":[148,575,15],"w":0.5,"r":100,"t":1,"f":1430,"raid":true},
 "87019":{"n":"Faelin Bloodbriar","m":"elf","k":"Mob","lv":55,"sz":5,"hp":19750,"d":[83,237,30],"w":0.5,"r":70,"t":1},
 "87101":{"n":"Atheling Plague","m":"srw","k":"Mob","lv":35,"sz":9,"hp":1695,"d":[14,82,26],"w":0.5,"r":55,"lx":37,"t":1},
 "87154":{"n":"Clerk Doval","m":"ikm","k":"Mob","lv":30,"sz":6,"hp":1161,"d":[10,66,29],"w":0.5,"r":70,"t":2,"f":901}

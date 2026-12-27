@@ -29,6 +29,10 @@ public sealed class SpawnedNpc
     /// <summary>Fighting, chasing or walking home. Patrol movement waits until this clears.</summary>
     internal bool Busy { get; set; }
     internal bool Swimming { get; set; }
+    /// <summary>Its place lies outside the map, where nobody could see or reach it, so it never comes up.</summary>
+    internal bool Lost { get; set; }
+    /// <summary>Where one of our own animals wanders whose made-up place has no ground.</summary>
+    internal (float X1, float X2, float Z1, float Z2)? Haunt { get; set; }
     /// <summary>How deep it lies in the water, and for which of its occupants that was worked out.</summary>
     internal float Draught { get; set; }
     internal NpcDef? DraughtOf { get; set; }
@@ -284,6 +288,7 @@ public sealed partial class ContentRuntime
                 float dz = p.OffsetZ - npc.OffsetZ;
                 if (MathF.Abs(dx) + MathF.Abs(dz) > 1e-4f) npc.Yaw = MathF.Atan2(dx, dz);
             }
+            Shelter(npc);
         }
     }
 
@@ -364,6 +369,11 @@ public sealed partial class ContentRuntime
 
             if (npc.Busy) continue;
             if (npc.Errand != null) { RunErrand(npc, dt); continue; }
+            if (npc.Haunt is { } haunt)
+            {
+                if ((npc.WaitTimer -= dt) <= 0f && !npc.Halted) Roam(npc, haunt, 2f, 8f, 1.3f * dt, dt);
+                continue;
+            }
             if (npc.Halted || !npc.IsRoamer) continue;
             RoamPathDef? path = npc.Route;
             if (path == null || path.Points.Count == 0) continue;

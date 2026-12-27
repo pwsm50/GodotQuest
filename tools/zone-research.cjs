@@ -89,4 +89,10 @@ module.exports = function open(tables) {
         load: (zone, floorAt) => later.has(zone) ? build(zone, floorAt) : JSON.parse(fs.readFileSync(path.join(ZONES, zone, 'takp.json'), 'utf8')),
     };
 };
-Object.assign(module.exports, { TABLES, inExpansion, LAST_EXPANSION });
+/**
+ * Whether a creature of a later zone is a raid boss. The database marks none, so a name of its own and far more hit points
+ * than the others of its time decide. The armies of Cabilis are strong too, but only guards.
+ */
+const BOSS_HP = [Infinity, 32000, 95000, 150000, 250000], NO_BOSS = /^(an?|the pli|pli|eom|zun) |^(trooper|crusader|warlord|scout|tracker) /i;
+const isBoss = (n, expansion) => n.hp >= BOSS_HP[expansion] && n.hp < 9e6 && isProper(clean(n.name)) && !NO_BOSS.test(clean(n.name)) && !UNSEEN.has(n.bodytype);
+Object.assign(module.exports, { TABLES, inExpansion, isBoss, LAST_EXPANSION });
