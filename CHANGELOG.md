@@ -1,5 +1,9 @@
 # EverQuest changelog
 
+## Unreleased — Doors the right way up
+
+The pictures on doors, gates, levers and lifts were upside down in every zone. They now stand upright, also in the zones that come from the second EverQuest installation.
+
 ## Unreleased — Geared groups and raids that fight for real
 
 `/summongroup` and `/summonraid` take a gear level (basic, medium or best), a character level and classes, as in `/summonraid best 50` or `/summongroup medium 30 warrior cleric bard`. `/bot` takes the same words. All 14 classes come with every ability of their class and use them on the mobs around: they pull, tank, taunt, heal, buff, put extra mobs to sleep, sing and send their pets. Mobs keep track of who they hate most, so they can turn from you to a test player and back. Kills of your group share experience. Buffs of six classes can now be cast on others. `/bot hold` stops the pulling. See [test players](docs/reference/test-players.md).
