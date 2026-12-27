@@ -212,9 +212,7 @@ internal static class FactionChecks
         Check(guard.Def.IsAttackable && guard.Def.AttacksOnSight && Fighting(guard), "a guard ignored someone it hates");
         Check(!merchant.Def.IsAttackable, "a merchant started a fight");
         // A whole city may have joined in. Wait out the walk back to the guild hall.
-        for (int i = 0; i < 60 && (!game.Character.IsAlive || player.IsDead); i++) Tick(.2f);
-        for (int i = 0; i < 60 && game.Character.IsHelpless; i++) Tick(.2f);
-        player.TeleportTo(new(0, 3000, 0));
+        Breathe();
         // A fight that has begun outlives the mended standing, so end it first.
         foreach (var mob in game.Combat.Mobs) mob.Aggroed = false;
         game.Factions.Add(law, -lost);

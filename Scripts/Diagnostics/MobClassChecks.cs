@@ -166,6 +166,25 @@ internal static class MobClassChecks
         player.ClearEffects();
         for (int i = 0; i < 40 && !player.IsFeared; i++) engine.MobCastNow(ghoul, MobClassDatabase.Spell("Dragon Roar")!);
         Check(player.IsFeared && player.IsHelpless, "Dragon Roar frightens the player");
+        foreach (string way in new[] { "a blow", "a damage spell" })
+        {
+            ActiveEffect Lasting(string id) => new() { Id = id, Name = id, DurationSeconds = 600, RemainingSeconds = 600 };
+            player.RestoreAll();
+            var harms = new[] { Lasting("fear"), Lasting("stun"), Lasting("mez"), Lasting("root"), Lasting("snare"), Lasting("poison"), Lasting("buff") };
+            harms[0].IsFear = harms[1].IsStun = harms[2].IsMez = harms[3].IsRoot = true;
+            harms[4].IsSnare = true;
+            harms[5].HpPerTick = -100000;
+            harms[6].MaxHpModifier = 50;
+            foreach (ActiveEffect harm in harms) player.AddEffect(harm);
+            bool held = player.IsFeared && player.IsStunned && player.IsMezzed && player.IsRooted;
+            if (way == "a blow") player.TakeDamage(1000000);
+            else engine.Tick(CombatEngine.EffectTickSeconds + 1f);
+            int left = player.ActiveEffects.Count(e => !e.IsWorn);
+            player.AddEffect(Lasting("late"));
+            player.RestoreAll();
+            engine.NotifyPlayerRevived();
+            Check(held && left == 0 && !player.HasEffect("late") && !player.IsHelpless && !player.IsRooted, $"death by {way} ends every effect, and none lands on the dead ({left} left)");
+        }
     }
 
     private static void Fighting()
