@@ -33,6 +33,8 @@ public partial class GameplaySession : Node
     private readonly Dictionary<string, int> _npcToCandidateId = new(StringComparer.OrdinalIgnoreCase);
 
     private const float AggroVerticalMeters = 2.5f;
+    /// <summary>Between EverQuest's coordinates and this zone's. Null when the zone has no regions map.</summary>
+    private EqZoneMapper? _mapper;
 
     private bool _initialized;
     private int _nextMobId = 1;
@@ -97,28 +99,23 @@ public partial class GameplaySession : Node
 
         // ----- Zone content and combat mobs.
         ZoneContentDef? zoneDef = ClassicZoneContentDatabase.GetZone(_world.ZoneCode);
-        zoneDef = ZonePopulation.Merge(_world.ZoneCode, _world.Meta.ZoneName, zoneDef);
-        bool populated = zoneDef?.Npcs.Any(n => n.Point != null) == true;
-        bool fallbackZone = zoneDef == null;
-        ZoneContentDef def = zoneDef ?? BuildFallbackZone();
+        ZoneContentDef def = ZonePopulation.Merge(_world.ZoneCode, _world.Meta.ZoneName, zoneDef);
+        bool populated = _world.ZoneCode != "gfaydark" && def.Npcs.Any(n => n.Point != null);
         float ox = _world.Meta.Focus.X;
         float oz = _world.Meta.Focus.Z;
         var focus = new Vector3(ox, _world.Meta.Focus.Y, oz);
-        string placementNote = "";
-        if (!fallbackZone)
+        string placementNote;
+        _mapper = EqZoneMapper.TryLoad(_world.AssetsRoot, _world.ZoneCode, _world.Meta.UnitScale);
+        if (_mapper != null)
         {
-            EqZoneMapper? mapper = EqZoneMapper.TryLoad(_world.AssetsRoot, _world.ZoneCode, _world.Meta.UnitScale);
-            if (mapper != null)
-            {
-                int placed = ZoneEqPlacement.Apply(def, mapper, focus, out int unresolved);
-                placementNote = $"eqPlaced={placed} fallbackOffsets={unresolved}";
-                GD.Print($"Camp Check: EQ placement for {_world.ZoneCode} via {Path.GetFileName(mapper.SourcePath)}: {placed} spawn/line/hall entries converted, {unresolved} kept at fallback offsets.");
-            }
-            else
-            {
-                placementNote = "eqRegions=missing";
-                GD.Print($"Camp Check: no regions map for {_world.ZoneCode}; spawns use approximate offsets.");
-            }
+            int placed = ZoneEqPlacement.Apply(def, _mapper, focus, out int unresolved);
+            placementNote = $"eqPlaced={placed} fallbackOffsets={unresolved}";
+            GD.Print($"Camp Check: EQ placement for {_world.ZoneCode} via {Path.GetFileName(_mapper.SourcePath)}: {placed} spawn/line/hall entries converted, {unresolved} kept at fallback offsets.");
+        }
+        else
+        {
+            placementNote = "eqRegions=missing";
+            GD.Print($"Camp Check: no regions map for {_world.ZoneCode}; spawns use approximate offsets.");
         }
         ZoneContentSummary = $"zone={def.ZoneCode} npcs={def.Npcs.Count} mobs={def.Npcs.FindAll(n => n.IsAttackable).Count} " +
                              $"quests={def.Quests.Count} roam={def.RoamPaths.Count} lines={def.ZoneLines.Count}" +
@@ -301,12 +298,6 @@ public partial class GameplaySession : Node
             return true;
         }
     }
-
-    /// <summary>A zone nobody has researched stays empty. Stand-in creatures would only be wrong.</summary>
-    private ZoneContentDef BuildFallbackZone() => new()
-    {
-        ZoneCode = _world.ZoneCode, ZoneName = _world.Meta.ZoneName, CoverageNote = "No researched population exists for this zone yet.",
-    };
 
     private void WireEvents()
     {

@@ -23,5 +23,20 @@
     <EmbeddedResource Include="Scripts\Game\Content\Loot.items.json" LogicalName="Loot.items.json" />
     <EmbeddedResource Include="Scripts\Game\Content\Loot.tables.json" LogicalName="Loot.tables.json" />
     <EmbeddedResource Include="Scripts\Game\Content\Merchants.json" LogicalName="Merchants.json" />
+    <EmbeddedResource Include="Scripts\Game\Quests\Data\*.json" LogicalName="Quests.%(Filename)%(Extension)" />
+    <!-- Runs the quest scripts, which are Lua. -->
+    <PackageReference Include="MoonSharp" Version="2.0.0" />
   </ItemGroup>
+  <!-- The quest scripts go into the game as one zip. docs/reference/quests.md -->
+  <ItemGroup>
+    <QuestScript Include="Quests\**\*.lua" />
+  </ItemGroup>
+  <Target Name="PackQuests" BeforeTargets="AssignTargetPaths" Inputs="@(QuestScript)" Outputs="$(BaseIntermediateOutputPath)Quests.zip">
+    <ZipDirectory SourceDirectory="Quests" DestinationFile="$(BaseIntermediateOutputPath)Quests.zip" Overwrite="true" />
+  </Target>
+  <Target Name="EmbedQuests" AfterTargets="PackQuests" BeforeTargets="AssignTargetPaths">
+    <ItemGroup>
+      <EmbeddedResource Include="$(BaseIntermediateOutputPath)Quests.zip" LogicalName="Quests.zip" />
+    </ItemGroup>
+  </Target>
 </Project>

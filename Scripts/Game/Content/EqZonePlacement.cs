@@ -86,6 +86,14 @@ public sealed class EqZoneMapper
         float sz = _m[2] * eqX + _m[6] * eqY + _m[10] * eqZ + _m[14];
         return new Vector3(sx * UnitScale, sy * UnitScale, sz * UnitScale);
     }
+
+    /// <summary>World meters back to EQ (x, y, z).</summary>
+    public Vector3 ToEq(Vector3 world)
+    {
+        var turn = new Basis(new Vector3(_m[0], _m[1], _m[2]), new Vector3(_m[4], _m[5], _m[6]), new Vector3(_m[8], _m[9], _m[10]));
+        Vector3 eq = turn.Inverse() * (world / UnitScale - new Vector3(_m[12], _m[13], _m[14]));
+        return new Vector3(eq.Y, eq.X, eq.Z);
+    }
 }
 
 /// <summary>Applies EQ coordinates from the classic zone tables to spawn offsets once the zone is loaded.</summary>

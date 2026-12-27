@@ -124,7 +124,7 @@ public partial class GameplaySession
             bool created = npc.Id.StartsWith("debug_", StringComparison.Ordinal);
             if (created && !npc.IsAlive) continue;
             // A caster calls its pet again after loading.
-            if (npc.Id.StartsWith(PetPrefix, StringComparison.Ordinal)) continue;
+            if (npc.Id.StartsWith(PetPrefix, StringComparison.Ordinal) || npc.Id.StartsWith(ContentRuntime.QuestPrefix, StringComparison.Ordinal)) continue;
             _combatMobs.TryGetValue(npc.Id,out var mob);
             save.Actors[npc.Id] = new WorldSave.Spawn
             {
@@ -168,7 +168,9 @@ public partial class GameplaySession
                 state.Y = npc.WorldY;
                 state.PathIndex = 0;
             }
-            if (Content.Population != null && state.Created == null)
+            // Greater Faydark keeps its own spawn list. The quest givers added to it start afresh.
+            if (_world.ZoneCode == "gfaydark" && npc.Def.Point != null) continue;
+            if (_world.ZoneCode != "gfaydark" && Content.Population != null && state.Created == null)
             {
                 // Saves from before the zone was researched describe other mobs in other places.
                 if (save.PopulationRevision < ZonePopulation.Revision) continue;

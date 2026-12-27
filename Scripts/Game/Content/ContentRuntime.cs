@@ -45,6 +45,11 @@ public sealed class SpawnedNpc
     internal System.Numerics.Vector2? Heading { get; set; }
     internal bool Fresh { get; set; }
     internal bool KillCredited { get; set; } = true;
+    /// <summary>Where a quest script sent it, before it goes on with its own walk.</summary>
+    internal Errand? Errand { get; set; }
+    /// <summary>Told by a quest script to stand still.</summary>
+    internal bool Halted { get; set; }
+    internal bool Runs { get; set; }
     public bool IsRoamer => !string.IsNullOrEmpty(Def.RoamPathId);
 }
 
@@ -330,13 +335,15 @@ public sealed partial class ContentRuntime
             if (npc.Def.Point != null) continue;
             if (!npc.IsAlive)
             {
-                if (!npc.Def.IsAttackable) continue;
+                if (!npc.Def.IsAttackable && npc.RespawnTimer <= 0f) continue;
                 npc.RespawnTimer -= dt;
                 if (npc.RespawnTimer <= 0f) Respawn(npc);
                 continue;
             }
 
-            if (npc.Busy || !npc.IsRoamer) continue;
+            if (npc.Busy) continue;
+            if (npc.Errand != null) { RunErrand(npc, dt); continue; }
+            if (npc.Halted || !npc.IsRoamer) continue;
             RoamPathDef? path = npc.Route;
             if (path == null || path.Points.Count == 0) continue;
 

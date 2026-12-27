@@ -31,6 +31,8 @@ internal sealed class CreatureType
     public bool Raid { get; init; }
     public bool Swims { get; init; }
     public bool Flies { get; init; }
+    /// <summary>A trigger or controller of the quest scripts. It has no body and cannot be met.</summary>
+    public bool Unseen { get; init; }
 }
 
 /// <summary>Weight is relative to the other entries that are open at that hour. Type 0 shows nothing.</summary>
@@ -85,6 +87,9 @@ internal sealed class SpawnEvent
     public bool HasPlaces { get; init; }
     public List<NpcDef> Points { get; } = new();
 }
+
+/// <summary>An item on the ground: how many lie there, the server X and Y range they lie in, and how long one takes to come back.</summary>
+internal sealed record GroundSpawn(int Item, int Count, float X1, float X2, float Y1, float Y2, float Z, float RespawnSeconds);
 
 internal enum WanderKind { Circular, NearestTen, Random, Patrol, OneWayRespawn, NearestFive, OneWayVanish, Center, RandomCenter, RandomPath }
 internal enum PauseKind { RandomHalf, Full, Random }
@@ -202,10 +207,14 @@ internal sealed class ZonePopulation
     /// <summary>A creature whose arrival refills every point under a clock rule: its type and the rule's number.</summary>
     public (int Type, int Condition) Repop { get; private set; }
     public List<RoamPathDef> Routes { get; } = new();
+    /// <summary>Unseen creatures that only run a quest script.</summary>
+    public List<NpcDef> Triggers { get; } = new();
+    /// <summary>Things that lie on the ground until someone picks them up.</summary>
+    public List<GroundSpawn> Ground { get; } = new();
 
-    internal static JsonDocument? Open(string name)
+    internal static JsonDocument? Open(string name, string from = "Populations")
     {
-        using var stream = typeof(ZonePopulation).Assembly.GetManifestResourceStream($"Populations.{name}.json");
+        using var stream = typeof(ZonePopulation).Assembly.GetManifestResourceStream($"{from}.{name}.json");
         return stream == null ? null : JsonDocument.Parse(stream);
     }
 
@@ -215,8 +224,25 @@ internal sealed class ZonePopulation
     {
         using var doc = Open(zone);
         if (doc == null || doc.RootElement.GetProperty("points").GetArrayLength() == 0) return null;
-        var root = doc.RootElement;
         var result = new ZonePopulation { ZoneCode = zone };
+        result.Read(doc.RootElement);
+        return result.AddQuests();
+    }
+
+    /// <summary>What the zone's quest scripts bring, for a zone whose own spawns are not researched or are kept elsewhere.</summary>
+    public static ZonePopulation LoadQuests(string zone) => new ZonePopulation { ZoneCode = zone }.AddQuests();
+
+    private ZonePopulation AddQuests()
+    {
+        using var doc = Open(ZoneCode, "Quests");
+        if (doc != null) Read(doc.RootElement);
+        return this;
+    }
+
+    private void Read(JsonElement root)
+    {
+        string zone = ZoneCode;
+        ZonePopulation result = this;
         static float F(JsonElement e, string name, float missing = 0) => e.TryGetProperty(name, out var v) ? v.GetSingle() : missing;
         static int I(JsonElement e, string name, int missing = 0) => e.TryGetProperty(name, out var v) ? v.GetInt32() : missing;
 
@@ -233,6 +259,7 @@ internal sealed class ZonePopulation
                 AttackDelay = hit[2].GetInt32() * .1f, Pace = F(t, "w") * MetersPerSpeed, AggroMeters = F(t, "r") * MetersPerUnit,
                 Texture = I(t, "t"), Head = I(t, "h"), Faction = I(t, "f"), Limit = I(t, "lim"), RespawnSeconds = F(t, "rt"),
                 Raid = t.TryGetProperty("raid", out _), Swims = t.TryGetProperty("swim", out _), Flies = t.TryGetProperty("fly", out _),
+                Unseen = t.TryGetProperty("unseen", out _),
             };
         }
 
@@ -243,7 +270,7 @@ internal sealed class ZonePopulation
             float[]? box = g.TryGetProperty("box", out var b) ? b.EnumerateArray().Select(v => v.GetSingle()).ToArray() : null;
             groups[p.Name] = new SpawnGroup
             {
-                Id = int.Parse(p.Name), Limit = I(g, "limit"), StartsAnywhere = g.TryGetProperty("anyStart", out _), DespawnSeconds = F(g, "despawn"),
+                Id = int.Parse(p.Name.TrimStart('q')), Limit = I(g, "limit"), StartsAnywhere = g.TryGetProperty("anyStart", out _), DespawnSeconds = F(g, "despawn"),
                 Box = box?[..4], PauseMin = box?[4] ?? 0, PauseMax = box?[5] ?? 0,
                 Entries = g.GetProperty("e").EnumerateArray().Select(e => new SpawnEntry(e[0].GetInt32(), e[1].GetSingle(),
                     e.GetArrayLength() > 2 ? e[2].GetInt32() % 24 : -1, e.GetArrayLength() > 3 ? e[3].GetInt32() % 24 : -1)).ToArray(),
@@ -287,12 +314,17 @@ internal sealed class ZonePopulation
             };
             // A look for the point until its first roll.
             int first = point.Group.Entries.Select(e => e.Type).FirstOrDefault(t => t != 0);
-            if (first != 0) result.Points.Add(def.As(result.Types[first], result.Types[first].Level));
+            if (first != 0) (result.Types[first].Unseen ? result.Triggers : result.Points).Add(def.As(result.Types[first], result.Types[first].Level));
         }
+        if (root.TryGetProperty("ground", out var ground))
+            foreach (var g in ground.EnumerateArray())
+            {
+                var box = g.GetProperty("box");
+                result.Ground.Add(new GroundSpawn(I(g, "i"), Math.Max(1, I(g, "n")), box[0].GetSingle(), box[1].GetSingle(), box[2].GetSingle(), box[3].GetSingle(), F(g, "z"), MathF.Max(1, F(g, "s"))));
+            }
         if (root.TryGetProperty("events", out var events))
             foreach (var e in events.EnumerateArray()) result.AddEvent(e);
         if (root.TryGetProperty("repop", out var repop)) result.Repop = (repop[0].GetInt32(), repop[1].GetInt32());
-        return result;
     }
 
     private void AddEvent(JsonElement e)
@@ -337,14 +369,25 @@ internal sealed class ZonePopulation
     /// Joins a zone's researched spawns with its quests and services. Made-up placeholders give way to the
     /// researched creatures, and quest givers and guild masters stand where their namesakes do.
     /// </summary>
-    public static ZoneContentDef? Merge(string zone, string zoneName, ZoneContentDef? authored)
+    public static ZoneContentDef Merge(string zone, string zoneName, ZoneContentDef? authored)
     {
-        if (zone == "gfaydark" || Load(zone) is not { } population) return authored;
+        if (zone == "gfaydark" || Load(zone) is not { } population)
+        {
+            var own = authored ?? new ZoneContentDef { ZoneCode = zone, ZoneName = zoneName, CoverageNote = "No researched population exists for this zone yet." };
+            if (own.Scripted == null)
+            {
+                own.Scripted = LoadQuests(zone);
+                own.RoamPaths.AddRange(own.Scripted.Routes);
+                own.Npcs.AddRange(own.Scripted.Points);
+            }
+            return own;
+        }
         var result = new ZoneContentDef
         {
             ZoneCode = zone, ZoneName = authored?.ZoneName ?? zoneName, LevelRange = authored?.LevelRange ?? "",
             CoverageNote = "Researched spawns. Weights and timers are a later-source reconstruction.",
         };
+        result.Scripted = population;
         result.RoamPaths.AddRange(population.Routes);
         result.Dialogs.AddRange(CreatureTalk.Lines.Where(line => population.Types.ContainsKey(line.Speaker)));
         if (authored != null)

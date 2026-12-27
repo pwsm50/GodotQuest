@@ -3,6 +3,7 @@
 // The optional second dump is only compared, never imported. See docs/reference/loot-tables.md and merchants.md.
 const fs=require('fs'),path=require('path');
 const {spellRow,isPetSpell}=require('./eq-spells.cjs');
+const readTables=require('./takp-dump.cjs');
 const {slug,stacks,effectsOf:effects,itemRow}=require('./item-rows.cjs');
 const repo=path.join(__dirname,'..'),zonesDir=path.join(repo,'docs/research/zone-populations/zones');
 const [,,source,compare]=process.argv;
@@ -19,34 +20,7 @@ const anyState=x=>[FLAGS,...EARLIER].some(flags=>active(x,flags));
 function split(s){return (s||'').split(',').filter(Boolean)}
 
 function readDump(file){
-  const want=new Set(['npc_types','loottable','loottable_entries','lootdrop','lootdrop_entries','items','global_loot','spells_new','merchantlist','pets']);
-  const t=fs.readFileSync(file,'latin1'),cols={},db={};
-  for(const m of t.matchAll(/^CREATE TABLE `(\w+)` \(([\s\S]*?)^\)/gm))
-    if(want.has(m[1])) { cols[m[1]]=[...m[2].matchAll(/^\s*`(\w+)`/gm)].map(x=>x[1]); db[m[1]]=[]; }
-  const re=/^INSERT INTO `(\w+)` VALUES/gm; let m;
-  while(m=re.exec(t)){
-    const names=cols[m[1]]; if(!names) continue;
-    let j=re.lastIndex;
-    for(;;){
-      while(' \r\n\t,'.includes(t[j])) j++;
-      if(t[j]!=='(') break;
-      j++; const row={}; let c=0;
-      for(;;){
-        while(' \r\n\t'.includes(t[j])) j++;
-        let v;
-        if(t[j]==="'"){
-          j++; let s='';
-          while(t[j]!=="'"||t[j+1]==="'"){ if(t[j]==='\\'){s+=t[j+1];j+=2} else if(t[j]==="'"){s+="'";j+=2} else s+=t[j++]; }
-          j++; v=Buffer.from(s,'latin1').toString('utf8');
-        } else { const k=j; while(t[j]!==','&&t[j]!==')') j++; const x=t.slice(k,j).trim(); v=x==='NULL'?null:isNaN(x)?x:+x; }
-        row[names[c++]]=v;
-        while(' \r\n\t'.includes(t[j])) j++;
-        if(t[j++]===')') break;
-      }
-      db[m[1]].push(row);
-    }
-    re.lastIndex=j;
-  }
+  const db=readTables(file,['npc_types','loottable','loottable_entries','lootdrop','lootdrop_entries','items','global_loot','spells_new','merchantlist','pets']);
   const group=(rows,key)=>{const o=new Map;for(const r of rows)(o.get(r[key])??o.set(r[key],[]).get(r[key])).push(r);return o};
   const index=(rows,key)=>new Map(rows.map(r=>[r[key],r]));
   return {npcs:index(db.npc_types,'id'),items:index(db.items,'id'),tables:index(db.loottable,'id'),drops:index(db.lootdrop,'id'),

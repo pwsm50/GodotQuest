@@ -355,6 +355,8 @@ public sealed class ZoneContentDef
     public List<RoamPathDef> RoamPaths { get; set; } = new();
     public List<ZoneLineDef> ZoneLines { get; set; } = new();
     public List<GuildHallDef> GuildHalls { get; set; } = new();
+    /// <summary>Creatures, routes and items that the zone's quest scripts use.</summary>
+    internal ZonePopulation? Scripted { get; set; }
 
     public NpcDef? FindNpc(string id)
     {

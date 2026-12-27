@@ -1,0 +1,16 @@
+{"zone":"warrens","source":"TAKP alkabor_2026-11-18","id":101,"name":"The Warrens",
+"types":{
+"101006":{"n":"a kobold master blacksmith","m":"kob","k":"Mob","lv":12,"sz":7,"hp":264,"d":[1,26,30],"w":0.5,"r":55,"f":903}
+},
+"groups":{
+
+},
+"grids":{
+
+},
+"ground":[
+
+],
+"points":[
+
+]}

@@ -1,0 +1,102 @@
+using System.Numerics;
+
+namespace CampCheck.Game.Content;
+
+/// <summary>A walk ordered by a quest script. Places are offsets from the zone focus, with the floor height.</summary>
+internal sealed record Errand(float X, float Y, float Z, float? Yaw, bool Stays, Vector3? Back);
+
+// What quest scripts do to creatures: bring them, take them away, and send them somewhere.
+public sealed partial class ContentRuntime
+{
+    /// <summary>Creatures a quest script brought. They are not saved and never come back by themselves.</summary>
+    internal const string QuestPrefix = "quest_";
+    private const float PlainPace = CharacterPace * .4f, CharacterPace = Characters.CharacterState.BaseRunSpeedMetersPerSecond;
+
+    /// <summary>A creature came up on its point.</summary>
+    internal event Action<SpawnedNpc>? Appeared;
+    /// <summary>A creature reached a stop of its route, counted from 0, or the end of an errand (-1 on a route, -2 without one).</summary>
+    internal event Action<SpawnedNpc, int>? Arrived;
+
+    private int _created;
+
+    internal SpawnedNpc AddScripted(ZonePopulation zone, CreatureType type, Vector3 at, float yaw, RoamPathDef? route)
+    {
+        int number = ++_created;
+        // No entries and no event, so its point never fills again.
+        var group = new SpawnGroup { Id = -100000 - number };
+        var def = new NpcDef
+        {
+            Id = QuestPrefix + number, HasEqCoords = true, OffsetX = at.X - OriginX, OffsetZ = at.Z - OriginZ, GroundHintY = at.Y, SpawnYaw = yaw, RoamPathId = route?.Id,
+            Point = new SpawnPoint { Id = -100000 - number, Zone = zone, Group = group, RespawnSeconds = 1e6f, InWater = type.Swims },
+        }.As(type, _rolls.Next(type.Level, Math.Max(type.Level, type.MaxLevel) + 1));
+        var npc = new SpawnedNpc { Def = def, OriginX = OriginX, OriginZ = OriginZ };
+        _population ??= zone;
+        Weigh(npc);
+        Stand(npc);
+        npc.Route = route;
+        if (type.Unseen) return npc;
+        _populated.Add(npc);
+        _byId.Add(def.Id, npc);
+        _npcs.Add(npc);
+        return npc;
+    }
+
+    /// <summary>Brings a creature that already has a point, with none of the point's usual rolls.</summary>
+    internal void Refill(SpawnedNpc npc)
+    {
+        if (npc.IsAlive) return;
+        if (npc.Def.Point == null) Respawn(npc);
+        else Roll(npc);
+    }
+
+    internal void SetCondition(int id, int value)
+    {
+        if (_population == null || !_population.Conditions.TryGetValue(id, out var c)) return;
+        int before = _conditionValues.GetValueOrDefault(id);
+        _conditionValues[id] = value;
+        Condition(c, before, value);
+    }
+
+    /// <summary>A creature a script made is gone for good. Not safe while something walks the spawn lists.</summary>
+    internal void RemoveScripted(SpawnedNpc npc)
+    {
+        _populated.Remove(npc);
+        RemoveCreated(npc);
+    }
+
+    internal void Send(SpawnedNpc npc, Vector3 to, float? yaw, bool stays)
+    {
+        Vector3? back = stays || npc.Route != null ? null : npc.Errand is { } old ? old.Back : npc.WorldPosition;
+        npc.WaitTimer = 0f;
+        npc.Halted = false;
+        npc.Errand = new Errand(to.X - OriginX, to.Y, to.Z - OriginZ, yaw, stays, back);
+    }
+
+    internal void Place(SpawnedNpc npc, Vector3 at, float? yaw)
+    {
+        npc.OffsetX = at.X - OriginX;
+        npc.OffsetZ = at.Z - OriginZ;
+        Settle(npc, at.Y);
+        if (yaw is { } turn) npc.Yaw = turn;
+        npc.Errand = null;
+    }
+
+    internal void SetHome(SpawnedNpc npc, Vector3 at, float yaw)
+        => (npc.HomeX, npc.HomeY, npc.HomeZ, npc.HomeYaw) = (at.X - OriginX, at.Y, at.Z - OriginZ, yaw);
+
+    private static float PaceOf(SpawnedNpc npc)
+        => npc.Runs ? CharacterPace : npc.Def.Creature?.Pace ?? PlainPace;
+
+    private void RunErrand(SpawnedNpc npc, float dt)
+    {
+        var errand = npc.Errand!;
+        float pace = PaceOf(npc);
+        // Those who never walk by themselves still go where a script sends them.
+        if (!StepTowards(npc, errand.X, errand.Z, errand.Y, (pace > .01f ? pace : PlainPace) * dt)) return;
+        npc.Errand = null;
+        if (errand.Yaw is { } yaw) npc.Yaw = yaw;
+        if (errand.Stays) (npc.HomeX, npc.HomeY, npc.HomeZ, npc.HomeYaw) = (npc.OffsetX, npc.WorldY, npc.OffsetZ, npc.Yaw);
+        else if (errand.Back is { } back) npc.Errand = new Errand(back.X - OriginX, back.Y, back.Z - OriginZ, npc.HomeYaw, true, null);
+        Arrived?.Invoke(npc, npc.Route != null ? -1 : -2);
+    }
+}

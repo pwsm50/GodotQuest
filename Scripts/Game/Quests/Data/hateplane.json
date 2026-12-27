@@ -1,0 +1,25 @@
+{"zone":"hateplane","source":"TAKP alkabor_2026-11-18","id":76,"name":"Plane of Hate",
+"types":{
+"76021":{"n":"a Knight of Innoruuk","m":"dam","k":"Mob","lv":51,"sz":8,"hp":22000,"d":[80,217,19],"w":0.6,"r":40,"lx":55,"t":19,"f":99},
+"76026":{"n":"an Evangelist of Hate","m":"ngm","k":"Mob","lv":56,"sz":9,"hp":15000,"d":[40,137,20],"w":0.5,"r":40,"f":641},
+"76087":{"n":"a Champion of Innoruuk","m":"daf","k":"Mob","lv":54,"sz":8,"hp":22000,"d":[83,225,16],"w":0.6,"r":40,"lx":56,"t":22,"f":99},
+"76215":{"n":"a Disciple of Innoruuk","m":"dam","k":"Mob","lv":54,"sz":8,"hp":20500,"d":[69,198,15],"w":0.6,"r":40,"lx":56,"t":16,"f":99},
+"76346":{"n":"a Sage of Innoruuk","m":"daf","k":"Mob","lv":53,"sz":8,"hp":18000,"d":[72,197,20],"w":0.6,"r":40,"lx":56,"t":16,"f":99},
+"76382":{"n":"Hand of the Maestro","m":"rea","k":"Mob","lv":17,"sz":1,"hp":8000,"d":[2,36,30],"w":1.2,"r":1,"f":99},
+"76383":{"n":"an Agent of Innoruuk","m":"daf","k":"Mob","lv":53,"sz":8,"hp":18000,"d":[82,223,15],"w":0.6,"r":40,"lx":55,"t":20,"f":99},
+"76386":{"n":"an evil little imp","m":"imp","k":"Mob","lv":48,"sz":2,"hp":2200,"d":[29,101,20],"w":0.5,"r":50,"lx":52,"f":99},
+"76387":{"n":"thought destroyer","m":"zof","k":"Mob","lv":55,"sz":10,"hp":20000,"d":[66,180,18],"w":0.6,"r":100,"f":99},
+"76388":{"n":"A Very Unpleasant Hand","m":"rea","k":"Mob","lv":55,"sz":8,"hp":32000,"d":[94,255,18],"w":0.5,"r":45,"f":99}
+},
+"groups":{
+
+},
+"grids":{
+
+},
+"ground":[
+{"i":28016,"n":1,"box":[325,325,-58,-58],"z":52,"s":300}
+],
+"points":[
+
+]}

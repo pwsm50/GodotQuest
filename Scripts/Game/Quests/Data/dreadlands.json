@@ -1,0 +1,16 @@
+{"zone":"dreadlands","source":"TAKP alkabor_2026-11-18","id":86,"name":"The Dreadlands",
+"types":{
+"86004":{"n":"Brother Balatin","m":"ske","k":"Mob","lv":61,"sz":6,"hp":32000,"d":[46,160,18],"w":0.5,"r":70,"f":449}
+},
+"groups":{
+
+},
+"grids":{
+
+},
+"ground":[
+{"i":22917,"n":1,"box":[4598,4598,2431,2431],"z":1043,"s":360}
+],
+"points":[
+
+]}

@@ -1,0 +1,453 @@
+using CampCheck.Game.Content;
+using CampCheck.Game.Items;
+using MoonSharp.Interpreter;
+
+namespace CampCheck.Game.Quests;
+
+// What scripts can ask of creatures, the player, spawn points, doors and things on the ground. The names are the emulator's.
+
+/// <summary>What creatures and the player have in common.</summary>
+internal abstract class BodyThing(QuestEngine engine) : LuaThing(engine)
+{
+    protected abstract EqPlace Place { get; }
+
+    /// <summary>EverQuest's heading towards a place, 0 to 256.</summary>
+    internal static float HeadingTo(EqPlace from, float x, float y)
+    {
+        float turn = MathF.Atan2(x - from.X, y - from.Y) * 256f / MathF.Tau;
+        return turn < 0 ? turn + 256f : turn;
+    }
+
+    protected DynValue? Common(string command, LuaArgs a)
+    {
+        switch (command)
+        {
+            case "CastToMob" or "CastToNPC" or "CastToClient" or "CastToCorpse": return Engine.Wrap(this);
+            case "GetX": return Of(Place.X);
+            case "GetY": return Of(Place.Y);
+            case "GetZ": return Of(Place.Z);
+            case "GetHeading": return Of(Place.Heading);
+            case "CalculateHeadingToTarget": return Of(HeadingTo(Place, a.Float(0), a.Float(1)));
+            case "CalculateDistance":
+            {
+                var at = (a.Thing(0) as BodyThing)?.Place ?? new EqPlace(a.Float(0), a.Float(1), a.Float(2), 0);
+                float x = at.X - Place.X, y = at.Y - Place.Y, z = at.Z - Place.Z;
+                return Of(MathF.Sqrt(x * x + y * y + z * z));
+            }
+            case "CheckLoS" or "CheckLoSToLoc": return Of(true);
+            case "CombatRange": return Of(a.Thing(0) is BodyThing b && MathF.Abs(b.Place.X - Place.X) + MathF.Abs(b.Place.Y - Place.Y) < 20);
+            case "Charmed" or "IsMezzed" or "IsStunned" or "IsPet" or "IsCorpse" or "IsPlayerCorpse" or "IsRaidTarget" or "IsInvisible": return Of(false);
+            // Sizes, looks, sounds and effects that show nothing here yet.
+            case "SetPVP" or "SendSound" or "BuffFadeAll" or "BuffFadeByEffect" or "BuffFadeBySpellID" or "SendIllusionPacket" or "SendAppearancePacket" or "Stun" or "SetInvisible" or "SendWearChange": return Done;
+            case "FindBuff" or "HasPet": return Of(false);
+            case "GetPet" or "GetOwner" or "GetUltimateOwner": return Engine.Nobody;
+        }
+        return null;
+    }
+}
+
+internal sealed class NpcThing(QuestEngine engine, Life life) : BodyThing(engine)
+{
+    internal Life Life => life;
+    private SpawnedNpc Npc => life.Npc;
+    protected override string Kind => "NPC";
+    protected override EqPlace Place => World.PlaceOf(Npc);
+    // Scripts still ask a creature they have just sent away where it stood.
+    public override bool Exists => !life.Gone;
+
+    protected internal override DynValue? Do(string command, LuaArgs a)
+    {
+        bool acts = !Engine.Rehearses && !life.Gone;
+        switch (command)
+        {
+            case "Say": World.Speak(Npc, a.Text(0), Speech.Say); return Done;
+            case "Shout": World.Speak(Npc, a.Text(0), Speech.Shout); return Done;
+            case "Emote": World.Speak(Npc, a.Text(0), Speech.Emote); return Done;
+            case "Message": return Done;
+            case "CanTalk": return Of(true);
+
+            case "GetID": return Of(life.Id);
+            case "GetNPCTypeID" or "GetNPCType": return Of(life.Type);
+            case "GetCleanName": return Of(Npc.Name);
+            case "GetName": return Of(Npc.Name.Replace(' ', '_'));
+            case "IsNPC" or "IsMob": return Of(true);
+            case "IsClient" or "GetGM": return Of(false);
+            case "Connected": return Of(false);
+            case "GetLevel": return Of(Npc.Def.Level);
+            case "GetRace" or "GetClass" or "GetDeity" or "GetGender" or "GetAppearance" or "GetBodyType": return Of(0);
+            case "GetNPCFactionID": return Of(Npc.Def.Creature?.Faction ?? 0);
+            case "GetPrimaryFaction": return Of(FactionTable.Primary(Npc.Def.Creature?.Faction ?? 0));
+            case "GetGroup" or "GetRaid": return Engine.Nobody;
+
+            case "GetHP": return Of(World.Hp(Npc));
+            case "GetMaxHP": return Of(World.MaxHp(Npc));
+            case "GetHPRatio": return Of(World.MaxHp(Npc) > 0 ? 100.0 * World.Hp(Npc) / World.MaxHp(Npc) : 100);
+            case "GetManaRatio": return Of(100);
+            case "SetHP": if (acts) World.SetHp(Npc, a.Int(0)); return Done;
+            case "Heal": if (acts) World.SetHp(Npc, World.MaxHp(Npc)); return Done;
+            case "HealDamage": if (acts) World.SetHp(Npc, World.Hp(Npc) + a.Int(0)); return Done;
+            case "Damage": if (acts) World.SetHp(Npc, Math.Max(1, World.Hp(Npc) - a.Int(1))); return Done;
+            case "Kill": if (acts) Engine.Remove(Npc, true); return Done;
+
+            case "Depop": Engine.Remove(Npc, a.Flag(0)); return Done;
+            case "Signal": if (acts) { var what = a[0]; Engine.Later(() => Engine.Signal(Npc, what)); } return Done;
+
+            case "IsEngaged": return Of(World.Fighting(Npc));
+            case "AddToHateList" or "SetHate":
+                if (acts && a.IsPlayer(0)) World.Attack(Npc);
+                else if (acts && a.Creature(0) is { } foe) World.AttackCreature(Npc, foe.Npc);
+                return Done;
+            case "RemoveFromHateList" or "WipeHateList": if (acts) World.Calm(Npc); return Done;
+            case "GetHateList" or "GetHateListClients": return Engine.ListOf(World.Fighting(Npc) ? [Engine.Wrap(new HateThing(Engine, Engine.Player))] : []);
+            case "GetHateTop" or "GetHateRandom" or "GetHateRandomClient" or "GetTarget" or "GetHateMost" or "GetHateClosest": return World.Fighting(Npc) ? Engine.Player : Engine.Nobody;
+            case "GetHateAmount": return Of(World.Fighting(Npc) && a.IsPlayer(0) ? 1 : 0);
+            case "SetTarget" or "SetAssistRange" or "SetAggroRange" or "SetNPCAggro" or "SetCastRateDetrimental" or "AddAISpell" or "SetEndurance": return Done;
+            case "SetBodyType": if (acts) SetSafe(a.Int(0) is 11 or 60 or 65 or 66 or 67); return Done;
+            case "SetSpecialAbility":
+                // 24 attacks no one, 25 cannot be fought, 35 takes no harm from players.
+                if (acts && a.Int(0) is 25 or 35) SetSafe(a.Int(1) != 0);
+                return Done;
+            case "GetSpecialAbility": return Of(a.Int(0) is 25 or 35 && life.Safe ? 1 : 0);
+            case "ModifyNPCStat": if (acts) World.SetStat(Npc, a.Text(0), a.Text(1)); return Done;
+            case "SetBaseHP": if (acts) World.SetStat(Npc, "max_hp", a.Text(0)); return Done;
+            case "SetMinDamage": if (acts) World.SetStat(Npc, "min_hit", a.Text(0)); return Done;
+            case "SetMaxDamage": if (acts) World.SetStat(Npc, "max_hit", a.Text(0)); return Done;
+            case "SetMR" or "SetFR" or "SetCR" or "SetDR" or "SetPR": if (acts) World.SetStat(Npc, command[3..], a.Text(0)); return Done;
+            case "GetAC": return Of(8 + Npc.Def.Level * 8);
+            case "SetNPCFactionID": return Done;
+
+            case "CastSpell" or "SpellFinished":
+            {
+                if (!acts) return Of(true);
+                bool byId = command == "CastSpell";
+                if (byId ? a.Int(1) == ClientThing.PlayerId : a.IsPlayer(1)) World.Cast(Npc, a.Int(0), null);
+                else World.Cast(Npc, a.Int(0), (byId ? Engine.LifeById(a.Int(1)) : a.Creature(1))?.Npc ?? Npc);
+                return Of(true);
+            }
+
+            case "MoveTo": if (acts) World.MoveTo(Npc, new EqPlace(a.Float(0), a.Float(1), a.Float(2), a.Float(3)), !a.Missing(3) && a.Float(3) >= 0, a.Flag(4)); return Done;
+            case "GMMove": if (acts) World.Put(Npc, new EqPlace(a.Float(0), a.Float(1), a.Float(2), a.Missing(3) ? Place.Heading : a.Float(3))); return Done;
+            case "SetHeading": if (acts) World.Put(Npc, Place with { Heading = a.Float(0) }); return Done;
+            case "SaveGuardSpot" or "SetGuardSpot":
+                if (acts) World.SetHome(Npc, a.Count >= 3 ? new EqPlace(a.Float(0), a.Float(1), a.Float(2), a.Float(3)) : Place);
+                return Done;
+            case "FaceTarget": if (acts) World.Face(Npc, a.Creature(0) is { } other ? World.PlaceOf(other.Npc) : World.PlayerPlace); return Done;
+            case "SetRunning": if (acts) Npc.Runs = a.Flag(0, true); return Done;
+            case "SetRunspeed" or "SetWalkspeed" or "SetWanderType" or "SetPauseType" or "SetCurrentWP": return Done;
+            case "IsMoving": return Of(Npc.Errand != null || Npc.Route != null && !Npc.Halted && Npc.WaitTimer <= 0);
+            case "AssignWaypoints": if (acts) World.Walk(Npc, a.Int(0)); return Done;
+            case "StopWandering": if (acts) World.Walk(Npc, 0); return Done;
+            case "PauseWandering": if (acts) { Npc.Halted = a.Number(0) < 1; Npc.WaitTimer = a.Float(0); } return Done;
+            case "ResumeWandering": if (acts) { Npc.Halted = false; Npc.WaitTimer = 0; } return Done;
+            case "RemoveWaypoints": if (acts) World.Walk(Npc, 0); return Done;
+            case "CalculateNewWaypoint" or "SetWaypointPause" or "AI_SetRoambox": return Done;
+            // A script that builds a route stop by stop gets a walk to the last of them.
+            case "AddWaypoint": if (acts) World.MoveTo(Npc, new EqPlace(a.Float(0), a.Float(1), a.Float(2), a.Float(3)), a.Float(3) >= 0, true); return Done;
+            case "UpdateWaypoint": if (acts && Npc.Route is { } route) { Npc.PathIndex = Math.Clamp(a.Int(0), 0, Math.Max(0, route.Points.Count - 1)); Npc.WaitTimer = 0; } return Done;
+            case "GetWaypointID": return Of(Npc.PathIndex);
+            case "GetWaypointMax" or "GetMaxWp": return Of(Math.Max(0, (Npc.Route?.Points.Count ?? 0) - 1));
+            case "GetWaypointPause": return Of(Npc.WaitTimer);
+            case "GetGrid": return Of(QuestEngine.Grid(Npc));
+            case "GetSpawnPointID": return Of(Npc.Def.SourcePoint ?? 0);
+            case "GetSp2": return Of(Npc.Def.SourcePoint ?? 0);
+            case "GetSpawnPointX" or "GetGuardPointX": return Of(World.HomeOf(Npc).X);
+            case "GetSpawnPointY" or "GetGuardPointY": return Of(World.HomeOf(Npc).Y);
+            case "GetSpawnPointZ" or "GetGuardPointZ": return Of(World.HomeOf(Npc).Z);
+            case "GetSpawnPointH": return Of(World.HomeOf(Npc).Heading);
+
+            case "DoAnim": if (acts) World.Play(Npc, a.Int(0)); return Done;
+            case "SetAppearance": return Done;
+            case "ChangeSize": if (acts) World.Resize(Npc, a.Float(0)); return Done;
+            case "SetRace": if (acts) World.TurnInto(Npc, a.Int(0), -1, -1); return Done;
+            case "SetGender": if (acts) World.TurnInto(Npc, -1, a.Int(0), -1); return Done;
+            case "SetTexture": if (acts) World.TurnInto(Npc, -1, -1, a.Int(0)); return Done;
+
+            // ---- what it carries
+            case "AddItem": if (acts) World.AddLoot(Npc, a.Int(0)); return Done;
+            case "RemoveItem" or "ClearItemList" or "SetNoQuestPause" or "NukeItem" or "MerchantOpenShop" or "MerchantCloseShop": return Done;
+            case "CountLoot" or "GetItemIDAt": return Of(0);
+            case "AddQuestLoot": life.Kept.Add(a.Int(0)); return Done;
+            case "GetQuestLoot": return Of(life.Kept.Contains(a.Int(0)));
+            case "QuestLootCount": return Of(a.Int(0) == 0 ? 0 : life.Kept.Count(i => i == a.Int(0)));
+            case "HasRequiredQuestLoot":
+                return Of(Enumerable.Range(0, a.Count).Select(i => a.Int(i)).Where(i => i > 0).GroupBy(i => i).All(g => life.Kept.Count(k => k == g.Key) >= g.Count()));
+            case "DeleteQuestLoot": for (int i = 0; i < a.Count; i++) life.Kept.Remove(a.Int(i)); return Done;
+            case "GetPetLoot": return Of(false);
+            case "AddPetLoot": return Done;
+
+            case "GetBoatID": return Of(0);
+            case "SetTimer": return Done;
+            case "SetEntityVariable": life.Notes[a.Text(0)] = a.Text(1); return Done;
+            case "GetEntityVariable": return Of(life.Notes.GetValueOrDefault(a.Text(0), ""));
+            case "EntityVariableExists": return Of(life.Notes.ContainsKey(a.Text(0)));
+        }
+        return Common(command, a);
+    }
+
+    private void SetSafe(bool safe)
+    {
+        life.Safe = safe;
+        World.SetSafe(Npc, safe);
+    }
+}
+
+internal sealed class ClientThing(QuestEngine engine) : BodyThing(engine)
+{
+    internal const int PlayerId = 1;
+    protected override string Kind => "Client";
+    protected override EqPlace Place => World.PlayerPlace;
+
+    /// <summary>Faction points to EverQuest's nine attitudes, from 1 for an ally to 9 for scowling.</summary>
+    internal static int Attitude(int points) => points switch
+    {
+        >= 1100 => 1, >= 750 => 2, >= 500 => 3, >= 100 => 4, >= 0 => 5, >= -100 => 6, >= -500 => 7, >= -750 => 8, _ => 9,
+    };
+
+    protected internal override DynValue? Do(string command, LuaArgs a)
+    {
+        bool acts = !Engine.Rehearses;
+        switch (command)
+        {
+            case "GetID" or "CharacterID" or "AccountID": return Of(PlayerId);
+            case "GetName" or "GetCleanName": return Of(World.PlayerName);
+            case "IsClient" or "Connected": return Of(true);
+            case "IsNPC" or "IsLD": return Of(false);
+            case "GetLevel": return Of(World.Level);
+            case "GetRace" or "GetBaseRace": return Of(World.Race);
+            case "GetClass": return Of(World.Class);
+            case "GetDeity": return Of(World.Deity);
+            case "GetGender" or "GetBaseGender": return Of(World.Gender);
+            case "IsWarriorClass": return Of(World.Class is 1 or 3 or 4 or 5 or 7 or 8 or 9);
+            case "GetGM": return Of(World.InDebugMode);
+            case "Admin": return Of(World.InDebugMode ? 255 : 0);
+            case "GetGuildName": return Of("");
+            case "GetHP": return Of(World.PlayerHp);
+            case "GetMaxHP": return Of(World.PlayerMaxHp);
+            case "GetHPRatio": return Of(100.0 * World.PlayerHp / Math.Max(1, World.PlayerMaxHp));
+            case "GetSkill" or "GetRawSkill": return Of(World.SkillOf(a.Int(0)));
+            // Nobody here has to learn a language.
+            case "GetLanguageSkill": return Of(100);
+            case "SetSkill": return Done;
+            case "GetFeigned" or "IsSitting" or "GetAppearance": return command == "GetAppearance" ? Of(0) : Of(false);
+            case "IsEngaged": return Of(false);
+            case "GetGroup": return World.Companions > 0 ? Engine.Wrap(new PartyThing(Engine)) : Engine.Nobody;
+            case "GetRaid": return Engine.Nobody;
+            case "GetTarget": return Engine.Nobody;
+
+            case "Message": World.Tell(a.Text(1)); return Done;
+            case "Say": World.Tell($"{World.PlayerName} says, '{a.Text(0)}'"); return Done;
+            case "Emote" or "Shout": return Done;
+
+            case "GetFactionValue": return Of(a.Creature(0) is { } of ? World.StandingWith(of.Npc) : 0);
+            case "GetFactionLevel": return Of(a.Creature(5) is { } by ? Attitude(World.StandingWith(by.Npc)) : 5);
+            case "SetFactionLevel2": World.ChangeStanding(a.Int(1), a.Int(2)); return Done;
+
+            case "QuestReward": return Reward(a);
+            case "SummonItem" or "SummonCursorItem":
+            {
+                // The last word marks a thing the script did not want.
+                if (a.Flag(3)) World.Give(a.Int(0), 1);
+                else Gift([a.Int(0)], Count(a.Int(0), a.Int(1)), 0, 0);
+                return Done;
+            }
+            case "AddMoneyToPP":
+                World.AddCopper(a.Int(0) + a.Int(1) * 10 + a.Int(2) * 100 + a.Int(3) * 1000);
+                return Done;
+            case "TakeMoneyFromPP": return Of(false);
+            case "AddEXP": Gift([], 1, 0, a.Int(0)); return Done;
+            case "AddEXPPercent": Engine.Gave(); World.AddExperiencePercent(a.Int(0), a.Int(1, 1)); return Done;
+
+            case "HasItem": return Of(World.Has(a.Int(0)));
+            case "GetItemIDAt": return Of(0);
+            case "FindOnCursor": return Of(false);
+            case "NukeItem": return Of(acts && World.Take(a.Int(0)) ? 1 : 0);
+            case "RemoveItem": if (acts) World.Take(a.Int(0)); return Done;
+
+            case "SetZoneFlag": World.Memory.Zones.Add(a.Int(0)); return Done;
+            case "ClearZoneFlag": World.Memory.Zones.Remove(a.Int(0)); return Done;
+            case "HasZoneFlag": return Of(World.Memory.Zones.Contains(a.Int(0)));
+            case "KeyRingAdd": World.Memory.Keys.Add(a.Int(0)); return Done;
+            case "KeyRingCheck": return Of(World.Memory.Keys.Contains(a.Int(0)));
+
+            // Player headings run to 512.
+            case "MovePC": if (acts) World.Move(a.Int(0), new EqPlace(a.Float(1), a.Float(2), a.Float(3), a.Float(4) / 2)); return Done;
+            case "GMMove": if (acts) World.Move(World.ZoneId, new EqPlace(a.Float(0), a.Float(1), a.Float(2), a.Float(3))); return Done;
+            case "SetBindPoint": if (acts) World.BindHere(a.Int(0), new EqPlace(a.Float(2), a.Float(3), a.Float(4), 0)); return Done;
+            case "GetBindZoneID": return Of(0);
+
+            case "CastSpell" or "SpellFinished": if (acts) World.CastOnPlayer(a.Int(0)); return Of(true);
+            case "Damage": if (acts) World.HurtPlayer(a.Int(1)); return Done;
+            case "SetHP": if (acts) World.SetPlayerHp(a.Int(0)); return Done;
+            case "Heal": if (acts) World.SetPlayerHp(World.PlayerMaxHp); return Done;
+            case "Kill": if (acts) World.HurtPlayer(World.PlayerHp); return Done;
+            case "SetBoatID" or "SetBoatName" or "SendMarqueeMessage" or "DoAnim" or "SetAppearance" or "RefundAA" or "ResetAA" or "MoveToGraveyard": return Done;
+            case "GetBoatID": return Of(0);
+            case "GetBoatName": return Of("");
+            case "GetCorpseCount" or "GetCorpseID" or "GetCorpseItemAt": return Of(0);
+        }
+        return Common(command, a);
+    }
+
+    private static int Count(int item, int charges)
+        => charges > 1 && DroppedItems.FindId(item) is { } id && ItemDatabase.Get(id) is { StackLimit: > 1 } ? charges : 1;
+
+    private void Gift(List<int> items, int count, int copper, int xp)
+    {
+        Engine.Gave();
+        items = items.Where(i => i > 0).ToList();
+        foreach (int item in items) World.Give(item, count);
+        if (copper > 0) World.AddCopper(copper);
+        if (xp > 0) World.AddExperience(xp);
+        World.Rewarded(new QuestGift(items, copper, xp));
+    }
+
+    private DynValue Reward(LuaArgs a)
+    {
+        if (a.Table(1) is not { } r)
+        {
+            Gift([a.Int(5)], 1, a.Int(1) + a.Int(2) * 10 + a.Int(3) * 100 + a.Int(4) * 1000, a.Int(6));
+            // With the last word given, the creature's own faction likes the player better.
+            if (a.Flag(7) && a.Creature(0)?.Npc.Def.Creature is { } c && FactionTable.Primary(c.Faction) is > 0 and var own) World.ChangeStanding(own, 1);
+            return Done;
+        }
+        int N(string key) => (int)(r.Get(key).CastToNumber() ?? 0);
+        var items = new List<int>();
+        if (r.Get("items").Type == DataType.Table) items.AddRange(r.Get("items").Table.Values.Select(v => (int)(v.CastToNumber() ?? 0)));
+        else if (N("itemid") > 0) items.Add(N("itemid"));
+        Gift(items, 1, N("copper") + N("silver") * 10 + N("gold") * 100 + N("platinum") * 1000, N("exp"));
+        if (N("factionid") > 0) World.ChangeStanding(N("factionid"), N("factionmod"));
+        return Done;
+    }
+}
+
+/// <summary>The player's group. Only the player counts for scripts, whoever else is along.</summary>
+internal sealed class PartyThing(QuestEngine engine) : LuaThing(engine)
+{
+    protected override string Kind => "Group";
+    protected internal override DynValue? Do(string command, LuaArgs a) => command switch
+    {
+        "GetMember" => a.Int(0) == 0 ? Engine.Player : Engine.Nobody,
+        "GroupCount" or "RaidCount" => Of(1 + World.Companions),
+        "GetID" => Of(1),
+        "GetLeader" => Engine.Player,
+        "Message" => Tell(a.Text(a.Count - 1)),
+        "DepopNPC" => Done,
+        _ => null,
+    };
+
+    private DynValue Tell(string text)
+    {
+        World.Tell(text);
+        return Done;
+    }
+}
+
+internal sealed class EveryoneThing(QuestEngine engine) : LuaThing(engine)
+{
+    protected override string Kind => "EntityList";
+
+    protected internal override DynValue? Do(string command, LuaArgs a)
+    {
+        bool acts = !Engine.Rehearses;
+        switch (command)
+        {
+            case "IsMobSpawnedByNpcTypeID": return Of(Engine.OfType(a.Int(0)).Any());
+            case "GetMobByNpcTypeID" or "GetNPCByNPCTypeID": return Engine.Wrap(Engine.OfType(a.Int(0)).FirstOrDefault());
+            case "IsMobSpawnedByEntityID": return Of(a.Int(0) == ClientThing.PlayerId || Engine.LifeById(a.Int(0)) is { Npc.IsAlive: true });
+            case "GetMob" or "GetMobID" or "GetNPCByID" or "GetClientByID" or "GetClientByCharID" or "GetID":
+                return a[0].Type == DataType.String && !double.TryParse(a.Text(0), out _) ? ByName(a.Text(0)) : Engine.ById(a.Int(0));
+            case "GetClientByName": return Engine.Player;
+            case "IsMobSpawnBySpawnID": return Of(World.AtPoint(a.Int(0)) is { IsAlive: true });
+            case "GetSpawnByID": return Engine.Wrap(new PointThing(Engine, a.Int(0)));
+            case "GetNPCList": return Engine.ListOf(World.Living.Select(n => Engine.Wrap(n)));
+            case "GetMobList": return Engine.ListOf(World.Living.Select(n => Engine.Wrap(n)).Append(Engine.Player));
+            case "GetClientList": return Engine.ListOf([Engine.Player]);
+            case "GetObjectList": return Engine.ListOf(World.Ground.Where(g => !g.Taken).Select(g => Engine.Wrap(new ObjectThing(Engine, g))));
+            case "GetCorpseList" or "GetDoorsList" or "GetSpawnList": return Engine.ListOf([]);
+            case "GetDoorsByDoorID" or "FindDoor" or "GetDoorsByID": return Engine.Wrap(new DoorThing(Engine, a.Int(0)));
+            case "GetRandomClient": return Engine.Player;
+            case "RemoveFromHateLists" or "RemoveFromTargets": if (acts && a.Creature(0) is { } calm) World.Calm(calm.Npc); return Done;
+            case "Message": World.Tell(a.Text(2)); return Done;
+            case "MessageClose": World.Tell(a.Text(4)); return Done;
+            case "MessageGroup": World.Tell(a.Text(3)); return Done;
+            case "SignalMobsByNPCID":
+            {
+                var what = a[1];
+                if (acts) foreach (var npc in Engine.OfType(a.Int(0)).ToList()) Engine.Later(() => Engine.Signal(npc, what));
+                return Done;
+            }
+            case "OpenDoorsNear" or "SignalAllClients" or "ClearClientPetitionQueue": return Done;
+        }
+        return null;
+    }
+
+    private DynValue ByName(string name) => Engine.Wrap(World.Living.FirstOrDefault(n => n.Name.Replace(' ', '_').Equals(name, StringComparison.OrdinalIgnoreCase)));
+}
+
+/// <summary>A spawn point, by its number in the TAKP data. Points the game leaves out do nothing.</summary>
+internal sealed class PointThing(QuestEngine engine, int point) : LuaThing(engine)
+{
+    protected override string Kind => "Spawn";
+
+    protected internal override DynValue? Do(string command, LuaArgs a)
+    {
+        bool acts = !Engine.Rehearses;
+        var npc = World.AtPoint(point);
+        switch (command)
+        {
+            case "GetID": return Of(point);
+            case "Enable": if (acts) World.SwitchPoint(point, true); return Done;
+            case "Disable": if (acts) { World.SwitchPoint(point, false); if (a.Flag(0) && npc != null) Engine.Remove(npc, false); } return Done;
+            case "Enabled": return Of(true);
+            case "Repop": if (acts) { if (npc is { IsAlive: true }) Engine.Remove(npc, false); if (a.Number(0) > 0) World.SetPointTimer(point, a.Float(0) / 1000f); else World.FillPoint(point); } return Done;
+            case "Reset" or "SetTimer": if (acts && !a.Missing(0)) World.SetPointTimer(point, a.Float(0) / 1000f); return Done;
+            case "SetRespawnTimer": if (acts) World.SetPointTimer(point, a.Float(0)); return Done;
+            case "Depop" or "ForceDespawn": if (acts && npc != null) Engine.Remove(npc, true); return Done;
+            case "GetNPC": return Engine.Wrap(npc is { IsAlive: true } ? npc : null);
+            case "NPCPointerValid": return Of(npc is { IsAlive: true });
+            case "CurrentNPCID": return Of(npc is { IsAlive: true } ? World.TypeOf(npc) : 0);
+            case "SpawnGroupID": return Of(npc?.Def.Point?.Group.Id ?? 0);
+            case "GetX": return Of(npc == null ? 0 : World.HomeOf(npc).X);
+            case "GetY": return Of(npc == null ? 0 : World.HomeOf(npc).Y);
+            case "GetZ": return Of(npc == null ? 0 : World.HomeOf(npc).Z);
+            case "GetHeading": return Of(npc == null ? 0 : World.HomeOf(npc).Heading);
+            case "SetVariance" or "LoadGrid": return Done;
+        }
+        return null;
+    }
+}
+
+internal sealed class DoorThing(QuestEngine engine, int door) : LuaThing(engine)
+{
+    protected override string Kind => "Door";
+    protected internal override DynValue? Do(string command, LuaArgs a)
+    {
+        switch (command)
+        {
+            case "GetDoorID" or "GetID": return Of(door);
+            case "ForceOpen" or "Open" or "HandleClick" or "NPCOpen" or "ForceClose" or "Close":
+                if (!Engine.Rehearses) World.UseDoor(door, !command.Contains("Close", StringComparison.Ordinal));
+                return Done;
+            case "SetLockPick" or "SetKeyItem" or "SetOpenType" or "SetDisableTimer" or "SetInvertState": return Done;
+        }
+        return null;
+    }
+}
+
+internal sealed class ObjectThing(QuestEngine engine, GroundThing thing) : LuaThing(engine)
+{
+    protected override string Kind => "Object";
+    public override bool Exists => !thing.Taken;
+    protected internal override DynValue? Do(string command, LuaArgs a)
+    {
+        switch (command)
+        {
+            case "GetItemID" or "GetID": return Of(thing.Item);
+            case "GetX": return Of(thing.At.X);
+            case "GetY": return Of(thing.At.Y);
+            case "GetZ": return Of(thing.At.Z);
+            case "DepopWithTimer" or "Depop": if (!Engine.Rehearses) World.Lift(thing); return Done;
+        }
+        return null;
+    }
+}

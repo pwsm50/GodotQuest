@@ -1,0 +1,17 @@
+{"zone":"qeytoqrg","source":"TAKP alkabor_2026-11-18","id":4,"name":"Qeynos Hills",
+"types":{
+"4054":{"n":"Rilca Leafrunner","m":"haf","k":"Mob","lv":35,"sz":5.3,"hp":1575,"d":[14,74,30],"w":0.5,"r":60,"t":3,"f":847},
+"4192":{"n":"a strange skeleton","m":"ske","k":"Mob","lv":6,"sz":6,"hp":137,"d":[1,14,30],"w":0.5,"r":60,"f":623}
+},
+"groups":{
+"q4054":{"e":[[4054,100]]}
+},
+"grids":{
+
+},
+"ground":[
+
+],
+"points":[
+{"id":348169,"g":"q4054","at":[120,4984,-4,473.2],"s":360,"x":3,"floor":-7.5}
+]}
