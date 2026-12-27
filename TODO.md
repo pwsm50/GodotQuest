@@ -13,17 +13,6 @@ Known gaps to tackle later, for Paul, ChatGPT, Claude or anyone else picking up 
 
 ## Priorities, in this order
 
-### 2. Item effects
-
-- **Now:** click effects, procs and worn effects are only text in the item description. The Manastone gives no mana and the Guise of the Deceiver does not change the player's race.
-- **Done when:** clicking an item casts its effect, weapon procs fire in combat, and worn effects apply while the item is on.
-- **Start at:** [loot tables](docs/reference/loot-tables.md#known-gaps) for the item data and [mob classes](docs/reference/mob-classes.md) for the spell system. The Guise also needs working illusions (see below).
-
-### 4. Plane of Sky travel
-
-- **Now:** Sirran the Lunatic does not trade trinkets for island keys, and the runed platforms that teleport between islands do not exist.
-- **Done when:** the player can trade for each key and use it to reach the next island.
-- **Start at:** [raid bosses](docs/reference/raid-bosses.md#not-in-the-game-yet), [Plane of Sky research](docs/research/raid-mobs/sky.md) and `Scripts/Game/Content/CreatureTalk.cs`, which holds Sirran's existing lines.
 
 ### 6. Correct size for all models, especially dragons
 
@@ -41,7 +30,7 @@ Reported by earlier work. Paul has not ranked these.
 - **A few gear looks are missing.** 14 hand-written items have no match in EverQuest, torches have no flame, and townspeople do not wear robes or hold weapons from the item data. See [equipment looks](docs/reference/equipment-looks.md#not-matched).
 - **Bows, throwing weapons and arrows cannot be fired.** They can be worn and their stats count, but the game has no ranged attack. Arrow damage is not in `Loot.items.json`, because the importer only keeps damage that comes with a delay. See [gear slots](docs/reference/loot-and-inventory.md#gear-slots).
 - **Bard mobs have no songs.** The source data gives them none, so a list has to be found or chosen. See [mob classes](docs/reference/mob-classes.md#where-the-game-differs).
-- **Illusion, levitation and invisibility spells do nothing.** See [mob classes](docs/reference/mob-classes.md#where-the-game-differs).
+- **Item effect leftovers.** The player's own illusion, levitation and invisibility spells are not in the game, though items with them work. The Eye of Zomm does nothing. Items cannot go on the hotbar. See [item effects](docs/reference/item-effects.md#known-gaps).
 - **Falling does no damage.** This also makes the Plane of Sky's Gravity Flux, which throws the player upward, weaker than it should be. See [raid bosses](docs/reference/raid-bosses.md#not-in-the-game-yet).
 - **18 skills have no real icon.** Paul can choose them in the game: debug mode, then F8, then Pick icons. Picks are saved in `%APPDATA%\CampCheck\icon-choices.json` on Paul's computer. Someone then has to copy them into `Scripts/Game/Content/Icons.json`. See [icons](docs/reference/icons.md#picking-icons-by-hand) for the steps and a format limit.
 - **Fires do not light their surroundings.** Ask Paul first; Paul has not said whether they want this. See [fire](docs/reference/fire.md).
@@ -51,10 +40,12 @@ Reported by earlier work. Paul has not ranked these.
 ## Where to read more
 
 - [Loot tables](docs/reference/loot-tables.md)
+- [Item effects](docs/reference/item-effects.md)
 - [Merchants](docs/reference/merchants.md)
 - [Mob classes and abilities](docs/reference/mob-classes.md)
 - [Raid bosses](docs/reference/raid-bosses.md)
 - [Equipment looks](docs/reference/equipment-looks.md)
+- [Plane of Sky travel](docs/reference/plane-of-sky.md)
 - [Model sizes](docs/reference/model-sizes.md)
 - [Zone populations](docs/reference/zone-populations.md)
 - [Icons](docs/reference/icons.md)

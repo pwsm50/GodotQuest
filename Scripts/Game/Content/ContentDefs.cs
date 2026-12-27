@@ -28,6 +28,8 @@ public enum DialogAction
     Fight,
     /// <summary>The speaker brings what the zone's spawn rules tie to its words.</summary>
     Call,
+    /// <summary>The player hands over one item and gets another. Shown only to a player who has the first and lacks the second.</summary>
+    Trade,
 }
 
 public enum QuestStepKind
@@ -193,9 +195,11 @@ public sealed class NpcDef
     /// <summary>Everything except orcs leaves strangers alone here, as in classic Greater Faydark.</summary>
     public bool OnlyOrcsAttack { get; set; }
 
-    private bool Named(params string[] words) => words.Any(w => System.Text.RegularExpressions.Regex.IsMatch(Name, @"\b" + w, System.Text.RegularExpressions.RegexOptions.IgnoreCase));
+    private bool Named(params string[] words) => HasWord(Name, words);
+    internal static bool HasWord(string name, params string[] words) => words.Any(w => System.Text.RegularExpressions.Regex.IsMatch(name, @"\b" + w, System.Text.RegularExpressions.RegexOptions.IgnoreCase));
 
-    public bool IsUndead => Named("skeleton", "zombie", "ghoul", "ghost", "spectre", "spectral", "wraith", "mummy", "undead", "lich", "revenant");
+    public bool IsUndead => SoundsUndead(Name);
+    internal static bool SoundsUndead(string name) => HasWord(name, "skeleton", "zombie", "ghoul", "ghost", "spectre", "spectral", "wraith", "mummy", "undead", "lich", "revenant");
 
     /// <summary>Creatures of one group help each other. Null for animals and loners.</summary>
     public string? SocialGroup => Kind != NpcKind.Mob ? null
@@ -234,6 +238,9 @@ public sealed class DialogOptionDef
     public string NextNodeId { get; set; } = "";
     public DialogAction Action { get; set; } = DialogAction.None;
     public string QuestId { get; set; } = "";
+    /// <summary>EverQuest item numbers for a trade: what the speaker takes, and what the player gets for it.</summary>
+    internal int Takes { get; init; }
+    internal int Gives { get; init; }
 }
 
 public sealed class DialogNodeDef

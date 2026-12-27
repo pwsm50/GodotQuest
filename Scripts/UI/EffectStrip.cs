@@ -15,6 +15,8 @@ internal partial class EffectStrip : Panel
     private bool _names;
     private IReadOnlyList<ActiveEffect> _effects = [];
     private int _icons;
+    /// <summary>The player wants rid of a buff of theirs.</summary>
+    internal event Action<string>? Removed;
 
     public EffectStrip(bool? debuff)
     {
@@ -47,13 +49,16 @@ internal partial class EffectStrip : Panel
         int index = 0;
         foreach (var effect in effects)
         {
-            if (_debuff.HasValue && effect.IsDebuff != _debuff) continue;
+            if (!Shows(effect)) continue;
             if (index >= _slots.Count || _slots[index].Effect != effect) { Rebuild(); return; }
             index++;
         }
         if (index != _slots.Count) Rebuild();
         else UpdateTimers();
     }
+
+    // An effect of worn gear lasts as long as the gear is on, so it is not worth an icon.
+    private bool Shows(ActiveEffect effect) => !effect.IsWorn && (!_debuff.HasValue || effect.IsDebuff == _debuff);
 
     private void UpdateTimers()
     {
@@ -89,13 +94,13 @@ internal partial class EffectStrip : Panel
             var measure = Txt(_items,"",0,0,1,1,17);
             var font = measure.GetThemeFont("font");
             foreach (var effect in _effects)
-                if (effect.IsDebuff == _debuff) nameWidth = Math.Max(nameWidth,Mathf.CeilToInt(font.GetStringSize(effect.Name,fontSize:17).X));
+                if (Shows(effect)) nameWidth = Math.Max(nameWidth,Mathf.CeilToInt(font.GetStringSize(effect.Name,fontSize:17).X));
             measure.Hide();
         }
         int rowWidth = nameWidth + 104;
         foreach (var e in _effects)
         {
-            if (player && e.IsDebuff != _debuff) continue;
+            if (!Shows(e)) continue;
             int i = _slots.Count;
             int x = (player ? 6 : 0) + (i%columns)*cell;
             int y = (player ? 6 : 0) + (i/columns)*cell;
@@ -104,6 +109,16 @@ internal partial class EffectStrip : Panel
             var row = At(_items,new Control { MouseFilter=MouseFilterEnum.Pass },x,y,_names ? rowWidth : cell-3,cell-3);
             row.TooltipText = CharacterSheetUI.EffectTooltip(e,false) +
                 (string.IsNullOrWhiteSpace(ability?.Description) ? "" : "\n"+ability.Description);
+            if (_debuff == false && !e.IsPermanent)
+            {
+                row.TooltipText += "\nDouble-click to remove";
+                row.GuiInput += input =>
+                {
+                    if (input is not InputEventMouseButton {Pressed:true,DoubleClick:true,ButtonIndex:MouseButton.Left}) return;
+                    row.AcceptEvent();
+                    Removed?.Invoke(e.Id);
+                };
+            }
             Icon(row,symbol,0,0,cell-4,tone);
             if (_names) Txt(row,e.Name,44,0,nameWidth,36,17,White);
             var timer = Txt(row,"",_names ? rowWidth-52 : 0,_names ? 0 : cell-22,

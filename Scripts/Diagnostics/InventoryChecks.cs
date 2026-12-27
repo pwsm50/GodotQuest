@@ -64,6 +64,26 @@ internal static class InventoryChecks
             field.EmitSignal(LineEdit.SignalName.TextSubmitted,text);
         }
 
+        // Right-click uses an item where it lies.
+        game.Character.Unequip(EquipSlot.Neck);
+        inv.StoreAt(root,9,"prayer_beads");
+        sheet.UpdateBag();
+        game.Character.TakeDamage(game.Character.Hp/2);
+        int hurt=game.Character.Hp;
+        Click(sheet.CellForTest(9),MouseButton.Right);
+        Check(!sheet.IsCarrying && game.Character.Hp>hurt && root.Slots[9]?.Used==1,"right-click in the bag uses an item and one of its charges");
+        for(int i=0;i<4;i++) game.Combat.Tick(.1f);
+        await capture("item-charges");
+        With(Key.Shift,()=>Click(sheet.CellForTest(9)));
+        Check(game.Character.EquippedUsed(EquipSlot.Neck)==1 && root.Slots[9]==null,"Shift-click wears it with its charges");
+        Click(sheet.EquipmentButton(EquipSlot.Neck),MouseButton.Right);
+        Check(game.Character.EquippedUsed(EquipSlot.Neck)==2,"right-click on worn gear uses it too");
+        With(Key.Shift,()=>Click(sheet.EquipmentButton(EquipSlot.Neck)));
+        Check(root.Contents().Any(x=>x.Id=="prayer_beads" && x.Used==2),"and it goes back into the bag empty");
+        root.Slots[Array.FindIndex(root.Slots,x=>x?.Id=="prayer_beads")]=null;
+        sheet.UpdateBag();
+        await Frames();
+
         Click(sheet.CellForTest(0));
         Check(sheet.IsCarrying && root.Slots[0]?.Count==5,"click picks an item up");
         Escape();

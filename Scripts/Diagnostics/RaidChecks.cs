@@ -1,6 +1,8 @@
 using CampCheck.Game.Characters;
 using CampCheck.Game.Combat;
 using CampCheck.Game.Content;
+using CampCheck.Game.Items;
+using CampCheck.World;
 using Godot;
 
 namespace CampCheck.Diagnostics;
@@ -348,7 +350,7 @@ internal static class RaidChecks
             }
         }
         if (data.Types.ContainsKey(RaidMobs.CazicThule)) Refill();
-        if (data.Types.ContainsKey(CreatureTalk.SirranOfTheBees)) Talk();
+        if (data.Types.ContainsKey(CreatureTalk.SirranOfTheBees)) { Talk(); Journey(); }
 
         void Talk()
         {
@@ -385,6 +387,92 @@ internal static class RaidChecks
             mob.Aggroed = false;
             Speak(npc, "What strange things?");
             Check(mob.Aggroed && !content.InDialog, "typing the words does the same");
+        }
+
+        // From the first island to the last with nothing but what the creatures drop.
+        void Journey()
+        {
+            var bag = game.Character.Inventory;
+            bool Has(int item) => bag.AllIds().Contains(DroppedItems.IdOf(item));
+            RunedPlatforms? platforms = game.Platforms;
+            Check(platforms?.All.Count == SkyPlatforms.All.Length, $"{platforms?.All.Count ?? 0} runed platforms stand in the plane");
+            if (platforms == null) return;
+            foreach (var p in platforms.All) if (!p.OnGround || !p.LandsOnGround) Check(false, $"platform to {p.Def.To}: on ground {p.OnGround}, lands on ground {p.LandsOnGround}");
+            foreach (int key in SkyPlatforms.Keys) while (bag.Take(DroppedItems.IdOf(key))) { }
+
+            var drops = LootTables.Creatures.Where(c => c.Key / 1000 == 71 && data.Types.ContainsKey(c.Key))
+                .SelectMany(c => LootTables.Tables.TryGetValue(c.Value.Table, out var table) ? table.Groups.SelectMany(g => g.Entries).Where(e => e.Chance >= 100).Select(e => e.Item) : []).ToHashSet();
+            Check(SkyPlatforms.Tokens.All(drops.Contains), "a creature of the plane always drops each thing that Sirran takes");
+
+            (int Sirran, int Token, int Key)[] legs =
+            [
+                (CreatureTalk.SirranOfTheFairies, 20920, SkyPlatforms.KeyOfSwords), (CreatureTalk.SirranOfTheFairies, 20921, SkyPlatforms.KeyOfTheMisplaced),
+                (CreatureTalk.SirranOfTheAzaracks, 20922, SkyPlatforms.KeyOfMisfortune), (CreatureTalk.SirranOfTheGorgalosk, 20923, SkyPlatforms.KeyOfBeasts),
+                (CreatureTalk.SirranOfTheKeeper, 20924, SkyPlatforms.AvianKey), (CreatureTalk.SirranOfTheSpirocs, 20925, SkyPlatforms.KeyOfTheSwarm),
+                (CreatureTalk.SirranOfTheBees, 20926, SkyPlatforms.KeyOfScale), (CreatureTalk.SirranOfTheSister, 20927, SkyPlatforms.VeeshansKey),
+            ];
+            foreach (var (type, token, key) in legs)
+            {
+                string gift = ItemDatabase.Get(DroppedItems.IdOf(token))!.Name, prize = ItemDatabase.Get(DroppedItems.IdOf(key))!.Name;
+                content._eventLocks.Clear();
+                if (!Bring(type, new())) { Check(false, $"the Sirran who takes {gift} never came"); continue; }
+                SpawnedNpc sirran = Up(type)!;
+                Speak(sirran, "Hail, Sirran the Lunatic");
+                bool empty = content.InDialog && !content.DialogOptions.Any(o => o.Action == DialogAction.Trade);
+                bag.Grant(DroppedItems.IdOf(token));
+                Speak(sirran, "Hail, Sirran the Lunatic");
+                int offer = content.DialogOptions.ToList().FindIndex(o => o.Action == DialogAction.Trade && o.Text.Contains(gift));
+                bool dealt = offer >= 0 && content.ChooseDialogOption(offer);
+                Check(empty && dealt && Has(key) && !Has(token) && content.DialogText.Length > 0, $"Sirran trades {gift} for {prize}, and offers nothing without it");
+                content.EndDialog();
+                foreach (var platform in platforms.All.Where(p => p.Def.Key == key)) Ride(platform);
+            }
+            foreach (var platform in platforms.All.Where(p => p.Def.Key == 0)) Ride(platform);
+
+            // The item under the pointer, clicked onto him, is the other way to trade.
+            Bring(CreatureTalk.SirranOfTheKeeper, new());
+            SpawnedNpc keeper = Up(CreatureTalk.SirranOfTheKeeper)!;
+            string whistle = DroppedItems.IdOf(20924);
+            game.Sheet.PutBack();
+            Speak(keeper, "Hail, Sirran the Lunatic");
+            content.EndDialog();
+            while (bag.Take(whistle)) { }
+            bag.Grant(whistle);
+            Check(!game.HandOver(keeper), "with nothing under the pointer a click on Sirran is a plain click");
+            game.Sheet.Open();
+            var slots = bag.Root.Slots;
+            game.Sheet.CellForTest(Array.FindIndex(slots, x => x?.Id == whistle)).EmitSignal(BaseButton.SignalName.Pressed);
+            Check(game.HandOver(keeper) && Has(20924), "he keeps his hands off the whistle while the player has the Avian Key");
+            bag.Take(DroppedItems.IdOf(SkyPlatforms.AvianKey));
+            Check(game.HandOver(keeper) && !Has(20924) && Has(SkyPlatforms.AvianKey) && !game.Sheet.IsCarrying, "the whistle clicked onto Sirran becomes the Avian Key");
+            content.EndDialog();
+            game.DropSkyKeys();
+            Check(Has(SkyPlatforms.AvianKey), "the keys stay while the player is in the plane");
+
+            SpawnedNpc master = Up(71056)!;
+            Check(new[] { SkyPlatforms.KeyOfSwords, SkyPlatforms.KeyOfTheMisplaced, SkyPlatforms.EfreetisKey }.All(k => MerchantStock.For(world.ZoneCode, master.Def).Any(o => o.Item.Id == DroppedItems.IdOf(k))),
+                "the Key Master sells the three keys of the first island");
+            Ride(platforms.All.First(p => p.Def.Key == SkyPlatforms.EfreetisKey));
+
+            void Ride(RunedPlatforms.Placed platform)
+            {
+                string key = platform.Def.Key == 0 ? "" : DroppedItems.IdOf(platform.Def.Key);
+                bool had = key == "" || bag.Take(key);
+                world.Player!.TeleportTo(platform.At);
+                bool locked = key == "" || !game.UsePlatform(platform);
+                if (key != "") bag.Grant(key);
+                world.Player.TeleportTo(platform.At + new Vector3(12f, 0f, 0f));
+                bool far = !game.UsePlatform(platform);
+                world.Player.TeleportTo(platform.At + new Vector3(1.5f, 0f, 0f));
+                SpawnedNpc hunter = content.Populated.First(n => n.IsAlive && Fighter(n) != null);
+                Fighter(hunter)!.Aggroed = true;
+                Vector3 eye = platform.At + new Vector3(3f, 4f, 0f);
+                bool seen = platforms!.Hit(eye, (platform.At - eye).Normalized(), 100f) == platform;
+                bool went = game.UsePlatform(platform) && world.Player.GlobalPosition.DistanceTo(platform.Landing) < .1f;
+                Check(locked && far && seen && went && !Fighter(hunter)!.Aggroed && (key == "" || Has(platform.Def.Key)),
+                    $"{platform.Def.From} to {platform.Def.To}" + (key == "" ? ", no key needed" : $" with {ItemDatabase.Get(key)!.Name}, which stays with the player") +
+                    (had ? "" : " (bought)"));
+            }
         }
 
         void Refill()

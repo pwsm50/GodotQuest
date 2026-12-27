@@ -157,7 +157,7 @@ public partial class CharacterSheetUI : CanvasLayer
             Txt(p, ItemDatabase.SlotDisplayName(slot).ToUpperInvariant(), x - 17, y + 110, 142, 34, i < 16 ? 17 : 15, Muted, align: Center, space: i < 16 ? 2 : 1);
             _wornCounts[slot] = Txt(b, "", 4, 72, 98, 34, 21, Gold, align: Right, bold: true);
             _wornCounts[slot].ZIndex = 1;
-            b.MouseEntered += () => ShowItem(_character.GetEquippedItem(slot));
+            b.MouseEntered += () => ShowItem(_character.GetEquippedItem(slot), used: _character.EquippedUsed(slot));
             b.MouseExited += HideItem;
             FollowRow(b, () => _tip);
             BindGear(b, slot);
@@ -246,7 +246,7 @@ public partial class CharacterSheetUI : CanvasLayer
     private void HideItem() { _tip?.Hide(); _tip?.QueueFree(); _tip = null; }
     internal Button EquipmentButton(EquipSlot slot) => _gear[slot];
     internal Rect2? ItemTipBounds => _tip?.GetGlobalRect();
-    private void ShowItem(ItemDef? item, Control? root = null)
+    private void ShowItem(ItemDef? item, Control? root = null, int used = 0)
     {
         HideItem();
         if (item == null || IsCarrying || GetViewport().GuiIsDragging()) return;
@@ -271,6 +271,7 @@ public partial class CharacterSheetUI : CanvasLayer
         foreach (var (stat, n) in item.Stats.Where(k => (k.Key != "AC" || item.IsWeapon) && k.Value != 0)) Fact(stat, n.ToString("+0;-0"));
         if (item.HastePct != 0) Fact("Haste", $"{item.HastePct}%");
         if (item.RunSpeedPct != 0) Fact("Run Speed", $"{item.RunSpeedPct}%");
+        if (item.IsUsable && item.ChargesLeft(used) is >= 0 and var left) Fact("Charges", $"{left} of {item.ChargesLeft(0)}");
         string description = item.Description;
         if (string.IsNullOrWhiteSpace(description))
             description = item.Id == "rusty_long_sword" ? "A pitted blade issued to new adventurers." : $"{item.Name} · {ItemDatabase.SlotDisplayName(item.Slot)}";
@@ -285,6 +286,7 @@ public partial class CharacterSheetUI : CanvasLayer
             y += 98;
         }
         if (item.IsWeapon) { Txt(t, "–   Two-Handed: " + (item.WeaponVisual?.IsTwoHanded == true ? "Yes" : "No"), 34, y, 556, 42, 24, Muted); y += 42; }
+        if (item.IsUsable) { Txt(t, "–   Right-click to use", 34, y, 556, 42, 24, Muted); y += 42; }
         Txt(t, "–   Sell value: " + FormatCoins(item.ValueCopper), 34, y, 556, 42, 24, Muted);
         t.Size = new(624, y + 74);
         Follow(t, root.GetLocalMousePosition());
@@ -333,6 +335,15 @@ public partial class CharacterSheetUI : CanvasLayer
         if (effect.RunSpeedPct != 0f) parts.Add($"Run Speed {effect.RunSpeedPct:+0.#;-0.#}%");
         if (effect.HastePct != 0f) parts.Add($"Haste {effect.HastePct:+0.#;-0.#}%");
         if (effect.SlowPct != 0f) parts.Add($"Slow {effect.SlowPct:+0.#;-0.#}%");
+        if (effect.AttackModifier != 0) parts.Add($"Attack {effect.AttackModifier:+0;-0}");
+        if (effect.MaxHpModifier != 0) parts.Add($"Max HP {effect.MaxHpModifier:+0;-0}");
+        if (effect.DamageShield != 0) parts.Add($"Damage shield {effect.DamageShield}");
+        if (effect.Rune > 0) parts.Add($"Absorbs {effect.Rune}");
+        if (effect.IsInvisible) parts.Add("Invisible");
+        if (effect.HidesFromUndead) parts.Add("Hidden from the undead");
+        if (effect.IsInvulnerable) parts.Add("Invulnerable");
+        if (effect.IsLevitating) parts.Add("Levitating");
+        if (effect.IllusionRace != 0) parts.Add("Illusion");
         if (effect.IsRoot) parts.Add("Rooted");
         if (effect.IsMez) parts.Add("Mezzed");
         if (effect.IsStun) parts.Add("Stunned");

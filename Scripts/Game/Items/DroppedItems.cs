@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Text.Json;
 
 namespace CampCheck.Game.Items;
@@ -11,7 +12,7 @@ internal static class DroppedItems
     private sealed record Row(int Eq, string Id = "", string Name = "", int Icon = 0, int Price = 0, int Type = 0, int Slots = 0,
         Dictionary<string, int>? Stats = null, int Damage = 0, int Delay = 0, string? Model = null, int Material = 0,
         string? Color = null, int Stack = 1, int Bag = 0, int Book = 0, string? Classes = null, string? Races = null,
-        int Haste = 0, string? Worn = null, string? Click = null, string? Proc = null, string? Flags = null);
+        int Haste = 0, int[]? Worn = null, int[]? Click = null, int[]? Proc = null, string? Flags = null);
 
     /// <summary>EverQuest shows a small pouch for things without a model of their own.</summary>
     internal const string NoModel = "it63";
@@ -99,6 +100,7 @@ internal static class DroppedItems
         known.LevelRequirement = 0;
         known.ValueCopper = source.ValueCopper;
         known.StackLimit = source.StackLimit;
+        (known.Click, known.Proc, known.Worn) = (source.Click, source.Proc, source.Worn);
         known.Description = source.Description;
     }
 
@@ -147,6 +149,9 @@ internal static class DroppedItems
             IconGlyph = "IT",
             IconColorHex = tint,
             HasSourcedLook = true,
+            Proc = Effect(row.Proc),
+            Worn = Effect(row.Worn),
+            Click = row.Click is not { } c ? null : new(c[0], (ItemClickRule)c[1], c[2] / 1000f, c[3], c[4], c[5] != 0, row.Classes?.Split(' ') ?? []),
         };
         if (held)
             item.WeaponVisual = new WeaponVisualDef
@@ -164,6 +169,8 @@ internal static class DroppedItems
         item.Description = Describe(row);
         return item;
     }
+
+    private static ItemEffect? Effect(int[]? row) => row == null ? null : new(row[0], row[1]);
 
     private static string Style(Row row)
     {
@@ -205,12 +212,19 @@ internal static class DroppedItems
 
     private static string Describe(Row row)
     {
+        static string Named(int[] effect) => ItemSpells.Get(effect[0])!.Name;
         var parts = new List<string>();
         if (row.Flags != null) parts.Add(row.Flags + ".");
-        if (row.Proc != null) parts.Add($"Combat effect: {row.Proc}.");
-        if (row.Click != null) parts.Add($"Effect: {row.Click}.");
-        if (row.Worn != null) parts.Add($"Worn effect: {row.Worn}.");
+        if (row.Proc != null) parts.Add($"Combat effect: {Named(row.Proc)}{(row.Proc[1] > 1 ? $" at level {row.Proc[1]}" : "")}.");
+        if (row.Click != null) parts.Add($"Effect: {Named(row.Click)} ({HowToUse(row.Click)}).");
+        if (row.Worn != null) parts.Add($"Worn effect: {Named(row.Worn)}.");
         if (row.Races != null) parts.Add($"Races: {row.Races}.");
         return string.Join(" ", parts);
+    }
+
+    private static string HowToUse(int[] click)
+    {
+        string how = (ItemClickRule)click[1] switch { ItemClickRule.Worn => "must be worn, ", ItemClickRule.ByClass => "own classes only, ", _ => "" };
+        return how + (click[2] == 0 ? "instant" : string.Create(CultureInfo.InvariantCulture, $"casts in {click[2] / 1000f:0.#} s"));
     }
 }

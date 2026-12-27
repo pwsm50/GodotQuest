@@ -25,6 +25,8 @@ public sealed class InventoryItem
 {
     public string Id {get;set;}="";
     public int Count {get;set;}=1;
+    /// <summary>Charges already spent. A new item has all of them.</summary>
+    public int Used {get;set;}
     public InventoryItem?[] Slots {get;set;}=[];
     public BagWindowSave? Window {get;set;}
 
@@ -46,7 +48,7 @@ public sealed class Inventory
     public List<string> Overflow {get;set;}=[];
     internal IEnumerable<string> AllIds()=>Root.Contents().SelectMany(x=>Enumerable.Repeat(x.Id,x.Count)).Concat(Overflow);
 
-    internal int Store(string id,int quantity=1)
+    internal int Store(string id,int quantity=1,int used=0)
     {
         var def=ItemDatabase.Get(id);
         int limit=Math.Max(1,def?.StackLimit??1);
@@ -62,17 +64,17 @@ public sealed class Inventory
             {
                 if(bag.Slots[i]!=null) continue;
                 int add=Math.Min(quantity,limit);
-                bag.Slots[i]=Create(id,add);
+                bag.Slots[i]=Create(id,add,used);
                 if((quantity-=add)==0) return 0;
             }
         return quantity;
     }
 
-    private static InventoryItem Create(string id,int count)=>
-        new(){Id=id,Count=count,Slots=new InventoryItem?[ItemDatabase.Get(id)?.BagSlots??0]};
+    private static InventoryItem Create(string id,int count,int used)=>
+        new(){Id=id,Count=count,Used=used,Slots=new InventoryItem?[ItemDatabase.Get(id)?.BagSlots??0]};
 
     /// <summary>Puts new items in one chosen slot and returns how many did not fit.</summary>
-    internal int StoreAt(InventoryItem to,int dest,string id,int quantity=1)
+    internal int StoreAt(InventoryItem to,int dest,string id,int quantity=1,int used=0)
     {
         int limit=Math.Max(1,ItemDatabase.Get(id)?.StackLimit??1), depth=Depth(Root,to);
         if(depth is <0 or >=10) return quantity;
@@ -80,7 +82,7 @@ public sealed class Inventory
         if(held!=null && held.Id!=id) return quantity;
         int add=Math.Min(quantity,limit-(held?.Count??0));
         if(add<=0) return quantity;
-        if(held==null) to.Slots[dest]=Create(id,add);
+        if(held==null) to.Slots[dest]=Create(id,add,used);
         else held.Count+=add;
         return quantity-add;
     }
@@ -103,6 +105,19 @@ public sealed class Inventory
         foreach(var bag in parent.Slots)
             if(bag!=null && bag.Slots.Length>0)
                 foreach(var nested in Containers(bag,depth+1)) yield return nested;
+    }
+
+    /// <summary>Removes one of these, wherever it is. False when there is none.</summary>
+    internal bool Take(string id)
+    {
+        foreach(var bag in Containers(Root,0))
+            for(int i=0;i<bag.Slots.Length;i++)
+            {
+                if(bag.Slots[i] is not {} stack || stack.Id!=id) continue;
+                if(--stack.Count<=0) bag.Slots[i]=null;
+                return true;
+            }
+        return Overflow.Remove(id);
     }
 
     internal void Grant(string id) { if(Store(id)>0) Overflow.Add(id); }

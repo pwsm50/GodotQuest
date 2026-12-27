@@ -164,11 +164,14 @@ internal static class FactionTable
         DeityId.SolusekRo => 213, DeityId.TheTribunal => 214, DeityId.Tunare => 215, DeityId.Veeshan => 216, _ => 140,
     };
 
-    public static int Standing(int group, RaceId race, ClassId cls, DeityId deity)
+    public static int Standing(int group, RaceId race, ClassId cls, DeityId deity) => Standing(group, (int)race + 1, cls, deity);
+
+    /// <param name="race">EverQuest's race number. Factions have no opinion of races that nobody can play.</param>
+    public static int Standing(int group, int race, ClassId cls, DeityId deity)
     {
         if (!Factions.TryGetValue(Primary(group), out var f)) return 0;
         // The game's race and class lists run in EverQuest's own order.
-        return f.Base + f.Mods.GetValueOrDefault("r" + ((int)race + 1)) + f.Mods.GetValueOrDefault("c" + ((int)cls + 1))
+        return f.Base + f.Mods.GetValueOrDefault("r" + race) + f.Mods.GetValueOrDefault("c" + ((int)cls + 1))
             + f.Mods.GetValueOrDefault("d" + DeityNumber(deity));
     }
 

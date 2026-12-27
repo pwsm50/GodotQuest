@@ -52,11 +52,25 @@ public sealed class ActiveEffect
     /// <summary>Melee damage this still soaks up before it breaks.</summary>
     public int Rune { get; set; }
     public int AttackModifier { get; set; }
-    /// <summary>Extra maximum health. Only mobs use this.</summary>
+    /// <summary>Extra maximum health.</summary>
     public int MaxHpModifier { get; set; }
     public string IconGlyph { get; set; } = "*";
+    /// <summary>Creatures that cannot see the invisible do not attack on sight.</summary>
+    public bool IsInvisible { get; set; }
+    public bool HidesFromUndead { get; set; }
+    /// <summary>Nothing hurts the character, who cannot attack or cast either.</summary>
+    public bool IsInvulnerable { get; set; }
+    public bool IsLevitating { get; set; }
+    /// <summary>EverQuest's number of the race the character looks like, or 0.</summary>
+    public int IllusionRace { get; set; }
+    public int ZoomPercent { get; set; }
+    public int PoisonCounters { get; set; }
+    public int DiseaseCounters { get; set; }
 
     public bool IsPermanent => DurationSeconds <= 0f;
+    internal const string WornPrefix = "worn:";
+    /// <summary>It comes from an item and lasts as long as the item is worn.</summary>
+    public bool IsWorn => Id.StartsWith(WornPrefix, StringComparison.Ordinal);
 
     public ActiveEffect Clone() => new()
     {
@@ -88,6 +102,14 @@ public sealed class ActiveEffect
         AttackModifier = AttackModifier,
         MaxHpModifier = MaxHpModifier,
         IconGlyph = IconGlyph,
+        IsInvisible = IsInvisible,
+        HidesFromUndead = HidesFromUndead,
+        IsInvulnerable = IsInvulnerable,
+        IsLevitating = IsLevitating,
+        IllusionRace = IllusionRace,
+        ZoomPercent = ZoomPercent,
+        PoisonCounters = PoisonCounters,
+        DiseaseCounters = DiseaseCounters,
     };
 }
 
@@ -159,6 +181,7 @@ public sealed class CharacterState
     private readonly Dictionary<EquipSlot, string> _equipped = new();
     // Only stacks of two or more, such as arrows.
     private readonly Dictionary<EquipSlot, int> _equippedCounts = new();
+    private readonly Dictionary<EquipSlot, int> _equippedUsed = new();
     private readonly List<ActiveEffect> _effects = new();
     private readonly Dictionary<string, int> _skills = new(StringComparer.OrdinalIgnoreCase);
     private readonly List<string> _knownAbilities = new();
@@ -218,6 +241,7 @@ public sealed class CharacterState
 
     public IReadOnlyDictionary<EquipSlot, string> EquippedItemIds => _equipped;
     internal IReadOnlyDictionary<EquipSlot, int> EquippedCounts => _equippedCounts;
+    internal IReadOnlyDictionary<EquipSlot, int> SpentCharges => _equippedUsed;
     public IReadOnlyList<ActiveEffect> ActiveEffects => _effects;
     public IReadOnlyList<string> KnownAbilityIds => _knownAbilities;
     public IReadOnlyDictionary<string, string> KnownAbilitySources => _abilitySources;
@@ -232,6 +256,12 @@ public sealed class CharacterState
     public bool IsCharmed => _effects.Any(e => e.IsCharm);
     public bool IsFeared => _effects.Any(e => e.IsFear);
     public bool IsBlind => _effects.Any(e => e.IsBlind);
+    public bool IsInvisible => _effects.Any(e => e.IsInvisible);
+    public bool HidesFromUndead => _effects.Any(e => e.HidesFromUndead);
+    public bool IsInvulnerable => _effects.Any(e => e.IsInvulnerable);
+    public bool IsLevitating => _effects.Any(e => e.IsLevitating);
+    public int IllusionRace => _effects.LastOrDefault(e => e.IllusionRace != 0)?.IllusionRace ?? 0;
+    public int ZoomPercent => _effects.Select(e => e.ZoomPercent).DefaultIfEmpty().Max();
     /// <summary>Held by an effect that leaves no control over the character.</summary>
     public bool IsHelpless => _effects.Any(e => e.IsStun || e.IsMez || e.IsFear || e.IsCharm);
 
@@ -271,11 +301,12 @@ public sealed class CharacterState
         if(save.Pack==null) foreach(var id in save.Bag) Inventory.Grant(id);
         _equipped.Clear();
         _equippedCounts.Clear();
+        _equippedUsed.Clear();
         var moved = new List<ItemDef>();
         foreach (var (slot,id) in save.Gear)
         {
             if (ItemDatabase.Get(id) is not { } item) continue;
-            if (item.Fits(slot)) Wear(item, slot, save.GearCounts?.GetValueOrDefault(slot) ?? 1);
+            if (item.Fits(slot)) Wear(item, slot, save.GearCounts?.GetValueOrDefault(slot) ?? 1, save.GearUsed?.GetValueOrDefault(slot) ?? 0);
             else moved.Add(item);
         }
         // Bows and off-hand instruments were main-hand items in older saves.
@@ -298,6 +329,7 @@ public sealed class CharacterState
         _effects.Clear();
         _effects.AddRange(save.Effects.Select(e=>e.Clone()));
         _effectTickAccum = save.EffectTimer;
+        SyncWornEffects();
         Recalculate();
         _hp = save.Hp <= 0 ? _maxHp : Math.Min(save.Hp,_maxHp);
         _mana = Math.Clamp(save.Mana,0,_maxMana);
@@ -384,6 +416,20 @@ public sealed class CharacterState
     public int EquippedCount(EquipSlot slot)
         => !_equipped.ContainsKey(slot) ? 0 : _equippedCounts.GetValueOrDefault(slot, 1);
 
+    /// <summary>Charges already spent of the item in a slot.</summary>
+    public int EquippedUsed(EquipSlot slot) => _equippedUsed.GetValueOrDefault(slot);
+
+    /// <summary>Takes one charge of a worn item. Some are gone with their last one.</summary>
+    internal void SpendEquipped(EquipSlot slot)
+    {
+        if (GetEquippedItem(slot) is not { } item) return;
+        int used = EquippedUsed(slot) + 1, count = EquippedCount(slot) - 1;
+        if (item.StackLimit > 1 ? count <= 0 : item.IsGone(used)) { Unequip(slot); return; }
+        if (item.StackLimit > 1) Wear(item, slot, count);
+        else _equippedUsed[slot] = used;
+        NotifyChanged();
+    }
+
     /// <summary>Why the item cannot go in the slot, or null when it can. What the slot holds now does not matter.</summary>
     internal string? CannotEquip(ItemDef item, EquipSlot slot)
     {
@@ -407,11 +453,11 @@ public sealed class CharacterState
     }
 
     /// <summary>Puts an item on, in its usual slot unless another is given. It replaces what was there.</summary>
-    public bool Equip(string itemId, EquipSlot? slot = null, int count = 1)
+    public bool Equip(string itemId, EquipSlot? slot = null, int count = 1, int used = 0)
     {
         ItemDef? item = ItemDatabase.Get(itemId);
         if (item == null || CannotEquip(item, slot ?? item.Slot) != null) return false;
-        Wear(item, slot ?? item.Slot, count);
+        Wear(item, slot ?? item.Slot, count, used);
         GearChanged();
         return true;
     }
@@ -421,29 +467,31 @@ public sealed class CharacterState
     {
         if (from == to || GetEquippedItem(from) is not { } item) return null;
         ItemDef? other = GetEquippedItem(to);
-        int count = EquippedCount(from), otherCount = EquippedCount(to);
+        int count = EquippedCount(from), otherCount = EquippedCount(to), used = EquippedUsed(from), otherUsed = EquippedUsed(to);
         TakeOff(from);
         TakeOff(to);
         string? reason = CannotEquip(item, to);
         if (reason == null)
         {
-            Wear(item, to, count);
+            Wear(item, to, count, used);
             if (other != null) reason = CannotEquip(other, from);
         }
         if (reason != null)
         {
-            Wear(item, from, count);
+            Wear(item, from, count, used);
             TakeOff(to);
-            if (other != null) Wear(other, to, otherCount);
+            if (other != null) Wear(other, to, otherCount, otherUsed);
             return reason;
         }
-        if (other != null) Wear(other, from, otherCount);
+        if (other != null) Wear(other, from, otherCount, otherUsed);
         GearChanged();
         return null;
     }
 
-    private void Wear(ItemDef item, EquipSlot slot, int count)
+    private void Wear(ItemDef item, EquipSlot slot, int count, int used = 0)
     {
+        if (used > 0) _equippedUsed[slot] = used;
+        else _equippedUsed.Remove(slot);
         _equipped[slot] = item.Id;
         count = Math.Min(count, item.StackLimit);
         if (count > 1) _equippedCounts[slot] = count;
@@ -454,10 +502,12 @@ public sealed class CharacterState
     {
         _equipped.Remove(slot);
         _equippedCounts.Remove(slot);
+        _equippedUsed.Remove(slot);
     }
 
     private void GearChanged()
     {
+        SyncWornEffects();
         Recalculate();
         EquipmentChanged?.Invoke();
         NotifyChanged();
@@ -478,6 +528,7 @@ public sealed class CharacterState
         if (ids.Count == 0) return false;
         _equipped.Clear();
         _equippedCounts.Clear();
+        _equippedUsed.Clear();
         foreach (string id in ids)
         {
             ItemDef? item = ItemDatabase.Get(id);
@@ -485,6 +536,7 @@ public sealed class CharacterState
             if (!item.AllowsClass(Class.ToString())) continue;
             _equipped[item.Slot] = item.Id;
         }
+        SyncWornEffects();
         Recalculate();
         EquipmentChanged?.Invoke();
         NotifyChanged();
@@ -533,8 +585,27 @@ public sealed class CharacterState
         if (_effects.Count == 0) return;
         _effects.Clear();
         _effectTickAccum = 0f;
+        SyncWornEffects();
         Recalculate();
         NotifyChanged();
+    }
+
+    /// <summary>Gives the worn items' lasting effects, and takes back those of items that came off. Two of the same do not add up.</summary>
+    private void SyncWornEffects()
+    {
+        var worn = new Dictionary<string, ActiveEffect>();
+        foreach (ItemDef item in EquippedItems())
+        {
+            if (item.Worn is not { } source || ItemSpells.Get(source.SpellId) is not { } spell) continue;
+            if (Combat.SpellEffects.Build(spell, source.Level > 0 ? source.Level : _level, _level, onPlayer: true, new Random(1)) is not { } effect) continue;
+            effect.Id = ActiveEffect.WornPrefix + spell.Id;
+            effect.Source = item.Name;
+            effect.IsDebuff = false;
+            effect.DurationSeconds = effect.RemainingSeconds = 0f;
+            worn[effect.Id] = effect;
+        }
+        _effects.RemoveAll(e => e.IsWorn);
+        _effects.AddRange(worn.Values);
     }
 
     /// <summary>
@@ -554,7 +625,7 @@ public sealed class CharacterState
             bool wasAlive = IsAlive;
             foreach (ActiveEffect effect in _effects)
             {
-                if (effect.HpPerTick != 0 && _hp > 0 && !(DebugUnkillable && effect.HpPerTick < 0))
+                if (effect.HpPerTick != 0 && _hp > 0 && !((DebugUnkillable || IsInvulnerable) && effect.HpPerTick < 0))
                 {
                     int previous = _hp;
                     _hp = Math.Clamp(_hp + effect.HpPerTick, 0, _maxHp);
@@ -616,7 +687,7 @@ public sealed class CharacterState
         int agility = GetStat(StatId.Agility);
         int strength = GetStat(StatId.Strength);
 
-        _maxHp = Math.Max(1, HpContribution(stamina) + EquipmentStatTotal("HP"));
+        _maxHp = Math.Max(1, HpContribution(stamina) + EquipmentStatTotal("HP") + _effects.Sum(e => e.MaxHpModifier));
         if (cls.ManaStat.HasValue)
             _maxMana = Math.Max(0, ManaContribution(GetStat(cls.ManaStat.Value)) + EquipmentStatTotal("MANA"));
         else
@@ -624,7 +695,7 @@ public sealed class CharacterState
         _maxEndurance = Math.Max(0, EnduranceContribution(stamina) + EquipmentStatTotal("END"));
         _armorClass = Math.Max(0, 10 + Level * 2 + AgilityArmorClass(agility) + EquipmentStatTotal("AC") +
                                   _effects.Sum(e => e.AcModifier));
-        _attackPower = Math.Max(1, strength + Level * 2 + EquipmentStatTotal("ATK"));
+        _attackPower = Math.Max(1, strength + Level * 2 + EquipmentStatTotal("ATK") + _effects.Sum(e => e.AttackModifier));
         // Worn haste does not stack. Only the best item counts.
         _hastePct = EquippedItems().Select(i => i.HastePct).DefaultIfEmpty().Max() + _effects.Sum(e => e.HastePct);
 
@@ -695,6 +766,13 @@ public sealed class CharacterState
         NotifyChanged();
     }
 
+    public void RestoreEndurance(int amount)
+    {
+        if (amount == 0) return;
+        _endurance = Math.Clamp(_endurance + amount, 0, _maxEndurance);
+        NotifyChanged();
+    }
+
     public void RestoreAll()
     {
         RestoreAllInternal();
@@ -726,6 +804,7 @@ public sealed class CharacterState
 
         if (_level != oldLevel)
         {
+            SyncWornEffects();
             Recalculate();
             if (_hp > 0)
             {
@@ -750,6 +829,7 @@ public sealed class CharacterState
         int oldLevel = _level;
         _level = clamped;
         _experience = ClassicLeveling.XpAtStartOfLevel(Race, Class, clamped);
+        SyncWornEffects();
         Recalculate();
         RestoreAllInternal();
         NotifyChanged();

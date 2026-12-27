@@ -1,0 +1,58 @@
+# Item effects
+
+Items cast their spell when used, weapons proc in combat, and worn effects last while the item is on. 100 items have a click, 58 a proc and 15 a worn effect (not counting haste, which works through [gear](loot-and-inventory.md#gear-slots)).
+
+## In the game
+
+- **Use:** right-click the item in a bag or in its gear slot. The tooltip names the spell, how the item has to be used, and the charges left.
+- **Where it works:** some items work from any slot, some only when worn, some only for their classes. This comes from the item data.
+- **Charges:** potions and other expendables are gone after the last charge. Wands and the like stay, empty. A stack loses one item a use. Spent charges move with the item and are saved. A new copy is full, and no merchant recharges one.
+- **Casting:** an item without a cast time works at once, at most four times a second. That is how the Manastone can be used quickly. Other casts can be interrupted, and cost no mana.
+- **Target:** harmful spells need a target in range. Helpful ones land on the player. Nullify Magic strips the target, or the player when there is no target.
+- **Procs:** each swing rolls once per hand, hit or miss. The chance is `(0.0004166667 + 0.000011437908 x dexterity, at most 255) x weapon delay`. The level on the item is required. With average dexterity that is about one proc every two minutes.
+- **Poison:** rogues only. It coats the main-hand weapon for its next proc.
+- **Worn effects:** they never time out, are not shown as buffs, and do not add up when two items have the same one. The level on the item sets the strength and is no requirement.
+- **Buffs:** double-click a buff to remove it, for example to end an illusion.
+
+## Special effects
+
+| Effect | What happens |
+| --- | --- |
+| Manastone | 60 health become 20 mana. It refuses when that would kill. |
+| Illusions | The body, its height and the faction reaction change. Creatures that now think otherwise decide again whether to attack. The Guise and the Mask of Deception give a dark elf, the Amulet of Necropotence a skeleton. |
+| Invisibility | Creatures overlook the player, except those that see the invisible. The kind that hides from the undead works on those only. Attacking or casting ends it. |
+| Levitation | Slow falls, and a walk over water. The sinking speed of 2.5 m/s was set by feel. |
+| Divine Aura | Nothing hurts the player, who cannot attack or cast meanwhile. |
+| Gate, Circle of Karana and others | Travel to the guild hall or the spell's zone. A zone is prepared first if it was never visited. |
+| Shadow Step | A jump of up to 15 m in a random direction. The distance is a guess. |
+| Glimpse | The camera zooms in. |
+| Reclaim Energy | The pet goes, and returns up to 75% of its mana cost. |
+| Staffs and wands that summon | The pet of that spell, with its level and hit points. |
+
+## Sources
+
+- Charges in the loot data are charges, not copies: a wand with 5 charges drops once.
+- Items and spells come from the TAKP database, a later emulator set to March 2000. Spells use the client file of 14 March 2000 where it has them. The proc formula, cast rules and the behavior of empty items come from the same emulator's code, not from the period.
+- `tools/import-loot.cjs` writes `Loot.items.json` (which item has which effect) and `ItemSpells.json` (the spells and pets). `tools/eq-spells.cjs` is shared with the mob spell builder. Do not edit the JSON by hand.
+
+## Code
+
+- `Scripts/Game/Combat/CombatEngine.ItemEffects.cs`: use, targets, procs and what lands.
+- `Scripts/Game/Combat/SpellEffects.cs`: turns a spell into a lasting effect, for players and mobs.
+- `Scripts/Game/Items/ItemUse.cs`: one item where it lies, and its charges.
+- `Scripts/Game/GameplaySession.ItemEffects.cs`: travel, illusions, levitation and zoom.
+
+## Known gaps
+
+- The Eye of Zomm (Crystalline Orb) needs a flying eye to look through. Until then it refuses without using a charge.
+- Rain spells hit once instead of three times.
+- See Invisible, Enduring Breath and night vision show as buffs or do nothing. The game has no invisible creatures, drowning or dark nights that need them.
+- Locate Corpse only gives a message, because the player leaves no corpse.
+- The tree illusion uses the treant, because trees are not creature models. An illusion whose model is missing keeps the old body. Skeletons and elementals show no armor.
+- Items cannot be put on the hotbar.
+- Race limits are shown and not enforced.
+- The player's own illusion, levitation and invisibility spells are not in the game yet. What they would do now exists.
+
+## Checks
+
+`CAMP_CHECK_ITEMFX_ONLY=1` with `--self-test` checks the rules without assets and uses every item once. A zone code in place of the 1 also checks illusions, levitation, zoom and travel in that zone. `CAMP_CHECK_INVENTORY_ONLY=1` checks the right-click and charges with the pointer.

@@ -104,6 +104,9 @@ public sealed class PetState
     [System.Text.Json.Serialization.JsonIgnore]
     public CombatMob? Target { get; set; }
     public bool Defensive { get; set; } = true;
+    internal const string FromItem = "item:";
+    /// <summary>An item made this pet, so no ability has to be known for it.</summary>
+    internal bool IsFromItem => TemplateId.StartsWith(FromItem, StringComparison.Ordinal);
     public bool IsAlive => Hp > 0;
 
     public static PetState Create(PetTemplateDef template, int ownerLevel)
@@ -342,7 +345,7 @@ public sealed partial class CombatEngine
         bool Lost(AbilityDef? a) => a != null && !_player.CanUse(a);
         if (Lost(_activeSong) || Lost(_casting) && _casting!.Kind == AbilityKind.Song || _melody.Any(id => Lost(AbilityDatabase.Get(id)))) StopSong();
         if (Lost(_casting)) InterruptCast("");
-        if (_pet != null && !AbilityDatabase.All.Any(a => a.PetTemplateId == _pet.TemplateId && _player.CanUse(a))) DismissPet();
+        if (_pet != null && !_pet.IsFromItem && !AbilityDatabase.All.Any(a => a.PetTemplateId == _pet.TemplateId && _player.CanUse(a))) DismissPet();
         foreach (var effect in _player.ActiveEffects.Where(e => !e.IsDebuff).ToArray())
             if (AbilityDatabase.ForEffect(effect.Id) is { } source && !_player.HasLearned(source.Id)) _player.RemoveEffect(effect.Id);
     }
@@ -394,6 +397,7 @@ public sealed partial class CombatEngine
         if (!_player.IsAlive) return false;
         if (ability.Id == "bard_melody") return ToggleMelody();
         if (_player.IsHelpless) { Message?.Invoke("You cannot act."); return false; }
+        if (_player.IsInvulnerable) { Message?.Invoke(InvulnerableMessage); return false; }
         if (_feigned) { _feigned = false; _feignTimer = 0f; }
         if (ability.Kind is AbilityKind.Spell or AbilityKind.Song && _player.IsSilenced) { Message?.Invoke("You are silenced."); return false; }
         if (_casting != null && ability.Kind == AbilityKind.Spell) { Message?.Invoke("You are already casting."); return false; }
@@ -428,6 +432,8 @@ public sealed partial class CombatEngine
             _melodyEnabled = false;
             Message?.Invoke("Your melody ends.");
         }
+
+        BreakInvisibility();
 
         // Fizzle is rolled when the cast starts (docs/reference/classes-leveling.md). Spells burn half mana on a fizzle;
         // bard songs simply miss a note and cost nothing.
@@ -688,6 +694,7 @@ public sealed partial class CombatEngine
         _castRemaining = 0f;
         _castTotal = 0f;
         if (ability == null || !_player.IsAlive) return;
+        if (ReferenceEquals(ability, _itemLook)) { FinishItemCast(target); return; }
 
         if (ability.TargetType == AbilityTarget.SingleEnemy && (target == null || !target.IsAlive))
         {
@@ -852,7 +859,11 @@ public sealed partial class CombatEngine
             {
                 CombatMob struck = _strikeTarget;
                 _strikeTarget = null;
-                if (struck.IsAlive) PlayerMeleeSwing(struck);
+                if (struck.IsAlive)
+                {
+                    PlayerMeleeSwing(struck);
+                    TryWeaponProc(struck, EquipSlot.MainHand);
+                }
                 if (!_autoAttack) return;
             }
         }
@@ -863,13 +874,17 @@ public sealed partial class CombatEngine
             {
                 CombatMob struck = _offStrikeTarget;
                 _offStrikeTarget = null;
-                if (struck.IsAlive) PlayerMeleeSwing(struck, EquipSlot.OffHand);
+                if (struck.IsAlive)
+                {
+                    PlayerMeleeSwing(struck, EquipSlot.OffHand);
+                    TryWeaponProc(struck, EquipSlot.OffHand);
+                }
                 if (!_autoAttack) return;
             }
         }
         // Stay armed while engaged, but never pick a replacement target for the player.
         if (Target == null || !Target.IsAlive || Target.IsCharmed) return;
-        if (!_player.IsAlive || _player.IsHelpless || _feigned) return;
+        if (!_player.IsAlive || _player.IsHelpless || _player.IsInvulnerable || _feigned) return;
         if (!InMeleeRange(Target))
         {
             _rangeWarning -= dt;
@@ -886,6 +901,7 @@ public sealed partial class CombatEngine
         _swingTimer -= dt;
         if (_swingTimer > 0f) return;
         _swingTimer = GetWeaponDelaySeconds();
+        BreakInvisibility();
         Target.Aggroed = true;
         _strikeTarget = Target;
         _strikeTimer = ImpactSeconds;
@@ -904,6 +920,7 @@ public sealed partial class CombatEngine
         _offSwingTimer = GetWeaponDelaySeconds(EquipSlot.OffHand);
         RollSkillUp(SkillDatabase.DualWield);
         if (_rng.Next(400) >= _player.GetSkill(SkillDatabase.DualWield) + _player.Level) return;
+        BreakInvisibility();
         target.Aggroed = true;
         _offStrikeTarget = target;
         _offStrikeTimer = ImpactSeconds;
@@ -1166,6 +1183,7 @@ public sealed partial class CombatEngine
             return;
         }
 
+        if (_player.IsInvulnerable) return;
         if (melee)
         {
             int shield = _player.ActiveEffects.Sum(e => e.DamageShield);

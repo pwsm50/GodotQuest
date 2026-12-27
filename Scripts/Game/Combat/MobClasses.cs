@@ -75,6 +75,8 @@ public sealed record MobSpell
     public string OnOther { get; init; } = "";
     public string PetType { get; init; } = "";
     public int RecourseId { get; init; }
+    /// <summary>Where a teleport leads.</summary>
+    public SpellDestination? Destination { get; init; }
     /// <summary>How hard the spell throws its target back.</summary>
     public int Push { get; init; }
     public IReadOnlyList<MobSpellEffect> Effects { get; init; } = Array.Empty<MobSpellEffect>();
@@ -104,6 +106,9 @@ public sealed record MobSpell
         return ticks < 0 ? -1f : ticks == 0 && DurationFormula == 0 ? 0f : Math.Max(1, ticks) * CombatEngine.EffectTickSeconds;
     }
 }
+
+/// <summary>A place in EverQuest's own coordinates, with the heading in its 512 steps.</summary>
+public sealed record SpellDestination(string Zone, float X, float Y, float Z, float Heading);
 
 /// <summary>One line of a spell list. A priority of 0 is cast whenever it is ready.</summary>
 public sealed record MobSpellEntry(MobSpell Spell, MobSpellUse Use, int MinLevel, int MaxLevel, int Priority, int Mana, int Recast, int ResistAdjust);
@@ -141,6 +146,10 @@ public sealed record MobProfile
     public IReadOnlyDictionary<ResistType, int> Resists { get; init; } = new Dictionary<ResistType, int>();
     public IReadOnlyDictionary<MobSpecial, int[]> Specials { get; init; } = new Dictionary<MobSpecial, int[]>();
     public int Faction { get; init; }
+    /// <summary>EverQuest's number for what the creature is made of, or 0 when no source says.</summary>
+    public int BodyType { get; init; }
+    public bool SeesInvisible { get; init; }
+    public bool SeesHiddenFromUndead { get; init; }
     /// <summary>The source's own combat numbers, or 0. The spawn data decides what the game uses.</summary>
     public int ListedAc { get; init; }
     public int ListedMinHit { get; init; }
@@ -275,7 +284,7 @@ public static class MobClassDatabase
         return data;
     }
 
-    private static MobSpell ReadSpell(int id, JsonElement row)
+    internal static MobSpell ReadSpell(int id, JsonElement row)
     {
         int Int(string name) => (int)row.GetProperty(name).GetDouble();
         string Text(string name) => row.GetProperty(name).GetString() ?? "";
@@ -291,6 +300,8 @@ public static class MobClassDatabase
             Mana = Int("mana"), RangeMeters = Int("range") * MetersPerUnit, AreaMeters = Int("area") * MetersPerUnit, TargetType = Int("target"),
             Resist = resist, ResistAdjust = Int("resistDiff"), IsBeneficial = good, DurationFormula = Int("durationFormula"), DurationLimit = Int("duration"),
             OnYou = Text("onYou"), OnOther = Text("onOther"), PetType = Text("pet"), RecourseId = Int("recourse"), Push = Int("push"), Effects = effects,
+            Destination = row.TryGetProperty("to", out JsonElement to)
+                ? new(to[0].GetString()!, to[1].GetSingle(), to[2].GetSingle(), to[3].GetSingle(), to[4].GetSingle()) : null,
             Look = new AbilityDef
             {
                 Id = "mob:" + id, Name = Text("name"), Kind = AbilityKind.Spell, Resist = resist, IsDebuff = !good, CastTimeSeconds = Int("cast") / 1000f,
@@ -334,6 +345,7 @@ public static class MobClassDatabase
             Resists = ResistOrder.Zip(resists).ToDictionary(p => p.First, p => p.Second),
             ListedAc = combat[0], ListedMinHit = combat[1], ListedMaxHit = combat[2],
             Specials = ReadSpecials(row[at + 10].GetString() ?? ""), Faction = row[at + 11].GetInt32(),
+            BodyType = row[at + 12][0].GetInt32(), SeesInvisible = row[at + 12][1].GetInt32() != 0, SeesHiddenFromUndead = row[at + 12][2].GetInt32() != 0,
         };
     }
 

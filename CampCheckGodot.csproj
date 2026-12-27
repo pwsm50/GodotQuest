@@ -18,6 +18,7 @@
     <EmbeddedResource Include="Scripts\Game\Content\ModelSizes.json" LogicalName="ModelSizes.json" />
     <EmbeddedResource Include="Scripts\Game\Content\ItemLooks.json" LogicalName="ItemLooks.json" />
     <EmbeddedResource Include="Scripts\Game\Content\MobClasses.json" LogicalName="MobClasses.json" />
+    <EmbeddedResource Include="Scripts\Game\Content\ItemSpells.json" LogicalName="ItemSpells.json" />
     <EmbeddedResource Include="Scripts\Game\Content\Loot.items.json" LogicalName="Loot.items.json" />
     <EmbeddedResource Include="Scripts\Game\Content\Loot.tables.json" LogicalName="Loot.tables.json" />
     <EmbeddedResource Include="Scripts\Game\Content\Merchants.json" LogicalName="Merchants.json" />
