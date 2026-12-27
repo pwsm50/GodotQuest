@@ -29,7 +29,7 @@ public partial class GameplaySession
     {
         DoorDef[] defs = ZoneDoorData.Load(_world.ZoneCode);
         if (defs.Length == 0) return;
-        if (EqObjectModels.Installation(_world.AssetsRoot) is not { } installation
+        if (EqObjectModels.Installation(_world.AssetsRoot, _world.ZoneCode) is not { } installation
             || EqZoneMapper.TryLoad(_world.AssetsRoot, _world.ZoneCode, _world.Meta.UnitScale) is not { } mapper)
         {
             GD.PushWarning($"Camp Check: {_world.ZoneCode} has doors, but the EverQuest installation or the zone's regions map was not found, so none are shown.");

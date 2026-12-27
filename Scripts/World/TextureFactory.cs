@@ -176,7 +176,8 @@ public static class TextureFactory
         else
         {
             Color c = FallbackColor(m.Name);
-            mat.AlbedoColor = new Color(c.R * fr, c.G * fg, c.B * fb, 1f);
+            // EverQuest's invisible surfaces have no texture and no opacity.
+            mat.AlbedoColor = new Color(c.R * fr, c.G * fg, c.B * fb, fa);
         }
 
         switch (m.AlphaMode)

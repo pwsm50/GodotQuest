@@ -230,7 +230,8 @@ public abstract partial class CampCheckApp : Node3D
                 try
                 {
                     bool passed = DoorChecks.RunRules();
-                    if (doors != "1")
+                    if (doors == "models") passed &= DoorChecks.RunModels(EqAssetsIndex.ResolveAssetsRoot(opts.Assets));
+                    else if (doors != "1")
                     {
                         await StartWorldAsync(opts,false,CreateDefaultDraft(),doors.Split(':')[0],null,"Door checks");
                         if (_session?.Gameplay is not {} doorGame) { GetTree().Quit(1); return; }
