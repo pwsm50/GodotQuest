@@ -4,7 +4,7 @@ Opened 26 to 27 July 1999. On 10 August 1999 entry was limited to level 46 and t
 
 ## Cazic Thule
 
-TAKP id 72005. Level 55 shadow knight, 32,000 hit points (capture and TAKP agree), hits 64 to 425 every 1.8 s. Resists magic 100, cold 70, disease 340, fire 425, poison 340. Immune to slow, mesmerize, charm, stun, fear, pacify, nonmagical weapons and ranged spells (TAKP).
+TAKP id 72005. Level 55 shadow knight, 32,000 hit points (capture and TAKP agree), hits 64 to 425 every 1.8 s. Resists magic 100, cold 70, disease 340, fire 425, poison 340. Immune to slow, mesmerize, charm, stun, fear, pacify and nonmagical weapons (TAKP).
 
 | Mechanic | Values | Evidence | Confidence |
 | --- | --- | --- | --- |

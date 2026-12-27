@@ -2,7 +2,7 @@
 
 Nagafen's Lair and Permafrost were rebuilt about 28 June 1999. In January 2000 they gained the area fear and began stripping buffs (post 13569, 24 January 2000: "the new AE Fear"), and by February they hit harder (14583, 14596).
 
-Both: summon, hit only by magical weapons, immune to fear, stun, charm, mesmerize and ranged spells (TAKP), see invisible (patch, 20 October 1999), flee at 10% health (TAKP).
+Both: summon, hit only by magical weapons, immune to fear, stun, charm and mesmerize (TAKP), see invisible (patch, 20 October 1999), flee at 10% health in TAKP. In the game raid bosses fight to the end.
 
 ## Lord Nagafen
 
@@ -14,7 +14,7 @@ TAKP id 32040. Level 55 warrior, 32,000 hit points (capture and TAKP agree), hit
 | Dragon Roar | Fear, up to 3 ticks, magic resist, area 300, every 36 s, instant | file March 2000; post 16997 | High |
 
 - **Conflict by date:** on the February 1999 CD Lava Breath had range 80, area 40 and no dispel. Dragon Roar is not in the May 1999 spell list. The March 2000 version is built.
-- The breath can be partly resisted. A player close to the dragon takes more than one far back (13569).
+- The breath can be partly resisted. A player close to the dragon takes more than one far back (13569), which is not built.
 - **Conflict, which buff goes first:** the first slots (16997) or a random one (13569, two of the middle buffs lost). Built: whatever the shared dispel rule does.
 
 ## Lady Vox

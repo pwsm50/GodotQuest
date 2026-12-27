@@ -67,6 +67,7 @@ public sealed partial class CombatMob
         CastRemaining = EnrageRemaining = EnrageWait = SummonWait = NextLook = ClassAttackWait = 0f;
         KnightAbilityUsed = false;
         SpellReady.Clear();
+        ResetRaid();
     }
 
     public int Resist(ResistType type)
@@ -374,6 +375,7 @@ public sealed partial class CombatEngine
             else if (fx.Kind == 15 && spell.DurationFormula == 0 && value < 0) _player.SpendMana(Math.Min(_player.Mana, -value));
             else if (fx.Kind == 27) DispelPlayer(value);
         }
+        ThrowPlayer(mob, spell);
         ActiveEffect? lasting = BuildMobEffect(spell, mob.Level, onPlayer: true);
         if (lasting != null)
         {
@@ -525,7 +527,8 @@ public sealed partial class CombatEngine
         if (mob.IsControlled || mob.IsCharmed || mob.Fleeing && !mob.Cornered) return;
         if (InMeleeRange(mob)) { UseClassAttack(mob); return; }
         // The game leaves out levels 48 to 50, because some creatures share one entry with levels that should not summon.
-        if (mob.SummonWait > 0f || !profile.Has(MobSpecial.Summon) || mob.Level is > 47 and < 51) return;
+        if (mob.SummonWait > 0f || !profile.Has(MobSpecial.Summon) || mob.Level is > 47 and < 51 && mob.Raid == null) return;
+        if (mob.PlayerDamage * 100L <= mob.MaxHp * (long)SummonDamagePercent) return;
         if (mob.Hp * 100L > mob.MaxHp * (long)profile.Setting(MobSpecial.Summon, 1, 97)) return;
         mob.SummonWait = profile.Setting(MobSpecial.Summon, 0, 11000) / 1000f;
         Near(mob, $"{mob.Name} says, 'You will not evade me, {_player.Name}!'");

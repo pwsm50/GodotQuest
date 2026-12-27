@@ -6,6 +6,14 @@ Evil eyes in Lower Guk drop the Manastone and ghoul assassins the Guise of the D
 
 Items know whether they are magic. Creatures such as will-o-wisps are now only hurt by magic weapons, a monk's fists from level 30, or the fists of a monk or bard in magic gloves.
 
+## Unreleased — Raid boss mechanics
+
+22 raid bosses fight as they did around March 2000: Lord Nagafen, Lady Vox, Phinigel Autropos, Master Yael, five in the Plane of Fear, two in the Plane of Hate and eleven in the Plane of Sky. Dragons breathe, roar in fear and strip buffs. Cazic Thule, Innoruuk and others shout a name and kill its owner. Cazic Thule calls his whole plane, and fighting his dracoliche or golems wakes him. The Maestro heals by what his area lifetap takes. Avatar Power and Gravity Flux throw the player. Rampage and flurry are off for them, because they came later. See [raid bosses](docs/reference/raid-bosses.md) and [the research](docs/research/raid-mobs/README.md).
+
+For every creature: a frightened player now runs instead of standing still, and summoning needs more than 10% damage done to the summoner.
+
+CAMP_CHECK_RAID_ONLY checks the rules, or how they act in a zone.
+
 ## Unreleased — Mob classes, spells and abilities
 
 Mobs have their EverQuest class with mana, stamina, resists and abilities, and use them. Casters nuke, heal, root, snare, slow, buff themselves and call pets. Warriors bash and kick, rogues backstab, monks strike and shadowknights use Harm Touch. Snakes poison, ghouls root, and strong creatures summon, enrage or flurry. The player's spells can now be resisted, and creatures immune to stun, mez, charm, fear, snare, magic or weapons are. Mobs from level 8 can attack twice. The data covers 6,665 creatures in the 73 launch zones and Greater Faydark. It is a later reconstruction and not launch data. See [mob classes](docs/reference/mob-classes.md).

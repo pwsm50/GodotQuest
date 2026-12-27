@@ -55,7 +55,7 @@ public readonly record struct MobSpellEffect(int Kind, int Base, int Max, int Fo
 }
 
 /// <summary>A spell as creatures cast it. Distances are in meters and times in seconds.</summary>
-public sealed class MobSpell
+public sealed record MobSpell
 {
     public int Id { get; init; }
     public string Name { get; init; } = "";
@@ -75,6 +75,8 @@ public sealed class MobSpell
     public string OnOther { get; init; } = "";
     public string PetType { get; init; } = "";
     public int RecourseId { get; init; }
+    /// <summary>How hard the spell throws its target back.</summary>
+    public int Push { get; init; }
     public IReadOnlyList<MobSpellEffect> Effects { get; init; } = Array.Empty<MobSpellEffect>();
     /// <summary>The same spell in the form the particle and sound code understands.</summary>
     public AbilityDef Look { get; init; } = new();
@@ -82,7 +84,8 @@ public sealed class MobSpell
     public bool IsSelfOnly => TargetType == 6;
     /// <summary>Centered on the caster, so its reach is the area and not the range.</summary>
     public bool IsAroundCaster => TargetType == 4;
-    public bool IsLifetap => TargetType == 13;
+    internal const int LifetapTarget = 13;
+    public bool IsLifetap => TargetType == LifetapTarget;
     public bool IsDirectDamage => DurationFormula == 0 && Has(0, 79) && !IsBeneficial;
     public float ReachMeters => IsAroundCaster ? AreaMeters : RangeMeters;
     public bool Has(params int[] kinds) => Effects.Any(e => kinds.Contains(e.Kind));
@@ -287,7 +290,7 @@ public static class MobClassDatabase
             Id = id, Name = Text("name"), CastSeconds = Int("cast") / 1000f, RecoverySeconds = Int("recovery") / 1000f, RecastSeconds = Int("recast") / 1000f,
             Mana = Int("mana"), RangeMeters = Int("range") * MetersPerUnit, AreaMeters = Int("area") * MetersPerUnit, TargetType = Int("target"),
             Resist = resist, ResistAdjust = Int("resistDiff"), IsBeneficial = good, DurationFormula = Int("durationFormula"), DurationLimit = Int("duration"),
-            OnYou = Text("onYou"), OnOther = Text("onOther"), PetType = Text("pet"), RecourseId = Int("recourse"), Effects = effects,
+            OnYou = Text("onYou"), OnOther = Text("onOther"), PetType = Text("pet"), RecourseId = Int("recourse"), Push = Int("push"), Effects = effects,
             Look = new AbilityDef
             {
                 Id = "mob:" + id, Name = Text("name"), Kind = AbilityKind.Spell, Resist = resist, IsDebuff = !good, CastTimeSeconds = Int("cast") / 1000f,

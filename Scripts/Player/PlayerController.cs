@@ -139,6 +139,9 @@ public partial class PlayerController : CharacterBody3D
     /// <summary>World-space direction the visible avatar faces (model local +X after the facing offset).</summary>
     /// <summary>When false, WASD/Space/Shift input is ignored (menus, UI edit mode, stun/mez).</summary>
     public bool InputEnabled { get; set; } = true;
+    /// <summary>Runs this way whatever the player does, as in fear. Null leaves them in control.</summary>
+    internal Vector3? DrivenDirection { get; set; }
+    private Vector3? _launch;
 
     /// <summary>Current run speed from the character sheet (buffs such as Selo's/SoW raise this).</summary>
     public bool DebugMovement { get; private set; }
@@ -417,6 +420,11 @@ public partial class PlayerController : CharacterBody3D
             Vector3 facingRight = new(-MathF.Cos(FacingYaw), 0f, MathF.Sin(FacingYaw));
             wishDir = facingForward * moveInput.Y + facingRight * moveInput.X;
         }
+        if (DrivenDirection is { } driven && !_dead)
+        {
+            wishDir = driven;
+            FacingYaw = MathF.Atan2(driven.X, driven.Z);
+        }
         if (wishDir.LengthSquared() > 1f) wishDir = wishDir.Normalized();
         if (wishDir.LengthSquared() < 1e-6f) wishDir = Vector3.Zero;
 
@@ -499,6 +507,13 @@ public partial class PlayerController : CharacterBody3D
             Velocity = new Vector3(Velocity.X, Velocity.Y - Gravity * dt, Velocity.Z);
         else if (!Flying && !_swimming && Velocity.Y < 0f)
             Velocity = new Vector3(Velocity.X, 0f, Velocity.Z);
+
+        if (_launch is { } launch)
+        {
+            _launch = null;
+            Velocity = launch;
+            grounded = false;
+        }
 
         Vector3 before = GlobalPosition;
         bool runningOnGround = grounded && !Flying && horizontalBefore.LengthSquared() > 1e-6f;
@@ -979,6 +994,12 @@ public partial class PlayerController : CharacterBody3D
         _testJumpHeld = false;
         _testWalk = false;
         _jumpWasHeld = false;
+    }
+
+    /// <summary>Throws the character through the air. Flying and the dead stay where they are.</summary>
+    internal void Launch(Vector3 velocity)
+    {
+        if (!Flying && !_dead) _launch = velocity;
     }
 
     public void TeleportTo(Vector3 position)
