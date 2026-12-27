@@ -350,7 +350,7 @@ public static class SkillDatabase
     public static int GetCap(string className, int level, string skillId)
     {
         if (Get(skillId) is not { } skill) return 0;
-        // Track is owned by the tracking work. Defense directly contributes to player AC.
+        // Paul chose his own Track caps, see TrackingRules. Defense directly contributes to player AC.
         if (skill.Id is Track or Defense) return SetupCap(className, level, skill.Id);
         var cls = AbilityDatabase.NormalizeClass(className);
         if (!Caps.Value.TryGetValue(cls, out var table) || !table.TryGetValue(skill.Id, out var levels)) return 0;
@@ -441,7 +441,7 @@ public static class SkillDatabase
     /// <summary>The highest value the class can ever reach, at any level. Zero for a skill it never learns.</summary>
     public static int GetFinalCap(CharacterState ch, string skillId) => GetCap(ch.Class.ToString(), ClassicLeveling.MaxLevel, skillId);
 
-    /// <summary>Teaches tracking at the level it starts, at the value that level allows. True when it is new.</summary>
+    /// <summary>Teaches tracking to a character without it, at the value their level allows. True when it is new.</summary>
     public static bool LearnTracking(CharacterState ch)
     {
         int cap = GetCap(ch, Track);

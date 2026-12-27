@@ -8,7 +8,7 @@
 
 - Both maps are drawn from the real terrain of each zone, with north up, trees, water, buildings and the ways to other zones. In dungeons and cities they show the floor you are on.
 - The mini map has no frame. Drag its rim to resize it, and switch between a circle and a square with the button. Zone, time and position stand below it. The full map is resized at its corners.
-- Rangers track from level 1, Druids from 20 and Bards from 35. They see creatures in a ring that grows with the skill, and a list of them in the full map. Everyone else sees only the terrain.
+- Rangers, Druids and Bards track from level 1, up to a skill of 200, 125 and 100. They see creatures in a ring that grows with the skill, and a list of them in the full map. Everyone else sees only the terrain.
 - Click a creature in the list and a wisp of light runs along the ground to it, around walls and up stairs. The maps draw a line to it. Click it again to stop.
 - Debug mode has "Raise or lower skills" to try any skill at any value. Your own values come back when you reset them. See [tracking and the maps](docs/reference/tracking.md).
 
