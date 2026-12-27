@@ -91,13 +91,24 @@ internal partial class LootWindow : CanvasLayer
         {
             var header=new Control{CustomMinimumSize=new Vector2(0,58)};
             _rows.AddChild(header);
-            Txt(header,corpse.Name,8,0,532,58,27,Gold,true);
+            bool assign=_loot.Assignable(corpse);
+            Txt(header,corpse.Name,8,0,assign?282:532,58,27,Gold,true);
+            if(assign)
+            {
+                var select=At(header,new OptionButton(),294,2,238,54);
+                Field(select,20);
+                select.AddItem("Assign loot…");
+                var members=_loot.Roster!.Raiders.ToArray();
+                foreach(var member in members) select.AddItem(member.Name);
+                select.ItemSelected+=n=>{ if(n>0) _loot.Award(corpse,members[(int)n-1]); };
+            }
             if(corpse.Copper>0)
-                Btn(header,Currency.Format(corpse.Copper),544,2,244,54,()=>_loot.Take(corpse,null),size:22);
+                Btn(header,Currency.Format(corpse.Copper),544,2,244,54,()=>_loot.Take(corpse,null),size:22).Disabled=_loot.NeedsLeader(corpse);
             foreach(var drop in corpse.Drops)
                 if(ItemDatabase.Get(drop.Id) is {} item) ItemRow(item,corpse,drop);
         }
-        _all.Disabled=_loot.Pending.Count==0;
+        _all.Disabled=_loot.Pending.All(_loot.NeedsLeader);
+        if(_all.Disabled && _loot.Pending.Count>0) { _status.Text="Assign each kill to a raid member above."; return; }
         _status.Text=_all.Disabled ? "No unclaimed loot in this zone." :
             $"{_loot.Pending.Count} remaining   ·   Click, or drag to a slot, to collect   ·   /loot";
     }
@@ -113,6 +124,7 @@ internal partial class LootWindow : CanvasLayer
         Txt(b,title,78,0,438,68,23,"d6cebf",bold:true);
         b.TooltipText=$"{title}  ·  {item.ItemType}\nSell value  {Currency.Format(item.ValueCopper)}";
         if(corpse==null) b.MouseDefaultCursorShape=Control.CursorShape.Arrow;
+        else if(_loot.NeedsLeader(corpse)) b.Disabled=true;
         else ItemDrag.Source(b,()=>new(item.Id,(bag,slot,_)=>_loot.TakeTo(corpse,drop!,bag,slot)));
         var options=At(row,new OptionButton(),544,0,244,68);
         Field(options,22);

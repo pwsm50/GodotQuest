@@ -36,6 +36,7 @@ public partial class GameplaySession
     {
         public Vector3 Home;
         public float HomeYaw;
+        public bool ReturningAfterExit;
         /// <summary>In reach and standing its ground until the target leaves reach again.</summary>
         public bool Holding;
         /// <summary>Guard and mob fighting each other.</summary>
@@ -123,15 +124,48 @@ public partial class GameplaySession
     }
 
     /// <summary>After loading a save, sends displaced spawns that are not fighting back to their posts.</summary>
-    private void ResumePosts()
+    private WorldSave.ReturnPoint? CaptureReturn(SpawnedNpc npc,bool engaged)
+    {
+        if(!_pursuits.TryGetValue(npc.Id,out var pursuit) && !engaged) return null;
+        var home=pursuit?.Home??At(npc);
+        return new(home.X-Content.OriginX,home.Y,home.Z-Content.OriginZ,
+            pursuit?.HomeYaw??npc.Yaw,DateTimeOffset.UtcNow.ToUnixTimeMilliseconds());
+    }
+
+    private void ResumePosts(WorldSave save)
     {
         _pursuits.Clear();
         _trail.Clear();
         foreach (SpawnedNpc npc in Content.Npcs)
         {
             npc.Busy = npc.Swimming = false;
-            if (npc.IsAlive && npc.Route == null && npc.Def.Point?.Box == null && MathF.Abs(npc.OffsetX - npc.Def.OffsetX) + MathF.Abs(npc.OffsetZ - npc.Def.OffsetZ) > 0.5f)
-                Engage(npc);
+            if (!npc.IsAlive || !save.Actors.TryGetValue(npc.Id,out var state)) continue;
+            var post=state.ReturnTo;
+            bool displaced=npc.Route==null && npc.Def.Point?.Box==null && MathF.Abs(npc.OffsetX-npc.Def.OffsetX)+MathF.Abs(npc.OffsetZ-npc.Def.OffsetZ)>.5f;
+            if(post==null && !state.Aggro && !state.AggroPet && !displaced) continue;
+            var p=Engage(npc);
+            p.ReturningAfterExit=true;
+            if(post!=null)
+            {
+                p.Home=new Vector3(Content.OriginX+post.X,post.Y,Content.OriginZ+post.Z);
+                p.HomeYaw=post.Yaw;
+            }
+            else if(npc.Route is {} route && route.Points.Count>0)
+            {
+                // Legacy saves lack the precise break point. Rejoin the saved patrol leg.
+                var point=route.Points[Math.Clamp(npc.PathIndex,0,route.Points.Count-1)];
+                p.Home=new Vector3(Content.OriginX+point.OffsetX,point.FloorHint??npc.HomeY,Content.OriginZ+point.OffsetZ);
+            }
+            float speed=npc.Def.Kind==NpcKind.Guard ? GuardSpeed : ChaseSpeed;
+            double away=post==null ? 0 : Math.Max(0,(DateTimeOffset.UtcNow.ToUnixTimeMilliseconds()-(double)post.StartedMs)/1000);
+            // Unloaded zones have no physics ticks. Avoid replaying an entire absence.
+            if(away*speed>=At(npc).DistanceTo(p.Home))
+            {
+                Place(npc,p.Home);
+                npc.Yaw=p.HomeYaw;
+                EndPursuit(npc);
+            }
+            else if(away>0) GoHome(npc,p,speed,(float)Math.Min(away,5));
         }
     }
 
@@ -160,7 +194,7 @@ public partial class GameplaySession
         else if (!mob.Aggroed)
         {
             // A boss that has given up ignores the player until it is home.
-            bool retreating = npc.Def.IsRaidBoss && npc.Busy;
+            bool retreating = p?.ReturningAfterExit==true || npc.Def.IsRaidBoss && npc.Busy;
             if (!retreating && mob.AttacksOnSight) TryAggro(npc, mob, at, player);
         }
         else if (npc.Def.IsRaidBoss && at.DistanceTo(Engage(npc).Home) > RaidLeashMeters)
@@ -177,6 +211,7 @@ public partial class GameplaySession
         if (mob.Aggroed)
         {
             p = Engage(npc);
+            p.ReturningAfterExit=false;
             p.Foe = null;
             CallFriends(npc, mob, p, at, dt);
             mob.Fleeing = mob.IsFeared || WantsToRun(npc, mob, at);
@@ -347,8 +382,7 @@ public partial class GameplaySession
                 p.VigilTimer = p.SwingTimer = 0f;
                 CombatMob mob = _combatMobs[intruder.Id];
                 if (!mob.Aggroed) Engage(intruder).Foe = guard;
-                if (Planar(At(guard), new Vector3(Combat.PlayerX, 0f, Combat.PlayerZ)) < 40f)
-                    Say(ChatKind.Combat, $"{guard.Name} attacks {intruder.Name}!");
+                Nearby(guard,ChatKind.Combat, $"{guard.Name} attacks {intruder.Name}!");
             }
             else if (p is { VigilTimer: > 0f })
             {

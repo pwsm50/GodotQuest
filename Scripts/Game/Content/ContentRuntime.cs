@@ -266,6 +266,7 @@ public sealed partial class ContentRuntime
         var npc = new SpawnedNpc { Def=def, OriginX=OriginX, OriginZ=OriginZ, OffsetX=def.OffsetX,
             OffsetZ=def.OffsetZ, CurrentHp=def.MaxHp, IsAlive=true };
         UpdateWorldPosition(npc,initial:true);
+        npc.HomeY = npc.WorldY;
         _byId.Add(def.Id,npc);
         _npcs.Add(npc);
         return npc;

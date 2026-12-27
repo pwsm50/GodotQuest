@@ -950,7 +950,7 @@ public sealed partial class CombatEngine
     public void GuardStrike(CombatMob mob, string guard, int level, int min, int max)
     {
         if (!mob.IsAlive || mob.DebugUnkillable) return;
-        bool near = mob.DistanceTo(_playerX, _playerY, _playerZ) <= 30f;
+        bool near = InTextRange(mob);
         float hitChance = Math.Clamp(0.65f + (level - mob.Level) * 0.02f, 0.35f, 0.95f);
         if (_rng.NextDouble() > hitChance)
         {
@@ -964,6 +964,36 @@ public sealed partial class CombatEngine
         if (mob.Hp > 0) return;
         if (near) Message?.Invoke($"{mob.Name} has been slain by {guard}!");
         HandleMobDeath(mob, guard, credited: false);
+    }
+
+    internal void DebugKill(CombatMob mob)
+    {
+        // Explicit debug kills bypass practice protection and mitigation for
+        // this hit alone. All credit, XP and pet cleanup stay in HandleMobDeath.
+        if (!mob.IsAlive || !mob.IsAttackable || !_player.IsAlive) return;
+        bool protectedTarget=mob.DebugUnkillable;
+        try
+        {
+            mob.DebugUnkillable=false;
+            DamageMob(mob,mob.Hp,_player.Name);
+        }
+        finally { mob.DebugUnkillable=protectedTarget; }
+    }
+
+    internal bool InTextRange(CombatMob mob)=>mob.DistanceTo(_playerX,_playerY,_playerZ)<=20f;
+    // The player's own fights always show, since spells reach well past the text range.
+    internal bool ShowsText(CombatMob mob)=>mob.PlayerDamage>0 || mob.Aggroed || mob.AggroPet || InTextRange(mob);
+
+    // Test characters resolve their own spells and swings. Only this engine
+    // commits damage to a live spawn, without assigning threat to the local player.
+    internal void TestPlayerHit(CombatMob mob,string name,int damage)
+    {
+        if (!mob.IsAlive || damage<=0 || mob.DebugUnkillable || mob.Aggroed || mob.PlayerDamage>0) return;
+        int applied=Math.Min(mob.Hp,damage);
+        mob.Hp-=applied;
+        CombatText?.Invoke(mob,"Damage",-applied);
+        if(InTextRange(mob)) Message?.Invoke($"{name} hits {mob.Name} for {applied}.");
+        if(mob.Hp==0) HandleMobDeath(mob,name,credited:false);
     }
 
     /// <summary>Ends a mob without a reward, such as a summoned pet whose owner is gone.</summary>

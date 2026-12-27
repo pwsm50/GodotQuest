@@ -24,6 +24,9 @@ internal sealed class WorldSave
     public string CharacterId { get; set; } = "";
     public Dictionary<string,Spawn> Actors { get; set; } = new();
 
+    // Offsets use the same zone origin as Spawn.X/Z. A saved pursuit is a
+    // return journey, never a reference to a character in another session.
+    public sealed record ReturnPoint(float X,float Y,float Z,float Yaw,long StartedMs);
     public sealed class Spawn
     {
         public NpcDef? Created { get; set; }
@@ -40,6 +43,8 @@ internal sealed class WorldSave
         public int PathIndex { get; set; }
         public int Direction { get; set; }
         public float Wait { get; set; }
+        public ReturnPoint? ReturnTo { get; set; }
+        // Read old saves to recover interrupted patrols. New snapshots omit both flags.
         public bool Aggro { get; set; }
         public bool AggroPet { get; set; }
         public bool Protected { get; set; }
@@ -75,6 +80,7 @@ internal sealed class WorldSave
                     throw new InvalidDataException("Invalid zone save.");
                 foreach (var (id,s) in save.Actors)
                     if (s == null || !float.IsFinite(s.X+s.Y+s.Z+s.Yaw+s.Respawn+s.Wait+s.AttackTimer+s.EffectTimer)
+                        || s.ReturnTo is {} post && !float.IsFinite(post.X+post.Y+post.Z+post.Yaw)
                         || s.Created != null && (s.Created.Id != id || !id.StartsWith("debug_"))
                         || s.Effects?.Any(e => e == null) == true)
                         throw new InvalidDataException("Invalid saved actor.");
@@ -128,7 +134,7 @@ public partial class GameplaySession
                 X = npc.OffsetX, Y = npc.WorldY, Z = npc.OffsetZ, Yaw = npc.Yaw,
                 Hp = mob == null ? npc.CurrentHp : mob.IsAlive ? Math.Max(1, mob.Hp - mob.AppliedHpBonus) : 0, Dead = !npc.IsAlive, Respawn = npc.RespawnTimer,
                 PathIndex = npc.PathIndex, Direction = npc.PathDirection, Wait = npc.WaitTimer,
-                Aggro = mob?.Aggroed == true, AggroPet = mob?.AggroPet == true,
+                ReturnTo = npc.IsAlive ? CaptureReturn(npc,mob?.Aggroed==true) : null,
                 Protected = mob?.DebugUnkillable == true,
                 Mana = mob?.Mana < mob?.MaxMana ? mob?.Mana : null, Stamina = mob?.Stamina < mob?.MaxStamina ? mob?.Stamina : null,
                 AttackTimer = mob?.AttackTimer ?? 0, EffectTimer = mob?.EffectTickAccum ?? 0,
@@ -206,12 +212,17 @@ public partial class GameplaySession
             mob.DebugUnkillable = state.Protected;
             mob.Mana = Math.Clamp(state.Mana ?? mob.MaxMana, 0, mob.MaxMana);
             mob.Stamina = Math.Clamp(state.Stamina ?? mob.MaxStamina, 0, mob.MaxStamina);
-            mob.Aggroed = npc.IsAlive && state.Aggro && characterId == save.CharacterId;
-            mob.AggroPet = mob.Aggroed && state.AggroPet && Combat.Pet is {IsAlive:true};
+            mob.Aggroed = mob.AggroPet = mob.Fleeing = mob.Cornered = false;
+            mob.PlayerDamage = 0;
+            mob.StrikeTimer = 0;
+            mob.Casting = null;
             mob.Effects.Clear();
-            if (npc.IsAlive && state.Effects != null) mob.Effects.AddRange(state.Effects);
+            // A restored player DoT would immediately put the old attacker back on the hate list.
+            if (npc.IsAlive && state.Effects != null)
+                mob.Effects.AddRange(state.Effects.Where(e=>!e.IsDebuff && e.HpPerTick>=0 &&
+                    !e.IsRoot && !e.IsCharm && !e.IsFear && !e.IsMez && !e.IsStun && !e.IsSnare));
         }
-        ResumePosts();
+        ResumePosts(save);
         Actors.Sync(0, _world.CameraRig.Camera.GlobalPosition);
         RefreshHudNow();
     }

@@ -291,6 +291,11 @@ public partial class ContentWorldRenderer : Node3D
 
     internal void SpawnActor(SpawnedNpc npc) => _actors[npc.Id]=BuildActor(npc);
 
+    internal void RemoveTestPlayer(string id)
+    {
+        if (_actors.Remove(id,out var actor)) actor.Holder.QueueFree();
+    }
+
     private Actor BuildActor(SpawnedNpc npc)
     {
         NearMobTemplate template = GetTemplate(npc.Def);

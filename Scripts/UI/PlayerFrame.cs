@@ -65,7 +65,7 @@ internal partial class PlayerFrame : PanelContainer
         _background=Preference(key,"background",true);
         _border=Preference(key,"border",true);
         _showPortrait=Preference(key,"portrait",false);
-        _above=Preference(key,"above",true);
+        _above=Preference(key,"above",!key.StartsWith("party_"));
         AddThemeStyleboxOverride("panel", _skin);
         MouseFilter = MouseFilterEnum.Stop;
         _body = new Control { MouseFilter = MouseFilterEnum.Ignore };
@@ -90,7 +90,7 @@ internal partial class PlayerFrame : PanelContainer
                 label.AddThemeColorOverride("font_outline_color", new Color("090b11aa"));
             }
         }
-        if (key=="target")
+        if (key=="target" || key.StartsWith("party_"))
         {
             _effects = new EffectStrip(null);
             _body.AddChild(_effects);
@@ -115,11 +115,19 @@ internal partial class PlayerFrame : PanelContainer
         Paint();
     }
 
+    internal Func<List<(string,Action)>>? Actions;
     private void OpenMenu(Vector2 at)
     {
         EndPreview();
         Clear(_menu);
-        _menu.Size = new(300,_effects!=null || _key=="frame" ? 270 : 216);
+        var extra=Actions?.Invoke()??[];
+        _menu.Size = new(300,(_effects!=null || _key=="frame" ? 270 : 216)+extra.Count*54);
+        int yAction=266;
+        foreach(var (label,action) in extra)
+        {
+            Btn(_menu,label,12,yAction,276,46,()=>{_dismiss.Hide();action();},size:20);
+            yAction+=54;
+        }
         Section(_menu,_key=="frame" ? "PLAYER FRAME" : "TARGET FRAME",16,10,268);
         void Option(int y,string name,bool on,Action toggle)
         {
@@ -278,6 +286,9 @@ internal partial class PlayerFrame : PanelContainer
         else if (_model!=null) _portrait.ShowActorPortrait(_model);
     }
 
+    internal float SpaceAbove=>_above && _character?.ActiveEffects.Count>0 ? (_effects?.Size.Y??0)+5 : 0;
+    internal float SpaceBelow=>!_above && _character?.ActiveEffects.Count>0 ? (_effects?.Size.Y??0)+5 : 0;
+
     private void PlaceEffects()
     {
         if (_effects==null) return;
@@ -300,9 +311,9 @@ internal partial class PlayerFrame : PanelContainer
             _model=model;
             LayoutFrame();
         }
-        _name.Text=title;
         if (player!=null) Refresh();
         else if (rows>0) SetBar(0,hp,max);
+        _name.Text=title;
         _effects?.Sync(effects??Array.Empty<ActiveEffect>());
         PlaceEffects();
     }
