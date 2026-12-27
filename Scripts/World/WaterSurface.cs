@@ -9,7 +9,7 @@ internal static partial class WaterSurface
 {
     // Texture names of open water and of waterfalls across the classic zones, without their render prefix
     // (d_ for solid, t50_ for see-through) and zone prefix. Lava, slime, and stone seen under water stay as they are.
-    [GeneratedRegex(@"^([oks]?w1b?|cbw1|eruw1|sbw1|(fel|green)?agua1|(halas|oggok|evil|ve|g)?water1|river1|wat1|watersur1|drowatr1|dnwat01|redwat01)$")]
+    [GeneratedRegex(@"^([oks]?w1b?|cbw1|eruw1|sbw1|(fel|green)?agua1|(halas|oggok|evil|g)?water1|river1|wat1|watersur1|drowatr1|dnwat01|redwat01)$")]
     private static partial Regex Pool();
     // The same for the zones from Velious to Planes of Power.
     [GeneratedRegex(@"^((new|gnew|icy|b)wat1|(grn|koi|tim)wat01|(blu|fnt)wat00|vkwater01|gdw1|stwt01|foam1)$")]
