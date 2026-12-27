@@ -2,6 +2,7 @@ using CampCheck.Game;
 using CampCheck.Game.Characters;
 using CampCheck.Game.Combat;
 using CampCheck.Game.Content;
+using CampCheck.Game.Items;
 using CampCheck.Net;
 using CampCheck.UI;
 using CampCheck.World;
@@ -64,11 +65,14 @@ public partial class GameplaySession
 
     /// <summary>Brings back the zone as it was left. Its node has to be in the scene.</summary>
     internal void Wake() => RestoreWorld(_serverFolder!, "");
+    /// <summary>Corpses that anybody may loot.</summary>
+    internal Dictionary<string, Remains> FreeCorpses { get; } = new();
 
     internal void WriteServed()
     {
         if (WorldSaveBlocked) return;
         var save = CaptureWorld("");
+        save.Free = FreeCorpses.Count > 0 ? FreeCorpses.Values.ToList() : null;
         save.SleptMs = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
         save.Write(_serverFolder!);
     }
