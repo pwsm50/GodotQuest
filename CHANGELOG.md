@@ -27,6 +27,13 @@
 - Horns, orbs, wands and other held things that are not weapons show on the character window's doll too.
 - The Fiery Avenger, SoulFire, the Flaming Sword of Xuzl and the Fiery Defender have blades of fire. See [equipment looks](docs/reference/equipment-looks.md).
 
+## Unreleased — Compass and tracking tools
+
+- A compass slides at the top of the screen as you turn. Drag it anywhere and resize it at its corners. A dot shows where the creature you follow is.
+- The trail ends when you come within 10 m of the creature.
+- The tracking list can be searched from a Tracking skill of 25, sorted from 60 and narrowed to kinds of creature from 100.
+- The footprints on the mini map turn tracking off and on. "Hide map" on the full map leaves only the tracking list. Both are for those who can track. See [tracking](docs/reference/tracking.md).
+
 ## Unreleased — New maps, and tracking
 
 - Both maps are drawn from the real terrain of each zone, with north up, trees, water, buildings and the ways to other zones. In dungeons and cities they show the floor you are on.

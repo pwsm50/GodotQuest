@@ -123,7 +123,7 @@ internal static class MapChecks
         ranger.SetDebugSkill(SkillDatabase.Track, 100);
         var random = new Random(5);
         var npcs = Enumerable.Range(0, 1000).Select(i => new SpawnedNpc { Def = new NpcDef { Id = "d" + i, Name = i % 3 == 0 ? "a black wolf" : "an orc pawn", Kind = NpcKind.Mob, IsAttackable = true, Level = 1 + i % 20 }, WorldX = random.NextSingle() * 1000 - 500, WorldZ = random.NextSingle() * 1000 - 500 }).ToList();
-        void Look() { crowd.LookSoon(); crowd.Tick(.016f, ranger, 0, 0, npcs, _ => true); }
+        void Look() { crowd.LookSoon(); crowd.Tick(.016f, ranger, 0, 0, 0, npcs, _ => true); }
         for (int i = 0; i < 200; i++) Look();
         long bytes = GC.GetAllocatedBytesForCurrentThread();
         // The fastest counts, as other programs can only slow it down.
@@ -145,6 +145,46 @@ internal static class MapChecks
         picked.WorldX = 5000;
         Look();
         Check(crowd.FollowedId == null && losses == 1, "and lost once it is out of range");
+        // Coming near ends it, unless the creature is far above or below.
+        int found = 0;
+        crowd.Found += _ => found++;
+        picked = npcs.First(n => n.Id == crowd.Contacts[5].Id);
+        crowd.Follow(picked.Id);
+        (picked.WorldX, picked.WorldZ, picked.WorldY) = (8, 0, 30);
+        Look();
+        Check(crowd.FollowedId == picked.Id && found == 0, "a creature 8 m away but 30 m up is still followed");
+        (picked.WorldX, picked.WorldY) = (10.5f, 0);
+        Look();
+        Check(crowd.FollowedId == picked.Id && found == 0, "so is one at 10.5 m");
+        picked.WorldX = 9.5f;
+        Look();
+        Check(crowd.FollowedId == null && found == 1 && losses == 1 && crowd.CanTrack, "at 9.5 m it is found, and tracking goes on");
+        crowd.Turn(false);
+        Look();
+        Check(crowd is { CanTrack: false, Able: true, Contacts.Count: 0 }, "turned off it finds nothing");
+        crowd.Turn(true);
+        Look();
+        Check(crowd.Contacts.Count > 100, "turned on again it does");
+
+        var filter = crowd.Filter;
+        var shown = new List<Contact>();
+        List<Contact> With(int skill) { filter.Apply(crowd.Contacts, skill, shown); return shown; }
+        int all = crowd.Contacts.Count, wolves = crowd.Contacts.Count(c => c.Name.Contains("wolf"));
+        filter.Text = "WOLF";
+        Check(With(TrackingRules.SearchSkill - 1).Count == all && With(TrackingRules.SearchSkill).Count == wolves && wolves > 0, "the text works from its skill on");
+        filter.Text = "";
+        filter.SortBy(ContactOrder.Level);
+        filter.SortBy(ContactOrder.Level);
+        Check(With(TrackingRules.SortSkill - 1).SequenceEqual(crowd.Contacts), "without the skill the nearest come first");
+        Check(With(TrackingRules.SortSkill).Zip(shown.Skip(1)).All(p => p.First.Level > p.Second.Level || p.First.Level == p.Second.Level && p.First.Distance <= p.Second.Distance), "sorted by level, highest first, then by distance");
+        filter.SortBy(ContactOrder.Name);
+        Check(With(TrackingRules.SortSkill)[0].Name == "a black wolf" && shown[^1].Name == "an orc pawn", "sorted by name");
+        filter.Toggle(ContactKind.Beast);
+        Check(With(TrackingRules.KindSkill - 1).Count == all && With(TrackingRules.KindSkill).Count == all - wolves, "kinds can be hidden from their skill on");
+        Check(new[] { "RANGER", "DRUID", "BARD" }.All(c => TrackingRules.Highest(c) >= Math.Max(TrackingRules.KindSkill, Math.Max(TrackingRules.SortSkill, TrackingRules.SearchSkill))), "every tracking class gets all of it");
+
+        // West of the player is yaw 0, and it grows counterclockwise.
+        Check(CompassBar.HeadingOf(0) == 270 && MathF.Abs(CompassBar.HeadingOf(MathF.PI) - 90) < .01f && CompassBar.Turn(350, 10) == 20 && CompassBar.Turn(10, 350) == -20, "the compass knows its directions");
         return _passed;
     }
 
@@ -214,6 +254,19 @@ internal static class MapChecks
             Check(now.X < card.Size.X - 100 && MathF.Abs(now.X / now.Y - card.Size.X / card.Size.Y) < .03f, $"the full map shrinks from {card.Size.X:0} to {now.X:0} at its corner");
             await Pull(big.Card.GetGlobalRect().End - Vector2.One * 5, new Vector2(300, 169));
         }
+        Check(big.FoldButton.IsVisibleInTree() == tracks && mini.TrackButton.IsVisibleInTree() == tracks, tracks ? "trackers can hide the map and turn tracking off" : "without tracking there is no button to hide the map or turn it off");
+        var compass = hud.Compass!;
+        for (int i = 0; i < 8; i++)
+        {
+            float yaw = i * MathF.PI / 4 + .2f;
+            compass.Follow(world.Player.GlobalPosition, yaw);
+            string[] points = ["N", "NE", "E", "SE", "S", "SW", "W", "NW"];
+            Check(points[(int)MathF.Round(compass.Heading / 45) % 8] == MapChrome.Facing(yaw), $"compass and map both say {MapChrome.Facing(yaw)}");
+        }
+        var bar = compass.GetGlobalRect();
+        await Pull(bar.GetCenter(), new Vector2(-220, 10));
+        Check(compass.GetGlobalRect().Position.DistanceTo(bar.Position + new Vector2(-220, 10)) < 12, "the compass can be dragged");
+        await Pull(compass.GetGlobalRect().GetCenter(), new Vector2(220, -10));
         if (!tracks) return _passed;
 
         float first = game.Tracker.Range;
@@ -247,8 +300,14 @@ internal static class MapChecks
         Check(rows.Count == game.Tracker.Contacts.Count && rows.Count > 3, $"the list has all {rows.Count}");
         int pick = Enumerable.Range(0, Math.Min(rows.Count, 13)).FirstOrDefault(i => rows[i].Distance > 60 && rows[i].Kind != ContactKind.Folk, Math.Min(4, rows.Count - 1));
         string id = rows[pick].Id;
+        await Tools();
+        await Seconds(.4);
+        pick = Enumerable.Range(0, rows.Count).FirstOrDefault(i => rows[i].Id == id, pick);
+        id = rows[pick].Id;
         await Click(big.List.GetGlobalTransform() * new Vector2(200, (pick + .5f) * ContactList.RowHeight));
         Check(game.Tracker.FollowedId == id, $"a click follows {game.Tracker.Followed?.Name} at {game.Tracker.Followed?.Distance:0} m");
+        await Seconds(.3);
+        Check(compass.Lead is { } lead && MathF.Abs(lead) <= 180, $"the compass has a dot at {compass.Lead:0} degrees");
         var trail = game.Trail!;
         for (int i = 0; i < 300 && !trail.Glowing; i++) await Frames(1);
         Check(trail.Glowing && trail.Arrived, $"a trail of {trail.WayForTest.Count} points found in {trail.SearchMs:0} ms leads there");
@@ -275,8 +334,73 @@ internal static class MapChecks
         hud.Show();
         game.FollowTrail(null);
         await Seconds(1);
-        Check(!trail.Glowing, "it goes out when nothing is followed");
+        Check(!trail.Glowing && compass.Lead == null, "it goes out when nothing is followed, and the dot too");
+        camera.QueueFree();
+        world.CameraRig.Camera.MakeCurrent();
+        game.FollowTrail(id);
+        await Seconds(.5);
+        if (game.Tracker.Followed is { } goal)
+        {
+            world.Player.TeleportTo(new Vector3(goal.X + 4, world.ClosestFloor(goal.X + 4, goal.Z, goal.Y, 6) + .1f, goal.Z));
+            await Seconds(.8);
+            Check(game.Tracker.FollowedId == null && game.Tracker.CanTrack && compass.Lead == null, "within 10 m the trail ends and tracking goes on");
+            game.FollowTrail(goal.Id);
+            Check(game.Tracker.FollowedId == null, "a creature right here is not followed");
+        }
+        else Check(false, "the creature can be followed again");
+        await Click(mini.TrackButton.GetGlobalRect().GetCenter());
+        await Seconds(.5);
+        Check(game.Tracker is { Off: true, CanTrack: false } && mini.TrackButton.Visible, "the mini map turns tracking off");
+        hud.ToggleWorldMap();
+        await capture("play-ranger-off", .4);
+        hud.ToggleWorldMap();
+        await Click(mini.TrackButton.GetGlobalRect().GetCenter());
+        await Seconds(.5);
+        Check(game.Tracker.CanTrack, "and on again");
         return _passed;
+
+        // The search, the order and the kinds in the open window, locked and unlocked by the debug buttons.
+        async Task Tools()
+        {
+            int skill = game.Character.GetSkill(SkillDatabase.Track);
+            async Task To(int value) { game.Character.SetDebugSkill(SkillDatabase.Track, value); game.Tracker.LookSoon(); await Seconds(.4); }
+            await To(TrackingRules.SearchSkill - 1);
+            Check(!big.Search.Editable && big.OrderButton(ContactOrder.Name).Disabled && !big.KindButton(ContactKind.Beast).Visible, "with little skill all three are locked");
+            await capture("play-ranger-locked", .1);
+            await To(TrackingRules.KindSkill);
+            Check(big.Search.Editable && !big.OrderButton(ContactOrder.Name).Disabled && big.KindButton(ContactKind.Beast).Visible, "at 100 all three are open");
+            int before = big.List.Rows.Count;
+            await Click(big.Search.GetGlobalRect().GetCenter());
+            string word = big.List.Rows[0].Name.Split(' ')[^1];
+            foreach (char letter in word) view.PushInput(new InputEventKey { Pressed = true, Unicode = letter, Keycode = (Key)char.ToUpperInvariant(letter) }, true);
+            await Seconds(.4);
+            Check(hud.WorldMapVisible && big.Search.Text == word && big.List.Rows.Count > 0 && big.List.Rows.All(r => r.Name.Contains(word)), $"typing {word} leaves {big.List.Rows.Count} of {before}");
+            await capture("play-ranger-search", .1);
+            big.Search.Text = "";
+            game.Tracker.Filter.Text = "";
+            big.Search.ReleaseFocus();
+            await Click(big.OrderButton(ContactOrder.Name).GetGlobalRect().GetCenter());
+            await Seconds(.3);
+            Check(big.List.Rows.Zip(big.List.Rows.Skip(1)).All(p => string.Compare(p.First.Name, p.Second.Name, StringComparison.OrdinalIgnoreCase) <= 0), "a click sorts by name");
+            var kind = big.List.Rows[0].Kind;
+            await Click(big.KindButton(kind).GetGlobalRect().GetCenter());
+            await Seconds(.3);
+            Check(big.List.Rows.All(r => r.Kind != kind), $"{kind} can be hidden");
+            await capture("play-ranger-sorted", .1);
+            await Click(big.KindButton(kind).GetGlobalRect().GetCenter());
+            await Click(big.OrderButton(ContactOrder.Distance).GetGlobalRect().GetCenter());
+            await Click(big.FoldButton.GetGlobalRect().GetCenter());
+            await Seconds(.4);
+            Check(big.Folded && !big.Card.Visible && big.List.IsVisibleInTree() && big.List.Rows.Count > 0, "the map can be hidden, and the list stays");
+            await capture("play-ranger-folded", .1);
+            await To(0);
+            Check(!big.Folded && big.Card.Visible && !big.ListShown, "someone who cannot track has the map back");
+            await To(skill);
+            Check(big.Folded, "and with the skill it is hidden again");
+            await Click(big.SmallCard.GetGlobalTransform() * new Vector2(414, 50));
+            await Seconds(.4);
+            Check(!big.Folded && big.Card.Visible && big.ListShown, "Show map brings it back");
+        }
     }
 
     /// <summary>What tracking costs in the loaded zone, taken in turns so that other programs weigh on all parts equally.</summary>
@@ -291,7 +415,7 @@ internal static class MapChecks
         Engine.MaxFps = 0;
         await game.ToSignal(game.GetTree().CreateTimer(3), SceneTreeTimer.SignalName.Timeout);
         int most = SkillDatabase.GetFinalCap(game.Character, SkillDatabase.Track);
-        string[] parts = ["not tracking", "tracking all", "following a trail", "full map, not tracking", "full map, tracking and following", "not tracking again"];
+        string[] parts = ["not tracking", "tracking all", "following a trail", "full map, not tracking", "full map, tracking and following", "not tracking again", "compass drawn anew each frame", "no compass"];
         var viewport = game.GetViewport().GetViewportRid();
         RenderingServer.ViewportSetMeasureRenderTime(viewport, true);
         var times = parts.Select(_ => new List<double>()).ToArray();
@@ -302,6 +426,7 @@ internal static class MapChecks
                 bool tracking = part is 1 or 2 or 4;
                 game.Character.SetDebugSkill(SkillDatabase.Track, tracking ? most : 0);
                 game.Tracker.LookSoon();
+                hud.Compass!.Visible = part != 7;
                 if (hud.WorldMapVisible != (part is 3 or 4)) hud.ToggleWorldMap();
                 for (int i = 0; i < 12; i++) await game.ToSignal(game.GetTree(), SceneTree.SignalName.ProcessFrame);
                 if (part is 2 or 4) game.FollowTrail(game.Tracker.Contacts.LastOrDefault(c => c.Distance < 250).Id);
@@ -311,6 +436,7 @@ internal static class MapChecks
                 while (clock.Elapsed.TotalSeconds < .9)
                 {
                     await game.ToSignal(game.GetTree(), SceneTree.SignalName.ProcessFrame);
+                    if (part == 6) hud.Compass.QueueRedraw();
                     double now = clock.Elapsed.TotalMilliseconds;
                     times[part].Add(now - last);
                     last = now;

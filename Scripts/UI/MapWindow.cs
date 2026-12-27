@@ -7,12 +7,19 @@ namespace CampCheck.UI;
 /// <summary>The full map. Those who can track also get the list of what is near.</summary>
 internal sealed partial class MapWindow : Control
 {
-    private const int Wide = 2400, High = 1352, Top = 194, Deep = High - 78 - Top - 26;
-    private readonly Control _win;
-    private readonly Label _badge, _detail, _zoom, _foot, _place, _count;
+    private const int Wide = 2400, High = 1352, Top = 194, Deep = High - 78 - Top - 26, ListTop = 262;
+    private const int SmallWide = 594, SmallHigh = 1190;
+    private readonly Control _win, _small;
+    private readonly Label _badge, _detail, _zoom, _foot, _place, _count, _smallWho, _offNote, _kindNote;
     private readonly Panel _frame, _side;
     private readonly Control _chrome;
-    private readonly Button _in, _out;
+    private readonly Button _in, _out, _fold, _track;
+    private readonly LineEdit _search;
+    private readonly Control _listArea;
+    private readonly (ContactKind Kind, Button Button)[] _kinds;
+    private readonly (ContactOrder Order, string Name, Button Button)[] _orders;
+    private bool _folded, _able, _off;
+    private int _skill = -1;
     private readonly ContactList _list;
     private readonly string _city;
     private float _range = -1;
@@ -21,6 +28,13 @@ internal sealed partial class MapWindow : Control
     private Tracker? _tracker;
 
     internal ZoneMapView View { get; }
+    internal LineEdit Search => _search;
+    internal Button FoldButton => _fold;
+    internal Button KindButton(ContactKind kind) => _kinds.First(k => k.Kind == kind).Button;
+    internal Button OrderButton(ContactOrder order) => _orders.First(o => o.Order == order).Button;
+    /// <summary>Only the tracking list is left of the window.</summary>
+    internal bool Folded => _small.Visible;
+    internal Control SmallCard => _small;
     internal ContactList List => _list;
     internal bool ListShown => _side.Visible;
     internal string CountText => _count.Text;
@@ -38,7 +52,8 @@ internal sealed partial class MapWindow : Control
         _win = Window(this, Wide, High, "MAP", "", "compass", close, out _badge, out _, "");
         var name = Txt(_win, zone, 158, 95, 900, 42, 25, White, bold: true);
         int x = 158 + (int)name.GetThemeFont("font").GetStringSize(zone, fontSize: 25).X + 2;
-        _detail = Txt(_win, "", x, 95, Wide - 640 - x, 42, 24, Muted, space: 1);
+        _detail = Txt(_win, "", x, 95, Wide - 860 - x, 42, 24, Muted, space: 1);
+        _fold = Btn(_win, "Hide map", Wide - 836, 54, 192, 60, () => Fold(true), size: 22);
         _frame = Box(_win, 48, Top, Wide - 96, Deep, "0a0c12", "241f19", 22);
         View = At(_frame, new ZoneMapView(whole: true, 1.12f), 22, 22, 100, 100);
         _chrome = At(_frame, new Control { MouseFilter = MouseFilterEnum.Ignore }, 0, 0, 100, 100);
@@ -51,19 +66,48 @@ internal sealed partial class MapWindow : Control
         _out = MapChrome.Button(_chrome, "−", 0, 0, 60, () => ZoomBy(-1));
 
         _side = Box(_win, 1784, Top, 570, Deep, "0a0c12", "241f19", 22);
-        Txt(_side, "NEARBY", 27, 14, 240, 56, 28, "efca7c", true, space: 4);
-        _count = Txt(_side, "", 230, 16, 313, 52, 22, "a79d8c", align: Folio.Right);
+        Txt(_side, "NEARBY", 27, 14, 180, 56, 28, "efca7c", true, space: 4);
+        _count = Txt(_side, "", 200, 16, 292, 52, 22, "a79d8c", align: Folio.Right);
+        _track = MapChrome.TrackButton(_side, 506, 16, 50, () => _tracker?.Turn(_tracker.Off));
         Rule(_side, 2, 76, 566);
-        var scroll = Scroll(_side, 8, 86, 554, Deep - 98, out var holder, 0);
+        _offNote = Txt(_side, "Tracking is off. Press the footprints to look for tracks again.", 60, 300, 450, 120, 25, Muted, align: Center, wrap: true);
+        _listArea = At(_side, new Control { MouseFilter = MouseFilterEnum.Ignore }, 0, 0, 570, Deep);
+        _search = At(_listArea, new LineEdit { ClearButtonEnabled = true }, 14, 88, 542, 56);
+        Field(_search, 22);
+        _search.AddThemeStyleboxOverride("read_only", _search.GetThemeStylebox("normal"));
+        _search.AddThemeColorOverride("font_uneditable_color", new Color("cdc5b5"));
+        _kindNote = Txt(_listArea, $"Kinds of creature: needs Tracking {TrackingRules.KindSkill}", 14, 154, 542, 48, 21, "827866", align: Center);
+        _search.TextChanged += text => Refilter(f => f.Text = text);
+        _kinds = new[] { (ContactKind.Beast, "Beasts"), (ContactKind.Foe, "Foes"), (ContactKind.Undead, "Undead"), (ContactKind.Folk, "Folk") }
+            .Select((k, i) => (k.Item1, Btn(_listArea, k.Item2, 14 + i * 137, 154, 131, 48, () => Refilter(f => f.Toggle(k.Item1)), size: 21))).ToArray();
+        _orders = new[] { (ContactOrder.Name, "Name", 60, 190), (ContactOrder.Level, "Level", 326, 92), (ContactOrder.Distance, "Distance", 414, 122) }
+            .Select(o => (o.Item1, o.Item2, Btn(_listArea, "", o.Item3, 212, o.Item4, 42, () => Refilter(f => f.SortBy(o.Item1)), size: 20))).ToArray();
+        foreach (var (order, _, button) in _orders)
+        {
+            foreach (string state in new[] { "normal", "hover", "pressed", "disabled" }) button.AddThemeStyleboxOverride(state, new StyleBoxEmpty());
+            button.Alignment = order == ContactOrder.Name ? HorizontalAlignment.Left : HorizontalAlignment.Right;
+        }
+        var scroll = Scroll(_listArea, 8, ListTop, 554, Deep - ListTop - 12, out var holder, 0);
         _list = new ContactList(scroll) { SizeFlagsHorizontal = SizeFlags.ExpandFill };
         _list.Picked += id => Picked?.Invoke(id);
         holder.AddChild(_list);
+
+        // The window that is left when the map is hidden. It has a place and a size of its own.
+        _small = Box(this, 0, 0, SmallWide, SmallHigh, "101219", "433a2c", 24);
+        _small.Visible = false;
+        _ = new FloatingPanel(this, _small, "TrackingList", .75f, new Vector2(.78f, .5f));
+        Txt(_small, "TRACKING", 30, 14, 290, 50, 32, Gold, true, space: 4);
+        _smallWho = Txt(_small, "", 30, 60, 300, 32, 20, Muted);
+        Btn(_small, "Show map", 334, 24, 160, 54, () => Fold(false), size: 21);
+        Btn(_small, "×", SmallWide - 84, 24, 54, 54, close, size: 28);
+        _folded = MapChrome.Chosen("folded");
 
         _foot = Txt(_win, "", 54, High - 72, 1300, 62, 23, Muted);
         Txt(_win, "POSITION", Wide - 760, High - 72, 340, 62, 22, "d3ac5c", bold: true, align: Folio.Right, space: 3);
         _place = Txt(_win, "", Wide - 404, High - 72, 340, 62, 23, "b9b0a0", align: Folio.Right);
         SetZoom(1);
         Fit(0);
+        Unlock(0);
     }
 
     internal void SetTracker(Tracker tracker)
@@ -72,15 +116,92 @@ internal sealed partial class MapWindow : Control
         View.SetTracker(tracker);
     }
 
-    internal void SetWho(string name, int level, string profession) => _badge.Text = $"{name}   ·   Level {level} {profession}";
+    internal void SetWho(string name, int level, string profession)
+    {
+        _badge.Text = $"{name}   ·   Level {level} {profession}";
+        _smallWho.Text = $"{name}, level {level} {profession}";
+    }
 
-    /// <summary>The map takes the whole window for those who cannot track.</summary>
+    private void Fold(bool folded)
+    {
+        _folded = folded;
+        MapChrome.Choose("folded", folded);
+        Fit(_range);
+    }
+
+    private void Refilter(Action<ContactFilter> change)
+    {
+        if (_tracker == null) return;
+        change(_tracker.Filter);
+        ShowFilter();
+        ShowList(true);
+    }
+
+    private void ShowList(bool changed)
+    {
+        if (_tracker is not { CanTrack: true } tracker) return;
+        _counted = tracker.Version;
+        _list.Show(tracker, changed);
+        _count.Text = _list.Rows.Count < tracker.Contacts.Count ? $"{_list.Rows.Count} of {tracker.Contacts.Count} shown" : $"{tracker.Contacts.Count} of {tracker.Living} within {tracker.Range:0} m";
+    }
+
+    /// <summary>Opens or closes the parts of the list that need skill.</summary>
+    private void Unlock(int skill)
+    {
+        _skill = skill;
+        bool search = skill >= TrackingRules.SearchSkill;
+        _search.Editable = search;
+        _search.MouseFilter = search ? MouseFilterEnum.Stop : MouseFilterEnum.Ignore;
+        _search.PlaceholderText = search ? "Search by name" : $"Search: needs Tracking {TrackingRules.SearchSkill}";
+        _search.Modulate = search ? Colors.White : new Color(1, 1, 1, .55f);
+        if (!search && _search.HasFocus()) _search.ReleaseFocus();
+        foreach (var (_, button) in _kinds)
+        {
+            button.Visible = skill >= TrackingRules.KindSkill;
+            button.TooltipText = "Show or hide these";
+        }
+        foreach (var (_, _, button) in _orders)
+        {
+            button.Disabled = skill < TrackingRules.SortSkill;
+            button.TooltipText = button.Disabled ? $"Sorting needs Tracking {TrackingRules.SortSkill}" : "Sort by this. Click again to turn the order around.";
+        }
+        _kindNote.Visible = skill < TrackingRules.KindSkill;
+        ShowFilter();
+        _counted = -1;
+    }
+
+    private void ShowFilter()
+    {
+        var filter = _tracker?.Filter;
+        foreach (var (kind, button) in _kinds)
+        {
+            bool on = filter?.Shows(kind) != false;
+            Mark(button, on);
+            button.AddThemeColorOverride("font_color", on ? ZoneMapView.ToneOf(kind) : new Color("6f685c"));
+        }
+        foreach (var (order, name, button) in _orders)
+        {
+            bool on = filter != null && !button.Disabled && filter.Order == order;
+            button.Text = on ? $"{name} {(filter!.Reversed ? "▼" : "▲")}" : name;
+            button.AddThemeColorOverride("font_color", new Color(on ? Gold : "a79d8c"));
+        }
+    }
+
+    /// <summary>The map takes the whole window for those who cannot track, and only those who can may hide it.</summary>
     private void Fit(float range)
     {
         _range = range;
-        bool tracks = range > 0;
-        _side.Visible = tracks;
-        int wide = tracks ? 1710 : Wide - 96;
+        bool tracks = range > 0, small = _able && _folded;
+        _side.Visible = _fold.Visible = _able;
+        _listArea.Visible = tracks;
+        _offNote.Visible = !tracks;
+        if (!tracks) _count.Text = "";
+        var home = small ? _small : _win;
+        if (_side.GetParent() != home) _side.Reparent(home, false);
+        _side.Position = small ? new Vector2(12, 104) : new Vector2(1784, Top);
+        _win.Visible = !small;
+        _small.Visible = small;
+        int wide = _able ? 1710 : Wide - 96;
         _frame.Size = new Vector2(wide, Deep);
         View.Size = new Vector2(wide - 44, Deep - 44);
         _zoom.GetParent<Control>().Position = new Vector2(wide - 212, 44);
@@ -89,23 +210,27 @@ internal sealed partial class MapWindow : Control
         string reach = $"{range:0} m";
         string city = _city.Length > 0 ? $"  ·  {_city}" : "";
         _detail.Text = tracks ? $"{city}  ·  creatures within {reach} of you are shown" : city;
-        _foot.Text = "Scroll or press + / − to zoom" + (tracks ? $"    ·    Click a creature to follow its trail    ·    Your tracking reaches {reach}" : "");
+        _foot.Text = "Scroll or press + / − to zoom" + (tracks ? $"    ·    Click a creature to follow its trail    ·    Your tracking reaches {reach}" : _able ? "    ·    Tracking is off" : "");
         _counted = -1;
     }
 
     internal void Follow(Vector3 feet, float yaw, Vector3 server)
     {
         float range = _tracker?.Range ?? 0;
-        if (range != _range) Fit(range);
-        View.Follow(feet, yaw);
+        bool able = _tracker?.Able == true, off = _tracker?.Off == true;
+        if (range != _range || able != _able || off != _off)
+        {
+            (_able, _off) = (able, off);
+            MapChrome.ShowTracking(_track, !off);
+            Fit(range);
+        }
+        if (_tracker != null && _tracker.Skill != _skill) Unlock(_tracker.Skill);
+        if (_win.Visible) View.Follow(feet, yaw);
         ulong now = Time.GetTicksMsec();
         if (now - _told < 200) return;
         _told = now;
         _place.Text = $"{MapChrome.Position(server)}  ·  Facing {MapChrome.Facing(yaw)}";
-        if (_tracker is not { CanTrack: true } tracker || _counted == tracker.Version) return;
-        _counted = tracker.Version;
-        _count.Text = $"{tracker.Contacts.Count} of {tracker.Living} within {range:0} m";
-        _list.Show(tracker);
+        if (_tracker is { CanTrack: true } tracker && _counted != tracker.Version) ShowList(false);
     }
 
     private void ZoomBy(int way) => SetZoom(MapChrome.Step(View.Zoom, way));
@@ -121,7 +246,7 @@ internal sealed partial class MapWindow : Control
     // The hotbar has - and = too, so the keys belong to the map only while the pointer is on it.
     public override void _Input(InputEvent input)
     {
-        if (!IsVisibleInTree() || GetViewport().GuiGetFocusOwner() is LineEdit or TextEdit) return;
+        if (!_win.IsVisibleInTree() || GetViewport().GuiGetFocusOwner() is LineEdit or TextEdit) return;
         int way = input switch
         {
             InputEventKey { Pressed: true, Keycode: Key.Equal or Key.Plus or Key.KpAdd } => 1,
@@ -144,7 +269,7 @@ internal sealed partial class ContactList : Control
 {
     internal const int RowHeight = 60;
     private readonly ScrollContainer _scroll;
-    private readonly List<Contact> _rows = new(256);
+    private readonly List<Contact> _rows = new(256), _wanted = new(256);
     private readonly Dictionary<string, int> _index = new();
     private string? _chosen;
     private int _hover = -1;
@@ -160,11 +285,13 @@ internal sealed partial class ContactList : Control
         MouseExited += () => { _hover = -1; QueueRedraw(); };
     }
 
-    internal void Show(Tracker tracker)
+    /// <param name="changed">The player asked for another order or other creatures, so every row may move.</param>
+    internal void Show(Tracker tracker, bool changed)
     {
         _chosen = tracker.FollowedId;
-        var found = tracker.Contacts;
-        if (_hover >= 0 && _rows.Count > 0)
+        var found = _wanted;
+        tracker.Filter.Apply(tracker.Contacts, tracker.Skill, found);
+        if (!changed && _hover >= 0 && _rows.Count > 0)
         {
             // Rows keep their places under the pointer, so that a click never lands on another creature.
             _index.Clear();
