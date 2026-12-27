@@ -51,3 +51,7 @@ Unsure: the thought bleeders (race 108, Eye of Zomm) keep the eye with tendrils.
 ## Checks
 
 `CAMP_CHECK_SIZES=permafrost,soldungb` with the self-test compares every body in those zones with the table and the ground. With a display it also saves pictures to `BenchmarkResults/visual`: the boss beside the player, or rows of races and creatures in an open zone such as `southkarana`. The normal self-test checks the rule, all twelve races and that every creature's model is measured.
+
+## Heads
+
+EverQuest lists a head for each creature beside its body texture (`helmtexture` in the TAKP data, `h` in the population files). The extractor writes head 1 as `<code>_00.gltf`, head 2 as `_01` and so on. Giants: 0 cyclops, 1 fire, 2 hill, 3 ice, 4 sand. The ice giants of Everfrost and Permafrost use this old model. The frost giants with a model of their own came with Velious and are not in the game. Playable races use those files for robes and helmets instead, so townspeople still show their bare heads.

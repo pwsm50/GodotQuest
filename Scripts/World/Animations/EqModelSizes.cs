@@ -37,8 +37,13 @@ public static class EqModelSizes
         ["snake"] = "sna", ["spider"] = "spi", ["wasp"] = "was", ["wolf"] = "wol",
     };
 
-    /// <summary>The EverQuest model code for a creature's model name.</summary>
-    public static string CodeOf(string name) => Words.GetValueOrDefault(name.Trim()) ?? name.Trim().ToLowerInvariant();
+    /// <summary>The EverQuest model code for a creature's model name or file. dra_00 is the same model with another head.</summary>
+    public static string CodeOf(string name)
+    {
+        name = name.Trim().ToLowerInvariant();
+        if (name.Length > 3 && name[^3] == '_') name = name[..^3];
+        return Words.GetValueOrDefault(name) ?? name;
+    }
 
     /// <summary>EverQuest ignores the size of the old dragons. Their models are drawn as they are.</summary>
     public static bool IsFixedSize(string code) => code is "dra" or "wur" or "gdr";
@@ -57,7 +62,7 @@ public static class EqModelSizes
 
     /// <summary>How far above the ground EverQuest keeps the origin of a flying model, or null for one that stands or swims.</summary>
     public static float? HoverOrigin(string code, float lowest)
-        => IsFixedSize(code) || Swimmers.Contains(code) || lowest < HoverLimit ? null : OriginAboveGround;
+        => IsFixedSize(CodeOf(code)) || Swimmers.Contains(CodeOf(code)) || lowest < HoverLimit ? null : OriginAboveGround;
 
     /// <summary>The body's height in meters, wings and tail included.</summary>
     public static float Height(string code, float size) => ShapeOf(code)[0] * Scale(code, size);

@@ -183,6 +183,22 @@ public partial class ContentWorldRenderer : Node3D
         return code=="spi" && zone=="gfaydark" && name.Contains("widow",StringComparison.OrdinalIgnoreCase) ? 1 : 0;
     }
 
+    // Their numbered files hold robes and helmets instead.
+    private static readonly HashSet<string> Playable = new(StringComparer.OrdinalIgnoreCase)
+        { "hum", "huf", "bam", "baf", "erm", "erf", "elm", "elf", "him", "hif", "dam", "daf", "ham", "haf", "dwm", "dwf", "trm", "trf", "ogm", "ogf", "hom", "hof", "gnm", "gnf" };
+
+    /// <summary>
+    /// The same creature with another head. EverQuest keeps each head as a mesh of its own, and the extractor wrote
+    /// them as &lt;code&gt;_00 for head 1, _01 for head 2 and so on.
+    /// </summary>
+    internal static string HeadFile(string file, int head)
+    {
+        string code = Path.GetFileNameWithoutExtension(file);
+        if (head <= 0 || Playable.Contains(code)) return file;
+        string other = Path.Combine(Path.GetDirectoryName(file)!, $"{code}_{head - 1:00}.gltf");
+        return File.Exists(other) ? other : file;
+    }
+
     private NearMobTemplate GetTemplate(NpcDef def)
     {
         string code = def.ModelCode.Trim().ToLowerInvariant();
@@ -190,7 +206,8 @@ public partial class ContentWorldRenderer : Node3D
         int skin = RegionalSkin(_runtime.Zone.ZoneCode,code,def.Name);
         if (skin==0) skin=def.Creature?.Texture ?? 0;
         int face=code=="hum" && def.Name=="Priest of Discord" ? 4 : 0;
-        string key = face>0 ? $"{code}:face{face}" : skin==0 ? code : $"{code}:skin{skin}";
+        int head=face>0 ? 0 : def.Creature?.Head ?? 0;
+        string key = (face>0 ? $"{code}:face{face}" : skin==0 ? code : $"{code}:skin{skin}") + (head==0 ? "" : $":head{head}");
         if (_templates.TryGetValue(key, out NearMobTemplate? cached)) return cached;
         NearMobTemplate result = _fallbackTemplate;
         try
@@ -200,10 +217,11 @@ public partial class ContentWorldRenderer : Node3D
             EqMobRef? mob = ResolveActorModel(_index, code);
             if (mob != null && !string.IsNullOrWhiteSpace(mob.FileFull) && File.Exists(mob.FileFull))
             {
-                var fi = new FileInfo(mob.FileFull);
+                string file = HeadFile(mob.FileFull, head);
+                var fi = new FileInfo(file);
                 var meta = new MobMeta
                 {
-                    Code = mob.Code.Length > 0 ? mob.Code : code,
+                    Code = (mob.Code.Length > 0 ? mob.Code : code) + (file == mob.FileFull ? "" : "_head" + head),
                     Name = string.IsNullOrWhiteSpace(mob.Name) ? code : mob.Name,
                     SourceFullFile = fi.FullName,
                     SourceSize = fi.Length,
@@ -211,7 +229,7 @@ public partial class ContentWorldRenderer : Node3D
                     HeightMeters = EqRaceHeights.HeightMetersForRace(mob.Code, mob.Name),
                 };
                 result = NearMobTemplate.Load(meta, _assetsRoot!, _ => { },skin,face);
-                GD.Print($"Camp Check: actor model '{key}' -> '{mob.Code}' ({Path.GetFileName(mob.FileFull)})");
+                GD.Print($"Camp Check: actor model '{key}' -> '{mob.Code}' ({fi.Name})");
             }
             else
             {

@@ -10,7 +10,7 @@ namespace CampCheck.Diagnostics;
 
 /// <summary>
 /// Gear on all 24 playable bodies. CAMP_CHECK_LOOKS=items lists what has no sourced look, =1 dresses every body in
-/// every material, and with a display it also takes pictures.
+/// every material and shows every creature head, and with a display it also takes pictures.
 /// </summary>
 internal sealed class EquipmentLookChecks(Node parent, string? assets, Func<string, double, Task>? capture)
 {
@@ -28,6 +28,8 @@ internal sealed class EquipmentLookChecks(Node parent, string? assets, Func<stri
             return true;
         }
         _errors.AddRange(Items(_root));
+        await Heads();
+        await Shields();
         await Bodies();
         foreach (string error in _errors.Distinct()) GD.Print("LOOK " + error);
         GD.Print($"LOOK finished, {_errors.Distinct().Count()} issues, {Unsourced().Count()} items without a sourced look");
@@ -76,15 +78,80 @@ internal sealed class EquipmentLookChecks(Node parent, string? assets, Func<stri
         worn[EquipSlot.OffHand] = ItemDatabase.All.First(i => i.Kind == ItemKind.Shield).Id;
     }
 
-    private async Task Bodies()
+    private Camera3D Stage(Node3D stage, float size, Vector3 at)
     {
-        var stage = new Node3D();
         parent.AddChild(stage);
         stage.AddChild(new WorldEnvironment { Environment = new Godot.Environment { BackgroundMode = Godot.Environment.BGMode.Color, BackgroundColor = new Color(.35f, .38f, .42f), AmbientLightSource = Godot.Environment.AmbientSource.Color, AmbientLightColor = Colors.White, AmbientLightEnergy = .6f } });
         stage.AddChild(new DirectionalLight3D { RotationDegrees = new Vector3(-35, 25, 0), LightEnergy = .5f });
-        var camera = new Camera3D { Projection = Camera3D.ProjectionType.Orthogonal, Size = 6.4f, Position = new Vector3(0, 2.7f, 20) };
+        var camera = new Camera3D { Projection = Camera3D.ProjectionType.Orthogonal, Size = size, Position = at };
         stage.AddChild(camera);
         camera.MakeCurrent();
+        return camera;
+    }
+
+    private Node3D? Model(string file, int skin, string[] clips)
+    {
+        var scene = EqGltfLoader.LoadScene(file, 0, null, null, out string error, skin, clips);
+        if (scene == null) { _errors.Add(error); return null; }
+        foreach (var player in NearMobTemplate.FindAll<AnimationPlayer>(scene))
+            if (NearMobTemplate.PickClip(player, AvatarAnimState.Idle, out _) is { } clip) player.Play(clip);
+        return scene;
+    }
+
+    /// <summary>Every creature that has more than one head, with the skin of the same number.</summary>
+    private async Task Heads()
+    {
+        var index = EqWeaponModels.LoadIndex(_root)!;
+        foreach (string row in new[] { "gia frt fgi", "avi bea fun", "fis der dra all", "ele zom gol kob", "qcm qcf fpm okm", "egm kam ngm grm hlm rim", "wol sha mam uni" })
+        {
+            var stage = new Node3D();
+            float x = 0;
+            foreach (string code in row.Split(' '))
+            {
+                if (!index.Mobs.TryGetValue(code, out var mob)) { _errors.Add("no " + code); continue; }
+                for (int head = 0; head < 8; head++)
+                {
+                    string file = ContentWorldRenderer.HeadFile(mob.FileFull, head);
+                    if (head > 0 && file == mob.FileFull) break;
+                    if (Model(file, head, ["p01", "o01"]) is not { } scene) continue;
+                    var box = EqWeaponModels.MeasureBounds(scene);
+                    float scale = 2f / MathF.Max(box.Size.Y, MathF.Max(box.Size.X, box.Size.Z) * .6f);
+                    var holder = new Node3D { Scale = Vector3.One * scale, RotationDegrees = new Vector3(0, -65, 0), Position = new Vector3(x, -box.Position.Y * scale, 0) };
+                    holder.AddChild(scene);
+                    stage.AddChild(holder);
+                    x += 1.9f;
+                }
+            }
+            Stage(stage, MathF.Max(2.6f, x / 1.7f), new Vector3(x / 2 - .95f, 1, 20));
+            if (capture != null) await capture("heads-" + row.Split(' ')[0], .3);
+            stage.QueueFree();
+        }
+    }
+
+    /// <summary>Every shield from outside, from the front and from behind.</summary>
+    private async Task Shields()
+    {
+        var stage = new Node3D();
+        var shields = ItemDatabase.All.Where(i => i.Kind == ItemKind.Shield).DistinctBy(i => i.WeaponVisual!.EqModelCode).ToList();
+        float[] sides = { 180, -65, 110 };
+        for (int s = 0; s < shields.Count; s++)
+            for (int t = 0; t < sides.Length; t++)
+            {
+                if (Model(EqRaceModels.Resolve(_root, "hum")!.ModelPath, 0, ["p01"]) is not { } scene) continue;
+                var holder = new Node3D { Scale = Vector3.One * .33f, RotationDegrees = new Vector3(0, sides[t], 0), Position = new Vector3(s * 1.3f, t * 2.2f + 1, 0) };
+                holder.AddChild(scene);
+                stage.AddChild(holder);
+                if (EqWeaponModels.TryLoad(_root, shields[s].WeaponVisual, null, out _, out _, out _) is { } held) EqWeaponModels.AttachToBone(scene, held, EqWeaponModels.ShieldBone);
+            }
+        Stage(stage, 6.8f, new Vector3((shields.Count - 1) * .65f, 3.2f, 20));
+        if (capture != null) await capture("look-shields", .3);
+        stage.QueueFree();
+    }
+
+    private async Task Bodies()
+    {
+        var stage = new Node3D();
+        var camera = Stage(stage, 6.4f, new Vector3(0, 2.7f, 20));
 
         var bodies = new List<(Node3D Root, CharacterState State, ArmorTextures Armor, EqOffHand Hand, string Code)>();
         foreach (GenderId gender in new[] { GenderId.Male, GenderId.Female })

@@ -22,7 +22,8 @@ Every item has an EverQuest material number and sometimes a color.
 ## Held items
 
 - Each item uses the model of its EverQuest item number. Models keep their own size and grow only with the body.
-- A shield sits on the forearm. Anything else in the off hand is held like the main weapon.
+- A shield sits on the forearm, turned half around because the extractor mirrored it. Anything else in the off hand is held like the main weapon.
+- A torch carries one flame of the [volumetric fire](fire.md), which follows the hand and burns straight up.
 - 20 items, such as lightstones, coins and Fire Beetle Eyes, have no model of their own. EverQuest shows a small pouch, and so does this game.
 - Bows and arrows are not drawn while they are only worn.
 
@@ -42,7 +43,7 @@ These hand-written items are not in the database. They keep a guessed look:
 Also unknown or missing:
 
 - The exact brightness of tinted armor in the 2000 client.
-- Torches and glowing weapons have no flame or particles.
+- Glowing weapons have no particles, and a held torch does not light its surroundings.
 - Creatures and townspeople do not wear robes or hold weapons from this data.
 
 ## Checks

@@ -49,8 +49,8 @@ internal static class ModelSizeChecks
             string code = Path.GetFileNameWithoutExtension(body.SourcePath).ToLowerInvariant();
             float drawn = (body.IdleBounds ?? body.RestBounds).Size.Y * EqModelSizes.Scale(code, kind.Key.HeightFeet);
             float want = EqModelSizes.Height(kind.Key.ModelCode, kind.Key.HeightFeet);
-            // The table holds the first idle frame of the same model, so the two agree.
-            if (MathF.Abs(drawn - want) > want * .06f + .02f) errors.Add($"{npc.Name} ({kind.Key.ModelCode}) is drawn {drawn:0.00} m tall, not {want:0.00} m");
+            // The table holds the first idle frame of the same model, so the two agree. Another head may be taller.
+            if (MathF.Abs(drawn - want) > want * (code.Contains('_') ? .15f : .06f) + .02f) errors.Add($"{npc.Name} ({kind.Key.ModelCode}) is drawn {drawn:0.00} m tall, not {want:0.00} m");
             float top = game.Actors.GetActorHeight(npc.Id), low = top - drawn;
             float slack = .1f * EqModelSizes.Scale(code, kind.Key.HeightFeet) + .02f;
             if (low < -.06f || low > slack && EqModelSizes.HoverOrigin(code, (body.IdleBounds ?? body.RestBounds).Position.Y) == null)

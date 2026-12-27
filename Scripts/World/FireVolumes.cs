@@ -192,34 +192,50 @@ internal sealed partial class FireVolumes
         return new Flame(new Vector3(mid.X, low.Y, mid.Z), -angle, new Vector3(length * 1.15f, size.Y * 1.12f, width * 1.15f), hue);
     }
 
+    private static ShaderMaterial Material(string file, float fogDensity)
+    {
+        var material = new ShaderMaterial { Shader = GD.Load<Shader>($"res://Shaders/{file}.gdshader") };
+        material.SetShaderParameter("noise_tex", _noise ??= new NoiseTexture3D
+        {
+            Width = 64, Height = 64, Depth = 64, Seamless = true, SeamlessBlendSkirt = .3f,
+            Noise = new FastNoiseLite { Seed = 5, Frequency = .07f, NoiseType = FastNoiseLite.NoiseTypeEnum.SimplexSmooth, FractalOctaves = 3 }
+        });
+        material.SetShaderParameter("fog_density", fogDensity);
+        return material;
+    }
+
+    /// <summary>The box a flame is marched through, standing on its base.</summary>
+    private static ArrayMesh FlameBox(float fogDensity)
+    {
+        var mesh = new ArrayMesh();
+        using (var arrays = new BoxMesh { Size = new Vector3(2, 1, 2) }.GetMeshArrays())
+        {
+            var points = arrays[(int)Mesh.ArrayType.Vertex].AsVector3Array();
+            for (int i = 0; i < points.Length; i++) points[i].Y += .5f;
+            arrays[(int)Mesh.ArrayType.Vertex] = points;
+            mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, arrays);
+        }
+        mesh.SurfaceSetMaterial(0, Material("fire", fogDensity));
+        return mesh;
+    }
+
+    /// <summary>One flame of unit size at the origin, for a fire that is carried.</summary>
+    internal static MultiMesh Single()
+    {
+        var one = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseColors = true, UseCustomData = true, Mesh = FlameBox(.0009f), InstanceCount = 1 };
+        one.SetInstanceTransform(0, Transform3D.Identity);
+        one.SetInstanceColor(0, new Color(1f, .39f, .07f));
+        one.SetInstanceCustomData(0, new Color(.37f, 0, 0));
+        return one;
+    }
+
     internal Node3D Build(float fogDensity)
     {
         var root = new Node3D { Name = "Fire" };
         if (Flames.Count + Rings.Count == 0) return root;
-        ShaderMaterial Material(string file)
-        {
-            var material = new ShaderMaterial { Shader = GD.Load<Shader>($"res://Shaders/{file}.gdshader") };
-            material.SetShaderParameter("noise_tex", _noise ??= new NoiseTexture3D
-            {
-                Width = 64, Height = 64, Depth = 64, Seamless = true, SeamlessBlendSkirt = .3f,
-                Noise = new FastNoiseLite { Seed = 5, Frequency = .07f, NoiseType = FastNoiseLite.NoiseTypeEnum.SimplexSmooth, FractalOctaves = 3 }
-            });
-            material.SetShaderParameter("fog_density", fogDensity);
-            return material;
-        }
         if (Flames.Count > 0)
         {
-            var box = new BoxMesh { Size = new Vector3(2, 1, 2), Material = Material("fire") };
-            var mesh = new ArrayMesh();
-            // Stand the box on its base.
-            using (var arrays = box.GetMeshArrays())
-            {
-                var points = arrays[(int)Mesh.ArrayType.Vertex].AsVector3Array();
-                for (int i = 0; i < points.Length; i++) points[i].Y += .5f;
-                arrays[(int)Mesh.ArrayType.Vertex] = points;
-                mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, arrays);
-            }
-            mesh.SurfaceSetMaterial(0, box.Material);
+            var mesh = FlameBox(fogDensity);
             // Small groups, so fires out of view cost nothing.
             foreach (var group in Flames.GroupBy(f => ((int)MathF.Floor(f.Base.X / 48), (int)MathF.Floor(f.Base.Z / 48))))
             {
@@ -237,7 +253,7 @@ internal sealed partial class FireVolumes
         }
         foreach (var ring in Rings)
         {
-            var material = Material("fire_wall");
+            var material = Material("fire_wall", fogDensity);
             material.SetShaderParameter("center", ring.Base);
             material.SetShaderParameter("inner_radius", ring.Inner);
             material.SetShaderParameter("outer_radius", ring.Outer);
