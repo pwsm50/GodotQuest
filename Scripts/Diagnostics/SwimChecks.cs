@@ -101,14 +101,18 @@ internal static class SwimChecks
         game.GetTree().ProcessFrame += Track;
 
         // The body must never turn faster than a quick lean, nor jump.
-        float last = 0, lastRate = 0, fastest = 0, lowest = 99, highest = -99, slide = 0;
+        float last = 0, lastRate = 0, step = 0, fastest = 0, lowest = 99, highest = -99, slide = 0;
         Vector3 lastAt = default;
         bool fresh = true;
+        bool jumped = false;
         void Watch()
         {
-            float dt = (float)game.GetProcessDeltaTime(), pitch = Mathf.RadToDeg(player.SwimPitch);
+            jumped |= player.CurrentState == AvatarAnimState.Jump;
+            // This runs before the frame moves anything, so the change seen now took the frame before.
+            float dt = step, pitch = Mathf.RadToDeg(player.SwimPitch);
             var at = player.ModelRoot.Position;
             if (!fresh && dt > 0) { lastRate = MathF.Abs(pitch - last) / dt; fastest = MathF.Max(fastest, lastRate); slide = MathF.Max(slide, (at - lastAt).Length() / dt); }
+            step = (float)game.GetProcessDeltaTime();
             (last, lastAt, fresh, lowest, highest) = (pitch, at, false, MathF.Min(lowest, pitch), MathF.Max(highest, pitch));
         }
         game.GetTree().ProcessFrame += Watch;
@@ -153,28 +157,51 @@ internal static class SwimChecks
 
         // No joint may jump in any of the blends: treading, swimming, diving, and standing on the shore.
         var (beach, along) = CombatFeelChecks.Shallows(world);
-        var pops = new BlendChecks.PopMeter(NearMobTemplate.FindFirst<Skeleton3D>(player.ModelRoot)!);
+        // Run with --fixed-fps 60, or a busy computer makes its own jumps.
+        var rig = NearMobTemplate.FindFirst<Skeleton3D>(player.ModelRoot)!;
+        var turns = new Quaternion[rig.GetBoneCount()];
+        float worst = 0;
+        string where = "";
+        void Joints()
+        {
+            float share = Math.Max(1f, (float)rig.GetProcessDeltaTime() * 60f);
+            for (int i = 0; i < turns.Length; i++)
+            {
+                var turn = rig.GetBonePoseRotation(i).Normalized();
+                float by = Mathf.RadToDeg(turn.AngleTo(turns[i])) / share;
+                turns[i] = turn;
+                if (by > worst) (worst, where) = (by, $"{rig.GetBoneName(i)} in {player.CurrentState}");
+            }
+        }
+        rig.SkeletonUpdated += Joints;
+        await Wait(.1);
+        async Task Settled(string what)
+        {
+            await Wait(.6);
+            Check(worst < 25, $"{what}: a joint turns {worst:F1} degrees at most in a frame, {where}");
+            worst = 0;
+        }
         async Task Smooth(string what, Vector2 move, bool up, bool down)
         {
-            pops.Clear();
+            worst = 0;
             player.SetTestInput(move, up, down);
-            await Wait(.6);
-            Check(pops.Worst < 9, $"{what}: largest jump of a joint {pops.Worst:F1} degrees {pops.Bone}");
+            await Settled(what);
         }
         await Smooth("treading to swimming", new(0, 1), false, false);
+        await Settled("the stroke itself");
         await Smooth("swimming to diving", new(0, 1), false, true);
         await Smooth("diving to treading", Vector2.Zero, false, false);
-        pops.Clear();
+        worst = 0;
+        jumped = false;
         player.TeleportTo(beach + Vector3.Up * .05f);
-        await Wait(.6);
-        Check(pops.Worst < 9, $"treading to standing: largest jump of a joint {pops.Worst:F1} degrees {pops.Bone}");
+        await Settled("treading to standing");
         world.CameraRig.AddYaw(MathF.Atan2(-along.X, -along.Z) - world.CameraRig.Yaw);
+        Check(!jumped, "no jump on the way from swimming to standing");
         await Smooth("standing to wading", new(0, 1), false, false);
-        pops.Clear();
+        worst = 0;
         player.TeleportTo(new Vector3(bed.X, surface - 4, bed.Z));
-        await Wait(.6);
-        Check(pops.Worst < 9, $"wading to swimming: largest jump of a joint {pops.Worst:F1} degrees {pops.Bone}");
-        pops.Stop();
+        await Settled("wading to swimming");
+        rig.SkeletonUpdated -= Joints;
         player.SetTestInput(Vector2.Zero);
 
         // Falling in feet first is no dive.
@@ -199,7 +226,8 @@ internal static class SwimChecks
         player.SetTestInput(Vector2.Zero);
         player.TeleportTo(shallow + Vector3.Up * .05f);
         await Wait(1);
-        Check(!player.IsSwimming && player.SwimPitch == 0 && player.CurrentState == AvatarAnimState.Idle, $"stands level in the shallows, {player.CurrentState}");
+        // That water is over the head of the short races.
+        if (player.VisualHeightMeters > 1.55f) Check(!player.IsSwimming && player.SwimPitch == 0 && player.CurrentState == AvatarAnimState.Idle, $"stands level in the shallows, {player.CurrentState}");
         game.GetTree().ProcessFrame -= Watch;
 
         // Another player, moved as the server would.

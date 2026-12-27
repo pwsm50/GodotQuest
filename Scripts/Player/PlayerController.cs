@@ -153,6 +153,8 @@ public partial class PlayerController : CharacterBody3D
     /// <summary>The way they swim, without sinking after a fall.</summary>
     private Vector3 _swum;
     private bool _atSurface, _onBed, _plunging;
+    /// <summary>From the end of a swim until the feet reach the bottom, which is no jump.</summary>
+    private bool _touchingDown;
     /// <summary>How far the body is tipped in the water, in radians with the nose up.</summary>
     internal float SwimPitch => _tilt.Pitch;
     internal float TreadPitch => _swimShape.RestPitch;
@@ -667,6 +669,9 @@ public partial class PlayerController : CharacterBody3D
         // Animate at the distance covered along the hill, excluding vertical stair snaps.
         float strideSpeed = runningOnGround && IsOnFloor()
             ? Math.Min(actualDelta.Length() / dt, horizontalBefore.Length()) : planarSpeed;
+        if (_swimming) _touchingDown = true;
+        else if (IsGrounded || jumpPressed || Flying || IsLevitating || Velocity.Y > .1f) _touchingDown = false;
+        if (!_swimming && _touchingDown) _swum = new Vector3(actualDelta.X, 0f, actualDelta.Z) / dt;
         if (_swimming)
         {
             _swum = actualDelta / dt;
@@ -813,6 +818,7 @@ public partial class PlayerController : CharacterBody3D
             float drop = _apexY - GlobalPosition.Y;
             if (drop > FallAnimationDropMeters && Velocity.Y < -0.5f && _clips.ContainsKey(AvatarAnimState.Fall))
                 return AvatarAnimState.Fall;
+            if (_touchingDown) return planarSpeed < SwimTilt.StillSpeed ? AvatarAnimState.SwimIdle : AvatarAnimState.Swim;
             if (_clips.ContainsKey(AvatarAnimState.Jump)) return AvatarAnimState.Jump;
             if (Velocity.Y < -1.5f && drop > FallAnimationDropMeters && _clips.ContainsKey(AvatarAnimState.Fall)) return AvatarAnimState.Fall;
             return AvatarAnimState.Idle;

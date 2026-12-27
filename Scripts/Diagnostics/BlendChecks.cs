@@ -9,7 +9,7 @@ namespace CampCheck.Diagnostics;
 internal static class BlendChecks
 {
     /// <summary>Largest turn of any bone between two frames, beyond what a quick but continuous motion covers.</summary>
-    internal sealed class PopMeter
+    private sealed class PopMeter
     {
         private readonly Skeleton3D _rig;
         private readonly Quaternion[] _last;
