@@ -40,6 +40,8 @@ Which zones can be entered is set in [zone lines](zone-lines.md), not here.
 | Timorous Deep, Firiona Vie, Overthere, Cabilis, Iceclad | 15 boats are left out |
 | Charasis, City of Mist, Dalnir, Droga, Karnor, Kurn, Veeshan's Peak | One to five walkers each cross a gap in the floor for a moment |
 | Jaggedpine | The spirits of wind and flame have no body |
+| Ssraeshza Temple | A level 62 copy of Rhag`Zhezum (352884) is listed outside the map and left out. The boss himself (361451) is there |
+| Plane of Tactics | One Gladiator (369363) is listed at 10000, 0, far outside the map, and left out |
 
 ### Everywhere
 
