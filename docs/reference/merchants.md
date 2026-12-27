@@ -1,6 +1,6 @@
 # Merchants
 
-1,024 of the 1,037 merchants in the 73 launch zones and Greater Faydark sell what their EverQuest counterparts sold. Right-click one within 14 m to open the shop. Hailing (target one and press H) works too: those without lines of their own open their wares at once, the others offer them in the conversation.
+1,024 of the 1,037 merchants in the 73 launch zones and Greater Faydark sell what their EverQuest counterparts sold. With the [later zones](later-zones.md) it is 1,741 of 1,754. Right-click one within 14 m to open the shop. Hailing (target one and press H) works too: those without lines of their own open their wares at once, the others offer them in the conversation.
 
 ## Source
 

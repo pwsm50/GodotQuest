@@ -11,12 +11,14 @@ namespace CampCheck;
 public partial class GameplaySession
 {
     private const float VitalsSeconds = .5f;
+    private const int MostShown = 40;
 
     /// <summary>Stand for the other players in the windows of the group and raid, and as friends in fights.</summary>
     private readonly Dictionary<ushort, CharacterState> _persons = new();
     /// <summary>Where those are who are in another zone.</summary>
     private readonly Dictionary<CharacterState, string> _elsewhere = new();
-    private (int, int, int, int) _vitalsSent;
+    private (int, int, int, int, int, int) _vitalsSent;
+    private string _effectsSent = "-";
     private float _vitalsIn;
     private bool _farOffer;
 
@@ -83,7 +85,12 @@ public partial class GameplaySession
             case Msg.PartyVitals:
                 ushort whose = r.ReadUInt16();
                 int hp = r.ReadInt32(), maxHp = r.ReadInt32(), mana = r.ReadInt32(), maxMana = r.ReadInt32();
-                if (_persons.TryGetValue(whose, out var person)) person.Mirror(hp, maxHp, mana, maxMana);
+                int stamina = r.ReadInt32(), maxStamina = r.ReadInt32(), count = r.ReadSByte();
+                var on = count < 0 ? null : Enumerable.Range(0, count).Select(_ => SharedZone.ReadEffect(r)).ToList();
+                if (!_persons.TryGetValue(whose, out var person)) break;
+                person.Mirror(hp, maxHp, mana, maxMana);
+                person.MirrorStamina(stamina, maxStamina);
+                if (on != null) person.MirrorEffects(on);
                 break;
             case Msg.PartyOffer:
                 string from = r.ReadString();
@@ -140,6 +147,7 @@ public partial class GameplaySession
         }
         // The newcomers do not know how the player is.
         _vitalsSent = default;
+        _effectsSent = "-";
     }
 
     private void TickFarParties(float dt)
@@ -147,6 +155,7 @@ public partial class GameplaySession
         foreach (var (id, peer) in _peers)
         {
             var person = PersonOf(id, peer.Look);
+            foreach (var effect in person.ActiveEffects) if (effect.DurationSeconds > 0f) effect.RemainingSeconds = Math.Max(.1f, effect.RemainingSeconds - dt);
             // Those who are not in the group are known only by how much of their health is left.
             if (!Parties.Allied(person)) person.Mirror(peer.Actor.CurrentHp * person.MaxHp / 100, person.MaxHp, person.Mana, person.MaxMana);
             else if (peer.Actor.CurrentHp <= 0 && person.IsAlive) person.Mirror(0, person.MaxHp, 0, person.MaxMana);
@@ -154,10 +163,19 @@ public partial class GameplaySession
         if ((_vitalsIn -= dt) > 0f) return;
         _vitalsIn = VitalsSeconds;
         if (Parties.Own == null && !Parties.InRaid(Character)) return;
-        var now = (Character.Hp, Character.MaxHp, Character.Mana, Character.MaxMana);
-        if (now == _vitalsSent) return;
-        _vitalsSent = now;
-        Online?.Tell(Msg.PartyVitals, w => { w.Write(now.Hp); w.Write(now.MaxHp); w.Write(now.Mana); w.Write(now.MaxMana); });
+        var now = (Character.Hp, Character.MaxHp, Character.Mana, Character.MaxMana, Character.Endurance, Character.MaxEndurance);
+        var on = Character.ActiveEffects.Where(e => !e.IsWorn).Take(MostShown).ToList();
+        // Renewing an effect moves its end, and waiting does not.
+        string effects = string.Join('|', on.Select(e => $"{e.Id} {(e.DurationSeconds > 0f ? (int)((Clock / 1000.0 + e.RemainingSeconds) / 6) : 0)}"));
+        if (now == _vitalsSent && effects == _effectsSent) return;
+        bool changed = effects != _effectsSent;
+        (_vitalsSent, _effectsSent) = (now, effects);
+        Online?.Tell(Msg.PartyVitals, w =>
+        {
+            w.Write(now.Hp); w.Write(now.MaxHp); w.Write(now.Mana); w.Write(now.MaxMana); w.Write(now.Endurance); w.Write(now.MaxEndurance);
+            w.Write((sbyte)(changed ? on.Count : -1));
+            if (changed) foreach (var e in on) SharedZone.WriteEffect(w, new ActiveEffect { Id = e.Id, Name = e.Name, IsDebuff = e.IsDebuff, DurationSeconds = e.DurationSeconds, RemainingSeconds = e.RemainingSeconds, IconGlyph = e.IconGlyph });
+        });
     }
 
     // ------------------------------------------------------------------------------------------------ help

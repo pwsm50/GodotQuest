@@ -841,6 +841,15 @@ public sealed class CharacterState
         (_hp, _mana) = (Math.Clamp(hp, 0, _maxHp), Math.Clamp(mana, 0, _maxMana));
     }
 
+    internal void MirrorStamina(int stamina, int most) => (_endurance, _maxEndurance) = (Math.Clamp(stamina, 0, Math.Max(0, most)), Math.Max(0, most));
+
+    /// <summary>What is on them. Only the name and the time are known, not what it does.</summary>
+    internal void MirrorEffects(IEnumerable<ActiveEffect> effects)
+    {
+        _effects.Clear();
+        _effects.AddRange(effects);
+    }
+
     /// <summary>Sets the hit points of a living character, for quest scripts.</summary>
     internal void SetHp(int hp)
     {

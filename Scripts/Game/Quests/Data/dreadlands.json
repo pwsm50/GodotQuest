@@ -1,7 +1,7 @@
 {"zone":"dreadlands","source":"TAKP alkabor_2026-11-18","id":86,"name":"The Dreadlands",
 "types":{
-"86004":{"n":"Brother Balatin","m":"ske","k":"Mob","lv":61,"sz":6,"hp":32000,"d":[46,160,18],"w":0.5,"r":70,"f":449},
-"86092":{"n":"Veltar","m":"ikm","k":"Mob","lv":61,"sz":6.5,"hp":45000,"d":[71,204,16],"w":0.7,"r":70,"t":4,"f":542}
+"86004":{"n":"Brother Balatin","m":"ske","k":"Mob","lv":61,"sz":6,"hp":32000,"d":[46,160,18],"w":0.5,"r":70,"f":449,"raid":true},
+"86092":{"n":"Veltar","m":"ikm","k":"Mob","lv":61,"sz":6.5,"hp":45000,"d":[71,204,16],"w":0.7,"r":70,"t":4,"f":542,"raid":true}
 },
 "groups":{
 "q86092":{"e":[[86092,100]]}

@@ -1,7 +1,7 @@
 {"zone":"skyfire","source":"TAKP alkabor_2026-11-18","id":91,"name":"Skyfire Mountains",
 "types":{
 "91005":{"n":"Zordak Ragefire","m":"hum","k":"Mob","lv":60,"sz":6,"hp":15000,"d":[50,157,18],"w":0.5,"r":55,"t":12,"f":79},
-"91006":{"n":"Zordakalicus Ragefire","m":"dra","k":"Mob","lv":60,"sz":1,"hp":32000,"d":[105,315,18],"w":0.5,"r":200,"f":623},
+"91006":{"n":"Zordakalicus Ragefire","m":"dra","k":"Mob","lv":60,"sz":1,"hp":32000,"d":[105,315,18],"w":0.5,"r":200,"f":623,"raid":true},
 "91037":{"n":"Warder Cecilia","m":"huf","k":"Mob","lv":65,"sz":6,"hp":28500,"d":[226,449,16],"w":0.5,"r":70,"t":16,"f":648}
 },
 "groups":{

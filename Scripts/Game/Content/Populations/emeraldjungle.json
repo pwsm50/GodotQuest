@@ -1,7 +1,7 @@
 {"zone":"emeraldjungle","source":"TAKP alkabor_2026-11-18, reconstruction, not data of its time",
 "types":{
 "94000":{"n":"greater charbone","m":"iks","k":"Mob","lv":29,"sz":6,"hp":1131,"d":[7,64,29],"w":0.5,"r":70,"lx":33,"t":1,"h":1,"f":79},
-"94002":{"n":"Severilous","m":"dra","k":"Mob","lv":60,"sz":6,"hp":32000,"d":[140,520,18],"w":0.6,"r":600,"t":4,"h":4,"f":686},
+"94002":{"n":"Severilous","m":"dra","k":"Mob","lv":60,"sz":6,"hp":32000,"d":[140,520,18],"w":0.6,"r":600,"t":4,"h":4,"f":686,"raid":true},
 "94004":{"n":"an Iksar anchoret","m":"icn","k":"Mob","lv":32,"sz":7,"hp":1333,"d":[10,73,28],"w":0.5,"r":70,"lx":36,"f":393},
 "94005":{"n":"a tottering gorilla","m":"gor","k":"Mob","lv":37,"sz":9,"hp":2811,"d":[16,88,26],"w":0.5,"r":70,"lx":41,"t":1,"f":1577},
 "94006":{"n":"tainted gorilla","m":"gor","k":"Mob","lv":40,"sz":9,"hp":3250,"d":[24,102,24],"w":0.5,"r":70,"lx":44,"t":1,"h":1,"f":1577},

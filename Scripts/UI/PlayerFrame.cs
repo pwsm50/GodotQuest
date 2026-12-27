@@ -24,6 +24,13 @@ internal partial class PlayerFrame : PanelContainer
     private int _rimWidth = 4, _strength = 70, _pulseRate = 60;
     private bool _preview;
     private static bool InTest => OS.GetCmdlineUserArgs().Any(a => a is "--visual-test" or "--self-test");
+    /// <summary>A long name with a long zone behind it is written smaller, not cut off.</summary>
+    private void FitName()
+    {
+        float wide = _name.GetThemeFont("font").GetStringSize(_name.Text, fontSize: 26).X;
+        _name.AddThemeFontSizeOverride("font_size", wide <= _name.Size.X ? 26 : Math.Max(14, (int)(26 * _name.Size.X / wide)));
+    }
+
     public string DisplayName => _name.Text;
 
     // Group members share the window's background, and their effects always have a row of their own.
@@ -245,6 +252,7 @@ internal partial class PlayerFrame : PanelContainer
         float width = Math.Max(120, Size.X-x-18);
         _name.Position = new(x,3);
         _name.Size = new(width,34);
+        FitName();
         for (int i=0; i<3; ++i)
         {
             _bars[i].Visible = i<_rows;
@@ -323,7 +331,7 @@ internal partial class PlayerFrame : PanelContainer
         }
         if (player!=null) Refresh();
         else if (rows>0) SetBar(0,hp,max);
-        _name.Text=title;
+        if(_name.Text!=title) { _name.Text=title; FitName(); }
         _effects?.Sync(effects??Array.Empty<ActiveEffect>());
         PlaceEffects();
     }
