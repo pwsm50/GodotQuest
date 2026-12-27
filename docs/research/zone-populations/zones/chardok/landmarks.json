@@ -1,0 +1,16 @@
+{
+ "schemaVersion": 1,
+ "zone": "chardok",
+ "axes": "server X, Y, Z",
+ "notes": "Landmark names from map labels and wiki keys come from later or modern sources. They describe a place, not proof that it looked the same in 1999.",
+ "exitCheck": {"mapExits":2,"agreeWithDatabase":1,"conflicting":[],"notStoredInDatabase":["to Chardok: The Halls of Betrayal (pull lever)"],"mapLabelsRejected":false},
+ "lifts": [],
+ "landmarks": [
+  {"name":"zone line to The Burning Woods","kind":"exit","x":950,"y":150,"z":null,"radius":101,"source":"map label"},
+  {"name":"zone line to Chardok: The Halls of Betrayal (pull lever)","kind":"exit","x":91.1,"y":-166.3,"z":-299.9,"radius":101,"source":"map label"},
+  {"name":"Vault Master Shu`zo (Banker)","kind":"place","x":-123.9,"y":-63.6,"z":-259.7,"radius":72,"source":"map label"},
+  {"name":"The Bridge Keeper (Hunter,Roam)","kind":"place","x":-99.2,"y":-299.8,"z":-119.9,"radius":72,"source":"map label"},
+  {"name":"The Bridge Keeper (Hunter,Roam)","kind":"place","x":-72.2,"y":-337.5,"z":-119.9,"radius":72,"source":"map label"},
+  {"name":"Chardok Bank","kind":"place","x":-105.8,"y":-75.9,"z":-259.9,"radius":72,"source":"map label"}
+ ]
+}
