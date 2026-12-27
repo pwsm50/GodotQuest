@@ -1,5 +1,9 @@
 # EverQuest changelog
 
+## Unreleased — Turn-ins that did nothing
+
+Every new character's guild note is now taken in the city where they begin. New characters of some deities start in another city for that, as in EverQuest, and the journal names the guild master who takes the note. Existing characters keep their home and get the right note. Guild masters and others with an apostrophe in their name take part in their quests again, and trades that earn only words, faction or a spell can be made and completed. See [quests](docs/reference/quests.md).
+
 ## Unreleased — Floors you could see through from below
 
 EverQuest left out the underside of some floors, so from the pool under North Freeport's marble hall Lanis Herion seemed to float: you looked straight through the balcony she stands on. Such floors now get an underside when a zone loads, in every zone, and ceilings that show from above get a top. Glass skylights stay open to the sky.

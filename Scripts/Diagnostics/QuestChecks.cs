@@ -274,9 +274,11 @@ internal static class QuestChecks
 
         // Every trade, the way a player makes it: greet, and pick the response that hands the things over.
         int gone = 0, bare = 0;
-        foreach (var npc in game.Content.Npcs.Where(n => n.IsAlive).ToList())
+        var met = new HashSet<int>();
+        void TradeWith(SpawnedNpc npc)
         {
-            if (!npc.IsAlive || !engine.Handles(npc, "trade") || npc.Def.IsRaidBoss) continue;
+            if (!npc.IsAlive || !engine.Handles(npc, "trade") || npc.Def.IsRaidBoss) return;
+            met.Add(game.TypeForTest(npc));
             Near(npc);
             foreach (var offer in game.ExchangesForTest(npc))
             {
@@ -304,6 +306,16 @@ internal static class QuestChecks
             }
             game.TickForTest(.2f, 2);
         }
+        foreach (var npc in game.Content.Npcs.Where(n => n.IsAlive).ToList()) TradeWith(npc);
+        // Those who only come now and then, or when a script calls them.
+        int called = 0;
+        foreach (var type in game.Content.Zone.Scripted?.Types.Values.Where(t => !met.Contains(t.Id)).ToList() ?? [])
+        {
+            if (QuestScripts.Find(world.ZoneCode, type.Id, type.Name) == null || engine.World.Spawn(type.Id, 0, engine.World.PlayerPlace) is not { } guest) continue;
+            called++;
+            TradeWith(guest);
+            if (guest.IsAlive) engine.World.Remove(guest, false);
+        }
         Check(game.QuestRecord.Notes.Count > 0 || traded == 0, "nothing in the journal");
         game.Journal.Open();
         game.Journal.Close();
@@ -316,6 +328,7 @@ internal static class QuestChecks
         if (game.GroundForTest.FirstOrDefault() is { } thing)
         {
             world.Player!.TeleportTo(game.PlaceForTest(thing));
+            foreach (string id in game.Character.Inventory.AllIds().ToList()) game.Character.Inventory.Take(id);
             int before = game.Character.Inventory.AllIds().Count();
             Check(game.PickUp(thing) && game.Character.Inventory.AllIds().Count() == before + 1 && game.GroundForTest.Count == ground - 1, "picking up " + thing.Item);
         }
@@ -335,7 +348,7 @@ internal static class QuestChecks
         var clock = System.Diagnostics.Stopwatch.StartNew();
         int count = game.Content.Npcs.Count;
         game.TickForTest(120f, 1200);
-        GD.Print($"QUESTS {world.ZoneCode}: {asked} with talk, {answered} answered a hail, {topics} follow-ups, {traded} trades ({bare} without a reward, {gone} not tried, the creature had left), {notes} starting notes for {folk} kinds of character, {ground} things on the ground, "
+        GD.Print($"QUESTS {world.ZoneCode}: {asked} with talk, {answered} answered a hail, {topics} follow-ups, {traded} trades ({bare} without a reward, {gone} not tried, the creature had left), {called} called for it, {notes} starting notes for {folk} kinds of character, {ground} things on the ground, "
             + $"{game.QuestRecord.Notes.Count} notes, {count} then {game.Content.Npcs.Count} creatures, two minutes took {clock.Elapsed.TotalSeconds:0.0} s");
         return Report(world.ZoneCode, errors) == 0;
     }
