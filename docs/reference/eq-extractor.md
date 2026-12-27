@@ -37,6 +37,12 @@ The first run with a new `--into` keeps the old list as `manifest.json.before-<n
 
 The classic and Kunark zones were extracted before these changes and have not been done again.
 
+## Movements of the player races
+
+A human, a dwarf woman or a troll has only a few movements of its own. EverQuest plays those of another race for the rest, and its files do not say which. `Scan.Races` has the pairs, such as `hum,elm`. On 2026-12-27 all 28 player models were compared with the older set in `lantern`: every movement is the same.
+
+Spell pictures come from `SpellEffects`, `ActorEffects` and `EnvEmitterEffects`. EverQuest keeps the DDS files there upside down, and the converter turns them.
+
 ## Held items with bones
 
 Until 2026-12-27 the extractor left the vertices of most held items with bones where the bone has them, without the bone's own scale, turn and place. The Singing Short Sword came out 256 times too long. 47 of the 480 models were wrong. Two patches in `MeshExportHelper.cs` and `SkeletonHierarchy.cs` fix it: the bone is looked up by its full name, and the center of the mesh moves with the bone.

@@ -42,6 +42,14 @@ static class Scan
         return result;
     }
 
+    // Most player races have only a few movements of their own and use those of another race for the rest.
+    // Without this a human stands still. The archives say nothing about it: the client has it built in.
+    public static readonly string[] Races =
+    [
+        "hum,elm", "bam,elm", "erm,elm", "him,elm", "dam,elm", "ham,elm", "huf,elf", "baf,elf", "erf,elf", "hif,elf", "daf,elf", "haf,elf",
+        "gnm,dwm", "hom,dwm", "gnf,dwf", "hof,dwf", "ogm,ogf", "trm,ogf", "trf,ogf", "ikf,ikm",
+    ];
+
     // A model whose archive holds no animations of its own but holds another model's borrows those (e.g. bwd uses trk).
     public static List<string> AnimationSources(List<(string archive, List<string> skels, SortedDictionary<string, SortedSet<string>> anims)> scan)
     {

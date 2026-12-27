@@ -51,7 +51,7 @@ if (what != "index")
     Directory.CreateDirectory(Path.Combine(work, "ClientData"));
     var sources = new List<string>();
     if (what is "mobs" or "all") sources = Scan.AnimationSources(Scan.Run(eq, new EmptyLogger(), s, TextWriter.Null));
-    File.WriteAllText(Path.Combine(work, "ClientData", "animationsources.txt"), "# model,animation source (generated)\nzzz,zzz\n" + string.Join("\n", sources) + "\n");
+    File.WriteAllText(Path.Combine(work, "ClientData", "animationsources.txt"), "# model,animation source (generated)\nzzz,zzz\n" + string.Join("\n", sources.Concat(Scan.Races)) + "\n");
     Directory.SetCurrentDirectory(work);
 
     bool Mine(string name, int index) => only != null ? only.Contains(name) && index % part[1] == part[0] - 1 : index % part[1] == part[0] - 1;

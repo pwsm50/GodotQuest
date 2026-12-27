@@ -111,26 +111,32 @@ internal static class IconExtractor
     /// <summary>The descriptions of the spell effects as they are, and their pictures as PNG, in the same upside-down form as in EverQuest.</summary>
     public static int RunSpellArt(string? eqFolder, string assetsRoot)
     {
-        string eq = FindEverQuest(eqFolder, assetsRoot), pictures = Path.Combine(eq, "SpellEffects");
+        string eq = FindEverQuest(eqFolder, assetsRoot);
         string target = Path.Combine(assetsRoot, "spells"), textures = Path.Combine(target, "textures");
         Directory.CreateDirectory(textures);
-        int made = 0;
-        if (Directory.Exists(pictures))
-            foreach (string file in Directory.EnumerateFiles(pictures).Where(f => Path.GetExtension(f).ToLowerInvariant() is ".tga" or ".dds" or ".bmp"))
+        var made = new HashSet<string>();
+        // Effects also use pictures of the two other folders. A DDS goes before a TGA of the same name.
+        foreach (string file in new[] { "SpellEffects", "ActorEffects", "EnvEmitterEffects" }.Select(f => Path.Combine(eq, f)).Where(Directory.Exists)
+            .SelectMany(f => Directory.EnumerateFiles(f).Where(p => Path.GetExtension(p).ToLowerInvariant() is ".tga" or ".dds" or ".bmp").OrderBy(p => Path.GetExtension(p).ToLowerInvariant() != ".dds")))
+        {
+            string name = Path.GetFileNameWithoutExtension(file).ToLowerInvariant();
+            if (made.Contains(name)) continue;
+            try
             {
-                try
-                {
-                    var (width, height, rgba) = Decode(File.ReadAllBytes(file), file);
-                    File.WriteAllBytes(Path.Combine(textures, Path.GetFileNameWithoutExtension(file).ToLowerInvariant() + ".png"), EncodePng(width, height, rgba));
-                    made++;
-                }
-                // One odd picture costs one effect.
-                catch (Exception ex) when (ex is InvalidDataException or ArgumentException or IndexOutOfRangeException or NotSupportedException) { Console.WriteLine($"  {Path.GetFileName(file)}: {ex.Message}"); }
+                byte[] data = File.ReadAllBytes(file);
+                var (width, height, rgba) = Decode(data, file);
+                // EverQuest keeps the DDS pictures of effects upside down, unlike those of its windows.
+                if (data.AsSpan().StartsWith("DDS "u8)) rgba = Upturn(rgba, width, height);
+                File.WriteAllBytes(Path.Combine(textures, name + ".png"), EncodePng(width, height, rgba));
+                made.Add(name);
             }
+            // One odd picture costs one effect.
+            catch (Exception ex) when (ex is InvalidDataException or ArgumentException or IndexOutOfRangeException or NotSupportedException) { Console.WriteLine($"  {Path.GetFileName(file)}: {ex.Message}"); }
+        }
         // The game looks for spellsnew.eff to know that this is done.
         foreach (string name in new[] { "spells_us.txt", "spellsnew.edd", "spellsnew.eff" }) File.Copy(Path.Combine(eq, name), Path.Combine(target, name), true);
-        Console.WriteLine($"{made} spell pictures written to {textures}");
-        return made > 0 ? 0 : 1;
+        Console.WriteLine($"{made.Count} spell pictures written to {textures}");
+        return made.Count > 0 ? 0 : 1;
     }
 
     private static string FindEverQuest(string? requested, string assetsRoot)
@@ -175,9 +181,14 @@ internal static class IconExtractor
             }
         SwapRedBlue(pixels);
         if ((data[17] & 0x20) != 0) return (width, height, pixels);
-        var upright = new byte[pixels.Length];
-        for (int y = 0; y < height; y++) Array.Copy(pixels, y * width * 4, upright, (height - 1 - y) * width * 4, width * 4);
-        return (width, height, upright);
+        return (width, height, Upturn(pixels, width, height));
+    }
+
+    private static byte[] Upturn(byte[] pixels, int width, int height)
+    {
+        var turned = new byte[pixels.Length];
+        for (int y = 0; y < height; y++) Array.Copy(pixels, y * width * 4, turned, (height - 1 - y) * width * 4, width * 4);
+        return turned;
     }
 
     private static byte[] DecodeTga24(byte[] data, int width, int height)
