@@ -4,6 +4,14 @@
 
 `/summongroup` and `/summonraid` take a gear level (basic, medium or best), a character level and classes, as in `/summonraid best 50` or `/summongroup medium 30 warrior cleric bard`. `/bot` takes the same words. All 14 classes come with every ability of their class and use them on the mobs around: they pull, tank, taunt, heal, buff, put extra mobs to sleep, sing and send their pets. Mobs keep track of who they hate most, so they can turn from you to a test player and back. Kills of your group share experience. Buffs of six classes can now be cast on others. `/bot hold` stops the pulling. See [test players](docs/reference/test-players.md).
 
+## Unreleased — See your character in the world before you enter it
+
+Character select now shows the chosen character where they logged out, in their own zone and gear. Nothing else lives there yet. Drag to look around and scroll to move in to the face. Choosing another character takes you to their place.
+
+Enter World starts the game around the character: the camera swings behind them while creatures, doors and the interface fade in. Exit to Character Select swings back to the front. A new character gets the same swing after the loading screen. See [character select](docs/reference/character-select.md).
+
+Zones with many creatures also load much faster. Greater Faydark spent about 8 seconds copying creature models and now spends less than a tenth of a second.
+
 ## Unreleased — Summon any creature by name in debug mode
 
 The debug window (F8) has a Creatures tab with about 7,500 creatures, from a gnoll pup to Lord Nagafen: everything in the classic zones, and the quest creatures of later ones. In chat, `/summonmob` does the same and suggests names while you type, as in `/summonmob Lord Nagafen` or `/summonmob a gnoll 5`. A summoned creature fights, casts, gives experience, drops loot and changes factions as it does in its own zone. The old list of plain models is under Models.

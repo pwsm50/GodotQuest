@@ -280,6 +280,22 @@ public sealed class NearMobTemplate
         return templateInfo;
     }
 
+    private PackedScene? _copies;
+
+    /// <summary>
+    /// A new copy that shares meshes, materials and animations. Many times faster than Node.Duplicate, which goes through
+    /// every property of every bone attachment and player.
+    /// </summary>
+    internal Node Copy()
+    {
+        if (_copies == null)
+        {
+            _copies = new PackedScene();
+            if (_copies.Pack(Template) != Error.Ok) return Template.Duplicate();
+        }
+        return _copies.Instantiate();
+    }
+
     private static Node? LoadDirect(string sourcePath)
     {
         var doc = new GltfDocument();

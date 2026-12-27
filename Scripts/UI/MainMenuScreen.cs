@@ -7,7 +7,7 @@ using Godot;
 namespace CampCheck.UI;
 
 /// <summary>
-/// Title screen and classic-EverQuest-style character creation screen.
+/// Title screen, character select and classic-EverQuest-style character creation screen.
 /// Left: rotating 3D race doll. Right: name, gender, race, class, face, deity, 2 attribute points and home preview.
 /// The lead adds this CanvasLayer, waits for <see cref="CharacterConfirmed"/>, then loads the starting zone.
 /// </summary>
@@ -96,6 +96,7 @@ public partial class MainMenuScreen : CanvasLayer
         IsCreating = false;
         if (_titlePage != null) _titlePage.Visible = true;
         if (_creationPage != null) _creationPage.Visible = false;
+        ShowBackdrop();
         Visible = true;
     }
 
@@ -104,6 +105,7 @@ public partial class MainMenuScreen : CanvasLayer
         IsCreating = true;
         _titlePage.Visible = false;
         _creationPage.Visible = true;
+        ShowBackdrop();
         _doll.AdjustZoom(1 / _doll.Zoom);
         RefreshAll();
         _dollDirty = true;
@@ -200,9 +202,13 @@ public partial class MainMenuScreen : CanvasLayer
         bottomBand.SetAnchorsPreset(Control.LayoutPreset.BottomWide);
         bottomBand.OffsetTop = -8f;
 
+        _backdrop = [backdrop, topBand, bottomBand];
+
         BuildTitlePage();
         BuildCreationPage();
     }
+
+    private ColorRect[] _backdrop = [];
 
     private static readonly string[] ClassIcons = ["sword", "cross", "shield", "bow", "Face", "leaf", "Hands", "note", "sword", "book", "moon", "star", "Finger", "eye"];
     private void BuildTitlePage()
@@ -224,58 +230,38 @@ public partial class MainMenuScreen : CanvasLayer
             return;
         }
 
-        int selected = 0;
-        var page = _titlePage = Window(_root, 1880, 1310, "CHARACTER SELECT", "EverQuest", "person",
-            () => QuitRequested?.Invoke(), out var badge, out _, "Drag to rotate    •    Scroll to zoom", "EverQuest");
-        badge.Text = _saves.Count == 1 ? "1 character" : $"{_saves.Count} characters";
-        Box(page, 44, 202, 770, 994);
-        Box(page, 105, 352, 648, 648, "10161d", "2c2822", 324);
-        var doll = At(page, new CharacterDollView { CustomMinimumSize=Vector2.Zero }, 64, 220, 730, 826);
-        doll.SetAutoRotate(false);
-        var name = Txt(page, "", 64, 1042, 730, 68, 42, Gold, true, Center);
-        var details = Txt(page, "", 64, 1114, 730, 50, 26, "c9c0af", align: Center);
-        Box(page, 850, 202, 986, 858);
-        Section(page, "YOUR CHARACTERS", 886, 232, 912);
-        Scroll(page, 874, 296, 938, 740, out var list, 12);
-        var rows = new List<Button>();
-        void SelectSave(int index)
+        var page = _select = new CharacterSelectPage(_saves, ShowCreation, () => QuitRequested?.Invoke());
+        _titlePage = page;
+        _root.AddChild(page);
+        page.Selected += index => CharacterSelected?.Invoke(_saves[index]);
+        page.EnterPressed += () =>
         {
-            selected = index;
-            var save = _saves[index];
-            var actor = new CharacterState(save.Draft.Clone());
-            actor.RestoreSave(save);
-            doll.SetCharacter(actor, _assetsRoot);
-            doll.AdjustZoom(0);
-            name.Text = actor.Name;
-            details.Text = $"Level {save.Level}    ·    {actor.RaceName} {actor.ClassName}";
-            for (int i = 0; i < rows.Count; ++i)
-                rows[i].AddThemeStyleboxOverride("normal", i == index ? Highlight() : Style("12141b", "201e1b"));
-        }
-        foreach (var save in _saves)
-        {
-            int index = rows.Count;
-            var row = Row(list, 134, () => SelectSave(index));
-            row.Name = $"Character{index}";
-            rows.Add(row);
-            var draft = save.Draft;
-            var cls = ClassicCharacterData.GetClass(draft.Class);
-            var race = ClassicCharacterData.GetRace(draft.Race);
-            var zone = ClassicZoneContentDatabase.ZoneDisplayName(save.Zone);
-            int icon = Array.IndexOf(Enum.GetValues<ClassId>(), draft.Class);
-            Icon(row, ClassIcons[icon], 24, 21, 92, draft.Class == ClassId.Bard ? 4 : 1 + icon % 7);
-            Txt(row, draft.Name, 142, 12, 568, 58, 34, Gold, true);
-            Txt(row, $"{race.Name} {cls.Name}    ·    {zone}", 142, 72, 740, 43, 23, "b3a997");
-            Box(row, 750, 24, 140, 50, "24221f", "614f32", 14);
-            Txt(row, $"Level {save.Level}", 750, 24, 140, 50, 22, Gold, align: Center);
-        }
-        SelectSave(0);
-        Btn(page, "Quit", 850, 1104, 156, 92, () => QuitRequested?.Invoke(), size: 26);
-        Btn(page, "Create Character", 1026, 1104, 368, 92, ShowCreation, size: 26);
-        Btn(page, "Enter World", 1414, 1104, 422, 92, () =>
-        {
-            SelectedSave = _saves[selected];
+            SelectedSave = _saves[page.Index];
             CharacterConfirmed?.Invoke(SelectedSave.Draft.Clone());
-        }, true, 30).Name = "EnterWorld";
+        };
+    }
+
+    private CharacterSelectPage? _select;
+    /// <summary>The panels of character select. Null while there are no characters.</summary>
+    internal CharacterSelectPage? Select => _select;
+    /// <summary>Raised when another character is chosen, before entering the world.</summary>
+    internal event Action<CharacterSave>? CharacterSelected;
+
+    private bool _overWorld;
+    /// <summary>Character select shows the world behind it. Character creation always covers it.</summary>
+    internal bool OverWorld
+    {
+        get => _overWorld;
+        set
+        {
+            _overWorld = value;
+            ShowBackdrop();
+        }
+    }
+
+    private void ShowBackdrop()
+    {
+        foreach (var part in _backdrop) part.Visible = !_overWorld || IsCreating;
     }
 
     private readonly Dictionary<RaceId, Button> _raceRows = new();

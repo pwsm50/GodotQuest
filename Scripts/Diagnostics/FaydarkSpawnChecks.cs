@@ -20,9 +20,9 @@ internal static class FaydarkSpawnChecks
                     errors.Add("Wood Elf model missing: "+npc.Name);
             if (d.ModelCode=="bat" && npc.Route==null) errors.Add("Stationary bat "+npc.Id);
         }
-        if (ContentWorldRenderer.RegionalSkin("crushbone","orc","orc pawn")!=1 ||
-            ContentWorldRenderer.RegionalSkin("butcher","orc","orc pawn")!=1 ||
-            ContentWorldRenderer.RegionalSkin("freporte","orc","orc pawn")!=0) errors.Add("Orc zone variant");
+        if (ActorModels.RegionalSkin("crushbone","orc","orc pawn")!=1 ||
+            ActorModels.RegionalSkin("butcher","orc","orc pawn")!=1 ||
+            ActorModels.RegionalSkin("freporte","orc","orc pawn")!=0) errors.Add("Orc zone variant");
         foreach (string code in new[]{"orc","spi"})
         {
             var sample=npcs.First(a=>a.Def.ModelCode==code);

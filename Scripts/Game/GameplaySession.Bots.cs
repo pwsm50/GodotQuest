@@ -82,6 +82,7 @@ public partial class GameplaySession
         switch(arg.ToLowerInvariant())
         {
             case "list":
+                if(_bandsChanged) FormBands();
                 Info($"{_bots.Count} local test players in this zone.");
                 foreach(var b in _bots)
                     Info($"{b.Actor.Name} · level {b.State.Level} {b.State.RaceName} {b.State.ClassName} · {GearName(b.Gear)} · {b.State.Hp}/{b.State.MaxHp} HP · {b.State.Mana}/{b.State.MaxMana} mana · {b.State.ActiveEffects.Count} buffs · {(b.Up ? b.Band.Doing : "fallen")}");

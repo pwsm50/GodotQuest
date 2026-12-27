@@ -131,6 +131,15 @@ public sealed partial class LoadingScreen : CanvasLayer
         if (detail != null) _detail.Text = detail;
     }
 
+    /// <summary>Dissolves into whatever is behind it, then frees itself.</summary>
+    internal void Dissolve(double seconds)
+    {
+        _root.MouseFilter = Control.MouseFilterEnum.Ignore;
+        var tween = CreateTween();
+        tween.TweenProperty(_root, "modulate:a", 0f, seconds).SetTrans(Tween.TransitionType.Sine);
+        tween.TweenCallback(Callable.From(QueueFree));
+    }
+
     public void SetDetail(string detail) => _detail.Text = detail;
 
     public void ShowError(string message, string details)

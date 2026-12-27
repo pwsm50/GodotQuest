@@ -11,7 +11,7 @@ namespace CampCheck;
 internal sealed class WorldSave
 {
     public int PopulationRevision { get; set; }
-    internal static string DirectoryPath => ProjectSettings.GlobalizePath("user://world/zones");
+    internal static string DirectoryPath => CampCheck.Game.CharacterSave.TestFolder is { } test ? Path.Combine(test, "world") : ProjectSettings.GlobalizePath("user://world/zones");
     private static readonly JsonSerializerOptions Options = new()
     {
         DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingDefault,

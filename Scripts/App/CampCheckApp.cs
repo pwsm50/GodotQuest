@@ -52,17 +52,6 @@ public abstract partial class CampCheckApp : Node3D
         if (what == NotificationWMCloseRequest) SaveNow();
     }
 
-    private async Task ReturnToRoster()
-    {
-        if (_session == null || _opts == null || _changingZone || !SaveNow()) return;
-        _save = null;
-        _session.CameraRig.ReleaseDrag();
-        _session.DisposeWorld();
-        _session = null;
-        await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
-        await ShowRosterAsync(_opts);
-    }
-
     public override void _Ready()
     {
         _ = BootAsync();
@@ -618,6 +607,12 @@ public abstract partial class CampCheckApp : Node3D
                 GetTree().Quit(errors.Count == 0 ? 0 : 1);
                 return;
             }
+            if (OS.GetEnvironment("CAMP_CHECK_SELECT_ONLY") != "")
+            {
+                bool passed = await SelectChecks.RunAsync(this, () => SelectCharacterAsync(opts), CaptureAsync);
+                GetTree().Quit(passed ? 0 : 1);
+                return;
+            }
             _loading = new LoadingScreen("SELF TEST");
             AddChild(_loading);
             await SelfTestRunner.RunAsync(this, opts, _loading);
@@ -679,8 +674,13 @@ public abstract partial class CampCheckApp : Node3D
                 revived.AngleTo(initial)<.2f ? 0 : 1);
             return;
         }
+        if (!opts.VisualTest)
+        {
+            await SelectCharacterAsync(opts);
+            return;
+        }
         string assetsRoot = EqAssetsIndex.ResolveAssetsRoot(opts.Assets);
-        var menu = new MainMenuScreen(assetsRoot, opts.VisualTest ? null : CharacterSave.Read(CharacterSave.DirectoryPath));
+        var menu = new MainMenuScreen(assetsRoot);
         _menu = menu;
         AddChild(menu);
         if (opts.VisualTest)
@@ -992,27 +992,6 @@ public abstract partial class CampCheckApp : Node3D
             }
             return;
         }
-        var tcs = new TaskCompletionSource<CharacterDraft?>();
-        menu.CharacterConfirmed += draft => tcs.TrySetResult(draft);
-        menu.QuitRequested += () => tcs.TrySetResult(null);
-        CharacterDraft? confirmed = await tcs.Task;
-        var selected = menu.SelectedSave;
-        if (IsInstanceValid(menu)) menu.QueueFree();
-        _menu = null;
-        await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
-        if (confirmed == null)
-        {
-            GetTree().Quit(0);
-            return;
-        }
-        await StartWorldAsync(opts, false, confirmed, selected?.Zone, null, "ENTERING WORLD");
-        if (_session?.Gameplay == null) return;
-        selected?.Restore(_session);
-        if (selected == null) _session.Gameplay.GiveStartingNote();
-        _save = selected ?? new CharacterSave();
-        _session.Gameplay.BindChat(_save.Id);
-        _session.Gameplay.RestoreWorld(WorldSave.DirectoryPath, _save.Id);
-        SaveNow();
     }
 
     /// <summary>The player's own swimming, with real physics frames.</summary>
@@ -1452,11 +1431,9 @@ public abstract partial class CampCheckApp : Node3D
 
     private bool _preparing;
 
-    /// <summary>Converts a zone on its first visit. False when that failed or the player has gone elsewhere meanwhile.</summary>
-    private async Task<bool> PrepareZoneAsync(WorldSession world, EqZoneRef zone, Action<string, bool> report)
+    /// <summary>Runs the converter for one zone. Returns what went wrong, or null.</summary>
+    private static async Task<string?> ConvertZoneAsync(string assetsRoot, string cacheRoot, EqZoneRef zone)
     {
-        report($"Preparing {zone.Name} for the first visit…", true);
-        _preparing = true;
         try
         {
             var start = new System.Diagnostics.ProcessStartInfo("dotnet")
@@ -1465,14 +1442,28 @@ public abstract partial class CampCheckApp : Node3D
                 UseShellExecute = false, CreateNoWindow = true,
                 RedirectStandardOutput = true, RedirectStandardError = true,
                 ArgumentList = { "tools/CampCheck.Converter/bin/Release/net10.0/CampCheck.Converter.dll",
-                    "--zone", zone.Code, "--mob", "hum", "--assets", world.AssetsRoot, "--cache", world.CacheRoot }
+                    "--zone", zone.Code, "--mob", "hum", "--assets", assetsRoot, "--cache", cacheRoot }
             };
             using var job = System.Diagnostics.Process.Start(start)!;
             var output = job.StandardOutput.ReadToEndAsync();
             var error = job.StandardError.ReadToEndAsync();
             await Task.WhenAll(job.WaitForExitAsync(), output, error);
-            if (job.ExitCode != 0 || !CacheLayout.IsCacheCurrent(world.CacheRoot, zone.Code))
-                throw new InvalidOperationException(await error);
+            return job.ExitCode == 0 && CacheLayout.IsCacheCurrent(cacheRoot, zone.Code) ? null : $"{zone.Name} was not converted. {await error}";
+        }
+        catch (Exception ex) when (ex is System.ComponentModel.Win32Exception or InvalidOperationException or IOException)
+        {
+            return ex.Message;
+        }
+    }
+
+    /// <summary>Converts a zone on its first visit. False when that failed or the player has gone elsewhere meanwhile.</summary>
+    private async Task<bool> PrepareZoneAsync(WorldSession world, EqZoneRef zone, Action<string, bool> report)
+    {
+        report($"Preparing {zone.Name} for the first visit…", true);
+        _preparing = true;
+        try
+        {
+            if (await ConvertZoneAsync(world.AssetsRoot, world.CacheRoot, zone) is { } problem) throw new InvalidOperationException(problem);
         }
         catch (Exception ex)
         {
@@ -1488,8 +1479,14 @@ public abstract partial class CampCheckApp : Node3D
     private async Task ChangeZoneAsync(string to, string name, CharacterDraft? next = null, SpellDestination? arrival = null, bool toHome = false)
     {
         if (_changingZone || _session == null || _opts == null) return;
-        if (!SaveNow()) return;
         _changingZone = true;
+        // The camera is still swinging around the character in this zone.
+        while (Entering) await Frame();
+        if (_session == null || !SaveNow())
+        {
+            _changingZone = false;
+            return;
+        }
         CmdLineOptions opts = _opts;
         CharacterDraft? draft = next ?? _session.Draft;
         bool debug = _session.Gameplay?.Escape.DebugEnabled == true;
