@@ -119,7 +119,7 @@ internal sealed partial class CharacterShot : Camera3D
     private float Open(Vector3 from, Vector3 way, float reach)
     {
         if (_world.SetReach(from, way, reach) is { } known) return known;
-        var query = PhysicsRayQueryParameters3D.Create(from, from + way * reach, 1);
+        using var query = PhysicsRayQueryParameters3D.Create(from, from + way * reach, 1);
         query.Exclude = [_player.GetRid()];
         var hit = _world.WorldRoot.GetWorld3D().DirectSpaceState.IntersectRay(query);
         return hit.Count == 0 ? reach : from.DistanceTo((Vector3)hit["position"]);

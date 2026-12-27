@@ -218,6 +218,7 @@ public partial class GameplaySession
                 case "/melody": Combat.ToggleMelody(); break;
                 case "/stopsong": Combat.StopSong(); break;
                 case "/corpse": CorpseCommand(); break;
+                case "/consent": Consent(arg); break;
                 case "/release": Release(); break;
                 case "/sit": if (_world.Player?.IsSitting==false) ToggleSit(); break;
                 case "/stand": if (_world.Player?.IsSitting==true) ToggleSit(); break;
@@ -252,7 +253,7 @@ public partial class GameplaySession
                     Info("/time 9 pm · /weather rain, snow, clear or auto [1-3] · Debug Mode only · sets the hour or the weather");
                     Info("/bot [count] [gear] [level] [classes] · /bot list · /bot hold · /bot hunt · /bot clear · /bot group Kessa Orlen");
                     Info("/summongroup · /summonraid [basic, medium or best] [level] · test players with one free spot · /tell Kessa invite please asks to join");
-                    Info("/invite · /kick · /leave · /raidinvite · /raidkick · /groupleader · /raidloot · /raiddisband · /trade");
+                    Info("/invite · /kick · /leave · /raidinvite · /raidkick · /groupleader · /raidloot · /raiddisband · /trade · /consent");
                     Info("/newchat [name] · /renamechat name · /clear view · Right-click for filters");
                     Info("/say /em /shout /ooc /auction /g /gu /tell (local only) · %t inserts target");
                     Info("/tar /con /assist /hail /attack /cast /doability /melody /stopsong /sit /stand /duck");

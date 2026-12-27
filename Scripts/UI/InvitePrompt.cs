@@ -14,7 +14,8 @@ internal partial class InvitePrompt : CanvasLayer
     internal Button JoinForTest=>_join;
     internal Button DenyForTest {get;}
 
-    internal InvitePrompt()
+    /// <param name="height">Where it is on the screen, from the top.</param>
+    internal InvitePrompt(float height=.3f)
     {
         Layer=27;
         var root=Root(this,"InviteRoot");
@@ -24,17 +25,18 @@ internal partial class InvitePrompt : CanvasLayer
         _detail=Txt(_box,"",20,56,440,34,18,Muted,align:Center);
         _join=Btn(_box,"",20,106,214,52,()=>Answered?.Invoke(true),true,21);
         DenyForTest=Btn(_box,"Deny Invite",246,106,214,52,()=>Answered?.Invoke(false),size:21);
-        void Arrange()=>_box.Position=((root.Size-_box.Size)*new Vector2(.5f,.3f)).Max(Vector2.Zero);
+        void Arrange()=>_box.Position=((root.Size-_box.Size)*new Vector2(.5f,height)).Max(Vector2.Zero);
         root.Resized+=Arrange;
         Arrange();
         Hide();
     }
 
     internal void Ask(string from,bool raid,string detail)
+        =>Ask($"{from} invites you to join a {(raid?"raid":"group")}",detail,raid ? "Join Raid" : "Join Group","Deny Invite");
+
+    internal void Ask(string title,string detail,string yes,string no)
     {
-        _title.Text=$"{from} invites you to join a {(raid?"raid":"group")}";
-        _detail.Text=detail;
-        _join.Text=raid ? "Join Raid" : "Join Group";
+        (_title.Text,_detail.Text,_join.Text,DenyForTest.Text)=(title,detail,yes,no);
         Show();
     }
 }

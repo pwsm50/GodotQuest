@@ -239,6 +239,8 @@ internal static class OnlineChecks
             string prey = await SharedCreatures(app, friend, p => friend.Move(Now(p, AvatarAnimState.Idle)), Check, Until, Wait, Picture);
             if (zone == "gfaydark") await SharedQuests(app, friend, p => friend.Move(Now(p, AvatarAnimState.Idle)), Check, Until, Wait);
 
+            await Rescues(app, friend, p => friend.Move(Now(p, AvatarAnimState.Idle)), Check, Until, Wait, Picture);
+            game = app.World!.Gameplay!;
             await Together(app, friend, p => friend.Move(Now(p, AvatarAnimState.Idle)), Check, Until, Wait, Picture);
             await Trades(app, friend, p => friend.Move(Now(p, AvatarAnimState.Idle)), Check, Until, Wait, Picture);
 
@@ -863,6 +865,101 @@ internal static class OnlineChecks
         for (int i = 6; i < 12; i++) pack.Root.Slots[i] = null;
         game.SelectTarget(null);
         game.Sheet.Refresh();
+    }
+
+    /// <summary>Corpses of players: who sees them, who may move them, and how somebody else calls the dead back.</summary>
+    private static async Task Rescues(CampCheckApp app, OnlineClient friend, Action<Vector3> walk, Action<bool, string> Check, Func<Func<bool>, string, double, Task> Until, Func<double, Task> Wait, Func<string, double, Task> Picture)
+    {
+        var game = app.World!.Gameplay!;
+        string zone = app.World.ZoneCode;
+        var spell = AbilityDatabase.Get("cleric_resurrection")!;
+        var seen = new Dictionary<string, Vector3>();
+        Vector3? dragged = null;
+        string by = "";
+        var told = new List<string>();
+        friend.Heard += (_, _, text) => told.Add(text);
+        friend.Rescued += (kind, r) =>
+        {
+            if (kind == Msg.RaiseOffer) by = r.ReadString();
+            else { r.ReadString(); dragged = new Vector3(r.ReadSingle(), r.ReadSingle(), r.ReadSingle()); }
+        };
+        friend.Shared += (kind, r) =>
+        {
+            r.BaseStream.Position = 1;
+            if (kind == Msg.Bereft) seen.Remove(r.ReadString());
+            if (kind != Msg.Bodies) return;
+            for (int n = r.ReadUInt16(); n > 0; n--) if (SharedBody.Read(r) is { Named: true } body) seen[body.What.Id] = new Vector3(body.What.X, body.What.Y, body.What.Z);
+        };
+        var at = app.World.Player!.GlobalPosition;
+        void Lie(Vector3 where, bool raisable = true) => friend.Tell(Msg.Graves, w => { w.Write((byte)1); new Grave("friends", zone, "x", "hum", 6, where, 0, raisable).Write(w); });
+
+        // The friend's corpse.
+        walk(at + new Vector3(3, 0, 0));
+        Lie(at + new Vector3(10, 0, 0));
+        await Until(() => game.Bodies.Any(b => b is { Named: true, What.Name: "Second's corpse" }), "the friend's corpse", 5);
+        Check(game.Actors.CorpseCount > 0, "the corpse of another player shows, with their name");
+        game.ChatInput("/corpse");
+        await Until(() => game.Chat.Texts.Any(t => t.Contains("/consent Firsty")), "the refusal", 5);
+        Check(dragged == null, "nobody drags a corpse without leave");
+        friend.Tell(Msg.Consent, w => w.Write("firsty"));
+        await Wait(.4);
+        game.ChatInput("/corpse");
+        await Until(() => dragged != null, "the drag", 5);
+        Lie(dragged!.Value);
+        await Until(() => game.Bodies.Any(b => b.Named && new Vector3(b.What.X, b.What.Y, b.What.Z).DistanceTo(dragged.Value) < .1f), "the corpse at the player's feet", 5);
+        Check(true, "with leave it comes to one's feet");
+        game.RaiseOwn(spell);
+        await Until(() => by == "Firsty", "the call", 5);
+        friend.Tell(Msg.RaiseAnswer, w => w.Write(true));
+        await Until(() => game.Chat.Texts.Any(t => t.Contains("Second returns to their corpse")), "the answer", 5);
+        Lie(dragged.Value, raisable: false);
+        await Wait(.3);
+        game.RaiseOwn(spell);
+        await Until(() => game.Chat.Texts.Any(t => t.Contains("can no longer be resurrected")), "the second refusal", 5);
+        Check(true, "a resurrection calls its owner, once");
+        friend.Tell(Msg.Graves, w => w.Write((byte)0));
+        await Until(() => !game.Bodies.Any(b => b.Named), "the corpse to go", 5);
+
+        // The player's own. The call comes while they are still down.
+        game.Character.TakeDamage(1_000_000);
+        await Until(() => seen.Count == 1, "the player's corpse", 10);
+        string mine = game.Graves.All.Single().Id;
+        friend.Tell(Msg.RaiseAsk, w => { w.Write(mine); w.Write(spell.Id); });
+        await Until(() => game.RaisePrompt.Visible, "the friend's call", 5);
+        await Wait(3.5);
+        Check(!game.Character.IsAlive, "the dead wait while they are being called");
+        await Picture("3j-called", .3);
+        game.RaisePrompt.JoinForTest.EmitSignal(BaseButton.SignalName.Pressed);
+        await Until(() => game.Character.IsAlive, "the way back", 5);
+        await Wait(.3);
+        Check(!game.RaisePrompt.Visible && game.Graves.All.Single() is { Raised: true, CalledWith: null } own && app.World.Player.GlobalPosition.DistanceTo(new Vector3(own.X, own.Y, own.Z)) < 2f && game.Character.Hp <= game.Character.MaxHp / 3, "a friend's resurrection brings the player back to the corpse");
+        Check(game.LootCorpse(game.Graves.All.Single()), "with all belongings");
+
+        // Once more, from another zone.
+        game.Character.TakeDamage(1_000_000);
+        await Until(() => game.Character.IsAlive, "the bind point", 15);
+        await Until(() => game.Graves.All.Any(c => c.CanRaise) && seen.Count > 0, "the second corpse", 5);
+        mine = game.Graves.All.First(c => c.CanRaise).Id;
+        await app.TravelAsync(app.World, zone == "butcher" ? "gfaydark" : "butcher", null);
+        await Wait(1);
+        game = app.World!.Gameplay!;
+        Check(seen.ContainsKey(mine), "a corpse stays when its owner goes to another zone");
+        walk(seen[mine]);
+        await Wait(.4);
+        friend.Tell(Msg.RaiseAsk, w => { w.Write(mine); w.Write(spell.Id); });
+        await Until(() => game.RaisePrompt.Visible, "the call from another zone", 5);
+        game.RaisePrompt.JoinForTest.EmitSignal(BaseButton.SignalName.Pressed);
+        await Until(() => app.World is { } w && w.ZoneCode == zone && w.Gameplay != null && !app.Entering && w.Gameplay.Graves.All.Any(c => c.Id == mine && c.Raised), "the journey back", 60);
+        game = app.World!.Gameplay!;
+        await Wait(.5);
+        var there = game.Graves.All.First(c => c.Id == mine);
+        var stands = app.World.Player!.GlobalPosition;
+        // The stand-in zones have no floor there, so only the place counts.
+        Check(new Vector2(stands.X - there.X, stands.Z - there.Z).Length() < 2f, $"a call reaches the player in another zone and brings them back ({app.World.Player.GlobalPosition}, corpse {there.X}, {there.Y}, {there.Z})");
+        game.LootCorpse(there);
+        foreach (var c in game.Graves.All.ToList()) game.Graves.Remove(c);
+        await Until(() => seen.Count == 0 && game.OtherPlayers.Any() && game.HasCreatures, "an empty field", 10);
+        game.Character.RestoreAll();
     }
 
     private static Vector3 PlaceOf(GameplaySession game) => game.OtherPlayers.Single() is var other ? new Vector3(other.WorldX, other.WorldY, other.WorldZ) : default;

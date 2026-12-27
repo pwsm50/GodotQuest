@@ -53,6 +53,8 @@ internal sealed class SharedZone : IZoneEar
     internal Func<IReadOnlyDictionary<ushort, int>, IReadOnlyCollection<ushort>, ushort> Looter = (damage, here) => damage.Where(d => here.Contains(d.Key)).OrderByDescending(d => d.Value).Select(d => d.Key).FirstOrDefault();
     /// <summary>Seconds since the last player left.</summary>
     internal double Empty { get; private set; }
+    /// <summary>The corpses of other players that lie here.</summary>
+    internal Func<ushort, IReadOnlyCollection<SharedBody>> Graves { get; set; } = _ => [];
 
     private SharedZone(SubViewport space, WorldSession world, GameplaySession game, Action<ushort, byte[], bool> send)
     {
@@ -103,7 +105,7 @@ internal sealed class SharedZone : IZoneEar
             w.Write((ushort)all.Count);
             foreach (var k in all) StateOf(k).Write(w);
         });
-        var bodies = _bodies.Values.Select(b => b.Body).Concat(_game.FreeCorpses.Values.Select(FreeBody)).ToList();
+        var bodies = Graves(id).Concat(_bodies.Values.Select(b => b.Body)).Concat(_game.FreeCorpses.Values.Select(FreeBody)).ToList();
         if (bodies.Count > 0) Send(id, Msg.Bodies, w => WriteBodies(w, bodies));
         if (_doors.Moved.ToArray() is { Length: > 0 } moved) Send(id, Msg.Doors, w => WriteDoors(w, moved));
         if (_game.Things is { Count: > 0 } things) Send(id, Msg.Things, w => WriteThings(w, things));

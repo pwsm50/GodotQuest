@@ -639,7 +639,7 @@ public partial class GameplaySession
     private bool RayHits(Vector3 from, Vector3 to)
     {
         if (!IsInsideTree()) return false;
-        var query = PhysicsRayQueryParameters3D.Create(from, to, 1);
+        using var query = PhysicsRayQueryParameters3D.Create(from, to, 1);
         return _world.WorldRoot.GetWorld3D().DirectSpaceState.IntersectRay(query).Count > 0;
     }
 
