@@ -15,6 +15,14 @@ Code: `GameplaySession.Pursuit.cs` (chasing, guards, going home), `CombatEngine.
 - A guard's kill never gives experience, loot or quest credit, however much damage the player did. The body vanishes after 5 s.
 - Mobs pass through each other and stack. Paul wants this, as in classic EverQuest. Do not add mob collision or spreading.
 
+## Stairs and slopes
+
+- Run speed is ground covered, seen from above. It is the same on the flat, on stairs and on any slope up to 65 degrees. Steeper ground slows down gradually until 80 degrees, where nobody can stand.
+- Stairs and hills share this rule because the zones do not tell them apart. Few stairs have a texture named after stairs, and many ramps use the same stone as the walls and caves around them.
+- The player's body has a round bottom, so the edge of a step feels steep or even like a wall. `PlayerController.TryStep` looks at the tread just ahead with a ray. If that is level enough and at most 1 m up, the body goes over the edge without losing ground.
+- Mobs following the player's trail measure their steps the same way.
+- `CAMP_CHECK_STAIRS=freportw,neriakb` with `--self-test` finds real stairs and ramps in those zones, runs them both ways, and has a mob chase the player along the longest ones. Add `--headless --fixed-fps 60` before the `--`.
+
 ## Temper
 
 - `NpcDef.AttacksOnSight` decides who starts fights. In Greater Faydark only orcs do, following the [Project 1999 wiki](https://wiki.project1999.com/Greater_Faydark). Elsewhere it is a guess from the name: the undead, orcs, goblins, gnolls, kobolds, bandits, lizardmen and minotaurs.

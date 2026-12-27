@@ -248,7 +248,7 @@ public partial class GameplaySession
     private bool HandCarried(SpawnedNpc npc, string carried)
     {
         if (Quests == null || !Quests.Handles(npc, "trade") || DroppedItems.NumberOf(carried) is not { } number) return false;
-        SelectTarget(npc, announce: false);
+        SelectTarget(npc);
         if (!InTalkRange(npc)) { ShowMessage($"Move closer to {npc.Name} first."); return true; }
         if (Aggressive(npc)) { ShowMessage($"{npc.Name} is fighting."); return true; }
         var fits = _questTrial.Exchanges(npc, _questStage).Where(e => e.Wants.Contains(number)).ToList();

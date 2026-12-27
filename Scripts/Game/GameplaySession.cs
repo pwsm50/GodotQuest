@@ -519,7 +519,7 @@ public partial class GameplaySession : Node
         {
             if (Content.NotifyNpcKilled(npc.Def.Id, Character.Name, credited: mob.KillCredited)) WorldChanged?.Invoke();
             if (Target != null && string.Equals(Target.Def.Id, npc.Def.Id, StringComparison.OrdinalIgnoreCase))
-                SelectTarget(null, announce: false);
+                SelectTarget(null);
         }
         _hudTimer = 1f;
     }
@@ -579,7 +579,7 @@ public partial class GameplaySession : Node
 
     // ------------------------------------------------------------------------------------------------ targeting
 
-    internal void SelectTarget(SpawnedNpc? npc, bool announce = true, bool self = false)
+    internal void SelectTarget(SpawnedNpc? npc, bool self = false)
     {
         if (npc != null && !npc.IsAlive) npc = null;
         if (ReferenceEquals(Target, npc) && TargetingSelf == self)
@@ -600,8 +600,6 @@ public partial class GameplaySession : Node
             Combat.SetTarget(null);
         }
         UpdateTargetFrame();
-        if (announce && npc != null)
-            ShowMessage(npc.Def.IsAttackable ? $"Target: {npc.Name} (Lv {npc.Def.Level})" : $"Target: {npc.Name}");
     }
 
     public void SelectTargetForTest(string npcId)
@@ -632,11 +630,7 @@ public partial class GameplaySession : Node
         float fx = -MathF.Sin(yaw);
         float fz = -MathF.Cos(yaw);
         TargetCandidate? pick = TabTargetSelector.PickNext(candidates, currentId, camPos.X, camPos.Z, fx, fz, 70f);
-        if (pick == null)
-        {
-            ShowMessage("No targets within range.");
-            return false;
-        }
+        if (pick == null) return false;
         if (!_candidateToNpc.TryGetValue(pick.Id, out SpawnedNpc? next)) return false;
         SelectTarget(next);
         return true;
@@ -656,7 +650,7 @@ public partial class GameplaySession : Node
     private void OpenShopByClick(Vector2 screenPos)
     {
         if (!_initialized || !CanUseWorldInput() || Actors.PickVisible(_world.CameraRig.Camera, screenPos) is not { } npc || !npc.Def.IsMerchant) return;
-        SelectTarget(npc, announce: false);
+        SelectTarget(npc);
         if (InTalkRange(npc)) OnVendorRequested(npc);
         else ShowMessage($"Move closer to {npc.Name} to trade.");
     }
@@ -853,7 +847,7 @@ public partial class GameplaySession : Node
     private void OnVanished(SpawnedNpc npc)
     {
         EndPursuit(npc);
-        if (Target == npc) SelectTarget(null, announce: false);
+        if (Target == npc) SelectTarget(null);
         if (!_combatMobs.TryGetValue(npc.Id, out var mob)) return;
         mob.Hp = 0;
         mob.Aggroed = mob.AggroPet = false;
@@ -971,7 +965,7 @@ public partial class GameplaySession : Node
         });
         PlaceCreated(npc);
         _combatMobs[npc.Id].DebugUnkillable = DebugTools?.ProtectSpawns == true;
-        SelectTarget(npc, false);
+        SelectTarget(npc);
         DebugTools?.Report($"Spawned {npc.Name}.");
         WorldChanged?.Invoke();
     }
@@ -1012,7 +1006,7 @@ public partial class GameplaySession : Node
             };
             var top = windows.Concat(Sheet.BagWindows.Select(b=>(Open:true,b.Layer,Close:(Action)b.Close))).Where(w=>w.Open).OrderByDescending(w=>w.Layer).FirstOrDefault();
             if (top.Close != null) top.Close();
-            else if (Target != null || TargetingSelf) SelectTarget(null, announce: false);
+            else if (Target != null || TargetingSelf) SelectTarget(null);
             else Escape.Open();
         }
     }
@@ -1187,7 +1181,7 @@ public partial class GameplaySession : Node
         if (Target != null && !Target.IsAlive)
         {
             string deadName = Target.Name;
-            SelectTarget(null, announce: false);
+            SelectTarget(null);
             ShowMessage($"{deadName} is dead.");
         }
 
@@ -1256,7 +1250,7 @@ public partial class GameplaySession : Node
         }
         Combat.NotifyPlayerRevived();
         ResetAfterRevive();
-        SelectTarget(null, announce: false);
+        SelectTarget(null);
         ShowMessage("You awaken at your guild hall, alive again.", 4.0);
         RefreshHudNow();
     }
