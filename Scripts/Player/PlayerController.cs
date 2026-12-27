@@ -416,7 +416,7 @@ public partial class PlayerController : CharacterBody3D
             else if (jumpPressed) _spaceWindow = .32;
         }
         bool grounded = IsOnFloor();
-        // The swimming pose lies low on the body, so a floating swimmer rides high. Shallow ground ends the swim.
+        // Shallow ground ends the swim.
         _swimming = !Flying && (_swimming ? Submerged(.1f) && (Submerged(.6f) || !CanStand(grounded)) : Submerged(.7f));
         float runSpeed = MathF.Max(0.5f, MoveSpeedMetersPerSecond);
         // Shift dives while swimming, so it does not also slow the swimmer.
@@ -435,8 +435,8 @@ public partial class PlayerController : CharacterBody3D
             // Same controls as flying: level movement, Space up, Shift down.
             horizontalBefore = wishDir * speed;
             float rise = _dead ? -.6f : ((jumpHeld ? 1 : 0) - (walk ? 1 : 0)) * speed;
-            // Float with the head out of the water instead of leaping from it.
-            if (rise > 0f && !Submerged(.2f, rise * dt)) rise = 0f;
+            // The swimming pose fills the upper part of the standing height, so this leaves only the head out.
+            if (rise > 0f && !Submerged(.55f, rise * dt)) rise = 0f;
             // The water takes a moment to stop a fall.
             float sink = Velocity.Y < -speed ? Mathf.MoveToward(Velocity.Y, rise, 34f * dt) : rise;
             Velocity = new Vector3(horizontalBefore.X, sink, horizontalBefore.Z);

@@ -16,7 +16,10 @@ public partial class GameplaySession
     /// <summary>Guards match the player, so they can run down whatever is chasing one.</summary>
     internal const float GuardSpeed = CharacterState.BaseRunSpeedMetersPerSecond;
     internal const float GuardWatchMeters = 12f;
-    private const float GuardPostMeters = 45f;
+    /// <summary>The farthest a guard goes from its post, five times the distance at which it notices mobs.</summary>
+    internal const float GuardPostMeters = GuardWatchMeters * 5f;
+    /// <summary>How long the body of a guard's kill lies there with the guard standing over it.</summary>
+    internal const float GuardCorpseSeconds = 5f;
     private const float RaidLeashMeters = 60f;
     private const float StepMeters = 1.2f;
     private const float WadeMeters = 0.6f;
@@ -53,6 +56,9 @@ public partial class GameplaySession
         public float FleeTimer;
         public float CorneredTimer;
         public float CallTimer;
+        /// <summary>A guard standing over its kill.</summary>
+        public Vector3 Corpse;
+        public float VigilTimer;
     }
 
     private static readonly float[] SteerDegrees = { 0f, 30f, -30f, 60f, -60f, 90f, -90f };
@@ -68,6 +74,7 @@ public partial class GameplaySession
         => Math.Clamp((def.HeightFeet > 0.25f ? def.HeightFeet : 6f) * EqRaceHeights.CharacterMetersPerFoot * 0.22f, 0.2f, 2.5f);
 
     internal bool IsWet(Vector3 feet) => _world.Water?.Contains(feet + Vector3.Up * WadeMeters) == true;
+    internal SpawnedNpc? FoeOf(string npcId) => _pursuits.GetValueOrDefault(npcId)?.Foe;
     internal bool IsBusy(string npcId) => Content.FindNpc(npcId)?.Busy == true;
 
     private static Vector3 At(SpawnedNpc npc) => new(npc.WorldX, npc.WorldY, npc.WorldZ);
@@ -293,11 +300,13 @@ public partial class GameplaySession
             if (p?.Foe != null)
             {
                 CombatMob? foe = _combatMobs.GetValueOrDefault(p.Foe.Id);
-                if (foe is not { IsAlive: true } || !p.Foe.IsAlive || foe.IsCharmed || At(guard).DistanceTo(p.Home) > GuardPostMeters)
+                bool tooFar = At(guard).DistanceTo(p.Home) >= GuardPostMeters - GuardSpeed * dt;
+                if (foe is not { IsAlive: true } || !p.Foe.IsAlive || foe.IsCharmed || tooFar)
                 {
                     p.Foe = null;
                     p.Holding = false;
-                    p.ScanTimer = 1f;
+                    // At the limit, take a few steps back before looking around again.
+                    p.ScanTimer = tooFar ? 1f : 0f;
                 }
                 else
                 {
@@ -309,21 +318,33 @@ public partial class GameplaySession
                     p.SwingTimer = MathF.Max(0.5f, guard.Def.AttackDelaySeconds);
                     Actors.PlayOneShot(guard.Id, AvatarAnimState.Attack);
                     Combat.GuardStrike(foe, guard.Name, guard.Def.Level, guard.Def.DamageMin, guard.Def.DamageMax);
-                    continue;
+                    if (foe.IsAlive) continue;
+                    p.Foe = null;
+                    p.Holding = false;
+                    p.ScanTimer = 0f;
+                    p.Corpse = target;
+                    p.VigilTimer = GuardCorpseSeconds;
                 }
             }
 
-            // Walking home does not stop a guard from noticing the next intruder.
+            // Neither a corpse nor the walk home keeps a guard from noticing the next intruder.
             if (p != null) p.ScanTimer -= dt;
             if ((p == null || p.ScanTimer <= 0f) && FindIntruder(guard, p) is { } intruder)
             {
                 p = Engage(guard);
                 p.Foe = intruder;
                 p.Holding = false;
+                p.VigilTimer = p.SwingTimer = 0f;
                 CombatMob mob = _combatMobs[intruder.Id];
                 if (!mob.Aggroed) Engage(intruder).Foe = guard;
                 if (Planar(At(guard), new Vector3(Combat.PlayerX, 0f, Combat.PlayerZ)) < 40f)
                     Say(ChatKind.Combat, $"{guard.Name} attacks {intruder.Name}!");
+            }
+            else if (p is { VigilTimer: > 0f })
+            {
+                p.VigilTimer -= dt;
+                if (p.Corpse.DistanceTo(p.Home) < GuardPostMeters) Chase(guard, p, p.Corpse, 1.3f, PlayerController.WalkSpeed, dt, followTrail: false);
+                if (p.VigilTimer <= 0f) p.Holding = false;
             }
             else if (guard.Busy) GoHome(guard, Engage(guard), GuardSpeed, dt);
         }
@@ -337,11 +358,13 @@ public partial class GameplaySession
         foreach (CombatMob mob in _combatMobs.Values)
         {
             // Cheapest test first: this runs for every mob in the zone.
-            if (MathF.Abs(mob.X - at.X) > nearest || MathF.Abs(mob.Z - at.Z) > nearest || MathF.Abs(mob.Y - at.Y) > AggroVerticalMeters) continue;
+            if (MathF.Abs(mob.X - at.X) > nearest || MathF.Abs(mob.Z - at.Z) > nearest || MathF.Abs(mob.Y - at.Y) > AggroVerticalMeters + nearest * 0.4f) continue;
             if (!mob.IsAlive || mob.DebugUnkillable || mob.IsCharmed) continue;
             float distance = at.DistanceTo(new Vector3(mob.X, mob.Y, mob.Z));
+            // Allow for slopes, but not for the next floor up.
+            if (MathF.Abs(mob.Y - at.Y) > AggroVerticalMeters + Planar(at, new Vector3(mob.X, 0f, mob.Z)) * 0.4f) continue;
             if (distance > nearest || Content.FindNpc(mob.DefId) is not { IsAlive: true } npc || npc.Def.Kind != NpcKind.Mob) continue;
-            // Stay within the post's own surroundings while on the way back.
+            // Nothing beyond the guard's own range is its business.
             if (p != null && p.Home.DistanceTo(At(npc)) > GuardPostMeters - 5f) continue;
             if (!HasLineOfSight(npc, at)) continue;
             best = npc;

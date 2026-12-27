@@ -275,6 +275,18 @@ internal static class CombatFeelChecks
         }
         GD.Print($"FEEL quiet zone: {kills} guard kills in 120 s, {(Time.GetTicksMsec()-clock)/1200.0:F2} ms average tick, {slowest:F1} ms worst");
 
+        // Open ground near a guard, starting the search in a given direction.
+        Vector3? Spot(SpawnedNpc guard, float distance, int turn)
+        {
+            for (int a=0; a<12; a++)
+            {
+                var p = At(guard) + Vector3.Forward.Rotated(Vector3.Up,(a+turn)*Mathf.Pi/6)*distance;
+                float y = world.ClosestFloor(p.X,p.Z,guard.WorldY,distance*.35f,float.NaN);
+                if (!float.IsNaN(y) && game.HasLineOfSight(guard,new(p.X,y,p.Z))) return new(p.X,y,p.Z);
+            }
+            return null;
+        }
+
         int tested = 0, good = 0;
         foreach (var guard in guards.Where(g=>g.Route==null && !g.Busy).OrderBy(g=>g.WorldY).Take(8))
         {
@@ -282,13 +294,7 @@ internal static class CombatFeelChecks
             player.TeleportTo(At(game.Content.Npcs.MaxBy(n=>Gap(n,At(guard)))!));
             var post = At(guard);
             float yaw = guard.Yaw;
-            Vector3? spot = null;
-            for (int a=0; a<12 && spot==null; a++)
-            {
-                var p = post + Vector3.Forward.Rotated(Vector3.Up,a*Mathf.Pi/6)*7;
-                float y = world.ClosestFloor(p.X,p.Z,post.Y,1,float.NaN);
-                if (!float.IsNaN(y) && game.HasLineOfSight(guard,new(p.X,y,p.Z))) spot = new(p.X,y,p.Z);
-            }
+            Vector3? spot = Spot(guard,7,0);
             if (spot==null) continue;
             tested++;
             long xp = game.Character.Experience;
@@ -296,34 +302,75 @@ internal static class CombatFeelChecks
             var pawn = Spawn(game,spot.Value,"orc",8,hp:150);
             bool left = false;
             float seconds = 0;
+            float vigil = 0, close = 99;
             for (; seconds<60 && (pawn.IsAlive || guard.Busy); seconds+=.2f)
             {
                 game.TickForTest(.2f,6);
                 left |= Gap(guard,post)>1;
+                if (pawn.IsAlive || vigil>0 && Gap(guard,At(pawn))>2.6f) continue;
+                close = Math.Min(close,Gap(guard,At(pawn)));
+                if (close<=1.4f) vigil += .2f;
             }
-            bool ok = !pawn.IsAlive && left && !guard.Busy && Gap(guard,post)<.05f && Math.Abs(guard.Yaw-yaw)<.01f
+            // A second mob may call the guard away from the first body, so only the shortest stay counts as a failure.
+            bool ok = !pawn.IsAlive && close<1.4f && vigil>=3 && left && !guard.Busy && Gap(guard,post)<.05f && Math.Abs(guard.Yaw-yaw)<.01f
                 && game.Character.Experience==xp && game.Loot.Pending.Count==loot;
             if (ok) good++;
-            else GD.Print($"FEEL guard {guard.Name} at {post}: mob alive {pawn.IsAlive}, left {left}, busy {guard.Busy}, {Gap(guard,post):F1} m from post after {seconds:F0} s");
+            else GD.Print($"FEEL guard {guard.Name} at {post}: mob alive {pawn.IsAlive}, left {left}, busy {guard.Busy}, {Gap(guard,post):F1} m from post after {seconds:F0} s, stood {vigil:F1} s {close:F1} m from the body");
         }
-        check(tested>0 && good==tested,$"{good} of {tested} posted guards killed an intruder and returned, with no reward for the player");
+        check(tested>0 && good==tested,$"{good} of {tested} posted guards killed an intruder, stood over the body and returned, with no reward for the player");
 
         var patrol = guards.Where(g=>g.Route!=null && !g.Busy).MinBy(g=>g.WorldY)!;
         var broke = At(patrol);
-        var prey = Spawn(game,broke+new Vector3(5,0,0),"orc",8,hp:150);
+        var prey = Spawn(game,Spot(patrol,5,0)!.Value,"orc",8,hp:150);
         float wait = 0;
         for (; wait<60 && (prey.IsAlive || patrol.Busy); wait+=.2f) game.TickForTest(.2f,6);
         var resumed = At(patrol);
         for (int i=0; i<300; i++) game.TickForTest(.1f,1);
         check(!prey.IsAlive && At(patrol)!=resumed,$"a patrolling guard killed its target and resumed after {wait:F0} s");
 
-        // A player who did the work keeps the reward.
+        // Two intruders: the second one right after the first, without a pause.
+        var busy = guards.Where(g=>g.Route==null && !g.Busy).MinBy(g=>g.WorldY)!;
+        var first = Spawn(game,Spot(busy,2.5f,0)!.Value,"orc",8,hp:60);
+        var second = Spawn(game,Spot(busy,7,6)!.Value,"orc",8,hp:60);
+        for (int i=0; i<900 && first.IsAlive && second.IsAlive; i++) game.TickForTest(1/30f,1);
+        var rest = first.IsAlive ? first : second;
+        check(first.IsAlive!=second.IsAlive && game.FoeOf(busy.Id)==rest,"a guard turns to the next mob the moment the first one dies");
+        for (int i=0; i<900 && rest.IsAlive; i++) game.TickForTest(1/30f,1);
+        check(!rest.IsAlive,"and kills it");
+        for (int i=0; i<300 && busy.Busy; i++) game.TickForTest(.2f,6);
+
+        // A mob that always stays a few steps ahead draws the guard to its limit and no farther.
+        var home = At(busy);
+        var bait = Spawn(game,Spot(busy,7,0)!.Value,"orc",8);
+        var outward = new Vector3(world.Meta.Bounds.MinX+world.Meta.Bounds.MaxX,0,world.Meta.Bounds.MinZ+world.Meta.Bounds.MaxZ)/2 - home;
+        outward.Y = 0;
+        outward = outward.Normalized();
+        float farthest = 0, dropped = -1;
+        for (int i=0; i<3000 && (busy.Busy || i<30); i++)
+        {
+            game.TickForTest(1/30f,1);
+            float gone = Gap(busy,home);
+            farthest = Math.Max(farthest,gone);
+            if (dropped>=0) continue;
+            if (game.FoeOf(busy.Id)!=bait && i>30) dropped = gone;
+            // Once the guard gives up, the bait runs on out of reach.
+            var ahead = At(busy)+outward*(dropped>=0 ? 60 : 6);
+            float floor = world.ClosestFloor(ahead.X,ahead.Z,busy.WorldY,6,busy.WorldY);
+            var fake = Mob(game,bait);
+            (bait.WorldX,bait.WorldY,bait.WorldZ) = (fake.X,fake.Y,fake.Z) = (ahead.X,floor,ahead.Z);
+        }
+        check(farthest is > 57 and <= GameplaySession.GuardPostMeters && dropped>50,$"a guard chased {farthest:F1} m from its post, gave up and {(busy.Busy ? "is still out" : "went home")}");
+        check(!busy.Busy && Gap(busy,home)<.05f,"and is back at its post");
+
+        // Helping a guard earns nothing if the guard makes the kill.
         var keeper = guards.Where(g=>g.Route==null && !g.Busy).MinBy(g=>g.WorldY)!;
-        var shared = Spawn(game,At(keeper)+new Vector3(3,0,0),"orc",8,hp:150);
+        var shared = Spawn(game,Spot(keeper,3,0)!.Value,"orc",8,hp:150);
         Mob(game,shared).PlayerDamage = 100;
-        long had = game.Character.Experience + game.Character.Level*1000000L;
+        long had = game.Character.Experience;
+        int bodies = game.Actors.CorpseCount, chests = game.Loot.Pending.Count;
         for (int i=0; i<200 && shared.IsAlive; i++) game.TickForTest(.2f,6);
-        check(!shared.IsAlive && shared.KillCredited,"the player keeps credit after doing most of the damage");
+        check(!shared.IsAlive && !shared.KillCredited && game.Character.Experience==had && game.Loot.Pending.Count==chests && game.Actors.CorpseCount>bodies,
+            "a guard's kill gives nothing, even after the player did most of the damage");
         bool civilians = game.Content.Npcs.Any(n=>!n.IsAlive && n.Def.Kind!=NpcKind.Mob);
         check(!civilians,"guards leave merchants, quest givers and each other alone");
     }

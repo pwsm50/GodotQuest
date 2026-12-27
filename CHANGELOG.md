@@ -12,6 +12,14 @@ Bards have five Melody slots above the inventory in the character sheet. Clickin
 
 CAMP_CHECK_MELODY_ONLY drives the slots and book with pointer events. It passed on screen, and the combat, chat and inventory checks passed headlessly.
 
+## Unreleased — Guard kills
+
+Guard kills give no experience, loot or quest credit, and the body vanishes after 5 seconds. The guard turns to the next mob in range at once, or stands over the body before going home. Guards go at most 60 m from their post, 5 times their 12 m aggro range. See [combat movement](docs/reference/combat-movement.md). The guards, chase, temper and combat checks passed.
+
+## Unreleased — Swimming height
+
+Holding Space while swimming stops with only the head above the water. Before, the whole body rose out of it.
+
 ## Unreleased — Bag windows and drag and drop
 
 Each bag opens in its own window that moves, snaps, rewraps and locks like a hotbar, and its layout is saved with the bag. Items and equipment move only by drag and drop. Clicking is left for selling, buying and collecting loot. Loot can also be dragged straight into a slot.
