@@ -410,7 +410,8 @@ internal sealed partial class GameServer : Node
         void Hang()
         {
             if (Now < at) { _later.Add(Hang); return; }
-            guest.Peer.PeerDisconnectLater();
+            // Their game may have hung up first.
+            if (guest.Peer.IsActive()) guest.Peer.PeerDisconnectLater();
         }
         _later.Add(Hang);
     }
