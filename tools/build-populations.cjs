@@ -167,6 +167,7 @@ for (const zone of fs.readdirSync(ZONES)) {
     const lines = o => '{\n' + Object.entries(o).map(([k, v]) => JSON.stringify(k) + ':' + JSON.stringify(v)).join(',\n') + '\n}';
     const text = `{"zone":${JSON.stringify(zone)},"source":${JSON.stringify(out.source)},\n"types":${lines(types)},\n"groups":${lines(out.groups)},\n"grids":${lines(grids)},\n`
         + (out.conditions ? `"conditions":${JSON.stringify(out.conditions)},\n` : '') + (out.events ? `"events":${JSON.stringify(out.events)},\n` : '')
+        + (out.repop ? `"repop":${JSON.stringify(out.repop)},\n` : '')
         + `"points":[\n${points.map(p => JSON.stringify(p)).join(',\n')}\n]}\n`;
     JSON.parse(text);
     fs.writeFileSync(path.join(OUT, zone + '.json'), text);
