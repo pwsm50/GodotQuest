@@ -1,0 +1,26 @@
+{
+ "schemaVersion": 1,
+ "zone": "overthere",
+ "axes": "server X, Y, Z",
+ "notes": "Landmark names from map labels and wiki keys come from later or modern sources. They describe a place, not proof that it looked the same in 1999.",
+ "exitCheck": {"mapExits":10,"agreeWithDatabase":8,"conflicting":[],"notStoredInDatabase":["to Timorous Deep","to Timorous Deep (Translocator Breya)"],"mapLabelsRejected":false},
+ "lifts": [],
+ "landmarks": [
+  {"name":"zone line to Warslik's Woods","kind":"exit","x":-4364,"y":-232.9,"z":239.1,"radius":350,"source":"map label"},
+  {"name":"zone line to Howling Stones","kind":"exit","x":1544.8,"y":86.9,"z":-703.1,"radius":350,"source":"map label"},
+  {"name":"zone line to Frontier Mountains","kind":"exit","x":1422,"y":-6050,"z":364.4,"radius":350,"source":"map label"},
+  {"name":"zone line to Skyfire Mountains","kind":"exit","x":4188.6,"y":-1046.2,"z":95.6,"radius":350,"source":"map label"},
+  {"name":"zone line to Timorous Deep","kind":"exit","x":2731.7,"y":3449,"z":-161.7,"radius":350,"source":"map label"},
+  {"name":"zone line to The Howling Stones","kind":"exit","x":1544.8,"y":86.9,"z":-703.1,"radius":350,"source":"map label"},
+  {"name":"zone line to The Skyfire Mountains","kind":"exit","x":4188.6,"y":-1046.2,"z":95.6,"radius":350,"source":"map label"},
+  {"name":"zone line to The Warsliks Woods","kind":"exit","x":-4200,"y":-150,"z":null,"radius":350,"source":"map label"},
+  {"name":"zone line to Timorous Deep (Translocator Breya)","kind":"exit","x":2731.7,"y":3449,"z":-161.7,"radius":350,"source":"map label"},
+  {"name":"Bank","kind":"place","x":2146,"y":2675.2,"z":-53.1,"radius":250,"source":"map label"},
+  {"name":"Knowledge Portal","kind":"place","x":1938.5,"y":3134.5,"z":-44.9,"radius":250,"source":"map label"},
+  {"name":"kiln","kind":"station","x":2383,"y":2866,"z":-49,"radius":60,"source":"takp object"},
+  {"name":"pottery wheel","kind":"station","x":2400,"y":2861,"z":-49,"radius":60,"source":"takp object"},
+  {"name":"brew barrel","kind":"station","x":2385,"y":2690,"z":-49,"radius":60,"source":"takp object"},
+  {"name":"oven","kind":"station","x":2358,"y":2694,"z":-49,"radius":60,"source":"takp object"},
+  {"name":"forge","kind":"station","x":3252,"y":2504,"z":-137,"radius":60,"source":"takp object"}
+ ]
+}
