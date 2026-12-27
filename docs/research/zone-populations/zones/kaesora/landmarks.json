@@ -1,0 +1,16 @@
+{
+ "schemaVersion": 1,
+ "zone": "kaesora",
+ "axes": "server X, Y, Z",
+ "notes": "Landmark names from map labels and wiki keys come from later or modern sources. They describe a place, not proof that it looked the same in 1999.",
+ "exitCheck": {"mapExits":1,"agreeWithDatabase":1,"conflicting":[],"notStoredInDatabase":[],"mapLabelsRejected":false},
+ "lifts": [],
+ "landmarks": [
+  {"name":"zone line to The Field of Bone","kind":"exit","x":43.9,"y":370.2,"z":96,"radius":63,"source":"map label"},
+  {"name":"TRAP: Pit","kind":"place","x":-57,"y":202,"z":null,"radius":45,"source":"map label"},
+  {"name":"TRAP: Pit","kind":"place","x":-32,"y":297,"z":null,"radius":45,"source":"map label"},
+  {"name":"TRAP: Pit","kind":"place","x":5,"y":193,"z":47,"radius":45,"source":"map label"},
+  {"name":"TRAP: Pit","kind":"place","x":40,"y":133,"z":32,"radius":45,"source":"map label"},
+  {"name":"failed crypt raider (Hunter)","kind":"place","x":-399.6,"y":135.9,"z":-104,"radius":45,"source":"map label"}
+ ]
+}
