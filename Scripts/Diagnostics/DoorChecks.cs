@@ -50,8 +50,9 @@ internal static class DoorChecks
         {
             var wanted = ZoneDoorData.Load(zone).Where(d => !d.OutOfEra && d.Kind != DoorKind.Hidden).Select(d => d.Model).ToHashSet(StringComparer.OrdinalIgnoreCase);
             if (wanted.Count == 0) continue;
-            if (EqObjectModels.Installation(assetsRoot, zone) is not { } folder) { Check(false, zone + " has no EverQuest folder"); continue; }
-            var models = EqObjectModels.Load(folder, zone, wanted);
+            var folders = EqObjectModels.Installations(assetsRoot, zone);
+            if (folders.Count == 0) { Check(false, zone + " has no EverQuest folder"); continue; }
+            var models = EqObjectModels.Load(folders, zone, wanted);
             var missing = wanted.Where(w => !models.Models.ContainsKey(w)).ToList();
             var bare = models.Models.Values.SelectMany(p => p).Where(p => p.Blend != EqModelBlend.Hidden && p.Texture != "" && models.Texture(p.Texture) == null).Select(p => p.Texture).Distinct().ToList();
             zones++; found += wanted.Count - missing.Count;

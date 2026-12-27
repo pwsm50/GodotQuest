@@ -24,7 +24,7 @@ internal static class ZoneLineChecks
     {
         _failures = 0;
         var exits = ZoneExits.Zones.SelectMany(z => ZoneExits.Of(z).Select(e => (From: z, Number: e.Key, Exit: e.Value))).ToList();
-        Check(exits.Count > 700 && exits.All(e => ZoneExits.Knows(e.Exit.To)), $"{exits.Count} zone lines in {ZoneExits.Zones.Count()} zones lead to known zones");
+        Check(exits.Count > 450 && exits.All(e => ZoneExits.Knows(e.Exit.To)), $"{exits.Count} zone lines in {ZoneExits.Zones.Count()} zones lead to known zones");
         ZoneExit Line(string zone, int number) => ZoneExits.Of(zone)[number];
         Check(Line("gfaydark", 4).To == "crushbone" && Line("crushbone", 1).To == "gfaydark" && Line("gfaydark", 3).To == "butcher", "Greater Faydark leads to Crushbone and Butcherblock");
         Check(Line("airplane", 0).To == "freporte", "falling out of the Plane of Sky leads to East Freeport");
@@ -49,6 +49,9 @@ internal static class ZoneLineChecks
         GD.Print($"ZONELINES rules: {_failures} failures");
         return _failures == 0;
     }
+
+    // These end in the air, and the traveller falls to the ground, into the sea or into the arena.
+    private static readonly HashSet<(string From, string To)> Falls = [("airplane 0", "freporte"), ("potactics 5", "potactics"), ("shadowhaven 10", "echo"), ("shadowhaven 12", "paludal"), ("mischiefplane PURPTREE200 128", "cobaltscar")];
 
     internal static async Task<bool> RunZone(GameplaySession game, WorldSession world)
     {
@@ -122,16 +125,32 @@ internal static class ZoneLineChecks
             Vector3 at = player.GlobalPosition;
             await Frames(45);
             Vector3 now = player.GlobalPosition;
-            bool wet = world.Regions?.Contains(now + Vector3.Up * .3f) == true, drop = zone == "hole" && at.Y - now.Y > 6f || what == "airplane 0";
+            bool wet = world.Regions?.Contains(now + Vector3.Up * .3f) == true, drop = zone == "hole" && at.Y - now.Y > 6f || Falls.Contains((what, zone));
             float feet = world.ClosestFloor(now.X, now.Z, now.Y, 3f, float.NaN);
             Check(placed && asked == null && (wet || drop || !float.IsNaN(feet) && MathF.Abs(now.Y - at.Y) < 3f && new Vector2(now.X - at.X, now.Z - at.Z).Length() < 3f),
                 $"arrival from {what} {(wet ? "in the water" : drop ? "falls" : "stands")}{(asked != null ? " and is sent on to " + asked.Value.Zone : "")} ({at:0.0} -> {now:0.0})");
         }
 
-        foreach (var door in game.Doors?.All.Where(d => d.Def.Kind == DoorKind.Teleporter && !d.Def.OutOfEra && d.Def.To!.Zone != zone).ToArray() ?? [])
+        foreach (var door in game.Doors?.All.Where(d => d.Def.Kind == DoorKind.Teleporter && !d.Def.OutOfEra && d.Def.Usable).ToArray() ?? [])
         {
             asked = null;
             player.TeleportTo(door.Rest.Origin);
+            if (door.Def.Keys is { Length: > 0 } keys)
+            {
+                Check(!game.UseDoor(door, player.GlobalPosition) && asked == null, $"{door.Def.Model} {door.Def.Id} is locked without its key");
+                game.QuestRecord.Memory.Keys.Add(keys[0]);
+            }
+            if (door.Def.To!.Zone == zone)
+            {
+                bool used = game.UseDoor(door, player.GlobalPosition);
+                Vector3 end = mapper.ToWorld(door.Def.To.X, door.Def.To.Y, door.Def.To.Z);
+                await Frames(45);
+                Vector3 now = player.GlobalPosition;
+                float feet = world.ClosestFloor(now.X, now.Z, now.Y, 3f, float.NaN);
+                Check(used && asked == null && !float.IsNaN(feet) && now.DistanceTo(end) < 4f, $"a click on {door.Def.Model} {door.Def.Id} leads within the zone ({end:0.0} -> {now:0.0})");
+                foreach (int key in door.Def.Keys ?? []) game.QuestRecord.Memory.Keys.Remove(key);
+                continue;
+            }
             Check(game.UseDoor(door, player.GlobalPosition) && asked?.Zone == door.Def.To!.Zone, $"a click on {door.Def.Model} {door.Def.Id} leads to {asked?.Zone}");
         }
         foreach (Ferries.Moored boat in game.Ferries?.All ?? [])

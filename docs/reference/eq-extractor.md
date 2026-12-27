@@ -38,6 +38,6 @@ The classic and Kunark zones were extracted before these changes and have not be
 ## Checked
 
 - All 74 zones were extracted and converted for the game without an error.
-- `CAMP_CHECK_DOORS_ONLY=models` with `--self-test` finds 645 door models in 139 zones. 10 are missing, 4 of them in the new zones.
-- In every new zone the arrival spots of its zone lines and teleporters were tried (`CAMP_CHECK_ZONELINES_ONLY=<zone>`). About 20 have no floor to land on, and in some of them the character falls out of the world: one each in Kael Drakkel, the Plane of Fire and the Plane of Tactics, two in Cobalt Scar and the Plane of Innovation, and most in the Plane of Time. They need fixing before those expansions open.
-- The same check fails for Plane of Knowledge portals only because it compares zone names with different capitals, and for doors that need a key.
+- `CAMP_CHECK_DOORS_ONLY=models` with `--self-test` finds all 652 door models in 138 zones.
+- The arrival spots of the new zones were tried with `CAMP_CHECK_ZONELINES_ONLY=<zone>`. About 20 had no floor, because the server data has x and y the wrong way round there. They are fixed, and every zone that had one was tried again without a failure. See [zone lines](../research/zone-lines/README.md#other-findings).
+- Characters wear the seven armor textures of Velious from `quarm/global17` to `global23`. See [equipment looks](equipment-looks.md).

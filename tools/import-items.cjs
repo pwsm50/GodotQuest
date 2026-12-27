@@ -28,9 +28,8 @@ const loot=json('Loot.items.json'),inWorld=new Set(loot.map(i=>i.eq));
 // The rows that are only notes of the database's makers.
 const isItem=i=>i.Name&&!i.Name.startsWith('#')&&slug(i.Name);
 
-// Kunark and Velious brought new armor textures for the new bodies. The bodies here are the older ones, so each new kind
-// shows the old one that it follows: its wearers are the leather, chain, plate and monk classes.
-const OLDER_LOOK={5:0,7:2,17:1,18:2,19:3,20:1,21:2,22:3,23:4};
+// These two have no textures in the local files. Kunark's scale armor is worn by the chain classes.
+const OLDER_LOOK={5:0,7:2};
 // Held things without a model in the local files take the most common model of their type.
 const NO_MODEL=new Set(['it11011','it230','it10754','it10766','it10686','it10757','it10695']);
 const usual=new Map;

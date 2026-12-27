@@ -148,7 +148,7 @@ public partial class GameplaySession
         state.RestoreAll();
         var actor=new SpawnedNpc {Def=new NpcDef {Id="test_player_"+index,Name=name+" [Bot]",
             ModelCode=state.RaceDef.ModelCode(draft.Gender),HeightFeet=ClassicHeights.GetHeightFeet(race),Level=level,MaxHp=state.MaxHp,
-            Outfit=state.GetEquippedItem(EquipSlot.Chest)?.ArmorVisual?.Look is int look and <=3 ? look : 0},
+            Outfit=state.GetEquippedItem(EquipSlot.Chest)?.ArmorVisual?.OlderLook is int look and <=3 ? look : 0},
             CurrentHp=state.Hp};
         Place(actor,home);
         var engine=new CombatEngine(state,Combat);

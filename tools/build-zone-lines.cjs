@@ -3,7 +3,7 @@
 // Those four files are tables of the TAKP database, parsed by docs/research/zone-populations/tools/parse-dump.cjs after adding
 // doors and spells_new to its list. The zone files come from %APPDATA%/CampCheck/eq-assets and are only read.
 const fs = require('fs'), path = require('path');
-const [, , tables] = process.argv, root = path.join(__dirname, '..'), world = path.join(process.env.APPDATA, 'CampCheck/eq-assets/world');
+const [, , tables] = process.argv, root = path.join(__dirname, '..'), assets = path.join(process.env.APPDATA, 'CampCheck/eq-assets');
 const table = n => { const { cols, rows } = JSON.parse(fs.readFileSync(path.join(tables, n + '.json'))); return rows.map(r => Object.fromEntries(cols.map((c, i) => [c, r[i]]))); };
 const zones = table('zone').filter(z => z.expansion <= 4), byId = new Map(zones.map(z => [z.zoneidnumber, z.short_name.toLowerCase()])), points = table('zone_points');
 const KEEP = 900000, r1 = v => Math.round(v * 10) / 10;
@@ -15,7 +15,14 @@ const exit = (to, x, y, z, h) => { const e = { to }; for (const [k, v] of Object
 // The database moves travellers between these two at the same x, but in the client's files the road lies 1047 further along.
 const SHIFT = { 'nro|freporte': -1047, 'freporte|nro': 1047 };
 // Falling out of the Plane of Sky. The database lists the way out as line 11, the client's volume carries no number.
-const EXTRA = { airplane: { 0: 11 } };
+// The way out of Vex Thal is volume 1, and the database lists it as line 47.
+const EXTRA = { airplane: { 0: 11 }, vexthal: { 1: 47 } };
+
+// These rows have x and y the wrong way round: the spot as written has no floor or is far above it, and the mirrored one stands on it.
+const MIRRORED = new Set(['hohonora|1', 'hohonora|2', 'poinnovation|1', 'poinnovation|5', 'poinnovation|6', 'poinnovation|7', 'poinnovation|50', 'poinnovation|60', 'poinnovation|71', 'postorms|2', 'postorms|3', 'postorms|4', 'pofire|1', 'potimea|3', 'potimea|5', 'potimea|6', 'potimea|7', 'potimea|8', 'potimea|9', 'potimea|10']);
+// Skyshrine's line 43 is written as leading to Kael Drakkel, where that spot is outside the zone. In Skyshrine itself it stands on a floor.
+// The way to the Plane of Fire ends 35 units up in the air. The spot another database lists for it, 30 lower, is on the ground.
+const CORRECT = { 'skyshrine|43': { to: 'skyshrine' }, 'potranquility|29': { z: -180 } };
 
 // ---- volumes: every convex leaf of the region tree that is a zone line, cut out of the zone's bounds
 const clip = (faces, n, d) => {
@@ -29,7 +36,7 @@ const clip = (faces, n, d) => {
   return out;
 };
 const volumes = zone => {
-  const dir = path.join(world, zone, 'Zone', zone), found = new Map(); if (!fs.existsSync(dir + '_regions.json')) return null;
+  const dir = ['world', 'quarm'].map(d => path.join(assets, d, zone, 'Zone', zone)).find(d => fs.existsSync(d + '_regions.json')), found = new Map(); if (!dir) return null;
   const { nodes } = JSON.parse(fs.readFileSync(dir + '_regions.json')), lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9];
   if (!nodes.some(n => n.zoneline)) return found;
   for (const m of fs.readFileSync(dir + '_collision.obj', 'latin1').matchAll(/^v (\S+) (\S+) (\S+)/gm)) [-m[1] * 10, m[3] * 10, m[2] * 10].forEach((v, k) => { lo[k] = Math.min(lo[k], v - 60); hi[k] = Math.max(hi[k], v + 60); });
@@ -47,6 +54,7 @@ const volumes = zone => {
 };
 
 // ---- lines
+const arrival = (zone, n, p, to) => { const [x, y] = MIRRORED.has(zone + '|' + n) ? [p.target_y, p.target_x] : [p.target_x, p.target_y]; return { ...exit(to, x, y, p.target_z, p.target_heading), ...CORRECT[zone + '|' + n] }; };
 // Lines 4 and 10 of Nagafen's Lair are the upper and lower half of one tunnel. The database sends 10 to Solusek's Eye but 4 to the
 // Qeynos Aqueducts, which must be a mistake. The other three tunnels lead to the same zone from both halves.
 const SAME = { 'soldungb|4': 10 };
@@ -58,11 +66,11 @@ for (const z of [...zones].sort((a, b) => a.expansion - b.expansion || a.short_n
     if (v.line.type !== 'reference') { const known = names.has(v.line.zone); add('own', v, v.line.zone ?? 'zone ' + v.line.zoneId, exit(v.line.zone, v.line.y, v.line.x, v.line.z, v.line.heading), known ? 'target stored in the client' : 'added long after Planes of Power, does nothing'); continue; }
     const n = EXTRA[zone]?.[key] ?? key, p = row(zone, n), to = p && byId.get(p.target_zone_id); used.add(zone + '|' + n);
     if (!to) { add(key, v, '', null, 'no known target, does nothing'); continue; }
-    const e = exit(to, p.target_x, p.target_y, p.target_z, p.target_heading); if (SHIFT[zone + '|' + to]) e.shiftX = SHIFT[zone + '|' + to];
+    const e = arrival(zone, n, p, to); if (SHIFT[zone + '|' + to]) e.shiftX = SHIFT[zone + '|' + to];
     lines[key] = e; add(key, v, to, e, 'client volume, database target');
   }
   for (const p of points.filter(r => r.zone.toLowerCase() === zone && !used.has(zone + '|' + r.number))) {
-    const to = byId.get(p.target_zone_id); if (!to || lines[p.number]) continue; const e = exit(to, p.target_x, p.target_y, p.target_z, p.target_heading);
+    const to = byId.get(p.target_zone_id); if (!to || lines[p.number]) continue; const e = arrival(zone, p.number, p, to);
     // Without the zone's files the number still says which volume it will be, so the game knows the way as soon as they exist.
     if (!vols) lines[p.number] = e;
     add(p.number, p.x || p.y ? { min: [p.x, p.y, p.z], max: [p.x, p.y, p.z] } : null, to, e, vols ? 'no volume in the client: a door, a boat, a script or a stored-in-client line' : 'zone files not on this computer, place from the database');

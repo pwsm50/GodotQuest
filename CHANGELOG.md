@@ -1,5 +1,9 @@
 # EverQuest changelog
 
+## Unreleased — Velious armor, and gaps filled in the later zones
+
+About 1,100 armor pieces from Velious and later show their own textures on all 24 bodies, in place of the older leather, chain, plate and monk armor. The mirrors in the Tower of Frozen Shadow take you to a floor when you hold its key. Zone lines and portals in the Planes of Power that dropped you outside the zone now land on the ground, and the doors, crates and boards that were invisible show. The later zones stay closed in normal play.
+
 ## Unreleased — Geared groups and raids that fight for real
 
 `/summongroup` and `/summonraid` take a gear level (basic, medium or best), a character level and classes, as in `/summonraid best 50` or `/summongroup medium 30 warrior cleric bard`. `/bot` takes the same words. All 14 classes come with every ability of their class and use them on the mobs around: they pull, tank, taunt, heal, buff, put extra mobs to sleep, sing and send their pets. Mobs keep track of who they hate most, so they can turn from you to a test player and back. Kills of your group share experience. Buffs of six classes can now be cast on others. `/bot hold` stops the pulling. See [test players](docs/reference/test-players.md).
