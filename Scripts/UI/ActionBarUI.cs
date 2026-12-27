@@ -24,7 +24,7 @@ public partial class ActionBarUI : CanvasLayer
     private Panel? _tip;
     private readonly Control _dismiss,_top;
     private readonly Panel _menu;
-    private int _level;
+    private int _level,_learned;
     internal MacroBook Macros { get; set; } = null!;
     internal void RefreshMacros()
     {
@@ -85,13 +85,14 @@ public partial class ActionBarUI : CanvasLayer
     }
     private void OnChanged()
     {
-        if(_level!=_character.Level || _known.Count!=_character.KnownAbilityIds.Count)Refresh();
+        if(_level!=_character.Level || _learned!=_character.KnownAbilityIds.Count)Refresh();
     }
     public override void _ExitTree()=>_character.Changed-=OnChanged;
 
     public void Refresh()
     {
         _level=_character.Level;
+        _learned=_character.KnownAbilityIds.Count;
         _known.Clear();
         _known.AddRange(AbilityDatabase.ForClass(_character.Class).Where(a=>Available(a.Id)).OrderBy(a=>a.Level).ThenBy(a=>a.Name));
         if(_bars.Count==0)
@@ -126,7 +127,7 @@ public partial class ActionBarUI : CanvasLayer
         Refresh();
     }
 
-    private bool Available(string? id)=>!string.IsNullOrEmpty(id) && _character.KnowsAbility(id) && AbilityDatabase.Get(id) is {} a && a.Level<=_character.Level;
+    private bool Available(string? id)=>!string.IsNullOrEmpty(id) && AbilityDatabase.Get(id) is {} a && _character.CanUse(a);
     private Vector2 Travel(Bar b)=>(_root.Size-b.Frame.Size*b.Frame.Scale).Max(Vector2.Zero);
     private void SetView(Bar b,HotbarView view)
     {

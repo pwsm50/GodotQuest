@@ -45,20 +45,38 @@ internal static class GameIcons
         Kinds.Clear();
     }
 
-    /// <summary>A symbol name for Folio.Icon, or null when there is no EverQuest icon to show.</summary>
-    internal static string? Spell(string abilityId)=>Find(IconSheets.Spells,SpellTable,abilityId);
-    internal static string? Item(string itemId)=>Find(IconSheets.Items,ItemTable,itemId);
-
-    private static string? Find(IconSet set,IReadOnlyDictionary<string,IconEntry> table,string id)
+    /// <summary>Icons picked by hand in debug mode. They win over the table.</summary>
+    internal static IconChoices Choices { get; private set; }=new(IconChoices.DefaultPath);
+    /// <summary>Goes up when a pick changes what something looks like, so that open windows know to draw it again.</summary>
+    internal static int Version { get; private set; }=1;
+    internal static void Repaint()=>Version++;
+    internal static void UseChoices(string path)
     {
-        if(!table.TryGetValue(id,out var entry)) return null;
-        string kind=$"{set.Name}/{entry.Icon}";
-        if(!Kinds.TryGetValue(kind,out var found))
-            Kinds[kind]=found=Sheet(set,set.Locate(entry.Icon).Sheet)==null ? null : kind;
-        return found;
+        Choices=new IconChoices(path);
+        Repaint();
     }
 
-    private static Image? Sheet(IconSet set,int number)
+    /// <summary>A symbol name for Folio.Icon, or null when there is no EverQuest icon to show.</summary>
+    internal static string? Spell(string abilityId)=>Find(IconSheets.Spells,SpellTable,Choices.Spells,abilityId);
+    internal static string? Item(string itemId)=>Find(IconSheets.Items,ItemTable,Choices.Items,itemId);
+
+    private static string? Find(IconSet set,IReadOnlyDictionary<string,IconEntry> table,IReadOnlyDictionary<string,IconChoice> choices,string id)
+    {
+        if(choices.TryGetValue(id,out var choice) && Known(choice.Icon) is {} chosen) return chosen;
+        return table.TryGetValue(id,out var entry) ? Known($"{set.Name}/{entry.Icon}") : null;
+    }
+
+    private static string? Known(string kind)
+    {
+        if(Kinds.TryGetValue(kind,out var found)) return found;
+        var parts=kind.Split('/');
+        var set=parts.Length==2 ? IconSheets.All.FirstOrDefault(s=>s.Name==parts[0]) : null;
+        bool shown=set!=null && int.TryParse(parts[1],out int icon) && icon>=set.First && Sheet(set,set.Locate(icon).Sheet)!=null;
+        return Kinds[kind]=shown ? kind : null;
+    }
+
+    /// <summary>A whole sheet for the icon picker, or null past the last one.</summary>
+    internal static Image? Sheet(IconSet set,int number)
     {
         string file=set.FileName(number);
         if(Sheets.TryGetValue(file,out var sheet)) return sheet;

@@ -19,7 +19,18 @@ internal partial class DebugWindow : CanvasLayer
     private IReadOnlyList<int> _faces = [];
     private readonly CharacterDraft _draft;
     private bool _busy;
-    private readonly Button _protectPlayer, _protectSpawns;
+    private readonly Button _protectPlayer, _protectSpawns, _abilities;
+    public event Action<bool>? AllAbilitiesChanged;
+    public event Action? PickIcons;
+    internal Button AllAbilitiesForTest => _abilities;
+
+    public void ShowAllAbilities(bool on)
+    {
+        _abilities.Text = "Use all abilities   ·   " + (on ? "On" : "Off");
+        Mark(_abilities, on);
+        _allAbilities = on;
+    }
+    private bool _allAbilities;
     public bool ProtectSpawns => _protectSpawns.ButtonPressed;
     public event Action<bool>? PlayerProtectionChanged;
 
@@ -40,7 +51,7 @@ internal partial class DebugWindow : CanvasLayer
         Name="DebugWindow";
         Layer=23;
         var root=Root(this,"DebugRoot");
-        var p=Window(root,1760,1210,"DEBUG","Flight, character and world controls","star",
+        var p=Window(root,1760,1290,"DEBUG","Flight, character and world controls","star",
             Hide,out _state,out _,"F8   ·   Show or hide this window","Escape   ·   Debug mode");
         var index=EqAssetsIndex.Load(world.AssetsRoot);
         Box(p,38,194,496,756);
@@ -104,7 +115,11 @@ internal partial class DebugWindow : CanvasLayer
         _protectPlayer.Toggled += on => PlayerProtectionChanged?.Invoke(on);
         _protectSpawns = Protection("Unkillable new spawns", 559, 568);
         Txt(p,"Applies to future spawns only.",1174,965,518,62,21,Muted);
-        var status=Box(p,38,1046,1684,66);
+        _abilities = Btn(p, "", 38, 1043, 496, 62, () => AllAbilitiesChanged?.Invoke(!_allAbilities), size: 22);
+        ShowAllAbilities(false);
+        Btn(p, "Pick icons", 559, 1043, 568, 62, () => PickIcons?.Invoke(), size: 22);
+        Txt(p, "Every class, no level or mana needed.", 1174, 1043, 518, 62, 21, Muted);
+        var status=Box(p,38,1124,1684,66);
         _status=Txt(status,"",18,0,1648,66,22,Gold);
         Report($"{mobNames.Count} mob names    ·    {zones.Count} zones    ·    Choose a name or search.");
         void Browser(int x,string title,List<string> names,string action,Action<int> select,Action<int>? changed=null)

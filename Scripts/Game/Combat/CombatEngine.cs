@@ -332,6 +332,17 @@ public sealed class CombatEngine
         _pet = null;
     }
 
+    /// <summary>Ends whatever the character could only do while debug mode allowed every ability.</summary>
+    internal void DropUnlearned()
+    {
+        bool Lost(AbilityDef? a) => a != null && !_player.CanUse(a);
+        if (Lost(_activeSong) || Lost(_casting) && _casting!.Kind == AbilityKind.Song || _melody.Any(id => Lost(AbilityDatabase.Get(id)))) StopSong();
+        if (Lost(_casting)) InterruptCast("");
+        if (_pet != null && !AbilityDatabase.All.Any(a => a.PetTemplateId == _pet.TemplateId && _player.CanUse(a))) DismissPet();
+        foreach (var effect in _player.ActiveEffects.Where(e => !e.IsDebuff).ToArray())
+            if (AbilityDatabase.ForEffect(effect.Id) is { } source && !_player.HasLearned(source.Id)) _player.RemoveEffect(effect.Id);
+    }
+
     public bool HasActiveSong => _activeSong != null;
     public bool IsSongCasting => _casting?.Kind == AbilityKind.Song;
 
@@ -350,7 +361,7 @@ public sealed class CombatEngine
         if (_player.IsStunned || _player.IsMezzed) { reason = "You cannot act."; return false; }
         if (ability.Kind is AbilityKind.Spell or AbilityKind.Song && _player.IsSilenced) { reason = "You are silenced."; return false; }
         if (GetCooldownRemaining(ability.Id) > 0f) { reason = $"Reuse in {Math.Ceiling(GetCooldownRemaining(ability.Id))}s."; return false; }
-        if (ability.ManaCost > 0f && _player.Mana < (int)MathF.Ceiling(ability.ManaCost)) { reason = "Not enough mana."; return false; }
+        if (!_player.AllAbilities && ability.ManaCost > 0f && _player.Mana < (int)MathF.Ceiling(ability.ManaCost)) { reason = "Not enough mana."; return false; }
         if (_casting != null && ability.Kind != AbilityKind.Song && ability.Kind != AbilityKind.Ability)
         {
             reason = "Already casting.";
@@ -400,7 +411,7 @@ public sealed class CombatEngine
             return false;
         }
 
-        int manaCost = ability.ManaCost > 0f ? (int)MathF.Ceiling(ability.ManaCost) : 0;
+        int manaCost = ability.ManaCost > 0f && !_player.AllAbilities ? (int)MathF.Ceiling(ability.ManaCost) : 0;
         if (manaCost > 0 && _player.Mana < manaCost)
         {
             Message?.Invoke("Insufficient mana.");
@@ -416,7 +427,7 @@ public sealed class CombatEngine
 
         // Fizzle is rolled when the cast starts (docs/reference/classes-leveling.md). Spells burn half mana on a fizzle;
         // bard songs simply miss a note and cost nothing.
-        if (ability.Kind is AbilityKind.Spell or AbilityKind.Song)
+        if (ability.Kind is AbilityKind.Spell or AbilityKind.Song && !_player.AllAbilities)
         {
             string castingSkill = SkillDatabase.CastingSkillFor(ability);
             float fizzle = SkillDatabase.FizzleChance(castingSkill, _player, ability.Level);
@@ -713,6 +724,7 @@ public sealed class CombatEngine
     {
         if (_casting == null) return;
         if (_casting.Kind == AbilityKind.Ability) return;
+        if (_player.AllAbilities) return; // no other class's channeling skill to fall back on
         if (_casting.Kind == AbilityKind.Song) return; // songs are not interrupted by damage (docs/reference/classes-leveling.md)
         float keep = SkillDatabase.ChannelingKeepChance(_player);
         if (_rng.NextDouble() < keep)
@@ -725,6 +737,7 @@ public sealed class CombatEngine
 
     private void RollAbilitySkillUp(AbilityDef ability)
     {
+        if (_player.AllAbilities) return;
         if (ability.Kind is AbilityKind.Spell or AbilityKind.Song)
             RollSkillUp(SkillDatabase.CastingSkillFor(ability));
         else if (!string.IsNullOrWhiteSpace(ability.SkillId) && SkillDatabase.IsKnownSkill(ability.SkillId))

@@ -105,6 +105,7 @@ public partial class CharacterSheetUI : CanvasLayer
     private readonly Dictionary<EquipSlot, (string? Id, TextureRect Icon)> _worn = new();
     private readonly Dictionary<string, (Control row, Label value, Label bonus)> _values = new();
     private readonly List<(Label label, Control fill)> _bars = new();
+    private int _wornIcons;
     private bool _open;
     private double _refreshAccum;
     private Panel? _tip;
@@ -221,11 +222,12 @@ public partial class CharacterSheetUI : CanvasLayer
         {
             var item = c.GetEquippedItem(slot);
             b.Modulate = item == null || _carriedGear == slot ? new Color(1, 1, 1, .26f) : Colors.White;
-            if (_worn[slot].Id == item?.Id) continue;
+            if (_worn[slot].Id == item?.Id && _wornIcons == GameIcons.Version) continue;
             _worn[slot].Icon.QueueFree();
             var (symbol, tone) = item == null ? Symbol(slot) : ItemSymbol(item);
             _worn[slot] = (item?.Id, Icon(b, symbol, 0, 0, 108, tone));
         }
+        _wornIcons = GameIcons.Version;
         UpdateBag();
         UpdateMelody();
         _doll.SetCharacter(c, _assetsRoot);

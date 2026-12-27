@@ -1,5 +1,6 @@
 using System.Text;
 using CampCheck.Diagnostics;
+using CampCheck.Game;
 using CampCheck.Game.Characters;
 using CampCheck.Game.Combat;
 using CampCheck.Game.Content;
@@ -704,9 +705,51 @@ public partial class GameplaySession : Node
     internal DebugWindow? DebugTools { get; private set; }
     internal event Action<CharacterDraft>? DebugCharacterRequested;
     internal event Action<EqZoneRef>? DebugTravelRequested;
+    internal IconPickerUI? IconPicker { get; private set; }
     private bool _resumeDebug;
     // Escape temporarily hides the panel while the player chooses Exit to Character Select.
     internal bool DebugPanelOpen => Escape.Visible ? _resumeDebug : DebugTools?.Visible == true;
+
+    // The hotbars and Melody slots that are not in use: the normal ones while all abilities are on, else the debug ones.
+    internal HotbarSave[] OtherHotbars = [];
+    internal string[] OtherMelody = [];
+
+    /// <summary>Debug: allows every ability of every class, or goes back to what the character learned.</summary>
+    internal void SetAllAbilities(bool on)
+    {
+        if (on == Character.AllAbilities || on && !Escape.DebugEnabled) return;
+        var bars = ActionBar.Snapshot();
+        var melody = Combat.MelodySlots.ToArray();
+        // The first time, the debug set starts as a copy of the normal one.
+        var nextBars = on && OtherHotbars.Length == 0 ? ActionBar.Snapshot() : OtherHotbars;
+        var nextMelody = on && OtherMelody.Length == 0 ? melody : OtherMelody;
+        // Only what is in the slots differs. A bar that was moved or resized stays that way.
+        foreach (var (next, now) in nextBars.Zip(bars))
+            (next.X, next.Y, next.Scale, next.Columns, next.Locked, next.View) = (now.X, now.Y, now.Scale, now.Columns, now.Locked, now.View);
+        Character.SetAllAbilities(on);
+        if (!on) Combat.DropUnlearned();
+        (OtherHotbars, OtherMelody) = (bars, melody);
+        ActionBar.Restore(nextBars, []);
+        for (int i = 0; i < CombatEngine.MelodySlotCount; i++) Combat.SetMelodySlot(i, nextMelody.ElementAtOrDefault(i));
+        DebugTools?.ShowAllAbilities(on);
+        SpellBook.Redraw();
+        Sheet.Refresh();
+        RefreshHudNow();
+        ShowMessage(on ? "Debug: every spell, song and ability of every class is yours to use. They need no level or mana."
+            : "Debug: back to the abilities you have learned.");
+        WorldChanged?.Invoke();
+    }
+
+    private void RefreshIcons()
+    {
+        ActionBar.Refresh();
+        SpellBook.Redraw();
+        Sheet.Refresh();
+        foreach (var bag in Sheet.BagWindows) bag.UpdateCells();
+        Journal.Refresh();
+        if (LootPanel.Visible) LootPanel.RefreshList();
+        RefreshHudNow();
+    }
 
     private void SetDebugMode(bool enabled)
     {
@@ -719,10 +762,25 @@ public partial class GameplaySession : Node
             DebugTools.Spawn += SpawnDebugMob;
             DebugTools.ChangeCharacter += next => DebugCharacterRequested?.Invoke(next);
             DebugTools.Travel += zone => DebugTravelRequested?.Invoke(zone);
+            DebugTools.AllAbilitiesChanged += SetAllAbilities;
+            DebugTools.PickIcons += () =>
+            {
+                if (IconPicker == null)
+                {
+                    IconPicker = new IconPickerUI();
+                    IconPicker.Changed += RefreshIcons;
+                    AddChild(IconPicker);
+                }
+                DebugTools.Hide();
+                IconPicker.Open();
+            };
+            DebugTools.ShowAllAbilities(Character.AllAbilities);
             AddChild(DebugTools);
         }
         if (!enabled)
         {
+            SetAllAbilities(false);
+            IconPicker?.Close();
             DebugTools?.SetProtection(false, false);
             foreach (var mob in _combatMobs.Values) mob.DebugUnkillable = false;
         }
@@ -838,6 +896,7 @@ public partial class GameplaySession : Node
             var windows = new (bool Open,int Layer,Action Close)[] {
                 (LootPanel.Visible,LootPanel.Layer,LootPanel.Close),
                 (MacroEditor.Visible,MacroEditor.Layer,MacroEditor.Close),
+                (IconPicker?.Visible == true, IconPickerUI.WindowLayer, () => IconPicker?.Close()),
                 (DebugTools?.Visible == true, 23, () => DebugTools?.Hide()),
                 (Vendor.IsOpen,Vendor.Layer,Vendor.Close),
                 (Sheet.IsOpen,Sheet.Layer,Sheet.Close),
