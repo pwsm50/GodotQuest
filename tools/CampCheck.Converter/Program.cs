@@ -18,6 +18,7 @@ internal sealed class ConvertOptions
     public bool Icons { get; set; }
     public bool LoadingArt { get; set; }
     public bool ClassArt { get; set; }
+    public bool SpellArt { get; set; }
     public string? EqFolder { get; set; }
     public bool Help { get; set; }
     public bool Verbose { get; set; }
@@ -51,6 +52,7 @@ internal static class Program
 
         if (opts.Icons) return IconExtractor.Run(opts.EqFolder, assetsRoot);
         if (opts.ClassArt) return IconExtractor.RunClassArt(opts.EqFolder, assetsRoot);
+        if (opts.SpellArt) return IconExtractor.RunSpellArt(opts.EqFolder, assetsRoot);
         if (opts.LoadingArt) return IconExtractor.RunLoadingArt(opts.EqFolder, assetsRoot);
 
         EqAssetsIndex index;
@@ -247,6 +249,7 @@ internal static class Program
             if (arg == "--list") { opts.List = true; continue; }
             if (arg == "--icons") { opts.Icons = true; continue; }
             if (arg == "--loading-art") { opts.LoadingArt = true; continue; }
+            if (arg == "--spell-art") { opts.SpellArt = true; continue; }
             if (arg == "--class-art") { opts.ClassArt = true; continue; }
             if (arg == "--verbose") { opts.Verbose = true; continue; }
             if (!arg.StartsWith("--")) throw new ArgumentException($"Unexpected argument '{arg}'. Use --help.");
@@ -302,7 +305,8 @@ Options:
   --icons                Copy the spell and item icon sheets from the EverQuest install to <assets>\icons, then stop.
   --loading-art          Copy the loading screen painting from the EverQuest install to <assets>\screens, then stop.
   --class-art            Copy the moving class pictures from the EverQuest install to <assets>\classes, then stop.
-  --eq <dir>             EverQuest install for --icons, --loading-art and --class-art (default: the one the asset extractor used). Only read.
+  --spell-art            Copy the spell effects and their pictures from the EverQuest install to <assets>\spells, then stop.
+  --eq <dir>             EverQuest install for the options above (default: the one the asset extractor used). Only read.
   --list                 List zones, mobs and races in the local assets.
   --verbose              Show extra diagnostics on errors.
   -h, --help             Show this help.

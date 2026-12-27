@@ -17,3 +17,9 @@ BenchmarkResults/
 # OS files
 .DS_Store
 Thumbs.db
+
+# Godot writes these beside every script and shader
+*.uid
+
+# The zip for players, made by package.cmd
+dist/

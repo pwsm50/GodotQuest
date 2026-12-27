@@ -338,14 +338,7 @@ public static class SkillDatabase
     private static readonly Lazy<Dictionary<string, Dictionary<string, int[]>>> Caps = new(LoadCaps);
 
     private static Dictionary<string, Dictionary<string, int[]>> LoadCaps()
-    {
-        const string file = "Scripts/Game/Content/SkillCaps.json";
-        var path = file;
-        for (var dir = new DirectoryInfo(AppContext.BaseDirectory); !File.Exists(path) && dir != null; dir = dir.Parent)
-            path = Path.Combine(dir.FullName, file);
-        return System.Text.Json.JsonSerializer.Deserialize<Dictionary<string, Dictionary<string, int[]>>>(
-            File.ReadAllText(path)) ?? throw new InvalidDataException(path);
-    }
+        => System.Text.Json.JsonSerializer.Deserialize<Dictionary<string, Dictionary<string, int[]>>>(Tradeskills.Workshop.Table("SkillCaps.json"))!;
 
     public static int GetCap(string className, int level, string skillId)
     {

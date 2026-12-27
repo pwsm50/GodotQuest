@@ -58,25 +58,28 @@ public sealed class EqAssetsIndex
         if (!string.IsNullOrWhiteSpace(overridePath)) return Path.GetFullPath(overridePath);
         string? env = Environment.GetEnvironmentVariable("CAMPCHECK_EQ_ASSETS");
         if (!string.IsNullOrWhiteSpace(env)) return Path.GetFullPath(env);
-        if (OperatingSystem.IsWindows())
-        {
-            string appData = Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData);
-            return Path.Combine(appData, "CampCheck", "eq-assets");
-        }
-        return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".campcheck", "eq-assets");
+        return _assets ?? DefaultAssetsRoot;
     }
+
+    private static string? _assets, _cache;
+    /// <summary>The folder that the player picked, which may hold the prepared files, EverQuest installations, or both.</summary>
+    public static string? ChosenFolder { get; private set; }
+
+    /// <summary>The game's own choice, see AssetFolder. The other programs are told with --assets and --cache.</summary>
+    public static void Choose(string? folder, string? assets, string? cache) => (ChosenFolder, _assets, _cache) = (folder, assets, cache);
+
+    public static string DefaultAssetsRoot => OperatingSystem.IsWindows()
+        ? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "CampCheck", "eq-assets")
+        : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".campcheck", "eq-assets");
+
+    public static string DefaultCacheRoot => Path.Combine(Path.GetDirectoryName(DefaultAssetsRoot)!, "godot-cache");
 
     public static string ResolveCacheRoot(string? overridePath = null)
     {
         if (!string.IsNullOrWhiteSpace(overridePath)) return Path.GetFullPath(overridePath);
         string? env = Environment.GetEnvironmentVariable("CAMPCHECK_GODOT_CACHE");
         if (!string.IsNullOrWhiteSpace(env)) return Path.GetFullPath(env);
-        if (OperatingSystem.IsWindows())
-        {
-            string appData = Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData);
-            return Path.Combine(appData, "CampCheck", "godot-cache");
-        }
-        return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".campcheck", "godot-cache");
+        return _cache ?? DefaultCacheRoot;
     }
 
     public static EqAssetsIndex Load(string assetsRoot)

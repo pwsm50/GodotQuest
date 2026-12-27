@@ -1,3 +1,4 @@
+using CampCheck.Shared;
 using System.Buffers.Binary;
 using System.IO.Compression;
 using System.Numerics;
@@ -29,10 +30,19 @@ internal sealed class EqObjectModels
     internal byte[]? Texture(string name) => _files.GetValueOrDefault(name)?.Value;
 
     /// <summary>
-    /// The EverQuest folders that are still there: the one this zone was extracted from, then the others. A zone without a folder of
-    /// its own is from the main one.
+    /// The EverQuest folders to read from: the one this zone was extracted from, then the others. A zone without a folder of
+    /// its own is from the main one. Those inside the folder that the player picked go before others elsewhere.
     /// </summary>
     internal static IReadOnlyList<string> Installations(string assetsRoot, string zone)
+    {
+        var local = Local(Inside(EqAssetsIndex.ChosenFolder).Concat(Inside(assetsRoot)));
+        // An installation that was moved into the chosen folder still has its old place in the list.
+        string Place(string source) => local.FirstOrDefault(l => Path.GetFileName(l).Equals(Path.GetFileName(source.Replace('\\', '/').TrimEnd('/')), StringComparison.OrdinalIgnoreCase)) ?? source;
+        return [.. Sources(assetsRoot, zone).Select(Place).Concat(local).Distinct(StringComparer.OrdinalIgnoreCase).Where(Directory.Exists)];
+    }
+
+    /// <summary>The folders that the prepared files came from, whether they still exist or not.</summary>
+    internal static IReadOnlyList<string> Sources(string assetsRoot, string zone = "")
     {
         try
         {
@@ -46,9 +56,28 @@ internal sealed class EqObjectModels
                 folders.AddRange(zones.EnumerateObject().Select(z => Source(z.Value)));
             }
             else folders.Add(Source(manifest.RootElement));
-            return [.. folders.OfType<string>().Distinct(StringComparer.OrdinalIgnoreCase).Where(Directory.Exists)];
+            return [.. folders.OfType<string>().Distinct(StringComparer.OrdinalIgnoreCase)];
         }
         catch (Exception ex) when (ex is IOException or JsonException or UnauthorizedAccessException or InvalidOperationException) { return []; }
+    }
+
+    /// <summary>A folder itself and those directly in it.</summary>
+    internal static IReadOnlyList<string> Inside(string? folder)
+    {
+        try { return folder != null && Directory.Exists(folder) ? [folder, .. Directory.GetDirectories(folder).Order(StringComparer.OrdinalIgnoreCase)] : []; }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { return []; }
+    }
+
+    /// <summary>Those that have EverQuest's archives or sounds.</summary>
+    internal static IReadOnlyList<string> Local(IEnumerable<string> folders)
+        => [.. folders.Distinct(StringComparer.OrdinalIgnoreCase).Where(f => File.Exists(Path.Combine(f, "global_chr.s3d")) || File.Exists(Path.Combine(f, "snd1.pfs")))];
+
+    /// <summary>Where sounds and music are looked for, in this order. The older client has the older sounds, so it goes first.</summary>
+    internal static IReadOnlyList<string> SoundFolders(string assetsRoot)
+    {
+        var chosen = Local(Inside(EqAssetsIndex.ChosenFolder)).OrderBy(f => f.Contains("Legends", StringComparison.OrdinalIgnoreCase));
+        return [.. chosen.Append(@"C:\TAKPv22").Append(Path.Combine(assetsRoot, "music")).Concat(Installations(assetsRoot, ""))
+            .Append(@"C:\Users\Public\Daybreak Game Company\Installed Games\EverQuest Legends").Distinct(StringComparer.OrdinalIgnoreCase).Where(Directory.Exists)];
     }
 
     // The two halves of the Plane of Earth share the doors between them, but only the first half has their models.

@@ -108,6 +108,31 @@ internal static class IconExtractor
         return 0;
     }
 
+    /// <summary>The descriptions of the spell effects as they are, and their pictures as PNG, in the same upside-down form as in EverQuest.</summary>
+    public static int RunSpellArt(string? eqFolder, string assetsRoot)
+    {
+        string eq = FindEverQuest(eqFolder, assetsRoot), pictures = Path.Combine(eq, "SpellEffects");
+        string target = Path.Combine(assetsRoot, "spells"), textures = Path.Combine(target, "textures");
+        Directory.CreateDirectory(textures);
+        int made = 0;
+        if (Directory.Exists(pictures))
+            foreach (string file in Directory.EnumerateFiles(pictures).Where(f => Path.GetExtension(f).ToLowerInvariant() is ".tga" or ".dds" or ".bmp"))
+            {
+                try
+                {
+                    var (width, height, rgba) = Decode(File.ReadAllBytes(file), file);
+                    File.WriteAllBytes(Path.Combine(textures, Path.GetFileNameWithoutExtension(file).ToLowerInvariant() + ".png"), EncodePng(width, height, rgba));
+                    made++;
+                }
+                // One odd picture costs one effect.
+                catch (Exception ex) when (ex is InvalidDataException or ArgumentException or IndexOutOfRangeException or NotSupportedException) { Console.WriteLine($"  {Path.GetFileName(file)}: {ex.Message}"); }
+            }
+        // The game looks for spellsnew.eff to know that this is done.
+        foreach (string name in new[] { "spells_us.txt", "spellsnew.edd", "spellsnew.eff" }) File.Copy(Path.Combine(eq, name), Path.Combine(target, name), true);
+        Console.WriteLine($"{made} spell pictures written to {textures}");
+        return made > 0 ? 0 : 1;
+    }
+
     private static string FindEverQuest(string? requested, string assetsRoot)
     {
         if (!string.IsNullOrWhiteSpace(requested)) return Path.GetFullPath(requested);

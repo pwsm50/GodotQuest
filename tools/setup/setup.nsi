@@ -1,0 +1,75 @@
+; The one file that players run. Made by tools/package.ps1: makensis /DSOURCE=<folder> /DOUTPUT=<file> /DVERSION=<date> setup.nsi
+; It installs for the current user only, so Windows does not ask for an administrator. Running a newer one updates the game.
+Unicode true
+!include "MUI2.nsh"
+!include "FileFunc.nsh"
+Name "EverQuest"
+OutFile "${OUTPUT}"
+InstallDir "$LOCALAPPDATA\Programs\EverQuest Fan Game"
+RequestExecutionLevel user
+SetCompressor /SOLID lzma
+SetCompressorDictSize 64
+ShowInstDetails nevershow
+BrandingText "Version ${VERSION}"
+!define KEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\EverQuestFanGame"
+
+!define MUI_ABORTWARNING
+!insertmacro MUI_PAGE_INSTFILES
+!define MUI_FINISHPAGE_TITLE "EverQuest is ready"
+!define MUI_FINISHPAGE_TEXT "Start it any time from the desktop."
+!define MUI_FINISHPAGE_RUN "$INSTDIR\EverQuest.exe"
+!define MUI_FINISHPAGE_RUN_TEXT "Play now"
+!insertmacro MUI_PAGE_FINISH
+!insertmacro MUI_UNPAGE_CONFIRM
+!insertmacro MUI_UNPAGE_INSTFILES
+!insertmacro MUI_LANGUAGE "English"
+
+Section
+  SetOutPath "$INSTDIR"
+  ; A running game keeps its files locked.
+  again:
+  ClearErrors
+  Delete "$INSTDIR\EverQuest.exe"
+  IfErrors 0 free
+    MessageBox MB_RETRYCANCEL|MB_ICONEXCLAMATION "The game or its server is still running. Close it, then press Retry." /SD IDCANCEL IDRETRY again
+    Abort
+  free:
+  ; Files of an older version must not stay among the new ones.
+  RMDir /r "$INSTDIR\data_CampCheckGodot_windows_x86_64"
+  RMDir /r "$INSTDIR\tools"
+  RMDir /r "$INSTDIR\licenses"
+  RMDir /r "$INSTDIR\host"
+  File /r "${SOURCE}\*.*"
+  CreateDirectory "$SMPROGRAMS\EverQuest Fan Game"
+  CreateShortcut "$SMPROGRAMS\EverQuest Fan Game\EverQuest.lnk" "$INSTDIR\EverQuest.exe"
+  CreateShortcut "$SMPROGRAMS\EverQuest Fan Game\Host a server.lnk" "$INSTDIR\host"
+  CreateShortcut "$DESKTOP\EverQuest Fan Game.lnk" "$INSTDIR\EverQuest.exe"
+  WriteUninstaller "$INSTDIR\Uninstall.exe"
+  WriteRegStr HKCU "${KEY}" "DisplayName" "EverQuest Fan Game"
+  WriteRegStr HKCU "${KEY}" "DisplayVersion" "${VERSION}"
+  WriteRegStr HKCU "${KEY}" "DisplayIcon" "$INSTDIR\EverQuest.exe"
+  WriteRegStr HKCU "${KEY}" "UninstallString" '"$INSTDIR\Uninstall.exe"'
+  WriteRegDWORD HKCU "${KEY}" "NoModify" 1
+  WriteRegDWORD HKCU "${KEY}" "NoRepair" 1
+  ${GetSize} "$INSTDIR" "/S=0K" $0 $1 $2
+  WriteRegDWORD HKCU "${KEY}" "EstimatedSize" $0
+SectionEnd
+
+Section "Uninstall"
+  Delete "$INSTDIR\EverQuest.exe"
+  Delete "$INSTDIR\EverQuest.console.exe"
+  Delete "$INSTDIR\EverQuest.pck"
+  Delete "$INSTDIR\server.txt"
+  Delete "$INSTDIR\version.txt"
+  RMDir /r "$INSTDIR\data_CampCheckGodot_windows_x86_64"
+  RMDir /r "$INSTDIR\tools"
+  RMDir /r "$INSTDIR\licenses"
+  RMDir /r "$INSTDIR\host"
+  Delete "$INSTDIR\Uninstall.exe"
+  RMDir "$INSTDIR"
+  Delete "$DESKTOP\EverQuest Fan Game.lnk"
+  RMDir /r "$SMPROGRAMS\EverQuest Fan Game"
+  DeleteRegKey HKCU "${KEY}"
+  ; Characters are never deleted, and neither is what took an hour to prepare.
+  MessageBox MB_OK "The game is gone. Your characters and the files prepared from EverQuest are still in these folders, in case you come back:$\n$\n$APPDATA\Godot\app_userdata\Camp Check$\n$APPDATA\CampCheck" /SD IDOK
+SectionEnd

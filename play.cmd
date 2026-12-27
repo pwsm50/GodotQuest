@@ -39,6 +39,7 @@ if /i "%~1"=="selftest" set "MODE=1"
 if /i "%~1"=="bake" set "MODE=1"
 if /i "%~1"=="all" set "MODE=1"
 if /i "%~1"=="asset-audit" set "MODE=1"
+if /i "%~1"=="package" set "MODE=1"
 if defined MODE (
   echo == Starting: run.cmd %*
   call "%~dp0run.cmd" %*

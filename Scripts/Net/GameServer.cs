@@ -14,6 +14,8 @@ internal sealed partial class GameServer : Node
 {
     private const double MoveSeconds = .1;
     private const double LoginSeconds = 30;
+    // Strangers must not fill the places of the players.
+    private const int StrangersEach = 4;
     private const float SayMeters = 30f;
 
     /// <summary>One connection, and once they are in the world the player behind it.</summary>
@@ -111,8 +113,11 @@ internal sealed partial class GameServer : Node
             SweepTrades();
             SweepCalls();
             Sweep(now);
+            if (now >= _nextName) UpdateName();
         }
         if (_stopAt is not { } end || now < end && _guests.Count > 0) return;
+        // The router is told to close the port, but a slow one does not hold up the end.
+        if (!_door.IsCompleted && now < _stopAt + 6) return;
         _stopAt = null;
         SetProcess(false);
         CloseZones();
@@ -134,7 +139,9 @@ internal sealed partial class GameServer : Node
             {
                 case ENetConnection.EventType.Connect:
                     peer.SetTimeout(32, 10_000, 45_000);
-                    _guests[id] = new Guest(peer, peer.GetRemoteAddress(), Now);
+                    string from = peer.GetRemoteAddress();
+                    if (_guests.Values.Count(g => g.Account == null && g.Address == from) >= StrangersEach) { peer.PeerDisconnectNow(); break; }
+                    _guests[id] = new Guest(peer, from, Now);
                     break;
                 case ENetConnection.EventType.Disconnect:
                     if (_guests.Remove(id, out var left)) Depart(left);
@@ -458,6 +465,7 @@ internal sealed partial class GameServer : Node
     {
         if (_stopAt != null) return;
         _stopAt = Now + 8;
+        if (_store.Settings.Internet) CloseDoor();
         Log(_guests.Count > 0 ? "Stopping. Players save first." : "Stopping.");
         foreach (var guest in _guests.Values.ToList()) Close(guest, "The server is stopping.");
     }
@@ -475,7 +483,7 @@ internal sealed partial class GameServer : Node
         switch (parts[0].ToLowerInvariant())
         {
             case "help":
-                GD.Print("who                      Who is playing\ncode                     Show the server code\nnewcode                  Make a new server code. Accounts keep working\naccounts                 List the accounts\npassword <name> <new>    Give an account a new password\nkick <name>              Send a player away\nsay <text>               Tell everyone something\nzones                    Show the zones that are awake\nstop                     Save and stop the server");
+                GD.Print("who                      Who is playing\ncode                     Show the server code\nnewcode                  Make a new server code. Accounts keep working\naccounts                 List the accounts\npassword <name> <new>    Give an account a new password\nkick <name>              Send a player away\nsay <text>               Tell everyone something\nzones                    Show the zones that are awake\ninternet on|off          Let players in from outside your home, or not\nduckdns <name> <token>   Keep a free name of duckdns.org on this home's address\nstop                     Save and stop the server");
                 break;
             case "who":
                 GD.Print($"{Playing} playing.");
@@ -498,11 +506,65 @@ internal sealed partial class GameServer : Node
                 if (gone.Count == 0) GD.Print("Nobody of that name is here.");
                 foreach (var g in gone) Close(g, "The host has sent you away.");
                 break;
+            case "internet": SetInternet(arg); break;
+            case "duckdns":
+                string[] duck = arg.Split(' ', 2, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+                if (duck.Length < 2) { GD.Print("Use: duckdns <name> <token>"); break; }
+                (_store.Settings.DuckName, _store.Settings.DuckToken) = (duck[0].ToLowerInvariant().Replace(".duckdns.org", ""), duck[1]);
+                _store.SaveSettings();
+                UpdateName(true);
+                break;
             case "zones": ListZones(); break;
             case "say": if (arg != "") Tell(_guests.Values.Where(g => g.Playing), "The host says, “" + arg + "”"); break;
             case "stop": case "exit": case "quit": Stop(); break;
             default: GD.Print("Unknown command. Type help."); break;
         }
+    }
+
+    private Task _door = Task.CompletedTask;
+
+    private void SetInternet(string arg)
+    {
+        if (arg is not ("on" or "off")) { GD.Print($"The internet is {(_store.Settings.Internet ? "on" : "off")}. Use: internet on, or internet off"); return; }
+        _store.Settings.Internet = arg == "on";
+        _store.SaveSettings();
+        if (_store.Settings.Internet) OpenDoor();
+        else { CloseDoor(); GD.Print("Only players in your home can come in now, unless the port was opened on the router by hand."); }
+    }
+
+    private const double NameSeconds = 600;
+    private double _nextName;
+    private bool _nameTrouble;
+
+    /// <summary>The address of a home changes now and then, so the name is told where it is every ten minutes.</summary>
+    private void UpdateName(bool show = false)
+    {
+        _nextName = Now + NameSeconds;
+        if (_store.Settings is not { DuckName: { Length: > 0 } name, DuckToken: { Length: > 0 } token }) return;
+        Task.Run(async () =>
+        {
+            string? problem = await FrontDoor.Name(name, token);
+            _due.Enqueue(() =>
+            {
+                if (problem != null ? show || !_nameTrouble : show || _nameTrouble)
+                    GD.Print(problem ?? $"Players find this server at {name}.duckdns.org{(_store.Settings.Port == Wire.DefaultPort ? "" : ":" + _store.Settings.Port)}");
+                _nameTrouble = problem != null;
+            });
+        });
+    }
+
+    /// <summary>One order to the router after the other, whatever the host types meanwhile.</summary>
+    private void OpenDoor()
+    {
+        int port = _store.Settings.Port;
+        GD.Print("Asking the router to let players in…");
+        _door = _door.ContinueWith(_ => { string says = FrontDoor.Open(port); _due.Enqueue(() => GD.Print(says)); });
+    }
+
+    private void CloseDoor()
+    {
+        int port = _store.Settings.Port;
+        _door = _door.ContinueWith(_ => FrontDoor.Close(port));
     }
 
     internal void ShowCode() => GD.Print($"Server code: {Wire.ShowCode(Code)}\nA new player needs it once. Share it only with people you want here.");
@@ -530,6 +592,8 @@ internal sealed partial class GameServer : Node
             GD.Print($"\n{server._store.Settings.Name} is open on UDP port {server._store.Settings.Port}. Protocol {Wire.Protocol}.\nFiles: {folder}");
             server.ShowCode();
             server.CountZones();
+            if (server._store.Settings.Internet) server.OpenDoor();
+            server.UpdateName(true);
             GD.Print("Type help for commands, stop to end.\n");
             new System.Threading.Thread(() =>
             {

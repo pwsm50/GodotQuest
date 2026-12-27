@@ -65,7 +65,7 @@ These matter now, for everything added before the work is done.
 
 ## Reaching the server from outside
 
-Paul chose a **private network** such as Tailscale (2026-12-27). Each computer installs a small app and signs in. The router stays as it is, and the server is invisible to the internet. Steps are in [the guide](reference/online.md).
+Players install one file and nothing else (Paul, 2026-12-27, instead of the private network chosen first). So the server is reached through a port of the router: UDP 27960, opened with `internet on` or by hand, with a DuckDNS name when the address changes. `Scripts/Net/FrontDoor.cs` does both. Steps are in [the guide](hosting.md).
 
 ## How creatures are shared (step 2)
 

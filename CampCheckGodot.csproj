@@ -28,6 +28,11 @@
     <EmbeddedResource Include="Scripts\Game\Content\ZoneLines.json" LogicalName="ZoneLines.json" />
     <EmbeddedResource Include="Scripts\Game\Content\WaterGaps.json" LogicalName="WaterGaps.json" />
     <EmbeddedResource Include="Scripts\Game\Content\ZoneSkies.json" LogicalName="ZoneSkies.json" />
+    <EmbeddedResource Include="Textures\moon.png" LogicalName="moon.png" />
+    <EmbeddedResource Include="Scripts\Game\Content\Recipes.json" LogicalName="Recipes.json" />
+    <EmbeddedResource Include="Scripts\Game\Content\SkillCaps.json" LogicalName="SkillCaps.json" />
+    <EmbeddedResource Include="Scripts\Game\Content\Forage.json" LogicalName="Forage.json" />
+    <EmbeddedResource Include="Scripts\Game\Content\AssetList.gz" LogicalName="AssetList.gz" Condition="Exists('Scripts\Game\Content\AssetList.gz')" />
     <EmbeddedResource Include="Scripts\Game\Content\Merchants.json" LogicalName="Merchants.json" />
     <EmbeddedResource Include="Scripts\Game\Quests\Data\*.json" LogicalName="Quests.%(Filename)%(Extension)" />
     <!-- Runs the quest scripts, which are Lua. -->

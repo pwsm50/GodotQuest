@@ -7,7 +7,7 @@ namespace CampCheck.Game.Tradeskills;
 internal static class Gathering
 {
     internal const string FishingId="gather_fishing", ForageId="gather_forage";
-    private static readonly Lazy<Forage> Tables=new(()=>Forage.Load(Workshop.FilePath("Forage.json")));
+    private static readonly Lazy<Forage> Tables=new(()=>Forage.Parse(Workshop.Table("Forage.json")));
     // TAKP items.itemtype 36 and 37. Check the type IDs rather than matching display names.
     private static readonly HashSet<int> Poles=[1755,9666,9969,13100,16863,22857,24727,25154,29193];
     private static readonly HashSet<int> Bait=[6882,12562,12563,13101,13102,13106,16864,22703,22704,22705,

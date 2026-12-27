@@ -1,6 +1,6 @@
 param(
     [Parameter(Position = 0)]
-    [ValidateSet("benchmark", "game", "visual", "selftest", "bake", "all", "asset-audit", "server", "server-files")]
+    [ValidateSet("benchmark", "game", "visual", "selftest", "bake", "all", "asset-audit", "server", "server-files", "package")]
     [string]$Mode = "benchmark",
     [string]$Zone = "gfaydark",
     [string]$Mob = "hum",
@@ -99,6 +99,11 @@ if (-not $godotExe) {
 }
 Write-Host "Godot: $godotExe"
 
+if ($Mode -eq "package") {
+    & (Join-Path $root "tools\package.ps1") -Godot $godotExe
+    exit 0
+}
+
 $convProj = Join-Path $root "tools\CampCheck.Converter\CampCheck.Converter.csproj"
 $gameProj = Join-Path $root "CampCheckGodot.csproj"
 if (-not (Test-Path -LiteralPath $convProj -PathType Leaf)) {
@@ -136,6 +141,16 @@ if ($Mode -eq "server-files") {
     exit 0
 }
 
+# The folder that was picked in the game under "Game Files".
+$chosen = $null
+$choiceFile = Join-Path $env:APPDATA "Godot\app_userdata\Camp Check\assets.json"
+if ([string]::IsNullOrWhiteSpace($Assets) -and [string]::IsNullOrWhiteSpace($env:CAMPCHECK_EQ_ASSETS) -and (Test-Path -LiteralPath $choiceFile -PathType Leaf)) {
+    try { $chosen = Get-Content -LiteralPath $choiceFile -Raw -Encoding UTF8 | ConvertFrom-Json } catch { Write-Host "WARNING: $choiceFile cannot be read." -ForegroundColor Yellow }
+}
+if ($chosen -and $chosen.Assets) {
+    $Assets = $chosen.Assets
+    if ([string]::IsNullOrWhiteSpace($Cache) -and $chosen.Cache) { $Cache = $chosen.Cache }
+}
 if ([string]::IsNullOrWhiteSpace($Assets)) {
     if (-not [string]::IsNullOrWhiteSpace($env:CAMPCHECK_EQ_ASSETS)) { $Assets = $env:CAMPCHECK_EQ_ASSETS }
     else { $Assets = Join-Path $env:APPDATA "CampCheck\eq-assets" }
@@ -146,6 +161,17 @@ if ([string]::IsNullOrWhiteSpace($Cache)) {
 }
 $Assets = [System.IO.Path]::GetFullPath($Assets)
 $Cache = [System.IO.Path]::GetFullPath($Cache)
+
+# Nothing is ready on this computer yet. The game asks for the folder and gets it ready itself.
+if ($Mode -eq "game" -and (-not (Test-Path -LiteralPath (Join-Path $Assets "manifest.json") -PathType Leaf) -or (Test-Path -LiteralPath (Join-Path $Assets "setup-unfinished.txt") -PathType Leaf))) {
+    Write-Step "Building the tool that reads EverQuest's files"
+    & dotnet build (Join-Path $root "tools\EqExtractor") -c Release --nologo -v:minimal
+    if ($LASTEXITCODE -ne 0) { Fail "Extractor build failed." }
+    Write-Step "Starting the game. It asks where its files are."
+    & $godotExe --path $root "res://Scenes/Main.tscn" -- --zone $Zone --mobs "$Mobs"
+    if ($LASTEXITCODE -ne 0) { Fail "Game exited with code $LASTEXITCODE" }
+    exit 0
+}
 
 $zoneJson = Join-Path (Join-Path $Cache $Zone) "zone.json"
 $needBake = $Rebake -or (-not (Test-Path -LiteralPath $zoneJson -PathType Leaf))

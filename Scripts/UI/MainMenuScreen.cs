@@ -16,6 +16,8 @@ public partial class MainMenuScreen : CanvasLayer
     public event Action? QuitRequested;
     /// <summary>To the list of servers.</summary>
     internal event Action? OnlineRequested;
+    /// <summary>The player wants another folder for the game's files.</summary>
+    internal event Action? FilesRequested;
     /// <summary>Raised when another character is chosen, before entering the world.</summary>
     internal event Action<CharacterSave>? CharacterSelected;
     /// <summary>Raised when the character being made looks different or starts elsewhere.</summary>
@@ -55,7 +57,7 @@ public partial class MainMenuScreen : CanvasLayer
         if (_saves.Count == 0) _titlePage = Welcome();
         else
         {
-            _root.AddChild(_titlePage = Select = new CharacterSelectPage(_saves, ShowCreation, () => QuitRequested?.Invoke(), () => OnlineRequested?.Invoke(), server));
+            _root.AddChild(_titlePage = Select = new CharacterSelectPage(_saves, ShowCreation, () => QuitRequested?.Invoke(), () => OnlineRequested?.Invoke(), () => FilesRequested?.Invoke(), server));
             Select.Selected += index => CharacterSelected?.Invoke(_saves[index]);
             Select.EnterPressed += () =>
             {
@@ -85,7 +87,8 @@ public partial class MainMenuScreen : CanvasLayer
         Rule(page, 155, 300, 590);
         if (_server != null) Txt(page, _server, 0, 306, 900, 44, 25, "d9b468", align: Center, bold: true);
         Btn(page, "Create Character", 230, 362, 440, 82, ShowCreation, true, 30);
-        Btn(page, "Change Server", 310, 462, 280, 60, () => OnlineRequested?.Invoke(), size: 24);
+        Btn(page, "Change Server", 230, 462, 210, 60, () => OnlineRequested?.Invoke(), size: 24);
+        Btn(page, "Game Files", 460, 462, 210, 60, () => FilesRequested?.Invoke(), size: 24).Name = "GameFiles";
         return page;
     }
 

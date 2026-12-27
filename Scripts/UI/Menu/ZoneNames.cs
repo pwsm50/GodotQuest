@@ -8,6 +8,12 @@ internal static class ZoneNames
 {
     private static Dictionary<string, string>? _names;
 
+    /// <summary>Every zone the game knows.</summary>
+    internal static IReadOnlyList<string> Codes => [.. ZoneExits.Zones];
+
+    /// <summary>For when the files have changed.</summary>
+    internal static void Forget() => _names = null;
+
     internal static string Of(string code)
     {
         string authored = ClassicZoneContentDatabase.ZoneDisplayName(code);

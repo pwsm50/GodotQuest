@@ -23,6 +23,7 @@ dotnet run --project tools/EqExtractor -c Release -- --eq C:\TAKPv22 --into quar
 - `--what held` writes only the held items, to the folder `held`, and leaves `manifest.json` alone. The game takes an item from there before any other place. `run.cmd` does this once by itself.
 - `--only kael,akheva` does only those.
 - `--part 1/4` does a quarter of the work, so that four can run side by side. Parts leave `manifest.json` alone: run `--what index` once afterward.
+- `--resume` skips archives that an interrupted run had finished. The game uses it for its [first launch](packaging.md#the-first-launch).
 - `--assets` writes to another folder, for a try.
 
 The first run with a new `--into` keeps the old list as `manifest.json.before-<name>.bak`. To take the zones out again, put that file back and delete the folder.

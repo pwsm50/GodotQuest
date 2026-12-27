@@ -11,7 +11,7 @@ System.Text.Encoding.RegisterProvider(System.Text.CodePagesEncodingProvider.Inst
 string Option(string name, string fallback = null) { int i = Array.IndexOf(args, "--" + name); return i >= 0 && i + 1 < args.Length ? args[i + 1] : fallback; }
 if (Option("eq") is not { } eq || !File.Exists(Path.Combine(eq, "global_chr.s3d")))
 {
-    Console.WriteLine("Usage: EqExtractor --eq <EverQuest folder> [--into <name>] [--what zones|mobs|items|held|all|index] [--only a,b] [--part 1/4] [--assets <folder>]");
+    Console.WriteLine("Usage: EqExtractor --eq <EverQuest folder> [--into <name>] [--what zones|mobs|items|held|all|index] [--only a,b] [--part 1/4] [--resume] [--assets <folder>]");
     return 1;
 }
 eq = Path.GetFullPath(eq).TrimEnd('\\', '/') + Path.DirectorySeparatorChar; // Lantern concatenates folder + name
@@ -55,10 +55,21 @@ if (what != "index")
     Directory.SetCurrentDirectory(work);
 
     bool Mine(string name, int index) => only != null ? only.Contains(name) && index % part[1] == part[0] - 1 : index % part[1] == part[0] - 1;
+    // The first setup of a player's game shows how far this is, and may be closed halfway. With --resume it goes on where it stopped.
+    bool resume = args.Contains("--resume");
+    var jobs = new List<(string label, Action action)>();
+    void Job(string label, Action action) => jobs.Add((label, action));
     void Try(string label, Action action)
     {
+        var done = Path.Combine(world, "_done", label);
+        if (resume && File.Exists(done)) { Console.WriteLine($"done {label}  before"); return; }
         var clock = Stopwatch.StartNew();
-        try { action(); Console.WriteLine($"{label}  {clock.Elapsed.TotalSeconds:0.0}s"); }
+        try
+        {
+            action();
+            if (resume) { Directory.CreateDirectory(Path.GetDirectoryName(done)); File.WriteAllText(done, ""); }
+            Console.WriteLine($"done {label}  {clock.Elapsed.TotalSeconds:0.0}s");
+        }
         catch (Exception e) { failed.Add($"{label}: {e.Message}"); Console.WriteLine($"{label} FAILED: {e}"); }
     }
 
@@ -66,7 +77,7 @@ if (what != "index")
         foreach (var ((_, zone, _), i) in Names.Zones.Where(z => !takenZones.Contains(z.shortName) && File.Exists(Path.Combine(eq, z.shortName + ".s3d"))).Select((z, i) => (z, i)))
         {
             if (!Mine(zone, i)) continue;
-            Try("zone " + zone, () =>
+            Job("zone " + zone, () =>
             {
                 var archive = Path.Combine(eq, zone + ".s3d");
                 var folder = Path.Combine(world, zone, "Zone");
@@ -86,14 +97,21 @@ if (what != "index")
     var luclin = new Regex(@"^global[a-z]+_chr\d?$", RegexOptions.IgnoreCase);
     if (what is "mobs" or "all")
     {
-        LanternExtractor.EQ.Wld.Exporters.ActorGltfExporter.SkipModels = takenMobs;
         // Archives that share an output folder (kael_chr and kael_chr2) go together.
         foreach (var (group, i) in Directory.GetFiles(eq, "*_chr*.s3d").Where(f => !luclin.IsMatch(Path.GetFileNameWithoutExtension(f))).OrderBy(f => f, StringComparer.OrdinalIgnoreCase)
             .GroupBy(f => ShortnameHelper.GetCorrectZoneShortname(Path.GetFileName(f).ToLowerInvariant().Split('_')[0])).Select((g, i) => (g, i)))
         {
             if (!Mine(group.Key, i)) continue;
-            foreach (var path in group) Try("mobs " + Path.GetFileNameWithoutExtension(path), () => ArchiveExtractor.Extract(path, root, log, s));
-            KeepOwnTextures(Path.Combine(world, group.Key, "Characters"));
+            Job("mobs " + group.Key, () =>
+            {
+                LanternExtractor.EQ.Wld.Exporters.ActorGltfExporter.SkipModels = takenMobs;
+                var wrong = new List<Exception>();
+                foreach (var path in group)
+                    try { ArchiveExtractor.Extract(path, root, log, s); }
+                    catch (Exception e) { wrong.Add(new Exception(Path.GetFileName(path) + ": " + e.Message, e)); }
+                KeepOwnTextures(Path.Combine(world, group.Key, "Characters"));
+                if (wrong.Count > 0) throw new AggregateException(wrong);
+            });
         }
     }
 
@@ -121,7 +139,7 @@ if (what != "index")
         {
             var name = Path.GetFileNameWithoutExtension(path).ToLowerInvariant();
             if (!Mine(name, i)) continue;
-            Try("items " + name, () =>
+            Job("items " + name, () =>
             {
                 // Saving a texture fails now and then while something else, such as a virus scanner, has the file open.
                 try { ArchiveExtractor.Extract(path, root, log, s); }
@@ -129,6 +147,8 @@ if (what != "index")
             });
         }
 
+    Console.WriteLine($"plan {jobs.Count}");
+    foreach (var (label, action) in jobs) Try(label, action);
     Directory.SetCurrentDirectory(assets);
     Directory.Delete(work, true);
 }
@@ -185,11 +205,14 @@ if (Directory.Exists(Path.Combine(world, "gequip")))
             items.Add(new JsonObject { ["name"] = code, ["file"] = Rel(file), ["archive"] = "gequip", ["animations"] = List(Anims(file)), ["source"] = eq.TrimEnd('\\', '/') });
 
 int oldZones = Section("zones").Count, oldMobs = Section("mobs").Count, oldItems = (manifest["equipment"] as JsonArray)?.Count ?? 0;
+// The main installation. The icons, sounds and music come from it.
+if (into == "world" && manifest["source"] == null) manifest["source"] = eq.TrimEnd('\\', '/');
 manifest["zones"] = zones; manifest["mobs"] = mobs; manifest["equipment"] = items;
 var json = new JsonSerializerOptions { WriteIndented = true };
 if (File.Exists(manifestPath) && !File.Exists(manifestPath + $".before-{into}.bak")) File.Copy(manifestPath, manifestPath + $".before-{into}.bak");
 // The game may be reading the manifest right now, so it is replaced in one step.
 File.WriteAllText(manifestPath + ".new", manifest.ToJsonString(json));
 File.Move(manifestPath + ".new", manifestPath, true);
+if (Directory.Exists(Path.Combine(world, "_done"))) Directory.Delete(Path.Combine(world, "_done"), true);
 Console.WriteLine($"manifest: zones {oldZones} -> {zones.Count}, creatures {oldMobs} -> {mobs.Count}, held items {oldItems} -> {items.Count}");
 return failed.Count > 0 ? 2 : 0;

@@ -145,7 +145,7 @@ public partial class GameplaySession : IFarFights
     private void ShareCreatures(bool shared)
     {
         _zoneKnown = true;
-        if (!shared) Say(ChatKind.System, "The server cannot share this zone, so its creatures and quests are yours alone. The host can fix that with server-files.cmd.");
+        if (!shared) Say(ChatKind.System, "The server cannot share this zone, so its creatures and quests are yours alone. The host can fix that by preparing the zones for the server again.");
         if (Content.IsShared == shared) return;
         if (shared) EndQuests();
         else

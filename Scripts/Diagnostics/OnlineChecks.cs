@@ -169,7 +169,8 @@ internal static class OnlineChecks
                 (guest.World, guest.Level, refusal) = (friend.World, 1, "");
                 change(guest);
                 friend.Writer(guest)();
-                await Wait(.4);
+                // A busy computer answers late, which is no sign of having let it in.
+                for (int i = 0; i < 100 && refusal == "" && !ServerSaves().Contains("Second"); i++) await Wait(.1);
                 return refusal;
             }
             Check((await Offer(g => g.World = "")).Contains("another server"), "a character of single player is refused");

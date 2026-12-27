@@ -33,8 +33,16 @@ public static class WindowSetup
                     // Borderless 3440x1440 avoids title-bar/client-area mismatch on a 3440x1440 monitor.
                     DisplayServer.WindowSetFlag(DisplayServer.WindowFlags.Borderless, true);
                 }
-                DisplayServer.WindowSetSize(new Vector2I(TargetWidth, TargetHeight));
                 Vector2I screenSize = DisplayServer.ScreenGetSize();
+                if (!benchmark && (screenSize.X < TargetWidth || screenSize.Y < TargetHeight))
+                {
+                    // A smaller screen, such as a laptop's, would show only a part of that window.
+                    DisplayServer.WindowSetSize(screenSize * 3 / 4);
+                    DisplayServer.WindowSetMode(DisplayServer.WindowMode.Maximized);
+                    DisplayServer.WindowSetVsyncMode(opts.Vsync ? DisplayServer.VSyncMode.Enabled : DisplayServer.VSyncMode.Disabled);
+                    return;
+                }
+                DisplayServer.WindowSetSize(new Vector2I(TargetWidth, TargetHeight));
                 Vector2I screenPos = DisplayServer.ScreenGetPosition();
                 DisplayServer.WindowSetPosition(screenPos + new Vector2I(
                     Math.Max(0, (screenSize.X - TargetWidth) / 2),

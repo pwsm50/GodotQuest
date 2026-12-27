@@ -1,5 +1,14 @@
 # EverQuest changelog
 
+## Unreleased — One setup file, and one folder for the game's files
+
+- The first launch asks which folder everything is read from: zones, creatures, animations, textures, icons, sounds and music. It takes an EverQuest installation, several side by side, or files that are ready, and says what it found and what is missing. Computers that already play are not asked.
+- **Game Files** on the first screen changes the folder later, and can check every file against a list.
+- `package.cmd` makes one setup file with the game and the server, which needs no other program. It can carry a server's address and code.
+- The server can open its port on the router (`internet on`) and keep a DuckDNS name up to date (`duckdns`).
+- Spell effects are read from the EverQuest installation like everything else.
+- See [host a server and play together](docs/hosting.md) and [packaging](docs/reference/packaging.md).
+
 ## Unreleased — Teleport through a wormhole
 
 - Teleports no longer show a loading screen. A wormhole opens in front of you while you cast, and the zone you are going to comes into focus in it as it loads. Then it draws you in and opens out around you.

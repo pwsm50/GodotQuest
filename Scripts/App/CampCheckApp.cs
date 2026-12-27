@@ -118,6 +118,7 @@ public abstract partial class CampCheckApp : Node3D
             return;
         }
 
+        AssetFolder.Apply();
         if (opts.Server)
         {
             Net.GameServer.Start(this, opts, Leave);
@@ -127,6 +128,18 @@ public abstract partial class CampCheckApp : Node3D
         if (opts.ServerFiles != null)
         {
             Leave(Net.ServerFiles.Gather(opts));
+            return;
+        }
+
+        if (opts.AssetList != null || opts.AssetCheck != null)
+        {
+            Leave(CompareAlone(opts));
+            return;
+        }
+
+        if (opts.Prepare != null)
+        {
+            Leave(await PrepareAloneAsync(opts));
             return;
         }
 
@@ -152,6 +165,11 @@ public abstract partial class CampCheckApp : Node3D
                 await ToSignal(GetTree().CreateTimer(.4),SceneTreeTimer.SignalName.Timeout);
                 try { ChatChecks.Run(chatGame,_session.Player!.ModelRoot,_session); Leave(0); }
                 catch (Exception e) { GD.Print("CHAT failed "+e); Leave(1); }
+                return;
+            }
+            if (OS.GetEnvironment("CAMP_CHECK_FOLDER_ONLY") == "1")
+            {
+                Leave(await FolderChecks.RunAsync(this, EqAssetsIndex.ResolveAssetsRoot(opts.Assets)) ? 0 : 1);
                 return;
             }
             string raid = OS.GetEnvironment("CAMP_CHECK_RAID_ONLY");
@@ -958,6 +976,7 @@ public abstract partial class CampCheckApp : Node3D
         }
         if (!opts.VisualTest)
         {
+            if (!await PrepareEverQuestAsync(opts)) return;
             await SelectCharacterAsync(opts);
             return;
         }
@@ -1665,7 +1684,8 @@ public abstract partial class CampCheckApp : Node3D
         catch (Exception ex)
         {
             GD.PrintErr("EverQuest failed to start: " + ex);
-            string details = "Run the converter first, then start again. See README.md for the exact commands.\n\n" + ex.Message;
+            string details = (EqTools.Packaged ? "Close the game and start it again. If that does not help, send this message to whoever gave you the game."
+                : "Run the converter first, then start again. See README.md for the exact commands.") + "\n\n" + ex.Message;
             _loading?.ShowError("The zone could not be loaded.", details);
             Console.Error.WriteLine("CAMP_CHECK_START_FAILED: " + ex.Message);
             if (DisplayServer.GetName().Equals("headless", StringComparison.OrdinalIgnoreCase))
@@ -1719,14 +1739,7 @@ public abstract partial class CampCheckApp : Node3D
     {
         try
         {
-            var start = new System.Diagnostics.ProcessStartInfo("dotnet")
-            {
-                WorkingDirectory = ProjectSettings.GlobalizePath("res://"),
-                UseShellExecute = false, CreateNoWindow = true,
-                RedirectStandardOutput = true, RedirectStandardError = true,
-                ArgumentList = { "tools/CampCheck.Converter/bin/Release/net10.0/CampCheck.Converter.dll",
-                    "--zone", zone.Code, "--mob", "hum", "--assets", assetsRoot, "--cache", cacheRoot }
-            };
+            var start = EqTools.Converter("--zone", zone.Code, "--mob", "hum", "--assets", assetsRoot, "--cache", cacheRoot);
             using var job = System.Diagnostics.Process.Start(start)!;
             var output = job.StandardOutput.ReadToEndAsync();
             var error = job.StandardError.ReadToEndAsync();

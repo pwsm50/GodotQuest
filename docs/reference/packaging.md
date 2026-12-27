@@ -1,0 +1,40 @@
+# The setup file and the first launch
+
+`package.cmd` makes `dist/EverQuest-Setup-<date>.exe`: the game, the server and the tools that read EverQuest's files. It needs no .NET, Godot or Git on the other computer, installs for one Windows user, and has none of EverQuest's files. [Host a server](../hosting.md) has the steps for hosts and players.
+
+## Making it
+
+- `tools/package.ps1` downloads Godot's export templates and NSIS once, with fixed checksums, exports the game with `export_presets.cfg`, publishes the two tools, and runs `tools/setup/setup.nsi`.
+- It stops when it finds an EverQuest file type in the result.
+- `-Address`, `-Code` and `-ServerName` go into `server.txt` beside the game. They are remembered in `%APPDATA%\CampCheck\server.txt`, never in the repository.
+- Files the game reads at run time must be embedded in `CampCheckGodot.csproj` or be Godot resources. The project folder does not exist in the packaged game.
+- `EqTools` starts the extractor and the converter: from `tools` beside the packaged game, otherwise from their build folders.
+- Licences are in `licenses`. The quest scripts are GPLv3, so their text goes along as `quest-scripts.zip`.
+
+## The first launch
+
+`SetupPage` asks for one folder before the character and server pages, when there are no prepared files or the chosen folder is gone. `AssetFolder.Look` decides what it is:
+
+| In the folder, or directly below it | What happens |
+| --- | --- |
+| `manifest.json` (or `eq-assets/manifest.json`) | Used as it is |
+| `global_chr.s3d`, in up to two folders | `EqSetup` prepares it: extractor, icons, loading art, class art, spell effects. The result goes to `%APPDATA%\CampCheck\eq-assets`, or to `eq-assets-<id>` when that already holds something else |
+
+- An interrupted preparation goes on where it stopped, when the same folder is picked.
+- The choice is in `assets.json` in the save folder. `run.ps1` reads it too. `--assets` and `CAMPCHECK_EQ_ASSETS` go before it.
+- Files from another folder get a zone cache of their own, `godot-cache-<id>`.
+- Sounds, music and doors come from the installations themselves (`EqObjectModels.SoundFolders` and `Installations`): first those in the chosen folder, then those in the manifest.
+- **Game Files** in the menu shows the same window. Another folder restarts the game.
+- `--prepare "<dir>;<dir>"` does it without a window, and `--prepare-only gfaydark,global` only a few archives.
+
+## The list of files
+
+`Scripts/Game/Content/AssetList.gz` has the name, size and checksum of every file on a computer where all of it works, and nothing of the files themselves. **Check Every File** compares the chosen folder with it and writes `file-check.txt`.
+
+- `--asset-list <file>` writes a new list. Do that after the prepared files change on purpose.
+- `--asset-check <dir>` compares without a window.
+- A different patch of EverQuest shows as different files, which is not an error by itself. Files prepared on another computer can differ in their bytes, so only their zones are compared.
+
+## Checks
+
+`CAMP_CHECK_FOLDER_ONLY=1` with `--self-test`.

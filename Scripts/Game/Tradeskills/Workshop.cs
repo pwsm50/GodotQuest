@@ -11,16 +11,12 @@ internal sealed record CraftReport(bool Rolled, string Message);
 internal sealed class Workshop
 {
     private sealed record Data(Recipe[] Recipes, Station[] Objects, Dictionary<int,int> Bags);
-    internal static string FilePath(string name)
+    /// <summary>A table built into the game. The game that players install has no project folder to read it from.</summary>
+    internal static string Table(string name)
     {
-        string relative = Path.Combine("Scripts","Game","Content",name);
-        if (File.Exists(relative)) return relative;
-        for (var dir = new DirectoryInfo(AppContext.BaseDirectory); dir != null; dir = dir.Parent)
-        {
-            string path = Path.Combine(dir.FullName,relative);
-            if (File.Exists(path)) return path;
-        }
-        throw new FileNotFoundException(relative);
+        using var stream = typeof(Workshop).Assembly.GetManifestResourceStream(name) ?? throw new FileNotFoundException(name);
+        using var reader = new StreamReader(stream);
+        return reader.ReadToEnd();
     }
 
     internal static readonly Lazy<Workshop> Shared = new(() => new Workshop());
@@ -31,7 +27,7 @@ internal sealed class Workshop
 
     private Workshop()
     {
-        var data = JsonSerializer.Deserialize<Data>(File.ReadAllText(FilePath("Recipes.json")))!;
+        var data = JsonSerializer.Deserialize<Data>(Table("Recipes.json"))!;
         Book = new(data.Recipes,data.Objects);
         _bags = data.Bags;
         _byTool = data.Recipes.Where(r=>r.Enabled && r.From<=Era && (r.To<0 || Era<=r.To)
@@ -57,7 +53,7 @@ internal sealed class Workshop
     };
 
     private static readonly Lazy<Dictionary<string,Dictionary<string,int[]>>> Caps = new(() =>
-        JsonSerializer.Deserialize<Dictionary<string,Dictionary<string,int[]>>>(File.ReadAllText(FilePath("SkillCaps.json")))!);
+        JsonSerializer.Deserialize<Dictionary<string,Dictionary<string,int[]>>>(Table("SkillCaps.json"))!);
     internal static int Cap(CharacterState actor,string skill) =>
         Caps.Value[actor.Class.ToString().ToUpperInvariant()].GetValueOrDefault(skill)?[Math.Clamp(actor.Level,1,50)] ?? 0;
 

@@ -56,15 +56,7 @@ internal sealed partial class ZonePlayer : AudioStreamPlayer
         _owner = owner;
         _wanted = default;
         if (zone.Length == 0 || !zone.All(c => char.IsAsciiLetterOrDigit(c) || c == '_')) return;
-        string? source = null;
-        try
-        {
-            using var data = JsonDocument.Parse(File.ReadAllBytes(Path.Combine(assets,"manifest.json")));
-            if (data.RootElement.TryGetProperty("source",out var value)) source = value.GetString();
-        }
-        catch (Exception e) when (e is IOException or JsonException or UnauthorizedAccessException or InvalidOperationException) { }
-        foreach (var folder in new[] { @"C:\TAKPv22", source, Path.Combine(assets,"music"),
-            @"C:\Users\Public\Daybreak Game Company\Installed Games\EverQuest Legends" })
+        foreach (var folder in EqObjectModels.SoundFolders(assets))
         {
             if (!Directory.Exists(folder)) continue;
             var stem = Path.Combine(folder,zone);

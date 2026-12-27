@@ -125,7 +125,7 @@ internal partial class IconPickerUI : CanvasLayer
         Show();
         SetState(_entries.Any(e=>In(e,_state)) ? _state : 3);
         GoTo(Page);
-        if(Sheet(_set,1).Texture==null) _status.Text="The EverQuest icons are not on this computer yet. Start the game with play.cmd to copy them.";
+        if(Sheet(_set,1).Texture==null) _status.Text=EqTools.Packaged ? "The EverQuest icons were not found in your installation." : "The EverQuest icons are not on this computer yet. Start the game with play.cmd to copy them.";
     }
 
     internal void Close()

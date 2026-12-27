@@ -14,6 +14,11 @@ internal sealed class ServerSettings
     public string World { get; set; } = "";
     public int Port { get; set; } = Wire.DefaultPort;
     public int MaxPlayers { get; set; } = 12;
+    /// <summary>Whether the server asks the router to let players in from the internet. The host's command "internet on".</summary>
+    public bool Internet { get; set; }
+    /// <summary>A name of duckdns.org that follows the address of this home, and the password for it.</summary>
+    public string DuckName { get; set; } = "";
+    public string DuckToken { get; set; } = "";
     /// <summary>The first part of the server code. Whoever has it can make an account.</summary>
     public string Secret { get; set; } = "";
 }
@@ -53,6 +58,8 @@ internal sealed class ServerStore
         foreach (var account in Load<List<Account>>("accounts") ?? []) _accounts[account.Name] = account;
         foreach (var save in CharacterSave.Read(CharacterFolder).Where(s => s.World == Settings.World)) _characters[save.Id] = save;
     }
+
+    internal void SaveSettings() => Put("server", Settings);
 
     internal void NewSecret()
     {

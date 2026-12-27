@@ -52,6 +52,28 @@ internal sealed class KnownServer
     }
 }
 
+/// <summary>
+/// The server that the setup file came with: server.txt beside the game, written by whoever made the setup. Players then only
+/// choose an account name and a password. docs/reference/packaging.md.
+/// </summary>
+internal sealed record HandedServer(string Where, string Code, string Name)
+{
+    internal static HandedServer? Read()
+    {
+        string path = System.Environment.GetEnvironmentVariable("CAMP_CHECK_SERVER_FILE") ?? (EqTools.Packaged ? Path.Combine(Path.GetDirectoryName(OS.GetExecutablePath())!, "server.txt") : "");
+        try
+        {
+            if (!File.Exists(path)) return null;
+            var lines = File.ReadAllLines(path).Select(l => l.Split('=', 2, StringSplitOptions.TrimEntries)).Where(l => l.Length == 2 && !l[0].StartsWith('#'))
+                .GroupBy(l => l[0].ToLowerInvariant()).ToDictionary(g => g.Key, g => g.Last()[1]);
+            string where = lines.GetValueOrDefault("address", "");
+            if (KnownServer.Split(where) == null) return null;
+            return new(where, lines.GetValueOrDefault("code", ""), lines.GetValueOrDefault("name", "") is { Length: > 0 } name ? name : where);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { return null; }
+    }
+}
+
 /// <summary>What the player typed to log in.</summary>
 internal sealed record LoginForm(string Address, int Port, string Account, string Password, string Code, bool Create);
 
@@ -174,8 +196,8 @@ internal sealed partial class OnlineClient : Node
         Server.Name = r.ReadShort(200);
         string sent = r.ReadString();
         if (protocol != Wire.Protocol)
-            throw new OnlineException(protocol > Wire.Protocol ? "This game is older than the server. Close it and start it with play.cmd to update."
-                : "The server is older than this game. It has to be restarted with server.cmd to update.");
+            throw new OnlineException(protocol > Wire.Protocol ? "This game is older than the server. " + (EqTools.Packaged ? "Ask the host for the newest zip." : "Close it and start it with play.cmd to update.")
+                : "The server is older than this game. " + (EqTools.Packaged ? "The host has to update it with the newest zip." : "It has to be restarted with server.cmd to update."));
         _trouble = "The connection to the server was lost.";
         return sent;
     }

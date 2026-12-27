@@ -33,6 +33,12 @@ public sealed class CmdLineOptions
     /// <summary>Gather the zones for a server in this folder and quit.</summary>
     public string? ServerFiles { get; set; }
 
+    /// <summary>Read these EverQuest folders (separated by ;) for the game and quit.</summary>
+    public string? Prepare { get; set; }
+    public string? PrepareOnly { get; set; }
+    public string? AssetList { get; set; }
+    public string? AssetCheck { get; set; }
+
     public const int DefaultMobCount = 500;
 
     public static CmdLineOptions Parse(string[] args)
@@ -82,6 +88,10 @@ public sealed class CmdLineOptions
                 case "server": o.Server = true; break;
                 case "server-data": o.ServerData = Require("server-data", TakeValue()); break;
                 case "server-files": o.ServerFiles = Require("server-files", TakeValue()); break;
+                case "prepare": o.Prepare = Require("prepare", TakeValue()); break;
+                case "asset-list": o.AssetList = Require("asset-list", TakeValue()); break;
+                case "asset-check": o.AssetCheck = Require("asset-check", TakeValue()); break;
+                case "prepare-only": o.PrepareOnly = Require("prepare-only", TakeValue()); break;
                 case "port": o.Port = Math.Clamp((int)ParseFloat("port", TakeValue()), 1, 65535); break;
                 case "report": o.ReportPath = TakeValue(); break;
                 default: throw new ArgumentException($"Unknown option '--{key}'. Use --help.");
@@ -122,6 +132,10 @@ K UI edit mode, X sit, Z crouch, Escape menu (Options sliders + Copy Diagnostics
   --server               Run as the server for online play. Use it with Godot's own --headless.
   --server-data <dir>    Where the server keeps accounts and characters (default: "server" in the save folder).
   --server-files <dir>   Gather the converted zones that a server on another computer needs, then quit.
+  --prepare <dir;dir>    Read these EverQuest installations into the asset folder without a window, then quit.
+  --prepare-only <a,b>   With --prepare: only these archives, for a try.
+  --asset-list <file>    Write the names, sizes and checksums of all EverQuest and prepared files of this computer, then quit.
+  --asset-check <dir>    Compare a folder with the list in the game, then quit.
   --port <1..65535>      UDP port of the server, in place of the one in server.json.
   -h, --help             Show this help.
 

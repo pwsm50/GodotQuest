@@ -9,7 +9,9 @@ public record FindResult(FindOutcome Outcome, int? Item = null);
 public record Forage(Dictionary<string,FindRow[]> Plants, Dictionary<string,FindRow[]> Fish)
 {
     public static Forage Load(string path="Scripts/Game/Content/Forage.json") =>
-        JsonSerializer.Deserialize<Forage>(File.ReadAllText(path)) ?? throw new InvalidDataException(path);
+        Parse(File.ReadAllText(path));
+
+    public static Forage Parse(string text) => JsonSerializer.Deserialize<Forage>(text) ?? throw new InvalidDataException("Forage.json");
 
     public IEnumerable<FindRow> Eligible(string zone,int skill,bool fishing,int expansion=0,IReadOnlySet<string>? flags=null)
         => (fishing ? Fish : Plants).GetValueOrDefault(zone.ToLowerInvariant(),[])

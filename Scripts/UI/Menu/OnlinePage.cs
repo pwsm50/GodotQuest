@@ -39,7 +39,10 @@ internal sealed partial class OnlinePage : Control
             y += 64;
         }
         Entry("This computer", "Your private world", current == null, () => PrivateChosen?.Invoke());
-        foreach (var server in known.Take(Shown))
+        var handed = HandedServer.Read();
+        if (handed != null && known.Any(s => s.Where.Equals(handed.Where, StringComparison.OrdinalIgnoreCase))) handed = null;
+        if (handed != null) Entry(handed.Name, "New", false, () => Take(handed));
+        foreach (var server in known.Take(handed != null ? Shown - 1 : Shown))
             Entry(server.Name, $"{server.Where}   ·   {server.Account}", current != null && server.Where == current.Where, () => Fill(server));
         y += 14;
         LineEdit Field(string name, string hint, bool secret = false)
@@ -65,13 +68,25 @@ internal sealed partial class OnlinePage : Control
             box.Position = (Size - box.Size * box.Scale) / 2;
         }
         Resized += Arrange;
-        if (known.Count > 0) Fill(known[0]);
+        if (handed != null)
+        {
+            Take(handed);
+            if (notice == "") Report("Welcome! Choose an account name and a password, then press Create Account.");
+        }
+        else if (known.Count > 0) Fill(known[0]);
+    }
+
+    /// <summary>The server that came with the game.</summary>
+    private void Take(HandedServer server)
+    {
+        (_address.Text, _account.Text, _password.Text, _code.Text) = (server.Where, "", "", server.Code);
+        if (IsInsideTree()) _account.GrabFocus();
     }
 
     public override void _Ready()
     {
         SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
-        (_address.Text == "" ? _address : _password).GrabFocus();
+        (_address.Text == "" ? _address : _account.Text == "" ? _account : _password).GrabFocus();
     }
 
     private void Fill(KnownServer server)

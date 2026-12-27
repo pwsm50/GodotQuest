@@ -155,7 +155,10 @@ internal sealed class ArmorTextures
         return null;
     }
 
-    /// <summary>The armor of Velious lies in the folders of the Quarm client, one for each material: quarm/global17 to global23.</summary>
+    /// <summary>
+    /// The armor of Velious lies in the folders of the Quarm client, one for each material: quarm/global17 to global23. Where that
+    /// client is the only one, its folder is called world.
+    /// </summary>
     private static string? VeliousFile(string path, Match part, int look)
     {
         if (look is < 17 or > 23) return null;
@@ -163,8 +166,8 @@ internal sealed class ArmorTextures
         string? root = System.IO.Path.GetDirectoryName(path);
         for (int up = 0; up < 4 && root != null; up++) root = System.IO.Path.GetDirectoryName(root);
         if (root == null) return null;
-        string file = System.IO.Path.Combine(root, "quarm", "global" + look, "Characters", "Textures", $"{part.Groups[1].Value}{part.Groups[2].Value}{look}{part.Groups[4].Value}.png");
-        return System.IO.File.Exists(file) ? file : null;
+        string name = $"{part.Groups[1].Value}{part.Groups[2].Value}{look}{part.Groups[4].Value}.png";
+        return new[] { "quarm", "world" }.Select(from => System.IO.Path.Combine(root, from, "global" + look, "Characters", "Textures", name)).FirstOrDefault(System.IO.File.Exists);
     }
 
     private static string? RobeFile(string path, int look, string piece)

@@ -1,6 +1,5 @@
 using System.IO.Compression;
 using System.Text;
-using System.Text.Json;
 using Godot;
 
 namespace CampCheck.World;
@@ -50,18 +49,7 @@ internal sealed class ClassicSounds
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { GD.PushWarning(ex.Message); }
         }
-        Include(@"C:\TAKPv22");
-        try
-        {
-            using var manifest = JsonDocument.Parse(File.ReadAllBytes(Path.Combine(assetsRoot, "manifest.json")));
-            string? source = manifest.RootElement.GetProperty("source").GetString();
-            Include(source);
-        }
-        catch (Exception ex) when (ex is IOException or JsonException or KeyNotFoundException or InvalidDataException or UnauthorizedAccessException or InvalidOperationException)
-        {
-            GD.PushWarning("Sound manifest: " + ex.Message);
-        }
-        Include(@"C:\Users\Public\Daybreak Game Company\Installed Games\EverQuest Legends");
+        foreach (string folder in EqObjectModels.SoundFolders(assetsRoot)) Include(folder);
     }
 
     private void Index(string archive)

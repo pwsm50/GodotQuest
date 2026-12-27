@@ -64,6 +64,7 @@ public abstract partial class CampCheckApp
         if (_ending) return;
         _ending = true;
         _startingZones?.Cancel();
+        EqTools.Stop();
         foreach (var stage in _stages) stage.StopWarming();
         _stage?.StopWarming();
         EngineWork.Stop();
@@ -91,7 +92,7 @@ public abstract partial class CampCheckApp
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { GD.Print($"The test folder {full} could not be removed: {ex.Message}"); }
     }
 
-    private bool _ending;
+    private bool _ending, _welcomed;
 
     private void Timed(string step, Stopwatch clock)
     {
@@ -141,9 +142,13 @@ public abstract partial class CampCheckApp
         }
         AddChild(menu);
         menu.OnlineRequested += () => OpenLogin();
+        menu.FilesRequested += () => _ = ChangeFolderAsync();
         bool elsewhere = false;
         _reselect = () => { elsewhere = true; choice.TrySetResult(null); };
         if (notice != null) OpenLogin(notice);
+        // Whoever got the game together with a server wants to play there.
+        else if (!_welcomed && playing == null && _online == null && Net.HandedServer.Read() != null) OpenLogin();
+        _welcomed = true;
         if (saves.Count == 0) _ = _curtain.Fade(0f, 0);
         if (saves.Count > 0)
         {

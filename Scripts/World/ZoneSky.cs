@@ -85,16 +85,20 @@ internal sealed partial class ZoneSky : Node3D
     private MeshInstance3D Dome(ShaderMaterial look)
     {
         look.SetShaderParameter("noise_tex", Noise);
-        look.SetShaderParameter("moon_tex", _moon ??= Picture("res://Textures/moon.png"));
+        look.SetShaderParameter("moon_tex", _moon ??= Picture("moon.png"));
         if (Mood.Sky == 4) look.SetShaderParameter("stretch", new Vector2(.35f, 1.5f));
         return Everywhere(new MeshInstance3D { Name = "Dome", Mesh = new QuadMesh { Size = Vector2.One, Material = look } });
     }
 
-    /// <summary>Read as it is, because Textures is hidden from Godot's importer.</summary>
-    private static ImageTexture? Picture(string path)
+    /// <summary>Built into the game's code, because Textures is hidden from Godot's importer.</summary>
+    private static ImageTexture? Picture(string name)
     {
-        var image = Image.LoadFromFile(ProjectSettings.GlobalizePath(path));
-        if (image == null || image.IsEmpty()) return null;
+        using var stream = typeof(ZoneSky).Assembly.GetManifestResourceStream(name);
+        if (stream == null) return null;
+        var bytes = new byte[stream.Length];
+        stream.ReadExactly(bytes);
+        var image = new Image();
+        if (image.LoadPngFromBuffer(bytes) != Error.Ok || image.IsEmpty()) return null;
         image.GenerateMipmaps();
         return ImageTexture.CreateFromImage(image);
     }

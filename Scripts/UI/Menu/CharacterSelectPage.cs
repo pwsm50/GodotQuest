@@ -26,7 +26,7 @@ internal sealed partial class CharacterSelectPage : ScenePage
     internal event Action? EnterPressed;
     internal int Index { get; private set; } = -1;
 
-    internal CharacterSelectPage(IReadOnlyList<CharacterSave> saves, Action create, Action quit, Action online, string? server)
+    internal CharacterSelectPage(IReadOnlyList<CharacterSave> saves, Action create, Action quit, Action online, Action files, string? server)
     {
         Name = "CharacterSelect";
         _saves = saves;
@@ -73,6 +73,9 @@ internal sealed partial class CharacterSelectPage : ScenePage
         var other = Plain(_left, "Change Server", Margin + 160, 0, 260, 64, online, 25);
         other.Name = "Online";
         other.Alignment = HorizontalAlignment.Left;
+        var folder = Plain(_left, "Game Files", Margin + 430, 0, 220, 64, files, 25);
+        folder.Name = "GameFiles";
+        folder.Alignment = HorizontalAlignment.Left;
         Resized += Arrange;
         void Arrange()
         {
@@ -84,6 +87,7 @@ internal sealed partial class CharacterSelectPage : ScenePage
             _scroll.Size = new Vector2(RowWidth + 24, Math.Min(room, all));
             leave.Position = new Vector2(Margin + 2, height - 118);
             other.Position = new Vector2(Margin + 160, height - 118);
+            folder.Position = new Vector2(Margin + 430, height - 118);
         }
         _ready = Arrange;
         Select(0);

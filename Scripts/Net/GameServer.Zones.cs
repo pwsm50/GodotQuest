@@ -37,7 +37,7 @@ internal sealed partial class GameServer
         string zone = guest.Zone;
         bool shared = WorldSession.CanServe(_cache, zone);
         Send(guest, Msg.Zone, w => w.Write(shared));
-        if (!shared) { Log($"There are no files for {ZoneName(zone)}, so {guest.Look?.Name} gets creatures of their own there. Run server-files.cmd again."); return; }
+        if (!shared) { Log($"There are no files for {ZoneName(zone)}, so {guest.Look?.Name} gets creatures of their own there. Prepare the zones for the server again."); return; }
         if (_zones.TryGetValue(zone, out var awake)) awake.Join(guest.Id, guest.Look!, guest.Move!.Value);
         else if (_waking.Add(zone)) _ = WakeAsync(zone);
     }
