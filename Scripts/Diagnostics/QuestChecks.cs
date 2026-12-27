@@ -228,7 +228,7 @@ internal static class QuestChecks
                     check((int)game.Factions.Con(master) < (int)FactionCon.Threatening, $"{who}: {game.Factions.Con(master)}");
                     world.Player!.TeleportTo(new Vector3(master.WorldX + 1f, master.WorldY + .1f, master.WorldZ));
                     game.Content.EndDialog();
-                    game.SelectTarget(master, announce: false);
+                    game.SelectTarget(master);
                     game.TryTalkForTest();
                     int give = game.Content.DialogOptions.ToList().FindIndex(o => o.Text == $"Give {QuestRecord.NameOf(note.Item)}.");
                     if (give < 0) { check(false, who + ": not among the responses"); continue; }
@@ -273,7 +273,7 @@ internal static class QuestChecks
         }
 
         // Every trade, the way a player makes it: greet, and pick the response that hands the things over.
-        int gone = 0;
+        int gone = 0, bare = 0;
         foreach (var npc in game.Content.Npcs.Where(n => n.IsAlive).ToList())
         {
             if (!npc.IsAlive || !engine.Handles(npc, "trade") || npc.Def.IsRaidBoss) continue;
@@ -289,7 +289,7 @@ internal static class QuestChecks
                 game.Combat.AddCoins(offer.Copper);
                 int coins = game.Combat.CoinsCopper;
                 game.Content.EndDialog();
-                game.SelectTarget(npc, announce: false);
+                game.SelectTarget(npc);
                 game.TryTalkForTest();
                 int give = game.Content.DialogOptions.ToList().FindIndex(o => o.Text == $"Give {QuestRecord.List(offer)}.");
                 if (give < 0) { errors.Add($"{what} is not among the responses{(npc.IsAlive ? "" : ", gone after the greeting")}"); continue; }
@@ -300,6 +300,7 @@ internal static class QuestChecks
                 Check(game.Combat.CoinsCopper >= coins - offer.Copper, $"{what} took too much money");
                 foreach (var g in offer.Gives) foreach (int item in g) while (game.Character.Inventory.Take(DroppedItems.IdOf(item))) { }
                 traded++;
+                if (!offer.Rewards) bare++;
             }
             game.TickForTest(.2f, 2);
         }
@@ -334,7 +335,7 @@ internal static class QuestChecks
         var clock = System.Diagnostics.Stopwatch.StartNew();
         int count = game.Content.Npcs.Count;
         game.TickForTest(120f, 1200);
-        GD.Print($"QUESTS {world.ZoneCode}: {asked} with talk, {answered} answered a hail, {topics} follow-ups, {traded} trades ({gone} not tried, the creature had left), {notes} starting notes for {folk} kinds of character, {ground} things on the ground, "
+        GD.Print($"QUESTS {world.ZoneCode}: {asked} with talk, {answered} answered a hail, {topics} follow-ups, {traded} trades ({bare} without a reward, {gone} not tried, the creature had left), {notes} starting notes for {folk} kinds of character, {ground} things on the ground, "
             + $"{game.QuestRecord.Notes.Count} notes, {count} then {game.Content.Npcs.Count} creatures, two minutes took {clock.Elapsed.TotalSeconds:0.0} s");
         return Report(world.ZoneCode, errors) == 0;
     }
