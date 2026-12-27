@@ -15,6 +15,8 @@ internal static class MelodyChecks
             GD.Print("MELODY ok: "+message);
         }
         async Task Frames() { for(int i=0;i<3;i++) await game.ToSignal(game.GetTree(),SceneTree.SignalName.ProcessFrame); }
+        // The HUD refreshes on a timer, not every frame.
+        async Task HudRefresh() => await game.ToSignal(game.GetTree().CreateTimer(.4),SceneTreeTimer.SignalName.Timeout);
         var view=game.GetViewport();
         async Task Click(Control c,MouseButton button=MouseButton.Left)
         {
@@ -69,10 +71,11 @@ internal static class MelodyChecks
         for(int i=0;i<300 && game.Combat.ActiveSong==null;i++) game.Combat.Tick(.1f);
         await capture("melody-sheet");
         var row=world.Hud.Songs;
+        await HudRefresh();
         Check(row.Visible && row.CountForTest==3,"the song row shows the three filled slots");
         for(int i=0;i<300 && game.Combat.GetSongRow().Count(s=>s.Remaining>0)<3;i++) game.Combat.Tick(.1f);
         sheet.Close();
-        await Frames();
+        await HudRefresh();
         Check(row.NameForTest==(game.Combat.ActiveCast??game.Combat.ActiveSong)?.Name,"the row names the song being sung");
         await capture("songs-melody");
         sheet.Open();
@@ -84,7 +87,7 @@ internal static class MelodyChecks
         game.ChatInput("/stopsong");
         Check(!game.Combat.IsMelodyEnabled,"/stopsong ends it");
         for(int i=0;i<3;i++) game.Combat.Tick(10);
-        await Frames();
+        await HudRefresh();
         Check(!row.Visible,"the song row hides once the songs fade");
 
         var save=new CharacterSave();
