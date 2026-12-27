@@ -833,7 +833,7 @@ public partial class GameplaySession : Node
             if (Escape.IsOptionsOpen) Escape.CloseOptions();
             else Escape.Close();
         }
-        else
+        else if (!Sheet.PutBack())
         {
             var windows = new (bool Open,int Layer,Action Close)[] {
                 (LootPanel.Visible,LootPanel.Layer,LootPanel.Close),

@@ -47,9 +47,75 @@ internal static class InventoryChecks
         sheet.Open();
         await Frames();
 
+        void With(Key key,Action action)
+        {
+            Input.ParseInputEvent(new InputEventKey{Keycode=key,PhysicalKeycode=key,Pressed=true});
+            Input.FlushBufferedEvents();
+            action();
+            Input.ParseInputEvent(new InputEventKey{Keycode=key,PhysicalKeycode=key,Pressed=false});
+            Input.FlushBufferedEvents();
+        }
+        void Escape()=>game._UnhandledInput(new InputEventKey{Keycode=Key.Escape,PhysicalKeycode=Key.Escape,Pressed=true});
+        void Answer(string text)
+        {
+            var field=sheet.PromptForTest.FieldForTest;
+            field.Text=text;
+            field.EmitSignal(LineEdit.SignalName.TextSubmitted,text);
+        }
+
+        Click(sheet.CellForTest(0));
+        Check(sheet.IsCarrying && root.Slots[0]?.Count==5,"click picks an item up");
+        Escape();
+        Check(!sheet.IsCarrying && sheet.IsOpen && root.Slots[0]?.Count==5,"Escape puts it back and closes nothing");
         Click(sheet.CellForTest(0));
         Click(sheet.CellForTest(5));
-        Check(root.Slots[0]?.Count==5 && root.Slots[5]==null,"click then click moves nothing");
+        Check(!sheet.IsCarrying && root.Slots[0]==null && root.Slots[5]?.Count==5,"second click drops it");
+        var first=root.Slots[1];
+        Click(sheet.CellForTest(5));
+        Click(sheet.CellForTest(1));
+        Check(root.Slots[5]==first && root.Slots[1]?.Count==5 && !sheet.IsCarrying,"dropping on another item swaps them");
+        Click(sheet.CellForTest(1));
+        Click(sheet.CellForTest(5));
+        Check(root.Slots[1]==first && root.Slots[5]?.Count==5,"and swaps back");
+        With(Key.Ctrl,()=>Click(sheet.CellForTest(5)));
+        Check(sheet.PromptForTest.Visible && !sheet.IsCarrying,"Ctrl-click asks how many");
+        Answer("");
+        Check(sheet.PromptForTest.Visible,"an empty amount is not accepted");
+        await capture("item-amount");
+        Answer("2");
+        Click(sheet.CellForTest(8));
+        Check(root.Slots[5]?.Count==3 && root.Slots[8]?.Count==2,"the chosen number is dropped");
+        With(Key.Ctrl,()=>Click(sheet.CellForTest(8)));
+        Answer("1");
+        await capture("item-carried");
+        Click(sheet.CellForTest(1));
+        Check(sheet.IsCarrying && root.Slots[1]==first && root.Slots[8]?.Count==2,"part of a stack cannot swap");
+        Click(sheet.CellForTest(5));
+        Check(root.Slots[5]?.Count==4 && root.Slots[8]?.Count==1,"part of a stack joins another");
+        Click(sheet.CellForTest(8));
+        Click(sheet.CellForTest(5));
+        Check(root.Slots[5]?.Count==5 && root.Slots[8]==null,"equal stacks join");
+        Click(sheet.CellForTest(5));
+        Click(sheet.CellForTest(0));
+        var blade=game.Character.GetEquippedItem(EquipSlot.MainHand)!;
+        var hand=sheet.EquipmentButton(EquipSlot.MainHand);
+        ItemDef? Hand()=>game.Character.GetEquippedItem(EquipSlot.MainHand);
+        With(Key.Shift,()=>Click(hand));
+        Check(Hand()==null && root.Slots[3]?.Id==blade.Id,"Shift-click unequips into an empty slot");
+        With(Key.Shift,()=>Click(sheet.CellForTest(3)));
+        Check(Hand()==blade && root.Slots[3]==null,"Shift-click equips");
+        inv.Store(blade.Id);
+        With(Key.Shift,()=>Click(sheet.CellForTest(3)));
+        Check(Hand()==blade && root.Slots[3]?.Id==blade.Id && !sheet.IsCarrying,"Shift-click leaves a filled gear slot alone");
+        root.Slots[3]=null;
+        Click(hand);
+        Click(sheet.CellForTest(4));
+        Check(Hand()==null && root.Slots[4]?.Id==blade.Id,"click carries gear off");
+        Click(sheet.CellForTest(4));
+        Click(sheet.EquipmentButton(EquipSlot.Head));
+        Check(sheet.IsCarrying && Hand()==null,"carried gear only fits its own slot");
+        Click(hand);
+        Check(Hand()==blade && root.Slots[4]==null,"click puts gear on");
         Drag(Center(sheet.CellForTest(0)),Center(sheet.CellForTest(5)));
         Check(root.Slots[0]==null && root.Slots[5]?.Count==5,"drag moves an item");
 
@@ -62,11 +128,13 @@ internal static class InventoryChecks
         // The second pouch covers part of the sheet, so keep it clear of the slots used below.
         Drag(Center(sheet.CellForTest(5)),Center(bag.CellForTest(4)));
         Check(root.Slots[5]==null && pouch.Slots[4]?.Count==5,"drag from the inventory into a bag");
-        Input.ParseInputEvent(new InputEventKey{Keycode=Key.Shift,PhysicalKeycode=Key.Shift,Pressed=true});
-        Input.FlushBufferedEvents();
-        Drag(Center(bag.CellForTest(4)),Center(bag.CellForTest(0)));
-        Input.ParseInputEvent(new InputEventKey{Keycode=Key.Shift,PhysicalKeycode=Key.Shift,Pressed=false});
-        Input.FlushBufferedEvents();
+        var still=bag.FrameForTest.Position;
+        Click(bag.CellForTest(4));
+        Click(bag.CellForTest(1));
+        Check(pouch.Slots[1]?.Count==5 && bag.FrameForTest.Position==still,"click drops into an empty bag slot");
+        Click(bag.CellForTest(1));
+        Click(bag.CellForTest(4));
+        With(Key.Shift,()=>Drag(Center(bag.CellForTest(4)),Center(bag.CellForTest(0))));
         Check(pouch.Slots[4]?.Count==4 && pouch.Slots[0]?.Count==1,"shift-drop splits one");
         Drag(Center(sheet.CellForTest(1)),Center(bag.CellForTest(1)));
         Check(root.Slots[1]==pouch && pouch.Slots[1]==null,"a bag cannot go inside itself");
@@ -119,13 +187,16 @@ internal static class InventoryChecks
         Click(sell);
         Check(pouch.Slots[3]==null && game.Combat.CoinsCopper==coins+18,"click still sells");
 
+        Click(bag.CellForTest(4));
         sheet.Close();
+        Check(sheet.IsCarrying,"a carried item stays on the cursor while a bag is open");
+        Escape();
         Check(sheet.BagWindows.Count==2 && bag.Visible,"bags stay open without the character sheet");
         Drag(Center(bag.CellForTest(4)),Center(bag.CellForTest(1)));
         Check(pouch.Slots[1]?.Count==4,"bags work without the character sheet");
         for(int left=1;left>=0;left--)
         {
-            game._UnhandledInput(new InputEventKey{Keycode=Key.Escape,PhysicalKeycode=Key.Escape,Pressed=true});
+            Escape();
             Check(sheet.BagWindows.Count==left && !game.Escape.IsOpen,"Escape closes the top bag");
         }
         sheet.ToggleBag(pouch);

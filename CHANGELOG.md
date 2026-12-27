@@ -1,5 +1,11 @@
 # Camp Check changelog
 
+## Unreleased — Click to pick up items
+
+Clicking an item puts it on the cursor and clicking again drops it or swaps it with the item there. Escape puts it back. Shift-click equips and unequips without replacing worn gear, and Ctrl-click asks how many of a stack to take. Dragging still works.
+
+CAMP_CHECK_INVENTORY_ONLY covers these with pointer events.
+
 ## Unreleased — EverQuest icons
 
 Spells, songs and items show their real EverQuest icons in the hotbars, spell book, Melody slots, song row, buff strips, bags, worn gear, loot window, scroll merchants and quest rewards. The icons are copied once from the EverQuest Legends install into the local asset folder. Without them the game keeps its drawn symbols. Some spells and items borrow a close match, and 25 class skills keep a drawn symbol. See [icons](docs/reference/icons.md) for both lists.

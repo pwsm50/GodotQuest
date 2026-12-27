@@ -220,7 +220,7 @@ public partial class CharacterSheetUI : CanvasLayer
         foreach (var (slot, b) in _gear)
         {
             var item = c.GetEquippedItem(slot);
-            b.Modulate = item == null ? new Color(1, 1, 1, .26f) : Colors.White;
+            b.Modulate = item == null || _carriedGear == slot ? new Color(1, 1, 1, .26f) : Colors.White;
             if (_worn[slot].Id == item?.Id) continue;
             _worn[slot].Icon.QueueFree();
             var (symbol, tone) = item == null ? Symbol(slot) : ItemSymbol(item);
@@ -237,7 +237,7 @@ public partial class CharacterSheetUI : CanvasLayer
     private void ShowItem(ItemDef? item, Control? root = null)
     {
         HideItem();
-        if (item == null || GetViewport().GuiIsDragging()) return;
+        if (item == null || IsCarrying || GetViewport().GuiIsDragging()) return;
         root ??= _root;
         var (symbol, tone) = ItemSymbol(item);
         var t = _tip = Tip(root, 624, symbol, tone, item.Name, $"{ItemDatabase.SlotDisplayName(item.Slot)}  —  {(item.IsWeapon ? item.WeaponSkill : item.ItemType)}");
@@ -545,7 +545,9 @@ public partial class CharacterSheetUI : CanvasLayer
         HideItem();
         _doll.AdjustZoom(0);
         _open = open;
-        ClearSale();
+        if (!open && _bags.Count == 0) PutBack();
+        _confirmValue = 0;
+        UpdateBag();
         _doll.ProcessMode = open ? ProcessModeEnum.Inherit : ProcessModeEnum.Disabled;
         Visible = open;
         if (_root != null) _root.Visible = open;

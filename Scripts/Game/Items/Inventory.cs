@@ -85,12 +85,13 @@ public sealed class Inventory
         return quantity-add;
     }
 
-    /// <summary>Moves one item of a stack into an empty slot.</summary>
-    internal bool Split(InventoryItem from,int index,InventoryItem to,int dest)
+    /// <summary>Moves part of a stack into an empty slot, or onto a stack of the same item.</summary>
+    internal bool Split(InventoryItem from,int index,InventoryItem to,int dest,int count)
     {
-        if(to.Slots[dest]!=null || from.Slots[index] is not {Count:>1} stack || StoreAt(to,dest,stack.Id)>0) return false;
-        stack.Count--;
-        return true;
+        if(from.Slots[index] is not {} stack || count<1 || count>=stack.Count || to.Slots[dest]==stack) return false;
+        int moved=count-StoreAt(to,dest,stack.Id,count);
+        stack.Count-=moved;
+        return moved>0;
     }
 
     internal bool Holds(InventoryItem container)=>Depth(Root,container)>=0;
