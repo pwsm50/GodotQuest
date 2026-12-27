@@ -31,6 +31,7 @@ internal sealed partial class CombatSounds : Node3D
             _shared = EngineWork.Run(() => new ClassicSounds(world.AssetsRoot));
         }
         AddChild(_underwater);
+        AddChild(new ZoneMusic(world.AssetsRoot, world.ZoneCode));
         if (world.Water is { } wet) AddChild(Splashes = new WaterSplashes(world, game, wet, (name, at, volume, vary) => Play(name, at, volume, GameSettings.EnvironmentBus, vary, Thickness(wet, at + Vector3.Down * .1f))));
         CombatEngine combat = game.Combat;
         combat.PlayerSwung += _ => AtPlayer("swing", -4f);

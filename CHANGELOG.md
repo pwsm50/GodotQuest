@@ -1,5 +1,9 @@
 # EverQuest changelog
 
+## Unreleased — Local zone music and fades
+
+The client plays local zone music with fades and Environment volume. No audio assets are bundled. [Details](docs/reference/zone-music.md)
+
 ## Unreleased — Tradeskill recipes and combine rolls
 
 Imported 7,399 recipes and 277 object records. Combines validate quantities, trades, containers and era gates and return products, failure returns and skill gains. [Details](docs/reference/tradeskills.md)

@@ -24,7 +24,7 @@ What EverQuest had, what this game has, and what is left to build. Written 2026-
 | Items | About 26,900 items, loot, merchants, effects, bags | No bank, no weight, few item rules enforced |
 | Quests and factions | 5,548 quest scripts and 508 factions through Planes of Power | Quests that need tradeskills cannot be finished |
 | Tradeskills | Combine rules and recipe data | No way to craft, forage or fish |
-| World feel | Water, lava, slime, fire, smoke, doors, lifts | No music, ambience, night, weather, zone moods or dark dungeons |
+| World feel | Water, lava, slime, fire, smoke, doors, lifts | No ambience, night, weather, zone moods or dark dungeons |
 | Other people | Test players fill groups and raids | Everything online, including server selection |
 
 ## Not gaps: Paul's choices
@@ -154,7 +154,6 @@ Leveling at that commit was roughly 5 to 15 times slower.
 
 | Gap | State | Size | Era | Depends on |
 | --- | --- | --- | --- | --- |
-| **Music.** The extractor already copies the music files. | missing | M | Now | None |
 | **Zone ambience.** Wind, birds, caves, crowds. | missing | M | Now | None |
 | **Spell, song, footstep, level-up and button sounds.** | missing | M | Now | None |
 | **Day and night you can see.** The clock runs and changes some spawns, but every zone has the same fixed daylight. | in progress | M | Now | None |
@@ -220,7 +219,7 @@ Paul chose to start with online play. The rest of the order is Claude's proposal
 3. **Make classes work.** Defensive skills, growing melee abilities, pets with bodies and orders, charm, the class skills that do nothing.
 4. **Finish the combat basics.** Ranged attacks, real numbers for early spells, missing spells, reagents, ranges, skill training, falling and drowning.
 5. **Play together.** Groups, chat, trading and corpse consent with real people.
-6. **Sound.** Music, ambience, spell and footstep sounds.
+6. **Sound.** Ambience, spell and footstep sounds.
 7. **Build the economy.** Bank, item rules, weight, food, tradeskills, foraging, fishing. This also unlocks the blocked quests.
 8. **Improve creatures and travel.** Pathfinding, traps, creature spells, sailing boats.
 9. **Finish and test.** Key rebinding, character deletion, everyday commands, then play every zone, raid and a sample of quests with several players and fix what breaks. Release v1.
