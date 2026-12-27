@@ -1,4 +1,5 @@
 using CampCheck.Game.Content;
+using CampCheck.Shared;
 using Godot;
 
 namespace CampCheck.World;
@@ -13,6 +14,9 @@ internal sealed partial class ZoneSky : Node3D
     /// <summary>Relighting the zone from a new sky costs the most, so it waits until the change could be seen.</summary>
     private const float SkyStep = .006f;
 
+    // For measuring what heavy rain costs.
+    private static readonly WeatherNow Measured = OS.GetEnvironment("CAMP_CHECK_SKY_RAIN") == "1" ? new(Falling.Rain, 3, 1f) : default;
+
     private static NoiseTexture2D? _noise;
     private readonly string _zone;
     private readonly Godot.Environment _env;
@@ -22,6 +26,7 @@ internal sealed partial class ZoneSky : Node3D
     private readonly DirectionalLight3D? _fill;
     private MeshInstance3D? _drops;
     private Vector3[]? _faces;
+    private MapFileData? _seen;
     private Task<RoofMap?>? _roof;
     private RoofMap? _cover;
     private AudioStreamPlayer? _patter;
@@ -34,6 +39,8 @@ internal sealed partial class ZoneSky : Node3D
     internal SkyLook Look { get; private set; }
     internal WeatherNow Falls { get; private set; }
     internal DirectionalLight3D Sun => _sun;
+    /// <summary>The roofs, once rain or snow has needed them.</summary>
+    internal RoofMap? Cover => _cover;
     /// <summary>How often the zone was relit from a changed sky, for the checks.</summary>
     internal int Relit { get; private set; }
 
@@ -79,8 +86,8 @@ internal sealed partial class ZoneSky : Node3D
         return node;
     }
 
-    /// <summary>The zone's solid surfaces, which keep rain out of houses and caves.</summary>
-    internal void Under(Vector3[] faces) => (_faces, _roof, _cover) = (faces, null, null);
+    /// <summary>The zone's solid surfaces, which keep rain out of houses and caves, and the map of what can be seen of it.</summary>
+    internal void Under(Vector3[] faces, MapFileData? seen) => (_faces, _seen, _roof, _cover) = (faces, seen, null, null);
 
     /// <summary>What the eye is in instead of air, or null once it is out again.</summary>
     internal void Dive(Color color, float density) { _murk = (color, density); Air(Look); }
@@ -93,7 +100,7 @@ internal sealed partial class ZoneSky : Node3D
         Lightning(delta);
         if ((_wait -= delta) > 0) return;
         _wait = Often;
-        Falls = _pinned ? default : Weather.At(_zone);
+        Falls = _pinned ? Measured : Weather.At(_zone);
         Show(SkyLook.Of(Mood, _pinned ? Mood.Hour ?? 13f : Mood.HourNow, Falls));
         Drops();
     }
@@ -199,7 +206,7 @@ internal sealed partial class ZoneSky : Node3D
         if (_drops != null) _drops.Visible = falls && _cover != null;
         Patter(falls && Falls.Kind == Falling.Rain ? Falls.Strength : 0f);
         if (!falls) return;
-        if (_faces is { } faces) _roof ??= EngineWork.Run(() => RoofMap.Of(faces));
+        if (_faces is { } faces && _seen is var seen) _roof ??= EngineWork.Run(() => RoofMap.Of(faces, seen));
         if (_cover == null && _roof is not { IsCompletedSuccessfully: true, Result: { } }) return;
         _cover ??= _roof!.Result!;
         if (_drops == null)
@@ -268,17 +275,21 @@ internal sealed partial class ZoneSky : Node3D
     }
 }
 
-/// <summary>The highest solid surface over every spot of a zone, seen from above.</summary>
+/// <summary>
+/// The highest solid surface over every spot of a zone, seen from above. Many open zones have an invisible ceiling that only
+/// stops climbers and flyers. It is far above anything visible, which is how it is told from a roof.
+/// </summary>
 internal sealed class RoofMap
 {
     private const int Finest = 1024;
+    private const float Unseen = 3f;
     private readonly float[] _heights;
     private readonly int _wide, _deep;
     internal Vector2 From { get; }
     internal Vector2 Size { get; }
     internal ImageTexture Texture { get; }
 
-    private RoofMap(Vector3[] faces)
+    private RoofMap(Vector3[] faces, MapFileData? seen)
     {
         Vector3 low = faces[0], high = faces[0];
         foreach (var p in faces) (low, high) = (low.Min(p), high.Max(p));
@@ -288,6 +299,7 @@ internal sealed class RoofMap
         _heights = new float[_wide * _deep];
         Array.Fill(_heights, -1e9f);
         float sx = _wide / Size.X, sz = _deep / Size.Y;
+        var highest = seen is { Heights.Length: > 0 } ? Highest(seen) : null;
         for (int i = 0; i + 2 < faces.Length; i += 3)
         {
             Vector3 a = faces[i], b = faces[i + 1], c = faces[i + 2];
@@ -302,14 +314,36 @@ internal sealed class RoofMap
                     float u = ((bx - px) * (cz - pz) - (cx - px) * (bz - pz)) / area, v = ((cx - px) * (az - pz) - (ax - px) * (cz - pz)) / area, w = 1f - u - v;
                     if (u < 0f || v < 0f || w < 0f) continue;
                     ref float top = ref _heights[z * _wide + x];
-                    top = Math.Max(top, u * a.Y + v * b.Y + w * c.Y);
+                    float y = u * a.Y + v * b.Y + w * c.Y;
+                    if (y > top && (highest == null || y < highest[z * _wide + x] + Unseen)) top = y;
                 }
         }
         var bytes = System.Runtime.InteropServices.MemoryMarshal.AsBytes(_heights.AsSpan()).ToArray();
         Texture = ImageTexture.CreateFromImage(Image.CreateFromData(_wide, _deep, false, Image.Format.Rf, bytes));
     }
 
-    internal static RoofMap? Of(Vector3[] faces) => faces.Length < 3 ? null : new RoofMap(faces);
+    /// <summary>The highest visible point in and around each spot.</summary>
+    private float[] Highest(MapFileData seen)
+    {
+        var result = new float[_wide * _deep];
+        Array.Fill(result, -1e9f);
+        float px = seen.Width / (seen.MaxX - seen.MinX), pz = seen.Height / (seen.MaxZ - seen.MinZ);
+        for (int z = 0; z < _deep; z++)
+            for (int x = 0; x < _wide; x++)
+            {
+                // One more point on each side, because the two maps have different grids.
+                int x0 = (int)MathF.Floor((From.X + x * Size.X / _wide - seen.MinX) * px) - 1, x1 = (int)MathF.Floor((From.X + (x + 1) * Size.X / _wide - seen.MinX) * px) + 1;
+                int z0 = (int)MathF.Floor((From.Y + z * Size.Y / _deep - seen.MinZ) * pz) - 1, z1 = (int)MathF.Floor((From.Y + (z + 1) * Size.Y / _deep - seen.MinZ) * pz) + 1;
+                float most = -1e9f;
+                for (int v = Math.Max(0, z0); v <= Math.Min(seen.Height - 1, z1); v++)
+                    for (int u = Math.Max(0, x0); u <= Math.Min(seen.Width - 1, x1); u++)
+                        if (seen.Heights[v * seen.Width + u] is var y && y > most) most = y; // never true for the holes, which are NaN
+                result[z * _wide + x] = most;
+            }
+        return result;
+    }
+
+    internal static RoofMap? Of(Vector3[] faces, MapFileData? seen = null) => faces.Length < 3 ? null : new RoofMap(faces, seen);
 
     internal float At(float x, float z)
     {

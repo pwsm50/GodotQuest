@@ -70,10 +70,13 @@ internal readonly record struct SkyLook
         if (mood.Sky == 2) top = new Color(.27f, .47f, .72f);
         if (mood.Sky == 4) top = new Color(.17f, .33f, .62f);
         if (mood.Sky == 5) (top, horizon) = (new Color(.42f, .05f, .03f), new Color(.85f, .22f, .08f));
-        Color haze = Times(fog, .85f);
+        // Air as red as Lavastorm's colors the whole sky, and would glare at EverQuest's full strength.
+        float strong = Between(.4f, 1f, Mathf.Max(fog.R, Mathf.Max(fog.G, fog.B)) - Mathf.Min(fog.R, Mathf.Min(fog.G, fog.B)));
+        if (mood.Sky != 5) top = top.Lerp(new Color(.08f, .07f, .07f) + Times(fog, .20f), strong * .8f);
+        Color haze = Times(fog, .85f - .35f * strong);
         // By night
         Color own = new(fog.R * mood.Glow, fog.G * mood.Glow, fog.B * mood.Glow);
-        Color nightTop = new Color(.012f, .018f, .050f) + Times(own, .45f), nightHorizon = new Color(.040f, .055f, .105f) + own, nightHaze = new Color(.045f, .058f, .095f) + Times(own, .85f);
+        Color nightTop = new Color(.016f, .026f, .070f) + Times(own, .45f), nightHorizon = new Color(.055f, .078f, .145f) + own, nightHaze = new Color(.060f, .080f, .130f) + Times(own, .85f);
         top = nightTop.Lerp(top, day);
         horizon = nightHorizon.Lerp(horizon, day);
         haze = nightHaze.Lerp(haze, day);
@@ -87,26 +90,27 @@ internal readonly record struct SkyLook
 
         Color Dull(Color c, float much) => c.Lerp(new Color(Gray(c), Gray(c), Gray(c) * 1.06f), much) is var g ? Times(g, 1f - .38f * gloom) : c;
         (top, horizon, haze) = (Dull(top.Lerp(horizon, .5f * gloom), .8f * gloom), Dull(horizon, .8f * gloom), Dull(haze, .7f * gloom));
-        float light = mood.Light;
+        // A dark zone loses less of its light at night, when there is little left to lose.
+        float light = Mathf.Lerp(Mathf.Lerp(mood.Light, 1f, .6f), mood.Light, day);
         (top, horizon, haze) = (Times(top, light), Times(horizon, light), Times(haze, light));
 
         bool sunUp = hour is >= Dawn and < Dusk;
         Vector3 toSun = sunUp ? Arc((hour - Dawn) / (Dusk - Dawn), 62f) : new Vector3(0f, -1f, 0f);
         Vector3 toMoon = sunUp ? new Vector3(0f, -1f, 0f) : Arc(((hour + 24f - Dusk) % 24f) / (24f - Dusk + Dawn), 55f);
         float sun = 1.35f * Between(Dawn, Dawn + 1.6f, hour) * (1f - Between(Dusk - 1.6f, Dusk, hour)) * (1f - .8f * gloom);
-        float moon = sunUp ? 0f : .20f * Between(0f, 1f, (hour + 24f - Dusk) % 24f) * Between(0f, 1f, (Dawn + 24f - hour) % 24f) * (1f - .6f * gloom);
+        float moon = sunUp ? 0f : .42f * Between(0f, 1f, (hour + 24f - Dusk) % 24f) * Between(0f, 1f, (Dawn + 24f - hour) % 24f) * (1f - .6f * gloom);
         // Fog lets less of a direct light through.
         float direct = open ? 1f : .8f;
         var sunColor = new Color(1f, .95f, .84f).Lerp(new Color(1f, .55f, .28f), Mathf.Min(1f, glow));
 
-        var ambientNight = new Color(.30f, .38f, .62f).Lerp(Gray(own) > 0f ? Times(own, 1f / Mathf.Max(own.R, Mathf.Max(own.G, own.B))) : Colors.White, mood.Glow * 1.2f);
+        var ambientNight = new Color(.40f, .46f, .63f).Lerp(Gray(own) > 0f ? Times(own, 1f / Mathf.Max(own.R, Mathf.Max(own.G, own.B))) : Colors.White, mood.Glow * .9f);
         float level = Mathf.Lerp(.16f, 1f, day) * (1f - .35f * gloom) * light;
         return new SkyLook
         {
             Top = top, Horizon = horizon,
-            Ground = Times(new Color(.18f, .20f, .19f), level), GroundHorizon = Times(horizon, .75f),
+            Ground = Times(new Color(.18f, .20f, .19f), level), GroundHorizon = horizon,
             Fog = haze, FogDensity = density * (1f + 1.6f * wet + (weather.Kind == Falling.Snow ? 1.2f * wet : 0f)), FogSky = open ? Mathf.Lerp(.15f, .5f, gloom) : .6f,
-            Ambient = ambientNight.Lerp(Colors.White, day), AmbientEnergy = Mathf.Lerp(.42f, .95f, day) * Mathf.Lerp(1f, light, .8f), AmbientSky = Mathf.Lerp(.35f, .85f, day),
+            Ambient = ambientNight.Lerp(Colors.White, day), AmbientEnergy = Mathf.Lerp(.94f, .95f, day) * Mathf.Lerp(1f, light, .8f), AmbientSky = Mathf.Lerp(.35f, .85f, day),
             Shine = sunUp ? -toSun : -toMoon, ShineColor = sunUp ? sunColor : new Color(.62f, .72f, 1f).Lerp(ambientNight, mood.Glow),
             ShineEnergy = (sunUp ? sun : moon) * light * direct,
             ToSun = toSun, ToMoon = toMoon, SunColor = sunColor,
@@ -114,12 +118,13 @@ internal readonly record struct SkyLook
             MoonDisc = open && mood.Sky != 5 ? (1f - day) * (1f - gloom) : 0f, Stars = open && mood.Sky != 5 ? Mathf.Pow(1f - day, 3f) * (1f - gloom) : 0f,
             CloudLit = Clouds(1f), CloudShade = Clouds(.62f),
             Cover = Mathf.Lerp(mood.Sky switch { 0 => 0f, 2 => .22f, 3 => .5f, 4 => .55f, 5 => .8f, _ => .42f }, 1f, open ? gloom : 0f),
-            Light = new Color(Mathf.Lerp(.12f, 1f, day), Mathf.Lerp(.14f, 1f, day), Mathf.Lerp(.21f, 1f, day)) is var l ? Times(l, (1f - .35f * gloom) * light) : default,
+            Light = new Color(Mathf.Lerp(.20f, 1f, day), Mathf.Lerp(.24f, 1f, day), Mathf.Lerp(.34f, 1f, day)) is var l ? Times(l, (1f - .35f * gloom) * light) : default,
         };
 
         Color Clouds(float bright)
         {
             var c = mood.Sky == 5 ? new Color(.80f, .20f, .07f) : new Color(.93f, .94f, .96f).Lerp(new Color(1f, .62f, .42f), Mathf.Min(1f, glow) * .8f);
+            if (mood.Sky != 5) c = c.Lerp(new Color(.30f, .24f, .23f) + Times(fog, .32f), strong * .8f);
             if (mood.Sky != 5) c = new Color(.72f, .80f, 1f).Lerp(c, day);
             c = Times(c, bright * Mathf.Lerp(mood.Sky == 5 ? .5f : .13f, 1f, day));
             return Times(Dull(c, gloom), light * (1f - .3f * gloom));
@@ -133,7 +138,7 @@ internal readonly record struct SkyLook
         bool city = mood.Kind != ZoneMood.Place.Dungeon;
         var tint = Colors.White.Lerp(Times(fog, 1f / most), Gray(fog) < .01f ? 0f : city ? .22f : .35f);
         var air = Times(fog, Mathf.Min(1f, .22f / most));
-        float level = (city ? .70f : .36f) * mood.Light;
+        float level = (city ? .70f : .42f) * mood.Light;
         return new SkyLook
         {
             Top = air, Horizon = air, Ground = air, GroundHorizon = air, Fog = air, FogDensity = density, FogSky = 1f,

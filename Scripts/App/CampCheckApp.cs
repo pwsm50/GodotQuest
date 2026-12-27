@@ -656,6 +656,12 @@ public abstract partial class CampCheckApp : Node3D
                     catch (Exception e) { GD.Print("CLICK failed "+e); Leave(1); }
                     return;
                 }
+                if (feel=="fall")
+                {
+                    try { Leave(await FallChecks.Run(this,_session,DisplayServer.GetName()=="headless" ? null : CaptureAsync) ? 0 : 1); }
+                    catch (Exception e) { GD.Print("FALL failed "+e); Leave(1); }
+                    return;
+                }
                 if (feel=="fx") { await CaptureEffectsAsync(feelGame); Leave(0); return; }
                 try { Leave(CombatFeelChecks.Run(feel,feelGame,_session) ? 0 : 1); }
                 catch (Exception e) { GD.Print("FEEL failed "+e); Leave(1); }
@@ -1186,7 +1192,7 @@ public abstract partial class CampCheckApp : Node3D
         foreach (float height in new[] { 1.5f, 15f, 60f, 150f })
         {
             player.TeleportTo(new Vector3(bed.X,surface+height,bed.Z));
-            await Wait(MathF.Sqrt(height/12)+1.5);
+            await Wait(MathF.Max(MathF.Sqrt(height/12), height/PlayerController.MaxFallSpeed+.7f)+1.5);
             float deep = surface-player.GlobalPosition.Y;
             Check(player.IsSwimming && deep is > 1 and < 4,$"a {height:F0} m fall ends {deep:F1} m down");
         }

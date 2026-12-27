@@ -122,7 +122,7 @@ public partial class CombatFeedback : Node3D
     }
 
     private float Height(CombatMob? mob) => mob == null ? _world.Player!.VisualHeightMeters : _game.Actors.GetActorHeight(mob.DefId);
-    private Vector3 Foot(CombatMob? mob) => mob == null ? _world.Player!.GlobalPosition : new(mob.X,mob.Y,mob.Z);
+    private Vector3 Foot(CombatMob? mob) => mob == null ? _world.Player!.VisualPosition : new(mob.X,mob.Y,mob.Z);
     public void Float(CombatMob? mob, string kind, int amount)
     {
         if (_numbers.Count >= 32 || mob!=null && !_game.Combat.ShowsText(mob)) return;

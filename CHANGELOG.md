@@ -1,5 +1,12 @@
 # EverQuest changelog
 
+## Unreleased — Smoother falling
+
+- The falling animation repeats without a pause for every race, instead of freezing on its last frame.
+- Falling gets no faster than 30 meters a second. Before, long falls kept getting faster without a limit.
+- The character no longer shakes on screen in a fall.
+- Other players in the air show their jump or fall instead of running there. See [falling](docs/reference/combat-movement.md#falling).
+
 ## Unreleased — Epic weapons at their right size
 
 - The Singing Short Sword and 46 other held models were read from EverQuest wrongly. Most epic weapons were gigantic, and wands, torches and two-handed swords sat beside the hand. The game reads them again once, at the next start. See [the extractor](docs/reference/eq-extractor.md).
@@ -19,6 +26,9 @@
 
 ## Unreleased — Day, night, weather and zone moods
 
+- It now rains and snows in every open zone that has weather. An invisible ceiling had kept Qeynos Hills, North Ro, Everfrost and others dry.
+- Nights are brighter, so that you can play without a torch. Dungeons are slightly brighter too.
+- The hard line below the horizon is gone, and Lavastorm has a red sky instead of a purple one.
 - The sun crosses the sky in 48 minutes and the moon in 24. `/time` tells the hour.
 - It rains and snows where EverQuest has it, never under a roof or in a cave. Heavy rain brings thunder.
 - Every zone has its own fog and light. The Plane of Fear lies under a red night sky, Unrest and Mistmoore are always dark, and Greater Faydark is dimmer than open country. Dungeons no longer have daylight.

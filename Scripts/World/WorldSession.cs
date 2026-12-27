@@ -81,7 +81,7 @@ public sealed partial class WorldSession
     private void SetFloor(Vector3[] faces, Dictionary<(int X, int Z), List<int>> grid)
     {
         (_collisionFaces, _floorGrid, CollisionFaceCount) = (faces, grid, faces.Length / 3);
-        Sky.Under(faces);
+        Sky.Under(faces, Map);
     }
 
     private static Dictionary<(int X, int Z), List<int>> IndexFloor(Vector3[] faces)
