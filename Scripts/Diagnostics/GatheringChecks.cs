@@ -39,6 +39,18 @@ internal static class GatheringChecks
             if(!Has(13101) || actor.GetSkill("Fishing")!=0) throw new Exception("Dry land");
             Gathering.Attempt(actor,"oot",true,true,rng);
             if(Has(13101) || !Has(13019) || actor.GetSkill("Fishing")!=1) throw new Exception("Fishing");
+            // A refused attempt must not start the reuse time; a real one must.
+            var engine=new CombatEngine(actor,1);
+            bool shore=false;
+            int casts=0;
+            engine.Hindrance=a=>Gathering.Refusal(actor,a.Id==Gathering.FishingId,shore);
+            engine.AbilityCast+=_=>casts++;
+            actor.Inventory.Grant(DroppedItems.IdOf(13101));
+            if(engine.TryUseAbility(Gathering.FishingId) || casts!=0 || engine.GetCooldownRemaining(Gathering.FishingId)>0)
+                throw new Exception("Refused attempt started the reuse time");
+            shore=true;
+            if(!engine.TryUseAbility(Gathering.FishingId) || casts!=1 || engine.GetCooldownRemaining(Gathering.FishingId)<=0)
+                throw new Exception("Real attempt did not start the reuse time");
             GD.Print("GATHERING passed");
             return 0;
         }

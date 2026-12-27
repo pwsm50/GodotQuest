@@ -52,27 +52,42 @@ internal static class Gathering
     private static bool Matches(string id,HashSet<int> types) =>
         DroppedItems.NumberOf(id) is int n && types.Contains(n);
 
-    internal static string Attempt(CharacterState actor,string zone,bool fishing,bool nearWater,Random rng)
+    private static int Cap(CharacterState actor,bool fishing)
+    {
+        int cap=Workshop.Cap(actor,fishing?"Fishing":"Forage");
+        return !fishing && actor.Race==RaceId.WoodElf ? Math.Max(50,cap) : cap;
+    }
+
+    private static string? Equipped(CharacterState actor,HashSet<int> types) =>
+        actor.GetEquippedItem(EquipSlot.MainHand) is {} i && Matches(i.Id,types) ? i.Id : null;
+
+    private static string? Carried(CharacterState actor,HashSet<int> types) =>
+        actor.Inventory.Root.Contents().FirstOrDefault(i=>Matches(i.Id,types))?.Id;
+
+    /// <summary>Why an attempt cannot be made now, or null if it can. Changes nothing.</summary>
+    internal static string? Refusal(CharacterState actor,bool fishing,bool nearWater)
     {
         if(!actor.IsAlive) return "You cannot gather while dead.";
+        if(Cap(actor,fishing)==0) return "This skill is unavailable at your level.";
+        if(!fishing) return null;
+        if((Equipped(actor,Poles)??Carried(actor,Poles))==null) return "You need a fishing pole.";
+        if(Carried(actor,Bait)==null) return "You need fishing bait in your pack.";
+        return nearWater ? null : "Move closer to open water.";
+    }
+
+    internal static string Attempt(CharacterState actor,string zone,bool fishing,bool nearWater,Random rng)
+    {
+        if(Refusal(actor,fishing,nearWater) is {} refusal) return refusal;
         var pack=actor.Inventory;
         string skill=fishing?"Fishing":"Forage";
-        int cap=Workshop.Cap(actor,skill);
-        if(!fishing && actor.Race==RaceId.WoodElf) cap=Math.Max(50,cap);
-        if(cap==0) return "This skill is unavailable at your level.";
+        int cap=Cap(actor,fishing);
         int value=Math.Min(cap,actor.GetSkill(skill));
         FindResult result;
         if(fishing)
         {
-            string? Equipped(EquipSlot slot,HashSet<int> types) =>
-                actor.GetEquippedItem(slot) is {} i && Matches(i.Id,types) ? i.Id : null;
-            string? Carried(HashSet<int> types)=>pack.Root.Contents().FirstOrDefault(i=>Matches(i.Id,types))?.Id;
-            var held=Equipped(EquipSlot.MainHand,Poles);
-            var pole=held??Carried(Poles);
-            if(pole==null) return "You need a fishing pole.";
-            var bait=Carried(Bait);
-            if(bait==null) return "You need fishing bait in your pack.";
-            if(!nearWater) return "Move closer to open water.";
+            var held=Equipped(actor,Poles);
+            var pole=held??Carried(actor,Poles)!;
+            var bait=Carried(actor,Bait)!;
             result=Tables.Value.Cast(zone,value,rng);
             if(result.Outcome is FindOutcome.Found or FindOutcome.LostBait) pack.Take(bait);
             if(result.Outcome==FindOutcome.BrokenPole)

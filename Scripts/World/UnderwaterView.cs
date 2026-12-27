@@ -8,6 +8,9 @@ namespace CampCheck.World;
 /// </summary>
 internal sealed partial class UnderwaterView : CanvasLayer
 {
+    /// <summary>How clear lava is, in metres: at this distance a third of the picture is left. The one value to change for more or less.</summary>
+    internal const float LavaSight = 18f;
+
     private readonly ZoneRegions _water;
     private readonly ZoneSky _sky;
     private readonly ShaderMaterial _shader = new();
@@ -65,7 +68,7 @@ internal sealed partial class UnderwaterView : CanvasLayer
             // Lava glows by itself. The rest gets darker with the hour, but one still sees a few strokes ahead.
             var light = Colors.White.Lerp(_sky.Look.Light, .75f);
             float Thick(float density, float clear = .02f) => Mathf.Lerp(density, MathF.Min(density, clear), portrait);
-            if (lava) _sky.Dive(new Color(.85f, .20f, .03f).Lerp(new Color(.50f, .17f, .06f), portrait), Thick(.2f, .009f));
+            if (lava) _sky.Dive(new Color(.85f, .20f, .03f).Lerp(new Color(.50f, .17f, .06f), portrait), Thick(1f / LavaSight, .009f));
             else if (slime) _sky.Dive(new Color(.13f, .24f, .05f) * light, Thick(.3f));
             else if (wet) _sky.Dive(new Color(.09f, .34f, .40f) * light, Thick(.026f));
             else _sky.Surface();

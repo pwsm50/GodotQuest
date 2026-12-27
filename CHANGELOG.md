@@ -13,7 +13,7 @@
 ## Unreleased — Molten lava
 
 - Lava is no longer a painted picture. Dark crust drifts over glowing rock, cracks open and close, and lava falls run down. This covers every zone through Planes of Power.
-- You see a little farther under lava, enough to make out your own character.
+- Under lava you plainly see your own character at the usual camera distance, and walls within some 15 m through a hot haze.
 - A character who logged out in lava swims on the select screen in plain view, with a light orange tint. The same goes for water and slime in their own colors.
 
 ## Unreleased — Smoother falling
