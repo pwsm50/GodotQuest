@@ -1,6 +1,6 @@
 # Loot tables
 
-Every creature in the 73 launch zones and Greater Faydark drops what its own table says, raid bosses included. The [per-zone pages](../research/loot/README.md) list the items and the chance of each per kill.
+Every creature in the 73 launch zones and Greater Faydark drops what its own table says, raid bosses included. The [later zones](later-zones.md) do too, each as of its own expansion. The [per-zone pages](../research/loot/README.md) list the items and the chance of each per kill.
 
 ## Source
 

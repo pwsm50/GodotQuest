@@ -23,7 +23,7 @@
 "164062":{"n":"a thought leech evoker","m":"tho","k":"Mob","lv":49,"sz":6,"hp":7130,"d":[56,178,20],"w":0.5,"r":45,"lx":51,"f":866},
 "164068":{"n":"an ancient shrieker","m":"shr","k":"Mob","lv":50,"sz":4,"hp":10670,"d":[59,247,18],"w":0.5,"r":45,"lx":54,"f":866},
 "164075":{"n":"an elder thought horror","m":"tho","k":"Mob","lv":62,"sz":9,"hp":66331,"d":[173,650,16],"w":0.5,"r":100,"f":1381},
-"164078":{"n":"Thought Horror Overfiend","m":"tho","k":"Mob","lv":63,"sz":16,"hp":800000,"d":[281,788,7],"w":0,"r":200,"f":1382},
+"164078":{"n":"Thought Horror Overfiend","m":"tho","k":"Mob","lv":63,"sz":16,"hp":800000,"d":[281,788,7],"w":0,"r":200,"f":1382,"raid":true},
 "164081":{"n":"a thought leech","m":"tho","k":"Mob","lv":50,"sz":6,"hp":10750,"d":[97,216,18],"w":0.5,"r":45,"lx":52,"f":866},
 "164082":{"n":"Deklean Korgad","m":"rem","k":"Mob","lv":66,"sz":6,"hp":101516,"d":[147,418,16],"w":0.5,"r":45,"t":1,"f":1383},
 "164098":{"n":"The Burrower Beast","m":"vac","k":"Mob","lv":63,"sz":30,"hp":23000,"d":[6,128,16],"w":0,"r":70},

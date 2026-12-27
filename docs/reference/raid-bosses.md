@@ -2,6 +2,8 @@
 
 22 creatures in the launch zones are raid bosses. They fight as they did around March 2000, just before Kunark. Evidence, conflicts and choices per boss are in [the research](../research/raid-mobs/README.md).
 
+The 168 bosses of the later expansions are [found by the data](later-zones.md) and use the general rules only.
+
 ## Where the parts are
 
 | Part | File |

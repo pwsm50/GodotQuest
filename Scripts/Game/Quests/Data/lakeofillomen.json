@@ -1,7 +1,7 @@
 {"zone":"lakeofillomen","source":"TAKP alkabor_2026-11-18","id":85,"name":"Lake of Ill Omen",
 "types":{
 "85158":{"n":"Trooper Vaurk","m":"ikm","k":"Mob","lv":40,"sz":6.5,"hp":3250,"d":[24,102,24],"w":0.5,"r":60,"t":3,"f":456},
-"85208":{"n":"Xenevorash","m":"ssk","k":"Mob","lv":65,"sz":15,"hp":32000,"d":[73,215,16],"w":0.5,"r":70,"f":79},
+"85208":{"n":"Xenevorash","m":"ssk","k":"Mob","lv":65,"sz":15,"hp":32000,"d":[73,215,16],"w":0.5,"r":70,"f":79,"raid":true},
 "85211":{"n":"Vorash","m":"hum","k":"Mob","lv":59,"sz":6,"hp":24000,"d":[61,177,16],"w":0.5,"r":70,"t":4,"f":79},
 "85223":{"n":"Deep","m":"daf","k":"Mob","lv":58,"sz":5,"hp":18000,"d":[57,169,17],"w":0.5,"r":70,"t":1,"f":79},
 "85224":{"n":"corrupted barracuda","m":"bac","k":"Mob","lv":46,"sz":6,"hp":8000,"d":[31,120,22],"w":0.5,"r":70,"f":79,"swim":true},

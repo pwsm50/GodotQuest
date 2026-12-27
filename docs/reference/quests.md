@@ -5,7 +5,7 @@ EverQuest's quests through Planes of Power run from their original server script
 | | |
 | --- | --- |
 | Scripts | 5,548 in `Quests/`, unchanged, from [EQMacEmu/quests](https://github.com/EQMacEmu/quests) (commit 32a97f18) |
-| Creatures with a script | 3,977 in 173 zones |
+| Creatures with a script | 6,729 in 173 zones |
 | Trades that give something | 1,777 |
 | Items on the ground | 453 spawn places |
 
@@ -45,6 +45,8 @@ A second engine rehearses. It runs a creature's script against a pretend world t
 node tools/import-quests.cjs <EQMacEmu quests folder> <TAKP database dump .sql>
 ```
 
+With `-` for the folder, only the data is built again and the scripts stay.
+
 It writes `Quests/` and `Scripts/Game/Quests/Data/` (creatures, routes, ground items, starting notes). Do not edit either by hand.
 
 ## Checking
@@ -60,7 +62,6 @@ Six zones passed on a made-up map: Greater Faydark, Rathe Mountains, West Freepo
 
 - Scripted duels work, but nobody joins them, so larger scripted battles may not play out in full.
 - A script cannot change a creature's race or looks.
-- Creatures of Kunark and later zones have no loot of their own yet, so quest pieces they should drop are missing.
 - In the 74 zones that can be entered, about 370 of 1,644 trades want something that cannot be had yet: about 150 a tradeskill product, about 190 an item from a zone that is not open or was added later, 3 a foraged or fished item, and for about 20 no source was found.
 - Ten scripts belong to creatures that the server data does not have, and five Greater Faydark quest givers (Aliafya Mistrunner, Josylyn Greenblade, Samatansyn Flamecaller, Sarialiyn Tranquilsong, Tilania Shadowwalker) are not placed there. Nobody can take their items.
 - No tradeskill combines, foraging or fishing. Quests that need their products can only be finished with items from elsewhere.

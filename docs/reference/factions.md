@@ -54,7 +54,7 @@ Scripts can move a character to another faction group, or to none, until it come
 ## Known gaps
 
 - The quest script for Kael's armor raises faction 188, which is Yeti. Kromrif (419) was probably meant. The scripts are unchanged, so the mistake is in the game.
-- Of 125 merchants that keep goods back, 52 are in the merchant data. The others stand in zones without it.
+- Of 125 merchants that keep goods back, 113 are in the merchant data.
 
 ## Research the game does not use
 

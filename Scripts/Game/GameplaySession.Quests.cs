@@ -44,9 +44,9 @@ public partial class GameplaySession
         _questStage = new RehearsalWorld(_questWorld);
         var raised = Content.Zone.Scripted.Events.SelectMany(e => e.On.Append(e.Say).Concat(e.Cycle > 0 ? e.Sets.SelectMany(s => s.Types) : [])).ToHashSet();
         var speakers = Content.Zone.Dialogs.Select(d => d.Speaker).Where(s => s != 0).ToHashSet();
-        // The spawn rules and the boss rules already do what these scripts would do on a death or in a fight.
+        // The spawn rules and the rules of the old bosses already do what these scripts would do on a death or in a fight.
         // Away from home a script's places and helpers do not exist, so there it only talks and trades.
-        bool OnlyTalks(SpawnedNpc npc) => npc.Def.HomeZone is { } home && home != _world.ZoneCode || npc.Def.IsRaidBoss || raised.Contains(npc.Def.NpcTypeId);
+        bool OnlyTalks(SpawnedNpc npc) => npc.Def.HomeZone is { } home && home != _world.ZoneCode || RaidMobs.Find(npc.Def.NpcTypeId) != null || raised.Contains(npc.Def.NpcTypeId);
         bool Ignored(SpawnedNpc npc) => DataZone(npc.Def) == _world.ZoneCode && speakers.Contains(npc.Def.NpcTypeId);
         Quests = new QuestEngine(_questWorld) { OnlyTalks = OnlyTalks, Ignored = Ignored };
         _questTrial = new QuestEngine(_questStage, rehearses: true) { OnlyTalks = OnlyTalks, Ignored = Ignored };

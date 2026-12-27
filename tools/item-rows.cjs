@@ -55,4 +55,25 @@ function itemRow(i,id,known){
   return o;
 }
 
-module.exports={slug,stacks,effectsOf,itemRow};
+// These two have no textures in the local files. Kunark's scale armor is worn by the chain classes.
+const OLDER_LOOK={5:0,7:2};
+// Held things without a model in the local files take the most common model of their type.
+const NO_MODEL=new Set(['it11011','it230','it10754','it10766','it10686','it10757','it10695']);
+
+/** Item type to its most common model, from all rows of the items table. */
+function usualModels(all){
+  const count=new Map,usual=new Map;
+  for(const i of all) if(/^IT\d+$/.test(i.idfile||'')&&!['IT63','IT64'].includes(i.idfile)&&!NO_MODEL.has(i.idfile.toLowerCase())){
+    const c=count.get(i.itemtype)??count.set(i.itemtype,new Map).get(i.itemtype); c.set(i.idfile,(c.get(i.idfile)??0)+1); }
+  for(const [type,c] of count) usual.set(type,[...c].sort((a,b)=>b[1]-a[1])[0][0].toLowerCase());
+  return usual;
+}
+
+/** Gives a row a look that the local files have. */
+function drawable(row,usual){
+  if(row.material in OLDER_LOOK) { row.material=OLDER_LOOK[row.material]; if(!row.material) delete row.material; }
+  if(NO_MODEL.has(row.model)) row.model=usual.get(row.type);
+  return row;
+}
+
+module.exports={slug,stacks,effectsOf,itemRow,usualModels,drawable};

@@ -1,6 +1,6 @@
 {"zone":"cobaltscar","source":"TAKP alkabor_2026-11-18, reconstruction, not data of its time",
 "types":{
-"117000":{"n":"Kelorek`Dar","m":"sed","k":"Mob","lv":65,"sz":25,"hp":100000,"d":[63,219,15],"w":0.5,"r":100,"t":1,"f":824},
+"117000":{"n":"Kelorek`Dar","m":"sed","k":"Mob","lv":65,"sz":25,"hp":100000,"d":[63,219,15],"w":0.5,"r":100,"t":1,"f":824,"raid":true},
 "117001":{"n":"a wyvern","m":"wyv","k":"Mob","lv":38,"sz":12,"hp":3196,"d":[24,98,24],"w":0.5,"r":100,"lx":42,"t":1,"f":445},
 "117002":{"n":"an outcast siren","m":"sir","k":"Mob","lv":45,"sz":6,"hp":4400,"d":[29,115,24],"w":0.5,"r":100},
 "117003":{"n":"Azureake","m":"drk","k":"Mob","lv":50,"sz":6,"hp":10500,"d":[40,137,20],"w":0.5,"r":60,"t":3,"f":1134,"lim":1},
