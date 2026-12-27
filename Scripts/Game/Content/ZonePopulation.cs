@@ -128,16 +128,6 @@ internal sealed record SpawnCondition(int Id, string Name, int Boot, int Change,
     }
 }
 
-/// <summary>Norrath's clock: a day takes 72 minutes. It follows the computer's clock, so it needs no saving.</summary>
-internal static class GameClock
-{
-    internal const float SecondsPerHour = 180f;
-    internal static long? Fixed { get; set; }
-    public static long Minutes => Fixed ?? DateTimeOffset.UtcNow.ToUnixTimeSeconds() / 3;
-    public static int HourOf(long minutes) => (int)(minutes / 60 % 24);
-    public static string Describe() => $"{HourOf(Minutes):00}:{Minutes % 60:00}";
-}
-
 /// <summary>
 /// Every researched spawn of one zone, read from Populations/&lt;zone&gt;.json. tools/build-populations.cjs writes
 /// those files. Weights and timers come from a later emulator database, not from launch.
