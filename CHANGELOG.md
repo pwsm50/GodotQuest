@@ -1,5 +1,9 @@
 # EverQuest changelog
 
+## Unreleased — Floors you could see through from below
+
+EverQuest left out the underside of some floors, so from the pool under North Freeport's marble hall Lanis Herion seemed to float: you looked straight through the balcony she stands on. Such floors now get an underside when a zone loads, in every zone, and ceilings that show from above get a top. Glass skylights stay open to the sky.
+
 ## Unreleased — Monks punch with both hands
 
 A monk's empty off hand now punches as well, bare-handed or beside a one-handed weapon.
