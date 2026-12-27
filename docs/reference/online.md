@@ -6,7 +6,7 @@ Doors, levers and lifts, the time of day and the weather are the same for everyo
 
 Everyone sees corpses with something on them, and the corpses of players. A corpse whose loot is not free disappears for the others when its owner leaves the zone, and comes back with them.
 
-**Not shared yet:** groups and helpful spells on other players.
+**Not shared yet:** trading between players, resurrecting each other, and pets, which only their owner sees fight.
 
 ## Fighting together
 
@@ -17,6 +17,15 @@ Everyone sees corpses with something on them, and the corpses of players. A corp
 - Something lying on the ground is there once. The first to reach for it gets it.
 - A creature lets go when its foe dies, feigns death, leaves the zone or logs out.
 - Test players (`/bot`, `/summongroup`, `/summonraid`) do not work in shared zones.
+
+## Groups, raids and help
+
+- Click a player and use the menu of the target frame, or type `/invite name`. They get the Join/Deny window and have a minute to answer. A name works in every zone.
+- `/kick`, `/leave`, `/groupleader`, `/raidinvite`, `/raidkick`, `/raidloot` and `/raiddisband` work as with test players. A raid takes a whole group when its leader accepts. A server has one raid at a time, of up to 24.
+- The group lasts when somebody changes zones. The window then shows their zone. Logging out leaves the group.
+- `/g` and `/raid` reach the group and the raid in every zone.
+- Whoever is in the group and within 100 m of a kill shares its experience. The loot goes to the group that did the most damage, and in it to whoever did the most. In a raid the loot rule decides instead.
+- Target a player to heal or strengthen them. Group spells and songs reach the group in the same zone. Anybody can be helped, as in EverQuest.
 
 ## Every server is its own world
 
@@ -95,6 +104,8 @@ A player's computer keeps `online.json` (addresses, account names and certificat
 - `WorldSession.Server.cs` loads a zone without pictures. `GameplaySession.Server.cs` runs its creatures, with one `Fighter` for each player.
 - `GameplaySession.Shared.cs` is the game's side: it shows the server's creatures and runs the swings and spells of those that are after its own player. `CombatEngine.Shared.cs` has what both need of combat.
 - `GameplaySession.Bodies.cs` tells the server about corpses and free loot. What is on a corpse belongs to one game, or to the server once it is free, and never to two.
+- `GameServer.Parties.cs` keeps groups, the raid and invitations with the same `PartyRoster` the game uses for test players. `GameplaySession.FarParties.cs` shows them in a game: `PartyRoster.Far` sends every change to the server, and `Mirror` takes over the answer.
+- A spell on another player goes to their game (`IFarAid`), which works out what it does with its own `LandOnPlayer`.
 - `DoorBook.cs` knows which doors are open. The private world and the server use the same class. Online, a game asks the server to move a door and shows what it answers.
 - `ServerFiles.cs` gathers the zone files (`--server-files <folder>`).
 - The time of day follows the server's clock.

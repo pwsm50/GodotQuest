@@ -72,11 +72,12 @@ public static class ZoneCacheReader
         int added = 0;
         Parallel.For(0, cells.Length, c => Interlocked.Add(ref added, OpenFloors.Close(cells[c], id => id >= 0 && id < oneSided.Length && oneSided[id])));
         undersides = added;
-        foreach (var glass in cells.SelectMany(c => c).Where(s => s.MaterialId >= 0 && s.MaterialId < materials.Length && GlassPanes.IsGlass(materials[s.MaterialId])).GroupBy(s => s.MaterialId))
-            foreach (var tile in GlassPanes.Tiles(Join(glass.Key, [.. glass])))
+        bool Alone(int id) => id >= 0 && id < materials.Length && (GlassPanes.IsGlass(materials[id]) || GlassFire.IsFire(materials[id]));
+        foreach (var glass in cells.SelectMany(c => c).Where(s => Alone(s.MaterialId)).GroupBy(s => s.MaterialId))
+            foreach (var tile in GlassFire.IsFire(materials[glass.Key]) ? GlassFire.Strips(Join(glass.Key, [.. glass])) : GlassPanes.Tiles(Join(glass.Key, [.. glass])))
                 if (BuildMesh([tile], materials) is { } pane)
                     result.Add(new ZoneBlock(Mathf.FloorToInt(tile.Positions[0] / meta.CellSize), Mathf.FloorToInt(tile.Positions[2] / meta.CellSize), pane, tile.TriangleCount, false, []));
-        foreach (var surfaces in cells) surfaces.RemoveAll(s => s.MaterialId >= 0 && s.MaterialId < materials.Length && GlassPanes.IsGlass(materials[s.MaterialId]));
+        foreach (var surfaces in cells) surfaces.RemoveAll(s => Alone(s.MaterialId));
         for (int c = 0; c < cells.Length; c++)
         {
             var cell = meta.Cells[c];

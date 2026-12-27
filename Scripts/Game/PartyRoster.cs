@@ -1,4 +1,5 @@
 using CampCheck.Game.Characters;
+using CampCheck.Net;
 
 namespace CampCheck;
 
@@ -28,6 +29,28 @@ internal sealed class PartyRoster(CharacterState local)
     private int _next;
     internal event Action? Changed;
     internal event Action<string>? Notice;
+    /// <summary>On a server: asks it instead. The answer comes through <see cref="Mirror"/>.</summary>
+    internal Func<PartyAct,CharacterState?,string,int,bool>? Far;
+
+    /// <summary>Takes over what the server says about the player's own group and raid.</summary>
+    internal void Mirror(List<CharacterState> own,List<List<CharacterState>>? raid,List<CharacterState> loose,CharacterState? leader,RaidLoot mode,int dice)
+    {
+        _parties.Clear();
+        Unassigned.Clear();
+        Party Make(List<CharacterState> members)
+        {
+            var g=new Party();
+            g.Members.AddRange(members);
+            if(members.Count>0) _parties.Add(g);
+            return g;
+        }
+        Make(own);
+        for(int i=0;i<Groups.Length;i++) Groups[i]=raid==null ? new() : Make(raid[i]);
+        Unassigned.AddRange(loose);
+        (RaidLeader,Mode,Dice)=(raid==null ? null : leader,mode,dice);
+        Changed?.Invoke();
+    }
+
     /// <summary>Holds back the notices while a whole group or raid is put together or dismissed.</summary>
     internal bool Quiet;
     private void Tell(string message) { if(!Quiet) Notice?.Invoke(message); }
@@ -44,6 +67,7 @@ internal sealed class PartyRoster(CharacterState local)
 
     internal bool CreateGroup(CharacterState leader)
     {
+        if(Far!=null) return Far(PartyAct.CreateGroup,null,"",0);
         if(Of(leader)!=null || InRaid(leader)) return Fail("Already grouped.");
         Start(leader);
         return Done($"{leader.Name} formed a group.");
@@ -51,6 +75,7 @@ internal sealed class PartyRoster(CharacterState local)
 
     internal bool Invite(CharacterState sender,CharacterState member)
     {
+        if(Far!=null) return Far(PartyAct.Invite,member,"",0);
         if(sender==member || Of(member)!=null) return Fail("That player is already grouped or is you.");
         if(Unassigned.Contains(sender) || InRaid(member) && !InRaid(sender)) return Fail("Cannot invite across raids.");
         if(InRaid(sender) && !InRaid(member))
@@ -67,6 +92,7 @@ internal sealed class PartyRoster(CharacterState local)
 
     internal bool Kick(CharacterState sender,CharacterState member)
     {
+        if(Far!=null) return Far(PartyAct.Kick,member,"",0);
         var group=Of(sender);
         if(group==null || group.Leader!=sender || Of(member)!=group || member==sender)
             return Fail("Only a group leader can remove another member of their own group.");
@@ -81,6 +107,7 @@ internal sealed class PartyRoster(CharacterState local)
 
     internal bool CreateRaid(CharacterState sender)
     {
+        if(Far!=null) return Far(PartyAct.CreateRaid,null,"",0);
         if(RaidLeader!=null) return Fail("A raid already exists.");
         var group=Of(sender)??Start(sender);
         RaidLeader=sender;
@@ -92,6 +119,7 @@ internal sealed class PartyRoster(CharacterState local)
 
     internal bool RaidInvite(CharacterState sender,CharacterState member)
     {
+        if(Far!=null) return Far(PartyAct.RaidInvite,member,"",0);
         if(sender==member || InRaid(member)) return Fail("That player is already in the raid or is you.");
         if(RaidLeader==null && Of(sender)!=null && Of(sender)==Of(member)) return CreateRaid(sender);
         if(RaidLeader==null) CreateRaid(sender);
@@ -116,6 +144,7 @@ internal sealed class PartyRoster(CharacterState local)
 
     internal bool Promote(CharacterState sender,CharacterState member)
     {
+        if(Far!=null) return Far(PartyAct.Promote,member,"",0);
         if(sender!=RaidLeader || !InRaid(member) || Of(member)==null) return Fail("Select a grouped raider as raid leader.");
         var group=Of(member)!;
         group.Members.Remove(member);
@@ -125,6 +154,7 @@ internal sealed class PartyRoster(CharacterState local)
 
     internal bool Move(CharacterState sender,CharacterState member,int index,CharacterState? swap=null)
     {
+        if(Far!=null) return Far(PartyAct.Move,member,swap?.Name??"",index);
         if(sender!=RaidLeader || !InRaid(member) || index is <0 or >3) return Fail("Invalid raid move.");
         var src=Of(member);
         var dest=Groups[index];
@@ -144,6 +174,7 @@ internal sealed class PartyRoster(CharacterState local)
 
     internal bool RaidKick(CharacterState sender,CharacterState member)
     {
+        if(Far!=null) return Far(PartyAct.RaidKick,member,"",0);
         if(sender!=RaidLeader || member==sender || !InRaid(member)) return Fail("Only the raid leader can remove another raider.");
         return Leave(member);
     }
@@ -154,6 +185,7 @@ internal sealed class PartyRoster(CharacterState local)
     /// </summary>
     internal bool Leave(CharacterState member)
     {
+        if(Far!=null) return Far(PartyAct.Leave,null,"",0);
         var group=Of(member);
         bool raid=InRaid(member),led=group?.Leader==member;
         if(group==null && !raid) return Fail($"{member.Name} is not in a group.");
@@ -180,6 +212,7 @@ internal sealed class PartyRoster(CharacterState local)
 
     internal bool DisbandRaid(CharacterState sender)
     {
+        if(Far!=null) return Far(PartyAct.Disband,null,"",0);
         if(sender!=RaidLeader) return Fail("Only the raid leader can disband.");
         EndRaid("Raid disbanded. Groups stay together.");
         Changed?.Invoke();
@@ -197,6 +230,7 @@ internal sealed class PartyRoster(CharacterState local)
 
     internal bool SetLoot(CharacterState sender,RaidLoot mode,int dice=100)
     {
+        if(Far!=null) return Far(PartyAct.Loot,null,mode.ToString(),dice);
         if(sender!=RaidLeader) return Fail("Only the raid leader can set loot.");
         if(dice is <2 or >1000000) return Fail("Choose a roll maximum from 2 to 1000000.");
         Mode=mode;
@@ -207,6 +241,7 @@ internal sealed class PartyRoster(CharacterState local)
 
     internal void SetDice(CharacterState sender,int value)
     {
+        if(Far!=null) { Far(PartyAct.Dice,null,"",value); return; }
         if(sender==RaidLeader && value is >=2 and <=1000000) Dice=value;
     }
 

@@ -14,6 +14,8 @@ internal partial class PartyWindows : CanvasLayer
     private readonly List<PlayerFrame> _frames=[];
     private const int FramePitch=112+PlayerFrame.EffectRoom;
     private readonly Dictionary<string,CharacterState> _drag=[];
+    /// <summary>The zone of somebody who is in another one. It takes the place of their level and class.</summary>
+    internal Func<CharacterState,string?> Whereabouts=_=>null;
     private double _elapsed;
     private bool _dirty=true;
 
@@ -85,7 +87,7 @@ internal partial class PartyWindows : CanvasLayer
                 var frame=At(_party,new PlayerFrame("party_"+_frames.Count),8,0,504,112);
                 _frames.Add(frame);
                 frame.Actions=()=>MemberActions(member);
-                _refresh.Add(()=>frame.ShowUnit($"{(party.Leader==member?"★ ":"")}{member.Name}   ·   {member.Level} {member.ClassName}",
+                _refresh.Add(()=>frame.ShowUnit($"{(party.Leader==member?"★ ":"")}{member.Name}   ·   {Whereabouts(member)??$"{member.Level} {member.ClassName}"}",
                     member.Hp,member.MaxHp,effects:member.ActiveEffects,player:member,assets:_assets));
             }
             _refresh.Add(()=>{

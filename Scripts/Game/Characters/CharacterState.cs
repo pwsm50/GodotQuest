@@ -831,6 +831,13 @@ public sealed class CharacterState
 
     // ----------------------------------------------------------------- resources and combat
 
+    /// <summary>For a character that stands for somebody whose own game has the rest: how they are there.</summary>
+    internal void Mirror(int hp, int maxHp, int mana, int maxMana)
+    {
+        (_maxHp, _maxMana) = (Math.Max(1, maxHp), Math.Max(0, maxMana));
+        (_hp, _mana) = (Math.Clamp(hp, 0, _maxHp), Math.Clamp(mana, 0, _maxMana));
+    }
+
     /// <summary>Sets the hit points of a living character, for quest scripts.</summary>
     internal void SetHp(int hp)
     {
