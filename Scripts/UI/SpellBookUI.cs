@@ -168,17 +168,25 @@ public partial class SpellBookUI : CanvasLayer
         ApplyFilters();
     }
 
-    private int _lastLevel;
+    private int _lastLevel, _learned;
     private void OnCharacterChanged()
     {
-        if (_open && (_lastLevel != _character.Level || _known.Count != _character.KnownAbilityIds.Count)) RefreshKnown();
+        if (_open && (_lastLevel != _character.Level || _learned != _character.KnownAbilityIds.Count)) RefreshKnown();
     }
     public override void _ExitTree()
     {
 
         _character.Changed -= OnCharacterChanged;
     }
-    private bool Available(AbilityDef a) => a.Level <= _character.Level && _character.KnowsAbility(a.Id);
+    /// <summary>Draws the list again without moving it, after an icon or the usable abilities changed.</summary>
+    internal void Redraw()
+    {
+        if (!_open) return;
+        int at = _scroll.ScrollVertical;
+        RefreshKnown();
+        Callable.From(() => _scroll.ScrollVertical = at).CallDeferred();
+    }
+    private bool Available(AbilityDef a) => _character.CanUse(a);
     private void ApplyFilters()
     {
         if (_filterSync) return;
@@ -189,9 +197,11 @@ public partial class SpellBookUI : CanvasLayer
         _toggle.AddThemeStyleboxOverride("normal", Style(_showAll ? "453b2b" : "15151a", _showAll ? "a98941" : Line, 22));
         for (int i = 0; i < 4; i++) Mark(_types[i], _type == i);
         int lo = (int)Math.Min(_min.Value, _max.Value), hi = (int)Math.Max(_min.Value, _max.Value);
-        var all = AbilityDatabase.ForClass(_character.Class);
-        var query = all.Where(a => a.Level >= lo && a.Level <= hi && a.Name.Contains(_search.Text.Trim(), StringComparison.OrdinalIgnoreCase)
-            && (_showAll || a.Level <= _character.Level)
+        var all = AbilityDatabase.For(_character);
+        string term = _search.Text.Trim();
+        var query = all.Where(a => a.Level >= lo && a.Level <= hi && (a.Name.Contains(term, StringComparison.OrdinalIgnoreCase)
+                || _character.AllAbilities && ClassLabel(a).Contains(term, StringComparison.OrdinalIgnoreCase))
+            && (_showAll || a.Level <= _character.Level || _character.AllAbilities)
             && (_type == 0 || KindName(a) == KindOptions[_type] || _type == 3 && a.Kind == AbilityKind.Instrument)
             && (_category.Selected <= 0 || CategoriesFor(a).Contains(CategoryOptions[_category.Selected])));
         var sorted = _sort.Selected switch
@@ -269,6 +279,7 @@ public partial class SpellBookUI : CanvasLayer
         BardInstrument.Brass => ("note", 1),
         _ => a.Kind == AbilityKind.Spell ? ("star", 5) : a.Id.Contains("melody") ? ("note", 4) : ("MainHand", 1)
     };
+    private static string ClassLabel(AbilityDef a) => Enum.TryParse<ClassId>(a.ClassName, true, out var id) ? ClassicCharacterData.GetClass(id).Name : a.ClassName;
     private static string Timing(AbilityDef a) => a.IsInstant ? "Instant" : $"{a.CastTimeSeconds:0.#} seconds";
     private void RefreshBook()
     {
@@ -296,7 +307,7 @@ public partial class SpellBookUI : CanvasLayer
             Txt(row, a.Name, 130, 10, 1260, 56, 32, Gold, true);
             string instrument = a.InstrumentType == BardInstrument.None ? "" : $"   ·   {a.InstrumentType}";
             string availability = a.Level > _character.Level ? $"Available at level {a.Level}" : "Not learned";
-            Txt(row, $"{KindName(a)}{instrument}   ·   {(locked ? availability : Timing(a))}", 130, 62, 1220, 44, 23, Muted);
+            Txt(row, $"{(_character.AllAbilities ? ClassLabel(a) + "   ·   " : "")}{KindName(a)}{instrument}   ·   {(locked ? availability : Timing(a))}", 130, 62, 1220, 44, 23, Muted);
             Box(row, 1506, 34, 144, 48, "24221f", "655332", 12);
             Txt(row, locked ? $"Level {a.Level}" : $"Lv {a.Level}", 1506, 34, 144, 48, 22, a.Level == _character.Level ? Green : Gold, align: Center, bold: true);
             if (locked) row.Modulate = new Color(.72f, .72f, .72f, .56f);
@@ -312,7 +323,7 @@ public partial class SpellBookUI : CanvasLayer
     {
         HideTip();
         var (icon, tone) = Symbol(a);
-        var t = _tip = Tip(_root, 756, icon, tone, a.Name, $"{_character.ClassName}  —  Level {a.Level}");
+        var t = _tip = Tip(_root, 756, icon, tone, a.Name, $"{ClassLabel(a)}  —  Level {a.Level}");
         int y = 170;
         void Fact(string key, string value)
         {
@@ -350,10 +361,10 @@ public partial class SpellBookUI : CanvasLayer
     }
     private void RefreshKnown()
     {
-        var knownIds = new HashSet<string>(_character.KnownAbilityIds, StringComparer.OrdinalIgnoreCase);
+        _search.PlaceholderText = _character.AllAbilities ? "Search by name or class…" : "Search songs and abilities…";
         _known.Clear();
-        foreach (AbilityDef ability in AbilityDatabase.ForClass(_character.Class))
-            if (knownIds.Contains(ability.Id)) _known.Add(ability);
+        foreach (AbilityDef ability in AbilityDatabase.For(_character))
+            if (_character.KnowsAbility(ability.Id)) _known.Add(ability);
         _known.Sort(static (a, b) =>
         {
             int level = a.Level.CompareTo(b.Level);
@@ -363,6 +374,7 @@ public partial class SpellBookUI : CanvasLayer
             return string.Compare(a.Name, b.Name, StringComparison.OrdinalIgnoreCase);
         });
         _lastLevel = _character.Level;
+        _learned = _character.KnownAbilityIds.Count;
         _badge.Text = _picked != null ? _prompt : $"{_character.Name}   •   {_character.ClassName}   •   Level {_character.Level}";
         ApplyFilters();
 

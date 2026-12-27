@@ -16,6 +16,7 @@ internal partial class SongRow : Control
     private readonly List<Slot> _slots = new();
     private readonly Label _name;
     private readonly Control _items;
+    private int _icons;
 
     internal int CountForTest => _slots.Count;
     internal string NameForTest => _name.Text;
@@ -33,7 +34,7 @@ internal partial class SongRow : Control
 
     public void Sync(IReadOnlyList<SongStatus> songs)
     {
-        if (!songs.Select(s=>s.Song).SequenceEqual(_slots.Select(s=>s.Song))) Rebuild(songs);
+        if (_icons != GameIcons.Version || !songs.Select(s=>s.Song).SequenceEqual(_slots.Select(s=>s.Song))) Rebuild(songs);
         Visible = songs.Count>0;
         string singing = "";
         for (int i=0; i<songs.Count; i++)
@@ -56,6 +57,7 @@ internal partial class SongRow : Control
 
     private void Rebuild(IReadOnlyList<SongStatus> songs)
     {
+        _icons = GameIcons.Version;
         Clear(_items);
         _slots.Clear();
         int span = songs.Count*Pitch-(Pitch-Cell);

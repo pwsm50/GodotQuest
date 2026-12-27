@@ -1,5 +1,13 @@
 # Camp Check changelog
 
+## Unreleased — All abilities and an icon picker in debug mode
+
+The debug window (F8) has two new buttons.
+
+Use all abilities lets the character use every spell, song and ability of every class. They need no level, mana or class skill, do not fizzle, and are not interrupted by hits. Range, targets, reuse timers and moving still count. The spell book lists every class and every class gets Melody slots. Nothing is learned, casting raises no skill, and hotbar and Melody slots have a separate debug set. Turning it off, or turning debug mode off, brings back the learned abilities and the normal slots, and ends borrowed songs, buffs and pets. Experience and loot from kills are real either way.
+
+Pick icons lists every spell, song, ability and item, with tabs for what is missing or borrowed, and assigns any EverQuest icon with a click. Picks are saved in `%APPDATA%\CampCheck\icon-choices.json`. See [icons](docs/reference/icons.md#picking-icons-by-hand).
+
 ## Unreleased — Click to pick up items
 
 Clicking an item puts it on the cursor and clicking again drops it or swaps it with the item there. Escape puts it back. Shift-click equips and unequips without replacing worn gear, and Ctrl-click asks how many of a stack to take. Dragging still works.

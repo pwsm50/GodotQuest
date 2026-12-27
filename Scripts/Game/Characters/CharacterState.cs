@@ -682,8 +682,26 @@ public sealed class CharacterState
 
     // ----------------------------------------------------------------- abilities, skills, quests
 
-    public bool KnowsAbility(string abilityId)
+    /// <summary>Debug: every ability of every class works, free of level, mana and fizzles. What was learned is untouched.</summary>
+    internal bool AllAbilities { get; private set; }
+
+    internal void SetAllAbilities(bool on)
+    {
+        if (AllAbilities == on) return;
+        AllAbilities = on;
+        NotifyChanged();
+    }
+
+    /// <summary>The character really learned it, whatever debug mode allows.</summary>
+    public bool HasLearned(string abilityId)
         => !string.IsNullOrWhiteSpace(abilityId) && _abilitySources.ContainsKey(abilityId.Trim());
+
+    public bool KnowsAbility(string abilityId)
+        => HasLearned(abilityId) || AllAbilities && Combat.AbilityDatabase.Get(abilityId) != null;
+
+    /// <summary>Known and within the character's level.</summary>
+    public bool CanUse(Combat.AbilityDef ability)
+        => AllAbilities || ability.Level <= _level && HasLearned(ability.Id);
 
     public bool LearnAbility(string abilityId, string source = "auto")
     {

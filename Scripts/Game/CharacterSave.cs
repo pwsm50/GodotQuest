@@ -36,6 +36,8 @@ public sealed class CharacterSave
             EffectTimer = 0;
             Pet = null;
             Cooldowns.Clear();
+            // The class keeps its normal hotbars. The debug set moves along to the next class.
+            if (DebugAbilities) (Hotbars,OtherHotbars) = (OtherHotbars,Hotbars);
             ClassLoadouts[Draft.Class] = new(Gear,Bag,Skills,Abilities,Hotbars,Gems,Pack);
             if (!ClassLoadouts.Remove(next.Class,out var loadout))
             {
@@ -48,6 +50,7 @@ public sealed class CharacterSave
                     new(fresh.KnownAbilitySources),[],[]);
             }
             (Gear,Bag,Skills,Abilities,Hotbars,Gems,Pack) = loadout;
+            if (DebugAbilities) (Hotbars,OtherHotbars) = (OtherHotbars,Hotbars);
             Hp = Mana = Endurance = int.MaxValue;
         }
         Draft = next.Clone();
@@ -60,6 +63,10 @@ public sealed class CharacterSave
     public bool DebugEnabled { get; set; }
     public bool DebugPanelOpen { get; set; }
     public bool DebugFlying { get; set; }
+    /// <summary>All abilities are allowed. Hotbars and Melody then hold the debug set and the Other ones the normal set.</summary>
+    public bool DebugAbilities { get; set; }
+    public HotbarSave[] OtherHotbars { get; set; } = [];
+    public string[] OtherMelody { get; set; } = [];
     public float DebugSpeed { get; set; } = 18f;
     public float[] Location { get; set; } = [];
     public int Level { get; set; }
@@ -122,6 +129,9 @@ public sealed class CharacterSave
         Abilities = new(c.KnownAbilitySources);
         Hotbars = game.ActionBar.Snapshot();
         Melody = game.Combat.MelodySlots.ToArray();
+        DebugAbilities = c.AllAbilities;
+        OtherHotbars = game.OtherHotbars;
+        OtherMelody = game.OtherMelody;
         Completed = Completed.Union(game.Content.Quests.CompletedQuestIds).ToArray();
         foreach (string id in Completed) Quests.Remove(id);
         foreach (var q in game.Content.Quests.ActiveEntries)
@@ -132,6 +142,8 @@ public sealed class CharacterSave
     {
         var g = world.Gameplay!;
         g.Character.RestoreSave(this);
+        g.Character.SetAllAbilities(DebugEnabled && DebugAbilities);
+        (g.OtherHotbars,g.OtherMelody) = (OtherHotbars ?? [],OtherMelody ?? []);
         g.Combat.AddCoins(Copper);
         g.Loot.Restore(ZoneLoot.GetValueOrDefault(world.ZoneCode)??[],LootRules);
         g.Combat.RestoreCompanionAndCooldowns(Pet,Cooldowns);

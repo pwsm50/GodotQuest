@@ -60,8 +60,8 @@ internal partial class MacroWindow : CanvasLayer
         if(Visible) { Close(); return; }
         _ability.Clear();
         _ability.AddItem("+ Spell, song or ability");
-        foreach(var a in AbilityDatabase.ForClass(_character.Class).Where(a=>_character.KnowsAbility(a.Id) && a.Level<=_character.Level).OrderBy(a=>a.Name))
-            _ability.AddItem(a.Name);
+        foreach(var a in AbilityDatabase.For(_character).Where(_character.CanUse).Select(a=>a.Name).Distinct().Order())
+            _ability.AddItem(a);
         ListEntries();
         Show();
     }
