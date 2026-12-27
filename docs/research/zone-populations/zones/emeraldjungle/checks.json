@@ -1,0 +1,353 @@
+{
+ "schemaVersion": 1,
+ "zone": "emeraldjungle",
+ "stats": {
+  "takpPoints": 264,
+  "takpGroups": 102,
+  "takpGrids": 10,
+  "takpWaypoints": 1054,
+  "peqPoints": 264,
+  "peqGrids": 220,
+  "samePlace": 13,
+  "multiEntryGroups": 39,
+  "linkedPools": 0,
+  "rares": 10,
+  "laterOnlyPoints": 1,
+  "flaggedPoints": 0,
+  "byKind": {
+   "animal": 96,
+   "mob": 144,
+   "named": 20,
+   "invisibleTrigger": 1,
+   "questNpc": 3
+  },
+  "issues": {
+   "floorMismatch": 14
+  }
+ },
+ "transform": {
+  "method": "share of spawn points with a surface 10 below to 3 above the origin in the extracted collision mesh, for all 8 axis conventions",
+  "verified": true,
+  "best": {
+   "sceneX": "-y",
+   "sceneZ": "x",
+   "supported": 253,
+   "tested": 264
+  },
+  "runnerUp": {
+   "sceneX": "-y",
+   "sceneZ": "-x",
+   "supported": 74
+  },
+  "recommendedGameMetres": "(-y, z, x) * 0.3048"
+ },
+ "crossCheck": {
+  "eqAtlas": {
+   "url": "https://eqatlas.ca/emeraldjungle.html",
+   "textDate": "08/13/00",
+   "mapDate": "06/03/01",
+   "maintainerUpdated": null,
+   "types": [
+    "Erollisi Mantraps",
+    "Erollisi Bloodthorn",
+    "Frenzied Leeches",
+    "Giant Leeches",
+    "Giant Frenzied Leeches",
+    "Raging Tiger",
+    "Raging Gorilla",
+    "Tatterback Ape",
+    "Tottering Gorilla",
+    "Great Spurbone Skeleton",
+    "Plaguedbone Skeleton",
+    "Soulsipper",
+    "Trakaraptor"
+   ],
+   "notable": [
+    "Engorged Soulsipper",
+    "Severilous",
+    "Totem Fiendling"
+   ],
+   "unmatchedTypes": [
+    "Giant Leeches",
+    "Plaguedbone Skeleton"
+   ],
+   "unmatchedNotable": [
+    "Totem Fiendling"
+   ]
+  },
+  "eqlWiki": null,
+  "wikiTimerTable": null,
+  "modalRespawnSeconds": 360
+ },
+ "scriptedSpawns": [
+  {
+   "call": "spawn2",
+   "npcTypeId": 94008,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 2,
+   "source": "takp-quests",
+   "file": "emeraldjungle/#tainted_gorilla.lua",
+   "name": "corrupted gorilla"
+  },
+  {
+   "call": "unique_spawn",
+   "npcTypeId": 94017,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 27,
+   "source": "takp-quests",
+   "file": "emeraldjungle/#The_Spirit_of_Rage.lua",
+   "name": "Omakin the Stalker"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 94126,
+   "grid": 0,
+   "x": 4054,
+   "y": -690,
+   "z": -44,
+   "heading": 0,
+   "line": 12,
+   "source": "takp-quests",
+   "file": "emeraldjungle/Scout_Vyrak.lua",
+   "name": "The Spirit of Rage"
+  },
+  {
+   "call": "unique_spawn",
+   "npcTypeId": 94015,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 13,
+   "source": "takp-quests",
+   "file": "emeraldjungle/Scout_Vyrak.lua",
+   "name": "Scout Vyrak"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 94140,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 11,
+   "source": "peq-quests",
+   "file": "emeraldjungle/#tainted_gorilla.pl",
+   "name": null
+  }
+ ],
+ "scripts": [
+  {
+   "source": "takp-quests",
+   "file": "emeraldjungle/#Scout_Vyrak.lua",
+   "npcName": "Scout Vyrak",
+   "say": false,
+   "trade": true,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "emeraldjungle/#tainted_gorilla.lua",
+   "npcName": "tainted gorilla",
+   "say": false,
+   "trade": true,
+   "death": true,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "emeraldjungle/#The_Spirit_of_Rage.lua",
+   "npcName": "The Spirit of Rage",
+   "say": false,
+   "trade": false,
+   "death": true,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "emeraldjungle/Omakin_the_Stalker.lua",
+   "npcName": "Omakin the Stalker",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "emeraldjungle/Scout_Vyrak.lua",
+   "npcName": "Scout Vyrak",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "emeraldjungle/Spirit_Sentinel.lua",
+   "npcName": "Spirit Sentinel",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "emeraldjungle/Spirit_Sentinel_.lua",
+   "npcName": "Spirit Sentinel",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "emeraldjungle/#tainted_gorilla.pl",
+   "npcName": "tainted gorilla",
+   "say": false,
+   "trade": false,
+   "death": true,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "emeraldjungle/a_soulsipper.lua",
+   "npcName": "a soulsipper",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "emeraldjungle/Scout_Vyrak.pl",
+   "npcName": "Scout Vyrak",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "emeraldjungle/Spirit_Sentinel.lua",
+   "npcName": "Spirit Sentinel",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "emeraldjungle/Spirit_Sentinel_.lua",
+   "npcName": "Spirit Sentinel",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "emeraldjungle/The_Spirit_of_Rage.pl",
+   "npcName": "The Spirit of Rage",
+   "say": false,
+   "trade": false,
+   "death": true,
+   "timer": false,
+   "signal": false
+  }
+ ],
+ "issues": [
+  {
+   "code": "floorMismatch",
+   "ref": "takp:330371",
+   "detail": "z -255.6, surfaces [-509.9,-268.2,290.1]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:330406",
+   "detail": "z -329.3, surfaces [-509.9,-355.8,-347.7,-344.5,290.1]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:330459",
+   "detail": "z -300.7, surfaces [-509.9,-316.7,290.1]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:330460",
+   "detail": "z -315, surfaces [-509.9,-344.3,290.1]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:330486",
+   "detail": "z -326.9, surfaces [-509.9,-355.7,-354.6,-344.1,290.1]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:330510",
+   "detail": "z -333, surfaces [-509.9,-344.5,290.1]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:330551",
+   "detail": "z -316.6, surfaces [-509.9,-336.2,290.1]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:330554",
+   "detail": "z -332.5, surfaces [-509.9,-342.9,290.1]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:368256",
+   "detail": "z -25.6, surfaces [-509.9,-45.9,290.1]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:13576",
+   "detail": "z -37.5, surfaces [-509.9,-57.6,290.1]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:13596",
+   "detail": "z -250.88, surfaces [-509.9,-261.3,290.1]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:13686",
+   "detail": "z -272, surfaces [-509.9,-346,-314.7,-313.7,290.1]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:13786",
+   "detail": "z -111.38, surfaces [-509.9,-124.3,290.1]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:13812",
+   "detail": "z -326.13, surfaces [-509.9,-344.5,290.1]"
+  }
+ ]
+}
