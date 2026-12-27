@@ -1,26 +1,30 @@
 // Brings the emulator's quest scripts into the game, with the creatures, routes and items they need.
 //
-//   node tools/import-quests.cjs <EQMacEmu quests folder> <TAKP database dump .sql>
+//   node tools/import-quests.cjs <EQMacEmu quests folder, or - to keep the scripts> <TAKP database dump .sql>
 //
 // Writes Quests/ (the scripts, unchanged) and Scripts/Game/Quests/Data/. docs/reference/quests.md explains both.
 const fs = require('node:fs'), path = require('node:path');
 const readTables = require('./takp-dump.cjs'), MODELS = require('./eq-race-models.cjs');
 const [, , SOURCE, DUMP] = process.argv, ROOT = path.join(__dirname, '..');
 const SCRIPTS = path.join(ROOT, 'Quests'), DATA = path.join(ROOT, 'Scripts/Game/Quests/Data');
-const POPULATIONS = path.join(ROOT, 'Scripts/Game/Content/Populations'), RESEARCH = path.join(ROOT, 'docs/research/zone-populations/zones');
+const POPULATIONS = path.join(ROOT, 'Scripts/Game/Content/Populations');
+const research = require('./zone-research.cjs'), Mesh = require('../docs/research/zone-populations/tools/mesh.cjs');
+const ASSETS = process.env.CAMPCHECK_EQ_ASSETS || path.join(process.env.APPDATA || '', 'CampCheck', 'eq-assets');
 const RULES = JSON.parse(fs.readFileSync(path.join(__dirname, 'population-rules.json'), 'utf8'));
 // Planes of Power is expansion 4.
 const LAST_EXPANSION = 4;
-const FOLK = new Set([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 15, 23, 44, 55, 67, 71, 77, 78, 81, 88, 90, 92, 93, 94, 106, 112, 128, 130]);
+const FOLK = new Set(RULES.folk);
 const NOT_QUESTS = /^(Soulbinder|Magus|Priest of Discord)\b/;
 const SKIPPED = new Set(['check_all', 'convert', '.git']);
 const num = v => Math.round(v * 100) / 100;
 
 // ---- scripts
-fs.rmSync(SCRIPTS, { recursive: true, force: true });
-fs.mkdirSync(SCRIPTS, { recursive: true });
 let copied = 0;
-(function copy(from, to) {
+if (SOURCE !== '-') {
+    fs.rmSync(SCRIPTS, { recursive: true, force: true });
+    fs.mkdirSync(SCRIPTS, { recursive: true });
+}
+if (SOURCE !== '-') (function copy(from, to) {
     for (const e of fs.readdirSync(from, { withFileTypes: true })) {
         if (SKIPPED.has(e.name)) continue;
         if (e.isDirectory()) { copy(path.join(from, e.name), path.join(to, e.name)); continue; }
@@ -34,7 +38,7 @@ let copied = 0;
 fs.writeFileSync(path.join(SCRIPTS, '.gdignore'), '');
 
 // ---- what the scripts refer to
-const db = readTables(DUMP, ['npc_types', 'zone', 'grid', 'grid_entries', 'ground_spawns', 'starting_items', 'npc_faction']);
+const db = readTables(DUMP, ['npc_types', 'zone', 'grid', 'grid_entries', 'ground_spawns', 'starting_items', 'npc_faction', ...research.TABLES]), book = research(db);
 const npcs = new Map(db.npc_types.map(n => [n.id, n])), factions = new Set(db.npc_faction.map(f => f.id));
 const zones = new Map(db.zone.map(z => [z.short_name, z])), codes = new Map(db.zone.map(z => [z.zoneidnumber, z.short_name]));
 const byZone = rows => { const m = new Map(); for (const r of rows) (m.get(r.zoneid) ?? m.set(r.zoneid, []).get(r.zoneid)).push(r); return m; };
@@ -43,24 +47,33 @@ const plain = name => name.replace(/^#+/, '').replace(/_/g, ' ').trim();
 const fileName = name => name.replace(/ /g, '_').replace(/`/g, '-');
 const missing = new Set();
 
-function creature(id, city) {
+function creature(id, city, later) {
     const n = npcs.get(id), abilities = new Set((n.special_abilities ?? '').split('^').filter(a => a.split(',')[1] !== '0').map(a => Number(a.split(',')[0])));
     const model = MODELS[n.race]?.[n.gender] ?? MODELS[n.race]?.[0];
     if (!model) missing.add(n.race);
     const folk = FOLK.has(n.race), safe = abilities.has(35) || abilities.has(24) && abilities.has(25) || [11, 60, 66, 67].includes(n.bodytype);
     const row = {
-        n: plain(n.name), m: model ?? 'hum', k: safe ? 'Npc' : city && folk ? 'QuestNpc' : 'Mob', lv: n.level, sz: num(n.size || 6), hp: n.hp,
+        n: plain(n.name), m: model ?? 'hum', k: safe ? 'Npc' : later && n.raid_target ? 'Mob' : city && folk ? 'QuestNpc' : 'Mob', lv: n.level, sz: num(n.size || 6), hp: n.hp,
         d: [n.mindmg, n.maxdmg, n.attack_delay], w: num(n.walkspeed ?? .4), r: n.aggroradius || 70,
     };
     if (n.maxlevel > n.level) row.lx = n.maxlevel;
     if (n.texture > 0 && n.texture < 100) row.t = n.texture;
     if (n.helmtexture > 0 && n.helmtexture < 100) row.h = n.helmtexture;
     if (factions.has(n.npc_faction_id)) row.f = n.npc_faction_id;
+    if (later && n.raid_target) row.raid = true;
     if (n.underwater || [24, 61, 74, 103, 105, 110, 116, 35].includes(n.race)) row.swim = true;
     if (n.flymode > 0 && n.flymode !== 2) row.fly = true;
     // Triggers and controllers have no body. They still run their scripts.
     if (n.race === 127 || [65, 66, 67].includes(n.bodytype)) row.unseen = true;
     return row;
+}
+
+// The research of the old zones knows the floor under every point. For the later ones the collision mesh does.
+const meshes = new Map();
+function floorOf(zone, at) {
+    if (!meshes.has(zone)) { meshes.clear(); meshes.set(zone, Mesh.load(ASSETS, zone)); }
+    const mesh = meshes.get(zone);
+    return mesh && { supportZ: Mesh.support(mesh.heights(-at.y / 10, at.x / 10), at.z), medium: (mesh.region(-at.y / 10, at.z / 10, at.x / 10) || []).join('+') || 'air' };
 }
 
 fs.rmSync(DATA, { recursive: true, force: true });
@@ -78,36 +91,38 @@ for (const code of fs.readdirSync(SCRIPTS)) {
     }).join('\n');
     const known = fs.existsSync(path.join(POPULATIONS, code + '.json')) ? JSON.parse(fs.readFileSync(path.join(POPULATIONS, code + '.json'), 'utf8')) : null;
     const city = RULES.cities.includes(code), types = {}, groups = {}, routes = {}, points = [];
+    // What the zone's population already has: the creatures up to this expansion.
+    const expansion = book.expansionOf(code);
 
     const wanted = new Set(files.map(f => Number(f.replace(/\.lua$/, ''))));
     for (const m of text.matchAll(/\b\d{3,6}\b/g)) if (Math.floor(m[0] / 1000) === zone.zoneidnumber) wanted.add(Number(m[0]));
     for (const m of text.matchAll(/spawn2?\(\s*(\d+)/g)) wanted.add(Number(m[1]));
     // Greater Faydark's population is numbered differently, so its scripts find their creatures by name.
     if (code === 'gfaydark') for (const id of npcs.keys()) if (Math.floor(id / 1000) === zone.zoneidnumber) wanted.add(id);
-    for (const id of [...wanted].sort((a, b) => a - b)) if (npcs.has(id) && !known?.types[id]) types[id] = creature(id, city);
+    for (const id of [...wanted].sort((a, b) => a - b)) if (npcs.has(id) && !known?.types[id]) types[id] = creature(id, city, expansion);
 
     // ---- quest givers who came with a later expansion, in zones that already have their spawns
-    const research = path.join(RESEARCH, code, 'takp.json');
-    if (fs.existsSync(research)) {
-        const src = JSON.parse(fs.readFileSync(research, 'utf8')), named = new Set(Object.values(known?.types ?? {}).map(t => t.n.toLowerCase()));
+    if (expansion || book.classic.includes(code)) {
+        const src = book.load(code), named = new Set(Object.values(known?.types ?? {}).map(t => t.n.toLowerCase()));
         const at = new Map(src.groups.map(g => [g.id, g]));
         const allowed = e => (e.minExpansion <= LAST_EXPANSION) && (e.maxExpansion < 0 || e.maxExpansion >= LAST_EXPANSION) && (!e.requiresFlag || RULES.flags.includes(e.requiresFlag)) && !RULES.flags.includes(e.disabledByFlag);
         for (const p of src.points) {
             const group = at.get(p.group), list = group.entries.filter(e => allowed(e.era) && !e.zeroWeight);
             if (!p.enabled || p.condition || !allowed(p.era) || !list.length) continue;
             const later = Math.max(p.era.minExpansion, ...list.map(e => e.era.minExpansion));
-            if (later <= 0) continue;
+            if (later <= expansion) continue;
             const speaks = e => {
                 const t = src.npcTypes[e.npc], name = fileName(plain(npcs.get(Number(e.npc)).name));
                 return t.render && !NOT_QUESTS.test(t.name) && !named.has(t.name.toLowerCase()) && ![72, 73, 114, 141].includes(t.race) && [e.npc, name, '#' + name].some(n => talkers.has(String(n)));
             };
             if (!list.every(speaks)) continue;
             const key = 'q' + p.group.replace('takp:g', '');
-            for (const e of list) types[e.npc] ??= creature(Number(e.npc), city);
+            for (const e of list) types[e.npc] ??= creature(Number(e.npc), city, expansion);
             groups[key] ??= { e: list.map(e => [Number(e.npc), e.rawWeight, ...(e.hours ?? [])]) };
             const row = { id: Number(p.id.replace('takp:', '')), g: key, at: [num(p.server.x), num(p.server.y), num(p.server.z), num(p.heading.value * 512 / p.heading.unitsPerTurn)], s: p.respawnSeconds, x: later };
-            if (p.floor?.supportZ != null) row.floor = p.floor.supportZ;
-            if (p.floor?.medium && p.floor.medium !== 'air') row.wet = true;
+            const floor = p.floor ?? floorOf(code, p.server);
+            if (floor?.supportZ != null) row.floor = floor.supportZ;
+            if (floor?.medium && floor.medium !== 'air') row.wet = true;
             if (p.varianceSeconds) row.v = p.varianceSeconds;
             if (p.grid) row.grid = p.grid;
             points.push(row);
@@ -116,10 +131,10 @@ for (const code of fs.readdirSync(SCRIPTS)) {
         // ---- triggers nobody can see
         for (const p of src.points) {
             const group = at.get(p.group), list = group.entries.filter(e => allowed(e.era) && !e.zeroWeight);
-            if (!p.enabled || p.condition || p.era.minExpansion > 0 || !allowed(p.era) || list.length !== 1) continue;
+            if (!p.enabled || p.condition || p.era.minExpansion > expansion || !allowed(p.era) || list.length !== 1) continue;
             const t = src.npcTypes[list[0].npc], n = npcs.get(Number(list[0].npc));
-            if (t.render || !files.some(f => [String(n.id), fileName(plain(n.name)), '#' + fileName(plain(n.name))].includes(f.replace(/\.lua$/, '')))) continue;
-            types[n.id] = creature(n.id, city);
+            if (t.render || !(expansion && text.includes(String(n.id))) && !files.some(f => [String(n.id), fileName(plain(n.name)), '#' + fileName(plain(n.name))].includes(f.replace(/\.lua$/, '')))) continue;
+            types[n.id] = creature(n.id, city, expansion);
             const key = 'q' + p.group.replace('takp:g', '');
             groups[key] ??= { e: [[n.id, 100]] };
             points.push({ id: Number(p.id.replace('takp:', '')), g: key, at: [num(p.server.x), num(p.server.y), num(p.server.z), 0], s: p.respawnSeconds });
