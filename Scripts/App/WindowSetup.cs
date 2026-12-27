@@ -11,6 +11,13 @@ public static class WindowSetup
     {
         if (DisplayServer.GetName().Equals("headless", StringComparison.OrdinalIgnoreCase)) return;
 
+        if (OS.GetEnvironment("CAMP_CHECK_OFFSCREEN") == "1")
+        {
+            DisplayServer.WindowSetFlag(DisplayServer.WindowFlags.NoFocus, true);
+            DisplayServer.WindowSetSize(new Vector2I(1720, 720));
+            DisplayServer.WindowSetPosition(new Vector2I(-6000, -4000));
+            return;
+        }
         try
         {
             if (opts.Fullscreen)

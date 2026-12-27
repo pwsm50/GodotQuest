@@ -985,7 +985,7 @@ public partial class GameplaySession : Node
         if (Character.IsAlive && _reviveTimer <= 0f)
         {
             Combat.Tick(step);
-            if (player != null) UpdateCastAnimation(player);
+            if (player != null) UpdateCastAnimation(player, step);
             CheckZoneLines(pp);
         }
         else
@@ -1012,35 +1012,33 @@ public partial class GameplaySession : Node
         if (_hudTimer >= 0.1f) RefreshHudNow();
     }
 
-    private void UpdateCastAnimation(PlayerController player)
+    // Melody leaves a short gap between songs; the hands keep playing through it.
+    private const float SongPoseHoldSeconds = .4f;
+    private float _songPoseHold;
+
+    private void UpdateCastAnimation(PlayerController player, float step)
     {
-        if (Combat.IsCasting && Combat.ActiveCast != null && Character.IsAlive)
+        AbilityDef? cast = Combat.IsCasting && Character.IsAlive ? Combat.ActiveCast : null;
+        if (cast is { Kind: AbilityKind.Song })
         {
-            AbilityDef cast = Combat.ActiveCast;
-            bool movingSong = cast.Kind == AbilityKind.Song && Combat.PlayerMoving;
-            if (movingSong)
+            // Sung songs have no instrument, so their gesture only shows while standing.
+            AvatarAnimState? pose = cast.InstrumentType switch
             {
-                if (player.CurrentState is AvatarAnimState.Cast or AvatarAnimState.InstrumentPercussion or AvatarAnimState.InstrumentStrings or AvatarAnimState.InstrumentBrass)
-                    player.ClearForcedState();
-                return;
-            }
-            AvatarAnimState want = AvatarAnimState.Cast;
-            if (cast.Kind == AbilityKind.Song)
-            {
-                want = cast.InstrumentType switch
-                {
-                    BardInstrument.Percussion => AvatarAnimState.InstrumentPercussion,
-                    BardInstrument.Stringed => AvatarAnimState.InstrumentStrings,
-                    BardInstrument.Brass => AvatarAnimState.InstrumentBrass,
-                    _ => AvatarAnimState.Cast,
-                };
-            }
-            if (player.CurrentState != want) player.PlayState(want);
+                BardInstrument.Percussion => AvatarAnimState.InstrumentPercussion,
+                BardInstrument.Stringed => AvatarAnimState.InstrumentStrings,
+                BardInstrument.Brass or BardInstrument.Wind => AvatarAnimState.InstrumentBrass, // T03 is the wind instrument clip
+                _ => Combat.PlayerMoving ? null : AvatarAnimState.Cast,
+            };
+            player.SetInstrument(pose);
+            _songPoseHold = SongPoseHoldSeconds;
         }
-        else if (player.CurrentState is AvatarAnimState.Cast or AvatarAnimState.InstrumentPercussion or AvatarAnimState.InstrumentStrings or AvatarAnimState.InstrumentBrass)
+        else if ((_songPoseHold -= step) <= 0f || cast != null || !Character.IsAlive) player.SetInstrument(null);
+
+        if (cast != null && cast.Kind != AbilityKind.Song)
         {
-            player.ClearForcedState();
+            if (player.CurrentState != AvatarAnimState.Cast) player.PlayState(AvatarAnimState.Cast);
         }
+        else if (player.CurrentState == AvatarAnimState.Cast) player.ClearForcedState();
     }
 
     private void HandleRevive(float step)

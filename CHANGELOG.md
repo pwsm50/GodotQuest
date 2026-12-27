@@ -1,5 +1,11 @@
 # Camp Check changelog
 
+## Unreleased — Instruments on the move
+
+Bards play their instrument from the chest up while the legs keep walking or running. Standing still, the whole body plays. A swing takes the arms back before the hit lands, and the instrument returns after it while the song goes on. Wind songs now use the wind instrument clip instead of the spell gesture. Sung songs have no instrument and only gesture while standing. See [combat movement](docs/reference/combat-movement.md).
+
+CAMP_CHECK_INSTRUMENT_ONLY compares the final pose with both source clips and fights a mob mid-song. CAMP_CHECK_OFFSCREEN=1 keeps the window of a visual check off the desktop. The melody and combat checks passed. The full self-test has the same 3 terrain detail failures as before.
+
 ## Unreleased — Environment volume and shallower plunges
 
 Added an Environment Volume slider for water sounds. Swimming at the surface sounds every 2.4 s instead of at every stroke, and wading steps are quieter, smaller and vary from step to step. A fall into water ends about 3 m down from any height. See [water](docs/reference/water.md). The dive check covers falls up to 150 m.

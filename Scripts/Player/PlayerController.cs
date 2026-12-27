@@ -121,6 +121,9 @@ public partial class PlayerController : CharacterBody3D
     // and a swimmer lies near the surface.
     private bool Submerged(float bodyFraction, float lift = 0f)
         => Water?.Contains(GlobalPosition + Vector3.Up * (_visualHeight * bodyFraction + lift)) == true;
+    /// <summary>Overlay that plays a bard's instrument over the walk, run or stand; null when the rig cannot split.</summary>
+    public InstrumentPose? Instrument { get; private set; }
+
     public bool IsSitting => _sitting;
     public bool IsCrouching => _crouching;
     public bool InCombat => _inCombat;
@@ -295,6 +298,16 @@ public partial class PlayerController : CharacterBody3D
         }
         if (idleClip != null)
             foreach (AnimationPlayer player in players) NearMobTemplate.ConfigureClip(player, idleClip, loop: true);
+        if (NearMobTemplate.FindFirst<Skeleton3D>(avatar) is { } rig && players.Count > 0)
+        {
+            var pose = new InstrumentPose { Name = "InstrumentPose" };
+            if (pose.Setup(players[0], rig))
+            {
+                rig.AddChild(pose);
+                Instrument = pose;
+            }
+            else pose.Free();
+        }
         _idleClip = idleClip;
         _walkClip = walkClip;
         _runClip = runClip;
@@ -536,6 +549,7 @@ public partial class PlayerController : CharacterBody3D
         float strideSpeed = runningOnGround && IsOnFloor()
             ? Math.Min(actualDelta.Length() / dt, horizontalBefore.Length()) : planarSpeed;
         UpdateAnimation(_swimming ? Velocity.Length() : strideSpeed, IsOnFloor() || _swimming);
+        UpdateInstrument();
 
         // A long drop from a platform can still have valid terrain below it.
         // Wait until the entire capsule is below every collision triangle in the zone.
@@ -741,6 +755,18 @@ public partial class PlayerController : CharacterBody3D
             _currentState = want;
         }
         PlayClip(clip, speedScale, force: false);
+    }
+
+    /// <summary>Play a song's clip over the current movement, or fade it out with null.</summary>
+    public void SetInstrument(AvatarAnimState? state)
+        => Instrument?.Play(state is { } song && _clips.TryGetValue(song, out string? clip) ? clip : null);
+
+    private void UpdateInstrument()
+    {
+        if (Instrument == null) return;
+        // Swings, emotes, swimming and death need the arms. A flinch does not stop the music.
+        Instrument.Suppressed = _dead || _swimming || _forcedState.HasValue || _oneShotState is { } shot && shot != AvatarAnimState.Damage;
+        Instrument.FullBody = _currentState is AvatarAnimState.Idle or AvatarAnimState.Turning;
     }
 
     private void PlayClip(string? clip, float speedScale, bool force)

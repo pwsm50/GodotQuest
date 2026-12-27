@@ -47,3 +47,4 @@ Run with `--self-test`. The `CAMP_CHECK_FEEL_ONLY` variable selects the part, so
 | `fx` | Saves a picture for each kind of particle sheet. Needs a display |
 
 Range, facing and guard credit also run in `CAMP_CHECK_COMBAT_ONLY`.
+- `InstrumentPose` runs after the player's AnimationPlayer and lays the instrument clip over its pose: the `ch` bone and everything above it always, hips and legs only while standing. Swings, emotes, swimming and death fade it out in 0.09 s. Flinches do not. The song keeps its place meanwhile.
