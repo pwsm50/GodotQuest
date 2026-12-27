@@ -25,12 +25,11 @@ A boss is known only by its type id (`NpcDef.NpcTypeId`), because later versions
 ## Not in the game yet
 
 - Falling does no damage, so Gravity Flux only costs its own damage and time.
-- Items do not say whether they are magical, so any weapon hurts a boss.
 - The breath does the same damage at any distance.
 - WhirlBolt roots and burns but does not lift.
-- The chains of deaths that bring the Plane of Sky bosses belong to the spawn data.
+- The Sister of the Spire never comes, because the riddle spoken to Sirran is missing. The other Plane of Sky bosses follow [the chain of deaths](zone-populations.md#scripted-arrivals).
 - Gorgalosk attacks only when attacked. His conversation that ends in a fight is missing.
 
 ## Checks
 
-`CAMP_CHECK_RAID_ONLY=1` with `--self-test` checks every rule without assets. A zone code in place of the 1 checks throwing, fear and the raid mark in that zone.
+`CAMP_CHECK_RAID_ONLY=1` with `--self-test` checks every rule without assets. In place of the 1, a zone with researched spawns brings each of its bosses twice, through its chain of deaths where it has one, and compares level, health, hits, spells, temper and timer. In the Plane of Fear it also checks that Cazic Thule's return refills the plane and that he calls all of it. `gfaydark` checks throwing and fear.

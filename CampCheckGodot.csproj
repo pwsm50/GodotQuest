@@ -14,6 +14,7 @@
     <Compile Include="Shared\*.cs" />
     <EmbeddedResource Include="Scripts\Game\Content\Gfaydark.population.json" LogicalName="Gfaydark.population.json" />
     <EmbeddedResource Include="Scripts\Game\Content\Icons.json" LogicalName="Icons.json" />
+    <EmbeddedResource Include="Scripts\Game\Content\Populations\*.json" LogicalName="Populations.%(Filename)%(Extension)" />
     <EmbeddedResource Include="Scripts\Game\Content\MobClasses.json" LogicalName="MobClasses.json" />
     <EmbeddedResource Include="Scripts\Game\Content\Loot.items.json" LogicalName="Loot.items.json" />
     <EmbeddedResource Include="Scripts\Game\Content\Loot.tables.json" LogicalName="Loot.tables.json" />

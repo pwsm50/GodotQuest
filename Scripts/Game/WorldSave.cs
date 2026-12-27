@@ -31,6 +31,8 @@ internal sealed class WorldSave
     {
         public NpcDef? Created { get; set; }
         public int OccupantType { get; set; }
+        public int Level { get; set; }
+        public float Age { get; set; }
         public float X { get; set; }
         public float Y { get; set; }
         public float Z { get; set; }
@@ -116,7 +118,7 @@ public partial class GameplaySession
     internal WorldSave CaptureWorld(string characterId)
     {
         var save = new WorldSave { Zone = _world.ZoneCode, CharacterId = characterId,
-            PopulationRevision = _world.ZoneCode == "gfaydark" ? 1 : 0 };
+            PopulationRevision = _world.ZoneCode == "gfaydark" ? 1 : Content.Population != null ? ZonePopulation.Revision : 0 };
         foreach (var npc in Content.Npcs)
         {
             bool created = npc.Id.StartsWith("debug_", StringComparison.Ordinal);
@@ -128,6 +130,7 @@ public partial class GameplaySession
             {
                 Created = created ? npc.Def : null,
                 OccupantType = npc.Def.OccupantType,
+                Level = npc.Def.Point != null ? npc.Def.Level : 0, Age = npc.Age,
                 X = npc.OffsetX, Y = npc.WorldY, Z = npc.OffsetZ, Yaw = npc.Yaw,
                 Hp = mob == null ? npc.CurrentHp : mob.IsAlive ? Math.Max(1, mob.Hp - mob.AppliedHpBonus) : 0, Dead = !npc.IsAlive, Respawn = npc.RespawnTimer,
                 PathIndex = npc.PathIndex, Direction = npc.PathDirection, Wait = npc.WaitTimer,
@@ -164,6 +167,18 @@ public partial class GameplaySession
                 state.Z = npc.OffsetZ;
                 state.Y = npc.WorldY;
                 state.PathIndex = 0;
+            }
+            if (Content.Population != null && state.Created == null)
+            {
+                // Saves from before the zone was researched describe other mobs in other places.
+                if (save.PopulationRevision < ZonePopulation.Revision) continue;
+                if (npc.Def.Point != null)
+                {
+                    if (npc.Def.OccupantType != state.OccupantType && !state.Dead) continue;
+                    npc.Age = state.Age;
+                    npc.Goal = state.PathIndex;
+                    (npc.HomeX, npc.HomeY, npc.HomeZ, npc.HomeYaw) = npc.Def.Point.Event != null ? (state.X, state.Y, state.Z, state.Yaw) : (npc.HomeX, npc.HomeY, npc.HomeZ, npc.HomeYaw);
+                }
             }
             if ((npc.Def.IsGuildMaster || npc.Def.IsMerchant) && npc.Route == null && state.Created == null)
             {

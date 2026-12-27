@@ -211,6 +211,7 @@ internal static class RaidChecks
         _failures = 0;
         var player = world.Player!;
         game.Character.DebugUnkillable = true;
+        if (game.Content.Population != null) { Residents(game, world); return Done(); }
         // Everything else stays out of this.
         foreach (CombatMob mob in game.Combat.Mobs) mob.AttacksOnSight = false;
         Vector3 at = player.GlobalPosition;
@@ -256,5 +257,98 @@ internal static class RaidChecks
         await Wait(.3);
         Check(player.DrivenDirection == null && player.InputEnabled, "and is in control again afterward");
         return Done();
+    }
+
+    /// <summary>The bosses of a zone as its spawn data brings them, each through the deaths that call it, and again after its own.</summary>
+    private static void Residents(GameplaySession game, WorldSession world)
+    {
+        ContentRuntime content = game.Content;
+        ZonePopulation data = content.Population!;
+        SpawnedNpc? Up(int type) => content.Populated.FirstOrDefault(n => n.IsAlive && n.Def.OccupantType == type);
+        CombatMob? Fighter(SpawnedNpc npc) => game.Combat.Mobs.FirstOrDefault(m => m.DefId == npc.Id && m.IsAlive);
+        // How each boss arrived, noted before the check calms them all.
+        var temper = new Dictionary<int, bool>();
+        void Settle()
+        {
+            game.TickForTest(.2f, 2);
+            foreach (CombatMob mob in game.Combat.Mobs) if (mob.IsAlive && mob.Raid is { } raid) temper.TryAdd(raid.TypeId, mob.AttacksOnSight);
+            foreach (CombatMob mob in game.Combat.Mobs) { mob.Aggroed = false; mob.AttacksOnSight = false; }
+        }
+        // Whatever keeps a creature coming back dies first. Then the creature stays dead.
+        bool Slay(int type, HashSet<int>? busy = null)
+        {
+            busy ??= new();
+            if (!busy.Add(type)) return true;
+            foreach (int keeper in data.Events.Where(e => e.While.Length > 0 && e.On.Contains(type)).SelectMany(e => e.While)) Slay(keeper, busy);
+            for (int i = 0; i < 80 && Up(type) is { } npc; i++)
+            {
+                if (Fighter(npc) is { } mob) game.Combat.DismissMob(mob);
+                Settle();
+            }
+            return Up(type) == null;
+        }
+        // Follows the chain of deaths back to something that is simply there.
+        bool Bring(int type, HashSet<int> tried)
+        {
+            if (Up(type) != null) return true;
+            if (!tried.Add(type)) return false;
+            foreach (SpawnEvent cause in data.Events.Where(e => e.Spawn.Contains(type)))
+                foreach (int victim in cause.On)
+                {
+                    if (!Bring(victim, tried)) continue;
+                    foreach (int each in cause.Last ? cause.On : new[] { victim }) Slay(each);
+                    foreach (SpawnedNpc late in content.Populated.Where(n => n.Def.Point!.Event == cause && n.RespawnTimer > 0f)) late.RespawnTimer = .1f;
+                    Settle();
+                    if (Up(type) != null) return true;
+                }
+            return false;
+        }
+
+        Settle();
+        foreach (RaidRules rules in RaidMobs.All.Where(r => data.Types.ContainsKey(r.TypeId)))
+        {
+            CreatureType type = data.Types[rules.TypeId];
+            for (int visit = 1; visit <= 2; visit++)
+            {
+                if (!Bring(rules.TypeId, new())) { Check(false, $"{rules.Name} never came (visit {visit})"); break; }
+                SpawnedNpc npc = Up(rules.TypeId)!;
+                CombatMob? mob = Fighter(npc);
+                if (mob == null) { Check(false, $"{rules.Name} has no fight (visit {visit})"); break; }
+                int level = rules.Level > 0 ? rules.Level : type.Level, hp = rules.Hp > 0 ? rules.Hp : type.Hp;
+                MobProfile expected = RaidMobs.Adjust(MobClassDatabase.Find(rules.TypeId, "", rules.Name, level), rules);
+                bool same = npc.Def.IsRaidBoss && mob.Raid?.TypeId == rules.TypeId && (rules.AggroMeters <= 0f || npc.Def.AggroRangeMeters == rules.AggroMeters)
+                    && mob.Level == level && npc.MaxHp == hp && mob.DamageMax == type.DamageMax && mob.Name == rules.Name
+                    && mob.Spells.Select(e => e.Spell.Name).SequenceEqual(expected.Spells.Entries.Where(e => level >= e.MinLevel && level <= e.MaxLevel).Select(e => e.Spell.Name)) && mob.Profile.Has(MobSpecial.Summon);
+                float floor = world.ClosestFloor(npc.WorldX, npc.WorldZ, npc.WorldY, 60f, float.NaN);
+                Check(same && temper.TryGetValue(rules.TypeId, out bool angry) && angry == rules.AttacksOnSight,
+                    $"{rules.Name} (visit {visit}): level {mob.Level}, {npc.MaxHp} health, hits to {mob.DamageMax}, {mob.Spells.Count} spells, at {npc.Def.EqX:0},{npc.Def.EqY:0},{npc.WorldY / .3048f:0}, {npc.WorldY - floor:0.0} m above the floor");
+                bool gone = Slay(rules.TypeId);
+                temper.Remove(rules.TypeId);
+                float timer = npc.RespawnTimer;
+                bool waits = npc.Def.Point!.Event != null ? timer < 0f : MathF.Abs(timer - npc.Def.Point.RespawnSeconds) <= npc.Def.Point.VarianceSeconds / 2 + 100f;
+                Check(gone && waits, $"{rules.Name} stays dead and {(timer < 0f ? "waits for its chain" : $"returns in {timer / 3600f:0.0} hours")}");
+                content._eventLocks.Clear();
+                foreach (SpawnedNpc dead in content.Populated.Where(n => !n.IsAlive && n.Def.Point!.Event == null && n.RespawnTimer > 0f)) dead.RespawnTimer = .1f;
+                Settle();
+            }
+        }
+        if (data.Types.ContainsKey(RaidMobs.CazicThule)) Refill();
+
+        void Refill()
+        {
+            Slay(RaidMobs.CazicThule);
+            var minions = content.Populated.Where(n => n.IsAlive && n.Def.Point!.Condition != 0).Take(20).ToList();
+            foreach (SpawnedNpc minion in minions) if (Fighter(minion) is { } mob) game.Combat.DismissMob(mob);
+            Check(minions.Count == 20 && minions.All(m => !m.IsAlive), "twenty of his creatures are dead");
+            content.Populated.First(n => n.Def.Point!.Group.Entries.Any(e => e.Type == RaidMobs.CazicThule)).RespawnTimer = .1f;
+            Settle();
+            Settle();
+            Check(Up(RaidMobs.CazicThule) != null && minions.All(m => m.IsAlive), $"Cazic Thule's return refills the plane ({minions.Count(m => m.IsAlive)} of {minions.Count} back)");
+            CombatMob thule = Fighter(Up(RaidMobs.CazicThule)!)!;
+            thule.Aggroed = true;
+            game.Combat.Tick(.1f);
+            int awake = game.Combat.Mobs.Count(m => m.IsAlive && m.Aggroed), all = game.Combat.Mobs.Count(m => m.IsAlive && m.Profile.TypeId > 0);
+            Check(awake >= all, $"attacking him calls the whole plane ({awake} of {all})");
+        }
     }
 }

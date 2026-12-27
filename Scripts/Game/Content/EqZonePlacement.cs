@@ -143,7 +143,7 @@ public static class ZoneEqPlacement
                     var world = mapper.ToWorld(p[0],p[1],p[2]);
                     point.OffsetX = world.X - focus.X;
                     point.OffsetZ = world.Z - focus.Z;
-                    point.FloorHint = world.Y - .94f;
+                    point.FloorHint = world.Y - ZonePopulation.StandingUnits * .3048f;
                 }
                 resolved++;
                 continue;
@@ -187,6 +187,11 @@ public static class ZoneEqPlacement
             npc.OffsetX = world.X - focus.X;
             npc.OffsetZ = world.Z - focus.Z;
             npc.GroundHintY = world.Y - .94f;
+            if (npc.Point is { } point && point.Group.Box is { } box)
+            {
+                Vector3 a = mapper.ToWorld(box[0], box[2], npc.EqZ), b = mapper.ToWorld(box[1], box[3], npc.EqZ);
+                point.Box = (MathF.Min(a.X, b.X) - focus.X, MathF.Max(a.X, b.X) - focus.X, MathF.Min(a.Z, b.Z) - focus.Z, MathF.Max(a.Z, b.Z) - focus.Z);
+            }
             resolved++;
         }
 

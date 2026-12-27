@@ -55,6 +55,54 @@ public sealed class NpcDef
     internal int? SourcePoint { get; set; }
     internal int? SourceType { get; set; }
     internal int OccupantType { get; private set; }
+    /// <summary>The researched spawn point behind this spawn, with its timers, weights and rules.</summary>
+    internal SpawnPoint? Point { get; set; }
+    internal CreatureType? Creature { get; private set; }
+    /// <summary>Whether this creature attacks the current character on sight, once its faction has been weighed.</summary>
+    internal bool? Hostile { get; set; }
+    /// <summary>Guild masters and quest givers keep their name and role whatever the point rolls.</summary>
+    private bool _keepsRole;
+
+    /// <summary>The same point occupied by another creature.</summary>
+    internal NpcDef As(CreatureType type, int level)
+    {
+        var result = (NpcDef)MemberwiseClone();
+        float growth = (float)Math.Max(1, level) / Math.Max(1, type.Level);
+        result.Creature = type;
+        result.OccupantType = type.Id;
+        result.SourceType = type.Id;
+        result.ModelCode = type.Model;
+        result.HeightFeet = type.Size;
+        result.Level = Math.Max(1, level);
+        result.MaxHp = Math.Max(1, (int)(type.Hp * growth));
+        result.DamageMin = Math.Max(1, type.DamageMin);
+        result.DamageMax = Math.Max(1, (int)(type.DamageMax * growth));
+        result.AttackDelaySeconds = type.AttackDelay;
+        result.AggroRangeMeters = type.AggroMeters;
+        result.IsRaidBoss = type.Raid;
+        result.Hostile = false;
+        if (_keepsRole) return result;
+        result.Name = type.Name;
+        result.Kind = type.Kind;
+        result.IsAttackable = type.Kind == NpcKind.Mob;
+        result.KillCreditId = Point?.Zone.Credits.GetValueOrDefault(type.Id);
+        return result;
+    }
+
+    /// <summary>This character, with its dialogs and services, standing in for a researched spawn.</summary>
+    internal NpcDef TakePlaceOf(NpcDef point)
+    {
+        var result = (NpcDef)MemberwiseClone();
+        result._keepsRole = true;
+        result.Point = point.Point;
+        result.SourcePoint = point.SourcePoint;
+        result.HasEqCoords = true;
+        (result.EqX, result.EqY, result.EqZ, result.SpawnYaw) = (point.EqX, point.EqY, point.EqZ, point.SpawnYaw);
+        result.RespawnSeconds = point.RespawnSeconds;
+        // Those who offer a service stay on their spot.
+        result.RoamPathId = IsGuildMaster || IsMerchant ? null : point.RoamPathId;
+        return result.As(point.Creature!, point.Level);
+    }
     /// <summary>
     /// The creature's npc_types number in the research data, or 0 when it has none. The numbers are TAKP's,
     /// except in Greater Faydark, which keeps ProjectEQ's because saves depend on them.
@@ -146,6 +194,7 @@ public sealed class NpcDef
 
     /// <summary>Creatures of one group help each other. Null for animals and loners.</summary>
     public string? SocialGroup => Kind != NpcKind.Mob ? null
+        : Creature != null ? FactionTable.Clan(Creature.Faction)
         : Named("orc") ? "orc" : Named("goblin") ? "goblin" : Named("gnoll") ? "gnoll" : Named("kobold") ? "kobold"
         : Named("bandit", "brigand") ? "bandit" : Named("faerie", "pixie") ? "faerie" : Named("brownie") ? "brownie"
         : Named("lizard") ? "lizardman" : Named("minotaur") ? "minotaur" : null;
@@ -155,7 +204,7 @@ public sealed class NpcDef
     /// See docs/reference/combat-movement.md for the source.
     /// </summary>
     public bool AttacksOnSight => Kind == NpcKind.Mob && IsAttackable
-        && (SocialGroup == "orc" || !OnlyOrcsAttack && (IsUndead || SocialGroup is "goblin" or "gnoll" or "kobold" or "bandit" or "lizardman" or "minotaur"));
+        && (Hostile ?? SocialGroup == "orc" || !OnlyOrcsAttack && (IsUndead || SocialGroup is "goblin" or "gnoll" or "kobold" or "bandit" or "lizardman" or "minotaur"));
 
     /// <summary>The undead and raid bosses fight to the end.</summary>
     public bool RunsWhenHurt => !IsUndead && !IsRaidBoss && !Named("golem", "elemental", "willowisp");
@@ -219,6 +268,7 @@ public sealed class PathPointDef
     public float OffsetX { get; set; }
     public float OffsetZ { get; set; }
     public float WaitSeconds { get; set; }
+    internal bool IsCenter { get; set; }
 }
 
 public sealed class RoamPathDef
@@ -227,6 +277,9 @@ public sealed class RoamPathDef
     public List<PathPointDef> Points { get; set; } = new();
     public float SpeedMetersPerSecond { get; set; } = 1.6f;
     public RoamLoopMode LoopMode { get; set; } = RoamLoopMode.Loop;
+    /// <summary>How a researched route picks its next waypoint and how long it pauses there.</summary>
+    internal WanderKind Wander { get; set; }
+    internal PauseKind Pause { get; set; }
     /// <summary>EQ zone anchor for the roam area (resolved via the regions map); points stay relative to it.</summary>
     public bool HasEqCoords { get; set; }
     public float EqX { get; set; }
