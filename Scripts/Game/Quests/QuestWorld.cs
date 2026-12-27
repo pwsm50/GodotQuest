@@ -38,6 +38,10 @@ internal abstract class QuestWorld
     /// <summary>Seconds since 1970, for flags that run out after days.</summary>
     public virtual long Date => DateTimeOffset.UtcNow.ToUnixTimeSeconds();
 
+    /// <summary>Something happens to a creature. Where there are several players, this decides whom its script means.</summary>
+    /// <param name="nearest">It looks who is close, whomever it had to do with before.</param>
+    public virtual void Attend(SpawnedNpc npc, bool nearest) { }
+
     // ---- speech
     public virtual void Speak(SpawnedNpc npc, string words, Speech how) { }
     public virtual void Tell(string text) { }

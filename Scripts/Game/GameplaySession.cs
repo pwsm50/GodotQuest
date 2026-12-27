@@ -1076,8 +1076,14 @@ public partial class GameplaySession : Node
             var npc = Target;
             string hail = "Hail, " + npc.Name;
             Say(ChatKind.Say, $"{Character.Name} says, “{hail}”");
-            if (Converse(npc, hail) || !npc.IsAlive) return;
+            if (Converse(npc, hail, Greet) || !npc.IsAlive) return;
         }
+        Greet();
+    }
+
+    /// <summary>Hails someone the scripts know nothing of.</summary>
+    private void Greet()
+    {
         if (Target == null) return;
         if (Target.Def.IsAttackable && (Target.Def.DialogId == null && Target.Def.Kind == NpcKind.Mob || _combatMobs.TryGetValue(Target.Def.Id, out var foe) && foe.Aggroed)) { ShowMessage("You cannot talk to a hostile mob."); return; }
         bool silent = string.IsNullOrWhiteSpace(Target.Def.DialogId);
@@ -1100,7 +1106,7 @@ public partial class GameplaySession : Node
     /// <summary>Speaks to the target. A creature that knows the words answers; a fighting one does not listen.</summary>
     internal bool SpeakToTarget(string words)
         => Target is { } npc && InTalkRange(npc) && !(_combatMobs.TryGetValue(npc.Def.Id, out var mob) && mob.Aggroed)
-            && (Content.Hear(npc, words) || Converse(npc, words));
+            && (Content.Hear(npc, words) || Converse(npc, words, () => { if (words.StartsWith("hail", StringComparison.OrdinalIgnoreCase)) Greet(); }));
 
     private void ToggleSit()
     {
