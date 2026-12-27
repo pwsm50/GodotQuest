@@ -72,7 +72,7 @@ public partial class GameplaySession
     private int _trailStart;
 
     internal static float BodyRadius(NpcDef def)
-        => Math.Clamp((def.HeightFeet > 0.25f ? def.HeightFeet : 6f) * EqRaceHeights.CharacterMetersPerFoot * 0.22f, 0.2f, 2.5f);
+        => Math.Clamp(MathF.Max(EqModelSizes.Height(def.ModelCode, def.HeightFeet) * .22f, EqModelSizes.Length(def.ModelCode, def.HeightFeet) * .18f), .2f, 4.5f);
 
     internal bool IsWet(Vector3 feet) => _world.Water?.Contains(feet + Vector3.Up * WadeMeters) == true;
     internal SpawnedNpc? FoeOf(string npcId) => _pursuits.GetValueOrDefault(npcId)?.Foe;

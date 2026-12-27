@@ -17,6 +17,7 @@ public static class ContentSelfCheck
         {
             ValidateData(errors);
             ValidateRuntime(errors);
+            errors.AddRange(CampCheck.Diagnostics.ModelSizeChecks.Rules());
 
             int npcCount = 0, dialogCount = 0, questCount = 0, roamCount = 0, hallCount = 0, mobCount = 0;
             foreach (ZoneContentDef zone in ClassicZoneContentDatabase.Zones.Values)

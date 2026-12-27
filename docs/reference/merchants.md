@@ -12,6 +12,7 @@
 
 - The listed price is the item's price times its sell rate, both from the database.
 - Charisma changes it with the emulator's formula: 1.25 times the listed price at 75 charisma, never under 1.05. A few merchants are greedier. The emulator's authors call the formula a fit to recorded prices, because the real one is unknown.
+- Two keys in the Plane of Sky have prices from 2000 instead: 420 platinum for the Key of Swords and 200 for the Key of the Misplaced, taken as what a player with 75 charisma paid. See [Plane of Sky](plane-of-sky.md).
 - Guild scroll sellers use the listed prices too, where a scroll of that name exists. The others keep the older price by level.
 - Selling works as before, from the inventory, for the full value and without a merchant. No item can be sold for more than it costs.
 

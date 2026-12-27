@@ -75,7 +75,7 @@ internal sealed partial class CombatSounds : Node3D
         string? voice = code switch
         {
             "orc" => "orc_", "wol" or "woe" => "wolf_", "ske" => "skel_", "spi" => "spid_", "bat" => "bat_", "was" or "bee" => "wasp_",
-            "gob" => "gob_", "gnn" => "gnoll", "brm" or "brf" => "brown", "pif" => "pixie", "faf" or "fam" => "fairy", "drk" or "fdr" => "drake",
+            "gob" => "gob_", "gnn" => "gnoll", "brm" or "brf" => "brown", "pif" => "pixie", "faf" or "fam" => "fairy", "drk" or "fdr" or "dri" => "drake",
             "all" => "gator", "sna" => "snake", "gho" => "ghost", "ghu" => "ghoul", "bas" => "basil", "bet" => "beetl", "gor" => "goril",
             "lim" or "lif" => "lizas", "sha" => "shark", "ked" => "kedge", "gia" => "giant", "wer" => "werew", "fro" => "frogg", _ => null,
         };

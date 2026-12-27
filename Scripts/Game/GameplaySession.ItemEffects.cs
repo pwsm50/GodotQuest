@@ -99,7 +99,7 @@ public partial class GameplaySession
         int before = SeenRace;
         _shownRace = race;
         if (race == 0) player.EndIllusion();
-        else if (IllusionLook(race) is var (look, height)) player.ShowIllusion(look, height);
+        else if (IllusionLook(race) is var (look, size)) player.ShowIllusion(look, size);
         Equipment?.Refresh(Character);
         Actors.InvalidateMarker();
 
@@ -110,24 +110,24 @@ public partial class GameplaySession
 
     private float Dislike(int faction, int race) => FactionTable.Hostility(FactionTable.Standing(faction, race, _draft.Class, _draft.Deity));
 
-    private (NearMobTemplate Look, float Height)? IllusionLook(int race)
+    private (NearMobTemplate Look, float Size)? IllusionLook(int race)
     {
         bool playable = race <= Enum.GetValues<RaceId>().Length;
         RaceDef? def = playable ? ClassicCharacterData.GetRace((RaceId)(race - 1)) : null;
         // Trees are not creatures in the EverQuest files. A treant is the nearest.
         string code = def?.ModelCode(_draft.Gender) ?? race switch { 60 => "ske", 75 => "ele", 143 => "tre", _ => "" };
         if (code == "") return null;
-        float height = playable ? ClassicHeights.GetHeightMeters((RaceId)(race - 1)) : EqRaceHeights.ResolveHeightMeters(code, null, 0f);
+        float size = def?.HeightFeet ?? (EqRaceHeights.TryGetFeet(code, null, out float feet, out _) ? feet : 6f);
         if (!_illusionLooks.TryGetValue(code, out NearMobTemplate? look))
         {
             try
             {
                 if (EqRaceModels.Resolve(_world.AssetsRoot, code, text => GD.Print("Camp Check: " + text)) is { } model)
-                    look = NearMobTemplate.LoadRace(model, def?.Name ?? code, height, _world.AssetsRoot, 0, text => GD.Print("Camp Check: " + text));
+                    look = NearMobTemplate.LoadRace(model, def?.Name ?? code, size * EqRaceHeights.CharacterMetersPerFoot, _world.AssetsRoot, 0, text => GD.Print("Camp Check: " + text));
             }
             catch (Exception ex) { GD.PushWarning($"Camp Check: illusion model {code} failed to load ({ex.Message})."); }
             _illusionLooks[code] = look;
         }
-        return look == null ? null : (look, height);
+        return look == null ? null : (look, size);
     }
 }

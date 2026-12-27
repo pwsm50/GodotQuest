@@ -176,6 +176,14 @@ for(const z of zones) for(const id of z.types){
   if(z.short==='gfaydark') faydark[clean(n.name)]=[n.merchant_id,n.greed]; else merchants[id]=[n.merchant_id,n.greed];
 }
 
+// The keys that Sirran trades in the Plane of Sky (docs/reference/plane-of-sky.md). The database calls two of the plane's
+// keys Veeshan's Key; later map labels call the one to the quest room Efreeti's Key.
+for(let id=20913;id<=20918;id++) used.add(id);
+db.items.get(20919).Name="Efreeti's Key";
+// What players paid the Key Master: 420 platinum on 2000-01-24 and about 200 on 2000-02-04, taken as prices at 75 charisma,
+// which are 1.25 times the listed one. The database has 1 platinum.
+Object.assign(prices,{20911:336000,20912:160000});
+
 // ---------------------------------------------------------------- items
 const CLASSES='WARRIOR CLERIC PALADIN RANGER SHADOWKNIGHT DRUID MONK BARD ROGUE SHAMAN NECROMANCER WIZARD MAGICIAN ENCHANTER'.split(' ');
 const RACES='Human Barbarian Erudite,Wood Elf,High Elf,Dark Elf,Half Elf,Dwarf,Troll,Ogre,Halfling,Gnome'.replace('Human Barbarian Erudite','Human,Barbarian,Erudite').split(',');

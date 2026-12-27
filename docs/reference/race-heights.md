@@ -1,5 +1,7 @@
 # Race heights and model scale (0.77.0)
 
+Written for the earlier Minecraft version. For how this game sizes models, see [model sizes](model-sizes.md).
+
 Paul, 0.75.0 Greater Faydark test: "The guard here is the same race as my character. My character is shorter
 than he should be in comparison. Let's take a pass to ensure these 2 are exactly the same height. After that,
 we need to take another pass at all races to ensure they scale properly, relative to the wood elf. You'll need

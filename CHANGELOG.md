@@ -5,6 +5,15 @@
 Right-click an item to use it, in a bag or worn. The Manastone turns health into mana, the Guise of the Deceiver makes its wearer a dark elf, whom others then judge by that race, and wands, potions and summoning items do what they did in EverQuest. 100 items can be used. Charges are counted and saved.
 
 Weapons with a proc cast it in combat, from either hand, and rogues can poison their blade. Worn effects last while the item is on. Invisibility, levitation, Divine Aura and Gate now work through items. Double-click a buff to remove it. Spells and the proc chance come from a later emulator set to March 2000. See [item effects](docs/reference/item-effects.md).
+## Unreleased — Travel in the Plane of Sky
+
+Runed platforms now join the islands of the Plane of Sky. Each needs its key, which stays with the player. Sirran the Lunatic trades the keys for what each island's creatures drop, and the Key Master sells the first ones. Click the trade when talking to Sirran, or click the item onto him. The deaths of the Protector of Sky, Gorgalosk, the Keeper of Souls and the Spiroc Lord now bring the right Sirran, and so does the Sister of the Spire's. The platforms use a stand-in model. See [Plane of Sky travel](docs/reference/plane-of-sky.md).
+
+## Unreleased — Dragons and every other model at EverQuest size
+
+Lord Nagafen and Lady Vox stand 9.7 m tall and 21 m long instead of the height of a man. Every creature is now drawn as EverQuest does it, at its model's own size times its listed size, so rats, snakes and fish are small again, giants and treants tower, and flyers hover. Women of most races are a little shorter than men. Melee reach grows with the body.
+
+Evil eyes, fae drakes, the Eye of Veeshan, Kerrans and some wolves used the wrong model and are corrected. Qeynos citizens and imps move instead of standing frozen. See [model sizes](docs/reference/model-sizes.md).
 
 ## Unreleased — Merchants sell their wares
 

@@ -29,6 +29,8 @@ The words are in `Scripts/Game/Content/CreatureTalk.cs`, with [their sources](..
 - **Gorgalosk** does not attack first. Hail him, then "The lunatic sent me", "I want these cursed markers" and "What strange things?". The last one makes him attack. The answers can be clicked or typed.
 - **Sirran the Lunatic**, the one who appears when Bazzt Zzzt dies on the sixth island, brings the Sister of the Spire on the seventh. Say "I am one with the wall" backward: `llaw eht htiw eno ma I`. The emulator's `llaw eht htiw eno I ma` works too. This one has to be typed, and he ignores a normal hail. He answers `citanul eht narris, liah`. He leaves after 20 minutes. If the Sister dies while he is there, he can call her again, as in the script.
 
+Every island's Sirran also trades [keys for the runed platforms](plane-of-sky.md).
+
 The other Plane of Sky bosses follow [the chain of deaths](zone-populations.md#scripted-arrivals).
 
 ## Not in the game yet
@@ -36,8 +38,7 @@ The other Plane of Sky bosses follow [the chain of deaths](zone-populations.md#s
 - Falling does no damage, so Gravity Flux only costs its own damage and time.
 - The breath does the same damage at any distance.
 - WhirlBolt roots and burns but does not lift.
-- Sirran's other conversations and his trade of trinkets for island keys, with the runed platforms that take them.
 
 ## Checks
 
-`CAMP_CHECK_RAID_ONLY=1` with `--self-test` checks every rule without assets. In place of the 1, a zone with researched spawns brings each of its bosses twice, through its chain of deaths where it has one, and compares level, health, hits, spells, temper and timer. In the Plane of Fear it also checks that Cazic Thule's return refills the plane and that he calls all of it, and in the Plane of Sky both conversations. `gfaydark` checks throwing and fear.
+`CAMP_CHECK_RAID_ONLY=1` with `--self-test` checks every rule without assets. In place of the 1, a zone with researched spawns brings each of its bosses twice, through its chain of deaths where it has one, and compares level, health, hits, spells, temper and timer. In the Plane of Fear it also checks that Cazic Thule's return refills the plane and that he calls all of it, and in the Plane of Sky both conversations, every key trade and every platform. `gfaydark` checks throwing and fear.

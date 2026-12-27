@@ -107,6 +107,19 @@ public sealed class Inventory
                 foreach(var nested in Containers(bag,depth+1)) yield return nested;
     }
 
+    /// <summary>Removes one of these, wherever it is. False when there is none.</summary>
+    internal bool Take(string id)
+    {
+        foreach(var bag in Containers(Root,0))
+            for(int i=0;i<bag.Slots.Length;i++)
+            {
+                if(bag.Slots[i] is not {} stack || stack.Id!=id) continue;
+                if(--stack.Count<=0) bag.Slots[i]=null;
+                return true;
+            }
+        return Overflow.Remove(id);
+    }
+
     internal void Grant(string id) { if(Store(id)>0) Overflow.Add(id); }
     internal void Recover() => Overflow.RemoveAll(id=>Store(id)==0);
 

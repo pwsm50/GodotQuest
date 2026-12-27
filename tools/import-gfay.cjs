@@ -5,7 +5,7 @@ const {zone, spawns, npcs, grids} = JSON.parse(fs.readFileSync(process.argv[2], 
 if (zone !== 'gfaydark' || spawns.length !== 382) throw Error('Review source revision before importing.');
 const models = {1:'hum huf',4:'elm elf',5:'him hif',7:'ham haf',12:'gnm gnf',
     15:'brm brf',25:'faf',34:'bat',38:'spi',42:'woe',54:'orc',56:'pif',69:'wil',
-    89:'drk',91:'all',106:'fem fef',109:'was',112:'gfm gff',113:'fdr',367:'ske'};
+    89:'drk',91:'all',106:'fem fef',109:'was',112:'gfm gff',113:'dri',367:'ske'};
 const result = [];
 function modelFor(m) {
     // The export uses guard race 112 for many civilian Kelethin services.

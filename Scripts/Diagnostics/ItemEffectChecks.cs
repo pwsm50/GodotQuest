@@ -318,7 +318,7 @@ internal static class ItemEffectChecks
         bool hasModel = EqRaceModels.Resolve(world.AssetsRoot, ClassicCharacterData.GetRace(RaceId.DarkElf).ModelCode(world.Draft!.Gender)) != null;
         await Use("guise_of_the_deceiver");
         Check(player.IllusionRace == 6 && body.InIllusion == hasModel, $"the body changes when the model is there (model: {hasModel})");
-        Check(!hasModel || Mathf.IsEqualApprox(body.VisualHeightMeters, ClassicHeights.GetHeightMeters(RaceId.DarkElf)), "to the height of a dark elf");
+        Check(!hasModel || Mathf.IsEqualApprox(body.ModelScale, EqModelSizes.Scale("dam", ClassicCharacterData.GetRace(RaceId.DarkElf).HeightFeet)), "to the size of a dark elf");
         player.RemoveEffect(player.ActiveEffects.First(e => e.IllusionRace != 0).Id);
         await Wait(.2f);
         Check(!body.InIllusion && Mathf.IsEqualApprox(body.VisualHeightMeters, height) && body.IdleClip != "", "and back");

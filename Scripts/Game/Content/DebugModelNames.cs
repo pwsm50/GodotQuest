@@ -111,7 +111,7 @@ internal static class DebugModelNames
         ["erlaunch"] = "Erudin Launch",
         ["ero"] = "Erollisi",
         ["ero.global2"] = "Erollisi — Classic",
-        ["eye"] = "Evil Eye",
+        ["eye"] = "Eye of Zomm",
         ["faf"] = "Fairy",
         ["fbf"] = "Troll (Female)",
         ["fbf.udk"] = "Troll (Female) — Alternate",

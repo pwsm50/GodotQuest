@@ -286,7 +286,7 @@ public partial class GameplaySession : Node
         try
         {
             PhysicsDirectSpaceState3D space = _world.WorldRoot.GetWorld3D().DirectSpaceState;
-            float height = npc.Def.HeightFeet > 0.25f ? npc.Def.HeightFeet * EqRaceHeights.CharacterMetersPerFoot : 1.8f;
+            float height = EqModelSizes.Height(npc.Def.ModelCode, npc.Def.HeightFeet);
             Vector3 from = new(npc.WorldX, npc.WorldY + MathF.Min(1.4f, MathF.Max(0.5f, height * 0.65f)), npc.WorldZ);
             Vector3 to = new(playerPosition.X, playerPosition.Y + 1.0f, playerPosition.Z);
             if (from.DistanceSquaredTo(to) < 1e-4f) return true;
@@ -341,7 +341,7 @@ public partial class GameplaySession : Node
         Content.DialogChanged += () =>
         {
             if (Content.DialogNpc is {} speaker && Content.DialogNode != null)
-                Nearby(speaker,ChatKind.Say,$"{speaker.Name} says, “{Content.DialogText}”");
+                if (Content.DialogText.Length>0) Nearby(speaker,ChatKind.Say,$"{speaker.Name} says, “{Content.DialogText}”");
         };
         Content.DialogDeed += (npc, deed) =>
         {
@@ -351,6 +351,7 @@ public partial class GameplaySession : Node
         WireMobAbilities();
         WireRaids();
         WireItemEffects();
+        WireSkyTravel();
         Combat.PlayerDied += OnPlayerDied;
         Combat.DamageDealt += OnDamageDealt;
         Combat.MobSwung += mob => Actors.PlayOneShot(mob.DefId, AvatarAnimState.Attack);
@@ -596,7 +597,11 @@ public partial class GameplaySession : Node
     private void TrySelectByClick(Vector2 screenPos)
     {
         if (Actors.PickVisible(_world.CameraRig.Camera, screenPos) is { } npc)
+        {
+            if (HandOver(npc)) return;
             SelectTarget(npc);
+        }
+        else ClickPlatform(screenPos);
     }
 
     private void UpdateTargetFrame()

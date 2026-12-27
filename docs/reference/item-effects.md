@@ -31,6 +31,7 @@ Items cast their spell when used, weapons proc in combat, and worn effects last 
 
 ## Sources
 
+- Charges in the loot data are charges, not copies: a wand with 5 charges drops once.
 - Items and spells come from the TAKP database, a later emulator set to March 2000. Spells use the client file of 14 March 2000 where it has them. The proc formula, cast rules and the behavior of empty items come from the same emulator's code, not from the period.
 - `tools/import-loot.cjs` writes `Loot.items.json` (which item has which effect) and `ItemSpells.json` (the spells and pets). `tools/eq-spells.cjs` is shared with the mob spell builder. Do not edit the JSON by hand.
 

@@ -299,6 +299,26 @@ public abstract partial class CampCheckApp : Node3D
                 GetTree().Quit(wrong == 0 ? 0 : 1);
                 return;
             }
+            string sizes = OS.GetEnvironment("CAMP_CHECK_SIZES");
+            if (sizes != "")
+            {
+                var wrong = ModelSizeChecks.Rules();
+                foreach (string code in sizes.Split(','))
+                {
+                    await StartWorldAsync(opts,false,CreateDefaultDraft(),code,null,"Size checks");
+                    if (_session?.Gameplay is not {} sizeGame || _session.ZoneCode != code) { GetTree().Quit(1); return; }
+                    await ToSignal(GetTree().CreateTimer(.4),SceneTreeTimer.SignalName.Timeout);
+                    wrong.AddRange(ModelSizeChecks.Zone(sizeGame).Select(e => code + ": " + e));
+                    if (!DisplayServer.GetName().Equals("headless",StringComparison.OrdinalIgnoreCase)) await CaptureSizesAsync(sizeGame);
+                    _session.DisposeWorld();
+                    _session = null;
+                    await ToSignal(GetTree(),SceneTree.SignalName.ProcessFrame);
+                }
+                foreach (string error in wrong) GD.Print("SIZE " + error);
+                GD.Print($"SIZE finished, {wrong.Count} issues");
+                GetTree().Quit(wrong.Count == 0 ? 0 : 1);
+                return;
+            }
             string feel = OS.GetEnvironment("CAMP_CHECK_FEEL_ONLY");
             if (feel != "")
             {
@@ -1037,6 +1057,79 @@ public abstract partial class CampCheckApp : Node3D
         await Shoot("outline-close", feet - way * 2.5f + Vector3.Up * 2 - side * .8f);
         await Shoot("outline-behind", feet + way * 14 + Vector3.Up * 3);
         await Shoot("outline-side", feet + way * 2 + side * 11 + Vector3.Up * 3);
+    }
+
+    /// <summary>The zone's dragon or giant beside the player, or rows of creatures in an open zone.</summary>
+    private async Task CaptureSizesAsync(GameplaySession game)
+    {
+        var player = _session!.Player!;
+        player.InputEnabled = false;
+        game.Character.DebugUnkillable = true;
+        var camera = new Camera3D { Fov = 55, Far = 600 };
+        AddChild(camera);
+        camera.MakeCurrent();
+        game.ActionBar.Hide();
+        game.Chat.Hide();
+        _session.Hud.Hide();
+        var space = GetViewport().World3D.DirectSpaceState;
+        float Open(Vector3 from, Vector3 way, float reach = 40)
+        {
+            var hit = space.IntersectRay(PhysicsRayQueryParameters3D.Create(from, from + way * reach, 1));
+            return hit.Count == 0 ? reach : from.DistanceTo((Vector3)hit["position"]);
+        }
+        Vector3 Floor(Vector3 at) => new(at.X, _session.ClosestFloor(at.X, at.Z, at.Y, 6f, at.Y), at.Z);
+        static Vector3 At(SpawnedNpc n) => new(n.WorldX, n.WorldY, n.WorldZ);
+        string zone = _session.ZoneCode;
+        if (game.Content.Npcs.FirstOrDefault(n => n.Name is "Lord Nagafen" or "Lady Vox" or "Cazic Thule" or "Innoruuk") is { } boss)
+        {
+            var heart = game.Actors.GetActorCenter(boss);
+            var ways = Enumerable.Range(0,24).Select(i => Vector3.Forward.Rotated(Vector3.Up, i * Mathf.Pi / 12)).OrderByDescending(d => Open(heart, d)).ToArray();
+            var away = ways[0];
+            player.TeleportTo(Floor(At(boss) + away * Math.Min(9, Open(heart, away) * .5f)));
+            for (int i = 0; i < 2; i++)
+            {
+                float back = Math.Min(24, Open(heart, ways[i * 3]) - .6f);
+                camera.GlobalPosition = heart + ways[i * 3] * back;
+                camera.LookAt(heart - Vector3.Up);
+                await CaptureAsync($"size-{zone}-{i + 1}");
+            }
+            camera.QueueFree();
+            return;
+        }
+        // The most level open ground near a spawn.
+        Vector3 Spread(Vector3 at) { float low = 9e9f, high = -9e9f; for (int i = 0; i < 12; i++) { float y = _session.Map.SampleHeight(at.X + 12 * MathF.Cos(i * Mathf.Pi / 6), at.Z + 12 * MathF.Sin(i * Mathf.Pi / 6), at.Y); low = MathF.Min(low, y); high = MathF.Max(high, y); } return new(high - low, 0, 0); }
+        var spot = game.Content.Npcs.Select(At).Where(p => Open(p + Vector3.Up * 2, Vector3.Forward) > 30 && Open(p + Vector3.Up * 2, Vector3.Right) > 25 && Open(p + Vector3.Up * 2, Vector3.Left) > 25 && Open(p + Vector3.Up * 2, Vector3.Back) > 35).MinBy(p => Spread(p).X);
+        foreach (var npc in game.Content.Npcs.Where(n => At(n).DistanceTo(spot) < 60).ToArray()) npc.IsAlive = false;
+        (string Name, (string Model, float Size, float Room)[] Row, float Back)[] rows =
+        [
+            ("people", [("gnm",3,1.6f),("hof",3.5f,1.6f),("dwm",4,1.7f),("elf",5,1.7f),("dam",5,1.7f),("haf",5.5f,1.8f),("hum",6,1.9f),("erf",6,1.9f),("bam",7,2.1f),("trm",8,2.4f),("ogm",9,2.6f)], 13),
+            ("small", [("rat",2,1.8f),("sna",3,3),("bet",3,2.5f),("spi",3,2.5f),("wol",4,2.5f),("bat",3,3),("bea",5,3.5f),("all",6,3),("lim",6,3),("gor",7,3)], 14),
+            ("large", [("gol",9,4),("min",9,4),("mam",14,8),("gri",8,6),("dra",6,17),("tre",20,9),("gia",24,8)], 38),
+        ];
+        foreach (var (name, row, back) in rows)
+        {
+            float wide = row.Sum(r => r.Room), x = -wide / 2;
+            var placed = new List<SpawnedNpc>();
+            foreach (var (model, size, room) in row)
+            {
+                var at = Floor(spot + new Vector3(x + room / 2, 0, 0));
+                x += room;
+                var npc = game.SpawnForTest(new NpcDef
+                {
+                    Id = $"size_{name}_{model}", Name = model, Kind = NpcKind.Mob, IsAttackable = true, ModelCode = model, Level = 1, HeightFeet = size, MaxHp = 100,
+                    AttackDelaySeconds = 2, RespawnSeconds = float.PositiveInfinity, OffsetX = at.X - game.Content.OriginX, OffsetZ = at.Z - game.Content.OriginZ, GroundHintY = at.Y,
+                });
+                npc.Yaw = model is "dra" or "mam" or "all" or "sna" or "wol" or "rat" ? .9f : 0f;
+                placed.Add(npc);
+            }
+            player.TeleportTo(Floor(spot + new Vector3(-wide / 2 - 1.2f, 0, 0)));
+            camera.Fov = 32;
+            camera.GlobalPosition = Floor(spot + Vector3.Back * back) + Vector3.Up * (back * .12f + 1);
+            camera.LookAt(spot + Vector3.Up * back * .13f);
+            await CaptureAsync("size-row-" + name);
+            foreach (var npc in placed) game.Actors.RemoveActor(npc.Id);
+        }
+        camera.QueueFree();
     }
 
     private async Task CaptureEffectsAsync(GameplaySession game)
