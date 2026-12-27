@@ -51,7 +51,13 @@ internal static class ChatChecks
             game.ActionBar.SlotButtonForTest(0).EmitSignal(BaseButton.SignalName.Pressed);
             Require(game.Macros.Running==macro.Name,"macro hotbar");
             game.Macros.Stop();
-            foreach(var op in new[]{"/click 1","/keypress W","/macro test","/camp","/pause NaN"})
+            var kill=game.Macros.Save(null,"kill","/kill");
+            Require(game.Macros.Start(kill.Id),"start kill macro");
+            game.Macros.Tick(.1,false);
+            Require(File.ReadAllText(log.CharacterFile("first")).Contains(game.Escape.DebugEnabled
+                ? "Target a living, attackable mob first." : "Enable Debug Mode in the Escape menu to use /kill."),"kill macro uses chat checks");
+            game.Macros.Save(null,"Commands","/1\n/invite\n/camp");
+            foreach(var op in new[]{"/click 1","/keypress W","/macro test","/","/pause NaN"})
             {
                 try { game.Macros.Save(null,"Invalid",op); throw new InvalidOperationException("Allowed "+op); }
                 catch(ArgumentException) { }

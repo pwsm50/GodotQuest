@@ -40,7 +40,9 @@ Example using the first ability on the first hotbar
 
 Use /cast or /doability with a learned name or first-bar slot. The next cast waits for active casting to finish. Range, resource costs and cooldown rules still apply. A failed ability is not retried. /pause waits in seconds. /timer starts a separate countdown in seconds and posts a completion message. Reusing a timer label restarts that timer. Stopping a sequence leaves existing timers running.
 
-Other permitted actions include local speech, emotes, targeting, consider, assist, hail, attack, stopsong, posture commands, location, who, time, random and mob reports. MacroBook validates the entire sequence before saving and running. It rejects input synthesis, scripts, nested macros, file management and unrecognized actions. Each roster character has a separate library at `user://logs/macros/<save-id>.json`. Hotbars reference a stable ID so renaming an entry preserves assigned slots.
+Enter any in-game slash command, including numeric shortcuts like `/1`. Chat checks commands and permissions when each step runs. For example, you can save `/kill` anytime. Running it requires Debug Mode and a living, attackable mob target. Unknown commands report the usual chat error when run. The editor validates pauses and timers and prevents nested macros and simulated input.
+
+Each roster character has a separate library at `user://logs/macros/<save-id>.json`. Hotbars reference a stable ID so renaming an entry preserves assigned slots.
 
 ## Developer handoff
 

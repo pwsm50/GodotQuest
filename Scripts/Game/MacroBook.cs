@@ -8,9 +8,6 @@ internal sealed record GameMacro(string Id,string Name,string Script);
 // Deliberately a finite sequence of game commands. No input events, scripting or recursion.
 internal sealed class MacroBook
 {
-    private static readonly HashSet<string> Allowed = new(
-        "say s me em emote shout sh ooc auc auction g group gsay gu guildsay t tell h hail tar target con consider assist ass attack autoattack cast doability melody stopsong sit stand duck loc location who w time random roll ran moblog logmob".Split(' '),
-        StringComparer.OrdinalIgnoreCase);
     private readonly List<GameMacro> _items=new();
     private readonly List<(string Name,double Remaining)> _timers=new();
     private readonly Queue<string> _steps=new();
@@ -96,7 +93,12 @@ internal sealed class MacroBook
                 throw new ArgumentException("Use /pause seconds or /timer seconds label (up to 86400s).");
             return (op,seconds,p.Length==3 ? p[2] : "Timer");
         }
-        if(!Allowed.Contains(op)) throw new ArgumentException("Unsupported macro action: "+p[0]);
+        // Chat owns command lookup and permissions, including commands added after a macro was saved.
+        if(op.Length==0) throw new ArgumentException("Enter a command after /.");
+        if(op=="macro" && p.Length>1) throw new ArgumentException("Macros cannot run another macro.");
+        if(op is "click" or "keypress" or "keydown" or "keyup" or "mousedown" or "mouseup")
+            throw new ArgumentException("Macros cannot simulate mouse or keyboard input.");
+        if(int.TryParse(op,out int slot) && slot is >=1 and <=12) op="cast";
         return (op,0,"");
     }
 
