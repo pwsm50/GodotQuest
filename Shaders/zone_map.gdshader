@@ -6,6 +6,10 @@ render_mode unshaded;
 uniform sampler2D heights : filter_nearest, repeat_disable;
 uniform sampler2D ground : filter_nearest, repeat_disable;
 uniform sampler2D trees : filter_linear, repeat_disable;
+uniform sampler2D soft : filter_linear_mipmap, repeat_disable;  // smooth land from above, half as bright as it is meant
+uniform sampler2D shape : filter_linear_mipmap, repeat_disable; // water, path, building, anything
+uniform bool smooth_land = false;
+uniform int liquid = 7;
 uniform sampler2D paper : filter_linear_mipmap, repeat_enable;
 uniform vec2 origin;          // metres, of the first pixel's corner
 uniform float per_pixel = 1.0;
@@ -28,6 +32,12 @@ const float NONE = -29000.0;
 // Kinds as in ZoneMap.Ground.
 const int EARTH = 1; const int GRASS = 2; const int PATH = 3; const int ROCK = 4; const int SAND = 5; const int SNOW = 6;
 const int WATER = 7; const int LAVA = 8; const int SLIME = 9; const int FLOOR = 10; const int CLIFF = 11; const int WALL = 12;
+
+// Slow patches of light and dark. Two layers at an angle, so that no pattern repeats over a large zone.
+float clouds(vec2 world) {
+	vec2 turned = vec2(world.x * .8 - world.y * .6, world.x * .6 + world.y * .8);
+	return smoothstep(.34, .66, mix(texture(paper, world * .0045).r, texture(paper, turned * .00173 + .37).r, .5));
+}
 
 vec3 paint(int kind) {
 	if (kind == GRASS) return vec3(.090, .150, .105);
@@ -139,14 +149,81 @@ vec3 land_from(vec2 world, bool limited) {
 	return color;
 }
 
+// The land of an outdoor zone as seen from the sky, without a trace of the triangles it is made of.
+vec3 smooth_from(vec2 world) {
+	vec2 at = (vec2(world.y, -world.x) - origin) / per_pixel - .5;
+	vec2 size = vec2(textureSize(heights, 0));
+	vec2 uv = (at + .5) / size;
+	vec3 dark = vec3(.016, .024, .026);
+	if (uv.x < 0.0 || uv.y < 0.0 || uv.x > 1.0 || uv.y > 1.0) return dark;
+	vec4 s = texture(shape, uv);
+	if (s.a < .004) return dark;
+	vec4 under = texture(soft, uv);
+	vec3 gold = vec3(.66, .53, .31);
+	vec3 tone = under.rgb * .5;
+	tone *= mix(.82, 1.20, clouds(world));
+	tone *= mix(.95, 1.06, texture(paper, world * .05).r);
+	float wet = smoothstep(.5 - max(fwidth(s.r), .01), .5 + max(fwidth(s.r), .01), s.r);
+	float trail = smoothstep(.40 - max(fwidth(s.g), .06), .40 + max(fwidth(s.g), .06), s.g) * (1.0 - wet);
+	float built = smoothstep(.5 - max(fwidth(s.b), .04), .5 + max(fwidth(s.b), .04), s.b);
+	tone = mix(tone, vec3(.47, .385, .225), trail * mix(.55, .9, smoothstep(.25, 1.0, span.x / pixels.x / per_pixel)));
+	float leaves = texture(trees, uv).g;
+	tone = mix(tone, vec3(.10, .245, .165) * mix(.45, 1.35, texture(trees, uv).r), smoothstep(.25, .75, leaves) * (1.0 - .8 * trail) * (1.0 - built) * .72);
+	if (s.r > .02) {
+		int kind = int(texelFetch(ground, clamp(ivec2(floor(at + .5)), ivec2(0), ivec2(size) - 1), 0).r * 255.0 + .5) >> 4;
+		vec3 sea = paint(kind == LAVA || kind == SLIME || kind == WATER ? kind : liquid);
+		sea *= mix(.82, 1.20, clouds(world));
+		// Shallow along the shore.
+		sea *= mix(1.35, 1.0, smoothstep(.55, 1.0, s.r));
+		if (liquid == LAVA) sea += vec3(.35, .12, .01) * smoothstep(.45, .75, texture(paper, world * .03).r);
+		tone = mix(tone, sea, wet);
+		tone = mix(tone, vec3(.20, .42, .50), line(s.r, .8) * .5);
+	}
+	if (built > 0.0) {
+		ivec2 cell = ivec2(floor(at));
+		vec2 f = fract(at);
+		vec4 weight = vec4((1.0 - f.x) * (1.0 - f.y), f.x * (1.0 - f.y), (1.0 - f.x) * f.y, f.x * f.y);
+		vec3 roofs = vec3(0.0);
+		float sum = 0.0;
+		for (int i = 0; i < 4; i++) {
+			float h; int kind; float l; float a;
+			pick(cell + ivec2(i & 1, i >> 1), false, h, kind, l, a);
+			if (kind != FLOOR && kind != WALL) continue;
+			roofs += paint(FLOOR) * mix(.62, 1.38, clamp((l - .28) / .66, 0.0, 1.0)) * weight[i];
+			sum += weight[i];
+		}
+		if (sum > .001) tone = mix(tone, roofs / sum, built);
+	}
+	tone = mix(tone, gold, line(s.b, .8) * .7);
+	return mix(dark, tone * mix(.30, 1.0, under.a), smoothstep(.5 - max(fwidth(s.a), .02), .5 + max(fwidth(s.a), .02), s.a));
+}
+
+// Under a roof the floors near the viewer show, and the smooth land wherever nothing is above them.
+vec3 near_from(vec2 world) {
+	vec3 color = land_from(world, true);
+	if (!smooth_land) return color;
+	vec2 at = (vec2(world.y, -world.x) - origin) / per_pixel - .5;
+	vec2 f = fract(at);
+	vec4 weight = vec4((1.0 - f.x) * (1.0 - f.y), f.x * (1.0 - f.y), (1.0 - f.x) * f.y, f.x * f.y);
+	float below = 0.0;
+	for (int i = 0; i < 4; i++) {
+		ivec2 cell = ivec2(floor(at)) + ivec2(i & 1, i >> 1);
+		float near; float top; int kind; float l; float a;
+		pick(cell, true, near, kind, l, a);
+		pick(cell, false, top, kind, l, a);
+		if (near < top - .1) below += weight[i];
+	}
+	return mix(smooth_from(world), color, below);
+}
+
 void fragment() {
 	vec2 world = center + (UV - .5) * span;
 	vec3 color = vec3(.016, .024, .026);
 	if (ready) {
 		// Both are drawn only for the moment of a change.
-		if (roof >= 1.0) color = land_from(world, true);
-		else if (roof <= 0.0) color = land_from(world, false);
-		else color = mix(land_from(world, false), land_from(world, true), roof);
+		if (roof >= 1.0) color = near_from(world);
+		else if (roof <= 0.0) color = smooth_land ? smooth_from(world) : land_from(world, false);
+		else color = mix(smooth_land ? smooth_from(world) : land_from(world, false), near_from(world), roof);
 	}
 	float meters = span.x / pixels.x;
 	if (ring > 0.0) {

@@ -22,7 +22,7 @@ public partial class GameplaySession
 
     private void WireItemEffects()
     {
-        Combat.PlayerTeleported += place => TravelBySpell(place.Zone, place);
+        Combat.PlayerTeleported += place => { TakeGroupAlong(); TravelBySpell(place.Zone, place); };
         Combat.PlayerGated += () => TravelBySpell(QuestRecord.Bind?.Zone ?? _start.ZoneCode, QuestRecord.Bind);
         Combat.PlayerShadowStepped += ShadowStep;
         Combat.ItemSummoned += _ => { Sheet.UpdateBag(); WorldChanged?.Invoke(); };

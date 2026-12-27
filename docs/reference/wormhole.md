@@ -28,7 +28,9 @@ What other threads make for the graphics card and the physics engine is carried 
 
 ## For other players
 
-`GameplaySession.OpenPort`, `ClosePort` and `TakePort` take plain data: a zone, a place and the seconds until it is open. Whoever will be teleported, for whatever reason, calls them. Bystanders do not see the wormhole of another player.
+`GameplaySession.OpenPort`, `ClosePort` and `TakePort` take plain data: a zone, a place and the seconds until it is open. Whoever will be teleported, for whatever reason, calls them.
+
+Online, a group spell such as Circle of Commons takes along everyone in the caster's group who is within reach, and each of them sees the wormhole from the start of the cast. The caster's game sends `AidKind.PortOpened`, `PortClosed` or `PortTaken` with the name of the spell. The spell itself says where it leads, never the sender. Bystanders do not see the wormhole of another player.
 
 ## Checks
 

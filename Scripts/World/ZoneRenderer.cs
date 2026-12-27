@@ -4,7 +4,8 @@ namespace CampCheck.World;
 
 /// <summary>A square of the zone as one mesh, with one surface for each material.</summary>
 /// <param name="Solid">False for what light passes through, such as water. It casts no shadow.</param>
-internal sealed record ZoneBlock(int X, int Z, ArrayMesh Mesh, int Triangles, bool Solid);
+/// <param name="Ground">What rain can lie on or run down, three points for each triangle. For water, its surface.</param>
+internal sealed record ZoneBlock(int X, int Z, ArrayMesh Mesh, int Triangles, bool Solid, Vector3[] Ground);
 
 /// <summary>
 /// Draws the zone. A whole EverQuest zone has fewer triangles than one modern character, but thousands of small pieces,
@@ -21,10 +22,16 @@ public partial class ZoneRenderer : Node3D
     /// <summary>How many of the triangles close a floor that EverQuest left open from below.</summary>
     public int Undersides { get; private set; }
 
+    /// <summary>The upper sides of the opaque blocks and of all water.</summary>
+    internal Vector3[][] Ground { get; private set; } = [];
+    internal Vector3[] Pools { get; private set; } = [];
+
     internal void Build(List<ZoneBlock> blocks, int undersides)
     {
         Undersides = undersides;
         Name = "Zone";
+        Ground = blocks.Where(b => b.Solid && b.Ground.Length > 0).Select(b => b.Ground).ToArray();
+        Pools = blocks.Where(b => !b.Solid).SelectMany(b => b.Ground).ToArray();
         foreach (var block in blocks)
         {
             AddChild(new MeshInstance3D

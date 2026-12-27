@@ -40,6 +40,9 @@ Within 10 m of the followed creature, height included, the trail ends by itself.
 - `GuideFinder` searches a way over those floors on another thread. `GuideTrail` weaves the light along it and searches again only when the creature moved 4 m or the player left the way.
 - Debug mode, "Raise or lower skills", sets a skill up to the most the class ever reaches, at any level. The character's own values are kept beside it and come back with Reset or when debug mode is switched off.
 
+- `ZoneMap.Smooth.cs` makes the soft picture of outdoor zones: `Settle` tells hills from buildings where the name of a picture does not, removes water under land and a lid over a whole zone, and `Soften` blurs colors, heights and shapes by the size of the zone's own triangles. The shader draws buildings sharp on top. Zones without a sky do not use it.
+- `MapPad` takes the pointer on the full map: 5 pixels of movement make a drag, anything less is a click. Overlapping dots list their names, and the nearest one takes the click.
+
 ## Checks
 
 - `CAMP_CHECK_MAP_ONLY=rules` with `-- --self-test` checks the rules without a world. A list of zones, such as `gfaydark,soldungb`, saves pictures of their maps, and `zone@height` shows another floor.

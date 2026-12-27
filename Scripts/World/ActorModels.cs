@@ -14,6 +14,22 @@ internal sealed class ActorModels(string zone, NearMobTemplate fallback, string?
 {
     private readonly Dictionary<string, NearMobTemplate> _templates = new(StringComparer.OrdinalIgnoreCase) { ["hum"] = fallback, [""] = fallback };
     private EqAssetsIndex? _index;
+    private readonly Dictionary<string, Node3D?> _held = new();
+    internal string Zone => zone;
+
+    private static readonly Lazy<ShaderMaterial> Ghostly = new(() => new() { Shader = GD.Load<Shader>("res://Shaders/shadowman.gdshader") });
+
+    /// <summary>A copy of something held, read from its file only once, or null when there is no such model.</summary>
+    internal Node3D? Held(string code)
+    {
+        if (!_held.TryGetValue(code, out var item))
+        {
+            item = EqWeaponModels.TryLoad(assetsRoot, new() { EqModelCode = code }, null, out _, out _, out string error);
+            if (item == null) GD.PushWarning($"EverQuest: held item '{code}' has no model ({error}).");
+            _held[code] = item;
+        }
+        return (Node3D?)item?.Duplicate();
+    }
 
     /// <summary>Loads the models that the zone usually needs. Nothing else may use this object meanwhile.</summary>
     internal void Warm(IEnumerable<NpcDef> creatures, CancellationToken stop)
@@ -32,6 +48,8 @@ internal sealed class ActorModels(string zone, NearMobTemplate fallback, string?
             if (model != fallback && GodotObject.IsInstanceValid(model.Template))
                 model.Template.Free();
         _templates.Clear();
+        foreach (var item in _held.Values) item?.Free();
+        _held.Clear();
     }
 
     internal static int RegionalSkin(string zone, string code, string name)
@@ -65,13 +83,15 @@ internal sealed class ActorModels(string zone, NearMobTemplate fallback, string?
         int face=code=="hum" && def.Name=="Priest of Discord" ? 4 : 0;
         int head=face>0 ? 0 : def.Creature?.Head ?? 0;
         string key = (face>0 ? $"{code}:face{face}" : skin==0 ? code : $"{code}:skin{skin}") + (head==0 ? "" : $":head{head}");
+        bool shadow = Shadowman.Is(def);
+        if (shadow) key += ":shadow";
         if (_templates.TryGetValue(key, out NearMobTemplate? cached)) return cached;
         NearMobTemplate result = fallback;
         try
         {
             if (string.IsNullOrWhiteSpace(assetsRoot)) { _templates[key] = result; return result; }
             _index ??= EqAssetsIndex.Load(assetsRoot!);
-            EqMobRef? mob = ResolveActorModel(_index, code);
+            EqMobRef? mob = ResolveActorModel(_index, code, shadow);
             if (mob != null && !string.IsNullOrWhiteSpace(mob.FileFull) && File.Exists(mob.FileFull))
             {
                 string file = HeadFile(mob.FileFull, head);
@@ -86,6 +106,9 @@ internal sealed class ActorModels(string zone, NearMobTemplate fallback, string?
                     HeightMeters = EqRaceHeights.HeightMetersForRace(mob.Code, mob.Name),
                 };
                 result = NearMobTemplate.Load(meta, assetsRoot!, _ => { },skin,face);
+                if (shadow)
+                    foreach (var part in NearMobTemplate.FindAll<MeshInstance3D>(result.Template))
+                        (part.MaterialOverride, part.CastShadow) = (Ghostly.Value, GeometryInstance3D.ShadowCastingSetting.Off);
                 GD.Print($"EverQuest: actor model '{key}' -> '{mob.Code}' ({fi.Name})");
             }
             else
@@ -113,16 +136,16 @@ internal sealed class ActorModels(string zone, NearMobTemplate fallback, string?
         ["drake"] = new[] { "drake", "hatchling" },
     };
 
-    private static EqMobRef? ResolveActorModel(EqAssetsIndex index, string code)
+    private static EqMobRef? ResolveActorModel(EqAssetsIndex index, string code, bool shadow)
     {
         code = EqModelSizes.CodeOf(code);
         if (index.Mobs.TryGetValue(code, out EqMobRef? exactMob))
         {
             // Some archives hold a second copy of a model that cannot stand or walk.
             bool still = !exactMob.Animations.Contains("p01") && !exactMob.Animations.Contains("o01");
-            // The invisible man is meant to have no body.
+            // The invisible man has a body only in his second copy. Whoever is meant to stay unseen keeps the first.
             return still && exactMob.Animations.Count < 5 && index.Mobs.TryGetValue(code + "." + code, out EqMobRef? moving)
-                && moving.Animations.Contains("p01") && code != "ivm" ? moving : exactMob;
+                && moving.Animations.Contains("p01") && (code != Shadowman.Model || shadow) ? moving : exactMob;
         }
         if (index.Races.TryGetValue(code, out EqMobRef? exactRace)) return exactRace;
         var words = new List<string> { code };

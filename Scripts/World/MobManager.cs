@@ -171,7 +171,7 @@ public partial class MobManager : Node3D
 
     private bool RecheckNear(bool force)
     {
-        if (_nearLimit <= 0)
+        if (_nearLimit <= 0 || _sim.Count == 0)
         {
             if (_actors.Count == 0) return false;
             ClearActors();

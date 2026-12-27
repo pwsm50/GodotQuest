@@ -30,6 +30,7 @@ internal sealed partial class Wormhole : CanvasLayer
     private DepthTap? _tap;
     private Camera3D? _eye;
     private Phase _phase;
+    private double _usual = 1.0 / 60.0;
     private Vector3 _middle, _heading;
     private float _age, _time, _radius = Smallest, _distance, _from, _clear, _seen, _lens = 1f, _arrived, _glow = 1f, _pace = 1f;
     private Transform3D _camera;
@@ -196,8 +197,9 @@ internal sealed partial class Wormhole : CanvasLayer
 
     public override void _Process(double delta)
     {
-        // A slow frame must not make it jump.
-        float dt = (float)Math.Min(delta, 1.0 / 30.0);
+        // One long frame does not make it leap. Where every frame is long, it keeps to the clock.
+        float dt = (float)Math.Min(delta, Math.Max(1.0 / 30.0, _usual * 1.2));
+        _usual += (Math.Min(delta, .5) - _usual) * .2;
         _age += dt;
         _time += dt * _pace;
         DrawNext();

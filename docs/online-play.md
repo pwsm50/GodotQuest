@@ -79,24 +79,27 @@ The combat engine already lets several characters fight one creature: each has a
 - On the server every player is an engine without a game of its own, as a test player is today. Nobody plays the server's own character.
 - In a game, the other players are such engines too, so `Holds` answers correctly without special cases.
 - On arrival a game gets every creature of the zone, and later one entry for each that appears or dies. Movement comes ten times a second, only for creatures that moved.
-- A creature the server does not know, such as one a quest script made, stays a private one of that game until step 3.
+- A creature that a quest script called has an id beginning with `quest_`. The games make it when the server names it.
 - A zone without converted files on the server is not shared. Each game then runs its own creatures, as in step 1.
 
-## How quests are to be shared (rest of step 3)
+## How quests are shared
 
-Doors, corpses and free loot are shared since 2026-12-27. Weather and time come from the clock, and boats stand still. Quest scripts still run in every game by themselves, so the creatures they call are private.
+Weather and time come from the clock, and boats stand still. The scripts of a shared zone run on the server, in one `QuestEngine` for all players. A game runs them itself only in a zone that is not shared.
 
-- The scripts of a zone run on the server, in one `QuestWorld` for all players. Timers, arrivals and deaths then happen once.
-- A player's hail, words, gifts and door clicks go to the server together with what a script may ask about them: level, race, class, deity, skills, what they carry, standings and quest memory.
-- What a script does to the player goes back as a list: messages, items, coin, experience, standings, memory, spells and travel. The game applies it to its own character.
-- Things on the ground belong to the server too. The first to pick one up gets it.
+- A player's hail, words, gifts and door clicks go up together with a `QuestVisitor`: all that a script may ask about them, such as level, class, items, standings and quest memory.
+- What a script does to the player comes back as a list of `Deed`s, and `Done` at the end. The game applies them to its own character.
+- Timers, deaths and places mean one player too. `ServedQuestWorld.Attend` picks who: the one it fights, the last one it dealt with, or whoever is nearest. A death means whoever did the most damage.
+- A visitor is as old as the last thing that player said or did. A script that looks at someone passing by may see older items or standings.
+- Things on the ground belong to the server. The first to pick one up gets it.
+- The looks for possible trades (`_questTrial`) stay in the player's game, since they change nothing.
+- `QuestWorld` has to be free of `Actors`, windows and the player's character wherever `ServedQuestWorld` does not override it.
 
 ## Order of work
 
 1. **Meet.** Done 2026-12-27. Server, accounts, online characters. See each other move and change zones, and talk.
 2. **Same creatures.** Done 2026-12-27. The server runs the zone. Everyone sees the same creatures and can fight them together, sharing the experience. The loot goes to whoever did the most damage.
-3. **Same consequences.** Doors and corpses are done, quests are next. Corpses and loot, doors, lifts and boats, creatures from quests, time and weather.
-4. **Play together.** Groups and raids with real people, helpful spells on each other, trading, tells and `/who`, consent for corpses.
+3. **Same consequences.** Done 2026-12-27. Corpses and loot, doors and lifts, quests and the creatures they call, things on the ground, time and weather.
+4. **Play together.** Done 2026-12-27: groups and raids with real people, helpful spells on each other, tells and `/who`. Missing: trading, resurrecting each other, consent for corpses, other players' pets.
 5. **Comfort.** Server list with status, reconnecting after a drop, backups, admin commands, a packaged server that needs no build tools, starting with Windows.
 
 Each step goes to main when it works. Single player is checked with every one.

@@ -790,7 +790,8 @@ public sealed partial class CombatEngine
         RollAbilitySkillUp(song);
     }
 
-    internal void CancelCastForTest() => InterruptCast("");
+    /// <summary>Breaks off the current spell without a word.</summary>
+    internal void CancelCast() => InterruptCast("");
 
     private void InterruptCast(string why)
     {

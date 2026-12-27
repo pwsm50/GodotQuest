@@ -17,8 +17,15 @@ namespace CampCheck.Diagnostics;
 /// </summary>
 internal static class OnlineChecks
 {
-    private const int Port = 27971;
+    /// <summary>A free one, so that two checks can run on one computer.</summary>
+    private static readonly int Port = FreePort();
     private const string Password = "test password";
+
+    private static int FreePort()
+    {
+        using var probe = new System.Net.Sockets.UdpClient(0);
+        return ((System.Net.IPEndPoint)probe.Client.LocalEndPoint!).Port;
+    }
 
     internal static async Task<bool> RunAsync(CampCheckApp app, Func<Task> select, Func<string, double, Task> capture)
     {
@@ -230,17 +237,25 @@ internal static class OnlineChecks
             Check(lines.Any(l => l.Contains("Nobody") && !l.StartsWith("You tell")), "a tell to nobody says so");
 
             string prey = await SharedCreatures(app, friend, p => friend.Move(Now(p, AvatarAnimState.Idle)), Check, Until, Wait, Picture);
+            if (zone == "gfaydark") await SharedQuests(app, friend, p => friend.Move(Now(p, AvatarAnimState.Idle)), Check, Until, Wait);
+
+            await Together(app, friend, p => friend.Move(Now(p, AvatarAnimState.Idle)), Check, Until, Wait, Picture);
 
             // Another zone and back out.
             string far = zone == "butcher" ? "gfaydark" : "butcher";
             await app.TravelAsync(app.World, far, null);
             await Wait(.5);
             Check(app.World!.ZoneCode == far && seen == "" && !app.World.Gameplay!.OtherPlayers.Any(), "after a change of zone they no longer see each other");
+            await Until(() => app.World.Gameplay!.Parties.Own?.Members.Count == 2, "the group in the next zone", 5);
+            Check(app.World.Gameplay!.WhereForTest("Second") == zone, "the group holds over a change of zone, and says where the friend is");
+            await Picture("3g-elsewhere", .5);
             Check(await friend.EnterAsync(guest.Id, far, look, Now(app.World.Player!.GlobalPosition, AvatarAnimState.Idle)) == null, "the second follows");
             await Until(() => app.World.Gameplay!.OtherPlayers.Any() && seen == "Firsty", "the two to meet again", 5);
+            if (far == "butcher") await SharedCallings(app, friend, Check, Until);
             friend.Leave();
             await Until(() => !app.World.Gameplay!.OtherPlayers.Any(), "the second to go", 5);
             Check(true, "someone who logs out disappears");
+            await Until(() => app.World.Gameplay!.Parties.Own == null, "the end of the group", 5);
 
             app.World.Gameplay!.Escape.Open();
             app.World.Gameplay.Escape.CampToRoster();
@@ -354,7 +369,8 @@ internal static class OnlineChecks
         void Ask(Msg kind, SpawnedNpc npc, Action<BinaryWriter> body) => friend.Tell(kind, w => { w.Write(npc.Number); body(w); });
 
         // A lonely creature that is no match for two.
-        var prey = mine.Where(n => n.IsAlive && n.Def.IsAttackable && n.Def.Level is >= 5 and <= 8 && game.MobOf(n) is { AttacksOnSight: false })
+        // Not one of those that come back within a minute: later the zone must fall asleep with it dead.
+        var prey = mine.Where(n => n.IsAlive && n.Def.IsAttackable && n.Def.Level is >= 5 and <= 8 && game.MobOf(n) is { AttacksOnSight: false } && n.Def.Point is not { RespawnSeconds: < 300 })
             .MaxBy(n => mine.Where(o => o != n && o.IsAlive).Min(o => System.Numerics.Vector3.Distance(o.WorldPosition, n.WorldPosition)))!;
         var mob = game.MobOf(prey)!;
         string dead = prey.Id;
@@ -490,6 +506,265 @@ internal static class OnlineChecks
             Check(true, "the lift goes back by itself");
         }
         return dead;
+    }
+
+    /// <summary>A visitor whom everybody likes.</summary>
+    private static QuestVisitor Friendly(params int[] items) => new()
+    {
+        Level = 20, Hp = 100, MaxHp = 100, Held = items.GroupBy(i => i).ToDictionary(g => g.Key, g => g.Count()), Standings = FactionTable.Ids.ToDictionary(f => f, _ => 500),
+    };
+
+    /// <summary>Talk, trades and things on the ground, which the scripts on the server decide for both players.</summary>
+    private static async Task SharedQuests(CampCheckApp app, OnlineClient friend, Action<Vector3> walk, Action<bool, string> Check, Func<Func<bool>, string, double, Task> Until, Func<double, Task> Wait)
+    {
+        const int SharkPack = 17953, SharkMeat = 12121, Hatchet = 12108;
+        var game = app.World!.Gameplay!;
+        var told = new List<string>();
+        var given = new List<int>();
+        var standings = new Dictionary<int, int>();
+        var gone = new HashSet<int>();
+        int found = 0;
+        bool? done = null;
+        friend.Shared += (kind, r) =>
+        {
+            if (kind == Msg.Told) { r.ReadByte(); told.Add(r.ReadString()); }
+            if (kind == Msg.ThingGone) gone.Add(r.ReadInt32());
+            if (kind != Msg.Deed) return;
+            switch ((Deed)r.ReadByte())
+            {
+                case Deed.Give: given.Add(r.ReadInt32()); break;
+                case Deed.Standing: standings[r.ReadInt32()] = r.ReadInt32(); break;
+                case Deed.Found: found = r.ReadInt32(); break;
+                case Deed.Done: done = r.ReadBoolean(); break;
+            }
+        };
+        var gallin = game.Content.Npcs.First(n => n.IsAlive && n.Name.Contains("Gallin"));
+        app.World.Player!.TeleportTo(new Vector3(gallin.WorldX + 2, gallin.WorldY + .1f, gallin.WorldZ));
+        walk(new Vector3(gallin.WorldX - 2, gallin.WorldY, gallin.WorldZ));
+        await Wait(.5);
+        game.SelectTarget(gallin);
+        Check(game.SpeakToTarget("Hail, Gallin"), "a quest character listens");
+        await Until(() => game.Chat.Texts.Any(t => t.Contains("hunt for meat")) && told.Any(t => t.Contains("hunt for meat")), "the answer to both", 5);
+        await Until(() => game.Content.DialogNpc == gallin, "its window", 5);
+        Check(true, "the server answers, the speaker gets the window and the friend hears it");
+        int Have(int item) => game.Character.Inventory.AllIds().Count(i => DroppedItems.NumberOf(i) == item);
+        int packs = Have(SharkPack);
+        game.SpeakToTarget("hunt for meat");
+        await Until(() => Have(SharkPack) == packs + 1, "the pack", 5);
+        Check(given.Count == 0, "only the one who asked gets the thing for the quest");
+
+        // The first player trades.
+        game.Character.Inventory.Grant(DroppedItems.FindId(SharkMeat)!);
+        var trade = game.ExchangesForTest(gallin).First(e => e.Wants.Contains(SharkMeat));
+        long experience = game.Character.Experience;
+        int things = game.Character.Inventory.AllIds().Count();
+        await Wait(.3);
+        Check(game.Hand(gallin, trade), "the meat is handed over");
+        await Until(() => game.Character.Experience > experience, "the reward", 5);
+        Check(Have(SharkMeat) == 0 && game.Character.Inventory.AllIds().Count() == things, "a trade takes the meat and pays an item and experience");
+
+        // So does the second, first with something wrong.
+        void Trade(params int[] items) => friend.Tell(Msg.QuestTrade, w =>
+        {
+            w.Write(gallin.Number);
+            w.Write((byte)items.Length);
+            foreach (int item in items) w.Write(item);
+            w.Write(0);
+            Friendly().Write(w);
+        });
+        done = null;
+        Trade(Hatchet);
+        await Until(() => done != null, "the refusal", 5);
+        Check(done == false && given.SequenceEqual([Hatchet]), "what a creature does not want comes back");
+        (done, experience) = (null, game.Character.Experience);
+        given.Clear();
+        Trade(SharkMeat);
+        await Until(() => done != null, "the second reward", 5);
+        Check(done == true && given.Count == 1 && standings.Count >= 4 && game.Character.Experience == experience, $"the second player's trade pays them alone: item {string.Join(", ", given)}, {standings.Count} factions");
+
+        // What lies about is there once.
+        Check(game.FarThings.Count > 1, $"{game.FarThings.Count} things lie on the ground");
+        var (number, thing) = game.FarThings.First();
+        int had = Have(thing.Item);
+        app.World.Player.TeleportTo(game.PlaceForTest(thing) + new Vector3(1, .1f, 0));
+        Check(game.PickUp(thing), "the first player reaches for one");
+        await Until(() => Have(thing.Item) > had && gone.Contains(number), "the thing", 5);
+        Check(!game.FarThings.ContainsKey(number), "who picks it up has it, and it is gone for both");
+        var (other, second) = game.FarThings.First();
+        friend.Tell(Msg.PickThing, w => w.Write(other));
+        await Until(() => found == second.Item && !game.FarThings.ContainsKey(other), "the friend's thing", 5);
+        friend.Tell(Msg.PickThing, w => w.Write(other));
+        friend.Tell(Msg.QuestHear, w => { w.Write("Is anybody here?"); Friendly().Write(w); });
+        friend.Tell(Msg.QuestDoor, w => { w.Write(1); Friendly().Write(w); });
+        await Wait(.5);
+        Check(second.Taken, "the friend picks one up too");
+    }
+
+    /// <summary>A script brings a creature, and both players see it.</summary>
+    private static async Task SharedCallings(CampCheckApp app, OnlineClient friend, Action<bool, string> Check, Func<Func<bool>, string, double, Task> Until)
+    {
+        var game = app.World!.Gameplay!;
+        await Until(() => game.HasCreatures, "the creatures of the next zone", 30);
+        var called = new Dictionary<string, ushort>();
+        var removed = new HashSet<ushort>();
+        friend.Shared += (kind, r) =>
+        {
+            if (kind == Msg.Removed) removed.Add(r.ReadUInt16());
+            if (kind != Msg.Creatures) return;
+            r.BaseStream.Position = 1; // Another listener has read it already.
+            r.ReadBoolean();
+            for (int n = r.ReadUInt16(); n > 0; n--) if (CreatureState.Read(r) is var c && c.Id.StartsWith(ContentRuntime.QuestPrefix)) called[c.Id] = c.Number;
+        };
+        if (game.Content.Npcs.FirstOrDefault(n => n.IsAlive && n.Number != 0 && n.Name.Replace('_', ' ').Contains("Peg Leg")) is not { } peg) { GD.Print("ONLINE      Peg Leg is not here"); return; }
+        friend.Tell(Msg.Hit, w => { w.Write(peg.Number); w.Write(1_000_000); w.Write(false); });
+        await Until(() => called.Count > 0 && game.Content.FindNpc(called.Keys.First()) is { IsAlive: true }, "whom the script calls", 8);
+        var spirit = game.Content.FindNpc(called.Keys.First())!;
+        Check(spirit.IsRemote && spirit.Number == called[spirit.Id], $"{spirit.Name} rises for both when {peg.Name} dies");
+        friend.Tell(Msg.Hit, w => { w.Write(spirit.Number); w.Write(1_000_000); w.Write(false); });
+        await Until(() => game.Content.FindNpc(spirit.Id) == null && removed.Contains(called[spirit.Id]), "its end", 15);
+        Check(true, "and is gone for both after its death");
+    }
+
+    /// <summary>A group of two real people: how it begins, who hears it, what a kill gives, and spells on each other.</summary>
+    private static async Task Together(CampCheckApp app, OnlineClient friend, Action<Vector3> walk, Action<bool, string> Check, Func<Func<bool>, string, double, Task> Until, Func<double, Task> Wait, Func<string, double, Task> Picture)
+    {
+        var game = app.World!.Gameplay!;
+        ushort me = app.Online!.Id;
+        string offer = "";
+        int members = 0;
+        bool raid = false;
+        (int Hp, int MaxHp) health = default;
+        var aid = new List<(AidKind Kind, string Ability)>();
+        (bool Credited, bool Loot)? end = null;
+        var talk = new List<string>();
+        friend.Heard += (kind, from, text) => talk.Add($"{kind} {from}: {text}");
+        friend.Partied += (kind, r) =>
+        {
+            if (kind == Msg.PartyOffer) offer = r.ReadString();
+            if (kind == Msg.Party) { raid = r.ReadBoolean(); members = r.ReadByte(); }
+            if (kind == Msg.PartyVitals && r.ReadUInt16() == me) health = (r.ReadInt32(), r.ReadInt32());
+            if (kind == Msg.Aid) { r.ReadUInt16(); aid.Add(((AidKind)r.ReadByte(), r.ReadString())); }
+        };
+        friend.Shared += (kind, r) => { if (kind == Msg.Died) { r.BaseStream.Position = 4; end = (r.ReadBoolean(), r.ReadBoolean()); } };
+        void Ask(PartyAct act, string name = "", string second = "", int number = 0)
+            => friend.Tell(Msg.PartyAsk, w => { w.Write((byte)act); w.Write(name); w.Write(second); w.Write(number); });
+
+        var at = app.World.Player!.GlobalPosition;
+        walk(at + new Vector3(3, 0, 0));
+        await Wait(.6);
+        game.SelectTarget(null);
+        game.ChatInput("/invite Nobody");
+        await Until(() => game.Chat.Texts.Any(t => t.Contains("Nobody is not online")), "word that nobody is there", 5);
+        game.ChatInput("/invite second");
+        await Until(() => offer == "Firsty", "the invitation", 5);
+        Check(game.Parties.Own == null, "an invitation waits for its answer");
+        friend.Tell(Msg.PartyAnswer, w => w.Write(true));
+        await Until(() => game.Parties.Own?.Members.Count == 2 && members == 2, "the group", 5);
+        var other = game.Parties.Own!.Members[1];
+        Check(game.Parties.Own.Leader == game.Character && other.Name == "Second", "two people are a group, led by whoever invited");
+        await Until(() => health.MaxHp == game.Character.MaxHp, "the first player's health", 5);
+        friend.Tell(Msg.PartyVitals, w => { w.Write(40); w.Write(200); w.Write(30); w.Write(60); });
+        await Until(() => other is { Hp: 40, MaxHp: 200, Mana: 30 }, "the friend's health", 5);
+        Check(true, "each sees the other's real health");
+        await Picture("3e-group", .5);
+        game.ChatInput("/g On me");
+        friend.Say(ChatKind.Group, "", "Coming");
+        await Until(() => talk.Contains("Group Firsty: On me") && game.Chat.Texts.Any(t => t.Contains("Second tells the group") && t.Contains("Coming")), "group talk", 5);
+        Check(true, "they hear each other's group talk");
+
+        // The friend kills alone, with the player near: both learn, the friend gets the loot.
+        var prey = game.Content.Npcs.Where(n => n.IsRemote && n.IsAlive && n.Def.IsAttackable && game.MobOf(n) is { AttacksOnSight: false, Aggroed: false }).MaxBy(n => n.Def.Level)!;
+        // Which creatures are there is chance. The player must still learn from this one.
+        game.Character.SetLevel(Math.Clamp(prey.Def.Level, 1, 8));
+        app.World.Player.TeleportTo(new Vector3(prey.WorldX + 20, prey.WorldY + .1f, prey.WorldZ));
+        walk(new Vector3(prey.WorldX - 2, prey.WorldY, prey.WorldZ));
+        await Wait(.6);
+        long experience = game.Character.Experience;
+        friend.Tell(Msg.Hit, w => { w.Write(prey.Number); w.Write(1_000_000); w.Write(false); });
+        await Until(() => !prey.IsAlive && end != null, "the kill", 5);
+        await Wait(.3);
+        Check(game.Character.Experience > experience && prey.LootIsOthers && end is { Credited: true, Loot: true }, $"a friend's kill nearby teaches both ({game.Character.Experience - experience}), and the loot is the friend's");
+        game.Character.SetLevel(8);
+
+        // Spells from the friend.
+        var heal = AbilityDatabase.Get("cleric_minor_healing")!;
+        game.Character.SetHp(5);
+        friend.Tell(Msg.Aid, w => { w.Write(me); w.Write((byte)AidKind.Heal); w.Write(heal.Id); w.Write(12); });
+        await Until(() => game.Character.Hp >= 17, "the heal", 5);
+        Check(game.Chat.Texts.Any(t => t.Contains("heals you for 12")), "a friend's heal arrives and says from whom");
+        var ward = AbilityDatabase.All.First(a => a.Spell is { IsBeneficial: true, Destination: null } s && a.TargetType == AbilityTarget.SingleAlly && s.Effects.Any(e => e.Kind == 1) && a.Level <= 20);
+        int armor = game.Character.ActiveEffects.Count;
+        friend.Tell(Msg.Aid, w => { w.Write(me); w.Write((byte)AidKind.Spell); w.Write(ward.Id); w.Write(1f); w.Write(false); w.Write(0); w.Write(0); });
+        await Until(() => game.Character.ActiveEffects.Any(e => e.Id == ward.Id), "the ward", 5);
+        Check(game.Character.ActiveEffects.Count == armor + 1, $"so does a buff: {ward.Name}");
+        game.Character.RemoveEffect(ward.Id);
+
+        // And to the friend, by pointing at them.
+        walk(app.World.Player.GlobalPosition + new Vector3(3, 0, 0));
+        await Wait(.6);
+        game.SelectTarget(game.OtherPlayers.Single());
+        Check(game.Combat.AllyTarget != null, "a player can be the target of helpful spells");
+        game.Combat.HealFriend(game.Combat.AllyTarget!, heal, 10);
+        await Until(() => aid.Contains((AidKind.Heal, heal.Id)), "the heal for the friend", 5);
+        Check(true, "a heal on them goes to their game");
+
+        // A spell that takes the whole group elsewhere, first the friend's, then the player's.
+        var way = AbilityDatabase.All.First(a => a.HasFlag("travel") && a.TargetType == AbilityTarget.Group && a.Destination is { Zone: "commons" or "ecommons" or "northkarana" or "nro" });
+        var ports = new List<string>();
+        game.PortOpened += port => ports.Add($"open {port.Zone} {port.Seconds:0}");
+        game.PortClosed += () => ports.Add("closed");
+        game.PortTaken += port => ports.Add($"gone {port.Zone}");
+        void Way(AidKind kind) => friend.Tell(Msg.Aid, w => { w.Write(me); w.Write((byte)kind); w.Write(way.Id); w.Write(9f); });
+        string to = CampCheck.Shared.EqAssetsIndex.CleanKey(way.Destination!.Zone);
+        Way(AidKind.PortOpened);
+        await Until(() => ports.Contains($"open {to} 9"), "the friend's wormhole", 5);
+        Way(AidKind.PortClosed);
+        await Until(() => ports.LastOrDefault() == "closed", "its end", 5);
+        Way(AidKind.PortTaken);
+        await Until(() => ports.LastOrDefault() == $"gone {to}", "the way through", 5);
+        Check(ports.Count == 3, "a friend's group teleport opens, closes and takes the player along: " + string.Join(", ", ports));
+        ports.Clear();
+        game.Character.SetLevel(50);
+        game.Character.SetAllAbilities(true);
+        game.Character.RestoreAll();
+        game.Combat.RestoreCompanionAndCooldowns(null, []);
+        Check(game.TryCastForTest(way.Id), $"the player casts {way.Name}");
+        await Until(() => aid.Contains((AidKind.PortOpened, way.Id)), "word of it for the friend", 5);
+        game.Combat.CancelCast();
+        await Until(() => aid.Contains((AidKind.PortClosed, way.Id)), "word that it was broken off", 5);
+        Check(!aid.Contains((AidKind.PortTaken, way.Id)), "the friend sees it open and close, and stays");
+        game.Character.SetAllAbilities(false);
+        game.Character.SetLevel(8);
+        game.SelectTarget(null);
+
+        // A raid of the two and its loot rule.
+        game.ChatInput("/raidcreate");
+        await Until(() => game.Parties.InRaid(other) && raid, "the raid", 5);
+        Ask(PartyAct.Disband);
+        await Wait(.4);
+        Check(game.Parties.RaidLeader == game.Character, "only its leader can end a raid");
+        game.ChatInput("/raidloot leader");
+        await Until(() => game.Parties.Mode == RaidLoot.Leader, "the loot rule", 5);
+        end = null;
+        var second = game.Content.Npcs.Where(n => n.IsRemote && n.IsAlive && n.Def.IsAttackable && game.MobOf(n) is { AttacksOnSight: false, Aggroed: false }).MinBy(n => n.Def.Level)!;
+        friend.Tell(Msg.Hit, w => { w.Write(second.Number); w.Write(1_000_000); w.Write(false); });
+        await Until(() => !second.IsAlive && end != null, "the raid's kill", 5);
+        Check(end is { Loot: false } && !second.LootIsOthers, "the raid leader gets the loot, whoever killed it");
+        game.ChatInput("/raiddisband");
+        await Until(() => game.Parties.RaidLeader == null && !raid, "the end of the raid", 5);
+        Check(game.Parties.Own?.Members.Count == 2, "the group outlives its raid");
+        // Out and in again, this time asked by the friend.
+        Ask(PartyAct.Leave);
+        await Until(() => game.Parties.Own == null, "the end of the group", 5);
+        Ask(PartyAct.Invite, "Firsty");
+        await Until(() => game.Invitation.Visible, "the friend's invitation", 5);
+        Check(game.Invitation.TitleForTest.StartsWith("Second"), "the other can invite as well");
+        await Picture("3f-invited", .3);
+        game.Invitation.JoinForTest.EmitSignal(BaseButton.SignalName.Pressed);
+        await Until(() => game.Parties.Own?.Leader?.Name == "Second", "the friend's group", 5);
+        Check(!game.Invitation.Visible, "and the button joins");
+        game.Character.RestoreAll();
+        game.Loot.Restore([], game.Loot.Rules);
     }
 
     private static Vector3 PlaceOf(GameplaySession game) => game.OtherPlayers.Single() is var other ? new Vector3(other.WorldX, other.WorldY, other.WorldZ) : default;

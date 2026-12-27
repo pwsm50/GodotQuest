@@ -203,7 +203,7 @@ internal static partial class WormholeChecks
             await Wait(.1);
             Check(app.Hole != null, "the wormhole opens with the cast");
             await Wait(1.2);
-            Game().Combat.CancelCastForTest();
+            Game().Combat.CancelCast();
             await Wait(.1);
             Check(app.Hole == null && !app.Passing && player.InputEnabled, "breaking off closes it, and the player keeps control");
             await Wait(.2);

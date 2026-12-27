@@ -16,15 +16,17 @@ internal enum Msg : byte
     // Talk.
     Chat = 30, Who,
     // Creatures, from the server.
-    Zone = 40, Creatures, Motions, Vitals, Effects, Acted, Struck, Died, Told, Cast, Removed, Doors, Bodies, Bereft, Granted,
+    Zone = 40, Creatures, Motions, Vitals, Effects, Acted, Struck, Died, Told, Cast, Removed, Doors, Bodies, Bereft, Granted, Deed, Things, ThingGone,
     // Creatures, from a game.
-    Hit = 60, Anger, Taunt, Forget, Enchant, Dispel, Heal, Standing, Swing, CastPhase, CallPet, UseDoor, Body, BodyGone, ClaimBody,
+    Hit = 60, Anger, Taunt, Forget, Enchant, Dispel, Heal, Standing, Swing, CastPhase, CallPet, UseDoor, Body, BodyGone, ClaimBody, QuestEnter, QuestSay, QuestTrade, QuestDoor, QuestHear, PickThing,
+    // Groups, raids and help between players.
+    Party = 90, PartyAsk, PartyOffer, PartyAnswer, PartyVitals, Aid,
 }
 
 internal static class Wire
 {
     /// <summary>Raise this whenever a message changes. Game and server have to agree on it.</summary>
-    internal const int Protocol = 4;
+    internal const int Protocol = 7;
     internal const int DefaultPort = 27960;
     internal const uint Magic = 0x43435145;
     /// <summary>The certificate carries this name, whatever the address of the server.</summary>
@@ -159,18 +161,21 @@ internal enum CastPhase : byte { Begun, Done, Broken }
 /// <param name="Type">Who stands at that point now.</param>
 /// <param name="Provoked">A peaceful one that somebody has attacked.</param>
 /// <param name="Pet">What kind of pet it is, for one that a creature has called.</param>
-internal sealed record CreatureState(ushort Number, string Id, int Type, byte Level, bool Alive, bool Provoked, CreatureVitals Vitals, float X, float Y, float Z, float Yaw, string Pet, ushort Owner)
+/// <param name="Height">In feet. Quest scripts change it.</param>
+/// <param name="Side">The faction group that a quest script moved it to, or -1.</param>
+/// <param name="LootSeed">Decides what it carries, so that everyone sees the same in its hands.</param>
+internal sealed record CreatureState(ushort Number, string Id, int Type, byte Level, bool Alive, bool Provoked, CreatureVitals Vitals, float X, float Y, float Z, float Yaw, string Pet, ushort Owner, float Height, int Side, int LootSeed)
 {
     internal void Write(BinaryWriter w)
     {
         w.Write(Number); w.Write(Id); w.Write(Type); w.Write(Level); w.Write(Alive); w.Write(Provoked);
         Vitals.Write(w);
-        w.Write(X); w.Write(Y); w.Write(Z); w.Write(Yaw); w.Write(Pet); w.Write(Owner);
+        w.Write(X); w.Write(Y); w.Write(Z); w.Write(Yaw); w.Write(Pet); w.Write(Owner); w.Write(Height); w.Write(Side); w.Write(LootSeed);
     }
 
     internal static CreatureState Read(BinaryReader r)
         => new(r.ReadUInt16(), r.ReadShort(200), r.ReadInt32(), r.ReadByte(), r.ReadBoolean(), r.ReadBoolean(), CreatureVitals.Read(r),
-            r.ReadFinite(), r.ReadFinite(), r.ReadFinite(), r.ReadFinite(), r.ReadShort(), r.ReadUInt16());
+            r.ReadFinite(), r.ReadFinite(), r.ReadFinite(), r.ReadFinite(), r.ReadShort(), r.ReadUInt16(), r.ReadFinite(), r.ReadInt32(), r.ReadInt32());
 }
 
 /// <param name="Holder">The player it is after, or 0.</param>

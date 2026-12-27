@@ -29,6 +29,8 @@ internal sealed record ZoneMood
     public float Glow { get; init; }
     public Chance[] Rain { get; init; } = [];
     public Chance[] Snow { get; init; } = [];
+    /// <summary>Rain that is not water, or null.</summary>
+    public (float R, float G, float B)? RainColor { get; init; }
 
     /// <summary>The hour its light and sky follow. The clock itself runs on everywhere.</summary>
     public float HourNow => Hour ?? GameClock.TimeOfDay;
@@ -63,7 +65,8 @@ internal sealed record ZoneMood
     private static ZoneMood Change(string zone, ZoneMood mood) => zone switch
     {
         // Paul, 2026-12-27: Fear has a red sky and always feels like night, Greater Faydark is always darker, Unrest is always night.
-        "fearplane" => mood with { Hour = Midnight, Glow = .42f },
+        // It rains red in Fear. EverQuest lets it rain there for a minute at most, so the lengths are made up.
+        "fearplane" => mood with { Hour = Midnight, Glow = .42f, RainColor = (.62f, .03f, .02f), Rain = [new(30, 3), new(30, 2), new(30, 4), new(30, 3)] },
         "unrest" => mood with { Hour = Midnight, Glow = .5f },
         "gfaydark" => mood with { Light = .55f },
         // In the same spirit: the vampires' castle, and the other forests that EverQuest wraps in dark fog.

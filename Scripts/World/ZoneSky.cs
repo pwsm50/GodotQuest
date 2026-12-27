@@ -26,6 +26,7 @@ internal sealed partial class ZoneSky : Node3D
     private readonly ShaderMaterial? _gradient, _dome;
     private readonly DirectionalLight3D? _fill;
     private MeshInstance3D? _drops;
+    private WetGround? _ground;
     private Vector3[]? _faces;
     private MapFileData? _seen;
     private Task<RoofMap?>? _roof;
@@ -43,6 +44,8 @@ internal sealed partial class ZoneSky : Node3D
     internal ZoneMood Mood { get; }
     internal SkyLook Look { get; private set; }
     internal WeatherNow Falls { get; private set; }
+    /// <summary>How much rain lies on the ground.</summary>
+    internal float Wet { get; private set; }
     internal DirectionalLight3D Sun => _sun;
     /// <summary>The roofs, once rain or snow has needed them.</summary>
     internal RoofMap? Cover => _cover;
@@ -53,6 +56,8 @@ internal sealed partial class ZoneSky : Node3D
     internal ZoneSky(string zone, Godot.Environment env, DirectionalLight3D sun, bool pinned)
     {
         (Name, _zone, _env, _sun, _pinned, Mood) = ("ZoneSky", zone, env, sun, pinned, ZoneMood.Of(zone));
+        // The light of a hidden moon would glint white in red puddles.
+        if (Mood.RainColor != null) sun.LightSpecular = 0f;
         if (Mood.Indoors)
         {
             env.BackgroundMode = Godot.Environment.BGMode.Color;
@@ -73,13 +78,15 @@ internal sealed partial class ZoneSky : Node3D
         }
     }
 
+    private static NoiseTexture2D Noise => _noise ??= new NoiseTexture2D
+    {
+        Width = 512, Height = 512, Seamless = true, GenerateMipmaps = true,
+        Noise = new FastNoiseLite { Seed = 71, Frequency = .008f, NoiseType = FastNoiseLite.NoiseTypeEnum.SimplexSmooth, FractalOctaves = 4 },
+    };
+
     private MeshInstance3D Dome(ShaderMaterial look)
     {
-        look.SetShaderParameter("noise_tex", _noise ??= new NoiseTexture2D
-        {
-            Width = 512, Height = 512, Seamless = true, GenerateMipmaps = true,
-            Noise = new FastNoiseLite { Seed = 71, Frequency = .008f, NoiseType = FastNoiseLite.NoiseTypeEnum.SimplexSmooth, FractalOctaves = 4 },
-        });
+        look.SetShaderParameter("noise_tex", Noise);
         look.SetShaderParameter("moon_tex", _moon ??= Picture("res://Textures/moon.png"));
         if (Mood.Sky == 4) look.SetShaderParameter("stretch", new Vector2(.35f, 1.5f));
         return Everywhere(new MeshInstance3D { Name = "Dome", Mesh = new QuadMesh { Size = Vector2.One, Material = look } });
@@ -102,7 +109,13 @@ internal sealed partial class ZoneSky : Node3D
     }
 
     /// <summary>The zone's solid surfaces, which keep rain out of houses and caves, and the map of what can be seen of it.</summary>
-    internal void Under(Vector3[] faces, MapFileData? seen) => (_faces, _seen, _roof, _cover) = (faces, seen, null, null);
+    internal void Under(Vector3[] faces, MapFileData? seen, ZoneRenderer? zone)
+    {
+        (_faces, _seen, _roof, _cover) = (faces, seen, null, null);
+        _ground?.QueueFree();
+        _ground = zone == null || Mood.Indoors ? null : new WetGround(zone, Mood.RainColor);
+        if (_ground != null) AddChild(_ground);
+    }
 
     /// <summary>What the eye is in instead of air, or null once it is out again.</summary>
     internal void Dive(Color color, float density) { _murk = (color, density); Air(Look); }
@@ -117,7 +130,10 @@ internal sealed partial class ZoneSky : Node3D
         _wait = Often;
         Falls = _pinned ? Measured : Weather.At(_zone);
         Show(SkyLook.Of(Mood, _pinned ? Mood.Hour ?? 13f : Mood.HourNow, Falls));
+        Wet = Mood.Indoors ? 0f : _pinned ? Measured.Strength : Weather.Wet(_zone);
+        if (Falls.Strength > 0f || Wet > 0f) FindCover();
         Drops();
+        _ground?.Show(_cover, Noise, Wet, Falls.Kind == Falling.Rain ? Falls.Strength * Falls.Force / 3f : 0f);
     }
 
     private static float Apart(Color a, Color b) => Mathf.Max(Mathf.Abs(a.R - b.R), Mathf.Max(Mathf.Abs(a.G - b.G), Mathf.Abs(a.B - b.B)));
@@ -216,19 +232,24 @@ internal sealed partial class ZoneSky : Node3D
         return player;
     }
 
+    private void FindCover()
+    {
+        if (_faces is { } faces && _seen is var seen) _roof ??= EngineWork.Run(() => RoofMap.Of(faces, seen));
+        if (_cover == null && _roof is { IsCompletedSuccessfully: true, Result: { } known }) _cover = known;
+    }
+
     private void Drops()
     {
         bool falls = Falls.Strength > 0f && _murk == null;
         if (_drops != null) _drops.Visible = falls && _cover != null;
         Patter(falls && Falls.Kind == Falling.Rain ? Falls.Strength : 0f);
-        if (!falls) return;
-        if (_faces is { } faces && _seen is var seen) _roof ??= EngineWork.Run(() => RoofMap.Of(faces, seen));
-        if (_cover == null && _roof is not { IsCompletedSuccessfully: true, Result: { } }) return;
-        _cover ??= _roof!.Result!;
+        if (!falls || _cover == null) return;
         if (_drops == null)
         {
             AddChild(_drops = Everywhere(new MeshInstance3D { Name = "Drops", Mesh = Cards(5200) }));
-            _drops.Mesh.SurfaceSetMaterial(0, new ShaderMaterial { Shader = GD.Load<Shader>("res://Shaders/falling.gdshader") });
+            var drops = new ShaderMaterial { Shader = GD.Load<Shader>("res://Shaders/falling.gdshader") };
+            if (Mood.RainColor is { } own) drops.SetShaderParameter("rain_color", new Vector3(own.R, own.G, own.B) * 2.2f);
+            _drops.Mesh.SurfaceSetMaterial(0, drops);
         }
         var look = (ShaderMaterial)_drops.Mesh.SurfaceGetMaterial(0);
         bool snow = Falls.Kind == Falling.Snow;
@@ -314,28 +335,47 @@ internal sealed class RoofMap
         (_wide, _deep) = (Mathf.Max(1, Mathf.CeilToInt(Size.X / cell)), Mathf.Max(1, Mathf.CeilToInt(Size.Y / cell)));
         _heights = new float[_wide * _deep];
         Array.Fill(_heights, -1e9f);
-        float sx = _wide / Size.X, sz = _deep / Size.Y;
         var highest = seen is { Heights.Length: > 0 } ? Highest(seen) : null;
+        Raise(_heights, faces, highest);
+        Texture = Picture(_heights);
+    }
+
+    /// <summary>The same with the surfaces of water, for the ground, which gets no puddles below them.</summary>
+    internal ImageTexture With(Vector3[] pools)
+    {
+        var heights = (float[])_heights.Clone();
+        Raise(heights, pools, null);
+        return Picture(heights);
+    }
+
+    private void Raise(float[] heights, Vector3[] faces, float[]? highest)
+    {
+        float sx = _wide / Size.X, sz = _deep / Size.Y;
         for (int i = 0; i + 2 < faces.Length; i += 3)
         {
             Vector3 a = faces[i], b = faces[i + 1], c = faces[i + 2];
-            float ax = (a.X - low.X) * sx, az = (a.Z - low.Z) * sz, bx = (b.X - low.X) * sx, bz = (b.Z - low.Z) * sz, cx = (c.X - low.X) * sx, cz = (c.Z - low.Z) * sz;
+            float ax = (a.X - From.X) * sx, az = (a.Z - From.Y) * sz, bx = (b.X - From.X) * sx, bz = (b.Z - From.Y) * sz, cx = (c.X - From.X) * sx, cz = (c.Z - From.Y) * sz;
             float area = (bx - ax) * (cz - az) - (cx - ax) * (bz - az);
             if (Mathf.Abs(area) < 1e-6f) continue; // a wall
+            int x0 = Math.Max(0, (int)Math.Min(ax, Math.Min(bx, cx))), z0 = Math.Max(0, (int)Math.Min(az, Math.Min(bz, cz)));
             int x1 = Math.Min(_wide - 1, (int)Math.Max(ax, Math.Max(bx, cx))), z1 = Math.Min(_deep - 1, (int)Math.Max(az, Math.Max(bz, cz)));
-            for (int z = (int)Math.Min(az, Math.Min(bz, cz)); z <= z1; z++)
-                for (int x = (int)Math.Min(ax, Math.Min(bx, cx)); x <= x1; x++)
+            for (int z = z0; z <= z1; z++)
+                for (int x = x0; x <= x1; x++)
                 {
                     float px = x + .5f, pz = z + .5f;
                     float u = ((bx - px) * (cz - pz) - (cx - px) * (bz - pz)) / area, v = ((cx - px) * (az - pz) - (ax - px) * (cz - pz)) / area, w = 1f - u - v;
                     if (u < 0f || v < 0f || w < 0f) continue;
-                    ref float top = ref _heights[z * _wide + x];
+                    ref float top = ref heights[z * _wide + x];
                     float y = u * a.Y + v * b.Y + w * c.Y;
                     if (y > top && (highest == null || y < highest[z * _wide + x] + Unseen)) top = y;
                 }
         }
-        var bytes = System.Runtime.InteropServices.MemoryMarshal.AsBytes(_heights.AsSpan()).ToArray();
-        Texture = ImageTexture.CreateFromImage(Image.CreateFromData(_wide, _deep, false, Image.Format.Rf, bytes));
+    }
+
+    private ImageTexture Picture(float[] heights)
+    {
+        var bytes = System.Runtime.InteropServices.MemoryMarshal.AsBytes(heights.AsSpan()).ToArray();
+        return ImageTexture.CreateFromImage(Image.CreateFromData(_wide, _deep, false, Image.Format.Rf, bytes));
     }
 
     /// <summary>The highest visible point in and around each spot.</summary>

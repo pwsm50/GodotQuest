@@ -4,7 +4,7 @@ using Godot;
 namespace CampCheck.World;
 
 /// <summary>A door model ready for the scene: Y up, in meters, turned as EverQuest's world is.</summary>
-internal sealed record DoorModel(ArrayMesh Mesh, ConcavePolygonShape3D Shape, Aabb Bounds, bool Solid);
+internal sealed record DoorModel(ArrayMesh Mesh, ConcavePolygonShape3D Shape, Aabb Bounds, bool Solid, IReadOnlyList<RainbowVolumes.Bow> Rainbows);
 
 /// <summary>Turns the models of EqObjectModels into meshes and collision, one for each model and size.</summary>
 internal sealed class DoorModels
@@ -31,6 +31,7 @@ internal sealed class DoorModels
         var mesh = new ArrayMesh();
         var faces = new List<Vector3>();
         var solid = new List<Vector3>();
+        var rainbows = new List<RainbowVolumes.Bow>();
         foreach (EqModelPart part in parts)
         {
             var positions = part.Positions.Select(p => Turn(p) * scale).ToArray();
@@ -41,6 +42,12 @@ internal sealed class DoorModels
                 if (part.Solid[i / 3]) solid.Add(corner);
             }
             if (part.Blend == EqModelBlend.Hidden || part.Triangles.Length == 0) continue;
+            if (RainbowVolumes.IsRainbow(part.Texture) && _source.Texture(part.Texture) is { } bytes && Picture(bytes, false) is { } picture)
+            {
+                RainbowVolumes.Corner Of(int i) => new(positions[part.Triangles[i]], new Vector2(part.Uvs[part.Triangles[i]].X, part.Uvs[part.Triangles[i]].Y));
+                for (int i = 0; i + 2 < part.Triangles.Length; i += 3) RainbowVolumes.Place(rainbows, Of(i), Of(i + 1), Of(i + 2), picture);
+                if (!RainbowVolumes.KeepPainted) continue;
+            }
             var arrays = new Godot.Collections.Array();
             arrays.Resize((int)Mesh.ArrayType.Max);
             arrays[(int)Mesh.ArrayType.Vertex] = positions;
@@ -55,7 +62,7 @@ internal sealed class DoorModels
         foreach (Vector3 corner in faces) bounds = bounds.Expand(corner);
         var shape = new ConcavePolygonShape3D { BackfaceCollision = true };
         shape.SetFaces((loose && solid.Count > 0 ? solid : faces).ToArray());
-        return new DoorModel(mesh, shape, bounds, !loose || solid.Count > 0);
+        return new DoorModel(mesh, shape, bounds, !loose || solid.Count > 0, rainbows);
     }
 
     private StandardMaterial3D Material(string name, EqModelBlend blend)

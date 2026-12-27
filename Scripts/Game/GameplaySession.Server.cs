@@ -20,6 +20,11 @@ internal interface IZoneEar
     /// <param name="damage">What each player did to it. Empty when the kill is worth nothing.</param>
     void Died(SpawnedNpc npc, IReadOnlyDictionary<ushort, int> damage);
     void Removed(SpawnedNpc npc);
+    /// <summary>A quest script does something to a player.</summary>
+    void Do(ushort to, Deed deed, Action<BinaryWriter> body);
+    void Laid(int number, int item, Vector3 at);
+    void Lifted(int number);
+    void UseDoor(int id, bool open);
 }
 
 // The same creatures as in a player's own game, on a server: no player, no pictures and no windows. Each player in the
@@ -27,9 +32,10 @@ internal interface IZoneEar
 public partial class GameplaySession
 {
     /// <summary>A player on the server.</summary>
-    internal sealed class Fighter(ushort id, CombatEngine engine)
+    internal sealed class Fighter(ushort id, string name, CombatEngine engine)
     {
         internal readonly ushort Id = id;
+        internal readonly string Name = name;
         internal readonly CombatEngine Engine = engine;
         internal Vector3 At;
         internal Vector3? LastGround;
@@ -40,6 +46,8 @@ public partial class GameplaySession
     private readonly Dictionary<string, Dictionary<ushort, int>> _wounds = new();
     private string? _serverFolder;
     private float _restless;
+    /// <summary>Who did most to the creature that is dying right now, or 0.</summary>
+    private ushort _slayer;
     private int _turn;
 
     internal bool IsServer => _serverFolder != null;
@@ -60,6 +68,8 @@ public partial class GameplaySession
         game.Combat.OtherHit += game.NoteWound;
         game.Combat.MobKilled += game.OnMobKilledServed;
         game.WireMobActions(game.Combat);
+        game.LoadQuests();
+        if (game.Quests != null) game.FollowQuestCreatures();
         return game;
     }
 
@@ -79,18 +89,20 @@ public partial class GameplaySession
 
     internal Fighter AddFighter(ushort id, PlayerLook look, Vector3 at)
     {
-        var fighter = _fighters[id] = new Fighter(id, new CombatEngine(StandIn(look), Combat));
+        var fighter = _fighters[id] = new Fighter(id, look.Name, new CombatEngine(StandIn(look), Combat));
         MoveFighter(fighter, at);
         return fighter;
     }
 
     /// <summary>Enough of a character to stand for somebody whose own game has the rest.</summary>
-    private static CharacterState StandIn(PlayerLook look)
+    internal static CharacterState StandIn(PlayerLook look)
     {
         var state = new CharacterState(Sketch(look.Name, (RaceId)look.Race, (ClassId)look.Class, (GenderId)look.Gender));
         state.SetLevel(Math.Clamp((int)look.Level, 1, CharacterState.MaxLevel));
         return state;
     }
+
+    internal static CharacterState Nobody() => new(Sketch("Nobody", RaceId.Human, ClassId.Warrior, GenderId.Male));
 
     private static CharacterDraft Sketch(string name, RaceId race, ClassId cls, GenderId gender)
     {
@@ -102,6 +114,7 @@ public partial class GameplaySession
     internal void RemoveFighter(ushort id)
     {
         if (_fighters.Remove(id, out var gone)) gone.Engine.Retire();
+        if (Quests != null) Served.Left(id);
     }
 
     internal void MoveFighter(Fighter fighter, Vector3 at)
@@ -153,6 +166,7 @@ public partial class GameplaySession
         TickMobPets(dt);
         Combat.Tick(dt);
         Combat.TickHeld(dt);
+        TickQuests(dt);
     }
 
     private void Act(string id, AvatarAnimState state)
@@ -177,7 +191,9 @@ public partial class GameplaySession
         if (Content.FindNpc(mob.DefId) is not { } npc) return;
         _wounds.Remove(mob.DefId, out var damage);
         Ear?.Died(npc, damage != null && mob.Owner == null ? damage : new Dictionary<ushort, int>());
+        _slayer = mob.Owner == null && damage is { Count: > 0 } ? damage.MaxBy(d => d.Value).Key : (ushort)0;
         Content.NotifyNpcKilled(npc.Id, credited: false);
+        _slayer = 0;
         if (mob.Owner != null) _petCorpses[mob.DefId] = PetCorpseSeconds;
     }
 
