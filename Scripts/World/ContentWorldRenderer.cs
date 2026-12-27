@@ -43,6 +43,10 @@ public partial class ContentWorldRenderer : Node3D
         public ClipLayer? Shot;
         public Skeleton3D? Rig;
         public bool Splits = true;
+        /// <summary>Set for those whose body follows the way they swim.</summary>
+        public SwimTilt? Tilt;
+        public SwimShape? Shape;
+        public Vector3 Swum;
         public float LastX;
         public float LastY;
         public float LastZ;
@@ -59,6 +63,7 @@ public partial class ContentWorldRenderer : Node3D
     private CampCheck.Player.PlayerController? _playerTarget;
     internal bool TargetOutlineVisible => _outlined.Count > 0;
     private readonly string? _assetsRoot;
+    internal ZoneRegions? Water { get; init; }
 
     public int NativeAttacks { get; private set; }
     public int FallbackAttacks { get; private set; }
@@ -324,6 +329,15 @@ public partial class ContentWorldRenderer : Node3D
             actor.Span = body.GetLongestAxisSize() * scale;
             label.Position = Vector3.Up * (actor.HeightMeters + .28f);
         });
+        if (npc.IsPlayer)
+        {
+            (actor.Tilt, actor.Shape) = (new SwimTilt(), SwimShape.Of(template));
+            foreach (var ap in animPlayers)
+            {
+                string? tread = actor.Shape.TreadsLying ? ap.Clips.GetValueOrDefault(AvatarAnimState.Swim) : NearMobTemplate.PickClip(ap.Player, AvatarAnimState.SwimIdle, out _);
+                if (tread != null) ap.Clips[AvatarAnimState.SwimIdle] = tread;
+            }
+        }
         if(npc.Name=="Priest of Discord" && npc.Def.ModelCode=="hum") DressPriest(actor);
         // Clicking needs the shape of everything worn. Reading it now, while loading, spares the first click a wait.
         foreach (var part in NearMobTemplate.FindAll<MeshInstance3D>(modelRoot))
@@ -413,6 +427,7 @@ public partial class ContentWorldRenderer : Node3D
     private void SetActorState(Actor actor, AvatarAnimState state, float speedScale)
     {
         if (actor.AnimState == state && MathF.Abs(actor.AnimSpeedScale - speedScale) < 0.03f) return;
+        var from = actor.AnimState;
         actor.AnimState = state;
         actor.AnimSpeedScale = speedScale;
         bool looping = NearMobTemplate.IsLoopingState(state);
@@ -441,13 +456,14 @@ public partial class ContentWorldRenderer : Node3D
             if (ap.CurrentClip == clip) continue;
             // Walking into a run, or back, keeps the feet in step.
             double? seek = null;
-            if (actor.Rig != null && ap.CurrentClip is { } from && ap.Player.CurrentAnimation == from && Gaits(ap, from, clip)
-                && ap.Player.GetAnimation(from) is { Length: > .01f } old && ap.Player.GetAnimation(clip) is { } next)
+            if (actor.Rig != null && ap.CurrentClip is { } before && ap.Player.CurrentAnimation == before && Gaits(ap, before, clip)
+                && ap.Player.GetAnimation(before) is { Length: > .01f } old && ap.Player.GetAnimation(clip) is { } next)
             {
                 float lead = state == AvatarAnimState.Run ? GaitBlend.LeadOf(actor.Rig, old, next) : -GaitBlend.LeadOf(actor.Rig, next, old);
                 seek = Mathf.PosMod(ap.Player.CurrentAnimationPosition / old.Length + lead, 1.0) * next.Length;
             }
-            ap.Player.Play(clip, (seek == null ? 0.15 : 0.2) * rate); // Godot runs the fade at the clip's speed
+            bool swims = state is AvatarAnimState.Swim or AvatarAnimState.SwimIdle || from is AvatarAnimState.Swim or AvatarAnimState.SwimIdle;
+            ap.Player.Play(clip, (swims ? .3 : seek == null ? 0.15 : 0.2) * rate); // Godot runs the fade at the clip's speed
             if (seek is { } time) ap.Player.Seek(time);
             ap.CurrentClip = clip;
         }
@@ -493,6 +509,20 @@ public partial class ContentWorldRenderer : Node3D
         _targetRing.Position = feet + Vector3.Up * 0.07f;
     }
 
+    /// <summary>Turns a swimmer's body toward the way it moves, with the name staying where it is.</summary>
+    private void Tip(Actor a, Vector3 velocity, float speed, float delta)
+    {
+        if (a.Tilt is not { } tilt || a.Shape is not { } shape || a.Lunging) return;
+        // One frame without movement is not a stop.
+        if (speed >= .15f) a.Swum = velocity;
+        else if (a.Still >= .08f) a.Swum = Vector3.Zero;
+        if (!a.Npc.Swimming && tilt.IsLevel) return;
+        bool atSurface = Water?.Contains(a.Holder.Position + Vector3.Up * a.HeightMeters * .65f) == false;
+        tilt.Step(a.Npc.Swimming ? shape : null, a.Swum, atSurface, false, delta);
+        a.Model.Rotation = new Vector3(0f, 0f, tilt.Pitch);
+        a.Model.Position = a.Rest + tilt.Shift(shape, a.Rest.Y, a.Model.Scale.X);
+    }
+
     /// <summary>Syncs actor transforms, labels, visibility and target ring from ContentRuntime.</summary>
     public void Sync(float delta, Vector3? cameraPosition)
     {
@@ -513,8 +543,7 @@ public partial class ContentWorldRenderer : Node3D
                 if (a.Lunging)
                 {
                     a.Lunging = false;
-                    a.Model.Position = a.Rest;
-                    a.Model.Rotation = Vector3.Zero;
+                    (a.Model.Position, a.Model.Rotation) = (a.Rest, Vector3.Zero);
                     if (a.Swing != null) a.Swing.Active = false;
                 }
                 a.ShotRemaining = 0;
@@ -570,26 +599,32 @@ public partial class ContentWorldRenderer : Node3D
                 float ddy = npc.Swimming ? npc.WorldY - a.LastY : 0f;
                 speed = MathF.Sqrt(ddx * ddx + ddy * ddy + ddz * ddz) / delta;
             }
+            var moved = new Vector3(npc.WorldX - a.LastX, npc.WorldY - a.LastY, npc.WorldZ - a.LastZ);
+            bool known = a.HasLastPosition;
             a.LastX = npc.WorldX;
             a.LastY = npc.WorldY;
             a.LastZ = npc.WorldZ;
             a.HasLastPosition = true;
+            if (known && delta > 1e-4f) Tip(a, moved / delta, speed, delta);
             if (a.ShotRemaining <= 0f || a.Shot != null)
             {
                 AvatarAnimState want = speed < 0.15f ? AvatarAnimState.Idle
                     : speed <= PlayerController.WalkSpeed + 0.2f ? AvatarAnimState.Walk
                     : AvatarAnimState.Run;
-                // Fish have an idle animation of their own. Everyone else treads water.
-                bool treads = npc.Swimming && want == AvatarAnimState.Idle;
-                if (npc.Swimming && !(treads && ContentRuntime.IsFish(npc)) && a.AnimPlayers.Any(ap => ap.Clips.ContainsKey(AvatarAnimState.Swim)))
+                // Fish have an idle animation of their own, and players one for treading water. Everyone else swims slowly on the spot.
+                bool treads = npc.Swimming && !npc.IsPlayer && want == AvatarAnimState.Idle && !ContentRuntime.IsFish(npc);
+                if (npc.Swimming && (treads || want != AvatarAnimState.Idle) && a.AnimPlayers.Any(ap => ap.Clips.ContainsKey(AvatarAnimState.Swim)))
                     want = AvatarAnimState.Swim;
+                else if (npc.Swimming && npc.IsPlayer && want == AvatarAnimState.Idle && npc.Pose == null) want = AvatarAnimState.SwimIdle;
                 float baseSpeed = want == AvatarAnimState.Walk ? PlayerController.WalkSpeed : PlayerController.RunSpeed;
                 float scale = want == AvatarAnimState.Swim && treads ? .5f : want == AvatarAnimState.Idle
                     ? 1f
+                    : want == AvatarAnimState.SwimIdle ? a.Shape is { TreadsLying: true } ? PlayerController.SwimIdleRate : 1f
                     : Mathf.Clamp(speed / baseSpeed, 0.25f, 2.5f) * Mathf.Clamp(AnimationSpeedMultiplier, 0.25f, 3f);
                 // One frame without movement is not a stop. Changing back and forth would cut the fades short.
-                a.Still = want == AvatarAnimState.Idle ? a.Still + delta : 0f;
-                if (want == AvatarAnimState.Idle && a.Still < .08f && (a.AnimState is AvatarAnimState.Walk or AvatarAnimState.Run or AvatarAnimState.Swim)) continue;
+                bool still = want is AvatarAnimState.Idle or AvatarAnimState.SwimIdle;
+                a.Still = still ? a.Still + delta : 0f;
+                if (still && a.Still < .08f && (a.AnimState is AvatarAnimState.Walk or AvatarAnimState.Run or AvatarAnimState.Swim)) continue;
                 // Someone in the air does not run there.
                 if (npc.Pose is { } pose && (want == AvatarAnimState.Idle || pose is AvatarAnimState.Jump or AvatarAnimState.Fall))
                 {
