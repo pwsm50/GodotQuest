@@ -6,6 +6,11 @@
 - Their weapons, books and balls are plain to see. A weapon they hold is one you can loot. See [shadowmen](docs/reference/shadowmen.md).
 - Game and server must both be updated.
 
+## Unreleased — Puddles and red rain
+
+- Rain leaves puddles on flat ground, with rings where drops hit. On slopes the water runs downhill, faster where it is steep. It all dries within some 8 minutes after the rain. Ground under a roof stays dry.
+- It rains red in the Plane of Fear, and more often than before.
+
 ## Unreleased — A bigger moon
 
 - The moon is twice as wide and shows dark seas, craters and bright rays. Stars no longer shine through it.
@@ -21,6 +26,13 @@
 - Everyone who hurt a creature shares the experience. The loot goes to whoever did the most damage.
 - The server needs the zone files once: start `server-files.cmd` on a computer that plays the game and copy the folder to the server. See [online play](docs/reference/online.md#give-the-server-the-zones).
 - Game and server must both be updated.
+
+## Unreleased — Smooth maps to drag and click
+
+- Maps of outdoor zones no longer show the triangles and squares the land is built from. Shores, roads and hills are smooth, and hills cover the water under them. Dungeon maps stay crisp.
+- Drag the full map to look around. "Center on me" brings it back, and the header still moves the window.
+- Point at a creature on either map to see its name. Click it to follow its trail, and click again to stop.
+- The Plane of Hate's map shows the town instead of the lid over it.
 
 ## Unreleased — Molten lava
 

@@ -328,7 +328,10 @@ public abstract partial class CampCheckApp : Node3D
                             await StartWorldAsync(opts,false,CreateDefaultDraft(),code,null,"Sky checks");
                             if (_session?.Gameplay is not {} skyGame) { Leave(1); return; }
                             await ToSignal(GetTree().CreateTimer(.4),SceneTreeTimer.SignalName.Timeout);
+                            // Or the gods of Fear banish the player in the middle of it.
+                            _changingZone = true;
                             passed &= await SkyChecks.RunZone(skyGame,_session,name => shown ? CaptureAsync(name,.3) : Task.CompletedTask);
+                            _changingZone = false;
                             _session.DisposeWorld();
                             _session = null;
                             await ToSignal(GetTree(),SceneTree.SignalName.ProcessFrame);
@@ -1631,7 +1634,7 @@ public abstract partial class CampCheckApp : Node3D
     private bool _preparing;
 
     /// <summary>Runs the converter for one zone. Returns what went wrong, or null.</summary>
-    private static async Task<string?> ConvertZoneAsync(string assetsRoot, string cacheRoot, EqZoneRef zone)
+    internal static async Task<string?> ConvertZoneAsync(string assetsRoot, string cacheRoot, EqZoneRef zone)
     {
         try
         {

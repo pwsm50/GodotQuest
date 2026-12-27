@@ -106,7 +106,7 @@ if (-not (Test-Path -LiteralPath $convProj -PathType Leaf)) {
 }
 
 # The server has no pictures, so it does not need the converter.
-if ($Mode -notin @("server", "server-files")) {
+if ($Mode -ne "server") {
     Write-Step "Building converter (Release)"
     & dotnet build $convProj -c Release --nologo -v:minimal
     if ($LASTEXITCODE -ne 0) { Fail "Converter build failed." }

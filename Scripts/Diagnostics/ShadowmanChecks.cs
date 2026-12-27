@@ -116,14 +116,18 @@ internal static class ShadowmanChecks
             using var with = await Grab();
             foreach (var body in bodies) body.Hide();
             using var without = await Grab();
+            // Rain and glows move by themselves. What differs between two pictures without the bodies does not count.
+            using var again = await Grab();
             foreach (var body in bodies) body.Show();
             Engine.TimeScale = 1;
             var differences = new List<float>();
             double behind = 0;
+            int moving = 0;
             for (int y = 0; y < with.GetHeight(); y += 2)
                 for (int x = 0; x < with.GetWidth(); x += 2)
                 {
-                    Color a = with.GetPixel(x, y), b = without.GetPixel(x, y);
+                    Color a = with.GetPixel(x, y), b = without.GetPixel(x, y), c = again.GetPixel(x, y);
+                    if (MathF.Abs(b.R - c.R) + MathF.Abs(b.G - c.G) + MathF.Abs(b.B - c.B) > .004f) { moving++; continue; }
                     float d = (a.R - b.R + a.G - b.G + a.B - b.B) * 85f;
                     if (MathF.Abs(d) < .9f) continue;
                     differences.Add(d);
@@ -132,7 +136,7 @@ internal static class ShadowmanChecks
             differences.Sort();
             float At(double part) => differences.Count == 0 ? 0 : differences[(int)(part * (differences.Count - 1))];
             float typical = differences.Count == 0 ? 0 : differences.Average(MathF.Abs);
-            GD.Print($"SHADOW {zone} {name}: {differences.Count} points differ by {typical:0.0}, from {At(.02):0} to {At(.98):0}, before a background of {behind / Math.Max(1, differences.Count):0}");
+            GD.Print($"SHADOW {zone} {name}: {differences.Count} points differ by {typical:0.0}, from {At(.02):0} to {At(.98):0}, before a background of {behind / Math.Max(1, differences.Count):0}, {moving} points moved by themselves");
             Check(differences.Count > 1500 && typical is > 1.5f and < 22f, $"{name}: faint but there");
         }
         foreach (double hour in world.Sky.Mood.Indoors || world.Sky.Mood.Hour != null ? new[] { 13.0 } : [13.0, 0.0])
