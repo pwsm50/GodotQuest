@@ -1,5 +1,9 @@
 # EverQuest changelog
 
+## Unreleased — Summon any creature by name in debug mode
+
+The debug window (F8) has a Creatures tab with every creature of every classic zone, about 5,000, from a gnoll pup to Lord Nagafen. In chat, `/summonmob` does the same and suggests names while you type, as in `/summonmob Lord Nagafen` or `/summonmob a gnoll 5`. A summoned creature fights, casts, gives experience, drops loot and changes factions as it does in its own zone. The old list of plain models is under Models.
+
 ## Unreleased — The game is called EverQuest
 
 Camp Check is now EverQuest on every screen, in the window title, in reports and in log messages. Characters, settings and window positions stay in the folder they were in, `%APPDATA%\\Godot\\app_userdata\\Camp Check`.

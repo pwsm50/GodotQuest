@@ -154,8 +154,9 @@ public partial class GameplaySession
             var npc = Content.FindNpc(id);
             if (npc == null && state.Created != null)
             {
-                npc = Content.AddDebugMob(state.Created);
-                RegisterActor(npc, Content.Npcs.Count-1);
+                if (Rebuild(state.Created) is not { } created) continue;
+                npc = Content.AddDebugMob(created);
+                RegisterActor(npc);
                 Actors.SpawnActor(npc);
             }
             if (npc == null) continue;

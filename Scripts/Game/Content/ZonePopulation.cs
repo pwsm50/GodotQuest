@@ -161,6 +161,10 @@ internal sealed class ZonePopulation
         return stream == null ? null : JsonDocument.Parse(stream);
     }
 
+    /// <summary>Every zone with a data file.</summary>
+    internal static IEnumerable<string> Codes => typeof(ZonePopulation).Assembly.GetManifestResourceNames()
+        .Where(n => n.StartsWith("Populations.") && n.EndsWith(".json") && n[12] != '_').Select(n => n[12..^5]);
+
     internal static bool Exists(string zone) => typeof(ZonePopulation).Assembly.GetManifestResourceInfo($"Populations.{zone}.json") != null;
 
     public static ZonePopulation? Load(string zone)

@@ -147,13 +147,14 @@ public partial class GameplaySession : Node
         _candidateToNpc.Clear();
         _npcToCandidateId.Clear();
         _combatMobs.Clear();
-        int index = 0;
-        foreach (var npc in Content.Npcs) RegisterActor(npc, index++);
+        foreach (var npc in Content.Npcs) RegisterActor(npc);
 
         Actors = new ContentWorldRenderer(Content, _world.NearTemplate, _world.AssetsRoot);
         Content.OccupantChanged += RefreshOccupant;
         Content.PlayerName = Character.Name;
         Content.Vanished += OnVanished;
+        Content.Arrived += OnArrived;
+        MobCatalog.Here = _world.ZoneCode;
         _world.WorldRoot.AddChild(Actors);
 
         // ----- Player look: weapon mesh and armor tint from the equipped starter set.
@@ -518,7 +519,7 @@ public partial class GameplaySession : Node
     {
         if (RefusesTrade(npc)) return;
         string cls = npc.Def.SellsSpells ?? "";
-        var stock = MerchantStock.For(_world.ZoneCode, npc.Def);
+        var stock = MerchantStock.For(DataZone(npc.Def), npc.Def);
         if (stock.Count == 0 && string.IsNullOrWhiteSpace(cls))
         {
             ShowMessage($"{npc.Name} has nothing to sell.");
@@ -530,7 +531,7 @@ public partial class GameplaySession : Node
             return;
         }
         Vendor.PayCoins = Combat.TrySpendCoins;
-        Vendor.OpenShop(cls, npc.Name, stock, MerchantStock.Greed(_world.ZoneCode, npc.Def), Factions.Con(npc));
+        Vendor.OpenShop(cls, npc.Name, stock, MerchantStock.Greed(DataZone(npc.Def), npc.Def), Factions.Con(npc));
         if (Vendor.Items.Count == 0 && stock.Count == 0)
             ShowMessage($"{npc.Name} has no scrolls for your level yet (vendor scrolls start above level {ClassicLeveling.AutoGrantMaxLevel}).");
     }
@@ -756,6 +757,7 @@ public partial class GameplaySession : Node
     {
         _world.Player?.SetDebugMovement(enabled, enabled);
         _resumeDebug = enabled;
+        if (enabled) MobCatalog.Warm();
         if (enabled && DebugTools == null)
         {
             var names = Content.PlaceholderLinks(false).Select(link => link.Name)
@@ -763,6 +765,7 @@ public partial class GameplaySession : Node
             DebugTools = new DebugWindow(_world, _draft, names, DebugPlaceholders);
             DebugTools.PlayerProtectionChanged += on => Character.DebugUnkillable = on;
             DebugTools.Spawn += SpawnDebugMob;
+            DebugTools.Summon += (mob, count) => Summon(mob, count);
             DebugTools.ChangeCharacter += next => DebugCharacterRequested?.Invoke(next);
             DebugTools.Travel += zone => DebugTravelRequested?.Invoke(zone);
             DebugTools.AllAbilitiesChanged += SetAllAbilities;
@@ -827,7 +830,7 @@ public partial class GameplaySession : Node
         WorldChanged?.Invoke();
     }
 
-    private void RegisterActor(SpawnedNpc npc, int index)
+    private void RegisterActor(SpawnedNpc npc)
     {
         PrepareRaidBoss(npc);
         int candidateId;
@@ -866,7 +869,7 @@ public partial class GameplaySession : Node
         }
         else
         {
-            candidateId = 100000 + index;
+            candidateId = _nextPeacefulId++;
         }
         _npcToCandidateId[npc.Def.Id] = candidateId;
         _candidateToNpc[candidateId] = npc;
@@ -919,7 +922,7 @@ public partial class GameplaySession : Node
 
     private void PlaceCreated(SpawnedNpc npc)
     {
-        RegisterActor(npc, Content.Npcs.Count - 1);
+        RegisterActor(npc);
         Actors.SpawnActor(npc);
     }
 

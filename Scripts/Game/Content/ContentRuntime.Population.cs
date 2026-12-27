@@ -154,19 +154,24 @@ public sealed partial class ContentRuntime
     /// <summary>What follows from a death: the timer of a returning set, and anything the death brings.</summary>
     internal void FollowDeath(SpawnedNpc dead)
     {
-        if (dead.Def.Point is not { } point) return;
-        if (point.Event is { } own)
+        var point = dead.Def.Point;
+        if (point == null && !IsNative(dead))
+        {
+            FollowStranger(dead);
+            return;
+        }
+        if (point?.Event is { } own)
         {
             // Only the last of a set starts its timer.
             dead.RespawnTimer = own.Cycle > 0 && !PointsOf(own).Any(n => n != dead && (n.IsAlive || n.RespawnTimer >= 0f)) ? own.Cycle : Idle;
         }
-        else if (dead.Def.Creature is { RespawnSeconds: > 0 and var timer }) dead.RespawnTimer = timer;
-        foreach (var e in point.Zone.Events)
+        else if (point != null && dead.Def.Creature is { RespawnSeconds: > 0 and var timer }) dead.RespawnTimer = timer;
+        foreach (var e in _population!.Events)
         {
             if (Array.IndexOf(e.On, dead.Def.OccupantType) < 0) continue;
             if (e.While.Length > 0)
             {
-                if (_populated.Any(n => n.IsAlive && !n.Busy && e.While.Contains(n.Def.OccupantType))) dead.RespawnTimer = 1f;
+                if (point != null && _populated.Any(n => n.IsAlive && !n.Busy && e.While.Contains(n.Def.OccupantType))) dead.RespawnTimer = 1f;
                 continue;
             }
             if (e.Last && _populated.Any(n => n.IsAlive && n != dead && e.On.Contains(n.Def.OccupantType)) || _rolls.NextSingle() * 100f >= e.Chance) continue;
@@ -187,7 +192,7 @@ public sealed partial class ContentRuntime
             {
                 var npc = free[e.HasPlaces ? _rolls.Next(free.Count) : 0];
                 free.Remove(npc);
-                Occupy(npc, point.Zone.Types[type], e.Attacks);
+                Occupy(npc, _population.Types[type], e.Attacks);
                 if (e.HasPlaces) continue;
                 // Side by side around the body.
                 float angle = i * MathF.Tau / Math.Max(1, count), gap = count > 1 ? 1.2f : 0f;
@@ -203,12 +208,16 @@ public sealed partial class ContentRuntime
     /// <summary>What a creature brings after hearing the right words.</summary>
     internal void Answer(SpawnedNpc speaker)
     {
-        if (speaker.Def.Point is not { } point) return;
-        foreach (var e in point.Zone.Events.Where(e => e.Say != 0 && e.Say == speaker.Def.OccupantType))
+        if (speaker.Def.Point == null && !IsNative(speaker))
+        {
+            AnswerStranger(speaker);
+            return;
+        }
+        foreach (var e in _population!.Events.Where(e => e.Say != 0 && e.Say == speaker.Def.OccupantType))
         {
             int type = e.Spawn[0];
             if (e.Unique && _populated.Any(n => n.IsAlive && n.Def.OccupantType == type)) continue;
-            if (PointsOf(e).FirstOrDefault(n => !n.IsAlive) is { } free) Occupy(free, point.Zone.Types[type], e.Attacks);
+            if (PointsOf(e).FirstOrDefault(n => !n.IsAlive) is { } free) Occupy(free, _population.Types[type], e.Attacks);
         }
     }
 
@@ -299,10 +308,10 @@ public sealed partial class ContentRuntime
     {
         var def = npc.Def;
         var before = (def.Hostile, def.Wary);
-        if (def.Point != null)
+        if (def.Point != null || def.Creature != null)
         {
             var con = _regard == null || def.Creature == null || def.IsMerchant ? FactionCon.Indifferent : _regard(def);
-            def.Hostile = con == FactionCon.Scowls || def.Point.Event?.Attacks == true;
+            def.Hostile = con == FactionCon.Scowls || def.Point?.Event?.Attacks == true || def.Ambushes;
             def.Wary = con == FactionCon.Threatening;
         }
         else if (_regard != null && def.FactionGroup > 0 && !def.IsMerchant)

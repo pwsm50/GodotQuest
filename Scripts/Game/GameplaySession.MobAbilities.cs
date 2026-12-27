@@ -33,7 +33,7 @@ public partial class GameplaySession
 
     private void SetMobClass(CombatMob mob, NpcDef def)
     {
-        mob.Profile = MobClassDatabase.Find(def.NpcTypeId, _world.ZoneCode, def.Name, mob.Level, def.GuildClass);
+        mob.Profile = MobClassDatabase.Find(def.NpcTypeId, DataZone(def), def.Name, mob.Level, def.GuildClass);
         mob.SetRaid(RaidMobs.Find(def.NpcTypeId));
     }
 
@@ -98,16 +98,23 @@ public partial class GameplaySession
         }
         foreach (string id in _petsGone)
         {
-            if (Content.FindNpc(id) is not { } npc) continue;
-            if (Target == npc) SelectTarget(null, announce: false);
-            if (_combatMobs.Remove(id, out CombatMob? mob)) Combat.RemoveMob(mob.Id);
-            if (_npcToCandidateId.Remove(id, out int candidate)) _candidateToNpc.Remove(candidate);
-            _pursuits.Remove(id);
-            Actors.RemoveActor(id);
-            Content.RemoveCreated(npc);
+            if (Content.FindNpc(id) is { } npc) RemoveCreated(npc);
         }
         _petsGone.Clear();
     }
+
+    /// <summary>Takes a creature that was added while playing out of the world, body and all.</summary>
+    private void RemoveCreated(SpawnedNpc npc)
+    {
+        if (Target == npc) SelectTarget(null, announce: false);
+        if (_combatMobs.Remove(npc.Id, out CombatMob? mob)) Combat.RemoveMob(mob.Id);
+        if (_npcToCandidateId.Remove(npc.Id, out int candidate)) _candidateToNpc.Remove(candidate);
+        _pursuits.Remove(npc.Id);
+        Actors.RemoveActor(npc.Id);
+        Content.RemoveCreated(npc);
+    }
+
+    internal void RemoveForTest(SpawnedNpc npc) => RemoveCreated(npc);
 
     /// <summary>Blindness hides the world and leaves the windows.</summary>
     private void ShowBlindness()

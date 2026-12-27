@@ -45,12 +45,21 @@ internal partial class DebugWindow : CanvasLayer
     public event Action<CharacterDraft>? ChangeCharacter;
     public event Action<EqZoneRef>? Travel;
     internal event Action<ItemDef,int>? Give;
-    private const int MostItems=200;
+    internal event Action<CatalogMob,int>? Summon;
+    private const int MostRows=200;
     private Button _giveTab=null!,_give=null!;
     private LineEdit _itemSearch=null!;
     private ItemList _items=null!;
     private SpinBox _amount=null!;
     internal (Button Tab,LineEdit Search,ItemList List,SpinBox Amount,Button Give) ItemsForTest=>(_giveTab,_itemSearch,_items,_amount,_give);
+
+    private Button _summon=null!;
+    private LineEdit _mobSearch=null!;
+    private ItemList _mobs=null!;
+    private SpinBox _mobAmount=null!;
+    private Label _mobCount=null!;
+    private readonly List<CatalogMob> _foundMobs=[];
+    internal (LineEdit Search,ItemList List,SpinBox Amount,Button Summon) MobsForTest=>(_mobSearch,_mobs,_mobAmount,_summon);
 
     public DebugWindow(WorldSession world, CharacterDraft draft, List<string> placeholderNames, Func<string,bool,int> placeholders)
     {
@@ -131,8 +140,11 @@ internal partial class DebugWindow : CanvasLayer
         Txt(p, "Every class, no level or mana needed.", 1174, 1043, 518, 62, 21, Muted);
         var status=Box(p,38,1124,1684,66);
         _status=Txt(status,"",18,0,1648,66,22,Gold);
-        Report($"{mobNames.Count} mob names    ·    {zones.Count} zones    ·    Choose a name or search.");
-        void Browser(Control p,int x,string title,List<string> names,string action,Action<int> select,Action<int>? changed=null,Button? appearances=null)
+        Report($"{zones.Count} zones    ·    Choose a name or search.");
+        Control Page()=>At(p,new Control {MouseFilter=Control.MouseFilterEnum.Ignore},0,0,1760,1290);
+        Control creatures=Page(),looks=Page();
+        BuildMobs(creatures);
+        void Browser(Control p,int x,string title,List<string> names,string action,Action<int> select,Action<int>? changed=null,Button? appearances=null,Control? tabs=null)
         {
             Box(p,x,194,568,756);
             if(title.Length>0) Section(p,title,x+22,216,524);
@@ -183,14 +195,23 @@ internal partial class DebugWindow : CanvasLayer
             list.ItemActivated+=_=>{ if(!clearing) Run(); };
             var run=Btn(p,action,x+22,863,524,62,Run,true);
             _actions.Add(run);
-            if(appearances!=null)
+            if(appearances!=null && tabs!=null)
             {
                 summary=Txt(p,"",x+22,789,524,54,21,Muted);
                 summary.Hide();
-                var spawn=Btn(p,"Spawn mob",x+22,204,240,54,()=>{},true,21);
-                var rare=Btn(p,"Placeholders",x+272,204,274,54,()=>{},false,21);
+                var named=Btn(tabs,"Creatures",x+22,204,170,54,()=>{},true,21);
+                var spawn=Btn(tabs,"Models",x+200,204,146,54,()=>{},false,21);
+                var rare=Btn(tabs,"Placeholders",x+354,204,192,54,()=>{},false,21);
+                void Creatures(bool on)
+                {
+                    creatures.Visible=on;
+                    p.Visible=!on;
+                    Mark(named,on);
+                    if(on) { Mark(spawn,false); Mark(rare,false); }
+                }
                 void Switch(bool mode)
                 {
+                    Creatures(false);
                     clearing=mode;
                     Mark(spawn,!mode);
                     Mark(rare,mode);
@@ -202,6 +223,8 @@ internal partial class DebugWindow : CanvasLayer
                     search.Text="";
                     Filter("");
                 }
+                Creatures(true);
+                named.Pressed+=()=>Creatures(true);
                 spawn.Pressed+=()=>Switch(false);
                 rare.Pressed+=()=>Switch(true);
                 VisibilityChanged+=()=>{ if(Visible && clearing) Preview(); };
@@ -210,21 +233,20 @@ internal partial class DebugWindow : CanvasLayer
         }
         int variant=0;
         string current="";
-        var cycle=Btn(p,"Next appearance",581,789,524,54,()=>{
+        var cycle=Btn(looks,"Next appearance",581,789,524,54,()=>{
             if (_busy || current.Length==0) return;
             var group=variants[current];
             variant=(variant+1)%group.Count;
             Report($"{current}   ·   Appearance {variant+1} of {group.Count}");
         },size:20);
-        Browser(p,559,"",mobNames,"Spawn ahead",i=>{
+        Browser(looks,559,"",mobNames,"Spawn model",i=>{
             var mob=variants[mobNames[i]][variant];
             Spawn?.Invoke(mob);
         },i=>{
             current=i<0 ? "" : mobNames[i];
             variant=0;
             cycle.Disabled=i<0 || variants[current].Count<=1;
-        },cycle);
-        Control Page()=>At(p,new Control {MouseFilter=Control.MouseFilterEnum.Ignore},0,0,1760,1290);
+        },cycle,p);
         Control travel=Page(),items=Page();
         Browser(travel,1152,"",zones.Select(z=>z.Name).ToList(),"Teleport",i=>Travel?.Invoke(zones[i]));
         Txt(travel,"First visit prepares the zone locally.",1174,789,518,54,21,Muted);
@@ -267,7 +289,7 @@ internal partial class DebugWindow : CanvasLayer
     private void FindItems(string term)
     {
         // A list of every item would be slow to fill, and nobody reads that far.
-        var found=ItemSearch.Catalog.Find(term,MostItems,out int total);
+        var found=ItemSearch.Catalog.Find(term,MostRows,out int total);
         _items.Clear();
         _found.Clear();
         foreach(var entry in found)
@@ -290,6 +312,52 @@ internal partial class DebugWindow : CanvasLayer
         _amount.Apply();
         _amount.GetLineEdit().ReleaseFocus();
         Give?.Invoke(_found[row],(int)_amount.Value);
+    }
+
+    private void BuildMobs(Control p)
+    {
+        Box(p,559,194,568,756);
+        _mobSearch=At(p,new LineEdit {ClearButtonEnabled=true,PlaceholderText="Search every creature by name or zone"},581,269,524,64);
+        Field(_mobSearch,22);
+        _mobSearch.TextChanged+=FindMobs;
+        _mobs=At(p,new ItemList {AllowSearch=false,FocusMode=Control.FocusModeEnum.None},581,347,524,426);
+        Dress(_mobs);
+        _mobs.ItemActivated+=_=>SummonSelected();
+        _mobCount=Txt(p,"",581,789,290,54,21,Muted);
+        Txt(p,"Amount",871,789,86,54,21,White);
+        _mobAmount=At(p,new SpinBox {MinValue=1,MaxValue=MobCatalog.MaxCount,Step=1,Value=1},961,787,144,58);
+        Field(_mobAmount.GetLineEdit(),22);
+        _summon=Btn(p,"Summon ahead",581,863,524,62,SummonSelected,true);
+        _actions.Add(_summon);
+        VisibilityChanged+=()=>{ if(Visible && _mobs.ItemCount==0) FindMobs(_mobSearch.Text); };
+    }
+
+    private void FindMobs(string term)
+    {
+        var found=MobCatalog.Catalog.Find(term,MostRows,out int total);
+        _mobs.Clear();
+        _foundMobs.Clear();
+        foreach(var entry in found)
+        {
+            var mob=entry.Item;
+            _foundMobs.Add(mob);
+            int row=_mobs.AddItem($"{mob.Name}   ·   {mob.Levels}   ·   {mob.ZoneName}");
+            _mobs.SetItemTooltip(row,$"{mob.Name}\nLevel {mob.Levels}   ·   {mob.ZoneName}\n{(mob.Kind==NpcKind.QuestNpc ? "Quest character" : mob.Kind==NpcKind.Npc ? "Townsperson" : mob.Kind.ToString())}");
+        }
+        if(found.Count>0) _mobs.Select(0);
+        _mobs.GetVScrollBar().Value=0;
+        _mobCount.Text=total>found.Count ? $"First {found.Count} of {total:N0}" : total==1 ? "1 creature" : $"{total:N0} creatures";
+    }
+
+    private void SummonSelected()
+    {
+        if(_busy || !Visible) return;
+        if(_mobs.GetSelectedItems() is not [var row] || row>=_foundMobs.Count) { Report("Select a creature first."); return; }
+        _mobSearch.ReleaseFocus();
+        // A typed amount counts even if Enter was not pressed.
+        _mobAmount.Apply();
+        _mobAmount.GetLineEdit().ReleaseFocus();
+        Summon?.Invoke(_foundMobs[row],(int)_mobAmount.Value);
     }
 
     private static void Dress(ItemList list)

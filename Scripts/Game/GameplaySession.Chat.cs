@@ -165,6 +165,7 @@ public partial class GameplaySession
                     else Combat.DebugKill(enemy);
                     break;
                 case "/give": GiveCommand(arg); break;
+                case "/summonmob": SummonCommand(arg); break;
                 case "/bot": BotCommand(arg); break;
                 case "/summongroup": SummonParty(false); break;
                 case "/summonraid": SummonParty(true); break;
@@ -240,6 +241,7 @@ public partial class GameplaySession
                     Info("/moblog [note] · /moblogclear archives reports · /logs shows files");
                     Info("/kill · Debug Mode only · defeat your targeted mob with normal kill rewards");
                     Info("/give item name [count] · Debug Mode only · puts any item in your inventory");
+                    Info("/summonmob name [count] · Debug Mode only · brings up any creature of any zone, as it is in the wild");
                     Info("/bot [count] · /bot list · /bot clear · /bot group Kessa Orlen");
                     Info("/summongroup · /summonraid · test players with one free spot · /tell Kessa invite please asks to join");
                     Info("/invite · /kick · /leave · /raidinvite · /raidkick · /groupleader · /raidloot · /raiddisband");
