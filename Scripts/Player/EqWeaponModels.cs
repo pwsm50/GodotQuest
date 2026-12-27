@@ -18,6 +18,22 @@ public static class EqWeaponModels
     public const string Torch = "it36";
 
     /// <summary>
+    /// Drums and the tambourine. Their side touches the grip, so turning them upright like a sword would hang them off the back
+    /// of the hand. In the off hand they stay as EverQuest places them, under the hand that beats them.
+    /// </summary>
+    private static readonly HashSet<string> Percussion = new(StringComparer.OrdinalIgnoreCase) { "it11501", "it10602", "it10509", "it137" };
+
+    /// <summary>
+    /// Swords with a blade of fire, made of particles in EverQuest: where the fire starts and ends along the blade, and half its width.
+    /// The Fiery Avenger's own mesh is in a format the extractor cannot read. Its bone is the one of the plain two-handed sword.
+    /// </summary>
+    private static readonly Dictionary<string, (string Mesh, float From, float To, float Wide)> Burning = new(StringComparer.OrdinalIgnoreCase)
+    {
+        ["it62"] = ("it2", .3f, 3.7f, .34f),
+        ["it160"] = ("it160", .45f, 4.1f, .3f),
+    };
+
+    /// <summary>
     /// In model space +X is forward and +Y is up. Pitch around +Z to preserve the outward lean.
     /// </summary>
     public static readonly Vector3 DesiredBladeDirection = new Vector3(0.60f, 0.80f, 0.10f)
@@ -75,9 +91,9 @@ public static class EqWeaponModels
         if (index == null) return null;
         foreach (string candidate in Candidates(visual))
         {
-            if (!index.Equipment.TryGetValue(candidate, out EqEquipmentRef? item)) continue;
+            if (!index.Equipment.TryGetValue(Burning.TryGetValue(candidate, out var fire) ? fire.Mesh : candidate, out EqEquipmentRef? item)) continue;
             if (!File.Exists(item.FileFull)) continue;
-            resolvedCode = item.Code;
+            resolvedCode = candidate;
             return item;
         }
         return null;
@@ -110,6 +126,8 @@ public static class EqWeaponModels
         if (resolvedCode.Equals(Torch, StringComparison.OrdinalIgnoreCase) && bones is { } rig && rig.GetBoneCount() > 0 && rig.GetBoneRest(0).Basis.Scale.X is > 0 and < .99f and var shrink)
             wrapper.Scale = Vector3.One / shrink;
         wrapper.AddChild(scene);
+        if (Burning.TryGetValue(resolvedCode, out var burning))
+            wrapper.AddChild(new HeldFlame { Name = "Flame", AlongBlade = true, Size = new Vector2(burning.Wide, burning.To - burning.From), Position = new Vector3(burning.From, 0, 0) });
         if (resolvedCode.Equals(Torch, StringComparison.OrdinalIgnoreCase))
         {
             float wide = MathF.Max(bounds.Size.Y, bounds.Size.Z);
@@ -180,9 +198,9 @@ public static class EqWeaponModels
             };
             skeleton.AddChild(attachment);
 
-            // A shield is modeled in place on the forearm. The extractor mirrored it like every model without bones, so it
+            // A shield is modeled in place on the forearm, and a drum in place against the palm. The extractor mirrored it like every model without bones, so it
             // has to be turned around to stand upright with its painted side out.
-            if (boneName == ShieldBone)
+            if (boneName == ShieldBone || boneName == OffHandBone && item.HasMeta("eq_code") && Percussion.Contains((string)item.GetMeta("eq_code")))
             {
                 if (!NearMobTemplate.FindAll<Skeleton3D>(item).Any()) item.Basis = new Basis(Vector3.Up, MathF.PI) * item.Basis;
                 attachment.AddChild(item);

@@ -66,7 +66,7 @@ public static class EquipmentVisualResolver
             if (slot is EquipSlot.OffHand or EquipSlot.Range or EquipSlot.Ammo) continue;
             if (slot == EquipSlot.MainHand)
             {
-                if (item.IsWeapon) look.Weapon = ResolveWeaponVisual(item);
+                if (item.WeaponVisual != null) look.Weapon = ResolveWeaponVisual(item);
                 continue;
             }
             if (slot == EquipSlot.Waist && item.ArmorVisual?.Material is "cloth" or "leather")

@@ -246,6 +246,7 @@ public partial class GameplaySession : Node
             Loot.Kill(npc);
             LootPanel.OpenForKill();
         };
+        SetupCrafting();
         Sheet.OpenLoot+=()=>LootPanel.Open();
         Sheet.InventoryChanged+=()=>{
             if(Vendor.IsOpen) Vendor.Refresh();
@@ -731,6 +732,8 @@ public partial class GameplaySession : Node
 
         switch (code)
         {
+            case Key.C when !key.CtrlPressed && !key.AltPressed:
+                _craft.Toggle(); GetViewport().SetInputAsHandled(); break;
             case Key.F1:
                 SelectTarget(null, self: true);
                 GetViewport().SetInputAsHandled();
@@ -1012,6 +1015,7 @@ public partial class GameplaySession : Node
         else if (!Sheet.PutBack())
         {
             var windows = new (bool Open,int Layer,Action Close)[] {
+                (_craft.Visible,_craft.Layer,_craft.Close),
                 (LootPanel.Visible,LootPanel.Layer,LootPanel.Close),
                 (MacroEditor.Visible,MacroEditor.Layer,MacroEditor.Close),
                 (IconPicker?.Visible == true, IconPickerUI.WindowLayer, () => IconPicker?.Close()),
