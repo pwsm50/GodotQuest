@@ -1,5 +1,9 @@
 # EverQuest changelog
 
+## Unreleased — Class and level skill ceilings
+
+Imported 22,424 TAKP cap rows for the fourteen classic classes through level 50. Bards no longer qualify for Feign Death. [Details](docs/reference/skill-caps.md)
+
 ## Unreleased — Foraging and fishing by zone and skill
 
 Imported 1,213 forage and 149 fishing records. The server can resolve an attempt without changing inventory. [Details](docs/reference/gathering.md)
