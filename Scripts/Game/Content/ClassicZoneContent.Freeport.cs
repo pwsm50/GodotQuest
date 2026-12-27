@@ -20,7 +20,7 @@ public static partial class ClassicZoneContentDatabase
             new ZoneBuilder.QuestSpec { Title = "Street Patrol", Summary = "Cain asks new Militia recruits to clear the Deathfist pawns from the streets.", KillMobId = "mob_freportw_deathfist_pawn", KillCount = 3, XpReward = 300, CoinCopper = 60 });
         b.AddGuildMaster("MONK", "Ashen Order", "Master Closk", "Human", "hum", 6.0f,
             new ZoneBuilder.QuestSpec { Title = "Breath and Stone", Summary = "Master Closk asks students to test themselves against the street vermin.", KillMobId = "mob_freportw_rat", KillCount = 5, XpReward = 250, CoinCopper = 40 });
-        b.AddGuildMaster("WIZARD", "Academy of Arcane Science", "Nexvok Thirod", "Human", "hum", 6.0f,
+        b.AddGuildMaster("WIZARD", "Academy of Arcane Science", "Hemia Skemner", "Human", "hum", 6.0f,
             new ZoneBuilder.QuestSpec { Title = "Sparks in the Streets", Summary = "Thin the fire beetles whose glands are useful to the academy.", KillMobId = "mob_freportw_fire_beetle", KillCount = 4, XpReward = 300, CoinCopper = 50 });
         b.AddGuildMaster("MAGICIAN", "Academy of Arcane Science", "Lorme Tredore", "Human", "hum", 6.0f,
             new ZoneBuilder.QuestSpec { Title = "Beetle Glands", Summary = "Gather fire beetle reagents for the summoners' experiments.", KillMobId = "mob_freportw_fire_beetle", KillCount = 4, XpReward = 300, CoinCopper = 50 });

@@ -15,14 +15,12 @@ namespace CampCheck.Game.Content;
 public sealed class EqZoneMapper
 {
     private readonly float[] _m;
-    private readonly bool _swapXY;
     public float UnitScale { get; }
     public string SourcePath { get; }
 
-    private EqZoneMapper(float[] m, float unitScale, string sourcePath, bool swapXY)
+    private EqZoneMapper(float[] m, float unitScale, string sourcePath)
     {
         _m = m;
-        _swapXY = swapXY;
         UnitScale = unitScale;
         SourcePath = sourcePath;
     }
@@ -67,7 +65,7 @@ public sealed class EqZoneMapper
                 if (toScene.GetArrayLength() < 16) continue;
                 var m = new float[16];
                 for (int i = 0; i < 16; i++) m[i] = toScene[i].GetSingle();
-                return new EqZoneMapper(m, unitScale > 1e-4f ? unitScale : 3.048f, path, code=="gfaydark");
+                return new EqZoneMapper(m, unitScale > 1e-4f ? unitScale : 3.048f, path);
             }
             catch
             {
@@ -80,8 +78,9 @@ public sealed class EqZoneMapper
     /// <summary>EQ (x, y, z) to world meters in the converted zone's coordinate space.</summary>
     public Vector3 ToWorld(float eqX, float eqY, float eqZ)
     {
-        // Greater Faydark's exported WLD axes are reversed relative to server spawn records.
-        if (_swapXY) (eqX,eqY) = (eqY,eqX);
+        // Exported WLD axes are reversed relative to server spawn records, in every zone checked by
+        // docs/research/zone-populations.
+        (eqX,eqY) = (eqY,eqX);
         float sx = _m[0] * eqX + _m[4] * eqY + _m[8] * eqZ + _m[12];
         float sy = _m[1] * eqX + _m[5] * eqY + _m[9] * eqZ + _m[13];
         float sz = _m[2] * eqX + _m[6] * eqY + _m[10] * eqZ + _m[14];
@@ -187,7 +186,7 @@ public static class ZoneEqPlacement
             Vector3 world = mapper.ToWorld(npc.EqX, npc.EqY, npc.EqZ);
             npc.OffsetX = world.X - focus.X;
             npc.OffsetZ = world.Z - focus.Z;
-            npc.GroundHintY = world.Y - (def.ZoneCode == "gfaydark" ? .94f : 0f);
+            npc.GroundHintY = world.Y - .94f;
             resolved++;
         }
 

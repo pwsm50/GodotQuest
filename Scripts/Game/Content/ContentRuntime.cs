@@ -191,6 +191,8 @@ public sealed class ContentRuntime
         _groundHeight = groundHeight;
         foreach (NpcDef point in zone.Npcs)
         {
+            // Guild masters and merchants stand only on a known spot, never at a stand-in offset.
+            if ((point.IsGuildMaster || point.IsMerchant) && point.GroundHintY == null) continue;
             var def = point.SelectOccupant(_rolls, savedType?.Invoke(point.Id), _epic);
             var spawned = new SpawnedNpc
             {

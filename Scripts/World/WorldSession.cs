@@ -300,9 +300,7 @@ public sealed class WorldSession
                 float sz = focus.Z + oz;
                 if (!map.Contains(sx, sz)) { sx = focus.X; sz = focus.Z; }
                 float eqSpawnY = hallGroundY.HasValue
-                    ? (zoneCode == "gfaydark"
-                        ? session.ClosestFloor(sx, sz, hallGroundY.Value - .94f, 2f)
-                        : session.SampleFloorNear(sx, sz, hallGroundY.Value, 10f, 6f, hallGroundY.Value)) + 0.6f
+                    ? session.ClosestFloor(sx, sz, hallGroundY.Value - .94f, 2f) + 0.6f
                     : map.SampleHeight(sx, sz, focus.Y) + 0.6f;
                 spawn = new Vector3(sx, eqSpawnY, sz);
                 if (start != null) facingYaw = start.EqHeading * MathF.Tau / 512f;

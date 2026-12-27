@@ -49,11 +49,11 @@ public static partial class ClassicZoneContentDatabase
             new ZoneBuilder.QuestSpec { Title = "Pests in the Tower", Summary = "Remove rats from the base of the wizard tower.", KillMobId = "mob_qeynos_rat", KillCount = 5, XpReward = 280, CoinCopper = 45 });
         b.AddGuildMaster("WARRIOR", "Qeynos Guard", "Captain Tillin", "Human", "hum", 6.0f,
             new ZoneBuilder.QuestSpec { Title = "The Captain's Yard", Summary = "Keep the rats down around the Qeynos barracks.", KillMobId = "mob_qeynos_rat", KillCount = 5, XpReward = 280, CoinCopper = 45 });
-        b.AddGuildMaster("ENCHANTER", "Qeynos Enchanter Guild", "Qeynos Enchanter Guildmaster", "Human", "hum", 6.0f,
+        b.AddGuildMaster("ENCHANTER", "Qeynos Enchanter Guild", "Basten Ghunret", "Human", "hum", 6.0f,
             new ZoneBuilder.QuestSpec { Title = "Quiet Studies", Summary = "Clear rats from the enchanter hall.", KillMobId = "mob_qeynos_rat", KillCount = 5, XpReward = 280, CoinCopper = 45 });
-        b.AddGuildMaster("BARD", "League of Antonican Bards", "Qeynos Bard Guildmaster", "Human", "hum", 6.0f,
+        b.AddGuildMaster("BARD", "League of Antonican Bards", "Belious Naliedin", "Human", "hum", 6.0f,
             new ZoneBuilder.QuestSpec { Title = "A Song for Qeynos", Summary = "Deal with the rats spoiling the evening music.", KillMobId = "mob_qeynos_rat", KillCount = 5, XpReward = 280, CoinCopper = 45 });
-        b.AddGuildMaster("MAGICIAN", "Qeynos Magician Guild", "Qeynos Magician Guildmaster", "Human", "hum", 6.0f,
+        b.AddGuildMaster("MAGICIAN", "Qeynos Magician Guild", "Kinloc Flamepaw", "Human", "hum", 6.0f,
             new ZoneBuilder.QuestSpec { Title = "Reagent Hunt", Summary = "Clear rats from the summoners' hall.", KillMobId = "mob_qeynos_rat", KillCount = 5, XpReward = 280, CoinCopper = 45 });
 
         b.AddGuard("guard_beren", "Guard Beren", "hum", 6.0f, 32f, -20f,

@@ -659,13 +659,15 @@ public static class SelfTestRunner
 
                 // Spawn inside the class guild hall.
                 StartLocationDef start = game.StartLocation!;
-                SpawnedNpc? gm = gs.Content.FindNpc("npc_fallback_guildmaster");
+                // Guild masters keep their own spots, so walk to one of Kelethin's instead of expecting one here.
+                SpawnedNpc? gm = gs.Content.FindNpc("npc_gfaydark_ranger_gm");
                 PlayerController pc = game.Player!;
                 Vector3 pp = pc.GlobalPosition;
                 float spawnDx = pp.X - (meta.Focus.X + start.GuildHallOffsetX);
                 float spawnDz = pp.Z - (meta.Focus.Z + start.GuildHallOffsetZ);
-                Check(gm != null && MathF.Sqrt(spawnDx * spawnDx + spawnDz * spawnDz) < 1.0f && Horizontal(pp, gm) is > 2.5f and < 9.0f,
-                    $"new character spawns at the {start.GuildHallName} hall offset, {Horizontal(pp, gm):0.0} m from the guild master");
+                Check(MathF.Sqrt(spawnDx * spawnDx + spawnDz * spawnDz) < 1.0f, $"new character spawns at the {start.GuildHallName} hall offset");
+                Check(gm != null && gs.Content.Npcs.Where(n => n.Def.IsGuildMaster || n.Def.IsMerchant).All(n => n.Def.HasEqCoords),
+                    "every guild master and merchant stands on a known spot");
                 Check(game.StartZoneFallback && !string.IsNullOrEmpty(game.ZoneNotice), "unconverted start zone falls back with a HUD notice");
 
                 // Targeting + target ring.
@@ -674,31 +676,31 @@ public static class SelfTestRunner
                     $"Tab targeting picks an attackable mob ({gs.Target?.Name}) and shows the target ring");
 
                 // Dialog overlay + quest accept / kill progress / completion rewards + journal.
-                gs.SelectTargetForTest("npc_fallback_guildmaster");
+                if (gm != null) pc.TeleportTo(new Vector3(gm.WorldX + 2f, gm.WorldY + .1f, gm.WorldZ));
+                gs.SelectTargetForTest("npc_gfaydark_ranger_gm");
                 bool talked = gs.TryTalkForTest();
                 Check(talked && gs.Dialog.IsShowing && gs.Dialog.OptionCount >= 2 && gs.Dialog.OptionsAreLeftOfNpc,
                     $"H opens NPC dialog ({gs.Dialog.NpcName}) with {gs.Dialog.OptionCount} options left of the NPC text");
-                gs.Dialog.ChooseOption(0);
+                gs.Dialog.ChooseOption(1);
                 Check(gs.Content.Quests.ActiveCount == 1 && gs.Journal.ActiveCount == 1, "dialog option accepts a quest into the journal");
                 gs.Dialog.CloseDialog();
                 long xpBefore = gs.Character.Experience;
                 int coinsBefore = gs.Combat.CoinsCopper;
-                gs.Content.NotifyNpcKilled("mob_fallback_a", gs.Character.Name);
-                gs.Content.NotifyNpcKilled("mob_fallback_b", gs.Character.Name);
-                gs.SelectTargetForTest("npc_fallback_guildmaster");
+                gs.Content.Quests.NotifyKill("mob_gfay_orc_pawn", 5);
+                gs.SelectTargetForTest("npc_gfaydark_ranger_gm");
                 bool turnedInTalk = gs.TryTalkForTest();
                 int turnInIndex = -1;
                 if (turnedInTalk)
                 {
                     for (int oi = 0; oi < gs.Dialog.OptionTexts.Count; oi++)
-                        if (gs.Dialog.OptionTexts[oi].Contains("cleared", StringComparison.OrdinalIgnoreCase)) turnInIndex = oi;
+                        if (gs.Dialog.OptionTexts[oi].Contains("finished", StringComparison.OrdinalIgnoreCase)) turnInIndex = oi;
                     if (turnInIndex >= 0) gs.Dialog.ChooseOption(turnInIndex);
                     if (gs.Dialog.IsShowing) gs.Dialog.CloseDialog();
                 }
                 Check(turnInIndex >= 0 && gs.Content.Quests.ActiveCount == 0 && gs.Character.Experience >= xpBefore + 120 && gs.Combat.CoinsCopper >= coinsBefore + 25,
                     $"turning in the quest grants +{gs.Character.Experience - xpBefore} XP and +{gs.Combat.CoinsCopper - coinsBefore} copper");
                 gs.Journal.Open();
-                bool journalOk = gs.Journal.IsOpen && gs.Journal.GetJournalText().Contains("Clear the Camp");
+                bool journalOk = gs.Journal.IsOpen && gs.Journal.GetJournalText().Contains("Orc Pawn Patrol");
                 gs.Journal.Close();
                 Check(journalOk, "J quest journal opens and lists the quest");
 
@@ -739,17 +741,19 @@ public static class SelfTestRunner
                 gs.ActionBar.Refresh();
                 Check(gs.ActionBar.TotalKnownCount >= 6 && gs.ActionBar.SlotCount >= 1, $"action bar lists {gs.ActionBar.TotalKnownCount} known abilities across {gs.ActionBar.PageCount} page(s)");
                 gs.Combat.AddCoins(2_000_000);
-                SpawnedNpc? merchant = gs.Content.FindNpc("npc_fallback_merchant");
+                SpawnedNpc? merchant = gs.Content.FindNpc("npc_gfaydark_druid_scrolls");
                 bool vendorOpened = false, scrollBought = false;
                 if (merchant != null)
                 {
-                    pc.TeleportTo(new Vector3(merchant.WorldX + 2f, pc.GlobalPosition.Y, merchant.WorldZ));
-                    gs.SelectTargetForTest("npc_fallback_merchant");
+                    pc.TeleportTo(new Vector3(merchant.WorldX + 2f, merchant.WorldY + .1f, merchant.WorldZ));
+                    gs.SelectTargetForTest("npc_gfaydark_druid_scrolls");
                     gs.TryTalkForTest();
                     gs.Dialog.ChooseOption(0);
                     vendorOpened = gs.Vendor.IsOpen && gs.Vendor.Items.Count > 0;
                     if (vendorOpened)
                     {
+                        // Kelethin sells no cleric scrolls, so stock the window for the cleric who is buying.
+                        gs.Vendor.Open("CLERIC", merchant.Name);
                         int coinsNow = gs.Combat.CoinsCopper;
                         AbilityDef first = gs.Vendor.Items[0];
                         scrollBought = gs.Vendor.Buy(0);

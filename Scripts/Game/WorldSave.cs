@@ -153,6 +153,14 @@ public partial class GameplaySession
                 state.Y = npc.WorldY;
                 state.PathIndex = 0;
             }
+            if ((npc.Def.IsGuildMaster || npc.Def.IsMerchant) && npc.Route == null && state.Created == null)
+            {
+                // They never leave their spot, so a save from before that spot was known is wrong.
+                state.X = npc.OffsetX;
+                state.Z = npc.OffsetZ;
+                state.Y = npc.WorldY;
+                state.Yaw = npc.Yaw;
+            }
             Content.RestoreOccupant(npc, state.OccupantType);
             npc.OffsetX = state.X;
             npc.OffsetZ = state.Z;

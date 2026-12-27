@@ -63,6 +63,7 @@ public static partial class ClassicZoneContentDatabase
         BuildPaineel();
 
         AddRaceAliasGuildHalls();
+        PlaceGuildServices();
     }
 
     /// <summary>

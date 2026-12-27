@@ -167,7 +167,7 @@ public partial class ContentWorldRenderer : Node3D
 
     internal static int RegionalSkin(string zone, string code, string name)
     {
-        if (code=="orc" && zone is "gfaydark" or "crushbone") return 1;
+        if (code=="orc" && zone is "gfaydark" or "crushbone" or "butcher") return 1;
         return code=="spi" && zone=="gfaydark" && name.Contains("widow",StringComparison.OrdinalIgnoreCase) ? 1 : 0;
     }
 

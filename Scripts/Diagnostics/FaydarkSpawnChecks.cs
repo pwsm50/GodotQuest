@@ -21,6 +21,7 @@ internal static class FaydarkSpawnChecks
             if (d.ModelCode=="bat" && npc.Route==null) errors.Add("Stationary bat "+npc.Id);
         }
         if (ContentWorldRenderer.RegionalSkin("crushbone","orc","orc pawn")!=1 ||
+            ContentWorldRenderer.RegionalSkin("butcher","orc","orc pawn")!=1 ||
             ContentWorldRenderer.RegionalSkin("freporte","orc","orc pawn")!=0) errors.Add("Orc zone variant");
         foreach (string code in new[]{"orc","spi"})
         {

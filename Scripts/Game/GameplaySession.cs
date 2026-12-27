@@ -257,7 +257,11 @@ public partial class GameplaySession : Node
         float fallback = _world.Meta.Focus.Y;
         if (!_world.Map.Contains(x, z)) return fallback;
         if (!float.IsNaN(hintY))
-            return _world.SampleFloorNear(x, z, hintY, 10f, 8f, fallback);
+        {
+            // A building's own floor first. The wider search takes the highest surface, often the storey above.
+            float close = _world.ClosestFloor(x, z, hintY, 1.2f, float.NaN);
+            return float.IsNaN(close) ? _world.SampleFloorNear(x, z, hintY, 10f, 8f, fallback) : close;
+        }
         return _world.Map.SampleHeight(x, z, fallback);
     }
 
@@ -286,17 +290,8 @@ public partial class GameplaySession : Node
     private ZoneContentDef BuildFallbackZone()
     {
         string code = _world.ZoneCode;
-        string cls = _draft.Class.ToString();
-        string race = ClassicCharacterData.GetRace(_draft.Race).Name;
-        float gx = _start.GuildHallOffsetX;
-        float gz = _start.GuildHallOffsetZ;
-        const string gmId = "npc_fallback_guildmaster";
-        const string gmDialog = "dialog_fallback_gm";
-        const string merchantId = "npc_fallback_merchant";
-        const string merchantDialog = "dialog_fallback_merchant";
         const string mobA = "mob_fallback_a";
         const string mobB = "mob_fallback_b";
-        const string questId = "quest_fallback_camp";
         const string roamId = "roam_fallback_a";
 
         var def = new ZoneContentDef
@@ -304,7 +299,7 @@ public partial class GameplaySession : Node
             ZoneCode = code,
             ZoneName = _world.Meta.ZoneName,
             LevelRange = "1-5",
-            CoverageNote = "No researched classic population exists for this zone code yet; using a generic starter camp with a class guild master, scroll merchant, quest and roaming mobs.",
+            CoverageNote = "No researched classic population exists for this zone code yet; using two generic low level mobs.",
             RoamPaths =
             {
                 new RoamPathDef
@@ -325,19 +320,6 @@ public partial class GameplaySession : Node
             {
                 new NpcDef
                 {
-                    Id = gmId, Name = $"{ClassicCharacterData.GetClass(_draft.Class).Name} Guild Master", Kind = NpcKind.GuildMaster,
-                    Level = 10, MaxHp = 250, ModelCode = ClassicCharacterData.GetRace(_draft.Race).ModelCode(_draft.Gender), HeightFeet = ClassicCharacterData.GetRace(_draft.Race).HeightFeet,
-                    IsGuildMaster = true, GuildClass = cls, DialogId = gmDialog, IsAttackable = false,
-                    OffsetX = gx, OffsetZ = gz + 5.5f, QuestIds = { questId },
-                },
-                new NpcDef
-                {
-                    Id = merchantId, Name = "Guild Spell Merchant", Kind = NpcKind.Merchant, Level = 10, MaxHp = 150,
-                    ModelCode = "hum", HeightFeet = 6f, DialogId = merchantDialog, SellsSpells = cls, IsAttackable = false,
-                    OffsetX = gx + 5.5f, OffsetZ = gz + 1.5f,
-                },
-                new NpcDef
-                {
                     Id = mobA, Name = "a stray orc pawn", Kind = NpcKind.Mob, Level = 1, MaxHp = 18, DamageMin = 1, DamageMax = 3,
                     AttackDelaySeconds = 2.4f, ModelCode = "orc", HeightFeet = 4.5f, IsAttackable = true, AggroRangeMeters = 8f,
                     XpReward = 10, CoinRewardCopper = 2, RoamPathId = roamId, OffsetX = 26f, OffsetZ = 16f,
@@ -347,41 +329,6 @@ public partial class GameplaySession : Node
                     Id = mobB, Name = "a forest rat", Kind = NpcKind.Mob, Level = 1, MaxHp = 14, DamageMin = 1, DamageMax = 2,
                     AttackDelaySeconds = 2.6f, ModelCode = "rat", HeightFeet = 1.5f, IsAttackable = true, AggroRangeMeters = 6f,
                     XpReward = 8, CoinRewardCopper = 1, OffsetX = 22f, OffsetZ = 40f,
-                },
-            },
-            Dialogs =
-            {
-                new DialogNodeDef
-                {
-                    Id = gmDialog,
-                    NpcText = $"Welcome, young {ClassicCharacterData.GetClass(_draft.Class).Name}. I am the {race} guild master here. The roads are not safe; prove yourself against the creatures outside the hall.",
-                    Options =
-                    {
-                        new DialogOptionDef { Text = "I will clear the camp.", Action = DialogAction.AcceptQuest, QuestId = questId, NextNodeId = gmDialog },
-                        new DialogOptionDef { Text = "I have cleared the camp.", Action = DialogAction.CompleteQuest, QuestId = questId, NextNodeId = gmDialog },
-                        new DialogOptionDef { Text = "Farewell.", Action = DialogAction.End, NextNodeId = "" },
-                    },
-                },
-                new DialogNodeDef
-                {
-                    Id = merchantDialog,
-                    NpcText = "I keep the guild's spell and song scrolls. Show me your coin.",
-                    Options =
-                    {
-                        new DialogOptionDef { Text = "Show me your scrolls.", Action = DialogAction.OpenVendor, NextNodeId = "" },
-                        new DialogOptionDef { Text = "Maybe later.", Action = DialogAction.End, NextNodeId = "" },
-                    },
-                },
-            },
-            Quests =
-            {
-                new QuestDef
-                {
-                    Id = questId, Title = "Clear the Camp", GiverNpcId = gmId,
-                    Summary = "Slay two creatures near the guild hall and report back to your guild master.",
-                    Steps = { new QuestStepDef { Kind = QuestStepKind.KillMob, TargetId = mobA, Count = 1, Description = "Slay a stray orc pawn" },
-                              new QuestStepDef { Kind = QuestStepKind.KillMob, TargetId = mobB, Count = 1, Description = "Slay a forest rat" } },
-                    XpReward = 120, CoinRewardCopper = 25, MinLevel = 1,
                 },
             },
         };

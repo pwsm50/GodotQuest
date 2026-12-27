@@ -149,6 +149,24 @@ public abstract partial class CampCheckApp : Node3D
                     elevated == 104 && game.Content.Npcs.Count == 382 ? 0 : 1);
                 return;
             }
+            string services = OS.GetEnvironment("CAMP_CHECK_SERVICES");
+            if (services != "")
+            {
+                int wrong = 0;
+                foreach (string code in services.Split(','))
+                {
+                    await StartWorldAsync(opts,false,CreateDefaultDraft(ClassId.Bard),code,null,"Guild and merchant checks");
+                    if (_session?.Gameplay is not {} townGame || _session.ZoneCode != code) { GetTree().Quit(1); return; }
+                    wrong += ServiceSpotChecks.Run(townGame,_session);
+                    if (code=="butcher" && !DisplayServer.GetName().Equals("headless",StringComparison.OrdinalIgnoreCase))
+                        await CaptureOrcAsync(townGame);
+                    _session.DisposeWorld();
+                    _session = null;
+                    await ToSignal(GetTree(),SceneTree.SignalName.ProcessFrame);
+                }
+                GetTree().Quit(wrong == 0 ? 0 : 1);
+                return;
+            }
             string feel = OS.GetEnvironment("CAMP_CHECK_FEEL_ONLY");
             if (feel != "")
             {
@@ -712,6 +730,20 @@ public abstract partial class CampCheckApp : Node3D
         await Shot("shore",beach+out_*14+Vector3.Up*3.5f,beach);
         await Shot("beach",beach-out_*4+Vector3.Up*3,beach+out_*20);
         await Shot("wide",beach+Vector3.Up*22-out_*10,beach+out_*60);
+    }
+
+    /// <summary>The zone's own orc, up close, and the place where debug travel arrives.</summary>
+    private async Task CaptureOrcAsync(GameplaySession game)
+    {
+        await CaptureAsync("butcher-arrival");
+        var orc = game.Content.Npcs.First(n => n.Def.ModelCode == "orc");
+        var camera = new Camera3D { Fov = 45 };
+        AddChild(camera);
+        camera.MakeCurrent();
+        camera.GlobalPosition = new Vector3(orc.WorldX + 3, orc.WorldY + 2, orc.WorldZ + 3);
+        camera.LookAt(new Vector3(orc.WorldX, orc.WorldY + 1, orc.WorldZ));
+        await CaptureAsync("butcher-orc");
+        camera.QueueFree();
     }
 
     /// <summary>One picture for each differently divided particle sheet, to spot tiling or upside down art.</summary>
