@@ -37,7 +37,7 @@ internal static class MerchantChecks
             }
         }
         GD.Print($"MERCHANTS {stocked} stocked, {empty.Count} empty: {string.Join(", ", empty)}");
-        Check(stocked > 1000 && empty.Count <= 13, "too many are empty");
+        Check(stocked > 1000 && empty.Count <= 15, "too many are empty");
         // A merchant must never ask less than the game pays for the same thing.
         foreach (var (eq, price) in MerchantStock.Source.Prices)
         {

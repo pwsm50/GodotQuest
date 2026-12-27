@@ -5,7 +5,8 @@ const CONVENTIONS = [ // scene (sx, sz) from server (x, y), before dividing by 1
   ['-x','y',(x,y)=>[-x,y]], ['x','y',(x,y)=>[x,y]], ['-x','-y',(x,y)=>[-x,-y]], ['x','-y',(x,y)=>[x,-y]],
   ['-y','x',(x,y)=>[-y,x]], ['y','x',(x,y)=>[y,x]], ['-y','-x',(x,y)=>[-y,-x]], ['y','-x',(x,y)=>[y,-x]]];
 function load(assets, zone) {
-  const dir = path.join(assets, 'world', zone, 'Zone'), file = path.join(dir, zone + '_collision.obj');
+  // quarm holds the zones that only the client of December 2002 has.
+  const dir = ['world', 'quarm'].map(from => path.join(assets, from, zone, 'Zone')).find(d => fs.existsSync(d)) ?? '', file = path.join(dir, zone + '_collision.obj');
   if (!fs.existsSync(file)) return null;
   const V = [], T = [];
   for (const line of fs.readFileSync(file, 'latin1').split('\n')) {

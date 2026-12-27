@@ -762,6 +762,11 @@ public sealed partial class WorldSession
         return SampleTriangles(_collisionFaces, candidates, x, z, hint, tolerance, tolerance, missing ?? hint, true);
     }
 
+    /// <summary>The highest floor from "below" meters under a point to "above" meters over it.</summary>
+    internal float HighestFloor(float x, float z, float y, float below, float above)
+        => _collisionFaces != null && _floorGrid.TryGetValue((Cell(x), Cell(z)), out var candidates)
+            ? SampleTriangles(_collisionFaces, candidates, x, z, y + above, below + above, 0f, float.NaN, true) : float.NaN;
+
     private float SampleTriangles(Vector3[] faces, List<int> candidates, float x, float z,
         float hintY, float below, float above, float fallback, bool nearest = false)
     {
