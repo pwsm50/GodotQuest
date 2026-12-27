@@ -99,6 +99,7 @@ internal static class SkyChecks
         world.Hud.Hide();
         var mood = world.Sky.Mood;
         GD.Print($"SKY {zone}: {mood}");
+        bool timing = OS.GetEnvironment("CAMP_CHECK_SKY_TIMING") == "1";
         string wanted = OS.GetEnvironment("CAMP_CHECK_SKY_HOURS");
         double[] hours = wanted != "" ? wanted.Split(',').Select(h => double.Parse(h, System.Globalization.CultureInfo.InvariantCulture)).ToArray() : mood.Indoors || mood.Hour != null ? [13] : [13, 19.6, 0];
         var camera = new Camera3D { Fov = 68, Far = 1800 };
@@ -108,9 +109,28 @@ internal static class SkyChecks
         // Rain first, because it needs the map of roofs that the places are chosen by.
         var falls = mood.Snow.Length > 0 ? Falling.Snow : Falling.Rain;
         GameClock.SkipTo(12.5);
+        await Wait(1);
+        // The first rain makes the map of roofs, the drops and the skin of the ground. None of it may hold the game up.
+        async Task<double> Longest(double seconds, Func<bool> done)
+        {
+            var (watch, last, worst) = (System.Diagnostics.Stopwatch.StartNew(), 0.0, 0.0);
+            while (watch.Elapsed.TotalSeconds < seconds && !done())
+            {
+                await game.ToSignal(game.GetTree(), SceneTree.SignalName.ProcessFrame);
+                double now = watch.Elapsed.TotalMilliseconds;
+                (worst, last) = (Math.Max(worst, now - last), now);
+            }
+            return worst;
+        }
+        double calm = await Longest(2, () => false);
         Weather.Force(zone, mood.Indoors ? Falling.Dry : falls, 3);
         GameClock.SkipTo(13);
-        for (int i = 0; i < 40 && !mood.Indoors && world.Sky.Cover == null; i++) await Wait(.25);
+        var skin = world.Sky.GetNodeOrNull<WetGround>("WetGround");
+        if (!mood.Indoors)
+        {
+            double busy = await Longest(12, () => world.Sky.Cover != null && (falls == Falling.Snow || skin is not { Built: false }));
+            GD.Print($"SKY {zone}: longest frame {calm:F0} ms while dry, {Math.Max(busy, await Longest(1, () => false)):F0} ms as the first rain falls");
+        }
         var cover = world.Sky.Cover;
         Check(mood.Indoors || cover != null, $"{zone}: the roofs are known");
         float Over(Vector3 at) => cover?.At(at.X, at.Z) ?? 1e6f;
@@ -133,7 +153,7 @@ internal static class SkyChecks
             }
         }
         // In turns within one run, so that other programs weigh on all of them equally.
-        async Task Time()
+        async Task Time(string way)
         {
             var rid = game.GetViewport().GetViewportRid();
             RenderingServer.ViewportSetMeasureRenderTime(rid, true);
@@ -157,7 +177,7 @@ internal static class SkyChecks
             var turns = new List<(double None, double Clouds, double Rain, double Wet)>();
             for (int turn = 0; turn < 15; turn++) turns.Add((await Gpu(false, false, false), await Gpu(true, false, false), await Gpu(true, true, false), await Gpu(true, true, true)));
             double Middle(Func<(double None, double Clouds, double Rain, double Wet), double> f) => turns.Select(f).Order().ElementAt(turns.Count / 2);
-            GD.Print($"SKY gpu {zone} at {DisplayServer.WindowGetSize()}: whole picture {Middle(t => t.None):F2} ms, clouds {(clouds == null ? "none here" : $"add {Middle(t => t.Clouds - t.None):F2}")}, {(drops == null ? "no rain" : $"heavy rain adds {Middle(t => t.Rain - t.Clouds):F2}")}, wet ground adds {Middle(t => t.Wet - t.Rain):F2}");
+            GD.Print($"SKY gpu {zone}, looking {way}, at {DisplayServer.WindowGetSize()}: whole picture {Middle(t => t.None):F2} ms, clouds {(clouds == null ? "none here" : $"add {Middle(t => t.Clouds - t.None):F2}")}, {(drops == null ? "no rain" : $"heavy rain adds {Middle(t => t.Rain - t.Clouds):F2}")}, wet ground adds {Middle(t => t.Wet - t.Rain):F2}");
         }
         // Where most creatures are near, so that something can be seen at all.
         Vector3? Busy(IEnumerable<Vector3> places) => places.Take(120).Select(p => (Vector3?)p).MaxBy(p => stands.Count(o => o.DistanceTo(p!.Value) is > 4 and < 45));
@@ -173,30 +193,62 @@ internal static class SkyChecks
             float Lean(Vector3 p) => new Vector2(Over(p + Vector3.Right * 2) - Over(p - Vector3.Right * 2), Over(p + Vector3.Back * 2) - Over(p - Vector3.Back * 2)).Length() / 4f;
             var dice2 = new Random(9);
             var around = Enumerable.Range(0, 6000).Select(_ => field + new Vector3(dice2.NextSingle() - .5f, 0, dice2.NextSingle() - .5f) * 260f).Select(p => p with { Y = Over(p) }).Where(p => p.Y > -1e5f && world.Water?.Contains(p + Vector3.Up * .3f) != true).OrderBy(p => p.DistanceTo(field)).ToArray();
-            async Task Look(string name, Func<float, bool> lean)
+            var places = new List<(string Name, Vector3 At, Vector3 Way)>();
+            void Find(string name, Func<Vector3, Vector3?> way)
             {
-                if (around.Where(p => new[] { Vector3.Zero, Vector3.Right * 3, Vector3.Left * 3, Vector3.Back * 3, Vector3.Forward * 3 }.All(o => lean(Lean(p + o)))).Take(1).ToArray() is not [var at]) { GD.Print($"SKY {zone}: no {name} here"); return; }
-                // From below a slope, looking up it.
-                var fall = new Vector3(Over(at - Vector3.Right * 2) - Over(at + Vector3.Right * 2), 0, Over(at - Vector3.Back * 2) - Over(at + Vector3.Back * 2));
-                fall = fall.Length() > .1f ? fall.Normalized() : Vector3.Right;
-                foreach (var (way, back, high) in new[] { ("", 7f, 2.6f), ("-near", 2.5f, 1.8f) })
-                {
-                    var eye = at + fall * back;
-                    camera.GlobalPosition = eye with { Y = Mathf.Max(Over(eye), at.Y) + high };
-                    camera.LookAt(at, Vector3.Up);
-                    await Wait(.35);
-                    await capture($"sky-{zone}-wet-{name}{way}");
-                }
+                foreach (var at in around)
+                    if (way(at) is { } found) { places.Add((name, at, found)); return; }
+                GD.Print($"SKY {zone}: no {name} here");
             }
-            if (falls == Falling.Rain)
+            // From below a slope, looking up it.
+            Vector3 Fall(Vector3 at)
             {
-                await Look("flat", l => l < .03f);
-                await Look("slope", l => l is > .25f and < .7f);
-                await Look("steep", l => l is > .8f and < 1.6f);
+                var fall = new Vector3(Over(at - Vector3.Right * 2) - Over(at + Vector3.Right * 2), 0, Over(at - Vector3.Back * 2) - Over(at + Vector3.Back * 2));
+                return fall.Length() > .1f ? fall.Normalized() : Vector3.Right;
+            }
+            Func<Vector3, Vector3?> Leaning(float from, float to) => at =>
+                new[] { Vector3.Zero, Vector3.Right * 3, Vector3.Left * 3, Vector3.Back * 3, Vector3.Forward * 3 }.All(o => Lean(at + o) is var l && l >= from && l < to) ? Fall(at) : null;
+            var sides = Enumerable.Range(0, 8).Select(i => Vector3.Forward.Rotated(Vector3.Up, i * Mathf.Pi / 4)).ToArray();
+            var solid = game.GetViewport().World3D.DirectSpaceState;
+            bool Sheltered(Vector3 at, float floor)
+                => Over(at) is var top && top > floor + 2.5f && top < floor + 25f
+                && solid.IntersectRay(PhysicsRayQueryParameters3D.Create(at with { Y = floor + 2f }, at with { Y = floor - 1f }, 1)) is { Count: > 0 } hit && Mathf.Abs(((Vector3)hit["position"]).Y - floor) < .5f;
+            if (falls == Falling.Rain && !timing)
+            {
+                Find("flat", Leaning(0, .03f));
+                Find("slope", Leaning(.25f, .7f));
+                Find("steep", Leaning(.8f, 1.6f));
+                Find("shore", at => sides.Where(w => world.Water?.Contains(at + w * 4 + Vector3.Down * .5f) == true).Select(w => (Vector3?)-w).FirstOrDefault());
+                Find("eaves", at => sides.Where(w => Sheltered(at + w * 1.5f, at.Y) && Sheltered(at + w * 4f, at.Y)).Select(w => (Vector3?)-w).FirstOrDefault());
+            }
+            foreach (string hour in new[] { "", "-night" })
+            {
+                if (hour != "") { if (mood.Hour != null || places.Count == 0) break; GameClock.SkipTo(22.5); await Wait(1); }
+                foreach (var (name, at, way) in places)
+                    foreach (var (view, back, high) in new[] { ("", 7f, 2.6f), ("-near", 2.5f, 1.8f), ("-high", 26f, 16f) })
+                    {
+                        if (view == "-high" && (name != "flat" || hour != "")) continue;
+                        var eye = at + way * back;
+                        camera.GlobalPosition = eye with { Y = Mathf.Max(view == "-high" ? at.Y : Over(eye), at.Y) + high };
+                        camera.LookAt(at, Vector3.Up);
+                        await Wait(.35);
+                        await capture($"sky-{zone}-wet-{name}{view}{hour}");
+                        // Water has to move downhill between the two.
+                        if (name == "slope" && view == "-near" && hour == "") { await Wait(.2); await capture($"sky-{zone}-wet-{name}{view}-later"); }
+                    }
             }
             if (Busy(stands.Where(p => Over(p) > p.Y + 2.5f && Over(p) < p.Y + 60f)) is { } house) await Shots(falls.ToString().ToLowerInvariant(), house, ("-inside", 0));
         }
-        if (OS.GetEnvironment("CAMP_CHECK_SKY_TIMING") == "1" && !mood.Indoors) { await Time(); Weather.Release(zone); camera.QueueFree(); return _ok; }
+        if (timing && !mood.Indoors)
+        {
+            await Shots("timing", field, ("", 0));
+            await Time("ahead");
+            await Shots("timing", field, ("-down", -30));
+            await Time("down");
+            Weather.Release(zone);
+            camera.QueueFree();
+            return _ok;
+        }
         if (ClassicSounds.Shared is { } sounds)
             foreach (string name in new[] { "rainloop", "thunder1", "thunder2" })
                 Check(!sounds.Has(name) || sounds.Get(name) is { } sound && sound.GetLength() > .5, $"{name}: {(sounds.Has(name) ? $"{sounds.Get(name)?.GetLength():F1} s" : "not in this installation")}");
@@ -240,7 +292,6 @@ internal static class SkyChecks
         Check(world.Sky.Relit - relit <= 1, $"{zone}: relit {world.Sky.Relit - relit} times in 1.5 s of standing still");
         camera.QueueFree();
         Weather.Release(zone);
-       
         return _ok;
     }
 }

@@ -3,7 +3,8 @@
 ## Unreleased — Puddles and red rain
 
 - Rain leaves puddles on flat ground, with rings where drops hit. On slopes the water runs downhill, faster where it is steep. It all dries within some 8 minutes after the rain. Ground under a roof stays dry.
-- It rains red in the Plane of Fear, and more often than before.
+- It rains red in the Plane of Fear, and more often than before. Puddles and streams are red there too.
+- The first rain no longer stops the game for a moment, and wet ground costs little on the graphics card.
 
 ## Unreleased — A bigger moon
 
