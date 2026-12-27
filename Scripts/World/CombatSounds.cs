@@ -26,7 +26,11 @@ internal sealed partial class CombatSounds : Node3D
         ClassicSounds.Open(world.AssetsRoot);
         AddChild(_underwater);
         AddChild(new ZoneMusic(world.AssetsRoot, world.ZoneCode));
-        if (world.Water is { } wet) AddChild(Splashes = new WaterSplashes(world, game, wet, (name, at, volume, vary) => Play(name, at, volume, GameSettings.EnvironmentBus, vary, Thickness(wet, at + Vector3.Down * .1f))));
+        if (world.Water is { } wet)
+        {
+            AddChild(Splashes = new WaterSplashes(world, game, wet, (name, at, volume, vary) => Play(name, at, volume, GameSettings.EnvironmentBus, vary, Thickness(wet, at + Vector3.Down * .1f))));
+            if (wet.HasSludge) AddChild(new SludgeLife(world, wet, Splashes));
+        }
         CombatEngine combat = game.Combat;
         combat.PlayerSwung += _ => AtPlayer("swing", -4f);
         combat.PlayerStruck += (mob, skill, hit) => { if (hit) AtMob(mob, WeaponSound(skill)); };
@@ -97,8 +101,8 @@ internal sealed partial class CombatSounds : Node3D
         player.Finished += () => { if (IsInsideTree() && door.IsMoving) AtDoor(name, door, true); };
     }
 
-    /// <summary>EverQuest has no sounds for lava, so it borrows those of water, deeper and slower.</summary>
-    private static float Thickness(ZoneRegions liquid, Vector3 at) => liquid.IsLava(at) ? .62f : 1f;
+    /// <summary>EverQuest has no sounds for lava or sludge, so they borrow those of water, deeper and slower.</summary>
+    private static float Thickness(ZoneRegions liquid, Vector3 at) => liquid.IsSludge(at) ? .7f : liquid.IsLava(at) ? .62f : 1f;
 
     private AudioStreamPlayer3D? Play(string name, Vector3 at, float volume, string bus = "Master", float vary = .04f, float pitch = 1f)
     {

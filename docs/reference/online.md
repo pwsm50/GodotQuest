@@ -1,12 +1,12 @@
 # Online play
 
-What works now are steps 1 and 2 of [the plan](../online-play.md): players on one server see each other move, change zones and talk, and they see and fight the same creatures. That needs the [zone files](#give-the-server-the-zones) on the server. In a zone the server has no files for, each player fights their own copy.
+What works now are steps 1 to 4 of [the plan](../online-play.md): players on one server see each other move, change zones and talk, and they see and fight the same creatures. That needs the [zone files](../hosting.md#give-the-server-its-zones) on the server. In a zone the server has no files for, each player fights their own copy.
 
 Doors, levers and lifts, the time of day and the weather are the same for everyone too.
 
-Everyone sees corpses with something on them, and the corpses of players. A corpse whose loot is not free disappears for the others when its owner leaves the zone, and comes back with them.
+Everyone sees corpses with something on them, and the corpses of players. A creature's corpse whose loot is not free disappears for the others when its owner leaves the zone, and comes back with them. A player's corpse stays until the server stops, and comes back when its owner is online again.
 
-**Not shared yet:** resurrecting each other, and pets, which only their owner sees fight.
+**Not shared yet:** pets, which only their owner sees fight.
 
 ## Fighting together
 
@@ -34,6 +34,12 @@ Everyone sees corpses with something on them, and the corpses of players. A corp
 - It is done when both have accepted what lies there. Any change means that both have to accept again.
 - Closing the window, walking away, logging out or dying ends the trade, and everybody keeps what they had.
 
+## Corpses of players
+
+- A resurrection cast near another player's corpse asks its owner, in whatever zone they are. **Return** brings them back to the corpse. They have a minute to answer, and somebody who has just died waits at the corpse while the question is open.
+- `/corpse` near another player's corpse drags it to your feet. That works in the same group or raid, or after its owner typed `/consent` and your name. The leave lasts until the owner logs out.
+- The owner has to be online for both. Only the owner can take what is on a corpse.
+
 ## Every server is its own world
 
 A server makes the characters that play on it, and they never leave it. It has an id of its own (`World` in `server.json`), and each of its characters carries it (`CharacterSave.World`).
@@ -43,47 +49,11 @@ A server makes the characters that play on it, and they never leave it. It has a
 - **This computer** in the server list is the private world of that computer. Characters without an id belong to it, which is every character made before online play.
 - Servers know nothing about each other. Accounts, names and zones are separate.
 
-## Set up the server
+## Set up, join and look after a server
 
-The server computer needs Windows, but no graphics card and no EverQuest installation.
+See [host a server and play together](../hosting.md): the server computer, a player's computer, joining at home and through Tailscale, updates, backups, and what to do when somebody cannot connect.
 
-1. Install [Git for Windows](https://git-scm.com/download/win), the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0) and [Godot 4.8 .NET](https://godotengine.org/download/archive/4.8-stable/). Unzip Godot in `C:\Tools` or Downloads.
-2. Get the project with `git clone https://github.com/pwsm50/GodotQuest.git`. Git asks for a GitHub login if the repository is private.
-3. Start `server.cmd`. It gets the latest version from GitHub, builds it and opens the server.
-4. If Windows asks about the firewall, allow Godot on private networks.
-5. Note the **server code** in the window. Each new player needs it once.
-
-Type `stop` to end the server, and `help` for the other commands: `who`, `zones`, `code`, `newcode`, `accounts`, `password`, `kick` and `say`. Closing the window loses nothing that the server has received, but players then get no last save. Games save every 15 seconds.
-
-Set Windows to stay awake with the lid closed: Settings → System → Power.
-
-## Give the server the zones
-
-The server needs each zone's ground, walls and water, about 10 MB a zone. They come from the converted zones on a computer that plays the game. They must never go to GitHub.
-
-1. On that computer, start `server-files.cmd`. It prepares every zone that the EverQuest extraction holds, through Planes of Power, also those you have never visited. That takes some minutes the first time. Then it opens a folder that contains the folder `world`.
-2. Copy `world` to the server, over the home network or with a USB stick, into `%APPDATA%\Godot\app_userdata\Camp Check\server`.
-3. Restart the server. It says how many zones have shared creatures.
-
-Do it again when zones were added to the extraction, or when the changelog says that zones are read again. New creatures, spawns, loot and quests need no new files: the server gets them with its update from GitHub. If a zone has no files, players in it are told that its creatures are theirs alone, and the server's window names the zone. If the game also runs on the server computer, nothing needs copying: without a `world` folder the server uses the zones of that game.
-
-A zone wakes when a player enters it and sleeps 5 minutes after the last one has left. Dead creatures come back on time while it sleeps. `zones` lists those awake.
-
-## Play from outside with Tailscale
-
-[Tailscale](https://tailscale.com/download) puts chosen computers in a private network. Nothing is opened on the router.
-
-1. Install it on the server and sign in. Do the same on each player's computer.
-2. Every person can have their own login. The host invites them on the Tailscale website, or shares only the server computer with them. The free plan covered 6 users when this was written.
-3. On the server, right-click the Tailscale icon near the clock for its address. It begins with `100.`. Players enter that as the server address, at home as well.
-
-If players at home cannot connect, use the address that `ipconfig` shows on the server, such as `192.168.1.20`.
-
-## Join
-
-A player's computer needs the game as usual, with its own EverQuest files. Start `play.cmd`, choose **Change Server** at character select, enter address, account name, password and server code, and press **Create Account**. After that, **Log In** needs only the password. **This computer** in the same list leads back to the private world.
-
-Game and server must be the same online version. If they are not, the game says which one to restart.
+Games save every 15 seconds. A zone wakes when a player enters it and sleeps 5 minutes after the last one has left. Dead creatures come back on time while it sleeps. If the game also runs on the server computer, nothing needs copying: without a `world` folder the server uses the zones of that game. New creatures, spawns, loot and quests need no new zone files.
 
 ## Files of the server
 
@@ -114,6 +84,7 @@ A player's computer keeps `online.json` (addresses, account names and certificat
 - `GameServer.Parties.cs` keeps groups, the raid and invitations with the same `PartyRoster` the game uses for test players. `GameplaySession.FarParties.cs` shows them in a game: `PartyRoster.Far` sends every change to the server, and `Mirror` takes over the answer.
 - A spell on another player goes to their game (`IFarAid`), which works out what it does with its own `LandOnPlayer`.
 - An offered item lies in `Inventory.Offer`, which is saved with the character and given back when it loads. `GameServer.Trades.cs` only passes offers on. It counts their changes, so that nobody accepts an offer they have not seen.
+- `GameServer.Graves.cs` knows where every player's corpses lie, from what their games tell it. What is on them never leaves the owner's game. A corpse that its owner is called to keeps the spell (`PlayerCorpse.CalledWith`) until they arrive in its zone.
 - `DoorBook.cs` knows which doors are open. The private world and the server use the same class. Online, a game asks the server to move a door and shows what it answers.
 - `ServerFiles.cs` gathers the zone files (`--server-files <folder>`).
 - The time of day follows the server's clock.

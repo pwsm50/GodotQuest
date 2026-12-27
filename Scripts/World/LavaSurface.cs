@@ -16,6 +16,14 @@ internal static partial class LavaSurface
     private static Texture2D? _plates, _clouds;
     private static Shader? _solid, _thin;
 
+    /// <summary>Cells, dark along the seams between them.</summary>
+    internal static Texture2D Plates => _plates ??= Noise(new FastNoiseLite
+    {
+        Seed = 5, Frequency = .014f, NoiseType = FastNoiseLite.NoiseTypeEnum.Cellular, FractalType = FastNoiseLite.FractalTypeEnum.None,
+        CellularReturnType = FastNoiseLite.CellularReturnTypeEnum.Distance2Sub, CellularJitter = .9f,
+    });
+    internal static Texture2D Clouds => _clouds ??= Noise(new FastNoiseLite { Seed = 71, Frequency = .009f, NoiseType = FastNoiseLite.NoiseTypeEnum.SimplexSmooth, FractalOctaves = 4 });
+
     internal static Kind Classify(string material)
     {
         var name = Names().Match(material.Trim().ToLowerInvariant());
@@ -26,15 +34,9 @@ internal static partial class LavaSurface
     {
         Kind kind = Classify(meta.Name);
         if (kind == Kind.None) return null;
-        _plates ??= Noise(new FastNoiseLite
-        {
-            Seed = 5, Frequency = .014f, NoiseType = FastNoiseLite.NoiseTypeEnum.Cellular, FractalType = FastNoiseLite.FractalTypeEnum.None,
-            CellularReturnType = FastNoiseLite.CellularReturnTypeEnum.Distance2Sub, CellularJitter = .9f,
-        });
-        _clouds ??= Noise(new FastNoiseLite { Seed = 71, Frequency = .009f, NoiseType = FastNoiseLite.NoiseTypeEnum.SimplexSmooth, FractalOctaves = 4 });
         var material = new ShaderMaterial { ResourceName = meta.Name, Shader = _solid ??= GD.Load<Shader>("res://Shaders/molten.gdshader") };
-        material.SetShaderParameter("plates", _plates);
-        material.SetShaderParameter("clouds", _clouds);
+        material.SetShaderParameter("plates", Plates);
+        material.SetShaderParameter("clouds", Clouds);
         if (kind == Kind.Fall) material.SetShaderParameter("fall_speed", 1.1f);
         if (kind == Kind.Bed) material.SetShaderParameter("heat", .7f);
         return material;

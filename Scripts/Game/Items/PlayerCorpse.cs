@@ -19,6 +19,9 @@ public sealed class PlayerCorpse
     /// <summary>What this death added to the owner's debt, less what a resurrection gave back.</summary>
     public long Debt {get;set;}
     public bool Raised {get;set;}
+    /// <summary>Another player's resurrection that the owner has accepted, and is on the way to.</summary>
+    public string? CalledBy {get;set;}
+    public string? CalledWith {get;set;}
     public int Copper {get;set;}
     public Dictionary<EquipSlot,InventoryItem> Gear {get;set;}=[];
     public Inventory Pack {get;set;}=new();

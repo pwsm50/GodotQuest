@@ -54,6 +54,7 @@ public partial class GameplaySession
         Combat.Far = this;
         ShareParties(net);
         ShareTrades(net);
+        ShareGraves(net);
         if (_world.Player != null) _world.Player.Gestured += SendGesture;
         TreeExiting += GoOffline;
     }
@@ -100,6 +101,7 @@ public partial class GameplaySession
         }
         TickFarParties(dt);
         TickTrade();
+        TickGraves();
         _sendIn -= dt;
         _sinceMove += dt;
         if (_sendIn > 0) return;
