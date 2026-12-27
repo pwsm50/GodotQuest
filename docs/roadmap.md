@@ -1,8 +1,8 @@
 # Roadmap: EverQuest compared with this game
 
-What EverQuest had, what this game has, and what is left to build. Written 2026-12-27 for Paul and for any assistant picking up work. The order of work and the sizes are Claude's proposals. Paul has not approved them.
+What EverQuest had, what this game has, and what is left to build. Written 2026-12-27 for Paul and for any assistant picking up work. [Paul's decisions](#pauls-decisions) are recorded below. The sizes and the detailed order of work are Claude's proposals.
 
-**How it was judged.** By reading the code and data on `main` at `1fea62f`, not only the docs. The game was not played for it. What EverQuest did comes from the pages under [Sources](#sources) where a link is given, and otherwise from general knowledge of the game, so check a number before you build on it. Project 1999 is itself a recreation of the 1999 to 2001 game.
+**How it was judged.** By reading the code and data on `main` at `1fea62f`, not only the docs. The lava and slime work that followed is taken into account. The game was not played for it. What EverQuest did comes from the pages under [Sources](#sources) where a link is given, and otherwise from general knowledge of the game, so check a number before you build on it. Project 1999 is itself a recreation of the 1999 to 2001 game.
 
 **How this fits with the other lists.** [TODO.md](../TODO.md) holds the working rules and the small leftovers of finished work. The [reference docs](reference/) hold the details of each system. This page is the wide view and links to both.
 
@@ -10,7 +10,7 @@ What EverQuest had, what this game has, and what is left to build. Written 2026-
 
 - **State:** *missing* (nothing there), *partial* (some of it works), *stand-in* (something simpler or invented takes its place). *In progress* means another thread has it now.
 - **Size:** *S* is one focused change, *M* is one system, *L* is several systems or a lot of data, *XL* is a project of its own.
-- **Era:** *Now* belongs to March 2000. *Later* came with or after Kunark. *Online* only matters once other people can play.
+- **Era:** *Now* belongs to March 2000. *Later* came with or after Kunark. Section 8 is about playing with other people.
 
 ## Where the game stands
 
@@ -20,11 +20,11 @@ What EverQuest had, what this game has, and what is left to build. Written 2026-
 | Mob combat | Classes, spells, fleeing, calling friends, 22 raid bosses | Bards have no songs, nobody gates away |
 | Player combat | Melee, spells, stacking, resists, fizzles, resting | No defensive skills, melee abilities do not grow, no ranged attacks |
 | Classes | 14 classes, 962 class spells to level 50 | Pets have no body or orders; several class skills do nothing |
-| Death | You revive | No corpse, no experience loss, no resurrection, no bind point |
+| Death | You revive | No corpse, no experience debt, no resurrection, no bind point |
 | Items | About 26,900 items, loot, merchants, effects, bags | No bank, no weight, few item rules enforced |
 | Quests and factions | 5,548 quest scripts and 508 factions through Planes of Power | Quests that need tradeskills cannot be finished |
 | Tradeskills | Recipe data is in the repo | No way to craft, forage or fish |
-| World feel | Water, fire, smoke, doors, lifts | No music, ambience, night, weather or dark dungeons |
+| World feel | Water, lava, slime, fire, smoke, doors, lifts | No music, ambience, night, weather, zone moods or dark dungeons |
 | Other people | Test players fill groups and raids | Everything online, including server selection |
 
 ## Not gaps: Paul's choices
@@ -37,14 +37,16 @@ Do not "fix" these.
 - Auto-sell pays half.
 - Hills and stairs do not slow you.
 - Guard kills give no experience or loot.
+- Any learned spell can go on a hotbar. There are no spell gems and no limit on memorized spells.
+- Death costs experience debt instead of experience, so nobody loses a level.
 - Items, quests, factions, doors and zone lines go up to Planes of Power. Creatures, loot, classes and raids stay at March 2000.
 
 ## 1. Combat and leveling
 
 | Gap | State | Size | Era | Depends on |
 | --- | --- | --- | --- | --- |
-| **Experience per kill.** `CombatEngine.DefaultXpReward` gives 5 x level² + 10 x level. The Project 1999 formula is level² x a zone modifier of about 75 to 100. See [the table below](#experience-speed). | stand-in | S | Now | Paul's decision |
-| **Zone experience modifiers, less for easy kills, group bonus.** All zones pay alike, light blue and green kills pay by the full formula, and a group only divides the total. | missing | S | Now | Experience decision |
+| **Experience per kill.** `CombatEngine.DefaultXpReward` gives 5 x level² + 10 x level. The Project 1999 formula is level² x a zone modifier of about 75 to 100. Paul wants it to match Project 1999. See [the table below](#experience-speed). | in progress | S | Now | None |
+| **Zone experience modifiers, less for easy kills, group bonus.** All zones pay alike, light blue and green kills pay by the full formula, and a group only divides the total. | in progress | S | Now | Experience per kill |
 | **Dodge, parry, block and riposte for the player.** The skills are defined, but `MobAttacksPlayer` only rolls to hit. Mobs do avoid the player's attacks. | missing | M | Now | None |
 | **Melee abilities that grow.** Kick, Bash, Backstab and the monk strikes do the same flat damage at level 1 and 50. Backstab ignores weapon and position. | stand-in | M | Now | None |
 | **Harm Touch, Lay on Hands and Mend.** Flat 30 damage, 50 healing (self only) and 25 healing. Project 1999 lists Harm Touch at 701 damage at level 50 with a 72 minute wait; here it is 5 minutes. | stand-in | S | Now | None |
@@ -72,7 +74,7 @@ Kills of your own level needed per level, Human Cleric, alone, with an outdoor m
 | 40 | 1,431 | 100 |
 | 49 | 791 | 55 |
 
-Leveling here is roughly 5 to 15 times slower. Nothing in the docs says that this is intended.
+Leveling at that commit was roughly 5 to 15 times slower.
 
 ## 2. Classes, spells and pets
 
@@ -82,11 +84,10 @@ Leveling here is roughly 5 to 15 times slower. Nothing in the docs says that thi
 | **Pet orders.** Attack, back off, follow, guard, sit, get lost, report health, and handing pets weapons. The engine has attack and follow, but nothing in the interface calls them. | missing | M | Now | Pet body |
 | **Charm.** A charmed creature stands still instead of fighting for you. | stand-in | M | Now | Pet body and orders |
 | **Sneak and Hide.** They give a buff with no effect on creatures. | stand-in | M | Now | None |
-| **Track, Pick Pocket, Disarm, Evade.** The buttons exist and do nothing. Druids and bards have no Track. | missing | M | Now | A tracking window |
+| **Track, Pick Pocket, Disarm, Evade.** The buttons exist and do nothing. Druids and bards have no Track. A thread is building tracking now. | missing | M | Now | A tracking window |
 | **Feign Death.** It never fails and ends by itself after 12 seconds. | stand-in | S | Now | None |
 | **Bind Wound, Sense Heading, Safe Fall, Begging, Sense and Disarm Traps, Make Poison, Alcohol Tolerance, Swimming.** Named as skills only. | missing | M | Now | Falling, traps, tradeskills, air |
-| **Spell gems and memorizing.** Any learned spell can be cast from a hotbar. EverQuest allowed eight memorized spells. | stand-in | M | Now | Paul's decision |
-| **Learning spells from scrolls.** Levels 1 to 20 are learned for free, and scrolls cannot be scribed. | stand-in | M | Now | Spell gem decision |
+| **Learning spells from scrolls.** Levels 1 to 20 are learned for free, and scrolls cannot be scribed. | stand-in | M | Now | None |
 | **Reagents.** Spells do not use up their components. | missing | S | Now | Reagents on merchants |
 | **Spell ranges.** Every spell reaches 40 m. | stand-in | S | Now | None |
 | **Early spells.** Hand-written spells up to level 20 do not have EverQuest's numbers. See [class spells](reference/class-spells.md). | stand-in | M | Now | None |
@@ -100,13 +101,12 @@ Leveling here is roughly 5 to 15 times slower. Nothing in the docs says that thi
 
 | Gap | State | Size | Era | Depends on |
 | --- | --- | --- | --- | --- |
-| **Corpses.** Nothing stays behind when you die. In classic your items stayed on the corpse. | missing | L | Now | Paul's decision |
-| **Experience loss and losing a level.** | missing | S | Now | Corpses, experience speed |
-| **Bind point on death.** You revive at the start point of the zone you are in, although the message says guild hall. Only quest scripts can change where Gate leads. | stand-in | S | Now | Bind Affinity |
+| **Corpses.** Nothing stays behind when you die. Paul wants the classic rule: your items stay on the corpse. | in progress | L | Now | None |
+| **Experience debt.** Paul's replacement for classic's experience loss: after a death, the next 10% of a level is earned at half the rate. No level is ever lost. | in progress | S | Now | Experience per kill |
+| **Bind point on death.** You revive at the start point of the zone you are in, although the message says guild hall. Only quest scripts can change where Gate leads. | in progress | S | Now | Bind Affinity |
 | **Resurrection, summoning, finding, dragging and consent for corpses.** | missing | M | Now | Corpses |
 | **Falling damage.** It also weakens the Plane of Sky's Gravity Flux. | missing | S | Now | None |
 | **Air and drowning.** | missing | S | Now | None |
-| **Lava damage.** A thread is working on lava now. | in progress | S | Now | None |
 | **Food, drink and alcohol.** They exist as items without use. | missing | M | Now | None |
 | **Weight.** Items and coins weigh nothing, so strength and weight-reducing bags matter less. | missing | M | Now | None |
 | **Camping out.** `/camp` is instant. EverQuest made you sit for 30 seconds. | stand-in | S | Now | None |
@@ -157,10 +157,10 @@ Leveling here is roughly 5 to 15 times slower. Nothing in the docs says that thi
 | **Music.** The extractor already copies the music files. | missing | M | Now | None |
 | **Zone ambience.** Wind, birds, caves, crowds. | missing | M | Now | None |
 | **Spell, song, footstep, level-up and button sounds.** | missing | M | Now | None |
-| **Day and night you can see.** The clock runs and changes some spawns, but every zone has the same fixed daylight. | missing | M | Now | None |
-| **Sky, fog and light per zone.** Dungeons are as bright as fields. | stand-in | L | Now | Zone light data |
+| **Day and night you can see.** The clock runs and changes some spawns, but every zone has the same fixed daylight. | in progress | M | Now | None |
+| **A mood for each zone: sky, fog and light.** Paul's examples: the Plane of Fear has a red sky and always feels like night, Greater Faydark is always darker, and Unrest is always night. Dungeons are as bright as fields today. | in progress | L | Now | Zone light data |
 | **Light sources and night vision.** They only matter once it can be dark. | missing | M | Now | Night and dungeon light |
-| **Rain and snow.** | missing | M | Now | Sky per zone |
+| **Weather.** Rain, snow and storms. | in progress | M | Now | Zone moods |
 | **Key rebinding.** | missing | M | Now | None |
 | **Deleting a character** from character select. | missing | S | Now | None |
 | **Everyday commands.** `/pet`, `/follow`, `/split`, `/inspect`, `/played`, `/surname`, `/yell` and social emotes such as `/wave`. | missing | M | Now | Pets for `/pet` |
@@ -168,21 +168,25 @@ Leveling here is roughly 5 to 15 times slower. Nothing in the docs says that thi
 
 ## 8. Online play
 
-The game is single player and has no network code. Everything here depends on the first row.
+Plan and the rules for new code: [online-play.md](online-play.md).
+
+Paul wants this in v1 and work on it has started: a small group of players on their own computers, on the same network or over the internet, with a self-hosted server on a Windows PC. The server is headless, so it needs no graphics and no game client. Today the game is single player and has no network code. Everything here depends on the first row.
 
 | Gap | State | Size | Depends on |
 | --- | --- | --- | --- |
-| **Client and server split.** Combat, spawns, loot, quests and saves have to run on a server that clients cannot cheat. This changes most of the code. | missing | XL | Paul's decision |
-| **Accounts and login.** | missing | L | Server |
-| **Server selection.** The list, status and population of servers, then the characters on each. A list for show, with one local save folder per "server", is an *S* and needs no network. | missing | S or M | Login, for the real one |
-| **Other players in the world.** Movement, looks, animation and zone hand-off. | missing | XL | Server |
+| **Client and server split.** Combat, spawns, loot, quests and saves have to run on the server. This changes most of the code, so new systems should be written with it in mind. | in progress | XL | None |
+| **Headless server for Windows.** One program to start, with the world, saves and settings on that computer. It needs the zone collision and spawn data, but no models or textures. | in progress | M | Server split |
+| **Playing over the internet.** Reaching the server from outside its own network, and a password so that strangers cannot join. | missing | S | Headless server |
+| **Accounts and login.** For a small group, a name and a password per player is enough. | missing | M | Server split |
+| **Server selection.** The list of servers you know with their status and players, then your characters on the chosen one. | missing | M | Login |
+| **Other players in the world.** Movement, looks, animation and zone hand-off. | in progress | XL | Server split |
 | **Groups and raids with real people.** The windows and rules exist for test players. | stand-in | M | Other players |
 | **Chat between people.** Tells, zone, guild, `/who`, friends, ignore, away and looking for group. | stand-in | M | Other players |
 | **Trading between players.** | missing | M | Other players |
 | **Guilds.** `/gu` is local chat only. | missing | M | Accounts |
 | **Languages.** Everyone understands everything. | missing | S | Chat |
 | **Duels and player killing** through the Priest of Discord. | missing | M | Other players |
-| **Game master tools, bans and logs.** | missing | M | Server |
+| **Host tools.** Kick, ban, save, restart and logs. | missing | S | Server split |
 
 ## 9. Later expansions
 
@@ -197,28 +201,33 @@ Their zones, zone lines, doors, items, quest scripts and factions are largely in
 
 The zone counts are from `ZoneLines.json`.
 
-## Decisions for Paul
+## Paul's decisions
 
-1. **Experience speed.** Keep today's slow leveling, use the classic formula, or something between.
-2. **Death.** Full classic (items stay on the corpse, experience lost), or a softer version.
-3. **Spells.** Eight memorized gems and scribing scrolls as in classic, or free casting from hotbars as now.
-4. **Online play.** Whether v1 is single player. The order below assumes that it is. If online play is certain, the client and server split should come much earlier, because every system built before it has to be reworked.
+Made on 2026-12-27.
 
-## Proposed order to v1
+1. **Experience speed** matches Project 1999.
+2. **Death** leaves your items on the corpse. Instead of losing experience, the next 10% of a level is earned at half the rate.
+3. **Spells** have no gem limit. Any learned spell can go on a hotbar.
+4. **Online play** is part of v1, and work on it starts now.
+5. **World mood** is wanted: a day and night cycle with times, weather, and a sky and light of its own for certain zones.
 
-This is Claude's proposal. Each step can be played when it is done.
+## Order to v1
 
-1. **Make classes work.** Experience speed, defensive skills, growing melee abilities, pets with bodies and orders, charm, the class skills that do nothing.
-2. **Make death matter.** Bind point, corpses, experience loss, resurrection, falling and drowning.
-3. **Finish the combat basics.** Ranged attacks, real numbers for early spells, missing spells, reagents, ranges, skill training.
-4. **Make the world feel right.** Music, ambience, spell sounds, night, zone light and fog, weather.
-5. **Build the economy.** Bank, item rules, weight, food, tradeskills, foraging, fishing. This also unlocks the blocked quests.
-6. **Improve creatures and travel.** Pathfinding, traps, creature spells, sailing boats.
-7. **Finish and test.** Key rebinding, character deletion, everyday commands, then play every zone, raid and a sample of quests and fix what breaks. Release v1.
+Paul chose to start with online play. The rest of the order is Claude's proposal. Each step can be played when it is done.
 
-**After v1:** either Kunark or online play with server selection. Both are very large, so do one at a time.
+1. **Online play.** The client and server split, a headless server, then other players in the world, login and server selection.
+2. **Alongside it, already started:** experience speed, death with corpses and debt, and day and night, weather and zone moods.
+3. **Make classes work.** Defensive skills, growing melee abilities, pets with bodies and orders, charm, the class skills that do nothing.
+4. **Finish the combat basics.** Ranged attacks, real numbers for early spells, missing spells, reagents, ranges, skill training, falling and drowning.
+5. **Play together.** Groups, chat, trading and corpse consent with real people.
+6. **Sound.** Music, ambience, spell and footstep sounds.
+7. **Build the economy.** Bank, item rules, weight, food, tradeskills, foraging, fishing. This also unlocks the blocked quests.
+8. **Improve creatures and travel.** Pathfinding, traps, creature spells, sailing boats.
+9. **Finish and test.** Key rebinding, character deletion, everyday commands, then play every zone, raid and a sample of quests with several players and fix what breaks. Release v1.
 
-Several steps can run side by side. Sound and light touch little of the combat code, and the bank and tradeskills touch little of either.
+**After v1:** Kunark. Guilds, languages and player killing can wait until then too.
+
+**Rule for steps 2 to 8 while the split is under way:** keep game rules and state apart from drawing, sound and windows, so that a server can run them without a screen. This saves doing the work twice.
 
 ## Sources
 
