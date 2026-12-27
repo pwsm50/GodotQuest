@@ -204,6 +204,8 @@ internal static class SelectChecks
             if (pictures) for (int i = 0; i < 4; i++) await Picture($"liquid-swing-{i}", .3);
             await Until(() => !app.Entering, "the swing");
             await Picture("liquid-playing", .3);
+            // The view sees the game camera on its next frame.
+            for (int i = 0; i < 2; i++) await app.ToSignal(app.GetTree(), SceneTree.SignalName.ProcessFrame);
             Check(app.World!.Player!.IsSwimming, "and still swims in the game");
             Check(app.World.Zone != null && World.LavaSurface.Of(app.World.Zone).All(m => !m.Shader.ResourcePath.Contains("veil")), "the lava is solid to the eye again");
         }

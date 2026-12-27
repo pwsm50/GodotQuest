@@ -5,6 +5,14 @@
 - Lava is no longer a painted picture. Dark crust drifts over glowing rock, cracks open and close, and lava falls run down.
 - You see a little farther under lava, enough to make out your own character.
 - A character who logged out in lava swims on the select screen in plain view, with a light orange tint. The same goes for water and slime in their own colors.
+
+## Unreleased — Smoother falling
+
+- The falling animation repeats without a pause for every race, instead of freezing on its last frame.
+- Falling gets no faster than 30 meters a second. Before, long falls kept getting faster without a limit.
+- The character no longer shakes on screen in a fall.
+- Other players in the air show their jump or fall instead of running there. See [falling](docs/reference/combat-movement.md#falling).
+
 ## Unreleased — Epic weapons at their right size
 
 - The Singing Short Sword and 46 other held models were read from EverQuest wrongly. Most epic weapons were gigantic, and wands, torches and two-handed swords sat beside the hand. The game reads them again once, at the next start. See [the extractor](docs/reference/eq-extractor.md).
