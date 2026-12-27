@@ -1,0 +1,208 @@
+using System.Buffers.Binary;
+using System.IO.Compression;
+using System.Text.Json;
+using System.Text.RegularExpressions;
+using CampCheck.Shared;
+
+namespace CampCheck.Converter;
+
+/// <summary>
+/// Copies the spell, spell gem and item icon sheets out of an EverQuest install as PNG files.
+/// The install is only read. Like every other EverQuest asset the result stays on this computer.
+/// </summary>
+internal static class IconExtractor
+{
+    private const string DefaultFolder = @"C:\Users\Public\Daybreak Game Company\Installed Games\EverQuest Legends";
+
+    public static int Run(string? eqFolder, string assetsRoot)
+    {
+        string ui = Path.Combine(FindEverQuest(eqFolder, assetsRoot), "uifiles", "default");
+        if (!Directory.Exists(ui)) throw new DirectoryNotFoundException($"No EverQuest interface files at {ui}. Pass the install folder with --eq <dir>.");
+        string target = Path.Combine(assetsRoot, IconSheets.Folder);
+        Directory.CreateDirectory(target);
+        string index = Path.Combine(target, IconSheets.IndexFile);
+        // Written last, so an interrupted run is repeated instead of being taken for a finished one.
+        File.Delete(index);
+
+        var counts = new Dictionary<string, int>();
+        foreach (var set in IconSheets.All)
+        {
+            var sheets = Directory.EnumerateFiles(ui)
+                .Select(path => (path, match: Regex.Match(Path.GetFileName(path), $@"^{set.Source}0*(\d+)\.(tga|dds)$", RegexOptions.IgnoreCase)))
+                .Where(x => x.match.Success)
+                .Select(x => (x.path, number: int.Parse(x.match.Groups[1].Value)))
+                .ToList();
+            Parallel.ForEach(sheets, sheet =>
+            {
+                var (width, height, rgba) = Decode(File.ReadAllBytes(sheet.path), sheet.path);
+                if (width != IconSheets.SheetSize || height != IconSheets.SheetSize)
+                    throw new InvalidDataException($"{sheet.path} is {width}x{height}, expected {IconSheets.SheetSize}.");
+                File.WriteAllBytes(Path.Combine(target, set.FileName(sheet.number)), EncodePng(width, height, rgba));
+            });
+            counts[set.Name] = sheets.Count;
+            Console.WriteLine($"  {set.Name}: {sheets.Count} sheets, {sheets.Count * set.PerSheet} icon cells of {set.Cell}x{set.Cell}");
+            if (sheets.Count == 0) throw new InvalidDataException($"No {set.Source} sheets in {ui}.");
+        }
+        File.WriteAllText(index, JsonSerializer.Serialize(new { source = ui, sheets = counts }, new JsonSerializerOptions { WriteIndented = true }));
+        Console.WriteLine($"Icons written to {target}");
+        return 0;
+    }
+
+    private static string FindEverQuest(string? requested, string assetsRoot)
+    {
+        if (!string.IsNullOrWhiteSpace(requested)) return Path.GetFullPath(requested);
+        // The model extractor recorded which install it read.
+        string manifest = Path.Combine(assetsRoot, "manifest.json");
+        if (File.Exists(manifest))
+        {
+            using var doc = JsonDocument.Parse(File.ReadAllBytes(manifest));
+            if (doc.RootElement.TryGetProperty("source", out var source) && source.GetString() is { } folder && Directory.Exists(folder)) return folder;
+        }
+        return DefaultFolder;
+    }
+
+    private static (int Width, int Height, byte[] Rgba) Decode(byte[] data, string path)
+        => data.AsSpan().StartsWith("DDS "u8) ? DecodeDds(data, path) : DecodeTga(data, path);
+
+    private static (int, int, byte[]) DecodeTga(byte[] data, string path)
+    {
+        int type = data[2], width = BitConverter.ToUInt16(data, 12), height = BitConverter.ToUInt16(data, 14);
+        if (type is not (2 or 10) || data[16] != 32) throw new InvalidDataException($"{path}: unsupported TGA type {type}, {data[16]} bits.");
+        var pixels = new byte[width * height * 4];
+        int read = 18 + data[0];
+        if (type == 2) Array.Copy(data, read, pixels, 0, pixels.Length);
+        else
+            for (int write = 0; write < pixels.Length;)
+            {
+                int head = data[read++], count = ((head & 127) + 1) * 4;
+                if ((head & 128) == 0)
+                {
+                    Array.Copy(data, read, pixels, write, count);
+                    read += count;
+                }
+                else
+                {
+                    for (int i = 0; i < count; i += 4) Array.Copy(data, read, pixels, write + i, 4);
+                    read += 4;
+                }
+                write += count;
+            }
+        SwapRedBlue(pixels);
+        if ((data[17] & 0x20) != 0) return (width, height, pixels);
+        var upright = new byte[pixels.Length];
+        for (int y = 0; y < height; y++) Array.Copy(pixels, y * width * 4, upright, (height - 1 - y) * width * 4, width * 4);
+        return (width, height, upright);
+    }
+
+    private static (int, int, byte[]) DecodeDds(byte[] data, string path)
+    {
+        int height = BitConverter.ToInt32(data, 12), width = BitConverter.ToInt32(data, 16);
+        var pixels = new byte[width * height * 4];
+        bool compressed = (BitConverter.ToInt32(data, 80) & 4) != 0;
+        if (!compressed)
+        {
+            if (BitConverter.ToInt32(data, 88) != 32 || BitConverter.ToUInt32(data, 92) != 0xff0000) throw new InvalidDataException($"{path}: unsupported DDS layout.");
+            Array.Copy(data, 128, pixels, 0, pixels.Length);
+            SwapRedBlue(pixels);
+            return (width, height, pixels);
+        }
+        int format = data[87] - '0';
+        if (format is not (1 or 3 or 5)) throw new InvalidDataException($"{path}: unsupported DDS format DXT{format}.");
+        int read = 128;
+        Span<byte> alpha = stackalloc byte[16];
+        Span<byte> steps = stackalloc byte[8];
+        Span<byte> colors = stackalloc byte[16];
+        for (int by = 0; by < height; by += 4)
+        for (int bx = 0; bx < width; bx += 4)
+        {
+            alpha.Fill(255);
+            if (format == 3)
+                for (int i = 0; i < 16; i++) alpha[i] = (byte)((data[read + i / 2] >> (i % 2 * 4) & 15) * 17);
+            else if (format == 5)
+            {
+                int a = data[read], b = data[read + 1];
+                steps[0] = (byte)a;
+                steps[1] = (byte)b;
+                for (int i = 1; i < 7; i++)
+                    steps[i + 1] = (byte)(a > b ? ((7 - i) * a + i * b) / 7 : i < 5 ? ((5 - i) * a + i * b) / 5 : i == 5 ? 0 : 255);
+                ulong bits = BitConverter.ToUInt64(data, read) >> 16;
+                for (int i = 0; i < 16; i++) alpha[i] = steps[(int)(bits >> (i * 3) & 7)];
+            }
+            if (format != 1) read += 8;
+            int c0 = BitConverter.ToUInt16(data, read), c1 = BitConverter.ToUInt16(data, read + 2);
+            Unpack(c0, colors);
+            Unpack(c1, colors[4..]);
+            bool four = format != 1 || c0 > c1;
+            for (int i = 0; i < 3; i++)
+            {
+                int p = colors[i], q = colors[4 + i];
+                colors[8 + i] = (byte)(four ? (2 * p + q) / 3 : (p + q) / 2);
+                colors[12 + i] = (byte)(four ? (p + 2 * q) / 3 : 0);
+            }
+            uint picks = BitConverter.ToUInt32(data, read + 4);
+            for (int i = 0; i < 16; i++)
+            {
+                int pick = (int)(picks >> (i * 2) & 3), at = ((by + i / 4) * width + bx + i % 4) * 4;
+                colors.Slice(pick * 4, 3).CopyTo(pixels.AsSpan(at));
+                pixels[at + 3] = !four && pick == 3 ? (byte)0 : alpha[i];
+            }
+            read += 8;
+        }
+        return (width, height, pixels);
+    }
+
+    private static void Unpack(int c, Span<byte> rgb)
+    {
+        rgb[0] = (byte)((c >> 11) * 255 / 31);
+        rgb[1] = (byte)((c >> 5 & 63) * 255 / 63);
+        rgb[2] = (byte)((c & 31) * 255 / 31);
+    }
+
+    private static void SwapRedBlue(byte[] pixels)
+    {
+        for (int i = 0; i < pixels.Length; i += 4) (pixels[i], pixels[i + 2]) = (pixels[i + 2], pixels[i]);
+    }
+
+    private static byte[] EncodePng(int width, int height, byte[] rgba)
+    {
+        var png = new MemoryStream();
+        png.Write([137, 80, 78, 71, 13, 10, 26, 10]);
+        var header = new byte[13];
+        BinaryPrimitives.WriteInt32BigEndian(header, width);
+        BinaryPrimitives.WriteInt32BigEndian(header.AsSpan(4), height);
+        header[8] = 8;
+        header[9] = 6;
+        Chunk("IHDR"u8, header);
+        var packed = new MemoryStream();
+        using (var zip = new ZLibStream(packed, CompressionLevel.Optimal, true))
+            for (int y = 0; y < height; y++)
+            {
+                zip.WriteByte(0);
+                zip.Write(rgba, y * width * 4, width * 4);
+            }
+        Chunk("IDAT"u8, packed.ToArray());
+        Chunk("IEND"u8, []);
+        return png.ToArray();
+
+        void Chunk(ReadOnlySpan<byte> name, byte[] body)
+        {
+            Span<byte> number = stackalloc byte[4];
+            BinaryPrimitives.WriteInt32BigEndian(number, body.Length);
+            png.Write(number);
+            png.Write(name);
+            png.Write(body);
+            uint crc = 0xffffffff;
+            foreach (byte b in name) crc = Step(crc, b);
+            foreach (byte b in body) crc = Step(crc, b);
+            BinaryPrimitives.WriteUInt32BigEndian(number, ~crc);
+            png.Write(number);
+        }
+
+        static uint Step(uint crc, byte b)
+        {
+            crc ^= b;
+            for (int i = 0; i < 8; i++) crc = (crc & 1) != 0 ? crc >> 1 ^ 0xedb88320 : crc >> 1;
+            return crc;
+        }
+    }
+}

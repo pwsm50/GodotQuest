@@ -15,6 +15,8 @@ internal sealed class ConvertOptions
     public float? Scale { get; set; }
     public int MaxTexture { get; set; } = 1024;
     public bool List { get; set; }
+    public bool Icons { get; set; }
+    public string? EqFolder { get; set; }
     public bool Help { get; set; }
     public bool Verbose { get; set; }
 }
@@ -44,6 +46,8 @@ internal static class Program
         Console.WriteLine("Camp Check Godot cache converter (Phase 0)");
         Console.WriteLine($"  assets: {assetsRoot}");
         Console.WriteLine($"  cache:  {cacheRoot}");
+
+        if (opts.Icons) return IconExtractor.Run(opts.EqFolder, assetsRoot);
 
         EqAssetsIndex index;
         try
@@ -237,6 +241,7 @@ internal static class Program
             string arg = args[i];
             if (arg is "-h" or "--help" or "/?") { opts.Help = true; continue; }
             if (arg == "--list") { opts.List = true; continue; }
+            if (arg == "--icons") { opts.Icons = true; continue; }
             if (arg == "--verbose") { opts.Verbose = true; continue; }
             if (!arg.StartsWith("--")) throw new ArgumentException($"Unexpected argument '{arg}'. Use --help.");
             string key = arg[2..];
@@ -249,6 +254,7 @@ internal static class Program
             {
                 case "zone": opts.Zone = value; break;
                 case "mob": opts.Mob = value; break;
+                case "eq": opts.EqFolder = Require(key, value); break;
                 case "assets": opts.Assets = Require(key, value); break;
                 case "cache": opts.Cache = Require(key, value); break;
                 case "cell-size": opts.CellSize = ParsePositiveFloat(key, value); break;
@@ -287,6 +293,8 @@ Options:
   --scale <m/unit>       Override meters per transformed glTF scene unit. Default: 3.048 (0.3048 m/EQ foot,
                          extractor scene unit = 10 EQ units). Character/NPC heights use the EQ race height table.
   --max-texture <px>     Downscale textures above this size (default 1024).
+  --icons                Copy the spell and item icon sheets from the EverQuest install to <assets>\icons, then stop.
+  --eq <dir>             EverQuest install for --icons (default: the one the asset extractor used). Only read.
   --list                 List zones, mobs and races in the local assets.
   --verbose              Show extra diagnostics on errors.
   -h, --help             Show this help.

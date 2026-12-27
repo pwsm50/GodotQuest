@@ -13,5 +13,6 @@
     <Compile Include="Scripts\**\*.cs" />
     <Compile Include="Shared\*.cs" />
     <EmbeddedResource Include="Scripts\Game\Content\Gfaydark.population.json" LogicalName="Gfaydark.population.json" />
+    <EmbeddedResource Include="Scripts\Game\Content\Icons.json" LogicalName="Icons.json" />
   </ItemGroup>
 </Project>

@@ -107,7 +107,10 @@ internal partial class LootWindow : CanvasLayer
         var row=new Control{CustomMinimumSize=new Vector2(0,72)};
         _rows.AddChild(row);
         string title=item.Name+(drop?.Count>1?$"  ×{drop.Count}":"");
-        var b=Btn(row,title,4,0,524,68,()=>{if(corpse!=null) _loot.Take(corpse,drop);},size:23);
+        var b=Btn(row,"",4,0,524,68,()=>{if(corpse!=null) _loot.Take(corpse,drop);});
+        var (symbol,tone)=CharacterSheetUI.ItemSymbol(item);
+        Icon(b,symbol,5,5,58,tone);
+        Txt(b,title,78,0,438,68,23,"d6cebf",bold:true);
         b.TooltipText=$"{title}  ·  {item.ItemType}\nSell value  {Currency.Format(item.ValueCopper)}";
         if(corpse==null) b.MouseDefaultCursorShape=Control.CursorShape.Arrow;
         else ItemDrag.Source(b,()=>new(item.Id,(bag,slot,_)=>_loot.TakeTo(corpse,drop!,bag,slot)));

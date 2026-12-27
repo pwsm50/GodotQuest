@@ -1,5 +1,11 @@
 # Camp Check changelog
 
+## Unreleased — EverQuest icons
+
+Spells, songs and items show their real EverQuest icons in the hotbars, spell book, Melody slots, song row, buff strips, bags, worn gear, loot window, scroll merchants and quest rewards. The icons are copied once from the EverQuest Legends install into the local asset folder. Without them the game keeps its drawn symbols. Some spells and items borrow a close match, and 25 class skills keep a drawn symbol. See [icons](docs/reference/icons.md) for both lists.
+
+CAMP_CHECK_ICONS_ONLY passed on screen, as did the inventory, melody, chat and loot, and combat checks. The full self-test has the same 3 terrain detail failures as before.
+
 ## Unreleased — Animation blending
 
 Walking and running mix by speed with the feet in step. Swings, flinches and emotes use the upper body while the legs keep moving, for the player and for mobs that stand on two legs. Every other change of animation has a short crossfade, and a dying mob falls from what it was doing. See [combat movement](docs/reference/combat-movement.md#animation-blending).

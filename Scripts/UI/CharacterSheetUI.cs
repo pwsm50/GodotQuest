@@ -102,6 +102,7 @@ public partial class CharacterSheetUI : CanvasLayer
     private readonly CharacterDollView _doll;
     private readonly Label _badge, _identity;
     private readonly Dictionary<EquipSlot, Button> _gear = new();
+    private readonly Dictionary<EquipSlot, (string? Id, TextureRect Icon)> _worn = new();
     private readonly Dictionary<string, (Control row, Label value, Label bonus)> _values = new();
     private readonly List<(Label label, Control fill)> _bars = new();
     private bool _open;
@@ -144,7 +145,7 @@ public partial class CharacterSheetUI : CanvasLayer
             int x = i < 8 ? 58 : 774, y = 246 + i % 8 * 152;
             var (icon, tone) = Symbol(slot);
             var b = _gear[slot] = Btn(p, "", x, y, 108, 108, () => { });
-            Icon(b, icon, 0, 0, 108, tone);
+            _worn[slot] = (null, Icon(b, icon, 0, 0, 108, tone));
             Txt(p, slot == EquipSlot.MainHand ? "MAIN HAND" : icon.ToUpperInvariant(), x - 17, y + 110, 142, 34, 17, Muted, align: Center, space: 2);
             b.MouseEntered += () => ShowItem(_character.GetEquippedItem(slot));
             b.MouseExited += HideItem;
@@ -216,7 +217,15 @@ public partial class CharacterSheetUI : CanvasLayer
             ui.value.Position = new(bonus != 0 ? 150 : 206, 0);
             ui.bonus.Text = bonus == 0 ? "" : bonus.ToString("+0;-0");
         }
-        foreach (var (slot, b) in _gear) b.Modulate = c.GetEquippedItem(slot) == null ? new Color(1, 1, 1, .26f) : Colors.White;
+        foreach (var (slot, b) in _gear)
+        {
+            var item = c.GetEquippedItem(slot);
+            b.Modulate = item == null ? new Color(1, 1, 1, .26f) : Colors.White;
+            if (_worn[slot].Id == item?.Id) continue;
+            _worn[slot].Icon.QueueFree();
+            var (symbol, tone) = item == null ? Symbol(slot) : ItemSymbol(item);
+            _worn[slot] = (item?.Id, Icon(b, symbol, 0, 0, 108, tone));
+        }
         UpdateBag();
         UpdateMelody();
         _doll.SetCharacter(c, _assetsRoot);
@@ -230,7 +239,7 @@ public partial class CharacterSheetUI : CanvasLayer
         HideItem();
         if (item == null || GetViewport().GuiIsDragging()) return;
         root ??= _root;
-        var (symbol, tone) = Symbol(item.Slot);
+        var (symbol, tone) = ItemSymbol(item);
         var t = _tip = Tip(root, 624, symbol, tone, item.Name, $"{ItemDatabase.SlotDisplayName(item.Slot)}  —  {(item.IsWeapon ? item.WeaponSkill : item.ItemType)}");
         int y = 166;
         void Fact(string key, string value)

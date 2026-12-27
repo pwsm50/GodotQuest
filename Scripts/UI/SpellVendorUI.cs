@@ -305,6 +305,11 @@ public partial class SpellVendorUI : CanvasLayer
         levelLabel.VerticalAlignment = VerticalAlignment.Center;
         line.AddChild(levelLabel);
 
+        var (symbol, tone) = SpellBookUI.Symbol(ability);
+        var icon = Folio.Icon(line, symbol, 0, 0, 56, tone);
+        icon.CustomMinimumSize = new Vector2(56, 56);
+        icon.SizeFlagsVertical = Control.SizeFlags.ShrinkCenter;
+
         string kindText = ability.Kind switch { AbilityKind.Song => "SONG", AbilityKind.Spell => "SPELL", AbilityKind.Ability => "ABILITY", _ => "SCROLL" };
         Color kindColor = ability.Kind == AbilityKind.Song ? new Color(0.78f, 0.62f, 0.95f, 1f) : kindText == "SPELL" ? UiKit.Accent : UiKit.Gold;
         var kindLabel = UiKit.Label(kindText, 13, kindColor, false);

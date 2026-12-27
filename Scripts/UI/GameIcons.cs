@@ -1,0 +1,105 @@
+using System.Text.Json;
+using CampCheck.Shared;
+using Godot;
+
+namespace CampCheck.UI;
+
+/// <summary>How sure the match between something in this game and an EverQuest icon is.</summary>
+internal enum IconMatch
+{
+    /// <summary>EverQuest has a spell or item with this name.</summary>
+    Exact,
+    /// <summary>EverQuest has it under a slightly different name.</summary>
+    Renamed,
+    /// <summary>EverQuest has nothing by this name, so it borrows the icon of the closest real one.</summary>
+    Similar,
+}
+
+internal sealed record IconEntry(int Icon,IconMatch Match,string Eq);
+
+/// <summary>
+/// The original EverQuest icons, cut from the sheets that the converter copied out of the local install.
+/// Icons.json holds only icon numbers. Without the local sheets every lookup is null and the drawn symbols stay.
+/// </summary>
+internal static class GameIcons
+{
+    private const int Side=108;
+    private static string? _root;
+    private static readonly Dictionary<string,Image?> Sheets=new();
+    private static readonly Dictionary<string,string?> Kinds=new();
+    private static readonly Lazy<Dictionary<string,Dictionary<string,IconEntry>>> Table=new(()=>{
+        using var stream=typeof(GameIcons).Assembly.GetManifestResourceStream("Icons.json") ?? throw new InvalidOperationException("Icons.json is not embedded");
+        var options=new JsonSerializerOptions{PropertyNameCaseInsensitive=true,Converters={new System.Text.Json.Serialization.JsonStringEnumConverter()}};
+        return JsonSerializer.Deserialize<Dictionary<string,Dictionary<string,IconEntry>>>(stream,options)!;
+    });
+
+    internal static IReadOnlyDictionary<string,IconEntry> SpellTable=>Table.Value["spells"];
+    internal static IReadOnlyDictionary<string,IconEntry> ItemTable=>Table.Value["items"];
+
+    internal static string AssetsRoot=>_root??=EqAssetsIndex.ResolveAssetsRoot();
+    internal static void UseAssets(string assetsRoot)
+    {
+        if(_root==assetsRoot) return;
+        _root=assetsRoot;
+        Sheets.Clear();
+        Kinds.Clear();
+    }
+
+    /// <summary>A symbol name for Folio.Icon, or null when there is no EverQuest icon to show.</summary>
+    internal static string? Spell(string abilityId)=>Find(IconSheets.Spells,SpellTable,abilityId);
+    internal static string? Item(string itemId)=>Find(IconSheets.Items,ItemTable,itemId);
+
+    private static string? Find(IconSet set,IReadOnlyDictionary<string,IconEntry> table,string id)
+    {
+        if(!table.TryGetValue(id,out var entry)) return null;
+        string kind=$"{set.Name}/{entry.Icon}";
+        if(!Kinds.TryGetValue(kind,out var found))
+            Kinds[kind]=found=Sheet(set,set.Locate(entry.Icon).Sheet)==null ? null : kind;
+        return found;
+    }
+
+    private static Image? Sheet(IconSet set,int number)
+    {
+        string file=set.FileName(number);
+        if(Sheets.TryGetValue(file,out var sheet)) return sheet;
+        string path=Path.Combine(AssetsRoot,IconSheets.Folder,file);
+        sheet=File.Exists(path) ? Image.LoadFromFile(path) : null;
+        return Sheets[file]=sheet==null || sheet.IsEmpty() ? null : sheet;
+    }
+
+    /// <summary>The bare icon at its original size.</summary>
+    internal static Image Cut(string kind)
+    {
+        var parts=kind.Split('/');
+        var set=IconSheets.All.First(s=>s.Name==parts[0]);
+        var (number,x,y)=set.Locate(int.Parse(parts[1]));
+        return Sheet(set,number)!.GetRegion(new Rect2I(x,y,set.Cell,set.Cell));
+    }
+
+    /// <summary>A spell fills its rounded tile. An item is a cut-out and lies on a dark one.</summary>
+    internal static Texture2D Texture(string kind)
+    {
+        bool item=kind.StartsWith(IconSheets.Items.Name+"/");
+        var icon=Cut(kind);
+        icon.Convert(Image.Format.Rgba8);
+        int scale=Side*2, inset=item ? 14 : 0;
+        // Bilinear keeps the drop from 40 pixels up soft. Sharper filters ring around the cut-outs.
+        icon.Resize(scale-inset*2,scale-inset*2,Image.Interpolation.Bilinear);
+        var tile=Shape("""<rect x="1" y="1" width="106" height="106" rx="21" fill="url(#back)"/>""");
+        if(item) tile.BlendRect(icon,new Rect2I(0,0,icon.GetWidth(),icon.GetHeight()),new Vector2I(inset,inset));
+        else tile.BlitRectMask(icon,tile,new Rect2I(0,0,scale,scale),Vector2I.Zero);
+        var edge=Shape($"""<rect x="1.5" y="1.5" width="105" height="105" rx="20.5" fill="none" stroke="#{(item ? "6d6047" : "3a2f1f")}" stroke-width="3"/>""");
+        tile.BlendRect(edge,new Rect2I(0,0,scale,scale),Vector2I.Zero);
+        // Slots show these at a third of the size and less.
+        tile.GenerateMipmaps();
+        return ImageTexture.CreateFromImage(tile);
+    }
+
+    private static Image Shape(string shape)
+    {
+        var image=CourtTheme.Vector(Side,Side,
+            """<radialGradient id="back" cx=".3" cy=".2" r="1"><stop stop-color="#3b3a44"/><stop offset="1" stop-color="#0c0d13"/></radialGradient>"""+shape).GetImage();
+        image.Convert(Image.Format.Rgba8);
+        return image;
+    }
+}

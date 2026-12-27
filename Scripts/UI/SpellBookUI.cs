@@ -225,7 +225,9 @@ public partial class SpellBookUI : CanvasLayer
         _type = i; ApplyFilters(); return true;
     }
 
-    internal static (string,int) Symbol(AbilityDef a) => a.Id switch
+    /// <summary>The EverQuest icon, or a drawn symbol for skills that have none and when the icons were not extracted.</summary>
+    internal static (string,int) Symbol(AbilityDef a) => GameIcons.Spell(a.Id) is {} icon ? (icon,0) : Drawn(a);
+    private static (string,int) Drawn(AbilityDef a) => a.Id switch
     {
         "bard_selos_accelerando"=>("wind",6),
         "bard_jaxans_jig"=>("Feet",4),

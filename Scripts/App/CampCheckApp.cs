@@ -125,6 +125,15 @@ public abstract partial class CampCheckApp : Node3D
                 catch (Exception e) { GD.Print("INV failed "+e); GetTree().Quit(1); }
                 return;
             }
+            if (OS.GetEnvironment("CAMP_CHECK_ICONS_ONLY") == "1")
+            {
+                await StartWorldAsync(opts,false,CreateDefaultDraft(ClassId.Bard),"gfaydark",null,"Icon checks");
+                if (_session?.Gameplay is not {} iconGame) { GetTree().Quit(1); return; }
+                bool shown = !DisplayServer.GetName().Equals("headless",StringComparison.OrdinalIgnoreCase);
+                try { await IconChecks.Run(iconGame,name => shown ? CaptureAsync(name) : Task.CompletedTask); GetTree().Quit(0); }
+                catch (Exception e) { GD.Print("ICONS failed "+e); GetTree().Quit(1); }
+                return;
+            }
             if (OS.GetEnvironment("CAMP_CHECK_MELODY_ONLY") == "1")
             {
                 await StartWorldAsync(opts,false,CreateDefaultDraft(ClassId.Bard),"gfaydark",null,"Melody checks");

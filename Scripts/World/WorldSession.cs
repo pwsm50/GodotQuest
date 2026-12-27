@@ -108,6 +108,7 @@ public sealed class WorldSession
         var total = Stopwatch.StartNew();
         string cacheRoot = EqAssetsIndex.ResolveCacheRoot(opts.Cache);
         string assetsRoot = EqAssetsIndex.ResolveAssetsRoot(opts.Assets);
+        CampCheck.UI.GameIcons.UseAssets(assetsRoot);
         loading?.SetStatus("Resolving converted zone...", 0.05, $"Cache: {cacheRoot}");
         await NextFrame(host);
 

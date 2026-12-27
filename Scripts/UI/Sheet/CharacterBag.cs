@@ -56,7 +56,7 @@ public partial class CharacterSheetUI
     internal IReadOnlyList<BagWindow> BagWindows=>_bags;
     internal Button CellForTest(int i)=>_cells[i].Button;
 
-    internal static (string,int) ItemSymbol(ItemDef item)=>
+    internal static (string,int) ItemSymbol(ItemDef item)=>GameIcons.Item(item.Id) is {} icon ? (icon,0) :
         item.Kind==ItemKind.Other ? (item.Id,item.BagSlots>0?2:4) : Symbol(item.Slot);
 
     private void BuildInventory(Control p)

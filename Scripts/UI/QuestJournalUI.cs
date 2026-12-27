@@ -249,7 +249,8 @@ public partial class QuestJournalUI : CanvasLayer
         foreach (string item in q.ItemRewards)
         {
             Box(canvas, 0, y + 10, 824, 102, "111318");
-            Icon(canvas, "MainHand", 22, y + 24, 74, 1);
+            var (symbol, tone) = ItemDatabase.Get(item) is { } reward ? CharacterSheetUI.ItemSymbol(reward) : ("MainHand", 1);
+            Icon(canvas, symbol, 22, y + 24, 74, tone);
             Txt(canvas, ItemName(item), 114, y + 12, 690, 56, 28, Gold, true);
             Txt(canvas, ItemDatabase.Get(item)?.ItemType ?? "Item", 114, y + 64, 690, 40, 22, Muted);
             y += 120;

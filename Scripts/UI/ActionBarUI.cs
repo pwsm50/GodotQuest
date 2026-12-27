@@ -422,8 +422,8 @@ public partial class ActionBarUI : CanvasLayer
             if(b.Images[i] is not {} image)continue;
             if(id.StartsWith("macro:"))continue;
             image.Modulate=!_character.KnowsAbility(id)||_engine.GetCooldownRemaining(id)>.05f ? new Color(.44f,.44f,.48f)
-                :_engine.ActiveSong?.Id==id ? new Color(1.3f,1.25f,.7f)
-                :_engine.ActiveCast?.Id==id ? new Color(.75f,1.1f,1.5f):Colors.White;
+                :_engine.ActiveSong?.Id==id ? new Color(1.1f,1f,.6f)
+                :_engine.ActiveCast?.Id==id ? new Color(.62f,.86f,1.15f):Colors.White;
         }
         _cast.Visible=_engine.IsCasting;
         if(_cast.Visible)_cast.Value=100*_engine.CastProgress01;

@@ -215,7 +215,9 @@ internal static class Folio
     private static readonly Dictionary<(string, int), Texture2D> Icons = new();
     public static TextureRect Icon(Control parent, string kind, int x, int y, int size, int tone = 0)
     {
-        if (!Icons.TryGetValue((kind, tone), out var texture))
+        bool game = kind.Contains('/');
+        if (!Icons.TryGetValue((kind, tone), out var texture) && game) Icons[(kind, tone)] = texture = GameIcons.Texture(kind);
+        if (texture == null)
         {
             string[] edges = ["85652b", "92a7bf", "c87332", "a49d8a", "e1aa31", "8871c9", "52bb8e", "94aa45"];
             string[] fills = ["43351b", "475362", "783f2b", "59554a", "705220", "47326e", "215740", "45562a"];
@@ -273,7 +275,9 @@ internal static class Folio
               """);
             Icons[(kind, tone)] = texture;
         }
-        return At(parent, new TextureRect { Texture = texture, ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize, MouseFilter = Control.MouseFilterEnum.Ignore }, x, y, size, size);
+        var rect = new TextureRect { Texture = texture, ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize, MouseFilter = Control.MouseFilterEnum.Ignore };
+        if (game) rect.TextureFilter = CanvasItem.TextureFilterEnum.LinearWithMipmaps;
+        return At(parent, rect, x, y, size, size);
     }
     public static Panel Tip(Control root, int width, string icon, int tone, string title, string info)
     {
