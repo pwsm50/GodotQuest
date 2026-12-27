@@ -61,6 +61,7 @@ internal static class LootChecks
         game.Sheet.UpdateBag();
         ledger.TakeAll();
         ledger.TakeAll();
+        Check(game.LootPanel.Visible,"player-opened loot window stays when empty");
         Check(game.Actors.CorpseCount==0 && ledger.Pending.Count==0 && game.Combat.CoinsCopper==before+coins,"single collection");
         ledger.Kill(victims[0],0);
         Check(game.Combat.CoinsCopper==before+coins+ItemDatabase.Get(material)!.ValueCopper,"auto sell");
@@ -70,6 +71,21 @@ internal static class LootChecks
         ledger.SetRule(material,LootRule.Loot);
         ledger.Kill(victims[0],0);
         Check(game.Character.Inventory.AllIds().Count(x=>x==material)==count+1 && !ledger.Pending.SelectMany(x=>x.Drops).Any(x=>x.Id==material),"auto loot and destroy");
+        void Slay() => game.Content.NotifyNpcKilled(game.Content.Npcs.First(n=>n.Def.IsAttackable && n.IsAlive).Id);
+        ledger.TakeAll();
+        game.LootPanel.Close();
+        Slay();
+        Check(ledger.Pending.Count==0 && !game.LootPanel.Visible,"a fully auto-looted kill opens nothing");
+        ledger.SetRule(material,LootRule.Manual);
+        Slay();
+        Check(game.LootPanel.Visible,"kill opens loot window");
+        ledger.TakeAll();
+        Check(ledger.Pending.Count==0 && !game.LootPanel.Visible,"emptied loot window closes itself");
+        game.ChatInput("/loot");
+        Slay();
+        ledger.TakeAll();
+        Check(ledger.Pending.Count==0 && game.LootPanel.Visible,"a kill does not take over a window the player opened");
+        game.LootPanel.Close();
         GD.Print("CHAT loot passed: corpses, rules, currency, aggregation, capacity, nested bags, save round trip");
     }
 }

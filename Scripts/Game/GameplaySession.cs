@@ -181,7 +181,7 @@ public partial class GameplaySession : Node
         Content.NpcKilled+=(npc,_)=>{
             if(!npc.KillCredited) { Actors.ShowUnclaimedCorpse(npc); return; }
             Loot.Kill(npc,npc.Def.CoinRewardCopper);
-            LootPanel.Open();
+            LootPanel.OpenForKill();
         };
         Sheet.OpenLoot+=()=>LootPanel.Open();
         Sheet.InventoryChanged+=()=>WorldChanged?.Invoke();

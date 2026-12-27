@@ -13,7 +13,7 @@ internal partial class LootWindow : CanvasLayer
     private readonly Control _filters;
     private readonly LineEdit _search;
     private readonly Button _toggle,_all,_assigned;
-    private bool _rules,_configured;
+    private bool _rules,_configured,_automatic;
     private int _page;
     private const int PageSize=32;
 
@@ -47,8 +47,19 @@ internal partial class LootWindow : CanvasLayer
     }
 
     internal void Close() { _search.ReleaseFocus(); Hide(); }
+    /// <summary>A kill opens the window by itself, and it then closes itself once everything is collected.</summary>
+    internal void OpenForKill()
+    {
+        if(_loot.Pending.Count==0) return;
+        bool automatic=!Visible || _automatic;
+        Open();
+        _automatic=automatic;
+    }
+
+    /// <summary>Opened by the player, so it stays until the player closes it.</summary>
     internal void Open(bool rules=false)
     {
+        _automatic=false;
         _rules=rules;
         if(!rules) _search.ReleaseFocus();
         _toggle.Text=rules ? "Back to loot" : "Item rules";
@@ -75,6 +86,7 @@ internal partial class LootWindow : CanvasLayer
             _scroll.ScrollVertical=0;
             return;
         }
+        if(_automatic && _loot.Pending.Count==0) { Close(); return; }
         foreach(var corpse in _loot.Pending)
         {
             var header=new Control{CustomMinimumSize=new Vector2(0,58)};
