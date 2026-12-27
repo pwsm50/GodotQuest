@@ -202,7 +202,7 @@ internal static class LavaChecks
     private static float Flat(Vector3 a, Vector3 b) => new Vector2(a.X - b.X, a.Z - b.Z).Length();
 
     /// <summary>Places on a solid bed with the liquid over it, and the height of the surface.</summary>
-    private static List<(Vector3 Bed, float Top)> Spots(WorldSession world, Func<Vector3, bool>? inside)
+    internal static List<(Vector3 Bed, float Top)> Spots(WorldSession world, Func<Vector3, bool>? inside)
     {
         var found = new List<(Vector3, float)>();
         if (inside == null) return found;
