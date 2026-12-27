@@ -241,7 +241,7 @@ public partial class GameplaySession
     private void TryAggro(SpawnedNpc npc, CombatMob mob, Vector3 at, Vector3 player)
     {
         float aggro = npc.Def.AggroRangeMeters > 0.1f ? npc.Def.AggroRangeMeters : 8f;
-        if (mob.IsCharmed || mob.IsControlled || mob.IsLulled) return;
+        if (mob.IsCharmed || mob.IsControlled || mob.IsLulled || mob.Overlooks(Character)) return;
         // Creatures far below the player's level know better. The undead do not.
         if (npc.Def.Level - Character.Level < -5 && !npc.Def.IsUndead) return;
         // On land a mob notices what is on its own level. In water it can look up and down as well.

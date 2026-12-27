@@ -24,7 +24,7 @@ public sealed class CharacterSave
 {
     public sealed record ClassLoadout(Dictionary<EquipSlot,string> Gear, string[] Bag,
         Dictionary<string,int> Skills, Dictionary<string,string> Abilities, HotbarSave[] Hotbars, string[] Gems, Inventory? Pack=null,
-        Dictionary<EquipSlot,int>? GearCounts=null);
+        Dictionary<EquipSlot,int>? GearCounts=null, Dictionary<EquipSlot,int>? GearUsed=null);
     public Dictionary<ClassId,ClassLoadout> ClassLoadouts { get; set; } = new();
 
     // Switching back must recover the exact learned abilities, equipment and assignments.
@@ -39,7 +39,7 @@ public sealed class CharacterSave
             Cooldowns.Clear();
             // The class keeps its normal hotbars. The debug set moves along to the next class.
             if (DebugAbilities) (Hotbars,OtherHotbars) = (OtherHotbars,Hotbars);
-            ClassLoadouts[Draft.Class] = new(Gear,Bag,Skills,Abilities,Hotbars,Gems,Pack,GearCounts);
+            ClassLoadouts[Draft.Class] = new(Gear,Bag,Skills,Abilities,Hotbars,Gems,Pack,GearCounts,GearUsed);
             if (!ClassLoadouts.Remove(next.Class,out var loadout))
             {
                 var fresh = new CharacterState(next);
@@ -50,7 +50,7 @@ public sealed class CharacterSave
                 loadout = new(new(fresh.EquippedItemIds),fresh.Inventory.AllIds().ToArray(),new(fresh.Skills),
                     new(fresh.KnownAbilitySources),[],[]);
             }
-            (Gear,Bag,Skills,Abilities,Hotbars,Gems,Pack,GearCounts) = loadout;
+            (Gear,Bag,Skills,Abilities,Hotbars,Gems,Pack,GearCounts,GearUsed) = loadout;
             if (DebugAbilities) (Hotbars,OtherHotbars) = (OtherHotbars,Hotbars);
             Hp = Mana = Endurance = int.MaxValue;
         }
@@ -79,6 +79,8 @@ public sealed class CharacterSave
     public Dictionary<EquipSlot,string> Gear { get; set; } = new();
     /// <summary>Worn stacks of two or more, such as arrows. Missing in older saves.</summary>
     public Dictionary<EquipSlot,int>? GearCounts { get; set; }
+    /// <summary>Charges spent of worn items. Missing in older saves.</summary>
+    public Dictionary<EquipSlot,int>? GearUsed { get; set; }
     public Dictionary<string,int> Skills { get; set; } = new();
     public Dictionary<string,string> Abilities { get; set; } = new();
     public string[] Bag { get; set; } = [];
@@ -129,6 +131,7 @@ public sealed class CharacterSave
         LootRules = game.Loot.Rules;
         Gear = new(c.EquippedItemIds);
         GearCounts = new(c.EquippedCounts);
+        GearUsed = new(c.SpentCharges);
         Skills = new(c.Skills);
         Abilities = new(c.KnownAbilitySources);
         Hotbars = game.ActionBar.Snapshot();

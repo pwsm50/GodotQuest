@@ -1,0 +1,359 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using CampCheck.Game.Characters;
+using CampCheck.Game.Items;
+
+namespace CampCheck.Game.Combat;
+
+// What items cast: clicks, weapon procs and poisons. The rules follow the TAKP server, written fresh for this engine.
+// docs/reference/item-effects.md lists them and says where the game differs.
+public sealed partial class CombatEngine
+{
+    private const float InstantClickSeconds = .25f;
+    private const int EyeOfZommEffect = 67;
+    private const string InvulnerableMessage = "You cannot do that while nothing can harm you.";
+
+    private ItemUse? _itemCast;
+    private AbilityDef? _itemLook;
+    private bool _itemHasTarget;
+    private double _nextInstantClick;
+    private ItemEffect? _poison;
+
+    /// <summary>A spell carries the player to another place. The world moves the player.</summary>
+    public event Action<SpellDestination>? PlayerTeleported;
+    /// <summary>A spell drops the player somewhere close by. The world picks the spot.</summary>
+    public event Action? PlayerShadowStepped;
+    /// <summary>A charge is gone, or was free. The item may be gone with it.</summary>
+    public event Action? ItemSpent;
+    /// <summary>A spell takes the player home.</summary>
+    public event Action? PlayerGated;
+    /// <summary>A spell made an item, which is already in the pack.</summary>
+    public event Action<ItemDef>? ItemSummoned;
+
+    /// <summary>The weapon carries a poison that has not gone off yet.</summary>
+    public bool HasPoisonedWeapon => _poison != null;
+
+    // ------------------------------------------------------------------------------------------------ using an item
+
+    /// <summary>Casts what the item holds, or puts a poison on the weapon. False when nothing came of it.</summary>
+    public bool TryUseItem(ItemUse use)
+    {
+        ItemDef item = use.Item;
+        bool poison = item.IsPoison;
+        if (!poison && item.Click == null) return false;
+        ItemClick? click = item.Click;
+        MobSpell? spell = ItemSpells.Get(poison ? item.Proc!.SpellId : click!.SpellId);
+        if (spell == null || !_player.IsAlive) return false;
+        CombatMob? target = null;
+        string? problem = poison ? WhyNoPoison(item) : WhyNoUse(use, click!, spell);
+        problem ??= use.Left() == 0 ? $"{item.Name} has no charges left." : null;
+        if (problem == null && !poison) problem = FindTarget(spell, out target);
+        if (problem != null) { Message?.Invoke(problem); return false; }
+
+        if (_feigned) { _feigned = false; _feignTimer = 0f; }
+        if (poison)
+        {
+            use.Spend();
+            ItemSpent?.Invoke();
+            _poison = item.Proc;
+            Message?.Invoke($"You coat your weapon with {item.Name}.");
+            return true;
+        }
+
+        if (click!.CastSeconds <= 0f)
+        {
+            if (_clock < _nextInstantClick) return false;
+            _nextInstantClick = _clock + InstantClickSeconds;
+            BreakInvisibility();
+            use.Spend();
+            ItemSpent?.Invoke();
+            LandItemSpell(spell, target);
+            return true;
+        }
+
+        if (HasActiveSong || IsSongCasting || _melodyEnabled) StopSong();
+        BreakInvisibility();
+        AbilityDef look = spell.Look;
+        _itemCast = use;
+        _casting = _itemLook = new AbilityDef
+        {
+            Id = look.Id, Name = look.Name, Kind = AbilityKind.Spell, Resist = look.Resist, IsDebuff = look.IsDebuff, CastTimeSeconds = click.CastSeconds,
+            TargetType = look.TargetType, DamageMax = look.DamageMax, HealMax = look.HealMax, HpPerTick = look.HpPerTick,
+        };
+        _castTarget = target;
+        _itemHasTarget = target != null;
+        _castTotal = _castRemaining = click.CastSeconds;
+        Message?.Invoke($"Your {item.Name} begins to glow.");
+        VisualEffect?.Invoke(_itemLook, null, true);
+        return true;
+    }
+
+    private string? WhyNoUse(ItemUse use, ItemClick click, MobSpell spell)
+    {
+        if (_player.IsHelpless) return "You cannot act.";
+        if (_player.IsInvulnerable) return InvulnerableMessage;
+        if (_player.IsSilenced) return "You are silenced.";
+        if (_casting is { Kind: AbilityKind.Spell }) return "You are already casting.";
+        if (click.Rule == ItemClickRule.Worn && !use.Worn) return $"You must wear {use.Item.Name} to use it.";
+        if (click.Rule == ItemClickRule.ByClass && !ItemDatabase.ClassFits(click.Classes, _player.Class.ToString())) return $"Your class cannot use {use.Item.Name}.";
+        if (click.Rule != ItemClickRule.Anywhere && !click.UsedUp && click.CastSeconds > 0f && _player.Level < click.Level)
+            return $"You must be level {click.Level} to use {use.Item.Name}.";
+        if (spell.Has(EyeOfZommEffect)) return "The game has no floating eye to send out yet.";
+        if (spell.PetType != "" && _pet is { IsAlive: true }) return "You cannot have more than one pet at a time.";
+        if (spell.Has(68) && _pet is not { IsAlive: true }) return "You do not have a pet.";
+        // The Manastone would rather not work than kill its owner.
+        int cost = spell.DurationFormula == 0 && spell.IsSelfOnly ? spell.Effects.Where(e => e.Kind == 0).Sum(e => -e.Base) : 0;
+        return cost > 0 && _player.Hp <= cost ? "You do not have enough health." : null;
+    }
+
+    private string? WhyNoPoison(ItemDef item)
+    {
+        if (_player.Class != ClassId.Rogue) return "Only rogues can use poison.";
+        if (_player.Level < item.Proc!.Level) return $"You must be level {item.Proc.Level} to use {item.Name}.";
+        return _player.GetEquippedItem(EquipSlot.MainHand) is { IsWeapon: true } ? null : "You need a weapon to put the poison on.";
+    }
+
+    private void FinishItemCast(CombatMob? target)
+    {
+        ItemUse use = _itemCast!;
+        MobSpell spell = ItemSpells.Get(use.Item.Click!.SpellId)!;
+        _itemCast = null;
+        _itemLook = null;
+        if (use.Left() == 0 || use.Item.Click.Rule == ItemClickRule.Worn && !use.Worn) { Message?.Invoke($"{use.Item.Name} is no longer there."); return; }
+        if (_itemHasTarget && WhyNoTarget(spell, target) is { } problem) { Message?.Invoke(problem); return; }
+        use.Spend();
+        ItemSpent?.Invoke();
+        LandItemSpell(spell, target);
+    }
+
+    // ------------------------------------------------------------------------------------------------ targets
+
+    /// <summary>Harmful spells go to the target. So does a spell that strips magic, but without a target it works on the player.</summary>
+    private static bool HitsEnemies(MobSpell spell) => !spell.IsSelfOnly && (!spell.IsBeneficial || spell.Has(27));
+
+    private string? FindTarget(MobSpell spell, out CombatMob? target)
+    {
+        target = null;
+        if (!HitsEnemies(spell) || spell.IsAroundCaster || spell.IsBeneficial && Target == null) return null;
+        if (WhyNoTarget(spell, Target) is { } problem) return problem;
+        target = Target;
+        return null;
+    }
+
+    private string? WhyNoTarget(MobSpell spell, CombatMob? target)
+    {
+        if (target is not { IsAlive: true }) return "You have no valid target.";
+        if (!target.IsAttackable) return $"You cannot attack {target.Name}.";
+        if (DistanceToPlayer(target) > spell.RangeMeters + target.BodyRadius) return "Your target is too far away.";
+        if (CanSeePlayer?.Invoke(target) == false) return FacingMessage;
+        return WrongKind(spell, target);
+    }
+
+    private const int AnimalTarget = 9, UndeadTarget = 10, SummonedTarget = 11;
+
+    private static string? WrongKind(MobSpell spell, CombatMob mob) => spell.TargetType switch
+    {
+        AnimalTarget when !mob.IsAnimal => $"{spell.Name} only works on animals.",
+        UndeadTarget when !mob.IsUndead => $"{spell.Name} only works on the undead.",
+        SummonedTarget when !mob.IsSummoned => $"{spell.Name} only works on summoned creatures.",
+        _ => null,
+    };
+
+    // ------------------------------------------------------------------------------------------------ what the spell does
+
+    private void LandItemSpell(MobSpell spell, CombatMob? target)
+    {
+        const int areaAroundTarget = 8;
+        if (!HitsEnemies(spell) || spell.IsBeneficial && target == null) { LandOnPlayer(spell); return; }
+        if (!spell.IsAroundCaster && spell.TargetType != areaAroundTarget)
+        {
+            if (target != null) LandOnMob(spell, target);
+            return;
+        }
+        if (!spell.IsAroundCaster && target == null) return;
+        var (x, y, z) = spell.IsAroundCaster ? (_playerX, _playerY, _playerZ) : (target!.X, target.Y, target.Z);
+        foreach (CombatMob mob in _mobs.Where(m => m.IsAlive && m.IsAttackable && !m.IsCharmed && m.DistanceTo(x, y, z) <= spell.AreaMeters + m.BodyRadius).ToList())
+        {
+            if (!_player.IsAlive) return;
+            LandOnMob(spell, mob);
+        }
+    }
+
+    private void LandOnPlayer(MobSpell spell)
+    {
+        int level = _player.Level;
+        bool instant = spell.DurationFormula == 0;
+        VisualEffect?.Invoke(spell.Look, null, false);
+        if (spell.OnYou != "") Message?.Invoke(spell.OnYou);
+        if (spell.PetType != "") { SummonItemPet(spell.PetType); return; }
+        if (spell.Destination is { } place) { PlayerTeleported?.Invoke(place); return; }
+        foreach (MobSpellEffect fx in spell.Effects)
+        {
+            int value = fx.Value(level, _rng);
+            switch (fx.Kind)
+            {
+                case 0 when !instant: break;
+                case 0 or 79:
+                    if (value > 0) ApplyHealing(value);
+                    else if (value < 0) { CombatText?.Invoke(null, "Damage", -Math.Min(_player.Hp, -value)); _player.TakeDamage(-value); }
+                    break;
+                case 15 when instant: _player.RestoreMana(value); break;
+                case 20 when instant: Cure(e => e.IsBlind); break;
+                // EverQuest counts fatigue, so less of it is more endurance.
+                case 24 when instant: _player.RestoreEndurance(-value); break;
+                case 26: PlayerGated?.Invoke(); break;
+                case 27: DispelSelf(value); break;
+                case 32: SummonItem(fx.Base); break;
+                case 35 when value < 0: Cure(e => e.DiseaseCounters > 0 && (e.DiseaseCounters += value) <= 0); break;
+                case 36 when value < 0: Cure(e => e.PoisonCounters > 0 && (e.PoisonCounters += value) <= 0); break;
+                case 42: PlayerShadowStepped?.Invoke(); break;
+                case 68: ReclaimPet(); break;
+                case 77: Message?.Invoke("You have no corpse to find."); break;
+            }
+        }
+        if (SpellEffects.Build(spell, level, level, onPlayer: true, _rng) is not { } lasting) return;
+        if (lasting.IllusionRace != 0) Cure(e => e.IllusionRace != 0);
+        lasting.Source = "Item";
+        _player.AddEffect(lasting);
+        if (lasting.IsInvulnerable) StopAutoAttack();
+    }
+
+    private void Cure(Func<ActiveEffect, bool> cured)
+    {
+        foreach (string id in _player.ActiveEffects.Where(e => !e.IsWorn && cured(e)).Select(e => e.Id).ToList()) _player.RemoveEffect(id);
+    }
+
+    private void LandOnMob(MobSpell spell, CombatMob mob)
+    {
+        VisualEffect?.Invoke(spell.Look, mob, false);
+        if (WrongKind(spell, mob) != null) return;
+        if (mob.Profile.Has(MobSpecial.MagicImmune) || mob.Profile.Has(MobSpecial.PlayerImmune))
+        {
+            mob.Aggroed = true;
+            Message?.Invoke($"{mob.Name} is immune to magic.");
+            return;
+        }
+        int level = _player.Level;
+        int strength = mob.Profile.Resists.Count == 0 ? 100
+            : SpellStrength(spell.Resist, mob.Resist(spell.Resist), level, mob.Level, spell.ResistAdjust, spell.IsDirectDamage, targetIsPlayer: false, spell.IsLifetap);
+        if (strength <= 0)
+        {
+            mob.Aggroed = true;
+            Message?.Invoke($"{mob.Name} resisted your {spell.Name}!");
+            CombatText?.Invoke(mob, "Resist", 0);
+            return;
+        }
+        if (spell.OnOther != "") Near(mob, mob.Name + spell.OnOther);
+
+        int damage = 0;
+        foreach (MobSpellEffect fx in spell.Effects)
+        {
+            int value = fx.Value(level, _rng);
+            if (fx.Kind is 0 or 79 && value < 0 && (spell.DurationFormula == 0 || fx.Kind == 79)) damage += Math.Max(1, -value * strength / 100);
+            else if (fx.Kind == 15 && spell.DurationFormula == 0 && value < 0) mob.Mana = Math.Max(0, mob.Mana + value);
+            else if (fx.Kind == 27) DispelMob(mob, value);
+            else if (fx.HasLevelLimit && fx.Max > 0 && mob.Level > fx.Max) Message?.Invoke($"{mob.Name} is too powerful for {spell.Name}.");
+        }
+        ActiveEffect? lasting = SpellEffects.Build(spell, level, mob.Level, onPlayer: false, _rng);
+        if (lasting != null && TrimForImmunity(mob, lasting))
+        {
+            mob.Effects.RemoveAll(e => e.Id == lasting.Id);
+            mob.Effects.Add(lasting);
+            SyncHpBonus(mob);
+            if (mob.IsControlled && mob.Casting != null) InterruptMobCast(mob);
+        }
+        mob.Aggroed = true;
+        if (damage <= 0) return;
+        int taken = Math.Min(damage, mob.Hp);
+        DamageMob(mob, damage, spell.Name);
+        if (spell.IsLifetap && _player.IsAlive) ApplyHealing(taken);
+    }
+
+    private void DispelMob(CombatMob mob, int strength)
+    {
+        if (mob.Profile.Has(MobSpecial.DispelImmune) || mob.Effects.FirstOrDefault(e => !e.IsDebuff) is not { } buff || !Roll(50 + strength * 5)) return;
+        mob.Effects.Remove(buff);
+        SyncHpBonus(mob);
+        Message?.Invoke($"{mob.Name} loses {buff.Name}.");
+    }
+
+    /// <summary>Takes the first timed effect, good or bad.</summary>
+    private void DispelSelf(int strength)
+    {
+        if (_player.ActiveEffects.FirstOrDefault(e => !e.IsPermanent) is not { } effect || !Roll(50 + strength * 5)) return;
+        _player.RemoveEffect(effect.Id);
+        Message?.Invoke($"{effect.Name} fades.");
+    }
+
+    private void SummonItem(int eqItem)
+    {
+        if (ItemDatabase.Get(DroppedItems.IdOf(eqItem)) is not { } item) return;
+        _player.Inventory.Grant(item.Id);
+        Message?.Invoke($"You summon {item.Name}.");
+        ItemSummoned?.Invoke(item);
+    }
+
+    private void SummonItemPet(string type)
+    {
+        if (ItemSpells.Pet(type) is not { } pet || _pet is { IsAlive: true }) return;
+        var (name, model) = pet.Race switch
+        {
+            60 => ("Skeleton", "skeleton"), 75 => ("Fire Elemental", "elemental_fire"), 120 => ("Mistwalker", "wolf"), _ => ("Pet", ""),
+        };
+        _pet = new PetState
+        {
+            TemplateId = PetState.FromItem + type, Level = pet.Level, Hp = pet.Hp, MaxHp = pet.Hp, DamageMin = pet.DamageMin, DamageMax = pet.DamageMax,
+            AttackDelaySeconds = pet.Delay / 10f, Name = name, ModelCode = model,
+        };
+        Message?.Invoke($"{_pet.Name} answers your call.");
+    }
+
+    /// <summary>Sends the pet back for most of the mana its spell costs, less when it is hurt.</summary>
+    private void ReclaimPet()
+    {
+        if (_pet is not { IsAlive: true } pet) return;
+        float cost = pet.IsFromItem ? ItemSpells.All.Values.FirstOrDefault(s => PetState.FromItem + s.PetType == pet.TemplateId)?.Mana ?? 0
+            : AbilityDatabase.All.FirstOrDefault(a => a.PetTemplateId == pet.TemplateId)?.ManaCost ?? 0f;
+        _player.RestoreMana((int)(cost * Math.Min(75, pet.Hp * 100 / Math.Max(1, pet.MaxHp)) / 100f));
+        Message?.Invoke($"{pet.Name} returns to where it came from.");
+        DismissPet();
+    }
+
+    private void BreakInvisibility()
+    {
+        if (!_player.IsInvisible && !_player.HidesFromUndead) return;
+        Cure(e => e.IsInvisible || e.HidesFromUndead);
+        Message?.Invoke("You appear.");
+    }
+
+    // ------------------------------------------------------------------------------------------------ procs
+
+    /// <summary>
+    /// Every swing may set off the weapon's spell, whether it hits or not. Slow weapons and high dexterity help:
+    /// at 100 dexterity it is about once or twice a minute with any weapon.
+    /// </summary>
+    internal static float ProcChance(int dexterity, int weaponDelay)
+        => (0.0004166667f + 1.1437908496732e-5f * Math.Clamp(dexterity, 0, 255)) * weaponDelay;
+
+    private void TryWeaponProc(CombatMob mob, EquipSlot hand)
+    {
+        ItemDef? weapon = _player.GetEquippedItem(hand);
+        if (weapon is not { IsWeapon: true } || !mob.IsAlive || !_player.IsAlive || _player.IsSilenced) return;
+        int dexterity = _player.GetStat(StatId.Dexterity);
+        float chance = ProcChance(dexterity, weapon.WeaponDelay);
+        if (hand == EquipSlot.MainHand && _poison is { } poison && _rng.NextSingle() < chance * (dexterity / 100f + 103f) / 100f)
+        {
+            _poison = null;
+            Proc(poison, mob);
+        }
+        if (weapon.Proc is not { } proc || !mob.IsAlive || _rng.NextSingle() >= chance) return;
+        if (_player.Level < proc.Level) { Message?.Invoke("Your will is not sufficient to command this weapon."); return; }
+        Proc(proc, mob);
+    }
+
+    private void Proc(ItemEffect proc, CombatMob mob)
+    {
+        if (ItemSpells.Get(proc.SpellId) is { } spell) LandItemSpell(spell, mob);
+    }
+}

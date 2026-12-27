@@ -193,9 +193,11 @@ public sealed class NpcDef
     /// <summary>Everything except orcs leaves strangers alone here, as in classic Greater Faydark.</summary>
     public bool OnlyOrcsAttack { get; set; }
 
-    private bool Named(params string[] words) => words.Any(w => System.Text.RegularExpressions.Regex.IsMatch(Name, @"\b" + w, System.Text.RegularExpressions.RegexOptions.IgnoreCase));
+    private bool Named(params string[] words) => HasWord(Name, words);
+    internal static bool HasWord(string name, params string[] words) => words.Any(w => System.Text.RegularExpressions.Regex.IsMatch(name, @"\b" + w, System.Text.RegularExpressions.RegexOptions.IgnoreCase));
 
-    public bool IsUndead => Named("skeleton", "zombie", "ghoul", "ghost", "spectre", "spectral", "wraith", "mummy", "undead", "lich", "revenant");
+    public bool IsUndead => SoundsUndead(Name);
+    internal static bool SoundsUndead(string name) => HasWord(name, "skeleton", "zombie", "ghoul", "ghost", "spectre", "spectral", "wraith", "mummy", "undead", "lich", "revenant");
 
     /// <summary>Creatures of one group help each other. Null for animals and loners.</summary>
     public string? SocialGroup => Kind != NpcKind.Mob ? null

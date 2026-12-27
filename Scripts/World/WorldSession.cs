@@ -59,6 +59,8 @@ public sealed class WorldSession
     public string ZoneNotice { get; private set; } = "";
 
     public BenchmarkRunner? Benchmark { get; set; }
+    /// <summary>The guild hall, when this is the character's own starting zone.</summary>
+    public Vector3? HomeSpawn { get; private set; }
 
     private Vector3[]? _collisionFaces;
     private readonly Dictionary<(int X, int Z), List<int>> _floorGrid = new();
@@ -285,15 +287,9 @@ public sealed class WorldSession
             float spawnY = map.SampleHeight(focus.X, focus.Z, focus.Y) + 0.6f;
             var spawn = new Vector3(focus.X, spawnY, focus.Z);
             float facingYaw = session.CameraRig.Yaw + MathF.PI;
-            if (spawnOffsetOverride.HasValue)
-            {
-                float sx = focus.X + spawnOffsetOverride.Value.X;
-                float sz = focus.Z + spawnOffsetOverride.Value.Y;
-                if (!map.Contains(sx, sz)) { sx = focus.X; sz = focus.Z; }
-                spawn = new Vector3(sx, map.SampleHeight(sx, sz, focus.Y) + 0.6f, sz);
-                if (start != null) facingYaw = start.EqHeading * MathF.Tau / 512f;
-            }
-            else if (draft != null)
+            // Resolved on arrivals from elsewhere too, since Gate leads here.
+            bool atHome = start != null && EqAssetsIndex.CleanKey(start.ZoneCode) == zoneCode;
+            if (draft != null && (atHome || !spawnOffsetOverride.HasValue))
             {
                 // Spawn inside the class guild hall: EQ coordinates resolved through the zone regions map when
                 // available, otherwise the researched hall offset or the deterministic class ring offset.
@@ -315,6 +311,15 @@ public sealed class WorldSession
                     ? session.ClosestFloor(sx, sz, hallGroundY.Value - .94f, 2f) + 0.6f
                     : map.SampleHeight(sx, sz, focus.Y) + 0.6f;
                 spawn = new Vector3(sx, eqSpawnY, sz);
+                if (start != null) facingYaw = start.EqHeading * MathF.Tau / 512f;
+                if (atHome) session.HomeSpawn = spawn;
+            }
+            if (spawnOffsetOverride.HasValue)
+            {
+                float sx = focus.X + spawnOffsetOverride.Value.X;
+                float sz = focus.Z + spawnOffsetOverride.Value.Y;
+                if (!map.Contains(sx, sz)) { sx = focus.X; sz = focus.Z; }
+                spawn = new Vector3(sx, map.SampleHeight(sx, sz, focus.Y) + 0.6f, sz);
                 if (start != null) facingYaw = start.EqHeading * MathF.Tau / 512f;
             }
             session.PlayerSpawn = spawn;

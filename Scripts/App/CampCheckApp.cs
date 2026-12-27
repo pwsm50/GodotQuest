@@ -147,6 +147,24 @@ public abstract partial class CampCheckApp : Node3D
                 catch (Exception e) { GD.Print("MOBCLASS failed "+e); GetTree().Quit(1); }
                 return;
             }
+            string itemEffects = OS.GetEnvironment("CAMP_CHECK_ITEMFX_ONLY");
+            if (itemEffects != "")
+            {
+                try
+                {
+                    bool passed = ItemEffectChecks.RunRules();
+                    if (itemEffects != "1")
+                    {
+                        await StartWorldAsync(opts,false,CreateDefaultDraft(),itemEffects,null,"Item effect checks");
+                        if (_session?.Gameplay is not {} effectGame) { GetTree().Quit(1); return; }
+                        await ToSignal(GetTree().CreateTimer(.4),SceneTreeTimer.SignalName.Timeout);
+                        passed &= await ItemEffectChecks.RunZone(effectGame,_session);
+                    }
+                    GetTree().Quit(passed ? 0 : 1);
+                }
+                catch (Exception e) { GD.Print("ITEMFX failed "+e); GetTree().Quit(1); }
+                return;
+            }
             if (OS.GetEnvironment("CAMP_CHECK_INVENTORY_ONLY") == "1")
             {
                 await StartWorldAsync(opts,false,CreateDefaultDraft(),"gfaydark",null,"Inventory checks");
@@ -1129,6 +1147,7 @@ public abstract partial class CampCheckApp : Node3D
         var world = _session;
         world.Gameplay.WorldChanged += () => _worldChanged = true;
         world.Gameplay.DebugTravelRequested += zone => _ = DebugTravelAsync(world, zone);
+        world.Gameplay.SpellTravelRequested += (zone, place) => _ = SpellTravelAsync(world, zone, place);
         world.Gameplay.DebugCharacterRequested += next => _ = ChangeZoneAsync(new ZoneLineDef
         {
             Id = "debug-character", ToZone = world.ZoneCode, ToZoneName = world.Meta.ZoneName
@@ -1141,39 +1160,61 @@ public abstract partial class CampCheckApp : Node3D
         if (_changingZone || world != _session || world.Gameplay?.DebugTools is not { } panel) return;
         if (!CacheLayout.IsCacheCurrent(world.CacheRoot, zone.Code))
         {
-            panel.Report($"Preparing {zone.Name} for the first visit…", true);
-            try
-            {
-                var start = new System.Diagnostics.ProcessStartInfo("dotnet")
-                {
-                    WorkingDirectory = ProjectSettings.GlobalizePath("res://"),
-                    UseShellExecute = false, CreateNoWindow = true,
-                    RedirectStandardOutput = true, RedirectStandardError = true,
-                    ArgumentList = { "tools/CampCheck.Converter/bin/Release/net10.0/CampCheck.Converter.dll",
-                        "--zone", zone.Code, "--mob", "hum", "--assets", world.AssetsRoot, "--cache", world.CacheRoot }
-                };
-                using var job = System.Diagnostics.Process.Start(start)!;
-                var output = job.StandardOutput.ReadToEndAsync();
-                var error = job.StandardError.ReadToEndAsync();
-                await Task.WhenAll(job.WaitForExitAsync(), output, error);
-                if (job.ExitCode != 0 || !CacheLayout.IsCacheCurrent(world.CacheRoot, zone.Code))
-                    throw new InvalidOperationException(await error);
-            }
-            catch (Exception ex)
-            {
-                GD.PushWarning(ex.Message);
-                if (world == _session && !_changingZone)
-                    panel.Report($"Could not prepare {zone.Name}. See the game log for details.");
-                return;
-            }
-            if (world != _session || _changingZone) return;
-            panel.Report($"{zone.Name} ready.");
+            if (!await PrepareZoneAsync(world, zone, panel.Report)) return;
+            panel.Report($"{zone.Name} ready.", false);
             if (!world.Gameplay.Escape.DebugEnabled) return;
         }
         await ChangeZoneAsync(new ZoneLineDef { Id = "debug", ToZone = zone.Code, ToZoneName = zone.Name });
     }
 
-    private async Task ChangeZoneAsync(ZoneLineDef line, CharacterDraft? next = null)
+    private async Task SpellTravelAsync(WorldSession world, string code, SpellDestination? place)
+    {
+        if (_changingZone || _preparing || world != _session || world.Gameplay is not { } game) return;
+        if (!EqAssetsIndex.Load(world.AssetsRoot).Zones.TryGetValue(code, out EqZoneRef? zone))
+        {
+            game.ShowMessage($"The zone {code} is not in the local EverQuest files.", 5.0);
+            return;
+        }
+        if (!CacheLayout.IsCacheCurrent(world.CacheRoot, code) && !await PrepareZoneAsync(world, zone, (text, _) => game.ShowMessage(text, 5.0))) return;
+        await ChangeZoneAsync(new ZoneLineDef { Id = place == null ? "gate" : "spell", ToZone = code, ToZoneName = zone.Name }, arrival: place, toHome: place == null);
+    }
+
+    private bool _preparing;
+
+    /// <summary>Converts a zone on its first visit. False when that failed or the player has gone elsewhere meanwhile.</summary>
+    private async Task<bool> PrepareZoneAsync(WorldSession world, EqZoneRef zone, Action<string, bool> report)
+    {
+        report($"Preparing {zone.Name} for the first visit…", true);
+        _preparing = true;
+        try
+        {
+            var start = new System.Diagnostics.ProcessStartInfo("dotnet")
+            {
+                WorkingDirectory = ProjectSettings.GlobalizePath("res://"),
+                UseShellExecute = false, CreateNoWindow = true,
+                RedirectStandardOutput = true, RedirectStandardError = true,
+                ArgumentList = { "tools/CampCheck.Converter/bin/Release/net10.0/CampCheck.Converter.dll",
+                    "--zone", zone.Code, "--mob", "hum", "--assets", world.AssetsRoot, "--cache", world.CacheRoot }
+            };
+            using var job = System.Diagnostics.Process.Start(start)!;
+            var output = job.StandardOutput.ReadToEndAsync();
+            var error = job.StandardError.ReadToEndAsync();
+            await Task.WhenAll(job.WaitForExitAsync(), output, error);
+            if (job.ExitCode != 0 || !CacheLayout.IsCacheCurrent(world.CacheRoot, zone.Code))
+                throw new InvalidOperationException(await error);
+        }
+        catch (Exception ex)
+        {
+            GD.PushWarning(ex.Message);
+            if (world == _session && !_changingZone)
+                report($"Could not prepare {zone.Name}. See the game log for details.", false);
+            return false;
+        }
+        finally { _preparing = false; }
+        return world == _session && !_changingZone;
+    }
+
+    private async Task ChangeZoneAsync(ZoneLineDef line, CharacterDraft? next = null, SpellDestination? arrival = null, bool toHome = false)
     {
         if (_changingZone || _session == null || _opts == null) return;
         if (!SaveNow()) return;
@@ -1201,7 +1242,7 @@ public abstract partial class CampCheckApp : Node3D
             await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
             _session = null;
             _session = await WorldSession.BuildAsync(this, opts, false, _loading, draft, line.ToZone,
-                new Vector2(line.DestinationOffsetX, line.DestinationOffsetZ));
+                toHome ? null : new Vector2(line.DestinationOffsetX, line.DestinationOffsetZ));
             _loading.QueueFree();
             _loading = null;
             WireGameplay();
@@ -1211,6 +1252,8 @@ public abstract partial class CampCheckApp : Node3D
                 snapshot.Location = [position.X, position.Y, position.Z, yaw];
             }
             snapshot?.Restore(_session, travel: next == null);
+            if (arrival != null && _session.Gameplay?.Arrive(arrival) == false)
+                GD.Print($"Camp Check: no map to place the arrival in {line.ToZone}; using the zone's middle.");
             if (_save != null)
             {
                 _session.Gameplay!.BindChat(_save.Id);

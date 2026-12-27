@@ -48,6 +48,14 @@ public sealed partial class CombatMob
     /// <summary>The creature that summoned this one. It gives no reward and leaves with its owner.</summary>
     [JsonIgnore] public CombatMob? Owner { get; set; }
     [JsonIgnore] public CombatMob? Pet { get; set; }
+    // EverQuest's body numbers. Where no source gives one, the name decides.
+    public bool IsUndead => Profile.BodyType > 0 ? Profile.BodyType is 3 or 8 or 12 : Content.NpcDef.SoundsUndead(Name);
+    public bool IsSummoned => Profile.BodyType > 0 ? Profile.BodyType is 24 or 27 or 28 : Content.NpcDef.HasWord(Name, "elemental");
+    public bool IsAnimal => Profile.BodyType > 0 ? Profile.BodyType == 21
+        : Content.NpcDef.HasWord(Name, "wolf", "bear", "bat", "rat", "snake", "lion", "puma", "alligator", "crocodile", "shark", "piranha");
+    /// <summary>Whether a character hidden by magic escapes this creature's notice.</summary>
+    public bool Overlooks(CharacterState player)
+        => player.IsInvisible && !Profile.SeesInvisible || player.HidesFromUndead && IsUndead && !Profile.SeesHiddenFromUndead;
     public bool IsEnraged => EnrageRemaining > 0f;
 
     internal float EnrageRemaining, EnrageWait, SummonWait, NextLook, ClassAttackWait, RegenWait;
@@ -321,6 +329,7 @@ public sealed partial class CombatEngine
             return true;
         }
 
+        if (_player.IsInvulnerable) { Message?.Invoke($"The {spell.Name} spell cannot reach you."); return false; }
         int strength = SpellStrength(spell.Resist, PlayerResist(spell.Resist), mob.Level, _player.Level, spell.ResistAdjust + resistAdjust, spell.IsDirectDamage, targetIsPlayer: true, spell.IsLifetap);
         if (strength <= 0)
         {
@@ -376,7 +385,7 @@ public sealed partial class CombatEngine
             else if (fx.Kind == 27) DispelPlayer(value);
         }
         ThrowPlayer(mob, spell);
-        ActiveEffect? lasting = BuildMobEffect(spell, mob.Level, onPlayer: true);
+        ActiveEffect? lasting = SpellEffects.Build(spell, mob.Level, _player.Level, onPlayer: true, _rng);
         if (lasting != null)
         {
             _player.AddEffect(lasting);
@@ -397,7 +406,7 @@ public sealed partial class CombatEngine
             if (value > 0 && (fx.Kind == 101 || fx.Kind is 0 or 79 && (spell.DurationFormula == 0 || fx.Kind == 79 && !spell.Has(69))))
                 HealMob(target, fx.Kind == 101 ? target.MaxHp : value);
         }
-        ActiveEffect? lasting = BuildMobEffect(spell, casterLevel, onPlayer: false);
+        ActiveEffect? lasting = SpellEffects.Build(spell, casterLevel, target.Level, onPlayer: false, _rng);
         if (lasting == null) return;
         target.Effects.RemoveAll(e => e.Id == lasting.Id);
         target.Effects.Add(lasting);
@@ -431,67 +440,6 @@ public sealed partial class CombatEngine
         if (buff == null || !Roll(50 + strength * 5)) return;
         _player.RemoveEffect(buff.Id);
         Message?.Invoke($"{buff.Name} fades.");
-    }
-
-    private ActiveEffect? BuildMobEffect(MobSpell spell, int level, bool onPlayer)
-    {
-        float seconds = spell.Duration(level), held = 0f;
-        var effect = new ActiveEffect
-        {
-            Id = spell.EffectId, Name = spell.Name, Source = "Spell", IsDebuff = !spell.IsBeneficial,
-            IconGlyph = spell.Name.Length > 0 ? spell.Name[..1].ToUpperInvariant() : "*",
-        };
-        bool any = false;
-        int targetLevel = onPlayer ? _player.Level : level;
-        foreach (MobSpellEffect fx in spell.Effects)
-        {
-            int value = fx.Value(level, _rng);
-            bool lasts = seconds != 0f, used = true;
-            if (fx.HasLevelLimit && fx.Max > 0 && targetLevel > fx.Max) continue;
-            if (fx.Kind is 21 or 64) { effect.IsStun = true; held = Math.Max(held, Math.Clamp(value / 1000f, 0.5f, 12f)); any = true; continue; }
-            if (!lasts) continue;
-            switch (fx.Kind)
-            {
-                case 0 or 100: effect.HpPerTick += value; break;
-                case 1: effect.AcModifier += value / 3; break;
-                case 2: effect.AttackModifier += value; break;
-                case 3: if (value < 0) { effect.SlowPct = Math.Max(effect.SlowPct, -value); effect.IsSnare = true; } else effect.RunSpeedPct = value; break;
-                case 4: AddStat(StatId.Strength, value); break;
-                case 5: AddStat(StatId.Dexterity, value); break;
-                case 6: AddStat(StatId.Agility, value); break;
-                case 7: AddStat(StatId.Stamina, value); break;
-                case 8: AddStat(StatId.Intelligence, value); break;
-                case 9: AddStat(StatId.Wisdom, value); break;
-                case 10: AddStat(StatId.Charisma, value); break;
-                // Percent of normal attack speed.
-                case 11: if (value >= 100) effect.HastePct = value - 100; else if (onPlayer) effect.HastePct = value - 100; else effect.SlowPct = 100 - value; break;
-                case 15: effect.ManaPerTick += value; break;
-                case 20: effect.IsBlind = true; break;
-                case 22: effect.IsCharm = true; break;
-                case 23: effect.IsFear = true; break;
-                case 31: effect.IsMez = true; break;
-                case 46: AddResist(ResistType.Fire, value); break;
-                case 47: AddResist(ResistType.Cold, value); break;
-                case 48: AddResist(ResistType.Poison, value); break;
-                case 49: AddResist(ResistType.Disease, value); break;
-                case 50: AddResist(ResistType.Magic, value); break;
-                case 111: foreach (ResistType type in Enum.GetValues<ResistType>()) if (type != ResistType.None) AddResist(type, value); break;
-                case 55: effect.Rune += value; break;
-                case 59: effect.DamageShield += Math.Abs(value); break;
-                case 69: effect.MaxHpModifier += value; break;
-                case 96: effect.IsSilence = true; break;
-                case 99: effect.IsRoot = true; break;
-                default: used = false; break;
-            }
-            any |= used;
-        }
-        if (!any) return null;
-        // A stun has its own length. The rest of the spell, if it has any, lasts as long as the spell.
-        effect.DurationSeconds = effect.RemainingSeconds = seconds == 0f ? held : seconds < 0f ? 0f : effect.IsStun ? held : seconds;
-        return effect;
-
-        void AddStat(StatId stat, int value) => effect.StatModifiers[stat] = effect.StatModifiers.GetValueOrDefault(stat) + value;
-        void AddResist(ResistType type, int value) => effect.ResistModifiers[ResistCode(type)] = effect.ResistModifiers.GetValueOrDefault(ResistCode(type)) + value;
     }
 
     // ------------------------------------------------------------------------------------------------ mana, stamina and special abilities

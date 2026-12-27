@@ -17,6 +17,9 @@ public partial class PlayerController : CharacterBody3D
     public const float SwimSpeedFactor = 0.7f;
     /// <summary>The fastest anyone sinks after a fall. It keeps every plunge to a few metres, whatever the height.</summary>
     private const float PlungeSpeed = 9f;
+    /// <summary>How fast a levitating player sinks. No source gives a number, so it is set by feel.</summary>
+    private const float LevitateSinkSpeed = 2.5f;
+    private const float LevitateRiseSpeed = 2f;
     public const float JumpHeightMeters = 1.2f;
     public const float Gravity = 24f;
     public const float StepHeight = 1.0f;
@@ -51,9 +54,11 @@ public partial class PlayerController : CharacterBody3D
     private readonly List<AnimationPlayer> _animPlayers = new();
     private readonly Dictionary<AvatarAnimState, string> _clips = new();
     private readonly KinematicCollision3D _stepCollision = new();
-    private readonly float _templateRestHeight;
+    private float _templateRestHeight;
     private float _templateRestMinY;
     private readonly float _fallbackModelScale;
+    private readonly NearMobTemplate _ownLook;
+    private float _ownHeight;
     private string? _idleClip;
     private string? _walkClip;
     private string? _runClip;
@@ -196,8 +201,8 @@ public partial class PlayerController : CharacterBody3D
         // Race height comes from the EQ race table (Human 2.16 m, Wood Elf 1.80 m, Ogre 3.24 m, ...).
         // Stale caches can hold a wrong HeightMeters, so known races never trust it.
         _visualHeight = EqRaceHeights.ResolveHeightMeters(meta.Mob.Code, meta.Mob.Name, meta.Mob.HeightMeters, out _);
-        _templateRestHeight = template.RestHeight;
-        _templateRestMinY = template.RestMinY;
+        _ownLook = template;
+        _ownHeight = _visualHeight;
         _fallbackModelScale = meta.UnitScale > 1e-4f && meta.UnitScale < 1.0f ? meta.UnitScale : EqRaceHeights.CharacterMetersPerFoot;
 
         _collisionShape = new CollisionShape3D
@@ -213,24 +218,64 @@ public partial class PlayerController : CharacterBody3D
             Name = "PlayerModel",
         };
         AddChild(_modelRoot);
-        ApplyVisualHeight();
 
         FacingYaw = facingYaw;
         _modelRoot.Rotation = new Vector3(0f, FacingYaw + ModelFacingOffsetYaw, 0f);
-        Node avatar = template.Template.Duplicate();
-        _modelRoot.AddChild(avatar);
-
-        CollectClips(avatar);
-
         Position = spawn;
         _lastSafe = spawn;
+        BuildAvatar(template);
+    }
+
+    private void BuildAvatar(NearMobTemplate template)
+    {
+        _templateRestHeight = template.RestHeight;
+        _templateRestMinY = template.RestMinY;
+        ApplyVisualHeight();
+        Node avatar = template.Template.Duplicate();
+        _modelRoot.AddChild(avatar);
+        CollectClips(avatar);
         PlayClip(_idleClip, 1f, force: true);
         template.FitStandingPose(_modelRoot, sole =>
         {
             _templateRestMinY = sole;
             _modelRoot.Position = Vector3.Down * (_templateRestMinY * _modelScale);
         });
-        _currentState = AvatarAnimState.Idle;
+        _baseState = _currentState = AvatarAnimState.Idle;
+    }
+
+    /// <summary>Whether the body is another race's for now.</summary>
+    internal bool InIllusion { get; private set; }
+    /// <summary>Slow falls, and a walk over water.</summary>
+    internal bool IsLevitating { get; set; }
+
+    internal void ShowIllusion(NearMobTemplate look, float heightMeters)
+    {
+        InIllusion = true;
+        SwapAvatar(look, heightMeters);
+    }
+
+    internal void EndIllusion()
+    {
+        if (!InIllusion) return;
+        InIllusion = false;
+        SwapAvatar(_ownLook, _ownHeight);
+    }
+
+    private void SwapAvatar(NearMobTemplate look, float heightMeters)
+    {
+        foreach (Node old in _modelRoot.GetChildren())
+        {
+            _modelRoot.RemoveChild(old);
+            old.Free();
+        }
+        _animPlayers.Clear();
+        _clips.Clear();
+        (Gait, Shot, Instrument) = (null, null, null);
+        _oneShotState = null;
+        _oneShotRemaining = 0f;
+        _currentClip = null;
+        _visualHeight = heightMeters;
+        BuildAvatar(look);
     }
 
     private void ApplyVisualHeight()
@@ -259,7 +304,7 @@ public partial class PlayerController : CharacterBody3D
     public void SetVisualHeightMeters(float heightMeters)
     {
         if (float.IsNaN(heightMeters) || heightMeters <= 0.1f) return;
-        _visualHeight = Mathf.Clamp(heightMeters, 0.4f, EqRaceHeights.MaxHeightMeters);
+        _ownHeight = _visualHeight = Mathf.Clamp(heightMeters, 0.4f, EqRaceHeights.MaxHeightMeters);
         ApplyVisualHeight();
     }
 
@@ -446,8 +491,10 @@ public partial class PlayerController : CharacterBody3D
             else if (jumpPressed) _spaceWindow = .32;
         }
         bool grounded = IsGrounded;
+        // Levitation lifts the feet out of the water, even off the bottom.
+        if (IsLevitating && !_dead && Submerged(.05f)) grounded = false;
         // Shallow ground ends the swim.
-        _swimming = !Flying && (_swimming ? Submerged(.1f) && (Submerged(.6f) || !CanStand(grounded)) : Submerged(.7f));
+        _swimming = !Flying && !IsLevitating && (_swimming ? Submerged(.1f) && (Submerged(.6f) || !CanStand(grounded)) : Submerged(.7f));
         float runSpeed = MathF.Max(0.5f, MoveSpeedMetersPerSecond);
         // Shift dives while swimming, so it does not also slow the swimmer.
         float speed = DebugMovement ? DebugSpeed : walk && !_swimming ? WalkSpeed * (runSpeed / RunSpeed) : runSpeed;
@@ -492,6 +539,7 @@ public partial class PlayerController : CharacterBody3D
             Vector3 horizontal = new(Velocity.X, 0f, Velocity.Z);
             if (wishDir.LengthSquared() > 1e-6f)
                 horizontal = horizontal.MoveToward(wishDir * speed, AirSteerAcceleration * dt);
+            if (IsLevitating && !_dead) horizontal = wishDir * speed;
             horizontalBefore = horizontal;
             if (legacyCameraRelative && horizontal.LengthSquared() > 0.09f)
             {
@@ -506,7 +554,10 @@ public partial class PlayerController : CharacterBody3D
             Velocity = new Vector3(Velocity.X, JumpSpeed, Velocity.Z);
             grounded = false;
         }
-        if ((!Flying || _dead) && !grounded && !_swimming)
+        if (IsLevitating && !Flying && !_dead && !grounded)
+            Velocity = new Vector3(Velocity.X, Submerged(.05f) ? LevitateRiseSpeed : Submerged(-.02f) && Velocity.Y <= LevitateRiseSpeed ? 0f
+                : MathF.Max(Velocity.Y - Gravity * dt, -LevitateSinkSpeed), Velocity.Z);
+        else if ((!Flying || _dead) && !grounded && !_swimming)
             Velocity = new Vector3(Velocity.X, Velocity.Y - Gravity * dt, Velocity.Z);
         else if (!Flying && !_swimming && Velocity.Y < 0f)
             Velocity = new Vector3(Velocity.X, 0f, Velocity.Z);
@@ -574,7 +625,7 @@ public partial class PlayerController : CharacterBody3D
         // Animate at the distance covered along the hill, excluding vertical stair snaps.
         float strideSpeed = runningOnGround && IsOnFloor()
             ? Math.Min(actualDelta.Length() / dt, horizontalBefore.Length()) : planarSpeed;
-        UpdateAnimation(_swimming ? Velocity.Length() : strideSpeed, IsGrounded || _swimming || Phasing, dt);
+        UpdateAnimation(_swimming ? Velocity.Length() : strideSpeed, IsGrounded || _swimming || Phasing || IsLevitating, dt);
         UpdateInstrument();
 
         // A long drop from a platform can still have valid terrain below it.

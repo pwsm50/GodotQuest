@@ -2,6 +2,7 @@
 // node tools/import-loot.cjs <alkabor_*.sql> [quarm_*.sql]
 // The optional second dump is only compared, never imported. See docs/reference/loot-tables.md and merchants.md.
 const fs=require('fs'),path=require('path');
+const {spellRow,isPetSpell}=require('./eq-spells.cjs');
 const repo=path.join(__dirname,'..'),zonesDir=path.join(repo,'docs/research/zone-populations/zones');
 const [,,source,compare]=process.argv;
 if(!source) throw Error('usage: node tools/import-loot.cjs <takp.sql> [quarm.sql]');
@@ -17,7 +18,7 @@ const anyState=x=>[FLAGS,...EARLIER].some(flags=>active(x,flags));
 function split(s){return (s||'').split(',').filter(Boolean)}
 
 function readDump(file){
-  const want=new Set(['npc_types','loottable','loottable_entries','lootdrop','lootdrop_entries','items','global_loot','spells_new','merchantlist']);
+  const want=new Set(['npc_types','loottable','loottable_entries','lootdrop','lootdrop_entries','items','global_loot','spells_new','merchantlist','pets']);
   const t=fs.readFileSync(file,'latin1'),cols={},db={};
   for(const m of t.matchAll(/^CREATE TABLE `(\w+)` \(([\s\S]*?)^\)/gm))
     if(want.has(m[1])) { cols[m[1]]=[...m[2].matchAll(/^\s*`(\w+)`/gm)].map(x=>x[1]); db[m[1]]=[]; }
@@ -49,7 +50,7 @@ function readDump(file){
   const index=(rows,key)=>new Map(rows.map(r=>[r[key],r]));
   return {npcs:index(db.npc_types,'id'),items:index(db.items,'id'),tables:index(db.loottable,'id'),drops:index(db.lootdrop,'id'),
     tableEntries:group(db.loottable_entries,'loottable_id'),dropEntries:group(db.lootdrop_entries,'lootdrop_id'),
-    globals:db.global_loot,stock:group(db.merchantlist,'merchantid'),spells:index(db.spells_new,'id')};
+    globals:db.global_loot,pets:db.pets,stock:group(db.merchantlist,'merchantid'),spells:index(db.spells_new,'id')};
 }
 const db=readDump(source);
 
@@ -88,6 +89,8 @@ for(const [drop,{npc,entries}] of Object.entries(LOST_DROPS)){
 // ---------------------------------------------------------------- tables
 const clean=s=>s.replace(/^#+/,'').replace(/_/g,' ').replace(/`/g,"'").trim();
 const num=x=>+(+x).toFixed(4);
+// Other values than 1 mark items that EverQuest never stacks. Their count is a number of charges.
+const stacks=i=>i.stackable===1&&i.stacksize>1;
 const tables={},drops={},used=new Set,rejected=new Set;
 // No classic item had a required level, so these are ungated drops from later revamps.
 const later=id=>db.items.get(id).reqlevel>0&&!!rejected.add(db.items.get(id).Name);
@@ -136,7 +139,7 @@ function addTable(id,minLevel){
   const groups=[];
   for(const [e,entries] of lists){
     const rows=entries.map(x=>{ used.add(x.item_id); const item=db.items.get(x.item_id);
-      return [x.item_id,num(x.chance),item.stackable?Math.max(1,x.item_charges):1,Math.max(1,x.multiplier)]; });
+      return [x.item_id,num(x.chance),stacks(item)?Math.max(1,x.item_charges):1,Math.max(1,x.multiplier)]; });
     if(drops[e.lootdrop_id]&&JSON.stringify(drops[e.lootdrop_id])!==JSON.stringify(rows)) throw Error(`drop list ${e.lootdrop_id} differs between tables`);
     drops[e.lootdrop_id]=rows;
     groups.push([e.lootdrop_id,e.multiplier,e.probability,e.droplimit,e.mindrop,e.multiplier_min]);
@@ -179,11 +182,28 @@ const RACES='Human Barbarian Erudite,Wood Elf,High Elf,Dark Elf,Half Elf,Dwarf,T
 const STATS={ac:'AC',hp:'HP',mana:'MANA',astr:'STR',asta:'STA',aagi:'AGI',adex:'DEX',awis:'WIS',aint:'INT',acha:'CHA',
   mr:'SV_MAGIC',fr:'SV_FIRE',cr:'SV_COLD',dr:'SV_DISEASE',pr:'SV_POISON'};
 const slug=s=>s.toLowerCase().replace(/[`']/g,'').replace(/[^a-z0-9]+/g,'_').replace(/^_|_$/g,'');
+// Effects. The source marks what kind each one is: a click anywhere (1), only while worn (4) or only for the item's own
+// classes (5), a worn effect (2), or one that uses the item up (3). Old rows keep a worn effect in the proc column too.
+const WORN=2,EXPENDABLE=3,POTION=21,BOOK=2,SUMMON_ITEM=32,HASTE=998;
+const itemSpells=new Set;
+function effectsOf(i){
+  const o={},known=id=>id>0&&db.spells.has(id);
+  const use=id=>{itemSpells.add(id);return id};
+  if(i.itemclass===BOOK) return o;
+  if(known(i.clickeffect)) o.click=[use(i.clickeffect),i.clicktype,Math.max(0,i.casttime),i.maxcharges>0?i.maxcharges:0,i.clicklevel2,+(i.clicktype===EXPENDABLE||i.itemtype===POTION)];
+  if(i.worntype===WORN&&i.worneffect!==HASTE&&(known(i.worneffect)||known(i.proceffect))) o.worn=[use(known(i.worneffect)?i.worneffect:i.proceffect),i.wornlevel];
+  else if(known(i.proceffect)) o.proc=[use(i.proceffect),i.proclevel];
+  return o;
+}
+// What the clicked spells make.
+for(const id of [...used]){
+  const s=db.spells.get(effectsOf(db.items.get(id)).click?.[0]);
+  for(let k=1;s&&k<=12;k++) if(s['effectid'+k]===SUMMON_ITEM&&db.items.has(s['effect_base_value'+k])) used.add(s['effect_base_value'+k]);
+}
 // Saves hold these ids. What only merchants sell comes last and never changes the id of something that drops.
 const names=new Map; for(const id of dropped){const k=slug(db.items.get(id).Name);names.set(k,(names.get(k)??0)+1)}
 const sold=[...used].filter(id=>!dropped.has(id)).sort((a,b)=>a-b),taken=new Set([...names.keys()]);
 const soldKeys=new Map; for(const id of sold){const k=slug(db.items.get(id).Name);soldKeys.set(id,taken.has(k)?`${k}_${id}`:k);taken.add(k)}
-const spell=id=>id>0?db.spells.get(id)?.name:undefined;
 const items=[...[...dropped].sort((a,b)=>a-b),...sold].map(id=>{
   const i=db.items.get(id),key=slug(i.Name),o={eq:id,id:soldKeys.get(id)??(names.get(key)>1?`${key}_${id}`:key),name:i.Name.replace(/`/g,"'").trim(),icon:i.icon,price:i.price,type:i.itemtype};
   const set=(k,v)=>{if(v) o[k]=v};
@@ -193,15 +213,15 @@ const items=[...[...dropped].sort((a,b)=>a-b),...sold].map(id=>{
   if(i.damage>0&&i.delay>0) { o.damage=i.damage; o.delay=i.delay; }
   if(i.idfile&&/^IT\d+$/i.test(i.idfile)&&i.idfile!=='IT63') o.model=i.idfile.toLowerCase();
   set('material',i.material); if(i.color&0xffffff) o.color=(i.color&0xffffff).toString(16).padStart(6,'0');
-  if(i.stackable) o.stack=Math.max(2,i.stacksize||20);
+  if(stacks(i)) o.stack=i.stacksize;
   if(i.itemclass===1) o.bag=i.bagslots;
   if(i.itemclass===2) o.book=1;
   const mask=i.classes&0x3fff;
   if(i.slots&&mask!==0x3fff) o.classes=CLASSES.filter((_,b)=>mask>>b&1).join(' ');
   const races=i.races&0xfff;
   if(i.slots&&races!==0xfff) o.races=RACES.filter((_,b)=>races>>b&1).join(', ');
-  if(i.worneffect===998) o.haste=i.wornlevel+1; else set('worn',spell(i.worneffect));
-  set('click',spell(i.clickeffect)); set('proc',spell(i.proceffect)); 
+  if(i.worneffect===HASTE) o.haste=i.wornlevel+1;
+  Object.assign(o,effectsOf(i));
   const flags=[i.magic&&'Magic',i.lore.startsWith('*')&&'Lore',i.nodrop===0&&'No Drop',i.norent===0&&'No Rent'].filter(Boolean).join(', ');
   set('flags',flags);
   return o;
@@ -210,6 +230,15 @@ const items=[...[...dropped].sort((a,b)=>a-b),...sold].map(id=>{
 const lines=(o,f)=>'{\n'+Object.entries(o).map(([k,v])=>`${JSON.stringify(k)}:${JSON.stringify(f?f(v):v)}`).join(',\n')+'\n}';
 const out=path.join(repo,'Scripts/Game/Content');
 fs.writeFileSync(path.join(out,'Loot.items.json'),'[\n'+items.map(i=>JSON.stringify(i)).join(',\n')+'\n]\n');
+const spells={},pets={};
+for(const id of [...itemSpells].sort((a,b)=>a-b)){
+  const s=db.spells.get(id); spells[id]=spellRow(s);
+  if(!isPetSpell(s)) continue;
+  const n=db.npcs.get(db.pets.find(p=>p.type===s.teleport_zone&&p.petpower<=0)?.npcID); if(!n) throw Error(`no pet ${s.teleport_zone}`);
+  // race, level, hit points, lowest and highest hit, attack delay
+  pets[s.teleport_zone]=[n.race,n.level,n.hp,n.mindmg,n.maxdmg,n.attack_delay];
+}
+fs.writeFileSync(path.join(out,'ItemSpells.json'),`{"source":${JSON.stringify(path.basename(source))},\n"spells":${lines(spells)},\n"pets":${lines(pets)}}\n`);
 fs.writeFileSync(path.join(out,'Loot.tables.json'),`{"source":${JSON.stringify(path.basename(source))},\n"zones":${lines(zoneIndex)},\n"npcs":${lines(npcs)},\n"tables":${lines(tables)},\n"drops":${lines(drops)}}\n`);
 
 fs.writeFileSync(path.join(out,'Merchants.json'),`{"source":${JSON.stringify(path.basename(source))},\n"npcs":${lines(merchants)},\n"faydark":${lines(faydark)},\n"stock":${lines(stock)},\n"prices":${JSON.stringify(prices)}}\n`);

@@ -51,7 +51,7 @@ The rules follow the TAKP server.
 ## Where the game differs
 
 - A frightened player runs. A charmed one loses control and stands still instead of fighting.
-- Rain spells land once. Strong knockback moves the player, weak knockback does not. Illusions, levitation and invisibility do nothing yet.
+- Rain spells land once. Strong knockback moves the player, weak knockback does not. Creatures do not use illusions, levitation or invisibility.
 - Bards have no songs, because the source gives them none.
 - Creatures do not gate. They only do from the first expansion on.
 - Free spells without a pause of their own wait at least 6 seconds.

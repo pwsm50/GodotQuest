@@ -251,6 +251,7 @@ public partial class Hud : CanvasLayer
         _root.AddChild(_extended);
         UiKit.Place(_extended,Control.LayoutPreset.CenterRight,-348,-24,-28,20);
         _buffs=Folio.At(_root,new EffectStrip(false),28,152,48,48);
+        _buffs.Removed+=id=>_character?.RemoveEffect(id);
         _debuffs=Folio.At(_root,new EffectStrip(true),28,210,48,48);
         _songs=new SongRow();
         _root.AddChild(_songs);

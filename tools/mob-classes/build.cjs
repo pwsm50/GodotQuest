@@ -6,6 +6,7 @@
 // reconstruction, not launch data, so every row it gives carries that limit.
 const fs = require('node:fs');
 const path = require('node:path');
+const {spellKey, periodOf, isPetSpell, spellRow} = require('../eq-spells.cjs');
 
 const root = path.join(__dirname, '..', '..');
 const zonesDir = path.join(root, 'docs/research/zone-populations/zones');
@@ -22,13 +23,10 @@ const pets = new Map(tables.pets.filter(row => row.petpower <= 0).map(row => [ro
 
 // EQ class id to the spell list that class uses when a creature names none.
 const classLists = {2: 1, 12: 2, 11: 3, 13: 4, 14: 5, 10: 6, 6: 7, 3: 8, 5: 9, 4: 10};
-const harmTouch = 88, layOnHands = 87, completeHealing = 13;
+const harmTouch = 88, layOnHands = 87;
 
 // What the client of 14 March 2000 knew, just before the first expansion. Spells that no class could
-// learn by level 50 leave the lists, and mana, casting time and range follow that file.
-const period = new Map(Object.entries(JSON.parse(fs.readFileSync(path.join(__dirname, 'spells-2000-03-14.json'))).spells)
-    .map(([name, row]) => [spellKey(name), {name, level: row[0], mana: row[1], cast: row[2], range: row[3]}]));
-const periodNames = {110: 'Malise', 111: 'Malisement', 131: 'Enstill', 473: 'Invoke Fear2'};
+// learn by level 50 leave the lists, and mana, casting time and range follow that file (tools/eq-spells.cjs).
 const highestLevel = 50, dropped = new Map();
 // Rampage, area rampage and flurry came with the patch of 8 December 2000.
 const laterSpecials = new Set(['3', '4', '5']);
@@ -104,22 +102,7 @@ const outSpells = {};
 for (const id of usedSpells) if (spells.get(id)?.RecourseLink > 0) usedSpells.add(spells.get(id).RecourseLink);
 for (const id of [...usedSpells].sort((a, b) => a - b)) {
     const spell = spells.get(id);
-    if (!spell) continue;
-    const effects = [];
-    for (let slot = 1; slot <= 12; slot++) {
-        const effect = spell['effectid' + slot], base = spell['effect_base_value' + slot];
-        if (effect === 254 || (effect === 10 && !base)) continue;
-        effects.push([effect, id === completeHealing ? 10000 : base, spell['max' + slot], spell['formula' + slot], spell['effect_limit_value' + slot]]);
-    }
-    outSpells[id] = {
-        name: periodNames[id] || spell.name.trim(), cast: periodOf(spell)?.cast || spell.cast_time, recovery: spell.recovery_time, recast: spell.recast_time,
-        mana: periodOf(spell)?.mana || spell.mana, range: periodOf(spell)?.range || spell.range, area: spell.aoerange, target: spell.targettype,
-        resist: spell.resisttype, resistDiff: spell.ResistDiff, good: spell.goodEffect,
-        durationFormula: spell.buffdurationformula, duration: spell.buffduration, push: spell.pushback,
-        onYou: spell.cast_on_you || '', onOther: spell.cast_on_other || '', fades: spell.spell_fades || '',
-        pet: isPetSpell(spell) ? spell.teleport_zone : '', recourse: spell.RecourseLink > 0 ? spell.RecourseLink : 0,
-        effects
-    };
+    if (spell) outSpells[id] = spellRow(spell);
 }
 
 const section = (name, value) => `"${name}":{\n${Object.entries(value).map(([key, row]) =>
@@ -157,7 +140,8 @@ function addProjectEq(zone, row) {
 }
 
 // name, level, max level, source, class, spell list (negative: the class default, inferred), mana,
-// [str sta dex agi int wis cha], [mr cr dr fr pr], [ac, min hit, max hit, delay], special abilities, faction
+// [str sta dex agi int wis cha], [mr cr dr fr pr], [ac, min hit, max hit, delay], special abilities, faction,
+// [body type, sees invisible, sees invisible to undead]
 function typeRow(row) {
     const eqClass = classOf(row.class);
     const listed = row.npc_spells_id === beastlordList ? classLists[shaman] : row.npc_spells_id;
@@ -167,7 +151,8 @@ function typeRow(row) {
         list || (classLists[eqClass] ? -classLists[eqClass] : 0), row.mana || 0,
         [row.STR, row.STA, row.DEX, row.AGI, row._INT, row.WIS, row.CHA],
         [row.MR, row.CR, row.DR, row.FR, row.PR], [row.AC, row.mindmg, row.maxdmg, row.attack_delay],
-        (row.special_abilities || '').split('^').filter(part => part && !laterSpecials.has(part.split(',')[0])).join('^'), factions.get(row.npc_faction_id)?.primaryfaction || 0];
+        (row.special_abilities || '').split('^').filter(part => part && !laterSpecials.has(part.split(',')[0])).join('^'), factions.get(row.npc_faction_id)?.primaryfaction || 0,
+        [row.bodytype || 0, row.see_invis || 0, row.see_invis_undead || 0]];
 }
 
 // 20 to 34 are the guild masters of classes 1 to 15. 40, 41 and 61 trade and do not fight as a class.
@@ -175,8 +160,6 @@ function classOf(id) {
     const eqClass = id >= 20 && id <= 34 ? id - 19 : id >= 1 && id <= 15 ? id : 1;
     return eqClass === beastlord ? shaman : eqClass;
 }
-function spellKey(name) { return name.toLowerCase().replace(/[^a-z0-9]/g, ''); }
-function periodOf(spell) { return period.get(spellKey(periodNames[spell.id] || spell.name)); }
 // A spell that a class learns must be learnable at the time. Spells only creatures have stay.
 function isLater(spell) {
     const known = periodOf(spell);
@@ -187,9 +170,6 @@ function cleanName(name) { return name.replace(/^[#!]+/, '').replace(/_/g, ' ').
 function zoneIndex(zone) {
     if (!zoneNames.includes(zone)) zoneNames.push(zone);
     return zoneNames.indexOf(zone);
-}
-function isPetSpell(spell) {
-    return Array.from({length: 12}, (_, i) => spell['effectid' + (i + 1)]).some(effect => effect === 33 || effect === 71);
 }
 function launch(entry) {
     const later = entry.min_expansion > 0 || (entry.content_flags || '').includes('OldPlane_') === false

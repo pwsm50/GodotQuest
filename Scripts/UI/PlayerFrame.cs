@@ -286,8 +286,8 @@ internal partial class PlayerFrame : PanelContainer
         else if (_model!=null) _portrait.ShowActorPortrait(_model);
     }
 
-    internal float SpaceAbove=>_above && _character?.ActiveEffects.Count>0 ? (_effects?.Size.Y??0)+5 : 0;
-    internal float SpaceBelow=>!_above && _character?.ActiveEffects.Count>0 ? (_effects?.Size.Y??0)+5 : 0;
+    internal float SpaceAbove=>_above && _character?.ActiveEffects.Any(e=>!e.IsWorn)==true ? (_effects?.Size.Y??0)+5 : 0;
+    internal float SpaceBelow=>!_above && _character?.ActiveEffects.Any(e=>!e.IsWorn)==true ? (_effects?.Size.Y??0)+5 : 0;
 
     private void PlaceEffects()
     {

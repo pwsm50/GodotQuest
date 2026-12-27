@@ -47,6 +47,18 @@ public enum ItemKind
     Other,
 }
 
+/// <param name="Level">The level a proc needs, or the strength of a worn effect. Zero means none given.</param>
+public sealed record ItemEffect(int SpellId, int Level);
+
+public enum ItemClickRule { Anywhere = 1, UsedUp = 3, Worn = 4, ByClass = 5 }
+
+/// <param name="CastSeconds">Zero goes off at once.</param>
+/// <param name="Charges">Zero for no limit.</param>
+/// <param name="Level">Level needed, which counts only for items with a casting time that name their wearer.</param>
+/// <param name="UsedUp">The item is gone after its last charge.</param>
+/// <param name="Classes">Classes that may use it. Empty for all.</param>
+public sealed record ItemClick(int SpellId, ItemClickRule Rule, float CastSeconds, int Charges, int Level, bool UsedUp, IReadOnlyList<string> Classes);
+
 /// <summary>Weapon model hints matched against local extracted EQ assets, with a procedural fallback shape.</summary>
 public sealed class WeaponVisualDef
 {
@@ -99,6 +111,12 @@ public sealed class ItemDef
     public string Description { get; set; } = "";
     public List<string> AllowedClasses { get; set; } = new();
     public bool ClassicEra { get; set; } = true;
+    /// <summary>What a right-click on the item casts.</summary>
+    public ItemClick? Click { get; set; }
+    /// <summary>What the weapon sometimes casts in a fight, or what a poison puts on a weapon.</summary>
+    public ItemEffect? Proc { get; set; }
+    /// <summary>What the item does as long as it is worn.</summary>
+    public ItemEffect? Worn { get; set; }
 
     public int Ac => Stat("AC");
     public bool IsWeapon => Slot is EquipSlot.MainHand or EquipSlot.OffHand or EquipSlot.Range && WeaponDamage > 0;
@@ -122,17 +140,18 @@ public sealed class ItemDef
         _ => slot,
     };
 
+    /// <summary>It goes on a weapon instead of being cast.</summary>
+    public bool IsPoison => Kind == ItemKind.Other && ItemType == "Poison" && Proc != null;
+    public bool IsUsable => Click != null || IsPoison;
+    /// <summary>Charges left after some were used, or below zero for no limit. Every one of a stack holds one.</summary>
+    public int ChargesLeft(int used, int count = 1)
+        => StackLimit > 1 ? count : IsPoison ? Math.Max(0, 1 - used) : Click is { Charges: > 0 } click ? Math.Max(0, click.Charges - used) : -1;
+    /// <summary>Whether using it up takes the item away. Wands and the like stay, but empty.</summary>
+    public bool IsGone(int used) => (IsPoison || Click?.UsedUp == true) && ChargesLeft(used) == 0;
     public int Stat(string code) => Stats.TryGetValue(code, out int value) ? value : 0;
 
     /// <summary>True when the class may use this item. An empty AllowedClasses list means all classes.</summary>
-    public bool AllowsClass(string className)
-    {
-        if (AllowedClasses.Count == 0) return true;
-        string wanted = ItemDatabase.NormalizeClassName(className);
-        foreach (string allowed in AllowedClasses)
-            if (ItemDatabase.NormalizeClassName(allowed) == wanted) return true;
-        return false;
-    }
+    public bool AllowsClass(string className) => ItemDatabase.ClassFits(AllowedClasses, className);
 }
 
 /// <summary>
@@ -208,17 +227,19 @@ public static class ItemDatabase
         foreach (ItemDef item in _all)
         {
             if (item.LevelRequirement > maxLevel) continue;
-            if (!Allows(item, wanted)) continue;
+            if (!item.AllowsClass(wanted)) continue;
             result.Add(item.Id);
         }
         return result;
     }
 
-    private static bool Allows(ItemDef item, string normalizedClass)
+    /// <summary>An empty list allows every class.</summary>
+    public static bool ClassFits(IReadOnlyList<string> allowed, string className)
     {
-        if (item.AllowedClasses.Count == 0) return true;
-        foreach (string allowed in item.AllowedClasses)
-            if (NormalizeClassName(allowed) == normalizedClass) return true;
+        if (allowed.Count == 0) return true;
+        string wanted = NormalizeClassName(className);
+        foreach (string name in allowed)
+            if (NormalizeClassName(name) == wanted) return true;
         return false;
     }
 

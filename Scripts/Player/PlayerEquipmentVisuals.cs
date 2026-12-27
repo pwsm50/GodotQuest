@@ -135,6 +135,12 @@ public sealed class PlayerEquipmentVisuals
         {
             _weaponAttach = attach;
         }
+        // An elemental or a tree has no hand to hold it with.
+        else if (_player.InIllusion)
+        {
+            root.QueueFree();
+            return;
+        }
         else
         {
             // No r_point bone (bind-pose or unusual model): put the item at the approximate hand position.

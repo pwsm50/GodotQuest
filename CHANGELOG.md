@@ -1,5 +1,11 @@
 # Camp Check changelog
 
+## Unreleased — Item effects work
+
+Right-click an item to use it, in a bag or worn. The Manastone turns health into mana, the Guise of the Deceiver makes its wearer a dark elf, whom others then judge by that race, and wands, potions and summoning items do what they did in EverQuest. 100 items can be used. Charges are counted and saved.
+
+Weapons with a proc cast it in combat, from either hand, and rogues can poison their blade. Worn effects last while the item is on. Invisibility, levitation, Divine Aura and Gate now work through items. Double-click a buff to remove it. Spells and the proc chance come from a later emulator set to March 2000. See [item effects](docs/reference/item-effects.md).
+
 ## Unreleased — Merchants sell their wares
 
 1,024 merchants sell what their EverQuest counterparts sold, from water flasks to spell scrolls, at prices that charisma lowers. Goods go to the inventory, singly or by the stack. Most merchants open their wares as soon as you talk to them. Class scrolls above level 20 now cost what the scroll of that name costs in EverQuest. The lists come from a later emulator database set to March 2000. 13 merchants stay empty, and most of the scrolls belong to spells the game does not have yet. See [merchants](docs/reference/merchants.md).

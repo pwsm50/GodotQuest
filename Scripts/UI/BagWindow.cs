@@ -36,7 +36,7 @@ internal partial class BagWindow : CanvasLayer
         {
             _cells[i]=sheet.MakeCell(_frame,0,0,Cell,()=>container,i,_root);
             var cell=_cells[i];
-            cell.Button.GuiInput+=e=>{ if(cell.Stack is not {Slots.Length:>0}) Context(e); };
+            cell.Button.GuiInput+=e=>{ if(!CharacterSheetUI.TakesRightClick(cell)) Context(e); };
         }
         _frame.GuiInput+=Context;
         _dismiss=At(_root,new Control{Visible=false,MouseFilter=Control.MouseFilterEnum.Stop},0,0,1,1);

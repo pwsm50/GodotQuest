@@ -134,7 +134,7 @@ public partial class GameplaySession : Node
                 (x, z) => _world.Map.Contains(x, z) ? _world.Map.SampleHeight(x, z, float.NaN) : float.NaN,
                 p => _world.Water?.Contains(new Vector3(p.X, p.Y, p.Z)) == true,
                 (p, way) => Blocked(new Vector3(p.X, p.Y, p.Z), new Vector3(way.X, way.Y, way.Z))),
-            hostility: group => FactionTable.Hostility(FactionTable.Standing(group, _draft.Race, _draft.Class, _draft.Deity)),
+            hostility: group => Dislike(group, SeenRace),
             saved: id => populated && _initialWorld is { } old && old.PopulationRevision >= ZonePopulation.Revision ? old.Actors.GetValueOrDefault(id) : null);
 
         Combat = new CombatEngine(Character, 20261221);
@@ -350,6 +350,7 @@ public partial class GameplaySession : Node
         Combat.MobKilled += OnMobKilled;
         WireMobAbilities();
         WireRaids();
+        WireItemEffects();
         Combat.PlayerDied += OnPlayerDied;
         Combat.DamageDealt += OnDamageDealt;
         Combat.MobSwung += mob => Actors.PlayOneShot(mob.DefId, AvatarAnimState.Attack);
@@ -1060,6 +1061,7 @@ public partial class GameplaySession : Node
             Vector3 planarVel = new(player.Velocity.X, 0f, player.Velocity.Z);
             Combat.PlayerMoving = planarVel.LengthSquared() > 0.09f;
             player.MoveSpeedMetersPerSecond = Character.RunSpeedMetersPerSecond;
+            ShowEffectsOnPlayer();
         }
 
         // Keep the combat mobs and runtime spawns in sync (health, position, respawn, proximity aggro).
@@ -1239,7 +1241,6 @@ public partial class GameplaySession : Node
         _world.CameraRig.RecenterOnForward = Settings.RecenterOnForward;
         _world.Sun.ShadowEnabled = Settings.Shadows;
         Camera3D cam = _world.CameraRig.Camera;
-        cam.Fov = Settings.FovDegrees;
         cam.Far = Settings.ViewDistanceMeters;
         _world.Hud.SetShowFps(Settings.ShowFps);
         _world.Hud.SetUiScale(Settings.UiScalePercent);
@@ -1373,7 +1374,7 @@ public partial class GameplaySession : Node
         UpdateTargetFrame();
     }
 
-    private void ShowMessage(string text, double seconds = 5.0)
+    internal void ShowMessage(string text, double seconds = 5.0)
     {
         if (string.IsNullOrWhiteSpace(text)) return;
         System.Diagnostics.Debug.WriteLine(text);

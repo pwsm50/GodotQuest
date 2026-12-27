@@ -293,6 +293,17 @@ public sealed partial class ContentRuntime
     private void Weigh(SpawnedNpc npc)
         => npc.Def.Hostile = _hostility != null && npc.Def.Creature is { } c && _rolls.NextSingle() < _hostility(c.Faction);
 
+    /// <summary>The player's looks have changed. Only creatures whose faction now thinks otherwise decide again.</summary>
+    internal IEnumerable<SpawnedNpc> WeighAgain(Func<int, float> before, Func<int, float> now)
+    {
+        foreach (SpawnedNpc npc in _populated)
+        {
+            if (!npc.IsAlive || npc.Def.Point!.Event?.Attacks == true || npc.Def.Creature is not { } c || before(c.Faction) == now(c.Faction)) continue;
+            Weigh(npc);
+            yield return npc;
+        }
+    }
+
     private void Stand(SpawnedNpc npc)
     {
         var point = npc.Def.Point!;
