@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using CampCheck.Game;
 using CampCheck.Game.Characters;
 using CampCheck.Game.Combat;
 using CampCheck.Game.Items;
@@ -27,6 +28,7 @@ public partial class SpellVendorUI : CanvasLayer
     private readonly List<Offer> _goods = new();
     private IReadOnlyList<Offer> _stock = [];
     private int _greed;
+    private FactionCon _regard = FactionCon.Indifferent;
     private bool _guild;
 
     private Control _root = null!;
@@ -213,8 +215,11 @@ public partial class SpellVendorUI : CanvasLayer
     public void Open(string className, string merchantName) => Show(className, merchantName, [], 0, true);
 
     /// <summary>Opens a merchant with its own stock. A guild's seller also has the scrolls of that class.</summary>
-    internal void OpenShop(string className, string merchantName, IReadOnlyList<Offer> stock, int greed)
-        => Show(className, merchantName, stock, greed, !string.IsNullOrWhiteSpace(className));
+    internal void OpenShop(string className, string merchantName, IReadOnlyList<Offer> stock, int greed, FactionCon regard = FactionCon.Indifferent)
+    {
+        _regard = regard;
+        Show(className, merchantName, stock, greed, !string.IsNullOrWhiteSpace(className));
+    }
 
     private void Show(string className, string merchantName, IReadOnlyList<Offer> stock, int greed, bool guild)
     {
@@ -320,7 +325,7 @@ public partial class SpellVendorUI : CanvasLayer
             _listBox.AddChild(BuildGoodsRow(i, _goods[i]));
     }
 
-    private double Markup => MerchantStock.Markup(_character.GetStat(StatId.Charisma), _greed);
+    private double Markup => MerchantStock.Markup(_character.GetStat(StatId.Charisma), _greed, _regard);
     private int Asking(AbilityDef ability) => MerchantStock.Asking(MerchantSpellCatalog.GetScrollPriceCopper(ability), Markup);
     internal int Asking(Offer offer) => MerchantStock.Asking(offer.Price, Markup);
 

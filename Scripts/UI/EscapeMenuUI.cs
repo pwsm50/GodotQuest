@@ -598,7 +598,7 @@ public partial class EscapeMenuUI : CanvasLayer
         string value = $"AnimationSpeedScale={_settings.AnimationSpeedScale:0.00}";
         try { DisplayServer.ClipboardSet(value); } catch { }
         if (_optionsStatus != null) _optionsStatus.Text = $"Copied '{value}' to clipboard. Paste it in chat.";
-        GD.Print("Camp Check: " + value);
+        GD.Print("EverQuest: " + value);
     }
 
     private void OnDiagnosticsPressed()
@@ -630,7 +630,7 @@ public partial class EscapeMenuUI : CanvasLayer
         }
         catch (Exception ex)
         {
-            GD.PushWarning("Camp Check diagnostics: could not save report file: " + ex.Message);
+            GD.PushWarning("EverQuest diagnostics: could not save report file: " + ex.Message);
         }
         bool copied = false;
         try { DisplayServer.ClipboardSet(text); copied = true; } catch { }
@@ -639,13 +639,13 @@ public partial class EscapeMenuUI : CanvasLayer
         _diagnosticsStatus.Text = copied
             ? $"Copied {text.Length:N0} characters to the clipboard and {where}."
             : $"Could not copy to the clipboard; {where}.";
-        GD.Print($"Camp Check diagnostics: {where} ({text.Length} chars), clipboard={(copied ? "yes" : "no")}");
+        GD.Print($"EverQuest diagnostics: {where} ({text.Length} chars), clipboard={(copied ? "yes" : "no")}");
         return copied || savedPath.Length > 0;
     }
 
     private string BuildFallbackDiagnostics()
     {
-        return "CAMP CHECK DIAGNOSTICS REPORT\n" +
+        return "EVERQUEST DIAGNOSTICS REPORT\n" +
                $"Generated (UTC): {DateTime.UtcNow:yyyy-MM-dd HH:mm:ss}\n" +
                $"AnimationSpeedScale={_settings.AnimationSpeedScale:0.00}\n" +
                $"FPS (engine): {Engine.GetFramesPerSecond():0.0}\n";

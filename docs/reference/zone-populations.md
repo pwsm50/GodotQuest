@@ -15,9 +15,9 @@ The state is March 2000, just before Kunark, which Paul chose for the whole game
 
 | Part | File |
 | --- | --- |
-| Data per zone, plus faction data | `Scripts/Game/Content/Populations/` |
+| Data per zone | `Scripts/Game/Content/Populations/` |
 | Builder, and the judgements the data cannot make | `tools/build-populations.cjs`, `tools/population-rules.json` |
-| Reading the data, the game clock, factions | `Scripts/Game/Content/ZonePopulation.cs` |
+| Reading the data, the game clock | `Scripts/Game/Content/ZonePopulation.cs` |
 | Timers, rolls, pools, events, walking | `Scripts/Game/Content/ContentRuntime.Population.cs` |
 | Checks | `Scripts/Diagnostics/PopulationChecks.cs` |
 
@@ -30,7 +30,7 @@ Ids stay fixed because saves use them: a spawn is `<zone>_spawn_<TAKP spawn2 id>
 - **Pools.** A pool with a limit has several points and only that many creatures. A death starts one timer, then a random free point of the pool rolls. Quillmane works this way.
 - **Clock.** A Norrath day is 72 real minutes and follows the computer's clock, so it also passes while the game is closed. `/time` shows it. Night and day creatures replace each other at their hours unless they are fighting.
 - **Walking.** All ten route types of the database, with their pauses. Creatures without a route may roam a box. Walkers far from the player move in half-second steps, and roamers there stand still.
-- **Attack on sight.** Follows the player's race, class and deity against the creature's faction. Guards leave peaceful creatures alone and fight those their faction hates.
+- **Attack on sight.** Follows the player's standing with the creature's [faction](factions.md). Guards leave peaceful creatures alone and fight those their faction hates.
 - **City people.** Hand-written characters take over the researched spot of the same name and keep their dialogs, quests and services. Guild masters and merchants stay on their spot.
 - **Saves** keep the creature, level, place and timer of every point. A save from before this change starts these zones fresh; the character is not touched.
 

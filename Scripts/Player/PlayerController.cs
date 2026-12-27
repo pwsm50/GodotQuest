@@ -728,7 +728,7 @@ public partial class PlayerController : CharacterBody3D
         GlobalPosition = _lastSafe + Vector3.Up * 0.05f;
         Velocity = Vector3.Zero;
         _safeTimer = 0f;
-        GD.Print($"Camp Check player: fall rescue #{FallRescueCount} -> ({_lastSafe.X:0.0}, {_lastSafe.Y:0.0}, {_lastSafe.Z:0.0})");
+        GD.Print($"EverQuest player: fall rescue #{FallRescueCount} -> ({_lastSafe.X:0.0}, {_lastSafe.Y:0.0}, {_lastSafe.Z:0.0})");
     }
 
     private AvatarAnimState ChooseLocomotionState(float planarSpeed, bool grounded)

@@ -22,7 +22,7 @@ public static class EqGltfLoader
     public static Node3D? LoadScene(string gltfPath, int faceIndex, string? faceCode, Action<string>? log, out string error, int bodySkin = 0, string[]? animations = null)
     {
         error = "";
-        Action<string> warn = log ?? (message => GD.PushWarning("Camp Check assets: " + message));
+        Action<string> warn = log ?? (message => GD.PushWarning("EverQuest assets: " + message));
         if (string.IsNullOrWhiteSpace(gltfPath) || !File.Exists(gltfPath))
         {
             error = "glTF not found: " + gltfPath;

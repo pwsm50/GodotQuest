@@ -1,0 +1,175 @@
+using System.Text.Json;
+using CampCheck.Game.Characters;
+using CampCheck.Game.Content;
+using CampCheck.Game.Items;
+
+namespace CampCheck.Game;
+
+/// <summary>How someone regards the player, numbered as EverQuest does. Lower is friendlier.</summary>
+public enum FactionCon { Ally = 1, Warmly, Kindly, Amiable, Indifferent, Apprehensive, Dubious, Threatening, Scowls }
+
+/// <summary>
+/// EverQuest's factions through Planes of Power, from Factions.json (written by tools/build-factions.cjs).
+/// A creature belongs to a group. The group's primary faction judges the player, and its death moves several factions.
+/// </summary>
+internal static class FactionTable
+{
+    private sealed record FactionRow(string N, int B, int Lo, int Hi, bool Sees, Dictionary<string, int>? Mods);
+    private sealed record GroupRow(int P, bool Alone, Dictionary<int, int>? Hits, int[]? Friends, int[]? Foes);
+    private sealed record Data(Dictionary<int, FactionRow> Factions, Dictionary<int, GroupRow> Groups, Dictionary<int, int[]> Npcs,
+        Dictionary<int, int> Faydark, Dictionary<int, Dictionary<int, int>> Gear);
+
+    private const int MinorIllusion = 142, Tree = 143;
+    private static readonly Data Table = Read();
+    private static readonly Dictionary<int, int> GroupByNpc = Table.Npcs.SelectMany(g => g.Value.Select(npc => (npc, g.Key))).ToDictionary(p => p.npc, p => p.Key);
+    private static readonly Dictionary<int, int> None = new();
+
+    private static Data Read()
+    {
+        using var stream = typeof(FactionTable).Assembly.GetManifestResourceStream("Factions.json")
+            ?? throw new InvalidOperationException("Factions.json is not embedded");
+        return JsonSerializer.Deserialize<Data>(stream, new JsonSerializerOptions(JsonSerializerDefaults.Web))!;
+    }
+
+    internal static IEnumerable<int> Ids => Table.Factions.Keys;
+    internal static string Name(int faction) => Table.Factions.TryGetValue(faction, out var f) ? f.N : "Faction" + faction;
+    internal static bool Exists(int faction) => Table.Factions.ContainsKey(faction);
+    /// <summary>The faction that judges the player for this group, or 0.</summary>
+    internal static int Primary(int group) => Table.Groups.TryGetValue(group, out var g) ? Math.Max(0, g.P) : 0;
+    /// <summary>What killing a member changes.</summary>
+    internal static IReadOnlyDictionary<int, int> Hits(int group) => Table.Groups.GetValueOrDefault(group)?.Hits ?? None;
+    /// <summary>The group of a TAKP creature number, also for creatures of zones that are not in the game yet.</summary>
+    internal static int GroupOf(int npcType) => GroupByNpc.GetValueOrDefault(npcType);
+    /// <summary>The group of a creature in Greater Faydark, which uses ProjectEQ's numbers.</summary>
+    internal static int FaydarkGroup(int npcType) => Table.Faydark.GetValueOrDefault(npcType);
+    internal static IReadOnlyDictionary<int, Dictionary<int, int>> Gear => Table.Gear;
+
+    private static bool IsSocial(GroupRow g) => g.P > 0 && !g.Alone && g.Friends?.Contains(g.P) == true;
+    /// <summary>The faction whose members stand by this creature, or null for loners.</summary>
+    internal static string? Clan(int group) => Table.Groups.TryGetValue(group, out var g) && IsSocial(g) ? "faction " + g.P : null;
+    /// <summary>Whether a member of one group comes to the aid of a member of another.</summary>
+    internal static bool Helps(int helper, int victim) => Primary(victim) is > 0 and var friend && Table.Groups.TryGetValue(helper, out var g)
+        && (g.P == friend ? IsSocial(g) : g.Friends?.Contains(friend) == true);
+    internal static bool Fights(int group, int other) => Primary(other) is > 0 and var foe && Table.Groups.GetValueOrDefault(group)?.Foes?.Contains(foe) == true;
+
+    internal static (int Low, int High) Bounds(int faction) => Table.Factions.TryGetValue(faction, out var f) ? (f.Lo, f.Hi) : (0, 0);
+
+    internal static int DeityNumber(DeityId deity) => deity switch
+    {
+        DeityId.Bertoxxulous => 201, DeityId.BrellSerilis => 202, DeityId.CazicThule => 203, DeityId.ErollisiMarr => 204,
+        DeityId.Bristlebane => 205, DeityId.Innoruuk => 206, DeityId.Karana => 207, DeityId.MithanielMarr => 208,
+        DeityId.Prexus => 209, DeityId.Quellious => 210, DeityId.RallosZek => 211, DeityId.RodcetNife => 212,
+        DeityId.SolusekRo => 213, DeityId.TheTribunal => 214, DeityId.Tunare => 215, DeityId.Veeshan => 216, _ => 140,
+    };
+
+    /// <summary>What a faction thinks of a race, class and deity before any deeds.</summary>
+    /// <param name="race">The race it sees, as EverQuest numbers races.</param>
+    /// <param name="trueRace">The race below any illusion. Some factions see through the shapes nobody is born with.</param>
+    internal static (int Race, int Class, int Deity) Opinion(int faction, int race, int trueRace, ClassId cls, DeityId deity)
+    {
+        if (!Table.Factions.TryGetValue(faction, out var f)) return default;
+        bool playable = race is >= 1 and <= 12 or 128 or 130;
+        if (!playable && f.Sees) race = trueRace;
+        else if (race is MinorIllusion or Tree) race = 0;
+        int Mod(string key) => f.Mods?.GetValueOrDefault(key) ?? 0;
+        // The game's class list runs in EverQuest's own order.
+        return (race == 0 ? 0 : f.B + Mod("r" + race), Mod("c" + ((int)cls + 1)), Mod("d" + DeityNumber(deity)));
+    }
+
+    internal static FactionCon ConOf(int standing) => standing switch
+    {
+        >= 1100 => FactionCon.Ally, >= 750 => FactionCon.Warmly, >= 500 => FactionCon.Kindly, >= 100 => FactionCon.Amiable,
+        >= 0 => FactionCon.Indifferent, >= -100 => FactionCon.Apprehensive, >= -500 => FactionCon.Dubious,
+        >= -750 => FactionCon.Threatening, _ => FactionCon.Scowls,
+    };
+}
+
+/// <summary>One character's standing with every faction. Only what was earned is stored; race, class and deity are added when asked.</summary>
+public sealed class FactionBook
+{
+    private readonly CharacterState _character;
+    private readonly Func<CharacterDraft> _draft;
+    private readonly Func<int> _seenRace;
+    private readonly Dictionary<int, int> _earned = new();
+
+    /// <summary>A line for the chat, such as "Your faction standing with Guards of Qeynos got better."</summary>
+    public event Action<string>? Message;
+    public event Action? Changed;
+    /// <summary>Whether this creature cannot see the player, and whether it is fighting them.</summary>
+    internal Func<SpawnedNpc, bool> Overlooks { get; set; } = _ => false;
+    internal Func<SpawnedNpc, bool> IsFighting { get; set; } = _ => false;
+
+    internal FactionBook(CharacterState character, Func<CharacterDraft> draft, Func<int> seenRace)
+        => (_character, _draft, _seenRace) = (character, draft, seenRace);
+
+    internal static int NumberOf(RaceId race) => (int)race + 1;
+
+    /// <summary>Points from kills and quests alone.</summary>
+    public int Earned(int factionId) => _earned.GetValueOrDefault(factionId);
+    internal IReadOnlyDictionary<int, int> AllEarned => _earned;
+
+    internal (int Race, int Class, int Deity) Opinion(int factionId)
+    {
+        var d = _draft();
+        return FactionTable.Opinion(factionId, _seenRace(), NumberOf(d.Race), d.Class, d.Deity);
+    }
+
+    /// <summary>The whole standing: earned points, race or illusion, class, deity and worn items.</summary>
+    public int Value(int factionId)
+    {
+        if (!FactionTable.Exists(factionId)) return 0;
+        var (race, cls, deity) = Opinion(factionId);
+        int gear = 0;
+        foreach (var (item, effects) in FactionTable.Gear)
+            if (effects.TryGetValue(factionId, out int amount) && DroppedItems.FindId(item) is { } id
+                && _character.EquippedItemIds.Values.Contains(id, StringComparer.OrdinalIgnoreCase)) gear += amount;
+        return Earned(factionId) + race + cls + deity + gear;
+    }
+
+    public FactionCon ConOf(int factionId) => FactionTable.Exists(factionId) ? FactionTable.ConOf(Value(factionId)) : FactionCon.Indifferent;
+
+    /// <summary>What this kind of creature thinks of the player, wherever it is and whatever it is doing.</summary>
+    internal FactionCon Regard(NpcDef def) => ConOf(FactionTable.Primary(def.FactionGroup));
+
+    /// <summary>What this creature thinks of the player right now.</summary>
+    public FactionCon Con(SpawnedNpc npc)
+    {
+        if (Overlooks(npc)) return FactionCon.Indifferent;
+        FactionCon con = Regard(npc.Def);
+        // Merchants turn people away, but do not attack them.
+        if (npc.Def.IsMerchant && con > FactionCon.Dubious) con = FactionCon.Dubious;
+        return IsFighting(npc) && con < FactionCon.Threatening ? FactionCon.Threatening : con;
+    }
+
+    /// <summary>Changes the earned points, within the faction's limits, and tells the player.</summary>
+    public void Add(int factionId, int amount)
+    {
+        if (amount == 0 || !FactionTable.Exists(factionId)) return;
+        var (low, high) = FactionTable.Bounds(factionId);
+        int before = Earned(factionId);
+        // A character from before a limit changed keeps what they have.
+        int after = amount > 0 ? Math.Max(before, (int)Math.Min(high, (long)before + amount)) : Math.Min(before, (int)Math.Max(low, (long)before + amount));
+        string how = amount > 0 ? after == before ? "could not possibly get any better" : "got better"
+            : after == before ? "could not possibly get any worse" : "got worse";
+        Message?.Invoke($"Your faction standing with {FactionTable.Name(factionId)} {how}.");
+        if (after == before) return;
+        if (after == 0) _earned.Remove(factionId);
+        else _earned[factionId] = after;
+        Changed?.Invoke();
+    }
+
+    /// <summary>The player has killed a member of this group.</summary>
+    internal void Kill(int group)
+    {
+        foreach (var (faction, amount) in FactionTable.Hits(group)) Add(faction, amount);
+    }
+
+    internal Dictionary<int, int> Snapshot() => new(_earned);
+
+    internal void Restore(IReadOnlyDictionary<int, int>? saved)
+    {
+        _earned.Clear();
+        foreach (var (faction, points) in saved ?? new Dictionary<int, int>()) if (points != 0) _earned[faction] = points;
+        Changed?.Invoke();
+    }
+}

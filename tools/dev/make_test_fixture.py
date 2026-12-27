@@ -256,7 +256,7 @@ def build_zone(zdir):
     (zdir / "testzone.gltf").write_text(json.dumps(gltf, indent=1))
 
     # Collision OBJ: terrain triangles in raw units.
-    lines = ["# Synthetic collision mesh for Camp Check Phase 0 tests", "o terrain"]
+    lines = ["# Synthetic collision mesh for EverQuest Phase 0 tests", "o terrain"]
     for ix in range(n + 1):
         for iz in range(n + 1):
             x, y, z = terrain_point(ix, iz)

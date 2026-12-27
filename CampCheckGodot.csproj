@@ -13,6 +13,7 @@
     <Compile Include="Scripts\**\*.cs" />
     <Compile Include="Shared\*.cs" />
     <EmbeddedResource Include="Scripts\Game\Content\Gfaydark.population.json" LogicalName="Gfaydark.population.json" />
+    <EmbeddedResource Include="Scripts\Game\Content\Factions.json" LogicalName="Factions.json" />
     <EmbeddedResource Include="Scripts\Game\Content\Icons.json" LogicalName="Icons.json" />
     <EmbeddedResource Include="Scripts\Game\Content\Populations\*.json" LogicalName="Populations.%(Filename)%(Extension)" />
     <EmbeddedResource Include="Scripts\Game\Content\Doors\*.json" LogicalName="Doors.%(Filename)%(Extension)" />

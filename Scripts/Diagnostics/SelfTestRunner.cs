@@ -1,3 +1,4 @@
+using CampCheck.Game;
 using CampCheck.Game.Characters;
 using CampCheck.Game.Combat;
 using CampCheck.Game.Content;
@@ -750,6 +751,8 @@ public static class SelfTestRunner
                 {
                     pc.TeleportTo(new Vector3(merchant.WorldX + 2f, merchant.WorldY + .1f, merchant.WorldZ));
                     gs.SelectTargetForTest("npc_gfaydark_druid_scrolls");
+                    // A follower of Bertoxxulous is turned away here until the shopkeepers have reason to like them.
+                    gs.Factions.Add(FactionTable.Primary(merchant.Def.FactionGroup), 500);
                     gs.TryTalkForTest();
                     gs.Dialog.ChooseOption(0);
                     vendorOpened = gs.Vendor.IsOpen && gs.Vendor.Items.Count > 0;

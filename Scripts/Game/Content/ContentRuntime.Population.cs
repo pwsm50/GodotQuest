@@ -30,7 +30,7 @@ public sealed partial class ContentRuntime
     private readonly Dictionary<int, int> _conditionValues = new();
     private readonly List<SpawnedNpc> _populated = new();
     private readonly WorldProbe? _probe;
-    private readonly Func<int, float>? _hostility;
+    private readonly Func<NpcDef, FactionCon>? _regard;
     private ZonePopulation? _population;
     private float _clockTimer;
     internal readonly Dictionary<int, float> _eventLocks = new();
@@ -281,27 +281,37 @@ public sealed partial class ContentRuntime
     internal void Occupy(SpawnedNpc npc, CreatureType type, bool attacks = false)
     {
         int before = npc.Def.OccupantType, level = npc.Def.Level;
+        bool fought = npc.Def.IsAttackable;
         // Boss rules rewrite a boss's numbers, so they have to be applied again every time.
         bool boss = npc.Def.IsRaidBoss || type.Raid;
         npc.Def = npc.Def.As(type, _rolls.Next(type.Level, Math.Max(type.Level, type.MaxLevel) + 1));
         Weigh(npc);
-        if (attacks) npc.Def.Hostile = true;
+        npc.Def.Hostile |= attacks;
         Stand(npc);
-        if (before != type.Id || level != npc.Def.Level || attacks || boss) OccupantChanged?.Invoke(npc);
+        if (before != type.Id || level != npc.Def.Level || attacks || boss || fought != npc.Def.IsAttackable) OccupantChanged?.Invoke(npc);
     }
 
-    private void Weigh(SpawnedNpc npc)
-        => npc.Def.Hostile = _hostility != null && npc.Def.Creature is { } c && _rolls.NextSingle() < _hostility(c.Faction);
-
-    /// <summary>The player's looks have changed. Only creatures whose faction now thinks otherwise decide again.</summary>
-    internal IEnumerable<SpawnedNpc> WeighAgain(Func<int, float> before, Func<int, float> now)
+    /// <summary>
+    /// Sets whether this creature attacks the player on sight. Scowls do, and threatening ones sometimes do.
+    /// Merchants never start a fight. Returns whether that changed.
+    /// </summary>
+    internal bool Weigh(SpawnedNpc npc)
     {
-        foreach (SpawnedNpc npc in _populated)
+        var def = npc.Def;
+        var before = (def.Hostile, def.Wary);
+        if (def.Point != null)
         {
-            if (!npc.IsAlive || npc.Def.Point!.Event?.Attacks == true || npc.Def.Creature is not { } c || before(c.Faction) == now(c.Faction)) continue;
-            Weigh(npc);
-            yield return npc;
+            var con = _regard == null || def.Creature == null || def.IsMerchant ? FactionCon.Indifferent : _regard(def);
+            def.Hostile = con == FactionCon.Scowls || def.Point.Event?.Attacks == true;
+            def.Wary = con == FactionCon.Threatening;
         }
+        else if (_regard != null && def.FactionGroup > 0 && !def.IsMerchant)
+        {
+            // Of Greater Faydark's creatures only the orcs attack, and they do not hesitate.
+            if (def.Kind != NpcKind.Mob) (def.Hostile, def.Wary) = (_regard(def) == FactionCon.Scowls, _regard(def) == FactionCon.Threatening);
+            else if (def.SocialGroup == "orc") def.Hostile = _regard(def) >= FactionCon.Threatening;
+        }
+        return before != (def.Hostile, def.Wary);
     }
 
     private void Stand(SpawnedNpc npc)

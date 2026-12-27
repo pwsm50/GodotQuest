@@ -1,4 +1,16 @@
-# Camp Check changelog
+# EverQuest changelog
+
+## Unreleased — The game is called EverQuest
+
+Camp Check is now EverQuest on every screen, in the window title, in reports and in log messages. Characters, settings and window positions stay in the folder they were in, `%APPDATA%\\Godot\\app_userdata\\Camp Check`.
+
+## Unreleased — Factions
+
+Every EverQuest faction up to Planes of Power now counts. Kills change your standing with the classic messages, and it is saved with your character. Guards and townspeople who hate you attack on sight and can be fought, so a dark elf is no longer safe in Kelethin. Merchants refuse people they dislike and charge friends less. You can attack peaceful townspeople by pressing attack twice, and their friends will help them. `/con` shows how the target regards you, and `/faction` lists your standings. See [factions](docs/reference/factions.md).
+
+## Unreleased — A new loading screen
+
+The loading screen shows the original EverQuest painting of Firiona Vie, says EverQuest, and has the same window style as the rest of the game. The painting is copied from the local EverQuest install the first time the game starts and is not stored on GitHub. Without it the screen has a plain dark background.
 
 ## Unreleased — Doors, levers and lifts
 

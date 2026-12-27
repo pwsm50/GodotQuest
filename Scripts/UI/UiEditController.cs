@@ -304,7 +304,7 @@ public partial class UiEditController : CanvasLayer
         }
         Error err = cfg.Save(LayoutStoragePath);
         if (err != Error.Ok)
-            GD.PushWarning($"Camp Check UI edit: could not save {LayoutStoragePath} ({err}).");
+            GD.PushWarning($"EverQuest UI edit: could not save {LayoutStoragePath} ({err}).");
         _savedConfig = cfg;
     }
 

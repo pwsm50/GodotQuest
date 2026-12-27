@@ -6,7 +6,7 @@ Press Enter to type, or / to begin a command. Enter submits, Escape cancels and 
 
 Select an NPC or mob and type `/moblog standing below the lift instead of on the deck`. The note is optional. Each report appends one JSON object to `user://logs/mob-reports.jsonl` across all zones, characters and sessions. Report fields include timestamp, observer, note, spawn and occupant IDs where available, weighted choices, definition, quest credit, stats, effects, combat AI, current and home coordinates, nearby actors, closest floor, route and current waypoint, visible model, animation state, camera and line of sight. Local asset paths may include your Windows username.
 
-- `/logs` shows the actual report and character log paths. In a default Windows installation, look under `%APPDATA%\Godot\app_userdata\Camp Check\logs`.
+- `/logs` shows the actual report and character log paths. In a default Windows installation, look under `%APPDATA%\Godot\app_userdata\Camp Check\logs`. The folder keeps the game's earlier name so that saves and settings stay where they are.
 - `/moblogclear` moves the complete current report file to a unique UTC-stamped file under `logs/archive`. The next report creates a fresh active file. No time-based rotation or deletion. To archive manually, move the active report to a new, unused name in that archive folder. Never truncate it.
 - `/clear` only clears the selected window's view. Filters, closing a window and clearing the view never affect files.
 - Every roster character has one append-only text log in `logs/characters/<save-id>.log`, including timestamps, character name, zone and channel. Each message is logged once regardless of routing. Test sessions use isolated folders. The recent on-screen buffer and input history are session-local.

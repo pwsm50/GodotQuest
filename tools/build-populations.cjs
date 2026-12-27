@@ -25,15 +25,13 @@ const CITIES = new Set(RULES.cities), DUNGEONS = new Set(RULES.dungeons);
 
 const npcRows = new Map(table('npc_types').map(r => [r.id, r]));
 const gridEntries = byKey(table('grid_entries'), 'zoneid'), gridTypes = byKey(table('grid'), 'zoneid');
-const npcFaction = new Map(table('npc_faction').map(r => [r.id, r])), factionEntries = byKey(table('npc_faction_entries'), 'npc_faction_id');
-const factionList = new Map(table('faction_list').map(r => [r.id, r])), factionMods = byKey(table('faction_list_mod'), 'faction_id');
+const npcFaction = new Map(table('npc_faction').map(r => [r.id, r]));
 // Levels and hit points seen in game from November 1999 to January 2000, by zone and name.
 const SEEN = JSON.parse(fs.readFileSync(path.join(__dirname, '../docs/research/zone-populations/npc-levels-2000-01.json'), 'utf8')).zones;
 const plain = n => n.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
 let corrected = 0;
 // The state of March 2000. The research marks the state at launch, so eligibility is worked out again here.
 const inEra = e => e.minExpansion <= 0 && (e.maxExpansion < 0 || e.maxExpansion >= 0) && (!e.requiresFlag || RULES.flags.includes(e.requiresFlag)) && !RULES.flags.includes(e.disabledByFlag);
-const usedFactions = new Set(), usedGroups = new Set();
 const num = v => Math.round(v * 100) / 100;
 
 function kindOf(zone, t, name) {
@@ -66,7 +64,6 @@ for (const zone of fs.readdirSync(ZONES)) {
         const model = MODELS[t.race]?.[t.gender] ?? MODELS[t.race]?.[0];
         if (!model) { missingModel.set(t.race, `${t.name} (${zone})`); return false; }
         const faction = npcFaction.has(n.npc_faction_id) ? n.npc_faction_id : 0;
-        if (faction) usedGroups.add(faction);
         const row = { n: t.name, m: model, k: kindOf(zone, t, t.name), lv: t.level, sz: num(t.size || 6), hp: t.hp, d: [n.mindmg, n.maxdmg, n.attack_delay], w: num(n.walkspeed ?? 0.4), r: n.aggroradius || 70 };
         if (t.maxLevel > t.level) row.lx = t.maxLevel;
         if (n.texture > 0 && n.texture < 100) row.t = n.texture;
@@ -178,26 +175,7 @@ for (const zone of fs.readdirSync(ZONES)) {
     for (const k in stats) totals[k] = (totals[k] ?? 0) + stats[k];
 }
 
-const groupsOut = {}, factionsOut = {};
-for (const id of [...usedGroups].sort((a, b) => a - b)) {
-    const g = npcFaction.get(id), list = factionEntries.get(id) ?? [], own = list.find(e => e.faction_id === g.primaryfaction);
-    const o = { p: g.primaryfaction };
-    if (own?.npc_value > 0 && !g.ignore_primary_assist) o.social = true;
-    const foes = list.filter(e => e.npc_value < 0).map(e => e.faction_id);
-    if (foes.length) o.foes = foes;
-    groupsOut[id] = o;
-    usedFactions.add(g.primaryfaction);
-}
-const playable = /^(r([1-9]|1[0-2])|c([1-9]|1[0-4])|d(20[1-9]|21[0-6]|140))$/;
-for (const id of [...usedFactions].sort((a, b) => a - b)) {
-    const f = factionList.get(id);
-    if (!f) continue;
-    const mods = Object.fromEntries((factionMods.get(id) ?? []).filter(m => playable.test(m.mod_name)).map(m => [m.mod_name, m.mod]));
-    factionsOut[id] = { n: f.name, b: f.base, ...(Object.keys(mods).length ? { mods } : {}) };
-}
-const lines = o => '{\n' + Object.entries(o).map(([k, v]) => JSON.stringify(k) + ':' + JSON.stringify(v)).join(',\n') + '\n}';
-fs.writeFileSync(path.join(OUT, '_factions.json'), `{"groups":${lines(groupsOut)},\n"factions":${lines(factionsOut)}}\n`);
 console.log('zone\tpoints\ttypes\tgrids\tlater\toff\tscript\tboats\tunseen\n' + report.join('\n'));
-console.log(totals, 'factions', Object.keys(factionsOut).length);
+console.log(totals);
 if (missingModel.size) console.log('No model for races', [...missingModel]);
 console.log('levels corrected from 1999-2000 sightings:', corrected);

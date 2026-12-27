@@ -129,7 +129,7 @@ public partial class BenchmarkRunner : Node
     /// <summary>Called once by CampCheckApp right after this node is added to the tree.</summary>
     public void Begin()
     {
-        GD.Print($"Camp Check benchmark: mobs={_session.Mobs.TotalMobs}, near={_session.Mobs.NearCount}, far={_session.Mobs.FarCount}, " +
+        GD.Print($"EverQuest benchmark: mobs={_session.Mobs.TotalMobs}, near={_session.Mobs.NearCount}, far={_session.Mobs.FarCount}, " +
                  $"warmup={_opts.Warmup:0.0}s, sample={_opts.Duration:0.0}s, vsync={(_opts.Vsync ? "on" : "off")}, shadows={(_opts.Shadows ? "on" : "off")}");
         UpdateHud(0);
     }
@@ -195,7 +195,7 @@ public partial class BenchmarkRunner : Node
         _frameMs.Clear();
         _sumDraws = _sumPrims = _sumNear = _sumFar = 0;
         _maxFrameMs = 0;
-        GD.Print("Camp Check benchmark: warmup done, sampling started.");
+        GD.Print("EverQuest benchmark: warmup done, sampling started.");
     }
 
     private void UpdateHud(double progress01)
@@ -356,10 +356,10 @@ public partial class BenchmarkRunner : Node
         }
         catch (Exception ex)
         {
-            GD.PushWarning($"Camp Check benchmark could not write {reportPath}: {ex.Message}");
+            GD.PushWarning($"EverQuest benchmark could not write {reportPath}: {ex.Message}");
         }
 
-        GD.Print($"Camp Check benchmark complete: avgFps={avgFps.ToString("0.00", CultureInfo.InvariantCulture)} " +
+        GD.Print($"EverQuest benchmark complete: avgFps={avgFps.ToString("0.00", CultureInfo.InvariantCulture)} " +
                  $"low1Fps={low1Fps.ToString("0.00", CultureInfo.InvariantCulture)} load={_session.LoadSeconds.ToString("0.000", CultureInfo.InvariantCulture)}s " +
                  $"passed={(result.Passed ? "true" : "false")} report={( _wroteReport ? reportPath : "not written")}");
         GD.Print("BENCHMARK_RESULT " + compact);

@@ -191,7 +191,7 @@ public sealed class GameSettings
         }
         catch (Exception ex)
         {
-            GD.PushWarning("Camp Check settings: could not load saved settings: " + ex.Message);
+            GD.PushWarning("EverQuest settings: could not load saved settings: " + ex.Message);
         }
     }
 
@@ -218,11 +218,11 @@ public sealed class GameSettings
             config.SetValue(Section, "recenter_on_forward", RecenterOnForward);
             config.SetValue(Section, "animation_speed_scale", AnimationSpeedScale);
             Error err = config.Save(ConfigPath);
-            if (err != Error.Ok) GD.PushWarning($"Camp Check settings: could not save {ConfigPath} ({err}).");
+            if (err != Error.Ok) GD.PushWarning($"EverQuest settings: could not save {ConfigPath} ({err}).");
         }
         catch (Exception ex)
         {
-            GD.PushWarning("Camp Check settings: could not save settings: " + ex.Message);
+            GD.PushWarning("EverQuest settings: could not save settings: " + ex.Message);
         }
     }
 
@@ -240,7 +240,7 @@ public sealed class GameSettings
         }
         catch (Exception ex)
         {
-            GD.PushWarning("Camp Check settings: window apply warning: " + ex.Message);
+            GD.PushWarning("EverQuest settings: window apply warning: " + ex.Message);
         }
 
         try
@@ -255,7 +255,7 @@ public sealed class GameSettings
         }
         catch (Exception ex)
         {
-            GD.PushWarning("Camp Check settings: render apply warning: " + ex.Message);
+            GD.PushWarning("EverQuest settings: render apply warning: " + ex.Message);
         }
 
         try
@@ -271,7 +271,7 @@ public sealed class GameSettings
         }
         catch (Exception ex)
         {
-            GD.PushWarning("Camp Check settings: audio apply warning: " + ex.Message);
+            GD.PushWarning("EverQuest settings: audio apply warning: " + ex.Message);
         }
 
         Changed?.Invoke();

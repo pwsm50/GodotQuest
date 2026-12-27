@@ -171,11 +171,11 @@ public sealed class WorldSession
 
         // glTF/near-scene loading uses Godot APIs, so it runs on the main thread while the worker reads run.
         var nearWatch = Stopwatch.StartNew();
-        NearMobTemplate template = NearMobTemplate.Load(meta.Mob, assetsRoot, msg => GD.Print("Camp Check: " + msg));
+        NearMobTemplate template = NearMobTemplate.Load(meta.Mob, assetsRoot, msg => GD.Print("EverQuest: " + msg));
         NearMobTemplate playerTemplate = template;
         if (!benchmarkMode && draft != null)
         {
-            NearMobTemplate? raceTemplate = TryLoadRaceTemplate(draft, assetsRoot, msg => GD.Print("Camp Check: " + msg));
+            NearMobTemplate? raceTemplate = TryLoadRaceTemplate(draft, assetsRoot, msg => GD.Print("EverQuest: " + msg));
             if (raceTemplate != null) playerTemplate = raceTemplate;
         }
         double nearMobMs = nearWatch.Elapsed.TotalMilliseconds;
@@ -189,7 +189,7 @@ public sealed class WorldSession
         double cacheReadMs = cacheRead.Elapsed.TotalMilliseconds;
 
         if (imageResult.Failed > 0)
-            GD.PushWarning($"Camp Check: {imageResult.Failed} texture(s) missing or unreadable; using fallback colors. {string.Join(" | ", imageResult.Errors.Take(4))}");
+            GD.PushWarning($"EverQuest: {imageResult.Failed} texture(s) missing or unreadable; using fallback colors. {string.Join(" | ", imageResult.Errors.Take(4))}");
 
         loading?.SetStatus("Uploading textures and materials...", 0.5, $"{imageResult.Images.Count} textures, {meta.Materials.Count} zone materials");
         await NextFrame(host);
@@ -301,7 +301,7 @@ public sealed class WorldSession
                     EqZoneMapper? mapper = EqZoneMapper.TryLoad(assetsRoot, zoneCode, meta.UnitScale);
                     ZoneEqPlacement.ResolveHallOffset(hall, mapper, focus, out ox, out oz, out hallGroundY);
                     if (mapper != null && hall.HasEqCoords)
-                        GD.Print($"Camp Check: guild hall {hall.GuildHallName} placed from EQ coords ({hall.EqX}, {hall.EqY}, {hall.EqZ}) via {Path.GetFileName(mapper.SourcePath)}");
+                        GD.Print($"EverQuest: guild hall {hall.GuildHallName} placed from EQ coords ({hall.EqX}, {hall.EqY}, {hall.EqZ}) via {Path.GetFileName(mapper.SourcePath)}");
                 }
                 else if (start != null) { ox = start.GuildHallOffsetX; oz = start.GuildHallOffsetZ; }
                 float sx = focus.X + ox;
@@ -328,7 +328,7 @@ public sealed class WorldSession
             {
                 RaceDef raceDef = ClassicCharacterData.GetRace(draft.Race);
                 session.Player.SetRaceSize(raceDef.HeightFeet);
-                GD.Print($"Camp Check: player race={raceDef.Name} gender={draft.Gender} model={raceDef.ModelCode(draft.Gender)} face={draft.FaceIndex} height={ClassicHeights.GetHeightMeters(draft.Race):0.00}m template={playerTemplate.SourcePath}");
+                GD.Print($"EverQuest: player race={raceDef.Name} gender={draft.Gender} model={raceDef.ModelCode(draft.Gender)} face={draft.FaceIndex} height={ClassicHeights.GetHeightMeters(draft.Race):0.00}m template={playerTemplate.SourcePath}");
             }
             session.Player.Water = session.Water;
             session.WorldRoot.AddChild(session.Player);
@@ -536,7 +536,7 @@ public sealed class WorldSession
         if (!_warnedNoAnimation && Mobs.NearCount > 0 && Mobs.NearAnimationCount == 0)
         {
             _warnedNoAnimation = true;
-            GD.PushWarning("Camp Check: near mobs spawned without an AnimationPlayer; the converted mob glTF has no animation.");
+            GD.PushWarning("EverQuest: near mobs spawned without an AnimationPlayer; the converted mob glTF has no animation.");
         }
 
         int draws = (int)Performance.GetMonitor(Performance.Monitor.RenderTotalDrawCallsInFrame);

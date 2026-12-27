@@ -30,7 +30,7 @@ public partial class GameplaySession
         if (_world.ZoneCode != SkyPlatforms.Zone) return;
         if (EqZoneMapper.TryLoad(_world.AssetsRoot, _world.ZoneCode, _world.Meta.UnitScale) is not { } mapper)
         {
-            GD.PushWarning("Camp Check: no regions map for the Plane of Sky, so its runed platforms cannot be placed.");
+            GD.PushWarning("EverQuest: no regions map for the Plane of Sky, so its runed platforms cannot be placed.");
             return;
         }
         Platforms = new RunedPlatforms(mapper, (p, reach) => _world.ClosestFloor(p.X, p.Z, p.Y, reach, float.NaN));

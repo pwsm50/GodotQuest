@@ -28,7 +28,7 @@ internal sealed class EqOffHand
         Model = "";
         if (wanted == "") return;
         var held = EqWeaponModels.TryLoad(CampCheck.Shared.EqAssetsIndex.ResolveAssetsRoot(assetsRoot), item!.WeaponVisual, null, out string code, out string missing, out string error);
-        if (held == null) { GD.Print($"Camp Check: off-hand '{item.Name}' has no model {missing} ({error})."); return; }
+        if (held == null) { GD.Print($"EverQuest: off-hand '{item.Name}' has no model {missing} ({error})."); return; }
         _attachment = EqWeaponModels.AttachToBone(root, held, item.Kind == ItemKind.Shield ? EqWeaponModels.ShieldBone : EqWeaponModels.OffHandBone);
         if (_attachment == null) held.Free(); else Model = code;
     }

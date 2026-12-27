@@ -112,12 +112,12 @@ public partial class GameplaySession : Node
             {
                 int placed = ZoneEqPlacement.Apply(def, mapper, focus, out int unresolved);
                 placementNote = $"eqPlaced={placed} fallbackOffsets={unresolved}";
-                GD.Print($"Camp Check: EQ placement for {_world.ZoneCode} via {Path.GetFileName(mapper.SourcePath)}: {placed} spawn/line/hall entries converted, {unresolved} kept at fallback offsets.");
+                GD.Print($"EverQuest: EQ placement for {_world.ZoneCode} via {Path.GetFileName(mapper.SourcePath)}: {placed} spawn/line/hall entries converted, {unresolved} kept at fallback offsets.");
             }
             else
             {
                 placementNote = "eqRegions=missing";
-                GD.Print($"Camp Check: no regions map for {_world.ZoneCode}; spawns use approximate offsets.");
+                GD.Print($"EverQuest: no regions map for {_world.ZoneCode}; spawns use approximate offsets.");
             }
         }
         ZoneContentSummary = $"zone={def.ZoneCode} npcs={def.Npcs.Count} mobs={def.Npcs.FindAll(n => n.IsAttackable).Count} " +
@@ -128,13 +128,14 @@ public partial class GameplaySession : Node
             _initialWorld = ReadWorld(WorldSave.DirectoryPath);
         int? SavedType(string id) => _initialWorld != null && _initialWorld.Actors.TryGetValue(id, out var state)
             ? state.OccupantType : null;
+        Factions = new FactionBook(Character, () => _draft, () => SeenRace);
         Content = new ContentRuntime(def, ox, oz, GroundHeight, _world.Meta.Focus.Y,
             epic: OS.GetEnvironment("CAMP_CHECK_EPIC_SPAWNS") == "1", savedType: SavedType,
             probe: new WorldProbe((x, z, y, reach) => _world.ClosestFloor(x, z, y, reach, float.NaN),
                 (x, z) => _world.Map.Contains(x, z) ? _world.Map.SampleHeight(x, z, float.NaN) : float.NaN,
                 p => _world.Water?.Contains(new Vector3(p.X, p.Y, p.Z)) == true,
                 (p, way) => Blocked(new Vector3(p.X, p.Y, p.Z), new Vector3(way.X, way.Y, way.Z))),
-            hostility: group => Dislike(group, SeenRace),
+            regard: def => Factions.Regard(def),
             saved: id => populated && _initialWorld is { } old && old.PopulationRevision >= ZonePopulation.Revision ? old.Actors.GetValueOrDefault(id) : null);
 
         Combat = new CombatEngine(Character, 20261221);
@@ -192,6 +193,7 @@ public partial class GameplaySession : Node
         };
         Content.NpcKilled+=(npc,_)=>{
             if(!npc.KillCredited && (_botAttacker==null || !Parties.Allied(_botAttacker))) { Actors.ShowUnclaimedCorpse(npc); return; }
+            Factions.Kill(npc.Def.FactionGroup);
             Loot.Kill(npc);
             LootPanel.OpenForKill();
         };
@@ -261,7 +263,7 @@ public partial class GameplaySession : Node
                  $"zone={_world.ZoneCode} content=[{ZoneContentSummary}] abilities={Character.KnownAbilityIds.Count} gear={Character.EquippedItemIds.Count} " +
                  $"startFallback={_startFallback} guildHall=\"{_start.GuildHallName}\"");
         if (_startFallback)
-            GD.PushWarning("Camp Check: " + notice);
+            GD.PushWarning("EverQuest: " + notice);
         ShowMessage($"Welcome to {_world.Meta.ZoneName}, {Character.Name}. Press H at your guild master, Tab to target, Q to attack.");
     }
 
@@ -351,6 +353,7 @@ public partial class GameplaySession : Node
         WireMobAbilities();
         WireRaids();
         WireItemEffects();
+        WireFactions();
         WireSkyTravel();
         WireDoors();
         Combat.PlayerDied += OnPlayerDied;
@@ -410,7 +413,7 @@ public partial class GameplaySession : Node
     {
         if (control == null) return;
         try { UiEdit.Register(id, displayName, control); }
-        catch (Exception ex) { GD.PushWarning($"Camp Check UI edit: could not register '{id}': {ex.Message}"); }
+        catch (Exception ex) { GD.PushWarning($"EverQuest UI edit: could not register '{id}': {ex.Message}"); }
     }
 
     // ------------------------------------------------------------------------------------------------ events
@@ -513,6 +516,7 @@ public partial class GameplaySession : Node
 
     private void OnVendorRequested(SpawnedNpc npc)
     {
+        if (RefusesTrade(npc)) return;
         string cls = npc.Def.SellsSpells ?? "";
         var stock = MerchantStock.For(_world.ZoneCode, npc.Def);
         if (stock.Count == 0 && string.IsNullOrWhiteSpace(cls))
@@ -526,7 +530,7 @@ public partial class GameplaySession : Node
             return;
         }
         Vendor.PayCoins = Combat.TrySpendCoins;
-        Vendor.OpenShop(cls, npc.Name, stock, MerchantStock.Greed(_world.ZoneCode, npc.Def));
+        Vendor.OpenShop(cls, npc.Name, stock, MerchantStock.Greed(_world.ZoneCode, npc.Def), Factions.Con(npc));
         if (Vendor.Items.Count == 0 && stock.Count == 0)
             ShowMessage($"{npc.Name} has no scrolls for your level yet (vendor scrolls start above level {ClassicLeveling.AutoGrantMaxLevel}).");
     }
@@ -801,13 +805,7 @@ public partial class GameplaySession : Node
     private void RefreshOccupant(SpawnedNpc npc)
     {
         // A point can hold a trader one hour and a monster the next.
-        if (npc.Def.IsAttackable && !_combatMobs.ContainsKey(npc.Id)) RegisterActor(npc, 0);
-        else if (!npc.Def.IsAttackable && _combatMobs.Remove(npc.Id, out var gone))
-        {
-            Combat.RemoveMob(gone.Id);
-            _candidateToNpc.Remove(gone.Id);
-            RegisterActor(npc, Content.Npcs.ToList().IndexOf(npc));
-        }
+        SyncFighter(npc);
         PrepareRaidBoss(npc);
         if (_combatMobs.TryGetValue(npc.Id, out var mob))
         {
@@ -820,6 +818,7 @@ public partial class GameplaySession : Node
             mob.AttackDelaySeconds = npc.Def.AttackDelaySeconds > .2f ? npc.Def.AttackDelaySeconds : 2.5f;
             mob.BodyRadius = BodyRadius(npc.Def);
             mob.AttacksOnSight = npc.Def.AttacksOnSight;
+            mob.Wary = npc.Def.Wary;
             mob.AppliedHpBonus = 0;
             SetMobClass(mob, npc.Def);
             // The normal respawn sync reinstates this combat slot after death.
@@ -849,6 +848,7 @@ public partial class GameplaySession : Node
                 AttackDelaySeconds = npc.Def.AttackDelaySeconds > 0.2f ? npc.Def.AttackDelaySeconds : 2.5f,
                 BodyRadius = BodyRadius(npc.Def),
                 AttacksOnSight = npc.Def.AttacksOnSight,
+                Wary = npc.Def.Wary,
                 IsNpc = true,
                 IsAttackable = true,
                 XpReward = npc.Def.XpReward,
@@ -973,11 +973,7 @@ public partial class GameplaySession : Node
             ShowMessage("You have no target. Press Tab or click a mob first.");
             return;
         }
-        if (!Target.Def.IsAttackable)
-        {
-            ShowMessage($"{Target.Name} is not an attackable enemy.");
-            return;
-        }
+        if (!Target.Def.IsAttackable && !TurnOn(Target)) return;
         if (!_combatMobs.TryGetValue(Target.Def.Id, out CombatMob? mob) || !mob.IsAlive)
         {
             ShowMessage("Your target is already dead.");
@@ -994,7 +990,7 @@ public partial class GameplaySession : Node
     private void TryTalkToTarget()
     {
         if (Target == null) { ShowMessage("Target an NPC first (Tab or click), then press H."); return; }
-        if (Target.Def.IsAttackable && (Target.Def.DialogId == null || _combatMobs.TryGetValue(Target.Def.Id, out var foe) && foe.Aggroed)) { ShowMessage("You cannot talk to a hostile mob."); return; }
+        if (Target.Def.IsAttackable && (Target.Def.DialogId == null && Target.Def.Kind == NpcKind.Mob || _combatMobs.TryGetValue(Target.Def.Id, out var foe) && foe.Aggroed)) { ShowMessage("You cannot talk to a hostile mob."); return; }
         bool silent = string.IsNullOrWhiteSpace(Target.Def.DialogId);
         if (silent && !Target.Def.IsMerchant) { ShowMessage($"{Target.Name} has nothing to say."); return; }
         if (!InTalkRange(Target)) { ShowMessage($"Move closer to {Target.Name} to talk."); return; }
@@ -1057,6 +1053,7 @@ public partial class GameplaySession : Node
         if (!_initialized) return;
         float step = (float)Math.Min(delta, 0.25);
         if (step <= 0f) return;
+        SettleFactions();
         PlayerController? player = _world.Player;
         if (player != null) Content.Viewer = new(player.GlobalPosition.X, player.GlobalPosition.Y, player.GlobalPosition.Z);
         Content.Tick(step);
@@ -1224,11 +1221,11 @@ public partial class GameplaySession : Node
                 _lastZoneMsg = msg;
                 ShowMessage(msg, 5.0);
             }
-            GD.Print($"Camp Check: zone line {line.Id} -> {to} (not converted)");
+            GD.Print($"EverQuest: zone line {line.Id} -> {to} (not converted)");
             return;
         }
         ShowMessage($"Crossing into {line.ToZoneName}...", 3.0);
-        GD.Print($"Camp Check: zone line {line.Id} -> {to}");
+        GD.Print($"EverQuest: zone line {line.Id} -> {to}");
         ZoneChangeRequested?.Invoke(line);
     }
 
@@ -1268,7 +1265,7 @@ public partial class GameplaySession : Node
     private string BuildDiagnosticsReport()
     {
         var sb = new StringBuilder();
-        sb.AppendLine("CAMP CHECK DIAGNOSTICS + TELEMETRY REPORT");
+        sb.AppendLine("EVERQUEST DIAGNOSTICS + TELEMETRY REPORT");
         sb.AppendLine($"Generated (UTC): {DateTime.UtcNow:yyyy-MM-dd HH:mm:ss}");
         sb.AppendLine();
         sb.AppendLine("=== ANIMATION SPEED ===");

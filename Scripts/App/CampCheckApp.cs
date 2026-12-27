@@ -79,7 +79,7 @@ public abstract partial class CampCheckApp : Node3D
         }
         catch (Exception ex)
         {
-            GD.PrintErr("Camp Check: " + ex.Message);
+            GD.PrintErr("EverQuest: " + ex.Message);
             GD.Print(CmdLineOptions.Usage);
             GetTree().Quit(2);
             return;
@@ -101,8 +101,9 @@ public abstract partial class CampCheckApp : Node3D
             return;
         }
 
+        GameIcons.UseAssets(EqAssetsIndex.ResolveAssetsRoot(opts.Assets)); // The loading screen shows art before the world sets this.
         WindowSetup.Apply(opts, benchmark);
-        GD.Print($"Camp Check: mode={(benchmark ? "benchmark" : "game")}, mobs={opts.Mobs}, " +
+        GD.Print($"EverQuest: mode={(benchmark ? "benchmark" : "game")}, mobs={opts.Mobs}, " +
                  $"near={opts.NearLimit}, shadows={(opts.Shadows ? "on" : "off")}, vsync={(opts.Vsync ? "on" : "off")}");
 
         if (opts.SelfTest)
@@ -130,6 +131,25 @@ public abstract partial class CampCheckApp : Node3D
                 await ToSignal(GetTree().CreateTimer(.4),SceneTreeTimer.SignalName.Timeout);
                 try { GetTree().Quit(await RaidChecks.RunZone(raidGame,_session) ? 0 : 1); }
                 catch (Exception e) { GD.Print("RAID failed "+e); GetTree().Quit(1); }
+                return;
+            }
+            string factions = OS.GetEnvironment("CAMP_CHECK_FACTION_ONLY");
+            if (factions != "")
+            {
+                try
+                {
+                    bool passed = true;
+                    if (factions == "1") passed = FactionChecks.RunRules();
+                    else
+                    {
+                        await StartWorldAsync(opts,false,CreateDefaultDraft(),factions,null,"Faction checks");
+                        if (_session?.Gameplay is not {} factionGame) { GetTree().Quit(1); return; }
+                        await ToSignal(GetTree().CreateTimer(.4),SceneTreeTimer.SignalName.Timeout);
+                        passed = FactionChecks.RunZone(factionGame,_session);
+                    }
+                    GetTree().Quit(passed ? 0 : 1);
+                }
+                catch (Exception e) { GD.Print("FACTION failed "+e); GetTree().Quit(1); }
                 return;
             }
             string mobClass = OS.GetEnvironment("CAMP_CHECK_MOBCLASS_ONLY");
@@ -212,6 +232,13 @@ public abstract partial class CampCheckApp : Node3D
                 bool shown = !DisplayServer.GetName().Equals("headless",StringComparison.OrdinalIgnoreCase);
                 try { await DebugToolChecks.Run(debugGame,_session,name => shown ? CaptureAsync(name) : Task.CompletedTask); GetTree().Quit(0); }
                 catch (Exception e) { GD.Print("DEBUG failed "+e); GetTree().Quit(1); }
+                return;
+            }
+            if (OS.GetEnvironment("CAMP_CHECK_LOADING_ONLY") == "1")
+            {
+                bool shown = DisplayServer.GetName() != "headless";
+                try { await LoadingScreenChecks.Run(this,name => shown ? CaptureAsync(name,.3) : Task.CompletedTask); GetTree().Quit(0); }
+                catch (Exception e) { GD.Print("LOADING failed "+e); GetTree().Quit(1); }
                 return;
             }
             if (OS.GetEnvironment("CAMP_CHECK_ICONS_ONLY") == "1")
@@ -1308,9 +1335,9 @@ public abstract partial class CampCheckApp : Node3D
         }
         catch (Exception ex)
         {
-            GD.PrintErr("Camp Check failed to start: " + ex);
+            GD.PrintErr("EverQuest failed to start: " + ex);
             string details = "Run the converter first, then start again. See README.md for the exact commands.\n\n" + ex.Message;
-            _loading?.ShowError("Camp Check could not load the zone cache.", details);
+            _loading?.ShowError("The zone could not be loaded.", details);
             Console.Error.WriteLine("CAMP_CHECK_START_FAILED: " + ex.Message);
             if (DisplayServer.GetName().Equals("headless", StringComparison.OrdinalIgnoreCase))
                 GetTree().Quit(1);
@@ -1413,7 +1440,7 @@ public abstract partial class CampCheckApp : Node3D
         float yaw = _session.Player?.FacingYaw ?? 0;
         try
         {
-            GD.Print($"Camp Check: zone travel -> {line.ToZone} via {line.Id}");
+            GD.Print($"EverQuest: zone travel -> {line.ToZone} via {line.Id}");
             _loading = new LoadingScreen($"TRAVELLING TO {line.ToZoneName.ToUpperInvariant()}");
             AddChild(_loading);
             _session.DisposeWorld();
@@ -1431,7 +1458,7 @@ public abstract partial class CampCheckApp : Node3D
             }
             snapshot?.Restore(_session, travel: next == null);
             if (arrival != null && _session.Gameplay?.Arrive(arrival) == false)
-                GD.Print($"Camp Check: no map to place the arrival in {line.ToZone}; using the zone's middle.");
+                GD.Print($"EverQuest: no map to place the arrival in {line.ToZone}; using the zone's middle.");
             if (_save != null)
             {
                 _session.Gameplay!.BindChat(_save.Id);
@@ -1445,7 +1472,7 @@ public abstract partial class CampCheckApp : Node3D
         }
         catch (Exception ex)
         {
-            GD.PrintErr("Camp Check zone travel failed: " + ex);
+            GD.PrintErr("EverQuest zone travel failed: " + ex);
             _loading?.ShowError("Could not travel through the zone line.", ex.Message);
             Console.Error.WriteLine("CAMP_CHECK_ZONE_TRAVEL_FAILED: " + ex.Message);
         }

@@ -96,19 +96,14 @@ public partial class GameplaySession
 
     private void ShowIllusion(PlayerController player, int race)
     {
-        int before = SeenRace;
         _shownRace = race;
         if (race == 0) player.EndIllusion();
         else if (IllusionLook(race) is var (look, size)) player.ShowIllusion(look, size);
         Equipment?.Refresh(Character);
         Actors.InvalidateMarker();
 
-        int now = SeenRace;
-        foreach (SpawnedNpc npc in Content.WeighAgain(group => Dislike(group, before), group => Dislike(group, now)))
-            if (_combatMobs.TryGetValue(npc.Id, out CombatMob? mob) && mob.Raid == null) mob.AttacksOnSight = npc.Def.AttacksOnSight;
+        Reweigh();
     }
-
-    private float Dislike(int faction, int race) => FactionTable.Hostility(FactionTable.Standing(faction, race, _draft.Class, _draft.Deity));
 
     private (NearMobTemplate Look, float Size)? IllusionLook(int race)
     {
@@ -122,10 +117,10 @@ public partial class GameplaySession
         {
             try
             {
-                if (EqRaceModels.Resolve(_world.AssetsRoot, code, text => GD.Print("Camp Check: " + text)) is { } model)
-                    look = NearMobTemplate.LoadRace(model, def?.Name ?? code, size * EqRaceHeights.CharacterMetersPerFoot, _world.AssetsRoot, 0, text => GD.Print("Camp Check: " + text));
+                if (EqRaceModels.Resolve(_world.AssetsRoot, code, text => GD.Print("EverQuest: " + text)) is { } model)
+                    look = NearMobTemplate.LoadRace(model, def?.Name ?? code, size * EqRaceHeights.CharacterMetersPerFoot, _world.AssetsRoot, 0, text => GD.Print("EverQuest: " + text));
             }
-            catch (Exception ex) { GD.PushWarning($"Camp Check: illusion model {code} failed to load ({ex.Message})."); }
+            catch (Exception ex) { GD.PushWarning($"EverQuest: illusion model {code} failed to load ({ex.Message})."); }
             _illusionLooks[code] = look;
         }
         return look == null ? null : (look, size);

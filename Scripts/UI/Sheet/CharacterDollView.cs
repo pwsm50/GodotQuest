@@ -194,14 +194,14 @@ public partial class CharacterDollView : SubViewportContainer
             string root = EqAssetsIndex.ResolveAssetsRoot(_assetsRoot);
             if (!System.IO.File.Exists(System.IO.Path.Combine(root, "manifest.json"))) return false;
             string code = character.RaceDef.ModelCode(character.Gender);
-            EqRaceModelInfo? info = EqRaceModels.Resolve(root, code, msg => GD.PushWarning("Camp Check character sheet: " + msg));
+            EqRaceModelInfo? info = EqRaceModels.Resolve(root, code, msg => GD.PushWarning("EverQuest character sheet: " + msg));
             if (info == null || !System.IO.File.Exists(info.ModelPath)) return false;
 
             Node3D? scene = EqGltfLoader.LoadScene(info.ModelPath, character.FaceIndex, code,
-                msg => GD.PushWarning("Camp Check character sheet: " + msg), out string loadError);
+                msg => GD.PushWarning("EverQuest character sheet: " + msg), out string loadError);
             if (scene == null)
             {
-                GD.PushWarning("Camp Check character sheet: race model import failed (" + loadError + "); using mannequin.");
+                GD.PushWarning("EverQuest character sheet: race model import failed (" + loadError + "); using mannequin.");
                 return false;
             }
 
@@ -240,7 +240,7 @@ public partial class CharacterDollView : SubViewportContainer
         }
         catch (Exception ex)
         {
-            GD.PushWarning("Camp Check character sheet: race model preview unavailable, using mannequin. " + ex.Message);
+            GD.PushWarning("EverQuest character sheet: race model preview unavailable, using mannequin. " + ex.Message);
             return false;
         }
     }
@@ -521,7 +521,7 @@ public partial class CharacterDollView : SubViewportContainer
         {
             try { assets = EqAssetsIndex.ResolveAssetsRoot(null); } catch { assets = ""; }
         }
-        Node3D? eqWeapon = EqWeaponModels.TryLoad(assets, visual, msg => GD.Print("Camp Check character sheet weapon: " + msg),
+        Node3D? eqWeapon = EqWeaponModels.TryLoad(assets, visual, msg => GD.Print("EverQuest character sheet weapon: " + msg),
             out string resolvedCode, out string missingCode, out string error);
         if (eqWeapon != null)
         {
@@ -535,7 +535,7 @@ public partial class CharacterDollView : SubViewportContainer
             _weaponNode = eqWeapon;
             return;
         }
-        GD.Print($"Camp Check character sheet weapon: {weapon.Name} uses procedural fallback ({error}; wanted {missingCode}).");
+        GD.Print($"EverQuest character sheet weapon: {weapon.Name} uses procedural fallback ({error}; wanted {missingCode}).");
 
         // Fallback: meter-sized sword attached near the right hand of the EQ model (model faces +X).
         var node = new Node3D
