@@ -19,6 +19,7 @@ uniform float thickness = 0.0; // 0 for clear water, 1 hides the ground
 
 const float REACH = 160.0;
 const float TURN = TAU / 24.0;
+const float WAVE = 0.042; // how steep each of the small waves gets
 
 varying vec3 place;
 varying vec3 up;
@@ -90,6 +91,7 @@ vec2 streams(vec2 at, float angle, float quick) {
 void fragment() {
 	float reach = length(VERTEX);
 	vec3 n = normalize(up);
+	float foot = max(length(dFdx(place)), length(dFdy(place))); // how much ground one pixel covers
 	float near = 1.0 - smoothstep(REACH * 0.6, REACH, reach);
 	if (near <= 0.0) discard;
 	float open = open_sky(place, -n.xz / max(n.y, 0.2));
@@ -98,7 +100,7 @@ void fragment() {
 	float steep = 1.0 - n.y;
 	float broad = texture(noise_tex, place.xz / 23.0).r * 0.66 + texture(noise_tex, place.xz / 6.1 + 0.4).r * 0.34;
 	float edge = mix(0.80, 0.575, wet);
-	float puddle = smoothstep(edge, edge + 0.13, broad - smoothstep(0.0015, 0.010, steep) * 0.6) * smoothstep(0.0, 0.25, wet);
+	float puddle = smoothstep(edge - 0.02, edge + 0.16, broad - smoothstep(0.0015, 0.010, steep) * 0.6) * smoothstep(0.0, 0.25, wet);
 
 	float stream = 0.0;
 	float play = 0.5;
@@ -113,7 +115,7 @@ void fragment() {
 		vec2 a = streams(place.xz + bend, first * TURN, quick);
 		vec2 b = streams(place.xz + bend, (first + 1.0) * TURN, quick);
 		play = mix(a.y, b.y, part);
-		stream = max(smoothstep(0.0, 0.45, a.x) * (1.0 - part), smoothstep(0.0, 0.45, b.x) * part) * runs;
+		stream = max(smoothstep(0.0, 0.8, a.x) * (1.0 - part), smoothstep(0.0, 0.8, b.x) * part) * runs;
 	}
 
 	float water = max(puddle, stream);
@@ -126,11 +128,21 @@ void fragment() {
 		hits = waves.z;
 	}
 	shape.xz += (play - 0.5) * 0.7 * stream * vec2(1.0, 0.7);
-	// Air that moves over the puddles, so that the sun breaks up in them.
-	if (reach < 60.0 && puddle > 0.0) {
-		vec2 breeze = vec2(texture(noise_tex, place.xz / 1.9 + TIME * vec2(0.031, 0.013)).r, texture(noise_tex, place.zx / 1.6 - TIME * vec2(0.017, 0.029)).r) - 0.5;
-		breeze += 0.6 * (texture(noise_tex, place.zx / 0.47 + TIME * vec2(0.05, -0.07)).rr - 0.5) * vec2(1.0, -0.7);
-		shape.xz += breeze * 0.12 * puddle * (1.0 - smoothstep(30.0, 60.0, reach));
+	// Small waves on the puddles break the sun up into sparks. Those too small for a pixel are left out, and what they
+	// would do on average widens and dims the glint instead, so that nothing shimmers far away.
+	float rough = 0.0;
+	if (puddle > 0.0 && reach < 90.0) {
+		vec2 at = place.xz + (texture(noise_tex, place.xz / 2.3 + TIME * 0.004).rg - 0.5) * vec2(0.9, -0.7) + broad * 0.6;
+		float size = 0.52;
+		float angle = 0.6;
+		for (int i = 0; i < 6; i++) {
+			vec2 way = vec2(cos(angle), sin(angle));
+			float seen_here = smoothstep(2.5, 7.0, size / foot);
+			shape.xz += way * WAVE * seen_here * puddle * cos((dot(at, way) + TIME * 0.45 * sqrt(size)) * TAU / size);
+			rough += WAVE * WAVE * 0.5 * (1.0 - seen_here * seen_here);
+			size *= 0.71;
+			angle += 2.4;
+		}
 	}
 	shape = normalize(shape);
 
@@ -139,17 +151,25 @@ void fragment() {
 	// as much for a layer that fills the view.
 	vec3 gaze = normalize(mat3(INV_VIEW_MATRIX) * VERTEX);
 	vec3 back = reflect(gaze, shape);
-	float mirror = 0.02 + 0.30 * pow(1.0 - clamp(dot(shape, -gaze), 0.0, 1.0), 5.0);
+	float mirror = (0.012 + 0.05 * pow(1.0 - clamp(dot(shape, -gaze), 0.0, 1.0), 5.0)) * (1.0 - smoothstep(6.0, 30.0, reach));
+	mirror *= mix(1.0, 0.4, stream * (1.0 - puddle));
 	vec3 seen = mix(sky_low, sky_high, 1.0 - pow(1.0 - clamp(back.y, 0.0, 1.0), 6.0)); // as in zone_sky.gdshader
+	seen = mix(seen, vec3(dot(seen, vec3(0.3, 0.6, 0.1))), 0.5); // a patch of blue on the ground would look painted
 	vec3 shine = seen * mirror + light * hits * 0.05;
 	float toward = max(dot(back, sun_dir), 0.0);
-	float glint = pow(toward, 1400.0) * 8.0 + pow(toward, 160.0) * 0.22;
+	float sharp = 1.0 / (1.0 / 2600.0 + 4.0 * rough);
+	float glint = pow(toward, sharp) * 7.0 * sharp / 2600.0 * water * (1.0 - smoothstep(25.0, 70.0, reach));
+	if (glint > 0.0005) {
+		// Only some of the waves catch the sun at a time, so that it sparkles and never fills a whole puddle.
+		float some = texture(noise_tex, place.xz / 1.3 + TIME * vec2(0.021, -0.017)).r * 0.5 + texture(noise_tex, place.zx / 0.9 - TIME * vec2(0.013, 0.024)).r * 0.5;
+		glint *= mix(0.35, smoothstep(0.41, 0.56, some), smoothstep(2.0, 6.0, 0.10 / foot)) * mix(1.0, 0.5, stream * (1.0 - puddle));
+	}
 	if (glint * water > 0.004) shine += sun_light * glint * lit(place);
 	shine *= water;
 
 	float damp = 0.20 * smoothstep(0.0, 0.35, wet);
-	float hidden = mix(damp, mix(0.30, 0.62, thickness), water * mix(1.0, 0.6, stream * (1.0 - thickness)));
-	vec3 own = mix(vec3(0.015), water_color, water * mix(0.4, 1.0, thickness)) * light;
+	float hidden = mix(damp, mix(0.26, 0.62, thickness), water * mix(1.0, 0.6, stream * (1.0 - thickness)));
+	vec3 own = mix(vec3(0.015), water_color, water * mix(0.2, 1.0, thickness)) * light;
 	// The light of the water comes on top of the ground, not in its place.
 	float over = clamp(max(shine.r, max(shine.g, shine.b)) * 0.5, 0.0, 0.9);
 	float body = 1.0 - (1.0 - hidden) * (1.0 - over);

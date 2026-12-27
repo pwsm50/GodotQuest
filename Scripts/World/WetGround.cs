@@ -58,7 +58,8 @@ internal sealed partial class WetGround : Node3D
         _look.SetShaderParameter("sky_low", low);
         _look.SetShaderParameter("sky_high", high);
         _look.SetShaderParameter("sun_dir", -sky.Shine.Normalized());
-        _look.SetShaderParameter("sun_light", _clear ? Linear(sky.ShineColor) * sky.ShineEnergy : Vector3.Zero);
+        // Behind the clouds of any rain there is no sun to glint.
+        _look.SetShaderParameter("sun_light", _clear ? Linear(sky.ShineColor) * sky.ShineEnergy * Mathf.Max(0f, 1f - 3f * rain) : Vector3.Zero);
         // The same light that Godot gives level ground: from the air, from the sky, and from the sun or moon.
         _look.SetShaderParameter("light", Linear(sky.Ambient).Lerp((low + high) * .5f, sky.AmbientSky) * sky.AmbientEnergy + Linear(sky.ShineColor) * sky.ShineEnergy * Mathf.Max(0f, -sky.Shine.Y));
 

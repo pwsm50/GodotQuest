@@ -113,11 +113,13 @@ internal static class SkyChecks
         // The first rain makes the map of roofs, the drops and the skin of the ground. None of it may hold the game up.
         async Task<double> Longest(double seconds, Func<bool> done)
         {
+            var paused = GC.GetTotalPauseDuration();
             var (watch, last, worst) = (System.Diagnostics.Stopwatch.StartNew(), 0.0, 0.0);
             while (watch.Elapsed.TotalSeconds < seconds && !done())
             {
                 await game.ToSignal(game.GetTree(), SceneTree.SignalName.ProcessFrame);
                 double now = watch.Elapsed.TotalMilliseconds;
+                if (now - last > 200) GD.Print($"SKY {zone}: a frame of {now - last:F0} ms, {now:F0} ms on, roofs {world.Sky.Cover != null}, ground {world.Sky.GetNodeOrNull<WetGround>("WetGround")?.Built}, collecting garbage took {(GC.GetTotalPauseDuration() - paused).TotalMilliseconds:F0} ms");
                 (worst, last) = (Math.Max(worst, now - last), now);
             }
             return worst;
@@ -239,6 +241,12 @@ internal static class SkyChecks
                         camera.LookAt(at + level * -side * 3f, Vector3.Up);
                         await Wait(.35);
                         await capture($"sky-{zone}-wet-{name}-{view}");
+                        // A few steps on, to see whether anything flickers.
+                        for (int step = 1; step <= 4 && view == "sun" && name == "flat"; step++)
+                        {
+                            camera.GlobalPosition -= level * side * .15f;
+                            await capture($"sky-{zone}-wet-{name}-{view}-step{step}");
+                        }
                     }
                 Weather.Force(zone, falls, 3);
             }
