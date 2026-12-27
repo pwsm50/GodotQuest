@@ -10,7 +10,7 @@ internal static class ServiceSpotChecks
     internal static int Run(GameplaySession game, WorldSession world)
     {
         var errors = new List<string>();
-        var services = game.Content.Npcs.Where(n => n.Def.IsGuildMaster || n.Def.IsMerchant).ToArray();
+        var services = game.Content.Npcs.Where(n => (n.Def.IsGuildMaster || n.Def.IsMerchant) && n.IsAlive).ToArray(); // Some keep hours.
         var player = world.Player!.GlobalPosition;
         foreach (var npc in services)
         {
