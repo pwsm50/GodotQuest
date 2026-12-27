@@ -28,6 +28,7 @@ It follows the emulator: every 200 of Norrath's minutes a dry zone throws one of
 `ZoneSky` reads the three above and draws them. It never changes them.
 
 - The sky gradient lights the zone, so it is only redrawn when a color changes visibly. Clouds, sun, moon and stars are a separate sheet (`sky_dome.gdshader`).
+- The moon is a made-up picture, `Textures/moon.png`, drawn by `python3 tools/build-moon.py`. It is about 7 degrees wide (`0.060` in `sky_dome.gdshader`), far larger than the real one, and does not show in zones with a closed sky: Greater Faydark, Unrest, Mistmoore and the Plane of Fear.
 - Rain and snow are one mesh around the camera (`falling.gdshader`). `RoofMap` knows the highest solid surface everywhere, so it stays dry in houses and caves. Many open zones have an invisible ceiling in their solid surfaces, which would keep all rain off. Anything more than 3 meters above the highest visible point of the map is therefore not a roof. Tall trees do count as one, so it stays mostly dry under the crowns of Kithicor.
 - Shaders that color themselves (water, smoke, splashes) read `zone_light`, `zone_fog` and `zone_haze`, or they would glow at night.
 - The benchmark is always early afternoon and dry.
@@ -37,7 +38,7 @@ It follows the emulator: every 200 of Norrath's minutes a dry zone throws one of
 
 In debug mode: `/time 9 pm`, `/weather rain 3`, `/weather snow`, `/weather clear`, `/weather auto`. Setting the hour also moves the spawns that depend on it.
 
-`CAMP_CHECK_SKY_ONLY=1` with `--self-test` checks the rules. Zone codes instead of 1, such as `unrest,gfaydark`, also take pictures. `CAMP_CHECK_SKY_HOURS=13,0` picks the hours. The pictures show an open place, the sky, a place under a roof in the rain, and water from above and below. `CAMP_CHECK_SKY_TIMING=1` with `CAMP_CHECK_OFFSCREEN=full` prints the GPU time of clouds and heavy rain instead: about 0.1 ms each on an RTX 3070 laptop. `CAMP_CHECK_SKY_RAIN=1` makes it rain in the benchmark.
+`CAMP_CHECK_SKY_ONLY=1` with `--self-test` checks the rules. Zone codes instead of 1, such as `unrest,gfaydark`, also take pictures. `CAMP_CHECK_SKY_HOURS=13,0` picks the hours. The pictures show an open place, the sky, a place under a roof in the rain, water from above and below, and the moon. `CAMP_CHECK_SKY_TIMING=1` with `CAMP_CHECK_OFFSCREEN=full` prints the GPU time of clouds and heavy rain instead: about 0.1 ms each on an RTX 3070 laptop. `CAMP_CHECK_SKY_RAIN=1` makes it rain in the benchmark.
 
 ## Missing
 

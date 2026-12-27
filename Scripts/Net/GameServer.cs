@@ -207,7 +207,7 @@ internal sealed partial class GameServer : Node
                     foreach (var g in all.Take(255)) { g.Look!.Write(w); w.Write(g.Zone); }
                 });
                 break;
-            case >= Msg.Hit and <= Msg.ClaimBody:
+            case >= Msg.Hit and <= Msg.PickThing:
                 if (guest.Look != null && _zones.TryGetValue(guest.Zone, out var zone)) zone.Handle(guest.Id, kind, r);
                 break;
             default: throw new InvalidDataException($"Its kind {(byte)kind} is unknown.");
@@ -410,7 +410,8 @@ internal sealed partial class GameServer : Node
         void Hang()
         {
             if (Now < at) { _later.Add(Hang); return; }
-            guest.Peer.PeerDisconnectLater();
+            // Their game may have hung up first.
+            if (guest.Peer.IsActive()) guest.Peer.PeerDisconnectLater();
         }
         _later.Add(Hang);
     }
