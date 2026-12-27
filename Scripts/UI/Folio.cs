@@ -281,7 +281,7 @@ internal static class Folio
             Icons[(kind, tone)] = texture;
         }
         var rect = new TextureRect { Texture = texture, ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize, MouseFilter = Control.MouseFilterEnum.Ignore };
-        if (game) rect.TextureFilter = CanvasItem.TextureFilterEnum.LinearWithMipmaps;
+        rect.TextureFilter = CanvasItem.TextureFilterEnum.LinearWithMipmaps;
         return At(parent, rect, x, y, size, size);
     }
     public static Panel Tip(Control root, int width, string icon, int tone, string title, string info)

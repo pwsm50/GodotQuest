@@ -26,6 +26,9 @@ internal partial class PlayerFrame : PanelContainer
     private static bool InTest => OS.GetCmdlineUserArgs().Any(a => a is "--visual-test" or "--self-test");
     public string DisplayName => _name.Text;
 
+    // Group members share the window's background, and their effects always have a row of their own.
+    internal const int EffectRoom = 35;
+    private readonly bool _member;
     private readonly string _key;
     private readonly EffectStrip? _effects;
     private bool _above;
@@ -50,6 +53,7 @@ internal partial class PlayerFrame : PanelContainer
     public PlayerFrame(string key="frame")
     {
         _key=key;
+        _member=key.StartsWith("party_");
         if (key=="frame" && !InTest)
         {
             using var cfg = new ConfigFile();
@@ -65,7 +69,7 @@ internal partial class PlayerFrame : PanelContainer
         _background=Preference(key,"background",true);
         _border=Preference(key,"border",true);
         _showPortrait=Preference(key,"portrait",false);
-        _above=Preference(key,"above",!key.StartsWith("party_"));
+        _above=Preference(key,"above",!_member);
         AddThemeStyleboxOverride("panel", _skin);
         MouseFilter = MouseFilterEnum.Stop;
         _body = new Control { MouseFilter = MouseFilterEnum.Ignore };
@@ -90,9 +94,9 @@ internal partial class PlayerFrame : PanelContainer
                 label.AddThemeColorOverride("font_outline_color", new Color("090b11aa"));
             }
         }
-        if (key=="target" || key.StartsWith("party_"))
+        if (key=="target" || _member)
         {
-            _effects = new EffectStrip(null);
+            _effects = new EffectStrip(null) { SingleRow=_member };
             _body.AddChild(_effects);
         }
         var overlay = new CanvasLayer { Layer=28 };
@@ -121,15 +125,17 @@ internal partial class PlayerFrame : PanelContainer
         EndPreview();
         Clear(_menu);
         var extra=Actions?.Invoke()??[];
-        _menu.Size = new(300,(_effects!=null || _key=="frame" ? 270 : 216)+extra.Count*54);
-        int yAction=266;
+        int y=50;
+        int choices=1+(_member ? 0 : 2)+(_effects!=null || _key=="frame" ? 1 : 0);
+        _menu.Size = new(300,54+(choices+extra.Count)*54);
+        int yAction=50+choices*54;
         foreach(var (label,action) in extra)
         {
             Btn(_menu,label,12,yAction,276,46,()=>{_dismiss.Hide();action();},size:20);
             yAction+=54;
         }
-        Section(_menu,_key=="frame" ? "PLAYER FRAME" : "TARGET FRAME",16,10,268);
-        void Option(int y,string name,bool on,Action toggle)
+        Section(_menu,_key=="frame" ? "PLAYER FRAME" : _member ? "GROUP MEMBER" : "TARGET FRAME",16,10,268);
+        void Option(string name,bool on,Action toggle)
         {
             Btn(_menu,(on ? "Hide " : "Show ") + name,12,y,276,46,()=>{
                 _dismiss.Hide();
@@ -137,14 +143,18 @@ internal partial class PlayerFrame : PanelContainer
                 LayoutFrame();
                 SavePreference(_key,name,!on);
             },size:20);
+            y+=54;
         }
-        Option(50,"portrait",_showPortrait,()=>_showPortrait=!_showPortrait);
-        Option(104,"background",_background,()=>_background=!_background);
-        Option(158,"border",_border,()=>_border=!_border);
+        Option("portrait",_showPortrait,()=>_showPortrait=!_showPortrait);
+        if (!_member)
+        {
+            Option("background",_background,()=>_background=!_background);
+            Option("border",_border,()=>_border=!_border);
+        }
         if (_key=="frame")
-            Btn(_menu,"Portrait highlight  ›",12,212,276,46,OpenHighlight,size:20);
+            Btn(_menu,"Portrait highlight  ›",12,y,276,46,OpenHighlight,size:20);
         if (_effects!=null)
-            Btn(_menu,_above ? "Move effects below" : "Move effects above",12,212,276,46,()=>{
+            Btn(_menu,_above ? "Move effects below" : "Move effects above",12,y,276,46,()=>{
                 _above=!_above;
                 SavePreference(_key,"above",_above);
                 _dismiss.Hide();
@@ -286,14 +296,14 @@ internal partial class PlayerFrame : PanelContainer
         else if (_model!=null) _portrait.ShowActorPortrait(_model);
     }
 
-    internal float SpaceAbove=>_above && _character?.ActiveEffects.Any(e=>!e.IsWorn)==true ? (_effects?.Size.Y??0)+5 : 0;
-    internal float SpaceBelow=>!_above && _character?.ActiveEffects.Any(e=>!e.IsWorn)==true ? (_effects?.Size.Y??0)+5 : 0;
+    /// <summary>Where the frame starts in its slot. The effects' row keeps its place while it is empty.</summary>
+    internal float SpaceAbove=>_above ? EffectRoom : 0;
 
     private void PlaceEffects()
     {
         if (_effects==null) return;
         _effects.FitBar(_bars[0].Size.X);
-        _effects.Position=new Vector2(_bars[0].Position.X,_above ? -_effects.Size.Y-5 : Size.Y+5);
+        _effects.Position=new Vector2(_bars[0].Position.X,_above ? (_member ? -EffectRoom+3 : -_effects.Size.Y-5) : _member ? Size.Y-6 : Size.Y+5);
     }
 
     public void ShowUnit(string title,int hp,int max, NearMobTemplate? model=null,
@@ -343,7 +353,7 @@ internal partial class PlayerFrame : PanelContainer
 
     private void Paint()
     {
-        _skin.BgColor = _background ? new Color("101219ed") : Colors.Transparent;
+        _skin.BgColor = _background && !_member ? new Color("101219ed") : Colors.Transparent;
         bool face = (_attacking || _preview) && _portrait is { Visible:true };
         bool frame = _attacking && !face;
         if (_portrait?.Material is ShaderMaterial shader)
@@ -354,7 +364,7 @@ internal partial class PlayerFrame : PanelContainer
         }
         if (face) UpdatePortraitGlow();
         else _portraitGlow.ShadowSize=0;
-        _skin.SetBorderWidthAll(frame || _border ? 2 : 0);
+        _skin.SetBorderWidthAll(frame || _border && !_member ? 2 : 0);
         _skin.BorderColor = new Color(frame ? "cf4944" : "78613b");
         _skin.ShadowSize = frame ? 4 : 0;
         _skin.ShadowColor = new Color("db312218");

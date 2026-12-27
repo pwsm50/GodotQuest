@@ -6,7 +6,7 @@ namespace CampCheck.UI;
 internal partial class ChatUI
 {
     private static readonly string[] Commands = (
-        "help ? kill bot invite kick leave groupcreate raidcreate raidinvite raidkick groupleader raiddisband raidloot raid rs loot lootrules macros macro stopmacro moblog logmob moblogclear clearmoblog logs log " +
+        "help ? kill bot summongroup summonraid invite kick leave groupcreate raidcreate raidinvite raidkick groupleader raiddisband raidloot raid rs loot lootrules macros macro stopmacro moblog logmob moblogclear clearmoblog logs log " +
         "say s em me emote sh shout ooc auc auction g gsay group gu guildsay t tell hail h " +
         "newchat renamechat clear tar target con consider assist ass attack autoattack cast doability melody stopsong " +
         "sit stand duck book inventory map journal loc location who w time random ran roll camp " +
@@ -55,12 +55,15 @@ internal partial class ChatUI
         "/stopmacro"=>"cancel sequence",
         "/kill"=>"debug · defeat targeted mob",
         "/bot"=>"[count] · list · clear",
+        "/summongroup"=>"five test players, one spot free",
+        "/summonraid"=>"23 test players, one spot free",
+        "/leave"=>"leave group or raid",
         "/moblog" or "/logmob"=>"[note] · report target",
         "/moblogclear" or "/clearmoblog"=>"archive reports",
         "/cast" or "/doability"=>"name or slot",
         "/tar" or "/target"=>"name",
         "/attack"=>"on / off",
-        "/tell" or "/t"=>"name message",
+        "/tell" or "/t"=>"name message · invite please",
         "/help"=>"list commands",
         "/newchat"=>"[window name]",
         "/random" or "/roll"=>"[min] [max]",

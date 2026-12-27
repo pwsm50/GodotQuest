@@ -259,6 +259,16 @@ public abstract partial class CampCheckApp : Node3D
                     elevated == 104 && population == 382 ? 0 : 1);
                 return;
             }
+            if (OS.GetEnvironment("CAMP_CHECK_PARTY_ONLY") == "1")
+            {
+                await StartWorldAsync(opts,false,CreateDefaultDraft(),"gfaydark",null,"Party window checks");
+                if (_session?.Gameplay is not {} partyGame) { GetTree().Quit(1); return; }
+                await ToSignal(GetTree().CreateTimer(.4),SceneTreeTimer.SignalName.Timeout);
+                bool shown = DisplayServer.GetName() != "headless";
+                try { GetTree().Quit(await PartyWindowChecks.Run(partyGame,name => shown ? CaptureAsync(name,.4) : Task.CompletedTask) ? 0 : 1); }
+                catch (Exception e) { GD.Print("PARTY failed "+e); GetTree().Quit(1); }
+                return;
+            }
             string services = OS.GetEnvironment("CAMP_CHECK_SERVICES");
             if (services != "")
             {

@@ -1,5 +1,13 @@
 # Camp Check changelog
 
+## Unreleased — Group and raid windows, and asking for an invite
+
+The group window has no header, Leave button or separate boxes around its members. Each member keeps a row for buffs and debuffs, so nothing moves when they run out. Click a member to target them, and drag anywhere on the window to move it.
+
+The raid window rearranges its groups and rows when a side or corner is dragged, as hotbars and bags do, and nothing in it changes size. Its class icons are small. The loot rule, Leave and Disband are in its right-click menu.
+
+`/summongroup` and `/summonraid` bring test players with one free spot. Send any of them a tell such as `/tell Orlen invite please`, and their leader invites you to the group, or to the raid when that group is full. A window asks whether to join. `/leave`, or a right-click on your own target frame, leaves, and the next in line takes over the group and the raid. Small drawn icons are sharper everywhere. See [test players](docs/reference/test-players.md#local-groups-and-raids).
+
 ## Unreleased — Gear looks as it does in EverQuest
 
 Armor, robes, helmets, weapons and shields now use the material, color and model from EverQuest's item data, on all twelve races and both genders. Robes and helmets have their real shapes. Items without a color are no longer gray, and monks get their own armor. The off hand is drawn too, on the player and on the character sheet. Torches, lutes, drums and shovels are held the right way. 14 items have no match and are listed in [equipment looks](docs/reference/equipment-looks.md).

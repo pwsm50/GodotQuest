@@ -45,11 +45,11 @@ internal sealed class LootLedger(CharacterState character, CombatEngine combat, 
         }
     }
     internal bool Assignable(Remains corpse)=>_assignable.ContainsKey(corpse) && Roster?.RaidLeader==character;
-    internal bool NeedsLeader(Remains corpse)=>Assignable(corpse) && _assignable[corpse]==RaidLoot.Leader;
+    internal bool NeedsLeader(Remains corpse)=>_assignable.ContainsKey(corpse) && _assignable[corpse]==RaidLoot.Leader;
 
     internal void Award(Remains corpse,CharacterState member)
     {
-        if(!Assignable(corpse) || !Roster!.InRaid(member) || !Pending.Contains(corpse)) return;
+        if(!_assignable.ContainsKey(corpse) || !Roster!.InRaid(member) || !Pending.Contains(corpse)) return;
         if(member==character) TakeCorpse(corpse);
         else if(Wallet?.Invoke(member) is {} wallet)
         {
@@ -87,7 +87,7 @@ internal sealed class LootLedger(CharacterState character, CombatEngine combat, 
         Pending.Add(corpse);
         Created?.Invoke(corpse,false);
         if(copper==0 && drops.Count==0) { Finish(corpse); Changed?.Invoke(); return; }
-        if(Roster?.RaidLeader==character)
+        if(Roster?.InRaid(character)==true)
         {
             _assignable[corpse]=Roster.Mode;
             // Local bots wait before trying to claim free-for-all loot. A player

@@ -71,6 +71,8 @@ internal partial class EffectStrip : Panel
     }
 
     private const int TargetCell = 34;
+    /// <summary>Keep every effect in one row, with smaller icons when there are many.</summary>
+    internal bool SingleRow;
     private int _targetColumns = 1;
     internal void FitBar(float width)
     {
@@ -88,6 +90,11 @@ internal partial class EffectStrip : Panel
         bool player = _debuff.HasValue;
         int cell = player ? 40 : TargetCell;
         int columns = _names ? 1 : player ? 7 : _targetColumns;
+        if (SingleRow && _effects.Count(Shows) is var count && count > columns)
+        {
+            cell = Math.Max(12,columns*TargetCell/count);
+            columns = count;
+        }
         int nameWidth = 0;
         if (_names)
         {

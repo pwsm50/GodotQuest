@@ -128,6 +128,7 @@ public partial class GameplaySession
             if (kind==ChatKind.Tell && !message.Contains(' ')) { Info("Usage: /tell name message"); return; }
             Say(kind,kind==ChatKind.Emote ? $"{Character.Name} {message}" :
                 kind==ChatKind.Say ? $"{Character.Name} says, “{message}”" : $"[local] {Character.Name}  {message}");
+            if (kind==ChatKind.Tell) AnswerTell(message);
             if (kind==ChatKind.Say && Target!=null && !SpeakToTarget(message) && message.StartsWith("hail",StringComparison.OrdinalIgnoreCase))
                 TryTalkToTarget();
         }
@@ -164,6 +165,8 @@ public partial class GameplaySession
                     else Combat.DebugKill(enemy);
                     break;
                 case "/bot": BotCommand(arg); break;
+                case "/summongroup": SummonParty(false); break;
+                case "/summonraid": SummonParty(true); break;
                 case "/invite": case "/kick": case "/raidinvite": case "/raidkick": case "/groupleader":
                 case "/groupcreate": case "/raidcreate": case "/raiddisband": case "/leave": case "/raidloot":
                     PartyCommand(cmd,arg); break;
@@ -234,6 +237,7 @@ public partial class GameplaySession
                     Info("/moblog [note] · /moblogclear archives reports · /logs shows files");
                     Info("/kill · Debug Mode only · defeat your targeted mob with normal kill rewards");
                     Info("/bot [count] · /bot list · /bot clear · /bot group Kessa Orlen");
+                    Info("/summongroup · /summonraid · test players with one free spot · /tell Kessa invite please asks to join");
                     Info("/invite · /kick · /leave · /raidinvite · /raidkick · /groupleader · /raidloot · /raiddisband");
                     Info("/newchat [name] · /renamechat name · /clear view · Right-click for filters");
                     Info("/say /em /shout /ooc /auction /g /gu /tell (local only) · %t inserts target");

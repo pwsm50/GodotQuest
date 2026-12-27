@@ -50,8 +50,11 @@ public partial class GameplaySession
                 return;
             case "clear":
                 if(_bots.Any(b=>b.Actor==Target)) SelectTarget(null,false);
-                foreach(var b in _bots) { Parties.Remove(b.State); Actors.RemoveTestPlayer(b.Actor.Id); }
+                Parties.Quiet=true;
+                foreach(var b in _bots) { if(Parties.Of(b.State)!=null || Parties.InRaid(b.State)) Parties.Leave(b.State); Actors.RemoveTestPlayer(b.Actor.Id); }
+                Parties.Quiet=false;
                 _bots.Clear();
+                CheckInvitation();
                 Info("Dismissed all local test players.");
                 return;
         }
@@ -60,12 +63,17 @@ public partial class GameplaySession
             Info("Use /bot [count], /bot list or /bot clear. Up to 23 local test players.");
             return;
         }
-        if(_world.Player is not {} player) return;
+        if(SummonBots(count)) Info("Local test players hunt within 60 m. Their kills affect the zone. Use /bot clear to dismiss them.");
+    }
+
+    private bool SummonBots(int count)
+    {
+        if(_world.Player is not {} player) return false;
         var home=player.GlobalPosition;
         home.Y=_world.ClosestFloor(home.X,home.Z,home.Y,4,float.NaN);
-        if(!float.IsFinite(home.Y)) { Info("Stand near solid ground to summon test players."); return; }
+        if(!float.IsFinite(home.Y)) { Say(ChatKind.System,"Stand near solid ground to summon test players."); return false; }
         for(int i=0;i<count;i++) SpawnBot(home);
-        Info("Local test players hunt within 60 m. Their kills affect the zone. Use /bot clear to dismiss them.");
+        return true;
     }
 
     private void SpawnBot(Vector3 home)
@@ -115,7 +123,7 @@ public partial class GameplaySession
         int line;
         do line=_botRandom.Next(Banter.Length); while(line==b.LastLine);
         b.LastLine=line;
-        if(Parties.InRaid(b.State) && _botRandom.Next(4)==0)
+        if(Parties.InRaid(Character) && Parties.InRaid(b.State) && _botRandom.Next(4)==0)
             Say(ChatKind.Raid,$"[Raid] {b.Actor.Name}  {Banter[line]}");
         else if(Parties.Own!=null && Parties.Of(b.State)==Parties.Own && _botRandom.Next(3)==0)
             Say(ChatKind.Group,$"[Group] {b.Actor.Name}  {Banter[line]}");

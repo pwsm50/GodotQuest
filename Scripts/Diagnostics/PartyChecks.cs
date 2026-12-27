@@ -1,3 +1,4 @@
+using CampCheck.Game.Characters;
 using CampCheck.Game.Combat;
 using CampCheck.Game.Items;
 using CampCheck.UI;
@@ -70,5 +71,66 @@ internal static class PartyChecks
         game.ChatInput("/leave");
         ui._Process(.2);
         Check(r.Own==null && r.RaidLeader==null,"disband");
+        Invites(game,ui,Check);
+    }
+
+    private static void Invites(GameplaySession game,PartyWindows ui,Action<bool,string> check)
+    {
+        var r=game.Parties;
+        var me=game.Character;
+        CharacterState Named(string name)=>game.TestPlayers.Single(b=>b.State.Name==name).State;
+        void Press(Godot.Button button)=>button.EmitSignal(Godot.BaseButton.SignalName.Pressed);
+
+        game.ChatInput("/bot clear");
+        game.ChatInput("/leave");
+        game.ChatInput("/summongroup");
+        var leader=game.TestPlayers.First().State;
+        check(game.TestPlayers.Count()==5 && r.Of(leader)?.Members.Count==5 && r.Own==null,"summoned group");
+        game.ChatInput("/tell Orlen hello");
+        check(!game.Invitation.Visible,"plain tell");
+        game.ChatInput("/tell Orlen Invite please");
+        check(game.Invitation.Visible && r.Own==null && game.Invitation.TitleForTest.Contains(leader.Name) &&
+            game.Invitation.JoinForTest.Text=="Join Group","leader sends the invite, nothing joined yet");
+        Press(game.Invitation.DenyForTest);
+        check(!game.Invitation.Visible && r.Own==null,"deny");
+        game.ChatInput("/target Orlen");
+        game.ChatInput("/tell %t invite please");
+        Press(game.Invitation.JoinForTest);
+        check(r.Own?.Members.Count==6 && r.Own.Leader==leader && !game.Invitation.Visible,"join group");
+        ui._Process(.2);
+        var tops=ui.FramesForTest.Select(f=>f.Position.Y).ToArray();
+        var member=r.Own!.Members[1];
+        foreach(var e in member.ActiveEffects.ToArray()) member.RemoveEffect(e.Id);
+        ui._Process(.2);
+        check(tops.Distinct().Count()==6 && tops.SequenceEqual(ui.FramesForTest.Select(f=>f.Position.Y)),"no layout shift without effects");
+        check(ui.MemberActions(me).Select(a=>a.Item1).SequenceEqual(["Leave group"]),"leave in the target menu");
+        r.Leave(leader);
+        check(r.Own.Leader==Named("Orlen") && r.Of(leader)==null,"next leader");
+        game.ChatInput("/leave");
+        check(r.Own==null && r.Of(Named("Orlen"))?.Members.Count==4,"leave group");
+
+        game.ChatInput("/summonraid");
+        check(game.TestPlayers.Count()==23 && r.Raiders.Count()==23 && !r.InRaid(me) &&
+            r.Groups.Select(g=>g.Members.Count).SequenceEqual([6,6,6,5]) && r.Groups.All(g=>g.Leader!=null),"summoned raid");
+        var open=r.Groups[3];
+        game.ChatInput($"/tell {open.Members[1].Name} invite please");
+        check(game.Invitation.JoinForTest.Text=="Join Group" && game.Invitation.TitleForTest.Contains(open.Leader!.Name),"group invite inside a raid");
+        Press(game.Invitation.JoinForTest);
+        check(r.Own==open && r.InRaid(me) && r.Raiders.Count()==24,"join raid group");
+        game.ChatInput("/leave");
+        check(r.Raiders.Count()==23,"leave raid");
+        var raidLeader=r.RaidLeader!;
+        game.ChatInput($"/tell {r.Groups[1].Members[2].Name} invite please");
+        check(game.Invitation.JoinForTest.Text=="Join Raid" && game.Invitation.TitleForTest.Contains(raidLeader.Name),"raid invite for a full group");
+        Press(game.Invitation.JoinForTest);
+        check(r.InRaid(me) && r.Own==open,"join raid");
+        ui._Process(.2);
+        var next=r.Groups[0].Members[1];
+        r.Leave(raidLeader);
+        check(r.RaidLeader==next && r.Groups[0].Leader==next,"next raid leader");
+        game.ChatInput("/leave");
+        game.ChatInput($"/tell {next.Name} invite please");
+        game.ChatInput("/bot clear");
+        check(!game.Invitation.Visible && r.RaidLeader==null && r.Own==null,"lapsed invite");
     }
 }

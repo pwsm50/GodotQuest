@@ -10,6 +10,9 @@ public partial class GameplaySession
     internal PartyRoster Parties {get;private set;}=null!;
     private CharacterState? _botAttacker;
     private PartyWindows _partyUi=null!;
+    internal InvitePrompt Invitation {get;}=new();
+    internal PlayerFrame TargetFrameForTest=>(PlayerFrame)_world.Hud.TargetPanel;
+    private (CharacterState From,bool Raid)? _offer;
 
     internal static bool InChatRange(ChatKind channel,float meters)=>meters<=(channel==ChatKind.Say?30f:20f);
     private void Nearby(SpawnedNpc source,ChatKind channel,string message)
@@ -29,12 +32,15 @@ public partial class GameplaySession
             else if(_bots.FirstOrDefault(b=>b.State==member) is {} bot) SelectTarget(bot.Actor);
         });
         AddChild(_partyUi);
+        AddChild(Invitation);
+        Invitation.Answered+=AnswerInvitation;
         Parties.Changed+=()=>{
-            if(Parties.RaidLeader==null) Loot.EndRaid();
+            if(!Parties.InRaid(Character)) Loot.EndRaid();
+            CheckInvitation();
             if(LootPanel is {Visible:true}) LootPanel.RefreshList();
         };
         if(_world.Hud.TargetPanel is PlayerFrame frame)
-            frame.Actions=()=>ActionsFor(_bots.FirstOrDefault(b=>b.Actor==Target)?.State);
+            frame.Actions=()=>ActionsFor(TargetingSelf ? Character : _bots.FirstOrDefault(b=>b.Actor==Target)?.State);
         Escape.VisibilityChanged+=()=>_partyUi.Visible=!Escape.Visible;
     }
 
@@ -42,8 +48,9 @@ public partial class GameplaySession
     {
         List<(string,Action)> rows=[];
         if(member==null) return rows;
+        if(member==Character) return _partyUi.MemberActions(member);
         if(Parties.Of(member)==null && (Parties.Own==null || Parties.Own.Leader==Character) &&
-            (Parties.InRaid(member)==Parties.InRaid(Character) || Parties.RaidLeader==Character))
+            (!Parties.InRaid(member) || Parties.InRaid(Character)))
             rows.Add(("Invite to group",()=>Parties.Invite(Character,member)));
         if(!Parties.InRaid(member) && (Parties.RaidLeader==null || Parties.RaidLeader==Character))
             rows.Add(("Invite to raid",()=>Parties.RaidInvite(Character,member)));
@@ -77,7 +84,7 @@ public partial class GameplaySession
             case "/groupcreate": Parties.CreateGroup(Character); return;
             case "/raidcreate": Parties.CreateRaid(Character); return;
             case "/raiddisband": Parties.DisbandRaid(Character); return;
-            case "/leave": Parties.Remove(Character); return;
+            case "/leave": Parties.Leave(Character); return;
             case "/raidloot":
                 var fields=arg.Split(' ',StringSplitOptions.RemoveEmptyEntries);
                 if(fields.Length>0 && Enum.TryParse<RaidLoot>(fields[0],true,out var mode) && Enum.IsDefined(mode)

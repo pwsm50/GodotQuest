@@ -28,8 +28,11 @@ internal sealed class PartyRoster(CharacterState local)
     private int _next;
     internal event Action? Changed;
     internal event Action<string>? Notice;
+    /// <summary>Holds back the notices while a whole group or raid is put together or dismissed.</summary>
+    internal bool Quiet;
+    private void Tell(string message) { if(!Quiet) Notice?.Invoke(message); }
     private bool Fail(string reason) { Notice?.Invoke(reason); return false; }
-    private bool Done(string message) { Notice?.Invoke(message); Changed?.Invoke(); return true; }
+    private bool Done(string message) { Tell(message); Changed?.Invoke(); return true; }
 
     private Party Start(CharacterState leader)
     {
@@ -52,7 +55,6 @@ internal sealed class PartyRoster(CharacterState local)
         if(Unassigned.Contains(sender) || InRaid(member) && !InRaid(sender)) return Fail("Cannot invite across raids.");
         if(InRaid(sender) && !InRaid(member))
         {
-            if(sender!=RaidLeader) return Fail("The raid leader must invite that player to the raid first.");
             if(Raiders.Count()>=24) return Fail("The raid is full.");
         }
         var group=Of(sender)??Start(sender);
@@ -74,8 +76,7 @@ internal sealed class PartyRoster(CharacterState local)
             Unassigned.Add(member);
             return Done($"{member.Name} left the group and remains in the raid.");
         }
-        Remove(member);
-        return Done($"{member.Name} left the group.");
+        return Leave(member);
     }
 
     internal bool CreateRaid(CharacterState sender)
@@ -144,30 +145,54 @@ internal sealed class PartyRoster(CharacterState local)
     internal bool RaidKick(CharacterState sender,CharacterState member)
     {
         if(sender!=RaidLeader || member==sender || !InRaid(member)) return Fail("Only the raid leader can remove another raider.");
-        Remove(member);
-        return Done($"{member.Name} left the raid.");
+        return Leave(member);
     }
 
-    internal void Remove(CharacterState member)
+    /// <summary>
+    /// Leaves the group, and the raid with it. The next member in line takes over a lead that falls free.
+    /// A group or raid of one ends.
+    /// </summary>
+    internal bool Leave(CharacterState member)
     {
-        if(Of(member) is {} g)
-        {
-            g.Members.Remove(member);
-            if(g.Members.Count==0) _parties.Remove(g);
-        }
+        var group=Of(member);
+        bool raid=InRaid(member),led=group?.Leader==member;
+        if(group==null && !raid) return Fail($"{member.Name} is not in a group.");
+        group?.Members.Remove(member);
         Unassigned.Remove(member);
-        if(RaidLeader==member) DisbandRaid(member);
-        else Changed?.Invoke();
+        if(group?.Members.Count==0) _parties.Remove(group);
+        Tell($"{member.Name} left the {(raid?"raid":"group")}.");
+        if(raid && Raiders.Count()<=1) EndRaid("The raid has ended.");
+        else if(raid && RaidLeader==member)
+        {
+            RaidLeader=group?.Leader??Raiders.First();
+            Tell($"{RaidLeader.Name} is now the raid leader.");
+        }
+        if(group?.Members.Count==1 && !Groups.Contains(group))
+        {
+            group.Members.Clear();
+            _parties.Remove(group);
+            Tell("The group has ended.");
+        }
+        else if(led && group?.Leader is {} next) Tell($"{next.Name} is now the group leader.");
+        Changed?.Invoke();
+        return true;
     }
 
     internal bool DisbandRaid(CharacterState sender)
     {
         if(sender!=RaidLeader) return Fail("Only the raid leader can disband.");
+        EndRaid("Raid disbanded. Groups stay together.");
+        Changed?.Invoke();
+        return true;
+    }
+
+    private void EndRaid(string message)
+    {
         RaidLeader=null;
         Unassigned.Clear();
         for(int i=0;i<Groups.Length;i++) Groups[i]=new();
         Mode=RaidLoot.Free;
-        return Done("Raid disbanded. Groups stay together.");
+        Tell(message);
     }
 
     internal bool SetLoot(CharacterState sender,RaidLoot mode,int dice=100)

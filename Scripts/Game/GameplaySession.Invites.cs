@@ -1,0 +1,121 @@
+using CampCheck.Game.Characters;
+using CampCheck.UI;
+
+namespace CampCheck;
+
+// Asking test players for an invitation, and summoning a group or raid that has room for the player.
+public partial class GameplaySession
+{
+    /// <summary>Finds who a tell is for. Names may hold spaces, or underscores in their place.</summary>
+    private static bool Addressed(string message,string name,out string text)
+    {
+        text="";
+        if(message.Length<=name.Length || message[name.Length]!=' ' ||
+            !message[..name.Length].Replace('_',' ').Equals(name.Replace('_',' '),StringComparison.OrdinalIgnoreCase)) return false;
+        text=message[name.Length..].Trim();
+        return true;
+    }
+
+    private static bool AsksToJoin(string text)=>
+        text.Split([' ',',','.','!','?'],StringSplitOptions.RemoveEmptyEntries)
+            .Any(w=>w.Equals("invite",StringComparison.OrdinalIgnoreCase) || w.Equals("inv",StringComparison.OrdinalIgnoreCase));
+
+    private void AnswerTell(string message)
+    {
+        string text="";
+        // The full name first, because "Kessa" is also the start of "Kessa [Bot]".
+        var bot=_bots.FirstOrDefault(b=>Addressed(message,b.Actor.Name,out text))??
+            _bots.FirstOrDefault(b=>Addressed(message,b.State.Name,out text));
+        if(bot!=null)
+        {
+            if(AsksToJoin(text)) RequestInvitation(bot.State);
+            return;
+        }
+        if(Content.Npcs.FirstOrDefault(n=>n.IsAlive && Addressed(message,n.Name,out text)) is {} npc && AsksToJoin(text))
+            Say(ChatKind.System,$"{npc.Name} is not in a group.");
+    }
+
+    private void RequestInvitation(CharacterState asked)
+    {
+        void Reply(CharacterState from,string text)=>Say(ChatKind.Tell,$"{from.Name} tells you, “{text}”");
+        if(Parties.Own!=null || Parties.InRaid(Character))
+        {
+            Say(ChatKind.System,Parties.Allied(asked) ? $"{asked.Name} is already with you." : "Leave your group with /leave before you join another.");
+            return;
+        }
+        var group=Parties.Of(asked);
+        bool full=group?.Members.Count>=6,inRaid=Parties.InRaid(asked);
+        if(inRaid && Parties.Raiders.Count()>=24) { Reply(asked,"Sorry, our raid is full."); return; }
+        if(!inRaid && full) { Reply(asked,"Sorry, our group is full."); return; }
+        bool raid=inRaid && (full || group==null);
+        var from=raid ? Parties.RaidLeader! : group?.Leader??asked;
+        Reply(asked,from==asked ? "Sure, here is an invite." : $"Sure, {from.Name} will invite you.");
+        _offer=(from,raid);
+        Invitation.Ask(from.Name,raid,raid ? $"{Parties.Raiders.Count()} of 24 raid spots taken" :
+            $"{group?.Members.Count??1} of 6 group spots taken{(inRaid?"  ·  in a raid":"")}");
+    }
+
+    private bool OfferStands()
+    {
+        if(_offer is not {} offer || _bots.All(b=>b.State!=offer.From) || Parties.Own!=null || Parties.InRaid(Character)) return false;
+        bool room=!Parties.InRaid(offer.From) || Parties.Raiders.Count()<24;
+        if(offer.Raid) return room && Parties.RaidLeader==offer.From;
+        var group=Parties.Of(offer.From);
+        return room && (group==null ? !Parties.InRaid(offer.From) : group.Leader==offer.From && group.Members.Count<6);
+    }
+
+    private void CheckInvitation()
+    {
+        if(_offer==null || OfferStands()) return;
+        _offer=null;
+        Invitation.Hide();
+        Say(ChatKind.System,"That invitation is no longer open.");
+    }
+
+    private void AnswerInvitation(bool join)
+    {
+        CheckInvitation();
+        if(_offer is not {} offer) return;
+        _offer=null;
+        Invitation.Hide();
+        if(!join) Say(ChatKind.System,$"You declined {offer.From.Name}'s invitation.");
+        else if(offer.Raid) Parties.RaidInvite(offer.From,Character);
+        else Parties.Invite(offer.From,Character);
+    }
+
+    private void SummonParty(bool raid)
+    {
+        void Info(string text)=>Say(ChatKind.System,text);
+        int need=raid ? 23 : 5;
+        if(raid && (Parties.Own!=null || Parties.InRaid(Character)))
+        { Info("Leave your group with /leave before you summon a raid."); return; }
+        // A raid needs every test player there is, so it takes in those already here.
+        int free=raid ? _bots.Count : _bots.Count(b=>Parties.Of(b.State)==null && !Parties.InRaid(b.State));
+        int spawn=Math.Min(need,BotNames.Length-_bots.Count);
+        if(spawn+free<need) { Info("Too many test players are grouped already. Use /bot clear first."); return; }
+        if(spawn>0 && !SummonBots(spawn)) return;
+
+        Parties.Quiet=true;
+        CharacterState[] members;
+        try
+        {
+            if(raid)
+                foreach(var b in _bots)
+                    if(Parties.Of(b.State)!=null || Parties.InRaid(b.State)) Parties.Leave(b.State);
+            // The newest come first in a group, because they stand next to the player.
+            members=_bots.Select(b=>b.State).Where(s=>Parties.Of(s)==null && !Parties.InRaid(s)).TakeLast(need).ToArray();
+            foreach(var party in members.Chunk(6))
+            {
+                Parties.CreateGroup(party[0]);
+                foreach(var member in party.Skip(1)) Parties.Invite(party[0],member);
+                if(!raid) continue;
+                if(party[0]==members[0]) Parties.CreateRaid(party[0]);
+                else Parties.RaidInvite(members[0],party[0]);
+            }
+        }
+        finally { Parties.Quiet=false; }
+        if(raid) Info($"{members[0].Name} leads a raid of 23. The group of {members[18].Name} has a free spot. " +
+            $"/tell {members[18].Name} invite please asks for a group invite, /tell {members[1].Name} invite please for a raid invite.");
+        else Info($"{members[0].Name} leads a group of five. /tell {members[1].Name} invite please asks to join.");
+    }
+}

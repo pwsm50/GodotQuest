@@ -31,6 +31,7 @@ internal static class CourtTheme
             {shapes}</svg>
             """;
         if (image.LoadSvgFromString(svg, 2) != Error.Ok) throw new InvalidOperationException("Invalid UI ornament");
+        image.GenerateMipmaps(); // Keeps the drawing readable at small sizes.
         return ImageTexture.CreateFromImage(image);
     }
 

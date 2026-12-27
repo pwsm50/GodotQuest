@@ -12,7 +12,7 @@ internal sealed class FloatingPanel
     private readonly float _defaultScale;
     private Vector2 _anchor;
     private float _scale;
-    public FloatingPanel(Control root, Control panel, string key, float scale, Vector2 anchor, bool stack=true)
+    public FloatingPanel(Control root, Control panel, string key, float scale, Vector2 anchor, bool stack=true, Action<Control>? clicked=null)
     {
         _root=root;
         _panel=panel;
@@ -37,7 +37,10 @@ internal sealed class FloatingPanel
                 Apply(pos);
                 _anchor=pos/Space.Max(Vector2.One);
             },
-            Finished=Save
+            Finished=Save,
+            // With a click handler the whole panel is a handle, frames included.
+            EmptySlot=_=>clicked!=null,
+            Clicked=clicked
         }.Bind(panel,stack);
         root.Resized+=Layout;
         panel.Resized+=Layout;

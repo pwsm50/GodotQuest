@@ -15,6 +15,9 @@ internal partial class WindowGesture : Node
     public float MinScale, MaxScale;
     public Func<bool>? Locked;
     public Func<Control,bool>? EmptySlot;
+    /// <summary>A press and release without a drag, on whatever EmptySlot let the gesture take over.</summary>
+    public Action<Control>? Clicked;
+    private Control? _pressed;
     public Action<Vector2,float>? Changed;
     public Action? Finished;
     public Func<float>? PreferredScale;
@@ -83,7 +86,7 @@ internal partial class WindowGesture : Node
     {
         _panel = panel;
         panel.AddChild(this);
-        panel.VisibilityChanged += () => { _held = false; Raise(); };
+        panel.VisibilityChanged += () => { _held = false; _pressed = null; Raise(); };
         if (stack)
         {
             void Register()
@@ -109,7 +112,7 @@ internal partial class WindowGesture : Node
 
     public override void _Notification(int what)
     {
-        if (what == NotificationApplicationFocusOut) _held = false;
+        if (what == NotificationApplicationFocusOut) { _held = false; _pressed = null; }
     }
 
     public override void _Input(InputEvent input)
@@ -122,7 +125,12 @@ internal partial class WindowGesture : Node
             {
                 if (!_held) return;
                 _held = false;
-                Finished?.Invoke();
+                if (_pressed is {} pressed)
+                {
+                    _pressed = null;
+                    if (GodotObject.IsInstanceValid(pressed)) Clicked?.Invoke(pressed);
+                }
+                else Finished?.Invoke();
                 viewport.SetInputAsHandled();
                 return;
             }
@@ -144,12 +152,15 @@ internal partial class WindowGesture : Node
             _held = true;
             _origin = _panel.Position;
             _press = click.Position;
+            _pressed = Clicked != null && _direction == Vector2.Zero ? hit : null;
             _startScale = PreferredScale?.Invoke() ?? _panel.Scale.X;
             _startSize = _panel.Size * _panel.Scale;
             _fixedCorner = _origin + _startSize * (-_direction).Max(Vector2.Zero);
             viewport.SetInputAsHandled();
         }
         if (!_held || input is not InputEventMouseMotion motion) return;
+        if (_pressed != null && motion.Position.DistanceTo(_press) < 5) { viewport.SetInputAsHandled(); return; }
+        _pressed = null;
         var bounds = _panel.GetParent<Control>().Size;
         var delta = (motion.Position - _press) / _panel.GetParent<Control>().GetGlobalTransform().Scale;
         var pos = _origin + delta;
