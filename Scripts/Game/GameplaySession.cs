@@ -247,6 +247,7 @@ public partial class GameplaySession : Node
             LootPanel.OpenForKill();
         };
         SetupCrafting();
+        SetupGathering();
         Sheet.OpenLoot+=()=>LootPanel.Open();
         Sheet.InventoryChanged+=()=>{
             if(Vendor.IsOpen) Vendor.Refresh();
