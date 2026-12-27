@@ -28,7 +28,7 @@ internal sealed partial class FireVolumes
     internal readonly record struct Flame(Vector3 Base, float Yaw, Vector3 Size, Color Hue);
     internal readonly record struct Ring(Vector3 Base, float Inner, float Outer, float Height, Color Hue);
 
-    private readonly record struct Tri(Vector3 A, Vector3 B, Vector3 C, int Material)
+    internal readonly record struct Tri(Vector3 A, Vector3 B, Vector3 C, int Material)
     {
         public Vector3 Low => A.Min(B).Min(C);
         public Vector3 High => A.Max(B).Max(C);
@@ -42,7 +42,7 @@ internal sealed partial class FireVolumes
     internal List<Ring> Rings { get; } = new();
     internal int CardTriangles => _cards.Count;
 
-    private static string Clean(string material, string zone)
+    internal static string Clean(string material, string zone)
     {
         string name = Prefix().Replace(material.Trim().ToLowerInvariant(), "");
         if (name.StartsWith(zone + "_", StringComparison.Ordinal)) name = name[(zone.Length + 1)..];
@@ -104,7 +104,7 @@ internal sealed partial class FireVolumes
         return fire.Kind == Kind.Card;
     }
 
-    private static Vector3 At(MeshSurfaceData s, int v) => new(s.Positions[v * 3], s.Positions[v * 3 + 1], s.Positions[v * 3 + 2]);
+    internal static Vector3 At(MeshSurfaceData s, int v) => new(s.Positions[v * 3], s.Positions[v * 3 + 1], s.Positions[v * 3 + 2]);
 
     // Maps the painted fire's place in the texture onto the wall.
     private void AddHearth(MeshSurfaceData s, int i, Rect2 area, Color hue)
@@ -172,7 +172,7 @@ internal sealed partial class FireVolumes
     }
 
     // Turn the box to the cards when they form a row, as in a grate.
-    private static Flame Fit(Vector3[] points, Vector3 low, Vector3 size, Color hue)
+    internal static Flame Fit(Vector3[] points, Vector3 low, Vector3 size, Color hue)
     {
         var mid = low + size * .5f;
         float xx = 0, zz = 0, xz = 0;
@@ -192,7 +192,8 @@ internal sealed partial class FireVolumes
         return new Flame(new Vector3(mid.X, low.Y, mid.Z), -angle, new Vector3(length * 1.15f, size.Y * 1.12f, width * 1.15f), hue);
     }
 
-    private static ShaderMaterial Material(string file, float fogDensity)
+    /// <summary>A shader from the Shaders folder, given the noise that fire and smoke move through.</summary>
+    internal static ShaderMaterial Material(string file, float fogDensity)
     {
         var material = new ShaderMaterial { Shader = GD.Load<Shader>($"res://Shaders/{file}.gdshader") };
         material.SetShaderParameter("noise_tex", _noise ??= new NoiseTexture3D
@@ -204,8 +205,8 @@ internal sealed partial class FireVolumes
         return material;
     }
 
-    /// <summary>The box a flame is marched through, standing on its base.</summary>
-    private static ArrayMesh FlameBox(float fogDensity)
+    /// <summary>The box a flame or plume is marched through, standing on its base.</summary>
+    internal static ArrayMesh UnitBox(Material material)
     {
         var mesh = new ArrayMesh();
         using (var arrays = new BoxMesh { Size = new Vector3(2, 1, 2) }.GetMeshArrays())
@@ -215,14 +216,14 @@ internal sealed partial class FireVolumes
             arrays[(int)Mesh.ArrayType.Vertex] = points;
             mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, arrays);
         }
-        mesh.SurfaceSetMaterial(0, Material("fire", fogDensity));
+        mesh.SurfaceSetMaterial(0, material);
         return mesh;
     }
 
     /// <summary>One flame of unit size at the origin, for a fire that is carried.</summary>
     internal static MultiMesh Single()
     {
-        var one = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseColors = true, UseCustomData = true, Mesh = FlameBox(.0009f), InstanceCount = 1 };
+        var one = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseColors = true, UseCustomData = true, Mesh = UnitBox(Material("fire", .0009f)), InstanceCount = 1 };
         one.SetInstanceTransform(0, Transform3D.Identity);
         one.SetInstanceColor(0, new Color(1f, .39f, .07f));
         one.SetInstanceCustomData(0, new Color(.37f, 0, 0));
@@ -235,7 +236,7 @@ internal sealed partial class FireVolumes
         if (Flames.Count + Rings.Count == 0) return root;
         if (Flames.Count > 0)
         {
-            var mesh = FlameBox(fogDensity);
+            var mesh = UnitBox(Material("fire", fogDensity));
             // Small groups, so fires out of view cost nothing.
             foreach (var group in Flames.GroupBy(f => ((int)MathF.Floor(f.Base.X / 48), (int)MathF.Floor(f.Base.Z / 48))))
             {

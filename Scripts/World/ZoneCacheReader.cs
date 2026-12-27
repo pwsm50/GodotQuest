@@ -54,7 +54,7 @@ public static class ZoneCacheReader
         return result;
     }
 
-    internal static List<CellRenderData> BuildCellMeshes(byte[][] cellBytes, ZoneCacheMeta meta, Material[] materials, FireVolumes? fire = null)
+    internal static List<CellRenderData> BuildCellMeshes(byte[][] cellBytes, ZoneCacheMeta meta, Material[] materials, Func<MeshSurfaceData, int, bool>? replaced = null)
     {
         var result = new List<CellRenderData>(cellBytes.Length);
         for (int c = 0; c < cellBytes.Length; c++)
@@ -63,7 +63,7 @@ public static class ZoneCacheReader
             var render = new CellRenderData { Meta = meta.Cells[c] };
             foreach (MeshLodData lod in file.Lods)
             {
-                if (fire != null) lod.Surfaces.RemoveAll(s => fire.Take(s, lod.Tier));
+                if (replaced != null) lod.Surfaces.RemoveAll(s => replaced(s, lod.Tier));
                 ArrayMesh? mesh = BuildMesh(lod.Surfaces, materials);
                 if (mesh == null) continue;
                 int tris = 0, surfaces = 0;

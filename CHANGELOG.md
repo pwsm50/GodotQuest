@@ -1,5 +1,9 @@
 # EverQuest changelog
 
+## Unreleased — Volumetric steam and smoke
+
+The flat steam and smoke pictures are gone from all 30 zones that have them, such as Lavastorm, Solusek's Eye, Steamfont and Veeshan's Peak. Steam now rises in real volume, you can walk through it, and what stands behind it shimmers in the heat. In zones where a mistake hid the smoke completely, it shows again. See [steam and smoke](docs/reference/smoke.md).
+
 ## Unreleased — Velious armor, and gaps filled in the later zones
 
 About 1,100 armor pieces from Velious and later show their own textures on all 24 bodies, in place of the older leather, chain, plate and monk armor. The mirrors in the Tower of Frozen Shadow take you to a floor when you hold its key. Zone lines and portals in the Planes of Power that dropped you outside the zone now land on the ground, and the doors, crates and boards that were invisible show. The later zones stay closed in normal play.
