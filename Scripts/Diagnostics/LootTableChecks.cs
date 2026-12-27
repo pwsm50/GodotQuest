@@ -58,6 +58,8 @@ internal static class LootTableChecks
             Check(percent>=low && percent<=high,$"{creature.Name} drops {item} at {percent:0.0}%, expected {low} to {high}");
         }
         Rate(58009,"Crushbone Belt",23.7,26.3);
+        Rate(66171,"Guise of the Deceiver",73.5,76.5);
+        Rate(66135,"Manastone",23.7,26.3);
         Rate(32040,"Cloak of Flames",26.5,29.5);
         Rate(73057,"White Dragon Scales",33.0,36.0);
         var nagafen=new NpcDef{Name="Lord Nagafen",Level=55,SourceType=32040};

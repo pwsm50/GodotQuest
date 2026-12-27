@@ -64,6 +64,21 @@ for(const short of fs.readdirSync(zonesDir).sort()){
   zones.push({short,name:z.zone.name,id:z.zone.id,types:[...types].filter(id=>db.npcs.has(id)).sort((a,b)=>a-b)});
 }
 
+// Launch drops that the database no longer has, from an October 1999 Lower Guk list (docs/reference/loot-tables.md).
+// It calls one item of each named creature common and one rare, which the database stores as 75 and 25.
+const LAUNCH_DROPS={
+  22513:{npc:171,entries:[['Guise of the Deceiver',2469,75],['Serrated Bone Dirk',7502,25]]}, // ghoul assassin; the mask became Mask of Deception
+  106004:{npc:135,entries:[['Bag of Sewn Evil-Eye',17354,75],['Manastone',13401,25]]}, // evil eye
+};
+for(const [drop,{npc,entries}] of Object.entries(LAUNCH_DROPS)){
+  const rows=db.dropEntries.get(+drop);
+  if(!rows||!(db.tableEntries.get(db.npcs.get(66000+npc)?.loottable_id)??[]).some(e=>e.lootdrop_id===+drop)) throw Error(`drop list ${drop} moved, check LAUNCH_DROPS`);
+  db.dropEntries.set(+drop,entries.map(([name,id,chance])=>{
+    if(db.items.get(id)?.Name.replace(/`/g,"'").toLowerCase()!==name.toLowerCase()) throw Error(`item ${id} is not ${name}`);
+    return {...rows[0],item_id:id,chance};
+  }));
+}
+
 // ---------------------------------------------------------------- tables
 const clean=s=>s.replace(/^#+/,'').replace(/_/g,' ').replace(/`/g,"'").trim();
 const num=x=>+(+x).toFixed(4);

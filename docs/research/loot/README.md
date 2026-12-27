@@ -85,9 +85,8 @@ These drops carry a required level, which no classic item had. The database does
 
 ## Compared with Project Quarm
 
-Quarm descends from the same data, so this shows edits, not independent proof. Of 3543 creatures with a table in both, 2855 have the same item list. Of 85771 shared drops, 85075 have a stored chance within 10%. Quarm holds these back until later than classic:
+Quarm descends from the same data, so this shows edits, not independent proof. Of 3543 creatures with a table in both, 2855 have the same item list. Of 85773 shared drops, 85074 have a stored chance within 10%. Quarm holds these back until later than classic:
 
 - Ichor: a giant wooly spider
 - Torn, burnt book: Lord Nagafen
 - Imbued Granite Spauldors: a ratman warrior, a revenant, Commander Yarik, Slizik the Mighty, Niltoth the Unholy, a wanderer
-- Mask of Deception: a ghoul assassin

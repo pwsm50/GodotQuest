@@ -1,6 +1,7 @@
 using CampCheck.Game.Characters;
 using CampCheck.Game.Combat;
 using CampCheck.Game.Content;
+using CampCheck.Game.Items;
 using Godot;
 
 namespace CampCheck.Diagnostics;
@@ -35,6 +36,12 @@ internal static class MobClassChecks
         MobProfile vox = MobClassDatabase.Find(73057, "permafrost", "Lady Vox", 55);
         Check(vox.Class == ClassId.Cleric && vox.Source == MobClassSource.Takp && vox.Spells.Entries.Any(e => e.Spell.Name == "Complete Healing"), "Lady Vox is a cleric with Complete Healing");
         MobProfile oracle = MobClassDatabase.Find(54001, "gfaydark", "orc oracle", 5);
+        string[] later = ["Annul Magic", "Rune V", "Tashanian", "Asphyxiate", "Fetter", "Calefaction"];
+        Check(!all.Any(p => p.Spells.Entries.Any(e => later.Contains(e.Spell.Name))), "no creature knows a spell from after March 2000");
+        Check(!all.Any(p => p.Has(MobSpecial.Flurry) || p.Has(MobSpecial.Rampage) || p.Has(MobSpecial.AreaRampage)), "flurry and rampage came later");
+        Check(MobClassDatabase.Find(0, "gukbottom", "a froglok tal shaman", 30).Spells.Entries.Any(e => e.Spell.Name == "Companion Spirit"), "a froglok tal shaman calls the pet it was seen with");
+        Check(all.Where(p => p.Class == ClassId.Wizard && p.Level > 50 && p.Source == MobClassSource.Takp && p.Spells.Entries.Count > 0)
+            .All(p => p.Spells.Entries.Any(e => e.Use.HasFlag(MobSpellUse.Nuke) && e.MinLevel <= p.Level && e.MaxLevel >= p.Level)), "wizards above level 50 still have nukes");
         Check(oracle.Class == ClassId.Shaman && oracle.Spells.Entries.Count > 0, "the Greater Faydark orc oracle is a shaman by name");
         Check(MobClassDatabase.Find(0, "nowhere", "a made up wizard", 10) is { Class: ClassId.Wizard, Source: MobClassSource.Inferred }, "an unknown wizard is one by name");
         Check(MobClassDatabase.Find(0, "nowhere", "a large rat", 1).Class == ClassId.Warrior, "an unknown animal fights as a warrior");
@@ -219,6 +226,22 @@ internal static class MobClassChecks
         Check(mob.IsEnraged && mob.Hp == hp && said.Any(s => s.Contains("ripostes")), "an enraged creature ripostes everything from the front");
         Fight(engine, 60);
         Check(!mob.IsEnraged && mob.Hp < hp, "enrage ends");
+
+        bool Hurts(ClassId cls, int level, string weapon, string? gloves = null)
+        {
+            CharacterState fighter = Player(cls, level);
+            fighter.DebugUnkillable = true;
+            fighter.Equip(weapon);
+            if (gloves != null) fighter.Equip(gloves);
+            CombatEngine e = Engine(fighter);
+            CombatMob wisp = Custom(e, ClassId.Warrior, 10, MobSpecial.MagicWeaponOnly);
+            e.SetTarget(wisp);
+            e.StartAutoAttack();
+            Fight(e, 30);
+            return wisp.Hp < wisp.MaxHp;
+        }
+        Check(!Hurts(ClassId.Warrior, 20, "fine_steel_long_sword") && Hurts(ClassId.Warrior, 20, "short_sword_of_the_ykesha"), "only a magic weapon hurts a wisp");
+        Check(!Hurts(ClassId.Monk, 20, "hand_wraps") && Hurts(ClassId.Monk, 30, "hand_wraps") && Hurts(ClassId.Monk, 20, "hand_wraps", "gauntlets_of_fiery_might"), "so do a monk's fists from level 30 or in magic gloves");
 
         CharacterState enchanter = Player(ClassId.Enchanter, 50);
         AbilityDef mez = AbilityDatabase.All.First(a => a.HasFlag("mez") && a.TargetType == AbilityTarget.SingleEnemy && a.Kind == AbilityKind.Spell);

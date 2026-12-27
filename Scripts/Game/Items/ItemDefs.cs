@@ -76,6 +76,8 @@ public sealed class ItemDef
     public int RunSpeedPct { get; set; }
     public int HastePct { get; set; }
     public int WeaponDamage { get; set; }
+    /// <summary>Magic weapons and gloves can hurt creatures that ordinary ones cannot.</summary>
+    public bool IsMagic { get; set; }
     public int WeaponDelay { get; set; }
     public string WeaponSkill { get; set; } = "";
     public WeaponVisualDef? WeaponVisual { get; set; }
