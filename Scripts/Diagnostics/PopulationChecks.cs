@@ -147,6 +147,11 @@ internal static class PopulationChecks
                 if (!arrivals.Any(n => n.IsAlive)) errors.Add("Set did not return");
                 continue;
             }
+            if (e.Say != 0)
+            {
+                if (!data.Events.Any(o => o.Spawn.Contains(e.Say))) errors.Add("Nobody can say what brings " + e.Spawn[0]);
+                continue;
+            }
             var source = all.FirstOrDefault(n => n.Def.Point!.Event != e && (n.Def.Point.Event?.Spawn ?? n.Def.Point.Group.Entries.Select(x => x.Type)).Any(t => e.On.Contains(t)));
             if (source == null) { errors.Add("Nothing can set off " + e.Spawn[0]); continue; }
             int came = 0;

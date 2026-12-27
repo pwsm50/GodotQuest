@@ -200,6 +200,18 @@ public sealed partial class ContentRuntime
         }
     }
 
+    /// <summary>What a creature brings after hearing the right words.</summary>
+    internal void Answer(SpawnedNpc speaker)
+    {
+        if (speaker.Def.Point is not { } point) return;
+        foreach (var e in point.Zone.Events.Where(e => e.Say != 0 && e.Say == speaker.Def.OccupantType))
+        {
+            int type = e.Spawn[0];
+            if (e.Unique && _populated.Any(n => n.IsAlive && n.Def.OccupantType == type)) continue;
+            if (PointsOf(e).FirstOrDefault(n => !n.IsAlive) is { } free) Occupy(free, point.Zone.Types[type], e.Attacks);
+        }
+    }
+
     private void ReadClock()
     {
         foreach (var c in _population!.Conditions.Values)

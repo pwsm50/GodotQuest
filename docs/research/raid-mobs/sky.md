@@ -39,3 +39,16 @@ Every one except the Protector, the Spiroc Guardian and the Spiroc Lord also **e
 - **Conflict, Dojorn's fire:** post 13544 (24 January 2000) describes three ticks of over 270. The file of 14 March 2000 has one hit of 200. Built: the file.
 - **Conflict, Dojorn's second weapon:** TAKP does not list dual wield. Posts of April 2000 say he fought with two of the weapons he carried. Built: dual wields.
 - Post 13544: casters were "more or less unable to hit him", which fits 430 resistance.
+
+## Conversations
+
+| Part | Source | Confidence |
+| --- | --- | --- |
+| Killing Bazzt Zzzt brings a Sirran on island 6, and "I am one with the wall" said backward to him brings the Sister of the Spire | Allakhazam bestiary comment by Badiel, 15 October 2000 (`eq-archives`, `eqbeastiary.allakhazam.com/20010929112253`, zone 70); TAKP script | High, seven months after this version |
+| Exact order of the words | The comment has "Llaw eht htiw eno ma i", with "IF I remember everything right". TAKP has "llaw eht htiw eno I ma" | Conflict. Built: both work |
+| Where the Sister appears: -929, -1035, 1093 | TAKP script, which calls it the closest place it could find | Low |
+| Sirran's two answers and his backward greeting | TAKP script `airplane/encounters/Sirran.lua` | Later source only |
+| Gorgalosk can be hailed safely | eqbards post 15902, March 2000 | High |
+| Gorgalosk's four lines, and that the last one starts the fight | TAKP script `airplane/Gorgalosk.lua` | Later source only |
+
+No text of either conversation from 2000 was found in the newsgroups, mailing lists or saved web pages. The lines are copied from the scripts and none are made up. The player's clickable answers use the scripts' trigger words.

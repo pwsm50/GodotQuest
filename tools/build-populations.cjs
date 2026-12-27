@@ -118,8 +118,8 @@ for (const zone of fs.readdirSync(ZONES)) {
     for (let grew = true; grew;) {
         grew = false;
         for (const e of [...pending]) {
-            const on = e.cycle ? [] : Object.keys(types).filter(id => e.on === Number(id) || types[id].n === e.on).map(Number);
-            if (!e.cycle && !on.length) continue;
+            const on = e.cycle || e.say ? [] : Object.keys(types).filter(id => e.on === Number(id) || types[id].n === e.on).map(Number);
+            if (e.say ? !types[e.say] : !e.cycle && !on.length) continue;
             pending.splice(pending.indexOf(e), 1);
             const spawn = [e.spawn ?? [], e.a ?? [], e.b ?? []].flat();
             for (const id of spawn) if (!addType(String(id))) throw Error(`${zone}: event creature ${id} is unknown`);
@@ -128,7 +128,7 @@ for (const zone of fs.readdirSync(ZONES)) {
             grew = true;
         }
     }
-    for (const e of pending) console.log(`${zone}: nothing sets off ${JSON.stringify(e.on)} -> ${e.spawn}`);
+    for (const e of pending) console.log(`${zone}: nothing sets off ${JSON.stringify(e.on ?? e.say)} -> ${e.spawn}`);
     // Where every level the database gives a name falls outside the levels seen in game, the sighting wins.
     // The database's numbers stay beside it in "db": level, highest level, hit points, highest hit.
     const seen = new Map(Object.entries(SEEN[zone] ?? {}).map(([n, v]) => [plain(n), v]));

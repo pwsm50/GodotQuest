@@ -36,14 +36,14 @@ Ids stay fixed because saves use them: a spawn is `<zone>_spawn_<TAKP spawn2 id>
 
 `events` in the rules file. A death can bring something else, at the body or at fixed places, at once or after a delay. A set can return together, like the Upper Guk crocodiles. A living guard can call its companions back.
 
-- **Plane of Sky:** the last azarack brings the Protector of Sky. Noble Dojorn brings the Overseer of Air, who brings the Hand of Veeshan. Bees split until Bzzzt brings Bazzt Zzzt. Carriers and harvesters split. An essence or soul tamer starts the 48 to 80 minute wait for the Keeper of Souls, with a four hour lock. The spirocs call each other back. Sirran appears after each island's boss for 20 minutes.
+- **Plane of Sky:** the last azarack brings the Protector of Sky. Noble Dojorn brings the Overseer of Air, who brings the Hand of Veeshan. Bees split until Bzzzt brings Bazzt Zzzt. Carriers and harvesters split. An essence or soul tamer starts the 48 to 80 minute wait for the Keeper of Souls, with a four hour lock. The spirocs call each other back. Sirran appears after each island's boss for 20 minutes. The one on the sixth island calls the Sister of the Spire when he hears [the right words](raid-bosses.md#conversations).
 - **Plane of Fear:** Cazic Thule's return refills the plane.
 - **Others:** Varsoon, Rathyl, Kizdean Gix, Zixx Nenix, Terrorantula, minotaur slavers, Queen Klicnik and more.
 
 ## Not in the game
 
 - 1,778 points of later expansions or patches, 48 boats and 184 invisible helpers are left out on purpose.
-- The Sister of the Spire needs the riddle spoken to Sirran on the sixth island, and his conversations are not written. Gkzzallk needs a payment of gold.
+- Gkzzallk needs a payment of gold. Sirran's key trades are not written.
 - Hollish Tnoops waits for the death of Shintl Lowbrew, who cannot be attacked.
 - Most merchants have no stock. They stand in place and sell nothing.
 - The Keeper's four hour lock is not saved.

@@ -128,7 +128,7 @@ public partial class GameplaySession
             if (kind==ChatKind.Tell && !message.Contains(' ')) { Info("Usage: /tell name message"); return; }
             Say(kind,kind==ChatKind.Emote ? $"{Character.Name} {message}" :
                 kind==ChatKind.Say ? $"{Character.Name} says, “{message}”" : $"[local] {Character.Name}  {message}");
-            if (kind==ChatKind.Say && Target!=null && message.StartsWith("hail",StringComparison.OrdinalIgnoreCase))
+            if (kind==ChatKind.Say && Target!=null && !SpeakToTarget(message) && message.StartsWith("hail",StringComparison.OrdinalIgnoreCase))
                 TryTalkToTarget();
         }
         try

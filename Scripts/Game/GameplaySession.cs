@@ -151,6 +151,7 @@ public partial class GameplaySession : Node
 
         Actors = new ContentWorldRenderer(Content, _world.NearTemplate, _world.AssetsRoot);
         Content.OccupantChanged += RefreshOccupant;
+        Content.PlayerName = Character.Name;
         Content.Vanished += OnVanished;
         _world.WorldRoot.AddChild(Actors);
 
@@ -337,8 +338,12 @@ public partial class GameplaySession : Node
         };
         Content.DialogChanged += () =>
         {
-            if (Content.DialogNpc is {} speaker && Content.DialogNode is {} node)
-                Say(ChatKind.Say,$"{speaker.Name} says, “{node.NpcText}”");
+            if (Content.DialogNpc is {} speaker && Content.DialogNode != null)
+                Say(ChatKind.Say,$"{speaker.Name} says, “{Content.DialogText}”");
+        };
+        Content.DialogDeed += (npc, deed) =>
+        {
+            if (deed == DialogAction.Fight && _combatMobs.TryGetValue(npc.Id, out var angered)) angered.Aggroed = true;
         };
         Combat.MobKilled += OnMobKilled;
         WireMobAbilities();
@@ -516,7 +521,7 @@ public partial class GameplaySession : Node
 
     // ------------------------------------------------------------------------------------------------ targeting
 
-    private void SelectTarget(SpawnedNpc? npc, bool announce = true, bool self = false)
+    internal void SelectTarget(SpawnedNpc? npc, bool announce = true, bool self = false)
     {
         if (npc != null && !npc.IsAlive) npc = null;
         if (ReferenceEquals(Target, npc) && TargetingSelf == self)
@@ -945,19 +950,24 @@ public partial class GameplaySession : Node
     private void TryTalkToTarget()
     {
         if (Target == null) { ShowMessage("Target an NPC first (Tab or click), then press H."); return; }
-        if (Target.Def.IsAttackable) { ShowMessage("You cannot talk to a hostile mob."); return; }
+        if (Target.Def.IsAttackable && (Target.Def.DialogId == null || _combatMobs.TryGetValue(Target.Def.Id, out var foe) && foe.Aggroed)) { ShowMessage("You cannot talk to a hostile mob."); return; }
         if (string.IsNullOrWhiteSpace(Target.Def.DialogId)) { ShowMessage($"{Target.Name} has nothing to say."); return; }
-        if (_world.Player != null)
-        {
-            Vector3 pp = _world.Player.GlobalPosition;
-            float dx = Target.WorldX - pp.X;
-            float dz = Target.WorldZ - pp.Z;
-            if (dx * dx + dz * dz > 14f * 14f) { ShowMessage($"Move closer to {Target.Name} to talk."); return; }
-        }
+        if (!InTalkRange(Target)) { ShowMessage($"Move closer to {Target.Name} to talk."); return; }
         IReadOnlyList<DialogOptionView>? options = Content.StartDialog(Target.Def.Id);
         if (options == null) ShowMessage($"{Target.Name} has nothing to say.");
         _hudTimer = 1f;
     }
+
+    private bool InTalkRange(SpawnedNpc npc)
+    {
+        if (_world.Player is not { } player) return true;
+        float dx = npc.WorldX - player.GlobalPosition.X, dz = npc.WorldZ - player.GlobalPosition.Z;
+        return dx * dx + dz * dz <= 14f * 14f;
+    }
+
+    /// <summary>Speaks to the target. A creature that knows the words answers; a fighting one does not listen.</summary>
+    internal bool SpeakToTarget(string words)
+        => Target is { } npc && InTalkRange(npc) && !(_combatMobs.TryGetValue(npc.Def.Id, out var mob) && mob.Aggroed) && Content.Hear(npc, words);
 
     private void ToggleSit()
     {

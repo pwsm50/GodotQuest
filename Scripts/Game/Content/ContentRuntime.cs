@@ -176,6 +176,9 @@ public sealed partial class ContentRuntime
     public IReadOnlyList<DialogOptionView> DialogOptions => _dialogOptions;
     public SpawnedNpc? DialogNpc { get; private set; }
     public DialogNodeDef? DialogNode { get; private set; }
+    /// <summary>What the speaker says now, with the character's name in place of %n.</summary>
+    public string DialogText => DialogNode?.NpcText.Replace("%n", PlayerName) ?? "";
+    internal string PlayerName { get; set; } = "";
     public bool InDialog => DialogNpc != null && DialogNode != null;
     public ZoneLineDef? LastZoneLine { get; private set; }
     public string LastMessage { get; private set; } = "";
@@ -438,6 +441,31 @@ public sealed partial class ContentRuntime
         return DialogOptions;
     }
 
+    /// <summary>Something said out loud to a creature. True when it has an answer to that.</summary>
+    internal bool Hear(SpawnedNpc npc, string words)
+    {
+        if (!npc.IsAlive || npc.Def.NpcTypeId == 0) return false;
+        DialogNodeDef? answer = _zone.Dialogs.FirstOrDefault(d => d.Speaker == npc.Def.NpcTypeId && d.Hears.Any(h => words.Contains(h, StringComparison.OrdinalIgnoreCase)));
+        if (answer == null) return false;
+        DialogNpc = npc;
+        Show(answer);
+        return true;
+    }
+
+    private void Show(DialogNodeDef node)
+    {
+        DialogNode = node;
+        RebuildOptions();
+        DialogChanged?.Invoke();
+        if (node.Then == DialogAction.None || DialogNpc is not { } speaker) return;
+        if (node.Then == DialogAction.Call) Answer(speaker);
+        else EndDialog();
+        DialogDeed?.Invoke(speaker, node.Then);
+    }
+
+    /// <summary>A speaker did something after its last line.</summary>
+    internal event Action<SpawnedNpc, DialogAction>? DialogDeed;
+
     public bool ChooseDialogOption(int visibleIndex)
     {
         if (!InDialog) return false;
@@ -508,9 +536,7 @@ public sealed partial class ContentRuntime
             EndDialog();
             return;
         }
-        DialogNode = next;
-        RebuildOptions();
-        DialogChanged?.Invoke();
+        Show(next);
     }
 
     public void EndDialog()

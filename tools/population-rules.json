@@ -99,7 +99,7 @@
       {"on":"Gorgalosk","spawn":71058,"unique":1,"despawn":1200},
       {"on":71075,"spawn":71058,"unique":1,"despawn":1200},
       {"on":"The Spiroc Lord","spawn":71058,"unique":1,"despawn":1200},
-      {"on":71072,"spawn":71058,"unique":1,"despawn":1200},
+      {"on":71072,"spawn":71036,"unique":1,"despawn":1200},
       {"on":71008,"while":[71022]},
       {"on":71007,"while":[71008]},
       {"on":71015,"while":[71009]},
@@ -107,7 +107,8 @@
       {"on":71010,"while":[71011]},
       {"on":71014,"while":[71015]},
       {"on":71012,"while":[71013]},
-      {"on":71013,"while":[71014,71007,71010]}
+      {"on":71013,"while":[71014,71007,71010]},
+      {"say":71036,"spawn":71076,"unique":1,"at":[[-929,-1035,1093,64]]}
     ] }
   }
 }

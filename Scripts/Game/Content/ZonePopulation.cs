@@ -60,6 +60,8 @@ internal sealed class SpawnEvent
 {
     /// <summary>The creature types whose death sets it off. Empty for a returning set.</summary>
     public int[] On { get; init; } = [];
+    /// <summary>The creature type that brings it by hearing the right words, or 0. The words are in CreatureTalk.</summary>
+    public int Say { get; init; }
     public int[] Spawn { get; init; } = [];
     public float Chance { get; init; } = 100;
     public int CountMin { get; init; } = 1;
@@ -296,7 +298,7 @@ internal sealed class ZonePopulation
         float Number(string name) => e.TryGetProperty(name, out var v) ? v.GetSingle() : 0f;
         var made = new SpawnEvent
         {
-            On = Ints(e, "on"), Spawn = Ints(e, "spawn"), Chance = e.TryGetProperty("pct", out var pct) ? pct.GetSingle() : 100,
+            On = Ints(e, "on"), Say = (int)Number("say"), Spawn = Ints(e, "spawn"), Chance = e.TryGetProperty("pct", out var pct) ? pct.GetSingle() : 100,
             CountMin = n.Length > 0 ? n[0] : 1, CountMax = n.Length > 1 ? n[1] : 1, Unique = e.TryGetProperty("unique", out _), Attacks = e.TryGetProperty("aggro", out _),
             Cycle = e.TryGetProperty("cycle", out var cycle) ? cycle.GetSingle() : 0, HasPlaces = places.Length > 0,
             Last = Number("last") > 0, While = Ints(e, "while"), Lock = Number("lock"),
@@ -339,6 +341,7 @@ internal sealed class ZonePopulation
             CoverageNote = "Researched spawns. Weights and timers are a later-source reconstruction.",
         };
         result.RoamPaths.AddRange(population.Routes);
+        result.Dialogs.AddRange(CreatureTalk.Lines.Where(line => population.Types.ContainsKey(line.Speaker)));
         if (authored != null)
         {
             result.Dialogs.AddRange(authored.Dialogs);

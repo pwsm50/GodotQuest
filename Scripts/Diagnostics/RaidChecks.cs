@@ -287,11 +287,26 @@ internal static class RaidChecks
             }
             return Up(type) == null;
         }
+        // Says something from beside it, as typed in the chat window.
+        void Speak(SpawnedNpc npc, string words)
+        {
+            world.Player!.TeleportTo(new Vector3(npc.WorldX + 1f, npc.WorldY, npc.WorldZ));
+            content.EndDialog();
+            game.SelectTarget(npc);
+            game.ChatInput(words);
+        }
         // Follows the chain of deaths back to something that is simply there.
         bool Bring(int type, HashSet<int> tried)
         {
             if (Up(type) != null) return true;
             if (!tried.Add(type)) return false;
+            foreach (SpawnEvent told in data.Events.Where(e => e.Say != 0 && e.Spawn.Contains(type)))
+                if (Bring(told.Say, tried))
+                {
+                    Speak(Up(told.Say)!, "Llaw eht htiw eno ma I");
+                    Settle();
+                    if (Up(type) != null) return true;
+                }
             foreach (SpawnEvent cause in data.Events.Where(e => e.Spawn.Contains(type)))
                 foreach (int victim in cause.On)
                 {
@@ -333,6 +348,44 @@ internal static class RaidChecks
             }
         }
         if (data.Types.ContainsKey(RaidMobs.CazicThule)) Refill();
+        if (data.Types.ContainsKey(CreatureTalk.SirranOfTheBees)) Talk();
+
+        void Talk()
+        {
+            Slay(71076);
+            Slay(CreatureTalk.SirranOfTheBees);
+            Check(Bring(CreatureTalk.SirranOfTheBees, new()), "Bazzt Zzzt's death brings the Sirran who knows the riddle");
+            SpawnedNpc sirran = Up(CreatureTalk.SirranOfTheBees)!;
+            foreach (string wrong in new[] { "Hail, Sirran the Lunatic", "I am one with the wall", "Citanul eht Narris, liah" })
+            {
+                Speak(sirran, wrong);
+                string answer = content.DialogText;
+                Check(Up(71076) == null && answer.StartsWith("Lortap") == wrong.StartsWith("Citanul"), $"\"{wrong}\" brings no Sister ({(answer == "" ? "no answer" : answer)})");
+                content.EndDialog();
+            }
+            foreach (string right in new[] { "llaw eht htiw eno ma i", "llaw eht htiw eno I ma" })
+            {
+                Speak(sirran, right);
+                Check(Up(71076) != null && content.DialogText.StartsWith("Kcul doog"), $"\"{right}\" brings the Sister of the Spire");
+                content.EndDialog();
+                Settle();
+                Slay(71076);
+            }
+
+            const int gorgalosk = 71021;
+            Bring(gorgalosk, new());
+            SpawnedNpc npc = Up(gorgalosk)!;
+            CombatMob mob = Fighter(npc)!;
+            Speak(npc, "Hail, Gorgalosk");
+            Check(content.DialogText.StartsWith($"Greetings, {game.Character.Name}.") && !mob.Aggroed, "Gorgalosk greets the player by name");
+            for (int i = 0; i < 3; i++) content.ChooseDialogOption(0);
+            Check(mob.Aggroed && !content.InDialog, "clicking through his talk ends in a fight");
+            Speak(npc, "strange things");
+            Check(!content.InDialog, "in a fight he does not listen");
+            mob.Aggroed = false;
+            Speak(npc, "What strange things?");
+            Check(mob.Aggroed && !content.InDialog, "typing the words does the same");
+        }
 
         void Refill()
         {

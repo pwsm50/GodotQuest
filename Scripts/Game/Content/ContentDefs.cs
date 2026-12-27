@@ -24,6 +24,10 @@ public enum DialogAction
     CompleteQuest,
     OpenVendor,
     End,
+    /// <summary>The speaker attacks.</summary>
+    Fight,
+    /// <summary>The speaker brings what the zone's spawn rules tie to its words.</summary>
+    Call,
 }
 
 public enum QuestStepKind
@@ -84,6 +88,7 @@ public sealed class NpcDef
         if (_keepsRole) return result;
         result.Name = type.Name;
         result.Kind = type.Kind;
+        result.DialogId = CreatureTalk.Greeting(type.Id);
         result.IsAttackable = type.Kind == NpcKind.Mob;
         result.KillCreditId = Point?.Zone.Credits.GetValueOrDefault(type.Id);
         return result;
@@ -235,6 +240,12 @@ public sealed class DialogNodeDef
 {
     public string Id { get; set; } = "";
     public string NpcText { get; set; } = "";
+    /// <summary>The researched creature type that says this, or 0 for a character with its own dialog.</summary>
+    internal int Speaker { get; init; }
+    /// <summary>Words that bring this answer when the player says them to the speaker.</summary>
+    internal string[] Hears { get; init; } = [];
+    /// <summary>What the speaker does once it has said this.</summary>
+    internal DialogAction Then { get; init; }
     public List<DialogOptionDef> Options { get; set; } = new();
 }
 

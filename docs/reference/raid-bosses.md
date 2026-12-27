@@ -22,14 +22,22 @@ A boss is known only by its type id (`NpcDef.NpcTypeId`), because later versions
 - **Summoning.** A creature summons the player only after losing more than 10% of its health to them. This holds for every creature that summons.
 - **Never:** rampage and flurry, which came later.
 
+## Conversations
+
+The words are in `Scripts/Game/Content/CreatureTalk.cs`, with [their sources](../research/raid-mobs/sky.md#conversations). Target the creature within 14 m and type in the chat window, or hail with H. A creature that is fighting does not listen.
+
+- **Gorgalosk** does not attack first. Hail him, then "The lunatic sent me", "I want these cursed markers" and "What strange things?". The last one makes him attack. The answers can be clicked or typed.
+- **Sirran the Lunatic**, the one who appears when Bazzt Zzzt dies on the sixth island, brings the Sister of the Spire on the seventh. Say "I am one with the wall" backward: `llaw eht htiw eno ma I`. The emulator's `llaw eht htiw eno I ma` works too. This one has to be typed, and he ignores a normal hail. He answers `citanul eht narris, liah`. He leaves after 20 minutes. If the Sister dies while he is there, he can call her again, as in the script.
+
+The other Plane of Sky bosses follow [the chain of deaths](zone-populations.md#scripted-arrivals).
+
 ## Not in the game yet
 
 - Falling does no damage, so Gravity Flux only costs its own damage and time.
 - The breath does the same damage at any distance.
 - WhirlBolt roots and burns but does not lift.
-- The Sister of the Spire never comes, because the riddle spoken to Sirran is missing. The other Plane of Sky bosses follow [the chain of deaths](zone-populations.md#scripted-arrivals).
-- Gorgalosk attacks only when attacked. His conversation that ends in a fight is missing.
+- Sirran's other conversations and his trade of trinkets for island keys, with the runed platforms that take them.
 
 ## Checks
 
-`CAMP_CHECK_RAID_ONLY=1` with `--self-test` checks every rule without assets. In place of the 1, a zone with researched spawns brings each of its bosses twice, through its chain of deaths where it has one, and compares level, health, hits, spells, temper and timer. In the Plane of Fear it also checks that Cazic Thule's return refills the plane and that he calls all of it. `gfaydark` checks throwing and fear.
+`CAMP_CHECK_RAID_ONLY=1` with `--self-test` checks every rule without assets. In place of the 1, a zone with researched spawns brings each of its bosses twice, through its chain of deaths where it has one, and compares level, health, hits, spells, temper and timer. In the Plane of Fear it also checks that Cazic Thule's return refills the plane and that he calls all of it, and in the Plane of Sky both conversations. `gfaydark` checks throwing and fear.

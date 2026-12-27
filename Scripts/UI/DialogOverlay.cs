@@ -49,7 +49,7 @@ public partial class DialogOverlay : CanvasLayer
 
     public bool IsShowing => _runtime.InDialog;
     public string NpcName => _runtime.DialogNpc?.Name ?? "";
-    public string NpcText => _runtime.DialogNode?.NpcText ?? "";
+    public string NpcText => _runtime.DialogText;
     public int OptionCount => _runtime.DialogOptions.Count;
     public IReadOnlyList<string> OptionTexts => _optionTexts;
     /// <summary>True when the response column is laid out to the left of the NPC text column.</summary>
@@ -243,7 +243,7 @@ public partial class DialogOverlay : CanvasLayer
         }
 
         _npcNameLabel.Text = _runtime.DialogNpc?.Name ?? "";
-        _npcTextLabel.Text = _runtime.DialogNode?.NpcText ?? "";
+        _npcTextLabel.Text = _runtime.DialogText;
         RebuildOptions();
         _root.Visible = true;
     }
