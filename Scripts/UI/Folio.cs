@@ -147,6 +147,21 @@ internal static class Folio
         Shade(win, 2, h - 76, w - 4, 74, "0b0c11", "090a10");
         Rule(win, 2, 162, w - 4);
         Rule(win, 2, h - 78, w - 4);
+        Corners(win, w, h);
+        Icon(win, icon, 54, 46, 76, 0);
+        Txt(win, title, 158, 27, w - 790, 72, 50, Gold, true, space: 7);
+        sub = Txt(win, subtitle, 158, 95, w - 800, 42, 24, Muted, space: 1);
+        Box(win, w - 624, 54, 472, 60, "202127", "37312c", 30);
+        badge = Txt(win, "", w - 616, 54, 456, 60, 23, "dacdb3", align: Center);
+        Btn(win, "×", w - 122, 50, 68, 68, close, size: 34);
+        Txt(win, foot, 54, h - 72, w - 620, 62, 22, Muted);
+        Txt(win, end, w - 570, h - 72, 518, 62, 22, Muted, align: Right);
+        return win;
+    }
+
+    /// <summary>The brass brackets in the four corners of a window.</summary>
+    public static void Corners(Control win, int w, int h)
+    {
         foreach (var x in new[] { 18, w - 18 })
             foreach (var y in new[] { 18, h - 18 })
             {
@@ -159,15 +174,6 @@ internal static class Folio
                     At(win, new ColorRect { Color = new("a18a58"), MouseFilter = Control.MouseFilterEnum.Ignore }, a, b + (dy < 0 ? -len : 0), 2, len);
                 }
             }
-        Icon(win, icon, 54, 46, 76, 0);
-        Txt(win, title, 158, 27, w - 790, 72, 50, Gold, true, space: 7);
-        sub = Txt(win, subtitle, 158, 95, w - 800, 42, 24, Muted, space: 1);
-        Box(win, w - 624, 54, 472, 60, "202127", "37312c", 30);
-        badge = Txt(win, "", w - 616, 54, 456, 60, 23, "dacdb3", align: Center);
-        Btn(win, "×", w - 122, 50, 68, 68, close, size: 34);
-        Txt(win, foot, 54, h - 72, w - 620, 62, 22, Muted);
-        Txt(win, end, w - 570, h - 72, 518, 62, 22, Muted, align: Right);
-        return win;
     }
 
     public static void Shade(Control p, int x, int y, int w, int h, string a, string b)
