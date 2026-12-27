@@ -17,6 +17,7 @@
 
 - The Singing Short Sword and 46 other held models were read from EverQuest wrongly. Most epic weapons were gigantic, and wands, torches and two-handed swords sat beside the hand. The game reads them again once, at the next start. See [the extractor](docs/reference/eq-extractor.md).
 - Drums and the tambourine rest against the palm in the off hand, under the hand that beats them, and no longer hang off the back of it.
+- Dwarf men hold off-hand items at the same scale as in the main hand, not twice as big. The character window steps back for dwarf, troll and ogre bodies, so that both hands and the shield fit.
 - Horns, orbs, wands and other held things that are not weapons show on the character window's doll too.
 - The Fiery Avenger, SoulFire, the Flaming Sword of Xuzl and the Fiery Defender have blades of fire. See [equipment looks](docs/reference/equipment-looks.md).
 

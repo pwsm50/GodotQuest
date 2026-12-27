@@ -149,6 +149,46 @@ internal sealed class InstrumentHoldChecks(Node parent, string root, Func<string
             Doll(at++ * 430).SetCharacter(bard, root);
         }
         if (capture != null) await capture("doll-horn-drum", .5);
+        // A dwarf man's off hand has twice the scale of his main hand, which the game evens out.
+        foreach (var old in layer.GetChildren().OfType<UI.CharacterDollView>().ToList()) old.Free();
+        var stage = new Node3D();
+        var sword = ItemDatabase.All.First(i => i.WeaponVisual?.EqModelCode == "it1" && i.Fits(EquipSlot.OffHand));
+        var shield = ItemDatabase.All.First(i => i.Kind == ItemKind.Shield && i.WeaponVisual?.EqModelCode == "it201");
+        at = 0;
+        foreach (var off in new[] { sword, shield, drum })
+        {
+            var dwarf = Hero(RaceId.Dwarf, GenderId.Male);
+            var gear = (Dictionary<EquipSlot, string>)dwarf.EquippedItemIds;
+            gear.Clear();
+            gear[EquipSlot.MainHand] = sword.Id;
+            gear[EquipSlot.OffHand] = off.Id;
+            Doll(at * 430).SetCharacter(dwarf, root);
+            var body = EqGltfLoader.LoadScene(EqRaceModels.Resolve(root, "dwm")!.ModelPath, 0, "dwm", null, out _, animations: ["p01"])!;
+            var player = NearMobTemplate.FindFirst<AnimationPlayer>(body)!;
+            EqWeaponModels.AttachToBone(body, EqWeaponModels.TryLoad(root, sword.WeaponVisual, null, out _, out _, out _)!, EqWeaponModels.MainHandBone);
+            new EqOffHand().Apply(body, dwarf, root);
+            player.Play(NearMobTemplate.PickClip(player, AvatarAnimState.Idle, out _));
+            var holder = new Node3D { Scale = Vector3.One * .4f, RotationDegrees = new Vector3(0, -65, 0), Position = new Vector3(at++ * 3, 0, 0) };
+            holder.AddChild(body);
+            stage.AddChild(holder);
+        }
+        if (capture != null) await capture("doll-dwarf", .5);
+        foreach (var old in layer.GetChildren().OfType<UI.CharacterDollView>().ToList()) old.Free();
+        at = 0;
+        foreach (var (race, gender) in new[] { (RaceId.Troll, GenderId.Male), (RaceId.Ogre, GenderId.Male), (RaceId.Halfling, GenderId.Male), (RaceId.Dwarf, GenderId.Female) })
+        {
+            var wide = Hero(race, gender);
+            var gear = (Dictionary<EquipSlot, string>)wide.EquippedItemIds;
+            gear.Clear();
+            gear[EquipSlot.MainHand] = sword.Id;
+            gear[EquipSlot.OffHand] = shield.Id;
+            Doll(at++ * 430).SetCharacter(wide, root);
+        }
+        if (capture != null) await capture("doll-wide", .5);
+        layer.Visible = false;
+        EquipmentLookChecks.Stage(parent, stage, 4.2f, new Vector3(3, 0, 20));
+        if (capture != null) await capture("held-dwarf", .2);
+        stage.QueueFree();
         layer.QueueFree();
         GD.Print($"HOLD doll finished, {count} looks, {wrong} missing");
         return wrong == 0;

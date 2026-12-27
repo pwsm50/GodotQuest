@@ -26,7 +26,7 @@ Every item has an EverQuest material number and sometimes a color.
 - Each item uses the model of its EverQuest item number. Models keep their own size and grow only with the body.
 - A shield sits on the forearm, turned half around because the extractor mirrored it. Anything else in the off hand is held like the main weapon.
 - Drums (`it11501`, `it10602`, `it10509`) and the tambourine (`it137`) are the exception in the off hand. Their side touches the grip, so they stay as EverQuest places them on the bone. That puts them against the palm, where the drumming animation expects them.
-- The hand bones have their own scale in EverQuest's models. A dwarf man's off hand draws things 2.4 times their size, twice as big as his main hand. A troll's off hand and an ogre's main hand also draw them larger. This is left as it is.
+- The hand bones have their own scale in EverQuest's models. A troll's off hand and an ogre's main hand draw things larger, and this is left as it is. A dwarf man's off hand would draw them 2.4 times their size, twice as big as his main hand, so the game shrinks them to match the main hand.
 - `it62` (Fiery Avenger, SoulFire, Flaming Sword of Xuzl) and `it160` (Fiery Defender) have a blade of flames. The mesh of `it62` cannot be read, so the plain two-handed sword `it2` stands under the flames.
 - `it68` and `it210` are nearly invisible on purpose. Their textures are transparent.
 - A torch carries one flame of the [volumetric fire](fire.md), which follows the hand and burns straight up.
