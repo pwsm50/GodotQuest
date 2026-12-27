@@ -1,7 +1,7 @@
 {"zone":"chardok","source":"TAKP alkabor_2026-11-18, reconstruction, not data of its time",
 "types":{
 "103055":{"n":"Queen Velazul Di`zok","m":"srw","k":"Mob","lv":62,"sz":10,"hp":22000,"d":[68,220,18],"w":0.5,"r":60,"t":1,"h":1,"f":575},
-"103056":{"n":"Overking Bathezid","m":"srw","k":"Mob","lv":65,"sz":13,"hp":32000,"d":[92,320,18],"w":0.5,"r":60,"t":1,"h":1,"f":575},
+"103056":{"n":"Overking Bathezid","m":"srw","k":"Mob","lv":65,"sz":13,"hp":32000,"d":[92,320,18],"w":0.5,"r":60,"t":1,"h":1,"f":575,"raid":true},
 "103080":{"n":"Prince Selrach Di`zok","m":"srw","k":"Mob","lv":61,"sz":12,"hp":24000,"d":[79,250,17],"w":0.5,"r":60,"f":575},
 "103086":{"n":"a chardoki golem","m":"sgo","k":"Mob","lv":45,"sz":7,"hp":6506,"d":[31,130,22],"w":0.5,"r":60,"lx":47,"f":951},
 "103125":{"n":"Niblek","m":"vrm","k":"Mob","lv":10,"sz":6,"hp":240,"d":[1,22,30],"w":0.5,"r":60},

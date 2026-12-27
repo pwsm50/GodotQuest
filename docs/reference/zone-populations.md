@@ -1,6 +1,6 @@
 # Zone populations
 
-Every classic zone in the research list except the Arena, which has no spawns, is filled from [the zone research](../research/zone-populations/README.md): 10,924 spawn points with their timers, weights, hours, routes and factions. Greater Faydark keeps its own [data and rules](gfaydark-population.md).
+Every classic zone in the research list except the Arena, which has no spawns, is filled from [the zone research](../research/zone-populations/README.md): 10,924 spawn points with their timers, weights, hours, routes and factions. Greater Faydark keeps its own [data and rules](gfaydark-population.md). Kunark, Velious, Luclin and Planes of Power are filled by the same tools: see [later zones](later-zones.md).
 
 **This is a reconstruction.** Weights, timers, chances and routes come from the TAKP emulator database of November 2026. No 1999 source for them was found. Two things differ from the database:
 
@@ -65,7 +65,7 @@ Code: `ContentRuntime.Heights.cs`, for the game and the server alike.
 ## Rebuilding and checking
 
 ```
-node tools/build-populations.cjs docs/research/zone-populations/zones <dump folder>
+node tools/build-populations.cjs <dump folder> [zone or expansion number...]
 ```
 
-The dump folder holds the TAKP tables as JSON and is not in the repository. `CAMP_CHECK_POPULATION=zone,zone` with `--self-test` checks loaded zones: ground under every creature, models, pool limits, twenty minutes of walking, the timer after a kill, events and saving.
+The dump folder holds the TAKP tables as JSON and is not in the repository. `CAMP_CHECK_POPULATION=zone,zone` with `--self-test` checks loaded zones: ground under every creature, no wall around it, models, pool limits, twenty minutes of walking, the timer after a kill, events and saving.

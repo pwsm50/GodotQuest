@@ -554,6 +554,7 @@ public abstract partial class CampCheckApp : Node3D
                     if (_session?.Gameplay is not {} popGame || _session.ZoneCode != code) { GD.Print($"POP {code} ISSUE did not load"); Leave(1); return; }
                     GD.Print($"POP {code} loaded in {clock.Elapsed.TotalSeconds:0.0} s");
                     await ToSignal(GetTree(),SceneTree.SignalName.PhysicsFrame);
+                    if (DisplayServer.GetName() != "headless") await PopulationPictures.Take(popGame,_session,CaptureAsync);
                     wrong += PopulationChecks.Run(popGame,_session);
                     _session.DisposeWorld();
                     _session = null;

@@ -13,7 +13,7 @@ const table = n => { const { cols, rows } = JSON.parse(fs.readFileSync(path.join
 const byKey = (rows, key) => { const m = new Map(); for (const r of rows) (m.get(r[key]) ?? m.set(r[key], []).get(r[key])).push(r); return m; };
 const RULES = JSON.parse(fs.readFileSync(path.join(__dirname, 'population-rules.json'), 'utf8'));
 
-const MODELS = require('./eq-race-models.cjs'), { inExpansion } = require('./zone-research.cjs');
+const MODELS = require('./eq-race-models.cjs'), { inExpansion, isBoss } = require('./zone-research.cjs');
 const research = require('./zone-research.cjs')(table), Mesh = require('../docs/research/zone-populations/tools/mesh.cjs');
 const ASSETS = process.env.CAMPCHECK_EQ_ASSETS || path.join(process.env.APPDATA || '', 'CampCheck', 'eq-assets');
 const BOATS = new Set([72, 73, 114, 141]);
@@ -37,7 +37,8 @@ const inEra = e => inExpansion(e.minExpansion, e.maxExpansion, expansion) && (!e
 const num = v => Math.round(v * 100) / 100;
 
 function kindOf(zone, t, name, n) {
-    if (expansion && (n.raid_target || t.kind === 'merchant' && !STOCKED[n.id])) return n.raid_target || n.hp > 30000 ? 'Mob' : 'Npc';
+    if (expansion && RULES.bosses.includes(name)) return 'Mob';
+    if (expansion && t.kind === 'merchant' && !STOCKED[n.id]) return n.hp > 30000 ? 'Mob' : 'Npc';
     if (name === 'Priest of Discord' || name === 'Soulbinder') return 'Npc';
     const folk = FOLK.has(t.race), city = CITIES.has(zone);
     switch (t.kind) {
@@ -79,7 +80,7 @@ for (const zone of [...research.classic, ...research.later].filter(wanted)) {
         if (RULES.runners[zone]?.includes(t.name)) row.w = num(n.runspeed);
         if (RULES.respawn[zone]?.[t.name]) row.rt = RULES.respawn[zone][t.name];
         if (t.spawnLimit) row.lim = t.spawnLimit;
-        if (n.raid_target) row.raid = true;
+        if (row.k === 'Mob' && isBoss(n, expansion)) row.raid = true;
         if (n.underwater || [24, 61, 74, 103, 105, 110, 116, 35].includes(t.race)) row.swim = true;
         if (n.flymode > 0 && n.flymode !== 2 || RULES.flyers[zone]?.includes(t.name)) row.fly = true;
         types[id] = row;

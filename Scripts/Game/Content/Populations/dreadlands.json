@@ -1,6 +1,6 @@
 {"zone":"dreadlands","source":"TAKP alkabor_2026-11-18, reconstruction, not data of its time",
 "types":{
-"86000":{"n":"Gorenaire","m":"dra","k":"Mob","lv":60,"sz":6,"hp":32000,"d":[140,520,18],"w":0.6,"r":600,"t":1,"h":1,"f":686},
+"86000":{"n":"Gorenaire","m":"dra","k":"Mob","lv":60,"sz":6,"hp":32000,"d":[140,520,18],"w":0.6,"r":600,"t":1,"h":1,"f":686,"raid":true},
 "86001":{"n":"rotting skeleton","m":"iks","k":"Mob","lv":43,"sz":6,"hp":5000,"d":[27,111,23],"w":0.5,"r":35,"lx":45,"f":530},
 "86002":{"n":"a drachnid widow","m":"drf","k":"Mob","lv":36,"sz":9,"hp":2577,"d":[15,85,26],"w":0.5,"r":45,"lx":40,"f":636},
 "86003":{"n":"a dread widow","m":"drf","k":"Mob","lv":47,"sz":9,"hp":12351,"d":[32,123,22],"w":0.5,"r":45,"lx":49,"f":636},
