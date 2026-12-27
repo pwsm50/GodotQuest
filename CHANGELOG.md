@@ -1,8 +1,10 @@
 # EverQuest changelog
 
-## Unreleased — Real glass in Torment
+## Unreleased — Real glass
 
-- The windows of Torment, the Plane of Pain, are dark glass that you can see through from both sides, with a soft sheen that moves as you do. They were a painted picture before. They are still solid.
+- Painted windows are dark glass that you can see through from both sides, with a soft sheen that moves as you do. This covers Torment, Katta Castellum, the Plane of Knowledge, Mischief, Thurgadina, Sunset Home, Siren's Grotto, and the Planes of Justice and Tactics. The glass is still solid.
+- In the Plane of Justice the emblem in the glass floors shows as an etching.
+- The blue fire in the Plane of Earth moves: tinted glass with flames that climb, flicker and go out unevenly at the top. It was a still picture.
 
 ## Unreleased — Swimming where you are headed
 
