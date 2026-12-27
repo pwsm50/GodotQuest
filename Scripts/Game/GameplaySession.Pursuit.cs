@@ -40,8 +40,12 @@ public partial class GameplaySession
         public bool ReturningAfterExit;
         /// <summary>In reach and standing its ground until the target leaves reach again.</summary>
         public bool Holding;
-        /// <summary>Guard and mob fighting each other.</summary>
+        /// <summary>The creature it is fighting, when that is not the player.</summary>
         public SpawnedNpc? Foe;
+        /// <summary>It goes after its foe itself. A mob that a guard picked out waits for the guard.</summary>
+        public bool Hunts;
+        /// <summary>A quest script started this fight, so either side can die in it and neither gives up.</summary>
+        public bool ToDeath;
         public float SwingTimer = 0.6f;
         public float ScanTimer;
         public bool Falling;
@@ -209,8 +213,9 @@ public partial class GameplaySession
             ShowMessage($"{npc.Name} loses interest and returns home.");
         }
 
-        // A guard at peace with the player keeps its post in TickGuards.
-        if (npc.Def.Kind == NpcKind.Guard && !mob.Aggroed) return;
+        // Townspeople at peace with the player are moved by TickGuards.
+        if (npc.Def.Kind != NpcKind.Mob && !mob.Aggroed) return;
+        if (!mob.Aggroed && p is not { Foe: not null } && p?.ReturningAfterExit != true && LookForQuarrel(npc, dt) is { } enemy) { StartQuarrel(npc, enemy); return; }
 
         if (mob.Aggroed)
         {
@@ -226,6 +231,11 @@ public partial class GameplaySession
             else if (mob.Casting != null) Face(npc, player);
             else if (mob.CanMove) Chase(npc, p, player, CombatEngine.MeleeRange(mob), ChaseSpeed * (1f - mob.SnarePercent / 100f), dt, followTrail: true);
             else if (!mob.IsControlled) Face(npc, player);
+        }
+        else if (p is { Foe: { } enemyOf } && (p.Hunts || p.ToDeath || enemyOf.Def.Kind != NpcKind.Guard))
+        {
+            mob.Fleeing = mob.Cornered = false;
+            TickQuarrel(npc, mob, p, enemyOf, dt);
         }
         else if (p?.Foe is { } guard)
         {
@@ -247,7 +257,7 @@ public partial class GameplaySession
         float aggro = npc.Def.AggroRangeMeters > 0.1f ? npc.Def.AggroRangeMeters : 8f;
         if (mob.IsCharmed || mob.IsControlled || mob.IsLulled || mob.Overlooks(Character)) return;
         // Creatures far below the player's level know better. The undead do not, and seasoned townspeople do not care.
-        if (npc.Def.Level - Character.Level < -5 && !npc.Def.IsUndead && (npc.Def.Kind == NpcKind.Mob || npc.Def.Level < 18)) return;
+        if (npc.Def.Level - Character.Level < -5 && !npc.Def.IsUndead && !npc.Def.IsBold && (npc.Def.Kind == NpcKind.Mob || npc.Def.Level < 18)) return;
         // On land a mob notices what is on its own level. In water it can look up and down as well.
         bool near = IsWet(at) && IsWet(player)
             ? at.DistanceTo(player) <= aggro
@@ -267,7 +277,8 @@ public partial class GameplaySession
         return health <= FleeHealth && !Friends(npc, at, AllyMeters).Any(f => f.Mob.Aggroed && !f.Mob.Fleeing);
     }
 
-    private IEnumerable<(SpawnedNpc Npc, CombatMob Mob)> Friends(SpawnedNpc npc, Vector3 at, float radius)
+    /// <param name="called">Whether they answer a call, which some hear from farther away.</param>
+    private IEnumerable<(SpawnedNpc Npc, CombatMob Mob)> Friends(SpawnedNpc npc, Vector3 at, float radius, bool called = false)
     {
         string? group = npc.Def.SocialGroup;
         int faction = npc.Def.FactionGroup;
@@ -275,8 +286,9 @@ public partial class GameplaySession
         foreach (CombatMob other in _combatMobs.Values)
         {
             if (!other.IsAlive || other.DefId == npc.Id || other.IsCharmed) continue;
-            if (MathF.Abs(other.X - at.X) > radius || MathF.Abs(other.Z - at.Z) > radius || MathF.Abs(other.Y - at.Y) > 4f) continue;
-            if (Content.FindNpc(other.DefId) is { IsAlive: true } friend
+            float across = MathF.Max(MathF.Abs(other.X - at.X), MathF.Abs(other.Z - at.Z));
+            if (across > (called ? MathF.Max(radius, FactionTable.FarthestHearingMeters) : radius) || MathF.Abs(other.Y - at.Y) > 4f) continue;
+            if (Content.FindNpc(other.DefId) is { IsAlive: true } friend && (across <= radius || across <= friend.Def.HearingMeters)
                 && (group != null && friend.Def.SocialGroup == group || !friend.Def.IsMerchant && FactionTable.Helps(friend.Def.FactionGroup, faction))) yield return (friend, other);
         }
     }
@@ -291,7 +303,7 @@ public partial class GameplaySession
         if (p.CallTimer > 0f || mob.PlayerDamage <= 0 || mob.IsControlled) return;
         p.CallTimer = 1f;
         CallTownspeople(npc, at);
-        foreach (var (friend, other) in Friends(npc, at, CallMeters))
+        foreach (var (friend, other) in Friends(npc, at, CallMeters, called: true))
         {
             if (other.Aggroed || other.IsControlled || other.IsLulled || !HasLineOfSight(friend, at)) continue;
             if (_pursuits.TryGetValue(friend.Id, out Pursuit? busy) && busy.Foe != null) continue;
@@ -347,15 +359,17 @@ public partial class GameplaySession
     {
         foreach (SpawnedNpc guard in Content.Npcs)
         {
-            if (guard.Def.Kind != NpcKind.Guard || !guard.IsAlive) continue;
+            if (guard.Def.Kind == NpcKind.Mob || !guard.IsAlive) continue;
+            bool onDuty = guard.Def.Kind == NpcKind.Guard;
+            if (!onDuty && !guard.Busy && !guard.Def.Quarrels) continue;
             // Busy with the player: TickPursuit moves it.
             if (guard.Def.IsAttackable && _combatMobs.GetValueOrDefault(guard.Id) is { Aggroed: true }) continue;
             _pursuits.TryGetValue(guard.Id, out Pursuit? p);
             if (p?.Foe != null)
             {
                 CombatMob? foe = _combatMobs.GetValueOrDefault(p.Foe.Id);
-                bool tooFar = At(guard).DistanceTo(p.Home) >= GuardPostMeters - GuardSpeed * dt;
-                if (foe is not { IsAlive: true } || !p.Foe.IsAlive || foe.IsCharmed || tooFar)
+                bool tooFar = !p.ToDeath && At(guard).DistanceTo(p.Home) >= GuardPostMeters - GuardSpeed * dt;
+                if (!p.Foe.IsAlive || foe is not { IsAlive: true } && !(p.ToDeath && foe == null) || foe?.IsCharmed == true || tooFar)
                 {
                     p.Foe = null;
                     p.Holding = false;
@@ -364,33 +378,42 @@ public partial class GameplaySession
                 }
                 else
                 {
-                    float reach = CombatEngine.MeleeRange(foe);
+                    float reach = foe == null ? FistMeters : CombatEngine.MeleeRange(foe);
                     Vector3 target = At(p.Foe);
                     Chase(guard, p, target, reach, GuardSpeed, dt, followTrail: false);
                     p.SwingTimer -= dt;
                     if (p.SwingTimer > 0f || At(guard).DistanceTo(target) > reach) continue;
                     p.SwingTimer = MathF.Max(0.5f, guard.Def.AttackDelaySeconds);
                     Actors.PlayOneShot(guard.Id, AvatarAnimState.Attack);
+                    if (foe == null || p.ToDeath) { _blows.Add((guard, p.Foe)); continue; }
                     Combat.GuardStrike(foe, guard.Name, guard.Def.Level, guard.Def.DamageMin, guard.Def.DamageMax);
                     if (foe.IsAlive) continue;
                     p.Foe = null;
                     p.Holding = false;
                     p.ScanTimer = 0f;
                     p.Corpse = target;
-                    p.VigilTimer = GuardCorpseSeconds;
+                    p.VigilTimer = onDuty ? GuardCorpseSeconds : 0f;
                 }
             }
 
             // Neither a corpse nor the walk home keeps a guard from noticing the next intruder.
             if (p != null) p.ScanTimer -= dt;
-            if ((p == null || p.ScanTimer <= 0f) && FindIntruder(guard, p) is { } intruder)
+            if (!onDuty && LookForQuarrel(guard, dt) is { } enemy) StartQuarrel(guard, enemy);
+            else if (onDuty && (p == null || p.ScanTimer <= 0f) && FindIntruder(guard, p) is { } intruder)
             {
                 p = Engage(guard);
                 p.Foe = intruder;
+                p.Hunts = p.ToDeath = false;
                 p.Holding = false;
                 p.VigilTimer = p.SwingTimer = 0f;
                 CombatMob mob = _combatMobs[intruder.Id];
-                if (!mob.Aggroed) Engage(intruder).Foe = guard;
+                // A mob busy with a fight of its own finishes that first.
+                if (!mob.Aggroed && _pursuits.GetValueOrDefault(intruder.Id)?.Foe == null)
+                {
+                    Pursuit q = Engage(intruder);
+                    q.Foe = guard;
+                    q.Hunts = q.ToDeath = false;
+                }
                 Nearby(guard,ChatKind.Combat, $"{guard.Name} attacks {intruder.Name}!");
             }
             else if (p is { VigilTimer: > 0f })
@@ -405,7 +428,7 @@ public partial class GameplaySession
 
     /// <summary>Researched guards leave peaceful creatures alone. They go for their faction's foes and for whatever hunts the player.</summary>
     private static bool IsEnemy(NpcDef guard, NpcDef mob, CombatMob combat)
-        => guard.Creature is not { } g || mob.Creature is not { } m || combat.Aggroed || mob.AttacksOnSight || FactionTable.Fights(g.Faction, m.Faction);
+        => guard.Creature == null || mob.Creature == null || combat.Aggroed || mob.AttacksOnSight || FactionTable.Fights(guard.FactionGroup, mob.FactionGroup);
 
     private SpawnedNpc? FindIntruder(SpawnedNpc guard, Pursuit? p)
     {

@@ -1,5 +1,9 @@
 # EverQuest changelog
 
+## Unreleased — Creatures fight their enemies, and Alliance spells work
+
+Creatures whose factions hate each other now fight, such as bandits and lions in the Karanas. You get no experience, loot or faction for what they kill. Enchanters get Alliance and Benevolence, and bards get Cinda's Charismatic Carillon, which lift your standing with the target's faction until you leave the zone. Items that cast Alliance work too. Characters that change sides in a quest now do, and some merchants keep goods back from customers who only got in with a spell.
+
 ## Unreleased — See your character in the world before you enter it
 
 Character select now shows the chosen character where they logged out, in their own zone and gear. Nothing else lives there yet. Drag to look around and scroll to move in to the face. Choosing another character takes you to their place.

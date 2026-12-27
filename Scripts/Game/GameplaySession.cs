@@ -533,6 +533,12 @@ public partial class GameplaySession : Node
         if (RefusesTrade(npc)) return;
         string cls = npc.Def.SellsSpells ?? "";
         var stock = MerchantStock.For(DataZone(npc.Def), npc.Def);
+        // Some goods are only for those who earned their welcome. An Alliance spell or a worn item does not count.
+        if (npc.Def.Creature != null && FactionTable.KeptBack(npc.Def.NpcTypeId) is { } kept && Factions.OwnValue(FactionTable.Primary(npc.Def.FactionGroup)) < FactionTable.Mark)
+        {
+            var held = kept.Select(DroppedItems.FindId).ToHashSet(StringComparer.OrdinalIgnoreCase);
+            if (stock.RemoveAll(o => held.Contains(o.Item.Id)) > 0 && stock.Count == 0) { ShowMessage($"{npc.Name} has nothing to sell to you."); return; }
+        }
         if (stock.Count == 0 && string.IsNullOrWhiteSpace(cls))
         {
             ShowMessage($"{npc.Name} has nothing to sell.");
@@ -1122,6 +1128,7 @@ public partial class GameplaySession : Node
             TickPursuit(npc, mob, step);
         }
         TickGuards(step);
+        LandBlows();
         TickBots(step);
         TickMobPets(step);
         TickDoors(step);

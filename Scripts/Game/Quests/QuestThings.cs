@@ -75,8 +75,8 @@ internal sealed class NpcThing(QuestEngine engine, Life life) : BodyThing(engine
             case "Connected": return Of(false);
             case "GetLevel": return Of(Npc.Def.Level);
             case "GetRace" or "GetClass" or "GetDeity" or "GetGender" or "GetAppearance" or "GetBodyType": return Of(0);
-            case "GetNPCFactionID": return Of(Npc.Def.Creature?.Faction ?? 0);
-            case "GetPrimaryFaction": return Of(FactionTable.Primary(Npc.Def.Creature?.Faction ?? 0));
+            case "GetNPCFactionID": return Of(Npc.Def.FactionGroup);
+            case "GetPrimaryFaction": return Of(FactionTable.Primary(Npc.Def.FactionGroup));
             case "GetGroup" or "GetRaid": return Engine.Nobody;
 
             case "GetHP": return Of(World.Hp(Npc));
@@ -98,9 +98,9 @@ internal sealed class NpcThing(QuestEngine engine, Life life) : BodyThing(engine
                 else if (acts && a.Creature(0) is { } foe) World.AttackCreature(Npc, foe.Npc);
                 return Done;
             case "RemoveFromHateList" or "WipeHateList": if (acts) World.Calm(Npc); return Done;
-            case "GetHateList" or "GetHateListClients": return Engine.ListOf(World.Fighting(Npc) ? [Engine.Wrap(new HateThing(Engine, Engine.Player))] : []);
-            case "GetHateTop" or "GetHateRandom" or "GetHateRandomClient" or "GetTarget" or "GetHateMost" or "GetHateClosest": return World.Fighting(Npc) ? Engine.Player : Engine.Nobody;
-            case "GetHateAmount": return Of(World.Fighting(Npc) && a.IsPlayer(0) ? 1 : 0);
+            case "GetHateList" or "GetHateListClients": return Engine.ListOf(World.FoeOf(Npc) is { } rival ? [Engine.Wrap(new HateThing(Engine, Engine.Wrap(rival)))] : World.Fighting(Npc) ? [Engine.Wrap(new HateThing(Engine, Engine.Player))] : []);
+            case "GetHateTop" or "GetHateRandom" or "GetHateRandomClient" or "GetTarget" or "GetHateMost" or "GetHateClosest": return World.FoeOf(Npc) is { } enemy ? Engine.Wrap(enemy) : World.Fighting(Npc) ? Engine.Player : Engine.Nobody;
+            case "GetHateAmount": return Of(World.Fighting(Npc) && World.FoeOf(Npc) == null && a.IsPlayer(0) ? 1 : 0);
             case "SetTarget" or "SetAssistRange" or "SetAggroRange" or "SetNPCAggro" or "SetCastRateDetrimental" or "AddAISpell" or "SetEndurance" or "SetSkill": return Done;
             case "SetBodyType": if (acts) SetSafe(a.Int(0) is 11 or 60 or 65 or 66 or 67); return Done;
             case "SetSpecialAbility":
@@ -114,7 +114,7 @@ internal sealed class NpcThing(QuestEngine engine, Life life) : BodyThing(engine
             case "SetMaxDamage": if (acts) World.SetStat(Npc, "max_hit", a.Text(0)); return Done;
             case "SetMR" or "SetFR" or "SetCR" or "SetDR" or "SetPR": if (acts) World.SetStat(Npc, command[3..], a.Text(0)); return Done;
             case "GetAC": return Of(8 + Npc.Def.Level * 8);
-            case "SetNPCFactionID": return Done;
+            case "SetNPCFactionID": if (acts) World.ChangeSides(Npc, a.Int(0)); return Done;
 
             case "CastSpell" or "SpellFinished":
             {
@@ -307,7 +307,7 @@ internal sealed class ClientThing(QuestEngine engine) : BodyThing(engine)
         {
             Gift([a.Int(5)], 1, a.Int(1) + a.Int(2) * 10 + a.Int(3) * 100 + a.Int(4) * 1000, a.Int(6));
             // With the last word given, the creature's own faction likes the player better.
-            if (a.Flag(7) && a.Creature(0)?.Npc.Def.Creature is { } c && FactionTable.Primary(c.Faction) is > 0 and var own) World.ChangeStanding(own, 1);
+            if (a.Flag(7) && a.Creature(0)?.Npc.Def is { } giver && FactionTable.Primary(giver.FactionGroup) is > 0 and var own) World.ChangeStanding(own, 1);
             return Done;
         }
         int N(string key) => (int)(r.Get(key).CastToNumber() ?? 0);

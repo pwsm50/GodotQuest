@@ -25,7 +25,10 @@ public partial class GameplaySession
         // A kill can change standings while the spawns are being walked through, so this waits for the next tick.
         Factions.Changed += () => _reweigh = true;
         Character.EquipmentChanged += () => _reweigh = true;
-        Factions.Overlooks = npc => _combatMobs.TryGetValue(npc.Id, out var mob) ? mob.Overlooks(Character) : Character.IsInvisible;
+        Factions.Overlooks = npc => Combat.IsFeigned || (_combatMobs.TryGetValue(npc.Id, out var mob) ? mob.Overlooks(Character) : Character.IsInvisible);
+        Factions.Serves = npc => _combatMobs.TryGetValue(npc.Id, out var mob) && mob.IsCharmed;
+        Combat.FriendTarget = ChooseFriend;
+        Combat.Befriended += Befriend;
         Factions.IsFighting = npc => _combatMobs.TryGetValue(npc.Id, out var mob) && mob.IsAlive && mob.Aggroed;
     }
 
@@ -42,15 +45,54 @@ public partial class GameplaySession
         _reweigh = false;
         foreach (SpawnedNpc npc in Content.Npcs)
         {
-            if (!npc.IsAlive || npc.Def.FactionGroup == 0 || !Content.Weigh(npc)) continue;
-            if (_combatMobs.TryGetValue(npc.Id, out var foe) && foe.IsAlive && foe.Aggroed) npc.Def.Provoked |= npc.Def.Kind != NpcKind.Mob;
-            SyncFighter(npc);
-            Actors.RefreshLabel(npc);
-            if (!_combatMobs.TryGetValue(npc.Id, out var mob) || mob.Raid != null) continue;
-            mob.AttacksOnSight = npc.Def.AttacksOnSight;
-            mob.Wary = npc.Def.Wary;
+            if (npc.IsAlive && npc.Def.FactionGroup != 0) Reweigh(npc);
         }
     }
+
+    private void Reweigh(SpawnedNpc npc)
+    {
+        if (!Content.Weigh(npc)) return;
+        if (_combatMobs.TryGetValue(npc.Id, out var foe) && foe.IsAlive && foe.Aggroed) npc.Def.Provoked |= npc.Def.Kind != NpcKind.Mob;
+        SyncFighter(npc);
+        Actors.RefreshLabel(npc);
+        if (!_combatMobs.TryGetValue(npc.Id, out var mob) || mob.Raid != null) return;
+        mob.AttacksOnSight = npc.Def.AttacksOnSight;
+        mob.Wary = npc.Def.Wary;
+    }
+
+    /// <summary>A quest script moves a character to another faction group, or to none, until it comes up again.</summary>
+    internal void ChangeSides(SpawnedNpc npc, int group)
+    {
+        if (!npc.IsAlive || npc.Def.FactionGroup == group) return;
+        npc.Def.Allegiance = group;
+        Reweigh(npc);
+    }
+
+    // ------------------------------------------------------------------------------------------------ Alliance and its kind
+
+    private SpawnedNpc? _friend;
+
+    /// <summary>The target of a spell such as Alliance. Says what is wrong with it, or nothing.</summary>
+    private string? ChooseFriend(float range)
+    {
+        if (TargetingSelf || Target is not { IsAlive: true } npc) return "You have no valid target.";
+        if (_world.Player is { } player && At(npc).DistanceTo(player.GlobalPosition) > range * MobClassDatabase.MetersPerUnit) return "Your target is too far away.";
+        _friend = npc;
+        return null;
+    }
+
+    private void Befriend(int points, bool aloud)
+    {
+        if (_friend is not { IsAlive: true } npc) return;
+        if (FactionTable.Primary(npc.Def.FactionGroup) is not (> 0 and var faction))
+        {
+            if (aloud) ShowMessage("Your target looks unaffected.");
+            return;
+        }
+        Factions.Befriend(faction, points);
+        if (aloud) Nearby(npc, ChatKind.Combat, $"{npc.Name} looks friendly.");
+    }
+
 
     /// <summary>Gives a character who can be fought a place in combat, and takes it away again.</summary>
     private void SyncFighter(SpawnedNpc npc)
@@ -111,7 +153,7 @@ public partial class GameplaySession
         {
             if (!npc.IsAlive || npc == victim || npc.Def.Kind == NpcKind.Mob || npc.Def.IsMerchant || npc.Def.FactionGroup == 0) continue;
             if (npc.Def.IsAttackable && !_combatMobs.ContainsKey(npc.Id)) continue;
-            float reach = npc.Def.AggroRangeMeters > .1f ? npc.Def.AggroRangeMeters : CallMeters;
+            float reach = npc.Def.HearingMeters > 0f ? npc.Def.HearingMeters : npc.Def.AggroRangeMeters > .1f ? npc.Def.AggroRangeMeters : CallMeters;
             if (At(npc).DistanceTo(at) > reach || MathF.Abs(npc.WorldY - at.Y) > 4f || !FactionTable.Helps(npc.Def.FactionGroup, group) || !HasLineOfSight(npc, at)) continue;
             if (!npc.Def.IsAttackable) { _called.Add(npc); continue; }
             var mob = _combatMobs[npc.Id];

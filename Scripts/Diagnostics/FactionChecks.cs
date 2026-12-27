@@ -1,5 +1,6 @@
 using CampCheck.Game;
 using CampCheck.Game.Characters;
+using CampCheck.Game.Combat;
 using CampCheck.Game.Content;
 using CampCheck.Game.Items;
 using CampCheck.Shared;
@@ -63,6 +64,30 @@ internal static class FactionChecks
         seen = 143;
         Check(book.Value(Champions) == (book.Opinion(Champions).Race == 0 ? 100 : 150), "as a tree");
         seen = 4;
+
+        // An earth elemental, the only elemental a player can become, is family to the brownies.
+        seen = 75;
+        Check(book.Opinion(65).Race == 0, $"brownies give an earth elemental {book.Opinion(65).Race}");
+        seen = 4;
+
+        // Alliance and its kind: one faction at a time, the stronger one counts, 300 at most but for guides, and nothing of it is earned or saved.
+        int plain = book.Value(Orcs);
+        book.Befriend(Orcs, 100);
+        Check(book.Value(Orcs) == plain + 100 && book.OwnValue(Orcs) == plain && book.Earned(Orcs) == 0, "Alliance adds 100");
+        book.Befriend(Orcs, 510);
+        Check(book.Value(Orcs) == plain + 300, "a high-level song stops at 300");
+        book.Befriend(Orcs, 100);
+        Check(book.Value(Orcs) == plain + 300, "a weaker spell replaced a stronger one");
+        book.Befriend(Champions, 2200);
+        Check(book.Value(Orcs) == plain && book.Value(Champions) == 150 + 2200, "a second faction ends the first");
+        book.Befriend(Orcs, 0);
+        Check(AbilityDatabase.Get("enchanter_alliance")!.GoodwillAt(50) == 100 && AbilityDatabase.Get("bard_cindas_carillon")!.GoodwillAt(11) == 120
+            && AbilityDatabase.Get("bard_melody")!.GoodwillAt(50) == 0, "the points of the spells");
+
+        // Those who change sides by script end up where the research says.
+        Check(FactionTable.Primary(79) == 5017 && book.ConOf(5017) == FactionCon.Scowls, "Captain Klunga's second side attacks everyone");
+        Check(FactionTable.Primary(1006) == 5033, "Nitram Anizok's second side");
+        Check(FactionTable.KeptBack(55144) is { Count: > 0 } && FactionTable.Mark == -100, "what merchants keep back");
 
         // Saves.
         book.Add(Orcs, -7);
@@ -128,6 +153,17 @@ internal static class FactionChecks
                 foreach (var mob in game.Combat.Mobs) if (mob.Aggroed) fought.Add(mob.DefId);
             }
         }
+        // Ends every fight with the player and waits out a death, which would move them later.
+        void Breathe()
+        {
+            for (int quiet = 0, i = 0; quiet < 20 && i < 200; i++)
+            {
+                player.TeleportTo(new(0, 3000, 0));
+                foreach (var mob in game.Combat.Mobs) mob.Aggroed = false;
+                Tick(.2f);
+                quiet = game.Character.IsAlive && !player.IsDead && !game.Character.IsHelpless ? quiet + 1 : 0;
+            }
+        }
         string heard = "";
         game.Combat.Message += text => heard = text;
         player.TeleportTo(Beside(guard));
@@ -137,6 +173,31 @@ internal static class FactionChecks
         game.TryTradeForTest(merchant);
         Check(game.Vendor.IsOpen, "a merchant refused a welcome customer");
         game.Vendor.Close();
+
+        // Alliance lifts the target's regard, needs a target, and ends when another faction is won over.
+        // Cast beside someone with no enemy of the player's in reach, who would interrupt it.
+        var calm = folk.FirstOrDefault(n => n.IsAlive && FactionTable.Primary(n.Def.FactionGroup) > 0 && !game.Content.Npcs.Any(o => o.IsAlive && (o.Def.AttacksOnSight || o.Def.Wary)
+            && (o.WorldPosition - n.WorldPosition).Length() < 40f));
+        if (calm != null)
+        {
+            int liked = FactionTable.Primary(calm.Def.FactionGroup), regard = game.Factions.Value(liked);
+            game.Character.SetAllAbilities(true);
+            for (int i = 0; i < 5 && game.Factions.Value(liked) == regard; i++)
+            {
+                player.TeleportTo(Beside(calm));
+                Tick(.1f);
+                game.SelectTarget(calm);
+                game.Combat.TryUseAbility("enchanter_alliance");
+                Tick(5);
+            }
+            Check(game.Factions.Value(liked) == regard + 100, $"Alliance moved {calm.Name} from {regard} to {game.Factions.Value(liked)}: {heard}");
+            game.SelectTarget(null);
+            Check(!game.Combat.TryUseAbility("enchanter_alliance"), "Alliance needs a target");
+            game.Factions.Befriend(0, 0);
+            Check(game.Factions.Value(liked) == regard, "Alliance outlived its faction");
+            game.Character.SetAllAbilities(false);
+        }
+        else GD.Print("FACTION nobody stands clear of the player's enemies, so Alliance is not tested here");
 
         // Bad standing: the merchant refuses, the guard attacks, and it ends when the standing is mended.
         int lost = -751 - game.Factions.Value(law), lostTrade = -751 - game.Factions.Value(trade);
@@ -199,6 +260,57 @@ internal static class FactionChecks
             Check(Fighting(friend), $"{friend.Name} watched {hurt.Name} being attacked");
         }
         else GD.Print("FACTION no two friends stand close enough to test");
+
+        // Two townspeople a script sets on each other fight until one is dead, without credit for the player. The dead one comes back at peace.
+        game.Character.RestoreAll();
+        var duel = Folk().Where(n => !n.Def.IsAttackable && !n.Def.IsMerchant && !n.Def.IsGuildMaster && !n.Busy).Take(2).ToArray();
+        if (duel.Length == 2)
+        {
+            var (a, b) = (duel[0], duel[1]);
+            game.PlaceForTest(b, new Vector3(a.WorldX + 1.5f, a.WorldY, a.WorldZ));
+            var standings = game.Factions.Snapshot();
+            b.CurrentHp = 5;
+            game.StartQuarrel(a, b, toDeath: true);
+            for (int i = 0; i < 300 && a.IsAlive && b.IsAlive; i++) Tick(.2f);
+            Check(a.IsAlive != b.IsAlive, $"the duel of {a.Name} and {b.Name} did not end");
+            Check(game.Factions.Snapshot().OrderBy(f => f.Key).SequenceEqual(standings.OrderBy(f => f.Key)), "a duel changed the player's standing");
+            var fallen = a.IsAlive ? b : a;
+            fallen.RespawnTimer = .01f;
+            for (int i = 0; i < 100 && !fallen.IsAlive; i++) Tick(.2f);
+            Check(!fallen.IsAlive || !fallen.Def.Provoked && !fallen.Def.IsAttackable, "the fallen duelist came back hostile");
+        }
+
+        // A script moves someone to a side that hates everyone, and back to none.
+        var turncoat = Folk().FirstOrDefault(n => !n.Def.IsAttackable && !n.Def.IsMerchant && !n.Busy && n.Def.Creature != null);
+        if (turncoat != null)
+        {
+            player.TeleportTo(new(0, 3000, 0));
+            game.ChangeSides(turncoat, 79);
+            Check(turncoat.Def.AttacksOnSight && turncoat.Def.IsAttackable && game.Factions.Con(turncoat) == FactionCon.Scowls, $"{turncoat.Name} changed sides and did nothing");
+            game.ChangeSides(turncoat, 0);
+            Check(!turncoat.Def.IsAttackable && turncoat.Def.FactionGroup == 0, $"{turncoat.Name} left its side and stayed hostile");
+        }
+
+        // Creatures whose factions hate each other fight, and what dies of it is no kill of the player's.
+        var quarrel = game.Content.Npcs.Where(n => n.IsAlive && !n.Busy && n.Def.Quarrels && n.Def.Kind == NpcKind.Mob)
+            .SelectMany(q => game.Content.Npcs.Where(o => o.IsAlive && !o.Busy && o.Def.Kind == NpcKind.Mob && o.Def.Level <= q.Def.Level + 5 && !o.Def.IsRaidBoss
+                && FactionTable.Fights(q.Def.FactionGroup, o.Def.FactionGroup)).Take(1).Select(o => (q, o))).FirstOrDefault();
+        if (quarrel.q != null)
+        {
+            var (bully, prey) = quarrel;
+            Breathe();
+            player.TeleportTo(new Vector3(bully.WorldX, bully.WorldY + 60f, bully.WorldZ));
+            game.PlaceForTest(prey, new Vector3(bully.WorldX + 2f, bully.WorldY, bully.WorldZ));
+            var standings = game.Factions.Snapshot();
+            bool met = false;
+            for (int i = 0; i < 100 && !met; i++) { Tick(.1f); met = game.FoeOf(bully.Id) != null; }
+            Check(met, $"{bully.Name} ignored {prey.Name}");
+            for (int i = 0; i < 600 && bully.IsAlive && prey.IsAlive && game.FoeOf(bully.Id) != null; i++) Tick(.2f);
+            GD.Print($"FACTION {world.ZoneCode}: {bully.Name} fought {prey.Name}: {bully.CurrentHp}/{bully.MaxHp} against {prey.CurrentHp}/{prey.MaxHp}");
+            Check(!bully.IsAlive || !prey.IsAlive, $"{bully.Name} and {prey.Name} did not finish");
+            Check(game.Factions.Snapshot().OrderBy(f => f.Key).SequenceEqual(standings.OrderBy(f => f.Key)), "a fight among creatures changed the player's standing");
+        }
+        else GD.Print("FACTION no creatures here hate each other");
 
         // The world survives a save while someone is hostile.
         var saved = game.CaptureWorld("test");

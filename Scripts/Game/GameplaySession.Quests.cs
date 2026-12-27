@@ -533,14 +533,17 @@ public partial class GameplaySession
         // ---- fights
 
         private CombatMob? Mob(SpawnedNpc npc) => _game._combatMobs.GetValueOrDefault(npc.Id);
-        public override bool Fighting(SpawnedNpc npc) => Mob(npc) is { IsAlive: true, Aggroed: true };
+        public override bool Fighting(SpawnedNpc npc) => Mob(npc) is { IsAlive: true, Aggroed: true } || FoeOf(npc) != null;
+        public override SpawnedNpc? FoeOf(SpawnedNpc npc) => Mob(npc) is { Aggroed: true } ? null : _game.DuelFoeOf(npc);
+        public override void AttackCreature(SpawnedNpc npc, SpawnedNpc foe) { if (!_unseen.Contains(npc) && !_unseen.Contains(foe)) _game.StartQuarrel(npc, foe, toDeath: true); }
+        public override void ChangeSides(SpawnedNpc npc, int group) { if (!_unseen.Contains(npc)) _game.ChangeSides(npc, group); }
         public override void Attack(SpawnedNpc npc)
         {
             if (!npc.IsAlive || _unseen.Contains(npc) || !PlayerAlive) return;
             _game.Provoke(npc);
             if (Mob(npc) is { IsAlive: true } mob) mob.Aggroed = true;
         }
-        public override void Calm(SpawnedNpc npc) { if (Mob(npc) is { } mob) mob.Aggroed = mob.AggroPet = false; }
+        public override void Calm(SpawnedNpc npc) { if (Mob(npc) is { } mob) mob.Aggroed = mob.AggroPet = false; _game.EndQuarrel(npc); }
         public override int Hp(SpawnedNpc npc) => Mob(npc)?.Hp ?? npc.CurrentHp;
         public override int MaxHp(SpawnedNpc npc) => Mob(npc)?.MaxHp ?? npc.MaxHp;
         public override void SetHp(SpawnedNpc npc, int hp)

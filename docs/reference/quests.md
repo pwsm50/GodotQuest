@@ -56,7 +56,7 @@ Six zones passed on a made-up map: Greater Faydark, Rathe Mountains, West Freepo
 
 ## Known gaps
 
-- Creatures do not fight each other, so scripted battles between them do not play out.
+- Scripted duels work, but nobody joins them, so larger scripted battles may not play out in full.
 - A script cannot change a creature's race or looks.
 - Creatures of Kunark and later zones have no loot of their own yet, so quest pieces they should drop are missing.
 - No tradeskill combines, foraging or fishing. Quests that need their products can only be finished with items from elsewhere.

@@ -32,7 +32,6 @@ Reported by earlier work. Paul has not ranked these.
 - **Item catalog leftovers.** 128 items cast something the game does not have, such as horses, resurrection or size changes, and spell scrolls are not used to learn spells. See [item catalog](docs/reference/item-catalog.md#known-gaps).
 - **Item effect leftovers.** The player's own illusion, levitation and invisibility spells are not in the game, though items with them work. The Eye of Zomm does nothing. Items cannot go on the hotbar. See [item effects](docs/reference/item-effects.md#known-gaps).
 - **Door leftovers.** Traps such as spears and falling blocks do no harm, creatures do not ride lifts, and the speed of doors and lifts is an estimate. See [doors](docs/reference/doors.md#where-the-game-differs-or-guesses).
-- **Faction leftovers.** Alliance-type spells do not raise standing, and six scripted changes of allegiance are missing. See [factions](docs/reference/factions.md#known-gaps).
 - **Boats do not sail.** They lie at their piers and a click takes you to the next one. Real moving boats need passengers to stand on them and cross zones together. Kunark and Velious boats are only researched. See [zone lines](docs/reference/zone-lines.md#where-the-game-differs).
 - **Eleven zone line volumes lead nowhere.** No source names their destination. See [the research](docs/research/zone-lines/README.md#volumes-without-a-known-destination).
 - **Group travel spells take only the caster.** See [zone lines](docs/reference/zone-lines.md#travel-spells).
