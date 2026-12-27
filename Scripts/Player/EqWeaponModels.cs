@@ -106,8 +106,9 @@ public static class EqWeaponModels
         Vector3 bladeDirection = FindBladeDirection(bounds, bones != null, out int bladeAxis);
         wrapper.SetMeta("eq_blade_dir", bladeDirection);
         wrapper.SetMeta("eq_blade_axis", bladeAxis);
-        // The torch's mesh was extracted without the scale of its first bone.
-        if (bones != null && bones.GetBoneCount() > 0 && bones.GetBoneRest(0).Basis.Scale.X is var boneScale && MathF.Abs(boneScale - 1) > .01f) wrapper.Scale = Vector3.One * boneScale;
+        // EverQuest does not shrink a torch by its first bone, unlike other items.
+        if (resolvedCode.Equals(Torch, StringComparison.OrdinalIgnoreCase) && bones is { } rig && rig.GetBoneCount() > 0 && rig.GetBoneRest(0).Basis.Scale.X is > 0 and < .99f and var shrink)
+            wrapper.Scale = Vector3.One / shrink;
         wrapper.AddChild(scene);
         if (resolvedCode.Equals(Torch, StringComparison.OrdinalIgnoreCase))
         {

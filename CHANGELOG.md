@@ -1,5 +1,9 @@
 # EverQuest changelog
 
+## Unreleased — Epic weapons at their right size
+
+- The Singing Short Sword and 46 other held models were read from EverQuest wrongly. Most epic weapons were gigantic, and wands, torches and two-handed swords sat beside the hand. The game reads them again once, at the next start. See [the extractor](docs/reference/eq-extractor.md).
+
 ## Unreleased — Day, night, weather and zone moods
 
 - The sun crosses the sky in 48 minutes and the moon in 24. `/time` tells the hour.

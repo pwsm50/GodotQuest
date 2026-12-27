@@ -51,3 +51,5 @@ Also unknown or missing:
 ## Checks
 
 `CAMP_CHECK_LOOKS=1` with the self-test dresses all 24 bodies in every material and looks for missing textures, meshes and models. With a display it saves pictures named `look-*` to `BenchmarkResults/visual`. `CAMP_CHECK_LOOKS=items` lists what has no sourced look.
+
+`CAMP_CHECK_LOOKS=held` takes pictures of every held model in the hand, and `=instruments` of every instrument on every body, standing, running and playing. `CAMP_CHECK_HOLD_MODELS` and `CAMP_CHECK_HOLD_BODIES` narrow both down.
