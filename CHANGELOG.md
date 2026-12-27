@@ -27,7 +27,7 @@
 
 ## Unreleased — Water that holds you in every zone
 
-- You swim in Cobalt Scar and in every other zone from Velious to Planes of Power, where you used to fall through. Lava burns there too, and the zone lines of those zones work.
+- You swim in Cobalt Scar and in every other zone from Velious to Planes of Power, where you used to fall through. Their pools and waterfalls have the same moving water as the older zones. Lava burns there too, and the zone lines of those zones work.
 - Pools that EverQuest painted but forgot to fill now hold you, such as those of the Halls of Honor. See [water](docs/reference/water.md#zones-and-gaps).
 
 ## Unreleased — Day, night, weather and zone moods

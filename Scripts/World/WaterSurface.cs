@@ -9,9 +9,15 @@ internal static partial class WaterSurface
 {
     // Texture names of open water and of waterfalls across the classic zones, without their render prefix
     // (d_ for solid, t50_ for see-through) and zone prefix. Lava, slime, and stone seen under water stay as they are.
-    [GeneratedRegex(@"^([oks]?w1b?|cbw1|eruw1|sbw1|(fel|green)?agua1|(halas|oggok|evil|ve|g)?water1|river1|wat1|watersur1|drowatr1|dnwat01|redwat01)$")]
+    [GeneratedRegex(@"^([oks]?w1b?|cbw1|eruw1|sbw1|(fel|green)?agua1|(halas|oggok|evil|g)?water1|river1|wat1|watersur1|drowatr1|dnwat01|redwat01)$")]
     private static partial Regex Pool();
-    [GeneratedRegex(@"^(guk|eru|crush|char|dro|p)?falls?[01]$")]
+    // The same for the zones from Velious to Planes of Power.
+    [GeneratedRegex(@"^((new|gnew|icy|b)wat1|(grn|koi|tim)wat01|(blu|fnt)wat00|vkwater01|gdw1|stwt01|foam1)$")]
+    private static partial Regex LaterPool();
+    // Two pools whose beds have the texture of their surface. Only the see-through one is water.
+    [GeneratedRegex(@"^t\d+_(vewater1|redagua1)$")]
+    private static partial Regex OverItsOwnBed();
+    [GeneratedRegex(@"^(guk|eru|crush|char|dro|p)?falls?[01]$|^(blufall01|vkfall01|sgfall1|waterfall1)$")]
     private static partial Regex Fall();
     [GeneratedRegex(@"^(d|tm|ta|tau|t\d+)_")]
     private static partial Regex Prefix();
@@ -26,7 +32,7 @@ internal static partial class WaterSurface
     {
         string name = Prefix().Replace(material.Trim().ToLowerInvariant(), "");
         if (name.StartsWith(zone + "_", StringComparison.Ordinal)) name = name[(zone.Length + 1)..];
-        return Pool().IsMatch(name) ? Kind.Pool : Fall().IsMatch(name) ? Kind.Fall : Kind.None;
+        return Pool().IsMatch(name) || LaterPool().IsMatch(name) || OverItsOwnBed().IsMatch(material.Trim().ToLowerInvariant()) ? Kind.Pool : Fall().IsMatch(name) ? Kind.Fall : Kind.None;
     }
 
     internal static ShaderMaterial? TryCreate(MaterialMeta meta, Texture2D? painted, string zone)
