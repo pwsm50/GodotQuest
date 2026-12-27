@@ -80,6 +80,26 @@ public sealed class NpcDef
     internal NpcDef Copy() => (NpcDef)MemberwiseClone();
     /// <summary>Guild masters and quest givers keep their name and role whatever the point rolls.</summary>
     private bool _keepsRole;
+    internal bool KeepsRole => _keepsRole;
+    /// <summary>For a creature brought up by name: its entry in the MobCatalog, "zone/number". It lives in saves.</summary>
+    public string? SummonedAs { get; set; }
+    /// <summary>The zone whose data describes this creature, when it is not the one it stands in.</summary>
+    internal string? HomeZone => SummonedAs?[..SummonedAs.IndexOf('/')];
+    /// <summary>Attacks on sight whatever its faction thinks.</summary>
+    internal bool Ambushes { get; set; }
+
+    /// <summary>Forgets the spawn point, its route and what its last occupant felt.</summary>
+    internal void Detach()
+    {
+        Point = null;
+        Choices = null;
+        SourcePoint = null;
+        RoamPathId = null;
+        HasEqCoords = false;
+        GroundHintY = null;
+        Hostile = null;
+        Wary = Provoked = false;
+    }
 
     /// <summary>The same point occupied by another creature.</summary>
     internal NpcDef As(CreatureType type, int level)

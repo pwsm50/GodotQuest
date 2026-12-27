@@ -55,6 +55,7 @@ public partial class CameraRig : Node3D
     public bool BenchmarkMode => _benchmarkMode;
     public Vector3 Target => _target;
     public float Yaw => _yaw;
+    public float Elevation => _elevation;
     public bool IsFollowingPlayer => _follow != null;
     public float Distance => _distance;
 

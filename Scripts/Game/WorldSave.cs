@@ -11,7 +11,7 @@ namespace CampCheck;
 internal sealed class WorldSave
 {
     public int PopulationRevision { get; set; }
-    internal static string DirectoryPath => ProjectSettings.GlobalizePath("user://world/zones");
+    internal static string DirectoryPath => CampCheck.Game.CharacterSave.TestFolder is { } test ? Path.Combine(test, "world") : ProjectSettings.GlobalizePath("user://world/zones");
     private static readonly JsonSerializerOptions Options = new()
     {
         DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingDefault,
@@ -154,9 +154,11 @@ public partial class GameplaySession
             var npc = Content.FindNpc(id);
             if (npc == null && state.Created != null)
             {
-                npc = Content.AddDebugMob(state.Created);
-                RegisterActor(npc, Content.Npcs.Count-1);
+                if (Rebuild(state.Created) is not { } created) continue;
+                npc = Content.AddDebugMob(created);
+                RegisterActor(npc);
                 Actors.SpawnActor(npc);
+                Quests?.Arrive(npc);
             }
             if (npc == null) continue;
             if (save.PopulationRevision < 1 && _world.ZoneCode == "gfaydark" && state.Created == null)

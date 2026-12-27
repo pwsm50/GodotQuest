@@ -1,0 +1,167 @@
+using CampCheck.Game.Content;
+using CampCheck.Player;
+using CampCheck.Shared;
+using Godot;
+
+namespace CampCheck.World;
+
+/// <summary>
+/// The creature models of one zone, each loaded once. Every actor is a copy of one. They can be loaded on another thread
+/// before anyone needs them.
+/// </summary>
+/// <param name="fallback">Stands in for a missing model. MobManager owns it.</param>
+internal sealed class ActorModels(string zone, NearMobTemplate fallback, string? assetsRoot)
+{
+    private readonly Dictionary<string, NearMobTemplate> _templates = new(StringComparer.OrdinalIgnoreCase) { ["hum"] = fallback, [""] = fallback };
+    private EqAssetsIndex? _index;
+
+    /// <summary>Loads the models that the zone usually needs. Nothing else may use this object meanwhile.</summary>
+    internal void Warm(IEnumerable<NpcDef> creatures, CancellationToken stop)
+    {
+        foreach (var def in creatures)
+        {
+            if (stop.IsCancellationRequested) return;
+            var model = Get(def);
+            if (model != fallback) model.FitStandingPose(null!, _ => { });
+        }
+    }
+
+    internal void Free()
+    {
+        foreach (var model in _templates.Values.Distinct())
+            if (model != fallback && GodotObject.IsInstanceValid(model.Template))
+                model.Template.Free();
+        _templates.Clear();
+    }
+
+    internal static int RegionalSkin(string zone, string code, string name)
+    {
+        if (code=="orc" && zone is "gfaydark" or "crushbone" or "butcher") return 1;
+        return code=="spi" && zone=="gfaydark" && name.Contains("widow",StringComparison.OrdinalIgnoreCase) ? 1 : 0;
+    }
+
+    // Their numbered files hold robes and helmets instead.
+    private static readonly HashSet<string> Playable = new(StringComparer.OrdinalIgnoreCase)
+        { "hum", "huf", "bam", "baf", "erm", "erf", "elm", "elf", "him", "hif", "dam", "daf", "ham", "haf", "dwm", "dwf", "trm", "trf", "ogm", "ogf", "hom", "hof", "gnm", "gnf" };
+
+    /// <summary>
+    /// The same creature with another head. EverQuest keeps each head as a mesh of its own, and the extractor wrote
+    /// them as &lt;code&gt;_00 for head 1, _01 for head 2 and so on.
+    /// </summary>
+    internal static string HeadFile(string file, int head)
+    {
+        string code = Path.GetFileNameWithoutExtension(file);
+        if (head <= 0 || Playable.Contains(code)) return file;
+        string other = Path.Combine(Path.GetDirectoryName(file)!, $"{code}_{head - 1:00}.gltf");
+        return File.Exists(other) ? other : file;
+    }
+
+    internal NearMobTemplate Get(NpcDef def)
+    {
+        string code = def.ModelCode.Trim().ToLowerInvariant();
+        if (code.Length == 0) return fallback;
+        int skin = RegionalSkin(def.HomeZone ?? zone,code,def.Name);
+        if (skin==0) skin=def.Creature?.Texture ?? 0;
+        int face=code=="hum" && def.Name=="Priest of Discord" ? 4 : 0;
+        int head=face>0 ? 0 : def.Creature?.Head ?? 0;
+        string key = (face>0 ? $"{code}:face{face}" : skin==0 ? code : $"{code}:skin{skin}") + (head==0 ? "" : $":head{head}");
+        if (_templates.TryGetValue(key, out NearMobTemplate? cached)) return cached;
+        NearMobTemplate result = fallback;
+        try
+        {
+            if (string.IsNullOrWhiteSpace(assetsRoot)) { _templates[key] = result; return result; }
+            _index ??= EqAssetsIndex.Load(assetsRoot!);
+            EqMobRef? mob = ResolveActorModel(_index, code);
+            if (mob != null && !string.IsNullOrWhiteSpace(mob.FileFull) && File.Exists(mob.FileFull))
+            {
+                string file = HeadFile(mob.FileFull, head);
+                var fi = new FileInfo(file);
+                var meta = new MobMeta
+                {
+                    Code = (mob.Code.Length > 0 ? mob.Code : code) + (file == mob.FileFull ? "" : "_head" + head),
+                    Name = string.IsNullOrWhiteSpace(mob.Name) ? code : mob.Name,
+                    SourceFullFile = fi.FullName,
+                    SourceSize = fi.Length,
+                    SourceMtimeUtcTicks = fi.LastWriteTimeUtc.Ticks,
+                    HeightMeters = EqRaceHeights.HeightMetersForRace(mob.Code, mob.Name),
+                };
+                result = NearMobTemplate.Load(meta, assetsRoot!, _ => { },skin,face);
+                GD.Print($"EverQuest: actor model '{key}' -> '{mob.Code}' ({fi.Name})");
+            }
+            else
+            {
+                GD.PushWarning($"EverQuest: no EQ mob or race model matches '{code}'; using fallback {fallback.SourcePath}.");
+            }
+        }
+        catch (Exception ex)
+        {
+            GD.PushWarning($"EverQuest: could not load model '{code}' for zone actors ({ex.Message}); using {fallback.SourcePath}.");
+            result = fallback;
+        }
+        _templates[key] = result;
+        return result;
+    }
+
+    private static readonly Dictionary<string, string[]> ActorModelAliases = new(StringComparer.OrdinalIgnoreCase)
+    {
+        ["fairy"] = new[] { "pixie", "faerie", "fae", "fairy" },
+        ["wisp"] = new[] { "will_o_wisp", "will-o-wisp", "wisp" },
+        ["gfm"] = new[] { "guard", "guardian", "gfm" },
+        ["hie"] = new[] { "him", "hie" },
+        ["elf"] = new[] { "elf", "elm" },
+        ["hum"] = new[] { "hum", "human" },
+        ["drake"] = new[] { "drake", "hatchling" },
+    };
+
+    private static EqMobRef? ResolveActorModel(EqAssetsIndex index, string code)
+    {
+        code = EqModelSizes.CodeOf(code);
+        if (index.Mobs.TryGetValue(code, out EqMobRef? exactMob))
+        {
+            // Some archives hold a second copy of a model that cannot stand or walk.
+            bool still = !exactMob.Animations.Contains("p01") && !exactMob.Animations.Contains("o01");
+            // The invisible man is meant to have no body.
+            return still && exactMob.Animations.Count < 5 && index.Mobs.TryGetValue(code + "." + code, out EqMobRef? moving)
+                && moving.Animations.Contains("p01") && code != "ivm" ? moving : exactMob;
+        }
+        if (index.Races.TryGetValue(code, out EqMobRef? exactRace)) return exactRace;
+        var words = new List<string> { code };
+        if (ActorModelAliases.TryGetValue(code, out string[]? alias)) words.AddRange(alias);
+        foreach (string word in words)
+        {
+            if (index.Mobs.TryGetValue(word, out EqMobRef? m)) return m;
+            if (index.Races.TryGetValue(word, out EqMobRef? r)) return r;
+        }
+        var mobs = new List<EqMobRef>();
+        var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        foreach (EqMobRef m in index.Mobs.Values)
+            if (!string.IsNullOrWhiteSpace(m.FileFull) && seen.Add(m.FileFull)) mobs.Add(m);
+        // Exact code base first, then code prefix or a name word, then (4+ letters) a substring.
+        foreach (string word in words)
+            foreach (EqMobRef m in mobs)
+            {
+                string mc = EqAssetsIndex.CleanKey(m.Code);
+                string baseCode = mc.Contains('.') ? mc[..mc.IndexOf('.')] : mc;
+                if (baseCode == word) return m;
+            }
+        foreach (string word in words)
+            foreach (EqMobRef m in mobs)
+            {
+                string mc = EqAssetsIndex.CleanKey(m.Code);
+                string name = (m.Name ?? "").ToLowerInvariant();
+                if (mc.StartsWith(word + ".") || mc.StartsWith(word + "_") || mc == word ||
+                    name == word || name.StartsWith(word + " ") || name.Contains(" " + word))
+                    return m;
+            }
+        foreach (string word in words)
+        {
+            if (word.Length < 4) continue;
+            foreach (EqMobRef m in mobs)
+            {
+                string hay = EqAssetsIndex.CleanKey(m.Code) + " " + (m.Name ?? "").ToLowerInvariant();
+                if (hay.Contains(word)) return m;
+            }
+        }
+        return null;
+    }
+}

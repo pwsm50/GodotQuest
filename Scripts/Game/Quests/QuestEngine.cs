@@ -76,7 +76,7 @@ internal sealed partial class QuestEngine
         int type = World.TypeOf(npc);
         if (_lives.TryGetValue(npc, out var life) && !life.Gone && life.Type == type) return life;
         if (life != null) End(life);
-        life = new Life(npc, type, ++_nextId) { Script = Ignored?.Invoke(npc) == true ? null : QuestScripts.Find(World.Zone, type, npc.Name) };
+        life = new Life(npc, type, ++_nextId) { Script = Ignored?.Invoke(npc) == true ? null : QuestScripts.Find(npc.Def.HomeZone ?? World.Zone, type, npc.Name) };
         _lives[npc] = life;
         return _byId[life.Id] = life;
     }

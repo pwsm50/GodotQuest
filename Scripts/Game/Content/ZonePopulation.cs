@@ -170,6 +170,11 @@ internal sealed class ZonePopulation
         return stream == null ? null : JsonDocument.Parse(stream);
     }
 
+    /// <summary>Every zone with researched spawns or with quest creatures.</summary>
+    internal static IEnumerable<string> Codes => typeof(ZonePopulation).Assembly.GetManifestResourceNames()
+        .Where(n => n.StartsWith("Populations.") || n.StartsWith("Quests.") && n.EndsWith(".json"))
+        .Select(n => n.Split('.')[1]).Where(n => n[0] != '_').Distinct();
+
     internal static bool Exists(string zone) => typeof(ZonePopulation).Assembly.GetManifestResourceInfo($"Populations.{zone}.json") != null;
 
     public static ZonePopulation? Load(string zone)
@@ -326,11 +331,15 @@ internal sealed class ZonePopulation
         if (zone == "gfaydark" || Load(zone) is not { } population)
         {
             var own = authored ?? new ZoneContentDef { ZoneCode = zone, ZoneName = zoneName, CoverageNote = "No researched population exists for this zone yet." };
-            if (own.Scripted == null)
+            // The creature catalog reads the same record from another thread.
+            lock (own)
             {
-                own.Scripted = LoadQuests(zone);
-                own.RoamPaths.AddRange(own.Scripted.Routes);
-                own.Npcs.AddRange(own.Scripted.Points);
+                if (own.Scripted == null)
+                {
+                    own.Scripted = LoadQuests(zone);
+                    own.RoamPaths.AddRange(own.Scripted.Routes);
+                    own.Npcs.AddRange(own.Scripted.Points);
+                }
             }
             return own;
         }
@@ -351,6 +360,27 @@ internal sealed class ZonePopulation
         }
         result.Npcs.AddRange(population.Points);
         return result;
+    }
+
+    /// <summary>Everyone in a zone, without changing the zone's own record.</summary>
+    internal static (ZonePopulation Data, List<NpcDef> Npcs) Census(string zone)
+    {
+        var authored = ClassicZoneContentDatabase.GetZone(zone);
+        if (authored != null && (zone == "gfaydark" || !HasPoints(zone)))
+            lock (authored)
+            {
+                if (authored.Scripted is { } merged) return (merged, authored.Npcs.ToList());
+                var quests = LoadQuests(zone);
+                return (quests, authored.Npcs.Concat(quests.Points).ToList());
+            }
+        var content = Merge(zone, "", authored);
+        return (content.Scripted!, content.Npcs);
+    }
+
+    private static bool HasPoints(string zone)
+    {
+        using var doc = Open(zone);
+        return doc != null && doc.RootElement.GetProperty("points").GetArrayLength() > 0;
     }
 
     private void Adopt(NpcDef npc, ZoneContentDef result, ZoneContentDef authored)

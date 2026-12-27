@@ -275,7 +275,10 @@ public sealed partial class ContentRuntime
         var npc = new SpawnedNpc { Def=def, OriginX=OriginX, OriginZ=OriginZ, OffsetX=def.OffsetX,
             OffsetZ=def.OffsetZ, CurrentHp=def.MaxHp, IsAlive=true };
         UpdateWorldPosition(npc,initial:true);
+        // A swimmer stays at the depth it was called to instead of dropping to the bottom.
+        if (def.Creature is { Swims: true } && def.GroundHintY is { } depth && _probe?.IsWet(new(npc.WorldX, depth, npc.WorldZ)) == true) npc.WorldY = depth;
         npc.HomeY = npc.WorldY;
+        Weigh(npc);
         _byId.Add(def.Id,npc);
         _npcs.Add(npc);
         return npc;
@@ -329,6 +332,7 @@ public sealed partial class ContentRuntime
         dt = MathF.Min(dt, 0.5f);
 
         TickPopulation(dt);
+        TickArrivals(dt);
 
         foreach (SpawnedNpc npc in _npcs)
         {

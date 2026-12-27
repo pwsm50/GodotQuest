@@ -22,7 +22,7 @@ See the [changelog and developer handoff](CHANGELOG.md) for recent changes, code
 
 Godot **4.8 .NET (C#)** port of EverQuest. The Phase 0 performance gate passed on the real PC (`avgFps 311.58`, `low1Fps 90.03`, `loadSeconds 1.963` at 3440×1440 on an RTX 3070 Laptop with 500 mobs).
 
-Run `.\run.cmd game` to build and play. Create a character or choose a saved character and press **Enter World**. New characters start at their guild hall. **Escape → Exit to Character Select** saves and returns to the roster.
+Run `.\run.cmd game` to build and play. Create a character or choose a saved character and press **Enter World**. New characters start at their guild hall. **Escape → Exit to Character Select** saves and returns to the roster. Character select shows each character where they logged out; drag to look around and scroll to zoom. See [character select](docs/reference/character-select.md).
 
 Normal gameplay writes one local JSON file per character in Godot’s `user://characters` folder on entry, every 15 seconds, during travel and on normal exit. The previous revision is kept as a `.bak` file. Characters created before saving was added cannot be recovered from earlier sessions. Test and skip-menu runs bypass the roster.
 
@@ -142,7 +142,8 @@ With debug mode enabled, target a living attackable mob and enter `/kill`. This 
 
 - Flight starts enabled. Both player and camera pass through terrain and buildings while flying. Hold Space to rise or Shift to descend. Double-tap Space to drop or resume flying. Return to open space before dropping to restore normal collision. Speed applies both on the ground and in flight, from 1 to 150 m/s.
 - Under **F8 → Placeholders**, search the current zone by the desired mob's name. Select a row to preview the live count, then choose **Kill all placeholders** for one pass with normal kill rewards. Use **Teleport** first for another zone. The search uses weighted spawn slots, timed sets and direct death triggers. Other named mobs sharing the same slots can be placeholders. The selected name is spared. Respawn timers, time windows and spawn chances still apply.
-- Search for a mob by name. Choose **Next appearance** if multiple models share a name. Double-click a row or choose **Spawn ahead** to spawn a persistent enemy five meters ahead and target it.
+- Under **F8 → Creatures**, search every creature by name or zone, including later zones' quest creatures, set an amount and choose **Summon ahead**. It is the real one, with its own level, spells, faction, experience and loot. In chat, use `/summonmob name [count]`. See [summoning creatures](docs/reference/summoning-creatures.md).
+- Under **F8 → Models**, search every model for a plain test enemy without rewards of its own. Choose **Next appearance** if multiple models share a name, and **Spawn model** to put it five meters ahead.
 - Race, class and face changes **save to the current character** when you choose **Apply character**. Options follow character creation rules. A new class gets starter gear. Returning to a class restores its bag, equipment, skills, abilities and hotbars.
 - Under **F8 → Give items**, search every item by name, set an amount and double-click a row or choose **Give item**. In chat, use `/give item name [count]`. Items that share a name show their id in brackets. The inventory takes what fits.
 - Search for a zone and double-click or choose **Teleport**. The first visit builds missing cache data from local assets. Wait for preparation to finish. Returning to a visited zone reloads its saved population.

@@ -49,8 +49,9 @@ public partial class GameplaySession
         var raised = Content.Zone.Scripted.Events.SelectMany(e => e.On.Append(e.Say).Concat(e.Cycle > 0 ? e.Sets.SelectMany(s => s.Types) : [])).ToHashSet();
         var speakers = Content.Zone.Dialogs.Select(d => d.Speaker).Where(s => s != 0).ToHashSet();
         // The spawn rules and the boss rules already do what these scripts would do on a death or in a fight.
-        bool OnlyTalks(SpawnedNpc npc) => npc.Def.IsRaidBoss || raised.Contains(npc.Def.NpcTypeId);
-        bool Ignored(SpawnedNpc npc) => speakers.Contains(npc.Def.NpcTypeId);
+        // Away from home a script's places and helpers do not exist, so there it only talks and trades.
+        bool OnlyTalks(SpawnedNpc npc) => npc.Def.HomeZone is { } home && home != _world.ZoneCode || npc.Def.IsRaidBoss || raised.Contains(npc.Def.NpcTypeId);
+        bool Ignored(SpawnedNpc npc) => DataZone(npc.Def) == _world.ZoneCode && speakers.Contains(npc.Def.NpcTypeId);
         Quests = new QuestEngine(_questWorld) { OnlyTalks = OnlyTalks, Ignored = Ignored };
         _questTrial = new QuestEngine(_questStage, rehearses: true) { OnlyTalks = OnlyTalks, Ignored = Ignored };
 
@@ -87,6 +88,7 @@ public partial class GameplaySession
         if (Content.DialogNpc is { } npc && (!npc.IsAlive || Aggressive(npc))) Content.EndDialog();
     }
 
+    private string HomeName(SpawnedNpc npc) => npc.Def.HomeZone is { } home ? ZoneExits.NameOf(home) : _world.Meta.ZoneName;
     private bool Aggressive(SpawnedNpc npc) => _combatMobs.TryGetValue(npc.Id, out var mob) && mob.Aggroed;
 
     /// <summary>The note that sends a new character to the guild master, as in EverQuest.</summary>
@@ -220,8 +222,8 @@ public partial class GameplaySession
             foreach (var note in QuestRecord.Notes.Where(n => !n.Done && n.Errand && items.Contains(n.Wants[0]))) note.Done = true;
             if (known != null && (_wasRewarded || known.Rewards))
             {
-                QuestRecord.Learn(npc, type, _world.ZoneCode, _world.Meta.ZoneName, known, text);
-                var note = QuestRecord.Find(QuestRecord.IdOf(type, _world.ZoneCode, known))!;
+                QuestRecord.Learn(npc, type, DataZone(npc.Def), HomeName(npc), known, text);
+                var note = QuestRecord.Find(QuestRecord.IdOf(type, DataZone(npc.Def), known))!;
                 note.Done = true;
                 Say(ChatKind.Quest, $"Quest complete: {note.Title}.");
             }
@@ -267,7 +269,7 @@ public partial class GameplaySession
         {
             bool named = offer.Wants.Any(i => Mentions(text, QuestRecord.NameOf(i)));
             if (!named && (hail || real.Count > 1)) continue;
-            if (QuestRecord.Learn(npc, _questWorld.TypeOf(npc), _world.ZoneCode, _world.Meta.ZoneName, offer, text) is not { } note) continue;
+            if (QuestRecord.Learn(npc, _questWorld.TypeOf(npc), DataZone(npc.Def), HomeName(npc), offer, text) is not { } note) continue;
             Say(ChatKind.Quest, $"Journal: {note.Title}. Press J to read it.");
         }
         Journal.Refresh();
@@ -285,7 +287,7 @@ public partial class GameplaySession
     private void Deliver(SpawnedNpc npc, int item, string text)
     {
         if (!QuestScripts.Wanted.Contains(item) || DroppedItems.FindId(item) is not { } id || ItemDatabase.Get(id)?.Kind != ItemKind.Other) return;
-        if (QuestRecord.Carry(npc, _world.Meta.ZoneName, item, text) is { } note) Say(ChatKind.Quest, $"Journal: {note.Title}. Press J to read it.");
+        if (QuestRecord.Carry(npc, HomeName(npc), item, text) is { } note) Say(ChatKind.Quest, $"Journal: {note.Title}. Press J to read it.");
         Journal.Refresh();
     }
 
@@ -359,7 +361,7 @@ public partial class GameplaySession
 
         /// <summary>Greater Faydark's own spawns carry ProjectEQ's numbers, so they are matched by name.</summary>
         public override int TypeOf(SpawnedNpc npc)
-            => Zone == "gfaydark" && npc.Def.Point == null ? _typesByName.GetValueOrDefault(npc.Name) : npc.Def.NpcTypeId;
+            => npc.Def.SummonedAs != null ? MobCatalog.Catalog.ScriptType(npc.Def) : Zone == "gfaydark" && npc.Def.Point == null ? _typesByName.GetValueOrDefault(npc.Name) : npc.Def.NpcTypeId;
 
         internal void Tick(float dt)
         {

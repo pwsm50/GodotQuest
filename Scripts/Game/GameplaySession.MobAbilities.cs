@@ -33,7 +33,7 @@ public partial class GameplaySession
 
     private void SetMobClass(CombatMob mob, NpcDef def)
     {
-        mob.Profile = MobClassDatabase.Find(def.NpcTypeId, _world.ZoneCode, def.Name, mob.Level, def.GuildClass);
+        mob.Profile = MobClassDatabase.Find(def.NpcTypeId, DataZone(def), def.Name, mob.Level, def.GuildClass);
         mob.SetRaid(RaidMobs.Find(def.NpcTypeId));
     }
 

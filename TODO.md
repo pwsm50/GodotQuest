@@ -52,6 +52,7 @@ Reported by earlier work. Paul has not ranked these.
 - [Mob classes and abilities](docs/reference/mob-classes.md)
 - [Raid bosses](docs/reference/raid-bosses.md)
 - [Equipment looks](docs/reference/equipment-looks.md)
+- [Character select](docs/reference/character-select.md)
 - [Doors, levers and lifts](docs/reference/doors.md)
 - [Plane of Sky travel](docs/reference/plane-of-sky.md)
 - [Zone lines, boats and travel spells](docs/reference/zone-lines.md)
