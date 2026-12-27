@@ -21,7 +21,7 @@ internal sealed class ArmorTextures
         AlbedoColor = new Color(0, 0, 0, 0), Transparency = BaseMaterial3D.TransparencyEnum.AlphaScissor, AlphaScissorThreshold = .5f,
         ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded,
     };
-    private static readonly Dictionary<(string Model, int Face), EqBodyVariant?> Variants = new();
+    private static readonly System.Collections.Concurrent.ConcurrentDictionary<(string Model, int Face), EqBodyVariant?> Variants = new();
 
     private readonly List<(MeshInstance3D Mesh, int Index, Material? Previous)> _changes = new();
     private readonly List<MeshInstance3D> _added = new();

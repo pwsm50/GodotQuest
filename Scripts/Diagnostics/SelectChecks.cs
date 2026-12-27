@@ -37,6 +37,11 @@ internal static class SelectChecks
 
         try
         {
+            if (OS.GetEnvironment("CAMP_CHECK_SELECT_ONLY") == "speed")
+            {
+                await Speed();
+                return failures == 0;
+            }
             if (OS.GetEnvironment("CAMP_CHECK_SELECT_ONLY") == "new")
             {
                 await NewCharacter();
@@ -128,6 +133,36 @@ internal static class SelectChecks
         }
         return failures == 0;
 
+        // Every frame of standing at character select, entering and playing. CAMP_CHECK_SELECT_SAVES names a folder of saves to copy.
+        async Task Speed()
+        {
+            Directory.CreateDirectory(CharacterSave.DirectoryPath);
+            if (OS.GetEnvironment("CAMP_CHECK_SELECT_SAVES") is { Length: > 0 } from)
+                foreach (string file in Directory.GetFiles(from, "*.json")) File.Copy(file, Path.Combine(CharacterSave.DirectoryPath, Path.GetFileName(file)));
+            else Make("Thessaly", RaceId.WoodElf, ClassId.Ranger, GenderId.Female, 24, "gfaydark").Write(CharacterSave.DirectoryPath);
+            DisplayServer.WindowSetVsyncMode(DisplayServer.VSyncMode.Disabled);
+            _ = select();
+            await Until(() => app.SelectReady, "the first character");
+            DisplayServer.WindowSetVsyncMode(DisplayServer.VSyncMode.Disabled);
+            var meter = new FrameMeter();
+            app.AddChild(meter);
+            await Wait(4);
+            meter.Begin("select");
+            await Wait(4);
+            meter.Begin("entering");
+            Press("EnterWorld");
+            await Until(() => app.World?.Gameplay != null && !app.Entering, "the game");
+            DisplayServer.WindowSetVsyncMode(DisplayServer.VSyncMode.Disabled);
+            meter.Begin("first second");
+            await Wait(1);
+            meter.Begin("playing");
+            await Wait(4);
+            meter.Begin("leaving");
+            app.World!.Gameplay!.Escape.CampToRoster();
+            await Until(() => app.SelectReady, "character select again");
+            meter.Begin("");
+        }
+
         // No characters yet, then a new one, a death, and a way back.
         async Task NewCharacter()
         {
@@ -167,5 +202,43 @@ internal static class SelectChecks
         var state = new CharacterState(draft);
         state.SetEquipmentSet(GearTier.Starter);
         return new CharacterSave { Draft = draft, Level = level, Zone = zone, Gear = new(state.EquippedItemIds) };
+    }
+}
+
+/// <summary>Prints how smooth each stretch of time was: the rate, the slow frames and what the processor and graphics card spent.</summary>
+internal sealed partial class FrameMeter : Node
+{
+    private readonly List<(double At, double Ms)> _frames = new();
+    private readonly System.Diagnostics.Stopwatch _clock = System.Diagnostics.Stopwatch.StartNew();
+    private double _last, _cpu, _gpu;
+    private string _name = "";
+
+    public override void _Ready() => RenderingServer.ViewportSetMeasureRenderTime(GetViewport().GetViewportRid(), true);
+
+    internal void Begin(string name)
+    {
+        if (_name.Length > 0 && _frames.Count > 0)
+        {
+            double all = _frames.Sum(f => f.Ms);
+            var slow = _frames.OrderByDescending(f => f.Ms).ToList();
+            GD.Print($"SPEED {_name}: {_frames.Count / all * 1000:F0} fps over {all / 1000:F1} s, drawing {_cpu / _frames.Count:F1} ms processor {_gpu / _frames.Count:F1} ms card, 1 in 100 over {slow[_frames.Count / 100].Ms:F0} ms, " +
+                $"{_frames.Count(f => f.Ms > 33)} frames over 33 ms, {Performance.GetMonitor(Performance.Monitor.RenderTotalDrawCallsInFrame)} draws, {Performance.GetMonitor(Performance.Monitor.RenderTotalPrimitivesInFrame) / 1e6:F1} M triangles; worst: " +
+                string.Join(", ", slow.Take(14).Where(f => f.Ms > 20).OrderBy(f => f.At).Select(f => $"{f.Ms:F0} at {f.At / 1000:F2} s")));
+        }
+        _name = name;
+        _frames.Clear();
+        _cpu = _gpu = 0;
+        _clock.Restart();
+        _last = 0;
+    }
+
+    public override void _Process(double delta)
+    {
+        double now = _clock.Elapsed.TotalMilliseconds;
+        _frames.Add((now, now - _last));
+        _last = now;
+        var view = GetViewport().GetViewportRid();
+        _cpu += RenderingServer.ViewportGetMeasuredRenderTimeCpu(view) + RenderingServer.GetFrameSetupTimeCpu();
+        _gpu += RenderingServer.ViewportGetMeasuredRenderTimeGpu(view);
     }
 }

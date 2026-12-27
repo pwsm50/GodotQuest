@@ -43,7 +43,7 @@ public static class EqWeaponModels
         ["fist"] = new[] { "it68", "it71" },
     };
 
-    private static readonly Dictionary<string, EqAssetsIndex?> IndexCache = new(StringComparer.OrdinalIgnoreCase);
+    private static readonly System.Collections.Concurrent.ConcurrentDictionary<string, EqAssetsIndex?> IndexCache = new(StringComparer.OrdinalIgnoreCase);
 
     public static List<string> Candidates(WeaponVisualDef? visual)
     {

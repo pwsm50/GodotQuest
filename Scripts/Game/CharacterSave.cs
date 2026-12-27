@@ -153,21 +153,33 @@ public sealed class CharacterSave
 
     public void Restore(WorldSession world, bool travel = false)
     {
+        foreach (var _ in RestoreParts(world, travel)) { }
+    }
+
+    /// <summary><see cref="Restore"/> in parts, so that a frame can be drawn between them.</summary>
+    internal IEnumerable<string> RestoreParts(WorldSession world, bool travel = false)
+    {
         var g = world.Gameplay!;
         g.Character.RestoreSave(this);
+        yield return "character";
         g.DropSkyKeys();
         g.Character.SetAllAbilities(DebugEnabled && DebugAbilities);
         (g.OtherHotbars,g.OtherMelody) = (OtherHotbars ?? [],OtherMelody ?? []);
         g.Factions.Restore(Factions);
         g.RestoreQuests(QuestRecord);
         g.Combat.AddCoins(Copper);
+        yield return "quests";
         g.Loot.Restore(ZoneLoot.GetValueOrDefault(world.ZoneCode)??[],LootRules);
+        yield return "corpses";
         g.Combat.RestoreCompanionAndCooldowns(Pet,Cooldowns);
         g.Content.Quests.Restore(g.Content.Zone, this);
         g.ActionBar.Restore(Hotbars,Gems);
+        yield return "hotbars";
         for (int i = 0; i < Melody?.Length; i++) g.Combat.SetMelodySlot(i,Melody[i]);
         g.Journal.RestoreOtherZones(Quests);
+        yield return "journal";
         g.Sheet.Refresh();
+        yield return "gear";
         if (DebugEnabled && world.Player is {} debugPlayer)
         {
             debugPlayer.DebugSpeed = Math.Clamp(DebugSpeed,1f,150f);
@@ -176,6 +188,7 @@ public sealed class CharacterSave
             g.DebugTools!.Visible = DebugPanelOpen;
         }
         else if (g.Escape.DebugEnabled) g.Escape.SetDebugEnabled(false);
+        yield return "debug tools";
         if (!travel) Place(world);
         if (travel || Zone != world.ZoneCode) Location = [];
     }
@@ -196,14 +209,13 @@ public sealed class CharacterSave
     /// <summary>A separate copy. Restoring a character shares its bags with the save.</summary>
     internal CharacterSave Copy() => JsonSerializer.Deserialize<CharacterSave>(JsonSerializer.Serialize(this))!;
 
-    public void Write(string folder)
+    public void Write(string folder) => Writer(folder)();
+
+    /// <summary>Notes the character as it is now. The returned step puts that on the disk and may run on another thread.</summary>
+    internal Action Writer(string folder)
     {
-        Directory.CreateDirectory(folder);
-        string path = Path.Combine(folder, Id + ".json");
-        string temp = path + ".tmp";
-        File.WriteAllText(temp, JsonSerializer.Serialize(this));
-        if (File.Exists(path)) File.Replace(temp,path,path + ".bak");
-        else File.Move(temp,path);
+        string text = JsonSerializer.Serialize(this);
+        return () => WorldSave.Store(folder, Id, text);
     }
 
     public static List<CharacterSave> Read(string folder)

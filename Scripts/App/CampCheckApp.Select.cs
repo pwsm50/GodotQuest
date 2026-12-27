@@ -17,6 +17,7 @@ public abstract partial class CampCheckApp
 {
     // Zones stay loaded for quick switching. Each takes a few hundred MB.
     private const int StagesKept = 3;
+    // The shortest swing. It lasts longer when the game needs longer to start.
     private const float SwingSeconds = 2.4f;
 
     private readonly List<WorldSession> _stages = new();
@@ -36,7 +37,17 @@ public abstract partial class CampCheckApp
     internal WorldSession? Stage => _stage;
     internal IReadOnlyList<WorldSession> Stages => _stages;
 
-    internal void StopSaving() => _save = null;
+    internal void StopSaving()
+    {
+        _save = null;
+        _writing.Wait();
+    }
+
+    public override void _ExitTree()
+    {
+        foreach (var stage in _stages) stage.StopWarming(wait: true);
+        _writing.Wait();
+    }
 
     private void Timed(string step, Stopwatch clock)
     {
@@ -48,11 +59,10 @@ public abstract partial class CampCheckApp
     private async Task Wait(double seconds) => await ToSignal(GetTree().CreateTimer(seconds), SceneTreeTimer.SignalName.Timeout);
 
     /// <param name="playing">The character who just left the game, already on their stage.</param>
-    private async Task SelectCharacterAsync(CmdLineOptions opts, CharacterSave? playing = null)
+    /// <param name="ready">Their characters and the menu, when those were made during the swing back.</param>
+    private async Task SelectCharacterAsync(CmdLineOptions opts, CharacterSave? playing = null, Task<(IReadOnlyList<CharacterSave>, MainMenuScreen)>? ready = null)
     {
-        var saves = CharacterSave.Read(CharacterSave.DirectoryPath);
-        // The swing back ended on this one, whatever the order of the files.
-        if (playing != null) saves = saves.OrderByDescending(s => s.Id == playing.Id).ToList();
+        var (saves, menu) = ready != null ? await ready : MakeMenu(opts, null);
         if (_curtain == null) AddChild(_curtain = new Curtain());
         // Window mode and render scale change now rather than while entering.
         if (DisplayServer.GetName() != "headless") new GameSettings().Apply();
@@ -63,7 +73,7 @@ public abstract partial class CampCheckApp
             AddChild(loading = new LoadingScreen("CHARACTER SELECT"));
             await Frame();
         }
-        var menu = _menu = new MainMenuScreen(EqAssetsIndex.ResolveAssetsRoot(opts.Assets), saves);
+        _menu = menu;
         var choice = new TaskCompletionSource<CharacterDraft?>();
         menu.CharacterConfirmed += draft => choice.TrySetResult(draft);
         menu.QuitRequested += () => choice.TrySetResult(null);
@@ -119,6 +129,14 @@ public abstract partial class CampCheckApp
             _wanted = next;
             if (_staging is not { IsCompleted: false }) _staging = StageWantedAsync(opts, null);
         }
+    }
+
+    private static (IReadOnlyList<CharacterSave>, MainMenuScreen) MakeMenu(CmdLineOptions opts, CharacterSave? playing)
+    {
+        var saves = CharacterSave.Read(CharacterSave.DirectoryPath);
+        // The swing back ends on this one, whatever the order of the files.
+        if (playing != null) saves = saves.OrderByDescending(s => s.Id == playing.Id).ToList();
+        return (saves, new MainMenuScreen(EqAssetsIndex.ResolveAssetsRoot(opts.Assets), saves));
     }
 
     private void CloseMenu()
@@ -179,10 +197,11 @@ public abstract partial class CampCheckApp
         }
         else
         {
+            var body = known.LoadBody(save.Draft);
             await down;
             if (known != _stage) Park();
             known.Parked = false;
-            known.ReplacePlayer(save.Draft);
+            known.ReplacePlayer(save.Draft, await body);
         }
         bool sameZone = _stage == known;
         _stage = known;
@@ -201,6 +220,7 @@ public abstract partial class CampCheckApp
         for (int i = 0; i < 3; i++) await Frame();
         report("");
         known.WarmUp();
+        CodeWarmUp.Start();
         if (_wanted == save || loading != null) _ = _curtain!.Fade(0f, .45);
         Timed($"{save.Draft.Name} in {code}{(loading != null ? ", first load" : sameZone ? ", same zone" : "")}", clock);
     }
@@ -278,11 +298,19 @@ public abstract partial class CampCheckApp
 
     private void Begin(CharacterSave? save)
     {
-        if (save != null) save.Restore(_session!);
-        else _session!.Gameplay!.GiveStartingNote();
+        foreach (var _ in BeginParts(_session!, save)) { }
+    }
+
+    private IEnumerable<string> BeginParts(WorldSession world, CharacterSave? save)
+    {
+        if (save != null) foreach (string part in save.RestoreParts(world)) yield return part;
+        else world.Gameplay!.GiveStartingNote();
+        yield return "place";
         _save = save ?? new CharacterSave();
-        _session!.Gameplay!.BindChat(_save.Id);
-        _session.Gameplay.RestoreWorld(WorldSave.DirectoryPath, _save.Id);
+        world.Gameplay!.BindChat(_save.Id);
+        yield return "chat history";
+        world.Gameplay.RestoreWorld(WorldSave.DirectoryPath, _save.Id);
+        yield return "creatures as they were";
     }
 
     /// <summary>The false set becomes the game: creatures and panels appear while the camera swings behind the character.</summary>
@@ -292,30 +320,34 @@ public abstract partial class CampCheckApp
         var shot = _shot!;
         var player = world.Player!;
         Entering = true;
-        WorldEntrance? entrance = null;
+        var (place, yaw) = (player.GlobalPosition, player.FacingYaw);
+        var entrance = new WorldEntrance(world);
+        bool loaded = false;
+        if (_loading != null)
+        {
+            _loading.Dissolve(1.1);
+            _loading = null;
+        }
+        Timed("click to swing", clock);
+        float arrived = 0f;
+        var swing = shot.SwingBehind(Math.Max(SwingSeconds, _usualWait), () => !loaded, t =>
+        {
+            entrance.Step((float)Math.Min(GetProcessDeltaTime(), 1.0 / 30.0));
+            if (!loaded) { arrived = t; return; }
+            entrance.Panels(Mathf.SmoothStep(Math.Max(arrived, .6f), 1f, t));
+            if (t < .85f || !world.Gameplay!.Entering) return;
+            world.Gameplay.Entering = false;
+            world.Gameplay.Actors.ShowNames = !world.Gameplay.Escape.Visible;
+        });
         var work = Stopwatch.StartNew();
         try
         {
-            await world.PopulateAsync(this, opts, false, null, () =>
+            await world.PopulateAsync(this, opts, false, null, new Arrival(entrance.AddCreature, () =>
             {
-                var (place, yaw) = (player.GlobalPosition, player.FacingYaw);
-                _session = world;
-                world.Gameplay!.Entering = true;
-                WireGameplay();
-                Begin(save);
-                // Restoring puts them back to the saved spot, a hair above the ground they already stand on.
-                if (player.GlobalPosition.DistanceSquaredTo(place) < 1f)
-                {
-                    player.TeleportTo(place);
-                    player.SetFacingYaw(yaw);
-                }
+                entrance.AddPanels();
+                world.Gameplay!.Actors.ShowNames = false;
                 shot.MakeCurrent();
-                entrance = new WorldEntrance(world);
-                entrance.Panels(0f);
-                entrance.Creatures(0f);
-                world.Gameplay.Actors.ShowNames = false;
-                Timed($"starting the game, longest stop {world.LongestPartMs:0} ms, total", work);
-            });
+            }, Begin, save));
         }
         catch (Exception ex)
         {
@@ -327,28 +359,43 @@ public abstract partial class CampCheckApp
             _loading.ShowError("The game could not be started.", ex.Message);
             return;
         }
+        Timed($"starting the game, longest part {world.LongestPartMs:0} ms, total", work);
+        // The next swing lasts about as long as this PC needs.
+        _usualWait = Math.Min(6f, (float)work.Elapsed.TotalSeconds * 1.15f);
         CloseMenu();
-        if (_loading != null)
+        loaded = true;
+        await swing;
+        while (!entrance.Settled)
         {
-            _loading.Dissolve(1.1);
-            _loading = null;
-            await Wait(1.5);
+            entrance.Step((float)GetProcessDeltaTime());
+            await Frame();
         }
-        Timed("click to swing", clock);
-        await shot.SwingBehind(SwingSeconds, t =>
-        {
-            entrance!.Creatures(Mathf.SmoothStep(.12f, .7f, t));
-            entrance.Panels(Mathf.SmoothStep(.68f, 1f, t));
-            if (t < .8f || !world.Gameplay!.Entering) return;
-            world.Gameplay.Entering = false;
-            world.Gameplay.Actors.ShowNames = !world.Gameplay.Escape.Visible;
-        });
         _shot = null;
         ClearStages(world);
         Entering = false;
         Timed("click to play", clock);
-        SaveNow();
+        SaveSoon();
+
+        IEnumerable<string> Begin()
+        {
+            foreach (string part in BeginParts(world, save))
+            {
+                // Restoring puts them back to the saved spot, a hair above the ground they already stand on.
+                if (player.GlobalPosition.DistanceSquaredTo(place) < 1f)
+                {
+                    player.TeleportTo(place);
+                    player.SetFacingYaw(yaw);
+                }
+                yield return part;
+            }
+            foreach (var living in world.Living.OfType<Node3D>())
+                if (living != world.Gameplay!.Actors) entrance.AddCreature(living);
+            _session = world;
+            WireGameplay();
+        }
     }
+
+    private float _usualWait;
 
     private async Task ReturnToRoster()
     {
@@ -359,12 +406,14 @@ public abstract partial class CampCheckApp
         world.CameraRig.ReleaseDrag();
         world.Gameplay.Entering = true;
         world.Gameplay.Escape.Close();
+        var body = world.LoadBody(save.Draft);
         var entrance = new WorldEntrance(world);
+        entrance.AddAll();
         world.Gameplay.Actors.ShowNames = false;
         for (double t = 0; t < .35; t += GetProcessDeltaTime())
         {
             entrance.Panels(1f - (float)(t / .35));
-            entrance.Creatures(1f - (float)(t / .35));
+            entrance.Hide((float)(t / .35));
             await Frame();
         }
         // The last steps count too.
@@ -377,8 +426,10 @@ public abstract partial class CampCheckApp
         bool here = save.Location.Length == 4 && stood.DistanceTo(new Vector3(save.Location[0], save.Location[1], save.Location[2])) < 1f;
         // After a death, or from the air, they stand somewhere else than here.
         if (!here) await _curtain.Fade(1f, .3);
+        var model = await body;
+        var menu = Task.Run(() => MakeMenu(_opts, save));
         world.Depopulate();
-        world.ReplacePlayer(save.Draft);
+        world.ReplacePlayer(save.Draft, model);
         Dress(world, save);
         save.Place(world);
         world.WarmUp();
@@ -390,6 +441,6 @@ public abstract partial class CampCheckApp
         else _ = _curtain.Fade(0f, .45);
         Entering = false;
         Timed("back to character select", clock);
-        await SelectCharacterAsync(_opts, save);
+        await SelectCharacterAsync(_opts, save, menu);
     }
 }

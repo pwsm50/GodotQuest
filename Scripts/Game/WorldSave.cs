@@ -56,12 +56,22 @@ internal sealed class WorldSave
         public ActiveEffect[]? Effects { get; set; }
     }
 
-    internal void Write(string directory)
+    internal void Write(string directory) => Writer(directory)();
+
+    /// <summary>Notes the zone as it is now. The returned step puts that on the disk and may run on another thread.</summary>
+    internal Action Writer(string directory)
+    {
+        string text = JsonSerializer.Serialize(this, Options);
+        return () => Store(directory, Zone, text);
+    }
+
+    /// <summary>Replaces a save in one step and keeps the one before it.</summary>
+    internal static void Store(string directory, string name, string text)
     {
         Directory.CreateDirectory(directory);
-        string path = Path.Combine(directory, Zone + ".json");
+        string path = Path.Combine(directory, name + ".json");
         string temp = path + ".tmp";
-        File.WriteAllText(temp, JsonSerializer.Serialize(this, Options));
+        File.WriteAllText(temp, text);
         if (File.Exists(path)) File.Replace(temp, path, path + ".bak");
         else File.Move(temp, path);
     }

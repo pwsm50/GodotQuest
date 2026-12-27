@@ -20,7 +20,15 @@ internal static class CourtTheme
 
     public static Texture2D Vector(int w, int h, string shapes)
     {
-        using var image = new Image();
+        using var image = Drawing(w, h, shapes);
+        image.GenerateMipmaps(); // Keeps the drawing readable at small sizes.
+        return ImageTexture.CreateFromImage(image);
+    }
+
+    /// <summary>The same drawing before it goes to the graphics card. Reading a texture back is slow.</summary>
+    internal static Image Drawing(int w, int h, string shapes)
+    {
+        var image = new Image();
         var svg = $"""
             <svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}">
             <defs>
@@ -31,8 +39,7 @@ internal static class CourtTheme
             {shapes}</svg>
             """;
         if (image.LoadSvgFromString(svg, 2) != Error.Ok) throw new InvalidOperationException("Invalid UI ornament");
-        image.GenerateMipmaps(); // Keeps the drawing readable at small sizes.
-        return ImageTexture.CreateFromImage(image);
+        return image;
     }
 
     public static TextureRect Art(int w, int h, string shapes) => new()
@@ -90,7 +97,7 @@ internal static class CourtTheme
           """)
     };
 
-    private static readonly Dictionary<(int,int),Texture2D> Sigils = new();
+    private static readonly System.Collections.Concurrent.ConcurrentDictionary<(int,int),Texture2D> Sigils = new();
     public static Texture2D Sigil(AbilityDef a)
     {
         int family = a.HealMax>0 || a.HpPerTick>0 ? 1 :

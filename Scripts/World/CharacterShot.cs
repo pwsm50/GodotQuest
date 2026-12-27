@@ -25,6 +25,10 @@ internal sealed partial class CharacterShot : Camera3D
     private Func<Pose>? _to;
     private float _turn, _time, _seconds, _drift, _clear, _portrait = 1f;
     private bool _leaving;
+    private Func<bool>? _waiting;
+    private float _pace = 1f;
+    // Waiting never gets the camera further than this share of the way.
+    private const float Held = .72f, Braking = .3f;
     private Action<float>? _progress;
     private TaskCompletionSource? _done;
 
@@ -107,11 +111,17 @@ internal sealed partial class CharacterShot : Camera3D
     private static Pose OfRig(CameraRig rig, PlayerController player) => new(rig.Yaw, rig.Elevation,
         rig.Camera.GlobalPosition.DistanceTo(rig.Target), rig.Target.Y - player.GlobalPosition.Y, rig.Camera.Fov);
 
-    /// <summary>Swings behind the character and hands over to the game camera.</summary>
+    /// <summary>
+    /// Swings behind the character and hands over to the game camera. It keeps moving, slower and slower, while there is
+    /// something to wait for, and the last part always takes its time.
+    /// </summary>
+    /// <param name="seconds">How long it takes when nothing has to be waited for.</param>
+    /// <param name="waiting">True until the camera may arrive.</param>
     /// <param name="progress">Called every frame with 0 to 1.</param>
-    internal Task SwingBehind(float seconds, Action<float>? progress = null)
+    internal Task SwingBehind(float seconds, Func<bool>? waiting = null, Action<float>? progress = null)
     {
         _leaving = true;
+        (_waiting, _pace) = (waiting, 1f);
         return Move(() => OfRig(_world.CameraRig, _player), seconds, progress);
     }
 
@@ -152,7 +162,9 @@ internal sealed partial class CharacterShot : Camera3D
         float dt = (float)Math.Min(delta, 1.0 / 30.0);
         if (_to != null)
         {
-            _time = Math.Min(1f, _time + dt / _seconds);
+            float pace = _waiting?.Invoke() == true ? Mathf.Clamp((Held - _time) / Braking, 0f, 1f) : 1f;
+            _pace = Mathf.MoveToward(_pace, pace, dt * 2.5f);
+            _time = Math.Min(1f, _time + dt * _pace / _seconds);
             float t = _time * _time * _time * (_time * (_time * 6f - 15f) + 10f);
             var to = _to();
             float turn = _turn + Mathf.Wrap(to.Yaw - _from.Yaw - _turn, -MathF.PI, MathF.PI);

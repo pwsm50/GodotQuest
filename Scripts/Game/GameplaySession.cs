@@ -28,6 +28,8 @@ public partial class GameplaySession : Node
     private readonly bool _startFallback;
     private readonly string _zoneNotice;
     private readonly Vector3 _spawnPosition;
+    /// <summary>Where the player stood when this began. The scene cannot be asked from another thread.</summary>
+    private readonly Vector3 _from;
     private readonly Dictionary<string, CombatMob> _combatMobs = new(StringComparer.OrdinalIgnoreCase);
     private readonly Dictionary<int, SpawnedNpc> _candidateToNpc = new();
     private readonly Dictionary<string, int> _npcToCandidateId = new(StringComparer.OrdinalIgnoreCase);
@@ -83,20 +85,23 @@ public partial class GameplaySession : Node
         _startFallback = startFallback;
         _zoneNotice = zoneNotice ?? "";
         _spawnPosition = world.PlayerSpawn;
+        _from = world.Player?.GlobalPosition ?? world.PlayerSpawn;
     }
 
     public void Initialize()
     {
-        foreach (var _ in Start()) { }
+        Prepare();
+        foreach (var _ in Attach()) { }
     }
 
     /// <summary>
-    /// <see cref="Initialize"/> in parts, so that a frame can be drawn between them. No panel or creature is in the scene
-    /// until the last part.
+    /// The first half of <see cref="Initialize"/>: loads and builds everything without touching the scene, so it can run on
+    /// another thread while the world is already on screen. <see cref="Attach"/> does the rest.
     /// </summary>
-    internal IEnumerable<object?> Start()
+    /// <param name="save">Who will be restored afterwards. What they carry is drawn ahead.</param>
+    internal void Prepare(CharacterSave? save = null)
     {
-        if (_initialized) yield break;
+        if (_initialized) return;
         _initialized = true;
 
         // ----- Character, auto-granted level 1 kit, starter gear and combat skills.
@@ -104,8 +109,6 @@ public partial class GameplaySession : Node
         ProgressionHelper.LearnAutoAbilities(Character);
         Character.SetEquipmentSet(GearTier.Starter);
         SkillDatabase.SetAllSkillsToCap(Character);
-
-        yield return null;
 
         // ----- Zone content and combat mobs.
         ZoneContentDef? zoneDef = ClassicZoneContentDatabase.GetZone(_world.ZoneCode);
@@ -145,28 +148,60 @@ public partial class GameplaySession : Node
             regard: def => Factions.Regard(def),
             saved: id => populated && _initialWorld is { } old && old.PopulationRevision >= ZonePopulation.Revision ? old.Actors.GetValueOrDefault(id) : null);
 
-        yield return null;
         Combat = new CombatEngine(Character, 20261221);
-        if (_world.Player != null)
-        {
-            Vector3 p = _world.Player.GlobalPosition;
-            Combat.SetPlayerPosition(p.X, p.Y, p.Z);
-        }
+        Combat.SetPlayerPosition(_from.X, _from.Y, _from.Z);
         _candidateToNpc.Clear();
         _npcToCandidateId.Clear();
         _combatMobs.Clear();
         foreach (var npc in Content.Npcs) RegisterActor(npc);
 
-        yield return null;
         Actors = new ContentWorldRenderer(Content, _world.TakeModels(), _world.AssetsRoot);
-        foreach (var pause in Actors.SpawnAll()) yield return pause;
-        yield return null;
+        // By far the most work, and nothing below needs it.
+        var bodies = Task.Run(Actors.SpawnAll);
         Content.OccupantChanged += RefreshOccupant;
         Content.PlayerName = Character.Name;
         Content.Vanished += OnVanished;
         Content.Followed += OnFollowed;
+
+        // ----- UI overlays (children of this node so a zone change frees them together).
+        Settings = new GameSettings();
+        Escape = new EscapeMenuUI(Character, Settings);
+        Sheet = new CharacterSheetUI(Character, _world.AssetsRoot);
+        ActionBar = new ActionBarUI(Character, Combat);
+        Dialog = new DialogOverlay(Content);
+        Journal = new QuestJournalUI(Content,Character);
+        Vendor = new SpellVendorUI(Character, Combat);
+        SpellBook = new SpellBookUI(Character);
+        UiEdit = new UiEditController();
+        Escape.DiagnosticsReportProvider = BuildDiagnosticsReport;
+        _logs = new ChatLog(ProjectSettings.GlobalizePath("user://logs"));
+        Chat = new ChatUI();
+        MacroEditor = new MacroWindow(Macros, Character);
+        Loot = new LootLedger(Character,Combat,Content.Zone.ZoneCode);
+        LootPanel = new LootWindow(Loot);
+        LoadDoors();
+        LoadQuests();
+        if (save != null)
+        {
+            foreach (string id in save.Gear.Values.Concat(save.Pack?.AllIds() ?? []).Concat(save.Bag).Distinct())
+                if (GameIcons.Item(id) is { } icon) Folio.Picture(icon);
+            foreach (string id in save.Abilities.Keys)
+                if (GameIcons.Spell(id) is { } icon) Folio.Picture(icon);
+            if (save.DebugEnabled) MakeDebugTools();
+        }
+        bodies.GetAwaiter().GetResult();
+    }
+
+    /// <summary>
+    /// The second half of <see cref="Initialize"/>, in parts, so that a frame can be drawn between them. Each part names
+    /// what it added.
+    /// </summary>
+    internal IEnumerable<string> Attach()
+    {
         MobCatalog.Here = _world.ZoneCode;
         _world.WorldRoot.AddChild(Actors);
+        yield return "creatures";
+        foreach (var _ in Actors.AttachAll(_from)) yield return "creatures";
 
         // ----- Player look: weapon mesh and armor tint from the equipped starter set.
         if (_world.Player != null)
@@ -177,30 +212,19 @@ public partial class GameplaySession : Node
             Character.EquipmentChanged += () => { Equipment.Refresh(Character); Actors.InvalidateMarker(); };
         }
 
-        // ----- UI overlays (children of this node so a zone change frees them together).
-        Settings = new GameSettings();
-        Escape = new EscapeMenuUI(Character, Settings);
-        yield return null;
-        Sheet = new CharacterSheetUI(Character, _world.AssetsRoot);
-        yield return null;
-        ActionBar = new ActionBarUI(Character, Combat);
-        yield return null;
-        Dialog = new DialogOverlay(Content);
-        Journal = new QuestJournalUI(Content,Character);
-        Vendor = new SpellVendorUI(Character, Combat);
-        yield return null;
-        SpellBook = new SpellBookUI(Character);
-        UiEdit = new UiEditController();
-        Escape.DiagnosticsReportProvider = BuildDiagnosticsReport;
-        yield return null;
+        yield return "gear";
         AddChild(Escape);
+        yield return "menu";
         AddChild(Sheet);
+        yield return "sheet";
         AddChild(ActionBar);
+        yield return "action bar";
         InitializeChat();
-        Loot=new LootLedger(Character,Combat,Content.Zone.ZoneCode);
+        yield return "chat";
         InitializeParties();
-        LootPanel=new LootWindow(Loot);
+        yield return "groups";
         AddChild(LootPanel);
+        yield return "loot";
         Loot.Created+=Actors.ShowCorpse;
         Loot.Collected+=Actors.RemoveCorpse;
         Loot.Message+=text=>Say(ChatKind.Loot,text);
@@ -247,21 +271,28 @@ public partial class GameplaySession : Node
         Sheet.MelodyChanged += () => WorldChanged?.Invoke();
         Sheet.OpenJournal += () => Journal.Open();
         AddChild(SpellBook);
+        yield return "spell book";
         AddChild(Dialog);
         AddChild(Journal);
+        yield return "journal";
         AddChild(Vendor);
         AddChild(UiEdit);
+        yield return "vendor";
 
         Feedback = new CombatFeedback(_world,this);
         AddChild(Feedback);
         AddChild(Sounds = new CombatSounds(_world, this));
+        yield return "sounds";
         WireEvents();
+        yield return "events";
         RegisterEditablePanels();
         _world.Hud.EnableWindowHandles();
         _world.Hud.ExtendedTargetSelected += id =>
         {
             if (Content.FindNpc(id) is { IsAlive:true } npc) SelectTarget(npc);
         };
+
+        yield return "windows";
 
         // ----- Initial HUD state and graphics settings.
         _world.Hud.SetCharacter(Character, _world.AssetsRoot);
@@ -270,6 +301,7 @@ public partial class GameplaySession : Node
         if (_startFallback)
             notice = $"Start zone {_start.ZoneName} ({_start.ZoneCode}) is not converted; spawned in {_world.Meta.ZoneName}. Bake {_start.ZoneCode} with the converter to start there.";
         _world.Hud.SetZoneNotice(notice);
+        yield return "player frame";
         Escape.RefreshDebugLabels();
         Settings.Changed += ApplySettings;
         Settings.Apply();
@@ -771,31 +803,10 @@ public partial class GameplaySession : Node
         _world.Player?.SetDebugMovement(enabled, enabled);
         _resumeDebug = enabled;
         if (enabled) MobCatalog.Warm();
-        if (enabled && DebugTools == null)
+        if (enabled)
         {
-            var names = Content.PlaceholderLinks(false).Select(link => link.Name)
-                .Distinct(StringComparer.OrdinalIgnoreCase).Order(StringComparer.OrdinalIgnoreCase).ToList();
-            DebugTools = new DebugWindow(_world, _draft, names, DebugPlaceholders);
-            DebugTools.PlayerProtectionChanged += on => Character.DebugUnkillable = on;
-            DebugTools.Spawn += SpawnDebugMob;
-            DebugTools.Summon += (mob, count) => Summon(mob, count);
-            DebugTools.ChangeCharacter += next => DebugCharacterRequested?.Invoke(next);
-            DebugTools.Travel += zone => DebugTravelRequested?.Invoke(zone);
-            DebugTools.AllAbilitiesChanged += SetAllAbilities;
-            DebugTools.Give += GiveItem;
-            DebugTools.PickIcons += () =>
-            {
-                if (IconPicker == null)
-                {
-                    IconPicker = new IconPickerUI();
-                    IconPicker.Changed += RefreshIcons;
-                    AddChild(IconPicker);
-                }
-                DebugTools.Hide();
-                IconPicker.Open();
-            };
-            DebugTools.ShowAllAbilities(Character.AllAbilities);
-            AddChild(DebugTools);
+            if (DebugTools == null) MakeDebugTools();
+            if (DebugTools!.GetParent() == null) AddChild(DebugTools);
         }
         if (!enabled)
         {
@@ -805,6 +816,32 @@ public partial class GameplaySession : Node
             foreach (var mob in _combatMobs.Values) mob.DebugUnkillable = false;
         }
         if (DebugTools != null) DebugTools.Visible = enabled && !Escape.Visible;
+    }
+
+    private void MakeDebugTools()
+    {
+        var names = Content.PlaceholderLinks(false).Select(link => link.Name)
+            .Distinct(StringComparer.OrdinalIgnoreCase).Order(StringComparer.OrdinalIgnoreCase).ToList();
+        DebugTools = new DebugWindow(_world, _draft, names, DebugPlaceholders);
+        DebugTools.PlayerProtectionChanged += on => Character.DebugUnkillable = on;
+        DebugTools.Spawn += SpawnDebugMob;
+        DebugTools.Summon += (mob, count) => Summon(mob, count);
+        DebugTools.ChangeCharacter += next => DebugCharacterRequested?.Invoke(next);
+        DebugTools.Travel += zone => DebugTravelRequested?.Invoke(zone);
+        DebugTools.AllAbilitiesChanged += SetAllAbilities;
+        DebugTools.Give += GiveItem;
+        DebugTools.PickIcons += () =>
+        {
+            if (IconPicker == null)
+            {
+                IconPicker = new IconPickerUI();
+                IconPicker.Changed += RefreshIcons;
+                AddChild(IconPicker);
+            }
+            DebugTools.Hide();
+            IconPicker.Open();
+        };
+        DebugTools.ShowAllAbilities(Character.AllAbilities);
     }
 
     private void OnVanished(SpawnedNpc npc)
@@ -1351,8 +1388,7 @@ public partial class GameplaySession : Node
             }
         }
         sb.AppendLine($"Zone bounds: {zmeta.Bounds.MaxX - zmeta.Bounds.MinX:0} x {zmeta.Bounds.MaxY - zmeta.Bounds.MinY:0} x {zmeta.Bounds.MaxZ - zmeta.Bounds.MinZ:0} m; " +
-            $"cells={zmeta.Cells.Count} lodNodes={_world.Zone.LodNodeCount} oversizedCells={_world.Zone.OversizedCellCount} " +
-            $"tierNodes={_world.Zone.TierNodeCounts[0]}/{_world.Zone.TierNodeCounts[1]}/{_world.Zone.TierNodeCounts[2]}");
+            $"cells={zmeta.Cells.Count} blocks={_world.Zone.BlockCount} pieces={_world.Zone.DrawCount} triangles={_world.Zone.Triangles}");
         sb.AppendLine($"Zone materials: {zmeta.Materials.Count} (opaque {zmOpaque}, cutout {zmCutout}, blend {zmBlend}, no-texture {zmNoTexture}); " +
             $"runtime textures={_world.TextureCount} fallbacks={_world.TextureFallbackCount}");
         if (oddMaterials.Count > 0)
@@ -1367,20 +1403,7 @@ public partial class GameplaySession : Node
         sb.AppendLine($"Camera ({camPos.X:0.0}, {camPos.Y:0.0}, {camPos.Z:0.0}); player cell ({pCellX},{pCellZ}); nearby cells: {nearCells.Count}");
         foreach (CellMeta c in nearCells.Take(9))
         {
-            var tiers = new List<string>();
-            foreach (LodMeta lod in c.Lods)
-            {
-                var node = _world.Zone.GetNodeOrNull<MeshInstance3D>($"Cell_{c.X}_{c.Z}_T{lod.Tier}");
-                if (node?.Mesh == null) { tiers.Add($"T{lod.Tier}=missing-node"); continue; }
-                Aabb box = node.Mesh.GetAabb();
-                Vector3 center = node.GlobalTransform * box.GetCenter();
-                float dist = camPos.DistanceTo(center);
-                bool hidden = (node.VisibilityRangeBegin > 0f && dist < node.VisibilityRangeBegin) ||
-                              (node.VisibilityRangeEnd > 0f && dist > node.VisibilityRangeEnd);
-                tiers.Add($"T{lod.Tier} size=({box.Size.X:0}x{box.Size.Y:0}x{box.Size.Z:0}) cy={center.Y:0} dist={dist:0} " +
-                          $"range={node.VisibilityRangeBegin:0}..{node.VisibilityRangeEnd:0} hidden={hidden}");
-            }
-            sb.AppendLine($"Cell ({c.X},{c.Z}) bounds y={c.Bounds.MinY:0}..{c.Bounds.MaxY:0}: {string.Join(" | ", tiers)}");
+            sb.AppendLine($"Cell ({c.X},{c.Z}) bounds y={c.Bounds.MinY:0}..{c.Bounds.MaxY:0}, {c.Lods.FirstOrDefault(l => l.Tier == 0)?.Triangles} triangles");
         }
         return sb.ToString();
     }

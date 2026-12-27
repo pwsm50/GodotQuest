@@ -314,12 +314,10 @@ public static class SelfTestRunner
             Check(!string.IsNullOrWhiteSpace(meta.ZoneCode) && session.ZoneCode == meta.ZoneCode, $"zone code '{session.ZoneCode}' matches metadata");
             Check(meta.Cells.Count > 0 && meta.CellSize > 0f, $"zone has {meta.Cells.Count} cells at {meta.CellSize:0} m");
 
-            int expectedLodNodes = 0;
             bool tiersValid = meta.Cells.Count > 0;
             int tier0Triangles = 0;
             foreach (CellMeta cell in meta.Cells)
             {
-                expectedLodNodes += cell.Lods.Count;
                 bool hasTier0 = false;
                 var seenTiers = new HashSet<int>();
                 foreach (LodMeta lod in cell.Lods)
@@ -331,20 +329,15 @@ public static class SelfTestRunner
                 if (cell.Lods.Count == 0 || !hasTier0 || seenTiers.Count != cell.Lods.Count) tiersValid = false;
             }
             Check(tiersValid, "every cell has a tier 0 LOD and only known LOD tiers (0/1/2)");
-            Check(session.Zone.CellCount == meta.Cells.Count, $"ZoneRenderer created {session.Zone.CellCount} cell groups");
-            Check(session.Zone.LodNodeCount == expectedLodNodes, $"ZoneRenderer created {session.Zone.LodNodeCount} LOD MeshInstance3D nodes (expected {expectedLodNodes})");
-            Check(session.Zone.TierNodeCounts[0] == meta.Cells.Count,
-                $"near tier nodes: {session.Zone.TierNodeCounts[0]}, mid tier nodes: {session.Zone.TierNodeCounts[1]}, far tier nodes: {session.Zone.TierNodeCounts[2]}");
-            Check(session.Zone.TotalTier0Triangles + session.Fire.CardTriangles == tier0Triangles && tier0Triangles > 0,
-                $"tier0 triangles on GPU: {session.Zone.TotalTier0Triangles:N0}, fire cards replaced: {session.Fire.CardTriangles:N0}");
-            var normalCell = new CellMeta { X = 2, Z = -3, Bounds = new BoundsDto { MinX = 130, MaxX = 190, MinY = 0, MaxY = 40, MinZ = -190, MaxZ = -130 } };
-            var tallCell = new CellMeta { X = 2, Z = -3, Bounds = new BoundsDto { MinX = 130, MaxX = 190, MinY = -50, MaxY = 1400, MinZ = -190, MaxZ = -130 } };
-            var wideCell = new CellMeta { X = 2, Z = -3, Bounds = new BoundsDto { MinX = 0, MaxX = 900, MinY = 0, MaxY = 40, MinZ = -190, MaxZ = -130 } };
-            bool oversizedRules = !ZoneRenderer.IsOversizedCell(normalCell, 64f, 300f)
-                && ZoneRenderer.IsOversizedCell(tallCell, 64f, 300f)
-                && ZoneRenderer.IsOversizedCell(wideCell, 64f, 300f)
-                && session.Zone.OversizedCellCount == 0;
-            Check(oversizedRules, $"oversized cells draw as one always-visible tier 0 (fixture oversized cells: {session.Zone.OversizedCellCount})");
+            var drawn = session.Zone.GetChildren().OfType<MeshInstance3D>().ToList();
+            Check(session.Zone.BlockCount > 0 && drawn.Count == session.Zone.BlockCount && session.Zone.DrawCount < meta.Cells.Sum(c => c.Lods.Sum(l => l.Surfaces)) / 3,
+                $"the zone is drawn in {session.Zone.DrawCount} pieces instead of {meta.Cells.Sum(c => c.Lods.Sum(l => l.Surfaces))}");
+            Check(drawn.All(d => d.VisibilityRangeEnd == 0f), "every block of the zone shows at any distance");
+            var unseen = meta.Materials.Where(m => m.AlphaMode == MaterialAlphaModes.Blend && m.BaseColorFactor is [_, _, _, 0f]).Select(m => m.Id).ToHashSet();
+            byte[][] baked = ZoneCacheReader.ReadCellFiles(ZoneCacheReader.ZoneDir(session.CacheRoot, session.ZoneCode), meta);
+            int left = baked.Sum(b => ZoneBinary.ReadCell(b).Lods.First(l => l.Tier == 0).Surfaces.Where(s => unseen.Contains(s.MaterialId)).Sum(s => s.TriangleCount));
+            Check(session.Zone.Triangles + session.Fire.CardTriangles + left == tier0Triangles && tier0Triangles > 0,
+                $"triangles on the graphics card: {session.Zone.Triangles:N0}, fire cards replaced: {session.Fire.CardTriangles:N0}, invisible ones left out: {left:N0}");
             Check(meta.Stats.Tier2Triangles < meta.Stats.Tier0Triangles, $"LOD reduces triangles: tier0={meta.Stats.Tier0Triangles:N0} → tier2={meta.Stats.Tier2Triangles:N0}");
             bool stitched = CellBordersStitched(session, meta, out int stitchedEdges, out int seamMismatches);
             Check(stitched, $"shared cell borders stitch across LOD tiers ({stitchedEdges} edges, {seamMismatches} mismatches)");
@@ -778,7 +771,7 @@ public static class SelfTestRunner
             }
 
             double nearTriangles = meta.Mob.FarSourceTriangles * session.Mobs.NearCount;
-            GD.Print($"SELF_TEST summary: zone={session.ZoneCode} cells={session.Zone.CellCount} lodNodes={session.Zone.LodNodeCount} " +
+            GD.Print($"SELF_TEST summary: zone={session.ZoneCode} cells={meta.Cells.Count} pieces={session.Zone.DrawCount} " +
                      $"mobs={count} near={session.Mobs.NearCount} far={session.Mobs.FarCount} animations={session.Mobs.NearAnimationCount} " +
                      $"nearMobTris~{nearTriangles:N0} farMobTris={meta.Mob.FarTriangles * session.Mobs.FarCount:N0} " +
                      $"loadWork={session.LoadWorkSeconds:0.00}s textures={session.TextureCount} collisionFaces={session.CollisionFaceCount}");
