@@ -108,6 +108,7 @@ internal sealed partial class GameServer : Node
         {
             _nextSweep = now + 1;
             SweepOffers();
+            SweepTrades();
             Sweep(now);
         }
         if (_stopAt is not { } end || now < end && _guests.Count > 0) return;
@@ -220,6 +221,7 @@ internal sealed partial class GameServer : Node
                 if (guest.Look != null && _zones.TryGetValue(guest.Zone, out var zone)) zone.Handle(guest.Id, kind, r);
                 break;
             case >= Msg.Party and <= Msg.Aid: HandleParty(guest, kind, r); break;
+            case >= Msg.TradeAsk and <= Msg.TradeEnd: HandleTrade(guest, kind, r); break;
             default: throw new InvalidDataException($"Its kind {(byte)kind} is unknown.");
         }
     }
@@ -344,6 +346,7 @@ internal sealed partial class GameServer : Node
         foreach (var other in Near(guest)) Send(other, Msg.Gone, w => w.Write(guest.Id));
         if (_zones.TryGetValue(guest.Zone, out var left)) left.Part(guest.Id);
         string name = guest.Look.Name;
+        LeaveTrade(guest);
         (guest.Look, guest.Move) = (null, null);
         if (quiet) return;
         LeaveParties(guest.Id);

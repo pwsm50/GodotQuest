@@ -24,20 +24,22 @@ internal static class PopulationChecks
 
     internal static int Run(GameplaySession game, WorldSession world)
     {
-        var errors = new List<string>();
+        List<string> errors = new(), notes = new();
         var content = game.Content;
         if (content.Population is not { } data) { GD.Print($"POP {world.ZoneCode} has no population"); return 1; }
         var all = content.Populated;
         var alive = all.Where(n => n.IsAlive).ToList();
 
         // ----- Places.
+        // Floors leave out steep ground, but a mob on a hillside is still on the ground.
+        bool OnHill(SpawnedNpc n) => world.Map.Contains(n.WorldX, n.WorldZ) && MathF.Abs(world.Map.SampleHeight(n.WorldX, n.WorldZ, float.NaN) - n.WorldY) < 1f;
         int adrift = 0, still = 0;
         var floating = new List<string>();
         foreach (var npc in alive)
         {
             if (npc.Def.Creature is { Swims: true } or { Flies: true } || npc.Def.Point!.InWater) continue;
             still++;
-            if (!float.IsFinite(world.ClosestFloor(npc.WorldX, npc.WorldZ, npc.WorldY, .3f, float.NaN)))
+            if (!float.IsFinite(world.ClosestFloor(npc.WorldX, npc.WorldZ, npc.WorldY, .3f, float.NaN)) && !OnHill(npc))
             {
                 adrift++;
                 floating.Add($"{npc.Name}@{npc.Def.EqX:0},{npc.Def.EqY:0},{npc.Def.EqZ:0} floor {world.ClosestFloor(npc.WorldX, npc.WorldZ, npc.WorldY, 60f, float.NaN) - npc.WorldY:0.0}");
@@ -47,6 +49,17 @@ internal static class PopulationChecks
         var wrongModel = alive.Where(n => !Path.GetFileNameWithoutExtension(game.Actors.PortraitModel(n.Id)?.SourcePath ?? "").StartsWith(n.Def.ModelCode.Split('.')[0], StringComparison.OrdinalIgnoreCase))
             .Select(n => n.Name + " " + n.Def.ModelCode).Distinct().ToList();
         if (wrongModel.Count > 0) errors.Add("Models: " + string.Join(", ", wrongModel.Take(10)));
+
+        // ----- Nobody stands inside a wall: something solid close by on nearly every side.
+        var boxed = alive.Where(n => n.Def.Creature is { Swims: false } && Enumerable.Range(0, 8).Count(i =>
+        {
+            var way = new System.Numerics.Vector3(MathF.Sin(i * MathF.PI / 4), 0, MathF.Cos(i * MathF.PI / 4));
+            return content.IsWalled(n.WorldPosition, way);
+        }) >= 6).ToList();
+        if (boxed.Count > 0) notes.Add($"{boxed.Count} in walls: {string.Join(" ", boxed.Take(12).Select(n => $"{n.Name}@{n.Def.EqX:0},{n.Def.EqY:0},{n.Def.EqZ:0}"))}");
+        // Creatures that stand on one spot as a pair are a sign of data for two eras.
+        var twins = alive.GroupBy(n => (n.Name, MathF.Round(n.WorldX), MathF.Round(n.WorldY), MathF.Round(n.WorldZ))).Where(g => g.Count() > 1).Select(g => $"{g.Key.Name} x{g.Count()}").ToList();
+        if (twins.Count > 0) notes.Add("On one spot: " + string.Join(", ", twins.Take(12)));
 
         // ----- Groups never exceed their limit, whatever dies. Kills go through combat, as in play.
         content.Viewer = new(0, -9999, 1e6f);
@@ -72,8 +85,6 @@ internal static class PopulationChecks
             float bed = world.ClosestFloor(n.WorldX, n.WorldZ, n.WorldY, 400f, float.NaN);
             return float.IsFinite(bed) && game.IsWet(new(n.WorldX, bed + 2f, n.WorldZ));
         }
-        // Floors leave out steep ground, but a mob climbing a hillside is still on the ground.
-        bool OnHill(SpawnedNpc n) => world.Map.Contains(n.WorldX, n.WorldZ) && MathF.Abs(world.Map.SampleHeight(n.WorldX, n.WorldZ, float.NaN) - n.WorldY) < 1f;
         const int Steps = 2400;
         for (int i = 0; i < Steps; i++)
         {
@@ -178,6 +189,7 @@ internal static class PopulationChecks
         int hostile = all.Count(n => n.IsAlive && n.Def.AttacksOnSight);
         GD.Print($"POP {world.ZoneCode} points {all.Count}, up {alive.Count}, creatures {data.Types.Count}, routes {walkers.Count}, still {stuck}, adrift {adrift}, off floor {lost.Count}, hostile {hostile}, " +
                  $"tick {tick:0.00} ms, credits {data.Credits.Count}, kept [{string.Join(", ", data.Unmatched)}], {errors.Count} issues");
+        foreach (string n in notes) GD.Print($"POP {world.ZoneCode} NOTE {n}");
         foreach (string e in errors) GD.Print($"POP {world.ZoneCode} ISSUE {e}");
         return errors.Count;
     }

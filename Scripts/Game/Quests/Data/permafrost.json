@@ -1,8 +1,8 @@
 {"zone":"permafrost","source":"TAKP alkabor_2026-11-18","id":73,"name":"Permafrost Caverns",
 "types":{
-"73005":{"n":"Scout Janomin","m":"hum","k":"Mob","lv":15,"sz":7,"hp":370,"d":[2,32,30],"w":0.5,"r":70,"t":2},
+"73005":{"n":"Scout Janomin","m":"kem","k":"Mob","lv":15,"sz":7,"hp":370,"d":[2,32,30],"w":0.5,"r":70,"t":2},
 "73007":{"n":"Zehkes the Great Storm","m":"bea","k":"Npc","lv":43,"sz":6,"hp":8009,"d":[34,128,30],"w":0.5,"r":75,"lx":47,"t":2,"h":2},
-"73083":{"n":"Scout Janomin","m":"hum","k":"Mob","lv":15,"sz":7,"hp":370,"d":[2,32,30],"w":0.5,"r":70,"t":2},
+"73083":{"n":"Scout Janomin","m":"kem","k":"Mob","lv":15,"sz":7,"hp":370,"d":[2,32,30],"w":0.5,"r":70,"t":2},
 "73107":{"n":"The Icebound Spirit","m":"bea","k":"Mob","lv":55,"sz":10,"hp":60000,"d":[83,225,30],"w":0.5,"r":200,"t":2,"h":2,"f":79}
 },
 "groups":{

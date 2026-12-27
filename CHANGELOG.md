@@ -7,6 +7,18 @@
 - It sticks to whoever was in it, drips off, dries, and takes about a minute and a half to come off on land. Clean water washes it off in seconds.
 - The same sludge in the Crypt of Decay, the Planes of Innovation, Torment, Tranquility and Time looks like it too, in brown. Nothing about swimming or damage has changed.
 
+## Unreleased — Kunark, Velious, Luclin and the Planes of Power are inhabited
+
+- 97 zones of the four later expansions have their creatures, townspeople, guards, merchants and raid bosses, with their timers, routes, levels, spells, loot and factions: about 25,500 places to spawn. Each zone is as it was when its own expansion was the newest.
+- Merchants there sell their goods, and quest characters answer.
+- Models that could only stand still now move and fight, among them the Coldain, the sirens and the Iksar skeletons.
+- The old zones keep the creatures of March 2000. Which zones can be reached has not changed.
+## Unreleased — The Temple of Solusek Ro opens
+
+- Walking into the entrance in Lavastorm leads to the Temple of Solusek Ro. An unseen object across the tunnel stopped you instead of taking you in.
+- Coming from North Kaladima no longer puts you on top of the tunnel.
+- A new check walks a character into every zone line of a zone, with real movement and collision. See [zone lines](docs/reference/zone-lines.md#code-and-checks).
+
 ## Unreleased — Rainbows of light
 
 - The painted rainbows in the Plane of Air are now soft bands of light with depth. They follow the arc and colours of the original picture, can be seen from every side and from inside, and shimmer and sparkle a little.
@@ -49,6 +61,7 @@
 
 - On a server, all players in a zone see and fight the same creatures. Damage, spells on them and whom they attack are shared.
 - Doors, levers and lifts move for everyone.
+- Players can trade items and money with each other.
 - Real players can form groups and raids, talk in them, share experience, and heal and strengthen each other.
 - Quests run on the server: talk is heard by those nearby, rewards go to whoever earned them, and called creatures are there for everyone.
 - Things lying on the ground are there once, and the first to pick one up gets it.

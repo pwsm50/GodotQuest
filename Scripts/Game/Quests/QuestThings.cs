@@ -60,7 +60,7 @@ internal sealed class NpcThing(QuestEngine engine, Life life) : BodyThing(engine
         bool acts = !Engine.Rehearses && !life.Gone;
         switch (command)
         {
-            case "Say": World.Speak(Npc, a.Text(0), Speech.Say); return Done;
+            case "Say" or "Sayy": World.Speak(Npc, a.Text(0), Speech.Say); return Done;
             case "Shout": World.Speak(Npc, a.Text(0), Speech.Shout); return Done;
             case "Emote": World.Speak(Npc, a.Text(0), Speech.Emote); return Done;
             case "Message": return Done;
