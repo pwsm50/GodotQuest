@@ -23,10 +23,10 @@ public partial class ContentWorldRenderer
             WearRobe(actor);
             var visual = new WeaponVisualDef { ModelKey="staff_of_discord", EqModelCode=DiscordStaff, Style="staff", LengthMeters=1.8f, IsTwoHanded=true };
             var staff = EqWeaponModels.TryLoad(_assetsRoot, visual, null, out _, out _, out string error);
-            if (staff == null) GD.PushWarning("Camp Check: Staff of Discord unavailable: "+error);
+            if (staff == null) GD.PushWarning("EverQuest: Staff of Discord unavailable: "+error);
             else if (EqWeaponModels.AttachToBone(actor.Model, staff, EqWeaponModels.MainHandBone) == null) staff.Free();
         }
-        catch (Exception ex) { GD.PushWarning("Camp Check: could not dress the Priest of Discord: "+ex.Message); }
+        catch (Exception ex) { GD.PushWarning("EverQuest: could not dress the Priest of Discord: "+ex.Message); }
     }
 
     private static void WearRobe(Actor actor)
@@ -37,7 +37,7 @@ public partial class ContentWorldRenderer
         var body = NearMobTemplate.FindAll<MeshInstance3D>(actor.Model).FirstOrDefault(m=>m.Mesh!=null && m.Skin!=null);
         if (body == null) return;
         var scene = EqGltfLoader.LoadScene(source,0,null,null,out string error);
-        if (scene == null) { GD.PushWarning("Camp Check: robe model unavailable: "+error); return; }
+        if (scene == null) { GD.PushWarning("EverQuest: robe model unavailable: "+error); return; }
         try
         {
             var cut = NearMobTemplate.FindAll<MeshInstance3D>(scene).FirstOrDefault(m=>m.Mesh!=null && m.Skin!=null);

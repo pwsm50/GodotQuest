@@ -1,4 +1,8 @@
-# Camp Check changelog
+# EverQuest changelog
+
+## Unreleased — The game is called EverQuest
+
+Camp Check is now EverQuest on every screen, in the window title, in reports and in log messages. Characters, settings and window positions stay in the folder they were in, `%APPDATA%\\Godot\\app_userdata\\Camp Check`.
 
 ## Unreleased — Factions
 

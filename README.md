@@ -1,4 +1,4 @@
-# Camp Check — Godot Port (Classic Gameplay Slice)
+# EverQuest — Godot Port (Classic Gameplay Slice)
 
 **Looking for work to pick up?** See the [to-do list](TODO.md) for known gaps and the working rules for AI assistants.
 
@@ -18,7 +18,7 @@ See the [Greater Faydark population handoff](docs/reference/gfaydark-population.
 
 See the [changelog and developer handoff](CHANGELOG.md) for recent changes, code locations, save compatibility and outstanding checks.
 
-Godot **4.8 .NET (C#)** port of Camp Check. The Phase 0 performance gate passed on the real PC (`avgFps 311.58`, `low1Fps 90.03`, `loadSeconds 1.963` at 3440×1440 on an RTX 3070 Laptop with 500 mobs).
+Godot **4.8 .NET (C#)** port of EverQuest. The Phase 0 performance gate passed on the real PC (`avgFps 311.58`, `low1Fps 90.03`, `loadSeconds 1.963` at 3440×1440 on an RTX 3070 Laptop with 500 mobs).
 
 Run `.\run.cmd game` to build and play. Create a character or choose a saved character and press **Enter World**. New characters start at their guild hall. **Escape → Exit to Character Select** saves and returns to the roster.
 

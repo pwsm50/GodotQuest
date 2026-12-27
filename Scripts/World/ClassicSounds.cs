@@ -30,7 +30,7 @@ internal sealed class ClassicSounds
         }
         catch (Exception ex) when (ex is IOException or JsonException or KeyNotFoundException or InvalidDataException or UnauthorizedAccessException or InvalidOperationException)
         {
-            GD.PushWarning("Camp Check: no classic sounds: " + ex.Message);
+            GD.PushWarning("EverQuest: no classic sounds: " + ex.Message);
         }
     }
 
@@ -81,7 +81,7 @@ internal sealed class ClassicSounds
                 sound = AudioStreamWav.LoadFromBuffer(Read(reader, entry.Offset, entry.Size));
             }
         }
-        catch (Exception ex) when (ex is IOException or InvalidDataException) { GD.PushWarning($"Camp Check: sound {name}: {ex.Message}"); }
+        catch (Exception ex) when (ex is IOException or InvalidDataException) { GD.PushWarning($"EverQuest: sound {name}: {ex.Message}"); }
         return _loaded[name] = sound;
     }
 }

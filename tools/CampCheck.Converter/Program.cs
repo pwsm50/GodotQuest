@@ -44,7 +44,7 @@ internal static class Program
     {
         string assetsRoot = EqAssetsIndex.ResolveAssetsRoot(opts.Assets);
         string cacheRoot = EqAssetsIndex.ResolveCacheRoot(opts.Cache);
-        Console.WriteLine("Camp Check Godot cache converter (Phase 0)");
+        Console.WriteLine("EverQuest Godot cache converter (Phase 0)");
         Console.WriteLine($"  assets: {assetsRoot}");
         Console.WriteLine($"  cache:  {cacheRoot}");
 
@@ -282,7 +282,7 @@ internal static class Program
     private static void PrintHelp()
     {
         Console.WriteLine("""
-Camp Check Godot cache converter (Phase 0)
+EverQuest Godot cache converter (Phase 0)
 
 Usage:
   dotnet run --project tools/CampCheck.Converter -c Release -- [options]

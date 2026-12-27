@@ -217,7 +217,7 @@ public partial class MenuCharacterDollView : SubViewportContainer
                 if (LastError.Length == 0) LastError = $"No local race model '{code}' found; using mannequin.";
                 return false;
             }
-            Node3D? sceneRoot = EqGltfLoader.LoadScene(info.ModelPath, faceIndex, code, message => GD.Print("Camp Check character preview: " + message), out string error);
+            Node3D? sceneRoot = EqGltfLoader.LoadScene(info.ModelPath, faceIndex, code, message => GD.Print("EverQuest character preview: " + message), out string error);
             if (sceneRoot == null)
             {
                 LastError = "glTF import failed: " + error;

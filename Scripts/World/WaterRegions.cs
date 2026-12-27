@@ -45,7 +45,7 @@ internal sealed class WaterRegions
         }
         catch (Exception ex) when (ex is JsonException or KeyNotFoundException or InvalidOperationException or IOException or FormatException)
         {
-            GD.PushWarning($"Camp Check: no water volumes for {code}: {ex.Message}");
+            GD.PushWarning($"EverQuest: no water volumes for {code}: {ex.Message}");
             return null;
         }
     }

@@ -16,7 +16,7 @@ internal sealed record EqBodyVariant(string Name, IReadOnlyList<EqBodyVariant.Su
     {
         if (!File.Exists(file)) return null;
         Node3D? scene = EqGltfLoader.LoadScene(file, face, code, null, out string error, animations: []);
-        if (scene == null) { GD.PushWarning("Camp Check armor: " + error); return null; }
+        if (scene == null) { GD.PushWarning("EverQuest armor: " + error); return null; }
         try
         {
             var body = NearMobTemplate.FindAll<MeshInstance3D>(scene).FirstOrDefault(m => m.Mesh != null && m.Skin != null);

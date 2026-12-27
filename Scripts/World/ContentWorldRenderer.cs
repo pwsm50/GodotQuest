@@ -229,16 +229,16 @@ public partial class ContentWorldRenderer : Node3D
                     HeightMeters = EqRaceHeights.HeightMetersForRace(mob.Code, mob.Name),
                 };
                 result = NearMobTemplate.Load(meta, _assetsRoot!, _ => { },skin,face);
-                GD.Print($"Camp Check: actor model '{key}' -> '{mob.Code}' ({fi.Name})");
+                GD.Print($"EverQuest: actor model '{key}' -> '{mob.Code}' ({fi.Name})");
             }
             else
             {
-                GD.PushWarning($"Camp Check: no EQ mob or race model matches '{code}'; using fallback {_fallbackTemplate.SourcePath}.");
+                GD.PushWarning($"EverQuest: no EQ mob or race model matches '{code}'; using fallback {_fallbackTemplate.SourcePath}.");
             }
         }
         catch (Exception ex)
         {
-            GD.PushWarning($"Camp Check: could not load model '{code}' for zone actors ({ex.Message}); using {_fallbackTemplate.SourcePath}.");
+            GD.PushWarning($"EverQuest: could not load model '{code}' for zone actors ({ex.Message}); using {_fallbackTemplate.SourcePath}.");
             result = _fallbackTemplate;
         }
         _templates[key] = result;
