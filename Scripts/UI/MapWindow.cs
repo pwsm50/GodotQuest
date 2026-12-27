@@ -13,7 +13,8 @@ internal sealed partial class MapWindow : Control
     private readonly Label _badge, _detail, _zoom, _foot, _place, _count, _smallWho, _offNote, _kindNote;
     private readonly Panel _frame, _side;
     private readonly Control _chrome;
-    private readonly Button _in, _out, _fold, _track;
+    private readonly Button _in, _out, _fold, _track, _center;
+    private readonly MapPad _pad;
     private readonly LineEdit _search;
     private readonly Control _listArea;
     private readonly (ContactKind Kind, Button Button)[] _kinds;
@@ -29,6 +30,7 @@ internal sealed partial class MapWindow : Control
 
     internal ZoneMapView View { get; }
     internal LineEdit Search => _search;
+    internal Button CenterButton => _center;
     internal Button FoldButton => _fold;
     internal Button KindButton(ContactKind kind) => _kinds.First(k => k.Kind == kind).Button;
     internal Button OrderButton(ContactOrder order) => _orders.First(o => o.Order == order).Button;
@@ -56,11 +58,18 @@ internal sealed partial class MapWindow : Control
         _fold = Btn(_win, "Hide map", Wide - 836, 54, 192, 60, () => Fold(true), size: 22);
         _frame = Box(_win, 48, Top, Wide - 96, Deep, "0a0c12", "241f19", 22);
         View = At(_frame, new ZoneMapView(whole: true, 1.12f), 22, 22, 100, 100);
+        _pad = At(_frame, new MapPad(View), 22, 22, 100, 100);
+        _pad.Picked += id => Picked?.Invoke(id == _tracker?.FollowedId ? null : id);
         _chrome = At(_frame, new Control { MouseFilter = MouseFilterEnum.Ignore }, 0, 0, 100, 100);
         var north = At(_chrome, new Panel { MouseFilter = MouseFilterEnum.Ignore }, 44, 44, 52, 68);
         north.AddThemeStyleboxOverride("panel", MapChrome.Pill("6d5a38", 14));
         Txt(north, "▲", 0, 6, 52, 22, 15, Gold, align: Center);
         Txt(north, "N", 0, 24, 52, 40, 27, Gold, true, Center);
+        _center = Btn(_chrome, "Center on me", 44, 124, 178, 54, () => View.Recenter(), size: 21);
+        _center.AddThemeStyleboxOverride("normal", MapChrome.Pill("6d5a38", 14));
+        _center.AddThemeColorOverride("font_color", new Color(Gold));
+        _center.Visible = false;
+        VisibilityChanged += () => { if (!Visible) View.Recenter(); };
         _zoom = MapChrome.ZoomBadge(_chrome, 0, 0, 168, 52, 1);
         _in = MapChrome.Button(_chrome, "+", 0, 0, 60, () => ZoomBy(1));
         _out = MapChrome.Button(_chrome, "−", 0, 0, 60, () => ZoomBy(-1));
@@ -203,14 +212,14 @@ internal sealed partial class MapWindow : Control
         _small.Visible = small;
         int wide = _able ? 1710 : Wide - 96;
         _frame.Size = new Vector2(wide, Deep);
-        View.Size = new Vector2(wide - 44, Deep - 44);
+        _pad.Size = View.Size = new Vector2(wide - 44, Deep - 44);
         _zoom.GetParent<Control>().Position = new Vector2(wide - 212, 44);
         _in.Position = new Vector2(wide - 104, Deep - 174);
         _out.Position = new Vector2(wide - 104, Deep - 104);
         string reach = $"{range:0} m";
         string city = _city.Length > 0 ? $"  ·  {_city}" : "";
         _detail.Text = tracks ? $"{city}  ·  creatures within {reach} of you are shown" : city;
-        _foot.Text = "Scroll or press + / − to zoom" + (tracks ? $"    ·    Click a creature to follow its trail    ·    Your tracking reaches {reach}" : _able ? "    ·    Tracking is off" : "");
+        _foot.Text = "Drag to move the map    ·    Scroll or press + / − to zoom" + (tracks ? $"    ·    Click a creature to follow its trail    ·    Your tracking reaches {reach}" : _able ? "    ·    Tracking is off" : "");
         _counted = -1;
     }
 
@@ -225,7 +234,11 @@ internal sealed partial class MapWindow : Control
             Fit(range);
         }
         if (_tracker != null && _tracker.Skill != _skill) Unlock(_tracker.Skill);
-        if (_win.Visible) View.Follow(feet, yaw);
+        if (_win.Visible)
+        {
+            View.Follow(feet, yaw);
+            if (_center.Visible != View.Panned) _center.Visible = View.Panned;
+        }
         ulong now = Time.GetTicksMsec();
         if (now - _told < 200) return;
         _told = now;
@@ -261,6 +274,59 @@ internal sealed partial class MapWindow : Control
         if (input is InputEventMouse && _side.Visible && _side.GetGlobalRect().HasPoint(GetViewport().GetMousePosition())) return;
         ZoomBy(way);
         GetViewport().SetInputAsHandled();
+    }
+}
+
+/// <summary>Takes the pointer on the full map: a drag moves the map, a click takes the creature under it.</summary>
+internal sealed partial class MapPad : Control
+{
+    private const float DragFrom = 5;
+    private readonly ZoneMapView _view;
+    private Vector2 _pressed, _last;
+    private bool _down, _dragging;
+    internal event Action<string>? Picked;
+
+    internal MapPad(ZoneMapView view)
+    {
+        _view = view;
+        MouseFilter = MouseFilterEnum.Stop;
+        MouseExited += () => { if (!_dragging) _view.PointAt(null); };
+        VisibilityChanged += () => { (_down, _dragging) = (false, false); _view.PointAt(null); };
+    }
+
+    public override void _GuiInput(InputEvent input)
+    {
+        if (input is InputEventMouseButton { ButtonIndex: MouseButton.Left } button)
+        {
+            if (button.Pressed) (_down, _dragging, _pressed, _last) = (true, false, button.Position, button.Position);
+            else
+            {
+                if (_down && !_dragging && _view.Pointed is { } c) Picked?.Invoke(c.Id);
+                (_down, _dragging) = (false, false);
+                _view.PointAt(button.Position);
+            }
+            Shape();
+            AcceptEvent();
+        }
+        if (input is not InputEventMouseMotion motion) return;
+        // The button can be let go outside of the game.
+        if ((motion.ButtonMask & MouseButtonMask.Left) == 0) (_down, _dragging) = (false, false);
+        if (_down && !_dragging && motion.Position.DistanceTo(_pressed) >= DragFrom / GetGlobalTransform().Scale.X) _dragging = true;
+        if (_dragging)
+        {
+            _view.PointAt(null);
+            _view.Pan(motion.Position - _last);
+            _last = motion.Position;
+        }
+        else if (!_down) _view.PointAt(motion.Position);
+        Shape();
+        AcceptEvent();
+    }
+
+    private void Shape()
+    {
+        var shape = _dragging ? CursorShape.Drag : _view.Pointed != null ? CursorShape.PointingHand : CursorShape.Arrow;
+        if (MouseDefaultCursorShape is CursorShape.Drag or CursorShape.PointingHand or CursorShape.Arrow && MouseDefaultCursorShape != shape) MouseDefaultCursorShape = shape;
     }
 }
 

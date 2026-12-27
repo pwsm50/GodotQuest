@@ -256,9 +256,10 @@ public partial class Hud : CanvasLayer
         string city = _places.Count == 1 ? _places[0].Name : "";
         _worldMap = new MapWindow(mapLayer, _meta.ZoneName, city, ToggleWorldMap);
         _worldMap.Picked += id => TrailPicked?.Invoke(id);
+        _minimap.Picked += id => TrailPicked?.Invoke(id);
     }
 
-    /// <summary>A creature picked in the list of the full map, or null to let go of it.</summary>
+    /// <summary>A creature picked on a map or in the list, or null to let go of it.</summary>
     internal event Action<string?>? TrailPicked;
 
     /// <summary>Both maps show what this tracker finds.</summary>
@@ -305,7 +306,7 @@ public partial class Hud : CanvasLayer
         FloatingPanel.AttachHud(_buffs,"buffs",.88f);
         FloatingPanel.AttachHud(_debuffs,"debuffs",.88f);
         FloatingPanel.AttachHud(_songs,"songs",1f);
-        FloatingPanel.AttachHud(_minimap,"minimap",.8f,_minimap.Grip);
+        FloatingPanel.AttachHud(_minimap,"minimap",.8f,_minimap.Grip,_=>_minimap.PickPointed());
         if (_compass != null) FloatingPanel.AttachHud(_compass,"compass",.8f);
         FloatingPanel.AttachHud(_perfPanel,"fps",.87f);
     }

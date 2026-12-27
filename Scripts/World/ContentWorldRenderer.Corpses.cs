@@ -36,7 +36,7 @@ public partial class ContentWorldRenderer
         if(_corpses.ContainsKey(record.Id)) return;
         var actor=BuildActor(new SpawnedNpc {
             Def=new NpcDef { Id=record.Id,Name=record.Name,ModelCode=record.Model,HeightFeet=record.Height },
-            WorldX=record.X,WorldY=record.Y,WorldZ=record.Z,Yaw=record.Yaw,IsAlive=false });
+            WorldX=record.X,WorldY=record.Y,WorldZ=record.Z,Yaw=record.Yaw,IsAlive=false },record.Held ?? []);
         actor.Label.Visible=named;
         if(named) { actor.Label.Text=record.Name; actor.Label.Position=Vector3.Up*1.2f; }
         var holder=actor.Holder;
@@ -92,7 +92,7 @@ public partial class ContentWorldRenderer
     internal void ShowUnclaimedCorpse(SpawnedNpc npc)
     {
         var record=new Remains {Name=npc.Name,Model=npc.Def.ModelCode,Height=npc.Def.HeightFeet,
-            X=npc.WorldX,Y=npc.WorldY,Z=npc.WorldZ,Yaw=npc.Yaw};
+            X=npc.WorldX,Y=npc.WorldY,Z=npc.WorldZ,Yaw=npc.Yaw,Held=LootTables.InHands(_models.Zone,npc)};
         ShowCorpse(record,false);
         var tween=_corpses[record.Id].CreateTween();
         tween.TweenInterval(GameplaySession.GuardCorpseSeconds);

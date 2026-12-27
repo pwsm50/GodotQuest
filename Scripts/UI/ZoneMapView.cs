@@ -20,7 +20,7 @@ internal sealed partial class ZoneMapView : Control
     private readonly ShaderMaterial _paint = new() { Shader = GD.Load<Shader>("res://Shaders/zone_map.gdshader") };
     private readonly ColorRect _ground;
     private readonly Sheet _marks;
-    private readonly Sheet _you;
+    private readonly Sheet _you, _tip;
     private readonly bool _whole;
     private readonly float _bold;
     private ZoneMap? _map;
@@ -53,6 +53,7 @@ internal sealed partial class ZoneMapView : Control
         AddChild(_ground);
         AddChild(_marks);
         AddChild(_you);
+        AddChild(_tip = new Sheet(DrawTip) { MouseFilter = MouseFilterEnum.Ignore });
         Resized += Arrange;
     }
 
@@ -82,6 +83,13 @@ internal sealed partial class ZoneMapView : Control
         _paint.SetShaderParameter("per_pixel", map.PerPixel);
         _paint.SetShaderParameter("base_height", map.Base);
         _paint.SetShaderParameter("indoors", map.Indoors);
+        _paint.SetShaderParameter("smooth_land", map.SoftTexture != null);
+        if (map.SoftTexture != null)
+        {
+            _paint.SetShaderParameter("soft", map.SoftTexture);
+            _paint.SetShaderParameter("shape", map.ShapeTexture!);
+            _paint.SetShaderParameter("liquid", (int)map.Liquid);
+        }
         _paint.SetShaderParameter("ready", true);
         _stale = true;
     }
@@ -110,7 +118,14 @@ internal sealed partial class ZoneMapView : Control
         _yaw = yaw;
         if (Size.X < 1 || Size.Y < 1) return;
         float before = _across;
-        if (_whole && _map is { } map)
+        // The player has dragged the map. It stays where they left it.
+        if (_whole && _map is { } dragged && _look is { } look)
+        {
+            float full = MathF.Max(dragged.Land.Size.X, dragged.Land.Size.Y * Size.X / Size.Y) * 1.05f;
+            _across = full / _zoom;
+            _center = look;
+        }
+        else if (_whole && _map is { } map)
         {
             var land = map.Land;
             float aspect = Size.X / Size.Y;
@@ -147,6 +162,77 @@ internal sealed partial class ZoneMapView : Control
             _marks.QueueRedraw();
         }
         _marks.Position = (_drawnCenter - _center) * (Size.X / _across);
+        PointAgain();
+    }
+
+    private Vector2? _look, _pointer;
+    private readonly List<(float Away, Contact Contact)> _under = new();
+    private string _told = "";
+
+    /// <summary>The map was dragged away from the player.</summary>
+    internal bool Panned => _look != null;
+    internal Vector2 Center => _center;
+    internal void Recenter() => _look = null;
+    internal void Pan(Vector2 by)
+    {
+        if (_map is not { } map || Size.X < 1) return;
+        var land = map.Land;
+        _look = (_center - by * (_across / Size.X)).Clamp(land.Position, land.End);
+        _center = _look.Value;
+    }
+
+    /// <summary>The creatures under the pointer, nearest to it first.</summary>
+    internal IReadOnlyList<(float Away, Contact Contact)> Under => _under;
+    internal Contact? Pointed => _under.Count > 0 ? _under[0].Contact : null;
+    /// <summary>Where a creature is on this control, for the checks.</summary>
+    internal Vector2 SpotOf(Contact c) => OnMap(ZoneMap.Flat(c.X, c.Z));
+
+    /// <summary>Where the pointer is on this control, or null when it is elsewhere.</summary>
+    internal void PointAt(Vector2? at)
+    {
+        _pointer = at;
+        PointAgain();
+    }
+
+    // Creatures move under a pointer that rests, so this is done on every frame while one is there.
+    private void PointAgain()
+    {
+        if (_pointer == null && _under.Count == 0) return;
+        _under.Clear();
+        if (_pointer is { } at && _tracker is { CanTrack: true } tracker && Shows(at, 0))
+        {
+            float reach = 15 * _bold;
+            for (int i = 0; i < tracker.Contacts.Count; i++)
+            {
+                var spot = SpotOf(tracker.Contacts[i]);
+                float away = spot.DistanceTo(at);
+                if (away <= reach && Shows(spot, 9 * _bold)) _under.Add((away, tracker.Contacts[i]));
+            }
+            _under.Sort(static (a, b) => a.Away.CompareTo(b.Away));
+        }
+        string told = _under.Count == 0 ? "" : string.Join('|', _under.Select(u => u.Contact.Id)) + _pointer;
+        if (told == _told) return;
+        _told = told;
+        _tip.QueueRedraw();
+    }
+
+    /// <summary>The names under the pointer. The first is the one a click takes.</summary>
+    private void DrawTip(Sheet on)
+    {
+        if (_under.Count == 0 || _pointer is not { } at) return;
+        const int most = 6;
+        var font = Folio.Typeface(false, true, 0);
+        int size = (int)(23 * _bold), row = (int)(31 * _bold), rows = Math.Min(most, _under.Count);
+        string Line(int i) => i == most - 1 && _under.Count > most ? $"and {_under.Count - most + 1} more" : _under[i].Contact.Name;
+        float wide = 0;
+        for (int i = 0; i < rows; i++) wide = MathF.Max(wide, font.GetStringSize(Line(i), fontSize: size).X);
+        var box = new Vector2(wide + 28 * _bold, rows * row + 14 * _bold);
+        var corner = at + new Vector2(20, 18) * _bold;
+        if (corner.X + box.X > Size.X) corner.X = at.X - box.X - 12 * _bold;
+        if (corner.Y + box.Y > Size.Y) corner.Y = at.Y - box.Y - 12 * _bold;
+        on.DrawStyleBox(MapChrome.Pill("6d5a38", 10), new Rect2(corner.Max(Vector2.Zero), box));
+        for (int i = 0; i < rows; i++)
+            on.DrawString(font, corner.Max(Vector2.Zero) + new Vector2(14 * _bold, 7 * _bold + row * (i + .76f)), Line(i), HorizontalAlignment.Left, -1, size, i == 0 ? new Color("fff3cf") : new Color("b9b0a0"));
     }
 
     private Vector2 OnMap(Vector2 world) => (world - _center) * (Size.X / _across) + Size / 2;

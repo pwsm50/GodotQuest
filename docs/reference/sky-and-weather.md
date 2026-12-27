@@ -13,12 +13,15 @@
 
 It follows the emulator: every 200 of Norrath's minutes a dry zone throws one of its four chances. Rain or snow then lasts the listed hours, and a pause as long follows. That makes some zones wet: Qeynos and Everfrost have weather over 40% of the time, Unrest half of it.
 
+`Weather.Wet(zone)` is how much rain lies on the ground, computed the same way. A storm fills the puddles in about 3 minutes, and full ones dry in about 8. Light rain fills them more slowly and only partly. Snow leaves none.
+
 ## Moods
 
 `ZoneMood` holds a zone's kind, sky, fog, fixed hour, brightness and weather chances.
 
 - **Source:** `ZoneSkies.json`, from the TAKP database of 2026-11-18, a later rebuild of early EverQuest. Rebuild it with `node tools/build-skies.cjs <dump.sql>`.
 - **By hand**, in `ZoneMood.Change`: Paul asked for a red sky and night in the Plane of Fear, a darker Greater Faydark and night in Unrest. Claude added night in Mistmoore, and darker light in Lesser Faydark, Nektulos and Kithicor.
+- **Red rain:** Paul asked for it in the Plane of Fear (`RainColor`). EverQuest's data lets it rain there for a minute at most, so Claude gave it 6 to 12 minutes at a time, about a fifth of the time.
 - **Indoor zones** have no sun, sky or weather. They get a dim light in the color of their fog. Indoor cities are brighter.
 - **Nights** are dark but playable without a torch. A zone with darker light loses less of it at night.
 - **Estimates:** EverQuest's table of hourly light was found only as a picture, so the curve of the day (`SkyLook`) is an estimate. Fog keeps EverQuest's colors and the order of thin and thick air, but shows much farther than the original.
@@ -28,8 +31,9 @@ It follows the emulator: every 200 of Norrath's minutes a dry zone throws one of
 `ZoneSky` reads the three above and draws them. It never changes them.
 
 - The sky gradient lights the zone, so it is only redrawn when a color changes visibly. Clouds, sun, moon and stars are a separate sheet (`sky_dome.gdshader`).
-- The moon is a made-up picture, `Textures/moon.png`, drawn by `python3 tools/build-moon.py`. It is about 7 degrees wide (`0.060` in `sky_dome.gdshader`), far larger than the real one, and does not show in zones with a closed sky: Greater Faydark, Unrest, Mistmoore and the Plane of Fear.
+- The moon is a made-up picture, `Textures/moon.png`, drawn by `python3 tools/build-moon.py`. It is about 7 degrees wide (`0.060` in `sky_dome.gdshader`), far larger than the real one, and does not show in zones with a closed sky, such as Greater Faydark, Unrest, Mistmoore, Everfrost and the Plane of Fear.
 - Rain and snow are one mesh around the camera (`falling.gdshader`). `RoofMap` knows the highest solid surface everywhere, so it stays dry in houses and caves. Many open zones have an invisible ceiling in their solid surfaces, which would keep all rain off. Anything more than 3 meters above the highest visible point of the map is therefore not a roof. Tall trees do count as one, so it stays mostly dry under the crowns of Kithicor.
+- Wet ground (`WetGround`, `wet_ground.gdshader`) is a thin skin over everything opaque that looks up. It is made at the first rain and hidden while the zone is dry. Flat places get puddles with rings where drops hit, and slopes get thin streams that run downhill, faster where it is steep. The map of roofs keeps it dry in houses, and the surfaces of water are added to that map so that no lake bed gets puddles.
 - Shaders that color themselves (water, smoke, splashes) read `zone_light`, `zone_fog` and `zone_haze`, or they would glow at night.
 - The benchmark is always early afternoon and dry.
 - Rain and thunder use `rainloop`, `thunder1` and `thunder2` from the EverQuest installation, when it has them.
@@ -38,7 +42,7 @@ It follows the emulator: every 200 of Norrath's minutes a dry zone throws one of
 
 In debug mode: `/time 9 pm`, `/weather rain 3`, `/weather snow`, `/weather clear`, `/weather auto`. Setting the hour also moves the spawns that depend on it.
 
-`CAMP_CHECK_SKY_ONLY=1` with `--self-test` checks the rules. Zone codes instead of 1, such as `unrest,gfaydark`, also take pictures. `CAMP_CHECK_SKY_HOURS=13,0` picks the hours. The pictures show an open place, the sky, a place under a roof in the rain, water from above and below, and the moon. `CAMP_CHECK_SKY_TIMING=1` with `CAMP_CHECK_OFFSCREEN=full` prints the GPU time of clouds and heavy rain instead: about 0.1 ms each on an RTX 3070 laptop. `CAMP_CHECK_SKY_RAIN=1` makes it rain in the benchmark.
+`CAMP_CHECK_SKY_ONLY=1` with `--self-test` checks the rules. Zone codes instead of 1, such as `unrest,gfaydark`, also take pictures. `CAMP_CHECK_SKY_HOURS=13,0` picks the hours. The pictures show an open place, the sky, a place under a roof in the rain, puddles and streams, water from above and below, and the moon. `CAMP_CHECK_SKY_TIMING=1` with `CAMP_CHECK_OFFSCREEN=full` prints the GPU time of clouds, heavy rain and wet ground instead: about 0.1 ms each on an RTX 3070 laptop. `CAMP_CHECK_SKY_RAIN=1` makes it rain in the benchmark.
 
 ## Missing
 
