@@ -24,7 +24,7 @@ internal static class LavaChecks
 
         var liquid = world.Regions;
         bool wall = world.Water == null || zone == "freportn"; // a wall of fire and no lava
-        var spots = Spots(world);
+        var spots = Spots(world, world.Regions is { } r ? r.Burns : null);
         Check(liquid != null && spots.Count > 0, $"{zone}: {spots.Count} places in lava");
         if (spots.Count == 0) return false;
         foreach (var ring in world.Fire.Rings) GD.Print($"LAVA fire ring {ring}");
@@ -141,24 +141,78 @@ internal static class LavaChecks
         }
     }
 
+    /// <summary>The slime of Guk, Runnyeye and Cazic-Thule: swimming as in water, no burns, a thicker view. CAMP_CHECK_FEEL_ONLY=slime.</summary>
+    internal static async Task<bool> RunSlime(GameplaySession game, WorldSession world, Func<string, double, Task> capture)
+    {
+        bool ok = true;
+        void Check(bool good, string text) { GD.Print($"SLIME {(good ? "ok  " : "FAIL")} {text}"); ok &= good; }
+        async Task Wait(double seconds) => await game.ToSignal(game.GetTree().CreateTimer(seconds), SceneTreeTimer.SignalName.Timeout);
+        var spots = Spots(world, world.Water is { } w ? w.IsSlime : null);
+        Check(spots.Count > 0, $"{world.ZoneCode}: {spots.Count} places in slime");
+        if (spots.Count == 0) return false;
+        foreach (var level in spots.GroupBy(s => MathF.Round(s.Top)).OrderByDescending(g => g.Count()).Take(6))
+            GD.Print($"SLIME surface near {level.Key} m, {level.Count()} places, deepest {level.Max(s => s.Top - s.Bed.Y):F1} m, at {level.First().Bed}");
+        var player = world.Player!;
+        player.TeleportTo(world.PlayerSpawn);
+        var visits = new Dictionary<string, int>();
+        for (int i = 0; i < 1200; i++)
+        {
+            game.Content.Tick(.1f);
+            foreach (var n in game.Content.Npcs) if (n.IsAlive && world.Water!.IsSlime(At(n) + Vector3.Up * .3f)) visits[n.Id] = visits.GetValueOrDefault(n.Id) + 1;
+        }
+        GD.Print($"SLIME {visits.Count} creatures in it within two minutes: " + string.Join(", ", visits.OrderBy(v => v.Key).Select(v => $"{game.Content.FindNpc(v.Key)!.Def.Name} {v.Value}")));
+        var deep = spots.MaxBy(s => MathF.Min(s.Top - s.Bed.Y, 12f));
+        float depth = deep.Top - deep.Bed.Y;
+        foreach (var n in game.Content.Npcs.Where(n => n.IsAlive && Flat(At(n), deep.Bed) < 90).ToArray()) game.Content.NotifyNpcKilled(n.Id);
+        game.Character.SetLevel(50);
+        game.Character.Heal(100000);
+        player.SetTestInput(Vector2.Zero);
+        player.TeleportTo(new Vector3(deep.Bed.X, MathF.Max(deep.Bed.Y + .1f, deep.Top - 1.6f), deep.Bed.Z));
+        int hp = game.Character.Hp;
+        await Wait(4);
+        Check(depth < 1.6f || player.IsSwimming, $"swims in slime {depth:F1} m deep: {player.IsSwimming}");
+        Check(!player.IsBurning && game.Character.Hp >= hp, "slime does no damage");
+        if (!DisplayServer.GetName().Equals("headless", StringComparison.OrdinalIgnoreCase))
+        {
+            foreach (var window in game.FindChildren("*", "CanvasLayer", true, false).OfType<CanvasLayer>()) window.Hide();
+            world.Hud.Hide();
+            var camera = new Camera3D { Fov = 68, Far = 1800 };
+            game.AddChild(camera);
+            camera.MakeCurrent();
+            var body = player.GlobalPosition;
+            camera.GlobalPosition = new Vector3(body.X + 1.5f, deep.Top + 1.5f, body.Z + 1.5f);
+            camera.LookAt(new Vector3(body.X, deep.Top, body.Z));
+            await capture($"slime-{world.ZoneCode}-surface", .3);
+            camera.GlobalPosition = new Vector3(body.X + .8f, MathF.Max(deep.Bed.Y + .2f, deep.Top - .3f), body.Z + .8f);
+            camera.LookAt(body + Vector3.Up * .9f);
+            await capture($"slime-{world.ZoneCode}-below", .3);
+            Check(world.WorldRoot.GetNode<UnderwaterView>("UnderwaterView").InSlime, "the view is in slime");
+        }
+        player.TeleportTo(world.PlayerSpawn);
+        await Wait(1.5);
+        Check(!player.IsSwimming, "walks again on land");
+        GD.Print($"SLIME finished {world.ZoneCode}: {(ok ? "ok" : "problems")}");
+        return ok;
+    }
+
     private static Vector3 At(SpawnedNpc npc) => new(npc.WorldX, npc.WorldY, npc.WorldZ);
     private static float Flat(Vector3 a, Vector3 b) => new Vector2(a.X - b.X, a.Z - b.Z).Length();
 
-    /// <summary>Places on a solid bed with lava over it, and the height of the surface.</summary>
-    private static List<(Vector3 Bed, float Top)> Spots(WorldSession world)
+    /// <summary>Places on a solid bed with the liquid over it, and the height of the surface.</summary>
+    private static List<(Vector3 Bed, float Top)> Spots(WorldSession world, Func<Vector3, bool>? inside)
     {
         var found = new List<(Vector3, float)>();
-        if (world.Regions is not { } liquid) return found;
+        if (inside == null) return found;
         var b = world.Meta.Bounds;
         var rng = new Random(5);
         for (int i = 0; i < 400000 && found.Count < 1500; i++)
         {
             var p = new Vector3(Mathf.Lerp(b.MinX, b.MaxX, rng.NextSingle()), Mathf.Lerp(b.MinY, b.MaxY, rng.NextSingle()), Mathf.Lerp(b.MinZ, b.MaxZ, rng.NextSingle()));
-            if (!liquid.Burns(p)) continue;
+            if (!inside(p)) continue;
             float top = p.Y;
-            while (top < p.Y + 80 && liquid.Burns(new(p.X, top + .1f, p.Z))) top += .1f;
+            while (top < p.Y + 80 && inside(new(p.X, top + .1f, p.Z))) top += .1f;
             float bed = world.SampleFloorNear(p.X, p.Z, top, 80, .1f, float.NaN);
-            if (float.IsNaN(bed) || top - bed < .3f || !liquid.Burns(new(p.X, bed + .1f, p.Z))) continue;
+            if (float.IsNaN(bed) || top - bed < .3f || !inside(new(p.X, bed + .1f, p.Z))) continue;
             found.Add((new(p.X, bed, p.Z), top));
         }
         return found;

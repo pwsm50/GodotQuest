@@ -1,5 +1,9 @@
 # EverQuest changelog
 
+## Unreleased — Slime is a liquid too
+
+You no longer walk through the slime in Guk, Runnyeye and Cazic-Thule as if it were air. It swims like water, with a murky green view inside, and does no damage.
+
 ## Unreleased — Lava is a liquid, and it burns
 
 - Lava now behaves like thick water. You wade and swim in it more slowly than in water, it splashes and glows, and under the surface you see almost nothing.
