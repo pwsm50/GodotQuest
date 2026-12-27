@@ -429,6 +429,26 @@ internal static class RaidChecks
             }
             foreach (var platform in platforms.All.Where(p => p.Def.Key == 0)) Ride(platform);
 
+            // The item under the pointer, clicked onto him, is the other way to trade.
+            Bring(CreatureTalk.SirranOfTheKeeper, new());
+            SpawnedNpc keeper = Up(CreatureTalk.SirranOfTheKeeper)!;
+            string whistle = DroppedItems.IdOf(20924);
+            game.Sheet.PutBack();
+            Speak(keeper, "Hail, Sirran the Lunatic");
+            content.EndDialog();
+            while (bag.Take(whistle)) { }
+            bag.Grant(whistle);
+            Check(!game.HandOver(keeper), "with nothing under the pointer a click on Sirran is a plain click");
+            game.Sheet.Open();
+            var slots = bag.Root.Slots;
+            game.Sheet.CellForTest(Array.FindIndex(slots, x => x?.Id == whistle)).EmitSignal(BaseButton.SignalName.Pressed);
+            Check(game.HandOver(keeper) && Has(20924), "he keeps his hands off the whistle while the player has the Avian Key");
+            bag.Take(DroppedItems.IdOf(SkyPlatforms.AvianKey));
+            Check(game.HandOver(keeper) && !Has(20924) && Has(SkyPlatforms.AvianKey) && !game.Sheet.IsCarrying, "the whistle clicked onto Sirran becomes the Avian Key");
+            content.EndDialog();
+            game.DropSkyKeys();
+            Check(Has(SkyPlatforms.AvianKey), "the keys stay while the player is in the plane");
+
             SpawnedNpc master = Up(71056)!;
             Check(new[] { SkyPlatforms.KeyOfSwords, SkyPlatforms.KeyOfTheMisplaced, SkyPlatforms.EfreetisKey }.All(k => MerchantStock.For(world.ZoneCode, master.Def).Any(o => o.Item.Id == DroppedItems.IdOf(k))),
                 "the Key Master sells the three keys of the first island");

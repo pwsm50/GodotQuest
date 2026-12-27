@@ -52,3 +52,22 @@ Every one except the Protector, the Spiroc Guardian and the Spiroc Lord also **e
 | Gorgalosk's four lines, and that the last one starts the fight | TAKP script `airplane/Gorgalosk.lua` | Later source only |
 
 No text of either conversation from 2000 was found in the newsgroups, mailing lists or saved web pages. The lines are copied from the scripts and none are made up. The player's clickable answers use the scripts' trigger words.
+
+## Travel
+
+| Part | Source | Confidence |
+| --- | --- | --- |
+| Place, key and landing of the ten keyed platforms | TAKP `doors` table for `airplane` | Later source only |
+| The key is not used up | TAKP doors | Later source only |
+| Which item buys which key, and which Sirran takes it | TAKP script `airplane/encounters/Sirran.lua` | Swords and figurines confirmed by eqbards post 13544 (24 January 2000), the rest later |
+| Key Master sells the Key of Swords for 420 platinum | eqbards post 13544 | High. TAKP's price is lower |
+| Key of the Misplaced at 200 platinum | Caster's Realm Plane of Sky forum, topic 22, 4 February 2000: "200p key". It does not name the key | Medium |
+| The third teleport on the first island goes down to the quest room, with a key that costs 1 copper | Same topic, 9 February 2000 | High |
+| "It's locked and you're not holding the key." | Text in the game client of 21 March 2000 | High |
+| Sirran appears at once when the Protector of Sky dies | eqbards post 15902 (9 March 2000) | High |
+| Keys vanish outside the plane | TAKP `airplane/player.lua` | Later source only |
+| Places of the two ways back | Labels on later player maps | Low |
+
+- **Conflict, hailing Sirran:** post 13544 says "Do not hail him, doing so makes him poof". TAKP has him answer. Built: he answers and stays 20 minutes.
+- Levitation carried players between islands until February 2000, when it was removed from the plane.
+- The platform's model is not in the zone files that were available, so its look is not matched.

@@ -45,7 +45,7 @@ Ids stay fixed because saves use them: a spawn is `<zone>_spawn_<TAKP spawn2 id>
 ## Not in the game
 
 - 1,652 points of later expansions or patches, 48 boats and 184 invisible helpers are left out on purpose.
-- Gkzzallk needs a payment of gold. Sirran's key trades are not written.
+- Gkzzallk needs a payment of gold.
 - Hollish Tnoops waits for the death of Shintl Lowbrew, who cannot be attacked.
 - 13 merchants have no stock. See [merchants](merchants.md#known-gaps).
 - The Keeper's four hour lock is not saved.
