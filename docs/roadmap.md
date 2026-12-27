@@ -168,6 +168,8 @@ Leveling at that commit was roughly 5 to 15 times slower.
 
 ## 8. Online play
 
+Plan and the rules for new code: [online-play.md](online-play.md).
+
 Paul wants this in v1 and work on it has started: a small group of players on their own computers, on the same network or over the internet, with a self-hosted server on a Windows PC. The server is headless, so it needs no graphics and no game client. Today the game is single player and has no network code. Everything here depends on the first row.
 
 | Gap | State | Size | Depends on |

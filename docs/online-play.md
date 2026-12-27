@@ -1,0 +1,79 @@
+# Online play
+
+The plan for playing together, and the rules new code has to follow. Started 2026-12-27.
+
+**Goal.** A headless server on a spare Windows laptop, hosted the way people host a Minecraft server. A few players join from their own computers, at home or over the internet. Single player stays as it is, with its own characters.
+
+## Who decides what
+
+The server owns the world. Each player's game owns that player's character.
+
+| Server | Player's game |
+| --- | --- |
+| Which creatures exist, where they are, what they do | Input, movement, camera, windows, sound |
+| Creature health, hate, timers, spells and deaths | Their own swings, spells, skills and cooldowns |
+| Who gets credit for a kill, corpses and what is on them | Their own health, mana, effects, bags, coin, quests, faction |
+| Doors, lifts, boats, time of day, weather | How all of that looks |
+| Accounts, characters and zones on disk | Settings |
+| Groups, raids and chat between players | |
+
+When you hit a creature, your game rolls the hit and tells the server "I did 14 damage to it". The server takes the health off and tells everyone. When a creature hits you, the server says so and your game works out armor and runes.
+
+This is the design of most small co-op games. It keeps your own character free of lag, and most of today's code goes on working. The price is that a player who changes their own copy of the game could cheat. That does not matter among people you invite, and strangers cannot join. A public server would need the character rules on the server too, which is a far larger job.
+
+## Rules for new code
+
+These matter now, for everything added before the work is done.
+
+1. **World or character?** Decide which side of the table a new thing is on, and do not mix them in one method. "The corpse appears" is world. "You lose experience" is character.
+2. **Never assume one player.** Code that moves or drives creatures, doors or weather must not ask where *the* player is. Go through all engines, as `TickPursuit` does with `mob.Holder`, or take the character as a parameter.
+3. **State is plain data.** Keep it in `CharacterState`, `CharacterSave`, `WorldSave` or a class of its own that JSON can store. Not in a window, a `Control` or a scene node.
+4. **Rules do not touch the screen.** Raise an event and let the window listen. Everything under `Scripts/Game` other than `GameplaySession` must run without a window.
+5. **World changes have one door.** One method makes the change, such as opening a door or killing a creature. Online, that method sends or receives it. Do not write the same field from several places.
+6. **Time of day and weather come from one clock** and are computed from it, never from frames counted since the zone loaded. Online the server sets that clock.
+7. **Use stable names.** Creatures by `SpawnedNpc.Id`, doors, items and spells by their ids. Never a list position or a node.
+8. **No new static state about the current zone or character.** The server runs several zones in one program.
+9. **New save fields are optional**, so older saves load.
+
+## Pieces
+
+- **Program.** The server is the same project started with `--headless -- --server`, so rules cannot drift apart. `server.cmd` updates, builds and starts it, as `play.cmd` does for the game.
+- **Network.** ENet over UDP, one port, 27960 unless changed. Movement goes unreliable, all else reliable. Everything is encrypted (DTLS).
+- **Zones.** A zone starts when someone enters it and stops a while after the last one leaves, saving its creatures as single player does. All zones run in one program, each in a physics space of its own.
+- **Versions.** Game and server must speak the same protocol version. If not, the game says which side to update.
+
+## Accounts and safety
+
+- The server makes a **server code** on its first start and shows it. A new player needs the code once, and picks an account name and password. Without the code nobody can make an account.
+- Half of the code is a fingerprint of the server's certificate. The game checks it before it sends a password, so nobody in between can pose as the server. The game remembers the certificate afterwards.
+- Passwords are stored as salted PBKDF2 hashes. Wrong passwords slow down further tries from that address.
+- Before login the server accepts only tiny messages. After it, sizes and values are checked, and an account can only touch its own characters.
+- Addresses, codes and names of players stay on the computers that use them, never in this repository.
+
+## Saves
+
+- The server keeps `server.json`, `accounts.json`, `characters` and `zones` in its own folder. It writes a new file first and keeps the previous one as `.bak`.
+- Online characters have the same format as single player ones, but are separate. Playing online never writes to the single player folders.
+
+## EverQuest files
+
+- **Players** need what the game needs now: the EverQuest files on their own computer, and the zones converted from them.
+- **The server** needs no pictures or sounds. For creatures it needs each zone's collision, floor map and water regions, which the converter makes. They are made on a computer that has EverQuest installed and copied to the laptop over the home network or a USB stick.
+- They never go to GitHub.
+
+## Reaching the server from outside
+
+Either works with the same server:
+
+- **Private network** such as Tailscale. Each computer installs a small app and signs in. No change to the router, and the server is invisible to the internet.
+- **Port forwarding**, as for Minecraft. The router passes UDP port 27960 to the laptop. Players need only the address, but anyone can knock.
+
+## Order of work
+
+1. **Meet.** Server, accounts, online characters. See each other move and change zones, and talk.
+2. **Same creatures.** The server runs the zone. Everyone sees the same creatures and can fight them together.
+3. **Same consequences.** Kill credit, corpses and loot, doors, lifts and boats, creatures from quests, time and weather.
+4. **Play together.** Groups and raids with real people, helpful spells on each other, trading, tells and `/who`, consent for corpses.
+5. **Comfort.** Server list with status, reconnecting after a drop, backups, admin commands, a packaged server that needs no build tools, starting with Windows.
+
+Each step goes to main when it works. Single player is checked with every one.
