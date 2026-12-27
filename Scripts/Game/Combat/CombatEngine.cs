@@ -790,6 +790,8 @@ public sealed partial class CombatEngine
         RollAbilitySkillUp(song);
     }
 
+    internal void CancelCastForTest() => InterruptCast("");
+
     private void InterruptCast(string why)
     {
         if (_casting == null) return;

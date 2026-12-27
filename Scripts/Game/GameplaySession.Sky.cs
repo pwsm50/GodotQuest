@@ -62,9 +62,12 @@ public partial class GameplaySession
         if (platform.Def.Key != 0 && !Has(platform.Def.Key)) { ShowMessage("It's locked and you're not holding the key."); return false; }
 
         // Nothing can follow across the void, so whatever was chasing goes home.
-        Arrive(platform.Landing, platform.LandingYaw);
-        ShowMessage($"The platform carries you to {platform.Def.To}.");
-        WorldChanged?.Invoke();
+        Jump(platform.Landing, platform.LandingYaw, () =>
+        {
+            Arrive(platform.Landing, platform.LandingYaw);
+            ShowMessage($"The platform carries you to {platform.Def.To}.");
+            WorldChanged?.Invoke();
+        });
         return true;
     }
 

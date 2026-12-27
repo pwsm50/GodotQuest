@@ -24,6 +24,14 @@ internal static partial class WaterSurface
 
     private static Texture2D? _rippleA, _rippleB, _foam;
 
+    /// <summary>The engine paints the first version of a noise texture on the main thread, which takes a while.</summary>
+    internal static void PrepareNoise()
+    {
+        _rippleA ??= Noise(11, .012f, true);
+        _rippleB ??= Noise(23, .02f, true);
+        _ = Foam;
+    }
+
     internal static Texture2D Foam => _foam ??= Noise(37, .03f, false);
 
     internal enum Kind { None, Pool, Fall }

@@ -56,7 +56,7 @@ public partial class GameplaySession
         TreeExiting += GoOffline;
     }
 
-    private void GoOffline()
+    internal void GoOffline()
     {
         if (Online is not { } net) return;
         Online = null;

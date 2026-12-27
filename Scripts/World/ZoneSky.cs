@@ -36,6 +36,10 @@ internal sealed partial class ZoneSky : Node3D
     private double _wait, _nextFlash = 25, _flash;
     private (Color Color, float Density)? _murk;
 
+    /// <summary>Another zone is on screen, and the colors that all shaders share are its own.</summary>
+    internal bool Aside { get => _aside; set => (_aside, _first, _wait) = (value, true, 0); }
+    private bool _aside;
+
     internal ZoneMood Mood { get; }
     internal SkyLook Look { get; private set; }
     internal WeatherNow Falls { get; private set; }
@@ -160,7 +164,7 @@ internal sealed partial class ZoneSky : Node3D
             _dome.SetShaderParameter("cover", look.Cover);
         }
         var light = look.Light.SrgbToLinear();
-        RenderingServer.GlobalShaderParameterSet("zone_light", new Vector3(light.R, light.G, light.B));
+        if (!_aside) RenderingServer.GlobalShaderParameterSet("zone_light", new Vector3(light.R, light.G, light.B));
         _first = false;
     }
 
@@ -176,6 +180,7 @@ internal sealed partial class ZoneSky : Node3D
         _env.FogLightColor = _murk?.Color ?? look.Fog;
         _env.FogDensity = _murk?.Density ?? look.FogDensity;
         _env.FogSkyAffect = _murk != null ? 1f : look.FogSky;
+        if (_aside) return;
         var haze = look.Fog.SrgbToLinear() * _env.FogLightEnergy;
         RenderingServer.GlobalShaderParameterSet("zone_fog", new Vector3(haze.R, haze.G, haze.B));
         RenderingServer.GlobalShaderParameterSet("zone_haze", look.FogDensity);

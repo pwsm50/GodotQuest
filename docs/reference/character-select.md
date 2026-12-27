@@ -28,7 +28,7 @@ A new character stands where EverQuest starts that race, class and deity. Only t
 - `CharacterShot` is the camera. The swing starts on the click and lasts until the game is ready, at least 2.4 seconds. It looks for a clear angle near the front of the face, and its swing ends exactly at the `CameraRig` view, around the side with more room.
 - While a stage is on screen, `WorldSession.WarmUp` loads the zone's creature models on another thread.
 - Leaving the game calls `Depopulate` and keeps the zone.
-- Travel between zones in the game still uses the loading screen.
+- Walking or sailing to another zone still uses the loading screen. Teleports lead through a [wormhole](wormhole.md).
 
 ## Checks
 

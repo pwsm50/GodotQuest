@@ -22,16 +22,21 @@ internal static partial class LavaSurface
         return name.Groups["pool"].Success ? Kind.Pool : name.Groups["fall"].Success ? Kind.Fall : name.Groups["bed"].Success ? Kind.Bed : Kind.None;
     }
 
-    internal static ShaderMaterial? TryCreate(MaterialMeta meta)
+    internal static void PrepareNoise()
     {
-        Kind kind = Classify(meta.Name);
-        if (kind == Kind.None) return null;
         _plates ??= Noise(new FastNoiseLite
         {
             Seed = 5, Frequency = .014f, NoiseType = FastNoiseLite.NoiseTypeEnum.Cellular, FractalType = FastNoiseLite.FractalTypeEnum.None,
             CellularReturnType = FastNoiseLite.CellularReturnTypeEnum.Distance2Sub, CellularJitter = .9f,
         });
         _clouds ??= Noise(new FastNoiseLite { Seed = 71, Frequency = .009f, NoiseType = FastNoiseLite.NoiseTypeEnum.SimplexSmooth, FractalOctaves = 4 });
+    }
+
+    internal static ShaderMaterial? TryCreate(MaterialMeta meta)
+    {
+        Kind kind = Classify(meta.Name);
+        if (kind == Kind.None) return null;
+        PrepareNoise();
         var material = new ShaderMaterial { ResourceName = meta.Name, Shader = _solid ??= GD.Load<Shader>("res://Shaders/molten.gdshader") };
         material.SetShaderParameter("plates", _plates);
         material.SetShaderParameter("clouds", _clouds);

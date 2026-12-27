@@ -1184,11 +1184,13 @@ public partial class GameplaySession : Node
             Graves.Tick(step);
             NoteGround();
             Combat.Tick(step);
+            WatchPorts();
             if (player != null) UpdateCastAnimation(player, step);
             CheckZoneLines(pp);
         }
         else
         {
+            WatchPorts();
             Combat.PassTime(step);
             HandleRevive(step);
         }

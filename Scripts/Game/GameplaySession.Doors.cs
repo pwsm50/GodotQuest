@@ -119,8 +119,8 @@ public partial class GameplaySession
         // The server gives the middle of the body.
         float floor = _world.ClosestFloor(at.X, at.Z, at.Y, 3f, float.NaN);
         if (!float.IsNaN(floor)) at.Y = floor + .05f;
-        Arrive(at, to.Heading * MathF.Tau / 512f - MathF.PI / 2f);
-        WorldChanged?.Invoke();
+        float yaw = YawOf(to.Heading);
+        Jump(at, yaw, () => { Arrive(at, yaw); WorldChanged?.Invoke(); });
     }
 
     /// <summary>Moves the player within the zone, out of reach of whatever followed.</summary>

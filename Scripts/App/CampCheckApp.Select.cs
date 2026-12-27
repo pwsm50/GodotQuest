@@ -103,6 +103,7 @@ public abstract partial class CampCheckApp
             AddChild(loading = new LoadingScreen("CHARACTER SELECT"));
             await Frame();
         }
+        await EffectShaders.PrepareAsync(this);
         _menu = menu;
         var choice = new TaskCompletionSource<CharacterDraft?>();
         menu.CharacterConfirmed += draft => choice.TrySetResult(draft);
@@ -563,8 +564,10 @@ public abstract partial class CampCheckApp
 
     private async Task ReturnToRoster()
     {
-        if (_session?.Gameplay == null || _opts == null || _changingZone || Entering || !SaveNow()) return;
+        if (_session?.Gameplay == null || _opts == null || _changingZone || Passing || Entering || !SaveNow()) return;
         var (world, save, player) = (_session, _save!, _session.Player!);
+        CloseWormhole();
+        DropDestination();
         Entering = true;
         var clock = Stopwatch.StartNew();
         world.CameraRig.ReleaseDrag();

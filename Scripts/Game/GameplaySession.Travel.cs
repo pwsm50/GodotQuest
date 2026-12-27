@@ -53,7 +53,7 @@ public partial class GameplaySession
         if (line.Exit is not { } exit) return;
         Vector3 left = regions.ToServer(feet);
         GD.Print($"EverQuest: zone line {line.Number} in {_world.ZoneCode} -> {exit.To}");
-        Travel(exit.From(left.X, left.Y, left.Z, HeadingOf(_world.Player!.FacingYaw)));
+        Travel(exit.From(left.X, left.Y, left.Z, HeadingOf(_world.Player!.FacingYaw)), onFoot: true);
     }
 
     internal void StepLineForTest(Vector3 feet, bool fresh)
@@ -63,12 +63,14 @@ public partial class GameplaySession
     }
 
     /// <summary>Takes the player to a place in this zone or another one, unless its expansion is closed.</summary>
-    internal bool Travel(SpellDestination place)
+    /// <param name="onFoot">Over a zone line or by boat. Everything else is a teleport.</param>
+    internal bool Travel(SpellDestination place, bool onFoot = false)
     {
         string zone = EqAssetsIndex.CleanKey(place.Zone), here = EqAssetsIndex.CleanKey(_world.ZoneCode);
         if (!ZoneExits.IsOpen(here, zone)) { ShowMessage($"The way to {ZoneExits.NameOf(zone)} is not open yet.", 4.0); return false; }
-        if (zone == here) return Arrive(place);
-        TravelRequested?.Invoke(zone, place);
+        if (zone == here) return onFoot ? Arrive(place) : JumpTo(place);
+        if (onFoot) TravelRequested?.Invoke(zone, place);
+        else TakePort(zone, place);
         return true;
     }
 
@@ -90,7 +92,7 @@ public partial class GameplaySession
     {
         if (_world.Player is not { } player || !Character.IsAlive || _reviveTimer > 0f) return false;
         if (player.GlobalPosition.DistanceTo(boat.Dock) > BoardingMeters) { ShowMessage($"You are too far away from {boat.Def.Name}."); return false; }
-        return Travel(boat.Def.To.From(0, 0, 0, 0));
+        return Travel(boat.Def.To.From(0, 0, 0, 0), onFoot: true);
     }
 
     /// <summary>EverQuest headings count 512 to a circle, 0 along the server's y and 128 along its x.</summary>
@@ -100,33 +102,10 @@ public partial class GameplaySession
     /// <summary>Puts the player on a spot given in server coordinates. False when the zone has no map for them.</summary>
     internal bool Arrive(SpellDestination place)
     {
-        if (EqZoneMapper.TryLoad(_world.AssetsRoot, _world.ZoneCode, _world.Meta.UnitScale) is not { } mapper) return false;
-        Vector3 at = mapper.ToWorld(place.X, place.Y, place.Z);
-        if (!_world.Map.Contains(at.X, at.Z)) return false;
-        MovePlayer(Footing(at, place.AnyHeight));
-        float yaw = YawOf(place.Heading);
+        if (_world.Landing(place) is not var (at, yaw)) return false;
+        MovePlayer(at);
         _world.Player?.SetFacingYaw(yaw);
         _world.CameraRig.AddYaw(yaw - Mathf.Pi - _world.CameraRig.Yaw);
         return true;
-    }
-
-    /// <summary>
-    /// The floor at or beside a landing spot. Spots in the water stay in the water, and one with the ground far below is a drop,
-    /// as into the Hole.
-    /// </summary>
-    private Vector3 Footing(Vector3 at, bool anyHeight)
-    {
-        if (!anyHeight && _world.Regions?.Contains(at + Vector3.Up * .3f) == true) return at;
-        float Floor(float x, float z, float reach) => _world.ClosestFloor(x, z, at.Y, reach, float.NaN);
-        float floor = Floor(at.X, at.Z, anyHeight ? 1e5f : 6f);
-        if (!float.IsNaN(floor)) return new Vector3(at.X, floor + .05f, at.Z);
-        if (!float.IsNaN(Floor(at.X, at.Z, 1e5f))) return at;
-        for (float far = 1f; far <= 30f; far += 1f)
-            for (int i = 0; i < 16; i++)
-            {
-                float x = at.X + far * MathF.Cos(i * MathF.Tau / 16f), z = at.Z + far * MathF.Sin(i * MathF.Tau / 16f);
-                if (Floor(x, z, anyHeight ? 1e5f : 6f) is var beside && !float.IsNaN(beside)) return new Vector3(x, beside + .05f, z);
-            }
-        return at;
     }
 }

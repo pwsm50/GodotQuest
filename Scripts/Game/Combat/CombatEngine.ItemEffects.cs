@@ -26,6 +26,16 @@ public sealed partial class CombatEngine
     public event Action? PlayerShadowStepped;
     /// <summary>A charge is gone, or was free. The item may be gone with it.</summary>
     public event Action? ItemSpent;
+    /// <summary>The teleport being cast, by spell or item, or null. Without a place it leads home.</summary>
+    internal AbilityDef? TravelCast(out SpellDestination? place)
+    {
+        place = _casting?.Destination;
+        if (_casting?.HasFlag("travel") == true) return _casting;
+        if (_casting == null || _casting != _itemLook || _itemCast?.Item.Click is not { } click || ItemSpells.Get(click.SpellId) is not { } spell) return null;
+        place = spell.Destination;
+        return place != null || spell.Has(26) ? _casting : null;
+    }
+
     /// <summary>A spell takes the player home.</summary>
     public event Action? PlayerGated;
     /// <summary>A spell looks for the caster's corpse.</summary>

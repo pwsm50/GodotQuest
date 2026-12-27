@@ -1,5 +1,13 @@
 # EverQuest changelog
 
+## Unreleased — Teleport through a wormhole
+
+- Teleports no longer show a loading screen. A wormhole opens in front of you while you cast, and the zone you are going to comes into focus in it as it loads. Then it draws you in and opens out around you.
+- This covers druid and wizard travel, Gate, evacuations, items, and clicked stones and portals. Teleports inside a zone take a short version.
+- If the cast is interrupted, the wormhole shrinks away and you stay where you are, in control all the time.
+- A zone's music no longer holds the game up when it starts.
+- See [wormholes](docs/reference/wormhole.md).
+
 ## Unreleased — A bigger moon
 
 - The moon is twice as wide and shows dark seas, craters and bright rays. Stars no longer shine through it.

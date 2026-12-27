@@ -96,8 +96,25 @@ public partial class CameraRig : Node3D
         _yaw = facing - MathF.PI ?? .42f;
         // Start with the character facing the same way as the camera so W moves into the view.
         player.SetFacingYaw(_yaw + MathF.PI);
-        _target = player.GlobalPosition + new Vector3(0f, PlayerController.PivotHeight, 0f);
+        _target = (player.IsInsideTree() ? player.GlobalPosition : player.Position) + new Vector3(0f, PlayerController.PivotHeight, 0f);
         _wantedY = _target.Y;
+        UpdateCamera();
+    }
+
+    /// <summary>Goes to the player at once, after a teleport.</summary>
+    internal void Snap()
+    {
+        if (_follow == null) return;
+        _target = _follow.GlobalPosition + new Vector3(0f, PlayerController.PivotHeight, 0f);
+        _wantedY = _target.Y;
+        UpdateCamera();
+    }
+
+    /// <summary>The same distance and tilt as another camera, for an arrival from its zone.</summary>
+    internal void Match(CameraRig other)
+    {
+        (_distance, _elevation, RecenterOnForward) = (other._distance, other._elevation, other.RecenterOnForward);
+        Camera.Fov = other.Camera.Fov;
         UpdateCamera();
     }
 
