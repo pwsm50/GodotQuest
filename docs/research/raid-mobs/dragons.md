@@ -25,7 +25,7 @@ TAKP id 73057. Level 55 cleric, 32,000 hit points (capture 32,265), 2,300 mana, 
 | --- | --- | --- | --- |
 | Frost Breath | 500 cold damage and strips a buff, area 200, every 12 s, instant | file March 2000. Post 16306: one player with 230 cold resist took 0.5, 1.5, 0.25, 1.5 and over 2 bubbles of 2,390 | High |
 | Dragon Roar | As Nagafen | file; post 16997 | High |
-| Complete Healing | 7,500, 10 s cast, 400 mana | TAKP; posts 14583, 22365 | High |
+| Complete Healing | 10,000 (TAKP says 7,500), 10 s cast, 400 mana | file March 2000; posts 14583, 22365 | High |
 | Other cleric spells | Superior Healing, Retribution, Nullify Magic, buffs | TAKP | Medium |
 
 - Draining her mana was the usual way to win: without mana she cannot heal (posts 16997, 22365).
