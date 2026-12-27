@@ -1,0 +1,508 @@
+using System.Collections.Concurrent;
+using System.Diagnostics;
+using CampCheck.Game.Characters;
+using CampCheck.Game.Content;
+using Godot;
+
+namespace CampCheck.Net;
+
+/// <summary>
+/// The server: accounts, online characters, and who is where. Runs without a window, started with --server.
+/// It is one node of an otherwise empty scene. docs/reference/online.md.
+/// </summary>
+internal sealed partial class GameServer : Node
+{
+    private const double MoveSeconds = .1;
+    private const double LoginSeconds = 30;
+    private const float SayMeters = 30f;
+
+    /// <summary>One connection, and once they are in the world the player behind it.</summary>
+    private sealed class Guest(ENetPacketPeer peer, string address, double since)
+    {
+        internal readonly ENetPacketPeer Peer = peer;
+        internal readonly string Address = address;
+        internal readonly double Since = since;
+        internal ushort Id;
+        internal bool Greeted, Checking, Closing;
+        internal Account? Account;
+        internal string Character = "", Zone = "";
+        internal PlayerLook? Look;
+        internal PlayerMove? Move;
+        internal bool Moved;
+        internal double Talked;
+        internal bool Playing => Look != null && !Closing;
+    }
+
+    private readonly ServerStore _store;
+    private readonly ENetConnection _host = new();
+    private readonly Dictionary<ulong, Guest> _guests = new();
+    private readonly ConcurrentQueue<Action> _due = new();
+    private readonly Dictionary<string, (int Times, double Until)> _failures = new();
+    private readonly SemaphoreSlim _hashing = new(2);
+    private readonly Stopwatch _clock = Stopwatch.StartNew();
+    private string _certificate = "";
+    private ushort _lastId;
+    private double _nextMoves, _nextSweep;
+    private double? _stopAt;
+
+    internal event Action<int>? Stopped;
+    internal ServerStore Store => _store;
+    internal string Code => _store.Settings.Secret + Wire.Fingerprint(_certificate);
+    internal int Playing => _guests.Values.Count(g => g.Playing);
+    private double Now => _clock.Elapsed.TotalSeconds;
+
+    internal GameServer(ServerStore store)
+    {
+        Name = "GameServer";
+        _store = store;
+    }
+
+    private static void Log(string text) => GD.Print($"{DateTime.Now:HH:mm:ss}  {text}");
+
+    /// <summary>Opens the port. Returns what went wrong, or null.</summary>
+    internal string? Open()
+    {
+        var (key, certificate) = Identity();
+        _certificate = certificate.SaveToString();
+        int port = _store.Settings.Port;
+        var error = _host.CreateHostBound("*", port, Math.Clamp(_store.Settings.MaxPlayers, 1, 64) + 8, Wire.Channels);
+        if (error != Error.Ok) return $"UDP port {port} could not be opened ({error}). Is the server running already?";
+        error = _host.DtlsServerSetup(TlsOptions.Server(key, certificate));
+        if (error != Error.Ok) return $"Encryption could not be set up ({error}).";
+        return null;
+    }
+
+    /// <summary>The key and certificate of this server, made on its first start. Players remember the certificate.</summary>
+    private (CryptoKey, X509Certificate) Identity()
+    {
+        string keyPath = Path.Combine(_store.Folder, "server.key"), certificatePath = Path.Combine(_store.Folder, "server.crt");
+        var key = new CryptoKey();
+        var certificate = new X509Certificate();
+        if (File.Exists(keyPath) || File.Exists(certificatePath))
+        {
+            if (key.Load(keyPath) == Error.Ok && certificate.Load(certificatePath) == Error.Ok) return (key, certificate);
+            throw new InvalidDataException($"The server's key in {_store.Folder} cannot be read. Restore server.key and server.crt from a backup. If you delete both, every player needs the new server code.");
+        }
+        var crypto = new Crypto();
+        key = crypto.GenerateRsa(2048);
+        certificate = crypto.GenerateSelfSignedCertificate(key, $"CN={Wire.CertificateName}", "20200101000000", "20991231235959");
+        if (key.Save(keyPath) != Error.Ok || certificate.Save(certificatePath) != Error.Ok) throw new IOException($"The server's key could not be written to {_store.Folder}.");
+        return (key, certificate);
+    }
+
+    public override void _Process(double delta)
+    {
+        while (_due.TryDequeue(out var action)) action();
+        Receive();
+        double now = Now;
+        if (now >= _nextMoves)
+        {
+            _nextMoves = now + MoveSeconds;
+            SendMoves();
+        }
+        if (now >= _nextSweep)
+        {
+            _nextSweep = now + 1;
+            Sweep(now);
+        }
+        if (_stopAt is not { } end || now < end && _guests.Count > 0) return;
+        _stopAt = null;
+        SetProcess(false);
+        _host.Destroy();
+        Log("The server has stopped.");
+        Stopped?.Invoke(0);
+    }
+
+    private void Receive()
+    {
+        for (int i = 0; i < 1000; i++)
+        {
+            var got = _host.Service();
+            var kind = (ENetConnection.EventType)(int)got[0];
+            if (kind is ENetConnection.EventType.None or ENetConnection.EventType.Error) return;
+            var peer = got[1].As<ENetPacketPeer>();
+            ulong id = peer.GetInstanceId();
+            switch (kind)
+            {
+                case ENetConnection.EventType.Connect:
+                    peer.SetTimeout(32, 10_000, 45_000);
+                    _guests[id] = new Guest(peer, peer.GetRemoteAddress(), Now);
+                    break;
+                case ENetConnection.EventType.Disconnect:
+                    if (_guests.Remove(id, out var left)) Depart(left);
+                    break;
+                case ENetConnection.EventType.Receive:
+                    byte[] data = peer.GetPacket();
+                    if (!_guests.TryGetValue(id, out var guest) || guest.Closing && (data.Length == 0 || data[0] != (byte)Msg.Save)) break;
+                    try { Handle(guest, data); }
+                    catch (Exception ex) when (ex is EndOfStreamException or InvalidDataException or FormatException or ArgumentException or OverflowException)
+                    {
+                        Log($"A message from {Describe(guest)} made no sense and ended their connection: {ex.Message}");
+                        Close(guest, "The server did not understand your game.");
+                    }
+                    break;
+            }
+        }
+    }
+
+    private static string Describe(Guest g) => g.Look?.Name ?? g.Account?.Name ?? g.Address;
+
+    private void Send(Guest to, Msg kind, Action<BinaryWriter>? body = null) => Send(to, Wire.Pack(kind, body));
+    private static void Send(Guest to, byte[] data) => to.Peer.Send(Wire.Steady, data, (int)ENetPacketPeer.FlagReliable);
+
+    private IEnumerable<Guest> Near(Guest who) => _guests.Values.Where(g => g != who && g.Playing && g.Zone == who.Zone);
+
+    private void Handle(Guest guest, byte[] data)
+    {
+        if (data.Length == 0 || data.Length > (guest.Account == null ? Wire.MaxBeforeLogin : Wire.MaxMessage)) throw new InvalidDataException("Its size is wrong.");
+        using var r = Wire.Open(data);
+        var kind = (Msg)r.ReadByte();
+        if (!guest.Greeted && kind != Msg.Hello || guest.Account == null && kind is not (Msg.Hello or Msg.Login)) throw new InvalidDataException("It came too early.");
+        switch (kind)
+        {
+            case Msg.Hello:
+                if (r.ReadUInt32() != Wire.Magic) throw new InvalidDataException("It is not from this game.");
+                int protocol = r.ReadInt32();
+                guest.Greeted = true;
+                Send(guest, Msg.Welcome, w => { w.Write(Wire.Protocol); w.Write(_store.Settings.Name); w.Write(_certificate); w.Write(Playing); });
+                if (protocol != Wire.Protocol) CloseSoon(guest);
+                break;
+            case Msg.Login: Login(guest, r.ReadShort(), r.ReadShort(100), r.ReadShort(), r.ReadBoolean()); break;
+            case Msg.Enter: Enter(guest, r.ReadShort(), r.ReadShort(), PlayerLook.Read(r), PlayerMove.Read(r)); break;
+            case Msg.Leave: Depart(guest); break;
+            case Msg.Save:
+                string character = r.ReadShort();
+                uint number = r.ReadUInt32();
+                string? problem = character == guest.Character ? _store.Keep(guest.Account!, character, r.ReadText()) : "That character is not in the world.";
+                if (problem != null) Log($"A save of {Describe(guest)} was refused: {problem}");
+                Send(guest, Msg.Saved, w => { w.Write(number); w.Write(problem ?? ""); });
+                break;
+            case Msg.Move:
+                if (guest.Look == null) break;
+                guest.Move = PlayerMove.Read(r);
+                guest.Moved = true;
+                break;
+            case Msg.Gesture:
+                byte gesture = r.ReadByte();
+                if (guest.Look == null) break;
+                foreach (var other in Near(guest)) Send(other, Msg.Gesture, w => { w.Write(guest.Id); w.Write(gesture); });
+                break;
+            case Msg.Appeared:
+                var look = PlayerLook.Read(r);
+                if (guest.Look == null) break;
+                guest.Look = look with { Name = guest.Look.Name };
+                foreach (var other in Near(guest)) Show(other, guest);
+                break;
+            case Msg.Chat: Talk(guest, r.ReadByte(), r.ReadShort(), r.ReadShort(Wire.MaxChat)); break;
+            case Msg.Who:
+                Send(guest, Msg.Who, w =>
+                {
+                    var all = _guests.Values.Where(g => g.Playing).ToList();
+                    w.Write((byte)Math.Min(255, all.Count));
+                    foreach (var g in all.Take(255)) { g.Look!.Write(w); w.Write(g.Zone); }
+                });
+                break;
+            default: throw new InvalidDataException($"Its kind {(byte)kind} is unknown.");
+        }
+    }
+
+    // ------------------------------------------------------------------------------------------------ login
+
+    private void Login(Guest guest, string name, string password, string code, bool create)
+    {
+        if (guest.Checking || guest.Account != null) return;
+        if (_failures.TryGetValue(guest.Address, out var failed) && failed.Until > Now)
+        {
+            Send(guest, Msg.Refused, w => w.Write($"Too many wrong tries. Wait {Math.Ceiling(failed.Until - Now)} seconds."));
+            return;
+        }
+        if (create)
+        {
+            string? problem = Wire.CleanCode(code) != Code ? "" : ServerStore.WhyNotAccount(name, password)
+                ?? (_store.Find(name) != null ? "That account name is taken." : null);
+            if (problem == "") { Fail(guest, "The server code is not right."); return; }
+            if (problem != null) { Send(guest, Msg.Refused, w => w.Write(problem)); return; }
+        }
+        else if (Playing >= _store.Settings.MaxPlayers) { Send(guest, Msg.Refused, w => w.Write("The server is full.")); return; }
+        guest.Checking = true;
+        var account = _store.Find(name);
+        // Checking a password is slow on purpose, so other threads do it, a few at a time.
+        Task.Run(async () =>
+        {
+            await _hashing.WaitAsync();
+            try
+            {
+                var made = create ? ServerStore.Make(name, password) : null;
+                bool right = create || ServerStore.Matches(account, password);
+                _due.Enqueue(() =>
+                {
+                    guest.Checking = false;
+                    if (guest.Closing || !_guests.ContainsValue(guest)) return;
+                    if (made != null)
+                    {
+                        if (!_store.Add(made)) { Send(guest, Msg.Refused, w => w.Write("That account name is taken.")); return; }
+                        account = made;
+                        Log($"New account {name}.");
+                    }
+                    if (!right) Fail(guest, "The account name or password is not right.");
+                    else Accept(guest, account!);
+                });
+            }
+            finally { _hashing.Release(); }
+        });
+    }
+
+    private void Fail(Guest guest, string why)
+    {
+        int times = _failures.GetValueOrDefault(guest.Address).Times + 1;
+        // Three tries are free. After that the wait doubles, up to five minutes.
+        double wait = times < 3 ? 0 : Math.Min(300, 5 * Math.Pow(2, times - 3));
+        _failures[guest.Address] = (times, Now + wait);
+        Log($"A login from {guest.Address} failed: {why}");
+        Send(guest, Msg.Refused, w => w.Write(why));
+    }
+
+    private void Accept(Guest guest, Account account)
+    {
+        _failures.Remove(guest.Address);
+        foreach (var old in _guests.Values.Where(g => g.Account == account).ToList())
+        {
+            Close(old, "Your account has logged in from somewhere else.");
+            // The new game has just read the characters. A late save would only be lost again.
+            old.Character = "";
+        }
+        guest.Account = account;
+        do _lastId++; while (_lastId == 0 || _guests.Values.Any(g => g.Id == _lastId));
+        guest.Id = _lastId;
+        Log($"{account.Name} logged in.");
+        var own = _store.Of(account).OrderBy(c => File.GetLastWriteTimeUtc(Path.Combine(_store.CharacterFolder, c.Id + ".json"))).ToList();
+        Send(guest, Msg.LoggedIn, w =>
+        {
+            w.Write(guest.Id);
+            w.Write(_store.Settings.World);
+            w.Write(GameClock.Exact);
+            w.Write(own.Count);
+            foreach (var save in own)
+            {
+                w.Write(save.Id);
+                w.WriteText(File.ReadAllText(Path.Combine(_store.CharacterFolder, save.Id + ".json")));
+            }
+            var names = _store.Names.ToList();
+            w.Write(names.Count);
+            foreach (string name in names) w.Write(name);
+        });
+    }
+
+    // ------------------------------------------------------------------------------------------------ in the world
+
+    private void Enter(Guest guest, string character, string zone, PlayerLook look, PlayerMove move)
+    {
+        string? problem = _store.WhyNotCharacter(guest.Account!, character, look.Name)
+            ?? (CharacterCreationRules.ValidateName(look.Name) is { Length: > 0 } wrong ? wrong : null);
+        problem ??= _guests.Values.Any(g => g != guest && g.Playing && g.Look!.Name.Equals(look.Name, StringComparison.OrdinalIgnoreCase)) ? "That name is already in use on this server." : null;
+        Send(guest, Msg.Entered, w => w.Write(problem ?? ""));
+        if (problem != null) { Log($"{Describe(guest)} may not enter: {problem}"); return; }
+        bool arrives = guest.Look == null;
+        Depart(guest, quiet: true);
+        (guest.Character, guest.Zone, guest.Look, guest.Move, guest.Moved) = (character, zone, look, move, true);
+        foreach (var other in Near(guest))
+        {
+            Show(other, guest);
+            Show(guest, other);
+        }
+        Log(arrives ? $"{look.Name} enters the world in {zone}." : $"{look.Name} is now in {zone}.");
+        if (arrives) Tell(_guests.Values.Where(g => g != guest && g.Playing), $"{look.Name} has come online.");
+    }
+
+    private void Show(Guest to, Guest who) => Send(to, Msg.Appeared, w => { w.Write(who.Id); who.Look!.Write(w); (who.Move ?? default).Write(w); });
+
+    /// <param name="quiet">They only change zones.</param>
+    private void Depart(Guest guest, bool quiet = false)
+    {
+        if (guest.Look == null) return;
+        foreach (var other in Near(guest)) Send(other, Msg.Gone, w => w.Write(guest.Id));
+        string name = guest.Look.Name;
+        (guest.Look, guest.Move) = (null, null);
+        if (quiet) return;
+        Log($"{name} has left.");
+        Tell(_guests.Values.Where(g => g.Playing), $"{name} has gone offline.");
+    }
+
+    private void SendMoves()
+    {
+        foreach (var zone in _guests.Values.Where(g => g.Playing).GroupBy(g => g.Zone))
+        {
+            var moved = zone.Where(g => g.Moved && g.Move != null).ToList();
+            if (moved.Count == 0) continue;
+            foreach (var to in zone)
+            {
+                var others = moved.Where(g => g != to).ToList();
+                if (others.Count == 0) continue;
+                byte[] data = Wire.Pack(Msg.Moves, w =>
+                {
+                    w.Write((byte)others.Count);
+                    foreach (var g in others) { w.Write(g.Id); g.Move!.Value.Write(w); }
+                });
+                to.Peer.Send(Wire.Quick, data, 0);
+            }
+            foreach (var g in moved) g.Moved = false;
+        }
+    }
+
+    private void Tell(IEnumerable<Guest> all, string text)
+    {
+        foreach (var g in all) Send(g, Msg.Chat, w => { w.Write((byte)UI.ChatKind.System); w.Write(""); w.Write(text); });
+    }
+
+    private void Talk(Guest from, byte channel, string to, string text)
+    {
+        if (from.Look == null || !Enum.IsDefined((UI.ChatKind)channel) || string.IsNullOrWhiteSpace(text)) return;
+        var kind = (UI.ChatKind)channel;
+        // Eight lines at once, then two a second.
+        from.Talked = Math.Max(from.Talked, Now - 4) + .5;
+        if (from.Talked > Now) { Tell([from], "You are talking too fast. That was not sent."); return; }
+        text = new string(text.Select(c => char.IsControl(c) ? ' ' : c).ToArray());
+        IEnumerable<Guest> hear;
+        switch (kind)
+        {
+            case UI.ChatKind.Say or UI.ChatKind.Emote: hear = Near(from).Where(g => Apart(g, from) <= SayMeters); break;
+            case UI.ChatKind.Shout or UI.ChatKind.Ooc or UI.ChatKind.Auction: hear = Near(from); break;
+            case UI.ChatKind.Tell:
+                var target = _guests.Values.FirstOrDefault(g => g.Playing && g.Look!.Name.Equals(to, StringComparison.OrdinalIgnoreCase));
+                if (target == null) { Tell([from], $"{to} is not online."); return; }
+                hear = [target];
+                break;
+            default: return;
+        }
+        foreach (var g in hear.ToList()) Send(g, Msg.Chat, w => { w.Write(channel); w.Write(from.Look.Name); w.Write(text); });
+    }
+
+    private static float Apart(Guest a, Guest b)
+        => a.Move is { } p && b.Move is { } q ? new Vector3(p.X - q.X, p.Y - q.Y, p.Z - q.Z).Length() : float.MaxValue;
+
+    // ------------------------------------------------------------------------------------------------ leaving
+
+    /// <summary>Tells them why, gives their game a moment to save, and hangs up.</summary>
+    private void Close(Guest guest, string why)
+    {
+        if (guest.Closing) return;
+        Send(guest, Msg.Kicked, w => w.Write(why));
+        // They stop being in the world, but the last save may still come.
+        Depart(guest);
+        CloseSoon(guest);
+    }
+
+    private void CloseSoon(Guest guest)
+    {
+        guest.Closing = true;
+        double at = Now + 3;
+        void Hang()
+        {
+            if (Now < at) { _later.Add(Hang); return; }
+            guest.Peer.PeerDisconnectLater();
+        }
+        _later.Add(Hang);
+    }
+
+    private readonly List<Action> _later = [];
+
+    private void Sweep(double now)
+    {
+        foreach (var guest in _guests.Values.ToList())
+            if (guest.Account == null && !guest.Closing && !guest.Checking && now - guest.Since > LoginSeconds) CloseSoon(guest);
+        foreach (var (address, failed) in _failures.ToList())
+            if (now - failed.Until > 900) _failures.Remove(address);
+        var later = _later.ToList();
+        _later.Clear();
+        foreach (var action in later) action();
+    }
+
+    internal void Stop()
+    {
+        if (_stopAt != null) return;
+        _stopAt = Now + 8;
+        Log(_guests.Count > 0 ? "Stopping. Players save first." : "Stopping.");
+        foreach (var guest in _guests.Values.ToList()) Close(guest, "The server is stopping.");
+    }
+
+    // ------------------------------------------------------------------------------------------------ the host's own commands
+
+    /// <summary>Any thread may call this.</summary>
+    internal void Command(string line) => _due.Enqueue(() => Run(line.Trim()));
+
+    private void Run(string line)
+    {
+        string[] parts = line.TrimStart('/').Split(' ', 2, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+        if (parts.Length == 0) return;
+        string arg = parts.ElementAtOrDefault(1) ?? "";
+        switch (parts[0].ToLowerInvariant())
+        {
+            case "help":
+                GD.Print("who                      Who is playing\ncode                     Show the server code\nnewcode                  Make a new server code. Accounts keep working\naccounts                 List the accounts\npassword <name> <new>    Give an account a new password\nkick <name>              Send a player away\nsay <text>               Tell everyone something\nstop                     Save and stop the server");
+                break;
+            case "who":
+                GD.Print($"{Playing} playing.");
+                foreach (var g in _guests.Values.Where(g => g.Playing)) GD.Print($"  {g.Look!.Name}, level {g.Look.Level}, in {ZoneName(g.Zone)}, account {g.Account!.Name}, {g.Peer.GetStatistic(ENetPacketPeer.PeerStatistic.RoundTripTime):0} ms");
+                break;
+            case "code": ShowCode(); break;
+            case "newcode": _store.NewSecret(); ShowCode(); break;
+            case "accounts":
+                foreach (var a in _store.Accounts) GD.Print($"  {a.Name}: {string.Join(", ", _store.Of(a).Select(c => $"{c.Draft.Name} ({c.Level})"))}");
+                if (_store.Accounts.Count == 0) GD.Print("No accounts yet.");
+                break;
+            case "password":
+                string[] words = arg.Split(' ', 2);
+                if (words.Length < 2 || _store.Find(words[0]) is not { } account) GD.Print("Use: password <account> <new password>");
+                else if (ServerStore.WhyNotAccount(account.Name, words[1]) is { } wrong) GD.Print(wrong);
+                else { _store.ChangePassword(account, words[1]); GD.Print($"{account.Name} has a new password."); }
+                break;
+            case "kick":
+                var gone = _guests.Values.Where(g => g.Account != null && (arg.Equals(g.Look?.Name, StringComparison.OrdinalIgnoreCase) || arg.Equals(g.Account.Name, StringComparison.OrdinalIgnoreCase))).ToList();
+                if (gone.Count == 0) GD.Print("Nobody of that name is here.");
+                foreach (var g in gone) Close(g, "The host has sent you away.");
+                break;
+            case "say": if (arg != "") Tell(_guests.Values.Where(g => g.Playing), "The host says, “" + arg + "”"); break;
+            case "stop": case "exit": case "quit": Stop(); break;
+            default: GD.Print("Unknown command. Type help."); break;
+        }
+    }
+
+    internal void ShowCode() => GD.Print($"Server code: {Wire.ShowCode(Code)}\nA new player needs it once. Share it only with people you want here.");
+
+    private static string ZoneName(string code) => UI.ZoneNames.Of(code);
+
+    /// <summary>The first start of the program as a server.</summary>
+    internal static GameServer? Start(Node host, CmdLineOptions opts, Action<int> leave)
+    {
+        string folder = opts.ServerData ?? ProjectSettings.GlobalizePath("user://server");
+        try
+        {
+            var server = new GameServer(new ServerStore(folder));
+            if (opts.Port is { } port) server._store.Settings.Port = port;
+            if (server.Open() is { } problem)
+            {
+                GD.PrintErr(problem);
+                leave(1);
+                return null;
+            }
+            // Thirty rounds a second are plenty, and an idle server should cost nothing.
+            Engine.MaxFps = 30;
+            server.Stopped += leave;
+            host.AddChild(server);
+            GD.Print($"\n{server._store.Settings.Name} is open on UDP port {server._store.Settings.Port}. Protocol {Wire.Protocol}.\nFiles: {folder}");
+            server.ShowCode();
+            GD.Print("Type help for commands, stop to end.\n");
+            new System.Threading.Thread(() =>
+            {
+                while (Console.In.ReadLine() is { } line) server.Command(line);
+            }) { IsBackground = true, Name = "Host commands" }.Start();
+            return server;
+        }
+        catch (Exception ex) when (ex is IOException or InvalidDataException or UnauthorizedAccessException)
+        {
+            GD.PrintErr("The server cannot start. " + ex.Message);
+            leave(1);
+            return null;
+        }
+    }
+}

@@ -18,6 +18,8 @@ internal sealed partial class CharacterCreationPage : ScenePage
     private const string Soft = "bdb4a4", Dim = "968d7e", Alarm = "f27b6b";
 
     private readonly IReadOnlyList<CharacterSave> _saves;
+    /// <summary>Whether somebody else on the server has the name.</summary>
+    private readonly Func<string, bool>? _nameTaken;
     private readonly Random _random = new();
     private readonly FaceGallery _gallery;
     private readonly Control _left = new(), _right = new(), _bottom = new();
@@ -42,10 +44,11 @@ internal sealed partial class CharacterCreationPage : ScenePage
     /// <summary>True once the buttons show the faces of the chosen race.</summary>
     internal bool FacesReady { get; private set; }
 
-    internal CharacterCreationPage(IReadOnlyList<CharacterSave> saves, string assetsRoot)
+    internal CharacterCreationPage(IReadOnlyList<CharacterSave> saves, string assetsRoot, Func<string, bool>? nameTaken = null)
     {
         Name = "CharacterCreation";
         _saves = saves;
+        _nameTaken = nameTaken;
         MouseFilter = MouseFilterEnum.Stop;
         AddChild(_gallery = new FaceGallery(assetsRoot));
         Shade(this, Side.Left, .95f, 1500, .84f);
@@ -267,7 +270,7 @@ internal sealed partial class CharacterCreationPage : ScenePage
         Sanitize();
         Refresh();
         if (_create.Disabled) return false;
-        if (_saves.Any(c => c.Draft.Name.Equals(Draft.Name, StringComparison.OrdinalIgnoreCase)))
+        if (_nameTaken?.Invoke(Draft.Name) == true || _saves.Any(c => c.Draft.Name.Equals(Draft.Name, StringComparison.OrdinalIgnoreCase)))
         {
             _problem.Text = "That name is already in use.";
             return false;

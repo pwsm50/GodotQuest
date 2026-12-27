@@ -59,6 +59,8 @@ public sealed class CharacterSave
 
     public int Version { get; set; } = 1;
     public string Id { get; set; } = Guid.NewGuid().ToString("N");
+    /// <summary>The id of the server that made this character, the only one it can ever play on. Empty for the private world of this computer.</summary>
+    public string World { get; set; } = "";
     public CharacterDraft Draft { get; set; } = new();
     public string Zone { get; set; } = "";
     public bool DebugEnabled { get; set; }
@@ -225,6 +227,20 @@ public sealed class CharacterSave
         return () => WorldSave.Store(folder, Id, text);
     }
 
+    /// <summary>Reads one character and checks that nothing the game relies on is missing.</summary>
+    internal static CharacterSave Parse(string text, string id)
+    {
+        var save = JsonSerializer.Deserialize<CharacterSave>(text);
+        if (save == null || save.Version != 1 || !Guid.TryParseExact(save.Id, "N", out _)
+            || save.Id != id || save.Level is < 1 or > 50
+            || save.World == null || save.Draft == null || string.IsNullOrWhiteSpace(save.Draft.Name)
+            || save.Bag == null || save.Gear == null || save.Skills == null || save.Abilities == null
+            || save.Gems == null || save.Quests == null || save.Completed == null || save.Location == null
+            || save.Cooldowns == null || save.Effects == null || save.Effects.Any(e=>e==null))
+            throw new InvalidDataException("Invalid character record");
+        return save;
+    }
+
     public static List<CharacterSave> Read(string folder)
     {
         var saves = new List<CharacterSave>();
@@ -236,14 +252,7 @@ public sealed class CharacterSave
                 if (!File.Exists(candidate)) continue;
                 try
                 {
-                    var save = JsonSerializer.Deserialize<CharacterSave>(File.ReadAllText(candidate));
-                    if (save == null || save.Version != 1 || !Guid.TryParseExact(save.Id, "N", out _)
-                        || save.Id != Path.GetFileNameWithoutExtension(path) || save.Level is < 1 or > 50
-                        || save.Draft == null || string.IsNullOrWhiteSpace(save.Draft.Name)
-                        || save.Bag == null || save.Gear == null || save.Skills == null || save.Abilities == null
-                        || save.Gems == null || save.Quests == null || save.Completed == null || save.Location == null
-                        || save.Cooldowns == null || save.Effects == null || save.Effects.Any(e=>e==null))
-                        throw new InvalidDataException("Invalid character record");
+                    var save = Parse(File.ReadAllText(candidate), Path.GetFileNameWithoutExtension(path));
                     saves.Add(save);
                     break;
                 }

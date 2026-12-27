@@ -4,6 +4,13 @@
 
 Imported 22,424 TAKP cap rows for the fourteen classic classes through level 50. Bards no longer qualify for Feign Death. [Details](docs/reference/skill-caps.md)
 
+## Unreleased — Online play, first step
+
+- `server.cmd` runs a server without graphics on any Windows computer. **Change Server** at character select leads to the list of servers and the login.
+- Players on the same server see each other move, sit, wave and change zones. Say, shout, tells and `/who` reach other people.
+- Every server is a world of its own. A character plays only on the server that made it. Your characters so far belong to the private world of your computer and are unchanged.
+- Creatures are not shared yet. Each player still fights their own copy of the zone. See [online play](docs/reference/online.md).
+
 ## Unreleased — Foraging and fishing by zone and skill
 
 Imported 1,213 forage and 149 fishing records. The server can resolve an attempt without changing inventory. [Details](docs/reference/gathering.md)

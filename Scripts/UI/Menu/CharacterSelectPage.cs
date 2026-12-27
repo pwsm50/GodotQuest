@@ -26,7 +26,7 @@ internal sealed partial class CharacterSelectPage : ScenePage
     internal event Action? EnterPressed;
     internal int Index { get; private set; } = -1;
 
-    internal CharacterSelectPage(IReadOnlyList<CharacterSave> saves, Action create, Action quit)
+    internal CharacterSelectPage(IReadOnlyList<CharacterSave> saves, Action create, Action quit, Action online, string? server)
     {
         Name = "CharacterSelect";
         _saves = saves;
@@ -40,7 +40,7 @@ internal sealed partial class CharacterSelectPage : ScenePage
         }
 
         Txt(_left, "EverQuest", Margin, 64, 900, 112, 78, Gold, true, space: 4);
-        Txt(_left, "CHOOSE YOUR CHARACTER", Margin + 4, 176, 700, 40, 22, "c9a662", bold: true, space: 6);
+        Txt(_left, (server ?? "This computer").ToUpperInvariant(), Margin + 4, 176, 700, 40, 22, "c9a662", bold: true, space: 6);
         _scroll = Scroll(_left, Margin - 24, 262, RowWidth + 24, 100, out var list, 8);
         foreach (var save in saves)
         {
@@ -70,6 +70,9 @@ internal sealed partial class CharacterSelectPage : ScenePage
         Outline(_status);
         var leave = Plain(_left, "Quit", Margin - 24, 0, 170, 64, quit, 25);
         leave.Alignment = HorizontalAlignment.Left;
+        var other = Plain(_left, "Change Server", Margin + 160, 0, 260, 64, online, 25);
+        other.Name = "Online";
+        other.Alignment = HorizontalAlignment.Left;
         Resized += Arrange;
         void Arrange()
         {
@@ -80,6 +83,7 @@ internal sealed partial class CharacterSelectPage : ScenePage
             float room = height - 262 - 170, all = saves.Count * (RowHeight + 8) + 84;
             _scroll.Size = new Vector2(RowWidth + 24, Math.Min(room, all));
             leave.Position = new Vector2(Margin + 2, height - 118);
+            other.Position = new Vector2(Margin + 160, height - 118);
         }
         _ready = Arrange;
         Select(0);

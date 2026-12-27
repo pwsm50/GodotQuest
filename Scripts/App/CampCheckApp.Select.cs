@@ -90,7 +90,7 @@ public abstract partial class CampCheckApp
 
     /// <param name="playing">The character who just left the game, already on their stage.</param>
     /// <param name="ready">Their characters and the menu, when those were made during the swing back.</param>
-    private async Task SelectCharacterAsync(CmdLineOptions opts, CharacterSave? playing = null, Task<(IReadOnlyList<CharacterSave>, MainMenuScreen)>? ready = null)
+    private async Task SelectCharacterAsync(CmdLineOptions opts, CharacterSave? playing = null, Task<(IReadOnlyList<CharacterSave>, MainMenuScreen)>? ready = null, string? notice = null)
     {
         var (saves, menu) = ready != null ? await ready : MakeMenu(opts, null);
         if (_curtain == null) AddChild(_curtain = new Curtain());
@@ -125,6 +125,11 @@ public abstract partial class CampCheckApp
             page.Zoomed += factor => _shot?.Zoom(factor);
         }
         AddChild(menu);
+        menu.OnlineRequested += () => OpenLogin();
+        bool elsewhere = false;
+        _reselect = () => { elsewhere = true; choice.TrySetResult(null); };
+        if (notice != null) OpenLogin(notice);
+        if (saves.Count == 0) _ = _curtain.Fade(0f, 0);
         if (saves.Count > 0)
         {
             _wanted = new Role(saves[0], saves[0].Draft);
@@ -137,6 +142,19 @@ public abstract partial class CampCheckApp
 
         var draft = await choice.Task;
         _startingZones?.Cancel();
+        _reselect = null;
+        CloseLogin();
+        if (elsewhere)
+        {
+            if (_staging != null) await _staging;
+            Park();
+            CloseMenu();
+            ClearStages(null);
+            await Frame();
+            (string? why, _notice) = (_notice, null);
+            await SelectCharacterAsync(opts, notice: why);
+            return;
+        }
         if (draft == null)
         {
             Leave(0);
@@ -152,7 +170,12 @@ public abstract partial class CampCheckApp
             ClearStages(null);
             // The usual way in shows what went wrong.
             await StartWorldAsync(opts, false, draft, save?.Zone, null, "ENTERING WORLD");
-            if (_session?.Gameplay != null) Begin(save);
+            if (_session?.Gameplay != null)
+            {
+                Begin(save);
+                await JoinAsync();
+                SaveSoon();
+            }
             await _curtain.Fade(0f, .3);
             return;
         }
@@ -203,12 +226,15 @@ public abstract partial class CampCheckApp
         finally { _converting.Release(); }
     }
 
-    private static (IReadOnlyList<CharacterSave>, MainMenuScreen) MakeMenu(CmdLineOptions opts, CharacterSave? playing)
+    private (IReadOnlyList<CharacterSave>, MainMenuScreen) MakeMenu(CmdLineOptions opts, CharacterSave? playing)
     {
-        var saves = CharacterSave.Read(CharacterSave.DirectoryPath);
+        var net = _online;
+        var saves = net?.Characters() ?? CharacterSave.Read(CharacterSave.DirectoryPath);
+        // A character plays only where it was made, also when somebody copies its file.
+        saves = saves.Where(s => s.World == (net?.World ?? "")).ToList();
         // The swing back ends on this one, whatever the order of the files.
         if (playing != null) saves = saves.OrderByDescending(s => s.Id == playing.Id).ToList();
-        return (saves, new MainMenuScreen(EqAssetsIndex.ResolveAssetsRoot(opts.Assets), saves));
+        return (saves, new MainMenuScreen(EqAssetsIndex.ResolveAssetsRoot(opts.Assets), saves, net?.Server.Name, net == null ? null : net.NameTaken));
     }
 
     private void CloseMenu()
@@ -442,7 +468,8 @@ public abstract partial class CampCheckApp
         if (save != null) foreach (string part in save.RestoreParts(world)) yield return part;
         else world.Gameplay!.GiveStartingNote();
         yield return "place";
-        _save = save ?? new CharacterSave();
+        _save = save ?? new CharacterSave { World = _online?.World ?? "" };
+        if (_online != null) world.Gameplay!.GoOnline(_online);
         world.Gameplay!.BindChat(_save.Id);
         yield return "chat history";
         world.Gameplay.RestoreWorld(WorldSave.DirectoryPath, _save.Id);
@@ -508,6 +535,7 @@ public abstract partial class CampCheckApp
         }
         _shot = null;
         ClearStages(world);
+        await JoinAsync();
         Entering = false;
         Timed("click to play", clock);
         SaveSoon();
@@ -554,6 +582,7 @@ public abstract partial class CampCheckApp
         }
         // The last steps count too.
         SaveNow();
+        _online?.Leave();
         var behind = CharacterShot.Behind(world);
         var stood = player.GlobalPosition;
         _session = null;

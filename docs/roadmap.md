@@ -153,10 +153,8 @@ Paul wants this in v1 and work on it has started: a small group of players on th
 | --- | --- | --- | --- |
 | **Client and server split.** Combat, spawns, loot, quests and saves have to run on the server. This changes most of the code, so new systems should be written with it in mind. | in progress | XL | None |
 | **Headless server for Windows.** One program to start, with the world, saves and settings on that computer. It needs the zone collision and spawn data, but no models or textures. | in progress | M | Server split |
-| **Playing over the internet.** Reaching the server from outside its own network, and a password so that strangers cannot join. | missing | S | Headless server |
-| **Accounts and login.** For a small group, a name and a password per player is enough. | missing | M | Server split |
-| **Server selection.** The list of servers you know with their status and players, then your characters on the chosen one. | missing | M | Login |
-| **Other players in the world.** Movement, looks, animation and zone hand-off. | in progress | XL | Server split |
+| **Server selection.** The list of known servers, the login and the characters of each server are there. Status and number of players in the list are missing. | in progress | S | None |
+| **Other players in the world.** Movement, gestures, zone changes and chat work. Armor beyond the basic look, held weapons, swings and spell effects are missing. | in progress | L | None |
 | **Groups and raids with real people.** The windows and rules exist for test players. | stand-in | M | Other players |
 | **Chat between people.** Tells, zone, guild, `/who`, friends, ignore, away and looking for group. | stand-in | M | Other players |
 | **Trading between players.** | missing | M | Other players |

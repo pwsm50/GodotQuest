@@ -32,7 +32,7 @@ public partial class GameplaySession
         _chatId=id;
         Macros.Load(Path.Combine(_logs.Root,"macros",id+".json"));
         Chat.LoadLayout(Path.Combine(_logs.Root,"layout",id+".json"));
-        Say(ChatKind.System,$"{Character.Name} entered {_world.Meta.ZoneName}. /help lists commands. Social chat is local.");
+        Say(ChatKind.System,$"{Character.Name} entered {_world.Meta.ZoneName}. /help lists commands. {(Online==null ? "Social chat is local." : "You are on "+Online.Server.Name+".")}");
     }
 
     private void Say(ChatKind kind, string text)
@@ -100,7 +100,7 @@ public partial class GameplaySession
         { SelectTarget(null,self:true); return; }
         name=name.Replace('_',' ');
         var position=_world.Player?.GlobalPosition ?? Vector3.Zero;
-        var match=Content.Npcs.Concat(_bots.Select(b=>b.Actor)).Where(n=>n.IsAlive && n.Name.Contains(name,StringComparison.OrdinalIgnoreCase))
+        var match=Content.Npcs.Concat(_bots.Select(b=>b.Actor)).Concat(_peers.Values.Select(p=>p.Actor)).Where(n=>n.IsAlive && n.Name.Contains(name,StringComparison.OrdinalIgnoreCase))
             .OrderByDescending(n=>n.Name.Equals(name,StringComparison.OrdinalIgnoreCase))
             .ThenBy(n=>position.DistanceSquaredTo(new Vector3(n.WorldX,n.WorldY,n.WorldZ))).FirstOrDefault();
         if (match!=null) SelectTarget(match);
@@ -123,7 +123,8 @@ public partial class GameplaySession
             if (arg.Length==0) { Info("Enter a message after the command."); return; }
             var message=arg.Replace("%t",targetName,StringComparison.OrdinalIgnoreCase);
             if (kind==ChatKind.Tell && !message.Contains(' ')) { Info("Usage: /tell name message"); return; }
-            Say(kind,kind==ChatKind.Emote ? $"{Character.Name} {message}" :
+            if (Online!=null && TalkOnline(kind,message)) { }
+            else Say(kind,kind==ChatKind.Emote ? $"{Character.Name} {message}" :
                 kind==ChatKind.Say ? $"{Character.Name} says, “{message}”" : $"[local] {Character.Name}  {message}");
             if (kind==ChatKind.Tell) AnswerTell(message);
             if (kind==ChatKind.Say) Quests?.Overhear(message);
@@ -229,6 +230,7 @@ public partial class GameplaySession
                     var pos=_world.Player?.GlobalPosition ?? Vector3.Zero;
                     Info(_world.Meta.ZoneName+" · "+(Loc(pos) is {} loc ? $"Y X Z  {loc[0]:F1}, {loc[1]:F1}, {loc[2]:F1}" : $"World XYZ  {pos.X:F1}, {pos.Y:F1}, {pos.Z:F1}"));
                     break;
+                case "/who" or "/w" when Online!=null: Online.Who(); break;
                 case "/who": case "/w": Info($"{Character.Name} · {Character.Level} {Character.RaceName} {Character.ClassName} · {_world.Meta.ZoneName} (local)"); break;
                 case "/time": Info($"It is {GameClock.Describe()} in Norrath · Local time {DateTime.Now:t}"); break;
                 case "/random": case "/ran": case "/roll":

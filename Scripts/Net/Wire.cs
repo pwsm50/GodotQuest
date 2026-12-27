@@ -1,0 +1,149 @@
+using System.IO.Compression;
+using System.Security.Cryptography;
+using System.Text;
+
+namespace CampCheck.Net;
+
+/// <summary>What the game and the server say to each other. docs/reference/online.md.</summary>
+internal enum Msg : byte
+{
+    // Both ways, or the opening.
+    Hello = 1, Welcome, Login, LoggedIn, Refused,
+    // Characters.
+    Enter = 10, Entered, Leave, Save, Saved, Kicked,
+    // Other players.
+    Move = 20, Moves, Appeared, Gone, Gesture,
+    // Talk.
+    Chat = 30, Who,
+}
+
+internal static class Wire
+{
+    /// <summary>Raise this whenever a message changes. Game and server have to agree on it.</summary>
+    internal const int Protocol = 1;
+    internal const int DefaultPort = 27960;
+    internal const uint Magic = 0x43435145;
+    /// <summary>The certificate carries this name, whatever the address of the server.</summary>
+    internal const string CertificateName = "camp-check-server";
+
+    internal const int Steady = 0, Quick = 1, Channels = 2;
+    internal const int MaxBeforeLogin = 1024;
+    internal const int MaxMessage = 2 * 1024 * 1024;
+    /// <summary>The largest character, unpacked.</summary>
+    internal const int MaxText = 16 * 1024 * 1024;
+    internal const int MaxChat = 400;
+
+    internal static byte[] Pack(Msg kind, Action<BinaryWriter>? body = null)
+    {
+        using var stream = new MemoryStream();
+        using (var writer = new BinaryWriter(stream, Encoding.UTF8, leaveOpen: true))
+        {
+            writer.Write((byte)kind);
+            body?.Invoke(writer);
+        }
+        return stream.ToArray();
+    }
+
+    internal static BinaryReader Open(byte[] data) => new(new MemoryStream(data, writable: false), Encoding.UTF8);
+
+    /// <summary>A long text, packed.</summary>
+    internal static void WriteText(this BinaryWriter writer, string text) => writer.WriteBlock(Squeeze(text));
+
+    internal static byte[] Squeeze(string text)
+    {
+        using var packed = new MemoryStream();
+        using (var zip = new DeflateStream(packed, CompressionLevel.Fastest, leaveOpen: true)) zip.Write(Encoding.UTF8.GetBytes(text));
+        return packed.ToArray();
+    }
+
+    internal static void WriteBlock(this BinaryWriter writer, byte[] block)
+    {
+        writer.Write(block.Length);
+        writer.Write(block);
+    }
+
+    internal static byte[] ReadBlock(this BinaryReader reader)
+    {
+        int length = reader.ReadInt32();
+        if (length < 0 || length > reader.BaseStream.Length - reader.BaseStream.Position) throw new InvalidDataException("A message is cut short.");
+        return reader.ReadBytes(length);
+    }
+
+    internal static string ReadText(this BinaryReader reader) => Unpack(reader.ReadBlock());
+
+    /// <summary>Stops at <see cref="MaxText"/>, so that a small message cannot fill the memory.</summary>
+    internal static string Unpack(byte[] block)
+    {
+        using var zip = new DeflateStream(new MemoryStream(block), CompressionMode.Decompress);
+        using var text = new MemoryStream();
+        var part = new byte[16384];
+        for (int n; (n = zip.Read(part)) > 0;)
+        {
+            if (text.Length + n > MaxText) throw new InvalidDataException("A message is too long.");
+            text.Write(part, 0, n);
+        }
+        return Encoding.UTF8.GetString(text.GetBuffer(), 0, (int)text.Length);
+    }
+
+    /// <summary>A short text such as a name. Longer ones are refused.</summary>
+    internal static string ReadShort(this BinaryReader reader, int most = 64)
+    {
+        string text = reader.ReadString();
+        return text.Length <= most ? text : throw new InvalidDataException("A name is too long.");
+    }
+
+    internal static float ReadFinite(this BinaryReader reader)
+    {
+        float value = reader.ReadSingle();
+        return float.IsFinite(value) && MathF.Abs(value) < 1e6f ? value : throw new InvalidDataException("A number is out of range.");
+    }
+
+    // Without the letters and digits that look alike.
+    private const string Letters = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+
+    internal static string Spell(ReadOnlySpan<byte> bytes, int letters)
+    {
+        var text = new StringBuilder();
+        int held = 0, bits = 0;
+        foreach (byte b in bytes)
+        {
+            held = held << 8 | b;
+            for (bits += 8; bits >= 5 && text.Length < letters; bits -= 5) text.Append(Letters[held >> bits - 5 & 31]);
+            held &= (1 << bits) - 1;
+        }
+        return text.ToString();
+    }
+
+    /// <summary>The second part of a server code. It proves that a certificate belongs to the server the code came from.</summary>
+    internal static string Fingerprint(string certificate)
+        => Spell(SHA256.HashData(Encoding.UTF8.GetBytes(certificate.ReplaceLineEndings("\n").Trim())), FingerprintLetters);
+
+    internal const int SecretLetters = 8, FingerprintLetters = 12;
+
+    internal static string CleanCode(string code) => new(code.ToUpperInvariant().Where(Letters.Contains).ToArray());
+    internal static string ShowCode(string code) => string.Join("-", code.Chunk(5).Select(c => new string(c)));
+}
+
+/// <summary>What others need to draw a player.</summary>
+internal sealed record PlayerLook(string Name, byte Race, byte Class, byte Gender, byte Face, byte Level, sbyte Outfit)
+{
+    internal void Write(BinaryWriter w)
+    {
+        w.Write(Name); w.Write(Race); w.Write(Class); w.Write(Gender); w.Write(Face); w.Write(Level); w.Write(Outfit);
+    }
+
+    internal static PlayerLook Read(BinaryReader r)
+        => new(r.ReadShort(), r.ReadByte(), r.ReadByte(), r.ReadByte(), r.ReadByte(), r.ReadByte(), r.ReadSByte());
+}
+
+/// <summary>Where a player is and what they are doing, several times a second.</summary>
+internal readonly record struct PlayerMove(uint Time, float X, float Y, float Z, float Yaw, byte State, byte Health)
+{
+    internal void Write(BinaryWriter w)
+    {
+        w.Write(Time); w.Write(X); w.Write(Y); w.Write(Z); w.Write(Yaw); w.Write(State); w.Write(Health);
+    }
+
+    internal static PlayerMove Read(BinaryReader r)
+        => new(r.ReadUInt32(), r.ReadFinite(), r.ReadFinite(), r.ReadFinite(), r.ReadFinite(), r.ReadByte(), r.ReadByte());
+}

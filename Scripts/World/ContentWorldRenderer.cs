@@ -574,6 +574,11 @@ public partial class ContentWorldRenderer : Node3D
                 // One frame without movement is not a stop. Changing back and forth would cut the fades short.
                 a.Still = want == AvatarAnimState.Idle ? a.Still + delta : 0f;
                 if (want == AvatarAnimState.Idle && a.Still < .08f && (a.AnimState is AvatarAnimState.Walk or AvatarAnimState.Run or AvatarAnimState.Swim)) continue;
+                if (want == AvatarAnimState.Idle && npc.Pose is { } pose)
+                {
+                    foreach (var ap in a.AnimPlayers) ShotClip(ap, pose);
+                    want = pose;
+                }
                 SetActorState(a, want, scale);
                 if (a.Shot != null) a.Shot.FullBody = want == AvatarAnimState.Idle;
             }

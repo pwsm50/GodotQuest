@@ -1164,6 +1164,7 @@ public partial class GameplaySession : Node
         TickBots(step);
         TickMobPets(step);
         TickDoors(step);
+        TickOnline(step);
         ShowBlindness();
 
         if (Character.IsAlive && _reviveTimer <= 0f)

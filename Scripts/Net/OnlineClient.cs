@@ -1,0 +1,387 @@
+using System.Collections.Concurrent;
+using System.Diagnostics;
+using System.Text.Json;
+using CampCheck.Game;
+using CampCheck.Game.Content;
+using Godot;
+
+namespace CampCheck.Net;
+
+/// <summary>A server the player knows, kept in online.json. Passwords are never kept.</summary>
+internal sealed class KnownServer
+{
+    public string Name { get; set; } = "";
+    public string Address { get; set; } = "";
+    public int Port { get; set; } = Wire.DefaultPort;
+    public string Account { get; set; } = "";
+    /// <summary>Checked against the server code on the first visit. Another server cannot pretend to be this one.</summary>
+    public string Certificate { get; set; } = "";
+
+    internal string Where => Port == Wire.DefaultPort ? Address : $"{Address}:{Port}";
+
+    internal static string Folder => CharacterSave.TestFolder ?? ProjectSettings.GlobalizePath("user://");
+
+    internal static List<KnownServer> Read()
+    {
+        try
+        {
+            string path = Path.Combine(Folder, "online.json");
+            if (File.Exists(path)) return JsonSerializer.Deserialize<List<KnownServer>>(File.ReadAllText(path)) ?? [];
+        }
+        catch (Exception ex) when (ex is JsonException or IOException or UnauthorizedAccessException) { GD.PushWarning("The list of servers could not be read: " + ex.Message); }
+        return [];
+    }
+
+    /// <summary>Puts this server at the top of the list.</summary>
+    internal void Remember()
+    {
+        var all = Read();
+        all.RemoveAll(s => s.Address.Equals(Address, StringComparison.OrdinalIgnoreCase) && s.Port == Port);
+        all.Insert(0, this);
+        WorldSave.Store(Folder, "online", JsonSerializer.Serialize(all));
+    }
+
+    /// <summary>Splits "name:port". The port may be missing.</summary>
+    internal static (string Address, int Port)? Split(string where)
+    {
+        where = where.Trim();
+        int colon = where.LastIndexOf(':');
+        if (colon >= 0 && where.IndexOf(':') == colon)
+            return int.TryParse(where[(colon + 1)..], out int port) && port is > 0 and < 65536 && colon > 0 ? (where[..colon].Trim(), port) : null;
+        return where.Length > 0 && !where.Any(char.IsWhiteSpace) ? (where, Wire.DefaultPort) : null;
+    }
+}
+
+/// <summary>What the player typed to log in.</summary>
+internal sealed record LoginForm(string Address, int Port, string Account, string Password, string Code, bool Create);
+
+/// <summary>The game's side of the connection. Lives as long as the player is logged in to a server. Main thread only, except where it says otherwise.</summary>
+internal sealed partial class OnlineClient : Node
+{
+    private const double AnswerSeconds = 12;
+
+    private ENetConnection _host = new();
+    private ENetPacketPeer? _peer;
+    private readonly ConcurrentQueue<(string Id, string Text)> _toSave = new();
+    private readonly object _keeping = new();
+    // The last saved at the end.
+    private readonly List<(string Id, string Text)> _characters = new();
+    private readonly HashSet<string> _names = new(StringComparer.OrdinalIgnoreCase);
+    private readonly Dictionary<Msg, TaskCompletionSource<byte[]>> _waiting = new();
+    private uint _lastSave, _savedUpTo;
+    private string _trouble = "";
+    private bool _closed;
+
+    internal KnownServer Server { get; }
+    internal ushort Id { get; private set; }
+    /// <summary>The id its characters carry.</summary>
+    internal string World { get; private set; } = "";
+    internal double ClockAhead { get; private set; }
+    internal bool Connected => _peer != null && !_closed;
+    /// <summary>The connection has ended, for the reason given.</summary>
+    internal event Action<string>? Lost;
+    /// <summary>The server wants to end it, but still takes a save.</summary>
+    internal event Action<string>? Ending;
+    internal event Action<ushort, PlayerLook, PlayerMove>? Appeared;
+    internal event Action<ushort>? Gone;
+    internal event Action<ushort, PlayerMove>? Moved;
+    internal event Action<ushort, byte>? Gestured;
+    internal event Action<UI.ChatKind, string, string>? Heard;
+    internal event Action<IReadOnlyList<(PlayerLook Look, string Zone)>>? Listed;
+    internal event Action<string>? SaveRefused;
+
+    private OnlineClient(KnownServer server)
+    {
+        Name = "OnlineClient";
+        Server = server;
+        ProcessPriority = -10;
+    }
+
+    /// <summary>Where the zones of this server are remembered, apart from single player.</summary>
+    internal string ZoneFolder => Path.Combine(KnownServer.Folder, "online", string.Concat(Server.Where.Select(c => char.IsLetterOrDigit(c) || c is '.' or '-' ? c : '_')), "zones");
+
+    // ------------------------------------------------------------------------------------------------ connecting
+
+    /// <summary>Connects and logs in. The node is in the scene afterwards. Failure is an exception whose message is for the player.</summary>
+    internal static async Task<OnlineClient> LogInAsync(Node parent, LoginForm form)
+    {
+        string code = Wire.CleanCode(form.Code);
+        var known = KnownServer.Read().Find(s => s.Address.Equals(form.Address, StringComparison.OrdinalIgnoreCase) && s.Port == form.Port);
+        var server = new KnownServer { Address = form.Address, Port = form.Port, Account = form.Account, Certificate = known?.Certificate ?? "" };
+        if (code != "" && code.Length != Wire.SecretLetters + Wire.FingerprintLetters) throw new OnlineException("The server code has 20 letters and digits. Check for a missing one.");
+        // A new code comes from a server with a new certificate, or this is the first visit.
+        if (server.Certificate != "" && code != "" && Wire.Fingerprint(server.Certificate) != code[Wire.SecretLetters..]) server.Certificate = "";
+        if (server.Certificate == "")
+        {
+            if (code == "") throw new OnlineException("Enter the server code. This computer needs it the first time.");
+            // First only fetch the certificate, over a connection that proves nothing. Nothing secret is sent on it.
+            var scout = new OnlineClient(server);
+            parent.AddChild(scout);
+            try
+            {
+                string certificate = await scout.GreetAsync(trusted: false);
+                if (Wire.Fingerprint(certificate) != code[Wire.SecretLetters..]) throw new OnlineException("The server code does not belong to this server.");
+                server.Certificate = certificate;
+            }
+            finally { scout.Close(); }
+        }
+        var client = new OnlineClient(server);
+        parent.AddChild(client);
+        try
+        {
+            await client.GreetAsync(trusted: true);
+            var answer = client.Await(Msg.LoggedIn);
+            client.Send(Msg.Login, w => { w.Write(form.Account); w.Write(form.Password); w.Write(form.Create ? code : ""); w.Write(form.Create); });
+            client.ReadLogin(await answer);
+            server.Remember();
+            return client;
+        }
+        catch
+        {
+            client.Close();
+            throw;
+        }
+    }
+
+    private async Task<string> GreetAsync(bool trusted)
+    {
+        string? address = Resolve(Server.Address) ?? await Task.Run(() => Resolve(Server.Address, ask: true));
+        if (address == null) throw new OnlineException($"No computer called {Server.Address} was found.");
+        if (_host.CreateHost(1, Wire.Channels) is var error && error != Error.Ok) throw new OnlineException($"No connection can be opened ({error}).");
+        TlsOptions options;
+        if (trusted)
+        {
+            var certificate = new X509Certificate();
+            if (certificate.LoadFromString(Server.Certificate) != Error.Ok) throw new OnlineException("The remembered certificate of this server is damaged. Enter the server code again.");
+            options = TlsOptions.Client(certificate, Wire.CertificateName);
+        }
+        else options = TlsOptions.ClientUnsafe();
+        if (_host.DtlsClientSetup(Wire.CertificateName, options) != Error.Ok) throw new OnlineException("The connection could not be encrypted.");
+        _trouble = "The server does not answer. Check the address, and that the server is running.";
+        var welcome = Await(Msg.Welcome);
+        _peer = _host.ConnectToHost(address, Server.Port, Wire.Channels);
+        if (_peer == null) throw new OnlineException(_trouble);
+        using var r = Wire.Open(await welcome);
+        r.ReadByte();
+        int protocol = r.ReadInt32();
+        Server.Name = r.ReadShort(200);
+        string sent = r.ReadString();
+        if (protocol != Wire.Protocol)
+            throw new OnlineException(protocol > Wire.Protocol ? "This game is older than the server. Close it and start it with play.cmd to update."
+                : "The server is older than this game. It has to be restarted with server.cmd to update.");
+        _trouble = "The connection to the server was lost.";
+        return sent;
+    }
+
+    private static string? Resolve(string name, bool ask = false)
+    {
+        if (System.Net.IPAddress.TryParse(name, out var number)) return number.ToString();
+        if (!ask) return null;
+        try { return System.Net.Dns.GetHostAddresses(name).OrderBy(a => a.AddressFamily != System.Net.Sockets.AddressFamily.InterNetwork).FirstOrDefault()?.ToString(); }
+        catch (Exception ex) when (ex is System.Net.Sockets.SocketException or ArgumentException) { return null; }
+    }
+
+    private void ReadLogin(byte[] data)
+    {
+        using var r = Wire.Open(data);
+        r.ReadByte();
+        Id = r.ReadUInt16();
+        World = r.ReadShort();
+        // The day passes on the server's clock, however wrong this computer's is.
+        ClockAhead = r.ReadDouble() - (GameClock.Exact - GameClock.Ahead);
+        int count = r.ReadInt32();
+        lock (_keeping)
+            for (int i = 0; i < count; i++) _characters.Add((r.ReadShort(), r.ReadText()));
+        count = r.ReadInt32();
+        for (int i = 0; i < count; i++) _names.Add(r.ReadShort());
+    }
+
+    // ------------------------------------------------------------------------------------------------ sending and receiving
+
+    private void Send(Msg kind, Action<BinaryWriter>? body = null, bool steady = true)
+    {
+        if (!Connected || _peer!.GetState() != ENetPacketPeer.PeerState.Connected) return;
+        _peer.Send(steady ? Wire.Steady : Wire.Quick, Wire.Pack(kind, body), steady ? (int)ENetPacketPeer.FlagReliable : 0);
+    }
+
+    /// <summary>The next message of this kind. A refusal, a lost connection or silence is an exception.</summary>
+    private Task<byte[]> Await(Msg kind)
+    {
+        var answer = new TaskCompletionSource<byte[]>();
+        _waiting[kind] = answer;
+        GetTree().CreateTimer(AnswerSeconds).Timeout += () => answer.TrySetException(new OnlineException(_trouble));
+        return answer.Task;
+    }
+
+    public override void _Process(double delta) => Pump();
+
+    private void Pump()
+    {
+        if (_closed) return;
+        SendSaves();
+        for (int i = 0; i < 1000 && !_closed; i++)
+        {
+            var got = _host.Service();
+            switch ((ENetConnection.EventType)(int)got[0])
+            {
+                case ENetConnection.EventType.None: return;
+                case ENetConnection.EventType.Error: End(_trouble); return;
+                case ENetConnection.EventType.Connect:
+                    _peer!.SetTimeout(32, 10_000, 45_000);
+                    Send(Msg.Hello, w => { w.Write(Wire.Magic); w.Write(Wire.Protocol); });
+                    break;
+                case ENetConnection.EventType.Disconnect: End(_trouble); return;
+                case ENetConnection.EventType.Receive:
+                    byte[] data = _peer!.GetPacket();
+                    try { if (data.Length > 0) Handle((Msg)data[0], data); }
+                    catch (Exception ex) when (ex is EndOfStreamException or InvalidDataException) { GD.PushWarning($"A message from the server made no sense: {ex.Message}"); }
+                    break;
+            }
+        }
+    }
+
+    private void Handle(Msg kind, byte[] data)
+    {
+        if (_waiting.Remove(kind, out var waiting) && kind != Msg.Refused) { waiting.TrySetResult(data); return; }
+        using var r = Wire.Open(data);
+        r.ReadByte();
+        switch (kind)
+        {
+            case Msg.Refused:
+                string why = r.ReadString();
+                foreach (var w in _waiting.Values.ToList()) w.TrySetException(new OnlineException(why));
+                _waiting.Clear();
+                break;
+            case Msg.Saved:
+                _savedUpTo = Math.Max(_savedUpTo, r.ReadUInt32());
+                if (r.ReadString() is { Length: > 0 } problem) SaveRefused?.Invoke(problem);
+                break;
+            case Msg.Kicked:
+                _trouble = r.ReadString();
+                Ending?.Invoke(_trouble);
+                break;
+            case Msg.Appeared: Appeared?.Invoke(r.ReadUInt16(), PlayerLook.Read(r), PlayerMove.Read(r)); break;
+            case Msg.Gone: Gone?.Invoke(r.ReadUInt16()); break;
+            case Msg.Moves:
+                for (int n = r.ReadByte(); n > 0; n--) Moved?.Invoke(r.ReadUInt16(), PlayerMove.Read(r));
+                break;
+            case Msg.Gesture: Gestured?.Invoke(r.ReadUInt16(), r.ReadByte()); break;
+            case Msg.Chat: Heard?.Invoke((UI.ChatKind)r.ReadByte(), r.ReadString(), r.ReadString()); break;
+            case Msg.Who:
+                var all = new List<(PlayerLook, string)>();
+                for (int n = r.ReadByte(); n > 0; n--) all.Add((PlayerLook.Read(r), r.ReadString()));
+                Listed?.Invoke(all);
+                break;
+        }
+    }
+
+    private void End(string why)
+    {
+        if (_closed) return;
+        _closed = true;
+        foreach (var w in _waiting.Values.ToList()) w.TrySetException(new OnlineException(why));
+        _waiting.Clear();
+        _host.Destroy();
+        Lost?.Invoke(why);
+    }
+
+    /// <summary>Hangs up without telling anyone here.</summary>
+    internal void Close()
+    {
+        if (!_closed)
+        {
+            _closed = true;
+            if (_peer != null && _peer.GetState() == ENetPacketPeer.PeerState.Connected)
+            {
+                _peer.PeerDisconnectNow();
+                _host.Flush();
+            }
+            if (_peer != null) _host.Destroy();
+        }
+        QueueFree();
+    }
+
+    // ------------------------------------------------------------------------------------------------ characters
+
+    /// <summary>The characters of this account, the last played first. Any thread.</summary>
+    internal List<CharacterSave> Characters()
+    {
+        lock (_keeping)
+            return Enumerable.Reverse(_characters).Select(c =>
+            {
+                try { return CharacterSave.Parse(c.Text, c.Id); }
+                catch (Exception ex) when (ex is JsonException or InvalidDataException)
+                {
+                    GD.PushWarning($"The server sent a character that cannot be read: {ex.Message}");
+                    return null;
+                }
+            }).OfType<CharacterSave>().ToList();
+    }
+
+    internal bool NameTaken(string name) => _names.Contains(name);
+
+    /// <summary>Notes the character as it is now. The returned step hands it to the server and may run on another thread.</summary>
+    internal Action Writer(CharacterSave save)
+    {
+        string text = JsonSerializer.Serialize(save), id = save.Id;
+        _names.Add(save.Draft.Name);
+        return () =>
+        {
+            lock (_keeping)
+            {
+                _characters.RemoveAll(c => c.Id == id);
+                _characters.Add((id, text));
+            }
+            _toSave.Enqueue((id, text));
+        };
+    }
+
+    private void SendSaves()
+    {
+        while (_toSave.TryDequeue(out var save))
+        {
+            uint number = ++_lastSave;
+            Send(Msg.Save, w => { w.Write(save.Id); w.Write(number); w.WriteText(save.Text); });
+        }
+    }
+
+    /// <summary>Waits until the server has written everything to its disk. False when it does not say so in time.</summary>
+    internal bool Flush(double seconds = 5)
+    {
+        var clock = Stopwatch.StartNew();
+        do
+        {
+            Pump();
+            if (_toSave.IsEmpty && _savedUpTo >= _lastSave) return true;
+            System.Threading.Thread.Sleep(5);
+        } while (!_closed && clock.Elapsed.TotalSeconds < seconds);
+        return false;
+    }
+
+    // ------------------------------------------------------------------------------------------------ in the world
+
+    /// <summary>Comes into a zone, from character select or from another zone. Returns why not, or null.</summary>
+    internal async Task<string?> EnterAsync(string character, string zone, PlayerLook look, PlayerMove move)
+    {
+        try
+        {
+            var answer = Await(Msg.Entered);
+            Send(Msg.Enter, w => { w.Write(character); w.Write(zone); look.Write(w); move.Write(w); });
+            using var r = Wire.Open(await answer);
+            r.ReadByte();
+            return r.ReadString() is { Length: > 0 } problem ? problem : null;
+        }
+        catch (OnlineException ex) { return ex.Message; }
+    }
+
+    internal void Leave() => Send(Msg.Leave);
+    internal void Move(PlayerMove move) => Send(Msg.Move, move.Write, steady: false);
+    internal void Look(PlayerLook look) => Send(Msg.Appeared, look.Write);
+    internal void Gesture(byte state) => Send(Msg.Gesture, w => w.Write(state));
+    internal void Who() => Send(Msg.Who);
+    internal void Say(UI.ChatKind kind, string to, string text)
+        => Send(Msg.Chat, w => { w.Write((byte)kind); w.Write(to.Length > 60 ? to[..60] : to); w.Write(text.Length > Wire.MaxChat ? text[..Wire.MaxChat] : text); });
+}
+
+/// <summary>Something went wrong online. The message is for the player.</summary>
+internal sealed class OnlineException(string message) : Exception(message);

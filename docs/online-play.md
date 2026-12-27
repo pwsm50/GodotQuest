@@ -2,7 +2,9 @@
 
 The plan for playing together, and the rules new code has to follow. Started 2026-12-27.
 
-**Goal.** A headless server on a spare Windows laptop, hosted the way people host a Minecraft server. A few players join from their own computers, at home or over the internet. Single player stays as it is, with its own characters.
+**Goal.** A headless server on a spare Windows laptop, hosted the way people host a Minecraft server. A few players join from their own computers, at home or over the internet. 
+
+**Every server is a sealed world** (Paul, 2026-12-27). It knows nothing about other servers, and a character plays only on the server that made it. There is no separate single player, only a private server on your own computer. Today that private world still runs inside the game. Once the server runs the creatures, it should run the same server code.
 
 ## Who decides what
 
@@ -53,7 +55,7 @@ These matter now, for everything added before the work is done.
 ## Saves
 
 - The server keeps `server.json`, `accounts.json`, `characters` and `zones` in its own folder. It writes a new file first and keeps the previous one as `.bak`.
-- Online characters have the same format as single player ones, but are separate. Playing online never writes to the single player folders.
+- Each character carries the id of its world. The server refuses all others, and new ones must start at level 1. Playing online never writes to the folders of the private world.
 
 ## EverQuest files
 
@@ -63,14 +65,11 @@ These matter now, for everything added before the work is done.
 
 ## Reaching the server from outside
 
-Either works with the same server:
-
-- **Private network** such as Tailscale. Each computer installs a small app and signs in. No change to the router, and the server is invisible to the internet.
-- **Port forwarding**, as for Minecraft. The router passes UDP port 27960 to the laptop. Players need only the address, but anyone can knock.
+Paul chose a **private network** such as Tailscale (2026-12-27). Each computer installs a small app and signs in. The router stays as it is, and the server is invisible to the internet. Steps are in [the guide](reference/online.md).
 
 ## Order of work
 
-1. **Meet.** Server, accounts, online characters. See each other move and change zones, and talk.
+1. **Meet.** Done 2026-12-27. Server, accounts, online characters. See each other move and change zones, and talk.
 2. **Same creatures.** The server runs the zone. Everyone sees the same creatures and can fight them together.
 3. **Same consequences.** Kill credit, corpses and loot, doors, lifts and boats, creatures from quests, time and weather.
 4. **Play together.** Groups and raids with real people, helpful spells on each other, trading, tells and `/who`, consent for corpses.
