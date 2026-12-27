@@ -1,0 +1,6 @@
+[
+{"id":1,"model":"OBJ_ARENADOORRT","kind":"scenery","x":5.11,"y":-506.41,"z":-11.52,"heading":386,"type":5,"size":98,"fixed":true},
+{"id":2,"model":"OBJ_ARENADOORLT","kind":"scenery","x":-9.83,"y":-506.56,"z":-11.36,"heading":382,"type":0,"size":98,"fixed":true},
+{"id":3,"model":"OBP_TOWER","kind":"scenery","x":-929.45,"y":509.46,"z":46.68,"heading":68,"type":59,"size":10},
+{"id":77,"model":"POKTELE500","kind":"teleporter","x":147.81,"y":-1022.76,"z":46.79,"heading":504.45,"type":58,"to":{"zone":"poknowledge","x":140,"y":-430,"z":-152,"heading":260},"outOfEra":true}
+]

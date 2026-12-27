@@ -1,0 +1,16 @@
+[
+{"id":1,"model":"SIROCK202","kind":"scenery","x":136.44,"y":-525.1,"z":-136.29,"heading":128,"type":58},
+{"id":2,"model":"SIROCK202","kind":"scenery","x":137.41,"y":-516.98,"z":-135.95,"heading":129.44,"type":58},
+{"id":3,"model":"CRATEG","kind":"hidden","x":-52.63,"y":71.24,"z":16.97,"heading":510.22,"type":53,"fixed":true},
+{"id":4,"model":"CRATEG","kind":"hidden","x":-725.48,"y":-631.29,"z":-58.98,"heading":132.46,"type":53,"fixed":true},
+{"id":5,"model":"CRATEG","kind":"hidden","x":-724.62,"y":-647.34,"z":-58.97,"heading":384,"type":53,"fixed":true},
+{"id":9,"model":"CRATEG","kind":"hidden","x":-734.95,"y":-639.22,"z":-110.44,"heading":341.28,"type":53,"fixed":true},
+{"id":10,"model":"CRATEG","kind":"hidden","x":-741.18,"y":-638.21,"z":-155.94,"heading":384,"type":53,"fixed":true},
+{"id":11,"model":"SIROCK202","kind":"door","x":-83.42,"y":-358.09,"z":26,"heading":128,"type":0},
+{"id":12,"model":"SIROCK202","kind":"door","x":-81.01,"y":-348.22,"z":25.25,"heading":128,"type":0},
+{"id":13,"model":"SIROCK202","kind":"door","x":-84.49,"y":-252.06,"z":74.97,"heading":46,"type":0},
+{"id":14,"model":"SIROCK202","kind":"door","x":-90.12,"y":-248.95,"z":74.97,"heading":49.97,"type":0},
+{"id":15,"model":"SIROCK202","kind":"door","x":-80.87,"y":-252.2,"z":80.97,"heading":58,"type":0},
+{"id":16,"model":"SIROCK202","kind":"door","x":-78.05,"y":-252.25,"z":86.72,"heading":148.64,"type":0},
+{"id":17,"model":"SIROCK202","kind":"scenery","x":135.94,"y":-531.32,"z":-136.12,"heading":414.6,"type":58}
+]

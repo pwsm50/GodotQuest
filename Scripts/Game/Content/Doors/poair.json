@@ -1,0 +1,6 @@
+[
+{"id":1,"model":"POARNBOW502","kind":"teleporter","x":-397.88,"y":905.25,"z":432.43,"heading":256,"type":58,"keys":[28638],"to":{"zone":"poair","x":-617,"y":-5,"z":1450,"heading":128}},
+{"id":2,"model":"POAFLYBK502","kind":"teleporter","x":556.54,"y":900.23,"z":-90.25,"heading":179,"type":58,"to":{"zone":"potranquility","x":-1507,"y":701,"z":-877,"heading":48}},
+{"id":21,"model":"POTRANQROCK505","kind":"hidden","x":-783.47,"y":-1243.72,"z":287.13,"heading":57,"type":54},
+{"id":22,"model":"POARNBOW502","kind":"teleporter","x":-628.84,"y":-3.32,"z":1445.77,"heading":384,"type":58,"fixed":true,"to":{"zone":"poair","x":-617,"y":-5,"z":1450,"heading":128}}
+]

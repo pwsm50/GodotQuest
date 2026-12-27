@@ -1,0 +1,15 @@
+[
+{"id":1,"model":"HALDOOR","kind":"door","x":142.02,"y":170.36,"z":0.35,"heading":256,"type":0},
+{"id":4,"model":"HALDOOR","kind":"door","x":-214.67,"y":286.87,"z":0,"heading":384,"type":0},
+{"id":5,"model":"HALDOOR","kind":"door","x":-236.88,"y":129.65,"z":0,"heading":256,"type":0},
+{"id":6,"model":"HALDOOR","kind":"door","x":-307.68,"y":131.93,"z":0,"heading":384.4,"type":0},
+{"id":7,"model":"HALDOOR","kind":"door","x":-179.13,"y":221.96,"z":0,"heading":128,"type":0},
+{"id":8,"model":"HALDOOR","kind":"door","x":289.32,"y":242.89,"z":0,"heading":384,"type":0},
+{"id":9,"model":"HALDOOR","kind":"door","x":364.33,"y":158.01,"z":0,"heading":128,"type":0},
+{"id":10,"model":"HALDOOR","kind":"door","x":420.45,"y":160.02,"z":0,"heading":128,"type":0},
+{"id":11,"model":"HALDOOR","kind":"door","x":242.87,"y":263.26,"z":0,"heading":0,"type":0},
+{"id":12,"model":"HALDOOR","kind":"door","x":-262.89,"y":305.95,"z":1,"heading":256,"type":0},
+{"id":13,"model":"HALDOOR","kind":"door","x":-265.13,"y":207.9,"z":2,"heading":384,"type":0},
+{"id":14,"model":"HALDOOR","kind":"door","x":48.94,"y":-8,"z":0,"heading":384,"type":0},
+{"id":15,"model":"HALDOOR","kind":"door","x":122.9,"y":218.47,"z":4.14,"heading":0,"type":5}
+]

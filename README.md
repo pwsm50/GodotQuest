@@ -215,6 +215,7 @@ Controls:
 | **1–0, -, =** / **PageUp/PageDown** | Use ability slot / switch the keyboard to another hotbar |
 | **E** | Character sheet with attributes, modifier tooltips, equipment slots and 3D doll |
 | **V** | Scrollable class spellbook with drag-to-hotbar assignment, optional locked entries, sorting and filters for name, type, level range and category (Buffs, Direct Damage, DoT, HoT, Heal, Debuff, Crowd Control, Pet, Utility, Song) |
+| **U** | Use the nearest door or lever |
 | **J** | Quest journal |
 | **M** | World map (Esc closes) |
 | **K** | Toggle UI edit mode (move/resize on a 5 unit grid, lock, hide, reset; saved to `user://ui_layout.cfg`) |

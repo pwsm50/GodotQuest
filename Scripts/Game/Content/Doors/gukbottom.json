@@ -1,0 +1,14 @@
+[
+{"id":1,"model":"GROBCAGEDR","kind":"door","x":-898.51,"y":598.15,"z":-209.91,"heading":0,"type":0},
+{"id":2,"model":"GROBCAGEDR","kind":"door","x":-880.55,"y":597.31,"z":-209.91,"heading":256,"type":6},
+{"id":3,"model":"GROBCAGEDR","kind":"door","x":-907.61,"y":647.2,"z":-209.91,"heading":256,"type":0},
+{"id":4,"model":"GROBCAGEDR","kind":"door","x":-879.56,"y":646.17,"z":-209.91,"heading":256,"type":0},
+{"id":5,"model":"GROBCAGEDR","kind":"door","x":-728.39,"y":876.9,"z":-195.92,"heading":0,"type":0},
+{"id":6,"model":"GROBCAGEDR","kind":"door","x":-727.99,"y":899.22,"z":-195.92,"heading":0,"type":6},
+{"id":7,"model":"GROBCAGEDR","kind":"door","x":-769.59,"y":899.93,"z":-195.92,"heading":256,"type":0},
+{"id":8,"model":"GROBCAGEDR","kind":"door","x":-769.62,"y":877.43,"z":-195.92,"heading":256,"type":6},
+{"id":9,"model":"GROBCAGEDR","kind":"door","x":-1095.08,"y":1037.81,"z":-195.92,"heading":128,"type":1},
+{"id":10,"model":"GROBCAGEDR","kind":"door","x":-1062.02,"y":1081.44,"z":-195.92,"heading":256,"type":0},
+{"id":11,"model":"GROBCAGEDR","kind":"door","x":-1017.95,"y":1047.57,"z":-195.92,"heading":384,"type":0},
+{"id":12,"model":"GROBDOOR","kind":"door","x":-551.83,"y":735.8,"z":-140.16,"heading":256,"type":5}
+]

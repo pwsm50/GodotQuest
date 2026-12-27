@@ -1,0 +1,14 @@
+[
+{"id":1,"model":"BBDOOR1","kind":"door","x":244.41,"y":-714.64,"z":-54,"heading":128,"type":0},
+{"id":2,"model":"DOOR1","kind":"door","x":485.93,"y":-143.33,"z":-51.69,"heading":384,"type":0},
+{"id":3,"model":"BBDOOR1","kind":"door","x":-17.16,"y":364.82,"z":-52,"heading":0,"type":0},
+{"id":4,"model":"DOOR1","kind":"door","x":574.2,"y":-192.11,"z":-52.08,"heading":213,"type":0},
+{"id":5,"model":"DOOR1","kind":"door","x":527.99,"y":-254.19,"z":-51.59,"heading":256,"type":0},
+{"id":6,"model":"DOOR1","kind":"door","x":2599.44,"y":-507.32,"z":-52.27,"heading":384,"type":0},
+{"id":7,"model":"DOOR1","kind":"door","x":1292.23,"y":-151.24,"z":-52.22,"heading":128,"type":0},
+{"id":8,"model":"DOOR1","kind":"door","x":2653.24,"y":-454.99,"z":-51.95,"heading":384,"type":0},
+{"id":9,"model":"DOOR1","kind":"door","x":2719.55,"y":-418.48,"z":-54.68,"heading":0,"type":0},
+{"id":10,"model":"DOOR1","kind":"door","x":2805.89,"y":-467.19,"z":-51.53,"heading":128,"type":0},
+{"id":11,"model":"DOOR1","kind":"door","x":2420.82,"y":383.13,"z":-51.24,"heading":0,"type":0},
+{"id":12,"model":"DOOR1","kind":"hidden","x":-1657.36,"y":1206.2,"z":114.66,"heading":361.78,"type":54}
+]

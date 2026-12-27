@@ -32,6 +32,7 @@ Reported by earlier work. Paul has not ranked these.
 - **Bard mobs have no songs.** The source data gives them none, so a list has to be found or chosen. See [mob classes](docs/reference/mob-classes.md#where-the-game-differs).
 - **Item catalog leftovers.** 128 items cast something the game does not have, such as horses, resurrection or size changes, and spell scrolls are not used to learn spells. See [item catalog](docs/reference/item-catalog.md#known-gaps).
 - **Item effect leftovers.** The player's own illusion, levitation and invisibility spells are not in the game, though items with them work. The Eye of Zomm does nothing. Items cannot go on the hotbar. See [item effects](docs/reference/item-effects.md#known-gaps).
+- **Door leftovers.** Traps such as spears and falling blocks do no harm, creatures do not ride lifts, and the speed of doors and lifts is an estimate. See [doors](docs/reference/doors.md#where-the-game-differs-or-guesses).
 - **Falling does no damage.** This also makes the Plane of Sky's Gravity Flux, which throws the player upward, weaker than it should be. See [raid bosses](docs/reference/raid-bosses.md#not-in-the-game-yet).
 - **18 skills have no real icon.** Paul can choose them in the game: debug mode, then F8, then Pick icons. Picks are saved in `%APPDATA%\CampCheck\icon-choices.json` on Paul's computer. Someone then has to copy them into `Scripts/Game/Content/Icons.json`. See [icons](docs/reference/icons.md#picking-icons-by-hand) for the steps and a format limit.
 - **Fires do not light their surroundings.** Ask Paul first; Paul has not said whether they want this. See [fire](docs/reference/fire.md).
@@ -47,6 +48,7 @@ Reported by earlier work. Paul has not ranked these.
 - [Mob classes and abilities](docs/reference/mob-classes.md)
 - [Raid bosses](docs/reference/raid-bosses.md)
 - [Equipment looks](docs/reference/equipment-looks.md)
+- [Doors, levers and lifts](docs/reference/doors.md)
 - [Plane of Sky travel](docs/reference/plane-of-sky.md)
 - [Model sizes](docs/reference/model-sizes.md)
 - [Zone populations](docs/reference/zone-populations.md)

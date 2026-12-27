@@ -234,7 +234,7 @@ public partial class GameplaySession : Node
 
         Feedback = new CombatFeedback(_world,this);
         AddChild(Feedback);
-        AddChild(new CombatSounds(_world, this));
+        AddChild(Sounds = new CombatSounds(_world, this));
         WireEvents();
         RegisterEditablePanels();
         _world.Hud.EnableWindowHandles();
@@ -352,6 +352,7 @@ public partial class GameplaySession : Node
         WireRaids();
         WireItemEffects();
         WireSkyTravel();
+        WireDoors();
         Combat.PlayerDied += OnPlayerDied;
         Combat.DamageDealt += OnDamageDealt;
         Combat.MobSwung += mob => Actors.PlayOneShot(mob.DefId, AvatarAnimState.Attack);
@@ -601,7 +602,7 @@ public partial class GameplaySession : Node
             if (HandOver(npc)) return;
             SelectTarget(npc);
         }
-        else ClickPlatform(screenPos);
+        else if (!ClickDoor(screenPos)) ClickPlatform(screenPos);
     }
 
     private void UpdateTargetFrame()
@@ -678,6 +679,10 @@ public partial class GameplaySession : Node
             case Key.Q:
             case Key.F:
                 ToggleAutoAttack();
+                GetViewport().SetInputAsHandled();
+                break;
+            case Key.U:
+                UseNearestDoor();
                 GetViewport().SetInputAsHandled();
                 break;
             case Key.X:
@@ -1094,6 +1099,7 @@ public partial class GameplaySession : Node
         TickGuards(step);
         TickBots(step);
         TickMobPets(step);
+        TickDoors(step);
         ShowBlindness();
 
         if (Character.IsAlive && _reviveTimer <= 0f)

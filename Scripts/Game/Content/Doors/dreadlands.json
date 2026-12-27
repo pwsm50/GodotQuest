@@ -1,0 +1,9 @@
+[
+{"id":1,"model":"CRATEG","kind":"hidden","x":2179.83,"y":-475.02,"z":310.58,"heading":125.32,"type":53,"fixed":true},
+{"id":2,"model":"CRATEG","kind":"hidden","x":1969.6,"y":-309.78,"z":316.11,"heading":416.68,"type":53,"fixed":true},
+{"id":3,"model":"CRATEG","kind":"hidden","x":1978.79,"y":-695.28,"z":311.14,"heading":431.5,"type":53,"fixed":true},
+{"id":4,"model":"CRATEG","kind":"hidden","x":-167.83,"y":-2183.8,"z":8.95,"heading":250.68,"type":53,"fixed":true},
+{"id":5,"model":"CRATEG","kind":"hidden","x":969.72,"y":1768.63,"z":88.27,"heading":197.4,"type":53,"fixed":true},
+{"id":6,"model":"CRATEG","kind":"hidden","x":3890.95,"y":1916.2,"z":606.62,"heading":309.9,"type":53,"fixed":true},
+{"id":7,"model":"CRATEG","kind":"hidden","x":1967.04,"y":-505.48,"z":314,"heading":355.8,"type":53,"fixed":true}
+]

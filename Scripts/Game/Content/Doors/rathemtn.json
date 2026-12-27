@@ -1,0 +1,8 @@
+[
+{"id":5,"model":"DOOR1","kind":"door","x":865.1,"y":4297.88,"z":2.79,"heading":384,"type":0},
+{"id":6,"model":"DOOR5","kind":"door","x":898.53,"y":4122.16,"z":0.48,"heading":256,"type":0},
+{"id":7,"model":"DOOR5","kind":"door","x":1030.58,"y":4183.61,"z":0.44,"heading":128,"type":0},
+{"id":8,"model":"DOOR1","kind":"door","x":-1305.19,"y":4037.63,"z":0.11,"heading":0,"type":0},
+{"id":9,"model":"DOOR1","kind":"door","x":-1319.65,"y":3891.11,"z":-0.48,"heading":256,"type":0},
+{"id":10,"model":"DOOR1","kind":"door","x":-1348.27,"y":3994.35,"z":-0.38,"heading":384,"type":0}
+]

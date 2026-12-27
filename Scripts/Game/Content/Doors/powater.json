@@ -1,0 +1,5 @@
+[
+{"id":2,"model":"POWTRRCKS509","kind":"scenery","x":-118.63,"y":-1276.82,"z":1.12,"heading":91,"type":55},
+{"id":3,"model":"POWTRRCKS509","kind":"scenery","x":-106.43,"y":-1275.26,"z":8.29,"heading":0,"type":55,"incline":256},
+{"id":6,"model":"POWTRSBWL500","kind":"teleporter","x":-166.2,"y":-1274.77,"z":5.03,"heading":336,"type":58,"to":{"zone":"potranquility","x":1030,"y":-1200,"z":-778,"heading":183}}
+]

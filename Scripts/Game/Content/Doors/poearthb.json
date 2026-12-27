@@ -1,0 +1,9 @@
+[
+{"id":1,"model":"POEDRS502","kind":"scenery","x":-780.12,"y":304.93,"z":-141.41,"heading":257,"type":58,"size":200,"fixed":true},
+{"id":2,"model":"POEDRS501","kind":"scenery","x":-131.38,"y":140,"z":-63.99,"heading":384,"type":22,"fixed":true},
+{"id":3,"model":"POEDRS502","kind":"scenery","x":-131.41,"y":180.01,"z":-63.99,"heading":128,"type":22,"fixed":true},
+{"id":4,"model":"POEDRS501","kind":"scenery","x":468.5,"y":140.04,"z":-63.99,"heading":384,"type":22,"fixed":true},
+{"id":5,"model":"POEDRS502","kind":"scenery","x":468.5,"y":180.03,"z":-63.99,"heading":128,"type":22,"fixed":true},
+{"id":6,"model":"POEDRS504","kind":"scenery","x":-780.03,"y":305.37,"z":-68.65,"heading":256,"type":0,"size":125,"fixed":true},
+{"id":7,"model":"POEDRS500","kind":"scenery","x":-820.03,"y":305.3,"z":-68.65,"heading":0,"type":0,"size":125,"fixed":true}
+]

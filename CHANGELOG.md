@@ -1,5 +1,9 @@
 # Camp Check changelog
 
+## Unreleased — Doors, levers and lifts
+
+Every zone has its doors, levers, gates and drawbridges, where EverQuest has them and with its own models and sounds. Click one, or press **U** for the nearest. Locked doors need their key or a rogue with lockpicks. The three lifts of Kelethin and the lift of Paineel carry you up and down. Mistmoore and the City of Mist have theirs too, not yet tried. The runed platforms of the Plane of Sky show their real model. The data covers all zones up to Planes of Power. How fast things move is an estimate. See [doors](docs/reference/doors.md).
+
 ## Unreleased — Coins collect themselves, and a new character sheet layout
 
 Coins from a kill go straight into your purse, and a corpse that held only coins no longer needs looting. Coins still waiting on corpses in an older save are collected when it loads. Raid loot still goes to whoever it is assigned to. On the character sheet, armor is on the left, jewelry and the face slot on the right, and weapons and ammo below the character. Health and endurance bars are gone from there, and experience sits under the stats. Item icons fill their cells, and stack sizes and charges are in the tooltip.

@@ -672,6 +672,7 @@ public partial class EscapeMenuUI : CanvasLayer
             ("Tab / Click", "Select next target / select target"),
             ("F (or Q)", "Toggle auto-attack on the current target"),
             ("H", "Talk to the targeted NPC"),
+            ("U / Click", "Open or close the nearest door or pull its lever / use a door, lever or lift"),
             ("1-0, -, =", "Use a slot on the active hotbar"),
             ("Page Up / Page Down", "Switch the keyboard to another hotbar"),
             ("Right-click hotbar", "Lock position, create a hotbar, clear a slot or delete a bar"),

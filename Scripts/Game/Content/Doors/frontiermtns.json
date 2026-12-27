@@ -1,0 +1,5 @@
+[
+{"id":1,"model":"CRATEG","kind":"hidden","x":-1238.24,"y":-349.61,"z":-119.91,"heading":358.12,"type":53,"fixed":true},
+{"id":2,"model":"CRATEG","kind":"hidden","x":-894.93,"y":-685.95,"z":-121.66,"heading":260.52,"type":53,"fixed":true},
+{"id":12,"model":"FRONTROCK102B","kind":"scenery","x":2129.91,"y":3007.29,"z":221.03,"heading":371,"type":59}
+]

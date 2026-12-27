@@ -1,0 +1,5 @@
+[
+{"id":3,"model":"POTRANCOD500","kind":"teleporter","x":0,"y":0,"z":-294,"heading":1.06,"type":58,"to":{"zone":"potranquility","x":-1140,"y":1925,"z":-877,"heading":185}},
+{"id":7,"model":"CDTHRONE501","kind":"scenery","x":-221.75,"y":-62.9,"z":-96.37,"heading":128,"type":58},
+{"id":12,"model":"CDROCKS507","kind":"teleporter","x":-89.52,"y":-1.59,"z":-95.12,"heading":128,"type":58,"size":60,"to":{"zone":"potranquility","x":-1140,"y":1925,"z":-877,"heading":185}}
+]

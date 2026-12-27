@@ -1,0 +1,6 @@
+[
+{"id":1,"model":"DOOR5","kind":"door","x":1977.32,"y":-2167.61,"z":-7.49,"heading":384,"type":0},
+{"id":2,"model":"DOOR5","kind":"door","x":-993.21,"y":-3747.25,"z":4.88,"heading":170.42,"type":0},
+{"id":3,"model":"DOOR5","kind":"door","x":-2070.66,"y":-1340.53,"z":-9.37,"heading":36.24,"type":0},
+{"id":6,"model":"DOOR1","kind":"door","x":1406.91,"y":123.84,"z":-2.39,"heading":435.82,"type":0}
+]

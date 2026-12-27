@@ -189,7 +189,7 @@ public partial class PlayerController : CharacterBody3D
         _camera = camera;
 
         CollisionLayer = 2;
-        CollisionMask = 1;
+        CollisionMask = 1 | CampCheck.World.ZoneDoors.SolidLayer;
         FloorMaxAngle = Mathf.DegToRad(MaxSlopeDegrees);
         FloorSnapLength = 0.35f;
         FloorStopOnSlope = true;

@@ -1,0 +1,17 @@
+[
+{"id":1,"model":"GMSPIN","kind":"spinner","x":-2992.36,"y":-2541.02,"z":330.81,"heading":156.84,"type":100},
+{"id":2,"model":"KURDOOR100","kind":"door","x":-6488.25,"y":6163.15,"z":35.1,"heading":443,"type":0},
+{"id":3,"model":"KURDOOR100","kind":"door","x":-6463.38,"y":6161.34,"z":35.1,"heading":320.06,"type":0},
+{"id":4,"model":"KURDOOR100","kind":"door","x":-6383.52,"y":6126.57,"z":35.1,"heading":318.06,"type":0},
+{"id":5,"model":"KURDOOR100","kind":"door","x":-6259.06,"y":6015.04,"z":35.1,"heading":321.6,"type":0},
+{"id":6,"model":"KURDOOR100","kind":"door","x":-6212.25,"y":5887.03,"z":35.1,"heading":450.8,"type":0},
+{"id":7,"model":"KURDOOR100","kind":"door","x":-6385.53,"y":6389.48,"z":35.1,"heading":64.14,"type":0},
+{"id":8,"model":"KURDOOR100","kind":"door","x":-6392.95,"y":6464.82,"z":35.1,"heading":192.18,"type":0},
+{"id":9,"model":"KURDOOR100","kind":"door","x":-6273.76,"y":6265.06,"z":35.1,"heading":65.42,"type":0},
+{"id":10,"model":"KURDOOR100","kind":"door","x":-6200.64,"y":6366.59,"z":35.1,"heading":320.66,"type":0},
+{"id":11,"model":"KURDOOR100","kind":"door","x":-6012.06,"y":6263.91,"z":35.1,"heading":321.34,"type":0},
+{"id":12,"model":"KURDOOR100","kind":"door","x":-6008.03,"y":6233.93,"z":35.1,"heading":449.72,"type":0},
+{"id":13,"model":"KURDOOR100","kind":"door","x":-5982.68,"y":6054.24,"z":35.1,"heading":192.8,"type":0},
+{"id":14,"model":"KURDOOR100","kind":"door","x":-6024.72,"y":6024.93,"z":35.1,"heading":62.02,"type":0},
+{"id":15,"model":"CRATEG","kind":"hidden","x":3195.34,"y":4349.26,"z":4.41,"heading":113.6,"type":53,"fixed":true}
+]
