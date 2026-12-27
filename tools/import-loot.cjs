@@ -1,6 +1,6 @@
-// Builds the game's loot tables and dropped items from an EQMacEmu (TAKP) database dump.
+// Builds the game's loot tables, merchant stock and the items of both from an EQMacEmu (TAKP) database dump.
 // node tools/import-loot.cjs <alkabor_*.sql> [quarm_*.sql]
-// The optional second dump is only compared, never imported. See docs/reference/loot-tables.md.
+// The optional second dump is only compared, never imported. See docs/reference/loot-tables.md and merchants.md.
 const fs=require('fs'),path=require('path');
 const repo=path.join(__dirname,'..'),zonesDir=path.join(repo,'docs/research/zone-populations/zones');
 const [,,source,compare]=process.argv;
@@ -17,7 +17,7 @@ const anyState=x=>[FLAGS,...EARLIER].some(flags=>active(x,flags));
 function split(s){return (s||'').split(',').filter(Boolean)}
 
 function readDump(file){
-  const want=new Set(['npc_types','loottable','loottable_entries','lootdrop','lootdrop_entries','items','global_loot','spells_new']);
+  const want=new Set(['npc_types','loottable','loottable_entries','lootdrop','lootdrop_entries','items','global_loot','spells_new','merchantlist']);
   const t=fs.readFileSync(file,'latin1'),cols={},db={};
   for(const m of t.matchAll(/^CREATE TABLE `(\w+)` \(([\s\S]*?)^\)/gm))
     if(want.has(m[1])) { cols[m[1]]=[...m[2].matchAll(/^\s*`(\w+)`/gm)].map(x=>x[1]); db[m[1]]=[]; }
@@ -49,7 +49,7 @@ function readDump(file){
   const index=(rows,key)=>new Map(rows.map(r=>[r[key],r]));
   return {npcs:index(db.npc_types,'id'),items:index(db.items,'id'),tables:index(db.loottable,'id'),drops:index(db.lootdrop,'id'),
     tableEntries:group(db.loottable_entries,'loottable_id'),dropEntries:group(db.lootdrop_entries,'lootdrop_id'),
-    globals:db.global_loot,spells:index(db.spells_new,'id')};
+    globals:db.global_loot,stock:group(db.merchantlist,'merchantid'),spells:index(db.spells_new,'id')};
 }
 const db=readDump(source);
 
@@ -161,16 +161,31 @@ for(const z of zones){
   }
 }
 
+// ---------------------------------------------------------------- merchants
+const dropped=new Set(used),merchants={},faydark={},stock={},prices={};
+for(const z of zones) for(const id of z.types){
+  if(laterOnly.has(id)) continue;
+  const n=db.npcs.get(id),list=(db.stock.get(n.merchant_id)??[]).filter(x=>active(x)&&db.items.has(x.item)&&!later(x.item)).sort((a,b)=>a.slot-b.slot);
+  if(!n.merchant_id||!list.length) continue;
+  stock[n.merchant_id]=list.map(x=>x.item);
+  for(const {item} of list){ const i=db.items.get(item); used.add(item); prices[item]=Math.round(i.price*i.sellrate); }
+  // The creatures of Greater Faydark have numbers from another database, so its merchants go by name.
+  if(z.short==='gfaydark') faydark[clean(n.name)]=[n.merchant_id,n.greed]; else merchants[id]=[n.merchant_id,n.greed];
+}
+
 // ---------------------------------------------------------------- items
 const CLASSES='WARRIOR CLERIC PALADIN RANGER SHADOWKNIGHT DRUID MONK BARD ROGUE SHAMAN NECROMANCER WIZARD MAGICIAN ENCHANTER'.split(' ');
 const RACES='Human Barbarian Erudite,Wood Elf,High Elf,Dark Elf,Half Elf,Dwarf,Troll,Ogre,Halfling,Gnome'.replace('Human Barbarian Erudite','Human,Barbarian,Erudite').split(',');
 const STATS={ac:'AC',hp:'HP',mana:'MANA',astr:'STR',asta:'STA',aagi:'AGI',adex:'DEX',awis:'WIS',aint:'INT',acha:'CHA',
   mr:'SV_MAGIC',fr:'SV_FIRE',cr:'SV_COLD',dr:'SV_DISEASE',pr:'SV_POISON'};
 const slug=s=>s.toLowerCase().replace(/[`']/g,'').replace(/[^a-z0-9]+/g,'_').replace(/^_|_$/g,'');
-const names=new Map; for(const id of used){const k=slug(db.items.get(id).Name);names.set(k,(names.get(k)??0)+1)}
+// Saves hold these ids. What only merchants sell comes last and never changes the id of something that drops.
+const names=new Map; for(const id of dropped){const k=slug(db.items.get(id).Name);names.set(k,(names.get(k)??0)+1)}
+const sold=[...used].filter(id=>!dropped.has(id)).sort((a,b)=>a-b),taken=new Set([...names.keys()]);
+const soldKeys=new Map; for(const id of sold){const k=slug(db.items.get(id).Name);soldKeys.set(id,taken.has(k)?`${k}_${id}`:k);taken.add(k)}
 const spell=id=>id>0?db.spells.get(id)?.name:undefined;
-const items=[...used].sort((a,b)=>a-b).map(id=>{
-  const i=db.items.get(id),key=slug(i.Name),o={eq:id,id:names.get(key)>1?`${key}_${id}`:key,name:i.Name.replace(/`/g,"'").trim(),icon:i.icon,price:i.price,type:i.itemtype};
+const items=[...[...dropped].sort((a,b)=>a-b),...sold].map(id=>{
+  const i=db.items.get(id),key=slug(i.Name),o={eq:id,id:soldKeys.get(id)??(names.get(key)>1?`${key}_${id}`:key),name:i.Name.replace(/`/g,"'").trim(),icon:i.icon,price:i.price,type:i.itemtype};
   const set=(k,v)=>{if(v) o[k]=v};
   set('slots',i.slots);
   const stats={}; for(const k in STATS) if(i[k]) stats[STATS[k]]=i[k];
@@ -196,6 +211,8 @@ const lines=(o,f)=>'{\n'+Object.entries(o).map(([k,v])=>`${JSON.stringify(k)}:${
 const out=path.join(repo,'Scripts/Game/Content');
 fs.writeFileSync(path.join(out,'Loot.items.json'),'[\n'+items.map(i=>JSON.stringify(i)).join(',\n')+'\n]\n');
 fs.writeFileSync(path.join(out,'Loot.tables.json'),`{"source":${JSON.stringify(path.basename(source))},\n"zones":${lines(zoneIndex)},\n"npcs":${lines(npcs)},\n"tables":${lines(tables)},\n"drops":${lines(drops)}}\n`);
+
+fs.writeFileSync(path.join(out,'Merchants.json'),`{"source":${JSON.stringify(path.basename(source))},\n"npcs":${lines(merchants)},\n"faydark":${lines(faydark)},\n"stock":${lines(stock)},\n"prices":${JSON.stringify(prices)}}\n`);
 
 // ---------------------------------------------------------------- readable reports
 /** Chance in percent that one kill yields at least one of each item. */
@@ -251,4 +268,4 @@ if(compare){
 }
 fs.writeFileSync(path.join(docs,'README.md'),`# Loot by zone\n\nGenerated by \`tools/import-loot.cjs\` from \`${path.basename(source)}\`. [How the tables work and where they come from](../../reference/loot-tables.md).\n\n| Zone | Creature types | With loot or coin | With neither |\n| --- | --- | --- | --- |\n${summary.join('\n')}\n\n## Left out\n\nThese drops carry a required level, which no classic item had. The database does not mark them as later: ${[...rejected].sort().join(', ')}.\n${cross}`);
 console.log('removed drops that are back:',[...removed].map(id=>db.items.get(id).Name).sort().join(', '));
-console.log({npcs:Object.keys(npcs).length,laterOnly:laterOnly.size,tables:Object.keys(tables).length,drops:Object.keys(drops).length,items:items.length,maxIcon:Math.max(...items.map(i=>i.icon)),minIcon:Math.min(...items.map(i=>i.icon))});
+console.log({npcs:Object.keys(npcs).length,laterOnly:laterOnly.size,tables:Object.keys(tables).length,drops:Object.keys(drops).length,items:items.length,merchants:Object.keys(merchants).length+Object.keys(faydark).length,stockLists:Object.keys(stock).length,soldOnly:sold.length,maxIcon:Math.max(...items.map(i=>i.icon)),minIcon:Math.min(...items.map(i=>i.icon))});

@@ -1,0 +1,82 @@
+using System.Text.Json;
+using CampCheck.Game.Characters;
+using CampCheck.Game.Combat;
+using CampCheck.Game.Content;
+
+namespace CampCheck.Game.Items;
+
+/// <summary>One thing for sale. Price is in copper before the merchant's markup. Teaches holds the abilities behind a scroll.</summary>
+internal sealed record Offer(ItemDef Item, int Price, IReadOnlyList<AbilityDef> Teaches)
+{
+    internal bool IsScroll => MerchantStock.ScrollName(Item.Name) != null;
+}
+
+/// <summary>
+/// What each merchant sells, from Merchants.json (written by tools/import-loot.cjs).
+/// Sources, prices and gaps are in docs/reference/merchants.md.
+/// </summary>
+internal static class MerchantStock
+{
+    /// <summary>Npcs and Faydark give a stock list and the merchant's greed in percent, by creature type and by name.</summary>
+    internal sealed record Data(Dictionary<int, int[]> Npcs, Dictionary<string, int[]> Faydark, Dictionary<int, int[]> Stock, Dictionary<int, int> Prices);
+
+    private static readonly Lazy<Data> Loaded = new(() =>
+    {
+        using var stream = typeof(MerchantStock).Assembly.GetManifestResourceStream("Merchants.json")
+            ?? throw new InvalidOperationException("Merchants.json is not embedded");
+        return JsonSerializer.Deserialize<Data>(stream, new JsonSerializerOptions(JsonSerializerDefaults.Web))!;
+    });
+    internal static Data Source => Loaded.Value;
+
+    private static readonly Lazy<ILookup<string, AbilityDef>> Spells = new(() => AbilityDatabase.All
+        .Where(a => a.Kind is AbilityKind.Spell or AbilityKind.Song).ToLookup(a => Plain(a.Name)));
+    private static readonly Lazy<Dictionary<string, int>> ScrollPrices = new(() =>
+    {
+        var prices = new Dictionary<string, int>();
+        foreach (var (item, price) in Source.Prices)
+            if (ScrollName(ItemDatabase.Get(DroppedItems.IdOf(item))!.Name) is { } spell) prices[Plain(spell)] = price;
+        return prices;
+    });
+
+    private static string Plain(string name) => string.Concat(name.Where(char.IsLetterOrDigit)).ToLowerInvariant();
+
+    /// <summary>The spell or song that a scroll is named after, or null for everything else.</summary>
+    internal static string? ScrollName(string item)
+        => item.StartsWith("Spell: ", StringComparison.OrdinalIgnoreCase) || item.StartsWith("Song: ", StringComparison.OrdinalIgnoreCase)
+            ? item[(item.IndexOf(':') + 2)..] : null;
+
+    /// <summary>What a merchant asks for this ability's scroll, or null when no scroll of that name is sold.</summary>
+    internal static int? ScrollPrice(AbilityDef ability) => ScrollPrices.Value.TryGetValue(Plain(ability.Name), out int price) ? price : null;
+
+    private static int[]? Find(string zone, NpcDef npc)
+        => zone.Equals("gfaydark", StringComparison.OrdinalIgnoreCase) ? Source.Faydark.GetValueOrDefault(npc.Name) : Source.Npcs.GetValueOrDefault(npc.NpcTypeId);
+
+    internal static int Greed(string zone, NpcDef npc) => Find(zone, npc)?[1] ?? 0;
+
+    /// <summary>The researched stock, or what a hand-written merchant was given when the research has none.</summary>
+    internal static List<Offer> For(string zone, NpcDef npc)
+    {
+        static Offer Make(ItemDef item, int price)
+            => new(item, Math.Max(1, price), ScrollName(item.Name) is { } spell ? Spells.Value[Plain(spell)].ToList() : []);
+        if (Find(zone, npc) is { } found)
+            return Source.Stock[found[0]].Select(eq => Make(ItemDatabase.Get(DroppedItems.IdOf(eq))!, Source.Prices[eq])).ToList();
+        return npc.SellsItems.Select(ItemDatabase.Get).OfType<ItemDef>().Select(item => Make(item, item.ValueCopper)).ToList();
+    }
+
+    /// <summary>
+    /// How many times the listed price a merchant asks: 1.25 at 75 charisma and never under 1.05. The curve is the
+    /// emulator's fit to recorded prices, for a merchant who neither likes nor dislikes the buyer.
+    /// </summary>
+    internal static double Markup(int charisma, int greed)
+    {
+        double extra = greed / 100.0;
+        double asked = charisma <= 60 ? 1 + (120 - charisma) / 220.0 + extra
+            : charisma <= 75 ? 1.25 + extra
+            : greed > 0 ? -.2487768 + 1.8484118 / (1 + Math.Pow(charisma / 135.1495, 1.001983)) + .25 + extra
+            : 1 / (1 - (115 - charisma) * .004);
+        // The straight line would pass zero far above any real charisma.
+        return charisma >= 115 && greed == 0 ? 1.05 : Math.Max(1.05, asked);
+    }
+
+    internal static int Asking(int price, double markup) => Math.Max(1, (int)Math.Round(price * markup));
+}

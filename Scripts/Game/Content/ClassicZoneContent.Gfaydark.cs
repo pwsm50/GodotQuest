@@ -47,7 +47,9 @@ public static partial class ClassicZoneContentDatabase
             "Fine wood and steel from Kelethin. Bows, blades, and staves for the Fier'Dal.",
             "rusty_short_sword", "rusty_long_sword", "rusty_dagger", "rusty_mace", "rusty_quarterstaff", "fine_steel_long_sword", "fine_steel_dagger");
         b.AddCityMerchant("merchant_kelethin_provisions", "Kelethin Provisioner", "elf", 5.0f, 14f, -6f,
-            "Food, water, and trail supplies for the forest. Safe travels beneath the leaves.");
+            "Food, water, and trail supplies for the forest. Safe travels beneath the leaves.",
+            // No source knows the merchant who stands here, so this is the general stock of the neighbors.
+            "torch", "small_lantern", "large_lantern", "iron_ration", "ration", "water_flask", "mead", "bandages");
 
         // ----- Zone lines. Offsets come from the P99/Atlas map directions and are approximate relative to the focus. -----
         b.AddZoneLine("crushbone", 0f, -170f, 6f, 0f, 140f, 0f, "Crushbone lies to the north of Greater Faydark; static orc camps ring the tunnel (P99/PEQ).");

@@ -25,12 +25,6 @@ Known gaps to tackle later, for Paul, ChatGPT, Claude or anyone else picking up 
 - **Done when:** clicking an item casts its effect, weapon procs fire in combat, and worn effects apply while the item is on.
 - **Start at:** [loot tables](docs/reference/loot-tables.md#known-gaps) for the item data and [mob classes](docs/reference/mob-classes.md) for the spell system. The Guise also needs working illusions (see below).
 
-### 3. Merchant stock
-
-- **Now:** most of the merchants added with the zone populations stand in place but have nothing to sell.
-- **Done when:** they sell what their EverQuest counterparts sold, and buying works.
-- **Start at:** [zone populations](docs/reference/zone-populations.md) and `tools/build-populations.cjs`.
-
 ### 4. Plane of Sky travel
 
 - **Now:** Sirran the Lunatic does not trade trinkets for island keys, and the runed platforms that teleport between islands do not exist.
@@ -55,6 +49,7 @@ Reported by earlier work. Paul has not ranked these.
 
 - **Two creatures never appear.** Gkzzallk (Plane of Sky) needs a payment of gold that is not written. Hollish Tnoops waits for the death of Shintl Lowbrew, who cannot be attacked. See [zone populations](docs/reference/zone-populations.md#not-in-the-game).
 - **Journeyman's Boots quest.** The quest is not in the game, although its pieces drop.
+- **Most spells on sale are not in the game.** Merchants list 650 scrolls, and about 550 of them have no matching ability yet. See [merchants](docs/reference/merchants.md#scrolls).
 - **Bard mobs have no songs.** The source data gives them none, so a list has to be found or chosen. See [mob classes](docs/reference/mob-classes.md#where-the-game-differs).
 - **Illusion, levitation and invisibility spells do nothing.** See [mob classes](docs/reference/mob-classes.md#where-the-game-differs).
 - **Falling does no damage.** This also makes the Plane of Sky's Gravity Flux, which throws the player upward, weaker than it should be. See [raid bosses](docs/reference/raid-bosses.md#not-in-the-game-yet).
@@ -66,6 +61,7 @@ Reported by earlier work. Paul has not ranked these.
 ## Where to read more
 
 - [Loot tables](docs/reference/loot-tables.md)
+- [Merchants](docs/reference/merchants.md)
 - [Mob classes and abilities](docs/reference/mob-classes.md)
 - [Raid bosses](docs/reference/raid-bosses.md)
 - [Zone populations](docs/reference/zone-populations.md)

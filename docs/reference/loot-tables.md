@@ -55,7 +55,7 @@ In `tools/import-loot.cjs`, `FLAGS` is the state of March 2000 and `EARLIER` the
 
 ## In the game
 
-- `Scripts/Game/Content/Loot.tables.json` holds the tables and `Loot.items.json` the 2,515 items. Both are written by the importer, so do not edit them by hand.
+- `Scripts/Game/Content/Loot.tables.json` holds the tables and `Loot.items.json` the 2,515 items, followed by 1,321 that only [merchants](merchants.md) sell. Both are written by the importer, so do not edit them by hand.
 - `LootTables.Find` picks the table by the creature's type number in the source, never by `NpcDef.Id`. Greater Faydark has numbers from another database, and older hand-written NPCs have none. Those go by name and nearest level in the zone, then by the same name in any zone within three levels. A creature that is still unknown gives its own coin and no items.
 - `LootTables.Roll` follows the emulator's rules. A table has coin and several lists. Each list is tried a number of times at a probability. A list without limits rolls every item on its own. A list with a limit or minimum picks items by weight, and the minimum picks always succeed.
 - `DroppedItems` turns the item rows into game items. A hand-written item with the same name and slot keeps its id and look, and takes the sourced stats, damage, delay, classes, magic flag and sell value. Dropped items carry their own EverQuest icon number.
@@ -67,4 +67,4 @@ Put the two extracted SQL dumps anywhere outside the project, then run:
 
 `node tools/import-loot.cjs <takp.sql> [quarm.sql]`
 
-It rewrites both JSON files and the zone pages.
+It rewrites both JSON files, `Merchants.json` and the zone pages. Without the second dump, the comparison in the zone pages' README is dropped, so restore that file with git.

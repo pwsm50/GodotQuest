@@ -282,16 +282,9 @@ internal sealed class ZoneBuilder
         };
         merchant.SellsItems.AddRange(itemIds);
         Zone.Npcs.Add(merchant);
-        if (itemIds.Length > 0)
-        {
-            AddDialog(dialogId, intro,
-                Opt("Show me your wares.", "", DialogAction.OpenVendor),
-                Opt("Farewell.", "", DialogAction.End));
-        }
-        else
-        {
-            AddDialog(dialogId, intro, Opt("Farewell.", "", DialogAction.End));
-        }
+        AddDialog(dialogId, intro,
+            Opt("Show me your wares.", "", DialogAction.OpenVendor),
+            Opt("Farewell.", "", DialogAction.End));
         return merchant;
     }
 

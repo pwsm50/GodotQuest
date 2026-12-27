@@ -11,6 +11,7 @@ internal static class LootChecks
     {
         static void Check(bool ok,string message) { if(!ok) throw new InvalidOperationException(message); }
         LootTableChecks.Run();
+        MerchantChecks.Run(world.Gameplay!,world);
         var inv=new Inventory();
         Check(inv.Root.Slots.Length==12 && inv.Store("bone_chip",21)==0 && inv.Root.Slots[1]?.Count==1,"stack spill");
         Check(inv.Store("field_pouch",2)==0,"unstackable pouches");

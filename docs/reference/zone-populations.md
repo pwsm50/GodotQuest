@@ -47,7 +47,7 @@ Ids stay fixed because saves use them: a spawn is `<zone>_spawn_<TAKP spawn2 id>
 - 1,652 points of later expansions or patches, 48 boats and 184 invisible helpers are left out on purpose.
 - Gkzzallk needs a payment of gold. Sirran's key trades are not written.
 - Hollish Tnoops waits for the death of Shintl Lowbrew, who cannot be attacked.
-- Most merchants have no stock. They stand in place and sell nothing.
+- 13 merchants have no stock. See [merchants](merchants.md#known-gaps).
 - The Keeper's four hour lock is not saved.
 - In the Plane of Hate about nine creatures cross between floors through the air for part of their route.
 

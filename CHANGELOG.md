@@ -1,5 +1,9 @@
 # Camp Check changelog
 
+## Unreleased — Merchants sell their wares
+
+1,024 merchants sell what their EverQuest counterparts sold, from water flasks to spell scrolls, at prices that charisma lowers. Goods go to the inventory, singly or by the stack. Most merchants open their wares as soon as you talk to them. Class scrolls above level 20 now cost what the scroll of that name costs in EverQuest. The lists come from a later emulator database set to March 2000. 13 merchants stay empty, and most of the scrolls belong to spells the game does not have yet. See [merchants](docs/reference/merchants.md).
+
 ## Unreleased — Every launch zone has its population
 
 72 launch zones now hold their researched creatures: 10,924 spawn points with their own timers, chances, hours, routes and factions. Rare creatures share pools with their placeholders, Quillmane included. Night and day change who is out. Deaths can bring something else, which builds the Plane of Sky boss chain. Creatures attack on sight by the character's race, class and deity.

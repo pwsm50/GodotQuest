@@ -639,7 +639,7 @@ public static class MerchantSpellCatalog
         => AbilityDatabase.GetVendorSpells(className, VendorMinLevelExclusive, Math.Clamp(playerLevel, 1, ClassicLeveling.MaxLevel));
 
     public static int GetScrollPriceCopper(AbilityDef ability)
-        => ability == null ? 0 : (ability.Level <= 0 ? 100 : ability.Level * ability.Level * 12);
+        => ability == null ? 0 : Items.MerchantStock.ScrollPrice(ability) ?? (ability.Level <= 0 ? 100 : ability.Level * ability.Level * 12);
 
     public static IReadOnlyDictionary<string, int> GetScrollPrices(string className, int playerLevel)
     {
@@ -653,7 +653,7 @@ public static class MerchantSpellCatalog
     /// Purchases a level 21+ scroll from the class guild merchant. The coin check is delegated so the lead can
     /// connect inventory/coin; when no wallet callback is supplied the purchase succeeds for UI testing.
     /// </summary>
-    public static bool TryBuyScroll(CharacterState character, string abilityId, out int priceCopper, Func<int, bool>? payCoins = null)
+    public static bool TryBuyScroll(CharacterState character, string abilityId, out int priceCopper, Func<int, bool>? payCoins = null, double markup = 1)
     {
         priceCopper = 0;
         AbilityDef? ability = AbilityDatabase.Get(abilityId);
@@ -661,7 +661,7 @@ public static class MerchantSpellCatalog
         if (ability.ClassName != AbilityDatabase.NormalizeClass(character.Class.ToString())) return false;
         if (ability.Level <= VendorMinLevelExclusive || ability.Level > character.Level) return false;
         if (character.HasLearned(ability.Id)) return false;
-        priceCopper = GetScrollPriceCopper(ability);
+        priceCopper = Items.MerchantStock.Asking(GetScrollPriceCopper(ability), markup);
         if (payCoins != null && !payCoins(priceCopper)) return false;
         return character.LearnAbility(ability.Id, "merchant");
     }

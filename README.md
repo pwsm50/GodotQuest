@@ -8,7 +8,7 @@ Drag any edge or corner of an unlocked hotbar or chat panel. Hotbars snap to the
 
 Press **Enter** or **/** for chat. Target an NPC and use `/moblog [optional note]` to append a report. `/moblogclear` archives the current reports. `/logs` shows the active files. See [chat commands and mob reports](docs/reference/chat-and-reports.md).
 
-Every creature drops its own classic loot. See [loot tables](docs/reference/loot-tables.md) for the source and gaps, and [loot by zone](docs/research/loot/README.md) for the chances.
+Merchants sell their classic stock ([merchants](docs/reference/merchants.md)). Every creature drops its own classic loot. See [loot tables](docs/reference/loot-tables.md) for the source and gaps, and [loot by zone](docs/research/loot/README.md) for the chances.
 
 See [zone populations](docs/reference/zone-populations.md) for the spawns, timers and routes of the launch zones.
 

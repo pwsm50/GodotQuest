@@ -374,6 +374,12 @@ public partial class GameplaySession : Node
         Content.VendorRequested += OnVendorRequested;
 
         Vendor.Message += text => ShowMessage(text);
+        Vendor.ItemPurchased += (id, count) =>
+        {
+            Content.NotifyItemCollected(id, count);
+            Sheet.UpdateBag();
+            WorldChanged?.Invoke();
+        };
         Vendor.ScrollPurchased += abilityId =>
         {
             AbilityDef? ability = AbilityDatabase.Get(abilityId);
@@ -505,19 +511,20 @@ public partial class GameplaySession : Node
     private void OnVendorRequested(SpawnedNpc npc)
     {
         string cls = npc.Def.SellsSpells ?? "";
-        if (string.IsNullOrWhiteSpace(cls))
+        var stock = MerchantStock.For(_world.ZoneCode, npc.Def);
+        if (stock.Count == 0 && string.IsNullOrWhiteSpace(cls))
         {
             ShowMessage($"{npc.Name} has nothing to sell.");
             return;
         }
-        if (!SpellVendorUI.ClassHasVendorScrolls(cls))
+        if (stock.Count == 0 && !SpellVendorUI.ClassHasVendorScrolls(cls))
         {
             ShowMessage($"{npc.Name} sells spells, but {Character.ClassName}s have no vendor scrolls.");
             return;
         }
         Vendor.PayCoins = Combat.TrySpendCoins;
-        Vendor.Open(cls, npc.Name);
-        if (Vendor.Items.Count == 0)
+        Vendor.OpenShop(cls, npc.Name, stock, MerchantStock.Greed(_world.ZoneCode, npc.Def));
+        if (Vendor.Items.Count == 0 && stock.Count == 0)
             ShowMessage($"{npc.Name} has no scrolls for your level yet (vendor scrolls start above level {ClassicLeveling.AutoGrantMaxLevel}).");
     }
 
@@ -976,8 +983,11 @@ public partial class GameplaySession : Node
     {
         if (Target == null) { ShowMessage("Target an NPC first (Tab or click), then press H."); return; }
         if (Target.Def.IsAttackable && (Target.Def.DialogId == null || _combatMobs.TryGetValue(Target.Def.Id, out var foe) && foe.Aggroed)) { ShowMessage("You cannot talk to a hostile mob."); return; }
-        if (string.IsNullOrWhiteSpace(Target.Def.DialogId)) { ShowMessage($"{Target.Name} has nothing to say."); return; }
+        bool silent = string.IsNullOrWhiteSpace(Target.Def.DialogId);
+        if (silent && !Target.Def.IsMerchant) { ShowMessage($"{Target.Name} has nothing to say."); return; }
         if (!InTalkRange(Target)) { ShowMessage($"Move closer to {Target.Name} to talk."); return; }
+        // Most merchants have no lines of their own and go straight to their wares.
+        if (silent) { OnVendorRequested(Target); return; }
         IReadOnlyList<DialogOptionView>? options = Content.StartDialog(Target.Def.Id);
         if (options == null) ShowMessage($"{Target.Name} has nothing to say.");
         _hudTimer = 1f;
