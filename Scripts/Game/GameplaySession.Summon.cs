@@ -40,7 +40,7 @@ public partial class GameplaySession
         if (made.Count == 0) return made;
         foreach (var npc in made)
             if (_combatMobs.TryGetValue(npc.Id, out var foe)) foe.DebugUnkillable = DebugTools?.ProtectSpawns == true;
-        SelectTarget(made[0], false);
+        SelectTarget(made[0]);
         WorldChanged?.Invoke();
         return made;
     }

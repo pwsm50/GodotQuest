@@ -105,7 +105,7 @@ public partial class GameplaySession
 
     private void ClearBots()
     {
-        if(_bots.Any(b=>b.Actor==Target)) SelectTarget(null,false);
+        if(_bots.Any(b=>b.Actor==Target)) SelectTarget(null);
         Parties.Quiet=true;
         foreach(var b in _bots)
         {

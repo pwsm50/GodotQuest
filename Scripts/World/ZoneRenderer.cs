@@ -18,9 +18,12 @@ public partial class ZoneRenderer : Node3D
     public int BlockCount { get; private set; }
     public int DrawCount { get; private set; }
     public int Triangles { get; private set; }
+    /// <summary>How many of the triangles close a floor that EverQuest left open from below.</summary>
+    public int Undersides { get; private set; }
 
-    internal void Build(List<ZoneBlock> blocks)
+    internal void Build(List<ZoneBlock> blocks, int undersides)
     {
+        Undersides = undersides;
         Name = "Zone";
         foreach (var block in blocks)
         {

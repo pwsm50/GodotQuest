@@ -337,8 +337,9 @@ public static class SelfTestRunner
             var unseen = meta.Materials.Where(m => m.AlphaMode == MaterialAlphaModes.Blend && m.BaseColorFactor is [_, _, _, 0f]).Select(m => m.Id).ToHashSet();
             byte[][] baked = ZoneCacheReader.ReadCellFiles(ZoneCacheReader.ZoneDir(session.CacheRoot, session.ZoneCode), meta);
             int left = baked.Sum(b => ZoneBinary.ReadCell(b).Lods.First(l => l.Tier == 0).Surfaces.Where(s => unseen.Contains(s.MaterialId)).Sum(s => s.TriangleCount));
-            Check(session.Zone.Triangles + session.Fire.CardTriangles + left == tier0Triangles && tier0Triangles > 0,
-                $"triangles on the graphics card: {session.Zone.Triangles:N0}, fire cards replaced: {session.Fire.CardTriangles:N0}, invisible ones left out: {left:N0}");
+            Check(session.Zone.Triangles - session.Zone.Undersides + session.Fire.CardTriangles + left == tier0Triangles && tier0Triangles > 0,
+                $"triangles on the graphics card: {session.Zone.Triangles:N0}, undersides added: {session.Zone.Undersides:N0}, fire cards replaced: {session.Fire.CardTriangles:N0}, invisible ones left out: {left:N0}");
+            OpenFloorChecks.Rules(Check);
             Check(meta.Stats.Tier2Triangles < meta.Stats.Tier0Triangles, $"LOD reduces triangles: tier0={meta.Stats.Tier0Triangles:N0} → tier2={meta.Stats.Tier2Triangles:N0}");
             bool stitched = CellBordersStitched(session, meta, out int stitchedEdges, out int seamMismatches);
             Check(stitched, $"shared cell borders stitch across LOD tiers ({stitchedEdges} edges, {seamMismatches} mismatches)");

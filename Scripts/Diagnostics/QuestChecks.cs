@@ -261,7 +261,7 @@ internal static class QuestChecks
             if (!npc.IsAlive || !engine.Handles(npc, "say") || npc.Def.IsRaidBoss) continue;
             asked++;
             Near(npc);
-            game.SelectTarget(npc, announce: false);
+            game.SelectTarget(npc);
             if (!game.Converse(npc, "Hail, " + npc.Name)) continue;
             answered++;
             if (!npc.IsAlive || !game.Content.InDialog) continue;

@@ -242,9 +242,10 @@ public sealed class WorldSession
         await NextFrame(host);
 
         var meshWatch = Stopwatch.StartNew();
+        int undersides = 0;
         Task<List<ZoneBlock>> meshTask = EngineWork.Run(() =>
         {
-            var cells = ZoneCacheReader.BuildBlocks(cellBytes, meta, zoneMaterials, s => fire.Take(s) || smoke.Take(s));
+            var cells = ZoneCacheReader.BuildBlocks(cellBytes, meta, zoneMaterials, out undersides, s => fire.Take(s) || smoke.Take(s));
             fire.Solve();
             smoke.Solve();
             return cells;
@@ -291,7 +292,7 @@ public sealed class WorldSession
 
         session.Zone = new ZoneRenderer { Name = "Zone" };
         session.WorldRoot.AddChild(session.Zone);
-        session.Zone.Build(blocks);
+        session.Zone.Build(blocks, undersides);
 
         session.Fire = fire;
         session.WorldRoot.AddChild(fire.Build(sky.Environment.FogDensity));
