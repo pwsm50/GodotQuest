@@ -26,7 +26,7 @@ public partial class PlayerController : CharacterBody3D
     public const float Gravity = 24f;
     public const float StepHeight = 1.0f;
     private const float MaxSlopeDegrees = 80f;
-    private const float FullSpeedDegrees = 60f;
+    private const float FullSpeedDegrees = 65f;
     public const float CapsuleRadius = 0.36f;
     public const float CapsuleHeight = 1.8f;
     public const float PivotHeight = 1.55f;
@@ -653,11 +653,13 @@ public partial class PlayerController : CharacterBody3D
         // Solve n·v = 0 by changing only elevation. Projecting onto the plane
         // along its normal would also push the player sideways on a cross-slope.
         if (normal.Y <= 0f) return Vector3.Zero;
-        float degrees = Mathf.RadToDeg(Mathf.Acos(Math.Clamp(normal.Y, 0f, 1f)));
-        float factor = 1f - .02f * Math.Clamp(degrees - FullSpeedDegrees, 0f, MaxSlopeDegrees - FullSpeedDegrees);
         var tangent = horizontal;
         tangent.Y = -normal.Dot(horizontal) / normal.Y;
-        return tangent.Normalized() * (horizontal.Length() * factor);
+        // Stairs drawn as ramps look no different from hills here, so both cover full ground up to 65 degrees.
+        // Steeper ground slows down gradually until it is too steep to stand on.
+        float degrees = Mathf.RadToDeg(Mathf.Acos(Math.Clamp(normal.Y, 0f, 1f)));
+        float steepness = Math.Clamp((degrees - FullSpeedDegrees) / (MaxSlopeDegrees - FullSpeedDegrees), 0f, 1f);
+        return tangent.Lerp(tangent.Normalized() * (horizontal.Length() * .6f), steepness);
     }
 
     private void MoveAlongGround(Vector3 horizontal, float dt)
@@ -667,22 +669,22 @@ public partial class PlayerController : CharacterBody3D
         var start = GlobalPosition;
         for (int pass = 0; pass < MaxSlides && remaining > .00001f; pass++)
         {
+            // The round bottom of the body meets the edge of a step at a steep angle, although the step itself is level.
+            if (IsSteep(normal) && TryStep(horizontal * remaining)) break;
             var motion = GroundVelocity(horizontal, normal) * remaining;
             var hit = MoveAndCollide(motion, false, SafeMargin);
             if (hit == null) break;
             var next = hit.GetNormal();
-            // Only attempt a step at a wall. Short horizontal travel is normal
-            // on steep hills, even when covering the full intended distance.
+            float fraction = hit.GetRemainder().Length() / Math.Max(motion.Length(), .000001f);
             if (next.Y < MathF.Cos(FloorMaxAngle) - .0001f)
             {
-                if (Math.Abs(next.Y) < .01f && TryStepUp(horizontal * remaining)) break;
+                if (TryStep(horizontal * remaining * Math.Min(1f, fraction))) break;
                 // Preserve ordinary wall sliding for the unused portion of the tick.
                 Velocity = hit.GetRemainder() / dt;
                 MoveAndSlide();
                 ApplyFloorSnap();
                 return;
             }
-            float fraction = hit.GetRemainder().Length() / Math.Max(motion.Length(), .000001f);
             remaining *= Math.Min(1f, fraction);
             normal = next;
         }
@@ -696,33 +698,41 @@ public partial class PlayerController : CharacterBody3D
         Velocity = new Vector3(traveled.X, 0f, traveled.Z);
     }
 
-    private bool TryStepUp(Vector3 horizontalMotion)
+    private static bool IsSteep(Vector3 normal) => normal.Y < MathF.Cos(Mathf.DegToRad(FullSpeedDegrees)) - .0001f;
+
+    /// <summary>
+    /// Moves over the edge of a step, up or down, covering the same ground as on the flat. Fails when what lies
+    /// ahead is a wall or a steep hill instead.
+    /// </summary>
+    private bool TryStep(Vector3 motion)
     {
-        Transform3D start = GlobalTransform;
-        Vector3 upMotion = Vector3.Up * (StepHeight + 0.05f);
-        if (TestMove(start, upMotion)) return false;
+        if (motion.LengthSquared() < 1e-12f) return false;
+        var way = motion.Normalized();
 
-        // Move at least one capsule radius forward while raised. On a frame-sized step the capsule only
-        // grazes the step's edge otherwise, and the downward test lands on the edge instead of the top.
-        float probeLength = MathF.Max(horizontalMotion.Length(), _capsuleRadiusMeters + 0.06f);
-        Vector3 forwardMotion = horizontalMotion.LengthSquared() > 1e-12f
-            ? horizontalMotion.Normalized() * probeLength
-            : Vector3.Zero;
-        if (forwardMotion.LengthSquared() < 1e-8f) return false;
+        // Rise as far as the ceiling allows, since some stairwells are low.
+        Transform3D raised = GlobalTransform;
+        float feet = raised.Origin.Y, rise = StepHeight + .05f;
+        if (TestMove(raised, Vector3.Up * rise, _stepCollision)) rise = _stepCollision.GetTravel().Y;
+        raised.Origin += Vector3.Up * rise;
+        if (TestMove(raised, motion)) return false;
 
-        Transform3D raised = start;
-        raised.Origin += upMotion;
-        if (TestMove(raised, forwardMotion)) return false;
+        // A ray sees the tread itself, where the body would only feel its edge.
+        var above = raised.Origin + way * (_capsuleRadiusMeters + .06f);
+        var ray = PhysicsRayQueryParameters3D.Create(above, above + Vector3.Down * (rise + StepHeight), CollisionMask);
+        var tread = GetWorld3D().DirectSpaceState.IntersectRay(ray);
+        if (tread.Count == 0 || IsSteep(tread["normal"].AsVector3().Abs())) return false;
 
-        Transform3D over = raised;
-        over.Origin += forwardMotion;
-        Vector3 downMotion = Vector3.Down * (StepHeight + 0.2f);
-        if (!TestMove(over, downMotion, _stepCollision)) return false;
-        if (_stepCollision.GetNormal().Y < MathF.Cos(FloorMaxAngle)) return false;
-
-        // GetTravel() is a Vector3 (the motion actually applied before the hit), not a distance.
-        Vector3 landing = over.Origin + _stepCollision.GetTravel();
-        GlobalPosition = landing + Vector3.Up * 0.02f;
+        raised.Origin += motion;
+        if (!TestMove(raised, Vector3.Down * (rise + FloorSnapLength), _stepCollision))
+        {
+            // A tall step down: walk off it.
+            GlobalPosition = raised.Origin with { Y = feet };
+            return true;
+        }
+        if (_stepCollision.GetNormal().Y < MathF.Cos(FloorMaxAngle))
+            // A sliver of movement would leave the body hanging on the very edge, so go just far enough to stand.
+            return motion.Length() < .029f && TryStep(way * .03f);
+        GlobalPosition = raised.Origin + _stepCollision.GetTravel();
         return true;
     }
 

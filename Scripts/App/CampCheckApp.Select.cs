@@ -183,7 +183,7 @@ public abstract partial class CampCheckApp
         {
             string assets = EqAssetsIndex.ResolveAssetsRoot(opts.Assets), cache = EqAssetsIndex.ResolveCacheRoot(opts.Cache);
             var zones = EqAssetsIndex.Load(assets).Zones;
-            foreach (string code in StartLocationResolver.All.Values.Select(s => s.ZoneCode).Distinct())
+            foreach (string code in StartLocationResolver.Everywhere.Select(s => s.ZoneCode).Distinct())
             {
                 if (stop.IsCancellationRequested) return;
                 if (zones.TryGetValue(code, out var zone)) await PrepareAsync(assets, cache, zone);
@@ -248,7 +248,7 @@ public abstract partial class CampCheckApp
     {
         var clock = Stopwatch.StartNew();
         var save = role.Save;
-        var start = StartLocationResolver.Get(role.Draft.Race, role.Draft.Class);
+        var start = StartLocationResolver.Get(role.Draft);
         string assets = EqAssetsIndex.ResolveAssetsRoot(opts.Assets), cache = EqAssetsIndex.ResolveCacheRoot(opts.Cache);
         string code = EqAssetsIndex.CleanKey(save is { Zone.Length: > 0 } ? save.Zone : start.ZoneCode);
         bool Stale() => _wanted != role && loading == null;

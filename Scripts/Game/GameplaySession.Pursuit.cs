@@ -682,8 +682,13 @@ public partial class GameplaySession
             return;
         }
         Vector3 next = at.MoveToward(crumb, move);
-        // Hug the ground on slopes and stairs, but let a lift carry the mob straight up.
-        if (MathF.Abs(crumb.Y - at.Y) <= Planar(crumb, at) * 1.5f + 0.1f) next.Y = _world.ClosestFloor(next.X, next.Z, next.Y, 0.6f, next.Y);
+        // Hug the ground on slopes and stairs, at the same pace as on the flat like the player. A lift carries the mob straight up.
+        float across = Planar(crumb, at);
+        if (MathF.Abs(crumb.Y - at.Y) <= across * 2.2f + 0.1f)
+        {
+            next = at.Lerp(crumb, MathF.Min(1f, move / MathF.Max(across, 0.001f)));
+            next.Y = _world.ClosestFloor(next.X, next.Z, next.Y, 0.6f, next.Y);
+        }
         Place(npc, next);
     }
 }

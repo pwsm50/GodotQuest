@@ -6,6 +6,18 @@
 - It burns at once and then every two seconds, for 42 without fire gear and less with fire resistance, down to 10. Levitating over it is safe. The ring of fire in the Plane of Fear burns the same way.
 - Creatures are not hurt by lava, and they swim after you through it.
 
+## Unreleased — Floors you could see through from below
+
+EverQuest left out the underside of some floors, so from the pool under North Freeport's marble hall Lanis Herion seemed to float: you looked straight through the balcony she stands on. Such floors now get an underside when a zone loads, in every zone, and ceilings that show from above get a top. Glass skylights stay open to the sky.
+
+## Unreleased — Targeting stays out of the chat
+
+Picking a target by click, Tab, name or party window no longer writes a line in the chat, and neither does Tab when nothing is in range.
+
+## Unreleased — Full speed on stairs
+
+Stairs no longer slow you down, in either direction. EverQuest's usual one-foot steps used to count as a wall and could stop a climb almost completely, and ramps slowed you more the steeper they were. Stairs drawn as ramps look no different from hills to the game, so hills up to 65 degrees now keep full speed as well. Chasing mobs keep their pace on stairs too. See [stairs and slopes](docs/reference/combat-movement.md#stairs-and-slopes).
+
 ## Unreleased — A rare crash while entering a zone
 
 Creatures of one kind share their animations. Building one in the background could throw away the running animation of another, which now and then closed the game while a zone was loading. Shared animations are now left alone once they are set up.

@@ -106,7 +106,7 @@ internal static class ClickChecks
         for (int i = 0; i < 40; i++)
         {
             long at = Stopwatch.GetTimestamp();
-            game.ShowMessage("Target: nobody");
+            game.ShowMessage("A message");
             says.Add(Stopwatch.GetElapsedTime(at).TotalMilliseconds);
             await Frame();
         }
@@ -118,7 +118,7 @@ internal static class ClickChecks
             foreach (var npc in kinds)
                 for (int turn = 0; turn < 3; turn++)
                 {
-                    game.SelectTarget(null, announce: false);
+                    game.SelectTarget(null);
                     if (!Face(npc)) break;
                     double calm = 0;
                     for (int i = 0; i < 25; i++) if (i >= 15) calm += await Frame() / 10; else await Frame();

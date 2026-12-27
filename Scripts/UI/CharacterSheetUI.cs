@@ -137,7 +137,7 @@ public partial class CharacterSheetUI : CanvasLayer
         Name = "CharacterSheet";
         Layer = 20;
         _root = Root(this, "CharacterSheetRoot");
-        var city = StartLocationResolver.Get(character.Race, character.Class).CityName;
+        var city = StartLocationResolver.Get(character.Draft).CityName;
         var p = Window(_root, 1840, 1600, "CHARACTER", $"{character.Name} · {character.RaceName} {character.ClassName} of {city}",
             "person", Close, out _badge, out _, "Hover an equipped item for its details    •    Gold numbers show bonuses from gear and bonus points",
             "");

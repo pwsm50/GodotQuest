@@ -38,7 +38,7 @@ internal static partial class QuestScripts
     /// <summary>The script of a creature: by number, then by name, first the zone's own and then the one for every zone.</summary>
     internal static string? Find(string zone, int type, string name)
     {
-        string file = name.Trim().Replace(' ', '_').Replace('`', '-');
+        string file = name.Trim().Replace(' ', '_').Replace('`', '-').Replace('\'', '-');
         foreach (string folder in new[] { zone, "global" })
             foreach (string candidate in new[] { type.ToString(), file, "#" + file })
                 if (candidate.Length > 0 && Exists($"{folder}/{candidate}")) return $"{folder}/{candidate}";

@@ -532,7 +532,7 @@ public abstract partial class CampCheckApp : Node3D
             string feel = OS.GetEnvironment("CAMP_CHECK_FEEL_ONLY");
             if (feel != "")
             {
-                await StartWorldAsync(opts,false,CreateDefaultDraft(),feel is "fire" or "smoke" or "click" or "lava" ? opts.Zone ?? "gfaydark" : feel is "swim" or "dive" or "water" ? "butcher" : "gfaydark",null,"Combat checks");
+                await StartWorldAsync(opts,false,CreateDefaultDraft(),feel is "floors" ? opts.Zone ?? "freportn" : feel is "fire" or "smoke" or "click" or "lava" ? opts.Zone ?? "gfaydark" : feel is "swim" or "dive" or "water" ? "butcher" : "gfaydark",null,"Combat checks");
                 if (_session?.Gameplay is not {} feelGame) { Leave(1); return; }
                 await ToSignal(GetTree().CreateTimer(.4),SceneTreeTimer.SignalName.Timeout);
                 if (feel=="dive") { Leave(await CheckDivingAsync() ? 0 : 1); return; }
@@ -542,6 +542,12 @@ public abstract partial class CampCheckApp : Node3D
                 {
                     try { Leave(await FireChecks.Run(feelGame,_session,CaptureAsync) ? 0 : 1); }
                     catch (Exception e) { GD.Print("FIRE failed "+e); Leave(1); }
+                    return;
+                }
+                if (feel=="floors")
+                {
+                    try { Leave(await OpenFloorChecks.Run(feelGame,_session,CaptureAsync) ? 0 : 1); }
+                    catch (Exception e) { GD.Print("FLOORS failed "+e); Leave(1); }
                     return;
                 }
                 if (feel=="smoke")
@@ -572,6 +578,23 @@ public abstract partial class CampCheckApp : Node3D
                 await StartWorldAsync(opts,false,CreateDefaultDraft(),null,null,"Slope checks");
                 if (_session != null)
                     Leave(await SelfTestRunner.CheckSlopes(this,_session) ? 0 : 1);
+                return;
+            }
+            string stairs = OS.GetEnvironment("CAMP_CHECK_STAIRS");
+            if (stairs != "")
+            {
+                CharacterSave.TestFolder ??= Path.Combine(Path.GetTempPath(), "camp-check-stairs", Guid.NewGuid().ToString("N"));
+                bool level = true;
+                foreach (string code in stairs.Split(','))
+                {
+                    await StartWorldAsync(opts,false,CreateDefaultDraft(),code,null,"Stair checks");
+                    if (_session?.Gameplay == null || _session.ZoneCode != code) { GD.Print($"STAIRS {code} did not load"); Leave(1); return; }
+                    level &= await StairChecks.Run(this,_session);
+                    _session.DisposeWorld();
+                    _session = null;
+                    await ToSignal(GetTree(),SceneTree.SignalName.ProcessFrame);
+                }
+                Leave(level ? 0 : 1);
                 return;
             }
             if (OS.GetEnvironment("CAMP_CHECK_COMBAT_ONLY") == "1")

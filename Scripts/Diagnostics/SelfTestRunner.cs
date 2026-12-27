@@ -46,8 +46,9 @@ public static class SelfTestRunner
                 var move = player.GlobalPosition-start;
                 // At camera yaw zero, right is +X and forward is -Z.
                 var heading = new Vector2(move.X,-move.Z).Normalized();
-                float ratio = move.Length()*Engine.PhysicsTicksPerSecond/ticks/player.MoveSpeedMetersPerSecond;
-                float expected = angle<=60 ? 1f : angle==70 ? .8f : .6f;
+                float ratio = new Vector2(move.X,move.Z).Length()*Engine.PhysicsTicksPerSecond/ticks/player.MoveSpeedMetersPerSecond;
+                // Ground covered: full up to 65 degrees, on slopes as on stairs, and less on steeper ones.
+                float expected = PlayerController.GroundVelocity(new Vector3(input.X,0,-input.Y),normal) is var v && angle>60 ? new Vector2(v.X,v.Z).Length() : 1f;
                 if (!player.IsGrounded || heading.DistanceTo(input)>.02f || Math.Abs(ratio-expected)>.025f)
                 {
                     GD.PrintErr($"Slope {angle} input={input} heading={heading} speed={ratio:F3} floor={player.IsGrounded}");
@@ -336,8 +337,9 @@ public static class SelfTestRunner
             var unseen = meta.Materials.Where(m => m.AlphaMode == MaterialAlphaModes.Blend && m.BaseColorFactor is [_, _, _, 0f]).Select(m => m.Id).ToHashSet();
             byte[][] baked = ZoneCacheReader.ReadCellFiles(ZoneCacheReader.ZoneDir(session.CacheRoot, session.ZoneCode), meta);
             int left = baked.Sum(b => ZoneBinary.ReadCell(b).Lods.First(l => l.Tier == 0).Surfaces.Where(s => unseen.Contains(s.MaterialId)).Sum(s => s.TriangleCount));
-            Check(session.Zone.Triangles + session.Fire.CardTriangles + left == tier0Triangles && tier0Triangles > 0,
-                $"triangles on the graphics card: {session.Zone.Triangles:N0}, fire cards replaced: {session.Fire.CardTriangles:N0}, invisible ones left out: {left:N0}");
+            Check(session.Zone.Triangles - session.Zone.Undersides + session.Fire.CardTriangles + left == tier0Triangles && tier0Triangles > 0,
+                $"triangles on the graphics card: {session.Zone.Triangles:N0}, undersides added: {session.Zone.Undersides:N0}, fire cards replaced: {session.Fire.CardTriangles:N0}, invisible ones left out: {left:N0}");
+            OpenFloorChecks.Rules(Check);
             Check(meta.Stats.Tier2Triangles < meta.Stats.Tier0Triangles, $"LOD reduces triangles: tier0={meta.Stats.Tier0Triangles:N0} → tier2={meta.Stats.Tier2Triangles:N0}");
             bool stitched = CellBordersStitched(session, meta, out int stitchedEdges, out int seamMismatches);
             Check(stitched, $"shared cell borders stitch across LOD tiers ({stitchedEdges} edges, {seamMismatches} mismatches)");
