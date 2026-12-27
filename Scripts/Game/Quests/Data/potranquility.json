@@ -1,0 +1,16 @@
+{"zone":"potranquility","source":"TAKP alkabor_2026-11-18","id":203,"name":"Plane of Tranquility",
+"types":{
+"203000":{"n":"A dense","m":"ivm","k":"Npc","lv":1,"sz":6,"hp":1,"d":[1,4,30],"w":0,"r":70,"t":16,"unseen":true}
+},
+"groups":{
+"q203000":{"e":[[203000,100]]}
+},
+"grids":{
+
+},
+"ground":[
+
+],
+"points":[
+{"id":347049,"g":"q203000","at":[-1231,-447,-905.2,0],"s":1200}
+]}

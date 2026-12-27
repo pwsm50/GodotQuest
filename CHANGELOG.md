@@ -1,5 +1,12 @@
 # EverQuest changelog
 
+## Unreleased — Kunark, Velious, Luclin and the Planes of Power are inhabited
+
+- 97 zones of the four later expansions have their creatures, townspeople, guards, merchants and raid bosses, with their timers, routes, levels, spells, loot and factions: about 25,500 places to spawn. Each zone is as it was when its own expansion was the newest.
+- Merchants there sell their goods, and quest characters answer.
+- Models that could only stand still now move and fight, among them the Coldain, the sirens and the Iksar skeletons.
+- The old zones keep the creatures of March 2000. Which zones can be reached has not changed.
+
 ## Unreleased — Swimmers stay in the water
 
 - Creatures that live in water no longer walk through the air above it, as the goblins of Dagnor's Cauldron did. They swim under the surface with the swimming animation.

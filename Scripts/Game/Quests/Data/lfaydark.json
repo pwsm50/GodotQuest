@@ -1,12 +1,12 @@
 {"zone":"lfaydark","source":"TAKP alkabor_2026-11-18","id":57,"name":"Lesser Faydark",
 "types":{
 "57000":{"n":"a dark elf courier","m":"dam","k":"Mob","lv":16,"sz":5,"hp":393,"d":[2,34,30],"w":0.5,"r":60,"t":2,"h":2,"f":392},
-"57005":{"n":"Scout Rahjiq","m":"hum","k":"Mob","lv":15,"sz":7,"hp":375,"d":[2,32,30],"w":0.5,"r":60,"t":1},
+"57005":{"n":"Scout Rahjiq","m":"kem","k":"Mob","lv":15,"sz":7,"hp":375,"d":[2,32,30],"w":0.5,"r":60,"t":1},
 "57006":{"n":"Khaliz the Mistrunner","m":"wol","k":"Npc","lv":55,"sz":5,"hp":40370,"d":[83,225,10],"w":0.5,"r":200},
 "57035":{"n":"pained unicorn","m":"uni","k":"Mob","lv":60,"sz":7,"hp":30000,"d":[142,284,29],"w":0.7,"r":60,"f":241},
 "57063":{"n":"Dragoon Szorn","m":"dam","k":"Mob","lv":45,"sz":5,"hp":9812,"d":[36,139,30],"w":0.5,"r":100,"t":3,"f":802},
 "57102":{"n":"Grynnaf Einoom","m":"gnm","k":"Mob","lv":18,"sz":3,"hp":459,"d":[2,38,30],"w":0.5,"r":60,"t":1},
-"57112":{"n":"Scout Rahjiq","m":"hum","k":"Mob","lv":15,"sz":7,"hp":375,"d":[2,32,30],"w":0.5,"r":60,"t":1},
+"57112":{"n":"Scout Rahjiq","m":"kem","k":"Mob","lv":15,"sz":7,"hp":375,"d":[2,32,30],"w":0.5,"r":60,"t":1},
 "57117":{"n":"corrupted brownie","m":"brm","k":"Mob","lv":51,"sz":2,"hp":16000,"d":[41,116,30],"w":0.5,"r":60,"f":1483},
 "57119":{"n":"The Spirit of Malevolence","m":"wol","k":"Mob","lv":55,"sz":15,"hp":40370,"d":[83,225,10],"w":0.5,"r":200,"t":2,"f":623}
 },

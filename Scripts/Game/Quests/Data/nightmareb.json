@@ -1,9 +1,9 @@
 {"zone":"nightmareb","source":"TAKP alkabor_2026-11-18","id":221,"name":"The Lair of Terris Thule",
 "types":{
 "221042":{"n":"A Planar Projection","m":"ele","k":"Npc","lv":1,"sz":5,"hp":25,"d":[1,4,30],"w":0.5,"r":60},
-"221043":{"n":"a grotesque statue","m":"hum","k":"Mob","lv":63,"sz":25,"hp":53000,"d":[158,1055,12],"w":0.5,"r":1,"f":79},
-"221044":{"n":"a dream defiler","m":"hum","k":"Mob","lv":55,"sz":5,"hp":11000,"d":[33,164,16],"w":0.5,"r":1000,"f":79},
-"221045":{"n":"a dream defiler","m":"hum","k":"Mob","lv":55,"sz":3,"hp":12500,"d":[33,164,14],"w":0.5,"r":1000,"f":79}
+"221043":{"n":"a grotesque statue","m":"ggl","k":"Mob","lv":63,"sz":25,"hp":53000,"d":[158,1055,12],"w":0.5,"r":1,"f":79},
+"221044":{"n":"a dream defiler","m":"nmw","k":"Mob","lv":55,"sz":5,"hp":11000,"d":[33,164,16],"w":0.5,"r":1000,"f":79},
+"221045":{"n":"a dream defiler","m":"nmw","k":"Mob","lv":55,"sz":3,"hp":12500,"d":[33,164,14],"w":0.5,"r":1000,"f":79}
 },
 "groups":{
 

@@ -202,8 +202,8 @@ public sealed class NearMobTemplate
         return low.IsFinite() && high.IsFinite() && high.Y>low.Y ? new Aabb(low,high-low) : null;
     }
 
-    public static NearMobTemplate Load(MobMeta mob, string assetsRoot, Action<string> log, int bodySkin = 0, int face=0)
-        => LoadInternal(mob, assetsRoot, log, face, face>0 ? mob.Code : null, bodySkin);
+    public static NearMobTemplate Load(MobMeta mob, string assetsRoot, Action<string> log, int bodySkin = 0, int face=0, string? motionFile = null)
+        => LoadInternal(mob, assetsRoot, log, face, face>0 ? mob.Code : null, bodySkin, motionFile);
 
     /// <summary>Loads a playable race model for the selected gender code and face texture.</summary>
     public static NearMobTemplate LoadRace(EqRaceModelInfo info, string displayName, float heightMeters, string assetsRoot, int faceIndex, Action<string> log)
@@ -221,7 +221,7 @@ public sealed class NearMobTemplate
         return LoadInternal(mob, assetsRoot, log, faceIndex, info.Code);
     }
 
-    private static NearMobTemplate LoadInternal(MobMeta mob, string assetsRoot, Action<string> log, int faceIndex, string? faceCode, int bodySkin = 0)
+    private static NearMobTemplate LoadInternal(MobMeta mob, string assetsRoot, Action<string> log, int faceIndex, string? faceCode, int bodySkin = 0, string? motionFile = null)
     {
         string sourcePath = ResolveSourcePath(mob, assetsRoot);
         if (!File.Exists(sourcePath))
@@ -231,6 +231,7 @@ public sealed class NearMobTemplate
         string version = faceCode == null ? "v3" : "v4";
         string stamp = $"{version}_{EqAssetsIndex.CleanKey(mob.Code)}_{mob.SourceSize}_{mob.SourceMtimeUtcTicks}" + (faceIndex > 0 ? $"_f{faceIndex}" : "");
         if (bodySkin > 0) stamp += $"_skin{bodySkin:00}";
+        if (motionFile != null) stamp += $"_moves1_{EqAssetsIndex.CleanKey(Path.GetFileNameWithoutExtension(motionFile))}";
         string userDir = "user://mob_near_cache";
         string userRel = $"{userDir}/{stamp}.scn";
         string userAbs = ProjectSettings.GlobalizePath(userRel);
@@ -258,6 +259,12 @@ public sealed class NearMobTemplate
                 template = LoadDirect(sourcePath);
             if (template == null)
                 throw new InvalidOperationException($"Godot's glTF importer failed for mob '{mob.Code}': {loadError} ({sourcePath})");
+
+            if (motionFile != null && EqGltfLoader.LoadScene(motionFile, 0, null, log, out _, 0) is { } teacher)
+            {
+                BorrowMotions(template, teacher);
+                teacher.Free();
+            }
 
             try
             {
@@ -287,6 +294,46 @@ public sealed class NearMobTemplate
             $"{templateInfo.Animations.Length} animation(s)" +
             (templateInfo.Animations.Length > 0 ? $" [{string.Join(", ", templateInfo.Animations.Take(10))}]" : ""));
         return templateInfo;
+    }
+
+    /// <summary>
+    /// Gives a model the movements of another one with the same bones. Every bone keeps its own length: only the turns are
+    /// taken over, and how far a bone moves from its place.
+    /// </summary>
+    private static void BorrowMotions(Node pupil, Node teacher)
+    {
+        var body = FindAll<Skeleton3D>(pupil).FirstOrDefault();
+        var model = FindAll<Skeleton3D>(teacher).FirstOrDefault();
+        var source = FindAll<AnimationPlayer>(teacher).FirstOrDefault();
+        if (body == null || model == null || source == null) return;
+        var player = FindAll<AnimationPlayer>(pupil).FirstOrDefault();
+        if (player == null)
+        {
+            player = new AnimationPlayer { Name = "AnimationPlayer" };
+            pupil.AddChild(player);
+            player.Owner = pupil;
+        }
+        var library = player.HasAnimationLibrary("") ? player.GetAnimationLibrary("") : new AnimationLibrary();
+        string path = player.GetNode(player.RootNode).GetPathTo(body);
+        foreach (string name in source.GetAnimationList())
+        {
+            if (library.HasAnimation(name)) continue;
+            var clip = (Animation)source.GetAnimation(name).Duplicate(true);
+            for (int track = clip.GetTrackCount() - 1; track >= 0; track--)
+            {
+                var kind = clip.TrackGetType(track);
+                string bone = clip.TrackGetPath(track).GetConcatenatedSubNames();
+                int mine = body.FindBone(bone), theirs = model.FindBone(bone);
+                if (mine < 0 || theirs < 0 || kind is not (Animation.TrackType.Rotation3D or Animation.TrackType.Position3D)) { clip.RemoveTrack(track); continue; }
+                clip.TrackSetPath(track, $"{path}:{bone}");
+                if (kind != Animation.TrackType.Position3D) continue;
+                Vector3 shift = body.GetBoneRest(mine).Origin - model.GetBoneRest(theirs).Origin;
+                for (int key = clip.TrackGetKeyCount(track) - 1; key >= 0; key--)
+                    clip.TrackSetKeyValue(track, key, clip.TrackGetKeyValue(track, key).AsVector3() + shift);
+            }
+            library.AddAnimation(name, clip);
+        }
+        if (!player.HasAnimationLibrary("")) player.AddAnimationLibrary("", library);
     }
 
     private PackedScene? _copies;
