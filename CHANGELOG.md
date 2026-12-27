@@ -7,6 +7,7 @@ The group window has no header, Leave button or separate boxes around its member
 The raid window rearranges its groups and rows when a side or corner is dragged, as hotbars and bags do, and nothing in it changes size. Its class icons are small. The loot rule, Leave and Disband are in its right-click menu.
 
 `/summongroup` and `/summonraid` bring test players with one free spot. Send any of them a tell such as `/tell Orlen invite please`, and their leader invites you to the group, or to the raid when that group is full. A window asks whether to join. `/leave`, or a right-click on your own target frame, leaves, and the next in line takes over the group and the raid. Small drawn icons are sharper everywhere. See [test players](docs/reference/test-players.md#local-groups-and-raids).
+
 ## Unreleased — Giants get their own heads, shields turn around, torches burn
 
 Fire, hill, sand and ice giants no longer have a cyclops head. Every creature now wears the head that EverQuest lists for it, which also corrects polar bears, spirocs, Lady Vox, some golems and several town guards. Shields stand upright with their painted side out. Held torches burn with the volumetric fire, in either hand and on the character sheet.
