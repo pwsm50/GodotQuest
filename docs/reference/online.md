@@ -45,11 +45,11 @@ Set Windows to stay awake with the lid closed: Settings → System → Power.
 
 The server needs each zone's ground, walls and water, about 10 MB a zone. They come from the converted zones on a computer that plays the game. They must never go to GitHub.
 
-1. On that computer, start `server-files.cmd`. It opens a folder that contains the folder `world`.
+1. On that computer, start `server-files.cmd`. It prepares every zone that the EverQuest extraction holds, through Planes of Power, also those you have never visited. That takes some minutes the first time. Then it opens a folder that contains the folder `world`.
 2. Copy `world` to the server, over the home network or with a USB stick, into `%APPDATA%\Godot\app_userdata\Camp Check\server`.
 3. Restart the server. It says how many zones have shared creatures.
 
-Do it again after new zones were converted, or when the changelog says that zones are read again. If the game also runs on the server computer, nothing needs copying: without a `world` folder the server uses the zones of that game.
+Do it again when zones were added to the extraction, or when the changelog says that zones are read again. New creatures, spawns, loot and quests need no new files: the server gets them with its update from GitHub. If a zone has no files, players in it are told that its creatures are theirs alone, and the server's window names the zone. If the game also runs on the server computer, nothing needs copying: without a `world` folder the server uses the zones of that game.
 
 A zone wakes when a player enters it and sleeps 5 minutes after the last one has left. Dead creatures come back on time while it sleeps. `zones` lists those awake.
 
