@@ -37,6 +37,18 @@ Known gaps to tackle later, for Paul, ChatGPT, Claude or anyone else picking up 
 - **Done when:** the player can trade for each key and use it to reach the next island.
 - **Start at:** [raid bosses](docs/reference/raid-bosses.md#not-in-the-game-yet), [Plane of Sky research](docs/research/raid-mobs/sky.md) and `Scripts/Game/Content/CreatureTalk.cs`, which holds Sirran's existing lines.
 
+### 5. Equipment models and textures
+
+- **Now:** it has not been checked that each item looks as it should when worn or held. Jewelry and helmets have no worn surface, cloth shares the light armor texture, and an item without a model uses a stand-in.
+- **Done when:** every weapon, shield and piece of armor shows the model, texture and color it has in EverQuest, on every playable race and both genders. Items that cannot be matched are listed.
+- **Start at:** [the texture guide](TEXTURES.md). The models and textures are only on Paul's computer, in `%APPDATA%\CampCheck\eq-assets`. Shields need the off-hand slot from item 1.
+
+### 6. Correct size for all models, especially dragons
+
+- **Now:** some models are the wrong size. Dragons matter most to Paul.
+- **Done when:** every creature and playable race has its EverQuest size compared with the player and the zone, with dragons checked first (Lord Nagafen and Lady Vox), and Paul has seen them in the game.
+- **Start at:** `Scripts/World/Animations/EqRaceHeights.cs`. The rule is 1 EverQuest foot = 0.36 m. See [race heights](docs/reference/race-heights.md), written for the earlier Minecraft version, and [world scale](docs/research/world-scale-items.md).
+
 ## Smaller gaps, not yet prioritized
 
 Reported by earlier work. Paul has not ranked these.
