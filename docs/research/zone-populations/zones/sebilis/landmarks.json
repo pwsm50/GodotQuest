@@ -1,0 +1,17 @@
+{
+ "schemaVersion": 1,
+ "zone": "sebilis",
+ "axes": "server X, Y, Z",
+ "notes": "Landmark names from map labels and wiki keys come from later or modern sources. They describe a place, not proof that it looked the same in 1999.",
+ "exitCheck": {"mapExits":2,"agreeWithDatabase":1,"conflicting":["to Trakanon`s Teeth"],"notStoredInDatabase":[],"mapLabelsRejected":false},
+ "lifts": [],
+ "landmarks": [
+  {"name":"zone line to Trakanon`s Teeth","kind":"exit","x":-72.4,"y":-108.1,"z":-36,"radius":102,"source":"map label"},
+  {"name":"The Entry Hall","kind":"place","x":-154.4,"y":-1555.5,"z":-179.9,"radius":73,"source":"map label"},
+  {"name":"Library","kind":"place","x":-431.3,"y":-1088.4,"z":-108,"radius":73,"source":"map label"},
+  {"name":"crypt caretaker (Hunter)","kind":"place","x":81.2,"y":-1362,"z":-108,"radius":73,"source":"map label"},
+  {"name":"Throne of Emperor Chottal","kind":"place","x":224.6,"y":-1703.2,"z":-125.9,"radius":73,"source":"map label"},
+  {"name":"Sebilis Crypt","kind":"place","x":132.7,"y":-1364.9,"z":-125.9,"radius":73,"source":"map label"},
+  {"name":"The Lair of Trakanon","kind":"place","x":-623.2,"y":-2121.6,"z":-143.9,"radius":73,"source":"map label"}
+ ]
+}
