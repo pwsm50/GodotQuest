@@ -11,8 +11,8 @@ Code: `GameplaySession.Pursuit.cs` (chasing, guards, going home), `CombatEngine.
 - `NpcDef.IsRaidBoss` is the only way to leash: 60 m from home, then it returns and heals. No current spawn sets it.
 - After the player dies or feigns, mobs walk back to their spawn or to where they left their patrol.
 - Water comes from `<zone>_regions.json`. All mobs swim in three dimensions while chasing. `NpcDef.IsAquatic` models never leave the water. Swimming mobs move at 70% speed, like the player. Greater Faydark has no water.
-- Guards attack living, attackable `NpcKind.Mob` spawns within 12 m that they can see, give up 45 m from their post, and return to the exact position and heading. Guards take no damage.
-- When a guard lands the kill, the player keeps experience, loot and quest credit only after dealing at least half of the mob's health.
+- Guards attack living, attackable `NpcKind.Mob` spawns within 12 m that they can see. They go at most 60 m (5 times that) from their post and pick no fight beyond it. After a kill a guard turns to the next mob in range at once. With none left it stands over the body for 5 s, then returns to the exact position and heading. Guards take no damage.
+- A guard's kill never gives experience, loot or quest credit, however much damage the player did. The body vanishes after 5 s.
 - Mobs pass through each other and stack. Paul wants this, as in classic EverQuest. Do not add mob collision or spreading.
 
 ## Temper

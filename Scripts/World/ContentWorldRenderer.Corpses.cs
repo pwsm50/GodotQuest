@@ -67,7 +67,7 @@ public partial class ContentWorldRenderer
             X=npc.WorldX,Y=npc.WorldY,Z=npc.WorldZ,Yaw=npc.Yaw};
         ShowCorpse(record,false);
         var tween=_corpses[record.Id].CreateTween();
-        tween.TweenInterval(30);
+        tween.TweenInterval(GameplaySession.GuardCorpseSeconds);
         tween.TweenCallback(Callable.From(()=>RemoveCorpse(record.Id)));
     }
 

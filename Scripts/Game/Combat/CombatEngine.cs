@@ -39,9 +39,9 @@ public sealed class CombatMob
     public string Flags { get; set; } = "";
     /// <summary>Distance from the middle of the body to its edge. Large creatures reach, and can be reached, from farther out.</summary>
     public float BodyRadius { get; set; } = 0.4f;
-    /// <summary>Damage from the player and pet this life. Decides who earned a kill that a guard finished.</summary>
+    /// <summary>Damage from the player and pet this life. Only a mob the player has hurt calls its friends.</summary>
     public int PlayerDamage { get; set; }
-    /// <summary>False when a guard did most of the work, so the kill gives no experience, loot or quest credit.</summary>
+    /// <summary>False when a guard made the kill, which gives no experience, loot or quest credit.</summary>
     public bool KillCredited { get; internal set; } = true;
     public bool IsFeignedTarget { get; set; }
     /// <summary>World position convenience wrapper used by callers that keep System.Numerics vectors.</summary>
@@ -910,7 +910,7 @@ public sealed class CombatEngine
         if (mob.Hp <= 0) HandleMobDeath(mob, source);
     }
 
-    /// <summary>A guard's swing. It draws no player aggro, and only credits the player who did at least half the damage.</summary>
+    /// <summary>A guard's swing. It draws no player aggro, and its kills never reward the player.</summary>
     public void GuardStrike(CombatMob mob, string guard, int level, int min, int max)
     {
         if (!mob.IsAlive || mob.DebugUnkillable) return;
@@ -925,7 +925,9 @@ public sealed class CombatEngine
         int damage = Math.Clamp((int)MathF.Round(raw * 100f / (100f + mob.EffectiveAc)), 1, mob.Hp);
         mob.Hp -= damage;
         if (near) Message?.Invoke($"{guard} hits {mob.Name} for {damage} points of damage.");
-        if (mob.Hp <= 0) HandleMobDeath(mob, guard, mob.PlayerDamage * 2 >= mob.MaxHp);
+        if (mob.Hp > 0) return;
+        if (near) Message?.Invoke($"{mob.Name} has been slain by {guard}!");
+        HandleMobDeath(mob, guard, credited: false);
     }
 
     private void HandleMobDeath(CombatMob mob, string source, bool credited = true)
@@ -1436,7 +1438,7 @@ public sealed class CombatEngine
         for (int i = 0; i < 200 && boar.Hp == boar.MaxHp; i++) duel.Tick(0.1f);
         Check(boar.Hp < boar.MaxHp, "player could not hit a mob in front of them");
         long duelXp = duelist.Experience;
-        boar.PlayerDamage = 0;
+        boar.PlayerDamage = boar.MaxHp - 1;
         boar.Hp = 1;
         for (int i = 0; i < 50 && boar.IsAlive; i++) duel.GuardStrike(boar, "Guard", 50, 60, 120);
         Check(!boar.IsAlive && !boar.KillCredited && duelist.Experience == duelXp, "a guard's kill rewarded the player");

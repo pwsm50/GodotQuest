@@ -702,7 +702,7 @@ public abstract partial class CampCheckApp : Node3D
         player.SetTestInput(Vector2.Zero,true);
         await Wait(4);
         float top = surface-player.GlobalPosition.Y;
-        Check(player.IsSwimming && top is > .2f and < .6f,$"rises to the surface and stops {top:F1} m down");
+        Check(player.IsSwimming && top/player.VisualHeightMeters is > .5f and < .65f,$"rises to the surface and stops {top:F1} m down");
         float before = player.GlobalPosition.Y;
         await Wait(1);
         Check(Math.Abs(player.GlobalPosition.Y-before)<.1f,"does not bob or leap at the surface");
@@ -765,6 +765,21 @@ public abstract partial class CampCheckApp : Node3D
             camera.LookAt(look);
             await CaptureAsync("water-"+name,1.2);
         }
+        // Side on, level with the water: treading and swimming after holding Space.
+        player.SetTestInput(Vector2.Zero,true);
+        await ToSignal(GetTree().CreateTimer(2),SceneTreeTimer.SignalName.Timeout);
+        foreach (var (name, move) in new[] { ("tread",Vector2.Zero), ("stroke",new Vector2(0,1)) })
+        {
+            player.SetTestInput(move,true);
+            await ToSignal(GetTree().CreateTimer(.7),SceneTreeTimer.SignalName.Timeout);
+            var swimmer = player.GlobalPosition;
+            GD.Print($"FEEL {name}: feet {surface-swimmer.Y:F2} m under, height {player.VisualHeightMeters:F2}");
+            camera.GlobalPosition = new Vector3(swimmer.X,surface+.9f,swimmer.Z)+_session.CameraRig.Camera.GlobalBasis.X*3.5f;
+            camera.LookAt(new Vector3(swimmer.X,surface-.2f,swimmer.Z));
+            await CaptureAsync("water-"+name,.05);
+        }
+        player.SetTestInput(Vector2.Zero);
+        player.TeleportTo(new Vector3(bed.X,surface-.38f,bed.Z));
         var body = player.GlobalPosition;
         await Shot("surface",body+new Vector3(4,3.2f,4),body+Vector3.Up);
         await Shot("below",new Vector3(body.X+3,surface-2.5f,body.Z+3),body+Vector3.Up*.7f);
