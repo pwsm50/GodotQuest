@@ -36,18 +36,21 @@ public sealed class QuestRecord
 
     internal static string List(Exchange e)
     {
-        var parts = e.AnyOf ? [string.Join(" or ", e.Wants.Select(NameOf))]
-            : e.Wants.GroupBy(i => i).Select(g => g.Count() > 1 ? $"{g.Count()} {NameOf(g.Key)}" : NameOf(g.Key)).ToList();
+        var parts = e.AnyOf ? [string.Join(" or ", e.Wants.Select(NameOf).Distinct())]
+            : e.Wants.GroupBy(NameOf).Select(g => g.Count() > 1 ? $"{g.Count()} {g.Key}" : g.Key).ToList();
         if (e.Copper > 0) parts.Add(Currency.Format(e.Copper));
         return string.Join(", ", parts);
     }
+
+    /// <summary>EverQuest has several items of one name, and creatures often take any of them. Those trades share a note.</summary>
+    internal static string IdOf(int type, string zone, Exchange e) => $"{zone}|{type}|{List(e)}";
 
     internal QuestNote? Find(string id) => Notes.Find(n => n.Id == id);
 
     /// <summary>Notes a trade, or opens it again when it was done before. Null when it is open already.</summary>
     internal QuestNote? Learn(SpawnedNpc npc, int type, string zone, string zoneName, Exchange e, string said)
     {
-        string id = $"{zone}|{type}|{e.Key}";
+        string id = IdOf(type, zone, e);
         if (Find(id) is { } known)
         {
             if (!known.Done) return null;
@@ -96,7 +99,7 @@ public sealed class QuestRecord
             entry.Steps.Add(new QuestStepState { Def = step, Current = Math.Min(need, have) });
         }
         if (note.AnyOf) Step(string.Join(" or ", note.Wants.Select(NameOf)), note.Pieces, note.Wants.Sum(held));
-        else foreach (var g in note.Wants.GroupBy(i => i)) Step((note.Errand ? "Bring " : "") + NameOf(g.Key), g.Count(), held(g.Key));
+        else foreach (var g in note.Wants.GroupBy(NameOf)) Step((note.Errand ? "Bring " : "") + g.Key, g.Count(), held(g.First()));
         if (note.Copper > 0) Step(Currency.Format(note.Copper), 1, held(0) >= note.Copper ? 1 : 0);
         return entry;
     }

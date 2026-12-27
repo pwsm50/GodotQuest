@@ -43,7 +43,7 @@ public partial class GameplaySession
         _ground = new GroundItems { Name = "GroundItems" };
         _world.WorldRoot.AddChild(_ground);
         Content.ScriptedChoice += OnScriptedChoice;
-        Journal.Notes = () => QuestRecord.Notes.Select(n => (n, QuestRecord.Entry(n, HeldOf)));
+        Journal.Notes = () => QuestRecord.Notes.Select(n => (n, QuestRecord.Entry(n, HeldByName)));
         if (Content.Zone.Scripted == null) return;
 
         _questWorld = new SessionQuestWorld(this);
@@ -123,6 +123,9 @@ public partial class GameplaySession
     private int HeldOf(int item)
         => item == 0 ? Combat.CoinsCopper : DroppedItems.FindId(item) is { } id ? Character.Inventory.AllIds().Count(i => i.Equals(id, StringComparison.OrdinalIgnoreCase)) : 0;
 
+    private int HeldByName(int item)
+        => item == 0 ? Combat.CoinsCopper : QuestRecord.NameOf(item) is var name ? Character.Inventory.AllIds().Count(i => ItemDatabase.Get(i)?.Name == name) : 0;
+
     // ------------------------------------------------------------------------------------------------ talk
 
     /// <summary>Says something to a creature and shows its answer. False when it has none.</summary>
@@ -166,7 +169,7 @@ public partial class GameplaySession
         if (_topics.Count > MostTopics) _topics.RemoveRange(MostTopics, _topics.Count - MostTopics);
 
         var node = new DialogNodeDef { Id = "quest", NpcText = text, Heard = true };
-        foreach (var offer in _questTrial.Exchanges(npc, _questStage).Where(e => e.Rewards && CanHand(e)))
+        foreach (var offer in _questTrial.Exchanges(npc, _questStage).Where(e => e.Rewards && CanHand(e)).DistinctBy(QuestRecord.List))
             node.Options.Add(new DialogOptionDef { Text = $"Give {QuestRecord.List(offer)}.", Action = DialogAction.Hand, Offer = offer });
         foreach (var (shown, words) in _topics)
             node.Options.Add(new DialogOptionDef { Text = char.ToUpperInvariant(shown[0]) + shown[1..], Action = DialogAction.Ask, Words = words });
@@ -220,7 +223,7 @@ public partial class GameplaySession
             if (known != null && (_wasRewarded || known.Rewards))
             {
                 QuestRecord.Learn(npc, type, _world.ZoneCode, _world.Meta.ZoneName, known, text);
-                var note = QuestRecord.Find($"{_world.ZoneCode}|{type}|{known.Key}")!;
+                var note = QuestRecord.Find(QuestRecord.IdOf(type, _world.ZoneCode, known))!;
                 note.Done = true;
                 Say(ChatKind.Quest, $"Quest complete: {note.Title}.");
             }

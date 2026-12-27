@@ -54,6 +54,9 @@ internal static class MerchantChecks
         world.Player.TeleportTo(new Vector3(seller.WorldX + 1f, seller.WorldY + .1f, seller.WorldZ));
         game.SelectTargetForTest(seller.Id);
         game.TryTalkForTest();
+        // The innkeeper has something to say first, and the wares are one of the responses.
+        int wares = game.Content.DialogOptions.ToList().FindIndex(o => o.Action == DialogAction.OpenVendor);
+        if (wares >= 0) game.Content.ChooseDialogOption(wares);
         var shop = game.Vendor;
         Check(shop.IsOpen && shop.Items.Count == 0 && shop.Goods.Count > 5, "talking opens the stock");
         int water = shop.Goods.ToList().FindIndex(o => o.Item.Name == "Water Flask");

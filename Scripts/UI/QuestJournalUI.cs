@@ -247,9 +247,9 @@ public partial class QuestJournalUI : CanvasLayer
             Txt(canvas, $"{current} / {step.Count}", 712, y, 116, 62, 24, done ? Green : Gold, align: Right);
             y += 78;
         }
-        Heading("Rewards");
-        Fact("Experience", $"{q.XpReward:N0} XP");
-        Fact("Coin", FormatCopper(q.CoinRewardCopper));
+        if (q.XpReward > 0 || q.CoinRewardCopper > 0 || q.ItemRewards.Count > 0) Heading("Rewards");
+        if (q.XpReward > 0) Fact("Experience", $"{q.XpReward:N0} XP");
+        if (q.CoinRewardCopper > 0) Fact("Coin", FormatCopper(q.CoinRewardCopper));
         foreach (string item in q.ItemRewards)
         {
             Box(canvas, 0, y + 10, 824, 102, "111318");
