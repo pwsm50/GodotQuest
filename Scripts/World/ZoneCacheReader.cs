@@ -44,7 +44,7 @@ public static class ZoneCacheReader
     /// The zone in full detail, joined by material into large blocks. What is see-through stays in the small baked cells,
     /// because it is drawn in order of distance. Surfaces that EverQuest never shows are left out.
     /// </summary>
-    internal static List<ZoneBlock> BuildBlocks(byte[][] cellBytes, ZoneCacheMeta meta, Material[] materials, FireVolumes? fire = null)
+    internal static List<ZoneBlock> BuildBlocks(byte[][] cellBytes, ZoneCacheMeta meta, Material[] materials, Predicate<MeshSurfaceData>? replaced = null)
     {
         var solid = new Dictionary<(int X, int Z), Dictionary<int, List<MeshSurfaceData>>>();
         var result = new List<ZoneBlock>();
@@ -55,7 +55,7 @@ public static class ZoneCacheReader
         {
             var cell = meta.Cells[c];
             var surfaces = ZoneBinary.ReadCell(cellBytes[c]).Lods.First(l => l.Tier == 0).Surfaces;
-            if (fire != null) surfaces.RemoveAll(s => fire.Take(s, 0));
+            if (replaced != null) surfaces.RemoveAll(replaced);
             surfaces.RemoveAll(s => s.VertexCount == 0 || s.Indices.Length < 3 || Unseen(s.MaterialId));
             var clear = surfaces.Where(s => Clear(s.MaterialId)).ToList();
             if (BuildMesh(clear, materials) is { } own) result.Add(new ZoneBlock(cell.X, cell.Z, own, clear.Sum(s => s.TriangleCount), false));
@@ -69,8 +69,9 @@ public static class ZoneCacheReader
         }
         foreach (var (at, block) in solid)
         {
-            var joined = block.Select(b => Join(b.Key, b.Value)).ToList();
-            if (BuildMesh(joined, materials) is { } mesh) result.Add(new ZoneBlock(at.X, at.Z, mesh, joined.Sum(s => s.TriangleCount), true));
+            // Godot drops what goes over 256 surfaces in one mesh, and Qeynos has more materials than that in a block.
+            foreach (var joined in block.Select(b => Join(b.Key, b.Value)).Chunk(256))
+                if (BuildMesh([.. joined], materials) is { } mesh) result.Add(new ZoneBlock(at.X, at.Z, mesh, joined.Sum(s => s.TriangleCount), true));
         }
         return result;
     }

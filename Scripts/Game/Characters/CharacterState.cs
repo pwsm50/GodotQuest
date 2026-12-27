@@ -69,6 +69,10 @@ public sealed class ActiveEffect
     public int ZoomPercent { get; set; }
     public int PoisonCounters { get; set; }
     public int DiseaseCounters { get; set; }
+    /// <summary>The snare holds back the feet and leaves attacks as fast as they were.</summary>
+    public bool OnlySlowsFeet { get; set; }
+    /// <summary>Slot, kind and strength of everything another spell could compete with, see SpellStacking.</summary>
+    public int[][] Lines { get; set; } = [];
     /// <summary>Whose spell it is, when it works on a mob.</summary>
     [System.Text.Json.Serialization.JsonIgnore] internal Combat.CombatEngine? Caster { get; set; }
 
@@ -117,6 +121,8 @@ public sealed class ActiveEffect
         ZoomPercent = ZoomPercent,
         PoisonCounters = PoisonCounters,
         DiseaseCounters = DiseaseCounters,
+        OnlySlowsFeet = OnlySlowsFeet,
+        Lines = Lines,
     };
 }
 
@@ -572,17 +578,17 @@ public sealed class CharacterState
 
     // ----------------------------------------------------------------- active effects
 
-    public void AddEffect(ActiveEffect effect)
+    /// <summary>False when a stronger spell of the same kind is there already.</summary>
+    public bool AddEffect(ActiveEffect effect)
     {
         // The rest of the spell that killed must not follow the character back to life.
-        if (effect == null || string.IsNullOrWhiteSpace(effect.Id) || !IsAlive) return;
+        if (effect == null || string.IsNullOrWhiteSpace(effect.Id) || !IsAlive) return false;
         if (effect.DurationSeconds > 0f && effect.RemainingSeconds <= 0f)
             effect.RemainingSeconds = effect.DurationSeconds;
-        int index = _effects.FindIndex(e => string.Equals(e.Id, effect.Id, StringComparison.OrdinalIgnoreCase));
-        if (index >= 0) _effects[index] = effect;
-        else _effects.Add(effect);
+        if (!SpellStacking.Place(_effects, effect)) return false;
         Recalculate();
         NotifyChanged();
+        return true;
     }
 
     public bool RemoveEffect(string id)
@@ -718,8 +724,9 @@ public sealed class CharacterState
         _armorClass = Math.Max(0, 10 + Level * 2 + AgilityArmorClass(agility) + EquipmentStatTotal("AC") +
                                   _effects.Sum(e => e.AcModifier));
         _attackPower = Math.Max(1, strength + Level * 2 + EquipmentStatTotal("ATK") + _effects.Sum(e => e.AttackModifier));
-        // Worn haste does not stack. Only the best item counts.
-        _hastePct = EquippedItems().Select(i => i.HastePct).DefaultIfEmpty().Max() + _effects.Sum(e => e.HastePct);
+        // Haste of one kind does not stack. Only the best item and the best spell or song count.
+        _hastePct = EquippedItems().Select(i => i.HastePct).DefaultIfEmpty().Max() + _effects.Select(e => e.HastePct).Where(h => h > 0f).DefaultIfEmpty().Max()
+            + _effects.Select(e => e.HastePct).Where(h => h < 0f).DefaultIfEmpty().Min();
 
         _hp = Math.Clamp(_hp, 0, _maxHp);
         _mana = Math.Clamp(_mana, 0, _maxMana);

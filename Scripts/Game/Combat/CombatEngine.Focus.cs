@@ -41,13 +41,11 @@ public sealed partial class CombatEngine
                 minTicks => ability.DurationSeconds >= n * CharacterState.EffectTickSeconds,
                 instant => ability.DurationSeconds <= 0f == (n == 1),
                 minCast => ability.CastTimeSeconds * 1000f >= n,
-                // The player's spells have no EverQuest numbers, so a focus for one certain spell cannot find it.
-                onlySpell => n < 0,
                 _ => true,
             };
             if (!ok) return false;
         }
-        return Listed(focus, resist, n => (int)ability.Resist == n) && Listed(focus, effect, n => HasKind(ability, n));
+        return Listed(focus, onlySpell, n => ability.Spell?.Id == n) && Listed(focus, resist, n => (int)ability.Resist == n) && Listed(focus, effect, n => HasKind(ability, n));
     }
 
     /// <summary>Negative numbers are left out. Of the positive ones, one has to fit.</summary>
@@ -57,7 +55,7 @@ public sealed partial class CombatEngine
         return !numbers.Any(n => n < 0 && fits(-n)) && (!numbers.Any(n => n >= 0) || numbers.Any(n => n >= 0 && fits(n)));
     }
 
-    private static bool HasKind(AbilityDef a, int kind) => kind switch
+    private static bool HasKind(AbilityDef a, int kind) => a.Spell?.Has(kind) == true || kind switch
     {
         0 or 79 or 100 => a.DamageMax > 0f || a.HealMax > 0f || a.HpPerTick != 0,
         1 => a.AcModifier != 0,

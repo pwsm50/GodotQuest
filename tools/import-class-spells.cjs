@@ -1,0 +1,92 @@
+// Writes Scripts/Game/Content/ClassSpells.json: what every class can cast up to level 50, and the pets they summon.
+//   node --max-old-space-size=8000 tools/import-class-spells.cjs <spdat.eff of 14 March 2000> <TAKP database dump .sql>
+// The spells come from the client file of the time. The dump fills what that file leaves to the server: how much magic a
+// spell cuts through, limits, icons and pets. Sources and rules: docs/reference/class-spells.md
+const fs = require('node:fs');
+const path = require('node:path');
+const readTables = require('./takp-dump.cjs');
+const {spellKey} = require('./eq-spells.cjs');
+
+const [client, dump] = process.argv.slice(2);
+if (!dump) throw Error('Usage: import-class-spells.cjs <spdat.eff> <dump.sql>');
+const content = path.join(__dirname, '../Scripts/Game/Content');
+
+const maxLevel = 50, recordSize = 560, blank = 254, charisma = 10, noClass = 61;
+const classes = ['WARRIOR', 'CLERIC', 'PALADIN', 'RANGER', 'SHADOWKNIGHT', 'DRUID', 'MONK', 'BARD', 'ROGUE', 'SHAMAN', 'NECROMANCER', 'WIZARD', 'MAGICIAN', 'ENCHANTER'];
+const move = 3, root = 99, noSpeed = -10000;
+// The highest level of target these work on is known to the server only.
+const levelLimited = [21, 22, 23, 31];
+const pets = [33, 71];
+// Gate, rings, portals and evacuations are in ZoneLines.json, and spells for a faction's favor in Abilities.cs.
+const elsewhere = [19, 26, 83, 88];
+// Spells that only do things this game does not have. The document lists them.
+const useless = new Set([25, 29, 52, 53, 54, 56, 61, 67, 73, 75, 76, 77, 81, 89, 91]);
+const endurance = 24;
+// Not spells of a player: a copy of Fear for creatures, the skills Lay on Hands and Harm Touch, and what Vampiric Embrace sets off.
+const notSpells = name => /Fear2$|^VampEmbrace|^Lay on Hands$|^Harm Touch$/.test(name);
+
+function readClient(file) {
+    const data = fs.readFileSync(file), spells = [];
+    for (let id = 0; (id + 1) * recordSize <= data.length; id++) {
+        const at = id * recordSize;
+        const text = (from, length) => data.toString('latin1', at + from, at + from + length).split('\0')[0].replaceAll('`', "'");
+        const float = from => data.readFloatLE(at + from), int = from => data.readUInt32LE(at + from), short = from => data.readInt16LE(at + from), byte = from => data[at + from];
+        if (!text(0, 32)) continue;
+        spells.push({
+            id, name: text(0, 32).trim(), pet: text(64, 32), onYou: text(224, 64), onOther: text(288, 64), fades: text(352, 64),
+            range: float(416), area: float(420), push: float(424), cast: int(432), recovery: int(436), recast: int(440),
+            durationFormula: int(444), duration: int(448), areaDuration: int(452), mana: data.readUInt16LE(at + 456),
+            effects: [0, 1, 2, 3].map(i => [byte(506 + i), short(458 + i * 2), short(466 + i * 2), byte(498 + i)]),
+            good: byte(503), resist: byte(505), target: byte(510), skill: byte(512),
+            classes: Object.fromEntries(classes.map((name, i) => [name, byte(517 + i)]).filter(([, level]) => level > 0 && level < noClass && level <= maxLevel)),
+        });
+    }
+    return spells;
+}
+
+const db = readTables(dump, ['spells_new', 'pets', 'npc_types']);
+const later = new Map(db.spells_new.map(spell => [spell.id, spell]));
+const npcs = new Map(db.npc_types.map(npc => [npc.id, npc]));
+const isBlank = ([kind, base]) => kind === blank || kind === charisma && !base;
+
+const spells = {}, summoned = {}, left = [];
+const listed = readClient(client), weaponSpell = 85;
+const castable = listed.filter(spell => Object.keys(spell.classes).length && !notSpells(spell.name));
+// What a blessed weapon casts belongs to no class.
+const procs = new Set(castable.flatMap(spell => spell.effects.filter(effect => effect[0] === weaponSpell).map(effect => effect[1])));
+for (const spell of [...castable, ...listed.filter(spell => procs.has(spell.id)).map(spell => ({...spell, classes: {}}))]) {
+    const filled = spell.effects.filter(effect => !isBlank(effect)), kinds = filled.map(effect => effect[0]);
+    if (kinds.some(kind => elsewhere.includes(kind))) continue;
+    if (kinds.every(kind => useless.has(kind) || kind === endurance && kinds.length > 1)) { left.push(spell.name); continue; }
+    const now = later.get(spell.id);
+    if (!now) throw Error(`${spell.name} is not in the dump`);
+    const effects = spell.effects.map(([kind, base, max, formula], slot) => {
+        if (kind === move && base === noSpeed) return [root, base, max, 100, 0, slot];
+        // The client file leaves some limits out. The later one is only used where the rest of the effect is the same.
+        const twin = Array.from({length: 12}, (_, i) => i + 1).find(i => now['effectid' + i] === kind && now['effect_base_value' + i] === base);
+        if (!max && twin && (levelLimited.includes(kind) || now['formula' + twin] === formula)) max = now['max' + twin];
+        return [kind, base, max, formula, 0, slot];
+    }).filter(effect => !isBlank(effect));
+    const isPet = kinds.some(kind => pets.includes(kind));
+    spells[spell.id] = {
+        name: spell.name, classes: spell.classes, skill: spell.skill, icon: now.new_icon, cast: spell.cast, recovery: spell.recovery, recast: spell.recast, mana: spell.mana,
+        range: spell.range, area: spell.area, areaDuration: spell.areaDuration, target: spell.target, resist: spell.resist, resistDiff: now.ResistDiff,
+        // Four helpful spells are marked as harmful in the client file.
+        good: spell.good || now.goodEffect ? 1 : 0, durationFormula: spell.durationFormula, duration: spell.duration, push: spell.push,
+        onYou: spell.onYou, onOther: spell.onOther, fades: spell.fades, pet: isPet ? spell.pet : '', recourse: 0, effects,
+    };
+    if (!isPet) continue;
+    const npc = npcs.get(db.pets.find(pet => pet.type === now.teleport_zone && pet.petpower <= 0)?.npcID);
+    if (!npc) throw Error(`no pet ${spell.pet}`);
+    summoned[spell.pet] = [npc.race, npc.level, npc.hp, npc.mindmg, npc.maxdmg, npc.attack_delay];
+}
+
+const lines = rows => `{\n${Object.entries(rows).map(([key, row]) => `${JSON.stringify(key)}:${JSON.stringify(row)}`).join(',\n')}\n}`;
+fs.writeFileSync(path.join(content, 'ClassSpells.json'),
+    `{"source":${JSON.stringify([path.basename(client), path.basename(dump)])},\n"spells":${lines(spells)},\n"pets":${lines(summoned)}}\n`);
+
+const count = Object.fromEntries(classes.map(name => [name, Object.values(spells).filter(spell => spell.classes[name]).length]));
+console.log(`${Object.keys(spells).length} spells`, count, `${Object.keys(summoned).length} pets`);
+console.log(`left out: ${[...new Set(left)].sort().join(', ')}`);
+const scrolls = new Set(Object.values(spells).map(spell => spellKey(spell.name)));
+if (scrolls.size !== Object.keys(spells).length) console.log('some spells share a name');

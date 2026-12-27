@@ -408,8 +408,7 @@ public sealed partial class CombatEngine
         }
         ActiveEffect? lasting = SpellEffects.Build(spell, casterLevel, target.Level, onPlayer: false, _rng);
         if (lasting == null) return;
-        target.Effects.RemoveAll(e => e.Id == lasting.Id);
-        target.Effects.Add(lasting);
+        SpellStacking.Place(target.Effects, lasting);
         SyncHpBonus(target);
     }
 
