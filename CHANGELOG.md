@@ -1,5 +1,9 @@
 # EverQuest changelog
 
+## Unreleased — A bigger moon
+
+- The moon is twice as wide and shows dark seas, craters and bright rays. Stars no longer shine through it.
+
 ## Unreleased — Online: the same creatures for everyone
 
 - On a server, all players in a zone see and fight the same creatures. Damage, spells on them and whom they attack are shared.
