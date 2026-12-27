@@ -36,7 +36,8 @@ public sealed partial class WorldSession
     public Hud Hud { get; private set; } = null!;
     public MobSimulation Simulation { get; private set; } = null!;
     public Node3D WorldRoot { get; private set; } = null!;
-    public DirectionalLight3D Sun { get; private set; } = null!;
+    internal ZoneSky Sky { get; private set; } = null!;
+    public DirectionalLight3D Sun => Sky.Sun;
     /// <summary>Water, lava and zone line volumes. Water is the same tree, or null in a zone with nothing to swim in.</summary>
     internal ZoneRegions? Regions { get; private set; }
     internal ZoneRegions? Water => Regions is { HasWater: true } ? Regions : null;
@@ -77,7 +78,10 @@ public sealed partial class WorldSession
     public long FloorCandidates { get; private set; }
 
     private void SetFloor(Vector3[] faces, Dictionary<(int X, int Z), List<int>> grid)
-        => (_collisionFaces, _floorGrid, CollisionFaceCount) = (faces, grid, faces.Length / 3);
+    {
+        (_collisionFaces, _floorGrid, CollisionFaceCount) = (faces, grid, faces.Length / 3);
+        Sky.Under(faces);
+    }
 
     private static Dictionary<(int X, int Z), List<int>> IndexFloor(Vector3[] faces)
     {
@@ -274,18 +278,18 @@ public sealed partial class WorldSession
         if (beforeShown != null) await beforeShown();
         host.AddChild(session.WorldRoot);
 
-        (WorldEnvironment sky, session.Sun) = EnvironmentBuilder.Build(session.WorldRoot, opts.Shadows);
+        session.Sky = EnvironmentBuilder.Build(session.WorldRoot, zoneCode, opts.Shadows, benchmarkMode);
         session.Regions = ZoneRegions.TryLoad(assetsRoot, zoneCode, meta.UnitScale);
-        if (session.Water != null) session.WorldRoot.AddChild(new UnderwaterView(session.Water, sky.Environment));
+        if (session.Water != null) session.WorldRoot.AddChild(new UnderwaterView(session.Water, session.Sky));
 
         session.Zone = new ZoneRenderer { Name = "Zone" };
         session.WorldRoot.AddChild(session.Zone);
         session.Zone.Build(blocks, undersides);
 
         session.Fire = fire;
-        session.WorldRoot.AddChild(fire.Build(sky.Environment.FogDensity));
+        session.WorldRoot.AddChild(fire.Build());
         session.Smoke = smoke;
-        session.WorldRoot.AddChild(smoke.Build(sky.Environment));
+        session.WorldRoot.AddChild(smoke.Build());
 
         session.BuildCollision(collisionFloats);
 

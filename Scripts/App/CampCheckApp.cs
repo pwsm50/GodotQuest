@@ -265,6 +265,28 @@ public abstract partial class CampCheckApp : Node3D
                 catch (Exception e) { GD.Print("ITEMFX failed "+e); Leave(1); }
                 return;
             }
+            string skies = OS.GetEnvironment("CAMP_CHECK_SKY_ONLY");
+            if (skies != "")
+            {
+                try
+                {
+                    bool passed = SkyChecks.RunRules(), shown = DisplayServer.GetName() != "headless";
+                    if (skies != "1")
+                        foreach (string code in skies.Split(','))
+                        {
+                            await StartWorldAsync(opts,false,CreateDefaultDraft(),code,null,"Sky checks");
+                            if (_session?.Gameplay is not {} skyGame) { Leave(1); return; }
+                            await ToSignal(GetTree().CreateTimer(.4),SceneTreeTimer.SignalName.Timeout);
+                            passed &= await SkyChecks.RunZone(skyGame,_session,name => shown ? CaptureAsync(name,.3) : Task.CompletedTask);
+                            _session.DisposeWorld();
+                            _session = null;
+                            await ToSignal(GetTree(),SceneTree.SignalName.ProcessFrame);
+                        }
+                    Leave(passed ? 0 : 1);
+                }
+                catch (Exception e) { GD.Print("SKY failed "+e); Leave(1); }
+                return;
+            }
             string doors = OS.GetEnvironment("CAMP_CHECK_DOORS_ONLY");
             if (doors != "")
             {

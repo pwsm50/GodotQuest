@@ -9,6 +9,7 @@ uniform sampler2D depth_tex : hint_depth_texture, repeat_disable, filter_nearest
 uniform sampler2D ripple_a : hint_normal, repeat_enable, filter_linear_mipmap_anisotropic;
 uniform sampler2D ripple_b : hint_normal, repeat_enable, filter_linear_mipmap_anisotropic;
 uniform sampler2D foam_tex : repeat_enable, filter_linear_mipmap;
+global uniform vec3 zone_light;
 uniform vec3 deep_color : source_color = vec3(0.02, 0.13, 0.17);
 uniform vec3 absorption = vec3(0.42, 0.16, 0.12);
 uniform float ripple_strength = 0.16;
@@ -56,6 +57,7 @@ void fragment() {
 	// Something in front of the water must not smear into it.
 	if (through < 0.0) { bent_uv = SCREEN_UV; through = straight; }
 	through = max(through, 0.0);
+	vec3 deep = deep_color * zone_light;
 	vec3 behind = textureLod(screen_tex, bent_uv, 0.0).rgb;
 
 	float facing = clamp(dot(NORMAL, VIEW), 0.0, 1.0);
@@ -64,11 +66,11 @@ void fragment() {
 	if (below) {
 		// Outside a cone straight up the surface mirrors the depths.
 		float window = smoothstep(0.55, 0.75, facing);
-		body = mix(deep_color * 1.4, behind * 0.9 + deep_color * 0.2, window);
+		body = mix(deep * 1.4, behind * 0.9 + deep * 0.2, window);
 		mirror = 0.0;
 	} else {
 		vec3 clear = exp(-absorption * min(through, 60.0));
-		body = behind * clear + deep_color * (1.0 - clear);
+		body = behind * clear + deep * (1.0 - clear);
 	}
 
 	float speckle = texture(foam_tex, flat_uv * 0.35 * stretch + drift * 0.09 + slope * 0.4).r;

@@ -36,7 +36,6 @@ public sealed partial class WorldSession
     private readonly System.Collections.Concurrent.ConcurrentDictionary<(Vector3, float), CharacterShot.Pose> _fronts = new();
     private List<Node> _setNodes = new();
     private Task<Rest>? _rest;
-    private Godot.Environment _air = null!;
 
     /// <summary>True while only the surroundings of the starting place are there.</summary>
     internal bool IsSet { get; private set; }
@@ -84,8 +83,7 @@ public sealed partial class WorldSession
             WorldRoot = new Node3D { Name = "World" },
         };
         session.WorldRoot.TreeExiting += () => { if (!session._parked) session.FreePlayerTemplate(); };
-        (var sky, session.Sun) = EnvironmentBuilder.Build(session.WorldRoot, opts.Shadows);
-        session._air = sky.Environment;
+        session.Sky = EnvironmentBuilder.Build(session.WorldRoot, session.ZoneCode, opts.Shadows);
 
         (session.Fire, session.Smoke) = (new FireVolumes(), new SmokeVolumes());
         var painted = MakeMaterials(meta, materials, textures, session.Fire, session.Smoke, session.ZoneCode);
@@ -100,7 +98,7 @@ public sealed partial class WorldSession
         session._setFaces = faces;
         var (body, shape) = SolidBody(faces);
         session.CollisionShape = shape;
-        session._setNodes = [session.Zone, session.Fire.Build(session._air.FogDensity), session.Smoke.Build(session._air), body];
+        session._setNodes = [session.Zone, session.Fire.Build(), session.Smoke.Build(), body];
         foreach (var node in session._setNodes) session.WorldRoot.AddChild(node);
 
         session.CameraRig = new CameraRig(session.Map, middle, false);
@@ -206,7 +204,7 @@ public sealed partial class WorldSession
                 smoke.Solve();
             });
         if (far == null) throw new InvalidDataException("Baked far-mob buffer produced no mesh surfaces.");
-        return new Rest(map, mapTexture, faces, grid, solid.Body, solid.Shape, zone, fire, fire.Build(_air.FogDensity), smoke, smoke.Build(_air), far, near, regions, images.Images.Count, images.Failed);
+        return new Rest(map, mapTexture, faces, grid, solid.Body, solid.Shape, zone, fire, fire.Build(), smoke, smoke.Build(), far, near, regions, images.Images.Count, images.Failed);
     }
 
     /// <summary>Turns the set into the whole zone. The mist still hides the difference.</summary>
@@ -232,7 +230,7 @@ public sealed partial class WorldSession
         SetFloor(rest.Faces, rest.Grid);
         CameraRig.Map = Map;
         (Player!.Water, Player.Regions) = (Water, Regions);
-        if (Water != null) WorldRoot.AddChild(new UnderwaterView(Water, _air));
+        if (Water != null) WorldRoot.AddChild(new UnderwaterView(Water, Sky));
         IsSet = false;
         await NextFrame(_host);
         _setFaces = null;

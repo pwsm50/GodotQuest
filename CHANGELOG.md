@@ -1,5 +1,12 @@
 # EverQuest changelog
 
+## Unreleased — Day, night, weather and zone moods
+
+- The sun crosses the sky in 48 minutes and the moon in 24. `/time` tells the hour.
+- It rains and snows where EverQuest has it, never under a roof or in a cave. Heavy rain brings thunder.
+- Every zone has its own fog and light. The Plane of Fear lies under a red night sky, Unrest and Mistmoore are always dark, and Greater Faydark is dimmer than open country. Dungeons no longer have daylight.
+- In debug mode, `/time 9 pm` and `/weather rain`, `snow`, `clear` or `auto` change them. See [time, weather and zone moods](docs/reference/sky-and-weather.md).
+
 ## Unreleased — New characters step out of the mist
 
 The create character screen loads only the surroundings of each starting place and hides the rest in mist. All of them are prepared ahead, so another race appears in about a tenth of a second and another gender or face at once. When you enter the game, the mist spreads out and vanishes while the real zone takes its place. New characters no longer start facing a wall, and the camera keeps its distance from whoever does.

@@ -228,7 +228,8 @@ public partial class GameplaySession
                     Info(_world.Meta.ZoneName+" · "+(Loc(pos) is {} loc ? $"Y X Z  {loc[0]:F1}, {loc[1]:F1}, {loc[2]:F1}" : $"World XYZ  {pos.X:F1}, {pos.Y:F1}, {pos.Z:F1}"));
                     break;
                 case "/who": case "/w": Info($"{Character.Name} · {Character.Level} {Character.RaceName} {Character.ClassName} · {_world.Meta.ZoneName} (local)"); break;
-                case "/time": Info($"It is {GameClock.Describe()} in Norrath · Local time {DateTime.Now:t}"); break;
+                case "/time": TimeCommand(arg); break;
+                case "/weather": WeatherCommand(arg); break;
                 case "/random": case "/ran": case "/roll":
                     var bounds=arg.Split(' ',StringSplitOptions.RemoveEmptyEntries);
                     int min=0,max=100;
@@ -243,6 +244,7 @@ public partial class GameplaySession
                     Info("/kill · Debug Mode only · defeat your targeted mob with normal kill rewards");
                     Info("/give item name [count] · Debug Mode only · puts any item in your inventory");
                     Info("/summonmob name [count] · Debug Mode only · brings up any creature of any zone, as it is in the wild");
+                    Info("/time 9 pm · /weather rain, snow, clear or auto [1-3] · Debug Mode only · sets the hour or the weather");
                     Info("/bot [count] [gear] [level] [classes] · /bot list · /bot hold · /bot hunt · /bot clear · /bot group Kessa Orlen");
                     Info("/summongroup · /summonraid [basic, medium or best] [level] · test players with one free spot · /tell Kessa invite please asks to join");
                     Info("/invite · /kick · /leave · /raidinvite · /raidkick · /groupleader · /raidloot · /raiddisband");

@@ -197,7 +197,7 @@ internal sealed partial class FireVolumes
     }
 
     /// <summary>A shader from the Shaders folder, given the noise that fire and smoke move through.</summary>
-    internal static ShaderMaterial Material(string file, float fogDensity)
+    internal static ShaderMaterial Material(string file)
     {
         var material = new ShaderMaterial { Shader = GD.Load<Shader>($"res://Shaders/{file}.gdshader") };
         material.SetShaderParameter("noise_tex", _noise ??= new NoiseTexture3D
@@ -205,7 +205,6 @@ internal sealed partial class FireVolumes
             Width = 64, Height = 64, Depth = 64, Seamless = true, SeamlessBlendSkirt = .3f,
             Noise = new FastNoiseLite { Seed = 5, Frequency = .07f, NoiseType = FastNoiseLite.NoiseTypeEnum.SimplexSmooth, FractalOctaves = 3 }
         });
-        material.SetShaderParameter("fog_density", fogDensity);
         return material;
     }
 
@@ -227,7 +226,7 @@ internal sealed partial class FireVolumes
     /// <summary>Air that shimmers. Drawn before water, fire and smoke, which the screen texture it bends does not hold.</summary>
     internal static ShaderMaterial HotAir(string file = "heat")
     {
-        var material = Material(file, 0);
+        var material = Material(file);
         material.RenderPriority = -10;
         return material;
     }
@@ -248,14 +247,14 @@ internal sealed partial class FireVolumes
     /// <summary>One flame of unit size at the origin, for a fire that is carried.</summary>
     internal static MultiMesh Single()
     {
-        var one = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseColors = true, UseCustomData = true, Mesh = UnitBox(Material("fire", .0009f)), InstanceCount = 1 };
+        var one = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseColors = true, UseCustomData = true, Mesh = UnitBox(Material("fire")), InstanceCount = 1 };
         one.SetInstanceTransform(0, Transform3D.Identity);
         one.SetInstanceColor(0, new Color(1f, .39f, .07f));
         one.SetInstanceCustomData(0, new Color(.37f, 0, 0));
         return one;
     }
 
-    internal Node3D Build(float fogDensity)
+    internal Node3D Build()
     {
         var root = new Node3D { Name = "Fire" };
         if (Flames.Count + Rings.Count == 0) return root;
@@ -263,7 +262,7 @@ internal sealed partial class FireVolumes
         root.AddChild(hot);
         if (Flames.Count > 0)
         {
-            var mesh = UnitBox(Material("fire", fogDensity));
+            var mesh = UnitBox(Material("fire"));
             var heat = UnitBox(HotAir());
             // Small groups, so fires out of view cost nothing.
             foreach (var group in Flames.GroupBy(f => ((int)MathF.Floor(f.Base.X / 48), (int)MathF.Floor(f.Base.Z / 48))))
@@ -284,7 +283,7 @@ internal sealed partial class FireVolumes
         }
         foreach (var ring in Rings)
         {
-            var material = Material("fire_wall", fogDensity);
+            var material = Material("fire_wall");
             material.SetShaderParameter("center", ring.Base);
             material.SetShaderParameter("inner_radius", ring.Inner);
             material.SetShaderParameter("outer_radius", ring.Outer);

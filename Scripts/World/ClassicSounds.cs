@@ -16,6 +16,20 @@ internal sealed class ClassicSounds
     private readonly Dictionary<string, Entry> _entries = new(StringComparer.OrdinalIgnoreCase);
     private readonly Dictionary<string, AudioStreamWav?> _loaded = new(StringComparer.OrdinalIgnoreCase);
 
+    private static Task<ClassicSounds>? _shared;
+    private static string? _root;
+
+    /// <summary>Starts reading the installation's sounds on another thread.</summary>
+    internal static void Open(string assetsRoot)
+    {
+        if (_shared != null && _root == assetsRoot) return;
+        _root = assetsRoot;
+        _shared = EngineWork.Run(() => new ClassicSounds(assetsRoot));
+    }
+
+    /// <summary>The sounds everything plays from, or null until they are read.</summary>
+    internal static ClassicSounds? Shared => _shared is { IsCompletedSuccessfully: true } ? _shared.Result : null;
+
     internal int Count => _entries.Count;
     internal bool Has(string name) => _entries.ContainsKey(name);
 
