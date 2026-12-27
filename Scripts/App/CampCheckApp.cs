@@ -1624,7 +1624,7 @@ public abstract partial class CampCheckApp : Node3D
     private bool _preparing;
 
     /// <summary>Runs the converter for one zone. Returns what went wrong, or null.</summary>
-    private static async Task<string?> ConvertZoneAsync(string assetsRoot, string cacheRoot, EqZoneRef zone)
+    internal static async Task<string?> ConvertZoneAsync(string assetsRoot, string cacheRoot, EqZoneRef zone)
     {
         try
         {
