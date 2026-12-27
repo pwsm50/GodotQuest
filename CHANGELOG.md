@@ -1,5 +1,13 @@
 # Camp Check changelog
 
+## Unreleased — Loot tables
+
+Every creature in the 73 launch zones and Greater Faydark drops its own items and coin at its own chances, raid bosses included. This replaces the placeholder materials and Field Pouch. 2,291 dropped items are in the game, and hand-written items with the same name now have the sourced stats, classes and sell value. The rates come from a later emulator database, because no 1999 rates were found. See [loot tables](docs/reference/loot-tables.md) for the era and gaps, and [loot by zone](docs/research/loot/README.md) for the chances.
+
+Two debug gear sets changed because their class cannot wear the old piece: Medium face for druids and pure casters, and Best in Slot neck for casters and priests.
+
+The chat and loot, inventory and combat checks and the full self-test passed on a test zone without EverQuest files. The icon pictures were not checked on screen.
+
 ## Unreleased — All abilities and an icon picker in debug mode
 
 The debug window (F8) has two new buttons.

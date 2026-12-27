@@ -168,7 +168,7 @@ public partial class GameplaySession : Node
         AddChild(Sheet);
         AddChild(ActionBar);
         InitializeChat();
-        Loot=new LootLedger(Character,Combat);
+        Loot=new LootLedger(Character,Combat,Content.Zone.ZoneCode);
         LootPanel=new LootWindow(Loot);
         AddChild(LootPanel);
         Loot.Created+=Actors.ShowCorpse;
@@ -181,7 +181,7 @@ public partial class GameplaySession : Node
         };
         Content.NpcKilled+=(npc,_)=>{
             if(!npc.KillCredited) { Actors.ShowUnclaimedCorpse(npc); return; }
-            Loot.Kill(npc,npc.Def.CoinRewardCopper);
+            Loot.Kill(npc);
             LootPanel.OpenForKill();
         };
         Sheet.OpenLoot+=()=>LootPanel.Open();

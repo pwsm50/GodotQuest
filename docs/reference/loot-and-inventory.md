@@ -35,7 +35,7 @@ The planning checkpoint was pushed as 1e334b7. The implementation below is in th
 - Scripts/Game/Items/Loot.cs contains LootLedger, Remains and LootRule. Each kill gets a GUID. CharacterSave.ZoneLoot indexes remaining items and copper by zone. LootRules follows the character. On travel Capture updates only the departing zone. Restore reads the destination. The world save separately tracks the live spawn slot and respawn time.
 - Scripts/UI/LootWindow.cs uses FloatingPanel. The character sheet Loot button and /loot reopen the current zone. Click an item or coin amount, drag an item to a slot, or use Loot all. Full inventory leaves the remainder on the corpse. Closing the window changes nothing. A window opened by a kill closes itself once nothing is left. One the player opened stays.
 - /lootrules or Item rules opens the searchable, paginated catalog. Assigned only filters to nonmanual rules. Auto-loot, auto-sell and auto-destroy apply to future drops. Changing a rule never removes something already pending. Coins are manual or part of Loot all.
-- **Provisional economy.** Kill coin amounts still use the NPC definition. Each mob supplies one material by name heuristic (Bone Chip, Silk Thread, Hide Scrap or Worn Token) plus a 10% chance for a six-slot Field Pouch. These are gameplay defaults, not researched drops. Replace the generator in LootLedger.Kill with authored tables later. Preserve saved rolls.
+- Coin and items come from each creature's own table. See [loot tables](loot-tables.md). Saved rolls from before are kept, so old Field Pouches and materials stay.
 
 ### Inventory and wallet
 

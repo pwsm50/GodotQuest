@@ -1,0 +1,148 @@
+using System.Text.Json;
+using CampCheck.Game.Content;
+
+namespace CampCheck.Game.Items;
+
+internal readonly record struct LootRoll(int Copper, List<InventoryItem> Drops);
+
+/// <summary>
+/// What each classic creature carries, from Loot.tables.json (written by tools/import-loot.cjs).
+/// Sources, era and the meaning of every number are in docs/reference/loot-tables.md.
+/// </summary>
+internal static class LootTables
+{
+    /// <summary>One creature type. Extra holds zone-wide tables that it rolls as well.</summary>
+    internal sealed record Creature(int Type, string Name, int MinLevel, int MaxLevel, int Table, int[] Extra);
+    /// <summary>One thing that can drop: Chance is in percent, Copies is how often it is tried.</summary>
+    internal readonly record struct Entry(int Item, double Chance, int Count, int Copies);
+    /// <summary>A list that is rolled Rolls times at Probability percent. The first Sure rolls always happen.</summary>
+    internal readonly record struct Group(Entry[] Entries, int Rolls, double Probability, int Limit, int Min, int Sure);
+    internal sealed record Table(int MinCoin, int MaxCoin, int AverageCoin, int MinLevel, Group[] Groups);
+
+    private sealed record TableRow(int[] Coin, double[][] Groups, int MinLevel = 0);
+    private sealed record Data(Dictionary<string, int[]> Zones, Dictionary<int, JsonElement[]> Npcs,
+        Dictionary<int, TableRow> Tables, Dictionary<int, double[][]> Drops);
+
+    internal static IReadOnlyDictionary<int, Creature> Creatures => Loaded.Value.Creatures;
+    internal static IReadOnlyDictionary<int, Table> Tables => Loaded.Value.Tables;
+    private static ILookup<(string, string), Creature> Names => Loaded.Value.Names;
+
+    private static readonly Lazy<(Dictionary<int, Creature> Creatures, Dictionary<int, Table> Tables, ILookup<(string, string), Creature> Names)> Loaded = new(() =>
+    {
+        using var stream = typeof(LootTables).Assembly.GetManifestResourceStream("Loot.tables.json")
+            ?? throw new InvalidOperationException("Loot.tables.json is not embedded");
+        var data = JsonSerializer.Deserialize<Data>(stream, new JsonSerializerOptions(JsonSerializerDefaults.Web))!;
+        var drops = data.Drops.ToDictionary(d => d.Key, d => d.Value.Select(e => new Entry((int)e[0], e[1], (int)e[2], (int)e[3])).ToArray());
+        var tables = data.Tables.ToDictionary(t => t.Key, t => new Table(t.Value.Coin[0], t.Value.Coin[1], t.Value.Coin[2], t.Value.MinLevel,
+            t.Value.Groups.Select(g => new Group(drops[(int)g[0]], (int)g[1], g[2], (int)g[3], (int)g[4], (int)g[5])).ToArray()));
+        var creatures = data.Npcs.ToDictionary(n => n.Key, n => new Creature(n.Key, n.Value[0].GetString()!, n.Value[1].GetInt32(),
+            n.Value[2].GetInt32(), n.Value[3].GetInt32(), n.Value.Skip(4).Select(x => x.GetInt32()).ToArray()));
+        var names = data.Zones.SelectMany(z => z.Value.Select(id => (Zone: z.Key, Npc: creatures[id])))
+            .Concat(creatures.Values.Select(c => (Zone: "", Npc: c)))
+            .ToLookup(x => (x.Zone, Plain(x.Npc.Name)), x => x.Npc);
+        return (creatures, tables, names);
+    });
+
+    /// <summary>Lower case, letters and digits only, without a leading article.</summary>
+    private static string Plain(string name)
+    {
+        name = name.Trim().ToLowerInvariant();
+        foreach (string article in new[] { "a ", "an ", "the " })
+            if (name.StartsWith(article)) { name = name[article.Length..]; break; }
+        return string.Concat(name.Where(char.IsLetterOrDigit));
+    }
+
+    /// <summary>
+    /// The creature behind a spawn. Zones built from the research carry its type number. Greater Faydark has
+    /// numbers from another database, and hand-written townsfolk have none, so those go by name and level.
+    /// A name that the zone's own list lacks borrows from the same name elsewhere, within three levels.
+    /// </summary>
+    internal static Creature? Find(string zone, NpcDef npc)
+    {
+        int type = npc.OccupantType != 0 ? npc.OccupantType : npc.SourceType ?? 0;
+        if (type != 0 && zone != "gfaydark" && Creatures.TryGetValue(type, out Creature? known)) return known;
+        string name = Plain(npc.Name);
+        int Gap(Creature c) => Math.Max(0, Math.Max(c.MinLevel - npc.Level, npc.Level - c.MaxLevel));
+        Creature? Nearest(IEnumerable<Creature> named) => named.OrderBy(Gap).ThenBy(c => c.Table == 0).ThenBy(c => c.Type).FirstOrDefault();
+        return Nearest(Names[(zone.ToLowerInvariant(), name)]) ?? Nearest(Names[("", name)].Where(c => Gap(c) <= 3));
+    }
+
+    internal static LootRoll Roll(string zone, NpcDef npc, Random random)
+    {
+        var drops = new List<InventoryItem>();
+        // Nothing is known about this creature, so it carries only what its author gave it.
+        if (Find(zone, npc) is not { } creature) return new(Math.Max(0, npc.CoinRewardCopper), drops);
+        int copper = 0;
+        if (Tables.TryGetValue(creature.Table, out Table? own))
+        {
+            copper = Coin(own, random);
+            Roll(own, random, drops);
+        }
+        foreach (int id in creature.Extra)
+            if (Tables[id] is var extra && npc.Level >= extra.MinLevel) Roll(extra, random, drops);
+        return new(copper, drops);
+    }
+
+    private static int Coin(Table t, Random random)
+    {
+        if (t.MaxCoin <= t.MinCoin) return t.MinCoin;
+        if (t.AverageCoin <= 0) return random.Next(t.MinCoin, t.MaxCoin + 1);
+        // Two flat halves meeting at the average, weighted so that the average holds.
+        bool upper = random.NextDouble() < (double)(t.AverageCoin - t.MinCoin) / (t.MaxCoin - t.MinCoin);
+        return upper ? random.Next(t.AverageCoin, t.MaxCoin + 1) : random.Next(t.MinCoin, t.AverageCoin + 1);
+    }
+
+    internal static void Roll(Table table, Random random, List<InventoryItem> drops)
+    {
+        foreach (Group group in table.Groups)
+            for (int roll = 0; roll < group.Rolls; roll++)
+                if (roll < group.Sure || random.NextDouble() * 100 < group.Probability)
+                    Roll(group, random, drops);
+    }
+
+    private static void Roll(Group group, Random random, List<InventoryItem> drops)
+    {
+        bool Hit(double chance) => random.NextDouble() * 100 < chance;
+        // Without limits every entry has its own independent chance.
+        if (group.Limit == 0 && group.Min == 0)
+        {
+            foreach (Entry e in group.Entries)
+                for (int i = 0; i < e.Copies; i++)
+                    if (Hit(e.Chance)) Add(drops, e);
+            return;
+        }
+        // With limits, each pick chooses one entry by weight. The first Min picks are certain, and the rest
+        // happen as often as at least one independent roll would have succeeded.
+        int limit = Math.Max(group.Limit == 0 && group.Entries.Length > 100 ? 10 : group.Limit, group.Min);
+        double total = 0, none = 1;
+        bool certain = false;
+        foreach (Entry e in group.Entries)
+        {
+            total += e.Chance;
+            if (e.Chance >= 100) certain = true;
+            else none *= 1 - e.Chance / 100;
+        }
+        for (int pick = 0; pick < limit; pick++)
+        {
+            if (pick >= group.Min && !certain && random.NextDouble() < none) continue;
+            double at = random.NextDouble() * total;
+            foreach (Entry e in group.Entries)
+            {
+                if (at >= e.Chance) { at -= e.Chance; continue; }
+                Add(drops, e);
+                for (int i = 1; i < e.Copies; i++)
+                    if (Hit(e.Chance)) Add(drops, e);
+                break;
+            }
+        }
+    }
+
+    private static void Add(List<InventoryItem> drops, Entry e)
+    {
+        string id = DroppedItems.IdOf(e.Item);
+        ItemDef item = ItemDatabase.Get(id)!;
+        var stack = item.StackLimit > 1 ? drops.Find(d => d.Id == id) : null;
+        if (stack != null) stack.Count += e.Count;
+        else drops.Add(new() { Id = id, Count = item.StackLimit > 1 ? e.Count : 1, Slots = new InventoryItem?[item.BagSlots] });
+    }
+}

@@ -10,6 +10,7 @@ internal static class LootChecks
     internal static void Run(WorldSession world,string folder)
     {
         static void Check(bool ok,string message) { if(!ok) throw new InvalidOperationException(message); }
+        LootTableChecks.Run();
         var inv=new Inventory();
         Check(inv.Root.Slots.Length==12 && inv.Store("bone_chip",21)==0 && inv.Root.Slots[1]?.Count==1,"stack spill");
         Check(inv.Store("field_pouch",2)==0,"unstackable pouches");
@@ -23,6 +24,9 @@ internal static class LootChecks
         var ledger=game.Loot;
         int before=game.Combat.CoinsCopper;
         var victims=game.Content.Npcs.Where(n=>n.Def.IsAttackable && n.IsAlive).Take(2).ToArray();
+        // Real tables may give nothing, so the window is checked with a known corpse.
+        int coin=7;
+        ledger.Roll=_=>new(coin,[new(){Id="bone_chip"}]);
         foreach(var npc in victims) game.Content.NotifyNpcKilled(npc.Id);
         Check(game.LootPanel.Visible && ledger.Pending.Count==2 && game.Actors.CorpseCount==2,"kill aggregation");
         int checkedClips=0;
@@ -63,13 +67,14 @@ internal static class LootChecks
         ledger.TakeAll();
         Check(game.LootPanel.Visible,"player-opened loot window stays when empty");
         Check(game.Actors.CorpseCount==0 && ledger.Pending.Count==0 && game.Combat.CoinsCopper==before+coins,"single collection");
-        ledger.Kill(victims[0],0);
+        coin=0;
+        ledger.Kill(victims[0]);
         Check(game.Combat.CoinsCopper==before+coins+ItemDatabase.Get(material)!.ValueCopper,"auto sell");
         int count=game.Character.Inventory.AllIds().Count(x=>x==material);
         ledger.SetRule(material,LootRule.Destroy);
-        ledger.Kill(victims[0],0);
+        ledger.Kill(victims[0]);
         ledger.SetRule(material,LootRule.Loot);
-        ledger.Kill(victims[0],0);
+        ledger.Kill(victims[0]);
         Check(game.Character.Inventory.AllIds().Count(x=>x==material)==count+1 && !ledger.Pending.SelectMany(x=>x.Drops).Any(x=>x.Id==material),"auto loot and destroy");
         void Slay() => game.Content.NotifyNpcKilled(game.Content.Npcs.First(n=>n.Def.IsAttackable && n.IsAlive).Id);
         ledger.TakeAll();

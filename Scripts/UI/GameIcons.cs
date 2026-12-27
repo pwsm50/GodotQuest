@@ -34,7 +34,14 @@ internal static class GameIcons
     });
 
     internal static IReadOnlyDictionary<string,IconEntry> SpellTable=>Table.Value["spells"];
-    internal static IReadOnlyDictionary<string,IconEntry> ItemTable=>Table.Value["items"];
+    internal static IReadOnlyDictionary<string,IconEntry> ItemTable=>Items.Value;
+    /// <summary>Icons.json first, then the number that a dropped item brings along.</summary>
+    private static readonly Lazy<Dictionary<string,IconEntry>> Items=new(()=>{
+        var items=new Dictionary<string,IconEntry>(Table.Value["items"]);
+        foreach(var item in Game.Items.ItemDatabase.All)
+            if(item.EqIcon>0) items.TryAdd(item.Id,new(item.EqIcon,IconMatch.Exact,item.Name));
+        return items;
+    });
 
     internal static string AssetsRoot=>_root??=EqAssetsIndex.ResolveAssetsRoot();
     internal static void UseAssets(string assetsRoot)
