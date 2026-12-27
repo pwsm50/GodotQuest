@@ -1,0 +1,1190 @@
+{
+ "schemaVersion": 1,
+ "zone": "trakanon",
+ "stats": {
+  "takpPoints": 275,
+  "takpGroups": 36,
+  "takpGrids": 21,
+  "takpWaypoints": 1811,
+  "peqPoints": 273,
+  "peqGrids": 201,
+  "samePlace": 49,
+  "multiEntryGroups": 16,
+  "linkedPools": 2,
+  "rares": 41,
+  "laterOnlyPoints": 1,
+  "flaggedPoints": 0,
+  "byKind": {
+   "mob": 204,
+   "named": 68,
+   "questNpc": 3
+  },
+  "issues": {
+   "weightSum": 9,
+   "floorMismatch": 28,
+   "duplicatePoint": 6
+  }
+ },
+ "transform": {
+  "method": "share of spawn points with a surface 10 below to 3 above the origin in the extracted collision mesh, for all 8 axis conventions",
+  "verified": true,
+  "best": {
+   "sceneX": "-y",
+   "sceneZ": "x",
+   "supported": 250,
+   "tested": 275
+  },
+  "runnerUp": {
+   "sceneX": "x",
+   "sceneZ": "-y",
+   "supported": 28
+  },
+  "recommendedGameMetres": "(-y, z, x) * 0.3048"
+ },
+ "crossCheck": {
+  "eqAtlas": {
+   "url": "https://eqatlas.ca/trakanonsteeth.html",
+   "textDate": "10/29/00",
+   "mapDate": "10/29/00",
+   "maintainerUpdated": null,
+   "types": [
+    "Petrifier and Stonegazer Cockatrices",
+    "Erollisi Bloodthorns",
+    "Fallen Iksar",
+    "Froglok Shin Warriors",
+    "Shin Knights",
+    "Tal Shamans",
+    "Urd Shamans",
+    "Vis Knights",
+    "Wan Knights",
+    "Yun Shamans",
+    "Iksar Mercenaries",
+    "Iksar Treaure Hunters",
+    "Sabertooth Tigers and Tigresses",
+    "Spectral Champions",
+    "Commanders",
+    "Footmen",
+    "Guardians",
+    "Keepers",
+    "Legionnaires",
+    "Partisans",
+    "Trakanasaurs",
+    "Trakaraptors",
+    "Undead Keepers"
+   ],
+   "notable": [
+    "Bloodeye",
+    "Champion Arlek",
+    "Champion Thenrin",
+    "Commander Sils",
+    "Crusader Zoglic",
+    "Doom",
+    "Dragontail",
+    "Dreadlord Fanrik",
+    "Ebon Lotus",
+    "Emperor Ganak",
+    "Ffroaak",
+    "Froglok Forager",
+    "Froglok Hunter",
+    "The Hangman",
+    "Harbinger Dronik",
+    "Harbinger Josk",
+    "Human Skeleton",
+    "Klok Denris",
+    "Knight Dragol",
+    "Kremmit",
+    "Pained Soul",
+    "Sigra",
+    "Silvermane",
+    "Squire Glik",
+    "Stonebeak",
+    "Throkkok",
+    "Thruke",
+    "Titail Sinok",
+    "Trakanasaurus Rex",
+    "Vessel Fryn"
+   ],
+   "unmatchedTypes": [
+    "Iksar Treaure Hunters",
+    "Sabertooth Tigers and Tigresses",
+    "Guardians"
+   ],
+   "unmatchedNotable": [
+    "Kremmit"
+   ]
+  },
+  "eqlWiki": null,
+  "wikiTimerTable": null,
+  "modalRespawnSeconds": 450
+ },
+ "scriptedSpawns": [
+  {
+   "call": "spawn2",
+   "npcTypeId": 95184,
+   "grid": 0,
+   "x": -1801,
+   "y": -2260,
+   "z": -365,
+   "heading": 38,
+   "line": 16,
+   "source": "takp-quests",
+   "file": "trakanon/Crusader_Vragor.lua",
+   "name": "Zhaoku"
+  },
+  {
+   "call": "unique_spawn",
+   "npcTypeId": 95040,
+   "grid": 0,
+   "x": 2470,
+   "y": 306,
+   "z": -339,
+   "heading": 0,
+   "line": 18,
+   "source": "takp-quests",
+   "file": "trakanon/Kaiaren.lua",
+   "name": "Kaiaren"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": null,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": 0,
+   "line": 40,
+   "source": "peq-quests",
+   "file": "trakanon/Bloodeye.pl",
+   "name": null
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": null,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": 0,
+   "line": 40,
+   "source": "peq-quests",
+   "file": "trakanon/Champion_Arlek.pl",
+   "name": null
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": null,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": 0,
+   "line": 40,
+   "source": "peq-quests",
+   "file": "trakanon/Champion_Thenrin.pl",
+   "name": null
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": null,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": 0,
+   "line": 40,
+   "source": "peq-quests",
+   "file": "trakanon/Commander_Sils.pl",
+   "name": null
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 95184,
+   "grid": 0,
+   "x": -1801,
+   "y": -2260,
+   "z": -365,
+   "heading": 76,
+   "line": 20,
+   "source": "peq-quests",
+   "file": "trakanon/Crusader_Vragor.pl",
+   "name": "Zhaoku"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": null,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": 0,
+   "line": 40,
+   "source": "peq-quests",
+   "file": "trakanon/Crusader_Zoglic.pl",
+   "name": null
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": null,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": 0,
+   "line": 30,
+   "source": "peq-quests",
+   "file": "trakanon/Doom.pl",
+   "name": null
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": null,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": 0,
+   "line": 40,
+   "source": "peq-quests",
+   "file": "trakanon/Dragontail.pl",
+   "name": null
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": null,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": 0,
+   "line": 30,
+   "source": "peq-quests",
+   "file": "trakanon/Dreadlord_Dekir.pl",
+   "name": null
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": null,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": 0,
+   "line": 40,
+   "source": "peq-quests",
+   "file": "trakanon/Dreadlord_Fanrik.pl",
+   "name": null
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": null,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": 0,
+   "line": 30,
+   "source": "peq-quests",
+   "file": "trakanon/Ebon_lotus.pl",
+   "name": null
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": null,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": 0,
+   "line": 30,
+   "source": "peq-quests",
+   "file": "trakanon/Ffroaak.pl",
+   "name": null
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": null,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": 0,
+   "line": 40,
+   "source": "peq-quests",
+   "file": "trakanon/Flayhte.pl",
+   "name": null
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": null,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": 0,
+   "line": 40,
+   "source": "peq-quests",
+   "file": "trakanon/Hangman.pl",
+   "name": null
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": null,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": 0,
+   "line": 40,
+   "source": "peq-quests",
+   "file": "trakanon/Harbinger_Dronik.pl",
+   "name": null
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": null,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": 0,
+   "line": 30,
+   "source": "peq-quests",
+   "file": "trakanon/Harbinger_Josk.pl",
+   "name": null
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": null,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": 0,
+   "line": 30,
+   "source": "peq-quests",
+   "file": "trakanon/Hierophant_Ixyl.pl",
+   "name": null
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": null,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": 0,
+   "line": 40,
+   "source": "peq-quests",
+   "file": "trakanon/Keeper_Lasnik.pl",
+   "name": null
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": null,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": 0,
+   "line": 30,
+   "source": "peq-quests",
+   "file": "trakanon/Keeper_Sepsis.pl",
+   "name": null
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": null,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": 0,
+   "line": 40,
+   "source": "peq-quests",
+   "file": "trakanon/Klok_Denris.pl",
+   "name": null
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": null,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": 0,
+   "line": 30,
+   "source": "peq-quests",
+   "file": "trakanon/Knight_Dragol.pl",
+   "name": null
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": null,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": 0,
+   "line": 30,
+   "source": "peq-quests",
+   "file": "trakanon/Master_Fasliw.pl",
+   "name": null
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": null,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": 0,
+   "line": 30,
+   "source": "peq-quests",
+   "file": "trakanon/Oracle_Froskil.pl",
+   "name": null
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": null,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": 0,
+   "line": 30,
+   "source": "peq-quests",
+   "file": "trakanon/Partisan_Yinlen.pl",
+   "name": null
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": null,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": 0,
+   "line": 30,
+   "source": "peq-quests",
+   "file": "trakanon/Sigra.pl",
+   "name": null
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": null,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": 0,
+   "line": 40,
+   "source": "peq-quests",
+   "file": "trakanon/Silvermane.pl",
+   "name": null
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": null,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": 0,
+   "line": 40,
+   "source": "peq-quests",
+   "file": "trakanon/Squire_Glik.pl",
+   "name": null
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": null,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": 0,
+   "line": 30,
+   "source": "peq-quests",
+   "file": "trakanon/Throkkok.pl",
+   "name": null
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": null,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": 0,
+   "line": 40,
+   "source": "peq-quests",
+   "file": "trakanon/Thruke.pl",
+   "name": null
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": null,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": 0,
+   "line": 40,
+   "source": "peq-quests",
+   "file": "trakanon/Titail_Sinok.pl",
+   "name": null
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": null,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": 0,
+   "line": 30,
+   "source": "peq-quests",
+   "file": "trakanon/Vessel_Fryn.pl",
+   "name": null
+  }
+ ],
+ "scripts": [
+  {
+   "source": "takp-quests",
+   "file": "trakanon/#Kaiaren.lua",
+   "npcName": "Kaiaren",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "trakanon/a_human_skeleton.lua",
+   "npcName": "a human skeleton",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "trakanon/Crusader_Vragor.lua",
+   "npcName": "Crusader Vragor",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "trakanon/Emperor_Ganak.lua",
+   "npcName": "Emperor Ganak",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "trakanon/Kaiaren.lua",
+   "npcName": "Kaiaren",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "trakanon/Zhaoku.lua",
+   "npcName": "Zhaoku",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "trakanon/#Kaiaren.pl",
+   "npcName": "Kaiaren",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "trakanon/a_human_skeleton.pl",
+   "npcName": "a human skeleton",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "trakanon/Bloodeye.pl",
+   "npcName": "Bloodeye",
+   "say": false,
+   "trade": false,
+   "death": true,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "trakanon/Champion_Arlek.pl",
+   "npcName": "Champion Arlek",
+   "say": false,
+   "trade": false,
+   "death": true,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "trakanon/Champion_Thenrin.pl",
+   "npcName": "Champion Thenrin",
+   "say": false,
+   "trade": false,
+   "death": true,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "trakanon/Commander_Sils.pl",
+   "npcName": "Commander Sils",
+   "say": false,
+   "trade": false,
+   "death": true,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "trakanon/Crusader_Vragor.pl",
+   "npcName": "Crusader Vragor",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "trakanon/Crusader_Zoglic.pl",
+   "npcName": "Crusader Zoglic",
+   "say": false,
+   "trade": false,
+   "death": true,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "trakanon/Doom.pl",
+   "npcName": "Doom",
+   "say": false,
+   "trade": false,
+   "death": true,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "trakanon/Dragontail.pl",
+   "npcName": "Dragontail",
+   "say": false,
+   "trade": false,
+   "death": true,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "trakanon/Dreadlord_Dekir.pl",
+   "npcName": "Dreadlord Dekir",
+   "say": false,
+   "trade": false,
+   "death": true,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "trakanon/Dreadlord_Fanrik.pl",
+   "npcName": "Dreadlord Fanrik",
+   "say": false,
+   "trade": false,
+   "death": true,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "trakanon/Ebon_lotus.pl",
+   "npcName": "Ebon lotus",
+   "say": false,
+   "trade": false,
+   "death": true,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "trakanon/Emperor_Ganak.pl",
+   "npcName": "Emperor Ganak",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "trakanon/Ffroaak.pl",
+   "npcName": "Ffroaak",
+   "say": false,
+   "trade": false,
+   "death": true,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "trakanon/Flayhte.pl",
+   "npcName": "Flayhte",
+   "say": false,
+   "trade": false,
+   "death": true,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "trakanon/Hangman.pl",
+   "npcName": "Hangman",
+   "say": false,
+   "trade": false,
+   "death": true,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "trakanon/Harbinger_Dronik.pl",
+   "npcName": "Harbinger Dronik",
+   "say": false,
+   "trade": false,
+   "death": true,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "trakanon/Harbinger_Josk.pl",
+   "npcName": "Harbinger Josk",
+   "say": false,
+   "trade": false,
+   "death": true,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "trakanon/Hierophant_Ixyl.pl",
+   "npcName": "Hierophant Ixyl",
+   "say": false,
+   "trade": false,
+   "death": true,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "trakanon/Kaiaren.pl",
+   "npcName": "Kaiaren",
+   "say": true,
+   "trade": true,
+   "death": true,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "trakanon/Keeper_Lasnik.pl",
+   "npcName": "Keeper Lasnik",
+   "say": false,
+   "trade": false,
+   "death": true,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "trakanon/Keeper_Sepsis.pl",
+   "npcName": "Keeper Sepsis",
+   "say": false,
+   "trade": false,
+   "death": true,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "trakanon/Klok_Denris.pl",
+   "npcName": "Klok Denris",
+   "say": false,
+   "trade": false,
+   "death": true,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "trakanon/Knight_Dragol.pl",
+   "npcName": "Knight Dragol",
+   "say": false,
+   "trade": false,
+   "death": true,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "trakanon/Master_Fasliw.pl",
+   "npcName": "Master Fasliw",
+   "say": false,
+   "trade": false,
+   "death": true,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "trakanon/Oracle_Froskil.pl",
+   "npcName": "Oracle Froskil",
+   "say": false,
+   "trade": false,
+   "death": true,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "trakanon/Partisan_Yinlen.pl",
+   "npcName": "Partisan Yinlen",
+   "say": false,
+   "trade": false,
+   "death": true,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "trakanon/sabretooth_tiger.lua",
+   "npcName": "sabretooth tiger",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "trakanon/Sigra.pl",
+   "npcName": "Sigra",
+   "say": false,
+   "trade": false,
+   "death": true,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "trakanon/Silvermane.pl",
+   "npcName": "Silvermane",
+   "say": false,
+   "trade": false,
+   "death": true,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "trakanon/Squire_Glik.pl",
+   "npcName": "Squire Glik",
+   "say": false,
+   "trade": false,
+   "death": true,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "trakanon/Throkkok.pl",
+   "npcName": "Throkkok",
+   "say": false,
+   "trade": false,
+   "death": true,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "trakanon/Thruke.pl",
+   "npcName": "Thruke",
+   "say": false,
+   "trade": false,
+   "death": true,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "trakanon/Titail_Sinok.pl",
+   "npcName": "Titail Sinok",
+   "say": false,
+   "trade": false,
+   "death": true,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "trakanon/Vessel_Fryn.pl",
+   "npcName": "Vessel Fryn",
+   "say": false,
+   "trade": false,
+   "death": true,
+   "timer": false,
+   "signal": false
+  }
+ ],
+ "issues": [
+  {
+   "code": "weightSum",
+   "ref": "peq:19783",
+   "detail": "raw weights total 50"
+  },
+  {
+   "code": "weightSum",
+   "ref": "peq:19788",
+   "detail": "raw weights total 50"
+  },
+  {
+   "code": "weightSum",
+   "ref": "peq:19818",
+   "detail": "raw weights total 50"
+  },
+  {
+   "code": "weightSum",
+   "ref": "peq:19922",
+   "detail": "raw weights total 33"
+  },
+  {
+   "code": "weightSum",
+   "ref": "peq:19928",
+   "detail": "raw weights total 80"
+  },
+  {
+   "code": "weightSum",
+   "ref": "peq:19972",
+   "detail": "raw weights total 50"
+  },
+  {
+   "code": "weightSum",
+   "ref": "peq:19991",
+   "detail": "raw weights total 50"
+  },
+  {
+   "code": "weightSum",
+   "ref": "peq:19992",
+   "detail": "raw weights total 50"
+  },
+  {
+   "code": "weightSum",
+   "ref": "peq:19993",
+   "detail": "raw weights total 50"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:356531",
+   "detail": "z -370.3, surfaces [-649.2,-382.1,550.8]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:356544",
+   "detail": "z -354.8, surfaces [-649.2,-365.5,550.8]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:356546",
+   "detail": "z -212.7, surfaces [-649.2,-223.3,550.8]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:356548",
+   "detail": "z -292.7, surfaces [-649.2,-304.3,550.8]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:356549",
+   "detail": "z -376.5, surfaces [-649.2,-387.3,550.8]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:356561",
+   "detail": "z -338.4, surfaces [-649.2,-349,550.8]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:356564",
+   "detail": "z -279.2, surfaces [-649.2,-290.3,550.8]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:356565",
+   "detail": "z -202, surfaces [-649.2,-212.9,550.8]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:356586",
+   "detail": "z -300.7, surfaces [-649.2,-312.1,550.8]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:356588",
+   "detail": "z -331.6, surfaces [-649.2,-342.2,550.8]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:356595",
+   "detail": "z -360.7, surfaces [-649.2,-371.6,550.8]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:356601",
+   "detail": "z -242.1, surfaces [-649.2,-252.8,550.8]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:356604",
+   "detail": "z -343.3, surfaces [-649.2,-354.1,550.8]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:356629",
+   "detail": "z -324.2, surfaces [-649.2,-334.7,550.8]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:356658",
+   "detail": "z -382.2, surfaces [-649.2,-392.9,550.8]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:356710",
+   "detail": "z -327.2, surfaces [-649.2,-343.1,-339.3,-322,-320.1,550.8]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:356727",
+   "detail": "z -292.4, surfaces [-649.2,-303.8,550.8]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:356758",
+   "detail": "z -330.3, surfaces [-649.2,-341,550.8]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:356761",
+   "detail": "z -328.9, surfaces [-649.2,-339.9,550.8]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:356792",
+   "detail": "z -359.9, surfaces [-649.2,-380.3,550.8]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:356794",
+   "detail": "z -231.9, surfaces [-649.2,-242.9,550.8]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:356799",
+   "detail": "z -348.8, surfaces [-649.2,-360.5,550.8]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:356803",
+   "detail": "z -276.2, surfaces [-649.2,-333,550.8]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:368266",
+   "detail": "z -239, surfaces [-649.2,-259.1,550.8]"
+  },
+  {
+   "code": "duplicatePoint",
+   "ref": "takp:368274",
+   "detail": "same group and place as takp:368266"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:368274",
+   "detail": "z -239, surfaces [-649.2,-259.1,550.8]"
+  },
+  {
+   "code": "duplicatePoint",
+   "ref": "takp:368275",
+   "detail": "same group and place as takp:368268"
+  },
+  {
+   "code": "duplicatePoint",
+   "ref": "takp:368276",
+   "detail": "same group and place as takp:368269"
+  },
+  {
+   "code": "duplicatePoint",
+   "ref": "takp:368277",
+   "detail": "same group and place as takp:368261"
+  },
+  {
+   "code": "duplicatePoint",
+   "ref": "takp:368279",
+   "detail": "same group and place as takp:368262"
+  },
+  {
+   "code": "duplicatePoint",
+   "ref": "takp:368280",
+   "detail": "same group and place as takp:368263"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:19916",
+   "detail": "z 547.75, surfaces [-649.2,-368.3,-358.7,550.8]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:20018",
+   "detail": "z -275.63, surfaces [-649.2,-271.7,550.8]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:20036",
+   "detail": "z -315.88, surfaces [-649.2,-364.9,-342.6,-338.8,-300.3,-296.5,550.8]"
+  }
+ ]
+}
