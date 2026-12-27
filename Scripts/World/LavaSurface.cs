@@ -9,8 +9,8 @@ internal static partial class LavaSurface
 {
     internal enum Kind { None, Pool, Fall, Bed }
 
-    // Lava across the zones, without render and zone prefix. Cooled lava such as slava is rock and stays painted.
-    [GeneratedRegex(@"^(d|tm|ta|tau|t\d+)_(lavastorm_)?(?:(?<pool>lava001|lavasl001|veelava1)|(?<fall>lavafall1|lavafallsl1|velavaf1)|(?<bed>underlava1))$")]
+    // Lava across the zones, without render and zone prefix. Cooled lava such as slava, lavaflo01 and lavaceil01 is rock and stays painted.
+    [GeneratedRegex(@"^(d|tm|ta|tau|t\d+)_(lavastorm_)?(?:(?<pool>lava001|lavasl001|veelava1|newlav1|hotlava01|lava)|(?<fall>lavafall1|lavafallsl1|velavaf1|lfall01|hlfall01)|(?<bed>underlava1))$")]
     private static partial Regex Names();
 
     private static Texture2D? _plates, _clouds;
