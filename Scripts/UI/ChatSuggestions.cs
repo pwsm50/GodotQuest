@@ -8,7 +8,7 @@ internal partial class ChatUI
     private static readonly string[] Commands = (
         "help ? loot lootrules macros macro stopmacro moblog logmob moblogclear clearmoblog logs log " +
         "say s em me emote sh shout ooc auc auction g gsay group gu guildsay t tell hail h " +
-        "newchat renamechat clear tar target con consider assist ass attack autoattack cast doability stopsong " +
+        "newchat renamechat clear tar target con consider assist ass attack autoattack cast doability melody stopsong " +
         "sit stand duck book inventory map journal loc location who w time random ran roll camp " +
         "1 2 3 4 5 6 7 8 9 10 11 12").Split(' ').Select(c=>"/"+c).ToArray();
     internal Func<IEnumerable<string>>? MacroNames;

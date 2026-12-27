@@ -192,6 +192,7 @@ public partial class GameplaySession
                     if (string.IsNullOrEmpty(id)) Info("Use /cast with a first-bar slot number or learned ability name.");
                     else Combat.TryUseAbility(id);
                     break;
+                case "/melody": Combat.ToggleMelody(); break;
                 case "/stopsong": Combat.StopSong(); break;
                 case "/sit": if (_world.Player?.IsSitting==false) ToggleSit(); break;
                 case "/stand": if (_world.Player?.IsSitting==true) ToggleSit(); break;
@@ -220,7 +221,7 @@ public partial class GameplaySession
                     Info("/moblog [note] · /moblogclear archives reports · /logs shows files");
                     Info("/newchat [name] · /renamechat name · /clear view · Right-click for filters");
                     Info("/say /em /shout /ooc /auction /g /gu /tell (local only) · %t inserts target");
-                    Info("/tar /con /assist /hail /attack /cast /doability /stopsong /sit /stand /duck");
+                    Info("/tar /con /assist /hail /attack /cast /doability /melody /stopsong /sit /stand /duck");
                     Info("/loc /who /time /random /book /inventory /journal /map /camp"); break;
                 default: Info("Unknown command. Type /help for commands."); break;
             }

@@ -76,6 +76,7 @@ public sealed class CharacterSave
     public Dictionary<string,List<Remains>> ZoneLoot {get;set;}=new();
     public Dictionary<string,LootRule> LootRules {get;set;}=new();
     public HotbarSave[] Hotbars {get;set;}=[];
+    public string[] Melody {get;set;}=[];
     // Version 1 saves may only have the old gem array.
     public string[] Gems { get; set; } = [];
     public Dictionary<string,int[]> Quests { get; set; } = new();
@@ -120,6 +121,7 @@ public sealed class CharacterSave
         Skills = new(c.Skills);
         Abilities = new(c.KnownAbilitySources);
         Hotbars = game.ActionBar.Snapshot();
+        Melody = game.Combat.MelodySlots.ToArray();
         Completed = Completed.Union(game.Content.Quests.CompletedQuestIds).ToArray();
         foreach (string id in Completed) Quests.Remove(id);
         foreach (var q in game.Content.Quests.ActiveEntries)
@@ -135,6 +137,7 @@ public sealed class CharacterSave
         g.Combat.RestoreCompanionAndCooldowns(Pet,Cooldowns);
         g.Content.Quests.Restore(g.Content.Zone, this);
         g.ActionBar.Restore(Hotbars,Gems);
+        for (int i = 0; i < Melody?.Length; i++) g.Combat.SetMelodySlot(i,Melody[i]);
         g.Journal.RestoreOtherZones(Quests);
         g.Sheet.Refresh();
         if (DebugEnabled && world.Player is {} debugPlayer)

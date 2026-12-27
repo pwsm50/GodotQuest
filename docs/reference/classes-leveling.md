@@ -24,8 +24,9 @@ Code: `dev.rpgmmo.progression` (server), `dev.rpgmmo.progression.client` (new-ch
 - Every song: 3s cast, sing while moving, no mana, no recast, no global cooldown. Taking damage doesn't interrupt a song; a stun does.
 - A song lasts 18s (3 EQ ticks) after it lands. Keep singing it and it pulses every 6s. Start another song and the old one wears off 18s later.
 - Twisting: pressing a new song mid-cast switches straight to it (EQ's /stopsong + cast macro in one press).
-- /melody <slot> ... (up to 5 skill-bar slots) loops songs; `/melody` alone or the Melody skill restarts it; Melody again or /stopsong ends it.
-  Songs that need a target are skipped when you have none.
+- Melody (Paul, 2026-12-26) has five slots in the bard's character sheet, above the inventory. Click a slot, then a song in the spell book. Right-click clears it.
+  Play, the Melody ability or /melody starts the filled slots in order from slot 1. Doing it again, or /stopsong, ends it. So does singing a song by hand.
+  Songs without a target in range are skipped. A missed note retries the same song. Slots are in `CharacterSave.Melody`; the rotation itself stops on zoning.
 - Songs are toggles (Paul, 2026-12-18): press a song to sing it (it keeps pulsing), press it again to stop. Pressing another song,
   or Melody, turns everything else off. The songs that are on sync to the client (`ProgressionAttachments.SINGING`) for the bar to light up.
 - XP debt shows as a red segment on the XP bar (debt / XP for this level), with normal progress drawn over it.

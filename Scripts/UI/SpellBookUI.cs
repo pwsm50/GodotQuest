@@ -40,6 +40,10 @@ public partial class SpellBookUI : CanvasLayer
     private ScrollContainer _scroll = null!;
     private Panel? _tip;
     private int _type;
+    private Action<string>? _picked;
+    private string _prompt = "";
+    private int _typeBefore;
+    private bool _closeAfterPick;
     private int _page => _scroll.ScrollVertical / (124 * SlotsPerSpread);
     public bool IsOpen => _open;
     public int TotalKnownCount => _known.Count;
@@ -272,7 +276,7 @@ public partial class SpellBookUI : CanvasLayer
         foreach (var a in _filtered)
         {
             bool locked = !Available(a);
-            var row = Row(_list,116,()=>{});
+            var row = Row(_list,116,()=>Pick(a));
             var (icon,tone) = Symbol(a);
             if (!locked)
             {
@@ -357,10 +361,35 @@ public partial class SpellBookUI : CanvasLayer
             return string.Compare(a.Name, b.Name, StringComparison.OrdinalIgnoreCase);
         });
         _lastLevel = _character.Level;
-        _badge.Text = $"{_character.Name}   •   {_character.ClassName}   •   Level {_character.Level}";
+        _badge.Text = _picked != null ? _prompt : $"{_character.Name}   •   {_character.ClassName}   •   Level {_character.Level}";
         ApplyFilters();
 
     }
+    /// <summary>Shows the songs until the player clicks one or closes the book.</summary>
+    internal void PickSong(string prompt, Action<string> picked)
+    {
+        if (_picked == null) { _typeBefore = _type; _closeAfterPick = !_open; }
+        (_picked, _prompt, _type) = (picked, prompt, Array.IndexOf(KindOptions, "Song"));
+        if (_open) RefreshKnown();
+        else Open();
+    }
+
+    private void Pick(AbilityDef a)
+    {
+        if (_picked is not { } picked || !a.IsSong || !Available(a)) return;
+        EndPick();
+        if (_closeAfterPick) Close();
+        else RefreshKnown();
+        picked(a.Id);
+    }
+
+    private void EndPick()
+    {
+        if (_picked == null) return;
+        _picked = null;
+        _type = _typeBefore;
+    }
+
     public void Open()
     {
         if (_open) return;
@@ -374,6 +403,7 @@ public partial class SpellBookUI : CanvasLayer
     public void Close()
     {
         HideTip();
+        EndPick();
         _open = false;
         _root.Visible = false;
         Visible = false;

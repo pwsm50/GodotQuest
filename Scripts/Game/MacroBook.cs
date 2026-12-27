@@ -9,7 +9,7 @@ internal sealed record GameMacro(string Id,string Name,string Script);
 internal sealed class MacroBook
 {
     private static readonly HashSet<string> Allowed = new(
-        "say s me em emote shout sh ooc auc auction g group gsay gu guildsay t tell h hail tar target con consider assist ass attack autoattack cast doability stopsong sit stand duck loc location who w time random roll ran moblog logmob".Split(' '),
+        "say s me em emote shout sh ooc auc auction g group gsay gu guildsay t tell h hail tar target con consider assist ass attack autoattack cast doability melody stopsong sit stand duck loc location who w time random roll ran moblog logmob".Split(' '),
         StringComparer.OrdinalIgnoreCase);
     private readonly List<GameMacro> _items=new();
     private readonly List<(string Name,double Remaining)> _timers=new();

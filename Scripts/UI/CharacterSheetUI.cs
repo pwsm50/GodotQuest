@@ -218,6 +218,7 @@ public partial class CharacterSheetUI : CanvasLayer
         }
         foreach (var (slot, b) in _gear) b.Modulate = c.GetEquippedItem(slot) == null ? new Color(1, 1, 1, .26f) : Colors.White;
         UpdateBag();
+        UpdateMelody();
         _doll.SetCharacter(c, _assetsRoot);
     }
 

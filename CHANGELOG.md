@@ -1,5 +1,11 @@
 # Camp Check changelog
 
+## Unreleased — Bard Melody slots
+
+Bards have five Melody slots above the inventory in the character sheet. Clicking one opens the spell book on songs, and clicking a learned song fills the slot. Right-click clears it. Play, the Melody ability and /melody start or stop the rotation, which sings the filled slots in order. A song sung by hand ends it. The slots are saved with the character.
+
+CAMP_CHECK_MELODY_ONLY drives the slots and book with pointer events. It passed on screen, and the combat, chat and inventory checks passed headlessly.
+
 ## Unreleased — Bag windows and drag and drop
 
 Each bag opens in its own window that moves, snaps, rewraps and locks like a hotbar, and its layout is saved with the bag. Items and equipment move only by drag and drop. Clicking is left for selling, buying and collecting loot. Loot can also be dragged straight into a slot.

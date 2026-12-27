@@ -155,7 +155,8 @@ public sealed class CombatEngine
     private readonly Random _rng;
     private readonly List<CombatMob> _mobs = new();
     private readonly Dictionary<string, float> _cooldowns = new(StringComparer.OrdinalIgnoreCase);
-    private readonly List<string> _melody = new();
+    public const int MelodySlotCount = 5;
+    private readonly string[] _melody = Enumerable.Repeat("", MelodySlotCount).ToArray();
 
     private bool _autoAttack;
     private float _swingTimer;
@@ -170,6 +171,7 @@ public sealed class CombatEngine
     private AbilityDef? _activeSong;
     private float _songPulseTimer;
     private bool _melodyEnabled;
+    private bool _melodyCasting;
     private int _melodyIndex;
     private float _melodyTimer;
     private PetState? _pet;
@@ -201,7 +203,8 @@ public sealed class CombatEngine
     public float CastProgress01 => _casting == null || _castTotal <= 0f ? 0f : Math.Clamp(1f - _castRemaining / _castTotal, 0f, 1f);
     public AbilityDef? ActiveSong => _activeSong;
     public string ActiveSongName => _activeSong?.Name ?? "";
-    public IReadOnlyList<string> MelodyIds => _melody;
+    /// <summary>Song ids by slot, with an empty string for an empty slot.</summary>
+    public IReadOnlyList<string> MelodySlots => _melody;
     public bool IsMelodyEnabled => _melodyEnabled;
     public bool IsFeigned => _feigned;
     public int CoinsCopper { get; private set; }
@@ -369,6 +372,7 @@ public sealed class CombatEngine
         if (ability == null) return false;
         if (!_player.KnowsAbility(ability.Id)) { Message?.Invoke($"You have not learned {ability.Name}."); return false; }
         if (!_player.IsAlive) return false;
+        if (ability.Id == "bard_melody") return ToggleMelody();
         if (_player.IsStunned || _player.IsMezzed) { Message?.Invoke("You cannot act."); return false; }
         if (_feigned) { _feigned = false; _feignTimer = 0f; }
         if (ability.Kind is AbilityKind.Spell or AbilityKind.Song && _player.IsSilenced) { Message?.Invoke("You are silenced."); return false; }
@@ -396,6 +400,13 @@ public sealed class CombatEngine
         {
             Message?.Invoke("Insufficient mana.");
             return false;
+        }
+
+        // A song the player starts by hand takes over from Melody.
+        if (ability.Kind == AbilityKind.Song && _melodyEnabled && !_melodyCasting)
+        {
+            _melodyEnabled = false;
+            Message?.Invoke("Your melody ends.");
         }
 
         // Fizzle is rolled when the cast starts (docs/reference/classes-leveling.md). Spells burn half mana on a fizzle;
@@ -1166,7 +1177,7 @@ public sealed class CombatEngine
         }
 
         // Melody loop.
-        if (_melodyEnabled && _melody.Count > 0 && _casting == null && _player.IsAlive)
+        if (_melodyEnabled && _casting == null && _player.IsAlive)
         {
             _melodyTimer -= dt;
             if (_melodyTimer <= 0f) TickMelodyStep();
@@ -1207,56 +1218,51 @@ public sealed class CombatEngine
 
     private void TickMelodyStep()
     {
-        if (_melody.Count == 0) return;
-        int tries = _melody.Count;
-        for (int n = 0; n < tries; n++)
+        for (int n = 0; n < MelodySlotCount; n++)
         {
-            string id = _melody[_melodyIndex % _melody.Count];
-            _melodyIndex = (_melodyIndex + 1) % _melody.Count;
-            AbilityDef? ability = AbilityDatabase.Get(id);
-            if (ability == null || !_player.KnowsAbility(ability.Id)) continue;
-            if (ability.TargetType == AbilityTarget.SingleEnemy)
-            {
-                CombatMob? target = Target;
-                if (target == null || !target.IsAlive) continue; // songs that need a target are skipped when none
-            }
-            if (TryUseAbility(ability.Id))
-            {
-                _melodyTimer = 0f;
-                return;
-            }
-            if (_casting != null) { _melodyTimer = 0f; return; }
-            if (_cooldowns.TryGetValue(ability.Id, out float cd) && cd > 0.2f)
-            {
-                _melodyTimer = cd + 0.05f;
-                return;
-            }
+            int slot = (_melodyIndex + n) % MelodySlotCount;
+            string id = _melody[slot];
+            // Skips empty slots, and songs whose target is missing or out of range.
+            if (id.Length == 0 || !IsAbilityReady(id, out _)) continue;
+            _melodyCasting = true;
+            bool began = TryUseAbility(id);
+            _melodyCasting = false;
+            // After a missed note the same song is tried again, so the order holds.
+            _melodyIndex = began ? (slot + 1) % MelodySlotCount : slot;
+            _melodyTimer = began ? 0f : GetCooldownRemaining(id) + 0.05f;
+            return;
         }
         _melodyTimer = 0.5f;
     }
 
-    public void SetMelody(IEnumerable<string> abilityIds)
+    /// <summary>Puts a song in a Melody slot, or clears the slot when the id is not a song.</summary>
+    public void SetMelodySlot(int slot, string? abilityId)
     {
-        _melody.Clear();
-        if (abilityIds != null)
-        {
-            foreach (string id in abilityIds)
-            {
-                if (string.IsNullOrWhiteSpace(id)) continue;
-                if (_melody.Count >= 5) break; // up to 5 skill-bar slots, classic mod limit
-                _melody.Add(id.Trim());
-            }
-        }
-        _melodyEnabled = _melody.Count > 0;
-        _melodyIndex = 0;
-        _melodyTimer = 0f;
+        if (slot < 0 || slot >= MelodySlotCount) return;
+        _melody[slot] = AbilityDatabase.Get(abilityId ?? "") is { Kind: AbilityKind.Song } song ? song.Id : "";
+        if (_melodyEnabled && _melody.All(id => id.Length == 0)) StopSong();
     }
 
-    public void StopMelody()
+    /// <summary>The Melody ability: starts the rotation from the first slot, or stops all singing.</summary>
+    public bool ToggleMelody()
     {
-        _melodyEnabled = false;
+        if (_melodyEnabled)
+        {
+            StopSong();
+            Message?.Invoke("Your melody ends.");
+            return true;
+        }
+        if (!_player.IsAlive) return false;
+        if (!_melody.Any(id => id.Length > 0 && _player.KnowsAbility(id)))
+        {
+            Message?.Invoke("Your Melody is empty. Add songs to it in the character sheet.");
+            return false;
+        }
+        _melodyEnabled = true;
         _melodyIndex = 0;
         _melodyTimer = 0f;
+        Message?.Invoke("You begin your melody.");
+        return true;
     }
 
     /// <summary>Stops the current pulsing song (effects already on targets expire normally) and cancels melody.</summary>
@@ -1511,6 +1517,32 @@ public sealed class CombatEngine
         Check(selosLanded, $"Selo's Accelerando did not grant +20% run speed (got {bard.RunSpeedPercent:0.0}%)");
         Check(MathF.Abs(bard.RunSpeedMetersPerSecond - CharacterState.BaseRunSpeedMetersPerSecond * 1.20f) < 0.05f,
             "bard run speed is not reflected in RunSpeedMetersPerSecond");
+
+        // Melody: slots play in order around an empty one, hold together, and give way to a song played by hand.
+        bardEngine.StopSong();
+        Check(!bardEngine.TryUseAbility("bard_melody"), "empty Melody started");
+        string[] rotation = ["bard_chant_of_battle", "", "bard_jaxans_jig", "bard_selos_accelerando", "bard_chords_of_dissonance"];
+        for (int i = 0; i < rotation.Length; i++) bardEngine.SetMelodySlot(i, rotation[i]);
+        bardEngine.SetMelodySlot(1, "bard_melody");
+        Check(bardEngine.MelodySlots[1] == "", "Melody accepted something that is not a song");
+        var sung = new List<string>();
+        void OnSung(AbilityDef a) => sung.Add(a.Id);
+        bardEngine.AbilityCast += OnSung;
+        Check(bardEngine.TryUseAbility("bard_melody") && bardEngine.IsMelodyEnabled, "Melody did not start");
+        for (int i = 0; i < 1200 && sung.Count < 8; i++) bardEngine.Tick(0.1f);
+        string[] order = rotation.Where(id => id != "").ToArray();
+        Check(sung.SequenceEqual(order.Concat(order)), "Melody order was " + string.Join(",", sung));
+        Check(order.Take(3).All(id => bard.ActiveEffects.Any(e => e.Id == "song:" + id)), "Melody songs do not overlap");
+        bardEngine.SetMelodySlot(2, null);
+        sung.Clear();
+        for (int i = 0; i < 1200 && sung.Count < 4; i++) bardEngine.Tick(0.1f);
+        Check(sung.Count == 4 && !sung.Contains("bard_jaxans_jig"), "removed song still played");
+        bardEngine.TryUseAbility("bard_jaxans_jig");
+        Check(!bardEngine.IsMelodyEnabled, "a song played by hand did not end Melody");
+        bardEngine.TryUseAbility("bard_melody");
+        bardEngine.TryUseAbility("bard_melody");
+        Check(!bardEngine.IsMelodyEnabled && bardEngine.ActiveCast == null && bardEngine.ActiveSong == null, "Melody did not stop");
+        bardEngine.AbilityCast -= OnSung;
 
         // 4) Magician pet summon + attack.
         CharacterState mage = NewChar(RaceId.Human, ClassId.Magician, "Summoner");

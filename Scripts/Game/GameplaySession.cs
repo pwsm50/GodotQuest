@@ -211,6 +211,8 @@ public partial class GameplaySession : Node
         Escape.VisibilityChanged += UpdateOverlays;
         Sheet.Coins = () => Combat.CoinsCopper;
         Sheet.OpenBook += () => SpellBook.Open();
+        Sheet.BindMelody(Combat, SpellBook);
+        Sheet.MelodyChanged += () => WorldChanged?.Invoke();
         Sheet.OpenJournal += () => Journal.Open();
         AddChild(SpellBook);
         AddChild(Dialog);
