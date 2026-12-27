@@ -6,9 +6,9 @@
 
 Weights, timers and routes are a reconstruction from a later emulator database, because no 1999 values were found. 422 creatures use levels and hit points seen in game around January 2000 instead. `/time` shows Norrath's time. The state is March 2000, with the rebuilt Splitpaw. Older saves start these zones fresh and keep the character. See [zone populations](docs/reference/zone-populations.md).
 
-## Unreleased — Loot of March 2000
+## Unreleased — Loot of March 2000 and every removed drop
 
-Loot now matches March 2000, like the raid bosses and mob spells. The quest pieces from around the opening of the Temple of Solusek Ro drop, along with Ravenscale armor, the Mask of Deception and the loot of the rebuilt Splitpaw. Items that had been taken out by then no longer drop, such as the Manastone, Guise of the Deceiver, Rubicite armor and Drelzna's Journeyman's Boots. Characters who have them keep them. See [the era](docs/reference/loot-tables.md#era).
+Loot now matches March 2000, like the raid bosses and mob spells. The quest pieces from around the opening of the Temple of Solusek Ro drop, along with Ravenscale armor, the Mask of Deception and the loot of the rebuilt Splitpaw. The 28 items that had been taken out by then drop as well, such as the Manastone, Guise of the Deceiver, Rubicite armor, Box of Abu-Kar and Drelzna's Journeyman's Boots. Where an old and a new item had the same place, each gets half the chance. See [the era](docs/reference/loot-tables.md#era).
 
 ## Unreleased — Launch drops and magic weapons
 
@@ -22,7 +22,7 @@ Items know whether they are magic. Creatures such as will-o-wisps are now only h
 
 For every creature: a frightened player now runs instead of standing still, and summoning needs more than 10% damage done to the summoner.
 
-CAMP_CHECK_RAID_ONLY checks the rules, or how they act in a zone.
+CAMP_CHECK_RAID_ONLY checks the rules, or how they act in a zone. 21 of the 22 come up in their zones; the Sister of the Spire waits for Sirran's riddle. Cazic Thule's return now really refills the Plane of Fear, because the rule had been missing from the zone's data.
 
 ## Unreleased — Mob classes, spells and abilities
 
