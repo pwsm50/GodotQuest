@@ -24,7 +24,7 @@ What EverQuest had, what this game has, and what is left to build. Written 2026-
 | Items | About 26,900 items, loot, merchants, effects, bags | No bank, no weight, few item rules enforced |
 | Quests and factions | 5,548 quest scripts and 508 factions through Planes of Power | Quests that need tradeskills cannot be finished |
 | Tradeskills | Combine and gathering rules | No way to craft, forage or fish |
-| World feel | Water, lava, slime, fire, smoke, doors, lifts | No ambience, night, weather, zone moods or dark dungeons |
+| World feel | Water, lava, slime, fire, smoke, doors, lifts | No ambience; torches do not light the dark |
 | Other people | Test players fill groups and raids | Everything online, including server selection |
 
 ## Not gaps: Paul's choices
@@ -134,10 +134,7 @@ Do not "fix" these.
 | --- | --- | --- | --- | --- |
 | **Zone ambience.** Wind, birds, caves, crowds. | missing | M | Now | None |
 | **Button sounds.** | missing | M | Now | None |
-| **Day and night you can see.** The clock runs and changes some spawns, but every zone has the same fixed daylight. | in progress | M | Now | None |
-| **A mood for each zone: sky, fog and light.** Paul's examples: the Plane of Fear has a red sky and always feels like night, Greater Faydark is always darker, and Unrest is always night. Dungeons are as bright as fields today. | in progress | L | Now | Zone light data |
 | **Light sources and night vision.** They only matter once it can be dark. | missing | M | Now | Night and dungeon light |
-| **Weather.** Rain, snow and storms. | in progress | M | Now | Zone moods |
 | **Key rebinding.** | missing | M | Now | None |
 | **Deleting a character** from character select. | missing | S | Now | None |
 | **Everyday commands.** `/pet`, `/follow`, `/split`, `/inspect`, `/played`, `/surname`, `/yell` and social emotes such as `/wave`. | missing | M | Now | Pets for `/pet` |

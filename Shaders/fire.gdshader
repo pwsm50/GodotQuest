@@ -55,7 +55,7 @@ void fragment() {
 		clear *= stop;
 		if (clear < 0.03) break;
 	}
-	float haze = exp(-reach * fog_density);
+	float haze = exp(-reach * zone_haze);
 	ALBEDO = glow * brightness * haze;
 	ALPHA = (1.0 - clear * clear) * 0.95; // thin flame still hides the sky's blue
 }

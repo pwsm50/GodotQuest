@@ -12,6 +12,8 @@ Merchants sell their classic stock ([merchants](docs/reference/merchants.md)). E
 
 See [quests](docs/reference/quests.md) for how talking, turn-ins and the journal work, where the scripts come from and what is missing.
 
+See [time, weather and zone moods](docs/reference/sky-and-weather.md) for the clock, day and night, rain and snow, and the light of each zone.
+
 See [experience and death](docs/reference/experience-and-death.md) for how fast you level, what a death costs and how to get your things back.
 
 See [factions](docs/reference/factions.md) for how guards, merchants and creatures judge you.

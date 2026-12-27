@@ -92,16 +92,14 @@ internal sealed partial class SmokeVolumes
         }
     }
 
-    internal Node3D Build(Godot.Environment air, bool always = false)
+    internal Node3D Build(bool always = false)
     {
         var root = new Node3D { Name = "Smoke" };
         if (KeepPainted && !always) return root;
         foreach (var kind in Puffs.GroupBy(p => p.Shape))
         {
-            var material = FireVolumes.Material(kind.Key == Shape.Bank ? "mist" : "smoke", air.FogDensity);
+            var material = FireVolumes.Material(kind.Key == Shape.Bank ? "mist" : "smoke");
             if (kind.Key == Shape.Column) material.SetShaderParameter("even", 1f);
-            var haze = air.FogLightColor.SrgbToLinear() * air.FogLightEnergy;
-            material.SetShaderParameter("fog_color", new Vector3(haze.R, haze.G, haze.B));
             var mesh = FireVolumes.UnitBox(material);
             var heat = kind.Key == Shape.Plume ? FireVolumes.UnitBox(FireVolumes.HotAir()) : null;
             // One node each, so that near plumes draw over far ones and those out of view cost nothing.

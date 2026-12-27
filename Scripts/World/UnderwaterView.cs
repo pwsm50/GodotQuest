@@ -6,27 +6,22 @@ namespace CampCheck.World;
 internal sealed partial class UnderwaterView : CanvasLayer
 {
     private readonly ZoneRegions _water;
-    private readonly Godot.Environment _environment;
+    private readonly ZoneSky _sky;
     private readonly ShaderMaterial _shader = new();
     private readonly ColorRect _screen = new();
-    private readonly Color _clearColor;
-    private readonly float _clearDensity, _clearSky;
     private float _amount;
 
     internal bool Submerged { get; private set; }
     internal bool InLava { get; private set; }
     internal bool InSlime { get; private set; }
 
-    internal UnderwaterView(ZoneRegions water, Godot.Environment environment)
+    internal UnderwaterView(ZoneRegions water, ZoneSky sky)
     {
         Name = "UnderwaterView";
         // Over the 3D view, under every panel.
         Layer = -10;
         _water = water;
-        _environment = environment;
-        _clearColor = environment.FogLightColor;
-        _clearDensity = environment.FogDensity;
-        _clearSky = environment.FogSkyAffect;
+        _sky = sky;
     }
 
     public override void _Ready()
@@ -51,9 +46,12 @@ internal sealed partial class UnderwaterView : CanvasLayer
             InLava = lava;
             InSlime = slime;
             if (wet) _shader.SetShaderParameter("tint", slime ? new Color(.62f, .92f, .45f) : new Color(.62f, .88f, .95f));
-            _environment.FogLightColor = lava ? new Color(.85f, .20f, .03f) : slime ? new Color(.13f, .24f, .05f) : wet ? new Color(.09f, .34f, .40f) : _clearColor;
-            _environment.FogDensity = lava ? 2.2f : slime ? .3f : wet ? .026f : _clearDensity;
-            _environment.FogSkyAffect = wet ? 1f : _clearSky;
+            // Lava glows by itself. The rest gets darker with the hour, but one still sees a few strokes ahead.
+            var light = Colors.White.Lerp(_sky.Look.Light, .75f);
+            if (lava) _sky.Dive(new Color(.85f, .20f, .03f), 2.2f);
+            else if (slime) _sky.Dive(new Color(.13f, .24f, .05f) * light, .3f);
+            else if (wet) _sky.Dive(new Color(.09f, .34f, .40f) * light, .026f);
+            else _sky.Surface();
         }
         _amount = lava ? 1f : Mathf.MoveToward(_amount, wet ? 1f : 0f, (float)delta * 4f);
         _shader.SetShaderParameter("lava", lava ? 1f : 0f);
