@@ -15,7 +15,14 @@ for (const row of rows("recipes")) {
     recipes.set(id,r);
 }
 const stations=rows("object").map(a=>({Zone:a[1],Id:+a[2],Type:+a[10],X:+a[4],Y:+a[5],Z:+a[6],
-    From:+a[15],To:+a[16],Required:a[17],Excluded:a[18]}));
-const data={Recipes:[...recipes.values()].sort((a,b)=>a.Id-b.Id),Objects:stations};
+    From:+a[15],To:+a[16],Required:a[17]==="∅"?"":a[17],Excluded:a[18]==="∅"?"":a[18]}));
+const [columns,...items]=fs.readFileSync("docs/research/items/tables/t-items.tsv","utf8").trimEnd().split(/\r?\n/);
+const field=columns.split("\t");
+const Bags={};
+for(const line of items) {
+    const row=line.split("\t");
+    if(+row[field.indexOf("bagslots")]>0) Bags[row[0]]=+row[field.indexOf("bagtype")];
+}
+const data={Bags,Recipes:[...recipes.values()].sort((a,b)=>a.Id-b.Id),Objects:stations};
 fs.writeFileSync("Scripts/Game/Content/Recipes.json",JSON.stringify(data)+"\n");
 console.log(recipes.size,"recipes,",stations.length,"objects");
