@@ -280,7 +280,7 @@ public sealed partial class WorldSession
 
         session.Sky = EnvironmentBuilder.Build(session.WorldRoot, zoneCode, opts.Shadows, benchmarkMode);
         session.Regions = ZoneRegions.TryLoad(assetsRoot, zoneCode, meta.UnitScale);
-        if (session.Water != null) session.WorldRoot.AddChild(new UnderwaterView(session.Water, session.Sky));
+        if (session.Water != null) session.WorldRoot.AddChild(new UnderwaterView(session.Water, session.Sky, zoneCode));
 
         session.Zone = new ZoneRenderer { Name = "Zone" };
         session.WorldRoot.AddChild(session.Zone);
@@ -318,7 +318,7 @@ public sealed partial class WorldSession
             textures.TryGetValue(TextureFactory.KeyFor(m), out Texture2D? tex);
             tex = fire.Register(m, tex, zoneCode);
             smoke.Register(m, zoneCode);
-            zoneMaterials[m.Id] = WaterSurface.TryCreate(m, tex, zoneCode) ?? LavaSurface.TryCreate(m) ?? GlassPanes.TryCreate(m, zoneCode) ?? (Material)TextureFactory.CreateMaterial(m, tex);
+            zoneMaterials[m.Id] = WaterSurface.TryCreate(m, tex, zoneCode) ?? LavaSurface.TryCreate(m) ?? SludgeSurface.TryCreate(m, zoneCode) ?? GlassPanes.TryCreate(m, zoneCode) ?? (Material)TextureFactory.CreateMaterial(m, tex);
         }
         return zoneMaterials;
     }

@@ -1,5 +1,12 @@
 # EverQuest changelog
 
+## Unreleased — Filth in the Plane of Disease
+
+- The "water" of the Plane of Disease is thick, diseased sludge instead of a painted picture: a wrinkled skin of scum, clots, oily patches, bubbles that swell and burst, and froth along the banks.
+- Under it the view is murky, with shreds floating by, but you can still see your character. Coming up, muck runs down the view for two seconds.
+- It sticks to whoever was in it, drips off, dries, and takes about a minute and a half to come off on land. Clean water washes it off in seconds.
+- The same sludge in the Crypt of Decay, the Planes of Innovation, Torment, Tranquility and Time looks like it too, in brown. Nothing about swimming or damage has changed.
+
 ## Unreleased — Real glass in Torment
 
 - The windows of Torment, the Plane of Pain, are dark glass that you can see through from both sides, with a soft sheen that moves as you do. They were a painted picture before. They are still solid.
