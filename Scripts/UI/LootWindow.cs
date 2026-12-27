@@ -77,7 +77,7 @@ internal partial class LootWindow : CanvasLayer
         if(_rules)
         {
             Mark(_assigned,_configured);
-            var items=ItemDatabase.All.Where(i=>(!_configured || _loot.Rules.ContainsKey(i.Id)) &&
+            var items=ItemDatabase.All.Where(i=>(_configured ? _loot.Rules.ContainsKey(i.Id) : i.InWorld) &&
                 i.Name.Contains(_search.Text.Trim(),StringComparison.OrdinalIgnoreCase)).OrderBy(i=>i.Name).ToArray();
             int pages=Math.Max(1,(items.Length+PageSize-1)/PageSize);
             _page=Math.Clamp(_page,0,pages-1);

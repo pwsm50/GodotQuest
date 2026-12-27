@@ -94,7 +94,13 @@ public sealed class ItemDef
     public IReadOnlyList<EquipSlot> OtherSlots { get; set; } = Array.Empty<EquipSlot>();
     public string ItemType { get; set; } = "Armor";
     public ItemKind Kind { get; set; } = ItemKind.Armor;
+    /// <summary>EverQuest's number of the item, or 0 for one that this game made up.</summary>
+    public int EqNumber { get; set; }
+    /// <summary>A creature drops it, a merchant sells it or a debug gear set has it. The rest is only in the item catalog.</summary>
+    public bool InWorld { get; set; } = true;
     public int LevelRequirement { get; set; }
+    /// <summary>Below this level the item gives only part of its numbers. Zero for none.</summary>
+    public int RecommendedLevel { get; set; }
     public Dictionary<string, int> Stats { get; set; } = new(StringComparer.OrdinalIgnoreCase);
     public int RunSpeedPct { get; set; }
     public int HastePct { get; set; }
@@ -123,6 +129,12 @@ public sealed class ItemDef
     public ItemEffect? Proc { get; set; }
     /// <summary>What the item does as long as it is worn.</summary>
     public ItemEffect? Worn { get; set; }
+    /// <summary>Extra damage of one kind with every hit, which the target may resist.</summary>
+    public (Combat.ResistType Type, int Amount) Element { get; set; }
+    /// <summary>Extra damage against one race or one kind of body, by EverQuest's numbers.</summary>
+    public (int Race, int Body, int Amount) Bane { get; set; }
+    /// <summary>The spell that makes the wearer's own spells better, or 0.</summary>
+    public int FocusSpell { get; set; }
 
     public int Ac => Stat("AC");
     public bool IsWeapon => Slot is EquipSlot.MainHand or EquipSlot.OffHand or EquipSlot.Range && WeaponDamage > 0;

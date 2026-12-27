@@ -100,12 +100,20 @@ public sealed partial class CombatEngine
         if (click.Rule != ItemClickRule.Anywhere && !click.UsedUp && click.CastSeconds > 0f && _player.Level < click.Level)
             return $"You must be level {click.Level} to use {use.Item.Name}.";
         if (spell.Has(EyeOfZommEffect)) return "The game has no floating eye to send out yet.";
+        if (!spell.Effects.Any(e => e.Kind == 83 ? spell.Destination != null : Works.Contains(e.Kind))) return $"{spell.Name} does nothing in this game yet.";
         if (spell.PetType != "" && _pet is { IsAlive: true }) return "You cannot have more than one pet at a time.";
         if (spell.Has(68) && _pet is not { IsAlive: true }) return "You do not have a pet.";
         // The Manastone would rather not work than kill its owner.
         int cost = spell.DurationFormula == 0 && spell.IsSelfOnly ? spell.Effects.Where(e => e.Kind == 0).Sum(e => -e.Base) : 0;
         return cost > 0 && _player.Hp <= cost ? "You do not have enough health." : null;
     }
+
+    /// <summary>The effects that do something here, by EverQuest's numbers: at once (LandOnPlayer, LandOnMob) or for a while (SpellEffects).</summary>
+    private static readonly HashSet<int> Works = new()
+    {
+        0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 18, 20, 21, 22, 23, 24, 26, 27, 28, 30, 31, 32, 33, 35, 36, 40, 42, 46, 47, 48, 49, 50, 55, 57, 58, 59,
+        63, 64, 65, 66, 68, 69, 71, 74, 77, 79, 83, 85, 86, 87, 96, 97, 99, 100, 101, 111,
+    };
 
     private string? WhyNoPoison(ItemDef item)
     {
@@ -209,6 +217,8 @@ public sealed partial class CombatEngine
                 case 36 when value < 0: Cure(e => e.PoisonCounters > 0 && (e.PoisonCounters += value) <= 0); break;
                 case 42: PlayerShadowStepped?.Invoke(); break;
                 case 68: ReclaimPet(); break;
+                case 74: DoFeignDeath(); break;
+                case 101: ApplyHealing(_player.MaxHp); break;
                 case 77: Message?.Invoke("You have no corpse to find."); break;
             }
         }
@@ -247,9 +257,11 @@ public sealed partial class CombatEngine
         if (spell.OnOther != "") Near(mob, mob.Name + spell.OnOther);
 
         int damage = 0;
+        bool forgets = false;
         foreach (MobSpellEffect fx in spell.Effects)
         {
             int value = fx.Value(level, _rng);
+            if (fx.Kind == 63) forgets |= Roll(value);
             if (fx.Kind is 0 or 79 && value < 0 && (spell.DurationFormula == 0 || fx.Kind == 79)) damage += Math.Max(1, -value * strength / 100);
             else if (fx.Kind == 15 && spell.DurationFormula == 0 && value < 0) mob.Mana = Math.Max(0, mob.Mana + value);
             else if (fx.Kind == 27) DispelMob(mob, value);
@@ -263,7 +275,8 @@ public sealed partial class CombatEngine
             SyncHpBonus(mob);
             if (mob.IsControlled && mob.Casting != null) InterruptMobCast(mob);
         }
-        mob.Aggroed = true;
+        if (forgets) { mob.Aggroed = mob.AggroPet = false; Message?.Invoke($"{mob.Name} forgets you."); return; }
+        if (lasting?.IsLull != true) mob.Aggroed = true;
         if (damage <= 0) return;
         int taken = Math.Min(damage, mob.Hp);
         DamageMob(mob, damage, spell.Name);
@@ -288,7 +301,7 @@ public sealed partial class CombatEngine
 
     private void SummonItem(int eqItem)
     {
-        if (ItemDatabase.Get(DroppedItems.IdOf(eqItem)) is not { } item) return;
+        if (ItemDatabase.Get(DroppedItems.FindId(eqItem) ?? "") is not { } item) return;
         _player.Inventory.Grant(item.Id);
         Message?.Invoke($"You summon {item.Name}.");
         ItemSummoned?.Invoke(item);
@@ -299,7 +312,7 @@ public sealed partial class CombatEngine
         if (ItemSpells.Pet(type) is not { } pet || _pet is { IsAlive: true }) return;
         var (name, model) = pet.Race switch
         {
-            60 => ("Skeleton", "skeleton"), 75 => ("Fire Elemental", "elemental_fire"), 120 => ("Mistwalker", "wolf"), _ => ("Pet", ""),
+            60 => ("Skeleton", "skeleton"), 75 => ("Fire Elemental", "elemental_fire"), 120 => (type == "Mistwalker" ? type : "Spirit Wolf", "wolf"), _ => ("Pet", ""),
         };
         _pet = new PetState
         {
@@ -347,6 +360,9 @@ public sealed partial class CombatEngine
             _poison = null;
             Proc(poison, mob);
         }
+        if (hand == EquipSlot.MainHand)
+            foreach (int spell in _player.ActiveEffects.Where(e => e.ProcSpell > 0).Select(e => e.ProcSpell).ToList())
+                if (mob.IsAlive && _rng.NextSingle() < chance) Proc(new ItemEffect(spell, 0), mob);
         if (weapon.Proc is not { } proc || !mob.IsAlive || _rng.NextSingle() >= chance) return;
         if (_player.Level < proc.Level) { Message?.Invoke("Your will is not sufficient to command this weapon."); return; }
         Proc(proc, mob);

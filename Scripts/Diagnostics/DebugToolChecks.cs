@@ -179,7 +179,7 @@ internal static class DebugToolChecks
             GD.Print("DEBUG missing: "+string.Join(", ",Enumerable.Range(0,picker.ListForTest.ItemCount).Select(picker.ListForTest.GetItemText)));
             int missing=picker.ListForTest.ItemCount;
             Check(missing==AbilityDatabase.All.Where(a=>!GameIcons.SpellTable.ContainsKey(a.Id)).Select(a=>a.Name).Distinct().Count()
-                +ItemDatabase.All.Where(i=>!GameIcons.ItemTable.ContainsKey(i.Id)).Select(i=>i.Name).Distinct().Count(),$"{missing} names are missing an icon");
+                +ItemDatabase.All.Where(i=>i.InWorld && !GameIcons.ItemTable.ContainsKey(i.Id)).Select(i=>i.Name).Distinct().Count(),$"{missing} names are missing an icon");
             await capture("picker-missing");
             var kicks=AbilityDatabase.All.Where(a=>a.Name=="Kick").Select(a=>a.Id).ToArray();
             string next=picker.ListForTest.GetItemText(Enumerable.Range(0,missing).First(i=>picker.ListForTest.GetItemText(i)=="Kick")+1);

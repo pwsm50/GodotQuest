@@ -1,0 +1,100 @@
+using System;
+using System.Linq;
+using CampCheck.Game.Characters;
+using CampCheck.Game.Items;
+
+namespace CampCheck.Game.Combat;
+
+// What worn items add to the player's own spells and blows: focus effects, elemental and bane damage.
+// The rules follow the TAKP server, written fresh for this engine. See docs/reference/item-catalog.md.
+public sealed partial class CombatEngine
+{
+    // EverQuest's numbers for what a focus effect improves.
+    private const int MoreDamage = 124, MoreHealing = 125, FasterCast = 127, LongerSpell = 128, LessMana = 132;
+
+    /// <summary>The percentage that the best worn focus item adds. Items do not add up, and songs have no focus.</summary>
+    private int Focus(int kind, AbilityDef ability)
+    {
+        if (ability.Kind != AbilityKind.Spell) return 0;
+        int best = 0;
+        foreach (EquipSlot slot in Enum.GetValues<EquipSlot>())
+        {
+            if (_player.GetEquippedItem(slot) is not { FocusSpell: > 0 } item || ItemSpells.Get(item.FocusSpell) is not { } focus) continue;
+            int strength = focus.Effects.Where(e => e.Kind == kind).Select(e => e.Base).FirstOrDefault();
+            if (strength > best && Allows(focus, ability)) best = strength;
+        }
+        // Better damage, healing and mana cost vary from cast to cast.
+        return best > 0 && kind is MoreDamage or MoreHealing or LessMana ? _rng.Next(1, best + 1) : best;
+    }
+
+    internal static bool Allows(MobSpell focus, AbilityDef ability)
+    {
+        const int maxLevel = 134, resist = 135, effect = 137, spellType = 138, onlySpell = 139, minTicks = 140, instant = 141, minLevel = 142, minCast = 143;
+        foreach (MobSpellEffect limit in focus.Effects)
+        {
+            int n = limit.Base;
+            bool ok = limit.Kind switch
+            {
+                maxLevel => ability.Level <= n,
+                minLevel => ability.Level >= n,
+                spellType => ability.TargetsEnemy == (n == 0),
+                minTicks => ability.DurationSeconds >= n * CharacterState.EffectTickSeconds,
+                instant => ability.DurationSeconds <= 0f == (n == 1),
+                minCast => ability.CastTimeSeconds * 1000f >= n,
+                // The player's spells have no EverQuest numbers, so a focus for one certain spell cannot find it.
+                onlySpell => n < 0,
+                _ => true,
+            };
+            if (!ok) return false;
+        }
+        return Listed(focus, resist, n => (int)ability.Resist == n) && Listed(focus, effect, n => HasKind(ability, n));
+    }
+
+    /// <summary>Negative numbers are left out. Of the positive ones, one has to fit.</summary>
+    private static bool Listed(MobSpell focus, int kind, Func<int, bool> fits)
+    {
+        int[] numbers = focus.Effects.Where(e => e.Kind == kind).Select(e => e.Base).ToArray();
+        return !numbers.Any(n => n < 0 && fits(-n)) && (!numbers.Any(n => n >= 0) || numbers.Any(n => n >= 0 && fits(n)));
+    }
+
+    private static bool HasKind(AbilityDef a, int kind) => kind switch
+    {
+        0 or 79 or 100 => a.DamageMax > 0f || a.HealMax > 0f || a.HpPerTick != 0,
+        1 => a.AcModifier != 0,
+        3 => a.RunSpeedPct != 0f || a.HasFlag("snare"),
+        11 => a.HastePct != 0f || a.SlowPct != 0f && !a.HasFlag("snare"),
+        15 => a.ManaPerTick != 0,
+        21 => a.HasFlag("stun"),
+        22 => a.HasFlag("charm"),
+        23 => a.HasFlag("fear"),
+        31 => a.HasFlag("mez"),
+        33 or 71 => a.IsPetSummon,
+        99 => a.HasFlag("root"),
+        _ => false,
+    };
+
+    /// <summary>Elemental damage, which the target may resist in part, and bane damage, which it cannot.</summary>
+    private int ExtraDamage(ItemDef weapon, CombatMob mob)
+    {
+        int extra = 0;
+        if (weapon.Element.Amount > 0 && !mob.Profile.Has(MobSpecial.MagicImmune))
+        {
+            int resist = mob.Profile.Resists.Count == 0 ? 0 : mob.Resist(weapon.Element.Type), roll = _rng.Next(1, 202) - resist;
+            if (resist <= 200 && roll > 0) extra += _player.Scaled(weapon, weapon.Element.Amount) * Math.Min(roll, 100) / 100;
+        }
+        if (weapon.Bane.Amount > 0 && IsBane(weapon, mob)) extra += _player.Scaled(weapon, weapon.Bane.Amount);
+        return extra;
+    }
+
+    /// <summary>Creatures have no race number here, so the races are told by name.</summary>
+    internal static bool IsBane(ItemDef weapon, CombatMob mob) => weapon.Bane switch
+    {
+        (0, 3, _) => mob.IsUndead,
+        (0, 24 or 28, _) => mob.IsSummoned,
+        (0, var body, _) => mob.Profile.BodyType == body,
+        (39, _, _) => Content.NpcDef.HasWord(mob.Name, "gnoll"),
+        (60, _, _) => Content.NpcDef.HasWord(mob.Name, "skeleton"),
+        (51, _, _) => Content.NpcDef.HasWord(mob.Name, "lizard"),
+        _ => false,
+    };
+}

@@ -7,7 +7,7 @@ namespace CampCheck.Game.Items;
 /// <summary>A pet that an item calls.</summary>
 public sealed record ItemPet(int Race, int Level, int Hp, int DamageMin, int DamageMax, int Delay);
 
-/// <summary>The spells behind clicks, procs and worn effects, from ItemSpells.json (written by tools/import-loot.cjs).</summary>
+/// <summary>The spells behind clicks, procs and worn effects, from ItemSpells.json (written by tools/import-loot.cjs) and Items.json (tools/import-items.cjs).</summary>
 public static class ItemSpells
 {
     private static readonly Lazy<(Dictionary<int, MobSpell> Spells, Dictionary<string, ItemPet> Pets)> Loaded = new(Load);
@@ -18,16 +18,20 @@ public static class ItemSpells
 
     private static (Dictionary<int, MobSpell>, Dictionary<string, ItemPet>) Load()
     {
-        using var stream = typeof(ItemSpells).Assembly.GetManifestResourceStream("ItemSpells.json")
-            ?? throw new InvalidOperationException("ItemSpells.json is not embedded");
-        using var json = JsonDocument.Parse(stream);
-        var spells = json.RootElement.GetProperty("spells").EnumerateObject()
-            .ToDictionary(row => int.Parse(row.Name), row => MobClassDatabase.ReadSpell(int.Parse(row.Name), row.Value));
-        var pets = json.RootElement.GetProperty("pets").EnumerateObject().ToDictionary(row => row.Name, row =>
+        var spells = new Dictionary<int, MobSpell>();
+        var pets = new Dictionary<string, ItemPet>();
+        foreach (string name in new[] { "ItemSpells.json", "Items.json" })
         {
-            int[] n = row.Value.EnumerateArray().Select(v => v.GetInt32()).ToArray();
-            return new ItemPet(n[0], n[1], n[2], n[3], n[4], n[5]);
-        });
+            using var stream = typeof(ItemSpells).Assembly.GetManifestResourceStream(name) ?? throw new InvalidOperationException(name + " is not embedded");
+            using var json = JsonDocument.Parse(stream);
+            foreach (JsonProperty row in json.RootElement.GetProperty("spells").EnumerateObject())
+                spells.TryAdd(int.Parse(row.Name), MobClassDatabase.ReadSpell(int.Parse(row.Name), row.Value));
+            foreach (JsonProperty row in json.RootElement.GetProperty("pets").EnumerateObject())
+            {
+                int[] n = row.Value.EnumerateArray().Select(v => v.GetInt32()).ToArray();
+                pets.TryAdd(row.Name, new ItemPet(n[0], n[1], n[2], n[3], n[4], n[5]));
+            }
+        }
         return (spells, pets);
     }
 }

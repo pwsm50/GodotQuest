@@ -54,6 +54,9 @@ public sealed class ActiveEffect
     public int AttackModifier { get; set; }
     /// <summary>Extra maximum health.</summary>
     public int MaxHpModifier { get; set; }
+    public int MaxManaModifier { get; set; }
+    /// <summary>The spell that the main weapon sometimes casts while this lasts, or 0.</summary>
+    public int ProcSpell { get; set; }
     public string IconGlyph { get; set; } = "*";
     /// <summary>Creatures that cannot see the invisible do not attack on sight.</summary>
     public bool IsInvisible { get; set; }
@@ -101,6 +104,8 @@ public sealed class ActiveEffect
         Rune = Rune,
         AttackModifier = AttackModifier,
         MaxHpModifier = MaxHpModifier,
+        MaxManaModifier = MaxManaModifier,
+        ProcSpell = ProcSpell,
         IconGlyph = IconGlyph,
         IsInvisible = IsInvisible,
         HidesFromUndead = HidesFromUndead,
@@ -370,7 +375,7 @@ public sealed class CharacterState
 
         foreach (ItemDef item in EquippedItems())
         {
-            int amount = item.Stat(StatIds.Code(stat));
+            int amount = StatFrom(item, StatIds.Code(stat));
             if (amount != 0)
                 mods.Add(new StatModifier { Source = item.Name + " (equipment)", SourceType = ModifierSourceType.Equipment, Amount = amount });
         }
@@ -435,6 +440,7 @@ public sealed class CharacterState
     {
         if (!item.Fits(slot)) return "That item cannot go there.";
         if (!item.AllowsClass(Class.ToString())) return "Your class cannot equip that item.";
+        if (Level < NeededLevel(item)) return $"You must be level {NeededLevel(item)} to wear that.";
         if (slot == EquipSlot.OffHand && item.IsWeapon && !SkillDatabase.IsUsable(this, SkillDatabase.DualWield))
             return "You cannot fight with a weapon in your off hand.";
         if (slot == EquipSlot.OffHand && GetEquippedItem(EquipSlot.MainHand)?.IsTwoHanded == true)
@@ -443,6 +449,16 @@ public sealed class CharacterState
             return "That weapon needs both hands. Empty your off hand first.";
         return null;
     }
+
+    /// <summary>Items of later expansions ask for levels that nobody reaches here, so the highest level is always enough.
+    /// Levels of items that EverQuest does not have are only a guide.</summary>
+    private static int NeededLevel(ItemDef item) => item.EqNumber == 0 ? 0 : Math.Min(item.LevelRequirement, MaxLevel);
+
+    /// <summary>What is left of an item's number below its recommended level.</summary>
+    internal int Scaled(ItemDef item, int value)
+        => _level >= item.RecommendedLevel ? value : (int)MathF.Round((float)value * _level / item.RecommendedLevel, MidpointRounding.AwayFromZero);
+
+    private int StatFrom(ItemDef item, string code) => Scaled(item, item.Stat(code));
 
     /// <summary>The first empty slot that takes the item now.</summary>
     internal EquipSlot? OpenSlot(ItemDef item)
@@ -546,7 +562,7 @@ public sealed class CharacterState
     private int EquipmentStatTotal(string code)
     {
         int total = 0;
-        foreach (ItemDef item in EquippedItems()) total += item.Stat(code);
+        foreach (ItemDef item in EquippedItems()) total += StatFrom(item, code);
         return total;
     }
 
@@ -689,7 +705,7 @@ public sealed class CharacterState
 
         _maxHp = Math.Max(1, HpContribution(stamina) + EquipmentStatTotal("HP") + _effects.Sum(e => e.MaxHpModifier));
         if (cls.ManaStat.HasValue)
-            _maxMana = Math.Max(0, ManaContribution(GetStat(cls.ManaStat.Value)) + EquipmentStatTotal("MANA"));
+            _maxMana = Math.Max(0, ManaContribution(GetStat(cls.ManaStat.Value)) + EquipmentStatTotal("MANA") + _effects.Sum(e => e.MaxManaModifier));
         else
             _maxMana = 0;
         _maxEndurance = Math.Max(0, EnduranceContribution(stamina) + EquipmentStatTotal("END"));
@@ -1054,7 +1070,7 @@ public sealed class CharacterState
         }
         foreach (ItemDef item in EquippedItems())
         {
-            int hp = item.Stat("HP");
+            int hp = StatFrom(item, "HP");
             if (hp != 0) hpMods.Add(new StatLineModifier { Source = item.Name, Amount = hp, SourceType = ModifierSourceType.Equipment });
         }
         lines.Add(new AttributeLine
@@ -1093,7 +1109,7 @@ public sealed class CharacterState
             }
             foreach (ItemDef item in EquippedItems())
             {
-                int mana = item.Stat("MANA");
+                int mana = StatFrom(item, "MANA");
                 if (mana != 0) manaMods.Add(new StatLineModifier { Source = item.Name, Amount = mana, SourceType = ModifierSourceType.Equipment });
             }
             manaNote = ClassDef.IsHybrid && Level < 9
@@ -1124,7 +1140,7 @@ public sealed class CharacterState
         }
         foreach (ItemDef item in EquippedItems())
         {
-            int end = item.Stat("END");
+            int end = StatFrom(item, "END");
             if (end != 0) endMods.Add(new StatLineModifier { Source = item.Name, Amount = end, SourceType = ModifierSourceType.Equipment });
         }
         lines.Add(new AttributeLine
@@ -1152,7 +1168,7 @@ public sealed class CharacterState
         }
         foreach (ItemDef item in EquippedItems())
         {
-            int ac = item.Stat("AC");
+            int ac = StatFrom(item, "AC");
             if (ac != 0) acMods.Add(new StatLineModifier { Source = item.Name, Amount = ac, SourceType = ModifierSourceType.Equipment });
         }
         foreach (ActiveEffect effect in _effects)
@@ -1185,7 +1201,7 @@ public sealed class CharacterState
         }
         foreach (ItemDef item in EquippedItems())
         {
-            int atk = item.Stat("ATK");
+            int atk = StatFrom(item, "ATK");
             if (atk != 0) atkMods.Add(new StatLineModifier { Source = item.Name, Amount = atk, SourceType = ModifierSourceType.Equipment });
         }
         lines.Add(new AttributeLine
@@ -1238,7 +1254,7 @@ public sealed class CharacterState
         var mods = new List<StatLineModifier>();
         foreach (ItemDef item in EquippedItems())
         {
-            int value = item.Stat(code);
+            int value = StatFrom(item, code);
             if (value != 0) mods.Add(new StatLineModifier { Source = item.Name, Amount = value, SourceType = ModifierSourceType.Equipment });
         }
         foreach (ActiveEffect effect in _effects)

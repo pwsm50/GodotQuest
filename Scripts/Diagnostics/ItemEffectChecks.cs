@@ -53,6 +53,7 @@ internal static class ItemEffectChecks
     internal static bool RunRules()
     {
         _failures = 0;
+        Catalog();
         Data();
         Clicks();
         Charges();
@@ -74,7 +75,8 @@ internal static class ItemEffectChecks
 
         // Every item that can be used does something the player can see or read.
         var silent = new List<string>();
-        foreach (ItemDef item in all.Where(i => i.Click != null))
+        // The ones that say that they do nothing yet are listed in docs/reference/item-catalog.md.
+        foreach (ItemDef item in all.Where(i => i.Click != null).DistinctBy(i => (i.Click!.SpellId, i.InWorld ? i.Id : "")))
         {
             CharacterState player = MobClassChecks.Player(ClassId.Bard, 50);
             player.DebugUnkillable = true;
@@ -97,6 +99,71 @@ internal static class ItemEffectChecks
             if (seen == 0 && player.Hp <= hp && player.Endurance == endurance && player.ActiveEffects.Count == effects && mob.Hp == enemy && mob.Effects.Count == 0 && engine.Pet == null || !started && seen == 0) silent.Add(item.Name);
         }
         Check(silent.Count == 0, $"no item is used without a result ({string.Join(", ", silent.Take(8))})");
+    }
+
+    private static void Catalog()
+    {
+        var clock = System.Diagnostics.Stopwatch.StartNew();
+        var all = ItemDatabase.All;
+        Check(all.Count > 26000 && all.Count(i => i.InWorld) < 6000, $"{all.Count} items, {all.Count(i => i.InWorld)} of them in the world, loaded in {clock.ElapsedMilliseconds} ms");
+        Check(all.Where(i => i.EqNumber > 0 && !i.Id.EndsWith("_2")).GroupBy(i => i.EqNumber).All(g => g.Count() == 1), "every EverQuest number is one item");
+        Check(all.All(i => i.EqNumber == 0 || DroppedItems.FindId(i.EqNumber) != null) && DroppedItems.FindId(-1) == null, "and is found by it");
+        Check(all.All(i => i.FocusSpell == 0 || ItemSpells.Get(i.FocusSpell) != null), $"{all.Count(i => i.FocusSpell != 0)} items have a focus with a known spell");
+        var procs = ItemSpells.All.Values.SelectMany(s => s.Effects.Where(e => e.Kind == 85)).Select(e => e.Base).Distinct().Where(id => ItemSpells.Get(id) == null);
+        Check(!procs.Any(), $"every spell that adds a proc knows its proc ({string.Join(", ", procs)})");
+
+        // Levels.
+        CharacterState player = MobClassChecks.Player(ClassId.Warrior, 49);
+        ItemDef late = all.First(i => i.LevelRequirement > 50 && i.AllowsClass("WARRIOR") && i.Slot == EquipSlot.Chest && i.Kind == ItemKind.Armor);
+        Check(!player.Equip(late.Id) && player.CannotEquip(late, EquipSlot.Chest) is { } why && why.Contains("50"), $"{late.Name} waits for level 50");
+        player.SetLevel(50);
+        Check(player.Equip(late.Id), "which is enough for items of later expansions");
+        ItemDef young = all.First(i => i.RecommendedLevel == 50 && i.LevelRequirement <= 20 && i.AllowsClass("WARRIOR") && i.Kind == ItemKind.Armor && i.Ac >= 10 && i.Slot == EquipSlot.Chest);
+        player = MobClassChecks.Player(ClassId.Warrior, 25);
+        player.Unequip(EquipSlot.Chest);
+        int bare = player.ArmorClass;
+        player.Equip(young.Id);
+        Check(player.ArmorClass - bare == player.Scaled(young, young.Ac) && player.Scaled(young, 10) == 5, $"at half the recommended level {young.Name} gives half its armor");
+
+        // Focus effects.
+        player = MobClassChecks.Player(ClassId.Wizard, 50);
+        CombatEngine engine = Engine(player);
+        CombatMob mob = Custom(engine, ClassId.Warrior, 40);
+        ItemDef Focused(int kind) => all.First(i => i.FocusSpell != 0 && i.Slots.Any() && i.AllowsClass("WIZARD") && !i.IsTwoHanded &&
+            ItemSpells.Get(i.FocusSpell)!.Has(kind) && AbilityDatabase.Get("wizard_shock_of_frost") is { } a && CombatEngine.Allows(ItemSpells.Get(i.FocusSpell)!, a));
+        AbilityDef shock = AbilityDatabase.Get("wizard_shock_of_frost")!;
+        ItemDef quick = Focused(127);
+        player.LearnAbility(shock.Id);
+        foreach (string skill in player.Skills.Keys.ToList()) player.SetSkill(skill, 250);
+        engine.SetTarget(mob);
+        float CastTime()
+        {
+            for (int i = 0; i < 40; i++)
+            {
+                if (engine.TryUseAbility(shock.Id, mob)) break;
+                engine.Tick(2f);
+                player.RestoreMana(5000);
+            }
+            float seconds = engine.CastTotal;
+            for (int i = 0; i < 200 && engine.IsCasting; i++) engine.Tick(.1f);
+            return seconds;
+        }
+        foreach (EquipSlot slot in Enum.GetValues<EquipSlot>()) player.Unequip(slot);
+        float slow = CastTime();
+        Check(player.Equip(quick.Id), $"a wizard wears {quick.Name}");
+        Check(CastTime() < slow - .01f && slow > 0f, $"and casts {shock.Name} faster than in {slow:0.0} s");
+        Check(!CombatEngine.Allows(ItemSpells.Get(quick.FocusSpell)!, new AbilityDef { Kind = AbilityKind.Spell, Level = 200, CastTimeSeconds = 9f, DamageMax = 1, TargetType = AbilityTarget.SingleEnemy }), "but not spells above the level of the focus");
+
+        // Bane damage and spells that others put on a weapon.
+        ItemDef bane = all.First(i => i.Bane is { Race: 0, Body: 3 });
+        var undead = new CombatMob { Id = 1, Name = "a skeleton" };
+        Check(CombatEngine.IsBane(bane, undead) && !CombatEngine.IsBane(bane, new CombatMob { Id = 2, Name = "an orc pawn" }), $"{bane.Name} is made for the undead");
+        player = MobClassChecks.Player(ClassId.Rogue, 50);
+        engine = Engine(player);
+        ItemDef coat = all.First(i => i.Click is { } c && !i.InWorld && ItemSpells.Get(c.SpellId)!.Has(85) && i.AllowsClass("ROGUE") && ItemDatabase.ClassFits(c.Classes, "ROGUE") && c.Rule != ItemClickRule.Worn);
+        engine.TryUseItem(Give(player, coat.Id));
+        Finish(engine);
+        Check(player.ActiveEffects.Any(e => e.ProcSpell > 0), $"{coat.Name} gives the weapon a proc");
     }
 
     private static void Clicks()

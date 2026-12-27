@@ -1,6 +1,6 @@
 # Item effects
 
-Items cast their spell when used, weapons proc in combat, and worn effects last while the item is on. 100 items have a click, 58 a proc and 15 a worn effect (not counting haste, which works through [gear](loot-and-inventory.md#gear-slots)).
+Items cast their spell when used, weapons proc in combat, and worn effects last while the item is on. Of the items that drop or are sold, 100 have a click, 58 a proc and 15 a worn effect (not counting haste, which works through [gear](loot-and-inventory.md#gear-slots)). The [item catalog](item-catalog.md) adds about 1,500, 700 and 600 more.
 
 ## In the game
 
@@ -33,6 +33,7 @@ Items cast their spell when used, weapons proc in combat, and worn effects last 
 
 - Charges in the loot data are charges, not copies: a wand with 5 charges drops once.
 - Items and spells come from the TAKP database, a later emulator set to March 2000. Spells use the client file of 14 March 2000 where it has them. The proc formula, cast rules and the behavior of empty items come from the same emulator's code, not from the period.
+- `tools/import-items.cjs` adds the spells of the [item catalog](item-catalog.md) in `Items.json`.
 - `tools/import-loot.cjs` writes `Loot.items.json` (which item has which effect) and `ItemSpells.json` (the spells and pets). `tools/eq-spells.cjs` is shared with the mob spell builder. Do not edit the JSON by hand.
 
 ## Code

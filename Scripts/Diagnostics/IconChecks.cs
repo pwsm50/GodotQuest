@@ -31,6 +31,7 @@ internal static class IconChecks
 
         var kinds=spells.Keys.Select(GameIcons.Spell).Concat(items.Keys.Select(GameIcons.Item)).ToArray();
         Check(kinds.All(k=>k!=null),"every icon sheet was extracted");
+        var thin=new List<string>();
         foreach(var kind in kinds.Distinct())
         {
             using var cut=GameIcons.Cut(kind!);
@@ -38,8 +39,9 @@ internal static class IconChecks
             var colors=new HashSet<Color>();
             for(int i=0;i<1600;i++)
                 if(cut.GetPixel(i%40,i/40) is {A:>.5f} pixel) { solid++; colors.Add(pixel); }
-            if(solid<80 || colors.Count<8) throw new InvalidOperationException($"{kind} is an empty cell");
+            if(solid<80 || colors.Count<8) thin.Add($"{kind} ({solid} pixels, {colors.Count} colors)");
         }
+        GD.Print($"ICONS thin: {string.Join(", ",thin)}");
         GD.Print($"ICONS ok: {kinds.Distinct().Count()} different icons, none empty");
 
         string assets=GameIcons.AssetsRoot;

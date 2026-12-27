@@ -1,5 +1,9 @@
 # Camp Check changelog
 
+## Unreleased — Every EverQuest item up to Planes of Power
+
+22,885 more items are in the game with their real stats, icons, looks and effects, about 26,900 in all. Creatures and merchants still have only what they had in March 2000, so the rest comes from the debug item giver. Focus effects, elemental and bane damage, and required and recommended levels now work, also on the older items. 128 items cast something the game does not have yet, such as horses, and say so. See [item catalog](docs/reference/item-catalog.md).
+
 ## Unreleased — Give yourself any item in debug mode
 
 The debug window (F8) has a Give items tab beside Teleport. Search every item in the game by name, set an amount and click Give item. In chat, `/give` does the same and suggests item names while you type, as in `/give bone chips 20`. Both need debug mode. What does not fit in the inventory is not given.

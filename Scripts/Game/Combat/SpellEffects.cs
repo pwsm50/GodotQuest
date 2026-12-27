@@ -43,6 +43,7 @@ internal static class SpellEffects
                 case 12 when onPlayer: effect.IsInvisible = true; break;
                 // Seeing the invisible, breathing water and night vision show as a buff. The game has nothing they would change.
                 case 13 or 14 or 65 or 66 when onPlayer: break;
+                case 18 or 30 or 86 when !onPlayer: effect.IsLull = true; break;
                 case 20: effect.IsBlind = true; break;
                 case 22: effect.IsCharm = true; break;
                 case 23: effect.IsFear = true; break;
@@ -63,6 +64,8 @@ internal static class SpellEffects
                 case 58 when onPlayer: effect.IllusionRace = value; break;
                 case 59: effect.DamageShield += Math.Abs(value); break;
                 case 69: effect.MaxHpModifier += value; break;
+                case 85 when onPlayer: effect.ProcSpell = fx.Base; break;
+                case 97 when onPlayer: effect.MaxManaModifier += value; break;
                 case 87 when onPlayer: effect.ZoomPercent = value; break;
                 case 96: effect.IsSilence = true; break;
                 case 99: effect.IsRoot = true; break;

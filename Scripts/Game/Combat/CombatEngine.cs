@@ -212,6 +212,7 @@ public sealed partial class CombatEngine
     public bool IsCasting => _casting != null;
     public AbilityDef? ActiveCast => _casting;
     public float CastRemainingSeconds => _castRemaining;
+    internal float CastTotal => _castTotal;
     public float CastProgress01 => _casting == null || _castTotal <= 0f ? 0f : Math.Clamp(1f - _castRemaining / _castTotal, 0f, 1f);
     public AbilityDef? ActiveSong => _activeSong;
     public string ActiveSongName => _activeSong?.Name ?? "";
@@ -461,6 +462,7 @@ public sealed partial class CombatEngine
             }
         }
 
+        if (manaCost > 0) manaCost = Math.Max(1, manaCost - manaCost * Focus(LessMana, ability) / 100);
         if (manaCost > 0 && !_player.SpendMana(manaCost))
         {
             Message?.Invoke("Insufficient mana.");
@@ -479,8 +481,7 @@ public sealed partial class CombatEngine
         {
             _casting = ability;
             _castTarget = target ?? Target;
-            _castTotal = ability.CastTimeSeconds;
-            _castRemaining = ability.CastTimeSeconds;
+            _castTotal = _castRemaining = ability.CastTimeSeconds * (1f - Math.Clamp(Focus(FasterCast, ability), 0, 50) / 100f);
             VisualEffect?.Invoke(ability,null,true);
             return true;
         }
@@ -540,7 +541,7 @@ public sealed partial class CombatEngine
         if (!pulse && !enemyTargeted && ability.HealMax > 0f)
         {
             int heal = RollRange(ability.HealMin, ability.HealMax);
-            heal = ApplyHealing(heal);
+            heal = ApplyHealing(heal + heal * Focus(MoreHealing, ability) / 100);
             Message?.Invoke($"{ability.Name} heals {Player.Name} for {heal}.");
         }
 
@@ -550,6 +551,7 @@ public sealed partial class CombatEngine
             if (ability.DamageMax > 0f)
             {
                 int direct = (int)MathF.Round(RollRange(ability.DamageMin, ability.DamageMax) * songPower);
+                direct += direct * Focus(MoreDamage, ability) / 100;
                 if (ability.TargetType == AbilityTarget.SingleEnemy)
                 {
                     if (target != null && target.IsAlive)
@@ -585,6 +587,8 @@ public sealed partial class CombatEngine
         if (HasEffectPayload(ability))
         {
             ActiveEffect effect = BuildEffect(ability, songPower);
+            effect.DurationSeconds = effect.RemainingSeconds = effect.DurationSeconds * (1f + Focus(LongerSpell, ability) / 100f);
+            if (effect.HpPerTick < 0) effect.HpPerTick += effect.HpPerTick * Focus(MoreDamage, ability) / 100;
             if (enemyTargeted)
             {
                 if (ability.TargetType == AbilityTarget.SingleEnemy)
@@ -951,7 +955,7 @@ public sealed partial class CombatEngine
         if (IsImmuneToMelee(mob, hand)) { mob.Aggroed = true; Message?.Invoke($"Your weapon has no effect on {mob.Name}."); return; }
 
         int weaponDamage;
-        if (weapon != null && weapon.IsWeapon && weapon.WeaponDamage > 0) weaponDamage = weapon.WeaponDamage;
+        if (weapon != null && weapon.IsWeapon && weapon.WeaponDamage > 0) weaponDamage = _player.Scaled(weapon, weapon.WeaponDamage) + ExtraDamage(weapon, mob);
         else weaponDamage = 2 + _player.Level / 3 + (_player.Class == ClassId.Monk ? 2 : 0);
         float raw = _rng.Next(1, Math.Max(2, weaponDamage + 1)) * 2f + _player.Level / 3f + Math.Max(0, _player.AttackPower - 75) * 0.05f;
         if (hand == EquipSlot.MainHand && _player.Level >= 28) raw += _player.Level - 27; // classic damage bonus begins at level 28

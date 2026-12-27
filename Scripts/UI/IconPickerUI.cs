@@ -110,7 +110,7 @@ internal partial class IconPickerUI : CanvasLayer
         _entries=AbilityDatabase.All
             .GroupBy(a=>(a.Name,Sort:a.Kind switch { AbilityKind.Spell=>"Spells",AbilityKind.Song=>"Songs",_=>"Abilities" }))
             .Select(g=>new Entry(false,g.Key.Name,g.Key.Sort,string.Join(", ",g.Select(a=>a.ClassName.ToLowerInvariant().Capitalize()).Distinct()),g.Select(a=>a.Id).ToArray()))
-            .Concat(ItemDatabase.All.GroupBy(i=>(i.Name,Sort:i.Kind switch { ItemKind.Weapon=>"Weapons",ItemKind.Jewelry=>"Jewelry",ItemKind.Other=>"Other items",_=>"Armor" }))
+            .Concat(ItemDatabase.All.Where(i=>i.InWorld).GroupBy(i=>(i.Name,Sort:i.Kind switch { ItemKind.Weapon=>"Weapons",ItemKind.Jewelry=>"Jewelry",ItemKind.Other=>"Other items",_=>"Armor" }))
             .Select(g=>new Entry(true,g.Key.Name,g.Key.Sort,g.First().Kind==ItemKind.Other ? g.First().ItemType : ItemDatabase.SlotDisplayName(g.First().Slot),g.Select(i=>i.Id).ToArray())))
             .OrderBy(e=>e.Name,StringComparer.OrdinalIgnoreCase).ToList();
         // Known names help to find a relative on the sheets.

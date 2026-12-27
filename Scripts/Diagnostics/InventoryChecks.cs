@@ -243,7 +243,7 @@ internal static class InventoryChecks
         var sell=sheet.FindChildren("*","Button",true,false).OfType<Button>().Single(b=>b.Text.StartsWith("Sell "));
         Click(sell);
         Click(sell);
-        Check(pouch.Slots[3]==null && game.Combat.CoinsCopper==coins+18,"click still sells");
+        Check(pouch.Slots[3]==null && game.Combat.CoinsCopper==coins+3*ItemDatabase.Get("silk_thread")!.ValueCopper,"click still sells");
 
         Click(bag.CellForTest(4));
         sheet.Close();

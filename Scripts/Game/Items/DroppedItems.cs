@@ -4,7 +4,8 @@ using System.Text.Json;
 namespace CampCheck.Game.Items;
 
 /// <summary>
-/// Items that classic creatures drop, from Loot.items.json (written by tools/import-loot.cjs).
+/// Items that classic creatures drop, from Loot.items.json (written by tools/import-loot.cjs), and after them every other
+/// EverQuest item up to Planes of Power, from Items.json (tools/import-items.cjs).
 /// Where a hand-written item has the same name and slot, it keeps its id and look and takes the sourced numbers.
 /// </summary>
 internal static class DroppedItems
@@ -12,7 +13,17 @@ internal static class DroppedItems
     private sealed record Row(int Eq, string Id = "", string Name = "", int Icon = 0, int Price = 0, int Type = 0, int Slots = 0,
         Dictionary<string, int>? Stats = null, int Damage = 0, int Delay = 0, string? Model = null, int Material = 0,
         string? Color = null, int Stack = 1, int Bag = 0, int Book = 0, string? Classes = null, string? Races = null,
-        int Haste = 0, int[]? Worn = null, int[]? Click = null, int[]? Proc = null, string? Flags = null);
+        int Haste = 0, int[]? Worn = null, int[]? Click = null, int[]? Proc = null, string? Flags = null,
+        int Level = 0, int Best = 0, int[]? Element = null, int[]? Bane = null, int Focus = 0);
+
+    /// <param name="More">What Loot.items.json leaves out about its own items, by EverQuest number.</param>
+    private sealed record Catalog(List<Row> Items, Dictionary<int, Row> More);
+
+    private static T Read<T>(string name)
+    {
+        using var stream = typeof(DroppedItems).Assembly.GetManifestResourceStream(name) ?? throw new InvalidOperationException(name + " is not embedded");
+        return JsonSerializer.Deserialize<T>(stream, new JsonSerializerOptions(JsonSerializerDefaults.Web))!;
+    }
 
     /// <summary>EverQuest shows a small pouch for things without a model of their own.</summary>
     internal const string NoModel = "it63";
@@ -23,6 +34,13 @@ internal static class DroppedItems
     {
         _ = ItemDatabase.All; // Building the database fills Ids.
         return Ids[eqItem];
+    }
+
+    /// <summary>Like IdOf, but null for a number without an item.</summary>
+    internal static string? FindId(int eqItem)
+    {
+        _ = ItemDatabase.All;
+        return Ids.GetValueOrDefault(eqItem);
     }
 
     // EverQuest slot bits, in the order in which an item with several slots picks one.
@@ -36,9 +54,8 @@ internal static class DroppedItems
 
     internal static void AddAll(List<ItemDef> items)
     {
-        using var stream = typeof(DroppedItems).Assembly.GetManifestResourceStream("Loot.items.json")
-            ?? throw new InvalidOperationException("Loot.items.json is not embedded");
-        var rows = JsonSerializer.Deserialize<List<Row>>(stream, new JsonSerializerOptions(JsonSerializerDefaults.Web))!;
+        var rows = Read<List<Row>>("Loot.items.json");
+        Catalog catalog = Read<Catalog>("Items.json");
         var byId = items.ToDictionary(i => i.Id, StringComparer.OrdinalIgnoreCase);
         var byName = items.Where(i => !i.Id.EndsWith("_2")).GroupBy(i => i.Name, StringComparer.OrdinalIgnoreCase)
             .ToDictionary(g => g.Key, g => g.First(), StringComparer.OrdinalIgnoreCase);
@@ -46,9 +63,12 @@ internal static class DroppedItems
         byName["Bone Chips"] = byId["bone_chip"];
         // Correct() overwrites this for sourced items. Of the rest, everything with a bonus is magic in EverQuest.
         foreach (ItemDef item in items) item.IsMagic = item.Id == "jade_mace" || item.Stats.Any(s => s.Key != "AC");
-        foreach (Row row in rows)
+        foreach (var (listed, inWorld) in rows.Select(r => (r, true)).Concat(catalog.Items.Select(r => (r, false))))
         {
+            Row row = inWorld && catalog.More.TryGetValue(listed.Eq, out Row? more)
+                ? listed with { Level = more.Level, Best = more.Best, Element = more.Element, Bane = more.Bane, Focus = more.Focus } : listed;
             ItemDef item = Build(row);
+            item.InWorld = inWorld;
             if (byName.TryGetValue(row.Name, out ItemDef? known) && (known.Kind == ItemKind.Other) == (item.Kind == ItemKind.Other)
                 && (item.Kind == ItemKind.Other || known.Slot == item.Slot))
             {
@@ -69,9 +89,7 @@ internal static class DroppedItems
     /// <summary>Looks of the hand-written items that no creature or merchant has, from ItemLooks.json (tools/import-looks.cjs).</summary>
     private static void ApplyLooks(IEnumerable<ItemDef> items)
     {
-        using var stream = typeof(DroppedItems).Assembly.GetManifestResourceStream("ItemLooks.json")
-            ?? throw new InvalidOperationException("ItemLooks.json is not embedded");
-        var looks = new Dictionary<string, Row>(JsonSerializer.Deserialize<Dictionary<string, Row>>(stream, new JsonSerializerOptions(JsonSerializerDefaults.Web))!, StringComparer.OrdinalIgnoreCase);
+        var looks = new Dictionary<string, Row>(Read<Dictionary<string, Row>>("ItemLooks.json"), StringComparer.OrdinalIgnoreCase);
         foreach (ItemDef item in items)
         {
             if (!looks.TryGetValue(item.Name, out Row? look)) continue;
@@ -97,7 +115,9 @@ internal static class DroppedItems
         known.HastePct = source.HastePct;
         known.RunSpeedPct = 0;
         known.AllowedClasses = source.AllowedClasses;
-        known.LevelRequirement = 0;
+        known.EqNumber = source.EqNumber;
+        (known.LevelRequirement, known.RecommendedLevel) = (source.LevelRequirement, source.RecommendedLevel);
+        (known.Element, known.Bane, known.FocusSpell) = (source.Element, source.Bane, source.FocusSpell);
         known.ValueCopper = source.ValueCopper;
         known.StackLimit = source.StackLimit;
         (known.Click, known.Proc, known.Worn) = (source.Click, source.Proc, source.Worn);
@@ -130,7 +150,10 @@ internal static class DroppedItems
         {
             Id = row.Id,
             Name = row.Name,
+            EqNumber = row.Eq,
             EqIcon = row.Icon,
+            LevelRequirement = row.Level,
+            RecommendedLevel = row.Best,
             Slot = slot ?? default,
             OtherSlots = slots.Skip(1).ToArray(),
             Kind = slot == null ? ItemKind.Other : shield ? ItemKind.Shield : held ? ItemKind.Weapon : jewelry ? ItemKind.Jewelry : ItemKind.Armor,
@@ -151,6 +174,9 @@ internal static class DroppedItems
             HasSourcedLook = true,
             Proc = Effect(row.Proc),
             Worn = Effect(row.Worn),
+            Element = row.Element is { } element ? ((Combat.ResistType)element[0], element[1]) : default,
+            Bane = row.Bane is { } bane ? (bane[0], bane[1], bane[2]) : default,
+            FocusSpell = row.Focus,
             Click = row.Click is not { } c ? null : new(c[0], (ItemClickRule)c[1], c[2] / 1000f, c[3], c[4], c[5] != 0, row.Classes?.Split(' ') ?? []),
         };
         if (held)
@@ -218,9 +244,21 @@ internal static class DroppedItems
         if (row.Proc != null) parts.Add($"Combat effect: {Named(row.Proc)}{(row.Proc[1] > 1 ? $" at level {row.Proc[1]}" : "")}.");
         if (row.Click != null) parts.Add($"Effect: {Named(row.Click)} ({HowToUse(row.Click)}).");
         if (row.Worn != null) parts.Add($"Worn effect: {Named(row.Worn)}.");
+        if (row.Focus != 0) parts.Add($"Focus effect: {Named([row.Focus])}.");
+        if (row.Element is { } element) parts.Add($"{(Combat.ResistType)element[0]} damage: {element[1]}.");
+        if (row.Bane is { } bane) parts.Add($"Bane damage: {bane[2]} against {BaneTarget(bane[0], bane[1])}.");
+        if (row.Best > 0) parts.Add($"Recommended level {row.Best}.");
         if (row.Races != null) parts.Add($"Races: {row.Races}.");
         return string.Join(" ", parts);
     }
+
+    private static string BaneTarget(int race, int body) => (race, body) switch
+    {
+        (39, _) => "gnolls", (51, _) => "lizard men", (60, _) => "skeletons", (202, _) => "grimlings", (206, _) => "owlbears", (217, _) => "shissar", (232, _) => "sonic wolves",
+        (0, 1) => "humanoids", (0, 3) => "the undead", (0, 6) => "creatures from other planes", (0, 12) => "vampires", (0, 14) => "greater akheva",
+        (0, 24 or 28) => "summoned creatures", (0, 25) => "plants",
+        _ => "one kind of creature",
+    };
 
     private static string HowToUse(int[] click)
     {

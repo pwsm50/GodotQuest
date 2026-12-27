@@ -3,6 +3,7 @@
 // The optional second dump is only compared, never imported. See docs/reference/loot-tables.md and merchants.md.
 const fs=require('fs'),path=require('path');
 const {spellRow,isPetSpell}=require('./eq-spells.cjs');
+const {slug,stacks,effectsOf:effects,itemRow}=require('./item-rows.cjs');
 const repo=path.join(__dirname,'..'),zonesDir=path.join(repo,'docs/research/zone-populations/zones');
 const [,,source,compare]=process.argv;
 if(!source) throw Error('usage: node tools/import-loot.cjs <takp.sql> [quarm.sql]');
@@ -89,8 +90,6 @@ for(const [drop,{npc,entries}] of Object.entries(LOST_DROPS)){
 // ---------------------------------------------------------------- tables
 const clean=s=>s.replace(/^#+/,'').replace(/_/g,' ').replace(/`/g,"'").trim();
 const num=x=>+(+x).toFixed(4);
-// Other values than 1 mark items that EverQuest never stacks. Their count is a number of charges.
-const stacks=i=>i.stackable===1&&i.stacksize>1;
 const tables={},drops={},used=new Set,rejected=new Set;
 // No classic item had a required level, so these are ungated drops from later revamps.
 const later=id=>db.items.get(id).reqlevel>0&&!!rejected.add(db.items.get(id).Name);
@@ -185,24 +184,8 @@ db.items.get(20919).Name="Efreeti's Key";
 Object.assign(prices,{20911:336000,20912:160000});
 
 // ---------------------------------------------------------------- items
-const CLASSES='WARRIOR CLERIC PALADIN RANGER SHADOWKNIGHT DRUID MONK BARD ROGUE SHAMAN NECROMANCER WIZARD MAGICIAN ENCHANTER'.split(' ');
-const RACES='Human Barbarian Erudite,Wood Elf,High Elf,Dark Elf,Half Elf,Dwarf,Troll,Ogre,Halfling,Gnome'.replace('Human Barbarian Erudite','Human,Barbarian,Erudite').split(',');
-const STATS={ac:'AC',hp:'HP',mana:'MANA',astr:'STR',asta:'STA',aagi:'AGI',adex:'DEX',awis:'WIS',aint:'INT',acha:'CHA',
-  mr:'SV_MAGIC',fr:'SV_FIRE',cr:'SV_COLD',dr:'SV_DISEASE',pr:'SV_POISON'};
-const slug=s=>s.toLowerCase().replace(/[`']/g,'').replace(/[^a-z0-9]+/g,'_').replace(/^_|_$/g,'');
-// Effects. The source marks what kind each one is: a click anywhere (1), only while worn (4) or only for the item's own
-// classes (5), a worn effect (2), or one that uses the item up (3). Old rows keep a worn effect in the proc column too.
-const WORN=2,EXPENDABLE=3,POTION=21,BOOK=2,SUMMON_ITEM=32,HASTE=998;
-const itemSpells=new Set;
-function effectsOf(i){
-  const o={},known=id=>id>0&&db.spells.has(id);
-  const use=id=>{itemSpells.add(id);return id};
-  if(i.itemclass===BOOK) return o;
-  if(known(i.clickeffect)) o.click=[use(i.clickeffect),i.clicktype,Math.max(0,i.casttime),i.maxcharges>0?i.maxcharges:0,i.clicklevel2,+(i.clicktype===EXPENDABLE||i.itemtype===POTION)];
-  if(i.worntype===WORN&&i.worneffect!==HASTE&&(known(i.worneffect)||known(i.proceffect))) o.worn=[use(known(i.worneffect)?i.worneffect:i.proceffect),i.wornlevel];
-  else if(known(i.proceffect)) o.proc=[use(i.proceffect),i.proclevel];
-  return o;
-}
+const SUMMON_ITEM=32,known=id=>id>0&&db.spells.has(id);
+const effectsOf=i=>effects(i,known);
 // What the clicked spells make.
 for(const id of [...used]){
   const s=db.spells.get(effectsOf(db.items.get(id)).click?.[0]);
@@ -213,27 +196,10 @@ const names=new Map; for(const id of dropped){const k=slug(db.items.get(id).Name
 const sold=[...used].filter(id=>!dropped.has(id)).sort((a,b)=>a-b),taken=new Set([...names.keys()]);
 const soldKeys=new Map; for(const id of sold){const k=slug(db.items.get(id).Name);soldKeys.set(id,taken.has(k)?`${k}_${id}`:k);taken.add(k)}
 const items=[...[...dropped].sort((a,b)=>a-b),...sold].map(id=>{
-  const i=db.items.get(id),key=slug(i.Name),o={eq:id,id:soldKeys.get(id)??(names.get(key)>1?`${key}_${id}`:key),name:i.Name.replace(/`/g,"'").trim(),icon:i.icon,price:i.price,type:i.itemtype};
-  const set=(k,v)=>{if(v) o[k]=v};
-  set('slots',i.slots);
-  const stats={}; for(const k in STATS) if(i[k]) stats[STATS[k]]=i[k];
-  if(Object.keys(stats).length) o.stats=stats;
-  if(i.damage>0&&i.delay>0) { o.damage=i.damage; o.delay=i.delay; }
-  if(i.idfile&&/^IT\d+$/i.test(i.idfile)&&i.idfile!=='IT63') o.model=i.idfile.toLowerCase();
-  set('material',i.material); if(i.color&0xffffff) o.color=(i.color&0xffffff).toString(16).padStart(6,'0');
-  if(stacks(i)) o.stack=i.stacksize;
-  if(i.itemclass===1) o.bag=i.bagslots;
-  if(i.itemclass===2) o.book=1;
-  const mask=i.classes&0x3fff;
-  if(i.slots&&mask!==0x3fff) o.classes=CLASSES.filter((_,b)=>mask>>b&1).join(' ');
-  const races=i.races&0xfff;
-  if(i.slots&&races!==0xfff) o.races=RACES.filter((_,b)=>races>>b&1).join(', ');
-  if(i.worneffect===HASTE) o.haste=i.wornlevel+1;
-  Object.assign(o,effectsOf(i));
-  const flags=[i.magic&&'Magic',i.lore.startsWith('*')&&'Lore',i.nodrop===0&&'No Drop',i.norent===0&&'No Rent'].filter(Boolean).join(', ');
-  set('flags',flags);
-  return o;
+  const i=db.items.get(id),key=slug(i.Name);
+  return itemRow(i,soldKeys.get(id)??(names.get(key)>1?`${key}_${id}`:key),known);
 });
+const itemSpells=new Set(items.flatMap(i=>[i.click,i.proc,i.worn].filter(Boolean).map(e=>e[0])));
 
 const lines=(o,f)=>'{\n'+Object.entries(o).map(([k,v])=>`${JSON.stringify(k)}:${JSON.stringify(f?f(v):v)}`).join(',\n')+'\n}';
 const out=path.join(repo,'Scripts/Game/Content');
