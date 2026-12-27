@@ -3,6 +3,7 @@
 ## Unreleased — Online: the same creatures for everyone
 
 - On a server, all players in a zone see and fight the same creatures. Damage, spells on them and whom they attack are shared.
+- Doors, levers and lifts move for everyone.
 - Everyone who hurt a creature shares the experience. The loot goes to whoever did the most damage.
 - The server needs the zone files once: start `server-files.cmd` on a computer that plays the game and copy the folder to the server. See [online play](docs/reference/online.md#give-the-server-the-zones).
 - Game and server must both be updated.

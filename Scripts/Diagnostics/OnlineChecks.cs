@@ -437,6 +437,19 @@ internal static class OnlineChecks
             Ask(Msg.Hit, mage, w => { w.Write(100000); w.Write(false); });
             await Until(() => !mage.IsAlive, "the caster's death", 5);
         }
+
+        // Doors, levers and lifts. The first player's game has them only where EverQuest is installed.
+        var doors = ZoneDoorData.Load(app.World.ZoneCode).Where(d => !d.OutOfEra && d.Usable).ToList();
+        var stands = new Dictionary<int, bool>();
+        friend.Shared += (kind, r) => { if (kind == Msg.Doors) for (int n = r.ReadUInt16(); n > 0; n--) { int id = r.ReadInt32(); stands[id] = r.ReadBoolean(); r.ReadSingle(); } };
+        if (doors.Find(d => d.Kind == DoorKind.Lever && d.Trigger > 0) is { } lever)
+        {
+            friend.Tell(Msg.UseDoor, w => { w.Write(lever.Id); w.Write(false); });
+            await Until(() => stands.GetValueOrDefault(lever.Id) && stands.GetValueOrDefault(lever.Trigger), "the lever and its lift", 5);
+            Check(game.Doors?.Find(lever.Trigger) is not { Open: false }, "a lever moves its lift for everyone");
+            await Until(() => !stands[lever.Trigger], "the lift to go back", 40);
+            Check(true, "the lift goes back by itself");
+        }
         return dead;
     }
 

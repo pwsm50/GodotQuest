@@ -76,6 +76,11 @@ public partial class GameplaySession : IFarFights
             if (Enum.IsDefined(channel)) Say(channel, text);
             return;
         }
+        if (kind == Msg.Doors)
+        {
+            for (int n = r.ReadUInt16(); n > 0; n--) Doors?.Show(r.ReadInt32(), r.ReadBoolean(), Math.Max(0f, r.ReadFinite()));
+            return;
+        }
         if (kind == Msg.Vitals)
         {
             for (int n = r.ReadUInt16(); n > 0; n--)
@@ -121,6 +126,7 @@ public partial class GameplaySession : IFarFights
         _tracks.Clear();
         _pursuits.Clear();
         ClearBots();
+        Doors?.Share(shared ? (id, creature) => Online?.Tell(Msg.UseDoor, w => { w.Write(id); w.Write(creature); }) : null);
         foreach (var npc in Content.Npcs)
         {
             // What quests and debug tools made here stays here.

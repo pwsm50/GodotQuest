@@ -29,6 +29,7 @@ public partial class GameplaySession
     {
         if (text.Length > 0)
         {
+            if (Online != null) { Say(ChatKind.System, "The server keeps the time."); return; }
             if (!Escape.DebugEnabled) { Say(ChatKind.System, "Enable Debug Mode in the Escape menu to set the hour."); return; }
             if (ParseHour(text) is not { } hour) { Say(ChatKind.System, "Usage: /time 9 pm"); return; }
             GameClock.SkipTo(hour);
@@ -42,6 +43,7 @@ public partial class GameplaySession
         string zone = _world.ZoneCode;
         if (text.Length > 0)
         {
+            if (Online != null) { Say(ChatKind.System, "The weather is the same for everyone on a server."); return; }
             if (!Escape.DebugEnabled) { Say(ChatKind.System, "Enable Debug Mode in the Escape menu to change the weather."); return; }
             string[] words = text.ToLowerInvariant().Split(' ', StringSplitOptions.RemoveEmptyEntries);
             int force = words.Length > 1 && int.TryParse(words[1], out int f) ? f : 2;

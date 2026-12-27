@@ -40,6 +40,7 @@ internal sealed class SharedZone : IZoneEar
     private double _tellIn;
     private int _round;
     private bool _striking;
+    private readonly DoorBook _doors;
 
     internal string Zone => _world.ZoneCode;
     internal int Creatures => _game.Content.Npcs.Count(n => n.IsAlive);
@@ -50,6 +51,8 @@ internal sealed class SharedZone : IZoneEar
     {
         (_space, _world, _game, _send) = (space, world, game, send);
         game.Ear = this;
+        _doors = new DoorBook(ZoneDoorData.Load(world.ZoneCode));
+        _doors.Changed += (id, open) => All(Msg.Doors, w => WriteDoors(w, [(id, open, 0f)]));
     }
 
     /// <summary>Loads a zone. Main thread, though most of the work happens on others.</summary>
@@ -93,6 +96,7 @@ internal sealed class SharedZone : IZoneEar
             w.Write((ushort)all.Count);
             foreach (var k in all) StateOf(k).Write(w);
         });
+        if (_doors.Moved.ToArray() is { Length: > 0 } moved) Send(id, Msg.Doors, w => WriteDoors(w, moved));
         foreach (var k in _known.Where(k => k.Effects != 0)) Send(id, Msg.Effects, w => WriteEffects(w, k));
     }
 
@@ -112,6 +116,13 @@ internal sealed class SharedZone : IZoneEar
         if (!_game.Fighters.TryGetValue(id, out var fighter)) return;
         var engine = fighter.Engine;
         if (kind == Msg.Standing) { engine.GoAway(!r.ReadBoolean()); return; }
+        if (kind == Msg.UseDoor)
+        {
+            int door = r.ReadInt32();
+            if (r.ReadBoolean()) _doors.OpenFor(door);
+            else _doors.Use(door);
+            return;
+        }
         ushort number = r.ReadUInt16();
         if (number == 0 || number > _known.Count) return;
         var npc = _known[number - 1].Npc;
@@ -168,6 +179,7 @@ internal sealed class SharedZone : IZoneEar
         float dt = (float)Math.Min(delta, .25);
         if (dt <= 0f) return;
         _game.TickServer(dt);
+        _doors.Tick(dt);
         _tellIn -= delta;
         if (_tellIn > 0) return;
         _tellIn = TellSeconds;
@@ -284,6 +296,12 @@ internal sealed class SharedZone : IZoneEar
             w.Write(IdOf(e.Caster));
             WriteEffect(w, e);
         }
+    }
+
+    private static void WriteDoors(BinaryWriter w, (int Id, bool Open, float Since)[] doors)
+    {
+        w.Write((ushort)doors.Length);
+        foreach (var (id, open, since) in doors) { w.Write(id); w.Write(open); w.Write(since); }
     }
 
     // ------------------------------------------------------------------------------------------------ what the creatures do
