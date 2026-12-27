@@ -180,6 +180,8 @@ internal static class StairChecks
         {
             body.Transform = new Transform3D(Basis.Identity, path[i] + Vector3.Up * 1.5f);
             if (space.IntersectShape(body, 1).Count > 0) return null;
+            // Hollow floors have ramps inside them as well, too low to stand in.
+            if (space.IntersectRay(PhysicsRayQueryParameters3D.Create(path[i] + Vector3.Up * .2f, path[i] + Vector3.Up * 1.9f, body.CollisionMask)).Count > 0) return null;
         }
         return new Climb(kind, path.ToArray(), degrees, biggest);
     }
