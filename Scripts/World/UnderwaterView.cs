@@ -12,7 +12,7 @@ internal sealed partial class UnderwaterView : CanvasLayer
     internal const float LavaSight = 18f;
 
     /// <summary>The same for sludge.</summary>
-    internal const float SludgeSight = 20f;
+    internal const float SludgeSight = 30f;
     /// <summary>How long filth runs off the view after coming up out of sludge.</summary>
     private const float DripSeconds = 2.2f;
 

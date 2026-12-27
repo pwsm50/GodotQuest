@@ -34,7 +34,7 @@ void fragment() {
 		float cloud = texture(clouds, p * 1.9 + slow * 0.35 - vec2(0.004, 0.007) * TIME).r;
 		// Thinner in the middle, where one looks for the character.
 		float around = smoothstep(0.10, 0.75, length((SCREEN_UV - 0.5) * vec2(1.5, 1.1)));
-		view = mix(view, mix(muck_dark, muck_light, slow * 0.6), smoothstep(0.42, 0.78, cloud) * mix(0.05, 0.60, around) * muck);
+		view = mix(view, mix(muck_dark, muck_light, slow * 0.6), smoothstep(0.42, 0.78, cloud) * mix(0.0, 0.60, around) * muck);
 	}
 	if (drip > 0.0) {
 		float run = texture(clouds, vec2(SCREEN_UV.x * 1.15, SCREEN_UV.y * 0.20 + drip * 0.16)).r * 0.75 + texture(clouds, SCREEN_UV * vec2(1.6, 0.5) + vec2(0.3, drip * 0.25)).r * 0.25;
