@@ -1,0 +1,29 @@
+{
+ "schemaVersion": 1,
+ "zone": "dreadlands",
+ "axes": "server X, Y, Z",
+ "notes": "Landmark names from map labels and wiki keys come from later or modern sources. They describe a place, not proof that it looked the same in 1999.",
+ "exitCheck": {"mapExits":10,"agreeWithDatabase":10,"conflicting":[],"notStoredInDatabase":[],"mapLabelsRejected":false},
+ "lifts": [],
+ "landmarks": [
+  {"name":"zone line to Burning Woods","kind":"exit","x":-831.5,"y":3360.6,"z":196.3,"radius":350,"source":"map label"},
+  {"name":"zone line to Frontier Mountains","kind":"exit","x":-3512.1,"y":2291.9,"z":135.8,"radius":350,"source":"map label"},
+  {"name":"zone line to Firiona Vie","kind":"exit","x":-5817.6,"y":375.1,"z":122.1,"radius":350,"source":"map label"},
+  {"name":"zone line to Karnor's Castle","kind":"exit","x":-1970.1,"y":501.6,"z":23.7,"radius":350,"source":"map label"},
+  {"name":"zone line to Karnor's Castle","kind":"exit","x":-1966.4,"y":697,"z":23.7,"radius":350,"source":"map label"},
+  {"name":"zone line to The Burning Woods","kind":"exit","x":-831.5,"y":3360.6,"z":196.3,"radius":350,"source":"map label"},
+  {"name":"zone line to Firiona Vie","kind":"exit","x":-6131.8,"y":313.3,"z":136.7,"radius":350,"source":"map label"},
+  {"name":"zone line to Karnor`s Castle","kind":"exit","x":-1970.1,"y":501.6,"z":23.7,"radius":350,"source":"map label"},
+  {"name":"zone line to Karnor`s Castle","kind":"exit","x":-1966.4,"y":697,"z":23.7,"radius":350,"source":"map label"},
+  {"name":"zone line to Nexus","kind":"exit","x":9650,"y":3050,"z":1050,"radius":350,"source":"takp zone_points"},
+  {"name":"Great Spires","kind":"place","x":9656.5,"y":3018.4,"z":1048.6,"radius":250,"source":"map label"},
+  {"name":"Wizard Spires","kind":"place","x":9656,"y":3006,"z":null,"radius":250,"source":"map label"},
+  {"name":"Mountain Giant Hut","kind":"place","x":-126.3,"y":-2144.3,"z":6.2,"radius":250,"source":"map label"},
+  {"name":"Yeti Caves","kind":"place","x":3390.4,"y":-2374.1,"z":733.9,"radius":250,"source":"map label"},
+  {"name":"Yeti Caves","kind":"place","x":3156.3,"y":-283.2,"z":432.5,"radius":250,"source":"map label"},
+  {"name":"Mountain Giant Hut","kind":"place","x":953.1,"y":1810.7,"z":96.2,"radius":250,"source":"map label"},
+  {"name":"Mountain Giant Hut","kind":"place","x":3890.5,"y":1917.5,"z":605.8,"radius":250,"source":"map label"},
+  {"name":"Yeti Caves","kind":"place","x":5041.2,"y":2053,"z":1055.1,"radius":250,"source":"map label"},
+  {"name":"Furious Jailor/Trapped Spirit","kind":"place","x":8738.7,"y":778.3,"z":1060.9,"radius":250,"source":"map label"}
+ ]
+}

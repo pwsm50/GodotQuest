@@ -1,0 +1,2683 @@
+{
+ "schemaVersion": 1,
+ "zone": "firiona",
+ "chanceNotes": {
+  "chancePerEligibleRollPct": "weight share when a qualifying point or pool rolls",
+  "chancePerRandomKillPct": "share above multiplied by the pool share of all simultaneously alive spawns; assumes a full zone and a uniformly random victim; emulator-derived"
+ },
+ "rares": [
+  {
+   "name": "Maidens Voyage",
+   "npcTypes": [
+    838
+   ],
+   "levels": [
+    50,
+    50
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "fixed",
+     "group": "takp:g222748",
+     "points": [
+      "takp:368224"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 838,
+       "name": "Maidens Voyage",
+       "rawWeight": 100,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 100,
+     "chancePerRandomKillPct": 0.27,
+     "respawnSeconds": [
+      350
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [
+      18
+     ],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "its own death; also the clock or script changes in clockRules",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": [
+      {
+       "condition": 3,
+       "name": "Maidens",
+       "bootValue": 0,
+       "onChange": "removes the living mob and, when switching on, rolls at once",
+       "events": [
+        {
+         "hour": 18,
+         "minute": 1,
+         "setsValue": 1
+        },
+        {
+         "hour": 15,
+         "minute": 30,
+         "setsValue": 0
+        }
+       ]
+      }
+     ],
+     "testPlan": "Kill it, confirm the timer range, the exact place and that nothing else fills the point."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": "06/04/01",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/firionavie.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": null
+   }
+  },
+  {
+   "name": "goblin plaguebringer",
+   "npcTypes": [
+    84000
+   ],
+   "levels": [
+    27,
+    31
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "shared entry at four points or fewer",
+   "appearances": [
+    {
+     "class": "roamingPlaceholder",
+     "group": "takp:g84240",
+     "points": [
+      "takp:332085",
+      "takp:332153",
+      "takp:332157",
+      "takp:332289"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 84000,
+       "name": "goblin plaguebringer",
+       "rawWeight": 11,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 84012,
+       "name": "goblin blightcaller",
+       "rawWeight": 11,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 84030,
+       "name": "goblin spirit caller",
+       "rawWeight": 11,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 84034,
+       "name": "goblin pillager",
+       "rawWeight": 11,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 84042,
+       "name": "a goblin warrior",
+       "rawWeight": 11,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 84077,
+       "name": "goblin marauder",
+       "rawWeight": 11,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 84201,
+       "name": "goblin raider",
+       "rawWeight": 11,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 84223,
+       "name": "goblin battlemaster",
+       "rawWeight": 11,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 84240,
+       "name": "goblin adept",
+       "rawWeight": 12,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 11,
+     "chancePerRandomKillPct": 0.12,
+     "respawnSeconds": [
+      350
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "emulator picks a place inside the group's roam box",
+     "coexistence": "points are independent, so several members, including two of this named, can be alive unless the NPC has its own limit",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 11% within 1 point. In play, 26 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": "06/04/01",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/firionavie.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": null
+   }
+  },
+  {
+   "name": "Tracker Azeal",
+   "npcTypes": [
+    84001,
+    84028
+   ],
+   "levels": [
+    45,
+    45
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "fixed",
+     "group": "takp:g84028",
+     "points": [
+      "takp:332239"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 84028,
+       "name": "Tracker Azeal",
+       "rawWeight": 100,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 100,
+     "chancePerRandomKillPct": 0.27,
+     "respawnSeconds": [
+      1200
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [
+      19
+     ],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "its own death; also the clock or script changes in clockRules",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": [
+      {
+       "condition": 2,
+       "name": "TrackerNight",
+       "bootValue": 2,
+       "onChange": "removes the living mob and, when switching on, rolls at once",
+       "events": [
+        {
+         "hour": 21,
+         "minute": 1,
+         "setsValue": 1
+        },
+        {
+         "hour": 6,
+         "minute": 0,
+         "setsValue": 0
+        }
+       ]
+      }
+     ],
+     "testPlan": "Kill it, confirm the timer range, the exact place and that nothing else fills the point."
+    },
+    {
+     "class": "fixed",
+     "group": "takp:g222751",
+     "points": [
+      "takp:368225"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 84001,
+       "name": "Tracker Azeal",
+       "rawWeight": 100,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 100,
+     "chancePerRandomKillPct": 0.27,
+     "respawnSeconds": [
+      1200
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "its own death; also the clock or script changes in clockRules",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": [
+      {
+       "condition": 1,
+       "name": "TrackerDay",
+       "bootValue": 1,
+       "onChange": "removes the living mob and, when switching on, rolls at once",
+       "events": [
+        {
+         "hour": 7,
+         "minute": 1,
+         "setsValue": 1
+        },
+        {
+         "hour": 21,
+         "minute": 0,
+         "setsValue": 0
+        }
+       ]
+      }
+     ],
+     "testPlan": "Kill it, confirm the timer range, the exact place and that nothing else fills the point."
+    }
+   ],
+   "triggeredBy": [
+    {
+     "source": "peq-quests",
+     "file": "firiona/Tracker_Azeal.pl",
+     "line": 19,
+     "call": "unique_spawn",
+     "x": null,
+     "y": null,
+     "z": null,
+     "grid": 0
+    }
+   ],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": "06/04/01",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/firionavie.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": null
+   }
+  },
+  {
+   "name": "Red Eye Jack",
+   "npcTypes": [
+    84002
+   ],
+   "levels": [
+    28,
+    32
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "roamingPlaceholder",
+     "group": "takp:g222765",
+     "points": [
+      "takp:368226"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 84002,
+       "name": "Red Eye Jack",
+       "rawWeight": 25,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 84100,
+       "name": "froglok tsu shaman",
+       "rawWeight": 25,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 84108,
+       "name": "froglok nok shaman",
+       "rawWeight": 25,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 84374,
+       "name": "froglok tal shaman",
+       "rawWeight": 25,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 25,
+     "chancePerRandomKillPct": 0.07,
+     "respawnSeconds": [
+      350
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "emulator picks a place inside the group's roam box",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 25% within 1 point. In play, 11 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "partly corroborated",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": true,
+     "textDate": "06/04/01",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/firionavie.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": null
+   }
+  },
+  {
+   "name": "Kwinn the Outlander",
+   "npcTypes": [
+    84003
+   ],
+   "levels": [
+    30,
+    30
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "roamingPlaceholder",
+     "group": "takp:g222767",
+     "points": [
+      "takp:368228"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 84003,
+       "name": "Kwinn the Outlander",
+       "rawWeight": 25,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 84014,
+       "name": "halfling swashbuckler",
+       "rawWeight": 5,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 84100,
+       "name": "froglok tsu shaman",
+       "rawWeight": 24,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 84108,
+       "name": "froglok nok shaman",
+       "rawWeight": 23,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 84374,
+       "name": "froglok tal shaman",
+       "rawWeight": 23,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 25,
+     "chancePerRandomKillPct": 0.07,
+     "respawnSeconds": [
+      350
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "emulator picks a place inside the group's roam box",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 25% within 1 point. In play, 11 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": "06/04/01",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/firionavie.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": null
+   }
+  },
+  {
+   "name": "Private Goldtouch",
+   "npcTypes": [
+    84006
+   ],
+   "levels": [
+    30,
+    30
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "fixed",
+     "group": "takp:g84006",
+     "points": [
+      "takp:332068"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 84006,
+       "name": "Private Goldtouch",
+       "rawWeight": 100,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 100,
+     "chancePerRandomKillPct": 0.27,
+     "respawnSeconds": [
+      350
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [
+      11
+     ],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "its own death",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Kill it, confirm the timer range, the exact place and that nothing else fills the point."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": "06/04/01",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/firionavie.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": null
+   }
+  },
+  {
+   "name": "Sergeant Daelione",
+   "npcTypes": [
+    84008
+   ],
+   "levels": [
+    26,
+    26
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "fixed",
+     "group": "takp:g223457",
+     "points": [
+      "takp:368308"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 84008,
+       "name": "Sergeant Daelione",
+       "rawWeight": 100,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 100,
+     "chancePerRandomKillPct": 0.27,
+     "respawnSeconds": [
+      7200
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [
+      25
+     ],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "its own death",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Kill it, confirm the timer range, the exact place and that nothing else fills the point."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": "06/04/01",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/firionavie.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": null
+   }
+  },
+  {
+   "name": "Private Blackbark",
+   "npcTypes": [
+    84011
+   ],
+   "levels": [
+    30,
+    30
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "fixed",
+     "group": "takp:g84011",
+     "points": [
+      "takp:332105"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 84011,
+       "name": "Private Blackbark",
+       "rawWeight": 100,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 100,
+     "chancePerRandomKillPct": 0.27,
+     "respawnSeconds": [
+      350
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [
+      12
+     ],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "its own death",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Kill it, confirm the timer range, the exact place and that nothing else fills the point."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": "06/04/01",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/firionavie.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": null
+   }
+  },
+  {
+   "name": "goblin blightcaller",
+   "npcTypes": [
+    84012
+   ],
+   "levels": [
+    31,
+    35
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "shared entry at four points or fewer",
+   "appearances": [
+    {
+     "class": "roamingPlaceholder",
+     "group": "takp:g84240",
+     "points": [
+      "takp:332085",
+      "takp:332153",
+      "takp:332157",
+      "takp:332289"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 84000,
+       "name": "goblin plaguebringer",
+       "rawWeight": 11,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 84012,
+       "name": "goblin blightcaller",
+       "rawWeight": 11,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 84030,
+       "name": "goblin spirit caller",
+       "rawWeight": 11,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 84034,
+       "name": "goblin pillager",
+       "rawWeight": 11,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 84042,
+       "name": "a goblin warrior",
+       "rawWeight": 11,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 84077,
+       "name": "goblin marauder",
+       "rawWeight": 11,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 84201,
+       "name": "goblin raider",
+       "rawWeight": 11,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 84223,
+       "name": "goblin battlemaster",
+       "rawWeight": 11,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 84240,
+       "name": "goblin adept",
+       "rawWeight": 12,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 11,
+     "chancePerRandomKillPct": 0.12,
+     "respawnSeconds": [
+      350
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "emulator picks a place inside the group's roam box",
+     "coexistence": "points are independent, so several members, including two of this named, can be alive unless the NPC has its own limit",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 11% within 1 point. In play, 26 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": "06/04/01",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/firionavie.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": null
+   }
+  },
+  {
+   "name": "halfling swashbuckler",
+   "npcTypes": [
+    84014
+   ],
+   "levels": [
+    25,
+    25
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "shared entry at four points or fewer",
+   "appearances": [
+    {
+     "class": "roamingPlaceholder",
+     "group": "takp:g222767",
+     "points": [
+      "takp:368228"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 84003,
+       "name": "Kwinn the Outlander",
+       "rawWeight": 25,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 84014,
+       "name": "halfling swashbuckler",
+       "rawWeight": 5,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 84100,
+       "name": "froglok tsu shaman",
+       "rawWeight": 24,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 84108,
+       "name": "froglok nok shaman",
+       "rawWeight": 23,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 84374,
+       "name": "froglok tal shaman",
+       "rawWeight": 23,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 5,
+     "chancePerRandomKillPct": 0.01,
+     "respawnSeconds": [
+      350
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "emulator picks a place inside the group's roam box",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 5% within 1 point. In play, 59 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": "06/04/01",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/firionavie.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": null
+   }
+  },
+  {
+   "name": "Lady Chromoire",
+   "npcTypes": [
+    84015
+   ],
+   "levels": [
+    23,
+    25
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "roamingPlaceholder",
+     "group": "takp:g84244",
+     "points": [
+      "takp:331957",
+      "takp:331961",
+      "takp:332006",
+      "takp:332044",
+      "takp:332055",
+      "takp:332071",
+      "takp:332240",
+      "takp:332241"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 84015,
+       "name": "Lady Chromoire",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 84244,
+       "name": "Firiona drixie",
+       "rawWeight": 16,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 84384,
+       "name": "Firiona drixie",
+       "rawWeight": 16,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 84385,
+       "name": "Firiona drixie",
+       "rawWeight": 16,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 84386,
+       "name": "Firiona drixie",
+       "rawWeight": 16,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 84387,
+       "name": "Firiona drixie",
+       "rawWeight": 17,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 84388,
+       "name": "Firiona drixie",
+       "rawWeight": 17,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 2,
+     "chancePerRandomKillPct": 0.04,
+     "respawnSeconds": [
+      350
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [
+      27
+     ],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "points are independent, so several members, including two of this named, can be alive unless the NPC has its own limit",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 2% within 1 point. In play, 149 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    },
+    {
+     "class": "roamingPlaceholder",
+     "group": "takp:g222764",
+     "points": [
+      "takp:331995",
+      "takp:332000",
+      "takp:332007",
+      "takp:332008",
+      "takp:332010",
+      "takp:332012",
+      "takp:332027",
+      "takp:332054",
+      "takp:332058",
+      "takp:332080",
+      "takp:332113",
+      "takp:332129",
+      "takp:332139",
+      "takp:332140",
+      "takp:332165",
+      "takp:332167",
+      "takp:332169",
+      "takp:332171",
+      "takp:332177",
+      "takp:332180",
+      "takp:332181",
+      "takp:332186",
+      "takp:332212",
+      "takp:332215",
+      "takp:332238",
+      "takp:332242",
+      "takp:332248"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 84015,
+       "name": "Lady Chromoire",
+       "rawWeight": 1,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 84244,
+       "name": "Firiona drixie",
+       "rawWeight": 16,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 84384,
+       "name": "Firiona drixie",
+       "rawWeight": 16,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 84385,
+       "name": "Firiona drixie",
+       "rawWeight": 16,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 84386,
+       "name": "Firiona drixie",
+       "rawWeight": 17,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 84387,
+       "name": "Firiona drixie",
+       "rawWeight": 17,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 84388,
+       "name": "Firiona drixie",
+       "rawWeight": 17,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 1,
+     "chancePerRandomKillPct": 0.07,
+     "respawnSeconds": [
+      350
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [
+      28
+     ],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "points are independent, so several members, including two of this named, can be alive unless the NPC has its own limit",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 1% within 1 point. In play, 299 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": "06/04/01",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/firionavie.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": null
+   }
+  },
+  {
+   "name": "a pirate destroyer",
+   "npcTypes": [
+    84019
+   ],
+   "levels": [
+    30,
+    32
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "shared entry at four points or fewer",
+   "appearances": [
+    {
+     "class": "roamingPlaceholder",
+     "group": "takp:g222769",
+     "points": [
+      "takp:368230",
+      "takp:368231",
+      "takp:368232",
+      "takp:368233"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 84016,
+       "name": "a pirate",
+       "rawWeight": 6,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 84018,
+       "name": "a pirate",
+       "rawWeight": 6,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 84019,
+       "name": "a pirate destroyer",
+       "rawWeight": 6,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 84020,
+       "name": "a pirate cartographer",
+       "rawWeight": 6,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 84021,
+       "name": "a pirate",
+       "rawWeight": 6,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 84036,
+       "name": "a pilgrim",
+       "rawWeight": 6,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 84037,
+       "name": "a pilgrim",
+       "rawWeight": 7,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 84038,
+       "name": "a pirate",
+       "rawWeight": 7,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 84039,
+       "name": "a pirate",
+       "rawWeight": 7,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 84040,
+       "name": "a pirate",
+       "rawWeight": 7,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 84233,
+       "name": "a pilgrim",
+       "rawWeight": 1,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 84378,
+       "name": "a pilgrim",
+       "rawWeight": 7,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 84379,
+       "name": "a pilgrim",
+       "rawWeight": 7,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 84380,
+       "name": "a pilgrim",
+       "rawWeight": 7,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 84381,
+       "name": "a pilgrim",
+       "rawWeight": 7,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 84382,
+       "name": "a pilgrim",
+       "rawWeight": 7,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 6,
+     "chancePerRandomKillPct": 0.06,
+     "respawnSeconds": [
+      350
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [
+      28
+     ],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "points are independent, so several members, including two of this named, can be alive unless the NPC has its own limit",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 6% within 1 point. In play, 49 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "partly corroborated",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": true,
+     "textDate": "06/04/01",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/firionavie.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": null
+   }
+  },
+  {
+   "name": "a pirate cartographer",
+   "npcTypes": [
+    84020
+   ],
+   "levels": [
+    27,
+    29
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "shared entry at four points or fewer",
+   "appearances": [
+    {
+     "class": "roamingPlaceholder",
+     "group": "takp:g222769",
+     "points": [
+      "takp:368230",
+      "takp:368231",
+      "takp:368232",
+      "takp:368233"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 84016,
+       "name": "a pirate",
+       "rawWeight": 6,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 84018,
+       "name": "a pirate",
+       "rawWeight": 6,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 84019,
+       "name": "a pirate destroyer",
+       "rawWeight": 6,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 84020,
+       "name": "a pirate cartographer",
+       "rawWeight": 6,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 84021,
+       "name": "a pirate",
+       "rawWeight": 6,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 84036,
+       "name": "a pilgrim",
+       "rawWeight": 6,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 84037,
+       "name": "a pilgrim",
+       "rawWeight": 7,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 84038,
+       "name": "a pirate",
+       "rawWeight": 7,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 84039,
+       "name": "a pirate",
+       "rawWeight": 7,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 84040,
+       "name": "a pirate",
+       "rawWeight": 7,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 84233,
+       "name": "a pilgrim",
+       "rawWeight": 1,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 84378,
+       "name": "a pilgrim",
+       "rawWeight": 7,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 84379,
+       "name": "a pilgrim",
+       "rawWeight": 7,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 84380,
+       "name": "a pilgrim",
+       "rawWeight": 7,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 84381,
+       "name": "a pilgrim",
+       "rawWeight": 7,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 84382,
+       "name": "a pilgrim",
+       "rawWeight": 7,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 6,
+     "chancePerRandomKillPct": 0.06,
+     "respawnSeconds": [
+      350
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [
+      28
+     ],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "points are independent, so several members, including two of this named, can be alive unless the NPC has its own limit",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 6% within 1 point. In play, 49 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "partly corroborated",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": true,
+     "textDate": "06/04/01",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/firionavie.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": null
+   }
+  },
+  {
+   "name": "goblin spirit caller",
+   "npcTypes": [
+    84030
+   ],
+   "levels": [
+    21,
+    25
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "shared entry at four points or fewer",
+   "appearances": [
+    {
+     "class": "roamingPlaceholder",
+     "group": "takp:g84240",
+     "points": [
+      "takp:332085",
+      "takp:332153",
+      "takp:332157",
+      "takp:332289"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 84000,
+       "name": "goblin plaguebringer",
+       "rawWeight": 11,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 84012,
+       "name": "goblin blightcaller",
+       "rawWeight": 11,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 84030,
+       "name": "goblin spirit caller",
+       "rawWeight": 11,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 84034,
+       "name": "goblin pillager",
+       "rawWeight": 11,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 84042,
+       "name": "a goblin warrior",
+       "rawWeight": 11,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 84077,
+       "name": "goblin marauder",
+       "rawWeight": 11,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 84201,
+       "name": "goblin raider",
+       "rawWeight": 11,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 84223,
+       "name": "goblin battlemaster",
+       "rawWeight": 11,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 84240,
+       "name": "goblin adept",
+       "rawWeight": 12,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 11,
+     "chancePerRandomKillPct": 0.12,
+     "respawnSeconds": [
+      350
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "emulator picks a place inside the group's roam box",
+     "coexistence": "points are independent, so several members, including two of this named, can be alive unless the NPC has its own limit",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 11% within 1 point. In play, 26 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": "06/04/01",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/firionavie.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": null
+   }
+  },
+  {
+   "name": "Mister Fizzle",
+   "npcTypes": [
+    84032
+   ],
+   "levels": [
+    30,
+    30
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "fixed",
+     "group": "takp:g448150",
+     "points": [
+      "takp:11448773"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 84032,
+       "name": "Mister Fizzle",
+       "rawWeight": 100,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 100,
+     "chancePerRandomKillPct": 0.27,
+     "respawnSeconds": [
+      3600
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [
+      34
+     ],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "its own death",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Kill it, confirm the timer range, the exact place and that nothing else fills the point."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": "06/04/01",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/firionavie.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": null
+   }
+  },
+  {
+   "name": "a forest giant verdant",
+   "npcTypes": [
+    84035
+   ],
+   "levels": [
+    38,
+    42
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "shared entry at four points or fewer",
+   "appearances": [
+    {
+     "class": "stationaryPlaceholder",
+     "group": "takp:g84376",
+     "points": [
+      "takp:332244",
+      "takp:332249",
+      "takp:332250"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 84035,
+       "name": "a forest giant verdant",
+       "rawWeight": 10,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 84376,
+       "name": "a forest giant arbor",
+       "rawWeight": 90,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 10,
+     "chancePerRandomKillPct": 0.08,
+     "respawnSeconds": [
+      350
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "points are independent, so several members, including two of this named, can be alive unless the NPC has its own limit",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 10% within 1 point. In play, 29 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": "06/04/01",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/firionavie.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": null
+   }
+  },
+  {
+   "name": "Gracie F`Liler",
+   "npcTypes": [
+    84175
+   ],
+   "levels": [
+    49,
+    49
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "fixed",
+     "group": "takp:g84175",
+     "points": [
+      "takp:332286"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 84175,
+       "name": "Gracie F`Liler",
+       "rawWeight": 100,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 100,
+     "chancePerRandomKillPct": 0.27,
+     "respawnSeconds": [
+      350
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "its own death",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Kill it, confirm the timer range, the exact place and that nothing else fills the point."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": "06/04/01",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/firionavie.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": null
+   }
+  },
+  {
+   "name": "Fieldsurgeon Trom",
+   "npcTypes": [
+    84204
+   ],
+   "levels": [
+    25,
+    25
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "fixed",
+     "group": "takp:g84204",
+     "points": [
+      "takp:332317"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 84204,
+       "name": "Fieldsurgeon Trom",
+       "rawWeight": 100,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 100,
+     "chancePerRandomKillPct": 0.27,
+     "respawnSeconds": [
+      350
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "its own death",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Kill it, confirm the timer range, the exact place and that nothing else fills the point."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": "06/04/01",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/firionavie.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": null
+   }
+  },
+  {
+   "name": "goblin battlemaster",
+   "npcTypes": [
+    84223
+   ],
+   "levels": [
+    31,
+    35
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "shared entry at four points or fewer",
+   "appearances": [
+    {
+     "class": "roamingPlaceholder",
+     "group": "takp:g84240",
+     "points": [
+      "takp:332085",
+      "takp:332153",
+      "takp:332157",
+      "takp:332289"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 84000,
+       "name": "goblin plaguebringer",
+       "rawWeight": 11,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 84012,
+       "name": "goblin blightcaller",
+       "rawWeight": 11,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 84030,
+       "name": "goblin spirit caller",
+       "rawWeight": 11,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 84034,
+       "name": "goblin pillager",
+       "rawWeight": 11,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 84042,
+       "name": "a goblin warrior",
+       "rawWeight": 11,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 84077,
+       "name": "goblin marauder",
+       "rawWeight": 11,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 84201,
+       "name": "goblin raider",
+       "rawWeight": 11,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 84223,
+       "name": "goblin battlemaster",
+       "rawWeight": 11,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 84240,
+       "name": "goblin adept",
+       "rawWeight": 12,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 11,
+     "chancePerRandomKillPct": 0.12,
+     "respawnSeconds": [
+      350
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "emulator picks a place inside the group's roam box",
+     "coexistence": "points are independent, so several members, including two of this named, can be alive unless the NPC has its own limit",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 11% within 1 point. In play, 26 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": "06/04/01",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/firionavie.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": null
+   }
+  },
+  {
+   "name": "goblin adept",
+   "npcTypes": [
+    84240
+   ],
+   "levels": [
+    33,
+    37
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "shared entry at four points or fewer",
+   "appearances": [
+    {
+     "class": "roamingPlaceholder",
+     "group": "takp:g84240",
+     "points": [
+      "takp:332085",
+      "takp:332153",
+      "takp:332157",
+      "takp:332289"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 84000,
+       "name": "goblin plaguebringer",
+       "rawWeight": 11,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 84012,
+       "name": "goblin blightcaller",
+       "rawWeight": 11,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 84030,
+       "name": "goblin spirit caller",
+       "rawWeight": 11,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 84034,
+       "name": "goblin pillager",
+       "rawWeight": 11,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 84042,
+       "name": "a goblin warrior",
+       "rawWeight": 11,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 84077,
+       "name": "goblin marauder",
+       "rawWeight": 11,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 84201,
+       "name": "goblin raider",
+       "rawWeight": 11,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 84223,
+       "name": "goblin battlemaster",
+       "rawWeight": 11,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 84240,
+       "name": "goblin adept",
+       "rawWeight": 12,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 12,
+     "chancePerRandomKillPct": 0.13,
+     "respawnSeconds": [
+      350
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "emulator picks a place inside the group's roam box",
+     "coexistence": "points are independent, so several members, including two of this named, can be alive unless the NPC has its own limit",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 12% within 1 point. In play, 24 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": "06/04/01",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/firionavie.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": null
+   }
+  },
+  {
+   "name": "Firiona drixie",
+   "npcTypes": [
+    84244,
+    84384,
+    84385,
+    84386,
+    84387,
+    84388
+   ],
+   "levels": [
+    28,
+    32
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "roamingPlaceholder",
+     "group": "takp:g84244",
+     "points": [
+      "takp:331957",
+      "takp:331961",
+      "takp:332006",
+      "takp:332044",
+      "takp:332055",
+      "takp:332071",
+      "takp:332240",
+      "takp:332241"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 84015,
+       "name": "Lady Chromoire",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 84244,
+       "name": "Firiona drixie",
+       "rawWeight": 16,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 84384,
+       "name": "Firiona drixie",
+       "rawWeight": 16,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 84385,
+       "name": "Firiona drixie",
+       "rawWeight": 16,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 84386,
+       "name": "Firiona drixie",
+       "rawWeight": 16,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 84387,
+       "name": "Firiona drixie",
+       "rawWeight": 17,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 84388,
+       "name": "Firiona drixie",
+       "rawWeight": 17,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 98,
+     "chancePerRandomKillPct": 2.1,
+     "respawnSeconds": [
+      350
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [
+      27
+     ],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "points are independent, so several members, including two of this named, can be alive unless the NPC has its own limit",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 98% within 1 point. In play, 1 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    },
+    {
+     "class": "roamingPlaceholder",
+     "group": "takp:g222764",
+     "points": [
+      "takp:331995",
+      "takp:332000",
+      "takp:332007",
+      "takp:332008",
+      "takp:332010",
+      "takp:332012",
+      "takp:332027",
+      "takp:332054",
+      "takp:332058",
+      "takp:332080",
+      "takp:332113",
+      "takp:332129",
+      "takp:332139",
+      "takp:332140",
+      "takp:332165",
+      "takp:332167",
+      "takp:332169",
+      "takp:332171",
+      "takp:332177",
+      "takp:332180",
+      "takp:332181",
+      "takp:332186",
+      "takp:332212",
+      "takp:332215",
+      "takp:332238",
+      "takp:332242",
+      "takp:332248"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 84015,
+       "name": "Lady Chromoire",
+       "rawWeight": 1,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 84244,
+       "name": "Firiona drixie",
+       "rawWeight": 16,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 84384,
+       "name": "Firiona drixie",
+       "rawWeight": 16,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 84385,
+       "name": "Firiona drixie",
+       "rawWeight": 16,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 84386,
+       "name": "Firiona drixie",
+       "rawWeight": 17,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 84387,
+       "name": "Firiona drixie",
+       "rawWeight": 17,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 84388,
+       "name": "Firiona drixie",
+       "rawWeight": 17,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 99,
+     "chancePerRandomKillPct": 7.17,
+     "respawnSeconds": [
+      350
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [
+      28
+     ],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "points are independent, so several members, including two of this named, can be alive unless the NPC has its own limit",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 99% within 1 point. In play, 1 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": "06/04/01",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/firionavie.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": null
+   }
+  },
+  {
+   "name": "an ancient Jarsath",
+   "npcTypes": [
+    84256
+   ],
+   "levels": [
+    42,
+    42
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "shared entry at four points or fewer",
+   "appearances": [
+    {
+     "class": "roamingPlaceholder",
+     "group": "takp:g223621",
+     "points": [
+      "takp:368327"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 84004,
+       "name": "a drolvarg growler",
+       "rawWeight": 20,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 84055,
+       "name": "a drolvarg snarler",
+       "rawWeight": 30,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 84087,
+       "name": "a drolvarg savage",
+       "rawWeight": 20,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 84256,
+       "name": "an ancient Jarsath",
+       "rawWeight": 10,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 84370,
+       "name": "a drolvarg scavenger",
+       "rawWeight": 20,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 10,
+     "chancePerRandomKillPct": 0.03,
+     "respawnSeconds": [
+      350
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [
+      32
+     ],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "random waypoint of the point's grid",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 10% within 1 point. In play, 29 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": "06/04/01",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/firionavie.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": null
+   }
+  },
+  {
+   "name": "Vrionele",
+   "npcTypes": [
+    84287
+   ],
+   "levels": [
+    23,
+    25
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "fixed",
+     "group": "takp:g84287",
+     "points": [
+      "takp:332316"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 84287,
+       "name": "Vrionele",
+       "rawWeight": 100,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 100,
+     "chancePerRandomKillPct": 0.27,
+     "respawnSeconds": [
+      350
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "its own death",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Kill it, confirm the timer range, the exact place and that nothing else fills the point."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": "06/04/01",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/firionavie.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": null
+   }
+  },
+  {
+   "name": "Shieldbearer Relios",
+   "npcTypes": [
+    84288
+   ],
+   "levels": [
+    25,
+    25
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "fixed",
+     "group": "takp:g84288",
+     "points": [
+      "takp:332319"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 84288,
+       "name": "Shieldbearer Relios",
+       "rawWeight": 100,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 100,
+     "chancePerRandomKillPct": 0.27,
+     "respawnSeconds": [
+      350
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "its own death",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Kill it, confirm the timer range, the exact place and that nothing else fills the point."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": "06/04/01",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/firionavie.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": null
+   }
+  },
+  {
+   "name": "Shieldbearer Buerd",
+   "npcTypes": [
+    84290
+   ],
+   "levels": [
+    25,
+    25
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "fixed",
+     "group": "takp:g84290",
+     "points": [
+      "takp:332318"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 84290,
+       "name": "Shieldbearer Buerd",
+       "rawWeight": 100,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 100,
+     "chancePerRandomKillPct": 0.27,
+     "respawnSeconds": [
+      350
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "its own death",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Kill it, confirm the timer range, the exact place and that nothing else fills the point."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": "06/04/01",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/firionavie.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": null
+   }
+  },
+  {
+   "name": "Fyrefly",
+   "npcTypes": [
+    84299
+   ],
+   "levels": [
+    30,
+    30
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "fixed",
+     "group": "takp:g84299",
+     "points": [
+      "takp:332045"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 84299,
+       "name": "Fyrefly",
+       "rawWeight": 100,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 100,
+     "chancePerRandomKillPct": 0.27,
+     "respawnSeconds": [
+      350
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "its own death",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Kill it, confirm the timer range, the exact place and that nothing else fills the point."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": "06/04/01",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/firionavie.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": null
+   }
+  }
+ ]
+}

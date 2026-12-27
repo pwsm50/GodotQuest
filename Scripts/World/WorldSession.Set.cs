@@ -29,7 +29,7 @@ public sealed partial class WorldSession
     private sealed record Source(ZoneCacheMeta Meta, string Dir, List<MeshSurfaceData>[] Cells, Vector3[] Collision);
 
     /// <summary>Everything a set lacks to be the zone.</summary>
-    private sealed record Rest(MapFileData Map, ImageTexture MapTexture, Vector3[] Faces, Dictionary<(int, int), List<int>> Grid, StaticBody3D Body, ConcavePolygonShape3D Shape,
+    private sealed record Rest(MapFileData Map, Vector3[] Faces, Dictionary<(int, int), List<int>> Grid, StaticBody3D Body, ConcavePolygonShape3D Shape,
         ZoneRenderer Zone, FireVolumes Fire, Node3D Fires, SmokeVolumes Smoke, Node3D Smokes, ArrayMesh Far, NearMobTemplate Near, ZoneRegions? Regions, int Textures, int Missing);
 
     private Vector3[]? _setFaces;
@@ -174,7 +174,6 @@ public sealed partial class WorldSession
     {
         string dir = ZoneCacheReader.ZoneDir(CacheRoot, ZoneCode);
         MapFileData map = null!;
-        ImageTexture mapTexture = null!;
         Vector3[] faces = null!;
         Dictionary<(int, int), List<int>> grid = null!;
         (StaticBody3D Body, ConcavePolygonShape3D Shape) solid = default;
@@ -184,7 +183,7 @@ public sealed partial class WorldSession
         ImageLoadResult images = null!;
         var (zone, fire, smoke) = (new ZoneRenderer { Name = "Zone" }, new FireVolumes(), new SmokeVolumes());
         Parallel.Invoke(
-            () => mapTexture = TextureFactory.CreateMapTexture(map = ZoneCacheReader.LoadMap(dir, Meta)),
+            () => map = ZoneCacheReader.LoadMap(dir, Meta),
             () =>
             {
                 faces = Points(ZoneCacheReader.LoadCollision(dir, Meta));
@@ -204,7 +203,7 @@ public sealed partial class WorldSession
                 smoke.Solve();
             });
         if (far == null) throw new InvalidDataException("Baked far-mob buffer produced no mesh surfaces.");
-        return new Rest(map, mapTexture, faces, grid, solid.Body, solid.Shape, zone, fire, fire.Build(), smoke, smoke.Build(), far, near, regions, images.Images.Count, images.Failed);
+        return new Rest(map, faces, grid, solid.Body, solid.Shape, zone, fire, fire.Build(), smoke, smoke.Build(), far, near, regions, images.Images.Count, images.Failed);
     }
 
     /// <summary>Turns the set into the whole zone. The mist still hides the difference.</summary>
@@ -225,11 +224,12 @@ public sealed partial class WorldSession
         WorldRoot.AddChild(rest.Body);
         _setNodes[3].QueueFree();
         _setNodes.Clear();
-        (Map, MapTexture, Zone, Fire, Smoke, Regions, CollisionShape, _farMesh) = (rest.Map, rest.MapTexture, rest.Zone, rest.Fire, rest.Smoke, rest.Regions, rest.Shape, rest.Far);
+        (Map, Zone, Fire, Smoke, Regions, CollisionShape, _farMesh) = (rest.Map, rest.Zone, rest.Fire, rest.Smoke, rest.Regions, rest.Shape, rest.Far);
         (TextureCount, TextureFallbackCount) = (rest.Textures, rest.Missing);
         SetFloor(rest.Faces, rest.Grid);
         CameraRig.Map = Map;
         (Player!.Water, Player.Regions) = (Water, Regions);
+        DrawMap(null);
         if (Water != null) WorldRoot.AddChild(new UnderwaterView(Water, Sky));
         IsSet = false;
         await NextFrame(_host);

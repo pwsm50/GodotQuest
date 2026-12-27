@@ -23,6 +23,7 @@ internal partial class DebugWindow : CanvasLayer
     private readonly Button _protectPlayer, _protectSpawns, _abilities;
     public event Action<bool>? AllAbilitiesChanged;
     public event Action? PickIcons;
+    internal event Action? TuneSkills;
     internal Button AllAbilitiesForTest => _abilities;
 
     public void ShowAllAbilities(bool on)
@@ -136,7 +137,8 @@ internal partial class DebugWindow : CanvasLayer
         Txt(p,"Applies to future spawns only.",1174,965,518,62,21,Muted);
         _abilities = Btn(p, "", 38, 1043, 496, 62, () => AllAbilitiesChanged?.Invoke(!_allAbilities), size: 22);
         ShowAllAbilities(false);
-        Btn(p, "Pick icons", 559, 1043, 568, 62, () => PickIcons?.Invoke(), size: 22);
+        Btn(p, "Raise or lower skills", 559, 1043, 350, 62, () => TuneSkills?.Invoke(), size: 22);
+        Btn(p, "Pick icons", 925, 1043, 202, 62, () => PickIcons?.Invoke(), size: 22);
         Txt(p, "Every class, no level or mana needed.", 1174, 1043, 518, 62, 21, Muted);
         var status=Box(p,38,1124,1684,66);
         _status=Txt(status,"",18,0,1648,66,22,Gold);

@@ -271,6 +271,19 @@ public abstract partial class CampCheckApp : Node3D
                 catch (Exception e) { GD.Print("SPELLS failed "+e); Leave(1); }
                 return;
             }
+            string maps = OS.GetEnvironment("CAMP_CHECK_MAP_ONLY");
+            if (maps == "rules")
+            {
+                try { Leave(MapChecks.Rules() ? 0 : 1); }
+                catch (Exception e) { GD.Print("MAP failed " + e); Leave(1); }
+                return;
+            }
+            if (maps != "")
+            {
+                try { Leave(await MapChecks.Pictures(this, opts, maps, CaptureAsync) ? 0 : 1); }
+                catch (Exception e) { GD.Print("MAP failed " + e); Leave(1); }
+                return;
+            }
             string itemEffects = OS.GetEnvironment("CAMP_CHECK_ITEMFX_ONLY");
             if (itemEffects != "")
             {
@@ -578,6 +591,16 @@ public abstract partial class CampCheckApp : Node3D
                 return;
             }
             string feel = OS.GetEnvironment("CAMP_CHECK_FEEL_ONLY");
+            if (feel.StartsWith("map"))
+            {
+                // map plays a Ranger, mapplain a Warrior, maptime measures.
+                CharacterSave.TestFolder ??= Path.Combine(Path.GetTempPath(), "camp-check-maps", Guid.NewGuid().ToString("N"));
+                await StartWorldAsync(opts,false,CreateDefaultDraft(feel=="mapplain" ? ClassId.Warrior : ClassId.Ranger),opts.Zone ?? "gfaydark",null,"Map checks");
+                if (_session?.Gameplay is not {} mapGame) { Leave(1); return; }
+                try { Leave(await (feel=="maptime" ? MapChecks.Timings(mapGame,_session) : MapChecks.World(mapGame,_session,feel=="map",CaptureAsync)) ? 0 : 1); }
+                catch (Exception e) { GD.Print("MAP failed "+e); Leave(1); }
+                return;
+            }
             if (feel != "")
             {
                 await StartWorldAsync(opts,false,CreateDefaultDraft(),feel is "floors" ? opts.Zone ?? "freportn" : feel is "fire" or "smoke" or "click" or "lava" or "slime" ? opts.Zone ?? "gfaydark" : feel is "swim" or "dive" or "water" ? "butcher" : "gfaydark",null,"Combat checks");

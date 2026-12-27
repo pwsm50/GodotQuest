@@ -1,0 +1,23 @@
+{
+ "schemaVersion": 1,
+ "zone": "droga",
+ "axes": "server X, Y, Z",
+ "notes": "Landmark names from map labels and wiki keys come from later or modern sources. They describe a place, not proof that it looked the same in 1999.",
+ "exitCheck": {"mapExits":3,"agreeWithDatabase":3,"conflicting":[],"notStoredInDatabase":[],"mapLabelsRejected":false},
+ "lifts": [],
+ "landmarks": [
+  {"name":"zone line to Frontier Mountains","kind":"exit","x":300,"y":1400,"z":null,"radius":176,"source":"map label"},
+  {"name":"zone line to The Mines of Nurga","kind":"exit","x":247.8,"y":-1380.1,"z":-191.9,"radius":176,"source":"map label"},
+  {"name":"zone line to The Mines of Nurga","kind":"exit","x":-919,"y":-1319,"z":null,"radius":176,"source":"map label"},
+  {"name":"Locked Door (Droga Jail Key,Picklock 100)","kind":"place","x":1241.7,"y":-143.2,"z":-255.9,"radius":126,"source":"map label"},
+  {"name":"Locked Door (Droga Jail Key,Picklock 100)","kind":"place","x":1249.2,"y":-237.5,"z":-255.9,"radius":126,"source":"map label"},
+  {"name":"Locked Door (Droga Jail Key,Picklock 100)","kind":"place","x":1153.4,"y":-194.7,"z":-255.9,"radius":126,"source":"map label"},
+  {"name":"TRAP: Pit","kind":"place","x":1254.6,"y":-251,"z":-143.9,"radius":126,"source":"map label"},
+  {"name":"a goblin janitor (Droga Jail Key)","kind":"place","x":1184.7,"y":-264,"z":-254.3,"radius":126,"source":"map label"},
+  {"name":"a goblin prison warden (Droga Jail Key)","kind":"place","x":1084.9,"y":-58.9,"z":-255.9,"radius":126,"source":"map label"},
+  {"name":"Cave Guardian Prehtil (Hunter)","kind":"place","x":2075.4,"y":260.5,"z":-287.9,"radius":126,"source":"map label"},
+  {"name":"Cave Guardian Prehtil (Hunter)","kind":"place","x":160,"y":-575,"z":null,"radius":126,"source":"map label"},
+  {"name":"Jailer Maufan (Hunter)","kind":"place","x":1428.3,"y":618.5,"z":-255.9,"radius":126,"source":"map label"},
+  {"name":"Jailor Maufan (Hunter)","kind":"place","x":1053,"y":-2,"z":null,"radius":126,"source":"map label"}
+ ]
+}

@@ -1,0 +1,479 @@
+{
+ "schemaVersion": 1,
+ "zone": "chardok",
+ "stats": {
+  "takpPoints": 598,
+  "takpGroups": 197,
+  "takpGrids": 36,
+  "takpWaypoints": 719,
+  "peqPoints": 370,
+  "peqGrids": 16,
+  "samePlace": 443,
+  "multiEntryGroups": 157,
+  "linkedPools": 0,
+  "rares": 72,
+  "laterOnlyPoints": 376,
+  "flaggedPoints": 0,
+  "byKind": {
+   "mob": 465,
+   "named": 11,
+   "questNpc": 2,
+   "guard": 99,
+   "banker": 1,
+   "merchant": 1,
+   "invisibleTrigger": 15,
+   "empty": 4
+  },
+  "issues": {
+   "missingGroup": 1,
+   "weightSum": 2,
+   "floorMismatch": 2
+  }
+ },
+ "transform": {
+  "method": "share of spawn points with a surface 10 below to 3 above the origin in the extracted collision mesh, for all 8 axis conventions",
+  "verified": true,
+  "best": {
+   "sceneX": "-y",
+   "sceneZ": "x",
+   "supported": 597,
+   "tested": 598
+  },
+  "runnerUp": {
+   "sceneX": "y",
+   "sceneZ": "x",
+   "supported": 54
+  },
+  "recommendedGameMetres": "(-y, z, x) * 0.3048"
+ },
+ "crossCheck": {
+  "eqAtlas": {
+   "url": "https://eqatlas.ca/chardok.html",
+   "textDate": "04/24/02",
+   "mapDate": "01/01/03",
+   "maintainerUpdated": null,
+   "types": [
+    "Chardoki Golem",
+    "Chokidai Lacerator",
+    "Chokidai Mangler",
+    "Chokidai Sunderfiend",
+    "Di'zok Royal Guard",
+    "Judicator of Di'zok",
+    "Mangler",
+    "Sarnak Accoucheur",
+    "Sarnak Arbiter",
+    "Sarnak Aruspex",
+    "Sarnak Aruspice",
+    "Sarnak Caedosaur",
+    "Sarnak Janissary",
+    "Sarnak Myrmidon",
+    "Sarnak Templar",
+    "Froglok Slave",
+    "Iksar Betrayer",
+    "Iksar Slave",
+    "Ratman Slave"
+   ],
+   "notable": [
+    "Ancient Guardian",
+    "Apprentice Herbalist",
+    "Arch Inspector Nibi'zi",
+    "The Bridge Keeper",
+    "Drill Master Dih'roul",
+    "Foreman Ku'Lul",
+    "Grand Advisor Zum'ull",
+    "Grand Herbalist Makha",
+    "Grave Master Zo'lun",
+    "Korocust",
+    "Korocust Courier",
+    "Observer Aq'touz",
+    "Overking Bathezid",
+    "Prince Selrach Di'zok",
+    "Queen Velazul Di'zok",
+    "Sarnak Collective Auditor",
+    "Sorcerer of Di'zok",
+    "Underboss Myli'ki",
+    "Watch Captain Hir'roul",
+    "The Wraith of a Fallen Di'zok Hero"
+   ],
+   "unmatchedTypes": [],
+   "unmatchedNotable": [
+    "Grand Advisor Zum'ull",
+    "Grand Herbalist Makha",
+    "The Wraith of a Fallen Di'zok Hero"
+   ]
+  },
+  "eqlWiki": null,
+  "wikiTimerTable": null,
+  "modalRespawnSeconds": 1168
+ },
+ "scriptedSpawns": [
+  {
+   "call": "spawn2",
+   "npcTypeId": null,
+   "grid": 103158,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 10,
+   "source": "takp-quests",
+   "file": "chardok/The_earth.lua",
+   "name": null
+  },
+  {
+   "call": "unique_spawn",
+   "npcTypeId": 103217,
+   "grid": 0,
+   "x": 1291.27,
+   "y": -559.92,
+   "z": -159.75,
+   "heading": null,
+   "line": 14,
+   "source": "peq-quests",
+   "file": "chardok/#Tani_Cogswin.pl",
+   "name": null
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 103093,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 7,
+   "source": "peq-quests",
+   "file": "chardok/The_earth.lua",
+   "name": "a Reanimated Berserker"
+  }
+ ],
+ "scripts": [
+  {
+   "source": "takp-quests",
+   "file": "chardok/#Historian_Silren_Di-zok.lua",
+   "npcName": "Historian Silren Di-zok",
+   "say": false,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": true
+  },
+  {
+   "source": "takp-quests",
+   "file": "chardok/A_mix.lua",
+   "npcName": "A mix",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "chardok/a_Reanimated_Berserker_.lua",
+   "npcName": "a Reanimated Berserker",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "chardok/a_Reanimated_Champion_.lua",
+   "npcName": "a Reanimated Champion",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "chardok/Clanging_sounds.lua",
+   "npcName": "Clanging sounds",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "chardok/Herald_Telcha.lua",
+   "npcName": "Herald Telcha",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "chardok/Niblek.lua",
+   "npcName": "Niblek",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "chardok/Queen_Velazul_Di-zok.lua",
+   "npcName": "Queen Velazul Di-zok",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "chardok/The_clang.lua",
+   "npcName": "The clang",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "chardok/The_cries.lua",
+   "npcName": "The cries",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "chardok/The_earth.lua",
+   "npcName": "The earth",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "chardok/The_musty.lua",
+   "npcName": "The musty",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "chardok/The_sounds.lua",
+   "npcName": "The sounds",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "chardok/The_stench.lua",
+   "npcName": "The stench",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "chardok/The_thick.lua",
+   "npcName": "The thick",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "chardok/Your_feet_splash.lua",
+   "npcName": "Your feet splash",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "chardok/#Tani_Cogswin.pl",
+   "npcName": "Tani Cogswin",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "chardok/A_mix.lua",
+   "npcName": "A mix",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "chardok/Clanging_sounds.lua",
+   "npcName": "Clanging sounds",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "chardok/Herald_Telcha.pl",
+   "npcName": "Herald Telcha",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "chardok/Niblek.pl",
+   "npcName": "Niblek",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "chardok/Queen_Velazul_Di-zok.pl",
+   "npcName": "Queen Velazul Di-zok",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "chardok/The_clang.lua",
+   "npcName": "The clang",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "chardok/The_cries.lua",
+   "npcName": "The cries",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "chardok/The_earth.lua",
+   "npcName": "The earth",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "chardok/The_musty.lua",
+   "npcName": "The musty",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "chardok/The_sounds.lua",
+   "npcName": "The sounds",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "chardok/The_stench.lua",
+   "npcName": "The stench",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "chardok/The_thick.lua",
+   "npcName": "The thick",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "chardok/Your_feet_splash.lua",
+   "npcName": "Your feet splash",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  }
+ ],
+ "issues": [
+  {
+   "code": "missingGroup",
+   "ref": "takp:g103246",
+   "detail": "no spawngroup row"
+  },
+  {
+   "code": "weightSum",
+   "ref": "takp:g103246",
+   "detail": "raw weights total 0"
+  },
+  {
+   "code": "weightSum",
+   "ref": "peq:21199",
+   "detail": "raw weights total 97"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:327295",
+   "detail": "z -303, surfaces [-313.2,-284.5]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:20997",
+   "detail": "z -303, surfaces [-313.2,-284.5]"
+  }
+ ]
+}

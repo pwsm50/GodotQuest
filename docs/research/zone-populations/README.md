@@ -1,6 +1,8 @@
-# Classic zone population research
+# Classic and Kunark zone population research
 
-73 zones are extracted and machine-checked. **73 have hand research.** No source found gives launch-day spawn weights or timers, so no zone is complete for 1999. How deeply each cycle was checked against players varies, and [the checkpoint](CHECKPOINT.md) lists the thin ones.
+100 zones are extracted and machine-checked. The 73 original reports are followed by 27 expansion reviews, including a post-PoP comparison for Veksar. No source found gives launch-day spawn weights or timers, so no zone is complete for 1999. How deeply each cycle was checked against players varies, and [the checkpoint](CHECKPOINT.md) lists the thin ones.
+
+For Kunark use the [zone list](later-zones.md) and the [Frontier Mountains encounter](zones/frontiermtns/research.md#encounter-override). In the new reports the classic eligibility fields refer to expansion 1. Map labels and database positions may represent later layouts. The reports use the existing tools with temporary metadata from later-zones.json, EQ Atlas links from each checks.json, and the expansion cutoff shifted from 0 to 1. To regenerate this combined index, append the expansion short names and titles in inventory order to a temporary copy of tools/zones.tsv, skip the already indexed Hole, and supply the era and opening fields from coverage-index.json in the corresponding temporary era table. The original tools alone index only the first 73 zones.
 
 Start with [Quillmane](zones/southkarana/quillmane.md) for the worked rare cycle. See also [field meanings](SCHEMA.md), [source gaps](SOURCE-GAPS.md), [checkpoint](CHECKPOINT.md), [linked rare pools](LINKED-POOLS.md) and [later zones](later-zones.md).
 
@@ -81,5 +83,32 @@ Start with [Quillmane](zones/southkarana/quillmane.md) for the worked rare cycle
 | Plane of Fear | `fearplane` | 1999-07-26, revamped 2001-03-14 | researched, launch rates unresolved | 170 / 7 | 34 | 0 | 9 (0) | verified | [report](zones/fearplane/README.md), [research](zones/fearplane/research.md) |
 | Plane of Hate | `hateplane` | 1999-10-31, revamped 2001-03-14 | researched, launch rates unresolved | 389 / 211 | 53 | 0 | 17 (0) | verified | [report](zones/hateplane/README.md), [research](zones/hateplane/research.md) |
 | Plane of Sky | `airplane` | 2000-01-20 | researched, launch rates unresolved | 120 / 115 | 48 | 0 | 7 (0) | verified | [report](zones/airplane/README.md), [research](zones/airplane/research.md) |
+| The Burning Wood | `burningwood` | Kunark era | expansion review, original rates unresolved | 255 / 247 | 3 | 1 | 13 (7) | verified | [report](zones/burningwood/README.md), [research](zones/burningwood/research.md) |
+| Cabilis East | `cabeast` | Kunark era | expansion review, original rates unresolved | 148 / 177 | 8 | 0 | 13 (0) | verified | [report](zones/cabeast/README.md), [research](zones/cabeast/research.md) |
+| Cabilis West | `cabwest` | Kunark era | expansion review, original rates unresolved | 66 / 68 | 4 | 0 | 4 (0) | verified | [report](zones/cabwest/README.md), [research](zones/cabwest/research.md) |
+| The Howling Stones | `charasis` | Kunark era | expansion review, original rates unresolved | 246 / 227 | 81 | 0 | 22 (7) | verified | [report](zones/charasis/README.md), [research](zones/charasis/research.md) |
+| Chardok | `chardok` | Kunark era | expansion review, original rates unresolved | 598 / 370 | 36 | 0 | 72 (14) | verified | [report](zones/chardok/README.md), [research](zones/chardok/research.md) |
+| The City of Mist | `citymist` | Kunark era | expansion review, original rates unresolved | 152 / 152 | 36 | 0 | 5 (5) | verified | [report](zones/citymist/README.md), [research](zones/citymist/research.md) |
+| The Crypt of Dalnir | `dalnir` | Kunark era | expansion review, original rates unresolved | 151 / 152 | 40 | 0 | 9 (9) | verified | [report](zones/dalnir/README.md), [research](zones/dalnir/research.md) |
+| The Dreadlands | `dreadlands` | Kunark era | expansion review, original rates unresolved | 262 / 276 | 11 | 0 | 5 (2) | verified | [report](zones/dreadlands/README.md), [research](zones/dreadlands/research.md) |
+| Mines of Droga | `droga` | Kunark era | expansion review, original rates unresolved | 467 / 464 | 98 | 0 | 10 (3) | verified | [report](zones/droga/README.md), [research](zones/droga/research.md) |
+| The Emerald Jungle | `emeraldjungle` | Kunark era | expansion review, original rates unresolved | 264 / 264 | 10 | 0 | 10 (2) | verified | [report](zones/emeraldjungle/README.md), [research](zones/emeraldjungle/research.md) |
+| Field of Bone | `fieldofbone` | Kunark era | expansion review, original rates unresolved | 351 / 366 | 17 | 1 | 20 (3) | verified | [report](zones/fieldofbone/README.md), [research](zones/fieldofbone/research.md) |
+| Firiona Vie | `firiona` | Kunark era | expansion review, original rates unresolved | 379 / 491 | 31 | 0 | 26 (3) | verified | [report](zones/firiona/README.md), [research](zones/firiona/research.md) |
+| Frontier Mountains | `frontiermtns` | Kunark era | expansion review, original rates unresolved | 327 / 332 | 27 | 0 | 4 (1) | verified | [report](zones/frontiermtns/README.md), [research](zones/frontiermtns/research.md) |
+| Kaesora | `kaesora` | Kunark era | expansion review, original rates unresolved | 112 / 114 | 45 | 0 | 12 (8) | verified | [report](zones/kaesora/README.md), [research](zones/kaesora/research.md) |
+| Karnor's Castle | `karnor` | Kunark era | expansion review, original rates unresolved | 137 / 136 | 22 | 0 | 13 (11) | verified | [report](zones/karnor/README.md), [research](zones/karnor/research.md) |
+| Kurn's Tower | `kurn` | Kunark era | expansion review, original rates unresolved | 270 / 251 | 85 | 0 | 11 (6) | verified | [report](zones/kurn/README.md), [research](zones/kurn/research.md) |
+| Lake of Ill Omen | `lakeofillomen` | Kunark era | expansion review, original rates unresolved | 343 / 409 | 81 | 0 | 22 (3) | verified | [report](zones/lakeofillomen/README.md), [research](zones/lakeofillomen/research.md) |
+| Mines of Nurga | `nurga` | Kunark era | expansion review, original rates unresolved | 92 / 92 | 0 | 0 | 2 (1) | verified | [report](zones/nurga/README.md), [research](zones/nurga/research.md) |
+| The Overthere | `overthere` | Kunark era | expansion review, original rates unresolved | 423 / 433 | 36 | 0 | 18 (0) | verified | [report](zones/overthere/README.md), [research](zones/overthere/research.md) |
+| Ruins of Sebilis | `sebilis` | Kunark era | expansion review, original rates unresolved | 260 / 248 | 51 | 0 | 37 (20) | verified | [report](zones/sebilis/README.md), [research](zones/sebilis/research.md) |
+| Skyfire Mountains | `skyfire` | Kunark era | expansion review, original rates unresolved | 252 / 238 | 8 | 1 | 12 (11) | not verified | [report](zones/skyfire/README.md), [research](zones/skyfire/research.md) |
+| Swamp of No Hope | `swampofnohope` | Kunark era | expansion review, original rates unresolved | 469 / 457 | 29 | 4 | 56 (14) | verified | [report](zones/swampofnohope/README.md), [research](zones/swampofnohope/research.md) |
+| Timorous Deep | `timorous` | Kunark era | expansion review, original rates unresolved | 243 / 301 | 13 | 0 | 22 (0) | verified | [report](zones/timorous/README.md), [research](zones/timorous/research.md) |
+| Trakanon's Teeth | `trakanon` | Kunark era | expansion review, original rates unresolved | 275 / 273 | 21 | 2 | 41 (25) | verified | [report](zones/trakanon/README.md), [research](zones/trakanon/research.md) |
+| Veeshan's Peak | `veeshan` | Kunark era | expansion review, original rates unresolved | 75 / 0 | 28 | 0 | 6 (6) | verified | [report](zones/veeshan/README.md), [research](zones/veeshan/research.md) |
+| Veksar | `veksar` | 2003-06-11 | post-PoP comparison only | 0 / 207 | 0 | 0 | 0 (0) | not verified | [report](zones/veksar/README.md), [research](zones/veksar/research.md) |
+| Warsliks Woods | `warslikswood` | Kunark era | expansion review, original rates unresolved | 457 / 380 | 18 | 0 | 22 (2) | verified | [report](zones/warslikswood/README.md), [research](zones/warslikswood/research.md) |
 
-Totals: 12816 TAKP points, 11803 ProjectEQ points, 22 linked pools. Unresolved questions for each zone are in [coverage-index.json](coverage-index.json). The launch date is the default where no separate opening was found, and those zones carry medium confidence.
+Totals: 19890 TAKP points, 18928 ProjectEQ points, 31 linked pools. Unresolved questions for each zone are in [coverage-index.json](coverage-index.json). The launch date is the default where no separate opening was found, and those zones carry medium confidence.

@@ -1,0 +1,1249 @@
+{
+ "schemaVersion": 1,
+ "zone": "dalnir",
+ "chanceNotes": {
+  "chancePerEligibleRollPct": "weight share when a qualifying point or pool rolls",
+  "chancePerRandomKillPct": "share above multiplied by the pool share of all simultaneously alive spawns; assumes a full zone and a uniformly random victim; emulator-derived"
+ },
+ "rares": [
+  {
+   "name": "lumpy goo",
+   "npcTypes": [
+    104000,
+    104002
+   ],
+   "levels": [
+    25,
+    29
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "shared entry at four points or fewer",
+   "appearances": [
+    {
+     "class": "stationaryPlaceholder",
+     "group": "takp:g222732",
+     "points": [
+      "takp:328303"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 104000,
+       "name": "lumpy goo",
+       "rawWeight": 20,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 104006,
+       "name": "gyrating goo",
+       "rawWeight": 80,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 20,
+     "chancePerRandomKillPct": 0.13,
+     "respawnSeconds": [
+      640
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 20% within 1 point. In play, 14 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    },
+    {
+     "class": "stationaryPlaceholder",
+     "group": "takp:g222733",
+     "points": [
+      "takp:328312"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 104002,
+       "name": "lumpy goo",
+       "rawWeight": 20,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 104032,
+       "name": "smoldering goo",
+       "rawWeight": 80,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 20,
+     "chancePerRandomKillPct": 0.13,
+     "respawnSeconds": [
+      640
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 20% within 1 point. In play, 14 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "partly corroborated",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": true,
+     "textDate": "04/24/02",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/dalnir.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": null
+   }
+  },
+  {
+   "name": "a coerced channeler",
+   "npcTypes": [
+    104001
+   ],
+   "levels": [
+    26,
+    29
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "shared entry at four points or fewer",
+   "appearances": [
+    {
+     "class": "stationaryPlaceholder",
+     "group": "takp:g104001",
+     "points": [
+      "takp:328258"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 104001,
+       "name": "a coerced channeler",
+       "rawWeight": 50,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 104003,
+       "name": "a kly follower",
+       "rawWeight": 5,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 104006,
+       "name": "gyrating goo",
+       "rawWeight": 5,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 104032,
+       "name": "smoldering goo",
+       "rawWeight": 5,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 104035,
+       "name": "a kly believer",
+       "rawWeight": 5,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 104042,
+       "name": "a coerced gnome",
+       "rawWeight": 5,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 104045,
+       "name": "a coerced dwarf",
+       "rawWeight": 5,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 104059,
+       "name": "a coerced iksar",
+       "rawWeight": 5,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 104067,
+       "name": "a coerced goblin",
+       "rawWeight": 5,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 104095,
+       "name": "a coerced Erudite",
+       "rawWeight": 5,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 104145,
+       "name": "a coerced Teir`Dal",
+       "rawWeight": 5,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 50,
+     "chancePerRandomKillPct": 0.33,
+     "respawnSeconds": [
+      640
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 50% within 1 point. In play, 5 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "partly corroborated",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": true,
+     "textDate": "04/24/02",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/dalnir.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": null
+   }
+  },
+  {
+   "name": "a kly imprecator",
+   "npcTypes": [
+    104004,
+    104014,
+    104015
+   ],
+   "levels": [
+    33,
+    33
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "shared entry at four points or fewer",
+   "appearances": [
+    {
+     "class": "stationaryPlaceholder",
+     "group": "takp:g222746",
+     "points": [
+      "takp:328342"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 104003,
+       "name": "a kly follower",
+       "rawWeight": 14,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 104013,
+       "name": "a kly invoker",
+       "rawWeight": 14,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 104014,
+       "name": "a kly imprecator",
+       "rawWeight": 14,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 104035,
+       "name": "a kly believer",
+       "rawWeight": 14,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 104055,
+       "name": "a kly acolyte",
+       "rawWeight": 14,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 104063,
+       "name": "a kly cohort",
+       "rawWeight": 15,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 104137,
+       "name": "a kly evoker",
+       "rawWeight": 15,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 14,
+     "chancePerRandomKillPct": 0.09,
+     "respawnSeconds": [
+      640
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 14% within 1 point. In play, 20 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    },
+    {
+     "class": "stationaryPlaceholder",
+     "group": "takp:g222747",
+     "points": [
+      "takp:328406"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 104003,
+       "name": "a kly follower",
+       "rawWeight": 16,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 104013,
+       "name": "a kly invoker",
+       "rawWeight": 16,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 104015,
+       "name": "a kly imprecator",
+       "rawWeight": 5,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 104035,
+       "name": "a kly believer",
+       "rawWeight": 16,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 104055,
+       "name": "a kly acolyte",
+       "rawWeight": 16,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 104063,
+       "name": "a kly cohort",
+       "rawWeight": 15,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 104137,
+       "name": "a kly evoker",
+       "rawWeight": 16,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 5,
+     "chancePerRandomKillPct": 0.03,
+     "respawnSeconds": [
+      640
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 5% within 1 point. In play, 59 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    },
+    {
+     "class": "stationaryPlaceholder",
+     "group": "takp:g222735",
+     "points": [
+      "takp:328410"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 104003,
+       "name": "a kly follower",
+       "rawWeight": 14,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 104004,
+       "name": "a kly imprecator",
+       "rawWeight": 14,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 104013,
+       "name": "a kly invoker",
+       "rawWeight": 14,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 104035,
+       "name": "a kly believer",
+       "rawWeight": 14,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 104055,
+       "name": "a kly acolyte",
+       "rawWeight": 14,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 104063,
+       "name": "a kly cohort",
+       "rawWeight": 15,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 104137,
+       "name": "a kly evoker",
+       "rawWeight": 15,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 14,
+     "chancePerRandomKillPct": 0.09,
+     "respawnSeconds": [
+      640
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 14% within 1 point. In play, 20 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "partly corroborated",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": true,
+     "textDate": "04/24/02",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/dalnir.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": null
+   }
+  },
+  {
+   "name": "a coerced crusader",
+   "npcTypes": [
+    104005
+   ],
+   "levels": [
+    25,
+    29
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "shared entry at four points or fewer",
+   "appearances": [
+    {
+     "class": "roamingPlaceholder",
+     "group": "takp:g222736",
+     "points": [
+      "takp:328328"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 104003,
+       "name": "a kly follower",
+       "rawWeight": 3,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 104005,
+       "name": "a coerced crusader",
+       "rawWeight": 3,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 104006,
+       "name": "gyrating goo",
+       "rawWeight": 3,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 104013,
+       "name": "a kly invoker",
+       "rawWeight": 3,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 104016,
+       "name": "a coerced Teir`Dal",
+       "rawWeight": 4,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 104031,
+       "name": "a ravenous nibbler",
+       "rawWeight": 4,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 104032,
+       "name": "smoldering goo",
+       "rawWeight": 4,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 104033,
+       "name": "a coerced Iiksar",
+       "rawWeight": 4,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 104035,
+       "name": "a kly believer",
+       "rawWeight": 4,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 104042,
+       "name": "a coerced gnome",
+       "rawWeight": 4,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 104045,
+       "name": "a coerced dwarf",
+       "rawWeight": 4,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 104048,
+       "name": "a coerced Teir`Dal",
+       "rawWeight": 4,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 104055,
+       "name": "a kly acolyte",
+       "rawWeight": 4,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 104059,
+       "name": "a coerced iksar",
+       "rawWeight": 4,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 104063,
+       "name": "a kly cohort",
+       "rawWeight": 4,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 104067,
+       "name": "a coerced goblin",
+       "rawWeight": 4,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 104095,
+       "name": "a coerced Erudite",
+       "rawWeight": 4,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 104137,
+       "name": "a kly evoker",
+       "rawWeight": 4,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 104139,
+       "name": "a coerced gnome",
+       "rawWeight": 4,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 104140,
+       "name": "a coerced gnome",
+       "rawWeight": 4,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 104142,
+       "name": "a coerced dwarf",
+       "rawWeight": 4,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 104143,
+       "name": "a coerced dwarf",
+       "rawWeight": 4,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 104145,
+       "name": "a coerced Teir`Dal",
+       "rawWeight": 4,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 104147,
+       "name": "a coerced Iksar",
+       "rawWeight": 4,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 104149,
+       "name": "a coerced goblin",
+       "rawWeight": 4,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 104151,
+       "name": "a coerced Erudite",
+       "rawWeight": 4,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 3,
+     "chancePerRandomKillPct": 0.02,
+     "respawnSeconds": [
+      640
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [
+      21
+     ],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 3% within 1 point. In play, 99 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    },
+    {
+     "class": "roamingPlaceholder",
+     "group": "takp:g222742",
+     "points": [
+      "takp:328380"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 104003,
+       "name": "a kly follower",
+       "rawWeight": 32,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 104005,
+       "name": "a coerced crusader",
+       "rawWeight": 5,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 104013,
+       "name": "a kly invoker",
+       "rawWeight": 32,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 104031,
+       "name": "a ravenous nibbler",
+       "rawWeight": 31,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 5,
+     "chancePerRandomKillPct": 0.03,
+     "respawnSeconds": [
+      640
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [
+      32
+     ],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 5% within 1 point. In play, 59 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "partly corroborated",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": true,
+     "textDate": "04/24/02",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/dalnir.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": null
+   }
+  },
+  {
+   "name": "an undead blacksmith",
+   "npcTypes": [
+    104007
+   ],
+   "levels": [
+    25,
+    26
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "shared entry at four points or fewer",
+   "appearances": [
+    {
+     "class": "stationaryPlaceholder",
+     "group": "takp:g222739",
+     "points": [
+      "takp:328259"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 104003,
+       "name": "a kly follower",
+       "rawWeight": 70,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 104007,
+       "name": "an undead blacksmith",
+       "rawWeight": 25,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 104008,
+       "name": "a coerced penkeeper",
+       "rawWeight": 5,
+       "hours": null,
+       "classicEligible": false
+      }
+     ],
+     "rollBasis": "classic-eligible entries only",
+     "chancePerEligibleRollPct": 26.32,
+     "chancePerRandomKillPct": 0.18,
+     "respawnSeconds": [
+      640
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 26.32% within 1 point. In play, 10 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "partly corroborated",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": true,
+     "textDate": "04/24/02",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/dalnir.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": null
+   }
+  },
+  {
+   "name": "a coerced penkeeper",
+   "npcTypes": [
+    104008
+   ],
+   "levels": [
+    28,
+    28
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "shared entry at four points or fewer",
+   "appearances": [
+    {
+     "class": "stationaryPlaceholder",
+     "group": "takp:g222739",
+     "points": [
+      "takp:328259"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 104003,
+       "name": "a kly follower",
+       "rawWeight": 70,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 104007,
+       "name": "an undead blacksmith",
+       "rawWeight": 25,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 104008,
+       "name": "a coerced penkeeper",
+       "rawWeight": 5,
+       "hours": null,
+       "classicEligible": false
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 5,
+     "chancePerRandomKillPct": 0.03,
+     "respawnSeconds": [
+      640
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": false,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 5% within 1 point. In play, 59 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    },
+    {
+     "class": "stationaryPlaceholder",
+     "group": "takp:g222741",
+     "points": [
+      "takp:328383"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 104003,
+       "name": "a kly follower",
+       "rawWeight": 45,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 104008,
+       "name": "a coerced penkeeper",
+       "rawWeight": 25,
+       "hours": null,
+       "classicEligible": false
+      },
+      {
+       "npc": 104009,
+       "name": "a spectral crusader",
+       "rawWeight": 20,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 104010,
+       "name": "a coerced revenant",
+       "rawWeight": 10,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 25,
+     "chancePerRandomKillPct": 0.17,
+     "respawnSeconds": [
+      640
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": false,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 25% within 1 point. In play, 11 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "partly corroborated",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": true,
+     "textDate": "04/24/02",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/dalnir.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": null
+   }
+  },
+  {
+   "name": "a spectral crusader",
+   "npcTypes": [
+    104009
+   ],
+   "levels": [
+    24,
+    24
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "shared entry at four points or fewer",
+   "appearances": [
+    {
+     "class": "stationaryPlaceholder",
+     "group": "takp:g222741",
+     "points": [
+      "takp:328383"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 104003,
+       "name": "a kly follower",
+       "rawWeight": 45,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 104008,
+       "name": "a coerced penkeeper",
+       "rawWeight": 25,
+       "hours": null,
+       "classicEligible": false
+      },
+      {
+       "npc": 104009,
+       "name": "a spectral crusader",
+       "rawWeight": 20,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 104010,
+       "name": "a coerced revenant",
+       "rawWeight": 10,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "classic-eligible entries only",
+     "chancePerEligibleRollPct": 26.67,
+     "chancePerRandomKillPct": 0.18,
+     "respawnSeconds": [
+      640
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 26.67% within 1 point. In play, 10 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "partly corroborated",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": true,
+     "textDate": "04/24/02",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/dalnir.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": null
+   }
+  },
+  {
+   "name": "a coerced revenant",
+   "npcTypes": [
+    104010
+   ],
+   "levels": [
+    28,
+    30
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "shared entry at four points or fewer",
+   "appearances": [
+    {
+     "class": "stationaryPlaceholder",
+     "group": "takp:g222741",
+     "points": [
+      "takp:328383"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 104003,
+       "name": "a kly follower",
+       "rawWeight": 45,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 104008,
+       "name": "a coerced penkeeper",
+       "rawWeight": 25,
+       "hours": null,
+       "classicEligible": false
+      },
+      {
+       "npc": 104009,
+       "name": "a spectral crusader",
+       "rawWeight": 20,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 104010,
+       "name": "a coerced revenant",
+       "rawWeight": 10,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "classic-eligible entries only",
+     "chancePerEligibleRollPct": 13.33,
+     "chancePerRandomKillPct": 0.09,
+     "respawnSeconds": [
+      640
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 13.33% within 1 point. In play, 21 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "partly corroborated",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": true,
+     "textDate": "04/24/02",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/dalnir.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": null
+   }
+  },
+  {
+   "name": "The Kly",
+   "npcTypes": [
+    104086
+   ],
+   "levels": [
+    40,
+    42
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "stationaryPlaceholder",
+     "group": "takp:g104086",
+     "points": [
+      "takp:328343"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 104012,
+       "name": "the Kly Overseer",
+       "rawWeight": 95,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 104086,
+       "name": "The Kly",
+       "rawWeight": 5,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 5,
+     "chancePerRandomKillPct": 0.03,
+     "respawnSeconds": [
+      640
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 5% within 1 point. In play, 59 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "partly corroborated",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": true,
+     "textDate": "04/24/02",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/dalnir.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": null
+   }
+  }
+ ]
+}

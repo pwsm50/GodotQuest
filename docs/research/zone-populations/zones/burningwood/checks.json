@@ -1,0 +1,795 @@
+{
+ "schemaVersion": 1,
+ "zone": "burningwood",
+ "stats": {
+  "takpPoints": 255,
+  "takpGroups": 54,
+  "takpGrids": 3,
+  "takpWaypoints": 244,
+  "peqPoints": 247,
+  "peqGrids": 158,
+  "samePlace": 54,
+  "multiEntryGroups": 41,
+  "linkedPools": 1,
+  "rares": 13,
+  "laterOnlyPoints": 1,
+  "flaggedPoints": 0,
+  "byKind": {
+   "questNpc": 5,
+   "invisibleTrigger": 2,
+   "mob": 224,
+   "named": 5,
+   "animal": 19
+  },
+  "issues": {
+   "weightSum": 10,
+   "missingGrid": 1,
+   "floorMismatch": 65
+  }
+ },
+ "transform": {
+  "method": "share of spawn points with a surface 10 below to 3 above the origin in the extracted collision mesh, for all 8 axis conventions",
+  "verified": true,
+  "best": {
+   "sceneX": "-y",
+   "sceneZ": "x",
+   "supported": 216,
+   "tested": 255
+  },
+  "runnerUp": {
+   "sceneX": "x",
+   "sceneZ": "-y",
+   "supported": 47
+  },
+  "recommendedGameMetres": "(-y, z, x) * 0.3048"
+ },
+ "crossCheck": {
+  "eqAtlas": {
+   "url": "https://eqatlas.ca/burningwood.html",
+   "textDate": "04/26/02",
+   "mapDate": "11/01/00",
+   "maintainerUpdated": null,
+   "types": [
+    "Forest Giant Arbors",
+    "Verdants",
+    "and Ancients",
+    "Sarnak Knights",
+    "Extremists",
+    "Avengers",
+    "Zealots",
+    "and Champions",
+    "Moldering Gorillas and Apes",
+    "Tatterback Gorillas and Apes",
+    "Tottering Gorillas and Apes",
+    "Cinder Hornet",
+    "Ash Hornet",
+    "Ember Hornet",
+    "Scoriae Hornet",
+    "Wurms",
+    "Mountain Verdant Giant",
+    "Mountain Giant Ancients",
+    "Greater Warbone Skeletons",
+    "Plaguebone Skeletons",
+    "Greater Plaguebone Skeletons",
+    "Greater Barbed Skeletons"
+   ],
+   "notable": [
+    "Atheling Plague (?)",
+    "Azdalan",
+    "Entalon",
+    "Gorgul Packlok",
+    "Gullerback",
+    "Gyltin",
+    "Ixiblat Fer",
+    "Korasal Klyseer",
+    "Nezekezena",
+    "Phurzikon",
+    "Sarnak Imitator",
+    "Slixin Klex",
+    "Xyfl"
+   ],
+   "unmatchedTypes": [
+    "Mountain Verdant Giant",
+    "Mountain Giant Ancients",
+    "Greater Warbone Skeletons"
+   ],
+   "unmatchedNotable": [
+    "Azdalan",
+    "Gorgul Packlok",
+    "Gyltin",
+    "Ixiblat Fer",
+    "Xyfl"
+   ]
+  },
+  "eqlWiki": null,
+  "wikiTimerTable": null,
+  "modalRespawnSeconds": 50
+ },
+ "scriptedSpawns": [
+  {
+   "call": "unique_spawn",
+   "npcTypeId": 87154,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 19,
+   "source": "takp-quests",
+   "file": "burningwood/Atheling_Plague.lua",
+   "name": "Clerk Doval"
+  },
+  {
+   "call": "unique_spawn",
+   "npcTypeId": 87014,
+   "grid": 0,
+   "x": 1500,
+   "y": -2000,
+   "z": -300,
+   "heading": null,
+   "line": 12,
+   "source": "takp-quests",
+   "file": "burningwood/Naxot_Deepwater.lua",
+   "name": "Ixiblat Fer"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 87019,
+   "grid": 0,
+   "x": 2852,
+   "y": 3239,
+   "z": -155,
+   "heading": 109.5,
+   "line": 37,
+   "source": "takp-quests",
+   "file": "burningwood/Telin_Darkforest.lua",
+   "name": "Faelin Bloodbriar"
+  },
+  {
+   "call": "unique_spawn",
+   "npcTypeId": 87154,
+   "grid": 0,
+   "x": -4067,
+   "y": 6351,
+   "z": -53,
+   "heading": 0,
+   "line": 24,
+   "source": "peq-quests",
+   "file": "burningwood/Atheling_Plague.lua",
+   "name": "Clerk Doval"
+  },
+  {
+   "call": "unique_spawn",
+   "npcTypeId": 87151,
+   "grid": 0,
+   "x": 1500,
+   "y": -2000,
+   "z": -375,
+   "heading": 0,
+   "line": 14,
+   "source": "peq-quests",
+   "file": "burningwood/Naxot_Deepwater.lua",
+   "name": null
+  },
+  {
+   "call": "unique_spawn",
+   "npcTypeId": 87155,
+   "grid": 0,
+   "x": 0,
+   "y": 3000,
+   "z": -259,
+   "heading": 0,
+   "line": 5,
+   "source": "peq-quests",
+   "file": "burningwood/player.lua",
+   "name": null
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 54237,
+   "grid": 0,
+   "x": 2852,
+   "y": 3239,
+   "z": -155,
+   "heading": 219,
+   "line": 51,
+   "source": "peq-quests",
+   "file": "burningwood/Telin_Darkforest.lua",
+   "name": "Faelin Bloodbriar"
+  }
+ ],
+ "scripts": [
+  {
+   "source": "takp-quests",
+   "file": "burningwood/Atheling_Plague.lua",
+   "npcName": "Atheling Plague",
+   "say": true,
+   "trade": true,
+   "death": true,
+   "timer": true,
+   "signal": true
+  },
+  {
+   "source": "takp-quests",
+   "file": "burningwood/a_sarnak_imitator.lua",
+   "npcName": "a sarnak imitator",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "burningwood/Entalon.lua",
+   "npcName": "Entalon",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "burningwood/Faelin_Bloodbriar.lua",
+   "npcName": "Faelin Bloodbriar",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "burningwood/Naxot_Deepwater.lua",
+   "npcName": "Naxot Deepwater",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "burningwood/Slixin_Klex.lua",
+   "npcName": "Slixin Klex",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "burningwood/Telin_Darkforest.lua",
+   "npcName": "Telin Darkforest",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "burningwood/#a_crippled_wurm.lua",
+   "npcName": "a crippled wurm",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "burningwood/Asmodin_Jru-dac.pl",
+   "npcName": "Asmodin Jru-dac",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "burningwood/Atheling_Plague.lua",
+   "npcName": "Atheling Plague",
+   "say": true,
+   "trade": true,
+   "death": true,
+   "timer": true,
+   "signal": true
+  },
+  {
+   "source": "peq-quests",
+   "file": "burningwood/Azdalin.lua",
+   "npcName": "Azdalin",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "burningwood/a_sarnak_champion.lua",
+   "npcName": "a sarnak champion",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "burningwood/a_sarnak_imitator.lua",
+   "npcName": "a sarnak imitator",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "burningwood/Clerk_Doval.lua",
+   "npcName": "Clerk Doval",
+   "say": false,
+   "trade": false,
+   "death": true,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "burningwood/Entalon.lua",
+   "npcName": "Entalon",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "burningwood/Faelin_Bloodbriar.lua",
+   "npcName": "Faelin Bloodbriar",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "burningwood/Gylton.lua",
+   "npcName": "Gylton",
+   "say": false,
+   "trade": false,
+   "death": true,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "burningwood/Naxot_Deepwater.lua",
+   "npcName": "Naxot Deepwater",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "burningwood/player.lua",
+   "npcName": "player",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "burningwood/Slixin_Klex.lua",
+   "npcName": "Slixin Klex",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "burningwood/Telin_Darkforest.lua",
+   "npcName": "Telin Darkforest",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  }
+ ],
+ "issues": [
+  {
+   "code": "weightSum",
+   "ref": "peq:11509",
+   "detail": "raw weights total 85"
+  },
+  {
+   "code": "missingGrid",
+   "ref": "peq:11545",
+   "detail": "grid 45 absent from export"
+  },
+  {
+   "code": "weightSum",
+   "ref": "peq:11607",
+   "detail": "raw weights total 101"
+  },
+  {
+   "code": "weightSum",
+   "ref": "peq:11653",
+   "detail": "raw weights total 98"
+  },
+  {
+   "code": "weightSum",
+   "ref": "peq:11697",
+   "detail": "raw weights total 101"
+  },
+  {
+   "code": "weightSum",
+   "ref": "peq:11701",
+   "detail": "raw weights total 101"
+  },
+  {
+   "code": "weightSum",
+   "ref": "peq:11702",
+   "detail": "raw weights total 101"
+  },
+  {
+   "code": "weightSum",
+   "ref": "peq:11703",
+   "detail": "raw weights total 101"
+  },
+  {
+   "code": "weightSum",
+   "ref": "peq:11719",
+   "detail": "raw weights total 101"
+  },
+  {
+   "code": "weightSum",
+   "ref": "peq:11720",
+   "detail": "raw weights total 101"
+  },
+  {
+   "code": "weightSum",
+   "ref": "peq:11722",
+   "detail": "raw weights total 200"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:326034",
+   "detail": "z -229.2, surfaces [-727.3,-245.9,772.7]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:326041",
+   "detail": "z -364.9, surfaces [-727.3,-381.2,772.7]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:326042",
+   "detail": "z -365.5, surfaces [-727.3,-381.2,772.7]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:326044",
+   "detail": "z -365.5, surfaces [-727.3,-381.2,772.7]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:326066",
+   "detail": "z -364.9, surfaces [-727.3,-381.2,772.7]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:326068",
+   "detail": "z -342.2, surfaces [-727.3,-362.2,772.7]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:326069",
+   "detail": "z -361.2, surfaces [-727.3,-381.2,772.7]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:326074",
+   "detail": "z -206.2, surfaces [-727.3,-217.8,772.7]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:326081",
+   "detail": "z -392.2, surfaces [-727.3,-411.2,772.7]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:326082",
+   "detail": "z -361.2, surfaces [-727.3,-381.2,772.7]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:326088",
+   "detail": "z -306.9, surfaces [-727.3,-327,772.7]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:326090",
+   "detail": "z -304.6, surfaces [-727.3,-322.8,772.7]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:326094",
+   "detail": "z -245.5, surfaces [-727.3,-261.8,772.7]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:326103",
+   "detail": "z -294.3, surfaces [-727.3,-311.8,772.7]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:326105",
+   "detail": "z -242.7, surfaces [-727.3,-262.9,772.7]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:326107",
+   "detail": "z -170, surfaces [-727.3,-183.5,772.7]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:326117",
+   "detail": "z -84.2, surfaces [-727.3,-175.3,772.7]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:326124",
+   "detail": "z -338.2, surfaces [-727.3,-358.3,772.7]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:326125",
+   "detail": "z -357.5, surfaces [-727.3,-377.6,772.7]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:326128",
+   "detail": "z -364.3, surfaces [-727.3,-381.2,772.7]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:326132",
+   "detail": "z -297.7, surfaces [-727.3,-381.2,772.7]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:326133",
+   "detail": "z -361.2, surfaces [-727.3,-381.2,772.7]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:326136",
+   "detail": "z -364.9, surfaces [-727.3,-381.2,772.7]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:326137",
+   "detail": "z -364.9, surfaces [-727.3,-381.2,772.7]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:326144",
+   "detail": "z -361.2, surfaces [-727.3,-381.2,772.7]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:326175",
+   "detail": "z -92.2, surfaces [-727.3,-109.8,772.7]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:326180",
+   "detail": "z -356.2, surfaces [-727.3,-366.6,772.7]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:326183",
+   "detail": "z -159.2, surfaces [-727.3,-174.7,772.7]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:326188",
+   "detail": "z -85.9, surfaces [-727.3,-105.8,772.7]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:326191",
+   "detail": "z -121.9, surfaces [-727.3,-140.2,772.7]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:326193",
+   "detail": "z -91, surfaces [-727.3,-113.4,772.7]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:326273",
+   "detail": "z -188.4, surfaces [-727.3,-378.2,-218.6,-209.3,-205.3,-160.9,-139.5,772.7]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:326274",
+   "detail": "z -189, surfaces [-727.3,-434,-416.4,-218.6,-209.3,-205.3,-160.9,-139.5,772.7]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:326275",
+   "detail": "z -191.7, surfaces [-727.3,-446.7,-218.6,-208.6,-162.1,-154.4,772.7]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:326276",
+   "detail": "z -192.9, surfaces [-727.3,-377.5,-218.6,-208.6,772.7]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:326277",
+   "detail": "z -192.9, surfaces [-727.3,-326.7,-218.6,-208.6,772.7]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:326278",
+   "detail": "z -192.9, surfaces [-727.3,-342.3,-218.6,-208.6,772.7]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:326279",
+   "detail": "z -256.9, surfaces [-727.3,-272.6,772.7]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:326280",
+   "detail": "z -265.9, surfaces [-727.3,-282.9,772.7]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:11492",
+   "detail": "z -310, surfaces [-727.3,-325.7,772.7]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:11493",
+   "detail": "z -364.9, surfaces [-727.3,-381.2,772.7]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:11494",
+   "detail": "z -242.38, surfaces [-727.3,-258.6,772.7]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:11500",
+   "detail": "z -255.63, surfaces [-727.3,-272,772.7]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:11501",
+   "detail": "z -360.38, surfaces [-727.3,-376.7,772.7]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:11508",
+   "detail": "z -191.63, surfaces [-727.3,-446.7,-218.6,-208.6,-162.1,-154.4,772.7]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:11509",
+   "detail": "z -189, surfaces [-727.3,-378.2,-218.6,-209.3,-205.3,-160.9,-139.5,772.7]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:11510",
+   "detail": "z -189, surfaces [-727.3,-434,-416.4,-218.6,-209.3,-205.3,-160.9,-139.5,772.7]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:11511",
+   "detail": "z -44.75, surfaces [-727.3,-64.9,772.7]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:11512",
+   "detail": "z -89.4, surfaces [-727.3,-109.5,772.7]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:11524",
+   "detail": "z -284.63, surfaces [-727.3,-304.9,772.7]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:11530",
+   "detail": "z -364.9, surfaces [-727.3,-381.2,772.7]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:11531",
+   "detail": "z -74.88, surfaces [-727.3,-91.2,772.7]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:11544",
+   "detail": "z -363.13, surfaces [-727.3,-383.2,772.7]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:11578",
+   "detail": "z -69, surfaces [-727.3,-85,772.7]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:11626",
+   "detail": "z -169.8, surfaces [-727.3,-190,772.7]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:11629",
+   "detail": "z -218.4, surfaces [-727.3,-238.5,772.7]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:11642",
+   "detail": "z -242.5, surfaces [-727.3,-262.6,772.7]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:11643",
+   "detail": "z -248.88, surfaces [-727.3,-269,772.7]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:11675",
+   "detail": "z -463.75, surfaces [-727.3,-458,772.7]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:11716",
+   "detail": "z -260, surfaces [-727.3,-272.6,772.7]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:11718",
+   "detail": "z -194, surfaces [-727.3,-342.3,-218.6,-208.6,772.7]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:11719",
+   "detail": "z -194, surfaces [-727.3,-326.7,-218.6,-208.6,772.7]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:11720",
+   "detail": "z -194, surfaces [-727.3,-377.5,-218.6,-208.6,772.7]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:21691",
+   "detail": "z -361, surfaces [-727.3,-381.2,772.7]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:58531",
+   "detail": "z 0, surfaces [-727.3,-381.5,772.7]"
+  }
+ ]
+}

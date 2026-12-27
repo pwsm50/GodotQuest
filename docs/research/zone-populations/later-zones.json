@@ -28,7 +28,7 @@
   "name": "The Burning Wood",
   "expansion": 1,
   "points": 255,
-  "status": "inventoried",
+  "status": "reviewed, original rates unresolved",
   "expansionName": "Ruins of Kunark"
  },
  {
@@ -36,7 +36,7 @@
   "name": "Cabilis East",
   "expansion": 1,
   "points": 148,
-  "status": "inventoried",
+  "status": "reviewed, original rates unresolved",
   "expansionName": "Ruins of Kunark"
  },
  {
@@ -44,7 +44,7 @@
   "name": "Cabilis West",
   "expansion": 1,
   "points": 66,
-  "status": "inventoried",
+  "status": "reviewed, original rates unresolved",
   "expansionName": "Ruins of Kunark"
  },
  {
@@ -52,7 +52,7 @@
   "name": "The Howling Stones",
   "expansion": 1,
   "points": 246,
-  "status": "inventoried",
+  "status": "reviewed, original rates unresolved",
   "expansionName": "Ruins of Kunark"
  },
  {
@@ -60,7 +60,7 @@
   "name": "Chardok",
   "expansion": 1,
   "points": 598,
-  "status": "inventoried",
+  "status": "reviewed, original rates unresolved",
   "expansionName": "Ruins of Kunark"
  },
  {
@@ -68,7 +68,7 @@
   "name": "The City of Mist",
   "expansion": 1,
   "points": 152,
-  "status": "inventoried",
+  "status": "reviewed, original rates unresolved",
   "expansionName": "Ruins of Kunark"
  },
  {
@@ -100,7 +100,7 @@
   "name": "The Crypt of Dalnir",
   "expansion": 1,
   "points": 151,
-  "status": "inventoried",
+  "status": "reviewed, original rates unresolved",
   "expansionName": "Ruins of Kunark"
  },
  {
@@ -116,7 +116,7 @@
   "name": "The Dreadlands",
   "expansion": 1,
   "points": 262,
-  "status": "inventoried",
+  "status": "reviewed, original rates unresolved",
   "expansionName": "Ruins of Kunark"
  },
  {
@@ -124,7 +124,7 @@
   "name": "Mines of Droga",
   "expansion": 1,
   "points": 467,
-  "status": "inventoried",
+  "status": "reviewed, original rates unresolved",
   "expansionName": "Ruins of Kunark"
  },
  {
@@ -148,7 +148,7 @@
   "name": "The Emerald Jungle",
   "expansion": 1,
   "points": 264,
-  "status": "inventoried",
+  "status": "reviewed, original rates unresolved",
   "expansionName": "Ruins of Kunark"
  },
  {
@@ -156,7 +156,7 @@
   "name": "Field of Bone",
   "expansion": 1,
   "points": 351,
-  "status": "inventoried",
+  "status": "reviewed, original rates unresolved",
   "expansionName": "Ruins of Kunark"
  },
  {
@@ -164,7 +164,7 @@
   "name": "Firiona Vie",
   "expansion": 1,
   "points": 379,
-  "status": "inventoried",
+  "status": "reviewed, original rates unresolved",
   "expansionName": "Ruins of Kunark"
  },
  {
@@ -172,7 +172,7 @@
   "name": "Frontier Mountains",
   "expansion": 1,
   "points": 327,
-  "status": "inventoried",
+  "status": "reviewed, original rates unresolved",
   "expansionName": "Ruins of Kunark"
  },
  {
@@ -244,7 +244,7 @@
   "name": "The Hole",
   "expansion": 1,
   "points": 370,
-  "status": "inventoried",
+  "status": "reviewed, original rates unresolved",
   "expansionName": "Ruins of Kunark"
  },
  {
@@ -284,7 +284,7 @@
   "name": "Kaesora",
   "expansion": 1,
   "points": 112,
-  "status": "inventoried",
+  "status": "reviewed, original rates unresolved",
   "expansionName": "Ruins of Kunark"
  },
  {
@@ -292,7 +292,7 @@
   "name": "Karnor's Castle",
   "expansion": 1,
   "points": 137,
-  "status": "inventoried",
+  "status": "reviewed, original rates unresolved",
   "expansionName": "Ruins of Kunark"
  },
  {
@@ -308,7 +308,7 @@
   "name": "Kurn's Tower",
   "expansion": 1,
   "points": 270,
-  "status": "inventoried",
+  "status": "reviewed, original rates unresolved",
   "expansionName": "Ruins of Kunark"
  },
  {
@@ -316,7 +316,7 @@
   "name": "Lake of Ill Omen",
   "expansion": 1,
   "points": 343,
-  "status": "inventoried",
+  "status": "reviewed, original rates unresolved",
   "expansionName": "Ruins of Kunark"
  },
  {
@@ -388,7 +388,7 @@
   "name": "Mines of Nurga",
   "expansion": 1,
   "points": 92,
-  "status": "inventoried",
+  "status": "reviewed, original rates unresolved",
   "expansionName": "Ruins of Kunark"
  },
  {
@@ -396,7 +396,7 @@
   "name": "The Overthere",
   "expansion": 1,
   "points": 423,
-  "status": "inventoried",
+  "status": "reviewed, original rates unresolved",
   "expansionName": "Ruins of Kunark"
  },
  {
@@ -564,7 +564,7 @@
   "name": "Ruins of Sebilis",
   "expansion": 1,
   "points": 260,
-  "status": "inventoried",
+  "status": "reviewed, original rates unresolved",
   "expansionName": "Ruins of Kunark"
  },
  {
@@ -604,7 +604,7 @@
   "name": "Skyfire Mountains",
   "expansion": 1,
   "points": 252,
-  "status": "inventoried",
+  "status": "reviewed, original rates unresolved",
   "expansionName": "Ruins of Kunark"
  },
  {
@@ -660,7 +660,7 @@
   "name": "Swamp of No Hope",
   "expansion": 1,
   "points": 469,
-  "status": "inventoried",
+  "status": "reviewed, original rates unresolved",
   "expansionName": "Ruins of Kunark"
  },
  {
@@ -716,7 +716,7 @@
   "name": "Timorous Deep",
   "expansion": 1,
   "points": 243,
-  "status": "inventoried",
+  "status": "reviewed, original rates unresolved",
   "expansionName": "Ruins of Kunark"
  },
  {
@@ -724,7 +724,7 @@
   "name": "Trakanon's Teeth",
   "expansion": 1,
   "points": 275,
-  "status": "inventoried",
+  "status": "reviewed, original rates unresolved",
   "expansionName": "Ruins of Kunark"
  },
  {
@@ -748,7 +748,7 @@
   "name": "Veeshan's Peak",
   "expansion": 1,
   "points": 75,
-  "status": "inventoried",
+  "status": "reviewed, original rates unresolved",
   "expansionName": "Ruins of Kunark"
  },
  {
@@ -756,7 +756,7 @@
   "name": "Veksar",
   "expansion": 1,
   "points": 0,
-  "status": "inventoried",
+  "status": "post-PoP comparison only",
   "expansionName": "Ruins of Kunark"
  },
  {
@@ -796,7 +796,7 @@
   "name": "Warsliks Woods",
   "expansion": 1,
   "points": 457,
-  "status": "inventoried",
+  "status": "reviewed, original rates unresolved",
   "expansionName": "Ruins of Kunark"
  },
  {

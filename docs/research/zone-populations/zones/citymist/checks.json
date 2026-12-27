@@ -1,0 +1,486 @@
+{
+ "schemaVersion": 1,
+ "zone": "citymist",
+ "stats": {
+  "takpPoints": 152,
+  "takpGroups": 54,
+  "takpGrids": 36,
+  "takpWaypoints": 433,
+  "peqPoints": 152,
+  "peqGrids": 36,
+  "samePlace": 152,
+  "multiEntryGroups": 46,
+  "linkedPools": 0,
+  "rares": 5,
+  "laterOnlyPoints": 0,
+  "flaggedPoints": 0,
+  "byKind": {
+   "mob": 151,
+   "questNpc": 1
+  },
+  "issues": {}
+ },
+ "transform": {
+  "method": "share of spawn points with a surface 10 below to 3 above the origin in the extracted collision mesh, for all 8 axis conventions",
+  "verified": true,
+  "best": {
+   "sceneX": "-y",
+   "sceneZ": "x",
+   "supported": 152,
+   "tested": 152
+  },
+  "runnerUp": {
+   "sceneX": "y",
+   "sceneZ": "x",
+   "supported": 87
+  },
+  "recommendedGameMetres": "(-y, z, x) * 0.3048"
+ },
+ "crossCheck": {
+  "eqAtlas": {
+   "url": "https://eqatlas.ca/cityofmist.html",
+   "textDate": "02/16/02",
+   "mapDate": "02/22/02",
+   "maintainerUpdated": null,
+   "types": [
+    "Fog Golem",
+    "Vapor Golem",
+    "Haze Golem",
+    "Misty Golem",
+    "Apparition",
+    "Shadow",
+    "Phantom",
+    "Wraith",
+    "Ghosts",
+    "Spectral Courier",
+    "Army Behemoth",
+    "Spurbone Skeleton",
+    "Plaguebone Skeleton",
+    "Greater Plaguebone Skeleton",
+    "Greater Warboned Skeleton",
+    "Gyrating Goo"
+   ],
+   "notable": [
+    "Black Reaver",
+    "Captain of the Guard",
+    "Human Skeleton",
+    "Lhranc",
+    "Lord Ghiosk",
+    "Lord Kizaul",
+    "Lord Rak'Ashiir",
+    "Mardon",
+    "Neh'Ashiir",
+    "Spectral Courier",
+    "Wraith of Jaxion"
+   ],
+   "unmatchedTypes": [
+    "Misty Golem",
+    "Ghosts",
+    "Greater Warboned Skeleton"
+   ],
+   "unmatchedNotable": [
+    "Lord Ghiosk",
+    "Lord Kizaul",
+    "Lord Rak'Ashiir",
+    "Mardon",
+    "Neh'Ashiir"
+   ]
+  },
+  "eqlWiki": null,
+  "wikiTimerTable": null,
+  "modalRespawnSeconds": 1440
+ },
+ "scriptedSpawns": [
+  {
+   "call": "spawn2",
+   "npcTypeId": 90016,
+   "grid": 0,
+   "x": 28.1,
+   "y": 1.4,
+   "z": 7,
+   "heading": 192.5,
+   "line": 7,
+   "source": "takp-quests",
+   "file": "citymist/#Lhranc.lua",
+   "name": "Marl Kastane"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 90014,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 25,
+   "source": "takp-quests",
+   "file": "citymist/#Lord_Rak-Ashiir.lua",
+   "name": "Lord Rak`Ashiir"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 90012,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 8,
+   "source": "takp-quests",
+   "file": "citymist/#Neh-Ashiir.lua",
+   "name": "Neh`Ashiir"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 90005,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 5,
+   "source": "takp-quests",
+   "file": "citymist/90005.lua",
+   "name": "a black reaver"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": null,
+   "grid": 90177,
+   "x": 90179,
+   "y": 90091,
+   "z": 90181,
+   "heading": null,
+   "line": 7,
+   "source": "takp-quests",
+   "file": "citymist/90005.lua",
+   "name": null
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 90007,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 5,
+   "source": "takp-quests",
+   "file": "citymist/90007.lua",
+   "name": "a black reaver"
+  },
+  {
+   "call": "unique_spawn",
+   "npcTypeId": 90010,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 7,
+   "source": "takp-quests",
+   "file": "citymist/90007.lua",
+   "name": "Lord Ghiosk"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 90008,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 5,
+   "source": "takp-quests",
+   "file": "citymist/90008.lua",
+   "name": "a black reaver"
+  },
+  {
+   "call": "unique_spawn",
+   "npcTypeId": 90011,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 7,
+   "source": "takp-quests",
+   "file": "citymist/90008.lua",
+   "name": "Neh`Ashiir"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 90009,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 5,
+   "source": "takp-quests",
+   "file": "citymist/90009.lua",
+   "name": "a black reaver"
+  },
+  {
+   "call": "unique_spawn",
+   "npcTypeId": 90013,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 7,
+   "source": "takp-quests",
+   "file": "citymist/90009.lua",
+   "name": "Lord Rak`Ashiir"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 90015,
+   "grid": 0,
+   "x": 85.1,
+   "y": 0.9,
+   "z": 7.8,
+   "heading": 192,
+   "line": 23,
+   "source": "takp-quests",
+   "file": "citymist/Lhranc.lua",
+   "name": "Lhranc"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 90189,
+   "grid": 0,
+   "x": 28.1,
+   "y": 1.4,
+   "z": 7,
+   "heading": 192.5,
+   "line": 7,
+   "source": "peq-quests",
+   "file": "citymist/#Lhranc.lua",
+   "name": null
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 90183,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 25,
+   "source": "peq-quests",
+   "file": "citymist/#Lord_Rak-Ashiir.lua",
+   "name": "greater spurbone"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 90181,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 8,
+   "source": "peq-quests",
+   "file": "citymist/#Neh-Ashiir.lua",
+   "name": "an apparition"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 90187,
+   "grid": 0,
+   "x": 85.1,
+   "y": 0.9,
+   "z": 7.8,
+   "heading": 192,
+   "line": 23,
+   "source": "peq-quests",
+   "file": "citymist/Lhranc.lua",
+   "name": "plaguebone skeleton"
+  }
+ ],
+ "scripts": [
+  {
+   "source": "takp-quests",
+   "file": "citymist/#Lhranc.lua",
+   "npcName": "Lhranc",
+   "say": false,
+   "trade": true,
+   "death": true,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "citymist/#Lord_Rak-Ashiir.lua",
+   "npcName": "Lord Rak-Ashiir",
+   "say": false,
+   "trade": true,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "citymist/#Marl_Kastane.lua",
+   "npcName": "Marl Kastane",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "citymist/#Neh-Ashiir.lua",
+   "npcName": "Neh-Ashiir",
+   "say": false,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "citymist/90005.lua",
+   "npcName": "",
+   "say": false,
+   "trade": true,
+   "death": true,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "citymist/90007.lua",
+   "npcName": "",
+   "say": false,
+   "trade": true,
+   "death": true,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "citymist/90008.lua",
+   "npcName": "",
+   "say": false,
+   "trade": true,
+   "death": true,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "citymist/90009.lua",
+   "npcName": "",
+   "say": false,
+   "trade": true,
+   "death": true,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "citymist/a_human_skeleton.lua",
+   "npcName": "a human skeleton",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "citymist/Lhranc.lua",
+   "npcName": "Lhranc",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "citymist/Wraith_of_Jaxion.lua",
+   "npcName": "Wraith of Jaxion",
+   "say": false,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "citymist/#Lhranc.lua",
+   "npcName": "Lhranc",
+   "say": false,
+   "trade": false,
+   "death": true,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "citymist/#Lord_Rak-Ashiir.lua",
+   "npcName": "Lord Rak-Ashiir",
+   "say": false,
+   "trade": true,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "citymist/#Marl_Kastane.lua",
+   "npcName": "Marl Kastane",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "citymist/#Neh-Ashiir.lua",
+   "npcName": "Neh-Ashiir",
+   "say": false,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "citymist/a_human_skeleton.lua",
+   "npcName": "a human skeleton",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "citymist/Lhranc.lua",
+   "npcName": "Lhranc",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "citymist/Wraith_of_Jaxion.lua",
+   "npcName": "Wraith of Jaxion",
+   "say": false,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  }
+ ],
+ "issues": []
+}

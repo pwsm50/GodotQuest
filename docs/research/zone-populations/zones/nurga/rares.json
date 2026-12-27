@@ -1,0 +1,463 @@
+{
+ "schemaVersion": 1,
+ "zone": "nurga",
+ "chanceNotes": {
+  "chancePerEligibleRollPct": "weight share when a qualifying point or pool rolls",
+  "chancePerRandomKillPct": "share above multiplied by the pool share of all simultaneously alive spawns; assumes a full zone and a uniformly random victim; emulator-derived"
+ },
+ "rares": [
+  {
+   "name": "Overseer Dlubish",
+   "npcTypes": [
+    107070
+   ],
+   "levels": [
+    30,
+    30
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "stationaryPlaceholder",
+     "group": "takp:g107003",
+     "points": [
+      "takp:342870",
+      "takp:342871",
+      "takp:342872",
+      "takp:342873",
+      "takp:342876",
+      "takp:342879",
+      "takp:342883",
+      "takp:342885",
+      "takp:342893",
+      "takp:342894",
+      "takp:342907",
+      "takp:342910",
+      "takp:342911",
+      "takp:342914",
+      "takp:342918",
+      "takp:342920",
+      "takp:342922",
+      "takp:342924",
+      "takp:342929",
+      "takp:342932",
+      "takp:342937",
+      "takp:342941",
+      "takp:342944",
+      "takp:361445",
+      "takp:361446"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 107003,
+       "name": "a goblin slavedriver",
+       "rawWeight": 27,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 107006,
+       "name": "a goblin dirttracer",
+       "rawWeight": 8,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 107009,
+       "name": "a goblin stalagknight",
+       "rawWeight": 24,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 107013,
+       "name": "a goblin backbiter",
+       "rawWeight": 13,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 107030,
+       "name": "a goblin warder",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 107047,
+       "name": "a goblin boneseer",
+       "rawWeight": 4,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 107057,
+       "name": "a goblin flashdrowser",
+       "rawWeight": 4,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 107058,
+       "name": "a goblin blightcaller",
+       "rawWeight": 4,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 107070,
+       "name": "Overseer Dlubish",
+       "rawWeight": 10,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 107077,
+       "name": "a goblin stonechanter",
+       "rawWeight": 4,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 10,
+     "chancePerRandomKillPct": 2.72,
+     "respawnSeconds": [
+      1050
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "points are independent, so several members, including two of this named, can be alive unless the NPC has its own limit",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 10% within 1 point. In play, 29 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    },
+    {
+     "class": "stationaryPlaceholder",
+     "group": "takp:g107013",
+     "points": [
+      "takp:342874",
+      "takp:342881",
+      "takp:342882",
+      "takp:342891",
+      "takp:342896",
+      "takp:342897",
+      "takp:342898",
+      "takp:342900",
+      "takp:342901",
+      "takp:342903",
+      "takp:342906",
+      "takp:342919",
+      "takp:342928",
+      "takp:342931"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 107003,
+       "name": "a goblin slavedriver",
+       "rawWeight": 30,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 107006,
+       "name": "a goblin dirttracer",
+       "rawWeight": 6,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 107009,
+       "name": "a goblin stalagknight",
+       "rawWeight": 26,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 107013,
+       "name": "a goblin backbiter",
+       "rawWeight": 17,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 107030,
+       "name": "a goblin warder",
+       "rawWeight": 1,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 107047,
+       "name": "a goblin boneseer",
+       "rawWeight": 4,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 107057,
+       "name": "a goblin flashdrowser",
+       "rawWeight": 4,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 107058,
+       "name": "a goblin blightcaller",
+       "rawWeight": 4,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 107070,
+       "name": "Overseer Dlubish",
+       "rawWeight": 4,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 107077,
+       "name": "a goblin stonechanter",
+       "rawWeight": 4,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 4,
+     "chancePerRandomKillPct": 0.61,
+     "respawnSeconds": [
+      1050
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "points are independent, so several members, including two of this named, can be alive unless the NPC has its own limit",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 4% within 1 point. In play, 74 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    },
+    {
+     "class": "stationaryPlaceholder",
+     "group": "takp:g107009",
+     "points": [
+      "takp:342878",
+      "takp:342880",
+      "takp:342884",
+      "takp:342886",
+      "takp:342887",
+      "takp:342888",
+      "takp:342892",
+      "takp:342902",
+      "takp:342904",
+      "takp:342908",
+      "takp:342912",
+      "takp:342915",
+      "takp:342921",
+      "takp:342923",
+      "takp:342925",
+      "takp:342930",
+      "takp:342933",
+      "takp:342935",
+      "takp:342938",
+      "takp:342945"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 107003,
+       "name": "a goblin slavedriver",
+       "rawWeight": 27,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 107006,
+       "name": "a goblin dirttracer",
+       "rawWeight": 8,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 107009,
+       "name": "a goblin stalagknight",
+       "rawWeight": 24,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 107013,
+       "name": "a goblin backbiter",
+       "rawWeight": 13,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 107030,
+       "name": "a goblin warder",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 107047,
+       "name": "a goblin boneseer",
+       "rawWeight": 4,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 107057,
+       "name": "a goblin flashdrowser",
+       "rawWeight": 4,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 107058,
+       "name": "a goblin blightcaller",
+       "rawWeight": 4,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 107070,
+       "name": "Overseer Dlubish",
+       "rawWeight": 10,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 107077,
+       "name": "a goblin stonechanter",
+       "rawWeight": 4,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 10,
+     "chancePerRandomKillPct": 2.17,
+     "respawnSeconds": [
+      1050
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "points are independent, so several members, including two of this named, can be alive unless the NPC has its own limit",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 10% within 1 point. In play, 29 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "partly corroborated",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": true,
+     "textDate": "12/22/02",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/minesofnurga.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": null
+   }
+  },
+  {
+   "name": "a fatigued slave",
+   "npcTypes": [
+    107118
+   ],
+   "levels": [
+    32,
+    32
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "shared entry at four points or fewer",
+   "appearances": [
+    {
+     "class": "stationaryPlaceholder",
+     "group": "takp:g107081",
+     "points": [
+      "takp:342950",
+      "takp:342951",
+      "takp:342957"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 107081,
+       "name": "a tortured slave",
+       "rawWeight": 40,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 107118,
+       "name": "a fatigued slave",
+       "rawWeight": 20,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 107138,
+       "name": "a tortured slave",
+       "rawWeight": 40,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 20,
+     "chancePerRandomKillPct": 0.65,
+     "respawnSeconds": [
+      1050
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "points are independent, so several members, including two of this named, can be alive unless the NPC has its own limit",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 20% within 1 point. In play, 14 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": "12/22/02",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/minesofnurga.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": null
+   }
+  }
+ ]
+}

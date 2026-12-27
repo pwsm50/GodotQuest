@@ -1,0 +1,330 @@
+using CampCheck.Game;
+using CampCheck.Game.Characters;
+using CampCheck.Game.Content;
+using CampCheck.Game.Combat;
+using CampCheck.Game.Tracking;
+using CampCheck.Shared;
+using CampCheck.UI;
+using CampCheck.World;
+using Godot;
+
+namespace CampCheck.Diagnostics;
+
+/// <summary>Pictures, rules and timings of the maps, the tracker and the guide trail. CAMP_CHECK_MAP_ONLY picks the part.</summary>
+internal static class MapChecks
+{
+    private static bool _passed;
+    private static void Check(bool ok, string what)
+    {
+        GD.Print($"MAP {(ok ? "ok  " : "FAIL")} {what}");
+        _passed &= ok;
+    }
+
+    /// <summary>Draws the maps of the given zones, without entering them.</summary>
+    internal static async Task<bool> Pictures(Node host, CmdLineOptions opts, string zones, Func<string, double, Task> capture)
+    {
+        _passed = true;
+        string cache = EqAssetsIndex.ResolveCacheRoot(opts.Cache), assets = EqAssetsIndex.ResolveAssetsRoot(opts.Assets);
+        var layer = new CanvasLayer();
+        host.AddChild(layer);
+        var back = new ColorRect { Color = new Color("23262c") };
+        layer.AddChild(back);
+        back.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
+        foreach (string entry in zones.Split(','))
+        {
+            // zone or zone@height, to look at another floor.
+            string zone = entry.Split('@')[0];
+            var meta = ZoneCacheReader.LoadMeta(cache, zone);
+            string dir = ZoneCacheReader.ZoneDir(cache, zone);
+            var regions = ZoneRegions.TryLoad(assets, zone, meta.UnitScale);
+            var cells = ZoneCacheReader.ReadCellFiles(dir, meta);
+            var map = await EngineWork.Run(() => ZoneMap.Build(cells, meta, dir, assets, regions));
+            float y = entry.Contains('@') ? float.Parse(entry.Split('@')[1], System.Globalization.CultureInfo.InvariantCulture) : meta.Focus.Y;
+            GD.Print($"MAP {zone}: {map.Width}x{map.Height} at {map.PerPixel:0.00} m, indoors {map.Indoors} ({map.Covered:P0}), {map.TreeCount} trees, {map.BuildMs:0} ms, heights {meta.Bounds.MinY:0}..{meta.Bounds.MaxY:0}, focus {meta.Focus.X:0}/{meta.Focus.Z:0} server {regions?.ToServer(new(meta.Focus.X,0,meta.Focus.Z))}; exits "
+                + string.Join(", ", map.Exits.Select(e => $"{e.To} {e.At.X:0}/{e.At.Z:0}")));
+            var whole = Folio.At(back, new ZoneMapView(true), 40, 40, 1700, 1360);
+            var close = Folio.At(back, new ZoneMapView(false), 1800, 40, 1000, 1000);
+            var round = Folio.At(back, new ZoneMapView(false) { Round = true }, 2860, 40, 540, 540);
+            foreach (var view in new[] { whole, close, round })
+            {
+                view.SetMap(map, []);
+                view.Zoom = view == whole ? 1 : view == close ? 1 : 4;
+                view.Follow(new Vector3(meta.Focus.X, y, meta.Focus.Z), 2.3f);
+            }
+            await capture("map-" + entry.Replace('@', '_').Replace("-", "m"), .3);
+            foreach (var view in new[] { whole, close, round }) view.QueueFree();
+        }
+        layer.QueueFree();
+        return _passed;
+    }
+
+    /// <summary>The rules without a world: who tracks, how far, and what debug mode does to a skill and to the save.</summary>
+    internal static bool Rules()
+    {
+        _passed = true;
+        foreach (var cls in Enum.GetValues<ClassId>())
+        {
+            var race = Enum.GetValues<RaceId>().First(r => CharacterCreationRules.GetAvailableDeities(r, cls).Count > 0);
+            var draft = new CharacterDraft { Name = "Tester", Race = race, Class = cls, Deity = CharacterCreationRules.GetAvailableDeities(race, cls)[0] };
+            draft.SetBonus(StatId.Stamina, CharacterCreationRules.BonusAttributePoints);
+            var who = new CharacterState(draft);
+            string name = AbilityDatabase.NormalizeClass(cls.ToString());
+            int start = TrackingRules.StartLevel(name);
+            var reach = new List<float>();
+            for (int level = 1; level <= 50; level++)
+            {
+                who.SetLevel(level);
+                SkillDatabase.LearnTracking(who);
+                reach.Add(TrackingRules.RangeMeters(who));
+            }
+            if (start == 0) Check(reach.All(r => r == 0), $"{name} never tracks");
+            else
+            {
+                Check(reach.Take(start - 1).All(r => r == 0) && reach[start - 1] > 0, $"{name} starts at level {start} with {reach[start - 1]:0} m");
+                int most = SkillDatabase.GetFinalCap(who, SkillDatabase.Track), own = who.GetSkill(SkillDatabase.Track);
+                float last = 0;
+                bool grows = true;
+                for (int v = 1; v <= most; v++)
+                {
+                    who.SetDebugSkill(SkillDatabase.Track, v);
+                    float now = TrackingRules.RangeMeters(who);
+                    grows &= now > last;
+                    last = now;
+                }
+                Check(grows, $"{name} reaches farther with every point, up to {last:0} m at {most}");
+                who.SetLevel(1);
+                Check(TrackingRules.RangeMeters(who) == last, $"{name} can test the most at level 1");
+                who.ResetDebugSkills();
+                Check(who.GetSkill(SkillDatabase.Track) == own, $"{name} gets their own skill back");
+            }
+        }
+        var table = System.Text.Json.JsonDocument.Parse(File.ReadAllText("Scripts/Game/Content/SkillCaps.json")).RootElement;
+        foreach (string name in new[] { "RANGER", "DRUID", "BARD" })
+            Check(Enumerable.Range(1, 50).All(l => TrackingRules.Cap(name, l) == table.GetProperty(name).GetProperty("Track")[l].GetInt32()), $"{name} has the same caps as the Mac server's table");
+        var crowd = new Tracker();
+        int losses = 0;
+        crowd.Lost += _ => losses++;
+        var elf = new CharacterDraft { Name = "Tester", Race = RaceId.WoodElf, Class = ClassId.Ranger, Deity = DeityId.Tunare };
+        elf.SetBonus(StatId.Stamina, CharacterCreationRules.BonusAttributePoints);
+        var ranger = new CharacterState(elf);
+        SkillDatabase.LearnTracking(ranger);
+        ranger.SetDebugSkill(SkillDatabase.Track, 100);
+        var random = new Random(5);
+        var npcs = Enumerable.Range(0, 1000).Select(i => new SpawnedNpc { Def = new NpcDef { Id = "d" + i, Name = i % 3 == 0 ? "a black wolf" : "an orc pawn", Kind = NpcKind.Mob, IsAttackable = true, Level = 1 + i % 20 }, WorldX = random.NextSingle() * 1000 - 500, WorldZ = random.NextSingle() * 1000 - 500 }).ToList();
+        void Look() { crowd.LookSoon(); crowd.Tick(.016f, ranger, 0, 0, npcs, _ => true); }
+        for (int i = 0; i < 200; i++) Look();
+        long bytes = GC.GetAllocatedBytesForCurrentThread();
+        // The fastest counts, as other programs can only slow it down.
+        double ms = double.MaxValue;
+        for (int i = 0; i < 200; i++)
+        {
+            long start = System.Diagnostics.Stopwatch.GetTimestamp();
+            Look();
+            ms = Math.Min(ms, System.Diagnostics.Stopwatch.GetElapsedTime(start).TotalMilliseconds);
+        }
+        bytes = (GC.GetAllocatedBytesForCurrentThread() - bytes) / 200;
+        int expected = npcs.Count(n => n.WorldX * n.WorldX + n.WorldZ * n.WorldZ <= crowd.Range * crowd.Range);
+        Check(crowd.Contacts.Count == expected && crowd.Living == 1000, $"{expected} of 1000 creatures are within {crowd.Range:0} m");
+        Check(crowd.Contacts.Zip(crowd.Contacts.Skip(1)).All(p => p.First.Distance <= p.Second.Distance), "nearest first");
+        Check(ms < .5 && bytes < 2000, $"a look over 1000 creatures takes {ms:0.000} ms and {bytes} bytes, four times a second");
+        var picked = npcs.First(n => n.Id == crowd.Contacts[3].Id);
+        crowd.Follow(picked.Id);
+        Check(crowd.Followed?.Id == picked.Id, "a picked creature is followed");
+        picked.WorldX = 5000;
+        Look();
+        Check(crowd.FollowedId == null && losses == 1, "and lost once it is out of range");
+        return _passed;
+    }
+
+    /// <summary>The maps, the list, the trail and the debug window in the loaded world.</summary>
+    internal static async Task<bool> World(GameplaySession game, WorldSession world, bool tracks, Func<string, double, Task> capture)
+    {
+        _passed = true;
+        var hud = world.Hud;
+        var mini = hud.Minimap;
+        var big = hud.WorldMap;
+        var view = game.GetViewport();
+        var at = Vector2.Zero;
+        async Task Frames(int n = 3) { for (int i = 0; i < n; i++) await game.ToSignal(game.GetTree(), SceneTree.SignalName.ProcessFrame); }
+        async Task Seconds(double s) => await game.ToSignal(game.GetTree().CreateTimer(s), SceneTreeTimer.SignalName.Timeout);
+        void Move(Vector2 to, bool held = false) { view.PushInput(new InputEventMouseMotion { Position = to, GlobalPosition = to, Relative = to - at, ButtonMask = held ? MouseButtonMask.Left : 0 }, true); at = to; }
+        void Press(bool down) => view.PushInput(new InputEventMouseButton { Position = at, GlobalPosition = at, ButtonIndex = MouseButton.Left, Pressed = down }, true);
+        async Task Click(Vector2 to) { Move(to); await Frames(2); Press(true); Press(false); await Frames(); }
+        async Task Pull(Vector2 from, Vector2 by)
+        {
+            Move(from);
+            await Frames(2);
+            Press(true);
+            for (int i = 1; i <= 6; i++) { Move(from + by * i / 6, true); await Frames(1); }
+            Press(false);
+            await Frames();
+        }
+        world.Player!.InputEnabled = false;
+        game.Character.DebugUnkillable = true;
+        for (int i = 0; i < 400 && !mini.View.HasMap; i++) await Frames(1);
+        Check(mini.View.HasMap, "the zone's map arrives");
+        await Seconds(.6);
+        string who = tracks ? "ranger" : "warrior";
+        GD.Print($"MAP {who}: range {game.Tracker.Range:0} m, {game.Tracker.Contacts.Count} of {game.Tracker.Living}, mini map says {mini.ZoneText} | {mini.TimeText}");
+        Check(game.Tracker.CanTrack == tracks, tracks ? "a ranger tracks from the start" : "a warrior cannot track");
+        Check(mini.TimeText.Contains('M') && mini.TimeText.Contains(','), "time and position stand below the mini map");
+        await capture($"play-{who}-mini", .2);
+
+        bool round = mini.View.Round;
+        await Click(mini.ShapeButton.GetGlobalRect().GetCenter());
+        Check(mini.View.Round != round, "the button changes circle and square");
+        await capture($"play-{who}-mini-square", .1);
+        foreach (bool shape in new[] { false, true })
+        {
+            mini.SetRound(shape);
+            foreach (var pull in new[] { Vector2.Left, Vector2.Down, new Vector2(-1, 1) })
+            {
+                var rect = mini.View.GetGlobalRect();
+                float before = rect.Size.X;
+                var rim = rect.GetCenter() + (shape ? pull.Normalized() : pull) * (rect.Size / 2 - Vector2.One * 2);
+                await Pull(rim, pull * 90);
+                var after = mini.View.GetGlobalRect().Size;
+                Check(after.X > before + 25 && MathF.Abs(after.X - after.Y) < 1.6f, $"{(shape ? "circle" : "square")} pulled {pull} grows from {before:0} to {after.X:0} by {after.Y:0}");
+                rect = mini.View.GetGlobalRect();
+                await Pull(rect.GetCenter() + (shape ? pull.Normalized() : pull) * (rect.Size / 2 - Vector2.One * 2), pull * -90);
+            }
+        }
+        await capture($"play-{who}-mini-after", .1);
+
+        hud.ToggleWorldMap();
+        await Seconds(.5);
+        Check(big.ListShown == tracks, tracks ? "the list is there" : "no list");
+        await capture($"play-{who}-map", .2);
+        if (big.Card.GetGlobalRect() is var card)
+        {
+            await Pull(card.End - Vector2.One * 5, new Vector2(-300, -169));
+            var now = big.Card.GetGlobalRect().Size;
+            Check(now.X < card.Size.X - 100 && MathF.Abs(now.X / now.Y - card.Size.X / card.Size.Y) < .03f, $"the full map shrinks from {card.Size.X:0} to {now.X:0} at its corner");
+            await Pull(big.Card.GetGlobalRect().End - Vector2.One * 5, new Vector2(300, 169));
+        }
+        if (!tracks) return _passed;
+
+        float first = game.Tracker.Range;
+        game.OpenSkillTunerForTest();
+        await Frames(6);
+        await capture("play-tuner", .2);
+        for (int i = 0; i < 5; i++) game.SkillTuner!.Nudge(SkillDatabase.Track, 10);
+        await Seconds(.5);
+        Check(game.Tracker.Range > first * 3, $"raising the skill widens the ring from {first:0} to {game.Tracker.Range:0} m");
+        int own = game.Character.OwnSkills()[SkillDatabase.Track], set = game.Character.GetSkill(SkillDatabase.Track);
+        var save = new CharacterSave { DebugEnabled = true };
+        save.Capture(world);
+        save.DebugEnabled = true;
+        save = System.Text.Json.JsonSerializer.Deserialize<CharacterSave>(System.Text.Json.JsonSerializer.Serialize(save))!;
+        Check(save.Skills[SkillDatabase.Track] == own && save.DebugSkills![SkillDatabase.Track] == set && set == own + 50, $"the save keeps {own} as the skill and {set} as the debug value");
+        game.Character.RestoreSave(save);
+        Check(game.Character.GetSkill(SkillDatabase.Track) == set && game.Character.OwnSkills()[SkillDatabase.Track] == own, "both come back from it");
+        save.DebugSkills = null;
+        game.Character.RestoreSave(save);
+        Check(game.Character.GetSkill(SkillDatabase.Track) == own, "a save without debug values loads");
+        game.Character.SetDebugSkill(SkillDatabase.Track, set);
+        await Seconds(.4);
+        game.SkillTuner!.Hide();
+        await Seconds(.4);
+        // Out of the town, beside one creature and with others to find.
+        var wild = game.Content.Npcs.Where(n => n.IsAlive && n.Def.Kind == NpcKind.Mob && n.Def.IsAttackable).ToList();
+        var by = wild.MaxBy(n => wild.Count(o => new Vector2(o.WorldX - n.WorldX, o.WorldZ - n.WorldZ).Length() is > 60 and < 130))!;
+        world.Player.TeleportTo(new Vector3(by.WorldX + 3, world.ClosestFloor(by.WorldX + 3, by.WorldZ, by.WorldY, 6) + .1f, by.WorldZ));
+        await Seconds(1.2);
+        var rows = big.List.Rows;
+        Check(rows.Count == game.Tracker.Contacts.Count && rows.Count > 3, $"the list has all {rows.Count}");
+        int pick = Enumerable.Range(0, Math.Min(rows.Count, 13)).FirstOrDefault(i => rows[i].Distance > 60 && rows[i].Kind != ContactKind.Folk, Math.Min(4, rows.Count - 1));
+        string id = rows[pick].Id;
+        await Click(big.List.GetGlobalTransform() * new Vector2(200, (pick + .5f) * ContactList.RowHeight));
+        Check(game.Tracker.FollowedId == id, $"a click follows {game.Tracker.Followed?.Name} at {game.Tracker.Followed?.Distance:0} m");
+        var trail = game.Trail!;
+        for (int i = 0; i < 300 && !trail.Glowing; i++) await Frames(1);
+        Check(trail.Glowing && trail.Arrived, $"a trail of {trail.WayForTest.Count} points found in {trail.SearchMs:0} ms leads there");
+        await capture("play-ranger-followed", .4);
+        hud.ToggleWorldMap();
+        var way = trail.WayForTest.ToArray();
+        var straight = way[0].DistanceTo(way[^1]);
+        float length = way.Zip(way.Skip(1), (a, b) => a.DistanceTo(b)).Sum(), off = way.Average(p => MathF.Abs(p.Y - world.ClosestFloor(p.X, p.Z, p.Y, 3)));
+        Check(off < .25f, $"it lies on the ground, {off:0.00} m off on average, {length:0} m long for {straight:0} m straight");
+        await capture("play-trail-play", .8);
+        var camera = new Camera3D { Fov = 60, Far = 1800 };
+        game.AddChild(camera);
+        camera.MakeCurrent();
+        hud.Hide();
+        for (int shot = 0; shot < 3; shot++)
+        {
+            int i = Math.Min(way.Length - 2, 6 + shot * way.Length / 4);
+            var ahead = way[Math.Min(way.Length - 1, i + 14)] - way[i];
+            var from = way[i] - ahead.Normalized() * 5 + Vector3.Up * 2.4f;
+            camera.GlobalPosition = from;
+            camera.LookAt(way[i] + ahead * .7f);
+            await capture($"play-trail-{shot}", .6);
+        }
+        hud.Show();
+        game.FollowTrail(null);
+        await Seconds(1);
+        Check(!trail.Glowing, "it goes out when nothing is followed");
+        return _passed;
+    }
+
+    /// <summary>What tracking costs in the loaded zone, taken in turns so that other programs weigh on all parts equally.</summary>
+    internal static async Task<bool> Timings(GameplaySession game, WorldSession world)
+    {
+        _passed = true;
+        world.Player!.InputEnabled = false;
+        game.Character.DebugUnkillable = true;
+        var hud = world.Hud;
+        for (int i = 0; i < 600 && !hud.Minimap.View.HasMap; i++) await game.ToSignal(game.GetTree(), SceneTree.SignalName.ProcessFrame);
+        DisplayServer.WindowSetVsyncMode(DisplayServer.VSyncMode.Disabled);
+        Engine.MaxFps = 0;
+        await game.ToSignal(game.GetTree().CreateTimer(3), SceneTreeTimer.SignalName.Timeout);
+        int most = SkillDatabase.GetFinalCap(game.Character, SkillDatabase.Track);
+        string[] parts = ["not tracking", "tracking all", "following a trail", "full map, not tracking", "full map, tracking and following", "not tracking again"];
+        var viewport = game.GetViewport().GetViewportRid();
+        RenderingServer.ViewportSetMeasureRenderTime(viewport, true);
+        var times = parts.Select(_ => new List<double>()).ToArray();
+        var gpu = parts.Select(_ => new List<double>()).ToArray();
+        for (int turn = 0; turn < 7; turn++)
+            for (int part = 0; part < parts.Length; part++)
+            {
+                bool tracking = part is 1 or 2 or 4;
+                game.Character.SetDebugSkill(SkillDatabase.Track, tracking ? most : 0);
+                game.Tracker.LookSoon();
+                if (hud.WorldMapVisible != (part is 3 or 4)) hud.ToggleWorldMap();
+                for (int i = 0; i < 12; i++) await game.ToSignal(game.GetTree(), SceneTree.SignalName.ProcessFrame);
+                if (part is 2 or 4) game.FollowTrail(game.Tracker.Contacts.LastOrDefault(c => c.Distance < 250).Id);
+                await game.ToSignal(game.GetTree().CreateTimer(.5), SceneTreeTimer.SignalName.Timeout);
+                var clock = System.Diagnostics.Stopwatch.StartNew();
+                double last = 0;
+                while (clock.Elapsed.TotalSeconds < .9)
+                {
+                    await game.ToSignal(game.GetTree(), SceneTree.SignalName.ProcessFrame);
+                    double now = clock.Elapsed.TotalMilliseconds;
+                    times[part].Add(now - last);
+                    last = now;
+                    gpu[part].Add(RenderingServer.ViewportGetMeasuredRenderTimeGpu(viewport));
+                }
+                if (turn == 0) GD.Print($"MAP {parts[part]}: {game.Tracker.Contacts.Count} of {game.Tracker.Living} within {game.Tracker.Range:0} m, trail {game.Trail!.Glowing}, search {game.Trail.SearchMs:0} ms");
+            }
+        for (int part = 0; part < parts.Length; part++)
+        {
+            var all = times[part].Order().ToArray();
+            GD.Print($"MAP {world.ZoneCode} {parts[part]}: median {all[all.Length / 2]:0.00} ms, average {all.Average():0.00}, slowest 1% {all[(int)(all.Length * .99)]:0.00}, {all.Length} frames, graphics card {gpu[part].Order().ElementAt(gpu[part].Count / 2):0.00} ms");
+        }
+        // The work itself, without the noise of whole frames.
+        game.Character.SetDebugSkill(SkillDatabase.Track, most);
+        for (int skill = 0; skill < 2; skill++)
+        {
+            if (skill == 0) game.Character.SetDebugSkill(SkillDatabase.Track, 0);
+            else game.Character.SetDebugSkill(SkillDatabase.Track, most);
+            game.Tracker.LookSoon();
+            var feet = world.Player.GlobalPosition;
+            game.TickTrackingForTest(.3f, feet);
+            const int rounds = 2000;
+            var clock = System.Diagnostics.Stopwatch.StartNew();
+            for (int i = 0; i < rounds; i++) game.TickTrackingForTest(1 / 100f, feet);
+            GD.Print($"MAP {(skill == 0 ? "not tracking" : "tracking")}: the tracker's own work is {clock.Elapsed.TotalMilliseconds / rounds:0.0000} ms a frame");
+        }
+        return true;
+    }
+}

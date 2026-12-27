@@ -1,0 +1,27 @@
+# Tracking and the maps
+
+## Who tracks
+
+| Class | From level | Highest skill | Reach per point | Farthest |
+| --- | --- | --- | --- | --- |
+| Ranger | 1 | 5 per level + 5, up to 200 | 12 units | 732 m |
+| Druid | 20 | 105 at 20, 125 from 24 | 10 units | 381 m |
+| Bard | 35 | 100 | 7 units | 213 m |
+
+Start levels and caps match the TAKP table in `Scripts/Game/Content/SkillCaps.json`, a later reconstruction of the Mac server. The reach comes from the [EverQuest Legends wiki](https://eqlwiki.com/Skill_Tracking) and the EQMacEmu source. The wiki calls the Bard's 7 units a guess.
+
+Our own choices: a class starts at the cap of its first level, so tracking is useful at once. Following a trail trains the skill, at most every 8 seconds. The list shows guards and merchants too, as in EverQuest.
+
+## How it works
+
+- `Scripts/Game/Tracking` has the rules and the `Tracker`, which looks around four times a second for one character and keeps plain data. The maps and the trail only read it.
+- `ZoneMap` draws each zone from its own geometry on another thread while the zone loads, with up to four floors on top of each other. The maps show the floor nearest to the player. North is up: in the world that is -X, and east is -Z. Convert with `ZoneMap.Flat`.
+- `GuideFinder` searches a way over those floors on another thread. `GuideTrail` weaves the light along it and searches again only when the creature moved 4 m or the player left the way.
+- Debug mode, "Raise or lower skills", sets a skill up to the most the class ever reaches, at any level. The character's own values are kept beside it and come back with Reset or when debug mode is switched off.
+
+## Checks
+
+- `CAMP_CHECK_MAP_ONLY=rules` with `-- --self-test` checks the rules without a world. A list of zones, such as `gfaydark,soldungb`, saves pictures of their maps, and `zone@height` shows another floor.
+- `CAMP_CHECK_FEEL_ONLY=map` plays a Ranger, `mapplain` a Warrior and `maptime` measures. Add `--zone code` for another zone.
+
+Measured 2026-12-27 in Greater Faydark at 3440 x 1440, with 272 of 382 creatures in reach: 14.3 to 15.0 ms a frame without tracking and 13.5 to 14.1 ms with it, which is noise. The tracker's own work is 0.005 ms a frame. The graphics card needs about 0.6 ms more for the trail and 1 to 2 ms more for the full map with everything on it.

@@ -5,15 +5,15 @@ namespace CampCheck.UI;
 /// <summary>Move on the background and resize proportionally from any corner.</summary>
 internal sealed class FloatingPanel
 {
-    private const string FileName = "user://floating-panels.cfg";
-    private static bool InTest => OS.GetCmdlineUserArgs().Any(a=>a is "--visual-test" or "--self-test");
+    internal const string FileName = "user://floating-panels.cfg";
+    internal static bool InTest => OS.GetCmdlineUserArgs().Any(a=>a is "--visual-test" or "--self-test");
     private readonly Control _panel, _root;
     private readonly string _key;
     private readonly float _defaultScale;
     private Vector2 _anchor;
     private float _scale;
     private readonly bool _growsDown;
-    public FloatingPanel(Control root, Control panel, string key, float scale, Vector2 anchor, bool stack=true, Action<Control>? clicked=null, bool growsDown=false)
+    public FloatingPanel(Control root, Control panel, string key, float scale, Vector2 anchor, bool stack=true, Action<Control>? clicked=null, bool growsDown=false, Func<Vector2,Vector2>? grip=null)
     {
         _growsDown=growsDown;
         _root=root;
@@ -32,6 +32,7 @@ internal sealed class FloatingPanel
         panel.MouseForcePassScrollEvents=false;
         new WindowGesture
         {
+            Grip=grip,
             MinScale=scale*.65f, MaxScale=scale*2,
             PreferredScale=()=>_scale,
             Changed=(pos,factor)=>{
@@ -49,14 +50,14 @@ internal sealed class FloatingPanel
         Layout();
     }
 
-    public static void AttachHud(Control panel,string key,float scale)
+    public static void AttachHud(Control panel,string key,float scale,Func<Vector2,Vector2>? grip=null)
     {
         var root=panel.GetParent<Control>();
         var size=panel.Size;
         var anchor=(panel.Position/(root.Size-size).Max(Vector2.One)).Clamp(Vector2.Zero,Vector2.One);
         panel.SetAnchorsPreset(Control.LayoutPreset.TopLeft);
         panel.Size=size;
-        _ = new FloatingPanel(root,panel,key,scale,anchor,false);
+        _ = new FloatingPanel(root,panel,key,scale,anchor,false,grip:grip);
     }
 
     private Vector2 Space => (_root.Size-_panel.Size*_panel.Scale).Max(Vector2.Zero);

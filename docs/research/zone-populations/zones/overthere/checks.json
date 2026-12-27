@@ -1,0 +1,1396 @@
+{
+ "schemaVersion": 1,
+ "zone": "overthere",
+ "stats": {
+  "takpPoints": 423,
+  "takpGroups": 121,
+  "takpGrids": 36,
+  "takpWaypoints": 386,
+  "peqPoints": 433,
+  "peqGrids": 274,
+  "samePlace": 121,
+  "multiEntryGroups": 18,
+  "linkedPools": 0,
+  "rares": 18,
+  "laterOnlyPoints": 4,
+  "flaggedPoints": 0,
+  "byKind": {
+   "mob": 349,
+   "animal": 8,
+   "questNpc": 14,
+   "named": 21,
+   "merchant": 22,
+   "trainer": 2,
+   "banker": 2,
+   "guard": 1,
+   "invisibleTrigger": 4
+  },
+  "issues": {
+   "floorMismatch": 13,
+   "duplicatePoint": 5
+  }
+ },
+ "transform": {
+  "method": "share of spawn points with a surface 10 below to 3 above the origin in the extracted collision mesh, for all 8 axis conventions",
+  "verified": true,
+  "best": {
+   "sceneX": "-y",
+   "sceneZ": "x",
+   "supported": 415,
+   "tested": 423
+  },
+  "runnerUp": {
+   "sceneX": "-x",
+   "sceneZ": "y",
+   "supported": 115
+  },
+  "recommendedGameMetres": "(-y, z, x) * 0.3048"
+ },
+ "crossCheck": {
+  "eqAtlas": {
+   "url": "https://eqatlas.ca/overthere",
+   "textDate": null,
+   "mapDate": null,
+   "maintainerUpdated": null,
+   "types": [
+    "Sabertooth Tigers and Tigresses",
+    "Sabretooth Tigers and Tigresses",
+    "Sarnak Youth",
+    "Flunkies",
+    "Conscripts",
+    "Partisans",
+    "Knights",
+    "Enthusiasts",
+    "and Berserkers",
+    "Prickly Succulent",
+    "Bristly Succulent",
+    "Barbed Succulent",
+    "Spiked Succulent",
+    "Thorny Succulent",
+    "Succulent Cactuses",
+    "Stonepeep Cockatrice",
+    "Stoneglint Cockatrice",
+    "Stonegazer Cockatrice",
+    "Stoneleer Cockatrice",
+    "Kunark Rhino",
+    "Clay Golems",
+    "Undead Foreman",
+    "Marines",
+    "Heralds",
+    "and Workers",
+    "Dragoon",
+    "Scorpikis",
+    "Scorpikis Scrounger",
+    "Cliff Golem",
+    "Iron Sentinel"
+   ],
+   "notable": [
+    "Admiral Tylix",
+    "Captain Rottgrime",
+    "General D'Veers",
+    "Impaler Tzilug",
+    "Tourmaline",
+    "Corundium",
+    "Stishovite",
+    "Tektite"
+   ],
+   "unmatchedTypes": [
+    "Flunkies",
+    "and Berserkers",
+    "Succulent Cactuses",
+    "Clay Golems"
+   ],
+   "unmatchedNotable": [
+    "General D'Veers"
+   ]
+  },
+  "eqlWiki": null,
+  "wikiTimerTable": null,
+  "modalRespawnSeconds": 350
+ },
+ "scriptedSpawns": [
+  {
+   "call": "spawn2",
+   "npcTypeId": 93002,
+   "grid": 46,
+   "x": 2240,
+   "y": 2764,
+   "z": -49,
+   "heading": 190,
+   "line": 19,
+   "source": "takp-quests",
+   "file": "overthere/Alchemist_Granika.lua",
+   "name": "a glowing cliff golem"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 93005,
+   "grid": 5,
+   "x": 2240,
+   "y": 2698,
+   "z": -49,
+   "heading": 190,
+   "line": 20,
+   "source": "takp-quests",
+   "file": "overthere/Alchemist_Granika.lua",
+   "name": "Watch Sergeant Grolj"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 93004,
+   "grid": 47,
+   "x": 2260,
+   "y": 2794,
+   "z": -49,
+   "heading": 190,
+   "line": 21,
+   "source": "takp-quests",
+   "file": "overthere/Alchemist_Granika.lua",
+   "name": "an undead marine"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 93004,
+   "grid": 48,
+   "x": 2260,
+   "y": 2698,
+   "z": -49,
+   "heading": 190,
+   "line": 22,
+   "source": "takp-quests",
+   "file": "overthere/Alchemist_Granika.lua",
+   "name": "an undead marine"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 93004,
+   "grid": 49,
+   "x": 2280,
+   "y": 2794,
+   "z": -49,
+   "heading": 190,
+   "line": 23,
+   "source": "takp-quests",
+   "file": "overthere/Alchemist_Granika.lua",
+   "name": "an undead marine"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 93004,
+   "grid": 50,
+   "x": 2280,
+   "y": 2698,
+   "z": -49,
+   "heading": 190,
+   "line": 24,
+   "source": "takp-quests",
+   "file": "overthere/Alchemist_Granika.lua",
+   "name": "an undead marine"
+  },
+  {
+   "call": "unique_spawn",
+   "npcTypeId": 93006,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 28,
+   "source": "takp-quests",
+   "file": "overthere/Kurron_Ni.lua",
+   "name": "Kurron Ni"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 93190,
+   "grid": 0,
+   "x": 1955,
+   "y": 2825,
+   "z": -49,
+   "heading": 380,
+   "line": 20,
+   "source": "peq-quests",
+   "file": "overthere/Alchemist_Granika.pl",
+   "name": "a Kunark rhino"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 93303,
+   "grid": 0,
+   "x": 1955,
+   "y": 2794,
+   "z": -49,
+   "heading": 380,
+   "line": 21,
+   "source": "peq-quests",
+   "file": "overthere/Alchemist_Granika.pl",
+   "name": null
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 93303,
+   "grid": 0,
+   "x": 1954,
+   "y": 2855,
+   "z": -49,
+   "heading": 380,
+   "line": 22,
+   "source": "peq-quests",
+   "file": "overthere/Alchemist_Granika.pl",
+   "name": null
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 93303,
+   "grid": 0,
+   "x": 1915,
+   "y": 2825,
+   "z": -49,
+   "heading": 380,
+   "line": 23,
+   "source": "peq-quests",
+   "file": "overthere/Alchemist_Granika.pl",
+   "name": null
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 93189,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 41,
+   "source": "peq-quests",
+   "file": "overthere/Ixpacan.pl",
+   "name": null
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 93306,
+   "grid": 0,
+   "x": -2000,
+   "y": 3905,
+   "z": -181.7,
+   "heading": 258,
+   "line": 6,
+   "source": "peq-quests",
+   "file": "overthere/player.pl",
+   "name": null
+  }
+ ],
+ "scripts": [
+  {
+   "source": "takp-quests",
+   "file": "overthere/#an_undead_marine.lua",
+   "npcName": "an undead marine",
+   "say": false,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "overthere/#High_Priest_I-Xar.lua",
+   "npcName": "High Priest I-Xar",
+   "say": false,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": true
+  },
+  {
+   "source": "takp-quests",
+   "file": "overthere/#Kurron_Ni.lua",
+   "npcName": "Kurron Ni",
+   "say": false,
+   "trade": true,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "overthere/93182.lua",
+   "npcName": "",
+   "say": false,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "overthere/93304.lua",
+   "npcName": "",
+   "say": false,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "overthere/93305.lua",
+   "npcName": "",
+   "say": false,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "overthere/Alchemist_Granika.lua",
+   "npcName": "Alchemist Granika",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "overthere/an_undead_foreman.lua",
+   "npcName": "an undead foreman",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "overthere/an_undead_marine.lua",
+   "npcName": "an undead marine",
+   "say": false,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": true
+  },
+  {
+   "source": "takp-quests",
+   "file": "overthere/Astral_Projection.lua",
+   "npcName": "Astral Projection",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "overthere/a_cliff_golem.lua",
+   "npcName": "a cliff golem",
+   "say": false,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": true
+  },
+  {
+   "source": "takp-quests",
+   "file": "overthere/a_glowing_cliff_golem.lua",
+   "npcName": "a glowing cliff golem",
+   "say": false,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "overthere/Bloated_Belly.lua",
+   "npcName": "Bloated Belly",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "overthere/Brinaa_Darkpact.lua",
+   "npcName": "Brinaa Darkpact",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "overthere/Bukuku_Wolffeetz.lua",
+   "npcName": "Bukuku Wolffeetz",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "overthere/Captain_Rottgrime.lua",
+   "npcName": "Captain Rottgrime",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "overthere/Dom_K-Perl.lua",
+   "npcName": "Dom K-Perl",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "overthere/Dragoon_Barber_W-Selo.lua",
+   "npcName": "Dragoon Barber W-Selo",
+   "say": false,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": true
+  },
+  {
+   "source": "takp-quests",
+   "file": "overthere/Dragoon_T-Vex.lua",
+   "npcName": "Dragoon T-Vex",
+   "say": false,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": true
+  },
+  {
+   "source": "takp-quests",
+   "file": "overthere/Dragoon_TVem.lua",
+   "npcName": "Dragoon TVem",
+   "say": false,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": true
+  },
+  {
+   "source": "takp-quests",
+   "file": "overthere/Dragoon_V-Lask.lua",
+   "npcName": "Dragoon V-Lask",
+   "say": false,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": true
+  },
+  {
+   "source": "takp-quests",
+   "file": "overthere/Dragoon_V-Resh.lua",
+   "npcName": "Dragoon V-Resh",
+   "say": false,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": true
+  },
+  {
+   "source": "takp-quests",
+   "file": "overthere/Drixiv_Arcut.lua",
+   "npcName": "Drixiv Arcut",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "overthere/Dyth_X-Teria.lua",
+   "npcName": "Dyth X-Teria",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "overthere/Finlay_Kitoran.lua",
+   "npcName": "Finlay Kitoran",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "overthere/Galdon_Vok_Nir.lua",
+   "npcName": "Galdon Vok Nir",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "overthere/General_V-Deers.lua",
+   "npcName": "General V-Deers",
+   "say": false,
+   "trade": true,
+   "death": false,
+   "timer": true,
+   "signal": true
+  },
+  {
+   "source": "takp-quests",
+   "file": "overthere/Gogu_the_Smasher.lua",
+   "npcName": "Gogu the Smasher",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "overthere/Impaler_Tzilug.lua",
+   "npcName": "Impaler Tzilug",
+   "say": false,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "overthere/Kelsi_Q-Grinol.lua",
+   "npcName": "Kelsi Q-Grinol",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "overthere/Kurron_Ni.lua",
+   "npcName": "Kurron Ni",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "overthere/Lissa_T-Born.lua",
+   "npcName": "Lissa T-Born",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "overthere/Modani_Qu-Loni.lua",
+   "npcName": "Modani Qu-Loni",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "overthere/Nekexin_Virulence.lua",
+   "npcName": "Nekexin Virulence",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "overthere/Siladdarae_N-Riese.lua",
+   "npcName": "Siladdarae N-Riese",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "overthere/Slicia_J-Singe.lua",
+   "npcName": "Slicia J-Singe",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "overthere/Soulbinder_Kardin.lua",
+   "npcName": "Soulbinder Kardin",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "overthere/Tektite.lua",
+   "npcName": "Tektite",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "overthere/Tin_Banker_I.lua",
+   "npcName": "Tin Banker I",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "overthere/Tin_Merchant_I.lua",
+   "npcName": "Tin Merchant I",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "overthere/Tin_Merchant_II.lua",
+   "npcName": "Tin Merchant II",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "overthere/Tin_Merchant_III.lua",
+   "npcName": "Tin Merchant III",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "overthere/Tin_Merchant_IV.lua",
+   "npcName": "Tin Merchant IV",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "overthere/Tin_Merchant_IX.lua",
+   "npcName": "Tin Merchant IX",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "overthere/Tin_Merchant_V.lua",
+   "npcName": "Tin Merchant V",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "overthere/Tin_Merchant_VI.lua",
+   "npcName": "Tin Merchant VI",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "overthere/Tin_Merchant_VII.lua",
+   "npcName": "Tin Merchant VII",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "overthere/Tin_Merchant_VIII.lua",
+   "npcName": "Tin Merchant VIII",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "overthere/Tin_Merchant_X.lua",
+   "npcName": "Tin Merchant X",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "overthere/Tin_Merchant_XI.lua",
+   "npcName": "Tin Merchant XI",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "overthere/Utandar_Rizndown.lua",
+   "npcName": "Utandar Rizndown",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "overthere/Vaean_the_Night.lua",
+   "npcName": "Vaean the Night",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "overthere/Vizra_L-Nizlon.lua",
+   "npcName": "Vizra L-Nizlon",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "overthere/Xlixinar_Arcut.lua",
+   "npcName": "Xlixinar Arcut",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "overthere/#an_undead_marine.pl",
+   "npcName": "an undead marine",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "overthere/#A_Corrupted_Koalindl.lua",
+   "npcName": "A Corrupted Koalindl",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "overthere/#High_Priest_I-Xar.pl",
+   "npcName": "High Priest I-Xar",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": true
+  },
+  {
+   "source": "peq-quests",
+   "file": "overthere/#Irionu_Bastun.pl",
+   "npcName": "Irionu Bastun",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "overthere/#Translocator_Breya.pl",
+   "npcName": "Translocator Breya",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "overthere/#Yiln_Darksly.pl",
+   "npcName": "Yiln Darksly",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "overthere/#_#_6.pl",
+   "npcName": "#",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "overthere/93182.pl",
+   "npcName": "",
+   "say": false,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "overthere/93301.lua",
+   "npcName": "",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "overthere/93304.pl",
+   "npcName": "",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "overthere/93305.pl",
+   "npcName": "",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "overthere/Alchemist_Granika.pl",
+   "npcName": "Alchemist Granika",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "overthere/an_undead_foreman.pl",
+   "npcName": "an undead foreman",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "overthere/an_undead_marine.pl",
+   "npcName": "an undead marine",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": true
+  },
+  {
+   "source": "peq-quests",
+   "file": "overthere/Astral_Projection.pl",
+   "npcName": "Astral Projection",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "overthere/a_cliff_golem.pl",
+   "npcName": "a cliff golem",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": true
+  },
+  {
+   "source": "peq-quests",
+   "file": "overthere/a_glowing_cliff_golem.pl",
+   "npcName": "a glowing cliff golem",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "overthere/Brinaa_Darkpact.pl",
+   "npcName": "Brinaa Darkpact",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "overthere/Bukuku_Wolffeetz.pl",
+   "npcName": "Bukuku Wolffeetz",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "overthere/Captain_Rottgrime.pl",
+   "npcName": "Captain Rottgrime",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "overthere/Dom_K-Perl.pl",
+   "npcName": "Dom K-Perl",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "overthere/Dragoon_Barber_W-Selo.pl",
+   "npcName": "Dragoon Barber W-Selo",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": true
+  },
+  {
+   "source": "peq-quests",
+   "file": "overthere/Dragoon_T-Vem.pl",
+   "npcName": "Dragoon T-Vem",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": true
+  },
+  {
+   "source": "peq-quests",
+   "file": "overthere/Dragoon_T-Vex.pl",
+   "npcName": "Dragoon T-Vex",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": true
+  },
+  {
+   "source": "peq-quests",
+   "file": "overthere/Dragoon_V-Lask.pl",
+   "npcName": "Dragoon V-Lask",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": true
+  },
+  {
+   "source": "peq-quests",
+   "file": "overthere/Dragoon_V-Resh.pl",
+   "npcName": "Dragoon V-Resh",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": true
+  },
+  {
+   "source": "peq-quests",
+   "file": "overthere/Drixiv_Arcut.pl",
+   "npcName": "Drixiv Arcut",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "overthere/Dyth_X-Teria.pl",
+   "npcName": "Dyth X-Teria",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "overthere/Galdon_Vok_Nir.lua",
+   "npcName": "Galdon Vok Nir",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "overthere/General_V-Deers.pl",
+   "npcName": "General V-Deers",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": true,
+   "signal": true
+  },
+  {
+   "source": "peq-quests",
+   "file": "overthere/Gogu_the_Smasher.pl",
+   "npcName": "Gogu the Smasher",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "overthere/Impaler_Tzilug.pl",
+   "npcName": "Impaler Tzilug",
+   "say": false,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "overthere/Ixpacan.pl",
+   "npcName": "Ixpacan",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "overthere/Kurron_Ni.pl",
+   "npcName": "Kurron Ni",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "overthere/Modani_Qu-Loni.pl",
+   "npcName": "Modani Qu-Loni",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "overthere/Nekexin_Virulence.pl",
+   "npcName": "Nekexin Virulence",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "overthere/Osvima_K-Matim.pl",
+   "npcName": "Osvima K-Matim",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "overthere/player.pl",
+   "npcName": "player",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "overthere/Pungub_Brawlum.pl",
+   "npcName": "Pungub Brawlum",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "overthere/Siladdarae_N-Riese.pl",
+   "npcName": "Siladdarae N-Riese",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "overthere/Slicia_J-Singe.pl",
+   "npcName": "Slicia J-Singe",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "overthere/Soulbinder_Kardin.pl",
+   "npcName": "Soulbinder Kardin",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "overthere/Tektite.pl",
+   "npcName": "Tektite",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "overthere/Tin_Banker_Assistant.pl",
+   "npcName": "Tin Banker Assistant",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "overthere/Utandar_Rizndown.pl",
+   "npcName": "Utandar Rizndown",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "overthere/Vaean_the_Night.pl",
+   "npcName": "Vaean the Night",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "overthere/Vaxxim_T-Quoren.pl",
+   "npcName": "Vaxxim T-Quoren",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "overthere/Xlixinar_Arcut.pl",
+   "npcName": "Xlixinar Arcut",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  }
+ ],
+ "issues": [
+  {
+   "code": "floorMismatch",
+   "ref": "takp:343479",
+   "detail": "z 55.6, surfaces [-726.2,40.6,1136.6]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:343487",
+   "detail": "z -698.7, surfaces [-726.3,-718.1,-713.9,-668.1,-53.1,1136.6]"
+  },
+  {
+   "code": "duplicatePoint",
+   "ref": "takp:343539",
+   "detail": "same group and place as takp:343538"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:343738",
+   "detail": "z -44.2, surfaces [-726.2,-305.5,-107.1,-64.3,-61.2,1136.6]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:343739",
+   "detail": "z -37.47, surfaces [-726.2,-305.5,-53.1,1136.6]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:361444",
+   "detail": "z 0, surfaces [-726.2,-107.1,-53.1,-45.2,-42.5,7.4,8.7,120.2,1136.6]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:367941",
+   "detail": "z 0, surfaces [-726.2,-546.2,1136.6]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:368242",
+   "detail": "z -181, surfaces [-726.2,-336.4,1136.6]"
+  },
+  {
+   "code": "duplicatePoint",
+   "ref": "takp:368245",
+   "detail": "same group and place as takp:368244"
+  },
+  {
+   "code": "duplicatePoint",
+   "ref": "takp:368246",
+   "detail": "same group and place as takp:368244"
+  },
+  {
+   "code": "duplicatePoint",
+   "ref": "takp:368247",
+   "detail": "same group and place as takp:368244"
+  },
+  {
+   "code": "duplicatePoint",
+   "ref": "takp:368249",
+   "detail": "same group and place as takp:368248"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:1151",
+   "detail": "z -179.93, surfaces [-726.2,-323.5,1136.6]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:1152",
+   "detail": "z -179.9, surfaces [-726.2,-326.5,-305.5,1136.6]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:17889",
+   "detail": "z -37.4, surfaces [-726.2,-305.5,-53.1,1136.6]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:17890",
+   "detail": "z -45.5, surfaces [-726.2,-305.5,-107.1,-64.3,-61.2,1136.6]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:17908",
+   "detail": "z -536.38, surfaces [-726.2,-550.1,-548,1136.6]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:18059",
+   "detail": "z -181, surfaces [-726.2,-336.6,1136.6]"
+  }
+ ]
+}

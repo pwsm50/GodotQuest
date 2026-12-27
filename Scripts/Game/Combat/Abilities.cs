@@ -111,7 +111,8 @@ public sealed class AbilityDef
         ? int.Parse(flag["goodwill:".Length..]) is var points && IsSong ? points + points * level : points : 0;
     public bool LendsGoodwill => GoodwillAt(1) > 0;
     public bool IsSong => Kind == AbilityKind.Song;
-    public bool HasVendorScroll => Kind != AbilityKind.Instrument;
+    public bool HasVendorScroll => Kind != AbilityKind.Instrument && !IsTracking;
+    public bool IsTracking => SkillId == SkillDatabase.Track;
     public bool IsSpell => Kind == AbilityKind.Spell;
     public bool IsManaUser => ManaCost > 0f;
     public bool IsPetSummon => !string.IsNullOrWhiteSpace(PetTemplateId);
@@ -450,7 +451,7 @@ public static class AbilityDatabase
     {
         Ability("RANGER", "ranger_taunt", "Taunt", 1, AbilityTarget.SingleEnemy, "Taunt", "Try to make the enemy attack you.", recast: 6f, flags: "taunt");
         Ability("RANGER", "ranger_kick", "Kick", 1, AbilityTarget.SingleEnemy, "Kick", "A basic kick.", recast: 8f, dmgMin: 1f, dmgMax: 4f);
-        Ability("RANGER", "ranger_track", "Track", 1, AbilityTarget.Self, "Sense Heading", "Sense the nearest hostile creature (utility).", recast: 5f);
+        Ability("RANGER", "ranger_track", "Track", 1, AbilityTarget.Self, SkillDatabase.Track, "Look for the tracks of nearby creatures. Opens the map.", recast: 5f);
         Spell("RANGER", "ranger_flame_lick", "Flame Lick", 9, MagicSchool.Evocation, AbilityTarget.SingleEnemy, "A fire damage-over-time spell.", 12f, 2f, hpTick: -4, duration: 18f, resist: ResistType.Fire);
         Spell("RANGER", "ranger_skin_like_wood", "Skin like Wood", 9, MagicSchool.Abjuration, AbilityTarget.SingleAlly, "Toughens skin: +8 AC for 6 minutes.", 10f, 2.5f, ac: 8, duration: 360f);
         Spell("RANGER", "ranger_minor_healing", "Minor Healing", 10, MagicSchool.Alteration, AbilityTarget.SingleAlly, "Heals a small amount of damage.", 7f, 2f, healMin: 10f, healMax: 20f);
@@ -477,6 +478,7 @@ public static class AbilityDatabase
 
     private static void BuildDruid()
     {
+        Ability("DRUID", "druid_track", "Track", 20, AbilityTarget.Self, SkillDatabase.Track, "Look for the tracks of nearby creatures. Opens the map.", recast: 5f);
         Spell("DRUID", "druid_minor_healing", "Minor Healing", 1, MagicSchool.Alteration, AbilityTarget.SingleAlly, "Heals a small amount of damage.", 7f, 2f, healMin: 10f, healMax: 20f);
         Spell("DRUID", "druid_burst_of_flame", "Burst of Flame", 1, MagicSchool.Evocation, AbilityTarget.SingleEnemy, "A small burst of fire damage.", 5f, 1.5f, dmgMin: 3f, dmgMax: 6f, resist: ResistType.Fire);
         Spell("DRUID", "druid_skin_like_wood", "Skin like Wood", 3, MagicSchool.Abjuration, AbilityTarget.SingleAlly, "Toughens skin: +8 AC for 6 minutes.", 10f, 2.5f, ac: 8, duration: 360f);
@@ -504,6 +506,7 @@ public static class AbilityDatabase
 
     private static void BuildBard()
     {
+        Ability("BARD", "bard_track", "Track", 35, AbilityTarget.Self, SkillDatabase.Track, "Look for the tracks of nearby creatures. Opens the map.", recast: 5f);
         Ability("BARD", "bard_melody", "Melody", 1, AbilityTarget.Self, "Singing", "Start or stop the melody loop (utility, no mana).", recast: 1f);
         // Classic bard song list and levels from docs/reference/classes-leveling.md / Project 1999 Wiki. Instruments corrected from P99: Chant = percussion, Chords/Hymn = stringed, Selo's = percussion, Jonthan's = singing.
         Song("bard_chant_of_battle", "Chant of Battle", 1, BardInstrument.Percussion, AbilityTarget.Group, "Party: +5 STR, +5 DEX and +1 AC (grows with level).", ac: 2, stats: "STR:5,DEX:5");
@@ -633,6 +636,10 @@ public static class ProgressionHelper
             if (character.HasLearned(ability.Id)) continue;
             if (character.LearnAbility(ability.Id, "auto")) learned.Add(ability.Id);
         }
+        // Nobody sells tracking, so Bards learn it with the level too.
+        foreach (AbilityDef ability in AbilityDatabase.All)
+            if (ability.IsTracking && ability.Level <= character.Level && ability.ClassName == AbilityDatabase.NormalizeClass(character.Class.ToString())
+                && !character.HasLearned(ability.Id) && character.LearnAbility(ability.Id, "auto")) learned.Add(ability.Id);
         return learned;
     }
 }

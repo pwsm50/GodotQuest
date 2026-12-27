@@ -276,6 +276,7 @@ public partial class GameplaySession : Node
         AddChild(Sounds = new CombatSounds(_world, this));
         yield return "sounds";
         WireEvents();
+        WireTracking();
         yield return "events";
         RegisterEditablePanels();
         _world.Hud.EnableWindowHandles();
@@ -466,6 +467,7 @@ public partial class GameplaySession : Node
     private void OnLeveledUp(int level)
     {
         ProgressionHelper.LearnAutoAbilities(Character);
+        LearnToTrack();
         ActionBar.Refresh();
         Sheet.Refresh();
         Escape.RefreshDebugLabels();
@@ -484,6 +486,7 @@ public partial class GameplaySession : Node
 
     private void OnDebugLevelChanged(int level)
     {
+        Character.ResetDebugSkills();
         // Debug jumps should also have level-appropriate weapon/defense/casting skills.
         SkillDatabase.SetAllSkillsToCap(Character);
         ProgressionHelper.LearnAutoAbilities(Character);
@@ -813,6 +816,9 @@ public partial class GameplaySession : Node
         {
             SetAllAbilities(false);
             IconPicker?.Close();
+            SkillTuner?.Hide();
+            Character.ResetDebugSkills();
+            _tracker.LookSoon();
             DebugTools?.SetProtection(false, false);
             foreach (var mob in _combatMobs.Values) mob.DebugUnkillable = false;
         }
@@ -842,6 +848,7 @@ public partial class GameplaySession : Node
             DebugTools.Hide();
             IconPicker.Open();
         };
+        DebugTools.TuneSkills += OpenSkillTuner;
         DebugTools.ShowAllAbilities(Character.AllAbilities);
     }
 
@@ -996,6 +1003,7 @@ public partial class GameplaySession : Node
                 (LootPanel.Visible,LootPanel.Layer,LootPanel.Close),
                 (MacroEditor.Visible,MacroEditor.Layer,MacroEditor.Close),
                 (IconPicker?.Visible == true, IconPickerUI.WindowLayer, () => IconPicker?.Close()),
+                (SkillTuner?.Visible == true, SkillTunerUI.WindowLayer, () => SkillTuner?.Hide()),
                 (DebugTools?.Visible == true, 23, () => DebugTools?.Hide()),
                 (Vendor.IsOpen,Vendor.Layer,Vendor.Close),
                 (Sheet.IsOpen,Sheet.Layer,Sheet.Close),
@@ -1198,6 +1206,7 @@ public partial class GameplaySession : Node
         ulong actorStart = Time.GetTicksUsec();
         if (Actors != null) Actors.Sync(step, _world.CameraRig.Camera.GlobalPosition);
         ActorSyncMs = (Time.GetTicksUsec() - actorStart) / 1000.0;
+        TickTracking(step, pp);
         UpdateInputState();
         Equipment?.SyncPivot();
 

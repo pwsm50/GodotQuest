@@ -1,0 +1,529 @@
+{
+ "schemaVersion": 1,
+ "zone": "veeshan",
+ "stats": {
+  "takpPoints": 75,
+  "takpGroups": 11,
+  "takpGrids": 28,
+  "takpWaypoints": 354,
+  "peqPoints": 0,
+  "peqGrids": 0,
+  "samePlace": 0,
+  "multiEntryGroups": 3,
+  "linkedPools": 0,
+  "rares": 6,
+  "laterOnlyPoints": 0,
+  "flaggedPoints": 0,
+  "byKind": {
+   "mob": 69,
+   "named": 6
+  },
+  "issues": {
+   "floorMismatch": 29
+  }
+ },
+ "transform": {
+  "method": "share of spawn points with a surface 10 below to 3 above the origin in the extracted collision mesh, for all 8 axis conventions",
+  "verified": true,
+  "best": {
+   "sceneX": "-y",
+   "sceneZ": "x",
+   "supported": 46,
+   "tested": 75
+  },
+  "runnerUp": {
+   "sceneX": "-y",
+   "sceneZ": "-x",
+   "supported": 6
+  },
+  "recommendedGameMetres": "(-y, z, x) * 0.3048"
+ },
+ "crossCheck": {
+  "eqAtlas": {
+   "url": "https://eqatlas.ca/veeshanspeak.html",
+   "textDate": "05/17/03",
+   "mapDate": null,
+   "maintainerUpdated": null,
+   "types": [
+    "Racnar",
+    "Raptors",
+    "Lava Drake",
+    "Guardian Wurms"
+   ],
+   "notable": [
+    "Druushk",
+    "Hoshkar",
+    "Nexona",
+    "Phara Dar",
+    "Silverwing",
+    "Xygoz"
+   ],
+   "unmatchedTypes": [
+    "Raptors"
+   ],
+   "unmatchedNotable": []
+  },
+  "eqlWiki": null,
+  "wikiTimerTable": null,
+  "modalRespawnSeconds": 144
+ },
+ "scriptedSpawns": [
+  {
+   "call": "spawn2",
+   "npcTypeId": null,
+   "grid": null,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 30,
+   "source": "takp-quests",
+   "file": "veeshan/guardian_wurm.lua",
+   "name": null
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": null,
+   "grid": null,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 33,
+   "source": "takp-quests",
+   "file": "veeshan/guardian_wurm.lua",
+   "name": null
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 108518,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 10,
+   "source": "peq-quests",
+   "file": "veeshan/108048.pl",
+   "name": "lava drake"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 108518,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 11,
+   "source": "peq-quests",
+   "file": "veeshan/108048.pl",
+   "name": "lava drake"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 108518,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 14,
+   "source": "peq-quests",
+   "file": "veeshan/108048.pl",
+   "name": "lava drake"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 108518,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 15,
+   "source": "peq-quests",
+   "file": "veeshan/108048.pl",
+   "name": "lava drake"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 108518,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 16,
+   "source": "peq-quests",
+   "file": "veeshan/108048.pl",
+   "name": "lava drake"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 108518,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 19,
+   "source": "peq-quests",
+   "file": "veeshan/108048.pl",
+   "name": "lava drake"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 108518,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 20,
+   "source": "peq-quests",
+   "file": "veeshan/108048.pl",
+   "name": "lava drake"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 108518,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 21,
+   "source": "peq-quests",
+   "file": "veeshan/108048.pl",
+   "name": "lava drake"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 108518,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 22,
+   "source": "peq-quests",
+   "file": "veeshan/108048.pl",
+   "name": "lava drake"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 108518,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 25,
+   "source": "peq-quests",
+   "file": "veeshan/108048.pl",
+   "name": "lava drake"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 108518,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 26,
+   "source": "peq-quests",
+   "file": "veeshan/108048.pl",
+   "name": "lava drake"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 108518,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 27,
+   "source": "peq-quests",
+   "file": "veeshan/108048.pl",
+   "name": "lava drake"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 108518,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 28,
+   "source": "peq-quests",
+   "file": "veeshan/108048.pl",
+   "name": "lava drake"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 108518,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 29,
+   "source": "peq-quests",
+   "file": "veeshan/108048.pl",
+   "name": "lava drake"
+  }
+ ],
+ "scripts": [
+  {
+   "source": "takp-quests",
+   "file": "veeshan/guardian_wurm.lua",
+   "npcName": "guardian wurm",
+   "say": false,
+   "trade": false,
+   "death": true,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "veeshan/Phara_Dar.lua",
+   "npcName": "Phara Dar",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": true
+  },
+  {
+   "source": "peq-quests",
+   "file": "veeshan/108040.pl",
+   "npcName": "",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "veeshan/108043.pl",
+   "npcName": "",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "veeshan/108047.pl",
+   "npcName": "",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "veeshan/108048.pl",
+   "npcName": "",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "veeshan/108050.pl",
+   "npcName": "",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "veeshan/108053.pl",
+   "npcName": "",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "veeshan/player.pl",
+   "npcName": "player",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "veeshan/Vrabbit_Xloren.pl",
+   "npcName": "Vrabbit Xloren",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  }
+ ],
+ "issues": [
+  {
+   "code": "floorMismatch",
+   "ref": "takp:364591",
+   "detail": "z 697.9, surfaces [678,759.7]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:364592",
+   "detail": "z 692.2, surfaces [679.7,759.7]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:364593",
+   "detail": "z 459.8, surfaces [439.8,519.8,639.8,736.5]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:364602",
+   "detail": "z 688.3, surfaces [668.4,759.7]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:364603",
+   "detail": "z 609.7, surfaces [219.9,250.8,569.8,589.8,744.6]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:364604",
+   "detail": "z 614.1, surfaces [593.8,689.9]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:364609",
+   "detail": "z 459.82, surfaces [439.8,519.8]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:364611",
+   "detail": "z 459.8, surfaces [439.8,519.8]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:364612",
+   "detail": "z 439.8, surfaces [419.8,519.8]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:364613",
+   "detail": "z 378.8, surfaces [358.8,454.7,479.8,495.9]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:364614",
+   "detail": "z 219.9, surfaces [198.9,296.3]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:364617",
+   "detail": "z 219.9, surfaces [199.9,279.9]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:364618",
+   "detail": "z 91.7, surfaces [40,71.2,172.4,279.9]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:364619",
+   "detail": "z 378.8, surfaces [358.8,479.8]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:364620",
+   "detail": "z 59.97, surfaces [40,357.9,366.9,429.8]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:364621",
+   "detail": "z 449.3, surfaces [419.8,436.8,519.8]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:364622",
+   "detail": "z 449.3, surfaces [406.4,416.8,419.8,436.8,519.8]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:364623",
+   "detail": "z 299.8, surfaces [279.9,359.8]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:364624",
+   "detail": "z 292.3, surfaces [279.9,359.8]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:364625",
+   "detail": "z 292.3, surfaces [279.9,359.8]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:364626",
+   "detail": "z 292.3, surfaces [279.9,439.8]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:364631",
+   "detail": "z 779.6, surfaces [759.7,839.7]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:364632",
+   "detail": "z 772.1, surfaces [759.7,839.7]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:364633",
+   "detail": "z 772.1, surfaces [759.7,839.7]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:364634",
+   "detail": "z 772.1, surfaces [759.7,839.7]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:364637",
+   "detail": "z 450.9, surfaces [439.8,519.8]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:364639",
+   "detail": "z 459.8, surfaces [439.8,519.8,659.8,759.7]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:364644",
+   "detail": "z 685.4, surfaces [672.9,759.7]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:364645",
+   "detail": "z 689.4, surfaces [669.5,759.7]"
+  }
+ ]
+}

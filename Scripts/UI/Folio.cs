@@ -9,7 +9,7 @@ internal static class Folio
     public const HorizontalAlignment Right = HorizontalAlignment.Right, Center = HorizontalAlignment.Center;
     // Panels are also built off the main thread.
     private static readonly System.Collections.Concurrent.ConcurrentDictionary<(bool, bool, int), Font> Fonts = new();
-    private static Font Typeface(bool serif, bool bold, int spacing)
+    internal static Font Typeface(bool serif, bool bold, int spacing)
     {
         var key = (serif, bold, spacing);
         if (!Fonts.TryGetValue(key, out var font))
@@ -143,7 +143,7 @@ internal static class Folio
             root.Resized += Layout;
             Layout();
         }
-        else _ = new FloatingPanel(root,win,root.Name.ToString(),.55f,new Vector2(root.Name.ToString() switch { "CharacterSheetRoot"=>.04f, "QuestJournalRoot"=>.93f, _=>.47f },.36f));
+        else _ = new FloatingPanel(root,win,root.Name.ToString(),root.Name=="WorldMap" ? .75f : .55f,new Vector2(root.Name.ToString() switch { "CharacterSheetRoot"=>.04f, "QuestJournalRoot"=>.93f, _=>.47f },.36f));
         Shade(win, 2, 2, w - 4, 160, "29272a", "171922");
         Shade(win, 2, h - 76, w - 4, 74, "0b0c11", "090a10");
         Rule(win, 2, 162, w - 4);
@@ -273,6 +273,7 @@ internal static class Folio
                 "Stringed" => "M55 53L70 30L80 37L63 58A15 15 0 1 1 55 53ZM47 65A4 4 0 1 1 55 65A4 4 0 1 1 47 65M51 65L71 40",
                 "Singing" => "M55 65V32L73 38V46L55 41M38 65A9 9 0 1 0 56 65A9 9 0 1 0 38 65M32 38H44M38 32V44",
                 "note" => "M44 66V37L73 30V60M44 46L73 39M27 66A9 9 0 1 0 45 66A9 9 0 1 0 27 66M55 60A9 9 0 1 0 73 60A9 9 0 1 0 55 60",
+                "compass" => "M28 54A26 26 0 1 0 80 54A26 26 0 1 0 28 54M64 44L58 58L44 64L50 50ZM54 28V34M54 74V80M28 54H34M74 54H80",
                 "moon" => "M59 32A22 22 0 1 0 75 67A23 23 0 0 1 59 32Z",
                 "crown" => "M30 39L43 50L54 32L65 50L78 39L73 67H35ZM35 74H73",
                 "eye" => "M27 54Q54 22 81 54Q54 86 27 54ZM46 54A8 8 0 1 0 62 54A8 8 0 1 0 46 54",
