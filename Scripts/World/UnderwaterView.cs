@@ -11,29 +11,44 @@ internal sealed partial class UnderwaterView : CanvasLayer
     /// <summary>How clear lava is, in metres: at this distance a third of the picture is left. The one value to change for more or less.</summary>
     internal const float LavaSight = 18f;
 
+    /// <summary>The same for sludge.</summary>
+    internal const float SludgeSight = 30f;
+    /// <summary>How long filth runs off the view after coming up out of sludge.</summary>
+    private const float DripSeconds = 2.2f;
+
     private readonly ZoneRegions _water;
     private readonly ZoneSky _sky;
     private readonly ShaderMaterial _shader = new();
     private readonly ColorRect _screen = new();
-    private float _amount, _thinned, _portrait;
-    private List<ShaderMaterial>? _surfaces;
+    private float _amount, _thinned, _portrait, _drip;
+    private List<ShaderMaterial>? _surfaces, _sludge;
+    private SludgeSurface.Filth _filth;
 
     internal bool Submerged { get; private set; }
     internal bool InLava { get; private set; }
     internal bool InSlime { get; private set; }
+    internal bool InSludge { get; private set; }
 
-    internal UnderwaterView(ZoneRegions water, ZoneSky sky)
+    internal UnderwaterView(ZoneRegions water, ZoneSky sky, string zone)
     {
         Name = "UnderwaterView";
         // Over the 3D view, under every panel.
         Layer = -10;
         _water = water;
         _sky = sky;
+        _filth = SludgeSurface.Of(zone);
     }
 
     public override void _Ready()
     {
         _shader.Shader = GD.Load<Shader>("res://Shaders/underwater.gdshader");
+        if (_water.HasSludge)
+        {
+            _shader.SetShaderParameter("clouds", LavaSurface.Clouds);
+            // A canvas works with screen colours.
+            _shader.SetShaderParameter("muck_dark", Screen(_filth.Bile * 1.3f));
+            _shader.SetShaderParameter("muck_light", Screen(_filth.Scum * .8f));
+        }
         _screen.Material = _shader;
         _screen.MouseFilter = Control.MouseFilterEnum.Ignore;
         _screen.SetAnchorsPreset(Control.LayoutPreset.FullRect);
@@ -45,7 +60,8 @@ internal sealed partial class UnderwaterView : CanvasLayer
     public override void _ExitTree()
     {
         if (Submerged) _sky.Surface();
-        Submerged = InLava = InSlime = false;
+        Submerged = InLava = InSlime = InSludge = false;
+        _drip = 0f;
         if (_thinned > 0f) ThinLava(0f);
     }
 
@@ -54,29 +70,49 @@ internal sealed partial class UnderwaterView : CanvasLayer
         if (GetViewport().GetCamera3D() is not { } camera) return;
         // 1 on the select screen, falling to 0 as the camera swings into the game.
         float portrait = camera is CharacterShot shot ? shot.Portrait : 0f;
-        ThinLava(portrait > 0f && _water.IsLava(((CharacterShot)camera).Subject + Vector3.Up * .3f) ? portrait : 0f);
+        var subject = portrait > 0f ? ((CharacterShot)camera).Subject + Vector3.Up * .3f : default;
+        ThinLava(portrait > 0f && (_water.IsLava(subject) || _water.IsSludge(subject)) ? portrait : 0f);
 
-        bool wet = _water.Contains(camera.GlobalPosition), lava = wet && _water.IsLava(camera.GlobalPosition), slime = wet && _water.IsSlime(camera.GlobalPosition);
-        if (wet != Submerged || lava != InLava || slime != InSlime || wet && portrait != _portrait)
+        bool wet = _water.Contains(camera.GlobalPosition), sludge = wet && _water.IsSludge(camera.GlobalPosition), lava = wet && !sludge && _water.IsLava(camera.GlobalPosition), slime = wet && _water.IsSlime(camera.GlobalPosition);
+        if (wet != Submerged || lava != InLava || slime != InSlime || sludge != InSludge || wet && portrait != _portrait)
         {
             // The murk switches at once: a fade would show clear water for a moment.
+            _drip = InSludge && !wet && portrait == 0f ? 1f : 0f;
             Submerged = wet;
+            InSludge = sludge;
             InLava = lava;
             InSlime = slime;
             _portrait = portrait;
-            if (wet) _shader.SetShaderParameter("tint", lava ? new Color(1f, .80f, .64f) : slime ? new Color(.62f, .92f, .45f) : new Color(.62f, .88f, .95f));
+            if (wet) _shader.SetShaderParameter("tint", sludge ? new Color(.90f, .88f, .60f) : lava ? new Color(1f, .80f, .64f) : slime ? new Color(.62f, .92f, .45f) : new Color(.62f, .88f, .95f));
             // Lava glows by itself. The rest gets darker with the hour, but one still sees a few strokes ahead.
             var light = Colors.White.Lerp(_sky.Look.Light, .75f);
             float Thick(float density, float clear = .02f) => Mathf.Lerp(density, MathF.Min(density, clear), portrait);
-            if (lava) _sky.Dive(new Color(.85f, .20f, .03f).Lerp(new Color(.50f, .17f, .06f), portrait), Thick(1f / LavaSight, .009f));
+            if (sludge) _sky.Dive(Fog(_filth) * light, Thick(1f / SludgeSight, .012f));
+            else if (lava) _sky.Dive(new Color(.85f, .20f, .03f).Lerp(new Color(.50f, .17f, .06f), portrait), Thick(1f / LavaSight, .009f));
             else if (slime) _sky.Dive(new Color(.13f, .24f, .05f) * light, Thick(.3f));
             else if (wet) _sky.Dive(new Color(.09f, .34f, .40f) * light, Thick(.026f));
             else _sky.Surface();
         }
         _amount = InLava ? 1f : Mathf.MoveToward(_amount, wet ? 1f : 0f, (float)delta * 4f);
         _shader.SetShaderParameter("lava", InLava ? 1f - portrait : 0f);
-        _screen.Visible = _amount > 0f;
+        _shader.SetShaderParameter("muck", InSludge ? 1f - portrait : 0f);
+        if (_drip > 0f) _drip = MathF.Max(0f, _drip - (float)delta / DripSeconds);
+        _shader.SetShaderParameter("drip", _drip);
+        _screen.Visible = _amount > 0f || _drip > 0f;
         _shader.SetShaderParameter("amount", _amount);
+    }
+
+    private static Vector3 Screen(Vector3 light)
+    {
+        var c = new Color(light.X, light.Y, light.Z).LinearToSrgb();
+        return new Vector3(c.R, c.G, c.B);
+    }
+
+    /// <summary>The colour everything fades into: scum stirred into the liquid.</summary>
+    private static Color Fog(SludgeSurface.Filth filth)
+    {
+        Vector3 c = Screen(filth.Bile.Lerp(filth.Scum, .22f));
+        return new Color(c.X, c.Y, c.Z);
     }
 
     private void ThinLava(float amount)
@@ -85,5 +121,7 @@ internal sealed partial class UnderwaterView : CanvasLayer
         _thinned = amount;
         _surfaces ??= LavaSurface.Of(GetParent());
         LavaSurface.Thin(_surfaces, 1f - .72f * amount);
+        _sludge ??= SludgeSurface.In(GetParent());
+        foreach (var material in _sludge) material.SetShaderParameter("veil", 1f - .8f * amount);
     }
 }

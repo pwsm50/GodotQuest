@@ -83,6 +83,8 @@ public partial class GameplaySession
     /// <summary>A cleric among the player's friends brings them back once the fight is over.</summary>
     private bool AwaitsResurrection(float step)
     {
+        // Somebody calls, and the player has not answered yet.
+        if (_raiseCall != null && !_released) return true;
         if (_fresh is not { } corpse || _released || (_waited += step) > LongestWaitSeconds) return _raiser is { } && EndWait();
         var healer = _bots.Where(b => b.Up && b.Band is { WithPlayer: true } && At(b.Actor).DistanceTo(At(corpse)) < HealerReachMeters && BestRaise(b) != null)
             .OrderByDescending(b => BestRaise(b)!.Level).FirstOrDefault();
@@ -117,6 +119,7 @@ public partial class GameplaySession
         _fresh = null;
         _raiser = null;
         if (corpse != null && raiser != null) { Raise(corpse, BestRaise(raiser)!, raiser.Actor.Name); return; }
+        if (FollowCall()) return;
         // A bind point that cannot be reached leaves the player here.
         MovePlayer(_spawnPosition);
         string home = QuestRecord.Bind?.Zone ?? _start.ZoneCode;
@@ -126,16 +129,17 @@ public partial class GameplaySession
 
     // ------------------------------------------------------------------------------------------------ resurrection and binding
 
-    private void RaiseOwn(AbilityDef spell)
+    internal void RaiseOwn(AbilityDef spell)
     {
         if (Nearest(c => c.CanRaise) is { } corpse && Away(corpse) <= RaiseReachMeters) Raise(corpse, spell, Character.Name);
-        else ShowMessage("There is no corpse of yours nearby that can be resurrected.");
+        else if (!RaiseOther(spell)) ShowMessage("There is no corpse nearby that can be resurrected.");
     }
 
     private void Raise(PlayerCorpse corpse, AbilityDef spell, string by)
     {
         long back = corpse.Debt * spell.RestoresPercent / 100;
         corpse.Raised = true;
+        _gravesChanged = true;
         corpse.Debt -= back;
         Character.ForgiveDebt(back);
         MovePlayer(At(corpse));
@@ -202,7 +206,7 @@ public partial class GameplaySession
             ShowMessage("You drag your corpse to your feet. Click it to take your belongings.", 5.0);
             WorldChanged?.Invoke();
         }
-        else Say(ChatKind.System, Whereabouts());
+        else if (Nearest() is { } close && Away(close) <= 2f || !DragOther()) Say(ChatKind.System, Whereabouts());
     }
 
     private string Whereabouts()

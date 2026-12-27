@@ -25,7 +25,7 @@ internal sealed partial class ZoneSky : Node3D
     private readonly bool _pinned;
     private readonly ShaderMaterial? _gradient, _dome;
     private readonly DirectionalLight3D? _fill;
-    private MeshInstance3D? _drops;
+    private MeshInstance3D? _drops, _sample;
     private WetGround? _ground;
     private Vector3[]? _faces;
     private MapFileData? _seen;
@@ -56,8 +56,6 @@ internal sealed partial class ZoneSky : Node3D
     internal ZoneSky(string zone, Godot.Environment env, DirectionalLight3D sun, bool pinned)
     {
         (Name, _zone, _env, _sun, _pinned, Mood) = ("ZoneSky", zone, env, sun, pinned, ZoneMood.Of(zone));
-        // The light of a hidden moon would glint white in red puddles.
-        if (Mood.RainColor != null) sun.LightSpecular = 0f;
         if (Mood.Indoors)
         {
             env.BackgroundMode = Godot.Environment.BGMode.Color;
@@ -115,6 +113,10 @@ internal sealed partial class ZoneSky : Node3D
         _ground?.QueueFree();
         _ground = zone == null || Mood.Indoors ? null : new WetGround(zone, Mood.RainColor);
         if (_ground != null) AddChild(_ground);
+        // One card that is never seen. It makes the graphics driver prepare the drops while the zone loads, not as it starts to rain.
+        if (_ground == null || _pinned || _drops != null || _sample != null) return;
+        AddChild(_sample = Everywhere(new MeshInstance3D { Name = "DropSample", Mesh = Cards(1) }));
+        _sample.Mesh.SurfaceSetMaterial(0, new ShaderMaterial { Shader = GD.Load<Shader>("res://Shaders/falling.gdshader") });
     }
 
     /// <summary>What the eye is in instead of air, or null once it is out again.</summary>
@@ -133,7 +135,7 @@ internal sealed partial class ZoneSky : Node3D
         Wet = Mood.Indoors ? 0f : _pinned ? Measured.Strength : Weather.Wet(_zone);
         if (Falls.Strength > 0f || Wet > 0f) FindCover();
         Drops();
-        _ground?.Show(_cover, Noise, Wet, Falls.Kind == Falling.Rain ? Falls.Strength * Falls.Force / 3f : 0f);
+        _ground?.Show(_cover, Noise, Look, Wet, Falls.Kind == Falling.Rain ? Falls.Strength * Falls.Force / 3f : 0f);
     }
 
     private static float Apart(Color a, Color b) => Mathf.Max(Mathf.Abs(a.R - b.R), Mathf.Max(Mathf.Abs(a.G - b.G), Mathf.Abs(a.B - b.B)));
@@ -248,8 +250,10 @@ internal sealed partial class ZoneSky : Node3D
         {
             AddChild(_drops = Everywhere(new MeshInstance3D { Name = "Drops", Mesh = Cards(5200) }));
             var drops = new ShaderMaterial { Shader = GD.Load<Shader>("res://Shaders/falling.gdshader") };
-            if (Mood.RainColor is { } own) drops.SetShaderParameter("rain_color", new Vector3(own.R, own.G, own.B) * 2.2f);
+            if (Mood.RainColor is { } own) drops.SetShaderParameter("rain_color", new Vector3(own.R, own.G, own.B) * 3.4f);
             _drops.Mesh.SurfaceSetMaterial(0, drops);
+            _sample?.QueueFree();
+            _sample = null;
         }
         var look = (ShaderMaterial)_drops.Mesh.SurfaceGetMaterial(0);
         bool snow = Falls.Kind == Falling.Snow;

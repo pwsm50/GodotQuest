@@ -9,6 +9,26 @@
 - A zone's music no longer holds the game up when it starts.
 - See [wormholes](docs/reference/wormhole.md).
 
+## Unreleased — Filth in the Plane of Disease
+
+- The "water" of the Plane of Disease is thick, diseased sludge instead of a painted picture: a wrinkled skin of scum, clots, oily patches, bubbles that swell and burst, and froth along the banks.
+- Under it the view is murky, with shreds floating by, but you can still see your character. Coming up, muck runs down the view for two seconds.
+- It sticks to whoever was in it, drips off, dries, and takes about a minute and a half to come off on land. Clean water washes it off in seconds.
+- The same sludge in the Crypt of Decay, the Planes of Innovation, Torment, Tranquility and Time looks like it too, in brown. Nothing about swimming or damage has changed.
+
+## Unreleased — Kunark, Velious, Luclin and the Planes of Power are inhabited
+
+- 97 zones of the four later expansions have their creatures, townspeople, guards, merchants and raid bosses, with their timers, routes, levels, spells, loot and factions: about 25,500 places to spawn. Each zone is as it was when its own expansion was the newest.
+- Merchants there sell their goods, and quest characters answer.
+- Models that could only stand still now move and fight, among them the Coldain, the sirens and the Iksar skeletons.
+- The old zones keep the creatures of March 2000. Which zones can be reached has not changed.
+
+## Unreleased — The Temple of Solusek Ro opens
+
+- Walking into the entrance in Lavastorm leads to the Temple of Solusek Ro. An unseen object across the tunnel stopped you instead of taking you in.
+- Coming from North Kaladima no longer puts you on top of the tunnel.
+- A new check walks a character into every zone line of a zone, with real movement and collision. See [zone lines](docs/reference/zone-lines.md#code-and-checks).
+
 ## Unreleased — Rainbows of light
 
 - The painted rainbows in the Plane of Air are now soft bands of light with depth. They follow the arc and colours of the original picture, can be seen from every side and from inside, and shimmer and sparkle a little.
@@ -41,7 +61,9 @@
 ## Unreleased — Puddles and red rain
 
 - Rain leaves puddles on flat ground, with rings where drops hit. On slopes the water runs downhill, faster where it is steep. It all dries within some 8 minutes after the rain. Ground under a roof stays dry.
-- It rains red in the Plane of Fear, and more often than before.
+- The water is clear. It is hard to see until the sun or moon glints in it.
+- It rains red in the Plane of Fear, and more often than before. Puddles and streams are red there too.
+- The first rain no longer stops the game for a moment, and wet ground costs little on the graphics card.
 
 ## Unreleased — A bigger moon
 
@@ -51,13 +73,16 @@
 
 - On a server, all players in a zone see and fight the same creatures. Damage, spells on them and whom they attack are shared.
 - Doors, levers and lifts move for everyone.
+- There is a [guide for hosts and players](docs/hosting.md).
+- Players can resurrect each other and drag each other's corpses with leave (`/consent`).
+- Players can trade items and money with each other.
 - Real players can form groups and raids, talk in them, share experience, and heal and strengthen each other.
 - Quests run on the server: talk is heard by those nearby, rewards go to whoever earned them, and called creatures are there for everyone.
 - Things lying on the ground are there once, and the first to pick one up gets it.
 - Everyone sees the same corpses. Loot left lying for 3 minutes is free for all.
 - A creature killed by the first blow of a test player no longer gets up again at full health.
 - Everyone who hurt a creature shares the experience. The loot goes to whoever did the most damage.
-- The server needs the zone files once: start `server-files.cmd` on a computer that plays the game and copy the folder to the server. See [online play](docs/reference/online.md#give-the-server-the-zones).
+- The server needs the zone files once: start `server-files.cmd` on a computer that plays the game and copy the folder to the server. See [online play](docs/hosting.md#give-the-server-its-zones).
 - Game and server must both be updated.
 
 ## Unreleased — Smooth maps to drag and click

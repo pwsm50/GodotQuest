@@ -25,8 +25,6 @@ public partial class GameplaySession
         Loot.Changed += NoteBodies;
         Loot.Collected += id => { if (_lyingSince.Keys.FirstOrDefault(c => c.Id == id) is { } gone) { _lyingSince.Remove(gone); TellBodyGone(id); } };
         Loot.Reached += corpse => Online?.Tell(Msg.ClaimBody, w => w.Write(corpse.Id));
-        Graves.Appeared += (corpse, _) => ShowOwnCorpse(corpse);
-        Graves.Vanished += corpse => TellBodyGone(corpse.Id);
     }
 
     private void TellBody(SharedBody body)
@@ -41,11 +39,6 @@ public partial class GameplaySession
 
     private static Remains Bare(Remains c) => new() { Id = c.Id, Name = c.Name, Model = c.Model, Height = c.Height, X = c.X, Y = c.Y, Z = c.Z, Yaw = c.Yaw, Held = c.Held };
 
-    private void ShowOwnCorpse(PlayerCorpse c)
-    {
-        if (IsHere(c)) TellBody(new SharedBody { Named = true, What = new Remains { Id = c.Id, Name = c.Name, Model = c.Model, Height = c.Height, X = c.X, Y = c.Y, Z = c.Z, Yaw = c.Yaw } });
-    }
-
     /// <summary>Tells the others about kills with something left on them.</summary>
     private void NoteBodies()
     {
@@ -59,7 +52,7 @@ public partial class GameplaySession
     {
         _lyingSince.Clear();
         NoteBodies();
-        foreach (var corpse in Graves.All) ShowOwnCorpse(corpse);
+        _gravesChanged = true;
     }
 
     private void ForgetBodies()

@@ -46,7 +46,45 @@ public sealed class Inventory
     public InventoryItem Root {get;set;}=new(){Slots=new InventoryItem?[12]};
     // Legacy saves and guaranteed quest rewards may exceed the available space.
     public List<string> Overflow {get;set;}=[];
+    /// <summary>What lies in the window of a trade with another player. Null without one. A save keeps it, and loading gives it back.</summary>
+    public InventoryItem? Offer {get;set;}
+    public int OfferCopper {get;set;}
+    /// <summary>The player has accepted the trade, so nothing goes in or out.</summary>
+    internal bool Sealed;
     internal IEnumerable<string> AllIds()=>Root.Contents().SelectMany(x=>Enumerable.Repeat(x.Id,x.Count)).Concat(Overflow);
+
+    internal void OpenOffer(int places) => (Offer,OfferCopper,Sealed)=(new(){Slots=new InventoryItem?[places]},0,false);
+    internal void CloseOffer() => (Offer,OfferCopper,Sealed)=(null,0,false);
+    internal bool InOffer(InventoryItem container)=>Offer!=null && Depth(Offer,container)>=0;
+
+    /// <summary>Takes back what was offered. The result is the coins, which are not kept here.</summary>
+    internal int ReturnOffer()
+    {
+        var (offer,copper)=(Offer,OfferCopper);
+        CloseOffer();
+        foreach(var item in offer?.Slots.OfType<InventoryItem>()??[]) Receive(item);
+        return copper;
+    }
+
+    internal bool HasRoom(int items)=>Containers(Root,0).Sum(bag=>bag.Slots.Count(s=>s==null))>=items;
+
+    /// <summary>Stores an item with everything in it. Without a free slot it waits for one.</summary>
+    internal void Receive(InventoryItem item)
+    {
+        if(!item.Contents().Any())
+        {
+            Overflow.AddRange(Enumerable.Repeat(item.Id,Store(item.Id,item.Count,item.Used)));
+            return;
+        }
+        foreach(var bag in Containers(Root,0))
+            if(Array.IndexOf(bag.Slots,null) is >=0 and var free && Depth(Root,bag)+Height(item)<=10) { bag.Slots[free]=item; return; }
+        Overflow.AddRange(item.Contents().Append(item).SelectMany(x=>Enumerable.Repeat(x.Id,x.Count)));
+    }
+
+    /// <summary>No Drop items stay with their owner, also inside a bag.</summary>
+    internal static bool IsBound(InventoryItem item)=>item.Contents().Append(item).Any(x=>ItemDatabase.Get(x.Id)?.IsNoDrop==true);
+
+    private int Level(InventoryItem container)=>Offer!=null && Depth(Offer,container) is >=0 and var d ? d : Depth(Root,container);
 
     internal int Store(string id,int quantity=1,int used=0)
     {
@@ -76,8 +114,8 @@ public sealed class Inventory
     /// <summary>Puts new items in one chosen slot and returns how many did not fit.</summary>
     internal int StoreAt(InventoryItem to,int dest,string id,int quantity=1,int used=0)
     {
-        int limit=Math.Max(1,ItemDatabase.Get(id)?.StackLimit??1), depth=Depth(Root,to);
-        if(depth is <0 or >=10) return quantity;
+        int limit=Math.Max(1,ItemDatabase.Get(id)?.StackLimit??1), depth=Level(to);
+        if(depth is <0 or >=10 || InOffer(to) && (Sealed || ItemDatabase.Get(id)?.IsNoDrop==true)) return quantity;
         var held=to.Slots[dest];
         if(held!=null && held.Id!=id) return quantity;
         int add=Math.Min(quantity,limit-(held?.Count??0));
@@ -90,13 +128,13 @@ public sealed class Inventory
     /// <summary>Moves part of a stack into an empty slot, or onto a stack of the same item.</summary>
     internal bool Split(InventoryItem from,int index,InventoryItem to,int dest,int count)
     {
-        if(from.Slots[index] is not {} stack || count<1 || count>=stack.Count || to.Slots[dest]==stack) return false;
+        if(from.Slots[index] is not {} stack || count<1 || count>=stack.Count || to.Slots[dest]==stack || Sealed && InOffer(from)) return false;
         int moved=count-StoreAt(to,dest,stack.Id,count);
         stack.Count-=moved;
         return moved>0;
     }
 
-    internal bool Holds(InventoryItem container)=>Depth(Root,container)>=0;
+    internal bool Holds(InventoryItem container)=>Level(container)>=0;
 
     private static IEnumerable<InventoryItem> Containers(InventoryItem parent,int depth)
     {
@@ -138,7 +176,8 @@ public sealed class Inventory
         var b=to.Slots[dest];
         if(a==null || a==b || a==to || a.Contents().Contains(to) ||
             b!=null && (b==from || b.Contents().Contains(from))) return false;
-        if(Depth(Root,to)+Height(a)>10 || b!=null && Depth(Root,from)+Height(b)>10) return false;
+        if(Sealed && (InOffer(from) || InOffer(to)) || InOffer(to) && IsBound(a) || b!=null && InOffer(from) && IsBound(b)) return false;
+        if(Level(to)+Height(a)>10 || b!=null && Level(from)+Height(b)>10) return false;
         if(b?.Id==a.Id && ItemDatabase.Get(a.Id) is {StackLimit:>1} def)
         {
             int add=Math.Min(a.Count,def.StackLimit-b.Count);

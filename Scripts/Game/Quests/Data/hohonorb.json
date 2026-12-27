@@ -1,6 +1,5 @@
 {"zone":"hohonorb","source":"TAKP alkabor_2026-11-18","id":220,"name":"Temple of Marr",
 "types":{
-"220020":{"n":"Lord Mithaniel Marr","m":"hum","k":"Npc","lv":77,"sz":35,"hp":1200000,"d":[435,2096,12],"w":0.6,"r":200,"f":1054},
 "220025":{"n":"A Planar Projection","m":"ele","k":"Npc","lv":1,"sz":6,"hp":25,"d":[1,4,30],"w":0.5,"r":60}
 },
 "groups":{

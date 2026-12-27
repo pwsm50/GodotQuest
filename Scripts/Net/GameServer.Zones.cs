@@ -52,7 +52,7 @@ internal sealed partial class GameServer
         {
             if (!IsProcessing()) { awake.Close(); return; }
             _zones[zone] = awake;
-            (awake.Allies, awake.Looter) = (AlliesOf, LooterOf);
+            (awake.Allies, awake.Looter, awake.Graves) = (AlliesOf, LooterOf, id => GravesFor(id, zone));
             Log($"{ZoneName(zone)} is awake with {awake.Creatures} creatures.");
         }
         foreach (var guest in _guests.Values.Where(g => g.Playing && g.Zone == zone).ToList())

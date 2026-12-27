@@ -394,6 +394,7 @@ internal sealed partial class ZoneMap
         if (name.Contains("invis")) return (Ground.None, false, true);
         if (WaterSurface.Classify(m.Name, zone) != WaterSurface.Kind.None) return (Ground.Water, false, false);
         if (LavaSurface.Classify(m.Name) is LavaSurface.Kind.Pool or LavaSurface.Kind.Fall) return (Ground.Lava, false, false);
+        if (SludgeSurface.Classify(m.Name)) return (Ground.Slime, false, false);
         if (name.Contains("sludge") || name.Contains("slime") || name.Contains("oily")) return (Ground.Slime, false, name.Contains("under"));
         if (m.AlphaMode != 0) return (Ground.None, LeafName().IsMatch(name), true);
         if (PathName().IsMatch(name)) return (Ground.Path, false, false);

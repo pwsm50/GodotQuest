@@ -284,7 +284,7 @@ public sealed partial class WorldSession
 
         session.Sky = EnvironmentBuilder.Build(session.WorldRoot, zoneCode, opts.Shadows, benchmarkMode);
         session.Regions = ZoneRegions.TryLoad(assetsRoot, zoneCode, meta.UnitScale);
-        if (session.Water != null) session.WorldRoot.AddChild(new UnderwaterView(session.Water, session.Sky));
+        if (session.Water != null) session.WorldRoot.AddChild(new UnderwaterView(session.Water, session.Sky, zoneCode));
 
         session.Zone = new ZoneRenderer { Name = "Zone" };
         session.WorldRoot.AddChild(session.Zone);
@@ -325,7 +325,7 @@ public sealed partial class WorldSession
             tex = fire.Register(m, tex, zoneCode);
             smoke.Register(m, zoneCode);
             rainbows.Register(m, tex, zoneCode);
-            zoneMaterials[m.Id] = WaterSurface.TryCreate(m, tex, zoneCode) ?? LavaSurface.TryCreate(m) ?? GlassPanes.TryCreate(m, tex, zoneCode) ?? GlassFire.TryCreate(m, zoneCode) ?? (Material)TextureFactory.CreateMaterial(m, tex);
+            zoneMaterials[m.Id] = WaterSurface.TryCreate(m, tex, zoneCode) ?? LavaSurface.TryCreate(m) ?? SludgeSurface.TryCreate(m, zoneCode) ?? GlassPanes.TryCreate(m, tex, zoneCode) ?? GlassFire.TryCreate(m, zoneCode) ?? (Material)TextureFactory.CreateMaterial(m, tex);
         }
         return zoneMaterials;
     }
@@ -780,6 +780,11 @@ public sealed partial class WorldSession
             return missing ?? hint;
         return SampleTriangles(_collisionFaces, candidates, x, z, hint, tolerance, tolerance, missing ?? hint, true);
     }
+
+    /// <summary>The highest floor from "below" meters under a point to "above" meters over it.</summary>
+    internal float HighestFloor(float x, float z, float y, float below, float above)
+        => _collisionFaces != null && _floorGrid.TryGetValue((Cell(x), Cell(z)), out var candidates)
+            ? SampleTriangles(_collisionFaces, candidates, x, z, y + above, below + above, 0f, float.NaN, true) : float.NaN;
 
     private float SampleTriangles(Vector3[] faces, List<int> candidates, float x, float z,
         float hintY, float below, float above, float fallback, bool nearest = false)

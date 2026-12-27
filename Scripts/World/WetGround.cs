@@ -12,30 +12,40 @@ internal sealed partial class WetGround : Node3D
     private readonly Vector3[] _pools;
     private readonly ShaderMaterial _look = new() { Shader = GD.Load<Shader>("res://Shaders/wet_ground.gdshader"), RenderPriority = -10 };
     private Task<(ArrayMesh[] Meshes, ImageTexture Cover)>? _work;
+    private readonly MeshInstance3D _sample;
+    private readonly bool _clear;
     private bool _built;
 
     internal bool Built => _built;
 
     internal WetGround(ZoneRenderer zone, (float R, float G, float B)? color)
     {
-        (Name, _ground, _pools, Visible) = ("WetGround", zone.Ground, zone.Pools, false);
+        (Name, _ground, _pools) = ("WetGround", zone.Ground, zone.Pools);
+        // A speck that is never seen. It makes the graphics driver prepare the shader while the zone loads, which would
+        // otherwise hold the first rain up for a third of a second.
+        AddChild(_sample = Piece(Skin([Vector3.Zero, new(.001f, 0, 0), new(0, 0, .001f)])));
+        _sample.ExtraCullMargin = 16384f;
+        _clear = color == null;
         if (color is not { } own) return;
         _look.SetShaderParameter("water_color", new Color(own.R * .5f, own.G, own.B));
         _look.SetShaderParameter("thickness", .5f);
     }
 
+    private MeshInstance3D Piece(ArrayMesh mesh) => new() { Mesh = mesh, MaterialOverride = _look, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off };
+
     /// <param name="wet">How much rain lies on the ground, from 0 to 1.</param>
     /// <param name="rain">How hard it rains, from 0 to 1.</param>
-    internal void Show(RoofMap? cover, Texture2D noise, float wet, float rain)
+    internal void Show(RoofMap? cover, Texture2D noise, SkyLook sky, float wet, float rain)
     {
-        Visible = wet > .01f && _built;
+        if (_built) Visible = wet > .01f;
         if (wet <= 0f || cover == null) return;
         if (!_built)
         {
             _work ??= EngineWork.Run(() => (_ground.AsParallel().Select(Skin).ToArray(), cover.With(_pools)));
             if (!_work.IsCompletedSuccessfully) return;
             var (meshes, texture) = _work.Result;
-            foreach (var mesh in meshes) AddChild(new MeshInstance3D { Mesh = mesh, MaterialOverride = _look, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off });
+            foreach (var mesh in meshes) AddChild(Piece(mesh));
+            _sample.QueueFree();
             _look.SetShaderParameter("cover_tex", texture);
             _look.SetShaderParameter("cover_from", cover.From);
             _look.SetShaderParameter("cover_size", cover.Size);
@@ -44,6 +54,15 @@ internal sealed partial class WetGround : Node3D
         }
         _look.SetShaderParameter("wet", wet);
         _look.SetShaderParameter("rain", rain);
+        Vector3 low = Linear(sky.Horizon), high = Linear(sky.Top);
+        _look.SetShaderParameter("sky_low", low);
+        _look.SetShaderParameter("sky_high", high);
+        _look.SetShaderParameter("sun_dir", -sky.Shine.Normalized());
+        _look.SetShaderParameter("sun_light", _clear ? Linear(sky.ShineColor) * sky.ShineEnergy : Vector3.Zero);
+        // The same light that Godot gives level ground: from the air, from the sky, and from the sun or moon.
+        _look.SetShaderParameter("light", Linear(sky.Ambient).Lerp((low + high) * .5f, sky.AmbientSky) * sky.AmbientEnergy + Linear(sky.ShineColor) * sky.ShineEnergy * Mathf.Max(0f, -sky.Shine.Y));
+
+        static Vector3 Linear(Color color) => color.SrgbToLinear() is var c ? new(c.R, c.G, c.B) : default;
     }
 
     /// <summary>One normal for each point, the mean of the triangles around it, so that a flat place turns into a slope without an edge.</summary>

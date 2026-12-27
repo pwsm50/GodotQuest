@@ -50,4 +50,5 @@ The Plane of Fear is entered through its portal in the Feerrott, which is a zone
 
 - `tools/build-zone-lines.cjs` writes `ZoneLines.json` and the research tables. Change the script, not its output.
 - `ZoneRegions` finds the volume at a point, `ZoneExits` holds the data, `GameplaySession.Travel.cs` does the crossing and arriving, and `Ferries` draws the boats. Anything else that moves the player to another place calls `GameplaySession.Travel`.
+- `CAMP_CHECK_ZONEWALK_ONLY=<zone>` with `--self-test` walks the player into every line of that zone, with real movement and collision, from where travellers from the other side arrive. It names what stands in the way. `CAMP_CHECK_ZONEWALK_VERBOSE=1` shows each step. Add `--headless --fixed-fps 60` to run it faster than real time.
 - `CAMP_CHECK_ZONELINES_ONLY` with `--self-test`: `1` checks the rules, a zone code crosses every line of that zone, clicks every teleporter to another zone and lands at every way into it, and `travel` really goes from Greater Faydark to Butcherblock.

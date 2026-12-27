@@ -281,7 +281,7 @@ public sealed partial class WorldSession
         CameraRig.Map = Map;
         (Player!.Water, Player.Regions) = (Water, Regions);
         Pace.Step("map", () => DrawMap(null));
-        if (Water != null) WorldRoot.AddChild(new UnderwaterView(Water, Sky));
+        if (Water != null) WorldRoot.AddChild(new UnderwaterView(Water, Sky, ZoneCode));
         IsSet = false;
         await NextFrame(_host);
         _setFaces = null;

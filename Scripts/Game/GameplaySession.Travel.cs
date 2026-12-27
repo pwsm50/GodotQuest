@@ -34,24 +34,28 @@ public partial class GameplaySession
     private void CheckZoneLines(Vector3 feet)
     {
         NoticeBoats(feet);
-        if (_world.Regions is not { } regions) return;
+        var regions = _world.Regions;
+        if (regions == null && Doors == null) return;
         Vector3 to = feet + Vector3.Up * .1f, from = _lineFrom ?? to;
         _lineFrom = to;
         if (from.DistanceTo(to) > LongestStepMeters) from = to;
         // Some volumes are thinner than a fast runner's step.
         int steps = Math.Max(1, (int)MathF.Ceiling(from.DistanceTo(to) / .25f));
         ZoneRegions.Line? line = null;
-        for (int i = 1; i <= steps && line == null; i++)
+        ZoneDoors.Placed? touched = null;
+        for (int i = 1; i <= steps && line == null && touched == null; i++)
         {
             Vector3 at = from.Lerp(to, (float)i / steps);
             // One in the canals of Freeport lies flat on the bottom, so the feet count too.
-            line = regions.LineAt(at + Vector3.Up * .8f) ?? regions.LineAt(at);
+            line = regions?.LineAt(at + Vector3.Up * .8f) ?? regions?.LineAt(at);
+            if (line?.Exit == null) touched = Doors?.Touched(at);
         }
-        if (line == null) { _lineArmed = true; return; }
+        if (line == null && touched == null) { _lineArmed = true; return; }
         if (!_lineArmed) return;
         _lineArmed = false;
-        if (line.Exit is not { } exit) return;
-        Vector3 left = regions.ToServer(feet);
+        if (touched != null) { UseDoor(touched, feet, onFoot: true); return; }
+        if (line?.Exit is not { } exit) return;
+        Vector3 left = regions!.ToServer(feet);
         GD.Print($"EverQuest: zone line {line.Number} in {_world.ZoneCode} -> {exit.To}");
         Travel(exit.From(left.X, left.Y, left.Z, HeadingOf(_world.Player!.FacingYaw)), onFoot: true);
     }

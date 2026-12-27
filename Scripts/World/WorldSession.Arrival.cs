@@ -82,7 +82,9 @@ public sealed partial class WorldSession
     {
         if (!anyHeight && Regions?.Contains(at + Vector3.Up * .3f) == true) return at;
         float Floor(float x, float z, float reach) => ClosestFloor(x, z, at.Y, reach, float.NaN);
-        float floor = Floor(at.X, at.Z, anyHeight ? 1e5f : 6f);
+        // Down first: the closest floor can be the top of the tunnel that the traveller belongs in, as in Kaladima.
+        float floor = anyHeight ? float.NaN : HighestFloor(at.X, at.Z, at.Y, 6f, 1.5f);
+        if (float.IsNaN(floor)) floor = Floor(at.X, at.Z, anyHeight ? 1e5f : 6f);
         if (!float.IsNaN(floor)) return new Vector3(at.X, floor + .05f, at.Z);
         if (!float.IsNaN(Floor(at.X, at.Z, 1e5f))) return at;
         for (float far = 1f; far <= 30f; far += 1f)

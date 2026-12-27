@@ -1767,7 +1767,8 @@ public sealed partial class CombatEngine
             return thrown;
         }
         int bare = Punches(ClassId.Monk, "");
-        Check(bare is > 550 and < 700, $"a bare-handed monk's off hand punched {bare} of 1000 times");
+        // Skill 252 and level 50 out of 400 is three in four.
+        Check(bare is > 700 and < 810, $"a bare-handed monk's off hand punched {bare} of 1000 times");
         Check(Punches(ClassId.Monk, "one") == bare && Punches(ClassId.Monk, "two") == 0, "a monk's free hand should punch beside a one-handed weapon only");
         Check(Punches(ClassId.Warrior, "") == 0, "a bare-handed warrior punched with the off hand");
 
