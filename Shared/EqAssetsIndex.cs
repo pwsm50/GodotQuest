@@ -50,6 +50,9 @@ public sealed class EqAssetsIndex
     /// <summary>manifest.equipment: weapon/shield/held item glTF models keyed by clean code (it1, it3, ...).</summary>
     public Dictionary<string, EqEquipmentRef> Equipment { get; } = new(StringComparer.OrdinalIgnoreCase);
 
+    /// <summary>Where run.ps1 puts the held items that EqExtractor writes.</summary>
+    public const string HeldItemsFolder = "held";
+
     public static string ResolveAssetsRoot(string? overridePath = null)
     {
         if (!string.IsNullOrWhiteSpace(overridePath)) return Path.GetFullPath(overridePath);
@@ -221,11 +224,15 @@ public sealed class EqAssetsIndex
             if (string.IsNullOrWhiteSpace(file)) return;
             string clean = CleanKey(string.IsNullOrWhiteSpace(code) ? Path.GetFileNameWithoutExtension(file.Replace('\\', '/')) : code);
             string baseCode = clean.Contains('.') ? clean[..clean.IndexOf('.')] : clean;
+            string full = ResolveRelative(assetsRoot, file);
+            // Items extracted again after the first ones came out far too large and off the hand.
+            string again = Path.Combine(assetsRoot, HeldItemsFolder, "gequip", Path.GetFileName(full));
+            if (File.Exists(again)) full = again;
             var r = new EqEquipmentRef
             {
                 Code = baseCode,
                 Name = name ?? baseCode,
-                FileFull = ResolveRelative(assetsRoot, file),
+                FileFull = full,
                 Archive = archive ?? "",
                 Animations = EqAssetPaths.ParseTextureList(entry, "animations"),
             };

@@ -164,6 +164,16 @@ if (($Mode -in @("game", "visual", "bake")) -and -not (Test-Path -LiteralPath (J
     if ($LASTEXITCODE -ne 0) { Write-Host "WARNING: no EverQuest icons. The game will use its drawn symbols." -ForegroundColor Yellow }
 }
 
+# The first extraction made many held items far too large, most epic weapons among them. This writes them again, once.
+$heldDone = Join-Path $Assets "held\done.txt"
+if (($Mode -in @("game", "visual", "bake")) -and -not (Test-Path -LiteralPath $heldDone -PathType Leaf) -and (Test-Path -LiteralPath (Join-Path $Assets "manifest.json") -PathType Leaf)) {
+    Write-Step "Reading the held items from the EverQuest install again (about half a minute, only once)"
+    $eqFolder = (Get-Content -LiteralPath (Join-Path $Assets "manifest.json") -Raw | ConvertFrom-Json).source
+    & dotnet run --project (Join-Path $root "tools\EqExtractor") -c Release -- --eq $eqFolder --what held --assets $Assets
+    if ($LASTEXITCODE -eq 0) { Set-Content -LiteralPath $heldDone -Value "1" -Encoding ASCII }
+    else { Write-Host "WARNING: the held items were not read again. Some weapons will be drawn far too large." -ForegroundColor Yellow }
+}
+
 # The painting behind the loading screen, from the same install. Without it the screen has a plain background.
 if (($Mode -in @("game", "visual", "bake")) -and -not (Test-Path -LiteralPath (Join-Path $Assets "screens\loading.png") -PathType Leaf)) {
     Write-Step "Copying the loading screen painting from the EverQuest install"
