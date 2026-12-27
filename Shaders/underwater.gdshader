@@ -20,7 +20,7 @@ void fragment() {
 		p += 0.7 * vec2(sin(p.y * 1.3 + TIME * 0.23), cos(p.x * 1.1 - TIME * 0.19));
 		p += 0.5 * vec2(sin(p.y * 2.7 - TIME * 0.31), cos(p.x * 2.3 + TIME * 0.27));
 		float heat = 0.5 + 0.5 * sin(p.x * 1.7 + p.y * 1.3 + TIME * 0.15);
-		view = mix(view, mix(vec3(0.42, 0.05, 0.01), vec3(0.98, 0.36, 0.05), heat), 0.42 * lava);
+		view = mix(view, mix(vec3(0.42, 0.05, 0.01), vec3(0.98, 0.36, 0.05), heat), 0.12 * lava);
 	}
 	COLOR = vec4(view, 1.0);
 }
