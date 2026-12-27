@@ -637,7 +637,9 @@ public static class SelfTestRunner
                 Deity = clericDeities.Count > 0 ? clericDeities[0] : DeityId.Agnostic,
             };
             draft.SetBonus(StatId.Wisdom, CharacterCreationRules.BonusAttributePoints);
+            WorldSession.MissingForTest = "freportn";
             WorldSession game = await WorldSession.BuildAsync((CampCheckApp)host, opts, benchmarkMode: false, loading: null, draft: draft);
+            WorldSession.MissingForTest = null;
             GameplaySession? gs = game.Gameplay;
             Check(gs != null, "gameplay session is created when a character draft is confirmed");
             if (gs != null)

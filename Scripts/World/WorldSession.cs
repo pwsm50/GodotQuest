@@ -62,6 +62,8 @@ public sealed class WorldSession
     public StartLocationDef? StartLocation { get; private set; }
     public Vector3 PlayerSpawn { get; private set; }
     public bool StartZoneFallback { get; private set; }
+    /// <summary>A starting zone the self-test treats as not converted, whatever is on this computer.</summary>
+    internal static string? MissingForTest;
     public string ZoneNotice { get; private set; } = "";
 
     public BenchmarkRunner? Benchmark { get; set; }
@@ -153,7 +155,7 @@ public sealed class WorldSession
         else if (draft != null && start != null)
         {
             string want = EqAssetsIndex.CleanKey(start.ZoneCode);
-            if (CacheLayout.IsCacheCurrent(cacheRoot, want))
+            if (want != MissingForTest && CacheLayout.IsCacheCurrent(cacheRoot, want))
             {
                 zoneCode = want;
             }
