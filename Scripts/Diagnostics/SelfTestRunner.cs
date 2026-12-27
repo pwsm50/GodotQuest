@@ -314,6 +314,8 @@ public static class SelfTestRunner
 
         try
         {
+            // The talk, quest and shop checks need Kelethin's people. Without a zone the first converted one would open.
+            if (string.IsNullOrEmpty(opts.Zone) && CacheLayout.IsCacheCurrent(EqAssetsIndex.ResolveCacheRoot(opts.Cache), "gfaydark")) opts.Zone = "gfaydark";
             WorldSession session = await WorldSession.BuildAsync((CampCheckApp)host, opts, benchmarkMode: false, loading);
             ZoneCacheMeta meta = session.Meta;
 
