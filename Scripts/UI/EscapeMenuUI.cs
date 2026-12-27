@@ -52,6 +52,7 @@ public partial class EscapeMenuUI : CanvasLayer
     private HSlider _uiScaleSlider = null!;
     private HSlider _maxFpsSlider = null!;
     private HSlider _masterVolumeSlider = null!;
+    private HSlider _environmentVolumeSlider = null!;
     private CheckButton _recenter = null!;
     private HSlider _animationSpeedSlider = null!;
     private Label _optionsStatus = null!;
@@ -508,7 +509,9 @@ public partial class EscapeMenuUI : CanvasLayer
         tab.AddChild(SectionTitle("AUDIO"));
         _masterVolumeSlider = AddSliderRow(tab, "Master Volume", "Volume of the Master audio bus.",
             0, 100, 5, v => $"{v:0}%", v => { _settings.MasterVolumePercent = (int)Math.Round(v); CommitSettings(); }, out _);
-        var note = UiKit.Label("Music and sound effect volume controls will be added to this tab later.", 18, UiKit.Muted, false);
+        _environmentVolumeSlider = AddSliderRow(tab, "Environment Volume", "Splashes, swimming and other sounds of the world.",
+            0, 100, 5, v => $"{v:0}%", v => { _settings.EnvironmentVolumePercent = (int)Math.Round(v); CommitSettings(); }, out _);
+        var note = UiKit.Label("Music and combat volume controls will be added to this tab later.", 18, UiKit.Muted, false);
         note.AutowrapMode = TextServer.AutowrapMode.WordSmart;
         tab.AddChild(note);
         return tab;
@@ -872,6 +875,7 @@ public partial class EscapeMenuUI : CanvasLayer
         _recenter.ButtonPressed = _settings.RecenterOnForward;
         _animationSpeedSlider.Value = _settings.AnimationSpeedScale * 100.0;
         _masterVolumeSlider.Value = _settings.MasterVolumePercent;
+        _environmentVolumeSlider.Value = _settings.EnvironmentVolumePercent;
         _syncing = false;
     }
 

@@ -58,6 +58,8 @@ public sealed class GameSettings
     public const float MaxFovDegrees = 110f;
     public const float MinViewDistanceMeters = 300f;
     public const float MaxViewDistanceMeters = 1800f;
+    public const int DefaultEnvironmentVolumePercent = 100;
+    public const string EnvironmentBus = "Environment";
     public const int MinMasterVolumePercent = 0;
     public const int MaxMasterVolumePercent = 100;
     public const int MinUiScalePercent = 75;
@@ -74,6 +76,7 @@ public sealed class GameSettings
     private float _fovDegrees = DefaultFovDegrees;
     private float _viewDistanceMeters = DefaultViewDistanceMeters;
     private int _masterVolumePercent = DefaultMasterVolumePercent;
+    private int _environmentVolumePercent = DefaultEnvironmentVolumePercent;
     private int _uiScalePercent = DefaultUiScalePercent;
     private bool _showFps = DefaultShowFps;
     private int _maxFps = DefaultMaxFps;
@@ -123,6 +126,13 @@ public sealed class GameSettings
         set => _viewDistanceMeters = Math.Clamp(value, MinViewDistanceMeters, MaxViewDistanceMeters);
     }
 
+    /// <summary>Water and other sounds of the world, on top of the master volume.</summary>
+    public int EnvironmentVolumePercent
+    {
+        get => _environmentVolumePercent;
+        set => _environmentVolumePercent = Math.Clamp(value, MinMasterVolumePercent, MaxMasterVolumePercent);
+    }
+
     public int MasterVolumePercent
     {
         get => _masterVolumePercent;
@@ -168,6 +178,7 @@ public sealed class GameSettings
             FovDegrees = (float)config.GetValue(Section, "fov_degrees", DefaultFovDegrees).AsDouble();
             ViewDistanceMeters = (float)config.GetValue(Section, "view_distance_meters", DefaultViewDistanceMeters).AsDouble();
             MasterVolumePercent = config.GetValue(Section, "master_volume_percent", DefaultMasterVolumePercent).AsInt32();
+            EnvironmentVolumePercent = config.GetValue(Section, "environment_volume_percent", DefaultEnvironmentVolumePercent).AsInt32();
             UiScalePercent = config.GetValue(Section, "ui_scale_percent", DefaultUiScalePercent).AsInt32();
             ShowFps = config.GetValue(Section, "show_fps", DefaultShowFps).AsBool();
             MaxFps = config.GetValue(Section, "max_fps", DefaultMaxFps).AsInt32();
@@ -196,6 +207,7 @@ public sealed class GameSettings
             config.SetValue(Section, "fov_degrees", FovDegrees);
             config.SetValue(Section, "view_distance_meters", ViewDistanceMeters);
             config.SetValue(Section, "master_volume_percent", MasterVolumePercent);
+            config.SetValue(Section, "environment_volume_percent", EnvironmentVolumePercent);
             config.SetValue(Section, "ui_scale_percent", UiScalePercent);
             config.SetValue(Section, "show_fps", ShowFps);
             config.SetValue(Section, "max_fps", MaxFps);
@@ -248,13 +260,14 @@ public sealed class GameSettings
 
         try
         {
-            int bus = AudioServer.GetBusIndex("Master");
-            if (bus >= 0)
+            if (AudioServer.GetBusIndex(EnvironmentBus) < 0)
             {
-                float linear = MasterVolumePercent / 100f;
-                AudioServer.SetBusMute(bus, MasterVolumePercent <= 0);
-                AudioServer.SetBusVolumeDb(bus, linear <= 0f ? -80f : Mathf.LinearToDb(linear));
+                AudioServer.AddBus();
+                AudioServer.SetBusName(AudioServer.BusCount - 1, EnvironmentBus);
+                AudioServer.SetBusSend(AudioServer.BusCount - 1, "Master");
             }
+            SetVolume("Master", MasterVolumePercent);
+            SetVolume(EnvironmentBus, EnvironmentVolumePercent);
         }
         catch (Exception ex)
         {
@@ -262,6 +275,14 @@ public sealed class GameSettings
         }
 
         Changed?.Invoke();
+    }
+
+    private static void SetVolume(string name, int percent)
+    {
+        int bus = AudioServer.GetBusIndex(name);
+        if (bus < 0) return;
+        AudioServer.SetBusMute(bus, percent <= 0);
+        AudioServer.SetBusVolumeDb(bus, percent <= 0 ? -80f : Mathf.LinearToDb(percent / 100f));
     }
 
     /// <summary>Restores the graphics/interface defaults, keeps audio volume, then applies, saves and raises Changed.</summary>

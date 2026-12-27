@@ -1,6 +1,7 @@
 using CampCheck.Game.Characters;
 using CampCheck.Game.Combat;
 using CampCheck.Game.Content;
+using CampCheck.UI;
 using Godot;
 
 namespace CampCheck.World;
@@ -12,7 +13,7 @@ internal sealed partial class CombatSounds : Node3D
     private static string? _root;
     private readonly WorldSession _world;
     private readonly GameplaySession _game;
-    private readonly AudioStreamPlayer _underwater = new() { VolumeDb = -12f };
+    private readonly AudioStreamPlayer _underwater = new() { VolumeDb = -12f, Bus = GameSettings.EnvironmentBus };
     /// <summary>Null in zones without water.</summary>
     internal WaterSplashes? Splashes { get; }
     private bool _wasSwimming, _wasSubmerged;
@@ -30,7 +31,7 @@ internal sealed partial class CombatSounds : Node3D
             _shared = Task.Run(() => new ClassicSounds(world.AssetsRoot));
         }
         AddChild(_underwater);
-        if (world.Water is { } wet) AddChild(Splashes = new WaterSplashes(world, game, wet, Play));
+        if (world.Water is { } wet) AddChild(Splashes = new WaterSplashes(world, game, wet, (name, at, volume, vary) => Play(name, at, volume, GameSettings.EnvironmentBus, vary)));
         CombatEngine combat = game.Combat;
         combat.PlayerSwung += _ => AtPlayer("swing", -4f);
         combat.PlayerStruck += (mob, skill, hit) => { if (hit) AtMob(mob, WeaponSound(skill)); };
@@ -94,11 +95,11 @@ internal sealed partial class CombatSounds : Node3D
     private void AtPlayer(string name, float volume = 0f) { if (_world.Player is { } player) Play(name, player.GlobalPosition + Vector3.Up, volume); }
     private void AtMob(CombatMob mob, string name, float volume = 0f) => Play(name, new Vector3(mob.X, mob.Y + 1f, mob.Z), volume);
 
-    private void Play(string name, Vector3 at, float volume)
+    private void Play(string name, Vector3 at, float volume, string bus = "Master", float vary = .04f)
     {
         if (name.Length == 0 || _playing >= 16 || DisplayServer.GetName() == "headless" || _shared is not { IsCompletedSuccessfully: true }) return;
         if (_shared.Result.Get(name) is not { } sound) return;
-        var player = new AudioStreamPlayer3D { Stream = sound, VolumeDb = volume, UnitSize = 9f, MaxDistance = 60f, PitchScale = .96f + Random.Shared.NextSingle() * .08f };
+        var player = new AudioStreamPlayer3D { Stream = sound, Bus = bus, VolumeDb = volume, UnitSize = 9f, MaxDistance = 60f, PitchScale = 1f - vary + Random.Shared.NextSingle() * vary * 2f };
         AddChild(player);
         player.GlobalPosition = at;
         _playing++;
@@ -115,7 +116,7 @@ internal sealed partial class CombatSounds : Node3D
             _wasSwimming = body.IsSwimming;
             // Falling in already made its own splash.
             if (!_wasSwimming || Splashes == null || Splashes.PlayerFellAt + 1500 < Time.GetTicksMsec())
-                AtPlayer(_wasSwimming ? "waterin" : "waterout", -4f);
+                Play(_wasSwimming ? "waterin" : "waterout", body.GlobalPosition + Vector3.Up, -4f, GameSettings.EnvironmentBus);
         }
         bool submerged = water.Contains(_world.CameraRig.Camera.GlobalPosition);
         if (submerged == _wasSubmerged) return;

@@ -12,11 +12,14 @@ internal sealed partial class WaterSplashes : Node3D
     /// <summary>Deeper than this share of body height and people swim instead of wading.</summary>
     private const float WadeDepth = .72f;
 
+    /// <summary>Between sounds while swimming at the surface. Footsteps in the shallows keep their own pace.</summary>
+    internal const float StrokeSoundSeconds = 2.4f;
+
     private sealed class Walker
     {
         public Vector3 At;
         public bool Wet, Left;
-        public float Stride;
+        public float Stride, Quiet, Uneven = 1f;
         public ulong Frame;
     }
 
@@ -31,7 +34,7 @@ internal sealed partial class WaterSplashes : Node3D
     private readonly WorldSession _world;
     private readonly GameplaySession _game;
     private readonly WaterRegions _water;
-    private readonly Action<string, Vector3, float> _sound;
+    private readonly Action<string, Vector3, float, float> _sound;
     private readonly Dictionary<string, Walker> _walkers = new();
     private readonly List<Splash> _pool = new();
     private int _next;
@@ -40,11 +43,12 @@ internal sealed partial class WaterSplashes : Node3D
     /// <summary>Counters for the checks.</summary>
     internal int Falls { get; private set; }
     internal int Steps { get; private set; }
+    internal int StepSounds { get; private set; }
     internal Vector3 Last { get; private set; }
     /// <summary>When the player last fell in, so the swimming sound does not double the splash.</summary>
     internal ulong PlayerFellAt { get; private set; }
 
-    internal WaterSplashes(WorldSession world, GameplaySession game, WaterRegions water, Action<string, Vector3, float> sound)
+    internal WaterSplashes(WorldSession world, GameplaySession game, WaterRegions water, Action<string, Vector3, float, float> sound)
     {
         Name = "WaterSplashes";
         _world = world;
@@ -98,17 +102,17 @@ internal sealed partial class WaterSplashes : Node3D
         if (dt <= 0f) return;
         _frame++;
         if (_world.Player is not { } player) return;
-        Track("", player.GlobalPosition, player.VisualHeightMeters, dt, true);
+        Track("", player.GlobalPosition, player.VisualHeightMeters, dt, true, player.IsSwimming);
         Vector3 eye = player.GlobalPosition;
         foreach (SpawnedNpc npc in _game.Content.Npcs)
         {
             var at = new Vector3(npc.WorldX, npc.WorldY, npc.WorldZ);
             if (npc.IsAlive && at.DistanceSquaredTo(eye) < ViewMeters * ViewMeters)
-                Track(npc.Id, at, MathF.Max(.5f, npc.Def.HeightFeet * EqRaceHeights.CharacterMetersPerFoot), dt, false);
+                Track(npc.Id, at, MathF.Max(.5f, npc.Def.HeightFeet * EqRaceHeights.CharacterMetersPerFoot), dt, false, npc.Swimming);
         }
     }
 
-    private void Track(string id, Vector3 at, float height, float dt, bool isPlayer)
+    private void Track(string id, Vector3 at, float height, float dt, bool isPlayer, bool swimming)
     {
         bool wet = _water.Contains(at + Vector3.Up * .04f);
         if (!_walkers.TryGetValue(id, out Walker? w)) _walkers[id] = w = new Walker();
@@ -119,6 +123,7 @@ internal sealed partial class WaterSplashes : Node3D
         w.At = at;
         w.Wet = wet;
         w.Frame = _frame;
+        w.Quiet -= dt;
         if (!known || !wet) { if (!known) w.Stride = 0f; return; }
         float down = -moved.Y / dt;
         if (!wasWet && down > FallSpeed)
@@ -128,24 +133,36 @@ internal sealed partial class WaterSplashes : Node3D
             Falls++;
             if (isPlayer) PlayerFellAt = Time.GetTicksMsec();
             Show(surface, Vector3.Zero, force, true);
-            _sound("waterin", surface, Math.Clamp(-6f + force * 5f, -8f, 3f));
+            _sound("waterin", surface, Math.Clamp(-6f + force * 5f, -8f, 3f), .06f);
             w.Stride = 0f;
+            w.Quiet = StrokeSoundSeconds;
             return;
         }
         float planar = new Vector2(moved.X, moved.Z).Length(), speed = planar / dt;
         if (speed < .4f || _water.Contains(at + Vector3.Up * height * WadeDepth)) return;
         w.Stride += planar;
         // Strides lengthen with speed and body size.
-        if (w.Stride < (speed > 3.5f ? 1.15f : .75f) * Math.Clamp(height / 1.8f, .4f, 2f)) return;
+        if (w.Stride < (speed > 3.5f ? 1.15f : .75f) * Math.Clamp(height / 1.8f, .4f, 2f) * w.Uneven) return;
         w.Stride = 0f;
+        w.Uneven = Between(.85f, 1.15f);
         w.Left = !w.Left;
         Vector3 ahead = new Vector3(moved.X, 0, moved.Z).Normalized();
-        Vector3 foot = Surface(at, height) + new Vector3(ahead.Z, 0, -ahead.X) * height * (w.Left ? .09f : -.09f) + ahead * height * .12f;
+        Vector3 foot = Surface(at, height) + new Vector3(ahead.Z, 0, -ahead.X) * height * (w.Left ? .09f : -.09f) * Between(.5f, 1.4f) + ahead * height * Between(.02f, .2f);
         float power = Math.Clamp(speed / 5.6f, .25f, 1.2f) * Math.Clamp(height / 1.8f, .35f, 2f);
+        // No two steps alike: some barely ripple, some kick up a little more.
+        float mood = Between(.45f, 1.25f);
         Steps++;
-        Show(foot, ahead * speed, power * .85f, false);
-        _sound(w.Left ? "wattrd_1" : "wattrd_2", foot, -14f + power * 6f);
+        Show(foot, ahead * speed, power * .5f * mood, false);
+        if (swimming)
+        {
+            if (w.Quiet > 0f) return;
+            w.Quiet = StrokeSoundSeconds;
+        }
+        StepSounds++;
+        _sound(Random.Shared.Next(2) == 0 ? "wattrd_1" : "wattrd_2", foot, -23f + power * 5f + mood * 4f, .2f);
     }
+
+    private static float Between(float low, float high) => Mathf.Lerp(low, high, Random.Shared.NextSingle());
 
     /// <summary>The top of the water above a wet point.</summary>
     private Vector3 Surface(Vector3 wet, float reach)
@@ -169,8 +186,8 @@ internal sealed partial class WaterSplashes : Node3D
         float up = fall ? 3.2f + 2.2f * force : 1.1f + 2.2f * force;
         s.Water.SetShaderParameter("surface", at.Y);
         s.Haze.SetShaderParameter("surface", at.Y);
-        Emit(s.Drops, fall ? (int)Math.Clamp(190 * force, 70, 380) : (int)Math.Clamp(90 * force, 12, 110), up);
-        Emit(s.Mist, fall ? (int)Math.Clamp(22 * force, 8, 40) : (int)Math.Clamp(9 * force, 2, 8), up * .7f);
+        Emit(s.Drops, fall ? (int)Math.Clamp(190 * force, 70, 380) : (int)Math.Clamp(90 * force, 5, 80), up);
+        Emit(s.Mist, fall ? (int)Math.Clamp(22 * force, 8, 40) : (int)Math.Clamp(6 * force, 1, 5), up * .7f);
 
         void Emit(CpuParticles3D d, int amount, float speed)
         {
@@ -179,7 +196,7 @@ internal sealed partial class WaterSplashes : Node3D
             d.EmissionSphereRadius = fall ? .28f * force : .07f;
             d.InitialVelocityMin = speed * .25f;
             d.InitialVelocityMax = speed;
-            d.Spread = fall ? 32f : 48f;
+            d.Spread = fall ? 32f : Between(35f, 62f);
             // Feet kick the spray along with them.
             d.Direction = (Vector3.Up * 2.2f + travel * .35f).Normalized();
             d.Lifetime = 2f * speed / 9.8f;
@@ -190,13 +207,14 @@ internal sealed partial class WaterSplashes : Node3D
         s.Life = fall ? 1.5f + .4f * force : .9f;
         s.Ring.GlobalPosition = at + Vector3.Up * .02f;
         float size = fall ? 1.3f + 1.4f * force : .4f + .8f * force;
-        s.Ring.Scale = Vector3.One * size;
+        s.Ring.Scale = fall ? Vector3.One * size : new Vector3(size * Between(.75f, 1.25f), 1f, size * Between(.75f, 1.25f));
+        s.Ring.Rotation = new Vector3(0f, Between(0f, Mathf.Tau), 0f);
         s.Foam.SetShaderParameter("size", size);
         s.Ring.Visible = true;
         s.Foam.SetShaderParameter("age", 0f);
         s.Foam.SetShaderParameter("seed", Random.Shared.NextSingle() * 6f);
-        s.Foam.SetShaderParameter("strength", fall ? .85f : .6f);
-        s.Foam.SetShaderParameter("churn", fall ? 1f : .6f);
+        s.Foam.SetShaderParameter("strength", fall ? .85f : Between(.2f, .42f));
+        s.Foam.SetShaderParameter("churn", fall ? 1f : Between(.2f, .7f));
     }
 
     public override void _Process(double delta)

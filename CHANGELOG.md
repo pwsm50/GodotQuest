@@ -1,5 +1,9 @@
 # Camp Check changelog
 
+## Unreleased — Environment volume and shallower plunges
+
+Added an Environment Volume slider for water sounds. Swimming at the surface sounds every 2.4 s instead of at every stroke, and wading steps are quieter, smaller and vary from step to step. A fall into water ends about 3 m down from any height. See [water](docs/reference/water.md). The dive check covers falls up to 150 m.
+
 ## Unreleased — Bard Melody slots
 
 Bards have five Melody slots above the inventory in the character sheet. Clicking one opens the spell book on songs, and clicking a learned song fills the slot. Right-click clears it. Play, the Melody ability and /melody start or stop the rotation, which sings the filled slots in order. A song sung by hand ends it. The slots are saved with the character.

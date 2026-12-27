@@ -15,6 +15,8 @@ public partial class PlayerController : CharacterBody3D
     public const float RunSpeed = 5.6f;
     public const float WalkSpeed = 2.2f;
     public const float SwimSpeedFactor = 0.7f;
+    /// <summary>The fastest anyone sinks after a fall. It keeps every plunge to a few metres, whatever the height.</summary>
+    private const float PlungeSpeed = 9f;
     public const float JumpHeightMeters = 1.2f;
     public const float Gravity = 24f;
     public const float StepHeight = 1.0f;
@@ -438,7 +440,7 @@ public partial class PlayerController : CharacterBody3D
             // The swimming pose fills the upper part of the standing height, so this leaves only the head out.
             if (rise > 0f && !Submerged(.55f, rise * dt)) rise = 0f;
             // The water takes a moment to stop a fall.
-            float sink = Velocity.Y < -speed ? Mathf.MoveToward(Velocity.Y, rise, 34f * dt) : rise;
+            float sink = Velocity.Y < -speed ? Mathf.MoveToward(MathF.Max(Velocity.Y, -MathF.Max(PlungeSpeed, speed)), rise, 34f * dt) : rise;
             Velocity = new Vector3(horizontalBefore.X, sink, horizontalBefore.Z);
             grounded = false;
             jumpPressed = false;

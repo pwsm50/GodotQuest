@@ -693,6 +693,14 @@ public abstract partial class CampCheckApp : Node3D
         Check(splashes.Falls==1 && Math.Abs(splashes.Last.Y-surface)<.2f,$"{splashes.Falls} splash on falling in, {splashes.Last.Y-surface:F2} m off the surface");
         float rest = player.GlobalPosition.Y;
         Check(player.IsSwimming && rest<surface-.5f && rest>bed.Y+2,$"fell in and floats {surface-rest:F1} m down, bed {surface-bed.Y:F0} m");
+        foreach (float height in new[] { 1.5f, 15f, 60f, 150f })
+        {
+            player.TeleportTo(new Vector3(bed.X,surface+height,bed.Z));
+            await Wait(MathF.Sqrt(height/12)+1.5);
+            float deep = surface-player.GlobalPosition.Y;
+            Check(player.IsSwimming && deep is > 1 and < 4,$"a {height:F0} m fall ends {deep:F1} m down");
+        }
+        rest = player.GlobalPosition.Y;
         await Wait(1);
         Check(Math.Abs(player.GlobalPosition.Y-rest)<.05f,"holds its depth");
         player.SetTestInput(Vector2.Zero,false,true);
@@ -710,6 +718,9 @@ public abstract partial class CampCheckApp : Node3D
         var from = player.GlobalPosition;
         await Wait(2);
         float speed = from.DistanceTo(player.GlobalPosition)/2;
+        int strokes = splashes.StepSounds;
+        await Wait(5);
+        Check(splashes.StepSounds-strokes is 2 or 3,$"{splashes.StepSounds-strokes} sounds in 5 s of swimming at the surface");
         Check(speed is > 3.2f and < 4.1f && player.CurrentState==AvatarAnimState.Swim,$"swims at {speed:F1} m/s, {player.CurrentState}");
         // Wade: out of swimming depth, a splash for each stride and none while standing.
         var (shallow, along) = CombatFeelChecks.Shallows(_session);
@@ -721,8 +732,10 @@ public abstract partial class CampCheckApp : Node3D
         Check(splashes.Steps==steps && !player.IsSwimming,"stands quietly in the shallows");
         _session.CameraRig.AddYaw(MathF.Atan2(-along.X,-along.Z)-_session.CameraRig.Yaw);
         player.SetTestInput(new Vector2(0,1));
+        int before2 = splashes.StepSounds;
         await Wait(.8);
         int ran = splashes.Steps-steps;
+        Check(splashes.StepSounds-before2==ran,"every step in the shallows is heard");
         Check(ran is >= 2 and <= 6 && splashes.Falls==falls && Math.Abs(splashes.Last.Y-surface)<.2f,$"{ran} splashes in 0.8 s of running, {splashes.Last.Y-surface:F2} m off the surface");
         player.TeleportTo(shallow+Vector3.Up*.05f);
         player.SetTestInput(Vector2.Zero);
@@ -816,6 +829,12 @@ public abstract partial class CampCheckApp : Node3D
         await ToSignal(GetTree().CreateTimer(.6),SceneTreeTimer.SignalName.Timeout);
         player.SetTestInput(new Vector2(0,1));
         await CaptureAsync("water-wade",.62);
+        player.SetTestInput(Vector2.Zero);
+        _session.Hud.Show();
+        game.Escape.Open();
+        game.Escape.OpenOptions();
+        game.Escape.SelectTab("audio");
+        await CaptureAsync("audio-settings",.5);
     }
 
     /// <summary>The zone's own orc, up close, and the place where debug travel arrives.</summary>
