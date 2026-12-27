@@ -209,6 +209,7 @@ public partial class GameplaySession : IFarFights
             return;
         }
         npc.IsAlive = true;
+        npc.LootSeed = state.LootSeed;
         npc.LootIsOthers = false;
         npc.KillCredited = true;
         if (state.Side >= 0) ChangeSides(npc, state.Side);

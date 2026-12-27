@@ -6,6 +6,12 @@
 - Stopping in water, lava or slime now plays the animation for treading water. At the surface only the head stays out.
 - Swimming, treading, wading and standing blend into each other. The same goes for other players, test players and the character select screen.
 
+## Unreleased — Shadowmen
+
+- Shadowmen are faint, ghostly outlines, by day and by night. Before, nothing of them showed but the name.
+- Their weapons, books and balls are plain to see. A weapon they hold is one you can loot. See [shadowmen](docs/reference/shadowmen.md).
+- Game and server must both be updated.
+
 ## Unreleased — Puddles and red rain
 
 - Rain leaves puddles on flat ground, with rings where drops hit. On slopes the water runs downhill, faster where it is steep. It all dries within some 8 minutes after the rain. Ground under a roof stays dry.

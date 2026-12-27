@@ -320,7 +320,8 @@ internal static class MapChecks
                 var rim = rect.GetCenter() + (shape ? pull.Normalized() : pull) * (rect.Size / 2 - Vector2.One * 2);
                 await Pull(rim, pull * 90);
                 var after = mini.View.GetGlobalRect().Size;
-                Check(after.X > before + 25 && MathF.Abs(after.X - after.Y) < 1.6f, $"{(shape ? "circle" : "square")} pulled {pull} grows from {before:0} to {after.X:0} by {after.Y:0}");
+                // Windows keep to a grid of 5 pixels, which can cost the square up to 3 of them.
+                Check(after.X > before + 25 && MathF.Abs(after.X - after.Y) <= 3.5f, $"{(shape ? "circle" : "square")} pulled {pull} grows from {before:0} to {after.X:0} by {after.Y:0}");
                 rect = mini.View.GetGlobalRect();
                 await Pull(rect.GetCenter() + (shape ? pull.Normalized() : pull) * (rect.Size / 2 - Vector2.One * 2), pull * -90);
             }

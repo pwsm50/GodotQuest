@@ -39,7 +39,7 @@ public partial class GameplaySession
         if (HasCreatures && IsShared) Online?.Tell(Msg.BodyGone, w => w.Write(id));
     }
 
-    private static Remains Bare(Remains c) => new() { Id = c.Id, Name = c.Name, Model = c.Model, Height = c.Height, X = c.X, Y = c.Y, Z = c.Z, Yaw = c.Yaw };
+    private static Remains Bare(Remains c) => new() { Id = c.Id, Name = c.Name, Model = c.Model, Height = c.Height, X = c.X, Y = c.Y, Z = c.Z, Yaw = c.Yaw, Held = c.Held };
 
     private void ShowOwnCorpse(PlayerCorpse c)
     {
