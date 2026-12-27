@@ -1,0 +1,1222 @@
+{
+ "schemaVersion": 1,
+ "zone": "karnor",
+ "chanceNotes": {
+  "chancePerEligibleRollPct": "weight share when a qualifying point or pool rolls",
+  "chancePerRandomKillPct": "share above multiplied by the pool share of all simultaneously alive spawns; assumes a full zone and a uniformly random victim; emulator-derived"
+ },
+ "rares": [
+  {
+   "name": "a Drolvarg warlord",
+   "npcTypes": [
+    102001
+   ],
+   "levels": [
+    50,
+    54
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "shared entry at four points or fewer",
+   "appearances": [
+    {
+     "class": "stationaryPlaceholder",
+     "group": "takp:g102020",
+     "points": [
+      "takp:338362",
+      "takp:338363",
+      "takp:338365"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 102001,
+       "name": "a Drolvarg warlord",
+       "rawWeight": 15,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 102020,
+       "name": "a drolvarg bodyguard",
+       "rawWeight": 85,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 15,
+     "chancePerRandomKillPct": 0.33,
+     "respawnSeconds": [
+      1558
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "points are independent, so several members, including two of this named, can be alive unless the NPC has its own limit",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 15% within 1 point. In play, 19 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    },
+    {
+     "class": "stationaryPlaceholder",
+     "group": "takp:g223362",
+     "points": [
+      "takp:338364"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 102001,
+       "name": "a Drolvarg warlord",
+       "rawWeight": 15,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 102004,
+       "name": "a drolvarg pawbuster",
+       "rawWeight": 5,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 102020,
+       "name": "a drolvarg bodyguard",
+       "rawWeight": 80,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 15,
+     "chancePerRandomKillPct": 0.11,
+     "respawnSeconds": [
+      1558
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 15% within 1 point. In play, 19 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "partly corroborated",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": true,
+     "textDate": "11/23/01",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/karnorscastle.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": null
+   }
+  },
+  {
+   "name": "Verix Kyloxs remains",
+   "npcTypes": [
+    102003
+   ],
+   "levels": [
+    52,
+    52
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "stationaryPlaceholder",
+     "group": "takp:g102088",
+     "points": [
+      "takp:338323"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 102003,
+       "name": "Verix Kyloxs remains",
+       "rawWeight": 10,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 102088,
+       "name": "decayed kylong Iksar",
+       "rawWeight": 90,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 10,
+     "chancePerRandomKillPct": 0.07,
+     "respawnSeconds": [
+      1558
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 10% within 1 point. In play, 29 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "partly corroborated",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": true,
+     "textDate": "11/23/01",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/karnorscastle.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": null
+   }
+  },
+  {
+   "name": "a drolvarg pawbuster",
+   "npcTypes": [
+    102004
+   ],
+   "levels": [
+    51,
+    51
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "shared entry at four points or fewer",
+   "appearances": [
+    {
+     "class": "stationaryPlaceholder",
+     "group": "takp:g223362",
+     "points": [
+      "takp:338364"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 102001,
+       "name": "a Drolvarg warlord",
+       "rawWeight": 15,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 102004,
+       "name": "a drolvarg pawbuster",
+       "rawWeight": 5,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 102020,
+       "name": "a drolvarg bodyguard",
+       "rawWeight": 80,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 5,
+     "chancePerRandomKillPct": 0.04,
+     "respawnSeconds": [
+      1558
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 5% within 1 point. In play, 59 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "partly corroborated",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": true,
+     "textDate": "11/23/01",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/karnorscastle.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": null
+   }
+  },
+  {
+   "name": "skeletal captain",
+   "npcTypes": [
+    102008
+   ],
+   "levels": [
+    47,
+    47
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "shared entry at four points or fewer",
+   "appearances": [
+    {
+     "class": "stationaryPlaceholder",
+     "group": "takp:g102095",
+     "points": [
+      "takp:338397",
+      "takp:338398",
+      "takp:338399",
+      "takp:338400"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 102006,
+       "name": "skeletal watcher",
+       "rawWeight": 22,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 102007,
+       "name": "skeletal watcher",
+       "rawWeight": 22,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 102008,
+       "name": "skeletal captain",
+       "rawWeight": 10,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 102095,
+       "name": "skeletal lookout",
+       "rawWeight": 23,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 102131,
+       "name": "skeletal lookout",
+       "rawWeight": 23,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 10,
+     "chancePerRandomKillPct": 0.29,
+     "respawnSeconds": [
+      1558
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "points are independent, so several members, including two of this named, can be alive unless the NPC has its own limit",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 10% within 1 point. In play, 29 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "partly corroborated",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": true,
+     "textDate": "11/23/01",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/karnorscastle.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": null
+   }
+  },
+  {
+   "name": "Venril Sathir",
+   "npcTypes": [
+    102010
+   ],
+   "levels": [
+    55,
+    55
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "fixed",
+     "group": "takp:g223384",
+     "points": [
+      "takp:368294"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 102010,
+       "name": "Venril Sathir",
+       "rawWeight": 100,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 100,
+     "chancePerRandomKillPct": 0.74,
+     "respawnSeconds": [
+      259200
+     ],
+     "varianceSeconds": [
+      43200
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "its own death",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Kill it, confirm the timer range, the exact place and that nothing else fills the point."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "partly corroborated",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": true,
+     "textDate": "11/23/01",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/karnorscastle.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": null
+   }
+  },
+  {
+   "name": "Construct of Sathir",
+   "npcTypes": [
+    102011
+   ],
+   "levels": [
+    52,
+    52
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "stationaryPlaceholder",
+     "group": "takp:g223372",
+     "points": [
+      "takp:338386",
+      "takp:338393",
+      "takp:338394",
+      "takp:338396"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 102011,
+       "name": "Construct of Sathir",
+       "rawWeight": 10,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 102022,
+       "name": "a cursed hand",
+       "rawWeight": 60,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 102117,
+       "name": "a construct",
+       "rawWeight": 30,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 10,
+     "chancePerRandomKillPct": 0.29,
+     "respawnSeconds": [
+      1558
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "points are independent, so several members, including two of this named, can be alive unless the NPC has its own limit",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 10% within 1 point. In play, 29 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "partly corroborated",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": true,
+     "textDate": "11/23/01",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/karnorscastle.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": null
+   }
+  },
+  {
+   "name": "Knight of Sathir",
+   "npcTypes": [
+    102012
+   ],
+   "levels": [
+    51,
+    51
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "stationaryPlaceholder",
+     "group": "takp:g223376",
+     "points": [
+      "takp:338312"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 102012,
+       "name": "Knight of Sathir",
+       "rawWeight": 10,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 102013,
+       "name": "skeletal protector",
+       "rawWeight": 23,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 102014,
+       "name": "skeletal protector",
+       "rawWeight": 23,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 102109,
+       "name": "spectral protector",
+       "rawWeight": 22,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 102135,
+       "name": "spectral protector",
+       "rawWeight": 22,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 10,
+     "chancePerRandomKillPct": 0.07,
+     "respawnSeconds": [
+      1558
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 10% within 1 point. In play, 29 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    },
+    {
+     "class": "stationaryPlaceholder",
+     "group": "takp:g223374",
+     "points": [
+      "takp:338380",
+      "takp:338381",
+      "takp:338382",
+      "takp:338383",
+      "takp:338384",
+      "takp:338385"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 102012,
+       "name": "Knight of Sathir",
+       "rawWeight": 15,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 102067,
+       "name": "spectral knight",
+       "rawWeight": 26,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 102109,
+       "name": "spectral protector",
+       "rawWeight": 18,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 102125,
+       "name": "spectral knight",
+       "rawWeight": 23,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 102135,
+       "name": "spectral protector",
+       "rawWeight": 18,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 15,
+     "chancePerRandomKillPct": 0.66,
+     "respawnSeconds": [
+      1558
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "points are independent, so several members, including two of this named, can be alive unless the NPC has its own limit",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 15% within 1 point. In play, 19 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "partly corroborated",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": true,
+     "textDate": "11/23/01",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/karnorscastle.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": null
+   }
+  },
+  {
+   "name": "skeletal protector",
+   "npcTypes": [
+    102013,
+    102014
+   ],
+   "levels": [
+    41,
+    46
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "shared entry at four points or fewer",
+   "appearances": [
+    {
+     "class": "stationaryPlaceholder",
+     "group": "takp:g223376",
+     "points": [
+      "takp:338312"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 102012,
+       "name": "Knight of Sathir",
+       "rawWeight": 10,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 102013,
+       "name": "skeletal protector",
+       "rawWeight": 23,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 102014,
+       "name": "skeletal protector",
+       "rawWeight": 23,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 102109,
+       "name": "spectral protector",
+       "rawWeight": 22,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 102135,
+       "name": "spectral protector",
+       "rawWeight": 22,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 46,
+     "chancePerRandomKillPct": 0.34,
+     "respawnSeconds": [
+      1558
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 46% within 1 point. In play, 5 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": "11/23/01",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/karnorscastle.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": null
+   }
+  },
+  {
+   "name": "Hangnail",
+   "npcTypes": [
+    102015
+   ],
+   "levels": [
+    50,
+    50
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "stationaryPlaceholder",
+     "group": "takp:g223377",
+     "points": [
+      "takp:338395"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 102015,
+       "name": "Hangnail",
+       "rawWeight": 15,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 102022,
+       "name": "a cursed hand",
+       "rawWeight": 60,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 102117,
+       "name": "a construct",
+       "rawWeight": 25,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 15,
+     "chancePerRandomKillPct": 0.11,
+     "respawnSeconds": [
+      1558
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 15% within 1 point. In play, 19 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "partly corroborated",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": true,
+     "textDate": "11/23/01",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/karnorscastle.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": null
+   }
+  },
+  {
+   "name": "a human skeleton",
+   "npcTypes": [
+    102016
+   ],
+   "levels": [
+    39,
+    43
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "shared entry at four points or fewer",
+   "appearances": [
+    {
+     "class": "stationaryPlaceholder",
+     "group": "takp:g102026",
+     "points": [
+      "takp:338286"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 102016,
+       "name": "a human skeleton",
+       "rawWeight": 20,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 102023,
+       "name": "a drolvarg sentry",
+       "rawWeight": 30,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 102026,
+       "name": "skeletal warlord",
+       "rawWeight": 10,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 102098,
+       "name": "skeletal guardian",
+       "rawWeight": 20,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 102133,
+       "name": "skeletal guardian",
+       "rawWeight": 20,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 20,
+     "chancePerRandomKillPct": 0.15,
+     "respawnSeconds": [
+      1558
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 20% within 1 point. In play, 14 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "partly corroborated",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": true,
+     "textDate": "11/23/01",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/karnorscastle.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": null
+   }
+  },
+  {
+   "name": "sentry of Sathir",
+   "npcTypes": [
+    102017
+   ],
+   "levels": [
+    45,
+    48
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "stationaryPlaceholder",
+     "group": "takp:g223382",
+     "points": [
+      "takp:338307",
+      "takp:338414",
+      "takp:338415",
+      "takp:338416",
+      "takp:338417"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 102017,
+       "name": "sentry of Sathir",
+       "rawWeight": 15,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 102127,
+       "name": "a drolvarg sentry",
+       "rawWeight": 55,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 102133,
+       "name": "skeletal guardian",
+       "rawWeight": 30,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 15,
+     "chancePerRandomKillPct": 0.55,
+     "respawnSeconds": [
+      1558
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "points are independent, so several members, including two of this named, can be alive unless the NPC has its own limit",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 15% within 1 point. In play, 19 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "partly corroborated",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": true,
+     "textDate": "11/23/01",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/karnorscastle.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": null
+   }
+  },
+  {
+   "name": "caller of Sathir",
+   "npcTypes": [
+    102018
+   ],
+   "levels": [
+    46,
+    48
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "shared entry at four points or fewer",
+   "appearances": [
+    {
+     "class": "roamingPlaceholder",
+     "group": "takp:g223385",
+     "points": [
+      "takp:338299"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 102002,
+       "name": "spectral curate",
+       "rawWeight": 20,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 102018,
+       "name": "caller of Sathir",
+       "rawWeight": 20,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 102023,
+       "name": "a drolvarg sentry",
+       "rawWeight": 10,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 102040,
+       "name": "spectral caller",
+       "rawWeight": 20,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 102098,
+       "name": "skeletal guardian",
+       "rawWeight": 10,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 102127,
+       "name": "a drolvarg sentry",
+       "rawWeight": 10,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 102133,
+       "name": "skeletal guardian",
+       "rawWeight": 10,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 20,
+     "chancePerRandomKillPct": 0.15,
+     "respawnSeconds": [
+      1558
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [
+      14
+     ],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 20% within 1 point. In play, 14 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    },
+    {
+     "class": "roamingPlaceholder",
+     "group": "takp:g223383",
+     "points": [
+      "takp:338319"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 102002,
+       "name": "spectral curate",
+       "rawWeight": 45,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 102018,
+       "name": "caller of Sathir",
+       "rawWeight": 15,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 102040,
+       "name": "spectral caller",
+       "rawWeight": 40,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 15,
+     "chancePerRandomKillPct": 0.11,
+     "respawnSeconds": [
+      1558
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [
+      6
+     ],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 15% within 1 point. In play, 19 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "partly corroborated",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": true,
+     "textDate": "11/23/01",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/karnorscastle.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": null
+   }
+  },
+  {
+   "name": "Venril Sathirs remains",
+   "npcTypes": [
+    102099
+   ],
+   "levels": [
+    50,
+    50
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "fixed",
+     "group": "takp:g102099",
+     "points": [
+      "takp:338334"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 102099,
+       "name": "Venril Sathirs remains",
+       "rawWeight": 100,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 100,
+     "chancePerRandomKillPct": 0,
+     "respawnSeconds": [
+      95000
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [
+      9
+     ],
+     "classicEligible": false,
+     "chanceByHour": null,
+     "advancedBy": "its own death",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Kill it, confirm the timer range, the exact place and that nothing else fills the point."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": "11/23/01",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/karnorscastle.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": null
+   }
+  }
+ ]
+}

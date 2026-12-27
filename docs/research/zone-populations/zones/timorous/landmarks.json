@@ -1,0 +1,33 @@
+{
+ "schemaVersion": 1,
+ "zone": "timorous",
+ "axes": "server X, Y, Z",
+ "notes": "Landmark names from map labels and wiki keys come from later or modern sources. They describe a place, not proof that it looked the same in 1999.",
+ "exitCheck": {"mapExits":18,"agreeWithDatabase":0,"conflicting":[],"notStoredInDatabase":["to The Overthere & South Desert of Ro (Translocator Jorbin)","to The Overthere","to Firiona Vie","to Halas","to East Freeport","to Cablis West","to South Kaladim","to Ak`Anon","to Rivervale","to Gukta","to Oggok","to Erudin","to Neriak Commons","to Greater Faydark","to North Felwithe","to South Ro","to Butcherblock","to Butcherblock & Firiona Vie (Translocator Deela)"],"mapLabelsRejected":false},
+ "lifts": [],
+ "landmarks": [
+  {"name":"zone line to The Overthere & South Desert of Ro (Translocator Jorbin)","kind":"exit","x":3620.6,"y":5861.5,"z":0,"radius":350,"source":"map label"},
+  {"name":"zone line to The Overthere","kind":"exit","x":-550.3,"y":-5139.9,"z":-3.1,"radius":350,"source":"map label"},
+  {"name":"zone line to Firiona Vie","kind":"exit","x":-2494,"y":677,"z":null,"radius":350,"source":"map label"},
+  {"name":"zone line to Halas","kind":"exit","x":4324.1,"y":-12309.9,"z":-281.1,"radius":350,"source":"map label"},
+  {"name":"zone line to East Freeport","kind":"exit","x":4367.7,"y":-12307.1,"z":-281.1,"radius":350,"source":"map label"},
+  {"name":"zone line to Cablis West","kind":"exit","x":4424.2,"y":-12309.6,"z":-281.1,"radius":350,"source":"map label"},
+  {"name":"zone line to South Kaladim","kind":"exit","x":4426.4,"y":-12299.2,"z":-281.1,"radius":350,"source":"map label"},
+  {"name":"zone line to Ak`Anon","kind":"exit","x":4430.4,"y":-12256.6,"z":-281.1,"radius":350,"source":"map label"},
+  {"name":"zone line to Rivervale","kind":"exit","x":4430.7,"y":-12220.4,"z":-281.1,"radius":350,"source":"map label"},
+  {"name":"zone line to Gukta","kind":"exit","x":4415.3,"y":-12201,"z":-281.1,"radius":350,"source":"map label"},
+  {"name":"zone line to Oggok","kind":"exit","x":4373.3,"y":-12200.8,"z":-281.1,"radius":350,"source":"map label"},
+  {"name":"zone line to Erudin","kind":"exit","x":4328.5,"y":-12197.2,"z":-281.1,"radius":350,"source":"map label"},
+  {"name":"zone line to Neriak Commons","kind":"exit","x":4309.4,"y":-12202.4,"z":-281.1,"radius":350,"source":"map label"},
+  {"name":"zone line to Greater Faydark","kind":"exit","x":4310,"y":-12250.2,"z":-281.2,"radius":350,"source":"map label"},
+  {"name":"zone line to North Felwithe","kind":"exit","x":4308.8,"y":-12295.9,"z":-281.1,"radius":350,"source":"map label"},
+  {"name":"zone line to South Ro","kind":"exit","x":5317.8,"y":7921.4,"z":6.2,"radius":350,"source":"map label"},
+  {"name":"zone line to Butcherblock","kind":"exit","x":-7367.2,"y":5114.6,"z":1,"radius":350,"source":"map label"},
+  {"name":"zone line to Butcherblock & Firiona Vie (Translocator Deela)","kind":"exit","x":-3255.9,"y":-4543.6,"z":17.2,"radius":350,"source":"map label"},
+  {"name":"Dock","kind":"place","x":-3226,"y":-4489,"z":null,"radius":250,"source":"map label"},
+  {"name":"Dock","kind":"place","x":3566,"y":5873,"z":null,"radius":250,"source":"map label"},
+  {"name":"Golra Island","kind":"place","x":-5366.3,"y":-8975.7,"z":77.9,"radius":250,"source":"map label"},
+  {"name":"Spiroc Tower","kind":"place","x":1104.3,"y":5843.4,"z":15.6,"radius":250,"source":"map label"},
+  {"name":"Bandit Camp","kind":"place","x":-1991.7,"y":5773.1,"z":7.9,"radius":250,"source":"map label"}
+ ]
+}

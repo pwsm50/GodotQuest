@@ -1,0 +1,2815 @@
+{
+ "schemaVersion": 1,
+ "zone": "lakeofillomen",
+ "chanceNotes": {
+  "chancePerEligibleRollPct": "weight share when a qualifying point or pool rolls",
+  "chancePerRandomKillPct": "share above multiplied by the pool share of all simultaneously alive spawns; assumes a full zone and a uniformly random victim; emulator-derived"
+ },
+ "rares": [
+  {
+   "name": "greater icebone",
+   "npcTypes": [
+    85002
+   ],
+   "levels": [
+    29,
+    33
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "shared entry at four points or fewer",
+   "appearances": [
+    {
+     "class": "stationaryPlaceholder",
+     "group": "takp:g85127",
+     "points": [
+      "takp:339799",
+      "takp:339800",
+      "takp:339801",
+      "takp:339802"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 85002,
+       "name": "greater icebone",
+       "rawWeight": 4,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 85046,
+       "name": "icebone skeleton",
+       "rawWeight": 38,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 85054,
+       "name": "charbone skeleton",
+       "rawWeight": 38,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 85127,
+       "name": "war boned skeleton",
+       "rawWeight": 20,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 4,
+     "chancePerRandomKillPct": 0.05,
+     "respawnSeconds": [
+      640
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "points are independent, so several members, including two of this named, can be alive unless the NPC has its own limit",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 4% within 1 point. In play, 74 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": "11/23/01",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/lakeofillomen.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": null
+   }
+  },
+  {
+   "name": "lesser icebone skeleton",
+   "npcTypes": [
+    85003
+   ],
+   "levels": [
+    16,
+    18
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "shared entry at four points or fewer",
+   "appearances": [
+    {
+     "class": "roamingPlaceholder",
+     "group": "takp:g85030",
+     "points": [
+      "takp:368404"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 85003,
+       "name": "lesser icebone skeleton",
+       "rawWeight": 7,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 85018,
+       "name": "a sabertooth tiger",
+       "rawWeight": 18,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 85025,
+       "name": "a Sarnak flunkie",
+       "rawWeight": 7,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 85030,
+       "name": "a sabertooth tigress",
+       "rawWeight": 14,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 85072,
+       "name": "lesser charbone skeleton",
+       "rawWeight": 8,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 85163,
+       "name": "a goblin battlemaster",
+       "rawWeight": 10,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 85172,
+       "name": "a Sarnak conscript",
+       "rawWeight": 10,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 85173,
+       "name": "an Iksar marauder",
+       "rawWeight": 7,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 85292,
+       "name": "an Iksar manslayer",
+       "rawWeight": 6,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 85347,
+       "name": "a goblin aggressor",
+       "rawWeight": 13,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 7,
+     "chancePerRandomKillPct": 0.02,
+     "respawnSeconds": [
+      86400
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "emulator picks a place inside the group's roam box",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 7% within 1 point. In play, 42 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": "11/23/01",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/lakeofillomen.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": null
+   }
+  },
+  {
+   "name": "a sabertooth tiger",
+   "npcTypes": [
+    85018
+   ],
+   "levels": [
+    18,
+    20
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "shared entry at four points or fewer",
+   "appearances": [
+    {
+     "class": "roamingPlaceholder",
+     "group": "takp:g85030",
+     "points": [
+      "takp:368404"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 85003,
+       "name": "lesser icebone skeleton",
+       "rawWeight": 7,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 85018,
+       "name": "a sabertooth tiger",
+       "rawWeight": 18,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 85025,
+       "name": "a Sarnak flunkie",
+       "rawWeight": 7,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 85030,
+       "name": "a sabertooth tigress",
+       "rawWeight": 14,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 85072,
+       "name": "lesser charbone skeleton",
+       "rawWeight": 8,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 85163,
+       "name": "a goblin battlemaster",
+       "rawWeight": 10,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 85172,
+       "name": "a Sarnak conscript",
+       "rawWeight": 10,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 85173,
+       "name": "an Iksar marauder",
+       "rawWeight": 7,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 85292,
+       "name": "an Iksar manslayer",
+       "rawWeight": 6,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 85347,
+       "name": "a goblin aggressor",
+       "rawWeight": 13,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 18,
+     "chancePerRandomKillPct": 0.05,
+     "respawnSeconds": [
+      86400
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "emulator picks a place inside the group's roam box",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 18% within 1 point. In play, 16 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": "11/23/01",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/lakeofillomen.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": null
+   }
+  },
+  {
+   "name": "Sarnak crypt raider",
+   "npcTypes": [
+    85029
+   ],
+   "levels": [
+    10,
+    10
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "roamingPlaceholder",
+     "group": "takp:g85025",
+     "points": [
+      "takp:339477",
+      "takp:339488",
+      "takp:339754",
+      "takp:339835"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 85008,
+       "name": "a Sarnak youth",
+       "rawWeight": 20,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 85025,
+       "name": "a Sarnak flunkie",
+       "rawWeight": 20,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 85029,
+       "name": "Sarnak crypt raider",
+       "rawWeight": 20,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 85103,
+       "name": "an Iksar brigand",
+       "rawWeight": 20,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 85173,
+       "name": "an Iksar marauder",
+       "rawWeight": 20,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 20,
+     "chancePerRandomKillPct": 0.24,
+     "respawnSeconds": [
+      360,
+      1200
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "emulator picks a place inside the group's roam box",
+     "coexistence": "points are independent, so several members, including two of this named, can be alive unless the NPC has its own limit",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 20% within 1 point. In play, 14 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": "11/23/01",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/lakeofillomen.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": null
+   }
+  },
+  {
+   "name": "a sabertooth tigress",
+   "npcTypes": [
+    85030
+   ],
+   "levels": [
+    14,
+    16
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "shared entry at four points or fewer",
+   "appearances": [
+    {
+     "class": "roamingPlaceholder",
+     "group": "takp:g85166",
+     "points": [
+      "takp:339714"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 85008,
+       "name": "a Sarnak youth",
+       "rawWeight": 10,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 85015,
+       "name": "greater scalebone",
+       "rawWeight": 10,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 85025,
+       "name": "a Sarnak flunkie",
+       "rawWeight": 5,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 85030,
+       "name": "a sabertooth tigress",
+       "rawWeight": 3,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 85044,
+       "name": "greater skeleton",
+       "rawWeight": 9,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 85103,
+       "name": "an Iksar brigand",
+       "rawWeight": 5,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 85166,
+       "name": "a goblin skirmisher",
+       "rawWeight": 20,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 85173,
+       "name": "an Iksar marauder",
+       "rawWeight": 3,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 85227,
+       "name": "a Sarnak courier",
+       "rawWeight": 6,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 85393,
+       "name": "a sabertooth cat",
+       "rawWeight": 15,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 85394,
+       "name": "a goblin brawler",
+       "rawWeight": 14,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 3,
+     "chancePerRandomKillPct": 0.01,
+     "respawnSeconds": [
+      86400
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "emulator picks a place inside the group's roam box",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 3% within 1 point. In play, 99 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    },
+    {
+     "class": "roamingPlaceholder",
+     "group": "takp:g85030",
+     "points": [
+      "takp:368404"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 85003,
+       "name": "lesser icebone skeleton",
+       "rawWeight": 7,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 85018,
+       "name": "a sabertooth tiger",
+       "rawWeight": 18,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 85025,
+       "name": "a Sarnak flunkie",
+       "rawWeight": 7,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 85030,
+       "name": "a sabertooth tigress",
+       "rawWeight": 14,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 85072,
+       "name": "lesser charbone skeleton",
+       "rawWeight": 8,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 85163,
+       "name": "a goblin battlemaster",
+       "rawWeight": 10,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 85172,
+       "name": "a Sarnak conscript",
+       "rawWeight": 10,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 85173,
+       "name": "an Iksar marauder",
+       "rawWeight": 7,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 85292,
+       "name": "an Iksar manslayer",
+       "rawWeight": 6,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 85347,
+       "name": "a goblin aggressor",
+       "rawWeight": 13,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 14,
+     "chancePerRandomKillPct": 0.04,
+     "respawnSeconds": [
+      86400
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "emulator picks a place inside the group's roam box",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 14% within 1 point. In play, 20 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    },
+    {
+     "class": "roamingPlaceholder",
+     "group": "takp:g85292",
+     "points": [
+      "takp:368411"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 85008,
+       "name": "a Sarnak youth",
+       "rawWeight": 10,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 85015,
+       "name": "greater scalebone",
+       "rawWeight": 10,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 85025,
+       "name": "a Sarnak flunkie",
+       "rawWeight": 5,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 85030,
+       "name": "a sabertooth tigress",
+       "rawWeight": 3,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 85044,
+       "name": "greater skeleton",
+       "rawWeight": 9,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 85103,
+       "name": "an Iksar brigand",
+       "rawWeight": 5,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 85166,
+       "name": "a goblin skirmisher",
+       "rawWeight": 20,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 85173,
+       "name": "an Iksar marauder",
+       "rawWeight": 3,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 85227,
+       "name": "a Sarnak courier",
+       "rawWeight": 6,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 85393,
+       "name": "a sabertooth cat",
+       "rawWeight": 15,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 85394,
+       "name": "a goblin brawler",
+       "rawWeight": 14,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 3,
+     "chancePerRandomKillPct": 0.01,
+     "respawnSeconds": [
+      86400
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "emulator picks a place inside the group's roam box",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 3% within 1 point. In play, 99 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": "11/23/01",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/lakeofillomen.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": null
+   }
+  },
+  {
+   "name": "Chancellor of Di`zok",
+   "npcTypes": [
+    85062
+   ],
+   "levels": [
+    40,
+    40
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "fixed",
+     "group": "takp:g85062",
+     "points": [
+      "takp:339611"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 85062,
+       "name": "Chancellor of Di`zok",
+       "rawWeight": 100,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 100,
+     "chancePerRandomKillPct": 0.3,
+     "respawnSeconds": [
+      6600
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "its own death",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Kill it, confirm the timer range, the exact place and that nothing else fills the point."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": "11/23/01",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/lakeofillomen.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": null
+   }
+  },
+  {
+   "name": "Iksar pariah",
+   "npcTypes": [
+    85067
+   ],
+   "levels": [
+    19,
+    21
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "roamingPlaceholder",
+     "group": "takp:g222557",
+     "points": [
+      "takp:339535",
+      "takp:339691"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 85067,
+       "name": "Iksar pariah",
+       "rawWeight": 25,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 85385,
+       "name": "Iksar exile",
+       "rawWeight": 75,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 25,
+     "chancePerRandomKillPct": 0.15,
+     "respawnSeconds": [
+      640
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "emulator picks a place inside the group's roam box",
+     "coexistence": "points are independent, so several members, including two of this named, can be alive unless the NPC has its own limit",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 25% within 1 point. In play, 11 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    },
+    {
+     "class": "roamingPlaceholder",
+     "group": "takp:g222558",
+     "points": [
+      "takp:339686"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 85067,
+       "name": "Iksar pariah",
+       "rawWeight": 25,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 85385,
+       "name": "Iksar exile",
+       "rawWeight": 75,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 25,
+     "chancePerRandomKillPct": 0.08,
+     "respawnSeconds": [
+      640
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "emulator picks a place inside the group's roam box",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 25% within 1 point. In play, 11 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    },
+    {
+     "class": "roamingPlaceholder",
+     "group": "takp:g85385",
+     "points": [
+      "takp:339703"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 85067,
+       "name": "Iksar pariah",
+       "rawWeight": 50,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 85385,
+       "name": "Iksar exile",
+       "rawWeight": 50,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 50,
+     "chancePerRandomKillPct": 0.15,
+     "respawnSeconds": [
+      86400
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "emulator picks a place inside the group's roam box",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 50% within 1 point. In play, 5 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": "11/23/01",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/lakeofillomen.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": null
+   }
+  },
+  {
+   "name": "lesser charbone skeleton",
+   "npcTypes": [
+    85072
+   ],
+   "levels": [
+    17,
+    19
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "shared entry at four points or fewer",
+   "appearances": [
+    {
+     "class": "roamingPlaceholder",
+     "group": "takp:g85030",
+     "points": [
+      "takp:368404"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 85003,
+       "name": "lesser icebone skeleton",
+       "rawWeight": 7,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 85018,
+       "name": "a sabertooth tiger",
+       "rawWeight": 18,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 85025,
+       "name": "a Sarnak flunkie",
+       "rawWeight": 7,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 85030,
+       "name": "a sabertooth tigress",
+       "rawWeight": 14,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 85072,
+       "name": "lesser charbone skeleton",
+       "rawWeight": 8,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 85163,
+       "name": "a goblin battlemaster",
+       "rawWeight": 10,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 85172,
+       "name": "a Sarnak conscript",
+       "rawWeight": 10,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 85173,
+       "name": "an Iksar marauder",
+       "rawWeight": 7,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 85292,
+       "name": "an Iksar manslayer",
+       "rawWeight": 6,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 85347,
+       "name": "a goblin aggressor",
+       "rawWeight": 13,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 8,
+     "chancePerRandomKillPct": 0.02,
+     "respawnSeconds": [
+      86400
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "emulator picks a place inside the group's roam box",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 8% within 1 point. In play, 36 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": "11/23/01",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/lakeofillomen.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": null
+   }
+  },
+  {
+   "name": "a lead explorer",
+   "npcTypes": [
+    85090
+   ],
+   "levels": [
+    21,
+    25
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "shared entry at four points or fewer",
+   "appearances": [
+    {
+     "class": "stationaryPlaceholder",
+     "group": "takp:g222568",
+     "points": [
+      "takp:339854"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 85090,
+       "name": "a lead explorer",
+       "rawWeight": 25,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 85162,
+       "name": "an explorer",
+       "rawWeight": 25,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 85391,
+       "name": "an explorer",
+       "rawWeight": 25,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 85392,
+       "name": "an explorer",
+       "rawWeight": 25,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 25,
+     "chancePerRandomKillPct": 0,
+     "respawnSeconds": [
+      360
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": false,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 25% within 1 point. In play, 11 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": "11/23/01",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/lakeofillomen.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": null
+   }
+  },
+  {
+   "name": "Advisor Sh`Orok",
+   "npcTypes": [
+    85111
+   ],
+   "levels": [
+    30,
+    32
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "stationaryPlaceholder",
+     "group": "takp:g222551",
+     "points": [
+      "takp:339625"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 85111,
+       "name": "Advisor Sh`Orok",
+       "rawWeight": 35,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 85116,
+       "name": "a Sarnak adherent",
+       "rawWeight": 65,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 35,
+     "chancePerRandomKillPct": 0.11,
+     "respawnSeconds": [
+      2250
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 35% within 1 point. In play, 7 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "partly corroborated",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": true,
+     "textDate": "11/23/01",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/lakeofillomen.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": null
+   }
+  },
+  {
+   "name": "Lord Gorelik",
+   "npcTypes": [
+    85125
+   ],
+   "levels": [
+    40,
+    40
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "fixed",
+     "group": "takp:g85125",
+     "points": [
+      "takp:339605"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 85125,
+       "name": "Lord Gorelik",
+       "rawWeight": 100,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 100,
+     "chancePerRandomKillPct": 0.3,
+     "respawnSeconds": [
+      1200
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [
+      15
+     ],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "its own death",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Kill it, confirm the timer range, the exact place and that nothing else fills the point."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "partly corroborated",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": true,
+     "textDate": "11/23/01",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/lakeofillomen.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": null
+   }
+  },
+  {
+   "name": "Crusader Swype",
+   "npcTypes": [
+    85144
+   ],
+   "levels": [
+    50,
+    50
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "fixed",
+     "group": "takp:g85144",
+     "points": [
+      "takp:339826"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 85144,
+       "name": "Crusader Swype",
+       "rawWeight": 100,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 100,
+     "chancePerRandomKillPct": 0.3,
+     "respawnSeconds": [
+      1200
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [
+      2
+     ],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "its own death",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Kill it, confirm the timer range, the exact place and that nothing else fills the point."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": "11/23/01",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/lakeofillomen.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": null
+   }
+  },
+  {
+   "name": "Crusader Deezin",
+   "npcTypes": [
+    85145
+   ],
+   "levels": [
+    50,
+    50
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "fixed",
+     "group": "takp:g85145",
+     "points": [
+      "takp:339827"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 85145,
+       "name": "Crusader Deezin",
+       "rawWeight": 100,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 100,
+     "chancePerRandomKillPct": 0.3,
+     "respawnSeconds": [
+      1200
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [
+      1
+     ],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "its own death",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Kill it, confirm the timer range, the exact place and that nothing else fills the point."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": "11/23/01",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/lakeofillomen.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": null
+   }
+  },
+  {
+   "name": "a Sarnak conscript",
+   "npcTypes": [
+    85172
+   ],
+   "levels": [
+    18,
+    20
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "shared entry at four points or fewer",
+   "appearances": [
+    {
+     "class": "roamingPlaceholder",
+     "group": "takp:g85030",
+     "points": [
+      "takp:368404"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 85003,
+       "name": "lesser icebone skeleton",
+       "rawWeight": 7,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 85018,
+       "name": "a sabertooth tiger",
+       "rawWeight": 18,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 85025,
+       "name": "a Sarnak flunkie",
+       "rawWeight": 7,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 85030,
+       "name": "a sabertooth tigress",
+       "rawWeight": 14,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 85072,
+       "name": "lesser charbone skeleton",
+       "rawWeight": 8,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 85163,
+       "name": "a goblin battlemaster",
+       "rawWeight": 10,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 85172,
+       "name": "a Sarnak conscript",
+       "rawWeight": 10,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 85173,
+       "name": "an Iksar marauder",
+       "rawWeight": 7,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 85292,
+       "name": "an Iksar manslayer",
+       "rawWeight": 6,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 85347,
+       "name": "a goblin aggressor",
+       "rawWeight": 13,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 10,
+     "chancePerRandomKillPct": 0.03,
+     "respawnSeconds": [
+      86400
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "emulator picks a place inside the group's roam box",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 10% within 1 point. In play, 29 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": "11/23/01",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/lakeofillomen.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": null
+   }
+  },
+  {
+   "name": "Weaponsmith Ko`zirr",
+   "npcTypes": [
+    85188
+   ],
+   "levels": [
+    45,
+    45
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "fixed",
+     "group": "takp:g85188",
+     "points": [
+      "takp:339839"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 85188,
+       "name": "Weaponsmith Ko`zirr",
+       "rawWeight": 100,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 100,
+     "chancePerRandomKillPct": 0,
+     "respawnSeconds": [
+      1200
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": false,
+     "chanceByHour": null,
+     "advancedBy": "its own death",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Kill it, confirm the timer range, the exact place and that nothing else fills the point."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": "11/23/01",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/lakeofillomen.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": null
+   }
+  },
+  {
+   "name": "Fullic D`Vinn",
+   "npcTypes": [
+    85220
+   ],
+   "levels": [
+    50,
+    50
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "fixed",
+     "group": "takp:g85220",
+     "points": [
+      "takp:339841"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 85220,
+       "name": "Fullic D`Vinn",
+       "rawWeight": 100,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 100,
+     "chancePerRandomKillPct": 0,
+     "respawnSeconds": [
+      1200
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": false,
+     "chanceByHour": null,
+     "advancedBy": "its own death",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Kill it, confirm the timer range, the exact place and that nothing else fills the point."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": "11/23/01",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/lakeofillomen.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": null
+   }
+  },
+  {
+   "name": "a Sarnak courier",
+   "npcTypes": [
+    85227
+   ],
+   "levels": [
+    12,
+    14
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "shared entry at four points or fewer",
+   "appearances": [
+    {
+     "class": "roamingPlaceholder",
+     "group": "takp:g85166",
+     "points": [
+      "takp:339714"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 85008,
+       "name": "a Sarnak youth",
+       "rawWeight": 10,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 85015,
+       "name": "greater scalebone",
+       "rawWeight": 10,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 85025,
+       "name": "a Sarnak flunkie",
+       "rawWeight": 5,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 85030,
+       "name": "a sabertooth tigress",
+       "rawWeight": 3,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 85044,
+       "name": "greater skeleton",
+       "rawWeight": 9,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 85103,
+       "name": "an Iksar brigand",
+       "rawWeight": 5,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 85166,
+       "name": "a goblin skirmisher",
+       "rawWeight": 20,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 85173,
+       "name": "an Iksar marauder",
+       "rawWeight": 3,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 85227,
+       "name": "a Sarnak courier",
+       "rawWeight": 6,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 85393,
+       "name": "a sabertooth cat",
+       "rawWeight": 15,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 85394,
+       "name": "a goblin brawler",
+       "rawWeight": 14,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 6,
+     "chancePerRandomKillPct": 0.02,
+     "respawnSeconds": [
+      86400
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "emulator picks a place inside the group's roam box",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 6% within 1 point. In play, 49 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    },
+    {
+     "class": "roamingPlaceholder",
+     "group": "takp:g85292",
+     "points": [
+      "takp:368411"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 85008,
+       "name": "a Sarnak youth",
+       "rawWeight": 10,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 85015,
+       "name": "greater scalebone",
+       "rawWeight": 10,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 85025,
+       "name": "a Sarnak flunkie",
+       "rawWeight": 5,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 85030,
+       "name": "a sabertooth tigress",
+       "rawWeight": 3,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 85044,
+       "name": "greater skeleton",
+       "rawWeight": 9,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 85103,
+       "name": "an Iksar brigand",
+       "rawWeight": 5,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 85166,
+       "name": "a goblin skirmisher",
+       "rawWeight": 20,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 85173,
+       "name": "an Iksar marauder",
+       "rawWeight": 3,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 85227,
+       "name": "a Sarnak courier",
+       "rawWeight": 6,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 85393,
+       "name": "a sabertooth cat",
+       "rawWeight": 15,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 85394,
+       "name": "a goblin brawler",
+       "rawWeight": 14,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 6,
+     "chancePerRandomKillPct": 0.02,
+     "respawnSeconds": [
+      86400
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "emulator picks a place inside the group's roam box",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 6% within 1 point. In play, 49 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "partly corroborated",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": true,
+     "textDate": "11/23/01",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/lakeofillomen.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": null
+   }
+  },
+  {
+   "name": "an Iksar manslayer",
+   "npcTypes": [
+    85292
+   ],
+   "levels": [
+    17,
+    19
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "shared entry at four points or fewer",
+   "appearances": [
+    {
+     "class": "roamingPlaceholder",
+     "group": "takp:g85030",
+     "points": [
+      "takp:368404"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 85003,
+       "name": "lesser icebone skeleton",
+       "rawWeight": 7,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 85018,
+       "name": "a sabertooth tiger",
+       "rawWeight": 18,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 85025,
+       "name": "a Sarnak flunkie",
+       "rawWeight": 7,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 85030,
+       "name": "a sabertooth tigress",
+       "rawWeight": 14,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 85072,
+       "name": "lesser charbone skeleton",
+       "rawWeight": 8,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 85163,
+       "name": "a goblin battlemaster",
+       "rawWeight": 10,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 85172,
+       "name": "a Sarnak conscript",
+       "rawWeight": 10,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 85173,
+       "name": "an Iksar marauder",
+       "rawWeight": 7,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 85292,
+       "name": "an Iksar manslayer",
+       "rawWeight": 6,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 85347,
+       "name": "a goblin aggressor",
+       "rawWeight": 13,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 6,
+     "chancePerRandomKillPct": 0.02,
+     "respawnSeconds": [
+      86400
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "emulator picks a place inside the group's roam box",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 6% within 1 point. In play, 49 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": "11/23/01",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/lakeofillomen.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": null
+   }
+  },
+  {
+   "name": "a goblin aggressor",
+   "npcTypes": [
+    85347
+   ],
+   "levels": [
+    17,
+    19
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "shared entry at four points or fewer",
+   "appearances": [
+    {
+     "class": "roamingPlaceholder",
+     "group": "takp:g85030",
+     "points": [
+      "takp:368404"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 85003,
+       "name": "lesser icebone skeleton",
+       "rawWeight": 7,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 85018,
+       "name": "a sabertooth tiger",
+       "rawWeight": 18,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 85025,
+       "name": "a Sarnak flunkie",
+       "rawWeight": 7,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 85030,
+       "name": "a sabertooth tigress",
+       "rawWeight": 14,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 85072,
+       "name": "lesser charbone skeleton",
+       "rawWeight": 8,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 85163,
+       "name": "a goblin battlemaster",
+       "rawWeight": 10,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 85172,
+       "name": "a Sarnak conscript",
+       "rawWeight": 10,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 85173,
+       "name": "an Iksar marauder",
+       "rawWeight": 7,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 85292,
+       "name": "an Iksar manslayer",
+       "rawWeight": 6,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 85347,
+       "name": "a goblin aggressor",
+       "rawWeight": 13,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 13,
+     "chancePerRandomKillPct": 0.04,
+     "respawnSeconds": [
+      86400
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "emulator picks a place inside the group's roam box",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 13% within 1 point. In play, 22 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": "11/23/01",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/lakeofillomen.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": null
+   }
+  },
+  {
+   "name": "Iksar exile",
+   "npcTypes": [
+    85385
+   ],
+   "levels": [
+    22,
+    25
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "roamingPlaceholder",
+     "group": "takp:g222557",
+     "points": [
+      "takp:339535",
+      "takp:339691"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 85067,
+       "name": "Iksar pariah",
+       "rawWeight": 25,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 85385,
+       "name": "Iksar exile",
+       "rawWeight": 75,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 75,
+     "chancePerRandomKillPct": 0.45,
+     "respawnSeconds": [
+      640
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "emulator picks a place inside the group's roam box",
+     "coexistence": "points are independent, so several members, including two of this named, can be alive unless the NPC has its own limit",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 75% within 1 point. In play, 3 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    },
+    {
+     "class": "roamingPlaceholder",
+     "group": "takp:g222558",
+     "points": [
+      "takp:339686"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 85067,
+       "name": "Iksar pariah",
+       "rawWeight": 25,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 85385,
+       "name": "Iksar exile",
+       "rawWeight": 75,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 75,
+     "chancePerRandomKillPct": 0.23,
+     "respawnSeconds": [
+      640
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "emulator picks a place inside the group's roam box",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 75% within 1 point. In play, 3 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    },
+    {
+     "class": "roamingPlaceholder",
+     "group": "takp:g85385",
+     "points": [
+      "takp:339703"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 85067,
+       "name": "Iksar pariah",
+       "rawWeight": 50,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 85385,
+       "name": "Iksar exile",
+       "rawWeight": 50,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 50,
+     "chancePerRandomKillPct": 0.15,
+     "respawnSeconds": [
+      86400
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "emulator picks a place inside the group's roam box",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 50% within 1 point. In play, 5 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": "11/23/01",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/lakeofillomen.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": null
+   }
+  },
+  {
+   "name": "a sabertooth cat",
+   "npcTypes": [
+    85393
+   ],
+   "levels": [
+    10,
+    12
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "shared entry at four points or fewer",
+   "appearances": [
+    {
+     "class": "roamingPlaceholder",
+     "group": "takp:g85166",
+     "points": [
+      "takp:339714"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 85008,
+       "name": "a Sarnak youth",
+       "rawWeight": 10,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 85015,
+       "name": "greater scalebone",
+       "rawWeight": 10,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 85025,
+       "name": "a Sarnak flunkie",
+       "rawWeight": 5,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 85030,
+       "name": "a sabertooth tigress",
+       "rawWeight": 3,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 85044,
+       "name": "greater skeleton",
+       "rawWeight": 9,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 85103,
+       "name": "an Iksar brigand",
+       "rawWeight": 5,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 85166,
+       "name": "a goblin skirmisher",
+       "rawWeight": 20,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 85173,
+       "name": "an Iksar marauder",
+       "rawWeight": 3,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 85227,
+       "name": "a Sarnak courier",
+       "rawWeight": 6,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 85393,
+       "name": "a sabertooth cat",
+       "rawWeight": 15,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 85394,
+       "name": "a goblin brawler",
+       "rawWeight": 14,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 15,
+     "chancePerRandomKillPct": 0.05,
+     "respawnSeconds": [
+      86400
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "emulator picks a place inside the group's roam box",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 15% within 1 point. In play, 19 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    },
+    {
+     "class": "roamingPlaceholder",
+     "group": "takp:g85292",
+     "points": [
+      "takp:368411"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 85008,
+       "name": "a Sarnak youth",
+       "rawWeight": 10,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 85015,
+       "name": "greater scalebone",
+       "rawWeight": 10,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 85025,
+       "name": "a Sarnak flunkie",
+       "rawWeight": 5,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 85030,
+       "name": "a sabertooth tigress",
+       "rawWeight": 3,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 85044,
+       "name": "greater skeleton",
+       "rawWeight": 9,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 85103,
+       "name": "an Iksar brigand",
+       "rawWeight": 5,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 85166,
+       "name": "a goblin skirmisher",
+       "rawWeight": 20,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 85173,
+       "name": "an Iksar marauder",
+       "rawWeight": 3,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 85227,
+       "name": "a Sarnak courier",
+       "rawWeight": 6,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 85393,
+       "name": "a sabertooth cat",
+       "rawWeight": 15,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 85394,
+       "name": "a goblin brawler",
+       "rawWeight": 14,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 15,
+     "chancePerRandomKillPct": 0.05,
+     "respawnSeconds": [
+      86400
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "emulator picks a place inside the group's roam box",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 15% within 1 point. In play, 19 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": "11/23/01",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/lakeofillomen.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": null
+   }
+  },
+  {
+   "name": "a goblin brawler",
+   "npcTypes": [
+    85394
+   ],
+   "levels": [
+    15,
+    15
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "shared entry at four points or fewer",
+   "appearances": [
+    {
+     "class": "roamingPlaceholder",
+     "group": "takp:g85166",
+     "points": [
+      "takp:339714"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 85008,
+       "name": "a Sarnak youth",
+       "rawWeight": 10,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 85015,
+       "name": "greater scalebone",
+       "rawWeight": 10,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 85025,
+       "name": "a Sarnak flunkie",
+       "rawWeight": 5,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 85030,
+       "name": "a sabertooth tigress",
+       "rawWeight": 3,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 85044,
+       "name": "greater skeleton",
+       "rawWeight": 9,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 85103,
+       "name": "an Iksar brigand",
+       "rawWeight": 5,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 85166,
+       "name": "a goblin skirmisher",
+       "rawWeight": 20,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 85173,
+       "name": "an Iksar marauder",
+       "rawWeight": 3,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 85227,
+       "name": "a Sarnak courier",
+       "rawWeight": 6,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 85393,
+       "name": "a sabertooth cat",
+       "rawWeight": 15,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 85394,
+       "name": "a goblin brawler",
+       "rawWeight": 14,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 14,
+     "chancePerRandomKillPct": 0.04,
+     "respawnSeconds": [
+      86400
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "emulator picks a place inside the group's roam box",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 14% within 1 point. In play, 20 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    },
+    {
+     "class": "roamingPlaceholder",
+     "group": "takp:g85292",
+     "points": [
+      "takp:368411"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 85008,
+       "name": "a Sarnak youth",
+       "rawWeight": 10,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 85015,
+       "name": "greater scalebone",
+       "rawWeight": 10,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 85025,
+       "name": "a Sarnak flunkie",
+       "rawWeight": 5,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 85030,
+       "name": "a sabertooth tigress",
+       "rawWeight": 3,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 85044,
+       "name": "greater skeleton",
+       "rawWeight": 9,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 85103,
+       "name": "an Iksar brigand",
+       "rawWeight": 5,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 85166,
+       "name": "a goblin skirmisher",
+       "rawWeight": 20,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 85173,
+       "name": "an Iksar marauder",
+       "rawWeight": 3,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 85227,
+       "name": "a Sarnak courier",
+       "rawWeight": 6,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 85393,
+       "name": "a sabertooth cat",
+       "rawWeight": 15,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 85394,
+       "name": "a goblin brawler",
+       "rawWeight": 14,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 14,
+     "chancePerRandomKillPct": 0.04,
+     "respawnSeconds": [
+      86400
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "emulator picks a place inside the group's roam box",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 14% within 1 point. In play, 20 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": "11/23/01",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/lakeofillomen.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": null
+   }
+  }
+ ]
+}

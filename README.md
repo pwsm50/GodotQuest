@@ -323,7 +323,7 @@ dotnet run --project tools/CampCheck.Converter -c Release -- --assets "$env:TEMP
 - **UI (`Scripts/UI`):** rewritten live HUD, main menu/character creation with 3D doll, character sheet with equipment doll, Escape menu with GameSettings (graphics tab + gameplay/debug tab), UI edit mode, dialog window that fits its content, with the responses under the text, quest journal, 12-slot action bar with cast bar, and spell vendor window.
 - **Zone:** each cell/tier is a static `MeshInstance3D` with visibility ranges 0–130 m, 130–360 m, 360–1800 m; sun with 2 shadow splits; `ConcavePolygonShape3D` collision.
 - **Mobs:** `MobSimulation` is a deterministic 30 Hz orbit simulation (seeded, golden-angle spiral in a 42 m field around focus, 500 mobs). The nearest `--near` (default 16) mobs within `--near-distance` (default 85 m) are individual skinned scenes with their own `Skeleton3D` + `AnimationPlayer` (engine skinning, idle clip looped). Near mobs are normalized to the same height in meters as the far LOD using the rest-pose bounds of the scene Godot actually imported. Every remaining mob is drawn by one `MultiMesh` using the far LOD mesh and `Shaders/mob_far.gdshader`, which animates bob, sway and lean from `INSTANCE_CUSTOM` phase + `TIME`. Near slots stay preallocated in the MultiMesh and are parked below the world, so no instance buffer is reallocated during play.
-- **HUD/map:** code-built Godot Controls (`UiKit`, `Hud`, `MinimapCanvas`); no theme or font assets required.
+- **HUD/map:** code-built Godot Controls (`UiKit`, `Hud`, `ZoneMapView`); no theme or font assets required.
 - **Camera:** `CameraRig` — interactive third-person follow (right-drag orbit, wheel zoom, physics ray keeps terrain/walls from blocking the view), the old free-pan fallback when no player is attached, or the fixed benchmark orbit.
 
 ```
@@ -335,7 +335,7 @@ Scripts/World/           WorldSession, ZoneCacheReader, ZoneRenderer, CameraRig,
                          MobNearTemplate, MobManager, TextureFactory, ContentWorldRenderer, Animations/
 Scripts/Game/            GameplaySession + Characters/, Items/, Combat/, Content/
 Scripts/UI/              Hud, MainMenuScreen, CharacterSheetUI, EscapeMenuUI, UiEditController,
-                         DialogOverlay, QuestJournalUI, ActionBarUI, SpellVendorUI, MinimapCanvas, …
+                         DialogOverlay, QuestJournalUI, ActionBarUI, SpellVendorUI, ZoneMapView, …
 Scripts/Benchmark/       BenchmarkRunner + BenchmarkResult
 Scripts/Diagnostics/     SelfTestRunner
 Shared/                  cache models, binary IO, asset index, map data, mob simulation

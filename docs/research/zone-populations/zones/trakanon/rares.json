@@ -1,0 +1,7388 @@
+{
+ "schemaVersion": 1,
+ "zone": "trakanon",
+ "chanceNotes": {
+  "chancePerEligibleRollPct": "weight share when a qualifying point or pool rolls",
+  "chancePerRandomKillPct": "share above multiplied by the pool share of all simultaneously alive spawns; assumes a full zone and a uniformly random victim; emulator-derived"
+ },
+ "rares": [
+  {
+   "name": "Bloodeye",
+   "npcTypes": [
+    95002
+   ],
+   "levels": [
+    47,
+    47
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "linkedPool",
+     "group": "takp:g95004",
+     "points": [
+      "takp:356805",
+      "takp:368261",
+      "takp:368262",
+      "takp:368263",
+      "takp:368264",
+      "takp:368265",
+      "takp:368277",
+      "takp:368278",
+      "takp:368279",
+      "takp:368280"
+     ],
+     "spawnLimit": 1,
+     "qualifyingVariants": [
+      {
+       "npc": 95002,
+       "name": "Bloodeye",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95004,
+       "name": "froglok forager",
+       "rawWeight": 71,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95005,
+       "name": "Champion Arlek",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95006,
+       "name": "Commander Sils",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95008,
+       "name": "Crusader Zoglic",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95010,
+       "name": "Dragontail",
+       "rawWeight": 1,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95013,
+       "name": "Dreadlord Fanrik",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95016,
+       "name": "Flayhte",
+       "rawWeight": 1,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95018,
+       "name": "Hangman",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95019,
+       "name": "Harbinger Dronik",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95022,
+       "name": "Keeper Lasnik",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95025,
+       "name": "Klok Denris",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95031,
+       "name": "Silvermane",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95033,
+       "name": "Thruke",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95037,
+       "name": "Titail Sinok",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95039,
+       "name": "Squire Glik",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95185,
+       "name": "Champion Thenrin",
+       "rawWeight": 1,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 2,
+     "chancePerRandomKillPct": 0.01,
+     "respawnSeconds": [
+      1
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [
+      2,
+      1,
+      3,
+      4,
+      5,
+      6
+     ],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of the pool's living member, whatever it is; no other kill counts",
+     "replacementPlacement": "one of the 10 listed points, picked evenly at random by the emulator",
+     "coexistence": "at most 1 member(s) of this group alive at once",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 2% within 1 point. In play, 149 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "partly corroborated",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": true,
+     "textDate": "10/29/00",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/trakanonsteeth.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": null
+   }
+  },
+  {
+   "name": "Champion Arlek",
+   "npcTypes": [
+    95005
+   ],
+   "levels": [
+    45,
+    45
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "linkedPool",
+     "group": "takp:g95004",
+     "points": [
+      "takp:356805",
+      "takp:368261",
+      "takp:368262",
+      "takp:368263",
+      "takp:368264",
+      "takp:368265",
+      "takp:368277",
+      "takp:368278",
+      "takp:368279",
+      "takp:368280"
+     ],
+     "spawnLimit": 1,
+     "qualifyingVariants": [
+      {
+       "npc": 95002,
+       "name": "Bloodeye",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95004,
+       "name": "froglok forager",
+       "rawWeight": 71,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95005,
+       "name": "Champion Arlek",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95006,
+       "name": "Commander Sils",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95008,
+       "name": "Crusader Zoglic",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95010,
+       "name": "Dragontail",
+       "rawWeight": 1,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95013,
+       "name": "Dreadlord Fanrik",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95016,
+       "name": "Flayhte",
+       "rawWeight": 1,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95018,
+       "name": "Hangman",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95019,
+       "name": "Harbinger Dronik",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95022,
+       "name": "Keeper Lasnik",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95025,
+       "name": "Klok Denris",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95031,
+       "name": "Silvermane",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95033,
+       "name": "Thruke",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95037,
+       "name": "Titail Sinok",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95039,
+       "name": "Squire Glik",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95185,
+       "name": "Champion Thenrin",
+       "rawWeight": 1,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 2,
+     "chancePerRandomKillPct": 0.01,
+     "respawnSeconds": [
+      1
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [
+      2,
+      1,
+      3,
+      4,
+      5,
+      6
+     ],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of the pool's living member, whatever it is; no other kill counts",
+     "replacementPlacement": "one of the 10 listed points, picked evenly at random by the emulator",
+     "coexistence": "at most 1 member(s) of this group alive at once",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 2% within 1 point. In play, 149 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "partly corroborated",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": true,
+     "textDate": "10/29/00",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/trakanonsteeth.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": null
+   }
+  },
+  {
+   "name": "Commander Sils",
+   "npcTypes": [
+    95006
+   ],
+   "levels": [
+    45,
+    45
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "linkedPool",
+     "group": "takp:g95004",
+     "points": [
+      "takp:356805",
+      "takp:368261",
+      "takp:368262",
+      "takp:368263",
+      "takp:368264",
+      "takp:368265",
+      "takp:368277",
+      "takp:368278",
+      "takp:368279",
+      "takp:368280"
+     ],
+     "spawnLimit": 1,
+     "qualifyingVariants": [
+      {
+       "npc": 95002,
+       "name": "Bloodeye",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95004,
+       "name": "froglok forager",
+       "rawWeight": 71,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95005,
+       "name": "Champion Arlek",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95006,
+       "name": "Commander Sils",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95008,
+       "name": "Crusader Zoglic",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95010,
+       "name": "Dragontail",
+       "rawWeight": 1,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95013,
+       "name": "Dreadlord Fanrik",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95016,
+       "name": "Flayhte",
+       "rawWeight": 1,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95018,
+       "name": "Hangman",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95019,
+       "name": "Harbinger Dronik",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95022,
+       "name": "Keeper Lasnik",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95025,
+       "name": "Klok Denris",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95031,
+       "name": "Silvermane",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95033,
+       "name": "Thruke",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95037,
+       "name": "Titail Sinok",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95039,
+       "name": "Squire Glik",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95185,
+       "name": "Champion Thenrin",
+       "rawWeight": 1,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 2,
+     "chancePerRandomKillPct": 0.01,
+     "respawnSeconds": [
+      1
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [
+      2,
+      1,
+      3,
+      4,
+      5,
+      6
+     ],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of the pool's living member, whatever it is; no other kill counts",
+     "replacementPlacement": "one of the 10 listed points, picked evenly at random by the emulator",
+     "coexistence": "at most 1 member(s) of this group alive at once",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 2% within 1 point. In play, 149 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "partly corroborated",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": true,
+     "textDate": "10/29/00",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/trakanonsteeth.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": null
+   }
+  },
+  {
+   "name": "Crusader Zoglic",
+   "npcTypes": [
+    95008
+   ],
+   "levels": [
+    45,
+    45
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "linkedPool",
+     "group": "takp:g95004",
+     "points": [
+      "takp:356805",
+      "takp:368261",
+      "takp:368262",
+      "takp:368263",
+      "takp:368264",
+      "takp:368265",
+      "takp:368277",
+      "takp:368278",
+      "takp:368279",
+      "takp:368280"
+     ],
+     "spawnLimit": 1,
+     "qualifyingVariants": [
+      {
+       "npc": 95002,
+       "name": "Bloodeye",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95004,
+       "name": "froglok forager",
+       "rawWeight": 71,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95005,
+       "name": "Champion Arlek",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95006,
+       "name": "Commander Sils",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95008,
+       "name": "Crusader Zoglic",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95010,
+       "name": "Dragontail",
+       "rawWeight": 1,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95013,
+       "name": "Dreadlord Fanrik",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95016,
+       "name": "Flayhte",
+       "rawWeight": 1,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95018,
+       "name": "Hangman",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95019,
+       "name": "Harbinger Dronik",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95022,
+       "name": "Keeper Lasnik",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95025,
+       "name": "Klok Denris",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95031,
+       "name": "Silvermane",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95033,
+       "name": "Thruke",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95037,
+       "name": "Titail Sinok",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95039,
+       "name": "Squire Glik",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95185,
+       "name": "Champion Thenrin",
+       "rawWeight": 1,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 2,
+     "chancePerRandomKillPct": 0.01,
+     "respawnSeconds": [
+      1
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [
+      2,
+      1,
+      3,
+      4,
+      5,
+      6
+     ],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of the pool's living member, whatever it is; no other kill counts",
+     "replacementPlacement": "one of the 10 listed points, picked evenly at random by the emulator",
+     "coexistence": "at most 1 member(s) of this group alive at once",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 2% within 1 point. In play, 149 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "partly corroborated",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": true,
+     "textDate": "10/29/00",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/trakanonsteeth.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": null
+   }
+  },
+  {
+   "name": "Doom",
+   "npcTypes": [
+    95009
+   ],
+   "levels": [
+    55,
+    55
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "linkedPool",
+     "group": "takp:g95000",
+     "points": [
+      "takp:356772",
+      "takp:368266",
+      "takp:368267",
+      "takp:368268",
+      "takp:368269",
+      "takp:368270",
+      "takp:368273",
+      "takp:368274",
+      "takp:368275",
+      "takp:368276"
+     ],
+     "spawnLimit": 1,
+     "qualifyingVariants": [
+      {
+       "npc": 95000,
+       "name": "froglok hunter",
+       "rawWeight": 73,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95009,
+       "name": "Doom",
+       "rawWeight": 1,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95011,
+       "name": "Dreadlord Dekir",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95014,
+       "name": "Ebon lotus",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95015,
+       "name": "Ffroaak",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95020,
+       "name": "Harbinger Josk",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95021,
+       "name": "Hierophant Ixyl",
+       "rawWeight": 1,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95024,
+       "name": "Keeper Sepsis",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95027,
+       "name": "Knight Dragol",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95028,
+       "name": "Master Fasliw",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95029,
+       "name": "Oracle Froskil",
+       "rawWeight": 1,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95030,
+       "name": "Sigra",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95032,
+       "name": "Throkkok",
+       "rawWeight": 1,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95035,
+       "name": "Trakanasaurus Rex",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95036,
+       "name": "Vessel Fryn",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95038,
+       "name": "Partisan Yinlen",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95042,
+       "name": "Stonebeak",
+       "rawWeight": 1,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 1,
+     "chancePerRandomKillPct": 0,
+     "respawnSeconds": [
+      1
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [
+      8,
+      7,
+      9,
+      10,
+      11,
+      12
+     ],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of the pool's living member, whatever it is; no other kill counts",
+     "replacementPlacement": "one of the 10 listed points, picked evenly at random by the emulator",
+     "coexistence": "at most 1 member(s) of this group alive at once",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 1% within 1 point. In play, 299 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "partly corroborated",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": true,
+     "textDate": "10/29/00",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/trakanonsteeth.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": null
+   }
+  },
+  {
+   "name": "Dragontail",
+   "npcTypes": [
+    95010
+   ],
+   "levels": [
+    47,
+    47
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "linkedPool",
+     "group": "takp:g95004",
+     "points": [
+      "takp:356805",
+      "takp:368261",
+      "takp:368262",
+      "takp:368263",
+      "takp:368264",
+      "takp:368265",
+      "takp:368277",
+      "takp:368278",
+      "takp:368279",
+      "takp:368280"
+     ],
+     "spawnLimit": 1,
+     "qualifyingVariants": [
+      {
+       "npc": 95002,
+       "name": "Bloodeye",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95004,
+       "name": "froglok forager",
+       "rawWeight": 71,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95005,
+       "name": "Champion Arlek",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95006,
+       "name": "Commander Sils",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95008,
+       "name": "Crusader Zoglic",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95010,
+       "name": "Dragontail",
+       "rawWeight": 1,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95013,
+       "name": "Dreadlord Fanrik",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95016,
+       "name": "Flayhte",
+       "rawWeight": 1,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95018,
+       "name": "Hangman",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95019,
+       "name": "Harbinger Dronik",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95022,
+       "name": "Keeper Lasnik",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95025,
+       "name": "Klok Denris",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95031,
+       "name": "Silvermane",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95033,
+       "name": "Thruke",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95037,
+       "name": "Titail Sinok",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95039,
+       "name": "Squire Glik",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95185,
+       "name": "Champion Thenrin",
+       "rawWeight": 1,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 1,
+     "chancePerRandomKillPct": 0,
+     "respawnSeconds": [
+      1
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [
+      2,
+      1,
+      3,
+      4,
+      5,
+      6
+     ],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of the pool's living member, whatever it is; no other kill counts",
+     "replacementPlacement": "one of the 10 listed points, picked evenly at random by the emulator",
+     "coexistence": "at most 1 member(s) of this group alive at once",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 1% within 1 point. In play, 299 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "partly corroborated",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": true,
+     "textDate": "10/29/00",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/trakanonsteeth.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": null
+   }
+  },
+  {
+   "name": "Dreadlord Dekir",
+   "npcTypes": [
+    95011
+   ],
+   "levels": [
+    50,
+    50
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "linkedPool",
+     "group": "takp:g95000",
+     "points": [
+      "takp:356772",
+      "takp:368266",
+      "takp:368267",
+      "takp:368268",
+      "takp:368269",
+      "takp:368270",
+      "takp:368273",
+      "takp:368274",
+      "takp:368275",
+      "takp:368276"
+     ],
+     "spawnLimit": 1,
+     "qualifyingVariants": [
+      {
+       "npc": 95000,
+       "name": "froglok hunter",
+       "rawWeight": 73,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95009,
+       "name": "Doom",
+       "rawWeight": 1,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95011,
+       "name": "Dreadlord Dekir",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95014,
+       "name": "Ebon lotus",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95015,
+       "name": "Ffroaak",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95020,
+       "name": "Harbinger Josk",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95021,
+       "name": "Hierophant Ixyl",
+       "rawWeight": 1,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95024,
+       "name": "Keeper Sepsis",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95027,
+       "name": "Knight Dragol",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95028,
+       "name": "Master Fasliw",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95029,
+       "name": "Oracle Froskil",
+       "rawWeight": 1,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95030,
+       "name": "Sigra",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95032,
+       "name": "Throkkok",
+       "rawWeight": 1,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95035,
+       "name": "Trakanasaurus Rex",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95036,
+       "name": "Vessel Fryn",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95038,
+       "name": "Partisan Yinlen",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95042,
+       "name": "Stonebeak",
+       "rawWeight": 1,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 2,
+     "chancePerRandomKillPct": 0.01,
+     "respawnSeconds": [
+      1
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [
+      8,
+      7,
+      9,
+      10,
+      11,
+      12
+     ],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of the pool's living member, whatever it is; no other kill counts",
+     "replacementPlacement": "one of the 10 listed points, picked evenly at random by the emulator",
+     "coexistence": "at most 1 member(s) of this group alive at once",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 2% within 1 point. In play, 149 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": "10/29/00",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/trakanonsteeth.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": null
+   }
+  },
+  {
+   "name": "Dreadlord Fanrik",
+   "npcTypes": [
+    95013
+   ],
+   "levels": [
+    50,
+    50
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "linkedPool",
+     "group": "takp:g95004",
+     "points": [
+      "takp:356805",
+      "takp:368261",
+      "takp:368262",
+      "takp:368263",
+      "takp:368264",
+      "takp:368265",
+      "takp:368277",
+      "takp:368278",
+      "takp:368279",
+      "takp:368280"
+     ],
+     "spawnLimit": 1,
+     "qualifyingVariants": [
+      {
+       "npc": 95002,
+       "name": "Bloodeye",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95004,
+       "name": "froglok forager",
+       "rawWeight": 71,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95005,
+       "name": "Champion Arlek",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95006,
+       "name": "Commander Sils",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95008,
+       "name": "Crusader Zoglic",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95010,
+       "name": "Dragontail",
+       "rawWeight": 1,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95013,
+       "name": "Dreadlord Fanrik",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95016,
+       "name": "Flayhte",
+       "rawWeight": 1,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95018,
+       "name": "Hangman",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95019,
+       "name": "Harbinger Dronik",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95022,
+       "name": "Keeper Lasnik",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95025,
+       "name": "Klok Denris",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95031,
+       "name": "Silvermane",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95033,
+       "name": "Thruke",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95037,
+       "name": "Titail Sinok",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95039,
+       "name": "Squire Glik",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95185,
+       "name": "Champion Thenrin",
+       "rawWeight": 1,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 2,
+     "chancePerRandomKillPct": 0.01,
+     "respawnSeconds": [
+      1
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [
+      2,
+      1,
+      3,
+      4,
+      5,
+      6
+     ],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of the pool's living member, whatever it is; no other kill counts",
+     "replacementPlacement": "one of the 10 listed points, picked evenly at random by the emulator",
+     "coexistence": "at most 1 member(s) of this group alive at once",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 2% within 1 point. In play, 149 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "partly corroborated",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": true,
+     "textDate": "10/29/00",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/trakanonsteeth.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": null
+   }
+  },
+  {
+   "name": "Ebon lotus",
+   "npcTypes": [
+    95014
+   ],
+   "levels": [
+    50,
+    50
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "linkedPool",
+     "group": "takp:g95000",
+     "points": [
+      "takp:356772",
+      "takp:368266",
+      "takp:368267",
+      "takp:368268",
+      "takp:368269",
+      "takp:368270",
+      "takp:368273",
+      "takp:368274",
+      "takp:368275",
+      "takp:368276"
+     ],
+     "spawnLimit": 1,
+     "qualifyingVariants": [
+      {
+       "npc": 95000,
+       "name": "froglok hunter",
+       "rawWeight": 73,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95009,
+       "name": "Doom",
+       "rawWeight": 1,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95011,
+       "name": "Dreadlord Dekir",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95014,
+       "name": "Ebon lotus",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95015,
+       "name": "Ffroaak",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95020,
+       "name": "Harbinger Josk",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95021,
+       "name": "Hierophant Ixyl",
+       "rawWeight": 1,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95024,
+       "name": "Keeper Sepsis",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95027,
+       "name": "Knight Dragol",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95028,
+       "name": "Master Fasliw",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95029,
+       "name": "Oracle Froskil",
+       "rawWeight": 1,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95030,
+       "name": "Sigra",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95032,
+       "name": "Throkkok",
+       "rawWeight": 1,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95035,
+       "name": "Trakanasaurus Rex",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95036,
+       "name": "Vessel Fryn",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95038,
+       "name": "Partisan Yinlen",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95042,
+       "name": "Stonebeak",
+       "rawWeight": 1,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 2,
+     "chancePerRandomKillPct": 0.01,
+     "respawnSeconds": [
+      1
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [
+      8,
+      7,
+      9,
+      10,
+      11,
+      12
+     ],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of the pool's living member, whatever it is; no other kill counts",
+     "replacementPlacement": "one of the 10 listed points, picked evenly at random by the emulator",
+     "coexistence": "at most 1 member(s) of this group alive at once",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 2% within 1 point. In play, 149 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "partly corroborated",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": true,
+     "textDate": "10/29/00",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/trakanonsteeth.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": null
+   }
+  },
+  {
+   "name": "Ffroaak",
+   "npcTypes": [
+    95015
+   ],
+   "levels": [
+    50,
+    50
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "linkedPool",
+     "group": "takp:g95000",
+     "points": [
+      "takp:356772",
+      "takp:368266",
+      "takp:368267",
+      "takp:368268",
+      "takp:368269",
+      "takp:368270",
+      "takp:368273",
+      "takp:368274",
+      "takp:368275",
+      "takp:368276"
+     ],
+     "spawnLimit": 1,
+     "qualifyingVariants": [
+      {
+       "npc": 95000,
+       "name": "froglok hunter",
+       "rawWeight": 73,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95009,
+       "name": "Doom",
+       "rawWeight": 1,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95011,
+       "name": "Dreadlord Dekir",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95014,
+       "name": "Ebon lotus",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95015,
+       "name": "Ffroaak",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95020,
+       "name": "Harbinger Josk",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95021,
+       "name": "Hierophant Ixyl",
+       "rawWeight": 1,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95024,
+       "name": "Keeper Sepsis",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95027,
+       "name": "Knight Dragol",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95028,
+       "name": "Master Fasliw",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95029,
+       "name": "Oracle Froskil",
+       "rawWeight": 1,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95030,
+       "name": "Sigra",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95032,
+       "name": "Throkkok",
+       "rawWeight": 1,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95035,
+       "name": "Trakanasaurus Rex",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95036,
+       "name": "Vessel Fryn",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95038,
+       "name": "Partisan Yinlen",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95042,
+       "name": "Stonebeak",
+       "rawWeight": 1,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 2,
+     "chancePerRandomKillPct": 0.01,
+     "respawnSeconds": [
+      1
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [
+      8,
+      7,
+      9,
+      10,
+      11,
+      12
+     ],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of the pool's living member, whatever it is; no other kill counts",
+     "replacementPlacement": "one of the 10 listed points, picked evenly at random by the emulator",
+     "coexistence": "at most 1 member(s) of this group alive at once",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 2% within 1 point. In play, 149 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "partly corroborated",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": true,
+     "textDate": "10/29/00",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/trakanonsteeth.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": null
+   }
+  },
+  {
+   "name": "Flayhte",
+   "npcTypes": [
+    95016
+   ],
+   "levels": [
+    45,
+    45
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "linkedPool",
+     "group": "takp:g95004",
+     "points": [
+      "takp:356805",
+      "takp:368261",
+      "takp:368262",
+      "takp:368263",
+      "takp:368264",
+      "takp:368265",
+      "takp:368277",
+      "takp:368278",
+      "takp:368279",
+      "takp:368280"
+     ],
+     "spawnLimit": 1,
+     "qualifyingVariants": [
+      {
+       "npc": 95002,
+       "name": "Bloodeye",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95004,
+       "name": "froglok forager",
+       "rawWeight": 71,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95005,
+       "name": "Champion Arlek",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95006,
+       "name": "Commander Sils",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95008,
+       "name": "Crusader Zoglic",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95010,
+       "name": "Dragontail",
+       "rawWeight": 1,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95013,
+       "name": "Dreadlord Fanrik",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95016,
+       "name": "Flayhte",
+       "rawWeight": 1,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95018,
+       "name": "Hangman",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95019,
+       "name": "Harbinger Dronik",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95022,
+       "name": "Keeper Lasnik",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95025,
+       "name": "Klok Denris",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95031,
+       "name": "Silvermane",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95033,
+       "name": "Thruke",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95037,
+       "name": "Titail Sinok",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95039,
+       "name": "Squire Glik",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95185,
+       "name": "Champion Thenrin",
+       "rawWeight": 1,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 1,
+     "chancePerRandomKillPct": 0,
+     "respawnSeconds": [
+      1
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [
+      2,
+      1,
+      3,
+      4,
+      5,
+      6
+     ],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of the pool's living member, whatever it is; no other kill counts",
+     "replacementPlacement": "one of the 10 listed points, picked evenly at random by the emulator",
+     "coexistence": "at most 1 member(s) of this group alive at once",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 1% within 1 point. In play, 299 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": "10/29/00",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/trakanonsteeth.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": null
+   }
+  },
+  {
+   "name": "Erollisi man-trap",
+   "npcTypes": [
+    95017
+   ],
+   "levels": [
+    32,
+    36
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "roamingPlaceholder",
+     "group": "takp:g95003",
+     "points": [
+      "takp:356529",
+      "takp:356532",
+      "takp:356542",
+      "takp:356553",
+      "takp:356555",
+      "takp:356558",
+      "takp:356559",
+      "takp:356560",
+      "takp:356568",
+      "takp:356570",
+      "takp:356571",
+      "takp:356572",
+      "takp:356573",
+      "takp:356576",
+      "takp:356589",
+      "takp:356682",
+      "takp:356707",
+      "takp:356716",
+      "takp:356725",
+      "takp:356781",
+      "takp:356795",
+      "takp:356798",
+      "takp:356800"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 95003,
+       "name": "froglok shin knight",
+       "rawWeight": 12,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95017,
+       "name": "Erollisi man-trap",
+       "rawWeight": 12,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95023,
+       "name": "froglok shin warrior",
+       "rawWeight": 12,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95053,
+       "name": "a trakanasaur",
+       "rawWeight": 12,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95054,
+       "name": "froglok tal shaman",
+       "rawWeight": 13,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95055,
+       "name": "a stonegazer cockatrice",
+       "rawWeight": 13,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95061,
+       "name": "froglok tsu shaman",
+       "rawWeight": 13,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95070,
+       "name": "sabretooth tigress",
+       "rawWeight": 13,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 12,
+     "chancePerRandomKillPct": 1.08,
+     "respawnSeconds": [
+      450
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [
+      16
+     ],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "points are independent, so several members, including two of this named, can be alive unless the NPC has its own limit",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 12% within 1 point. In play, 24 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    },
+    {
+     "class": "roamingPlaceholder",
+     "group": "takp:g222995",
+     "points": [
+      "takp:356575",
+      "takp:356597",
+      "takp:356598",
+      "takp:356603",
+      "takp:356606",
+      "takp:356639",
+      "takp:356675",
+      "takp:356677",
+      "takp:356678",
+      "takp:356679",
+      "takp:356680",
+      "takp:356681",
+      "takp:356683",
+      "takp:356686",
+      "takp:356687",
+      "takp:356695",
+      "takp:356701",
+      "takp:356703",
+      "takp:356704",
+      "takp:356706",
+      "takp:356712",
+      "takp:356719",
+      "takp:356722",
+      "takp:356734",
+      "takp:356735",
+      "takp:356743",
+      "takp:356744",
+      "takp:356757",
+      "takp:356760",
+      "takp:356774"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 95003,
+       "name": "froglok shin knight",
+       "rawWeight": 12,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95017,
+       "name": "Erollisi man-trap",
+       "rawWeight": 12,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95023,
+       "name": "froglok shin warrior",
+       "rawWeight": 12,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95053,
+       "name": "a trakanasaur",
+       "rawWeight": 12,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95054,
+       "name": "froglok tal shaman",
+       "rawWeight": 13,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95055,
+       "name": "a stonegazer cockatrice",
+       "rawWeight": 13,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95061,
+       "name": "froglok tsu shaman",
+       "rawWeight": 13,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95070,
+       "name": "sabretooth tigress",
+       "rawWeight": 13,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 12,
+     "chancePerRandomKillPct": 1.41,
+     "respawnSeconds": [
+      450
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [
+      17
+     ],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "points are independent, so several members, including two of this named, can be alive unless the NPC has its own limit",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 12% within 1 point. In play, 24 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    },
+    {
+     "class": "roamingPlaceholder",
+     "group": "takp:g222996",
+     "points": [
+      "takp:356592",
+      "takp:356599",
+      "takp:356619",
+      "takp:356646",
+      "takp:356756",
+      "takp:356764",
+      "takp:356765",
+      "takp:356766",
+      "takp:356767"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 95003,
+       "name": "froglok shin knight",
+       "rawWeight": 12,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95017,
+       "name": "Erollisi man-trap",
+       "rawWeight": 12,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95023,
+       "name": "froglok shin warrior",
+       "rawWeight": 12,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95053,
+       "name": "a trakanasaur",
+       "rawWeight": 12,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95054,
+       "name": "froglok tal shaman",
+       "rawWeight": 13,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95055,
+       "name": "a stonegazer cockatrice",
+       "rawWeight": 13,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95061,
+       "name": "froglok tsu shaman",
+       "rawWeight": 13,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95070,
+       "name": "sabretooth tigress",
+       "rawWeight": 13,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 12,
+     "chancePerRandomKillPct": 0.42,
+     "respawnSeconds": [
+      450
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [
+      18
+     ],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "points are independent, so several members, including two of this named, can be alive unless the NPC has its own limit",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 12% within 1 point. In play, 24 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    },
+    {
+     "class": "roamingPlaceholder",
+     "group": "takp:g222993",
+     "points": [
+      "takp:368271"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 95000,
+       "name": "froglok hunter",
+       "rawWeight": 20,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95017,
+       "name": "Erollisi man-trap",
+       "rawWeight": 20,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95053,
+       "name": "a trakanasaur",
+       "rawWeight": 20,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95055,
+       "name": "a stonegazer cockatrice",
+       "rawWeight": 20,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95070,
+       "name": "sabretooth tigress",
+       "rawWeight": 20,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 20,
+     "chancePerRandomKillPct": 0.08,
+     "respawnSeconds": [
+      450
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [
+      13
+     ],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 20% within 1 point. In play, 14 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    },
+    {
+     "class": "roamingPlaceholder",
+     "group": "takp:g222994",
+     "points": [
+      "takp:368272"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 95004,
+       "name": "froglok forager",
+       "rawWeight": 20,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95017,
+       "name": "Erollisi man-trap",
+       "rawWeight": 20,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95053,
+       "name": "a trakanasaur",
+       "rawWeight": 20,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95055,
+       "name": "a stonegazer cockatrice",
+       "rawWeight": 20,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95070,
+       "name": "sabretooth tigress",
+       "rawWeight": 20,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 20,
+     "chancePerRandomKillPct": 0.08,
+     "respawnSeconds": [
+      450
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [
+      14
+     ],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 20% within 1 point. In play, 14 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": "10/29/00",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/trakanonsteeth.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": null
+   }
+  },
+  {
+   "name": "Hangman",
+   "npcTypes": [
+    95018
+   ],
+   "levels": [
+    48,
+    48
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "linkedPool",
+     "group": "takp:g95004",
+     "points": [
+      "takp:356805",
+      "takp:368261",
+      "takp:368262",
+      "takp:368263",
+      "takp:368264",
+      "takp:368265",
+      "takp:368277",
+      "takp:368278",
+      "takp:368279",
+      "takp:368280"
+     ],
+     "spawnLimit": 1,
+     "qualifyingVariants": [
+      {
+       "npc": 95002,
+       "name": "Bloodeye",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95004,
+       "name": "froglok forager",
+       "rawWeight": 71,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95005,
+       "name": "Champion Arlek",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95006,
+       "name": "Commander Sils",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95008,
+       "name": "Crusader Zoglic",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95010,
+       "name": "Dragontail",
+       "rawWeight": 1,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95013,
+       "name": "Dreadlord Fanrik",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95016,
+       "name": "Flayhte",
+       "rawWeight": 1,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95018,
+       "name": "Hangman",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95019,
+       "name": "Harbinger Dronik",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95022,
+       "name": "Keeper Lasnik",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95025,
+       "name": "Klok Denris",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95031,
+       "name": "Silvermane",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95033,
+       "name": "Thruke",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95037,
+       "name": "Titail Sinok",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95039,
+       "name": "Squire Glik",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95185,
+       "name": "Champion Thenrin",
+       "rawWeight": 1,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 2,
+     "chancePerRandomKillPct": 0.01,
+     "respawnSeconds": [
+      1
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [
+      2,
+      1,
+      3,
+      4,
+      5,
+      6
+     ],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of the pool's living member, whatever it is; no other kill counts",
+     "replacementPlacement": "one of the 10 listed points, picked evenly at random by the emulator",
+     "coexistence": "at most 1 member(s) of this group alive at once",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 2% within 1 point. In play, 149 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "partly corroborated",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": true,
+     "textDate": "10/29/00",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/trakanonsteeth.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": null
+   }
+  },
+  {
+   "name": "Harbinger Dronik",
+   "npcTypes": [
+    95019
+   ],
+   "levels": [
+    50,
+    50
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "linkedPool",
+     "group": "takp:g95004",
+     "points": [
+      "takp:356805",
+      "takp:368261",
+      "takp:368262",
+      "takp:368263",
+      "takp:368264",
+      "takp:368265",
+      "takp:368277",
+      "takp:368278",
+      "takp:368279",
+      "takp:368280"
+     ],
+     "spawnLimit": 1,
+     "qualifyingVariants": [
+      {
+       "npc": 95002,
+       "name": "Bloodeye",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95004,
+       "name": "froglok forager",
+       "rawWeight": 71,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95005,
+       "name": "Champion Arlek",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95006,
+       "name": "Commander Sils",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95008,
+       "name": "Crusader Zoglic",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95010,
+       "name": "Dragontail",
+       "rawWeight": 1,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95013,
+       "name": "Dreadlord Fanrik",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95016,
+       "name": "Flayhte",
+       "rawWeight": 1,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95018,
+       "name": "Hangman",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95019,
+       "name": "Harbinger Dronik",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95022,
+       "name": "Keeper Lasnik",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95025,
+       "name": "Klok Denris",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95031,
+       "name": "Silvermane",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95033,
+       "name": "Thruke",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95037,
+       "name": "Titail Sinok",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95039,
+       "name": "Squire Glik",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95185,
+       "name": "Champion Thenrin",
+       "rawWeight": 1,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 2,
+     "chancePerRandomKillPct": 0.01,
+     "respawnSeconds": [
+      1
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [
+      2,
+      1,
+      3,
+      4,
+      5,
+      6
+     ],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of the pool's living member, whatever it is; no other kill counts",
+     "replacementPlacement": "one of the 10 listed points, picked evenly at random by the emulator",
+     "coexistence": "at most 1 member(s) of this group alive at once",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 2% within 1 point. In play, 149 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "partly corroborated",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": true,
+     "textDate": "10/29/00",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/trakanonsteeth.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": null
+   }
+  },
+  {
+   "name": "Harbinger Josk",
+   "npcTypes": [
+    95020
+   ],
+   "levels": [
+    48,
+    48
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "linkedPool",
+     "group": "takp:g95000",
+     "points": [
+      "takp:356772",
+      "takp:368266",
+      "takp:368267",
+      "takp:368268",
+      "takp:368269",
+      "takp:368270",
+      "takp:368273",
+      "takp:368274",
+      "takp:368275",
+      "takp:368276"
+     ],
+     "spawnLimit": 1,
+     "qualifyingVariants": [
+      {
+       "npc": 95000,
+       "name": "froglok hunter",
+       "rawWeight": 73,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95009,
+       "name": "Doom",
+       "rawWeight": 1,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95011,
+       "name": "Dreadlord Dekir",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95014,
+       "name": "Ebon lotus",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95015,
+       "name": "Ffroaak",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95020,
+       "name": "Harbinger Josk",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95021,
+       "name": "Hierophant Ixyl",
+       "rawWeight": 1,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95024,
+       "name": "Keeper Sepsis",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95027,
+       "name": "Knight Dragol",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95028,
+       "name": "Master Fasliw",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95029,
+       "name": "Oracle Froskil",
+       "rawWeight": 1,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95030,
+       "name": "Sigra",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95032,
+       "name": "Throkkok",
+       "rawWeight": 1,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95035,
+       "name": "Trakanasaurus Rex",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95036,
+       "name": "Vessel Fryn",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95038,
+       "name": "Partisan Yinlen",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95042,
+       "name": "Stonebeak",
+       "rawWeight": 1,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 2,
+     "chancePerRandomKillPct": 0.01,
+     "respawnSeconds": [
+      1
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [
+      8,
+      7,
+      9,
+      10,
+      11,
+      12
+     ],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of the pool's living member, whatever it is; no other kill counts",
+     "replacementPlacement": "one of the 10 listed points, picked evenly at random by the emulator",
+     "coexistence": "at most 1 member(s) of this group alive at once",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 2% within 1 point. In play, 149 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "partly corroborated",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": true,
+     "textDate": "10/29/00",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/trakanonsteeth.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": null
+   }
+  },
+  {
+   "name": "Hierophant Ixyl",
+   "npcTypes": [
+    95021
+   ],
+   "levels": [
+    48,
+    48
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "linkedPool",
+     "group": "takp:g95000",
+     "points": [
+      "takp:356772",
+      "takp:368266",
+      "takp:368267",
+      "takp:368268",
+      "takp:368269",
+      "takp:368270",
+      "takp:368273",
+      "takp:368274",
+      "takp:368275",
+      "takp:368276"
+     ],
+     "spawnLimit": 1,
+     "qualifyingVariants": [
+      {
+       "npc": 95000,
+       "name": "froglok hunter",
+       "rawWeight": 73,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95009,
+       "name": "Doom",
+       "rawWeight": 1,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95011,
+       "name": "Dreadlord Dekir",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95014,
+       "name": "Ebon lotus",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95015,
+       "name": "Ffroaak",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95020,
+       "name": "Harbinger Josk",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95021,
+       "name": "Hierophant Ixyl",
+       "rawWeight": 1,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95024,
+       "name": "Keeper Sepsis",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95027,
+       "name": "Knight Dragol",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95028,
+       "name": "Master Fasliw",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95029,
+       "name": "Oracle Froskil",
+       "rawWeight": 1,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95030,
+       "name": "Sigra",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95032,
+       "name": "Throkkok",
+       "rawWeight": 1,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95035,
+       "name": "Trakanasaurus Rex",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95036,
+       "name": "Vessel Fryn",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95038,
+       "name": "Partisan Yinlen",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95042,
+       "name": "Stonebeak",
+       "rawWeight": 1,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 1,
+     "chancePerRandomKillPct": 0,
+     "respawnSeconds": [
+      1
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [
+      8,
+      7,
+      9,
+      10,
+      11,
+      12
+     ],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of the pool's living member, whatever it is; no other kill counts",
+     "replacementPlacement": "one of the 10 listed points, picked evenly at random by the emulator",
+     "coexistence": "at most 1 member(s) of this group alive at once",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 1% within 1 point. In play, 299 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": "10/29/00",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/trakanonsteeth.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": null
+   }
+  },
+  {
+   "name": "Keeper Lasnik",
+   "npcTypes": [
+    95022
+   ],
+   "levels": [
+    45,
+    45
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "linkedPool",
+     "group": "takp:g95004",
+     "points": [
+      "takp:356805",
+      "takp:368261",
+      "takp:368262",
+      "takp:368263",
+      "takp:368264",
+      "takp:368265",
+      "takp:368277",
+      "takp:368278",
+      "takp:368279",
+      "takp:368280"
+     ],
+     "spawnLimit": 1,
+     "qualifyingVariants": [
+      {
+       "npc": 95002,
+       "name": "Bloodeye",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95004,
+       "name": "froglok forager",
+       "rawWeight": 71,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95005,
+       "name": "Champion Arlek",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95006,
+       "name": "Commander Sils",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95008,
+       "name": "Crusader Zoglic",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95010,
+       "name": "Dragontail",
+       "rawWeight": 1,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95013,
+       "name": "Dreadlord Fanrik",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95016,
+       "name": "Flayhte",
+       "rawWeight": 1,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95018,
+       "name": "Hangman",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95019,
+       "name": "Harbinger Dronik",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95022,
+       "name": "Keeper Lasnik",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95025,
+       "name": "Klok Denris",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95031,
+       "name": "Silvermane",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95033,
+       "name": "Thruke",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95037,
+       "name": "Titail Sinok",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95039,
+       "name": "Squire Glik",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95185,
+       "name": "Champion Thenrin",
+       "rawWeight": 1,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 2,
+     "chancePerRandomKillPct": 0.01,
+     "respawnSeconds": [
+      1
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [
+      2,
+      1,
+      3,
+      4,
+      5,
+      6
+     ],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of the pool's living member, whatever it is; no other kill counts",
+     "replacementPlacement": "one of the 10 listed points, picked evenly at random by the emulator",
+     "coexistence": "at most 1 member(s) of this group alive at once",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 2% within 1 point. In play, 149 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": "10/29/00",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/trakanonsteeth.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": null
+   }
+  },
+  {
+   "name": "Keeper Sepsis",
+   "npcTypes": [
+    95024
+   ],
+   "levels": [
+    45,
+    45
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "linkedPool",
+     "group": "takp:g95000",
+     "points": [
+      "takp:356772",
+      "takp:368266",
+      "takp:368267",
+      "takp:368268",
+      "takp:368269",
+      "takp:368270",
+      "takp:368273",
+      "takp:368274",
+      "takp:368275",
+      "takp:368276"
+     ],
+     "spawnLimit": 1,
+     "qualifyingVariants": [
+      {
+       "npc": 95000,
+       "name": "froglok hunter",
+       "rawWeight": 73,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95009,
+       "name": "Doom",
+       "rawWeight": 1,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95011,
+       "name": "Dreadlord Dekir",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95014,
+       "name": "Ebon lotus",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95015,
+       "name": "Ffroaak",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95020,
+       "name": "Harbinger Josk",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95021,
+       "name": "Hierophant Ixyl",
+       "rawWeight": 1,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95024,
+       "name": "Keeper Sepsis",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95027,
+       "name": "Knight Dragol",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95028,
+       "name": "Master Fasliw",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95029,
+       "name": "Oracle Froskil",
+       "rawWeight": 1,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95030,
+       "name": "Sigra",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95032,
+       "name": "Throkkok",
+       "rawWeight": 1,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95035,
+       "name": "Trakanasaurus Rex",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95036,
+       "name": "Vessel Fryn",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95038,
+       "name": "Partisan Yinlen",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95042,
+       "name": "Stonebeak",
+       "rawWeight": 1,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 2,
+     "chancePerRandomKillPct": 0.01,
+     "respawnSeconds": [
+      1
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [
+      8,
+      7,
+      9,
+      10,
+      11,
+      12
+     ],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of the pool's living member, whatever it is; no other kill counts",
+     "replacementPlacement": "one of the 10 listed points, picked evenly at random by the emulator",
+     "coexistence": "at most 1 member(s) of this group alive at once",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 2% within 1 point. In play, 149 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": "10/29/00",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/trakanonsteeth.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": null
+   }
+  },
+  {
+   "name": "Klok Denris",
+   "npcTypes": [
+    95025
+   ],
+   "levels": [
+    48,
+    48
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "linkedPool",
+     "group": "takp:g95004",
+     "points": [
+      "takp:356805",
+      "takp:368261",
+      "takp:368262",
+      "takp:368263",
+      "takp:368264",
+      "takp:368265",
+      "takp:368277",
+      "takp:368278",
+      "takp:368279",
+      "takp:368280"
+     ],
+     "spawnLimit": 1,
+     "qualifyingVariants": [
+      {
+       "npc": 95002,
+       "name": "Bloodeye",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95004,
+       "name": "froglok forager",
+       "rawWeight": 71,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95005,
+       "name": "Champion Arlek",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95006,
+       "name": "Commander Sils",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95008,
+       "name": "Crusader Zoglic",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95010,
+       "name": "Dragontail",
+       "rawWeight": 1,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95013,
+       "name": "Dreadlord Fanrik",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95016,
+       "name": "Flayhte",
+       "rawWeight": 1,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95018,
+       "name": "Hangman",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95019,
+       "name": "Harbinger Dronik",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95022,
+       "name": "Keeper Lasnik",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95025,
+       "name": "Klok Denris",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95031,
+       "name": "Silvermane",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95033,
+       "name": "Thruke",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95037,
+       "name": "Titail Sinok",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95039,
+       "name": "Squire Glik",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95185,
+       "name": "Champion Thenrin",
+       "rawWeight": 1,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 2,
+     "chancePerRandomKillPct": 0.01,
+     "respawnSeconds": [
+      1
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [
+      2,
+      1,
+      3,
+      4,
+      5,
+      6
+     ],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of the pool's living member, whatever it is; no other kill counts",
+     "replacementPlacement": "one of the 10 listed points, picked evenly at random by the emulator",
+     "coexistence": "at most 1 member(s) of this group alive at once",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 2% within 1 point. In play, 149 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "partly corroborated",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": true,
+     "textDate": "10/29/00",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/trakanonsteeth.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": null
+   }
+  },
+  {
+   "name": "Knight Dragol",
+   "npcTypes": [
+    95027
+   ],
+   "levels": [
+    45,
+    45
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "linkedPool",
+     "group": "takp:g95000",
+     "points": [
+      "takp:356772",
+      "takp:368266",
+      "takp:368267",
+      "takp:368268",
+      "takp:368269",
+      "takp:368270",
+      "takp:368273",
+      "takp:368274",
+      "takp:368275",
+      "takp:368276"
+     ],
+     "spawnLimit": 1,
+     "qualifyingVariants": [
+      {
+       "npc": 95000,
+       "name": "froglok hunter",
+       "rawWeight": 73,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95009,
+       "name": "Doom",
+       "rawWeight": 1,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95011,
+       "name": "Dreadlord Dekir",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95014,
+       "name": "Ebon lotus",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95015,
+       "name": "Ffroaak",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95020,
+       "name": "Harbinger Josk",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95021,
+       "name": "Hierophant Ixyl",
+       "rawWeight": 1,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95024,
+       "name": "Keeper Sepsis",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95027,
+       "name": "Knight Dragol",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95028,
+       "name": "Master Fasliw",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95029,
+       "name": "Oracle Froskil",
+       "rawWeight": 1,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95030,
+       "name": "Sigra",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95032,
+       "name": "Throkkok",
+       "rawWeight": 1,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95035,
+       "name": "Trakanasaurus Rex",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95036,
+       "name": "Vessel Fryn",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95038,
+       "name": "Partisan Yinlen",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95042,
+       "name": "Stonebeak",
+       "rawWeight": 1,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 2,
+     "chancePerRandomKillPct": 0.01,
+     "respawnSeconds": [
+      1
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [
+      8,
+      7,
+      9,
+      10,
+      11,
+      12
+     ],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of the pool's living member, whatever it is; no other kill counts",
+     "replacementPlacement": "one of the 10 listed points, picked evenly at random by the emulator",
+     "coexistence": "at most 1 member(s) of this group alive at once",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 2% within 1 point. In play, 149 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "partly corroborated",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": true,
+     "textDate": "10/29/00",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/trakanonsteeth.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": null
+   }
+  },
+  {
+   "name": "Master Fasliw",
+   "npcTypes": [
+    95028
+   ],
+   "levels": [
+    45,
+    45
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "linkedPool",
+     "group": "takp:g95000",
+     "points": [
+      "takp:356772",
+      "takp:368266",
+      "takp:368267",
+      "takp:368268",
+      "takp:368269",
+      "takp:368270",
+      "takp:368273",
+      "takp:368274",
+      "takp:368275",
+      "takp:368276"
+     ],
+     "spawnLimit": 1,
+     "qualifyingVariants": [
+      {
+       "npc": 95000,
+       "name": "froglok hunter",
+       "rawWeight": 73,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95009,
+       "name": "Doom",
+       "rawWeight": 1,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95011,
+       "name": "Dreadlord Dekir",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95014,
+       "name": "Ebon lotus",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95015,
+       "name": "Ffroaak",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95020,
+       "name": "Harbinger Josk",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95021,
+       "name": "Hierophant Ixyl",
+       "rawWeight": 1,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95024,
+       "name": "Keeper Sepsis",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95027,
+       "name": "Knight Dragol",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95028,
+       "name": "Master Fasliw",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95029,
+       "name": "Oracle Froskil",
+       "rawWeight": 1,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95030,
+       "name": "Sigra",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95032,
+       "name": "Throkkok",
+       "rawWeight": 1,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95035,
+       "name": "Trakanasaurus Rex",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95036,
+       "name": "Vessel Fryn",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95038,
+       "name": "Partisan Yinlen",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95042,
+       "name": "Stonebeak",
+       "rawWeight": 1,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 2,
+     "chancePerRandomKillPct": 0.01,
+     "respawnSeconds": [
+      1
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [
+      8,
+      7,
+      9,
+      10,
+      11,
+      12
+     ],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of the pool's living member, whatever it is; no other kill counts",
+     "replacementPlacement": "one of the 10 listed points, picked evenly at random by the emulator",
+     "coexistence": "at most 1 member(s) of this group alive at once",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 2% within 1 point. In play, 149 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": "10/29/00",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/trakanonsteeth.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": null
+   }
+  },
+  {
+   "name": "Oracle Froskil",
+   "npcTypes": [
+    95029
+   ],
+   "levels": [
+    45,
+    45
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "linkedPool",
+     "group": "takp:g95000",
+     "points": [
+      "takp:356772",
+      "takp:368266",
+      "takp:368267",
+      "takp:368268",
+      "takp:368269",
+      "takp:368270",
+      "takp:368273",
+      "takp:368274",
+      "takp:368275",
+      "takp:368276"
+     ],
+     "spawnLimit": 1,
+     "qualifyingVariants": [
+      {
+       "npc": 95000,
+       "name": "froglok hunter",
+       "rawWeight": 73,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95009,
+       "name": "Doom",
+       "rawWeight": 1,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95011,
+       "name": "Dreadlord Dekir",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95014,
+       "name": "Ebon lotus",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95015,
+       "name": "Ffroaak",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95020,
+       "name": "Harbinger Josk",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95021,
+       "name": "Hierophant Ixyl",
+       "rawWeight": 1,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95024,
+       "name": "Keeper Sepsis",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95027,
+       "name": "Knight Dragol",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95028,
+       "name": "Master Fasliw",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95029,
+       "name": "Oracle Froskil",
+       "rawWeight": 1,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95030,
+       "name": "Sigra",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95032,
+       "name": "Throkkok",
+       "rawWeight": 1,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95035,
+       "name": "Trakanasaurus Rex",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95036,
+       "name": "Vessel Fryn",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95038,
+       "name": "Partisan Yinlen",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95042,
+       "name": "Stonebeak",
+       "rawWeight": 1,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 1,
+     "chancePerRandomKillPct": 0,
+     "respawnSeconds": [
+      1
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [
+      8,
+      7,
+      9,
+      10,
+      11,
+      12
+     ],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of the pool's living member, whatever it is; no other kill counts",
+     "replacementPlacement": "one of the 10 listed points, picked evenly at random by the emulator",
+     "coexistence": "at most 1 member(s) of this group alive at once",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 1% within 1 point. In play, 299 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": "10/29/00",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/trakanonsteeth.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": null
+   }
+  },
+  {
+   "name": "Sigra",
+   "npcTypes": [
+    95030
+   ],
+   "levels": [
+    48,
+    48
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "linkedPool",
+     "group": "takp:g95000",
+     "points": [
+      "takp:356772",
+      "takp:368266",
+      "takp:368267",
+      "takp:368268",
+      "takp:368269",
+      "takp:368270",
+      "takp:368273",
+      "takp:368274",
+      "takp:368275",
+      "takp:368276"
+     ],
+     "spawnLimit": 1,
+     "qualifyingVariants": [
+      {
+       "npc": 95000,
+       "name": "froglok hunter",
+       "rawWeight": 73,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95009,
+       "name": "Doom",
+       "rawWeight": 1,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95011,
+       "name": "Dreadlord Dekir",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95014,
+       "name": "Ebon lotus",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95015,
+       "name": "Ffroaak",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95020,
+       "name": "Harbinger Josk",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95021,
+       "name": "Hierophant Ixyl",
+       "rawWeight": 1,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95024,
+       "name": "Keeper Sepsis",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95027,
+       "name": "Knight Dragol",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95028,
+       "name": "Master Fasliw",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95029,
+       "name": "Oracle Froskil",
+       "rawWeight": 1,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95030,
+       "name": "Sigra",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95032,
+       "name": "Throkkok",
+       "rawWeight": 1,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95035,
+       "name": "Trakanasaurus Rex",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95036,
+       "name": "Vessel Fryn",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95038,
+       "name": "Partisan Yinlen",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95042,
+       "name": "Stonebeak",
+       "rawWeight": 1,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 2,
+     "chancePerRandomKillPct": 0.01,
+     "respawnSeconds": [
+      1
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [
+      8,
+      7,
+      9,
+      10,
+      11,
+      12
+     ],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of the pool's living member, whatever it is; no other kill counts",
+     "replacementPlacement": "one of the 10 listed points, picked evenly at random by the emulator",
+     "coexistence": "at most 1 member(s) of this group alive at once",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 2% within 1 point. In play, 149 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "partly corroborated",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": true,
+     "textDate": "10/29/00",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/trakanonsteeth.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": null
+   }
+  },
+  {
+   "name": "Silvermane",
+   "npcTypes": [
+    95031
+   ],
+   "levels": [
+    50,
+    50
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "linkedPool",
+     "group": "takp:g95004",
+     "points": [
+      "takp:356805",
+      "takp:368261",
+      "takp:368262",
+      "takp:368263",
+      "takp:368264",
+      "takp:368265",
+      "takp:368277",
+      "takp:368278",
+      "takp:368279",
+      "takp:368280"
+     ],
+     "spawnLimit": 1,
+     "qualifyingVariants": [
+      {
+       "npc": 95002,
+       "name": "Bloodeye",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95004,
+       "name": "froglok forager",
+       "rawWeight": 71,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95005,
+       "name": "Champion Arlek",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95006,
+       "name": "Commander Sils",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95008,
+       "name": "Crusader Zoglic",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95010,
+       "name": "Dragontail",
+       "rawWeight": 1,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95013,
+       "name": "Dreadlord Fanrik",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95016,
+       "name": "Flayhte",
+       "rawWeight": 1,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95018,
+       "name": "Hangman",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95019,
+       "name": "Harbinger Dronik",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95022,
+       "name": "Keeper Lasnik",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95025,
+       "name": "Klok Denris",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95031,
+       "name": "Silvermane",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95033,
+       "name": "Thruke",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95037,
+       "name": "Titail Sinok",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95039,
+       "name": "Squire Glik",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95185,
+       "name": "Champion Thenrin",
+       "rawWeight": 1,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 2,
+     "chancePerRandomKillPct": 0.01,
+     "respawnSeconds": [
+      1
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [
+      2,
+      1,
+      3,
+      4,
+      5,
+      6
+     ],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of the pool's living member, whatever it is; no other kill counts",
+     "replacementPlacement": "one of the 10 listed points, picked evenly at random by the emulator",
+     "coexistence": "at most 1 member(s) of this group alive at once",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 2% within 1 point. In play, 149 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "partly corroborated",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": true,
+     "textDate": "10/29/00",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/trakanonsteeth.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": null
+   }
+  },
+  {
+   "name": "Throkkok",
+   "npcTypes": [
+    95032
+   ],
+   "levels": [
+    48,
+    48
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "linkedPool",
+     "group": "takp:g95000",
+     "points": [
+      "takp:356772",
+      "takp:368266",
+      "takp:368267",
+      "takp:368268",
+      "takp:368269",
+      "takp:368270",
+      "takp:368273",
+      "takp:368274",
+      "takp:368275",
+      "takp:368276"
+     ],
+     "spawnLimit": 1,
+     "qualifyingVariants": [
+      {
+       "npc": 95000,
+       "name": "froglok hunter",
+       "rawWeight": 73,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95009,
+       "name": "Doom",
+       "rawWeight": 1,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95011,
+       "name": "Dreadlord Dekir",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95014,
+       "name": "Ebon lotus",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95015,
+       "name": "Ffroaak",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95020,
+       "name": "Harbinger Josk",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95021,
+       "name": "Hierophant Ixyl",
+       "rawWeight": 1,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95024,
+       "name": "Keeper Sepsis",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95027,
+       "name": "Knight Dragol",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95028,
+       "name": "Master Fasliw",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95029,
+       "name": "Oracle Froskil",
+       "rawWeight": 1,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95030,
+       "name": "Sigra",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95032,
+       "name": "Throkkok",
+       "rawWeight": 1,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95035,
+       "name": "Trakanasaurus Rex",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95036,
+       "name": "Vessel Fryn",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95038,
+       "name": "Partisan Yinlen",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95042,
+       "name": "Stonebeak",
+       "rawWeight": 1,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 1,
+     "chancePerRandomKillPct": 0,
+     "respawnSeconds": [
+      1
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [
+      8,
+      7,
+      9,
+      10,
+      11,
+      12
+     ],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of the pool's living member, whatever it is; no other kill counts",
+     "replacementPlacement": "one of the 10 listed points, picked evenly at random by the emulator",
+     "coexistence": "at most 1 member(s) of this group alive at once",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 1% within 1 point. In play, 299 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "partly corroborated",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": true,
+     "textDate": "10/29/00",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/trakanonsteeth.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": null
+   }
+  },
+  {
+   "name": "Thruke",
+   "npcTypes": [
+    95033
+   ],
+   "levels": [
+    45,
+    45
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "linkedPool",
+     "group": "takp:g95004",
+     "points": [
+      "takp:356805",
+      "takp:368261",
+      "takp:368262",
+      "takp:368263",
+      "takp:368264",
+      "takp:368265",
+      "takp:368277",
+      "takp:368278",
+      "takp:368279",
+      "takp:368280"
+     ],
+     "spawnLimit": 1,
+     "qualifyingVariants": [
+      {
+       "npc": 95002,
+       "name": "Bloodeye",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95004,
+       "name": "froglok forager",
+       "rawWeight": 71,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95005,
+       "name": "Champion Arlek",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95006,
+       "name": "Commander Sils",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95008,
+       "name": "Crusader Zoglic",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95010,
+       "name": "Dragontail",
+       "rawWeight": 1,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95013,
+       "name": "Dreadlord Fanrik",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95016,
+       "name": "Flayhte",
+       "rawWeight": 1,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95018,
+       "name": "Hangman",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95019,
+       "name": "Harbinger Dronik",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95022,
+       "name": "Keeper Lasnik",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95025,
+       "name": "Klok Denris",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95031,
+       "name": "Silvermane",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95033,
+       "name": "Thruke",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95037,
+       "name": "Titail Sinok",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95039,
+       "name": "Squire Glik",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95185,
+       "name": "Champion Thenrin",
+       "rawWeight": 1,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 2,
+     "chancePerRandomKillPct": 0.01,
+     "respawnSeconds": [
+      1
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [
+      2,
+      1,
+      3,
+      4,
+      5,
+      6
+     ],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of the pool's living member, whatever it is; no other kill counts",
+     "replacementPlacement": "one of the 10 listed points, picked evenly at random by the emulator",
+     "coexistence": "at most 1 member(s) of this group alive at once",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 2% within 1 point. In play, 149 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "partly corroborated",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": true,
+     "textDate": "10/29/00",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/trakanonsteeth.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": null
+   }
+  },
+  {
+   "name": "Trakanasaurus Rex",
+   "npcTypes": [
+    95035
+   ],
+   "levels": [
+    50,
+    50
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "linkedPool",
+     "group": "takp:g95000",
+     "points": [
+      "takp:356772",
+      "takp:368266",
+      "takp:368267",
+      "takp:368268",
+      "takp:368269",
+      "takp:368270",
+      "takp:368273",
+      "takp:368274",
+      "takp:368275",
+      "takp:368276"
+     ],
+     "spawnLimit": 1,
+     "qualifyingVariants": [
+      {
+       "npc": 95000,
+       "name": "froglok hunter",
+       "rawWeight": 73,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95009,
+       "name": "Doom",
+       "rawWeight": 1,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95011,
+       "name": "Dreadlord Dekir",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95014,
+       "name": "Ebon lotus",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95015,
+       "name": "Ffroaak",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95020,
+       "name": "Harbinger Josk",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95021,
+       "name": "Hierophant Ixyl",
+       "rawWeight": 1,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95024,
+       "name": "Keeper Sepsis",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95027,
+       "name": "Knight Dragol",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95028,
+       "name": "Master Fasliw",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95029,
+       "name": "Oracle Froskil",
+       "rawWeight": 1,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95030,
+       "name": "Sigra",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95032,
+       "name": "Throkkok",
+       "rawWeight": 1,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95035,
+       "name": "Trakanasaurus Rex",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95036,
+       "name": "Vessel Fryn",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95038,
+       "name": "Partisan Yinlen",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95042,
+       "name": "Stonebeak",
+       "rawWeight": 1,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 2,
+     "chancePerRandomKillPct": 0.01,
+     "respawnSeconds": [
+      1
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [
+      8,
+      7,
+      9,
+      10,
+      11,
+      12
+     ],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of the pool's living member, whatever it is; no other kill counts",
+     "replacementPlacement": "one of the 10 listed points, picked evenly at random by the emulator",
+     "coexistence": "at most 1 member(s) of this group alive at once",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 2% within 1 point. In play, 149 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "partly corroborated",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": true,
+     "textDate": "10/29/00",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/trakanonsteeth.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": null
+   }
+  },
+  {
+   "name": "Vessel Fryn",
+   "npcTypes": [
+    95036
+   ],
+   "levels": [
+    45,
+    45
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "linkedPool",
+     "group": "takp:g95000",
+     "points": [
+      "takp:356772",
+      "takp:368266",
+      "takp:368267",
+      "takp:368268",
+      "takp:368269",
+      "takp:368270",
+      "takp:368273",
+      "takp:368274",
+      "takp:368275",
+      "takp:368276"
+     ],
+     "spawnLimit": 1,
+     "qualifyingVariants": [
+      {
+       "npc": 95000,
+       "name": "froglok hunter",
+       "rawWeight": 73,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95009,
+       "name": "Doom",
+       "rawWeight": 1,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95011,
+       "name": "Dreadlord Dekir",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95014,
+       "name": "Ebon lotus",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95015,
+       "name": "Ffroaak",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95020,
+       "name": "Harbinger Josk",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95021,
+       "name": "Hierophant Ixyl",
+       "rawWeight": 1,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95024,
+       "name": "Keeper Sepsis",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95027,
+       "name": "Knight Dragol",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95028,
+       "name": "Master Fasliw",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95029,
+       "name": "Oracle Froskil",
+       "rawWeight": 1,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95030,
+       "name": "Sigra",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95032,
+       "name": "Throkkok",
+       "rawWeight": 1,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95035,
+       "name": "Trakanasaurus Rex",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95036,
+       "name": "Vessel Fryn",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95038,
+       "name": "Partisan Yinlen",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95042,
+       "name": "Stonebeak",
+       "rawWeight": 1,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 2,
+     "chancePerRandomKillPct": 0.01,
+     "respawnSeconds": [
+      1
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [
+      8,
+      7,
+      9,
+      10,
+      11,
+      12
+     ],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of the pool's living member, whatever it is; no other kill counts",
+     "replacementPlacement": "one of the 10 listed points, picked evenly at random by the emulator",
+     "coexistence": "at most 1 member(s) of this group alive at once",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 2% within 1 point. In play, 149 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "partly corroborated",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": true,
+     "textDate": "10/29/00",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/trakanonsteeth.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": null
+   }
+  },
+  {
+   "name": "Titail Sinok",
+   "npcTypes": [
+    95037
+   ],
+   "levels": [
+    45,
+    45
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "linkedPool",
+     "group": "takp:g95004",
+     "points": [
+      "takp:356805",
+      "takp:368261",
+      "takp:368262",
+      "takp:368263",
+      "takp:368264",
+      "takp:368265",
+      "takp:368277",
+      "takp:368278",
+      "takp:368279",
+      "takp:368280"
+     ],
+     "spawnLimit": 1,
+     "qualifyingVariants": [
+      {
+       "npc": 95002,
+       "name": "Bloodeye",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95004,
+       "name": "froglok forager",
+       "rawWeight": 71,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95005,
+       "name": "Champion Arlek",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95006,
+       "name": "Commander Sils",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95008,
+       "name": "Crusader Zoglic",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95010,
+       "name": "Dragontail",
+       "rawWeight": 1,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95013,
+       "name": "Dreadlord Fanrik",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95016,
+       "name": "Flayhte",
+       "rawWeight": 1,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95018,
+       "name": "Hangman",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95019,
+       "name": "Harbinger Dronik",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95022,
+       "name": "Keeper Lasnik",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95025,
+       "name": "Klok Denris",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95031,
+       "name": "Silvermane",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95033,
+       "name": "Thruke",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95037,
+       "name": "Titail Sinok",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95039,
+       "name": "Squire Glik",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95185,
+       "name": "Champion Thenrin",
+       "rawWeight": 1,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 2,
+     "chancePerRandomKillPct": 0.01,
+     "respawnSeconds": [
+      1
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [
+      2,
+      1,
+      3,
+      4,
+      5,
+      6
+     ],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of the pool's living member, whatever it is; no other kill counts",
+     "replacementPlacement": "one of the 10 listed points, picked evenly at random by the emulator",
+     "coexistence": "at most 1 member(s) of this group alive at once",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 2% within 1 point. In play, 149 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "partly corroborated",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": true,
+     "textDate": "10/29/00",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/trakanonsteeth.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": null
+   }
+  },
+  {
+   "name": "Partisan Yinlen",
+   "npcTypes": [
+    95038
+   ],
+   "levels": [
+    45,
+    45
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "linkedPool",
+     "group": "takp:g95000",
+     "points": [
+      "takp:356772",
+      "takp:368266",
+      "takp:368267",
+      "takp:368268",
+      "takp:368269",
+      "takp:368270",
+      "takp:368273",
+      "takp:368274",
+      "takp:368275",
+      "takp:368276"
+     ],
+     "spawnLimit": 1,
+     "qualifyingVariants": [
+      {
+       "npc": 95000,
+       "name": "froglok hunter",
+       "rawWeight": 73,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95009,
+       "name": "Doom",
+       "rawWeight": 1,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95011,
+       "name": "Dreadlord Dekir",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95014,
+       "name": "Ebon lotus",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95015,
+       "name": "Ffroaak",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95020,
+       "name": "Harbinger Josk",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95021,
+       "name": "Hierophant Ixyl",
+       "rawWeight": 1,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95024,
+       "name": "Keeper Sepsis",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95027,
+       "name": "Knight Dragol",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95028,
+       "name": "Master Fasliw",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95029,
+       "name": "Oracle Froskil",
+       "rawWeight": 1,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95030,
+       "name": "Sigra",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95032,
+       "name": "Throkkok",
+       "rawWeight": 1,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95035,
+       "name": "Trakanasaurus Rex",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95036,
+       "name": "Vessel Fryn",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95038,
+       "name": "Partisan Yinlen",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95042,
+       "name": "Stonebeak",
+       "rawWeight": 1,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 2,
+     "chancePerRandomKillPct": 0.01,
+     "respawnSeconds": [
+      1
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [
+      8,
+      7,
+      9,
+      10,
+      11,
+      12
+     ],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of the pool's living member, whatever it is; no other kill counts",
+     "replacementPlacement": "one of the 10 listed points, picked evenly at random by the emulator",
+     "coexistence": "at most 1 member(s) of this group alive at once",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 2% within 1 point. In play, 149 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": "10/29/00",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/trakanonsteeth.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": null
+   }
+  },
+  {
+   "name": "Squire Glik",
+   "npcTypes": [
+    95039
+   ],
+   "levels": [
+    45,
+    45
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "linkedPool",
+     "group": "takp:g95004",
+     "points": [
+      "takp:356805",
+      "takp:368261",
+      "takp:368262",
+      "takp:368263",
+      "takp:368264",
+      "takp:368265",
+      "takp:368277",
+      "takp:368278",
+      "takp:368279",
+      "takp:368280"
+     ],
+     "spawnLimit": 1,
+     "qualifyingVariants": [
+      {
+       "npc": 95002,
+       "name": "Bloodeye",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95004,
+       "name": "froglok forager",
+       "rawWeight": 71,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95005,
+       "name": "Champion Arlek",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95006,
+       "name": "Commander Sils",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95008,
+       "name": "Crusader Zoglic",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95010,
+       "name": "Dragontail",
+       "rawWeight": 1,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95013,
+       "name": "Dreadlord Fanrik",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95016,
+       "name": "Flayhte",
+       "rawWeight": 1,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95018,
+       "name": "Hangman",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95019,
+       "name": "Harbinger Dronik",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95022,
+       "name": "Keeper Lasnik",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95025,
+       "name": "Klok Denris",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95031,
+       "name": "Silvermane",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95033,
+       "name": "Thruke",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95037,
+       "name": "Titail Sinok",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95039,
+       "name": "Squire Glik",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95185,
+       "name": "Champion Thenrin",
+       "rawWeight": 1,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 2,
+     "chancePerRandomKillPct": 0.01,
+     "respawnSeconds": [
+      1
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [
+      2,
+      1,
+      3,
+      4,
+      5,
+      6
+     ],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of the pool's living member, whatever it is; no other kill counts",
+     "replacementPlacement": "one of the 10 listed points, picked evenly at random by the emulator",
+     "coexistence": "at most 1 member(s) of this group alive at once",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 2% within 1 point. In play, 149 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "partly corroborated",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": true,
+     "textDate": "10/29/00",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/trakanonsteeth.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": null
+   }
+  },
+  {
+   "name": "Iksar treasure hunter",
+   "npcTypes": [
+    95041
+   ],
+   "levels": [
+    31,
+    35
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "fixed",
+     "group": "takp:g95041",
+     "points": [
+      "takp:356614",
+      "takp:356625",
+      "takp:356627",
+      "takp:356630",
+      "takp:356633",
+      "takp:356641",
+      "takp:356693",
+      "takp:356696",
+      "takp:356697",
+      "takp:356698",
+      "takp:356699",
+      "takp:356702"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 95041,
+       "name": "Iksar treasure hunter",
+       "rawWeight": 100,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 100,
+     "chancePerRandomKillPct": 4.69,
+     "respawnSeconds": [
+      450
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "its own death",
+     "replacementPlacement": "the same point",
+     "coexistence": "points are independent, so several members, including two of this named, can be alive unless the NPC has its own limit",
+     "clockRules": null,
+     "testPlan": "Kill it, confirm the timer range, the exact place and that nothing else fills the point."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": "10/29/00",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/trakanonsteeth.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": null
+   }
+  },
+  {
+   "name": "Stonebeak",
+   "npcTypes": [
+    95042
+   ],
+   "levels": [
+    50,
+    50
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "linkedPool",
+     "group": "takp:g95000",
+     "points": [
+      "takp:356772",
+      "takp:368266",
+      "takp:368267",
+      "takp:368268",
+      "takp:368269",
+      "takp:368270",
+      "takp:368273",
+      "takp:368274",
+      "takp:368275",
+      "takp:368276"
+     ],
+     "spawnLimit": 1,
+     "qualifyingVariants": [
+      {
+       "npc": 95000,
+       "name": "froglok hunter",
+       "rawWeight": 73,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95009,
+       "name": "Doom",
+       "rawWeight": 1,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95011,
+       "name": "Dreadlord Dekir",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95014,
+       "name": "Ebon lotus",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95015,
+       "name": "Ffroaak",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95020,
+       "name": "Harbinger Josk",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95021,
+       "name": "Hierophant Ixyl",
+       "rawWeight": 1,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95024,
+       "name": "Keeper Sepsis",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95027,
+       "name": "Knight Dragol",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95028,
+       "name": "Master Fasliw",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95029,
+       "name": "Oracle Froskil",
+       "rawWeight": 1,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95030,
+       "name": "Sigra",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95032,
+       "name": "Throkkok",
+       "rawWeight": 1,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95035,
+       "name": "Trakanasaurus Rex",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95036,
+       "name": "Vessel Fryn",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95038,
+       "name": "Partisan Yinlen",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95042,
+       "name": "Stonebeak",
+       "rawWeight": 1,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 1,
+     "chancePerRandomKillPct": 0,
+     "respawnSeconds": [
+      1
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [
+      8,
+      7,
+      9,
+      10,
+      11,
+      12
+     ],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of the pool's living member, whatever it is; no other kill counts",
+     "replacementPlacement": "one of the 10 listed points, picked evenly at random by the emulator",
+     "coexistence": "at most 1 member(s) of this group alive at once",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 1% within 1 point. In play, 299 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "partly corroborated",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": true,
+     "textDate": "10/29/00",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/trakanonsteeth.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": null
+   }
+  },
+  {
+   "name": "pained soul",
+   "npcTypes": [
+    95043
+   ],
+   "levels": [
+    43,
+    43
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "shared entry at four points or fewer",
+   "appearances": [
+    {
+     "class": "stationaryPlaceholder",
+     "group": "takp:g223004",
+     "points": [
+      "takp:356655"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 95001,
+       "name": "spectral champion",
+       "rawWeight": 32,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95007,
+       "name": "spectral keeper",
+       "rawWeight": 32,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95043,
+       "name": "pained soul",
+       "rawWeight": 5,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95047,
+       "name": "spectral partisan",
+       "rawWeight": 31,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 5,
+     "chancePerRandomKillPct": 0.02,
+     "respawnSeconds": [
+      405
+     ],
+     "varianceSeconds": [
+      30
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 5% within 1 point. In play, 59 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "partly corroborated",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": true,
+     "textDate": "10/29/00",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/trakanonsteeth.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": null
+   }
+  },
+  {
+   "name": "a Nightclaw Raptor",
+   "npcTypes": [
+    95050
+   ],
+   "levels": [
+    50,
+    50
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "shared entry at four points or fewer",
+   "appearances": [
+    {
+     "class": "roamingPlaceholder",
+     "group": "takp:g223008",
+     "points": [
+      "takp:356613",
+      "takp:356738",
+      "takp:356745"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 95001,
+       "name": "spectral champion",
+       "rawWeight": 99,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95050,
+       "name": "a Nightclaw Raptor",
+       "rawWeight": 1,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 1,
+     "chancePerRandomKillPct": 0.01,
+     "respawnSeconds": [
+      450
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "emulator picks a place inside the group's roam box",
+     "coexistence": "points are independent, so several members, including two of this named, can be alive unless the NPC has its own limit",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 1% within 1 point. In play, 299 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": "10/29/00",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/trakanonsteeth.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": null
+   }
+  },
+  {
+   "name": "Erollisi bloodthorn",
+   "npcTypes": [
+    95087
+   ],
+   "levels": [
+    37,
+    41
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "roamingPlaceholder",
+     "group": "takp:g222999",
+     "points": [
+      "takp:356531",
+      "takp:356535",
+      "takp:356537",
+      "takp:356549",
+      "takp:356551",
+      "takp:356563",
+      "takp:356586",
+      "takp:356645",
+      "takp:356660",
+      "takp:356724",
+      "takp:356727",
+      "takp:356762",
+      "takp:356771",
+      "takp:356780",
+      "takp:356783"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 95044,
+       "name": "froglok urd shaman",
+       "rawWeight": 5,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95045,
+       "name": "froglok vis knight",
+       "rawWeight": 5,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95048,
+       "name": "froglok wan knight",
+       "rawWeight": 5,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95049,
+       "name": "froglok yun shaman",
+       "rawWeight": 5,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95087,
+       "name": "Erollisi bloodthorn",
+       "rawWeight": 20,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95091,
+       "name": "a trakaraptor",
+       "rawWeight": 20,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95095,
+       "name": "petrifier cockatrice",
+       "rawWeight": 20,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95097,
+       "name": "sabretooth tiger",
+       "rawWeight": 20,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 20,
+     "chancePerRandomKillPct": 1.17,
+     "respawnSeconds": [
+      450
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [
+      21
+     ],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "points are independent, so several members, including two of this named, can be alive unless the NPC has its own limit",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 20% within 1 point. In play, 14 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    },
+    {
+     "class": "roamingPlaceholder",
+     "group": "takp:g222997",
+     "points": [
+      "takp:356536",
+      "takp:356541",
+      "takp:356544",
+      "takp:356546",
+      "takp:356561",
+      "takp:356565",
+      "takp:356588",
+      "takp:356595",
+      "takp:356601",
+      "takp:356604",
+      "takp:356609",
+      "takp:356631",
+      "takp:356658",
+      "takp:356667",
+      "takp:356676",
+      "takp:356700",
+      "takp:356758",
+      "takp:356761",
+      "takp:356770",
+      "takp:356776",
+      "takp:356779",
+      "takp:356788",
+      "takp:356789",
+      "takp:356794",
+      "takp:356803",
+      "takp:356804"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 95044,
+       "name": "froglok urd shaman",
+       "rawWeight": 5,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95045,
+       "name": "froglok vis knight",
+       "rawWeight": 5,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95048,
+       "name": "froglok wan knight",
+       "rawWeight": 5,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95049,
+       "name": "froglok yun shaman",
+       "rawWeight": 5,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95087,
+       "name": "Erollisi bloodthorn",
+       "rawWeight": 20,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95091,
+       "name": "a trakaraptor",
+       "rawWeight": 20,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95095,
+       "name": "petrifier cockatrice",
+       "rawWeight": 20,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95097,
+       "name": "sabretooth tiger",
+       "rawWeight": 20,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 20,
+     "chancePerRandomKillPct": 2.03,
+     "respawnSeconds": [
+      450
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [
+      19
+     ],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "points are independent, so several members, including two of this named, can be alive unless the NPC has its own limit",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 20% within 1 point. In play, 14 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    },
+    {
+     "class": "roamingPlaceholder",
+     "group": "takp:g222998",
+     "points": [
+      "takp:356538",
+      "takp:356539",
+      "takp:356548",
+      "takp:356564",
+      "takp:356612",
+      "takp:356629",
+      "takp:356640",
+      "takp:356715",
+      "takp:356763",
+      "takp:356775",
+      "takp:356785",
+      "takp:356792",
+      "takp:356796",
+      "takp:356799"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 95044,
+       "name": "froglok urd shaman",
+       "rawWeight": 5,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95045,
+       "name": "froglok vis knight",
+       "rawWeight": 5,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95048,
+       "name": "froglok wan knight",
+       "rawWeight": 5,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95049,
+       "name": "froglok yun shaman",
+       "rawWeight": 5,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95087,
+       "name": "Erollisi bloodthorn",
+       "rawWeight": 20,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95091,
+       "name": "a trakaraptor",
+       "rawWeight": 20,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95095,
+       "name": "petrifier cockatrice",
+       "rawWeight": 20,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95097,
+       "name": "sabretooth tiger",
+       "rawWeight": 20,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 20,
+     "chancePerRandomKillPct": 1.09,
+     "respawnSeconds": [
+      450
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [
+      20
+     ],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "points are independent, so several members, including two of this named, can be alive unless the NPC has its own limit",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 20% within 1 point. In play, 14 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": "10/29/00",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/trakanonsteeth.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": null
+   }
+  },
+  {
+   "name": "Kaiaren",
+   "npcTypes": [
+    95105
+   ],
+   "levels": [
+    52,
+    52
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "fixed",
+     "group": "takp:g95105",
+     "points": [
+      "takp:356806"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 95105,
+       "name": "Kaiaren",
+       "rawWeight": 100,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 100,
+     "chancePerRandomKillPct": 0.39,
+     "respawnSeconds": [
+      1200
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [
+      15
+     ],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "its own death",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Kill it, confirm the timer range, the exact place and that nothing else fills the point."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": "10/29/00",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/trakanonsteeth.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": null
+   }
+  },
+  {
+   "name": "Crusader Vragor",
+   "npcTypes": [
+    95106
+   ],
+   "levels": [
+    60,
+    60
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "fixed",
+     "group": "takp:g95106",
+     "points": [
+      "takp:356807"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 95106,
+       "name": "Crusader Vragor",
+       "rawWeight": 100,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 100,
+     "chancePerRandomKillPct": 0,
+     "respawnSeconds": [
+      7200
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": false,
+     "chanceByHour": null,
+     "advancedBy": "its own death",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Kill it, confirm the timer range, the exact place and that nothing else fills the point."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": "10/29/00",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/trakanonsteeth.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": null
+   }
+  },
+  {
+   "name": "Iksar mercenary",
+   "npcTypes": [
+    95142
+   ],
+   "levels": [
+    35,
+    38
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "fixed",
+     "group": "takp:g95142",
+     "points": [
+      "takp:356632"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 95142,
+       "name": "Iksar mercenary",
+       "rawWeight": 100,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 100,
+     "chancePerRandomKillPct": 0.39,
+     "respawnSeconds": [
+      450
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "its own death",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Kill it, confirm the timer range, the exact place and that nothing else fills the point."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": "10/29/00",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/trakanonsteeth.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": null
+   }
+  },
+  {
+   "name": "a stoneleer cockatrice",
+   "npcTypes": [
+    95144
+   ],
+   "levels": [
+    37,
+    37
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "shared entry at four points or fewer",
+   "appearances": [
+    {
+     "class": "stationaryPlaceholder",
+     "group": "takp:g95055",
+     "points": [
+      "takp:356648",
+      "takp:356656",
+      "takp:356657"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 95095,
+       "name": "petrifier cockatrice",
+       "rawWeight": 33,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95144,
+       "name": "a stoneleer cockatrice",
+       "rawWeight": 33,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95148,
+       "name": "a stonegazer cockatrice",
+       "rawWeight": 34,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 33,
+     "chancePerRandomKillPct": 0.39,
+     "respawnSeconds": [
+      450
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "points are independent, so several members, including two of this named, can be alive unless the NPC has its own limit",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 33% within 1 point. In play, 8 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": "10/29/00",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/trakanonsteeth.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": null
+   }
+  },
+  {
+   "name": "Champion Thenrin",
+   "npcTypes": [
+    95185
+   ],
+   "levels": [
+    50,
+    50
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "linkedPool",
+     "group": "takp:g95004",
+     "points": [
+      "takp:356805",
+      "takp:368261",
+      "takp:368262",
+      "takp:368263",
+      "takp:368264",
+      "takp:368265",
+      "takp:368277",
+      "takp:368278",
+      "takp:368279",
+      "takp:368280"
+     ],
+     "spawnLimit": 1,
+     "qualifyingVariants": [
+      {
+       "npc": 95002,
+       "name": "Bloodeye",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95004,
+       "name": "froglok forager",
+       "rawWeight": 71,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95005,
+       "name": "Champion Arlek",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95006,
+       "name": "Commander Sils",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95008,
+       "name": "Crusader Zoglic",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95010,
+       "name": "Dragontail",
+       "rawWeight": 1,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95013,
+       "name": "Dreadlord Fanrik",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95016,
+       "name": "Flayhte",
+       "rawWeight": 1,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95018,
+       "name": "Hangman",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95019,
+       "name": "Harbinger Dronik",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95022,
+       "name": "Keeper Lasnik",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95025,
+       "name": "Klok Denris",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95031,
+       "name": "Silvermane",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95033,
+       "name": "Thruke",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95037,
+       "name": "Titail Sinok",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95039,
+       "name": "Squire Glik",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 95185,
+       "name": "Champion Thenrin",
+       "rawWeight": 1,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 1,
+     "chancePerRandomKillPct": 0,
+     "respawnSeconds": [
+      1
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [
+      2,
+      1,
+      3,
+      4,
+      5,
+      6
+     ],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of the pool's living member, whatever it is; no other kill counts",
+     "replacementPlacement": "one of the 10 listed points, picked evenly at random by the emulator",
+     "coexistence": "at most 1 member(s) of this group alive at once",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 1% within 1 point. In play, 299 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "partly corroborated",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": true,
+     "textDate": "10/29/00",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/trakanonsteeth.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": null
+   }
+  }
+ ]
+}

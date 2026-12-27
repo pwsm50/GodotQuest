@@ -27,6 +27,8 @@ internal sealed class EquipmentLookChecks(Node parent, string? assets, Func<stri
             foreach (var item in Unsourced()) GD.Print($"LOOKITEM {item.Name}\t{(int)item.Slot}");
             return true;
         }
+        if (mode == "instruments") return await new InstrumentHoldChecks(parent, _root, capture).Run();
+        if (mode == "held") return await new InstrumentHoldChecks(parent, _root, capture).RunAll();
         _errors.AddRange(Items(_root));
         await Heads();
         await Shields();
@@ -78,7 +80,7 @@ internal sealed class EquipmentLookChecks(Node parent, string? assets, Func<stri
         worn[EquipSlot.OffHand] = ItemDatabase.All.First(i => i.Kind == ItemKind.Shield).Id;
     }
 
-    private Camera3D Stage(Node3D stage, float size, Vector3 at)
+    internal static Camera3D Stage(Node parent, Node3D stage, float size, Vector3 at)
     {
         parent.AddChild(stage);
         stage.AddChild(new WorldEnvironment { Environment = new Godot.Environment { BackgroundMode = Godot.Environment.BGMode.Color, BackgroundColor = new Color(.35f, .38f, .42f), AmbientLightSource = Godot.Environment.AmbientSource.Color, AmbientLightColor = Colors.White, AmbientLightEnergy = .6f } });
@@ -122,7 +124,7 @@ internal sealed class EquipmentLookChecks(Node parent, string? assets, Func<stri
                     x += 1.9f;
                 }
             }
-            Stage(stage, MathF.Max(2.6f, x / 1.7f), new Vector3(x / 2 - .95f, 1, 20));
+            Stage(parent, stage, MathF.Max(2.6f, x / 1.7f), new Vector3(x / 2 - .95f, 1, 20));
             if (capture != null) await capture("heads-" + row.Split(' ')[0], .3);
             stage.QueueFree();
         }
@@ -143,7 +145,7 @@ internal sealed class EquipmentLookChecks(Node parent, string? assets, Func<stri
                 stage.AddChild(holder);
                 if (EqWeaponModels.TryLoad(_root, shields[s].WeaponVisual, null, out _, out _, out _) is { } held) EqWeaponModels.AttachToBone(scene, held, EqWeaponModels.ShieldBone);
             }
-        Stage(stage, 6.8f, new Vector3((shields.Count - 1) * .65f, 3.2f, 20));
+        Stage(parent, stage, 6.8f, new Vector3((shields.Count - 1) * .65f, 3.2f, 20));
         if (capture != null) await capture("look-shields", .3);
         stage.QueueFree();
     }
@@ -151,7 +153,7 @@ internal sealed class EquipmentLookChecks(Node parent, string? assets, Func<stri
     private async Task Bodies()
     {
         var stage = new Node3D();
-        var camera = Stage(stage, 6.4f, new Vector3(0, 2.7f, 20));
+        var camera = Stage(parent, stage, 6.4f, new Vector3(0, 2.7f, 20));
 
         var bodies = new List<(Node3D Root, CharacterState State, ArmorTextures Armor, EqOffHand Hand, string Code)>();
         foreach (GenderId gender in new[] { GenderId.Male, GenderId.Female })

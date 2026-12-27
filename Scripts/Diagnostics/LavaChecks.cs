@@ -164,8 +164,11 @@ internal static class LavaChecks
         bool died = false;
         for (int i = 0; i < 40 && !died; i++) { await Wait(.2); died = !me.IsAlive; }
         Check(died, "a new character burns to death");
-        await Wait(5);
-        Check(me.IsAlive && !player.IsBurning, "and comes back outside the lava");
+        // Those whose home is another zone wake up there, and this zone is gone by then.
+        var tree = game.GetTree();
+        await tree.ToSignal(tree.CreateTimer(5), SceneTreeTimer.SignalName.Timeout);
+        bool home = !GodotObject.IsInstanceValid(player) || !player.IsInsideTree();
+        Check(home || me.IsAlive && !player.IsBurning, home ? "and wakes up at home in another zone" : "and comes back outside the lava");
         GD.Print($"LAVA finished {zone}: {(ok ? "ok" : "problems")}");
         return ok;
 
@@ -253,7 +256,7 @@ internal static class LavaChecks
     private static float Flat(Vector3 a, Vector3 b) => new Vector2(a.X - b.X, a.Z - b.Z).Length();
 
     /// <summary>Places on a solid bed with the liquid over it, and the height of the surface.</summary>
-    private static List<(Vector3 Bed, float Top)> Spots(WorldSession world, Func<Vector3, bool>? inside)
+    internal static List<(Vector3 Bed, float Top)> Spots(WorldSession world, Func<Vector3, bool>? inside)
     {
         var found = new List<(Vector3, float)>();
         if (inside == null) return found;

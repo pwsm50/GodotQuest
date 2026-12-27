@@ -72,6 +72,7 @@ Claude is changing these files now, so leave them alone:
 - **May touch:** new `tools/import-skill-caps.cjs`, new `Scripts/Game/Content/SkillCaps.json`, and only the cap methods in `Scripts/Game/Combat/Skills.cs`.
 - **Start from:** the skill caps in the TAKP database dump. `docs/research/zone-populations/tools/sources.json` says where it is.
 - **Must not touch:** how fast skills rise, the value a new character starts with, the Track skill, or armor. Paul wants player armor to stay as strong as it is.
+- **Paul's choice for Track (2026-12-27):** Rangers, Druids and Bards all track from level 1, up to 200, 125 and 100. The dump starts Druids at 20 and Bards at 35. Do not import that. `TrackingRules.cs` sets it.
 - **Leave for later:** training with guild masters.
 
 ### 6. Kunark spawn research

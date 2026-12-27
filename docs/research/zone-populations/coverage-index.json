@@ -1,6 +1,6 @@
 {
  "schemaVersion": 1,
- "updated": "2026-12-26",
+ "updated": "2026-12-27",
  "excluded": [
   {
    "short": "gfaydark",
@@ -2177,6 +2177,808 @@
    "report": "zones/airplane/README.md",
    "research": "zones/airplane/research.md",
    "dataset": "zones/airplane/takp.json"
+  },
+  {
+   "short": "burningwood",
+   "name": "The Burning Wood",
+   "era": "kunark",
+   "opened": "Kunark era",
+   "revamped": null,
+   "eraConfidence": "medium",
+   "status": "expansion review, original rates unresolved",
+   "counts": {
+    "takpPoints": 255,
+    "peqPoints": 247,
+    "takpGrids": 3,
+    "linkedPools": 1,
+    "rares": 13,
+    "raresWithPeriodName": 7,
+    "scriptedSpawns": 7,
+    "laterEraPoints": 1,
+    "classicPoints": 254,
+    "sourceIssues": 76
+   },
+   "transform": "(-y, z, x) * 0.3048",
+   "eqAtlasTextDate": "04/26/02",
+   "unresolved": [
+    "launch weights, timers and points",
+    "period names missing from both databases: Azdalan, Gorgul Packlok, Gyltin, Ixiblat Fer, Xyfl"
+   ],
+   "report": "zones/burningwood/README.md",
+   "research": "zones/burningwood/research.md",
+   "dataset": "zones/burningwood/takp.json"
+  },
+  {
+   "short": "cabeast",
+   "name": "Cabilis East",
+   "era": "kunark",
+   "opened": "Kunark era",
+   "revamped": null,
+   "eraConfidence": "medium",
+   "status": "expansion review, original rates unresolved",
+   "counts": {
+    "takpPoints": 148,
+    "peqPoints": 177,
+    "takpGrids": 8,
+    "linkedPools": 0,
+    "rares": 13,
+    "raresWithPeriodName": 0,
+    "scriptedSpawns": 3,
+    "laterEraPoints": 7,
+    "classicPoints": 141,
+    "sourceIssues": 1
+   },
+   "transform": "(-y, z, x) * 0.3048",
+   "eqAtlasTextDate": "12/23/01",
+   "unresolved": [
+    "launch weights, timers and points"
+   ],
+   "report": "zones/cabeast/README.md",
+   "research": "zones/cabeast/research.md",
+   "dataset": "zones/cabeast/takp.json"
+  },
+  {
+   "short": "cabwest",
+   "name": "Cabilis West",
+   "era": "kunark",
+   "opened": "Kunark era",
+   "revamped": null,
+   "eraConfidence": "medium",
+   "status": "expansion review, original rates unresolved",
+   "counts": {
+    "takpPoints": 66,
+    "peqPoints": 68,
+    "takpGrids": 4,
+    "linkedPools": 0,
+    "rares": 4,
+    "raresWithPeriodName": 0,
+    "scriptedSpawns": 0,
+    "laterEraPoints": 3,
+    "classicPoints": 63,
+    "sourceIssues": 0
+   },
+   "transform": "(-y, z, x) * 0.3048",
+   "eqAtlasTextDate": "12/23/01",
+   "unresolved": [
+    "launch weights, timers and points"
+   ],
+   "report": "zones/cabwest/README.md",
+   "research": "zones/cabwest/research.md",
+   "dataset": "zones/cabwest/takp.json"
+  },
+  {
+   "short": "charasis",
+   "name": "The Howling Stones",
+   "era": "kunark",
+   "opened": "Kunark era",
+   "revamped": null,
+   "eraConfidence": "medium",
+   "status": "expansion review, original rates unresolved",
+   "counts": {
+    "takpPoints": 246,
+    "peqPoints": 227,
+    "takpGrids": 81,
+    "linkedPools": 0,
+    "rares": 22,
+    "raresWithPeriodName": 7,
+    "scriptedSpawns": 21,
+    "laterEraPoints": 2,
+    "classicPoints": 244,
+    "sourceIssues": 1
+   },
+   "transform": "(-y, z, x) * 0.3048",
+   "eqAtlasTextDate": "02/10/01",
+   "unresolved": [
+    "launch weights, timers and points"
+   ],
+   "report": "zones/charasis/README.md",
+   "research": "zones/charasis/research.md",
+   "dataset": "zones/charasis/takp.json"
+  },
+  {
+   "short": "chardok",
+   "name": "Chardok",
+   "era": "kunark",
+   "opened": "Kunark era",
+   "revamped": null,
+   "eraConfidence": "medium",
+   "status": "expansion review, original rates unresolved",
+   "counts": {
+    "takpPoints": 598,
+    "peqPoints": 370,
+    "takpGrids": 36,
+    "linkedPools": 0,
+    "rares": 72,
+    "raresWithPeriodName": 14,
+    "scriptedSpawns": 3,
+    "laterEraPoints": 376,
+    "classicPoints": 222,
+    "sourceIssues": 5
+   },
+   "transform": "(-y, z, x) * 0.3048",
+   "eqAtlasTextDate": "04/24/02",
+   "unresolved": [
+    "launch weights, timers and points",
+    "period names missing from both databases: Grand Advisor Zum'ull, Grand Herbalist Makha, The Wraith of a Fallen Di'zok Hero"
+   ],
+   "report": "zones/chardok/README.md",
+   "research": "zones/chardok/research.md",
+   "dataset": "zones/chardok/takp.json"
+  },
+  {
+   "short": "citymist",
+   "name": "The City of Mist",
+   "era": "kunark",
+   "opened": "Kunark era",
+   "revamped": null,
+   "eraConfidence": "medium",
+   "status": "expansion review, original rates unresolved",
+   "counts": {
+    "takpPoints": 152,
+    "peqPoints": 152,
+    "takpGrids": 36,
+    "linkedPools": 0,
+    "rares": 5,
+    "raresWithPeriodName": 5,
+    "scriptedSpawns": 16,
+    "laterEraPoints": 0,
+    "classicPoints": 152,
+    "sourceIssues": 0
+   },
+   "transform": "(-y, z, x) * 0.3048",
+   "eqAtlasTextDate": "02/16/02",
+   "unresolved": [
+    "launch weights, timers and points",
+    "period names missing from both databases: Lord Ghiosk, Lord Kizaul, Lord Rak'Ashiir, Mardon, Neh'Ashiir"
+   ],
+   "report": "zones/citymist/README.md",
+   "research": "zones/citymist/research.md",
+   "dataset": "zones/citymist/takp.json"
+  },
+  {
+   "short": "dalnir",
+   "name": "The Crypt of Dalnir",
+   "era": "kunark",
+   "opened": "Kunark era",
+   "revamped": null,
+   "eraConfidence": "medium",
+   "status": "expansion review, original rates unresolved",
+   "counts": {
+    "takpPoints": 151,
+    "peqPoints": 152,
+    "takpGrids": 40,
+    "linkedPools": 0,
+    "rares": 9,
+    "raresWithPeriodName": 9,
+    "scriptedSpawns": 4,
+    "laterEraPoints": 1,
+    "classicPoints": 150,
+    "sourceIssues": 3
+   },
+   "transform": "(-y, z, x) * 0.3048",
+   "eqAtlasTextDate": "04/24/02",
+   "unresolved": [
+    "launch weights, timers and points",
+    "period names missing from both databases: Overseer of Kly"
+   ],
+   "report": "zones/dalnir/README.md",
+   "research": "zones/dalnir/research.md",
+   "dataset": "zones/dalnir/takp.json"
+  },
+  {
+   "short": "dreadlands",
+   "name": "The Dreadlands",
+   "era": "kunark",
+   "opened": "Kunark era",
+   "revamped": null,
+   "eraConfidence": "medium",
+   "status": "expansion review, original rates unresolved",
+   "counts": {
+    "takpPoints": 262,
+    "peqPoints": 276,
+    "takpGrids": 11,
+    "linkedPools": 0,
+    "rares": 5,
+    "raresWithPeriodName": 2,
+    "scriptedSpawns": 5,
+    "laterEraPoints": 8,
+    "classicPoints": 254,
+    "sourceIssues": 119
+   },
+   "transform": "(-y, z, x) * 0.3048",
+   "eqAtlasTextDate": "02/16/02",
+   "unresolved": [
+    "launch weights, timers and points",
+    "period names missing from both databases: Gorgul Paclock, Treeflayer, Wulfare Lonewolf"
+   ],
+   "report": "zones/dreadlands/README.md",
+   "research": "zones/dreadlands/research.md",
+   "dataset": "zones/dreadlands/takp.json"
+  },
+  {
+   "short": "droga",
+   "name": "Mines of Droga",
+   "era": "kunark",
+   "opened": "Kunark era",
+   "revamped": null,
+   "eraConfidence": "medium",
+   "status": "expansion review, original rates unresolved",
+   "counts": {
+    "takpPoints": 467,
+    "peqPoints": 464,
+    "takpGrids": 98,
+    "linkedPools": 0,
+    "rares": 10,
+    "raresWithPeriodName": 3,
+    "scriptedSpawns": 1,
+    "laterEraPoints": 4,
+    "classicPoints": 463,
+    "sourceIssues": 3
+   },
+   "transform": "(-y, z, x) * 0.3048",
+   "eqAtlasTextDate": "05/27/01",
+   "unresolved": [
+    "launch weights, timers and points",
+    "period names missing from both databases: Chief RukGus, Stitcher"
+   ],
+   "report": "zones/droga/README.md",
+   "research": "zones/droga/research.md",
+   "dataset": "zones/droga/takp.json"
+  },
+  {
+   "short": "emeraldjungle",
+   "name": "The Emerald Jungle",
+   "era": "kunark",
+   "opened": "Kunark era",
+   "revamped": null,
+   "eraConfidence": "medium",
+   "status": "expansion review, original rates unresolved",
+   "counts": {
+    "takpPoints": 264,
+    "peqPoints": 264,
+    "takpGrids": 10,
+    "linkedPools": 0,
+    "rares": 10,
+    "raresWithPeriodName": 2,
+    "scriptedSpawns": 5,
+    "laterEraPoints": 1,
+    "classicPoints": 263,
+    "sourceIssues": 14
+   },
+   "transform": "(-y, z, x) * 0.3048",
+   "eqAtlasTextDate": "08/13/00",
+   "unresolved": [
+    "launch weights, timers and points",
+    "period names missing from both databases: Totem Fiendling"
+   ],
+   "report": "zones/emeraldjungle/README.md",
+   "research": "zones/emeraldjungle/research.md",
+   "dataset": "zones/emeraldjungle/takp.json"
+  },
+  {
+   "short": "fieldofbone",
+   "name": "Field of Bone",
+   "era": "kunark",
+   "opened": "Kunark era",
+   "revamped": null,
+   "eraConfidence": "medium",
+   "status": "expansion review, original rates unresolved",
+   "counts": {
+    "takpPoints": 351,
+    "peqPoints": 366,
+    "takpGrids": 17,
+    "linkedPools": 1,
+    "rares": 20,
+    "raresWithPeriodName": 3,
+    "scriptedSpawns": 6,
+    "laterEraPoints": 3,
+    "classicPoints": 348,
+    "sourceIssues": 5
+   },
+   "transform": "(-y, z, x) * 0.3048",
+   "eqAtlasTextDate": "03/07/01",
+   "unresolved": [
+    "launch weights, timers and points",
+    "period names missing from both databases: Jairnel Mafury"
+   ],
+   "report": "zones/fieldofbone/README.md",
+   "research": "zones/fieldofbone/research.md",
+   "dataset": "zones/fieldofbone/takp.json"
+  },
+  {
+   "short": "firiona",
+   "name": "Firiona Vie",
+   "era": "kunark",
+   "opened": "Kunark era",
+   "revamped": null,
+   "eraConfidence": "medium",
+   "status": "expansion review, original rates unresolved",
+   "counts": {
+    "takpPoints": 379,
+    "peqPoints": 491,
+    "takpGrids": 31,
+    "linkedPools": 0,
+    "rares": 26,
+    "raresWithPeriodName": 3,
+    "scriptedSpawns": 14,
+    "laterEraPoints": 6,
+    "classicPoints": 373,
+    "sourceIssues": 11
+   },
+   "transform": "(-y, z, x) * 0.3048",
+   "eqAtlasTextDate": "06/04/01",
+   "unresolved": [
+    "launch weights, timers and points",
+    "period names missing from both databases: An Ancient Jasarth"
+   ],
+   "report": "zones/firiona/README.md",
+   "research": "zones/firiona/research.md",
+   "dataset": "zones/firiona/takp.json"
+  },
+  {
+   "short": "frontiermtns",
+   "name": "Frontier Mountains",
+   "era": "kunark",
+   "opened": "Kunark era",
+   "revamped": null,
+   "eraConfidence": "medium",
+   "status": "expansion review, original rates unresolved",
+   "counts": {
+    "takpPoints": 327,
+    "peqPoints": 332,
+    "takpGrids": 27,
+    "linkedPools": 0,
+    "rares": 4,
+    "raresWithPeriodName": 1,
+    "scriptedSpawns": 4,
+    "laterEraPoints": 3,
+    "classicPoints": 324,
+    "sourceIssues": 218
+   },
+   "transform": "(-y, z, x) * 0.3048",
+   "eqAtlasTextDate": "03/06/01",
+   "unresolved": [
+    "launch weights, timers and points",
+    "period names missing from both databases: Goblin Herb Collector, Goblin Trail Blazer, Goblin Chieftain, Goblin Headhunter, Goblin Dustscryer, Wandering Stonehealer, Overseer Miklik, Diseased Brute, Drake Tamer, Sarnak Bloodbinder, Sarnak Rebel, Eldrak Howlingbear"
+   ],
+   "report": "zones/frontiermtns/README.md",
+   "research": "zones/frontiermtns/research.md",
+   "dataset": "zones/frontiermtns/takp.json"
+  },
+  {
+   "short": "kaesora",
+   "name": "Kaesora",
+   "era": "kunark",
+   "opened": "Kunark era",
+   "revamped": null,
+   "eraConfidence": "medium",
+   "status": "expansion review, original rates unresolved",
+   "counts": {
+    "takpPoints": 112,
+    "peqPoints": 114,
+    "takpGrids": 45,
+    "linkedPools": 0,
+    "rares": 12,
+    "raresWithPeriodName": 8,
+    "scriptedSpawns": 42,
+    "laterEraPoints": 1,
+    "classicPoints": 111,
+    "sourceIssues": 0
+   },
+   "transform": "(-y, z, x) * 0.3048",
+   "eqAtlasTextDate": "05/27/01",
+   "unresolved": [
+    "launch weights, timers and points"
+   ],
+   "report": "zones/kaesora/README.md",
+   "research": "zones/kaesora/research.md",
+   "dataset": "zones/kaesora/takp.json"
+  },
+  {
+   "short": "karnor",
+   "name": "Karnor's Castle",
+   "era": "kunark",
+   "opened": "Kunark era",
+   "revamped": null,
+   "eraConfidence": "medium",
+   "status": "expansion review, original rates unresolved",
+   "counts": {
+    "takpPoints": 137,
+    "peqPoints": 136,
+    "takpGrids": 22,
+    "linkedPools": 0,
+    "rares": 13,
+    "raresWithPeriodName": 11,
+    "scriptedSpawns": 4,
+    "laterEraPoints": 1,
+    "classicPoints": 136,
+    "sourceIssues": 23
+   },
+   "transform": "(-y, z, x) * 0.3048",
+   "eqAtlasTextDate": "11/23/01",
+   "unresolved": [
+    "launch weights, timers and points",
+    "period names missing from both databases: Skeletal Berzerker, Skeletal Jailor, Undead Jailor, Wulfwere Bodyguard"
+   ],
+   "report": "zones/karnor/README.md",
+   "research": "zones/karnor/research.md",
+   "dataset": "zones/karnor/takp.json"
+  },
+  {
+   "short": "kurn",
+   "name": "Kurn's Tower",
+   "era": "kunark",
+   "opened": "Kunark era",
+   "revamped": null,
+   "eraConfidence": "medium",
+   "status": "expansion review, original rates unresolved",
+   "counts": {
+    "takpPoints": 270,
+    "peqPoints": 251,
+    "takpGrids": 85,
+    "linkedPools": 0,
+    "rares": 11,
+    "raresWithPeriodName": 6,
+    "scriptedSpawns": 0,
+    "laterEraPoints": 0,
+    "classicPoints": 270,
+    "sourceIssues": 0
+   },
+   "transform": "(-y, z, x) * 0.3048",
+   "eqAtlasTextDate": "12/20/00",
+   "unresolved": [
+    "launch weights, timers and points",
+    "period names missing from both databases: Skeleton Cook"
+   ],
+   "report": "zones/kurn/README.md",
+   "research": "zones/kurn/research.md",
+   "dataset": "zones/kurn/takp.json"
+  },
+  {
+   "short": "lakeofillomen",
+   "name": "Lake of Ill Omen",
+   "era": "kunark",
+   "opened": "Kunark era",
+   "revamped": null,
+   "eraConfidence": "medium",
+   "status": "expansion review, original rates unresolved",
+   "counts": {
+    "takpPoints": 343,
+    "peqPoints": 409,
+    "takpGrids": 81,
+    "linkedPools": 0,
+    "rares": 22,
+    "raresWithPeriodName": 3,
+    "scriptedSpawns": 40,
+    "laterEraPoints": 13,
+    "classicPoints": 330,
+    "sourceIssues": 1
+   },
+   "transform": "(-y, z, x) * 0.3048",
+   "eqAtlasTextDate": "11/23/01",
+   "unresolved": [
+    "launch weights, timers and points",
+    "period names missing from both databases: Chancellor Di'Zok"
+   ],
+   "report": "zones/lakeofillomen/README.md",
+   "research": "zones/lakeofillomen/research.md",
+   "dataset": "zones/lakeofillomen/takp.json"
+  },
+  {
+   "short": "nurga",
+   "name": "Mines of Nurga",
+   "era": "kunark",
+   "opened": "Kunark era",
+   "revamped": null,
+   "eraConfidence": "medium",
+   "status": "expansion review, original rates unresolved",
+   "counts": {
+    "takpPoints": 92,
+    "peqPoints": 92,
+    "takpGrids": 0,
+    "linkedPools": 0,
+    "rares": 2,
+    "raresWithPeriodName": 1,
+    "scriptedSpawns": 2,
+    "laterEraPoints": 0,
+    "classicPoints": 92,
+    "sourceIssues": 0
+   },
+   "transform": "(-y, z, x) * 0.3048",
+   "eqAtlasTextDate": "12/22/02",
+   "unresolved": [
+    "launch weights, timers and points"
+   ],
+   "report": "zones/nurga/README.md",
+   "research": "zones/nurga/research.md",
+   "dataset": "zones/nurga/takp.json"
+  },
+  {
+   "short": "overthere",
+   "name": "The Overthere",
+   "era": "kunark",
+   "opened": "Kunark era",
+   "revamped": null,
+   "eraConfidence": "medium",
+   "status": "expansion review, original rates unresolved",
+   "counts": {
+    "takpPoints": 423,
+    "peqPoints": 433,
+    "takpGrids": 36,
+    "linkedPools": 0,
+    "rares": 18,
+    "raresWithPeriodName": 0,
+    "scriptedSpawns": 13,
+    "laterEraPoints": 4,
+    "classicPoints": 419,
+    "sourceIssues": 18
+   },
+   "transform": "(-y, z, x) * 0.3048",
+   "eqAtlasTextDate": null,
+   "unresolved": [
+    "launch weights, timers and points",
+    "period names missing from both databases: General D'Veers"
+   ],
+   "report": "zones/overthere/README.md",
+   "research": "zones/overthere/research.md",
+   "dataset": "zones/overthere/takp.json"
+  },
+  {
+   "short": "sebilis",
+   "name": "Ruins of Sebilis",
+   "era": "kunark",
+   "opened": "Kunark era",
+   "revamped": null,
+   "eraConfidence": "medium",
+   "status": "expansion review, original rates unresolved",
+   "counts": {
+    "takpPoints": 260,
+    "peqPoints": 248,
+    "takpGrids": 51,
+    "linkedPools": 0,
+    "rares": 37,
+    "raresWithPeriodName": 20,
+    "scriptedSpawns": 5,
+    "laterEraPoints": 2,
+    "classicPoints": 258,
+    "sourceIssues": 27
+   },
+   "transform": "(-y, z, x) * 0.3048",
+   "eqAtlasTextDate": "12/23/01",
+   "unresolved": [
+    "launch weights, timers and points",
+    "period names missing from both databases: Arch Heirophant Galek, Heirophant Prime Grekal"
+   ],
+   "report": "zones/sebilis/README.md",
+   "research": "zones/sebilis/research.md",
+   "dataset": "zones/sebilis/takp.json"
+  },
+  {
+   "short": "skyfire",
+   "name": "Skyfire Mountains",
+   "era": "kunark",
+   "opened": "Kunark era",
+   "revamped": null,
+   "eraConfidence": "medium",
+   "status": "expansion review, original rates unresolved",
+   "counts": {
+    "takpPoints": 252,
+    "peqPoints": 238,
+    "takpGrids": 8,
+    "linkedPools": 1,
+    "rares": 12,
+    "raresWithPeriodName": 11,
+    "scriptedSpawns": 6,
+    "laterEraPoints": 1,
+    "classicPoints": 251,
+    "sourceIssues": 0
+   },
+   "transform": null,
+   "eqAtlasTextDate": "03/13/01",
+   "unresolved": [
+    "launch weights, timers and points",
+    "period names missing from both databases: Talendar, Zordakilicus Ragefire"
+   ],
+   "report": "zones/skyfire/README.md",
+   "research": "zones/skyfire/research.md",
+   "dataset": "zones/skyfire/takp.json"
+  },
+  {
+   "short": "swampofnohope",
+   "name": "Swamp of No Hope",
+   "era": "kunark",
+   "opened": "Kunark era",
+   "revamped": null,
+   "eraConfidence": "medium",
+   "status": "expansion review, original rates unresolved",
+   "counts": {
+    "takpPoints": 469,
+    "peqPoints": 457,
+    "takpGrids": 29,
+    "linkedPools": 4,
+    "rares": 56,
+    "raresWithPeriodName": 14,
+    "scriptedSpawns": 5,
+    "laterEraPoints": 18,
+    "classicPoints": 451,
+    "sourceIssues": 12
+   },
+   "transform": "(-y, z, x) * 0.3048",
+   "eqAtlasTextDate": "12/22/02",
+   "unresolved": [
+    "launch weights, timers and points",
+    "period names missing from both databases: Vissisx, Umpill"
+   ],
+   "report": "zones/swampofnohope/README.md",
+   "research": "zones/swampofnohope/research.md",
+   "dataset": "zones/swampofnohope/takp.json"
+  },
+  {
+   "short": "timorous",
+   "name": "Timorous Deep",
+   "era": "kunark",
+   "opened": "Kunark era",
+   "revamped": null,
+   "eraConfidence": "medium",
+   "status": "expansion review, original rates unresolved",
+   "counts": {
+    "takpPoints": 243,
+    "peqPoints": 301,
+    "takpGrids": 13,
+    "linkedPools": 0,
+    "rares": 22,
+    "raresWithPeriodName": 0,
+    "scriptedSpawns": 37,
+    "laterEraPoints": 2,
+    "classicPoints": 241,
+    "sourceIssues": 16
+   },
+   "transform": "(-y, z, x) * 0.3048",
+   "eqAtlasTextDate": null,
+   "unresolved": [
+    "launch weights, timers and points"
+   ],
+   "report": "zones/timorous/README.md",
+   "research": "zones/timorous/research.md",
+   "dataset": "zones/timorous/takp.json"
+  },
+  {
+   "short": "trakanon",
+   "name": "Trakanon's Teeth",
+   "era": "kunark",
+   "opened": "Kunark era",
+   "revamped": null,
+   "eraConfidence": "medium",
+   "status": "expansion review, original rates unresolved",
+   "counts": {
+    "takpPoints": 275,
+    "peqPoints": 273,
+    "takpGrids": 21,
+    "linkedPools": 2,
+    "rares": 41,
+    "raresWithPeriodName": 25,
+    "scriptedSpawns": 33,
+    "laterEraPoints": 1,
+    "classicPoints": 274,
+    "sourceIssues": 43
+   },
+   "transform": "(-y, z, x) * 0.3048",
+   "eqAtlasTextDate": "10/29/00",
+   "unresolved": [
+    "launch weights, timers and points",
+    "period names missing from both databases: Kremmit"
+   ],
+   "report": "zones/trakanon/README.md",
+   "research": "zones/trakanon/research.md",
+   "dataset": "zones/trakanon/takp.json"
+  },
+  {
+   "short": "veeshan",
+   "name": "Veeshan's Peak",
+   "era": "kunark",
+   "opened": "Kunark era",
+   "revamped": null,
+   "eraConfidence": "medium",
+   "status": "expansion review, original rates unresolved",
+   "counts": {
+    "takpPoints": 75,
+    "peqPoints": 0,
+    "takpGrids": 28,
+    "linkedPools": 0,
+    "rares": 6,
+    "raresWithPeriodName": 6,
+    "scriptedSpawns": 16,
+    "laterEraPoints": 0,
+    "classicPoints": 75,
+    "sourceIssues": 29
+   },
+   "transform": "(-y, z, x) * 0.3048",
+   "eqAtlasTextDate": "05/17/03",
+   "unresolved": [
+    "launch weights, timers and points"
+   ],
+   "report": "zones/veeshan/README.md",
+   "research": "zones/veeshan/research.md",
+   "dataset": "zones/veeshan/takp.json"
+  },
+  {
+   "short": "veksar",
+   "name": "Veksar",
+   "era": "post-pop",
+   "opened": "2003-06-11",
+   "revamped": null,
+   "eraConfidence": "medium",
+   "status": "post-PoP comparison only",
+   "counts": {
+    "takpPoints": 0,
+    "peqPoints": 207,
+    "takpGrids": 0,
+    "linkedPools": 0,
+    "rares": 0,
+    "raresWithPeriodName": 0,
+    "scriptedSpawns": 6,
+    "laterEraPoints": 0,
+    "classicPoints": 0,
+    "sourceIssues": 0
+   },
+   "transform": null,
+   "eqAtlasTextDate": null,
+   "unresolved": [
+    "launch weights, timers and points"
+   ],
+   "report": "zones/veksar/README.md",
+   "research": "zones/veksar/research.md",
+   "dataset": "zones/veksar/takp.json"
+  },
+  {
+   "short": "warslikswood",
+   "name": "Warsliks Woods",
+   "era": "kunark",
+   "opened": "Kunark era",
+   "revamped": null,
+   "eraConfidence": "medium",
+   "status": "expansion review, original rates unresolved",
+   "counts": {
+    "takpPoints": 457,
+    "peqPoints": 380,
+    "takpGrids": 18,
+    "linkedPools": 0,
+    "rares": 22,
+    "raresWithPeriodName": 2,
+    "scriptedSpawns": 20,
+    "laterEraPoints": 1,
+    "classicPoints": 456,
+    "sourceIssues": 92
+   },
+   "transform": "(-y, z, x) * 0.3048",
+   "eqAtlasTextDate": "05/26/01",
+   "unresolved": [
+    "launch weights, timers and points",
+    "period names missing from both databases: Elerabeth, Ssolet Draas, Goblin Trainer, Iksar Lord"
+   ],
+   "report": "zones/warslikswood/README.md",
+   "research": "zones/warslikswood/research.md",
+   "dataset": "zones/warslikswood/takp.json"
   }
  ]
 }

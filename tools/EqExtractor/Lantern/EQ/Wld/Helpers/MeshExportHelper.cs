@@ -32,9 +32,9 @@ namespace LanternExtractor.EQ.Wld.Helpers
             {
                 var bone = skeleton.Skeleton[singularBoneIndex].CleanedName;
                 if (!tracks.ContainsKey(bone)) return originalVertices;
-                var modelMatrix = skeleton.GetBoneMatrix(singularBoneIndex, animName, frame);
+                var modelMatrix = skeleton.GetBoneMatrix(singularBoneIndex, animName, frame, isCharacterAnimation);
                 originalVertices.AddRange(ShiftMeshVerticesWithIndices(
-                    0, mesh.Vertices.Count - 1, mesh, modelMatrix));
+                    0, mesh.Vertices.Count - 1, mesh, modelMatrix, isCharacterAnimation));
 
                 return originalVertices;
             }
@@ -46,19 +46,21 @@ namespace LanternExtractor.EQ.Wld.Helpers
 
                 if (!tracks.ContainsKey(bone)) continue;
 
-                var modelMatrix = skeleton.GetBoneMatrix(boneIndex, animName, frame);
+                var modelMatrix = skeleton.GetBoneMatrix(boneIndex, animName, frame, isCharacterAnimation);
 
                 originalVertices.AddRange(ShiftMeshVerticesWithIndices(
                     mobVertexPiece.Value.Start,
                     mobVertexPiece.Value.Start + mobVertexPiece.Value.Count - 1, 
-                    mesh, modelMatrix));
+                    mesh, modelMatrix, isCharacterAnimation));
             }
 
             return originalVertices;
         }
 
-        private static List<vec3> ShiftMeshVerticesWithIndices(int start, int end, Mesh mesh, mat4 boneMatrix)
+        private static List<vec3> ShiftMeshVerticesWithIndices(int start, int end, Mesh mesh, mat4 boneMatrix, bool isCharacterAnimation)
         {
+            // Camp Check patch: the writer adds the center of the mesh afterward, but the bone has to move that too.
+            var center = isCharacterAnimation ? vec3.Zero : mesh.Center;
             var originalVertices = new List<vec3>();
             for (int i = start; i <= end; i++)
             {
@@ -66,8 +68,8 @@ namespace LanternExtractor.EQ.Wld.Helpers
 
                 var vertex = mesh.Vertices[i];
                 originalVertices.Add(vertex);
-                var newVertex = boneMatrix * new vec4(vertex, 1f);
-                mesh.Vertices[i] = newVertex.xyz;
+                var newVertex = boneMatrix * new vec4(vertex + center, 1f);
+                mesh.Vertices[i] = newVertex.xyz - center;
             }
             return originalVertices;
         }

@@ -65,7 +65,7 @@ Do not "fix" these.
 | **Pet orders.** Attack, back off, follow, guard, sit, get lost, report health, and handing pets weapons. The engine has attack and follow, but nothing in the interface calls them. | missing | M | Now | Pet body |
 | **Charm.** A charmed creature stands still instead of fighting for you. | stand-in | M | Now | Pet body and orders |
 | **Sneak and Hide.** They give a buff with no effect on creatures. | stand-in | M | Now | None |
-| **Track, Pick Pocket, Disarm, Evade.** The buttons exist and do nothing. Druids and bards have no Track. A thread is building tracking now. | missing | M | Now | A tracking window |
+| **Pick Pocket, Disarm, Evade.** The buttons exist and do nothing. [Tracking](reference/tracking.md) works. | missing | M | Now | None |
 | **Feign Death.** It never fails and ends by itself after 12 seconds. | stand-in | S | Now | None |
 | **Bind Wound, Sense Heading, Safe Fall, Begging, Sense and Disarm Traps, Make Poison, Alcohol Tolerance, Swimming.** Named as skills only. | missing | M | Now | Falling, traps, tradeskills, air |
 | **Learning spells from scrolls.** Levels 1 to 20 are learned for free, and scrolls cannot be scribed. | stand-in | M | Now | None |

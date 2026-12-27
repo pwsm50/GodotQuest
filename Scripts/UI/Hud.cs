@@ -1,4 +1,5 @@
 using CampCheck.Game.Characters;
+using CampCheck.Game.Tracking;
 using CampCheck.Game.Combat;
 using CampCheck.Game.Content;
 using CampCheck.Shared;
@@ -15,16 +16,19 @@ namespace CampCheck.UI;
 public partial class Hud : CanvasLayer
 {
     private readonly ZoneCacheMeta _meta;
-    private readonly MapFileData _map;
-    private readonly Texture2D _mapTexture;
+    private readonly WorldSession? _session;
+    private readonly IReadOnlyList<ZoneMapView.Place> _places;
     private readonly MobSimulation _simulation;
     private readonly CmdLineOptions _opts;
     private readonly bool _benchmarkMode;
 
     private Control _root = null!;
-    private Control _worldMapOverlay = null!;
-    private MinimapCanvas _minimap = null!;
-    private MinimapCanvas _worldMapCanvas = null!;
+    private MiniMap _minimap = null!;
+    private MapWindow _worldMap = null!;
+    private Vector3 _markPosition;
+    private float _markYaw;
+    private bool _marked;
+    private ulong _lastMapText;
     private Label _perfLabel = null!;
     private Label _infoDetails = null!;
     private Label _benchTitle = null!;
@@ -36,7 +40,6 @@ public partial class Hud : CanvasLayer
     private PanelContainer _benchPanel = null!;
 
     private PanelContainer _playerPanel = null!;
-    private PanelContainer _minimapPanel = null!;
     private PanelContainer _infoPanel = null!;
     private PanelContainer _targetPanel = null!;
     private PlayerFrame? _vitals;
@@ -57,19 +60,16 @@ public partial class Hud : CanvasLayer
     private int _primitives;
     private double _loadSeconds;
     private double _lastTextUpdate;
-    private double _lastMapUpdate;
     private bool _benchmarkComplete;
-    private bool _mapExpanded;
     private string _zoneNotice = "";
     private string _locationText = "";
     private bool _showFps = true;
 
-    public MinimapCanvas Minimap => _minimap;
-    public MinimapCanvas WorldMapCanvas => _worldMapCanvas;
-    public Control WorldMapOverlay => _worldMapOverlay;
-    public bool WorldMapVisible => _worldMapOverlay.Visible;
+    internal MiniMap Minimap => _minimap;
+    internal MapWindow WorldMap => _worldMap;
+    public Control WorldMapOverlay => _worldMap;
+    public bool WorldMapVisible => _worldMap.Visible;
     public PanelContainer PlayerPanel => _playerPanel;
-    public PanelContainer MinimapPanel => _minimapPanel;
     public PanelContainer PerfPanel => _perfPanel;
     public PanelContainer InfoPanel => _infoPanel;
     public PanelContainer TargetPanel => _targetPanel;
@@ -77,13 +77,13 @@ public partial class Hud : CanvasLayer
     public string TargetNameText => _target?.DisplayName ?? "";
     public string TargetHintText => "";
 
-    public Hud(ZoneCacheMeta meta, MapFileData map, Texture2D mapTexture, MobSimulation simulation,
+    internal Hud(ZoneCacheMeta meta, WorldSession? session, IReadOnlyList<ZoneMapView.Place> places, MobSimulation simulation,
         CmdLineOptions opts, bool benchmarkMode, double loadSeconds)
     {
         Layer = 10;
         _meta = meta;
-        _map = map;
-        _mapTexture = mapTexture;
+        _session = session;
+        _places = places;
         _simulation = simulation;
         _opts = opts;
         _benchmarkMode = benchmarkMode;
@@ -135,32 +135,9 @@ public partial class Hud : CanvasLayer
 
     private void BuildMinimap()
     {
-        var box = UiKit.VBox(6);
-        var titleRow = UiKit.HBox(8);
-        titleRow.AddChild(CourtTheme.Heading("Zone Map", 24));
-        titleRow.AddChild(UiKit.Spacer());
-        var zoneName = UiKit.Label(_meta.ZoneName, 18, UiKit.Muted);
-        zoneName.VerticalAlignment = VerticalAlignment.Center;
-        titleRow.AddChild(zoneName);
-        box.AddChild(titleRow);
-
-        _minimap = new MinimapCanvas { CustomMinimumSize = new Vector2(472, 490), SizeFlagsVertical = Control.SizeFlags.ExpandFill };
-        _minimap.Configure(_mapTexture, _map, _simulation);
-        box.AddChild(_minimap);
-
-        var footer = UiKit.Label(_benchmarkMode ? "N ↑ top  •  M: world map  •  blue arrow: camera" : "N ↑ top  •  M: world map  •  blue arrow: you", 15, UiKit.Muted, false);
-        footer.HorizontalAlignment = HorizontalAlignment.Center;
-        box.AddChild(footer);
-
-        _minimapPanel = UiKit.Panel(box, UiKit.PanelStyle(new Color("090810e8"), CourtTheme.Brass, 4, 1, 14));
-        _root.AddChild(_minimapPanel);
-        var trim = new Control { MouseFilter = Control.MouseFilterEnum.Ignore };
-        _minimapPanel.AddChild(trim);
-        var border = new Control { MouseFilter = Control.MouseFilterEnum.Ignore };
-        trim.AddChild(border);
-        UiKit.Place(border,Control.LayoutPreset.FullRect,-14,-14,14,14);
-        CourtTheme.Frame(border);
-        UiKit.Place(_minimapPanel, Control.LayoutPreset.TopRight, -528, 24, -28, 620);
+        _minimap = new MiniMap(_meta.ZoneName);
+        _root.AddChild(_minimap);
+        UiKit.Place(_minimap, Control.LayoutPreset.TopRight, -28 - MiniMap.Side, 20, -28, 20 + MiniMap.Side + MiniMap.Below);
     }
 
     private void BuildPerformanceStrip()
@@ -261,36 +238,24 @@ public partial class Hud : CanvasLayer
 
     private void BuildWorldMapOverlay()
     {
-        _worldMapOverlay = new Control { Name = "WorldMapOverlay", Visible = false, MouseFilter = Control.MouseFilterEnum.Ignore };
         var mapLayer = new CanvasLayer { Layer=18 };
         AddChild(mapLayer);
-        mapLayer.AddChild(_worldMapOverlay);
-        _worldMapOverlay.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
-
-        var card = new PanelContainer { CustomMinimumSize = new Vector2(2160, 1140) };
-        card.AddThemeStyleboxOverride("panel", UiKit.PanelStyle(UiKit.PanelSolid, UiKit.Gold, 14, 2, 22));
-        Folio.At(_worldMapOverlay,card,0,0,2160,1140);
-
-        var box = UiKit.VBox(8);
-        card.AddChild(box);
-        _ = new FloatingPanel(_worldMapOverlay,card,"map",.56f,new(.5f,.4f));
-        var titleRow = UiKit.HBox(8);
-        titleRow.AddChild(UiKit.Label($"WORLD MAP  —  {_meta.ZoneName}", 36, UiKit.Gold));
-        titleRow.AddChild(UiKit.Spacer());
-        var close = UiKit.Label("M or Esc to close", 22, UiKit.Muted);
-        close.VerticalAlignment = VerticalAlignment.Center;
-        titleRow.AddChild(close);
-        box.AddChild(titleRow);
-
-        _worldMapCanvas = new MinimapCanvas(expanded: true) { CustomMinimumSize = new Vector2(2112, 950), SizeFlagsVertical = Control.SizeFlags.ExpandFill };
-        _worldMapCanvas.Configure(_mapTexture, _map, _simulation);
-        box.AddChild(_worldMapCanvas);
-
-        string arrowLegend = _benchmarkMode ? "Blue arrow = camera" : "Blue arrow = you";
-        var legend = UiKit.Label($"{arrowLegend}   •   Gold squares = near skinned mobs   •   Orange squares = far MultiMesh mobs   •   North is up (+Z down)", 20, UiKit.Muted, false);
-        legend.HorizontalAlignment = HorizontalAlignment.Center;
-        box.AddChild(legend);
+        string city = _places.Count == 1 ? _places[0].Name : "";
+        _worldMap = new MapWindow(mapLayer, _meta.ZoneName, city, ToggleWorldMap);
+        _worldMap.Picked += id => TrailPicked?.Invoke(id);
     }
+
+    /// <summary>A creature picked in the list of the full map, or null to let go of it.</summary>
+    internal event Action<string?>? TrailPicked;
+
+    /// <summary>Both maps show what this tracker finds.</summary>
+    internal void SetTracker(Tracker tracker)
+    {
+        _minimap.View.SetTracker(tracker);
+        _worldMap.SetTracker(tracker);
+    }
+
+    internal void SetWho(string name, int level, string profession) => _worldMap.SetWho(name, level, profession);
 
     /// <summary>Returns the HUD panels for the UI edit mode (K).</summary>
     public List<(string Id, string DisplayName, Control Control)> GetEditablePanels()
@@ -298,7 +263,7 @@ public partial class Hud : CanvasLayer
         var list = new List<(string, string, Control)>
         {
             ("hud_player", "Player Frame", _playerPanel),
-            ("hud_minimap", "Minimap", _minimapPanel),
+            ("hud_minimap", "Minimap", _minimap),
             ("hud_info", "Help / Info Panel", _infoPanel),
             ("hud_target", "Target Frame", _targetPanel),
         };
@@ -323,22 +288,20 @@ public partial class Hud : CanvasLayer
         FloatingPanel.AttachHud(_buffs,"buffs",.88f);
         FloatingPanel.AttachHud(_debuffs,"debuffs",.88f);
         FloatingPanel.AttachHud(_songs,"songs",1f);
-        FloatingPanel.AttachHud(_minimapPanel,"minimap",.76f);
+        FloatingPanel.AttachHud(_minimap,"minimap",.8f,_minimap.Grip);
         FloatingPanel.AttachHud(_perfPanel,"fps",.87f);
     }
 
     public void SetMobManager(MobManager mobManager)
     {
-        Func<int, bool> nearCheck = mobManager.IsMobNear;
-        _minimap.SetNearCheck(nearCheck);
-        _worldMapCanvas.SetNearCheck(nearCheck);
     }
 
     /// <summary>Feeds the interactive player's marker to both map canvases (called every frame when playing).</summary>
     public void SetPlayer(Vector3 position, float yaw)
     {
-        _minimap.SetPlayer(position, yaw);
-        _worldMapCanvas.SetPlayer(position, yaw);
+        _markPosition = position;
+        _markYaw = yaw;
+        _marked = true;
     }
 
     public void SetLoadSeconds(double seconds)
@@ -449,20 +412,15 @@ public partial class Hud : CanvasLayer
         _drawCalls = drawCalls;
         _primitives = primitives;
 
-        _minimap.SetCamera(cameraPosition, cameraYaw, cameraTarget);
-        _worldMapCanvas.SetCamera(cameraPosition, cameraYaw, cameraTarget);
+        // Without a player the maps follow the camera.
+        if (!_marked) (_markPosition, _markYaw) = (cameraTarget, MathF.Atan2(cameraTarget.X - cameraPosition.X, cameraTarget.Z - cameraPosition.Z));
+        UpdateMaps();
 
         double now = Time.GetTicksMsec() / 1000.0;
         if (now - _lastTextUpdate >= 0.2)
         {
             _lastTextUpdate = now;
             _perfLabel.Text = !_benchmarkMode ? $"FPS  {_fps:0}" : $"FPS {_fps:0}  •  mobs {_nearCount + _farCount} (near {_nearCount} / far {_farCount})  •  draws {_drawCalls}  •  prims {_primitives / 1000.0:0.0}K";
-        }
-        if (now - _lastMapUpdate >= 0.1)
-        {
-            _lastMapUpdate = now;
-            _minimap.QueueRedraw();
-            if (_mapExpanded) _worldMapCanvas.QueueRedraw();
         }
     }
 
@@ -491,8 +449,25 @@ public partial class Hud : CanvasLayer
 
     public void ToggleWorldMap()
     {
-        _mapExpanded = !_mapExpanded;
-        _worldMapOverlay.Visible = _mapExpanded;
-        if (_mapExpanded) _worldMapCanvas.QueueRedraw();
+        _worldMap.Visible = !_worldMap.Visible;
+        if (_worldMap.Visible) UpdateMaps();
+    }
+
+    /// <summary>Only what is on screen costs anything.</summary>
+    private void UpdateMaps()
+    {
+        if (!_minimap.View.HasMap && _session?.MapTask is { IsCompletedSuccessfully: true } drawn)
+        {
+            _minimap.View.SetMap(drawn.Result, _places);
+            _worldMap.View.SetMap(drawn.Result, _places);
+        }
+        var server = _session?.Regions?.ToServer(_markPosition) ?? new Vector3(_markPosition.Z, -_markPosition.X, _markPosition.Y) / .3048f;
+        if (_minimap.IsVisibleInTree())
+        {
+            _minimap.View.Follow(_markPosition, _markYaw);
+            ulong now = Time.GetTicksMsec();
+            if (now - _lastMapText >= 200) { _lastMapText = now; _minimap.Tell(MapChrome.Position(server)); }
+        }
+        if (_worldMap.IsVisibleInTree()) _worldMap.Follow(_markPosition, _markYaw, server);
     }
 }

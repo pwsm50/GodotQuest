@@ -28,7 +28,6 @@ public sealed partial class WorldSession
 
     public ZoneCacheMeta Meta { get; private set; } = null!;
     public MapFileData Map { get; private set; } = null!;
-    public ImageTexture MapTexture { get; private set; } = null!;
     public ZoneRenderer Zone { get; private set; } = null!;
     public CameraRig CameraRig { get; private set; } = null!;
     public MobManager Mobs { get; private set; } = null!;
@@ -40,6 +39,8 @@ public sealed partial class WorldSession
     public DirectionalLight3D Sun => Sky.Sun;
     /// <summary>Water, lava and zone line volumes. Water is the same tree, or null in a zone with nothing to swim in.</summary>
     internal ZoneRegions? Regions { get; private set; }
+    /// <summary>The drawn map of the zone, floor by floor.</summary>
+    internal Task<ZoneMap>? MapTask { get; private set; }
     internal ZoneRegions? Water => Regions is { HasWater: true } ? Regions : null;
     internal FireVolumes Fire { get; private set; } = null!;
     internal SmokeVolumes Smoke { get; private set; } = null!;
@@ -271,7 +272,6 @@ public sealed partial class WorldSession
             ZoneNotice = zoneNotice,
         };
 
-        session.MapTexture = TextureFactory.CreateMapTexture(map);
         session.WorldRoot = new Node3D { Name = "World" };
         session.WorldRoot.TreeExiting += () => { if (!session._parked) session.FreePlayerTemplate(); };
         session._host = host;
@@ -292,6 +292,7 @@ public sealed partial class WorldSession
         session.WorldRoot.AddChild(smoke.Build());
 
         session.BuildCollision(collisionFloats);
+        session.DrawMap(cellBytes);
 
         Vector3 focus = new(meta.Focus.X, meta.Focus.Y, meta.Focus.Z);
         session.CameraRig = new CameraRig(map, focus, benchmarkMode);
@@ -403,6 +404,26 @@ public sealed partial class WorldSession
     }
 
     private EqZoneMapper? _places;
+    /// <summary>The maps can wait. They fill in when this is done, usually before the loading screen has gone.</summary>
+    private void DrawMap(byte[][]? cells)
+    {
+        var (meta, assets, regions, dir) = (Meta, AssetsRoot, Regions, ZoneCacheReader.ZoneDir(CacheRoot, ZoneCode));
+        MapTask = EngineWork.Run(() => ZoneMap.Build(cells ?? ZoneCacheReader.ReadCellFiles(dir, meta), meta, dir, assets, regions));
+    }
+
+    /// <summary>The cities inside this zone, such as Kelethin, in the middle of their guild halls. A city that is the zone itself needs no name on it.</summary>
+    private List<UI.ZoneMapView.Place> Cities()
+    {
+        if (Places is not { } places) return [];
+        return StartLocationResolver.Everywhere.Where(s => EqAssetsIndex.CleanKey(s.ZoneCode) == ZoneCode && s.CityName.Length > 0
+                && !Meta.ZoneName.Contains(s.CityName, StringComparison.OrdinalIgnoreCase) && !s.CityName.Contains(Meta.ZoneName, StringComparison.OrdinalIgnoreCase))
+            .GroupBy(s => s.CityName).Select(g =>
+            {
+                var halls = g.Select(s => places.ToWorld(s.EqX, s.EqY, s.EqZ)).ToList();
+                return new UI.ZoneMapView.Place(g.Key, ZoneMap.Flat(halls.Average(h => h.X), halls.Average(h => h.Z)));
+            }).ToList();
+    }
+
     private EqZoneMapper? Places => _places ??= EqZoneMapper.TryLoad(AssetsRoot, ZoneCode, Meta.UnitScale);
 
     /// <summary>Puts another character into this zone. Only for a zone where nothing lives yet.</summary>
@@ -572,7 +593,7 @@ public sealed partial class WorldSession
             int simMobCount = Gameplay != null ? 0 : opts.Mobs;
             Simulation = new MobSimulation(simMobCount, new System.Numerics.Vector3(focus.X, 0f, focus.Z), focus.Y, map);
             Mobs = new MobManager(Simulation, opts, CameraRig, meta, _farMesh, template);
-            Hud = new Hud(meta, map, MapTexture, Simulation, opts, benchmarkMode, 0);
+            Hud = new Hud(meta, this, Cities(), Simulation, opts, benchmarkMode, 0);
             Gameplay?.Prepare(arrival?.Save);
         }
         // Never on the main thread: parts of this run side by side and need the main thread to answer the engine.

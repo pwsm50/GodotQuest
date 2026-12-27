@@ -1,0 +1,286 @@
+using CampCheck.Game.Tracking;
+using CampCheck.World;
+using Godot;
+
+namespace CampCheck.UI;
+
+/// <summary>
+/// The terrain of the zone with the player on it. Both maps are made of one. The ground is a single quad drawn by a shader, and what lies
+/// on it is drawn again only when the tracker has looked around or the view has changed. In between it just slides along.
+/// </summary>
+internal sealed partial class ZoneMapView : Control
+{
+    internal readonly record struct Place(string Name, Vector2 At);
+
+    private static readonly Lazy<Texture2D> Glow = new(() => Spot(false)), Paper = new(Cloud);
+    private static readonly Color[] Tones = [new("f0b93c"), new("a9c6ff"), new("ef7d61"), new("9fc79a")];
+    internal static Color ToneOf(ContactKind kind) => Tones[(int)kind];
+    internal static Texture2D Dot => Glow.Value;
+
+    private readonly ShaderMaterial _paint = new() { Shader = GD.Load<Shader>("res://Shaders/zone_map.gdshader") };
+    private readonly ColorRect _ground;
+    private readonly Sheet _marks;
+    private readonly Sheet _you;
+    private readonly bool _whole;
+    private readonly float _bold;
+    private ZoneMap? _map;
+    private IReadOnlyList<Place> _places = [];
+    private Tracker? _tracker;
+    private Vector2 _center, _drawnCenter, _player; // As ZoneMap.Flat has them.
+    private float _yaw, _across = 300, _ring = -1;
+    private int _drawnVersion = -1;
+    private bool _stale = true, _round;
+    private ulong _drawnAt;
+    private float _zoom = 1;
+
+    /// <summary>A child that draws what its owner tells it to.</summary>
+    private sealed partial class Sheet(Action<Sheet> draw) : Control
+    {
+        public override void _Draw() => draw(this);
+    }
+
+    /// <param name="whole">Zoomed out it shows the whole zone and does not leave it. Otherwise the player stays in the middle.</param>
+    internal ZoneMapView(bool whole, float bold = 1)
+    {
+        _whole = whole;
+        _bold = bold;
+        MouseFilter = MouseFilterEnum.Ignore;
+        ClipContents = true;
+        _paint.SetShaderParameter("paper", Paper.Value);
+        _ground = new ColorRect { Material = _paint, MouseFilter = MouseFilterEnum.Ignore };
+        _marks = new Sheet(DrawMarks) { MouseFilter = MouseFilterEnum.Ignore };
+        _you = new Sheet(DrawYou) { MouseFilter = MouseFilterEnum.Ignore };
+        AddChild(_ground);
+        AddChild(_marks);
+        AddChild(_you);
+        Resized += Arrange;
+    }
+
+    // A size set before the control is on screen raises no signal.
+    public override void _Ready() => Arrange();
+
+    internal bool HasPlayer { get; private set; }
+    internal bool HasMap => _map != null;
+    internal float Zoom { get => _zoom; set { _zoom = value; _stale = true; } }
+    /// <summary>Times the marks were drawn, for the checks.</summary>
+    internal int Redraws { get; private set; }
+
+    internal bool Round
+    {
+        get => _round;
+        set { _round = value; Arrange(); }
+    }
+
+    internal void SetMap(ZoneMap map, IReadOnlyList<Place> places)
+    {
+        _map = map;
+        _places = places;
+        _paint.SetShaderParameter("heights", map.HeightTexture);
+        _paint.SetShaderParameter("ground", map.GroundTexture);
+        _paint.SetShaderParameter("trees", map.TreeTexture);
+        _paint.SetShaderParameter("origin", new Vector2(map.MinX, map.MinZ));
+        _paint.SetShaderParameter("per_pixel", map.PerPixel);
+        _paint.SetShaderParameter("base_height", map.Base);
+        _paint.SetShaderParameter("indoors", map.Indoors);
+        _paint.SetShaderParameter("ready", true);
+        _stale = true;
+    }
+
+    internal void SetTracker(Tracker tracker) => _tracker = tracker;
+
+    private void Arrange()
+    {
+        _ground.Size = Size;
+        _paint.SetShaderParameter("pixels", Size);
+        _paint.SetShaderParameter("round_corner", _round ? Size.X / 2 - 1.2f : _whole ? 8f : 14f);
+        _paint.SetShaderParameter("shadow", _whole ? .45f : .5f);
+        _you.QueueRedraw();
+        _stale = true;
+    }
+
+    /// <summary>Shows the player where they are now. Called on every frame while the map is on screen.</summary>
+    internal void Follow(Vector3 feet, float yaw)
+    {
+        HasPlayer = true;
+        _player = ZoneMap.Flat(feet.X, feet.Z);
+        _yaw = yaw;
+        if (Size.X < 1 || Size.Y < 1) return;
+        float before = _across;
+        if (_whole && _map is { } map)
+        {
+            var land = map.Land;
+            float aspect = Size.X / Size.Y;
+            float all = MathF.Max(land.Size.X, land.Size.Y * aspect) * 1.05f;
+            _across = all / _zoom;
+            var half = new Vector2(_across, _across / aspect) / 2;
+            var middle = land.GetCenter();
+            // Closer in, the view follows the player but stays on the zone.
+            var reach = (land.Size * .525f - half).Max(Vector2.Zero);
+            _center = _player.Clamp(middle - reach, middle + reach);
+        }
+        else
+        {
+            _across = 300 / _zoom;
+            _center = _player;
+        }
+        float ring = _tracker?.Range ?? 0;
+        if (ring != _ring) { _ring = ring; _paint.SetShaderParameter("ring", ring); }
+        if (ring > 0) _paint.SetShaderParameter("ring_center", _player);
+        _paint.SetShaderParameter("center", _center);
+        _paint.SetShaderParameter("span", new Vector2(_across, _across * Size.Y / Size.X));
+        _paint.SetShaderParameter("viewer", feet.Y);
+        _you.Position = OnMap(_player);
+        _you.Rotation = -yaw - MathF.PI / 2;
+
+        ulong now = Time.GetTicksMsec();
+        bool moved = _drawnCenter.DistanceSquaredTo(_center) > .01f || _tracker?.FollowedId != null;
+        if (_stale || before != _across || _tracker != null && _tracker.Version != _drawnVersion || moved && now - _drawnAt > 100)
+        {
+            _stale = false;
+            _drawnVersion = _tracker?.Version ?? -1;
+            _drawnCenter = _center;
+            _drawnAt = now;
+            _marks.QueueRedraw();
+        }
+        _marks.Position = (_drawnCenter - _center) * (Size.X / _across);
+    }
+
+    private Vector2 OnMap(Vector2 world) => (world - _center) * (Size.X / _across) + Size / 2;
+
+    /// <summary>Whether a spot lies on the map with a little room around it.</summary>
+    private bool Shows(Vector2 spot, float room)
+    {
+        if (_round) return spot.DistanceTo(Size / 2) < Size.X / 2 - room;
+        return spot.X > room && spot.Y > room && spot.X < Size.X - room && spot.Y < Size.Y - room;
+    }
+
+    private void DrawMarks(Sheet on)
+    {
+        Redraws++;
+        var serif = Folio.Typeface(true, true, 0);
+        if (_map != null)
+        {
+            foreach (var exit in _map.Exits)
+            {
+                var at = OnMap(ZoneMap.Flat(exit.At.X, exit.At.Z));
+                if (!Shows(at, 12 * _bold)) continue;
+                Diamond(on, at, 11 * _bold);
+                if (!_whole) continue;
+                string text = "To " + Game.Content.ZoneExits.NameOf(exit.To);
+                int size = (int)(23 * _bold);
+                float wide = serif.GetStringSize(text, fontSize: size).X;
+                // The label goes to the side that has room.
+                Write(on, serif, text, new(at.X > Size.X * .62f ? at.X - wide - 20 * _bold : at.X + 20 * _bold, at.Y + 8 * _bold), size, new Color("dcd2bd"));
+            }
+            if (_whole)
+                foreach (var place in _places)
+                {
+                    int size = (int)(29 * _bold);
+                    string text = place.Name.ToUpperInvariant();
+                    var font = Folio.Typeface(true, true, 3);
+                    var at = OnMap(place.At);
+                    if (Shows(at, 0)) Write(on, font, text, at + new Vector2(-font.GetStringSize(text, fontSize: size).X / 2, 62 * _bold), size, new Color(Folio.Gold));
+                }
+        }
+        if (_tracker is not { CanTrack: true } tracker) return;
+        if (tracker.Followed is { } followed) DrawLead(on, OnMap(_player), OnMap(ZoneMap.Flat(followed.X, followed.Z)));
+        float dot = 40 * _bold;
+        var contacts = tracker.Contacts;
+        for (int i = contacts.Count - 1; i >= 0; i--)
+        {
+            var c = contacts[i];
+            var at = OnMap(ZoneMap.Flat(c.X, c.Z));
+            if (Shows(at, 9 * _bold)) on.DrawTextureRect(Glow.Value, new Rect2(at - Vector2.One * dot / 2, Vector2.One * dot), false, Tones[(int)c.Kind]);
+        }
+        if (tracker.Followed is not { } chosen) return;
+        var spot = OnMap(ZoneMap.Flat(chosen.X, chosen.Z));
+        if (!Shows(spot, 9 * _bold)) return;
+        on.DrawTextureRect(Glow.Value, new Rect2(spot - Vector2.One * dot * .8f, Vector2.One * dot * 1.6f), false, Tones[(int)chosen.Kind]);
+        on.DrawArc(spot, 17 * _bold, 0, MathF.Tau, 40, new Color("fff3cf"), 2.4f * _bold, true);
+        if (_whole) Write(on, serif, chosen.Name, spot + new Vector2(24 * _bold, 8 * _bold), (int)(23 * _bold), new Color("fff3cf"));
+    }
+
+    /// <summary>The line from the player to the creature they follow. It ends at the rim when the creature is beyond it.</summary>
+    private void DrawLead(Sheet on, Vector2 from, Vector2 to)
+    {
+        var way = to - from;
+        float length = way.Length();
+        if (length < 4) return;
+        way /= length;
+        float end = length;
+        if (!Shows(to, 9 * _bold))
+        {
+            float low = 0;
+            for (int i = 0; i < 14; i++)
+            {
+                float middle = (low + end) / 2;
+                if (Shows(from + way * middle, 9 * _bold)) low = middle; else end = middle;
+            }
+        }
+        var tip = from + way * end;
+        on.DrawLine(from, tip, new Color(0, 0, 0, .45f), 6 * _bold, true);
+        on.DrawLine(from, tip, new Color("8fe3e8"), 2.6f * _bold, true);
+        if (end >= length) return;
+        var side = way.Orthogonal() * 7 * _bold;
+        on.DrawColoredPolygon([tip, tip - way * 14 * _bold + side, tip - way * 14 * _bold - side], new Color("8fe3e8"));
+    }
+
+    private static void Diamond(Sheet on, Vector2 at, float r)
+    {
+        Vector2[] Square(float s) => [at + new Vector2(0, -s), at + new Vector2(s, 0), at + new Vector2(0, s), at + new Vector2(-s, 0), at + new Vector2(0, -s)];
+        on.DrawColoredPolygon(Square(r + 2)[..4], new Color("0b0c10dd"));
+        on.DrawPolyline(Square(r), new Color("e3b968"), r * .2f, true);
+        on.DrawColoredPolygon(Square(r * .36f)[..4], new Color("f6d68b"));
+    }
+
+    private static void Write(Sheet on, Font font, string text, Vector2 at, int size, Color color)
+    {
+        on.DrawStringOutline(font, at, text, HorizontalAlignment.Left, -1, size, Math.Max(4, size / 4), new Color("05070ae0"));
+        on.DrawString(font, at, text, HorizontalAlignment.Left, -1, size, color);
+    }
+
+    private void DrawYou(Sheet on)
+    {
+        // The view opens towards where the player looks.
+        const int rays = 10;
+        float far = 110 * _bold;
+        for (int i = 0; i < rays; i++)
+        {
+            Vector2 At(int k) => Vector2.Up.Rotated((k / (float)rays - .5f) * 1.0f) * far;
+            on.DrawPolygon([Vector2.Zero, At(i), At(i + 1)], [new Color(.85f, .94f, 1, .34f), new Color(.85f, .94f, 1, 0), new Color(.85f, .94f, 1, 0)]);
+        }
+        on.DrawCircle(Vector2.Zero, 25 * _bold, new Color(.72f, .84f, .92f, .22f), true, -1, true);
+        float s = 1.25f * _bold;
+        Vector2[] arrow = [new Vector2(0, -19) * s, new Vector2(12, 13) * s, new Vector2(0, 6) * s, new Vector2(-12, 13) * s];
+        on.DrawColoredPolygon(arrow, new Color("d9ecfa"));
+        on.DrawPolyline([.. arrow, arrow[0]], new Color("0c1622"), 3.2f * _bold, true);
+    }
+
+    private static ImageTexture Spot(bool _)
+    {
+        const int side = 96;
+        var bytes = new byte[side * side * 4];
+        for (int y = 0; y < side; y++)
+            for (int x = 0; x < side; x++)
+            {
+                float d = new Vector2(x + .5f - side / 2f, y + .5f - side / 2f).Length() / (side / 2f);
+                // A bright dot with a dark rim in a soft light of its own color.
+                float core = 1 - Mathf.SmoothStep(.36f, .41f, d), rim = 1 - Mathf.SmoothStep(.50f, .56f, d), halo = (1 - Mathf.SmoothStep(.5f, .96f, d)) * .30f;
+                float value = Mathf.Lerp(Mathf.Lerp(1, .06f, rim), 1, core), alpha = MathF.Max(halo, rim * .92f);
+                int i = (y * side + x) * 4;
+                bytes[i] = bytes[i + 1] = bytes[i + 2] = (byte)(value * 255);
+                bytes[i + 3] = (byte)(alpha * 255);
+            }
+        using var image = Image.CreateFromData(side, side, false, Image.Format.Rgba8, bytes);
+        image.GenerateMipmaps();
+        return ImageTexture.CreateFromImage(image);
+    }
+
+    private static ImageTexture Cloud()
+    {
+        using var noise = new FastNoiseLite { Seed = 5, Frequency = .012f, NoiseType = FastNoiseLite.NoiseTypeEnum.SimplexSmooth, FractalOctaves = 3 };
+        using var image = noise.GetSeamlessImage(256, 256);
+        image.GenerateMipmaps();
+        return ImageTexture.CreateFromImage(image);
+    }
+}

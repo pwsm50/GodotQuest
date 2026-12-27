@@ -1,0 +1,648 @@
+{
+ "schemaVersion": 1,
+ "zone": "swampofnohope",
+ "stats": {
+  "takpPoints": 469,
+  "takpGroups": 94,
+  "takpGrids": 29,
+  "takpWaypoints": 1344,
+  "peqPoints": 457,
+  "peqGrids": 301,
+  "samePlace": 149,
+  "multiEntryGroups": 50,
+  "linkedPools": 4,
+  "rares": 56,
+  "laterOnlyPoints": 18,
+  "flaggedPoints": 0,
+  "byKind": {
+   "mob": 384,
+   "animal": 47,
+   "named": 17,
+   "questNpc": 15,
+   "merchant": 4,
+   "invisibleTrigger": 1,
+   "guard": 1
+  },
+  "issues": {
+   "floorMismatch": 11,
+   "duplicatePoint": 1
+  }
+ },
+ "transform": {
+  "method": "share of spawn points with a surface 10 below to 3 above the origin in the extracted collision mesh, for all 8 axis conventions",
+  "verified": true,
+  "best": {
+   "sceneX": "-y",
+   "sceneZ": "x",
+   "supported": 448,
+   "tested": 469
+  },
+  "runnerUp": {
+   "sceneX": "y",
+   "sceneZ": "x",
+   "supported": 86
+  },
+  "recommendedGameMetres": "(-y, z, x) * 0.3048"
+ },
+ "crossCheck": {
+  "eqAtlas": {
+   "url": "https://eqatlas.ca/swampofnohope.html",
+   "textDate": "12/22/02",
+   "mapDate": "04/24/00",
+   "maintainerUpdated": null,
+   "types": [
+    "Decaying Skeleton",
+    "Skeleton",
+    "Scalebone Skeleton",
+    "Lesser Charbone Skeleton",
+    "Lesser Icebone Skeleton",
+    "Icebone Skeleton",
+    "War Boned Skeleton",
+    "Frogloks of all Types",
+    "including: Tad",
+    "Skipper",
+    "Escort",
+    "Bounder",
+    "Fisher",
+    "Berserker",
+    "Raider",
+    "Ton Shaman",
+    "Tuk Warrior",
+    "Tuk Knight",
+    "Tuk Warder",
+    "Gaz Warrior",
+    "Gaz Knight",
+    "Gaz Shaman",
+    "Vis Shaman",
+    "Shin Shaman",
+    "Mosquito",
+    "Large Mosquito",
+    "Giant Mosquito",
+    "Scourgewing Mosquito",
+    "Bloodvein Mosquito",
+    "Large Bloodvein Mosquito",
+    "Giant Bloodvein Mosquito",
+    "Swamp Leech",
+    "Giant Swamp Leech",
+    "Marsh Leech",
+    "Morass Leech",
+    "Giant Morass Leech",
+    "Mire Leech",
+    "Giant Mire Leech",
+    "Venomous Lamprey",
+    "Iksar Footpad",
+    "Iksar Brigand",
+    "Iksar Manslayer",
+    "Iksar Marauder",
+    "Iksar Exile",
+    "Iksar Pariah",
+    "Heartblood Plant",
+    "Man Eating Shrub",
+    "Man Eating Fern",
+    "Man Eating Creeper",
+    "Man Eating Plant",
+    "Man Eating Vine",
+    "Insatiable Nibbler",
+    "Insatiable Gnawer",
+    "Insatiable Devourer",
+    "Black Avengers"
+   ],
+   "notable": [
+    "Bloodgorge",
+    "Escaped Frogloks",
+    "Deadeye",
+    "Dreesix Ghoultongue",
+    "Dugroz",
+    "Fakraa the Forsaken",
+    "Fangor",
+    "Frayk",
+    "Froglok Repairer",
+    "Froszik the Impaler",
+    "Grik the Exile",
+    "Grimewurm",
+    "Grizshnok",
+    "Soblohg",
+    "Two Tails",
+    "Ulump Pujluk",
+    "Venomwing",
+    "Vissisx",
+    "Woggir",
+    "Umpill"
+   ],
+   "unmatchedTypes": [
+    "Frogloks of all Types",
+    "including: Tad",
+    "Heartblood Plant",
+    "Black Avengers"
+   ],
+   "unmatchedNotable": [
+    "Vissisx",
+    "Umpill"
+   ]
+  },
+  "eqlWiki": null,
+  "wikiTimerTable": null,
+  "modalRespawnSeconds": 1200
+ },
+ "scriptedSpawns": [
+  {
+   "call": "unique_spawn",
+   "npcTypeId": 83056,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 27,
+   "source": "takp-quests",
+   "file": "swampofnohope/#The_Spirit_of_Sorrow.lua",
+   "name": "Herikol the Lurker"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 83244,
+   "grid": 0,
+   "x": 2170,
+   "y": -2903,
+   "z": 4,
+   "heading": 0,
+   "line": 11,
+   "source": "takp-quests",
+   "file": "swampofnohope/Scout_Eyru.lua",
+   "name": "The Spirit of Sorrow"
+  },
+  {
+   "call": "unique_spawn",
+   "npcTypeId": 83046,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 12,
+   "source": "takp-quests",
+   "file": "swampofnohope/Scout_Eyru.lua",
+   "name": "Scout Eyru"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": null,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 21,
+   "source": "peq-quests",
+   "file": "swampofnohope/a_dire_leech.lua",
+   "name": null
+  },
+  {
+   "call": "unique_spawn",
+   "npcTypeId": 83245,
+   "grid": 302,
+   "x": 0,
+   "y": 0,
+   "z": -14,
+   "heading": null,
+   "line": 4,
+   "source": "peq-quests",
+   "file": "swampofnohope/player.pl",
+   "name": null
+  }
+ ],
+ "scripts": [
+  {
+   "source": "takp-quests",
+   "file": "swampofnohope/#Scout_Eyru.lua",
+   "npcName": "Scout Eyru",
+   "say": false,
+   "trade": true,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "swampofnohope/#The_Spirit_of_Sorrow.lua",
+   "npcName": "The Spirit of Sorrow",
+   "say": false,
+   "trade": false,
+   "death": true,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "swampofnohope/Captain_Nedar.lua",
+   "npcName": "Captain Nedar",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "swampofnohope/Dugroz.lua",
+   "npcName": "Dugroz",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "swampofnohope/Footman_Moglok.lua",
+   "npcName": "Footman Moglok",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "swampofnohope/Grik_the_Exile.lua",
+   "npcName": "Grik the Exile",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "swampofnohope/Herikol_the_Lurker.lua",
+   "npcName": "Herikol the Lurker",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "swampofnohope/Mystic_Dovan.lua",
+   "npcName": "Mystic Dovan",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "swampofnohope/Scout_Eyru.lua",
+   "npcName": "Scout Eyru",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "swampofnohope/script_init.lua",
+   "npcName": "script init",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "swampofnohope/Ssessthrass.lua",
+   "npcName": "Ssessthrass",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "swampofnohope/Trooper_Fodcod.lua",
+   "npcName": "Trooper Fodcod",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "swampofnohope/Trooper_Harkee.lua",
+   "npcName": "Trooper Harkee",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "swampofnohope/Trooper_Inkin.lua",
+   "npcName": "Trooper Inkin",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "swampofnohope/Trooper_Keat.lua",
+   "npcName": "Trooper Keat",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "swampofnohope/Trooper_Lorgen.lua",
+   "npcName": "Trooper Lorgen",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "swampofnohope/Trooper_Nilzik.lua",
+   "npcName": "Trooper Nilzik",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "swampofnohope/Ulump_Pujluk.lua",
+   "npcName": "Ulump Pujluk",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "swampofnohope/Warlord_Hikyg.lua",
+   "npcName": "Warlord Hikyg",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "swampofnohope/#a_swamp_dragon.lua",
+   "npcName": "a swamp dragon",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "swampofnohope/a_dire_leech.lua",
+   "npcName": "a dire leech",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "swampofnohope/Captain_Nedar.pl",
+   "npcName": "Captain Nedar",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "swampofnohope/Dugroz.pl",
+   "npcName": "Dugroz",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "swampofnohope/Flighty_Violet_Wisp.pl",
+   "npcName": "Flighty Violet Wisp",
+   "say": false,
+   "trade": false,
+   "death": true,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "swampofnohope/Footman_Moglok.pl",
+   "npcName": "Footman Moglok",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "swampofnohope/Grik_the_Exile.pl",
+   "npcName": "Grik the Exile",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "swampofnohope/Mystic_Dovan.lua",
+   "npcName": "Mystic Dovan",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "swampofnohope/player.pl",
+   "npcName": "player",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "swampofnohope/Scout_Eyru.pl",
+   "npcName": "Scout Eyru",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "swampofnohope/Skurza_Slicekutt.lua",
+   "npcName": "Skurza Slicekutt",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "swampofnohope/Ssessthrass.pl",
+   "npcName": "Ssessthrass",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "swampofnohope/Trooper_Fodcod.pl",
+   "npcName": "Trooper Fodcod",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "swampofnohope/Trooper_Harkee.pl",
+   "npcName": "Trooper Harkee",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "swampofnohope/Trooper_Inkin.pl",
+   "npcName": "Trooper Inkin",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "swampofnohope/Trooper_Lorgen.pl",
+   "npcName": "Trooper Lorgen",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "swampofnohope/Ulump_Pujluk.pl",
+   "npcName": "Ulump Pujluk",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "swampofnohope/Warlord_Hikyg.pl",
+   "npcName": "Warlord Hikyg",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  }
+ ],
+ "issues": [
+  {
+   "code": "floorMismatch",
+   "ref": "takp:354041",
+   "detail": "z 61.9, surfaces [-150.7,51.4,849.3]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:354162",
+   "detail": "z 9.1, surfaces [-150.7,-5.4,849.3]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:354212",
+   "detail": "z -17.9, surfaces [-150.7,-29.5,849.3]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:354245",
+   "detail": "z 10.4, surfaces [-150.7,-7.8,849.3]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:354247",
+   "detail": "z 8.2, surfaces [-150.7,-8.5,849.3]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:354307",
+   "detail": "z 21, surfaces [-150.7,-8.6,849.3]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:354369",
+   "detail": "z 30, surfaces [-150.7,-24.5,849.3]"
+  },
+  {
+   "code": "duplicatePoint",
+   "ref": "takp:354460",
+   "detail": "same group and place as takp:354455"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:19162",
+   "detail": "z -18.63, surfaces [-150.7,-28.7,849.3]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:19342",
+   "detail": "z -19, surfaces [-150.7,-29.1,849.3]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:19478",
+   "detail": "z 30, surfaces [-150.7,-24.5,849.3]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:250031",
+   "detail": "z 4.38, surfaces [-150.7,-8.1,849.3]"
+  }
+ ]
+}

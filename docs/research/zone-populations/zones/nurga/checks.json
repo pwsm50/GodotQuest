@@ -1,0 +1,137 @@
+{
+ "schemaVersion": 1,
+ "zone": "nurga",
+ "stats": {
+  "takpPoints": 92,
+  "takpGroups": 12,
+  "takpGrids": 0,
+  "takpWaypoints": 0,
+  "peqPoints": 92,
+  "peqGrids": 0,
+  "samePlace": 92,
+  "multiEntryGroups": 11,
+  "linkedPools": 0,
+  "rares": 2,
+  "laterOnlyPoints": 0,
+  "flaggedPoints": 0,
+  "byKind": {
+   "mob": 92
+  },
+  "issues": {}
+ },
+ "transform": {
+  "method": "share of spawn points with a surface 10 below to 3 above the origin in the extracted collision mesh, for all 8 axis conventions",
+  "verified": true,
+  "best": {
+   "sceneX": "-y",
+   "sceneZ": "x",
+   "supported": 92,
+   "tested": 92
+  },
+  "runnerUp": {
+   "sceneX": "-y",
+   "sceneZ": "-x",
+   "supported": 4
+  },
+  "recommendedGameMetres": "(-y, z, x) * 0.3048"
+ },
+ "crossCheck": {
+  "eqAtlas": {
+   "url": "https://eqatlas.ca/minesofnurga.html",
+   "textDate": "12/22/02",
+   "mapDate": "02/10/01",
+   "maintainerUpdated": null,
+   "types": [
+    "Goblin Flashdrowsers",
+    "Mosstroopers",
+    "Whipcrackers",
+    "Slinkers",
+    "Plaguebringers",
+    "Rockchanters",
+    "Bonechanters",
+    "Slavedrivers",
+    "Dirtcallers",
+    "Firedrowsers",
+    "and Slaves",
+    "Bristleweb",
+    "Briarweb",
+    "and Strathbone Spiders",
+    "Iksar Slaves",
+    "Burynai Slaves and Rockshapers"
+   ],
+   "notable": [
+    "Goblin Warder",
+    "Overseer Dlubish",
+    "Sleeping Ogre"
+   ],
+   "unmatchedTypes": [
+    "Mosstroopers",
+    "Whipcrackers",
+    "Slinkers",
+    "Plaguebringers",
+    "Rockchanters",
+    "Bonechanters",
+    "Dirtcallers",
+    "Firedrowsers",
+    "Bristleweb",
+    "Briarweb",
+    "and Strathbone Spiders"
+   ],
+   "unmatchedNotable": []
+  },
+  "eqlWiki": null,
+  "wikiTimerTable": null,
+  "modalRespawnSeconds": 1050
+ },
+ "scriptedSpawns": [
+  {
+   "call": "spawn2",
+   "npcTypeId": 107000,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 22,
+   "source": "takp-quests",
+   "file": "nurga/a_sleeping_ogre.lua",
+   "name": "Trunt"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 107161,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 22,
+   "source": "peq-quests",
+   "file": "nurga/a_sleeping_ogre.lua",
+   "name": null
+  }
+ ],
+ "scripts": [
+  {
+   "source": "takp-quests",
+   "file": "nurga/a_sleeping_ogre.lua",
+   "npcName": "a sleeping ogre",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "nurga/a_sleeping_ogre.lua",
+   "npcName": "a sleeping ogre",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": true,
+   "signal": false
+  }
+ ],
+ "issues": []
+}

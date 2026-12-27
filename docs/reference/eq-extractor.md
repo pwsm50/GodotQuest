@@ -20,6 +20,7 @@ dotnet run --project tools/EqExtractor -c Release -- --eq C:\TAKPv22 --into quar
 ```
 
 - `--what zones`, `mobs` or `items` does one kind. `index` only writes `manifest.json` again from what is there.
+- `--what held` writes only the held items, to the folder `held`, and leaves `manifest.json` alone. The game takes an item from there before any other place. `run.cmd` does this once by itself.
 - `--only kael,akheva` does only those.
 - `--part 1/4` does a quarter of the work, so that four can run side by side. Parts leave `manifest.json` alone: run `--what index` once afterward.
 - `--assets` writes to another folder, for a try.
@@ -34,6 +35,10 @@ The first run with a new `--into` keeps the old list as `manifest.json.before-<n
 - Surfaces with animated vertices, such as banners, stand still. The game does not play that animation, and it made the Plane of Air 1 GB.
 
 The classic and Kunark zones were extracted before these changes and have not been done again.
+
+## Held items with bones
+
+Until 2026-12-27 the extractor left the vertices of most held items with bones where the bone has them, without the bone's own scale, turn and place. The Singing Short Sword came out 256 times too long. 47 of the 480 models were wrong. Two patches in `MeshExportHelper.cs` and `SkeletonHierarchy.cs` fix it: the bone is looked up by its full name, and the center of the mesh moves with the bone.
 
 ## Checked
 

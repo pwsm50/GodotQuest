@@ -31,7 +31,7 @@ public sealed class EqZoneMapper
         string code = EqAssetsIndex.CleanKey(zoneCode);
         var candidates = new List<string>
         {
-            Path.Combine(assetsRoot, "world", code, "Zone", code + "_regions.json"),
+            EqAssetsIndex.RegionsFile(assetsRoot, code) ?? "",
         };
         try
         {
