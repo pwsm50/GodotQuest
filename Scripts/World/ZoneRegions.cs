@@ -8,6 +8,7 @@ namespace CampCheck.World;
 /// <summary>
 /// Answers "is this point in water, slime or lava?" and "is it in a zone line?" from the zone's own region tree, the same volumes classic
 /// EQ used. The extractor writes the tree to &lt;zone&gt;_regions.json: planes in raw EQ space, leaves tagged with types.
+/// Pools that EverQuest painted without a volume come from WaterGaps.json, which tools/build-water-gaps.cjs writes.
 /// </summary>
 internal sealed class ZoneRegions
 {
@@ -18,11 +19,22 @@ internal sealed class ZoneRegions
     // EverQuest also marks the ring of fire in the Plane of Fear and a thin glowing pane in North Freeport as lava.
     // They burn, but there is nothing to swim in.
     private static readonly HashSet<string> OnlyFire = new(StringComparer.OrdinalIgnoreCase) { "fearplane", "freportn" };
+    /// <summary>A pool that EverQuest painted but left without a volume, in the units of the extracted zone.</summary>
+    private readonly record struct Gap(float MinX, float MinZ, float MaxX, float MaxZ, float Floor, float Top, Region Liquid);
+    private static readonly Lazy<Dictionary<string, JsonElement[][]>> AllGaps = new(() =>
+    {
+        using var stream = typeof(ZoneRegions).Assembly.GetManifestResourceStream("WaterGaps.json") ?? throw new InvalidOperationException("WaterGaps.json is not embedded");
+        return JsonSerializer.Deserialize<Dictionary<string, JsonElement[][]>>(stream)!;
+    });
+    private readonly Gap[] _gaps;
+    private readonly float _unitScale;
     private readonly Region[] _nodes;
     private readonly Transform3D _toEq;
 
-    private ZoneRegions(Region[] nodes, Transform3D toEq)
+    private ZoneRegions(Region[] nodes, Transform3D toEq, Gap[] gaps, float unitScale)
     {
+        _gaps = gaps;
+        _unitScale = unitScale;
         _nodes = nodes;
         _toEq = toEq;
     }
@@ -34,8 +46,7 @@ internal sealed class ZoneRegions
     internal static ZoneRegions? TryLoad(string assetsRoot, string zoneCode, float unitScale)
     {
         string code = EqAssetsIndex.CleanKey(zoneCode);
-        string path = Path.Combine(assetsRoot ?? "", "world", code, "Zone", code + "_regions.json");
-        if (!File.Exists(path)) return null;
+        if (EqAssetsIndex.RegionsFile(assetsRoot, code) is not { } path) return null;
         try
         {
             using var doc = JsonDocument.Parse(File.ReadAllBytes(path));
@@ -46,18 +57,19 @@ internal sealed class ZoneRegions
                 if (n.TryGetProperty("types", out var types))
                 {
                     bool lava = types.EnumerateArray().Any(t => t.GetString() == "lava"), slime = types.EnumerateArray().Any(t => t.GetString() == "waterblocklos");
-                    return new Region(default, 0, -1, -1, true, lava && !OnlyFire.Contains(code) || slime || types.EnumerateArray().Any(t => t.GetString() == "water"), lava, slime,
+                    return new Region(default, 0, -1, -1, true, lava && !OnlyFire.Contains(code) || slime || types.EnumerateArray().Any(t => t.GetString() is "water" or "freezingwater"), lava, slime,
                         n.TryGetProperty("zoneline", out var line) && line.ValueKind == JsonValueKind.Object ? Read(line, exits) : null);
                 }
                 var p = n.GetProperty("n");
                 return new Region(new Vector3(p[0].GetSingle(), p[1].GetSingle(), p[2].GetSingle()), n.GetProperty("d").GetSingle(),
                     n.GetProperty("front").GetInt32(), n.GetProperty("back").GetInt32(), false, false, false, false, null);
             }).ToArray();
-            bool water = nodes.Any(n => n.Wet);
+            var gaps = GapsOf(code);
+            bool water = gaps.Length > 0 || nodes.Any(n => n.Wet);
             if (!water && !nodes.Any(n => n.Line != null || n.Burns)) return null;
             var toWorld = new Transform3D(new Vector3(m[0], m[1], m[2]), new Vector3(m[4], m[5], m[6]),
                 new Vector3(m[8], m[9], m[10]), new Vector3(m[12], m[13], m[14])).Scaled(Vector3.One * unitScale);
-            return new ZoneRegions(nodes, toWorld.AffineInverse()) { HasWater = water };
+            return new ZoneRegions(nodes, toWorld.AffineInverse(), gaps, unitScale) { HasWater = water };
         }
         catch (Exception ex) when (ex is JsonException or KeyNotFoundException or InvalidOperationException or IOException or FormatException)
         {
@@ -65,6 +77,13 @@ internal sealed class ZoneRegions
             return null;
         }
     }
+
+    private static Gap[] GapsOf(string code) => !AllGaps.Value.TryGetValue(code, out var rows) ? [] : rows.Select(r =>
+    {
+        string kind = r.Length > 6 ? r[6].GetString()! : "";
+        return new Gap(r[0].GetSingle(), r[1].GetSingle(), r[2].GetSingle(), r[3].GetSingle(), r[4].GetSingle(), r[5].GetSingle(),
+            new Region(default, 0, -1, -1, true, true, kind == "lava", kind == "slime", null));
+    }).ToArray();
 
     private static Line Read(JsonElement line, IReadOnlyDictionary<int, ZoneExit> exits)
     {
@@ -81,12 +100,12 @@ internal sealed class ZoneRegions
     }
 
     /// <summary>Whether a point is in water, slime or lava.</summary>
-    internal bool Contains(Vector3 world) => LeafAt(world).Wet;
-    internal bool IsLava(Vector3 world) => LeafAt(world) is { Wet: true, Burns: true };
+    internal bool Contains(Vector3 world) => LiquidAt(world).Wet;
+    internal bool IsLava(Vector3 world) => LiquidAt(world) is { Wet: true, Burns: true };
     /// <summary>EverQuest's water that blocks the line of sight: the slime of Guk, Runnyeye and Cazic-Thule.</summary>
-    internal bool IsSlime(Vector3 world) => LeafAt(world).Slime;
+    internal bool IsSlime(Vector3 world) => LiquidAt(world).Slime;
     /// <summary>Whether a point is in lava or in a wall of fire.</summary>
-    internal bool Burns(Vector3 world) => LeafAt(world).Burns;
+    internal bool Burns(Vector3 world) => LiquidAt(world).Burns;
     internal Line? LineAt(Vector3 world) => LeafAt(world).Line;
 
     /// <summary>Server coordinates of a point in the world.</summary>
@@ -94,6 +113,17 @@ internal sealed class ZoneRegions
     {
         Vector3 p = _toEq * world;
         return new Vector3(p.Y, p.X, p.Z);
+    }
+
+    /// <summary>EverQuest's own volume, or else a pool it left without one.</summary>
+    private Region LiquidAt(Vector3 world)
+    {
+        Region own = LeafAt(world);
+        if (own.Wet || own.Burns || _gaps.Length == 0) return own;
+        Vector3 p = world / _unitScale;
+        foreach (ref readonly Gap g in _gaps.AsSpan())
+            if (p.Y < g.Top && p.Y > g.Floor && p.X >= g.MinX && p.X < g.MaxX && p.Z >= g.MinZ && p.Z < g.MaxZ) return g.Liquid;
+        return own;
     }
 
     private Region LeafAt(Vector3 world)

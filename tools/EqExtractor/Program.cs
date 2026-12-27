@@ -11,13 +11,13 @@ System.Text.Encoding.RegisterProvider(System.Text.CodePagesEncodingProvider.Inst
 string Option(string name, string fallback = null) { int i = Array.IndexOf(args, "--" + name); return i >= 0 && i + 1 < args.Length ? args[i + 1] : fallback; }
 if (Option("eq") is not { } eq || !File.Exists(Path.Combine(eq, "global_chr.s3d")))
 {
-    Console.WriteLine("Usage: EqExtractor --eq <EverQuest folder> [--into <name>] [--what zones|mobs|items|all|index] [--only a,b] [--part 1/4] [--assets <folder>]");
+    Console.WriteLine("Usage: EqExtractor --eq <EverQuest folder> [--into <name>] [--what zones|mobs|items|held|all|index] [--only a,b] [--part 1/4] [--assets <folder>]");
     return 1;
 }
 eq = Path.GetFullPath(eq).TrimEnd('\\', '/') + Path.DirectorySeparatorChar; // Lantern concatenates folder + name
 var assets = Path.GetFullPath(Option("assets", Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "CampCheck", "eq-assets")));
-var into = Option("into", "world");
 var what = Option("what", "all");
+var into = Option("into", what == "held" ? "held" : "world");
 var only = Option("only")?.Split(',').ToHashSet(StringComparer.OrdinalIgnoreCase);
 var part = Option("part", "1/1").Split('/').Select(int.Parse).ToArray();
 var world = Path.Combine(assets, into);
@@ -115,12 +115,18 @@ if (what != "index")
             if (Path.GetFileName(png) is var n && !used.Contains(n) && !codes.Any(c => n.StartsWith(c, StringComparison.OrdinalIgnoreCase))) File.Delete(png);
     }
 
-    if (what is "items" or "all")
-        foreach (var (path, i) in Directory.GetFiles(eq, "*.s3d").Where(f => Regex.IsMatch(Path.GetFileName(f), @"^(gequip\d*|global\d+_amr\d*)\.s3d$", RegexOptions.IgnoreCase)).OrderBy(f => f).Select((f, i) => (f, i)))
+    // Only the held items, for the "held" folder that the game prefers. The manifest already lists them.
+    if (what is "items" or "held" or "all")
+        foreach (var (path, i) in Directory.GetFiles(eq, "*.s3d").Where(f => Regex.IsMatch(Path.GetFileName(f), what == "held" ? @"^gequip\d*\.s3d$" : @"^(gequip\d*|global\d+_amr\d*)\.s3d$", RegexOptions.IgnoreCase)).OrderBy(f => f).Select((f, i) => (f, i)))
         {
             var name = Path.GetFileNameWithoutExtension(path).ToLowerInvariant();
             if (!Mine(name, i)) continue;
-            Try("items " + name, () => ArchiveExtractor.Extract(path, root, log, s));
+            Try("items " + name, () =>
+            {
+                // Saving a texture fails now and then while something else, such as a virus scanner, has the file open.
+                try { ArchiveExtractor.Extract(path, root, log, s); }
+                catch (System.Runtime.InteropServices.ExternalException) { Thread.Sleep(1000); ArchiveExtractor.Extract(path, root, log, s); }
+            });
         }
 
     Directory.SetCurrentDirectory(assets);
@@ -128,7 +134,7 @@ if (what != "index")
 }
 foreach (var f in failed) Console.WriteLine("  " + f);
 // Several parts can run side by side; one last run with --what index then writes the manifest.
-if (part[1] > 1) return failed.Count > 0 ? 2 : 0;
+if (part[1] > 1 || what == "held") return failed.Count > 0 ? 2 : 0;
 
 // ---- manifest
 string Rel(string p) => Path.GetRelativePath(assets, p).Replace('\\', '/');

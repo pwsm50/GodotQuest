@@ -1,6 +1,6 @@
 # Water
 
-Code: `WaterSurface.cs` and `Shaders/water.gdshader` (surface), `UnderwaterView.cs` and `Shaders/underwater.gdshader` (view under water), `WaterRegions.cs` (volumes), `PlayerController.cs` (swimming).
+Code: `WaterSurface.cs` and `Shaders/water.gdshader` (surface), `UnderwaterView.cs` and `Shaders/underwater.gdshader` (view under water), `ZoneRegions.cs` (volumes), `PlayerController.cs` (swimming).
 
 - Zone materials are matched by texture name when the zone loads, so no new bake is needed. Lava, slime, blood and stone keep their textures. New zones may need a name added in `WaterSurface.Classify`.
 - The shader works in world space: moving ripples, refraction, colour that deepens with distance through the water, sky reflection and foam where water meets something. The colour comes from the average of the painted texture, so each zone keeps its hue.
@@ -9,6 +9,14 @@ Code: `WaterSurface.cs` and `Shaders/water.gdshader` (surface), `UnderwaterView.
 - `WaterSplashes.cs` makes the splashes for the player and for mobs within 70 m. Entering water faster than 2.5 m/s makes a big one sized by speed and body. Moving through water shallower than 72% of body height makes a small one for each stride. Sounds are `waterin` and `wattrd_1/2`. Every wading step is heard, quietly and with random pitch, volume, spacing and spray so no two sound or look alike, but swimming at the surface sounds only every 2.4 s.
 - A fall never carries the player more than about 3 m under, whatever the height (`PlungeSpeed`).
 - Water sounds play on the `Environment` audio bus, which has its own slider in the audio settings. `GameSettings.Apply` creates the bus.
+
+## Zones and gaps
+
+- The volumes come from `<zone>_regions.json`, in whichever folder the zone was extracted to (`EqAssetsIndex.RegionsFile`). Until 2026-12-27 only `world` was searched, so the 74 zones from the second installation had no water, lava or zone lines.
+- Icy water (`freezingwater`: Sleeper's Tomb and part of the Acrylia Caverns) swims like any other.
+- EverQuest painted some pools without marking a volume, for example all the water of the Halls of Honor and much of the Dawnshroud Peaks. Some seas also run on past the last volume, as in Cobalt Scar and Timorous Deep. `WaterGaps.json` fills those from the surface down to the floor. `node tools/build-water-gaps.cjs` finds them in every extracted zone. Run it again after extracting a zone, and add a new liquid's texture name to its list.
+- The Tower of Solusek Ro is left out, as its lava without a volume hangs over rooms and filling it would flood them.
+- `CAMP_CHECK_FEEL_ONLY=liquid` with `--self-test --zone` drops the player into the liquid of any zone at several places. `CAMP_CHECK_LIQUIDS` asks all zones at once, see the tool.
 
 ## Slime
 
@@ -20,7 +28,7 @@ Code: `WaterSurface.cs` and `Shaders/water.gdshader` (surface), `UnderwaterView.
 ## Lava
 
 - The zone files mark lava in the same region tree as water (`lava` in `<zone>_regions.json`), so no new bake is needed. `ZoneRegions.Contains` is true in both, `IsLava` only in lava, and `Burns` also in the walls of fire below. Everything that works in water, such as mobs swimming after the player, works in lava.
-- Nine extracted zones have it: Lavastorm Mountains, Solusek's Eye, Nagafen's Lair, the Temple of Solusek Ro, Grobb, the Plane of Fear and North Freeport, and from later eras Skyfire Mountains and Veeshan's Peak.
+- Zones that have it: Lavastorm Mountains, Solusek's Eye, Nagafen's Lair, the Temple of Solusek Ro, Grobb, the Plane of Fear and North Freeport, and from later eras Skyfire Mountains and Veeshan's Peak. Of the later zones, eleven do: the Acrylia Caverns, Shadeweaver's Thicket, Vex Thal, the Temple of Veeshan, Dragon Necropolis, the Bastion of Thunder, the Crypt of Decay, the Plane of Fire, the Plane of Tactics, the Tower of Solusek Ro and the Plane of Time.
 - In the Plane of Fear the lava volume is the ring of fire, and in North Freeport a thin glowing pane. Both burn but are not liquid (`OnlyFire` in `ZoneRegions.cs`).
 - Swimming is 50% of normal speed instead of 70%, and wading with lava above a quarter of body height 75%. Under the surface the fog leaves about a metre and glowing swirls cover the rest. Splashes glow, and the water sounds play at 62% pitch, because EverQuest has none for lava.
 - Lava burns the player at once and then every 2 seconds: 50, less one point for every 3 points of fire resistance, never below 10 (`CombatEngine.Lava.cs`). A character with no fire gear has 25 resistance and takes 42. Veeshan's Peak starts from 200. Levitating over it, invulnerability and debug flying are safe. A burn can interrupt a spell.

@@ -2,15 +2,17 @@
 
 ## Who tracks
 
-| Class | From level | Highest skill | Reach per point | Farthest |
-| --- | --- | --- | --- | --- |
-| Ranger | 1 | 5 per level + 5, up to 200 | 12 units | 732 m |
-| Druid | 20 | 105 at 20, 125 from 24 | 10 units | 381 m |
-| Bard | 35 | 100 | 7 units | 213 m |
+| Class | Highest skill | Reached at level | Reach per point | At level 1 | Farthest |
+| --- | --- | --- | --- | --- | --- |
+| Ranger | 200 | 39 | 12 units | 37 m | 732 m |
+| Druid | 125 | 24 | 10 units | 30 m | 381 m |
+| Bard | 100 | 19 | 7 units | 21 m | 213 m |
 
-Start levels and caps match the TAKP table in `Scripts/Game/Content/SkillCaps.json`, a later reconstruction of the Mac server. The reach comes from the [EverQuest Legends wiki](https://eqlwiki.com/Skill_Tracking) and the EQMacEmu source. The wiki calls the Bard's 7 units a guess.
+**Paul's choice (2026-12-27): all three track from level 1, and only the highest skill differs.** Until then the skill can reach 5 per level + 5. `TrackingRules.Highest` and `Cap` set this. The highest values match the TAKP table in `Scripts/Game/Content/SkillCaps.json`, a later reconstruction of the Mac server. That table starts Druids at 20 and Bards at 35, and those rows are not used. Do not let an import bring them back.
 
-Our own choices: a class starts at the cap of its first level, so tracking is useful at once. Following a trail trains the skill, at most every 8 seconds. The list shows guards and merchants too, as in EverQuest.
+The reach comes from the [EverQuest Legends wiki](https://eqlwiki.com/Skill_Tracking) and the EQMacEmu source. The wiki calls the Bard's 7 units a guess.
+
+Our own choices: a character without the skill gets it at the cap of their level, so tracking is useful at once. Following a trail trains the skill, at most every 8 seconds. The list shows guards and merchants too, as in EverQuest.
 
 ## How it works
 

@@ -305,7 +305,7 @@ public partial class MobManager : Node3D
             actor.OneShotRemaining -= dt;
             if (actor.OneShotRemaining > 0f) continue;
             actor.OneShotRemaining = 0f;
-            if (actor.State is AvatarAnimState.Attack or AvatarAnimState.Ranged or AvatarAnimState.Damage or AvatarAnimState.Jump or AvatarAnimState.Fall)
+            if (actor.State is AvatarAnimState.Attack or AvatarAnimState.Ranged or AvatarAnimState.Damage or AvatarAnimState.Jump)
                 SetMobAnimation(actor.MobIndex, AvatarAnimState.Idle, oneShot: false);
         }
     }

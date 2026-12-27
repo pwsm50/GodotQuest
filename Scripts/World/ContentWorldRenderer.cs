@@ -466,7 +466,7 @@ public partial class ContentWorldRenderer : Node3D
         float h;
         if (_playerTarget is { IsDead: false } player)
         {
-            feet = ToLocal(player.GlobalPosition);
+            feet = ToLocal(player.VisualPosition);
             h = player.VisualHeightMeters;
         }
         else if (_target is { IsAlive: true } npc)
@@ -574,8 +574,10 @@ public partial class ContentWorldRenderer : Node3D
                 // One frame without movement is not a stop. Changing back and forth would cut the fades short.
                 a.Still = want == AvatarAnimState.Idle ? a.Still + delta : 0f;
                 if (want == AvatarAnimState.Idle && a.Still < .08f && (a.AnimState is AvatarAnimState.Walk or AvatarAnimState.Run or AvatarAnimState.Swim)) continue;
-                if (want == AvatarAnimState.Idle && npc.Pose is { } pose)
+                // Someone in the air does not run there.
+                if (npc.Pose is { } pose && (want == AvatarAnimState.Idle || pose is AvatarAnimState.Jump or AvatarAnimState.Fall))
                 {
+                    scale = 1f;
                     foreach (var ap in a.AnimPlayers) ShotClip(ap, pose);
                     want = pose;
                 }

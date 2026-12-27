@@ -163,6 +163,11 @@ public abstract partial class CampCheckApp : Node3D
                 catch (Exception e) { GD.Print("RAID failed "+e); Leave(1); }
                 return;
             }
+            if (OS.GetEnvironment("CAMP_CHECK_LIQUIDS") is { Length: > 0 } places)
+            {
+                Leave(LiquidChecks.RunAll(places, EqAssetsIndex.ResolveAssetsRoot(opts.Assets)) ? 0 : 1);
+                return;
+            }
             string zoneLines = OS.GetEnvironment("CAMP_CHECK_ZONELINES_ONLY");
             if (zoneLines != "")
             {
@@ -603,7 +608,7 @@ public abstract partial class CampCheckApp : Node3D
             }
             if (feel != "")
             {
-                await StartWorldAsync(opts,false,CreateDefaultDraft(),feel is "floors" ? opts.Zone ?? "freportn" : feel is "fire" or "smoke" or "click" or "lava" or "slime" ? opts.Zone ?? "gfaydark" : feel is "swim" or "dive" or "water" ? "butcher" : "gfaydark",null,"Combat checks");
+                await StartWorldAsync(opts,false,CreateDefaultDraft(),feel is "floors" ? opts.Zone ?? "freportn" : feel is "fire" or "smoke" or "click" or "lava" or "slime" or "liquid" ? opts.Zone ?? "gfaydark" : feel is "swim" or "dive" or "water" ? "butcher" : "gfaydark",null,"Combat checks");
                 if (_session?.Gameplay is not {} feelGame) { Leave(1); return; }
                 await ToSignal(GetTree().CreateTimer(.4),SceneTreeTimer.SignalName.Timeout);
                 if (feel=="dive") { Leave(await CheckDivingAsync() ? 0 : 1); return; }
@@ -627,6 +632,12 @@ public abstract partial class CampCheckApp : Node3D
                     catch (Exception e) { GD.Print("SMOKE failed "+e); Leave(1); }
                     return;
                 }
+                if (feel=="liquid")
+                {
+                    try { Leave(await LiquidChecks.Run(feelGame,_session) ? 0 : 1); }
+                    catch (Exception e) { GD.Print("LIQUID failed "+e); Leave(1); }
+                    return;
+                }
                 if (feel=="slime")
                 {
                     try { Leave(await LavaChecks.RunSlime(feelGame,_session,CaptureAsync) ? 0 : 1); }
@@ -643,6 +654,12 @@ public abstract partial class CampCheckApp : Node3D
                 {
                     try { Leave(await ClickChecks.Run(feelGame,_session) ? 0 : 1); }
                     catch (Exception e) { GD.Print("CLICK failed "+e); Leave(1); }
+                    return;
+                }
+                if (feel=="fall")
+                {
+                    try { Leave(await FallChecks.Run(this,_session,DisplayServer.GetName()=="headless" ? null : CaptureAsync) ? 0 : 1); }
+                    catch (Exception e) { GD.Print("FALL failed "+e); Leave(1); }
                     return;
                 }
                 if (feel=="fx") { await CaptureEffectsAsync(feelGame); Leave(0); return; }
@@ -1175,7 +1192,7 @@ public abstract partial class CampCheckApp : Node3D
         foreach (float height in new[] { 1.5f, 15f, 60f, 150f })
         {
             player.TeleportTo(new Vector3(bed.X,surface+height,bed.Z));
-            await Wait(MathF.Sqrt(height/12)+1.5);
+            await Wait(MathF.Max(MathF.Sqrt(height/12), height/PlayerController.MaxFallSpeed+.7f)+1.5);
             float deep = surface-player.GlobalPosition.Y;
             Check(player.IsSwimming && deep is > 1 and < 4,$"a {height:F0} m fall ends {deep:F1} m down");
         }

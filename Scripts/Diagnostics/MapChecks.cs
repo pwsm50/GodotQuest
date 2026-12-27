@@ -69,7 +69,7 @@ internal static class MapChecks
             draft.SetBonus(StatId.Stamina, CharacterCreationRules.BonusAttributePoints);
             var who = new CharacterState(draft);
             string name = AbilityDatabase.NormalizeClass(cls.ToString());
-            int start = TrackingRules.StartLevel(name);
+            int highest = TrackingRules.Highest(name);
             var reach = new List<float>();
             for (int level = 1; level <= 50; level++)
             {
@@ -77,10 +77,10 @@ internal static class MapChecks
                 SkillDatabase.LearnTracking(who);
                 reach.Add(TrackingRules.RangeMeters(who));
             }
-            if (start == 0) Check(reach.All(r => r == 0), $"{name} never tracks");
+            if (highest == 0) Check(reach.All(r => r == 0), $"{name} never tracks");
             else
             {
-                Check(reach.Take(start - 1).All(r => r == 0) && reach[start - 1] > 0, $"{name} starts at level {start} with {reach[start - 1]:0} m");
+                Check(reach[0] > 0 && TrackingRules.Cap(name, 1) == 10 && TrackingRules.Cap(name, 50) == highest, $"{name} starts at level 1 with {reach[0]:0} m");
                 int most = SkillDatabase.GetFinalCap(who, SkillDatabase.Track), own = who.GetSkill(SkillDatabase.Track);
                 float last = 0;
                 bool grows = true;
@@ -100,7 +100,19 @@ internal static class MapChecks
         }
         var table = System.Text.Json.JsonDocument.Parse(File.ReadAllText("Scripts/Game/Content/SkillCaps.json")).RootElement;
         foreach (string name in new[] { "RANGER", "DRUID", "BARD" })
-            Check(Enumerable.Range(1, 50).All(l => TrackingRules.Cap(name, l) == table.GetProperty(name).GetProperty("Track")[l].GetInt32()), $"{name} has the same caps as the Mac server's table");
+            Check(TrackingRules.Cap(name, 50) == table.GetProperty(name).GetProperty("Track")[50].GetInt32(), $"{name} ends at the same cap as the Mac server's table");
+        foreach (var cls in new[] { ClassId.Ranger, ClassId.Druid, ClassId.Bard })
+        {
+            var young = new CharacterDraft { Name = "Tester", Race = RaceId.HalfElf, Class = cls, Deity = CharacterCreationRules.GetAvailableDeities(RaceId.HalfElf, cls)[0] };
+            young.SetBonus(StatId.Stamina, CharacterCreationRules.BonusAttributePoints);
+            var who = new CharacterState(young);
+            // A character from before, who has neither the skill nor the button.
+            who.SetSkill(SkillDatabase.Track, 0);
+            who.SetLevel(12);
+            bool learned = SkillDatabase.LearnTracking(who);
+            ProgressionHelper.LearnAutoAbilities(who);
+            Check(learned && who.GetSkill(SkillDatabase.Track) == 65 && who.KnownAbilitySources.Keys.Any(k => k.EndsWith("_track")), $"an older level 12 {cls} gets the skill and the button");
+        }
         var crowd = new Tracker();
         int losses = 0;
         crowd.Lost += _ => losses++;

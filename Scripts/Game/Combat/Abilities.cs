@@ -478,7 +478,7 @@ public static class AbilityDatabase
 
     private static void BuildDruid()
     {
-        Ability("DRUID", "druid_track", "Track", 20, AbilityTarget.Self, SkillDatabase.Track, "Look for the tracks of nearby creatures. Opens the map.", recast: 5f);
+        Ability("DRUID", "druid_track", "Track", 1, AbilityTarget.Self, SkillDatabase.Track, "Look for the tracks of nearby creatures. Opens the map.", recast: 5f);
         Spell("DRUID", "druid_minor_healing", "Minor Healing", 1, MagicSchool.Alteration, AbilityTarget.SingleAlly, "Heals a small amount of damage.", 7f, 2f, healMin: 10f, healMax: 20f);
         Spell("DRUID", "druid_burst_of_flame", "Burst of Flame", 1, MagicSchool.Evocation, AbilityTarget.SingleEnemy, "A small burst of fire damage.", 5f, 1.5f, dmgMin: 3f, dmgMax: 6f, resist: ResistType.Fire);
         Spell("DRUID", "druid_skin_like_wood", "Skin like Wood", 3, MagicSchool.Abjuration, AbilityTarget.SingleAlly, "Toughens skin: +8 AC for 6 minutes.", 10f, 2.5f, ac: 8, duration: 360f);
@@ -506,7 +506,7 @@ public static class AbilityDatabase
 
     private static void BuildBard()
     {
-        Ability("BARD", "bard_track", "Track", 35, AbilityTarget.Self, SkillDatabase.Track, "Look for the tracks of nearby creatures. Opens the map.", recast: 5f);
+        Ability("BARD", "bard_track", "Track", 1, AbilityTarget.Self, SkillDatabase.Track, "Look for the tracks of nearby creatures. Opens the map.", recast: 5f);
         Ability("BARD", "bard_melody", "Melody", 1, AbilityTarget.Self, "Singing", "Start or stop the melody loop (utility, no mana).", recast: 1f);
         // Classic bard song list and levels from docs/reference/classes-leveling.md / Project 1999 Wiki. Instruments corrected from P99: Chant = percussion, Chords/Hymn = stringed, Selo's = percussion, Jonthan's = singing.
         Song("bard_chant_of_battle", "Chant of Battle", 1, BardInstrument.Percussion, AbilityTarget.Group, "Party: +5 STR, +5 DEX and +1 AC (grows with level).", ac: 2, stats: "STR:5,DEX:5");
