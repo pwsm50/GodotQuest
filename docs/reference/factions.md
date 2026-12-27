@@ -35,7 +35,6 @@ Every EverQuest faction through Planes of Power is in the game: 508 factions, 1,
 
 - Alliance, Benevolence, Collaboration and Cinda's Charismatic Carillon do not raise standing yet.
 - Captain Klunga and five other scripted changes of allegiance are not in the game ([list](../research/factions/evidence/t-switches.tsv)).
-- Factions that change by script rather than by kill or quest hand-in depend on the quest work.
 
 ## Checking
 

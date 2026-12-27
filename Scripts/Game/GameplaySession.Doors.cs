@@ -21,8 +21,6 @@ public partial class GameplaySession
     /// <summary>The doors of this zone, or null where there are none or EverQuest's files are not there.</summary>
     internal ZoneDoors? Doors { get; private set; }
     internal CombatSounds Sounds { get; private set; } = null!;
-    /// <summary>Takes the player to another zone when a teleporter is clicked. DoorDef.To says where.</summary>
-    internal Action<DoorDef>? DoorTravel { get; set; }
     private EqZoneMapper? _doorMapper;
     private readonly Dictionary<SpawnedNpc, Vector3> _doorWalkers = new();
     private float _doorWatch;
@@ -88,9 +86,7 @@ public partial class GameplaySession
         if (door.Def.Kind != DoorKind.Teleporter) return Doors!.Use(door);
         DoorDestination to = door.Def.To!;
         if (to.Zone == _world.ZoneCode) { StepThrough(to); return true; }
-        if (DoorTravel == null) { ShowMessage("This leads to another zone, and cannot be used yet."); return false; }
-        DoorTravel(door.Def);
-        return true;
+        return Travel(new SpellDestination(to.Zone, to.X, to.Y, to.Z, to.Heading));
     }
 
     private bool Unlock(DoorDef door)

@@ -346,7 +346,6 @@ internal sealed class ZonePopulation
         {
             result.Dialogs.AddRange(authored.Dialogs);
             result.Quests.AddRange(authored.Quests);
-            result.ZoneLines.AddRange(authored.ZoneLines);
             result.GuildHalls.AddRange(authored.GuildHalls);
             foreach (var npc in authored.Npcs) population.Adopt(npc, result, authored);
         }

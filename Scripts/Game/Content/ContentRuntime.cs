@@ -165,7 +165,6 @@ public sealed class QuestLog
 /// </summary>
 public sealed partial class ContentRuntime
 {
-    public const float ZoneLineCooldownSeconds = 3f;
 
     private readonly ZoneContentDef _zone;
     private readonly Func<float, float, float, float>? _groundHeight;
@@ -173,7 +172,6 @@ public sealed partial class ContentRuntime
     private readonly List<SpawnedNpc> _npcs = new();
     private readonly Dictionary<string, SpawnedNpc> _byId = new(StringComparer.OrdinalIgnoreCase);
     private readonly List<DialogOptionView> _dialogOptions = new();
-    private float _zoneLineCooldown;
 
     public ZoneContentDef Zone => _zone;
     public float OriginX { get; }
@@ -187,7 +185,6 @@ public sealed partial class ContentRuntime
     public string DialogText => DialogNode?.NpcText.Replace("%n", PlayerName) ?? "";
     internal string PlayerName { get; set; } = "";
     public bool InDialog => DialogNpc != null && DialogNode != null;
-    public ZoneLineDef? LastZoneLine { get; private set; }
     public string LastMessage { get; private set; } = "";
 
     public event Action? DialogChanged;
@@ -195,7 +192,6 @@ public sealed partial class ContentRuntime
     public event Action<QuestDef, QuestReward>? QuestCompleted;
     public event Action<QuestEntry, QuestStepState>? QuestProgress;
     public event Action<SpawnedNpc>? VendorRequested;
-    public event Action<ZoneLineDef>? ZoneLineCrossed;
     public event Action<SpawnedNpc, string>? NpcKilled;
     public event Action<string>? Message;
 
@@ -331,7 +327,6 @@ public sealed partial class ContentRuntime
     {
         if (dt <= 0f) return;
         dt = MathF.Min(dt, 0.5f);
-        _zoneLineCooldown = MathF.Max(0f, _zoneLineCooldown - dt);
 
         TickPopulation(dt);
 
@@ -675,34 +670,5 @@ public sealed partial class ContentRuntime
     {
         Quests.NotifyItem(itemId, amount, (entry, step) => QuestProgress?.Invoke(entry, step));
         if (InDialog) RefreshDialog();
-    }
-
-    // ---------------- Zone lines ----------------
-
-    /// <summary>
-    /// Checks whether a world position is inside an active zone-line radius. Returns the line once and
-    /// starts a 3 second cooldown; the Godot layer owns the actual zone switch.
-    /// </summary>
-    public ZoneLineDef? CheckZoneLines(float worldX, float worldZ)
-    {
-        if (_zoneLineCooldown > 0f) return null;
-        float localX = worldX - OriginX;
-        float localZ = worldZ - OriginZ;
-        foreach (ZoneLineDef line in _zone.ZoneLines)
-        {
-            float dx = localX - line.OffsetX;
-            float dz = localZ - line.OffsetZ;
-            if (dx * dx + dz * dz > line.RadiusMeters * line.RadiusMeters) continue;
-            _zoneLineCooldown = ZoneLineCooldownSeconds;
-            LastZoneLine = line;
-            ZoneLineCrossed?.Invoke(line);
-            return line;
-        }
-        return null;
-    }
-
-    public void ResetZoneLineCooldown()
-    {
-        _zoneLineCooldown = 0f;
     }
 }

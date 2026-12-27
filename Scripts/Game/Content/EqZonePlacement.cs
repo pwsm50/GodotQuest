@@ -121,7 +121,7 @@ public static class ZoneEqPlacement
     }
 
     /// <summary>
-    /// Rewrites offsets of every spawn, guild hall, roam path and zone line that carries EQ coordinates.
+    /// Rewrites offsets of every spawn, guild hall and roam path that carries EQ coordinates.
     /// Entries without EQ coordinates keep their existing focus-relative offsets (fallback when the zone
     /// has no regions file). Returns the number of entries converted.
     /// </summary>
@@ -200,15 +200,6 @@ public static class ZoneEqPlacement
                 Vector3 a = mapper.ToWorld(box[0], box[2], npc.EqZ), b = mapper.ToWorld(box[1], box[3], npc.EqZ);
                 point.Box = (MathF.Min(a.X, b.X) - focus.X, MathF.Max(a.X, b.X) - focus.X, MathF.Min(a.Z, b.Z) - focus.Z, MathF.Max(a.Z, b.Z) - focus.Z);
             }
-            resolved++;
-        }
-
-        foreach (ZoneLineDef line in def.ZoneLines)
-        {
-            if (!line.HasEqCoords) continue;
-            Vector3 world = mapper.ToWorld(line.EqX, line.EqY, line.EqZ);
-            line.OffsetX = world.X - focus.X;
-            line.OffsetZ = world.Z - focus.Z;
             resolved++;
         }
         return resolved;

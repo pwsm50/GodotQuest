@@ -414,7 +414,7 @@ internal static class ItemEffectChecks
         Check(moved is > 2f and < 16f, $"Shadow Step moves its caster {moved:0.0} m");
 
         string? asked = null;
-        game.SpellTravelRequested += (zone, _) => asked = zone;
+        game.TravelRequested += (zone, _) => asked = zone;
         await Use("circle_of_stones");
         Check(asked == "northkarana", $"Circle of Karana asks for the zone ({asked})");
         asked = null;

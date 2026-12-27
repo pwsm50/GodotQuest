@@ -29,8 +29,6 @@ public static partial class ClassicZoneContentDatabase
             "Arms, packs, and rations for the road to Qeynos Hills.",
             "rusty_short_sword", "rusty_dagger", "rusty_mace", "fine_steel_short_sword");
 
-        b.AddZoneLine("qeynos", 0f, 150f, 5f, 0f, -140f, 0f, "South gate of North Qeynos leads to South Qeynos.");
-        b.AddZoneLine("qeytoqrg", 0f, -155f, 6f, 0f, 150f, MathF.PI, "North gate of North Qeynos leads to Qeynos Hills; Surefall Glade lies west from there.");
         Register(b.Zone);
     }
 
@@ -62,9 +60,6 @@ public static partial class ClassicZoneContentDatabase
             "Fine steel, provisions, and travel gear from the Qeynos market.",
             "rusty_short_sword", "fine_steel_long_sword", "fine_steel_dagger", "rusty_mace");
 
-        b.AddZoneLine("qeynos2", 0f, -150f, 5f, 0f, 140f, MathF.PI, "North gate of South Qeynos leads to North Qeynos.");
-        b.AddZoneLine("erudsxing", 150f, 80f, 6f, -100f, -120f, 0f, "Qeynos docks: boat route to Erud's Crossing and Erudin.");
-        b.AddZoneLine("qcat", 60f, 150f, 4f, 0f, -120f, 0f, "Entrance to the Qeynos Catacombs beneath the city.");
         Register(b.Zone);
     }
 
@@ -91,7 +86,6 @@ public static partial class ClassicZoneContentDatabase
             "Druid reagents, trail food, and sturdy staves.",
             "rusty_quarterstaff", "rusty_long_sword", "fine_steel_great_staff");
 
-        b.AddZoneLine("qeytoqrg", 0f, -155f, 6f, 0f, 150f, MathF.PI, "The Surefall tunnel opens into Qeynos Hills.");
         Register(b.Zone);
     }
 
@@ -116,7 +110,6 @@ public static partial class ClassicZoneContentDatabase
             "Large axes, furs, and stout shields for the northern cold.",
             "rusty_short_sword", "rusty_long_sword", "fine_steel_battle_axe");
 
-        b.AddZoneLine("everfrost", 0f, -155f, 6f, 0f, 150f, MathF.PI, "Halas gates open onto Everfrost Peaks; Blackburrow lies beyond.");
         Register(b.Zone);
     }
 
@@ -144,8 +137,6 @@ public static partial class ClassicZoneContentDatabase
             "Pies, ale, and small blades from the hills of Rivervale.",
             "rusty_dagger", "rusty_short_sword", "fine_steel_dagger");
 
-        b.AddZoneLine("misty", -155f, 0f, 6f, 150f, 0f, MathF.PI * 0.5f, "Rivervale's west gate opens onto Misty Thicket.");
-        b.AddZoneLine("kithicor", -155f, 100f, 6f, 150f, -100f, MathF.PI * 0.5f, "Kithicor Forest lies beyond Misty Thicket (link shown for travel reference).");
         Register(b.Zone);
     }
 
@@ -172,9 +163,6 @@ public static partial class ClassicZoneContentDatabase
             "Dark steel, reagents, and silent blades from the Commons.",
             "rusty_dagger", "rusty_long_sword", "fine_steel_dagger", "fine_steel_long_sword");
 
-        b.AddZoneLine("neriakc", 0f, 150f, 5f, 0f, -140f, 0f, "South tunnel leads to Neriak Third Gate.");
-        b.AddZoneLine("neriaka", -150f, 0f, 5f, 130f, 0f, MathF.PI * 0.5f, "West tunnel leads to the Neriak Foreign Quarter.");
-        b.AddZoneLine("nektulos", -155f, 80f, 6f, 150f, -80f, MathF.PI * 0.5f, "Exit to Nektulos Forest is reached through the Neriak Foreign Quarter (neriaka).");
         Register(b.Zone);
     }
 
@@ -201,7 +189,6 @@ public static partial class ClassicZoneContentDatabase
             "Reagents, bone charms, and dark steel.",
             "rusty_dagger", "rusty_quarterstaff", "fine_steel_dagger");
 
-        b.AddZoneLine("neriakb", 0f, -150f, 5f, 0f, 140f, MathF.PI, "North tunnel leads to Neriak Commons.");
         Register(b.Zone);
     }
 
@@ -226,7 +213,6 @@ public static partial class ClassicZoneContentDatabase
             "Crude blades, swamp charms, and travel supplies.",
             "rusty_short_sword", "rusty_mace", "fine_steel_battle_axe");
 
-        b.AddZoneLine("innothule", 0f, 155f, 6f, 0f, -150f, 0f, "Grobb's gates open onto Innothule Swamp.");
         Register(b.Zone);
     }
 
@@ -251,7 +237,6 @@ public static partial class ClassicZoneContentDatabase
             "Heavy clubs, hides, and jungle supplies.",
             "rusty_long_sword", "rusty_mace", "fine_steel_warhammer");
 
-        b.AddZoneLine("feerrott", 0f, 155f, 6f, 0f, -150f, 0f, "Oggok's gates open onto the Feerrott.");
         Register(b.Zone);
     }
 }

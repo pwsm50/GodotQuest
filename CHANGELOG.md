@@ -4,6 +4,18 @@
 
 Camp Check is now EverQuest on every screen, in the window title, in reports and in log messages. Characters, settings and window positions stay in the folder they were in, `%APPDATA%\\Godot\\app_userdata\\Camp Check`.
 
+## Unreleased — EverQuest's quests
+
+Quests through Planes of Power now run from the original server scripts: 3,977 creatures talk, and there are 1,777 trades with a reward. Click a response or type the words in brackets. Hand items over from the dialog or by dropping them on the creature. The journal notes each trade you hear about. Quest items lie on the ground, new characters carry their guild note, and rewards change your factions. The Journeyman's Boots quest works. Gkzzallk and Hollish Tnoops can now appear. See [quests](docs/reference/quests.md) for the gaps.
+
+## Unreleased — Real zone lines, boats and travel spells
+
+Zone lines are now where EverQuest had them, in every classic zone, and you arrive where EverQuest put you, facing the right way. Before, they were guessed circles in about 25 zones, and dungeons had none. A zone you have not visited yet is prepared when you walk in. Falling out of the Plane of Sky lands you in East Freeport.
+
+Ships lie at the piers of Freeport, the Ocean of Tears, Butcherblock, Qeynos, Erud's Crossing and Erudin. Click one to sail. They do not move yet. Casters have Gate, druids their rings and circles, and wizards their gates, portals and the way to the Planes of Hate and Sky.
+
+Links through Planes of Power are in the data but closed. See [zone lines](docs/reference/zone-lines.md).
+
 ## Unreleased — Factions
 
 Every EverQuest faction up to Planes of Power now counts. Kills change your standing with the classic messages, and it is saved with your character. Guards and townspeople who hate you attack on sight and can be fought, so a dark elf is no longer safe in Kelethin. Merchants refuse people they dislike and charge friends less. You can attack peaceful townspeople by pressing attack twice, and their friends will help them. `/con` shows how the target regards you, and `/faction` lists your standings. See [factions](docs/reference/factions.md).

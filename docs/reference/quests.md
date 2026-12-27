@@ -1,0 +1,65 @@
+# Quests
+
+EverQuest's quests through Planes of Power run from their original server scripts. A creature says, takes and gives what its script says. Quests in zones that cannot be entered yet are included and start working when the zone opens.
+
+| | |
+| --- | --- |
+| Scripts | 5,548 in `Quests/`, unchanged, from [EQMacEmu/quests](https://github.com/EQMacEmu/quests) (commit 32a97f18) |
+| Creatures with a script | 3,977 in 173 zones |
+| Trades that give something | 1,777 |
+| Items on the ground | 453 spawn places |
+
+**Source.** This is the script collection of The Al`Kabor Project, an emulator of the Planes of Power era. It is a later reconstruction, not Verant's own code, and it may differ from March 2000. No complete period source was found.
+
+**Licence.** The scripts are under the GPLv3 (`Quests/LICENSE`). That matters if the game is ever published.
+
+## In the game
+
+- **Talk** with H or a click. The dialog shows what the creature said. Words in `[brackets]` that lead to an answer appear as responses, up to six. You can also type them in `/say`.
+- **Hand over.** When you carry what a creature wants, a "Give" response appears. You can also drop an item on the creature. It returns what it cannot use.
+- **Journal** (J). A trade is noted when its creature talks to you or when someone gives you an item for someone else.
+- **Items on the ground** are small bags with a name. Click one within 6 m.
+- **New characters** carry their guild note. Hand it to the guild master. Existing characters do not get one.
+- **Rewards** give items, money, experience and faction. One reward gives at most a quarter of a level, as in EverQuest, unless the script gives a percentage.
+- **Binding** through a script changes where Gate leads. It is saved.
+- The hand-written dialog of a creature gives way to its script. The hand-written kill quests stay as extra responses. They are not from EverQuest.
+- The keys and platforms of the [Plane of Sky](plane-of-sky.md) and the [raid conversations](raid-bosses.md#conversations) keep their own code.
+- 248 quest givers that later expansions added to classic zones stand there now.
+
+## How it works
+
+`QuestEngine` runs the Lua with MoonSharp and offers the emulator's interface: `eq.*` in `QuestEngine.Eq.cs`, creatures and players in `QuestThings.cs`. `QuestWorld` is what a script can see and change. `GameplaySession.Quests.cs` connects it to the running game.
+
+A second engine rehearses. It runs a creature's script against a pretend world to learn which words it answers and what it takes from you now. Nothing changes in the real game.
+
+- Scripts name creatures by TAKP number. Greater Faydark uses ProjectEQ's numbers, so its creatures are matched by name.
+- Script positions are server coordinates. Script headings run to 256 and player headings to 512.
+- A creature that a script removes for good comes back after an hour. This stands in for a server restart.
+- Creatures a script created are not saved. Marks, notes and the bind point are saved with the character.
+
+## Rebuilding
+
+```
+node tools/import-quests.cjs <EQMacEmu quests folder> <TAKP database dump .sql>
+```
+
+It writes `Quests/` and `Scripts/Game/Quests/Data/` (creatures, routes, ground items, starting notes). Do not edit either by hand.
+
+## Checking
+
+`CAMP_CHECK_QUESTS_ONLY` with `--self-test`:
+
+- `1` loads every script, talks to every creature, tries every trade and plays a few known quests.
+- A zone code talks to and trades with everyone in that zone in the running game, picks up an item, saves and lets two minutes pass.
+
+Six zones passed on a made-up map: Greater Faydark, Rathe Mountains, West Freeport, North Qeynos, Neriak Third Gate and the Plane of Sky. Nobody has played the quests with the real zones yet.
+
+## Known gaps
+
+- Creatures do not fight each other, so scripted battles between them do not play out.
+- A script cannot change a creature's race or looks.
+- Creatures of Kunark and later zones have no loot of their own yet, so quest pieces they should drop are missing.
+- No tradeskill combines, foraging or fishing. Quests that need their products can only be finished with items from elsewhere.
+- Emotes kept in the server's database rather than in a script are missing.
+- Items on the ground all look like a small bag.
+- Dying returns you to the guild hall, not to the bind point.

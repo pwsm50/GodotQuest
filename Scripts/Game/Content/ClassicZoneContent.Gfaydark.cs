@@ -52,11 +52,6 @@ public static partial class ClassicZoneContentDatabase
             "torch", "small_lantern", "large_lantern", "iron_ration", "ration", "water_flask", "mead", "bandages");
 
         // ----- Zone lines. Offsets come from the P99/Atlas map directions and are approximate relative to the focus. -----
-        b.AddZoneLine("crushbone", 0f, -170f, 6f, 0f, 140f, 0f, "Crushbone lies to the north of Greater Faydark; static orc camps ring the tunnel (P99/PEQ).");
-        b.AddZoneLine("felwithea", 155f, 45f, 4f, -150f, -25f, MathF.PI, "Road east from Kelethin leads to Northern Felwithe (P99: Felwithe is in the south-east of GFay).");
-        b.AddZoneLine("felwitheb", 155f, 90f, 4f, -150f, -25f, MathF.PI, "Road east leads to Southern Felwithe.");
-        b.AddZoneLine("butcher", -155f, 150f, 6f, 150f, -140f, 0f, "P99 map lists Butcherblock Mountains zone point at (-1564, 2609) in GFay.");
-        b.AddZoneLine("lfaydark", 120f, 165f, 6f, -100f, -150f, 0f, "Lesser Faydark lies along the southern edge of Greater Faydark (P99/EQ Atlas).");
 
         // ----- EQ coordinates (x, y, z in EQ order) from docs/reference/start_zones.json and PEQ research
         // (docs/reference/zone-population-research.md). They are converted with the zone regions file's
@@ -70,8 +65,6 @@ public static partial class ClassicZoneContentDatabase
         b.SetGuildHallEq("ROGUE", -216f, -504f, 161.09f);
 
         PopulateFaydark(b.Zone);
-        b.SetZoneLineEq("crushbone", -55f, 2600f, 19f);
-        b.SetZoneLineEq("butcher", 2609f, -1564f, 19f);
         Register(b.Zone);
     }
 }

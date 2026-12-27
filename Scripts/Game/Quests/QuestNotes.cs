@@ -1,3 +1,4 @@
+using CampCheck.Game.Combat;
 using CampCheck.Game.Content;
 using CampCheck.Game.Items;
 
@@ -31,6 +32,8 @@ public sealed class QuestRecord
 {
     public QuestMemory Memory { get; set; } = new();
     public List<QuestNote> Notes { get; set; } = [];
+    /// <summary>Where Gate leads once a soulbinder has moved it away from home.</summary>
+    public SpellDestination? Bind { get; set; }
 
     internal static string NameOf(int item) => DroppedItems.FindId(item) is { } id && ItemDatabase.Get(id) is { } def ? def.Name : "Item " + item;
 

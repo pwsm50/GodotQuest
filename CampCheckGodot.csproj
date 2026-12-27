@@ -24,6 +24,7 @@
     <EmbeddedResource Include="Scripts\Game\Content\Items.json" LogicalName="Items.json" />
     <EmbeddedResource Include="Scripts\Game\Content\Loot.items.json" LogicalName="Loot.items.json" />
     <EmbeddedResource Include="Scripts\Game\Content\Loot.tables.json" LogicalName="Loot.tables.json" />
+    <EmbeddedResource Include="Scripts\Game\Content\ZoneLines.json" LogicalName="ZoneLines.json" />
     <EmbeddedResource Include="Scripts\Game\Content\Merchants.json" LogicalName="Merchants.json" />
     <EmbeddedResource Include="Scripts\Game\Quests\Data\*.json" LogicalName="Quests.%(Filename)%(Extension)" />
     <!-- Runs the quest scripts, which are Lua. -->

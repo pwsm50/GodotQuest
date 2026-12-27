@@ -23,8 +23,6 @@ public static partial class ClassicZoneContentDatabase
             "Fine elven arms for the Koada'Dal and their allies.",
             "rusty_short_sword", "rusty_long_sword", "rusty_mace", "fine_steel_long_sword", "fine_steel_warhammer");
 
-        b.AddZoneLine("gfaydark", -150f, 20f, 5f, 150f, -45f, MathF.PI * 0.5f, "Northern Felwithe opens onto Greater Faydark east of Kelethin.");
-        b.AddZoneLine("felwitheb", 0f, 150f, 4f, 0f, -140f, 0f, "Northern and Southern Felwithe are joined inside the city.");
         Register(b.Zone);
     }
 
@@ -48,8 +46,6 @@ public static partial class ClassicZoneContentDatabase
             "Reagents, scroll cases, and spell components for the academy.",
             "rusty_quarterstaff", "fine_steel_dagger");
 
-        b.AddZoneLine("felwithea", 0f, -150f, 4f, 0f, 140f, MathF.PI, "Passage to Northern Felwithe.");
-        b.AddZoneLine("gfaydark", -150f, 10f, 5f, 150f, -80f, MathF.PI * 0.5f, "West gate of Southern Felwithe leads to Greater Faydark.");
         Register(b.Zone);
     }
 
@@ -70,8 +66,6 @@ public static partial class ClassicZoneContentDatabase
             "Sturdy dwarven steel, forged under the mountain.",
             "rusty_short_sword", "rusty_mace", "fine_steel_battle_axe", "fine_steel_long_sword");
 
-        b.AddZoneLine("kaladimb", 0f, -150f, 4f, 0f, 140f, MathF.PI, "Passage to North Kaladim.");
-        b.AddZoneLine("butcher", 155f, 0f, 6f, -150f, 0f, MathF.PI * 0.5f, "Kaladim's gates open into Butcherblock Mountains.");
         Register(b.Zone);
     }
 
@@ -95,8 +89,6 @@ public static partial class ClassicZoneContentDatabase
             "Plate, chain, and axes from the dwarven smiths.",
             "rusty_long_sword", "fine_steel_long_sword", "fine_steel_warhammer");
 
-        b.AddZoneLine("kaladima", 0f, 150f, 4f, 0f, -140f, 0f, "Passage to South Kaladim.");
-        b.AddZoneLine("butcher", -155f, 0f, 6f, 150f, 0f, MathF.PI * 0.5f, "Kaladim's gates open into Butcherblock Mountains.");
         Register(b.Zone);
     }
 
@@ -130,7 +122,6 @@ public static partial class ClassicZoneContentDatabase
             "Gears, blades, and clockwork curios from the workshops of Ak'Anon.",
             "rusty_dagger", "rusty_short_sword", "fine_steel_dagger", "fine_steel_warhammer");
 
-        b.AddZoneLine("steamfont", 150f, 0f, 6f, -150f, 0f, MathF.PI * 0.5f, "Ak'Anon opens onto Steamfont Mountains; Lesser Faydark lies beyond them.");
         Register(b.Zone);
     }
 }

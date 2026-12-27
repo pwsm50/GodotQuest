@@ -251,12 +251,15 @@ internal static class QuestChecks
         }
 
         game.QuestRecord.Memory.Set("test", "7", 0, 0, 0);
+        game.QuestRecord.Bind = new("gfaydark", 1, 2, 3, 4);
         var save = new CharacterSave();
         save.Capture(world);
         var copy = System.Text.Json.JsonSerializer.Deserialize<CharacterSave>(System.Text.Json.JsonSerializer.Serialize(save))!;
         Check(copy.QuestRecord!.Notes.Count == game.QuestRecord.Notes.Count && copy.QuestRecord.Memory.For(1, 1, 0).Any(m => m.Name == "test")
             && copy.QuestRecord.Notes.Zip(game.QuestRecord.Notes).All(p => p.First.Gives.Count == p.Second.Gives.Count && p.First.Wants.SequenceEqual(p.Second.Wants)), "a save round trip");
         Check(System.Text.Json.JsonSerializer.Deserialize<CharacterSave>("{}")!.QuestRecord == null, "an older save");
+        Check(copy.QuestRecord.Bind == game.QuestRecord.Bind, "the bind point was not saved");
+        game.QuestRecord.Bind = null;
 
         var clock = System.Diagnostics.Stopwatch.StartNew();
         int count = game.Content.Npcs.Count;

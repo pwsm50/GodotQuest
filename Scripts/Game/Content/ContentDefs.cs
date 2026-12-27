@@ -327,27 +327,6 @@ public sealed class RoamPathDef
     public float EqZ { get; set; }
 }
 
-/// <summary>Classic zone line. Positions are offsets (metres) from each zone's focus anchor.</summary>
-public sealed class ZoneLineDef
-{
-    public string Id { get; set; } = "";
-    public string FromZone { get; set; } = "";
-    public string ToZone { get; set; } = "";
-    public string ToZoneName { get; set; } = "";
-    public float OffsetX { get; set; }
-    public float OffsetZ { get; set; }
-    public float RadiusMeters { get; set; } = 5f;
-    public float DestinationOffsetX { get; set; }
-    public float DestinationOffsetZ { get; set; }
-    public float DestinationYawRadians { get; set; }
-    /// <summary>EQ zone coordinates of the trigger when known (for example the Crushbone tunnel).</summary>
-    public bool HasEqCoords { get; set; }
-    public float EqX { get; set; }
-    public float EqY { get; set; }
-    public float EqZ { get; set; }
-    public string Note { get; set; } = "";
-}
-
 public sealed class GuildHallDef
 {
     public string ZoneCode { get; set; } = "";
@@ -375,7 +354,6 @@ public sealed class ZoneContentDef
     public List<DialogNodeDef> Dialogs { get; set; } = new();
     public List<QuestDef> Quests { get; set; } = new();
     public List<RoamPathDef> RoamPaths { get; set; } = new();
-    public List<ZoneLineDef> ZoneLines { get; set; } = new();
     public List<GuildHallDef> GuildHalls { get; set; } = new();
     /// <summary>Creatures, routes and items that the zone's quest scripts use.</summary>
     internal ZonePopulation? Scripted { get; set; }

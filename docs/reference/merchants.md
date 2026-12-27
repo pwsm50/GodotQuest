@@ -18,7 +18,7 @@
 
 ## Scrolls
 
-Level 1 to 20 spells are still learned for free, and a scroll above that teaches its spell when bought. Scrolls that would teach the buyer nothing are listed, but cannot be bought: those of other classes, those already known, and those whose spell the game does not have. Merchants sell 650 different scrolls and the game lacks the spell for about 550 of them. A scroll starts to work by itself once an ability with its name is added to `Abilities.cs`.
+Level 1 to 20 spells are still learned for free, and a scroll above that teaches its spell when bought. Scrolls that would teach the buyer nothing are listed, but cannot be bought: those of other classes, those already known, and those whose spell the game does not have. Merchants sell 650 different scrolls and the game lacks the spell for about 500 of them. A scroll starts to work by itself once an ability with its name is added to `Abilities.cs`.
 
 Guild scroll sellers also keep the list of class spells they had before, because some of those have no scroll in the database.
 

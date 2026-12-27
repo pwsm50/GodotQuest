@@ -22,8 +22,6 @@ public partial class GameplaySession
 
     internal QuestEngine? Quests { get; private set; }
     internal QuestRecord QuestRecord { get; private set; } = new();
-    /// <summary>A quest changed the player's bind point.</summary>
-    internal event Action<int, SpellDestination>? QuestBound;
 
     private SessionQuestWorld _questWorld = null!;
     private RehearsalWorld _questStage = null!;
@@ -571,7 +569,7 @@ public partial class GameplaySession
         public override void Cast(SpawnedNpc npc, int spell, SpawnedNpc? target)
         {
             if (MobClassDatabase.Spell(spell) is not { } magic) { Log($"{Zone}: spell {spell} is not in the game"); return; }
-            if (target == null && magic.Destination is { } place) { _game.TravelBySpell(place.Zone, place); return; }
+            if (target == null && magic.Destination is { } place) { _game.Travel(place); return; }
             if (target != null && target != npc && Mob(target) == null) return;
             if (!_unseen.Contains(npc)) _game.Actors.PlayOneShot(npc.Id, AvatarAnimState.Cast);
             _game.Combat.MobCastNow(Mob(npc) ?? Caster(npc), magic, target == null ? null : Mob(target) ?? Caster(target));
@@ -632,18 +630,20 @@ public partial class GameplaySession
         public override void CastOnPlayer(int spell)
         {
             if (MobClassDatabase.Spell(spell) is not { } magic) { Log($"{Zone}: spell {spell} is not in the game"); return; }
-            if (magic.Destination is { } place) { _game.TravelBySpell(place.Zone, place); return; }
+            if (magic.Destination is { } place) { _game.Travel(place); return; }
             var at = _game._world.Player?.GlobalPosition ?? Vector3.Zero;
             _game.Combat.MobCastNow(new CombatMob { Id = -1, Name = Player.Name, Level = Player.Level, X = at.X, Y = at.Y, Z = at.Z, IsAttackable = false }, magic);
         }
         public override void Move(int zone, EqPlace to)
         {
             if (!ZoneCodes.TryGetValue(zone, out string? code)) { Log($"{Zone}: no zone {zone}"); return; }
-            _game.TravelBySpell(code, Destination(code, to));
+            _game.Travel(Destination(code, to));
         }
         public override void BindHere(int zone, EqPlace to)
         {
-            if (ZoneCodes.TryGetValue(zone, out string? code)) _game.QuestBound?.Invoke(zone, Destination(code, to));
+            if (!ZoneCodes.TryGetValue(zone, out string? code)) return;
+            _game.QuestRecord.Bind = Destination(code, to);
+            _game.ShowMessage($"Gate will now bring you back to {ZoneExits.NameOf(code)}.", 5.0);
         }
         private static SpellDestination Destination(string code, EqPlace to) => new(code, to.X, to.Y, to.Z, to.Heading * 2);
         public override void Rewarded(QuestGift gift) => _game._wasRewarded |= gift.Items.Count > 0 || gift.Copper > 0 || gift.Experience > 0;

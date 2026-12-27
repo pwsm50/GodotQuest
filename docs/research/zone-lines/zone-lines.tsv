@@ -1,0 +1,906 @@
+era	zone	number	from x, y, z	to x, y, z	leads to	arrival x, y, z	heading	source
+Classic	airplane	0	-2429, -2496, -2789	2386, 2319, -2769	freporte	-1570, -25, 20	same	client volume, database target
+Classic	airplane	1			oasis	415, -387, 132	0	no volume in the client: a door, a boat, a script or a stored-in-client line
+Classic	airplane	3			airplane	1108, 516, -8	same	no volume in the client: a door, a boat, a script or a stored-in-client line
+Classic	airplane	4			airplane	-434, -103, -359	same	no volume in the client: a door, a boat, a script or a stored-in-client line
+Classic	airplane	5			airplane	320, 564, -55	0	no volume in the client: a door, a boat, a script or a stored-in-client line
+Classic	airplane	6			airplane	-781, 1185, 130	same	no volume in the client: a door, a boat, a script or a stored-in-client line
+Classic	airplane	7			airplane	1089, -884, 412	same	no volume in the client: a door, a boat, a script or a stored-in-client line
+Classic	airplane	8			airplane	306, -750, 772	same	no volume in the client: a door, a boat, a script or a stored-in-client line
+Classic	airplane	9			airplane	-471, -984, 1013	same	no volume in the client: a door, a boat, a script or a stored-in-client line
+Classic	airplane	10			airplane	-1294, -262, 1221	same	no volume in the client: a door, a boat, a script or a stored-in-client line
+Classic	airplane	12			airplane	574, 1463, -765	250	no volume in the client: a door, a boat, a script or a stored-in-client line
+Classic	akanon	1000	-84, 56, 0	-70, 70, 14	steamfont	528, -2062, -110	same	client volume, database target
+Classic	arena	1	-857, -77, 5	-845, -40, 50	lakerathe	2696, 2345, 93	same	client volume, database target
+Classic	befallen	1	28, -63, 0	42, -56, 14	commons	596, -1162, -41	same	client volume, database target
+Classic	beholder	own	-1869, 891, -1	-1863, 915, 20	runnyeye	-14, -112, 3	same	target stored in the client
+Classic	beholder	own	-755, -1369, 0	-246, -1217, 1001	eastkarana	-2018, 3626.9, 3.4	same	target stored in the client
+Classic	beholder	1	-452, -1185, 38	-452, -1185, 38	eastkarana	-2284, 3371, 51	260	no volume in the client: a door, a boat, a script or a stored-in-client line
+Classic	beholder	2	-1846, 907, 5	-1846, 907, 5	runnyeye	-23.3, -116.7, 4	0	no volume in the client: a door, a boat, a script or a stored-in-client line
+Classic	blackburrow	2	-360, 100, 0	-330, 105, 15	everfrost	-530, -3058, -109	same	client volume, database target
+Classic	blackburrow	1	12, -171, 0	15, -155, 12	qeytoqrg	-1155, 3431, 4	same	client volume, database target
+Classic	blackburrow	7	149, 163, -155	149, 163, -155	jaggedpine	2730, 270, -2	340	no volume in the client: a door, a boat, a script or a stored-in-client line
+Classic	butcher	2	-193, 3135, -1	-169, 3139, 19	kaladima	42, -64, 4	same	client volume, database target
+Classic	butcher	3	-377, -2949, -5	-300, -2940, 142	cauldron	262, 2856, 473	same	client volume, database target
+Classic	butcher	1	-3104, -1352, 0	-3089, -1288, 150	gfaydark	2673, -1650, 1	same	client volume, database target
+Classic	butcher	4	3239, 1355, 12	3239, 1355, 12	oot	-9171.4, 410.1, 10	462	no volume in the client: a door, a boat, a script or a stored-in-client line
+Classic	butcher	77			poknowledge	474, 829, -157	511	no volume in the client: a door, a boat, a script or a stored-in-client line
+Classic	cauldron	1	222, 2866, 464	299, 2875, 612	butcher	-337, -2935, 1	same	client volume, database target
+Classic	cauldron	3	-650, -2046, 88	-607, -2037, 116	unrest	330, 64, 2	same	client volume, database target
+Classic	cauldron	2	-1026, -1192, -341	-990, -1186, -230	kedge	30, 110, 326	same	client volume, database target
+Classic	cazicthule	1	-84, 0, 0	-56, 46, 12	feerrott	-107, -1464, 52	5	client volume, database target
+Classic	commons	own	4199, 872, -56	4251, 888, 26	kithicor	-1089, 1474.6, -51	same	target stored in the client
+Classic	commons	own	585, -1170, -44	611, -1162, -23	befallen	35, -64, 0	same	target stored in the client
+Classic	commons	own	-1682, -1281, -218	-1654, 1317, 529	ecommons	5047.1, same, same	same	target stored in the client
+Classic	commons	0			nexus	0, 0, -32	128	no volume in the client: a door, a boat, a script or a stored-in-client line
+Classic	commons	1	4180, 900, -48	4180, 900, -48	kithicor	-1091, 1470, -50	310	no volume in the client: a door, a boat, a script or a stored-in-client line
+Classic	commons	2	-1621, 999999, 999999	-1621, 999999, 999999	ecommons	5049, same, same	same	no volume in the client: a door, a boat, a script or a stored-in-client line
+Classic	commons	3	597, -1146, -39	597, -1146, -39	befallen	21, -77, 3	384	no volume in the client: a door, a boat, a script or a stored-in-client line
+Classic	crushbone	1	142, -678, 0	187, -673, 41	gfaydark	-53, 2608, 16	same	client volume, database target
+Classic	eastkarana	2	-2226, 3633, 0	-1717, 3785, 383	beholder	-443, -1187, 32	66	client volume, database target
+Classic	eastkarana	1	1146, -47, -129	1253, 72, 218	northkarana	-3080, 14.1, -34	130	client volume, database target
+Classic	eastkarana	3	-8357, -3115, 682	-8320, -3099, 755	highpass	109, 835, 3.1	260	client volume, database target
+Classic	ecommons	own	5050, -1281, -218	5078, 1317, 529	commons	-1651, same, same	same	target stored in the client
+Classic	ecommons	own	547, 1553, -43	702, 1581, 207	nektulos	-645.6, -2698, -20	same	target stored in the client
+Classic	ecommons	own	-1626, -596, -59	-1600, 601, 130	freportw	796, same, -28	same	target stored in the client
+Classic	ecommons	1	-170, -2535, -5	-150, -2396, 50	nro	2903, 2603, 1	same	client volume, database target
+Classic	ecommons	2	5050, 515, -42	5050, 515, -42	commons	-1652, same, same	same	no volume in the client: a door, a boat, a script or a stored-in-client line
+Classic	ecommons	3	-1600, 9, -51	-1600, 9, -51	freportw	775, same, -24	same	no volume in the client: a door, a boat, a script or a stored-in-client line
+Classic	ecommons	4	641, 1553, -18	641, 1553, -18	nektulos	-514, -2679, -18	same	no volume in the client: a door, a boat, a script or a stored-in-client line
+Classic	erudnext	own	-24, -336, 37	8, -320, 58	erudnext	-183, -774, 54	same	target stored in the client
+Classic	erudnext	own	-190, -650, 75	-178, -640, 82	erudnint	805, 711, 21	0	target stored in the client
+Classic	erudnext	own	-188, -648, 76	-180, -642, 82	erudnint	805, 711, 21	380	target stored in the client
+Classic	erudnext	own	-282, -648, 69	-276, -642, 74	erudnext	-8, -394, 38	510	target stored in the client
+Classic	erudnext	own	-284, -650, 68	-274, -640, 74	erudnext	-8, -394, 38	same	target stored in the client
+Classic	erudnext	2	-314, -1413, 37	-308, -1407, 64	erudnext	-311, -1410, -40	same	client volume, database target
+Classic	erudnext	1	-258, -1395, -43	-252, -1389, -32	erudnext	-185, -1410, 40	same	client volume, database target
+Classic	erudnext	3	-192, -1567, -48	-176, -1559, -16	tox	296, 2550, -48	same	client volume, database target
+Classic	erudnext	4	-189, -644, 78	-189, -644, 78	erudnint	807, 712, 22	384	no volume in the client: a door, a boat, a script or a stored-in-client line
+Classic	erudnint	own	798, 704, 4	814, 720, 14	erudnext	-183, -774, 54	0	target stored in the client
+Classic	erudnint	1			erudnint	806, 712, 22	462	no volume in the client: a door, a boat, a script or a stored-in-client line
+Classic	erudnint	2	793, 715, 4	793, 715, 4	erudnext	-182, -770, 54	0	no volume in the client: a door, a boat, a script or a stored-in-client line
+Classic	erudsxing	1			erudnext	325, 115, 23.8	208	no volume in the client: a door, a boat, a script or a stored-in-client line
+Classic	everfrost	1	333, 3734, -2	415, 3762, 42	halas	-73, -649, 5	same	client volume, database target
+Classic	everfrost	2	-548, -3075, -119	-503, -3070, -89	blackburrow	-340, 95, 4	same	client volume, database target
+Classic	everfrost	4	-4163, 4751, -98	-4151, 4762, -86			same	no known target, does nothing
+Classic	everfrost	3	-7101, 1984, -81	-7082, 2058, 12	permafrost	100, -60, 4	same	client volume, database target
+Classic	everfrost	77	-75, 2884, -60	-75, 2884, -60	poknowledge	131, 846, -157	511	no volume in the client: a door, a boat, a script or a stored-in-client line
+Classic	fearplane	1	470, 830, 137	490, 845, 169	feerrott	2605, -2288, 1	462	client volume, database target
+Classic	feerrott	2	3333, 364, 0	3507, 435, 105	rathemtn	-3083, 415, 2	same	client volume, database target
+Classic	feerrott	4	778, 1676, 54	842, 1686, 115	oggok	-99, -385, 1	same	client volume, database target
+Classic	feerrott	5	2576, -2389, 21	2631, -2385, 99	fearplane	1029, -773, 108	1	client volume, database target
+Classic	feerrott	3	-126, -1476, 37	-95, -1470, 77	cazicthule	-66, 59, 4	7.6	client volume, database target
+Classic	feerrott	1	-3150, -1198, -14	-3130, -1093, 36	innothule	1900, -1137, -11	same	client volume, database target
+Classic	feerrott	77			poknowledge	444, -844, -157	255	no volume in the client: a door, a boat, a script or a stored-in-client line
+Classic	felwithea	2	-728, 350, -14	-714, 378, 0	felwitheb	-834, 244, -10	same	client volume, database target
+Classic	felwithea	3	210, 28, 0	238, 56, 28	gfaydark	-2632, -1931, 21	same	client volume, database target
+Classic	felwithea	1	-2595, -1943, 25	-2595, -1943, 25	gfaydark	255, 6, 3	130	no volume in the client: a door, a boat, a script or a stored-in-client line
+Classic	felwitheb	1	-840, 210, -14	-826, 238, 0	felwithea	-720, 344, -10	same	client volume, database target
+Classic	felwitheb	2	-588, 430, 31	-582, 442, 52	felwitheb	-497, 524, -2	176	client volume, database target
+Classic	felwitheb	3	-608, 456, 31	-596, 462, 52	felwitheb	-602, 583, -5	43	client volume, database target
+Classic	felwitheb	4	-622, 430, 31	-616, 442, 52	felwitheb	-717, 484, -4	469	client volume, database target
+Classic	felwitheb	6	-536, 740, 4	-530, 752, 22	felwitheb	-587, 301, -10	494	client volume, database target
+Classic	felwitheb	7	-924, 548, 4	-916, 560, 24	felwitheb	-587, 301, -10	494	client volume, database target
+Classic	felwitheb	5	-342, 498, 4	-336, 510, 24	felwitheb	-587, 301, -10	494	client volume, database target
+Classic	freporte	53	336, -182, -98	350, -168, -84	freportw	-1632, -740, -94	same	client volume, database target
+Classic	freporte	11	-1279, -1899, -56	-120, -1299, 30	nro	same, 4154, -26	same	client volume, database target
+Classic	freporte	9	-378, 434, -28	-364, 462, 30	freportw	-926, -84, -28	same	client volume, database target
+Classic	freporte	10	-70, 112, -28	-56, 126, 30	freportw	-622, -418, -28	same	client volume, database target
+Classic	freportn	52	-476, -70, -23	-434, -14, -21	freportw	-581, 730, -18	same	client volume, database target
+Classic	freportn	7	-98, -406, -28	-70, -392, 150	freportw	-700, 267, same	same	client volume, database target
+Classic	freportn	8	476, -448, -14	504, -434, 150	freportw	-124, 227, same	same	client volume, database target
+Classic	freportn	51	700, 364, -14	714, 378, 0	freportw	-275, 1590, 4	same	client volume, database target
+Classic	freportw	53	-1637, -728, -98	-1623, -714, -84	freporte	344, -155, -94	same	client volume, database target
+Classic	freportw	6	-662, 94, -41	-654, 102, -28	freportw	-682, 147, -13	same	client volume, database target
+Classic	freportw	9	-630, -434, -28	-616, -420, 150	freporte	-64, 100, -24	same	client volume, database target
+Classic	freportw	10	-924, -98, -28	-910, -70, 150	freporte	-360, 448, -28	same	client volume, database target
+Classic	freportw	7	-714, 280, -28	-686, 294, 150	freportn	-83, -376, same	same	client volume, database target
+Classic	freportw	52	-588, 742, -23	-546, 798, -21	freportn	-441, -2, -18	same	client volume, database target
+Classic	freportw	12	800, -580, -28	1399, 580, 150	ecommons	-1592, same, -50	same	client volume, database target
+Classic	freportw	5	-720, 154, -12	-712, 162, -1	freportw	-656, 12, -55	same	client volume, database target
+Classic	freportw	8	-140, 238, -14	-112, 252, 150	freportn	589, -352, same	same	client volume, database target
+Classic	freportw	51	-266, 1581, 0	-252, 1595, 14	freportn	722, 372, -8	same	client volume, database target
+Classic	freportw	177			poknowledge	-234, -406, -157	258	no volume in the client: a door, a boat, a script or a stored-in-client line
+Classic	gfaydark	4	-93, 2614, 0	-9, 2623, 89	crushbone	162, -660, 4	same	client volume, database target
+Classic	gfaydark	3	2678, -1683, -9	2689, -1618, 141	butcher	-3082, -1320, 1	same	client volume, database target
+Classic	gfaydark	2	-1162, -2645, 0	-1064, -2629, 150	lfaydark	-1202, 2175, 1	same	client volume, database target
+Classic	gfaydark	1	-2654, -1952, 0	-2638, -1913, 67	felwithea	200, 40, 4	same	client volume, database target
+Classic	gfaydark	177	-744, -182, -1	-744, -182, -1	poknowledge	882, 838, -157	2	no volume in the client: a door, a boat, a script or a stored-in-client line
+Classic	gfaydark	178	-1820, -2245, 0	-1820, -2245, 0	poknowledge	97, 812, -157	380	no volume in the client: a door, a boat, a script or a stored-in-client line
+Classic	grobb	1	40, -142, 0	60, -138, 30	innothule	-615, -2754, -32	same	client volume, database target
+Classic	gukbottom	5	-210, 1190, -84	-196, 1204, -70	guktop	-192, 1196, -78	same	client volume, database target
+Classic	gukbottom	1	-32, 1593, -122	42, 1673, -85	guktop	359, 1630, -88	same	client volume, database target
+Classic	gukbottom	2	-2, 1485, -98	38, 1501, -85	guktop	-59, 1527, -94	165	client volume, database target
+Classic	gukbottom	4	630, 1106, -90	658, 1120, -76	guktop	608, 1134, -81	0	client volume, database target
+Classic	gukbottom	3	72, -128, -237	82, -126, -225	guktop	0, 0, 5	0	client volume, database target
+Classic	gukbottom	7			guktop	359, 1630, -88	same	no volume in the client: a door, a boat, a script or a stored-in-client line
+Classic	guktop	1	262, 1619, -99	342, 1683, -85	gukbottom	-136, 1667, -98	360	client volume, database target
+Classic	guktop	7	262, 1619, -85	342, 1683, -70	gukbottom	-136, 1667, -98	360	client volume, database target
+Classic	guktop	4	602, 1106, -90	630, 1120, -73	gukbottom	650, 1127, -85	0	client volume, database target
+Classic	guktop	5	-210, 1190, -84	-196, 1204, -70	gukbottom	-212, 1196, -78	same	client volume, database target
+Classic	guktop	2	-122, 1533, -102	-84, 1565, -82	gukbottom	-13, 1498, -94	419	client volume, database target
+Classic	guktop	6	42, -70, 0	56, -56, 14	innothule	-823, 143, -11	same	client volume, database target
+Classic	halas	1	-101, -706, 0	-51, -694, 39	everfrost	380, 3684, 5	196	client volume, database target
+Classic	highkeep	2	105, 56, 0	126, 70, 14	highpass	-107, -88.6, 3.1	1.6	client volume, database target
+Classic	highkeep	1	105, -98, 0	126, -84, 14	highpass	-106.1, 63.3, 3.1	256	client volume, database target
+Classic	highpass	2	84, -1008, 0	98, -987, 60	kithicor	4892, 557, 691	same	client volume, database target
+Classic	highpass	own	-140, -98, 0	-119, 70, 14	highkeep	99, same, same	same	target stored in the client
+Classic	highpass	1	98, 847, 0	112, 868, 60	eastkarana	-8338, -3097, 690	same	client volume, database target
+Classic	highpass	3	-113, -91, 4	-113, -91, 4	highkeep	92, -92, 3.1	0	no volume in the client: a door, a boat, a script or a stored-in-client line
+Classic	highpass	4	-113, 63, 4	-113, 63, 4	highkeep	92, 62, 3.1	256	no volume in the client: a door, a boat, a script or a stored-in-client line
+Classic	innothule	1	1077, 2527, -36	1180, 2656, 89	sro	1139, -3192, same	same	client volume, database target
+Classic	innothule	4	-832, 132, -12	-829, 154, 6	guktop	34, -52, 4	same	client volume, database target
+Classic	innothule	2	1901, -1198, -14	1920, -1093, 36	feerrott	-3128, -1133, -10	same	client volume, database target
+Classic	innothule	3	-629, -2752, -52	-601, -2750, 75	grobb	50, -130, 5	same	client volume, database target
+Classic	innothule	77			poknowledge	95, -812, -157	384	no volume in the client: a door, a boat, a script or a stored-in-client line
+Classic	kaladima	3	-272, 394, 0	-256, 398, 24	kaladimb	-224, 354, 4	0	client volume, database target
+Classic	kaladima	2	328, 426, -22	344, 430, -2	kaladimb	340, 416, -22	0	client volume, database target
+Classic	kaladima	1	36, -96, 0	48, -84, 16	butcher	-179, 3131, 1	same	client volume, database target
+Classic	kaladimb	2	-230, 346, 0	-216, 350, 24	kaladima	-264, 390, 4	256	client volume, database target
+Classic	kaladimb	1	334, 406, -24	350, 410, 0	kaladima	334, 422, -6	256	client volume, database target
+Classic	kedge	1	20, 115, 300	40, 120, 350	cauldron	-1009, -1182, -334	same	client volume, database target
+Classic	kerraridge	1	-960, 400, 20	-950, 430, 40	tox	2653, -512, -34	same	client volume, database target
+Classic	kithicor	2	3811, 2024, 460	3840, 2031, 476	rivervale	-282, -369, 5	same	client volume, database target
+Classic	kithicor	1	4874, 558, 682	4912, 575, 755	highpass	91, -979, 6	same	client volume, database target
+Classic	kithicor	3	-1126, 1476, -56	-1074, 1491, 26	commons	4216, 904.3, -49	462	client volume, database target
+Classic	lakerathe	3	1112, 4377, -10	1195, 4397, 45	southkarana	1156, -8563, 4	same	client volume, database target
+Classic	lakerathe	2	2700, 2328, 90	2712, 2364, 135	arena	-841, -59, 9	same	client volume, database target
+Classic	lakerathe	1	-2343, 2457, 0	-2289, 2627, 248	rathemtn	3036, 3411, -2	same	client volume, database target
+Classic	lavastorm	77	319, 1358, 142	343, 1364, 163	soltemple	56, 250, 3	same	client volume, database target
+Classic	lavastorm	own	475, 897, 46	494, 900, 67	soldungb	-265, -413, -112	same	target stored in the client
+Classic	lavastorm	own	214, 779, 123	239, 783, 143	soldunga	-525, -443, 70	same	target stored in the client
+Classic	lavastorm	1	-1069, -960, 0	-1060, -918, 70	najena	856, -15, 5	same	client volume, database target
+Classic	lavastorm	own	-413, -2197, -73	23, -2125, 270	nektulos	289.2, 3107.3, -17	same	target stored in the client
+Classic	lavastorm	31	227, 783, 128	227, 783, 128	soldunga	-525, -443, 70	same	no volume in the client: a door, a boat, a script or a stored-in-client line
+Classic	lavastorm	25	-205, -2091, -14	-205, -2091, -14	nektulos	289, 3107, -17	same	no volume in the client: a door, a boat, a script or a stored-in-client line
+Classic	lavastorm	32	484, 911, 55	484, 911, 55	soldungb	-265, -413, -112	same	no volume in the client: a door, a boat, a script or a stored-in-client line
+Classic	lavastorm	88	331, 1344, 149	331, 1344, 149	soltemple	56, 250, 3	same	no volume in the client: a door, a boat, a script or a stored-in-client line
+Classic	lavastorm	2			lavastorm	483, 905, 57	same	no volume in the client: a door, a boat, a script or a stored-in-client line
+Classic	lfaydark	3	3325, -1112, -4	3392, -1104, 116	mistmoore	126, -347, -182	same	client volume, database target
+Classic	lfaydark	2	-1248, 2180, 0	-1150, 2196, 150	gfaydark	-1113, -2624, 1	same	client volume, database target
+Classic	lfaydark	1	-2195, 865, -14	-2185, 958, 161	steamfont	2205, 579, -112	same	client volume, database target
+Classic	lfaydark	9	3875, -120, -38	3875, -120, -38	neriakc	-1775, 910, -75	226	no volume in the client: a door, a boat, a script or a stored-in-client line
+Classic	mistmoore	1	112, -392, -182	154, -350, -112	lfaydark	3359, -1115, 4	same	client volume, database target
+Classic	misty	1	1404, -849, -14	1458, -835, 10	runnyeye	152, 228, 6	same	client volume, database target
+Classic	misty	2	-2600, 387, -14	-2588, 425, 19	rivervale	78, -79, 5	same	client volume, database target
+Classic	misty	77			poknowledge	1227, 830, -157	511	no volume in the client: a door, a boat, a script or a stored-in-client line
+Classic	najena	1	870, -30, 0	900, 0, 50	lavastorm	-1058, -936, 13	same	client volume, database target
+Classic	nektulos	own	164, 3112, -47	422, 3176, 203	lavastorm	-198.6, -2121, -17	same	target stored in the client
+Classic	nektulos	own	-1135, 2238, -4	-1083, 2251, 23	neriaka	154, 53, 28	same	target stored in the client
+Classic	nektulos	own	1467, -542, -210	1680, -167, 145	zone 900	-1476, -410, -8	same	added long after Planes of Power, does nothing
+Classic	nektulos	own	-725, -2734, -29	-586, -2701, 198	ecommons	627.7, 1549.7, -20	same	target stored in the client
+Classic	nektulos	1			neriaka	154, 53, 28	260	no volume in the client: a door, a boat, a script or a stored-in-client line
+Classic	nektulos	2			ecommons	627, 1549, -20	220	no volume in the client: a door, a boat, a script or a stored-in-client line
+Classic	nektulos	77			poknowledge	132, -841, -157	257	no volume in the client: a door, a boat, a script or a stored-in-client line
+Classic	nektulos	30			ecommons	798, 1355, -18	174	no volume in the client: a door, a boat, a script or a stored-in-client line
+Classic	nektulos	50			neriaka	154, 53, 28	256	no volume in the client: a door, a boat, a script or a stored-in-client line
+Classic	nektulos	3	289, 3107, -17	289, 3107, -17	lavastorm	-205, -2091, -14	0	no volume in the client: a door, a boat, a script or a stored-in-client line
+Classic	neriaka	1	-462, -245, 14	-448, -224, 28	neriakb	same, -242, same	same	client volume, database target
+Classic	neriaka	2	-406, 70, -14	-364, 98, 14	neriakb	-367, same, same	same	client volume, database target
+Classic	neriaka	3	140, 56, 28	168, 98, 42	nektulos	-1105, 2252, 1	same	client volume, database target
+Classic	neriakb	3	-861, 203, -42	-847, 224, -30	neriakc	same, 206, same	same	client volume, database target
+Classic	neriakb	2	-364, 70, -14	-322, 98, 14	neriaka	-361, same, same	same	client volume, database target
+Classic	neriakb	1	-462, -266, 14	-448, -245, 28	neriaka	same, -247, same	same	client volume, database target
+Classic	neriakc	2	-1873, 784, -112	-1847, 798, -98	lfaydark	1146, -876, -1	252	client volume, database target
+Classic	neriakc	1	-861, 182, -42	-847, 203, -30	neriakb	same, 200, same	same	client volume, database target
+Classic	northkarana	own	3271, -5764, -226	3824, 2225, 521	qey2hh1	-15995, same, same	same	target stored in the client
+Classic	northkarana	own	-3240, -78, -206	-3100, 99, 726	eastkarana	1141.4, 11.5, same	same	target stored in the client
+Classic	northkarana	own	1142, -4615, -209	1277, -4508, 687	southkarana	907.6, 2889.4, same	same	target stored in the client
+Classic	northkarana	1	3270, 999999, -1	3270, 999999, -1	qey2hh1	-15995, same, same	same	no volume in the client: a door, a boat, a script or a stored-in-client line
+Classic	northkarana	2	1066, 999999, -3	1066, 999999, -3	eastkarana	990, 13, -34	382	no volume in the client: a door, a boat, a script or a stored-in-client line
+Classic	northkarana	3	999999, -4510, -30	999999, -4510, -30	southkarana	895, 2700, -30	256	no volume in the client: a door, a boat, a script or a stored-in-client line
+Classic	northkarana	0			nexus	0, 0, -32	128	no volume in the client: a door, a boat, a script or a stored-in-client line
+Classic	northkarana	6	1206, -3686, -7	1206, -3686, -7	nexus	0, 0, -25	0	no volume in the client: a door, a boat, a script or a stored-in-client line
+Classic	nro	3	2903, 2535, -5	2923, 2673, 50	ecommons	-152, -2461, 4	same	client volume, database target
+Classic	nro	1	-263, 4176, -37	958, 4196, 262	freporte	same, -1296, -56	same	client volume, database target
+Classic	nro	2	-1457, -1925, -72	1569, -1889, 180	oasis	same, 2539, same	same	client volume, database target
+Classic	nro	4			iceclad	390, 5330, -15	322	no volume in the client: a door, a boat, a script or a stored-in-client line
+Classic	oasis	1	-1457, 2545, -72	1569, 2582, 180	nro	same, -1886, same	same	client volume, database target
+Classic	oasis	2	71, -1972, -89	282, -1906, 305	sro	same, 1530, 8	same	client volume, database target
+Classic	oasis	3			overthere	0, 0, 3	0	no volume in the client: a door, a boat, a script or a stored-in-client line
+Classic	oggok	1	-120, -402, 0	-78, -396, 58	feerrott	808, 1672, 58	same	client volume, database target
+Classic	oggok	0	-129, -306, 160	303, 78, 600			same	no known target, does nothing
+Classic	paineel	12	751, 875, -81	761, 881, -71	paineel	658, 1065, -40	256	client volume, database target
+Classic	paineel	3	-889, 735, -37	-875, 756, -25	warrens	-914, 748, -34	388	client volume, database target
+Classic	paineel	2	-948, 611, -98	-936, 647, -86	hole	-940, 628, -94	483	client volume, database target
+Classic	paineel	15	211, 477, 42	223, 489, 55	paineel	658, 1091, -41	0	client volume, database target
+Classic	paineel	4	84, 406, -98	448, 770, -84	hole	292, 626, -197	399	client volume, database target
+Classic	paineel	1	80, 891, 0	133, 954, 20	tox	-429, -2607, -42	40	client volume, database target
+Classic	paineel	13	653, 1079, -39	663, 1084, -29	paineel	217, 464, 41	0	client volume, database target
+Classic	paineel	14	653, 1072, -39	663, 1077, -29	paineel	755, 886, -77	0	client volume, database target
+Classic	paineel	11	540, 954, -80	545, 964, -70	paineel	525, 906, -121	256	client volume, database target
+Classic	paineel	10	520, 911, -122	530, 916, -112	paineel	551, 959, -79	128	client volume, database target
+Classic	paineel	5			paineel	same, 725, same	same	no volume in the client: a door, a boat, a script or a stored-in-client line
+Classic	paw	1	48, -160, 0	80, -128, 16	southkarana	931, -3143, -11	same	client volume, database target
+Classic	permafrost	1	120, -80, 0	160, -40, 40	everfrost	-7073, 2022, -55	130	client volume, database target
+Classic	qcat	1	154, -182, -84	168, -168, -70	qeynos	127, -189, -90	130	client volume, database target
+Classic	qcat	5	112, 630, -42	126, 644, -28	qeynos2	90, 175, -38	462	client volume, database target
+Classic	qcat	6	210, 882, -42	224, 896, 196	qeynos2	340, 190, -30	462	client volume, database target
+Classic	qcat	99	-56, 1050, -28	-42, 1064, 392	qeynos2	-160, 321, 4	462	client volume, database target
+Classic	qcat	3	-70, 224, -42	-56, 238, 196	qeynos	-483, 175, -27	462	client volume, database target
+Classic	qcat	4	-182, 336, -42	-168, 350, 196	qeynos	-553, 273, -62	462	client volume, database target
+Classic	qcat	2	-294, 210, -42	-280, 224, -28	qeynos	-608, -147, -24	130	client volume, database target
+Classic	qcat	7			tox	-852, 1122, -50	38	no volume in the client: a door, a boat, a script or a stored-in-client line
+Classic	qey2hh1	1	60, -132, -17	109, 165, 128	qeytoqrg	-2449, 1238, -2	same	client volume, database target
+Classic	qey2hh1	own	-16618, -5211, -132	-15999, 2229, 566	northkarana	3269.8, same, same	same	target stored in the client
+Classic	qey2hh1	2			northkarana	3269.8, same, same	same	no volume in the client: a door, a boat, a script or a stored-in-client line
+Classic	qeynos	22	98, -196, -98	112, -182, -84	qcat	147, -175, -77	same	client volume, database target
+Classic	qeynos	own	-84, 595, -1	-70, 616, 20	qeynos2	357, -30, same	same	target stored in the client
+Classic	qeynos	4	-560, 266, -308	-546, 280, -84	qcat	-184, 307, -38	500	client volume, database target
+Classic	qeynos	own	-448, 469, -1	-434, 490, 20	qeynos2	-7, -155, same	same	target stored in the client
+Classic	qeynos	3	-490, 168, -238	-476, 182, -56	qcat	-58, 230, -78	258	client volume, database target
+Classic	qeynos	33	-630, -154, -28	-616, -140, -14	qcat	-301, 217, -38	same	client volume, database target
+Classic	qeynos	1	-442, 464, 2	-442, 464, 2	qeynos2	-5, -151, 1.5	0	no volume in the client: a door, a boat, a script or a stored-in-client line
+Classic	qeynos	2	-80, 586, 2	-80, 586, 2	qeynos2	356, -26, 1.5	0	no volume in the client: a door, a boat, a script or a stored-in-client line
+Classic	qeynos2	2	-754, -208, -391	-604, -58, 28	qeynos2	-153, -30, 9	250	client volume, database target
+Classic	qeynos2	own	-14, -182, -1	0, -161, 20	qeynos	-440, 464, same	same	target stored in the client
+Classic	qeynos2	99	-168, 294, -252	-154, 308, -28	qcat	-49, 1057, -43	same	client volume, database target
+Classic	qeynos2	5	70, 168, -42	84, 182, -28	qcat	105, 637, -38	same	client volume, database target
+Classic	qeynos2	own	350, -56, -1	364, -35, 20	qeynos	-76, 590, same	same	target stored in the client
+Classic	qeynos2	6	336, 182, -322	350, 196, -42	qcat	217, 889, -50	same	client volume, database target
+Classic	qeynos2	own	-1100, 1399, 0	1100, 1999, 80	qeytoqrg	same, -350, same	same	target stored in the client
+Classic	qeynos2	1	-481, -166, 33	-471, -156, 47	qeynos2	-714, -168, -10	same	client volume, database target
+Classic	qeynos2	9	999999, 1272, 3	999999, 1272, 3	qeytoqrg	same, -220, 4	5.2	no volume in the client: a door, a boat, a script or a stored-in-client line
+Classic	qeynos2	4			qcat	141, -175, -80	384	no volume in the client: a door, a boat, a script or a stored-in-client line
+Classic	qeynos2	14			qeynos2	756, 893, -82	0	no volume in the client: a door, a boat, a script or a stored-in-client line
+Classic	qeynos2	77			poknowledge	-289, 147, -157	383	no volume in the client: a door, a boat, a script or a stored-in-client line
+Classic	qeynos2	7	-5, -151, 2	-5, -151, 2	qeynos	-442, 464, 1.5	259	no volume in the client: a door, a boat, a script or a stored-in-client line
+Classic	qeynos2	8	356, -26, 2	356, -26, 2	qeynos	-80, 586, 1.5	259	no volume in the client: a door, a boat, a script or a stored-in-client line
+Classic	qeytoqrg	4	56, 5199, -8	112, 5222, 16	qrg	114, -611, 5	same	client volume, database target
+Classic	qeytoqrg	3	-1136, 3422, -1	-1127, 3442, 17	blackburrow	16.1, -162.1, 3.8	same	client volume, database target
+Classic	qeytoqrg	1	-1198, -951, -9	1208, -351, 305	qeynos2	same, 1395, same	same	client volume, database target
+Classic	qeytoqrg	2	-2541, 981, -22	-2468, 1422, 145	qey2hh1	45, 36, same	same	client volume, database target
+Classic	qrg	own	96, -640, 0	136, -616, 16	qeytoqrg	84, 5198, same	same	target stored in the client
+Classic	qrg	5			qeytoqrg	84, 5198, -2	same	no volume in the client: a door, a boat, a script or a stored-in-client line
+Classic	qrg	7			jaggedpine	1790, 1315, -13	256	no volume in the client: a door, a boat, a script or a stored-in-client line
+Classic	rathemtn	1	3039, 3351, -6	3093, 3521, 242	lakerathe	-2282, 2518, 4	same	client volume, database target
+Classic	rathemtn	2	-3176, 363, 0	-3003, 434, 105	feerrott	3424, 377, 2	same	client volume, database target
+Classic	rivervale	98	-288, -396, 0	-276, -372, 24	kithicor	3825, 2022, 463	same	client volume, database target
+Classic	rivervale	99	96, -96, 0	132, -72, 24	misty	-2552, 410, -4	same	client volume, database target
+Classic	runnyeye	1	-13, -119, 0	-8, -103, 17	beholder	-1844, 903, 4	same	client volume, database target
+Classic	runnyeye	2	136, 248, 1	163, 253, 17	misty	1431, -830, -9	same	client volume, database target
+Classic	soldunga	8	-601, -173, 14	-573, -159, 30	soldungb	-576, same, 18	same	client volume, database target
+Classic	soldunga	7	-515, -281, 22	-500, -268, 34	soldungb	same, -278, same	same	client volume, database target
+Classic	soldunga	1	-530, -440, 70	-520, -420, 84	lavastorm	227.5, 784, 128	same	client volume, database target
+Classic	soldunga	11	-575, -381, -30	-552, -366, -14	soldungb	same, -371, same	same	client volume, database target
+Classic	soldunga	5	-575, -381, -14	-552, -366, 4	soldungb	same, -371, same	same	client volume, database target
+Classic	soldunga	6	-423, -371, 8	-401, -358, 20	soldungb	-404, same, same	same	client volume, database target
+Classic	soldunga	3	-536, -1089, -4	-511, -1077, 16	soldungb	-532, same, same	same	client volume, database target
+Classic	soldunga	9	-492, -977, -32	-473, -961, -18	soldungb	-489, same, same	same	client volume, database target
+Classic	soldunga	2	-492, -977, -18	-473, -961, 1	soldungb	-489, same, same	same	client volume, database target
+Classic	soldunga	12	-371, -913, 6	-347, -901, 18	soldungb	-516, -1063, 0	0	client volume, database target
+Classic	soldunga	10	-451, -715, -36	-432, -694, -16	soldungb	-448, same, same	same	client volume, database target
+Classic	soldunga	4	-451, -715, -16	-432, -694, -2	soldungb	-448, same, same	same	client volume, database target
+Classic	soldungb	10	-473, -715, -36	-451, -688, -16	soldunga	-454, same, same	same	client volume, database target
+Classic	soldungb	4	-473, -715, -16	-451, -688, -2	soldunga	-454, same, same	same	client volume, database target
+Classic	soldungb	8	-573, -176, 15	-544, -159, 37	soldunga	-570, same, 21	same	client volume, database target
+Classic	soldungb	7	-515, -312, 22	-500, -281, 34	soldunga	same, -284, same	same	client volume, database target
+Classic	soldungb	11	-568, -366, -29	-552, -353, -14	soldunga	same, -361, same	same	client volume, database target
+Classic	soldungb	5	-568, -366, -14	-552, -353, 4	soldunga	same, -361, same	same	client volume, database target
+Classic	soldungb	6	-401, -373, 8	-385, -356, 20	soldunga	-398, same, same	same	client volume, database target
+Classic	soldungb	1	-270, -410, -112	-260, -390, -100	lavastorm	484.4, 911.2, 55	106	client volume, database target
+Classic	soldungb	3	-564, -1090, -4	-536, -1077, 17	soldunga	-538, same, same	same	client volume, database target
+Classic	soldungb	9	-510, -977, -32	-492, -961, -18	soldunga	-495, same, same	same	client volume, database target
+Classic	soldungb	2	-510, -977, -18	-492, -961, 1	soldunga	-495, same, same	same	client volume, database target
+Classic	soltemple	1	50, 220, -1	62, 244, 11	lavastorm	331, 1344, 149	same	client volume, database target
+Classic	southkarana	own	837, 2896, -139	967, 2937, 178	northkarana	1213.1, -4505, same	same	target stored in the client
+Classic	southkarana	own	913, -3143, -12	951, -3136, 5	paw	72, -126, 0	same	target stored in the client
+Classic	southkarana	1	1112, -8586, -10	1195, -8566, 102	lakerathe	1151, 4374, 1	same	client volume, database target
+Classic	southkarana	2	931, -3143, -9	931, -3143, -9	paw	-7.9, -79.3, 4	462	no volume in the client: a door, a boat, a script or a stored-in-client line
+Classic	southkarana	4	895, 2700, -31	895, 2700, -31	northkarana	1206, -4472, -30	0	no volume in the client: a door, a boat, a script or a stored-in-client line
+Classic	sro	1	14, 1535, -89	282, 1601, 305	oasis	same, -1899, 7	same	client volume, database target
+Classic	sro	2	1107, -3267, -36	1211, -3139, 89	innothule	1148, 2575, same	same	client volume, database target
+Classic	steamfont	2	2212, 530, -123	2222, 624, 52	lfaydark	-2177, 918, -4	same	client volume, database target
+Classic	steamfont	1	516, -2067, -118	541, -2065, -91	akanon	-77, 54, 4	same	client volume, database target
+Classic	steamfont	77			poknowledge	-76, -401, -157	255	no volume in the client: a door, a boat, a script or a stored-in-client line
+Classic	tox	1	286, 2552, -52	310, 2561, -29	erudnext	-184, -1556, -45	same	client volume, database target
+Classic	tox	3	2658, -537, -47	2671, -485, -3	kerraridge	-942, 425, 24	same	client volume, database target
+Classic	tox	2	-463, -2637, -47	-415, -2627, -24	paineel	98, 883, 1	same	client volume, database target
+Classic	tox	0	-910, -1515, -37	-910, -1515, -37	nexus	0, 0, -32	128	no volume in the client: a door, a boat, a script or a stored-in-client line
+Classic	tox	4			qcat	203, 266, -38	0	no volume in the client: a door, a boat, a script or a stored-in-client line
+Classic	tox	77	-580, 2326, -45	-580, 2326, -45	poknowledge	36, 662, -157	257	no volume in the client: a door, a boat, a script or a stored-in-client line
+Classic	tox	177	284, -2339, -47	284, -2339, -47	poknowledge	1227, -840, -157	256	no volume in the client: a door, a boat, a script or a stored-in-client line
+Classic	unrest	1	320, 80, 0	340, 90, 20	cauldron	-626, -2032, 91	same	client volume, database target
+Kunark	burningwood	2	1542, 5301, -180	1907, 5350, 15	skyfire	same, -5708, same	same	client volume, database target
+Kunark	burningwood	4	-4185, 7087, -243	-4112, 7101, -190	chardok	930, -100, 105	384	client volume, database target
+Kunark	burningwood	1	-989, -5173, 167	-549, -5063, 467	dreadlands	same, 3380, same	same	client volume, database target
+Kunark	burningwood	3	-4654, -2810, -26	-4585, -2776, 23	frontiermtns	4300, -2321, -450	same	client volume, database target
+Kunark	cabeast	3	-674, -107, 0	-644, -97, 168	swampofnohope	3056, 3119, 2	193	client volume, database target
+Kunark	cabeast	80	14, -602, -56	308, -56, -14	cabwest	300, same, same	same	client volume, database target
+Kunark	cabeast	81	294, -98, -14	322, -28, 14	cabwest	300, same, same	same	client volume, database target
+Kunark	cabeast	4	-484, -297, 0	-474, -267, 168	swampofnohope	3230, 2972, 2	446	client volume, database target
+Kunark	cabeast	1	-446, 1347, 0	-436, 1377, 168	fieldofbone	3680, -2555, 8	306	client volume, database target
+Kunark	cabeast	2	-636, 1178, 0	-606, 1188, 168	fieldofbone	3532, -2735, 8	47	client volume, database target
+Kunark	cabeast	10	-206, 1055, 56	-172, 1062, 65	cabeast	-188, 1028, 23	257	client volume, database target
+Kunark	cabeast	9	-220, 1004, 14	-158, 1006, 42	cabeast	-189, 1007, 48	260	client volume, database target
+Kunark	cabwest	7	1313, 688, 0	1343, 698, 168	warslikswood	-1107, -2254, 271	same	client volume, database target
+Kunark	cabwest	8	1144, 858, 0	1154, 888, 168	warslikswood	-930, -2404, 271	same	client volume, database target
+Kunark	cabwest	5	584, -1002, 0	594, -972, 168	lakeofillomen	-6777, 6330, 37	same	client volume, database target
+Kunark	cabwest	6	754, -812, 0	784, -802, 168	lakeofillomen	-6628, 6504, 37	same	client volume, database target
+Kunark	cabwest	81	266, -98, -42	294, -28, 14	cabeast	270, same, same	same	client volume, database target
+Kunark	charasis	4	-124, -772, -18	-110, -758, 0	overthere	796, -92, -502	same	client volume, database target
+Kunark	charasis	2	668, -106, 18	682, -92, 36	charasis	0, 0, -2	same	client volume, database target
+Kunark	charasis	1	-8, -8, -162	8, 8, -144	charasis	0, 0, -2	same	client volume, database target
+Kunark	charasis	5	-736, -16, 18	-722, -2, 36	overthere	796, -92, -502	same	client volume, database target
+Kunark	charasis	3	2, 650, -18	16, 664, 0	charasis	0, 0, -2	same	client volume, database target
+Kunark	chardok	1	840, 140, 100	880, 220, 140	burningwood	-4149, 7313, -234	0	client volume, database target
+Kunark	citymist	2	-936, -36, 0	-900, -18, 36	emeraldjungle	-1865, 272, -327	384	client volume, database target
+Kunark	citymist	1	-936, 18, 0	-900, 36, 36	emeraldjungle	-1865, 326, -327	384	client volume, database target
+Kunark	dalnir	99	-84, -350, -182	-70, -336, -168	warslikswood	4548, 2568, -238	60	client volume, database target
+Kunark	dalnir	2	-742, 308, -84	-728, 322, -70	warslikswood	4548, 2568, -238	60	client volume, database target
+Kunark	dalnir	1	98, -14, 0	112, 0, 14	warslikswood	4548, 2568, -238	60	client volume, database target
+Kunark	dreadlands	2	-989, 3391, 167	-549, 3501, 467	burningwood	-792, -5047, 201	same	client volume, database target
+Kunark	dreadlands	5	-1975, 671, 21	-1965, 721, 56	karnor	389, 115, 0	same	client volume, database target
+Kunark	dreadlands	4	-1975, 478, 21	-1965, 528, 56	karnor	389, -82, 0	same	client volume, database target
+Kunark	dreadlands	3	-3511, 2303, 118	-3453, 2357, 187	frontiermtns	-3234, -3801, -340	same	client volume, database target
+Kunark	dreadlands	1	-6121, 252, 118	-6066, 310, 187	firiona	6010, 299, -76	same	client volume, database target
+Kunark	dreadlands	0			nexus	0, 0, -32	256	no volume in the client: a door, a boat, a script or a stored-in-client line
+Kunark	dreadlands	6	9650, 3050, 1050	9650, 3050, 1050	nexus	0, 0, -25	0	no volume in the client: a door, a boat, a script or a stored-in-client line
+Kunark	droga	6	-928, -1343, -80	-912, -1327, -64	nurga	-920, -840, -172	same	client volume, database target
+Kunark	droga	5	256, -1423, -192	272, -1407, -176	nurga	105, -1032, -106	same	client volume, database target
+Kunark	droga	1	368, 1423, 0	384, 1439, 16	frontiermtns	2966, 3279, 350	same	client volume, database target
+Kunark	emeraldjungle	1	5359, -2199, -81	5388, -1715, 298	fieldofbone	-1210, same, same	same	client volume, database target
+Kunark	emeraldjungle	4	1438, -3467, -366	1609, -3438, -266	trakanon	same, 3975, same	256	client volume, database target
+Kunark	emeraldjungle	2	-1856, 260, -336	-1850, 284, -306	citymist	-886, -26, 5	128	client volume, database target
+Kunark	emeraldjungle	3	-1856, 315, -336	-1850, 339, -306	citymist	-886, 26, 5	128	client volume, database target
+Kunark	fieldofbone	6	4326, 1076, -70	4359, 1758, 177	warslikswood	-3933, same, same	same	client volume, database target
+Kunark	fieldofbone	4	1030, 445, 60	1035, 475, 105	kurn	63, -280, 0	same	client volume, database target
+Kunark	fieldofbone	5	956, 445, 60	961, 475, 105	kurn	-63, -280, 0	same	client volume, database target
+Kunark	fieldofbone	2	3692, -2576, -15	3707, -2529, 174	cabeast	-417, 1362, 8	same	client volume, database target
+Kunark	fieldofbone	1	3506, -2759, -15	3553, -2744, 174	cabeast	-618, 1160, 8	same	client volume, database target
+Kunark	fieldofbone	7	778, -3416, -31	1455, -3381, 200	swampofnohope	same, 5566, same	same	client volume, database target
+Kunark	fieldofbone	3	-153, -1912, -133	-137, -1874, -107	kaesora	40, 370, 102	256	client volume, database target
+Kunark	fieldofbone	8	-1289, -2200, -120	-1263, -1720, 312	emeraldjungle	5330, same, same	same	client volume, database target
+Kunark	fieldofbone	77			poknowledge	36, -655, -156	1	no volume in the client: a door, a boat, a script or a stored-in-client line
+Kunark	firiona	3	2434, 4944, -174	2856, 4970, 180	swampofnohope	same, -4490, same	0	client volume, database target
+Kunark	firiona	1	5970, 281, -93	6024, 339, -23	dreadlands	-6102, 291, 140	same	client volume, database target
+Kunark	firiona	4	3529, 1198, 83	3552, 1394, 406	lakeofillomen	-4410, 1293, 216	same	client volume, database target
+Kunark	firiona	2	-3013, 5002, -77	-1873, 5025, 273	swampofnohope	same, -4391, same	0	client volume, database target
+Kunark	firiona	77			poknowledge	-279, -363, -157	383	no volume in the client: a door, a boat, a script or a stored-in-client line
+Kunark	frontiermtns	7	973, 5978, 346	1864, 6137, 919	overthere	same, -6050, same	same	client volume, database target
+Kunark	frontiermtns	5	2950, 3266, 341	2983, 3275, 361	droga	376, 1412, 4	same	client volume, database target
+Kunark	frontiermtns	6	159, 136, -290	352, 173, -207			same	no known target, does nothing
+Kunark	frontiermtns	3	4261, -2353, -460	4330, -2320, -410	burningwood	-4625, -2804, -17	same	client volume, database target
+Kunark	frontiermtns	4	-561, -2678, -505	-517, -2668, -478	nurga	-1799, -2227, 4	same	client volume, database target
+Kunark	frontiermtns	1	-4657, -547, 109	-4629, -263, 394	lakeofillomen	3345, -410, 115	384	client volume, database target
+Kunark	frontiermtns	2	-3253, -3813, -367	-3195, -3758, -298	dreadlands	-3474, 2341, 140	same	client volume, database target
+Classic	hole	4	342, 68, -385	352, 78, -369	neriakc	-811, 512, -24	256	client volume, database target
+Classic	hole	5	316, 42, -385	326, 52, -369	erudnint	885, 630, -29	384	client volume, database target
+Classic	hole	3	368, 42, -385	378, 52, -369	paineel	231, 482, 43	384	client volume, database target
+Classic	hole	2	84, 406, -98	448, 770, -84			same	no known target, does nothing
+Classic	hole	6	245, 826, -896	287, 840, -882			same	no known target, does nothing
+Classic	hole	1	-948, 575, -98	-936, 611, -86	paineel	-941, 595, -94	247	client volume, database target
+Kunark	kaesora	1	32, 384, 96	48, 400, 112	fieldofbone	-162, -1893, -128	380	client volume, database target
+Kunark	karnor	2	403, -98, 0	406, -63, 105	dreadlands	-1948, 496, 30	same	client volume, database target
+Kunark	karnor	1	405, 98, 0	408, 133, 105	dreadlands	-1948, 702, 30	same	client volume, database target
+Kunark	kurn	3	-320, 28, -99	-301, 56, -75	fieldofbone	997, 405, 66	504	client volume, database target
+Kunark	kurn	1	42, -294, 0	49, -273, 84	fieldofbone	1022, 459, 70	same	client volume, database target
+Kunark	kurn	2	-49, -294, 0	-42, -273, 84	fieldofbone	969, 459, 70	same	client volume, database target
+Kunark	lakeofillomen	5	1177, 4309, 28	1181, 4364, 95	warslikswood	1190, -3649, same	same	client volume, database target
+Kunark	lakeofillomen	1	3350, -549, 75	3375, -265, 398	frontiermtns	-4620, -406, 115	176	client volume, database target
+Kunark	lakeofillomen	2	-77, -354, -200	-71, -324, -170			same	no known target, does nothing
+Kunark	lakeofillomen	3	-77, -433, -200	-71, -403, -170			same	no known target, does nothing
+Kunark	lakeofillomen	6	-6652, 6518, 16	-6605, 6533, 205	cabwest	767, -783, 8	382	client volume, database target
+Kunark	lakeofillomen	7	-6807, 6303, 16	-6792, 6350, 205	cabwest	566, -987, 8	4	client volume, database target
+Kunark	lakeofillomen	4	-4453, 1201, 121	-4429, 1394, 444	firiona	3516, 1291, 210	same	client volume, database target
+Kunark	nurga	2	-1807, -2255, 0	-1791, -2239, 16	frontiermtns	-538, -2686, -495	same	client volume, database target
+Kunark	nurga	6	-928, -832, -176	-912, -816, -160	droga	-920, -1320, -76	same	client volume, database target
+Kunark	nurga	5	96, -1024, -112	112, -1008, -96	droga	264, -1396, -185	same	client volume, database target
+Kunark	overthere	4	4223, -1111, 94	4230, -1086, 146	skyfire	-4327, -1199, 44	same	client volume, database target
+Kunark	overthere	3	4223, -1000, 94	4230, -976, 146	skyfire	-4327, -1089, 44	same	client volume, database target
+Kunark	overthere	2	973, -6217, 346	1864, -6058, 919	frontiermtns	1423, 5970, 370	256	client volume, database target
+Kunark	overthere	1	-4447, -561, 114	-4400, 122, 589	warslikswood	4070, -241, 246	384	client volume, database target
+Kunark	overthere	5	1545, 85, -713	1545, 85, -713	charasis	0, 0, -2	same	no volume in the client: a door, a boat, a script or a stored-in-client line
+Kunark	overthere	77			poknowledge	884, -840, -157	254	no volume in the client: a door, a boat, a script or a stored-in-client line
+Kunark	sebilis	2	-16, -682, -182	-2, -668, -160	trakanon	-4759, -1637, -475	256	client volume, database target
+Kunark	sebilis	1	-79, -104, -38	-65, -90, -16	trakanon	-4759, -1637, -475	256	client volume, database target
+Kunark	skyfire	4	2857, 2807, -86	3099, 2814, 16			same	no known target, does nothing
+Kunark	skyfire	1	1543, -5779, -180	1905, -5732, 17	burningwood	same, 5275, same	same	client volume, database target
+Kunark	skyfire	3	-4347, -1103, 34	-4341, -1078, 86	overthere	4216, -1100, 104	same	client volume, database target
+Kunark	skyfire	2	-4347, -1214, 34	-4341, -1189, 86	overthere	4216, -988, 104	same	client volume, database target
+Kunark	skyfire	5	2980, 2610, -77	2980, 2610, -77	veeshan	1680, 40, 32	same	no volume in the client: a door, a boat, a script or a stored-in-client line
+Kunark	swampofnohope	7	769, 5587, -56	1466, 5608, 270	fieldofbone	same, -3365, same	same	client volume, database target
+Kunark	swampofnohope	6	3027, 3133, -19	3074, 3148, 170	cabeast	-656, -78, 8	same	client volume, database target
+Kunark	swampofnohope	5	3242, 2947, -19	3257, 2994, 170	cabeast	-460, -281, 8	same	client volume, database target
+Kunark	swampofnohope	4	-4672, 1747, -180	-4247, 1774, 148	trakanon	4455, 1555, -271	0	client volume, database target
+Kunark	swampofnohope	3	2475, -4528, -34	2905, -4503, 293	firiona	same, 4935, same	same	client volume, database target
+Kunark	swampofnohope	2	-3021, -4478, -68	-1876, -4454, 264	firiona	same, 4990, same	same	client volume, database target
+Kunark	timorous	1			cabwest	767, -783, 8	462	no volume in the client: a door, a boat, a script or a stored-in-client line
+Kunark	timorous	2			freporte	-950, -14, -52	462	no volume in the client: a door, a boat, a script or a stored-in-client line
+Kunark	timorous	3			halas	0, 0, 3	462	no volume in the client: a door, a boat, a script or a stored-in-client line
+Kunark	timorous	4			felwithea	94, -25, 3	462	no volume in the client: a door, a boat, a script or a stored-in-client line
+Kunark	timorous	5			gfaydark	10, -20, 0	462	no volume in the client: a door, a boat, a script or a stored-in-client line
+Kunark	timorous	6			neriakb	-500, 3, -10	462	no volume in the client: a door, a boat, a script or a stored-in-client line
+Kunark	timorous	7			erudnext	0, 0, 20	462	no volume in the client: a door, a boat, a script or a stored-in-client line
+Kunark	timorous	8			oggok	-99, -345, 4	462	no volume in the client: a door, a boat, a script or a stored-in-client line
+Kunark	timorous	9			grobb	0, -100, 3	462	no volume in the client: a door, a boat, a script or a stored-in-client line
+Kunark	timorous	10			rivervale	0, 0, 4	462	no volume in the client: a door, a boat, a script or a stored-in-client line
+Kunark	timorous	11			akanon	-35, 47, 4	462	no volume in the client: a door, a boat, a script or a stored-in-client line
+Kunark	timorous	12			kaladima	-2, -18, 3	462	no volume in the client: a door, a boat, a script or a stored-in-client line
+Kunark	trakanon	1	4243, 1521, -420	4668, 1546, -94	swampofnohope	-4542, 1735, 90	256	client volume, database target
+Kunark	trakanon	2	1407, 3987, -366	1578, 4016, -266	emeraldjungle	same, -3425, same	0	client volume, database target
+Kunark	trakanon	3	-4765, -1575, -475	-4765, -1575, -475	sebilis	-1, 248, 41	257	no volume in the client: a door, a boat, a script or a stored-in-client line
+Kunark	veeshan	1	-1292, -1069, 280	-1292, -1069, 280	airplane	684, 1379, -647	462	no volume in the client: a door, a boat, a script or a stored-in-client line
+Kunark	veeshan	2	-130, 1342, 440	-130, 1342, 440	freporte	-944, -169, -64	256	no volume in the client: a door, a boat, a script or a stored-in-client line
+Kunark	veeshan	3	-484, 1180, 674	-484, 1180, 674	skyfire	785, -3095, -158	462	no volume in the client: a door, a boat, a script or a stored-in-client line
+Kunark	veeshan	4	1307, 1291, 760	1307, 1291, 760	swampofnohope	-3978, 661, 198	462	no volume in the client: a door, a boat, a script or a stored-in-client line
+Kunark	veksar	1	-15, -639, -25	-15, -639, -25	lakeofillomen	-59, -418, -190	128	zone files not on this computer, place from the database
+Kunark	veksar	2	15, -639, -25	15, -639, -25	lakeofillomen	-59, -340, -190	128	zone files not on this computer, place from the database
+Kunark	warslikswood	5	4539, 2559, -246	4544, 2577, -229	dalnir	95, -6, 4	same	client volume, database target
+Kunark	warslikswood	2	4080, -560, 231	4113, 121, 480	overthere	-4390, -241, 248	128	client volume, database target
+Kunark	warslikswood	6	1169, -3679, 37	1181, -3626, 95	lakeofillomen	1160, 4334, same	same	client volume, database target
+Kunark	warslikswood	4	-952, -2430, 244	-905, -2415, 433	cabwest	1327, 668, 8	260	client volume, database target
+Kunark	warslikswood	3	-1135, -2275, 244	-1120, -2229, 433	cabwest	1126, 869, 8	same	client volume, database target
+Kunark	warslikswood	1	-3987, 1076, -70	-3954, 1758, 179	fieldofbone	4300, same, same	same	client volume, database target
+Velious	cobaltscar	1	1629, 1573, 71	1629, 1573, 71	sirens	70, -598, -93	510	zone files not on this computer, place from the database
+Velious	cobaltscar	10	893, -670, 405	893, -670, 405	skyshrine	-328, 449, 43.7	0	zone files not on this computer, place from the database
+Velious	crystal	1	302, 486, -74	302, 486, -74	eastwastes	478, -4065, 145	505	zone files not on this computer, place from the database
+Velious	crystal	2	62, -576, -105	62, -576, -105	eastwastes	1066, -3405, 150	372	zone files not on this computer, place from the database
+Velious	eastwastes	1	-5901, -4471, 560	-5901, -4471, 560	iceclad	10700, same, same	same	zone files not on this computer, place from the database
+Velious	eastwastes	2	7020, -6248, -301	7020, -6248, -301	kael	-655, -8, 124	128	zone files not on this computer, place from the database
+Velious	eastwastes	3	6638, -1813, 144	6638, -1813, 144	greatdivide	-5103, -1785, 233	same	zone files not on this computer, place from the database
+Velious	eastwastes	5	478, -4073, 145	478, -4073, 145	crystal	303, 487, -74	384	zone files not on this computer, place from the database
+Velious	eastwastes	13	14, -7250, 160	14, -7250, 160	sleeper	-37, -13, 3	128	zone files not on this computer, place from the database
+Velious	frozenshadow	2			frozenshadow	20, 250, 355	462	zone files not on this computer, place from the database
+Velious	frozenshadow	3			frozenshadow	660, 100, 40	462	zone files not on this computer, place from the database
+Velious	frozenshadow	4			frozenshadow	166, 477, 5	462	zone files not on this computer, place from the database
+Velious	frozenshadow	5			frozenshadow	670, 750, 75	462	zone files not on this computer, place from the database
+Velious	frozenshadow	6			frozenshadow	20, 250, 355	462	zone files not on this computer, place from the database
+Velious	frozenshadow	7			frozenshadow	615, 660, 23	462	zone files not on this computer, place from the database
+Velious	frozenshadow	8			frozenshadow	20, 250, 355	462	zone files not on this computer, place from the database
+Velious	frozenshadow	9			frozenshadow	170, 755, 175	462	zone files not on this computer, place from the database
+Velious	frozenshadow	10			frozenshadow	20, 250, 355	462	zone files not on this computer, place from the database
+Velious	frozenshadow	11			frozenshadow	-150, 160, 217	462	zone files not on this computer, place from the database
+Velious	frozenshadow	12			frozenshadow	175, 1160, 190	462	zone files not on this computer, place from the database
+Velious	frozenshadow	13			frozenshadow	-320, 725, 12	462	zone files not on this computer, place from the database
+Velious	frozenshadow	14			frozenshadow	20, 250, 355	462	zone files not on this computer, place from the database
+Velious	frozenshadow	15			frozenshadow	-100, 610, 220	462	zone files not on this computer, place from the database
+Velious	frozenshadow	16			frozenshadow	20, 250, 355	462	zone files not on this computer, place from the database
+Velious	frozenshadow	17			frozenshadow	-490, 175, 2	462	zone files not on this computer, place from the database
+Velious	frozenshadow	18			frozenshadow	10, 65, 310	462	zone files not on this computer, place from the database
+Velious	frozenshadow	19			frozenshadow	200, 100, 0	462	zone files not on this computer, place from the database
+Velious	frozenshadow	20			iceclad	2739, 1786, 113	462	zone files not on this computer, place from the database
+Velious	greatdivide	0	-2697, -1898, -44	-2697, -1898, -44	nexus	0, 0, -32	0	zone files not on this computer, place from the database
+Velious	greatdivide	1	-5116, -1773, 225	-5116, -1773, 225	eastwastes	6675, -1769, 197	same	zone files not on this computer, place from the database
+Velious	greatdivide	2	-142, 59, 100	-142, 59, 100	thurgadina	-22, -1230, 0	0	zone files not on this computer, place from the database
+Velious	greatdivide	3	3336, -6780, -36	3336, -6780, -36	velketor	-72, 589, -152	254	zone files not on this computer, place from the database
+Velious	greatdivide	77			poknowledge	-235, 393, -157	462	zone files not on this computer, place from the database
+Velious	iceclad	1	10662, -4500, 560	10662, -4500, 560	eastwastes	-5915, same, same	same	zone files not on this computer, place from the database
+Velious	iceclad	7	2865, 1725, 120	2865, 1725, 120	frozenshadow	200, 100, 0	0	zone files not on this computer, place from the database
+Velious	iceclad	9	-20339, 3933, -34	-20339, 3933, -34	nro	-840, 810, -3	145	zone files not on this computer, place from the database
+Velious	kael	1	3194, -125, -396	3194, -125, -396	wakening	-5043, -561, -195	128	zone files not on this computer, place from the database
+Velious	kael	2	-654, -14, 123	-654, -14, 123	eastwastes	7020, -6248, -299	381	zone files not on this computer, place from the database
+Velious	mischiefplane	1			mischiefplane	-6, 83, 115	255	zone files not on this computer, place from the database
+Velious	mischiefplane	2			mischiefplane	-180, 112, 115	0	zone files not on this computer, place from the database
+Velious	mischiefplane	3			mischiefplane	-415, 1520, 270	255	zone files not on this computer, place from the database
+Velious	mischiefplane	4			mischiefplane	-180, 80, 115	255	zone files not on this computer, place from the database
+Velious	mischiefplane	5			mischiefplane	-930, 280, 115	0	zone files not on this computer, place from the database
+Velious	mischiefplane	6			mischiefplane	-390, 95, 120	510	zone files not on this computer, place from the database
+Velious	mischiefplane	7			mischiefplane	-390, 95, 120	510	zone files not on this computer, place from the database
+Velious	mischiefplane	8			mischiefplane	290, 390, 120	0	zone files not on this computer, place from the database
+Velious	mischiefplane	9			cobaltscar	0, 0, 0	0	zone files not on this computer, place from the database
+Velious	mischiefplane	10			mischiefplane	-127, 687, 175	383	zone files not on this computer, place from the database
+Velious	mischiefplane	11			mischiefplane	-127, 687, 175	128	zone files not on this computer, place from the database
+Velious	mischiefplane	12			mischiefplane	-127, 687, 175	0	zone files not on this computer, place from the database
+Velious	mischiefplane	13			mischiefplane	-127, 687, 175	255	zone files not on this computer, place from the database
+Velious	mischiefplane	14			mischiefplane	-127, 687, 175	383	zone files not on this computer, place from the database
+Velious	mischiefplane	15			mischiefplane	-127, 687, 175	128	zone files not on this computer, place from the database
+Velious	mischiefplane	16			mischiefplane	-127, 687, 175	0	zone files not on this computer, place from the database
+Velious	mischiefplane	17			mischiefplane	-127, 687, 175	383	zone files not on this computer, place from the database
+Velious	mischiefplane	18			mischiefplane	-127, 687, 175	128	zone files not on this computer, place from the database
+Velious	mischiefplane	19			mischiefplane	-127, 760, 175	0	zone files not on this computer, place from the database
+Velious	mischiefplane	20			mischiefplane	-127, 687, 175	383	zone files not on this computer, place from the database
+Velious	mischiefplane	21			mischiefplane	-127, 687, 175	255	zone files not on this computer, place from the database
+Velious	mischiefplane	22			mischiefplane	-390, 95, 120	510	zone files not on this computer, place from the database
+Velious	mischiefplane	23			mischiefplane	-390, 95, 120	510	zone files not on this computer, place from the database
+Velious	mischiefplane	24			mischiefplane	-127, 687, 175	0	zone files not on this computer, place from the database
+Velious	mischiefplane	25			mischiefplane	77, 335, 170	255	zone files not on this computer, place from the database
+Velious	mischiefplane	26			mischiefplane	421, 1428, -5	322	zone files not on this computer, place from the database
+Velious	mischiefplane	27			mischiefplane	114, 712, 147	383	zone files not on this computer, place from the database
+Velious	mischiefplane	28			mischiefplane	-960, 620, 125	0	zone files not on this computer, place from the database
+Velious	mischiefplane	29			mischiefplane	-930, 95, 120	510	zone files not on this computer, place from the database
+Velious	mischiefplane	30			mischiefplane	77, 335, 170	255	zone files not on this computer, place from the database
+Velious	mischiefplane	31			mischiefplane	114, 230, 175	135	zone files not on this computer, place from the database
+Velious	mischiefplane	32			mischiefplane	77, 335, 170	255	zone files not on this computer, place from the database
+Velious	mischiefplane	33			mischiefplane	-127, 687, 175	0	zone files not on this computer, place from the database
+Velious	necropolis	66	1976, -60, 2	1976, -60, 2	westwastes	508, -2867, -196	386	zone files not on this computer, place from the database
+Velious	sirens	1	70, -608, -93	70, -608, -93	cobaltscar	1626, 1583, 68	265	zone files not on this computer, place from the database
+Velious	sirens	2	-90, 216, 3	-90, 216, 3	westwastes	-3850, -5156, -248	132	zone files not on this computer, place from the database
+Velious	skyshrine	1	-158, 690, 333	-158, 690, 333	skyshrine	-155, 745, 258	250	zone files not on this computer, place from the database
+Velious	skyshrine	2			skyshrine	-290, 1450, 195	0	zone files not on this computer, place from the database
+Velious	skyshrine	3			skyshrine	-1280, 2260, 195	0	zone files not on this computer, place from the database
+Velious	skyshrine	4			skyshrine	-920, 2980, 195	500	zone files not on this computer, place from the database
+Velious	skyshrine	5			skyshrine	-110, 2980, 195	500	zone files not on this computer, place from the database
+Velious	skyshrine	6			skyshrine	-1280, 1720, 195	500	zone files not on this computer, place from the database
+Velious	skyshrine	7			skyshrine	-1110, 1450, 195	250	zone files not on this computer, place from the database
+Velious	skyshrine	8			skyshrine	-1730, 2980, 195	250	zone files not on this computer, place from the database
+Velious	skyshrine	9			skyshrine	-1100, 2070, 197	0.2	zone files not on this computer, place from the database
+Velious	skyshrine	10			skyshrine	-560, 1540, 375	500	zone files not on this computer, place from the database
+Velious	skyshrine	11			skyshrine	-1280, 1720, 375	500	zone files not on this computer, place from the database
+Velious	skyshrine	12			skyshrine	-470, 2710, 375	250	zone files not on this computer, place from the database
+Velious	skyshrine	13			skyshrine	-1110, 1450, 375	0	zone files not on this computer, place from the database
+Velious	skyshrine	14			skyshrine	-650, 2350, 375	500	zone files not on this computer, place from the database
+Velious	skyshrine	15			skyshrine	-1110, 1720, 375	0	zone files not on this computer, place from the database
+Velious	skyshrine	16			skyshrine	-1080, 1590, 15	0	zone files not on this computer, place from the database
+Velious	skyshrine	17			skyshrine	-1460, 2980, 375	500	zone files not on this computer, place from the database
+Velious	skyshrine	18			skyshrine	-2000, 1990, 195	384	zone files not on this computer, place from the database
+Velious	skyshrine	19			skyshrine	-200, 1450, 375	0	zone files not on this computer, place from the database
+Velious	skyshrine	20			skyshrine	-1730, 1630, 195	500	zone files not on this computer, place from the database
+Velious	skyshrine	21			skyshrine	-1110, 2080, 195	0	zone files not on this computer, place from the database
+Velious	skyshrine	22			skyshrine	-740, 1630, 195	0	zone files not on this computer, place from the database
+Velious	skyshrine	23			skyshrine	660, -60, 0	462	zone files not on this computer, place from the database
+Velious	skyshrine	24			skyshrine	1201, 1213, 3.8	0	zone files not on this computer, place from the database
+Velious	skyshrine	30	-793, -249, 3	-793, -249, 3	wakening	4766, 1543, -60	462	zone files not on this computer, place from the database
+Velious	skyshrine	40			cobaltscar	894, -942, 315	10	zone files not on this computer, place from the database
+Velious	skyshrine	41			skyshrine	-326, 425, 43.7	462	zone files not on this computer, place from the database
+Velious	skyshrine	42			skyshrine	660, -60, 3.8	258	zone files not on this computer, place from the database
+Velious	skyshrine	43			kael	-326, 425, 43.7	462	zone files not on this computer, place from the database
+Velious	skyshrine	44			skyshrine	-326, 425, 43.7	462	zone files not on this computer, place from the database
+Velious	skyshrine	45			skyshrine	660, -60, 3.8	0	zone files not on this computer, place from the database
+Velious	skyshrine	46			skyshrine	1198, 1231, 3.8	462	zone files not on this computer, place from the database
+Velious	skyshrine	50			skyshrine	-157, 663, 333	508	zone files not on this computer, place from the database
+Velious	sleeper	10			eastwastes	133, -7279, 161	408	zone files not on this computer, place from the database
+Velious	stonebrunt	3	-681, 2191, 761	-648, 2306, 816			same	no known target, does nothing
+Velious	stonebrunt	2	-4075, 2150, 765	-4035, 2280, 815			same	no known target, does nothing
+Velious	stonebrunt	1	2907, -3723, -42	2935, -3699, -17	warrens	1146, -88, -107	511	client volume, database target
+Velious	templeveeshan	1	-1700, -588, -7	-1700, -588, -7	westwastes	695, 1283, -192	256	zone files not on this computer, place from the database
+Velious	templeveeshan	2	-1859, 1229, 193	-1859, 1229, 193	westwastes	695, 1283, -192	256	zone files not on this computer, place from the database
+Velious	templeveeshan	3	1433, -1190, -146	1433, -1190, -146	westwastes	695, 1283, -192	256	zone files not on this computer, place from the database
+Velious	templeveeshan	12	-705, 1275, 127	-705, 1275, 127	mischiefplane	-395, -1410, 115	0	zone files not on this computer, place from the database
+Velious	thurgadina	1	-22, -1227, -2	-22, -1227, -2	greatdivide	-114, 49, 100	256	zone files not on this computer, place from the database
+Velious	thurgadina	2	-88, -665, -95	-88, -665, -95	thurgadinb	-78, -760, -95	0	zone files not on this computer, place from the database
+Velious	thurgadina	3	35, 240, 3	35, 240, 3	thurgadinb	45, 106, 3	0	zone files not on this computer, place from the database
+Velious	thurgadinb	1	43, 112, 2	43, 112, 2	thurgadina	35, 240, 3	256	zone files not on this computer, place from the database
+Velious	thurgadinb	2			greatdivide	2080, -1643, 132	same	zone files not on this computer, place from the database
+Velious	thurgadinb	3	-78, -760, -95	-78, -760, -95	thurgadina	-88, -665, -95	256	zone files not on this computer, place from the database
+Velious	velketor	1	-67, 590, -151	-67, 590, -151	greatdivide	3332, -6759, -36	395	zone files not on this computer, place from the database
+Velious	wakening	1	4750, 1545, -59	4750, 1545, -59	skyshrine	-730, -210, 10	20	zone files not on this computer, place from the database
+Velious	wakening	2	-5055, -570, -194	-5055, -570, -194	kael	3190, -133, -395	384	zone files not on this computer, place from the database
+Velious	wakening	7	-1070, 460, -20	-1070, 460, -20	growthplane	3019, -2493, -21	256	zone files not on this computer, place from the database
+Velious	warrens	2	1136, -124, -111	1160, -100, -92	stonebrunt	2920, -3735, -36	251	client volume, database target
+Velious	warrens	3	-889, 735, -37	-875, 756, -25	paineel	-876, 712, -33	107	client volume, database target
+Velious	westwastes	1	-3880, -5175, -247	-3880, -5175, -247	sirens	-91, 205, 3.8	252	zone files not on this computer, place from the database
+Velious	westwastes	20	495, -2850, -196	495, -2850, -196	necropolis	1976, -86, 4	425	zone files not on this computer, place from the database
+Velious	westwastes	56	700, 1460, -195	700, 1460, -195	templeveeshan	-499, -2025, -44	211	zone files not on this computer, place from the database
+Luclin	acrylia	1	-663, 30, 4	-663, 30, 4	grimling	1942, 865, -267	0	zone files not on this computer, place from the database
+Luclin	acrylia	5			acrylia	225, -275, 10	128	zone files not on this computer, place from the database
+Luclin	akheva	1	179, -1447, 22	179, -1447, 22	maiden	85.5, -2235.5, -156.5	9	zone files not on this computer, place from the database
+Luclin	akheva	2	-74, -1455, 23	-74, -1455, 23	maiden	261.5, -2283.5, -156.5	7.6	zone files not on this computer, place from the database
+Luclin	bazaar	1	-215, -875, 14	-215, -875, 14	shadowhaven	675, 305, -100	256	zone files not on this computer, place from the database
+Luclin	bazaar	2	-135, -875, 14	-135, -875, 14	shadowhaven	795, 305, -100	256	zone files not on this computer, place from the database
+Luclin	bazaar	3	999999, -878, 4	999999, -878, 4	nexus	-90, -420, -60	256	zone files not on this computer, place from the database
+Luclin	dawnshroud	1	2091, -73, 89	2091, -73, 89	sseru	-305, 1469, 59	257	zone files not on this computer, place from the database
+Luclin	dawnshroud	2	-108, 2090, 87	-108, 2090, 87	netherbian	71, -696, 3	2	zone files not on this computer, place from the database
+Luclin	dawnshroud	3	-862, -1949, 102	-862, -1949, 102	griegsend	3513, -14, -4	369	zone files not on this computer, place from the database
+Luclin	dawnshroud	4	-2049, -713, 51	-2049, -713, 51	maiden	2045, 1015, -210	256	zone files not on this computer, place from the database
+Luclin	dawnshroud	5	2089, 74, 89	2089, 74, 89	sseru	-145, 1443, 59	256	zone files not on this computer, place from the database
+Luclin	dawnshroud	6	-244, 2097, 87	-244, 2097, 87	netherbian	-54, -706, 3	2	zone files not on this computer, place from the database
+Luclin	echo	1	-901, 836, -30	-901, 836, -30	shadowhaven	1798, 380, -54	256	zone files not on this computer, place from the database
+Luclin	echo	2	1031, 1155, -122	1031, 1155, -122	fungusgrove	-1145, -2328, -308	128	zone files not on this computer, place from the database
+Luclin	echo	3	1588, -1773, 126	1588, -1773, 126	thedeep	-735, -385, -60	128	zone files not on this computer, place from the database
+Luclin	echo	4	-83, -1008, 1	-83, -1008, 1	shadowhaven	1628, -1111, -74	0	zone files not on this computer, place from the database
+Luclin	echo	5			fungusgrove	-1145, -2328, -308	128	zone files not on this computer, place from the database
+Luclin	fungusgrove	1	-1138, -2326, -308	-1138, -2326, -308	echo	1025, 1145, -124	384	zone files not on this computer, place from the database
+Luclin	fungusgrove	3	2351, 1957, 18	2351, 1957, 18	twilight	373, -1257, 156	0	zone files not on this computer, place from the database
+Luclin	griegsend	1	925, -83, -80	925, -83, -80	scarlet	-504, 2262, 10	129	zone files not on this computer, place from the database
+Luclin	griegsend	2	3515, -11, -4	3515, -11, -4	dawnshroud	-864, -1948, 103	2	zone files not on this computer, place from the database
+Luclin	griegsend	3	2388, 188, -55	2388, 188, -55	griegsend	2400, 166, 112	382	zone files not on this computer, place from the database
+Luclin	griegsend	4	2382, 166, 115	2382, 166, 115	griegsend	2390, 191, -54	378	zone files not on this computer, place from the database
+Luclin	grimling	1	1929, 866, -268	1929, 866, -268	acrylia	-663, 30, 4	256	zone files not on this computer, place from the database
+Luclin	grimling	2	-1202, -1791, 36	-1202, -1791, 36	hollowshade	-2528, 3326, 266	256	zone files not on this computer, place from the database
+Luclin	grimling	3	-694, 1582, 60	-694, 1582, 60	tenebrous	-1133, -1749, -23	470	zone files not on this computer, place from the database
+Luclin	hollowshade	1	3261, 1178, 111	3261, 1178, 111	sharvahl	-475, 1665, -212	256	zone files not on this computer, place from the database
+Luclin	hollowshade	2	-2530, 3325, 266	-2530, 3325, 266	grimling	-1213, -1790, 37	0	zone files not on this computer, place from the database
+Luclin	hollowshade	3	3044, -1639, -125	3044, -1639, -125	paludal	-338, 1584, 124	264	zone files not on this computer, place from the database
+Luclin	jaggedpine	1	-2290, 1150, -12	-2290, 1150, -12	qrg	-511, 66, 42	0	zone files not on this computer, place from the database
+Luclin	jaggedpine	3	2700, 270, 8	2700, 270, 8	blackburrow	155, 155, -155	510	zone files not on this computer, place from the database
+Luclin	katta	1	-667, 725, 2	-667, 725, 2	tenebrous	1801, -59, -36	380	zone files not on this computer, place from the database
+Luclin	katta	2	-1044, -1791, -267	-1044, -1791, -267	twilight	-1976, -183, 95	130	zone files not on this computer, place from the database
+Luclin	katta	3	-897, -1791, -267	-897, -1791, -267	twilight	-1977, -32, 95	129	zone files not on this computer, place from the database
+Luclin	katta	7			katta	-96, -907, 73	256	zone files not on this computer, place from the database
+Luclin	katta	8			katta	-96, -907, 143	256	zone files not on this computer, place from the database
+Luclin	katta	9			katta	-96, -907, 210	256	zone files not on this computer, place from the database
+Luclin	katta	10			katta	-100, -760, 4	510	zone files not on this computer, place from the database
+Luclin	katta	11			katta	-1085, -163, -266	244	zone files not on this computer, place from the database
+Luclin	katta	12			katta	-1085, -163, -266	244	zone files not on this computer, place from the database
+Luclin	katta	6			nexus	0, 0, -25	0	zone files not on this computer, place from the database
+Luclin	letalis	1	15, 1425, 45	15, 1425, 45	thegrey	353, -2113, -59	489	zone files not on this computer, place from the database
+Luclin	letalis	2	-700, -1425, 20	-700, -1425, 20	mseru	-1170, 2139, 161	237	zone files not on this computer, place from the database
+Luclin	letalis	6			nexus	0, 0, -25	0	zone files not on this computer, place from the database
+Luclin	maiden	1	2125, 1005, -231	2125, 1005, -231	dawnshroud	-2035, -710, 52	256	zone files not on this computer, place from the database
+Luclin	maiden	2	256, -2292, -156	256, -2292, -156	akheva	-70, -1430, 23	0	zone files not on this computer, place from the database
+Luclin	maiden	3	80, -2235, -156	80, -2235, -156	akheva	180, -1430, 23	0	zone files not on this computer, place from the database
+Luclin	maiden	4	-2100, -270, -151	-2100, -270, -151	umbral	2115, -575, 23	385	zone files not on this computer, place from the database
+Luclin	mseru	1	-1080, -2150, -25	-1080, -2150, -25	sseru	389, 1151, 59	379	zone files not on this computer, place from the database
+Luclin	mseru	2	-1836, 600, -22	-1836, 600, -22	netherbian	1020, 525, 72	377	zone files not on this computer, place from the database
+Luclin	mseru	3	-1175, 2165, 155	-1175, 2165, 155	letalis	-687, -1390, 11	100	zone files not on this computer, place from the database
+Luclin	mseru	4	-1836, 473, -22	-1836, 473, -22	netherbian	1031, 398, 72	382	zone files not on this computer, place from the database
+Luclin	netherbian	1	-430, 1980, -63	-430, 1980, -63	nexus	16, 418, -29	383	zone files not on this computer, place from the database
+Luclin	netherbian	2			netherbian	-415, -609, -4	162	zone files not on this computer, place from the database
+Luclin	netherbian	3	1037, 525, 73	1037, 525, 73	mseru	-1835, 600, -21	126	zone files not on this computer, place from the database
+Luclin	netherbian	4	1037, 398, 73	1037, 398, 73	mseru	-1838, 473, -21	127	zone files not on this computer, place from the database
+Luclin	netherbian	5	74, -724, 4	74, -724, 4	dawnshroud	-113, 2074, 87	380	zone files not on this computer, place from the database
+Luclin	netherbian	6	-53, -724, 4	-53, -724, 4	dawnshroud	-245, 2080, 87	114	zone files not on this computer, place from the database
+Luclin	nexus	0			greatdivide	-2643, -1887, -47	383	zone files not on this computer, place from the database
+Luclin	nexus	2	25, 420, -26	25, 420, -26	netherbian	-345, 2045, -63	125	zone files not on this computer, place from the database
+Luclin	nexus	3			shadowhaven	1570, 170, -57	same	zone files not on this computer, place from the database
+Luclin	nexus	6			shadeweaver	-3590, -2068, -94	128	zone files not on this computer, place from the database
+Luclin	nexus	7			hollowshade	3255, 1167, 112	384	zone files not on this computer, place from the database
+Luclin	nexus	8			sseru	-232, 1166, 59	0	zone files not on this computer, place from the database
+Luclin	nexus	9			shadowhaven	1479, 170, -55	0	zone files not on this computer, place from the database
+Luclin	nexus	10			katta	-550, 636, 3	0	zone files not on this computer, place from the database
+Luclin	nexus	11			northkarana	1209, -3685, -5	0	zone files not on this computer, place from the database
+Luclin	nexus	12			dreadlands	9658, 3047, 1052	498	zone files not on this computer, place from the database
+Luclin	nexus	13	-432, -42, -37	-432, -42, -37	shadowhaven	1571, 170, -50	0	zone files not on this computer, place from the database
+Luclin	nexus	14			twilight	-1858, -420, -15	256	zone files not on this computer, place from the database
+Luclin	nexus	25			letalis	-623, -1249, -29	0	zone files not on this computer, place from the database
+Luclin	nexus	77			poknowledge	-76, 381, -157	1	zone files not on this computer, place from the database
+Luclin	nexus	4			bazaar	192, -875, 4	0	zone files not on this computer, place from the database
+Luclin	paludal	1	-330, -3900, 195	-330, -3900, 195	shadeweaver	-467, 2414, -381	265	zone files not on this computer, place from the database
+Luclin	paludal	2	1105, -2130, -316	1105, -2130, -316	shadowhaven	328, -1069, -28	0	zone files not on this computer, place from the database
+Luclin	paludal	3	-335, 1595, 123	-335, 1595, 123	hollowshade	3030, -1635, -124	385	zone files not on this computer, place from the database
+Luclin	scarlet	1	-500, 2270, 10	-500, 2270, 10	griegsend	932, -99, -80	1	zone files not on this computer, place from the database
+Luclin	scarlet	2	-1810, -1120, -99	-1810, -1120, -99	twilight	2001, -1187, -29	0	zone files not on this computer, place from the database
+Luclin	scarlet	3	1960, 780, -40	1960, 780, -40	thegrey	-2049, 631, 4	145	zone files not on this computer, place from the database
+Luclin	shadeweaver	1	-3600, -2070, -94	-3600, -2070, -94	sharvahl	495, -1685, -212	256	zone files not on this computer, place from the database
+Luclin	shadeweaver	3	-470, 2430, -381	-470, 2430, -381	paludal	-288, -3906, 196	131	zone files not on this computer, place from the database
+Luclin	shadeweaver	6			nexus	0, 0, -25	0	zone files not on this computer, place from the database
+Luclin	shadeweaver	77			poknowledge	-293, 364, -157	383	zone files not on this computer, place from the database
+Luclin	shadowhaven	1	1489, 172, -55	1489, 172, -55	nexus	0, 0, -30	same	zone files not on this computer, place from the database
+Luclin	shadowhaven	2	1780, 382, -55	1780, 382, -55	echo	-900, 835, -28	0	zone files not on this computer, place from the database
+Luclin	shadowhaven	3	1628, -1120, -75	1628, -1120, -75	echo	-81, -1000, 0	0	zone files not on this computer, place from the database
+Luclin	shadowhaven	4	-1080, 330, -29	-1080, 330, -29	paludal	874, -2210, -315	384	zone files not on this computer, place from the database
+Luclin	shadowhaven	6			shadowhaven	1300, 190, -55	same	zone files not on this computer, place from the database
+Luclin	shadowhaven	7			shadowhaven	1230, 190, -109	same	zone files not on this computer, place from the database
+Luclin	shadowhaven	10	235, -635, -165	235, -635, -165	echo	25, -1323, 60	same	zone files not on this computer, place from the database
+Luclin	shadowhaven	11	340, -1075, -28	340, -1075, -28	paludal	1059, -2122, -315	384	zone files not on this computer, place from the database
+Luclin	shadowhaven	8	795, 305, -100	795, 305, -100	bazaar	-135, -875, 15	0	zone files not on this computer, place from the database
+Luclin	shadowhaven	9	675, 305, -100	675, 305, -100	bazaar	-215, -875, 15	0	zone files not on this computer, place from the database
+Luclin	shadowhaven	12			paludal	431, -675, -340	same	zone files not on this computer, place from the database
+Luclin	sharvahl	1	500, -1650, -212	500, -1650, -212	shadeweaver	-3585, -2068, -94	125	zone files not on this computer, place from the database
+Luclin	sharvahl	2	-490, 1675, -212	-490, 1675, -212	hollowshade	3260, 1170, 111	380	zone files not on this computer, place from the database
+Luclin	sharvahl	6			nexus	0, 0, -25	0	zone files not on this computer, place from the database
+Luclin	sseru	1	390, 1150, 60	390, 1150, 60	mseru	-1064, -2140, -27	128	zone files not on this computer, place from the database
+Luclin	sseru	2	-306, 1475, 60	-306, 1475, 60	dawnshroud	2081, -72, 89	384	zone files not on this computer, place from the database
+Luclin	sseru	3	-156, 1475, 60	-156, 1475, 60	dawnshroud	2089, 74, 89	384	zone files not on this computer, place from the database
+Luclin	sseru	6			nexus	0, 0, -25	0	zone files not on this computer, place from the database
+Luclin	sseru	8			sseru	-232, 1166, 59	0	zone files not on this computer, place from the database
+Luclin	sseru	188			sseru	-12, 1017, 225	248	zone files not on this computer, place from the database
+Luclin	sseru	189			sseru	-447, 1016, 225	249	zone files not on this computer, place from the database
+Luclin	sseru	191			sseru	281, -137, 157	252	zone files not on this computer, place from the database
+Luclin	sseru	192			sseru	64, 82, 157	376	zone files not on this computer, place from the database
+Luclin	sseru	193			sseru	65, -22, 122	380	zone files not on this computer, place from the database
+Luclin	sseru	194			sseru	179, -132, 122	247	zone files not on this computer, place from the database
+Luclin	sseru	195			sseru	-743, -132, 157	259	zone files not on this computer, place from the database
+Luclin	sseru	196			sseru	-526, 82, 157	119	zone files not on this computer, place from the database
+Luclin	sseru	197			sseru	-533, -17, 122	128	zone files not on this computer, place from the database
+Luclin	sseru	198			sseru	-642, -134, 122	252	zone files not on this computer, place from the database
+Luclin	sseru	201			sseru	280, -730, 157	3	zone files not on this computer, place from the database
+Luclin	sseru	202			sseru	65, -947, 157	388	zone files not on this computer, place from the database
+Luclin	sseru	203			sseru	66, -844, 122	383	zone files not on this computer, place from the database
+Luclin	sseru	204			sseru	179, -730, 122	510	zone files not on this computer, place from the database
+Luclin	sseru	205			sseru	-528, -944, 157	122	zone files not on this computer, place from the database
+Luclin	sseru	206			sseru	-746, -724, 157	503	zone files not on this computer, place from the database
+Luclin	sseru	207			sseru	-643, -730, 122	503	zone files not on this computer, place from the database
+Luclin	sseru	208			sseru	-531, -843, 122	120	zone files not on this computer, place from the database
+Luclin	sseru	209			sseru	-372, -282, 130	124	zone files not on this computer, place from the database
+Luclin	sseru	210			sseru	-92, -579, 193	509	zone files not on this computer, place from the database
+Luclin	sseru	211			sseru	367, 1148, 59	121	zone files not on this computer, place from the database
+Luclin	sseru	212			sseru	-133, 995, 59	246	zone files not on this computer, place from the database
+Luclin	sseru	213			sseru	-331, 987, 59	251	zone files not on this computer, place from the database
+Luclin	ssratemple	1			thegrey	-70, 39, -44	384	zone files not on this computer, place from the database
+Luclin	ssratemple	2			thedeep	3055, -833, -124	384	zone files not on this computer, place from the database
+Luclin	ssratemple	7			ssratemple	620, -324, 405	126	zone files not on this computer, place from the database
+Luclin	ssratemple	78			ssratemple	-374, -946, -256	128	zone files not on this computer, place from the database
+Luclin	tenebrous	1	-1135, -1755, -23	-1135, -1755, -23	grimling	-693, 1585, 63	261	zone files not on this computer, place from the database
+Luclin	tenebrous	2	1835, -62, -36	1835, -62, -36	katta	-669, 700, 3	252	zone files not on this computer, place from the database
+Luclin	thedeep	1	3062, -831, -124	3062, -831, -124	ssratemple	-506, -865, -256	256	zone files not on this computer, place from the database
+Luclin	thedeep	2	-745, -390, -60	-745, -390, -60	echo	1586, -1765, 128	0	zone files not on this computer, place from the database
+Luclin	thegrey	1	360, -2120, -60	360, -2120, -60	letalis	-2, 1401, 50	340	zone files not on this computer, place from the database
+Luclin	thegrey	2	-65, 38, -44	-65, 38, -44	ssratemple	-25, -34, 3	128	zone files not on this computer, place from the database
+Luclin	thegrey	3	-2050, 630, 5	-2050, 630, 5	scarlet	1965, 779, -39	384	zone files not on this computer, place from the database
+Luclin	twilight	1	-1982, -107, 95	-1982, -107, 95	katta	-972, -1750, -266	0	zone files not on this computer, place from the database
+Luclin	twilight	2	2007, -1170, -27	2007, -1170, -27	scarlet	-1810, -1118, -98	0	zone files not on this computer, place from the database
+Luclin	twilight	6			nexus	0, 0, -25	0	zone files not on this computer, place from the database
+Luclin	twilight	4	375, -1274, 158	375, -1274, 158	fungusgrove	2333, 1955, 19	384	zone files not on this computer, place from the database
+Luclin	umbral	1			umbral	-572, -2186, 153	380	zone files not on this computer, place from the database
+Luclin	umbral	2	2100, -550, 24	2100, -550, 24	maiden	-2082, -220, -152	128	zone files not on this computer, place from the database
+Luclin	umbral	45	-750, -1912, 150	-750, -1912, 150	vexthal	-1664, 216, -35	2	zone files not on this computer, place from the database
+Luclin	vexthal	47			umbral	-741, -1451, 12	253	zone files not on this computer, place from the database
+Planes of Power	bothunder	2			bothunder	165, -1115, 1565	256	zone files not on this computer, place from the database
+Planes of Power	bothunder	3			bothunder	-50, -1200, 2265	128	zone files not on this computer, place from the database
+Planes of Power	bothunder	4			bothunder	80, 10, -635	128	zone files not on this computer, place from the database
+Planes of Power	bothunder	5			bothunder	-900, -985, 1775	128	zone files not on this computer, place from the database
+Planes of Power	bothunder	6			bothunder	-800, -1075, 2120	128	zone files not on this computer, place from the database
+Planes of Power	bothunder	7			bothunder	80, 10, -635	128	zone files not on this computer, place from the database
+Planes of Power	bothunder	8			bothunder	80, 10, -635	0	zone files not on this computer, place from the database
+Planes of Power	bothunder	9			bothunder	80, 10, -635	128	zone files not on this computer, place from the database
+Planes of Power	bothunder	10			bothunder	0, 0, -1550	256	zone files not on this computer, place from the database
+Planes of Power	bothunder	11			bothunder	45, 40, 1090	0	zone files not on this computer, place from the database
+Planes of Power	bothunder	12			bothunder	80, 10, -635	0	zone files not on this computer, place from the database
+Planes of Power	bothunder	13			bothunder	490, 285, 1460	384	zone files not on this computer, place from the database
+Planes of Power	bothunder	14			bothunder	80, 10, -635	128	zone files not on this computer, place from the database
+Planes of Power	bothunder	15			bothunder	0, 0, -1550	128	zone files not on this computer, place from the database
+Planes of Power	bothunder	16			bothunder	0, 0, -1550	128	zone files not on this computer, place from the database
+Planes of Power	bothunder	17			bothunder	0, 0, -1550	0	zone files not on this computer, place from the database
+Planes of Power	bothunder	18			bothunder	-100, 265, -1490	384	zone files not on this computer, place from the database
+Planes of Power	bothunder	19			bothunder	-55, 315, -1490	0	zone files not on this computer, place from the database
+Planes of Power	bothunder	20			bothunder	220, 410, -1420	128	zone files not on this computer, place from the database
+Planes of Power	bothunder	21			bothunder	15, 230, -1555	256	zone files not on this computer, place from the database
+Planes of Power	bothunder	22			bothunder	265, 525, -1420	128	zone files not on this computer, place from the database
+Planes of Power	bothunder	23			bothunder	15, 230, -1555	256	zone files not on this computer, place from the database
+Planes of Power	bothunder	24			bothunder	80, 10, -635	128	zone files not on this computer, place from the database
+Planes of Power	bothunder	25			bothunder	80, 10, -635	128	zone files not on this computer, place from the database
+Planes of Power	bothunder	26			bothunder	80, 10, -635	128	zone files not on this computer, place from the database
+Planes of Power	bothunder	27			bothunder	80, 10, -635	128	zone files not on this computer, place from the database
+Planes of Power	bothunder	28			bothunder	0, 0, -1550	128	zone files not on this computer, place from the database
+Planes of Power	bothunder	29			bothunder	-175, 465, -1420	128	zone files not on this computer, place from the database
+Planes of Power	bothunder	30			bothunder	-260, 465, -1490	0	zone files not on this computer, place from the database
+Planes of Power	bothunder	31			bothunder	-715, -1765, 1730	384	zone files not on this computer, place from the database
+Planes of Power	bothunder	32			bothunder	-1125, -1725, 2255	128	zone files not on this computer, place from the database
+Planes of Power	bothunder	33			bothunder	80, 10, -635	128	zone files not on this computer, place from the database
+Planes of Power	bothunder	34			bothunder	150, -1220, 1120	128	zone files not on this computer, place from the database
+Planes of Power	bothunder	35			bothunder	-830, -865, 1375	128	zone files not on this computer, place from the database
+Planes of Power	bothunder	36			bothunder	-350, -2200, 1955	256	zone files not on this computer, place from the database
+Planes of Power	bothunder	37			bothunder	85, 145, 635	128	zone files not on this computer, place from the database
+Planes of Power	bothunder	38			bothunder	-765, -1735, 1270	384	zone files not on this computer, place from the database
+Planes of Power	bothunder	39			bothunder	-880, -1787, 1727	384	zone files not on this computer, place from the database
+Planes of Power	bothunder	40			bothunder	169, -2, -643	256	zone files not on this computer, place from the database
+Planes of Power	bothunder	41			bothunder	-663, -1738, 2251	384	zone files not on this computer, place from the database
+Planes of Power	bothunder	42			potranquility	1740, -720, -931	348	zone files not on this computer, place from the database
+Planes of Power	codecay	1			potranquility	-1140, 1925, -877	185	zone files not on this computer, place from the database
+Planes of Power	codecay	2			codecay	0, -16, -290	256	zone files not on this computer, place from the database
+Planes of Power	hohonora	1			hohonorb	-1, 960, 397	256	zone files not on this computer, place from the database
+Planes of Power	hohonora	2			potranquility	-192, -8, -628	294	zone files not on this computer, place from the database
+Planes of Power	hohonorb	1			hohonora	104, 2, 4	256	zone files not on this computer, place from the database
+Planes of Power	nightmareb	77			ponightmare	-1904, 198, 126	same	zone files not on this computer, place from the database
+Planes of Power	poair	1			poair	-617, -5, 1450	256	zone files not on this computer, place from the database
+Planes of Power	poair	2			potranquility	-1507, 701, -877	96	zone files not on this computer, place from the database
+Planes of Power	poair	10			potranquility	-689, 788, -613	498	zone files not on this computer, place from the database
+Planes of Power	podisease	1	2110, -115, 290	2110, -115, 290	codecay	-170, -65, -93	128	zone files not on this computer, place from the database
+Planes of Power	podisease	2	-1920, -1195, -80	-1920, -1195, -80	potranquility	-1451, 1790, -770	256	zone files not on this computer, place from the database
+Planes of Power	poeartha	1			poearthb	-762, 328, -56	266	zone files not on this computer, place from the database
+Planes of Power	poeartha	2			poearthb	-764, 333, -59	264	zone files not on this computer, place from the database
+Planes of Power	poeartha	3			potranquility	-1507, 701, -877	96	zone files not on this computer, place from the database
+Planes of Power	poeartha	10			potranquility	2167, -1337, -715	264	zone files not on this computer, place from the database
+Planes of Power	poearthb	1	-800, 320, -58	-800, 320, -58	poeartha	-1153, 201, 71	260	zone files not on this computer, place from the database
+Planes of Power	poearthb	2			potranquility	-1507, 701, -877	96	zone files not on this computer, place from the database
+Planes of Power	pofire	1			potranquility	255, -2100, -928	256	zone files not on this computer, place from the database
+Planes of Power	poinnovation	1			potranquility	-1549, 245, -919	248	zone files not on this computer, place from the database
+Planes of Power	poinnovation	5			poinnovation	-239, 281, 2	258	zone files not on this computer, place from the database
+Planes of Power	poinnovation	6			poinnovation	-473, 1, 2	8	zone files not on this computer, place from the database
+Planes of Power	poinnovation	7			poinnovation	-241, -231, 2	250	zone files not on this computer, place from the database
+Planes of Power	poinnovation	50			poinnovation	-760, -274, 3	0	zone files not on this computer, place from the database
+Planes of Power	poinnovation	60			poinnovation	-760, -274, -168	0	zone files not on this computer, place from the database
+Planes of Power	poinnovation	70			potimea	140, 223, 9	188	zone files not on this computer, place from the database
+Planes of Power	poinnovation	71			poinnovation	-860, 291, -1856	250	zone files not on this computer, place from the database
+Planes of Power	pojustice	1			pojustice	276, -398, -25.6	0	zone files not on this computer, place from the database
+Planes of Power	pojustice	2			pojustice	275, -436, -25.6	254	zone files not on this computer, place from the database
+Planes of Power	pojustice	3			pojustice	361, -400, -25.6	0	zone files not on this computer, place from the database
+Planes of Power	pojustice	4			pojustice	360, -436, -25.6	254	zone files not on this computer, place from the database
+Planes of Power	pojustice	5			pojustice	444, -400, -25.6	0	zone files not on this computer, place from the database
+Planes of Power	pojustice	6			pojustice	445, -436, -25.6	254	zone files not on this computer, place from the database
+Planes of Power	pojustice	7			pojustice	531, -405, -25.6	0	zone files not on this computer, place from the database
+Planes of Power	pojustice	8			pojustice	530, -438, -25.6	254	zone files not on this computer, place from the database
+Planes of Power	pojustice	9			pojustice	614, -400, -25.6	0	zone files not on this computer, place from the database
+Planes of Power	pojustice	10			pojustice	613, -434, -25.6	254	zone files not on this computer, place from the database
+Planes of Power	pojustice	11			pojustice	715, -471, -25.6	110	zone files not on this computer, place from the database
+Planes of Power	pojustice	12			pojustice	680, -471, -22.5	376	zone files not on this computer, place from the database
+Planes of Power	pojustice	13			pojustice	615, -535, -25.6	254	zone files not on this computer, place from the database
+Planes of Power	pojustice	14			pojustice	616, -506, -25.6	0	zone files not on this computer, place from the database
+Planes of Power	pojustice	15			pojustice	445, -539, -25.6	254	zone files not on this computer, place from the database
+Planes of Power	pojustice	16			pojustice	445, -500, -25.6	502	zone files not on this computer, place from the database
+Planes of Power	pojustice	17			pojustice	275, -539, -25.6	254	zone files not on this computer, place from the database
+Planes of Power	pojustice	18			pojustice	275, -501, -25.6	0	zone files not on this computer, place from the database
+Planes of Power	pojustice	19			pojustice	470, 862, 9	252	zone files not on this computer, place from the database
+Planes of Power	pojustice	20			pojustice	473, 685, 9	511	zone files not on this computer, place from the database
+Planes of Power	pojustice	21			pojustice	-150, -1190, 75	0	zone files not on this computer, place from the database
+Planes of Power	pojustice	22			pojustice	195, -1050, 75	0	zone files not on this computer, place from the database
+Planes of Power	pojustice	23			pojustice	490, -1050, 75	256	zone files not on this computer, place from the database
+Planes of Power	pojustice	24			pojustice	726, -1119, 89	128	zone files not on this computer, place from the database
+Planes of Power	pojustice	25			pojustice	1340, -1120, 2	128	zone files not on this computer, place from the database
+Planes of Power	pojustice	26			pojustice	880, -660, 56	256	zone files not on this computer, place from the database
+Planes of Power	pojustice	27			pojustice	141, 472, -47	128	zone files not on this computer, place from the database
+Planes of Power	pojustice	28			pojustice	76, 1310, 9	256	zone files not on this computer, place from the database
+Planes of Power	pojustice	29			potranquility	-1499, 717, -876	266	zone files not on this computer, place from the database
+Planes of Power	poknowledge	1			misty	-1260, -513, 9	259	zone files not on this computer, place from the database
+Planes of Power	poknowledge	2			gfaydark	-734, -188, -3	430	zone files not on this computer, place from the database
+Planes of Power	poknowledge	3			butcher	-523, 1726, -1	45	zone files not on this computer, place from the database
+Planes of Power	poknowledge	4			everfrost	-31, 2835, -62	453	zone files not on this computer, place from the database
+Planes of Power	poknowledge	5			gfaydark	-1824, -2223, -1	244	zone files not on this computer, place from the database
+Planes of Power	poknowledge	6			tox	-538, 2327, -42	375	zone files not on this computer, place from the database
+Planes of Power	poknowledge	7			nexus	442, 48, -29	135	zone files not on this computer, place from the database
+Planes of Power	poknowledge	8			greatdivide	-1811, -41, 391	0	zone files not on this computer, place from the database
+Planes of Power	poknowledge	9			shadeweaver	-2433, -2970, -215	236	zone files not on this computer, place from the database
+Planes of Power	poknowledge	10			qeynos2	487, 219, 2	267	zone files not on this computer, place from the database
+Planes of Power	poknowledge	11			potranquility	-1463, 774, -878	131	zone files not on this computer, place from the database
+Planes of Power	poknowledge	12			firiona	4673, -455, 9	128	zone files not on this computer, place from the database
+Planes of Power	poknowledge	13			freportw	76, -658, -32	255	zone files not on this computer, place from the database
+Planes of Power	poknowledge	14			steamfont	931, -1329, -109	248	zone files not on this computer, place from the database
+Planes of Power	poknowledge	15			fieldofbone	1845, -2980, 11	259	zone files not on this computer, place from the database
+Planes of Power	poknowledge	16			innothule	-40, -706, -25	216	zone files not on this computer, place from the database
+Planes of Power	poknowledge	17			nektulos	-349, 705, -4	20	zone files not on this computer, place from the database
+Planes of Power	poknowledge	18			feerrott	-163, 908, -9	248	zone files not on this computer, place from the database
+Planes of Power	poknowledge	19			overthere	1888, 3133, -51	128	zone files not on this computer, place from the database
+Planes of Power	poknowledge	20			tox	272, -2347, -47	116	zone files not on this computer, place from the database
+Planes of Power	ponightmare	1			potranquility	-1225, -189, -902	377	zone files not on this computer, place from the database
+Planes of Power	ponightmare	10			ponightmare	-4466, 5642, 4	126	zone files not on this computer, place from the database
+Planes of Power	ponightmare	11			ponightmare	-4466, 4642, 4	126	zone files not on this computer, place from the database
+Planes of Power	ponightmare	12			ponightmare	-4466, 3642, 4	126	zone files not on this computer, place from the database
+Planes of Power	ponightmare	13			ponightmare	-1939, -2114, 168	125	zone files not on this computer, place from the database
+Planes of Power	ponightmare	14			ponightmare	-883, -3113, 168	126	zone files not on this computer, place from the database
+Planes of Power	ponightmare	15			ponightmare	164, -2114, 168	126	zone files not on this computer, place from the database
+Planes of Power	ponightmare	16			ponightmare	1213, 1103, 279	366	zone files not on this computer, place from the database
+Planes of Power	ponightmare	17			potranquility	-1246, -182, -902	378	zone files not on this computer, place from the database
+Planes of Power	ponightmare	77			nightmareb	1597, 23, -324	125	zone files not on this computer, place from the database
+Planes of Power	postorms	1			bothunder	207, 178, -1620	0	zone files not on this computer, place from the database
+Planes of Power	postorms	2			postorms	6040, -1087, -485	396	zone files not on this computer, place from the database
+Planes of Power	postorms	3			postorms	2088, 1562, -451	184	zone files not on this computer, place from the database
+Planes of Power	postorms	4			potranquility	-682, 1097, -929	312	zone files not on this computer, place from the database
+Planes of Power	potactics	1			potactics	-1, -1, -1	-1	zone files not on this computer, place from the database
+Planes of Power	potactics	2			potactics	278, 182, 3	258	zone files not on this computer, place from the database
+Planes of Power	potactics	3			potranquility	-4, -191, -628	149	zone files not on this computer, place from the database
+Planes of Power	potactics	5			potactics	710, -221, -106	479	zone files not on this computer, place from the database
+Planes of Power	potactics	6			paineel	192, 652, -20	0	zone files not on this computer, place from the database
+Planes of Power	potactics	7			potactics	1447, -958, -285	384	zone files not on this computer, place from the database
+Planes of Power	potactics	8			potactics	1378, 2168, -328	20	zone files not on this computer, place from the database
+Planes of Power	potactics	9			potactics	900, 1894, -405	360	zone files not on this computer, place from the database
+Planes of Power	potactics	10			fearplane	407, 804, 205	244	zone files not on this computer, place from the database
+Planes of Power	potactics	11			airplane	762, -247, 411	410	zone files not on this computer, place from the database
+Planes of Power	potactics	12			hateplane	267, 389, 5	106	zone files not on this computer, place from the database
+Planes of Power	potactics	13			kedge	137, -21, -288	266	zone files not on this computer, place from the database
+Planes of Power	potimea	3			potimeb	-150, 865, 395	462	zone files not on this computer, place from the database
+Planes of Power	potimea	5			potimeb	1352, -36, 496	256	zone files not on this computer, place from the database
+Planes of Power	potimea	6			potimeb	857, -51, 496	256	zone files not on this computer, place from the database
+Planes of Power	potimea	7			potimeb	1636, -35, 496	256	zone files not on this computer, place from the database
+Planes of Power	potimea	8			potimeb	569, -55, 495	256	zone files not on this computer, place from the database
+Planes of Power	potimea	9			potimeb	1103, -27, 496	256	zone files not on this computer, place from the database
+Planes of Power	potimea	10			potranquility	701, -1507, -877	96	zone files not on this computer, place from the database
+Planes of Power	potimeb	3			potimea	0, -110, 5	462	zone files not on this computer, place from the database
+Planes of Power	potimeb	5			potimeb	-401, 0, 348	256	zone files not on this computer, place from the database
+Planes of Power	potimeb	6			potimeb	-419, 0, 3	256	zone files not on this computer, place from the database
+Planes of Power	potimeb	7			potimeb	251, -1124, -1	184	zone files not on this computer, place from the database
+Planes of Power	potimeb	10			potranquility	-1507, 701, -877	96	zone files not on this computer, place from the database
+Planes of Power	potimeb	20			ponightmare	1668, 282, 212	10	zone files not on this computer, place from the database
+Planes of Power	potimeb	21			potorment	-341, 1706, -491	0	zone files not on this computer, place from the database
+Planes of Power	potimeb	22			potactics	-210, 10, -35	0	zone files not on this computer, place from the database
+Planes of Power	potimeb	23			podisease	-1750, -1245, -59	0	zone files not on this computer, place from the database
+Planes of Power	potimeb	24			fearplane	1029, -773, 108	2	zone files not on this computer, place from the database
+Planes of Power	potorment	2			potorment	-257, 1711, -484	62	zone files not on this computer, place from the database
+Planes of Power	potorment	13	-259, 1736, -480	-259, 1736, -480	potranquility	-1647, 686, -911	504	zone files not on this computer, place from the database
+Planes of Power	potranquility	1			potimea	223, 140, 9	350	zone files not on this computer, place from the database
+Planes of Power	potranquility	5			povalor	-227, -1555, 68	128	zone files not on this computer, place from the database
+Planes of Power	potranquility	17	-1440, 1700, -800	-1440, 1700, -800	podisease	-1750, -1245, -59	0	zone files not on this computer, place from the database
+Planes of Power	potranquility	18			potorment	-341, 1706, -491	0	zone files not on this computer, place from the database
+Planes of Power	potranquility	19			codecay	-170, -65, -93	128	zone files not on this computer, place from the database
+Planes of Power	potranquility	21			potactics	-210, 10, -35	0	zone files not on this computer, place from the database
+Planes of Power	potranquility	22			povalor	190, -1668, 65	0	zone files not on this computer, place from the database
+Planes of Power	potranquility	24			postorms	-1795, -2059, -473	0	zone files not on this computer, place from the database
+Planes of Power	potranquility	25			bothunder	178, 207, -1620	0	zone files not on this computer, place from the database
+Planes of Power	potranquility	26			solrotower	-1, -2915, -766	0	zone files not on this computer, place from the database
+Planes of Power	potranquility	27			powater	-93, -1234, 11	105	zone files not on this computer, place from the database
+Planes of Power	potranquility	28			poair	532, 884, -90	0	zone files not on this computer, place from the database
+Planes of Power	potranquility	29			pofire	-1387, 1210, -150	251	zone files not on this computer, place from the database
+Planes of Power	potranquility	30			poeartha	-1150, 200, 71	0	zone files not on this computer, place from the database
+Planes of Power	potranquility	37			poinnovation	263, 516, -53	187	zone files not on this computer, place from the database
+Planes of Power	potranquility	47			pojustice	58, -61, 5	127	zone files not on this computer, place from the database
+Planes of Power	potranquility	57			ponightmare	1668, 282, 212	5	zone files not on this computer, place from the database
+Planes of Power	potranquility	77			poknowledge	-285, -148, -159	383	zone files not on this computer, place from the database
+Planes of Power	potranquility	23			hohonora	-2755, 0, 0	128	zone files not on this computer, place from the database
+Planes of Power	povalor	1			povalor	352, 2172, 33	0	zone files not on this computer, place from the database
+Planes of Power	povalor	5			potranquility	-50, -181, -616	306	zone files not on this computer, place from the database
+Planes of Power	povalor	77			hohonora	-2755, 0, 0	256	zone files not on this computer, place from the database
+Planes of Power	powater	1			potranquility	1030, -1200, -778	366	zone files not on this computer, place from the database
+Planes of Power	solrotower	1			pofire	-1387, 1210, -180	502	zone files not on this computer, place from the database
+Planes of Power	solrotower	15			solrotower	1296, -601, -381	502	zone files not on this computer, place from the database
+Planes of Power	solrotower	16			solrotower	413, 299, 2	252	zone files not on this computer, place from the database
+Planes of Power	solrotower	17			solrotower	-1608, -2537, -1342	506	zone files not on this computer, place from the database
+Planes of Power	solrotower	18			solrotower	1104, 1440, -550	10	zone files not on this computer, place from the database
+Planes of Power	solrotower	19			solrotower	-1243, 1079, -958	250	zone files not on this computer, place from the database
+Planes of Power	solrotower	20			solrotower	1932, -2480, 289	0	zone files not on this computer, place from the database
+Planes of Power	solrotower	21			solrotower	-397, 300, 2	246	zone files not on this computer, place from the database
+Planes of Power	solrotower	22			solrotower	-1295, -606, -381	504	zone files not on this computer, place from the database
+Planes of Power	solrotower	23			solrotower	184, 673, -381	256	zone files not on this computer, place from the database
+Planes of Power	solrotower	24			solrotower	1582, 258, 577	224	zone files not on this computer, place from the database
+Planes of Power	solrotower	25			solrotower	1582, 258, 577	224	zone files not on this computer, place from the database
+Planes of Power	solrotower	26			solrotower	0, -847, 244	502	zone files not on this computer, place from the database

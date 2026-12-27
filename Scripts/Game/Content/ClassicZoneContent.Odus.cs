@@ -23,9 +23,6 @@ public static partial class ClassicZoneContentDatabase
             "Ink, scroll cases, rations, and simple steel.",
             "rusty_quarterstaff", "rusty_short_sword", "fine_steel_dagger");
 
-        b.AddZoneLine("erudnint", 150f, 0f, 5f, -130f, 0f, MathF.PI * 0.5f, "Erudin Palace lies south of Erudin.");
-        b.AddZoneLine("tox", -155f, 0f, 6f, 150f, 0f, MathF.PI * 0.5f, "West gate of Erudin opens onto Toxxulia Forest; Paineel lies through the forest.");
-        b.AddZoneLine("erudsxing", 100f, 150f, 6f, -100f, -120f, 0f, "Erudin docks: boat route to Erud's Crossing and Qeynos.");
         Register(b.Zone);
     }
 
@@ -49,7 +46,6 @@ public static partial class ClassicZoneContentDatabase
             "Rare inks, parchment, and focus stones for the academy.",
             "rusty_quarterstaff", "fine_steel_dagger");
 
-        b.AddZoneLine("erudnext", 0f, 150f, 5f, 0f, -140f, 0f, "North gate of Erudin Palace leads to Erudin.");
         Register(b.Zone);
     }
 
@@ -75,8 +71,6 @@ public static partial class ClassicZoneContentDatabase
             "Bone dust, dark inks, and silent steel.",
             "rusty_dagger", "rusty_quarterstaff", "fine_steel_dagger");
 
-        b.AddZoneLine("tox", 0f, 155f, 6f, 0f, -150f, 0f, "Paineel's gate tunnel opens onto Toxxulia Forest.");
-        b.AddZoneLine("hole", 80f, 150f, 6f, 0f, -140f, 0f, "The Hole: cavern entrance deep beneath Paineel (P99: Paineel connects to Toxxulia Forest and The Hole).");
         Register(b.Zone);
     }
 }
