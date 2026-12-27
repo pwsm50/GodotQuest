@@ -281,7 +281,7 @@ public partial class CharacterSheetUI : CanvasLayer
         }
         if (item.IsWeapon) { Txt(t, "–   Two-Handed: " + (item.WeaponVisual?.IsTwoHanded == true ? "Yes" : "No"), 34, y, 556, 42, 24, Muted); y += 42; }
         if (item.IsUsable) { Txt(t, "–   Right-click to use", 34, y, 556, 42, 24, Muted); y += 42; }
-        Txt(t, "–   Sell value: " + FormatCoins(item.ValueCopper), 34, y, 556, 42, 24, Muted);
+        Txt(t, "–   Value: " + FormatCoins(item.ValueCopper), 34, y, 556, 42, 24, Muted);
         t.Size = new(624, y + 74);
         Follow(t, root.GetLocalMousePosition());
     }
@@ -563,7 +563,6 @@ public partial class CharacterSheetUI : CanvasLayer
         _doll.AdjustZoom(0);
         _open = open;
         if (!open && _bags.Count == 0) PutBack();
-        _confirmValue = 0;
         UpdateBag();
         _doll.ProcessMode = open ? ProcessModeEnum.Inherit : ProcessModeEnum.Disabled;
         Visible = open;

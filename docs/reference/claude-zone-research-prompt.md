@@ -1,6 +1,6 @@
 # Research classic EverQuest populations and pathing
 
-Work in C:\Projects\GodotQuest on my personal Camp Check project. Research every original launch zone except Greater Faydark, which is already in development. Inventory later zones separately by expansion and prioritize the earliest documented version of each. Start with South Karana as a pilot for complex rare spawns, then work outward from Faydwer. Continue in documented batches.
+Work in C:\Projects\GodotQuest on my personal EverQuest project. Research every original launch zone except Greater Faydark, which is already in development. Inventory later zones separately by expansion and prioritize the earliest documented version of each. Start with South Karana as a pilot for complex rare spawns, then work outward from Faydwer. Continue in documented batches.
 
 Write only under docs/research/zone-populations/. Leave game code, saves and the EQ installation untouched. Do not commit or push. Another session is implementing Greater Faydark. First read README.md, CHANGELOG.md, docs/reference/gfaydark-population.md, docs/reference/zone-population-research.md and tools/import-gfay.cjs.
 

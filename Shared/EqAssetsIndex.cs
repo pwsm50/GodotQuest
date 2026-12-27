@@ -40,7 +40,7 @@ public sealed class EqRaceModel
     public string Archive { get; set; } = "";
 }
 
-/// <summary>Reads the local EQ asset index written by the Camp Check extractor. No EQ data is stored in git.</summary>
+/// <summary>Reads the local EQ asset index written by tools/EqExtractor. No EQ data is stored in git.</summary>
 public sealed class EqAssetsIndex
 {
     public string Root { get; private set; } = "";

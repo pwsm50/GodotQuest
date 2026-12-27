@@ -1,9 +1,12 @@
 shader_type spatial;
 render_mode unshaded, blend_mix, cull_front, depth_test_disabled, depth_draw_never, shadows_disabled, fog_disabled;
 
-// Hot air in and around a plume of steam or smoke: what stands behind it shimmers. Same box as the plume.
+// Hot air in and around a flame or a plume of steam or smoke: what stands behind it shimmers.
+// x and z run from -1 to 1, y from 0 at the base to 1 at the top.
 #include "res://Shaders/fire.gdshaderinc"
 uniform sampler2D screen_tex : hint_screen_texture, repeat_disable, filter_linear;
+
+uniform float rooted = 1.0; // 0 for a fire that is carried, or the ripples would race as it moves
 
 varying flat vec3 eye;
 varying flat vec3 size;
@@ -13,7 +16,7 @@ varying vec3 spot;
 void vertex() {
 	eye = (inverse(MODEL_MATRIX) * vec4(CAMERA_POSITION_WORLD, 1.0)).xyz;
 	size = vec3(length(MODEL_MATRIX[0].xyz), length(MODEL_MATRIX[1].xyz), length(MODEL_MATRIX[2].xyz));
-	seed = fract(MODEL_MATRIX[3].xyz * vec3(0.731, 0.377, 0.519));
+	seed = fract(MODEL_MATRIX[3].xyz * vec3(0.731, 0.377, 0.519)) * rooted;
 	spot = VERTEX;
 }
 
@@ -30,7 +33,7 @@ void fragment() {
 	if (heat < 0.01) discard;
 
 	float rise = TIME * 1.1 / sqrt(max(wide, 0.3));
-	vec3 q = p * size / wide;
+	vec3 q = p * size / max(wide, 0.3); // over a candle, finer ripples would only look like noise
 	vec3 air = vec3(q.x, q.y * 0.6 - rise, q.z) * 2.4 + seed;
 	vec2 bend = vec2(texture(noise_tex, air).r, texture(noise_tex, air.yzx + 0.61).r) - 0.5;
 	bend *= smoothstep(0.0, 0.6, heat) * 0.015 * min(1.0, 2.5 * wide / (away + wide));

@@ -112,7 +112,7 @@ public static class SkillDatabase
         Add(Riposte, "Riposte", SkillCategory.Defense, "DEX", "Front-only chance to counter-attack.");
         Add(Block, "Block", SkillCategory.Defense, "DEX", "Monk block chance.");
         Add(DualWield, "Dual Wield", SkillCategory.Defense, "DEX", "Chance for an off-hand swing.");
-        Add(DoubleAttack, "Double Attack", SkillCategory.Defense, "DEX", "Chance for a second main-hand swing.");
+        Add(DoubleAttack, "Double Attack", SkillCategory.Defense, "DEX", "Chance for a second blow with the same swing. The off hand needs a skill of 150.");
         Add(Bash, "Bash", SkillCategory.Defense, "STR", "Shield bash: damage and brief stun.");
         Add(Kick, "Kick", SkillCategory.Defense, "STR", "Kick special attack.");
         Add(Disarm, "Disarm", SkillCategory.Defense, "DEX", "Chance to disarm an enemy.");
@@ -277,7 +277,7 @@ public static class SkillDatabase
             case DualWield:
                 return cls is "WARRIOR" or "RANGER" or "MONK" or "BARD" or "ROGUE" ? 200 : 0;
             case DoubleAttack:
-                return cls is "WARRIOR" or "PALADIN" or "RANGER" or "SHADOWKNIGHT" or "MONK" or "BARD" or "ROGUE" ? 200 : 0;
+                return cls switch { "MONK" => 210, "WARRIOR" => 205, "PALADIN" or "RANGER" or "SHADOWKNIGHT" or "ROGUE" => 200, _ => 0 };
             case Bash:
                 return cls switch { "WARRIOR" => 240, "CLERIC" => 165, "PALADIN" => 200, "SHADOWKNIGHT" => 200, "RANGER" => 0, "SHAMAN" => 0, _ => 0 };
             case Kick:
@@ -391,6 +391,7 @@ public static class SkillDatabase
         int defenseCap = DefenseClassCap(cls, skillId);
         if (defenseCap <= 0) return 0;
         if (skillId == DualWield && level < cls switch { "MONK" => 1, "WARRIOR" or "ROGUE" => 13, _ => 17 }) return 0;
+        if (skillId == DoubleAttack && level < cls switch { "WARRIOR" or "MONK" => 15, "ROGUE" => 16, _ => 20 }) return 0;
         if (skillId == SafeFall && cls == "MONK" && level < 3) return 0;
         if (skillId == SafeFall && cls == "ROGUE" && level < 12) return 0;
         if (skillId == SafeFall && cls == "BARD" && level < 24) return 0;

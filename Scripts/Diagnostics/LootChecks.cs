@@ -71,7 +71,17 @@ internal static class LootChecks
         Check(game.Actors.CorpseCount==0 && ledger.Pending.Count==0 && game.Combat.CoinsCopper==before+coins,"single collection");
         coin=0;
         ledger.Kill(victims[0]);
-        Check(game.Combat.CoinsCopper==before+coins+ItemDatabase.Get(material)!.ValueCopper,"auto sell");
+        Check(game.Combat.CoinsCopper==before+coins+Math.Max(1,ItemDatabase.Get(material)!.ValueCopper/2),"auto sell pays half");
+        var bound=ItemDatabase.All.First(i=>i.IsNoDrop && i.ValueCopper>100);
+        var roll=ledger.Roll;
+        int purse=game.Combat.CoinsCopper;
+        ledger.Roll=_=>new(0,[new(){Id=bound.Id}]);
+        ledger.SetRule(bound.Id,LootRule.Sell);
+        ledger.Kill(victims[0]);
+        Check(game.Combat.CoinsCopper==purse && ledger.Pending.Single().Drops.Single().Id==bound.Id,"auto sell leaves No Drop items");
+        ledger.Take(ledger.Pending[0],ledger.Pending[0].Drops[0]);
+        ledger.SetRule(bound.Id,LootRule.Manual);
+        ledger.Roll=roll;
         int count=game.Character.Inventory.AllIds().Count(x=>x==material);
         ledger.SetRule(material,LootRule.Destroy);
         ledger.Kill(victims[0]);

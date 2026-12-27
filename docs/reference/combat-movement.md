@@ -36,9 +36,19 @@ Code: `CombatEngine.Melee.cs`. The rules are those of the [EQMacEmu (TAKP) serve
 - A fighter's offense is weapon skill, plus attack from items and spells, plus two thirds of strength above 75.
 - Each blow compares two rolls, one of offense and one of mitigation, and does 0.1 to 2 times the weapon's damage. Equal numbers average about the plain weapon damage. Half of the blows (65% for monks) then gain a little more, depending on offense.
 - From level 28 fighters add a bonus to main hand blows: 1, and 1 more every three levels. Two-handed weapons add more the slower they are.
-- Fists do 2 damage every 3.5 seconds. A monk's do 4 at level 1 and 14 every 2.9 seconds at level 50.
+- Fists do 2 damage every 3.5 seconds. A monk's do 4 at level 1 and 14 every 2.9 seconds at level 50. A monk's empty off hand punches too, as often as Dual Wield allows, bare-handed or beside a one-handed weapon.
 - Guards and pets roll the same way between their lowest and highest damage, with an offense from their level.
-- Not changed: the chance to hit, double attack (the skill exists but does nothing), and what mobs do to players. Player armor still takes `armor / (100 + armor)` off, so level 50 mobs hit armored players less hard than in EverQuest.
+- **Double Attack** gives a second blow with the same swing, with a chance of (skill + level) / 500. The off hand gets one only from skill 150 on, which is level 29. Weapon effects still trigger at most once a swing. Test players follow the same rule.
+
+  | Class | From level | Skill at level 50 | Chance at level 50 |
+  | --- | --- | --- | --- |
+  | Warrior | 15 | 205 | 51% |
+  | Monk | 15 | 210 | 52% |
+  | Rogue | 16 | 200 | 50% |
+  | Paladin, Ranger, Shadow Knight | 20 | 200 | 50% |
+
+  Levels and skills are from the TAKP database, and the levels match the [Project 1999 wiki](https://wiki.project1999.com/Skill_Double_Attack). Bards and casters never learn it.
+- Not changed: the chance to hit, and what mobs do to players. Paul chose on 2026-12-27 to leave player armor as it is. It takes `armor / (100 + armor)` off, so level 50 mobs hit armored players less hard than in EverQuest.
 
 ## Rest
 
@@ -68,6 +78,7 @@ Run with `--self-test`. The `CAMP_CHECK_FEEL_ONLY` variable selects the part, so
 | `dive` | The player's swimming (`--zone butcher`, needs a current bake) |
 | `water` | Saves pictures of water from above and below (butcher). Needs a display |
 | `swim` | 3D chase, surface limit, shore (`--zone butcher`, needs a current bake) |
+| `click` | How long a click on each kind of creature holds the game up, in the `--zone` given. Take the times with a display and `CAMP_CHECK_OFFSCREEN=full` |
 | `fx` | Saves a picture for each kind of particle sheet. Needs a display |
 
 Range, facing and guard credit also run in `CAMP_CHECK_COMBAT_ONLY`.
