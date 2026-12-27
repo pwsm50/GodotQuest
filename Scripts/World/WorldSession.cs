@@ -324,7 +324,7 @@ public sealed partial class WorldSession
             tex = fire.Register(m, tex, zoneCode);
             smoke.Register(m, zoneCode);
             rainbows.Register(m, tex, zoneCode);
-            zoneMaterials[m.Id] = WaterSurface.TryCreate(m, tex, zoneCode) ?? LavaSurface.TryCreate(m) ?? GlassPanes.TryCreate(m, tex, zoneCode) ?? GlassFire.TryCreate(m, zoneCode) ?? (Material)TextureFactory.CreateMaterial(m, tex);
+            zoneMaterials[m.Id] = WaterSurface.TryCreate(m, tex, zoneCode) ?? LavaSurface.TryCreate(m) ?? GlassPanes.TryCreate(m, tex, zoneCode) ?? GlassFire.TryCreate(m, zoneCode) ?? MovingFrames.TryCreate(m) ?? (Material)TextureFactory.CreateMaterial(m, tex);
         }
         return zoneMaterials;
     }

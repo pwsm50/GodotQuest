@@ -21,7 +21,8 @@
 
 - Painted windows are dark glass that you can see through from both sides, with a soft sheen that moves as you do. This covers Torment, Katta Castellum, the Plane of Knowledge, Mischief, Thurgadina, Sunset Home, Siren's Grotto, and the Planes of Justice and Tactics. The glass is still solid.
 - In the Plane of Justice the emblem in the glass floors shows as an etching.
-- The blue fire in the Plane of Earth moves: tinted glass with flames that climb, flicker and go out unevenly at the top. It was a still picture.
+- The blue fire in the Planes of Earth, Innovation and Time moves: tinted glass with flames that climb, flicker and go out unevenly at the top. It was a still picture.
+- More still pictures move with EverQuest's own frames, blended smoothly: the plasma lamps in Innovation, the glowing coals in the braziers of Tranquility and Bastion of Thunder, the mud in the Plane of Earth, the small rain in Tranquility, and the water in the buckets of Justice and Knowledge.
 
 ## Unreleased — Swimming where you are headed
 
