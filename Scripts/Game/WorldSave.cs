@@ -180,6 +180,7 @@ public partial class GameplaySession
             mob.Effects.Clear();
             if (npc.IsAlive && state.Effects != null) mob.Effects.AddRange(state.Effects);
         }
+        ResumePosts();
         Actors.Sync(0, _world.CameraRig.Camera.GlobalPosition);
         RefreshHudNow();
     }

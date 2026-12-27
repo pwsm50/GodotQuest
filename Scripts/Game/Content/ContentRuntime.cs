@@ -26,6 +26,11 @@ public sealed class SpawnedNpc
     public int PathDirection { get; internal set; } = 1;
     public float WaitTimer { get; internal set; }
     public System.Numerics.Vector3 WorldPosition => new(WorldX, WorldY, WorldZ);
+    /// <summary>Fighting, chasing or walking home. Patrol movement waits until this clears.</summary>
+    internal bool Busy { get; set; }
+    internal bool Swimming { get; set; }
+    internal float HomeY { get; set; }
+    internal bool KillCredited { get; set; } = true;
     public bool IsRoamer => !string.IsNullOrEmpty(Def.RoamPathId);
 }
 
@@ -216,6 +221,7 @@ public sealed class ContentRuntime
         npc.WorldY = GroundAt(npc.WorldX, npc.WorldZ, hint);
         if (initial)
         {
+            npc.HomeY = npc.WorldY;
             npc.Yaw = npc.Def.SpawnYaw;
             RoamPathDef? path = npc.Route = npc.IsRoamer ? _zone.FindRoamPath(npc.Def.RoamPathId!) : null;
             if (path != null && path.Points.Count > 0)
@@ -289,7 +295,7 @@ public sealed class ContentRuntime
                 continue;
             }
 
-            if (!npc.IsRoamer) continue;
+            if (npc.Busy || !npc.IsRoamer) continue;
             RoamPathDef? path = npc.Route;
             if (path == null || path.Points.Count == 0) continue;
 
@@ -361,6 +367,7 @@ public sealed class ContentRuntime
         npc.PathIndex = 0;
         npc.PathDirection = 1;
         npc.WaitTimer = 0f;
+        npc.Busy = npc.Swimming = false;
         UpdateWorldPosition(npc, initial: true);
         if (previous != npc.Def.OccupantType) OccupantChanged?.Invoke(npc);
     }
@@ -526,15 +533,16 @@ public sealed class ContentRuntime
 
     // ---------------- Kills and quest progress ----------------
 
-    public bool NotifyNpcKilled(string npcId, string killer = "", int amount = 1)
+    public bool NotifyNpcKilled(string npcId, string killer = "", int amount = 1, bool credited = true)
     {
         SpawnedNpc? npc = FindNpc(npcId);
         if (npc == null || !npc.IsAlive || !npc.Def.IsAttackable) return false;
         npc.IsAlive = false;
         npc.CurrentHp = 0;
         npc.RespawnTimer = MathF.Max(1f, npc.Def.RespawnSeconds);
+        npc.KillCredited = credited;
         NpcKilled?.Invoke(npc, killer);
-        Quests.NotifyKill(npc.Def.KillCreditId ?? npc.Def.Id, amount, (entry, step) => QuestProgress?.Invoke(entry, step));
+        if (credited) Quests.NotifyKill(npc.Def.KillCreditId ?? npc.Def.Id, amount, (entry, step) => QuestProgress?.Invoke(entry, step));
         if (InDialog) RefreshDialog();
         return true;
     }

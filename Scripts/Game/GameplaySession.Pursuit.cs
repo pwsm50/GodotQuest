@@ -1,0 +1,469 @@
+using CampCheck.Game.Characters;
+using CampCheck.Game.Combat;
+using CampCheck.Game.Content;
+using CampCheck.Player;
+using CampCheck.UI;
+using CampCheck.World;
+using Godot;
+
+namespace CampCheck;
+
+// How mobs chase, how guards defend their posts, and how both get home again.
+public partial class GameplaySession
+{
+    /// <summary>A hair slower than an unbuffed player, so running works but never opens a gap quickly.</summary>
+    internal const float ChaseSpeed = CharacterState.BaseRunSpeedMetersPerSecond * 0.96f;
+    /// <summary>Guards match the player, so they can run down whatever is chasing one.</summary>
+    internal const float GuardSpeed = CharacterState.BaseRunSpeedMetersPerSecond;
+    internal const float GuardWatchMeters = 12f;
+    private const float GuardPostMeters = 45f;
+    private const float RaidLeashMeters = 60f;
+    private const float StepMeters = 1.2f;
+    private const float WadeMeters = 0.6f;
+    private const float StuckSeconds = 0.6f;
+    private const float TrailSpacing = 0.75f;
+    private const int TrailLimit = 4000;
+
+    private sealed class Pursuit
+    {
+        public Vector3 Home;
+        public float HomeYaw;
+        /// <summary>In reach and standing its ground until the target leaves reach again.</summary>
+        public bool Holding;
+        /// <summary>Guard and mob fighting each other.</summary>
+        public SpawnedNpc? Foe;
+        public float SwingTimer = 0.6f;
+        public float ScanTimer;
+        public bool Falling;
+        public float FallSpeed;
+        public float FallTo;
+        public Vector3 CheckedAt;
+        public float CheckTimer;
+        /// <summary>Seconds left of walking straight through scenery, the last resort that keeps a chase alive.</summary>
+        public float Ghost;
+        /// <summary>Position in the player's trail, or -1 when heading straight for them.</summary>
+        public int Crumb = -1;
+        public float Side = 1f;
+    }
+
+    private static readonly float[] SteerDegrees = { 0f, 30f, -30f, 60f, -60f, 90f, -90f };
+
+    private readonly Dictionary<string, Pursuit> _pursuits = new(StringComparer.OrdinalIgnoreCase);
+    private WaterRegions? _water;
+
+    // Where the player has walked. A mob that cannot go straight follows this up ramps and across bridges.
+    // Crumb numbers keep counting as old crumbs are dropped from the front.
+    private readonly List<Vector3> _trail = new();
+    private int _trailStart;
+
+    internal static float BodyRadius(NpcDef def)
+        => Math.Clamp((def.HeightFeet > 0.25f ? def.HeightFeet : 6f) * EqRaceHeights.CharacterMetersPerFoot * 0.22f, 0.2f, 2.5f);
+
+    internal bool IsWet(Vector3 feet) => _water?.Contains(feet + Vector3.Up * WadeMeters) == true;
+    internal bool IsBusy(string npcId) => Content.FindNpc(npcId)?.Busy == true;
+
+    private static Vector3 At(SpawnedNpc npc) => new(npc.WorldX, npc.WorldY, npc.WorldZ);
+    private static float Planar(Vector3 a, Vector3 b) => new Vector2(a.X - b.X, a.Z - b.Z).Length();
+
+    private void Place(SpawnedNpc npc, Vector3 p)
+    {
+        npc.WorldX = p.X; npc.WorldY = p.Y; npc.WorldZ = p.Z;
+        npc.OffsetX = p.X - Content.OriginX;
+        npc.OffsetZ = p.Z - Content.OriginZ;
+        if (_combatMobs.TryGetValue(npc.Id, out CombatMob? mob)) { mob.X = p.X; mob.Y = p.Y; mob.Z = p.Z; mob.Yaw = npc.Yaw; }
+    }
+
+    private static void Face(SpawnedNpc npc, Vector3 point)
+    {
+        float dx = point.X - npc.WorldX, dz = point.Z - npc.WorldZ;
+        if (dx * dx + dz * dz > 0.01f) npc.Yaw = MathF.Atan2(dx, dz);
+    }
+
+    /// <summary>Takes a spawn off its patrol and remembers where to come back to.</summary>
+    private Pursuit Engage(SpawnedNpc npc)
+    {
+        if (!_pursuits.TryGetValue(npc.Id, out Pursuit? p))
+        {
+            // Patrollers resume where they broke off. Everyone else has a fixed post, even after a reload mid-chase.
+            bool patrol = npc.Route != null;
+            _pursuits[npc.Id] = p = new Pursuit
+            {
+                Home = patrol ? At(npc) : new Vector3(Content.OriginX + npc.Def.OffsetX, npc.HomeY, Content.OriginZ + npc.Def.OffsetZ),
+                HomeYaw = patrol ? npc.Yaw : npc.Def.SpawnYaw,
+                CheckedAt = At(npc),
+            };
+        }
+        npc.Busy = true;
+        return p;
+    }
+
+    private void EndPursuit(SpawnedNpc npc)
+    {
+        _pursuits.Remove(npc.Id);
+        npc.Busy = npc.Swimming = false;
+    }
+
+    /// <summary>After loading a save, sends displaced spawns that are not fighting back to their posts.</summary>
+    private void ResumePosts()
+    {
+        _pursuits.Clear();
+        _trail.Clear();
+        foreach (SpawnedNpc npc in Content.Npcs)
+        {
+            npc.Busy = npc.Swimming = false;
+            if (npc.IsAlive && npc.Route == null && MathF.Abs(npc.OffsetX - npc.Def.OffsetX) + MathF.Abs(npc.OffsetZ - npc.Def.OffsetZ) > 0.5f)
+                Engage(npc);
+        }
+    }
+
+    // ------------------------------------------------------------------------------------------------ mobs
+
+    private void TickPursuit(SpawnedNpc npc, CombatMob mob, float dt)
+    {
+        if (!npc.IsAlive || !mob.IsAlive)
+        {
+            mob.Aggroed = false;
+            if (npc.Busy || _pursuits.Count > 0) EndPursuit(npc);
+            return;
+        }
+
+        Vector3 player = new(Combat.PlayerX, Combat.PlayerY, Combat.PlayerZ);
+        Vector3 at = At(npc);
+        bool playerUp = Character.IsAlive && !Combat.IsFeigned && _reviveTimer <= 0f;
+        _pursuits.TryGetValue(npc.Id, out Pursuit? p);
+
+        if (!playerUp)
+        {
+            if (mob.Aggroed) { mob.Aggroed = false; mob.AttackTimer = 0.8f; }
+        }
+        else if (!mob.Aggroed)
+        {
+            // A boss that has given up ignores the player until it is home.
+            bool retreating = npc.Def.IsRaidBoss && npc.Busy;
+            if (!retreating) TryAggro(npc, mob, at, player);
+        }
+        else if (npc.Def.IsRaidBoss && at.DistanceTo(Engage(npc).Home) > RaidLeashMeters)
+        {
+            mob.Aggroed = false;
+            mob.Effects.Clear();
+            mob.PlayerDamage = 0;
+            mob.Hp = npc.CurrentHp = mob.MaxHp;
+            ShowMessage($"{npc.Name} loses interest and returns home.");
+        }
+
+        if (mob.Aggroed)
+        {
+            p = Engage(npc);
+            p.Foe = null;
+            if (mob.CanMove) Chase(npc, p, player, CombatEngine.MeleeRange(mob), ChaseSpeed * (1f - mob.SnarePercent / 100f), dt, followTrail: true);
+            else if (!mob.IsControlled) Face(npc, player);
+        }
+        else if (p?.Foe is { } guard)
+        {
+            // Fight back until the guard is gone.
+            if (!guard.Busy || !_pursuits.TryGetValue(guard.Id, out Pursuit? g) || g.Foe != npc) { p.Foe = null; return; }
+            Face(npc, At(guard));
+            if (mob.IsControlled || at.DistanceTo(At(guard)) > CombatEngine.MeleeRange(mob)) return;
+            p.SwingTimer -= dt;
+            if (p.SwingTimer > 0f) return;
+            p.SwingTimer = MathF.Max(0.5f, mob.AttackDelaySeconds);
+            Actors.PlayOneShot(npc.Id, AvatarAnimState.Attack);
+        }
+        else if (npc.Busy && mob.CanMove) GoHome(npc, Engage(npc), ChaseSpeed, dt);
+    }
+
+    private void TryAggro(SpawnedNpc npc, CombatMob mob, Vector3 at, Vector3 player)
+    {
+        float aggro = npc.Def.AggroRangeMeters > 0.1f ? npc.Def.AggroRangeMeters : 8f;
+        if (mob.AggroTargetId == -1 || mob.IsCharmed) return;
+        // On land a mob notices what is on its own level. In water it can look up and down as well.
+        bool near = IsWet(at) && IsWet(player)
+            ? at.DistanceTo(player) <= aggro
+            : Planar(at, player) <= aggro && MathF.Abs(at.Y - player.Y) <= AggroVerticalMeters;
+        if (!near || !HasLineOfSight(npc, player)) return;
+        mob.Aggroed = true;
+        mob.AttackTimer = MathF.Max(mob.AttackTimer, 1.0f);
+        ShowMessage($"{npc.Name} attacks you!", 4.0);
+    }
+
+    // ------------------------------------------------------------------------------------------------ guards
+
+    private void TickGuards(float dt)
+    {
+        foreach (SpawnedNpc guard in Content.Npcs)
+        {
+            if (guard.Def.Kind != NpcKind.Guard || !guard.IsAlive) continue;
+            _pursuits.TryGetValue(guard.Id, out Pursuit? p);
+            if (p?.Foe != null)
+            {
+                CombatMob? foe = _combatMobs.GetValueOrDefault(p.Foe.Id);
+                if (foe is not { IsAlive: true } || !p.Foe.IsAlive || foe.IsCharmed || At(guard).DistanceTo(p.Home) > GuardPostMeters)
+                {
+                    p.Foe = null;
+                    p.Holding = false;
+                    p.ScanTimer = 1f;
+                }
+                else
+                {
+                    float reach = CombatEngine.MeleeRange(foe);
+                    Vector3 target = At(p.Foe);
+                    Chase(guard, p, target, reach, GuardSpeed, dt, followTrail: false);
+                    p.SwingTimer -= dt;
+                    if (p.SwingTimer > 0f || At(guard).DistanceTo(target) > reach) continue;
+                    p.SwingTimer = MathF.Max(0.5f, guard.Def.AttackDelaySeconds);
+                    Actors.PlayOneShot(guard.Id, AvatarAnimState.Attack);
+                    Combat.GuardStrike(foe, guard.Name, guard.Def.Level, guard.Def.DamageMin, guard.Def.DamageMax);
+                    continue;
+                }
+            }
+
+            // Walking home does not stop a guard from noticing the next intruder.
+            if (p != null) p.ScanTimer -= dt;
+            if ((p == null || p.ScanTimer <= 0f) && FindIntruder(guard, p) is { } intruder)
+            {
+                p = Engage(guard);
+                p.Foe = intruder;
+                p.Holding = false;
+                CombatMob mob = _combatMobs[intruder.Id];
+                if (!mob.Aggroed) Engage(intruder).Foe = guard;
+                if (Planar(At(guard), new Vector3(Combat.PlayerX, 0f, Combat.PlayerZ)) < 40f)
+                    Say(ChatKind.Combat, $"{guard.Name} attacks {intruder.Name}!");
+            }
+            else if (guard.Busy) GoHome(guard, Engage(guard), GuardSpeed, dt);
+        }
+    }
+
+    private SpawnedNpc? FindIntruder(SpawnedNpc guard, Pursuit? p)
+    {
+        Vector3 at = At(guard);
+        SpawnedNpc? best = null;
+        float nearest = GuardWatchMeters;
+        foreach (CombatMob mob in _combatMobs.Values)
+        {
+            // Cheapest test first: this runs for every mob in the zone.
+            if (MathF.Abs(mob.X - at.X) > nearest || MathF.Abs(mob.Z - at.Z) > nearest || MathF.Abs(mob.Y - at.Y) > AggroVerticalMeters) continue;
+            if (!mob.IsAlive || mob.DebugUnkillable || mob.IsCharmed) continue;
+            float distance = at.DistanceTo(new Vector3(mob.X, mob.Y, mob.Z));
+            if (distance > nearest || Content.FindNpc(mob.DefId) is not { IsAlive: true } npc || npc.Def.Kind != NpcKind.Mob) continue;
+            // Stay within the post's own surroundings while on the way back.
+            if (p != null && p.Home.DistanceTo(At(npc)) > GuardPostMeters - 5f) continue;
+            if (!HasLineOfSight(npc, at)) continue;
+            best = npc;
+            nearest = distance;
+        }
+        return best;
+    }
+
+    // ------------------------------------------------------------------------------------------------ movement
+
+    private void Chase(SpawnedNpc npc, Pursuit p, Vector3 target, float reach, float speed, float dt, bool followTrail)
+    {
+        float distance = At(npc).DistanceTo(target);
+        // Step in to a comfortable distance, then stand still for as long as the target stays in reach.
+        if (!p.Falling && distance <= (p.Holding ? reach : reach * 0.7f))
+        {
+            p.Holding = true;
+            p.Crumb = -1;
+            p.CheckTimer = p.Ghost = 0f;
+            p.CheckedAt = At(npc);
+            Face(npc, target);
+            return;
+        }
+        p.Holding = false;
+        Travel(npc, p, target, speed, dt, followTrail, reach * 0.65f);
+    }
+
+    private void GoHome(SpawnedNpc npc, Pursuit p, float speed, float dt)
+    {
+        p.Holding = false;
+        p.Crumb = -1;
+        if (!p.Falling && Planar(At(npc), p.Home) < 0.3f)
+        {
+            npc.Yaw = p.HomeYaw;
+            Place(npc, p.Home);
+            EndPursuit(npc);
+            return;
+        }
+        Travel(npc, p, p.Home, speed, dt, false, 0f);
+    }
+
+    /// <summary>Moves toward a point in small steps, so a slow frame cannot skip over a wall or a ledge.</summary>
+    private void Travel(SpawnedNpc npc, Pursuit p, Vector3 goal, float speed, float dt, bool followTrail, float stopShort)
+    {
+        while (dt > 1e-5f)
+        {
+            float step = MathF.Min(dt, 0.05f);
+            dt -= step;
+            Vector3 at = At(npc);
+            if (p.Falling)
+            {
+                p.FallSpeed += PlayerController.Gravity * step;
+                at.Y = MathF.Max(p.FallTo, at.Y - p.FallSpeed * step);
+                p.Falling = at.Y > p.FallTo;
+                Place(npc, at);
+                continue;
+            }
+            float remaining = at.DistanceTo(goal) - stopShort;
+            if (remaining <= 0.02f) return;
+            float move = MathF.Min(speed * step, remaining);
+            if (p.Ghost > 0f) p.Ghost -= step;
+
+            if (p.Crumb >= 0) FollowTrail(npc, p, at, goal, move);
+            else StepToward(npc, p, at, goal, move);
+
+            // Judge progress by ground covered. Distance to a fleeing player says nothing about being stuck.
+            p.CheckTimer += step;
+            if (p.CheckTimer < StuckSeconds) continue;
+            bool stuck = At(npc).DistanceTo(p.CheckedAt) < speed * p.CheckTimer * 0.3f;
+            p.CheckTimer = 0f;
+            p.CheckedAt = At(npc);
+            if (p.Crumb >= 0)
+            {
+                // Leave the trail as soon as the way is clear.
+                if (MathF.Abs(goal.Y - at.Y) < StepMeters && ClearPath(At(npc), goal)) p.Crumb = -1;
+            }
+            else if (stuck)
+            {
+                p.Side = -p.Side;
+                p.Crumb = followTrail && !npc.Def.IsAquatic ? FindTrail(At(npc)) : -1;
+                // Nothing to follow and nowhere to go: directly below or above the target there is no point in clipping through things.
+                if (p.Crumb < 0 && Planar(At(npc), goal) > 1.5f) p.Ghost = 1.2f;
+            }
+        }
+    }
+
+    private void StepToward(SpawnedNpc npc, Pursuit p, Vector3 at, Vector3 goal, float move)
+    {
+        bool aquatic = npc.Def.IsAquatic;
+        if (IsWet(at) && (npc.Swimming || aquatic || IsWet(goal)))
+        {
+            if (Swim(npc, p, at, goal, move)) return;
+            // A fish waits at the water's edge. Anything else climbs out.
+            if (aquatic) { Face(npc, goal); return; }
+        }
+        npc.Swimming = false;
+
+        Vector3 flat = new(goal.X - at.X, 0f, goal.Z - at.Z);
+        float planar = flat.Length();
+        if (planar < 0.05f) return;
+        flat /= planar;
+        move = MathF.Min(move, planar);
+        foreach (float degrees in SteerDegrees)
+        {
+            Vector3 heading = flat.Rotated(Vector3.Up, Mathf.DegToRad(degrees * p.Side));
+            Vector3 next = at + heading * move;
+            float floor = _world.ClosestFloor(next.X, next.Z, at.Y, StepMeters, float.NaN);
+            if (float.IsNaN(floor) && goal.Y < at.Y - 1f && !Blocked(at, heading))
+            {
+                // Jump down after a target below, but never off a ledge otherwise.
+                float below = _world.SampleFloorNear(next.X, next.Z, at.Y, 400f, 0.5f, float.NaN);
+                if (float.IsNaN(below)) continue;
+                npc.Yaw = MathF.Atan2(heading.X, heading.Z);
+                p.Falling = true;
+                p.FallSpeed = 0f;
+                p.FallTo = below;
+                Place(npc, next);
+                return;
+            }
+            if (p.Ghost <= 0f && (float.IsNaN(floor) || Blocked(at, heading))) continue;
+            next.Y = float.IsNaN(floor) ? _world.ClosestFloor(next.X, next.Z, at.Y, 8f, at.Y) : floor;
+            npc.Yaw = MathF.Atan2(heading.X, heading.Z);
+            Place(npc, next);
+            return;
+        }
+        Face(npc, goal);
+    }
+
+    /// <summary>Free movement in all three dimensions, kept between the lake bed and the surface.</summary>
+    private bool Swim(SpawnedNpc npc, Pursuit p, Vector3 at, Vector3 goal, float move)
+    {
+        Vector3 direct = (goal - at).Normalized();
+        foreach (float degrees in SteerDegrees)
+        {
+            Vector3 heading = direct.Rotated(Vector3.Up, Mathf.DegToRad(degrees * p.Side));
+            if (p.Ghost <= 0f && Blocked(at, heading)) continue;
+            Vector3 next = at + heading * move;
+            // Skim along the surface when the target is above it.
+            if (!IsWet(next)) next.Y = MathF.Min(next.Y, at.Y);
+            float bed = _world.ClosestFloor(next.X, next.Z, next.Y, StepMeters, float.NaN);
+            if (next.Y < bed) next.Y = bed;
+            if (!IsWet(next)) continue;
+            npc.Swimming = true;
+            if (heading.X * heading.X + heading.Z * heading.Z > 0.01f) npc.Yaw = MathF.Atan2(heading.X, heading.Z);
+            Place(npc, next);
+            return true;
+        }
+        return false;
+    }
+
+    /// <summary>True when a wall or trunk is right in front, checked at waist height so steps and slopes pass.</summary>
+    private bool Blocked(Vector3 at, Vector3 heading) => RayHits(at + Vector3.Up * 1.3f, at + Vector3.Up * 1.3f + heading * 0.6f);
+    private bool ClearPath(Vector3 from, Vector3 to) => !RayHits(from + Vector3.Up * 1.3f, to + Vector3.Up * 1.3f);
+
+    private bool RayHits(Vector3 from, Vector3 to)
+    {
+        if (!IsInsideTree()) return false;
+        var query = PhysicsRayQueryParameters3D.Create(from, to, 1);
+        return _world.WorldRoot.GetWorld3D().DirectSpaceState.IntersectRay(query).Count > 0;
+    }
+
+    // ------------------------------------------------------------------------------------------------ the player's trail
+
+    private void RecordTrail(PlayerController? player)
+    {
+        if (player == null) return;
+        if (player.Flying) { _trail.Clear(); return; }
+        if (player.IsGrounded) DropCrumb(player.GlobalPosition);
+    }
+
+    internal void DropCrumb(Vector3 at)
+    {
+        if (_trail.Count > 0 && _trail[^1].DistanceTo(at) < TrailSpacing) return;
+        _trail.Add(at);
+        if (_trail.Count <= TrailLimit) return;
+        _trail.RemoveRange(0, TrailLimit / 4);
+        _trailStart += TrailLimit / 4;
+    }
+
+    /// <summary>The latest place the player walked that is close by on the mob's own level.</summary>
+    private int FindTrail(Vector3 at)
+    {
+        int nearest = -1;
+        float best = 60f;
+        for (int i = _trail.Count - 1; i >= 0; i--)
+        {
+            if (MathF.Abs(_trail[i].Y - at.Y) > 2f) continue;
+            float planar = Planar(_trail[i], at);
+            if (planar < 8f && ClearPath(at, _trail[i])) return _trailStart + i;
+            if (planar < best) { best = planar; nearest = _trailStart + i; }
+        }
+        return nearest;
+    }
+
+    private void FollowTrail(SpawnedNpc npc, Pursuit p, Vector3 at, Vector3 goal, float move)
+    {
+        while (true)
+        {
+            int i = p.Crumb - _trailStart;
+            if (i < 0 || i >= _trail.Count) { p.Crumb = -1; StepToward(npc, p, at, goal, move); return; }
+            if (at.DistanceTo(_trail[i]) > MathF.Max(0.3f, move)) break;
+            p.Crumb++;
+        }
+        npc.Swimming = false;
+        Vector3 crumb = _trail[p.Crumb - _trailStart];
+        npc.Yaw = MathF.Atan2(crumb.X - at.X, crumb.Z - at.Z);
+        if (crumb.Y < at.Y - 1.5f && Planar(crumb, at) < 3f)
+        {
+            // The player dropped here.
+            p.Falling = true;
+            p.FallSpeed = 0f;
+            p.FallTo = crumb.Y;
+            Place(npc, new Vector3(crumb.X, at.Y, crumb.Z));
+            return;
+        }
+        Vector3 next = at.MoveToward(crumb, move);
+        // Hug the ground on slopes and stairs, but let a lift carry the mob straight up.
+        if (MathF.Abs(crumb.Y - at.Y) <= Planar(crumb, at) * 1.5f + 0.1f) next.Y = _world.ClosestFloor(next.X, next.Z, next.Y, 0.6f, next.Y);
+        Place(npc, next);
+    }
+}

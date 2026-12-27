@@ -39,6 +39,7 @@ public partial class ContentWorldRenderer : Node3D
         public float AnimSpeedScale = -1f;
         public float ShotRemaining;
         public float LastX;
+        public float LastY;
         public float LastZ;
         public bool HasLastPosition;
     }
@@ -295,7 +296,7 @@ public partial class ContentWorldRenderer : Node3D
         AvatarAnimState[] actorStates =
         {
             AvatarAnimState.Idle, AvatarAnimState.Walk, AvatarAnimState.Run, AvatarAnimState.Attack,
-            AvatarAnimState.Cast, AvatarAnimState.Damage, AvatarAnimState.Death, AvatarAnimState.Sit,
+            AvatarAnimState.Cast, AvatarAnimState.Damage, AvatarAnimState.Death, AvatarAnimState.Sit, AvatarAnimState.Swim,
         };
 
         foreach (AnimationPlayer player in NearMobTemplate.FindAll<AnimationPlayer>(instance))
@@ -357,7 +358,7 @@ public partial class ContentWorldRenderer : Node3D
         var actor = new Actor
         {
             Npc = npc, Holder = holder, Label = label, HeightMeters = height, Model = modelRoot, Rest = modelRoot.Position, Swing = swing,
-            Template = template, AnimPlayers = animPlayers, LastX = npc.WorldX, LastZ = npc.WorldZ, HasLastPosition = true,
+            Template = template, AnimPlayers = animPlayers, LastX = npc.WorldX, LastY = npc.WorldY, LastZ = npc.WorldZ, HasLastPosition = true,
             CenterY = height * .58f, Span = height
         };
 
@@ -570,9 +571,11 @@ public partial class ContentWorldRenderer : Node3D
             {
                 float ddx = npc.WorldX - a.LastX;
                 float ddz = npc.WorldZ - a.LastZ;
-                speed = MathF.Sqrt(ddx * ddx + ddz * ddz) / delta;
+                float ddy = npc.Swimming ? npc.WorldY - a.LastY : 0f;
+                speed = MathF.Sqrt(ddx * ddx + ddy * ddy + ddz * ddz) / delta;
             }
             a.LastX = npc.WorldX;
+            a.LastY = npc.WorldY;
             a.LastZ = npc.WorldZ;
             a.HasLastPosition = true;
             if (a.ShotRemaining <= 0f)
@@ -580,6 +583,8 @@ public partial class ContentWorldRenderer : Node3D
                 AvatarAnimState want = speed < 0.15f ? AvatarAnimState.Idle
                     : speed <= PlayerController.WalkSpeed + 0.2f ? AvatarAnimState.Walk
                     : AvatarAnimState.Run;
+                if (npc.Swimming && want != AvatarAnimState.Idle && a.AnimPlayers.Any(ap => ap.Clips.ContainsKey(AvatarAnimState.Swim)))
+                    want = AvatarAnimState.Swim;
                 float baseSpeed = want == AvatarAnimState.Walk ? PlayerController.WalkSpeed : PlayerController.RunSpeed;
                 float scale = want == AvatarAnimState.Idle
                     ? 1f

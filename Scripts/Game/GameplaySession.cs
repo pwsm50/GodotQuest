@@ -32,7 +32,6 @@ public partial class GameplaySession : Node
     private readonly Dictionary<string, int> _npcToCandidateId = new(StringComparer.OrdinalIgnoreCase);
 
     private const float AggroVerticalMeters = 2.5f;
-    private const float ChaseSpeedMetersPerSecond = 1.8f;
 
     private bool _initialized;
     private int _nextMobId = 1;
@@ -138,6 +137,7 @@ public partial class GameplaySession : Node
         _candidateToNpc.Clear();
         _npcToCandidateId.Clear();
         _combatMobs.Clear();
+        _water = WaterRegions.TryLoad(_world.AssetsRoot, _world.ZoneCode, _world.Meta.UnitScale);
         int index = 0;
         foreach (var npc in Content.Npcs) RegisterActor(npc, index++);
 
@@ -180,6 +180,7 @@ public partial class GameplaySession : Node
             if(LootPanel.Visible) LootPanel.RefreshList();
         };
         Content.NpcKilled+=(npc,_)=>{
+            if(!npc.KillCredited) { Actors.ShowUnclaimedCorpse(npc); return; }
             Loot.Kill(npc,npc.Def.CoinRewardCopper);
             LootPanel.Open();
         };
@@ -260,7 +261,7 @@ public partial class GameplaySession : Node
         return _world.Map.SampleHeight(x, z, fallback);
     }
 
-    private bool HasLineOfSight(SpawnedNpc npc, Vector3 playerPosition)
+    internal bool HasLineOfSight(SpawnedNpc npc, Vector3 playerPosition)
     {
         if (!IsInsideTree() || _world == null) return true;
         try
@@ -280,26 +281,6 @@ public partial class GameplaySession : Node
         {
             return true;
         }
-    }
-
-    /// <summary>Moves an aggroed mob toward the player on the same walkable surface (never off a platform edge).</summary>
-    private void ChaseMob(SpawnedNpc npc, CombatMob mob, Vector3 playerPosition, float step)
-    {
-        float dx = playerPosition.X - npc.WorldX;
-        float dz = playerPosition.Z - npc.WorldZ;
-        float dy = playerPosition.Y - npc.WorldY;
-        float planar = MathF.Sqrt(dx * dx + dz * dz);
-        if (planar < 1.6f || MathF.Abs(dy) > AggroVerticalMeters) return;
-        float move = MathF.Min(ChaseSpeedMetersPerSecond * step, planar - 1.4f);
-        if (move <= 0f) return;
-        float nx = npc.WorldX + dx / planar * move;
-        float nz = npc.WorldZ + dz / planar * move;
-        float ny = GroundHeight(nx, nz, npc.WorldY);
-        if (MathF.Abs(ny - npc.WorldY) > 1.2f) return;
-        npc.WorldX = nx; npc.WorldZ = nz; npc.WorldY = ny;
-        npc.OffsetX = nx - Content.OriginX; npc.OffsetZ = nz - Content.OriginZ;
-        npc.Yaw = MathF.Atan2(dx, dz);
-        mob.X = nx; mob.Y = ny; mob.Z = nz; mob.Yaw = npc.Yaw;
     }
 
     private ZoneContentDef BuildFallbackZone()
@@ -546,7 +527,7 @@ public partial class GameplaySession : Node
         SpawnedNpc? npc = Content.FindNpc(mob.DefId);
         if (npc != null)
         {
-            if (Content.NotifyNpcKilled(npc.Def.Id, Character.Name)) WorldChanged?.Invoke();
+            if (Content.NotifyNpcKilled(npc.Def.Id, Character.Name, credited: mob.KillCredited)) WorldChanged?.Invoke();
             if (Target != null && string.Equals(Target.Def.Id, npc.Def.Id, StringComparison.OrdinalIgnoreCase))
                 SelectTarget(null, announce: false);
         }
@@ -804,6 +785,7 @@ public partial class GameplaySession : Node
             mob.DamageMin = Math.Max(1, npc.Def.DamageMin);
             mob.DamageMax = Math.Max(1, npc.Def.DamageMax);
             mob.AttackDelaySeconds = npc.Def.AttackDelaySeconds > .2f ? npc.Def.AttackDelaySeconds : 2.5f;
+            mob.BodyRadius = BodyRadius(npc.Def);
             // The normal respawn sync reinstates this combat slot after death.
         }
         Actors.ReplaceActor(npc);
@@ -828,6 +810,7 @@ public partial class GameplaySession : Node
                 DamageMin = Math.Max(1, npc.Def.DamageMin),
                 DamageMax = Math.Max(1, npc.Def.DamageMax),
                 AttackDelaySeconds = npc.Def.AttackDelaySeconds > 0.2f ? npc.Def.AttackDelaySeconds : 2.5f,
+                BodyRadius = BodyRadius(npc.Def),
                 IsNpc = true,
                 IsAttackable = true,
                 XpReward = npc.Def.XpReward,
@@ -866,12 +849,24 @@ public partial class GameplaySession : Node
             AggroRangeMeters = spec.AggroRangeMeters, RespawnSeconds = float.PositiveInfinity,
             OffsetX = point.X - Content.OriginX, OffsetZ = point.Z - Content.OriginZ, GroundHintY = point.Y
         });
-        RegisterActor(npc, Content.Npcs.Count - 1);
+        PlaceCreated(npc);
         _combatMobs[npc.Id].DebugUnkillable = DebugTools?.ProtectSpawns == true;
-        Actors.SpawnActor(npc);
         SelectTarget(npc, false);
         DebugTools?.Report($"Spawned {npc.Name}.");
         WorldChanged?.Invoke();
+    }
+
+    private void PlaceCreated(SpawnedNpc npc)
+    {
+        RegisterActor(npc, Content.Npcs.Count - 1);
+        Actors.SpawnActor(npc);
+    }
+
+    internal SpawnedNpc SpawnForTest(NpcDef def)
+    {
+        SpawnedNpc npc = Content.AddDebugMob(def);
+        PlaceCreated(npc);
+        return npc;
     }
 
     private void HandleEscape()
@@ -925,11 +920,6 @@ public partial class GameplaySession : Node
         {
             ShowMessage("Your target is already dead.");
             return;
-        }
-        if (_world.Player != null)
-        {
-            Vector3 pp = _world.Player.GlobalPosition;
-            _world.Player.FaceDirection(new Vector3(Target.WorldX - pp.X, 0f, Target.WorldZ - pp.Z));
         }
         if (Combat.StartAutoAttack())
         {
@@ -1004,6 +994,8 @@ public partial class GameplaySession : Node
 
         Vector3 pp = player != null ? player.GlobalPosition : new Vector3(_world.Meta.Focus.X, _world.Meta.Focus.Y, _world.Meta.Focus.Z);
         Combat.SetPlayerPosition(pp.X, pp.Y, pp.Z);
+        Combat.SetPlayerFacing(player?.FacingYaw);
+        RecordTrail(player);
         if (player != null)
         {
             Vector3 planarVel = new(player.Velocity.X, 0f, player.Velocity.Z);
@@ -1024,45 +1016,14 @@ public partial class GameplaySession : Node
                 mob.Effects.Clear();
                 mob.Aggroed = false;
                 mob.AggroPet = false;
+                mob.PlayerDamage = 0;
                 mob.AttackTimer = 0.8f;
                 Combat.AddMob(mob);
             }
             if (npc.IsAlive && mob.IsAlive) npc.CurrentHp = mob.Hp;
-            if (!npc.IsAlive || !mob.IsAlive || !Character.IsAlive || Combat.IsFeigned || _reviveTimer > 0f)
-            {
-                if (mob.Aggroed) { mob.Aggroed = false; mob.AttackTimer = 0.8f; }
-                continue;
-            }
-            if (npc.IsAlive && mob.IsAlive && Character.IsAlive && !Combat.IsFeigned && _reviveTimer <= 0f)
-            {
-                float aggro = npc.Def.AggroRangeMeters > 0.1f ? npc.Def.AggroRangeMeters : 8f;
-                float dx = npc.WorldX - pp.X;
-                float dz = npc.WorldZ - pp.Z;
-                float dy = npc.WorldY - pp.Y;
-                float planar = MathF.Sqrt(dx * dx + dz * dz);
-                if (!mob.Aggroed)
-                {
-                    // 3D aggro: inside the aggro radius, close in height, and an unobstructed line of sight
-                    // (zone collision on layer 1 blocks trees, platforms and walls).
-                    if (mob.AggroTargetId != -1 && planar <= aggro && MathF.Abs(dy) <= AggroVerticalMeters && HasLineOfSight(npc, pp))
-                    {
-                        mob.Aggroed = true;
-                        mob.AttackTimer = MathF.Max(mob.AttackTimer, 1.0f);
-                        ShowMessage($"{npc.Name} attacks you!", 4.0);
-                    }
-                }
-                else if (planar > aggro * 2.5f + 8f || MathF.Abs(dy) > AggroVerticalMeters + 2.5f)
-                {
-                    // Leash: drop aggro once the player is far away or on another level (for example a platform above).
-                    mob.Aggroed = false;
-                    mob.AttackTimer = 0.8f;
-                }
-                else
-                {
-                    ChaseMob(npc, mob, pp, step);
-                }
-            }
+            TickPursuit(npc, mob, step);
         }
+        TickGuards(step);
 
         if (Character.IsAlive && _reviveTimer <= 0f)
         {
@@ -1157,6 +1118,7 @@ public partial class GameplaySession : Node
     private void ResetAfterRevive()
     {
         Combat.NotifyPlayerRevived();
+        _trail.Clear();
         foreach (KeyValuePair<string, CombatMob> pair in _combatMobs)
         {
             SpawnedNpc? npc = Content.FindNpc(pair.Key);
@@ -1164,6 +1126,7 @@ public partial class GameplaySession : Node
             mob.Effects.Clear();
             mob.Aggroed = false;
             mob.AggroPet = false;
+            mob.PlayerDamage = 0;
             if (npc == null || !npc.IsAlive) { mob.Hp = 0; continue; }
             mob.Hp = Math.Max(1, npc.Def.MaxHp);
             npc.CurrentHp = mob.Hp;

@@ -104,6 +104,8 @@ public sealed class NpcDef
     public float HeightFeet { get; set; } = 5.0f;
     public bool IsAttackable { get; set; }
     public float AggroRangeMeters { get; set; }
+    /// <summary>Raid bosses are the only mobs that give up a chase. They go home and heal.</summary>
+    public bool IsRaidBoss { get; set; }
     public int XpReward { get; set; }
     public int CoinRewardCopper { get; set; }
     public string? RoamPathId { get; set; }
@@ -130,6 +132,17 @@ public sealed class NpcDef
     public string Notes { get; set; } = "";
 
     public bool IsMerchant => Kind == NpcKind.Merchant || SellsItems.Count > 0 || !string.IsNullOrEmpty(SellsSpells);
+    /// <summary>Fish and the like never leave the water. Everything else can swim but prefers land.</summary>
+    public bool IsAquatic
+    {
+        get
+        {
+            string code = ModelCode.Trim().ToLowerInvariant();
+            int dot = code.IndexOf('.');
+            return (dot > 0 ? code[..dot] : code) is "fis" or "bac" or "sha" or "swo" or "pir" or "eel" or "sea" or "ked" or "mer";
+        }
+    }
+
     public bool IsMob => Kind == NpcKind.Mob || IsAttackable;
 }
 

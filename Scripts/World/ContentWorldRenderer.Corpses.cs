@@ -60,6 +60,17 @@ public partial class ContentWorldRenderer
         if(!restored) holder.SetMeta("death_end",(long)Time.GetTicksMsec()+(long)(duration*1000)+40);
     }
 
+    /// <summary>A body nobody can loot. It fades from the world by itself.</summary>
+    internal void ShowUnclaimedCorpse(SpawnedNpc npc)
+    {
+        var record=new Remains {Name=npc.Name,Model=npc.Def.ModelCode,Height=npc.Def.HeightFeet,
+            X=npc.WorldX,Y=npc.WorldY,Z=npc.WorldZ,Yaw=npc.Yaw};
+        ShowCorpse(record,false);
+        var tween=_corpses[record.Id].CreateTween();
+        tween.TweenInterval(30);
+        tween.TweenCallback(Callable.From(()=>RemoveCorpse(record.Id)));
+    }
+
     internal void RemoveCorpse(string id)
     {
         if(!_corpses.Remove(id,out var holder)) return;

@@ -149,6 +149,17 @@ public abstract partial class CampCheckApp : Node3D
                     elevated == 104 && game.Content.Npcs.Count == 382 ? 0 : 1);
                 return;
             }
+            string feel = OS.GetEnvironment("CAMP_CHECK_FEEL_ONLY");
+            if (feel != "")
+            {
+                await StartWorldAsync(opts,false,CreateDefaultDraft(),feel=="swim" ? "butcher" : "gfaydark",null,"Combat checks");
+                if (_session?.Gameplay is not {} feelGame) { GetTree().Quit(1); return; }
+                await ToSignal(GetTree().CreateTimer(.4),SceneTreeTimer.SignalName.Timeout);
+                if (feel=="fx") { await CaptureEffectsAsync(feelGame); GetTree().Quit(0); return; }
+                try { GetTree().Quit(CombatFeelChecks.Run(feel,feelGame,_session) ? 0 : 1); }
+                catch (Exception e) { GD.Print("FEEL failed "+e); GetTree().Quit(1); }
+                return;
+            }
             if (OS.GetEnvironment("CAMP_CHECK_SLOPES_ONLY") == "1")
             {
                 await StartWorldAsync(opts,false,CreateDefaultDraft(),null,null,"Slope checks");
@@ -624,6 +635,43 @@ public abstract partial class CampCheckApp : Node3D
         _session.Gameplay.BindChat(_save.Id);
         _session.Gameplay.RestoreWorld(WorldSave.DirectoryPath, _save.Id);
         SaveNow();
+    }
+
+    /// <summary>One picture for each differently divided particle sheet, to spot tiling or upside down art.</summary>
+    private async Task CaptureEffectsAsync(GameplaySession game)
+    {
+        var player = _session!.Player!;
+        var camera = new Camera3D { Fov = 45 };
+        AddChild(camera);
+        camera.MakeCurrent();
+        game.ActionBar.Hide();
+        game.Chat.Hide();
+        _session.Hud.Hide();
+        player.ModelRoot.Hide();
+        var center = player.GlobalPosition + Vector3.Up;
+        // Stand where nothing blocks the view, with the longest open space behind the effect.
+        var space = GetViewport().World3D.DirectSpaceState;
+        float Open(Vector3 way)
+        {
+            var hit = space.IntersectRay(PhysicsRayQueryParameters3D.Create(center,center+way*40,1));
+            return hit.Count == 0 ? 40 : center.DistanceTo((Vector3)hit["position"]);
+        }
+        var side = Enumerable.Range(0,24).Select(i => Vector3.Forward.Rotated(Vector3.Up,i*Mathf.Pi/12))
+            .Where(d => Open(d) > 3.2f).MaxBy(d => Open(-d));
+        camera.GlobalPosition = center + side*2.7f + Vector3.Up*.2f;
+        camera.LookAt(center + Vector3.Up*.2f);
+        while (!game.Feedback.Loaded) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+        var seen = new HashSet<string>();
+        foreach (var ability in AbilityDatabase.All)
+        {
+            string[] images = game.Feedback.ImagesFor(ability);
+            if (!images.Any(i => !seen.Contains(i)) || seen.Count >= 24) continue;
+            seen.UnionWith(images);
+            game.Feedback.Play(ability,null,false);
+            await CaptureAsync("fx-"+ability.Id,.3);
+            GD.Print($"FX {ability.Name}: {string.Join(", ",images)}");
+            await ToSignal(GetTree().CreateTimer(1.2),SceneTreeTimer.SignalName.Timeout);
+        }
     }
 
     private async Task CaptureAsync(string name, double delay = 1.0)

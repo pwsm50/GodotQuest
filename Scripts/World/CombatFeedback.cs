@@ -9,6 +9,19 @@ namespace CampCheck.World;
 // Only resolve the spells that the current ability database can actually use.
 internal sealed class SpellEffects
 {
+    // The extracted sheets are stored bottom row first, so they are flipped on load. The effect data
+    // gives each sheet's frame count, except that most users of this one only declare a single frame.
+    internal static int SheetFrames(string texture, int declared) => texture == "electrica" ? 4 : declared;
+
+    /// <summary>Columns and rows of a flipbook with square cells. Anything that does not divide evenly is one picture.</summary>
+    internal static (int Columns, int Rows) Grid(int width, int height, int frames)
+    {
+        if (frames <= 1 || width <= 0 || height <= 0) return (1,1);
+        int columns = (int)MathF.Round(MathF.Sqrt(frames*(float)width/height));
+        return columns > 0 && frames % columns == 0 && Math.Abs(width/columns - height*columns/frames) <= 1
+            ? (columns,frames/columns) : (1,1);
+    }
+
     internal record Emitter(string Image, Color Start, Color End, float Size, float Life, int Anchor, int Frames);
     private readonly Dictionary<string,List<Emitter>[]> _byName = new(StringComparer.OrdinalIgnoreCase);
     public int Count => _byName.Count;
@@ -21,6 +34,11 @@ internal sealed class SpellEffects
             var names = AbilityDatabase.All.Select(a => a.Name).ToHashSet(StringComparer.OrdinalIgnoreCase);
             var effects = File.ReadAllBytes(Path.Combine(dir,"spellsnew.eff"));
             var data = File.ReadAllBytes(Path.Combine(dir,"spellsnew.edd"));
+            // A few entries disagree with the rest about how a sheet is divided. Trust the majority.
+            string Texture(int offset) => Path.GetFileNameWithoutExtension(Encoding.Latin1.GetString(data,offset+64,32).Split('\0')[0]).ToLowerInvariant();
+            var sheets = Enumerable.Range(1,Math.Max(0,(data.Length-8)/416-1)).Select(i => 8+416*i)
+                .GroupBy(Texture).ToDictionary(g => g.Key, g => SheetFrames(g.Key,
+                    g.GroupBy(o => BitConverter.ToInt32(data,o+304)).OrderByDescending(v => v.Count()).First().Key));
             foreach (var row in File.ReadLines(Path.Combine(dir,"spells_us.txt"), Encoding.Latin1))
             {
                 int first = row.IndexOf('^'), end = row.IndexOf('^', first+1);
@@ -41,11 +59,11 @@ internal sealed class SpellEffects
                     float Real(int p) => float.IsFinite(BitConverter.ToSingle(data,offset+p)) ? BitConverter.ToSingle(data,offset+p) : 0;
                     float Channel(int p) => Math.Clamp(Int(p)/255f,0,1);
                     Color Read(int p) => new(Channel(p),Channel(p+4),Channel(p+8));
-                    string file = Encoding.Latin1.GetString(data,offset+64,32).Split('\0')[0];
-                    string png = Path.Combine(dir,"textures",Path.GetFileNameWithoutExtension(file).ToLowerInvariant()+".png");
+                    string file = Texture(offset);
+                    string png = Path.Combine(dir,"textures",file+".png");
                     if (!File.Exists(png)) continue;
                     stages[stage].Add(new(png,Read(212),Read(224),Math.Clamp(Real(204)*.3f,.07f,.56f),
-                        Math.Clamp(Real(124),.36f,1.35f),BitConverter.ToInt32(effects,slot+12),Math.Clamp(Int(304),1,64)));
+                        Math.Clamp(Real(124),.36f,1.35f),BitConverter.ToInt32(effects,slot+12),Math.Clamp(sheets[file],1,64)));
                 }
                 _byName[name] = stages;
                 names.Remove(name);
@@ -80,6 +98,10 @@ public partial class CombatFeedback : Node3D
     private static Task<SpellEffects>? _shared;
     private static string? _root;
     public int Matches => _catalog.IsCompletedSuccessfully ? _catalog.Result.Count : 0;
+    internal bool Loaded => _catalog.IsCompletedSuccessfully;
+    /// <summary>Names of the multi-frame textures an ability's hit effect uses, with the frame count.</summary>
+    internal string[] ImagesFor(AbilityDef ability) => _catalog.Result.Get(ability,false).Where(e => e.Frames > 1)
+        .Select(e => Path.GetFileNameWithoutExtension(e.Image)+":"+e.Frames).Distinct().ToArray();
     public int ParticlesStarted { get; private set; }
     public int TextCount => _numbers.Count;
     public CombatFeedback(WorldSession world, GameplaySession game)
@@ -151,6 +173,7 @@ public partial class CombatFeedback : Node3D
                 {
                     using var image = Image.LoadFromFile(emitter.Image);
                     if (image == null || image.IsEmpty()) continue;
+                    image.FlipY();
                     texture = ImageTexture.CreateFromImage(image);
                 }
                 _textures[emitter.Image] = texture;
@@ -162,6 +185,7 @@ public partial class CombatFeedback : Node3D
                 float yaw = target?.Yaw ?? _world.Player!.FacingYaw;
                 center += new Vector3(Mathf.Cos(yaw),0,-Mathf.Sin(yaw)) * (emitter.Anchor == 4 ? .31f : -.31f);
             }
+            var (columns,rows) = SpellEffects.Grid(texture.GetWidth(),texture.GetHeight(),emitter.Frames);
             var mat = new StandardMaterial3D
             {
                 AlbedoTexture = texture, VertexColorUseAsAlbedo = true,
@@ -169,8 +193,9 @@ public partial class CombatFeedback : Node3D
                 BlendMode = BaseMaterial3D.BlendModeEnum.Add,
                 ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded,
                 BillboardMode = BaseMaterial3D.BillboardModeEnum.Particles,
-                ParticlesAnimVFrames = Math.Clamp(texture.GetHeight()/Math.Max(1,texture.GetWidth()),1,emitter.Frames),
-                ParticlesAnimHFrames = Math.Clamp(texture.GetWidth()/Math.Max(1,texture.GetHeight()),1,emitter.Frames)
+                TextureRepeat = false,
+                ParticlesAnimHFrames = columns,
+                ParticlesAnimVFrames = rows
             };
             var start = emitter.Start.V < .1f ? emitter.End : emitter.Start;
             if (start.V < .1f) start = Colors.White;

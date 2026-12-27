@@ -394,7 +394,7 @@ public static class AbilityDatabase
         Spell("RANGER", "ranger_skin_like_wood", "Skin like Wood", 9, MagicSchool.Abjuration, AbilityTarget.Self, "Toughens skin: +8 AC for 6 minutes.", 10f, 2.5f, ac: 8, duration: 360f);
         Spell("RANGER", "ranger_minor_healing", "Minor Healing", 10, MagicSchool.Alteration, AbilityTarget.SingleAlly, "Heals a small amount of damage.", 7f, 2f, healMin: 10f, healMax: 20f);
         Spell("RANGER", "ranger_tangling_weeds", "Tangling Weeds", 10, MagicSchool.Alteration, AbilityTarget.SingleEnemy, "Roots the enemy in place for up to 18 seconds.", 12f, 2f, duration: 18f, flags: "root");
-        Spell("RANGER", "ranger_snare", "Snare", 11, MagicSchool.Alteration, AbilityTarget.SingleEnemy, "Slows the enemy's movement.", 12f, 2f, duration: 60f, slow: 35f, debuff: true);
+        Spell("RANGER", "ranger_snare", "Snare", 11, MagicSchool.Alteration, AbilityTarget.SingleEnemy, "Slows the enemy's movement.", 12f, 2f, duration: 60f, slow: 35f, debuff: true, flags: "snare");
         Spell("RANGER", "ranger_burst_of_fire", "Burst of Fire", 12, MagicSchool.Evocation, AbilityTarget.SingleEnemy, "A burst of fire damage.", 15f, 2f, dmgMin: 18f, dmgMax: 28f, resist: ResistType.Fire);
         Spell("RANGER", "ranger_strength_of_earth", "Strength of Earth", 14, MagicSchool.Alteration, AbilityTarget.Self, "Grants +8 STR and +5 STA for 7.5 minutes.", 20f, 3f, duration: 450f, stats: "STR:8,STA:5");
         Spell("RANGER", "ranger_healing", "Healing", 16, MagicSchool.Alteration, AbilityTarget.SingleAlly, "Heals a moderate amount of damage.", 25f, 2.5f, healMin: 35f, healMax: 50f);
@@ -403,7 +403,7 @@ public static class AbilityDatabase
         Spell("RANGER", "ranger_greater_healing", "Greater Healing", 24, MagicSchool.Alteration, AbilityTarget.SingleAlly, "Heals a large amount of damage.", 40f, 3f, healMin: 80f, healMax: 115f);
         Spell("RANGER", "ranger_call_of_sky", "Call of Sky", 28, MagicSchool.Evocation, AbilityTarget.SingleEnemy, "A crackling blast of nature's fury.", 35f, 2.5f, dmgMin: 50f, dmgMax: 70f, resist: ResistType.Magic);
         Spell("RANGER", "ranger_skin_like_diamond", "Skin like Diamond", 30, MagicSchool.Abjuration, AbilityTarget.Self, "Toughens skin: +20 AC for 9 minutes.", 35f, 3f, ac: 20, duration: 540f);
-        Spell("RANGER", "ranger_ensnaring_roots", "Ensnaring Roots", 32, MagicSchool.Alteration, AbilityTarget.SingleEnemy, "Roots and slows the enemy.", 30f, 2.5f, duration: 24f, slow: 30f, flags: "root", debuff: true);
+        Spell("RANGER", "ranger_ensnaring_roots", "Ensnaring Roots", 32, MagicSchool.Alteration, AbilityTarget.SingleEnemy, "Roots and slows the enemy.", 30f, 2.5f, duration: 24f, slow: 30f, flags: "root,snare", debuff: true);
     }
 
     private static void BuildShadowKnight()
@@ -412,7 +412,7 @@ public static class AbilityDatabase
         Ability("SHADOWKNIGHT", "shadowknight_taunt", "Taunt", 1, AbilityTarget.SingleEnemy, "Taunt", "Try to make the enemy attack you.", recast: 6f, flags: "taunt");
         Ability("SHADOWKNIGHT", "shadowknight_bash", "Bash", 6, AbilityTarget.SingleEnemy, "Bash", "Bash with a shield; can briefly stun.", recast: 12f, dmgMin: 2f, dmgMax: 7f, duration: 2f, flags: "stun");
         Spell("SHADOWKNIGHT", "shadowknight_disease_cloud", "Disease Cloud", 9, MagicSchool.Conjuration, AbilityTarget.SingleEnemy, "A cloud of disease that damages over time.", 12f, 2f, hpTick: -3, duration: 18f, resist: ResistType.Disease, debuff: true);
-        Spell("SHADOWKNIGHT", "shadowknight_clinging_darkness", "Clinging Darkness", 9, MagicSchool.Alteration, AbilityTarget.SingleEnemy, "Slows the enemy's movement.", 10f, 2f, duration: 18f, slow: 25f, debuff: true);
+        Spell("SHADOWKNIGHT", "shadowknight_clinging_darkness", "Clinging Darkness", 9, MagicSchool.Alteration, AbilityTarget.SingleEnemy, "Slows the enemy's movement.", 10f, 2f, duration: 18f, slow: 25f, debuff: true, flags: "snare");
         Spell("SHADOWKNIGHT", "shadowknight_lifetap", "Lifetap", 10, MagicSchool.Alteration, AbilityTarget.SingleEnemy, "Steals health from the enemy.", 10f, 1.5f, dmgMin: 8f, dmgMax: 15f, healMin: 4f, healMax: 8f);
         Spell("SHADOWKNIGHT", "shadowknight_grim_aura", "Grim Aura", 12, MagicSchool.Alteration, AbilityTarget.Self, "Dark power: +5 STR for 6 minutes.", 10f, 2f, duration: 360f, stats: "STR:5");
         Spell("SHADOWKNIGHT", "shadowknight_leech", "Leech", 12, MagicSchool.Alteration, AbilityTarget.SingleEnemy, "A stronger lifetap.", 18f, 2f, dmgMin: 14f, dmgMax: 24f, healMin: 7f, healMax: 12f);
@@ -420,7 +420,7 @@ public static class AbilityDatabase
         Spell("SHADOWKNIGHT", "shadowknight_summon_dead", "Summon Dead", 16, MagicSchool.Conjuration, AbilityTarget.Self, "Summons a skeleton to fight for you.", 30f, 6f, pet: "shadowknight_skeleton", duration: 0f);
         Spell("SHADOWKNIGHT", "shadowknight_siphon_life", "Siphon Life", 20, MagicSchool.Alteration, AbilityTarget.SingleEnemy, "Draws life from the enemy to heal the shadow knight.", 30f, 2.5f, dmgMin: 30f, dmgMax: 45f, healMin: 15f, healMax: 22f);
         Spell("SHADOWKNIGHT", "shadowknight_feign_death", "Feign Death", 24, MagicSchool.Abjuration, AbilityTarget.Self, "Fall to the ground and appear dead to enemies.", 20f, 1f, flags: "feign");
-        Spell("SHADOWKNIGHT", "shadowknight_engulfing_darkness", "Engulfing Darkness", 28, MagicSchool.Alteration, AbilityTarget.SingleEnemy, "A stronger slow and damage-over-time curse.", 30f, 2.5f, hpTick: -6, duration: 24f, slow: 30f, debuff: true);
+        Spell("SHADOWKNIGHT", "shadowknight_engulfing_darkness", "Engulfing Darkness", 28, MagicSchool.Alteration, AbilityTarget.SingleEnemy, "A stronger slow and damage-over-time curse.", 30f, 2.5f, hpTick: -6, duration: 24f, slow: 30f, debuff: true, flags: "snare");
         Spell("SHADOWKNIGHT", "shadowknight_greater_lifetap", "Greater Lifetap", 30, MagicSchool.Alteration, AbilityTarget.SingleEnemy, "Draws more life from the enemy.", 45f, 2.6f, dmgMin: 60f, dmgMax: 80f, healMin: 30f, healMax: 40f);
         Spell("SHADOWKNIGHT", "shadowknight_shroud_of_hate", "Shroud of Hate", 32, MagicSchool.Abjuration, AbilityTarget.Self, "Grants +15 STR and +15 AC for 9 minutes.", 40f, 3.2f, duration: 540f, ac: 15, stats: "STR:15");
     }
@@ -432,7 +432,7 @@ public static class AbilityDatabase
         Spell("DRUID", "druid_regeneration", "Regeneration", 2, MagicSchool.Alteration, AbilityTarget.SingleAlly, "Regenerates health over time.", 10f, 3f, hpTick: 2, duration: 30f);
         Spell("DRUID", "druid_skin_like_wood", "Skin like Wood", 3, MagicSchool.Abjuration, AbilityTarget.Self, "Toughens skin: +8 AC for 6 minutes.", 10f, 2.5f, ac: 8, duration: 360f);
         Spell("DRUID", "druid_tangling_weeds", "Tangling Weeds", 4, MagicSchool.Alteration, AbilityTarget.SingleEnemy, "Roots the enemy for up to 18 seconds.", 10f, 2f, duration: 18f, flags: "root", debuff: true);
-        Spell("DRUID", "druid_snare", "Snare", 5, MagicSchool.Alteration, AbilityTarget.SingleEnemy, "Slows the enemy's movement.", 12f, 2f, duration: 60f, slow: 35f, debuff: true);
+        Spell("DRUID", "druid_snare", "Snare", 5, MagicSchool.Alteration, AbilityTarget.SingleEnemy, "Slows the enemy's movement.", 12f, 2f, duration: 60f, slow: 35f, debuff: true, flags: "snare");
         Spell("DRUID", "druid_stinging_swarm", "Stinging Swarm", 6, MagicSchool.Conjuration, AbilityTarget.SingleEnemy, "Summons insects that damage the enemy over time.", 12f, 2f, hpTick: -3, duration: 18f, resist: ResistType.Magic);
         Spell("DRUID", "druid_healing", "Healing", 6, MagicSchool.Alteration, AbilityTarget.SingleAlly, "Heals a moderate amount of damage.", 15f, 2.5f, healMin: 30f, healMax: 45f);
         Spell("DRUID", "druid_skin_like_rock", "Skin like Rock", 8, MagicSchool.Abjuration, AbilityTarget.Self, "Toughens skin: +12 AC for 7.5 minutes.", 15f, 2.8f, ac: 12, duration: 450f);
@@ -477,15 +477,15 @@ public static class AbilityDatabase
         Song("bard_bruscos_bellow", "Brusco's Boastful Bellow", 12, BardInstrument.Brass, AbilityTarget.SingleEnemy, "A sonic shout that damages one enemy.", dmgMin: 15f, dmgMax: 25f);
         Song("bard_kelins_lullaby", "Kelin's Lucid Lullaby", 15, BardInstrument.Wind, AbilityTarget.PBAE, "PB AE mezmerize (up to level 25).", flags: "mez");
         Song("bard_denons_discord", "Denon's Disruptive Discord", 18, BardInstrument.Brass, AbilityTarget.PBAE, "PB AE damage over time and -AC.", hpTick: -4, ac: -8);
-        Song("bard_largos_binding", "Largo's Melodic Binding", 20, BardInstrument.Wind, AbilityTarget.SingleEnemy, "Slows one enemy.", slow: 25f);
-        Song("bard_selos_consonant_chain", "Selo's Consonant Chain", 23, BardInstrument.Brass, AbilityTarget.SingleEnemy, "A stronger slow against one enemy.", slow: 35f);
+        Song("bard_largos_binding", "Largo's Melodic Binding", 20, BardInstrument.Wind, AbilityTarget.SingleEnemy, "Slows one enemy.", slow: 25f, flags: "snare");
+        Song("bard_selos_consonant_chain", "Selo's Consonant Chain", 23, BardInstrument.Brass, AbilityTarget.SingleEnemy, "A stronger slow against one enemy.", slow: 35f, flags: "snare");
         Song("bard_crissions_pixie_strike", "Crission's Pixie Strike", 28, BardInstrument.Wind, AbilityTarget.SingleEnemy, "Mezmerizes one enemy (up to level 45).", flags: "mez");
-        Song("bard_fufils_dirge", "Fufil's Diminishing Dirge", 30, BardInstrument.Wind, AbilityTarget.SingleEnemy, "Debuffs enemy AC and movement.", ac: -15, slow: 30f);
+        Song("bard_fufils_dirge", "Fufil's Diminishing Dirge", 30, BardInstrument.Wind, AbilityTarget.SingleEnemy, "Debuffs enemy AC and movement.", ac: -15, slow: 30f, flags: "snare");
         Song("bard_cantana_of_soothing", "Cantana of Soothing", 34, BardInstrument.Stringed, AbilityTarget.Group, "Party: strong health regeneration each tick.", hpTick: 6);
         Song("bard_tuyens_flame", "Tuyen's Chant of Flame", 38, BardInstrument.Wind, AbilityTarget.PBAE, "PB AE fire damage over time.", hpTick: -12);
         Song("bard_mcvaxius_crescendo", "McVaxius' Berserker Crescendo", 42, BardInstrument.Brass, AbilityTarget.Group, "Party: 25% attack haste and +10 STR.", haste: 25f, stats: "STR:10,STA:5");
         Song("bard_tuyens_frost", "Tuyen's Chant of Frost", 46, BardInstrument.Wind, AbilityTarget.PBAE, "PB AE cold damage over time.", hpTick: -12);
-        Song("bard_selos_cessation", "Selo's Chords of Cessation", 48, BardInstrument.Percussion, AbilityTarget.PBAE, "PB AE slow and damage over time.", hpTick: -10, slow: 25f);
+        Song("bard_selos_cessation", "Selo's Chords of Cessation", 48, BardInstrument.Percussion, AbilityTarget.PBAE, "PB AE slow and damage over time.", hpTick: -10, slow: 25f, flags: "snare");
         Song("bard_verses_of_victory", "Verses of Victory", 50, BardInstrument.Singing, AbilityTarget.Group, "Party: +10 STR, +10 DEX, 15% haste and +8 AC.", haste: 15f, ac: 8, stats: "STR:10,DEX:10");
     }
 
@@ -503,7 +503,7 @@ public static class AbilityDatabase
     {
         Spell("SHAMAN", "shaman_minor_healing", "Minor Healing", 1, MagicSchool.Alteration, AbilityTarget.SingleAlly, "Heals a small amount of damage.", 7f, 2f, healMin: 10f, healMax: 20f);
         Spell("SHAMAN", "shaman_spirit_dart", "Spirit Dart", 1, MagicSchool.Evocation, AbilityTarget.SingleEnemy, "A small magical dart.", 5f, 1.5f, dmgMin: 3f, dmgMax: 6f);
-        Spell("SHAMAN", "shaman_drowsy", "Drowsy", 3, MagicSchool.Alteration, AbilityTarget.SingleEnemy, "Slows the enemy's attacks and movement.", 10f, 2f, duration: 30f, slow: 20f, debuff: true);
+        Spell("SHAMAN", "shaman_drowsy", "Drowsy", 3, MagicSchool.Alteration, AbilityTarget.SingleEnemy, "Slows the enemy's attacks and movement.", 10f, 2f, duration: 30f, slow: 20f, debuff: true, flags: "snare");
         Spell("SHAMAN", "shaman_cure_disease", "Cure Disease", 5, MagicSchool.Alteration, AbilityTarget.Self, "Cures disease (utility).", 10f, 2f, flags: "cure_disease");
         Spell("SHAMAN", "shaman_spirit_strength", "Spirit Strength", 6, MagicSchool.Alteration, AbilityTarget.Self, "Grants +6 STR for 6 minutes.", 15f, 2.5f, duration: 360f, stats: "STR:6");
         Spell("SHAMAN", "shaman_turtle_skin", "Turtle Skin", 8, MagicSchool.Abjuration, AbilityTarget.Self, "Toughens skin: +10 AC for 6 minutes.", 12f, 2.5f, ac: 10, duration: 360f);
@@ -525,7 +525,7 @@ public static class AbilityDatabase
     {
         Spell("NECROMANCER", "necromancer_cavorting_bones", "Cavorting Bones", 1, MagicSchool.Conjuration, AbilityTarget.Self, "Animates a skeleton to fight for you.", 20f, 6f, pet: "necromancer_skeleton");
         Spell("NECROMANCER", "necromancer_lifetap", "Lifetap", 1, MagicSchool.Alteration, AbilityTarget.SingleEnemy, "Steals a small amount of health.", 8f, 1.5f, dmgMin: 4f, dmgMax: 8f, healMin: 2f, healMax: 4f);
-        Spell("NECROMANCER", "necromancer_clinging_darkness", "Clinging Darkness", 2, MagicSchool.Alteration, AbilityTarget.SingleEnemy, "Slows the enemy's movement.", 10f, 2f, duration: 18f, slow: 25f, debuff: true);
+        Spell("NECROMANCER", "necromancer_clinging_darkness", "Clinging Darkness", 2, MagicSchool.Alteration, AbilityTarget.SingleEnemy, "Slows the enemy's movement.", 10f, 2f, duration: 18f, slow: 25f, debuff: true, flags: "snare");
         Spell("NECROMANCER", "necromancer_disease_cloud", "Disease Cloud", 4, MagicSchool.Conjuration, AbilityTarget.SingleEnemy, "A disease that damages over time.", 12f, 2f, hpTick: -3, duration: 18f, resist: ResistType.Disease, debuff: true);
         Spell("NECROMANCER", "necromancer_ward_undead", "Ward Undead", 5, MagicSchool.Evocation, AbilityTarget.SingleEnemy, "Damaging magic against undead.", 12f, 2f, dmgMin: 8f, dmgMax: 14f);
         Spell("NECROMANCER", "necromancer_heat_blood", "Heat Blood", 8, MagicSchool.Evocation, AbilityTarget.SingleEnemy, "Boils the enemy's blood for fire damage over time.", 20f, 2.2f, hpTick: -6, duration: 18f, resist: ResistType.Fire, debuff: true);

@@ -35,6 +35,8 @@ public sealed class ActiveEffect
     public float RunSpeedPct { get; set; }
     public float HastePct { get; set; }
     public float SlowPct { get; set; }
+    /// <summary>The slow also reduces how fast the target moves, not only how fast it attacks.</summary>
+    public bool IsSnare { get; set; }
     public bool IsRoot { get; set; }
     public bool IsMez { get; set; }
     public bool IsStun { get; set; }
@@ -61,6 +63,7 @@ public sealed class ActiveEffect
         RunSpeedPct = RunSpeedPct,
         HastePct = HastePct,
         SlowPct = SlowPct,
+        IsSnare = IsSnare,
         IsRoot = IsRoot,
         IsMez = IsMez,
         IsStun = IsStun,

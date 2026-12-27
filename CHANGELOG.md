@@ -1,5 +1,11 @@
 # Camp Check changelog
 
+## Unreleased — Combat feel
+
+Mobs chase at 96% of the default run speed, stop inside melee range and never leash unless flagged as a raid boss. They steer around obstacles, follow the player's trail between levels and swim in three dimensions. Player melee needs range and facing. Guards attack nearby mobs and return to their posts. Spell sheets now play one frame at a time and the right way up. See [combat movement](docs/reference/combat-movement.md).
+
+CAMP_CHECK_FEEL_ONLY chase, guards and swim passed headlessly, and the combat, Faydark and chat checks still pass. The full self-test has the same nine failures as before.
+
 ## Unreleased — Second batch of Greater Faydark mob reports
 
 Basilisk hatchlings use the alligator model instead of the lizard man. Bats fly clear of the ground through their whole wing cycle and wait at most three seconds per waypoint. Small creatures with one gait play it at full speed. The reported black wolf and five decaying skeletons walk short local loops. The Priest of Discord has face 4, the Robe of Discord and the Staff of Discord. The orc legionnaire's 12% chance is unchanged. See the [population handoff](docs/reference/gfaydark-population.md).

@@ -34,6 +34,12 @@ public sealed class CombatMob
     public int AggroTargetId { get; set; } = -1;
     public string Abilities { get; set; } = "";
     public string Flags { get; set; } = "";
+    /// <summary>Distance from the middle of the body to its edge. Large creatures reach, and can be reached, from farther out.</summary>
+    public float BodyRadius { get; set; } = 0.4f;
+    /// <summary>Damage from the player and pet this life. Decides who earned a kill that a guard finished.</summary>
+    public int PlayerDamage { get; set; }
+    /// <summary>False when a guard did most of the work, so the kill gives no experience, loot or quest credit.</summary>
+    public bool KillCredited { get; internal set; } = true;
     public bool IsFeignedTarget { get; set; }
     /// <summary>World position convenience wrapper used by callers that keep System.Numerics vectors.</summary>
     public Vector3 Position
@@ -55,6 +61,9 @@ public sealed class CombatMob
     public bool IsCharmed => Effects.Any(e => e.IsCharm);
     public bool IsControlled => IsStunned || IsMezzed || IsFeared;
     public float SlowPercent => Math.Clamp(Effects.Sum(e => Math.Max(0f, e.SlowPct)), 0f, 85f);
+    public float SnarePercent => Math.Clamp(Effects.Where(e => e.IsSnare).Sum(e => Math.Max(0f, e.SlowPct)), 0f, 85f);
+    /// <summary>Held in place, but a rooted mob can still swing at anything in reach.</summary>
+    public bool CanMove => !IsControlled && !IsRooted && !IsCharmed;
 
     public int EffectiveAc
     {
@@ -122,11 +131,15 @@ public sealed class CombatEngine
     public const float SongDurationSeconds = 18f;
     public const float SongCastSeconds = 3f;
     public const float SongPulseSeconds = 6f;
-    public const float MeleeRangeMeters = 5.5f;
+    /// <summary>Arm and weapon reach. The target's body radius is added, see <see cref="MeleeRange"/>.</summary>
+    public const float MeleeReachMeters = 3.0f;
+    /// <summary>Half of the arc in front of the player in which melee attacks can land.</summary>
+    public const float MeleeFacingDegrees = 60f;
     public const float SpellRangeMeters = 40f;
     public const float SongRangeMeters = 30f;
     public const float PbaERadiusMeters = 20f;
-    public const float AggroLeashMeters = 80f;
+    /// <summary>Pets have no position of their own yet, so they only fight near their owner.</summary>
+    public const float PetRangeMeters = 80f;
     public const float DefaultHandToHandDelaySeconds = 2.0f;
     public const float FeignDeathSeconds = 12f;
 
@@ -152,6 +165,8 @@ public sealed class CombatEngine
     private float _feignTimer;
     private bool _deathHandled;
     private float _playerX, _playerY, _playerZ;
+    private float? _playerYaw;
+    private float _facingWarning;
 
     public CharacterState Player => _player;
     public CombatMob? Target { get; private set; }
@@ -222,6 +237,9 @@ public sealed class CombatEngine
     // ------------------------------------------------------------------------------------------------ setup / state
 
     public void SetPlayerPosition(float x, float y, float z) { _playerX = x; _playerY = y; _playerZ = z; }
+
+    /// <summary>Heading in radians, forward = (sin yaw, 0, cos yaw). Without one, facing is not checked.</summary>
+    public void SetPlayerFacing(float? yaw) => _playerYaw = yaw;
 
     public void AddMob(CombatMob mob)
     {
@@ -320,6 +338,7 @@ public sealed class CombatEngine
             CombatMob? target = Target;
             if (target == null || !target.IsAlive) { reason = "No valid target."; return false; }
             if (!InRange(ability, target)) { reason = "Target is too far away."; return false; }
+            if (IsMelee(ability) && !IsFacing(target)) { reason = "You must face your target."; return false; }
         }
         return true;
     }
@@ -348,6 +367,7 @@ public sealed class CombatEngine
             if (resolved == null || !resolved.IsAlive) { Message?.Invoke("You have no valid target."); return false; }
             SetTarget(resolved);
             if (!InRange(ability, resolved)) { Message?.Invoke("Your target is too far away."); return false; }
+            if (IsMelee(ability) && !IsFacing(resolved)) { Message?.Invoke(FacingMessage); return false; }
         }
 
         if (GetCooldownRemaining(ability.Id) > 0f)
@@ -566,6 +586,7 @@ public sealed class CombatEngine
             RunSpeedPct = a.RunSpeedPct == 0f ? 0f : MathF.Min(150f, a.RunSpeedPct * p),
             HastePct = a.HastePct == 0f ? 0f : MathF.Min(100f, a.HastePct * p),
             SlowPct = a.SlowPct == 0f ? 0f : MathF.Min(80f, a.SlowPct * p),
+            IsSnare = a.HasFlag("snare"),
             IsRoot = a.HasFlag("root"),
             IsMez = a.HasFlag("mez"),
             IsStun = a.HasFlag("stun"),
@@ -721,7 +742,25 @@ public sealed class CombatEngine
 
     public void StopAutoAttack() => _autoAttack = false;
 
-    private bool InMeleeRange(CombatMob mob) => mob.DistanceTo(_playerX, _playerY, _playerZ) <= MeleeRangeMeters;
+    private const string FacingMessage = "You cannot see your target.";
+
+    public static float MeleeRange(CombatMob mob) => MeleeReachMeters + mob.BodyRadius;
+
+    private bool InMeleeRange(CombatMob mob) => mob.DistanceTo(_playerX, _playerY, _playerZ) <= MeleeRange(mob);
+
+    public bool IsFacing(CombatMob mob)
+    {
+        if (_playerYaw is not { } yaw) return true;
+        float dx = mob.X - _playerX, dz = mob.Z - _playerZ;
+        float distance = MathF.Sqrt(dx * dx + dz * dz);
+        // Standing on top of each other there is no meaningful direction.
+        if (distance < 0.35f) return true;
+        return (dx * MathF.Sin(yaw) + dz * MathF.Cos(yaw)) / distance >= MathF.Cos(MeleeFacingDegrees * MathF.PI / 180f);
+    }
+
+    /// <summary>Kicks, bashes, backstabs and other weapon skills. Taunt and spells reach farther.</summary>
+    private static bool IsMelee(AbilityDef a)
+        => a.Kind == AbilityKind.Ability && a.TargetType == AbilityTarget.SingleEnemy && !a.HasFlag("taunt");
 
     private float GetWeaponDelaySeconds()
     {
@@ -735,9 +774,7 @@ public sealed class CombatEngine
     private bool HasEngagedEnemy()
     {
         foreach (var enemy in _mobs)
-            if (enemy.IsAlive && enemy.Aggroed && !enemy.IsCharmed &&
-                enemy.DistanceTo(_playerX, _playerY, _playerZ) <= AggroLeashMeters)
-                return true;
+            if (enemy.IsAlive && enemy.Aggroed && !enemy.IsCharmed) return true;
         return false;
     }
 
@@ -749,6 +786,12 @@ public sealed class CombatEngine
         if (Target == null || !Target.IsAlive || Target.IsCharmed) return;
         if (!_player.IsAlive || _player.IsStunned || _player.IsMezzed || _feigned) return;
         if (!InMeleeRange(Target)) return;
+        _facingWarning -= dt;
+        if (!IsFacing(Target))
+        {
+            if (_facingWarning <= 0f) { _facingWarning = 3f; Message?.Invoke(FacingMessage); }
+            return;
+        }
         _swingTimer -= dt;
         if (_swingTimer > 0f) return;
         _swingTimer = GetWeaponDelaySeconds();
@@ -791,8 +834,7 @@ public sealed class CombatEngine
         if (ability.TargetType != AbilityTarget.SingleEnemy) return true;
         if (ability.Kind == AbilityKind.Song) return distance <= SongRangeMeters;
         if (ability.Kind == AbilityKind.Spell) return distance <= SpellRangeMeters;
-        if (ability.DamageMax > 0f || ability.HasFlag("stun")) return distance <= MeleeRangeMeters + 1.0f;
-        if (ability.HasFlag("taunt")) return distance <= SpellRangeMeters;
+        if (IsMelee(ability)) return distance <= MeleeRange(target);
         return distance <= SpellRangeMeters;
     }
 
@@ -804,15 +846,36 @@ public sealed class CombatEngine
         // Practice targets still trigger aggro, combat text and hit reactions.
         int applied = mob.DebugUnkillable ? amount : Math.Min(mob.Hp, amount);
         if (!mob.DebugUnkillable) mob.Hp -= applied;
+        mob.PlayerDamage += applied;
         mob.Aggroed = true;
         CombatText?.Invoke(mob,kind,-applied);
         DamageDealt?.Invoke(mob, applied);
         if (mob.Hp <= 0) HandleMobDeath(mob, source);
     }
 
-    private void HandleMobDeath(CombatMob mob, string source)
+    /// <summary>A guard's swing. It draws no player aggro, and only credits the player who did at least half the damage.</summary>
+    public void GuardStrike(CombatMob mob, string guard, int level, int min, int max)
+    {
+        if (!mob.IsAlive || mob.DebugUnkillable) return;
+        bool near = mob.DistanceTo(_playerX, _playerY, _playerZ) <= 30f;
+        float hitChance = Math.Clamp(0.65f + (level - mob.Level) * 0.02f, 0.35f, 0.95f);
+        if (_rng.NextDouble() > hitChance)
+        {
+            if (near) Message?.Invoke($"{guard} tries to hit {mob.Name}, but misses!");
+            return;
+        }
+        int raw = _rng.Next(Math.Max(1, min), Math.Max(min, max) + 1);
+        int damage = Math.Clamp((int)MathF.Round(raw * 100f / (100f + mob.EffectiveAc)), 1, mob.Hp);
+        mob.Hp -= damage;
+        if (near) Message?.Invoke($"{guard} hits {mob.Name} for {damage} points of damage.");
+        if (mob.Hp <= 0) HandleMobDeath(mob, guard, mob.PlayerDamage * 2 >= mob.MaxHp);
+    }
+
+    private void HandleMobDeath(CombatMob mob, string source, bool credited = true)
     {
         mob.Hp = 0;
+        mob.KillCredited = credited;
+        mob.PlayerDamage = 0;
         mob.Effects.Clear();
         mob.Aggroed = false;
         mob.AggroPet = false;
@@ -822,6 +885,7 @@ public sealed class CombatEngine
         if (ReferenceEquals(_castTarget, mob)) { _castTarget = null; }
 
         MobKilled?.Invoke(mob);
+        if (!credited) return;
         int xp = mob.XpReward > 0 ? mob.XpReward : DefaultXpReward(mob.Level);
         if (_player.IsAlive && xp > 0)
         {
@@ -963,12 +1027,12 @@ public sealed class CombatEngine
             // Defensive pets pick up a mob already attacking the owner.
             if (_pet.Defensive)
             {
-                CombatMob? attacker = _mobs.FirstOrDefault(m => m.IsAlive && m.Aggroed && !m.IsControlled && !m.IsCharmed && m.DistanceTo(_playerX, _playerY, _playerZ) <= AggroLeashMeters);
+                CombatMob? attacker = _mobs.FirstOrDefault(m => m.IsAlive && m.Aggroed && !m.IsControlled && !m.IsCharmed && m.DistanceTo(_playerX, _playerY, _playerZ) <= PetRangeMeters);
                 if (attacker != null) _pet.Target = attacker;
             }
             return;
         }
-        if (target.DistanceTo(_playerX, _playerY, _playerZ) > AggroLeashMeters) return;
+        if (target.DistanceTo(_playerX, _playerY, _playerZ) > PetRangeMeters) return;
         _pet.AttackTimer -= dt;
         if (_pet.AttackTimer > 0f) return;
         _pet.AttackTimer = Math.Max(0.8f, _pet.AttackDelaySeconds);
@@ -1075,8 +1139,9 @@ public sealed class CombatEngine
             TickMobEffects(mob, dt);
             if (!mob.IsAlive) continue;
             if (!mob.Aggroed || _feigned) continue;
-            if (mob.DistanceTo(_playerX, _playerY, _playerZ) > AggroLeashMeters) continue;
             if (mob.IsControlled || mob.IsCharmed) continue;
+            // A mob in pursuit keeps its swing ready but cannot land it until it catches up.
+            if (!InMeleeRange(mob)) continue;
             if (mob.AttackTimer <= 0f) mob.AttackTimer = 0.8f;
             float slowScale = Math.Clamp(1f - mob.SlowPercent / 100f, 0.2f, 1f);
             mob.AttackTimer -= dt * slowScale;
@@ -1268,6 +1333,35 @@ public sealed class CombatEngine
         Check(!engine.IsAutoAttacking, "auto-attack remained on after disengaging");
         Check(warrior.Experience > 0 && xpEvents > 0, "mob kill did not grant experience");
         engine.StopAutoAttack();
+
+        // Melee needs reach and facing, in both directions.
+        CharacterState duelist = NewChar(RaceId.WoodElf, ClassId.Warrior, "Duelist");
+        SkillDatabase.SetAllSkillsToCap(duelist);
+        ProgressionHelper.LearnAutoAbilities(duelist);
+        var duel = new CombatEngine(duelist, 97531);
+        var boar = new CombatMob { Id = 9, Name = "Boar", Hp = 5000, MaxHp = 5000, DamageMin = 1, DamageMax = 1, AttackDelaySeconds = 1f, Aggroed = true, Z = 20f };
+        int swings = 0;
+        duel.MobSwung += _ => swings++;
+        duel.AddMob(boar);
+        duel.SetTarget(boar);
+        duel.SetPlayerFacing(0f);
+        for (int i = 0; i < 50; i++) duel.Tick(0.1f);
+        Check(swings == 0, "mob hit the player from outside melee range");
+        Check(!duel.StartAutoAttack() && !duel.TryUseAbility("warrior_kick"), "player started melee from outside melee range");
+        boar.Z = 2f;
+        duel.SetPlayerFacing(MathF.PI);
+        Check(duel.StartAutoAttack(), "auto-attack should arm while facing away");
+        for (int i = 0; i < 60; i++) duel.Tick(0.1f);
+        Check(swings > 0, "mob in melee range did not swing");
+        Check(boar.Hp == boar.MaxHp && !duel.TryUseAbility("warrior_kick"), "player hit a mob behind them");
+        duel.SetPlayerFacing(MathF.PI / 4f);
+        for (int i = 0; i < 200 && boar.Hp == boar.MaxHp; i++) duel.Tick(0.1f);
+        Check(boar.Hp < boar.MaxHp, "player could not hit a mob in front of them");
+        long duelXp = duelist.Experience;
+        boar.PlayerDamage = 0;
+        boar.Hp = 1;
+        for (int i = 0; i < 50 && boar.IsAlive; i++) duel.GuardStrike(boar, "Guard", 50, 60, 120);
+        Check(!boar.IsAlive && !boar.KillCredited && duelist.Experience == duelXp, "a guard's kill rewarded the player");
 
         // 2) Cleric spell damage and buff modifier source.
         CharacterState cleric = NewChar(RaceId.Human, ClassId.Cleric, "Healer");
