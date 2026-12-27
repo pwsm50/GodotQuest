@@ -9,7 +9,7 @@ EverQuest's quests through Planes of Power run from their original server script
 | Trades that give something | 1,777 |
 | Items on the ground | 453 spawn places |
 
-**Source.** This is the script collection of The Al`Kabor Project, an emulator of the Planes of Power era. It is a later reconstruction, not Verant's own code, and it may differ from March 2000. No complete period source was found.
+**Source.** This is the script collection of The Al`Kabor Project, an emulator of the Planes of Power era. It is a later reconstruction, not Verant's own code, and it may differ from March 2000. No complete period source was found. [The quest research](../research/quests/README.md) indexes the same 5,548 scripts by zone, person and item, and compares them with two other servers.
 
 **Licence.** The scripts are under the GPLv3 (`Quests/LICENSE`). That matters if the game is ever published.
 
