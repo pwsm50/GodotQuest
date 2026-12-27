@@ -78,6 +78,7 @@ public partial class EscapeMenuUI : CanvasLayer
     public string DebugGearText => _debugGearLabel.Text;
 
     public event Action? SelectCharacterRequested;
+    internal void CampToRoster() => SelectCharacterRequested?.Invoke();
     public event Action? ExitRequested;
     public event Action? ResumeRequested;
     public event Action? SettingsChanged;

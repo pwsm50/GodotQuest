@@ -8,7 +8,7 @@ public static partial class ClassicZoneContentDatabase
 {
     private sealed record FaySpawn(int Id, string Name, string Model, string Kind, int Level,
         float Size, int Hp, int Min, int Max, float Delay, float Respawn, float[] Home,
-        int Grid = 0, float[][]? Points = null);
+        int Grid = 0, float[][]? Points = null, int LegacyType = 0, SpawnChoice[]? Choices = null, int Type = 0);
 
     private static void PopulateFaydark(ZoneContentDef zone)
     {
@@ -28,6 +28,7 @@ public static partial class ClassicZoneContentDatabase
             ["a pixie trickster"]="pixie_trickster",["a brownie scout"]="brownie_scout",["a decaying skeleton"]="decaying_skeleton",
             ["a fae drake hatchling"]="fae_drake_hatchling",["a willowisp"]="will_o_wisp",["a bandit"]="bandit"
         };
+        string? Family(string name) => name.StartsWith("orc ") ? name.Replace(' ','_') : families.GetValueOrDefault(name);
         foreach (var row in rows)
         {
             NpcDef npc;
@@ -38,13 +39,22 @@ public static partial class ClassicZoneContentDatabase
             }
             else
             {
-                var family = row.Name.StartsWith("orc ") ? row.Name.Replace(' ','_') : families.GetValueOrDefault(row.Name);
+                var family = Family(row.Name);
                 var credit = family == null ? null : "mob_gfay_"+family;
                 bool primary = credit != null && (family == "orc_pawn" ? row.Id == 9289 : zone.FindNpc(credit) == null);
                 npc = new NpcDef { Id = primary ? credit! : "gfay_spawn_"+row.Id, KillCreditId = credit,
                     Name = row.Name, Kind = Enum.Parse<NpcKind>(row.Kind), IsAttackable = row.Kind == "Mob" };
                 zone.Npcs.Add(npc);
             }
+            npc.LegacyType = row.LegacyType;
+            if (row.Id > 0) npc.SourcePoint = row.Id;
+            if (row.Type > 0) npc.SourceType = row.Type;
+            npc.Choices = row.Choices;
+            if (row.Choices != null)
+                foreach (var c in row.Choices)
+                    c.Credit = Family(c.Name) is string familyId ? "mob_gfay_"+familyId : "gfay_type_"+c.Type;
+            // The tavern pair share a spawn and can be fought without affecting other townsfolk.
+            if (row.Id == 9152) npc.IsAttackable = true;
             npc.ModelCode = row.Model;
             npc.Level = row.Level;
             npc.HeightFeet = row.Size;
@@ -61,7 +71,24 @@ public static partial class ClassicZoneContentDatabase
             npc.OffsetX = -npc.EqY * .3048f;
             npc.OffsetZ = npc.EqX * .3048f;
             npc.GroundHintY = npc.EqZ * .3048f - .94f;
-            if (row.Points == null) continue;
+            if (row.Points == null)
+            {
+                // Local patrols for reported gridless spawns. Never override an imported route.
+                if (row.Id is 9381 or 9225 or 9530 or 9531 or 9533 or 9536)
+                {
+                    var loop=new RoamPathDef {Id="gfay_local_"+row.Id,SpeedMetersPerSecond=1.65f,LoopMode=RoamLoopMode.Loop};
+                    float angle=row.Id*2.399963f;
+                    foreach(var (x,z) in new[]{(4,2),(3,7),(-3,8),(-5,3),(0,0)})
+                        loop.Points.Add(new PathPointDef {
+                            OffsetX=npc.OffsetX+x*MathF.Cos(angle)-z*MathF.Sin(angle),
+                            OffsetZ=npc.OffsetZ+x*MathF.Sin(angle)+z*MathF.Cos(angle),
+                            WaitSeconds=x==0 ? 2 : 0, FloorHint=npc.GroundHintY
+                        });
+                    npc.RoamPathId=loop.Id;
+                    zone.RoamPaths.Add(loop);
+                }
+                continue;
+            }
             var path = new RoamPathDef { Id = "gfay_grid_"+row.Grid, SpeedMetersPerSecond = row.Kind=="Guard" ? 1.55f : 1.65f };
             // The export omits grid types. Don't invent a long closing leg for an open forest trail.
             var first = row.Points[0];
@@ -74,10 +101,16 @@ public static partial class ClassicZoneContentDatabase
                 bool lift = p.Length > 5 && p[5] == 1;
                 if (lift) path.Points[^1].WaitSeconds += 5;
                 path.Points.Add(new PathPointDef { EqWaypoint=p, OffsetX=-p[1]*.3048f, OffsetZ=p[0]*.3048f,
-                    FloorHint=p[2]*.3048f-.94f, WaitSeconds=p[4], LiftTransfer=lift });
+                    FloorHint=p[2]*.3048f-.94f, WaitSeconds=row.Model=="bat" ? Math.Min(3f,p[4]) : p[4], LiftTransfer=lift });
             }
             zone.RoamPaths.Add(path);
-            npc.RoamPathId = path.Id;
+            if (row.Grid < 0 && row.Choices != null)
+            {
+                // Only the bat inherits this inferred loop at the shared wasp point.
+                foreach (var choice in row.Choices)
+                    if (choice.Model=="bat") choice.VariantRoute=path.Id;
+            }
+            else npc.RoamPathId = path.Id;
         }
     }
 }

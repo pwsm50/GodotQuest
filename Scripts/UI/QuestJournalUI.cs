@@ -325,22 +325,7 @@ public partial class QuestJournalUI : CanvasLayer
         return item?.Name ?? itemId;
     }
 
-    private static string FormatCopper(int copper)
-    {
-        if (copper <= 0) return "0 copper";
-        int platinum = copper / 1000;
-        copper %= 1000;
-        int gold = copper / 100;
-        copper %= 100;
-        int silver = copper / 10;
-        int left = copper % 10;
-        var parts = new List<string>();
-        if (platinum > 0) parts.Add($"{platinum} platinum");
-        if (gold > 0) parts.Add($"{gold} gold");
-        if (silver > 0) parts.Add($"{silver} silver");
-        if (left > 0) parts.Add($"{left} copper");
-        return string.Join(" ", parts);
-    }
+    private static string FormatCopper(int copper) => CampCheck.Game.Items.Currency.Format(copper);
 
     public string GetJournalText()
     {

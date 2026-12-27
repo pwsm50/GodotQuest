@@ -27,6 +27,7 @@ internal sealed class WorldSave
     public sealed class Spawn
     {
         public NpcDef? Created { get; set; }
+        public int OccupantType { get; set; }
         public float X { get; set; }
         public float Y { get; set; }
         public float Z { get; set; }
@@ -90,6 +91,18 @@ public partial class GameplaySession
 {
     internal event Action? WorldChanged;
     internal bool WorldSaveBlocked { get; private set; }
+    private WorldSave? _initialWorld;
+
+    private WorldSave? ReadWorld(string directory)
+    {
+        try { return WorldSave.Read(directory, _world.ZoneCode); }
+        catch (Exception ex)
+        {
+            WorldSaveBlocked = true;
+            GD.PushError(ex.Message);
+            return null;
+        }
+    }
 
     internal WorldSave CaptureWorld(string characterId)
     {
@@ -103,6 +116,7 @@ public partial class GameplaySession
             save.Actors[npc.Id] = new WorldSave.Spawn
             {
                 Created = created ? npc.Def : null,
+                OccupantType = npc.Def.OccupantType,
                 X = npc.OffsetX, Y = npc.WorldY, Z = npc.OffsetZ, Yaw = npc.Yaw,
                 Hp = mob?.Hp ?? npc.CurrentHp, Dead = !npc.IsAlive, Respawn = npc.RespawnTimer,
                 PathIndex = npc.PathIndex, Direction = npc.PathDirection, Wait = npc.WaitTimer,
@@ -117,14 +131,8 @@ public partial class GameplaySession
 
     internal void RestoreWorld(string directory, string characterId)
     {
-        WorldSave? save;
-        try { save = WorldSave.Read(directory, _world.ZoneCode); }
-        catch (Exception ex)
-        {
-            WorldSaveBlocked = true;
-            GD.PushError(ex.Message);
-            return;
-        }
+        var save = _initialWorld ?? ReadWorld(directory);
+        _initialWorld = null;
         if (save == null) return;
         foreach (var (id,state) in save.Actors)
         {
@@ -145,6 +153,7 @@ public partial class GameplaySession
                 state.Y = npc.WorldY;
                 state.PathIndex = 0;
             }
+            Content.RestoreOccupant(npc, state.OccupantType);
             npc.OffsetX = state.X;
             npc.OffsetZ = state.Z;
             npc.WorldX = Content.OriginX + state.X;
@@ -153,7 +162,7 @@ public partial class GameplaySession
             npc.Yaw = state.Yaw;
             npc.PathIndex = state.PathIndex;
             npc.PathDirection = state.Direction < 0 ? -1 : 1;
-            npc.WaitTimer = state.Wait;
+            npc.WaitTimer = _world.ZoneCode=="gfaydark" && npc.Def.ModelCode=="bat" ? Math.Min(state.Wait,3f) : state.Wait;
             npc.IsAlive = !state.Dead;
             npc.RespawnTimer = state.Respawn;
             npc.CurrentHp = state.Dead ? 0 : Math.Clamp(state.Hp,1,Math.Max(1,npc.MaxHp));

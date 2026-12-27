@@ -382,18 +382,7 @@ public partial class Hud : CanvasLayer
         _debuffs.Sync(_character.ActiveEffects);
     }
 
-    public static string FormatCoins(int copper)
-    {
-        copper = Math.Max(0, copper);
-        int plat = copper / 1000;
-        int gold = copper / 100 % 10;
-        int silver = copper / 10 % 10;
-        int cp = copper % 10;
-        if (plat > 0) return $"{plat}p {gold}g {silver}s {cp}c";
-        if (gold > 0) return $"{gold}g {silver}s {cp}c";
-        if (silver > 0) return $"{silver}s {cp}c";
-        return $"{cp}c";
-    }
+    public static string FormatCoins(int copper) => CampCheck.Game.Items.Currency.Format(copper);
 
     internal void UpdateTargets(SpawnedNpc? npc, CombatMob? mob, CombatEngine combat, ContentWorldRenderer actors, bool self)
     {

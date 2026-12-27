@@ -830,11 +830,6 @@ public sealed class CombatEngine
             Message?.Invoke($"{mob.Name} dies! You gain {xp} experience.");
             SyncLearnedAbilities();
         }
-        if (mob.CoinReward > 0)
-        {
-            CoinsCopper += mob.CoinReward;
-            Message?.Invoke($"You loot {mob.CoinReward} copper.");
-        }
     }
 
     public static int DefaultXpReward(int mobLevel)

@@ -83,6 +83,8 @@ public sealed class ItemDef
     public string IconGlyph { get; set; } = "?";
     public string IconColorHex { get; set; } = "#B8B8B8";
     public int ValueCopper { get; set; }
+    public int StackLimit {get;set;}=1;
+    public int BagSlots {get;set;}
     public string Description { get; set; } = "";
     public List<string> AllowedClasses { get; set; } = new();
     public bool ClassicEra { get; set; } = true;
@@ -118,6 +120,10 @@ public static class ItemDatabase
         var items = new List<ItemDef>();
         ClassicItems.AddAll(items);
         var sets = GearSets.EnsureAndBuild(items);
+        items.Add(new(){Id="field_pouch",Name="Field Pouch",Kind=ItemKind.Other,ItemType="Bag",BagSlots=6,ValueCopper=80});
+        foreach(var (id,name,price) in new[]{("hide_scrap","Hide Scrap",3),("bone_chip","Bone Chip",4),
+            ("silk_thread","Silk Thread",6),("worn_token","Worn Token",5)})
+            items.Add(new(){Id=id,Name=name,Kind=ItemKind.Other,ItemType="Material",StackLimit=20,ValueCopper=price});
 
         // Keep insertion order, drop duplicate ids if two builders reused the same classic item.
         var unique = new List<ItemDef>();

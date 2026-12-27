@@ -185,22 +185,7 @@ public partial class SpellVendorUI : CanvasLayer
         column.AddChild(hint);
     }
 
-    public static string FormatCoins(int copper)
-    {
-        if (copper <= 0) return "0c";
-        int plat = copper / 1000;
-        copper %= 1000;
-        int gold = copper / 100;
-        copper %= 100;
-        int silver = copper / 10;
-        int cp = copper % 10;
-        var parts = new List<string>(4);
-        if (plat > 0) parts.Add($"{plat}p");
-        if (gold > 0) parts.Add($"{gold}g");
-        if (silver > 0) parts.Add($"{silver}s");
-        if (cp > 0) parts.Add($"{cp}c");
-        return parts.Count == 0 ? "0c" : string.Join(" ", parts);
-    }
+    public static string FormatCoins(int copper) => CampCheck.Game.Items.Currency.Format(copper);
 
     private static string AbilityMetaLine(AbilityDef ability)
     {

@@ -93,59 +93,127 @@ public sealed class NearMobTemplate
     internal Aabb? IdleBounds { get; private set; }
     internal Aabb RestBounds { get; private set; }
 
-    // The mesh AABB describes the bind pose. Sample the animated mesh once per
-    // template at spawn. Unskinned attachments do not affect the result.
+    // Evaluate the imported idle tracks independently of the live actor, the renderer
+    // and the timing of the first frame. One fit is shared by every instance.
     public void FitStandingPose(Node3D model, Action<float> apply)
     {
-        if (RestHeight <= .001f || DisplayServer.GetName() == "headless") return;
-        void Schedule()
+        if (RestHeight <= .001f) return;
+        if (_standingMinY == null)
         {
-            if (_standingMinY.HasValue) { apply(_standingMinY.Value); return; }
-            // Skins are registered on tree entry and animated after the first frame.
-            model.GetTree().CreateTimer(.12).Timeout += () =>
-            {
-                if (GodotObject.IsInstanceValid(model) && model.IsInsideTree())
-                    apply(StandingMinY(model));
-            };
+            IdleBounds = SkinBounds(Template, AnimationName);
+            _standingMinY = (IdleBounds?.Position.Y ?? RestMinY) - RestHeight * .008f;
         }
-        if (model.IsInsideTree()) Schedule(); else model.Ready += Schedule;
+        apply(_standingMinY.Value);
     }
 
-    private float StandingMinY(Node3D model)
+    private Aabb? _flight;
+    internal Aabb FlightBounds(Aabb idle)
     {
-        if (_standingMinY.HasValue) return _standingMinY.Value;
-        Vector3 low = Vector3.One * float.PositiveInfinity;
-        Vector3 high = Vector3.One * float.NegativeInfinity;
-        var inverse = model.GlobalTransform.AffineInverse();
-        foreach (var part in FindAll<MeshInstance3D>(model))
+        if (_flight is {} cached) return cached;
+        var bounds=idle;
+        foreach(var player in FindAll<AnimationPlayer>(Template))
         {
-            if (part.Mesh == null || part.Skin == null || part.GetNodeOrNull<Skeleton3D>(part.Skeleton) == null) continue;
-            using var posed = part.BakeMeshFromCurrentSkeletonPose();
-            if (posed == null || posed.GetSurfaceCount() == 0) continue;
-            var transform = inverse * part.GlobalTransform;
-            for (int surface=0; surface<posed.GetSurfaceCount(); surface++)
+            var sampled=new HashSet<string>();
+            foreach(var state in new[]{AvatarAnimState.Idle,AvatarAnimState.Walk,AvatarAnimState.Run})
             {
-                using var arrays=posed.SurfaceGetArrays(surface);
-                foreach(var vertex in arrays[(int)Mesh.ArrayType.Vertex].AsVector3Array())
+                if(PickClip(player,state,out var length) is not {} clip || !sampled.Add(clip)) continue;
+                for(int i=0;i<=12;i++)
+                    if(SkinBounds(Template,clip,length*i/12) is {} frame) bounds=bounds.Merge(frame);
+            }
+        }
+        _flight=bounds;
+        return bounds;
+    }
+
+    // A null clip samples the current skeleton, used for numeric regression checks.
+    internal static Aabb? SkinBounds(Node root, string? clip,double time=0)
+    {
+        Vector3 low = Vector3.One * float.PositiveInfinity, high = -low;
+        foreach (var skeleton in FindAll<Skeleton3D>(root))
+        {
+            int count = skeleton.GetBoneCount();
+            var pose = new Transform3D[count];
+            for (int i=0;i<count;i++)
+                pose[i] = clip==null ? skeleton.GetBonePose(i) : skeleton.GetBoneRest(i);
+            if (clip != null)
+            {
+                foreach (var player in FindAll<AnimationPlayer>(root))
                 {
-                    var point = transform * vertex;
-                    low = low.Min(point);
-                    high = high.Max(point);
+                    if (!player.HasAnimation(clip)) continue;
+                    var anim=player.GetAnimation(clip);
+                    var owner=player.GetNodeOrNull<Node>(player.RootNode);
+                    for (int t=0;t<anim.GetTrackCount();t++)
+                    {
+                        if (!anim.TrackIsEnabled(t) || anim.TrackGetKeyCount(t)==0) continue;
+                        var path=anim.TrackGetPath(t);
+                        if (path.GetSubNameCount()!=1 || owner?.GetNodeOrNull<Node>(path.GetConcatenatedNames())!=skeleton) continue;
+                        int bone=skeleton.FindBone(path.GetSubName(0));
+                        if (bone<0) continue;
+                        ref Transform3D p=ref pose[bone];
+                        switch(anim.TrackGetType(t))
+                        {
+                            case Animation.TrackType.Position3D: p.Origin=anim.PositionTrackInterpolate(t,time); break;
+                            case Animation.TrackType.Rotation3D:
+                                p.Basis=new Basis(anim.RotationTrackInterpolate(t,time))*Basis.FromScale(p.Basis.Scale); break;
+                            case Animation.TrackType.Scale3D:
+                                p.Basis=p.Basis.Orthonormalized()*Basis.FromScale(anim.ScaleTrackInterpolate(t,time)); break;
+                        }
+                    }
+                }
+            }
+            var transform=Transform3D.Identity;
+            for(Node? node=skeleton;node!=null;node=node.GetParent())
+            {
+                if (node is Node3D part) transform=part.Transform*transform;
+                if (node==root) break;
+            }
+            for (int i=0;i<count;i++)
+            {
+                int parent=skeleton.GetBoneParent(i);
+                pose[i]=(parent<0 ? transform : pose[parent])*pose[i];
+            }
+            foreach (var part in FindAll<MeshInstance3D>(root))
+            {
+                if (part.Mesh==null || part.Skin is not {} skin || part.GetNodeOrNull<Skeleton3D>(part.Skeleton)!=skeleton) continue;
+                var binds=new Transform3D?[skin.GetBindCount()];
+                for(int i=0;i<binds.Length;i++)
+                {
+                    int bone=skin.GetBindBone(i);
+                    if (!skin.GetBindName(i).IsEmpty) bone=skeleton.FindBone(skin.GetBindName(i));
+                    if (bone>=0 && bone<count) binds[i]=pose[bone]*skin.GetBindPose(i);
+                }
+                for(int surface=0;surface<part.Mesh.GetSurfaceCount();surface++)
+                {
+                    using var arrays=part.Mesh.SurfaceGetArrays(surface);
+                    if (arrays[(int)Mesh.ArrayType.Bones].VariantType==Variant.Type.Nil) continue;
+                    var verts=arrays[(int)Mesh.ArrayType.Vertex].AsVector3Array();
+                    var bones=arrays[(int)Mesh.ArrayType.Bones].AsInt32Array();
+                    var weights=arrays[(int)Mesh.ArrayType.Weights].AsFloat32Array();
+                    if (verts.Length==0 || weights.Length!=bones.Length) continue;
+                    int stride=bones.Length/verts.Length;
+                    for(int i=0;i<verts.Length;i++)
+                    {
+                        Vector3 point=Vector3.Zero;
+                        float sum=0;
+                        for(int k=i*stride;k<(i+1)*stride;k++)
+                        {
+                            if (weights[k]<=0 || (uint)bones[k]>=binds.Length || binds[bones[k]] is not {} bind) continue;
+                            point+=(bind*verts[i])*weights[k];
+                            sum+=weights[k];
+                        }
+                        if (sum<.99f) continue;
+                        point/=sum;
+                        low=low.Min(point);
+                        high=high.Max(point);
+                    }
                 }
             }
         }
-        if (low.IsFinite() && high.IsFinite() && high.Y > low.Y)
-            IdleBounds = new Aabb(low,high-low);
-        float bottom = low.Y;
-        // Ignore partial skins or invalid bounds. A small clearance covers floor seams.
-        var valid = Math.Abs(bottom - RestMinY) < RestHeight * .18f;
-        _standingMinY = valid ? bottom - RestHeight * .008f : RestMinY;
-        GD.Print($"Ground fit {System.IO.Path.GetFileName(SourcePath)}: rest={RestMinY:F3} idle={bottom:F3} lift={((RestMinY-_standingMinY.Value)/RestHeight):P1}");
-        return _standingMinY.Value;
+        return low.IsFinite() && high.IsFinite() && high.Y>low.Y ? new Aabb(low,high-low) : null;
     }
 
-    public static NearMobTemplate Load(MobMeta mob, string assetsRoot, Action<string> log)
-        => LoadInternal(mob, assetsRoot, log, 0, null);
+    public static NearMobTemplate Load(MobMeta mob, string assetsRoot, Action<string> log, int bodySkin = 0, int face=0)
+        => LoadInternal(mob, assetsRoot, log, face, face>0 ? mob.Code : null, bodySkin);
 
     /// <summary>Loads a playable race model for the selected gender code and face texture.</summary>
     public static NearMobTemplate LoadRace(EqRaceModelInfo info, string displayName, float heightMeters, string assetsRoot, int faceIndex, Action<string> log)
@@ -163,7 +231,7 @@ public sealed class NearMobTemplate
         return LoadInternal(mob, assetsRoot, log, faceIndex, info.Code);
     }
 
-    private static NearMobTemplate LoadInternal(MobMeta mob, string assetsRoot, Action<string> log, int faceIndex, string? faceCode)
+    private static NearMobTemplate LoadInternal(MobMeta mob, string assetsRoot, Action<string> log, int faceIndex, string? faceCode, int bodySkin = 0)
     {
         string sourcePath = ResolveSourcePath(mob, assetsRoot);
         if (!File.Exists(sourcePath))
@@ -172,6 +240,7 @@ public sealed class NearMobTemplate
         // Race scenes now retain the source image on each material for equipment changes.
         string version = faceCode == null ? "v3" : "v4";
         string stamp = $"{version}_{EqAssetsIndex.CleanKey(mob.Code)}_{mob.SourceSize}_{mob.SourceMtimeUtcTicks}" + (faceIndex > 0 ? $"_f{faceIndex}" : "");
+        if (bodySkin > 0) stamp += $"_skin{bodySkin:00}";
         string userDir = "user://mob_near_cache";
         string userRel = $"{userDir}/{stamp}.scn";
         string userAbs = ProjectSettings.GlobalizePath(userRel);
@@ -194,7 +263,7 @@ public sealed class NearMobTemplate
         if (template == null)
         {
             // Repair texture/buffer URIs with the extractor lookup rule and swap the face head texture.
-            template = EqGltfLoader.LoadScene(sourcePath, faceIndex, faceCode, log, out string loadError);
+            template = EqGltfLoader.LoadScene(sourcePath, faceIndex, faceCode, log, out string loadError, bodySkin);
             if (template == null)
                 template = LoadDirect(sourcePath);
             if (template == null)

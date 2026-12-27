@@ -1,5 +1,11 @@
 # Camp Check — Godot Port (Classic Gameplay Slice)
 
+Type **/** to browse commands. Use **↑/↓** to highlight and **Tab** or a click to complete. Type **/macros** to create a sequence and drag its saved name onto a hotbar. See [macro examples and controls](docs/reference/chat-and-reports.md#macros).
+
+Drag any edge or corner of an unlocked hotbar or chat panel. Hotbars snap to the five-pixel grid as you drag and fit snugly around the icons on release. Chat panels snap to the grid on release. A hotbar wraps its twelve fixed-size icons to fit the width. Drag vertically to choose a row count. Right-click the bar background to change icon size.
+
+Press **Enter** or **/** for chat. Target an NPC and use `/moblog [optional note]` to append a report. `/moblogclear` archives the current reports. `/logs` shows the active files. See [chat commands and mob reports](docs/reference/chat-and-reports.md).
+
 See the [Greater Faydark population handoff](docs/reference/gfaydark-population.md) for sources, import steps, geometry checks and remaining work.
 
 See the [changelog and developer handoff](CHANGELOG.md) for recent changes, code locations, save compatibility and outstanding checks.

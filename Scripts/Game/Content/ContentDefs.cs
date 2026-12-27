@@ -39,9 +39,58 @@ public enum RoamLoopMode
     PingPong,
 }
 
-/// <summary>A static or roaming spawn. Offsets are metres from the zone focus anchor (X east, Z south).</summary>
+/// <summary>One NPC type at a shared point. Weight is relative to eligible siblings.</summary>
+internal sealed record SpawnChoice(int Type, int Weight, string Name, string Model, int Level,
+    float Size, int Hp, int Min, int Max, float Delay)
+{
+    internal string? Credit { get; set; }
+    internal string? VariantRoute { get; set; }
+}
+
+/// <summary>A static or roaming spawn. Offsets are metres from the zone focus anchor.</summary>
 public sealed class NpcDef
 {
+    internal SpawnChoice[]? Choices { get; set; }
+    internal int LegacyType { get; set; }
+    internal int? SourcePoint { get; set; }
+    internal int? SourceType { get; set; }
+    internal int OccupantType { get; private set; }
+
+    // Copy only scalar occupant fields. Placement, services and route belong to the point.
+    internal NpcDef SelectOccupant(Random rng, int? savedType, bool epic)
+    {
+        if (Choices == null) return this;
+        SpawnChoice? pick = null;
+        if (savedType.HasValue)
+        {
+            pick = Array.Find(Choices, c => c.Type == savedType && c.Weight > 0)
+                ?? Array.Find(Choices, c => c.Type == LegacyType);
+        }
+        if (pick == null)
+        {
+            int Weight(SpawnChoice c) => c.Type == 54237 && !epic ? 0 : c.Weight;
+            int total = 0;
+            foreach (var c in Choices) total += Weight(c);
+            if (total <= 0) throw new InvalidOperationException($"No eligible occupants for {Id}");
+            int roll = rng.Next(total);
+            foreach (var c in Choices)
+                if ((roll -= Weight(c)) < 0) { pick = c; break; }
+        }
+        if (pick == null) throw new InvalidOperationException($"Invalid spawn group {Id}");
+        var result = (NpcDef)MemberwiseClone();
+        result.OccupantType = pick.Type;
+        result.Name = pick.Name;
+        result.ModelCode = pick.Model;
+        result.Level = pick.Level;
+        result.HeightFeet = pick.Size;
+        result.MaxHp = pick.Hp;
+        result.DamageMin = pick.Min;
+        result.DamageMax = pick.Max;
+        result.AttackDelaySeconds = pick.Delay * .1f;
+        result.KillCreditId = pick.Credit;
+        if (Choices.Any(c=>c.VariantRoute!=null)) result.RoamPathId=pick.VariantRoute;
+        return result;
+    }
     public string Id { get; set; } = "";
     public string Name { get; set; } = "";
     public NpcKind Kind { get; set; } = NpcKind.Npc;

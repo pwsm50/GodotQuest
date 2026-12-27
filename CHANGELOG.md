@@ -1,8 +1,39 @@
 # Camp Check changelog
 
+## Unreleased — Second batch of Greater Faydark mob reports
+
+Basilisk hatchlings use the alligator model instead of the lizard man. Bats fly clear of the ground through their whole wing cycle and wait at most three seconds per waypoint. Small creatures with one gait play it at full speed. The reported black wolf and five decaying skeletons walk short local loops. The Priest of Discord has face 4, the Robe of Discord and the Staff of Discord. The orc legionnaire's 12% chance is unchanged. See the [population handoff](docs/reference/gfaydark-population.md).
+
+## Unreleased — Debug preferences on login
+
+CharacterSave now saves debug mode per character and restores it through the Escape menu toggle. While enabled, flight, movement speed and F8 panel visibility return on login. Exiting through Escape captures the panel's previous visibility. Older records default to debug off. Player protection and the protection toggle for newly summoned mobs remain session settings. The isolated headless debug check passed a disk round trip with Escape open.
+
+## Unreleased — Greater Faydark mob reports and Crushbone orcs
+
+Use orc skin 01 in Greater Faydark and Crushbone and widow skin 01 in Greater Faydark. Corrected 50 civilian models, added four local bat loops including a conditional route for the shared wasp spawn, and added walk/run animation fallback. The [population handoff](docs/reference/gfaydark-population.md) records the affected spawn IDs, source evidence and headless checks.
+
+## Unreleased — Standing height, resizing, chat and macros
+
+- NearMobTemplate now calculates standing bounds from idle bone tracks, inverse binds and weighted vertices once per template. Removed the delayed live pose sample and headless bypass. Player, world actors and near mobs use the same fit. Preserve the separate airborne bat and elongated body placement rules.
+- WindowGesture adds directional cursors. Chat panels snap on release. Hotbar edges and corners snap to the five-pixel grid during resizing. Releasing fits the frame to the icons while preserving the opposite edge where space permits. HotbarSave retains the column count and ignores obsolete frame dimensions. Width determines wrapping and a vertical edge sets row capacity.
+- ChatSuggestions adds command and macro name completion. MacroWindow and MacroBook support per-character editing, saved hotbar actions, waits and independent timers. See [chat and macro controls](docs/reference/chat-and-reports.md).
+- CAMP_CHECK_CHAT_ONLY passed headlessly. The test checked 5/5/2 slot positions, live grid snapping, fitting to icons on release, typeahead, hotbar execution, macro restrictions, persistence and log handling. All 23 loaded actor templates produced standing bounds. The Wood Elf Bard had 0.0144 m clearance relative to the player origin. Other zones and manual cursor appearance remain unverified.
+
+## Unreleased — Weapon grip after revival
+
+Reproduced the Wood Elf wrist retaining a sideways rotation after death. The death animation twists fi_r2 while the idle pose uses its rest rotation. PlayerController now enables deterministic animation blending for all player clips and evaluates idle immediately on revival. Keep the hand-driven socket and shared grip calibration. Do not apply a second weapon offset on death.
+
+The CAMP_CHECK_GRIP_TEST check now exercises fatal damage, respawn and idle recovery after a swing. The Wood Elf Bard's sword had model-space Y of 0.980 before death, 0.212 on the broken revival and 0.973 after the fix. Attack sweep was 79.3 degrees with no measured socket drift. The check compares against the current shared direction. Other rigs remain unverified.
+
+## Unreleased — Chat and mob reports
+
+Added per-character append-only logs, dark grid-snapped chat windows with saved routing and a subset of classic commands. Social messages stay local. Target reports are separate JSON lines and only rotate through an explicit archive action. See [commands, paths and test coverage](docs/reference/chat-and-reports.md). The headless chat check passed with temporary files.
+
 ## Unreleased — Greater Faydark population
 
-Greater Faydark now loads 382 actors and 234 patrol grids. Corrected the zone axes and added floor selection for overlapping Kelethin platforms. Existing world saves migrate authored placements while retaining matching death timers and debug spawns. Weighted respawn rolls remain pending. See the [population handoff](docs/reference/gfaydark-population.md) for the source revision, verification and next steps.
+Greater Faydark now loads 382 actors and 234 patrol grids. Corrected the zone axes and added floor selection for overlapping Kelethin platforms. Existing world saves migrate authored placements while retaining matching death timers and debug spawns.
+
+Imported 83 multi-entry spawn groups. Roll eligible types at first population and respawn, retain the occupant on reload and apply quest credit by actual mob. Added the Salani/Kindl cycle and optional epic-era Faelin placeholder. See the [population handoff](docs/reference/gfaydark-population.md) for rates, eligibility and save compatibility.
 
 ## Unreleased — Long falls
 

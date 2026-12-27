@@ -267,6 +267,11 @@ public partial class PlayerController : CharacterBody3D
         // Configure loop modes for every distinct clip that a state maps to.
         foreach (AnimationPlayer player in players)
         {
+            // Some imported clips omit rotations that equal rest. In particular the
+            // Wood Elf death clip twists fi_r2, while idle can omit it entirely.
+            // Blend missing tracks toward the skeleton rest pose on every transition
+            // instead of retaining the last writer's wrist rotation.
+            player.Deterministic = true;
             foreach ((AvatarAnimState state, string clip) in _clips)
                 NearMobTemplate.ConfigureClip(player, clip, NearMobTemplate.IsLoopingState(state));
             NearMobTemplate.ConfigureClip(player, _jumpAcrossClip, loop: false);
@@ -808,6 +813,8 @@ public partial class PlayerController : CharacterBody3D
         _oneShotRemaining = 0f;
         _currentClip = null;
         PlayClip(_idleClip, 1f, force: true);
+        foreach (var player in _animPlayers)
+            if (_idleClip != null && player.HasAnimation(_idleClip)) player.Advance(0);
         _currentState = AvatarAnimState.Idle;
     }
 

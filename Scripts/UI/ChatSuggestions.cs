@@ -1,0 +1,126 @@
+using Godot;
+using static CampCheck.UI.Folio;
+
+namespace CampCheck.UI;
+
+internal partial class ChatUI
+{
+    private static readonly string[] Commands = (
+        "help ? loot lootrules macros macro stopmacro moblog logmob moblogclear clearmoblog logs log " +
+        "say s em me emote sh shout ooc auc auction g gsay group gu guildsay t tell hail h " +
+        "newchat renamechat clear tar target con consider assist ass attack autoattack cast doability stopsong " +
+        "sit stand duck book inventory map journal loc location who w time random ran roll camp " +
+        "1 2 3 4 5 6 7 8 9 10 11 12").Split(' ').Select(c=>"/"+c).ToArray();
+    internal Func<IEnumerable<string>>? MacroNames;
+    private readonly List<string> _matches=new();
+    private readonly List<Label> _rows=new();
+    private Panel _suggest=null!;
+    private int _selected,_first;
+    internal int SuggestionCount=>_matches.Count;
+
+    private void MakeSuggestions()
+    {
+        _suggest=Box(_root,0,0,360,224,"0d1018fc","856b39",11);
+        _suggest.ZIndex=50;
+        for(int i=0;i<7;i++)
+        {
+            var row=Txt(_suggest,"",9,6+i*28,340,28,14,White);
+            row.ClipText=true;
+            _rows.Add(row);
+        }
+        _suggest.Hide();
+    }
+
+    internal static IEnumerable<string> Match(string prefix,IEnumerable<string>? names=null)
+    {
+        if(!prefix.StartsWith('/')) return [];
+        var options=prefix.StartsWith("/macro ",StringComparison.OrdinalIgnoreCase)
+            ? (names??[]).Select(n=>"/macro "+n)
+            : Commands.AsEnumerable();
+        return options.Where(c=>c.StartsWith(prefix,StringComparison.OrdinalIgnoreCase));
+    }
+
+    private void Suggest(string prefix)
+    {
+        _matches.Clear();
+        _selected=_first=0;
+        if(_active.Input.HasFocus()) _matches.AddRange(Match(prefix,MacroNames?.Invoke()));
+        PaintSuggestions();
+    }
+
+    private static string Hint(string cmd)=>cmd switch
+    {
+        "/macro"=>"name · run saved macro",
+        "/macros"=>"open editor",
+        "/stopmacro"=>"cancel sequence",
+        "/moblog" or "/logmob"=>"[note] · report target",
+        "/moblogclear" or "/clearmoblog"=>"archive reports",
+        "/cast" or "/doability"=>"name or slot",
+        "/tar" or "/target"=>"name",
+        "/attack"=>"on / off",
+        "/tell" or "/t"=>"name message",
+        "/help"=>"list commands",
+        "/newchat"=>"[window name]",
+        "/random" or "/roll"=>"[min] [max]",
+        "/camp"=>"return to roster",
+        _ when char.IsDigit(cmd[1])=>"first hotbar slot",
+        _=>""
+    };
+
+    private void PaintSuggestions()
+    {
+        if(_matches.Count==0 || !_active.Input.HasFocus()) { _suggest.Hide(); return; }
+        int count=Math.Min(_rows.Count,_matches.Count);
+        _first=Math.Clamp(_first,_selected-count+1,_selected);
+        _first=Math.Clamp(_first,0,_matches.Count-count);
+        var rect=_active.Input.GetGlobalRect();
+        _suggest.Size=new(Math.Min(370,_root.Size.X),12+count*28);
+        _suggest.Position=new Vector2(rect.Position.X,rect.Position.Y>_suggest.Size.Y+5
+            ? rect.Position.Y-_suggest.Size.Y-5 : rect.End.Y+5).Clamp(Vector2.Zero,(_root.Size-_suggest.Size).Max(Vector2.Zero));
+        for(int i=0;i<_rows.Count;i++)
+        {
+            var row=_rows[i];
+            row.Visible=i<count;
+            if(!row.Visible) continue;
+            bool active=_first+i==_selected;
+            string c=_matches[_first+i];
+            row.Text=(active?"  ›  ":"     ")+c+"     "+Hint(c);
+            row.AddThemeColorOverride("font_color",new Color(active ? Gold : White));
+            row.AddThemeStyleboxOverride("normal",Style(active?"30291f":"00000000","00000000",6,0));
+        }
+        _suggest.Show();
+    }
+
+    private void Complete()
+    {
+        var edit=_active.Input;
+        edit.Text=_matches[_selected]+" ";
+        edit.CaretColumn=edit.Text.Length;
+        Suggest(edit.Text);
+    }
+
+    private bool SuggestInput(InputEvent e)
+    {
+        if(!_suggest.Visible || !_active.Input.HasFocus()) return false;
+        int change=0;
+        if(e is InputEventKey {Pressed:true} k)
+        {
+            if(k.Keycode==Key.Tab) { Complete(); return true; }
+            change=k.Keycode switch { Key.Down=>1,Key.Up=>-1,Key.Pagedown=>7,Key.Pageup=>-7,_=>0 };
+        }
+        if(e is InputEventMouseButton {Pressed:true} m && _suggest.GetGlobalRect().HasPoint(m.Position))
+        {
+            if(m.ButtonIndex==MouseButton.Left)
+            {
+                _selected=Math.Clamp(_first+(int)((m.Position.Y-_suggest.Position.Y-6)/28),0,_matches.Count-1);
+                Complete();
+                return true;
+            }
+            change=m.ButtonIndex switch { MouseButton.WheelUp=>-1,MouseButton.WheelDown=>1,_=>0 };
+        }
+        if(change==0) return false;
+        _selected=Math.Clamp(_selected+change,0,_matches.Count-1);
+        PaintSuggestions();
+        return true;
+    }
+}

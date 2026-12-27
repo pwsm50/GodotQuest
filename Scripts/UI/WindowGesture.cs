@@ -20,6 +20,45 @@ internal partial class WindowGesture : Node
     public Func<float>? PreferredScale;
     public Func<float>? SidePadding;
     public bool Held => _held;
+    private Control? _cursorOwner;
+    private Control.CursorShape _previous;
+
+    private Vector2 Edges(Vector2 mouse)
+    {
+        var rect=_panel.GetGlobalRect();
+        float padding=SidePadding?.Invoke() ?? 0;
+        rect=rect.GrowIndividual(padding,0,padding,0);
+        var offset=mouse-rect.GetCenter();
+        var edge=rect.Size/2-offset.Abs();
+        if (edge.X<=13 && edge.Y<=13) return offset.Sign();
+        if (Reflow==null) return Vector2.Zero;
+        return new Vector2(edge.X<=6 ? Math.Sign(offset.X) : 0,edge.Y<=6 ? Math.Sign(offset.Y) : 0);
+    }
+
+    private void ResetCursor()
+    {
+        if (GodotObject.IsInstanceValid(_cursorOwner)) _cursorOwner!.MouseDefaultCursorShape=_previous;
+        _cursorOwner=null;
+    }
+
+    public override void _ExitTree()=>ResetCursor();
+    public override void _Process(double delta)
+    {
+        if (!_panel.IsVisibleInTree() || Locked?.Invoke()==true) { ResetCursor(); return; }
+        var hit=GetViewport().GuiGetHoveredControl();
+        if (hit==null || (hit!=_panel && !_panel.IsAncestorOf(hit))) { ResetCursor(); return; }
+        var dir=_held ? _direction : Edges(GetViewport().GetMousePosition());
+        if (dir==Vector2.Zero) { ResetCursor(); return; }
+        if (hit!=_cursorOwner)
+        {
+            ResetCursor();
+            _cursorOwner=hit;
+            _previous=hit.MouseDefaultCursorShape;
+        }
+        hit.MouseDefaultCursorShape=dir.X==0 ? Control.CursorShape.Vsize :
+            dir.Y==0 ? Control.CursorShape.Hsize :
+            dir.X==dir.Y ? Control.CursorShape.Fdiagsize : Control.CursorShape.Bdiagsize;
+    }
 
     // Round the two dimensions independently so both far edges lie on the edit grid.
     public static Vector2 GridSize(Control root, Vector2 size)
@@ -95,9 +134,7 @@ internal partial class WindowGesture : Node
             if (!rect.HasPoint(click.Position)) return;
             Raise();
             if (Locked?.Invoke() == true) return;
-            var offset = click.Position - rect.GetCenter();
-            var edge = rect.Size / 2 - offset.Abs();
-            _direction = edge.X <= 14 && edge.Y <= 14 ? offset.Sign() : Vector2.Zero;
+            _direction = Edges(click.Position);
             if (_direction == Vector2.Zero && EmptySlot?.Invoke(hit) != true)
                 for (Node? n = hit; n != _panel; n = n.GetParent())
                     if (n is BaseButton or LineEdit or TextEdit or Godot.Range or SpinBox or SubViewportContainer or ItemList or Tree)
@@ -108,7 +145,7 @@ internal partial class WindowGesture : Node
             _press = click.Position;
             _startScale = PreferredScale?.Invoke() ?? _panel.Scale.X;
             _startSize = _panel.Size * _panel.Scale;
-            _fixedCorner = _origin + _panel.Size * _panel.Scale * (Vector2.One - _direction) / 2;
+            _fixedCorner = _origin + _startSize * (-_direction).Max(Vector2.Zero);
             viewport.SetInputAsHandled();
         }
         if (!_held || input is not InputEventMouseMotion motion) return;

@@ -106,6 +106,15 @@ public abstract partial class CampCheckApp : Node3D
 
         if (opts.SelfTest)
         {
+            if (OS.GetEnvironment("CAMP_CHECK_CHAT_ONLY") == "1")
+            {
+                await StartWorldAsync(opts,false,CreateDefaultDraft(ClassId.Bard),"gfaydark",null,"Chat checks");
+                if (_session?.Gameplay is not {} chatGame) { GetTree().Quit(1); return; }
+                await ToSignal(GetTree().CreateTimer(.4),SceneTreeTimer.SignalName.Timeout);
+                try { ChatChecks.Run(chatGame,_session.Player!.ModelRoot,_session); GetTree().Quit(0); }
+                catch (Exception e) { GD.Print("CHAT failed "+e); GetTree().Quit(1); }
+                return;
+            }
             if (OS.GetEnvironment("CAMP_CHECK_GFAY_ONLY") == "1")
             {
                 var errors = ContentSelfCheck.Run();
@@ -133,9 +142,11 @@ public abstract partial class CampCheckApp : Node3D
                     foreach (var actor in decks)
                         if (actor.WorldY < 10f && !errors.Contains(actor.Def.Name)) errors.Add(actor.Def.Name);
                 }
+                FaydarkSpawnChecks.Run(game, errors);
                 GD.Print($"GFAY {grounded}/{game.Content.Npcs.Count} supported, {routes} grids, {supported}/{elevated} elevated, {errors.Count} issues");
                 foreach (var error in errors.Take(10)) GD.Print("GFAY " + error);
-                GetTree().Quit(errors.Count == 0 && routes == 234 && elevated == 104 && game.Content.Npcs.Count == 382 ? 0 : 1);
+                GetTree().Quit(errors.Count == 0 && game.Content.Zone.RoamPaths.Count==244 && routes is 243 or 244 &&
+                    elevated == 104 && game.Content.Npcs.Count == 382 ? 0 : 1);
                 return;
             }
             if (OS.GetEnvironment("CAMP_CHECK_SLOPES_ONLY") == "1")
@@ -179,7 +190,14 @@ public abstract partial class CampCheckApp : Node3D
                         practice.Effects.Add(new ActiveEffect { Id="probe", RemainingSeconds=9, DurationSeconds=12 });
                         var record = new CharacterSave();
                         record.Capture(_session);
+                        if (record.DebugEnabled) errors.Add("Disabled debug mode was saved as enabled.");
+                        game.Escape.SetDebugEnabled(true);
+                        _session.Player!.DebugSpeed = 32;
+                        _session.Player.SetDebugMovement(true,false);
+                        game.Escape.Open();
+                        record.Capture(_session);
                         record.Write(folder.FullName);
+                        record = CharacterSave.Read(folder.FullName).Single();
                         var zone = game.CaptureWorld(record.Id);
                         zone.Write(folder.FullName);
                         var originalTimer = victim.RespawnTimer;
@@ -189,6 +207,9 @@ public abstract partial class CampCheckApp : Node3D
                         await StartWorldAsync(opts,false,record.Draft,zone.Zone,null,"World save check");
                         var restored = _session!.Gameplay!;
                         record.Restore(_session);
+                        if (!restored.Escape.DebugEnabled || restored.DebugTools?.Visible != true ||
+                            !_session.Player!.DebugMovement || _session.Player.Flying || _session.Player.DebugSpeed != 32)
+                            errors.Add("Debug preferences did not survive character reload.");
                         restored.RestoreWorld(folder.FullName,record.Id);
                         var dead = restored.Content.FindNpc(victim.Id);
                         var loadedMob = restored.Combat.Mobs.SingleOrDefault(m=>m.DefId==spawned.Id);
@@ -247,7 +268,7 @@ public abstract partial class CampCheckApp : Node3D
             var blade = (Vector3)weapon.GetMeta("eq_blade_dir", Vector3.Up);
             Vector3 BladeAxis() => (player.ModelRoot.GlobalBasis.Inverse() * weapon.GlobalBasis * blade).Normalized();
             var initial = BladeAxis();
-            var standing = initial.Y > .55f && initial.X > .2f && Math.Abs(initial.Z) < .35f;
+            var standing = initial.AngleTo(CampCheck.Player.EqWeaponModels.DesiredBladeDirection)<.32f;
             var attacking = player.PlayOneShot(AvatarAnimState.Attack);
             var grip = weapon.Transform;
             float angle = 0, drift = 0;
@@ -260,7 +281,14 @@ public abstract partial class CampCheckApp : Node3D
                 stable &= grip.IsEqualApprox(weapon.Transform);
             }
             GD.Print($"Grip check: idle={initial}, swing={Mathf.RadToDeg(angle):F1} degrees, drift={drift:F5} m, local offset stable={stable}");
-            GetTree().Quit(standing && attacking && stable && angle>.05f && drift<.001f ? 0 : 1);
+            var session = _session.Gameplay!;
+            session.Character.TakeDamage(session.Character.MaxHp+100);
+            bool died = player.IsDead;
+            await ToSignal(GetTree().CreateTimer(3.2), SceneTreeTimer.SignalName.Timeout);
+            var revived = BladeAxis();
+            GD.Print($"Grip after death: died={died} alive={!player.IsDead} axis={revived}, state={player.CurrentState} local stable={grip.IsEqualApprox(weapon.Transform)}");
+            GetTree().Quit(standing && attacking && stable && angle>.05f && drift<.001f && died && !player.IsDead &&
+                revived.AngleTo(initial)<.2f ? 0 : 1);
             return;
         }
         string assetsRoot = EqAssetsIndex.ResolveAssetsRoot(opts.Assets);
@@ -350,7 +378,7 @@ public abstract partial class CampCheckApp : Node3D
                 _session.Gameplay.Sheet.Close();
                 _session.Gameplay.Sheet.Open();
                 GD.Print($"Equipped surfaces: player={_session.Gameplay.Equipment.ArmorTextureCount} preview={_session.Gameplay.Sheet.Doll.TintedSurfaceCount}");
-                _session.Gameplay.Character.Bag.AddRange(_session.Gameplay.Character.EquippedItemIds.Values);
+                foreach(var id in _session.Gameplay.Character.EquippedItemIds.Values) _session.Gameplay.Character.Inventory.Grant(id);
                 _session.Gameplay.Character.SetEquipmentSet(CampCheck.Game.Items.GearTier.BestInSlot);
                 await CaptureAsync("outfit");
                 GD.Print($"Equipped surfaces: player={_session.Gameplay.Equipment.ArmorTextureCount} preview={_session.Gameplay.Sheet.Doll.TintedSurfaceCount}");
@@ -593,6 +621,7 @@ public abstract partial class CampCheckApp : Node3D
         if (_session?.Gameplay == null) return;
         selected?.Restore(_session);
         _save = selected ?? new CharacterSave();
+        _session.Gameplay.BindChat(_save.Id);
         _session.Gameplay.RestoreWorld(WorldSave.DirectoryPath, _save.Id);
         SaveNow();
     }
@@ -728,11 +757,8 @@ public abstract partial class CampCheckApp : Node3D
             snapshot = new CharacterSave();
             snapshot.Capture(_session);
         }
-        bool open = _session.Gameplay?.DebugTools?.Visible == true;
         bool protectPlayer = _session.Gameplay?.Character.DebugUnkillable == true;
         bool protectSpawns = _session.Gameplay?.DebugTools?.ProtectSpawns == true;
-        bool flying = _session.Player?.Flying == true;
-        float speed = _session.Player?.DebugSpeed ?? 18;
         var position = _session.Player?.GlobalPosition ?? Vector3.Zero;
         float yaw = _session.Player?.FacingYaw ?? 0;
         try
@@ -754,14 +780,14 @@ public abstract partial class CampCheckApp : Node3D
                 snapshot.Location = [position.X, position.Y, position.Z, yaw];
             }
             snapshot?.Restore(_session, travel: next == null);
-            if (_save != null) _session.Gameplay!.RestoreWorld(WorldSave.DirectoryPath, _save.Id);
-            if (debug && _session.Player is { } player && _session.Gameplay is { } game)
+            if (_save != null)
             {
-                player.DebugSpeed = speed;
-                game.Escape.SetDebugEnabled(true);
-                player.SetDebugMovement(true, flying);
+                _session.Gameplay!.BindChat(_save.Id);
+                _session.Gameplay.RestoreWorld(WorldSave.DirectoryPath, _save.Id);
+            }
+            if (debug && _session.Gameplay is { } game)
+            {
                 game.DebugTools!.SetProtection(protectPlayer, protectSpawns);
-                game.DebugTools.Visible = open;
             }
             SaveNow();
         }

@@ -164,15 +164,24 @@ public partial class ContentWorldRenderer : Node3D
         _templates.Clear();
     }
 
-    private NearMobTemplate GetTemplate(string modelCode)
+    internal static int RegionalSkin(string zone, string code, string name)
     {
-        string code = (modelCode ?? "").Trim().ToLowerInvariant();
+        if (code=="orc" && zone is "gfaydark" or "crushbone") return 1;
+        return code=="spi" && zone=="gfaydark" && name.Contains("widow",StringComparison.OrdinalIgnoreCase) ? 1 : 0;
+    }
+
+    private NearMobTemplate GetTemplate(NpcDef def)
+    {
+        string code = def.ModelCode.Trim().ToLowerInvariant();
         if (code.Length == 0) return _fallbackTemplate;
-        if (_templates.TryGetValue(code, out NearMobTemplate? cached)) return cached;
+        int skin = RegionalSkin(_runtime.Zone.ZoneCode,code,def.Name);
+        int face=code=="hum" && def.Name=="Priest of Discord" ? 4 : 0;
+        string key = face>0 ? $"{code}:face{face}" : skin==0 ? code : $"{code}:skin{skin}";
+        if (_templates.TryGetValue(key, out NearMobTemplate? cached)) return cached;
         NearMobTemplate result = _fallbackTemplate;
         try
         {
-            if (string.IsNullOrWhiteSpace(_assetsRoot)) { _templates[code] = result; return result; }
+            if (string.IsNullOrWhiteSpace(_assetsRoot)) { _templates[key] = result; return result; }
             _index ??= EqAssetsIndex.Load(_assetsRoot!);
             EqMobRef? mob = ResolveActorModel(_index, code);
             if (mob != null && !string.IsNullOrWhiteSpace(mob.FileFull) && File.Exists(mob.FileFull))
@@ -187,8 +196,8 @@ public partial class ContentWorldRenderer : Node3D
                     SourceMtimeUtcTicks = fi.LastWriteTimeUtc.Ticks,
                     HeightMeters = EqRaceHeights.HeightMetersForRace(mob.Code, mob.Name),
                 };
-                result = NearMobTemplate.Load(meta, _assetsRoot!, _ => { });
-                GD.Print($"Camp Check: actor model '{code}' -> '{mob.Code}' ({Path.GetFileName(mob.FileFull)})");
+                result = NearMobTemplate.Load(meta, _assetsRoot!, _ => { },skin,face);
+                GD.Print($"Camp Check: actor model '{key}' -> '{mob.Code}' ({Path.GetFileName(mob.FileFull)})");
             }
             else
             {
@@ -200,7 +209,7 @@ public partial class ContentWorldRenderer : Node3D
             GD.PushWarning($"Camp Check: could not load model '{code}' for zone actors ({ex.Message}); using {_fallbackTemplate.SourcePath}.");
             result = _fallbackTemplate;
         }
-        _templates[code] = result;
+        _templates[key] = result;
         return result;
     }
 
@@ -231,9 +240,44 @@ public partial class ContentWorldRenderer : Node3D
         return role.Length > 0 ? $"{npc.Name}  {role}" : npc.Name;
     }
 
-    internal void SpawnActor(SpawnedNpc npc)
+    internal object? DescribeActor(string id)
     {
-        NearMobTemplate template = GetTemplate(npc.Def.ModelCode);
+        if (!_actors.TryGetValue(id, out var a)) return null;
+        var p = a.Model.GlobalPosition;
+        return new { a.Template.SourcePath, a.HeightMeters, a.CenterY, a.Span,
+            Position = new[] { p.X,p.Y,p.Z }, Scale = a.Model.Scale.X, a.AnimState, a.AnimSpeedScale,
+            a.Sleeping, a.Lunging, a.ShotRemaining, Visible = a.Holder.IsVisibleInTree(),
+            PlaybackRates = a.AnimPlayers.Select(x=>x.Player.SpeedScale).ToArray(),
+            ActiveClips = a.AnimPlayers.Select(x=>x.Player.CurrentAnimation.ToString()).ToArray(),
+            Textures = BodyTextures(id),
+            Clips = a.AnimPlayers.SelectMany(x => x.Clips.Keys).Distinct().ToArray() };
+    }
+
+    internal string[] BodyTextures(string id) => NearMobTemplate.FindAll<MeshInstance3D>(_actors[id].Model)
+        .Where(mesh=>mesh.Mesh!=null)
+        .SelectMany(mesh=>Enumerable.Range(0,mesh.Mesh.GetSurfaceCount()).Select(mesh.GetActiveMaterial))
+        .Where(mat=>mat!=null && mat.HasMeta("body_image"))
+        .Select(mat=>Path.GetFileName(mat.GetMeta("body_image").AsString())).Distinct().ToArray();
+
+    internal bool MovingClipPlaying(string id) => _actors[id].AnimPlayers.Any(ap=>
+        ap.Player.IsPlaying() && ap.Clips.GetValueOrDefault(AvatarAnimState.Run)==ap.Player.CurrentAnimation.ToString());
+
+    internal void ReplaceActor(SpawnedNpc npc)
+    {
+        if (_actors.Remove(npc.Id, out var old))
+        {
+            old.Holder.Visible = false;
+            old.Holder.QueueFree();
+        }
+        SpawnActor(npc);
+        if (_target == npc) InvalidateMarker();
+    }
+
+    internal void SpawnActor(SpawnedNpc npc) => _actors[npc.Id]=BuildActor(npc);
+
+    private Actor BuildActor(SpawnedNpc npc)
+    {
+        NearMobTemplate template = GetTemplate(npc.Def);
         var holder = new Node3D { Name = "Npc_" + npc.Id };
         var modelRoot = new Node3D { Name = "Model" };
         holder.AddChild(modelRoot);
@@ -310,7 +354,7 @@ public partial class ContentWorldRenderer : Node3D
                 rig.AddChild(swing);
             }
         }
-        var actor = _actors[npc.Id] = new Actor
+        var actor = new Actor
         {
             Npc = npc, Holder = holder, Label = label, HeightMeters = height, Model = modelRoot, Rest = modelRoot.Position, Swing = swing,
             Template = template, AnimPlayers = animPlayers, LastX = npc.WorldX, LastZ = npc.WorldZ, HasLastPosition = true,
@@ -329,8 +373,8 @@ public partial class ContentWorldRenderer : Node3D
             float fit = Math.Min(scale,(flyingBat ? 2.2f : 3.4f)/span);
             var center = bounds.GetCenter();
             actor.Span = Math.Max(span,bounds.Size.Y) * fit;
-            actor.CenterY = flyingBat ? 1.35f : bounds.Size.Y * fit * .5f + .015f;
-            actor.HeightMeters = actor.CenterY + (flyingBat ? actor.Span * .42f : bounds.Size.Y * fit * .5f);
+            actor.CenterY = flyingBat ? Math.Max(1.35f,bounds.Size.Y*fit*.5f+.40f) : bounds.Size.Y * fit * .5f + .015f;
+            actor.HeightMeters = actor.CenterY + (flyingBat ? Math.Max(actor.Span*.42f,bounds.Size.Y*fit*.5f) : bounds.Size.Y * fit * .5f);
             modelRoot.Scale = Vector3.One * fit;
             actor.Rest = modelRoot.Position = Vector3.Up * actor.CenterY - center * fit;
             label.Position = Vector3.Up * (actor.HeightMeters + .28f);
@@ -339,9 +383,11 @@ public partial class ContentWorldRenderer : Node3D
         if (elongated) FitBody(template.RestBounds);
         template.FitStandingPose(modelRoot, sole =>
         {
-            if (elongated && template.IdleBounds is {} bounds) FitBody(bounds);
+            if (elongated && template.IdleBounds is {} bounds) FitBody(flyingBat ? template.FlightBounds(bounds) : bounds);
             else if (!elongated) actor.Rest = modelRoot.Position = Vector3.Down * (sole * scale);
         });
+        if(npc.Name=="Priest of Discord" && npc.Def.ModelCode=="hum") DressPriest(actor);
+        return actor;
     }
 
     /// <summary>Plays a one-shot animation (for example Attack when the mob swings) and returns to locomotion/idle afterwards.</summary>
@@ -396,14 +442,26 @@ public partial class ContentWorldRenderer : Node3D
         bool looping = NearMobTemplate.IsLoopingState(state);
         foreach (ActorPlayer ap in actor.AnimPlayers)
         {
+            float rate=speedScale;
             if (!ap.Clips.TryGetValue(state, out string? clip))
             {
-                if (!ap.Clips.TryGetValue(AvatarAnimState.Idle, out clip)) continue;
+                // Many classic creatures have only L02. Preserve stride speed when
+                // substituting a gait, and only stand still if neither gait exists.
+                if (state==AvatarAnimState.Walk && ap.Clips.TryGetValue(AvatarAnimState.Run,out clip))
+                    {
+                    // A single gait serves both speeds for small creatures. Scaling it
+                    // down a second time makes wings and short legs barely move.
+                    if(actor.Npc.Def.ModelCode is not ("bat" or "nbt" or "drk" or "spi"))
+                        rate*=PlayerController.WalkSpeed/PlayerController.RunSpeed;
+                }
+                else if (state==AvatarAnimState.Run && ap.Clips.TryGetValue(AvatarAnimState.Walk,out clip))
+                    rate*=PlayerController.RunSpeed/PlayerController.WalkSpeed;
+                else if (!ap.Clips.TryGetValue(AvatarAnimState.Idle, out clip)) continue;
             }
             if (clip == null) continue;
             bool clipLooping = state != AvatarAnimState.Idle && ap.Clips.TryGetValue(state, out string? exact) && exact == clip ? looping : true;
             NearMobTemplate.ConfigureClip(ap.Player, clip, loop: clipLooping);
-            ap.Player.SpeedScale = speedScale;
+            ap.Player.SpeedScale = rate;
             if (ap.CurrentClip == clip) continue;
             ap.Player.Play(clip, 0.15);
             ap.CurrentClip = clip;

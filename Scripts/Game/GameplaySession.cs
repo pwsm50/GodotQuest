@@ -53,6 +53,8 @@ public partial class GameplaySession : Node
     public ActionBarUI ActionBar { get; private set; } = null!;
     public DialogOverlay Dialog { get; private set; } = null!;
     public QuestJournalUI Journal { get; private set; } = null!;
+    internal LootLedger Loot {get;private set;}=null!;
+    internal LootWindow LootPanel {get;private set;}=null!;
     public SpellVendorUI Vendor { get; private set; } = null!;
     public SpellBookUI SpellBook { get; private set; } = null!;
     public UiEditController UiEdit { get; private set; } = null!;
@@ -119,7 +121,13 @@ public partial class GameplaySession : Node
         ZoneContentSummary = $"zone={def.ZoneCode} npcs={def.Npcs.Count} mobs={def.Npcs.FindAll(n => n.IsAttackable).Count} " +
                              $"quests={def.Quests.Count} roam={def.RoamPaths.Count} lines={def.ZoneLines.Count}" +
                              (placementNote.Length > 0 ? $" {placementNote}" : "");
-        Content = new ContentRuntime(def, ox, oz, GroundHeight, _world.Meta.Focus.Y);
+        // Resolve saved occupants before building combat records and rendering any models.
+        if (def.ZoneCode == "gfaydark" && !_opts.SelfTest && !_opts.SkipMenu && !_opts.Benchmark)
+            _initialWorld = ReadWorld(WorldSave.DirectoryPath);
+        int? SavedType(string id) => _initialWorld != null && _initialWorld.Actors.TryGetValue(id, out var state)
+            ? state.OccupantType : null;
+        Content = new ContentRuntime(def, ox, oz, GroundHeight, _world.Meta.Focus.Y,
+            epic: OS.GetEnvironment("CAMP_CHECK_EPIC_SPAWNS") == "1", savedType: SavedType);
 
         Combat = new CombatEngine(Character, 20261221);
         if (_world.Player != null)
@@ -134,6 +142,7 @@ public partial class GameplaySession : Node
         foreach (var npc in Content.Npcs) RegisterActor(npc, index++);
 
         Actors = new ContentWorldRenderer(Content, _world.NearTemplate, _world.AssetsRoot);
+        Content.OccupantChanged += RefreshOccupant;
         _world.WorldRoot.AddChild(Actors);
 
         // ----- Player look: weapon mesh and armor tint from the equipped starter set.
@@ -158,6 +167,30 @@ public partial class GameplaySession : Node
         AddChild(Escape);
         AddChild(Sheet);
         AddChild(ActionBar);
+        InitializeChat();
+        Loot=new LootLedger(Character,Combat);
+        LootPanel=new LootWindow(Loot);
+        AddChild(LootPanel);
+        Loot.Created+=Actors.ShowCorpse;
+        Loot.Collected+=Actors.RemoveCorpse;
+        Loot.Message+=text=>Say(ChatKind.Loot,text);
+        Loot.Changed+=()=>{
+            WorldChanged?.Invoke();
+            Sheet.UpdateBag();
+            if(LootPanel.Visible) LootPanel.RefreshList();
+        };
+        Content.NpcKilled+=(npc,_)=>{
+            Loot.Kill(npc,npc.Def.CoinRewardCopper);
+            LootPanel.Open();
+        };
+        Sheet.OpenLoot+=()=>LootPanel.Open();
+        Sheet.InventoryChanged+=()=>WorldChanged?.Invoke();
+        Sheet.CreditSale=value=>{
+            if(value<=0 || value>int.MaxValue-Combat.CoinsCopper) return false;
+            Combat.AddCoins(value);
+            Say(ChatKind.Loot,$"Sold for {Currency.Format(value)}.");
+            return true;
+        };
         bool hudVisible = true, barVisible = true, covered = false;
         void UpdateOverlays()
         {
@@ -171,6 +204,7 @@ public partial class GameplaySession : Node
             }
             _world.Hud.Visible = !hide && hudVisible;
             ActionBar.Visible = !hide && barVisible;
+            Chat.Visible = !hide;
             Actors.ShowNames = !hide;
         }
         Escape.VisibilityChanged += UpdateOverlays;
@@ -394,7 +428,17 @@ public partial class GameplaySession : Node
         Escape.DebugLevelChanged += OnDebugLevelChanged;
         Escape.DebugGearChanged += OnDebugGearChanged;
 
-        Combat.Message += text => ShowMessage(text);
+        Combat.Message += text => Say(text.StartsWith("You loot ") ? ChatKind.Loot : ChatKind.Combat,text);
+        Combat.CombatText += (mob,kind,value) =>
+        {
+            string subject=mob?.Name ?? (kind=="Pet" ? "Your pet" : Character.Name);
+            Say(ChatKind.Combat,kind=="Miss" ? $"Attack missed {subject}." : $"{subject} · {kind} {value:+#;-#;0}");
+        };
+        Content.DialogChanged += () =>
+        {
+            if (Content.DialogNpc is {} speaker && Content.DialogNode is {} node)
+                Say(ChatKind.Say,$"{speaker.Name} says, “{node.NpcText}”");
+        };
         Combat.MobKilled += OnMobKilled;
         Combat.PlayerDied += OnPlayerDied;
         Combat.DamageDealt += OnDamageDealt;
@@ -404,9 +448,9 @@ public partial class GameplaySession : Node
         Combat.SkillRaised += (skill, value) => ShowMessage($"{skill} raised to {value}.");
 
         Content.Message += text => ShowMessage(text);
-        Content.QuestAccepted += quest => { ShowMessage($"Quest accepted: {quest.Title}. Press J to open your journal."); Journal.Refresh(); };
+        Content.QuestAccepted += quest => { Say(ChatKind.Quest,$"Quest accepted: {quest.Title}. Press J to open your journal."); Journal.Refresh(); };
         Content.QuestProgress += (entry, step) =>
-            ShowMessage($"{entry.Def.Title}: {step.Def.Description} ({step.Current}/{Math.Max(1, step.Def.Count)})");
+            Say(ChatKind.Quest,$"{entry.Def.Title}: {step.Def.Description} ({step.Current}/{Math.Max(1, step.Def.Count)})");
         Content.QuestCompleted += OnQuestCompleted;
         Content.VendorRequested += OnVendorRequested;
 
@@ -494,10 +538,6 @@ public partial class GameplaySession : Node
     private void OnDamageReceived(CombatMob mob, int amount)
     {
         _world.Player?.PlayOneShot(AvatarAnimState.Damage);
-        if (mob != null)
-        {
-            if (amount > 0) ShowMessage($"{mob.Name} hits you for {amount}.");
-        }
         _hudTimer = 1f;
     }
 
@@ -515,6 +555,7 @@ public partial class GameplaySession : Node
 
     private void OnPlayerDied()
     {
+        Macros.Stop();
         _reviveTimer = 2.5f;
         if (_world.Player != null)
         {
@@ -535,11 +576,11 @@ public partial class GameplaySession : Node
         foreach (string id in reward.ItemIds)
         {
             ItemDef? item = ItemDatabase.Get(id);
-            if (item != null) { Character.Bag.Add(id); itemNames.Add(item.Name); }
+            if (item != null) { Character.Inventory.Grant(id); itemNames.Add(item.Name); }
         }
         string extra = itemNames.Count > 0 ? $", items: {string.Join(", ", itemNames)}" : "";
         int c = reward.CoinCopper;
-        ShowMessage($"Quest complete: {quest.Title} — +{reward.Xp:N0} XP, +{c}c{extra}.", 6.0);
+        Say(ChatKind.Quest,$"Quest complete: {quest.Title} — +{reward.Xp:N0} XP, +{Currency.Format(c)}{extra}.");
         Journal.Refresh();
         Sheet.Refresh();
         ActionBar.Refresh();
@@ -656,6 +697,15 @@ public partial class GameplaySession : Node
         if (UiEdit.IsEditing) return; // K/Esc and edit input belong to UiEditController.
         Key code = key.PhysicalKeycode != Key.None ? key.PhysicalKeycode : key.Keycode;
         if (code == Key.None) code = key.Keycode;
+        if (GetViewport().GuiGetFocusOwner() is LineEdit or TextEdit) return;
+        if (CanUseWorldInput() && !key.CtrlPressed && !key.AltPressed &&
+            (code is Key.Enter or Key.KpEnter or Key.Slash || key.Unicode == '/'))
+        {
+            Chat.Begin(code is Key.Enter or Key.KpEnter ? "" : "/");
+            UpdateInputState();
+            GetViewport().SetInputAsHandled();
+            return;
+        }
 
         if (code == Key.F8 && Escape.DebugEnabled && !Escape.Visible && DebugTools != null)
         {
@@ -719,6 +769,8 @@ public partial class GameplaySession : Node
     internal event Action<CharacterDraft>? DebugCharacterRequested;
     internal event Action<EqZoneRef>? DebugTravelRequested;
     private bool _resumeDebug;
+    // Escape temporarily hides the panel while the player chooses Exit to Character Select.
+    internal bool DebugPanelOpen => Escape.Visible ? _resumeDebug : DebugTools?.Visible == true;
 
     private void SetDebugMode(bool enabled)
     {
@@ -739,6 +791,23 @@ public partial class GameplaySession : Node
             foreach (var mob in _combatMobs.Values) mob.DebugUnkillable = false;
         }
         if (DebugTools != null) DebugTools.Visible = enabled && !Escape.Visible;
+    }
+
+    private void RefreshOccupant(SpawnedNpc npc)
+    {
+        if (_combatMobs.TryGetValue(npc.Id, out var mob))
+        {
+            mob.Name = npc.Name;
+            mob.Level = Math.Max(1, npc.Def.Level);
+            mob.MaxHp = Math.Max(1, npc.MaxHp);
+            mob.Ac = 8 + mob.Level * 8;
+            mob.DamageMin = Math.Max(1, npc.Def.DamageMin);
+            mob.DamageMax = Math.Max(1, npc.Def.DamageMax);
+            mob.AttackDelaySeconds = npc.Def.AttackDelaySeconds > .2f ? npc.Def.AttackDelaySeconds : 2.5f;
+            // The normal respawn sync reinstates this combat slot after death.
+        }
+        Actors.ReplaceActor(npc);
+        WorldChanged?.Invoke();
     }
 
     private void RegisterActor(SpawnedNpc npc, int index)
@@ -815,6 +884,8 @@ public partial class GameplaySession : Node
         else
         {
             var windows = new (bool Open,int Layer,Action Close)[] {
+                (LootPanel.Visible,LootPanel.Layer,LootPanel.Close),
+                (MacroEditor.Visible,MacroEditor.Layer,MacroEditor.Close),
                 (DebugTools?.Visible == true, 23, () => DebugTools?.Hide()),
                 (Vendor.IsOpen,Vendor.Layer,Vendor.Close),
                 (Sheet.IsOpen,Sheet.Layer,Sheet.Close),
@@ -928,6 +999,8 @@ public partial class GameplaySession : Node
         if (step <= 0f) return;
         PlayerController? player = _world.Player;
         Content.Tick(step);
+        if (Character.IsAlive) Macros.Tick(delta,Combat.IsCasting);
+        else Macros.Stop();
 
         Vector3 pp = player != null ? player.GlobalPosition : new Vector3(_world.Meta.Focus.X, _world.Meta.Focus.Y, _world.Meta.Focus.Z);
         Combat.SetPlayerPosition(pp.X, pp.Y, pp.Z);
@@ -1277,5 +1350,6 @@ public partial class GameplaySession : Node
     {
         if (string.IsNullOrWhiteSpace(text)) return;
         System.Diagnostics.Debug.WriteLine(text);
+        Say(ChatKind.System,text);
     }
 }

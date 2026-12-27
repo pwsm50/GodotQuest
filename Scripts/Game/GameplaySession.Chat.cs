@@ -1,0 +1,231 @@
+using CampCheck.Game.Combat;
+using CampCheck.Game.Content;
+using CampCheck.UI;
+using Godot;
+
+namespace CampCheck;
+
+public partial class GameplaySession
+{
+    internal ChatUI Chat { get; private set; } = null!;
+    internal MacroBook Macros { get; } = new();
+    internal MacroWindow MacroEditor { get; private set; } = null!;
+    private ChatLog _logs = null!;
+    private string? _chatId;
+    private readonly Queue<string> _pendingChat = new();
+
+    private void InitializeChat()
+    {
+        _logs = new ChatLog(ProjectSettings.GlobalizePath("user://logs"));
+        Chat = new ChatUI();
+        AddChild(Chat);
+        Chat.Submitted += ChatInput;
+        MacroEditor=new MacroWindow(Macros,Character);
+        AddChild(MacroEditor);
+        Macros.Command+=line=>ChatInput(line);
+        Macros.Message+=message=>Say(ChatKind.System,message);
+        ActionBar.Macros=Macros;
+        Macros.Changed+=ActionBar.RefreshMacros;
+        Chat.MacroNames=()=>Macros.Items.Select(m=>m.Name);
+    }
+
+    internal void BindChat(string id, string? testFolder = null)
+    {
+        if (testFolder != null) _logs=new ChatLog(testFolder);
+        _chatId=id;
+        Macros.Load(Path.Combine(_logs.Root,"macros",id+".json"));
+        Chat.LoadLayout(Path.Combine(_logs.Root,"layout",id+".json"));
+        Say(ChatKind.System,$"{Character.Name} entered {_world.Meta.ZoneName}. /help lists commands. Social chat is local.");
+    }
+
+    private void Say(ChatKind kind, string text)
+    {
+        if (Chat == null || string.IsNullOrWhiteSpace(text)) return;
+        var now=DateTimeOffset.Now;
+        Chat.Write(kind,text,now);
+        if (_chatId == null && _pendingChat.Count >= 100) return;
+        _pendingChat.Enqueue($"[{now:O}] [{Character.Name}] [{_world.ZoneCode}] [{kind}] {text}");
+        if (_chatId == null) return;
+        try
+        {
+            while (_pendingChat.TryPeek(out var entry))
+            {
+                _logs.Append(_chatId,entry);
+                _pendingChat.Dequeue();
+            }
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            Chat.Write(ChatKind.System,"Chat log write failed: "+e.Message,now);
+        }
+    }
+
+    private static float[] XYZ(Vector3 p) => [p.X,p.Y,p.Z];
+    private float[]? Loc(Vector3 p) => _world.ZoneCode=="gfaydark" ? [-p.X/.3048f,p.Z/.3048f,p.Y/.3048f] : null;
+
+    private void ReportTarget(string note)
+    {
+        if (Target is not { } n) { Say(ChatKind.Reports,"Select a mob or NPC first."); return; }
+        var pos=new Vector3(n.WorldX,n.WorldY,n.WorldZ);
+        var player=_world.Player;
+        var here=player?.GlobalPosition ?? Vector3.Zero;
+        var camera=_world.CameraRig.Camera;
+        var d=n.Def;
+        var floor=_world.ClosestFloor(pos.X,pos.Z,pos.Y,80,float.NaN);
+        _combatMobs.TryGetValue(n.Id,out var mob);
+        var snapshot = new
+        {
+            Version=1, Utc=DateTimeOffset.UtcNow, Note=note, Zone=_world.ZoneCode, _world.Meta.ZoneName,
+            n.Name, PointId=n.Id, d.SourcePoint, NpcType=d.OccupantType!=0 ? d.OccupantType : d.SourceType,
+            Definition=d, Group=d.Choices, d.LegacyType, EpicPool=OS.GetEnvironment("CAMP_CHECK_EPIC_SPAWNS")=="1",
+            n.IsAlive,n.CurrentHp,n.MaxHp,n.RespawnTimer,
+            WorldXYZ=XYZ(pos), LocYXZ=Loc(pos), n.Yaw, n.OffsetX,n.OffsetZ,
+            FloorY=floor, AboveFloor=pos.Y-floor, HomeX=n.OriginX+d.OffsetX,HomeZ=n.OriginZ+d.OffsetZ,
+            n.PathIndex,n.PathDirection,n.WaitTimer,Route=n.Route,
+            Combat=mob, Model=Actors.DescribeActor(n.Id), Distance=pos.DistanceTo(here),
+            LineOfSight=HasLineOfSight(n,here),
+            Observer=new { Id=_chatId,Character.Name,Character.RaceName,Character.ClassName,Character.Level,
+                Character.Hp,Character.Mana,WorldXYZ=XYZ(here),LocYXZ=Loc(here),FacingYaw=player?.FacingYaw,
+                Combat.IsAutoAttacking, Casting=Combat.ActiveCast?.Name },
+            Camera=new { WorldXYZ=XYZ(camera.GlobalPosition),Direction=XYZ(-camera.GlobalBasis.Z),camera.Fov,
+                OnScreen=camera.IsPositionInFrustum(pos),Fps=Engine.GetFramesPerSecond() },
+            Nearby=Content.Npcs.Where(a=>a!=n && a.IsAlive).OrderBy(a=>System.Numerics.Vector3.DistanceSquared(a.WorldPosition,n.WorldPosition))
+                .Take(8).Select(a=>new {a.Id,a.Name,a.WorldX,a.WorldY,a.WorldZ,a.Def.RoamPathId})
+        };
+        _logs.Report(snapshot);
+        Say(ChatKind.Reports,"Logged "+n.Name+(note.Length>0 ? " — "+note : "")+". /logs shows the folder.");
+    }
+
+    private void FindChatTarget(string name)
+    {
+        if (name.Length==0) { Say(ChatKind.System,"Usage: /target name"); return; }
+        if (name.Equals("self",StringComparison.OrdinalIgnoreCase) || name.Equals(Character.Name,StringComparison.OrdinalIgnoreCase))
+        { SelectTarget(null,self:true); return; }
+        name=name.Replace('_',' ');
+        var position=_world.Player?.GlobalPosition ?? Vector3.Zero;
+        var match=Content.Npcs.Where(n=>n.IsAlive && n.Name.Contains(name,StringComparison.OrdinalIgnoreCase))
+            .OrderByDescending(n=>n.Name.Equals(name,StringComparison.OrdinalIgnoreCase))
+            .ThenBy(n=>position.DistanceSquaredTo(new Vector3(n.WorldX,n.WorldY,n.WorldZ))).FirstOrDefault();
+        if (match!=null) SelectTarget(match);
+        else Say(ChatKind.System,"No matching target found.");
+    }
+
+    internal void ChatInput(string line, ChatKind channel = ChatKind.Say)
+    {
+        string[] parts=line.Split(' ',2,StringSplitOptions.RemoveEmptyEntries);
+        if (parts.Length==0) return;
+        bool slash=line.StartsWith('/');
+        string cmd=slash ? parts[0].ToLowerInvariant() : "";
+        string arg=slash ? parts.ElementAtOrDefault(1)?.Trim() ?? "" : line;
+        if (slash && int.TryParse(cmd.AsSpan(1),out int key) && key is >=1 and <=12)
+        { arg=key.ToString(); cmd="/cast"; }
+        string targetName=Target?.Name ?? (TargetingSelf ? Character.Name : "your target");
+        void Info(string message) => Say(ChatKind.System,message);
+        void Social(ChatKind kind)
+        {
+            if (arg.Length==0) { Info("Enter a message after the command."); return; }
+            var message=arg.Replace("%t",targetName,StringComparison.OrdinalIgnoreCase);
+            if (kind==ChatKind.Tell && !message.Contains(' ')) { Info("Usage: /tell name message"); return; }
+            Say(kind,kind==ChatKind.Emote ? $"{Character.Name} {message}" :
+                kind==ChatKind.Say ? $"{Character.Name} says, “{message}”" : $"[local] {Character.Name}  {message}");
+            if (kind==ChatKind.Say && Target!=null && message.StartsWith("hail",StringComparison.OrdinalIgnoreCase))
+                TryTalkToTarget();
+        }
+        try
+        {
+            switch (cmd)
+            {
+                case "": Social(channel); break;
+                case "/s": case "/say": Social(ChatKind.Say); break;
+                case "/em": case "/me": case "/emote": Social(ChatKind.Emote); break;
+                case "/sh": case "/shout": Social(ChatKind.Shout); break;
+                case "/ooc": Social(ChatKind.Ooc); break;
+                case "/auc": case "/auction": Social(ChatKind.Auction); break;
+                case "/g": case "/gsay": case "/group": Social(ChatKind.Group); break;
+                case "/gu": case "/guildsay": Social(ChatKind.Guild); break;
+                case "/t": case "/tell": Social(ChatKind.Tell); break;
+                case "/hail": case "/h": arg="Hail, "+targetName; Social(ChatKind.Say); break;
+                case "/moblog": case "/logmob": ReportTarget(arg); break;
+                case "/moblogclear": case "/clearmoblog":
+                    if (arg.Length!=0) { Info("Use /moblogclear alone to archive the active reports."); break; }
+                    var archived=_logs.Archive();
+                    Say(ChatKind.Reports,archived==null ? "No active mob reports." : "Archived mob reports to "+archived);
+                    break;
+                case "/logs": case "/log":
+                    Info("Chat logging is always on. "+(_chatId==null ? "No roster character." : _logs.CharacterFile(_chatId)));
+                    Info("Mob reports: "+_logs.Reports); break;
+                case "/newchat": Chat.NewWindow(arg); break;
+                case "/loot": LootPanel.Open(); break;
+                case "/lootrules": LootPanel.Open(true); break;
+                case "/macros": MacroEditor.Toggle(); break;
+                case "/macro":
+                    if(arg.Length==0) MacroEditor.Toggle();
+                    else if(Character.IsAlive) Macros.Start(arg);
+                    break;
+                case "/stopmacro": Macros.Stop(); Info("Macro stopped."); break;
+                case "/renamechat": if (arg.Length>0) Chat.Rename(arg); break;
+                case "/clear": Chat.ClearView(); break;
+                case "/tar": case "/target": FindChatTarget(arg); break;
+                case "/con": case "/consider":
+                    if (Target is {} n)
+                    {
+                        int diff=n.Def.Level-Character.Level;
+                        Info($"{n.Name} · Level {n.Def.Level} · {(diff==0?"Even match":diff>0?$"{diff} levels higher":$"{-diff} levels lower")} · HP {n.CurrentHp}/{n.MaxHp}");
+                    }
+                    else Info(TargetingSelf ? $"{Character.Name} · Level {Character.Level}" : "Select a target first.");
+                    break;
+                case "/assist": case "/ass":
+                    if (TargetingSelf && Combat.Mobs.FirstOrDefault(m=>m.Aggroed && m.IsAlive && !m.AggroPet) is {} attacker)
+                        SelectTarget(Content.FindNpc(attacker.DefId));
+                    else if (Target!=null && _combatMobs.TryGetValue(Target.Id,out var enemy) && enemy.Aggroed && !enemy.AggroPet)
+                        SelectTarget(null,self:true);
+                    else Info("No available assist target.");
+                    break;
+                case "/attack": case "/autoattack":
+                    if (arg.Length>0 && arg.ToLowerInvariant() is not ("on" or "off")) Info("Usage: /attack [on|off]");
+                    else if (arg.Length==0 || Combat.IsAutoAttacking!=arg.Equals("on",StringComparison.OrdinalIgnoreCase)) ToggleAutoAttack();
+                    break;
+                case "/cast": case "/doability":
+                    var slots=ActionBar.Snapshot().FirstOrDefault()?.Slots;
+                    var id=int.TryParse(arg,out int slot) && slot>0 && slots!=null && slot<=slots.Length ? slots[slot-1] :
+                        Character.KnownAbilityIds.FirstOrDefault(k=>AbilityDatabase.Get(k)?.Name.Equals(arg,StringComparison.OrdinalIgnoreCase)==true);
+                    if (string.IsNullOrEmpty(id)) Info("Use /cast with a first-bar slot number or learned ability name.");
+                    else Combat.TryUseAbility(id);
+                    break;
+                case "/stopsong": Combat.StopSong(); break;
+                case "/sit": if (_world.Player?.IsSitting==false) ToggleSit(); break;
+                case "/stand": if (_world.Player?.IsSitting==true) ToggleSit(); break;
+                case "/duck": ToggleCrouch(); break;
+                case "/book": SpellBook.Toggle(); break;
+                case "/camp": Escape.CampToRoster(); break;
+                case "/inventory": Sheet.Toggle(); break;
+                case "/map": _world.Hud.ToggleWorldMap(); break;
+                case "/journal": Journal.Toggle(); break;
+                case "/loc": case "/location":
+                    var pos=_world.Player?.GlobalPosition ?? Vector3.Zero;
+                    Info(_world.Meta.ZoneName+" · "+(Loc(pos) is {} loc ? $"Y X Z  {loc[0]:F1}, {loc[1]:F1}, {loc[2]:F1}" : $"World XYZ  {pos.X:F1}, {pos.Y:F1}, {pos.Z:F1}"));
+                    break;
+                case "/who": case "/w": Info($"{Character.Name} · {Character.Level} {Character.RaceName} {Character.ClassName} · {_world.Meta.ZoneName} (local)"); break;
+                case "/time": Info($"Local time {DateTime.Now:T}"); break;
+                case "/random": case "/ran": case "/roll":
+                    var bounds=arg.Split(' ',StringSplitOptions.RemoveEmptyEntries);
+                    int min=0,max=100;
+                    if (bounds.Length>2 || (bounds.Length==2 && !int.TryParse(bounds[0],out min)) ||
+                        (bounds.Length>0 && !int.TryParse(bounds[^1],out max)) || min>max)
+                    { Info("Usage: /random [minimum] [maximum]"); break; }
+                    Info($"{Character.Name} rolled {Random.Shared.NextInt64(min,(long)max+1)} ({min}–{max}).");
+                    break;
+                case "/help": case "/?":
+                    Info("/macros opens the editor · /macro name · /stopmacro · /1 through /12 cast first-bar abilities");
+                    Info("/moblog [note] · /moblogclear archives reports · /logs shows files");
+                    Info("/newchat [name] · /renamechat name · /clear view · Right-click for filters");
+                    Info("/say /em /shout /ooc /auction /g /gu /tell (local only) · %t inserts target");
+                    Info("/tar /con /assist /hail /attack /cast /doability /stopsong /sit /stand /duck");
+                    Info("/loc /who /time /random /book /inventory /journal /map /camp"); break;
+                default: Info("Unknown command. Type /help for commands."); break;
+            }
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.Text.Json.JsonException or NotSupportedException)
+        { Info("Log operation failed: "+ex.Message); }
+    }
+}

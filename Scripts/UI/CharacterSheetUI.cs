@@ -101,12 +101,9 @@ public partial class CharacterSheetUI : CanvasLayer
     private readonly Control _root;
     private readonly CharacterDollView _doll;
     private readonly Label _badge, _identity;
-    private readonly VBoxContainer _effectsBox;
     private readonly Dictionary<EquipSlot, Button> _gear = new();
     private readonly Dictionary<string, (Control row, Label value, Label bonus)> _values = new();
     private readonly List<(Label label, Control fill)> _bars = new();
-    private string _effectsSignature = "-";
-    private readonly Control _bag;
     private bool _open;
     private double _refreshAccum;
     private Panel? _tip;
@@ -147,20 +144,19 @@ public partial class CharacterSheetUI : CanvasLayer
             int x = i < 8 ? 58 : 774, y = 246 + i % 8 * 152;
             var (icon, tone) = Symbol(slot);
             var b = _gear[slot] = Btn(p, "", x, y, 108, 108, () => { });
-            var tile = Icon(b, icon, 0, 0, 108, tone);
-            _icons[slot] = tile.Texture;
+            Icon(b, icon, 0, 0, 108, tone);
             Txt(p, slot == EquipSlot.MainHand ? "MAIN HAND" : icon.ToUpperInvariant(), x - 17, y + 110, 142, 34, 17, Muted, align: Center, space: 2);
             b.MouseEntered += () => ShowItem(_character.GetEquippedItem(slot));
             b.MouseExited += HideItem;
             FollowRow(b, () => _tip);
             b.GuiInput += e =>
             {
-                if (e is InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.Right } && _character.Unequip(slot) is { } removed)
+                if (e is InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.Right } && _character.GetEquippedItem(slot) is {} removed)
                 {
                     HideItem();
-                    _character.Bag.Add(removed.Id);
-                    _bagPage = (_character.Bag.Count - 1) / 28;
-                    _bag!.Visible = true;
+                    if(_character.Inventory.Store(removed.Id)>0) { _inventoryHint.Text="Inventory full"; return; }
+                    _character.Unequip(slot);
+                    InventoryChanged?.Invoke();
                     Refresh();
                 }
             };
@@ -178,7 +174,7 @@ public partial class CharacterSheetUI : CanvasLayer
         Box(p, 930, 196, 856, 1298);
         Section(p, "Vitals", 964, 220, 374); Section(p, "Resists", 1378, 220, 374);
         Section(p, "Attributes", 964, 516, 374); Section(p, "Defense", 1378, 574, 374);
-        Section(p, "Active Effects", 964, 1148, 788);
+        BuildInventory(p);
         void Column(int x, int y, string[] keys)
         {
             foreach (string key in keys)
@@ -195,10 +191,7 @@ public partial class CharacterSheetUI : CanvasLayer
         Column(964, 564, ["STR", "STA", "AGI", "DEX", "WIS", "INT", "CHA"]);
         Column(1378, 266, ["SV_MAGIC", "SV_FIRE", "SV_COLD", "SV_DISEASE", "SV_POISON"]);
         Column(1378, 622, ["AC", "ATK", "HASTE"]);
-        Scroll(p, 964, 1196, 792, 274, out _effectsBox);
-        _bag = At(p, BuildBag(), 928, 198, 860, 1292);
-        _bag.Hide();
-        Btn(p, "Bag", 1486, 1528, 112, 56, () => { _bag.Visible = !_bag.Visible; }, size: 21);
+        Btn(p, "Loot", 1486, 1528, 112, 56, () => OpenLoot?.Invoke(), size: 21);
         Btn(p, "Book", 1610, 1528, 100, 56, () => OpenBook?.Invoke(), size: 21);
         Btn(p, "J", 1722, 1528, 62, 56, () => OpenJournal?.Invoke(), size: 21).TooltipText = "Quest Journal";
         _character.Changed += OnCharacterChanged;
@@ -236,20 +229,6 @@ public partial class CharacterSheetUI : CanvasLayer
         foreach (var (slot, b) in _gear) b.Modulate = c.GetEquippedItem(slot) == null ? new Color(1, 1, 1, .26f) : Colors.White;
         UpdateBag();
         _doll.SetCharacter(c, _assetsRoot);
-        string signature = string.Join('|', c.ActiveEffects.Select(e => $"{e.Id}/{Math.Ceiling(e.RemainingSeconds)}"));
-        if (signature == _effectsSignature) return;
-        _effectsSignature = signature;
-        Clear(_effectsBox);
-        if (c.ActiveEffects.Count == 0) Txt(_effectsBox, "No active effects", 0, 0, 600, 60, 23, Muted);
-        foreach (var effect in c.ActiveEffects)
-        {
-            var row = new Control { CustomMinimumSize = new(730, 82), TooltipText = EffectTooltip(effect) };
-            _effectsBox.AddChild(row);
-            Icon(row, "Percussion", 0, 10, 60, 2);
-            Txt(row, effect.Name, 80, 0, 662, 38, 26, Gold, true);
-            Txt(row, string.Join(", ", EffectEffectParts(effect)) + $"  ·  {effect.RemainingSeconds:0}s left", 80, 38, 680, 36, 21, Muted);
-            Rule(row, 0, 80, 760);
-        }
     }
 
     private void HideItem() { _tip?.Hide(); _tip?.QueueFree(); _tip = null; }
@@ -399,20 +378,7 @@ public partial class CharacterSheetUI : CanvasLayer
         _ => code.ToUpperInvariant(),
     };
 
-    private static string FormatCoins(int copper)
-    {
-        if (copper <= 0) return "0c";
-        int pp = copper / 1000;
-        int gp = copper / 100 % 10;
-        int sp = copper / 10 % 10;
-        int cp = copper % 10;
-        var parts = new List<string>();
-        if (pp > 0) parts.Add($"{pp}pp");
-        if (gp > 0) parts.Add($"{gp}gp");
-        if (sp > 0) parts.Add($"{sp}sp");
-        if (cp > 0) parts.Add($"{cp}cp");
-        return parts.Count == 0 ? "0c" : string.Join(" ", parts);
-    }
+    private static string FormatCoins(int copper) => CampCheck.Game.Items.Currency.Format(copper);
 
     private static string DisplayClassList(IReadOnlyList<string> allowed)
     {
@@ -577,7 +543,7 @@ public partial class CharacterSheetUI : CanvasLayer
     {
         HideItem();
         _doll.AdjustZoom(0);
-        _bag.Hide();
+        ResetInventory();
         _open = open;
         _doll.ProcessMode = open ? ProcessModeEnum.Inherit : ProcessModeEnum.Disabled;
         Visible = open;

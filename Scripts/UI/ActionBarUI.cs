@@ -25,12 +25,24 @@ public partial class ActionBarUI : CanvasLayer
     private readonly Control _dismiss,_top;
     private readonly Panel _menu;
     private int _level;
+    internal MacroBook Macros { get; set; } = null!;
+    internal void RefreshMacros()
+    {
+        foreach(var b in _bars)
+        {
+            for(int i=0;i<SlotsPerPage;i++)
+                if(b.Data.Slots[i]?.StartsWith("macro:")==true && Macros.Find(b.Data.Slots[i])==null)
+                    b.Data.Slots[i]="";
+            Render(b);
+        }
+    }
     private sealed class Bar
     {
         public required HotbarSave Data;
         public required Panel Frame;
         public required Panel Extension;
         public WindowGesture Gesture=null!;
+        public Vector2 ResizeAnchor, ResizeDirection;
         public Button[] Buttons=new Button[SlotsPerPage];
         public TextureRect?[] Images=new TextureRect?[SlotsPerPage];
     }
@@ -124,7 +136,7 @@ public partial class ActionBarUI : CanvasLayer
     }
     private static int Gap(Bar b) => b.Data.View switch { HotbarView.Compact=>0, HotbarView.Comfortable=>15, _=>5 };
     private static int IconSize(Bar b) => (int)UiEditController.Snap(Math.Clamp(Cell*b.Data.Scale,30,105));
-    private void Layout(Bar b)
+    private void Layout(Bar b,Vector2 preview=default)
     {
         if (_root.Size.X<1 || _root.Size.Y<1) return;
         var d=b.Data;
@@ -133,7 +145,7 @@ public partial class ActionBarUI : CanvasLayer
         int maxRows=Math.Max(1,(int)(_root.Size.Y-gap)/pitch);
         int cols=Math.Clamp(d.Columns,Math.Min(maxCols,(SlotsPerPage+maxRows-1)/maxRows),maxCols);
         int rows=(SlotsPerPage+cols-1)/cols;
-        var size=new Vector2(cols*pitch+gap,rows*pitch+gap);
+        var size=WindowGesture.GridSize(_root,new Vector2(cols*pitch+gap,rows*pitch+gap).Max(preview));
         b.Frame.Size=size;
         b.Extension.Position=new Vector2(-Wing,0);
         b.Extension.Size=size+new Vector2(2*Wing,0);
@@ -185,6 +197,33 @@ public partial class ActionBarUI : CanvasLayer
         HideTip();
         foreach(var bar in _bars)Render(bar);
     }
+    internal static int ReflowColumns(float available,int gap,int pitch,bool vertical)
+    {
+        int count=Math.Clamp((int)MathF.Floor((available-gap)/pitch),1,SlotsPerPage);
+        return vertical ? (SlotsPerPage+count-1)/count : count;
+    }
+
+    private void ResizeBar(Bar b,Vector2 anchor,Vector2 dir,Vector2 desired)
+    {
+        HideTip();
+        int gap=Gap(b), pitch=IconSize(b)+gap;
+        var room=new Vector2(dir.X<0 ? anchor.X : _root.Size.X-anchor.X,dir.Y<0 ? anchor.Y : _root.Size.Y-anchor.Y);
+        var step=UiEditController.GridStep;
+        var size=WindowGesture.GridSize(_root,desired.Min((room/step).Floor()*step).Max(Vector2.One*(pitch+gap)));
+        bool vertical=dir.X==0;
+        b.ResizeAnchor=anchor;
+        b.ResizeDirection=dir;
+        b.Data.Columns=ReflowColumns(vertical ? size.Y : size.X,gap,pitch,vertical);
+        // Only the live preview may extend beyond the wrapped icons.
+        Layout(b,new Vector2(vertical ? 0 : size.X,dir.Y==0 ? 0 : size.Y));
+        var frame=b.Frame;
+        var pos=anchor-size*(-dir).Max(Vector2.Zero)+(size-frame.Size)*dir.Max(Vector2.Zero);
+        frame.Position=WindowGesture.GridPosition(_root,frame.Size,pos);
+        var fraction=frame.Position/Travel(b).Max(Vector2.One);
+        b.Data.X=fraction.X;
+        b.Data.Y=fraction.Y;
+    }
+
     private void AddBar(HotbarSave data)
     {
         var frame=Box(_root,0,0,Cell,Cell,"0e1018f4","735d37",12);
@@ -195,13 +234,13 @@ public partial class ActionBarUI : CanvasLayer
         _bars.Add(b);
         _active??=b;
         b.Gesture=new WindowGesture {
-            Reflow=(corner,direction,start,delta)=>{
-                int gap=Gap(b), pitch=IconSize(b)+gap;
-                var cells=((start+delta-Vector2.One*gap)/pitch).Round().Clamp(Vector2.One,Vector2.One*SlotsPerPage);
-                b.Data.Columns=Math.Abs(delta.X)>=Math.Abs(delta.Y)
-                    ? (int)cells.X : (SlotsPerPage+(int)cells.Y-1)/(int)cells.Y;
+            Reflow=(corner,direction,start,delta)=>ResizeBar(b,corner,direction,start+delta),
+            Finished=()=>{
+                var dir=b.ResizeDirection;
+                if(dir==Vector2.Zero) return;
+                b.ResizeDirection=Vector2.Zero;
                 Layout(b);
-                PlaceBar(b,corner-b.Frame.Size*(Vector2.One-direction)/2);
+                PlaceBar(b,b.ResizeAnchor-frame.Size*(-dir).Max(Vector2.Zero));
             },
             SidePadding=()=>extension.Visible?Wing*frame.Scale.X:0,
             Locked=()=>b.Data.Locked,
@@ -240,21 +279,25 @@ public partial class ActionBarUI : CanvasLayer
     {
         if(data.VariantType!=Variant.Type.String)return null;
         string value=data.AsString();
+        if(Macros?.Find(value)!=null) return value;
         return value.StartsWith("spell:",StringComparison.Ordinal) && Available(value[6..]) ? value[6..]:null;
     }
     private Variant BeginDrag(Bar bar,int slot)
     {
         var id=bar.Data.Slots[slot];
-        if(string.IsNullOrEmpty(id) || AbilityDatabase.Get(id) is not {} ability)return default;
+        if(string.IsNullOrEmpty(id))return default;
+        bool macro=Macros?.Find(id)!=null;
+        var ability=AbilityDatabase.Get(id);
+        if(!macro && ability==null)return default;
         HideTip();
         _source=bar;
         _sourceIndex=slot;
         _releasedOutside=false;
-        var (symbol,tone)=SpellBookUI.Symbol(ability);
+        var (symbol,tone)=macro ? ("book",5) : SpellBookUI.Symbol(ability!);
         var preview=new Control {MouseFilter=Control.MouseFilterEnum.Ignore};
         Icon(preview,symbol,-32,-32,64,tone);
         bar.Buttons[slot].SetDragPreview(preview);
-        return "spell:"+id;
+        return macro ? id : "spell:"+id;
     }
     public override void _Input(InputEvent input)
     {
@@ -323,6 +366,12 @@ public partial class ActionBarUI : CanvasLayer
             var button=b.Buttons[i];
             if(b.Images[i] is {} old){old.Hide();old.QueueFree();b.Images[i]=null;}
             string id=b.Data.Slots[i];
+            if(Macros?.Find(id) is {} macro)
+            {
+                b.Images[i]=Icon(button,"book",0,0,Cell,5);
+                Txt(b.Images[i]!,macro.Name[..Math.Min(3,macro.Name.Length)].ToUpperInvariant(),0,41,Cell,23,17,Gold,true,Center);
+                continue;
+            }
             if(string.IsNullOrEmpty(id) || AbilityDatabase.Get(id) is not {} a)continue;
             var (symbol,tone)=SpellBookUI.Symbol(a);
             b.Images[i]=Icon(button,symbol,0,0,Cell,tone);
@@ -334,6 +383,14 @@ public partial class ActionBarUI : CanvasLayer
         HideTip();
         if(_dismiss.Visible || GetViewport().GuiIsDragging())return;
         var id=b.Data.Slots[index];
+        if(Macros?.Find(id) is {} macro)
+        {
+            _tip=Tip(_top,560,"book",5,macro.Name,"Macro");
+            var steps=Txt(_tip,string.Join("\n",macro.Script.Split('\n').Take(8)),32,146,498,80,22,White,wrap:true);
+            _tip.Size=new(560,180+Math.Max(80,steps.GetMinimumSize().Y));
+            Follow(_tip,_top.GetLocalMousePosition());
+            return;
+        }
         if(string.IsNullOrEmpty(id)||AbilityDatabase.Get(id) is not {} a)return;
         var (symbol,tone)=SpellBookUI.Symbol(a);
         string key=b==_active?"   ·   "+("1234567890-="[index]):"";
@@ -345,6 +402,7 @@ public partial class ActionBarUI : CanvasLayer
     private void Activate(Bar bar,int i)
     {
         string id=bar.Data.Slots[i];
+        if(HotkeysEnabled && Macros?.Find(id)!=null) { Macros.Start(id); return; }
         if(HotkeysEnabled && Available(id))_engine.TryUseAbility(id);
     }
     public override void _Process(double delta)
@@ -362,6 +420,7 @@ public partial class ActionBarUI : CanvasLayer
         {
             string id=b.Data.Slots[i];
             if(b.Images[i] is not {} image)continue;
+            if(id.StartsWith("macro:"))continue;
             image.Modulate=!_character.KnowsAbility(id)||_engine.GetCooldownRemaining(id)>.05f ? new Color(.44f,.44f,.48f)
                 :_engine.ActiveSong?.Id==id ? new Color(1.3f,1.25f,.7f)
                 :_engine.ActiveCast?.Id==id ? new Color(.75f,1.1f,1.5f):Colors.White;

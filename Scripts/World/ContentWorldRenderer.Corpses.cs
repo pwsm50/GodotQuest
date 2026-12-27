@@ -1,0 +1,75 @@
+using CampCheck.Game.Content;
+using CampCheck.Game.Items;
+using CampCheck.Player;
+using CampCheck.Shared;
+using Godot;
+
+namespace CampCheck.World;
+
+public partial class ContentWorldRenderer
+{
+    // Keep the spawn actor available to respawn independently of this kill.
+    private readonly Dictionary<string,Node3D> _corpses=new();
+    internal int CorpseCount=>_corpses.Count;
+
+    internal void ShowCorpse(Remains record,bool restored)
+    {
+        if(_corpses.ContainsKey(record.Id)) return;
+        var actor=BuildActor(new SpawnedNpc {
+            Def=new NpcDef { Id=record.Id,Name=record.Name,ModelCode=record.Model,HeightFeet=record.Height },
+            WorldX=record.X,WorldY=record.Y,WorldZ=record.Z,Yaw=record.Yaw,IsAlive=false });
+        actor.Label.Hide();
+        var holder=actor.Holder;
+        _corpses.Add(record.Id,holder);
+        float duration=0;
+        foreach(var ap in actor.AnimPlayers)
+        {
+            var player=ap.Player;
+            player.Pause();
+            if(!ap.Clips.TryGetValue(AvatarAnimState.Death,out var clip)) continue;
+            double end=NearMobTemplate.ConfigureClip(player,clip,loop:false);
+            if(end<=0) continue;
+            player.Play(clip,0);
+            player.SpeedScale=Math.Clamp(AnimationSpeedMultiplier,.25f,3f);
+            duration=Math.Max(duration,(float)end/player.SpeedScale);
+            void Freeze()
+            {
+                player.Seek(end,true);
+                player.Pause();
+            }
+            if(restored) Freeze();
+            else player.AnimationFinished+=_=>Freeze();
+        }
+        if(duration==0)
+        {
+            // A missing clip still gets a visible collapse, including on static meshes.
+            duration=.55f;
+            var pivot=new Node3D();
+            holder.AddChild(pivot);
+            pivot.Position=Vector3.Up*actor.CenterY;
+            actor.Model.Reparent(pivot);
+            void Fall(float t)
+            {
+                pivot.Rotation=Vector3.Right*(t*Mathf.Pi*.5f);
+                pivot.Position=Vector3.Up*Mathf.Lerp(actor.CenterY,actor.HeightMeters*.14f,t);
+            }
+            if(restored) Fall(1);
+            else holder.CreateTween().TweenMethod(Callable.From<float>(Fall),0f,1f,duration).SetTrans(Tween.TransitionType.Quad).SetEase(Tween.EaseType.In);
+        }
+        // Even instant auto-loot should let the death animation finish.
+        if(!restored) holder.SetMeta("death_end",(long)Time.GetTicksMsec()+(long)(duration*1000)+40);
+    }
+
+    internal void RemoveCorpse(string id)
+    {
+        if(!_corpses.Remove(id,out var holder)) return;
+        double delay=(holder.GetMeta("death_end",0L).AsInt64()-(long)Time.GetTicksMsec())/1000.0;
+        if(delay<=0) holder.QueueFree();
+        else
+        {
+            var tween=holder.CreateTween();
+            tween.TweenInterval(delay);
+            tween.TweenCallback(Callable.From(holder.QueueFree));
+        }
+    }
+}

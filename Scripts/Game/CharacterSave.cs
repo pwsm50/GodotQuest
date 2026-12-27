@@ -23,7 +23,7 @@ public sealed class HotbarSave
 public sealed class CharacterSave
 {
     public sealed record ClassLoadout(Dictionary<EquipSlot,string> Gear, string[] Bag,
-        Dictionary<string,int> Skills, Dictionary<string,string> Abilities, HotbarSave[] Hotbars, string[] Gems);
+        Dictionary<string,int> Skills, Dictionary<string,string> Abilities, HotbarSave[] Hotbars, string[] Gems, Inventory? Pack=null);
     public Dictionary<ClassId,ClassLoadout> ClassLoadouts { get; set; } = new();
 
     // Switching back must recover the exact learned abilities, equipment and assignments.
@@ -36,7 +36,7 @@ public sealed class CharacterSave
             EffectTimer = 0;
             Pet = null;
             Cooldowns.Clear();
-            ClassLoadouts[Draft.Class] = new(Gear,Bag,Skills,Abilities,Hotbars,Gems);
+            ClassLoadouts[Draft.Class] = new(Gear,Bag,Skills,Abilities,Hotbars,Gems,Pack);
             if (!ClassLoadouts.Remove(next.Class,out var loadout))
             {
                 var fresh = new CharacterState(next);
@@ -44,10 +44,10 @@ public sealed class CharacterSave
                 fresh.SetEquipmentSet(GearTier.Starter);
                 SkillDatabase.SetAllSkillsToCap(fresh);
                 ProgressionHelper.LearnAutoAbilities(fresh);
-                loadout = new(new(fresh.EquippedItemIds),fresh.Bag.ToArray(),new(fresh.Skills),
+                loadout = new(new(fresh.EquippedItemIds),fresh.Inventory.AllIds().ToArray(),new(fresh.Skills),
                     new(fresh.KnownAbilitySources),[],[]);
             }
-            (Gear,Bag,Skills,Abilities,Hotbars,Gems) = loadout;
+            (Gear,Bag,Skills,Abilities,Hotbars,Gems,Pack) = loadout;
             Hp = Mana = Endurance = int.MaxValue;
         }
         Draft = next.Clone();
@@ -57,6 +57,10 @@ public sealed class CharacterSave
     public string Id { get; set; } = Guid.NewGuid().ToString("N");
     public CharacterDraft Draft { get; set; } = new();
     public string Zone { get; set; } = "";
+    public bool DebugEnabled { get; set; }
+    public bool DebugPanelOpen { get; set; }
+    public bool DebugFlying { get; set; }
+    public float DebugSpeed { get; set; } = 18f;
     public float[] Location { get; set; } = [];
     public int Level { get; set; }
     public long Xp { get; set; }
@@ -68,6 +72,9 @@ public sealed class CharacterSave
     public Dictionary<string,int> Skills { get; set; } = new();
     public Dictionary<string,string> Abilities { get; set; } = new();
     public string[] Bag { get; set; } = [];
+    public Inventory? Pack {get;set;}
+    public Dictionary<string,List<Remains>> ZoneLoot {get;set;}=new();
+    public Dictionary<string,LootRule> LootRules {get;set;}=new();
     public HotbarSave[] Hotbars {get;set;}=[];
     // Version 1 saves may only have the old gem array.
     public string[] Gems { get; set; } = [];
@@ -85,6 +92,10 @@ public sealed class CharacterSave
         Draft = c.Draft.Clone();
         Zone = world.ZoneCode;
         var player = world.Player!;
+        DebugEnabled = game.Escape.DebugEnabled;
+        DebugPanelOpen = DebugEnabled && game.DebugPanelOpen;
+        DebugFlying = DebugEnabled && player.Flying;
+        DebugSpeed = player.DebugSpeed;
         if (player.IsGrounded || Location.Length == 0)
         {
             var p = player.GlobalPosition;
@@ -101,7 +112,10 @@ public sealed class CharacterSave
         EffectTimer = c.EffectTimer;
         Pet = game.Combat.Pet is { IsAlive:true } pet ? pet : null;
         Cooldowns = game.Combat.SnapshotCooldowns();
-        Bag = c.Bag.ToArray();
+        Pack = c.Inventory;
+        Bag = Pack.AllIds().ToArray();
+        ZoneLoot[Zone] = game.Loot.Pending;
+        LootRules = game.Loot.Rules;
         Gear = new(c.EquippedItemIds);
         Skills = new(c.Skills);
         Abilities = new(c.KnownAbilitySources);
@@ -117,11 +131,20 @@ public sealed class CharacterSave
         var g = world.Gameplay!;
         g.Character.RestoreSave(this);
         g.Combat.AddCoins(Copper);
+        g.Loot.Restore(ZoneLoot.GetValueOrDefault(world.ZoneCode)??[],LootRules);
         g.Combat.RestoreCompanionAndCooldowns(Pet,Cooldowns);
         g.Content.Quests.Restore(g.Content.Zone, this);
         g.ActionBar.Restore(Hotbars,Gems);
         g.Journal.RestoreOtherZones(Quests);
         g.Sheet.Refresh();
+        if (DebugEnabled && world.Player is {} debugPlayer)
+        {
+            debugPlayer.DebugSpeed = Math.Clamp(DebugSpeed,1f,150f);
+            g.Escape.SetDebugEnabled(true);
+            debugPlayer.SetDebugMovement(true,DebugFlying);
+            g.DebugTools!.Visible = DebugPanelOpen;
+        }
+        else if (g.Escape.DebugEnabled) g.Escape.SetDebugEnabled(false);
         if (!travel && Zone == world.ZoneCode && Location.Length == 4 && Location.All(float.IsFinite)
             && world.Map.Contains(Location[0], Location[2]) && world.Player is { } player)
         {

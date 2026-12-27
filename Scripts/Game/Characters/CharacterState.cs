@@ -241,8 +241,8 @@ public sealed class CharacterState
     {
         _level = save.Level;
         _experience = Math.Max(0, save.Xp);
-        Bag.Clear();
-        Bag.AddRange(save.Bag);
+        Inventory=save.Pack??new();
+        if(save.Pack==null) foreach(var id in save.Bag) Inventory.Grant(id);
         _equipped.Clear();
         foreach (var (slot,id) in save.Gear)
             if (ItemDatabase.Get(id)?.Slot == slot) _equipped[slot] = id;
@@ -339,13 +339,13 @@ public sealed class CharacterState
     }
 
     public event Action<int>? PeriodicHealth;
-    public List<string> Bag { get; } = new();
+    public Inventory Inventory {get;private set;}=new();
     public event Action? EquipmentChanged;
 
     public bool Equip(string itemId)
     {
         ItemDef? item = ItemDatabase.Get(itemId);
-        if (item == null) return false;
+        if (item == null || item.Kind==ItemKind.Other) return false;
         if (!item.AllowsClass(Class.ToString())) return false;
         _equipped[item.Slot] = item.Id;
         Recalculate();

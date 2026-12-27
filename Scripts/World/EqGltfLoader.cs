@@ -19,7 +19,7 @@ public static class EqGltfLoader
     private static readonly Dictionary<string, Dictionary<string, string>> IndexCache = new(StringComparer.OrdinalIgnoreCase);
     private static readonly HashSet<string> LoggedMissing = new(StringComparer.OrdinalIgnoreCase);
 
-    public static Node3D? LoadScene(string gltfPath, int faceIndex, string? faceCode, Action<string>? log, out string error)
+    public static Node3D? LoadScene(string gltfPath, int faceIndex, string? faceCode, Action<string>? log, out string error, int bodySkin = 0)
     {
         error = "";
         Action<string> warn = log ?? (message => GD.PushWarning("Camp Check assets: " + message));
@@ -93,6 +93,18 @@ public static class EqGltfLoader
                         {
                             missing.Add(uri);
                             continue;
+                        }
+                        // EQ body parts use <race><part><skin><piece>. Retain the piece
+                        // number, including secondary hands, feet and facial details.
+                        if (bodySkin > 0)
+                        {
+                            var file = Path.GetFileName(resolved);
+                            if (file.StartsWith(code,StringComparison.OrdinalIgnoreCase) &&
+                                Regex.IsMatch(file, @"^[a-z]{5}00\d{2}\.png$", RegexOptions.IgnoreCase))
+                            {
+                                string candidate = Path.Combine(Path.GetDirectoryName(resolved)!, $"{file[..5]}{bodySkin:00}{file[7..]}");
+                                if (File.Exists(candidate)) resolved = candidate;
+                            }
                         }
                         if (faceIndex > 0)
                         {

@@ -170,15 +170,23 @@ public sealed class ContentRuntime
     public event Action<SpawnedNpc, string>? NpcKilled;
     public event Action<string>? Message;
 
-    public ContentRuntime(ZoneContentDef zone, float originX = 0f, float originZ = 0f, Func<float, float, float, float>? groundHeight = null, float originY = 0f)
+    private readonly Random _rolls;
+    private readonly bool _epic;
+    internal event Action<SpawnedNpc>? OccupantChanged;
+
+    public ContentRuntime(ZoneContentDef zone, float originX = 0f, float originZ = 0f, Func<float, float, float, float>? groundHeight = null, float originY = 0f,
+        Random? rolls = null, bool epic = false, Func<string,int?>? savedType = null)
     {
+        _rolls = rolls ?? Random.Shared;
+        _epic = epic;
         _zone = zone ?? throw new ArgumentNullException(nameof(zone));
         OriginX = originX;
         OriginZ = originZ;
         _originY = originY;
         _groundHeight = groundHeight;
-        foreach (NpcDef def in zone.Npcs)
+        foreach (NpcDef point in zone.Npcs)
         {
+            var def = point.SelectOccupant(_rolls, savedType?.Invoke(point.Id), _epic);
             var spawned = new SpawnedNpc
             {
                 Def = def,
@@ -343,6 +351,8 @@ public sealed class ContentRuntime
 
     public void Respawn(SpawnedNpc npc)
     {
+        var previous = npc.Def.OccupantType;
+        npc.Def = npc.Def.SelectOccupant(_rolls, null, _epic);
         npc.OffsetX = npc.Def.OffsetX;
         npc.OffsetZ = npc.Def.OffsetZ;
         npc.CurrentHp = npc.Def.MaxHp;
@@ -352,6 +362,16 @@ public sealed class ContentRuntime
         npc.PathDirection = 1;
         npc.WaitTimer = 0f;
         UpdateWorldPosition(npc, initial: true);
+        if (previous != npc.Def.OccupantType) OccupantChanged?.Invoke(npc);
+    }
+
+    internal void RestoreOccupant(SpawnedNpc npc, int type)
+    {
+        if (npc.Def.Choices == null || npc.Def.OccupantType == type) return;
+        int previous = npc.Def.OccupantType;
+        npc.Def = npc.Def.SelectOccupant(_rolls, type, _epic);
+        npc.Route = npc.IsRoamer ? _zone.FindRoamPath(npc.Def.RoamPathId!) : null;
+        if (previous != npc.Def.OccupantType) OccupantChanged?.Invoke(npc);
     }
 
     // ---------------- Dialog ----------------
