@@ -109,7 +109,7 @@ internal static class FireChecks
             var mid = f.Base + Vector3.Up * f.Size.Y * .5f;
             await Shot("hearth", mid + new Vector3(MathF.Sin(f.Yaw), .15f, MathF.Cos(f.Yaw)) * f.Size.Y * 1.6f, mid);
         } // hearths are found while the cells load, before the cards are grouped
-        else foreach (var kind in flames.GroupBy(f => (f.Hue, f.Size.Snapped(.2f))).OrderByDescending(k => k.First().Size.Y).Take(3).Select((k, i) => (k, i)))
+        else foreach (var kind in flames.GroupBy(f => (f.Hue, f.Size.Snapped(.2f))).OrderByDescending(k => k.First().Size.Y).GroupBy(k => k.Key.Hue).SelectMany(h => h.Select((k, i) => (k, i))).OrderBy(x => x.i).Select(x => x.k).Take(3).Select((k, i) => (k, i)))
             await Around("kind" + kind.i, kind.k.First());
         foreach (var ring in fire.Rings)
         {

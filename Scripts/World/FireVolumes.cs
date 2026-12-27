@@ -10,8 +10,8 @@ namespace CampCheck.World;
 /// </summary>
 internal sealed partial class FireVolumes
 {
-    // Flame cards across the classic zones, plus the Plane of Fear ring. Lava, coals and glowing stone stay as they are.
-    [GeneratedRegex(@"^(?<hue>[bgr]?)fire1$|^thule00$")]
+    // Flame cards of the classic zones and of Velious, plus the Plane of Fear ring. Lava, coals and glowing stone stay as they are.
+    [GeneratedRegex(@"^(?<hue>[bgr]?)fire1$|^thule00$|^(?<hue>blueflame|pflame|crystalsurf)01$")]
     private static partial Regex Card();
     [GeneratedRegex(@"^(d|tm|ta|tau|t\d+)_")]
     private static partial Regex Prefix();
@@ -66,6 +66,9 @@ internal sealed partial class FireVolumes
             "b" => new Color(.13f, .38f, 1f),
             "g" => new Color(.12f, 1f, .22f),
             "r" => new Color(1f, .09f, .05f),
+            "blueflame" => new Color(.13f, .2f, 1f),
+            "pflame" => new Color(.6f, .16f, 1f),
+            "crystalsurf" => new Color(.1f, 1f, .38f),
             _ => new Color(1f, .39f, .07f),
         };
         _materials[meta.Id] = (kind, name, hue);
@@ -166,6 +169,8 @@ internal sealed partial class FireVolumes
                     continue;
                 }
             }
+            // Veksar's card runs up behind its mantelpiece; the flame has to stay in the opening.
+            if (_materials[_cards[group.First()].Material].Name == "pflame01") size.Y *= .62f;
             Flames.Add(Fit(points, low, size, hue));
         }
     }

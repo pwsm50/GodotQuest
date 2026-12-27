@@ -1,5 +1,9 @@
 # EverQuest changelog
 
+## Unreleased — blue, purple and green flames
+
+- The flat blue flames in Thurgadin, Icewell Keep, Skyshrine, the Tower of Frozen Shadow and the Plane of Mischief, the green ones in Skyshrine and the purple hearth in Veksar are now volumetric, in their own colors, with the same heat shimmer as other fires.
+
 ## Unreleased — Monks punch with both hands
 
 A monk's empty off hand now punches as well, bare-handed or beside a one-handed weapon.
