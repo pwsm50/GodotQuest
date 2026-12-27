@@ -568,6 +568,23 @@ public abstract partial class CampCheckApp : Node3D
                     Leave(await SelfTestRunner.CheckSlopes(this,_session) ? 0 : 1);
                 return;
             }
+            string stairs = OS.GetEnvironment("CAMP_CHECK_STAIRS");
+            if (stairs != "")
+            {
+                CharacterSave.TestFolder ??= Path.Combine(Path.GetTempPath(), "camp-check-stairs", Guid.NewGuid().ToString("N"));
+                bool level = true;
+                foreach (string code in stairs.Split(','))
+                {
+                    await StartWorldAsync(opts,false,CreateDefaultDraft(),code,null,"Stair checks");
+                    if (_session?.Gameplay == null || _session.ZoneCode != code) { GD.Print($"STAIRS {code} did not load"); Leave(1); return; }
+                    level &= await StairChecks.Run(this,_session);
+                    _session.DisposeWorld();
+                    _session = null;
+                    await ToSignal(GetTree(),SceneTree.SignalName.ProcessFrame);
+                }
+                Leave(level ? 0 : 1);
+                return;
+            }
             if (OS.GetEnvironment("CAMP_CHECK_COMBAT_ONLY") == "1")
             {
                 var errors = CombatEngine.CombatSelfCheck();

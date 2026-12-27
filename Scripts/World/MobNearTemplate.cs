@@ -332,11 +332,7 @@ public sealed class NearMobTemplate
         SkeletonCount = FindAll<Skeleton3D>(Template).Count();
         MeasureRestBounds();
 
-        if (AnimationName != null)
-        {
-            foreach (AnimationPlayer player in FindAll<AnimationPlayer>(Template))
-                ConfigureClip(player, AnimationName, loop: true);
-        }
+        foreach (AnimationPlayer player in FindAll<AnimationPlayer>(Template)) ConfigureClips(player);
     }
 
     private void MeasureRestBounds()
@@ -535,14 +531,25 @@ public sealed class NearMobTemplate
         return null;
     }
 
-    /// <summary>Set a clip's loop mode; returns its length in seconds (0 when missing).</summary>
+    /// <summary>Sets the usual loop mode of every clip, while nobody else shares them yet. A clip that also serves as a loop is one.</summary>
+    internal static void ConfigureClips(AnimationPlayer player)
+    {
+        var loops = new Dictionary<string, bool>();
+        foreach (AvatarAnimState state in Enum.GetValues<AvatarAnimState>())
+            if (PickClip(player, state, out _) is { } clip) loops[clip] = loops.GetValueOrDefault(clip) || IsLoopingState(state);
+        foreach (var (clip, loop) in loops) ConfigureClip(player, clip, loop);
+    }
+
+    /// <summary>
+    /// Set a clip's loop mode; returns its length in seconds (0 when missing). All copies of a model share their clips, and a
+    /// change makes Godot throw away the running state of every one that plays, even on another thread, where that crashes.
+    /// So nothing is written when the mode is right already.
+    /// </summary>
     public static double ConfigureClip(AnimationPlayer player, string? clip, bool loop)
     {
         if (clip == null || !player.HasAnimation(clip)) return 0;
         Animation? anim = player.GetAnimation(clip);
         if (anim == null) return 0;
-        // Players and creatures of one race share the clip, and a change is announced to every player of it. While a
-        // zone loads that would come from another thread, so only a real change is written.
         var mode = loop ? Animation.LoopModeEnum.Linear : Animation.LoopModeEnum.None;
         if (anim.LoopMode != mode) anim.LoopMode = mode;
         return anim.Length;

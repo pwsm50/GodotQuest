@@ -1,5 +1,14 @@
 # EverQuest changelog
 
+## Unreleased — Full speed on stairs
+
+Stairs no longer slow you down, in either direction. EverQuest's usual one-foot steps used to count as a wall and could stop a climb almost completely, and ramps slowed you more the steeper they were. Stairs drawn as ramps look no different from hills to the game, so hills up to 65 degrees now keep full speed as well. Chasing mobs keep their pace on stairs too. See [stairs and slopes](docs/reference/combat-movement.md#stairs-and-slopes).
+
+## Unreleased — A rare crash while entering a zone
+
+Creatures of one kind share their animations. Building one in the background could throw away the running animation of another, which now and then closed the game while a zone was loading. Shared animations are now left alone once they are set up.
+
+
 ## Unreleased — Clicking no longer freezes the game
 
 Clicking a townsperson or creature held the game up for about a tenth of a second, and longer in a crowd. It now takes about a millisecond. The first target of a session and messages in the chat no longer cause a stutter either.

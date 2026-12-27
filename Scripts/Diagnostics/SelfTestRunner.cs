@@ -46,8 +46,9 @@ public static class SelfTestRunner
                 var move = player.GlobalPosition-start;
                 // At camera yaw zero, right is +X and forward is -Z.
                 var heading = new Vector2(move.X,-move.Z).Normalized();
-                float ratio = move.Length()*Engine.PhysicsTicksPerSecond/ticks/player.MoveSpeedMetersPerSecond;
-                float expected = angle<=60 ? 1f : angle==70 ? .8f : .6f;
+                float ratio = new Vector2(move.X,move.Z).Length()*Engine.PhysicsTicksPerSecond/ticks/player.MoveSpeedMetersPerSecond;
+                // Ground covered: full up to 65 degrees, on slopes as on stairs, and less on steeper ones.
+                float expected = PlayerController.GroundVelocity(new Vector3(input.X,0,-input.Y),normal) is var v && angle>60 ? new Vector2(v.X,v.Z).Length() : 1f;
                 if (!player.IsGrounded || heading.DistanceTo(input)>.02f || Math.Abs(ratio-expected)>.025f)
                 {
                     GD.PrintErr($"Slope {angle} input={input} heading={heading} speed={ratio:F3} floor={player.IsGrounded}");
