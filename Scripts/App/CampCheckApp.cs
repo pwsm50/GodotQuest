@@ -101,6 +101,7 @@ public abstract partial class CampCheckApp : Node3D
             return;
         }
 
+        GameIcons.UseAssets(EqAssetsIndex.ResolveAssetsRoot(opts.Assets)); // The loading screen shows art before the world sets this.
         WindowSetup.Apply(opts, benchmark);
         GD.Print($"Camp Check: mode={(benchmark ? "benchmark" : "game")}, mobs={opts.Mobs}, " +
                  $"near={opts.NearLimit}, shadows={(opts.Shadows ? "on" : "off")}, vsync={(opts.Vsync ? "on" : "off")}");
@@ -192,6 +193,13 @@ public abstract partial class CampCheckApp : Node3D
                 bool shown = !DisplayServer.GetName().Equals("headless",StringComparison.OrdinalIgnoreCase);
                 try { await DebugToolChecks.Run(debugGame,_session,name => shown ? CaptureAsync(name) : Task.CompletedTask); GetTree().Quit(0); }
                 catch (Exception e) { GD.Print("DEBUG failed "+e); GetTree().Quit(1); }
+                return;
+            }
+            if (OS.GetEnvironment("CAMP_CHECK_LOADING_ONLY") == "1")
+            {
+                bool shown = DisplayServer.GetName() != "headless";
+                try { await LoadingScreenChecks.Run(this,name => shown ? CaptureAsync(name,.3) : Task.CompletedTask); GetTree().Quit(0); }
+                catch (Exception e) { GD.Print("LOADING failed "+e); GetTree().Quit(1); }
                 return;
             }
             if (OS.GetEnvironment("CAMP_CHECK_ICONS_ONLY") == "1")
@@ -1290,7 +1298,7 @@ public abstract partial class CampCheckApp : Node3D
         {
             GD.PrintErr("Camp Check failed to start: " + ex);
             string details = "Run the converter first, then start again. See README.md for the exact commands.\n\n" + ex.Message;
-            _loading?.ShowError("Camp Check could not load the zone cache.", details);
+            _loading?.ShowError("The zone could not be loaded.", details);
             Console.Error.WriteLine("CAMP_CHECK_START_FAILED: " + ex.Message);
             if (DisplayServer.GetName().Equals("headless", StringComparison.OrdinalIgnoreCase))
                 GetTree().Quit(1);

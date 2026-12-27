@@ -48,6 +48,28 @@ internal static class IconExtractor
         return 0;
     }
 
+    /// <summary>Joins the six login screen tiles (3 by 2, padded to 256 px) into the painting they were cut from.</summary>
+    public static int RunLoadingArt(string? eqFolder, string assetsRoot)
+    {
+        const int tile = 256;
+        string ui = Path.Combine(FindEverQuest(eqFolder, assetsRoot), "uifiles", "default");
+        var art = new byte[LoadingArt.Width * LoadingArt.Height * 4];
+        for (int i = 0; i < 6; i++)
+        {
+            string path = Path.Combine(ui, $"eqls_background_{i + 1:00}.tga");
+            var (width, height, rgba) = Decode(File.ReadAllBytes(path), path);
+            if (width != tile || height != tile) throw new InvalidDataException($"{path} is {width}x{height}, expected {tile}.");
+            int left = i % 3 * tile, top = i / 3 * tile, row = Math.Min(tile, LoadingArt.Width - left) * 4;
+            for (int y = 0; y < Math.Min(tile, LoadingArt.Height - top); y++)
+                Array.Copy(rgba, y * tile * 4, art, ((top + y) * LoadingArt.Width + left) * 4, row);
+        }
+        string target = Path.Combine(assetsRoot, LoadingArt.Folder, LoadingArt.FileName);
+        Directory.CreateDirectory(Path.GetDirectoryName(target)!);
+        File.WriteAllBytes(target, EncodePng(LoadingArt.Width, LoadingArt.Height, art));
+        Console.WriteLine($"Loading screen art written to {target}");
+        return 0;
+    }
+
     private static string FindEverQuest(string? requested, string assetsRoot)
     {
         if (!string.IsNullOrWhiteSpace(requested)) return Path.GetFullPath(requested);
@@ -67,6 +89,7 @@ internal static class IconExtractor
     private static (int, int, byte[]) DecodeTga(byte[] data, string path)
     {
         int type = data[2], width = BitConverter.ToUInt16(data, 12), height = BitConverter.ToUInt16(data, 14);
+        if (type == 2 && data[16] == 24) return (width, height, DecodeTga24(data, width, height));
         if (type is not (2 or 10) || data[16] != 32) throw new InvalidDataException($"{path}: unsupported TGA type {type}, {data[16]} bits.");
         var pixels = new byte[width * height * 4];
         int read = 18 + data[0];
@@ -92,6 +115,20 @@ internal static class IconExtractor
         var upright = new byte[pixels.Length];
         for (int y = 0; y < height; y++) Array.Copy(pixels, y * width * 4, upright, (height - 1 - y) * width * 4, width * 4);
         return (width, height, upright);
+    }
+
+    private static byte[] DecodeTga24(byte[] data, int width, int height)
+    {
+        var pixels = new byte[width * height * 4];
+        bool topDown = (data[17] & 0x20) != 0;
+        int read = 18 + data[0];
+        for (int y = 0; y < height; y++)
+        {
+            int write = (topDown ? y : height - 1 - y) * width * 4;
+            for (int x = 0; x < width; x++, read += 3, write += 4)
+                (pixels[write], pixels[write + 1], pixels[write + 2], pixels[write + 3]) = (data[read + 2], data[read + 1], data[read], 255);
+        }
+        return pixels;
     }
 
     private static (int, int, byte[]) DecodeDds(byte[] data, string path)

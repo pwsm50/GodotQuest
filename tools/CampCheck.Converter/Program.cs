@@ -16,6 +16,7 @@ internal sealed class ConvertOptions
     public int MaxTexture { get; set; } = 1024;
     public bool List { get; set; }
     public bool Icons { get; set; }
+    public bool LoadingArt { get; set; }
     public string? EqFolder { get; set; }
     public bool Help { get; set; }
     public bool Verbose { get; set; }
@@ -48,6 +49,7 @@ internal static class Program
         Console.WriteLine($"  cache:  {cacheRoot}");
 
         if (opts.Icons) return IconExtractor.Run(opts.EqFolder, assetsRoot);
+        if (opts.LoadingArt) return IconExtractor.RunLoadingArt(opts.EqFolder, assetsRoot);
 
         EqAssetsIndex index;
         try
@@ -242,6 +244,7 @@ internal static class Program
             if (arg is "-h" or "--help" or "/?") { opts.Help = true; continue; }
             if (arg == "--list") { opts.List = true; continue; }
             if (arg == "--icons") { opts.Icons = true; continue; }
+            if (arg == "--loading-art") { opts.LoadingArt = true; continue; }
             if (arg == "--verbose") { opts.Verbose = true; continue; }
             if (!arg.StartsWith("--")) throw new ArgumentException($"Unexpected argument '{arg}'. Use --help.");
             string key = arg[2..];
@@ -294,7 +297,8 @@ Options:
                          extractor scene unit = 10 EQ units). Character/NPC heights use the EQ race height table.
   --max-texture <px>     Downscale textures above this size (default 1024).
   --icons                Copy the spell and item icon sheets from the EverQuest install to <assets>\icons, then stop.
-  --eq <dir>             EverQuest install for --icons (default: the one the asset extractor used). Only read.
+  --loading-art          Copy the loading screen painting from the EverQuest install to <assets>\screens, then stop.
+  --eq <dir>             EverQuest install for --icons and --loading-art (default: the one the asset extractor used). Only read.
   --list                 List zones, mobs and races in the local assets.
   --verbose              Show extra diagnostics on errors.
   -h, --help             Show this help.
