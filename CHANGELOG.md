@@ -6,6 +6,12 @@
 - Goblins and others that can walk come ashore after you and swim home afterwards. Fish never leave the water.
 - Creatures no longer swim back and forth along a bank instead of climbing out.
 
+## Unreleased — Shadowmen
+
+- Shadowmen are faint, ghostly outlines, by day and by night. Before, nothing of them showed but the name.
+- Their weapons, books and balls are plain to see. A weapon they hold is one you can loot. See [shadowmen](docs/reference/shadowmen.md).
+- Game and server must both be updated.
+
 ## Unreleased — Puddles and red rain
 
 - Rain leaves puddles on flat ground, with rings where drops hit. On slopes the water runs downhill, faster where it is steep. It all dries within some 8 minutes after the rain. Ground under a roof stays dry.
