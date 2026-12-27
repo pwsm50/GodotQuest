@@ -126,7 +126,11 @@ public partial class GameplaySession
     /// <summary>Moves the player within the zone, out of reach of whatever followed.</summary>
     private void Arrive(Vector3 at, float yaw)
     {
-        foreach (var mob in _combatMobs.Values) mob.Aggroed = mob.AggroPet = false;
+        foreach (var mob in _combatMobs.Values)
+        {
+            if (mob.IsRemote) Combat.Forget(mob);
+            else mob.Aggroed = mob.AggroPet = false;
+        }
         if (Combat.IsAutoAttacking) Combat.StopAutoAttack();
         SelectTarget(null);
         Content.EndDialog();

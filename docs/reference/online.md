@@ -1,6 +1,16 @@
 # Online play
 
-What works now is step 1 of [the plan](../online-play.md): players on one server see each other move, change zones and talk. **Creatures, corpses, doors and groups are not shared yet.** Each player still fights their own copy of the zone.
+What works now are steps 1 and 2 of [the plan](../online-play.md): players on one server see each other move, change zones and talk, and they see and fight the same creatures. That needs the [zone files](#give-the-server-the-zones) on the server. In a zone the server has no files for, each player fights their own copy.
+
+**Not shared yet:** corpses, doors, lifts, boats, weather, groups, helpful spells on other players, and creatures that a quest calls.
+
+## Fighting together
+
+- A creature attacks whoever it hates most, and everyone sees whom it hits.
+- Everyone who hurt it shares the experience. The loot goes to whoever did the most damage, and nobody else sees it on the corpse.
+- Whether a creature attacks on sight depends on each player's own level and faction.
+- A creature lets go when its foe dies, feigns death, leaves the zone or logs out.
+- Test players (`/bot`, `/summongroup`, `/summonraid`) do not work in shared zones.
 
 ## Every server is its own world
 
@@ -13,7 +23,7 @@ A server makes the characters that play on it, and they never leave it. It has a
 
 ## Set up the server
 
-The server computer needs Windows, but no graphics card and no EverQuest files.
+The server computer needs Windows, but no graphics card and no EverQuest installation.
 
 1. Install [Git for Windows](https://git-scm.com/download/win), the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0) and [Godot 4.8 .NET](https://godotengine.org/download/archive/4.8-stable/). Unzip Godot in `C:\Tools` or Downloads.
 2. Get the project with `git clone https://github.com/pwsm50/GodotQuest.git`. Git asks for a GitHub login if the repository is private.
@@ -21,9 +31,21 @@ The server computer needs Windows, but no graphics card and no EverQuest files.
 4. If Windows asks about the firewall, allow Godot on private networks.
 5. Note the **server code** in the window. Each new player needs it once.
 
-Type `stop` to end the server, and `help` for the other commands: `who`, `code`, `newcode`, `accounts`, `password`, `kick` and `say`. Closing the window loses nothing that the server has received, but players then get no last save. Games save every 15 seconds.
+Type `stop` to end the server, and `help` for the other commands: `who`, `zones`, `code`, `newcode`, `accounts`, `password`, `kick` and `say`. Closing the window loses nothing that the server has received, but players then get no last save. Games save every 15 seconds.
 
 Set Windows to stay awake with the lid closed: Settings → System → Power.
+
+## Give the server the zones
+
+The server needs each zone's ground, walls and water, about 10 MB a zone. They come from the converted zones on a computer that plays the game. They must never go to GitHub.
+
+1. On that computer, start `server-files.cmd`. It opens a folder that contains the folder `world`.
+2. Copy `world` to the server, over the home network or with a USB stick, into `%APPDATA%\Godot\app_userdata\Camp Check\server`.
+3. Restart the server. It says how many zones have shared creatures.
+
+Do it again after new zones were converted, or when the changelog says that zones are read again. If the game also runs on the server computer, nothing needs copying: without a `world` folder the server uses the zones of that game.
+
+A zone wakes when a player enters it and sleeps 5 minutes after the last one has left. Dead creatures come back on time while it sleeps. `zones` lists those awake.
 
 ## Play from outside with Tailscale
 
@@ -50,6 +72,8 @@ They are in `%APPDATA%\Godot\app_userdata\Camp Check\server`, or where `--server
 | `server.json` | Name, port, most players, world id and the secret part of the server code. Change it while the server is stopped. |
 | `accounts.json` | Accounts with salted password hashes, and which characters are theirs |
 | `characters` | One file per character, with a `.bak` of the one before |
+| `zones` | The creatures of each zone as they were last, saved every 2 minutes and when the server stops |
+| `world` | The zone files copied from a computer with the game |
 | `server.key`, `server.crt` | What the server proves itself with. Keep the key to yourself. |
 
 A player's computer keeps `online.json` (addresses, account names and certificates, no passwords) and the folder `online` (zones as last seen on each server).
@@ -61,6 +85,10 @@ A player's computer keeps `online.json` (addresses, account names and certificat
 - `CampCheckApp.Online.cs` logs in and out. While online, characters are saved through `OnlineClient.Writer`, and `WorldSave.OnlineFolder` moves the zones away from the private world.
 - `GameplaySession.Online.cs` shows the other players and sends where the player is, ten times a second. Others are shown 0.2 seconds late, so their steps are smooth.
 - The first visit fetches the certificate over a connection that proves nothing, compares it with the server code, and only then connects again and sends the password.
+- `GameServer.Zones.cs` wakes and stops zones. `SharedZone.cs` is one zone on the server: it compares every creature with what it last told, ten times a second, and sends the difference.
+- `WorldSession.Server.cs` loads a zone without pictures. `GameplaySession.Server.cs` runs its creatures, with one `Fighter` for each player.
+- `GameplaySession.Shared.cs` is the game's side: it shows the server's creatures and runs the swings and spells of those that are after its own player. `CombatEngine.Shared.cs` has what both need of combat.
+- `ServerFiles.cs` gathers the zone files (`--server-files <folder>`).
 - The time of day follows the server's clock.
 
 ## Checks

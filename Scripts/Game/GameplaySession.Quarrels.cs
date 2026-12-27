@@ -23,7 +23,7 @@ public partial class GameplaySession
         if (!npc.Def.Quarrels || (npc.QuarrelWait -= dt) > 0f) return null;
         npc.QuarrelWait = 1f + Random.Shared.NextSingle();
         Vector3 at = At(npc);
-        if (MathF.Abs(at.X - Combat.PlayerX) > QuarrelSightMeters || MathF.Abs(at.Z - Combat.PlayerZ) > QuarrelSightMeters) return null;
+        if (!SomeoneNear(at, QuarrelSightMeters)) return null;
         bool townsperson = npc.Def.Kind != NpcKind.Mob;
         if (_combatMobs.TryGetValue(npc.Id, out var self) && (self.IsControlled || self.IsCharmed || self.IsLulled || self.DebugUnkillable)) return null;
 
@@ -49,7 +49,7 @@ public partial class GameplaySession
     /// <param name="toDeath">Set by quest scripts: either side can die, townspeople included.</param>
     internal void StartQuarrel(SpawnedNpc npc, SpawnedNpc foe, bool toDeath = false)
     {
-        if (npc == foe || !npc.IsAlive || !foe.IsAlive) return;
+        if (npc == foe || !npc.IsAlive || !foe.IsAlive || npc.IsRemote || foe.IsRemote) return;
         void Turn(SpawnedNpc who, SpawnedNpc on)
         {
             Pursuit p = Engage(who);
@@ -98,7 +98,7 @@ public partial class GameplaySession
         p.SwingTimer -= dt;
         if (p.SwingTimer > 0f || mob.Casting != null || At(npc).DistanceTo(target) > reach) return;
         p.SwingTimer = MathF.Max(.5f, mob.AttackDelaySeconds);
-        Actors.PlayOneShot(npc.Id, AvatarAnimState.Attack);
+        Act(npc.Id, AvatarAnimState.Attack);
         // Townspeople and guards shrug off what strays into town. Only a script's duel can kill them.
         if (foe.Def.Kind == NpcKind.Mob || p.ToDeath) _blows.Add((npc, foe));
     }

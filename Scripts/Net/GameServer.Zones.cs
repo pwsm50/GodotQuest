@@ -1,0 +1,106 @@
+using CampCheck.Shared;
+using Godot;
+
+namespace CampCheck.Net;
+
+// The zones that live on the server. One wakes when a player enters it and goes back to sleep some time after the last has left.
+internal sealed partial class GameServer
+{
+    private const double SleepSeconds = 300, SaveSeconds = 120;
+    /// <summary>The folder with the zones' ground, made on the computer that has EverQuest and copied to the server's.</summary>
+    internal const string WorldFolder = "world";
+
+    private readonly CmdLineOptions _opts;
+    private readonly string _cache, _assets;
+    private readonly Dictionary<string, SharedZone> _zones = new(StringComparer.Ordinal);
+    private readonly HashSet<string> _waking = new(StringComparer.Ordinal);
+    private double _nextZoneSave = SaveSeconds;
+
+    /// <summary>A copied world folder goes first, then whatever this computer has converted for its own game.</summary>
+    private static (string Cache, string Assets) ZoneFolders(string folder, CmdLineOptions opts)
+    {
+        string own = Path.Combine(folder, WorldFolder);
+        bool copied = Directory.Exists(Path.Combine(own, "cache"));
+        return (EqAssetsIndex.ResolveCacheRoot(opts.Cache ?? (copied ? Path.Combine(own, "cache") : null)), EqAssetsIndex.ResolveAssetsRoot(opts.Assets ?? (copied ? Path.Combine(own, "assets") : null)));
+    }
+
+    private void CountZones()
+    {
+        int count = CacheLayout.ListConvertedZones(_cache).Count;
+        GD.Print(count > 0 ? $"{count} zones have shared creatures."
+            : "No zones are here, so players do not share creatures yet. docs/reference/online.md says how to copy them.");
+    }
+
+    /// <summary>Lets the player have the zone's creatures, as soon as it is awake.</summary>
+    private void ShareZone(Guest guest)
+    {
+        string zone = guest.Zone;
+        if (!WorldSession.CanServe(_cache, zone)) return;
+        Send(guest, Msg.Zone, w => w.Write(true));
+        if (_zones.TryGetValue(zone, out var awake)) awake.Join(guest.Id, guest.Look!, guest.Move!.Value);
+        else if (_waking.Add(zone)) _ = WakeAsync(zone);
+    }
+
+    private async Task WakeAsync(string zone)
+    {
+        SharedZone? awake = null;
+        try { awake = await SharedZone.OpenAsync(this, _opts, _cache, _assets, zone, Path.Combine(_store.Folder, "zones"), SendZone); }
+        catch (Exception ex) { GD.PushError($"The zone {zone} cannot be shared: {ex}"); }
+        _waking.Remove(zone);
+        if (awake != null)
+        {
+            if (!IsProcessing()) { awake.Close(); return; }
+            _zones[zone] = awake;
+            Log($"{ZoneName(zone)} is awake with {awake.Creatures} creatures.");
+        }
+        foreach (var guest in _guests.Values.Where(g => g.Playing && g.Zone == zone).ToList())
+            if (awake != null) awake.Join(guest.Id, guest.Look!, guest.Move!.Value);
+            else Send(guest, Msg.Zone, w => w.Write(false));
+    }
+
+    private void SendZone(ushort to, byte[] data, bool steady)
+    {
+        foreach (var guest in _guests.Values)
+        {
+            if (guest.Id != to || !guest.Playing) continue;
+            guest.Peer.Send(steady ? Wire.Steady : Wire.Quick, data, steady ? (int)ENetPacketPeer.FlagReliable : 0);
+            return;
+        }
+    }
+
+    private void TickZones(double delta)
+    {
+        foreach (var zone in _zones.Values.ToList())
+        {
+            try { zone.Tick(delta); }
+            catch (Exception ex)
+            {
+                // The rest of the server goes on. Players in this zone get creatures of their own.
+                GD.PushError($"{ZoneName(zone.Zone)} had to stop: {ex}");
+                _zones.Remove(zone.Zone);
+                zone.Drop();
+                foreach (var guest in _guests.Values.Where(g => g.Playing && g.Zone == zone.Zone)) Send(guest, Msg.Zone, w => w.Write(false));
+                continue;
+            }
+            if (zone.Empty < SleepSeconds) continue;
+            _zones.Remove(zone.Zone);
+            zone.Close();
+            Log($"{ZoneName(zone.Zone)} sleeps.");
+        }
+        if (Now < _nextZoneSave) return;
+        _nextZoneSave = Now + SaveSeconds;
+        foreach (var zone in _zones.Values) zone.Save();
+    }
+
+    private void CloseZones()
+    {
+        foreach (var zone in _zones.Values) zone.Close();
+        _zones.Clear();
+    }
+
+    private void ListZones()
+    {
+        if (_zones.Count == 0) GD.Print("Every zone sleeps.");
+        foreach (var zone in _zones.Values) GD.Print($"  {ZoneName(zone.Zone)}: {zone.Creatures} creatures, {_guests.Values.Count(g => g.Playing && g.Zone == zone.Zone)} players");
+    }
+}

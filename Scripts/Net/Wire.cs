@@ -15,12 +15,16 @@ internal enum Msg : byte
     Move = 20, Moves, Appeared, Gone, Gesture,
     // Talk.
     Chat = 30, Who,
+    // Creatures, from the server.
+    Zone = 40, Creatures, Motions, Vitals, Effects, Acted, Struck, Died, Told, Cast, Removed,
+    // Creatures, from a game.
+    Hit = 60, Anger, Taunt, Forget, Enchant, Dispel, Heal, Standing, Swing, CastPhase, CallPet,
 }
 
 internal static class Wire
 {
     /// <summary>Raise this whenever a message changes. Game and server have to agree on it.</summary>
-    internal const int Protocol = 1;
+    internal const int Protocol = 2;
     internal const int DefaultPort = 27960;
     internal const uint Magic = 0x43435145;
     /// <summary>The certificate carries this name, whatever the address of the server.</summary>
@@ -146,4 +150,40 @@ internal readonly record struct PlayerMove(uint Time, float X, float Y, float Z,
 
     internal static PlayerMove Read(BinaryReader r)
         => new(r.ReadUInt32(), r.ReadFinite(), r.ReadFinite(), r.ReadFinite(), r.ReadFinite(), r.ReadByte(), r.ReadByte());
+}
+
+internal enum CastPhase : byte { Begun, Done, Broken }
+
+/// <summary>A creature as the server has it. Offsets and names follow from the zone's own data, which both sides have.</summary>
+/// <param name="Id">Its name in the zone's data. The number stands for it afterwards.</param>
+/// <param name="Type">Who stands at that point now.</param>
+/// <param name="Provoked">A peaceful one that somebody has attacked.</param>
+/// <param name="Pet">What kind of pet it is, for one that a creature has called.</param>
+internal sealed record CreatureState(ushort Number, string Id, int Type, byte Level, bool Alive, bool Provoked, CreatureVitals Vitals, float X, float Y, float Z, float Yaw, string Pet, ushort Owner)
+{
+    internal void Write(BinaryWriter w)
+    {
+        w.Write(Number); w.Write(Id); w.Write(Type); w.Write(Level); w.Write(Alive); w.Write(Provoked);
+        Vitals.Write(w);
+        w.Write(X); w.Write(Y); w.Write(Z); w.Write(Yaw); w.Write(Pet); w.Write(Owner);
+    }
+
+    internal static CreatureState Read(BinaryReader r)
+        => new(r.ReadUInt16(), r.ReadShort(200), r.ReadInt32(), r.ReadByte(), r.ReadBoolean(), r.ReadBoolean(), CreatureVitals.Read(r),
+            r.ReadFinite(), r.ReadFinite(), r.ReadFinite(), r.ReadFinite(), r.ReadShort(), r.ReadUInt16());
+}
+
+/// <param name="Holder">The player it is after, or 0.</param>
+internal readonly record struct CreatureVitals(int Hp, int MaxHp, ushort Holder, bool Flees, bool Cornered)
+{
+    internal void Write(BinaryWriter w)
+    {
+        w.Write(Hp); w.Write(MaxHp); w.Write(Holder); w.Write((byte)((Flees ? 1 : 0) | (Cornered ? 2 : 0)));
+    }
+
+    internal static CreatureVitals Read(BinaryReader r)
+    {
+        var (hp, most, holder, flags) = (r.ReadInt32(), r.ReadInt32(), r.ReadUInt16(), r.ReadByte());
+        return new(hp, most, holder, (flags & 1) != 0, (flags & 2) != 0);
+    }
 }

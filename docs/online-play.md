@@ -60,18 +60,33 @@ These matter now, for everything added before the work is done.
 ## EverQuest files
 
 - **Players** need what the game needs now: the EverQuest files on their own computer, and the zones converted from them.
-- **The server** needs no pictures or sounds. For creatures it needs each zone's collision, floor map and water regions, which the converter makes. They are made on a computer that has EverQuest installed and copied to the laptop over the home network or a USB stick.
+- **The server** needs no pictures or sounds. For creatures it needs each zone's collision, floor map and water regions, which the converter makes. `server-files.cmd` gathers them on a computer that plays the game, and they are copied to the laptop over the home network or a USB stick.
 - They never go to GitHub.
 
 ## Reaching the server from outside
 
 Paul chose a **private network** such as Tailscale (2026-12-27). Each computer installs a small app and signs in. The router stays as it is, and the server is invisible to the internet. Steps are in [the guide](reference/online.md).
 
+## How creatures are shared (step 2)
+
+The combat engine already lets several characters fight one creature: each has an engine, and the engine of whoever holds the creature's attention (`CombatMob.Holder`) moves its timers. Online play uses the same rule across computers.
+
+| Server | Game of the player who holds the creature | All games |
+| --- | --- | --- |
+| Which creatures exist, patrols, chases, guards, respawns | The creature's swings and spells against this player, with their real armor and resists | Show creatures where the server says |
+| Health, effects and their ticks, hate, who is held, death | Tells the server what the creature did, so others see it | Send hits, effects and hate of their own character |
+
+- On the server every player is an engine without a game of its own, as a test player is today. Nobody plays the server's own character.
+- In a game, the other players are such engines too, so `Holds` answers correctly without special cases.
+- On arrival a game gets every creature of the zone, and later one entry for each that appears or dies. Movement comes ten times a second, only for creatures that moved.
+- A creature the server does not know, such as one a quest script made, stays a private one of that game until step 3.
+- A zone without converted files on the server is not shared. Each game then runs its own creatures, as in step 1.
+
 ## Order of work
 
 1. **Meet.** Done 2026-12-27. Server, accounts, online characters. See each other move and change zones, and talk.
-2. **Same creatures.** The server runs the zone. Everyone sees the same creatures and can fight them together.
-3. **Same consequences.** Kill credit, corpses and loot, doors, lifts and boats, creatures from quests, time and weather.
+2. **Same creatures.** Done 2026-12-27. The server runs the zone. Everyone sees the same creatures and can fight them together, sharing the experience. The loot goes to whoever did the most damage.
+3. **Same consequences.** Corpses and loot, doors, lifts and boats, creatures from quests, time and weather.
 4. **Play together.** Groups and raids with real people, helpful spells on each other, trading, tells and `/who`, consent for corpses.
 5. **Comfort.** Server list with status, reconnecting after a drop, backups, admin commands, a packaged server that needs no build tools, starting with Windows.
 

@@ -57,6 +57,7 @@ public partial class GameplaySession
         public float Ghost;
         /// <summary>Position in the player's trail, or -1 when heading straight for them.</summary>
         public int Crumb = -1;
+        public Walk? Walk;
         public float Side = 1f;
         public Vector3 FleeDirection;
         public float FleeTimer;
@@ -73,8 +74,15 @@ public partial class GameplaySession
 
     // Where the player has walked. A mob that cannot go straight follows this up ramps and across bridges.
     // Crumb numbers keep counting as old crumbs are dropped from the front.
-    private readonly List<Vector3> _trail = new();
-    private int _trailStart;
+    private sealed class Walk
+    {
+        public readonly List<Vector3> Crumbs = new();
+        public int Start;
+    }
+
+    private Walk _walk = new();
+    private List<Vector3> _trail => _walk.Crumbs;
+    private int _trailStart { get => _walk.Start; set => _walk.Start = value; }
 
     internal static float BodyRadius(NpcDef def)
         => Math.Clamp(MathF.Max(EqModelSizes.Height(def.ModelCode, def.HeightFeet) * .22f, EqModelSizes.Length(def.ModelCode, def.HeightFeet) * .18f), .2f, 4.5f);
@@ -192,7 +200,7 @@ public partial class GameplaySession
         CombatEngine foe = mob.Holder ?? Combat;
         Vector3 player = new(foe.PlayerX, foe.PlayerY, foe.PlayerZ);
         Vector3 at = At(npc);
-        bool playerUp = foe.Player.IsAlive && !foe.IsFeigned && (foe != Combat || _reviveTimer <= 0f);
+        bool playerUp = foe.CanFight && (foe != Combat || _reviveTimer <= 0f && !IsServer);
         _pursuits.TryGetValue(npc.Id, out Pursuit? p);
 
         if (!playerUp)
@@ -233,7 +241,7 @@ public partial class GameplaySession
             else if (mob.Fleeing) mob.Cornered = !mob.IsFeared;
             // Casting roots a mob to the spot.
             else if (mob.Casting != null) Face(npc, player);
-            else if (mob.CanMove) Chase(npc, p, player, CombatEngine.MeleeRange(mob), ChaseSpeed * (1f - mob.SnarePercent / 100f), dt, followTrail: foe == Combat);
+            else if (mob.CanMove) Chase(npc, p, player, CombatEngine.MeleeRange(mob), ChaseSpeed * (1f - mob.SnarePercent / 100f), dt, followTrail: FollowWalk(p, foe));
             else if (!mob.IsControlled) Face(npc, player);
         }
         else if (p is { Foe: { } enemyOf } && (p.Hunts || p.ToDeath || enemyOf.Def.Kind != NpcKind.Guard))
@@ -251,7 +259,7 @@ public partial class GameplaySession
             p.SwingTimer -= dt;
             if (p.SwingTimer > 0f) return;
             p.SwingTimer = MathF.Max(0.5f, mob.AttackDelaySeconds);
-            Actors.PlayOneShot(npc.Id, AvatarAnimState.Attack);
+            Act(npc.Id, AvatarAnimState.Attack);
         }
         else if (npc.Busy && mob.CanMove && mob.Casting == null) GoHome(npc, Engage(npc), ChaseSpeed, dt);
     }
@@ -267,6 +275,7 @@ public partial class GameplaySession
             ? at.DistanceTo(player) <= aggro
             : Planar(at, player) <= aggro && MathF.Abs(at.Y - player.Y) <= AggroVerticalMeters + Planar(at, player) * 0.4f;
         if (!near || !mob.AttacksOnSight && !LosesPatience(mob) || !HasLineOfSight(npc, player)) return;
+        if (mob.IsRemote) { AskForFight(mob); return; }
         mob.Aggroed = true;
         mob.AttackTimer = MathF.Max(mob.AttackTimer, 1.0f);
         ShowMessage($"{npc.Name} attacks you!", 4.0);
@@ -379,7 +388,7 @@ public partial class GameplaySession
     {
         foreach (SpawnedNpc guard in Content.Npcs)
         {
-            if (guard.Def.Kind == NpcKind.Mob || !guard.IsAlive) continue;
+            if (guard.Def.Kind == NpcKind.Mob || !guard.IsAlive || guard.IsRemote) continue;
             bool onDuty = guard.Def.Kind == NpcKind.Guard;
             if (!onDuty && !guard.Busy && !guard.Def.Quarrels) continue;
             // Busy with the player: TickPursuit moves it.
@@ -404,7 +413,7 @@ public partial class GameplaySession
                     p.SwingTimer -= dt;
                     if (p.SwingTimer > 0f || At(guard).DistanceTo(target) > reach) continue;
                     p.SwingTimer = MathF.Max(0.5f, guard.Def.AttackDelaySeconds);
-                    Actors.PlayOneShot(guard.Id, AvatarAnimState.Attack);
+                    Act(guard.Id, AvatarAnimState.Attack);
                     if (foe == null || p.ToDeath) { _blows.Add((guard, p.Foe)); continue; }
                     Combat.GuardStrike(foe, guard.Name, guard.Def.Level, guard.Def.DamageMin, guard.Def.DamageMax);
                     if (foe.IsAlive) continue;

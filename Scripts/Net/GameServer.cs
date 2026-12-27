@@ -51,10 +51,12 @@ internal sealed partial class GameServer : Node
     internal int Playing => _guests.Values.Count(g => g.Playing);
     private double Now => _clock.Elapsed.TotalSeconds;
 
-    internal GameServer(ServerStore store)
+    internal GameServer(ServerStore store, CmdLineOptions opts)
     {
         Name = "GameServer";
         _store = store;
+        _opts = opts;
+        (_cache, _assets) = ZoneFolders(store.Folder, opts);
     }
 
     private static void Log(string text) => GD.Print($"{DateTime.Now:HH:mm:ss}  {text}");
@@ -95,6 +97,7 @@ internal sealed partial class GameServer : Node
         while (_due.TryDequeue(out var action)) action();
         Receive();
         double now = Now;
+        TickZones(delta);
         if (now >= _nextMoves)
         {
             _nextMoves = now + MoveSeconds;
@@ -108,6 +111,7 @@ internal sealed partial class GameServer : Node
         if (_stopAt is not { } end || now < end && _guests.Count > 0) return;
         _stopAt = null;
         SetProcess(false);
+        CloseZones();
         _host.Destroy();
         Log("The server has stopped.");
         Stopped?.Invoke(0);
@@ -181,6 +185,7 @@ internal sealed partial class GameServer : Node
                 if (guest.Look == null) break;
                 guest.Move = PlayerMove.Read(r);
                 guest.Moved = true;
+                if (_zones.TryGetValue(guest.Zone, out var there)) there.Move(guest.Id, guest.Move.Value);
                 break;
             case Msg.Gesture:
                 byte gesture = r.ReadByte();
@@ -201,6 +206,9 @@ internal sealed partial class GameServer : Node
                     w.Write((byte)Math.Min(255, all.Count));
                     foreach (var g in all.Take(255)) { g.Look!.Write(w); w.Write(g.Zone); }
                 });
+                break;
+            case >= Msg.Hit and <= Msg.CallPet:
+                if (guest.Look != null && _zones.TryGetValue(guest.Zone, out var zone)) zone.Handle(guest.Id, kind, r);
                 break;
             default: throw new InvalidDataException($"Its kind {(byte)kind} is unknown.");
         }
@@ -299,6 +307,7 @@ internal sealed partial class GameServer : Node
     {
         string? problem = _store.WhyNotCharacter(guest.Account!, character, look.Name)
             ?? (CharacterCreationRules.ValidateName(look.Name) is { Length: > 0 } wrong ? wrong : null);
+        if (!Enum.IsDefined((RaceId)look.Race) || !Enum.IsDefined((ClassId)look.Class) || !Enum.IsDefined((GenderId)look.Gender)) problem ??= "This server does not know such a character.";
         problem ??= _guests.Values.Any(g => g != guest && g.Playing && g.Look!.Name.Equals(look.Name, StringComparison.OrdinalIgnoreCase)) ? "That name is already in use on this server." : null;
         Send(guest, Msg.Entered, w => w.Write(problem ?? ""));
         if (problem != null) { Log($"{Describe(guest)} may not enter: {problem}"); return; }
@@ -310,6 +319,7 @@ internal sealed partial class GameServer : Node
             Show(other, guest);
             Show(guest, other);
         }
+        ShareZone(guest);
         Log(arrives ? $"{look.Name} enters the world in {zone}." : $"{look.Name} is now in {zone}.");
         if (arrives) Tell(_guests.Values.Where(g => g != guest && g.Playing), $"{look.Name} has come online.");
     }
@@ -321,6 +331,7 @@ internal sealed partial class GameServer : Node
     {
         if (guest.Look == null) return;
         foreach (var other in Near(guest)) Send(other, Msg.Gone, w => w.Write(guest.Id));
+        if (_zones.TryGetValue(guest.Zone, out var left)) left.Part(guest.Id);
         string name = guest.Look.Name;
         (guest.Look, guest.Move) = (null, null);
         if (quiet) return;
@@ -438,7 +449,7 @@ internal sealed partial class GameServer : Node
         switch (parts[0].ToLowerInvariant())
         {
             case "help":
-                GD.Print("who                      Who is playing\ncode                     Show the server code\nnewcode                  Make a new server code. Accounts keep working\naccounts                 List the accounts\npassword <name> <new>    Give an account a new password\nkick <name>              Send a player away\nsay <text>               Tell everyone something\nstop                     Save and stop the server");
+                GD.Print("who                      Who is playing\ncode                     Show the server code\nnewcode                  Make a new server code. Accounts keep working\naccounts                 List the accounts\npassword <name> <new>    Give an account a new password\nkick <name>              Send a player away\nsay <text>               Tell everyone something\nzones                    Show the zones that are awake\nstop                     Save and stop the server");
                 break;
             case "who":
                 GD.Print($"{Playing} playing.");
@@ -461,6 +472,7 @@ internal sealed partial class GameServer : Node
                 if (gone.Count == 0) GD.Print("Nobody of that name is here.");
                 foreach (var g in gone) Close(g, "The host has sent you away.");
                 break;
+            case "zones": ListZones(); break;
             case "say": if (arg != "") Tell(_guests.Values.Where(g => g.Playing), "The host says, “" + arg + "”"); break;
             case "stop": case "exit": case "quit": Stop(); break;
             default: GD.Print("Unknown command. Type help."); break;
@@ -477,7 +489,7 @@ internal sealed partial class GameServer : Node
         string folder = opts.ServerData ?? ProjectSettings.GlobalizePath("user://server");
         try
         {
-            var server = new GameServer(new ServerStore(folder));
+            var server = new GameServer(new ServerStore(folder), opts);
             if (opts.Port is { } port) server._store.Settings.Port = port;
             if (server.Open() is { } problem)
             {
@@ -491,6 +503,7 @@ internal sealed partial class GameServer : Node
             host.AddChild(server);
             GD.Print($"\n{server._store.Settings.Name} is open on UDP port {server._store.Settings.Port}. Protocol {Wire.Protocol}.\nFiles: {folder}");
             server.ShowCode();
+            server.CountZones();
             GD.Print("Type help for commands, stop to end.\n");
             new System.Threading.Thread(() =>
             {

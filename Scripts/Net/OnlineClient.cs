@@ -89,6 +89,8 @@ internal sealed partial class OnlineClient : Node
     internal event Action<UI.ChatKind, string, string>? Heard;
     internal event Action<IReadOnlyList<(PlayerLook Look, string Zone)>>? Listed;
     internal event Action<string>? SaveRefused;
+    /// <summary>Something about the creatures of the zone.</summary>
+    internal event Action<Msg, BinaryReader>? Shared;
 
     private OnlineClient(KnownServer server)
     {
@@ -272,6 +274,7 @@ internal sealed partial class OnlineClient : Node
                 for (int n = r.ReadByte(); n > 0; n--) all.Add((PlayerLook.Read(r), r.ReadString()));
                 Listed?.Invoke(all);
                 break;
+            case >= Msg.Zone and <= Msg.Removed: Shared?.Invoke(kind, r); break;
         }
     }
 
@@ -374,6 +377,8 @@ internal sealed partial class OnlineClient : Node
         catch (OnlineException ex) { return ex.Message; }
     }
 
+    /// <summary>What the player does to creatures.</summary>
+    internal void Tell(Msg kind, Action<BinaryWriter> body) => Send(kind, body);
     internal void Leave() => Send(Msg.Leave);
     internal void Move(PlayerMove move) => Send(Msg.Move, move.Write, steady: false);
     internal void Look(PlayerLook look) => Send(Msg.Appeared, look.Write);

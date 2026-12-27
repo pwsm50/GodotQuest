@@ -30,6 +30,8 @@ public sealed class CmdLineOptions
     public bool Server { get; set; }
     public string? ServerData { get; set; }
     public int? Port { get; set; }
+    /// <summary>Gather the zones for a server in this folder and quit.</summary>
+    public string? ServerFiles { get; set; }
 
     public const int DefaultMobCount = 500;
 
@@ -79,6 +81,7 @@ public sealed class CmdLineOptions
                 case "assets": o.Assets = TakeValue(); break;
                 case "server": o.Server = true; break;
                 case "server-data": o.ServerData = Require("server-data", TakeValue()); break;
+                case "server-files": o.ServerFiles = Require("server-files", TakeValue()); break;
                 case "port": o.Port = Math.Clamp((int)ParseFloat("port", TakeValue()), 1, 65535); break;
                 case "report": o.ReportPath = TakeValue(); break;
                 default: throw new ArgumentException($"Unknown option '--{key}'. Use --help.");
@@ -118,6 +121,7 @@ K UI edit mode, X sit, Z crouch, Escape menu (Options sliders + Copy Diagnostics
   --report <file>        Extra path for the benchmark JSON report.
   --server               Run as the server for online play. Use it with Godot's own --headless.
   --server-data <dir>    Where the server keeps accounts and characters (default: "server" in the save folder).
+  --server-files <dir>   Gather the converted zones that a server on another computer needs, then quit.
   --port <1..65535>      UDP port of the server, in place of the one in server.json.
   -h, --help             Show this help.
 

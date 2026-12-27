@@ -1,6 +1,6 @@
 param(
     [Parameter(Position = 0)]
-    [ValidateSet("benchmark", "game", "visual", "selftest", "bake", "all", "asset-audit", "server")]
+    [ValidateSet("benchmark", "game", "visual", "selftest", "bake", "all", "asset-audit", "server", "server-files")]
     [string]$Mode = "benchmark",
     [string]$Zone = "gfaydark",
     [string]$Mob = "hum",
@@ -105,8 +105,8 @@ if (-not (Test-Path -LiteralPath $convProj -PathType Leaf)) {
     Fail "Converter project not found at $convProj. Pull the latest main branch first."
 }
 
-# The server has no pictures, so it needs neither the converter nor any EverQuest files.
-if ($Mode -ne "server") {
+# The server has no pictures, so it does not need the converter.
+if ($Mode -notin @("server", "server-files")) {
     Write-Step "Building converter (Release)"
     & dotnet build $convProj -c Release --nologo -v:minimal
     if ($LASTEXITCODE -ne 0) { Fail "Converter build failed." }
@@ -121,6 +121,18 @@ if ($Mode -eq "server") {
     $a = @("--headless", "--path", $root, "--", "--server")
     & $godotExe @a
     if ($LASTEXITCODE -ne 0) { Fail "Server exited with code $LASTEXITCODE" }
+    exit 0
+}
+
+if ($Mode -eq "server-files") {
+    Write-Step "Gathering the zones for the server"
+    $target = Join-Path $env:APPDATA "CampCheck\server-files"
+    $a = @("--headless", "--path", $root, "--", "--server-files", $target)
+    if (-not [string]::IsNullOrWhiteSpace($Assets)) { $a += @("--assets", $Assets) }
+    if (-not [string]::IsNullOrWhiteSpace($Cache)) { $a += @("--cache", $Cache) }
+    & $godotExe @a
+    if ($LASTEXITCODE -ne 0) { Fail "The zones could not be gathered." }
+    Start-Process explorer.exe -ArgumentList "`"$target`""
     exit 0
 }
 

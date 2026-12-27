@@ -1,0 +1,361 @@
+using CampCheck.Game.Characters;
+using CampCheck.Game.Combat;
+using CampCheck.Game.Content;
+using CampCheck.Net;
+using CampCheck.UI;
+using CampCheck.World;
+using Godot;
+
+namespace CampCheck;
+
+// The creatures of a zone that a server runs, in a player's game. The server moves them and keeps their health. This game
+// decides who attacks its own player, and runs the blows and spells of whatever is after them. docs/online-play.md.
+public partial class GameplaySession : IFarFights
+{
+    /// <summary>Creatures are shown this much late, like the other players.</summary>
+    private const double CreatureDelay = .2;
+    private const float CreatureJumpMeters = 12f;
+    private const double AskAgainSeconds = 1;
+
+    private readonly record struct Spot(uint Time, Vector3 At, float Yaw, bool Swims);
+
+    private sealed class Track(SpawnedNpc npc)
+    {
+        internal readonly SpawnedNpc Npc = npc;
+        internal readonly List<Spot> Spots = [];
+        internal double AskedAt = double.MinValue;
+    }
+
+    private readonly Dictionary<ushort, Track> _tracks = new();
+    /// <summary>This computer's clock minus the server's, by the quickest message so far.</summary>
+    private double _serverAhead = double.MaxValue;
+    private bool? _standing;
+    private CombatEngine? _stranger;
+
+    /// <summary>A server runs the creatures here.</summary>
+    internal bool IsShared => Content is { IsShared: true };
+    /// <summary>The server's creatures have come. Until then everything stands still.</summary>
+    internal bool HasCreatures { get; private set; }
+
+    // ------------------------------------------------------------------------------------------------ from the server
+
+    private void HearZone(Msg kind, BinaryReader r)
+    {
+        // The windows of a zone the player is leaving go before the zone does.
+        if (!IsInstanceValid(Chat)) return;
+        if (kind == Msg.Zone) { ShareCreatures(r.ReadBoolean()); return; }
+        // Anything else before that is still about the zone the player has just left.
+        if (!IsShared) return;
+        if (kind == Msg.Creatures)
+        {
+            bool all = r.ReadBoolean();
+            for (int n = r.ReadUInt16(); n > 0; n--) Receive(CreatureState.Read(r));
+            if (!all) return;
+            HasCreatures = true;
+            _standing = null;
+            return;
+        }
+        if (kind == Msg.Motions)
+        {
+            uint time = r.ReadUInt32();
+            double ahead = Clock - (double)time;
+            // The clocks drift apart, so an old best is slowly given up.
+            _serverAhead = _serverAhead == double.MaxValue ? ahead : Math.Min(ahead, _serverAhead + .05);
+            for (int n = r.ReadByte(); n > 0; n--)
+            {
+                ushort number = r.ReadUInt16();
+                var spot = new Spot(time, new Vector3(r.ReadFinite(), r.ReadFinite(), r.ReadFinite()), (float)r.ReadHalf(), r.ReadBoolean());
+                if (_tracks.TryGetValue(number, out var track)) AddSpot(track, spot);
+            }
+            return;
+        }
+        if (kind == Msg.Told)
+        {
+            var channel = (ChatKind)r.ReadByte();
+            string text = r.ReadString();
+            if (Enum.IsDefined(channel)) Say(channel, text);
+            return;
+        }
+        if (kind == Msg.Vitals)
+        {
+            for (int n = r.ReadUInt16(); n > 0; n--)
+            {
+                var about = _tracks.GetValueOrDefault(r.ReadUInt16());
+                var vitals = CreatureVitals.Read(r);
+                if (about != null && about.Npc.IsAlive) Apply(about.Npc, vitals);
+            }
+            return;
+        }
+        if (!_tracks.TryGetValue(r.ReadUInt16(), out var known)) return;
+        var npc = known.Npc;
+        _combatMobs.TryGetValue(npc.Id, out var mob);
+        switch (kind)
+        {
+            case Msg.Effects:
+                if (mob != null) ReceiveEffects(mob, r);
+                break;
+            case Msg.Acted:
+                if ((AvatarAnimState)r.ReadByte() is var state && Enum.IsDefined(state) && npc.IsAlive) Actors.PlayOneShot(npc.Id, state);
+                break;
+            case Msg.Struck:
+                if (mob is { IsAlive: true }) ShowStrike(npc, mob, r.ReadUInt16(), r.ReadInt32());
+                break;
+            case Msg.Cast:
+                if (npc.IsAlive && mob != null) ShowCast(npc, mob, r.ReadInt32(), (CastPhase)r.ReadByte());
+                break;
+            case Msg.Died: Die(npc, mob, r.ReadByte(), r.ReadBoolean(), r.ReadBoolean()); break;
+            case Msg.Removed:
+                _tracks.Remove(npc.Number);
+                TakeOut(npc);
+                Content.RemoveCreated(npc);
+                break;
+        }
+    }
+
+    /// <summary>Hands the zone's own creatures to the server, or takes them back when it cannot run them.</summary>
+    private void ShareCreatures(bool shared)
+    {
+        if (Content.IsShared == shared) return;
+        Content.IsShared = shared;
+        HasCreatures = false;
+        _tracks.Clear();
+        _pursuits.Clear();
+        ClearBots();
+        foreach (var npc in Content.Npcs)
+        {
+            // What quests and debug tools made here stays here.
+            if (npc.Id.StartsWith("debug_", StringComparison.Ordinal) || npc.Id.StartsWith(ContentRuntime.QuestPrefix, StringComparison.Ordinal) || npc.Id.StartsWith(PetPrefix, StringComparison.Ordinal)) continue;
+            npc.IsRemote = shared;
+            npc.Busy = false;
+            if (!_combatMobs.TryGetValue(npc.Id, out var mob)) continue;
+            mob.IsRemote = shared;
+            mob.Aggroed = mob.AggroPet = false;
+            mob.PlayerDamage = 0;
+            mob.Effects.Clear();
+        }
+    }
+
+    private void Receive(CreatureState state)
+    {
+        var npc = Content.FindNpc(state.Id);
+        if (npc == null)
+        {
+            if (state.Pet == "" || !state.Alive || MobClassDatabase.Pet(state.Pet) is not { } pet
+                || _tracks.GetValueOrDefault(state.Owner)?.Npc is not { } master || !_combatMobs.TryGetValue(master.Id, out var owner)) return;
+            npc = MakeMobPet(state.Id, owner, pet, new Vector3(state.X, state.Y, state.Z));
+            // The server lets it go when its owner dies.
+            _combatMobs[npc.Id].Owner = owner.Pet = null;
+        }
+        npc.IsRemote = true;
+        npc.Number = state.Number;
+        if (!_tracks.TryGetValue(state.Number, out var track) || track.Npc != npc) _tracks[state.Number] = track = new Track(npc);
+        if (!state.Alive)
+        {
+            if (npc.IsAlive) Content.Vanish(npc);
+            return;
+        }
+        bool returns = !npc.IsAlive;
+        // A pet is what it was made as. Everything else follows from its type.
+        if (state.Pet == "" && (returns || npc.Def.OccupantType != state.Type || npc.Def.Point != null && npc.Def.Level != state.Level)
+            && !Content.Impose(npc, state.Type, state.Level))
+        {
+            if (npc.IsAlive) Content.Vanish(npc);
+            return;
+        }
+        npc.IsAlive = true;
+        npc.LootIsOthers = false;
+        npc.KillCredited = true;
+        if (state.Provoked) Provoke(npc);
+        track.Spots.Clear();
+        Place(npc, new Vector3(state.X, state.Y, state.Z));
+        npc.Yaw = state.Yaw;
+        npc.HomeY = state.Y;
+        if (_combatMobs.TryGetValue(npc.Id, out var mob))
+        {
+            mob.IsRemote = true;
+            if (returns)
+            {
+                mob.Effects.Clear();
+                mob.PlayerDamage = 0;
+                mob.ResetAbilities();
+            }
+            mob.Hp = Math.Max(1, state.Vitals.Hp);
+            Combat.AddMob(mob);
+        }
+        Apply(npc, state.Vitals);
+        if (returns) Content.Announce(npc);
+    }
+
+    private void Apply(SpawnedNpc npc, CreatureVitals v)
+    {
+        npc.CurrentHp = v.Hp;
+        // Whoever fights somebody else may still look peaceful from here.
+        if (v.Holder != 0 && !npc.Def.IsAttackable) Provoke(npc);
+        if (!_combatMobs.TryGetValue(npc.Id, out var mob)) return;
+        mob.IsRemote = true;
+        (mob.Hp, mob.MaxHp) = (Math.Max(1, v.Hp), Math.Max(1, v.MaxHp));
+        (mob.Fleeing, mob.Cornered) = (v.Flees, v.Cornered);
+        bool own = v.Holder != 0 && v.Holder == Online?.Id, before = mob.Aggroed && mob.Holder == null;
+        CombatEngine.Follow(mob, v.Holder == 0 ? null : own ? Combat : EngineOf(v.Holder), own);
+        if (own && !before && mob.LocalDamage <= 0) ShowMessage($"{npc.Name} attacks you!", 4.0);
+        if (Target == npc) UpdateTargetFrame();
+    }
+
+    /// <summary>Stands for another player in combat, so that their fights are not taken for the own player's.</summary>
+    private CombatEngine EngineOf(ushort id)
+    {
+        if (_peers.TryGetValue(id, out var peer))
+        {
+            peer.Engine ??= new CombatEngine(StandIn(peer.Look), Combat);
+            peer.Engine.SetPlayerPosition(peer.Actor.WorldX, peer.Actor.WorldY, peer.Actor.WorldZ);
+            return peer.Engine;
+        }
+        return _stranger ??= new CombatEngine(new CharacterState(_draft), Combat);
+    }
+
+    private void ReceiveEffects(CombatMob mob, BinaryReader r)
+    {
+        var old = mob.Effects.ToList();
+        mob.Effects.Clear();
+        for (int n = r.ReadByte(); n > 0; n--)
+        {
+            ushort by = r.ReadUInt16();
+            var effect = SharedZone.ReadEffect(r);
+            effect.Caster = by == 0 ? null : by == Online?.Id ? Combat : EngineOf(by);
+            mob.Effects.Add(effect);
+        }
+        if (old.Count != mob.Effects.Count && Target?.Id == mob.DefId) UpdateTargetFrame();
+    }
+
+    private void ShowStrike(SpawnedNpc npc, CombatMob mob, ushort by, int amount)
+    {
+        mob.HitsWhileCasting++;
+        if (by == Online?.Id)
+        {
+            // The own player's spell, at work on the server.
+            mob.PlayerDamage += amount;
+            Feedback.Float(mob, "DoT", -amount);
+            Say(ChatKind.Combat, $"{npc.Name} · DoT {-amount}");
+            return;
+        }
+        Actors.PlayOneShot(npc.Id, AvatarAnimState.Damage);
+        if (!_peers.TryGetValue(by, out var peer) || !Combat.InTextRange(mob) && Target != npc) return;
+        Feedback.Float(mob, "Damage", -amount);
+        Say(ChatKind.Combat, $"{peer.Look.Name} hits {npc.Name} for {amount}.");
+    }
+
+    private void ShowCast(SpawnedNpc npc, CombatMob mob, int number, CastPhase phase)
+    {
+        // It has turned to the own player since.
+        if (mob.Aggroed && mob.Holder == null || MobClassDatabase.Spell(number) is not { } spell) return;
+        mob.Casting = phase == CastPhase.Begun && spell.CastSeconds > 0f ? spell : null;
+        if (phase == CastPhase.Broken) return;
+        Feedback.Play(spell.Look, mob, phase == CastPhase.Begun);
+        if (phase == CastPhase.Begun && mob.Holder != null) Nearby(npc, ChatKind.Combat, $"{npc.Name} begins to cast a spell.");
+    }
+
+    private void Die(SpawnedNpc npc, CombatMob? mob, int sharers, bool credited, bool loot)
+    {
+        if (!npc.IsAlive) return;
+        npc.LootIsOthers = credited && !loot;
+        if (mob == null) { Content.Vanish(npc); return; }
+        mob.KillSharers = Math.Max(1, sharers);
+        Combat.DieFar(mob, npc.Name, credited);
+        // Someone who only looks peaceful from here falls without a kill.
+        if (npc.IsAlive) Content.Vanish(npc);
+    }
+
+    // ------------------------------------------------------------------------------------------------ every frame
+
+    private static void AddSpot(Track track, Spot spot)
+    {
+        if (track.Spots.Count > 0 && spot.Time <= track.Spots[^1].Time) return;
+        track.Spots.Add(spot);
+        if (track.Spots.Count > 20) track.Spots.RemoveAt(0);
+    }
+
+    private void TickShared(float dt)
+    {
+        if (!IsShared || Online is not { } net || !HasCreatures) return;
+        double then = Clock - _serverAhead - CreatureDelay * 1000;
+        foreach (var track in _tracks.Values) if (track.Npc.IsAlive) Follow(track, then);
+        bool standing = Combat.CanFight && _reviveTimer <= 0f;
+        if (standing == _standing) return;
+        _standing = standing;
+        net.Tell(Msg.Standing, w => w.Write(standing));
+    }
+
+    private void Follow(Track track, double then)
+    {
+        var spots = track.Spots;
+        while (spots.Count > 1 && spots[1].Time <= then) spots.RemoveAt(0);
+        if (spots.Count == 0) return;
+        var npc = track.Npc;
+        var a = spots[0];
+        if (a.Time > then)
+        {
+            // The first word of it since it came up. It walks there from where it stands.
+            var from = At(npc);
+            float left = (float)(a.Time - then) / 1000f;
+            if (from.DistanceTo(a.At) < CreatureJumpMeters) Show(npc, from.Lerp(a.At, Math.Clamp((float)GetProcessDeltaTime() / Math.Max(left, .001f), 0f, 1f)), a.Yaw, a.Swims);
+            else Show(npc, a.At, a.Yaw, a.Swims);
+            return;
+        }
+        if (spots.Count == 1) { Show(npc, a.At, a.Yaw, a.Swims); return; }
+        var b = spots[1];
+        // After standing still the last word is old. It set off about when the next one was sent.
+        double start = Math.Max(a.Time, b.Time - 200.0);
+        float part = a.At.DistanceTo(b.At) > CreatureJumpMeters ? 0f : (float)Math.Clamp((then - start) / Math.Max(1, b.Time - start), 0, 1);
+        Show(npc, a.At.Lerp(b.At, part), Mathf.LerpAngle(a.Yaw, b.Yaw, part), b.Swims);
+    }
+
+    private void Show(SpawnedNpc npc, Vector3 at, float yaw, bool swims)
+    {
+        npc.Yaw = yaw;
+        npc.Swimming = swims;
+        Place(npc, at);
+    }
+
+    /// <summary>What a creature of the server still needs from this game: to notice the player.</summary>
+    private void TickRemote(SpawnedNpc npc, CombatMob mob, float dt)
+    {
+        CombatEngine.FadeEffects(mob, dt);
+        if (!HasCreatures || !npc.IsAlive || !mob.IsAlive || mob.Aggroed || !mob.AttacksOnSight && !mob.Wary || !Combat.CanFight || _reviveTimer > 0f) return;
+        TryAggro(npc, mob, At(npc), new Vector3(Combat.PlayerX, Combat.PlayerY, Combat.PlayerZ));
+    }
+
+    /// <summary>A creature wants to attack the player. The server lets it, unless it has just turned to somebody else.</summary>
+    private void AskForFight(CombatMob mob)
+    {
+        if (Content.FindNpc(mob.DefId) is not { } npc || !_tracks.TryGetValue(npc.Number, out var track)) return;
+        double now = Time.GetTicksMsec() / 1000.0;
+        if (now < track.AskedAt + AskAgainSeconds) return;
+        track.AskedAt = now;
+        ((IFarFights)this).Anger(mob, 1f);
+    }
+
+    // ------------------------------------------------------------------------------------------------ to the server
+
+    private void Tell(Msg kind, CombatMob mob, Action<BinaryWriter>? body = null)
+    {
+        if (!HasCreatures || Online is not { } net || Content.FindNpc(mob.DefId) is not { Number: not 0 } npc) return;
+        net.Tell(kind, w => { w.Write(npc.Number); body?.Invoke(w); });
+    }
+
+    void IFarFights.Hit(CombatMob mob, int amount, bool melee) => Tell(Msg.Hit, mob, w => { w.Write(amount); w.Write(melee); });
+    void IFarFights.Anger(CombatMob mob, float threat) => Tell(Msg.Anger, mob, w => w.Write(threat));
+    void IFarFights.Taunt(CombatMob mob) => Tell(Msg.Taunt, mob);
+    void IFarFights.Forget(CombatMob mob) => Tell(Msg.Forget, mob);
+    void IFarFights.Enchant(CombatMob mob, ActiveEffect effect, bool own) => Tell(Msg.Enchant, mob, w => { w.Write(own); SharedZone.WriteEffect(w, effect); });
+    void IFarFights.Dispel(CombatMob mob, ActiveEffect effect) => Tell(Msg.Dispel, mob, w => w.Write(effect.Id));
+    void IFarFights.Heal(CombatMob mob, int amount) => Tell(Msg.Heal, mob, w => w.Write(amount));
+
+    private void ReportSwing(CombatMob mob) { if (mob.IsRemote) Tell(Msg.Swing, mob); }
+    private void ReportPet(CombatMob mob, MobPetTemplate pet) => Tell(Msg.CallPet, mob, w => w.Write(pet.Type));
+
+    private void ReportCast(CombatEngine engine, CombatMob mob, MobSpell spell, CastPhase phase)
+    {
+        if (IsServer) { if (Content.FindNpc(mob.DefId) is { } npc) Ear?.Cast(npc, spell.Id, phase); }
+        else if (mob.IsRemote && engine == Combat) Tell(Msg.CastPhase, mob, w => { w.Write(spell.Id); w.Write((byte)phase); });
+    }
+}

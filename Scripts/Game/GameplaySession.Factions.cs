@@ -54,7 +54,7 @@ public partial class GameplaySession
         if (!Content.Weigh(npc)) return;
         if (_combatMobs.TryGetValue(npc.Id, out var foe) && foe.IsAlive && foe.Aggroed) npc.Def.Provoked |= npc.Def.Kind != NpcKind.Mob;
         SyncFighter(npc);
-        Actors.RefreshLabel(npc);
+        Actors?.RefreshLabel(npc);
         if (!_combatMobs.TryGetValue(npc.Id, out var mob) || mob.Raid != null) return;
         mob.AttacksOnSight = npc.Def.AttacksOnSight;
         mob.Wary = npc.Def.Wary;
@@ -112,7 +112,7 @@ public partial class GameplaySession
         if (npc.Def.IsAttackable) return;
         npc.Def.Provoked = true;
         SyncFighter(npc);
-        Actors.RefreshLabel(npc);
+        Actors?.RefreshLabel(npc);
     }
 
     /// <summary>Attacking someone peaceful takes a second press, so nobody loses their home city to a stray key.</summary>

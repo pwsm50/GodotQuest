@@ -25,6 +25,8 @@ internal sealed class WorldSave
     public string Zone { get; set; } = "";
     public string CharacterId { get; set; } = "";
     public Dictionary<string,Spawn> Actors { get; set; } = new();
+    /// <summary>When a server put the zone to sleep, or 0. Its creatures come back on time although nobody is there.</summary>
+    public long SleptMs { get; set; }
 
     // Offsets use the same zone origin as Spawn.X/Z. A saved pursuit is a
     // return journey, never a reference to a character in another session.
@@ -161,6 +163,7 @@ public partial class GameplaySession
         var save = _initialWorld ?? ReadWorld(directory);
         _initialWorld = null;
         if (save == null) return;
+        float slept = save.SleptMs > 0 ? MathF.Max(0f, (DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() - save.SleptMs) / 1000f) : 0f;
         foreach (var (id,state) in save.Actors)
         {
             var npc = Content.FindNpc(id);
@@ -169,7 +172,7 @@ public partial class GameplaySession
                 if (Rebuild(state.Created) is not { } created) continue;
                 npc = Content.AddDebugMob(created);
                 RegisterActor(npc);
-                Actors.SpawnActor(npc);
+                Actors?.SpawnActor(npc);
                 Quests?.Arrive(npc);
             }
             if (npc == null) continue;
@@ -215,7 +218,7 @@ public partial class GameplaySession
             npc.PathDirection = state.Direction < 0 ? -1 : 1;
             npc.WaitTimer = _world.ZoneCode=="gfaydark" && npc.Def.ModelCode=="bat" ? Math.Min(state.Wait,3f) : state.Wait;
             npc.IsAlive = !state.Dead;
-            npc.RespawnTimer = state.Respawn;
+            npc.RespawnTimer = state.Respawn > 0f ? MathF.Max(0f, state.Respawn - slept) : state.Respawn;
             npc.CurrentHp = state.Dead ? 0 : Math.Clamp(state.Hp,1,Math.Max(1,npc.MaxHp));
             if (!_combatMobs.TryGetValue(id,out var mob)) continue;
             mob.X = npc.WorldX;
@@ -239,6 +242,7 @@ public partial class GameplaySession
                     !e.IsRoot && !e.IsCharm && !e.IsFear && !e.IsMez && !e.IsStun && !e.IsSnare));
         }
         ResumePosts(save);
+        if (IsServer) return;
         Actors.Sync(0, _world.CameraRig.Camera.GlobalPosition);
         RefreshHudNow();
     }
