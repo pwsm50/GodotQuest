@@ -347,6 +347,9 @@ public partial class ContentWorldRenderer : Node3D
         return actor;
     }
 
+    internal AvatarAnimState? StateOf(string npcId) => _actors.GetValueOrDefault(npcId)?.AnimState;
+    internal bool CanSwim(string npcId) => _actors.GetValueOrDefault(npcId)?.AnimPlayers.Any(ap => ap.Clips.ContainsKey(AvatarAnimState.Swim)) == true;
+
     /// <summary>Plays a one-shot animation (for example Attack when the mob swings) and returns to locomotion/idle afterwards.</summary>
     public bool PlayOneShot(string npcId, AvatarAnimState state)
     {
@@ -608,11 +611,13 @@ public partial class ContentWorldRenderer : Node3D
                 AvatarAnimState want = speed < 0.15f ? AvatarAnimState.Idle
                     : speed <= PlayerController.WalkSpeed + 0.2f ? AvatarAnimState.Walk
                     : AvatarAnimState.Run;
-                if (npc.Swimming && want != AvatarAnimState.Idle && a.AnimPlayers.Any(ap => ap.Clips.ContainsKey(AvatarAnimState.Swim)))
+                // Fish have an idle animation of their own, and players one for treading water. Everyone else swims slowly on the spot.
+                bool treads = npc.Swimming && !npc.IsPlayer && want == AvatarAnimState.Idle && !ContentRuntime.IsFish(npc);
+                if (npc.Swimming && (treads || want != AvatarAnimState.Idle) && a.AnimPlayers.Any(ap => ap.Clips.ContainsKey(AvatarAnimState.Swim)))
                     want = AvatarAnimState.Swim;
                 else if (npc.Swimming && npc.IsPlayer && want == AvatarAnimState.Idle && npc.Pose == null) want = AvatarAnimState.SwimIdle;
                 float baseSpeed = want == AvatarAnimState.Walk ? PlayerController.WalkSpeed : PlayerController.RunSpeed;
-                float scale = want == AvatarAnimState.Idle
+                float scale = want == AvatarAnimState.Swim && treads ? .5f : want == AvatarAnimState.Idle
                     ? 1f
                     : want == AvatarAnimState.SwimIdle ? a.Shape is { TreadsLying: true } ? PlayerController.SwimIdleRate : 1f
                     : Mathf.Clamp(speed / baseSpeed, 0.25f, 2.5f) * Mathf.Clamp(AnimationSpeedMultiplier, 0.25f, 3f);

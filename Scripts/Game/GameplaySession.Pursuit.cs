@@ -134,7 +134,8 @@ public partial class GameplaySession
     private void EndPursuit(SpawnedNpc npc)
     {
         _pursuits.Remove(npc.Id);
-        npc.Busy = npc.Swimming = false;
+        npc.Busy = false;
+        Content.Rest(npc);
     }
 
     /// <summary>After loading a save, sends displaced spawns that are not fighting back to their posts.</summary>
@@ -153,6 +154,7 @@ public partial class GameplaySession
         foreach (SpawnedNpc npc in Content.Npcs)
         {
             npc.Busy = npc.Swimming = false;
+            if (npc.IsAlive) Content.Rest(npc);
             if (!npc.IsAlive || !save.Actors.TryGetValue(npc.Id,out var state)) continue;
             var post=state.ReturnTo;
             bool displaced=npc.Route==null && npc.Def.Point?.Box==null && MathF.Abs(npc.OffsetX-npc.Def.OffsetX)+MathF.Abs(npc.OffsetZ-npc.Def.OffsetZ)>.5f;
@@ -590,7 +592,7 @@ public partial class GameplaySession
                 npc.Yaw = MathF.Atan2(heading.X, heading.Z);
                 p.Falling = true;
                 p.FallSpeed = 0f;
-                p.FallTo = below;
+                p.FallTo = Content.FallEnd(npc, next.X, next.Z, at.Y, below);
                 Place(npc, next);
                 return;
             }
@@ -616,7 +618,12 @@ public partial class GameplaySession
             if (!IsWet(next)) next.Y = MathF.Min(next.Y, at.Y);
             float bed = _world.ClosestFloor(next.X, next.Z, next.Y, StepMeters, float.NaN);
             if (next.Y < bed) next.Y = bed;
-            if (!IsWet(next)) continue;
+            if (!IsWet(next))
+            {
+                // The bank is right ahead. Those with legs climb out here instead of swimming along it.
+                if (degrees == 0f && !float.IsNaN(bed) && !npc.Def.IsAquatic) return false;
+                continue;
+            }
             npc.Swimming = true;
             if (heading.X * heading.X + heading.Z * heading.Z > 0.01f) npc.Yaw = MathF.Atan2(heading.X, heading.Z);
             Place(npc, next);
@@ -686,7 +693,7 @@ public partial class GameplaySession
             // The player dropped here.
             p.Falling = true;
             p.FallSpeed = 0f;
-            p.FallTo = crumb.Y;
+            p.FallTo = Content.FallEnd(npc, crumb.X, crumb.Z, at.Y, crumb.Y);
             Place(npc, new Vector3(crumb.X, at.Y, crumb.Z));
             return;
         }
