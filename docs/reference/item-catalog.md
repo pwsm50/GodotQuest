@@ -23,7 +23,7 @@ Left out: 249 items that only Project Quarm has (its own tokens and event items)
 | Elemental damage | Added to the weapon's damage. The target may resist part or all of it. |
 | Bane damage | Added against the right kind of creature. Creatures have no race number here, so gnolls, skeletons and lizard men are told by name. |
 | Focus effects | Damage, healing, cast time, duration and mana cost. Only the best item counts, never for songs. Damage, healing and mana roll from 1 to the full percentage. |
-| Newer armor looks | Materials 7 and 17 to 23 show the older leather, chain, plate or monk texture, chosen by which classes wear them. |
+| Newer armor looks | Materials 17 to 23 show [the armor of Velious](equipment-looks.md). Material 7 has no texture and shows chain. |
 
 The focus and weapon rules follow the TAKP server code. The focus part was read from a summary of it, so check it before building more on it.
 

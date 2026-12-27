@@ -27,9 +27,20 @@ public partial class GameplaySession
 
     private void WireDoors()
     {
+        if (Doors == null) return;
+        Doors.Sounded += (name, door, repeat) => Sounds.AtDoor(name, door, repeat);
+        _world.WorldRoot.AddChild(Doors);
+        foreach (var door in Doors.All.Where(d => d.Def.Kind == DoorKind.Teleporter)) Platforms?.Hide(door.Rest.Origin);
+        GD.Print($"Camp Check: {Doors.All.Count} doors, levers, lifts and other objects in {_world.ZoneCode}" +
+                 (Doors.Missing.Count > 0 ? $", no model for {string.Join(", ", Doors.Missing)}" : "") + ".");
+    }
+
+    private void LoadDoors()
+    {
         DoorDef[] defs = ZoneDoorData.Load(_world.ZoneCode);
         if (defs.Length == 0) return;
-        if (EqObjectModels.Installation(_world.AssetsRoot, _world.ZoneCode) is not { } installation
+        var installations = EqObjectModels.Installations(_world.AssetsRoot, _world.ZoneCode);
+        if (installations.Count == 0
             || EqZoneMapper.TryLoad(_world.AssetsRoot, _world.ZoneCode, _world.Meta.UnitScale) is not { } mapper)
         {
             GD.PushWarning($"Camp Check: {_world.ZoneCode} has doors, but the EverQuest installation or the zone's regions map was not found, so none are shown.");
@@ -38,7 +49,7 @@ public partial class GameplaySession
         try
         {
             var wanted = defs.Where(d => !d.OutOfEra && d.Kind != DoorKind.Hidden).Select(d => d.Model).ToHashSet(StringComparer.OrdinalIgnoreCase);
-            Doors = new ZoneDoors(defs, EqObjectModels.Load(installation, _world.ZoneCode, wanted), mapper, _world.Player);
+            Doors = new ZoneDoors(defs, EqObjectModels.Load(installations, _world.ZoneCode, wanted), mapper, _world.Player);
         }
         catch (Exception ex) when (ex is IOException or InvalidDataException or UnauthorizedAccessException or ArgumentException or InvalidOperationException)
         {
@@ -46,11 +57,6 @@ public partial class GameplaySession
             return;
         }
         _doorMapper = mapper;
-        Doors.Sounded += (name, door, repeat) => Sounds.AtDoor(name, door, repeat);
-        _world.WorldRoot.AddChild(Doors);
-        foreach (var door in Doors.All.Where(d => d.Def.Kind == DoorKind.Teleporter)) Platforms?.Hide(door.Rest.Origin);
-        GD.Print($"Camp Check: {Doors.All.Count} doors, levers, lifts and other objects in {_world.ZoneCode}" +
-                 (Doors.Missing.Count > 0 ? $", no model for {string.Join(", ", Doors.Missing)}" : "") + ".");
     }
 
     /// <summary>A click in the world that hit no creature. False when it hit no door either.</summary>

@@ -197,7 +197,7 @@ internal static class DroppedItems
             };
         else if (slot != null)
         {
-            string material = row.Material switch { 1 or 4 => "leather", 2 => "chain", 3 => "plate", _ => jewelry ? "metal" : "cloth" };
+            string material = ArmorVisualDef.Older(row.Material) switch { 1 or 4 => "leather", 2 => "chain", 3 => "plate", _ => jewelry ? "metal" : "cloth" };
             item.ArmorVisual = new ArmorVisualDef { Material = material, TextureKey = material switch { "metal" => "jewelry01", "plate" => "plate01", _ => material + "01" }, TintHex = tint, Look = row.Material };
         }
         item.Description = Describe(row);

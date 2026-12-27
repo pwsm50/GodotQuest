@@ -13,7 +13,7 @@ internal enum EqModelBlend { Opaque, Masked, Faint, Half, Strong, Additive, Hidd
 
 /// <summary>
 /// Reads the door, lift and lever models of a zone from the object archives of the player's own EverQuest
-/// installation. Nothing is copied. The zone extractor only keeps objects that the zone file itself places, and
+/// installations. Nothing is copied. The zone extractor only keeps objects that the zone file itself places, and
 /// doors are placed by the server.
 /// </summary>
 internal sealed class EqObjectModels
@@ -22,44 +22,59 @@ internal sealed class EqObjectModels
     private static readonly byte[] Key = [0x95, 0x3A, 0xC5, 0x2A, 0x95, 0x7A, 0x95, 0x6A];
 
     private readonly Dictionary<string, EqModelPart[]> _models = new(StringComparer.OrdinalIgnoreCase);
-    private readonly Dictionary<string, byte[]> _files = new(StringComparer.OrdinalIgnoreCase);
+    private readonly Dictionary<string, Lazy<byte[]>> _files = new(StringComparer.OrdinalIgnoreCase);
 
     internal IReadOnlyDictionary<string, EqModelPart[]> Models => _models;
     /// <summary>The bitmap of a texture as stored: a BMP or, under the same name, a DDS.</summary>
-    internal byte[]? Texture(string name) => _files.GetValueOrDefault(name);
+    internal byte[]? Texture(string name) => _files.GetValueOrDefault(name)?.Value;
 
-    /// <summary>The EverQuest folder that this zone was extracted from, or null when it is gone. A zone without a folder of its own is from the main one.</summary>
-    internal static string? Installation(string assetsRoot, string zone)
+    /// <summary>
+    /// The EverQuest folders that are still there: the one this zone was extracted from, then the others. A zone without a folder of
+    /// its own is from the main one.
+    /// </summary>
+    internal static IReadOnlyList<string> Installations(string assetsRoot, string zone)
     {
         try
         {
             using var manifest = JsonDocument.Parse(File.ReadAllBytes(Path.Combine(assetsRoot, "manifest.json")));
-            var source = default(JsonElement);
-            bool found = manifest.RootElement.TryGetProperty("zones", out var zones) && zones.TryGetProperty(zone, out var entry) && entry.TryGetProperty("source", out source)
-                || manifest.RootElement.TryGetProperty("source", out source);
-            return found && source.GetString() is { } path && Directory.Exists(path) ? path : null;
+            string? Source(JsonElement of) => of.TryGetProperty("source", out var path) ? path.GetString() : null;
+            var folders = new List<string?>();
+            if (manifest.RootElement.TryGetProperty("zones", out var zones))
+            {
+                if (zones.TryGetProperty(zone, out var own)) folders.Add(Source(own));
+                folders.Add(Source(manifest.RootElement));
+                folders.AddRange(zones.EnumerateObject().Select(z => Source(z.Value)));
+            }
+            else folders.Add(Source(manifest.RootElement));
+            return [.. folders.OfType<string>().Distinct(StringComparer.OrdinalIgnoreCase).Where(Directory.Exists)];
         }
-        catch (Exception ex) when (ex is IOException or JsonException or UnauthorizedAccessException or InvalidOperationException) { return null; }
+        catch (Exception ex) when (ex is IOException or JsonException or UnauthorizedAccessException or InvalidOperationException) { return []; }
     }
 
+    // The two halves of the Plane of Earth share the doors between them, but only the first half has their models.
+    private static readonly Dictionary<string, string> Neighbors = new(StringComparer.OrdinalIgnoreCase) { ["poearthb"] = "poeartha" };
+
+    /// <param name="installations">Searched in this order until every model is found.</param>
     /// <param name="wanted">Only these models are built.</param>
-    internal static EqObjectModels Load(string installation, string zone, IReadOnlySet<string> wanted)
+    internal static EqObjectModels Load(IReadOnlyList<string> installations, string zone, IReadOnlySet<string> wanted)
     {
         var result = new EqObjectModels();
-        // The zone's own archive comes first, so later additions never replace it.
-        foreach (string name in new[] { $"{zone}_obj.s3d", $"{zone}_obj2.s3d", $"{zone}_2_obj.s3d", $"{zone}.s3d", "global_obj.s3d" })
+        // The zone's own archive comes first, so later additions never replace it. A few doors are held items, such as a notice
+        // board, or creatures, such as a ship.
+        var names = new List<string> { $"{zone}_obj.s3d", $"{zone}_obj2.s3d", $"{zone}_2_obj.s3d", $"{zone}.s3d", "global_obj.s3d", "gequip.s3d", $"{zone}_chr.s3d" };
+        if (Neighbors.TryGetValue(zone, out string? neighbor)) names.Add($"{neighbor}_obj.s3d");
+        foreach (string path in installations.SelectMany(i => names.Select(n => Path.Combine(i, n))))
         {
             if (result._models.Count == wanted.Count) break;
-            string path = Path.Combine(installation, name);
             if (!File.Exists(path)) continue;
             foreach (var (file, bytes) in ReadArchive(path))
-                if (file.EndsWith(".wld", StringComparison.OrdinalIgnoreCase)) result.ReadModels(bytes, wanted);
+                if (file.EndsWith(".wld", StringComparison.OrdinalIgnoreCase)) result.ReadModels(bytes.Value, wanted);
                 else result._files.TryAdd(file, bytes);
         }
         return result;
     }
 
-    private static List<(string Name, byte[] Bytes)> ReadArchive(string path)
+    private static List<(string Name, Lazy<byte[]> Bytes)> ReadArchive(string path)
     {
         byte[] data = File.ReadAllBytes(path);
         int U32(int at) => checked((int)BinaryPrimitives.ReadUInt32LittleEndian(data.AsSpan(at)));
@@ -88,9 +103,12 @@ internal sealed class EqObjectModels
         var files = rows.Where(r => r.Crc != DirectoryCrc).OrderBy(r => r.Offset).ToArray();
         using var names = new BinaryReader(new MemoryStream(Unpack(directory.Offset, directory.Size)));
         int named = Math.Min(names.ReadInt32(), files.Length);
-        var result = new List<(string, byte[])>();
+        var result = new List<(string, Lazy<byte[]>)>();
         for (int i = 0; i < named; i++)
-            result.Add((Encoding.Latin1.GetString(names.ReadBytes(names.ReadInt32())).TrimEnd('\0').ToLowerInvariant(), Unpack(files[i].Offset, files[i].Size)));
+        {
+            var (_, offset, size) = files[i];
+            result.Add((Encoding.Latin1.GetString(names.ReadBytes(names.ReadInt32())).TrimEnd('\0').ToLowerInvariant(), new Lazy<byte[]>(() => Unpack(offset, size))));
+        }
         return result;
     }
 

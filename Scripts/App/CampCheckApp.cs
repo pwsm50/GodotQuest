@@ -27,15 +27,46 @@ public abstract partial class CampCheckApp : Node3D
     private double _saveTimer;
     private bool _worldChanged;
 
+    private Task _writing = Task.CompletedTask;
+
+    /// <summary>Saves the character and the zone. Everything is on the disk when this returns.</summary>
     private bool SaveNow()
     {
+        if (!Save(out var files)) return false;
+        try
+        {
+            _writing.Wait();
+            files();
+            return true;
+        }
+        catch (Exception ex)
+        {
+            GD.PushError("Character or world save failed: " + ex.Message);
+            return false;
+        }
+    }
+
+    /// <summary>The same during play. The disk is slow enough to be seen as a stutter, so another thread writes the files, in order.</summary>
+    private void SaveSoon()
+    {
+        if (!Save(out var files)) return;
+        _writing = _writing.ContinueWith(_ =>
+        {
+            try { files(); }
+            catch (Exception ex) { GD.PushError("Character or world save failed: " + ex.Message); }
+        });
+    }
+
+    private bool Save(out Action files)
+    {
+        files = () => { };
         if (_save == null || _session?.Gameplay == null) return true;
         try
         {
             _save.Capture(_session);
-            _save.Write(CharacterSave.DirectoryPath);
+            files = _save.Writer(CharacterSave.DirectoryPath);
             if (!_session.Gameplay.WorldSaveBlocked)
-                _session.Gameplay.CaptureWorld(_save.Id).Write(WorldSave.DirectoryPath);
+                files += _session.Gameplay.CaptureWorld(_save.Id).Writer(WorldSave.DirectoryPath);
             _worldChanged = false;
             _saveTimer = 0;
             return true;
@@ -728,11 +759,8 @@ public abstract partial class CampCheckApp : Node3D
                 preview.SetBonus(StatId.Charisma,10);
                 if(CharacterCreationRules.GetAvailableDeities(preview.Race,preview.Class).Contains(DeityId.Tunare)) preview.Deity=DeityId.Tunare;
                 menu.SetDraft(preview);
-                await CaptureAsync("creation");
-                menu.DollView.AdjustZoom(6);
-                await CaptureAsync("creation-face",.25);
+                await CaptureAsync("creation", 1);
                 menu.SetDraft(CreateDefaultDraft(ClassId.Bard));
-                menu.DollView.AdjustZoom(1/menu.DollView.Zoom);
                 await CaptureAsync("creation-male",.2);
                 menu.QueueFree();
                 _menu = null;
@@ -1554,11 +1582,11 @@ public abstract partial class CampCheckApp : Node3D
     public override void _Process(double delta)
     {
         _session?.Process(delta);
-        if (_save != null && !_changingZone && (_saveTimer += delta) >= (_worldChanged ? 1 : 15))
+        if (_save != null && !_changingZone && !Entering && (_saveTimer += delta) >= (_worldChanged ? 1 : 15))
         {
             _saveTimer = 0;
             _worldChanged = false;
-            SaveNow();
+            SaveSoon();
         }
     }
 

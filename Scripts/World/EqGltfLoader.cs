@@ -16,8 +16,8 @@ namespace CampCheck.World;
 public static class EqGltfLoader
 {
     private static readonly Regex FacePattern = new(@"^([a-z]{3})he00(\d)(\d)(.*)$", RegexOptions.IgnoreCase | RegexOptions.Compiled);
-    private static readonly Dictionary<string, Dictionary<string, string>> IndexCache = new(StringComparer.OrdinalIgnoreCase);
-    private static readonly HashSet<string> LoggedMissing = new(StringComparer.OrdinalIgnoreCase);
+    private static readonly System.Collections.Concurrent.ConcurrentDictionary<string, Dictionary<string, string>> IndexCache = new(StringComparer.OrdinalIgnoreCase);
+    private static readonly System.Collections.Concurrent.ConcurrentDictionary<string, bool> LoggedMissing = new(StringComparer.OrdinalIgnoreCase);
 
     public static Node3D? LoadScene(string gltfPath, int faceIndex, string? faceCode, Action<string>? log, out string error, int bodySkin = 0, string[]? animations = null)
     {
@@ -159,7 +159,7 @@ public static class EqGltfLoader
                     foreach (string uri in missing.Distinct(StringComparer.OrdinalIgnoreCase))
                     {
                         string key = Path.GetFullPath(gltfPath) + "|" + uri;
-                        if (!LoggedMissing.Add(key)) continue;
+                        if (!LoggedMissing.TryAdd(key, true)) continue;
                         warn($"missing texture in {fileName}: '{uri}' (checked model folder, Textures, parent Textures and manifest textures)");
                         if (++reported >= 12 && missing.Count > 12)
                         {
@@ -287,7 +287,7 @@ public static class EqGltfLoader
         return "";
     }
 
-    private static readonly Dictionary<string, EqAssetsIndex?> IndexByRoot = new(StringComparer.OrdinalIgnoreCase);
+    private static readonly System.Collections.Concurrent.ConcurrentDictionary<string, EqAssetsIndex?> IndexByRoot = new(StringComparer.OrdinalIgnoreCase);
 
     private static EqAssetsIndex? TryLoadIndex(string assetsRoot)
     {

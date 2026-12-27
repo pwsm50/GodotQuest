@@ -62,11 +62,20 @@ const kindOf=d=>{
   return 'door';
 };
 
+// The mirrors and the claw of the Tower of Frozen Shadow carry whoever has the key of a floor to that floor. The database only knows
+// the keys: the server does the rest in quests/frozenshadow/player.lua of github.com/EQMacEmu/quests.
+const FLOORS=[[[2,166],660,100,40],[[4,167],670,750,75],[[16,165],170,755,175],[[27,169],-150,160,217],[[34,168],-320,725,12],[[154],10,65,310],[[1],20,250,355]];
+const SCRIPTED={frozenshadow:new Map(FLOORS.flatMap(([ids,x,y,z])=>ids.map(id=>[id,{zone:'frozenshadow',x,y,z,heading:0}])))};
+// Misspelled in the database.
+const RENAMED={TCHEST301:'TCHESTS301'};
+// The gate and the tower of the arena that replaced the old one years later. Their models are in its arena2.eqg and no older file.
+const LATER={arena:/^OB[JP]_/};
+
 const round=v=>+(+v).toFixed(2),all=new Map;
 for(const d of db.doors){
   const z=zones.get(d.zone);
   if(!z||z.expansion>LAST) continue;
-  const o={id:d.doorid,model:d.name.toUpperCase(),kind:kindOf(d),x:round(d.pos_x),y:round(d.pos_y),z:round(d.pos_z),heading:round(d.heading),type:d.opentype};
+  const o={id:d.doorid,model:d.name.toUpperCase().replace(/_ACTORDEF$/,''),kind:kindOf(d),x:round(d.pos_x),y:round(d.pos_y),z:round(d.pos_z),heading:round(d.heading),type:d.opentype};
   if(d.incline) o.incline=d.incline;
   if(d.size!==100) o.size=d.size;
   if(o.kind==='lift'||d.opentype===LIFT&&d.door_param===1) o.travel=d.door_param;
@@ -80,8 +89,11 @@ for(const d of db.doors){
   const keys=[d.keyitem,d.altkeyitem].filter(k=>items.has(k));
   // Negative means that it cannot be picked. Without a key as well, only a script opens it.
   if(keys.length||d.lockpick<0||d.keyitem) o.keys=keys;
-  if(o.kind==='teleporter') o.to={zone:d.dest_zone,x:round(d.dest_x),y:round(d.dest_y),z:round(d.dest_z),heading:round(d.dest_heading)};
-  if(!active(d,Math.max(EXPANSION,z.expansion))) o.outOfEra=true;
+  if(o.kind==='teleporter') o.to={zone:d.dest_zone.toLowerCase(),x:round(d.dest_x),y:round(d.dest_y),z:round(d.dest_z),heading:round(d.dest_heading)};
+  const scripted=SCRIPTED[d.zone]?.get(d.doorid);
+  if(scripted) { o.kind='teleporter'; o.to=scripted; }
+  o.model=RENAMED[o.model]??o.model;
+  if(!active(d,Math.max(EXPANSION,z.expansion))||LATER[d.zone]?.test(o.model)) o.outOfEra=true;
   (all.get(d.zone)??all.set(d.zone,[]).get(d.zone)).push(o);
 }
 

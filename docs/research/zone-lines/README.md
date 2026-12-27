@@ -29,6 +29,14 @@ Coordinates are the server's x, y and z. Headings run from 0 to 511, with 0 alon
 | `skyfire` | 4 | Probably Veeshan's Peak, which TAKP enters by a clicked globe |
 | `frontiermtns` | 6 | |
 | `stonebrunt` | 2 and 3 | |
+| `frozenshadow` | 26 | |
+| `nexus` | 1 | |
+| `shadeweaver` | 2 | |
+| `shadowhaven` | 5 | |
+| `umbral` | 3 and 4 | |
+| `potactics` | 4 | |
+
+The rows from Frozen Shadow on are in none of the four databases that were compared: TAKP, Quarm, a later ProjectEQ dump and one of 2004. These lines do nothing. Jaggedpine line 2 leads to Nedaria's Landing, which came after Planes of Power, so it stays closed.
 
 ## Other findings
 
@@ -36,8 +44,12 @@ Coordinates are the server's x, y and z. Headings run from 0 to 511, with 0 alon
 - **Nagafen's Lair, line 4.** Both databases send it to the Qeynos Aqueducts. It is the upper half of a tunnel whose lower half, line 10, leads to Solusek's Eye, so the game sends both there.
 - **Plane of Sky.** The volume under the islands has no number. ProjectEQ lists a line 11 at z -2000, and both databases send it to East Freeport.
 - **Paineel to the Hole.** Line 4 ends 713 units above the floor. That is a real drop.
-- **Zones without local files.** When this was written, most of Velious, Luclin and Planes of Power were not extracted, so their rows come from the database alone. [They are now](../../reference/eq-extractor.md), and 174 volumes in them have a destination here. The tables have not been built again.
-- **Rows without a volume.** Boats, scripts and doors use `zone_points` rows too. The table marks them.
+- **Swapped coordinates.** 20 rows of the Planes of Power have x and y the wrong way round. As written they lie outside the zone, and swapped they stand just above a floor. A TAKP quest script for the Plane of Time has one of them the right way round. `MIRRORED` in the generator lists them.
+- **Single corrections.** Skyshrine line 43 is a portal within Skyshrine. Plane of Tranquility line 29 needed a lower z, which another database has. Vex Thal line 1 leads to the Umbral Plains, also from another database.
+- **Real drops.** Shadow Haven lines 10 and 12 and the tree in the Plane of Mischief end above water, and Plane of Tactics line 5 ends 192 units above the arena.
+- **Rows without a volume.** Boats, scripts and doors use `zone_points` rows too. Now that the files of Velious, Luclin and Planes of Power [are extracted](../../reference/eq-extractor.md), such rows are left out there, which took the list from 761 lines to 467. Those zones are left by clicking a door or portal.
+- **Zones without a way out.** The Plane of Growth, the Plane of War (never opened) and Sunset Home (for game masters) have none in any database.
+- **Opened by a script.** Some portals only work after a raid kill or for a character with the right flag: in the Planes of Tactics, Time, Innovation, Decay, Valor, Storms and Justice and in the Tower of Solusek Ro. The game does not have these rules yet, so those portals do nothing.
 - **Clicked teleporters.** Only two door types move the player, 57 and 58. Other doors with a destination in the database do nothing with it, and the table leaves them out. Before Kunark the only ones needed are the Plane of Sky platforms.
 
 ## Boats

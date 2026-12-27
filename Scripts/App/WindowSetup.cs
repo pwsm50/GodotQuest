@@ -11,10 +11,11 @@ public static class WindowSetup
     {
         if (DisplayServer.GetName().Equals("headless", StringComparison.OrdinalIgnoreCase)) return;
 
-        if (OS.GetEnvironment("CAMP_CHECK_OFFSCREEN") == "1")
+        // "full" is the size of play, for taking times. Anything else is quicker and enough to look at.
+        if (OS.GetEnvironment("CAMP_CHECK_OFFSCREEN") is { Length: > 0 } offscreen)
         {
             DisplayServer.WindowSetFlag(DisplayServer.WindowFlags.NoFocus, true);
-            DisplayServer.WindowSetSize(new Vector2I(1720, 720));
+            DisplayServer.WindowSetSize(offscreen == "full" ? new Vector2I(TargetWidth, TargetHeight) : new Vector2I(1720, 720));
             DisplayServer.WindowSetPosition(new Vector2I(-6000, -4000));
             return;
         }

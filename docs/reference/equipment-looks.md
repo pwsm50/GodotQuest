@@ -12,11 +12,13 @@ Every item has an EverQuest material number and sometimes a color.
 | 1, 2, 3 | Leather, chain and plate textures of the race |
 | 4 | Monk armor. Only humans and erudites have it, and other races show leather. Gnomes also have a cap |
 | 10 to 16 | Robes. A mesh of its own with textures `clk04` to `clk10` |
+| 17 to 23 | The armor of Velious: two kinds each of leather, chain and plate and one for monks |
 
 - **Each part shows its own item**: chest, arms, wrist, hands, legs and feet. The first wrist wins over the second.
 - **Color** is multiplied with the texture. An item without a color keeps the texture as it is. Before, such items turned gray.
 - **Robes** replace the chest, arms and legs. They come with their own hands and feet, which still show gloves and boots. Erudites wear the matching hood.
 - **Helmets** are head meshes: one leather, one chain and one plate for each race and gender. The chosen face stays. Cloth caps do not show.
+- **Velious armor** has its own textures for every race, from the Quarm client (`quarm/global17` to `global23`). The monk kind exists only for humans and iksar. Without a texture the body shows the older leather, chain, plate or monk armor, and helmets always keep the older shape. Material 7, Kunark's scale armor, has no texture in either installation and shows chain.
 - Belts, shoulders, cloaks and jewelry never show in EverQuest.
 
 ## Held items

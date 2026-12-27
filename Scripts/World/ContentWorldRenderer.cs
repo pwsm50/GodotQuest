@@ -96,19 +96,38 @@ public partial class ContentWorldRenderer : Node3D
 
     }
 
-    /// <summary>Creates the zone's actors. Stops now and then, so that a frame can be drawn in between.</summary>
-    internal IEnumerable<object?> SpawnAll()
+    // Built, but not in the scene yet.
+    private List<Node3D>? _waiting;
+
+    /// <summary>Creates the zone's actors without putting them into the scene. Any thread may do this.</summary>
+    internal void SpawnAll()
     {
+        _waiting = new();
+        foreach (SpawnedNpc npc in _runtime.Npcs.ToArray()) SpawnActor(npc);
+        Sync(0f, null);
+    }
+
+    /// <summary>Raised for each creature that <see cref="AttachAll"/> puts into the scene, before anyone sees it.</summary>
+    internal event Action<Node3D>? Attached;
+
+    /// <summary>Puts the actors into the scene, the nearest first. Stops now and then, so that a frame can be drawn in between.</summary>
+    internal IEnumerable<object?> AttachAll(Vector3 from)
+    {
+        var all = _waiting!.OrderBy(h => h.Position.DistanceSquaredTo(from)).ToList();
+        _waiting = null;
         var clock = System.Diagnostics.Stopwatch.StartNew();
-        foreach (SpawnedNpc npc in _runtime.Npcs.ToArray())
+        foreach (var holder in all)
         {
-            SpawnActor(npc);
-            if (clock.ElapsedMilliseconds < 20) continue;
+            AddChild(holder);
+            Attached?.Invoke(holder);
+            if (clock.Elapsed.TotalMilliseconds < 4) continue;
             yield return null;
             clock.Restart();
         }
-        Sync(0f, null);
     }
+
+    /// <summary>How many times its own height away a creature can be seen. At this distance it is about five pixels high.</summary>
+    private const float SeenHeights = 200f;
 
     /// <summary>EQ glTF models face local +X; world yaw uses the +Z convention, so rotate by -90 degrees.</summary>
     public const float ModelYawOffset = -MathF.PI * 0.5f;
@@ -266,7 +285,8 @@ public partial class ContentWorldRenderer : Node3D
             NoDepthTest = false,
         };
         holder.AddChild(label);
-        AddChild(holder);
+        if (_waiting != null) _waiting.Add(holder);
+        else AddChild(holder);
 
         holder.Position = new Vector3(npc.WorldX, npc.WorldY, npc.WorldZ);
         holder.Rotation = new Vector3(0f, npc.Yaw + ModelYawOffset, 0f);
@@ -300,6 +320,8 @@ public partial class ContentWorldRenderer : Node3D
             label.Position = Vector3.Up * (actor.HeightMeters + .28f);
         });
         if(npc.Name=="Priest of Discord" && npc.Def.ModelCode=="hum") DressPriest(actor);
+        // Further away they are a few pixels high and still cost as much to draw as close by.
+        foreach (var part in NearMobTemplate.FindAll<GeometryInstance3D>(instance)) part.VisibilityRangeEnd = MathF.Max(120f, height * SeenHeights);
         return actor;
     }
 

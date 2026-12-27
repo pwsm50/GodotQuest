@@ -20,8 +20,8 @@ public sealed class EqRaceModelInfo
 /// </summary>
 public static class EqRaceModels
 {
-    private static readonly Dictionary<string, EqAssetsIndex?> IndexByRoot = new(StringComparer.OrdinalIgnoreCase);
-    private static readonly Dictionary<string, string?> PathCache = new(StringComparer.OrdinalIgnoreCase);
+    private static readonly System.Collections.Concurrent.ConcurrentDictionary<string, EqAssetsIndex?> IndexByRoot = new(StringComparer.OrdinalIgnoreCase);
+    private static readonly System.Collections.Concurrent.ConcurrentDictionary<string, string?> PathCache = new(StringComparer.OrdinalIgnoreCase);
 
     public static EqRaceModelInfo? Resolve(string assetsRoot, string code, Action<string>? log = null)
     {

@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using System.Text.Json;
 using CampCheck.Shared;
 using Godot;
@@ -25,8 +26,8 @@ internal static class GameIcons
 {
     private const int Side=108;
     private static string? _root;
-    private static readonly Dictionary<string,Image?> Sheets=new();
-    private static readonly Dictionary<string,string?> Kinds=new();
+    private static readonly ConcurrentDictionary<string,Image?> Sheets=new();
+    private static readonly ConcurrentDictionary<string,string?> Kinds=new();
     private static readonly Lazy<Dictionary<string,Dictionary<string,IconEntry>>> Table=new(()=>{
         using var stream=typeof(GameIcons).Assembly.GetManifestResourceStream("Icons.json") ?? throw new InvalidOperationException("Icons.json is not embedded");
         var options=new JsonSerializerOptions{PropertyNameCaseInsensitive=true,Converters={new System.Text.Json.Serialization.JsonStringEnumConverter()}};
@@ -129,8 +130,8 @@ internal static class GameIcons
 
     private static Image Shape(string shape)
     {
-        var image=CourtTheme.Vector(Side,Side,
-            """<radialGradient id="back" cx=".3" cy=".2" r="1"><stop stop-color="#3b3a44"/><stop offset="1" stop-color="#0c0d13"/></radialGradient>"""+shape).GetImage();
+        var image=CourtTheme.Drawing(Side,Side,
+            """<radialGradient id="back" cx=".3" cy=".2" r="1"><stop stop-color="#3b3a44"/><stop offset="1" stop-color="#0c0d13"/></radialGradient>"""+shape);
         image.Convert(Image.Format.Rgba8);
         return image;
     }

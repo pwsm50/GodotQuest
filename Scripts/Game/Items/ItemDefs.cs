@@ -80,8 +80,11 @@ public sealed class ArmorVisualDef
     /// <summary>The item's color, multiplied with the texture. White leaves the texture as it is.</summary>
     public string TintHex { get; set; } = "#FFFFFF";
     public string Material { get; set; } = "cloth";
-    /// <summary>EverQuest's material number: 0 cloth, 1 leather, 2 chain, 3 plate, 4 monk, 10 to 16 robes.</summary>
+    /// <summary>EverQuest's material number: 0 cloth, 1 leather, 2 chain, 3 plate, 4 monk, 10 to 16 robes, 17 to 23 the armor of Velious.</summary>
     public int Look { get => _look ?? Material switch { "leather" => 1, "chain" => 2, "plate" or "bronze" => 3, _ => 0 }; set => _look = value; }
+    /// <summary>The older material that a Velious one follows, for its helmet and for bodies without its textures. Its wearers are the leather, chain, plate and monk classes.</summary>
+    public int OlderLook => Older(Look);
+    public static int Older(int look) => look switch { 17 or 20 => 1, 18 or 21 => 2, 19 or 22 => 3, 23 => 4, _ => look };
     private int? _look;
 }
 

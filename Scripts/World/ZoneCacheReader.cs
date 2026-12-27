@@ -5,20 +5,6 @@ using Godot;
 
 namespace CampCheck.World;
 
-public sealed class LodRenderData
-{
-    public int Tier { get; init; }
-    public ArrayMesh Mesh { get; init; } = null!;
-    public int Triangles { get; init; }
-    public int Surfaces { get; init; }
-}
-
-public sealed class CellRenderData
-{
-    public CellMeta Meta { get; init; } = null!;
-    public List<LodRenderData> Lods { get; init; } = new();
-}
-
 /// <summary>Reads the local binary zone cache and builds GPU-resident ArrayMeshes on worker threads.</summary>
 public static class ZoneCacheReader
 {
@@ -54,25 +40,55 @@ public static class ZoneCacheReader
         return result;
     }
 
-    internal static List<CellRenderData> BuildCellMeshes(byte[][] cellBytes, ZoneCacheMeta meta, Material[] materials, FireVolumes? fire = null)
+    /// <summary>
+    /// The zone in full detail, joined by material into large blocks. What is see-through stays in the small baked cells,
+    /// because it is drawn in order of distance. Surfaces that EverQuest never shows are left out.
+    /// </summary>
+    internal static List<ZoneBlock> BuildBlocks(byte[][] cellBytes, ZoneCacheMeta meta, Material[] materials, FireVolumes? fire = null)
     {
-        var result = new List<CellRenderData>(cellBytes.Length);
+        var solid = new Dictionary<(int X, int Z), Dictionary<int, List<MeshSurfaceData>>>();
+        var result = new List<ZoneBlock>();
+        int side = Math.Max(1, (int)(ZoneRenderer.BlockMeters / meta.CellSize));
+        bool Clear(int id) => id >= 0 && id < materials.Length && materials[id] is not StandardMaterial3D { Transparency: not BaseMaterial3D.TransparencyEnum.Alpha };
+        bool Unseen(int id) => id >= 0 && id < materials.Length && materials[id] is StandardMaterial3D { AlbedoTexture: null, AlbedoColor.A: 0f, Transparency: BaseMaterial3D.TransparencyEnum.Alpha };
         for (int c = 0; c < cellBytes.Length; c++)
         {
-            CellFileData file = ZoneBinary.ReadCell(cellBytes[c]);
-            var render = new CellRenderData { Meta = meta.Cells[c] };
-            foreach (MeshLodData lod in file.Lods)
+            var cell = meta.Cells[c];
+            var surfaces = ZoneBinary.ReadCell(cellBytes[c]).Lods.First(l => l.Tier == 0).Surfaces;
+            if (fire != null) surfaces.RemoveAll(s => fire.Take(s, 0));
+            surfaces.RemoveAll(s => s.VertexCount == 0 || s.Indices.Length < 3 || Unseen(s.MaterialId));
+            var clear = surfaces.Where(s => Clear(s.MaterialId)).ToList();
+            if (BuildMesh(clear, materials) is { } own) result.Add(new ZoneBlock(cell.X, cell.Z, own, clear.Sum(s => s.TriangleCount), false));
+            var key = (Mathf.FloorToInt((float)cell.X / side), Mathf.FloorToInt((float)cell.Z / side));
+            foreach (var s in surfaces.Where(s => !Clear(s.MaterialId)))
             {
-                if (fire != null) lod.Surfaces.RemoveAll(s => fire.Take(s, lod.Tier));
-                ArrayMesh? mesh = BuildMesh(lod.Surfaces, materials);
-                if (mesh == null) continue;
-                int tris = 0, surfaces = 0;
-                foreach (var s in lod.Surfaces) { if (s.TriangleCount > 0) { tris += s.TriangleCount; surfaces++; } }
-                render.Lods.Add(new LodRenderData { Tier = lod.Tier, Mesh = mesh, Triangles = tris, Surfaces = surfaces });
+                if (!solid.TryGetValue(key, out var block)) solid[key] = block = new();
+                if (!block.TryGetValue(s.MaterialId, out var parts)) block[s.MaterialId] = parts = new();
+                parts.Add(s);
             }
-            result.Add(render);
+        }
+        foreach (var (at, block) in solid)
+        {
+            var joined = block.Select(b => Join(b.Key, b.Value)).ToList();
+            if (BuildMesh(joined, materials) is { } mesh) result.Add(new ZoneBlock(at.X, at.Z, mesh, joined.Sum(s => s.TriangleCount), true));
         }
         return result;
+    }
+
+    private static MeshSurfaceData Join(int material, List<MeshSurfaceData> parts)
+    {
+        var indices = new int[parts.Sum(p => p.Indices.Length)];
+        int at = 0, first = 0;
+        foreach (var part in parts)
+        {
+            foreach (int i in part.Indices) indices[at++] = first + i;
+            first += part.VertexCount;
+        }
+        return new MeshSurfaceData
+        {
+            MaterialId = material, Indices = indices,
+            Positions = parts.SelectMany(p => p.Positions).ToArray(), Normals = parts.SelectMany(p => p.Normals).ToArray(), Uvs = parts.SelectMany(p => p.Uvs).ToArray(),
+        };
     }
 
     public static ArrayMesh? BuildMobFarMesh(byte[] bytes, Material[] materials)

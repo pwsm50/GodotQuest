@@ -44,11 +44,11 @@ Measured in `BotFightChecks` on 2026-12-27, before and after creatures' armor, r
 
 | Fight | Before | After |
 | --- | --- | --- |
-| Raid of 23, basic gear, practice boss of 60,000 health | 517 s | 312 s |
+| Raid of 23, basic gear, practice boss of 60,000 health | 517 s | 312 to 319 s |
 | The same in best gear | 323 s | 183 s |
-| Raid in best gear, Lord Nagafen (32,000) | 367 s | 159 s |
-| Raid in best gear, Cazic Thule (32,000) | not killed in 300 s, 7 deaths | 141 s, 3 deaths |
-| Group of 5 in best gear, fire giant warrior (about 14,000) | 402 s | 198 s |
+| Raid in best gear, Lord Nagafen (32,000) | 367 s | 158 to 183 s |
+| Raid in best gear, Cazic Thule (32,000) | not killed in 300 s, 7 deaths | 130 to 141 s, 1 to 3 deaths |
+| Group of 5 in best gear, fire giant warrior (about 14,000) | 402 s | 198 to 236 s |
 | Group of 5 in best gear, four mobs of 3,750 at once | 3 killed in 400 s | all in 240 to 360 s |
 | The same in medium gear | 2 killed in 400 s | 3 |
 | The same in basic gear | 2 killed in 400 s | 2 |

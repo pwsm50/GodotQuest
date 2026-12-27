@@ -1,93 +1,38 @@
-using CampCheck.Shared;
 using Godot;
 
 namespace CampCheck.World;
 
+/// <summary>A square of the zone as one mesh, with one surface for each material.</summary>
+/// <param name="Solid">False for what light passes through, such as water. It casts no shadow.</param>
+internal sealed record ZoneBlock(int X, int Z, ArrayMesh Mesh, int Triangles, bool Solid);
+
 /// <summary>
-/// Turns baked cell/LOD meshes into MeshInstance3D nodes with visibility ranges. No vertex work happens
-/// per frame; the zone is static GPU geometry. Material slots are already bound on each ArrayMesh.
+/// Draws the zone. A whole EverQuest zone has fewer triangles than one modern character, but thousands of small pieces,
+/// and each piece costs the processor a draw call. So the zone is drawn in full detail at any distance, in large blocks.
 /// </summary>
 public partial class ZoneRenderer : Node3D
 {
-    public int CellCount { get; private set; }
-    public int LodNodeCount { get; private set; }
-    public int TotalTier0Triangles { get; private set; }
-    public int[] TierNodeCounts { get; } = new int[3];
-    public int VisibleRangeTiers { get; private set; } = 3;
-    public int OversizedCellCount { get; private set; }
+    /// <summary>The side of a block. Smaller ones hide more behind the camera, but make more draw calls.</summary>
+    internal const float BlockMeters = 512f;
 
-    public void Build(List<CellRenderData> cells, float lod1Start, float lod2Start, float farClip, float cellSize = 64f)
+    public int BlockCount { get; private set; }
+    public int DrawCount { get; private set; }
+    public int Triangles { get; private set; }
+
+    internal void Build(List<ZoneBlock> blocks)
     {
         Name = "Zone";
-        CellCount = cells.Count;
-        foreach (CellRenderData cell in cells)
+        foreach (var block in blocks)
         {
-            var lods = cell.Lods.OrderBy(l => l.Tier).ToList();
-            if (lods.Count == 0) continue;
-
-            // Godot checks visibility_range against the mesh AABB center. A cell that also holds giant
-            // geometry (sky boxes, outside-wall backdrop triangles, or a triangle too large to clip into
-            // cells) gets an AABB center far above or away from its real ground, so every tier can be
-            // hidden at once while the player stands in it. Draw such cells as one always-visible
-            // tier-0 mesh instead.
-            if (IsOversizedCell(cell.Meta, cellSize, lod1Start))
+            AddChild(new MeshInstance3D
             {
-                OversizedCellCount++;
-                LodRenderData oversized = lods.FirstOrDefault(l => l.Tier == 0) ?? lods[0];
-                AddLodNode(cell, oversized, 0f, 0f, castShadow: true);
-                continue;
-            }
-
-            for (int i = 0; i < lods.Count; i++)
-            {
-                LodRenderData lod = lods[i];
-                float begin = TierStart(lod.Tier, lod1Start, lod2Start);
-                float end = i + 1 < lods.Count
-                    ? TierStart(lods[i + 1].Tier, lod1Start, lod2Start)
-                    : farClip;
-                if (end <= begin) end = farClip;
-                AddLodNode(cell, lod, begin, end, castShadow: lod.Tier <= 1);
-            }
+                Name = $"Block_{block.X}_{block.Z}_{(block.Solid ? "solid" : "clear")}",
+                Mesh = block.Mesh,
+                CastShadow = block.Solid ? GeometryInstance3D.ShadowCastingSetting.On : GeometryInstance3D.ShadowCastingSetting.Off,
+            });
+            BlockCount++;
+            DrawCount += block.Mesh.GetSurfaceCount();
+            Triangles += block.Triangles;
         }
-    }
-
-    /// <summary>
-    /// True when tier-0 bounds leave the cell's 64 m XZ box (a huge triangle placed whole by the bake
-    /// guard) or span more than twice the tier-0 range vertically. Those cells cannot use AABB-center
-    /// visibility ranges safely.
-    /// </summary>
-    public static bool IsOversizedCell(CellMeta cell, float cellSize, float lod1Start)
-    {
-        BoundsDto b = cell.Bounds;
-        float minX = cell.X * cellSize, maxX = minX + cellSize;
-        float minZ = cell.Z * cellSize, maxZ = minZ + cellSize;
-        const float Slack = 0.25f;
-        if (b.MinX < minX - Slack || b.MaxX > maxX + Slack || b.MinZ < minZ - Slack || b.MaxZ > maxZ + Slack)
-            return true;
-        return b.MaxY - b.MinY > lod1Start * 2f;
-    }
-
-    private void AddLodNode(CellRenderData cell, LodRenderData lod, float begin, float end, bool castShadow)
-    {
-        var node = new MeshInstance3D
-        {
-            Name = $"Cell_{cell.Meta.X}_{cell.Meta.Z}_T{lod.Tier}",
-            Mesh = lod.Mesh,
-            VisibilityRangeBegin = begin,
-            VisibilityRangeEnd = end,
-            VisibilityRangeBeginMargin = 0f,
-            VisibilityRangeEndMargin = 0f,
-            CastShadow = castShadow ? GeometryInstance3D.ShadowCastingSetting.On : GeometryInstance3D.ShadowCastingSetting.Off,
-            ExtraCullMargin = 2f,
-        };
-        AddChild(node);
-        LodNodeCount++;
-        if (lod.Tier >= 0 && lod.Tier < TierNodeCounts.Length) TierNodeCounts[lod.Tier]++;
-        if (lod.Tier == 0) TotalTier0Triangles += lod.Triangles;
-    }
-
-    public static float TierStart(int tier, float lod1Start, float lod2Start)
-    {
-        return tier <= 0 ? 0f : tier == 1 ? lod1Start : lod2Start;
     }
 }

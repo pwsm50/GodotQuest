@@ -376,7 +376,7 @@ internal partial class DebugWindow : CanvasLayer
         int face=_face.Selected>=0 ? _faces[_face.Selected] : _draft.FaceIndex;
         var race=_races[_race.Selected];
         _classes=CharacterCreationRules.GetAvailableClasses(race);
-        _faces=CharacterCreationRules.GetFaces(race);
+        _faces=CharacterCreationRules.GetFaces(race,_draft.Gender);
         _class.Clear();
         _face.Clear();
         foreach(var c in _classes) _class.AddItem(ClassicCharacterData.GetClass(c).Name);

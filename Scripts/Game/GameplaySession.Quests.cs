@@ -36,14 +36,9 @@ public partial class GameplaySession
     private readonly List<int> _received = [];
     private bool _wasRewarded;
 
-    private void WireQuests()
+    private void LoadQuests()
     {
-        _ground = new GroundItems { Name = "GroundItems" };
-        _world.WorldRoot.AddChild(_ground);
-        Content.ScriptedChoice += OnScriptedChoice;
-        Journal.Notes = () => QuestRecord.Notes.Select(n => (n, QuestRecord.Entry(n, HeldByName)));
         if (Content.Zone.Scripted == null) return;
-
         _questWorld = new SessionQuestWorld(this);
         _questStage = new RehearsalWorld(_questWorld);
         var raised = Content.Zone.Scripted.Events.SelectMany(e => e.On.Append(e.Say).Concat(e.Cycle > 0 ? e.Sets.SelectMany(s => s.Types) : [])).ToHashSet();
@@ -54,6 +49,15 @@ public partial class GameplaySession
         bool Ignored(SpawnedNpc npc) => DataZone(npc.Def) == _world.ZoneCode && speakers.Contains(npc.Def.NpcTypeId);
         Quests = new QuestEngine(_questWorld) { OnlyTalks = OnlyTalks, Ignored = Ignored };
         _questTrial = new QuestEngine(_questStage, rehearses: true) { OnlyTalks = OnlyTalks, Ignored = Ignored };
+    }
+
+    private void WireQuests()
+    {
+        _ground = new GroundItems { Name = "GroundItems" };
+        _world.WorldRoot.AddChild(_ground);
+        Content.ScriptedChoice += OnScriptedChoice;
+        Journal.Notes = () => QuestRecord.Notes.Select(n => (n, QuestRecord.Entry(n, HeldByName)));
+        if (Quests == null) return;
 
         Content.Appeared += npc => { _questWorld.Forget(npc); Quests.Arrive(npc); };
         Content.Arrived += (npc, stop) => Quests.Reach(npc, stop);

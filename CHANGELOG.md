@@ -4,6 +4,16 @@
 
 All casting classes and bards now have EverQuest's own spells and songs up to level 50, 962 in all, from the game's spell file of March 2000: Complete Healing, Ice Comet, the Symbols, shaman slows, real pets, illusions, runes, rains and damage shields. Guild merchants sell the scrolls. Spells of one kind no longer add up; the stronger one holds. Some spells the game taught too early moved to their real level, such as Clarity to 29 and Greater Healing to 24, and invented ones above level 20 are gone. Test players use the new spells. See [class spells](docs/reference/class-spells.md).
 
+## Unreleased — Create character in the world, and smoother play
+
+A new character stands where EverQuest starts them, and the place changes with race and class. Any race can be picked. When it cannot be the chosen class, the race's usual class takes over. The face buttons show the real faces (eight, or seven for human and dwarf women, as the models have), and the classes show EverQuest's own moving pictures, copied once from the local install. New characters begin at EverQuest's coordinates and facing instead of on a ring around the zone's middle.
+
+Enter World starts the swing at once and loads the game behind it. The swing lasts as long as the loading, but never less than 2.4 seconds. Zones are drawn in 512 m blocks, creatures far away are not drawn, and saving writes its files on another thread.
+
+## Unreleased — Velious armor, and gaps filled in the later zones
+
+About 1,100 armor pieces from Velious and later show their own textures on all 24 bodies, in place of the older leather, chain, plate and monk armor. The mirrors in the Tower of Frozen Shadow take you to a floor when you hold its key. Zone lines and portals in the Planes of Power that dropped you outside the zone now land on the ground, and the doors, crates and boards that were invisible show. The later zones stay closed in normal play.
+
 ## Unreleased — Melee damage and rest as in EverQuest
 
 Armor of creatures took about 80% off every weapon blow at level 50. Blows now use EverQuest's own roll of offense against mitigation, for you, pets, guards and test players. Health and mana come back by themselves, faster when you sit, and much faster for those who can meditate. Casting needs you to stand, and whatever hits you while you sit always hits for full damage. See [combat](docs/reference/combat-movement.md#blows-and-armor).
