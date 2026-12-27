@@ -1,0 +1,125 @@
+using CampCheck.Game.Characters;
+using CampCheck.Game.Combat;
+using CampCheck.Game.Content;
+using Godot;
+
+namespace CampCheck.World;
+
+/// <summary>Swings, impacts, grunts and splashes, placed where they happen.</summary>
+internal sealed partial class CombatSounds : Node3D
+{
+    private static Task<ClassicSounds>? _shared;
+    private static string? _root;
+    private readonly WorldSession _world;
+    private readonly GameplaySession _game;
+    private readonly AudioStreamPlayer _underwater = new() { VolumeDb = -12f };
+    private bool _wasSwimming, _wasSubmerged;
+    private float _hurtPause;
+    private int _playing;
+
+    internal CombatSounds(WorldSession world, GameplaySession game)
+    {
+        Name = "CombatSounds";
+        _world = world;
+        _game = game;
+        if (_shared == null || _root != world.AssetsRoot)
+        {
+            _root = world.AssetsRoot;
+            _shared = Task.Run(() => new ClassicSounds(world.AssetsRoot));
+        }
+        AddChild(_underwater);
+        CombatEngine combat = game.Combat;
+        combat.PlayerSwung += _ => AtPlayer("swing", -4f);
+        combat.PlayerStruck += (mob, skill, hit) => { if (hit) AtMob(mob, WeaponSound(skill)); };
+        combat.AbilityCast += ability =>
+        {
+            if (ability.Kind == AbilityKind.Ability && ability.DamageMax > 0f)
+                AtPlayer(ability.Name.Contains("Kick") ? "kickhit" : ability.Name.Contains("Bash") ? "bashshld" : ability.Name.Contains("stab") ? "stab" : "punchhit");
+        };
+        combat.CombatText += (mob, kind, value) =>
+        {
+            if (kind != "Damage" || value >= 0) return;
+            // Voices overlap badly when several attackers land together.
+            if (mob == null) { if (_hurtPause <= 0f) { _hurtPause = .5f; AtPlayer(Voice("gethit" + Random.Shared.Next(1, 5))); } }
+            else if (mob.IsAlive) AtMob(mob, MobSound(mob, "hit"), -3f);
+        };
+        combat.MobSwung += mob => AtMob(mob, MobSound(mob, "att"), -3f);
+        combat.DamageReceived += (_, _) => AtPlayer("flshhit" + Random.Shared.Next(1, 3), -4f);
+        combat.MobKilled += mob => AtMob(mob, MobSound(mob, "die"));
+        combat.PlayerDied += () => AtPlayer(Voice("death_"));
+    }
+
+    internal static string WeaponSound(string skill)
+        => skill == SkillDatabase.HandToHand ? "punchhit"
+            : skill is SkillDatabase.OneHandBlunt or SkillDatabase.TwoHandBlunt ? "club"
+            : skill == SkillDatabase.OneHandPiercing ? "stab" : "flshhit" + Random.Shared.Next(1, 3);
+
+    /// <summary>The player's own voice: sex, then b for the big races and l for the little ones.</summary>
+    private string Voice(string stem)
+        => stem + (_game.Character.Gender == GenderId.Female ? "f" : "m") + _game.Character.Race switch
+        {
+            RaceId.Barbarian or RaceId.Ogre or RaceId.Troll => "b",
+            RaceId.Dwarf or RaceId.Gnome or RaceId.Halfling => "l",
+            _ => "",
+        };
+
+    /// <summary>Classic files are named after the creature, some with an underscore and some without.</summary>
+    internal static string[] MobSounds(string model, string act)
+    {
+        string code = model.ToLowerInvariant();
+        code = code.Length > 3 ? code[..3] : code;
+        string? voice = code switch
+        {
+            "orc" => "orc_", "wol" or "woe" => "wolf_", "ske" => "skel_", "spi" => "spid_", "bat" => "bat_", "was" or "bee" => "wasp_",
+            "gob" => "gob_", "gnn" => "gnoll", "brm" or "brf" => "brown", "pif" => "pixie", "faf" or "fam" => "fairy", "drk" or "fdr" => "drake",
+            "all" => "gator", "sna" => "snake", "gho" => "ghost", "ghu" => "ghoul", "bas" => "basil", "bet" => "beetl", "gor" => "goril",
+            "lim" or "lif" => "lizas", "sha" => "shark", "ked" => "kedge", "gia" => "giant", "wer" => "werew", "fro" => "frogg", _ => null,
+        };
+        if (voice == "skel_" && act == "att") return ["skelatt1", "skelatt2"];
+        if (voice != null) return [voice + act];
+        bool person = code is "hum" or "huf" or "him" or "hif" or "elm" or "elf" or "ham" or "haf" or "erm" or "erf" or "dam" or "daf";
+        string sex = code.EndsWith('f') ? "f" : "m";
+        return !person || act == "att" ? [] : act == "die" ? ["death_" + sex] : ["gethit1" + sex, "gethit2" + sex, "gethit3" + sex];
+    }
+
+    private string MobSound(CombatMob mob, string act)
+    {
+        string[] choices = _game.Content.FindNpc(mob.DefId) is { } npc ? MobSounds(npc.Def.ModelCode, act) : [];
+        return choices.Length == 0 ? "" : choices[Random.Shared.Next(choices.Length)];
+    }
+
+    private void AtPlayer(string name, float volume = 0f) { if (_world.Player is { } player) Play(name, player.GlobalPosition + Vector3.Up, volume); }
+    private void AtMob(CombatMob mob, string name, float volume = 0f) => Play(name, new Vector3(mob.X, mob.Y + 1f, mob.Z), volume);
+
+    private void Play(string name, Vector3 at, float volume)
+    {
+        if (name.Length == 0 || _playing >= 16 || DisplayServer.GetName() == "headless" || _shared is not { IsCompletedSuccessfully: true }) return;
+        if (_shared.Result.Get(name) is not { } sound) return;
+        var player = new AudioStreamPlayer3D { Stream = sound, VolumeDb = volume, UnitSize = 9f, MaxDistance = 60f, PitchScale = .96f + Random.Shared.NextSingle() * .08f };
+        AddChild(player);
+        player.GlobalPosition = at;
+        _playing++;
+        player.Finished += () => { _playing--; player.QueueFree(); };
+        player.Play();
+    }
+
+    public override void _Process(double delta)
+    {
+        _hurtPause -= (float)delta;
+        if (_world.Player is not { } body || _world.Water is not { } water) return;
+        if (body.IsSwimming != _wasSwimming)
+        {
+            _wasSwimming = body.IsSwimming;
+            AtPlayer(_wasSwimming ? "waterin" : "waterout", -4f);
+        }
+        bool submerged = water.Contains(_world.CameraRig.Camera.GlobalPosition);
+        if (submerged == _wasSubmerged) return;
+        _wasSubmerged = submerged;
+        if (!submerged) { _underwater.Stop(); return; }
+        if (DisplayServer.GetName() == "headless" || _shared is not { IsCompletedSuccessfully: true } || _shared.Result.Get("watundlp") is not { } loop) return;
+        loop.LoopMode = AudioStreamWav.LoopModeEnum.Forward;
+        loop.LoopEnd = (int)(loop.GetLength() * loop.MixRate);
+        _underwater.Stream = loop;
+        _underwater.Play();
+    }
+}

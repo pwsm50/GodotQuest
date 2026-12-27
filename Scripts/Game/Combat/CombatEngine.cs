@@ -30,8 +30,11 @@ public sealed class CombatMob
     public int CoinReward { get; set; }
     public bool Aggroed { get; set; }
     public bool AggroPet { get; set; }
-    /// <summary>-1 means the mob can aggro on the player; watch uses a non-negative sentinel.</summary>
-    public int AggroTargetId { get; set; } = -1;
+    /// <summary>Starts a fight with a player who comes close. Everything else waits to be attacked.</summary>
+    public bool AttacksOnSight { get; set; }
+    /// <summary>Running away. It only hits back while cornered.</summary>
+    public bool Fleeing { get; set; }
+    public bool Cornered { get; set; }
     public string Abilities { get; set; } = "";
     public string Flags { get; set; } = "";
     /// <summary>Distance from the middle of the body to its edge. Large creatures reach, and can be reached, from farther out.</summary>
@@ -49,6 +52,8 @@ public sealed class CombatMob
     }
     /// <summary>Counts down while the mob waits between swings; the engine owns this.</summary>
     public float AttackTimer { get; set; }
+    /// <summary>Counts down from the start of a swing to the moment it lands.</summary>
+    internal float StrikeTimer { get; set; }
     public float EffectTickAccum { get; set; }
     public List<ActiveEffect> Effects { get; } = new();
 
@@ -59,6 +64,7 @@ public sealed class CombatMob
     public bool IsFeared => Effects.Any(e => e.IsFear);
     public bool IsRooted => Effects.Any(e => e.IsRoot);
     public bool IsCharmed => Effects.Any(e => e.IsCharm);
+    public bool IsLulled => Effects.Any(e => e.IsLull);
     public bool IsControlled => IsStunned || IsMezzed || IsFeared;
     public float SlowPercent => Math.Clamp(Effects.Sum(e => Math.Max(0f, e.SlowPct)), 0f, 85f);
     public float SnarePercent => Math.Clamp(Effects.Where(e => e.IsSnare).Sum(e => Math.Max(0f, e.SlowPct)), 0f, 85f);
@@ -135,6 +141,8 @@ public sealed class CombatEngine
     public const float MeleeReachMeters = 3.0f;
     /// <summary>Half of the arc in front of the player in which melee attacks can land.</summary>
     public const float MeleeFacingDegrees = 60f;
+    /// <summary>Time from the start of a swing until it lands, matched to the attack animations.</summary>
+    public const float ImpactSeconds = 0.3f;
     public const float SpellRangeMeters = 40f;
     public const float SongRangeMeters = 30f;
     public const float PbaERadiusMeters = 20f;
@@ -151,6 +159,10 @@ public sealed class CombatEngine
 
     private bool _autoAttack;
     private float _swingTimer;
+    private CombatMob? _strikeTarget;
+    private float _strikeTimer;
+    private bool _engagedSinceArmed;
+    private float _rangeWarning;
     private AbilityDef? _casting;
     private CombatMob? _castTarget;
     private float _castRemaining;
@@ -220,6 +232,9 @@ public sealed class CombatEngine
     public event Action<CombatMob?,string,int>? CombatText;
     public event Action<AbilityDef,CombatMob?,bool>? VisualEffect;
     public event Action<CombatMob>? MobSwung;
+    public event Action<CombatMob>? PlayerSwung;
+    /// <summary>The player's weapon reached the target. The skill id says what kind of weapon, the flag whether it hit.</summary>
+    public event Action<CombatMob, string, bool>? PlayerStruck;
     public event Action<CombatMob, int>? DamageReceived;
     public event Action<AbilityDef>? AbilityCast;
     public event Action<string>? AbilityLearned;
@@ -562,7 +577,7 @@ public sealed class CombatEngine
     private static bool HasEffectPayload(AbilityDef a)
         => a.DurationSeconds > 0f || a.StatModifiers.Count > 0 || a.ResistModifiers.Count > 0 || a.AcModifier != 0 ||
            a.HpPerTick != 0 || a.ManaPerTick != 0 || a.RunSpeedPct != 0f || a.HastePct != 0f || a.SlowPct != 0f ||
-           a.HasFlag("root") || a.HasFlag("mez") || a.HasFlag("stun") || a.HasFlag("silence") || a.HasFlag("charm") || a.HasFlag("fear");
+           a.HasFlag("root") || a.HasFlag("mez") || a.HasFlag("stun") || a.HasFlag("silence") || a.HasFlag("charm") || a.HasFlag("fear") || a.HasFlag("lull");
 
     private static ActiveEffect BuildEffect(AbilityDef a, float power = 1f)
     {
@@ -592,6 +607,7 @@ public sealed class CombatEngine
             IsStun = a.HasFlag("stun"),
             IsSilence = a.HasFlag("silence"),
             IsCharm = a.HasFlag("charm"),
+            IsLull = a.HasFlag("lull"),
             IsFear = a.HasFlag("fear"),
             IconGlyph = string.IsNullOrEmpty(a.Name) ? "*" : a.Name.Substring(0, 1).ToUpperInvariant(),
         };
@@ -604,7 +620,7 @@ public sealed class CombatEngine
         int existing = mob.Effects.FindIndex(e => string.Equals(e.Id, copy.Id, StringComparison.OrdinalIgnoreCase));
         if (existing >= 0) mob.Effects[existing] = copy;
         else mob.Effects.Add(copy);
-        mob.Aggroed = true;
+        if (!copy.IsLull) mob.Aggroed = true;
         // Charm keeps the effect on the mob; CombatMob.IsCharmed / IsControlled read it dynamically.
     }
 
@@ -731,16 +747,22 @@ public sealed class CombatEngine
     {
         if (!_player.IsAlive) return false;
         if (Target == null || !Target.IsAlive) { Message?.Invoke("You have no target."); return false; }
-        if (!InMeleeRange(Target)) { Message?.Invoke("Your target is too far away."); return false; }
         if (_player.IsStunned || _player.IsMezzed) { Message?.Invoke("You cannot act."); return false; }
         if (_feigned) { _feigned = false; _feignTimer = 0f; }
+        // Attack can be armed from any distance. The first swing starts the fight.
         _autoAttack = true;
-        Target.Aggroed = true;
+        _engagedSinceArmed = false;
+        _rangeWarning = 3f;
+        if (!InMeleeRange(Target)) Message?.Invoke("Your target is too far away, get closer!");
         if (_swingTimer <= 0f) _swingTimer = 0.35f;
         return true;
     }
 
-    public void StopAutoAttack() => _autoAttack = false;
+    public void StopAutoAttack()
+    {
+        _autoAttack = false;
+        _strikeTarget = null;
+    }
 
     private const string FacingMessage = "You cannot see your target.";
 
@@ -781,11 +803,30 @@ public sealed class CombatEngine
     private void TickAutoAttack(float dt)
     {
         if (!_autoAttack) return;
-        if (!HasEngagedEnemy()) { StopAutoAttack(); return; }
+        bool engaged = HasEngagedEnemy();
+        _engagedSinceArmed |= engaged;
+        // Stay armed while closing in, and disarm once the fight is over.
+        if (!engaged && (_engagedSinceArmed || Target is not { IsAlive: true })) { StopAutoAttack(); return; }
+        if (_strikeTarget != null)
+        {
+            _strikeTimer -= dt;
+            if (_strikeTimer <= 0f)
+            {
+                CombatMob struck = _strikeTarget;
+                _strikeTarget = null;
+                if (struck.IsAlive) PlayerMeleeSwing(struck);
+                if (!_autoAttack) return;
+            }
+        }
         // Stay armed while engaged, but never pick a replacement target for the player.
         if (Target == null || !Target.IsAlive || Target.IsCharmed) return;
         if (!_player.IsAlive || _player.IsStunned || _player.IsMezzed || _feigned) return;
-        if (!InMeleeRange(Target)) return;
+        if (!InMeleeRange(Target))
+        {
+            _rangeWarning -= dt;
+            if (_rangeWarning <= 0f) { _rangeWarning = 5f; Message?.Invoke("Your target is too far away, get closer!"); }
+            return;
+        }
         _facingWarning -= dt;
         if (!IsFacing(Target))
         {
@@ -795,7 +836,10 @@ public sealed class CombatEngine
         _swingTimer -= dt;
         if (_swingTimer > 0f) return;
         _swingTimer = GetWeaponDelaySeconds();
-        PlayerMeleeSwing(Target);
+        Target.Aggroed = true;
+        _strikeTarget = Target;
+        _strikeTimer = ImpactSeconds;
+        PlayerSwung?.Invoke(Target);
     }
 
     private void PlayerMeleeSwing(CombatMob mob)
@@ -809,7 +853,9 @@ public sealed class CombatEngine
                           (mob.Level - _player.Level) * 0.035f;
         hitChance = Math.Clamp(hitChance, 0.2f, 0.95f);
         RollSkillUp(skillId);
-        if (_rng.NextDouble() > hitChance) { CombatText?.Invoke(mob,"Miss",0); return; }
+        bool hit = _rng.NextDouble() <= hitChance;
+        PlayerStruck?.Invoke(mob, skillId, hit);
+        if (!hit) { CombatText?.Invoke(mob,"Miss",0); return; }
 
         int weaponDamage;
         if (weapon != null && weapon.IsWeapon && weapon.WeaponDamage > 0) weaponDamage = weapon.WeaponDamage;
@@ -879,6 +925,8 @@ public sealed class CombatEngine
         mob.Effects.Clear();
         mob.Aggroed = false;
         mob.AggroPet = false;
+        mob.Fleeing = mob.Cornered = false;
+        mob.StrikeTimer = 0f;
         if (ReferenceEquals(Target, mob)) Target = null;
         if (_autoAttack && !HasEngagedEnemy()) StopAutoAttack();
         if (_pet != null && ReferenceEquals(_pet.Target, mob)) _pet.Target = null;
@@ -955,7 +1003,6 @@ public sealed class CombatEngine
     private void MobAttacksPlayer(CombatMob mob)
     {
         if (!_player.IsAlive || !mob.IsAlive || _feigned || mob.IsControlled || mob.IsCharmed) return;
-        MobSwung?.Invoke(mob);
         // Defensive pet takes the blow when it has aggro and is alive.
         PetState? pet = _pet != null && _pet.IsAlive && mob.AggroPet ? _pet : null;
         int targetAc = pet != null ? 10 + pet.Level * 3 : _player.ArmorClass + _player.GetSkill(SkillDatabase.Defense) / 5;
@@ -1138,17 +1185,23 @@ public sealed class CombatEngine
             if (!mob.IsAlive) continue;
             TickMobEffects(mob, dt);
             if (!mob.IsAlive) continue;
-            if (!mob.Aggroed || _feigned) continue;
+            if (!mob.Aggroed || _feigned) { mob.StrikeTimer = 0f; continue; }
+            if (mob.StrikeTimer > 0f)
+            {
+                mob.StrikeTimer -= dt;
+                if (mob.StrikeTimer <= 0f) MobAttacksPlayer(mob);
+                if (!_player.IsAlive) break;
+            }
             if (mob.IsControlled || mob.IsCharmed) continue;
             // A mob in pursuit keeps its swing ready but cannot land it until it catches up.
-            if (!InMeleeRange(mob)) continue;
+            if (!InMeleeRange(mob) || mob.Fleeing && !mob.Cornered) continue;
             if (mob.AttackTimer <= 0f) mob.AttackTimer = 0.8f;
             float slowScale = Math.Clamp(1f - mob.SlowPercent / 100f, 0.2f, 1f);
             mob.AttackTimer -= dt * slowScale;
             if (mob.AttackTimer > 0f) continue;
             mob.AttackTimer = Math.Max(0.5f, mob.AttackDelaySeconds);
-            MobAttacksPlayer(mob);
-            if (!_player.IsAlive) break;
+            MobSwung?.Invoke(mob);
+            mob.StrikeTimer = ImpactSeconds;
         }
     }
 
@@ -1312,6 +1365,9 @@ public sealed class CombatEngine
         engine.AddMob(orc);
         engine.SetTarget(orc);
         Check(engine.StartAutoAttack(), "warrior could not start auto-attack");
+        // Arming alone angers nobody, so let the first swing begin the fight.
+        for (int i = 0; i < 20 && !orc.Aggroed; i++) engine.Tick(.1f);
+        Check(orc.Aggroed && orc.IsAlive, "the first swing did not start the fight");
         engine.SetTarget(null);
         engine.Tick(.01f);
         Check(engine.IsAutoAttacking && engine.Target == null, "clearing the target during combat disarmed auto-attack");
@@ -1347,8 +1403,24 @@ public sealed class CombatEngine
         duel.SetPlayerFacing(0f);
         for (int i = 0; i < 50; i++) duel.Tick(0.1f);
         Check(swings == 0, "mob hit the player from outside melee range");
-        Check(!duel.StartAutoAttack() && !duel.TryUseAbility("warrior_kick"), "player started melee from outside melee range");
+        Check(!duel.TryUseAbility("warrior_kick"), "player kicked from outside melee range");
+        boar.Aggroed = false;
+        Check(duel.StartAutoAttack(), "auto-attack should arm out of range");
+        for (int i = 0; i < 50; i++) duel.Tick(0.1f);
+        Check(duel.IsAutoAttacking && !boar.Aggroed && boar.Hp == boar.MaxHp, "armed attack reached or angered a distant mob");
         boar.Z = 2f;
+        for (int i = 0; i < 20 && !boar.Aggroed; i++) duel.Tick(0.1f);
+        Check(boar.Aggroed, "armed attack did not start on closing in");
+        boar.Hp = boar.MaxHp;
+        duel.StopAutoAttack();
+        boar.Fleeing = true;
+        swings = 0;
+        for (int i = 0; i < 40; i++) duel.Tick(0.1f);
+        Check(swings == 0, "a fleeing mob attacked");
+        boar.Cornered = true;
+        for (int i = 0; i < 40; i++) duel.Tick(0.1f);
+        Check(swings > 0, "a cornered mob did not fight back");
+        boar.Fleeing = boar.Cornered = false;
         duel.SetPlayerFacing(MathF.PI);
         Check(duel.StartAutoAttack(), "auto-attack should arm while facing away");
         for (int i = 0; i < 60; i++) duel.Tick(0.1f);

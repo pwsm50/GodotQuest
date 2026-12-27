@@ -14,6 +14,7 @@ public partial class PlayerController : CharacterBody3D
 {
     public const float RunSpeed = 5.6f;
     public const float WalkSpeed = 2.2f;
+    public const float SwimSpeedFactor = 0.7f;
     public const float JumpHeightMeters = 1.2f;
     public const float Gravity = 24f;
     public const float StepHeight = 1.0f;
@@ -105,6 +106,14 @@ public partial class PlayerController : CharacterBody3D
     public string CurrentClip => _currentClip ?? "";
     public bool IsDead => _dead;
     public bool IsSwimming => _swimming;
+    /// <summary>True while a swing, flinch or cast gesture is playing.</summary>
+    public bool InOneShot => _oneShotState.HasValue;
+    internal WaterRegions? Water { get; set; }
+
+    // Swimming starts with the water at the chest and ends well below that, so the edge does not flicker
+    // and a swimmer lies near the surface.
+    private bool Submerged(float bodyFraction, float lift = 0f)
+        => Water?.Contains(GlobalPosition + Vector3.Up * (_visualHeight * bodyFraction + lift)) == true;
     public bool IsSitting => _sitting;
     public bool IsCrouching => _crouching;
     public bool InCombat => _inCombat;
@@ -402,6 +411,8 @@ public partial class PlayerController : CharacterBody3D
             else if (jumpPressed) _spaceWindow = .32;
         }
         bool grounded = IsOnFloor();
+        // The swimming pose lies low on the body, so a floating swimmer rides high. Shallow ground ends the swim.
+        _swimming = !Flying && (_swimming ? Submerged(.1f) && (!grounded || Submerged(.6f)) : Submerged(.7f));
         float runSpeed = MathF.Max(0.5f, MoveSpeedMetersPerSecond);
         float speed = DebugMovement ? DebugSpeed : walk ? WalkSpeed * (runSpeed / RunSpeed) : runSpeed;
         Vector3 horizontalBefore;
@@ -411,6 +422,21 @@ public partial class PlayerController : CharacterBody3D
         {
             horizontalBefore = wishDir * speed;
             Velocity = horizontalBefore + Vector3.Up * ((jumpHeld ? 1 : 0) - (walk ? 1 : 0)) * speed;
+        }
+        else if (_swimming)
+        {
+            speed *= SwimSpeedFactor;
+            // Forward follows the camera's tilt, so looking down dives. Space rises.
+            float pitch = _dead || moveInput.Y == 0f || legacyCameraRelative ? 0f : _camera.SwimPitch * MathF.Sign(moveInput.Y);
+            horizontalBefore = wishDir * speed * MathF.Cos(pitch);
+            float rise = _dead ? -.6f : MathF.Sin(pitch) * speed * MathF.Min(1f, wishDir.Length()) + (jumpHeld ? speed * .8f : 0f);
+            // Float with the head out of the water instead of leaping from it.
+            if (rise > 0f && !Submerged(.2f, rise * dt)) rise = 0f;
+            Vector3 drift = Velocity.MoveToward(new Vector3(horizontalBefore.X, rise, horizontalBefore.Z), 34f * dt);
+            if (rise == 0f && drift.Y > 0f) drift.Y = 0f;
+            Velocity = drift;
+            grounded = false;
+            jumpPressed = false;
         }
         else if (grounded)
         {
@@ -445,9 +471,9 @@ public partial class PlayerController : CharacterBody3D
             Velocity = new Vector3(Velocity.X, JumpSpeed, Velocity.Z);
             grounded = false;
         }
-        if ((!Flying || _dead) && !grounded)
+        if ((!Flying || _dead) && !grounded && !_swimming)
             Velocity = new Vector3(Velocity.X, Velocity.Y - Gravity * dt, Velocity.Z);
-        else if (!Flying && Velocity.Y < 0f)
+        else if (!Flying && !_swimming && Velocity.Y < 0f)
             Velocity = new Vector3(Velocity.X, 0f, Velocity.Z);
 
         Vector3 before = GlobalPosition;
@@ -469,7 +495,7 @@ public partial class PlayerController : CharacterBody3D
         _modelRoot.Rotation = new Vector3(0f, FacingYaw + ModelFacingOffsetYaw, 0f);
 
         // Track the airborne apex so short jumps never switch to the Fall animation.
-        if (IsOnFloor())
+        if (IsOnFloor() || _swimming)
         {
             _airborne = false;
         }
@@ -502,7 +528,7 @@ public partial class PlayerController : CharacterBody3D
         // Animate at the distance covered along the hill, excluding vertical stair snaps.
         float strideSpeed = runningOnGround && IsOnFloor()
             ? Math.Min(actualDelta.Length() / dt, horizontalBefore.Length()) : planarSpeed;
-        UpdateAnimation(strideSpeed, IsOnFloor());
+        UpdateAnimation(_swimming ? Velocity.Length() : strideSpeed, IsOnFloor() || _swimming);
 
         // A long drop from a platform can still have valid terrain below it.
         // Wait until the entire capsule is below every collision triangle in the zone.
@@ -818,7 +844,6 @@ public partial class PlayerController : CharacterBody3D
         _currentState = AvatarAnimState.Idle;
     }
 
-    public void SetSwimming(bool swimming) => _swimming = swimming;
     public void SetSitting(bool sitting) => _sitting = sitting;
     public void SetCrouching(bool crouching) => _crouching = crouching;
     public void SetCombat(bool inCombat) => _inCombat = inCombat;

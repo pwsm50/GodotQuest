@@ -56,6 +56,7 @@ public static partial class ClassicZoneContentDatabase
             // The tavern pair share a spawn and can be fought without affecting other townsfolk.
             if (row.Id == 9152) npc.IsAttackable = true;
             npc.ModelCode = row.Model;
+            if (npc.Kind == NpcKind.Mob) { npc.OnlyOrcsAttack = true; npc.AggroRangeMeters = 9f; }
             npc.Level = row.Level;
             npc.HeightFeet = row.Size;
             npc.MaxHp = row.Hp;

@@ -1,5 +1,11 @@
 # Camp Check changelog
 
+## Unreleased — Aggro, fleeing, swimming, sounds and water
+
+Orcs in Greater Faydark attack on sight, and a hurt mob calls nearby mobs of its own kind. Lone hurt mobs flee. Attack can be armed from any distance and starts on closing in. Melee damage lands 0.3 s into the swing, with a flinch and the classic sounds read from the installed EverQuest client. The player can swim. A shader replaces the painted water and waterfall textures, and the view tints and wobbles slightly under water. Mobs still stack inside each other on purpose. See [combat movement](docs/reference/combat-movement.md) and [water](docs/reference/water.md).
+
+CAMP_CHECK_FEEL_ONLY chase, guards, temper, swim and dive passed headlessly, as did the combat, Faydark, slopes and chat checks. The full self-test has the same nine failures as before. Water was viewed only in Butcherblock. Waterfalls and other zones, and the sounds as heard in play, remain unverified.
+
 ## Unreleased — Combat feel
 
 Mobs chase at 96% of the default run speed, stop inside melee range and never leash unless flagged as a raid boss. They steer around obstacles, follow the player's trail between levels and swim in three dimensions. Player melee needs range and facing. Guards attack nearby mobs and return to their posts. Spell sheets now play one frame at a time and the right way up. See [combat movement](docs/reference/combat-movement.md).

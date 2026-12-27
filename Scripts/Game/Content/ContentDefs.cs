@@ -132,6 +132,29 @@ public sealed class NpcDef
     public string Notes { get; set; } = "";
 
     public bool IsMerchant => Kind == NpcKind.Merchant || SellsItems.Count > 0 || !string.IsNullOrEmpty(SellsSpells);
+    /// <summary>Everything except orcs leaves strangers alone here, as in classic Greater Faydark.</summary>
+    public bool OnlyOrcsAttack { get; set; }
+
+    private bool Named(params string[] words) => words.Any(w => System.Text.RegularExpressions.Regex.IsMatch(Name, @"\b" + w, System.Text.RegularExpressions.RegexOptions.IgnoreCase));
+
+    public bool IsUndead => Named("skeleton", "zombie", "ghoul", "ghost", "spectre", "spectral", "wraith", "mummy", "undead", "lich", "revenant");
+
+    /// <summary>Creatures of one group help each other. Null for animals and loners.</summary>
+    public string? SocialGroup => Kind != NpcKind.Mob ? null
+        : Named("orc") ? "orc" : Named("goblin") ? "goblin" : Named("gnoll") ? "gnoll" : Named("kobold") ? "kobold"
+        : Named("bandit", "brigand") ? "bandit" : Named("faerie", "pixie") ? "faerie" : Named("brownie") ? "brownie"
+        : Named("lizard") ? "lizardman" : Named("minotaur") ? "minotaur" : null;
+
+    /// <summary>
+    /// Hostile races and the undead attack on sight, wildlife does not.
+    /// See docs/reference/combat-movement.md for the source.
+    /// </summary>
+    public bool AttacksOnSight => Kind == NpcKind.Mob && IsAttackable
+        && (SocialGroup == "orc" || !OnlyOrcsAttack && (IsUndead || SocialGroup is "goblin" or "gnoll" or "kobold" or "bandit" or "lizardman" or "minotaur"));
+
+    /// <summary>The undead and raid bosses fight to the end.</summary>
+    public bool RunsWhenHurt => !IsUndead && !IsRaidBoss && !Named("golem", "elemental", "willowisp");
+
     /// <summary>Fish and the like never leave the water. Everything else can swim but prefers land.</summary>
     public bool IsAquatic
     {

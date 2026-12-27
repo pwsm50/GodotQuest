@@ -152,9 +152,11 @@ public abstract partial class CampCheckApp : Node3D
             string feel = OS.GetEnvironment("CAMP_CHECK_FEEL_ONLY");
             if (feel != "")
             {
-                await StartWorldAsync(opts,false,CreateDefaultDraft(),feel=="swim" ? "butcher" : "gfaydark",null,"Combat checks");
+                await StartWorldAsync(opts,false,CreateDefaultDraft(),feel is "swim" or "dive" or "water" ? "butcher" : "gfaydark",null,"Combat checks");
                 if (_session?.Gameplay is not {} feelGame) { GetTree().Quit(1); return; }
                 await ToSignal(GetTree().CreateTimer(.4),SceneTreeTimer.SignalName.Timeout);
+                if (feel=="dive") { GetTree().Quit(await CheckDivingAsync() ? 0 : 1); return; }
+                if (feel=="water") { await CaptureWaterAsync(feelGame); GetTree().Quit(0); return; }
                 if (feel=="fx") { await CaptureEffectsAsync(feelGame); GetTree().Quit(0); return; }
                 try { GetTree().Quit(CombatFeelChecks.Run(feel,feelGame,_session) ? 0 : 1); }
                 catch (Exception e) { GD.Print("FEEL failed "+e); GetTree().Quit(1); }
@@ -635,6 +637,80 @@ public abstract partial class CampCheckApp : Node3D
         _session.Gameplay.BindChat(_save.Id);
         _session.Gameplay.RestoreWorld(WorldSave.DirectoryPath, _save.Id);
         SaveNow();
+    }
+
+    /// <summary>The player's own swimming, with real physics frames.</summary>
+    private async Task<bool> CheckDivingAsync()
+    {
+        var player = _session!.Player!;
+        var (bed, surface) = CombatFeelChecks.DeepWater(_session);
+        int failures = 0;
+        void Check(bool ok, string text) { GD.Print($"FEEL {(ok ? "ok  " : "FAIL")} {text}"); if (!ok) failures++; }
+        async Task Wait(double seconds) => await ToSignal(GetTree().CreateTimer(seconds),SceneTreeTimer.SignalName.Timeout);
+        player.TeleportTo(new Vector3(bed.X,surface+4,bed.Z));
+        player.SetTestInput(Vector2.Zero);
+        await Wait(3);
+        float rest = player.GlobalPosition.Y;
+        Check(player.IsSwimming && rest<surface-.5f && rest>bed.Y+2,$"fell in and floats {surface-rest:F1} m down, bed {surface-bed.Y:F0} m");
+        await Wait(1);
+        Check(Math.Abs(player.GlobalPosition.Y-rest)<.05f,"holds its depth");
+        player.SetTestInput(Vector2.Zero,true);
+        await Wait(4);
+        float top = surface-player.GlobalPosition.Y;
+        Check(player.IsSwimming && top is > .2f and < .6f,$"rises to the surface and stops {top:F1} m down");
+        float before = player.GlobalPosition.Y;
+        await Wait(1);
+        Check(Math.Abs(player.GlobalPosition.Y-before)<.1f,"does not bob or leap at the surface");
+        player.SetTestInput(new Vector2(0,1));
+        var from = player.GlobalPosition;
+        await Wait(2);
+        float speed = from.DistanceTo(player.GlobalPosition)/2;
+        Check(speed is > 3.2f and < 4.1f && player.CurrentState==AvatarAnimState.Swim,$"swims at {speed:F1} m/s, {player.CurrentState}");
+        player.TeleportTo(_session.PlayerSpawn);
+        await Wait(1.5);
+        Check(!player.IsSwimming,"walks again on land");
+        GD.Print($"FEEL dive: {failures} failures");
+        return failures == 0;
+    }
+
+    private async Task CaptureWaterAsync(GameplaySession game)
+    {
+        var player = _session!.Player!;
+        var (bed, surface) = CombatFeelChecks.DeepWater(_session);
+        game.ActionBar.Hide();
+        game.Chat.Hide();
+        _session.Hud.Hide();
+        player.InputEnabled = false;
+        player.TeleportTo(new Vector3(bed.X,surface-.38f,bed.Z));
+        var camera = new Camera3D { Fov = 68, Far = 1800 };
+        AddChild(camera);
+        camera.MakeCurrent();
+        async Task Shot(string name, Vector3 at, Vector3 look)
+        {
+            camera.GlobalPosition = at;
+            camera.LookAt(look);
+            await CaptureAsync("water-"+name,1.2);
+        }
+        var body = player.GlobalPosition;
+        await Shot("surface",body+new Vector3(4,3.2f,4),body+Vector3.Up);
+        await Shot("below",new Vector3(body.X+3,surface-2.5f,body.Z+3),body+Vector3.Up*.7f);
+        await Shot("up",new Vector3(body.X+2,surface-6,body.Z+2),body+Vector3.Up);
+        // Look for a beach: the closest dry ground, seen from over the water and from the land.
+        Vector3? shore = null;
+        for (float r=10; r<900 && shore==null; r+=4)
+            for (int a=0; a<32 && shore==null; a++)
+            {
+                var p = bed + Vector3.Forward.Rotated(Vector3.Up,a*Mathf.Pi/16)*r;
+                if (!_session.Map.Contains(p.X,p.Z)) continue;
+                float y = _session.Map.SampleHeight(p.X,p.Z,float.NaN);
+                if (y>surface+.4f && y<surface+3) shore = new(p.X,y,p.Z);
+            }
+        if (shore is not {} beach) throw new InvalidOperationException("No shore");
+        var out_ = (bed-beach) with { Y=0 };
+        out_ = out_.Normalized();
+        await Shot("shore",beach+out_*14+Vector3.Up*3.5f,beach);
+        await Shot("beach",beach-out_*4+Vector3.Up*3,beach+out_*20);
+        await Shot("wide",beach+Vector3.Up*22-out_*10,beach+out_*60);
     }
 
     /// <summary>One picture for each differently divided particle sheet, to spot tiling or upside down art.</summary>

@@ -5,7 +5,7 @@ using Godot;
 
 namespace CampCheck.Diagnostics;
 
-/// <summary>Pursuit, guards and swimming in real zones. CAMP_CHECK_FEEL_ONLY picks chase, guards or swim, so they can run side by side.</summary>
+/// <summary>Pursuit, guards and swimming in real zones. CAMP_CHECK_FEEL_ONLY picks chase, guards, temper or swim, so they can run side by side.</summary>
 internal static class CombatFeelChecks
 {
     private const float Dt = 1f/30f;
@@ -19,6 +19,7 @@ internal static class CombatFeelChecks
         if (part == "chase") Chase(game,world,Check);
         else if (part == "guards") Guards(game,world,Check);
         else if (part == "swim") Swim(game,world,Check);
+        else if (part == "temper") Temper(game,world,Check);
         else throw new ArgumentException("Unknown part "+part);
         GD.Print($"FEEL {part}: {errors.Count} failures");
         return errors.Count == 0;
@@ -32,8 +33,7 @@ internal static class CombatFeelChecks
             Level=5, HeightFeet=6, MaxHp=hp, DamageMin=1, DamageMax=2, AttackDelaySeconds=2, AggroRangeMeters=aggro, IsRaidBoss=boss,
             RespawnSeconds=float.PositiveInfinity, OffsetX=at.X-game.Content.OriginX, OffsetZ=at.Z-game.Content.OriginZ, GroundHintY=at.Y
         });
-        // Mobs in the live game leave the player alone until attacked. This one is allowed to start.
-        Mob(game,npc).AggroTargetId = 0;
+        Mob(game,npc).AttacksOnSight = true;
         return npc;
     }
 
@@ -121,6 +121,110 @@ internal static class CombatFeelChecks
         for (int i=5; i<220; i++) { player.TeleportTo(walk[i]); game.TickForTest(.14f,4); }
         for (int i=0; i<60; i++) game.TickForTest(1,30);
         check(angry && !Mob(game,boss).Aggroed && Gap(boss,walk[0])<.6f && Mob(game,boss).Hp==100000,$"a raid boss leashes, {Gap(boss,walk[0]):F1} m from home");
+    }
+
+    /// <summary>Who attacks on sight, who helps and who runs, plus the sounds and water names they rely on.</summary>
+    private static void Temper(GameplaySession game, WorldSession world, Action<bool,string> check)
+    {
+        var player = world.Player!;
+        int angry = game.Content.Npcs.Count(n=>n.Def.AttacksOnSight), orcs = game.Content.Npcs.Count(n=>n.Def.IsAttackable && n.Def.Name.StartsWith("orc"));
+        check(angry>50 && angry==orcs,$"{angry} spawns attack on sight and all are orcs");
+        var orc = game.Content.Npcs.Where(n=>n.Def.AttacksOnSight && n.WorldY<12 && n.IsAlive && n.Route==null
+            && game.Content.Npcs.Count(o=>o.Def.Kind==NpcKind.Guard && Gap(o,At(n))<60)==0).First();
+        Vector3 Beside(SpawnedNpc npc, float distance)
+        {
+            for (int a=0; a<24; a++)
+            {
+                var p = At(npc) + Vector3.Forward.Rotated(Vector3.Up,a*Mathf.Pi/12)*distance;
+                p.Y = world.ClosestFloor(p.X,p.Z,npc.WorldY,1.5f,float.NaN);
+                if (!float.IsNaN(p.Y) && game.HasLineOfSight(npc,p)) return p;
+            }
+            throw new InvalidOperationException("No open ground");
+        }
+        player.TeleportTo(Beside(orc,5));
+        game.TickForTest(.5f,15);
+        check(Mob(game,orc).Aggroed,"an orc attacks a level 1 player on sight");
+        void Calm() { foreach (var m in game.Combat.Mobs) m.Aggroed = false; player.TeleportTo(new(0,300,0)); game.TickForTest(20,600); }
+        Calm();
+        game.Character.SetLevel(30);
+        player.TeleportTo(Beside(orc,5));
+        game.TickForTest(.5f,15);
+        check(!Mob(game,orc).Aggroed,"the same orc leaves a level 30 player alone");
+        game.Character.SetLevel(1);
+        Calm();
+        var wolf = game.Content.Npcs.First(n=>n.Def.Name=="a black wolf" && n.IsAlive && n.WorldY<12);
+        player.TeleportTo(Beside(wolf,3));
+        game.TickForTest(1,30);
+        check(!Mob(game,wolf).Aggroed,"a wolf minds its own business");
+
+        // Two orcs and a wolf: hurting one orc brings the other, and nobody runs while a friend fights on.
+        Calm();
+        var place = At(orc);
+        SpawnedNpc Bystander(Vector3 at, string name)
+        {
+            var npc = Spawn(game,at,name=="orc" ? "orc" : "wol");
+            npc.Def.Name = name=="orc" ? "orc test" : "a test wolf";
+            Mob(game,npc).AttacksOnSight = false;
+            return npc;
+        }
+        game.Content.NotifyNpcKilled(orc.Id);
+        var hurt = Bystander(place,"orc");
+        var friend = Bystander(Beside(hurt,4),"orc");
+        var loner = Bystander(Beside(hurt,3),"wolf");
+        player.TeleportTo(Beside(hurt,2));
+        game.TickForTest(1,30);
+        check(!Mob(game,hurt).Aggroed && !Mob(game,friend).Aggroed,"passive mobs wait");
+        Mob(game,hurt).Aggroed = true;
+        game.TickForTest(1.5f,45);
+        check(!Mob(game,friend).Aggroed,"a mob that was not hurt does not call");
+        Mob(game,hurt).PlayerDamage = 10;
+        game.TickForTest(1.5f,45);
+        check(Mob(game,friend).Aggroed && !Mob(game,loner).Aggroed,"a hurt orc brings the other orc, not the wolf");
+        Mob(game,hurt).Hp = 15000;
+        game.TickForTest(1,30);
+        check(!Mob(game,hurt).Fleeing,"it stands its ground beside a friend");
+        // Clear out the camp, or the next orc along answers the call.
+        foreach (var other in game.Content.Npcs.Where(n=>n.Def.SocialGroup=="orc" && n!=hurt && n.IsAlive && Gap(n,At(hurt))<70).ToArray())
+        {
+            Mob(game,other).Hp = 0;
+            game.Content.NotifyNpcKilled(other.Id);
+        }
+        foreach (var m in game.Combat.Mobs.Where(m=>m.DefId!=hurt.Id)) m.Aggroed = false;
+        var from = At(hurt);
+        bool ran = false;
+        for (int i=0; i<60; i++) { game.TickForTest(.1f,3); ran |= Mob(game,hurt).Fleeing; }
+        check(ran && Gap(hurt,from)>6,$"alone at 15% health it ran {Gap(hurt,from):F0} m in 6 s");
+        Mob(game,hurt).Hp = 60000;
+        for (int i=0; i<150; i++) game.TickForTest(.1f,3);
+        check(!Mob(game,hurt).Fleeing && Gap(hurt,player.GlobalPosition)<=CombatEngine.MeleeRange(Mob(game,hurt))+.1f,"it comes back once healed");
+
+        string[] pools = ["d_w1","t50_agua1","d_ow1","tox_w1","t75_everfrost_w1","d_halas_halaswater1","t50_water1"], solid = ["d_rockw2","d_btow1","d_ektow1","d_gfaydark_rockw2","d_lava001","d_underwater1","d_pawwater","d_hayplow1"];
+        check(pools.All(n=>WaterSurface.Classify(n,n.Contains("tox") ? "tox" : n.Contains("halas") ? "halas" : "everfrost")==WaterSurface.Kind.Pool)
+            && solid.All(n=>WaterSurface.Classify(n,"butcher")==WaterSurface.Kind.None) && WaterSurface.Classify("t50_falls1","hole")==WaterSurface.Kind.Fall,"water is told apart from stone and lava");
+        var sounds = new ClassicSounds(world.AssetsRoot);
+        string[] basics = ["swing","punchhit","club","stab","flshhit1","flshhit2","kickhit","bashshld","waterin","waterout","watundlp","gethit1m","gethit4fb","death_m","death_fl"];
+        var missing = basics.Where(n=>!sounds.Has(n)).Concat(game.Content.Npcs.Where(n=>n.Def.IsAttackable).Select(n=>n.Def.ModelCode).Distinct()
+            .SelectMany(m=>new[]{"att","hit","die"}.SelectMany(a=>CombatSounds.MobSounds(m,a))).Where(n=>!sounds.Has(n))).ToArray();
+        check(sounds.Count>500 && missing.Length==0 && sounds.Get("orc_hit") is { } clip && clip.GetLength()>.1,$"{sounds.Count} classic sounds, missing: {string.Join(' ',missing)}");
+        GD.Print("FEEL silent models: "+string.Join(' ',game.Content.Npcs.Where(n=>n.Def.IsAttackable && CombatSounds.MobSounds(n.Def.ModelCode,"hit").Length==0).Select(n=>n.Def.ModelCode).Distinct()));
+    }
+
+    /// <summary>Finds deep open water for the player checks and pictures: the bed below and the dry point above.</summary>
+    internal static (Vector3 Bed, float Surface) DeepWater(WorldSession world)
+    {
+        var bounds = world.Meta.Bounds;
+        var rng = new Random(7);
+        (Vector3 Bed, float Surface) best = default;
+        for (int i=0; i<20000; i++)
+        {
+            float x = Mathf.Lerp(bounds.MinX,bounds.MaxX,rng.NextSingle()), z = Mathf.Lerp(bounds.MinZ,bounds.MaxZ,rng.NextSingle());
+            float top = world.Map.SampleHeight(x,z,float.NaN), bed = world.ClosestFloor(x,z,top-20,19.5f,float.NaN);
+            if (float.IsNaN(bed) || world.Water?.Contains(new(x,bed+1,z)) != true) continue;
+            float y = bed+1;
+            while (y<bed+60 && world.Water.Contains(new(x,y+.1f,z))) y += .1f;
+            if (y-bed > best.Surface-best.Bed.Y) best = (new(x,bed,z),y);
+        }
+        return best;
     }
 
     private static void Guards(GameplaySession game, WorldSession world, Action<bool,string> check)

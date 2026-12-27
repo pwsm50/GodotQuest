@@ -34,6 +34,7 @@ public sealed class WorldSession
     public MobSimulation Simulation { get; private set; } = null!;
     public Node3D WorldRoot { get; private set; } = null!;
     public DirectionalLight3D Sun { get; private set; } = null!;
+    internal WaterRegions? Water { get; private set; }
     public ConcavePolygonShape3D? CollisionShape { get; private set; }
     public int CollisionFaceCount { get; private set; }
     internal float LowestCollisionY { get; private set; }
@@ -196,7 +197,7 @@ public sealed class WorldSession
         foreach (MaterialMeta m in meta.Materials)
         {
             textures.TryGetValue(TextureFactory.KeyFor(m), out Texture2D? tex);
-            zoneMaterials[m.Id] = TextureFactory.CreateMaterial(m, tex);
+            zoneMaterials[m.Id] = WaterSurface.TryCreate(m, tex, zoneCode) ?? (Material)TextureFactory.CreateMaterial(m, tex);
         }
 
         ImageTexture white = TextureFactory.CreateWhiteTexture();
@@ -251,7 +252,9 @@ public sealed class WorldSession
             };
         host.AddChild(session.WorldRoot);
 
-        (_, session.Sun) = EnvironmentBuilder.Build(session.WorldRoot, opts.Shadows);
+        (WorldEnvironment sky, session.Sun) = EnvironmentBuilder.Build(session.WorldRoot, opts.Shadows);
+        session.Water = WaterRegions.TryLoad(assetsRoot, zoneCode, meta.UnitScale);
+        if (session.Water != null) session.WorldRoot.AddChild(new UnderwaterView(session.Water, sky.Environment));
 
         session.Zone = new ZoneRenderer { Name = "Zone" };
         session.WorldRoot.AddChild(session.Zone);
@@ -312,6 +315,7 @@ public sealed class WorldSession
                 session.Player.SetVisualHeightMeters(ClassicHeights.GetHeightMeters(draft.Race));
                 GD.Print($"Camp Check: player race={raceDef.Name} gender={draft.Gender} model={raceDef.ModelCode(draft.Gender)} face={draft.FaceIndex} height={ClassicHeights.GetHeightMeters(draft.Race):0.00}m template={playerTemplate.SourcePath}");
             }
+            session.Player.Water = session.Water;
             session.WorldRoot.AddChild(session.Player);
             session.CameraRig.Follow(session.Player);
         }

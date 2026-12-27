@@ -23,6 +23,11 @@ public partial class GameplaySession
     private const float StuckSeconds = 0.6f;
     private const float TrailSpacing = 0.75f;
     private const int TrailLimit = 4000;
+    internal const float FleeHealth = 0.2f;
+    private const float AllyMeters = 15f;
+    private const float CallMeters = 12f;
+    /// <summary>Everyone is slower in water, so the chase stays as close as it is on land.</summary>
+    private static float WaterPace => PlayerController.SwimSpeedFactor;
 
     private sealed class Pursuit
     {
@@ -44,12 +49,15 @@ public partial class GameplaySession
         /// <summary>Position in the player's trail, or -1 when heading straight for them.</summary>
         public int Crumb = -1;
         public float Side = 1f;
+        public Vector3 FleeDirection;
+        public float FleeTimer;
+        public float CorneredTimer;
+        public float CallTimer;
     }
 
     private static readonly float[] SteerDegrees = { 0f, 30f, -30f, 60f, -60f, 90f, -90f };
 
     private readonly Dictionary<string, Pursuit> _pursuits = new(StringComparer.OrdinalIgnoreCase);
-    private WaterRegions? _water;
 
     // Where the player has walked. A mob that cannot go straight follows this up ramps and across bridges.
     // Crumb numbers keep counting as old crumbs are dropped from the front.
@@ -59,7 +67,7 @@ public partial class GameplaySession
     internal static float BodyRadius(NpcDef def)
         => Math.Clamp((def.HeightFeet > 0.25f ? def.HeightFeet : 6f) * EqRaceHeights.CharacterMetersPerFoot * 0.22f, 0.2f, 2.5f);
 
-    internal bool IsWet(Vector3 feet) => _water?.Contains(feet + Vector3.Up * WadeMeters) == true;
+    internal bool IsWet(Vector3 feet) => _world.Water?.Contains(feet + Vector3.Up * WadeMeters) == true;
     internal bool IsBusy(string npcId) => Content.FindNpc(npcId)?.Busy == true;
 
     private static Vector3 At(SpawnedNpc npc) => new(npc.WorldX, npc.WorldY, npc.WorldZ);
@@ -140,7 +148,7 @@ public partial class GameplaySession
         {
             // A boss that has given up ignores the player until it is home.
             bool retreating = npc.Def.IsRaidBoss && npc.Busy;
-            if (!retreating) TryAggro(npc, mob, at, player);
+            if (!retreating && mob.AttacksOnSight) TryAggro(npc, mob, at, player);
         }
         else if (npc.Def.IsRaidBoss && at.DistanceTo(Engage(npc).Home) > RaidLeashMeters)
         {
@@ -155,11 +163,17 @@ public partial class GameplaySession
         {
             p = Engage(npc);
             p.Foe = null;
-            if (mob.CanMove) Chase(npc, p, player, CombatEngine.MeleeRange(mob), ChaseSpeed * (1f - mob.SnarePercent / 100f), dt, followTrail: true);
+            CallFriends(npc, mob, p, at, dt);
+            mob.Fleeing = mob.IsFeared || WantsToRun(npc, mob, at);
+            if (!mob.Fleeing) mob.Cornered = false;
+            if (mob.Fleeing && !mob.IsRooted && !mob.IsStunned && !mob.IsMezzed) Flee(npc, mob, p, player, dt);
+            else if (mob.Fleeing) mob.Cornered = !mob.IsFeared;
+            else if (mob.CanMove) Chase(npc, p, player, CombatEngine.MeleeRange(mob), ChaseSpeed * (1f - mob.SnarePercent / 100f), dt, followTrail: true);
             else if (!mob.IsControlled) Face(npc, player);
         }
         else if (p?.Foe is { } guard)
         {
+            mob.Fleeing = mob.Cornered = false;
             // Fight back until the guard is gone.
             if (!guard.Busy || !_pursuits.TryGetValue(guard.Id, out Pursuit? g) || g.Foe != npc) { p.Foe = null; return; }
             Face(npc, At(guard));
@@ -175,15 +189,97 @@ public partial class GameplaySession
     private void TryAggro(SpawnedNpc npc, CombatMob mob, Vector3 at, Vector3 player)
     {
         float aggro = npc.Def.AggroRangeMeters > 0.1f ? npc.Def.AggroRangeMeters : 8f;
-        if (mob.AggroTargetId == -1 || mob.IsCharmed) return;
+        if (mob.IsCharmed || mob.IsControlled || mob.IsLulled) return;
+        // Creatures far below the player's level know better. The undead do not.
+        if (npc.Def.Level - Character.Level < -5 && !npc.Def.IsUndead) return;
         // On land a mob notices what is on its own level. In water it can look up and down as well.
         bool near = IsWet(at) && IsWet(player)
             ? at.DistanceTo(player) <= aggro
-            : Planar(at, player) <= aggro && MathF.Abs(at.Y - player.Y) <= AggroVerticalMeters;
+            : Planar(at, player) <= aggro && MathF.Abs(at.Y - player.Y) <= AggroVerticalMeters + Planar(at, player) * 0.4f;
         if (!near || !HasLineOfSight(npc, player)) return;
         mob.Aggroed = true;
         mob.AttackTimer = MathF.Max(mob.AttackTimer, 1.0f);
         ShowMessage($"{npc.Name} attacks you!", 4.0);
+    }
+
+    /// <summary>A hurt mob runs once nobody of its own kind is fighting beside it.</summary>
+    private bool WantsToRun(SpawnedNpc npc, CombatMob mob, Vector3 at)
+    {
+        if (!npc.Def.RunsWhenHurt || mob.DebugUnkillable) return false;
+        float health = (float)mob.Hp / Math.Max(1, mob.MaxHp);
+        if (mob.Fleeing) return health <= FleeHealth + 0.1f;
+        return health <= FleeHealth && !Friends(npc, at, AllyMeters).Any(f => f.Mob.Aggroed && !f.Mob.Fleeing);
+    }
+
+    private IEnumerable<(SpawnedNpc Npc, CombatMob Mob)> Friends(SpawnedNpc npc, Vector3 at, float radius)
+    {
+        string? group = npc.Def.SocialGroup;
+        if (group == null) yield break;
+        foreach (CombatMob other in _combatMobs.Values)
+        {
+            if (!other.IsAlive || other.DefId == npc.Id || other.IsCharmed) continue;
+            if (MathF.Abs(other.X - at.X) > radius || MathF.Abs(other.Z - at.Z) > radius || MathF.Abs(other.Y - at.Y) > 4f) continue;
+            if (Content.FindNpc(other.DefId) is { IsAlive: true } friend && friend.Def.SocialGroup == group) yield return (friend, other);
+        }
+    }
+
+    /// <summary>
+    /// Brings in nearby mobs of the same kind. Only a mob the player has hurt calls out, so one
+    /// pull does not chain through an entire camp. A fleeing mob keeps calling as it runs.
+    /// </summary>
+    private void CallFriends(SpawnedNpc npc, CombatMob mob, Pursuit p, Vector3 at, float dt)
+    {
+        p.CallTimer -= dt;
+        if (p.CallTimer > 0f || mob.PlayerDamage <= 0 || mob.IsControlled) return;
+        p.CallTimer = 1f;
+        foreach (var (friend, other) in Friends(npc, at, CallMeters))
+        {
+            if (other.Aggroed || other.IsControlled || other.IsLulled || !HasLineOfSight(friend, at)) continue;
+            if (_pursuits.TryGetValue(friend.Id, out Pursuit? busy) && busy.Foe != null) continue;
+            other.Aggroed = true;
+            other.AttackTimer = MathF.Max(other.AttackTimer, 1f);
+            ShowMessage($"{friend.Name} comes to the aid of {npc.Name}!");
+        }
+    }
+
+    /// <summary>Runs from the player, slower the closer it is to death. A mob that cannot get away turns and fights.</summary>
+    private void Flee(SpawnedNpc npc, CombatMob mob, Pursuit p, Vector3 player, float dt)
+    {
+        Vector3 at = At(npc);
+        p.Holding = false;
+        p.Crumb = -1;
+        p.Ghost = 0f;
+        if (p.CorneredTimer > 0f)
+        {
+            p.CorneredTimer -= dt;
+            mob.Cornered = !mob.IsFeared;
+            Face(npc, player);
+            return;
+        }
+        mob.Cornered = false;
+        p.FleeTimer -= dt;
+        if (p.FleeTimer <= 0f || p.FleeDirection == Vector3.Zero)
+        {
+            Vector3 away = new(at.X - player.X, 0f, at.Z - player.Z);
+            away = away.LengthSquared() < 0.01f ? new Vector3(MathF.Sin(npc.Yaw), 0f, MathF.Cos(npc.Yaw)) : away.Normalized();
+            p.FleeDirection = away.Rotated(Vector3.Up, (Random.Shared.NextSingle() - 0.5f) * 1.4f);
+            p.FleeTimer = 1f + Random.Shared.NextSingle() * 1.5f;
+            p.CheckedAt = at;
+            p.CheckTimer = 0f;
+        }
+        float health = Math.Clamp((float)mob.Hp / Math.Max(1, mob.MaxHp) / FleeHealth, 0f, 1f);
+        float speed = ChaseSpeed * (mob.IsFeared ? 0.75f : 0.45f + 0.3f * health) * (1f - mob.SnarePercent / 100f);
+        if (p.Falling) { Travel(npc, p, at, speed, dt, false, 0f); return; }
+        if (npc.Swimming) speed *= WaterPace;
+        StepToward(npc, p, at, at + p.FleeDirection * 6f, speed * dt);
+        p.CheckTimer += dt;
+        if (p.CheckTimer < StuckSeconds) return;
+        bool stuck = At(npc).DistanceTo(p.CheckedAt) < speed * p.CheckTimer * 0.3f;
+        p.CheckTimer = 0f;
+        p.CheckedAt = At(npc);
+        if (!stuck) return;
+        p.CorneredTimer = 2f;
+        p.FleeTimer = 0f;
     }
 
     // ------------------------------------------------------------------------------------------------ guards
@@ -305,7 +401,7 @@ public partial class GameplaySession
             }
             float remaining = at.DistanceTo(goal) - stopShort;
             if (remaining <= 0.02f) return;
-            float move = MathF.Min(speed * step, remaining);
+            float move = MathF.Min((npc.Swimming ? speed * WaterPace : speed) * step, remaining);
             if (p.Ghost > 0f) p.Ghost -= step;
 
             if (p.Crumb >= 0) FollowTrail(npc, p, at, goal, move);
@@ -314,7 +410,7 @@ public partial class GameplaySession
             // Judge progress by ground covered. Distance to a fleeing player says nothing about being stuck.
             p.CheckTimer += step;
             if (p.CheckTimer < StuckSeconds) continue;
-            bool stuck = At(npc).DistanceTo(p.CheckedAt) < speed * p.CheckTimer * 0.3f;
+            bool stuck = At(npc).DistanceTo(p.CheckedAt) < speed * p.CheckTimer * (npc.Swimming ? 0.2f : 0.3f);
             p.CheckTimer = 0f;
             p.CheckedAt = At(npc);
             if (p.Crumb >= 0)

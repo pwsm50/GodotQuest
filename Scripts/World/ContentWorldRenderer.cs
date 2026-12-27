@@ -395,6 +395,8 @@ public partial class ContentWorldRenderer : Node3D
     public bool PlayOneShot(string npcId, AvatarAnimState state)
     {
         if (!_actors.TryGetValue(npcId, out Actor? actor)) return false;
+        // A flinch never cuts off a swing that is already under way.
+        if (state == AvatarAnimState.Damage && actor.ShotRemaining > 0f) return false;
         double maxLength = 0;
         bool played = false;
         foreach (ActorPlayer ap in actor.AnimPlayers)

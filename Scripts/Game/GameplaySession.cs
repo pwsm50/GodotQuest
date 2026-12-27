@@ -137,7 +137,6 @@ public partial class GameplaySession : Node
         _candidateToNpc.Clear();
         _npcToCandidateId.Clear();
         _combatMobs.Clear();
-        _water = WaterRegions.TryLoad(_world.AssetsRoot, _world.ZoneCode, _world.Meta.UnitScale);
         int index = 0;
         foreach (var npc in Content.Npcs) RegisterActor(npc, index++);
 
@@ -220,6 +219,7 @@ public partial class GameplaySession : Node
 
         Feedback = new CombatFeedback(_world,this);
         AddChild(Feedback);
+        AddChild(new CombatSounds(_world, this));
         WireEvents();
         RegisterEditablePanels();
         _world.Hud.EnableWindowHandles();
@@ -424,6 +424,15 @@ public partial class GameplaySession : Node
         Combat.PlayerDied += OnPlayerDied;
         Combat.DamageDealt += OnDamageDealt;
         Combat.MobSwung += mob => Actors.PlayOneShot(mob.DefId, AvatarAnimState.Attack);
+        Combat.PlayerSwung += _ => _world.Player?.PlayOneShot(AvatarAnimState.Attack);
+        Combat.AbilityCast += ability =>
+        {
+            if (ability.Kind == AbilityKind.Ability && ability.DamageMax > 0f) _world.Player?.PlayOneShot(AvatarAnimState.Attack);
+        };
+        Combat.CombatText += (mob, kind, value) =>
+        {
+            if (mob is { IsAlive: true } && kind == "Damage" && value < 0) Actors.PlayOneShot(mob.DefId, AvatarAnimState.Damage);
+        };
         Combat.DamageReceived += OnDamageReceived;
         Combat.AbilityLearned += _ => { ActionBar.Refresh(); Sheet.Refresh(); };
         Combat.SkillRaised += (skill, value) => ShowMessage($"{skill} raised to {value}.");
@@ -508,17 +517,13 @@ public partial class GameplaySession : Node
 
     private void OnDamageDealt(CombatMob mob, int amount)
     {
-        if (_world.Player != null && Combat.IsAutoAttacking && Time.GetTicksMsec() / 1000.0 - _lastCombatAnim > 0.25)
-        {
-            _lastCombatAnim = Time.GetTicksMsec() / 1000.0;
-            _world.Player.PlayOneShot(AvatarAnimState.Attack);
-        }
         _hudTimer = 1f;
     }
 
     private void OnDamageReceived(CombatMob mob, int amount)
     {
-        _world.Player?.PlayOneShot(AvatarAnimState.Damage);
+        // A flinch never cuts off a swing that is already under way.
+        if (_world.Player is { InOneShot: false } player) player.PlayOneShot(AvatarAnimState.Damage);
         _hudTimer = 1f;
     }
 
@@ -786,6 +791,7 @@ public partial class GameplaySession : Node
             mob.DamageMax = Math.Max(1, npc.Def.DamageMax);
             mob.AttackDelaySeconds = npc.Def.AttackDelaySeconds > .2f ? npc.Def.AttackDelaySeconds : 2.5f;
             mob.BodyRadius = BodyRadius(npc.Def);
+            mob.AttacksOnSight = npc.Def.AttacksOnSight;
             // The normal respawn sync reinstates this combat slot after death.
         }
         Actors.ReplaceActor(npc);
@@ -811,6 +817,7 @@ public partial class GameplaySession : Node
                 DamageMax = Math.Max(1, npc.Def.DamageMax),
                 AttackDelaySeconds = npc.Def.AttackDelaySeconds > 0.2f ? npc.Def.AttackDelaySeconds : 2.5f,
                 BodyRadius = BodyRadius(npc.Def),
+                AttacksOnSight = npc.Def.AttacksOnSight,
                 IsNpc = true,
                 IsAttackable = true,
                 XpReward = npc.Def.XpReward,

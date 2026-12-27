@@ -10,10 +10,23 @@ Code: `GameplaySession.Pursuit.cs` (chasing, guards, going home), `CombatEngine.
 - Mobs never give up. A blocked mob steers around the obstacle, then follows the player's own trail (up lifts and ramps, down drops), and as a last resort walks through the obstacle.
 - `NpcDef.IsRaidBoss` is the only way to leash: 60 m from home, then it returns and heals. No current spawn sets it.
 - After the player dies or feigns, mobs walk back to their spawn or to where they left their patrol.
-- Water comes from `<zone>_regions.json`. All mobs swim in three dimensions while chasing. `NpcDef.IsAquatic` models never leave the water. Greater Faydark has no water. The player cannot swim yet.
+- Water comes from `<zone>_regions.json`. All mobs swim in three dimensions while chasing. `NpcDef.IsAquatic` models never leave the water. Swimming mobs move at 70% speed, like the player. Greater Faydark has no water.
 - Guards attack living, attackable `NpcKind.Mob` spawns within 12 m that they can see, give up 45 m from their post, and return to the exact position and heading. Guards take no damage.
 - When a guard lands the kill, the player keeps experience, loot and quest credit only after dealing at least half of the mob's health.
-- `CombatMob.AggroTargetId` is -1 for every spawn and nothing sets it, so mobs do not start fights with the player. This predates the movement work.
+- Mobs pass through each other and stack. Paul wants this, as in classic EverQuest. Do not add mob collision or spreading.
+
+## Temper
+
+- `NpcDef.AttacksOnSight` decides who starts fights. In Greater Faydark only orcs do, following the [Project 1999 wiki](https://wiki.project1999.com/Greater_Faydark). Elsewhere it is a guess from the name: the undead, orcs, goblins, gnolls, kobolds, bandits, lizardmen and minotaurs.
+- A mob more than 5 levels below the player leaves them alone, unless undead. Sight range is 9 m in Greater Faydark and needs line of sight.
+- A mob the player has hurt calls mobs of the same `NpcDef.SocialGroup` within 12 m. Those only call others once they are hurt too. Animals have no group.
+- A mob flees at 20% health if no friend is fighting within 15 m, and returns above 30%. The undead, raid bosses, golems and elementals never flee. A mob that is stuck, or rooted, turns and fights.
+
+## Swings
+
+- Attack arms at any distance. It angers the target only with the first swing, and stops when the fight is over or the target is gone.
+- A swing starts the animation, and the hit resolves `CombatEngine.ImpactSeconds` later. Flinches never interrupt a swing.
+- `ClassicSounds` reads `snd*.pfs` from the client named in the asset manifest. Nothing is copied, and without a client the game is silent.
 
 ## Particle sheets
 
@@ -27,6 +40,9 @@ Run with `--self-test`. The `CAMP_CHECK_FEEL_ONLY` variable selects the part, so
 | --- | --- |
 | `chase` | Speed, stopping, no leash, lift climb, drop, raid boss leash (gfaydark) |
 | `guards` | Kill, return, patrol resume, credit, no attacks on civilians (gfaydark) |
+| `temper` | Aggro, level limit, calling friends, fleeing, water names, sound names (gfaydark) |
+| `dive` | The player's swimming (`--zone butcher`, needs a current bake) |
+| `water` | Saves pictures of water from above and below (butcher). Needs a display |
 | `swim` | 3D chase, surface limit, shore (`--zone butcher`, needs a current bake) |
 | `fx` | Saves a picture for each kind of particle sheet. Needs a display |
 

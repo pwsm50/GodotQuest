@@ -43,6 +43,7 @@ public sealed class ActiveEffect
     public bool IsSilence { get; set; }
     public bool IsCharm { get; set; }
     public bool IsFear { get; set; }
+    public bool IsLull { get; set; }
     public string IconGlyph { get; set; } = "*";
 
     public bool IsPermanent => DurationSeconds <= 0f;
@@ -70,6 +71,7 @@ public sealed class ActiveEffect
         IsSilence = IsSilence,
         IsCharm = IsCharm,
         IsFear = IsFear,
+        IsLull = IsLull,
         IconGlyph = IconGlyph,
     };
 }

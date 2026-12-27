@@ -1,0 +1,56 @@
+using Godot;
+
+namespace CampCheck.World;
+
+/// <summary>Murk, tint and a very slight wobble while the camera is below the surface.</summary>
+internal sealed partial class UnderwaterView : CanvasLayer
+{
+    private readonly WaterRegions _water;
+    private readonly Godot.Environment _environment;
+    private readonly ShaderMaterial _shader = new();
+    private readonly ColorRect _screen = new();
+    private readonly Color _clearColor;
+    private readonly float _clearDensity, _clearSky;
+    private float _amount;
+
+    internal bool Submerged { get; private set; }
+
+    internal UnderwaterView(WaterRegions water, Godot.Environment environment)
+    {
+        Name = "UnderwaterView";
+        // Over the 3D view, under every panel.
+        Layer = -10;
+        _water = water;
+        _environment = environment;
+        _clearColor = environment.FogLightColor;
+        _clearDensity = environment.FogDensity;
+        _clearSky = environment.FogSkyAffect;
+    }
+
+    public override void _Ready()
+    {
+        _shader.Shader = GD.Load<Shader>("res://Shaders/underwater.gdshader");
+        _screen.Material = _shader;
+        _screen.MouseFilter = Control.MouseFilterEnum.Ignore;
+        _screen.SetAnchorsPreset(Control.LayoutPreset.FullRect);
+        _screen.Visible = false;
+        AddChild(_screen);
+    }
+
+    public override void _Process(double delta)
+    {
+        if (GetViewport().GetCamera3D() is not { } camera) return;
+        bool wet = _water.Contains(camera.GlobalPosition);
+        if (wet != Submerged)
+        {
+            // The murk switches at once: a fade would show clear water for a moment.
+            Submerged = wet;
+            _environment.FogLightColor = wet ? new Color(.09f, .34f, .40f) : _clearColor;
+            _environment.FogDensity = wet ? .026f : _clearDensity;
+            _environment.FogSkyAffect = wet ? 1f : _clearSky;
+        }
+        _amount = Mathf.MoveToward(_amount, wet ? 1f : 0f, (float)delta * 4f);
+        _screen.Visible = _amount > 0f;
+        _shader.SetShaderParameter("amount", _amount);
+    }
+}
