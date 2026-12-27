@@ -329,6 +329,7 @@ public partial class ContentWorldRenderer : Node3D
     }
 
     internal AvatarAnimState? StateOf(string npcId) => _actors.GetValueOrDefault(npcId)?.AnimState;
+    internal bool CanSwim(string npcId) => _actors.GetValueOrDefault(npcId)?.AnimPlayers.Any(ap => ap.Clips.ContainsKey(AvatarAnimState.Swim)) == true;
 
     /// <summary>Plays a one-shot animation (for example Attack when the mob swings) and returns to locomotion/idle afterwards.</summary>
     public bool PlayOneShot(string npcId, AvatarAnimState state)

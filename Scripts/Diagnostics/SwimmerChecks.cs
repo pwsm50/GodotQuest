@@ -49,7 +49,7 @@ internal static class SwimmerChecks
             for (int i = 0; i < 12; i++) { await Wait(.1); if (At(npc).DistanceTo(before) > .3f) break; }
             GD.Print($"SWIMMER      {npc.Name} ({npc.Def.ModelCode}) at {At(npc)}, moves {At(npc).DistanceTo(before):0.0} m, plays {game.Actors.StateOf(npc.Id)}");
             Check(npc.Swimming && Wet(At(npc) + Vector3.Up * .5f), $"{npc.Name} is in the water");
-            if (!ContentRuntime.IsFish(npc)) Check(game.Actors.StateOf(npc.Id) == AvatarAnimState.Swim || npc.Def.ModelCode is "sna", $"{npc.Name} plays the swimming animation, if its model has one");
+            if (!ContentRuntime.IsFish(npc)) Check(game.Actors.StateOf(npc.Id) == AvatarAnimState.Swim || !game.Actors.CanSwim(npc.Id), $"{npc.Name} {(game.Actors.CanSwim(npc.Id) ? "plays the swimming animation" : "has no swimming animation and walks")}");
             if (camera == null) continue;
             var way = new Vector3(MathF.Sin(npc.Yaw), 0, MathF.Cos(npc.Yaw)).Rotated(Vector3.Up, 1.2f);
             for (int side = 0; side < 8; side++, way = way.Rotated(Vector3.Up, Mathf.Pi / 4))
