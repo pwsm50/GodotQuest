@@ -397,6 +397,7 @@ public partial class GameplaySession : Node
         WireDoors();
         WireQuests();
         Combat.PlayerDied += OnPlayerDied;
+        Combat.StoodUp += () => _world.Player?.SetSitting(false);
         Combat.DamageDealt += OnDamageDealt;
         Combat.PlayerSwung += _ => _world.Player?.PlayOneShot(AvatarAnimState.Attack);
         Combat.AbilityCast += ability =>
@@ -867,7 +868,7 @@ public partial class GameplaySession : Node
             mob.Name = npc.Name;
             mob.Level = Math.Max(1, npc.Def.Level);
             mob.MaxHp = Math.Max(1, npc.MaxHp);
-            mob.Ac = 8 + mob.Level * 8;
+            mob.Ac = CombatEngine.MobMitigation(mob.Level);
             mob.DamageMin = Math.Max(1, npc.Def.DamageMin);
             mob.DamageMax = Math.Max(1, npc.Def.DamageMax);
             mob.AttackDelaySeconds = npc.Def.AttackDelaySeconds > .2f ? npc.Def.AttackDelaySeconds : 2.5f;
@@ -897,7 +898,7 @@ public partial class GameplaySession : Node
                 Level = Math.Max(1, npc.Def.Level),
                 Hp = Math.Max(1, npc.Def.MaxHp),
                 MaxHp = Math.Max(1, npc.Def.MaxHp),
-                Ac = 8 + Math.Max(1, npc.Def.Level) * 8,
+                Ac = CombatEngine.MobMitigation(npc.Def.Level),
                 DamageMin = Math.Max(1, npc.Def.DamageMin),
                 DamageMax = Math.Max(1, npc.Def.DamageMax),
                 AttackDelaySeconds = npc.Def.AttackDelaySeconds > 0.2f ? npc.Def.AttackDelaySeconds : 2.5f,
@@ -1135,6 +1136,7 @@ public partial class GameplaySession : Node
         {
             Vector3 planarVel = new(player.Velocity.X, 0f, player.Velocity.Z);
             Combat.PlayerMoving = planarVel.LengthSquared() > 0.09f;
+            Combat.PlayerSitting = player.IsSitting;
             player.MoveSpeedMetersPerSecond = Character.RunSpeedMetersPerSecond;
             ShowEffectsOnPlayer();
         }

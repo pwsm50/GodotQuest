@@ -70,6 +70,44 @@ internal static class IconExtractor
         return 0;
     }
 
+    /// <summary>
+    /// Puts the frames of each class picture from the character creation screen side by side, in the order and with the
+    /// timing of the original animation.
+    /// </summary>
+    public static int RunClassArt(string? eqFolder, string assetsRoot)
+    {
+        string ui = Path.Combine(FindEverQuest(eqFolder, assetsRoot), "uifiles", "default");
+        string target = Path.Combine(assetsRoot, ClassArt.Folder), index = Path.Combine(target, ClassArt.IndexFile);
+        Directory.CreateDirectory(target);
+        File.Delete(index);
+        // The file is not valid XML, so a parser refuses it.
+        string xml = File.ReadAllText(Path.Combine(ui, "EQUI_Animations.xml"), System.Text.Encoding.Latin1);
+        var sheets = new Dictionary<string, (int Width, int Height, byte[] Rgba)>(StringComparer.OrdinalIgnoreCase);
+        var times = new SortedDictionary<int, int[]>();
+        const int w = ClassArt.FrameWidth, h = ClassArt.FrameHeight;
+        for (int id = 1; id <= ClassArt.Count; id++)
+        {
+            var animation = Regex.Match(xml, $@"<Ui2DAnimation item\s*=\s*""A_ClassAnim{id:00}"">(.*?)</Ui2DAnimation>", RegexOptions.Singleline);
+            var frames = Regex.Matches(animation.Value, @"<Texture>(.*?)</Texture>.*?<X>(\d+)</X>\s*<Y>(\d+)</Y>.*?<Duration>(\d+)</Duration>", RegexOptions.Singleline);
+            if (frames.Count == 0) throw new InvalidDataException($"No picture for class {id} in {ui}.");
+            var strip = new byte[frames.Count * w * h * 4];
+            for (int i = 0; i < frames.Count; i++)
+            {
+                string file = frames[i].Groups[1].Value;
+                if (!sheets.TryGetValue(file, out var sheet))
+                    sheets[file] = sheet = Decode(File.ReadAllBytes(Path.Combine(ui, file)), file);
+                int left = int.Parse(frames[i].Groups[2].Value), top = int.Parse(frames[i].Groups[3].Value);
+                for (int y = 0; y < h; y++)
+                    Array.Copy(sheet.Rgba, ((top + y) * sheet.Width + left) * 4, strip, (y * frames.Count + i) * w * 4, w * 4);
+            }
+            File.WriteAllBytes(Path.Combine(target, ClassArt.FileName(id)), EncodePng(frames.Count * w, h, strip));
+            times[id] = frames.Select(f => int.Parse(f.Groups[4].Value)).ToArray();
+        }
+        File.WriteAllText(index, JsonSerializer.Serialize(times));
+        Console.WriteLine($"{times.Count} class pictures written to {target}");
+        return 0;
+    }
+
     private static string FindEverQuest(string? requested, string assetsRoot)
     {
         if (!string.IsNullOrWhiteSpace(requested)) return Path.GetFullPath(requested);

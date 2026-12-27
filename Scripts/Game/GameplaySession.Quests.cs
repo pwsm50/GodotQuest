@@ -564,8 +564,8 @@ public partial class GameplaySession
                 case "max_hp": bool full = mob.Hp >= mob.MaxHp; mob.MaxHp = npc.Def.MaxHp = Math.Max(1, (int)number); mob.Hp = full ? mob.MaxHp : Math.Min(mob.Hp, mob.MaxHp); break;
                 case "min_hit": mob.DamageMin = Math.Max(1, (int)number); break;
                 case "max_hit": mob.DamageMax = Math.Max(1, (int)number); break;
-                case "ac": mob.Ac = Math.Max(0, (int)number); break;
-                case "level": mob.Level = npc.Def.Level = Math.Max(1, (int)number); break;
+                case "ac": mob.Ac = Math.Max(CombatEngine.MobMitigation(mob.Level), (int)number > 200 ? (int)number : 0); break;
+                case "level": mob.Level = npc.Def.Level = Math.Max(1, (int)number); mob.Ac = CombatEngine.MobMitigation(mob.Level); break;
                 case "attack_delay": mob.AttackDelaySeconds = Math.Max(.4f, number / 10f); break;
             }
         }

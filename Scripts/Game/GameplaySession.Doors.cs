@@ -39,7 +39,8 @@ public partial class GameplaySession
     {
         DoorDef[] defs = ZoneDoorData.Load(_world.ZoneCode);
         if (defs.Length == 0) return;
-        if (EqObjectModels.Installation(_world.AssetsRoot, _world.ZoneCode) is not { } installation
+        var installations = EqObjectModels.Installations(_world.AssetsRoot, _world.ZoneCode);
+        if (installations.Count == 0
             || EqZoneMapper.TryLoad(_world.AssetsRoot, _world.ZoneCode, _world.Meta.UnitScale) is not { } mapper)
         {
             GD.PushWarning($"Camp Check: {_world.ZoneCode} has doors, but the EverQuest installation or the zone's regions map was not found, so none are shown.");
@@ -48,7 +49,7 @@ public partial class GameplaySession
         try
         {
             var wanted = defs.Where(d => !d.OutOfEra && d.Kind != DoorKind.Hidden).Select(d => d.Model).ToHashSet(StringComparer.OrdinalIgnoreCase);
-            Doors = new ZoneDoors(defs, EqObjectModels.Load(installation, _world.ZoneCode, wanted), mapper, _world.Player);
+            Doors = new ZoneDoors(defs, EqObjectModels.Load(installations, _world.ZoneCode, wanted), mapper, _world.Player);
         }
         catch (Exception ex) when (ex is IOException or InvalidDataException or UnauthorizedAccessException or ArgumentException or InvalidOperationException)
         {

@@ -29,6 +29,8 @@ internal sealed class ArmorTextures
 
     /// <summary>Body surfaces that show an item.</summary>
     public int Count { get; private set; }
+    /// <summary>Surfaces in Velious armor that show the older kind, because the local assets lack its texture.</summary>
+    public int Fallbacks { get; private set; }
     /// <summary>Surfaces whose texture or mesh is not in the local assets.</summary>
     public int Missing { get; private set; }
     /// <summary>The extra mesh in use, such as "hum_00" for a robe.</summary>
@@ -44,12 +46,12 @@ internal sealed class ArmorTextures
             if (GodotObject.IsInstanceValid(mesh)) { mesh.GetParent()?.RemoveChild(mesh); mesh.QueueFree(); }
         _added.Clear();
         _textures.Clear();
-        Count = Missing = 0;
+        Count = Missing = Fallbacks = 0;
         Meshes = "";
 
         ArmorVisualDef? chest = Look(character, EquipSlot.Chest), head = Look(character, EquipSlot.Head);
         int robe = chest?.Look is >= 10 and <= 16 ? chest.Look : 0;
-        int helm = head?.Look is >= 1 and <= 4 ? head.Look : 0;
+        int helm = head?.OlderLook is >= 1 and <= 4 ? head.OlderLook : 0;
         foreach (var body in NearMobTemplate.FindAll<MeshInstance3D>(root))
         {
             if (body.Mesh == null || body.Skin == null) continue;
@@ -83,6 +85,7 @@ internal sealed class ArmorTextures
                 if (Visual(character, part) is not { } visual) continue;
                 string? file = BodyFile(path, part, visual.Look);
                 if (file == null) { Missing++; continue; }
+                if (visual.Look >= 17 && VeliousFile(path, part, visual.Look) == null) Fallbacks++;
                 if (file == path && IsWhite(visual.TintHex)) continue; // Plain cloth is what the body already wears.
                 Wear(body, index, original, file, visual.TintHex);
             }
@@ -140,9 +143,10 @@ internal sealed class ArmorTextures
     /// <summary>The texture of one body part in an EverQuest material, or null when the race has none.</summary>
     internal static string? BodyFile(string path, Match part, int look)
     {
+        if (VeliousFile(path, part, look) is { } velious) return velious;
         string folder = System.IO.Path.GetDirectoryName(path)!;
         // Only humans, erudites and iksar have monk armor. A robe's number means nothing on other parts.
-        foreach (int material in look switch { 4 => new[] { 4, 1 }, >= 1 and <= 3 => new[] { look }, _ => new[] { 0 } })
+        foreach (int material in ArmorVisualDef.Older(look) switch { 4 => new[] { 4, 1 }, >= 1 and <= 3 => new[] { look }, _ => new[] { 0 } })
         {
             if (material == 0) return path;
             string name = $"{part.Groups[1].Value}{part.Groups[2].Value}{material:00}{part.Groups[4].Value}";
@@ -150,6 +154,18 @@ internal sealed class ArmorTextures
                 if (System.IO.Path.Combine(folder, name + end) is var file && System.IO.File.Exists(file)) return file;
         }
         return null;
+    }
+
+    /// <summary>The armor of Velious lies in the folders of the Quarm client, one for each material: quarm/global17 to global23.</summary>
+    private static string? VeliousFile(string path, Match part, int look)
+    {
+        if (look is < 17 or > 23) return null;
+        // <assets>/lantern/global/Characters/Textures/humch0001.png
+        string? root = System.IO.Path.GetDirectoryName(path);
+        for (int up = 0; up < 4 && root != null; up++) root = System.IO.Path.GetDirectoryName(root);
+        if (root == null) return null;
+        string file = System.IO.Path.Combine(root, "quarm", "global" + look, "Characters", "Textures", $"{part.Groups[1].Value}{part.Groups[2].Value}{look}{part.Groups[4].Value}.png");
+        return System.IO.File.Exists(file) ? file : null;
     }
 
     private static string? RobeFile(string path, int look, string piece)

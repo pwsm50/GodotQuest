@@ -36,7 +36,7 @@ public partial class GameplaySession
         public Vector3 Goal=home;
         public Band Band=null!;
         public int Place;
-        public float Think,Talk,Roam,Revive,Regen;
+        public float Think,Talk,Roam,Revive;
         public int LastLine=-1;
         public bool SingsForBattle;
         public ClassId Class=>State.Class;
@@ -148,11 +148,11 @@ public partial class GameplaySession
         state.RestoreAll();
         var actor=new SpawnedNpc {Def=new NpcDef {Id="test_player_"+index,Name=name+" [Bot]",
             ModelCode=state.RaceDef.ModelCode(draft.Gender),HeightFeet=ClassicHeights.GetHeightFeet(race),Level=level,MaxHp=state.MaxHp,
-            Outfit=state.GetEquippedItem(EquipSlot.Chest)?.ArmorVisual?.Look is int look and <=3 ? look : 0},
+            Outfit=state.GetEquippedItem(EquipSlot.Chest)?.ArmorVisual?.OlderLook is int look and <=3 ? look : 0},
             CurrentHp=state.Hp};
         Place(actor,home);
         var engine=new CombatEngine(state,Combat);
-        var bot=new TestPlayer(actor,state,engine,gear,home) {Regen=_botRandom.NextSingle()*CombatEngine.EffectTickSeconds};
+        var bot=new TestPlayer(actor,state,engine,gear,home);
         var entry=home+Vector3.Right.Rotated(Vector3.Up,index*2.4f)*2;
         for(int i=0;i<4;i++) StepToward(actor,bot.Steering,At(actor),entry,.4f);
         Actors.SpawnActor(actor);

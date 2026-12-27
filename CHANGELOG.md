@@ -5,6 +5,13 @@
 A new character stands where EverQuest starts them, and the place changes with race and class. Any race can be picked. When it cannot be the chosen class, the race's usual class takes over. The face buttons show the real faces (eight, or seven for human and dwarf women, as the models have), and the classes show EverQuest's own moving pictures, copied once from the local install. New characters begin at EverQuest's coordinates and facing instead of on a ring around the zone's middle.
 
 Enter World starts the swing at once and loads the game behind it. The swing lasts as long as the loading, but never less than 2.4 seconds. Zones are drawn in 512 m blocks, creatures far away are not drawn, and saving writes its files on another thread.
+## Unreleased — Velious armor, and gaps filled in the later zones
+
+About 1,100 armor pieces from Velious and later show their own textures on all 24 bodies, in place of the older leather, chain, plate and monk armor. The mirrors in the Tower of Frozen Shadow take you to a floor when you hold its key. Zone lines and portals in the Planes of Power that dropped you outside the zone now land on the ground, and the doors, crates and boards that were invisible show. The later zones stay closed in normal play.
+
+## Unreleased — Melee damage and rest as in EverQuest
+
+Armor of creatures took about 80% off every weapon blow at level 50. Blows now use EverQuest's own roll of offense against mitigation, for you, pets, guards and test players. Health and mana come back by themselves, faster when you sit, and much faster for those who can meditate. Casting needs you to stand, and whatever hits you while you sit always hits for full damage. See [combat](docs/reference/combat-movement.md#blows-and-armor).
 
 ## Unreleased — Creatures fight their enemies, and Alliance spells work
 

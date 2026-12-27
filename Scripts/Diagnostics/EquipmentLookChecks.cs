@@ -49,7 +49,7 @@ internal sealed class EquipmentLookChecks(Node parent, string? assets, Func<stri
             if (item.WeaponVisual is { } held && index != null &&
                 (EqWeaponModels.ResolveEquipment(index, held, out string code) == null || item.HasSourcedLook && !code.Equals(held.EqModelCode, StringComparison.OrdinalIgnoreCase)))
                 errors.Add($"{item.Name} has no model {held.EqModelCode}");
-            if (item.ArmorVisual is { } worn && (worn.Look is < 0 or > 16 or (> 4 and < 10) || !Regex.IsMatch(worn.TintHex, "^#[0-9A-F]{6}$", RegexOptions.IgnoreCase)))
+            if (item.ArmorVisual is { } worn && (worn.Look is < 0 or > 23 or (> 4 and < 10) || !Regex.IsMatch(worn.TintHex, "^#[0-9A-F]{6}$", RegexOptions.IgnoreCase)))
                 errors.Add($"{item.Name} has material {worn.Look} and color {worn.TintHex}");
         }
         return errors;
@@ -63,7 +63,7 @@ internal sealed class EquipmentLookChecks(Node parent, string? assets, Func<stri
     {
         var suit = new Dictionary<EquipSlot, string>();
         foreach (EquipSlot slot in Body)
-            if (Example(slot, slot != EquipSlot.Chest && look >= 10 ? 1 : look, colored) is { } item) suit[slot] = item.Id;
+            if (Example(slot, slot != EquipSlot.Chest && look is >= 10 and <= 16 ? 1 : look, colored) is { } item) suit[slot] = item.Id;
         if (Example(EquipSlot.Head, look, colored) is { } helm) suit[EquipSlot.Head] = helm.Id;
         return suit;
     }
@@ -178,11 +178,13 @@ internal sealed class EquipmentLookChecks(Node parent, string? assets, Func<stri
         var weapon = ItemDatabase.All.First(i => i.Name == "Dagger" || i.Name == "Dagger*");
         var shields = ItemDatabase.All.Where(i => i.Kind == ItemKind.Shield).DistinctBy(i => i.WeaponVisual!.EqModelCode).ToList();
         foreach (var (name, look, colored) in new[] { ("bare", 0, false), ("cloth", 0, true), ("leather", 1, false), ("chain", 2, false), ("plate", 3, false), ("plate-color", 3, true), ("monk", 4, false) }
+                     .Concat(Enumerable.Range(17, 7).Select(n => ("velious" + n, n, false)))
                      .Concat(Enumerable.Range(10, 7).Select(n => ("robe" + n, n, false))))
         {
             var suit = name == "bare" ? new() : Suit(look, colored);
-            if (look >= 10 && Example(EquipSlot.Head, look % 3 + 1) is { } helm && look > 11) suit[EquipSlot.Head] = helm.Id;
-            if (look >= 10 && !suit.ContainsKey(EquipSlot.Chest)) _errors.Add("No robe in the game uses material " + look);
+            bool robe = look is >= 10 and <= 16;
+            if (robe && Example(EquipSlot.Head, look % 3 + 1) is { } helm && look > 11) suit[EquipSlot.Head] = helm.Id;
+            if (robe && !suit.ContainsKey(EquipSlot.Chest)) _errors.Add("No robe in the game uses material " + look);
             for (int i = 0; i < bodies.Count; i++)
             {
                 var (root, state, armor, hand, code) = bodies[i];
@@ -194,8 +196,10 @@ internal sealed class EquipmentLookChecks(Node parent, string? assets, Func<stri
                 hand.Apply(root, state, _root);
                 if (armor.Missing > 0) _errors.Add($"{code} {name}: {armor.Missing} surfaces missing");
                 if (name == "bare" && armor.Count + armor.Meshes.Length > 0) _errors.Add($"{code} still shows gear after taking it off");
-                if (look >= 10 && !armor.Meshes.Contains("_00")) _errors.Add($"{code} {name}: no robe");
+                if (robe && !armor.Meshes.Contains("_00")) _errors.Add($"{code} {name}: no robe");
                 if (suit.ContainsKey(EquipSlot.Head) && look is >= 1 and <= 3 && !armor.Meshes.Contains($"_0{look}")) _errors.Add($"{code} {name}: no helmet");
+                // Only the two races that can be monks have the monk armor.
+                if (look >= 17 && (look != 23 || code is "hum" or "huf" or "ikm" or "ikf") && armor.Fallbacks > 0) _errors.Add($"{code} {name}: {armor.Fallbacks} surfaces show the older armor");
                 if (name != "bare" && hand.Model == "") _errors.Add($"{code} {name}: nothing in the off hand");
             }
             if (capture != null) await capture("look-" + name, .3);

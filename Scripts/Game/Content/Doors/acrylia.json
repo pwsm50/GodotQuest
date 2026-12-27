@@ -29,7 +29,7 @@
 {"id":54,"model":"ACDOORS307","kind":"hidden","x":168.93,"y":-227.85,"z":12.75,"heading":384,"type":54,"incline":129},
 {"id":55,"model":"ACDOORS307","kind":"hidden","x":168.91,"y":-230.32,"z":12.75,"heading":128,"type":54,"incline":127},
 {"id":57,"model":"ACRUBY301","kind":"teleporter","x":-33.44,"y":-741.47,"z":-68.75,"heading":384,"type":58,"incline":128,"to":{"zone":"grimling","x":1942,"y":865,"z":-267,"heading":0}},
-{"id":58,"model":"TCHEST301","kind":"teleporter","x":365.8,"y":10,"z":-12.6,"heading":195,"type":58,"to":{"zone":"grimling","x":1942,"y":865,"z":-267,"heading":0}},
+{"id":58,"model":"TCHESTS301","kind":"teleporter","x":365.8,"y":10,"z":-12.6,"heading":195,"type":58,"to":{"zone":"grimling","x":1942,"y":865,"z":-267,"heading":0}},
 {"id":59,"model":"ACBTHRONE301","kind":"teleporter","x":940,"y":-626,"z":-45.75,"heading":128,"type":58,"to":{"zone":"grimling","x":1942,"y":865,"z":-267,"heading":0}},
 {"id":60,"model":"ACTORCH301","kind":"scenery","x":923.74,"y":-610,"z":-46,"heading":283,"type":59},
 {"id":61,"model":"ACTORCH301","kind":"scenery","x":956.18,"y":-610.11,"z":-46,"heading":283,"type":59},
