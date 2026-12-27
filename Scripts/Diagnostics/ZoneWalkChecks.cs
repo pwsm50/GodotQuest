@@ -113,20 +113,30 @@ internal static class ZoneWalkChecks
             back[start] = (from, start, 0f);
             queue.Enqueue(start, 0f);
             var done = new HashSet<(int, int, int)>();
+            List<Vector3> Way((int, int, int) last, Vector3 end, Vector3 on)
+            {
+                var way = new List<Vector3> { end + on * 3f, end };
+                for (var k = last; ; k = back[k].From) { way.Add(back[k].At); if (k == back[k].From) break; }
+                way.Reverse();
+                return way;
+            }
             while (queue.TryDequeue(out var key, out _))
             {
                 if (!done.Add(key) || done.Count > limit) { if (done.Count > limit) { tooFar = true; Note($"gave up after {limit}, closest {done.Where(back.ContainsKey).Min(k => Left(back[k].At)):0.0} m at {back[done.MinBy(k => Left(back[k].At))].At:0.0}"); return null; } continue; }
                 var (p, _, cost) = back[key];
+                // Pressed against a sill, on foot or in a jump, as the game looks ahead.
+                for (int k = 0; k < 8 && !Wet(p); k++)
+                {
+                    var on = new Vector3(MathF.Cos(k * MathF.Tau / 8), 0, MathF.Sin(k * MathF.Tau / 8));
+                    if (Is(p + on * .45f + Vector3.Up * .9f, t) || Is(p + on * .45f + Vector3.Up * 1.8f, t)) return Way(key, p, on);
+                }
                 foreach (var (q, extra) in Steps(p, t, mask).ToList())
                 {
-                    bool here = Is(q + (q - p) with { Y = 0 } * 1.6f + Vector3.Up * .9f, t);
+                    bool here = false;
                     for (float s = .25f; s <= 1f && !here; s += .25f) here = In(p.Lerp(q, s), t);
                     if (here)
                     {
-                        var way = new List<Vector3> { q + ((q - p) with { Y = 0 }).Normalized() * 3f, q };
-                        for (var k = key; ; k = back[k].From) { way.Add(back[k].At); if (k == back[k].From) break; }
-                        way.Reverse();
-                        return way;
+                        return Way(key, q, ((q - p) with { Y = 0 }).Normalized());
                     }
                     if (LineOf(q) is { } line && Leads(line)) { other ??= line; continue; }
                     var next = Key(q);
@@ -165,7 +175,7 @@ internal static class ZoneWalkChecks
                     float left = swims ? at.DistanceTo(to) : flat;
                     if (left < best - .02f) { best = left; stuck = 0; } else stuck++;
                     if (stuck > 60 * 4) return $"stuck at {at:0.0}, on the way to {to:0.0}" + Hindrance(at, to);
-                    if (stuck is 60 or 120 or 180) jump = 8;
+                    if (stuck is 60 or 120 or 180 || next == way.Count - 1 && i % 40 == 0 && t.Low.Y > at.Y + .9f) jump = 8;
                     Vector3 dir = ((to - at) with { Y = 0 }).Normalized();
                     float yaw = world.CameraRig.Yaw;
                     player.SetTestInput(new Vector2(dir.Dot(new Vector3(MathF.Cos(yaw), 0, -MathF.Sin(yaw))), dir.Dot(new Vector3(-MathF.Sin(yaw), 0, -MathF.Cos(yaw)))) * (flat < .05f ? 0f : 1f),
@@ -227,9 +237,8 @@ internal static class ZoneWalkChecks
             var starts = new List<(string What, Vector3 At, bool Lands)>();
             foreach (var (from, exit) in landings.Where(l => l.From == t.To && t.To != zone))
             {
-                // A kept coordinate is the traveller's own: the middle of this line.
-                Vector3 mine = regions.ToServer(t.Inside.MinBy(v => v.Y + v.DistanceTo((t.Low + t.High) / 2) * .01f));
-                var place = exit.From(mine.X, mine.Y, mine.Z, 0);
+                if (exit.X == null || exit.Y == null || exit.Z == null) continue;
+                var place = exit.From(0, 0, 0, 0);
                 Vector3 at = mapper.ToWorld(place.X, place.Y, place.Z);
                 if (at.DistanceTo(at.Clamp(t.Low, t.High)) < 160f) starts.Add(($"the arrival from {from}", at, true));
             }
@@ -252,7 +261,7 @@ internal static class ZoneWalkChecks
                 Vector3 on = hit.At + Vector3.Up * .05f;
                 if (LineOf(on) == null && Ray(on + Vector3.Up * .3f, on + Vector3.Up * 1.6f, Solid) == null) around.Add((off, on));
             }
-            starts.AddRange(around.OrderBy(s => s.Far).Take(16).Concat(above.Take(8)).Select(s => ($"{s.Far:0} m away", s.At, false)));
+            starts.AddRange(around.OrderBy(s => s.Far).Where((_, i) => i < 6 || i % Math.Max(1, around.Count / 14) == 0).Take(20).Concat(above.Take(8)).Select(s => ($"{s.Far:0} m away", s.At, false)));
 
             // Under a floating zone: nothing to stand on, so fall into it.
             if (starts.Count == 0 || t.High.X - t.Low.X > 1000f && t.High.Z - t.Low.Z > 1000f) starts.Insert(0, ("a fall", new Vector3((t.Low.X + t.High.X) / 2, t.High.Y + 6f, (t.Low.Z + t.High.Z) / 2), false));
@@ -260,6 +269,7 @@ internal static class ZoneWalkChecks
             string? why = null, how = null, back = null, far = null;
             ZoneRegions.Line? instead = null;
             Vector3 origin = default;
+            Vector3? crossed = null;
             int walks = 0;
             // A quick look from every spot, then a long one from a few.
             for (int pass = 0; pass < 2 && how == null; pass++)
@@ -285,14 +295,33 @@ internal static class ZoneWalkChecks
                     Note($"path of {way.Count} steps to {way[^1]:0.0}");
                     string? result = await Walk(way, t);
                     Note(result ?? "arrived");
-                    if (result == null) { how = name; origin = at; break; }
+                    if (result == null) { how = name; origin = at; crossed = asked != null ? player.GlobalPosition : null; break; }
                     why = $"{result} (from {name}, {way.Count} steps)";
                     if (again == 0 && Path(at, t, Solid, lands ? 25000 : pass == 0 ? 5000 : 40000, out _) is not { } retry) break;
                 }
-                if (how != null || ++walks >= 6) break;
+                if (how != null || ++walks >= 14) break;
+            }
+            // Along a wide border the traveller keeps a coordinate, so whoever comes back over this spot must find the way again.
+            // Of several borders with the same zone, only the closest is on the other side of this one.
+            SpellDestination Back(ZoneExit exit) => regions.ToServer(crossed!.Value) is var mine ? exit.From(mine.X - exit.ShiftX, mine.Y, mine.Z, 0) : default!;
+            Vector3 Spot(ZoneExit exit) => Back(exit) is var b ? mapper.ToWorld(b.X, b.Y, b.Z) : default;
+            foreach (var (from, exit) in landings.Where(l => crossed != null && l.From == t.To && (l.Exit.X == null || l.Exit.Y == null || l.Exit.Z == null)).OrderBy(l => Spot(l.Exit).DistanceTo(crossed!.Value)).Take(1))
+            {
+                var place = Back(exit);
+                Vector3 at = Spot(exit);
+                if (at.DistanceTo(at.Clamp(t.Low, t.High)) > 25f || !game.Arrive(place)) continue;
+                player.SetTestInput(Vector2.Zero);
+                for (int i = 0; i < 90; i++) await Frame();
+                at = player.GlobalPosition;
+                Note($"{what}: back at {at:0.0}");
+                if (LineOf(at) == null && Path(at, t, Solid, 12000, out var other) == null && other == null)
+                {
+                    string blockers = Blockers(at, t);
+                    if (blockers != "" || !tooFar) back ??= $"no way from the arrival from {from} at {at:0.0}{blockers}";
+                }
             }
             if (instead?.Exit is { } same && same.To == t.To) { GD.Print($"ZONEWALK ok: {what} is behind line {instead.Number}, which leads there too"); continue; }
-            if (how != null && back != null && !how.StartsWith("the arrival from " + t.To)) { bad++; GD.Print($"ZONEWALK FAILED: {what}: {back}, only from {how} at {origin:0.0}"); continue; }
+            if (how != null && back != null && (crossed == null || !how.StartsWith("the arrival from " + t.To))) { bad++; GD.Print($"ZONEWALK FAILED: {what}: {back}, only from {how} at {origin:0.0}"); continue; }
             if (how != null) { GD.Print($"ZONEWALK ok: {what} from {how}{far}"); continue; }
             string blocked = "";
             foreach (var (_, spot, _) in starts.Take(3)) if ((blocked = Blockers(spot, t)) != "") break;

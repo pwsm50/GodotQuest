@@ -35,6 +35,7 @@
 ## Unreleased — The Temple of Solusek Ro opens
 
 - Walking into the entrance in Lavastorm leads to the Temple of Solusek Ro. An unseen object across the tunnel stopped you instead of taking you in.
+- A portal on a high sill takes you when you jump against it, as in the Feerrott and the Temple of Veeshan.
 - Coming from North Kaladima no longer puts you on top of the tunnel.
 - A new check walks a character into every zone line of a zone, with real movement and collision. See [zone lines](docs/reference/zone-lines.md#code-and-checks).
 

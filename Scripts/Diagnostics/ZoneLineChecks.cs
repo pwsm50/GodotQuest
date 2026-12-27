@@ -69,6 +69,9 @@ internal static class ZoneLineChecks
             await player.ToSignal(player.GetTree(), SceneTree.SignalName.ProcessFrame);
         }
 
+        // A level 1 character can be dead by now in a place like Skyfire. Nothing works until they are back.
+        for (int i = 0; i < 60 && !game.Character.IsAlive; i++) await Frames(30);
+
         if (world.Regions is { } regions)
         {
             foreach (string row in Godot.FileAccess.GetFileAsString("res://docs/research/zone-lines/zone-lines.tsv").Split('\n').Skip(1))
@@ -101,6 +104,13 @@ internal static class ZoneLineChecks
                 }
                 if (step is not { } found) { Check(false, $"line {c[2]} to {c[5]}: no way into its volume found"); continue; }
                 player.TeleportTo(found.Out - Vector3.Up * .9f);
+                // The front of the body counts, so look away from the line first.
+                for (int k = 0; k < 16; k++)
+                {
+                    float yaw = k * MathF.Tau / 16;
+                    player.SetFacingYaw(yaw);
+                    if (regions.LineAt(found.Out + new Vector3(MathF.Sin(yaw), 0f, MathF.Cos(yaw)) * .6f) == null) break;
+                }
                 game.StepLineForTest(found.Out - Vector3.Up * .9f, true);
                 asked = null;
                 Vector3 before = player.GlobalPosition;
@@ -111,26 +121,7 @@ internal static class ZoneLineChecks
             }
         }
 
-        // Everyone who comes here from anywhere lands on something, or in the water, and is not sent straight back.
-        var arrivals = ZoneExits.Zones.Where(z => ZoneExits.IsOpen(zone, z)).SelectMany(z => ZoneExits.Of(z).Where(e => e.Value.To == zone && ZoneExits.IsOpen(z, zone)).Select(e => (What: $"{z} {e.Key}", e.Value)))
-            .Concat(ZoneDoorData.Zones.Where(z => z != zone && ZoneExits.IsOpen(zone, z)).SelectMany(z => ZoneDoorData.Load(z).Where(d => !d.OutOfEra && d.Kind == DoorKind.Teleporter && d.To?.Zone == zone)
-                .Select(d => (What: $"{z} {d.Model} {d.Id}", Value: new ZoneExit(zone, d.To!.X, d.To.Y, d.To.Z, d.To.Heading)))))
-            .Concat(ZoneExits.Boats.Where(b => b.To.To == zone).Select(b => (What: b.Name, Value: b.To)))
-            .Concat(ZoneExits.Spells.Where(s => s.At?.To == zone).Select(s => (What: s.Name, Value: s.At!)));
-        foreach (var (what, exit) in arrivals)
-        {
-            if (exit.X == null || exit.Y == null) continue;
-            asked = null;
-            bool placed = game.Arrive(exit.From(0, 0, 0, 0));
-            Vector3 at = player.GlobalPosition;
-            await Frames(45);
-            Vector3 now = player.GlobalPosition;
-            bool wet = world.Regions?.Contains(now + Vector3.Up * .3f) == true, drop = zone == "hole" && at.Y - now.Y > 6f || Falls.Contains((what, zone));
-            float feet = world.ClosestFloor(now.X, now.Z, now.Y, 3f, float.NaN);
-            Check(placed && asked == null && (wet || drop || !float.IsNaN(feet) && MathF.Abs(now.Y - at.Y) < 3f && new Vector2(now.X - at.X, now.Z - at.Z).Length() < 3f),
-                $"arrival from {what} {(wet ? "in the water" : drop ? "falls" : "stands")}{(asked != null ? " and is sent on to " + asked.Value.Zone : "")} ({at:0.0} -> {now:0.0})");
-        }
-
+        // Before the landings, which may be far from here.
         foreach (var door in game.Doors?.All.Where(d => d.Def.Kind == DoorKind.Teleporter && !d.Def.OutOfEra && d.Def.Usable).ToArray() ?? [])
         {
             asked = null;
@@ -153,6 +144,27 @@ internal static class ZoneLineChecks
             }
             Check(game.UseDoor(door, player.GlobalPosition) && asked?.Zone == door.Def.To!.Zone, $"a click on {door.Def.Model} {door.Def.Id} leads to {asked?.Zone}");
         }
+
+        // Everyone who comes here from anywhere lands on something, or in the water, and is not sent straight back.
+        var arrivals = ZoneExits.Zones.Where(z => ZoneExits.IsOpen(zone, z)).SelectMany(z => ZoneExits.Of(z).Where(e => e.Value.To == zone && ZoneExits.IsOpen(z, zone)).Select(e => (What: $"{z} {e.Key}", e.Value)))
+            .Concat(ZoneDoorData.Zones.Where(z => z != zone && ZoneExits.IsOpen(zone, z)).SelectMany(z => ZoneDoorData.Load(z).Where(d => !d.OutOfEra && d.Kind == DoorKind.Teleporter && d.To?.Zone == zone)
+                .Select(d => (What: $"{z} {d.Model} {d.Id}", Value: new ZoneExit(zone, d.To!.X, d.To.Y, d.To.Z, d.To.Heading)))))
+            .Concat(ZoneExits.Boats.Where(b => b.To.To == zone).Select(b => (What: b.Name, Value: b.To)))
+            .Concat(ZoneExits.Spells.Where(s => s.At?.To == zone).Select(s => (What: s.Name, Value: s.At!)));
+        foreach (var (what, exit) in arrivals)
+        {
+            if (exit.X == null || exit.Y == null) continue;
+            asked = null;
+            bool placed = game.Arrive(exit.From(0, 0, 0, 0));
+            Vector3 at = player.GlobalPosition;
+            await Frames(45);
+            Vector3 now = player.GlobalPosition;
+            bool wet = world.Regions?.Contains(now + Vector3.Up * .3f) == true, drop = zone == "hole" && at.Y - now.Y > 6f || Falls.Contains((what, zone));
+            float feet = world.ClosestFloor(now.X, now.Z, now.Y, 3f, float.NaN);
+            Check(placed && asked == null && (wet || drop || !float.IsNaN(feet) && MathF.Abs(now.Y - at.Y) < 3f && new Vector2(now.X - at.X, now.Z - at.Z).Length() < 3f),
+                $"arrival from {what} {(wet ? "in the water" : drop ? "falls" : "stands")}{(asked != null ? " and is sent on to " + asked.Value.Zone : "")} ({at:0.0} -> {now:0.0})");
+        }
+
         foreach (Ferries.Moored boat in game.Ferries?.All ?? [])
         {
             asked = null;
