@@ -286,7 +286,7 @@ public partial class GameplaySession : Node
         try
         {
             PhysicsDirectSpaceState3D space = _world.WorldRoot.GetWorld3D().DirectSpaceState;
-            float height = npc.Def.HeightFeet > 0.25f ? npc.Def.HeightFeet * EqRaceHeights.CharacterMetersPerFoot : 1.8f;
+            float height = EqModelSizes.Height(npc.Def.ModelCode, npc.Def.HeightFeet);
             Vector3 from = new(npc.WorldX, npc.WorldY + MathF.Min(1.4f, MathF.Max(0.5f, height * 0.65f)), npc.WorldZ);
             Vector3 to = new(playerPosition.X, playerPosition.Y + 1.0f, playerPosition.Z);
             if (from.DistanceSquaredTo(to) < 1e-4f) return true;

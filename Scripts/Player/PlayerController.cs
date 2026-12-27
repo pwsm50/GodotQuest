@@ -51,9 +51,10 @@ public partial class PlayerController : CharacterBody3D
     private readonly List<AnimationPlayer> _animPlayers = new();
     private readonly Dictionary<AvatarAnimState, string> _clips = new();
     private readonly KinematicCollision3D _stepCollision = new();
-    private readonly float _templateRestHeight;
-    private float _templateRestMinY;
-    private readonly float _fallbackModelScale;
+    private readonly string _modelCode;
+    private float _modelSole;
+    private float _modelHeight;
+    private float _raceSize;
     private string? _idleClip;
     private string? _walkClip;
     private string? _runClip;
@@ -193,12 +194,9 @@ public partial class PlayerController : CharacterBody3D
         SafeMargin = 0.02f;
         MotionMode = MotionModeEnum.Grounded;
 
-        // Race height comes from the EQ race table (Human 2.16 m, Wood Elf 1.80 m, Ogre 3.24 m, ...).
-        // Stale caches can hold a wrong HeightMeters, so known races never trust it.
-        _visualHeight = EqRaceHeights.ResolveHeightMeters(meta.Mob.Code, meta.Mob.Name, meta.Mob.HeightMeters, out _);
-        _templateRestHeight = template.RestHeight;
-        _templateRestMinY = template.RestMinY;
-        _fallbackModelScale = meta.UnitScale > 1e-4f && meta.UnitScale < 1.0f ? meta.UnitScale : EqRaceHeights.CharacterMetersPerFoot;
+        // Race size comes from the EQ race table (Human 6, Wood Elf 5, Ogre 9, ...).
+        EqRaceHeights.TryGetFeet(meta.Mob.Code, meta.Mob.Name, out _raceSize, out _);
+        _modelCode = Path.GetFileNameWithoutExtension(template.SourcePath).ToLowerInvariant();
 
         _collisionShape = new CollisionShape3D
         {
@@ -213,7 +211,12 @@ public partial class PlayerController : CharacterBody3D
             Name = "PlayerModel",
         };
         AddChild(_modelRoot);
-        ApplyVisualHeight();
+        template.FitStandingPose(_modelRoot, sole =>
+        {
+            _modelSole = sole;
+            _modelHeight = (template.IdleBounds ?? template.RestBounds).Size.Y;
+        });
+        ApplyRaceSize();
 
         FacingYaw = facingYaw;
         _modelRoot.Rotation = new Vector3(0f, FacingYaw + ModelFacingOffsetYaw, 0f);
@@ -225,24 +228,15 @@ public partial class PlayerController : CharacterBody3D
         Position = spawn;
         _lastSafe = spawn;
         PlayClip(_idleClip, 1f, force: true);
-        template.FitStandingPose(_modelRoot, sole =>
-        {
-            _templateRestMinY = sole;
-            _modelRoot.Position = Vector3.Down * (_templateRestMinY * _modelScale);
-        });
         _currentState = AvatarAnimState.Idle;
     }
 
-    private void ApplyVisualHeight()
+    private void ApplyRaceSize()
     {
-        _modelScale = _templateRestHeight > 1e-3f
-            ? _visualHeight / _templateRestHeight
-            : _fallbackModelScale;
-        float modelYOffset = _templateRestHeight > 1e-3f
-            ? -_templateRestMinY * _modelScale
-            : 0f;
+        _modelScale = EqModelSizes.Scale(_modelCode, _raceSize);
+        _visualHeight = _modelHeight > 0f ? _modelHeight * _modelScale : EqModelSizes.Height(_modelCode, _raceSize);
         _modelRoot.Scale = Vector3.One * _modelScale;
-        _modelRoot.Position = new Vector3(0f, modelYOffset, 0f);
+        _modelRoot.Position = new Vector3(0f, -_modelSole * _modelScale, 0f);
 
         // Capsule matches the character's race height so big races do not clip through doorways/ceilings.
         _capsuleHeightMeters = Mathf.Clamp(_visualHeight, 0.9f, 3.4f);
@@ -255,12 +249,11 @@ public partial class PlayerController : CharacterBody3D
         _collisionShape.Position = new Vector3(0f, _capsuleHeightMeters * 0.5f, 0f);
     }
 
-    /// <summary>Change the rendered character height (used when spawning a selected race or scale debug).</summary>
-    public void SetVisualHeightMeters(float heightMeters)
+    /// <summary>Change the rendered character's EverQuest size (used when spawning a selected race).</summary>
+    public void SetRaceSize(float size)
     {
-        if (float.IsNaN(heightMeters) || heightMeters <= 0.1f) return;
-        _visualHeight = Mathf.Clamp(heightMeters, 0.4f, EqRaceHeights.MaxHeightMeters);
-        ApplyVisualHeight();
+        _raceSize = size;
+        ApplyRaceSize();
     }
 
     private void CollectClips(Node avatar)

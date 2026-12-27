@@ -33,9 +33,9 @@ Known gaps to tackle later, for Paul, ChatGPT, Claude or anyone else picking up 
 
 ### 6. Correct size for all models, especially dragons
 
-- **Now:** some models are the wrong size. Dragons matter most to Paul.
-- **Done when:** every creature and playable race has its EverQuest size compared with the player and the zone, with dragons checked first (Lord Nagafen and Lady Vox), and Paul has seen them in the game.
-- **Start at:** `Scripts/World/Animations/EqRaceHeights.cs`. The rule is 1 EverQuest foot = 0.36 m. See [race heights](docs/reference/race-heights.md), written for the earlier Minecraft version, and [world scale](docs/research/world-scale-items.md).
+- **Now:** every creature and race has its EverQuest size, and Lord Nagafen and Lady Vox are 9.7 m tall. Paul has not seen them in the game yet.
+- **Done when:** Paul has seen them in the game.
+- **Start at:** [model sizes](docs/reference/model-sizes.md).
 
 ## Smaller gaps, not yet prioritized
 
@@ -43,11 +43,8 @@ Reported by earlier work. Paul has not ranked these.
 
 - **Two creatures never appear.** Gkzzallk (Plane of Sky) needs a payment of gold that is not written. Hollish Tnoops waits for the death of Shintl Lowbrew, who cannot be attacked. See [zone populations](docs/reference/zone-populations.md#not-in-the-game).
 - **Journeyman's Boots quest.** The quest is not in the game, although its pieces drop.
-<<<<<<< HEAD
 - **Most spells on sale are not in the game.** Merchants list 650 scrolls, and about 550 of them have no matching ability yet. See [merchants](docs/reference/merchants.md#scrolls).
-=======
 - **Bows, throwing weapons and arrows cannot be fired.** They can be worn and their stats count, but the game has no ranged attack. Arrow damage is not in `Loot.items.json`, because the importer only keeps damage that comes with a delay. See [gear slots](docs/reference/loot-and-inventory.md#gear-slots).
->>>>>>> 56daf28 (Add shoulder, back, off-hand, range and ammo slots)
 - **Bard mobs have no songs.** The source data gives them none, so a list has to be found or chosen. See [mob classes](docs/reference/mob-classes.md#where-the-game-differs).
 - **Illusion, levitation and invisibility spells do nothing.** See [mob classes](docs/reference/mob-classes.md#where-the-game-differs).
 - **Falling does no damage.** This also makes the Plane of Sky's Gravity Flux, which throws the player upward, weaker than it should be. See [raid bosses](docs/reference/raid-bosses.md#not-in-the-game-yet).
@@ -62,6 +59,7 @@ Reported by earlier work. Paul has not ranked these.
 - [Merchants](docs/reference/merchants.md)
 - [Mob classes and abilities](docs/reference/mob-classes.md)
 - [Raid bosses](docs/reference/raid-bosses.md)
+- [Model sizes](docs/reference/model-sizes.md)
 - [Zone populations](docs/reference/zone-populations.md)
 - [Icons](docs/reference/icons.md)
 - [Research and sources](docs/research/)
