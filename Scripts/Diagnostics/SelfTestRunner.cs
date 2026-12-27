@@ -707,7 +707,7 @@ public static class SelfTestRunner
 
                 // Character sheet with 3D equipment doll and attributes.
                 gs.Sheet.Open();
-                bool sheetOk = gs.Sheet.IsOpen && gs.Sheet.EquipmentSlotCount == 16 && gs.Sheet.DisplayedAttributeCount >= 15 && gs.Sheet.Doll != null;
+                bool sheetOk = gs.Sheet.IsOpen && gs.Sheet.EquipmentSlotCount == 21 && gs.Sheet.DisplayedAttributeCount >= 15 && gs.Sheet.Doll != null;
                 string sheetTip = gs.Sheet.GetAttributeTooltipText("Strength");
                 gs.Sheet.Close();
                 Check(sheetOk && !string.IsNullOrEmpty(sheetTip), $"character sheet shows {gs.Sheet.DisplayedAttributeCount} attribute lines, {gs.Sheet.EquipmentSlotCount} equipment slots and modifier tooltips");

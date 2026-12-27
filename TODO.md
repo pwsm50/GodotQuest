@@ -13,12 +13,6 @@ Known gaps to tackle later, for Paul, ChatGPT, Claude or anyone else picking up 
 
 ## Priorities, in this order
 
-### 1. Missing gear slots
-
-- **Now:** shoulder, back, off-hand (including shields), range and ammo items drop and can be sold, but cannot be worn. The game has no such slots.
-- **Done when:** those items can be equipped and unequipped, their stats count, they appear on the character sheet, and existing saves still load.
-- **Start at:** `EquipSlot` in `Scripts/Game/Items/ItemDefs.cs` and the loot importer `tools/import-loot.cjs`. See [loot tables](docs/reference/loot-tables.md#known-gaps) and [loot and inventory](docs/reference/loot-and-inventory.md).
-
 ### 2. Item effects
 
 - **Now:** click effects, procs and worn effects are only text in the item description. The Manastone gives no mana and the Guise of the Deceiver does not change the player's race.
@@ -35,7 +29,7 @@ Known gaps to tackle later, for Paul, ChatGPT, Claude or anyone else picking up 
 
 - **Now:** it has not been checked that each item looks as it should when worn or held. Jewelry and helmets have no worn surface, cloth shares the light armor texture, and an item without a model uses a stand-in.
 - **Done when:** every weapon, shield and piece of armor shows the model, texture and color it has in EverQuest, on every playable race and both genders. Items that cannot be matched are listed.
-- **Start at:** [the texture guide](TEXTURES.md). The models and textures are only on Paul's computer, in `%APPDATA%\CampCheck\eq-assets`. Shields need the off-hand slot from item 1.
+- **Start at:** [the texture guide](TEXTURES.md). The models and textures are only on Paul's computer, in `%APPDATA%\CampCheck\eq-assets`. Shields and off-hand weapons are now worn in `EquipSlot.OffHand`, but they are not drawn on the player or the character sheet yet.
 
 ### 6. Correct size for all models, especially dragons
 
@@ -49,7 +43,11 @@ Reported by earlier work. Paul has not ranked these.
 
 - **Two creatures never appear.** Gkzzallk (Plane of Sky) needs a payment of gold that is not written. Hollish Tnoops waits for the death of Shintl Lowbrew, who cannot be attacked. See [zone populations](docs/reference/zone-populations.md#not-in-the-game).
 - **Journeyman's Boots quest.** The quest is not in the game, although its pieces drop.
+<<<<<<< HEAD
 - **Most spells on sale are not in the game.** Merchants list 650 scrolls, and about 550 of them have no matching ability yet. See [merchants](docs/reference/merchants.md#scrolls).
+=======
+- **Bows, throwing weapons and arrows cannot be fired.** They can be worn and their stats count, but the game has no ranged attack. Arrow damage is not in `Loot.items.json`, because the importer only keeps damage that comes with a delay. See [gear slots](docs/reference/loot-and-inventory.md#gear-slots).
+>>>>>>> 56daf28 (Add shoulder, back, off-hand, range and ammo slots)
 - **Bard mobs have no songs.** The source data gives them none, so a list has to be found or chosen. See [mob classes](docs/reference/mob-classes.md#where-the-game-differs).
 - **Illusion, levitation and invisibility spells do nothing.** See [mob classes](docs/reference/mob-classes.md#where-the-game-differs).
 - **Falling does no damage.** This also makes the Plane of Sky's Gravity Flux, which throws the player upward, weaker than it should be. See [raid bosses](docs/reference/raid-bosses.md#not-in-the-game-yet).

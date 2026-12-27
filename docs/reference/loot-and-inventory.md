@@ -45,8 +45,20 @@ The planning checkpoint was pushed as 1e334b7. The implementation below is in th
 - CharacterSave.Pack and ClassLoadout.Pack store the tree. Bag is a flattened migration field. Old saves with only Bag are packed on load. Guaranteed rewards or old items beyond capacity wait in Overflow and recover when space opens. Debug class changes retain separate loadouts.
 - Currency.Format displays c, s, g, p in ascending order. Wallet shows all four. Other prices omit zero units. Conversions use the existing copper balance, including the vendor and journal.
 
+### Gear slots
+
+There are 21 slots. Shoulders, Back, OffHand, Range and Ammo came last, and saves store slots by name.
+
+- ItemDef.Slot is the usual slot of an item and OtherSlots the rest. ItemDef.Fits answers for one slot. Ears, wrists and fingers always come in pairs. DroppedItems reads the slots from the EverQuest slot bits in Loot.items.json. A container cannot be worn, because worn gear cannot hold items.
+- CharacterState.CannotEquip holds the rules and the reason shown to the player. A two-handed weapon and an off-hand item exclude each other. A weapon in the off hand needs the Dual Wield skill: monks from level 1, warriors and rogues from 13, rangers and bards from 17. These levels are from memory of the classic class tables, so check them.
+- Bows and throwing weapons go in Range and arrows in Ammo. Only Ammo and throwing weapons stack while worn. CharacterSave.GearCounts keeps the number. Nothing can be fired yet.
+- An off-hand weapon swings on its own delay. Each time, (Dual Wield skill + level) / 400 decides whether it strikes. It gets no level damage bonus. See [combat research](../research/combat-and-leveling.md). A monk's empty off hand does not strike.
+- An instrument strengthens songs from either hand or the range slot.
+- Of worn haste items only the strongest counts. Before these slots, worn haste was shown but had no effect.
+- In older saves, bows and off-hand instruments sit in the main hand. RestoreSave moves them to their own slot, or to the inventory when that is taken.
+
 ### Verification
 
 Build passed with zero errors and warnings. CAMP_CHECK_CHAT_ONLY runs Scripts/Diagnostics/LootChecks.cs through ChatChecks using a temporary save. The headless check observed two native death clips held at the end, combined kills, reopened rules, coin credit once, all three automatic actions, inventory capacity, nested bag movement, cycle prevention, saved contents and restored pending records. No screenshots or manual UI tests. The synthetic fall, visual placement on slopes, large corpse counts, manual sale confirmation and travel between actual zones still need playtesting.
 
-CAMP_CHECK_INVENTORY_ONLY=1 with --self-test runs Scripts/Diagnostics/InventoryChecks.cs, which drives bag windows and every kind of drag with pointer events. With a display it also saves two pictures.
+CAMP_CHECK_INVENTORY_ONLY=1 with --self-test runs Scripts/Diagnostics/InventoryChecks.cs, which drives bag windows and every kind of drag with pointer events. It first runs Scripts/Diagnostics/GearSlotChecks.cs, which checks the gear slots, their stats and old saves. With a display it also saves pictures.

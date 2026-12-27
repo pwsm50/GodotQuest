@@ -120,19 +120,28 @@ public partial class CharacterSheetUI
         return new(stack.Id,
             (to,dest,count)=>from.Slots[i]==stack && (to==from && dest==i ||
                 (count>0 && count<stack.Count ? _character.Inventory.Split(from,i,to,dest,count) : _character.Inventory.Move(from,i,to,dest))),
-            ()=>{
-                if(from.Slots[i]!=stack || ItemDatabase.Get(stack.Id) is not {} item) return false;
-                var old=_character.GetEquippedItem(item.Slot);
-                if(!_character.Equip(item.Id)) return false;
-                from.Slots[i]=old==null ? null : new(){Id=old.Id};
-                return true;
+            (slot,count)=>{
+                if(from.Slots[i]!=stack || ItemDatabase.Get(stack.Id) is not {} item) return NotThere;
+                if(_character.CannotEquip(item,slot) is {} reason) return reason;
+                var old=_character.GetEquippedItem(slot);
+                int worn=_character.EquippedCount(slot), have=old==item && item.StackLimit>1 ? worn : 0;
+                int add=Math.Min(count>0 && count<stack.Count ? count : stack.Count,item.StackLimit-have);
+                if(add<=0) return "That stack is full.";
+                // The old item needs the place that the new one leaves.
+                if(old!=null && have==0 && add<stack.Count) return NotThere;
+                _character.Equip(item.Id,slot,have+add);
+                if(add<stack.Count) stack.Count-=add;
+                else from.Slots[i]=old==null || have>0 ? null : new(){Id=old.Id,Count=worn};
+                return null;
             });
     }
+
+    private const string NotThere="That item cannot go there.";
 
     private void Drop(DraggedItem item,ItemCell cell,int count)
     {
         if(item.Slot(cell.Bag,cell.Index,count)) AfterMove();
-        else Notice?.Invoke("That item cannot go there.");
+        else Notice?.Invoke(NotThere);
     }
 
     private void ClickCell(ItemCell cell)
@@ -143,9 +152,9 @@ public partial class CharacterSheetUI
         if(cell.Stack is not {} stack || ItemDatabase.Get(stack.Id) is not {} item) return;
         if(Input.IsKeyPressed(Key.Shift) && item.Kind!=ItemKind.Other)
         {
-            if(_character.GetEquippedItem(item.Slot)!=null) Notice?.Invoke($"You are already wearing something there ({ItemDatabase.SlotDisplayName(item.Slot)}).");
-            else if(Pick(cell)?.Wear?.Invoke()==true) AfterMove();
-            else Notice?.Invoke("Your class cannot equip that item.");
+            if(_character.OpenSlot(item) is {} open) { if(Pick(cell) is {} worn) Wear(worn,open,0); }
+            else Notice?.Invoke(_character.GetEquippedItem(item.Slot)==null ? _character.CannotEquip(item,item.Slot)!
+                : $"You are already wearing something there ({ItemDatabase.SlotDisplayName(item.Slot)}).");
             return;
         }
         if(Input.IsKeyPressed(Key.Ctrl) && stack.Count>1)
@@ -169,21 +178,23 @@ public partial class CharacterSheetUI
         _confirmValue=0;
         if(_carried is {} held)
         {
-            if(!Fits(held,slot)) Notice?.Invoke("That item cannot go there.");
-            else Wear(held);
+            if(!Fits(held,slot)) Notice?.Invoke(NotThere);
+            else Wear(held,slot,_carriedCount);
             return;
         }
         if(_character.GetEquippedItem(slot) is not {} worn) return;
         if(Input.IsKeyPressed(Key.Shift))
         {
-            if(_character.Inventory.Store(worn.Id)>0) { Notice?.Invoke("Your inventory is full."); return; }
-            _character.Unequip(slot);
+            int all=_character.EquippedCount(slot), left=_character.Inventory.Store(worn.Id,all);
+            if(left>0) Notice?.Invoke("Your inventory is full.");
+            if(left==all) return;
+            Leave(slot,worn,left);
             AfterMove();
             return;
         }
         if(PickGear(slot) is not {} picked) return;
         _carriedGear=slot;
-        Carry(picked,worn,0,1);
+        Carry(picked,worn,0,_character.EquippedCount(slot));
     }
 
     private void Carry(DraggedItem picked,ItemDef item,int count,int all)
@@ -216,19 +227,19 @@ public partial class CharacterSheetUI
     }
 
     private static bool Fits(DraggedItem item,EquipSlot slot)=>
-        item.Wear!=null && ItemDatabase.Get(item.Id) is {Kind:not ItemKind.Other} def && def.Slot==slot;
+        item.Wear!=null && ItemDatabase.Get(item.Id)?.Fits(slot)==true;
 
-    private void Wear(DraggedItem item)
+    private void Wear(DraggedItem item,EquipSlot slot,int count)
     {
-        if(item.Wear!()) AfterMove();
-        else Notice?.Invoke("Your class cannot equip that item.");
+        if(item.Wear!(slot,count) is {} reason) Notice?.Invoke(reason);
+        else AfterMove();
     }
 
     private DraggedItem? PickGear(EquipSlot slot)
     {
         HideItem();
         if(IsCarrying || _character.GetEquippedItem(slot) is not {} worn) return null;
-        return new(worn.Id,(to,dest,_)=>TakeOff(slot,worn,to,dest),()=>true);
+        return new(worn.Id,(to,dest,_)=>TakeOff(slot,worn,to,dest),(other,_)=>_character.MoveEquipped(slot,other));
     }
 
     private void BindGear(Button button,EquipSlot slot)
@@ -236,23 +247,32 @@ public partial class CharacterSheetUI
         button.Pressed+=()=>ClickGear(slot);
         ItemDrag.Source(button,()=>PickGear(slot),item=>{
             HideItem();
-            Wear(item);
+            Wear(item,slot,0);
         },item=>Fits(item,slot));
     }
 
     private bool TakeOff(EquipSlot slot,ItemDef worn,InventoryItem to,int dest)
     {
         if(_character.GetEquippedItem(slot)!=worn) return false;
-        if(to.Slots[dest] is not {} held)
+        int all=_character.EquippedCount(slot);
+        if(to.Slots[dest] is not {} held || held.Id==worn.Id && worn.StackLimit>1)
         {
-            if(_character.Inventory.StoreAt(to,dest,worn.Id)>0) return false;
-            _character.Unequip(slot);
+            int left=_character.Inventory.StoreAt(to,dest,worn.Id,all);
+            if(left==all) return false;
+            Leave(slot,worn,left);
             return true;
         }
         // Dropping on another piece for the same slot trades places.
-        if(ItemDatabase.Get(held.Id) is not {Kind:not ItemKind.Other} next || next.Slot!=slot || !_character.Equip(next.Id)) return false;
-        to.Slots[dest]=new(){Id=worn.Id};
+        if(held.Count>(ItemDatabase.Get(held.Id)?.StackLimit??1) || !_character.Equip(held.Id,slot,held.Count)) return false;
+        to.Slots[dest]=new(){Id=worn.Id,Count=all};
         return true;
+    }
+
+    /// <summary>Keeps only what is left of a worn stack.</summary>
+    private void Leave(EquipSlot slot,ItemDef worn,int left)
+    {
+        if(left>0) _character.Equip(worn.Id,slot,left);
+        else _character.Unequip(slot);
     }
 
     private void AfterMove()

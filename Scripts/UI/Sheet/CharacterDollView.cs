@@ -384,7 +384,7 @@ public partial class CharacterDollView : SubViewportContainer
         CharacterState? character = _character;
         if (character == null) return;
 
-        EquippedLook look = EquipmentVisualResolver.BuildLook(character.EquippedItems());
+        EquippedLook look = EquipmentVisualResolver.BuildLook(character.EquippedItemIds);
         var signatureBuilder = new StringBuilder();
         foreach (KeyValuePair<EquipSlot, string> pair in character.EquippedItemIds.OrderBy(p => p.Key))
             signatureBuilder.Append(pair.Key).Append('=').Append(pair.Value).Append(';');

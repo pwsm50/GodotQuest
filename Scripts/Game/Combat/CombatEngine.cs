@@ -165,6 +165,10 @@ public sealed partial class CombatEngine
     private float _swingTimer;
     private CombatMob? _strikeTarget;
     private float _strikeTimer;
+    // The off hand has its own rhythm, as in EverQuest.
+    private float _offSwingTimer;
+    private CombatMob? _offStrikeTarget;
+    private float _offStrikeTimer;
     private bool _engagedSinceArmed;
     private float _rangeWarning;
     private AbilityDef? _casting;
@@ -491,7 +495,7 @@ public sealed partial class CombatEngine
         if (ability.Kind == AbilityKind.Song)
         {
             // Instrument resonance (1.5 basic drum/lute/flute/horn, 2.0, 2.4) scaled by instrument skill versus cap.
-            songPower = SkillDatabase.SongPowerMultiplier(ability.InstrumentType, _player.GetEquippedItem(EquipSlot.MainHand), _player);
+            songPower = SkillDatabase.SongPowerMultiplier(ability.InstrumentType, _player);
         }
 
         if (ability.IsPetSummon && !pulse)
@@ -818,9 +822,9 @@ public sealed partial class CombatEngine
     private static bool IsMelee(AbilityDef a)
         => a.Kind == AbilityKind.Ability && a.TargetType == AbilityTarget.SingleEnemy && !a.HasFlag("taunt");
 
-    private float GetWeaponDelaySeconds()
+    private float GetWeaponDelaySeconds(EquipSlot hand = EquipSlot.MainHand)
     {
-        ItemDef? weapon = _player.GetEquippedItem(EquipSlot.MainHand);
+        ItemDef? weapon = _player.GetEquippedItem(hand);
         float delay = weapon != null && weapon.IsWeapon && weapon.WeaponDelay > 0 ? weapon.WeaponDelay / 10f : DefaultHandToHandDelaySeconds;
         float haste = Math.Clamp(_player.HastePct, -50f, 150f);
         delay /= 1f + haste / 100f;
@@ -852,6 +856,17 @@ public sealed partial class CombatEngine
                 if (!_autoAttack) return;
             }
         }
+        if (_offStrikeTarget != null)
+        {
+            _offStrikeTimer -= dt;
+            if (_offStrikeTimer <= 0f)
+            {
+                CombatMob struck = _offStrikeTarget;
+                _offStrikeTarget = null;
+                if (struck.IsAlive) PlayerMeleeSwing(struck, EquipSlot.OffHand);
+                if (!_autoAttack) return;
+            }
+        }
         // Stay armed while engaged, but never pick a replacement target for the player.
         if (Target == null || !Target.IsAlive || Target.IsCharmed) return;
         if (!_player.IsAlive || _player.IsHelpless || _feigned) return;
@@ -867,6 +882,7 @@ public sealed partial class CombatEngine
             if (_facingWarning <= 0f) { _facingWarning = 3f; Message?.Invoke(FacingMessage); }
             return;
         }
+        TickOffHand(Target, dt);
         _swingTimer -= dt;
         if (_swingTimer > 0f) return;
         _swingTimer = GetWeaponDelaySeconds();
@@ -876,9 +892,27 @@ public sealed partial class CombatEngine
         PlayerSwung?.Invoke(Target);
     }
 
-    private void PlayerMeleeSwing(CombatMob mob)
+    private bool HasOffHandWeapon
+        => _player.GetEquippedItem(EquipSlot.OffHand)?.IsWeapon == true && SkillDatabase.IsUsable(_player, SkillDatabase.DualWield);
+
+    /// <summary>Each time the off hand is ready, Dual Wield decides whether it strikes: (skill + level) / 400.</summary>
+    private void TickOffHand(CombatMob target, float dt)
     {
-        ItemDef? weapon = _player.GetEquippedItem(EquipSlot.MainHand);
+        if (!HasOffHandWeapon) { _offSwingTimer = 0f; return; }
+        _offSwingTimer -= dt;
+        if (_offSwingTimer > 0f) return;
+        _offSwingTimer = GetWeaponDelaySeconds(EquipSlot.OffHand);
+        RollSkillUp(SkillDatabase.DualWield);
+        if (_rng.Next(400) >= _player.GetSkill(SkillDatabase.DualWield) + _player.Level) return;
+        target.Aggroed = true;
+        _offStrikeTarget = target;
+        _offStrikeTimer = ImpactSeconds;
+        PlayerSwung?.Invoke(target);
+    }
+
+    private void PlayerMeleeSwing(CombatMob mob, EquipSlot hand = EquipSlot.MainHand)
+    {
+        ItemDef? weapon = _player.GetEquippedItem(hand);
         string skillId = SkillDatabase.CombatSkillForWeapon(weapon, _player);
         int skill = _player.GetSkill(skillId);
         int cap = SkillDatabase.GetCap(_player, skillId);
@@ -897,13 +931,13 @@ public sealed partial class CombatEngine
         }
         PlayerStruck?.Invoke(mob, skillId, hit);
         if (!hit) { CombatText?.Invoke(mob,"Miss",0); return; }
-        if (IsImmuneToMelee(mob)) { mob.Aggroed = true; Message?.Invoke($"Your weapon has no effect on {mob.Name}."); return; }
+        if (IsImmuneToMelee(mob, hand)) { mob.Aggroed = true; Message?.Invoke($"Your weapon has no effect on {mob.Name}."); return; }
 
         int weaponDamage;
         if (weapon != null && weapon.IsWeapon && weapon.WeaponDamage > 0) weaponDamage = weapon.WeaponDamage;
         else weaponDamage = 2 + _player.Level / 3 + (_player.Class == ClassId.Monk ? 2 : 0);
         float raw = _rng.Next(1, Math.Max(2, weaponDamage + 1)) * 2f + _player.Level / 3f + Math.Max(0, _player.AttackPower - 75) * 0.05f;
-        if (_player.Level >= 28) raw += _player.Level - 27; // classic damage bonus begins at level 28
+        if (hand == EquipSlot.MainHand && _player.Level >= 28) raw += _player.Level - 27; // classic damage bonus begins at level 28
         int damage = Math.Max(1, (int)MathF.Round(raw * 100f / (100f + mob.EffectiveAc)));
         DamageMob(mob, damage, "melee", melee: true);
         int shield = mob.Effects.Sum(e => e.DamageShield);

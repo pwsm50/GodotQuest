@@ -59,7 +59,7 @@ internal static class MobClassChecks
         Check(MobClassDatabase.Spell("Stun")!.Effects[0].Value(30, rng) == 4000, "Stun holds 4 seconds");
     }
 
-    private static CharacterState Player(ClassId cls, int level)
+    internal static CharacterState Player(ClassId cls, int level)
     {
         var draft = new CharacterDraft { Name = "Tester", Race = RaceId.Human, Class = cls, Deity = CharacterCreationRules.GetAvailableDeities(RaceId.Human, cls)[0] };
         draft.SetBonus(StatId.Stamina, CharacterCreationRules.BonusAttributePoints);
@@ -81,14 +81,14 @@ internal static class MobClassChecks
     /// <summary>Only some magicians in the source keep pets, so the checks borrow the list of one that does.</summary>
     private static MobProfile PetMagician(int level) => MobClassDatabase.Profiles.First(p => p.Class == ClassId.Magician && p.Spells.Entries.Any(e => e.Use == MobSpellUse.Pet && level >= e.MinLevel && level <= e.MaxLevel));
 
-    private static CombatMob Custom(CombatEngine engine, ClassId cls, int level, params MobSpecial[] specials)
+    internal static CombatMob Custom(CombatEngine engine, ClassId cls, int level, params MobSpecial[] specials)
     {
         CombatMob mob = Mob(engine, "a test " + cls, "nowhere", level);
         mob.Profile = new MobProfile { Level = level, Class = cls, Specials = specials.ToDictionary(s => s, _ => Array.Empty<int>()) };
         return mob;
     }
 
-    private static CombatEngine Engine(CharacterState player, int seed = 7)
+    internal static CombatEngine Engine(CharacterState player, int seed = 7)
     {
         var engine = new CombatEngine(player, seed);
         engine.SetPlayerFacing(0f);
@@ -96,7 +96,7 @@ internal static class MobClassChecks
     }
 
     /// <summary>Runs a fight in which neither side can die from ordinary hits.</summary>
-    private static void Fight(CombatEngine engine, float seconds)
+    internal static void Fight(CombatEngine engine, float seconds)
     {
         for (float t = 0; t < seconds; t += 1f) { engine.Tick(1f); engine.Player.Heal(100000); }
     }

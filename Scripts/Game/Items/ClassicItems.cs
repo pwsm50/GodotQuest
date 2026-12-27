@@ -173,8 +173,9 @@ internal static class ClassicItems
         {
             Id = id,
             Name = name,
-            Slot = EquipSlot.MainHand,
-            ItemType = twoHanded ? "2H Weapon" : "1H Weapon",
+            Slot = ranged ? EquipSlot.Range : EquipSlot.MainHand,
+            OtherSlots = ranged || twoHanded ? Array.Empty<EquipSlot>() : new[] { EquipSlot.OffHand },
+            ItemType = ranged ? "Bow" : twoHanded ? "2H Weapon" : "1H Weapon",
             Kind = ItemKind.Weapon,
             LevelRequirement = levelReq,
             Stats = stats,

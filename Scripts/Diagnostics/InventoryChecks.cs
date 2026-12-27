@@ -15,6 +15,7 @@ internal static class InventoryChecks
             if(!ok) throw new InvalidOperationException(message);
             GD.Print("INV ok: "+message);
         }
+        GearSlotChecks.Run(Check);
         async Task Frames() { for(int i=0;i<3;i++) await game.ToSignal(game.GetTree(),SceneTree.SignalName.ProcessFrame); }
         var view=game.GetViewport();
         Vector2 at=default;
@@ -118,6 +119,43 @@ internal static class InventoryChecks
         Check(Hand()==blade && root.Slots[4]==null,"click puts gear on");
         Drag(Center(sheet.CellForTest(0)),Center(sheet.CellForTest(5)));
         Check(root.Slots[0]==null && root.Slots[5]?.Count==5,"drag moves an item");
+
+        // The slots below the doll. The stack in slot 5 stays out of the way.
+        string Id(string name)=>ItemDatabase.All.First(i=>i.Name==name).Id;
+        var gear=game.Character;
+        root.Slots[6]=new(){Id=Id("Cloth Cape")};
+        root.Slots[7]=new(){Id=Id("Arrow"),Count=12};
+        root.Slots[8]=new(){Id=Id("Buckler")};
+        root.Slots[9]=new(){Id=Id("Cloth Shawl")};
+        root.Slots[10]=new(){Id=Id("Longbow")};
+        gear.Inventory.Overflow.Clear();
+        sheet.Refresh();
+        With(Key.Shift,()=>Click(sheet.CellForTest(6)));
+        Drag(Center(sheet.CellForTest(9)),Center(sheet.EquipmentButton(EquipSlot.Shoulders)));
+        Check(gear.GetEquippedItem(EquipSlot.Back)?.Name=="Cloth Cape" && gear.GetEquippedItem(EquipSlot.Shoulders)?.Name=="Cloth Shawl"
+            && root.Slots[6]==null && root.Slots[9]==null,"cape and shawl go on");
+        Click(sheet.CellForTest(8));
+        Click(sheet.EquipmentButton(EquipSlot.Shoulders));
+        Check(sheet.IsCarrying,"a shield does not fit on the shoulders");
+        Click(sheet.EquipmentButton(EquipSlot.OffHand));
+        Check(!sheet.IsCarrying && gear.GetEquippedItem(EquipSlot.OffHand)?.Name=="Buckler","but in the off hand");
+        With(Key.Ctrl,()=>Click(sheet.CellForTest(7)));
+        Answer("5");
+        Click(sheet.EquipmentButton(EquipSlot.Ammo));
+        Check(gear.EquippedCount(EquipSlot.Ammo)==5 && root.Slots[7]?.Count==7,"part of a stack of arrows goes on");
+        Drag(Center(sheet.CellForTest(7)),Center(sheet.EquipmentButton(EquipSlot.Ammo)));
+        Check(gear.EquippedCount(EquipSlot.Ammo)==12 && root.Slots[7]==null,"the rest joins it");
+        if(gear.CannotEquip(ItemDatabase.Get(Id("Longbow"))!,EquipSlot.Range)==null) With(Key.Shift,()=>Click(sheet.CellForTest(10)));
+        await Frames();
+        await capture("gear-slots");
+        With(Key.Shift,()=>Click(sheet.EquipmentButton(EquipSlot.Ammo)));
+        Check(gear.EquippedCount(EquipSlot.Ammo)==0 && root.Slots.Any(s=>s is {Count:12} && s.Id==Id("Arrow")),"Shift-click takes all arrows off");
+        Click(sheet.EquipmentButton(EquipSlot.Ear1));
+        Click(sheet.EquipmentButton(EquipSlot.Ear2));
+        Check(!sheet.IsCarrying && gear.GetEquippedItem(EquipSlot.Ear1)?.Id=="bone_earring_2" && gear.GetEquippedItem(EquipSlot.Ear2)?.Id=="bone_earring","paired gear trades places");
+        foreach(var slot in new[]{EquipSlot.Shoulders,EquipSlot.Back,EquipSlot.OffHand,EquipSlot.Range}) gear.Unequip(slot);
+        for(int i=0;i<root.Slots.Length;i++) if(i is not (1 or 2 or 5)) root.Slots[i]=null;
+        sheet.Refresh();
 
         Click(sheet.CellForTest(1),MouseButton.Right);
         Click(sheet.CellForTest(2),MouseButton.Right);

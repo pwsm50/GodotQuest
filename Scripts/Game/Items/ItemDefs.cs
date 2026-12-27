@@ -4,7 +4,7 @@ using System.Linq;
 
 namespace CampCheck.Game.Items;
 
-/// <summary>Equipment slots shown on the character sheet. MainHand holds one-handed and two-handed weapons.</summary>
+/// <summary>Equipment slots shown on the character sheet. Saves store them by name.</summary>
 public enum EquipSlot
 {
     Head,
@@ -23,6 +23,11 @@ public enum EquipSlot
     Legs,
     Feet,
     MainHand,
+    Shoulders,
+    Back,
+    OffHand,
+    Range,
+    Ammo,
 }
 
 /// <summary>Debug gear-set tiers (user item 16): starter, medium level, and classic best-in-slot.</summary>
@@ -69,6 +74,8 @@ public sealed class ItemDef
     public string Id { get; set; } = "";
     public string Name { get; set; } = "";
     public EquipSlot Slot { get; set; }
+    /// <summary>Other slots that also take the item, such as the off hand for a one-handed weapon.</summary>
+    public IReadOnlyList<EquipSlot> OtherSlots { get; set; } = Array.Empty<EquipSlot>();
     public string ItemType { get; set; } = "Armor";
     public ItemKind Kind { get; set; } = ItemKind.Armor;
     public int LevelRequirement { get; set; }
@@ -94,7 +101,27 @@ public sealed class ItemDef
     public bool ClassicEra { get; set; } = true;
 
     public int Ac => Stat("AC");
-    public bool IsWeapon => Slot == EquipSlot.MainHand && WeaponDamage > 0;
+    public bool IsWeapon => Slot is EquipSlot.MainHand or EquipSlot.OffHand or EquipSlot.Range && WeaponDamage > 0;
+    public bool IsTwoHanded => IsWeapon && WeaponVisual?.IsTwoHanded == true;
+
+    /// <summary>Every slot that takes the item, its usual one first. Ears, wrists and fingers come in pairs.</summary>
+    public IEnumerable<EquipSlot> Slots => Kind == ItemKind.Other
+        ? Array.Empty<EquipSlot>()
+        : OtherSlots.Prepend(Slot).SelectMany(s => new[] { s, Twin(s) }).Distinct();
+
+    public bool Fits(EquipSlot slot) => Slots.Contains(slot);
+
+    private static EquipSlot Twin(EquipSlot slot) => slot switch
+    {
+        EquipSlot.Ear1 => EquipSlot.Ear2,
+        EquipSlot.Ear2 => EquipSlot.Ear1,
+        EquipSlot.Wrist1 => EquipSlot.Wrist2,
+        EquipSlot.Wrist2 => EquipSlot.Wrist1,
+        EquipSlot.Finger1 => EquipSlot.Finger2,
+        EquipSlot.Finger2 => EquipSlot.Finger1,
+        _ => slot,
+    };
+
     public int Stat(string code) => Stats.TryGetValue(code, out int value) ? value : 0;
 
     /// <summary>True when the class may use this item. An empty AllowedClasses list means all classes.</summary>
@@ -166,7 +193,7 @@ public static class ItemDatabase
         return item != null;
     }
 
-    /// <summary>Returns the 16 item ids (one per EquipSlot) for a class and debug tier.</summary>
+    /// <summary>Returns the 16 item ids for a class and debug tier. The sets leave shoulders, back, off hand, range and ammo empty.</summary>
     public static IReadOnlyList<string> GetGearSet(string className, GearTier tier)
     {
         string key = GearSets.SetKey(className, tier);
@@ -231,6 +258,7 @@ public static class ItemDatabase
         EquipSlot.Wrist1 or EquipSlot.Wrist2 => "Wrist",
         EquipSlot.Finger1 or EquipSlot.Finger2 => "Finger",
         EquipSlot.MainHand => "Main Hand",
+        EquipSlot.OffHand => "Off Hand",
         _ => slot.ToString(),
     };
 
