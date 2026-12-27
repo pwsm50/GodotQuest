@@ -4,10 +4,10 @@ using Godot;
 namespace CampCheck.UI;
 
 /// <summary>
-/// One item under the pointer. Slot places it in a container slot, where the last argument asks for a single
-/// item of a stack. Wear puts it on the character, and is null when it has to be in the inventory first.
+/// One item under the pointer, dragged or picked up. It stays in its place until it is dropped. Slot puts it in a
+/// container slot, where the last argument is how many of a stack to move and 0 means all. Wear puts it on the character, and is null when it has to be in the inventory first.
 /// </summary>
-internal sealed record DraggedItem(string Id,Func<InventoryItem,int,bool,bool> Slot,Func<bool>? Wear=null);
+internal sealed record DraggedItem(string Id,Func<InventoryItem,int,int,bool> Slot,Func<bool>? Wear=null);
 
 internal static class ItemDrag
 {
@@ -42,7 +42,7 @@ internal partial class DragPicture : Control
     private const int Side=64;
     private readonly TextureRect _icon;
 
-    internal DragPicture(ItemDef item)
+    internal DragPicture(ItemDef item,int count=0)
     {
         MouseFilter=MouseFilterEnum.Ignore;
         var layer=new CanvasLayer{Layer=50};
@@ -51,6 +51,7 @@ internal partial class DragPicture : Control
         layer.AddChild(top);
         var (symbol,tone)=CharacterSheetUI.ItemSymbol(item);
         _icon=Folio.Icon(top,symbol,0,0,Side,tone);
+        if(count>1) Folio.Txt(_icon,$"×{count}",0,38,Side-3,26,20,Folio.Gold,align:Folio.Right,bold:true);
     }
 
     public override void _Ready()=>Follow(GetViewport().GetMousePosition());

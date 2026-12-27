@@ -18,6 +18,12 @@ internal sealed class ItemCell(Button button,Label amount,Func<InventoryItem> ba
     internal void Update(bool marked)
     {
         if(marked!=_marked) Mark(button,_marked=marked);
+        ShowItem();
+        if(_tile!=null) _tile.Modulate=new Color(1,1,1,marked?.3f:1);
+    }
+
+    private void ShowItem()
+    {
         var stack=Stack;
         var item=stack==null ? null : ItemDatabase.Get(stack.Id);
         amount.Text=stack==null || item==null ? "" : stack.Slots.Length>0 ? $"{stack.Slots.Count(x=>x!=null)}/{stack.Slots.Length}" :
@@ -46,21 +52,28 @@ public partial class CharacterSheetUI
     private Label _money=null!,_inventoryHint=null!;
     private readonly ItemCell[] _cells=new ItemCell[12];
     private readonly List<BagWindow> _bags=[];
-    // The item offered for sale. Moving items never depends on it.
-    private InventoryItem? _source;
-    private int _index;
+    // What the cursor carries. It comes from a container slot or from worn gear, and stays there until it is dropped.
+    private DraggedItem? _carried;
+    private DragPicture? _picture;
+    private InventoryItem? _source,_carriedStack;
+    private int _index,_carriedCount;
+    private EquipSlot? _carriedGear;
+    private readonly AmountPrompt _prompt=new();
     private Button _sell=null!;
     private int _confirmValue;
     internal Func<int,bool>? CreditSale;
     internal event Action? InventoryChanged;
     internal IReadOnlyList<BagWindow> BagWindows=>_bags;
     internal Button CellForTest(int i)=>_cells[i].Button;
+    internal AmountPrompt PromptForTest=>_prompt;
+    internal bool IsCarrying=>_carried!=null;
 
     internal static (string,int) ItemSymbol(ItemDef item)=>GameIcons.Item(item.Id) is {} icon ? (icon,0) :
         item.Kind==ItemKind.Other ? (item.Id,item.BagSlots>0?2:4) : Symbol(item.Slot);
 
     private void BuildInventory(Control p)
     {
+        AddChild(_prompt);
         Txt(p,"INVENTORY",964,1040,340,56,30,Gold,true);
         _money=Txt(p,"",1306,1040,442,56,25,Gold,align:Right);
         _money.TooltipText="Copper  ·  Silver  ·  Gold  ·  Platinum";
@@ -74,7 +87,7 @@ public partial class CharacterSheetUI
     internal ItemCell MakeCell(Control parent,int x,int y,int height,Func<InventoryItem> bag,int i,Control tipRoot)
     {
         ItemCell cell=null!;
-        var button=Btn(parent,"",x,y,120,height,()=>SelectForSale(cell),size:21);
+        var button=Btn(parent,"",x,y,120,height,()=>ClickCell(cell),size:21);
         cell=new(button,Txt(button,"",4,height-36,112,34,21,Gold,align:Center,bold:true),bag,i,height);
         button.GuiInput+=e=>{
             if(e is InputEventMouseButton {Pressed:true,ButtonIndex:MouseButton.Right} && cell.Stack is {Slots.Length:>0} container)
@@ -90,8 +103,7 @@ public partial class CharacterSheetUI
         FollowRow(button,()=>_tip);
         ItemDrag.Source(button,()=>Pick(cell),item=>{
             HideItem();
-            if(item.Slot(cell.Bag,i,Input.IsKeyPressed(Key.Shift))) AfterMove();
-            else Notice?.Invoke("That item cannot go there.");
+            Drop(item,cell,Input.IsKeyPressed(Key.Shift)?1:0);
         });
         return cell;
     }
@@ -99,12 +111,13 @@ public partial class CharacterSheetUI
     private DraggedItem? Pick(ItemCell cell)
     {
         HideItem();
+        if(IsCarrying) return null;
         var from=cell.Bag;
         int i=cell.Index;
         if(cell.Stack is not {} stack) return null;
         return new(stack.Id,
-            (to,dest,one)=>from.Slots[i]==stack && (to==from && dest==i ||
-                (one && stack.Count>1 && to.Slots[dest]==null ? _character.Inventory.Split(from,i,to,dest) : _character.Inventory.Move(from,i,to,dest))),
+            (to,dest,count)=>from.Slots[i]==stack && (to==from && dest==i ||
+                (count>0 && count<stack.Count ? _character.Inventory.Split(from,i,to,dest,count) : _character.Inventory.Move(from,i,to,dest))),
             ()=>{
                 if(from.Slots[i]!=stack || ItemDatabase.Get(stack.Id) is not {} item) return false;
                 var old=_character.GetEquippedItem(item.Slot);
@@ -114,18 +127,116 @@ public partial class CharacterSheetUI
             });
     }
 
-    private void BindGear(Button button,EquipSlot slot)=>ItemDrag.Source(button,
-        ()=>{
-            HideItem();
-            if(_character.GetEquippedItem(slot) is not {} worn) return null;
-            return new(worn.Id,(to,dest,_)=>TakeOff(slot,worn,to,dest),()=>true);
-        },
-        item=>{
-            HideItem();
-            if(item.Wear!()) AfterMove();
+    private void Drop(DraggedItem item,ItemCell cell,int count)
+    {
+        if(item.Slot(cell.Bag,cell.Index,count)) AfterMove();
+        else Notice?.Invoke("That item cannot go there.");
+    }
+
+    private void ClickCell(ItemCell cell)
+    {
+        HideItem();
+        _confirmValue=0;
+        if(_carried is {} held) { Drop(held,cell,_carriedCount); return; }
+        if(cell.Stack is not {} stack || ItemDatabase.Get(stack.Id) is not {} item) return;
+        if(Input.IsKeyPressed(Key.Shift) && item.Kind!=ItemKind.Other)
+        {
+            if(_character.GetEquippedItem(item.Slot)!=null) Notice?.Invoke($"You are already wearing something there ({ItemDatabase.SlotDisplayName(item.Slot)}).");
+            else if(Pick(cell)?.Wear?.Invoke()==true) AfterMove();
             else Notice?.Invoke("Your class cannot equip that item.");
-        },
-        item=>item.Wear!=null && ItemDatabase.Get(item.Id) is {Kind:not ItemKind.Other} def && def.Slot==slot);
+            return;
+        }
+        if(Input.IsKeyPressed(Key.Ctrl) && stack.Count>1)
+        {
+            _prompt.Ask(item.Name,stack.Count,count=>{ if(cell.Stack==stack && !IsCarrying) Take(count); });
+            return;
+        }
+        Take(0);
+
+        void Take(int count)
+        {
+            if(Pick(cell) is not {} picked) return;
+            (_source,_index,_carriedStack)=(cell.Bag,cell.Index,stack);
+            Carry(picked,item,count>0 && count<stack.Count ? count : 0,stack.Count);
+        }
+    }
+
+    private void ClickGear(EquipSlot slot)
+    {
+        HideItem();
+        _confirmValue=0;
+        if(_carried is {} held)
+        {
+            if(!Fits(held,slot)) Notice?.Invoke("That item cannot go there.");
+            else Wear(held);
+            return;
+        }
+        if(_character.GetEquippedItem(slot) is not {} worn) return;
+        if(Input.IsKeyPressed(Key.Shift))
+        {
+            if(_character.Inventory.Store(worn.Id)>0) { Notice?.Invoke("Your inventory is full."); return; }
+            _character.Unequip(slot);
+            AfterMove();
+            return;
+        }
+        if(PickGear(slot) is not {} picked) return;
+        _carriedGear=slot;
+        Carry(picked,worn,0,1);
+    }
+
+    private void Carry(DraggedItem picked,ItemDef item,int count,int all)
+    {
+        (_carried,_carriedCount)=(picked,count);
+        _picture=new DragPicture(item,count>0?count:all);
+        GetParent().AddChild(_picture);
+        if(_open) Refresh();
+        else UpdateBag();
+    }
+
+    /// <summary>Lets go of the carried item, which never left its place. False when nothing was carried.</summary>
+    internal bool PutBack()
+    {
+        if(!IsCarrying) return false;
+        LetGo();
+        if(_open) Refresh();
+        else UpdateBag();
+        return true;
+    }
+
+    private void LetGo()
+    {
+        _carried=null;
+        _source=_carriedStack=null;
+        _carriedGear=null;
+        _carriedCount=_confirmValue=0;
+        _picture?.QueueFree();
+        _picture=null;
+    }
+
+    private static bool Fits(DraggedItem item,EquipSlot slot)=>
+        item.Wear!=null && ItemDatabase.Get(item.Id) is {Kind:not ItemKind.Other} def && def.Slot==slot;
+
+    private void Wear(DraggedItem item)
+    {
+        if(item.Wear!()) AfterMove();
+        else Notice?.Invoke("Your class cannot equip that item.");
+    }
+
+    private DraggedItem? PickGear(EquipSlot slot)
+    {
+        HideItem();
+        if(IsCarrying || _character.GetEquippedItem(slot) is not {} worn) return null;
+        return new(worn.Id,(to,dest,_)=>TakeOff(slot,worn,to,dest),()=>true);
+    }
+
+    private void BindGear(Button button,EquipSlot slot)
+    {
+        button.Pressed+=()=>ClickGear(slot);
+        ItemDrag.Source(button,()=>PickGear(slot),item=>{
+            HideItem();
+            Wear(item);
+        },item=>Fits(item,slot));
+    }
 
     private bool TakeOff(EquipSlot slot,ItemDef worn,InventoryItem to,int dest)
     {
@@ -144,29 +255,20 @@ public partial class CharacterSheetUI
 
     private void AfterMove()
     {
-        _source=null;
-        _confirmValue=0;
+        LetGo();
         _character.Inventory.Recover();
         InventoryChanged?.Invoke();
         if(_open) Refresh();
         else UpdateBag();
     }
 
-    private void SelectForSale(ItemCell cell)
-    {
-        HideItem();
-        _confirmValue=0;
-        bool again=_source==cell.Bag && _index==cell.Index;
-        _source=_open && !again && cell.Stack!=null ? cell.Bag : null;
-        _index=cell.Index;
-        UpdateBag();
-    }
+    private int SaleCount=>_carriedCount>0 ? _carriedCount : _carriedStack?.Count??0;
+    private int SaleValue=>_carriedStack is {} stack && !stack.Slots.Any(x=>x!=null) ? (ItemDatabase.Get(stack.Id)?.ValueCopper??0)*SaleCount : 0;
 
     private void SellSelected()
     {
-        if(_source?.Slots[_index] is not {} stack || stack.Slots.Any(x=>x!=null)) return;
-        int value=(ItemDatabase.Get(stack.Id)?.ValueCopper??0)*stack.Count;
-        if(value<=0) return;
+        int value=SaleValue;
+        if(value<=0 || _source!.Slots[_index]!=_carriedStack) return;
         if(_confirmValue!=value)
         {
             _confirmValue=value;
@@ -174,15 +276,8 @@ public partial class CharacterSheetUI
             return;
         }
         if(CreditSale?.Invoke(value)!=true) return;
-        _source.Slots[_index]=null;
+        if((_carriedStack!.Count-=SaleCount)<=0) _source.Slots[_index]=null;
         AfterMove();
-    }
-
-    private void ClearSale()
-    {
-        _source=null;
-        _confirmValue=0;
-        UpdateBag();
     }
 
     internal void ToggleBag(InventoryItem container)
@@ -194,6 +289,7 @@ public partial class CharacterSheetUI
         window.Closed+=()=>{
             HideItem();
             _bags.Remove(window);
+            if(!_open && _bags.Count==0) PutBack();
         };
         _bags.Add(window);
         // A sibling, so that closing the character sheet leaves it open.
@@ -201,22 +297,22 @@ public partial class CharacterSheetUI
         UpdateBag();
     }
 
-    internal bool IsForSale(ItemCell cell)=>_source==cell.Bag && _index==cell.Index;
+    internal bool IsCarried(ItemCell cell)=>_source==cell.Bag && _index==cell.Index;
 
     internal void UpdateBag()
     {
         _money.Text=Currency.Format(Coins?.Invoke()??0,true);
-        // Auto-loot can add to a stack, but a sold or replaced one is no longer on offer.
-        var selected=_source!=null && (_source==_character.Inventory.Root || _character.Inventory.Holds(_source)) ? _source.Slots[_index] : null;
-        if(selected==null) _source=null;
-        int value=selected==null ? 0 : (ItemDatabase.Get(selected.Id)?.ValueCopper??0)*selected.Count;
-        _sell.Visible=value>0 && !selected!.Slots.Any(x=>x!=null);
+        // Another class loadout or a sale elsewhere can take the carried item away.
+        if(_carriedStack!=null && (_source!.Slots[_index]!=_carriedStack || !_character.Inventory.Holds(_source)) ||
+            _carriedGear is {} slot && _character.GetEquippedItem(slot)?.Id!=_carried?.Id) LetGo();
+        int value=SaleValue;
+        _sell.Visible=value>0;
         _sell.Text=(_confirmValue==value ? "Confirm " : "Sell ")+Currency.Format(value);
         _inventoryHint.Size=new(_sell.Visible?510:788,58);
         int extra=_character.Inventory.Overflow.Count;
         _inventoryHint.Text=extra>0 ? $"{extra} items waiting for space" :
-            _sell.Visible ? "Click Sell, or drag to move" : "Drag to move or equip  ·  Shift-drop splits one  ·  Right-click opens a bag";
-        foreach(var cell in _cells) cell.Update(IsForSale(cell));
+            IsCarrying ? "Click a slot to drop  ·  Esc puts it back" : "Click or drag to move  ·  Shift-click equips  ·  Ctrl-click splits  ·  Right-click opens a bag";
+        foreach(var cell in _cells) cell.Update(IsCarried(cell));
         foreach(var window in _bags.ToArray())
             if(_character.Inventory.Holds(window.Container)) window.UpdateCells();
             else window.Close();

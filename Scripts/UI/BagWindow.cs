@@ -55,7 +55,7 @@ internal partial class BagWindow : CanvasLayer
                 Place(_anchor-_frame.Size*(-direction).Max(Vector2.Zero));
             },
             Locked=()=>Data.Locked || _dismiss.Visible,
-            EmptySlot=hit=>_cells.Any(c=>c.Button==hit && c.Stack==null),
+            EmptySlot=hit=>!sheet.IsCarrying && _cells.Any(c=>c.Button==hit && c.Stack==null),
             Changed=(pos,_)=>Place(pos)
         }.Bind(_frame,true);
         _root.Resized+=()=>Arrange();
@@ -72,7 +72,7 @@ internal partial class BagWindow : CanvasLayer
 
     internal void UpdateCells()
     {
-        foreach(var cell in _cells) cell.Update(_sheet.IsForSale(cell));
+        foreach(var cell in _cells) cell.Update(_sheet.IsCarried(cell));
     }
 
     private Vector2 Travel=>(_root.Size-_frame.Size).Max(Vector2.Zero);
