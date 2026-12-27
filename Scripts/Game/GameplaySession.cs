@@ -239,12 +239,6 @@ public partial class GameplaySession : Node
             WorldChanged?.Invoke();
         };
         Sheet.Notice+=text=>ShowMessage(text);
-        Sheet.CreditSale=value=>{
-            if(value<=0 || value>int.MaxValue-Combat.CoinsCopper) return false;
-            Combat.AddCoins(value);
-            Say(ChatKind.Loot,$"Sold for {Currency.Format(value)}.");
-            return true;
-        };
         bool hudVisible = true, barVisible = true, covered = false;
         void UpdateOverlays()
         {

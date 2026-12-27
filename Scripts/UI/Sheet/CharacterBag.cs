@@ -51,7 +51,7 @@ internal sealed class ItemCell(Button button,Label amount,Func<InventoryItem> ba
                 if(item.ChargesLeft(stack.Used) is >=0 and var left) details+=$"Charges  {left}\n";
                 details+=Folded(item.Description)+"\nRight-click to use\n";
             }
-            button.TooltipText=details+$"Sell value  {Currency.Format(item.ValueCopper)}";
+            button.TooltipText=details+$"Value  {Currency.Format(item.ValueCopper)}";
         }
         var (symbol,tone)=CharacterSheetUI.ItemSymbol(item);
         int side=Math.Min(120,height)-8;
@@ -76,9 +76,6 @@ public partial class CharacterSheetUI
     private int _index,_carriedCount;
     private EquipSlot? _carriedGear;
     private readonly AmountPrompt _prompt=new();
-    private Button _sell=null!;
-    private int _confirmValue;
-    internal Func<int,bool>? CreditSale;
     internal event Action? InventoryChanged;
     internal event Action<ItemUse>? ItemUsed;
     internal IReadOnlyList<BagWindow> BagWindows=>_bags;
@@ -98,7 +95,6 @@ public partial class CharacterSheetUI
         _money.TooltipText="Copper  ·  Silver  ·  Gold  ·  Platinum";
         Rule(p,964,1100,788);
         _inventoryHint=Txt(p,"",964,1106,788,58,20,Muted);
-        _sell=Btn(p,"Sell",1482,1108,272,54,SellSelected,size:21);
         for(int i=0;i<_cells.Length;i++)
             _cells[i]=MakeCell(p,964+i%6*132,1176+i/6*144,128,()=>_character.Inventory.Root,i,_root);
     }
@@ -180,7 +176,6 @@ public partial class CharacterSheetUI
     private void ClickCell(ItemCell cell)
     {
         HideItem();
-        _confirmValue=0;
         if(_carried is {} held) { Drop(held,cell,_carriedCount); return; }
         if(cell.Stack is not {} stack || ItemDatabase.Get(stack.Id) is not {} item) return;
         if(Input.IsKeyPressed(Key.Shift) && item.Kind!=ItemKind.Other)
@@ -208,7 +203,6 @@ public partial class CharacterSheetUI
     private void ClickGear(EquipSlot slot)
     {
         HideItem();
-        _confirmValue=0;
         if(_carried is {} held)
         {
             if(!Fits(held,slot)) Notice?.Invoke(NotThere);
@@ -254,7 +248,7 @@ public partial class CharacterSheetUI
         _carried=null;
         _source=_carriedStack=null;
         _carriedGear=null;
-        _carriedCount=_confirmValue=0;
+        _carriedCount=0;
         _picture?.QueueFree();
         _picture=null;
     }
@@ -322,24 +316,6 @@ public partial class CharacterSheetUI
         else UpdateBag();
     }
 
-    private int SaleCount=>_carriedCount>0 ? _carriedCount : _carriedStack?.Count??0;
-    private int SaleValue=>_carriedStack is {} stack && !stack.Slots.Any(x=>x!=null) ? (ItemDatabase.Get(stack.Id)?.ValueCopper??0)*SaleCount : 0;
-
-    private void SellSelected()
-    {
-        int value=SaleValue;
-        if(value<=0 || _source!.Slots[_index]!=_carriedStack) return;
-        if(_confirmValue!=value)
-        {
-            _confirmValue=value;
-            UpdateBag();
-            return;
-        }
-        if(CreditSale?.Invoke(value)!=true) return;
-        if((_carriedStack!.Count-=SaleCount)<=0) _source.Slots[_index]=null;
-        AfterMove();
-    }
-
     internal void ToggleBag(InventoryItem container)
     {
         HideItem();
@@ -365,10 +341,6 @@ public partial class CharacterSheetUI
         // Another class loadout or a sale elsewhere can take the carried item away.
         if(_carriedStack!=null && (_source!.Slots[_index]!=_carriedStack || !_character.Inventory.Holds(_source)) ||
             _carriedGear is {} slot && _character.GetEquippedItem(slot)?.Id!=_carried?.Id) LetGo();
-        int value=SaleValue;
-        _sell.Visible=value>0;
-        _sell.Text=(_confirmValue==value ? "Confirm " : "Sell ")+Currency.Format(value);
-        _inventoryHint.Size=new(_sell.Visible?510:788,58);
         int extra=_character.Inventory.Overflow.Count;
         _inventoryHint.Text=extra>0 ? $"{extra} items waiting for space" :
             IsCarrying ? "Click a slot to drop  ·  Esc puts it back" : "Click or drag to move  ·  Shift-click equips  ·  Ctrl-click splits  ·  Right-click uses";

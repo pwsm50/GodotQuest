@@ -1,5 +1,9 @@
 # EverQuest changelog
 
+## Unreleased — Auto-sell pays half
+
+The auto-sell loot rule now pays half of an item's value and leaves No Drop items on the corpse. The Sell button in the inventory is gone, so merchants pay best.
+
 ## Unreleased — blue, purple and green flames
 
 - The flat blue flames in Thurgadin, Icewell Keep, Skyshrine, the Tower of Frozen Shadow and the Plane of Mischief, the green ones in Skyshrine and the purple hearth in Veksar are now volumetric, in their own colors, with the same heat shimmer as other fires.

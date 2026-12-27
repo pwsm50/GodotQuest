@@ -238,12 +238,11 @@ internal static class InventoryChecks
         Check(pouch.Slots[3] is {Id:"silk_thread",Count:3} && game.Loot.Pending.Count==0,"drag loot into a bag");
         game.LootPanel.Close();
 
-        int coins=game.Combat.CoinsCopper;
         Click(bag.CellForTest(3));
-        var sell=sheet.FindChildren("*","Button",true,false).OfType<Button>().Single(b=>b.Text.StartsWith("Sell "));
-        Click(sell);
-        Click(sell);
-        Check(pouch.Slots[3]==null && game.Combat.CoinsCopper==coins+3*ItemDatabase.Get("silk_thread")!.ValueCopper,"click still sells");
+        Check(sheet.IsCarrying && !sheet.FindChildren("*","Button",true,false).OfType<Button>().Any(b=>b.Text.StartsWith("Sell")),"only merchants buy");
+        Click(bag.CellForTest(3));
+        pouch.Slots[3]=null;
+        sheet.UpdateBag();
 
         Click(bag.CellForTest(4));
         sheet.Close();
