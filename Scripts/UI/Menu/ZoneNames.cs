@@ -1,0 +1,22 @@
+using CampCheck.Game.Content;
+using CampCheck.Shared;
+
+namespace CampCheck.UI;
+
+/// <summary>Zone names from the local EverQuest files, for zones that have no authored content.</summary>
+internal static class ZoneNames
+{
+    private static Dictionary<string, string>? _names;
+
+    internal static string Of(string code)
+    {
+        string authored = ClassicZoneContentDatabase.ZoneDisplayName(code);
+        if (authored != code) return authored;
+        if (_names == null)
+        {
+            try { _names = EqAssetsIndex.Load(GameIcons.AssetsRoot).Zones.ToDictionary(z => z.Key, z => z.Value.Name, StringComparer.OrdinalIgnoreCase); }
+            catch (Exception ex) when (ex is IOException or InvalidDataException or System.Text.Json.JsonException or ArgumentException) { _names = new(); }
+        }
+        return _names.TryGetValue(code, out var name) && name.Length > 0 ? name : code;
+    }
+}

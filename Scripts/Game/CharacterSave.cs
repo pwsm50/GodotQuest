@@ -176,17 +176,26 @@ public sealed class CharacterSave
             g.DebugTools!.Visible = DebugPanelOpen;
         }
         else if (g.Escape.DebugEnabled) g.Escape.SetDebugEnabled(false);
-        if (!travel && Zone == world.ZoneCode && Location.Length == 4 && Location.All(float.IsFinite)
-            && world.Map.Contains(Location[0], Location[2]) && world.Player is { } player)
-        {
-            player.TeleportTo(new Vector3(Location[0], Location[1] + .05f, Location[2]));
-            player.SetFacingYaw(Location[3]);
-            world.CameraRig.AddYaw(Location[3] - Mathf.Pi - world.CameraRig.Yaw);
-        }
+        if (!travel) Place(world);
         if (travel || Zone != world.ZoneCode) Location = [];
     }
 
-    public static string DirectoryPath => ProjectSettings.GlobalizePath("user://characters");
+    /// <summary>Stands the player where this character logged out. Without a usable place they stay at the zone's arrival point.</summary>
+    internal void Place(WorldSession world)
+    {
+        if (Zone != world.ZoneCode || Location.Length != 4 || !Location.All(float.IsFinite)
+            || !world.Map.Contains(Location[0], Location[2]) || world.Player is not { } player) return;
+        player.TeleportTo(new Vector3(Location[0], Location[1] + .05f, Location[2]));
+        player.SetFacingYaw(Location[3]);
+        world.CameraRig.AddYaw(Location[3] - Mathf.Pi - world.CameraRig.Yaw);
+    }
+
+    /// <summary>Checks keep their characters and worlds here, away from the player's own.</summary>
+    internal static string? TestFolder { get; set; }
+    public static string DirectoryPath => TestFolder is { } test ? Path.Combine(test, "characters") : ProjectSettings.GlobalizePath("user://characters");
+    /// <summary>A separate copy. Restoring a character shares its bags with the save.</summary>
+    internal CharacterSave Copy() => JsonSerializer.Deserialize<CharacterSave>(JsonSerializer.Serialize(this))!;
+
     public void Write(string folder)
     {
         Directory.CreateDirectory(folder);

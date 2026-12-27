@@ -87,7 +87,16 @@ public partial class GameplaySession : Node
 
     public void Initialize()
     {
-        if (_initialized) return;
+        foreach (var _ in Start()) { }
+    }
+
+    /// <summary>
+    /// <see cref="Initialize"/> in parts, so that a frame can be drawn between them. No panel or creature is in the scene
+    /// until the last part.
+    /// </summary>
+    internal IEnumerable<object?> Start()
+    {
+        if (_initialized) yield break;
         _initialized = true;
 
         // ----- Character, auto-granted level 1 kit, starter gear and combat skills.
@@ -95,6 +104,8 @@ public partial class GameplaySession : Node
         ProgressionHelper.LearnAutoAbilities(Character);
         Character.SetEquipmentSet(GearTier.Starter);
         SkillDatabase.SetAllSkillsToCap(Character);
+
+        yield return null;
 
         // ----- Zone content and combat mobs.
         ZoneContentDef? zoneDef = ClassicZoneContentDatabase.GetZone(_world.ZoneCode);
@@ -134,6 +145,7 @@ public partial class GameplaySession : Node
             regard: def => Factions.Regard(def),
             saved: id => populated && _initialWorld is { } old && old.PopulationRevision >= ZonePopulation.Revision ? old.Actors.GetValueOrDefault(id) : null);
 
+        yield return null;
         Combat = new CombatEngine(Character, 20261221);
         if (_world.Player != null)
         {
@@ -145,7 +157,10 @@ public partial class GameplaySession : Node
         _combatMobs.Clear();
         foreach (var npc in Content.Npcs) RegisterActor(npc);
 
-        Actors = new ContentWorldRenderer(Content, _world.NearTemplate, _world.AssetsRoot);
+        yield return null;
+        Actors = new ContentWorldRenderer(Content, _world.TakeModels(), _world.AssetsRoot);
+        foreach (var pause in Actors.SpawnAll()) yield return pause;
+        yield return null;
         Content.OccupantChanged += RefreshOccupant;
         Content.PlayerName = Character.Name;
         Content.Vanished += OnVanished;
@@ -156,22 +171,28 @@ public partial class GameplaySession : Node
         // ----- Player look: weapon mesh and armor tint from the equipped starter set.
         if (_world.Player != null)
         {
-            Equipment = new PlayerEquipmentVisuals(_world.Player, _world.AssetsRoot);
-            Equipment.Refresh(Character);
+            // Character select has already dressed the player. The starter set would show for a moment.
+            Equipment = _world.Equipment ?? new PlayerEquipmentVisuals(_world.Player, _world.AssetsRoot);
+            if (_world.Equipment == null) Equipment.Refresh(Character);
             Character.EquipmentChanged += () => { Equipment.Refresh(Character); Actors.InvalidateMarker(); };
         }
 
         // ----- UI overlays (children of this node so a zone change frees them together).
         Settings = new GameSettings();
         Escape = new EscapeMenuUI(Character, Settings);
+        yield return null;
         Sheet = new CharacterSheetUI(Character, _world.AssetsRoot);
+        yield return null;
         ActionBar = new ActionBarUI(Character, Combat);
+        yield return null;
         Dialog = new DialogOverlay(Content);
         Journal = new QuestJournalUI(Content,Character);
         Vendor = new SpellVendorUI(Character, Combat);
+        yield return null;
         SpellBook = new SpellBookUI(Character);
         UiEdit = new UiEditController();
         Escape.DiagnosticsReportProvider = BuildDiagnosticsReport;
+        yield return null;
         AddChild(Escape);
         AddChild(Sheet);
         AddChild(ActionBar);
@@ -1215,13 +1236,16 @@ public partial class GameplaySession : Node
         _world.Player?.SetCombat(false);
     }
 
+    /// <summary>The camera is still in front of the character, so they stand still.</summary>
+    internal bool Entering { get; set; }
+
     private void UpdateInputState()
     {
         var focus=GetViewport().GuiGetFocusOwner();
         bool typing = focus is LineEdit or TextEdit && focus.IsVisibleInTree();
         if (_world.Player != null)
         {
-            bool canMove = !typing && Character.IsAlive && _reviveTimer <= 0f &&
+            bool canMove = !Entering && !typing && Character.IsAlive && _reviveTimer <= 0f &&
                            !Character.IsHelpless && !Character.IsRooted;
             _world.Player.InputEnabled = canMove;
             if (!canMove && !typing) _world.CameraRig.ReleaseDrag();

@@ -108,6 +108,19 @@ public sealed class WorldSession
     public static async Task<WorldSession> BuildAsync(CampCheckApp host, CmdLineOptions opts, bool benchmarkMode, LoadingScreen? loading,
         CharacterDraft? draft = null, string? zoneOverride = null, Vector2? spawnOffsetOverride = null)
     {
+        var session = await BuildSceneAsync(host, opts, benchmarkMode, loading, draft, zoneOverride, spawnOffsetOverride);
+        await session.PopulateAsync(host, opts, benchmarkMode, loading);
+        return session;
+    }
+
+    /// <summary>
+    /// The zone with its sky, water and collision, and the player's body standing in it. Nothing lives here until
+    /// <see cref="PopulateAsync"/>. Character select shows this much and reads no world save.
+    /// </summary>
+    /// <param name="beforeShown">Awaited when all is loaded, just before the zone enters the scene.</param>
+    internal static async Task<WorldSession> BuildSceneAsync(CampCheckApp host, CmdLineOptions opts, bool benchmarkMode, LoadingScreen? loading,
+        CharacterDraft? draft = null, string? zoneOverride = null, Vector2? spawnOffsetOverride = null, Func<Task>? beforeShown = null)
+    {
         double engineTimeAtEntry = Time.GetTicksMsec() / 1000.0;
         var total = Stopwatch.StartNew();
         string cacheRoot = EqAssetsIndex.ResolveCacheRoot(opts.Cache);
@@ -258,11 +271,9 @@ public sealed class WorldSession
 
         session.MapTexture = TextureFactory.CreateMapTexture(map);
         session.WorldRoot = new Node3D { Name = "World" };
-        if (playerTemplate != template)
-            session.WorldRoot.TreeExiting += () =>
-            {
-                if (GodotObject.IsInstanceValid(playerTemplate.Template)) playerTemplate.Template.Free();
-            };
+        session.WorldRoot.TreeExiting += () => { if (!session._parked) session.FreePlayerTemplate(); };
+        session._host = host;
+        if (beforeShown != null) await beforeShown();
         host.AddChild(session.WorldRoot);
 
         (WorldEnvironment sky, session.Sun) = EnvironmentBuilder.Build(session.WorldRoot, opts.Shadows);
@@ -282,66 +293,194 @@ public sealed class WorldSession
         session.CameraRig = new CameraRig(map, focus, benchmarkMode);
         session.WorldRoot.AddChild(session.CameraRig);
 
-        // Interactive sessions get a third-person player at the zone focus (the first playable slice).
-        // Benchmark mode stays camera-only and deterministic.
-        if (!benchmarkMode)
-        {
-            float spawnY = map.SampleHeight(focus.X, focus.Z, focus.Y) + 0.6f;
-            var spawn = new Vector3(focus.X, spawnY, focus.Z);
-            float facingYaw = session.CameraRig.Yaw + MathF.PI;
-            // Resolved on arrivals from elsewhere too, since Gate leads here.
-            bool atHome = start != null && EqAssetsIndex.CleanKey(start.ZoneCode) == zoneCode;
-            if (draft != null && (atHome || !spawnOffsetOverride.HasValue))
-            {
-                // Spawn inside the class guild hall: EQ coordinates resolved through the zone regions map when
-                // available, otherwise the researched hall offset or the deterministic class ring offset.
-                float ox = 0f, oz = 0f;
-                float? hallGroundY = null;
-                GuildHallDef? hall = ClassicZoneContentDatabase.GetGuildHall(zoneCode, draft.Class.ToString());
-                if (hall != null)
-                {
-                    EqZoneMapper? mapper = EqZoneMapper.TryLoad(assetsRoot, zoneCode, meta.UnitScale);
-                    ZoneEqPlacement.ResolveHallOffset(hall, mapper, focus, out ox, out oz, out hallGroundY);
-                    if (mapper != null && hall.HasEqCoords)
-                        GD.Print($"EverQuest: guild hall {hall.GuildHallName} placed from EQ coords ({hall.EqX}, {hall.EqY}, {hall.EqZ}) via {Path.GetFileName(mapper.SourcePath)}");
-                }
-                else if (start != null) { ox = start.GuildHallOffsetX; oz = start.GuildHallOffsetZ; }
-                float sx = focus.X + ox;
-                float sz = focus.Z + oz;
-                if (!map.Contains(sx, sz)) { sx = focus.X; sz = focus.Z; }
-                float eqSpawnY = hallGroundY.HasValue
-                    ? session.ClosestFloor(sx, sz, hallGroundY.Value - .94f, 2f) + 0.6f
-                    : map.SampleHeight(sx, sz, focus.Y) + 0.6f;
-                spawn = new Vector3(sx, eqSpawnY, sz);
-                if (start != null) facingYaw = start.EqHeading * MathF.Tau / 512f;
-                if (atHome) session.HomeSpawn = spawn;
-            }
-            if (spawnOffsetOverride.HasValue)
-            {
-                float sx = focus.X + spawnOffsetOverride.Value.X;
-                float sz = focus.Z + spawnOffsetOverride.Value.Y;
-                if (!map.Contains(sx, sz)) { sx = focus.X; sz = focus.Z; }
-                spawn = new Vector3(sx, map.SampleHeight(sx, sz, focus.Y) + 0.6f, sz);
-                if (start != null) facingYaw = start.EqHeading * MathF.Tau / 512f;
-            }
-            session.PlayerSpawn = spawn;
-            session.Player = new PlayerController(meta, session.LowestCollisionY, draft != null ? playerTemplate : template, session.CameraRig, spawn, facingYaw);
-            if (draft != null)
-            {
-                RaceDef raceDef = ClassicCharacterData.GetRace(draft.Race);
-                session.Player.SetRaceSize(raceDef.HeightFeet);
-                GD.Print($"EverQuest: player race={raceDef.Name} gender={draft.Gender} model={raceDef.ModelCode(draft.Gender)} face={draft.FaceIndex} height={ClassicHeights.GetHeightMeters(draft.Race):0.00}m template={playerTemplate.SourcePath}");
-            }
-            session.Player.Water = session.Water;
-            session.WorldRoot.AddChild(session.Player);
-            session.CameraRig.Follow(session.Player);
-        }
+        session._playerTemplate = playerTemplate;
+        if (!benchmarkMode) session.PlacePlayer(spawnOffsetOverride);
+        session._farMesh = farMesh;
+        session._startedAt = engineTimeAtEntry;
+        session._loadClock = total;
+        session._scenery = session.WorldRoot.GetChildren().Where(n => n != session.Player).ToHashSet();
+        return session;
+    }
 
+    /// <summary>
+    /// A third-person player at the class guild hall, or at the offset an arrival asks for.
+    /// Benchmark mode stays camera-only and deterministic.
+    /// </summary>
+    private void PlacePlayer(Vector2? spawnOffsetOverride)
+    {
+        var (meta, map, template, draft, start) = (Meta, Map, NearTemplate, Draft, StartLocation);
+        Vector3 focus = new(meta.Focus.X, meta.Focus.Y, meta.Focus.Z);
+        float spawnY = map.SampleHeight(focus.X, focus.Z, focus.Y) + 0.6f;
+        var spawn = new Vector3(focus.X, spawnY, focus.Z);
+        float facingYaw = CameraRig.Yaw + MathF.PI;
+        // Resolved on arrivals from elsewhere too, since Gate leads here.
+        bool atHome = start != null && EqAssetsIndex.CleanKey(start.ZoneCode) == ZoneCode;
+        if (draft != null && (atHome || !spawnOffsetOverride.HasValue))
+        {
+            // Spawn inside the class guild hall: EQ coordinates resolved through the zone regions map when
+            // available, otherwise the researched hall offset or the deterministic class ring offset.
+            float ox = 0f, oz = 0f;
+            float? hallGroundY = null;
+            GuildHallDef? hall = ClassicZoneContentDatabase.GetGuildHall(ZoneCode, draft.Class.ToString());
+            if (hall != null)
+            {
+                EqZoneMapper? mapper = EqZoneMapper.TryLoad(AssetsRoot, ZoneCode, meta.UnitScale);
+                ZoneEqPlacement.ResolveHallOffset(hall, mapper, focus, out ox, out oz, out hallGroundY);
+                if (mapper != null && hall.HasEqCoords)
+                    GD.Print($"EverQuest: guild hall {hall.GuildHallName} placed from EQ coords ({hall.EqX}, {hall.EqY}, {hall.EqZ}) via {Path.GetFileName(mapper.SourcePath)}");
+            }
+            else if (start != null) { ox = start.GuildHallOffsetX; oz = start.GuildHallOffsetZ; }
+            float sx = focus.X + ox;
+            float sz = focus.Z + oz;
+            if (!map.Contains(sx, sz)) { sx = focus.X; sz = focus.Z; }
+            float eqSpawnY = hallGroundY.HasValue
+                ? ClosestFloor(sx, sz, hallGroundY.Value - .94f, 2f) + 0.6f
+                : map.SampleHeight(sx, sz, focus.Y) + 0.6f;
+            spawn = new Vector3(sx, eqSpawnY, sz);
+            if (start != null) facingYaw = start.EqHeading * MathF.Tau / 512f;
+            if (atHome) HomeSpawn = spawn;
+        }
+        if (spawnOffsetOverride.HasValue)
+        {
+            float sx = focus.X + spawnOffsetOverride.Value.X;
+            float sz = focus.Z + spawnOffsetOverride.Value.Y;
+            if (!map.Contains(sx, sz)) { sx = focus.X; sz = focus.Z; }
+            spawn = new Vector3(sx, map.SampleHeight(sx, sz, focus.Y) + 0.6f, sz);
+            if (start != null) facingYaw = start.EqHeading * MathF.Tau / 512f;
+        }
+        PlayerSpawn = spawn;
+        Player = new PlayerController(meta, LowestCollisionY, draft != null ? _playerTemplate : template, CameraRig, spawn, facingYaw);
+        if (draft != null)
+        {
+            RaceDef raceDef = ClassicCharacterData.GetRace(draft.Race);
+            Player.SetRaceSize(raceDef.HeightFeet);
+            GD.Print($"EverQuest: player race={raceDef.Name} gender={draft.Gender} model={raceDef.ModelCode(draft.Gender)} face={draft.FaceIndex} height={ClassicHeights.GetHeightMeters(draft.Race):0.00}m template={_playerTemplate.SourcePath}");
+        }
+        Player.Water = Water;
+        WorldRoot.AddChild(Player);
+        CameraRig.Follow(Player);
+    }
+
+    /// <summary>Puts another character into this zone. Only for a zone where nothing lives yet.</summary>
+    internal void ReplacePlayer(CharacterDraft draft)
+    {
+        if (Player != null)
+        {
+            WorldRoot.RemoveChild(Player);
+            Player.QueueFree();
+        }
+        FreePlayerTemplate();
+        (Draft, StartLocation, HomeSpawn, Equipment) = (draft, StartLocationResolver.Get(draft.Race, draft.Class), null, null);
+        _playerTemplate = TryLoadRaceTemplate(draft, AssetsRoot, msg => GD.Print("EverQuest: " + msg)) ?? NearTemplate;
+        PlacePlayer(null);
+    }
+
+    private void FreePlayerTemplate()
+    {
+        if (_playerTemplate != NearTemplate && GodotObject.IsInstanceValid(_playerTemplate.Template)) _playerTemplate.Template.Free();
+    }
+
+    /// <summary>The player's gear when character select has already put it on.</summary>
+    internal PlayerEquipmentVisuals? Equipment { get; set; }
+
+    /// <summary>Takes the zone out of the scene without unloading it, or puts it back.</summary>
+    internal bool Parked
+    {
+        get => _parked;
+        set
+        {
+            if (_parked == value) return;
+            _parked = value;
+            if (value) _host.RemoveChild(WorldRoot);
+            else _host.AddChild(WorldRoot);
+        }
+    }
+
+    /// <summary>The longest stop of the picture while the game started around a character on screen.</summary>
+    internal double LongestPartMs { get; private set; }
+
+    private ActorModels? _models;
+    private Task? _warming;
+    private readonly CancellationTokenSource _leaving = new();
+
+    /// <summary>Loads creature models and game data on another thread, so that entering only has to place them.</summary>
+    internal void WarmUp()
+    {
+        if (_models != null || Draft == null) return;
+        var models = _models = new ActorModels(ZoneCode, NearTemplate, AssetsRoot);
+        var draft = Draft.Clone();
+        _warming = Task.Run(() =>
+        {
+            try
+            {
+                var someone = new Game.Characters.CharacterState(draft);
+                CampCheck.Game.Combat.ProgressionHelper.LearnAutoAbilities(someone);
+                someone.SetEquipmentSet(Game.Items.GearTier.Starter);
+                var zone = ZonePopulation.Merge(ZoneCode, Meta.ZoneName, ClassicZoneContentDatabase.GetZone(ZoneCode));
+                if (zone != null) models.Warm(zone.Npcs.ToArray(), _leaving.Token);
+            }
+            // Entering loads whatever is missing and reports what is wrong with it.
+            catch (Exception ex) { GD.PushWarning($"EverQuest: {ZoneCode} was not loaded ahead: {ex.Message}"); }
+        });
+    }
+
+    /// <summary>The models loaded so far. The caller frees them.</summary>
+    internal ActorModels TakeModels()
+    {
+        var models = _models ?? new ActorModels(ZoneCode, NearTemplate, AssetsRoot);
+        (_models, _warming) = (null, null);
+        return models;
+    }
+
+    private bool _parked;
+    private Node _host = null!;
+    private NearMobTemplate _playerTemplate = null!;
+    private HashSet<Node> _scenery = null!;
+
+    /// <summary>What <see cref="PopulateAsync"/> and the gameplay session put into the zone: creatures, doors, boats and the like.</summary>
+    internal IEnumerable<Node> Living => WorldRoot.GetChildren().Where(n => n != Player && !_scenery.Contains(n));
+
+    /// <summary>Removes everything <see cref="PopulateAsync"/> and the gameplay session added. The zone stays loaded.</summary>
+    internal void Depopulate()
+    {
+        Gameplay?.QueueFree();
+        Hud?.QueueFree();
+        (Gameplay, Hud, Mobs, Equipment) = (null, null!, null!, null);
+        foreach (Node child in WorldRoot.GetChildren())
+        {
+            if (_scenery.Contains(child)) continue;
+            WorldRoot.RemoveChild(child);
+            child.QueueFree();
+        }
+        Player = null;
+        // The creatures took their shared model with them.
+        if (!GodotObject.IsInstanceValid(NearTemplate.Template))
+        {
+            bool shared = _playerTemplate == NearTemplate;
+            NearTemplate = NearMobTemplate.Load(Meta.Mob, AssetsRoot, msg => GD.Print("EverQuest: " + msg));
+            if (shared) _playerTemplate = NearTemplate;
+        }
+    }
+
+    private ArrayMesh _farMesh = null!;
+    private double _startedAt;
+    private Stopwatch _loadClock = null!;
+
+    /// <summary>Adds everything that lives: creatures, the HUD and the gameplay session.</summary>
+    /// <param name="ready">Called when the session exists, before anyone sees it. Set when the zone was already on screen.</param>
+    internal async Task PopulateAsync(CampCheckApp host, CmdLineOptions opts, bool benchmarkMode, LoadingScreen? loading, Action? ready = null)
+    {
+        var session = this;
+        LongestPartMs = 0;
+        if (ready != null) _loadClock.Restart();
+        if (_warming != null) await _warming;
+        var (meta, map, template, draft, start) = (Meta, Map, NearTemplate, Draft, StartLocation);
+        Vector3 focus = new(meta.Focus.X, meta.Focus.Y, meta.Focus.Z);
         // Gameplay sessions contain only the zone's own population; the benchmark stress-mob field is
         // disabled there (benchmark mode and the legacy self-test session keep --mobs stress mobs).
         int simMobCount = (!benchmarkMode && draft != null) ? 0 : opts.Mobs;
         session.Simulation = new MobSimulation(simMobCount, new System.Numerics.Vector3(focus.X, 0f, focus.Z), focus.Y, map);
-        session.Mobs = new MobManager(session.Simulation, opts, session.CameraRig, meta, farMesh, template);
+        session.Mobs = new MobManager(session.Simulation, opts, session.CameraRig, meta, _farMesh, template);
         session.WorldRoot.AddChild(session.Mobs);
 
         session.Hud = new Hud(meta, map, session.MapTexture, session.Simulation, opts, benchmarkMode, 0);
@@ -351,10 +490,24 @@ public sealed class WorldSession
         // Gameplay overlays and classic character session exist only when a draft was confirmed in the main menu.
         if (!benchmarkMode && draft != null && start != null)
         {
-            session.Gameplay = new GameplaySession(host, session, opts, draft, start, startFallback, zoneNotice);
+            session.Gameplay = new GameplaySession(host, session, opts, draft, start, StartZoneFallback, ZoneNotice);
             host.AddChild(session.Gameplay);
-            session.Gameplay.Initialize();
+            if (ready == null) session.Gameplay.Initialize();
+            else
+            {
+                session.Hud.Visible = false;
+                var part = Stopwatch.StartNew();
+                foreach (var _ in session.Gameplay.Start())
+                {
+                    LongestPartMs = Math.Max(LongestPartMs, part.Elapsed.TotalMilliseconds);
+                    await NextFrame(host);
+                    part.Restart();
+                }
+                LongestPartMs = Math.Max(LongestPartMs, part.Elapsed.TotalMilliseconds);
+                session.Hud.Visible = true;
+            }
         }
+        ready?.Invoke();
 
         // Let the first frame (including UI layout and first draw) complete before stopping the load timer.
         await NextFrame(host);
@@ -367,22 +520,21 @@ public sealed class WorldSession
             await NextFrame(host);
         }
 
-        total.Stop();
-        session.LoadWorkSeconds = total.Elapsed.TotalSeconds;
+        _loadClock.Stop();
+        session.LoadWorkSeconds = _loadClock.Elapsed.TotalSeconds;
         // Gate metric: engine start to fully ready rendered scene (engine init + load + first presented frame).
-        double sinceEngineStart = Math.Max(engineTimeAtEntry, Time.GetTicksMsec() / 1000.0);
-        session.LoadSeconds = Math.Max(total.Elapsed.TotalSeconds, sinceEngineStart);
+        double sinceEngineStart = Math.Max(_startedAt, Time.GetTicksMsec() / 1000.0);
+        session.LoadSeconds = ready != null ? _loadClock.Elapsed.TotalSeconds : Math.Max(_loadClock.Elapsed.TotalSeconds, sinceEngineStart);
         session.Hud.SetLoadSeconds(session.LoadSeconds);
         loading?.SetStatus("Ready", 1.0, $"Loaded in {session.LoadSeconds:0.00} s");
-        GD.Print($"CAMP_CHECK_LOAD_OK zone={zoneCode} cells={session.Zone.CellCount} lodNodes={session.Zone.LodNodeCount} " +
+        GD.Print($"CAMP_CHECK_LOAD_OK zone={ZoneCode} cells={session.Zone.CellCount} lodNodes={session.Zone.LodNodeCount} " +
                  $"zoneSpan={meta.Bounds.MaxX - meta.Bounds.MinX:0}x{meta.Bounds.MaxZ - meta.Bounds.MinZ:0}m unitScale={meta.UnitScale:0.0000} " +
                  $"mobs={session.Mobs.TotalMobs} near={session.Mobs.NearCount} far={session.Mobs.FarCount} " +
                  $"load={session.LoadSeconds.ToString("0.000", CultureInfo.InvariantCulture)}s " +
                  $"loadWork={session.LoadWorkSeconds.ToString("0.000", CultureInfo.InvariantCulture)}s " +
-                 $"cacheRead={cacheReadMs:0}ms meshBuild={meshBuildMs:0}ms nearMob={nearMobMs:0}ms " +
+                 $"cacheRead={CacheReadMs:0}ms meshBuild={MeshBuildMs:0}ms nearMob={NearMobLoadMs:0}ms " +
                  $"textures={session.TextureCount} fallback={session.TextureFallbackCount} nearCache={session.NearMobFromSceneCache} " +
                  $"player={(session.Player != null ? "on" : "off")} gameplay={(session.Gameplay != null ? "on" : "off")}");
-        return session;
     }
 
     private static NearMobTemplate? TryLoadRaceTemplate(CharacterDraft draft, string assetsRoot, Action<string> log)
@@ -413,6 +565,11 @@ public sealed class WorldSession
         Gameplay?.QueueFree();
         Gameplay = null;
         Hud?.QueueFree();
+        if (_parked) FreePlayerTemplate();
+        _leaving.Cancel();
+        if (_models is { } unused) _warming!.ContinueWith(_ => unused.Free());
+        // MobManager frees the shared model once there are mobs.
+        if (Mobs == null && GodotObject.IsInstanceValid(NearTemplate.Template)) NearTemplate.Template.QueueFree();
         WorldRoot?.QueueFree();
     }
 

@@ -111,7 +111,7 @@ internal sealed class EquipmentLookChecks(Node parent, string? assets, Func<stri
                 if (!index.Mobs.TryGetValue(code, out var mob)) { _errors.Add("no " + code); continue; }
                 for (int head = 0; head < 8; head++)
                 {
-                    string file = ContentWorldRenderer.HeadFile(mob.FileFull, head);
+                    string file = ActorModels.HeadFile(mob.FileFull, head);
                     if (head > 0 && file == mob.FileFull) break;
                     if (Model(file, head, ["p01", "o01"]) is not { } scene) continue;
                     var box = EqWeaponModels.MeasureBounds(scene);

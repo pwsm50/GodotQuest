@@ -22,7 +22,7 @@ See the [changelog and developer handoff](CHANGELOG.md) for recent changes, code
 
 Godot **4.8 .NET (C#)** port of EverQuest. The Phase 0 performance gate passed on the real PC (`avgFps 311.58`, `low1Fps 90.03`, `loadSeconds 1.963` at 3440×1440 on an RTX 3070 Laptop with 500 mobs).
 
-Run `.\run.cmd game` to build and play. Create a character or choose a saved character and press **Enter World**. New characters start at their guild hall. **Escape → Exit to Character Select** saves and returns to the roster.
+Run `.\run.cmd game` to build and play. Create a character or choose a saved character and press **Enter World**. New characters start at their guild hall. **Escape → Exit to Character Select** saves and returns to the roster. Character select shows each character where they logged out; drag to look around and scroll to zoom. See [character select](docs/reference/character-select.md).
 
 Normal gameplay writes one local JSON file per character in Godot’s `user://characters` folder on entry, every 15 seconds, during travel and on normal exit. The previous revision is kept as a `.bak` file. Characters created before saving was added cannot be recovered from earlier sessions. Test and skip-menu runs bypass the roster.
 
