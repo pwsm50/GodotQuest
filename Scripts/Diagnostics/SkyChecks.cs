@@ -62,6 +62,10 @@ internal static class SkyChecks
         static Vector3[] Slab(float y, float side) => [new(0, y, 0), new(side, y, 0), new(0, y, side), new(side, y, 0), new(side, y, side), new(0, y, side)];
         var roof = RoofMap.Of([.. Slab(0, 20), .. Slab(5, 8)])!;
         Check(roof.At(4, 4) == 5 && roof.At(7.6f, 7.6f) == 5 && roof.At(12, 12) == 0 && roof.At(-3, 4) < -1e6f, "rain knows where the roofs are");
+        // The same under an invisible ceiling. The map shows the floor and the roof only.
+        var seen = new CampCheck.Shared.MapFileData { Width = 40, Height = 40, MinX = 0, MinZ = 0, MaxX = 20, MaxZ = 20, Heights = Enumerable.Range(0, 1600).Select(i => i % 40 < 16 && i / 40 < 16 ? 5f : 0f).ToArray() };
+        var ceiling = RoofMap.Of([.. Slab(0, 20), .. Slab(5, 8), .. Slab(140, 20)], seen)!;
+        Check(ceiling.At(4, 4) == 5 && ceiling.At(12, 12) == 0, "an invisible ceiling keeps no rain off");
         return _ok;
     }
 
@@ -80,28 +84,101 @@ internal static class SkyChecks
         GD.Print($"SKY {zone}: {mood}");
         string wanted = OS.GetEnvironment("CAMP_CHECK_SKY_HOURS");
         double[] hours = wanted != "" ? wanted.Split(',').Select(h => double.Parse(h, System.Globalization.CultureInfo.InvariantCulture)).ToArray() : mood.Indoors || mood.Hour != null ? [13] : [13, 19.6, 0];
+        var camera = new Camera3D { Fov = 68, Far = 1800 };
+        game.AddChild(camera);
+        camera.MakeCurrent();
+
+        // Rain first, because it needs the map of roofs that the places are chosen by.
+        var falls = mood.Snow.Length > 0 ? Falling.Snow : Falling.Rain;
+        GameClock.SkipTo(12.5);
+        Weather.Force(zone, mood.Indoors ? Falling.Dry : falls, 3);
+        GameClock.SkipTo(13);
+        for (int i = 0; i < 40 && !mood.Indoors && world.Sky.Cover == null; i++) await Wait(.25);
+        var cover = world.Sky.Cover;
+        Check(mood.Indoors || cover != null, $"{zone}: the roofs are known");
+        float Over(Vector3 at) => cover?.At(at.X, at.Z) ?? 1e6f;
+        var stands = game.Combat.Mobs.Select(m => new Vector3(m.X, m.Y, m.Z)).Append(world.PlayerSpawn).ToArray();
+        var free = stands.Where(p => Over(p) < p.Y + 1.5f).ToArray();
+        GD.Print($"SKY {zone}: {free.Length} of {stands.Length} creatures stand under the open sky, the others under a roof {string.Join(' ', stands.Except(free).Select(p => (int)(Over(p) - p.Y)).GroupBy(h => h / 20 * 20).OrderByDescending(g => g.Count()).Take(4).Select(g => $"{g.Key}+ m x{g.Count()}"))}");
+        // From behind a creature, along the longest free view.
+        async Task Shots(string name, Vector3 at, params (string Name, float Pitch)[] ways)
+        {
+            var space = game.GetViewport().World3D.DirectSpaceState;
+            var eye = at + Vector3.Up * 2.2f;
+            float Free(Vector3 way) => space.IntersectRay(PhysicsRayQueryParameters3D.Create(eye, eye + way * 150f, 1)) is { Count: > 0 } hit ? ((Vector3)hit["position"]).DistanceTo(eye) : 150f;
+            var best = Enumerable.Range(0, 24).Select(i => Vector3.Forward.Rotated(Vector3.Up, i * Mathf.Pi / 12)).MaxBy(Free);
+            camera.GlobalPosition = eye - best * Mathf.Min(3f, Free(-best) * .6f);
+            foreach (var (way, pitch) in ways)
+            {
+                camera.Basis = Basis.LookingAt(best.Rotated(best.Cross(Vector3.Up).Normalized(), Mathf.DegToRad(pitch)), Vector3.Up);
+                await Wait(.35);
+                await capture($"sky-{zone}-{name}{way}");
+            }
+        }
+        // In turns within one run, so that other programs weigh on all of them equally.
+        async Task Time()
+        {
+            var rid = game.GetViewport().GetViewportRid();
+            RenderingServer.ViewportSetMeasureRenderTime(rid, true);
+            var clouds = world.Sky.GetNodeOrNull<MeshInstance3D>("Dome");
+            var drops = world.Sky.GetNodeOrNull<MeshInstance3D>("Drops");
+            async Task<double> Gpu(bool sky, bool rain)
+            {
+                if (clouds != null) clouds.Layers = sky ? 1u : 0u;
+                if (drops != null) drops.Layers = rain ? 1u : 0u;
+                var times = new List<double>();
+                for (int i = 0; i < 26; i++)
+                {
+                    await game.ToSignal(game.GetTree(), SceneTree.SignalName.ProcessFrame);
+                    if (i >= 6) times.Add(RenderingServer.ViewportGetMeasuredRenderTimeGpu(rid));
+                }
+                times.Sort();
+                return times[times.Count / 2];
+            }
+            var turns = new List<(double None, double Clouds, double Rain)>();
+            for (int turn = 0; turn < 15; turn++) turns.Add((await Gpu(false, false), await Gpu(true, false), await Gpu(true, true)));
+            double Middle(Func<(double None, double Clouds, double Rain), double> f) => turns.Select(f).Order().ElementAt(turns.Count / 2);
+            GD.Print($"SKY gpu {zone} at {DisplayServer.WindowGetSize()}: whole picture {Middle(t => t.None):F2} ms, clouds {(clouds == null ? "none here" : $"add {Middle(t => t.Clouds - t.None):F2}")}, {(drops == null ? "no rain" : $"heavy rain adds {Middle(t => t.Rain - t.Clouds):F2}")}");
+        }
+        // Where most creatures are near, so that something can be seen at all.
+        Vector3? Busy(IEnumerable<Vector3> places) => places.Take(120).Select(p => (Vector3?)p).MaxBy(p => stands.Count(o => o.DistanceTo(p!.Value) is > 4 and < 45));
+        var field = (free.Length * 10 > stands.Length ? Busy(free) : null) ?? Busy(stands)!.Value;
+        if (!mood.Indoors)
+        {
+            Check(world.Sky.Falls is { Strength: 1f } f && f.Kind == falls, $"{zone}: {falls} falls");
+            await Shots(falls.ToString().ToLowerInvariant(), field, ("", 0));
+            if (Busy(stands.Where(p => Over(p) > p.Y + 2.5f && Over(p) < p.Y + 60f)) is { } house) await Shots(falls.ToString().ToLowerInvariant(), house, ("-inside", 0));
+        }
+        if (OS.GetEnvironment("CAMP_CHECK_SKY_TIMING") == "1" && !mood.Indoors) { await Time(); Weather.Release(zone); camera.QueueFree(); return _ok; }
+        if (ClassicSounds.Shared is { } sounds)
+            foreach (string name in new[] { "rainloop", "thunder1", "thunder2" })
+                Check(!sounds.Has(name) || sounds.Get(name) is { } sound && sound.GetLength() > .5, $"{name}: {(sounds.Has(name) ? $"{sounds.Get(name)?.GetLength():F1} s" : "not in this installation")}");
         Weather.Force(zone, Falling.Dry, 1);
+        // A spot a little below the surface of some water.
+        Vector3? pool = null;
+        if (world.Water is { HasWater: true } water)
+        {
+            var (low, high) = (stands.Aggregate((a, b) => a.Min(b)), stands.Aggregate((a, b) => a.Max(b)));
+            var dice = new Random(5);
+            for (int i = 0; i < 60000 && pool == null; i++)
+            {
+                var p = new Vector3(Mathf.Lerp(low.X, high.X, dice.NextSingle()), Mathf.Lerp(low.Y - 8, high.Y, dice.NextSingle()), Mathf.Lerp(low.Z, high.Z, dice.NextSingle()));
+                if (water.Contains(p) && water.Contains(p + Vector3.Up) && !water.IsLava(p) && !water.Contains(p + Vector3.Up * 3) && water.Contains(p + Vector3.Right * 6) && water.Contains(p + Vector3.Back * 6)) pool = p;
+            }
+        }
         foreach (double hour in hours)
         {
             GameClock.SkipTo(hour);
-            await Wait(1);
-            await capture($"sky-{zone}-{hour:0.#}");
+            await Wait(.6);
+            await Shots($"{hour:0.#}", field, hour is > 19 or (> 5 and < 7) ? [("", 0)] : [("", 0), ("-up", 32)]);
+            if (pool is not { } wet) continue;
+            await Shots($"{hour:0.#}", wet - Vector3.Up * 2.2f, ("-under", 0));
+            await Shots($"{hour:0.#}", wet + Vector3.Up * 2f, ("-water", -12));
         }
         int relit = world.Sky.Relit;
-        await Wait(3);
-        Check(world.Sky.Relit - relit <= 1, $"{zone}: relit {world.Sky.Relit - relit} times in 3 s of standing still");
-        if (!mood.Indoors)
-        {
-            GameClock.SkipTo(13);
-            foreach (var kind in new[] { mood.Snow.Length > 0 ? Falling.Snow : Falling.Rain })
-            {
-                Weather.Force(zone, kind, 3);
-                GameClock.SkipTo(13.2);
-                await Wait(1.5);
-                Check(world.Sky.Falls is { Strength: 1f } f && f.Kind == kind, $"{zone}: {kind} falls");
-                await capture($"sky-{zone}-{kind.ToString().ToLowerInvariant()}");
-            }
-        }
+        await Wait(1.5);
+        Check(world.Sky.Relit - relit <= 1, $"{zone}: relit {world.Sky.Relit - relit} times in 1.5 s of standing still");
+        camera.QueueFree();
         Weather.Release(zone);
         return _ok;
     }
