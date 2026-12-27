@@ -385,6 +385,7 @@ internal static class MapChecks
         int pick = Enumerable.Range(0, Math.Min(rows.Count, 13)).FirstOrDefault(i => rows[i].Distance > 60 && rows[i].Kind != ContactKind.Folk, Math.Min(4, rows.Count - 1));
         string id = rows[pick].Id;
         await Tools();
+        await Dots();
         await Seconds(.4);
         pick = Enumerable.Range(0, rows.Count).FirstOrDefault(i => rows[i].Id == id, pick);
         id = rows[pick].Id;
@@ -442,6 +443,64 @@ internal static class MapChecks
         await Seconds(.5);
         Check(game.Tracker.CanTrack, "and on again");
         return _passed;
+
+        // Pointing at a dot, clicking it, and dragging the map from under it.
+        async Task Dots()
+        {
+            void Move(Vector2 to, Vector2 by, bool held) => view.PushInput(new InputEventMouseMotion { Position = to, GlobalPosition = to, Relative = by, ButtonMask = held ? MouseButtonMask.Left : 0 }, true);
+            void Press(Vector2 to, bool down) => view.PushInput(new InputEventMouseButton { ButtonIndex = MouseButton.Left, Pressed = down, Position = to, GlobalPosition = to, ButtonMask = down ? MouseButtonMask.Left : 0 }, true);
+            game.FollowTrail(null);
+            await Seconds(.3);
+            foreach (var (map, what) in new[] { (big.View, "full"), (mini.View, "mini") })
+            {
+                var inside = new Rect2(map.Size * .2f, map.Size * .6f);
+                var c = game.Tracker.Contacts.FirstOrDefault(c => c.Distance > 14 && inside.HasPoint(map.SpotOf(c)));
+                if (c.Id == null) { Check(false, $"a creature is on the {what} map"); continue; }
+                Vector2 Spot() => map.GetGlobalTransform() * map.SpotOf(game.Tracker.Contacts.First(o => o.Id == c.Id));
+                Move(Spot(), Vector2.One, false);
+                await Seconds(.2);
+                Check(map.Under.Any(u => u.Contact.Id == c.Id), $"pointing at {c.Name} on the {what} map names it, with {map.Under.Count - 1} more");
+                await capture($"play-dot-{what}", .2);
+                string wanted = map.Pointed?.Id ?? "";
+                Press(Spot(), true);
+                await Frames(2);
+                Press(Spot(), false);
+                await Seconds(.3);
+                Check(game.Tracker.FollowedId != null && (game.Tracker.FollowedId == wanted || game.Tracker.FollowedId == c.Id), $"a click on the {what} map follows it");
+                Move(Spot(), Vector2.One, false);
+                await Seconds(.2);
+                game.FollowTrail(map.Pointed?.Id);
+                await Frames(2);
+                Press(Spot(), true);
+                await Frames(2);
+                Press(Spot(), false);
+                await Seconds(.3);
+                Check(game.Tracker.FollowedId == null, "and a second click lets it go");
+            }
+            float zoom = big.View.Zoom;
+            big.View.Zoom = 4;
+            await Seconds(.4);
+            var window = big.Card.GetGlobalRect();
+            var middle = big.View.GetGlobalRect().GetCenter();
+            var before = big.View.Center;
+            Press(middle, true);
+            for (int i = 1; i <= 10; i++) { Move(middle + new Vector2(-20, 8) * i, new Vector2(-20, 8), true); await Frames(1); }
+            Press(middle + new Vector2(-200, 80), false);
+            await Seconds(.3);
+            Check(big.Card.GetGlobalRect().IsEqualApprox(window) && big.View.Center.DistanceTo(before) > 5 && big.View.Panned && big.CenterButton.Visible && game.Tracker.FollowedId == null,
+                $"a drag moves the map by {big.View.Center.DistanceTo(before):0} m and not the window, and picks nothing");
+            await capture("play-panned", .2);
+            await Click(big.CenterButton.GetGlobalRect().GetCenter());
+            await Seconds(.3);
+            Check(!big.View.Panned && !big.CenterButton.Visible && big.View.Center.DistanceTo(before) < 2, "Center on me brings it back");
+            var head = big.Card.GetGlobalTransform() * new Vector2(300, 60);
+            Press(head, true);
+            for (int i = 1; i <= 6; i++) { Move(head + new Vector2(10, 5) * i, new Vector2(10, 5), true); await Frames(1); }
+            Press(head + new Vector2(60, 30), false);
+            await Seconds(.3);
+            Check(big.Card.GetGlobalRect().Position.DistanceTo(window.Position) > 10, "a drag on the header still moves the window");
+            big.View.Zoom = zoom;
+        }
 
         // The search, the order and the kinds in the open window, locked and unlocked by the debug buttons.
         async Task Tools()

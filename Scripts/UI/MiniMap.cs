@@ -132,8 +132,28 @@ internal sealed partial class MiniMap : Control
         return new Vector2(right < reach ? MathF.Sign(from.X) : 0, down < reach ? MathF.Sign(from.Y) : 0);
     }
 
+    /// <summary>A creature clicked on the map, or null to let go of it.</summary>
+    internal event Action<string?>? Picked;
+
+    /// <summary>Follows the creature under the pointer, or lets go of it.</summary>
+    internal void PickPointed()
+    {
+        if (View.Pointed is { } c) Picked?.Invoke(c.Id == _tracker?.FollowedId ? null : c.Id);
+    }
+
+    public override void _Ready() => MouseExited += () => PointAt(null);
+
+    private void PointAt(Vector2? at)
+    {
+        View.PointAt(at is { Y: <= Side } ? at : null);
+        var shape = View.Pointed != null ? CursorShape.PointingHand : CursorShape.Arrow;
+        // At the rim the cursor belongs to the resizing.
+        if (MouseDefaultCursorShape is CursorShape.PointingHand or CursorShape.Arrow && MouseDefaultCursorShape != shape) MouseDefaultCursorShape = shape;
+    }
+
     public override void _GuiInput(InputEvent input)
     {
+        if (input is InputEventMouseMotion motion) PointAt(motion.Position);
         if (input is not InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.WheelUp or MouseButton.WheelDown } wheel) return;
         ZoomBy(wheel.ButtonIndex == MouseButton.WheelUp ? 1 : -1);
         AcceptEvent();
