@@ -331,7 +331,7 @@ public partial class GameplaySession : Node
         Combat.Message += text => Say(text.StartsWith("You loot ") ? ChatKind.Loot : ChatKind.Combat,text);
         Combat.CombatText += (mob,kind,value) =>
         {
-            if(mob!=null && !Combat.InTextRange(mob)) return;
+            if(mob!=null && !Combat.ShowsText(mob)) return;
             string subject=mob?.Name ?? (kind=="Pet" ? "Your pet" : Character.Name);
             // A resisted spell has its own message.
             if (kind=="Resist") return;

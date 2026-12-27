@@ -981,6 +981,8 @@ public sealed partial class CombatEngine
     }
 
     internal bool InTextRange(CombatMob mob)=>mob.DistanceTo(_playerX,_playerY,_playerZ)<=20f;
+    // The player's own fights always show, since spells reach well past the text range.
+    internal bool ShowsText(CombatMob mob)=>mob.PlayerDamage>0 || mob.Aggroed || mob.AggroPet || InTextRange(mob);
 
     // Test characters resolve their own spells and swings. Only this engine
     // commits damage to a live spawn, without assigning threat to the local player.
@@ -1027,7 +1029,7 @@ public sealed partial class CombatEngine
         {
             _player.AddExperience(xp);
             XpGained?.Invoke(xp);
-            if(InTextRange(mob)) Message?.Invoke($"{mob.Name} dies! You gain {xp} experience.");
+            Message?.Invoke($"{mob.Name} dies! You gain {xp} experience.");
             SyncLearnedAbilities();
         }
     }

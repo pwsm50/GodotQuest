@@ -13,7 +13,7 @@ Each bot announces itself in Say, then speaks at random intervals of 16–45 sec
 
 ## Local groups and raids
 
-- Say has a 30 m radius and combat text a 20 m radius, including floating numbers. Group and raid chat are zone-wide. Use `/g` and `/rs` or `/raid`. Chat filters include Raid.
+- Say has a 30 m radius and combat text a 20 m radius, including floating numbers. Your own fights always show, at any distance. Group and raid chat are zone-wide. Use `/g` and `/rs` or `/raid`. Chat filters include Raid.
 - `/invite Kessa` starts a group. `/raidinvite Orlen` starts a raid with your current group. Both commands accept the current target if no name follows. Right-click a bot's target frame for the same choices. `/groupcreate` and `/raidcreate` start solo. Bots automatically accept. Membership lasts for the zone session.
 - For a whole-party invite, try `/bot 3`, `/bot group Orlen Tavin`, `/invite Kessa`, then `/raidinvite Tavin`. Orlen accepts on behalf of both bots. Existing groups take an empty raid group where possible. The full party must fit together.
 - Groups hold six, raids four groups and 24 total. A star identifies a group leader and a diamond the raid leader. The raid leader can drag members between groups, drop on a member to swap when full, and right-click to appoint group leaders or remove raiders. `/groupleader Name` promotes within the current group of the named player.

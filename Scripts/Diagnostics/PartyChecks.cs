@@ -21,7 +21,9 @@ internal static class PartyChecks
         var probe=new CombatMob {X=game.Combat.PlayerX+20,Y=game.Combat.PlayerY,Z=game.Combat.PlayerZ};
         Check(game.Combat.InTextRange(probe),"20 m");
         probe.X+=.1f;
-        Check(!game.Combat.InTextRange(probe),"outside 20 m");
+        Check(!game.Combat.InTextRange(probe) && !game.Combat.ShowsText(probe),"outside 20 m");
+        probe.PlayerDamage=1;
+        Check(game.Combat.ShowsText(probe),"own hits past 20 m");
         game.ChatInput("/target Kessa");
         game.ChatInput("/invite");
         Check(r.Own?.Members.Count==2 && game.Target==bot[0].Actor,"target invitation");
