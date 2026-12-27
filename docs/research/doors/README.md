@@ -23,7 +23,7 @@ Nothing: no doors, levers or lifts in any zone. The zone files do not contain th
 
 Lifts that carry the player are in Greater Faydark (3), Paineel, the City of Mist, Castle of Mistmoore, Acrylia Caverns, Echo Caverns and the Plane of Knowledge.
 
-Velious, Luclin and most Planes of Power zones are data only for now: the EverQuest installation has no old-style object files for them, so neither the zones nor their door models can be shown yet.
+EverQuest Legends has no old-style object files for Velious, Luclin and most Planes of Power zones. Since 2026-12-27 they come from [a second installation](../../reference/eq-extractor.md). Of all door models in all zones, 12 are in neither.
 
 ## Source
 

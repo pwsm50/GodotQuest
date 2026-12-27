@@ -65,7 +65,7 @@ No EverQuest assets are in this repository. Assets and caches stay local and dis
 | Engine | **Godot 4.8 .NET** (`Godot_v4.8-stable_mono_win64.zip`) |
 | SDK | **.NET 10 SDK** (Godot 4.8 targets `net10.0`) |
 | Git | **Git for Windows** on `PATH` (used by `.\play.cmd` to get the latest code) |
-| Local EQ assets | Output of the Camp Check extractor in `%APPDATA%\CampCheck\eq-assets` (override with `CAMPCHECK_EQ_ASSETS` or `-Assets`) |
+| Local EQ assets | Output of [the extractor](docs/reference/eq-extractor.md) in `%APPDATA%\CampCheck\eq-assets` (override with `CAMPCHECK_EQ_ASSETS` or `-Assets`) |
 | Cache | `%APPDATA%\CampCheck\godot-cache` (override with `CAMPCHECK_GODOT_CACHE` or `-Cache`), safe to delete any time |
 
 ---

@@ -36,7 +36,7 @@ Coordinates are the server's x, y and z. Headings run from 0 to 511, with 0 alon
 - **Nagafen's Lair, line 4.** Both databases send it to the Qeynos Aqueducts. It is the upper half of a tunnel whose lower half, line 10, leads to Solusek's Eye, so the game sends both there.
 - **Plane of Sky.** The volume under the islands has no number. ProjectEQ lists a line 11 at z -2000, and both databases send it to East Freeport.
 - **Paineel to the Hole.** Line 4 ends 713 units above the floor. That is a real drop.
-- **Zones without local files.** Most of Velious, Luclin and Planes of Power were not extracted. Their rows come from the database alone, so nobody has checked them against a volume.
+- **Zones without local files.** When this was written, most of Velious, Luclin and Planes of Power were not extracted, so their rows come from the database alone. [They are now](../../reference/eq-extractor.md), and 174 volumes in them have a destination here. The tables have not been built again.
 - **Rows without a volume.** Boats, scripts and doors use `zone_points` rows too. The table marks them.
 - **Clicked teleporters.** Only two door types move the player, 57 and 58. Other doors with a destination in the database do nothing with it, and the table leaves them out. Before Kunark the only ones needed are the Plane of Sky platforms.
 

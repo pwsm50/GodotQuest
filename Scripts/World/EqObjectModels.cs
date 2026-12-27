@@ -28,13 +28,16 @@ internal sealed class EqObjectModels
     /// <summary>The bitmap of a texture as stored: a BMP or, under the same name, a DDS.</summary>
     internal byte[]? Texture(string name) => _files.GetValueOrDefault(name);
 
-    /// <summary>Where the player's EverQuest is, or null when it is gone.</summary>
-    internal static string? Installation(string assetsRoot)
+    /// <summary>The EverQuest folder that this zone was extracted from, or null when it is gone. A zone without a folder of its own is from the main one.</summary>
+    internal static string? Installation(string assetsRoot, string zone)
     {
         try
         {
             using var manifest = JsonDocument.Parse(File.ReadAllBytes(Path.Combine(assetsRoot, "manifest.json")));
-            return manifest.RootElement.TryGetProperty("source", out var source) && source.GetString() is { } path && Directory.Exists(path) ? path : null;
+            var source = default(JsonElement);
+            bool found = manifest.RootElement.TryGetProperty("zones", out var zones) && zones.TryGetProperty(zone, out var entry) && entry.TryGetProperty("source", out source)
+                || manifest.RootElement.TryGetProperty("source", out source);
+            return found && source.GetString() is { } path && Directory.Exists(path) ? path : null;
         }
         catch (Exception ex) when (ex is IOException or JsonException or UnauthorizedAccessException or InvalidOperationException) { return null; }
     }

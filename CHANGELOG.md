@@ -1,5 +1,9 @@
 # EverQuest changelog
 
+## Unreleased — Zone files for Velious, Luclin and Planes of Power
+
+The extractor from the Minecraft project now lives here, in `tools/EqExtractor`, and can add a second EverQuest installation to the first. From the client that Project Quarm uses it added 74 zones, so every zone through Planes of Power has its files, zone lines and door models. Zones that already worked are untouched, and later expansions stay closed. Invisible walls in zones no longer show as colored surfaces. See [the extractor](docs/reference/eq-extractor.md).
+
 ## Unreleased — The game is called EverQuest
 
 Camp Check is now EverQuest on every screen, in the window title, in reports and in log messages. Characters, settings and window positions stay in the folder they were in, `%APPDATA%\\Godot\\app_userdata\\Camp Check`.
