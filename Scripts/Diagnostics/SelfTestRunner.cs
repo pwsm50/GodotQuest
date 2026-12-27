@@ -120,97 +120,6 @@ public static class SelfTestRunner
         finally { root.Free(); }
     }
 
-    /// <summary>Every LOD tier of neighboring cells must keep the same vertices along their shared edge.</summary>
-    private static bool CellBordersStitched(WorldSession session, ZoneCacheMeta meta, out int edges, out int mismatches)
-    {
-        edges = 0;
-        mismatches = 0;
-        byte[][] bytes = ZoneCacheReader.ReadCellFiles(ZoneCacheReader.ZoneDir(session.CacheRoot, session.ZoneCode), meta);
-        var cells = new Dictionary<(int X, int Z), CellFileData>();
-        var cellMetas = new Dictionary<(int X, int Z), CellMeta>();
-        for (int i = 0; i < meta.Cells.Count; i++)
-        {
-            CellMeta cellMeta = meta.Cells[i];
-            cellMetas[(cellMeta.X, cellMeta.Z)] = cellMeta;
-            cells[(cellMeta.X, cellMeta.Z)] = ZoneBinary.ReadCell(bytes[i]);
-        }
-        foreach (var pair in cells)
-        {
-            CellMeta cell = cellMetas[pair.Key];
-            foreach ((int dx, int dz) in new[] { (1, 0), (0, 1) })
-            {
-                if (!cells.TryGetValue((cell.X + dx, cell.Z + dz), out CellFileData? neighbor)) continue;
-                edges++;
-                bool verticalEdge = dx == 1;
-                float edge = verticalEdge ? (cell.X + 1) * meta.CellSize : (cell.Z + 1) * meta.CellSize;
-                var a = BorderVertices(pair.Value, edge, verticalEdge);
-                var b = BorderVertices(neighbor, edge, verticalEdge);
-                foreach (var tierA in a)
-                foreach (var tierB in b)
-                    if (!SameBorder(tierA.Value, tierB.Value)) mismatches++;
-            }
-        }
-        return edges > 0 && mismatches == 0;
-    }
-
-    private static Dictionary<int, List<(int Mat, float A, float B)>> BorderVertices(CellFileData cell, float edge, bool verticalEdge)
-    {
-        const float tolerance = 0.02f;
-        var result = new Dictionary<int, List<(int, float, float)>>();
-        foreach (MeshLodData lod in cell.Lods)
-        {
-            var list = new List<(int, float, float)>();
-            foreach (MeshSurfaceData s in lod.Surfaces)
-            {
-                for (int v = 0; v < s.VertexCount; v++)
-                {
-                    float x = s.Positions[v * 3];
-                    float y = s.Positions[v * 3 + 1];
-                    float z = s.Positions[v * 3 + 2];
-                    float a, b;
-                    if (verticalEdge)
-                    {
-                        if (MathF.Abs(x - edge) > tolerance) continue;
-                        a = y; b = z;
-                    }
-                    else
-                    {
-                        if (MathF.Abs(z - edge) > tolerance) continue;
-                        a = x; b = y;
-                    }
-                    // Clipped triangles repeat shared vertices per triangle. Only the unique border
-                    // points matter for the seam.
-                    if (!list.Any(q => q.Item1 == s.MaterialId && MathF.Abs(q.Item2 - a) <= 1e-3f && MathF.Abs(q.Item3 - b) <= 1e-3f))
-                        list.Add((s.MaterialId, a, b));
-                }
-            }
-            result[lod.Tier] = list;
-        }
-        return result;
-    }
-
-    private static bool SameBorder(List<(int Mat, float A, float B)> a, List<(int Mat, float A, float B)> b)
-    {
-        if (a.Count != b.Count) return false;
-        const float tolerance = 0.01f;
-        var used = new bool[b.Count];
-        foreach (var p in a)
-        {
-            bool found = false;
-            for (int i = 0; i < b.Count; i++)
-            {
-                if (used[i]) continue;
-                var q = b[i];
-                if (q.Mat != p.Mat || MathF.Abs(q.A - p.A) > tolerance || MathF.Abs(q.B - p.B) > tolerance) continue;
-                used[i] = true;
-                found = true;
-                break;
-            }
-            if (!found) return false;
-        }
-        return true;
-    }
-
     private static (long X, long Y, long Z) PointKey(float x, float y, float z)
         => ((long)MathF.Round(x * 1000f), (long)MathF.Round(y * 1000f), (long)MathF.Round(z * 1000f));
 
@@ -349,8 +258,8 @@ public static class SelfTestRunner
                 $"triangles on the graphics card: {session.Zone.Triangles:N0}, undersides added: {session.Zone.Undersides:N0}, fire cards replaced: {session.Fire.CardTriangles:N0}, invisible ones left out: {left:N0}");
             OpenFloorChecks.Rules(Check);
             Check(meta.Stats.Tier2Triangles < meta.Stats.Tier0Triangles, $"LOD reduces triangles: tier0={meta.Stats.Tier0Triangles:N0} → tier2={meta.Stats.Tier2Triangles:N0}");
-            bool stitched = CellBordersStitched(session, meta, out int stitchedEdges, out int seamMismatches);
-            Check(stitched, $"shared cell borders stitch across LOD tiers ({stitchedEdges} edges, {seamMismatches} mismatches)");
+            var seams = ZoneSeamChecks.Run(session, meta);
+            Check(ZoneSeamChecks.Rules() && seams.Edges > 0 && seams.Open == 0, $"neighboring cells meet without gaps ({seams.Borders} borders, {seams.Edges} edges, {seams.Open} open)");
             bool rimPreserved = OpenBoundariesPreserved(session, meta, out int rimTierPoints, out int rimMissing);
             Check(rimPreserved, $"open mesh edges keep the tier-0 outline in every LOD tier ({rimTierPoints} tier points, {rimMissing} missing)");
 
