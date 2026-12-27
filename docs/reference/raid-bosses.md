@@ -28,7 +28,7 @@ A boss is known only by its type id (`NpcDef.NpcTypeId`), because later versions
 - Items do not say whether they are magical, so any weapon hurts a boss.
 - The breath does the same damage at any distance.
 - WhirlBolt roots and burns but does not lift.
-- The chains of deaths that bring the Plane of Sky bosses belong to the spawn data.
+- The Sister of the Spire never comes, because the riddle spoken to Sirran is missing. The other Plane of Sky bosses follow [the chain of deaths](zone-populations.md#scripted-arrivals).
 - Gorgalosk attacks only when attacked. His conversation that ends in a fight is missing.
 
 ## Checks

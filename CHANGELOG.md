@@ -1,5 +1,11 @@
 # Camp Check changelog
 
+## Unreleased — Every launch zone has its population
+
+72 launch zones now hold their researched creatures: 10,798 spawn points with their own timers, chances, hours, routes and factions. Rare creatures share pools with their placeholders, Quillmane included. Night and day change who is out. Deaths can bring something else, which builds the Plane of Sky boss chain. Creatures attack on sight by the character's race, class and deity.
+
+Weights, timers and routes are a reconstruction from a later emulator database, because no 1999 values were found. 419 creatures use levels and hit points seen in game around January 2000 instead. `/time` shows Norrath's time. Older saves start these zones fresh and keep the character. See [zone populations](docs/reference/zone-populations.md).
+
 ## Unreleased — Launch drops and magic weapons
 
 Evil eyes in Lower Guk drop the Manastone and ghoul assassins the Guise of the Deceiver, as an October 1999 list shows. Their chances are inferred from the same list. See [period evidence](docs/reference/loot-tables.md#period-evidence).

@@ -1,7 +1,7 @@
 {"zone":"cazicthule","source":"TAKP alkabor_2026-11-18, reconstruction, not launch data",
 "types":{
-"48003":{"n":"Avatar of Fear","m":"caz","k":"Mob","lv":39,"sz":9,"hp":3000,"d":[16,80,30],"w":0.5,"r":35,"t":3,"f":694},
-"48004":{"n":"a lizard crusader","m":"liz","k":"Mob","lv":30,"sz":7,"hp":1151,"d":[9,70,30],"w":0.5,"r":35,"lx":32,"f":694},
+"48003":{"n":"Avatar of Fear","m":"caz","k":"Mob","lv":38,"sz":9,"hp":3016,"d":[16,78,30],"w":0.5,"r":35,"t":3,"f":694,"db":[39,39,3000,80]},
+"48004":{"n":"a lizard crusader","m":"liz","k":"Mob","lv":33,"sz":7,"hp":1459,"d":[9,72,30],"w":0.5,"r":35,"f":694,"db":[30,32,1151,70]},
 "48006":{"n":"a lizard judicator","m":"liz","k":"Mob","lv":32,"sz":6,"hp":1013,"d":[13,68,30],"w":0.5,"r":35,"lx":34,"f":694},
 "48007":{"n":"a lizard champion","m":"liz","k":"Mob","lv":35,"sz":6,"hp":1675,"d":[14,73,30],"w":0.5,"r":35,"f":694},
 "48008":{"n":"a lizard warrior","m":"liz","k":"Mob","lv":12,"sz":6,"hp":310,"d":[13,21,30],"w":0,"r":35,"lx":14,"f":694},

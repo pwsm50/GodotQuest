@@ -1,7 +1,7 @@
 {"zone":"kedge","source":"TAKP alkabor_2026-11-18, reconstruction, not launch data",
 "types":{
 "64000":{"n":"a lancer swordfish","m":"swo","k":"Mob","lv":28,"sz":7,"hp":1110,"d":[11,60,30],"w":0.6,"r":50,"lx":32,"f":77,"swim":true},
-"64001":{"n":"Phinigel Autropos","m":"ked","k":"Mob","lv":53,"sz":20,"hp":16250,"d":[60,161,18],"w":0.6,"r":100,"f":77,"swim":true},
+"64001":{"n":"Phinigel Autropos","m":"ked","k":"Mob","lv":50,"sz":20,"hp":9550,"d":[57,152,18],"w":0.6,"r":100,"f":77,"swim":true,"db":[53,53,16250,161]},
 "64003":{"n":"a seahorse patriarch","m":"sea","k":"Mob","lv":47,"sz":7,"hp":5200,"d":[21,96,30],"w":0.5,"r":100,"f":77,"lim":1,"swim":true},
 "64005":{"n":"a stingtooth piranha","m":"pir","k":"Mob","lv":35,"sz":1,"hp":2015,"d":[14,74,30],"w":0.6,"r":100,"lx":37,"f":1566,"swim":true},
 "64013":{"n":"Estrella of gloomwater","m":"mer","k":"Mob","lv":51,"sz":10,"hp":9420,"d":[38,133,20],"w":0.5,"r":100,"f":77,"swim":true},

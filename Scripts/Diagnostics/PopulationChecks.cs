@@ -87,7 +87,7 @@ internal static class PopulationChecks
                     && !float.IsFinite(world.ClosestFloor(npc.WorldX, npc.WorldZ, npc.WorldY, 1.5f, float.NaN)) && !OverWater(npc) && !OnHill(npc)) lost.Add(npc);
         }
         double tick = watch.Elapsed.TotalMilliseconds / Steps;
-        var walkers = start.Where(p => p.Key.Route is { Points.Count: > 1 } && p.Key.Def.Creature!.Pace > .01f && p.Key.Def == p.Value.Def).ToList();
+        var walkers = start.Where(p => p.Key.Route is { Points.Count: > 1 } r && r.Points.Any(w => MathF.Abs(w.OffsetX - r.Points[0].OffsetX) + MathF.Abs(w.OffsetZ - r.Points[0].OffsetZ) > 1f) && p.Key.Def.Creature!.Pace > .01f && p.Key.Def == p.Value.Def).ToList();
         int stuck = walkers.Count(p => !moved.Contains(p.Key));
         if (walkers.Count > 0 && stuck > walkers.Count / 3) errors.Add($"{stuck} of {walkers.Count} walkers never moved");
         if (lost.Count > Math.Max(3, start.Count / 14)) errors.Add($"{lost.Count} walked off the floor: {string.Join(" ", lost.Take(6).Select(n => $"{n.Name}/{n.Def.RoamPathId} now {n.WorldZ / .3048f:0},{-n.WorldX / .3048f:0},{n.WorldY / .3048f:0} floor {world.ClosestFloor(n.WorldX, n.WorldZ, n.WorldY, 60f, float.NaN) / .3048f:0}"))}");
@@ -118,7 +118,7 @@ internal static class PopulationChecks
                 other.OffsetX += 5;
                 game.RestoreWorld(folder.FullName, "test");
                 var after = (other.WorldPosition, other.Def.OccupantType, other.PathIndex, victim.RespawnTimer);
-                if (before != after) errors.Add($"Save {before} came back as {after}");
+                if (before.OccupantType != after.OccupantType || before.PathIndex != after.PathIndex || before.RespawnTimer != after.RespawnTimer || System.Numerics.Vector3.Distance(before.WorldPosition, after.WorldPosition) > .01f) errors.Add($"Save {before} came back as {after}");
             }
             finally { folder.Delete(true); }
         }

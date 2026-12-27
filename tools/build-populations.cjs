@@ -27,6 +27,10 @@ const npcRows = new Map(table('npc_types').map(r => [r.id, r]));
 const gridEntries = byKey(table('grid_entries'), 'zoneid'), gridTypes = byKey(table('grid'), 'zoneid');
 const npcFaction = new Map(table('npc_faction').map(r => [r.id, r])), factionEntries = byKey(table('npc_faction_entries'), 'npc_faction_id');
 const factionList = new Map(table('faction_list').map(r => [r.id, r])), factionMods = byKey(table('faction_list_mod'), 'faction_id');
+// Levels and hit points seen in game from November 1999 to January 2000, by zone and name.
+const SEEN = JSON.parse(fs.readFileSync(path.join(__dirname, '../docs/research/zone-populations/npc-levels-2000-01.json'), 'utf8')).zones;
+const plain = n => n.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+let corrected = 0;
 const usedFactions = new Set(), usedGroups = new Set();
 const num = v => Math.round(v * 100) / 100;
 
@@ -125,6 +129,24 @@ for (const zone of fs.readdirSync(ZONES)) {
         }
     }
     for (const e of pending) console.log(`${zone}: nothing sets off ${JSON.stringify(e.on)} -> ${e.spawn}`);
+    // Where every level the database gives a name falls outside the levels seen in game, the sighting wins.
+    // The database's numbers stay beside it in "db": level, highest level, hit points, highest hit.
+    const seen = new Map(Object.entries(SEEN[zone] ?? {}).map(([n, v]) => [plain(n), v]));
+    for (const [name, [, , mostHp, low, high]] of seen) {
+        const same = Object.values(types).filter(t => plain(t.n) === name);
+        if (!same.length || same.some(t => t.raid || (t.lx ?? t.lv) >= low && t.lv <= high)) continue;
+        for (const t of same) {
+            t.db = [t.lv, t.lx ?? t.lv, t.hp, t.d[1]];
+            t.d = [Math.max(1, Math.round(t.d[0] * high / t.db[1])), Math.max(1, Math.round(t.d[1] * high / t.db[1])), t.d[2]];
+            t.lv = low;
+            delete t.lx;
+            if (high > low) t.lx = high;
+            // Hit points grow with level in the game, and the highest seen belongs to the highest level.
+            if (mostHp > 0) t.hp = Math.max(1, Math.round(mostHp * low / high));
+            else t.hp = Math.max(1, Math.round(t.db[2] * low / t.db[0]));
+            corrected++;
+        }
+    }
     const zoneId = src.zone.id, grids = {};
     for (const id of gridsUsed) {
         const type = gridTypes.get(zoneId)?.find(g => g.id === id);
@@ -174,3 +196,4 @@ fs.writeFileSync(path.join(OUT, '_factions.json'), `{"groups":${lines(groupsOut)
 console.log('zone\tpoints\ttypes\tgrids\tlater\toff\tscript\tboats\tunseen\n' + report.join('\n'));
 console.log(totals, 'factions', Object.keys(factionsOut).length);
 if (missingModel.size) console.log('No model for races', [...missingModel]);
+console.log('levels corrected from 1999-2000 sightings:', corrected);

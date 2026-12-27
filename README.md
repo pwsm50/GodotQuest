@@ -8,6 +8,8 @@ Press **Enter** or **/** for chat. Target an NPC and use `/moblog [optional note
 
 Every creature drops its own classic loot. See [loot tables](docs/reference/loot-tables.md) for the source and gaps, and [loot by zone](docs/research/loot/README.md) for the chances.
 
+See [zone populations](docs/reference/zone-populations.md) for the spawns, timers and routes of the launch zones.
+
 See the [Greater Faydark population handoff](docs/reference/gfaydark-population.md) for sources, import steps, geometry checks and remaining work.
 
 See the [changelog and developer handoff](CHANGELOG.md) for recent changes, code locations, save compatibility and outstanding checks.

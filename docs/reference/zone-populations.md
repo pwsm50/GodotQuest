@@ -1,0 +1,58 @@
+# Zone populations
+
+Every classic zone in the research list except the Arena, which has no spawns, is filled from [the zone research](../research/zone-populations/README.md): 10,798 spawn points with their timers, weights, hours, routes and factions. Greater Faydark keeps its own [data and rules](gfaydark-population.md).
+
+**This is a reconstruction.** Weights, timers, chances and routes come from the TAKP emulator database of November 2026. No 1999 source for them was found. Two things differ from the database:
+
+- **Levels.** 419 creature types whose database level lies outside what players saw in game from November 1999 to January 2000 use the seen level and hit points. This is the only period evidence in the data ([list](../research/zone-populations/npc-levels-2000-01.json)). The database's numbers stay beside them under `db` as level, highest level, hit points and highest hit. Their damage is scaled to the new level, which is an estimate.
+- **Quillmane.** His share of the South Karana pool is set to 11%. That rests on player logs from 2018 to 2026, not on a 1999 source, as [his dossier](../research/zone-populations/zones/southkarana/quillmane.md) explains.
+
+The state is March 2000, just before Kunark, which Paul chose for the whole game. The planes and the Temple of Solusek Ro are in. Splitpaw keeps its first, low-level gnolls, because the patch of 10 April 2000 replaced them.
+
+## Where the parts are
+
+| Part | File |
+| --- | --- |
+| Data per zone, plus faction data | `Scripts/Game/Content/Populations/` |
+| Builder, and the judgements the data cannot make | `tools/build-populations.cjs`, `tools/population-rules.json` |
+| Reading the data, the game clock, factions | `Scripts/Game/Content/ZonePopulation.cs` |
+| Timers, rolls, pools, events, walking | `Scripts/Game/Content/ContentRuntime.Population.cs` |
+| Checks | `Scripts/Diagnostics/PopulationChecks.cs` |
+
+Ids stay fixed because saves use them: a spawn is `<zone>_spawn_<TAKP spawn2 id>`, a creature its TAKP npc_types id, and a scripted arrival `<zone>_event_<rule>_<place>`. New event rules must go at the end of a zone's list.
+
+## Rules
+
+- **Roll.** When a point's timer ends, it picks one creature by weight among those allowed at that hour. Some entries are empty and restart the timer.
+- **Timer.** The listed time, plus or minus half the listed variance.
+- **Pools.** A pool with a limit has several points and only that many creatures. A death starts one timer, then a random free point of the pool rolls. Quillmane works this way.
+- **Clock.** A Norrath day is 72 real minutes and follows the computer's clock, so it also passes while the game is closed. `/time` shows it. Night and day creatures replace each other at their hours unless they are fighting.
+- **Walking.** All ten route types of the database, with their pauses. Creatures without a route may roam a box. Walkers far from the player move in half-second steps, and roamers there stand still.
+- **Attack on sight.** Follows the player's race, class and deity against the creature's faction. Guards leave peaceful creatures alone and fight those their faction hates.
+- **City people.** Hand-written characters take over the researched spot of the same name and keep their dialogs, quests and services. Guild masters and merchants stay on their spot.
+- **Saves** keep the creature, level, place and timer of every point. A save from before this change starts these zones fresh; the character is not touched.
+
+## Scripted arrivals
+
+`events` in the rules file. A death can bring something else, at the body or at fixed places, at once or after a delay. A set can return together, like the Upper Guk crocodiles. A living guard can call its companions back.
+
+- **Plane of Sky:** the last azarack brings the Protector of Sky. Noble Dojorn brings the Overseer of Air, who brings the Hand of Veeshan. Bees split until Bzzzt brings Bazzt Zzzt. Carriers and harvesters split. An essence or soul tamer starts the 48 to 80 minute wait for the Keeper of Souls, with a four hour lock. The spirocs call each other back. Sirran appears after each island's boss for 20 minutes.
+- **Plane of Fear:** Cazic Thule's return refills the plane.
+- **Others:** Varsoon, Rathyl, Kizdean Gix, Zixx Nenix, Terrorantula, minotaur slavers, Queen Klicnik and more.
+
+## Not in the game
+
+- 1,778 points of later expansions or patches, 48 boats and 184 invisible helpers are left out on purpose.
+- The Sister of the Spire needs the riddle spoken to Sirran on the sixth island, and his conversations are not written. Gkzzallk needs a payment of gold.
+- Hollish Tnoops waits for the death of Shintl Lowbrew, who cannot be attacked.
+- Most merchants have no stock. They stand in place and sell nothing.
+- The Keeper's four hour lock is not saved.
+- In the Plane of Hate about nine creatures cross between floors through the air for part of their route.
+
+## Rebuilding and checking
+
+```
+node tools/build-populations.cjs docs/research/zone-populations/zones <dump folder>
+```
+
+The dump folder holds the TAKP tables as JSON and is not in the repository. `CAMP_CHECK_POPULATION=zone,zone` with `--self-test` checks loaded zones: ground under every creature, models, pool limits, twenty minutes of walking, the timer after a kill, events and saving.

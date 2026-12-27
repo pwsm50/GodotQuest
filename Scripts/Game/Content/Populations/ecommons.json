@@ -37,7 +37,7 @@
 "22079":{"n":"Innkeep Dolman","m":"qcm","k":"Merchant","lv":30,"sz":6,"hp":1150,"d":[12,64,30],"w":0.5,"r":60,"f":96},
 "22080":{"n":"Romya","m":"qcf","k":"Merchant","lv":35,"sz":6,"hp":1675,"d":[14,74,30],"w":0.5,"r":60,"f":530},
 "22089":{"n":"A Shady Swashbuckler","m":"hum","k":"Merchant","lv":45,"sz":6,"hp":5875,"d":[36,139,30],"w":0.5,"r":60,"t":2,"f":530},
-"22090":{"n":"Rinna Lightshadow","m":"huf","k":"Trainer","lv":61,"sz":6,"hp":32000,"d":[258,335,18],"w":0.5,"r":60,"t":3,"f":132},
+"22090":{"n":"Rinna Lightshadow","m":"huf","k":"Trainer","lv":50,"sz":6,"hp":27250,"d":[211,275,18],"w":0.5,"r":60,"t":3,"f":132,"db":[61,61,32000,335]},
 "22091":{"n":"Joryd Longarms","m":"qcm","k":"Merchant","lv":45,"sz":6,"hp":5875,"d":[36,139,30],"w":0.5,"r":60,"f":702},
 "22092":{"n":"Katha Firespinner","m":"erf","k":"Merchant","lv":30,"sz":6,"hp":1150,"d":[12,64,30],"w":0.5,"r":60,"t":1,"f":777},
 "22093":{"n":"Lyth Spellstar","m":"qcf","k":"Merchant","lv":30,"sz":6,"hp":1150,"d":[12,64,30],"w":0.5,"r":60,"f":96},

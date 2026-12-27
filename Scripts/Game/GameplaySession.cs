@@ -300,53 +300,11 @@ public partial class GameplaySession : Node
         }
     }
 
-    private ZoneContentDef BuildFallbackZone()
+    /// <summary>A zone nobody has researched stays empty. Stand-in creatures would only be wrong.</summary>
+    private ZoneContentDef BuildFallbackZone() => new()
     {
-        string code = _world.ZoneCode;
-        const string mobA = "mob_fallback_a";
-        const string mobB = "mob_fallback_b";
-        const string roamId = "roam_fallback_a";
-
-        var def = new ZoneContentDef
-        {
-            ZoneCode = code,
-            ZoneName = _world.Meta.ZoneName,
-            LevelRange = "1-5",
-            CoverageNote = "No researched classic population exists for this zone code yet; using two generic low level mobs.",
-            RoamPaths =
-            {
-                new RoamPathDef
-                {
-                    Id = roamId,
-                    SpeedMetersPerSecond = 1.5f,
-                    LoopMode = RoamLoopMode.Loop,
-                    Points =
-                    {
-                        new PathPointDef { OffsetX = 26f, OffsetZ = 16f, WaitSeconds = 2f },
-                        new PathPointDef { OffsetX = 38f, OffsetZ = 22f, WaitSeconds = 1f },
-                        new PathPointDef { OffsetX = 34f, OffsetZ = 34f, WaitSeconds = 2f },
-                        new PathPointDef { OffsetX = 22f, OffsetZ = 26f, WaitSeconds = 1f },
-                    },
-                },
-            },
-            Npcs =
-            {
-                new NpcDef
-                {
-                    Id = mobA, Name = "a stray orc pawn", Kind = NpcKind.Mob, Level = 1, MaxHp = 18, DamageMin = 1, DamageMax = 3,
-                    AttackDelaySeconds = 2.4f, ModelCode = "orc", HeightFeet = 4.5f, IsAttackable = true, AggroRangeMeters = 8f,
-                    XpReward = 10, CoinRewardCopper = 2, RoamPathId = roamId, OffsetX = 26f, OffsetZ = 16f,
-                },
-                new NpcDef
-                {
-                    Id = mobB, Name = "a forest rat", Kind = NpcKind.Mob, Level = 1, MaxHp = 14, DamageMin = 1, DamageMax = 2,
-                    AttackDelaySeconds = 2.6f, ModelCode = "rat", HeightFeet = 1.5f, IsAttackable = true, AggroRangeMeters = 6f,
-                    XpReward = 8, CoinRewardCopper = 1, OffsetX = 22f, OffsetZ = 40f,
-                },
-            },
-        };
-        return def;
-    }
+        ZoneCode = _world.ZoneCode, ZoneName = _world.Meta.ZoneName, CoverageNote = "No researched population exists for this zone yet.",
+    };
 
     private void WireEvents()
     {
