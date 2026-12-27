@@ -12,6 +12,7 @@
   "repops": {"fearplane":[72005,1]},
   "bosses": ["Dain Frostreaver IV"],
   "zones": {
+    "sseru": { "move": { "352280": { "at": [272, -1102, 59.7], "floor": 56, "estimate": true, "why": "A Guardian of the Arx. The dump has height 3.9, under the city with no ground anywhere near. The street straight above is at 56, like that of the guards around." } } },
     "hollowshade": { "note": "The war starts with every camp in its owner's hands. Its script says the same.", "boot": { "5": 0, "6": 0, "7": 0, "8": 0, "9": 0, "10": 0, "11": 0, "12": 0, "13": 0 } },
     "southkarana": { "share": {"takp:g223791":{"14139":11}}, "events": [
       {"on":"Shaman Lenrel","spawn":14124,"unique":1,"at":[[2038,-4821,20,0],[2050,-1545,0,0]]},
