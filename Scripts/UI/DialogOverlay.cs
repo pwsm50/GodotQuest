@@ -6,28 +6,24 @@ using Godot;
 namespace CampCheck.UI;
 
 /// <summary>
-/// Classic EverQuest style NPC dialog: a black, semi-transparent band at the bottom of the screen that
-/// fades to fully transparent at its top edge. The NPC's name and text sit on the right; the clickable
-/// responses are a column to the LEFT of the NPC text. Visibility follows ContentRuntime.InDialog.
+/// The conversation window: the NPC's name, what they said, and the responses underneath. It is as tall as its
+/// content. What does not fit on the screen scrolls. Visibility follows ContentRuntime.InDialog.
 /// </summary>
 public partial class DialogOverlay : CanvasLayer
 {
-    /// <summary>Fraction of the viewport height used by the bottom dialog band.</summary>
-    public const float BandHeightFraction = 0.38f;
-    /// <summary>Opacity at the very top of the dialog band (fully transparent).</summary>
-    public const float TopFadeAlpha = 0f;
-    /// <summary>Opacity at the bottom of the dialog band.</summary>
-    public const float BottomFadeAlpha = 0.86f;
+    private const float Width = 1200f, SideMargin = 28f, TopMargin = 14f, BottomMargin = 20f, Gap = 14f;
+    /// <summary>The most of the screen's height the window takes.</summary>
+    private const float MostHeight = 0.7f;
+    /// <summary>With many responses, this much of a long text stays in view.</summary>
+    private const float LeastText = 150f;
 
     private readonly ContentRuntime _runtime;
     private readonly List<string> _optionTexts = new();
 
     private Control _root = null!;
     private Control _band = null!;
-    private VBoxContainer _optionsColumn = null!;
+    private ScrollContainer _textScroll = null!, _optionsScroll = null!;
     private VBoxContainer _optionsList = null!;
-    private Label _optionsTitle = null!;
-    private VBoxContainer _npcColumn = null!;
     private Label _npcNameLabel = null!;
     private Label _npcTextLabel = null!;
     private Label _messageLabel = null!;
@@ -52,8 +48,10 @@ public partial class DialogOverlay : CanvasLayer
     public string NpcText => _runtime.DialogText;
     public int OptionCount => _runtime.DialogOptions.Count;
     public IReadOnlyList<string> OptionTexts => _optionTexts;
-    /// <summary>True when the response column is laid out to the left of the NPC text column.</summary>
-    public bool OptionsAreLeftOfNpc => _optionsColumn.GetIndex() < _npcColumn.GetIndex();
+    /// <summary>True when the responses start below the NPC's text.</summary>
+    public bool OptionsAreBelowText => _optionsScroll.Position.Y >= _textScroll.Position.Y + _textScroll.Size.Y;
+    /// <summary>How much of the content is out of view and has to be scrolled to.</summary>
+    internal (float Text, float Options) HiddenHeight => (TextHeight - _textScroll.Size.Y, OptionsHeight - _optionsScroll.Size.Y);
 
     private void BuildUi()
     {
@@ -66,87 +64,99 @@ public partial class DialogOverlay : CanvasLayer
         AddChild(_root);
         _root.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
 
-        _band=Folio.At(_root,new Control {Name="DialogBand"},0,0,2100,600);
-        Folio.Box(_band,0,0,2100,600,"101219ed","806538");
-        var fade = new DialogFadeControl { Name = "DialogFade" };
-        _band.AddChild(fade);
-        fade.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
+        _band = Folio.At(_root, new Control { Name = "DialogBand" }, 0, 0, (int)Width, 200);
+        var glass = new Panel { MouseFilter = Control.MouseFilterEnum.Ignore };
+        glass.AddThemeStyleboxOverride("panel", MenuStyles.Glass());
+        _band.AddChild(glass);
+        glass.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
+        MenuStyles.Shine(_band, 110);
+        _ = new FloatingPanel(_root, _band, "dialog", .68f, new(.5f, .76f));
 
-        var margin = new MarginContainer { Name = "DialogContent", MouseFilter = Control.MouseFilterEnum.Ignore };
-        _band.AddChild(margin);
-        margin.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
-        _ = new FloatingPanel(_root,_band,"dialog",.68f,new(.5f,.76f));
-        margin.AddThemeConstantOverride("margin_left", 40);
-        margin.AddThemeConstantOverride("margin_right", 40);
-        margin.AddThemeConstantOverride("margin_top", 14);
-        margin.AddThemeConstantOverride("margin_bottom", 26);
+        _npcNameLabel = UiKit.Label("", 30, new Color(Folio.Gold), true);
+        _npcNameLabel.AddThemeFontOverride("font", CourtTheme.Serif());
+        _npcNameLabel.Name = "DialogNpcName";
+        _band.AddChild(_npcNameLabel);
 
-        var columns = new HBoxContainer { Name = "DialogColumns", MouseFilter = Control.MouseFilterEnum.Ignore };
-        columns.AddThemeConstantOverride("separation", 56);
-        margin.AddChild(columns);
+        _textScroll = Folio.Scroll(_band, 0, 0, 100, 100, out var text);
+        Widen(text);
+        _textScroll.MouseFilter = text.MouseFilter = Control.MouseFilterEnum.Pass;
+        _npcTextLabel = UiKit.Label("", 25, UiKit.Text, true);
+        _npcTextLabel.Name = "DialogNpcLine";
+        _npcTextLabel.AutowrapMode = TextServer.AutowrapMode.WordSmart;
+        _npcTextLabel.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
+        text.AddChild(_npcTextLabel);
 
-        // LEFT: responses.
-        _optionsColumn = new VBoxContainer
+        _messageLabel = UiKit.Label("", 19, UiKit.Gold, true);
+        _messageLabel.Name = "DialogMessage";
+        _messageLabel.AutowrapMode = TextServer.AutowrapMode.WordSmart;
+        _messageLabel.Visible = false;
+        _band.AddChild(_messageLabel);
+
+        _optionsScroll = Folio.Scroll(_band, 0, 0, 100, 100, out _optionsList);
+        Widen(_optionsList);
+        _optionsScroll.MouseFilter = _optionsList.MouseFilter = Control.MouseFilterEnum.Pass;
+        _optionsList.Name = "DialogOptionButtons";
+
+        foreach (var bar in new[] { _textScroll.GetVScrollBar(), _optionsScroll.GetVScrollBar() })
         {
-            Name = "DialogOptionsLeft",
-            MouseFilter = Control.MouseFilterEnum.Ignore,
-            SizeFlagsHorizontal = Control.SizeFlags.ExpandFill,
-            SizeFlagsVertical = Control.SizeFlags.ExpandFill,
-            SizeFlagsStretchRatio = 0.38f,
-            CustomMinimumSize = new Vector2(680, 0),
-        };
-        _optionsColumn.AddThemeConstantOverride("separation", 8);
-        columns.AddChild(_optionsColumn);
-
-        _optionsTitle = UiKit.Label("RESPONSES", 18, UiKit.Gold, true);
-        _optionsColumn.AddChild(_optionsTitle);
-
-        _optionsList = new VBoxContainer
-        {
-            Name = "DialogOptionButtons",
-            MouseFilter = Control.MouseFilterEnum.Ignore,
-            SizeFlagsHorizontal = Control.SizeFlags.ExpandFill,
-        };
-        _optionsList.AddThemeConstantOverride("separation", 8);
-        _optionsColumn.AddChild(_optionsList);
+            bar.CustomMinimumSize = new Vector2(10, 0);
+            bar.AddThemeStyleboxOverride("grabber", Folio.Style("806435", "806435", 5));
+        }
 
         _leaveButton = MakeOptionButton("Farewell", -1, "Close the conversation.");
         _leaveButton.Visible = false;
         _leaveButton.Pressed += OnLeavePressed;
         _optionsList.AddChild(_leaveButton);
+    }
 
-        // RIGHT: NPC name and dialog text.
-        _npcColumn = new VBoxContainer
+    /// <summary>The scroll bar stands in the margin, so the content is equally wide with and without one.</summary>
+    private const float Inner = Width - 2 * SideMargin, ScrollBarRoom = 18f;
+    private static void Widen(Control list) => (list.CustomMinimumSize, list.SizeFlagsHorizontal) = (new Vector2(Inner, 0), Control.SizeFlags.ShrinkBegin);
+    private float TextHeight => HeightOf(_npcTextLabel, Inner);
+    private float OptionsHeight
+    {
+        get
         {
-            Name = "DialogNpcText",
-            MouseFilter = Control.MouseFilterEnum.Ignore,
-            SizeFlagsHorizontal = Control.SizeFlags.ExpandFill,
-            SizeFlagsVertical = Control.SizeFlags.ExpandFill,
-            SizeFlagsStretchRatio = 0.62f,
-        };
-        _npcColumn.AddThemeConstantOverride("separation", 8);
-        columns.AddChild(_npcColumn);
+            var shown = _optionsList.GetChildren().OfType<Button>().Where(b => b.Visible).ToList();
+            return shown.Sum(b => HeightOf(b, Inner)) + Math.Max(0, shown.Count - 1) * _optionsList.GetThemeConstant("separation");
+        }
+    }
 
-        _npcNameLabel = UiKit.Label("", 28, UiKit.Gold, true);
-        _npcNameLabel.Name = "DialogNpcName";
-        _npcColumn.AddChild(_npcNameLabel);
+    /// <summary>The height of wrapped text at a width.</summary>
+    private static float HeightOf(Control control, float width)
+    {
+        if (!Mathf.IsEqualApprox(control.Size.X, width)) control.Size = new Vector2(width, control.Size.Y);
+        // The combined size is only brought up to date at the end of the frame.
+        return MathF.Max(control.GetMinimumSize().Y, control.CustomMinimumSize.Y);
+    }
 
-        _npcTextLabel = UiKit.Label("", 25, UiKit.Text, true);
-        _npcTextLabel.Name = "DialogNpcLine";
-        _npcTextLabel.AutowrapMode = TextServer.AutowrapMode.WordSmart;
-        _npcTextLabel.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
-        _npcColumn.AddChild(_npcTextLabel);
+    /// <summary>Stacks the name, text and responses and makes the window as tall as they are.</summary>
+    private void Fit()
+    {
+        float name = _npcNameLabel.GetCombinedMinimumSize().Y, message = _messageLabel.Visible ? HeightOf(_messageLabel, Inner) + Gap / 2 : 0f;
+        float text = TextHeight, options = OptionsHeight, frame = TopMargin + name + 6f + message + Gap + BottomMargin;
+        float room = MathF.Max(200f, _root.Size.Y * MostHeight / MathF.Max(.01f, _band.Scale.Y) - frame);
+        if (text + options > room)
+        {
+            options = MathF.Min(options, room - MathF.Min(text, LeastText));
+            text = MathF.Min(text, room - options);
+        }
 
-        _messageLabel = UiKit.Label("", 19, UiKit.Gold, true);
-        _messageLabel.Name = "DialogMessage";
-        _messageLabel.AutowrapMode = TextServer.AutowrapMode.WordSmart;
-        _messageLabel.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
-        _messageLabel.Visible = false;
-        _npcColumn.AddChild(_messageLabel);
-
-        // Keeps the NPC text near the bottom of the band, just above the lower edge.
-        var bottomPad = new Control { MouseFilter = Control.MouseFilterEnum.Ignore, SizeFlagsVertical = Control.SizeFlags.ExpandFill };
-        _npcColumn.AddChild(bottomPad);
+        float y = TopMargin;
+        void Put(Control control, float height, float gap)
+        {
+            var (place, size) = (new Vector2(SideMargin, y), new Vector2(control is ScrollContainer ? Inner + ScrollBarRoom : Inner, height));
+            if (control.Position != place) control.Position = place;
+            if (control.Size != size) control.Size = size;
+            y += height + gap;
+        }
+        Put(_npcNameLabel, name, 6f);
+        Put(_textScroll, text, 0f);
+        if (_messageLabel.Visible) { y += Gap / 2; Put(_messageLabel, message - Gap / 2, 0f); }
+        y += Gap;
+        Put(_optionsScroll, options, BottomMargin);
+        var whole = new Vector2(Width, MathF.Ceiling(y));
+        if (_band.Size != whole) _band.Size = whole;
     }
 
     private Button MakeOptionButton(string text, int visibleIndex, string tooltip = "")
@@ -156,6 +166,7 @@ public partial class DialogOverlay : CanvasLayer
             Name = visibleIndex >= 0 ? $"DialogOption{visibleIndex + 1}" : "DialogOptionFarewell",
             Text = text,
             Alignment = HorizontalAlignment.Left,
+            AutowrapMode = TextServer.AutowrapMode.WordSmart,
             CustomMinimumSize = new Vector2(0, 46),
             SizeFlagsHorizontal = Control.SizeFlags.ExpandFill,
             MouseFilter = Control.MouseFilterEnum.Stop,
@@ -163,15 +174,20 @@ public partial class DialogOverlay : CanvasLayer
             FocusMode = Control.FocusModeEnum.None,
             TooltipText = string.IsNullOrEmpty(tooltip) ? text : tooltip,
         };
-        var normal = UiKit.PanelStyle(new Color(0.03f, 0.035f, 0.045f, 0.78f), new Color(0.62f, 0.52f, 0.32f, 0.65f), 6, 1, 10);
-        var hover = UiKit.PanelStyle(new Color(0.16f, 0.13f, 0.07f, 0.92f), UiKit.Gold, 6, 2, 10);
-        var pressed = UiKit.PanelStyle(new Color(0.24f, 0.19f, 0.08f, 0.96f), UiKit.Gold, 6, 2, 10);
+        static StyleBoxFlat Look(string fill, string edge, int bar)
+        {
+            var style = Folio.Style(fill, edge, 6, 1);
+            style.BorderWidthLeft = bar;
+            (style.ContentMarginLeft, style.ContentMarginRight, style.ContentMarginTop, style.ContentMarginBottom) = (18, 14, 7, 7);
+            return style;
+        }
+        StyleBoxFlat normal = Look("ffffff0a", "7a603555", 1), hover = Look("4a371999", Folio.Gold, 5), pressed = Look("6b4f22cc", Folio.Gold, 5);
         button.AddThemeStyleboxOverride("normal", normal);
         button.AddThemeStyleboxOverride("hover", hover);
         button.AddThemeStyleboxOverride("pressed", pressed);
         button.AddThemeStyleboxOverride("focus", hover);
         button.AddThemeColorOverride("font_color", UiKit.Text);
-        button.AddThemeColorOverride("font_hover_color", UiKit.Gold);
+        button.AddThemeColorOverride("font_hover_color", new Color(Folio.Gold));
         button.AddThemeColorOverride("font_pressed_color", UiKit.Gold);
         button.AddThemeColorOverride("font_focus_color", UiKit.Text);
         button.AddThemeFontSizeOverride("font_size", 22);
@@ -214,7 +230,6 @@ public partial class DialogOverlay : CanvasLayer
         {
             _leaveButton.Visible = false;
         }
-        _optionsTitle.Visible = _optionTexts.Count > 0;
     }
 
     private void OnLeavePressed()
@@ -245,7 +260,9 @@ public partial class DialogOverlay : CanvasLayer
         _npcNameLabel.Text = _runtime.DialogNpc?.Name ?? "";
         _npcTextLabel.Text = _runtime.DialogText;
         RebuildOptions();
+        _textScroll.ScrollVertical = _optionsScroll.ScrollVertical = 0;
         _root.Visible = true;
+        Fit();
     }
 
     public void ChooseOption(int index)
@@ -272,6 +289,7 @@ public partial class DialogOverlay : CanvasLayer
 
     public override void _Process(double delta)
     {
+        if (_root.Visible) Fit();
         if (_messageRemaining <= 0.0) return;
         _messageRemaining -= delta;
         if (_messageRemaining <= 0.0)
@@ -307,35 +325,5 @@ public partial class DialogOverlay : CanvasLayer
     {
         _runtime.DialogChanged -= Refresh;
         _runtime.Message -= OnMessage;
-    }
-}
-
-/// <summary>Draws the bottom dialog backdrop: a vertical gradient from alpha 0 at the top to black at the bottom.</summary>
-public partial class DialogFadeControl : Control
-{
-    public const int BandCount = 56;
-
-    public DialogFadeControl()
-    {
-        MouseFilter = MouseFilterEnum.Ignore;
-        Resized += QueueRedraw;
-    }
-
-    public override void _Draw()
-    {
-        Vector2 size = Size;
-        if (size.X <= 0f || size.Y <= 0f) return;
-        Color top = new(0f, 0f, 0f, DialogOverlay.TopFadeAlpha);
-        Color bottom = new(0f, 0f, 0f, DialogOverlay.BottomFadeAlpha);
-        float slice = size.Y / BandCount;
-        for (int i = 0; i < BandCount; i++)
-        {
-            // The very first slice has alpha 0 (fully transparent top edge). Opacity grows smoothly
-            // toward the bottom so text stays readable while the world shows through the upper band.
-            float t = (i + 0.5f) / BandCount;
-            float eased = Mathf.Pow(t, 1.35f);
-            Color color = top.Lerp(bottom, eased);
-            DrawRect(new Rect2(0f, i * slice, size.X, slice + 1f), color, true);
-        }
     }
 }

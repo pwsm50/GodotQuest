@@ -15,9 +15,10 @@ EverQuest's quests through Planes of Power run from their original server script
 
 ## In the game
 
-- **Talk** with H or a click. The dialog shows what the creature said. Words in `[brackets]` that lead to an answer appear as responses, up to six. You can also type them in `/say`.
+- **Talk** with H or a click. The dialog window shows what the creature said, with the responses below, and is as tall as they need. Text that does not fit on the screen scrolls. Words in `[brackets]` that lead to an answer appear as responses, up to six. You can also type them in `/say`.
 - **Hand over.** When you carry what a creature wants, a "Give" response appears. You can also drop an item on the creature. It returns what it cannot use.
 - **Journal** (J). A trade is noted when its creature talks to you or when someone gives you an item for someone else.
+- **Tracker.** "Track quest" in the journal puts a quest in the list below the minimap, as many as you like. Each shows its name and what is still missing, or who it is ready for. Click one to read it in the journal, drag the list to move it. It is saved with the character, and finished quests leave it.
 - **Items on the ground** are small bags with a name. Click one within 6 m.
 - **New characters** carry their guild note. Hand it to the guild master. Existing characters do not get one.
 - **Rewards** give items, money, experience and faction. One reward gives at most a quarter of a level, as in EverQuest, unless the script gives a percentage.

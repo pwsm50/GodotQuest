@@ -64,6 +64,27 @@ internal static class MenuStyles
         return button;
     }
 
+    /// <summary>The look of the small windows in the game: dark glass with a thin brass edge, a soft shadow and a warm light from the top left.</summary>
+    internal static StyleBoxFlat Glass(float strength = .93f)
+    {
+        var style = Style("0c0f17", "7a6035", 8, 1);
+        style.BgColor = style.BgColor with { A = strength };
+        style.ShadowColor = new Color(0, 0, 0, .5f);
+        style.ShadowSize = 16;
+        style.ShadowOffset = new Vector2(0, 5);
+        return style;
+    }
+
+    /// <summary>The light of <see cref="Glass"/>, as a child that keeps the panel's width.</summary>
+    internal static void Shine(Control panel, int height)
+    {
+        var light = Picture(Ramp(new Color(.90f, .70f, .33f, .17f), new Vector2(0, 0), new Vector2(.75f, 1)));
+        panel.AddChild(light);
+        light.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.TopWide);
+        // Clear of the edge and of its round corners.
+        (light.OffsetLeft, light.OffsetTop, light.OffsetRight, light.OffsetBottom) = (3, 3, -3, height);
+    }
+
     /// <summary>A soft dark edge for text that stands on the picture itself.</summary>
     internal static Label Outline(Label label)
     {

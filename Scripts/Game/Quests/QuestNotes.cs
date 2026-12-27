@@ -32,6 +32,8 @@ public sealed class QuestRecord
 {
     public QuestMemory Memory { get; set; } = new();
     public List<QuestNote> Notes { get; set; } = [];
+    /// <summary>The quests in the tracker, hand-written ones included.</summary>
+    public List<string> Tracked { get; set; } = [];
     /// <summary>Where Gate leads once a soulbinder has moved it away from home.</summary>
     public SpellDestination? Bind { get; set; }
 

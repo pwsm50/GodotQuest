@@ -1,5 +1,9 @@
 # EverQuest changelog
 
+## Unreleased — A smaller dialog window and a quest tracker
+
+Dialog responses now stand under the text, and the window is only as tall as its content. The tracker lists every quest you track, each with a short line on what it still needs. Click one to open it in the journal. Tracked quests are saved with the character.
+
 ## Unreleased — Create character in the world, and smoother play
 
 A new character stands where EverQuest starts them, and the place changes with race and class. Any race can be picked. When it cannot be the chosen class, the race's usual class takes over. The face buttons show the real faces (eight, or seven for human and dwarf women, as the models have), and the classes show EverQuest's own moving pictures, copied once from the local install. New characters begin at EverQuest's coordinates and facing instead of on a ring around the zone's middle.

@@ -674,8 +674,8 @@ public static class SelfTestRunner
                 if (gm != null) pc.TeleportTo(new Vector3(gm.WorldX + 2f, gm.WorldY + .1f, gm.WorldZ));
                 gs.SelectTargetForTest("npc_gfaydark_ranger_gm");
                 bool talked = gs.TryTalkForTest();
-                Check(talked && gs.Dialog.IsShowing && gs.Dialog.OptionCount >= 2 && gs.Dialog.OptionsAreLeftOfNpc,
-                    $"H opens NPC dialog ({gs.Dialog.NpcName}) with {gs.Dialog.OptionCount} options left of the NPC text");
+                Check(talked && gs.Dialog.IsShowing && gs.Dialog.OptionCount >= 2 && gs.Dialog.OptionsAreBelowText,
+                    $"H opens NPC dialog ({gs.Dialog.NpcName}) with {gs.Dialog.OptionCount} options below the NPC text");
                 gs.Dialog.ChooseOption(Math.Max(0, gs.Content.DialogOptions.ToList().FindIndex(o => o.Action == DialogAction.AcceptQuest)));
                 Check(gs.Content.Quests.ActiveCount == 1 && gs.Journal.ActiveCount == 1, "dialog option accepts a quest into the journal");
                 gs.Dialog.CloseDialog();

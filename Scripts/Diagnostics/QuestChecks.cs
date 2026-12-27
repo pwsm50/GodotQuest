@@ -211,6 +211,7 @@ internal static class QuestChecks
             answered++;
             if (!npc.IsAlive || !game.Content.InDialog) continue;
             Check(game.Content.DialogOptions.Count > 0 && game.Content.DialogText.Length > 0, $"{npc.Name}: an empty dialog");
+            Check(game.Dialog.OptionsAreBelowText && game.Dialog.HiddenHeight.Options <= 1f, $"{npc.Name}: responses out of view");
             int ask = game.Content.DialogOptions.ToList().FindIndex(o => o.Action == DialogAction.Ask);
             if (ask >= 0) { topics++; game.Content.ChooseDialogOption(ask); }
             game.TickForTest(.2f, 2);
@@ -241,6 +242,10 @@ internal static class QuestChecks
         Check(game.QuestRecord.Notes.Count > 0 || traded == 0, "nothing in the journal");
         game.Journal.Open();
         game.Journal.Close();
+        game.QuestRecord.Tracked = game.QuestRecord.Notes.Take(3).Select(n => n.Id).ToList();
+        int open = game.QuestRecord.Notes.Take(3).Count(n => !n.Done);
+        game.Journal.Refresh();
+        Check(game.QuestRecord.Tracked.Count == open && game.Journal.TrackerPanel.Visible == open > 0, "finished quests stay in the tracker");
 
         int ground = game.GroundForTest.Count;
         if (game.GroundForTest.FirstOrDefault() is { } thing)
@@ -258,6 +263,7 @@ internal static class QuestChecks
         Check(copy.QuestRecord!.Notes.Count == game.QuestRecord.Notes.Count && copy.QuestRecord.Memory.For(1, 1, 0).Any(m => m.Name == "test")
             && copy.QuestRecord.Notes.Zip(game.QuestRecord.Notes).All(p => p.First.Gives.Count == p.Second.Gives.Count && p.First.Wants.SequenceEqual(p.Second.Wants)), "a save round trip");
         Check(System.Text.Json.JsonSerializer.Deserialize<CharacterSave>("{}")!.QuestRecord == null, "an older save");
+        Check(copy.QuestRecord.Tracked.SequenceEqual(game.QuestRecord.Tracked), "the tracker was not saved");
         Check(copy.QuestRecord.Bind == game.QuestRecord.Bind, "the bind point was not saved");
         game.QuestRecord.Bind = null;
 

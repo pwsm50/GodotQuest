@@ -12,8 +12,10 @@ internal sealed class FloatingPanel
     private readonly float _defaultScale;
     private Vector2 _anchor;
     private float _scale;
-    public FloatingPanel(Control root, Control panel, string key, float scale, Vector2 anchor, bool stack=true, Action<Control>? clicked=null)
+    private readonly bool _growsDown;
+    public FloatingPanel(Control root, Control panel, string key, float scale, Vector2 anchor, bool stack=true, Action<Control>? clicked=null, bool growsDown=false)
     {
+        _growsDown=growsDown;
         _root=root;
         _panel=panel;
         _key=key;
@@ -35,7 +37,7 @@ internal sealed class FloatingPanel
             Changed=(pos,factor)=>{
                 _scale=factor;
                 Apply(pos);
-                _anchor=pos/Space.Max(Vector2.One);
+                _anchor=pos/Reach.Max(Vector2.One);
             },
             Finished=Save,
             // With a click handler the whole panel is a handle, frames included.
@@ -58,6 +60,8 @@ internal sealed class FloatingPanel
     }
 
     private Vector2 Space => (_root.Size-_panel.Size*_panel.Scale).Max(Vector2.Zero);
+    /// <summary>What the anchor is a part of. A panel that grows down keeps its top edge while its height changes.</summary>
+    private Vector2 Reach => _growsDown ? new(Space.X,_root.Size.Y) : Space;
     private void Layout()
     {
         if(_root.Size.X<=0 || _root.Size.Y<=0 || _panel.Size.X<=0 || _panel.Size.Y<=0)return;
@@ -70,7 +74,7 @@ internal sealed class FloatingPanel
     {
         var size=WindowGesture.GridSize(_root,_panel.Size*_scale);
         _panel.Scale=size/_panel.Size;
-        _panel.Position=WindowGesture.GridPosition(_root,size,desired??Space*_anchor);
+        _panel.Position=WindowGesture.GridPosition(_root,size,desired??(Reach*_anchor).Min(Space));
     }
 
     private void Save()
