@@ -85,7 +85,7 @@ These drops carry a required level, which no classic item had. The database does
 
 ## Compared with Project Quarm
 
-Quarm descends from the same data, so this shows edits, not independent proof. Of 3684 creatures with a table in both, 3027 have the same item list. Of 91243 shared drops, 90546 have a stored chance within 10%. Quarm holds these back until later than classic:
+Quarm descends from the same data, so this shows edits, not independent proof. Of 3684 creatures with a table in both, 3028 have the same item list. Of 91245 shared drops, 90545 have a stored chance within 10%. Quarm holds these back until later than classic:
 
 - Ichor: a giant wooly spider
 - Diamond Dust: fire giant warrior, fire giant wizard, an ice giant priest, an ice giant magus, an ice giant
