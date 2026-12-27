@@ -259,6 +259,8 @@ public sealed partial class CombatEngine
     public event Action<CombatMob, string, bool>? PlayerStruck;
     public event Action<CombatMob, int>? DamageReceived;
     public event Action<AbilityDef>? AbilityCast;
+    /// <summary>Asked before an ability starts. A returned message stops it, and its reuse time does not begin.</summary>
+    internal Func<AbilityDef, string?>? Hindrance;
     public event Action<string>? AbilityLearned;
     public event Action<string, int>? SkillRaised;
     public event Action<long>? XpGained;
@@ -442,6 +444,8 @@ public sealed partial class CombatEngine
             Message?.Invoke(MustStand);
             return false;
         }
+
+        if (Hindrance?.Invoke(ability) is { } obstacle) { Message?.Invoke(obstacle); return false; }
 
         int manaCost = ability.ManaCost > 0f && !_player.AllAbilities ? (int)MathF.Ceiling(ability.ManaCost) : 0;
         if (manaCost > 0 && _player.Mana < manaCost)
