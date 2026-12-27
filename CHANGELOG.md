@@ -1,5 +1,9 @@
 # Camp Check changelog
 
+## Unreleased — Coins collect themselves, and a new character sheet layout
+
+Coins from a kill go straight into your purse, and a corpse that held only coins no longer needs looting. Coins still waiting on corpses in an older save are collected when it loads. Raid loot still goes to whoever it is assigned to. On the character sheet, armor is on the left, jewelry and the face slot on the right, and weapons and ammo below the character. Health and endurance bars are gone from there, and experience sits under the stats. Item icons fill their cells, and stack sizes and charges are in the tooltip.
+
 ## Unreleased — Every EverQuest item up to Planes of Power
 
 22,885 more items are in the game with their real stats, icons, looks and effects, about 26,900 in all. Creatures and merchants still have only what they had in March 2000, so the rest comes from the debug item giver. Focus effects, elemental and bane damage, and required and recommended levels now work, also on the older items. 128 items cast something the game does not have yet, such as horses, and say so. See [item catalog](docs/reference/item-catalog.md).
