@@ -1,4 +1,5 @@
 using CampCheck.Game.Content;
+using CampCheck.Game.Tracking;
 using Godot;
 
 namespace CampCheck.UI;
@@ -12,13 +13,16 @@ internal sealed partial class MiniMap : Control
     internal const int Side = 480, Below = 84;
     private const string Section = "minimap";
     private readonly Label _zoom, _time;
-    private readonly Button _shape, _in, _out;
+    private readonly Button _shape, _in, _out, _track;
+    private Tracker? _tracker;
+    private bool _on = true;
     private string _shown = "";
 
     internal ZoneMapView View { get; }
     internal string TimeText => _time.Text;
     internal string ZoneText { get; }
     internal Button ShapeButton => _shape;
+    internal Button TrackButton => _track;
     internal Button ZoomIn => _in;
     internal Button ZoomOut => _out;
 
@@ -32,6 +36,8 @@ internal sealed partial class MiniMap : Control
         _shape = MapChrome.Button(this, "", Side - 66, Side - 186, 50, () => SetRound(!View.Round, save: true));
         _in = MapChrome.Button(this, "+", Side - 66, Side - 126, 50, () => ZoomBy(1));
         _out = MapChrome.Button(this, "−", Side - 66, Side - 66, 50, () => ZoomBy(-1));
+        _track = MapChrome.TrackButton(this, Side - 66, Side - 246, 50, () => _tracker?.Turn(_tracker.Off));
+        _track.Visible = false;
         var zone = Folio.Txt(this, zoneName, 0, Side + 4, Side, 42, 30, Folio.Gold, true, Folio.Center);
         _time = Folio.Txt(this, "", 0, Side + 42, Side, 36, 24, "e9e2d2", align: Folio.Center);
         // Nothing is behind these lines, so they need an edge of their own.
@@ -85,11 +91,20 @@ internal sealed partial class MiniMap : Control
         if (config.Save(FloatingPanel.FileName) != Error.Ok) GD.PushWarning("Could not save the mini map's shape.");
     }
 
+    internal void SetTracker(Tracker tracker)
+    {
+        _tracker = tracker;
+        View.SetTracker(tracker);
+    }
+
     /// <summary>The clock and the position, a few times a second.</summary>
     internal void Tell(string position)
     {
         string text = $"{GameClock.Describe()}   ·   {position}";
         if (text != _shown) _time.Text = _shown = text;
+        if (_tracker == null) return;
+        if (_track.Visible != _tracker.Able) _track.Visible = _tracker.Able;
+        if (_on == _tracker.Off) MapChrome.ShowTracking(_track, _on = !_tracker.Off);
     }
 
     /// <summary>Outside the circle and beside the lines below it, clicks belong to the world.</summary>

@@ -14,6 +14,25 @@ The reach comes from the [EverQuest Legends wiki](https://eqlwiki.com/Skill_Trac
 
 Our own choices: a character without the skill gets it at the cap of their level, so tracking is useful at once. Following a trail trains the skill, at most every 8 seconds. The list shows guards and merchants too, as in EverQuest.
 
+## What the skill opens
+
+| Tracking skill | Opens |
+| --- | --- |
+| 25 | Search the list by name |
+| 60 | Sort by name, level or distance, both ways |
+| 100 | Show only some kinds: beasts, foes, undead, folk |
+
+A first guess, set in `TrackingRules`. Paul wants everything open by 100, so that Bards get it too. The filters narrow the list, not the dots on the maps. They last until the player leaves the zone.
+
+Within 10 m of the followed creature, height included, the trail ends by itself. Tracking goes on.
+
+## The windows
+
+- The footprints on the mini map and above the list turn tracking off and on: dots, ring, line, trail and the dot on the compass. The Track ability turns it on again.
+- "Hide map" leaves only the tracking list, a window with a place and a size of its own. Only those who can track have it. Without the skill the whole map comes back.
+- The compass (`CompassBar`) is for every class. It moves and resizes like the other parts of the screen. The dot is the followed creature, with an arrow at the end when it is behind the player.
+- What was chosen is kept in `floating-panels.cfg`, beside the places of the windows.
+
 ## How it works
 
 - `Scripts/Game/Tracking` has the rules and the `Tracker`, which looks around four times a second for one character and keeps plain data. The maps and the trail only read it.

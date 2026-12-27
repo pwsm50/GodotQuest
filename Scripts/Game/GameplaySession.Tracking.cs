@@ -27,6 +27,8 @@ public partial class GameplaySession
         _world.Hud.SetTracker(_tracker);
         _world.Hud.TrailPicked += FollowTrail;
         _tracker.Lost += name => ShowMessage($"You have lost the trail of {name}.");
+        _tracker.Found += name => ShowMessage($"You have found {name}.");
+        _tracker.Turned += on => ShowMessage(on ? "You look for tracks again." : "You stop looking for tracks.");
         Combat.AbilityCast += ability => { if (ability.IsTracking) ShowTracks(); };
         LearnToTrack();
     }
@@ -41,13 +43,20 @@ public partial class GameplaySession
 
     private void ShowTracks()
     {
-        if (!_tracker.CanTrack) { ShowMessage("You find no tracks."); return; }
+        if (!_tracker.Able) { ShowMessage("You find no tracks."); return; }
+        _tracker.Turn(true);
         if (!_world.Hud.WorldMapVisible) _world.Hud.ToggleWorldMap();
     }
 
     internal void FollowTrail(string? id)
     {
         bool had = _tracker.FollowedId != null;
+        foreach (var c in _tracker.Contacts)
+            if (c.Id == id && Tracker.IsFound(c, _world.Player!.GlobalPosition.Y))
+            {
+                ShowMessage($"{c.Name} is right beside you.");
+                return;
+            }
         _tracker.Follow(id);
         if (_tracker.Followed is not { } mob)
         {
@@ -63,7 +72,7 @@ public partial class GameplaySession
     private void TickTracking(float step, Vector3 feet)
     {
         _practiceWait -= step;
-        _tracker.Tick(step, Character, feet.X, feet.Z, Content.Npcs, npc => !_combatMobs.TryGetValue(npc.Id, out var mob) || mob.Owner == null);
+        _tracker.Tick(step, Character, feet.X, feet.Y, feet.Z, Content.Npcs, npc => !_combatMobs.TryGetValue(npc.Id, out var mob) || mob.Owner == null);
         _trail3D?.Tick(step, _tracker, feet);
         var who = (Character.Name, Character.Level, Character.ClassName);
         if (who == _who) return;

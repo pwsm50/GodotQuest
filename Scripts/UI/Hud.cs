@@ -25,6 +25,7 @@ public partial class Hud : CanvasLayer
     private Control _root = null!;
     private MiniMap _minimap = null!;
     private MapWindow _worldMap = null!;
+    private CompassBar? _compass;
     private Vector3 _markPosition;
     private float _markYaw;
     private bool _marked;
@@ -67,6 +68,7 @@ public partial class Hud : CanvasLayer
 
     internal MiniMap Minimap => _minimap;
     internal MapWindow WorldMap => _worldMap;
+    internal CompassBar? Compass => _compass;
     public Control WorldMapOverlay => _worldMap;
     public bool WorldMapVisible => _worldMap.Visible;
     public PanelContainer PlayerPanel => _playerPanel;
@@ -100,6 +102,7 @@ public partial class Hud : CanvasLayer
 
         BuildPlayerFrame();
         BuildMinimap();
+        if (!_benchmarkMode) BuildCompass();
         BuildPerformanceStrip();
         BuildBenchmarkPanel();
         BuildInfoPanel();
@@ -138,6 +141,14 @@ public partial class Hud : CanvasLayer
         _minimap = new MiniMap(_meta.ZoneName);
         _root.AddChild(_minimap);
         UiKit.Place(_minimap, Control.LayoutPreset.TopRight, -28 - MiniMap.Side, 20, -28, 20 + MiniMap.Side + MiniMap.Below);
+    }
+
+    private void BuildCompass()
+    {
+        _compass = new CompassBar();
+        _root.AddChild(_compass);
+        // Below the frame rate, which sits at the very top.
+        UiKit.Place(_compass, Control.LayoutPreset.CenterTop, -CompassBar.Wide / 2, 62, CompassBar.Wide / 2, 62 + CompassBar.High);
     }
 
     private void BuildPerformanceStrip()
@@ -251,7 +262,10 @@ public partial class Hud : CanvasLayer
     /// <summary>Both maps show what this tracker finds.</summary>
     internal void SetTracker(Tracker tracker)
     {
-        _minimap.View.SetTracker(tracker);
+        tracker.Turn(!MapChrome.Chosen("off"));
+        tracker.Turned += on => MapChrome.Choose("off", !on);
+        _compass?.SetTracker(tracker);
+        _minimap.SetTracker(tracker);
         _worldMap.SetTracker(tracker);
     }
 
@@ -269,6 +283,7 @@ public partial class Hud : CanvasLayer
         };
         if (!_benchmarkMode)
         {
+            list.Add(("hud_compass","Compass",_compass!));
             list.Add(("hud_perf","Performance Strip",_perfPanel));
             list.Add(("hud_target_of_target","Target of Target",_targetOfTarget));
             list.Add(("hud_extended","Extended Targets",_extended));
@@ -289,6 +304,7 @@ public partial class Hud : CanvasLayer
         FloatingPanel.AttachHud(_debuffs,"debuffs",.88f);
         FloatingPanel.AttachHud(_songs,"songs",1f);
         FloatingPanel.AttachHud(_minimap,"minimap",.8f,_minimap.Grip);
+        if (_compass != null) FloatingPanel.AttachHud(_compass,"compass",.8f);
         FloatingPanel.AttachHud(_perfPanel,"fps",.87f);
     }
 
@@ -468,6 +484,7 @@ public partial class Hud : CanvasLayer
             ulong now = Time.GetTicksMsec();
             if (now - _lastMapText >= 200) { _lastMapText = now; _minimap.Tell(MapChrome.Position(server)); }
         }
+        if (_compass is { } compass && compass.IsVisibleInTree()) compass.Follow(_markPosition, _markYaw);
         if (_worldMap.IsVisibleInTree()) _worldMap.Follow(_markPosition, _markYaw, server);
     }
 }

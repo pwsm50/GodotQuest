@@ -31,15 +31,37 @@ internal sealed class Tracker
     internal IReadOnlyList<Contact> Contacts => _contacts;
     /// <summary>Living creatures in the zone, in range or not.</summary>
     internal int Living { get; private set; }
-    /// <summary>Metres, or 0 for someone who cannot track.</summary>
+    /// <summary>Metres, or 0 for someone who cannot track or has turned it off.</summary>
     internal float Range { get; private set; }
     internal bool CanTrack => Range > 0;
+    /// <summary>Whether this character has the skill, turned on or not.</summary>
+    internal bool Able { get; private set; }
+    /// <summary>The Tracking skill as it counts now.</summary>
+    internal int Skill { get; private set; }
+    /// <summary>Turned off by the player.</summary>
+    internal bool Off { get; private set; }
+    internal ContactFilter Filter { get; } = new();
     /// <summary>Goes up with every look, so that windows know when to draw again.</summary>
     internal int Version { get; private set; }
     internal string? FollowedId { get; private set; }
     internal Contact? Followed { get; private set; }
     /// <summary>The creature someone followed went out of range, died or left. Its name.</summary>
     internal event Action<string>? Lost;
+    /// <summary>The player has come up to the creature they followed. Its name.</summary>
+    internal event Action<string>? Found;
+    /// <summary>The player turned tracking on or off.</summary>
+    internal event Action<bool>? Turned;
+
+    internal void Turn(bool on)
+    {
+        if (on != Off) return;
+        Off = !on;
+        FollowedId = null;
+        Followed = null;
+        LookSoon();
+        Version++;
+        Turned?.Invoke(on);
+    }
 
     internal void Follow(string? id)
     {
@@ -53,12 +75,15 @@ internal sealed class Tracker
     /// <summary>Looks around on the next tick, for a skill that has just changed.</summary>
     internal void LookSoon() => _wait = 0;
 
-    internal void Tick(float seconds, CharacterState who, float x, float z, IReadOnlyList<SpawnedNpc> npcs, Func<SpawnedNpc, bool> counts)
+    internal void Tick(float seconds, CharacterState who, float x, float y, float z, IReadOnlyList<SpawnedNpc> npcs, Func<SpawnedNpc, bool> counts)
     {
         _wait -= seconds;
         if (_wait > 0) return;
         _wait = LookSeconds;
         float range = who.IsAlive ? TrackingRules.RangeMeters(who) : 0;
+        Able = range > 0;
+        Skill = TrackingRules.Skill(who);
+        if (Off) range = 0;
         if (range <= 0 && Range <= 0) return;
         Range = range;
         _contacts.Clear();
@@ -81,10 +106,21 @@ internal sealed class Tracker
             _contacts.Sort(Nearest);
         }
         Version++;
-        if (FollowedId == null || Followed != null) return;
+        if (FollowedId == null) return;
+        if (Followed is { } near)
+        {
+            // Height counts: under a tree house is not there yet.
+            if (!IsFound(near, y)) return;
+            FollowedId = null;
+            Followed = null;
+            Found?.Invoke(near.Name);
+            return;
+        }
         FollowedId = null;
         if (name != null) Lost?.Invoke(name);
     }
+
+    internal static bool IsFound(Contact c, float y) => c.Distance * c.Distance + (c.Y - y) * (c.Y - y) <= TrackingRules.FoundMeters * TrackingRules.FoundMeters;
 
     private readonly Dictionary<string, (string Name, bool Attackable, ContactKind Kind)> _kinds = new();
     private ContactKind KindOf(SpawnedNpc npc)
