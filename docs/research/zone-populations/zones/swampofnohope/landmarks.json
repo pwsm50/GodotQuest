@@ -1,0 +1,17 @@
+{
+ "schemaVersion": 1,
+ "zone": "swampofnohope",
+ "axes": "server X, Y, Z",
+ "notes": "Landmark names from map labels and wiki keys come from later or modern sources. They describe a place, not proof that it looked the same in 1999.",
+ "exitCheck": {"mapExits":10,"agreeWithDatabase":6,"conflicting":["to Firiona Vie","to Field of Bone","to Firiona Vie","to The Field of Bone"],"notStoredInDatabase":[],"mapLabelsRejected":false},
+ "lifts": [],
+ "landmarks": [
+  {"name":"zone line to Trakanon's Teeth","kind":"exit","x":-4516,"y":1784,"z":82.1,"radius":350,"source":"map label"},
+  {"name":"zone line to Firiona Vie","kind":"exit","x":2651,"y":-4301,"z":-4.9,"radius":350,"source":"map label"},
+  {"name":"zone line to East Cabilis","kind":"exit","x":3135,"y":3031,"z":0.1,"radius":350,"source":"map label"},
+  {"name":"zone line to Trakanon`s Teeth","kind":"exit","x":-4516,"y":1784,"z":82.1,"radius":350,"source":"map label"},
+  {"name":"zone line to Cabilis East","kind":"exit","x":3135,"y":3031,"z":0.1,"radius":350,"source":"map label"},
+  {"name":"zone line to Firiona Vie","kind":"exit","x":-2355,"y":-4444,"z":-3,"radius":350,"source":"takp zone_points"},
+  {"name":"zone line to Field of Bone","kind":"exit","x":1138,"y":5556,"z":12.7,"radius":350,"source":"takp zone_points"}
+ ]
+}
