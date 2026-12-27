@@ -100,14 +100,23 @@ public sealed class NearMobTemplate
         if (RestHeight <= .001f) return;
         if (_standingMinY == null)
         {
-            IdleBounds = SkinBounds(Template, AnimationName);
+            IdleBounds = SkinBounds(Template, AnimationName, shapes: this);
             _standingMinY = (IdleBounds?.Position.Y ?? RestMinY) - MathF.Min(RestHeight * .008f, .06f);
         }
         apply(_standingMinY.Value);
     }
 
+    private readonly Dictionary<ulong, BodyShape> _shapes = new();
+
+    /// <summary>The shape of a mesh that copies of this model wear. The model's own are read when its standing pose is fitted.</summary>
+    internal BodyShape ShapeOf(Mesh mesh)
+    {
+        if (!_shapes.TryGetValue(mesh.GetInstanceId(), out var shape)) _shapes[mesh.GetInstanceId()] = shape = BodyShape.Read(mesh);
+        return shape;
+    }
+
     // A null clip samples the current skeleton, used for numeric regression checks.
-    internal static Aabb? SkinBounds(Node root, string? clip,double time=0)
+    internal static Aabb? SkinBounds(Node root, string? clip,double time=0, NearMobTemplate? shapes=null)
     {
         Vector3 low = Vector3.One * float.PositiveInfinity, high = -low;
         foreach (var skeleton in FindAll<Skeleton3D>(root))
@@ -163,14 +172,9 @@ public sealed class NearMobTemplate
                     if (!skin.GetBindName(i).IsEmpty) bone=skeleton.FindBone(skin.GetBindName(i));
                     if (bone>=0 && bone<count) binds[i]=pose[bone]*skin.GetBindPose(i);
                 }
-                for(int surface=0;surface<part.Mesh.GetSurfaceCount();surface++)
+                foreach (var (verts,_,bones,weights) in (shapes?.ShapeOf(part.Mesh) ?? BodyShape.Read(part.Mesh)).Surfaces)
                 {
-                    using var arrays=part.Mesh.SurfaceGetArrays(surface);
-                    if (arrays[(int)Mesh.ArrayType.Bones].VariantType==Variant.Type.Nil) continue;
-                    var verts=arrays[(int)Mesh.ArrayType.Vertex].AsVector3Array();
-                    var bones=arrays[(int)Mesh.ArrayType.Bones].AsInt32Array();
-                    var weights=arrays[(int)Mesh.ArrayType.Weights].AsFloat32Array();
-                    if (verts.Length==0 || weights.Length!=bones.Length) continue;
+                    if (verts.Length==0 || bones.Length==0 || weights.Length!=bones.Length) continue;
                     int stride=bones.Length/verts.Length;
                     for(int i=0;i<verts.Length;i++)
                     {
@@ -328,11 +332,7 @@ public sealed class NearMobTemplate
         SkeletonCount = FindAll<Skeleton3D>(Template).Count();
         MeasureRestBounds();
 
-        if (AnimationName != null)
-        {
-            foreach (AnimationPlayer player in FindAll<AnimationPlayer>(Template))
-                ConfigureClip(player, AnimationName, loop: true);
-        }
+        foreach (AnimationPlayer player in FindAll<AnimationPlayer>(Template)) ConfigureClips(player);
     }
 
     private void MeasureRestBounds()
@@ -531,13 +531,27 @@ public sealed class NearMobTemplate
         return null;
     }
 
-    /// <summary>Set a clip's loop mode; returns its length in seconds (0 when missing).</summary>
+    /// <summary>Sets the usual loop mode of every clip, while nobody else shares them yet. A clip that also serves as a loop is one.</summary>
+    internal static void ConfigureClips(AnimationPlayer player)
+    {
+        var loops = new Dictionary<string, bool>();
+        foreach (AvatarAnimState state in Enum.GetValues<AvatarAnimState>())
+            if (PickClip(player, state, out _) is { } clip) loops[clip] = loops.GetValueOrDefault(clip) || IsLoopingState(state);
+        foreach (var (clip, loop) in loops) ConfigureClip(player, clip, loop);
+    }
+
+    /// <summary>
+    /// Set a clip's loop mode; returns its length in seconds (0 when missing). All copies of a model share their clips, and a
+    /// change makes Godot throw away the running state of every one that plays, even on another thread, where that crashes.
+    /// So nothing is written when the mode is right already.
+    /// </summary>
     public static double ConfigureClip(AnimationPlayer player, string? clip, bool loop)
     {
         if (clip == null || !player.HasAnimation(clip)) return 0;
         Animation? anim = player.GetAnimation(clip);
         if (anim == null) return 0;
-        anim.LoopMode = loop ? Animation.LoopModeEnum.Linear : Animation.LoopModeEnum.None;
+        var mode = loop ? Animation.LoopModeEnum.Linear : Animation.LoopModeEnum.None;
+        if (anim.LoopMode != mode) anim.LoopMode = mode;
         return anim.Length;
     }
 

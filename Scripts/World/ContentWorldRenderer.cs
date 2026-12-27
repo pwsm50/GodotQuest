@@ -320,6 +320,9 @@ public partial class ContentWorldRenderer : Node3D
             label.Position = Vector3.Up * (actor.HeightMeters + .28f);
         });
         if(npc.Name=="Priest of Discord" && npc.Def.ModelCode=="hum") DressPriest(actor);
+        // Clicking needs the shape of everything worn. Reading it now, while loading, spares the first click a wait.
+        foreach (var part in NearMobTemplate.FindAll<MeshInstance3D>(modelRoot))
+            if (part.Mesh != null) template.ShapeOf(part.Mesh);
         // Further away they are a few pixels high and still cost as much to draw as close by.
         foreach (var part in NearMobTemplate.FindAll<GeometryInstance3D>(instance)) part.VisibilityRangeEnd = MathF.Max(120f, height * SeenHeights);
         return actor;
@@ -443,6 +446,7 @@ public partial class ContentWorldRenderer : Node3D
     }
 
     internal NearMobTemplate? PortraitModel(string id) => _actors.TryGetValue(id,out var actor) ? actor.Template : null;
+    internal Node3D? BodyOf(string id) => _actors.TryGetValue(id,out var actor) ? actor.Model : null;
     public float GetActorHeight(string npcId) => _actors.TryGetValue(npcId, out Actor? a) ? a.HeightMeters : 1.8f;
 
     public Vector3 GetActorCenter(SpawnedNpc npc)

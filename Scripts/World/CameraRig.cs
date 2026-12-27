@@ -26,7 +26,7 @@ public partial class CameraRig : Node3D
     private float _yaw = 0.42f;
     private float _elevation = FollowElevation;
     private float _distance = FollowDistance;
-    private const float MouseSensitivity = 0.0035f;
+    internal const float MouseSensitivity = 0.0035f;
 
     private double _time;
     private bool _dragging;
@@ -163,8 +163,18 @@ public partial class CameraRig : Node3D
     {
         _dragging = false;
         _leftDragging = false;
+        _clickPossible = false;
         RestoreMouse();
     }
+
+    // The right button turns the camera, so only a short press that hardly moved the mouse is a click.
+    private const float ClickSlack = 8f;
+    private const ulong ClickMilliseconds = 400;
+    private bool _clickPossible;
+    private float _clickTravel;
+    private Vector2 _clickAt;
+    private ulong _clickTime;
+    internal event Action<Vector2>? RightClicked;
 
     private void UpdateMouseCapture()
     {
@@ -225,13 +235,23 @@ public partial class CameraRig : Node3D
         {
             case InputEventMouseButton mb when mb.ButtonIndex == MouseButton.Right:
                 _dragging = mb.Pressed;
-                if (_dragging) _orbitPending = false;
+                if (_dragging)
+                {
+                    _orbitPending = false;
+                    (_clickPossible, _clickTravel, _clickAt, _clickTime) = (!_leftDragging, 0f, mb.Position, Time.GetTicksMsec());
+                }
                 // Right mouse snaps the character forward, facing the same way as the camera.
                 if (_dragging && _follow != null)
                     _follow.SetFacingYaw(_yaw + MathF.PI);
                 UpdateMouseCapture();
+                if (!_dragging && _clickPossible)
+                {
+                    _clickPossible = false;
+                    if (_clickTravel <= ClickSlack && Time.GetTicksMsec() - _clickTime <= ClickMilliseconds) RightClicked?.Invoke(_clickAt);
+                }
                 break;
             case InputEventMouseButton mb when mb.ButtonIndex == MouseButton.Left && _follow != null:
+                _clickPossible = false;
                 // Left-drag turns only the camera; the character keeps its facing.
                 _leftDragging = mb.Pressed;
                 if(MouseRun) _follow.SetFacingYaw(_yaw + MathF.PI);
@@ -244,6 +264,7 @@ public partial class CameraRig : Node3D
                 Zoom(1.1f);
                 break;
             case InputEventMouseMotion motion when _dragging || _leftDragging:
+                _clickTravel += motion.Relative.Length();
                 float dx = motion.Relative.X * MouseSensitivity;
                 if (Orbiting && !_orbitPending && motion.Relative != Vector2.Zero)
                 {

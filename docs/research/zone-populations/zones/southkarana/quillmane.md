@@ -94,7 +94,7 @@ Only rolls after the first Quillmane are counted, because before that the player
 - 2026 evidence describes 2026 servers. It does not show that TAKP's 18% is wrong for 2002, or what 1999 used.
 - "A lioness always follows Quillmane" fails: the logs show wolves, gnolls, elephants, lions, foals and Quillmane herself.
 
-## Recommendation for Camp Check
+## Recommendation for the game
 
 Use one linked pool: one living member, 78 s, no variance, the 58 TAKP points and their grids. **Label the timer and weights as a reconstruction.** For the rate, 11% has better support than 18%, from player logs, the 2009 list and the ProjectEQ script. If 11% is used, the other weights need rescaling, and that is a design choice rather than a source value. Do not use the death-script model.
 

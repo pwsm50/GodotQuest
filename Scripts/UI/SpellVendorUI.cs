@@ -13,7 +13,7 @@ namespace CampCheck.UI;
 /// Guild-hall spell/song scroll merchant window. Lists the class's level 21-50 scrolls that are usable at
 /// the character's current level (auto-granted level 1-20 abilities are never sold) and teaches a scroll
 /// through MerchantSpellCatalog.TryBuyScroll when bought. OpenShop adds a merchant's researched stock: goods go
-/// to the inventory, and scrolls teach their spell like the guild's own.
+/// to the inventory, and scrolls teach their spell like the guild's own. Every merchant buys (SpellVendorUI.Sell.cs).
 ///
 /// Currency note: CharacterState has no coin field and CombatEngine.CoinsCopper has a private setter, so
 /// this window cannot deduct from a wallet by itself. The lead can set PayCoins to a callback that checks
@@ -77,47 +77,15 @@ public partial class SpellVendorUI : CanvasLayer
         SetProcessUnhandledInput(false);
     }
 
-    private static StyleBoxFlat RowStyle()
+    // The looks of the dialog window.
+    private static StyleBoxFlat Look(string fill, string edge, int sides, int ends)
     {
-        return new StyleBoxFlat
-        {
-            BgColor = new Color(0.065f, 0.082f, 0.11f, 0.92f),
-            BorderColor = new Color(0.26f, 0.24f, 0.20f, 0.90f),
-            BorderWidthLeft = 1,
-            BorderWidthTop = 1,
-            BorderWidthRight = 1,
-            BorderWidthBottom = 1,
-            CornerRadiusTopLeft = 6,
-            CornerRadiusTopRight = 6,
-            CornerRadiusBottomLeft = 6,
-            CornerRadiusBottomRight = 6,
-            ContentMarginLeft = 12,
-            ContentMarginTop = 8,
-            ContentMarginRight = 12,
-            ContentMarginBottom = 8,
-        };
+        var style = Folio.Style(fill, edge, 6, 1);
+        (style.ContentMarginLeft, style.ContentMarginRight, style.ContentMarginTop, style.ContentMarginBottom) = (sides, sides, ends, ends);
+        return style;
     }
 
-    private static StyleBoxFlat ButtonStyle(Color bg, Color border)
-    {
-        return new StyleBoxFlat
-        {
-            BgColor = bg,
-            BorderColor = border,
-            BorderWidthLeft = 1,
-            BorderWidthTop = 1,
-            BorderWidthRight = 1,
-            BorderWidthBottom = 1,
-            CornerRadiusTopLeft = 5,
-            CornerRadiusTopRight = 5,
-            CornerRadiusBottomLeft = 5,
-            CornerRadiusBottomRight = 5,
-            ContentMarginLeft = 10,
-            ContentMarginTop = 5,
-            ContentMarginRight = 10,
-            ContentMarginBottom = 5,
-        };
-    }
+    private static StyleBoxFlat RowStyle() => Look("ffffff0a", "7a603555", 14, 8);
 
     private static Button MakeButton(string text, int fontSize = 16)
     {
@@ -126,55 +94,74 @@ public partial class SpellVendorUI : CanvasLayer
             Text = text,
             FocusMode = Control.FocusModeEnum.None,
             MouseFilter = Control.MouseFilterEnum.Stop,
+            MouseDefaultCursorShape = Control.CursorShape.PointingHand,
             CustomMinimumSize = new Vector2(120, 40),
         };
         button.AddThemeFontSizeOverride("font_size", fontSize);
-        button.AddThemeColorOverride("font_color", UiKit.Text);
-        button.AddThemeColorOverride("font_hover_color", UiKit.Gold);
-        button.AddThemeColorOverride("font_pressed_color", UiKit.Gold);
+        button.AddThemeColorOverride("font_hover_color", new Color(Folio.Gold));
+        button.AddThemeColorOverride("font_pressed_color", new Color(Folio.Gold));
         button.AddThemeColorOverride("font_disabled_color", UiKit.Muted);
-        button.AddThemeStyleboxOverride("normal", ButtonStyle(new Color(0.11f, 0.14f, 0.19f, 0.96f), UiKit.PanelBorder));
-        button.AddThemeStyleboxOverride("hover", ButtonStyle(new Color(0.17f, 0.19f, 0.23f, 0.98f), UiKit.Gold));
-        button.AddThemeStyleboxOverride("pressed", ButtonStyle(new Color(0.22f, 0.19f, 0.12f, 0.98f), UiKit.Gold));
-        button.AddThemeStyleboxOverride("disabled", ButtonStyle(new Color(0.07f, 0.08f, 0.10f, 0.85f), new Color(0.2f, 0.2f, 0.2f, 0.85f)));
+        button.AddThemeStyleboxOverride("hover", Look("4a371999", Folio.Gold, 10, 5));
+        button.AddThemeStyleboxOverride("pressed", Look("6b4f22cc", Folio.Gold, 10, 5));
+        button.AddThemeStyleboxOverride("disabled", Look("00000033", "7a603533", 10, 5));
+        Choose(button, false);
         return button;
+    }
+
+    private static void Choose(Button button, bool on)
+    {
+        button.AddThemeStyleboxOverride("normal", on ? Look("4a371999", "b98f48", 10, 5) : Look("ffffff14", "7a603588", 10, 5));
+        button.AddThemeColorOverride("font_color", on ? new Color(Folio.Gold) : UiKit.Text);
     }
 
     private void BuildUi()
     {
         _root=Folio.Root(this,"SpellVendorRoot");
-        var panel = new PanelContainer { CustomMinimumSize = new Vector2(1320, 900), MouseFilter = Control.MouseFilterEnum.Stop };
-        panel.AddThemeStyleboxOverride("panel", UiKit.PanelStyle(UiKit.PanelSolid, UiKit.PanelBorder, 12, 2, 22));
-        Folio.At(_root,panel,0,0,1320,900);
+        var panel = Folio.At(_root, new Control(), 0, 0, 1320, 900);
+        var glass = new Panel { MouseFilter = Control.MouseFilterEnum.Ignore };
+        glass.AddThemeStyleboxOverride("panel", MenuStyles.Glass());
+        panel.AddChild(glass);
+        glass.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
+        MenuStyles.Shine(panel, 150);
 
         var column = new VBoxContainer { MouseFilter = Control.MouseFilterEnum.Ignore };
         column.AddThemeConstantOverride("separation", 10);
-        panel.AddChild(column);
+        Folio.At(panel, column, 26, 18, 1268, 864);
         _ = new FloatingPanel(_root,panel,"vendor",.72f,new(.24f,.4f));
 
         var header = new HBoxContainer { MouseFilter = Control.MouseFilterEnum.Ignore };
         header.AddThemeConstantOverride("separation", 12);
-        _titleLabel = UiKit.Label("Guild Spell Merchant", 34, UiKit.Gold);
+        _titleLabel = UiKit.Label("Guild Spell Merchant", 34, new Color(Folio.Gold));
+        _titleLabel.AddThemeFontOverride("font", CourtTheme.Serif());
         _subtitleLabel = UiKit.Label("", 17, UiKit.Muted, false);
         var close = MakeButton("Close", 16);
         close.CustomMinimumSize = new Vector2(110, 40);
         close.Pressed += Close;
         header.AddChild(_titleLabel);
         header.AddChild(UiKit.Spacer());
+        _buyTab = MakeButton("Buy", 18);
+        _buyTab.Pressed += () => ShowTab(false);
+        _sellTab = MakeButton("Sell", 18);
+        _sellTab.Pressed += () => ShowTab(true);
+        header.AddChild(_buyTab);
+        header.AddChild(_sellTab);
         header.AddChild(close);
         column.AddChild(header);
         column.AddChild(_subtitleLabel);
 
-        var rule = new ColorRect { Color = new Color(0.38f, 0.33f, 0.25f, 0.65f), CustomMinimumSize = new Vector2(1, 2), MouseFilter = Control.MouseFilterEnum.Ignore };
+        var rule = new ColorRect { Color = new Color("4a403288"), CustomMinimumSize = new Vector2(1, 2), MouseFilter = Control.MouseFilterEnum.Ignore };
         column.AddChild(rule);
 
         var scroll = _scroll = new ScrollContainer
         {
-            CustomMinimumSize = new Vector2(1270, 700),
+            CustomMinimumSize = new Vector2(1268, 660),
             SizeFlagsVertical = Control.SizeFlags.ExpandFill,
             HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled,
             MouseFilter = Control.MouseFilterEnum.Pass,
         };
+        var bar = scroll.GetVScrollBar();
+        bar.CustomMinimumSize = new Vector2(10, 0);
+        bar.AddThemeStyleboxOverride("grabber", Folio.Style("806435", "806435", 5));
         column.AddChild(scroll);
 
         _listBox = new VBoxContainer { MouseFilter = Control.MouseFilterEnum.Pass, SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
@@ -230,6 +217,8 @@ public partial class SpellVendorUI : CanvasLayer
         if (string.IsNullOrWhiteSpace(_className)) _className = AbilityDatabase.NormalizeClass(_character.Class.ToString());
         _merchantName = string.IsNullOrWhiteSpace(merchantName) ? "Guild Merchant" : merchantName.Trim();
         _feedback = "";
+        // Someone without wares still buys.
+        _selling = _stock.Count == 0 && !(guild && ClassHasVendorScrolls(_className));
         _isOpen = true;
         Visible = true;
         Refresh();
@@ -287,9 +276,13 @@ public partial class SpellVendorUI : CanvasLayer
         _goods.Clear();
         _goods.AddRange(ordered);
 
+        ListWares();
+        Choose(_buyTab, !_selling);
+        Choose(_sellTab, _selling);
+
         _titleLabel.Text = _guild ? $"{_merchantName}  -  {DisplayClass(_className)} Scrolls" : _merchantName;
         _subtitleLabel.Text = $"{_character.Name}, Level {_character.Level} {DisplayClass(_character.Class.ToString())}  |  You have {FormatCoins(_engine.CoinsCopper)}";
-        _hintLabel.Text = _guild || _stock.Any(o => o.IsScroll)
+        _hintLabel.Text = _selling ? "Merchants pay less than an item is worth. Charisma and their regard for you raise the price." : _guild || _stock.Any(o => o.IsScroll)
             ? "Level 1-20 spells and songs are learned automatically. Scrolls of level 21+ are sold here for your class." : "Charisma lowers prices.";
         _feedbackLabel.Text = _feedback;
 
@@ -305,10 +298,21 @@ public partial class SpellVendorUI : CanvasLayer
         _emptyLabel.CustomMinimumSize = new Vector2(1100, 0);
         _emptyBox.AddChild(_emptyLabel);
 
+        if (_selling)
+        {
+            for (int i = 0; i < _wares.Count; i++) _listBox.AddChild(BuildWareRow(i, _wares[i]));
+            if (_wares.Count > 0) return;
+            _emptyLabel.Text = "You carry nothing to sell.";
+            _listBox.AddChild(_emptyBox);
+            return;
+        }
+
         if (_items.Count == 0 && _goods.Count == 0)
         {
             bool anyVendorSpells = AbilityDatabase.GetVendorSpells(_className, MerchantSpellCatalog.VendorMinLevelExclusive, ClassicLeveling.MaxLevel).Count > 0;
-            if (!anyVendorSpells)
+            if (!_guild)
+                _emptyLabel.Text = $"{_merchantName} has nothing to sell.";
+            else if (!anyVendorSpells)
                 _emptyLabel.Text = $"{DisplayClass(_className)} abilities are all learned automatically as you level. There are no level 21+ scrolls for sale.";
             else if (_character.Level <= MerchantSpellCatalog.VendorMinLevelExclusive)
                 _emptyLabel.Text = $"Guild merchants sell level {MerchantSpellCatalog.VendorMinLevelExclusive + 1}+ scrolls for {DisplayClass(_className)}. Reach level {MerchantSpellCatalog.VendorMinLevelExclusive + 1} to buy them.";
@@ -358,8 +362,16 @@ public partial class SpellVendorUI : CanvasLayer
 
     private Control BuildGoodsRow(int index, Offer offer)
     {
-        ItemDef item = offer.Item;
         string? refusal = Refusal(offer);
+        string detail = offer.IsScroll && offer.Teaches.Count > 0
+            ? string.Join(", ", offer.Teaches.Select(a => $"{DisplayClass(a.ClassName)} {a.Level}")) : GoodsLine(offer.Item);
+        return BuildItemRow(offer.Item, offer.Item.Name, [detail, offer.IsScroll ? "" : offer.Item.Description], Asking(offer), "Buy", refusal,
+            offer.Item.StackLimit, count => BuyGoods(index, count));
+    }
+
+    /// <summary>An item with its price and a button for one, and for a stack when it has more than one.</summary>
+    private static Control BuildItemRow(ItemDef item, string name, string[] details, int price, string verb, string? refusal, int stack, Action<int> trade)
+    {
         var row = new PanelContainer { MouseFilter = Control.MouseFilterEnum.Pass, SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
         row.AddThemeStyleboxOverride("panel", RowStyle());
         var line = new HBoxContainer { MouseFilter = Control.MouseFilterEnum.Ignore };
@@ -373,10 +385,8 @@ public partial class SpellVendorUI : CanvasLayer
 
         var middle = new VBoxContainer { MouseFilter = Control.MouseFilterEnum.Ignore, SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
         middle.AddThemeConstantOverride("separation", 1);
-        middle.AddChild(UiKit.Label(item.Name, 22, refusal == null ? UiKit.Text : UiKit.Muted));
-        string detail = offer.IsScroll && offer.Teaches.Count > 0
-            ? string.Join(", ", offer.Teaches.Select(a => $"{DisplayClass(a.ClassName)} {a.Level}")) : GoodsLine(item);
-        foreach (string text in new[] { detail, offer.IsScroll ? "" : item.Description })
+        middle.AddChild(UiKit.Label(name, 22, refusal == null ? UiKit.Text : UiKit.Muted));
+        foreach (string text in details)
         {
             if (string.IsNullOrWhiteSpace(text)) continue;
             var label = UiKit.Label(text, 15, UiKit.Muted, false);
@@ -386,7 +396,6 @@ public partial class SpellVendorUI : CanvasLayer
         }
         line.AddChild(middle);
 
-        int price = Asking(offer);
         var right = new VBoxContainer { MouseFilter = Control.MouseFilterEnum.Ignore, CustomMinimumSize = new Vector2(250, 0) };
         right.AddThemeConstantOverride("separation", 4);
         var priceLabel = UiKit.Label(FormatCoins(price), 18, UiKit.Gold);
@@ -395,13 +404,13 @@ public partial class SpellVendorUI : CanvasLayer
         var buttons = new HBoxContainer { MouseFilter = Control.MouseFilterEnum.Ignore, Alignment = BoxContainer.AlignmentMode.Center };
         buttons.AddThemeConstantOverride("separation", 8);
         right.AddChild(buttons);
-        foreach (int count in item.StackLimit > 1 && refusal == null ? new[] { 1, item.StackLimit } : new[] { 1 })
+        foreach (int count in stack > 1 && refusal == null ? new[] { 1, stack } : new[] { 1 })
         {
-            Button buy = MakeButton(refusal ?? (count > 1 ? $"Buy {count}" : "Buy"), 15);
+            Button buy = MakeButton(refusal ?? (count > 1 ? $"{verb} {count}" : verb), 15);
             buy.CustomMinimumSize = new Vector2(refusal == null ? 110 : 190, 38);
             buy.Disabled = refusal != null;
-            if (refusal == null) buy.TooltipText = $"Buy {count} for {FormatCoins((int)Math.Min(int.MaxValue, (long)price * count))}.";
-            buy.Pressed += () => BuyGoods(index, count);
+            if (refusal == null) buy.TooltipText = $"{verb} {count} for {FormatCoins((int)Math.Min(int.MaxValue, (long)price * count))}.";
+            buy.Pressed += () => trade(count);
             buttons.AddChild(buy);
         }
         line.AddChild(right);

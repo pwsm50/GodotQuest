@@ -234,14 +234,11 @@ public partial class GameplaySession : Node
             LootPanel.OpenForKill();
         };
         Sheet.OpenLoot+=()=>LootPanel.Open();
-        Sheet.InventoryChanged+=()=>WorldChanged?.Invoke();
-        Sheet.Notice+=text=>ShowMessage(text);
-        Sheet.CreditSale=value=>{
-            if(value<=0 || value>int.MaxValue-Combat.CoinsCopper) return false;
-            Combat.AddCoins(value);
-            Say(ChatKind.Loot,$"Sold for {Currency.Format(value)}.");
-            return true;
+        Sheet.InventoryChanged+=()=>{
+            if(Vendor.IsOpen) Vendor.Refresh();
+            WorldChanged?.Invoke();
         };
+        Sheet.Notice+=text=>ShowMessage(text);
         bool hudVisible = true, barVisible = true, covered = false;
         void UpdateOverlays()
         {
@@ -419,10 +416,16 @@ public partial class GameplaySession : Node
         Content.QuestCompleted += OnQuestCompleted;
         Content.VendorRequested += OnVendorRequested;
 
+        _world.CameraRig.RightClicked += OpenShopByClick;
         Vendor.Message += text => ShowMessage(text);
         Vendor.ItemPurchased += (id, count) =>
         {
             Content.NotifyItemCollected(id, count);
+            Sheet.UpdateBag();
+            WorldChanged?.Invoke();
+        };
+        Vendor.ItemSold += () =>
+        {
             Sheet.UpdateBag();
             WorldChanged?.Invoke();
         };
@@ -566,21 +569,11 @@ public partial class GameplaySession : Node
         if (npc.Def.Creature != null && FactionTable.KeptBack(npc.Def.NpcTypeId) is { } kept && Factions.OwnValue(FactionTable.Primary(npc.Def.FactionGroup)) < FactionTable.Mark)
         {
             var held = kept.Select(DroppedItems.FindId).ToHashSet(StringComparer.OrdinalIgnoreCase);
-            if (stock.RemoveAll(o => held.Contains(o.Item.Id)) > 0 && stock.Count == 0) { ShowMessage($"{npc.Name} has nothing to sell to you."); return; }
-        }
-        if (stock.Count == 0 && string.IsNullOrWhiteSpace(cls))
-        {
-            ShowMessage($"{npc.Name} has nothing to sell.");
-            return;
-        }
-        if (stock.Count == 0 && !SpellVendorUI.ClassHasVendorScrolls(cls))
-        {
-            ShowMessage($"{npc.Name} sells spells, but {Character.ClassName}s have no vendor scrolls.");
-            return;
+            if (stock.RemoveAll(o => held.Contains(o.Item.Id)) > 0 && stock.Count == 0) ShowMessage($"{npc.Name} has nothing to sell to you.");
         }
         Vendor.PayCoins = Combat.TrySpendCoins;
         Vendor.OpenShop(cls, npc.Name, stock, MerchantStock.Greed(DataZone(npc.Def), npc.Def), Factions.Con(npc));
-        if (Vendor.Items.Count == 0 && stock.Count == 0)
+        if (Vendor.Items.Count == 0 && stock.Count == 0 && SpellVendorUI.ClassHasVendorScrolls(cls))
             ShowMessage($"{npc.Name} has no scrolls for your level yet (vendor scrolls start above level {ClassicLeveling.AutoGrantMaxLevel}).");
     }
 
@@ -657,6 +650,15 @@ public partial class GameplaySession : Node
             SelectTarget(npc);
         }
         else if (!ClickGround(screenPos) && !ClickDoor(screenPos) && !ClickBoat(screenPos)) ClickPlatform(screenPos);
+    }
+
+    /// <summary>A right-click on a merchant goes straight to the shop, past any conversation.</summary>
+    private void OpenShopByClick(Vector2 screenPos)
+    {
+        if (!_initialized || !CanUseWorldInput() || Actors.PickVisible(_world.CameraRig.Camera, screenPos) is not { } npc || !npc.Def.IsMerchant) return;
+        SelectTarget(npc, announce: false);
+        if (InTalkRange(npc)) OnVendorRequested(npc);
+        else ShowMessage($"Move closer to {npc.Name} to trade.");
     }
 
     private void UpdateTargetFrame()
@@ -1428,7 +1430,6 @@ public partial class GameplaySession : Node
     internal void ShowMessage(string text, double seconds = 5.0)
     {
         if (string.IsNullOrWhiteSpace(text)) return;
-        System.Diagnostics.Debug.WriteLine(text);
         Say(ChatKind.System,text);
     }
 }

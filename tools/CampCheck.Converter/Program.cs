@@ -62,7 +62,7 @@ internal static class Program
         {
             Console.Error.WriteLine("ERROR: " + ex.Message);
             Console.Error.WriteLine("Point the converter at your local EQ asset folder with --assets <dir> or CAMPCHECK_EQ_ASSETS.");
-            Console.Error.WriteLine("This folder is written by the Camp Check EQ extractor. No EQ assets ship in this repo.");
+            Console.Error.WriteLine("This folder is written by tools/EqExtractor. No EQ assets ship in this repo.");
             return 1;
         }
 
