@@ -31,6 +31,8 @@ internal sealed partial class Wormhole : CanvasLayer
     private Camera3D? _eye;
     private Phase _phase;
     private double _usual = 1.0 / 60.0;
+    private bool _left;
+    private Compositor? _watch;
     private Vector3 _middle, _heading;
     private float _age, _time, _radius = Smallest, _distance, _from, _clear, _seen, _lens = 1f, _arrived, _glow = 1f, _pace = 1f;
     private Transform3D _camera;
@@ -93,11 +95,12 @@ internal sealed partial class Wormhole : CanvasLayer
         Watch(_near.CameraRig.Camera);
     }
 
-    private void Watch(Camera3D camera) => camera.Compositor = new Compositor { CompositorEffects = [_tap!] };
+    private void Watch(Camera3D camera) => camera.Compositor = _watch = new Compositor { CompositorEffects = [_tap!] };
 
     public override void _ExitTree()
     {
-        if (GodotObject.IsInstanceValid(_near.CameraRig)) _near.CameraRig.Camera.Compositor = null;
+        // Another wormhole may have opened already.
+        if (_watch != null && GodotObject.IsInstanceValid(_near.CameraRig) && _near.CameraRig.Camera.Compositor == _watch) _near.CameraRig.Camera.Compositor = null;
         _tap?.Release();
         _inside.TrySetResult();
         _done.TrySetResult();
@@ -213,7 +216,7 @@ internal sealed partial class Wormhole : CanvasLayer
             case Phase.Out: Out(); break;
             default: Shrink(); break;
         }
-        if (_drawn && !IsQueuedForDeletion()) Draw();
+        if (_drawn && !_left) Draw();
     }
 
     /// <summary>One picture in each frame, the one ahead first.</summary>
@@ -283,8 +286,18 @@ internal sealed partial class Wormhole : CanvasLayer
         _glow = 1f - t;
         _clear = MathF.Max(_clear, Mathf.SmoothStep(0f, .5f, t));
         if (t < 1f) return;
+        Leave();
         _done.TrySetResult();
-        QueueFree();
+    }
+
+    /// <summary>Out of sight at once. Its pictures go a little later, when nothing draws them any more.</summary>
+    internal async void Leave()
+    {
+        SetProcess(false);
+        _left = true;
+        _screen.Visible = false;
+        for (int i = 0; i < 3 && IsInsideTree(); i++) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+        if (IsInstanceValid(this)) QueueFree();
     }
 
     private void Shrink()
@@ -294,7 +307,7 @@ internal sealed partial class Wormhole : CanvasLayer
         _middle += _heading.Normalized() * (float)GetProcessDeltaTime() * 30f * t;
         _clear = MathF.Max(0f, _clear - .02f);
         if (GetViewport().GetCamera3D() is { } camera) _distance = WormholePaths.DistanceFor(MathF.Max(1.02f, camera.GlobalPosition.DistanceTo(_middle) / MathF.Max(_radius, .004f)));
-        if (t >= 1f) QueueFree();
+        if (t >= 1f) Leave();
     }
 
     private void Draw()
@@ -321,7 +334,8 @@ internal sealed partial class Wormhole : CanvasLayer
         _look.SetShaderParameter("arrived", _arrived);
         _look.SetShaderParameter("age", _age);
         _look.SetShaderParameter("tile", Tile);
-        _look.SetShaderParameter("depth", _tap!.Picture);
+        // An empty picture would keep the whole thing from being drawn.
+        if (_tap!.Works) _look.SetShaderParameter("depth", _tap.Picture);
         // Up close nothing is in front of it any more.
         _look.SetShaderParameter("hidden", _tap.Works && _phase != Phase.Out && !(_phase == Phase.Through && _time > BodySeconds) ? 1f : 0f);
         _look.SetShaderParameter("planes", new Vector2(camera.Near, camera.Far));

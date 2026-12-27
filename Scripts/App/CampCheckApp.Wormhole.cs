@@ -424,7 +424,7 @@ public abstract partial class CampCheckApp
         finally
         {
             hole?.Close();
-            if (gone && IsInstanceValid(hole)) hole!.QueueFree();
+            if (gone && IsInstanceValid(hole)) hole!.Leave();
             if (_wormhole == hole) _wormhole = null;
             if (world.Gameplay == game) game.Entering = false;
             _jumping = false;
