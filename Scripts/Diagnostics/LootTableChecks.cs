@@ -58,10 +58,13 @@ internal static class LootTableChecks
             Check(percent>=low && percent<=high,$"{creature.Name} drops {item} at {percent:0.0}%, expected {low} to {high}");
         }
         Rate(58009,"Crushbone Belt",23.7,26.3);
-        Rate(66171,"Guise of the Deceiver",73.5,76.5);
-        Rate(66135,"Manastone",23.7,26.3);
-        Rate(32040,"Cloak of Flames",26.5,29.5);
-        Rate(73057,"White Dragon Scales",33.0,36.0);
+        // The state of March 2000: quest pieces drop, and launch items that were taken out do not.
+        Rate(66171,"Mask of Deception",73.5,76.5);
+        Rate(66135,"Manastone",0,0);
+        Rate(44094,"Torn Parchment",100,100);
+        Rate(44094,"Journeyman's Boots",0,0);
+        Rate(32040,"Cloak of Flames",28.5,31.5);
+        Rate(73057,"White Dragon Scales",37.0,40.5);
         var nagafen=new NpcDef{Name="Lord Nagafen",Level=55,SourceType=32040};
         long coin=0;
         int fewest=int.MaxValue;
