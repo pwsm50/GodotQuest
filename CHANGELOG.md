@@ -1,5 +1,9 @@
 # EverQuest changelog
 
+## Unreleased — Real glass in Torment
+
+- The windows of Torment, the Plane of Pain, are dark glass that you can see through from both sides, with a soft sheen that moves as you do. They were a painted picture before. They are still solid.
+
 ## Unreleased — A bigger moon
 
 - The moon is twice as wide and shows dark seas, craters and bright rays. Stars no longer shine through it.
