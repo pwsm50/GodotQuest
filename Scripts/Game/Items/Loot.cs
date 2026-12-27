@@ -73,7 +73,13 @@ internal sealed class LootLedger(CharacterState character, CombatEngine combat, 
         EndRaid();
         Pending=records;
         Rules=rules;
-        foreach(var corpse in Pending) Created?.Invoke(corpse,true);
+        // Older saves can still have currency waiting on a corpse.
+        foreach(var corpse in Pending.ToArray())
+        {
+            TakeCoins(corpse);
+            if(corpse.Copper==0 && corpse.Drops.Count==0) Pending.Remove(corpse);
+            else Created?.Invoke(corpse,true);
+        }
     }
 
     /// <summary>What a kill yields. Checks replace it to get a known result.</summary>
@@ -96,6 +102,8 @@ internal sealed class LootLedger(CharacterState character, CombatEngine combat, 
             if(Roster.Winner() is {} recipient) { Award(corpse,recipient); return; }
             if(NeedsLeader(corpse)) { Changed?.Invoke(); return; }
         }
+        // Assigned raid loot goes to its recipient through Award instead.
+        TakeCoins(corpse);
         foreach(var drop in corpse.Drops.ToArray())
             if(Rules.GetValueOrDefault(drop.Id) is var rule && rule!=LootRule.Manual)
                 Transfer(corpse,drop,rule);
