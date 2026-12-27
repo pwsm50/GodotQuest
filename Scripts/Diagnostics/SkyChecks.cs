@@ -221,9 +221,30 @@ internal static class SkyChecks
                 Find("shore", at => sides.Where(w => world.Water?.Contains(at + w * 4 + Vector3.Down * .5f) == true).Select(w => (Vector3?)-w).FirstOrDefault());
                 Find("eaves", at => sides.Where(w => Sheltered(at + w * 1.5f, at.Y) && Sheltered(at + w * 4f, at.Y)).Select(w => (Vector3?)-w).FirstOrDefault());
             }
+            // The sun is out again while the ground is still wet: toward it, where the water should glint, and away from it.
+            async Task Sunny()
+            {
+                GameClock.SkipTo(16.8);
+                await Wait(.6);
+                Weather.Force(zone, Falling.Dry, 1);
+                GameClock.SkipTo(16.9);
+                await Wait(.6);
+                var sun = world.Sky.Look.ToSun;
+                var level = new Vector3(sun.X, 0, sun.Z).Normalized();
+                foreach (var (name, at, _) in places.Where(p => p.Name is "flat" or "slope"))
+                    foreach (var (view, side) in new[] { ("sun", -1f), ("shade", 1f) })
+                    {
+                        var eye = at + level * side * 2.4f * new Vector2(sun.X, sun.Z).Length() / sun.Y;
+                        camera.GlobalPosition = eye with { Y = Mathf.Max(Over(eye), at.Y) + 2.4f };
+                        camera.LookAt(at + level * -side * 3f, Vector3.Up);
+                        await Wait(.35);
+                        await capture($"sky-{zone}-wet-{name}-{view}");
+                    }
+                Weather.Force(zone, falls, 3);
+            }
             foreach (string hour in new[] { "", "-night" })
             {
-                if (hour != "") { if (mood.Hour != null || places.Count == 0) break; GameClock.SkipTo(22.5); await Wait(1); }
+                if (hour != "") { if (mood.Hour != null || places.Count == 0) break; await Sunny(); GameClock.SkipTo(22.5); await Wait(1); }
                 foreach (var (name, at, way) in places)
                     foreach (var (view, back, high) in new[] { ("", 7f, 2.6f), ("-near", 2.5f, 1.8f), ("-high", 26f, 16f) })
                     {

@@ -1,7 +1,7 @@
 {"zone":"poearthb","source":"TAKP alkabor_2026-11-18","id":222,"name":"Plane of Earth",
 "types":{
 "222034":{"n":"The","m":"ivm","k":"Npc","lv":1,"sz":1,"hp":1,"d":[1,4,30],"w":0.5,"r":70,"unseen":true},
-"222040":{"n":"Avatar of Earth","m":"rth","k":"Mob","lv":80,"sz":30,"hp":500000,"d":[588,1958,11],"w":0.5,"r":500,"t":1,"f":79},
+"222040":{"n":"Avatar of Earth","m":"rth","k":"Mob","lv":80,"sz":30,"hp":500000,"d":[588,1958,11],"w":0.5,"r":500,"t":1,"f":79,"raid":true},
 "222041":{"n":"Essence of Earth","m":"ele","k":"Npc","lv":1,"sz":6,"hp":25,"d":[1,4,30],"w":0.5,"r":60}
 },
 "groups":{

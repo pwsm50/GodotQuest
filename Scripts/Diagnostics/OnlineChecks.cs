@@ -656,7 +656,7 @@ internal static class OnlineChecks
 
         var at = app.World.Player!.GlobalPosition;
         walk(at + new Vector3(3, 0, 0));
-        await Until(() => known.DistanceTo(new Vector3(prey.WorldX, prey.WorldY, prey.WorldZ)) < 40f, "the server to know that the player is near", 10);
+        await Wait(.6);
         // The stand-in zones have places without a floor. This lasts until the trades are done.
         app.World.Player.SetDebugMovement(true, true);
         game.SelectTarget(null);
@@ -680,11 +680,13 @@ internal static class OnlineChecks
         Check(true, "they hear each other's group talk");
 
         // The friend kills alone, with the player near: both learn, the friend gets the loot.
-        var prey = game.Content.Npcs.Where(n => n.IsRemote && n.IsAlive && n.Def.IsAttackable && game.MobOf(n) is { AttacksOnSight: false, Aggroed: false }).MinBy(n => Math.Abs(n.Def.Level - 6))!;
-        game.Character.SetLevel(Math.Clamp(prey.Def.Level + 2, 2, 30));
+        // The checks before may have killed them all. The wolves are back within a minute.
+        SpawnedNpc prey = null!;
+        await Until(() => (prey = game.Content.Npcs.Where(n => n.IsRemote && n.IsAlive && n.Def.IsAttackable && n.Def.Level >= 5 && game.MobOf(n) is { AttacksOnSight: false, Aggroed: false }).MinBy(n => n.Def.Level)!) != null, "something to hunt", 90);
+        game.Character.SetLevel(8);
         app.World.Player.TeleportTo(new Vector3(prey.WorldX + 20, prey.WorldY + .1f, prey.WorldZ));
         walk(new Vector3(prey.WorldX - 2, prey.WorldY, prey.WorldZ));
-        await Wait(.6);
+        await Until(() => known.DistanceTo(new Vector3(prey.WorldX, prey.WorldY, prey.WorldZ)) < 40f, "the server to know that the player is near", 10);
         long experience = game.Character.Experience;
         friend.Tell(Msg.Hit, w => { w.Write(prey.Number); w.Write(1_000_000); w.Write(false); });
         await Until(() => !prey.IsAlive && end != null, "the kill", 5);

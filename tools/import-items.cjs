@@ -6,7 +6,7 @@
 // See docs/reference/item-catalog.md.
 const fs=require('fs'),path=require('path');
 const {spellRow,isPetSpell,spellKey}=require('./eq-spells.cjs');
-const {slug,itemRow}=require('./item-rows.cjs');
+const {slug,itemRow,usualModels,drawable}=require('./item-rows.cjs');
 const repo=path.join(__dirname,'..'),content=path.join(repo,'Scripts/Game/Content'),tables=path.join(repo,'docs/research/items/tables');
 const [,,eqFolder]=process.argv;
 const json=name=>JSON.parse(fs.readFileSync(path.join(content,name),'utf8'));
@@ -28,17 +28,7 @@ const loot=json('Loot.items.json'),inWorld=new Set(loot.map(i=>i.eq));
 // The rows that are only notes of the database's makers.
 const isItem=i=>i.Name&&!i.Name.startsWith('#')&&slug(i.Name);
 
-// These two have no textures in the local files. Kunark's scale armor is worn by the chain classes.
-const OLDER_LOOK={5:0,7:2};
-// Held things without a model in the local files take the most common model of their type.
-const NO_MODEL=new Set(['it11011','it230','it10754','it10766','it10686','it10757','it10695']);
-const usual=new Map;
-{
-  const count=new Map;
-  for(const i of source.values()) if(/^IT\d+$/.test(i.idfile||'')&&!['IT63','IT64'].includes(i.idfile)&&!NO_MODEL.has(i.idfile.toLowerCase())){
-    const c=count.get(i.itemtype)??count.set(i.itemtype,new Map).get(i.itemtype); c.set(i.idfile,(c.get(i.idfile)??0)+1); }
-  for(const [type,c] of count) usual.set(type,[...c].sort((a,b)=>b[1]-a[1])[0][0].toLowerCase());
-}
+const usual=usualModels(source.values());
 
 const FOCUS=6;
 /** What the loot importer leaves out. */
@@ -60,9 +50,7 @@ for(const i of [...source.values()].sort((a,b)=>a.id-b.id)){
   // Saves hold these ids. A name that is taken gets the item number, so later additions change nothing.
   const key=slug(i.Name),id=taken.has(key)?`${key}_${i.id}`:key;
   taken.add(id);
-  const row=itemRow(i,id,known);
-  if(row.material in OLDER_LOOK) { row.material=OLDER_LOOK[row.material]; if(!row.material) delete row.material; }
-  if(NO_MODEL.has(row.model)) row.model=usual.get(i.itemtype);
+  const row=drawable(itemRow(i,id,known),usual);
   items.push(Object.assign(row,extras(i)));
 }
 

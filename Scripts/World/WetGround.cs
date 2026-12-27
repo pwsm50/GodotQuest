@@ -13,6 +13,7 @@ internal sealed partial class WetGround : Node3D
     private readonly ShaderMaterial _look = new() { Shader = GD.Load<Shader>("res://Shaders/wet_ground.gdshader"), RenderPriority = -10 };
     private Task<(ArrayMesh[] Meshes, ImageTexture Cover)>? _work;
     private readonly MeshInstance3D _sample;
+    private readonly bool _clear;
     private bool _built;
 
     internal bool Built => _built;
@@ -24,6 +25,7 @@ internal sealed partial class WetGround : Node3D
         // otherwise hold the first rain up for a third of a second.
         AddChild(_sample = Piece(Skin([Vector3.Zero, new(.001f, 0, 0), new(0, 0, .001f)])));
         _sample.ExtraCullMargin = 16384f;
+        _clear = color == null;
         if (color is not { } own) return;
         _look.SetShaderParameter("water_color", new Color(own.R * .5f, own.G, own.B));
         _look.SetShaderParameter("thickness", .5f);
@@ -55,6 +57,8 @@ internal sealed partial class WetGround : Node3D
         Vector3 low = Linear(sky.Horizon), high = Linear(sky.Top);
         _look.SetShaderParameter("sky_low", low);
         _look.SetShaderParameter("sky_high", high);
+        _look.SetShaderParameter("sun_dir", -sky.Shine.Normalized());
+        _look.SetShaderParameter("sun_light", _clear ? Linear(sky.ShineColor) * sky.ShineEnergy : Vector3.Zero);
         // The same light that Godot gives level ground: from the air, from the sky, and from the sun or moon.
         _look.SetShaderParameter("light", Linear(sky.Ambient).Lerp((low + high) * .5f, sky.AmbientSky) * sky.AmbientEnergy + Linear(sky.ShineColor) * sky.ShineEnergy * Mathf.Max(0f, -sky.Shine.Y));
 

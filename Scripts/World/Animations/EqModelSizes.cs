@@ -48,7 +48,7 @@ public static class EqModelSizes
     /// <summary>EverQuest ignores the size of the old dragons. Their models are drawn as they are.</summary>
     public static bool IsFixedSize(string code) => code is "dra" or "wur" or "gdr";
 
-    private static readonly HashSet<string> Swimmers = new() { "fis", "sha", "pir", "swo", "ked", "sea", "mer" };
+    private static readonly HashSet<string> Swimmers = new() { "fis", "sha", "pir", "swo", "ked", "sea", "mer", "bac", "krk" };
 
     /// <summary>Meters per model unit for a creature of the given EverQuest size.</summary>
     public static float Scale(string code, float size)

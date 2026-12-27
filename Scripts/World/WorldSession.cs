@@ -283,7 +283,7 @@ public sealed partial class WorldSession
 
         session.Sky = EnvironmentBuilder.Build(session.WorldRoot, zoneCode, opts.Shadows, benchmarkMode);
         session.Regions = ZoneRegions.TryLoad(assetsRoot, zoneCode, meta.UnitScale);
-        if (session.Water != null) session.WorldRoot.AddChild(new UnderwaterView(session.Water, session.Sky));
+        if (session.Water != null) session.WorldRoot.AddChild(new UnderwaterView(session.Water, session.Sky, zoneCode));
 
         session.Zone = new ZoneRenderer { Name = "Zone" };
         session.WorldRoot.AddChild(session.Zone);
@@ -324,7 +324,7 @@ public sealed partial class WorldSession
             tex = fire.Register(m, tex, zoneCode);
             smoke.Register(m, zoneCode);
             rainbows.Register(m, tex, zoneCode);
-            zoneMaterials[m.Id] = WaterSurface.TryCreate(m, tex, zoneCode) ?? LavaSurface.TryCreate(m) ?? GlassPanes.TryCreate(m, tex, zoneCode) ?? GlassFire.TryCreate(m, zoneCode) ?? (Material)TextureFactory.CreateMaterial(m, tex);
+            zoneMaterials[m.Id] = WaterSurface.TryCreate(m, tex, zoneCode) ?? LavaSurface.TryCreate(m) ?? SludgeSurface.TryCreate(m, zoneCode) ?? GlassPanes.TryCreate(m, tex, zoneCode) ?? GlassFire.TryCreate(m, zoneCode) ?? MovingFrames.TryCreate(m) ?? (Material)TextureFactory.CreateMaterial(m, tex);
         }
         return zoneMaterials;
     }
@@ -762,13 +762,18 @@ public sealed partial class WorldSession
         return SampleTriangles(_collisionFaces, candidates, x, z, hint, tolerance, tolerance, missing ?? hint, true);
     }
 
+    /// <summary>Like ClosestFloor, but steep roofs and slopes count too. NaN when there is nothing.</summary>
+    internal float ClosestSlope(float x, float z, float hint, float tolerance)
+        => _collisionFaces != null && _floorGrid.TryGetValue((Cell(x), Cell(z)), out var candidates)
+            ? SampleTriangles(_collisionFaces, candidates, x, z, hint, tolerance, tolerance, float.NaN, true, .05f) : float.NaN;
+
     /// <summary>The highest floor from "below" meters under a point to "above" meters over it.</summary>
     internal float HighestFloor(float x, float z, float y, float below, float above)
         => _collisionFaces != null && _floorGrid.TryGetValue((Cell(x), Cell(z)), out var candidates)
             ? SampleTriangles(_collisionFaces, candidates, x, z, y + above, below + above, 0f, float.NaN, true) : float.NaN;
 
     private float SampleTriangles(Vector3[] faces, List<int> candidates, float x, float z,
-        float hintY, float below, float above, float fallback, bool nearest = false)
+        float hintY, float below, float above, float fallback, bool nearest = false, float flatness = .2f)
     {
         float minY = hintY - MathF.Max(0.1f, below);
         float maxY = hintY + MathF.Max(0.1f, above);
@@ -790,7 +795,7 @@ public sealed partial class WorldSession
             if (nearest)
             {
                 Vector3 normal = (b-a).Cross(c-a);
-                if (normal.Y * normal.Y < .2f * normal.LengthSquared()) continue;
+                if (normal.Y * normal.Y < flatness * normal.LengthSquared()) continue;
                 if (MathF.Abs(y-hintY) < MathF.Abs(best-hintY)) best = y;
             }
             else if (y > best) best = y;
