@@ -115,6 +115,7 @@ internal sealed partial class QuestEngine
         bool any = false;
         foreach (var handler in Handlers(life, happening).ToList())
         {
+            if (!any) World.Attend(npc, nearest: happening is "enter" or "exit" or "proximity_say");
             any = true;
             var e = new Table(_lua);
             e["self"] = Wrap(life);
@@ -217,11 +218,12 @@ internal sealed partial class QuestEngine
 
     private void Look()
     {
-        var player = World.PlayerPlace;
         foreach (var life in _lives.Values.ToList())
         {
             var npc = life.Npc;
             if (life.Gone || !npc.IsAlive) continue;
+            if (life.Watch != null || life.FollowsPlayer) World.Attend(npc, nearest: life.Watch != null);
+            var player = World.PlayerPlace;
             if (life.Watch is { } w)
             {
                 bool inside = World.PlayerAlive && player.X >= w.X1 && player.X <= w.X2 && player.Y >= w.Y1 && player.Y <= w.Y2 && player.Z >= w.Z1 && player.Z <= w.Z2;

@@ -13,6 +13,8 @@
 
 - On a server, all players in a zone see and fight the same creatures. Damage, spells on them and whom they attack are shared.
 - Doors, levers and lifts move for everyone.
+- Quests run on the server: talk is heard by those nearby, rewards go to whoever earned them, and called creatures are there for everyone.
+- Things lying on the ground are there once, and the first to pick one up gets it.
 - Everyone sees the same corpses. Loot left lying for 3 minutes is free for all.
 - A creature killed by the first blow of a test player no longer gets up again at full health.
 - Everyone who hurt a creature shares the experience. The loot goes to whoever did the most damage.
