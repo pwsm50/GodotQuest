@@ -341,13 +341,8 @@ public partial class PlayerController : CharacterBody3D
             // Blend missing tracks toward the skeleton rest pose on every transition
             // instead of retaining the last writer's wrist rotation.
             player.Deterministic = true;
-            foreach ((AvatarAnimState state, string clip) in _clips)
-                NearMobTemplate.ConfigureClip(player, clip, NearMobTemplate.IsLoopingState(state));
-            NearMobTemplate.ConfigureClip(player, _jumpAcrossClip, loop: false);
-            NearMobTemplate.ConfigureClip(player, _jumpInPlaceClip, loop: false);
+            NearMobTemplate.ConfigureClips(player);
         }
-        if (idleClip != null)
-            foreach (AnimationPlayer player in players) NearMobTemplate.ConfigureClip(player, idleClip, loop: true);
         if (NearMobTemplate.FindFirst<Skeleton3D>(avatar) is { } rig && players.Count > 0)
         {
             // Later layers win: the instrument covers a flinch, and lets go for a swing.
