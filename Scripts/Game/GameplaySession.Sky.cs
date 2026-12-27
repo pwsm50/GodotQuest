@@ -30,7 +30,7 @@ public partial class GameplaySession
         if (_world.ZoneCode != SkyPlatforms.Zone) return;
         if (EqZoneMapper.TryLoad(_world.AssetsRoot, _world.ZoneCode, _world.Meta.UnitScale) is not { } mapper)
         {
-            GD.PushWarning("Camp Check: no regions map for the Plane of Sky, so its runed platforms cannot be placed.");
+            GD.PushWarning("EverQuest: no regions map for the Plane of Sky, so its runed platforms cannot be placed.");
             return;
         }
         Platforms = new RunedPlatforms(mapper, (p, reach) => _world.ClosestFloor(p.X, p.Z, p.Y, reach, float.NaN));
@@ -62,15 +62,7 @@ public partial class GameplaySession
         if (platform.Def.Key != 0 && !Has(platform.Def.Key)) { ShowMessage("It's locked and you're not holding the key."); return false; }
 
         // Nothing can follow across the void, so whatever was chasing goes home.
-        foreach (var mob in _combatMobs.Values) mob.Aggroed = mob.AggroPet = false;
-        if (Combat.IsAutoAttacking) Combat.StopAutoAttack();
-        SelectTarget(null, announce: false);
-        Content.EndDialog();
-        _trail.Clear();
-        player.TeleportTo(platform.Landing);
-        player.SetFacingYaw(platform.LandingYaw);
-        _world.CameraRig.AddYaw(platform.LandingYaw - Mathf.Pi - _world.CameraRig.Yaw);
-        Combat.SetPlayerPosition(platform.Landing.X, platform.Landing.Y, platform.Landing.Z);
+        Arrive(platform.Landing, platform.LandingYaw);
         ShowMessage($"The platform carries you to {platform.Def.To}.");
         WorldChanged?.Invoke();
         return true;

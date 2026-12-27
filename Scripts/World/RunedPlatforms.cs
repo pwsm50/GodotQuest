@@ -4,16 +4,27 @@ using Godot;
 namespace CampCheck.World;
 
 /// <summary>
-/// The teleport platforms of the Plane of Sky. EverQuest's own platform is a door model that the zone files do not
-/// carry, so these are stand-ins at its places: a low stone disc with a glowing ring of runes.
+/// The teleport platforms of the Plane of Sky. ZoneDoors draws EverQuest's own model where the
+/// installation has it. Otherwise these are stand-ins at its places: a low stone disc with a glowing ring of runes.
 /// </summary>
 public partial class RunedPlatforms : Node3D
 {
     internal const float Radius = 2.4f;
     private const float Thickness = .16f;
+    /// <summary>A model and a stand-in this close are the same platform.</summary>
+    internal const float SameMeters = 5f;
 
     /// <summary>A platform in the world. At is the middle of its top, Landing where the player stands afterwards.</summary>
     internal sealed record Placed(RunedPlatform Def, Vector3 At, Vector3 Landing, float LandingYaw, bool OnGround, bool LandsOnGround);
+
+    private readonly List<Node3D> _discs = new();
+
+    /// <summary>Takes away the stand-in where EverQuest's own platform stands.</summary>
+    internal void Hide(Vector3 model)
+    {
+        for (int i = 0; i < _all.Count; i++)
+            if (_all[i].At.DistanceTo(model) < SameMeters) _discs[i].Visible = false;
+    }
 
     internal IReadOnlyList<Placed> All => _all;
     private readonly List<Placed> _all = new();
@@ -40,6 +51,7 @@ public partial class RunedPlatforms : Node3D
 
             var disc = new MeshInstance3D { Name = $"To {def.To}", Mesh = slab, Position = at + Vector3.Down * Thickness / 2f };
             disc.AddChild(new MeshInstance3D { Mesh = top, Position = Vector3.Up * (Thickness / 2f + .012f), CastShadow = GeometryInstance3D.ShadowCastingSetting.Off });
+            _discs.Add(disc);
             AddChild(disc);
         }
     }

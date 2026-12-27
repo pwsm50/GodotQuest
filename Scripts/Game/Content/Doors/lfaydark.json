@@ -1,0 +1,8 @@
+[
+{"id":1,"model":"GNHSEDOOR","kind":"door","x":-1677.93,"y":1085.97,"z":-4.27,"heading":256,"type":0},
+{"id":2,"model":"GNHSEDOOR","kind":"door","x":-1709.17,"y":1056.07,"z":-3.95,"heading":256,"type":0},
+{"id":3,"model":"FAYDOOR","kind":"door","x":1256.01,"y":-301.85,"z":-5.02,"heading":256,"type":0},
+{"id":4,"model":"FAYDOOR","kind":"door","x":1234.57,"y":-277.61,"z":-5.02,"heading":384,"type":0},
+{"id":5,"model":"FAYDOOR","kind":"door","x":1259.74,"y":-257.53,"z":-5.27,"heading":0,"type":0},
+{"id":13,"model":"NERBRAZIER","kind":"scenery","x":1145,"y":-898,"z":-5.03,"heading":51.8,"type":58,"outOfEra":true}
+]

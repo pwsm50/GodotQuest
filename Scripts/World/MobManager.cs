@@ -86,11 +86,11 @@ public partial class MobManager : Node3D
         _nearYOffset = _template.RestHeight > 1e-3f
             ? -_template.RestMinY * _nearScale
             : -_mobMeta.MinYSourceUnits * _nearScale;
-        GD.Print($"Camp Check: near mob '{_mobMeta.Code}' imported rest height {_template.RestHeight:0.000} -> near scale {_nearScale:0.0000} " +
+        GD.Print($"EverQuest: near mob '{_mobMeta.Code}' imported rest height {_template.RestHeight:0.000} -> near scale {_nearScale:0.0000} " +
                  $"(target {NearTargetHeightMeters:0.00} m: {heightSource}; cached height {_mobMeta.HeightMeters:0.00} m; " +
                  $"zone unitScale {meta.UnitScale:0.0000}; far LOD height {_mobMeta.HeightMeters:0.00} m)");
         if (MathF.Abs(meta.UnitScale - EqRaceHeights.ZoneMetersPerSceneUnit) > 0.05f)
-            GD.PushWarning($"Camp Check: zone cache unitScale {meta.UnitScale:0.0000} is not the canonical " +
+            GD.PushWarning($"EverQuest: zone cache unitScale {meta.UnitScale:0.0000} is not the canonical " +
                            $"{EqRaceHeights.ZoneMetersPerSceneUnit:0.0000} m per scene unit (0.3048 m/EQ foot x 10). " +
                            "Re-bake with the converter so the zone is not too small next to character models.");
 

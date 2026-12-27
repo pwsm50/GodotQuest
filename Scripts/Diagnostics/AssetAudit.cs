@@ -57,7 +57,7 @@ public static class AssetAudit
         var report = new StringBuilder();
         var counts = new Counters();
 
-        report.AppendLine("Camp Check - EverQuest asset audit");
+        report.AppendLine("EverQuest asset audit");
         report.AppendLine($"Time (UTC): {DateTime.UtcNow:yyyy-MM-dd HH:mm:ss}");
         report.AppendLine($"Assets root: {assetsRoot}");
         report.AppendLine($"Cache root:  {cacheRoot}");

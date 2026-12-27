@@ -117,10 +117,10 @@ public partial class GameplaySession
         {
             try
             {
-                if (EqRaceModels.Resolve(_world.AssetsRoot, code, text => GD.Print("Camp Check: " + text)) is { } model)
-                    look = NearMobTemplate.LoadRace(model, def?.Name ?? code, size * EqRaceHeights.CharacterMetersPerFoot, _world.AssetsRoot, 0, text => GD.Print("Camp Check: " + text));
+                if (EqRaceModels.Resolve(_world.AssetsRoot, code, text => GD.Print("EverQuest: " + text)) is { } model)
+                    look = NearMobTemplate.LoadRace(model, def?.Name ?? code, size * EqRaceHeights.CharacterMetersPerFoot, _world.AssetsRoot, 0, text => GD.Print("EverQuest: " + text));
             }
-            catch (Exception ex) { GD.PushWarning($"Camp Check: illusion model {code} failed to load ({ex.Message})."); }
+            catch (Exception ex) { GD.PushWarning($"EverQuest: illusion model {code} failed to load ({ex.Message})."); }
             _illusionLooks[code] = look;
         }
         return look == null ? null : (look, size);

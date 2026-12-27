@@ -1,0 +1,6 @@
+[
+{"id":19,"model":"HOHTESWTCH500","kind":"teleporter","x":116.88,"y":2.08,"z":-0.25,"heading":384,"type":58,"to":{"zone":"hohonorb","x":960,"y":-1,"z":397,"heading":128}},
+{"id":20,"model":"HOHTESWTCH500","kind":"teleporter","x":42.48,"y":-1050.06,"z":-0.25,"heading":384,"type":58,"to":{"zone":"hohonorb","x":960,"y":-1,"z":397,"heading":128}},
+{"id":21,"model":"HOHTESWTCH500","kind":"teleporter","x":-2789.9,"y":0.63,"z":-0.25,"heading":128,"type":58,"to":{"zone":"potranquility","x":-8,"y":-192,"z":-628,"heading":147}},
+{"id":26,"model":"HOHTESWTCH501","kind":"scenery","x":950.61,"y":-1,"z":392.75,"heading":128,"type":57}
+]

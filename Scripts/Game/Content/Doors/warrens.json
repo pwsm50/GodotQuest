@@ -1,0 +1,15 @@
+[
+{"id":1,"model":"WARRENDOOR200","kind":"door","x":-881.68,"y":576.84,"z":-73.97,"heading":256,"type":0},
+{"id":2,"model":"WARRENDOOR200","kind":"door","x":-5.96,"y":267.96,"z":-81.97,"heading":382.15,"type":0},
+{"id":3,"model":"WARRENDOOR200","kind":"door","x":205.89,"y":307.88,"z":-81.97,"heading":384.95,"type":0},
+{"id":4,"model":"WARRENDOOR200","kind":"door","x":205.88,"y":42.06,"z":-81.97,"heading":384.55,"type":0},
+{"id":5,"model":"CRATEG","kind":"hidden","x":-838.55,"y":679.19,"z":-71.11,"heading":510.15,"type":53,"fixed":true},
+{"id":75,"model":"HHCELL2","kind":"door","x":-1056.66,"y":329.98,"z":-98.94,"heading":128,"type":70},
+{"id":79,"model":"HHCELL","kind":"door","x":-1028.61,"y":298.95,"z":-102.88,"heading":128,"type":70},
+{"id":80,"model":"WARRENDOOR200","kind":"door","x":-1000.53,"y":521.84,"z":-81.97,"heading":384,"type":0},
+{"id":81,"model":"WARRENDOOR200","kind":"door","x":-1000.58,"y":501.95,"z":-81.97,"heading":384.39,"type":0},
+{"id":82,"model":"WARRENDOOR200","kind":"door","x":-971.63,"y":548.75,"z":-81.97,"heading":256.57,"type":0},
+{"id":83,"model":"WARRENDOOR200","kind":"door","x":154.03,"y":295.95,"z":-81.97,"heading":384.26,"type":0},
+{"id":105,"model":"WARRENDOOR200","kind":"door","x":202.97,"y":548.89,"z":-111.94,"heading":0,"type":0},
+{"id":115,"model":"WARRENRCK203A","kind":"scenery","x":-512.84,"y":757.11,"z":-94.69,"heading":256.95,"type":57}
+]

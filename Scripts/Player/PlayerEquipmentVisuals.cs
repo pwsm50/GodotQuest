@@ -181,7 +181,7 @@ public sealed class PlayerEquipmentVisuals
         ClearWeapon();
 
         // 1) Real EQ item model from manifest.equipment, attached raw to r_point.
-        if (EqWeaponModels.TryLoad(_assetsRoot, visual, msg => GD.Print("Camp Check weapon: " + msg),
+        if (EqWeaponModels.TryLoad(_assetsRoot, visual, msg => GD.Print("EverQuest weapon: " + msg),
                 out string resolvedCode, out string missingCode, out string error) is { } eqModel)
         {
             eqModel.SetMeta("look_key", key);
@@ -191,7 +191,7 @@ public sealed class PlayerEquipmentVisuals
             if (_loggedWeaponKey != key)
             {
                 _loggedWeaponKey = key;
-                GD.Print($"Camp Check: main-hand '{item.Name}' uses EQ item model {resolvedCode} attached to r_point.");
+                GD.Print($"EverQuest: main-hand '{item.Name}' uses EQ item model {resolvedCode} attached to r_point.");
             }
             return;
         }
@@ -199,7 +199,7 @@ public sealed class PlayerEquipmentVisuals
         if (_loggedWeaponKey != key)
         {
             _loggedWeaponKey = key;
-            GD.Print($"Camp Check: main-hand '{item.Name}' uses the procedural fallback attached to r_point; wanted {missingCode} ({error}). Add the gequip model to the local EQ assets to see the EverQuest weapon.");
+            GD.Print($"EverQuest: main-hand '{item.Name}' uses the procedural fallback attached to r_point; wanted {missingCode} ({error}). Add the gequip model to the local EQ assets to see the EverQuest weapon.");
         }
 
         // 2) Procedural fallback, sized in meters but attached to the same hand bone so the grip stays in the hand.

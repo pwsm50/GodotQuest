@@ -22,8 +22,6 @@ public partial class GameplaySession
 
     internal QuestEngine? Quests { get; private set; }
     internal QuestRecord QuestRecord { get; private set; } = new();
-    /// <summary>A quest opens or closes a door, by its number in the zone.</summary>
-    internal event Action<int, bool>? QuestDoorUsed;
     /// <summary>A quest changed the player's bind point.</summary>
     internal event Action<int, SpellDestination>? QuestBound;
 
@@ -311,6 +309,10 @@ public partial class GameplaySession
     internal bool HandForTest(SpawnedNpc npc, Exchange offer) => Hand(npc, offer);
     internal List<GroundThing> GroundForTest => _questWorld.Ground.ToList();
     internal Vector3 PlaceForTest(GroundThing thing) => _ground.PlaceOf(thing) ?? Vector3.Zero;
+
+    /// <summary>Some doors open others or need more than a key.</summary>
+    private void ClickQuestDoor(int door)
+        => Quests?.Later(() => Quests.FirePlayer("click_door", e => e["door"] = Quests.Wrap(new DoorThing(Quests, door))));
 
     // ------------------------------------------------------------------------------------------------ the world for the scripts
 
@@ -690,7 +692,10 @@ public partial class GameplaySession
             if (_regrow.Remove(thing, out var spawn)) _groundLater.Add((_now + spawn.RespawnSeconds, () => Lay(spawn)));
         }
 
-        public override void UseDoor(int door, bool open) => _game.QuestDoorUsed?.Invoke(door, open);
+        public override void UseDoor(int door, bool open)
+        {
+            if (_game.Doors?.Find(door) is { } placed && placed.Open != open) _game.Doors.Use(placed);
+        }
         public override void Log(string text) => GD.Print("QUEST " + text);
     }
 }

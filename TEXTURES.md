@@ -1,4 +1,4 @@
-# Camp Check texture pipeline
+# EverQuest texture pipeline
 
 ## What the game loads
 

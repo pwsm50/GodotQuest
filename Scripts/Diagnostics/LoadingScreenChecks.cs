@@ -4,12 +4,19 @@ using Godot;
 
 namespace CampCheck.Diagnostics;
 
-/// <summary>The loading screen with its painting, without it, with a broken one, and with an error. CAMP_CHECK_LOADING_ONLY=1.</summary>
+/// <summary>The loading screen with its painting, without it, with a broken one, and with an error. Also the game's name and save folder. CAMP_CHECK_LOADING_ONLY=1.</summary>
 internal static class LoadingScreenChecks
 {
     internal static async Task Run(Node host, Func<string, Task> capture)
     {
+        // The game used to be called Camp Check. A new folder name would hide every character and setting.
+        string user = OS.GetUserDataDir().Replace('\\', '/');
+        if (!user.EndsWith("/app_userdata/Camp Check")) throw new InvalidOperationException("Saves moved to " + user);
         string assets = GameIcons.AssetsRoot;
+        var saves = Game.CharacterSave.Read(Game.CharacterSave.DirectoryPath);
+        GD.Print($"LOADING saves in {user}: {saves.Count} character(s), window title '{ProjectSettings.GetSetting("application/config/name")}'");
+        await Menu("name-welcome", []);
+        if (saves.Count > 0) await Menu("name-roster", saves);
         string broken = Path.Combine(Path.GetTempPath(), "campcheck-loading-" + Guid.NewGuid().ToString("N"));
         string art = Path.Combine(broken, LoadingArt.Folder, LoadingArt.FileName);
         Directory.CreateDirectory(Path.GetDirectoryName(art)!);
@@ -33,6 +40,15 @@ internal static class LoadingScreenChecks
             Directory.Delete(broken);
         }
         GD.Print("LOADING ok");
+
+        async Task Menu(string name, List<Game.CharacterSave> characters)
+        {
+            var menu = new MainMenuScreen(assets, characters);
+            host.AddChild(menu);
+            await capture(name);
+            menu.QueueFree();
+            await host.ToSignal(host.GetTree(), SceneTree.SignalName.ProcessFrame);
+        }
 
         async Task Show(string name, bool painted, bool error)
         {

@@ -1,4 +1,8 @@
-# Camp Check changelog
+# EverQuest changelog
+
+## Unreleased — The game is called EverQuest
+
+Camp Check is now EverQuest on every screen, in the window title, in reports and in log messages. Characters, settings and window positions stay in the folder they were in, `%APPDATA%\\Godot\\app_userdata\\Camp Check`.
 
 ## Unreleased — Factions
 
@@ -7,6 +11,10 @@ Every EverQuest faction up to Planes of Power now counts. Kills change your stan
 ## Unreleased — A new loading screen
 
 The loading screen shows the original EverQuest painting of Firiona Vie, says EverQuest, and has the same window style as the rest of the game. The painting is copied from the local EverQuest install the first time the game starts and is not stored on GitHub. Without it the screen has a plain dark background.
+
+## Unreleased — Doors, levers and lifts
+
+Every zone has its doors, levers, gates and drawbridges, where EverQuest has them and with its own models and sounds. Click one, or press **U** for the nearest. Locked doors need their key or a rogue with lockpicks. The three lifts of Kelethin and the lift of Paineel carry you up and down. Mistmoore and the City of Mist have theirs too, not yet tried. The runed platforms of the Plane of Sky show their real model. The data covers all zones up to Planes of Power. How fast things move is an estimate. See [doors](docs/reference/doors.md).
 
 ## Unreleased — Coins collect themselves, and a new character sheet layout
 

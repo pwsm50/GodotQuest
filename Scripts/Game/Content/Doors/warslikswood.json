@@ -1,0 +1,14 @@
+[
+{"id":1,"model":"CRATEG","kind":"hidden","x":-287.12,"y":2950.56,"z":-20.03,"heading":343.8,"type":53,"fixed":true},
+{"id":2,"model":"CRATEG","kind":"hidden","x":-43.23,"y":2955.75,"z":-20.11,"heading":16.72,"type":53,"fixed":true},
+{"id":3,"model":"CRATEG","kind":"hidden","x":-49.91,"y":2845.12,"z":-20.44,"heading":376.92,"type":53,"fixed":true},
+{"id":4,"model":"CRATEG","kind":"hidden","x":-66.86,"y":2895.6,"z":-20.4,"heading":467.54,"type":53,"fixed":true},
+{"id":5,"model":"CRATEG","kind":"hidden","x":787.47,"y":-639.95,"z":-20.31,"heading":254.4,"type":53,"fixed":true},
+{"id":6,"model":"CRATEG","kind":"hidden","x":-327.75,"y":3223.81,"z":-20.4,"heading":330.92,"type":53,"fixed":true},
+{"id":7,"model":"CRATEG","kind":"hidden","x":-37.88,"y":3249.94,"z":-19.68,"heading":266.58,"type":53,"fixed":true},
+{"id":8,"model":"CRATEG","kind":"hidden","x":-129.67,"y":2926.63,"z":-20.66,"heading":416.12,"type":53,"fixed":true},
+{"id":9,"model":"CRATEG","kind":"hidden","x":1112.16,"y":-733.86,"z":-13.8,"heading":263.96,"type":53,"fixed":true},
+{"id":10,"model":"CRATEG","kind":"hidden","x":1173.19,"y":2002.2,"z":-24.48,"heading":134.48,"type":53,"fixed":true},
+{"id":11,"model":"CRATEG","kind":"hidden","x":989.7,"y":-1099.75,"z":-17.72,"heading":266.04,"type":53,"fixed":true},
+{"id":12,"model":"CRATEG","kind":"hidden","x":-212.6,"y":2955.21,"z":-20,"heading":254.82,"type":53,"fixed":true}
+]

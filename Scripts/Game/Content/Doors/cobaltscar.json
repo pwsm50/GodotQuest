@@ -1,0 +1,9 @@
+[
+{"id":8,"model":"DRAGCIRCLE200","kind":"scenery","x":-1621.24,"y":-1062.35,"z":293.53,"heading":112,"type":58},
+{"id":36,"model":"TFSWITCH200","kind":"teleporter","x":890.09,"y":-662.04,"z":393.57,"heading":384,"type":58,"to":{"zone":"skyshrine","x":-328,"y":449,"z":43.72,"heading":0}},
+{"id":37,"model":"CRATEG","kind":"hidden","x":835.1,"y":-923.88,"z":298.8,"heading":184.62,"type":53,"fixed":true},
+{"id":38,"model":"CRATEG","kind":"hidden","x":944.43,"y":-922.58,"z":298.8,"heading":492.28,"type":53,"fixed":true},
+{"id":39,"model":"CRATEG","kind":"hidden","x":-471.18,"y":-777.02,"z":75.08,"heading":30.2,"type":53,"fixed":true},
+{"id":40,"model":"CRATEG","kind":"hidden","x":-1146.06,"y":-390.05,"z":76.36,"heading":167.69,"type":53,"fixed":true},
+{"id":41,"model":"CRATEG","kind":"hidden","x":-1494.71,"y":217.39,"z":75.34,"heading":158.11,"type":53,"fixed":true}
+]

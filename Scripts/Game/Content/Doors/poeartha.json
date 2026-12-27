@@ -1,0 +1,7 @@
+[
+{"id":7,"model":"POEHDSWTCH501","kind":"door","x":-139.91,"y":-2038.81,"z":55.9,"heading":384,"type":77,"keys":[28636]},
+{"id":9,"model":"POEDRS500","kind":"teleporter","x":1585.99,"y":-2723.97,"z":0,"heading":128,"type":58,"fixed":true,"to":{"zone":"poearthb","x":-764,"y":333,"z":-59,"heading":132}},
+{"id":10,"model":"POEDRS504","kind":"teleporter","x":1585.99,"y":-2755.98,"z":0,"heading":384,"type":58,"fixed":true,"to":{"zone":"poearthb","x":-764,"y":333,"z":-59,"heading":132}},
+{"id":11,"model":"POEDRS500","kind":"teleporter","x":-1167.47,"y":130.08,"z":43,"heading":318,"type":58,"fixed":true,"to":{"zone":"poearthb","x":-764,"y":333,"z":-59,"heading":132}},
+{"id":12,"model":"POEDRS500","kind":"teleporter","x":-1179.76,"y":258.07,"z":83,"heading":446,"type":58,"incline":257,"to":{"zone":"potranquility","x":2167,"y":-1337,"z":-715,"heading":132}}
+]

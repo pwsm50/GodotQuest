@@ -52,7 +52,7 @@ public static class EqRaceModels
         if (IndexByRoot.TryGetValue(assetsRoot, out EqAssetsIndex? cached)) return cached;
         EqAssetsIndex? index = null;
         try { index = EqAssetsIndex.Load(assetsRoot); }
-        catch (Exception ex) { GD.PushWarning($"Camp Check assets: manifest read failed ({ex.Message})."); }
+        catch (Exception ex) { GD.PushWarning($"EverQuest assets: manifest read failed ({ex.Message})."); }
         IndexByRoot[assetsRoot] = index;
         return index;
     }
@@ -124,7 +124,7 @@ public static class EqRaceModels
         }
         catch (Exception ex)
         {
-            GD.PushWarning($"Camp Check assets: manifest race lookup failed ({ex.Message}).");
+            GD.PushWarning($"EverQuest assets: manifest race lookup failed ({ex.Message}).");
         }
         return null;
     }

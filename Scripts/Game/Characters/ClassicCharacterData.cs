@@ -195,7 +195,7 @@ public sealed class RaceDef
     /// <summary>EQ head texture variants: faces 0..9 (10 faces per race/gender).</summary>
     public int FaceCount { get; init; } = 10;
     public float HeightFeet { get; init; }
-    /// <summary>0.36 m per EQ foot, the approved Camp Check character scale (Wood Elf = 1.80 m).</summary>
+    /// <summary>0.36 m per EQ foot, the approved EverQuest character scale (Wood Elf = 1.80 m).</summary>
     public float HeightMeters => HeightFeet * ClassicHeights.MetersPerFoot;
     public string StartingCities { get; init; } = "";
     public float ExperienceMultiplier { get; init; } = 1f;
@@ -346,7 +346,7 @@ public static class ClassicCharacterData
             "Scholarly people of Odus with high Intelligence and Wisdom but low Strength.");
         yield return Race("Wood Elf", "el", 65, 65, 95, 80, 80, 75, 75, 5.0f, 1.0f, "Kelethin (Greater Faydark)",
             new[] { ClassId.Bard, ClassId.Druid, ClassId.Ranger, ClassId.Rogue, ClassId.Warrior },
-            "Agile forest folk of Kelethin. At 5 ft they are 1.80 m tall, the reference height for Camp Check characters.");
+            "Agile forest folk of Kelethin. At 5 ft they are 1.80 m tall, the reference height for all characters.");
         yield return Race("High Elf", "hi", 55, 65, 85, 70, 95, 92, 80, 6.0f, 1.0f, "Felwithe",
             new[] { ClassId.Cleric, ClassId.Enchanter, ClassId.Magician, ClassId.Paladin, ClassId.Wizard },
             "Noble elves of Felwithe with the highest Wisdom of the good races.");

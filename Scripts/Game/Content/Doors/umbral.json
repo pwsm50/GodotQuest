@@ -1,0 +1,4 @@
+[
+{"id":1,"model":"UMDOOR301","kind":"teleporter","x":-749.88,"y":-1912.31,"z":150,"heading":0,"type":58,"keys":[22198],"to":{"zone":"vexthal","x":-1664,"y":216,"z":-35,"heading":2}},
+{"id":2,"model":"TSFUNGTRANS301","kind":"scenery","x":-2045.85,"y":-824.72,"z":-20.45,"heading":61,"type":58}
+]

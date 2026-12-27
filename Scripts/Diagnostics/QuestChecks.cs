@@ -153,6 +153,7 @@ internal static class QuestChecks
         {
             var stage = new Stage(zone);
             var engine = new QuestEngine(stage);
+            engine.Complained += errors.Add;
             var type = stage.Scripted!.Types.Values.First(t => t.Name == name);
             return (stage, engine, stage.Spawn(type.Id, 0, default)!);
         }
@@ -165,6 +166,11 @@ internal static class QuestChecks
         bool taken = dillEngine.Trade(dill, [12108, 12108], 0);
         Check(taken && !faydark.Pack.Contains(12108) && faydark.Xp > 0, $"two sashes gave {faydark.Xp} experience");
         Check(faydark.Moved.Count > 0, "no faction moved");
+
+        // Tylfon takes two kinds of dagger in any mix and must not hand any of them back.
+        var (lift, tylfonEngine, tylfon) = Meet("gfaydark", "Tylfon");
+        tylfonEngine.Trade(tylfon, [7007, 13346], 200);
+        Check(lift.Pack.SequenceEqual([7021]) && lift.Copper < 100, $"two daggers for Tylfon gave {string.Join(",", lift.Pack)} and {lift.Copper} copper");
 
         // The Journeyman's Boots, and the wrong amount of money.
         var (rathe, hastenEngine, hasten) = Meet("rathemtn", "Hasten Bootstrutter");

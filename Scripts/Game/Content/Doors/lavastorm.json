@@ -1,0 +1,5 @@
+[
+{"id":2,"model":"SOLPLUG","kind":"teleporter","x":331.14,"y":1354.92,"z":122.19,"heading":0,"type":57,"to":{"zone":"soltemple","x":56,"y":250,"z":3,"heading":999}},
+{"id":3,"model":"SOLPLUG","kind":"teleporter","x":331.13,"y":1359.68,"z":145.19,"heading":0,"type":57,"to":{"zone":"soltemple","x":56,"y":250,"z":3,"heading":999}},
+{"id":4,"model":"SOLPLUG","kind":"teleporter","x":484.28,"y":908.04,"z":15.44,"heading":249.88,"type":57,"to":{"zone":"lavastorm","x":483,"y":905,"z":57,"heading":999}}
+]

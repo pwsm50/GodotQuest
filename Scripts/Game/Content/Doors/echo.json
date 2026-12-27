@@ -1,0 +1,16 @@
+[
+{"id":1,"model":"EMELVTOR303","kind":"lever","x":280.75,"y":-1276.16,"z":1.75,"heading":256,"type":40,"incline":324,"trigger":7},
+{"id":2,"model":"EMELVTOR303","kind":"lever","x":281.13,"y":-1275.23,"z":-37.14,"heading":384,"type":40,"incline":58,"trigger":7},
+{"id":3,"model":"ESDOORS301","kind":"door","x":-366.91,"y":656.27,"z":-39.02,"heading":128,"type":16,"trigger":4},
+{"id":4,"model":"ESDOORS301","kind":"door","x":-366.93,"y":625.65,"z":-39.03,"heading":384,"type":16,"trigger":3},
+{"id":5,"model":"EROCKS308","kind":"door","x":-758.1,"y":981.45,"z":-19.91,"heading":256,"type":27},
+{"id":6,"model":"EROCKS309","kind":"door","x":-710.78,"y":951.49,"z":-26.4,"heading":136.95,"type":77},
+{"id":7,"model":"EMELVTOR301","kind":"lift","x":275.06,"y":-1306.43,"z":-42.25,"heading":0,"type":59,"travel":38,"stay":25},
+{"id":14,"model":"EROCKS302","kind":"teleporter","x":1033,"y":1156.27,"z":-128.82,"heading":256,"type":58,"to":{"zone":"fungusgrove","x":-1145,"y":-2328,"z":-308,"heading":128}},
+{"id":15,"model":"EROCKS302","kind":"teleporter","x":1035.95,"y":1139.56,"z":-128.3,"heading":128.93,"type":58,"to":{"zone":"fungusgrove","x":-1145,"y":-2328,"z":-308,"heading":128}},
+{"id":16,"model":"EROCKS302","kind":"teleporter","x":1035.21,"y":1132.46,"z":-124.75,"heading":5.21,"type":58,"incline":250,"to":{"zone":"fungusgrove","x":-1145,"y":-2328,"z":-308,"heading":128}},
+{"id":17,"model":"EROCKS302","kind":"teleporter","x":1036.35,"y":1147.78,"z":-128.63,"heading":503.27,"type":58,"to":{"zone":"fungusgrove","x":-1145,"y":-2328,"z":-308,"heading":128}},
+{"id":18,"model":"EROCKS302","kind":"teleporter","x":1034.15,"y":1162.24,"z":-128.71,"heading":503.27,"type":58,"to":{"zone":"fungusgrove","x":-1145,"y":-2328,"z":-308,"heading":128}},
+{"id":19,"model":"EROCKS302","kind":"teleporter","x":1035,"y":1154.55,"z":-129.38,"heading":128,"type":58,"to":{"zone":"fungusgrove","x":-1145,"y":-2328,"z":-308,"heading":128}},
+{"id":21,"model":"EROCKS309","kind":"door","x":-756.07,"y":997.16,"z":-26.85,"heading":128,"type":77}
+]

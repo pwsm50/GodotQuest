@@ -101,7 +101,7 @@ for (const id of [...usedLists].sort((a, b) => a - b)) {
 // Quest scripts name the spells they cast. A spell may lead to a zone of a later expansion.
 const questsDir = path.join(root, 'Quests');
 for (const file of fs.readdirSync(questsDir, {recursive: true})) if (file.endsWith('.lua'))
-    for (const [, id] of fs.readFileSync(path.join(questsDir, file), 'latin1').matchAll(/(?:CastSpell|SpellFinished|SelfCast)\((\d+)/g)) usedSpells.add(id);
+    for (const [, id] of fs.readFileSync(path.join(questsDir, file), 'latin1').matchAll(/(?:CastSpell|SpellFinished|SelfCast)\((\d+)/g)) usedSpells.add(+id);
 
 const outSpells = {};
 for (const id of usedSpells) if (spells.get(id)?.RecourseLink > 0) usedSpells.add(spells.get(id).RecourseLink);

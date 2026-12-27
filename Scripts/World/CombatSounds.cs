@@ -95,16 +95,24 @@ internal sealed partial class CombatSounds : Node3D
     private void AtPlayer(string name, float volume = 0f) { if (_world.Player is { } player) Play(name, player.GlobalPosition + Vector3.Up, volume); }
     private void AtMob(CombatMob mob, string name, float volume = 0f) => Play(name, new Vector3(mob.X, mob.Y + 1f, mob.Z), volume);
 
-    private void Play(string name, Vector3 at, float volume, string bus = "Master", float vary = .04f)
+    /// <summary>The sound of a door or lift, once or again until it stands still.</summary>
+    internal void AtDoor(string name, ZoneDoors.Placed door, bool repeat)
     {
-        if (name.Length == 0 || _playing >= 16 || DisplayServer.GetName() == "headless" || _shared is not { IsCompletedSuccessfully: true }) return;
-        if (_shared.Result.Get(name) is not { } sound) return;
+        if (Play(name, door.Bounds.GetCenter(), 0f, GameSettings.EnvironmentBus) is not { } player || !repeat) return;
+        player.Finished += () => { if (IsInsideTree() && door.IsMoving) AtDoor(name, door, true); };
+    }
+
+    private AudioStreamPlayer3D? Play(string name, Vector3 at, float volume, string bus = "Master", float vary = .04f)
+    {
+        if (name.Length == 0 || _playing >= 16 || DisplayServer.GetName() == "headless" || _shared is not { IsCompletedSuccessfully: true }) return null;
+        if (_shared.Result.Get(name) is not { } sound) return null;
         var player = new AudioStreamPlayer3D { Stream = sound, Bus = bus, VolumeDb = volume, UnitSize = 9f, MaxDistance = 60f, PitchScale = 1f - vary + Random.Shared.NextSingle() * vary * 2f };
         AddChild(player);
         player.GlobalPosition = at;
         _playing++;
         player.Finished += () => { _playing--; player.QueueFree(); };
         player.Play();
+        return player;
     }
 
     public override void _Process(double delta)

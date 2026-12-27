@@ -110,12 +110,12 @@ public partial class GameplaySession : Node
         {
             int placed = ZoneEqPlacement.Apply(def, _mapper, focus, out int unresolved);
             placementNote = $"eqPlaced={placed} fallbackOffsets={unresolved}";
-            GD.Print($"Camp Check: EQ placement for {_world.ZoneCode} via {Path.GetFileName(_mapper.SourcePath)}: {placed} spawn/line/hall entries converted, {unresolved} kept at fallback offsets.");
+            GD.Print($"EverQuest: EQ placement for {_world.ZoneCode} via {Path.GetFileName(_mapper.SourcePath)}: {placed} spawn/line/hall entries converted, {unresolved} kept at fallback offsets.");
         }
         else
         {
             placementNote = "eqRegions=missing";
-            GD.Print($"Camp Check: no regions map for {_world.ZoneCode}; spawns use approximate offsets.");
+            GD.Print($"EverQuest: no regions map for {_world.ZoneCode}; spawns use approximate offsets.");
         }
         ZoneContentSummary = $"zone={def.ZoneCode} npcs={def.Npcs.Count} mobs={def.Npcs.FindAll(n => n.IsAttackable).Count} " +
                              $"quests={def.Quests.Count} roam={def.RoamPaths.Count} lines={def.ZoneLines.Count}" +
@@ -233,7 +233,7 @@ public partial class GameplaySession : Node
 
         Feedback = new CombatFeedback(_world,this);
         AddChild(Feedback);
-        AddChild(new CombatSounds(_world, this));
+        AddChild(Sounds = new CombatSounds(_world, this));
         WireEvents();
         RegisterEditablePanels();
         _world.Hud.EnableWindowHandles();
@@ -260,7 +260,7 @@ public partial class GameplaySession : Node
                  $"zone={_world.ZoneCode} content=[{ZoneContentSummary}] abilities={Character.KnownAbilityIds.Count} gear={Character.EquippedItemIds.Count} " +
                  $"startFallback={_startFallback} guildHall=\"{_start.GuildHallName}\"");
         if (_startFallback)
-            GD.PushWarning("Camp Check: " + notice);
+            GD.PushWarning("EverQuest: " + notice);
         ShowMessage($"Welcome to {_world.Meta.ZoneName}, {Character.Name}. Press H at your guild master, Tab to target, Q to attack.");
     }
 
@@ -346,6 +346,7 @@ public partial class GameplaySession : Node
         WireItemEffects();
         WireFactions();
         WireSkyTravel();
+        WireDoors();
         WireQuests();
         Combat.PlayerDied += OnPlayerDied;
         Combat.DamageDealt += OnDamageDealt;
@@ -404,7 +405,7 @@ public partial class GameplaySession : Node
     {
         if (control == null) return;
         try { UiEdit.Register(id, displayName, control); }
-        catch (Exception ex) { GD.PushWarning($"Camp Check UI edit: could not register '{id}': {ex.Message}"); }
+        catch (Exception ex) { GD.PushWarning($"EverQuest UI edit: could not register '{id}': {ex.Message}"); }
     }
 
     // ------------------------------------------------------------------------------------------------ events
@@ -597,7 +598,7 @@ public partial class GameplaySession : Node
             if (HandOver(npc)) return;
             SelectTarget(npc);
         }
-        else if (!ClickGround(screenPos)) ClickPlatform(screenPos);
+        else if (!ClickGround(screenPos) && !ClickDoor(screenPos)) ClickPlatform(screenPos);
     }
 
     private void UpdateTargetFrame()
@@ -674,6 +675,10 @@ public partial class GameplaySession : Node
             case Key.Q:
             case Key.F:
                 ToggleAutoAttack();
+                GetViewport().SetInputAsHandled();
+                break;
+            case Key.U:
+                UseNearestDoor();
                 GetViewport().SetInputAsHandled();
                 break;
             case Key.X:
@@ -1095,6 +1100,7 @@ public partial class GameplaySession : Node
         TickGuards(step);
         TickBots(step);
         TickMobPets(step);
+        TickDoors(step);
         ShowBlindness();
 
         if (Character.IsAlive && _reviveTimer <= 0f)
@@ -1219,11 +1225,11 @@ public partial class GameplaySession : Node
                 _lastZoneMsg = msg;
                 ShowMessage(msg, 5.0);
             }
-            GD.Print($"Camp Check: zone line {line.Id} -> {to} (not converted)");
+            GD.Print($"EverQuest: zone line {line.Id} -> {to} (not converted)");
             return;
         }
         ShowMessage($"Crossing into {line.ToZoneName}...", 3.0);
-        GD.Print($"Camp Check: zone line {line.Id} -> {to}");
+        GD.Print($"EverQuest: zone line {line.Id} -> {to}");
         ZoneChangeRequested?.Invoke(line);
     }
 
@@ -1263,7 +1269,7 @@ public partial class GameplaySession : Node
     private string BuildDiagnosticsReport()
     {
         var sb = new StringBuilder();
-        sb.AppendLine("CAMP CHECK DIAGNOSTICS + TELEMETRY REPORT");
+        sb.AppendLine("EVERQUEST DIAGNOSTICS + TELEMETRY REPORT");
         sb.AppendLine($"Generated (UTC): {DateTime.UtcNow:yyyy-MM-dd HH:mm:ss}");
         sb.AppendLine();
         sb.AppendLine("=== ANIMATION SPEED ===");

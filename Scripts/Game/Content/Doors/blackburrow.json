@@ -1,0 +1,14 @@
+[
+{"id":4,"model":"BBDOOR2","kind":"door","x":-236.08,"y":-70.35,"z":0,"heading":256,"type":0},
+{"id":10,"model":"BBDOOR2","kind":"door","x":324.65,"y":237.89,"z":-128.95,"heading":384,"type":5},
+{"id":14,"model":"PAWPORTC","kind":"door","x":371.85,"y":170.49,"z":-128.95,"heading":256,"type":5},
+{"id":16,"model":"PAWPORTC","kind":"door","x":284.48,"y":78.98,"z":-136.94,"heading":122.84,"type":65},
+{"id":20,"model":"DOOR620X20","kind":"door","x":130.25,"y":123.35,"z":-37.98,"heading":499,"type":0},
+{"id":24,"model":"PAWPORTC","kind":"door","x":111.16,"y":294.7,"z":-37.98,"heading":256,"type":0},
+{"id":29,"model":"DOOR620X20","kind":"door","x":-103.51,"y":-35.75,"z":-37.73,"heading":132,"type":0},
+{"id":30,"model":"DOOR620X20","kind":"door","x":-172.11,"y":68.07,"z":-147.94,"heading":128,"type":5},
+{"id":31,"model":"DOOR620X20","kind":"door","x":-222.86,"y":-7.57,"z":-37.97,"heading":0,"type":0},
+{"id":33,"model":"DOOR620X20","kind":"door","x":8.3,"y":-41.48,"z":-37.98,"heading":18.88,"type":0},
+{"id":34,"model":"COMTORCH304","kind":"teleporter","x":150,"y":165,"z":-158.94,"heading":0,"type":58,"to":{"zone":"jaggedpine","x":2730,"y":270,"z":-2,"heading":84},"outOfEra":true},
+{"id":35,"model":"ACRUBY301","kind":"teleporter","x":150,"y":165,"z":-149.94,"heading":204.2,"type":58,"to":{"zone":"jaggedpine","x":2730,"y":270,"z":-2,"heading":84},"outOfEra":true}
+]

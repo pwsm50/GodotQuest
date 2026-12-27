@@ -1,0 +1,7 @@
+[
+{"id":1,"model":"PORTC2","kind":"door","x":-369.15,"y":-1345.99,"z":-5,"heading":256,"type":75},
+{"id":2,"model":"DRAWBRIDGE1","kind":"door","x":-520.91,"y":-1366.52,"z":-8.99,"heading":0,"type":30},
+{"id":3,"model":"BLOCK10C","kind":"trap","x":-241.38,"y":-625.94,"z":-74.46,"heading":384,"type":140,"inverted":true},
+{"id":4,"model":"PORTC1","kind":"door","x":-823.93,"y":-1172.66,"z":74.97,"heading":0,"type":76},
+{"id":5,"model":"GIANTLEV","kind":"lever","x":-537.36,"y":-1237.41,"z":14,"heading":256,"type":40,"trigger":2}
+]

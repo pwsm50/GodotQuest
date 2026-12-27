@@ -162,7 +162,18 @@ internal sealed partial class QuestEngine
         foreach (string check in new[] { "check_turn_in", "count_handed_item" })
         {
             var original = items.Get(check);
-            items[check] = Command((context, a) => { _checks++; return Rehearses ? Rehearsed(check, a) : context.Call(original, Rest(a)); });
+            items[check] = Command((context, a) =>
+            {
+                _checks++;
+                if (Rehearses) return Rehearsed(check, a);
+                // The original sets items aside even when the set is not complete, and several tries in a row
+                // would set the same item aside again.
+                var kept = a.Creature(0)?.Kept;
+                int before = kept?.Count ?? 0;
+                var result = context.Call(original, Rest(a));
+                if (kept != null && check == "check_turn_in" && !result.CastToBool() && kept.Count > before) kept.RemoveRange(before, kept.Count - before);
+                return result;
+            });
         }
         var give = items.Get("return_items");
         items["return_items"] = Command((context, a) =>

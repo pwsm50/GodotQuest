@@ -218,15 +218,15 @@ public partial class MainMenuScreen : CanvasLayer
             _root.Resized += CenterWelcome;
             CenterWelcome();
             At(_titlePage, CourtTheme.Seal(), 200, 0, 500, 160);
-            Txt(_titlePage, "CAMP CHECK", 0, 168, 900, 92, 64, Gold, true, Center, space: 10);
+            Txt(_titlePage, "EverQuest", 0, 168, 900, 92, 64, Gold, true, Center, space: 10);
             Rule(_titlePage, 155, 300, 590);
             Btn(_titlePage, "Create Character", 230, 362, 440, 82, ShowCreation, true, 30);
             return;
         }
 
         int selected = 0;
-        var page = _titlePage = Window(_root, 1880, 1310, "CHARACTER SELECT", "Camp Check", "person",
-            () => QuitRequested?.Invoke(), out var badge, out _, "Drag to rotate    •    Scroll to zoom", "Camp Check");
+        var page = _titlePage = Window(_root, 1880, 1310, "CHARACTER SELECT", "EverQuest", "person",
+            () => QuitRequested?.Invoke(), out var badge, out _, "Drag to rotate    •    Scroll to zoom", "EverQuest");
         badge.Text = _saves.Count == 1 ? "1 character" : $"{_saves.Count} characters";
         Box(page, 44, 202, 770, 994);
         Box(page, 105, 352, 648, 648, "10161d", "2c2822", 324);

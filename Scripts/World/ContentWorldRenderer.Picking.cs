@@ -11,7 +11,7 @@ public partial class ContentWorldRenderer
         Vector3 origin = camera.ProjectRayOrigin(mouse);
         Vector3 ray = camera.ProjectRayNormal(mouse);
         float far = camera.Far / Math.Max(.001f, -ray.Dot(camera.GlobalBasis.Z));
-        using var query = PhysicsRayQueryParameters3D.Create(origin, origin + ray * far, 1);
+        using var query = PhysicsRayQueryParameters3D.Create(origin, origin + ray * far, 1 | ZoneDoors.PickLayer);
         var wall = GetWorld3D().DirectSpaceState.IntersectRay(query);
         if (wall.Count != 0) far = origin.DistanceTo(wall["position"].AsVector3());
         SpawnedNpc? best = null;

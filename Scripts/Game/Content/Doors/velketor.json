@@ -1,0 +1,10 @@
+[
+{"id":22,"model":"DROVDOOR200","kind":"door","x":-122.55,"y":-12.04,"z":1,"heading":384,"type":0},
+{"id":23,"model":"DROVDOOR200","kind":"door","x":116.75,"y":-23.84,"z":2,"heading":128,"type":0},
+{"id":30,"model":"DROVDOOR200","kind":"door","x":-76.72,"y":135.71,"z":-33.87,"heading":386,"type":0},
+{"id":32,"model":"DROVDOOR200","kind":"door","x":-76.97,"y":94.64,"z":-33.75,"heading":385,"type":0},
+{"id":34,"model":"DROVDOOR200","kind":"door","x":258.93,"y":47.75,"z":-9.9,"heading":256,"type":0},
+{"id":35,"model":"DRDOOR201","kind":"door","x":-12.96,"y":-99.09,"z":2,"heading":256,"type":0},
+{"id":36,"model":"DRDOOR201","kind":"door","x":147.9,"y":125.55,"z":-61.92,"heading":0,"type":0},
+{"id":42,"model":"DROVDOOR200","kind":"door","x":-76.95,"y":175.85,"z":-33.94,"heading":384,"type":0}
+]

@@ -1,0 +1,14 @@
+[
+{"id":1,"model":"CRATEG","kind":"hidden","x":-232.6,"y":252.63,"z":-179.1,"heading":486.98,"type":53,"fixed":true},
+{"id":2,"model":"CRATEG","kind":"hidden","x":-834.86,"y":27.33,"z":-81.13,"heading":310.42,"type":53,"fixed":true},
+{"id":3,"model":"CRATEG","kind":"hidden","x":-347.28,"y":152.57,"z":2.68,"heading":511.88,"type":53,"fixed":true},
+{"id":4,"model":"CRATEG","kind":"hidden","x":-879.05,"y":-2.69,"z":-81.36,"heading":283.08,"type":53,"fixed":true},
+{"id":5,"model":"CRATEG","kind":"hidden","x":5.33,"y":261.39,"z":-179.08,"heading":264.84,"type":53,"fixed":true},
+{"id":6,"model":"KNBOOKC101","kind":"hidden","x":-415.51,"y":158.08,"z":-181.81,"heading":0,"type":54},
+{"id":7,"model":"KNBOOKC101","kind":"hidden","x":-426.77,"y":158.15,"z":-181.89,"heading":0,"type":54},
+{"id":8,"model":"KNBOOKC101","kind":"hidden","x":-311.88,"y":14.34,"z":1,"heading":0,"type":54},
+{"id":9,"model":"KNBOOKC101","kind":"hidden","x":-303.5,"y":20.69,"z":1,"heading":384,"type":54},
+{"id":10,"model":"KNBOOKC101","kind":"hidden","x":-310.88,"y":28.07,"z":1,"heading":256,"type":54},
+{"id":11,"model":"KNBOOKC101","kind":"hidden","x":-317.39,"y":21.54,"z":1,"heading":128,"type":54},
+{"id":12,"model":"CRATEG","kind":"hidden","x":-314.4,"y":416.1,"z":-179.11,"heading":389.04,"type":53,"fixed":true}
+]

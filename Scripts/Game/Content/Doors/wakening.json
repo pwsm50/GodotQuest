@@ -1,0 +1,7 @@
+[
+{"id":1,"model":"CRATEG","kind":"hidden","x":-1122.61,"y":367.03,"z":-166.52,"heading":50.23,"type":53,"fixed":true},
+{"id":2,"model":"CRATEG","kind":"hidden","x":-939.15,"y":367.9,"z":-166.29,"heading":450.63,"type":53,"fixed":true},
+{"id":3,"model":"CRATEG","kind":"hidden","x":-939.19,"y":551.63,"z":-166.26,"heading":256.37,"type":53,"fixed":true},
+{"id":4,"model":"POGTREE200","kind":"teleporter","x":-1069.3,"y":467.83,"z":-25,"heading":379.02,"type":58,"to":{"zone":"growthplane","x":3019,"y":-2493,"z":-21,"heading":256}},
+{"id":5,"model":"CRATEG","kind":"hidden","x":-1122.83,"y":551.68,"z":-166.79,"heading":303.68,"type":53,"fixed":true}
+]

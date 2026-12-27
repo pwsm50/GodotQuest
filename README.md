@@ -1,4 +1,4 @@
-# Camp Check — Godot Port (Classic Gameplay Slice)
+# EverQuest — Godot Port (Classic Gameplay Slice)
 
 **Looking for work to pick up?** See the [to-do list](TODO.md) for known gaps and the working rules for AI assistants.
 
@@ -18,7 +18,7 @@ See the [Greater Faydark population handoff](docs/reference/gfaydark-population.
 
 See the [changelog and developer handoff](CHANGELOG.md) for recent changes, code locations, save compatibility and outstanding checks.
 
-Godot **4.8 .NET (C#)** port of Camp Check. The Phase 0 performance gate passed on the real PC (`avgFps 311.58`, `low1Fps 90.03`, `loadSeconds 1.963` at 3440×1440 on an RTX 3070 Laptop with 500 mobs).
+Godot **4.8 .NET (C#)** port of EverQuest. The Phase 0 performance gate passed on the real PC (`avgFps 311.58`, `low1Fps 90.03`, `loadSeconds 1.963` at 3440×1440 on an RTX 3070 Laptop with 500 mobs).
 
 Run `.\run.cmd game` to build and play. Create a character or choose a saved character and press **Enter World**. New characters start at their guild hall. **Escape → Exit to Character Select** saves and returns to the roster.
 
@@ -218,6 +218,7 @@ Controls:
 | **1–0, -, =** / **PageUp/PageDown** | Use ability slot / switch the keyboard to another hotbar |
 | **E** | Character sheet with attributes, modifier tooltips, equipment slots and 3D doll |
 | **V** | Scrollable class spellbook with drag-to-hotbar assignment, optional locked entries, sorting and filters for name, type, level range and category (Buffs, Direct Damage, DoT, HoT, Heal, Debuff, Crowd Control, Pet, Utility, Song) |
+| **U** | Use the nearest door or lever |
 | **J** | Quest journal |
 | **M** | World map (Esc closes) |
 | **K** | Toggle UI edit mode (move/resize on a 5 unit grid, lock, hide, reset; saved to `user://ui_layout.cfg`) |

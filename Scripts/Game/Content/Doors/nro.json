@@ -1,0 +1,7 @@
+[
+{"id":1,"model":"BBDOOR1","kind":"door","x":149.75,"y":3176.75,"z":-27.6,"heading":384,"type":0},
+{"id":2,"model":"BBDOOR1","kind":"door","x":469.93,"y":3413.8,"z":-26.61,"heading":128,"type":0},
+{"id":4,"model":"NRODOCK","kind":"scenery","x":-858.09,"y":783.29,"z":-2.99,"heading":9,"type":55},
+{"id":9,"model":"EKTOWER","kind":"scenery","x":121.75,"y":-955.25,"z":-162.25,"heading":324,"type":57},
+{"id":10,"model":"BBDOOR1","kind":"door","x":-90.65,"y":3419.94,"z":-24.67,"heading":256,"type":0}
+]

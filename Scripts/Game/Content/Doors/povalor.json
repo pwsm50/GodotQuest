@@ -1,0 +1,11 @@
+[
+{"id":2,"model":"POVGLASDR500","kind":"scenery","x":360.02,"y":1839.9,"z":105.76,"heading":128,"type":8,"fixed":true},
+{"id":3,"model":"HOHTELEPORT501","kind":"teleporter","x":656.53,"y":4275.62,"z":-90.23,"heading":253.92,"type":58,"size":89,"to":{"zone":"hohonora","x":-2755,"y":0,"z":0,"heading":128}},
+{"id":4,"model":"POVDOOR500","kind":"door","x":-0.02,"y":-255.05,"z":54.57,"heading":0,"type":2},
+{"id":5,"model":"POVDOOR500","kind":"door","x":64.68,"y":711.57,"z":194.8,"heading":0,"type":2},
+{"id":6,"model":"POVDRTELE500","kind":"scenery","x":360.13,"y":2088.59,"z":157.35,"heading":256,"type":58,"fixed":true},
+{"id":8,"model":"TMLEVER500","kind":"lever","x":304,"y":1802,"z":164,"heading":256,"type":40,"fixed":true},
+{"id":9,"model":"TMLEVER500","kind":"lever","x":375,"y":1909,"z":166,"heading":0,"type":40,"fixed":true},
+{"id":10,"model":"POVGSTONE500","kind":"teleporter","x":160.78,"y":-1316.41,"z":51.88,"heading":325,"type":58,"size":125,"to":{"zone":"potranquility","x":-50,"y":-181,"z":-616,"heading":153}},
+{"id":11,"model":"POVDRAGDR500","kind":"scenery","x":360.57,"y":2697.99,"z":37.5,"heading":256,"type":30,"fixed":true}
+]
