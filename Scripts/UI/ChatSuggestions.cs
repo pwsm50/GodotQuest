@@ -1,3 +1,4 @@
+using CampCheck.Game.Items;
 using Godot;
 using static CampCheck.UI.Folio;
 
@@ -6,11 +7,13 @@ namespace CampCheck.UI;
 internal partial class ChatUI
 {
     private static readonly string[] Commands = (
-        "help ? kill bot summongroup summonraid invite kick leave groupcreate raidcreate raidinvite raidkick groupleader raiddisband raidloot raid rs loot lootrules macros macro stopmacro moblog logmob moblogclear clearmoblog logs log " +
+        "help ? kill give bot summongroup summonraid invite kick leave groupcreate raidcreate raidinvite raidkick groupleader raiddisband raidloot raid rs loot lootrules macros macro stopmacro moblog logmob moblogclear clearmoblog logs log " +
         "say s em me emote sh shout ooc auc auction g gsay group gu guildsay t tell hail h " +
         "newchat renamechat clear tar target con consider assist ass attack autoattack cast doability melody stopsong " +
         "sit stand duck book inventory map journal loc location who w time random ran roll camp " +
         "1 2 3 4 5 6 7 8 9 10 11 12").Split(' ').Select(c=>"/"+c).ToArray();
+    private const string Give="/give ";
+    private const int MostItems=200;
     internal Func<IEnumerable<string>>? MacroNames;
     private readonly List<string> _matches=new();
     private readonly List<Label> _rows=new();
@@ -34,6 +37,13 @@ internal partial class ChatUI
     internal static IEnumerable<string> Match(string prefix,IEnumerable<string>? names=null)
     {
         if(!prefix.StartsWith('/')) return [];
+        if(prefix.StartsWith(Give,StringComparison.OrdinalIgnoreCase))
+        {
+            string item=prefix[Give.Length..];
+            // Nothing is left to complete once a full name is followed by a space or a count.
+            bool complete=item.EndsWith(' ') ? ItemSearch.Catalog.Named(item)!=null : ItemSearch.Catalog.Named(item)==null && ItemSearch.Catalog.Exact(item)!=null;
+            return complete ? [] : ItemSearch.Catalog.Find(item,MostItems,out _).Select(e=>Give+e.Label);
+        }
         var options=prefix.StartsWith("/macro ",StringComparison.OrdinalIgnoreCase)
             ? (names??[]).Select(n=>"/macro "+n)
             : Commands.AsEnumerable();
@@ -50,6 +60,8 @@ internal partial class ChatUI
 
     private static string Hint(string cmd)=>cmd switch
     {
+        _ when cmd.StartsWith(Give)=>ItemSearch.Catalog.Named(cmd[Give.Length..])?.Item.ItemType ?? "",
+        "/give"=>"debug · item name [count]",
         "/macro"=>"name · run saved macro",
         "/macros"=>"open editor",
         "/stopmacro"=>"cancel sequence",
@@ -89,7 +101,8 @@ internal partial class ChatUI
             if(!row.Visible) continue;
             bool active=_first+i==_selected;
             string c=_matches[_first+i];
-            row.Text=(active?"  ›  ":"     ")+c+"     "+Hint(c);
+            // The rows are narrow, so a list of items leaves out the command.
+            row.Text=(active?"  ›  ":"     ")+(c.StartsWith(Give) ? c[Give.Length..] : c)+"     "+Hint(c);
             row.AddThemeColorOverride("font_color",new Color(active ? Gold : White));
             row.AddThemeStyleboxOverride("normal",Style(active?"30291f":"00000000","00000000",6,0));
         }
@@ -111,6 +124,10 @@ internal partial class ChatUI
         if(e is InputEventKey {Pressed:true} k)
         {
             if(k.Keycode==Key.Tab) { Complete(); return true; }
+            // Enter gives the item that was typed, or first fills in the highlighted one.
+            string text=_active.Input.Text;
+            if(k.Keycode is Key.Enter or Key.KpEnter && text.StartsWith(Give,StringComparison.OrdinalIgnoreCase) &&
+                (_selected>0 || ItemSearch.Catalog.Resolve(text[Give.Length..])==null)) { Complete(); return true; }
             change=k.Keycode switch { Key.Down=>1,Key.Up=>-1,Key.Pagedown=>7,Key.Pageup=>-7,_=>0 };
         }
         if(e is InputEventMouseButton {Pressed:true} m && _suggest.GetGlobalRect().HasPoint(m.Position))

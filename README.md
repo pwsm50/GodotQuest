@@ -140,6 +140,7 @@ With debug mode enabled, target a living attackable mob and enter `/kill`. This 
 - Under **F8 → Placeholders**, search the current zone by the desired mob's name. Select a row to preview the live count, then choose **Kill all placeholders** for one pass with normal kill rewards. Use **Teleport** first for another zone. The search uses weighted spawn slots, timed sets and direct death triggers. Other named mobs sharing the same slots can be placeholders. The selected name is spared. Respawn timers, time windows and spawn chances still apply.
 - Search for a mob by name. Choose **Next appearance** if multiple models share a name. Double-click a row or choose **Spawn ahead** to spawn a persistent enemy five meters ahead and target it.
 - Race, class and face changes **save to the current character** when you choose **Apply character**. Options follow character creation rules. A new class gets starter gear. Returning to a class restores its bag, equipment, skills, abilities and hotbars.
+- Under **F8 → Give items**, search every item by name, set an amount and double-click a row or choose **Give item**. In chat, use `/give item name [count]`. Items that share a name show their id in brackets. The inventory takes what fits.
 - Search for a zone and double-click or choose **Teleport**. The first visit builds missing cache data from local assets. Wait for preparation to finish. Returning to a visited zone reloads its saved population.
 
 ## Manual commands (reference)

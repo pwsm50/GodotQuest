@@ -24,6 +24,8 @@ Use + or `/newchat Combat` to create a window. Right-click its background or cli
 
 Type / to browse commands. Keep typing to filter by prefix, including numeric first-bar shortcuts /1 through /12. Arrow keys, Page Up/Down or the wheel navigate results. Tab or a click completes a suggestion. Enter sends the text you typed. Use /macro followed by a space to search saved names.
 
+With Debug Mode on, /give followed by part of an item name searches every item. Any words of the name will do, in any order. Enter fills in the highlighted name if the text does not yet point to one item, and gives the item if it does. A number after the name is the count, up to 1000.
+
 ## Macros
 
 Open /macros. Choose New macro, enter a name and add one action per line. The dropdown lists learned abilities, spells and songs. Save, then drag the saved name onto any hotbar. Run via the hotbar, Save & run or /macro followed by the name. /stopmacro cancels remaining steps. One sequence runs at a time. Starting another replaces it. Death stops the sequence and zone changes discard running steps and timers.

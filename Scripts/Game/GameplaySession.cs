@@ -757,6 +757,7 @@ public partial class GameplaySession : Node
             DebugTools.ChangeCharacter += next => DebugCharacterRequested?.Invoke(next);
             DebugTools.Travel += zone => DebugTravelRequested?.Invoke(zone);
             DebugTools.AllAbilitiesChanged += SetAllAbilities;
+            DebugTools.Give += GiveItem;
             DebugTools.PickIcons += () =>
             {
                 if (IconPicker == null)

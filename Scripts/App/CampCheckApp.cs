@@ -176,6 +176,15 @@ public abstract partial class CampCheckApp : Node3D
                 catch (Exception e) { GD.Print("INV failed "+e); GetTree().Quit(1); }
                 return;
             }
+            if (OS.GetEnvironment("CAMP_CHECK_GIVE_ONLY") == "1")
+            {
+                await StartWorldAsync(opts,false,CreateDefaultDraft(),"gfaydark",null,"Item giver checks");
+                if (_session?.Gameplay is not {} giveGame) { GetTree().Quit(1); return; }
+                bool shown = DisplayServer.GetName() != "headless";
+                try { await GiveItemChecks.Run(giveGame,name => shown ? CaptureAsync(name) : Task.CompletedTask); GetTree().Quit(0); }
+                catch (Exception e) { GD.Print("GIVE failed "+e); GetTree().Quit(1); }
+                return;
+            }
             if (OS.GetEnvironment("CAMP_CHECK_DEBUGTOOLS_ONLY") == "1")
             {
                 await StartWorldAsync(opts,false,CreateDefaultDraft(),"gfaydark",null,"Debug tool checks");

@@ -1,5 +1,6 @@
 using CampCheck.Game.Characters;
 using CampCheck.Game.Content;
+using CampCheck.Game.Items;
 using CampCheck.Player;
 using CampCheck.Shared;
 using CampCheck.World;
@@ -43,6 +44,13 @@ internal partial class DebugWindow : CanvasLayer
     public event Action<NpcDef>? Spawn;
     public event Action<CharacterDraft>? ChangeCharacter;
     public event Action<EqZoneRef>? Travel;
+    internal event Action<ItemDef,int>? Give;
+    private const int MostItems=200;
+    private Button _giveTab=null!,_give=null!;
+    private LineEdit _itemSearch=null!;
+    private ItemList _items=null!;
+    private SpinBox _amount=null!;
+    internal (Button Tab,LineEdit Search,ItemList List,SpinBox Amount,Button Give) ItemsForTest=>(_giveTab,_itemSearch,_items,_amount,_give);
 
     public DebugWindow(WorldSession world, CharacterDraft draft, List<string> placeholderNames, Func<string,bool,int> placeholders)
     {
@@ -124,19 +132,14 @@ internal partial class DebugWindow : CanvasLayer
         var status=Box(p,38,1124,1684,66);
         _status=Txt(status,"",18,0,1648,66,22,Gold);
         Report($"{mobNames.Count} mob names    ·    {zones.Count} zones    ·    Choose a name or search.");
-        void Browser(int x,string title,List<string> names,string action,Action<int> select,Action<int>? changed=null,Button? appearances=null)
+        void Browser(Control p,int x,string title,List<string> names,string action,Action<int> select,Action<int>? changed=null,Button? appearances=null)
         {
             Box(p,x,194,568,756);
-            if(appearances==null) Section(p,title,x+22,216,524);
+            if(title.Length>0) Section(p,title,x+22,216,524);
             var search=At(p,new LineEdit {ClearButtonEnabled=true,PlaceholderText="Search by name"},x+22,269,524,64);
             Field(search,22);
             var list=At(p,new ItemList {AllowSearch=false,FocusMode=Control.FocusModeEnum.None},x+22,347,524,426);
-            list.AddThemeStyleboxOverride("panel",Style("090b10","2e2a22"));
-            list.AddThemeStyleboxOverride("selected",Highlight());
-            list.AddThemeColorOverride("font_color",new Color(White));
-            list.AddThemeColorOverride("font_selected_color",new Color(Gold));
-            list.AddThemeFontSizeOverride("font_size",22);
-            list.AddThemeConstantOverride("v_separation",10);
+            Dress(list);
             bool clearing=false;
             var source=names;
             var filtered=new List<int>();
@@ -213,7 +216,7 @@ internal partial class DebugWindow : CanvasLayer
             variant=(variant+1)%group.Count;
             Report($"{current}   ·   Appearance {variant+1} of {group.Count}");
         },size:20);
-        Browser(559,"SPAWN MOB",mobNames,"Spawn ahead",i=>{
+        Browser(p,559,"",mobNames,"Spawn ahead",i=>{
             var mob=variants[mobNames[i]][variant];
             Spawn?.Invoke(mob);
         },i=>{
@@ -221,8 +224,82 @@ internal partial class DebugWindow : CanvasLayer
             variant=0;
             cycle.Disabled=i<0 || variants[current].Count<=1;
         },cycle);
-        Txt(p,"First visit prepares the zone locally.",1174,789,518,54,21,Muted);
-        Browser(1152,"TELEPORT",zones.Select(z=>z.Name).ToList(),"Teleport",i=>Travel?.Invoke(zones[i]));
+        Control Page()=>At(p,new Control {MouseFilter=Control.MouseFilterEnum.Ignore},0,0,1760,1290);
+        Control travel=Page(),items=Page();
+        Browser(travel,1152,"",zones.Select(z=>z.Name).ToList(),"Teleport",i=>Travel?.Invoke(zones[i]));
+        Txt(travel,"First visit prepares the zone locally.",1174,789,518,54,21,Muted);
+        BuildItems(items);
+        var travelTab=Btn(p,"Teleport",1174,204,240,54,()=>{},true,21);
+        _giveTab=Btn(p,"Give items",1424,204,274,54,()=>{},false,21);
+        void Switch(bool giving)
+        {
+            Mark(travelTab,!giving);
+            Mark(_giveTab,giving);
+            travel.Visible=!giving;
+            items.Visible=giving;
+            if(giving && _items.ItemCount==0) FindItems("");
+        }
+        travelTab.Pressed+=()=>Switch(false);
+        _giveTab.Pressed+=()=>Switch(true);
+        Switch(false);
+    }
+
+    private readonly List<ItemDef> _found=[];
+    private Label _itemCount=null!;
+
+    private void BuildItems(Control p)
+    {
+        Box(p,1152,194,568,756);
+        _itemSearch=At(p,new LineEdit {ClearButtonEnabled=true,PlaceholderText="Search every item by name"},1174,269,524,64);
+        Field(_itemSearch,22);
+        _itemSearch.TextChanged+=FindItems;
+        _items=At(p,new ItemList {AllowSearch=false,FocusMode=Control.FocusModeEnum.None},1174,347,524,426);
+        Dress(_items);
+        _items.ItemActivated+=_=>GiveSelected();
+        _itemCount=Txt(p,"",1174,789,290,54,21,Muted);
+        Txt(p,"Amount",1464,789,86,54,21,White);
+        _amount=At(p,new SpinBox {MinValue=1,MaxValue=ItemSearch.MaxCount,Step=1,Value=1},1554,787,144,58);
+        Field(_amount.GetLineEdit(),22);
+        _give=Btn(p,"Give item",1174,863,524,62,GiveSelected,true);
+        _actions.Add(_give);
+    }
+
+    private void FindItems(string term)
+    {
+        // A list of every item would be slow to fill, and nobody reads that far.
+        var found=ItemSearch.Catalog.Find(term,MostItems,out int total);
+        _items.Clear();
+        _found.Clear();
+        foreach(var entry in found)
+        {
+            _found.Add(entry.Item);
+            int row=_items.AddItem(entry.Label);
+            _items.SetItemTooltip(row,$"{entry.Item.ItemType}\n{entry.Item.Description}".Trim());
+        }
+        if(found.Count>0) _items.Select(0);
+        _items.GetVScrollBar().Value=0;
+        _itemCount.Text=total>found.Count ? $"First {found.Count} of {total:N0}" : $"{total:N0} items";
+    }
+
+    private void GiveSelected()
+    {
+        if(_busy || !Visible) return;
+        if(_items.GetSelectedItems() is not [var row] || row>=_found.Count) { Report("Select an item first."); return; }
+        _itemSearch.ReleaseFocus();
+        // A typed amount counts even if Enter was not pressed.
+        _amount.Apply();
+        _amount.GetLineEdit().ReleaseFocus();
+        Give?.Invoke(_found[row],(int)_amount.Value);
+    }
+
+    private static void Dress(ItemList list)
+    {
+        list.AddThemeStyleboxOverride("panel",Style("090b10","2e2a22"));
+        list.AddThemeStyleboxOverride("selected",Highlight());
+        list.AddThemeColorOverride("font_color",new Color(White));
+        list.AddThemeColorOverride("font_selected_color",new Color(Gold));
+        list.AddThemeFontSizeOverride("font_size",22);
+        list.AddThemeConstantOverride("v_separation",10);
     }
 
     private void RefreshChoices()

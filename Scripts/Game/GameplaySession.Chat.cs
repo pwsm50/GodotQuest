@@ -164,6 +164,7 @@ public partial class GameplaySession
                             !enemy.IsAlive || !enemy.IsAttackable) Info("Target a living, attackable mob first.");
                     else Combat.DebugKill(enemy);
                     break;
+                case "/give": GiveCommand(arg); break;
                 case "/bot": BotCommand(arg); break;
                 case "/summongroup": SummonParty(false); break;
                 case "/summonraid": SummonParty(true); break;
@@ -236,6 +237,7 @@ public partial class GameplaySession
                     Info("/macros opens the editor · /macro name · /stopmacro · /1 through /12 cast first-bar abilities");
                     Info("/moblog [note] · /moblogclear archives reports · /logs shows files");
                     Info("/kill · Debug Mode only · defeat your targeted mob with normal kill rewards");
+                    Info("/give item name [count] · Debug Mode only · puts any item in your inventory");
                     Info("/bot [count] · /bot list · /bot clear · /bot group Kessa Orlen");
                     Info("/summongroup · /summonraid · test players with one free spot · /tell Kessa invite please asks to join");
                     Info("/invite · /kick · /leave · /raidinvite · /raidkick · /groupleader · /raidloot · /raiddisband");

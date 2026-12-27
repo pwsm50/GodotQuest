@@ -1,5 +1,9 @@
 # Camp Check changelog
 
+## Unreleased — Give yourself any item in debug mode
+
+The debug window (F8) has a Give items tab beside Teleport. Search every item in the game by name, set an amount and click Give item. In chat, `/give` does the same and suggests item names while you type, as in `/give bone chips 20`. Both need debug mode. What does not fit in the inventory is not given.
+
 ## Unreleased — Group and raid windows, and asking for an invite
 
 The group window has no header, Leave button or separate boxes around its members. Each member keeps a row for buffs and debuffs, so nothing moves when they run out. Click a member to target them, and drag anywhere on the window to move it.
