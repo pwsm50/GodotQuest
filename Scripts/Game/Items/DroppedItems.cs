@@ -41,6 +41,8 @@ internal static class DroppedItems
             .ToDictionary(g => g.Key, g => g.First(), StringComparer.OrdinalIgnoreCase);
         // The hand-written list uses the singular.
         byName["Bone Chips"] = byId["bone_chip"];
+        // Correct() overwrites this for sourced items. Of the rest, everything with a bonus is magic in EverQuest.
+        foreach (ItemDef item in items) item.IsMagic = item.Id == "jade_mace" || item.Stats.Any(s => s.Key != "AC");
         foreach (Row row in rows)
         {
             ItemDef item = Build(row);
@@ -65,6 +67,7 @@ internal static class DroppedItems
         known.Name = source.Name;
         known.Stats = new(source.Stats, StringComparer.OrdinalIgnoreCase);
         known.WeaponDamage = source.WeaponDamage;
+        known.IsMagic = source.IsMagic;
         known.WeaponDelay = source.WeaponDelay;
         known.WeaponSkill = source.WeaponSkill;
         known.HastePct = source.HastePct;
@@ -106,6 +109,7 @@ internal static class DroppedItems
             ItemType = Label(row, weapon, instrument, slot),
             Stats = new(row.Stats ?? new(), StringComparer.OrdinalIgnoreCase),
             HastePct = row.Haste,
+            IsMagic = row.Flags?.Split(", ").Contains("Magic") == true,
             WeaponDamage = weapon ? row.Damage : 0,
             WeaponDelay = weapon ? row.Delay : 0,
             WeaponSkill = weapon ? skill : "",

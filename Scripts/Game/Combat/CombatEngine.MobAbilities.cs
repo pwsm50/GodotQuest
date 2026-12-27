@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text.Json.Serialization;
 using CampCheck.Game.Characters;
+using CampCheck.Game.Items;
 
 namespace CampCheck.Game.Combat;
 
@@ -676,14 +677,23 @@ public sealed partial class CombatEngine
     // ------------------------------------------------------------------------------------------------ immunities and resists of mobs
 
     /// <summary>
-    /// Whether the player's weapon counts as magical. Items do not carry that yet, so every weapon does and creatures
-    /// that only magic can hurt take normal damage. Set this once items know.
+    /// Whether the player's blows count as magical, by the emulator's rule: a magic weapon, or fists of a monk of
+    /// level 30, or fists of a monk or bard in magic gloves.
     /// </summary>
-    public Func<bool>? WeaponIsMagical { get; set; }
+    public bool WeaponIsMagical
+    {
+        get
+        {
+            ItemDef? weapon = _player.GetEquippedItem(EquipSlot.MainHand);
+            if (weapon is { IsWeapon: true } && (weapon.IsMagic || weapon.WeaponSkill != "Hand to Hand")) return weapon.IsMagic;
+            if (_player.Class == ClassId.Monk && _player.Level >= 30) return true;
+            return _player.Class is ClassId.Monk or ClassId.Bard && _player.GetEquippedItem(EquipSlot.Hands)?.IsMagic == true;
+        }
+    }
 
     private bool IsImmuneToMelee(CombatMob mob)
         => mob.Profile.Has(MobSpecial.MeleeImmune) || mob.Profile.Has(MobSpecial.PlayerImmune)
-           || mob.Profile.Has(MobSpecial.MagicWeaponOnly) && WeaponIsMagical?.Invoke() == false;
+           || mob.Profile.Has(MobSpecial.MagicWeaponOnly) && !WeaponIsMagical;
 
     /// <summary>Takes the parts a mob is immune to out of an effect. False when nothing is left.</summary>
     private bool TrimForImmunity(CombatMob mob, ActiveEffect effect)

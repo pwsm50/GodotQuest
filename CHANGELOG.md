@@ -1,5 +1,11 @@
 # Camp Check changelog
 
+## Unreleased — Launch drops and magic weapons
+
+Evil eyes in Lower Guk drop the Manastone and ghoul assassins the Guise of the Deceiver, as an October 1999 list shows. Their chances are inferred from the same list. See [period evidence](docs/reference/loot-tables.md#period-evidence).
+
+Items know whether they are magic. Creatures such as will-o-wisps are now only hurt by magic weapons, a monk's fists from level 30, or the fists of a monk or bard in magic gloves.
+
 ## Unreleased — Mob classes, spells and abilities
 
 Mobs have their EverQuest class with mana, stamina, resists and abilities, and use them. Casters nuke, heal, root, snare, slow, buff themselves and call pets. Warriors bash and kick, rogues backstab, monks strike and shadowknights use Harm Touch. Snakes poison, ghouls root, and strong creatures summon, enrage or flurry. The player's spells can now be resisted, and creatures immune to stun, mez, charm, fear, snare, magic or weapons are. Mobs from level 8 can attack twice. The data covers 6,665 creatures in the 73 launch zones and Greater Faydark. It is a later reconstruction and not launch data. See [mob classes](docs/reference/mob-classes.md).

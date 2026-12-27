@@ -1,6 +1,7 @@
 using CampCheck.Game.Characters;
 using CampCheck.Game.Combat;
 using CampCheck.Game.Content;
+using CampCheck.Game.Items;
 using Godot;
 
 namespace CampCheck.Diagnostics;
@@ -218,6 +219,22 @@ internal static class MobClassChecks
         Check(mob.IsEnraged && mob.Hp == hp && said.Any(s => s.Contains("ripostes")), "an enraged creature ripostes everything from the front");
         Fight(engine, 60);
         Check(!mob.IsEnraged && mob.Hp < hp, "enrage ends");
+
+        bool Hurts(ClassId cls, int level, string weapon, string? gloves = null)
+        {
+            CharacterState fighter = Player(cls, level);
+            fighter.DebugUnkillable = true;
+            fighter.Equip(weapon);
+            if (gloves != null) fighter.Equip(gloves);
+            CombatEngine e = Engine(fighter);
+            CombatMob wisp = Custom(e, ClassId.Warrior, 10, MobSpecial.MagicWeaponOnly);
+            e.SetTarget(wisp);
+            e.StartAutoAttack();
+            Fight(e, 30);
+            return wisp.Hp < wisp.MaxHp;
+        }
+        Check(!Hurts(ClassId.Warrior, 20, "fine_steel_long_sword") && Hurts(ClassId.Warrior, 20, "short_sword_of_the_ykesha"), "only a magic weapon hurts a wisp");
+        Check(!Hurts(ClassId.Monk, 20, "hand_wraps") && Hurts(ClassId.Monk, 30, "hand_wraps") && Hurts(ClassId.Monk, 20, "hand_wraps", "gauntlets_of_fiery_might"), "so do a monk's fists from level 30 or in magic gloves");
 
         CharacterState enchanter = Player(ClassId.Enchanter, 50);
         AbilityDef mez = AbilityDatabase.All.First(a => a.HasFlag("mez") && a.TargetType == AbilityTarget.SingleEnemy && a.Kind == AbilityKind.Spell);
