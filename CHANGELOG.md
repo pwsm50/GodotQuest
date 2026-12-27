@@ -1,5 +1,9 @@
 # EverQuest changelog
 
+## Unreleased — Foraging and fishing by zone and skill
+
+Imported 1,213 forage and 149 fishing records. The server can resolve an attempt without changing inventory. [Details](docs/reference/gathering.md)
+
 ## Unreleased — Faster levels, and deaths that matter
 
 - Kills give as much experience as on Project 1999, 5 to 15 times more than before. Good zones such as Crushbone pay more, light blue creatures half, green ones nothing. Consider colors follow the same table.

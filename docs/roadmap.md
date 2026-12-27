@@ -23,7 +23,7 @@ What EverQuest had, what this game has, and what is left to build. Written 2026-
 | Death | Items stay on a corpse, experience debt, bind points, resurrection | No Summon Corpse or consent, no falling damage or drowning |
 | Items | About 26,900 items, loot, merchants, effects, bags | No bank, no weight, few item rules enforced |
 | Quests and factions | 5,548 quest scripts and 508 factions through Planes of Power | Quests that need tradeskills cannot be finished |
-| Tradeskills | Combine rules and recipe data | No way to craft, forage or fish |
+| Tradeskills | Combine and gathering rules | No way to craft, forage or fish |
 | World feel | Water, lava, slime, fire, smoke, doors, lifts | No ambience, night, weather, zone moods or dark dungeons |
 | Other people | Test players fill groups and raids | Everything online, including server selection |
 
@@ -114,7 +114,7 @@ Do not "fix" these.
 | **Bank.** There is no banker service and no storage beyond what you carry. | missing | M | Now | None |
 | **Item rules.** Lore, No Rent, race and deity limits are not enforced. | missing | S | Now | None |
 | **Crafting window, station interactions and inventory integration.** | missing | L | Now | Skill training |
-| **Foraging and fishing.** Data for both is in the same folder. | missing | M | Now | Tradeskill skill-ups |
+| **Forage and fishing controls, poles, bait and water checks.** | missing | M | Now | Tradeskill skill-ups |
 | **Merchants that keep what you sell** and run out of limited goods. | missing | S | Now | None |
 | **Books and notes** cannot be read. | missing | S | Now | The texts |
 | **Items on hotbars, and 128 items whose spell is missing.** See [item catalog](reference/item-catalog.md#known-gaps). | partial | M | Now | Matching spells |
