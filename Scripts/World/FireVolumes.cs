@@ -219,6 +219,27 @@ internal sealed partial class FireVolumes
         return mesh;
     }
 
+    /// <summary>Air that shimmers. Drawn before water, fire and smoke, which the screen texture it bends does not hold.</summary>
+    internal static ShaderMaterial HotAir(string file = "heat")
+    {
+        var material = Material(file, 0);
+        material.RenderPriority = -10;
+        return material;
+    }
+
+    /// <summary>
+    /// Hot air in one box. Farther off its ripples are about a pixel, so it is not drawn. That matters: the first one in
+    /// view makes the renderer copy the whole screen, which costs about 1 ms at 3440x1440.
+    /// </summary>
+    internal static MeshInstance3D HotAirOver(Transform3D place, ArrayMesh mesh) => new()
+    {
+        Mesh = mesh, Transform = place, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
+        VisibilityRangeEnd = 4 + 40 * MathF.Max(place.Basis.X.Length(), place.Basis.Z.Length()),
+    };
+
+    /// <summary>The hot air over a flame, in the flame's own box: a little wider, and rising well above the tip.</summary>
+    internal static readonly Transform3D OverFlame = new(Basis.FromScale(new Vector3(1.5f, 1.9f, 1.5f)), Vector3.Up * .15f);
+
     /// <summary>One flame of unit size at the origin, for a fire that is carried.</summary>
     internal static MultiMesh Single()
     {
@@ -233,9 +254,12 @@ internal sealed partial class FireVolumes
     {
         var root = new Node3D { Name = "Fire" };
         if (Flames.Count + Rings.Count == 0) return root;
+        var hot = new Node3D { Name = "Heat" };
+        root.AddChild(hot);
         if (Flames.Count > 0)
         {
             var mesh = UnitBox(Material("fire", fogDensity));
+            var heat = UnitBox(HotAir());
             // Small groups, so fires out of view cost nothing.
             foreach (var group in Flames.GroupBy(f => ((int)MathF.Floor(f.Base.X / 48), (int)MathF.Floor(f.Base.Z / 48))))
             {
@@ -244,7 +268,9 @@ internal sealed partial class FireVolumes
                 for (int i = 0; i < flames.Length; i++)
                 {
                     var f = flames[i];
-                    many.SetInstanceTransform(i, new Transform3D(new Basis(Vector3.Up, f.Yaw) * Basis.FromScale(f.Size), f.Base));
+                    var place = new Transform3D(new Basis(Vector3.Up, f.Yaw) * Basis.FromScale(f.Size), f.Base);
+                    many.SetInstanceTransform(i, place);
+                    hot.AddChild(HotAirOver(place * OverFlame, heat));
                     many.SetInstanceColor(i, f.Hue);
                     many.SetInstanceCustomData(i, new Color(Mathf.PosMod(f.Base.X * .731f + f.Base.Y * .377f + f.Base.Z * .519f, 1f), 0, 0));
                 }
@@ -265,6 +291,16 @@ internal sealed partial class FireVolumes
                 Name = "FireRing", CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
                 Mesh = new BoxMesh { Size = new Vector3(ring.Outer * 2, tall, ring.Outer * 2), Material = material },
                 Position = ring.Base + Vector3.Up * tall * .5f,
+            });
+            var air = HotAir("heat_wall");
+            air.SetShaderParameter("center", ring.Base);
+            air.SetShaderParameter("radius", (ring.Inner + ring.Outer) * .5f);
+            air.SetShaderParameter("height", ring.Height * 1.6f);
+            hot.AddChild(new MeshInstance3D
+            {
+                CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
+                Mesh = new BoxMesh { Size = new Vector3(ring.Outer * 2, ring.Height * 1.6f, ring.Outer * 2), Material = air },
+                Position = ring.Base + Vector3.Up * ring.Height * .8f,
             });
         }
         return root;

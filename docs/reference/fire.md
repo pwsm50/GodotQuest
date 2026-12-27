@@ -6,6 +6,7 @@ Code: `FireVolumes.cs`, `Shaders/fire.gdshader` (torches, braziers, campfires), 
 - The fire cards are not drawn. Touching cards are grouped, and each group gives one flame its place, size and direction. A group wider than 30 m whose points lie on a circle becomes a ring.
 - `gbfire1` (Highpass), `hearth1` (Runnyeye) and `grobbfp1` (Grobb) are walls with a fire painted in. The painted flames are darkened to soot and a real flame stands in front.
 - Both shaders march a ray through moving 3D noise and stop at whatever is drawn in front or inside. The step count falls with distance. The camera can be inside the fire.
+- Hot air over every flame bends what stands behind it, with the shimmer of [steam](smoke.md) (`heat.gdshader`, `heat_wall.gdshader` for the ring). Each flame has its own node that is drawn only near by, because the first one in view costs a copy of the screen, about 1 ms at 3440x1440.
 - A held torch uses the same flame through `HeldFlame`.
 - Fire does not light its surroundings and does no damage.
-- `CAMP_CHECK_FEEL_ONLY=fire` with `--zone` checks a zone, takes pictures and prints the GPU time with and without fire at 3440x1440. `CAMP_CHECK_NO_TIMING=1` skips the timing.
+- `CAMP_CHECK_FEEL_ONLY=fire` with `--zone` checks a zone, takes pictures and prints the GPU time of the fire and of the shimmer at 3440x1440. `CAMP_CHECK_NO_HEAT=1` hides the shimmer. `CAMP_CHECK_NO_TIMING=1` skips the timing.

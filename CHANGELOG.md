@@ -9,6 +9,10 @@ Races, classes and deities on the create character screen are described the way 
 
 Dialog responses now stand under the text, and the window is only as tall as its content. The tracker lists every quest you track, each with a short line on what it still needs. Click one to open it in the journal. Tracked quests are saved with the character.
 
+## Unreleased — Heat shimmer over fires
+
+What stands behind a torch, candle, brazier, campfire or the fire ring in the Plane of Fear now shimmers in the heat, as it does behind steam. The torch in your hand does it too. See [fire](docs/reference/fire.md).
+
 ## Unreleased — Volumetric steam and smoke
 
 The flat steam and smoke pictures are gone from all 30 zones that have them, such as Lavastorm, Solusek's Eye, Steamfont and Veeshan's Peak. Steam now rises in real volume, you can walk through it, and what stands behind it shimmers in the heat. In zones where a mistake hid the smoke completely, it shows again. See [steam and smoke](docs/reference/smoke.md).
