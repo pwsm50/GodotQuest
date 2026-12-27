@@ -115,8 +115,21 @@ internal static class FactionChecks
         // Peace.
         int law = FactionTable.Primary(guard.Def.FactionGroup), trade = FactionTable.Primary(merchant.Def.FactionGroup);
         Vector3 Beside(SpawnedNpc n) => new(n.WorldX + 2f, n.WorldY + .1f, n.WorldZ);
-        bool Fighting(SpawnedNpc n) => game.Combat.Mobs.Any(m => m.DefId == n.Id && m.Aggroed);
-        void Tick(float seconds) { for (float t = 0; t < seconds; t += .1f) game.TickForTest(.1f, 2); }
+        // Remembers everyone who joined in, because a whole city can end the fight before anyone looks.
+        var fought = new HashSet<string>();
+        bool Fighting(SpawnedNpc n) => fought.Contains(n.Id);
+        void Tick(float seconds)
+        {
+            fought.Clear();
+            for (float t = 0; t < seconds; t += .05f)
+            {
+                game.TickForTest(.05f, 1);
+                if (game.Character.IsAlive) game.Character.RestoreAll();
+                foreach (var mob in game.Combat.Mobs) if (mob.Aggroed) fought.Add(mob.DefId);
+            }
+        }
+        string heard = "";
+        game.Combat.Message += text => heard = text;
         player.TeleportTo(Beside(guard));
         Tick(1);
         Check(!Fighting(guard), "a peaceful guard attacked");
@@ -137,8 +150,12 @@ internal static class FactionChecks
         Tick(2);
         Check(guard.Def.IsAttackable && guard.Def.AttacksOnSight && Fighting(guard), "a guard ignored someone it hates");
         Check(!merchant.Def.IsAttackable, "a merchant started a fight");
-        foreach (var mob in game.Combat.Mobs) mob.Aggroed = false;
+        // A whole city may have joined in. Wait out the walk back to the guild hall.
+        for (int i = 0; i < 60 && (!game.Character.IsAlive || player.IsDead); i++) Tick(.2f);
+        for (int i = 0; i < 60 && game.Character.IsHelpless; i++) Tick(.2f);
         player.TeleportTo(new(0, 3000, 0));
+        // A fight that has begun outlives the mended standing, so end it first.
+        foreach (var mob in game.Combat.Mobs) mob.Aggroed = false;
         game.Factions.Add(law, -lost);
         if (trade != law) game.Factions.Add(trade, -lostTrade);
         Tick(.4f);
@@ -150,7 +167,7 @@ internal static class FactionChecks
         game.ToggleAutoAttack();
         Check(!guard.Def.IsAttackable && !game.Combat.IsAutoAttacking, "one press was enough to attack a friend");
         game.ToggleAutoAttack();
-        Check(guard.Def.IsAttackable && game.Combat.IsAutoAttacking && game.Combat.Target?.DefId == guard.Id, "the second press did not start the fight");
+        Check(guard.Def.IsAttackable && game.Combat.IsAutoAttacking && game.Combat.Target?.DefId == guard.Id, $"the second press did not start the fight: {heard}");
         var before = game.Factions.Snapshot();
         var victim = game.Combat.Mobs.First(m => m.DefId == guard.Id);
         game.Combat.StopAutoAttack();
