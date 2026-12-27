@@ -1,0 +1,226 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using CampCheck.Game.Characters;
+using CampCheck.Game.Items;
+
+namespace CampCheck.Game.Combat;
+
+// How the class spells of EverQuest's own list land. What a spell does to a friend or a mob is shared with items, in
+// CombatEngine.ItemEffects.cs. docs/reference/class-spells.md
+public sealed partial class CombatEngine
+{
+    internal const int AreaAroundTarget = 8;
+    private const int PetTarget = 14, AreaTargets = 4;
+    private const float WaveSeconds = 2.5f;
+
+    /// <summary>A class spell on its way to whoever it reaches.</summary>
+    /// <param name="Power">What the instrument makes of a song.</param>
+    private sealed record ClassCast(CombatEngine Caster, AbilityDef Ability, float Power, bool Pulse)
+    {
+        public string EffectId => Ability.IsSong ? "song:" + Ability.Id : Ability.Id;
+        public int Scaled(int value) => (int)MathF.Round(value * Power);
+    }
+
+    /// <summary>The waves of a rain that are still to fall.</summary>
+    private sealed class Rain
+    {
+        public required ClassCast By;
+        public float X, Y, Z, Wait = WaveSeconds;
+        public int Waves;
+    }
+
+    private readonly List<Rain> _rains = new();
+
+    /// <summary>A spell that strips magic works on the caster when nothing is targeted.</summary>
+    private static bool NeedsEnemy(AbilityDef ability, CombatMob? target)
+        => ability.TargetType == AbilityTarget.SingleEnemy && !(ability.Spell is { IsBeneficial: true } spell && spell.Has(27) && target is not { IsAlive: true });
+
+    /// <summary>What keeps a class spell from being cast at all, or null.</summary>
+    private string? WhyNoSpell(AbilityDef ability, CombatMob? target)
+    {
+        if (ability.Spell is not { } spell) return null;
+        if (ability.TargetType == AbilityTarget.Pet)
+        {
+            if (_pet is not { IsAlive: true } pet) return "You do not have a pet.";
+            return spell.TargetType == UndeadTarget && !pet.IsUndead ? $"{spell.Name} only works on the undead." : null;
+        }
+        if (NeedsEnemy(ability, target)) return target == null ? null : WrongKind(spell, target);
+        // Nobody is allowed to die of their own spell.
+        return HealthCost(spell) is var cost and > 0 && _player.Hp <= cost && (spell.IsSelfOnly || AllyTarget != null && AllyTarget != this) ? "You do not have enough health." : null;
+    }
+
+    /// <summary>What the spell takes from its caster at once.</summary>
+    private int HealthCost(MobSpell spell)
+    {
+        if (!spell.IsBeneficial || spell.DurationFormula != 0 || !spell.IsSelfOnly && !spell.IsLifetap) return 0;
+        int sum = spell.Effects.Where(e => e.Kind == 0).Sum(e => e.Value(_player.Level, _rng));
+        return spell.IsLifetap ? Math.Max(0, sum) : Math.Max(0, -sum);
+    }
+
+    /// <summary>Whether the spell can do its work on this creature: the right kind, and not too powerful for it.</summary>
+    internal static bool Suits(AbilityDef ability, CombatMob mob) => ability.Spell is not { } spell
+        || WrongKind(spell, mob) == null && !spell.Effects.Any(e => e.HasLevelLimit && e.Max > 0 && mob.Level > e.Max);
+
+    private void CastClassSpell(AbilityDef ability, CombatMob? target, float power, bool pulse)
+    {
+        MobSpell spell = ability.Spell!;
+        var by = new ClassCast(this, ability, power, pulse);
+        bool hostile = ability.TargetsEnemy && (ability.TargetType == AbilityTarget.PBAE || NeedsEnemy(ability, target));
+        if (!pulse && ability.IsInstant) VisualEffect?.Invoke(ability, null, true);
+        if (ability.IsPetSummon)
+        {
+            VisualEffect?.Invoke(ability, null, false);
+            if (!pulse) SummonPet(ability);
+            return;
+        }
+        if (ability.TargetType == AbilityTarget.Pet)
+        {
+            VisualEffect?.Invoke(ability, null, false);
+            LandOnPet(by);
+            return;
+        }
+        if (!hostile)
+        {
+            VisualEffect?.Invoke(ability, null, false);
+            foreach (CombatEngine friend in Friends(ability))
+            {
+                friend.LandOnPlayer(spell, by);
+                if (friend == this) continue;
+                if (spell.IsLifetap) PayFor(by);
+                if (!pulse && ability.HealMax <= 0f) AllyReached?.Invoke(ability, friend);
+            }
+            return;
+        }
+        if (ability.TargetType == AbilityTarget.PBAE)
+        {
+            VisualEffect?.Invoke(ability, null, false);
+            Strike(by, _playerX, _playerY, _playerZ, int.MaxValue);
+            return;
+        }
+        if (target is not { IsAlive: true }) return;
+        if (spell.TargetType != AreaAroundTarget)
+        {
+            LandOnMob(spell, target, by);
+            return;
+        }
+        int waves = Math.Max(1, (int)MathF.Round((ClassSpells.Get(spell.Id)?.AreaSeconds ?? 0f) / WaveSeconds));
+        if (waves > 1) _rains.Add(new Rain { By = by, X = target.X, Y = target.Y, Z = target.Z, Waves = waves - 1 });
+        Strike(by, target.X, target.Y, target.Z, AreaTargets);
+    }
+
+    private void Strike(ClassCast by, float x, float y, float z, int most)
+    {
+        MobSpell spell = by.Ability.Spell!;
+        foreach (CombatMob mob in _mobs.Where(m => m.IsAlive && m.IsAttackable && !m.IsCharmed && m.DistanceTo(x, y, z) <= spell.AreaMeters + m.BodyRadius)
+                     .OrderBy(m => m.DistanceTo(x, y, z)).Take(most).ToList())
+        {
+            if (!_player.IsAlive) return;
+            LandOnMob(spell, mob, by);
+        }
+    }
+
+    private void TickRains(float dt)
+    {
+        for (int i = _rains.Count - 1; i >= 0; i--)
+        {
+            Rain rain = _rains[i];
+            if ((rain.Wait -= dt) > 0f) continue;
+            rain.Wait += WaveSeconds;
+            if (--rain.Waves <= 0) _rains.RemoveAt(i);
+            Strike(rain.By, rain.X, rain.Y, rain.Z, AreaTargets);
+        }
+    }
+
+    /// <summary>The lasting part of a class spell, with the instrument and worn focus items in it.</summary>
+    private ActiveEffect? LastingPart(ClassCast by, int targetLevel, bool onPlayer)
+    {
+        MobSpell spell = by.Ability.Spell!;
+        if (SpellEffects.Build(spell, _player.Level, targetLevel, onPlayer, _rng) is not { } effect) return null;
+        effect.Id = by.EffectId;
+        effect.Source = by.Ability.IsSong ? "Bard song" : "Spell";
+        if (by.Ability.IsSong && !effect.IsStun) effect.DurationSeconds = effect.RemainingSeconds = SongDurationSeconds;
+        else if (effect.DurationSeconds > 0f && !effect.IsStun)
+            effect.DurationSeconds = effect.RemainingSeconds = effect.DurationSeconds * (1f + Focus(LongerSpell, by.Ability) / 100f);
+        if (by.Power != 1f)
+        {
+            // Haste, slows, mana and speed depend on the singer and not on the instrument, except for running.
+            effect.HpPerTick = by.Scaled(effect.HpPerTick);
+            effect.AcModifier = by.Scaled(effect.AcModifier);
+            effect.AttackModifier = by.Scaled(effect.AttackModifier);
+            effect.DamageShield = by.Scaled(effect.DamageShield);
+            foreach (StatId stat in effect.StatModifiers.Keys.ToList()) effect.StatModifiers[stat] = by.Scaled(effect.StatModifiers[stat]);
+            foreach (string code in effect.ResistModifiers.Keys.ToList()) effect.ResistModifiers[code] = by.Scaled(effect.ResistModifiers[code]);
+        }
+        if (effect.HpPerTick < 0) effect.HpPerTick += effect.HpPerTick * Focus(MoreDamage, by.Ability) / 100;
+        return effect;
+    }
+
+    /// <summary>A spell that moves strength or health from one to another does the opposite to its caster.</summary>
+    private void TakeOpposite(ActiveEffect given)
+    {
+        ActiveEffect own = given.Clone();
+        own.IsDebuff = !given.IsDebuff;
+        own.Caster = null;
+        own.Lines = [];
+        own.HpPerTick = -own.HpPerTick;
+        own.AcModifier = -own.AcModifier;
+        own.AttackModifier = -own.AttackModifier;
+        own.StatModifiers = given.StatModifiers.ToDictionary(s => s.Key, s => -s.Value);
+        own.ResistModifiers = given.ResistModifiers.ToDictionary(r => r.Key, r => -r.Value, StringComparer.OrdinalIgnoreCase);
+        _player.AddEffect(own);
+    }
+
+    private void PayFor(ClassCast by)
+    {
+        MobSpell spell = by.Ability.Spell!;
+        if (HealthCost(spell) is var cost and > 0)
+        {
+            cost = Math.Min(cost, _player.Hp - 1);
+            CombatText?.Invoke(null, "Damage", -cost);
+            _player.TakeDamage(cost);
+        }
+        if (LastingPart(by, _player.Level, onPlayer: true) is { } given) TakeOpposite(given);
+    }
+
+    // ------------------------------------------------------------------------------------------------ pets
+
+    /// <summary>Calls one of EverQuest's own pets, with the level, health and blows it had there.</summary>
+    private void SummonCreature(string templateId, string type, ItemPet pet)
+    {
+        var (name, model) = pet.Race switch
+        {
+            60 => ("Skeleton", "skeleton"),
+            75 when type.Contains("Earth", StringComparison.Ordinal) => ("Earth Elemental", "elemental_earth"),
+            75 when type.Contains("Water", StringComparison.Ordinal) => ("Water Elemental", "elemental_water"),
+            75 when type.Contains("Air", StringComparison.Ordinal) => ("Air Elemental", "elemental_air"),
+            75 => ("Fire Elemental", "elemental_fire"),
+            120 => (type == "Mistwalker" ? type : "Spirit Wolf", "wolf"),
+            127 => ("Animation", "animation"),
+            _ => ("Pet", ""),
+        };
+        _pet = new PetState
+        {
+            TemplateId = templateId, Level = pet.Level, Hp = pet.Hp, MaxHp = pet.Hp, DamageMin = pet.DamageMin, DamageMax = pet.DamageMax,
+            AttackDelaySeconds = pet.Delay / 10f, Name = name, ModelCode = model, IsUndead = pet.Race == 60,
+        };
+        Message?.Invoke($"{_pet.Name} answers your call.");
+    }
+
+    private void LandOnPet(ClassCast by)
+    {
+        if (_pet is not { IsAlive: true } pet) return;
+        MobSpell spell = by.Ability.Spell!;
+        if (spell.Has(68)) { ReclaimPet(); return; }
+        int healing = ClassSpells.Direct(spell, _player.Level).Healing;
+        if (healing > 0)
+        {
+            healing = Math.Min(pet.MaxHp - pet.Hp, healing + healing * Focus(MoreHealing, by.Ability) / 100);
+            pet.Hp += healing;
+            Message?.Invoke($"{by.Ability.Name} heals {pet.Name} for {healing}.");
+        }
+        if (LastingPart(by, pet.Level, onPlayer: true) is { } lasting && !SpellStacking.Place(pet.Effects, lasting)) Message?.Invoke(NoHold);
+    }
+
+    private const string NoHold = "Your spell did not take hold.";
+}

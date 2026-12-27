@@ -52,7 +52,6 @@ Items cast their spell when used, weapons proc in combat, and worn effects last 
 - The tree illusion uses the treant, because trees are not creature models. An illusion whose model is missing keeps the old body. Skeletons and elementals show no armor.
 - Items cannot be put on the hotbar.
 - Race limits are shown and not enforced.
-- The player's own illusion, levitation and invisibility spells are not in the game yet. What they would do now exists.
 
 ## Checks
 

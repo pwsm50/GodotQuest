@@ -237,6 +237,12 @@ public abstract partial class CampCheckApp : Node3D
                 catch (Exception e) { GD.Print("MOBCLASS failed "+e); GetTree().Quit(1); }
                 return;
             }
+            if (OS.GetEnvironment("CAMP_CHECK_SPELLS_ONLY") != "")
+            {
+                try { GetTree().Quit(ClassSpellChecks.RunRules() ? 0 : 1); }
+                catch (Exception e) { GD.Print("SPELLS failed "+e); GetTree().Quit(1); }
+                return;
+            }
             string itemEffects = OS.GetEnvironment("CAMP_CHECK_ITEMFX_ONLY");
             if (itemEffects != "")
             {

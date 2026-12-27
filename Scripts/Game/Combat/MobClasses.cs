@@ -25,7 +25,8 @@ public enum MobSpecial
 }
 
 /// <summary>One effect of a spell. Kind is EverQuest's effect number.</summary>
-public readonly record struct MobSpellEffect(int Kind, int Base, int Max, int Formula)
+/// <param name="Slot">Its place in the spell, or -1 when the source leaves out empty places.</param>
+public readonly record struct MobSpellEffect(int Kind, int Base, int Max, int Formula, int Slot = -1)
 {
     // For these the maximum is the highest level of target they work on, not a limit on their strength.
     public bool HasLevelLimit => Kind is 21 or 22 or 23 or 31;
@@ -290,7 +291,7 @@ public static class MobClassDatabase
         int Int(string name) => (int)row.GetProperty(name).GetDouble();
         string Text(string name) => row.GetProperty(name).GetString() ?? "";
         var effects = row.GetProperty("effects").EnumerateArray()
-            .Select(e => new MobSpellEffect(e[0].GetInt32(), e[1].GetInt32(), e[2].GetInt32(), e[3].GetInt32())).ToArray();
+            .Select(e => new MobSpellEffect(e[0].GetInt32(), e[1].GetInt32(), e[2].GetInt32(), e[3].GetInt32(), e.GetArrayLength() > 5 ? e[5].GetInt32() : -1)).ToArray();
         bool good = Int("good") != 0;
         var resist = (ResistType)Math.Clamp(Int("resist"), 0, 5);
         int hp = effects.Where(e => e.Kind is 0 or 79 or 100 or 101).Sum(e => Math.Sign(e.Base));

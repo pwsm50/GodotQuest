@@ -25,12 +25,12 @@ Known gaps to tackle later, for Paul, ChatGPT, Claude or anyone else picking up 
 Reported by earlier work. Paul has not ranked these.
 
 - **Quest leftovers.** Nobody joins a scripted duel, so larger battles may not play out in full, creatures of Kunark and later zones have no loot yet, and tradeskill combines, foraging and fishing are missing, so some quests cannot be finished. See [quests](docs/reference/quests.md#known-gaps).
-- **Most spells on sale are not in the game.** Merchants list 650 scrolls, and about 500 of them have no matching ability yet. See [merchants](docs/reference/merchants.md#scrolls).
+- **Class spell leftovers.** 20 spells for resurrection, binding, locating corpses and the like are left out, and the hand-written spells up to level 20 do not have EverQuest's numbers yet. See [class spells](docs/reference/class-spells.md).
 - **A few gear looks are missing.** 14 hand-written items have no match in EverQuest, and townspeople do not wear robes or hold weapons from the item data. See [equipment looks](docs/reference/equipment-looks.md#not-matched).
 - **Bows, throwing weapons and arrows cannot be fired.** They can be worn and their stats count, but the game has no ranged attack. Arrow damage is not in `Loot.items.json`, because the importer only keeps damage that comes with a delay. See [gear slots](docs/reference/loot-and-inventory.md#gear-slots).
 - **Bard mobs have no songs.** The source data gives them none, so a list has to be found or chosen. See [mob classes](docs/reference/mob-classes.md#where-the-game-differs).
 - **Item catalog leftovers.** 128 items cast something the game does not have, such as horses, resurrection or size changes, and spell scrolls are not used to learn spells. See [item catalog](docs/reference/item-catalog.md#known-gaps).
-- **Item effect leftovers.** The player's own illusion, levitation and invisibility spells are not in the game, though items with them work. The Eye of Zomm does nothing. Items cannot go on the hotbar. See [item effects](docs/reference/item-effects.md#known-gaps).
+- **Item effect leftovers.** The Eye of Zomm does nothing. Items cannot go on the hotbar. See [item effects](docs/reference/item-effects.md#known-gaps).
 - **Door leftovers.** Traps such as spears and falling blocks do no harm, creatures do not ride lifts, and the speed of doors and lifts is an estimate. See [doors](docs/reference/doors.md#where-the-game-differs-or-guesses).
 - **Boats do not sail.** They lie at their piers and a click takes you to the next one. Real moving boats need passengers to stand on them and cross zones together. Kunark and Velious boats are only researched. See [zone lines](docs/reference/zone-lines.md#where-the-game-differs).
 - **Eleven zone line volumes lead nowhere.** No source names their destination. See [the research](docs/research/zone-lines/README.md#volumes-without-a-known-destination).
@@ -48,6 +48,7 @@ Reported by earlier work. Paul has not ranked these.
 - [Item effects](docs/reference/item-effects.md)
 - [Item catalog](docs/reference/item-catalog.md)
 - [Merchants](docs/reference/merchants.md)
+- [Class spells](docs/reference/class-spells.md)
 - [Mob classes and abilities](docs/reference/mob-classes.md)
 - [Raid bosses](docs/reference/raid-bosses.md)
 - [Equipment looks](docs/reference/equipment-looks.md)

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using CampCheck.Game.Characters;
 
 namespace CampCheck.Game.Combat;
@@ -7,6 +8,15 @@ namespace CampCheck.Game.Combat;
 /// <summary>Turns the lasting part of an EverQuest spell into an effect on a creature or a player.</summary>
 internal static class SpellEffects
 {
+    internal static StatId StatOf(int kind) => kind switch
+    {
+        4 => StatId.Strength, 5 => StatId.Dexterity, 6 => StatId.Agility, 7 => StatId.Stamina, 8 => StatId.Intelligence, 9 => StatId.Wisdom, _ => StatId.Charisma,
+    };
+    internal static ResistType ResistOf(int kind) => kind switch
+    {
+        46 => ResistType.Fire, 47 => ResistType.Cold, 48 => ResistType.Poison, 49 => ResistType.Disease, _ => ResistType.Magic,
+    };
+
     /// <param name="level">Level of the caster.</param>
     public static ActiveEffect? Build(MobSpell spell, int level, int targetLevel, bool onPlayer, Random rng)
     {
@@ -16,10 +26,15 @@ internal static class SpellEffects
             Id = spell.EffectId, Name = spell.Name, Source = "Spell", IsDebuff = !spell.IsBeneficial,
             IconGlyph = spell.Name.Length > 0 ? spell.Name[..1].ToUpperInvariant() : "*",
         };
-        bool any = false;
+        bool any = false, slowsHands = false;
+        var lines = new List<int[]>();
         foreach (MobSpellEffect fx in spell.Effects)
         {
             int value = fx.Value(level, rng);
+            // Lists made for creatures and items do not say which slot an effect is in, but the class spell does.
+            int slot = fx.Slot >= 0 ? fx.Slot : ClassSpells.Get(spell.Id)?.Spell.Effects.Where(e => e.Kind == fx.Kind).Select(e => e.Slot).DefaultIfEmpty(-1).First() ?? -1;
+            // An empty effect only fills a slot, and harmful spells that wound or weaken armor work side by side.
+            if (slot >= 0 && value != 0 && !(fx.Kind is 0 or 1 && value < 0) && SpellStacking.Competes(fx.Kind)) lines.Add([slot, fx.Kind, fx.Kind == 11 ? Math.Abs(value - 100) : Math.Abs(value)]);
             bool lasts = seconds != 0f, used = true;
             if (fx.HasLevelLimit && fx.Max > 0 && targetLevel > fx.Max) continue;
             if (fx.Kind is 21 or 64) { effect.IsStun = true; held = Math.Max(held, Math.Clamp(value / 1000f, 0.5f, 12f)); any = true; continue; }
@@ -30,15 +45,9 @@ internal static class SpellEffects
                 case 1: effect.AcModifier += value / 3; break;
                 case 2: effect.AttackModifier += value; break;
                 case 3: if (value < 0) { effect.SlowPct = Math.Max(effect.SlowPct, -value); effect.IsSnare = true; } else effect.RunSpeedPct = value; break;
-                case 4: AddStat(StatId.Strength, value); break;
-                case 5: AddStat(StatId.Dexterity, value); break;
-                case 6: AddStat(StatId.Agility, value); break;
-                case 7: AddStat(StatId.Stamina, value); break;
-                case 8: AddStat(StatId.Intelligence, value); break;
-                case 9: AddStat(StatId.Wisdom, value); break;
-                case 10: AddStat(StatId.Charisma, value); break;
+                case >= 4 and <= 10: AddStat(StatOf(fx.Kind), value); break;
                 // Percent of normal attack speed.
-                case 11: if (value >= 100) effect.HastePct = value - 100; else if (onPlayer) effect.HastePct = value - 100; else effect.SlowPct = 100 - value; break;
+                case 11: if (value >= 100) effect.HastePct = value - 100; else if (onPlayer) effect.HastePct = value - 100; else { effect.SlowPct = Math.Max(effect.SlowPct, 100 - value); slowsHands = true; } break;
                 case 15: effect.ManaPerTick += value; break;
                 case 12 when onPlayer: effect.IsInvisible = true; break;
                 // Seeing the invisible, breathing water and night vision show as a buff. The game has nothing they would change.
@@ -53,11 +62,7 @@ internal static class SpellEffects
                 case 35: effect.DiseaseCounters += value; used = false; break;
                 case 36: effect.PoisonCounters += value; used = false; break;
                 case 40 when onPlayer: effect.IsInvulnerable = true; break;
-                case 46: AddResist(ResistType.Fire, value); break;
-                case 47: AddResist(ResistType.Cold, value); break;
-                case 48: AddResist(ResistType.Poison, value); break;
-                case 49: AddResist(ResistType.Disease, value); break;
-                case 50: AddResist(ResistType.Magic, value); break;
+                case >= 46 and <= 50: AddResist(ResistOf(fx.Kind), value); break;
                 case 111: foreach (ResistType type in Enum.GetValues<ResistType>()) if (type != ResistType.None) AddResist(type, value); break;
                 case 55: effect.Rune += value; break;
                 case 57 when onPlayer: effect.IsLevitating = true; break;
@@ -74,6 +79,8 @@ internal static class SpellEffects
             any |= used;
         }
         if (!any) return null;
+        effect.Lines = lines.ToArray();
+        effect.OnlySlowsFeet = effect.IsSnare && !slowsHands;
         // A stun has its own length. The rest of the spell, if it has any, lasts as long as the spell.
         effect.DurationSeconds = effect.RemainingSeconds = seconds == 0f ? held : seconds < 0f ? 0f : effect.IsStun ? held : seconds;
         return effect;
