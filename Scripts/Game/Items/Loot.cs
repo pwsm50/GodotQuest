@@ -20,7 +20,7 @@ public sealed class Remains
     public List<InventoryItem> Drops {get;set;}=[];
 }
 
-internal sealed class LootLedger(CharacterState character, CombatEngine combat)
+internal sealed class LootLedger(CharacterState character, CombatEngine combat, string zone)
 {
     internal List<Remains> Pending {get;private set;}=[];
     internal Dictionary<string,LootRule> Rules {get;private set;}=new();
@@ -37,16 +37,14 @@ internal sealed class LootLedger(CharacterState character, CombatEngine combat)
         foreach(var corpse in Pending) Created?.Invoke(corpse,true);
     }
 
-    internal void Kill(SpawnedNpc npc,int copper)
+    /// <summary>What a kill yields. Checks replace it to get a known result.</summary>
+    internal Func<SpawnedNpc,LootRoll> Roll {get;set;}=npc=>LootTables.Roll(zone,npc.Def,Random.Shared);
+
+    internal void Kill(SpawnedNpc npc)
     {
+        var (copper,drops)=Roll(npc);
         var corpse=new Remains {Name=npc.Name, Model=npc.Def.ModelCode, Height=npc.Def.HeightFeet,
-            X=npc.WorldX,Y=npc.WorldY,Z=npc.WorldZ,Yaw=npc.Yaw,Copper=Math.Max(0,copper)};
-        // Provisional supplies until authored loot tables are available.
-        var name=npc.Name.ToLowerInvariant();
-        string material=name.Contains("skeleton") ? "bone_chip" : name.Contains("spider") ? "silk_thread" :
-            new[]{"bear","wolf","bat","rat","cat","lion","puma"}.Any(name.Contains) ? "hide_scrap" : "worn_token";
-        corpse.Drops.Add(new(){Id=material});
-        if(Random.Shared.Next(10)==0) corpse.Drops.Add(new(){Id="field_pouch"});
+            X=npc.WorldX,Y=npc.WorldY,Z=npc.WorldZ,Yaw=npc.Yaw,Copper=copper,Drops=drops};
         Pending.Add(corpse);
         Created?.Invoke(corpse,false);
         foreach(var drop in corpse.Drops.ToArray())
