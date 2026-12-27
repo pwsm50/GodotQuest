@@ -36,7 +36,7 @@ internal sealed partial class FaceGallery : Node
         if (_shown == (race, gender)) return Pictures(faces.Count);
         string code = ClassicCharacterData.GetRace(race).ModelCode(gender);
         if (EqRaceModels.Resolve(_assetsRoot, code, _ => { }) is not { } info || !File.Exists(info.ModelPath)) return null;
-        var models = await Task.Run(() =>
+        var models = await EngineWork.Run(() =>
         {
             var loaded = new Node3D?[faces.Count];
             Parallel.For(0, faces.Count, new ParallelOptions { MaxDegreeOfParallelism = 4 }, i =>

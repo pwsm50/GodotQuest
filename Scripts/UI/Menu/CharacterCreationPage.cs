@@ -48,8 +48,8 @@ internal sealed partial class CharacterCreationPage : ScenePage
         _saves = saves;
         MouseFilter = MouseFilterEnum.Stop;
         AddChild(_gallery = new FaceGallery(assetsRoot));
-        Shade(this, Side.Left, .92f, 1350);
-        Shade(this, Side.Right, .92f, 1250);
+        Shade(this, Side.Left, .95f, 1500, .84f);
+        Shade(this, Side.Right, .95f, 1400, .84f);
         Shade(this, Side.Bottom, .80f, 560);
         foreach (var part in new[] { _left, _right, _bottom })
         {
@@ -85,7 +85,7 @@ internal sealed partial class CharacterCreationPage : ScenePage
             _classes[profession] = (card, picture, label);
             i++;
         }
-        _class = Note(_left, Margin, 1120, LeftWidth, 60);
+        _class = Note(_left, Margin, 1120, LeftWidth, 96);
         var leave = Plain(_left, "Back", Margin - 24, 0, 170, 64, () => Back?.Invoke(), 25);
         leave.Alignment = HorizontalAlignment.Left;
 
@@ -283,7 +283,7 @@ internal sealed partial class CharacterCreationPage : ScenePage
             card.AddThemeStyleboxOverride("normal", chosen ? Style("3a2d16b0", Gold, 6) : Style("00000000", "00000000", 6));
         }
         _race.Text = race.Note;
-        _class.Text = $"{profession.Role} Best attributes: {profession.PrimaryAttributes}.";
+        _class.Text = profession.Role;
         foreach (var (gender, button) in _genders) Chosen(button, gender == Draft.Gender);
         for (int i = 0; i < _faces.Count; i++)
         {
@@ -300,7 +300,7 @@ internal sealed partial class CharacterCreationPage : ScenePage
         foreach (var deity in Deities) _deity.AddItem(ClassicCharacterData.GetDeity(deity).DisplayName);
         _deity.Selected = Math.Max(0, Deities.ToList().IndexOf(Draft.Deity));
         var god = ClassicCharacterData.GetDeity(Draft.Deity);
-        _deityText.Text = $"{god.Alignment}. {god.Summary}";
+        _deityText.Text = god.Summary;
 
         int left = CharacterCreationRules.BonusAttributePoints - Draft.TotalBonusPoints;
         _points.Text = left == 0 ? "All points spent" : $"{left} of {CharacterCreationRules.BonusAttributePoints} points left to spend";

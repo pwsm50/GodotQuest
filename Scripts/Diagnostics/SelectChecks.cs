@@ -48,7 +48,19 @@ internal static class SelectChecks
                 await NewCharacter();
                 return failures == 0;
             }
-            if (OS.GetEnvironment("CAMP_CHECK_SELECT_ONLY") == "create")
+            // Quits in the middle of everything that loads for a new character.
+            if (OS.GetEnvironment("CAMP_CHECK_SELECT_ONLY") == "quit")
+            {
+                _ = select();
+                await Until(() => app.Menu != null, "the welcome page");
+                app.Menu!.ShowCreation();
+                await Until(() => app.SelectReady, "the first set");
+                await Wait(double.TryParse(OS.GetEnvironment("CAMP_CHECK_QUIT_AFTER"), System.Globalization.CultureInfo.InvariantCulture, out double after) ? after : 1.6);
+                app.Menu.Creation.Pick(RaceId.Gnome);
+                await Wait(.05);
+                return true;
+            }
+            if (OS.GetEnvironment("CAMP_CHECK_SELECT_ONLY") is "create" or "races")
             {
                 await Create();
                 return failures == 0;
@@ -196,7 +208,8 @@ internal static class SelectChecks
             Check(app.Stage!.Draft!.Race == page.Draft.Race && app.Stage.Draft.Class == page.Draft.Class && app.Stages.Count <= 3, "168 quick changes end on the last one");
             foreach (var race in Enum.GetValues<RaceId>())
             {
-                foreach (var profession in CharacterCreationRules.GetAvailableClasses(race).OrderBy(c => c == CharacterCreationRules.GetDefaultClass(race) ? 1 : 0).ThenBy(c => StartLocationResolver.Get(race, c).ZoneCode))
+                foreach (var profession in CharacterCreationRules.GetAvailableClasses(race).OrderBy(c => c == CharacterCreationRules.GetDefaultClass(race) ? 1 : 0).ThenBy(c => StartLocationResolver.Get(race, c).ZoneCode)
+                    .Where(c => OS.GetEnvironment("CAMP_CHECK_SELECT_ONLY") != "races" || c == CharacterCreationRules.GetDefaultClass(race)))
                 {
                     page.Pick(race);
                     page.Pick(profession);

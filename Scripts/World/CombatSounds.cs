@@ -28,7 +28,7 @@ internal sealed partial class CombatSounds : Node3D
         if (_shared == null || _root != world.AssetsRoot)
         {
             _root = world.AssetsRoot;
-            _shared = Task.Run(() => new ClassicSounds(world.AssetsRoot));
+            _shared = EngineWork.Run(() => new ClassicSounds(world.AssetsRoot));
         }
         AddChild(_underwater);
         if (world.Water is { } wet) AddChild(Splashes = new WaterSplashes(world, game, wet, (name, at, volume, vary) => Play(name, at, volume, GameSettings.EnvironmentBus, vary)));

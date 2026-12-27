@@ -80,11 +80,15 @@ public abstract partial class CampCheckApp : Node3D
 
     public override void _Notification(int what)
     {
-        if (what == NotificationWMCloseRequest) SaveNow();
+        if (what != NotificationWMCloseRequest) return;
+        SaveNow();
+        Leave(0);
     }
 
     public override void _Ready()
     {
+        // Closing the window saves and then ends the loading, see Leave.
+        GetTree().AutoAcceptQuit = false;
         _ = BootAsync();
     }
 
@@ -101,7 +105,7 @@ public abstract partial class CampCheckApp : Node3D
         {
             GD.PrintErr("EverQuest: " + ex.Message);
             GD.Print(CmdLineOptions.Usage);
-            GetTree().Quit(2);
+            Leave(2);
             return;
         }
         _opts = opts;
@@ -109,7 +113,7 @@ public abstract partial class CampCheckApp : Node3D
         if (opts.Help)
         {
             GD.Print(CmdLineOptions.Usage);
-            GetTree().Quit(0);
+            Leave(0);
             return;
         }
 
@@ -117,7 +121,7 @@ public abstract partial class CampCheckApp : Node3D
         {
             var result = CampCheck.Diagnostics.AssetAudit.Run(opts.Assets, opts.Cache, GD.Print);
             _ = result.ExitCode;
-            GetTree().Quit(0);
+            Leave(0);
             return;
         }
 
@@ -131,26 +135,26 @@ public abstract partial class CampCheckApp : Node3D
             if (OS.GetEnvironment("CAMP_CHECK_CHAT_ONLY") == "1")
             {
                 await StartWorldAsync(opts,false,CreateDefaultDraft(ClassId.Bard),"gfaydark",null,"Chat checks");
-                if (_session?.Gameplay is not {} chatGame) { GetTree().Quit(1); return; }
+                if (_session?.Gameplay is not {} chatGame) { Leave(1); return; }
                 await ToSignal(GetTree().CreateTimer(.4),SceneTreeTimer.SignalName.Timeout);
-                try { ChatChecks.Run(chatGame,_session.Player!.ModelRoot,_session); GetTree().Quit(0); }
-                catch (Exception e) { GD.Print("CHAT failed "+e); GetTree().Quit(1); }
+                try { ChatChecks.Run(chatGame,_session.Player!.ModelRoot,_session); Leave(0); }
+                catch (Exception e) { GD.Print("CHAT failed "+e); Leave(1); }
                 return;
             }
             string raid = OS.GetEnvironment("CAMP_CHECK_RAID_ONLY");
             if (raid == "1")
             {
-                try { GetTree().Quit(RaidChecks.RunRules() ? 0 : 1); }
-                catch (Exception e) { GD.Print("RAID failed "+e); GetTree().Quit(1); }
+                try { Leave(RaidChecks.RunRules() ? 0 : 1); }
+                catch (Exception e) { GD.Print("RAID failed "+e); Leave(1); }
                 return;
             }
             if (raid != "")
             {
                 await StartWorldAsync(opts,false,CreateDefaultDraft(),raid,null,"Raid checks");
-                if (_session?.Gameplay is not {} raidGame) { GetTree().Quit(1); return; }
+                if (_session?.Gameplay is not {} raidGame) { Leave(1); return; }
                 await ToSignal(GetTree().CreateTimer(.4),SceneTreeTimer.SignalName.Timeout);
-                try { GetTree().Quit(await RaidChecks.RunZone(raidGame,_session) ? 0 : 1); }
-                catch (Exception e) { GD.Print("RAID failed "+e); GetTree().Quit(1); }
+                try { Leave(await RaidChecks.RunZone(raidGame,_session) ? 0 : 1); }
+                catch (Exception e) { GD.Print("RAID failed "+e); Leave(1); }
                 return;
             }
             string zoneLines = OS.GetEnvironment("CAMP_CHECK_ZONELINES_ONLY");
@@ -163,7 +167,7 @@ public abstract partial class CampCheckApp : Node3D
                     {
                         bool travel = zoneLines == "travel";
                         await StartWorldAsync(opts,false,CreateDefaultDraft(),travel ? "gfaydark" : zoneLines,null,"Zone line checks");
-                        if (_session?.Gameplay is not {} lineGame) { GetTree().Quit(1); return; }
+                        if (_session?.Gameplay is not {} lineGame) { Leave(1); return; }
                         await ToSignal(GetTree().CreateTimer(.4),SceneTreeTimer.SignalName.Timeout);
                         // The checks only listen to what the lines ask for.
                         _changingZone = !travel;
@@ -178,9 +182,9 @@ public abstract partial class CampCheckApp : Node3D
                             GD.Print($"ZONELINES travel: in {_session.ZoneCode}, {off:0.0} m from the landing");
                         }
                     }
-                    GetTree().Quit(passed ? 0 : 1);
+                    Leave(passed ? 0 : 1);
                 }
-                catch (Exception e) { GD.Print("ZONELINES failed "+e); GetTree().Quit(1); }
+                catch (Exception e) { GD.Print("ZONELINES failed "+e); Leave(1); }
                 return;
             }
             string factions = OS.GetEnvironment("CAMP_CHECK_FACTION_ONLY");
@@ -193,13 +197,13 @@ public abstract partial class CampCheckApp : Node3D
                     else
                     {
                         await StartWorldAsync(opts,false,CreateDefaultDraft(),factions,null,"Faction checks");
-                        if (_session?.Gameplay is not {} factionGame) { GetTree().Quit(1); return; }
+                        if (_session?.Gameplay is not {} factionGame) { Leave(1); return; }
                         await ToSignal(GetTree().CreateTimer(.4),SceneTreeTimer.SignalName.Timeout);
                         passed = FactionChecks.RunZone(factionGame,_session);
                     }
-                    GetTree().Quit(passed ? 0 : 1);
+                    Leave(passed ? 0 : 1);
                 }
-                catch (Exception e) { GD.Print("FACTION failed "+e); GetTree().Quit(1); }
+                catch (Exception e) { GD.Print("FACTION failed "+e); Leave(1); }
                 return;
             }
             string quests = OS.GetEnvironment("CAMP_CHECK_QUESTS_ONLY");
@@ -212,29 +216,29 @@ public abstract partial class CampCheckApp : Node3D
                     else
                     {
                         await StartWorldAsync(opts,false,CreateDefaultDraft(),quests,null,"Quest checks");
-                        if (_session?.Gameplay is not {} questGame) { GetTree().Quit(1); return; }
+                        if (_session?.Gameplay is not {} questGame) { Leave(1); return; }
                         await ToSignal(GetTree().CreateTimer(.4),SceneTreeTimer.SignalName.Timeout);
                         passed = QuestChecks.RunZone(questGame,_session);
                     }
-                    GetTree().Quit(passed ? 0 : 1);
+                    Leave(passed ? 0 : 1);
                 }
-                catch (Exception e) { GD.Print("QUESTS failed "+e); GetTree().Quit(1); }
+                catch (Exception e) { GD.Print("QUESTS failed "+e); Leave(1); }
                 return;
             }
             string mobClass = OS.GetEnvironment("CAMP_CHECK_MOBCLASS_ONLY");
             if (mobClass == "1")
             {
-                try { GetTree().Quit(MobClassChecks.RunRules() ? 0 : 1); }
-                catch (Exception e) { GD.Print("MOBCLASS failed "+e); GetTree().Quit(1); }
+                try { Leave(MobClassChecks.RunRules() ? 0 : 1); }
+                catch (Exception e) { GD.Print("MOBCLASS failed "+e); Leave(1); }
                 return;
             }
             if (mobClass != "")
             {
                 await StartWorldAsync(opts,false,CreateDefaultDraft(),mobClass,null,"Mob class checks");
-                if (_session?.Gameplay is not {} classGame) { GetTree().Quit(1); return; }
+                if (_session?.Gameplay is not {} classGame) { Leave(1); return; }
                 await ToSignal(GetTree().CreateTimer(.4),SceneTreeTimer.SignalName.Timeout);
-                try { GetTree().Quit(MobClassChecks.RunZone(classGame,_session) ? 0 : 1); }
-                catch (Exception e) { GD.Print("MOBCLASS failed "+e); GetTree().Quit(1); }
+                try { Leave(MobClassChecks.RunZone(classGame,_session) ? 0 : 1); }
+                catch (Exception e) { GD.Print("MOBCLASS failed "+e); Leave(1); }
                 return;
             }
             string itemEffects = OS.GetEnvironment("CAMP_CHECK_ITEMFX_ONLY");
@@ -246,13 +250,13 @@ public abstract partial class CampCheckApp : Node3D
                     if (itemEffects != "1")
                     {
                         await StartWorldAsync(opts,false,CreateDefaultDraft(),itemEffects,null,"Item effect checks");
-                        if (_session?.Gameplay is not {} effectGame) { GetTree().Quit(1); return; }
+                        if (_session?.Gameplay is not {} effectGame) { Leave(1); return; }
                         await ToSignal(GetTree().CreateTimer(.4),SceneTreeTimer.SignalName.Timeout);
                         passed &= await ItemEffectChecks.RunZone(effectGame,_session);
                     }
-                    GetTree().Quit(passed ? 0 : 1);
+                    Leave(passed ? 0 : 1);
                 }
-                catch (Exception e) { GD.Print("ITEMFX failed "+e); GetTree().Quit(1); }
+                catch (Exception e) { GD.Print("ITEMFX failed "+e); Leave(1); }
                 return;
             }
             string doors = OS.GetEnvironment("CAMP_CHECK_DOORS_ONLY");
@@ -265,106 +269,106 @@ public abstract partial class CampCheckApp : Node3D
                     else if (doors != "1")
                     {
                         await StartWorldAsync(opts,false,CreateDefaultDraft(),doors.Split(':')[0],null,"Door checks");
-                        if (_session?.Gameplay is not {} doorGame) { GetTree().Quit(1); return; }
+                        if (_session?.Gameplay is not {} doorGame) { Leave(1); return; }
                         await ToSignal(GetTree().CreateTimer(.4),SceneTreeTimer.SignalName.Timeout);
                         bool shown = DisplayServer.GetName() != "headless";
                         passed &= await DoorChecks.RunZone(doorGame,_session,name => shown ? CaptureAsync(name) : Task.CompletedTask,
                             doors.Contains(':') ? int.Parse(doors.Split(':')[1]) : 0);
                     }
-                    GetTree().Quit(passed ? 0 : 1);
+                    Leave(passed ? 0 : 1);
                 }
-                catch (Exception e) { GD.Print("DOORS failed "+e); GetTree().Quit(1); }
+                catch (Exception e) { GD.Print("DOORS failed "+e); Leave(1); }
                 return;
             }
             if (OS.GetEnvironment("CAMP_CHECK_INVENTORY_ONLY") == "1")
             {
                 await StartWorldAsync(opts,false,CreateDefaultDraft(),"gfaydark",null,"Inventory checks");
-                if (_session?.Gameplay is not {} bagGame) { GetTree().Quit(1); return; }
+                if (_session?.Gameplay is not {} bagGame) { Leave(1); return; }
                 await ToSignal(GetTree().CreateTimer(.4),SceneTreeTimer.SignalName.Timeout);
                 bool shown = !DisplayServer.GetName().Equals("headless",StringComparison.OrdinalIgnoreCase);
-                try { await InventoryChecks.Run(bagGame,name => shown ? CaptureAsync(name) : Task.CompletedTask); GetTree().Quit(0); }
-                catch (Exception e) { GD.Print("INV failed "+e); GetTree().Quit(1); }
+                try { await InventoryChecks.Run(bagGame,name => shown ? CaptureAsync(name) : Task.CompletedTask); Leave(0); }
+                catch (Exception e) { GD.Print("INV failed "+e); Leave(1); }
                 return;
             }
             string summons = OS.GetEnvironment("CAMP_CHECK_SUMMON_ONLY");
             if (summons != "")
             {
                 await StartWorldAsync(opts,false,CreateDefaultDraft(),summons == "1" ? "gfaydark" : summons,null,"Summoning checks");
-                if (_session?.Gameplay is not {} summonGame) { GetTree().Quit(1); return; }
+                if (_session?.Gameplay is not {} summonGame) { Leave(1); return; }
                 bool shown = DisplayServer.GetName() != "headless";
-                try { await SummonChecks.Run(summonGame,_session,name => shown ? CaptureAsync(name) : Task.CompletedTask); GetTree().Quit(0); }
-                catch (Exception e) { GD.Print("SUMMON failed "+e); GetTree().Quit(1); }
+                try { await SummonChecks.Run(summonGame,_session,name => shown ? CaptureAsync(name) : Task.CompletedTask); Leave(0); }
+                catch (Exception e) { GD.Print("SUMMON failed "+e); Leave(1); }
                 return;
             }
             if (OS.GetEnvironment("CAMP_CHECK_GIVE_ONLY") == "1")
             {
                 await StartWorldAsync(opts,false,CreateDefaultDraft(),"gfaydark",null,"Item giver checks");
-                if (_session?.Gameplay is not {} giveGame) { GetTree().Quit(1); return; }
+                if (_session?.Gameplay is not {} giveGame) { Leave(1); return; }
                 bool shown = DisplayServer.GetName() != "headless";
-                try { await GiveItemChecks.Run(giveGame,name => shown ? CaptureAsync(name) : Task.CompletedTask); GetTree().Quit(0); }
-                catch (Exception e) { GD.Print("GIVE failed "+e); GetTree().Quit(1); }
+                try { await GiveItemChecks.Run(giveGame,name => shown ? CaptureAsync(name) : Task.CompletedTask); Leave(0); }
+                catch (Exception e) { GD.Print("GIVE failed "+e); Leave(1); }
                 return;
             }
             if (OS.GetEnvironment("CAMP_CHECK_DEBUGTOOLS_ONLY") == "1")
             {
                 await StartWorldAsync(opts,false,CreateDefaultDraft(),"gfaydark",null,"Debug tool checks");
-                if (_session?.Gameplay is not {} debugGame) { GetTree().Quit(1); return; }
+                if (_session?.Gameplay is not {} debugGame) { Leave(1); return; }
                 bool shown = !DisplayServer.GetName().Equals("headless",StringComparison.OrdinalIgnoreCase);
-                try { await DebugToolChecks.Run(debugGame,_session,name => shown ? CaptureAsync(name) : Task.CompletedTask); GetTree().Quit(0); }
-                catch (Exception e) { GD.Print("DEBUG failed "+e); GetTree().Quit(1); }
+                try { await DebugToolChecks.Run(debugGame,_session,name => shown ? CaptureAsync(name) : Task.CompletedTask); Leave(0); }
+                catch (Exception e) { GD.Print("DEBUG failed "+e); Leave(1); }
                 return;
             }
             if (OS.GetEnvironment("CAMP_CHECK_LOADING_ONLY") == "1")
             {
                 bool shown = DisplayServer.GetName() != "headless";
-                try { await LoadingScreenChecks.Run(this,name => shown ? CaptureAsync(name,.3) : Task.CompletedTask); GetTree().Quit(0); }
-                catch (Exception e) { GD.Print("LOADING failed "+e); GetTree().Quit(1); }
+                try { await LoadingScreenChecks.Run(this,name => shown ? CaptureAsync(name,.3) : Task.CompletedTask); Leave(0); }
+                catch (Exception e) { GD.Print("LOADING failed "+e); Leave(1); }
                 return;
             }
             if (OS.GetEnvironment("CAMP_CHECK_ICONS_ONLY") == "1")
             {
                 await StartWorldAsync(opts,false,CreateDefaultDraft(ClassId.Bard),"gfaydark",null,"Icon checks");
-                if (_session?.Gameplay is not {} iconGame) { GetTree().Quit(1); return; }
+                if (_session?.Gameplay is not {} iconGame) { Leave(1); return; }
                 bool shown = !DisplayServer.GetName().Equals("headless",StringComparison.OrdinalIgnoreCase);
-                try { await IconChecks.Run(iconGame,name => shown ? CaptureAsync(name) : Task.CompletedTask); GetTree().Quit(0); }
-                catch (Exception e) { GD.Print("ICONS failed "+e); GetTree().Quit(1); }
+                try { await IconChecks.Run(iconGame,name => shown ? CaptureAsync(name) : Task.CompletedTask); Leave(0); }
+                catch (Exception e) { GD.Print("ICONS failed "+e); Leave(1); }
                 return;
             }
             if (OS.GetEnvironment("CAMP_CHECK_MELODY_ONLY") == "1")
             {
                 await StartWorldAsync(opts,false,CreateDefaultDraft(ClassId.Bard),"gfaydark",null,"Melody checks");
-                if (_session?.Gameplay is not {} bardGame) { GetTree().Quit(1); return; }
+                if (_session?.Gameplay is not {} bardGame) { Leave(1); return; }
                 await ToSignal(GetTree().CreateTimer(.4),SceneTreeTimer.SignalName.Timeout);
                 bool shown = !DisplayServer.GetName().Equals("headless",StringComparison.OrdinalIgnoreCase);
-                try { await MelodyChecks.Run(bardGame,_session,name => shown ? CaptureAsync(name) : Task.CompletedTask); GetTree().Quit(0); }
-                catch (Exception e) { GD.Print("MELODY failed "+e); GetTree().Quit(1); }
+                try { await MelodyChecks.Run(bardGame,_session,name => shown ? CaptureAsync(name) : Task.CompletedTask); Leave(0); }
+                catch (Exception e) { GD.Print("MELODY failed "+e); Leave(1); }
                 return;
             }
             if (OS.GetEnvironment("CAMP_CHECK_BLEND_ONLY") == "1")
             {
                 await StartWorldAsync(opts,false,CreateDefaultDraft(ClassId.Warrior),"gfaydark",null,"Blend checks");
-                if (_session?.Gameplay is not {} blendGame) { GetTree().Quit(1); return; }
+                if (_session?.Gameplay is not {} blendGame) { Leave(1); return; }
                 await ToSignal(GetTree().CreateTimer(.4),SceneTreeTimer.SignalName.Timeout);
                 bool shown = !DisplayServer.GetName().Equals("headless",StringComparison.OrdinalIgnoreCase);
-                try { await BlendChecks.Run(blendGame,_session,(name,delay) => shown ? CaptureAsync(name,delay) : Task.CompletedTask); GetTree().Quit(0); }
-                catch (Exception e) { GD.Print("BLEND failed "+e); GetTree().Quit(1); }
+                try { await BlendChecks.Run(blendGame,_session,(name,delay) => shown ? CaptureAsync(name,delay) : Task.CompletedTask); Leave(0); }
+                catch (Exception e) { GD.Print("BLEND failed "+e); Leave(1); }
                 return;
             }
             if (OS.GetEnvironment("CAMP_CHECK_INSTRUMENT_ONLY") == "1")
             {
                 await StartWorldAsync(opts,false,CreateDefaultDraft(ClassId.Bard),"gfaydark",null,"Instrument checks");
-                if (_session?.Gameplay is not {} songGame) { GetTree().Quit(1); return; }
+                if (_session?.Gameplay is not {} songGame) { Leave(1); return; }
                 await ToSignal(GetTree().CreateTimer(.4),SceneTreeTimer.SignalName.Timeout);
                 bool shown = !DisplayServer.GetName().Equals("headless",StringComparison.OrdinalIgnoreCase);
-                try { await InstrumentPoseChecks.Run(songGame,_session,(name,delay) => shown ? CaptureAsync(name,delay) : Task.CompletedTask); GetTree().Quit(0); }
-                catch (Exception e) { GD.Print("INSTRUMENT failed "+e); GetTree().Quit(1); }
+                try { await InstrumentPoseChecks.Run(songGame,_session,(name,delay) => shown ? CaptureAsync(name,delay) : Task.CompletedTask); Leave(0); }
+                catch (Exception e) { GD.Print("INSTRUMENT failed "+e); Leave(1); }
                 return;
             }
             if (OS.GetEnvironment("CAMP_CHECK_GFAY_ONLY") == "1")
             {
                 var errors = ContentSelfCheck.Run();
                 await StartWorldAsync(opts,false,CreateDefaultDraft(ClassId.Bard),"gfaydark",null,"Faydark checks");
-                if (_session?.Gameplay is not {} game) { GetTree().Quit(1); return; }
+                if (_session?.Gameplay is not {} game) { Leave(1); return; }
                 int elevated = 0, supported = 0, routes = 0, grounded = 0;
                 var decks = new List<SpawnedNpc>();
                 foreach (var actor in game.Content.Npcs)
@@ -392,28 +396,28 @@ public abstract partial class CampCheckApp : Node3D
                 BotChecks.Run(game,errors); // Adds one temporary opponent after counting the zone.
                 GD.Print($"GFAY {grounded}/{population} supported, {routes} grids, {supported}/{elevated} elevated, {errors.Count} issues");
                 foreach (var error in errors.Take(10)) GD.Print("GFAY " + error);
-                GetTree().Quit(errors.Count == 0 && game.Content.Zone.RoamPaths.Count==244 && routes is 243 or 244 &&
+                Leave(errors.Count == 0 && game.Content.Zone.RoamPaths.Count==244 && routes is 243 or 244 &&
                     elevated == 104 && population == 382 ? 0 : 1);
                 return;
             }
             if (OS.GetEnvironment("CAMP_CHECK_PARTY_ONLY") == "1")
             {
                 await StartWorldAsync(opts,false,CreateDefaultDraft(),"gfaydark",null,"Party window checks");
-                if (_session?.Gameplay is not {} partyGame) { GetTree().Quit(1); return; }
+                if (_session?.Gameplay is not {} partyGame) { Leave(1); return; }
                 await ToSignal(GetTree().CreateTimer(.4),SceneTreeTimer.SignalName.Timeout);
                 bool shown = DisplayServer.GetName() != "headless";
-                try { GetTree().Quit(await PartyWindowChecks.Run(partyGame,name => shown ? CaptureAsync(name,.4) : Task.CompletedTask) ? 0 : 1); }
-                catch (Exception e) { GD.Print("PARTY failed "+e); GetTree().Quit(1); }
+                try { Leave(await PartyWindowChecks.Run(partyGame,name => shown ? CaptureAsync(name,.4) : Task.CompletedTask) ? 0 : 1); }
+                catch (Exception e) { GD.Print("PARTY failed "+e); Leave(1); }
                 return;
             }
             string botPart = OS.GetEnvironment("CAMP_CHECK_BOTS_ONLY");
             if (botPart != "")
             {
                 await StartWorldAsync(opts,false,CreateDefaultDraft(),"gfaydark",null,"Test player fights");
-                if (_session?.Gameplay is not {} botGame) { GetTree().Quit(1); return; }
+                if (_session?.Gameplay is not {} botGame) { Leave(1); return; }
                 await ToSignal(GetTree().CreateTimer(.4),SceneTreeTimer.SignalName.Timeout);
-                try { GetTree().Quit(BotFightChecks.Run(botGame,botPart) ? 0 : 1); }
-                catch (Exception e) { GD.Print("BOTS failed "+e); GetTree().Quit(1); }
+                try { Leave(BotFightChecks.Run(botGame,botPart) ? 0 : 1); }
+                catch (Exception e) { GD.Print("BOTS failed "+e); Leave(1); }
                 return;
             }
             string services = OS.GetEnvironment("CAMP_CHECK_SERVICES");
@@ -423,7 +427,7 @@ public abstract partial class CampCheckApp : Node3D
                 foreach (string code in services.Split(','))
                 {
                     await StartWorldAsync(opts,false,CreateDefaultDraft(ClassId.Bard),code,null,"Guild and merchant checks");
-                    if (_session?.Gameplay is not {} townGame || _session.ZoneCode != code) { GetTree().Quit(1); return; }
+                    if (_session?.Gameplay is not {} townGame || _session.ZoneCode != code) { Leave(1); return; }
                     wrong += ServiceSpotChecks.Run(townGame,_session);
                     if (code=="butcher" && !DisplayServer.GetName().Equals("headless",StringComparison.OrdinalIgnoreCase))
                         await CaptureOrcAsync(townGame);
@@ -431,7 +435,7 @@ public abstract partial class CampCheckApp : Node3D
                     _session = null;
                     await ToSignal(GetTree(),SceneTree.SignalName.ProcessFrame);
                 }
-                GetTree().Quit(wrong == 0 ? 0 : 1);
+                Leave(wrong == 0 ? 0 : 1);
                 return;
             }
             string populations = OS.GetEnvironment("CAMP_CHECK_POPULATION");
@@ -444,7 +448,7 @@ public abstract partial class CampCheckApp : Node3D
                 {
                     var clock = System.Diagnostics.Stopwatch.StartNew();
                     await StartWorldAsync(opts,false,CreateDefaultDraft(),code,null,"Population checks");
-                    if (_session?.Gameplay is not {} popGame || _session.ZoneCode != code) { GD.Print($"POP {code} ISSUE did not load"); GetTree().Quit(1); return; }
+                    if (_session?.Gameplay is not {} popGame || _session.ZoneCode != code) { GD.Print($"POP {code} ISSUE did not load"); Leave(1); return; }
                     GD.Print($"POP {code} loaded in {clock.Elapsed.TotalSeconds:0.0} s");
                     await ToSignal(GetTree(),SceneTree.SignalName.PhysicsFrame);
                     wrong += PopulationChecks.Run(popGame,_session);
@@ -453,7 +457,7 @@ public abstract partial class CampCheckApp : Node3D
                     await ToSignal(GetTree(),SceneTree.SignalName.ProcessFrame);
                 }
                 GD.Print($"POP finished, {wrong} issues");
-                GetTree().Quit(wrong == 0 ? 0 : 1);
+                Leave(wrong == 0 ? 0 : 1);
                 return;
             }
             if (OS.GetEnvironment("CAMP_CHECK_LOOKS") is { Length: > 0 } looks)
@@ -491,12 +495,12 @@ public abstract partial class CampCheckApp : Node3D
                         await CaptureAsync("look-game-torch-sheet-" + slot);
                         dressed.Sheet.Close();
                     }
-                    GetTree().Quit(shown ? 0 : 1);
+                    Leave(shown ? 0 : 1);
                     return;
                 }
                 var checks = new EquipmentLookChecks(this, opts.Assets, DisplayServer.GetName() == "headless" ? null : CaptureAsync);
-                try { GetTree().Quit(await checks.Run(looks) ? 0 : 1); }
-                catch (Exception e) { GD.Print("LOOK failed "+e); GetTree().Quit(1); }
+                try { Leave(await checks.Run(looks) ? 0 : 1); }
+                catch (Exception e) { GD.Print("LOOK failed "+e); Leave(1); }
                 return;
             }
             string sizes = OS.GetEnvironment("CAMP_CHECK_SIZES");
@@ -506,7 +510,7 @@ public abstract partial class CampCheckApp : Node3D
                 foreach (string code in sizes.Split(','))
                 {
                     await StartWorldAsync(opts,false,CreateDefaultDraft(),code,null,"Size checks");
-                    if (_session?.Gameplay is not {} sizeGame || _session.ZoneCode != code) { GetTree().Quit(1); return; }
+                    if (_session?.Gameplay is not {} sizeGame || _session.ZoneCode != code) { Leave(1); return; }
                     await ToSignal(GetTree().CreateTimer(.4),SceneTreeTimer.SignalName.Timeout);
                     wrong.AddRange(ModelSizeChecks.Zone(sizeGame).Select(e => code + ": " + e));
                     if (!DisplayServer.GetName().Equals("headless",StringComparison.OrdinalIgnoreCase)) await CaptureSizesAsync(sizeGame);
@@ -516,34 +520,34 @@ public abstract partial class CampCheckApp : Node3D
                 }
                 foreach (string error in wrong) GD.Print("SIZE " + error);
                 GD.Print($"SIZE finished, {wrong.Count} issues");
-                GetTree().Quit(wrong.Count == 0 ? 0 : 1);
+                Leave(wrong.Count == 0 ? 0 : 1);
                 return;
             }
             string feel = OS.GetEnvironment("CAMP_CHECK_FEEL_ONLY");
             if (feel != "")
             {
                 await StartWorldAsync(opts,false,CreateDefaultDraft(),feel is "fire" ? opts.Zone ?? "gfaydark" : feel is "swim" or "dive" or "water" ? "butcher" : "gfaydark",null,"Combat checks");
-                if (_session?.Gameplay is not {} feelGame) { GetTree().Quit(1); return; }
+                if (_session?.Gameplay is not {} feelGame) { Leave(1); return; }
                 await ToSignal(GetTree().CreateTimer(.4),SceneTreeTimer.SignalName.Timeout);
-                if (feel=="dive") { GetTree().Quit(await CheckDivingAsync() ? 0 : 1); return; }
-                if (feel=="water") { await CaptureWaterAsync(feelGame); GetTree().Quit(0); return; }
-                if (feel=="outline") { await CaptureOutlineAsync(feelGame); GetTree().Quit(0); return; }
+                if (feel=="dive") { Leave(await CheckDivingAsync() ? 0 : 1); return; }
+                if (feel=="water") { await CaptureWaterAsync(feelGame); Leave(0); return; }
+                if (feel=="outline") { await CaptureOutlineAsync(feelGame); Leave(0); return; }
                 if (feel=="fire")
                 {
-                    try { GetTree().Quit(await FireChecks.Run(feelGame,_session,CaptureAsync) ? 0 : 1); }
-                    catch (Exception e) { GD.Print("FIRE failed "+e); GetTree().Quit(1); }
+                    try { Leave(await FireChecks.Run(feelGame,_session,CaptureAsync) ? 0 : 1); }
+                    catch (Exception e) { GD.Print("FIRE failed "+e); Leave(1); }
                     return;
                 }
-                if (feel=="fx") { await CaptureEffectsAsync(feelGame); GetTree().Quit(0); return; }
-                try { GetTree().Quit(CombatFeelChecks.Run(feel,feelGame,_session) ? 0 : 1); }
-                catch (Exception e) { GD.Print("FEEL failed "+e); GetTree().Quit(1); }
+                if (feel=="fx") { await CaptureEffectsAsync(feelGame); Leave(0); return; }
+                try { Leave(CombatFeelChecks.Run(feel,feelGame,_session) ? 0 : 1); }
+                catch (Exception e) { GD.Print("FEEL failed "+e); Leave(1); }
                 return;
             }
             if (OS.GetEnvironment("CAMP_CHECK_SLOPES_ONLY") == "1")
             {
                 await StartWorldAsync(opts,false,CreateDefaultDraft(),null,null,"Slope checks");
                 if (_session != null)
-                    GetTree().Quit(await SelfTestRunner.CheckSlopes(this,_session) ? 0 : 1);
+                    Leave(await SelfTestRunner.CheckSlopes(this,_session) ? 0 : 1);
                 return;
             }
             if (OS.GetEnvironment("CAMP_CHECK_COMBAT_ONLY") == "1")
@@ -636,13 +640,13 @@ public abstract partial class CampCheckApp : Node3D
                 }
                 foreach (string error in errors) GD.PrintErr(error);
                 GD.Print($"Combat checks: {errors.Count} failures");
-                GetTree().Quit(errors.Count == 0 ? 0 : 1);
+                Leave(errors.Count == 0 ? 0 : 1);
                 return;
             }
             if (OS.GetEnvironment("CAMP_CHECK_SELECT_ONLY") != "")
             {
                 bool passed = await SelectChecks.RunAsync(this, () => SelectCharacterAsync(opts), CaptureAsync);
-                GetTree().Quit(passed ? 0 : 1);
+                Leave(passed ? 0 : 1);
                 return;
             }
             _loading = new LoadingScreen("SELF TEST");
@@ -677,7 +681,7 @@ public abstract partial class CampCheckApp : Node3D
             if (socket?.GetChild<Node3D>(0) is not {} weapon)
             {
                 GD.PrintErr("Grip check failed to start.");
-                GetTree().Quit(1);
+                Leave(1);
                 return;
             }
             var blade = (Vector3)weapon.GetMeta("eq_blade_dir", Vector3.Up);
@@ -702,7 +706,7 @@ public abstract partial class CampCheckApp : Node3D
             await ToSignal(GetTree().CreateTimer(3.2), SceneTreeTimer.SignalName.Timeout);
             var revived = BladeAxis();
             GD.Print($"Grip after death: died={died} alive={!player.IsDead} axis={revived}, state={player.CurrentState} local stable={grip.IsEqualApprox(weapon.Transform)}");
-            GetTree().Quit(standing && attacking && stable && angle>.05f && drift<.001f && died && !player.IsDead &&
+            Leave(standing && attacking && stable && angle>.05f && drift<.001f && died && !player.IsDead &&
                 revived.AngleTo(initial)<.2f ? 0 : 1);
             return;
         }
@@ -1012,12 +1016,12 @@ public abstract partial class CampCheckApp : Node3D
                     || !check.Hotbars.SelectMany(b=>b.Slots).SequenceEqual(record.Hotbars.SelectMany(b=>b.Slots)) || !check.Gear.OrderBy(x=>x.Key).SequenceEqual(record.Gear.OrderBy(x=>x.Key)))
                     throw new InvalidOperationException("Character round trip failed");
                 GD.Print("Character round trip passed");
-                GetTree().Quit(0);
+                Leave(0);
             }
             catch (Exception ex)
             {
                 GD.PrintErr("Visual test failed: " + ex);
-                GetTree().Quit(1);
+                Leave(1);
             }
             return;
         }
@@ -1418,7 +1422,7 @@ public abstract partial class CampCheckApp : Node3D
             _loading?.ShowError("The zone could not be loaded.", details);
             Console.Error.WriteLine("CAMP_CHECK_START_FAILED: " + ex.Message);
             if (DisplayServer.GetName().Equals("headless", StringComparison.OrdinalIgnoreCase))
-                GetTree().Quit(1);
+                Leave(1);
         }
     }
 
@@ -1426,7 +1430,7 @@ public abstract partial class CampCheckApp : Node3D
     {
         if (_session?.Gameplay == null) return;
         _session.Gameplay.Escape.SelectCharacterRequested += () => _ = ReturnToRoster();
-        _session.Gameplay.Escape.ExitRequested += () => { if (SaveNow()) GetTree().Quit(); };
+        _session.Gameplay.Escape.ExitRequested += () => { if (SaveNow()) Leave(0); };
         var world = _session;
         world.Gameplay.WorldChanged += () => _worldChanged = true;
         world.Gameplay.DebugTravelRequested += zone => _ = DebugTravelAsync(world, zone);

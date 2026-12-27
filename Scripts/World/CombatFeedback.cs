@@ -112,7 +112,7 @@ public partial class CombatFeedback : Node3D
         if (_shared == null || _root != assets)
         {
             _root = assets;
-            _shared = Task.Run(() => new SpellEffects(assets));
+            _shared = EngineWork.Run(() => new SpellEffects(assets));
         }
         _catalog = _shared;
         AddChild(_layer);

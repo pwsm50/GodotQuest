@@ -784,7 +784,7 @@ public static class SelfTestRunner
             GD.PrintErr("SELF_TEST FAIL: exception: " + ex);
             Console.Error.WriteLine("SELF_TEST_FAILED " + ex.Message);
             loading?.ShowError("Self-test could not build the runtime.", ex.Message);
-            host.GetTree().Quit(1);
+            ((CampCheckApp)host).Leave(1);
             return;
         }
 
@@ -792,13 +792,13 @@ public static class SelfTestRunner
         {
             GD.Print($"SELF_TEST_OK checks={passed}");
             Console.WriteLine($"SELF_TEST_OK checks={passed}");
-            host.GetTree().Quit(0);
+            ((CampCheckApp)host).Leave(0);
         }
         else
         {
             GD.PrintErr($"SELF_TEST_FAILED checks={passed} failed={failed}");
             Console.Error.WriteLine($"SELF_TEST_FAILED checks={passed} failed={failed}");
-            host.GetTree().Quit(1);
+            ((CampCheckApp)host).Leave(1);
         }
     }
 

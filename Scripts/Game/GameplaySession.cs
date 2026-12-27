@@ -151,7 +151,7 @@ public partial class GameplaySession : Node
 
         Actors = new ContentWorldRenderer(Content, _world.TakeModels(), _world.AssetsRoot);
         // By far the most work, and nothing below needs it.
-        var bodies = Task.Run(Actors.SpawnAll);
+        var bodies = EngineWork.Run(Actors.SpawnAll);
         Content.OccupantChanged += RefreshOccupant;
         Content.PlayerName = Character.Name;
         Content.Vanished += OnVanished;

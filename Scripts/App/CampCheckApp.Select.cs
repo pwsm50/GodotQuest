@@ -55,11 +55,28 @@ public abstract partial class CampCheckApp
         _writing.Wait();
     }
 
-    public override void _ExitTree()
+    /// <summary>
+    /// Ends the game once nothing uses the engine from another thread. The picture keeps running until then, because that
+    /// loading needs the main thread now and then. Shutting down under it would hang or crash.
+    /// </summary>
+    internal async void Leave(int code)
     {
-        foreach (var stage in _stages) stage.StopWarming(wait: true);
-        _writing.Wait();
+        if (_ending) return;
+        _ending = true;
+        _startingZones?.Cancel();
+        foreach (var stage in _stages) stage.StopWarming();
+        EngineWork.Stop();
+        var clock = Stopwatch.StartNew();
+        // One piece of loading may start the next in the frame after.
+        for (int quiet = 0; quiet < 4 && clock.Elapsed.TotalSeconds < 15; quiet++)
+        {
+            await Frame();
+            if (!EngineWork.Idle || !_writing.IsCompleted) quiet = -1;
+        }
+        GetTree().Quit(code);
     }
+
+    private bool _ending;
 
     private void Timed(string step, Stopwatch clock)
     {
@@ -121,7 +138,7 @@ public abstract partial class CampCheckApp
         _startingZones?.Cancel();
         if (draft == null)
         {
-            GetTree().Quit(0);
+            Leave(0);
             return;
         }
         var save = menu.SelectedSave;
@@ -202,7 +219,7 @@ public abstract partial class CampCheckApp
     /// <summary>Shows the wanted character. A choice made meanwhile is next.</summary>
     private async Task StageWantedAsync(CmdLineOptions opts, LoadingScreen? loading)
     {
-        while (_wanted is { } role && _shown != role && _menu != null)
+        while (_wanted is { } role && _shown != role && _menu != null && !_ending)
         {
             void Report(string text)
             {
@@ -502,7 +519,7 @@ public abstract partial class CampCheckApp
         // After a death, or from the air, they stand somewhere else than here.
         if (!here) await _curtain.Fade(1f, .3);
         var model = await body;
-        var menu = Task.Run(() => MakeMenu(_opts, save));
+        var menu = EngineWork.Run(() => MakeMenu(_opts, save));
         world.Depopulate();
         world.ReplacePlayer(save.Draft, model);
         Dress(world, save);

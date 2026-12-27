@@ -181,11 +181,11 @@ public sealed class WorldSession
         await NextFrame(host);
 
         var cacheRead = Stopwatch.StartNew();
-        Task<byte[][]> cellTask = Task.Run(() => ZoneCacheReader.ReadCellFiles(zoneDir, meta));
-        Task<MapFileData> mapTask = Task.Run(() => ZoneCacheReader.LoadMap(zoneDir, meta));
-        Task<float[]> collisionTask = Task.Run(() => ZoneCacheReader.LoadCollision(zoneDir, meta));
-        Task<byte[]> mobFarTask = Task.Run(() => ZoneCacheReader.LoadMobFarBytes(zoneDir, meta.Mob));
-        Task<ImageLoadResult> imagesTask = Task.Run(() => TextureFactory.LoadImages(TextureFactory.BuildJobs(meta, zoneDir)));
+        Task<byte[][]> cellTask = EngineWork.Run(() => ZoneCacheReader.ReadCellFiles(zoneDir, meta));
+        Task<MapFileData> mapTask = EngineWork.Run(() => ZoneCacheReader.LoadMap(zoneDir, meta));
+        Task<float[]> collisionTask = EngineWork.Run(() => ZoneCacheReader.LoadCollision(zoneDir, meta));
+        Task<byte[]> mobFarTask = EngineWork.Run(() => ZoneCacheReader.LoadMobFarBytes(zoneDir, meta.Mob));
+        Task<ImageLoadResult> imagesTask = EngineWork.Run(() => TextureFactory.LoadImages(TextureFactory.BuildJobs(meta, zoneDir)));
 
         // glTF/near-scene loading uses Godot APIs, so it runs on the main thread while the worker reads run.
         var nearWatch = Stopwatch.StartNew();
@@ -237,13 +237,13 @@ public sealed class WorldSession
         await NextFrame(host);
 
         var meshWatch = Stopwatch.StartNew();
-        Task<List<ZoneBlock>> meshTask = Task.Run(() =>
+        Task<List<ZoneBlock>> meshTask = EngineWork.Run(() =>
         {
             var cells = ZoneCacheReader.BuildBlocks(cellBytes, meta, zoneMaterials, fire);
             fire.Solve();
             return cells;
         });
-        Task<ArrayMesh?> farMeshTask = Task.Run(() => ZoneCacheReader.BuildMobFarMesh(mobFarBytes, farMaterials));
+        Task<ArrayMesh?> farMeshTask = EngineWork.Run(() => ZoneCacheReader.BuildMobFarMesh(mobFarBytes, farMaterials));
         List<ZoneBlock> blocks = await meshTask;
         ArrayMesh? farMesh = await farMeshTask;
         double meshBuildMs = meshWatch.Elapsed.TotalMilliseconds;
@@ -393,7 +393,7 @@ public sealed class WorldSession
     internal Task<NearMobTemplate?> LoadBody(CharacterDraft draft)
     {
         draft = draft.Clone();
-        return Task.Run(() => TryLoadRaceTemplate(draft, AssetsRoot, msg => GD.Print("EverQuest: " + msg)));
+        return EngineWork.Run(() => TryLoadRaceTemplate(draft, AssetsRoot, msg => GD.Print("EverQuest: " + msg)));
     }
 
     private void FreePlayerTemplate()
@@ -430,7 +430,7 @@ public sealed class WorldSession
         if (_models != null || Draft == null) return;
         var models = _models = new ActorModels(ZoneCode, NearTemplate, AssetsRoot);
         var draft = Draft.Clone();
-        _warming = Task.Run(() =>
+        _warming = EngineWork.Run(() =>
         {
             try
             {
@@ -438,20 +438,15 @@ public sealed class WorldSession
                 CampCheck.Game.Combat.ProgressionHelper.LearnAutoAbilities(someone);
                 someone.SetEquipmentSet(Game.Items.GearTier.Starter);
                 var zone = ZonePopulation.Merge(ZoneCode, Meta.ZoneName, ClassicZoneContentDatabase.GetZone(ZoneCode));
-                if (zone != null) models.Warm(zone.Npcs.ToArray(), _leaving.Token);
+                if (zone != null) models.Warm(zone.Npcs.ToArray(), CancellationTokenSource.CreateLinkedTokenSource(_leaving.Token, EngineWork.Closing).Token);
             }
             // Entering loads whatever is missing and reports what is wrong with it.
             catch (Exception ex) { GD.PushWarning($"EverQuest: {ZoneCode} was not loaded ahead: {ex.Message}"); }
         });
     }
 
-    /// <summary>Ends the loading ahead. The engine must not shut down while another thread is using it.</summary>
-    internal void StopWarming(bool wait = false)
-    {
-        _leaving.Cancel();
-        // The other thread may itself be waiting for the main one to answer the engine.
-        while (wait && _warming?.Wait(5) == false) RenderingServer.ForceSync();
-    }
+    /// <summary>Ends the loading ahead.</summary>
+    internal void StopWarming() => _leaving.Cancel();
 
     /// <summary>The models loaded so far. The caller frees them.</summary>
     internal ActorModels TakeModels()
@@ -544,7 +539,7 @@ public sealed class WorldSession
             Gameplay?.Prepare(arrival?.Save);
         }
         // Never on the main thread: parts of this run side by side and need the main thread to answer the engine.
-        await Task.Run(Build);
+        await EngineWork.Run(Build);
 
         IEnumerable<string> Parts()
         {

@@ -8,16 +8,17 @@ internal static class MenuStyles
 {
     private const string Clear = "00000000";
 
-    internal static GradientTexture2D Ramp(Color color, Vector2 from, Vector2 to) => new()
+    internal static GradientTexture2D Ramp(Color color, Vector2 from, Vector2 to, float middle = .42f) => new()
     {
         Width = 128, Height = 128, FillFrom = from, FillTo = to,
         // The middle stop makes the end of the shade invisible.
-        Gradient = new Gradient { Offsets = [0f, .45f, 1f], Colors = [color, color with { A = color.A * .42f }, color with { A = 0f }] },
+        Gradient = new Gradient { Offsets = [0f, .45f, 1f], Colors = [color, color with { A = color.A * middle }, color with { A = 0f }] },
     };
 
     /// <summary>Darkens one side of the picture, so that text on it can be read.</summary>
     /// <param name="reach">How far the shade goes into the picture.</param>
-    internal static void Shade(Control page, Side side, float strength, int reach)
+    /// <param name="middle">How much of it is left halfway.</param>
+    internal static void Shade(Control page, Side side, float strength, int reach, float middle = .42f)
     {
         var (preset, from, to) = side switch
         {
@@ -25,7 +26,7 @@ internal static class MenuStyles
             Side.Right => (Control.LayoutPreset.RightWide, new Vector2(1, 0), new Vector2(0, 0)),
             _ => (Control.LayoutPreset.BottomWide, new Vector2(0, 1), new Vector2(0, 0)),
         };
-        var shade = Picture(Ramp(new Color(.012f, .016f, .026f, strength), from, to));
+        var shade = Picture(Ramp(new Color(.012f, .016f, .026f, strength), from, to, middle));
         page.AddChild(shade);
         shade.SetAnchorsAndOffsetsPreset(preset);
         if (side == Side.Left) shade.OffsetRight = reach;

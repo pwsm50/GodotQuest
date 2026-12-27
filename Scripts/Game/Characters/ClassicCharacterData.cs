@@ -312,23 +312,23 @@ public static class ClassicCharacterData
 
     private static IEnumerable<DeityDef> BuildDeities()
     {
-        yield return new DeityDef { Id = DeityId.Agnostic, Name = "Agnostic", Title = "Unaligned", Alignment = "Neutral", Summary = "No patron deity. Some classes and races cannot choose Agnostic." };
-        yield return new DeityDef { Id = DeityId.Bertoxxulous, Name = "Bertoxxulous", Title = "the Plaguebringer", Alignment = "Evil", Summary = "Patron of decay and disease; many necromancers and shadow knights follow him." };
-        yield return new DeityDef { Id = DeityId.BrellSerilis, Name = "Brell Serilis", Title = "the Duke of Below", Alignment = "Good", Summary = "Dwarven and gnomish patron of the Underfoot." };
-        yield return new DeityDef { Id = DeityId.Bristlebane, Name = "Bristlebane", Title = "the King of Thieves", Alignment = "Neutral", Summary = "Patron of rogues, bards, and mischief." };
-        yield return new DeityDef { Id = DeityId.CazicThule, Name = "Cazic-Thule", Title = "the Faceless", Alignment = "Evil", Summary = "Lord of fear; patron of trolls, ogres, and some Erudites." };
-        yield return new DeityDef { Id = DeityId.ErollisiMarr, Name = "Erollisi Marr", Title = "the Queen of Love", Alignment = "Good", Summary = "Good-aligned goddess of love; many paladins follow her." };
-        yield return new DeityDef { Id = DeityId.Innoruuk, Name = "Innoruuk", Title = "the Prince of Hate", Alignment = "Evil", Summary = "Father of the Dark Elves; patron of hate and dark magic." };
-        yield return new DeityDef { Id = DeityId.Karana, Name = "Karana", Title = "the Rainkeeper", Alignment = "Good", Summary = "God of storms and the rain; druids and rangers often follow him." };
-        yield return new DeityDef { Id = DeityId.MithanielMarr, Name = "Mithaniel Marr", Title = "the Lightbearer", Alignment = "Good", Summary = "God of valor and truth; popular with paladins." };
-        yield return new DeityDef { Id = DeityId.Prexus, Name = "Prexus", Title = "the Oceanlord", Alignment = "Neutral", Summary = "God of the oceans; many Erudites follow him." };
-        yield return new DeityDef { Id = DeityId.Quellious, Name = "Quellious", Title = "the Tranquil", Alignment = "Good", Summary = "Goddess of peace and inner harmony; Erudites and monks often follow her." };
-        yield return new DeityDef { Id = DeityId.RallosZek, Name = "Rallos Zek", Title = "the Warlord", Alignment = "Evil", Summary = "God of war and conquest; favored by warriors and ogres." };
-        yield return new DeityDef { Id = DeityId.RodcetNife, Name = "Rodcet Nife", Title = "the Prime Healer", Alignment = "Good", Summary = "God of healing and health; popular with clerics and paladins." };
-        yield return new DeityDef { Id = DeityId.SolusekRo, Name = "Solusek Ro", Title = "the Burning Prince", Alignment = "Neutral", Summary = "God of fire and power; wizards often follow him." };
-        yield return new DeityDef { Id = DeityId.TheTribunal, Name = "The Tribunal", Title = "the Six Hammers", Alignment = "Neutral", Summary = "Gods of justice; barbarian shamans must follow the Tribunal." };
-        yield return new DeityDef { Id = DeityId.Tunare, Name = "Tunare", Title = "the Mother of All", Alignment = "Good", Summary = "Mother of the elves and patron of nature; Wood Elf druids and rangers serve her." };
-        yield return new DeityDef { Id = DeityId.Veeshan, Name = "Veeshan", Title = "the Wurmqueen", Alignment = "Neutral", Summary = "Mother of dragons; only a few bards may choose her." };
+        yield return new DeityDef { Id = DeityId.Agnostic, Name = "Agnostic", Title = "Unaligned", Alignment = "Neutral", Summary = "You bow to no altar, and no god will answer for you." };
+        yield return new DeityDef { Id = DeityId.Bertoxxulous, Name = "Bertoxxulous", Title = "the Plaguebringer", Alignment = "Evil", Summary = "All things rot. His followers spread the plague in secret, and call it a blessing." };
+        yield return new DeityDef { Id = DeityId.BrellSerilis, Name = "Brell Serilis", Title = "the Duke of Below", Alignment = "Good", Summary = "He shaped the caverns of the Underfoot, and filled them with folk who love stone." };
+        yield return new DeityDef { Id = DeityId.Bristlebane, Name = "Bristlebane", Title = "the King of Thieves", Alignment = "Neutral", Summary = "He smiles upon the clever, the merry, and the light of finger." };
+        yield return new DeityDef { Id = DeityId.CazicThule, Name = "Cazic-Thule", Title = "the Faceless", Alignment = "Evil", Summary = "Fear is his only gospel. In his temples, the screams are the hymn." };
+        yield return new DeityDef { Id = DeityId.ErollisiMarr, Name = "Erollisi Marr", Title = "the Queen of Love", Alignment = "Good", Summary = "For love her faithful will endure anything, and in its defense they are terrible." };
+        yield return new DeityDef { Id = DeityId.Innoruuk, Name = "Innoruuk", Title = "the Prince of Hate", Alignment = "Evil", Summary = "Father of the Teir'Dal. He asks for hatred, and is never left wanting." };
+        yield return new DeityDef { Id = DeityId.Karana, Name = "Karana", Title = "the Rainkeeper", Alignment = "Good", Summary = "His rains feed the plains, and his thunder walks before the righteous." };
+        yield return new DeityDef { Id = DeityId.MithanielMarr, Name = "Mithaniel Marr", Title = "the Lightbearer", Alignment = "Good", Summary = "Truth, valor and an unbroken oath. He asks for no less." };
+        yield return new DeityDef { Id = DeityId.Prexus, Name = "Prexus", Title = "the Oceanlord", Alignment = "Neutral", Summary = "All waters are his, and every sailor's prayer finds its way to him." };
+        yield return new DeityDef { Id = DeityId.Quellious, Name = "Quellious", Title = "the Tranquil", Alignment = "Good", Summary = "Still the mind, and the storm outside will pass. So teaches the Tranquil." };
+        yield return new DeityDef { Id = DeityId.RallosZek, Name = "Rallos Zek", Title = "the Warlord", Alignment = "Evil", Summary = "The strong shall rule, and the weak shall be trampled. War is his only prayer." };
+        yield return new DeityDef { Id = DeityId.RodcetNife, Name = "Rodcet Nife", Title = "the Prime Healer", Alignment = "Good", Summary = "Where there is sickness his servants will be found, and there they stand against the plague." };
+        yield return new DeityDef { Id = DeityId.SolusekRo, Name = "Solusek Ro", Title = "the Burning Prince", Alignment = "Neutral", Summary = "He bends for no one, and burns whatever will not bend. Power is its own reward." };
+        yield return new DeityDef { Id = DeityId.TheTribunal, Name = "The Tribunal", Title = "the Six Hammers", Alignment = "Neutral", Summary = "Six there are who weigh every deed. The guilty shall not go unpunished." };
+        yield return new DeityDef { Id = DeityId.Tunare, Name = "Tunare", Title = "the Mother of All", Alignment = "Good", Summary = "Every leaf, beast and elf is her child, and she grieves for each that falls." };
+        yield return new DeityDef { Id = DeityId.Veeshan, Name = "Veeshan", Title = "the Wurmqueen", Alignment = "Neutral", Summary = "With one claw she marked the face of Norrath and claimed it for her brood." };
     }
 
     private static IEnumerable<RaceDef> BuildRaces()
@@ -337,40 +337,40 @@ public static class ClassicCharacterData
         // Class availability: Project 1999 Wiki classic race pages. Heights: docs/reference/race-heights.md.
         yield return Race("Human", "hu", 75, 75, 75, 75, 75, 75, 75, 6.0f, 1.0f, "Freeport, Qeynos, Surefall Glade",
             new[] { ClassId.Bard, ClassId.Cleric, ClassId.Druid, ClassId.Enchanter, ClassId.Magician, ClassId.Monk, ClassId.Necromancer, ClassId.Paladin, ClassId.Ranger, ClassId.Rogue, ClassId.ShadowKnight, ClassId.Warrior, ClassId.Wizard },
-            "Adaptable and numerous. Humans can become almost every class except Shaman and have balanced attributes.");
+            "The youngest people of Antonica, and the most restless. Their banners fly over Qeynos and Freeport, and no road in Norrath is without their footprints.");
         yield return Race("Barbarian", "ba", 103, 95, 82, 70, 70, 60, 55, 7.0f, 1.05f, "Halas",
             new[] { ClassId.Rogue, ClassId.Shaman, ClassId.Warrior },
-            "Tall northern warriors from Halas. Strong and tough, with a 5% experience penalty.");
+            "Children of the frozen north, raised in Halas on ice, ale and honor. They fear little, and flee from even less.");
         yield return Race("Erudite", "er", 60, 70, 70, 70, 83, 107, 70, 6.0f, 1.0f, "Erudin, Paineel",
             new[] { ClassId.Cleric, ClassId.Enchanter, ClassId.Magician, ClassId.Necromancer, ClassId.Paladin, ClassId.ShadowKnight, ClassId.Wizard },
-            "Scholarly people of Odus with high Intelligence and Wisdom but low Strength.");
+            "Scholars of far Odus who left the world of men to seek perfection. In the white halls of Erudin, ignorance is the only sin.");
         yield return Race("Wood Elf", "el", 65, 65, 95, 80, 80, 75, 75, 5.0f, 1.0f, "Kelethin (Greater Faydark)",
             new[] { ClassId.Bard, ClassId.Druid, ClassId.Ranger, ClassId.Rogue, ClassId.Warrior },
-            "Agile forest folk of Kelethin. At 5 ft they are 1.80 m tall, the reference height for all characters.");
+            "Tunare's children of the bough, whose city of Kelethin sways high in the Faydark. Few hear them coming. Fewer still hear them leave.");
         yield return Race("High Elf", "hi", 55, 65, 85, 70, 95, 92, 80, 6.0f, 1.0f, "Felwithe",
             new[] { ClassId.Cleric, ClassId.Enchanter, ClassId.Magician, ClassId.Paladin, ClassId.Wizard },
-            "Noble elves of Felwithe with the highest Wisdom of the good races.");
+            "The Koada'Dal, firstborn of Tunare. Behind the marble walls of Felwithe they keep the old grace, and an older pride.");
         yield return Race("Dark Elf", "da", 60, 65, 90, 75, 83, 99, 60, 5.0f, 1.0f, "Neriak",
             new[] { ClassId.Cleric, ClassId.Enchanter, ClassId.Magician, ClassId.Necromancer, ClassId.Rogue, ClassId.ShadowKnight, ClassId.Warrior, ClassId.Wizard },
-            "The Teir'Dal of Neriak; agile, intelligent, and hated in good cities.");
+            "The Teir'Dal, shaped by Innoruuk out of stolen elves and hatred. From lightless Neriak they watch the world above, and wait.");
         yield return Race("Half Elf", "ha", 70, 70, 90, 85, 60, 75, 75, 5.5f, 1.0f, "Freeport, Qeynos, Kelethin, Surefall Glade",
             new[] { ClassId.Bard, ClassId.Druid, ClassId.Paladin, ClassId.Ranger, ClassId.Rogue, ClassId.Warrior },
-            "The versatile children of two worlds; can be bards, rangers, paladins, druids, rogues, and warriors.");
+            "Born of two peoples and claimed by neither. They make their homes where they are welcome, and their names wherever the road leads.");
         yield return Race("Dwarf", "dw", 90, 90, 70, 90, 83, 60, 45, 4.0f, 1.0f, "Kaladim",
             new[] { ClassId.Cleric, ClassId.Paladin, ClassId.Rogue, ClassId.Warrior },
-            "Stout miners and smiths of Kaladim. Strong, tough, and resistant to magic and poison.");
+            "Brell's own, hewn from the roots of the Butcherblocks. In the halls of Kaladim a dwarf's word is as sound as the stone it is sworn upon.");
         yield return Race("Troll", "tr", 108, 109, 83, 75, 60, 52, 40, 8.0f, 1.2f, "Grobb",
             new[] { ClassId.ShadowKnight, ClassId.Shaman, ClassId.Warrior },
-            "Huge dark trolls of Grobb with regeneration and a 20% experience penalty.");
+            "Out of the muck of Grobb they come, always hungry. Cut a troll and the wound closes. Offend one and the pot is already boiling.");
         yield return Race("Ogre", "og", 130, 122, 70, 70, 67, 60, 37, 9.0f, 1.15f, "Oggok",
             new[] { ClassId.ShadowKnight, ClassId.Shaman, ClassId.Warrior },
-            "Massive, powerful ogres of Oggok. The tallest playable race at 9 ft (3.24 m).");
+            "Once they marched on the gods themselves, and for that their wits were taken. Their strength was not. All of Oggok shakes when they walk.");
         yield return Race("Halfling", "ho", 70, 75, 95, 90, 80, 67, 50, 3.5f, 0.95f, "Rivervale",
             new[] { ClassId.Cleric, ClassId.Druid, ClassId.Rogue, ClassId.Warrior },
-            "Small, quick folk of Rivervale with a 5% experience bonus.");
+            "Merry folk of Rivervale, fond of jumjum, ale and other people's pockets. Danger seldom notices them until it is far too late.");
         yield return Race("Gnome", "gn", 60, 70, 85, 85, 67, 98, 60, 3.0f, 1.0f, "Ak'Anon",
             new[] { ClassId.Cleric, ClassId.Enchanter, ClassId.Magician, ClassId.Necromancer, ClassId.Rogue, ClassId.Warrior, ClassId.Wizard },
-            "Clever tinkerers of Ak'Anon, the shortest playable race at 3 ft (1.08 m).");
+            "Tinkers of clockwork Ak'Anon, where every gear asks a question. If it whirs, a gnome built it. If it explodes, a gnome is taking notes.");
     }
 
     private static RaceDef Race(string name, string prefix, int str, int sta, int agi, int dex, int wis, int intel, int cha,
@@ -405,59 +405,59 @@ public static class ClassicCharacterData
     {
         // Class attribute adjustments: Prima official EverQuest strategy guide class ability modifier table
         // (matches Allakhazam and P99 starting stat tables for every classic race).
-        yield return Class(ClassId.Warrior, "WAR", "Tank", "Melee damage, taunt, and damage mitigation.",
+        yield return Class(ClassId.Warrior, "WAR", "Tank", "When the line breaks, the warrior does not. With steel in hand and scars for a history, they stand where the blows fall thickest so that others may live.",
             Adjust(StatId.Strength, 10, StatId.Stamina, 10, StatId.Agility, 5),
             classicBonus: 25, xp: 0.9f, manaStat: null, hybrid: false, baseHp: 30, hpPerLevel: 16,
             primary: "Strength, Stamina, Agility");
-        yield return Class(ClassId.Cleric, "CLR", "Priest", "Healing, buffs, and undead-only offense.",
+        yield return Class(ClassId.Cleric, "CLR", "Priest", "The voice of a god among mortals. Clerics close wounds that should have been fatal, call the fallen back to life, and send the restless dead to their graves.",
             Adjust(StatId.Strength, 5, StatId.Stamina, 5, StatId.Wisdom, 10),
             classicBonus: 30, xp: 1.0f, manaStat: StatId.Wisdom, hybrid: false, baseHp: 22, hpPerLevel: 10,
             primary: "Wisdom, Stamina");
-        yield return Class(ClassId.Paladin, "PAL", "Tank", "Holy tank with heals, buffs, and undead spells.",
+        yield return Class(ClassId.Paladin, "PAL", "Tank", "Sworn to a god and bound by honor, the paladin carries light into the dark places of Norrath. The sick are healed by their hands, and the undead burn before them.",
             Adjust(StatId.Strength, 10, StatId.Stamina, 5, StatId.Wisdom, 5, StatId.Charisma, 10),
             classicBonus: 20, xp: 1.4f, manaStat: StatId.Wisdom, hybrid: true, baseHp: 24, hpPerLevel: 12,
             manaPerLevel: 8f, manaPerStat: 2f, primary: "Strength, Stamina, Wisdom, Charisma");
-        yield return Class(ClassId.Ranger, "RNG", "Hybrid", "Nature-themed hybrid with dual wield, tracking, and buffs.",
+        yield return Class(ClassId.Ranger, "RNG", "Hybrid", "Wardens of the wild, with a blade in each hand and the forest at their backs. No trail is too cold for a ranger, and no arrow is loosed without cause.",
             Adjust(StatId.Strength, 5, StatId.Stamina, 10, StatId.Agility, 10, StatId.Wisdom, 5),
             classicBonus: 20, xp: 1.4f, manaStat: StatId.Wisdom, hybrid: true, baseHp: 22, hpPerLevel: 11,
             manaPerLevel: 7f, manaPerStat: 2f, primary: "Strength, Stamina, Agility, Wisdom");
-        yield return Class(ClassId.ShadowKnight, "SHD", "Tank", "Dark hybrid tank with lifetaps, fear, and a skeleton pet.",
+        yield return Class(ClassId.ShadowKnight, "SHD", "Tank", "They took up the sword, and then a darker study. Shadow knights drink the life from those they strike down, and the dead rise to march beside them.",
             Adjust(StatId.Strength, 10, StatId.Stamina, 5, StatId.Intelligence, 10, StatId.Charisma, 5),
             classicBonus: 20, xp: 1.4f, manaStat: StatId.Intelligence, hybrid: true, baseHp: 24, hpPerLevel: 12,
             manaPerLevel: 8f, manaPerStat: 2f, primary: "Strength, Stamina, Intelligence, Charisma");
-        yield return Class(ClassId.Druid, "DRU", "Priest", "Nature heals, damage shields, roots, and travel buffs.",
+        yield return Class(ClassId.Druid, "DRU", "Priest", "Keepers of the old groves. The roots rise at a druid's word, the sky answers their anger, and the rings of stone carry them across the world.",
             Adjust(StatId.Stamina, 10, StatId.Wisdom, 10),
             classicBonus: 30, xp: 1.0f, manaStat: StatId.Wisdom, hybrid: false, baseHp: 20, hpPerLevel: 10,
             primary: "Wisdom, Stamina");
-        yield return Class(ClassId.Monk, "MNK", "Melee", "Unarmed and staff fighter with feign death and high avoidance.",
+        yield return Class(ClassId.Monk, "MNK", "Melee", "Discipline is their armor and the empty hand their weapon. A monk can fell a giant with a kick, or lie so still that death itself passes by.",
             Adjust(StatId.Strength, 5, StatId.Stamina, 5, StatId.Agility, 10, StatId.Dexterity, 10),
             classicBonus: 20, xp: 1.2f, manaStat: null, hybrid: false, baseHp: 24, hpPerLevel: 14,
             primary: "Strength, Stamina, Agility, Dexterity");
-        yield return Class(ClassId.Bard, "BRD", "Melee", "Songs, instrument modifiers, and group utility; no mana pool.",
+        yield return Class(ClassId.Bard, "BRD", "Melee", "There is power in a song well sung. Bards quicken weary feet, mend hearts and madden beasts, and theirs are the tales by which heroes are remembered.",
             Adjust(StatId.Strength, 5, StatId.Dexterity, 10, StatId.Charisma, 10),
             classicBonus: 25, xp: 1.4f, manaStat: null, hybrid: true, baseHp: 20, hpPerLevel: 9,
             primary: "Dexterity, Charisma, Stamina");
-        yield return Class(ClassId.Rogue, "ROG", "Melee", "Backstab, stealth, lockpicking, and poisons.",
+        yield return Class(ClassId.Rogue, "ROG", "Melee", "A shadow at the door, a purse gone light, a knife between the ribs. No lock in Norrath was ever forged that a patient rogue could not open.",
             Adjust(StatId.Agility, 10, StatId.Dexterity, 10),
             classicBonus: 30, xp: 0.905f, manaStat: null, hybrid: false, baseHp: 20, hpPerLevel: 9,
             primary: "Strength, Agility, Dexterity");
-        yield return Class(ClassId.Shaman, "SHM", "Priest", "Buffs, slows, heals, poison/disease, and a spirit wolf pet.",
+        yield return Class(ClassId.Shaman, "SHM", "Priest", "They speak, and the spirits listen. Shamans lend the strength of the bear to their kin, lay sickness upon their foes, and never walk without their wolf.",
             Adjust(StatId.Stamina, 5, StatId.Wisdom, 10, StatId.Charisma, 5),
             classicBonus: 30, xp: 1.0f, manaStat: StatId.Wisdom, hybrid: false, baseHp: 22, hpPerLevel: 10,
             primary: "Wisdom, Stamina, Charisma");
-        yield return Class(ClassId.Necromancer, "NEC", "Caster", "Damage over time, lifetaps, fear, and undead pets.",
+        yield return Class(ClassId.Necromancer, "NEC", "Caster", "To them the grave is only a beginning. Necromancers command the dead, wither the living, and pay for their power in lives, though seldom their own.",
             Adjust(StatId.Dexterity, 10, StatId.Intelligence, 10),
             classicBonus: 30, xp: 1.1f, manaStat: StatId.Intelligence, hybrid: false, baseHp: 18, hpPerLevel: 7,
             primary: "Intelligence, Stamina, Dexterity");
-        yield return Class(ClassId.Wizard, "WIZ", "Caster", "Direct elemental damage, roots, and teleports.",
+        yield return Class(ClassId.Wizard, "WIZ", "Caster", "Fire, ice and lightning, called down with a word. None in Norrath can match a wizard's fury, nor the gates they open between distant lands.",
             Adjust(StatId.Stamina, 10, StatId.Intelligence, 10),
             classicBonus: 30, xp: 1.1f, manaStat: StatId.Intelligence, hybrid: false, baseHp: 18, hpPerLevel: 7,
             primary: "Intelligence, Stamina");
-        yield return Class(ClassId.Magician, "MAG", "Caster", "Summoned elemental pets and fire/earth/water magic.",
+        yield return Class(ClassId.Magician, "MAG", "Caster", "Earth, air, fire and water all answer when a magician calls. They conjure servants from the elements, and blades and bread out of nothing at all.",
             Adjust(StatId.Stamina, 10, StatId.Intelligence, 10),
             classicBonus: 30, xp: 1.1f, manaStat: StatId.Intelligence, hybrid: false, baseHp: 18, hpPerLevel: 7,
             primary: "Intelligence, Stamina");
-        yield return Class(ClassId.Enchanter, "ENC", "Caster", "Mez, charm, haste, clarity, and illusions.",
+        yield return Class(ClassId.Enchanter, "ENC", "Caster", "Trust nothing you see. Enchanters still a raging mob with a glance, bend beasts to their will, and wear any face in Norrath but their own.",
             Adjust(StatId.Intelligence, 10, StatId.Charisma, 10),
             classicBonus: 30, xp: 1.1f, manaStat: StatId.Intelligence, hybrid: false, baseHp: 18, hpPerLevel: 7,
             primary: "Intelligence, Charisma, Stamina");
