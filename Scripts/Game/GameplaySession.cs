@@ -341,7 +341,7 @@ public partial class GameplaySession : Node
         Content.DialogChanged += () =>
         {
             if (Content.DialogNpc is {} speaker && Content.DialogNode != null)
-                Nearby(speaker,ChatKind.Say,$"{speaker.Name} says, “{Content.DialogText}”");
+                if (Content.DialogText.Length>0) Nearby(speaker,ChatKind.Say,$"{speaker.Name} says, “{Content.DialogText}”");
         };
         Content.DialogDeed += (npc, deed) =>
         {
@@ -350,6 +350,7 @@ public partial class GameplaySession : Node
         Combat.MobKilled += OnMobKilled;
         WireMobAbilities();
         WireRaids();
+        WireSkyTravel();
         Combat.PlayerDied += OnPlayerDied;
         Combat.DamageDealt += OnDamageDealt;
         Combat.MobSwung += mob => Actors.PlayOneShot(mob.DefId, AvatarAnimState.Attack);
@@ -595,7 +596,11 @@ public partial class GameplaySession : Node
     private void TrySelectByClick(Vector2 screenPos)
     {
         if (Actors.PickVisible(_world.CameraRig.Camera, screenPos) is { } npc)
+        {
+            if (HandOver(npc)) return;
             SelectTarget(npc);
+        }
+        else ClickPlatform(screenPos);
     }
 
     private void UpdateTargetFrame()

@@ -96,10 +96,10 @@
       {"on":71100,"spawn":71075,"unique":1,"delay":[2880,4800],"lock":14400,"despawn":2880,"at":[[-1484,720,146,0]]},
       {"on":71071,"spawn":71075,"unique":1,"delay":[2880,4800],"lock":14400,"despawn":2880,"at":[[-1484,720,146,0]]},
       {"on":"a thunder spirit princess","spawn":71058,"unique":1,"despawn":1200},
-      {"on":71059,"spawn":71058,"unique":1,"despawn":1200},
-      {"on":"Gorgalosk","spawn":71058,"unique":1,"despawn":1200},
-      {"on":71075,"spawn":71058,"unique":1,"despawn":1200},
-      {"on":"The Spiroc Lord","spawn":71058,"unique":1,"despawn":1200},
+      {"on":71059,"spawn":71023,"unique":1,"despawn":1200},
+      {"on":"Gorgalosk","spawn":71025,"unique":1,"despawn":1200},
+      {"on":71075,"spawn":71026,"unique":1,"despawn":1200},
+      {"on":"The Spiroc Lord","spawn":71029,"unique":1,"despawn":1200},
       {"on":71072,"spawn":71036,"unique":1,"despawn":1200},
       {"on":71008,"while":[71022]},
       {"on":71007,"while":[71008]},
@@ -109,7 +109,8 @@
       {"on":71014,"while":[71015]},
       {"on":71012,"while":[71013]},
       {"on":71013,"while":[71014,71007,71010]},
-      {"say":71036,"spawn":71076,"unique":1,"at":[[-929,-1035,1093,64]]}
+      {"say":71036,"spawn":71076,"unique":1,"at":[[-929,-1035,1093,64]]},
+      {"on":71076,"spawn":71078,"unique":1,"despawn":1200}
     ] }
   }
 }

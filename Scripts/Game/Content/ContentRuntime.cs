@@ -464,6 +464,25 @@ public sealed partial class ContentRuntime
         DialogDeed?.Invoke(speaker, node.Then);
     }
 
+    /// <summary>Whether the player can make a trade now, and the exchange itself. Set by the session, which owns the inventory.</summary>
+    internal Func<DialogOptionDef, bool>? CanTrade { get; set; }
+    internal Action<DialogOptionDef>? Exchange { get; set; }
+
+    /// <summary>The trade a creature makes for this item, whether or not it is talking.</summary>
+    internal DialogOptionDef? TradeFor(SpawnedNpc npc, int eqItem)
+        => npc.Def.NpcTypeId == 0 ? null : _zone.Dialogs.Where(d => d.Speaker == npc.Def.NpcTypeId).SelectMany(d => d.Options)
+            .FirstOrDefault(o => o.Action == DialogAction.Trade && o.Takes == eqItem);
+
+    /// <summary>Hands an item over without going through the talk first.</summary>
+    internal bool Trade(SpawnedNpc npc, DialogOptionDef trade)
+    {
+        if (!npc.IsAlive || CanTrade?.Invoke(trade) != true) return false;
+        DialogNpc = npc;
+        Exchange?.Invoke(trade);
+        Transition(trade.NextNodeId);
+        return true;
+    }
+
     /// <summary>A speaker did something after its last line.</summary>
     internal event Action<SpawnedNpc, DialogAction>? DialogDeed;
 
@@ -510,6 +529,9 @@ public sealed partial class ContentRuntime
                 Transition(option.NextNodeId);
                 return true;
             }
+
+            case DialogAction.Trade:
+                return DialogNpc != null && Trade(DialogNpc, option);
 
             case DialogAction.OpenVendor:
             {
@@ -577,6 +599,9 @@ public sealed partial class ContentRuntime
                     break;
                 case DialogAction.OpenVendor:
                     visible = DialogNpc.Def.IsMerchant;
+                    break;
+                case DialogAction.Trade:
+                    visible = CanTrade?.Invoke(option) == true;
                     break;
             }
             if (!visible) continue;

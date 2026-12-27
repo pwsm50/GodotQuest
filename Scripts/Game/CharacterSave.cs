@@ -142,6 +142,7 @@ public sealed class CharacterSave
     {
         var g = world.Gameplay!;
         g.Character.RestoreSave(this);
+        g.DropSkyKeys();
         g.Character.SetAllAbilities(DebugEnabled && DebugAbilities);
         (g.OtherHotbars,g.OtherMelody) = (OtherHotbars ?? [],OtherMelody ?? []);
         g.Combat.AddCoins(Copper);

@@ -69,6 +69,7 @@ public partial class CharacterSheetUI
     internal Button CellForTest(int i)=>_cells[i].Button;
     internal AmountPrompt PromptForTest=>_prompt;
     internal bool IsCarrying=>_carried!=null;
+    internal string? CarriedId=>_carried?.Id;
 
     internal static (string,int) ItemSymbol(ItemDef item)=>GameIcons.Item(item.Id) is {} icon ? (icon,0) :
         item.Kind==ItemKind.Other ? (item.Id,item.BagSlots>0?2:4) : Symbol(item.Slot);

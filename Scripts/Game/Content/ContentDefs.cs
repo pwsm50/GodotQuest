@@ -28,6 +28,8 @@ public enum DialogAction
     Fight,
     /// <summary>The speaker brings what the zone's spawn rules tie to its words.</summary>
     Call,
+    /// <summary>The player hands over one item and gets another. Shown only to a player who has the first and lacks the second.</summary>
+    Trade,
 }
 
 public enum QuestStepKind
@@ -234,6 +236,9 @@ public sealed class DialogOptionDef
     public string NextNodeId { get; set; } = "";
     public DialogAction Action { get; set; } = DialogAction.None;
     public string QuestId { get; set; } = "";
+    /// <summary>EverQuest item numbers for a trade: what the speaker takes, and what the player gets for it.</summary>
+    internal int Takes { get; init; }
+    internal int Gives { get; init; }
 }
 
 public sealed class DialogNodeDef
