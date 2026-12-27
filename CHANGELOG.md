@@ -1,5 +1,10 @@
 # EverQuest changelog
 
+## Unreleased — A rare crash while entering a zone
+
+Creatures of one kind share their animations. Building one in the background could throw away the running animation of another, which now and then closed the game while a zone was loading. Shared animations are now left alone once they are set up.
+
+
 ## Unreleased — Words from Norrath, and a clean exit
 
 Races, classes and deities on the create character screen are described the way EverQuest's own creation texts speak, and the panels have a darker shade behind them. Closing the game while a character is still loading no longer hangs or crashes.
