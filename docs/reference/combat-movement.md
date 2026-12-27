@@ -84,6 +84,7 @@ Run with `--self-test`. The `CAMP_CHECK_FEEL_ONLY` variable selects the part, so
 | `guards` | Kill, return, patrol resume, credit, no attacks on civilians (gfaydark) |
 | `temper` | Aggro, level limit, calling friends, fleeing, water names, sound names (gfaydark) |
 | `dive` | The player's swimming (`--zone butcher`, needs a current bake) |
+| `lava` | Swimming, burning and creatures in lava (any zone that has it, such as `--zone lavastorm`) |
 | `water` | Saves pictures of water from above and below (butcher). Needs a display |
 | `swim` | 3D chase, surface limit, shore (`--zone butcher`, needs a current bake) |
 | `click` | How long a click on each kind of creature holds the game up, in the `--zone` given. Take the times with a display and `CAMP_CHECK_OFFSCREEN=full` |

@@ -3,6 +3,11 @@
 ## Unreleased — Turn-ins that did nothing
 
 Every new character's guild note is now taken in the city where they begin. New characters of some deities start in another city for that, as in EverQuest, and the journal names the guild master who takes the note. Existing characters keep their home and get the right note. Guild masters and others with an apostrophe in their name take part in their quests again, and trades that earn only words, faction or a spell can be made and completed. See [quests](docs/reference/quests.md).
+## Unreleased — Lava is a liquid, and it burns
+
+- Lava now behaves like thick water. You wade and swim in it more slowly than in water, it splashes and glows, and under the surface you see almost nothing.
+- It burns at once and then every two seconds, for 42 without fire gear and less with fire resistance, down to 10. Levitating over it is safe. The ring of fire in the Plane of Fear burns the same way.
+- Creatures are not hurt by lava, and they swim after you through it.
 
 ## Unreleased — Floors you could see through from below
 

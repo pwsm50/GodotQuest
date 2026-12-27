@@ -37,7 +37,7 @@ public sealed class WorldSession
     public MobSimulation Simulation { get; private set; } = null!;
     public Node3D WorldRoot { get; private set; } = null!;
     public DirectionalLight3D Sun { get; private set; } = null!;
-    /// <summary>Water and zone line volumes. Water is the same tree, or null in a dry zone.</summary>
+    /// <summary>Water, lava and zone line volumes. Water is the same tree, or null in a zone with nothing to swim in.</summary>
     internal ZoneRegions? Regions { get; private set; }
     internal ZoneRegions? Water => Regions is { HasWater: true } ? Regions : null;
     internal FireVolumes Fire { get; private set; } = null!;
@@ -349,6 +349,7 @@ public sealed class WorldSession
             GD.Print($"EverQuest: player race={raceDef.Name} gender={draft.Gender} model={raceDef.ModelCode(draft.Gender)} face={draft.FaceIndex} height={ClassicHeights.GetHeightMeters(draft.Race):0.00}m template={_playerTemplate.SourcePath}");
         }
         Player.Water = Water;
+        Player.Regions = Regions;
         WorldRoot.AddChild(Player);
         CameraRig.Follow(Player);
     }

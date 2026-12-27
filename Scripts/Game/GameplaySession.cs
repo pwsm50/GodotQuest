@@ -1168,6 +1168,11 @@ public partial class GameplaySession : Node
 
         if (Character.IsAlive && _reviveTimer <= 0f)
         {
+            if (Combat.TickLava(player?.IsBurning == true, CombatEngine.LavaDamageMost(_world.ZoneCode), step, _world.Water == null || player?.Water?.IsLava(player.GlobalPosition + Vector3.Up * .2f) != true ? "fire" : "lava") > 0)
+            {
+                _hudTimer = 1f;
+                if (Character.IsAlive && player is { InOneShot: false }) player.PlayOneShot(AvatarAnimState.Damage);
+            }
             Combat.Tick(step);
             if (player != null) UpdateCastAnimation(player, step);
             CheckZoneLines(pp);
