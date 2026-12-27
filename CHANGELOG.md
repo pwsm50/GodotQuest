@@ -1,5 +1,9 @@
 # EverQuest changelog
 
+## Unreleased — Tradeskill recipes and combine rolls
+
+Imported 7,399 recipes and 277 object records. Combines validate quantities, trades, containers and era gates and return products, failure returns and skill gains. [Details](docs/reference/tradeskills.md)
+
 ## Unreleased — New characters step out of the mist
 
 The create character screen loads only the surroundings of each starting place and hides the rest in mist. All of them are prepared ahead, so another race appears in about a tenth of a second and another gender or face at once. When you enter the game, the mist spreads out and vanishes while the real zone takes its place. New characters no longer start facing a wall, and the camera keeps its distance from whoever does.

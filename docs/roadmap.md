@@ -23,7 +23,7 @@ What EverQuest had, what this game has, and what is left to build. Written 2026-
 | Death | You revive | No corpse, no experience debt, no resurrection, no bind point |
 | Items | About 26,900 items, loot, merchants, effects, bags | No bank, no weight, few item rules enforced |
 | Quests and factions | 5,548 quest scripts and 508 factions through Planes of Power | Quests that need tradeskills cannot be finished |
-| Tradeskills | Recipe data is in the repo | No way to craft, forage or fish |
+| Tradeskills | Combine rules and recipe data | No way to craft, forage or fish |
 | World feel | Water, lava, slime, fire, smoke, doors, lifts | No music, ambience, night, weather, zone moods or dark dungeons |
 | Other people | Test players fill groups and raids | Everything online, including server selection |
 
@@ -134,7 +134,7 @@ Leveling at that commit was roughly 5 to 15 times slower.
 | --- | --- | --- | --- | --- |
 | **Bank.** There is no banker service and no storage beyond what you carry. | missing | M | Now | None |
 | **Item rules.** Lore, No Rent, race and deity limits are not enforced. | missing | S | Now | None |
-| **Tradeskill combines.** Baking, brewing, smithing, tailoring, pottery, fletching, jewelry, tinkering, alchemy and poison. The repo already has about 7,400 recipes and 277 world objects such as forges, in `docs/research/items/evidence/` (`t-recipes.tsv`, `t-object.tsv`). They include later eras. | missing | L | Now | Skill training |
+| **Crafting window, station interactions and inventory integration.** | missing | L | Now | Skill training |
 | **Foraging and fishing.** Data for both is in the same folder. | missing | M | Now | Tradeskill skill-ups |
 | **Merchants that keep what you sell** and run out of limited goods. | missing | S | Now | None |
 | **Books and notes** cannot be read. | missing | S | Now | The texts |
