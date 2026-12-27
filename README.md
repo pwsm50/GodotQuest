@@ -294,6 +294,21 @@ It loads the last baked zone (or pass `--zone`, `--cache`, `--assets`) and check
 
 It prints `SELF_TEST_OK checks=N` and exits `0`, or `SELF_TEST_FAILED` and exits `1`. It does **not** measure real FPS or load time.
 
+### Test copies: keep them small and take them away
+
+A test in its own copy of the game needs neither the research data (about 330 MB) nor its own zone cache (40 to 130 MB for each zone). In Git Bash, in an empty scratch folder:
+
+```bash
+git clone --no-checkout --reference /c/Projects/GodotQuest https://github.com/pwsm50/GodotQuest.git gq && cd gq
+printf '/*\n!/docs/research/*\n/docs/research/zone-lines/\n' | git sparse-checkout set --no-cone --stdin
+git checkout main
+```
+
+- Leave `--cache` away, so that the checks read the shared cache in `%APPDATA%\CampCheck\godot-cache`. Only a change to `tools/CampCheck.Converter` or `Shared` needs a cache of its own, and then only for the zones under test.
+- To compare with an older version, use the same copy, or remove the second one right after.
+- When the work is pushed, run `node tools/clean-temp.cjs --mine <scratch folder> --delete`. It removes game copies, zone caches and test profiles there, and keeps a copy with changes, stashes or commits that are not on `main`, and files it does not recognise.
+- `node tools/clean-temp.cjs` lists what is left in the whole Temp folder and has not changed for 12 hours. Add `--delete` to remove it.
+
 ### Synthetic fixture smoke test (optional, works without EQ assets)
 
 Synthetic geometry only, no EverQuest data. Useful for CI or before your extractor is ready.
