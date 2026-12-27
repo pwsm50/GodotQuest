@@ -8,6 +8,10 @@
 
 A monk's empty off hand now punches as well, bare-handed or beside a one-handed weapon.
 
+## Unreleased — Sell to merchants, and right-click to trade
+
+The merchant window has a Sell tab with everything in your bags, singly or by the stack. Merchants pay EverQuest's price, about 80% of an item's value at 75 charisma, and more with charisma or their good regard. No Drop items are refused. A right-click on a merchant opens the shop without hailing. The window has the look of the new dialog window. See [merchants](docs/reference/merchants.md).
+
 ## Unreleased — Double Attack works
 
 Warriors and monks learn Double Attack at level 15, rogues at 16, and paladins, rangers and shadow knights at 20. A swing then often lands two blows, about half of the time at level 50. The off hand joins in from skill 150. Bards no longer have the skill. See [combat](docs/reference/combat-movement.md#blows-and-armor).

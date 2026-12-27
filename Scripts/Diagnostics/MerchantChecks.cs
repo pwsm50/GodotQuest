@@ -43,6 +43,7 @@ internal static class MerchantChecks
         {
             var item = ItemDatabase.Get(DroppedItems.IdOf(eq))!;
             Check(MerchantStock.Asking(price, 1.05) >= item.ValueCopper, $"{item.Name} can be sold for more than it costs");
+            Check(new[] { 1.05, 1.25, 1.7 }.All(m => MerchantStock.Paying(item.ValueCopper, m) <= MerchantStock.Asking(price, m)), $"a merchant pays more for {item.Name} than it asks");
         }
         Check(Math.Abs(MerchantStock.Markup(75, 0) - 1.25) < .001 && MerchantStock.Markup(60, 0) > 1.27 && MerchantStock.Markup(255, 0) == 1.05
             && MerchantStock.Markup(90, 0) < 1.25 && MerchantStock.Markup(75, 50) > 1.7, "markup");
@@ -73,8 +74,69 @@ internal static class MerchantChecks
         game.Combat.AddCoins(cost * 20);
         Check(shop.BuyGoods(water, 20) && pack.Root.Slots[0]!.Count == 20 && game.Combat.CoinsCopper == cost * 15 + 3, "only what fits is paid for");
         Check(!shop.BuyGoods(water) && game.Combat.CoinsCopper == cost * 15 + 3, "a full inventory costs nothing");
+
+        // Selling: what lies in bags counts, and some things are refused.
+        var silk = ItemDatabase.Get("silk_thread")!;
+        var bound = ItemDatabase.All.First(i => i.IsNoDrop && i.ValueCopper > 100);
+        var sack = ItemDatabase.All.First(i => i.BagSlots >= 4 && i.ValueCopper > 100 && !i.IsNoDrop);
+        InventoryItem inner = new() { Id = silk.Id, Count = 3 }, bag = new() { Id = sack.Id, Slots = [inner, .. new InventoryItem?[sack.BagSlots - 1]] };
+        pack.Root = new() { Slots = [new() { Id = bound.Id }, bag, null] };
+        shop.ShowTab(true);
+        int Row(ItemDef item) => shop.Wares.ToList().FindIndex(w => w.Item == item);
+        int purse = game.Combat.CoinsCopper, each = shop.Paying(silk);
+        Check(shop.IsSelling && shop.Wares.Count == 3 && each > 0 && each <= silk.ValueCopper, "the sell tab lists the bags");
+        Check(MerchantStock.Paying(100, 1.25) == 80 && shop.Paying(sack) < sack.ValueCopper, "merchants pay less than the value");
+        Check(!shop.Sell(Row(bound)) && !shop.Sell(Row(sack)) && game.Combat.CoinsCopper == purse && pack.Root.Slots[0] != null && pack.Root.Slots[1] == bag, "No Drop and filled bags stay");
+        Check(shop.Sell(Row(silk)) && inner.Count == 2 && game.Combat.CoinsCopper == purse + each, "one of a stack");
+        Check(!shop.Sell(Row(silk), 3) && inner.Count == 2, "no more than there is");
+        Check(shop.Sell(Row(silk), 2) && bag.Slots[0] == null && Row(silk) < 0 && game.Combat.CoinsCopper == purse + each * 3, "the rest of a stack");
+        Check(shop.Sell(Row(sack)) && pack.Root.Slots[1] == null && game.Combat.CoinsCopper == purse + each * 3 + shop.Paying(sack), "an empty bag");
         pack.Root = whole;
         shop.Close();
+        shop.OpenShop("", "Nobody", [], 0);
+        Check(shop.IsOpen && shop.IsSelling, "a merchant without wares still buys");
+        shop.Close();
+
+        // A short right-click opens the shop without a word. Turning the camera with the same button does not.
+        if (game.Dialog.IsShowing) game.Content.EndDialog();
+        game.SelectTarget(null);
+        var rig = world.CameraRig;
+        bool input = world.Player.InputEnabled;
+        world.Player.InputEnabled = true;
+        Vector2? aim = null;
+        void Aim()
+        {
+            aim = null;
+            for (int turn = 0; turn < 16 && aim == null; turn++)
+            {
+                rig.AddYaw(Mathf.Tau / 16);
+                for (int i = 0; i < 20; i++) rig._Process(.1);
+                var chest = new Vector3(seller.WorldX, seller.WorldY + 1f, seller.WorldZ);
+                if (rig.Camera.IsPositionBehind(chest)) continue;
+                var point = rig.Camera.UnprojectPosition(chest);
+                if (world.Player.GetViewport().GetVisibleRect().HasPoint(point) && game.Actors.PickVisible(rig.Camera, point) == seller) aim = point;
+            }
+        }
+        Aim();
+        Check(aim != null, "the innkeeper is nowhere to be clicked");
+        void Right(float travel)
+        {
+            rig._UnhandledInput(new InputEventMouseButton { ButtonIndex = MouseButton.Right, Pressed = true, Position = aim!.Value });
+            if (travel > 0) rig._UnhandledInput(new InputEventMouseMotion { Relative = new Vector2(travel, 0) });
+            rig._UnhandledInput(new InputEventMouseButton { ButtonIndex = MouseButton.Right, Position = aim.Value });
+        }
+        Right(60);
+        Check(!shop.IsOpen, "turning the camera opened a shop");
+        rig.AddYaw(60 * CameraRig.MouseSensitivity);
+        Right(2);
+        Check(shop.IsOpen && !shop.IsSelling && shop.MerchantName == seller.Name && game.Target == seller && !game.Dialog.IsShowing,
+            $"a right-click opens the shop (open {shop.IsOpen}, selling {shop.IsSelling}, target {game.Target?.Name}, dialog {game.Dialog.IsShowing}, regard {game.Factions.Con(seller)})");
+        shop.Close();
+        world.Player.TeleportTo(new Vector3(seller.WorldX + 16f, seller.WorldY + .1f, seller.WorldZ));
+        Aim();
+        if (aim != null) Right(0);
+        Check(!shop.IsOpen, "a shop opened from afar");
+        world.Player.InputEnabled = input;
 
         // Scrolls: a caster's own spell above level 20 is offered as a lesson, the rest is listed and refused.
         var hendricks = game.Content.Npcs.First(n => n.Name == "Cerila Windrider" && n.IsAlive);
@@ -84,7 +146,7 @@ internal static class MerchantChecks
         Check(shop.Goods.Count + shop.Items.Count == scrolls.Count && !shop.BuyGoods(0), "other scrolls are shown and not sold");
         shop.Close();
         world.Player.TeleportTo(spot);
-        GD.Print("MERCHANTS passed: stock, icons, prices, buying");
+        GD.Print("MERCHANTS passed: stock, icons, prices, buying, selling, right-click");
     }
 
     private static IEnumerable<string> MerchantZones()
