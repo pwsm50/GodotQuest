@@ -21,7 +21,7 @@ internal static class HeightChecks
     {
         if (world.Water?.Contains(at + Vector3.Up * .3f) == true) return Place.Liquid;
         if (fish && !float.IsFinite(world.ClosestFloor(at.X, at.Z, at.Y, 1.5f, float.NaN))) return Place.Ashore;
-        if (float.IsFinite(world.ClosestFloor(at.X, at.Z, at.Y, 1.5f, float.NaN))) return Place.Ground;
+        if (float.IsFinite(world.ClosestSlope(at.X, at.Z, at.Y, 1.5f))) return Place.Ground;
         // Floors leave out steep ground. The height map has it, but also the surface of lakes.
         if (world.Map.Contains(at.X, at.Z) && world.Map.SampleHeight(at.X, at.Z, float.NaN) is var top && MathF.Abs(top - at.Y) < 1.5f
             && world.Water?.Contains(new Vector3(at.X, top - .5f, at.Z)) != true) return Place.Ground;
@@ -88,7 +88,7 @@ internal static class HeightChecks
         // ----- Every creature that can come up on every point.
         int stood = 0;
         if (content.Population is { } data)
-            foreach (var npc in content.Populated.Where(n => n.Def.Point!.Event == null).ToList())
+            foreach (var npc in content.Populated.Where(n => !n.Lost && n.Def.Point!.Event == null).ToList())
                 foreach (int type in npc.Def.Point!.Group.Entries.Select(e => e.Type).Where(t => t != 0).DistinctBy(t => (data.Types[t].Swims, data.Types[t].Flies, data.Types[t].Model)).Take(4).ToList())
                 {
                     content.Occupy(npc, data.Types[type]);
@@ -142,6 +142,8 @@ internal static class HeightChecks
         int often = wrong.Values.Sum(w => w.Seen);
         GD.Print($"HEIGHT {world.ZoneCode} {(wrong.Count == 0 ? "ok" : "FAIL")}: {all.Count} points, {stood} stood, {spawns} of them wrong, {wrong.Count} creatures wrong, {often} of {samples} samples, "
             + $"{swimming} swimming, {liars} swimming on land, {stuck} of {fish} fish stuck, {dry} of {places} route points in the air, tick {tick.Elapsed.TotalMilliseconds / Steps:0.00} ms, {clock.Elapsed.TotalSeconds:0} s");
+        foreach (var n in all.Where(n => n.Lost))
+            GD.Print($"HEIGHT {world.ZoneCode} left out, no ground anywhere near: {content.Population!.Types.GetValueOrDefault(n.Def.Point!.Group.Entries.First().Type)?.Name} {n.Id} at {Loc(new System.Numerics.Vector3(content.OriginX + n.OffsetX, n.Def.GroundHintY ?? 0, content.OriginZ + n.OffsetZ))}");
         foreach (var (seen, where) in wrong.Values.OrderByDescending(w => w.Seen).Take(6)) GD.Print($"HEIGHT {world.ZoneCode} ISSUE {seen}x {where}");
         return wrong.Count;
     }

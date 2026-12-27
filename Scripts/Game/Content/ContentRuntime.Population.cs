@@ -7,7 +7,11 @@ internal sealed record WorldProbe(
     Func<float, float, float, float, float> Floor,
     Func<float, float, float> Surface,
     Func<Vector3, bool> IsWet,
-    Func<Vector3, Vector3, bool> IsBlocked);
+    Func<Vector3, Vector3, bool> IsBlocked)
+{
+    /// <summary>Like Floor, but also finds ground as steep as a church roof.</summary>
+    public Func<float, float, float, float, float> Steep { get; init; } = (_, _, _, _) => float.NaN;
+}
 
 // Researched spawn points: shared timers, weighted rolls, hours, clock rules and wandering.
 // docs/reference/zone-populations.md explains where the rules come from.
@@ -54,6 +58,11 @@ public sealed partial class ContentRuntime
         var point = def.Point!;
         _population ??= point.Zone;
         _populated.Add(npc);
+        if (IsLost(npc))
+        {
+            npc.Off = npc.Lost = true;
+            return npc;
+        }
         if (point.Event != null) npc.RespawnTimer = Idle;
         if (point.Group.Limit > 0)
         {
@@ -354,13 +363,21 @@ public sealed partial class ContentRuntime
             if (point.Group.StartsAnywhere)
             {
                 npc.PathIndex = _rolls.Next(route.Points.Count);
-                var start = route.Points[npc.PathIndex];
-                npc.OffsetX = start.OffsetX;
-                npc.OffsetZ = start.OffsetZ;
-                npc.WorldY = start.FloorHint ?? npc.WorldY;
-                Settle(npc, npc.WorldY);
+                BeginAt(route.Points[npc.PathIndex]);
             }
-            else if (route.Wander is WanderKind.RandomPath) npc.PathIndex = Nearest(npc, route, 1)[0];
+            else
+            {
+                // Start with a point it can walk to, not one behind solid rock.
+                bool nearest = route.Wander is WanderKind.RandomPath, walks = !Flies(npc) && !IsFish(npc);
+                if (nearest || walks && !HasGround(npc, route, -1, 0))
+                {
+                    var near = Nearest(npc, route, 12);
+                    int good = walks ? near.FindIndex(i => HasGround(npc, route, -1, i)) : 0;
+                    npc.PathIndex = near[good >= 0 ? good : Math.Max(0, near.FindIndex(i => IsFooting(npc, route.Points[i])))];
+                    // Around a corner from all of them. It begins on its route instead.
+                    if (good < 0 && point.Event == null && route.Wander is not (WanderKind.OneWayRespawn or WanderKind.OneWayVanish)) BeginAt(route.Points[npc.PathIndex]);
+                }
+            }
             npc.Goal = npc.PathIndex;
         }
         else if (point.Box is { } box && _openCountry)
@@ -381,6 +398,14 @@ public sealed partial class ContentRuntime
         npc.HomeY = npc.WorldY;
         npc.HomeX = npc.OffsetX;
         npc.HomeZ = npc.OffsetZ;
+
+        void BeginAt(PathPointDef start)
+        {
+            npc.OffsetX = start.OffsetX;
+            npc.OffsetZ = start.OffsetZ;
+            npc.WorldY = start.FloorHint ?? npc.WorldY;
+            Settle(npc, npc.WorldY);
+        }
     }
 
     private static readonly HashSet<string> OpenCountry = new(StringComparer.OrdinalIgnoreCase)
@@ -411,7 +436,11 @@ public sealed partial class ContentRuntime
         if (float.IsNaN(floor)) floor = _probe?.Floor(npc.WorldX, npc.WorldZ, hint, 4f) ?? float.NaN;
         if (float.IsNaN(floor)) floor = _probe?.Floor(npc.WorldX, npc.WorldZ, hint, 15f) ?? float.NaN;
         bool found = !float.IsNaN(floor);
-        if (!found && !Flies(npc)) { Sink(npc, hint, hint, 1.2f); return; }
+        if (!found && !Flies(npc))
+        {
+            if (!FindGround(npc, hint)) Sink(npc, hint, hint, 1.2f);
+            return;
+        }
         if (found && !(npc.Def.Creature is { Flies: true } && hint - floor > 1.2f)) npc.WorldY = floor;
         npc.Swimming = !Flies(npc) && IsDeep(npc, npc.WorldX, npc.WorldY, npc.WorldZ);
     }
@@ -465,7 +494,7 @@ public sealed partial class ContentRuntime
             npc.WaitTimer = 0f;
         }
         if (grid) FollowGrid(npc, npc.Route!, pace * dt);
-        else Roam(npc, npc.Def.Point!, pace * dt, dt);
+        else Roam(npc, npc.Def.Point!.Box!.Value, npc.Def.Point.Group.PauseMin, npc.Def.Point.Group.PauseMax, pace * dt, dt);
     }
 
     private void FollowGrid(SpawnedNpc npc, RoamPathDef route, float move)
@@ -516,7 +545,40 @@ public sealed partial class ContentRuntime
         };
     }
 
+    /// <summary>Picks the next point of a route. One that can only be reached through solid rock is passed over where the route leaves a choice.</summary>
     private void NextWaypoint(SpawnedNpc npc, RoamPathDef route)
+    {
+        int now = npc.PathIndex, count = route.Points.Count;
+        Choose(npc, route);
+        if (_probe == null || count < 3 || Flies(npc) || IsFish(npc) || HasGround(npc, route, now, npc.PathIndex)) return;
+        int first = npc.PathIndex;
+        switch (route.Wander)
+        {
+            case WanderKind.Circular:
+                // The way from the last point back to the first often is no way at all. Go back the way it came.
+                npc.PathDirection = -npc.PathDirection;
+                Again(now);
+                if (HasGround(npc, route, now, npc.PathIndex)) return;
+                npc.PathDirection = -npc.PathDirection;
+                break;
+            case WanderKind.Random or WanderKind.NearestTen or WanderKind.NearestFive:
+                for (int i = 0; i < 12; i++)
+                {
+                    Again(now);
+                    if (npc.PathIndex != now && HasGround(npc, route, now, npc.PathIndex)) return;
+                }
+                break;
+        }
+        npc.PathIndex = first;
+
+        void Again(int from)
+        {
+            npc.PathIndex = from;
+            Choose(npc, route);
+        }
+    }
+
+    private void Choose(SpawnedNpc npc, RoamPathDef route)
     {
         int count = route.Points.Count, now = npc.PathIndex;
         if (count <= 1) { npc.PathIndex = 0; return; }
@@ -559,7 +621,7 @@ public sealed partial class ContentRuntime
                 npc.PathIndex = now + Math.Sign(npc.Goal - now);
                 break;
             default:
-                npc.PathIndex = (now + 1) % count;
+                npc.PathIndex = (now + (npc.PathDirection < 0 ? count - 1 : 1)) % count;
                 break;
         }
     }
@@ -573,9 +635,8 @@ public sealed partial class ContentRuntime
         }).Take(count).ToList();
 
     /// <summary>Walks to a random place in its range, rests, then picks another. Walls and cliffs end the walk early.</summary>
-    private void Roam(SpawnedNpc npc, SpawnPoint point, float move, float dt)
+    private void Roam(SpawnedNpc npc, (float X1, float X2, float Z1, float Z2) box, float pauseMin, float pauseMax, float move, float dt)
     {
-        var box = point.Box!.Value;
         npc.Heading ??= new Vector2(float.Lerp(box.X1, box.X2, _rolls.NextSingle()), float.Lerp(box.Z1, box.Z2, _rolls.NextSingle()));
         float dx = npc.Heading.Value.X - npc.OffsetX, dz = npc.Heading.Value.Y - npc.OffsetZ, left = MathF.Sqrt(dx * dx + dz * dz);
         bool stop = left <= move;
@@ -612,7 +673,7 @@ public sealed partial class ContentRuntime
             }
         }
         npc.Heading = null;
-        npc.WaitTimer = float.Lerp(point.Group.PauseMin, MathF.Max(point.Group.PauseMin, point.Group.PauseMax), _rolls.NextSingle());
+        npc.WaitTimer = float.Lerp(pauseMin, MathF.Max(pauseMin, pauseMax), _rolls.NextSingle());
         if (left > move) npc.WaitTimer = MathF.Min(npc.WaitTimer, 4f);
     }
 }

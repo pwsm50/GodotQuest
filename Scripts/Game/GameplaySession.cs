@@ -145,7 +145,7 @@ public partial class GameplaySession : Node
             probe: new WorldProbe((x, z, y, reach) => _world.ClosestFloor(x, z, y, reach, float.NaN),
                 (x, z) => _world.Map.Contains(x, z) ? _world.Map.SampleHeight(x, z, float.NaN) : float.NaN,
                 p => _world.Water?.Contains(new Vector3(p.X, p.Y, p.Z)) == true,
-                (p, way) => Blocked(new Vector3(p.X, p.Y, p.Z), new Vector3(way.X, way.Y, way.Z))),
+                (p, way) => Blocked(new Vector3(p.X, p.Y, p.Z), new Vector3(way.X, way.Y, way.Z))) { Steep = _world.ClosestSlope },
             // Each player's own game knows who dislikes them. To the server everyone is a stranger.
             regard: IsServer ? null : def => Factions.Regard(def),
             saved: id => populated && _initialWorld is { } old && old.PopulationRevision >= ZonePopulation.Revision ? old.Actors.GetValueOrDefault(id) : null);
