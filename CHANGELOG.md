@@ -1,5 +1,9 @@
 # EverQuest changelog
 
+## Unreleased — Clicking no longer freezes the game
+
+Clicking a townsperson or creature held the game up for about a tenth of a second, and longer in a crowd. It now takes about a millisecond. The first target of a session and messages in the chat no longer cause a stutter either.
+
 ## Unreleased — Auto-sell pays half
 
 The auto-sell loot rule now pays half of an item's value and leaves No Drop items on the corpse. The Sell button in the inventory is gone, so merchants pay best.

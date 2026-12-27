@@ -1430,7 +1430,6 @@ public partial class GameplaySession : Node
     internal void ShowMessage(string text, double seconds = 5.0)
     {
         if (string.IsNullOrWhiteSpace(text)) return;
-        System.Diagnostics.Debug.WriteLine(text);
         Say(ChatKind.System,text);
     }
 }
