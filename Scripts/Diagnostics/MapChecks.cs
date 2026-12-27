@@ -33,29 +33,79 @@ internal static class MapChecks
         foreach (string entry in zones.Split(','))
         {
             // zone or zone@height, to look at another floor.
-            string zone = entry.Split('@')[0];
+            string zone = entry.Split('@')[0].TrimEnd('!');
             var meta = ZoneCacheReader.LoadMeta(cache, zone);
             string dir = ZoneCacheReader.ZoneDir(cache, zone);
             var regions = ZoneRegions.TryLoad(assets, zone, meta.UnitScale);
             var cells = ZoneCacheReader.ReadCellFiles(dir, meta);
             var map = await EngineWork.Run(() => ZoneMap.Build(cells, meta, dir, assets, regions));
+            // zone! as under a roof.
+            float roof = entry.Contains('!') || Game.Content.ZoneMood.Of(zone).Indoors ? 1 : 0;
             float y = entry.Contains('@') ? float.Parse(entry.Split('@')[1], System.Globalization.CultureInfo.InvariantCulture) : meta.Focus.Y;
             GD.Print($"MAP {zone}: {map.Width}x{map.Height} at {map.PerPixel:0.00} m, indoors {map.Indoors} ({map.Covered:P0}), {map.TreeCount} trees, {map.BuildMs:0} ms, heights {meta.Bounds.MinY:0}..{meta.Bounds.MaxY:0}, focus {meta.Focus.X:0}/{meta.Focus.Z:0} server {regions?.ToServer(new(meta.Focus.X,0,meta.Focus.Z))}; exits "
                 + string.Join(", ", map.Exits.Select(e => $"{e.To} {e.At.X:0}/{e.At.Z:0}")));
+            if (roof == 0) Walks(zone, map);
             var whole = Folio.At(back, new ZoneMapView(true), 40, 40, 1700, 1360);
             var close = Folio.At(back, new ZoneMapView(false), 1800, 40, 1000, 1000);
             var round = Folio.At(back, new ZoneMapView(false) { Round = true }, 2860, 40, 540, 540);
             foreach (var view in new[] { whole, close, round })
             {
                 view.SetMap(map, []);
+                view.Roof = roof;
                 view.Zoom = view == whole ? 1 : view == close ? 1 : 4;
                 view.Follow(new Vector3(meta.Focus.X, y, meta.Focus.Z), 2.3f);
             }
-            await capture("map-" + entry.Replace('@', '_').Replace("-", "m"), .3);
+            await capture("map-" + entry.Replace('@', '_').Replace("-", "m").Replace("!", "-roof"), .3);
             foreach (var view in new[] { whole, close, round }) view.QueueFree();
         }
         layer.QueueFree();
         return _passed;
+    }
+
+    /// <summary>Walks straight across a zone on many lines and counts how often the maps change between roof and sky.</summary>
+    private static void Walks(string zone, ZoneMap map)
+    {
+        using var trees = map.TreeTexture.GetImage();
+        int crowns = 0, open = 0;
+        for (int z = 0; z < map.Height; z += 3)
+            for (int x = 0; x < map.Width; x += 3)
+            {
+                if (trees.GetPixel(x, z).G < .6f || map.HeightOf(z * map.Width + x, 0) is var ground && float.IsNaN(ground)) continue;
+                var at = map.Center(x, z);
+                crowns++;
+                if (map.CoverAt(at.X, at.Y) < ground + 2.5f) open++;
+            }
+        const float step = 1 / 30f, speed = 7;
+        int flips = 0, passes = 0;
+        float walked = 0, shortest = 999, under = 0;
+        for (int line = 1; line < 40; line++)
+        {
+            var sky = new OpenSky();
+            float since = 999, before = -1, y = float.NaN;
+            bool covered = false;
+            for (float x = map.MinX; x < map.MinX + map.Width * map.PerPixel; x += speed * step)
+            {
+                float z = map.MinZ + map.Height * map.PerPixel * line / 40;
+                var (px, pz) = map.Pixel(x, z);
+                // Along the ground, and up only what a step or a slope allows.
+                int floor = float.IsNaN(y) ? 0 : map.FloorAt(px, pz, y);
+                float h = floor < 0 || px >= map.Width ? float.NaN : map.HeightOf(pz * map.Width + px, floor);
+                if (float.IsNaN(h)) { y = h; sky = new OpenSky(); before = -1; since = 999; continue; }
+                y = h;
+                sky.Tick(step, map, true, new Vector3(x, y, z));
+                walked += step;
+                since += step;
+                under += sky.Roof * step;
+                bool now = map.CoverAt(x, z) > y + 2.5f;
+                if (now != covered) passes++;
+                covered = now;
+                float side = sky.Roof >= 1 ? 1 : sky.Roof <= 0 ? 0 : before;
+                if (before >= 0 && side != before) { flips++; shortest = MathF.Min(shortest, since); since = 0; }
+                before = side;
+            }
+        }
+        GD.Print($"MAP {zone}: {open * 100f / Math.Max(1, crowns):0.0}% of the ground under tree crowns counts as open sky; {walked / 60:0} minutes of walking, {under * 100 / MathF.Max(1, walked):0}% under a roof, {passes} edges of roofs, {flips} changes of the map, at least {shortest:0.0} s apart");
+        Check(shortest > 2.3f, $"{zone}: the map does not flicker");
     }
 
     /// <summary>The rules without a world: who tracks, how far, and what debug mode does to a skill and to the save.</summary>
@@ -214,6 +264,40 @@ internal static class MapChecks
         world.Player!.InputEnabled = false;
         game.Character.DebugUnkillable = true;
         for (int i = 0; i < 400 && !mini.View.HasMap; i++) await Frames(1);
+        if (world.ZoneCode == "gfaydark" && !tracks)
+        {
+            // Beside Kelethin's platforms, below one, and up on one.
+            var map = world.MapTask!.Result;
+            var home = world.Player!.GlobalPosition;
+            bool Wide(int px, int pz, Func<float, float, bool> fits)
+            {
+                for (int dz = -4; dz <= 4; dz += 2) for (int dx = -4; dx <= 4; dx += 2)
+                    if (map.HeightOf((pz + dz) * map.Width + px + dx, 0) is var low && (float.IsNaN(low) || !fits(low, map.CoverAt(map.Center(px + dx, pz + dz).X, map.Center(px + dx, pz + dz).Y)))) return false;
+                return true;
+            }
+            async Task At(string what, bool up, Func<float, float, bool> fits, float roof)
+            {
+                var (cx, cz) = map.Pixel(0, 0);
+                for (int r = 0; r < 260; r += 2)
+                    for (int a = 0; a < 48; a++)
+                    {
+                        int px = cx + (int)(r * MathF.Cos(a * .131f)), pz = cz + (int)(r * MathF.Sin(a * .131f));
+                        if (!Wide(px, pz, fits)) continue;
+                        var spot = map.Center(px, pz);
+                        float ground = up ? map.CoverAt(spot.X, spot.Y) : map.HeightOf(pz * map.Width + px, 0);
+                        world.Player.TeleportTo(new Vector3(spot.X, ground + .1f, spot.Y));
+                        await Seconds(2.4);
+                        Check(hud.OpenSky.Roof == roof && mini.View.Roof == roof, $"{what} at {spot.X:0}/{spot.Y:0}: {(roof > 0 ? "only the floor of the player" : "all of it from above")}");
+                        await capture("play-sky-" + what.Split(' ')[0], .1);
+                        return;
+                    }
+                Check(false, $"no place found {what}");
+            }
+            await At("beside a platform", false, (low, cover) => cover < low + 1, 0);
+            await At("under a platform", false, (low, cover) => cover > low + 12, 1);
+            await At("on a platform", true, (low, cover) => cover > low + 12, 0);
+            world.Player.TeleportTo(home);
+        }
         Check(mini.View.HasMap, "the zone's map arrives");
         await Seconds(.6);
         string who = tracks ? "ranger" : "warrior";

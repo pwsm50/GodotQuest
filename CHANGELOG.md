@@ -28,6 +28,10 @@
 - Horns, orbs, wands and other held things that are not weapons show on the character window's doll too.
 - The Fiery Avenger, SoulFire, the Flaming Sword of Xuzl and the Fiery Defender have blades of fire. See [equipment looks](docs/reference/equipment-looks.md).
 
+## Unreleased — Maps under the open sky
+
+- Under the open sky both maps show everything from above, at any height. Only under a roof do they show the floor you are on. Trees do not count as a roof, and doorways and bridges do not make the map flip.
+
 ## Unreleased — Compass and tracking tools
 
 - A compass slides at the top of the screen as you turn. Drag it anywhere and resize it at its corners. A dot shows where the creature you follow is.
