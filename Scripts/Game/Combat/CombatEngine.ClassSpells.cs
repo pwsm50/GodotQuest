@@ -85,7 +85,13 @@ public sealed partial class CombatEngine
             VisualEffect?.Invoke(ability, null, false);
             foreach (CombatEngine friend in Friends(ability))
             {
-                friend.LandOnPlayer(spell, by);
+                if (friend.Aid is { } far)
+                {
+                    far.Land(ability, power, pulse, Focus(MoreHealing, ability), Focus(LongerSpell, ability));
+                    if (ClassSpells.Direct(spell, _player.Level).Healing is var healing and > 0) HealedFar(friend, by.Scaled(healing));
+                    if (!pulse) Message?.Invoke($"{spell.Name} lands on {friend._player.Name}.");
+                }
+                else friend.LandOnPlayer(spell, by);
                 if (friend == this) continue;
                 if (spell.IsLifetap) PayFor(by);
                 if (!pulse && ability.HealMax <= 0f) AllyReached?.Invoke(ability, friend);

@@ -74,6 +74,7 @@ public partial class GameplaySession
 
     private void AnswerInvitation(bool join)
     {
+        if(AnswerFar(join)) return;
         CheckInvitation();
         if(_offer is not {} offer) return;
         _offer=null;
