@@ -13,7 +13,7 @@ internal sealed class FloatingPanel
     private Vector2 _anchor;
     private float _scale;
     private readonly bool _growsDown;
-    public FloatingPanel(Control root, Control panel, string key, float scale, Vector2 anchor, bool stack=true, Action<Control>? clicked=null, bool growsDown=false, Func<Vector2,Vector2>? grip=null)
+    public FloatingPanel(Control root, Control panel, string key, float scale, Vector2 anchor, bool stack=true, Action<Control>? clicked=null, bool growsDown=false, Func<Vector2,Vector2>? grip=null, bool ownButtons=false)
     {
         _growsDown=growsDown;
         _root=root;
@@ -42,7 +42,7 @@ internal sealed class FloatingPanel
             },
             Finished=Save,
             // With a click handler the whole panel is a handle, frames included.
-            EmptySlot=_=>clicked!=null,
+            EmptySlot=_=>clicked!=null && !ownButtons,
             Clicked=clicked
         }.Bind(panel,stack);
         root.Resized+=Layout;
@@ -50,14 +50,14 @@ internal sealed class FloatingPanel
         Layout();
     }
 
-    public static void AttachHud(Control panel,string key,float scale,Func<Vector2,Vector2>? grip=null)
+    public static void AttachHud(Control panel,string key,float scale,Func<Vector2,Vector2>? grip=null,Action<Control>? clicked=null)
     {
         var root=panel.GetParent<Control>();
         var size=panel.Size;
         var anchor=(panel.Position/(root.Size-size).Max(Vector2.One)).Clamp(Vector2.Zero,Vector2.One);
         panel.SetAnchorsPreset(Control.LayoutPreset.TopLeft);
         panel.Size=size;
-        _ = new FloatingPanel(root,panel,key,scale,anchor,false,grip:grip);
+        _ = new FloatingPanel(root,panel,key,scale,anchor,false,clicked,grip:grip,ownButtons:true);
     }
 
     private Vector2 Space => (_root.Size-_panel.Size*_panel.Scale).Max(Vector2.Zero);
