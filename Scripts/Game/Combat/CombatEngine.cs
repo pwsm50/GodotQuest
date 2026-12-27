@@ -126,6 +126,9 @@ public sealed class PetState
     }
 }
 
+/// <summary>One song in the bard's song row. Remaining is 0 for a Melody song that is not on anyone.</summary>
+public readonly record struct SongStatus(AbilityDef Song, float Remaining, bool Singing);
+
 /// <summary>
 /// Deterministic tick-based classic EverQuest combat: melee auto-attack rounds, spells, bard songs,
 /// buffs/debuffs/control effects, pets, skill-ups and kill XP. Pure C# so it runs headless in tests.
@@ -173,6 +176,8 @@ public sealed class CombatEngine
     private bool _melodyEnabled;
     private bool _melodyCasting;
     private int _melodyIndex;
+    private int _melodySlot;
+    private readonly List<AbilityDef> _sungOrder = new();
     private float _melodyTimer;
     private PetState? _pet;
     private bool _feigned;
@@ -1116,6 +1121,57 @@ public sealed class CombatEngine
             TickStep(step);
             remaining -= step;
         }
+        UpdateSungOrder();
+    }
+
+    // ------------------------------------------------------------------------------------------------ song row
+
+    private AbilityDef? CurrentSong => _casting?.Kind == AbilityKind.Song ? _casting : _activeSong;
+
+    /// <summary>Longest time left on the player or any mob, so a dead or cleared target drops the song at once.</summary>
+    private float SongRemaining(AbilityDef song)
+    {
+        string id = "song:" + song.Id;
+        float left = 0f;
+        foreach (ActiveEffect e in _player.ActiveEffects)
+            if (e.Id == id) left = Math.Max(left, e.RemainingSeconds);
+        foreach (CombatMob mob in _mobs)
+        {
+            if (!mob.IsAlive) continue;
+            foreach (ActiveEffect e in mob.Effects)
+                if (e.Id == id) left = Math.Max(left, e.RemainingSeconds);
+        }
+        return left;
+    }
+
+    /// <summary>A song keeps its place from the first time it is sung until it fades.</summary>
+    private void UpdateSungOrder()
+    {
+        AbilityDef? current = CurrentSong;
+        _sungOrder.RemoveAll(s => s != current && SongRemaining(s) <= 0f);
+        foreach (ActiveEffect e in _player.ActiveEffects) // songs restored from a save
+            if (e.Id.StartsWith("song:") && AbilityDatabase.Get(e.Id[5..]) is { } song && !_sungOrder.Contains(song))
+                _sungOrder.Add(song);
+        if (current != null && !_sungOrder.Contains(current)) _sungOrder.Add(current);
+    }
+
+    /// <summary>Songs in playing order: the filled Melody slots while Melody runs, then any others still going.</summary>
+    public List<SongStatus> GetSongRow()
+    {
+        var row = new List<SongStatus>();
+        AbilityDef? current = _player.IsAlive ? CurrentSong : null;
+        if (_melodyEnabled)
+            for (int slot = 0; slot < MelodySlotCount; slot++)
+                if (AbilityDatabase.Get(_melody[slot]) is { } song)
+                    row.Add(new SongStatus(song, SongRemaining(song), song == current && slot == _melodySlot));
+        int melodySongs = row.Count;
+        foreach (AbilityDef song in _sungOrder)
+        {
+            if (row.Take(melodySongs).Any(s => s.Song == song)) continue;
+            float left = SongRemaining(song);
+            if (left > 0f || song == current) row.Add(new SongStatus(song, left, song == current));
+        }
+        return row;
     }
 
     private void TickStep(float dt)
@@ -1230,6 +1286,7 @@ public sealed class CombatEngine
             bool began = TryUseAbility(id);
             _melodyCasting = false;
             // After a missed note the same song is tried again, so the order holds.
+            if (began) _melodySlot = slot;
             _melodyIndex = began ? (slot + 1) % MelodySlotCount : slot;
             _melodyTimer = began ? 0f : GetCooldownRemaining(id) + 0.05f;
             return;
@@ -1545,6 +1602,33 @@ public sealed class CombatEngine
         bardEngine.TryUseAbility("bard_melody");
         Check(!bardEngine.IsMelodyEnabled && bardEngine.ActiveCast == null && bardEngine.ActiveSong == null, "Melody did not stop");
         bardEngine.AbilityCast -= OnSung;
+
+        // Song row: melody slots in order, then first-sung order by hand, and nothing once the songs fade.
+        void Sing(string id)
+        {
+            for (int i = 0; i < 40 && !bardEngine.TryUseAbility(id); i++) bardEngine.Tick(0.1f);
+            bardEngine.Tick(3.2f);
+        }
+        string Row() => string.Join(",", bardEngine.GetSongRow().Select(s => s.Song.Id[5..] + (s.Singing ? "*" : "")));
+        bardEngine.Tick(10f);
+        bardEngine.Tick(10f);
+        Check(Row() == "", "faded songs stay in the song row: " + Row());
+        Sing("bard_selos_accelerando");
+        Sing("bard_chant_of_battle");
+        Sing("bard_selos_accelerando");
+        Check(Row() == "selos_accelerando*,chant_of_battle", "twisted songs lost their order: " + Row());
+        Check(bardEngine.GetSongRow() is [{ Remaining: > 17f }, { Remaining: > 10f and < 16f }], "song row times are wrong");
+        bardEngine.TryUseAbility("bard_melody");
+        Check(Row() == "chant_of_battle,selos_accelerando,chords_of_dissonance", "Melody row ignores the slots: " + Row());
+        for (int i = 0; i < 100 && !bardEngine.GetSongRow()[0].Singing; i++) bardEngine.Tick(0.1f);
+        Check(Row().StartsWith("chant_of_battle*"), "Melody row does not mark its first song: " + Row());
+        bardEngine.StopSong();
+        Sing("bard_chords_of_dissonance");
+        bardEngine.StopSong();
+        Check(Row().Contains("chords_of_dissonance"), "a song on a mob is missing from the row");
+        bardEngine.RemoveMob(rat.Id);
+        bardEngine.Tick(0.1f);
+        Check(!Row().Contains("chords_of_dissonance"), "a song stayed in the row after its target left");
 
         // 4) Magician pet summon + attack.
         CharacterState mage = NewChar(RaceId.Human, ClassId.Magician, "Summoner");
