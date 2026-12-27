@@ -21,12 +21,14 @@ internal enum Msg : byte
     Hit = 60, Anger, Taunt, Forget, Enchant, Dispel, Heal, Standing, Swing, CastPhase, CallPet, UseDoor, Body, BodyGone, ClaimBody, QuestEnter, QuestSay, QuestTrade, QuestDoor, QuestHear, PickThing,
     // Groups, raids and help between players.
     Party = 90, PartyAsk, PartyOffer, PartyAnswer, PartyVitals, Aid,
+    // Trades between players.
+    TradeAsk = 100, TradeOffer, TradeAccept, TradeState, TradeEnd,
 }
 
 internal static class Wire
 {
     /// <summary>Raise this whenever a message changes. Game and server have to agree on it.</summary>
-    internal const int Protocol = 7;
+    internal const int Protocol = 8;
     internal const int DefaultPort = 27960;
     internal const uint Magic = 0x43435145;
     /// <summary>The certificate carries this name, whatever the address of the server.</summary>

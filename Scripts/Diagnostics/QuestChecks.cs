@@ -104,7 +104,8 @@ internal static class QuestChecks
                     x++;
                     if (one.Rewards) r++;
                     foreach (int item in one.Wants.Concat(one.Gives.SelectMany(g => g)).Distinct())
-                        if (DroppedItems.FindId(item) == null) { u++; found.Add($"{folder} {npc.Name}: no item {item}"); }
+                        if (item is not (28079 or 48037 or 48039) && DroppedItems.FindId(item) == null) { // Those three are missing from the database itself.
+                            u++; found.Add($"{folder} {npc.Name}: no item {item}"); }
                 }
                 engine.Fire(npc, "spawn");
                 engine.Say(npc, "Hail, " + npc.Name);

@@ -413,9 +413,16 @@ public sealed partial class ContentRuntime
         "beholder", "butcher", "cauldron", "commons", "eastkarana", "ecommons", "erudsxing", "everfrost", "fearplane", "feerrott", "innothule", "kithicor", "lakerathe",
         "lavastorm", "lfaydark", "misty", "nektulos", "northkarana", "nro", "oasis", "oot", "qey2hh1", "qeytoqrg", "rathemtn", "southkarana",
         "sro", "steamfont", "tox", "qeynos2", "freporte", "freportw",
+        "burningwood", "dreadlands", "emeraldjungle", "fieldofbone", "firiona", "frontiermtns", "lakeofillomen", "overthere", "skyfire", "swampofnohope", "timorous",
+        "trakanon", "warslikswood",
+        "cobaltscar", "eastwastes", "greatdivide", "growthplane", "iceclad", "stonebrunt", "wakening", "westwastes",
+        "dawnshroud", "grimling", "hollowshade", "jaggedpine", "letalis", "maiden", "mseru", "scarlet", "shadeweaver", "tenebrous", "thegrey", "twilight", "umbral",
+        "hohonora", "poair", "poeartha", "pofire", "postorms", "potranquility", "povalor",
     };
     private bool _openCountry => OpenCountry.Contains(_zone.ZoneCode);
 
+    /// <summary>Whether something solid stands within an arm's length of a spot, in one direction.</summary>
+    internal bool IsWalled(Vector3 at, Vector3 way) => _probe?.IsBlocked(at, way) == true;
 
     private void PlaceAtPoint(SpawnedNpc npc)
     {

@@ -1,11 +1,10 @@
 {"zone":"podisease","source":"TAKP alkabor_2026-11-18","id":205,"name":"Plane of Disease",
 "types":{
-"205134":{"n":"Rallius Rattican","m":"hum","k":"Mob","lv":61,"sz":10,"hp":25000,"d":[115,508,20],"w":0.7,"r":100,"f":663},
 "205156":{"n":"A Planar Projection","m":"ele","k":"Npc","lv":1,"sz":6,"hp":10000,"d":[1,4,30],"w":0,"r":60},
-"205157":{"n":"An Arachnae Maleveler","m":"hum","k":"Mob","lv":60,"sz":2,"hp":12000,"d":[104,471,20],"w":0.5,"r":100,"f":663},
-"205158":{"n":"An Arachnae Serioun","m":"hum","k":"Mob","lv":55,"sz":2,"hp":14220,"d":[64,273,20],"w":0.5,"r":100,"f":663},
-"205159":{"n":"A gargantuan arachnae","m":"hum","k":"Npc","lv":65,"sz":13,"hp":14220,"d":[165,695,20],"w":0,"r":50,"f":663},
-"205160":{"n":"a bubonian cronie","m":"hum","k":"Mob","lv":53,"sz":10,"hp":14700,"d":[61,302,20],"w":0.5,"r":100,"lx":55,"f":663},
+"205157":{"n":"An Arachnae Maleveler","m":"spd","k":"Mob","lv":60,"sz":2,"hp":12000,"d":[104,471,20],"w":0.5,"r":100,"f":663},
+"205158":{"n":"An Arachnae Serioun","m":"spd","k":"Mob","lv":55,"sz":2,"hp":14220,"d":[64,273,20],"w":0.5,"r":100,"f":663},
+"205159":{"n":"A gargantuan arachnae","m":"spd","k":"Npc","lv":65,"sz":13,"hp":14220,"d":[165,695,20],"w":0,"r":50,"f":663},
+"205160":{"n":"a bubonian cronie","m":"buu","k":"Mob","lv":53,"sz":10,"hp":14700,"d":[61,302,20],"w":0.5,"r":100,"lx":55,"f":663},
 "205161":{"n":"A bubonian youth","m":"rat","k":"Mob","lv":50,"sz":6,"hp":11400,"d":[47,246,20],"w":0.5,"r":100,"lx":52,"t":2,"f":663}
 },
 "groups":{

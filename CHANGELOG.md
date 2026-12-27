@@ -1,5 +1,11 @@
 # EverQuest changelog
 
+## Unreleased — Kunark, Velious, Luclin and the Planes of Power are inhabited
+
+- 97 zones of the four later expansions have their creatures, townspeople, guards, merchants and raid bosses, with their timers, routes, levels, spells, loot and factions: about 25,500 places to spawn. Each zone is as it was when its own expansion was the newest.
+- Merchants there sell their goods, and quest characters answer.
+- Models that could only stand still now move and fight, among them the Coldain, the sirens and the Iksar skeletons.
+- The old zones keep the creatures of March 2000. Which zones can be reached has not changed.
 ## Unreleased — The Temple of Solusek Ro opens
 
 - Walking into the entrance in Lavastorm leads to the Temple of Solusek Ro. An unseen object across the tunnel stopped you instead of taking you in.
@@ -39,7 +45,8 @@
 ## Unreleased — Puddles and red rain
 
 - Rain leaves puddles on flat ground, with rings where drops hit. On slopes the water runs downhill, faster where it is steep. It all dries within some 8 minutes after the rain. Ground under a roof stays dry.
-- It rains red in the Plane of Fear, and more often than before.
+- It rains red in the Plane of Fear, and more often than before. Puddles and streams are red there too.
+- The first rain no longer stops the game for a moment, and wet ground costs little on the graphics card.
 
 ## Unreleased — A bigger moon
 
@@ -49,6 +56,7 @@
 
 - On a server, all players in a zone see and fight the same creatures. Damage, spells on them and whom they attack are shared.
 - Doors, levers and lifts move for everyone.
+- Players can trade items and money with each other.
 - Real players can form groups and raids, talk in them, share experience, and heal and strengthen each other.
 - Quests run on the server: talk is heard by those nearby, rewards go to whoever earned them, and called creatures are there for everyone.
 - Things lying on the ground are there once, and the first to pick one up gets it.
