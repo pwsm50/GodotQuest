@@ -74,10 +74,21 @@ public abstract partial class CampCheckApp
             await Frame();
             if (!EngineWork.Idle || !_writing.IsCompleted) quiet = -1;
         }
+        ClearTestFolder();
         // Godot aborts when the collector frees one of its objects while it shuts C# down.
         GC.Collect();
         GC.WaitForPendingFinalizers();
         GetTree().Quit(code);
+    }
+
+    /// <summary>A check plays in a temporary folder and takes it away again. CAMP_CHECK_KEEP=1 leaves it to look at.</summary>
+    private static void ClearTestFolder()
+    {
+        if (CharacterSave.TestFolder is not { } folder || System.Environment.GetEnvironmentVariable("CAMP_CHECK_KEEP") == "1") return;
+        string temp = Path.GetFullPath(Path.GetTempPath()), full = Path.GetFullPath(folder);
+        if (full.Length <= temp.Length || !full.StartsWith(temp, StringComparison.OrdinalIgnoreCase)) return;
+        try { if (Directory.Exists(full)) Directory.Delete(full, true); }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { GD.Print($"The test folder {full} could not be removed: {ex.Message}"); }
     }
 
     private bool _ending;
