@@ -28,6 +28,8 @@ internal sealed record DoorDef(int Id, string Model, DoorKind Kind, float X, flo
     int Lock = 0, int[]? Keys = null, DoorDestination? To = null, bool OutOfEra = false)
 {
     internal const int OnlyTriggered = 255;
+    /// <summary>Takes whoever walks into it, without a click. The entrance of the Temple of Solusek Ro is an unseen one.</summary>
+    internal bool ByTouch => Kind == DoorKind.Teleporter && Type == 57;
     internal bool IsLocked => Lock > 0 || Keys != null;
     internal bool Usable => !Fixed && TriggerType != OnlyTriggered && Kind is (DoorKind.Door or DoorKind.Lever or DoorKind.Lift or DoorKind.Teleporter);
 }

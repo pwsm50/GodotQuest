@@ -34,24 +34,28 @@ public partial class GameplaySession
     private void CheckZoneLines(Vector3 feet)
     {
         NoticeBoats(feet);
-        if (_world.Regions is not { } regions) return;
+        var regions = _world.Regions;
+        if (regions == null && Doors == null) return;
         Vector3 to = feet + Vector3.Up * .1f, from = _lineFrom ?? to;
         _lineFrom = to;
         if (from.DistanceTo(to) > LongestStepMeters) from = to;
         // Some volumes are thinner than a fast runner's step.
         int steps = Math.Max(1, (int)MathF.Ceiling(from.DistanceTo(to) / .25f));
         ZoneRegions.Line? line = null;
-        for (int i = 1; i <= steps && line == null; i++)
+        ZoneDoors.Placed? touched = null;
+        for (int i = 1; i <= steps && line == null && touched == null; i++)
         {
             Vector3 at = from.Lerp(to, (float)i / steps);
             // One in the canals of Freeport lies flat on the bottom, so the feet count too.
-            line = regions.LineAt(at + Vector3.Up * .8f) ?? regions.LineAt(at);
+            line = regions?.LineAt(at + Vector3.Up * .8f) ?? regions?.LineAt(at);
+            if (line?.Exit == null) touched = Doors?.Touched(at);
         }
-        if (line == null) { _lineArmed = true; return; }
+        if (line == null && touched == null) { _lineArmed = true; return; }
         if (!_lineArmed) return;
         _lineArmed = false;
-        if (line.Exit is not { } exit) return;
-        Vector3 left = regions.ToServer(feet);
+        if (touched != null) { UseDoor(touched, feet); return; }
+        if (line?.Exit is not { } exit) return;
+        Vector3 left = regions!.ToServer(feet);
         GD.Print($"EverQuest: zone line {line.Number} in {_world.ZoneCode} -> {exit.To}");
         Travel(exit.From(left.X, left.Y, left.Z, HeadingOf(_world.Player!.FacingYaw)));
     }
@@ -118,7 +122,9 @@ public partial class GameplaySession
     {
         if (!anyHeight && _world.Regions?.Contains(at + Vector3.Up * .3f) == true) return at;
         float Floor(float x, float z, float reach) => _world.ClosestFloor(x, z, at.Y, reach, float.NaN);
-        float floor = Floor(at.X, at.Z, anyHeight ? 1e5f : 6f);
+        // Down first: the closest floor can be the top of the tunnel that the traveller belongs in, as in Kaladima.
+        float floor = anyHeight ? float.NaN : _world.HighestFloor(at.X, at.Z, at.Y, 6f, 1.5f);
+        if (float.IsNaN(floor)) floor = Floor(at.X, at.Z, anyHeight ? 1e5f : 6f);
         if (!float.IsNaN(floor)) return new Vector3(at.X, floor + .05f, at.Z);
         if (!float.IsNaN(Floor(at.X, at.Z, 1e5f))) return at;
         for (float far = 1f; far <= 30f; far += 1f)
