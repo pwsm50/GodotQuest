@@ -51,6 +51,12 @@ internal static partial class WaterSurface
         float most = MathF.Max(.001f, MathF.Max(deep.R, MathF.Max(deep.G, deep.B)));
         material.SetShaderParameter("absorption", new Vector3(Soak(deep.R), Soak(deep.G), Soak(deep.B)));
         if (kind == Kind.Fall) material.SetShaderParameter("fall_speed", 5f);
+        // The painting of the Planes also covers streams, which bend and hardly slope. The solid one is a stream on nearly level ground.
+        if (meta.Name.Contains("blufall01", StringComparison.OrdinalIgnoreCase) && MovingFrames.Frames(meta.OriginalTexturePath, "01", 16) is { } frames)
+        {
+            material.SetShaderParameter("painting", frames);
+            material.SetShaderParameter("painted_flow", meta.Name.StartsWith("d_", StringComparison.OrdinalIgnoreCase) ? .05f : .35f);
+        }
         return material;
 
         float Soak(float channel) => Mathf.Lerp(.32f, .07f, channel / most);

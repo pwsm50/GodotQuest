@@ -33,7 +33,7 @@ internal static partial class MovingFrames
 
     internal static ShaderMaterial? TryCreate(MaterialMeta meta)
     {
-        if (Of(meta.Name) is not { } film || meta.OriginalTexturePath is not { } path || Frames(path, film) is not { } frames) return null;
+        if (Of(meta.Name) is not { } film || Frames(meta.OriginalTexturePath, film.First, film.Count) is not { } frames) return null;
         var material = FireVolumes.Material(film.Look == Look.Rain ? "moving_light" : "moving");
         material.ResourceName = meta.Name;
         material.SetShaderParameter("frames", frames);
@@ -47,17 +47,18 @@ internal static partial class MovingFrames
     }
 
     /// <summary>All frames in one texture, or null when one is missing, which leaves the still picture in place.</summary>
-    private static Texture2DArray? Frames(string first, Film film)
+    internal static Texture2DArray? Frames(string? first, string number1, int count)
     {
+        if (string.IsNullOrWhiteSpace(first)) return null;
         if (Loaded.TryGetValue(first, out var known) && GodotObject.IsInstanceValid(known)) return known;
         // The first frame can be stored with its render method behind the name, as in potranrain02_ta.png.
         string folder = Path.GetDirectoryName(first)!, name = Regex.Replace(Path.GetFileNameWithoutExtension(first).ToLowerInvariant(), @"_(tm|ta|tau|t\d+)$", "");
-        if (!name.EndsWith(film.First, StringComparison.Ordinal)) return null;
-        string stem = name[..^film.First.Length];
-        var images = new Image?[film.Count];
-        Parallel.For(0, film.Count, i =>
+        if (!name.EndsWith(number1, StringComparison.Ordinal)) return null;
+        string stem = name[..^number1.Length];
+        var images = new Image?[count];
+        Parallel.For(0, count, i =>
         {
-            string number = film.First.Length == 3 ? $"{film.First[..2]}{(char)(film.First[2] + i)}" : $"{int.Parse(film.First) + i:D2}";
+            string number = number1.Length == 3 ? $"{number1[..2]}{(char)(number1[2] + i)}" : $"{int.Parse(number1) + i:D2}";
             string file = Path.Combine(folder, stem + number + ".png");
             if (!File.Exists(file)) return;
             var image = Image.LoadFromFile(file);
@@ -68,7 +69,7 @@ internal static partial class MovingFrames
         });
         if (images.Any(i => i == null || i.GetSize() != images[0]!.GetSize()))
         {
-            GD.Print($"EverQuest: {name} stands still, because not all of its {film.Count} frames are there");
+            GD.Print($"EverQuest: {name} stands still, because not all of its {count} frames are there");
             return null;
         }
         var frames = new Texture2DArray();
