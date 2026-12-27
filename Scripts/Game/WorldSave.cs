@@ -42,6 +42,9 @@ internal sealed class WorldSave
         public bool AggroPet { get; set; }
         public bool Protected { get; set; }
         public float AttackTimer { get; set; }
+        /// <summary>Missing in older saves, which leaves the mob at full mana.</summary>
+        public int? Mana { get; set; }
+        public int? Stamina { get; set; }
         public float EffectTimer { get; set; }
         public ActiveEffect[]? Effects { get; set; }
     }
@@ -112,16 +115,19 @@ public partial class GameplaySession
         {
             bool created = npc.Id.StartsWith("debug_", StringComparison.Ordinal);
             if (created && !npc.IsAlive) continue;
+            // A caster calls its pet again after loading.
+            if (npc.Id.StartsWith(PetPrefix, StringComparison.Ordinal)) continue;
             _combatMobs.TryGetValue(npc.Id,out var mob);
             save.Actors[npc.Id] = new WorldSave.Spawn
             {
                 Created = created ? npc.Def : null,
                 OccupantType = npc.Def.OccupantType,
                 X = npc.OffsetX, Y = npc.WorldY, Z = npc.OffsetZ, Yaw = npc.Yaw,
-                Hp = mob?.Hp ?? npc.CurrentHp, Dead = !npc.IsAlive, Respawn = npc.RespawnTimer,
+                Hp = mob == null ? npc.CurrentHp : mob.IsAlive ? Math.Max(1, mob.Hp - mob.AppliedHpBonus) : 0, Dead = !npc.IsAlive, Respawn = npc.RespawnTimer,
                 PathIndex = npc.PathIndex, Direction = npc.PathDirection, Wait = npc.WaitTimer,
                 Aggro = mob?.Aggroed == true, AggroPet = mob?.AggroPet == true,
                 Protected = mob?.DebugUnkillable == true,
+                Mana = mob?.Mana < mob?.MaxMana ? mob?.Mana : null, Stamina = mob?.Stamina < mob?.MaxStamina ? mob?.Stamina : null,
                 AttackTimer = mob?.AttackTimer ?? 0, EffectTimer = mob?.EffectTickAccum ?? 0,
                 Effects = mob?.Effects.Count > 0 ? mob.Effects.Select(e=>e.Clone()).ToArray() : null
             };
@@ -183,6 +189,8 @@ public partial class GameplaySession
             mob.AttackTimer = state.AttackTimer;
             mob.EffectTickAccum = state.EffectTimer;
             mob.DebugUnkillable = state.Protected;
+            mob.Mana = Math.Clamp(state.Mana ?? mob.MaxMana, 0, mob.MaxMana);
+            mob.Stamina = Math.Clamp(state.Stamina ?? mob.MaxStamina, 0, mob.MaxStamina);
             mob.Aggroed = npc.IsAlive && state.Aggro && characterId == save.CharacterId;
             mob.AggroPet = mob.Aggroed && state.AggroPet && Combat.Pet is {IsAlive:true};
             mob.Effects.Clear();

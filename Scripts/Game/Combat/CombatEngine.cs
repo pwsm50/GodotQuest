@@ -8,7 +8,7 @@ using CampCheck.Game.Items;
 namespace CampCheck.Game.Combat;
 
 /// <summary>Runtime mob/NPC target used by CombatEngine. World actors adapt to this and mirror Hp back to their nodes.</summary>
-public sealed class CombatMob
+public sealed partial class CombatMob
 {
     public int Id { get; set; }
     public string DefId { get; set; } = "";
@@ -134,7 +134,7 @@ public readonly record struct SongStatus(AbilityDef Song, float Remaining, bool 
 /// buffs/debuffs/control effects, pets, skill-ups and kill XP. Pure C# so it runs headless in tests.
 /// Values are classic-style approximations normalized for a single-player level 1-50 game.
 /// </summary>
-public sealed class CombatEngine
+public sealed partial class CombatEngine
 {
     public const float EffectTickSeconds = 6f;
     public const float SongDurationSeconds = 18f;
@@ -358,7 +358,7 @@ public sealed class CombatEngine
         if (ability == null) { reason = "Unknown ability."; return false; }
         if (!_player.KnowsAbility(ability.Id)) { reason = "Not learned."; return false; }
         if (!_player.IsAlive) { reason = "You are dead."; return false; }
-        if (_player.IsStunned || _player.IsMezzed) { reason = "You cannot act."; return false; }
+        if (_player.IsHelpless) { reason = "You cannot act."; return false; }
         if (ability.Kind is AbilityKind.Spell or AbilityKind.Song && _player.IsSilenced) { reason = "You are silenced."; return false; }
         if (GetCooldownRemaining(ability.Id) > 0f) { reason = $"Reuse in {Math.Ceiling(GetCooldownRemaining(ability.Id))}s."; return false; }
         if (!_player.AllAbilities && ability.ManaCost > 0f && _player.Mana < (int)MathF.Ceiling(ability.ManaCost)) { reason = "Not enough mana."; return false; }
@@ -389,7 +389,7 @@ public sealed class CombatEngine
         if (!_player.KnowsAbility(ability.Id)) { Message?.Invoke($"You have not learned {ability.Name}."); return false; }
         if (!_player.IsAlive) return false;
         if (ability.Id == "bard_melody") return ToggleMelody();
-        if (_player.IsStunned || _player.IsMezzed) { Message?.Invoke("You cannot act."); return false; }
+        if (_player.IsHelpless) { Message?.Invoke("You cannot act."); return false; }
         if (_feigned) { _feigned = false; _feignTimer = 0f; }
         if (ability.Kind is AbilityKind.Spell or AbilityKind.Song && _player.IsSilenced) { Message?.Invoke("You are silenced."); return false; }
         if (_casting != null && ability.Kind == AbilityKind.Spell) { Message?.Invoke("You are already casting."); return false; }
@@ -545,6 +545,7 @@ public sealed class CombatEngine
                     if (target != null && target.IsAlive)
                     {
                         int applied = ApplyResist(target, direct, ability);
+                        if (applied <= 0) return;
                         DamageMob(target, applied, ability.Name);
                         // Lifetap heal.
                         if (ability.HealMax > 0f)
@@ -578,11 +579,12 @@ public sealed class CombatEngine
             {
                 if (ability.TargetType == AbilityTarget.SingleEnemy)
                 {
-                    if (target != null && target.IsAlive) ApplyEffectToMob(target, effect, ability);
+                    if (target != null && target.IsAlive && (ability.DamageMax > 0f || MobTakes(target, ability) > 0)) ApplyEffectToMob(target, effect, ability);
                 }
                 else
                 {
-                    foreach (CombatMob mob in MobsInPbaERange()) ApplyEffectToMob(mob, effect, ability);
+                    foreach (CombatMob mob in MobsInPbaERange())
+                        if (MobTakes(mob, ability) > 0) ApplyEffectToMob(mob, effect, ability);
                 }
             }
             else
@@ -640,9 +642,10 @@ public sealed class CombatEngine
         };
     }
 
-    private static void ApplyEffectToMob(CombatMob mob, ActiveEffect effect, AbilityDef ability)
+    private void ApplyEffectToMob(CombatMob mob, ActiveEffect effect, AbilityDef ability)
     {
         ActiveEffect copy = effect.Clone();
+        if (!TrimForImmunity(mob, copy)) { mob.Aggroed = true; return; }
         copy.IsDebuff = true;
         int existing = mob.Effects.FindIndex(e => string.Equals(e.Id, copy.Id, StringComparison.OrdinalIgnoreCase));
         if (existing >= 0) mob.Effects[existing] = copy;
@@ -663,7 +666,9 @@ public sealed class CombatEngine
     private int ApplyResist(CombatMob mob, int damage, AbilityDef ability)
     {
         if (damage <= 0) return 0;
-        // Light classic-style resist check: level difference and player level nudge magic damage; no full resist on low spells.
+        // The mob's own resistance comes first, then the level difference nudges what is left.
+        damage = damage * MobTakes(mob, ability) / 100;
+        if (damage <= 0) return 0;
         float scale = 1f + Math.Clamp((_player.Level - mob.Level) * 0.015f, -0.15f, 0.15f);
         return Math.Max(1, (int)MathF.Round(damage * scale));
     }
@@ -776,7 +781,7 @@ public sealed class CombatEngine
     {
         if (!_player.IsAlive) return false;
         if (Target == null || !Target.IsAlive) { Message?.Invoke("You have no target."); return false; }
-        if (_player.IsStunned || _player.IsMezzed) { Message?.Invoke("You cannot act."); return false; }
+        if (_player.IsHelpless) { Message?.Invoke("You cannot act."); return false; }
         if (_feigned) { _feigned = false; _feignTimer = 0f; }
         // Attack can be armed from any distance. The first swing starts the fight.
         _autoAttack = true;
@@ -849,7 +854,7 @@ public sealed class CombatEngine
         }
         // Stay armed while engaged, but never pick a replacement target for the player.
         if (Target == null || !Target.IsAlive || Target.IsCharmed) return;
-        if (!_player.IsAlive || _player.IsStunned || _player.IsMezzed || _feigned) return;
+        if (!_player.IsAlive || _player.IsHelpless || _feigned) return;
         if (!InMeleeRange(Target))
         {
             _rangeWarning -= dt;
@@ -883,8 +888,16 @@ public sealed class CombatEngine
         hitChance = Math.Clamp(hitChance, 0.2f, 0.95f);
         RollSkillUp(skillId);
         bool hit = _rng.NextDouble() <= hitChance;
+        if (hit && MobAvoids(mob, IsBehind(mob)) is { } avoided)
+        {
+            hit = false;
+            Message?.Invoke($"{mob.Name} {avoided} your attack!");
+            if (avoided == "ripostes") MobAttacksPlayer(mob);
+            if (!_player.IsAlive) return;
+        }
         PlayerStruck?.Invoke(mob, skillId, hit);
         if (!hit) { CombatText?.Invoke(mob,"Miss",0); return; }
+        if (IsImmuneToMelee(mob)) { mob.Aggroed = true; Message?.Invoke($"Your weapon has no effect on {mob.Name}."); return; }
 
         int weaponDamage;
         if (weapon != null && weapon.IsWeapon && weapon.WeaponDamage > 0) weaponDamage = weapon.WeaponDamage;
@@ -892,7 +905,9 @@ public sealed class CombatEngine
         float raw = _rng.Next(1, Math.Max(2, weaponDamage + 1)) * 2f + _player.Level / 3f + Math.Max(0, _player.AttackPower - 75) * 0.05f;
         if (_player.Level >= 28) raw += _player.Level - 27; // classic damage bonus begins at level 28
         int damage = Math.Max(1, (int)MathF.Round(raw * 100f / (100f + mob.EffectiveAc)));
-        DamageMob(mob, damage, "melee");
+        DamageMob(mob, damage, "melee", melee: true);
+        int shield = mob.Effects.Sum(e => e.DamageShield);
+        if (shield > 0) DamagePlayerSide(mob, shield);
     }
 
     private int RollRange(float min, float max)
@@ -915,9 +930,12 @@ public sealed class CombatEngine
 
     // ------------------------------------------------------------------------------------------------ damage / death
 
-    private void DamageMob(CombatMob mob, int amount, string source, string kind = "Damage")
+    private void DamageMob(CombatMob mob, int amount, string source, string kind = "Damage", bool melee = false)
     {
         if (mob == null || !mob.IsAlive || amount <= 0) return;
+        mob.HitsWhileCasting++;
+        if (melee || kind == "Pet") amount = SoakWithRune(mob.Effects, amount);
+        if (amount <= 0) { mob.Aggroed = true; CombatText?.Invoke(mob,"Absorbed",0); return; }
         // Practice targets still trigger aggro, combat text and hit reactions.
         int applied = mob.DebugUnkillable ? amount : Math.Min(mob.Hp, amount);
         if (!mob.DebugUnkillable) mob.Hp -= applied;
@@ -948,10 +966,19 @@ public sealed class CombatEngine
         HandleMobDeath(mob, guard, credited: false);
     }
 
+    /// <summary>Ends a mob without a reward, such as a summoned pet whose owner is gone.</summary>
+    public void DismissMob(CombatMob mob)
+    {
+        if (mob.IsAlive) HandleMobDeath(mob, mob.Name, credited: false);
+    }
+
     private void HandleMobDeath(CombatMob mob, string source, bool credited = true)
     {
         mob.Hp = 0;
+        credited &= mob.Owner == null;
         mob.KillCredited = credited;
+        mob.Casting = null;
+        mob.EnrageRemaining = 0f;
         mob.PlayerDamage = 0;
         mob.Effects.Clear();
         mob.Aggroed = false;
@@ -964,6 +991,8 @@ public sealed class CombatEngine
         if (ReferenceEquals(_castTarget, mob)) { _castTarget = null; }
 
         MobKilled?.Invoke(mob);
+        if (mob.Pet is { IsAlive: true } pet) DismissMob(pet);
+        mob.Pet = null;
         if (!credited) return;
         int xp = mob.XpReward > 0 ? mob.XpReward : DefaultXpReward(mob.Level);
         if (_player.IsAlive && xp > 0)
@@ -1031,41 +1060,75 @@ public sealed class CombatEngine
         PlayerDied?.Invoke();
     }
 
-    private void MobAttacksPlayer(CombatMob mob)
+    /// <param name="verb">A special attack such as a kick, with its own damage. Null for an ordinary swing.</param>
+    /// <returns>Whether the blow landed.</returns>
+    private bool MobAttacksPlayer(CombatMob mob, string? verb = null, int min = 0, int max = 0)
     {
-        if (!_player.IsAlive || !mob.IsAlive || _feigned || mob.IsControlled || mob.IsCharmed) return;
+        if (!_player.IsAlive || !mob.IsAlive || _feigned || mob.IsControlled || mob.IsCharmed) return false;
         // Defensive pet takes the blow when it has aggro and is alive.
-        PetState? pet = _pet != null && _pet.IsAlive && mob.AggroPet ? _pet : null;
+        PetState? pet = PetGuards(mob);
         int targetAc = pet != null ? 10 + pet.Level * 3 : _player.ArmorClass + _player.GetSkill(SkillDatabase.Defense) / 5;
         float hitChance = 0.58f + (mob.Level - _player.Level) * 0.03f;
         hitChance = Math.Clamp(hitChance, 0.2f, 0.92f);
-        if (_rng.NextDouble() > hitChance) { CombatText?.Invoke(null,"Miss",0); return; }
+        if (_rng.NextDouble() > hitChance) { CombatText?.Invoke(null,"Miss",0); return false; }
 
-        int raw = _rng.Next(Math.Max(1, mob.DamageMin), Math.Max(mob.DamageMin, mob.DamageMax) + 1) + mob.Level / 2;
+        if (verb == null) { min = mob.DamageMin; max = mob.DamageMax; }
+        float raw = _rng.Next(Math.Max(1, min), Math.Max(Math.Max(1, min), max) + 1) + mob.Level / 2;
+        // Strength and attack buffs, and the player's debuffs, count for a little more or less on every hit.
+        int power = mob.Effects.Sum(e => e.AttackModifier + e.StatModifiers.GetValueOrDefault(StatId.Strength));
+        raw *= Math.Clamp(1f + power / 400f, 0.5f, 1.5f);
         int damage = Math.Max(1, (int)MathF.Round(raw * 100f / (100f + Math.Max(0, targetAc))));
-        if (pet != null)
+        if (verb != null) Message?.Invoke($"{mob.Name} {verb} {pet?.Name ?? _player.Name} for {damage} points of damage.");
+        if (pet == null) RollSkillUp(SkillDatabase.Defense);
+        DamagePlayerSide(mob, damage, melee: true);
+        if (_player.IsAlive && mob.IsAlive) TryMobProc(mob);
+        return true;
+    }
+
+    /// <summary>Damage from a mob to the player, or to the pet that holds its attention.</summary>
+    private void DamagePlayerSide(CombatMob mob, int damage, bool melee = false)
+    {
+        if (damage <= 0 || !_player.IsAlive) return;
+        if (PetGuards(mob) is { } pet)
         {
             CombatText?.Invoke(null,"Pet",-Math.Min(pet.Hp,damage));
             pet.Hp -= damage;
             DamageReceived?.Invoke(mob, damage);
-            if (pet.Hp <= 0)
-            {
-                pet.Hp = 0;
-                Message?.Invoke($"{pet.Name} dies!");
-                if (_pet != null && ReferenceEquals(_pet.Target, mob)) _pet.Target = null;
-                if (ReferenceEquals(_pet, pet)) _pet = null;
-                mob.AggroPet = false;
-            }
+            if (pet.Hp > 0) return;
+            pet.Hp = 0;
+            Message?.Invoke($"{pet.Name} dies!");
+            _pet = null;
+            mob.AggroPet = false;
             return;
         }
 
-        if (!_player.IsAlive) return;
-        RollSkillUp(SkillDatabase.Defense);
+        if (melee)
+        {
+            int shield = _player.ActiveEffects.Sum(e => e.DamageShield);
+            damage = SoakWithRune(_player.ActiveEffects, damage);
+            foreach (string spent in _player.ActiveEffects.Where(e => e.Rune < 0).Select(e => e.Id).ToList()) _player.RemoveEffect(spent);
+            if (shield > 0) DamageMob(mob, shield, "damage shield");
+            if (damage <= 0) { CombatText?.Invoke(null,"Absorbed",0); return; }
+        }
+        foreach (string asleep in _player.ActiveEffects.Where(e => e.IsMez).Select(e => e.Id).ToList()) _player.RemoveEffect(asleep);
         CombatText?.Invoke(null,"Damage",-Math.Min(_player.Hp,damage));
         bool died = _player.TakeDamage(damage);
         DamageReceived?.Invoke(mob, damage);
         if (died) OnCharacterDied();
         else OnPlayerDamagedDuringCast();
+    }
+
+    /// <summary>Runes soak up melee damage until they run out. A used-up rune is marked with a negative amount.</summary>
+    private static int SoakWithRune(IEnumerable<ActiveEffect> effects, int damage)
+    {
+        foreach (ActiveEffect effect in effects)
+        {
+            if (effect.Rune <= 0 || damage <= 0) continue;
+            int soaked = Math.Min(effect.Rune, damage);
+            damage -= soaked;
+            effect.Rune = effect.Rune == soaked ? -1 : effect.Rune - soaked;
+        }
+        return damage;
     }
 
     private void TickMobEffects(CombatMob mob, float dt)
@@ -1074,6 +1137,7 @@ public sealed class CombatEngine
         for (int i = mob.Effects.Count - 1; i >= 0; i--)
         {
             ActiveEffect effect = mob.Effects[i];
+            if (effect.Rune < 0) { mob.Effects.RemoveAt(i); continue; }
             if (effect.DurationSeconds > 0f)
             {
                 effect.RemainingSeconds -= dt;
@@ -1190,6 +1254,7 @@ public sealed class CombatEngine
     private void TickStep(float dt)
     {
         if (_player.IsAlive) _deathHandled = false;
+        _clock += dt;
 
         // Timers.
         if (_cooldowns.Count > 0)
@@ -1225,9 +1290,9 @@ public sealed class CombatEngine
         // Active cast.
         if (_casting != null && _player.IsAlive)
         {
-            if (_player.IsStunned || _player.IsMezzed)
+            if (_player.IsHelpless)
             {
-                InterruptCast("You cannot cast while stunned or mezmerized!");
+                InterruptCast("You cannot cast while you have no control of yourself!");
             }
             else
             {
@@ -1267,19 +1332,21 @@ public sealed class CombatEngine
             if (!mob.IsAlive) continue;
             TickMobEffects(mob, dt);
             if (!mob.IsAlive) continue;
+            TickMobAbilities(mob, dt);
+            if (!_player.IsAlive) break;
+            if (!mob.IsAlive) continue;
             if (!mob.Aggroed || _feigned) { mob.StrikeTimer = 0f; continue; }
             if (mob.StrikeTimer > 0f)
             {
                 mob.StrikeTimer -= dt;
-                if (mob.StrikeTimer <= 0f) MobAttacksPlayer(mob);
+                if (mob.StrikeTimer <= 0f) MobAttackRound(mob);
                 if (!_player.IsAlive) break;
             }
-            if (mob.IsControlled || mob.IsCharmed) continue;
+            if (mob.IsControlled || mob.IsCharmed || mob.Casting != null) continue;
             // A mob in pursuit keeps its swing ready but cannot land it until it catches up.
             if (!InMeleeRange(mob) || mob.Fleeing && !mob.Cornered) continue;
             if (mob.AttackTimer <= 0f) mob.AttackTimer = 0.8f;
-            float slowScale = Math.Clamp(1f - mob.SlowPercent / 100f, 0.2f, 1f);
-            mob.AttackTimer -= dt * slowScale;
+            mob.AttackTimer -= dt * MobSwingSpeed(mob);
             if (mob.AttackTimer > 0f) continue;
             mob.AttackTimer = Math.Max(0.5f, mob.AttackDelaySeconds);
             MobSwung?.Invoke(mob);

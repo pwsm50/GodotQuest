@@ -1,5 +1,11 @@
 # Camp Check changelog
 
+## Unreleased — Mob classes, spells and abilities
+
+Mobs have their EverQuest class with mana, stamina, resists and abilities, and use them. Casters nuke, heal, root, snare, slow, buff themselves and call pets. Warriors bash and kick, rogues backstab, monks strike and shadowknights use Harm Touch. Snakes poison, ghouls root, and strong creatures summon, enrage or flurry. The player's spells can now be resisted, and creatures immune to stun, mez, charm, fear, snare, magic or weapons are. Mobs from level 8 can attack twice. The data covers 6,665 creatures in the 73 launch zones and Greater Faydark. It is a later reconstruction and not launch data. See [mob classes](docs/reference/mob-classes.md).
+
+CAMP_CHECK_MOBCLASS_ONLY checks the rules and a casting fight.
+
 ## Unreleased — All abilities and an icon picker in debug mode
 
 The debug window (F8) has two new buttons.

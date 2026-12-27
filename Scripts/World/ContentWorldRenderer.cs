@@ -281,6 +281,13 @@ public partial class ContentWorldRenderer : Node3D
         if (_target == npc) InvalidateMarker();
     }
 
+    internal void RemoveActor(string npcId)
+    {
+        if (!_actors.Remove(npcId, out var gone)) return;
+        gone.Holder.Visible = false;
+        gone.Holder.QueueFree();
+    }
+
     internal void SpawnActor(SpawnedNpc npc) => _actors[npc.Id]=BuildActor(npc);
 
     private Actor BuildActor(SpawnedNpc npc)

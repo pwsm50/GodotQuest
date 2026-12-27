@@ -44,6 +44,15 @@ public sealed class ActiveEffect
     public bool IsCharm { get; set; }
     public bool IsFear { get; set; }
     public bool IsLull { get; set; }
+    /// <summary>The player cannot see while blind.</summary>
+    public bool IsBlind { get; set; }
+    /// <summary>Damage dealt to whoever lands a melee hit on the wearer.</summary>
+    public int DamageShield { get; set; }
+    /// <summary>Melee damage this still soaks up before it breaks.</summary>
+    public int Rune { get; set; }
+    public int AttackModifier { get; set; }
+    /// <summary>Extra maximum health. Only mobs use this.</summary>
+    public int MaxHpModifier { get; set; }
     public string IconGlyph { get; set; } = "*";
 
     public bool IsPermanent => DurationSeconds <= 0f;
@@ -72,6 +81,11 @@ public sealed class ActiveEffect
         IsCharm = IsCharm,
         IsFear = IsFear,
         IsLull = IsLull,
+        IsBlind = IsBlind,
+        DamageShield = DamageShield,
+        Rune = Rune,
+        AttackModifier = AttackModifier,
+        MaxHpModifier = MaxHpModifier,
         IconGlyph = IconGlyph,
     };
 }
@@ -213,6 +227,9 @@ public sealed class CharacterState
     public bool IsSilenced => _effects.Any(e => e.IsSilence);
     public bool IsCharmed => _effects.Any(e => e.IsCharm);
     public bool IsFeared => _effects.Any(e => e.IsFear);
+    public bool IsBlind => _effects.Any(e => e.IsBlind);
+    /// <summary>Held by an effect that leaves no control over the character.</summary>
+    public bool IsHelpless => _effects.Any(e => e.IsStun || e.IsMez || e.IsFear || e.IsCharm);
 
     /// <summary>Fired whenever level changes (XP or debug), with the new level. Use this to sync granted abilities.</summary>
     public event Action<int>? LevelChanged;

@@ -115,6 +115,22 @@ public abstract partial class CampCheckApp : Node3D
                 catch (Exception e) { GD.Print("CHAT failed "+e); GetTree().Quit(1); }
                 return;
             }
+            string mobClass = OS.GetEnvironment("CAMP_CHECK_MOBCLASS_ONLY");
+            if (mobClass == "1")
+            {
+                try { GetTree().Quit(MobClassChecks.RunRules() ? 0 : 1); }
+                catch (Exception e) { GD.Print("MOBCLASS failed "+e); GetTree().Quit(1); }
+                return;
+            }
+            if (mobClass != "")
+            {
+                await StartWorldAsync(opts,false,CreateDefaultDraft(),mobClass,null,"Mob class checks");
+                if (_session?.Gameplay is not {} classGame) { GetTree().Quit(1); return; }
+                await ToSignal(GetTree().CreateTimer(.4),SceneTreeTimer.SignalName.Timeout);
+                try { GetTree().Quit(MobClassChecks.RunZone(classGame,_session) ? 0 : 1); }
+                catch (Exception e) { GD.Print("MOBCLASS failed "+e); GetTree().Quit(1); }
+                return;
+            }
             if (OS.GetEnvironment("CAMP_CHECK_INVENTORY_ONLY") == "1")
             {
                 await StartWorldAsync(opts,false,CreateDefaultDraft(),"gfaydark",null,"Inventory checks");
