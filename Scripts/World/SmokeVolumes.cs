@@ -92,14 +92,6 @@ internal sealed partial class SmokeVolumes
         }
     }
 
-    // Drawn before water, fire and smoke, which the screen texture it bends does not hold.
-    private static ShaderMaterial HotAir()
-    {
-        var material = FireVolumes.Material("heat", 0);
-        material.RenderPriority = -10;
-        return material;
-    }
-
     internal Node3D Build(Godot.Environment air, bool always = false)
     {
         var root = new Node3D { Name = "Smoke" };
@@ -111,13 +103,13 @@ internal sealed partial class SmokeVolumes
             var haze = air.FogLightColor.SrgbToLinear() * air.FogLightEnergy;
             material.SetShaderParameter("fog_color", new Vector3(haze.R, haze.G, haze.B));
             var mesh = FireVolumes.UnitBox(material);
-            var heat = kind.Key == Shape.Plume ? FireVolumes.UnitBox(HotAir()) : null;
+            var heat = kind.Key == Shape.Plume ? FireVolumes.UnitBox(FireVolumes.HotAir()) : null;
             // One node each, so that near plumes draw over far ones and those out of view cost nothing.
             foreach (var p in kind)
             {
                 var place = new Transform3D(new Basis(Vector3.Up, p.Yaw) * Basis.FromScale(p.Size), p.Base);
                 root.AddChild(new MeshInstance3D { Mesh = mesh, Transform = place, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off });
-                if (heat != null) root.AddChild(new MeshInstance3D { Mesh = heat, Transform = place, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off });
+                if (heat != null) root.AddChild(FireVolumes.HotAirOver(place, heat));
             }
         }
         return root;

@@ -122,14 +122,15 @@ internal partial class LootWindow : CanvasLayer
         var (symbol,tone)=CharacterSheetUI.ItemSymbol(item);
         Icon(b,symbol,5,5,58,tone);
         Txt(b,title,78,0,438,68,23,"d6cebf",bold:true);
-        b.TooltipText=$"{title}  ·  {item.ItemType}\nSell value  {Currency.Format(item.ValueCopper)}";
+        b.TooltipText=$"{title}  ·  {item.ItemType}\nValue  {Currency.Format(item.ValueCopper)}"+
+            (LootLedger.AutoPrice(item) is >0 and var half ? $"\nAuto-sell pays  {Currency.Format((int)half)}" : item.IsNoDrop ? "\nNo Drop, cannot be sold" : "");
         if(corpse==null) b.MouseDefaultCursorShape=Control.CursorShape.Arrow;
         else if(_loot.NeedsLeader(corpse)) b.Disabled=true;
         else ItemDrag.Source(b,()=>new(item.Id,(bag,slot,_)=>_loot.TakeTo(corpse,drop!,bag,slot)));
         var options=At(row,new OptionButton(),544,0,244,68);
         Field(options,22);
         foreach(var label in new[]{"Manual","Auto-loot","Auto-sell","Auto-destroy"}) options.AddItem(label);
-        options.SetItemDisabled(2,item.ValueCopper<=0);
+        options.SetItemDisabled(2,LootLedger.AutoPrice(item)<=0);
         options.Select((int)_loot.Rules.GetValueOrDefault(item.Id));
         options.TooltipText="Applies to future drops only";
         options.ItemSelected+=n=>{

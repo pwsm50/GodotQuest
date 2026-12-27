@@ -118,6 +118,10 @@ internal sealed class LootLedger(CharacterState character, CombatEngine combat, 
         Changed?.Invoke();
     }
 
+    /// <summary>What auto-sell pays: half the value, so that a merchant pays more. Zero for what cannot be sold.</summary>
+    internal static long AutoPrice(ItemDef item,int count=1)
+        =>item.IsNoDrop || item.ValueCopper<=0 ? 0 : Math.Max(1,(long)item.ValueCopper*count/2);
+
     private void Transfer(Remains corpse,InventoryItem drop,LootRule rule)
     {
         if(ItemDatabase.Get(drop.Id) is not {} item) return;
@@ -129,10 +133,10 @@ internal sealed class LootLedger(CharacterState character, CombatEngine combat, 
                 if(drop.Count<count) Message?.Invoke($"You loot {item.Name} ×{count-drop.Count}.");
                 break;
             case LootRule.Sell:
-                int value=checked(item.ValueCopper*count);
+                long value=AutoPrice(item,count);
                 if(value<=0 || value>int.MaxValue-combat.CoinsCopper) return;
-                combat.AddCoins(value);
-                Message?.Invoke($"Sold {item.Name} ×{count} for {Currency.Format(value)}.");
+                combat.AddCoins((int)value);
+                Message?.Invoke($"Sold {item.Name} ×{count} for {Currency.Format((int)value)}.");
                 drop.Count=0;
                 break;
             case LootRule.Destroy:

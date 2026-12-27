@@ -98,5 +98,8 @@ internal static class MerchantStock
         return charisma >= 115 && greed == 0 ? 1.05 : Math.Max(1.05, asked);
     }
 
+    /// <summary>What a merchant pays for one of the player's items: the same markup, turned around.</summary>
+    internal static int Paying(int value, double markup) => (int)(value / markup + .5);
+
     internal static int Asking(int price, double markup) => Math.Max(1, (int)Math.Round(price * markup));
 }
