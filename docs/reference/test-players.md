@@ -40,18 +40,18 @@ All three are built for the zones the game has, which is classic before Kunark, 
 
 ## How long fights take at level 50
 
-Measured in `BotFightChecks` on 2026-12-27, before and after creatures' armor, resting and the [class spells](class-spells.md) were brought in line with EverQuest. Times vary by about a fifth from run to run.
+Measured in `BotFightChecks` on 2026-12-27, before and after creatures' armor, resting, the [class spells](class-spells.md) and Double Attack were brought in line with EverQuest. Times vary by about a fifth from run to run.
 
 | Fight | Before | After |
 | --- | --- | --- |
-| Raid of 23, basic gear, practice boss of 60,000 health | 517 s | 312 to 319 s |
-| The same in best gear | 323 s | 183 s |
-| Raid in best gear, Lord Nagafen (32,000) | 367 s | 158 to 183 s |
-| Raid in best gear, Cazic Thule (32,000) | not killed in 300 s, 7 deaths | 130 to 141 s, 1 to 3 deaths |
-| Group of 5 in best gear, fire giant warrior (about 14,000) | 402 s | 198 to 236 s |
-| Group of 5 in best gear, four mobs of 3,750 at once | 3 killed in 400 s | all in 240 to 360 s |
+| Raid of 23, basic gear, practice boss of 60,000 health | 517 s | 293 to 349 s |
+| The same in best gear | 323 s | 147 to 156 s |
+| Raid in best gear, Lord Nagafen (32,000) | 367 s | 130 to 139 s |
+| Raid in best gear, Cazic Thule (32,000) | not killed in 300 s, 7 deaths | 114 to 127 s, 2 deaths |
+| Group of 5 in best gear, fire giant warrior (about 14,000) | 402 s | 136 to 193 s |
+| Group of 5 in best gear, four mobs of 3,750 at once | 3 killed in 400 s | all in 228 to 253 s |
 | The same in medium gear | 2 killed in 400 s | 3 |
-| The same in basic gear | 2 killed in 400 s | 2 |
+| The same in basic gear | 2 killed in 400 s | 2 or 3 |
 
 Mana sets the pace of small groups now. Real level 50 spells cost 200 to 400 mana, and a caster in basic or medium gear has about 1,000.
 
