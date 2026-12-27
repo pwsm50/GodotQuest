@@ -6,6 +6,11 @@
 - Merchants there sell their goods, and quest characters answer.
 - Models that could only stand still now move and fight, among them the Coldain, the sirens and the Iksar skeletons.
 - The old zones keep the creatures of March 2000. Which zones can be reached has not changed.
+## Unreleased — The Temple of Solusek Ro opens
+
+- Walking into the entrance in Lavastorm leads to the Temple of Solusek Ro. An unseen object across the tunnel stopped you instead of taking you in.
+- Coming from North Kaladima no longer puts you on top of the tunnel.
+- A new check walks a character into every zone line of a zone, with real movement and collision. See [zone lines](docs/reference/zone-lines.md#code-and-checks).
 
 ## Unreleased — Rainbows of light
 
