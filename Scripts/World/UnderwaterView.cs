@@ -64,8 +64,8 @@ internal sealed partial class UnderwaterView : CanvasLayer
             if (wet) _shader.SetShaderParameter("tint", lava ? new Color(1f, .80f, .64f) : slime ? new Color(.62f, .92f, .45f) : new Color(.62f, .88f, .95f));
             // Lava glows by itself. The rest gets darker with the hour, but one still sees a few strokes ahead.
             var light = Colors.White.Lerp(_sky.Look.Light, .75f);
-            float Thick(float density) => Mathf.Lerp(density, MathF.Min(density, .02f), portrait);
-            if (lava) _sky.Dive(new Color(.85f, .20f, .03f), Thick(.8f));
+            float Thick(float density, float clear = .02f) => Mathf.Lerp(density, MathF.Min(density, clear), portrait);
+            if (lava) _sky.Dive(new Color(.85f, .20f, .03f).Lerp(new Color(.50f, .17f, .06f), portrait), Thick(.2f, .009f));
             else if (slime) _sky.Dive(new Color(.13f, .24f, .05f) * light, Thick(.3f));
             else if (wet) _sky.Dive(new Color(.09f, .34f, .40f) * light, Thick(.026f));
             else _sky.Surface();
