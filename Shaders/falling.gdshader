@@ -11,6 +11,7 @@ uniform vec3 box = vec3(30.0, 18.0, 30.0);
 uniform vec3 fall = vec3(1.5, -19.0, 0.8);
 uniform float amount = 0.0; // the share of the drops that is shown
 uniform float snow = 0.0;
+uniform vec3 rain_color = vec3(0.62, 0.70, 0.80);
 
 varying float fade;
 
@@ -41,6 +42,6 @@ void vertex() {
 
 void fragment() {
 	vec2 p = UV * 2.0 - 1.0;
-	ALBEDO = mix(vec3(0.62, 0.70, 0.80), vec3(0.95, 0.97, 1.0), snow) * (zone_light * 0.9 + 0.06);
+	ALBEDO = mix(rain_color, vec3(0.95, 0.97, 1.0), snow) * (zone_light * 0.9 + 0.06);
 	ALPHA = fade * mix((1.0 - p.y * p.y) * (1.0 - p.x * p.x) * 0.30, smoothstep(1.0, 0.3, length(p)) * 0.9, snow);
 }

@@ -77,7 +77,7 @@ public static class ZoneCacheReader
             var cell = meta.Cells[c];
             var surfaces = cells[c];
             var clear = surfaces.Where(s => Clear(s.MaterialId)).ToList();
-            if (BuildMesh(clear, materials) is { } own) result.Add(new ZoneBlock(cell.X, cell.Z, own, clear.Sum(s => s.TriangleCount), false));
+            if (BuildMesh(clear, materials) is { } own) result.Add(new ZoneBlock(cell.X, cell.Z, own, clear.Sum(s => s.TriangleCount), false, Tops(clear.Where(s => s.MaterialId >= 0 && s.MaterialId < materials.Length && materials[s.MaterialId] is ShaderMaterial))));
             var key = (Mathf.FloorToInt((float)cell.X / side), Mathf.FloorToInt((float)cell.Z / side));
             foreach (var s in surfaces.Where(s => !Clear(s.MaterialId)))
             {
@@ -90,9 +90,29 @@ public static class ZoneCacheReader
         {
             // Godot drops what goes over 256 surfaces in one mesh, and Qeynos has more materials than that in a block.
             foreach (var joined in block.Select(b => Join(b.Key, b.Value)).Chunk(256))
-                if (BuildMesh([.. joined], materials) is { } mesh) result.Add(new ZoneBlock(at.X, at.Z, mesh, joined.Sum(s => s.TriangleCount), true));
+                if (BuildMesh([.. joined], materials) is { } mesh) result.Add(new ZoneBlock(at.X, at.Z, mesh, joined.Sum(s => s.TriangleCount), true, Tops(joined.Where(s => s.MaterialId < 0 || s.MaterialId >= materials.Length || materials[s.MaterialId] is StandardMaterial3D { Transparency: BaseMaterial3D.TransparencyEnum.Disabled }))));
         }
         return result;
+    }
+
+    /// <summary>The triangles that look up, except for steep ones, in Godot's order of corners.</summary>
+    private static Vector3[] Tops(IEnumerable<MeshSurfaceData> surfaces)
+    {
+        var result = new List<Vector3>();
+        foreach (var s in surfaces)
+        {
+            var points = MemoryMarshal.Cast<float, Vector3>(s.Positions.AsSpan());
+            for (int i = 0; i + 2 < s.Indices.Length; i += 3)
+            {
+                Vector3 a = points[s.Indices[i]], b = points[s.Indices[i + 1]], c = points[s.Indices[i + 2]];
+                var way = (b - a).Cross(c - a);
+                if (way.Y <= .45f * way.Length()) continue;
+                result.Add(a);
+                result.Add(c);
+                result.Add(b);
+            }
+        }
+        return result.ToArray();
     }
 
     private static MeshSurfaceData Join(int material, List<MeshSurfaceData> parts)

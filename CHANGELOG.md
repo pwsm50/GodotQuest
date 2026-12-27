@@ -1,5 +1,10 @@
 # EverQuest changelog
 
+## Unreleased — Puddles and red rain
+
+- Rain leaves puddles on flat ground, with rings where drops hit. On slopes the water runs downhill, faster where it is steep. It all dries within some 8 minutes after the rain. Ground under a roof stays dry.
+- It rains red in the Plane of Fear, and more often than before.
+
 ## Unreleased — A bigger moon
 
 - The moon is twice as wide and shows dark seas, craters and bright rays. Stars no longer shine through it.
