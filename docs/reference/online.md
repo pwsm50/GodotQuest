@@ -1,12 +1,12 @@
 # Online play
 
-What works now are steps 1 and 2 of [the plan](../online-play.md): players on one server see each other move, change zones and talk, and they see and fight the same creatures. That needs the [zone files](#give-the-server-the-zones) on the server. In a zone the server has no files for, each player fights their own copy.
+What works now are steps 1 to 4 of [the plan](../online-play.md): players on one server see each other move, change zones and talk, and they see and fight the same creatures. That needs the [zone files](#give-the-server-the-zones) on the server. In a zone the server has no files for, each player fights their own copy.
 
 Doors, levers and lifts, the time of day and the weather are the same for everyone too.
 
-Everyone sees corpses with something on them, and the corpses of players. A corpse whose loot is not free disappears for the others when its owner leaves the zone, and comes back with them.
+Everyone sees corpses with something on them, and the corpses of players. A creature's corpse whose loot is not free disappears for the others when its owner leaves the zone, and comes back with them. A player's corpse stays until the server stops, and comes back when its owner is online again.
 
-**Not shared yet:** resurrecting each other, and pets, which only their owner sees fight.
+**Not shared yet:** pets, which only their owner sees fight.
 
 ## Fighting together
 
@@ -33,6 +33,12 @@ Everyone sees corpses with something on them, and the corpses of players. A corp
 - Up to eight things and money. A bag goes with everything in it. No Drop items stay.
 - It is done when both have accepted what lies there. Any change means that both have to accept again.
 - Closing the window, walking away, logging out or dying ends the trade, and everybody keeps what they had.
+
+## Corpses of players
+
+- A resurrection cast near another player's corpse asks its owner, in whatever zone they are. **Return** brings them back to the corpse. They have a minute to answer, and somebody who has just died waits at the corpse while the question is open.
+- `/corpse` near another player's corpse drags it to your feet. That works in the same group or raid, or after its owner typed `/consent` and your name. The leave lasts until the owner logs out.
+- The owner has to be online for both. Only the owner can take what is on a corpse.
 
 ## Every server is its own world
 
@@ -114,6 +120,7 @@ A player's computer keeps `online.json` (addresses, account names and certificat
 - `GameServer.Parties.cs` keeps groups, the raid and invitations with the same `PartyRoster` the game uses for test players. `GameplaySession.FarParties.cs` shows them in a game: `PartyRoster.Far` sends every change to the server, and `Mirror` takes over the answer.
 - A spell on another player goes to their game (`IFarAid`), which works out what it does with its own `LandOnPlayer`.
 - An offered item lies in `Inventory.Offer`, which is saved with the character and given back when it loads. `GameServer.Trades.cs` only passes offers on. It counts their changes, so that nobody accepts an offer they have not seen.
+- `GameServer.Graves.cs` knows where every player's corpses lie, from what their games tell it. What is on them never leaves the owner's game. A corpse that its owner is called to keeps the spell (`PlayerCorpse.CalledWith`) until they arrive in its zone.
 - `DoorBook.cs` knows which doors are open. The private world and the server use the same class. Online, a game asks the server to move a door and shows what it answers.
 - `ServerFiles.cs` gathers the zone files (`--server-files <folder>`).
 - The time of day follows the server's clock.

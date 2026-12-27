@@ -48,6 +48,7 @@
 
 - On a server, all players in a zone see and fight the same creatures. Damage, spells on them and whom they attack are shared.
 - Doors, levers and lifts move for everyone.
+- Players can resurrect each other and drag each other's corpses with leave (`/consent`).
 - Players can trade items and money with each other.
 - Real players can form groups and raids, talk in them, share experience, and heal and strengthen each other.
 - Quests run on the server: talk is heard by those nearby, rewards go to whoever earned them, and called creatures are there for everyone.
