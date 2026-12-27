@@ -219,6 +219,7 @@ public partial class GameplaySession : Node
         yield return "groups";
         AddChild(LootPanel);
         yield return "loot";
+        WireDeath();
         Loot.Created+=Actors.ShowCorpse;
         Loot.Collected+=Actors.RemoveCorpse;
         Loot.Message+=text=>Say(ChatKind.Loot,text);
@@ -529,14 +530,14 @@ public partial class GameplaySession : Node
         Macros.Stop();
         // An Alliance spell ends with its caster.
         Factions.Befriend(0, 0);
-        _reviveTimer = 2.5f;
+        _reviveTimer = DeathSeconds;
         if (_world.Player != null)
         {
             _world.Player.InputEnabled = false;
             _world.Player.PlayOneShot(AvatarAnimState.Death);
         }
         if (Combat.IsAutoAttacking) Combat.StopAutoAttack();
-        ShowMessage("You have been slain! Returning to your guild hall...", 4.0);
+        LeaveCorpse();
         _hudTimer = 1f;
     }
 
@@ -643,7 +644,7 @@ public partial class GameplaySession : Node
             if (HandOver(npc)) return;
             SelectTarget(npc);
         }
-        else if (!ClickGround(screenPos) && !ClickDoor(screenPos) && !ClickBoat(screenPos)) ClickPlatform(screenPos);
+        else if (!ClickCorpse(screenPos) && !ClickGround(screenPos) && !ClickDoor(screenPos) && !ClickBoat(screenPos)) ClickPlatform(screenPos);
     }
 
     /// <summary>A right-click on a merchant goes straight to the shop, past any conversation.</summary>
@@ -904,7 +905,6 @@ public partial class GameplaySession : Node
                 Wary = npc.Def.Wary,
                 IsNpc = true,
                 IsAttackable = true,
-                XpReward = npc.Def.XpReward,
                 CoinReward = npc.Def.CoinRewardCopper,
                 X = npc.WorldX,
                 Y = npc.WorldY,
@@ -1173,6 +1173,8 @@ public partial class GameplaySession : Node
                 _hudTimer = 1f;
                 if (Character.IsAlive && player is { InOneShot: false }) player.PlayOneShot(AvatarAnimState.Damage);
             }
+            Graves.Tick(step);
+            NoteGround();
             Combat.Tick(step);
             if (player != null) UpdateCastAnimation(player, step);
             CheckZoneLines(pp);
@@ -1245,18 +1247,14 @@ public partial class GameplaySession : Node
             return;
         }
         if (_reviveTimer > 0f) _reviveTimer -= step;
-        if (_reviveTimer > 0f) return;
+        if (_reviveTimer > 0f || AwaitsResurrection(step)) return;
         _reviveTimer = 0f;
         Character.RestoreAll();
-        if (player != null)
-        {
-            player.TeleportTo(_spawnPosition);
-            player.Revive();
-        }
+        player?.Revive();
         Combat.NotifyPlayerRevived();
         ResetAfterRevive();
         SelectTarget(null);
-        ShowMessage("You awaken at your guild hall, alive again.", 4.0);
+        ReturnToLife();
         RefreshHudNow();
     }
 

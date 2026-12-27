@@ -84,6 +84,8 @@ internal partial class ChatUI
         "/newchat"=>"[window name]",
         "/random" or "/roll"=>"[min] [max]",
         "/camp"=>"return to roster",
+        "/corpse"=>"find or drag your corpse",
+        "/release"=>"do not wait for a resurrection",
         _ when char.IsDigit(cmd[1])=>"first hotbar slot",
         _=>""
     };

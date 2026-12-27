@@ -203,11 +203,12 @@ public partial class CharacterSheetUI : CanvasLayer
     public void Refresh()
     {
         var c = _character;
-        _xpLabel.Text = $"{c.ExperienceIntoLevel:N0} / {c.ExperienceSpanForLevel:N0}";
+        string progressed = $"{c.ExperienceIntoLevel:N0} / {c.ExperienceSpanForLevel:N0}";
+        _xpLabel.Text = c.ExperienceDebt > 0 ? $"{progressed}   •   {c.ExperienceDebt:N0} debt" : progressed;
         float progress = Math.Clamp((float)c.ExperienceIntoLevel / Math.Max(1, c.ExperienceSpanForLevel), 0, 1);
         _xpFill.Size = new Vector2(XpWidth * progress, 8);
         _xpFill.Visible = progress > 0;
-        _badge.Text = $"Level {c.Level}   •   {_xpLabel.Text} XP";
+        _badge.Text = $"Level {c.Level}   •   {progressed} XP";
         _identity.Text = $"{c.RaceName}  ·  {c.ClassName}  ·  Level {c.Level}";
         foreach (var line in c.GetAttributeLines())
         {

@@ -1,0 +1,205 @@
+using System.Text.Json;
+using CampCheck.Game;
+using CampCheck.Game.Characters;
+using CampCheck.Game.Combat;
+using CampCheck.Game.Items;
+using CampCheck.World;
+using Godot;
+
+namespace CampCheck.Diagnostics;
+
+/// <summary>Experience, debt, corpses, binding and resurrection. CAMP_CHECK_DEATH_ONLY=1 checks the rules, a zone code also dies in that zone.</summary>
+internal static class DeathChecks
+{
+    private static void Check(bool ok, string what) { if (!ok) throw new InvalidOperationException(what); }
+
+    internal static CharacterDraft Cleric()
+    {
+        var draft = new CharacterDraft { Name = "Checker", Race = RaceId.Human, Class = ClassId.Cleric, Deity = ClassicCharacterData.GetDeities(RaceId.Human, ClassId.Cleric)[0] };
+        draft.SetBonus(StatId.Stamina, CharacterCreationRules.BonusAttributePoints);
+        return draft;
+    }
+
+    /// <summary>The stand-in zone of the cloud checks has its ground far below the guild hall.</summary>
+    internal static Vector3 StandOnGround(WorldSession world)
+    {
+        Vector3 at = world.PlayerSpawn;
+        at.Y = world.ClosestFloor(at.X, at.Z, at.Y, 1e5f, at.Y) + .05f;
+        world.Player!.TeleportTo(at);
+        return at;
+    }
+
+    internal static bool RunRules()
+    {
+        Check(Experience.Con(10, 13) == ConColor.Red && Experience.Con(10, 11) == ConColor.Yellow && Experience.Con(10, 10) == ConColor.White, "above and even");
+        Check(Experience.Con(10, 7) == ConColor.Blue && Experience.Con(10, 6) == ConColor.LightBlue && Experience.Con(10, 4) == ConColor.Green, "below at level 10");
+        Check(Experience.Con(50, 37) == ConColor.Blue && Experience.Con(50, 36) == ConColor.Green, "below at level 50");
+        for (int level = 2; level <= CharacterState.MaxLevel; level++)
+            Check(Enumerable.Range(1, level + 3).Select(m => Experience.Con(level, m)).Zip(Enumerable.Range(2, level + 2).Select(m => Experience.Con(level, m))).All(p => p.First <= p.Second),
+                $"consider colors go up with the level at {level}");
+        Check(Experience.ZoneModifier("gfaydark") == 75 && Experience.ZoneModifier("crushbone") == 160 && Experience.ZoneModifier("freportn") == 100, "zone modifiers");
+
+        var hero = new CharacterState(Cleric());
+        foreach (var (level, kills) in new[] { (1, 14), (10, 37), (20, 39), (30, 79), (40, 101), (49, 55) })
+        {
+            hero.SetLevel(level);
+            int each = Experience.ForKill(hero, level, 75, 1);
+            Check((hero.ExperienceSpanForLevel + each - 1) / each == kills, $"{(hero.ExperienceSpanForLevel + each - 1) / each} kills for level {level}, expected {kills}");
+        }
+        hero.SetLevel(10);
+        Check(Experience.ForKill(hero, 10, 75, 1) == 7500 && Experience.ForKill(hero, 6, 75, 1) == 1350 && Experience.ForKill(hero, 4, 75, 1) == 0, "full, half and nothing");
+        Check(Experience.ForKill(hero, 10, 75, 6) == 1375, "a group of six");
+        Check(Experience.ForKill(hero, 40, 75, 1) == hero.ExperienceSpanForLevel * 11 / 100, "no more than 11% of a level");
+
+        // Debt: the next tenth of a level at half the rate, and never a lost level.
+        long before = hero.Experience, tenth = hero.ExperienceSpanForLevel / 10;
+        Check(hero.OweForDeath() == tenth && hero.Experience == before && hero.Level == 10, "a death only adds debt");
+        Check(hero.AddExperience(tenth) == tenth / 2 && hero.ExperienceDebt == tenth - tenth / 2, "half the rate");
+        Check(hero.AddExperience(tenth * 2) == (tenth - tenth / 2) + tenth * 2 - (tenth - tenth / 2) * 2 && hero.ExperienceDebt == 0, "the full rate after the debt");
+        for (int i = 0; i < 14; i++) hero.OweForDeath();
+        Check(hero.ExperienceDebt == tenth * 10, "at most a level of debt");
+        hero.SetLevel(50);
+        hero.ForgiveDebt(long.MaxValue);
+        Check(hero.OweForDeath() == 0, "nothing to owe at the highest level");
+
+        // Belongings, with a bag in a bag and more than fits.
+        hero.SetLevel(20);
+        hero.SetEquipmentSet(GearTier.Starter);
+        hero.LeaveBelongings(new PlayerCorpse());
+        hero.SetEquipmentSet(GearTier.Starter);
+        hero.Inventory.Grant("field_pouch");
+        hero.Inventory.Grant("bone_chip");
+        InventoryItem pouch = hero.Inventory.Root.Slots[0]!;
+        Check(hero.Inventory.Move(hero.Inventory.Root, 1, pouch, 0), "a chip in a pouch");
+        var worn = hero.EquippedItemIds.OrderBy(g => g.Key).ToArray();
+        string carried = JsonSerializer.Serialize(hero.Inventory);
+        var corpse = new PlayerCorpse { Owner = hero.Name };
+        hero.LeaveBelongings(corpse);
+        Check(worn.Length > 0 && hero.EquippedItemIds.Count == 0 && !hero.Inventory.AllIds().Any() && !corpse.IsEmpty, "everything stays on the corpse");
+        corpse = JsonSerializer.Deserialize<PlayerCorpse>(JsonSerializer.Serialize(corpse))!;
+        hero.TakeBelongings(corpse);
+        Check(corpse.IsEmpty && hero.EquippedItemIds.OrderBy(g => g.Key).SequenceEqual(worn) && JsonSerializer.Serialize(hero.Inventory) == carried, "everything comes back where it was");
+        string[] all = hero.EquippedItemIds.Values.Concat(hero.Inventory.AllIds()).Order().ToArray();
+        corpse = new PlayerCorpse { Owner = hero.Name };
+        hero.LeaveBelongings(corpse);
+        hero.SetEquipmentSet(GearTier.Starter);
+        for (int i = 0; i < 12; i++) hero.Inventory.Root.Slots[i] = new InventoryItem { Id = "silk_thread", Count = ItemDatabase.Get("silk_thread")!.StackLimit };
+        hero.TakeBelongings(corpse);
+        Check(!corpse.IsEmpty && corpse.Gear.Values.Select(g => g.Id).Concat(corpse.Pack.AllIds()).Order().SequenceEqual(all), "what does not fit stays, and nothing is doubled or lost");
+
+        var yard = new Graveyard();
+        yard.Restore([corpse, new PlayerCorpse { Owner = "Bare" }]);
+        yard.Tick(PlayerCorpse.RaisableSeconds + 1f);
+        Check(yard.All.Single() == corpse && !corpse.CanRaise, "an empty corpse goes first");
+        yard.Tick(PlayerCorpse.DecaySeconds);
+        Check(yard.All.Count == 0, "a full one goes after a week of play");
+        Check(JsonSerializer.Deserialize<CharacterSave>("{}") is { Corpses: null, XpDebt: null }, "older saves load");
+        foreach (string id in new[] { "cleric_bind_affinity", "wizard_bind_affinity", "cleric_revive", "cleric_resuscitate", "cleric_resurrection" })
+            Check(AbilityDatabase.Get(id) != null, id);
+        GD.Print("DEATH rules OK");
+        return true;
+    }
+
+    internal static bool RunZone(GameplaySession game, WorldSession world)
+    {
+        CharacterState me = game.Character;
+        var player = world.Player!;
+        me.SetLevel(20);
+        me.SetEquipmentSet(GearTier.Starter);
+        me.Inventory.Grant("bone_chip");
+        game.Combat.AddCoins(123);
+        string[] belongings = me.EquippedItemIds.Values.Concat(me.Inventory.AllIds()).Order().ToArray();
+        int coins = game.Combat.CoinsCopper, looks = game.Actors.CorpseCount;
+        void Cast(string id)
+        {
+            me.SetLevel(49);
+            me.LearnAbility(id, "check");
+            // A spell may fizzle, so the check tries again. Waiting out the recast does not count as a try.
+            bool done = false;
+            string last = "";
+            void Hear(string text) => last = text;
+            game.Combat.Message += Hear;
+            void Note(AbilityDef a) => done |= a.Id == id;
+            game.Combat.AbilityCast += Note;
+            for (int i = 0; i < 40 && !done; i++)
+            {
+                me.RestoreAll();
+                game.TryCastForTest(id);
+                game.TickForTest(7, 70);
+            }
+            game.Combat.AbilityCast -= Note;
+            game.Combat.Message -= Hear;
+            Check(done, $"{id} was cast ({last})");
+        }
+        void Die(float wait = 4f)
+        {
+            me.TakeDamage(me.MaxHp * 10);
+            Check(!me.IsAlive, "the blow kills");
+            game.TickForTest(wait, (int)(wait * 10));
+        }
+
+        Vector3 start = StandOnGround(world);
+        game.TickForTest(1, 10);
+        Vector3 fell = player.GlobalPosition;
+        Die();
+        PlayerCorpse corpse = game.Graves.All.Single();
+        Check(me.IsAlive && me.EquippedItemIds.Count == 0 && !me.Inventory.AllIds().Any() && game.Combat.CoinsCopper == 0, "alive again with nothing");
+        Check(new Vector3(corpse.X, corpse.Y, corpse.Z).DistanceTo(fell) < 1.5f && game.Actors.CorpseCount == looks + 1, $"the corpse lies where the player fell ({corpse.X}, {corpse.Y}, {corpse.Z} for {fell}, {game.Actors.CorpseCount} shown, {looks} before)");
+        Check(corpse.Debt == me.ExperienceDebt && corpse.Debt == me.ExperienceSpanForLevel / 10, "the debt of one death");
+
+        // Saved, loaded and shown again.
+        var save = new CharacterSave();
+        save.Capture(world);
+        var loaded = JsonSerializer.Deserialize<CharacterSave>(JsonSerializer.Serialize(save))!;
+        Check(loaded.Corpses!.Single().Gear.Count == corpse.Gear.Count && loaded.XpDebt == me.ExperienceDebt, "saved with the character");
+        game.Graves.Restore(loaded.Corpses);
+        corpse = game.Graves.All.Single();
+        Check(game.Actors.CorpseCount == looks + 1, "shown again after loading");
+
+        player.TeleportTo(new Vector3(corpse.X + 12f, corpse.Y, corpse.Z));
+        Check(!game.LootCorpse(corpse), "out of reach");
+        game.ChatInput("/corpse");
+        Check(new Vector3(corpse.X, corpse.Y, corpse.Z).DistanceTo(player.GlobalPosition) < 1f && game.Actors.CorpseCount == looks + 1, "dragged to the player");
+        Check(game.LootCorpse(corpse) && game.Graves.All.Count == 0 && game.Actors.CorpseCount == looks, "looted");
+        Check(me.EquippedItemIds.Values.Concat(me.Inventory.AllIds()).Order().SequenceEqual(belongings) && game.Combat.CoinsCopper == coins, "everything back");
+
+        // Bound somewhere else in the zone.
+        Vector3 home = start + new Vector3(4f, 0f, 3f);
+        player.TeleportTo(home);
+        Cast("cleric_bind_affinity");
+        Check(game.QuestRecord.Bind != null, "bound");
+        player.TeleportTo(start);
+        Die();
+        Check(new Vector2(player.GlobalPosition.X - home.X, player.GlobalPosition.Z - home.Z).Length() < 1.5f, "death leads to the bind point");
+        long owed = me.ExperienceDebt;
+        corpse = game.Graves.All.Single();
+        Cast("cleric_resurrection");
+        Check(me.ExperienceDebt == owed - corpse.Debt * 9 && corpse.Raised && me.Mana == 0, $"a resurrection takes back most of the debt ({owed} to {me.ExperienceDebt})");
+        me.RestoreAll();
+        long left = me.ExperienceDebt;
+        Cast("cleric_resurrection");
+        Check(me.ExperienceDebt == left, "only once");
+        Check(game.LootCorpse(corpse), "looted after the resurrection");
+
+        // A cleric of the group does it too.
+        game.ChatInput("/summongroup medium 50 warrior cleric cleric wizard bard");
+        game.Parties.Invite(game.TestPlayers.First().State, me);
+        game.ChatInput("/bot hold");
+        game.TickForTest(1, 10);
+        fell = player.GlobalPosition;
+        owed = me.ExperienceDebt;
+        // Fresh from their buffs, the clerics may need longer to rest than this check waits.
+        foreach (var (_, state) in game.TestPlayers) state.RestoreAll();
+        Die(30f);
+        Check(me.IsAlive && player.GlobalPosition.DistanceTo(fell) < 3f && me.ExperienceDebt < owed + me.ExperienceSpanForLevel / 10, $"a cleric brings the player back (alive {me.IsAlive}, {player.GlobalPosition.DistanceTo(fell):F1} m off, debt {owed} to {me.ExperienceDebt}, in a group {game.Parties.Own != null})");
+        Check(game.LootCorpse(game.Graves.All.Single()), "looted next to the group");
+        me.TakeDamage(me.MaxHp * 10);
+        game.TickForTest(3, 30);
+        Check(!me.IsAlive, "waits for the cleric");
+        game.ChatInput("/release");
+        game.TickForTest(1, 10);
+        Check(me.IsAlive && new Vector2(player.GlobalPosition.X - home.X, player.GlobalPosition.Z - home.Z).Length() < 1.5f, "or goes home at once");
+        GD.Print("DEATH zone OK");
+        return true;
+    }
+}

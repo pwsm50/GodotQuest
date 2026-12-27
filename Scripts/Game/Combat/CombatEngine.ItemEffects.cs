@@ -28,6 +28,8 @@ public sealed partial class CombatEngine
     public event Action? ItemSpent;
     /// <summary>A spell takes the player home.</summary>
     public event Action? PlayerGated;
+    /// <summary>A spell looks for the caster's corpse.</summary>
+    public event Action? CorpseSought;
     /// <summary>A spell made an item, which is already in the pack.</summary>
     public event Action<ItemDef>? ItemSummoned;
 
@@ -240,7 +242,7 @@ public sealed partial class CombatEngine
                 case 68: ReclaimPet(); break;
                 case 74: DoFeignDeath(); break;
                 case 101: ApplyHealing(_player.MaxHp); break;
-                case 77: Message?.Invoke("You have no corpse to find."); break;
+                case 77: CorpseSought?.Invoke(); break;
             }
         }
     }

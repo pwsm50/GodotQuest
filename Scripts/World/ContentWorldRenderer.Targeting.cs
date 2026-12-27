@@ -1,4 +1,5 @@
 using CampCheck.Game.Characters;
+using CampCheck.Game.Combat;
 using CampCheck.UI;
 using Godot;
 
@@ -245,13 +246,13 @@ public partial class ContentWorldRenderer
         _mask!.RenderTargetUpdateMode = SubViewport.UpdateMode.Disabled;
     }
 
-    private static Color ConColor(int difference) => new(difference switch
+    private static Color ColorOf(ConColor con) => new(con switch
     {
-        >= 3 => "ff3939",
-        > 0 => "ffda38",
-        0 => "ffffff",
-        >= -3 => "488cff",
-        >= -5 => "60dbff",
+        ConColor.Red => "ff3939",
+        ConColor.Yellow => "ffda38",
+        ConColor.White => "ffffff",
+        ConColor.Blue => "488cff",
+        ConColor.LightBlue => "60dbff",
         _ => "47df70"
     });
 
@@ -263,7 +264,7 @@ public partial class ContentWorldRenderer
         var settings = _markerSettings ??= new GameSettings(false);
         var style = settings.OutlineTargets ? settings.Outline : settings.Ring;
         Color color = style.MatchCon && _target != null
-            ? ConColor(_target.Def.Level - _markerLevel) : style.Tint;
+            ? ColorOf(Experience.Con(_markerLevel, _target.Def.Level)) : style.Tint;
         _targetRing.Visible = !settings.OutlineTargets;
         if (!settings.OutlineTargets)
         {

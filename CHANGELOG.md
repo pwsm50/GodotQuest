@@ -1,5 +1,13 @@
 # EverQuest changelog
 
+## Unreleased — Faster levels, and deaths that matter
+
+- Kills give as much experience as on Project 1999, 5 to 15 times more than before. Good zones such as Crushbone pay more, light blue creatures half, green ones nothing. Consider colors follow the same table.
+- When you die, everything you wear and carry stays on your corpse. Click it to take it all back, or use `/corpse` to find it or drag it.
+- You never lose experience or a level. The next 10% of the level is earned at half the rate instead.
+- You wake at your bind point. Casters and priests can move it with Bind Affinity.
+- Clerics learn Revive, Resuscitate and Resurrection. A cleric test player in your group raises you after the fight, unless you type `/release`.
+
 ## Unreleased — Local zone music and fades
 
 The client plays local zone music with fades and Environment volume. No audio assets are bundled. [Details](docs/reference/zone-music.md)

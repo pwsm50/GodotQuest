@@ -1,0 +1,73 @@
+using System;
+using System.Collections.Generic;
+using CampCheck.Game.Characters;
+
+namespace CampCheck.Game.Combat;
+
+public enum ConColor { Green, LightBlue, Blue, White, Yellow, Red }
+
+/// <summary>What a kill teaches, by the rules of Project 1999. Sources and guesses: docs/reference/experience-and-death.md.</summary>
+public static class Experience
+{
+    public const int UsualZone = 75;
+    private const int UnlistedZone = 100;
+    /// <summary>No single kill gives more of a level than this.</summary>
+    private const decimal MostOfALevel = .11m;
+    private const int BonusPerFriend = 2, LargestGroup = 6;
+
+    /// <summary>The lowest level that is still blue, by the player's level from 1 to 50.</summary>
+    private static readonly int[] LowestBlue =
+    {
+        1, 1, 1, 1, 2, 3, 4, 5, 6, 7, 8, 9, 9, 10, 11, 12, 13, 13, 14, 15, 16, 16, 17, 18, 19,
+        19, 20, 21, 22, 22, 23, 24, 25, 25, 26, 27, 28, 28, 29, 30, 31, 31, 32, 33, 34, 34, 35, 36, 37, 37,
+    };
+
+    /// <summary>The lowest light blue level, at the player levels that have any.</summary>
+    private static readonly Dictionary<int, int> LowestLightBlue = new()
+    {
+        [5] = 1, [6] = 1, [7] = 1, [8] = 1, [9] = 4, [10] = 5, [11] = 6, [22] = 15, [23] = 16, [27] = 19, [28] = 20, [29] = 20, [30] = 21,
+        [31] = 22, [32] = 23, [36] = 26, [37] = 26, [38] = 27, [39] = 28, [40] = 29, [41] = 29, [42] = 30, [43] = 31, [44] = 32, [45] = 32,
+    };
+
+    /// <summary>Zones that teach more or less than the usual. Those without a known number are in <see cref="Unlisted"/>.</summary>
+    private static readonly Dictionary<string, int> Zones = new()
+    {
+        ["befallen"] = 160, ["crushbone"] = 160, ["guktop"] = 150, ["highkeep"] = 150, ["warrens"] = 150,
+        ["najena"] = 130, ["soldunga"] = 130, ["unrest"] = 130,
+        ["blackburrow"] = 100, ["runnyeye"] = 100, ["qcat"] = 100, ["kedge"] = 100, ["hole"] = 100,
+        ["permafrost"] = 90, ["paw"] = 90, ["mistmoore"] = 90, ["kerraridge"] = 90,
+        ["hateplane"] = 86, ["cazicthule"] = 85, ["fearplane"] = 83, ["airplane"] = 83,
+        ["gukbottom"] = 80, ["highpass"] = 80, ["soldungb"] = 80,
+    };
+
+    private static readonly HashSet<string> Unlisted = new()
+    {
+        "neriaka", "neriakb", "neriakc", "freportn", "grobb", "rivervale", "qrg", "felwithea", "akanon", "erudnext",
+    };
+
+    public static int ZoneModifier(string zone)
+        => Zones.TryGetValue(zone, out int known) ? known : Unlisted.Contains(zone) ? UnlistedZone : UsualZone;
+
+    public static ConColor Con(int player, int mob)
+    {
+        if (mob >= player + 3) return ConColor.Red;
+        if (mob > player) return ConColor.Yellow;
+        if (mob == player) return ConColor.White;
+        int at = Math.Clamp(player, 1, LowestBlue.Length);
+        if (mob >= LowestBlue[at - 1]) return ConColor.Blue;
+        return LowestLightBlue.TryGetValue(at, out int light) && mob >= light ? ConColor.LightBlue : ConColor.Green;
+    }
+
+    /// <summary>What one member of a group learns from a kill.</summary>
+    /// <param name="sharing">How many share the kill, the learner included.</param>
+    public static int ForKill(CharacterState learner, int mobLevel, int zoneModifier, int sharing)
+    {
+        decimal share = Con(learner.Level, mobLevel) switch { ConColor.Green => 0m, ConColor.LightBlue => .5m, _ => 1m };
+        if (share == 0m) return 0;
+        int level = Math.Max(1, mobLevel), among = Math.Max(1, sharing);
+        decimal xp = (decimal)level * level * zoneModifier * share;
+        xp *= 1m + (Math.Min(among, LargestGroup) - 1) * BonusPerFriend / 100m;
+        xp /= among;
+        return (int)Math.Max(1m, Math.Min(xp, learner.ExperienceSpanForLevel * MostOfALevel));
+    }
+}

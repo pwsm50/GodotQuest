@@ -40,7 +40,9 @@ Gate, rings, circles and portals are not in these numbers. They come from the [z
 
 ## Not in the game
 
-These only do things the game does not have, so they are left out: Bind Affinity, Bind Sight, Eye of Zomm, Identify, Invisibility versus Animals, Locate Corpse, Lyssa's Cataloging Libretto, Lyssa's Solidarity of Vision, Resurrection, Resuscitate, Revive, Sense Animals, Sense Summoned, Sense the Dead, Sentinel, Shrink, Sight Graft, Summon Corpse, True North and Voice Graft.
+These only do things the game does not have, so they are left out: Bind Sight, Eye of Zomm, Identify, Invisibility versus Animals, Lyssa's Cataloging Libretto, Lyssa's Solidarity of Vision, Sense Animals, Sense Summoned, Sense the Dead, Sentinel, Shrink, Sight Graft, Summon Corpse, True North and Voice Graft.
+
+Bind Affinity, Locate Corpse, Revive, Resuscitate and Resurrection are described in [experience and death](experience-and-death.md).
 
 Some spells do only part of what they should. Gravity Flux hurts but does not throw anyone up, absorbing magic damage does nothing, and night vision, seeing the invisible and breathing water only show as a buff.
 

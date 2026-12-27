@@ -27,7 +27,7 @@ For the wide view of everything EverQuest had that this game does not, see the [
 Reported by earlier work. Paul has not ranked these.
 
 - **Quest leftovers.** Nobody joins a scripted duel, so larger battles may not play out in full, creatures of Kunark and later zones have no loot yet, and tradeskill combines, foraging and fishing are missing, so some quests cannot be finished. See [quests](docs/reference/quests.md#known-gaps).
-- **Class spell leftovers.** 20 spells for resurrection, binding, locating corpses and the like are left out, and the hand-written spells up to level 20 do not have EverQuest's numbers yet. See [class spells](docs/reference/class-spells.md).
+- **Class spell leftovers.** 16 spells such as Bind Sight, Summon Corpse and Shrink are left out, and the hand-written spells up to level 20 do not have EverQuest's numbers yet. See [class spells](docs/reference/class-spells.md).
 - **A few gear looks are missing.** 14 hand-written items have no match in EverQuest, and townspeople do not wear robes or hold weapons from the item data. See [equipment looks](docs/reference/equipment-looks.md#not-matched).
 - **Bows, throwing weapons and arrows cannot be fired.** They can be worn and their stats count, but the game has no ranged attack. Arrow damage is not in `Loot.items.json`, because the importer only keeps damage that comes with a delay. See [gear slots](docs/reference/loot-and-inventory.md#gear-slots).
 - **Bard mobs have no songs.** The source data gives them none, so a list has to be found or chosen. See [mob classes](docs/reference/mob-classes.md#where-the-game-differs).

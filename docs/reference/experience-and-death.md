@@ -1,0 +1,63 @@
+# Experience and death
+
+Paul's decisions (2026-12-27): leveling is as fast as on Project 1999, and death is the full classic one, except that it costs experience debt instead of experience. Nobody loses a level.
+
+Code: `Combat/Experience.cs` (what a kill gives), `CharacterState` (debt), `Items/PlayerCorpse.cs` (corpses as plain data), `GameplaySession.Death.cs` (dying, looting, coming back), `Abilities.cs` (Bind Affinity and the resurrections).
+
+## Experience from a kill
+
+mob level² x zone modifier, then:
+
+- Green creatures give nothing, light blue ones half. The consider colors now follow Project 1999's table too.
+- In a group, 2% more per extra member, then divided by the members who share.
+- One kill gives at most 11% of a level.
+
+| Modifier | Zones |
+| ---: | --- |
+| 160 | Befallen, Crushbone |
+| 150 | Upper Guk, High Keep, The Warrens |
+| 130 | Najena, Solusek's Eye, Unrest |
+| 100 | Blackburrow, Runnyeye, Qeynos Catacombs, Kedge Keep, The Hole, and the cities without a listed number |
+| 90 | Permafrost, Infected Paw, Mistmoore, Kerra Ridge |
+| 80 to 86 | Hate 86, Cazic-Thule 85, Fear and Sky 83, Lower Guk, Highpass and Nagafen's Lair 80 |
+| 75 | Everywhere else |
+
+A character alone needs about 38 kills of their own level for level 20 in an outdoor zone, and 100 for level 40.
+
+## Dying
+
+1. Everything worn, carried and all coin stays on a corpse where you fell. If you died in lava, it lies where you last stood safely.
+2. You owe experience: 10% of the level. While you owe, half of what you earn pays the debt, so the next 10% takes twice as long. The character sheet shows it.
+3. You wake at your bind point, or at your start place if you never bound.
+
+Click your corpse from within 7 m to take everything back. `/corpse` drags a corpse within 30 m to you, and otherwise tells how far away it is and in which direction or zone. Locate Corpse (necromancer 1, shadow knight 9) tells the same.
+
+## Bind points and resurrection
+
+- **Bind Affinity:** clerics, druids and shamans from level 14, necromancers, wizards, magicians and enchanters from level 12. It sets where Gate and death lead.
+- **Revive** (cleric 29), **Resuscitate** (39) and **Resurrection** (49) take away none, 50% and 90% of the debt of that death. You come back at the corpse with 25% health and no mana. It works once per corpse, for three hours. A cleric can also cast it on their own nearby corpse after walking back.
+- **A cleric test player in your group** raises you when the fight is over and they have the mana. They save it for this and do not buff meanwhile. You wait up to two minutes. `/release` goes home at once.
+
+## Choices made by Claude
+
+- Debts of several deaths add up, to one level at most.
+- At level 50 there is no debt, because there is nothing left to earn.
+- A corpse lasts seven days of play, and only time in the game counts. An empty one lasts three hours.
+- One click takes everything back, and what was worn is worn again.
+
+## Sources and guesses
+
+- Project 1999 wiki: [Experience](https://wiki.project1999.com/Experience), [zone modifiers](https://wiki.project1999.com/Zone_Experience_Modifier), [Consider](https://wiki.project1999.com/Consider), [Corpse](https://wiki.project1999.com/Corpse), [Bind Affinity](https://wiki.project1999.com/Bind_Affinity), [Revive](https://wiki.project1999.com/Revive), [Resuscitate](https://wiki.project1999.com/Resuscitate), [Resurrection](https://wiki.project1999.com/Resurrection), [Resurrection Effects](https://wiki.project1999.com/Resurrection_Effects).
+- The wiki calls its own zone modifiers almost entirely speculative.
+- It names 50%, 25% or nothing for easy kills without saying which is when. Nothing for green and half for light blue is a reading of that.
+- Levels, mana and casting times are those of the client file of 14 March 2000 (`tools/mob-classes/spells-2000-03-14.json`). It gives only the lowest class level, so 14 for priests with Bind Affinity comes from the wiki, and 9 for shadow knights with Locate Corpse is unconfirmed.
+
+## Known gaps
+
+- Summon Corpse and consent for other people's corpses are missing.
+- No resurrection sickness beyond the low health and mana.
+- Test players leave no corpse and get up again after the fight.
+
+## Checks
+
+`CAMP_CHECK_DEATH_ONLY=1` checks the rules, a zone code such as `gfaydark` also dies, loots, binds and gets raised there. Use it with `--self-test`. `CAMP_CHECK_BOTS_ONLY=player` covers shared experience.

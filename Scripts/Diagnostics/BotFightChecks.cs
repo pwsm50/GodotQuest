@@ -118,7 +118,7 @@ internal static class BotFightChecks
             int hurt=game.Character.Hp,loot=game.Loot.Pending.Count;
             xp=game.Character.Experience;
             Check(Fight([Mob(20,600,5,20,18,0)],240).Kills==1,"a kill with the player");
-            Check(game.Character.Experience>xp && game.Character.Experience-xp<=CombatEngine.DefaultXpReward(20)/6+1,"shared experience");
+            Check(game.Character.Experience>xp && game.Character.Experience-xp<=Experience.ForKill(game.Character,20,game.Combat.ZoneModifier,6),"shared experience");
             Check(game.Character.Hp>hurt,"the player is healed");
             Check(game.Character.ActiveEffects.Any(e=>!e.IsDebuff && !e.IsWorn),"the player is buffed");
             // A mob on the player is taken off them.
