@@ -22,6 +22,8 @@ public partial class GameplaySession
     {
         internal PlayerLook Look = look;
         internal SpawnedNpc Actor = actor;
+        /// <summary>Stands for them in fights with the server's creatures.</summary>
+        internal CampCheck.Game.Combat.CombatEngine? Engine;
         internal readonly List<PlayerMove> Path = [];
         /// <summary>This computer's clock minus theirs, by the quickest message so far.</summary>
         internal double Ahead = double.MaxValue;
@@ -48,6 +50,8 @@ public partial class GameplaySession
         net.Heard += Hear;
         net.Listed += ListPlayers;
         net.SaveRefused += WarnUnsaved;
+        net.Shared += HearZone;
+        Combat.Far = this;
         if (_world.Player != null) _world.Player.Gestured += SendGesture;
         TreeExiting += GoOffline;
     }
@@ -63,6 +67,8 @@ public partial class GameplaySession
         net.Heard -= Hear;
         net.Listed -= ListPlayers;
         net.SaveRefused -= WarnUnsaved;
+        net.Shared -= HearZone;
+        Combat.Far = null;
         if (_world.Player != null && IsInstanceValid(_world.Player)) _world.Player.Gestured -= SendGesture;
     }
 
@@ -84,7 +90,11 @@ public partial class GameplaySession
     private void TickOnline(float dt)
     {
         if (Online is not { } net || _world.Player == null) return;
-        foreach (var peer in _peers.Values) Follow(peer);
+        foreach (var peer in _peers.Values)
+        {
+            Follow(peer);
+            peer.Engine?.SetPlayerPosition(peer.Actor.WorldX, peer.Actor.WorldY, peer.Actor.WorldZ);
+        }
         _sendIn -= dt;
         _sinceMove += dt;
         if (_sendIn > 0) return;

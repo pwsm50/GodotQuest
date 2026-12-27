@@ -1,0 +1,145 @@
+using System;
+using System.Linq;
+using System.Text.Json.Serialization;
+using CampCheck.Game.Characters;
+
+namespace CampCheck.Game.Combat;
+
+public sealed partial class CombatMob
+{
+    /// <summary>The server owns this creature. Its health, effects and hate change only when the server says so.</summary>
+    [JsonIgnore] internal bool IsRemote { get; set; }
+    /// <summary>How many players the server gives a part of the kill.</summary>
+    [JsonIgnore] internal int KillSharers { get; set; } = 1;
+}
+
+/// <summary>What a player's game asks the server to do to a creature the server owns.</summary>
+internal interface IFarFights
+{
+    void Hit(CombatMob mob, int amount, bool melee);
+    void Anger(CombatMob mob, float threat);
+    void Taunt(CombatMob mob);
+    void Forget(CombatMob mob);
+    /// <param name="own">It is the creature's own spell or a friend's, not the player's.</param>
+    void Enchant(CombatMob mob, ActiveEffect effect, bool own);
+    void Dispel(CombatMob mob, ActiveEffect effect);
+    void Heal(CombatMob mob, int amount);
+}
+
+// Creatures that a server and several games share. The server keeps their health, effects and hate, with one engine per
+// player. The game of the player a creature is after runs its swings and spells. docs/online-play.md.
+public sealed partial class CombatEngine
+{
+    /// <summary>The way to the server, in a game that is on one.</summary>
+    internal IFarFights? Far { get; set; }
+    /// <summary>The world's own engine on a server. Nobody plays its character.</summary>
+    internal bool Serves { get; init; }
+    /// <summary>On a server: the player is dead, feigns death or cannot be reached.</summary>
+    internal bool Away { get; private set; }
+    /// <summary>On a server, what someone near a creature would hear.</summary>
+    internal Action<CombatMob, string>? Overheard { get; set; }
+
+    // ------------------------------------------------------------------------------------------------ in a player's game
+
+    private void HitFar(CombatMob mob, int amount, string kind, bool melee)
+    {
+        bool soaks = melee || kind == "Pet";
+        int shown = soaks ? SoakWithRune(mob.Effects, amount) : amount;
+        Far?.Hit(mob, amount, soaks);
+        if (shown <= 0) { CombatText?.Invoke(mob, "Absorbed", 0); return; }
+        shown = Math.Min(mob.Hp, shown);
+        mob.PlayerDamage += shown;
+        mob.Threat[this] = mob.Threat.GetValueOrDefault(this) + shown;
+        CombatText?.Invoke(mob, kind, -shown);
+        DamageDealt?.Invoke(mob, shown);
+    }
+
+    /// <summary>Puts an effect on a creature, and on the server's as well when that owns it.</summary>
+    private bool PlaceOn(CombatMob mob, ActiveEffect effect, bool own = false)
+    {
+        ActiveEffect sent = effect.Clone();
+        if (!SpellStacking.Place(mob.Effects, effect)) return false;
+        if (mob.IsRemote) Far?.Enchant(mob, sent, own);
+        return true;
+    }
+
+    /// <summary>Lets time pass for the effects on a creature of the server. What they do to it happens there.</summary>
+    internal static void FadeEffects(CombatMob mob, float dt)
+    {
+        for (int i = mob.Effects.Count - 1; i >= 0; i--)
+            if (mob.Effects[i] is { DurationSeconds: > 0f } effect && (effect.RemainingSeconds -= dt) <= 0f) mob.Effects.RemoveAt(i);
+    }
+
+    /// <summary>The server says whom a creature is after. The engine is null when it fights nobody.</summary>
+    internal static void Follow(CombatMob mob, CombatEngine? fights, bool own)
+    {
+        CombatEngine? holder = own ? null : fights;
+        bool changed = mob.Aggroed != (fights != null) || mob.Holder != holder;
+        if (!changed) return;
+        if (fights == null) { mob.Aggroed = mob.AggroPet = false; mob.Casting = null; mob.StrikeTimer = 0f; return; }
+        mob.Aggroed = true;
+        mob.Holder = holder;
+        mob.AggroPet = false;
+        mob.Casting = null;
+        mob.CastTarget = null;
+        mob.StrikeTimer = 0f;
+        if (own) mob.AttackTimer = Math.Max(mob.AttackTimer, .8f);
+    }
+
+    /// <summary>A creature of the server has died.</summary>
+    internal void DieFar(CombatMob mob, string killer, bool credited) => HandleMobDeath(mob, killer, credited);
+
+    // ------------------------------------------------------------------------------------------------ on the server
+
+    internal void Struck(CombatMob mob, int amount, bool melee) => DamageMob(mob, amount, _player.Name, melee: melee);
+
+    internal void Taunted(CombatMob mob)
+    {
+        Anger(mob);
+        if (!CanFight) return;
+        mob.Threat[this] = mob.Threat.Values.Max() + 1f;
+        Take(mob);
+    }
+
+    internal void Enchanted(CombatMob mob, ActiveEffect effect, bool own)
+    {
+        if (!mob.IsAlive) return;
+        effect.Caster = own ? null : this;
+        if (SpellStacking.Place(mob.Effects, effect)) SyncHpBonus(mob);
+        if (mob.IsControlled) mob.Casting = null;
+    }
+
+    internal static void Dispelled(CombatMob mob, string effect)
+    {
+        if (mob.Effects.FirstOrDefault(e => !e.IsDebuff && e.Id == effect) is not { } buff) return;
+        mob.Effects.Remove(buff);
+        SyncHpBonus(mob);
+    }
+
+    internal static void Healed(CombatMob mob, int amount)
+    {
+        if (mob.IsAlive && amount > 0) mob.Hp = Math.Min(mob.MaxHp, mob.Hp + Math.Min(amount, mob.MaxHp));
+    }
+
+    internal void GoAway(bool away)
+    {
+        if (Away == away) return;
+        Away = away;
+        if (away) LoseAll();
+    }
+
+    /// <summary>Time for the creatures that are after somebody. Their swings and spells come from that player's game.</summary>
+    internal void TickHeld(float dt)
+    {
+        for (int i = 0; i < _mobs.Count; i++)
+        {
+            CombatMob mob = _mobs[i];
+            if (!mob.IsAlive || mob.Holder == null) continue;
+            TickMobEffects(mob, dt);
+            if (!mob.IsAlive) continue;
+            SyncHpBonus(mob);
+            // The game that casts says when it is done. This only guards against one that has gone.
+            if (mob.Casting != null && (mob.CastRemaining -= dt) < -3f) mob.Casting = null;
+        }
+    }
+}

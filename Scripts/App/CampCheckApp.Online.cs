@@ -16,6 +16,8 @@ public abstract partial class CampCheckApp
     private Action? _reselect;
 
     internal OnlineClient? Online => _online;
+    internal string CacheForTest => CampCheck.Shared.EqAssetsIndex.ResolveCacheRoot(_opts?.Cache);
+    internal string AssetsForTest => CampCheck.Shared.EqAssetsIndex.ResolveAssetsRoot(_opts?.Assets);
     internal OnlinePage? LoginPage => _loginPage;
 
     internal void OpenLogin(string notice = "")

@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using CampCheck.Game;
 using CampCheck.Game.Characters;
+using CampCheck.Game.Content;
 using CampCheck.Net;
 using CampCheck.UI;
 using CampCheck.World;
@@ -48,7 +49,7 @@ internal static class OnlineChecks
         {
             lock (said) said.Clear();
             var start = new ProcessStartInfo(OS.GetExecutablePath()) { RedirectStandardInput = true, RedirectStandardOutput = true, RedirectStandardError = true, UseShellExecute = false };
-            foreach (string word in new[] { "--headless", "--path", ProjectSettings.GlobalizePath("res://"), "--", "--server", "--server-data", files, "--port", Port.ToString() }) start.ArgumentList.Add(word);
+            foreach (string word in new[] { "--headless", "--path", ProjectSettings.GlobalizePath("res://"), "--", "--server", "--server-data", files, "--port", Port.ToString(), "--cache", app.CacheForTest, "--assets", app.AssetsForTest }) start.ArgumentList.Add(word);
             // The server must not start checks of its own.
             foreach (string name in start.Environment.Keys.Where(k => k.StartsWith("CAMP_CHECK_")).ToList()) start.Environment.Remove(name);
             server = Process.Start(start)!;
@@ -150,7 +151,7 @@ internal static class OnlineChecks
             var look = new PlayerLook("Second", (byte)RaceId.Human, (byte)ClassId.Warrior, (byte)GenderId.Male, 0, 5, 0);
             var at = app.World.Player!.GlobalPosition + new Vector3(3, 0, 0);
             PlayerMove Now(Vector3 p, AvatarAnimState state) => new((uint)Time.GetTicksMsec(), p.X, p.Y, p.Z, 0, (byte)state, 80);
-            Check(await friend.EnterAsync(guest.Id, zone, look, Now(at, AvatarAnimState.Idle)) == null, "the second player comes into the same zone");
+            Check(await friend.EnterAsync(guest.Id, zone, look, Now(at, AvatarAnimState.Idle)) == null, "the second player comes into the same zone " + zone);
             // Only a new character of this world is taken.
             string refusal = "";
             friend.SaveRefused += why => refusal = why;
@@ -226,6 +227,8 @@ internal static class OnlineChecks
             Check(lines.Any(l => l.Contains("Second") && l.Contains("Warrior")), "/who lists both");
             Check(lines.Any(l => l.Contains("Nobody") && !l.StartsWith("You tell")), "a tell to nobody says so");
 
+            string prey = await SharedCreatures(app, friend, p => friend.Move(Now(p, AvatarAnimState.Idle)), Check, Until, Wait, Picture);
+
             // Another zone and back out.
             string far = zone == "butcher" ? "gfaydark" : "butcher";
             await app.TravelAsync(app.World, far, null);
@@ -256,7 +259,12 @@ internal static class OnlineChecks
             Check(!Directory.Exists(Path.Combine(CharacterSave.TestFolder!, "world")) || Directory.GetFiles(Path.Combine(CharacterSave.TestFolder!, "world"), "*", SearchOption.AllDirectories).Length == 0, "and so are the zones of single player");
             await Picture("5-stopped", .5);
 
-            // The next day, without the code.
+            // The next day, without the code. The zone has slept long enough for the dead to come back.
+            string sleeping = Path.Combine(files, "zones", zone + ".json"), kept = File.ReadAllText(sleeping);
+            var sleep = System.Text.Json.Nodes.JsonNode.Parse(kept)!;
+            Check(sleep["Actors"]![prey]?["Dead"]?.GetValue<bool>() == true, "the server remembers who is dead");
+            sleep["SleptMs"] = sleep["SleptMs"]!.GetValue<long>() - 86_400_000;
+            File.WriteAllText(sleeping, sleep.ToJsonString());
             await StartServer();
             app.OpenLogin();
             await TryLogin("Paula", "not the password", "", false);
@@ -268,6 +276,33 @@ internal static class OnlineChecks
             Check(app.Stage!.ZoneCode == far, "the character is where they were");
             Press("EnterWorld");
             await Until(() => app.World?.Gameplay != null && !app.Entering, "the game on the second day");
+            await app.TravelAsync(app.World!, zone, null);
+            game = app.World!.Gameplay!;
+            await Until(() => game.HasCreatures, "the creatures on the second day", 30);
+            Tell("zones");
+            await Until(() => game.Content.FindNpc(prey)!.IsAlive, "the dead to come back", 5);
+            Check(true, "the dead have come back while the zone slept");
+
+            // One that attacks on sight.
+            var fierce = game.Content.Npcs.Where(n => n.IsRemote && n.IsAlive && game.MobOf(n) is { AttacksOnSight: true }).MinBy(n => n.Def.Level)!;
+            game.Character.SetLevel(Math.Max(1, fierce.Def.Level - 1));
+            game.Character.RestoreAll();
+            app.World.Player!.TeleportTo(new Vector3(fierce.WorldX + 3, fierce.WorldY + .1f, fierce.WorldZ));
+            await Until(() => game.MobOf(fierce) is { Aggroed: true, Holder: null }, "a creature to attack first", 15);
+            Check(true, $"{fierce.Name} attacks on sight");
+            friend = await OnlineClient.LogInAsync(app, new LoginForm("127.0.0.1", Port, "friend", Password, "", false));
+            CreatureVitals? about = null;
+            friend.Shared += (kind, r) =>
+            {
+                if (kind == Msg.Creatures) { r.ReadBoolean(); for (int n = r.ReadUInt16(); n > 0; n--) if (CreatureState.Read(r) is var c && c.Id == fierce.Id) about = c.Vitals; }
+                else if (kind == Msg.Vitals) for (int n = r.ReadUInt16(); n > 0; n--) { ushort number = r.ReadUInt16(); var v = CreatureVitals.Read(r); if (number == fierce.Number) about = v; }
+            };
+            Check(await friend.EnterAsync(guest.Id, zone, look, Now(app.World.Player.GlobalPosition + new Vector3(60, 0, 0), AvatarAnimState.Idle)) == null, "the second player comes later");
+            await Until(() => about is { } v && v.Holder == app.Online!.Id, "word of the fight to the newcomer", 10);
+            Check(true, "someone who comes later sees the fight");
+            await app.TravelAsync(app.World, far, null);
+            await Until(() => about is { Holder: 0 }, "the creature to give up", 15);
+            Check(true, "it lets go when its foe leaves the zone");
             server!.Kill(); // As when the power fails.
             await Until(() => app.Online == null && app.SelectReady, "notice of the lost server", 90);
             Check(app.Stage!.Draft!.Name == "Loner", "a server that vanishes is noticed too");
@@ -283,6 +318,126 @@ internal static class OnlineChecks
             folder.Delete(true);
         }
         return failures == 0;
+    }
+
+    /// <summary>The creatures both players see are the server's, and they fight them together.</summary>
+    private static async Task<string> SharedCreatures(CampCheckApp app, OnlineClient friend, Action<Vector3> walk, Action<bool, string> Check, Func<Func<bool>, string, double, Task> Until, Func<double, Task> Wait, Func<string, double, Task> Picture)
+    {
+        var game = app.World!.Gameplay!;
+        await Until(() => game.HasCreatures, "the server's creatures", 30);
+        var mine = game.Content.Npcs.Where(n => n.IsRemote).ToList();
+        Check(mine.Count > 50 && mine.All(n => n.Number != 0), $"{mine.Count} creatures come from the server, {mine.Count(n => n.IsAlive)} of them alive");
+        var before = mine.ToDictionary(n => n, n => n.WorldPosition);
+        await Wait(6);
+        int walked = mine.Count(n => n.IsAlive && System.Numerics.Vector3.Distance(n.WorldPosition, before[n]) > .5f);
+        Check(walked > 0, $"{walked} of them have walked somewhere");
+
+        // What the second player's game hears.
+        var vitals = new Dictionary<ushort, CreatureVitals>();
+        var effects = new Dictionary<ushort, int>();
+        var states = new List<CreatureState>();
+        (int Sharers, bool Credited, bool Loot)? end = null;
+        int swings = 0;
+        friend.Shared += (kind, r) =>
+        {
+            switch (kind)
+            {
+                case Msg.Creatures: r.ReadBoolean(); for (int n = r.ReadUInt16(); n > 0; n--) { var s = CreatureState.Read(r); states.Add(s); vitals[s.Number] = s.Vitals; } break;
+                case Msg.Vitals: for (int n = r.ReadUInt16(); n > 0; n--) vitals[r.ReadUInt16()] = CreatureVitals.Read(r); break;
+                case Msg.Effects: effects[r.ReadUInt16()] = r.ReadByte(); break;
+                case Msg.Acted: if (r.ReadUInt16() > 0 && r.ReadByte() == (byte)AvatarAnimState.Attack) swings++; break;
+                case Msg.Died: r.ReadUInt16(); end = (r.ReadByte(), r.ReadBoolean(), r.ReadBoolean()); break;
+            }
+        };
+        void Ask(Msg kind, SpawnedNpc npc, Action<BinaryWriter> body) => friend.Tell(kind, w => { w.Write(npc.Number); body(w); });
+
+        // A lonely creature that is no match for two.
+        var prey = mine.Where(n => n.IsAlive && n.Def.IsAttackable && n.Def.Level is >= 5 and <= 8 && game.MobOf(n) is { AttacksOnSight: false })
+            .MaxBy(n => mine.Where(o => o != n && o.IsAlive).Min(o => System.Numerics.Vector3.Distance(o.WorldPosition, n.WorldPosition)))!;
+        var mob = game.MobOf(prey)!;
+        string dead = prey.Id;
+        var player = app.World.Player!;
+        void Stand(float away)
+        {
+            player.TeleportTo(new Vector3(prey.WorldX + away, prey.WorldY + .1f, prey.WorldZ));
+            player.SetFacingYaw(-MathF.PI / 2); // Towards it.
+        }
+        Stand(4);
+        walk(new Vector3(prey.WorldX - 2, prey.WorldY, prey.WorldZ));
+        game.Character.SetLevel(8);
+        game.Character.RestoreAll();
+        game.SelectTarget(prey);
+        await Wait(1);
+        int full = mob.Hp;
+        GD.Print($"ONLINE      fighting {prey.Name}, level {prey.Def.Level}, {full} health, {prey.WorldX:0} {prey.WorldY:0} {prey.WorldZ:0}");
+        Ask(Msg.Hit, prey, w => { w.Write(5); w.Write(true); });
+        await Until(() => mob.Hp < full && mob.Aggroed, "the friend's blow", 5);
+        Check(mob.Hp == full - 5 && mob.Holder != null && vitals.GetValueOrDefault(prey.Number).Hp == full - 5, "the second player's blow is seen by both, and the creature turns on them");
+        await Wait(1);
+        Check(!game.Combat.HasEngagedEnemy(), "the first player is not in that fight");
+
+        // The first one joins in and takes it over.
+        game.Combat.Anger(mob, 500);
+        await Until(() => mob.Aggroed && mob.Holder == null, "the creature to turn", 5);
+        await Until(() => vitals[prey.Number].Holder == app.Online!.Id, "word of it to the second", 5);
+        Check(true, "both know whom it is after");
+        Stand(9);
+        int health = game.Character.Hp;
+        await Until(() => game.Character.Hp < health, "its first blow", 20);
+        Check(System.Numerics.Vector3.Distance(prey.WorldPosition, new System.Numerics.Vector3(player.GlobalPosition.X, player.GlobalPosition.Y, player.GlobalPosition.Z)) < 5, $"it follows the first player and hits for {health - game.Character.Hp}");
+        await Until(() => swings > 0, "the swing on the second screen", 5);
+        Check(true, "the second player sees it swing");
+        await Picture("3b-fight", .2);
+
+        // Effects from one are on it for both.
+        Ask(Msg.Enchant, prey, w => { w.Write(false); SharedZone.WriteEffect(w, new ActiveEffect { Id = "test_root", Name = "Test Root", IsDebuff = true, DurationSeconds = 30, RemainingSeconds = 30 }); });
+        await Until(() => mob.Effects.Any(e => e.Id == "test_root") && effects.GetValueOrDefault(prey.Number) == 1, "the effect", 5);
+        Check(mob.Effects.Single().Caster is { } caster && caster != game.Combat, "the second player's spell is on it for both");
+
+        // Both hurt it, and the second one more.
+        long experience = game.Character.Experience;
+        int before2 = mob.Hp;
+        Stand(1);
+        // It may have stunned the player.
+        await Until(() => { if (!game.Combat.IsAutoAttacking) game.ToggleAutoAttack(); return game.Combat.IsAutoAttacking; }, "the attack", 10);
+        await Until(() => mob.PlayerDamage > 0 && mob.Hp < before2, "the first player's blow", 30);
+        Check(mob.PlayerDamage > 0, $"the first player hits for {mob.PlayerDamage}");
+        Ask(Msg.Hit, prey, w => { w.Write(100000); w.Write(true); });
+        await Until(() => !prey.IsAlive, "its death", 5);
+        await Wait(.5);
+        Check(end is { Sharers: 2, Credited: true, Loot: true }, $"the second did more and gets its loot: {end}");
+        Check(prey.LootIsOthers, "it has nothing for the first player");
+        Check(game.Character.Experience > experience, $"but they share the experience: {game.Character.Experience - experience}");
+        await Picture("3c-corpse", .5);
+        Check(!mob.Aggroed && !game.Combat.HasEngagedEnemy(), "the fight is over");
+
+        // The second player's poison kills on its own, and that is their business alone.
+        end = null;
+        var sick = mine.Where(n => n.IsAlive && n.Def.IsAttackable && game.MobOf(n) is { AttacksOnSight: false, Aggroed: false } && System.Numerics.Vector3.Distance(n.WorldPosition, prey.WorldPosition) > 40).MinBy(n => n.Def.Level)!;
+        experience = game.Character.Experience;
+        Ask(Msg.Enchant, sick, w => { w.Write(false); SharedZone.WriteEffect(w, new ActiveEffect { Id = "test_poison", Name = "Test Poison", IsDebuff = true, DurationSeconds = 60, RemainingSeconds = 60, HpPerTick = -50 }); });
+        await Until(() => !sick.IsAlive, "the poison to kill", 40);
+        await Wait(.3);
+        Check(end is { Sharers: 1, Credited: true, Loot: true } && !sick.KillCredited && game.Character.Experience == experience, $"poison of one kills for one: {end}");
+
+        // One that casts spells.
+        int casts = 0;
+        friend.Shared += (kind, _) => { if (kind == Msg.Cast) casts++; };
+        if (mine.Where(n => n.IsAlive && n.Def.IsAttackable && game.MobOf(n) is { MaxMana: > 0 }).MinBy(n => n.Def.Level) is { } mage)
+        {
+            prey = mage;
+            game.Character.SetLevel(Math.Max(20, mage.Def.Level + 5));
+            game.Character.RestoreAll();
+            Stand(6);
+            walk(new Vector3(mage.WorldX - 5, mage.WorldY, mage.WorldZ));
+            game.Combat.Anger(game.MobOf(mage)!, 500);
+            await Until(() => casts > 0 || !game.Character.IsAlive, "a spell", 60);
+            Check(casts > 0, $"{mage.Name}, level {mage.Def.Level}, casts at the first player and the second sees it");
+            GD.Print("ONLINE      " + string.Join(" | ", game.Chat.Texts.TakeLast(8)));
+            Ask(Msg.Hit, mage, w => { w.Write(100000); w.Write(false); });
+            await Until(() => !mage.IsAlive, "the caster's death", 5);
+        }
+        return dead;
     }
 
     private static Vector3 PlaceOf(GameplaySession game) => game.OtherPlayers.Single() is var other ? new Vector3(other.WorldX, other.WorldY, other.WorldZ) : default;

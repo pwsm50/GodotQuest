@@ -1,0 +1,205 @@
+using CampCheck.Game;
+using CampCheck.Game.Characters;
+using CampCheck.Game.Combat;
+using CampCheck.Game.Content;
+using CampCheck.Net;
+using CampCheck.UI;
+using CampCheck.World;
+using Godot;
+
+namespace CampCheck;
+
+/// <summary>What happens in a zone on the server and has to be told to the players in it.</summary>
+internal interface IZoneEar
+{
+    void Acted(SpawnedNpc npc, AvatarAnimState state);
+    void Told(Vector3 at, ChatKind kind, string text);
+    void Struck(SpawnedNpc npc, ushort by, int amount);
+    void Cast(SpawnedNpc npc, int spell, CastPhase phase);
+    /// <param name="damage">What each player did to it. Empty when the kill is worth nothing.</param>
+    void Died(SpawnedNpc npc, IReadOnlyDictionary<ushort, int> damage);
+    void Removed(SpawnedNpc npc);
+}
+
+// The same creatures as in a player's own game, on a server: no player, no pictures and no windows. Each player in the
+// zone is a fighter with an engine of their own, like a test player. docs/online-play.md.
+public partial class GameplaySession
+{
+    /// <summary>A player on the server.</summary>
+    internal sealed class Fighter(ushort id, CombatEngine engine)
+    {
+        internal readonly ushort Id = id;
+        internal readonly CombatEngine Engine = engine;
+        internal Vector3 At;
+        internal Vector3? LastGround;
+        internal readonly object Walk = new Walk();
+    }
+
+    private readonly Dictionary<ushort, Fighter> _fighters = new();
+    private readonly Dictionary<string, Dictionary<ushort, int>> _wounds = new();
+    private string? _serverFolder;
+    private float _restless;
+    private int _turn;
+
+    internal bool IsServer => _serverFolder != null;
+    internal IZoneEar? Ear { get; set; }
+    internal IReadOnlyDictionary<ushort, Fighter> Fighters => _fighters;
+
+    /// <summary>A zone on the server. Not on the main thread.</summary>
+    /// <param name="folder">Where the zone is kept while nobody is there.</param>
+    internal static GameplaySession Serve(Node host, WorldSession world, CmdLineOptions opts, string folder)
+    {
+        var nobody = Sketch("Nobody", RaceId.Human, ClassId.Warrior, GenderId.Male);
+        var game = new GameplaySession(host, world, opts, nobody, StartLocationResolver.Get(nobody), false, "") { _serverFolder = folder };
+        game._initialized = true;
+        game.Character = new CharacterState(nobody);
+        game.PopulateZone(new CombatEngine(game.Character, Random.Shared.Next()) { Serves = true });
+        game.Combat.Overheard = (mob, text) => game.Ear?.Told(new Vector3(mob.X, mob.Y, mob.Z), ChatKind.Combat, text);
+        game.Combat.RaidShout += (mob, text) => game.Ear?.Told(new Vector3(mob.X, mob.Y, mob.Z), ChatKind.Shout, $"{mob.Name} shouts, '{text}'");
+        game.Combat.OtherHit += game.NoteWound;
+        game.Combat.MobKilled += game.OnMobKilledServed;
+        game.WireMobActions(game.Combat);
+        return game;
+    }
+
+    /// <summary>Brings back the zone as it was left. Its node has to be in the scene.</summary>
+    internal void Wake() => RestoreWorld(_serverFolder!, "");
+
+    internal void WriteServed()
+    {
+        if (WorldSaveBlocked) return;
+        var save = CaptureWorld("");
+        save.SleptMs = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+        save.Write(_serverFolder!);
+    }
+
+    internal Fighter AddFighter(ushort id, PlayerLook look, Vector3 at)
+    {
+        var fighter = _fighters[id] = new Fighter(id, new CombatEngine(StandIn(look), Combat));
+        MoveFighter(fighter, at);
+        return fighter;
+    }
+
+    /// <summary>Enough of a character to stand for somebody whose own game has the rest.</summary>
+    private static CharacterState StandIn(PlayerLook look)
+    {
+        var state = new CharacterState(Sketch(look.Name, (RaceId)look.Race, (ClassId)look.Class, (GenderId)look.Gender));
+        state.SetLevel(Math.Clamp((int)look.Level, 1, CharacterState.MaxLevel));
+        return state;
+    }
+
+    private static CharacterDraft Sketch(string name, RaceId race, ClassId cls, GenderId gender)
+    {
+        var draft = new CharacterDraft { Name = name, Race = race, Class = cls, Gender = gender, Deity = CharacterCreationRules.GetAvailableDeities(race, cls)[0] };
+        draft.SetBonus(StatId.Stamina, CharacterCreationRules.BonusAttributePoints);
+        return draft;
+    }
+
+    internal void RemoveFighter(ushort id)
+    {
+        if (_fighters.Remove(id, out var gone)) gone.Engine.Retire();
+    }
+
+    internal void MoveFighter(Fighter fighter, Vector3 at)
+    {
+        fighter.At = at;
+        fighter.Engine.SetPlayerPosition(at.X, at.Y, at.Z);
+        // Creatures that cannot go straight walk where the player walked.
+        if (fighter.LastGround is { } last && last.DistanceTo(at) < TrailSpacing) return;
+        fighter.LastGround = at;
+        float floor = _world.ClosestFloor(at.X, at.Z, at.Y, .5f, float.NaN);
+        if (float.IsNaN(floor)) return;
+        var before = _walk;
+        _walk = (Walk)fighter.Walk;
+        DropCrumb(at);
+        _walk = before;
+    }
+
+    /// <summary>Whether a creature can follow its foe's steps. If so they are the trail from here on.</summary>
+    private bool FollowWalk(Pursuit p, CombatEngine foe)
+    {
+        if (!IsServer) return foe == Combat;
+        if (_fighters.Values.FirstOrDefault(f => f.Engine == foe) is not { } fighter) return false;
+        _walk = (Walk)fighter.Walk;
+        if (p.Walk != _walk) (p.Walk, p.Crumb) = (_walk, -1);
+        return true;
+    }
+
+    private bool SomeoneNear(Vector3 at, float meters)
+    {
+        bool Near(float x, float z) => MathF.Abs(at.X - x) <= meters && MathF.Abs(at.Z - z) <= meters;
+        return IsServer ? _fighters.Values.Any(f => Near(f.At.X, f.At.Z)) : Near(Combat.PlayerX, Combat.PlayerZ);
+    }
+
+    internal void TickServer(float dt)
+    {
+        SettleFactions();
+        Content.Viewers = _fighters.Values.Select(f => new System.Numerics.Vector3(f.At.X, f.At.Y, f.At.Z)).ToList();
+        Content.Tick(dt);
+        // Creatures at rest cast their buffs when somebody is around, so nobody's stand-in goes from player to player.
+        if ((_restless -= dt) <= 0f && _fighters.Count > 0)
+        {
+            _restless = 2f;
+            var at = _fighters.Values.ElementAt(_turn++ % _fighters.Count).At;
+            Combat.SetPlayerPosition(at.X, at.Y, at.Z);
+        }
+        SyncMobs(dt);
+        TickGuards(dt);
+        LandBlows();
+        TickMobPets(dt);
+        Combat.Tick(dt);
+        Combat.TickHeld(dt);
+    }
+
+    private void Act(string id, AvatarAnimState state)
+    {
+        if (!IsServer) Actors.PlayOneShot(id, state);
+        else if (Content.FindNpc(id) is { } npc) Ear?.Acted(npc, state);
+    }
+
+    // ------------------------------------------------------------------------------------------------ wounds and deaths
+
+    private void NoteWound(CombatEngine engine, CombatMob mob, int amount)
+    {
+        if (_fighters.Values.FirstOrDefault(f => f.Engine == engine) is not { } fighter || Content.FindNpc(mob.DefId) is not { } npc) return;
+        // Nothing counts from before it got away and healed.
+        if (mob.PlayerDamage <= amount || !_wounds.TryGetValue(mob.DefId, out var all)) _wounds[mob.DefId] = all = new();
+        all[fighter.Id] = all.GetValueOrDefault(fighter.Id) + amount;
+        Ear?.Struck(npc, fighter.Id, amount);
+    }
+
+    private void OnMobKilledServed(CombatMob mob)
+    {
+        if (Content.FindNpc(mob.DefId) is not { } npc) return;
+        _wounds.Remove(mob.DefId, out var damage);
+        Ear?.Died(npc, damage != null && mob.Owner == null ? damage : new Dictionary<ushort, int>());
+        Content.NotifyNpcKilled(npc.Id, credited: false);
+        if (mob.Owner != null) _petCorpses[mob.DefId] = PetCorpseSeconds;
+    }
+
+    // ------------------------------------------------------------------------------------------------ what the players do
+
+    /// <summary>The creature in combat, which a peaceful one enters when somebody attacks it.</summary>
+    internal CombatMob? Challenge(SpawnedNpc npc)
+    {
+        if (!npc.IsAlive) return null;
+        if (!npc.Def.IsAttackable && npc.Def.FactionGroup != 0) Provoke(npc);
+        return _combatMobs.GetValueOrDefault(npc.Id) is { IsAlive: true } mob ? mob : null;
+    }
+
+    internal CombatMob? MobOf(SpawnedNpc npc) => _combatMobs.GetValueOrDefault(npc.Id);
+    internal string PetTypeOf(SpawnedNpc npc) => _petTypes.GetValueOrDefault(npc.Id, "");
+
+    internal void ServeCast(SpawnedNpc npc, CombatMob mob, int number, CastPhase phase)
+    {
+        if (MobClassDatabase.Spell(number) is not { } spell) return;
+        mob.Casting = phase == CastPhase.Begun ? spell : null;
+        mob.CastRemaining = spell.CastSeconds;
+        if (phase == CastPhase.Begun) Act(npc.Id, AvatarAnimState.Cast);
+    }
+
+    internal void ServePet(CombatMob owner, string type)
+    {
+        if (owner.Pet is not { IsAlive: true } && owner.Owner == null && MobClassDatabase.Pet(type) is { } pet) SpawnMobPet(owner, pet);
+    }
+}

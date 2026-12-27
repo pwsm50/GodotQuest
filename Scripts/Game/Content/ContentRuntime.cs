@@ -56,6 +56,12 @@ public sealed class SpawnedNpc
     internal bool Runs { get; set; }
     /// <summary>A quest script switched its point off, so nothing comes up there.</summary>
     internal bool Off { get; set; }
+    /// <summary>The server moves it and decides whether it lives.</summary>
+    internal bool IsRemote { get; set; }
+    /// <summary>Its number between the server and the games in the zone.</summary>
+    internal ushort Number { get; set; }
+    /// <summary>Somebody else did most to kill it and gets what it carried.</summary>
+    internal bool LootIsOthers { get; set; }
     public bool IsRoamer => !string.IsNullOrEmpty(Def.RoamPathId);
 }
 
@@ -340,7 +346,7 @@ public sealed partial class ContentRuntime
 
         foreach (SpawnedNpc npc in _npcs)
         {
-            if (npc.Def.Point != null) continue;
+            if (npc.Def.Point != null || npc.IsRemote) continue;
             if (!npc.IsAlive)
             {
                 if (npc.Off) continue;
@@ -432,6 +438,29 @@ public sealed partial class ContentRuntime
         UpdateWorldPosition(npc, initial: true);
         if (previous != npc.Def.OccupantType || fought != npc.Def.IsAttackable) OccupantChanged?.Invoke(npc);
     }
+
+    /// <summary>Makes a creature of the server the one that stands there now.</summary>
+    /// <returns>False when this game does not know such a creature.</returns>
+    internal bool Impose(SpawnedNpc npc, int type, int level)
+    {
+        int before = npc.Def.OccupantType, old = npc.Def.Level;
+        bool fought = npc.Def.IsAttackable;
+        if (npc.Def.Point is { } point)
+        {
+            if (!point.Zone.Types.TryGetValue(type, out var kind)) return false;
+            npc.Def = npc.Def.As(kind, level);
+        }
+        else if (npc.Def.Choices != null) npc.Def = npc.Def.SelectOccupant(_rolls, type, _epic);
+        npc.Def.Provoked = false;
+        npc.Def.Allegiance = null;
+        Weigh(npc);
+        npc.Errand = null;
+        npc.Halted = npc.Runs = npc.Busy = npc.Swimming = false;
+        if (before != npc.Def.OccupantType || old != npc.Def.Level || npc.Def.IsRaidBoss || fought != npc.Def.IsAttackable) OccupantChanged?.Invoke(npc);
+        return true;
+    }
+
+    internal void Announce(SpawnedNpc npc) => Appeared?.Invoke(npc);
 
     internal void RestoreOccupant(SpawnedNpc npc, int type)
     {
@@ -670,7 +699,7 @@ public sealed partial class ContentRuntime
         npc.KillCredited = credited;
         NpcKilled?.Invoke(npc, killer);
         if (credited) Quests.NotifyKill(npc.Def.KillCreditId ?? npc.Def.Id, amount, (entry, step) => QuestProgress?.Invoke(entry, step));
-        FollowDeath(npc);
+        if (!npc.IsRemote) FollowDeath(npc);
         if (InDialog) RefreshDialog();
         return true;
     }

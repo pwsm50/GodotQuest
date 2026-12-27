@@ -1,5 +1,6 @@
 using CampCheck.Game.Combat;
 using CampCheck.Game.Content;
+using CampCheck.Net;
 using CampCheck.World;
 using Godot;
 
@@ -14,6 +15,7 @@ public partial class GameplaySession
 
     private readonly Dictionary<string, float> _petCorpses = new();
     private readonly List<string> _petsGone = new();
+    private readonly Dictionary<string, string> _petTypes = new();
     private ColorRect? _blindness;
 
     private void WireMobAbilities()
@@ -29,13 +31,18 @@ public partial class GameplaySession
         engine.CanSeePlayer = mob => Content.FindNpc(mob.DefId) is not { } npc || HasLineOfSight(npc, new Vector3(engine.PlayerX, engine.PlayerY, engine.PlayerZ));
         engine.MobCastStarted += (mob, spell, target) =>
         {
-            Actors.PlayOneShot(mob.DefId, AvatarAnimState.Cast);
+            Act(mob.DefId, AvatarAnimState.Cast);
             // A patrolling mob stops to finish its spell.
             if (Content.FindNpc(mob.DefId) is { Busy: false, Route: not null } npc) npc.WaitTimer = MathF.Max(npc.WaitTimer, spell.CastSeconds);
         };
-        engine.MobSpecialAttack += (mob, _) => Actors.PlayOneShot(mob.DefId, AvatarAnimState.Attack);
-        engine.MobSwung += mob => Actors.PlayOneShot(mob.DefId, AvatarAnimState.Attack);
-        engine.MobPetSummoned += SpawnMobPet;
+        engine.MobSpecialAttack += (mob, _) => Act(mob.DefId, AvatarAnimState.Attack);
+        engine.MobSwung += mob => Act(mob.DefId, AvatarAnimState.Attack);
+        engine.MobPetSummoned += (mob, pet) => { if (mob.IsRemote) ReportPet(mob, pet); else SpawnMobPet(mob, pet); };
+        engine.MobCastStarted += (mob, spell, _) => ReportCast(engine, mob, spell, CastPhase.Begun);
+        engine.MobCastFinished += (mob, spell, _, _) => ReportCast(engine, mob, spell, CastPhase.Done);
+        engine.MobCastInterrupted += (mob, spell) => ReportCast(engine, mob, spell, CastPhase.Broken);
+        engine.MobSpecialAttack += (mob, _) => ReportSwing(mob);
+        engine.MobSwung += ReportSwing;
     }
 
     private void SetMobClass(CombatMob mob, NpcDef def)
@@ -60,10 +67,16 @@ public partial class GameplaySession
         Vector3 at = At(master);
         float floor = _world.ClosestFloor(at.X + side.X, at.Z + side.Z, at.Y, StepMeters, float.NaN);
         if (!float.IsNaN(floor)) at = new Vector3(at.X + side.X, floor, at.Z + side.Z);
+        MakeMobPet(PetPrefix + Guid.NewGuid().ToString("N"), owner, pet, at);
+        if (owner.Aggroed) (owner.Holder ?? Combat).Anger(owner.Pet!);
+    }
+
+    private SpawnedNpc MakeMobPet(string id, CombatMob owner, MobPetTemplate pet, Vector3 at)
+    {
         MobProfile kind = pet.Profile;
         SpawnedNpc npc = Content.AddDebugMob(new NpcDef
         {
-            Id = PetPrefix + Guid.NewGuid().ToString("N"), Name = owner.Name + "'s pet", Kind = NpcKind.Mob, IsAttackable = true, ModelCode = PetModel(pet),
+            Id = id, Name = owner.Name + "'s pet", Kind = NpcKind.Mob, IsAttackable = true, ModelCode = PetModel(pet),
             Level = kind.Level, HeightFeet = pet.Size, MaxHp = pet.Hp, DamageMin = Math.Max(1, kind.ListedMinHit), DamageMax = Math.Max(1, kind.ListedMaxHit),
             AttackDelaySeconds = 3f, RespawnSeconds = float.PositiveInfinity,
             OffsetX = at.X - Content.OriginX, OffsetZ = at.Z - Content.OriginZ, GroundHintY = at.Y,
@@ -74,7 +87,8 @@ public partial class GameplaySession
         mob.AttacksOnSight = false;
         mob.Owner = owner;
         owner.Pet = mob;
-        if (owner.Aggroed) (owner.Holder ?? Combat).Anger(mob);
+        _petTypes[id] = pet.Type;
+        return npc;
     }
 
     private static string PetModel(MobPetTemplate pet) => pet.Race switch
@@ -125,7 +139,9 @@ public partial class GameplaySession
         if (_combatMobs.Remove(npc.Id, out CombatMob? mob)) Combat.RemoveMob(mob.Id);
         if (_npcToCandidateId.Remove(npc.Id, out int candidate)) _candidateToNpc.Remove(candidate);
         _pursuits.Remove(npc.Id);
-        Actors.RemoveActor(npc.Id);
+        _petTypes.Remove(npc.Id);
+        Ear?.Removed(npc);
+        Actors?.RemoveActor(npc.Id);
     }
 
     /// <summary>Blindness hides the world and leaves the windows.</summary>

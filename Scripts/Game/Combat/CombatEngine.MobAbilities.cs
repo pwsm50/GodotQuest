@@ -408,7 +408,7 @@ public sealed partial class CombatEngine
         }
         ActiveEffect? lasting = SpellEffects.Build(spell, casterLevel, target.Level, onPlayer: false, _rng);
         if (lasting == null) return;
-        SpellStacking.Place(target.Effects, lasting);
+        PlaceOn(target, lasting, own: true);
         SyncHpBonus(target);
     }
 
@@ -416,13 +416,15 @@ public sealed partial class CombatEngine
     {
         int healed = Math.Min(amount, mob.MaxHp - mob.Hp);
         if (healed <= 0) return;
-        mob.Hp += healed;
+        if (mob.IsRemote) Far?.Heal(mob, healed);
+        else mob.Hp += healed;
         CombatText?.Invoke(mob, "Heal", healed);
     }
 
     /// <summary>Extra health from a buff raises the pool while it lasts, wherever the effect is added or removed.</summary>
     private static void SyncHpBonus(CombatMob mob)
     {
+        if (mob.IsRemote) return;
         int bonus = 0;
         foreach (ActiveEffect effect in mob.Effects) bonus += effect.MaxHpModifier;
         int change = bonus - mob.AppliedHpBonus;
@@ -692,6 +694,7 @@ public sealed partial class CombatEngine
     private void Near(CombatMob mob, string text)
     {
         CombatEngine audience = _world ?? this;
+        if (audience.Overheard != null) { audience.Overheard(mob, text); return; }
         if (audience.DistanceToPlayer(mob) <= IdleCastMeters) audience.Message?.Invoke(text);
     }
 }

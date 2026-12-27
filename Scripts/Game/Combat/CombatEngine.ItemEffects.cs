@@ -293,7 +293,7 @@ public sealed partial class CombatEngine
             lasting.Caster = this;
             // Kind spells such as a calming one count as harm to a creature that hates the caster.
             if (by != null) lasting.IsDebuff = true;
-            if (!SpellStacking.Place(mob.Effects, lasting)) Message?.Invoke(NoHold);
+            if (!PlaceOn(mob, lasting)) Message?.Invoke(NoHold);
             else if (by != null && spell.IsLifetap) TakeOpposite(lasting);
             SyncHpBonus(mob);
             if (mob.IsControlled && mob.Casting != null) InterruptMobCast(mob);
@@ -310,6 +310,7 @@ public sealed partial class CombatEngine
     {
         if (mob.Profile.Has(MobSpecial.DispelImmune) || mob.Effects.FirstOrDefault(e => !e.IsDebuff) is not { } buff || !Roll(50 + strength * 5)) return;
         mob.Effects.Remove(buff);
+        if (mob.IsRemote) Far?.Dispel(mob, buff);
         SyncHpBonus(mob);
         Message?.Invoke($"{mob.Name} loses {buff.Name}.");
     }

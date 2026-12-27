@@ -122,6 +122,7 @@ public partial class GameplaySession
     private bool SummonBots(SummonOrder order,IReadOnlyList<ClassId> classes)
     {
         if(_world.Player is not {} player) return false;
+        if(IsShared) { Say(ChatKind.System,"Test players only come along in the private world of this computer."); return false; }
         var home=player.GlobalPosition;
         home.Y=_world.ClosestFloor(home.X,home.Z,home.Y,4,float.NaN);
         if(!float.IsFinite(home.Y)) { Say(ChatKind.System,"Stand near solid ground to summon test players."); return false; }

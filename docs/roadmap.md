@@ -25,7 +25,7 @@ What EverQuest had, what this game has, and what is left to build. Written 2026-
 | Quests and factions | 5,548 quest scripts and 508 factions through Planes of Power | Quests that need tradeskills cannot be finished |
 | Tradeskills | Combine and gathering rules | No way to craft, forage or fish |
 | World feel | Water, lava, slime, fire, smoke, doors, lifts | No ambience; torches do not light the dark |
-| Other people | Test players fill groups and raids | Everything online, including server selection |
+| Other people | Test players fill groups and raids | Online: corpses, doors, groups and trading between real people |
 
 ## Not gaps: Paul's choices
 
@@ -144,11 +144,11 @@ Do not "fix" these.
 
 Plan and the rules for new code: [online-play.md](online-play.md).
 
-Paul wants this in v1 and work on it has started: a small group of players on their own computers, on the same network or over the internet, with a self-hosted server on a Windows PC. The server is headless, so it needs no graphics and no game client. Today the game is single player and has no network code. Everything here depends on the first row.
+Paul wants this in v1 and work on it has started: a small group of players on their own computers, on the same network or over the internet, with a self-hosted server on a Windows PC. The server is headless, so it needs no graphics and no game client. Players on a server see each other, talk, and fight the same creatures. Everything here depends on the first row.
 
 | Gap | State | Size | Depends on |
 | --- | --- | --- | --- |
-| **Client and server split.** Combat, spawns, loot, quests and saves have to run on the server. This changes most of the code, so new systems should be written with it in mind. | in progress | XL | None |
+| **Client and server split.** The server runs the creatures: spawns, patrols, chases, health, hate and deaths. Corpses, doors, lifts, boats, weather and creatures from quests still run in each game. | in progress | XL | None |
 | **Headless server for Windows.** One program to start, with the world, saves and settings on that computer. It needs the zone collision and spawn data, but no models or textures. | in progress | M | Server split |
 | **Server selection.** The list of known servers, the login and the characters of each server are there. Status and number of players in the list are missing. | in progress | S | None |
 | **Other players in the world.** Movement, gestures, zone changes and chat work. Armor beyond the basic look, held weapons, swings and spell effects are missing. | in progress | L | None |

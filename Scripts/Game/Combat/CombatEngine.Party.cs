@@ -82,7 +82,7 @@ public sealed partial class CombatEngine
     private float DistanceTo(CombatEngine other)
         => MathF.Sqrt(MathF.Pow(other._playerX - _playerX, 2) + MathF.Pow(other._playerY - _playerY, 2) + MathF.Pow(other._playerZ - _playerZ, 2));
     private bool _retired;
-    private bool CanFight => _player.IsAlive && !_feigned && !_retired;
+    internal bool CanFight => _player.IsAlive && !_feigned && !_retired && !Away;
 
     /// <summary>The fights that matter to the player: their own and those of their group or raid.</summary>
     internal IReadOnlyList<CombatMob> OwnFights()
@@ -98,6 +98,13 @@ public sealed partial class CombatEngine
     {
         // What a fallen test player's spells still do angers nobody.
         if (_world != null && !CanFight) return;
+        if (mob.IsRemote)
+        {
+            // The server decides whom it turns to.
+            mob.Threat[this] = mob.Threat.GetValueOrDefault(this) + threat;
+            Far?.Anger(mob, threat);
+            return;
+        }
         if (!mob.Aggroed)
         {
             mob.Aggroed = true;
@@ -112,6 +119,8 @@ public sealed partial class CombatEngine
 
     private void Take(CombatMob mob)
     {
+        // What it was casting at rest, or at somebody else, ends there.
+        if (_world?.Serves == true && mob.Holder != this) mob.Casting = null;
         mob.Holder = AsHolder;
         mob.AggroPet = false;
         // The player's engine has every mob of the zone already.
@@ -127,9 +136,13 @@ public sealed partial class CombatEngine
             Anger(mob);
             return;
         }
-        Anger(mob);
-        mob.Threat[this] = mob.Threat.Values.Max() + 1f;
-        Take(mob);
+        if (mob.IsRemote) Far?.Taunt(mob);
+        else
+        {
+            Anger(mob);
+            mob.Threat[this] = mob.Threat.Values.Max() + 1f;
+            Take(mob);
+        }
         Message?.Invoke($"You taunt {mob.Name}!");
     }
 
@@ -138,7 +151,12 @@ public sealed partial class CombatEngine
 
     private void Lose(CombatMob mob)
     {
-        mob.Threat.Remove(this);
+        bool known = mob.Threat.Remove(this);
+        if (mob.IsRemote)
+        {
+            if (known || mob.Aggroed && Holds(mob)) Far?.Forget(mob);
+            return;
+        }
         if (!mob.Aggroed || !Holds(mob)) return;
         CombatEngine? next = mob.Threat.Where(t => t.Key.CanFight).OrderByDescending(t => t.Value).Select(t => t.Key).FirstOrDefault();
         if (next != null) next.Take(mob);
@@ -162,7 +180,7 @@ public sealed partial class CombatEngine
     private void PassOnFights()
     {
         foreach (CombatMob mob in AllMobs)
-            if (_world != null || mob.Threat.Any(t => t.Key != this && t.Key.CanFight)) Lose(mob);
+            if (_world != null || mob.IsRemote || mob.Threat.Any(t => t.Key != this && t.Key.CanFight)) Lose(mob);
     }
 
     private void HealThreat(CombatEngine healed, int amount)
@@ -214,6 +232,6 @@ public sealed partial class CombatEngine
     {
         // Whoever stays behind learns nothing from what the others do.
         if (mob.LocalDamage <= 0 && DistanceToPlayer(mob) > KillShareMeters) return 0;
-        return Experience.ForKill(_player, mob.Level, ZoneModifier, Sharers?.Invoke() ?? 1);
+        return Experience.ForKill(_player, mob.Level, ZoneModifier, Math.Max(mob.KillSharers, Sharers?.Invoke() ?? 1));
     }
 }

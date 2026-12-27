@@ -614,16 +614,16 @@ public partial class GameplaySession
         {
             if (!npc.IsAlive || _unseen.Contains(npc) || !PlayerAlive) return;
             _game.Provoke(npc);
-            if (Mob(npc) is { IsAlive: true } mob) mob.Aggroed = true;
+            if (Mob(npc) is { IsAlive: true } mob) _game.Combat.Anger(mob);
         }
-        public override void Calm(SpawnedNpc npc) { if (Mob(npc) is { } mob) mob.Aggroed = mob.AggroPet = false; _game.EndQuarrel(npc); }
+        public override void Calm(SpawnedNpc npc) { if (Mob(npc) is { IsRemote: true } far) _game.Combat.Forget(far); else if (Mob(npc) is { } mob) mob.Aggroed = mob.AggroPet = false; _game.EndQuarrel(npc); }
         public override int Hp(SpawnedNpc npc) => Mob(npc)?.Hp ?? npc.CurrentHp;
         public override int MaxHp(SpawnedNpc npc) => Mob(npc)?.MaxHp ?? npc.MaxHp;
         public override void SetHp(SpawnedNpc npc, int hp)
         {
             hp = Math.Clamp(hp, 1, MaxHp(npc));
             npc.CurrentHp = hp;
-            if (Mob(npc) is { IsAlive: true } mob) mob.Hp = hp;
+            if (Mob(npc) is { IsAlive: true, IsRemote: false } mob) mob.Hp = hp;
         }
         public override void SetStat(SpawnedNpc npc, string stat, string value)
         {
@@ -642,7 +642,7 @@ public partial class GameplaySession
         {
             if (Mob(npc) is not { } mob) return;
             mob.DebugUnkillable = safe;
-            if (safe) mob.Aggroed = false;
+            if (safe && !mob.IsRemote) mob.Aggroed = false;
         }
         public override void Cast(SpawnedNpc npc, int spell, SpawnedNpc? target)
         {

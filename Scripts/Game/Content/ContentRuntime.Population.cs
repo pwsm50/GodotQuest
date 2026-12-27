@@ -37,6 +37,10 @@ public sealed partial class ContentRuntime
 
     /// <summary>Where the player is. Movement far from here is coarser.</summary>
     internal Vector3 Viewer { get; set; }
+    /// <summary>Where the players are, on a server.</summary>
+    internal IReadOnlyList<Vector3>? Viewers { get; set; }
+    /// <summary>A server runs the creatures of this zone.</summary>
+    internal bool IsShared { get; set; }
     /// <summary>A spawn left the world without dying.</summary>
     internal event Action<SpawnedNpc>? Vanished;
     internal IReadOnlyList<SpawnedNpc> Populated => _populated;
@@ -92,7 +96,7 @@ public sealed partial class ContentRuntime
 
     private void TickPopulation(float dt)
     {
-        if (_population == null) return;
+        if (_population == null || IsShared) return;
         _clockTimer -= dt;
         if (_clockTimer <= 0f)
         {
@@ -435,7 +439,8 @@ public sealed partial class ContentRuntime
         if (!grid && npc.Def.Point!.Box == null) return;
         float pace = PaceOf(npc);
         if (pace <= 0.01f) return;
-        bool watched = MathF.Abs(npc.WorldX - Viewer.X) < WatchedMeters && MathF.Abs(npc.WorldZ - Viewer.Z) < WatchedMeters;
+        bool watched = Viewers == null ? Sees(Viewer) : Viewers.Any(Sees);
+        bool Sees(Vector3 at) => MathF.Abs(npc.WorldX - at.X) < WatchedMeters && MathF.Abs(npc.WorldZ - at.Z) < WatchedMeters;
         if (!watched)
         {
             if (!grid) return;

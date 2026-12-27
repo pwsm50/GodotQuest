@@ -16,6 +16,7 @@ public partial class GameplaySession
     internal static bool InChatRange(ChatKind channel,float meters)=>meters<=(channel==ChatKind.Say?30f:20f);
     private void Nearby(SpawnedNpc source,ChatKind channel,string message)
     {
+        if(IsServer) { Ear?.Told(At(source),channel,message); return; }
         var here=_world.Player?.GlobalPosition??new Vector3(Combat.PlayerX,Combat.PlayerY,Combat.PlayerZ);
         if(InChatRange(channel,At(source).DistanceTo(here))) Say(channel,message);
     }

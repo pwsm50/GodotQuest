@@ -720,7 +720,7 @@ public sealed partial class CombatEngine
         if (!TrimForImmunity(mob, copy)) { Anger(mob); return; }
         copy.IsDebuff = true;
         copy.Caster = this;
-        if (!SpellStacking.Place(mob.Effects, copy)) Message?.Invoke(NoHold);
+        if (!PlaceOn(mob, copy)) Message?.Invoke(NoHold);
         if (!copy.IsLull) Anger(mob, EffectThreat(copy));
         // Charm keeps the effect on the mob; CombatMob.IsCharmed / IsControlled read it dynamically.
     }
@@ -905,7 +905,7 @@ public sealed partial class CombatEngine
         return Math.Clamp(delay, 0.5f, 10f);
     }
 
-    private bool HasEngagedEnemy()
+    internal bool HasEngagedEnemy()
     {
         foreach (var enemy in _mobs)
             if (enemy.IsAlive && enemy.Aggroed && !enemy.IsCharmed && TakesPart(enemy)) return true;
@@ -1053,6 +1053,7 @@ public sealed partial class CombatEngine
     {
         if (mob == null || !mob.IsAlive || amount <= 0) return;
         mob.HitsWhileCasting++;
+        if (mob.IsRemote) { HitFar(mob, amount, kind, melee); return; }
         if (melee || kind == "Pet") amount = SoakWithRune(mob.Effects, amount);
         if (amount <= 0) { Anger(mob); CombatText?.Invoke(mob,"Absorbed",0); return; }
         // Practice targets still trigger aggro, combat text and hit reactions.
@@ -1073,18 +1074,19 @@ public sealed partial class CombatEngine
     public void GuardStrike(CombatMob mob, string guard, int level, int min, int max)
     {
         if (!mob.IsAlive || mob.DebugUnkillable) return;
-        bool near = InTextRange(mob);
+        bool near = Overheard != null || InTextRange(mob);
+        void Tell(string text) { if (Overheard != null) Overheard(mob, text); else Message?.Invoke(text); }
         float hitChance = Math.Clamp(0.65f + (level - mob.Level) * 0.02f, 0.35f, 0.95f);
         if (_rng.NextDouble() > hitChance)
         {
-            if (near) Message?.Invoke($"{guard} tries to hit {mob.Name}, but misses!");
+            if (near) Tell($"{guard} tries to hit {mob.Name}, but misses!");
             return;
         }
         int damage = Math.Min(mob.Hp, CreatureBlow(level, min, max, mob));
         mob.Hp -= damage;
-        if (near) Message?.Invoke($"{guard} hits {mob.Name} for {damage} points of damage.");
+        if (near) Tell($"{guard} hits {mob.Name} for {damage} points of damage.");
         if (mob.Hp > 0) return;
-        if (near) Message?.Invoke($"{mob.Name} has been slain by {guard}!");
+        if (near) Tell($"{mob.Name} has been slain by {guard}!");
         HandleMobDeath(mob, guard, credited: false);
     }
 
@@ -1269,7 +1271,7 @@ public sealed partial class CombatEngine
 
     private void TickMobEffects(CombatMob mob, float dt)
     {
-        if (!mob.IsAlive || mob.Effects.Count == 0) return;
+        if (!mob.IsAlive || mob.Effects.Count == 0 || mob.IsRemote) return;
         for (int i = mob.Effects.Count - 1; i >= 0; i--)
         {
             ActiveEffect effect = mob.Effects[i];
@@ -1471,6 +1473,8 @@ public sealed partial class CombatEngine
         {
             CombatMob mob = _mobs[i];
             if (!mob.IsAlive || !Holds(mob)) continue;
+            // The server looks after its creatures while they rest.
+            if (mob.IsRemote && !mob.Aggroed) continue;
             TickMobEffects(mob, dt);
             if (!mob.IsAlive || !Holds(mob)) continue;
             TickRaid(mob, dt);

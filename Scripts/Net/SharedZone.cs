@@ -1,0 +1,338 @@
+using System.Text.Json;
+using CampCheck.Game.Characters;
+using CampCheck.Game.Combat;
+using CampCheck.Game.Content;
+using CampCheck.UI;
+using CampCheck.World;
+using Godot;
+
+namespace CampCheck.Net;
+
+/// <summary>
+/// One zone that lives on the server. It runs the creatures and tells every player in the zone what changes, ten times a
+/// second. docs/online-play.md.
+/// </summary>
+internal sealed class SharedZone : IZoneEar
+{
+    private const double TellSeconds = .1;
+    private const float HearMeters = 60f;
+    /// <summary>After it stops, a creature's place is sent a few more times, because those messages may get lost.</summary>
+    private const int Repeats = 3;
+    private const int MotionsInOne = 45;
+
+    private sealed class Known
+    {
+        internal SpawnedNpc Npc = null!;
+        internal (int Type, int Level, bool Alive, bool Provoked) Look;
+        internal CreatureVitals Vitals;
+        internal long Effects;
+        internal Vector3 At;
+        internal float Yaw;
+        internal int Repeat;
+    }
+
+    private readonly Action<ushort, byte[], bool> _send;
+    private readonly SubViewport _space;
+    private readonly WorldSession _world;
+    private readonly GameplaySession _game;
+    private readonly List<Known> _known = [];
+    private readonly HashSet<ushort> _here = [];
+    private double _tellIn;
+    private int _round;
+    private bool _striking;
+
+    internal string Zone => _world.ZoneCode;
+    internal int Creatures => _game.Content.Npcs.Count(n => n.IsAlive);
+    /// <summary>Seconds since the last player left.</summary>
+    internal double Empty { get; private set; }
+
+    private SharedZone(SubViewport space, WorldSession world, GameplaySession game, Action<ushort, byte[], bool> send)
+    {
+        (_space, _world, _game, _send) = (space, world, game, send);
+        game.Ear = this;
+    }
+
+    /// <summary>Loads a zone. Main thread, though most of the work happens on others.</summary>
+    internal static async Task<SharedZone> OpenAsync(Node host, CmdLineOptions opts, string cacheRoot, string assetsRoot, string zone, string folder, Action<ushort, byte[], bool> send)
+    {
+        var world = await WorldSession.BuildShellAsync(cacheRoot, assetsRoot, zone);
+        var game = await EngineWork.Run(() => GameplaySession.Serve(host, world, opts, folder));
+        // Every zone has a physics space of its own, and none of them is ever drawn.
+        var space = new SubViewport { Name = "Zone_" + zone, OwnWorld3D = true, RenderTargetUpdateMode = SubViewport.UpdateMode.Disabled, Size = new Vector2I(2, 2) };
+        host.AddChild(space);
+        space.AddChild(world.WorldRoot);
+        game.SetProcess(false);
+        world.WorldRoot.AddChild(game);
+        game.Wake();
+        return new SharedZone(space, world, game, send);
+    }
+
+    internal void Save() => _game.WriteServed();
+
+    internal void Close()
+    {
+        Save();
+        _space.QueueFree();
+    }
+
+    /// <summary>Ends it without saving, because something went wrong in it.</summary>
+    internal void Drop() => _space.QueueFree();
+
+    // ------------------------------------------------------------------------------------------------ players
+
+    internal void Join(ushort id, PlayerLook look, PlayerMove at)
+    {
+        Empty = 0;
+        _game.AddFighter(id, look, new Vector3(at.X, at.Y, at.Z));
+        Notice();
+        _here.Add(id);
+        Send(id, Msg.Creatures, w =>
+        {
+            w.Write(true);
+            var all = _known.Where(k => k.Npc.Number != 0).ToList();
+            w.Write((ushort)all.Count);
+            foreach (var k in all) StateOf(k).Write(w);
+        });
+        foreach (var k in _known.Where(k => k.Effects != 0)) Send(id, Msg.Effects, w => WriteEffects(w, k));
+    }
+
+    internal void Part(ushort id)
+    {
+        _here.Remove(id);
+        _game.RemoveFighter(id);
+    }
+
+    internal void Move(ushort id, PlayerMove at)
+    {
+        if (_game.Fighters.TryGetValue(id, out var fighter)) _game.MoveFighter(fighter, new Vector3(at.X, at.Y, at.Z));
+    }
+
+    internal void Handle(ushort id, Msg kind, BinaryReader r)
+    {
+        if (!_game.Fighters.TryGetValue(id, out var fighter)) return;
+        var engine = fighter.Engine;
+        if (kind == Msg.Standing) { engine.GoAway(!r.ReadBoolean()); return; }
+        ushort number = r.ReadUInt16();
+        if (number == 0 || number > _known.Count) return;
+        var npc = _known[number - 1].Npc;
+        if (_game.Content.FindNpc(npc.Id) != npc || _game.Challenge(npc) is not { } mob) return;
+        bool holds = mob.Holder == engine;
+        switch (kind)
+        {
+            case Msg.Hit:
+                _striking = true;
+                engine.Struck(mob, Math.Clamp(r.ReadInt32(), 0, 1_000_000), r.ReadBoolean());
+                _striking = false;
+                break;
+            case Msg.Anger: engine.Anger(mob, Math.Clamp(r.ReadFinite(), 0, 100_000)); break;
+            case Msg.Taunt: engine.Taunted(mob); break;
+            case Msg.Forget: engine.Forget(mob); break;
+            case Msg.Enchant:
+                bool own = r.ReadBoolean();
+                if (own && !holds) break;
+                engine.Enchanted(mob, ReadEffect(r), own);
+                break;
+            case Msg.Dispel: CombatEngine.Dispelled(mob, r.ReadShort(200)); break;
+            case Msg.Heal: CombatEngine.Healed(mob, r.ReadInt32()); break;
+            case Msg.Swing:
+                if (holds) All(Msg.Acted, w => { w.Write(number); w.Write((byte)AvatarAnimState.Attack); }, but: id);
+                break;
+            case Msg.CastPhase:
+                int spell = r.ReadInt32();
+                var phase = (CastPhase)r.ReadByte();
+                if (!holds || !Enum.IsDefined(phase)) break;
+                _game.ServeCast(npc, mob, spell, phase);
+                All(Msg.Cast, w => { w.Write(number); w.Write(spell); w.Write((byte)phase); }, but: id);
+                break;
+            case Msg.CallPet:
+                if (holds) _game.ServePet(mob, r.ReadShort());
+                break;
+        }
+    }
+
+    internal static readonly JsonSerializerOptions EffectFormat = new() { DefaultIgnoreCondition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault, IgnoreReadOnlyProperties = true };
+
+    internal static ActiveEffect ReadEffect(BinaryReader r)
+    {
+        try { return JsonSerializer.Deserialize<ActiveEffect>(r.ReadShort(4000), EffectFormat) ?? throw new InvalidDataException("An effect is empty."); }
+        catch (JsonException ex) { throw new InvalidDataException("An effect makes no sense: " + ex.Message); }
+    }
+
+    internal static void WriteEffect(BinaryWriter w, ActiveEffect effect) => w.Write(JsonSerializer.Serialize(effect, EffectFormat));
+
+    // ------------------------------------------------------------------------------------------------ time
+
+    internal void Tick(double delta)
+    {
+        if (_here.Count == 0) Empty += delta;
+        float dt = (float)Math.Min(delta, .25);
+        if (dt <= 0f) return;
+        _game.TickServer(dt);
+        _tellIn -= delta;
+        if (_tellIn > 0) return;
+        _tellIn = TellSeconds;
+        Notice();
+    }
+
+    /// <summary>Looks at every creature and tells the players what is different from last time.</summary>
+    private void Notice()
+    {
+        foreach (var npc in _game.Content.Npcs)
+        {
+            if (npc.Number != 0) continue;
+            if (_known.Count >= ushort.MaxValue - 1) break;
+            npc.Number = (ushort)(_known.Count + 1);
+            // Nothing is known of it yet, so it counts as changed below.
+            _known.Add(new Known { Npc = npc, Look = (-1, 0, false, false) });
+        }
+        var fresh = new List<Known>();
+        var vital = new List<Known>();
+        var moved = new List<Known>();
+        _round++;
+        for (int i = 0; i < _known.Count; i++)
+        {
+            var k = _known[i];
+            var npc = k.Npc;
+            if (npc.Number == 0) continue;
+            var look = (npc.Def.OccupantType, npc.Def.Level, npc.IsAlive, npc.Def.Provoked);
+            var vitals = VitalsOf(npc);
+            var at = new Vector3(npc.WorldX, npc.WorldY, npc.WorldZ);
+            if (look != k.Look)
+            {
+                (k.Look, k.Vitals, k.At, k.Yaw, k.Repeat) = (look, vitals, at, npc.Yaw, 0);
+                fresh.Add(k);
+                Enchantments(k);
+                continue;
+            }
+            if (!npc.IsAlive) continue;
+            if (vitals != k.Vitals) { k.Vitals = vitals; vital.Add(k); }
+            Enchantments(k);
+            if (at.DistanceSquaredTo(k.At) > .0004f || MathF.Abs(Mathf.AngleDifference(npc.Yaw, k.Yaw)) > .03f) (k.At, k.Yaw, k.Repeat) = (at, npc.Yaw, Repeats);
+            // Everyone who stands still is mentioned every few seconds, in case something was lost.
+            else if (k.Repeat > 0) k.Repeat--;
+            else if ((_round + i) % 50 != 0) continue;
+            moved.Add(k);
+        }
+        if (_here.Count == 0) return;
+        if (fresh.Count > 0) All(Msg.Creatures, w =>
+        {
+            w.Write(false);
+            w.Write((ushort)fresh.Count);
+            foreach (var k in fresh) StateOf(k).Write(w);
+        });
+        if (vital.Count > 0) All(Msg.Vitals, w =>
+        {
+            w.Write((ushort)vital.Count);
+            foreach (var k in vital) { w.Write(k.Npc.Number); k.Vitals.Write(w); }
+        });
+        // Small enough for one packet each, so that a lost one costs little.
+        foreach (var part in moved.Chunk(MotionsInOne)) All(Msg.Motions, w =>
+        {
+            w.Write((uint)Time.GetTicksMsec());
+            w.Write((byte)part.Length);
+            foreach (var k in part)
+            {
+                w.Write(k.Npc.Number);
+                w.Write(k.At.X); w.Write(k.At.Y); w.Write(k.At.Z);
+                w.Write((Half)k.Yaw);
+                w.Write(k.Npc.Swimming);
+            }
+        }, steady: false);
+    }
+
+    private CreatureVitals VitalsOf(SpawnedNpc npc)
+    {
+        if (!npc.IsAlive) return default;
+        if (_game.MobOf(npc) is not { } mob) return new(npc.CurrentHp, npc.MaxHp, 0, false, false);
+        return new(Math.Max(1, mob.Hp), mob.MaxHp, mob.Aggroed ? IdOf(mob.Holder) : (ushort)0, mob.Fleeing, mob.Cornered);
+    }
+
+    private ushort IdOf(CombatEngine? engine)
+    {
+        foreach (var f in _game.Fighters.Values) if (f.Engine == engine) return f.Id;
+        return 0;
+    }
+
+    private CreatureState StateOf(Known k)
+    {
+        var npc = k.Npc;
+        ushort owner = _game.MobOf(npc)?.Owner is { } master && _game.Content.FindNpc(master.DefId) is { } found ? found.Number : (ushort)0;
+        return new(npc.Number, npc.Id, npc.Def.OccupantType, (byte)Math.Clamp(npc.Def.Level, 1, 255), npc.IsAlive && npc.Number != 0, npc.Def.Provoked, VitalsOf(npc),
+            npc.WorldX, npc.WorldY, npc.WorldZ, npc.Yaw, _game.PetTypeOf(npc), owner);
+    }
+
+    /// <summary>Tells everyone about a creature's effects when others came, went or were renewed.</summary>
+    private void Enchantments(Known k)
+    {
+        long sum = 0;
+        if (k.Npc.IsAlive && _game.MobOf(k.Npc) is { Effects.Count: > 0 } mob)
+            foreach (var e in mob.Effects)
+                // When it will end stays the same while it runs, and changes when it is cast again.
+                sum = sum * 31 + HashCode.Combine(e.Id, e.Caster, e.Rune) + (e.DurationSeconds > 0 ? (long)Math.Round((Time.GetTicksMsec() / 1000.0 + e.RemainingSeconds) / 3) : 1);
+        if (sum == k.Effects) return;
+        k.Effects = sum;
+        if (_here.Count > 0) All(Msg.Effects, w => WriteEffects(w, k));
+    }
+
+    private void WriteEffects(BinaryWriter w, Known k)
+    {
+        w.Write(k.Npc.Number);
+        var effects = k.Npc.IsAlive && _game.MobOf(k.Npc) is { } mob ? mob.Effects.Take(255).ToList() : [];
+        w.Write((byte)effects.Count);
+        foreach (var e in effects)
+        {
+            w.Write(IdOf(e.Caster));
+            WriteEffect(w, e);
+        }
+    }
+
+    // ------------------------------------------------------------------------------------------------ what the creatures do
+
+    private void Send(ushort to, Msg kind, Action<BinaryWriter> body) => _send(to, Wire.Pack(kind, body), true);
+
+    private void All(Msg kind, Action<BinaryWriter> body, bool steady = true, ushort but = 0)
+    {
+        if (_here.Count == 0) return;
+        byte[] data = Wire.Pack(kind, body);
+        foreach (ushort id in _here) if (id != but) _send(id, data, steady);
+    }
+
+    public void Acted(SpawnedNpc npc, AvatarAnimState state)
+    {
+        if (npc.Number != 0) All(Msg.Acted, w => { w.Write(npc.Number); w.Write((byte)state); }, steady: false);
+    }
+
+    public void Told(Vector3 at, ChatKind kind, string text)
+    {
+        float reach = kind == ChatKind.Shout ? float.MaxValue : HearMeters;
+        foreach (var f in _game.Fighters.Values)
+            if (_here.Contains(f.Id) && f.At.DistanceTo(at) <= reach) Send(f.Id, Msg.Told, w => { w.Write((byte)kind); w.Write(text); });
+    }
+
+    public void Struck(SpawnedNpc npc, ushort by, int amount)
+    {
+        // They have seen their own blow already, but not what their spells do over time.
+        if (npc.Number != 0) All(Msg.Struck, w => { w.Write(npc.Number); w.Write(by); w.Write(amount); }, but: _striking ? by : (ushort)0);
+    }
+
+    public void Cast(SpawnedNpc npc, int spell, CastPhase phase)
+    {
+        if (npc.Number != 0) All(Msg.Cast, w => { w.Write(npc.Number); w.Write(spell); w.Write((byte)phase); });
+    }
+
+    public void Died(SpawnedNpc npc, IReadOnlyDictionary<ushort, int> damage)
+    {
+        if (npc.Number == 0) return;
+        var shares = damage.Where(d => _here.Contains(d.Key)).ToList();
+        ushort most = shares.Count > 0 ? shares.MaxBy(d => d.Value).Key : (ushort)0;
+        foreach (ushort id in _here)
+            Send(id, Msg.Died, w => { w.Write(npc.Number); w.Write((byte)Math.Min(255, shares.Count)); w.Write(damage.ContainsKey(id)); w.Write(id == most); });
+    }
+
+    public void Removed(SpawnedNpc npc)
+    {
+        if (npc.Number == 0) return;
+        All(Msg.Removed, w => w.Write(npc.Number));
+        npc.Number = 0;
+    }
+}

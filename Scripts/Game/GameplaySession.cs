@@ -104,7 +104,13 @@ public partial class GameplaySession : Node
         Character.SetEquipmentSet(GearTier.Starter);
         SkillDatabase.SetAllSkillsToCap(Character);
 
-        // ----- Zone content and combat mobs.
+        PopulateZone(new CombatEngine(Character, 20261221));
+        MakeOverlays(save);
+    }
+
+    /// <summary>The zone's creatures and their places in combat. A server needs nothing more.</summary>
+    private void PopulateZone(CombatEngine combat)
+    {
         ZoneContentDef? zoneDef = ClassicZoneContentDatabase.GetZone(_world.ZoneCode);
         ZoneContentDef def = ZonePopulation.Merge(_world.ZoneCode, _world.Meta.ZoneName, zoneDef);
         bool populated = _world.ZoneCode != "gfaydark" && def.Npcs.Any(n => n.Point != null);
@@ -128,7 +134,8 @@ public partial class GameplaySession : Node
                              $"quests={def.Quests.Count} roam={def.RoamPaths.Count}" +
                              (placementNote.Length > 0 ? $" {placementNote}" : "");
         // Resolve saved occupants before building combat records and rendering any models.
-        if ((def.ZoneCode == "gfaydark" || populated) && !_opts.SelfTest && !_opts.SkipMenu && !_opts.Benchmark)
+        if (IsServer) _initialWorld = ReadWorld(_serverFolder!);
+        else if ((def.ZoneCode == "gfaydark" || populated) && !_opts.SelfTest && !_opts.SkipMenu && !_opts.Benchmark)
             _initialWorld = ReadWorld(WorldSave.DirectoryPath);
         int? SavedType(string id) => _initialWorld != null && _initialWorld.Actors.TryGetValue(id, out var state)
             ? state.OccupantType : null;
@@ -139,22 +146,26 @@ public partial class GameplaySession : Node
                 (x, z) => _world.Map.Contains(x, z) ? _world.Map.SampleHeight(x, z, float.NaN) : float.NaN,
                 p => _world.Water?.Contains(new Vector3(p.X, p.Y, p.Z)) == true,
                 (p, way) => Blocked(new Vector3(p.X, p.Y, p.Z), new Vector3(way.X, way.Y, way.Z))),
-            regard: def => Factions.Regard(def),
+            // Each player's own game knows who dislikes them. To the server everyone is a stranger.
+            regard: IsServer ? null : def => Factions.Regard(def),
             saved: id => populated && _initialWorld is { } old && old.PopulationRevision >= ZonePopulation.Revision ? old.Actors.GetValueOrDefault(id) : null);
 
-        Combat = new CombatEngine(Character, 20261221);
+        Combat = combat;
         Combat.SetPlayerPosition(_from.X, _from.Y, _from.Z);
         _candidateToNpc.Clear();
         _npcToCandidateId.Clear();
         _combatMobs.Clear();
         foreach (var npc in Content.Npcs) RegisterActor(npc);
+        Content.OccupantChanged += RefreshOccupant;
+        Content.Vanished += OnVanished;
+    }
 
+    private void MakeOverlays(CharacterSave? save)
+    {
         Actors = new ContentWorldRenderer(Content, _world.TakeModels(), _world.AssetsRoot);
         // By far the most work, and nothing below needs it.
         var bodies = EngineWork.Run(Actors.SpawnAll);
-        Content.OccupantChanged += RefreshOccupant;
         Content.PlayerName = Character.Name;
-        Content.Vanished += OnVanished;
         Content.Followed += OnFollowed;
 
         // ----- UI overlays (children of this node so a zone change frees them together).
@@ -231,6 +242,7 @@ public partial class GameplaySession : Node
         Content.NpcKilled+=(npc,_)=>{
             if(!npc.KillCredited) { Actors.ShowUnclaimedCorpse(npc); return; }
             Factions.Kill(npc.Def.FactionGroup);
+            if(npc.LootIsOthers) { Actors.ShowUnclaimedCorpse(npc); return; }
             Loot.Kill(npc);
             LootPanel.OpenForKill();
         };
@@ -384,7 +396,7 @@ public partial class GameplaySession : Node
         };
         Content.DialogDeed += (npc, deed) =>
         {
-            if (deed == DialogAction.Fight && _combatMobs.TryGetValue(npc.Id, out var angered)) angered.Aggroed = true;
+            if (deed == DialogAction.Fight && _combatMobs.TryGetValue(npc.Id, out var angered)) Combat.Anger(angered);
         };
         Combat.MobKilled += OnMobKilled;
         WireMobAbilities();
@@ -884,7 +896,7 @@ public partial class GameplaySession : Node
             SetMobClass(mob, npc.Def);
             // The normal respawn sync reinstates this combat slot after death.
         }
-        Actors.ReplaceActor(npc);
+        Actors?.ReplaceActor(npc);
         WorldChanged?.Invoke();
     }
 
@@ -980,7 +992,7 @@ public partial class GameplaySession : Node
     private void PlaceCreated(SpawnedNpc npc)
     {
         RegisterActor(npc);
-        Actors.SpawnActor(npc);
+        Actors?.SpawnActor(npc);
     }
 
     internal SpawnedNpc SpawnForTest(NpcDef def)
@@ -1129,6 +1141,7 @@ public partial class GameplaySession : Node
         PlayerController? player = _world.Player;
         if (player != null) Content.Viewer = new(player.GlobalPosition.X, player.GlobalPosition.Y, player.GlobalPosition.Z);
         Content.Tick(step);
+        TickShared(step);
         TickQuests(step);
         if (Character.IsAlive) Macros.Tick(delta,Combat.IsCasting);
         else Macros.Stop();
@@ -1146,27 +1159,7 @@ public partial class GameplaySession : Node
             ShowEffectsOnPlayer();
         }
 
-        // Keep the combat mobs and runtime spawns in sync (health, position, respawn, proximity aggro).
-        foreach (KeyValuePair<string, CombatMob> pair in _combatMobs)
-        {
-            SpawnedNpc? npc = Content.FindNpc(pair.Key);
-            CombatMob mob = pair.Value;
-            if (npc == null) continue;
-            mob.X = npc.WorldX; mob.Y = npc.WorldY; mob.Z = npc.WorldZ; mob.Yaw = npc.Yaw;
-            if (npc.IsAlive && mob.Hp <= 0)
-            {
-                mob.Hp = Math.Max(1, npc.Def.MaxHp);
-                mob.Effects.Clear();
-                mob.Aggroed = false;
-                mob.AggroPet = false;
-                mob.PlayerDamage = 0;
-                mob.AttackTimer = 0.8f;
-                mob.ResetAbilities();
-                Combat.AddMob(mob);
-            }
-            if (npc.IsAlive && mob.IsAlive) npc.CurrentHp = mob.Hp;
-            TickPursuit(npc, mob, step);
-        }
+        SyncMobs(step);
         TickGuards(step);
         LandBlows();
         TickBots(step);
@@ -1212,6 +1205,32 @@ public partial class GameplaySession : Node
 
         _hudTimer += step;
         if (_hudTimer >= 0.1f) RefreshHudNow();
+    }
+
+    /// <summary>Keeps combat and the runtime spawns in step: health, position, respawns and who attacks on sight.</summary>
+    private void SyncMobs(float step)
+    {
+        foreach (KeyValuePair<string, CombatMob> pair in _combatMobs)
+        {
+            SpawnedNpc? npc = Content.FindNpc(pair.Key);
+            CombatMob mob = pair.Value;
+            if (npc == null) continue;
+            mob.X = npc.WorldX; mob.Y = npc.WorldY; mob.Z = npc.WorldZ; mob.Yaw = npc.Yaw;
+            if (npc.IsAlive && mob.Hp <= 0)
+            {
+                mob.Hp = Math.Max(1, npc.Def.MaxHp);
+                mob.Effects.Clear();
+                mob.Aggroed = false;
+                mob.AggroPet = false;
+                mob.PlayerDamage = 0;
+                mob.AttackTimer = 0.8f;
+                mob.ResetAbilities();
+                Combat.AddMob(mob);
+            }
+            if (npc.IsAlive && mob.IsAlive) npc.CurrentHp = mob.Hp;
+            if (npc.IsRemote) TickRemote(npc, mob, step);
+            else TickPursuit(npc, mob, step);
+        }
     }
 
     // Melody leaves a short gap between songs; the hands keep playing through it.
@@ -1276,8 +1295,8 @@ public partial class GameplaySession : Node
         {
             SpawnedNpc? npc = Content.FindNpc(pair.Key);
             CombatMob mob = pair.Value;
-            // Test players may still be fighting it.
-            if (mob.Holder != null) { Combat.AddMob(mob); continue; }
+            // Test players may still be fighting it, and the server knows its own creatures.
+            if (mob.Holder != null || mob.IsRemote) { Combat.AddMob(mob); continue; }
             mob.Effects.Clear();
             mob.Aggroed = false;
             mob.AggroPet = false;
