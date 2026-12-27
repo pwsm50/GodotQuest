@@ -8,6 +8,8 @@
 
 - On a server, all players in a zone see and fight the same creatures. Damage, spells on them and whom they attack are shared.
 - Doors, levers and lifts move for everyone.
+- Everyone sees the same corpses. Loot left lying for 3 minutes is free for all.
+- A creature killed by the first blow of a test player no longer gets up again at full health.
 - Everyone who hurt a creature shares the experience. The loot goes to whoever did the most damage.
 - The server needs the zone files once: start `server-files.cmd` on a computer that plays the game and copy the folder to the server. See [online play](docs/reference/online.md#give-the-server-the-zones).
 - Game and server must both be updated.
@@ -32,6 +34,10 @@
 - Dwarf men hold off-hand items at the same scale as in the main hand, not twice as big. The character window steps back for dwarf, troll and ogre bodies, so that both hands and the shield fit.
 - Horns, orbs, wands and other held things that are not weapons show on the character window's doll too.
 - The Fiery Avenger, SoulFire, the Flaming Sword of Xuzl and the Fiery Defender have blades of fire. See [equipment looks](docs/reference/equipment-looks.md).
+
+## Unreleased — Maps under the open sky
+
+- Under the open sky both maps show everything from above, at any height. Only under a roof do they show the floor you are on. Trees do not count as a roof, and doorways and bridges do not make the map flip.
 
 ## Unreleased — Compass and tracking tools
 

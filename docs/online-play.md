@@ -82,11 +82,20 @@ The combat engine already lets several characters fight one creature: each has a
 - A creature the server does not know, such as one a quest script made, stays a private one of that game until step 3.
 - A zone without converted files on the server is not shared. Each game then runs its own creatures, as in step 1.
 
+## How quests are to be shared (rest of step 3)
+
+Doors, corpses and free loot are shared since 2026-12-27. Weather and time come from the clock, and boats stand still. Quest scripts still run in every game by themselves, so the creatures they call are private.
+
+- The scripts of a zone run on the server, in one `QuestWorld` for all players. Timers, arrivals and deaths then happen once.
+- A player's hail, words, gifts and door clicks go to the server together with what a script may ask about them: level, race, class, deity, skills, what they carry, standings and quest memory.
+- What a script does to the player goes back as a list: messages, items, coin, experience, standings, memory, spells and travel. The game applies it to its own character.
+- Things on the ground belong to the server too. The first to pick one up gets it.
+
 ## Order of work
 
 1. **Meet.** Done 2026-12-27. Server, accounts, online characters. See each other move and change zones, and talk.
 2. **Same creatures.** Done 2026-12-27. The server runs the zone. Everyone sees the same creatures and can fight them together, sharing the experience. The loot goes to whoever did the most damage.
-3. **Same consequences.** Corpses and loot, doors, lifts and boats, creatures from quests, time and weather.
+3. **Same consequences.** Doors and corpses are done, quests are next. Corpses and loot, doors, lifts and boats, creatures from quests, time and weather.
 4. **Play together.** Groups and raids with real people, helpful spells on each other, trading, tells and `/who`, consent for corpses.
 5. **Comfort.** Server list with status, reconnecting after a drop, backups, admin commands, a packaged server that needs no build tools, starting with Windows.
 

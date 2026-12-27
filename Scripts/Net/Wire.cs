@@ -16,15 +16,15 @@ internal enum Msg : byte
     // Talk.
     Chat = 30, Who,
     // Creatures, from the server.
-    Zone = 40, Creatures, Motions, Vitals, Effects, Acted, Struck, Died, Told, Cast, Removed, Doors,
+    Zone = 40, Creatures, Motions, Vitals, Effects, Acted, Struck, Died, Told, Cast, Removed, Doors, Bodies, Bereft, Granted,
     // Creatures, from a game.
-    Hit = 60, Anger, Taunt, Forget, Enchant, Dispel, Heal, Standing, Swing, CastPhase, CallPet, UseDoor,
+    Hit = 60, Anger, Taunt, Forget, Enchant, Dispel, Heal, Standing, Swing, CastPhase, CallPet, UseDoor, Body, BodyGone, ClaimBody,
 }
 
 internal static class Wire
 {
     /// <summary>Raise this whenever a message changes. Game and server have to agree on it.</summary>
-    internal const int Protocol = 3;
+    internal const int Protocol = 4;
     internal const int DefaultPort = 27960;
     internal const uint Magic = 0x43435145;
     /// <summary>The certificate carries this name, whatever the address of the server.</summary>
