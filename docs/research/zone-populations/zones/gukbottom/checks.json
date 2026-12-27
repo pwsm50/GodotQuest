@@ -1,0 +1,211 @@
+{
+ "schemaVersion": 1,
+ "zone": "gukbottom",
+ "stats": {
+  "takpPoints": 278,
+  "takpGroups": 51,
+  "takpGrids": 63,
+  "takpWaypoints": 2341,
+  "peqPoints": 228,
+  "peqGrids": 56,
+  "samePlace": 163,
+  "multiEntryGroups": 44,
+  "linkedPools": 1,
+  "rares": 32,
+  "laterOnlyPoints": 0,
+  "flaggedPoints": 0,
+  "byKind": {
+   "mob": 265,
+   "animal": 13
+  },
+  "issues": {
+   "weightSum": 3,
+   "missingGrid": 1,
+   "offMesh": 1,
+   "floorMismatch": 1
+  }
+ },
+ "transform": {
+  "method": "share of spawn points with a surface 10 below to 3 above the origin in the extracted collision mesh, for all 8 axis conventions",
+  "verified": true,
+  "best": {
+   "sceneX": "-y",
+   "sceneZ": "x",
+   "supported": 274,
+   "tested": 278
+  },
+  "runnerUp": {
+   "sceneX": "x",
+   "sceneZ": "-y",
+   "supported": 31
+  },
+  "recommendedGameMetres": "(-y, z, x) * 0.3048"
+ },
+ "crossCheck": {
+  "eqAtlas": {
+   "url": "https://eqatlas.ca/lowerguk.html",
+   "textDate": "07/17/00",
+   "mapDate": "01/10/01",
+   "maintainerUpdated": null,
+   "types": [
+    "Frogloks of all types",
+    "including: Shin",
+    "Tsu",
+    "Vis",
+    "Tal",
+    "Wan",
+    "Urd",
+    "Zol",
+    "Yun",
+    "Dar",
+    "Kor",
+    "Bok",
+    "Jin",
+    "and Guk in different varieties",
+    "including  Knights",
+    "Shamans",
+    "and Wizards",
+    "as well as live and Ghoul forms; Basilisks",
+    "Bloodthirsty Ghouls",
+    "Deadly Black Widows",
+    "Granite Gargoyles",
+    "Greater  Ice Bones",
+    "Greater Minotaurs",
+    "Vampire Bats"
+   ],
+   "notable": [
+    "Basalt Gargoyle",
+    "Brother Raster",
+    "Frenzied Ghoul",
+    "Froglok Crusader",
+    "Froglok Herbalist",
+    "Froglok King",
+    "Froglok Noble",
+    "Froglok Priest",
+    "Froglok  Tactician",
+    "Ghoul Arch Magi",
+    "Ghoul Assassin",
+    "Ghoul Cavalier",
+    "Ghoul  Executioner",
+    "Ghoul Lord",
+    "Ghoul Ritualist",
+    "Ghoul Sage",
+    "Ghoul Savant",
+    "Ghoul Scribe",
+    "Ghoul Sentinel",
+    "Ghoul Supplier",
+    "Huge Water Elemental",
+    "Minotaur Elder",
+    "Minotaur Patriarch",
+    "Reanimated Hand",
+    "Slaythe the Slayer"
+   ],
+   "unmatchedTypes": [
+    "Frogloks of all types",
+    "including: Shin",
+    "and Guk in different varieties",
+    "including  Knights"
+   ],
+   "unmatchedNotable": [
+    "Brother Raster",
+    "Froglok Priest"
+   ]
+  },
+  "eqlWiki": {
+   "url": "https://eqlwiki.com/Lower_Guk",
+   "zoneSpawnTimer": "9:27",
+   "unmatchedNotable": []
+  },
+  "wikiTimerTable": "9:27",
+  "modalRespawnSeconds": 1714
+ },
+ "scriptedSpawns": [
+  {
+   "call": "spawn2",
+   "npcTypeId": 66174,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 13,
+   "source": "peq-quests",
+   "file": "gukbottom/#a_corrupted_gnome_explorer.pl",
+   "name": null
+  }
+ ],
+ "scripts": [
+  {
+   "source": "takp-quests",
+   "file": "gukbottom/a_ghoul_scribe.lua",
+   "npcName": "a ghoul scribe",
+   "say": false,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "gukbottom/#a_corrupted_gnome_explorer.pl",
+   "npcName": "a corrupted gnome explorer",
+   "say": false,
+   "trade": false,
+   "death": true,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "gukbottom/#a_spectral_shimmer.pl",
+   "npcName": "a spectral shimmer",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "gukbottom/a_ghoul_scribe.lua",
+   "npcName": "a ghoul scribe",
+   "say": false,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  }
+ ],
+ "issues": [
+  {
+   "code": "weightSum",
+   "ref": "takp:g66115",
+   "detail": "raw weights total 200"
+  },
+  {
+   "code": "weightSum",
+   "ref": "takp:g66144",
+   "detail": "raw weights total 125"
+  },
+  {
+   "code": "weightSum",
+   "ref": "takp:g66045",
+   "detail": "raw weights total 200"
+  },
+  {
+   "code": "missingGrid",
+   "ref": "takp:grid 52",
+   "detail": "no waypoints"
+  },
+  {
+   "code": "offMesh",
+   "ref": "takp:11449460",
+   "detail": "z -131, surfaces []"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:9811",
+   "detail": "z -198.13, surfaces [-209.9,-192.2]"
+  }
+ ]
+}

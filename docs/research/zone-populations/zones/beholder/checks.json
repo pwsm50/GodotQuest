@@ -1,0 +1,211 @@
+{
+ "schemaVersion": 1,
+ "zone": "beholder",
+ "stats": {
+  "takpPoints": 44,
+  "takpGroups": 13,
+  "takpGrids": 32,
+  "takpWaypoints": 796,
+  "peqPoints": 45,
+  "peqGrids": 28,
+  "samePlace": 14,
+  "multiEntryGroups": 11,
+  "linkedPools": 0,
+  "rares": 10,
+  "laterOnlyPoints": 3,
+  "flaggedPoints": 0,
+  "byKind": {
+   "mob": 42,
+   "questNpc": 1,
+   "named": 1
+  },
+  "issues": {
+   "weightSum": 15,
+   "impossibleCoordinate": 1,
+   "floorMismatch": 1,
+   "offMesh": 3
+  }
+ },
+ "transform": {
+  "method": "share of spawn points with a surface 10 below to 3 above the origin in the extracted collision mesh, for all 8 axis conventions",
+  "verified": true,
+  "best": {
+   "sceneX": "-y",
+   "sceneZ": "x",
+   "supported": 43,
+   "tested": 44
+  },
+  "runnerUp": {
+   "sceneX": "x",
+   "sceneZ": "-y",
+   "supported": 6
+  },
+  "recommendedGameMetres": "(-y, z, x) * 0.3048"
+ },
+ "crossCheck": {
+  "eqAtlas": {
+   "url": "https://eqatlas.ca/gxorbb.html",
+   "textDate": "09/17/00",
+   "mapDate": "09/23/99",
+   "maintainerUpdated": null,
+   "types": [
+    "Goblin Lookouts",
+    "Goblin Veterans",
+    "Muddite Minor",
+    "Muddite Elder",
+    "Gorge Minotaur",
+    "Chasm Minos",
+    "Evil Eyes and pets"
+   ],
+   "notable": [
+    "King Xorbb",
+    "Lord Syrtil",
+    "Lord Sviir",
+    "Lord Soptyver",
+    "SpinFlint",
+    "Brahm",
+    "Yymp the Infernal",
+    "Qlei",
+    "Goblin Alchemist"
+   ],
+   "unmatchedTypes": [],
+   "unmatchedNotable": [
+    "Lord Syrtil",
+    "Lord Soptyver",
+    "Brahm"
+   ]
+  },
+  "eqlWiki": {
+   "url": "https://eqlwiki.com/Gorge_of_King_Xorbb",
+   "zoneSpawnTimer": "6:40",
+   "unmatchedNotable": []
+  },
+  "wikiTimerTable": "6:00",
+  "modalRespawnSeconds": 360
+ },
+ "scriptedSpawns": [],
+ "scripts": [
+  {
+   "source": "takp-quests",
+   "file": "beholder/Diggs_Duggun.lua",
+   "npcName": "Diggs Duggun",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "beholder/Diggs_Duggun.lua",
+   "npcName": "Diggs Duggun",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  }
+ ],
+ "issues": [
+  {
+   "code": "weightSum",
+   "ref": "takp:g16014",
+   "detail": "raw weights total 190"
+  },
+  {
+   "code": "weightSum",
+   "ref": "takp:g16027",
+   "detail": "raw weights total 200"
+  },
+  {
+   "code": "weightSum",
+   "ref": "takp:g16006",
+   "detail": "raw weights total 200"
+  },
+  {
+   "code": "weightSum",
+   "ref": "takp:g225240",
+   "detail": "raw weights total 200"
+  },
+  {
+   "code": "weightSum",
+   "ref": "takp:g16031",
+   "detail": "raw weights total 200"
+  },
+  {
+   "code": "weightSum",
+   "ref": "takp:g225242",
+   "detail": "raw weights total 199"
+  },
+  {
+   "code": "weightSum",
+   "ref": "takp:g16018",
+   "detail": "raw weights total 199"
+  },
+  {
+   "code": "weightSum",
+   "ref": "takp:g16007",
+   "detail": "raw weights total 199"
+  },
+  {
+   "code": "weightSum",
+   "ref": "takp:g16029",
+   "detail": "raw weights total 200"
+  },
+  {
+   "code": "weightSum",
+   "ref": "takp:g16024",
+   "detail": "raw weights total 200"
+  },
+  {
+   "code": "weightSum",
+   "ref": "takp:g225241",
+   "detail": "raw weights total 200"
+  },
+  {
+   "code": "weightSum",
+   "ref": "peq:7936",
+   "detail": "raw weights total 95"
+  },
+  {
+   "code": "weightSum",
+   "ref": "peq:7937",
+   "detail": "raw weights total 95"
+  },
+  {
+   "code": "weightSum",
+   "ref": "peq:7938",
+   "detail": "raw weights total 95"
+  },
+  {
+   "code": "weightSum",
+   "ref": "peq:7960",
+   "detail": "raw weights total 95"
+  },
+  {
+   "code": "impossibleCoordinate",
+   "ref": "peq:7940",
+   "detail": "{\"x\":-1914,\"y\":691,\"z\":-32767.88}"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:325897",
+   "detail": "z 16.87, surfaces [-0.5]"
+  },
+  {
+   "code": "offMesh",
+   "ref": "peq:7939",
+   "detail": "z 41.3, surfaces []"
+  },
+  {
+   "code": "offMesh",
+   "ref": "peq:7940",
+   "detail": "z -32767.88, surfaces []"
+  },
+  {
+   "code": "offMesh",
+   "ref": "peq:7948",
+   "detail": "z 3, surfaces []"
+  }
+ ]
+}

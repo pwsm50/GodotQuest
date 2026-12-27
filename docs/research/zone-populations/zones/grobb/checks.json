@@ -1,0 +1,905 @@
+{
+ "schemaVersion": 1,
+ "zone": "grobb",
+ "stats": {
+  "takpPoints": 90,
+  "takpGroups": 85,
+  "takpGrids": 5,
+  "takpWaypoints": 128,
+  "peqPoints": 97,
+  "peqGrids": 6,
+  "samePlace": 79,
+  "multiEntryGroups": 1,
+  "linkedPools": 0,
+  "rares": 1,
+  "laterOnlyPoints": 10,
+  "flaggedPoints": 0,
+  "byKind": {
+   "merchant": 37,
+   "invisibleTrigger": 1,
+   "questNpc": 30,
+   "trainer": 13,
+   "mob": 7,
+   "banker": 1,
+   "named": 1
+  },
+  "issues": {
+   "weightSum": 1,
+   "floorMismatch": 10
+  }
+ },
+ "transform": {
+  "method": "share of spawn points with a surface 10 below to 3 above the origin in the extracted collision mesh, for all 8 axis conventions",
+  "verified": true,
+  "best": {
+   "sceneX": "-y",
+   "sceneZ": "x",
+   "supported": 90,
+   "tested": 90
+  },
+  "runnerUp": {
+   "sceneX": "x",
+   "sceneZ": "-y",
+   "supported": 17
+  },
+  "recommendedGameMetres": "(-y, z, x) * 0.3048"
+ },
+ "crossCheck": {
+  "eqAtlas": {
+   "url": "https://eqatlas.ca/grobb.html",
+   "textDate": "12/21/01",
+   "mapDate": "12/21/01",
+   "maintainerUpdated": null,
+   "types": null,
+   "notable": null,
+   "unmatchedTypes": null,
+   "unmatchedNotable": null
+  },
+  "eqlWiki": {
+   "url": "https://eqlwiki.com/Grobb",
+   "zoneSpawnTimer": "24:00",
+   "unmatchedNotable": null
+  },
+  "wikiTimerTable": "24:00",
+  "modalRespawnSeconds": 1200
+ },
+ "scriptedSpawns": [
+  {
+   "call": "unique_spawn",
+   "npcTypeId": 52126,
+   "grid": 0,
+   "x": -107,
+   "y": 194,
+   "z": 46.6,
+   "heading": 64,
+   "line": 6,
+   "source": "takp-quests",
+   "file": "grobb/Basher_Avisk.lua",
+   "name": "a skeleton"
+  },
+  {
+   "call": "unique_spawn",
+   "npcTypeId": 52125,
+   "grid": 0,
+   "x": -466,
+   "y": 361,
+   "z": 9.8,
+   "heading": 41,
+   "line": 10,
+   "source": "takp-quests",
+   "file": "grobb/Basher_Nanrum.lua",
+   "name": "a skeleton"
+  },
+  {
+   "call": "unique_spawn",
+   "npcTypeId": 52056,
+   "grid": 0,
+   "x": -265,
+   "y": 156,
+   "z": 8,
+   "heading": 258,
+   "line": 25,
+   "source": "takp-quests",
+   "file": "grobb/Urako.lua",
+   "name": "a skeleton"
+  },
+  {
+   "call": "unique_spawn",
+   "npcTypeId": 52119,
+   "grid": 0,
+   "x": -182,
+   "y": 313,
+   "z": 26.7,
+   "heading": 459,
+   "line": 6,
+   "source": "peq-quests",
+   "file": "grobb/Basher_Avisk.lua",
+   "name": "betabstgmspawner"
+  },
+  {
+   "call": "unique_spawn",
+   "npcTypeId": 52118,
+   "grid": 0,
+   "x": -459,
+   "y": 359,
+   "z": 10,
+   "heading": 0,
+   "line": 14,
+   "source": "peq-quests",
+   "file": "grobb/Basher_Nanrum.lua",
+   "name": null
+  },
+  {
+   "call": "unique_spawn",
+   "npcTypeId": 52056,
+   "grid": 0,
+   "x": -266,
+   "y": 153,
+   "z": 11,
+   "heading": 0,
+   "line": 21,
+   "source": "peq-quests",
+   "file": "grobb/Urako.lua",
+   "name": "a skeleton"
+  }
+ ],
+ "scripts": [
+  {
+   "source": "takp-quests",
+   "file": "grobb/##a_skeleton.lua",
+   "npcName": "a skeleton",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "grobb/#a_skeleton.lua",
+   "npcName": "a skeleton",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "grobb/#Gardunk.lua",
+   "npcName": "Gardunk",
+   "say": false,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "grobb/a_prisoner.lua",
+   "npcName": "a prisoner",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "grobb/a_skeleton.lua",
+   "npcName": "a skeleton",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "grobb/Basher_Avisk.lua",
+   "npcName": "Basher Avisk",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "grobb/Basher_Banzuk.lua",
+   "npcName": "Basher Banzuk",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "grobb/Basher_Bibeka.lua",
+   "npcName": "Basher Bibeka",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "grobb/Basher_Bugak.lua",
+   "npcName": "Basher Bugak",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "grobb/Basher_Gamuk.lua",
+   "npcName": "Basher Gamuk",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "grobb/Basher_Ganbaku.lua",
+   "npcName": "Basher Ganbaku",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "grobb/Basher_Glaum.lua",
+   "npcName": "Basher Glaum",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "grobb/Basher_Gobzin.lua",
+   "npcName": "Basher Gobzin",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "grobb/Basher_Gubaku.lua",
+   "npcName": "Basher Gubaku",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "grobb/Basher_Kankuk.lua",
+   "npcName": "Basher Kankuk",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "grobb/Basher_Kigak.lua",
+   "npcName": "Basher Kigak",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "grobb/Basher_Kumek.lua",
+   "npcName": "Basher Kumek",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "grobb/Basher_Nagkuma.lua",
+   "npcName": "Basher Nagkuma",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "grobb/Basher_Nanrum.lua",
+   "npcName": "Basher Nanrum",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "grobb/Basher_Rakguk.lua",
+   "npcName": "Basher Rakguk",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "grobb/Basher_Razbaz.lua",
+   "npcName": "Basher Razbaz",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "grobb/Basher_Roruma.lua",
+   "npcName": "Basher Roruma",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "grobb/Basher_Scintok.lua",
+   "npcName": "Basher Scintok",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "grobb/Basher_Stizik.lua",
+   "npcName": "Basher Stizik",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "grobb/Basher_Sutok.lua",
+   "npcName": "Basher Sutok",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "grobb/Basher_Thintan.lua",
+   "npcName": "Basher Thintan",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "grobb/Basher_Uvgin.lua",
+   "npcName": "Basher Uvgin",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "grobb/Basher_Wisthak.lua",
+   "npcName": "Basher Wisthak",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "grobb/Basher_Zabaak.lua",
+   "npcName": "Basher Zabaak",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "grobb/Basher_Zazluk.lua",
+   "npcName": "Basher Zazluk",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "grobb/Bregna.lua",
+   "npcName": "Bregna",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "grobb/Carver_Cagrek.lua",
+   "npcName": "Carver Cagrek",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "grobb/Gargh.lua",
+   "npcName": "Gargh",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "grobb/Hergor.lua",
+   "npcName": "Hergor",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "grobb/Hukulk.lua",
+   "npcName": "Hukulk",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "grobb/Kaglari.lua",
+   "npcName": "Kaglari",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "grobb/Kragia.lua",
+   "npcName": "Kragia",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "grobb/Ranjor.lua",
+   "npcName": "Ranjor",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "grobb/Rasrok_the_Blotched.lua",
+   "npcName": "Rasrok the Blotched",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "grobb/Savarixsa_Zexus.lua",
+   "npcName": "Savarixsa Zexus",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "grobb/Soulbinder_Snog.lua",
+   "npcName": "Soulbinder Snog",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "grobb/Treskar.lua",
+   "npcName": "Treskar",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "grobb/Urako.lua",
+   "npcName": "Urako",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "grobb/Artisan_Zermak.lua",
+   "npcName": "Artisan Zermak",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "grobb/a_prisoner.lua",
+   "npcName": "a prisoner",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "grobb/a_skeleton.lua",
+   "npcName": "a skeleton",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "grobb/Basher_Avisk.lua",
+   "npcName": "Basher Avisk",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "grobb/Basher_Nanrum.lua",
+   "npcName": "Basher Nanrum",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "grobb/Blorgok_Gkapbron.lua",
+   "npcName": "Blorgok Gkapbron",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "grobb/Bregna.lua",
+   "npcName": "Bregna",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "grobb/Carver_Cagrek.lua",
+   "npcName": "Carver Cagrek",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "grobb/Daboo_Dogak.pl",
+   "npcName": "Daboo Dogak",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "grobb/Exterminator_Filrog.pl",
+   "npcName": "Exterminator Filrog",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "grobb/Gardunk.lua",
+   "npcName": "Gardunk",
+   "say": false,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "grobb/Gargh.lua",
+   "npcName": "Gargh",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "grobb/Goldush.pl",
+   "npcName": "Goldush",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "grobb/Grigdor.pl",
+   "npcName": "Grigdor",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "grobb/Hergor.lua",
+   "npcName": "Hergor",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "grobb/Hukulk.lua",
+   "npcName": "Hukulk",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "grobb/Kaglari.lua",
+   "npcName": "Kaglari",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "grobb/Kragia.lua",
+   "npcName": "Kragia",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "grobb/Kugaran.pl",
+   "npcName": "Kugaran",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "grobb/player.lua",
+   "npcName": "player",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "grobb/Prashnak.pl",
+   "npcName": "Prashnak",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "grobb/Ranjor.lua",
+   "npcName": "Ranjor",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "grobb/Rasrok_the_Blotched.lua",
+   "npcName": "Rasrok the Blotched",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "grobb/Savarixsa_Zexus.lua",
+   "npcName": "Savarixsa Zexus",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "grobb/Soulbinder_Snog.lua",
+   "npcName": "Soulbinder Snog",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "grobb/Treskar.lua",
+   "npcName": "Treskar",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "grobb/Urako.lua",
+   "npcName": "Urako",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  }
+ ],
+ "issues": [
+  {
+   "code": "weightSum",
+   "ref": "takp:g52030",
+   "detail": "raw weights total 200"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:1850",
+   "detail": "z 3, surfaces [-10,28]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:1856",
+   "detail": "z 3, surfaces [-10,27.3]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:1869",
+   "detail": "z 3, surfaces [10,599.8]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:1974",
+   "detail": "z 3, surfaces [10,30]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:1981",
+   "detail": "z 3, surfaces [-10,10,14.4,599.8]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:2064",
+   "detail": "z 3, surfaces [-10,8,81.5,599.8]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:2067",
+   "detail": "z 3, surfaces [-10,599.8]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:2113",
+   "detail": "z 3, surfaces [-10,10,15.4,599.8]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:2137",
+   "detail": "z 3, surfaces [-10,19.9,75.1,599.8]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:2147",
+   "detail": "z 3, surfaces [-10,599.8]"
+  }
+ ]
+}

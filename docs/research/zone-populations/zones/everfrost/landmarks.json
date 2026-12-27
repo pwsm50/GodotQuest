@@ -1,0 +1,15 @@
+{
+ "schemaVersion": 1,
+ "zone": "everfrost",
+ "axes": "server X, Y, Z",
+ "notes": "Landmark names from map labels and wiki keys come from later or modern sources. They describe a place, not proof that it looked the same in 1999.",
+ "exitCheck": {"mapExits":3,"agreeWithDatabase":3,"conflicting":[],"notStoredInDatabase":[],"mapLabelsRejected":false},
+ "lifts": [],
+ "landmarks": [
+  {"name":"zone line to Permafrost Keep","kind":"exit","x":-7039,"y":2018.2,"z":-64.6,"radius":350,"source":"map label"},
+  {"name":"zone line to Halas","kind":"exit","x":371.8,"y":3723.7,"z":-0.8,"radius":350,"source":"map label"},
+  {"name":"zone line to Blackburrow","kind":"exit","x":-507.3,"y":-3009.4,"z":-113.6,"radius":350,"source":"map label"},
+  {"name":"zone line to Plane of Knowledge","kind":"exit","x":-75,"y":2884.4,"z":-60,"radius":350,"source":"takp zone_points"},
+  {"name":"Redwind's temple","kind":"place","x":-5300,"y":1150,"z":null,"radius":250,"source":"player map everfrost_lord_khan.jpg, printed /loc"}
+ ]
+}

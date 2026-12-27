@@ -1,0 +1,20 @@
+{
+ "schemaVersion": 1,
+ "zone": "permafrost",
+ "axes": "server X, Y, Z",
+ "notes": "Landmark names from map labels and wiki keys come from later or modern sources. They describe a place, not proof that it looked the same in 1999.",
+ "exitCheck": {"mapExits":1,"agreeWithDatabase":1,"conflicting":[],"notStoredInDatabase":[],"mapLabelsRejected":false},
+ "lifts": [],
+ "landmarks": [
+  {"name":"zone line to Everfrost Peaks","kind":"exit","x":79.9,"y":-61.7,"z":-0.8,"radius":64,"source":"map label"},
+  {"name":"Lady Vox's lair","kind":"place","x":-261,"y":857,"z":22,"radius":46,"source":"wiki map key, placed at the spawn point of lady vox"},
+  {"name":"Flag room","kind":"place","x":-70,"y":120,"z":null,"radius":80,"source":"player map permafrost_a_draelon.jpg, read off its grid"},
+  {"name":"Preacher's hall","kind":"place","x":250,"y":230,"z":null,"radius":80,"source":"player map permafrost_a_draelon.jpg, read off its grid"},
+  {"name":"Archeologist's cave","kind":"place","x":210,"y":420,"z":null,"radius":80,"source":"player map permafrost_a_draelon.jpg, read off its grid"},
+  {"name":"Alchemist's room","kind":"place","x":-390,"y":240,"z":null,"radius":50,"source":"player map permafrost_a_draelon.jpg, read off its grid"},
+  {"name":"Jail","kind":"place","x":-300,"y":120,"z":null,"radius":80,"source":"player map permafrost_a_draelon.jpg, read off its grid"},
+  {"name":"Scryer's cave","kind":"place","x":-540,"y":190,"z":null,"radius":80,"source":"player map permafrost_a_draelon.jpg, read off its grid"},
+  {"name":"King's cave","kind":"place","x":-270,"y":640,"z":null,"radius":110,"source":"player map permafrost_a_draelon.jpg, read off its grid"},
+  {"name":"Ice giant diplomat's hall","kind":"place","x":-120,"y":710,"z":null,"radius":80,"source":"player map permafrost_a_draelon.jpg, read off its grid"}
+ ]
+}

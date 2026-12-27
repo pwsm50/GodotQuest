@@ -1,0 +1,2575 @@
+{
+ "schemaVersion": 1,
+ "zone": "steamfont",
+ "chanceNotes": {
+  "chancePerEligibleRollPct": "weight share when a qualifying point or pool rolls",
+  "chancePerRandomKillPct": "share above multiplied by the pool share of all simultaneously alive spawns; assumes a full zone and a uniformly random victim; emulator-derived"
+ },
+ "rares": [
+  {
+   "name": "Meldrath The Malignant",
+   "npcTypes": [
+    56006,
+    56014
+   ],
+   "levels": [
+    24,
+    35
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "fixed",
+     "group": "takp:g56006",
+     "points": [
+      "takp:353244"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 56006,
+       "name": "Meldrath The Malignant",
+       "rawWeight": 100,
+       "hours": null,
+       "classicEligible": false
+      },
+      {
+       "npc": 56014,
+       "name": "Meldrath The Malignant",
+       "rawWeight": 100,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "classic-eligible entries only",
+     "chancePerEligibleRollPct": 100,
+     "chancePerRandomKillPct": 0.35,
+     "respawnSeconds": [
+      1320
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "its own death",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Kill it, confirm the timer range, the exact place and that nothing else fills the point."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": null,
+     "maintainerUpdated": "Aug 26th, 2020",
+     "url": "https://eqatlas.ca/steamfont",
+     "proves": "the name is on a page whose original date is not shown; not proof of the period"
+    },
+    "modernWiki": null
+   }
+  },
+  {
+   "name": "Cargo Clockwork",
+   "npcTypes": [
+    56009,
+    56105
+   ],
+   "levels": [
+    30,
+    30
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "fixed",
+     "group": "takp:g56105",
+     "points": [
+      "takp:353473"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 56009,
+       "name": "Cargo Clockwork",
+       "rawWeight": 100,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 56105,
+       "name": "Cargo Clockwork",
+       "rawWeight": 100,
+       "hours": null,
+       "classicEligible": false
+      }
+     ],
+     "rollBasis": "classic-eligible entries only",
+     "chancePerEligibleRollPct": 100,
+     "chancePerRandomKillPct": 0.35,
+     "respawnSeconds": [
+      270
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "its own death",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Kill it, confirm the timer range, the exact place and that nothing else fills the point."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": null,
+     "maintainerUpdated": "Aug 26th, 2020",
+     "url": "https://eqatlas.ca/steamfont",
+     "proves": "the name is on a page whose original date is not shown; not proof of the period"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Steamfont_Mountains",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        -1784,
+        700
+       ],
+       "pct": 3
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Yendar Starpyre",
+   "npcTypes": [
+    56012
+   ],
+   "levels": [
+    65,
+    65
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "fixed",
+     "group": "takp:g56012",
+     "points": [
+      "takp:353452"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 56012,
+       "name": "Yendar Starpyre",
+       "rawWeight": 100,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 100,
+     "chancePerRandomKillPct": 0,
+     "respawnSeconds": [
+      21600
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [
+      1
+     ],
+     "classicEligible": false,
+     "chanceByHour": null,
+     "advancedBy": "its own death",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Kill it, confirm the timer range, the exact place and that nothing else fills the point."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": null,
+     "maintainerUpdated": "Aug 26th, 2020",
+     "url": "https://eqatlas.ca/steamfont",
+     "proves": "the name is on a page whose original date is not shown; not proof of the period"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Steamfont_Mountains",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        -1469,
+        1719
+       ],
+       "pct": 100
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Minotaur Guard",
+   "npcTypes": [
+    56015,
+    56313
+   ],
+   "levels": [
+    23,
+    38
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "stationaryPlaceholder",
+     "group": "takp:g56313",
+     "points": [
+      "takp:353245",
+      "takp:353500"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 56015,
+       "name": "Minotaur Guard",
+       "rawWeight": 99,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 56149,
+       "name": "Minotaur Sentry",
+       "rawWeight": 1,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 56313,
+       "name": "Minotaur Guard",
+       "rawWeight": 99,
+       "hours": null,
+       "classicEligible": false
+      }
+     ],
+     "rollBasis": "classic-eligible entries only",
+     "chancePerEligibleRollPct": 99,
+     "chancePerRandomKillPct": 0.7,
+     "respawnSeconds": [
+      341
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "points are independent, so several members, including two of this named, can be alive unless the NPC has its own limit",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 99% within 1 point. In play, 1 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": null,
+     "maintainerUpdated": "Aug 26th, 2020",
+     "url": "https://eqatlas.ca/steamfont",
+     "proves": "the name is on a page whose original date is not shown; not proof of the period"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Steamfont_Mountains",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        1700,
+        -2100
+       ],
+       "pct": null
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Nilit`s contraption",
+   "npcTypes": [
+    56050
+   ],
+   "levels": [
+    21,
+    21
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "roamingPlaceholder",
+     "group": "takp:g222136",
+     "points": [
+      "takp:353449"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 56046,
+       "name": "a kobold scout",
+       "rawWeight": 85,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 56050,
+       "name": "Nilit`s contraption",
+       "rawWeight": 15,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 15,
+     "chancePerRandomKillPct": 0.05,
+     "respawnSeconds": [
+      270
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [
+      2
+     ],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 15% within 1 point. In play, 19 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": null,
+     "maintainerUpdated": "Aug 26th, 2020",
+     "url": "https://eqatlas.ca/steamfont",
+     "proves": "the name is on a page whose original date is not shown; not proof of the period"
+    },
+    "modernWiki": null
+   }
+  },
+  {
+   "name": "Legyn Sarawyn",
+   "npcTypes": [
+    56079
+   ],
+   "levels": [
+    7,
+    9
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "fixed",
+     "group": "takp:g56079",
+     "points": [
+      "takp:353486"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 56079,
+       "name": "Legyn Sarawyn",
+       "rawWeight": 100,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 100,
+     "chancePerRandomKillPct": 0.35,
+     "respawnSeconds": [
+      270
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "its own death",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Kill it, confirm the timer range, the exact place and that nothing else fills the point."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": null,
+     "maintainerUpdated": "Aug 26th, 2020",
+     "url": "https://eqatlas.ca/steamfont",
+     "proves": "the name is on a page whose original date is not shown; not proof of the period"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Steamfont_Mountains",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        1511,
+        -2225
+       ],
+       "pct": null
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Halorniop",
+   "npcTypes": [
+    56087
+   ],
+   "levels": [
+    8,
+    8
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "fixed",
+     "group": "takp:g56087",
+     "points": [
+      "takp:353424"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 56087,
+       "name": "Halorniop",
+       "rawWeight": 100,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 100,
+     "chancePerRandomKillPct": 0,
+     "respawnSeconds": [
+      270
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": false,
+     "chanceByHour": null,
+     "advancedBy": "its own death",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Kill it, confirm the timer range, the exact place and that nothing else fills the point."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": null,
+     "maintainerUpdated": "Aug 26th, 2020",
+     "url": "https://eqatlas.ca/steamfont",
+     "proves": "the name is on a page whose original date is not shown; not proof of the period"
+    },
+    "modernWiki": null
+   }
+  },
+  {
+   "name": "Fearonoliop",
+   "npcTypes": [
+    56088
+   ],
+   "levels": [
+    11,
+    11
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "fixed",
+     "group": "takp:g56088",
+     "points": [
+      "takp:353466"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 56088,
+       "name": "Fearonoliop",
+       "rawWeight": 100,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 100,
+     "chancePerRandomKillPct": 0,
+     "respawnSeconds": [
+      270
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": false,
+     "chanceByHour": null,
+     "advancedBy": "its own death",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Kill it, confirm the timer range, the exact place and that nothing else fills the point."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": null,
+     "maintainerUpdated": "Aug 26th, 2020",
+     "url": "https://eqatlas.ca/steamfont",
+     "proves": "the name is on a page whose original date is not shown; not proof of the period"
+    },
+    "modernWiki": null
+   }
+  },
+  {
+   "name": "Diloperia",
+   "npcTypes": [
+    56089
+   ],
+   "levels": [
+    9,
+    9
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "fixed",
+     "group": "takp:g56089",
+     "points": [
+      "takp:353380"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 56089,
+       "name": "Diloperia",
+       "rawWeight": 100,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 100,
+     "chancePerRandomKillPct": 0,
+     "respawnSeconds": [
+      270
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": false,
+     "chanceByHour": null,
+     "advancedBy": "its own death",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Kill it, confirm the timer range, the exact place and that nothing else fills the point."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": null,
+     "maintainerUpdated": "Aug 26th, 2020",
+     "url": "https://eqatlas.ca/steamfont",
+     "proves": "the name is on a page whose original date is not shown; not proof of the period"
+    },
+    "modernWiki": null
+   }
+  },
+  {
+   "name": "Dirolensab",
+   "npcTypes": [
+    56090
+   ],
+   "levels": [
+    10,
+    10
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "fixed",
+     "group": "takp:g56090",
+     "points": [
+      "takp:353467"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 56090,
+       "name": "Dirolensab",
+       "rawWeight": 100,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 100,
+     "chancePerRandomKillPct": 0,
+     "respawnSeconds": [
+      270
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": false,
+     "chanceByHour": null,
+     "advancedBy": "its own death",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Kill it, confirm the timer range, the exact place and that nothing else fills the point."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": null,
+     "maintainerUpdated": "Aug 26th, 2020",
+     "url": "https://eqatlas.ca/steamfont",
+     "proves": "the name is on a page whose original date is not shown; not proof of the period"
+    },
+    "modernWiki": null
+   }
+  },
+  {
+   "name": "Faeeron",
+   "npcTypes": [
+    56091
+   ],
+   "levels": [
+    9,
+    9
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "fixed",
+     "group": "takp:g56091",
+     "points": [
+      "takp:353455"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 56091,
+       "name": "Faeeron",
+       "rawWeight": 100,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 100,
+     "chancePerRandomKillPct": 0,
+     "respawnSeconds": [
+      270
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": false,
+     "chanceByHour": null,
+     "advancedBy": "its own death",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Kill it, confirm the timer range, the exact place and that nothing else fills the point."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": null,
+     "maintainerUpdated": "Aug 26th, 2020",
+     "url": "https://eqatlas.ca/steamfont",
+     "proves": "the name is on a page whose original date is not shown; not proof of the period"
+    },
+    "modernWiki": null
+   }
+  },
+  {
+   "name": "Galorin",
+   "npcTypes": [
+    56092
+   ],
+   "levels": [
+    7,
+    7
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "fixed",
+     "group": "takp:g56092",
+     "points": [
+      "takp:353458"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 56092,
+       "name": "Galorin",
+       "rawWeight": 100,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 100,
+     "chancePerRandomKillPct": 0,
+     "respawnSeconds": [
+      270
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": false,
+     "chanceByHour": null,
+     "advancedBy": "its own death",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Kill it, confirm the timer range, the exact place and that nothing else fills the point."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": null,
+     "maintainerUpdated": "Aug 26th, 2020",
+     "url": "https://eqatlas.ca/steamfont",
+     "proves": "the name is on a page whose original date is not shown; not proof of the period"
+    },
+    "modernWiki": null
+   }
+  },
+  {
+   "name": "Winex Kloktik",
+   "npcTypes": [
+    56095
+   ],
+   "levels": [
+    12,
+    12
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "fixed",
+     "group": "takp:g56095",
+     "points": [
+      "takp:353326"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 56095,
+       "name": "Winex Kloktik",
+       "rawWeight": 100,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 100,
+     "chancePerRandomKillPct": 0,
+     "respawnSeconds": [
+      270
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": false,
+     "chanceByHour": null,
+     "advancedBy": "its own death",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Kill it, confirm the timer range, the exact place and that nothing else fills the point."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": null,
+     "maintainerUpdated": "Aug 26th, 2020",
+     "url": "https://eqatlas.ca/steamfont",
+     "proves": "the name is on a page whose original date is not shown; not proof of the period"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Steamfont_Mountains",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        -153,
+        -1913
+       ],
+       "pct": null
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Vyntok Bonkle",
+   "npcTypes": [
+    56096
+   ],
+   "levels": [
+    11,
+    11
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "fixed",
+     "group": "takp:g56096",
+     "points": [
+      "takp:353343"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 56096,
+       "name": "Vyntok Bonkle",
+       "rawWeight": 100,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 100,
+     "chancePerRandomKillPct": 0,
+     "respawnSeconds": [
+      270
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": false,
+     "chanceByHour": null,
+     "advancedBy": "its own death",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Kill it, confirm the timer range, the exact place and that nothing else fills the point."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": null,
+     "maintainerUpdated": "Aug 26th, 2020",
+     "url": "https://eqatlas.ca/steamfont",
+     "proves": "the name is on a page whose original date is not shown; not proof of the period"
+    },
+    "modernWiki": null
+   }
+  },
+  {
+   "name": "Jibble Blexnik",
+   "npcTypes": [
+    56097
+   ],
+   "levels": [
+    10,
+    10
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "fixed",
+     "group": "takp:g56097",
+     "points": [
+      "takp:353320"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 56097,
+       "name": "Jibble Blexnik",
+       "rawWeight": 100,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 100,
+     "chancePerRandomKillPct": 0,
+     "respawnSeconds": [
+      270
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": false,
+     "chanceByHour": null,
+     "advancedBy": "its own death",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Kill it, confirm the timer range, the exact place and that nothing else fills the point."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": null,
+     "maintainerUpdated": "Aug 26th, 2020",
+     "url": "https://eqatlas.ca/steamfont",
+     "proves": "the name is on a page whose original date is not shown; not proof of the period"
+    },
+    "modernWiki": null
+   }
+  },
+  {
+   "name": "Donlix Bonkle",
+   "npcTypes": [
+    56098
+   ],
+   "levels": [
+    10,
+    10
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "fixed",
+     "group": "takp:g56098",
+     "points": [
+      "takp:353321"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 56098,
+       "name": "Donlix Bonkle",
+       "rawWeight": 100,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 100,
+     "chancePerRandomKillPct": 0,
+     "respawnSeconds": [
+      270
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": false,
+     "chanceByHour": null,
+     "advancedBy": "its own death",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Kill it, confirm the timer range, the exact place and that nothing else fills the point."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": null,
+     "maintainerUpdated": "Aug 26th, 2020",
+     "url": "https://eqatlas.ca/steamfont",
+     "proves": "the name is on a page whose original date is not shown; not proof of the period"
+    },
+    "modernWiki": null
+   }
+  },
+  {
+   "name": "Yulcabis",
+   "npcTypes": [
+    56099
+   ],
+   "levels": [
+    13,
+    13
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "fixed",
+     "group": "takp:g56099",
+     "points": [
+      "takp:353346"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 56099,
+       "name": "Yulcabis",
+       "rawWeight": 100,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 100,
+     "chancePerRandomKillPct": 0,
+     "respawnSeconds": [
+      270
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": false,
+     "chanceByHour": null,
+     "advancedBy": "its own death",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Kill it, confirm the timer range, the exact place and that nothing else fills the point."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": null,
+     "maintainerUpdated": "Aug 26th, 2020",
+     "url": "https://eqatlas.ca/steamfont",
+     "proves": "the name is on a page whose original date is not shown; not proof of the period"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Steamfont_Mountains",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        -851,
+        -1448
+       ],
+       "pct": null
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Watchman Mylz",
+   "npcTypes": [
+    56107
+   ],
+   "levels": [
+    35,
+    35
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "fixed",
+     "group": "takp:g56107",
+     "points": [
+      "takp:353440"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 56107,
+       "name": "Watchman Mylz",
+       "rawWeight": 100,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 100,
+     "chancePerRandomKillPct": 0.35,
+     "respawnSeconds": [
+      1440
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [
+      3
+     ],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "its own death",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Kill it, confirm the timer range, the exact place and that nothing else fills the point."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": null,
+     "maintainerUpdated": "Aug 26th, 2020",
+     "url": "https://eqatlas.ca/steamfont",
+     "proves": "the name is on a page whose original date is not shown; not proof of the period"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Steamfont_Mountains",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        152,
+        -768
+       ],
+       "pct": null
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Charlotte",
+   "npcTypes": [
+    56108
+   ],
+   "levels": [
+    35,
+    35
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "fixed",
+     "group": "takp:g56108",
+     "points": [
+      "takp:353330"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 56108,
+       "name": "Charlotte",
+       "rawWeight": 100,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 100,
+     "chancePerRandomKillPct": 0.35,
+     "respawnSeconds": [
+      270
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "its own death",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Kill it, confirm the timer range, the exact place and that nothing else fills the point."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": null,
+     "maintainerUpdated": "Aug 26th, 2020",
+     "url": "https://eqatlas.ca/steamfont",
+     "proves": "the name is on a page whose original date is not shown; not proof of the period"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Steamfont_Mountains",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        128,
+        -848
+       ],
+       "pct": 3
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Dimlore Stormhammer",
+   "npcTypes": [
+    56110
+   ],
+   "levels": [
+    7,
+    9
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "fixed",
+     "group": "takp:g56110",
+     "points": [
+      "takp:353490"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 56110,
+       "name": "Dimlore Stormhammer",
+       "rawWeight": 100,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 100,
+     "chancePerRandomKillPct": 0.35,
+     "respawnSeconds": [
+      270
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "its own death",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Kill it, confirm the timer range, the exact place and that nothing else fills the point."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": null,
+     "maintainerUpdated": "Aug 26th, 2020",
+     "url": "https://eqatlas.ca/steamfont",
+     "proves": "the name is on a page whose original date is not shown; not proof of the period"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Steamfont_Mountains",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        1548,
+        -2249
+       ],
+       "pct": 50
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Tindo Frugrin",
+   "npcTypes": [
+    56116
+   ],
+   "levels": [
+    30,
+    30
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "fixed",
+     "group": "takp:g56116",
+     "points": [
+      "takp:353506"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 56116,
+       "name": "Tindo Frugrin",
+       "rawWeight": 100,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 100,
+     "chancePerRandomKillPct": 0.35,
+     "respawnSeconds": [
+      1150
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "its own death",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Kill it, confirm the timer range, the exact place and that nothing else fills the point."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": null,
+     "maintainerUpdated": "Aug 26th, 2020",
+     "url": "https://eqatlas.ca/steamfont",
+     "proves": "the name is on a page whose original date is not shown; not proof of the period"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Steamfont_Mountains",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        1870,
+        -280
+       ],
+       "pct": 50
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Frebin Tinderhue",
+   "npcTypes": [
+    56118
+   ],
+   "levels": [
+    25,
+    25
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "fixed",
+     "group": "takp:g56118",
+     "points": [
+      "takp:353504"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 56118,
+       "name": "Frebin Tinderhue",
+       "rawWeight": 100,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 100,
+     "chancePerRandomKillPct": 0.35,
+     "respawnSeconds": [
+      270
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "its own death",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Kill it, confirm the timer range, the exact place and that nothing else fills the point."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": null,
+     "maintainerUpdated": "Aug 26th, 2020",
+     "url": "https://eqatlas.ca/steamfont",
+     "proves": "the name is on a page whose original date is not shown; not proof of the period"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Steamfont_Mountains",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        -67,
+        -442
+       ],
+       "pct": null
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Watchman Prenn",
+   "npcTypes": [
+    56124
+   ],
+   "levels": [
+    50,
+    50
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "fixed",
+     "group": "takp:g56124",
+     "points": [
+      "takp:353525"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 56124,
+       "name": "Watchman Prenn",
+       "rawWeight": 100,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 100,
+     "chancePerRandomKillPct": 0.35,
+     "respawnSeconds": [
+      1440
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "its own death",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Kill it, confirm the timer range, the exact place and that nothing else fills the point."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": null,
+     "maintainerUpdated": "Aug 26th, 2020",
+     "url": "https://eqatlas.ca/steamfont",
+     "proves": "the name is on a page whose original date is not shown; not proof of the period"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Steamfont_Mountains",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        -1861,
+        544
+       ],
+       "pct": null
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Watchman Dreeb",
+   "npcTypes": [
+    56125
+   ],
+   "levels": [
+    50,
+    50
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "fixed",
+     "group": "takp:g56125",
+     "points": [
+      "takp:353494"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 56125,
+       "name": "Watchman Dreeb",
+       "rawWeight": 100,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 100,
+     "chancePerRandomKillPct": 0.35,
+     "respawnSeconds": [
+      1440
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "its own death",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Kill it, confirm the timer range, the exact place and that nothing else fills the point."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": null,
+     "maintainerUpdated": "Aug 26th, 2020",
+     "url": "https://eqatlas.ca/steamfont",
+     "proves": "the name is on a page whose original date is not shown; not proof of the period"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Steamfont_Mountains",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        -1372,
+        553
+       ],
+       "pct": null
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Watchman Prynn",
+   "npcTypes": [
+    56126
+   ],
+   "levels": [
+    50,
+    50
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "fixed",
+     "group": "takp:g56126",
+     "points": [
+      "takp:353503"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 56126,
+       "name": "Watchman Prynn",
+       "rawWeight": 100,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 100,
+     "chancePerRandomKillPct": 0.35,
+     "respawnSeconds": [
+      1440
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "its own death",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Kill it, confirm the timer range, the exact place and that nothing else fills the point."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": null,
+     "maintainerUpdated": "Aug 26th, 2020",
+     "url": "https://eqatlas.ca/steamfont",
+     "proves": "the name is on a page whose original date is not shown; not proof of the period"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Steamfont_Mountains",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        -1861,
+        569
+       ],
+       "pct": null
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Gorehorn",
+   "npcTypes": [
+    56139
+   ],
+   "levels": [
+    14,
+    14
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "fixed",
+     "group": "takp:g56139",
+     "points": [
+      "takp:353480"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 56139,
+       "name": "Gorehorn",
+       "rawWeight": 100,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 100,
+     "chancePerRandomKillPct": 0,
+     "respawnSeconds": [
+      270
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": false,
+     "chanceByHour": null,
+     "advancedBy": "its own death",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Kill it, confirm the timer range, the exact place and that nothing else fills the point."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": null,
+     "maintainerUpdated": "Aug 26th, 2020",
+     "url": "https://eqatlas.ca/steamfont",
+     "proves": "the name is on a page whose original date is not shown; not proof of the period"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Steamfont_Mountains",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        1575,
+        1708
+       ],
+       "pct": null
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Minotaur Sentry",
+   "npcTypes": [
+    56149
+   ],
+   "levels": [
+    28,
+    30
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "roamingPlaceholder",
+     "group": "takp:g222623",
+     "points": [
+      "takp:353236",
+      "takp:353266",
+      "takp:353512",
+      "takp:353513"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 56024,
+       "name": "a minotaur slaver",
+       "rawWeight": 35,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 56149,
+       "name": "Minotaur Sentry",
+       "rawWeight": 1,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 56161,
+       "name": "Minotaur Lord",
+       "rawWeight": 9,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 56317,
+       "name": "minotaur slaver",
+       "rawWeight": 55,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 1,
+     "chancePerRandomKillPct": 0.01,
+     "respawnSeconds": [
+      341
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [
+      16,
+      12,
+      13,
+      10
+     ],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "points are independent, so several members, including two of this named, can be alive unless the NPC has its own limit",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 1% within 1 point. In play, 299 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    },
+    {
+     "class": "stationaryPlaceholder",
+     "group": "takp:g56313",
+     "points": [
+      "takp:353245",
+      "takp:353500"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 56015,
+       "name": "Minotaur Guard",
+       "rawWeight": 99,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 56149,
+       "name": "Minotaur Sentry",
+       "rawWeight": 1,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 56313,
+       "name": "Minotaur Guard",
+       "rawWeight": 99,
+       "hours": null,
+       "classicEligible": false
+      }
+     ],
+     "rollBasis": "classic-eligible entries only",
+     "chancePerEligibleRollPct": 1,
+     "chancePerRandomKillPct": 0.01,
+     "respawnSeconds": [
+      341
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "points are independent, so several members, including two of this named, can be alive unless the NPC has its own limit",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 1% within 1 point. In play, 299 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": null,
+     "maintainerUpdated": "Aug 26th, 2020",
+     "url": "https://eqatlas.ca/steamfont",
+     "proves": "the name is on a page whose original date is not shown; not proof of the period"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Steamfont_Mountains",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        1700,
+        -2100
+       ],
+       "pct": null
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Watchman Halv",
+   "npcTypes": [
+    56155
+   ],
+   "levels": [
+    35,
+    35
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "fixed",
+     "group": "takp:g56155",
+     "points": [
+      "takp:353533"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 56155,
+       "name": "Watchman Halv",
+       "rawWeight": 100,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 100,
+     "chancePerRandomKillPct": 0.35,
+     "respawnSeconds": [
+      1440
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "its own death",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Kill it, confirm the timer range, the exact place and that nothing else fills the point."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": null,
+     "maintainerUpdated": "Aug 26th, 2020",
+     "url": "https://eqatlas.ca/steamfont",
+     "proves": "the name is on a page whose original date is not shown; not proof of the period"
+    },
+    "modernWiki": null
+   }
+  },
+  {
+   "name": "Bugglegupp",
+   "npcTypes": [
+    56157
+   ],
+   "levels": [
+    9,
+    14
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "roamingPlaceholder",
+     "group": "takp:g222488",
+     "points": [
+      "takp:368093"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 56029,
+       "name": "a decaying gnome skeleton",
+       "rawWeight": 30,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 56081,
+       "name": "a runaway clockwork",
+       "rawWeight": 20,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 56157,
+       "name": "Bugglegupp",
+       "rawWeight": 15,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 56192,
+       "name": "a kobold shaman",
+       "rawWeight": 35,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 15,
+     "chancePerRandomKillPct": 0.05,
+     "respawnSeconds": [
+      360
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [
+      8
+     ],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 15% within 1 point. In play, 19 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": null,
+     "maintainerUpdated": "Aug 26th, 2020",
+     "url": "https://eqatlas.ca/steamfont",
+     "proves": "the name is on a page whose original date is not shown; not proof of the period"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Steamfont_Mountains",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        -1152,
+        1284
+       ],
+       "pct": 33
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Berinsan",
+   "npcTypes": [
+    56159
+   ],
+   "levels": [
+    8,
+    8
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "fixed",
+     "group": "takp:g56159",
+     "points": [
+      "takp:353414"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 56159,
+       "name": "Berinsan",
+       "rawWeight": 100,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 100,
+     "chancePerRandomKillPct": 0,
+     "respawnSeconds": [
+      270
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": false,
+     "chanceByHour": null,
+     "advancedBy": "its own death",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Kill it, confirm the timer range, the exact place and that nothing else fills the point."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": null,
+     "maintainerUpdated": "Aug 26th, 2020",
+     "url": "https://eqatlas.ca/steamfont",
+     "proves": "the name is on a page whose original date is not shown; not proof of the period"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Steamfont_Mountains",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        -1098,
+        -1759
+       ],
+       "pct": 100
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Minotaur Lord",
+   "npcTypes": [
+    56161
+   ],
+   "levels": [
+    29,
+    30
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "roamingPlaceholder",
+     "group": "takp:g222623",
+     "points": [
+      "takp:353236",
+      "takp:353266",
+      "takp:353512",
+      "takp:353513"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 56024,
+       "name": "a minotaur slaver",
+       "rawWeight": 35,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 56149,
+       "name": "Minotaur Sentry",
+       "rawWeight": 1,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 56161,
+       "name": "Minotaur Lord",
+       "rawWeight": 9,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 56317,
+       "name": "minotaur slaver",
+       "rawWeight": 55,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 9,
+     "chancePerRandomKillPct": 0.13,
+     "respawnSeconds": [
+      341
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [
+      16,
+      12,
+      13,
+      10
+     ],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "points are independent, so several members, including two of this named, can be alive unless the NPC has its own limit",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 9% within 1 point. In play, 32 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [
+    {
+     "source": "peq-quests",
+     "file": "steamfont/minotaur_slaver.pl",
+     "line": 13,
+     "call": "unique_spawn",
+     "x": -2179,
+     "y": 1319,
+     "z": -101.2,
+     "grid": 0
+    }
+   ],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": true,
+     "textDate": null,
+     "maintainerUpdated": "Aug 26th, 2020",
+     "url": "https://eqatlas.ca/steamfont",
+     "proves": "the name is on a page whose original date is not shown; not proof of the period"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Steamfont_Mountains",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        1555,
+        -2410
+       ],
+       "pct": null
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Feddi Dooger",
+   "npcTypes": [
+    56330
+   ],
+   "levels": [
+    11,
+    11
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "stationaryPlaceholder",
+     "group": "takp:g225868",
+     "points": [
+      "takp:369639"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 56046,
+       "name": "a kobold scout",
+       "rawWeight": 75,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 56330,
+       "name": "Feddi Dooger",
+       "rawWeight": 25,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 25,
+     "chancePerRandomKillPct": 0.09,
+     "respawnSeconds": [
+      600
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 25% within 1 point. In play, 11 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": true,
+     "textDate": null,
+     "maintainerUpdated": "Aug 26th, 2020",
+     "url": "https://eqatlas.ca/steamfont",
+     "proves": "the name is on a page whose original date is not shown; not proof of the period"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Steamfont_Mountains",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        245,
+        -1135
+       ],
+       "pct": null
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Lodrand Dindlenod",
+   "npcTypes": [
+    56333
+   ],
+   "levels": [
+    7,
+    9
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "fixed",
+     "group": "takp:g225905",
+     "points": [
+      "takp:369654"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 56333,
+       "name": "Lodrand Dindlenod",
+       "rawWeight": 100,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 100,
+     "chancePerRandomKillPct": 0.35,
+     "respawnSeconds": [
+      360
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "its own death",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Kill it, confirm the timer range, the exact place and that nothing else fills the point."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": null,
+     "maintainerUpdated": "Aug 26th, 2020",
+     "url": "https://eqatlas.ca/steamfont",
+     "proves": "the name is on a page whose original date is not shown; not proof of the period"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Steamfont_Mountains",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        1594,
+        -2223
+       ],
+       "pct": null
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Thetherthag Wakintrob",
+   "npcTypes": [
+    56334
+   ],
+   "levels": [
+    7,
+    9
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "fixed",
+     "group": "takp:g225904",
+     "points": [
+      "takp:369653"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 56334,
+       "name": "Thetherthag Wakintrob",
+       "rawWeight": 100,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 100,
+     "chancePerRandomKillPct": 0.35,
+     "respawnSeconds": [
+      360
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "its own death",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Kill it, confirm the timer range, the exact place and that nothing else fills the point."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": null,
+     "maintainerUpdated": "Aug 26th, 2020",
+     "url": "https://eqatlas.ca/steamfont",
+     "proves": "the name is on a page whose original date is not shown; not proof of the period"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Steamfont_Mountains",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        1526,
+        -2222
+       ],
+       "pct": 50
+      }
+     ]
+    }
+   }
+  }
+ ]
+}

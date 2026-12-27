@@ -1,0 +1,1175 @@
+{
+ "schemaVersion": 1,
+ "zone": "butcher",
+ "stats": {
+  "takpPoints": 339,
+  "takpGroups": 116,
+  "takpGrids": 16,
+  "takpWaypoints": 733,
+  "peqPoints": 392,
+  "peqGrids": 221,
+  "samePlace": 127,
+  "multiEntryGroups": 22,
+  "linkedPools": 1,
+  "rares": 42,
+  "laterOnlyPoints": 41,
+  "flaggedPoints": 0,
+  "byKind": {
+   "mob": 224,
+   "named": 35,
+   "questNpc": 12,
+   "merchant": 14,
+   "animal": 6,
+   "guard": 21,
+   "invisibleTrigger": 27
+  },
+  "issues": {
+   "missingGrid": 4,
+   "impossibleCoordinate": 2,
+   "floorMismatch": 29,
+   "duplicatePoint": 2
+  }
+ },
+ "transform": {
+  "method": "share of spawn points with a surface 10 below to 3 above the origin in the extracted collision mesh, for all 8 axis conventions",
+  "verified": true,
+  "best": {
+   "sceneX": "-y",
+   "sceneZ": "x",
+   "supported": 309,
+   "tested": 339
+  },
+  "runnerUp": {
+   "sceneX": "x",
+   "sceneZ": "-y",
+   "supported": 93
+  },
+  "recommendedGameMetres": "(-y, z, x) * 0.3048"
+ },
+ "crossCheck": {
+  "eqAtlas": {
+   "url": "https://eqatlas.ca/butcher",
+   "textDate": null,
+   "mapDate": null,
+   "maintainerUpdated": "Aug 15th, 2020",
+   "types": [
+    "Bats",
+    "Decaying Skeletons",
+    "Snakes",
+    "Goblin Whelps",
+    "Goblins",
+    "Goblin  Shamans",
+    "Goblin Warriors",
+    "Goblin Wizards",
+    "Crazed Goblins",
+    "Enraged  Goblins",
+    "Worker Scarabs",
+    "Giant Scarabs",
+    "Aviak Chicks",
+    "Krag Aviaks",
+    "Royal Aviaks",
+    "Krag Elders",
+    "Aviak Lord",
+    "Large Snakes",
+    "Skeletons",
+    "Large  Spiders",
+    "Dwarf Bandits",
+    "Rock Spiderlings",
+    "Giant Skunks",
+    "Orc Pawns",
+    "Orc Runners",
+    "Orc Centurions",
+    "Orc Oracles",
+    "Lowland Basilisks",
+    "Young  Emerald Drakes",
+    "Aqua Goblin",
+    "Aqua Goblin Shaman",
+    "Aqua Goblin Marauders",
+    "Undead Pawns",
+    "Undead Rooks",
+    "Undead Bishops",
+    "Undead Knights",
+    "Undead  King",
+    "Dismal Rage Initiates",
+    "Wandering Greenbloods",
+    "Towering Brutes"
+   ],
+   "notable": [
+    "Corflunk",
+    "Zarchoomi",
+    "Nyzil Bloodforge",
+    "Peg Leg",
+    "Glubsink",
+    "Crazed  Goblin"
+   ],
+   "unmatchedTypes": [
+    "Decaying Skeletons",
+    "Aviak Chicks",
+    "Krag Aviaks",
+    "Royal Aviaks",
+    "Aviak Lord",
+    "Dwarf Bandits",
+    "Giant Skunks"
+   ],
+   "unmatchedNotable": [
+    "Glubsink"
+   ]
+  },
+  "eqlWiki": {
+   "url": "https://eqlwiki.com/Butcherblock_Mountains",
+   "zoneSpawnTimer": null,
+   "unmatchedNotable": []
+  },
+  "wikiTimerTable": "10:00, 14:00 and 22:00",
+  "modalRespawnSeconds": 350
+ },
+ "scriptedSpawns": [
+  {
+   "call": "unique_spawn",
+   "npcTypeId": 68011,
+   "grid": 13,
+   "x": -510,
+   "y": 1094,
+   "z": 8,
+   "heading": 0,
+   "line": 5,
+   "source": "takp-quests",
+   "file": "butcher/Guard_Haldin.lua",
+   "name": "a dwarven bandit"
+  },
+  {
+   "call": "unique_spawn",
+   "npcTypeId": 68011,
+   "grid": 13,
+   "x": -510,
+   "y": 1094,
+   "z": 8,
+   "heading": 0,
+   "line": 5,
+   "source": "takp-quests",
+   "file": "butcher/Guard_Kizzburr.lua",
+   "name": "a dwarven bandit"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 68251,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 3,
+   "source": "takp-quests",
+   "file": "butcher/Peg_Leg.lua",
+   "name": "a lesser spirit"
+  },
+  {
+   "call": "unique_spawn",
+   "npcTypeId": 68235,
+   "grid": 13,
+   "x": -510,
+   "y": 1094,
+   "z": 8,
+   "heading": 0,
+   "line": 5,
+   "source": "peq-quests",
+   "file": "butcher/Guard_Haldin.lua",
+   "name": null
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 68251,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 2,
+   "source": "peq-quests",
+   "file": "butcher/Peg_Leg.lua",
+   "name": "a lesser spirit"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 68266,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 28,
+   "source": "peq-quests",
+   "file": "butcher/Signus_Boran.lua",
+   "name": null
+  }
+ ],
+ "scripts": [
+  {
+   "source": "takp-quests",
+   "file": "butcher/#Kanthuk_Ogrebane.lua",
+   "npcName": "Kanthuk Ogrebane",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "butcher/an_aqua_goblin.lua",
+   "npcName": "an aqua goblin",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "butcher/an_aqua_goblin_shaman.lua",
+   "npcName": "an aqua goblin shaman",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "butcher/an_aqua_goblin_wizard.lua",
+   "npcName": "an aqua goblin wizard",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "butcher/a_dwarven_bandit.lua",
+   "npcName": "a dwarven bandit",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "butcher/a_greedy_beggar.lua",
+   "npcName": "a greedy beggar",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "butcher/a_lesser_spirit.lua",
+   "npcName": "a lesser spirit",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "butcher/Dapper_Blackhammer.lua",
+   "npcName": "Dapper Blackhammer",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "butcher/Dru_Razbind.lua",
+   "npcName": "Dru Razbind",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "butcher/Durkis_Battlemore.lua",
+   "npcName": "Durkis Battlemore",
+   "say": false,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "butcher/Glisse_Bluesea.lua",
+   "npcName": "Glisse Bluesea",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": true
+  },
+  {
+   "source": "takp-quests",
+   "file": "butcher/Glorin_Binfurr.lua",
+   "npcName": "Glorin Binfurr",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "butcher/Glubbsink.lua",
+   "npcName": "Glubbsink",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "butcher/Guard_Gonin.lua",
+   "npcName": "Guard Gonin",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": true
+  },
+  {
+   "source": "takp-quests",
+   "file": "butcher/Guard_Haldin.lua",
+   "npcName": "Guard Haldin",
+   "say": false,
+   "trade": true,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "butcher/Guard_Kizzburr.lua",
+   "npcName": "Guard Kizzburr",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "butcher/Guard_Kyte.lua",
+   "npcName": "Guard Kyte",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": true
+  },
+  {
+   "source": "takp-quests",
+   "file": "butcher/Kancompan.lua",
+   "npcName": "Kancompan",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "butcher/Kandin_Firepot.lua",
+   "npcName": "Kandin Firepot",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "butcher/Margyl_Darklin.lua",
+   "npcName": "Margyl Darklin",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "butcher/orc_centurion.lua",
+   "npcName": "orc centurion",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "butcher/orc_pawn.lua",
+   "npcName": "orc pawn",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "butcher/orc_runner.lua",
+   "npcName": "orc runner",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "butcher/Peg_Leg.lua",
+   "npcName": "Peg Leg",
+   "say": false,
+   "trade": false,
+   "death": true,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "butcher/player.lua",
+   "npcName": "player",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": true
+  },
+  {
+   "source": "takp-quests",
+   "file": "butcher/Qued.lua",
+   "npcName": "Qued",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "butcher/Shuttle_I.lua",
+   "npcName": "Shuttle I",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": true
+  },
+  {
+   "source": "takp-quests",
+   "file": "butcher/Shuttle_II.lua",
+   "npcName": "Shuttle II",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": true
+  },
+  {
+   "source": "takp-quests",
+   "file": "butcher/Shuttle_III.lua",
+   "npcName": "Shuttle III",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": true
+  },
+  {
+   "source": "takp-quests",
+   "file": "butcher/Shuttle_IV.lua",
+   "npcName": "Shuttle IV",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": true
+  },
+  {
+   "source": "takp-quests",
+   "file": "butcher/Siltria_Marwind.lua",
+   "npcName": "Siltria Marwind",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "butcher/SirensBane.lua",
+   "npcName": "SirensBane",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "butcher/Stormbreaker.lua",
+   "npcName": "Stormbreaker",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "butcher/Vedico_Windwisper.lua",
+   "npcName": "Vedico Windwisper",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "butcher/Walnan.lua",
+   "npcName": "Walnan",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "butcher/#Kanthuk_Ogrebane.lua",
+   "npcName": "Kanthuk Ogrebane",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "butcher/#Translocator_Fithop.lua",
+   "npcName": "Translocator Fithop",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "butcher/#Translocator_Gethia.lua",
+   "npcName": "Translocator Gethia",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "butcher/#Translocator_Stumpeh.lua",
+   "npcName": "Translocator Stumpeh",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "butcher/Alun_Bilgum.pl",
+   "npcName": "Alun Bilgum",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "butcher/Atwin_Keladryn.pl",
+   "npcName": "Atwin Keladryn",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "butcher/a_greedy_beggar.lua",
+   "npcName": "a greedy beggar",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "butcher/a_lesser_spirit.lua",
+   "npcName": "a lesser spirit",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "butcher/a_Tunarian_scout.lua",
+   "npcName": "a Tunarian scout",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "butcher/Blyle_Bundin.lua",
+   "npcName": "Blyle Bundin",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "butcher/Dapper_Blackhammer.lua",
+   "npcName": "Dapper Blackhammer",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "butcher/Dru_Razbind.lua",
+   "npcName": "Dru Razbind",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "butcher/Durkis_Battlemore.lua",
+   "npcName": "Durkis Battlemore",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "butcher/Ebenizer_Sprooket.lua",
+   "npcName": "Ebenizer Sprooket",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "butcher/Feriella_Vorana.pl",
+   "npcName": "Feriella Vorana",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "butcher/Firin_McYorth.lua",
+   "npcName": "Firin McYorth",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "butcher/Gibi_Bilgum.pl",
+   "npcName": "Gibi Bilgum",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "butcher/Glopruk_Tigglum.lua",
+   "npcName": "Glopruk Tigglum",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "butcher/Glorin_Binfurr.lua",
+   "npcName": "Glorin Binfurr",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "butcher/Gridbar_Galund.lua",
+   "npcName": "Gridbar Galund",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "butcher/Guard_Gonin.lua",
+   "npcName": "Guard Gonin",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "butcher/Guard_Haldin.lua",
+   "npcName": "Guard Haldin",
+   "say": false,
+   "trade": true,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "butcher/Guard_Mandin.lua",
+   "npcName": "Guard Mandin",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "butcher/Hagbletha.lua",
+   "npcName": "Hagbletha",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "butcher/Horgram.lua",
+   "npcName": "Horgram",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "butcher/Jilsuia_Lluarea.lua",
+   "npcName": "Jilsuia Lluarea",
+   "say": false,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "butcher/Kandin_Firepot.lua",
+   "npcName": "Kandin Firepot",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "butcher/Kroggl.lua",
+   "npcName": "Kroggl",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "butcher/Magus_Tira.lua",
+   "npcName": "Magus Tira",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "butcher/Margyl_Darklin.lua",
+   "npcName": "Margyl Darklin",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "butcher/orc_centurion.lua",
+   "npcName": "orc centurion",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "butcher/orc_pawn.lua",
+   "npcName": "orc pawn",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "butcher/orc_runner.lua",
+   "npcName": "orc runner",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "butcher/Peg_Leg.lua",
+   "npcName": "Peg Leg",
+   "say": false,
+   "trade": false,
+   "death": true,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "butcher/Qued.lua",
+   "npcName": "Qued",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "butcher/Rokaon_Sternheart.pl",
+   "npcName": "Rokaon Sternheart",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "butcher/Savil_Tranquilsong.pl",
+   "npcName": "Savil Tranquilsong",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "butcher/Signus_Boran.lua",
+   "npcName": "Signus Boran",
+   "say": false,
+   "trade": false,
+   "death": true,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "butcher/Siltria_Marwind.lua",
+   "npcName": "Siltria Marwind",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "butcher/Soulbinder_Tania.pl",
+   "npcName": "Soulbinder Tania",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "butcher/Vedico_Windwisper.lua",
+   "npcName": "Vedico Windwisper",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "butcher/Vual_Stoutest.pl",
+   "npcName": "Vual Stoutest",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "butcher/Walnan.lua",
+   "npcName": "Walnan",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  }
+ ],
+ "issues": [
+  {
+   "code": "missingGrid",
+   "ref": "takp:grid 59",
+   "detail": "no waypoints"
+  },
+  {
+   "code": "missingGrid",
+   "ref": "takp:grid 58",
+   "detail": "no waypoints"
+  },
+  {
+   "code": "missingGrid",
+   "ref": "takp:grid 60",
+   "detail": "no waypoints"
+  },
+  {
+   "code": "missingGrid",
+   "ref": "takp:grid 173",
+   "detail": "no waypoints"
+  },
+  {
+   "code": "impossibleCoordinate",
+   "ref": "peq:5296",
+   "detail": "{\"x\":-238,\"y\":2651,\"z\":-32767.88}"
+  },
+  {
+   "code": "impossibleCoordinate",
+   "ref": "peq:5316",
+   "detail": "{\"x\":22,\"y\":2257,\"z\":-32767.88}"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:326323",
+   "detail": "z 8, surfaces [25.5]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:326427",
+   "detail": "z 11, surfaces [55.2]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:326464",
+   "detail": "z 3.9, surfaces [32.3]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:326468",
+   "detail": "z 3.9, surfaces [30.3]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:326480",
+   "detail": "z 3.9, surfaces [32]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:326483",
+   "detail": "z 3.9, surfaces [32.5]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:326485",
+   "detail": "z 3.9, surfaces [32.3]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:326487",
+   "detail": "z 3.9, surfaces [31.6]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:326488",
+   "detail": "z 6.3, surfaces [31.3]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:326489",
+   "detail": "z 3.9, surfaces [32.1]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:326490",
+   "detail": "z 3.9, surfaces [32.9]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:326492",
+   "detail": "z 3.9, surfaces [32.7]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:326493",
+   "detail": "z 3.9, surfaces [31.7]"
+  },
+  {
+   "code": "duplicatePoint",
+   "ref": "takp:326494",
+   "detail": "same group and place as takp:326492"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:326494",
+   "detail": "z 3.9, surfaces [32.7]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:326496",
+   "detail": "z 3.9, surfaces [32.4]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:326498",
+   "detail": "z 3.9, surfaces [31.8]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:326502",
+   "detail": "z 3.9, surfaces [31.8]"
+  },
+  {
+   "code": "duplicatePoint",
+   "ref": "takp:326511",
+   "detail": "same group and place as takp:326498"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:326511",
+   "detail": "z 3.9, surfaces [31.8]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:326513",
+   "detail": "z -4.6, surfaces [31.4]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:326525",
+   "detail": "z -12, surfaces [-46.5]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:326532",
+   "detail": "z -12, surfaces [-43.2]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:1139",
+   "detail": "z -12, surfaces [-51.4]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:1140",
+   "detail": "z -12, surfaces [-49.2]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:5296",
+   "detail": "z -32767.88, surfaces [61.7]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:5316",
+   "detail": "z -32767.88, surfaces [36]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:5336",
+   "detail": "z -10, surfaces [-43.2]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:5475",
+   "detail": "z 168, surfaces [157.3,276.4]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:5646",
+   "detail": "z -10, surfaces [-47.3]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:21517",
+   "detail": "z -10, surfaces [-54.6]"
+  }
+ ]
+}

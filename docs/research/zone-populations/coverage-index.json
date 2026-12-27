@@ -1,0 +1,2182 @@
+{
+ "schemaVersion": 1,
+ "updated": "2026-12-26",
+ "excluded": [
+  {
+   "short": "gfaydark",
+   "reason": "Greater Faydark is being implemented in another session"
+  }
+ ],
+ "zones": [
+  {
+   "short": "southkarana",
+   "name": "Southern Plains of Karana",
+   "era": "launch-antonica-odus-faydwer",
+   "opened": "1999-03-16",
+   "revamped": null,
+   "eraConfidence": "medium",
+   "status": "researched, launch rates unresolved",
+   "counts": {
+    "takpPoints": 297,
+    "peqPoints": 228,
+    "takpGrids": 16,
+    "linkedPools": 4,
+    "rares": 28,
+    "raresWithPeriodName": 19,
+    "scriptedSpawns": 30,
+    "laterEraPoints": 13,
+    "classicPoints": 284,
+    "sourceIssues": 45
+   },
+   "transform": "(-y, z, x) * 0.3048",
+   "eqAtlasTextDate": "04/24/02",
+   "unresolved": [
+    "Whether the 78 second Quillmane pool and its weights existed in 1999. The earliest detailed account found is from 2005.",
+    "Launch-day weights, timers and exact points for every other cycle. No 1999 server data was found.",
+    "Whether Grgaraxx, listed by EQ Atlas in 2002, was a separate named. Neither database has it.",
+    "Which of the later-era named, including Sir Nandruar and Zrithsadioun, were added by which patch.",
+    "period names missing from both databases: Grgaraxx"
+   ],
+   "report": "zones/southkarana/README.md",
+   "research": "zones/southkarana/research.md",
+   "dataset": "zones/southkarana/takp.json"
+  },
+  {
+   "short": "butcher",
+   "name": "Butcherblock Mountains",
+   "era": "launch-antonica-odus-faydwer",
+   "opened": "1999-03-16",
+   "revamped": null,
+   "eraConfidence": "medium",
+   "status": "researched, launch rates unresolved",
+   "counts": {
+    "takpPoints": 339,
+    "peqPoints": 392,
+    "takpGrids": 16,
+    "linkedPools": 1,
+    "rares": 42,
+    "raresWithPeriodName": 0,
+    "scriptedSpawns": 6,
+    "laterEraPoints": 41,
+    "classicPoints": 298,
+    "sourceIssues": 37
+   },
+   "transform": "(-y, z, x) * 0.3048",
+   "eqAtlasTextDate": null,
+   "unresolved": [
+    "launch weights, timers and points",
+    "period names missing from both databases: Glubsink"
+   ],
+   "report": "zones/butcher/README.md",
+   "research": "zones/butcher/research.md",
+   "dataset": "zones/butcher/takp.json"
+  },
+  {
+   "short": "kaladima",
+   "name": "South Kaladim",
+   "era": "launch-antonica-odus-faydwer",
+   "opened": "1999-03-16",
+   "revamped": null,
+   "eraConfidence": "medium",
+   "status": "researched, launch rates unresolved",
+   "counts": {
+    "takpPoints": 49,
+    "peqPoints": 45,
+    "takpGrids": 10,
+    "linkedPools": 0,
+    "rares": 1,
+    "raresWithPeriodName": 0,
+    "scriptedSpawns": 2,
+    "laterEraPoints": 5,
+    "classicPoints": 44,
+    "sourceIssues": 0
+   },
+   "transform": "(-y, z, x) * 0.3048",
+   "eqAtlasTextDate": null,
+   "unresolved": [
+    "launch weights, timers and points"
+   ],
+   "report": "zones/kaladima/README.md",
+   "research": "zones/kaladima/research.md",
+   "dataset": "zones/kaladima/takp.json"
+  },
+  {
+   "short": "kaladimb",
+   "name": "North Kaladim",
+   "era": "launch-antonica-odus-faydwer",
+   "opened": "1999-03-16",
+   "revamped": null,
+   "eraConfidence": "medium",
+   "status": "researched, launch rates unresolved",
+   "counts": {
+    "takpPoints": 58,
+    "peqPoints": 53,
+    "takpGrids": 9,
+    "linkedPools": 0,
+    "rares": 6,
+    "raresWithPeriodName": 0,
+    "scriptedSpawns": 4,
+    "laterEraPoints": 8,
+    "classicPoints": 50,
+    "sourceIssues": 0
+   },
+   "transform": "(-y, z, x) * 0.3048",
+   "eqAtlasTextDate": null,
+   "unresolved": [
+    "launch weights, timers and points"
+   ],
+   "report": "zones/kaladimb/README.md",
+   "research": "zones/kaladimb/research.md",
+   "dataset": "zones/kaladimb/takp.json"
+  },
+  {
+   "short": "felwithea",
+   "name": "Northern Felwithe",
+   "era": "launch-antonica-odus-faydwer",
+   "opened": "1999-03-16",
+   "revamped": null,
+   "eraConfidence": "medium",
+   "status": "researched, launch rates unresolved",
+   "counts": {
+    "takpPoints": 69,
+    "peqPoints": 60,
+    "takpGrids": 7,
+    "linkedPools": 0,
+    "rares": 2,
+    "raresWithPeriodName": 0,
+    "scriptedSpawns": 2,
+    "laterEraPoints": 14,
+    "classicPoints": 55,
+    "sourceIssues": 0
+   },
+   "transform": "(-y, z, x) * 0.3048",
+   "eqAtlasTextDate": null,
+   "unresolved": [
+    "launch weights, timers and points"
+   ],
+   "report": "zones/felwithea/README.md",
+   "research": "zones/felwithea/research.md",
+   "dataset": "zones/felwithea/takp.json"
+  },
+  {
+   "short": "felwitheb",
+   "name": "Southern Felwithe",
+   "era": "launch-antonica-odus-faydwer",
+   "opened": "1999-03-16",
+   "revamped": null,
+   "eraConfidence": "medium",
+   "status": "researched, launch rates unresolved",
+   "counts": {
+    "takpPoints": 38,
+    "peqPoints": 35,
+    "takpGrids": 8,
+    "linkedPools": 0,
+    "rares": 0,
+    "raresWithPeriodName": 0,
+    "scriptedSpawns": 0,
+    "laterEraPoints": 5,
+    "classicPoints": 33,
+    "sourceIssues": 7
+   },
+   "transform": "(-y, z, x) * 0.3048",
+   "eqAtlasTextDate": null,
+   "unresolved": [
+    "launch weights, timers and points"
+   ],
+   "report": "zones/felwitheb/README.md",
+   "research": "zones/felwitheb/research.md",
+   "dataset": "zones/felwitheb/takp.json"
+  },
+  {
+   "short": "crushbone",
+   "name": "Clan Crushbone",
+   "era": "launch-antonica-odus-faydwer",
+   "opened": "1999-03-16",
+   "revamped": null,
+   "eraConfidence": "medium",
+   "status": "researched, launch rates unresolved",
+   "counts": {
+    "takpPoints": 101,
+    "peqPoints": 103,
+    "takpGrids": 7,
+    "linkedPools": 0,
+    "rares": 10,
+    "raresWithPeriodName": 0,
+    "scriptedSpawns": 1,
+    "laterEraPoints": 3,
+    "classicPoints": 98,
+    "sourceIssues": 2
+   },
+   "transform": "(-y, z, x) * 0.3048",
+   "eqAtlasTextDate": null,
+   "unresolved": [
+    "launch weights, timers and points",
+    "period names missing from both databases: Ambassador D'Vinn, Retion Brenclog"
+   ],
+   "report": "zones/crushbone/README.md",
+   "research": "zones/crushbone/research.md",
+   "dataset": "zones/crushbone/takp.json"
+  },
+  {
+   "short": "lfaydark",
+   "name": "Lesser Faydark",
+   "era": "launch-antonica-odus-faydwer",
+   "opened": "1999-03-16",
+   "revamped": null,
+   "eraConfidence": "medium",
+   "status": "researched, launch rates unresolved",
+   "counts": {
+    "takpPoints": 223,
+    "peqPoints": 218,
+    "takpGrids": 17,
+    "linkedPools": 0,
+    "rares": 43,
+    "raresWithPeriodName": 0,
+    "scriptedSpawns": 27,
+    "laterEraPoints": 23,
+    "classicPoints": 200,
+    "sourceIssues": 7
+   },
+   "transform": "(-y, z, x) * 0.3048",
+   "eqAtlasTextDate": null,
+   "unresolved": [
+    "launch weights, timers and points",
+    "period names missing from both databases: Whimsey Larktwitter, Tier'Dal  Prophet, Tier'Dal Princess"
+   ],
+   "report": "zones/lfaydark/README.md",
+   "research": "zones/lfaydark/research.md",
+   "dataset": "zones/lfaydark/takp.json"
+  },
+  {
+   "short": "steamfont",
+   "name": "Steamfont Mountains",
+   "era": "launch-antonica-odus-faydwer",
+   "opened": "1999-03-16",
+   "revamped": null,
+   "eraConfidence": "medium",
+   "status": "researched, launch rates unresolved",
+   "counts": {
+    "takpPoints": 309,
+    "peqPoints": 308,
+    "takpGrids": 24,
+    "linkedPools": 0,
+    "rares": 34,
+    "raresWithPeriodName": 0,
+    "scriptedSpawns": 41,
+    "laterEraPoints": 27,
+    "classicPoints": 282,
+    "sourceIssues": 11
+   },
+   "transform": "(-y, z, x) * 0.3048",
+   "eqAtlasTextDate": null,
+   "unresolved": [
+    "launch weights, timers and points",
+    "period names missing from both databases: several by the Windmills, Minotaur Hero"
+   ],
+   "report": "zones/steamfont/README.md",
+   "research": "zones/steamfont/research.md",
+   "dataset": "zones/steamfont/takp.json"
+  },
+  {
+   "short": "akanon",
+   "name": "Ak'Anon",
+   "era": "launch-antonica-odus-faydwer",
+   "opened": "1999-03-16",
+   "revamped": null,
+   "eraConfidence": "medium",
+   "status": "researched, launch rates unresolved",
+   "counts": {
+    "takpPoints": 235,
+    "peqPoints": 212,
+    "takpGrids": 37,
+    "linkedPools": 0,
+    "rares": 47,
+    "raresWithPeriodName": 0,
+    "scriptedSpawns": 76,
+    "laterEraPoints": 23,
+    "classicPoints": 212,
+    "sourceIssues": 7
+   },
+   "transform": "(-y, z, x) * 0.3048",
+   "eqAtlasTextDate": null,
+   "unresolved": [
+    "launch weights, timers and points"
+   ],
+   "report": "zones/akanon/README.md",
+   "research": "zones/akanon/research.md",
+   "dataset": "zones/akanon/takp.json"
+  },
+  {
+   "short": "mistmoore",
+   "name": "Castle Mistmoore",
+   "era": "launch-antonica-odus-faydwer",
+   "opened": "1999-03-16",
+   "revamped": null,
+   "eraConfidence": "medium",
+   "status": "researched, launch rates unresolved",
+   "counts": {
+    "takpPoints": 163,
+    "peqPoints": 173,
+    "takpGrids": 17,
+    "linkedPools": 0,
+    "rares": 26,
+    "raresWithPeriodName": 0,
+    "scriptedSpawns": 1,
+    "laterEraPoints": 9,
+    "classicPoints": 154,
+    "sourceIssues": 1
+   },
+   "transform": "(-y, z, x) * 0.3048",
+   "eqAtlasTextDate": null,
+   "unresolved": [
+    "launch weights, timers and points",
+    "period names missing from both databases: Mayong Mistmoore"
+   ],
+   "report": "zones/mistmoore/README.md",
+   "research": "zones/mistmoore/research.md",
+   "dataset": "zones/mistmoore/takp.json"
+  },
+  {
+   "short": "cauldron",
+   "name": "Dagnor's Cauldron",
+   "era": "launch-antonica-odus-faydwer",
+   "opened": "1999-03-16",
+   "revamped": null,
+   "eraConfidence": "medium",
+   "status": "researched, launch rates unresolved",
+   "counts": {
+    "takpPoints": 95,
+    "peqPoints": 70,
+    "takpGrids": 1,
+    "linkedPools": 1,
+    "rares": 8,
+    "raresWithPeriodName": 7,
+    "scriptedSpawns": 23,
+    "laterEraPoints": 2,
+    "classicPoints": 93,
+    "sourceIssues": 16
+   },
+   "transform": "(-y, z, x) * 0.3048",
+   "eqAtlasTextDate": "06/03/01",
+   "unresolved": [
+    "launch weights, timers and points",
+    "period names missing from both databases: Gundalthar Izuran, Corium Darkblade"
+   ],
+   "report": "zones/cauldron/README.md",
+   "research": "zones/cauldron/research.md",
+   "dataset": "zones/cauldron/takp.json"
+  },
+  {
+   "short": "unrest",
+   "name": "Estate of Unrest",
+   "era": "launch-antonica-odus-faydwer",
+   "opened": "1999-03-16",
+   "revamped": null,
+   "eraConfidence": "medium",
+   "status": "researched, launch rates unresolved",
+   "counts": {
+    "takpPoints": 124,
+    "peqPoints": 121,
+    "takpGrids": 20,
+    "linkedPools": 0,
+    "rares": 13,
+    "raresWithPeriodName": 3,
+    "scriptedSpawns": 13,
+    "laterEraPoints": 8,
+    "classicPoints": 116,
+    "sourceIssues": 5
+   },
+   "transform": "(-y, z, x) * 0.3048",
+   "eqAtlasTextDate": "09/05/01",
+   "unresolved": [
+    "launch weights, timers and points",
+    "period names missing from both databases: Shadowpincer (?), Khrix's Abomination"
+   ],
+   "report": "zones/unrest/README.md",
+   "research": "zones/unrest/research.md",
+   "dataset": "zones/unrest/takp.json"
+  },
+  {
+   "short": "kedge",
+   "name": "Kedge Keep",
+   "era": "classic-addition",
+   "opened": "1999-10-28",
+   "revamped": null,
+   "eraConfidence": "low",
+   "status": "researched, launch rates unresolved",
+   "counts": {
+    "takpPoints": 113,
+    "peqPoints": 111,
+    "takpGrids": 57,
+    "linkedPools": 0,
+    "rares": 22,
+    "raresWithPeriodName": 11,
+    "scriptedSpawns": 4,
+    "laterEraPoints": 2,
+    "classicPoints": 111,
+    "sourceIssues": 0
+   },
+   "transform": "(-y, z, x) * 0.3048",
+   "eqAtlasTextDate": "07/16/00",
+   "unresolved": [
+    "launch weights, timers and points"
+   ],
+   "report": "zones/kedge/README.md",
+   "research": "zones/kedge/research.md",
+   "dataset": "zones/kedge/takp.json"
+  },
+  {
+   "short": "oot",
+   "name": "Ocean of Tears",
+   "era": "launch-antonica-odus-faydwer",
+   "opened": "1999-03-16",
+   "revamped": null,
+   "eraConfidence": "medium",
+   "status": "researched, launch rates unresolved",
+   "counts": {
+    "takpPoints": 156,
+    "peqPoints": 186,
+    "takpGrids": 13,
+    "linkedPools": 0,
+    "rares": 43,
+    "raresWithPeriodName": 7,
+    "scriptedSpawns": 8,
+    "laterEraPoints": 6,
+    "classicPoints": 150,
+    "sourceIssues": 22
+   },
+   "transform": "(-y, z, x) * 0.3048",
+   "eqAtlasTextDate": "04/24/02",
+   "unresolved": [
+    "launch weights, timers and points",
+    "period names missing from both databases: Captain Surestout, Sentry Xyrinn, Soaring Brightfeather"
+   ],
+   "report": "zones/oot/README.md",
+   "research": "zones/oot/research.md",
+   "dataset": "zones/oot/takp.json"
+  },
+  {
+   "short": "freporte",
+   "name": "East Freeport",
+   "era": "launch-antonica-odus-faydwer",
+   "opened": "1999-03-16",
+   "revamped": null,
+   "eraConfidence": "medium",
+   "status": "researched, launch rates unresolved",
+   "counts": {
+    "takpPoints": 161,
+    "peqPoints": 182,
+    "takpGrids": 28,
+    "linkedPools": 0,
+    "rares": 29,
+    "raresWithPeriodName": 0,
+    "scriptedSpawns": 3,
+    "laterEraPoints": 12,
+    "classicPoints": 149,
+    "sourceIssues": 2
+   },
+   "transform": "(-y, z, x) * 0.3048",
+   "eqAtlasTextDate": null,
+   "unresolved": [
+    "launch weights, timers and points"
+   ],
+   "report": "zones/freporte/README.md",
+   "research": "zones/freporte/research.md",
+   "dataset": "zones/freporte/takp.json"
+  },
+  {
+   "short": "freportn",
+   "name": "North Freeport",
+   "era": "launch-antonica-odus-faydwer",
+   "opened": "1999-03-16",
+   "revamped": null,
+   "eraConfidence": "medium",
+   "status": "researched, launch rates unresolved",
+   "counts": {
+    "takpPoints": 114,
+    "peqPoints": 108,
+    "takpGrids": 12,
+    "linkedPools": 0,
+    "rares": 4,
+    "raresWithPeriodName": 0,
+    "scriptedSpawns": 16,
+    "laterEraPoints": 8,
+    "classicPoints": 106,
+    "sourceIssues": 2
+   },
+   "transform": "(-y, z, x) * 0.3048",
+   "eqAtlasTextDate": null,
+   "unresolved": [
+    "launch weights, timers and points"
+   ],
+   "report": "zones/freportn/README.md",
+   "research": "zones/freportn/research.md",
+   "dataset": "zones/freportn/takp.json"
+  },
+  {
+   "short": "freportw",
+   "name": "West Freeport",
+   "era": "launch-antonica-odus-faydwer",
+   "opened": "1999-03-16",
+   "revamped": null,
+   "eraConfidence": "medium",
+   "status": "researched, launch rates unresolved",
+   "counts": {
+    "takpPoints": 154,
+    "peqPoints": 187,
+    "takpGrids": 44,
+    "linkedPools": 0,
+    "rares": 14,
+    "raresWithPeriodName": 0,
+    "scriptedSpawns": 6,
+    "laterEraPoints": 12,
+    "classicPoints": 142,
+    "sourceIssues": 5
+   },
+   "transform": "(-y, z, x) * 0.3048",
+   "eqAtlasTextDate": null,
+   "unresolved": [
+    "launch weights, timers and points"
+   ],
+   "report": "zones/freportw/README.md",
+   "research": "zones/freportw/research.md",
+   "dataset": "zones/freportw/takp.json"
+  },
+  {
+   "short": "ecommons",
+   "name": "East Commonlands",
+   "era": "launch-antonica-odus-faydwer",
+   "opened": "1999-03-16",
+   "revamped": null,
+   "eraConfidence": "medium",
+   "status": "researched, launch rates unresolved",
+   "counts": {
+    "takpPoints": 202,
+    "peqPoints": 213,
+    "takpGrids": 147,
+    "linkedPools": 0,
+    "rares": 24,
+    "raresWithPeriodName": 0,
+    "scriptedSpawns": 1,
+    "laterEraPoints": 16,
+    "classicPoints": 186,
+    "sourceIssues": 10
+   },
+   "transform": "(-y, z, x) * 0.3048",
+   "eqAtlasTextDate": null,
+   "unresolved": [
+    "launch weights, timers and points",
+    "period names missing from both databases: Altunic Jarten, Squire Narl, wandering merchants"
+   ],
+   "report": "zones/ecommons/README.md",
+   "research": "zones/ecommons/research.md",
+   "dataset": "zones/ecommons/takp.json"
+  },
+  {
+   "short": "commons",
+   "name": "West Commonlands",
+   "era": "launch-antonica-odus-faydwer",
+   "opened": "1999-03-16",
+   "revamped": null,
+   "eraConfidence": "medium",
+   "status": "researched, launch rates unresolved",
+   "counts": {
+    "takpPoints": 151,
+    "peqPoints": 139,
+    "takpGrids": 6,
+    "linkedPools": 0,
+    "rares": 12,
+    "raresWithPeriodName": 0,
+    "scriptedSpawns": 5,
+    "laterEraPoints": 9,
+    "classicPoints": 142,
+    "sourceIssues": 2
+   },
+   "transform": "(-y, z, x) * 0.3048",
+   "eqAtlasTextDate": null,
+   "unresolved": [
+    "launch weights, timers and points",
+    "period names missing from both databases: Dragoon Zytl, named Barbarians, Apprentice I'Kalyn, Captain D'Irth, Evocationist Bir'Jeir, Lieutenant Ixev'a, Lieutenant  N'Xyr, Priestess A'Tzae, Priestess Sha'Har"
+   ],
+   "report": "zones/commons/README.md",
+   "research": "zones/commons/research.md",
+   "dataset": "zones/commons/takp.json"
+  },
+  {
+   "short": "befallen",
+   "name": "Befallen",
+   "era": "launch-antonica-odus-faydwer",
+   "opened": "1999-03-16",
+   "revamped": null,
+   "eraConfidence": "medium",
+   "status": "researched, launch rates unresolved",
+   "counts": {
+    "takpPoints": 131,
+    "peqPoints": 131,
+    "takpGrids": 1,
+    "linkedPools": 0,
+    "rares": 6,
+    "raresWithPeriodName": 2,
+    "scriptedSpawns": 7,
+    "laterEraPoints": 5,
+    "classicPoints": 126,
+    "sourceIssues": 3
+   },
+   "transform": "(-y, z, x) * 0.3048",
+   "eqAtlasTextDate": "07/19/01",
+   "unresolved": [
+    "launch weights, timers and points",
+    "period names missing from both databases: Commander Windstream, Gynok Moltar"
+   ],
+   "report": "zones/befallen/README.md",
+   "research": "zones/befallen/research.md",
+   "dataset": "zones/befallen/takp.json"
+  },
+  {
+   "short": "nektulos",
+   "name": "Nektulos Forest",
+   "era": "launch-antonica-odus-faydwer",
+   "opened": "1999-03-16",
+   "revamped": null,
+   "eraConfidence": "medium",
+   "status": "researched, launch rates unresolved",
+   "counts": {
+    "takpPoints": 275,
+    "peqPoints": 447,
+    "takpGrids": 19,
+    "linkedPools": 0,
+    "rares": 75,
+    "raresWithPeriodName": 0,
+    "scriptedSpawns": 0,
+    "laterEraPoints": 61,
+    "classicPoints": 214,
+    "sourceIssues": 22
+   },
+   "transform": "(-y, z, x) * 0.3048",
+   "eqAtlasTextDate": null,
+   "unresolved": [
+    "launch weights, timers and points",
+    "period names missing from both databases: Deputy Leatherfoot"
+   ],
+   "report": "zones/nektulos/README.md",
+   "research": "zones/nektulos/research.md",
+   "dataset": "zones/nektulos/takp.json"
+  },
+  {
+   "short": "neriaka",
+   "name": "Neriak Foreign Quarter",
+   "era": "launch-antonica-odus-faydwer",
+   "opened": "1999-03-16",
+   "revamped": null,
+   "eraConfidence": "medium",
+   "status": "researched, launch rates unresolved",
+   "counts": {
+    "takpPoints": 58,
+    "peqPoints": 59,
+    "takpGrids": 11,
+    "linkedPools": 0,
+    "rares": 14,
+    "raresWithPeriodName": 0,
+    "scriptedSpawns": 0,
+    "laterEraPoints": 4,
+    "classicPoints": 54,
+    "sourceIssues": 1
+   },
+   "transform": "(-y, z, x) * 0.3048",
+   "eqAtlasTextDate": null,
+   "unresolved": [
+    "launch weights, timers and points"
+   ],
+   "report": "zones/neriaka/README.md",
+   "research": "zones/neriaka/research.md",
+   "dataset": "zones/neriaka/takp.json"
+  },
+  {
+   "short": "neriakb",
+   "name": "Neriak Commons",
+   "era": "launch-antonica-odus-faydwer",
+   "opened": "1999-03-16",
+   "revamped": null,
+   "eraConfidence": "medium",
+   "status": "researched, launch rates unresolved",
+   "counts": {
+    "takpPoints": 102,
+    "peqPoints": 96,
+    "takpGrids": 19,
+    "linkedPools": 0,
+    "rares": 12,
+    "raresWithPeriodName": 0,
+    "scriptedSpawns": 4,
+    "laterEraPoints": 12,
+    "classicPoints": 90,
+    "sourceIssues": 4
+   },
+   "transform": "(-y, z, x) * 0.3048",
+   "eqAtlasTextDate": null,
+   "unresolved": [
+    "launch weights, timers and points"
+   ],
+   "report": "zones/neriakb/README.md",
+   "research": "zones/neriakb/research.md",
+   "dataset": "zones/neriakb/takp.json"
+  },
+  {
+   "short": "neriakc",
+   "name": "Neriak Third Gate",
+   "era": "launch-antonica-odus-faydwer",
+   "opened": "1999-03-16",
+   "revamped": null,
+   "eraConfidence": "medium",
+   "status": "researched, launch rates unresolved",
+   "counts": {
+    "takpPoints": 90,
+    "peqPoints": 86,
+    "takpGrids": 16,
+    "linkedPools": 0,
+    "rares": 22,
+    "raresWithPeriodName": 0,
+    "scriptedSpawns": 1,
+    "laterEraPoints": 10,
+    "classicPoints": 80,
+    "sourceIssues": 0
+   },
+   "transform": "(-y, z, x) * 0.3048",
+   "eqAtlasTextDate": null,
+   "unresolved": [
+    "launch weights, timers and points"
+   ],
+   "report": "zones/neriakc/README.md",
+   "research": "zones/neriakc/research.md",
+   "dataset": "zones/neriakc/takp.json"
+  },
+  {
+   "short": "lavastorm",
+   "name": "Lavastorm Mountains",
+   "era": "launch-antonica-odus-faydwer",
+   "opened": "1999-03-16",
+   "revamped": null,
+   "eraConfidence": "medium",
+   "status": "researched, launch rates unresolved",
+   "counts": {
+    "takpPoints": 107,
+    "peqPoints": 107,
+    "takpGrids": 85,
+    "linkedPools": 0,
+    "rares": 9,
+    "raresWithPeriodName": 0,
+    "scriptedSpawns": 1,
+    "laterEraPoints": 9,
+    "classicPoints": 98,
+    "sourceIssues": 0
+   },
+   "transform": "(-y, z, x) * 0.3048",
+   "eqAtlasTextDate": null,
+   "unresolved": [
+    "launch weights, timers and points",
+    "period names missing from both databases: Gypsies at camp, Druid merchant, Eejag"
+   ],
+   "report": "zones/lavastorm/README.md",
+   "research": "zones/lavastorm/research.md",
+   "dataset": "zones/lavastorm/takp.json"
+  },
+  {
+   "short": "najena",
+   "name": "Najena",
+   "era": "launch-antonica-odus-faydwer",
+   "opened": "1999-03-16",
+   "revamped": null,
+   "eraConfidence": "medium",
+   "status": "researched, launch rates unresolved",
+   "counts": {
+    "takpPoints": 114,
+    "peqPoints": 109,
+    "takpGrids": 10,
+    "linkedPools": 0,
+    "rares": 13,
+    "raresWithPeriodName": 0,
+    "scriptedSpawns": 4,
+    "laterEraPoints": 7,
+    "classicPoints": 107,
+    "sourceIssues": 0
+   },
+   "transform": "(-y, z, x) * 0.3048",
+   "eqAtlasTextDate": null,
+   "unresolved": [
+    "launch weights, timers and points",
+    "period names missing from both databases: Linare Parlone, Widow Mistress"
+   ],
+   "report": "zones/najena/README.md",
+   "research": "zones/najena/research.md",
+   "dataset": "zones/najena/takp.json"
+  },
+  {
+   "short": "soldunga",
+   "name": "Solusek's Eye",
+   "era": "launch-antonica-odus-faydwer",
+   "opened": "1999-03-16",
+   "revamped": null,
+   "eraConfidence": "medium",
+   "status": "researched, launch rates unresolved",
+   "counts": {
+    "takpPoints": 186,
+    "peqPoints": 184,
+    "takpGrids": 23,
+    "linkedPools": 0,
+    "rares": 36,
+    "raresWithPeriodName": 0,
+    "scriptedSpawns": 0,
+    "laterEraPoints": 0,
+    "classicPoints": 186,
+    "sourceIssues": 1
+   },
+   "transform": "(-y, z, x) * 0.3048",
+   "eqAtlasTextDate": null,
+   "unresolved": [
+    "launch weights, timers and points",
+    "period names missing from both databases: Captain Bipnupple"
+   ],
+   "report": "zones/soldunga/README.md",
+   "research": "zones/soldunga/research.md",
+   "dataset": "zones/soldunga/takp.json"
+  },
+  {
+   "short": "soldungb",
+   "name": "Nagafen's Lair",
+   "era": "launch-antonica-odus-faydwer",
+   "opened": "1999-03-16",
+   "revamped": null,
+   "eraConfidence": "medium",
+   "status": "researched, launch rates unresolved",
+   "counts": {
+    "takpPoints": 119,
+    "peqPoints": 114,
+    "takpGrids": 25,
+    "linkedPools": 0,
+    "rares": 18,
+    "raresWithPeriodName": 0,
+    "scriptedSpawns": 3,
+    "laterEraPoints": 5,
+    "classicPoints": 114,
+    "sourceIssues": 49
+   },
+   "transform": "(-y, z, x) * 0.3048",
+   "eqAtlasTextDate": null,
+   "unresolved": [
+    "launch weights, timers and points",
+    "period names missing from both databases: Midghh the Dark (?)"
+   ],
+   "report": "zones/soldungb/README.md",
+   "research": "zones/soldungb/research.md",
+   "dataset": "zones/soldungb/takp.json"
+  },
+  {
+   "short": "soltemple",
+   "name": "Temple of Solusek Ro",
+   "era": "classic-addition",
+   "opened": "1999-10-13",
+   "revamped": null,
+   "eraConfidence": "high",
+   "status": "researched, launch rates unresolved",
+   "counts": {
+    "takpPoints": 48,
+    "peqPoints": 48,
+    "takpGrids": 6,
+    "linkedPools": 0,
+    "rares": 2,
+    "raresWithPeriodName": 0,
+    "scriptedSpawns": 16,
+    "laterEraPoints": 5,
+    "classicPoints": 43,
+    "sourceIssues": 0
+   },
+   "transform": "(-y, z, x) * 0.3048",
+   "eqAtlasTextDate": null,
+   "unresolved": [
+    "launch weights, timers and points"
+   ],
+   "report": "zones/soltemple/README.md",
+   "research": "zones/soltemple/research.md",
+   "dataset": "zones/soltemple/takp.json"
+  },
+  {
+   "short": "nro",
+   "name": "Northern Desert of Ro",
+   "era": "launch-antonica-odus-faydwer",
+   "opened": "1999-03-16",
+   "revamped": null,
+   "eraConfidence": "medium",
+   "status": "researched, launch rates unresolved",
+   "counts": {
+    "takpPoints": 146,
+    "peqPoints": 164,
+    "takpGrids": 3,
+    "linkedPools": 0,
+    "rares": 12,
+    "raresWithPeriodName": 0,
+    "scriptedSpawns": 4,
+    "laterEraPoints": 2,
+    "classicPoints": 144,
+    "sourceIssues": 12
+   },
+   "transform": "(-y, z, x) * 0.3048",
+   "eqAtlasTextDate": null,
+   "unresolved": [
+    "launch weights, timers and points",
+    "period names missing from both databases: Widow Mite"
+   ],
+   "report": "zones/nro/README.md",
+   "research": "zones/nro/research.md",
+   "dataset": "zones/nro/takp.json"
+  },
+  {
+   "short": "oasis",
+   "name": "Oasis of Marr",
+   "era": "launch-antonica-odus-faydwer",
+   "opened": "1999-03-16",
+   "revamped": null,
+   "eraConfidence": "medium",
+   "status": "researched, launch rates unresolved",
+   "counts": {
+    "takpPoints": 165,
+    "peqPoints": 156,
+    "takpGrids": 2,
+    "linkedPools": 0,
+    "rares": 10,
+    "raresWithPeriodName": 0,
+    "scriptedSpawns": 0,
+    "laterEraPoints": 4,
+    "classicPoints": 161,
+    "sourceIssues": 18
+   },
+   "transform": "(-y, z, x) * 0.3048",
+   "eqAtlasTextDate": null,
+   "unresolved": [
+    "launch weights, timers and points"
+   ],
+   "report": "zones/oasis/README.md",
+   "research": "zones/oasis/research.md",
+   "dataset": "zones/oasis/takp.json"
+  },
+  {
+   "short": "sro",
+   "name": "Southern Desert of Ro",
+   "era": "launch-antonica-odus-faydwer",
+   "opened": "1999-03-16",
+   "revamped": null,
+   "eraConfidence": "medium",
+   "status": "researched, launch rates unresolved",
+   "counts": {
+    "takpPoints": 141,
+    "peqPoints": 234,
+    "takpGrids": 2,
+    "linkedPools": 1,
+    "rares": 9,
+    "raresWithPeriodName": 0,
+    "scriptedSpawns": 9,
+    "laterEraPoints": 5,
+    "classicPoints": 136,
+    "sourceIssues": 12
+   },
+   "transform": "(-y, z, x) * 0.3048",
+   "eqAtlasTextDate": null,
+   "unresolved": [
+    "launch weights, timers and points",
+    "period names missing from both databases: Young Ronin"
+   ],
+   "report": "zones/sro/README.md",
+   "research": "zones/sro/research.md",
+   "dataset": "zones/sro/takp.json"
+  },
+  {
+   "short": "innothule",
+   "name": "Innothule Swamp",
+   "era": "launch-antonica-odus-faydwer",
+   "opened": "1999-03-16",
+   "revamped": null,
+   "eraConfidence": "medium",
+   "status": "researched, launch rates unresolved",
+   "counts": {
+    "takpPoints": 225,
+    "peqPoints": 183,
+    "takpGrids": 6,
+    "linkedPools": 1,
+    "rares": 27,
+    "raresWithPeriodName": 4,
+    "scriptedSpawns": 2,
+    "laterEraPoints": 4,
+    "classicPoints": 221,
+    "sourceIssues": 23
+   },
+   "transform": "(-y, z, x) * 0.3048",
+   "eqAtlasTextDate": "02/08/03",
+   "unresolved": [
+    "launch weights, timers and points",
+    "period names missing from both databases: Bunk Oden, Jyle Windstrider, ? Kinsle, Jojounga, Troll Captain"
+   ],
+   "report": "zones/innothule/README.md",
+   "research": "zones/innothule/research.md",
+   "dataset": "zones/innothule/takp.json"
+  },
+  {
+   "short": "grobb",
+   "name": "Grobb",
+   "era": "launch-antonica-odus-faydwer",
+   "opened": "1999-03-16",
+   "revamped": null,
+   "eraConfidence": "medium",
+   "status": "researched, launch rates unresolved",
+   "counts": {
+    "takpPoints": 90,
+    "peqPoints": 97,
+    "takpGrids": 5,
+    "linkedPools": 0,
+    "rares": 1,
+    "raresWithPeriodName": 0,
+    "scriptedSpawns": 6,
+    "laterEraPoints": 10,
+    "classicPoints": 80,
+    "sourceIssues": 11
+   },
+   "transform": "(-y, z, x) * 0.3048",
+   "eqAtlasTextDate": "12/21/01",
+   "unresolved": [
+    "launch weights, timers and points"
+   ],
+   "report": "zones/grobb/README.md",
+   "research": "zones/grobb/research.md",
+   "dataset": "zones/grobb/takp.json"
+  },
+  {
+   "short": "guktop",
+   "name": "Upper Guk",
+   "era": "launch-antonica-odus-faydwer",
+   "opened": "1999-03-16",
+   "revamped": null,
+   "eraConfidence": "medium",
+   "status": "researched, launch rates unresolved",
+   "counts": {
+    "takpPoints": 249,
+    "peqPoints": 240,
+    "takpGrids": 42,
+    "linkedPools": 0,
+    "rares": 19,
+    "raresWithPeriodName": 0,
+    "scriptedSpawns": 32,
+    "laterEraPoints": 1,
+    "classicPoints": 248,
+    "sourceIssues": 2
+   },
+   "transform": "(-y, z, x) * 0.3048",
+   "eqAtlasTextDate": "04/17/00",
+   "unresolved": [
+    "launch weights, timers and points",
+    "period names missing from both databases: Froglok Squire"
+   ],
+   "report": "zones/guktop/README.md",
+   "research": "zones/guktop/research.md",
+   "dataset": "zones/guktop/takp.json"
+  },
+  {
+   "short": "gukbottom",
+   "name": "Lower Guk",
+   "era": "launch-antonica-odus-faydwer",
+   "opened": "1999-03-16",
+   "revamped": null,
+   "eraConfidence": "medium",
+   "status": "researched, launch rates unresolved",
+   "counts": {
+    "takpPoints": 278,
+    "peqPoints": 228,
+    "takpGrids": 63,
+    "linkedPools": 1,
+    "rares": 32,
+    "raresWithPeriodName": 20,
+    "scriptedSpawns": 1,
+    "laterEraPoints": 0,
+    "classicPoints": 278,
+    "sourceIssues": 6
+   },
+   "transform": "(-y, z, x) * 0.3048",
+   "eqAtlasTextDate": "07/17/00",
+   "unresolved": [
+    "launch weights, timers and points",
+    "period names missing from both databases: Brother Raster, Froglok Priest"
+   ],
+   "report": "zones/gukbottom/README.md",
+   "research": "zones/gukbottom/research.md",
+   "dataset": "zones/gukbottom/takp.json"
+  },
+  {
+   "short": "feerrott",
+   "name": "The Feerrott",
+   "era": "launch-antonica-odus-faydwer",
+   "opened": "1999-03-16",
+   "revamped": null,
+   "eraConfidence": "medium",
+   "status": "researched, launch rates unresolved",
+   "counts": {
+    "takpPoints": 363,
+    "peqPoints": 398,
+    "takpGrids": 8,
+    "linkedPools": 0,
+    "rares": 25,
+    "raresWithPeriodName": 9,
+    "scriptedSpawns": 6,
+    "laterEraPoints": 58,
+    "classicPoints": 305,
+    "sourceIssues": 52
+   },
+   "transform": "(-y, z, x) * 0.3048",
+   "eqAtlasTextDate": "04/24/02",
+   "unresolved": [
+    "launch weights, timers and points",
+    "period names missing from both databases: Dark Assassin, Evil Enchantress, Roror (Lizard  Man, priest of Cazic-Thule), Thal Tae Ew Cenobite"
+   ],
+   "report": "zones/feerrott/README.md",
+   "research": "zones/feerrott/research.md",
+   "dataset": "zones/feerrott/takp.json"
+  },
+  {
+   "short": "oggok",
+   "name": "Oggok",
+   "era": "launch-antonica-odus-faydwer",
+   "opened": "1999-03-16",
+   "revamped": null,
+   "eraConfidence": "medium",
+   "status": "researched, launch rates unresolved",
+   "counts": {
+    "takpPoints": 82,
+    "peqPoints": 74,
+    "takpGrids": 5,
+    "linkedPools": 0,
+    "rares": 2,
+    "raresWithPeriodName": 0,
+    "scriptedSpawns": 2,
+    "laterEraPoints": 17,
+    "classicPoints": 65,
+    "sourceIssues": 1
+   },
+   "transform": "(-y, z, x) * 0.3048",
+   "eqAtlasTextDate": "12/23/01",
+   "unresolved": [
+    "launch weights, timers and points"
+   ],
+   "report": "zones/oggok/README.md",
+   "research": "zones/oggok/research.md",
+   "dataset": "zones/oggok/takp.json"
+  },
+  {
+   "short": "cazicthule",
+   "name": "Temple of Cazic-Thule",
+   "era": "launch-antonica-odus-faydwer",
+   "opened": "1999-03-16",
+   "revamped": null,
+   "eraConfidence": "medium",
+   "status": "researched, launch rates unresolved",
+   "counts": {
+    "takpPoints": 524,
+    "peqPoints": 285,
+    "takpGrids": 173,
+    "linkedPools": 0,
+    "rares": 70,
+    "raresWithPeriodName": 0,
+    "scriptedSpawns": 107,
+    "laterEraPoints": 318,
+    "classicPoints": 206,
+    "sourceIssues": 10
+   },
+   "transform": "(-y, z, x) * 0.3048",
+   "eqAtlasTextDate": "06/18/02",
+   "unresolved": [
+    "launch weights, timers and points",
+    "population before the revamp"
+   ],
+   "report": "zones/cazicthule/README.md",
+   "research": "zones/cazicthule/research.md",
+   "dataset": "zones/cazicthule/takp.json"
+  },
+  {
+   "short": "rathemtn",
+   "name": "Rathe Mountains",
+   "era": "launch-antonica-odus-faydwer",
+   "opened": "1999-03-16",
+   "revamped": null,
+   "eraConfidence": "medium",
+   "status": "researched, launch rates unresolved",
+   "counts": {
+    "takpPoints": 236,
+    "peqPoints": 395,
+    "takpGrids": 5,
+    "linkedPools": 5,
+    "rares": 60,
+    "raresWithPeriodName": 15,
+    "scriptedSpawns": 25,
+    "laterEraPoints": 17,
+    "classicPoints": 219,
+    "sourceIssues": 57
+   },
+   "transform": "(-y, z, x) * 0.3048",
+   "eqAtlasTextDate": "04/24/02",
+   "unresolved": [
+    "launch weights, timers and points",
+    "period names missing from both databases: Grazhak the Berserker"
+   ],
+   "report": "zones/rathemtn/README.md",
+   "research": "zones/rathemtn/research.md",
+   "dataset": "zones/rathemtn/takp.json"
+  },
+  {
+   "short": "lakerathe",
+   "name": "Lake Rathetear",
+   "era": "launch-antonica-odus-faydwer",
+   "opened": "1999-03-16",
+   "revamped": null,
+   "eraConfidence": "medium",
+   "status": "researched, launch rates unresolved",
+   "counts": {
+    "takpPoints": 138,
+    "peqPoints": 125,
+    "takpGrids": 3,
+    "linkedPools": 0,
+    "rares": 24,
+    "raresWithPeriodName": 2,
+    "scriptedSpawns": 24,
+    "laterEraPoints": 13,
+    "classicPoints": 125,
+    "sourceIssues": 11
+   },
+   "transform": "(-y, z, x) * 0.3048",
+   "eqAtlasTextDate": "04/19/01",
+   "unresolved": [
+    "launch weights, timers and points",
+    "period names missing from both databases: Prince Kyrmit Keroppi, Megaladon, Turgen the Reliant, Lord Bergugle"
+   ],
+   "report": "zones/lakerathe/README.md",
+   "research": "zones/lakerathe/research.md",
+   "dataset": "zones/lakerathe/takp.json"
+  },
+  {
+   "short": "arena",
+   "name": "The Arena",
+   "era": "launch-antonica-odus-faydwer",
+   "opened": "1999-03-16",
+   "revamped": null,
+   "eraConfidence": "medium",
+   "status": "researched, launch rates unresolved",
+   "counts": {
+    "takpPoints": 1,
+    "peqPoints": 5,
+    "takpGrids": 0,
+    "linkedPools": 0,
+    "rares": 0,
+    "raresWithPeriodName": 0,
+    "scriptedSpawns": 0,
+    "laterEraPoints": 1,
+    "classicPoints": 0,
+    "sourceIssues": 0
+   },
+   "transform": null,
+   "eqAtlasTextDate": "10/29/99",
+   "unresolved": [
+    "launch weights, timers and points",
+    "period names missing from both databases: none"
+   ],
+   "report": "zones/arena/README.md",
+   "research": "zones/arena/research.md",
+   "dataset": "zones/arena/takp.json"
+  },
+  {
+   "short": "paw",
+   "name": "Lair of the Splitpaw",
+   "era": "launch-antonica-odus-faydwer",
+   "opened": "1999-03-16",
+   "revamped": "2000-04-10",
+   "eraConfidence": "high",
+   "status": "researched, launch rates unresolved",
+   "counts": {
+    "takpPoints": 308,
+    "peqPoints": 172,
+    "takpGrids": 18,
+    "linkedPools": 0,
+    "rares": 20,
+    "raresWithPeriodName": 5,
+    "scriptedSpawns": 2,
+    "laterEraPoints": 170,
+    "classicPoints": 138,
+    "sourceIssues": 0
+   },
+   "transform": "(-y, z, x) * 0.3048",
+   "eqAtlasTextDate": "05/27/01",
+   "unresolved": [
+    "launch weights, timers and points",
+    "population before the revamp",
+    "period names missing from both databases: Ischva Mal"
+   ],
+   "report": "zones/paw/README.md",
+   "research": "zones/paw/research.md",
+   "dataset": "zones/paw/takp.json"
+  },
+  {
+   "short": "kithicor",
+   "name": "Kithicor Forest",
+   "era": "launch-antonica-odus-faydwer",
+   "opened": "1999-03-16",
+   "revamped": null,
+   "eraConfidence": "medium",
+   "status": "researched, launch rates unresolved",
+   "counts": {
+    "takpPoints": 482,
+    "peqPoints": 231,
+    "takpGrids": 10,
+    "linkedPools": 0,
+    "rares": 47,
+    "raresWithPeriodName": 5,
+    "scriptedSpawns": 97,
+    "laterEraPoints": 148,
+    "classicPoints": 334,
+    "sourceIssues": 16
+   },
+   "transform": "(-y, z, x) * 0.3048",
+   "eqAtlasTextDate": "02/07/01",
+   "unresolved": [
+    "launch weights, timers and points",
+    "population before the revamp",
+    "period names missing from both databases: Renkil Gan'Shralok, Eennot, Regis, Kobb, Dark Elf NPC's"
+   ],
+   "report": "zones/kithicor/README.md",
+   "research": "zones/kithicor/research.md",
+   "dataset": "zones/kithicor/takp.json"
+  },
+  {
+   "short": "rivervale",
+   "name": "Rivervale",
+   "era": "launch-antonica-odus-faydwer",
+   "opened": "1999-03-16",
+   "revamped": null,
+   "eraConfidence": "medium",
+   "status": "researched, launch rates unresolved",
+   "counts": {
+    "takpPoints": 125,
+    "peqPoints": 111,
+    "takpGrids": 8,
+    "linkedPools": 0,
+    "rares": 12,
+    "raresWithPeriodName": 0,
+    "scriptedSpawns": 0,
+    "laterEraPoints": 19,
+    "classicPoints": 106,
+    "sourceIssues": 21
+   },
+   "transform": "(-y, z, x) * 0.3048",
+   "eqAtlasTextDate": "04/10/02",
+   "unresolved": [
+    "launch weights, timers and points"
+   ],
+   "report": "zones/rivervale/README.md",
+   "research": "zones/rivervale/research.md",
+   "dataset": "zones/rivervale/takp.json"
+  },
+  {
+   "short": "misty",
+   "name": "Misty Thicket",
+   "era": "launch-antonica-odus-faydwer",
+   "opened": "1999-03-16",
+   "revamped": null,
+   "eraConfidence": "medium",
+   "status": "researched, launch rates unresolved",
+   "counts": {
+    "takpPoints": 230,
+    "peqPoints": 246,
+    "takpGrids": 7,
+    "linkedPools": 0,
+    "rares": 39,
+    "raresWithPeriodName": 5,
+    "scriptedSpawns": 6,
+    "laterEraPoints": 37,
+    "classicPoints": 193,
+    "sourceIssues": 5
+   },
+   "transform": "(-y, z, x) * 0.3048",
+   "eqAtlasTextDate": "04/10/02",
+   "unresolved": [
+    "launch weights, timers and points",
+    "period names missing from both databases: Slaythe"
+   ],
+   "report": "zones/misty/README.md",
+   "research": "zones/misty/research.md",
+   "dataset": "zones/misty/takp.json"
+  },
+  {
+   "short": "runnyeye",
+   "name": "Clan Runnyeye",
+   "era": "launch-antonica-odus-faydwer",
+   "opened": "1999-03-16",
+   "revamped": null,
+   "eraConfidence": "medium",
+   "status": "researched, launch rates unresolved",
+   "counts": {
+    "takpPoints": 349,
+    "peqPoints": 151,
+    "takpGrids": 74,
+    "linkedPools": 0,
+    "rares": 17,
+    "raresWithPeriodName": 3,
+    "scriptedSpawns": 4,
+    "laterEraPoints": 173,
+    "classicPoints": 176,
+    "sourceIssues": 2
+   },
+   "transform": "(-y, z, x) * 0.3048",
+   "eqAtlasTextDate": "05/31/01",
+   "unresolved": [
+    "launch weights, timers and points",
+    "population before the revamp"
+   ],
+   "report": "zones/runnyeye/README.md",
+   "research": "zones/runnyeye/research.md",
+   "dataset": "zones/runnyeye/takp.json"
+  },
+  {
+   "short": "beholder",
+   "name": "Gorge of King Xorbb",
+   "era": "launch-antonica-odus-faydwer",
+   "opened": "1999-03-16",
+   "revamped": null,
+   "eraConfidence": "medium",
+   "status": "researched, launch rates unresolved",
+   "counts": {
+    "takpPoints": 44,
+    "peqPoints": 45,
+    "takpGrids": 32,
+    "linkedPools": 0,
+    "rares": 10,
+    "raresWithPeriodName": 6,
+    "scriptedSpawns": 0,
+    "laterEraPoints": 3,
+    "classicPoints": 41,
+    "sourceIssues": 20
+   },
+   "transform": "(-y, z, x) * 0.3048",
+   "eqAtlasTextDate": "09/17/00",
+   "unresolved": [
+    "launch weights, timers and points",
+    "period names missing from both databases: Lord Syrtil, Lord Soptyver, Brahm"
+   ],
+   "report": "zones/beholder/README.md",
+   "research": "zones/beholder/research.md",
+   "dataset": "zones/beholder/takp.json"
+  },
+  {
+   "short": "highpass",
+   "name": "Highpass Hold",
+   "era": "launch-antonica-odus-faydwer",
+   "opened": "1999-03-16",
+   "revamped": null,
+   "eraConfidence": "medium",
+   "status": "researched, launch rates unresolved",
+   "counts": {
+    "takpPoints": 135,
+    "peqPoints": 110,
+    "takpGrids": 16,
+    "linkedPools": 6,
+    "rares": 26,
+    "raresWithPeriodName": 2,
+    "scriptedSpawns": 5,
+    "laterEraPoints": 6,
+    "classicPoints": 129,
+    "sourceIssues": 2
+   },
+   "transform": "(-y, z, x) * 0.3048",
+   "eqAtlasTextDate": "07/11/00",
+   "unresolved": [
+    "launch weights, timers and points",
+    "period names missing from both databases: Dyllin Starshine, Hagnis Shralock (named Orc), many named NPC's in towns"
+   ],
+   "report": "zones/highpass/README.md",
+   "research": "zones/highpass/research.md",
+   "dataset": "zones/highpass/takp.json"
+  },
+  {
+   "short": "highkeep",
+   "name": "High Keep",
+   "era": "launch-antonica-odus-faydwer",
+   "opened": "1999-03-16",
+   "revamped": null,
+   "eraConfidence": "medium",
+   "status": "researched, launch rates unresolved",
+   "counts": {
+    "takpPoints": 113,
+    "peqPoints": 110,
+    "takpGrids": 9,
+    "linkedPools": 0,
+    "rares": 21,
+    "raresWithPeriodName": 0,
+    "scriptedSpawns": 9,
+    "laterEraPoints": 5,
+    "classicPoints": 108,
+    "sourceIssues": 0
+   },
+   "transform": "(-y, z, x) * 0.3048",
+   "eqAtlasTextDate": "09/01/01",
+   "unresolved": [
+    "launch weights, timers and points",
+    "period names missing from both databases: Oven"
+   ],
+   "report": "zones/highkeep/README.md",
+   "research": "zones/highkeep/research.md",
+   "dataset": "zones/highkeep/takp.json"
+  },
+  {
+   "short": "eastkarana",
+   "name": "Eastern Plains of Karana",
+   "era": "launch-antonica-odus-faydwer",
+   "opened": "1999-03-16",
+   "revamped": null,
+   "eraConfidence": "medium",
+   "status": "researched, launch rates unresolved",
+   "counts": {
+    "takpPoints": 213,
+    "peqPoints": 221,
+    "takpGrids": 11,
+    "linkedPools": 0,
+    "rares": 54,
+    "raresWithPeriodName": 6,
+    "scriptedSpawns": 22,
+    "laterEraPoints": 9,
+    "classicPoints": 204,
+    "sourceIssues": 7
+   },
+   "transform": "(-y, z, x) * 0.3048",
+   "eqAtlasTextDate": "03/13/01",
+   "unresolved": [
+    "launch weights, timers and points",
+    "period names missing from both databases: Chief SaNre'Rexxa, Grennix Mucktail, Jairn"
+   ],
+   "report": "zones/eastkarana/README.md",
+   "research": "zones/eastkarana/research.md",
+   "dataset": "zones/eastkarana/takp.json"
+  },
+  {
+   "short": "northkarana",
+   "name": "Northern Plains of Karana",
+   "era": "launch-antonica-odus-faydwer",
+   "opened": "1999-03-16",
+   "revamped": null,
+   "eraConfidence": "medium",
+   "status": "researched, launch rates unresolved",
+   "counts": {
+    "takpPoints": 177,
+    "peqPoints": 156,
+    "takpGrids": 6,
+    "linkedPools": 1,
+    "rares": 29,
+    "raresWithPeriodName": 6,
+    "scriptedSpawns": 15,
+    "laterEraPoints": 8,
+    "classicPoints": 169,
+    "sourceIssues": 14
+   },
+   "transform": "(-y, z, x) * 0.3048",
+   "eqAtlasTextDate": "08/12/02",
+   "unresolved": [
+    "launch weights, timers and points",
+    "period names missing from both databases: the Fangbreakers, Druid Trainer"
+   ],
+   "report": "zones/northkarana/README.md",
+   "research": "zones/northkarana/research.md",
+   "dataset": "zones/northkarana/takp.json"
+  },
+  {
+   "short": "qey2hh1",
+   "name": "Western Plains of Karana",
+   "era": "launch-antonica-odus-faydwer",
+   "opened": "1999-03-16",
+   "revamped": null,
+   "eraConfidence": "medium",
+   "status": "researched, launch rates unresolved",
+   "counts": {
+    "takpPoints": 287,
+    "peqPoints": 295,
+    "takpGrids": 16,
+    "linkedPools": 0,
+    "rares": 59,
+    "raresWithPeriodName": 2,
+    "scriptedSpawns": 17,
+    "laterEraPoints": 16,
+    "classicPoints": 271,
+    "sourceIssues": 9
+   },
+   "transform": "(-y, z, x) * 0.3048",
+   "eqAtlasTextDate": "11/29/00",
+   "unresolved": [
+    "launch weights, timers and points",
+    "period names missing from both databases: Qeynos guards, Brothers Trintle, the Miller  family, Froon and Choon, Gindlin Tox Fodder, Thracken Grifton"
+   ],
+   "report": "zones/qey2hh1/README.md",
+   "research": "zones/qey2hh1/research.md",
+   "dataset": "zones/qey2hh1/takp.json"
+  },
+  {
+   "short": "qeytoqrg",
+   "name": "Qeynos Hills",
+   "era": "launch-antonica-odus-faydwer",
+   "opened": "1999-03-16",
+   "revamped": null,
+   "eraConfidence": "medium",
+   "status": "researched, launch rates unresolved",
+   "counts": {
+    "takpPoints": 187,
+    "peqPoints": 180,
+    "takpGrids": 18,
+    "linkedPools": 0,
+    "rares": 27,
+    "raresWithPeriodName": 0,
+    "scriptedSpawns": 4,
+    "laterEraPoints": 8,
+    "classicPoints": 179,
+    "sourceIssues": 54
+   },
+   "transform": "(-y, z, x) * 0.3048",
+   "eqAtlasTextDate": null,
+   "unresolved": [
+    "launch weights, timers and points",
+    "period names missing from both databases: Chandra Miller, Defiled Grizzly, Pyzjin"
+   ],
+   "report": "zones/qeytoqrg/README.md",
+   "research": "zones/qeytoqrg/research.md",
+   "dataset": "zones/qeytoqrg/takp.json"
+  },
+  {
+   "short": "qrg",
+   "name": "Surefall Glade",
+   "era": "launch-antonica-odus-faydwer",
+   "opened": "1999-03-16",
+   "revamped": null,
+   "eraConfidence": "medium",
+   "status": "researched, launch rates unresolved",
+   "counts": {
+    "takpPoints": 60,
+    "peqPoints": 55,
+    "takpGrids": 12,
+    "linkedPools": 0,
+    "rares": 6,
+    "raresWithPeriodName": 0,
+    "scriptedSpawns": 0,
+    "laterEraPoints": 9,
+    "classicPoints": 51,
+    "sourceIssues": 1
+   },
+   "transform": "(-y, z, x) * 0.3048",
+   "eqAtlasTextDate": "07/19/00",
+   "unresolved": [
+    "launch weights, timers and points"
+   ],
+   "report": "zones/qrg/README.md",
+   "research": "zones/qrg/research.md",
+   "dataset": "zones/qrg/takp.json"
+  },
+  {
+   "short": "blackburrow",
+   "name": "Blackburrow",
+   "era": "launch-antonica-odus-faydwer",
+   "opened": "1999-03-16",
+   "revamped": null,
+   "eraConfidence": "medium",
+   "status": "researched, launch rates unresolved",
+   "counts": {
+    "takpPoints": 123,
+    "peqPoints": 119,
+    "takpGrids": 17,
+    "linkedPools": 0,
+    "rares": 18,
+    "raresWithPeriodName": 0,
+    "scriptedSpawns": 0,
+    "laterEraPoints": 4,
+    "classicPoints": 119,
+    "sourceIssues": 0
+   },
+   "transform": "(-y, z, x) * 0.3048",
+   "eqAtlasTextDate": null,
+   "unresolved": [
+    "launch weights, timers and points",
+    "period names missing from both databases: Trannix Darkpaw"
+   ],
+   "report": "zones/blackburrow/README.md",
+   "research": "zones/blackburrow/research.md",
+   "dataset": "zones/blackburrow/takp.json"
+  },
+  {
+   "short": "everfrost",
+   "name": "Everfrost Peaks",
+   "era": "launch-antonica-odus-faydwer",
+   "opened": "1999-03-16",
+   "revamped": null,
+   "eraConfidence": "medium",
+   "status": "researched, launch rates unresolved",
+   "counts": {
+    "takpPoints": 253,
+    "peqPoints": 13,
+    "takpGrids": 73,
+    "linkedPools": 0,
+    "rares": 27,
+    "raresWithPeriodName": 0,
+    "scriptedSpawns": 5,
+    "laterEraPoints": 6,
+    "classicPoints": 247,
+    "sourceIssues": 9
+   },
+   "transform": "(-y, z, x) * 0.3048",
+   "eqAtlasTextDate": null,
+   "unresolved": [
+    "launch weights, timers and points",
+    "period names missing from both databases: several barbarians involved in quests"
+   ],
+   "report": "zones/everfrost/README.md",
+   "research": "zones/everfrost/research.md",
+   "dataset": "zones/everfrost/takp.json"
+  },
+  {
+   "short": "halas",
+   "name": "Halas",
+   "era": "launch-antonica-odus-faydwer",
+   "opened": "1999-03-16",
+   "revamped": null,
+   "eraConfidence": "medium",
+   "status": "researched, launch rates unresolved",
+   "counts": {
+    "takpPoints": 79,
+    "peqPoints": 69,
+    "takpGrids": 5,
+    "linkedPools": 0,
+    "rares": 5,
+    "raresWithPeriodName": 0,
+    "scriptedSpawns": 6,
+    "laterEraPoints": 12,
+    "classicPoints": 67,
+    "sourceIssues": 19
+   },
+   "transform": "(-y, z, x) * 0.3048",
+   "eqAtlasTextDate": null,
+   "unresolved": [
+    "launch weights, timers and points"
+   ],
+   "report": "zones/halas/README.md",
+   "research": "zones/halas/research.md",
+   "dataset": "zones/halas/takp.json"
+  },
+  {
+   "short": "permafrost",
+   "name": "Permafrost Caverns",
+   "era": "launch-antonica-odus-faydwer",
+   "opened": "1999-03-16",
+   "revamped": null,
+   "eraConfidence": "medium",
+   "status": "researched, launch rates unresolved",
+   "counts": {
+    "takpPoints": 219,
+    "peqPoints": 231,
+    "takpGrids": 4,
+    "linkedPools": 0,
+    "rares": 19,
+    "raresWithPeriodName": 0,
+    "scriptedSpawns": 4,
+    "laterEraPoints": 3,
+    "classicPoints": 216,
+    "sourceIssues": 32
+   },
+   "transform": "(-y, z, x) * 0.3048",
+   "eqAtlasTextDate": null,
+   "unresolved": [
+    "launch weights, timers and points",
+    "period names missing from both databases: Goblin Jail Master"
+   ],
+   "report": "zones/permafrost/README.md",
+   "research": "zones/permafrost/research.md",
+   "dataset": "zones/permafrost/takp.json"
+  },
+  {
+   "short": "qeynos",
+   "name": "South Qeynos",
+   "era": "launch-antonica-odus-faydwer",
+   "opened": "1999-03-16",
+   "revamped": null,
+   "eraConfidence": "medium",
+   "status": "researched, launch rates unresolved",
+   "counts": {
+    "takpPoints": 170,
+    "peqPoints": 135,
+    "takpGrids": 28,
+    "linkedPools": 0,
+    "rares": 19,
+    "raresWithPeriodName": 0,
+    "scriptedSpawns": 16,
+    "laterEraPoints": 8,
+    "classicPoints": 162,
+    "sourceIssues": 0
+   },
+   "transform": "(-y, z, x) * 0.3048",
+   "eqAtlasTextDate": "06/18/02",
+   "unresolved": [
+    "launch weights, timers and points"
+   ],
+   "report": "zones/qeynos/README.md",
+   "research": "zones/qeynos/research.md",
+   "dataset": "zones/qeynos/takp.json"
+  },
+  {
+   "short": "qeynos2",
+   "name": "North Qeynos",
+   "era": "launch-antonica-odus-faydwer",
+   "opened": "1999-03-16",
+   "revamped": null,
+   "eraConfidence": "medium",
+   "status": "researched, launch rates unresolved",
+   "counts": {
+    "takpPoints": 184,
+    "peqPoints": 149,
+    "takpGrids": 30,
+    "linkedPools": 1,
+    "rares": 39,
+    "raresWithPeriodName": 0,
+    "scriptedSpawns": 20,
+    "laterEraPoints": 11,
+    "classicPoints": 173,
+    "sourceIssues": 18
+   },
+   "transform": "(-y, z, x) * 0.3048",
+   "eqAtlasTextDate": "06/18/02",
+   "unresolved": [
+    "launch weights, timers and points"
+   ],
+   "report": "zones/qeynos2/README.md",
+   "research": "zones/qeynos2/research.md",
+   "dataset": "zones/qeynos2/takp.json"
+  },
+  {
+   "short": "qcat",
+   "name": "Qeynos Aqueduct System",
+   "era": "launch-antonica-odus-faydwer",
+   "opened": "1999-03-16",
+   "revamped": null,
+   "eraConfidence": "medium",
+   "status": "researched, launch rates unresolved",
+   "counts": {
+    "takpPoints": 175,
+    "peqPoints": 152,
+    "takpGrids": 52,
+    "linkedPools": 0,
+    "rares": 35,
+    "raresWithPeriodName": 10,
+    "scriptedSpawns": 15,
+    "laterEraPoints": 11,
+    "classicPoints": 164,
+    "sourceIssues": 7
+   },
+   "transform": "(-y, z, x) * 0.3048",
+   "eqAtlasTextDate": "05/27/01",
+   "unresolved": [
+    "launch weights, timers and points",
+    "period names missing from both databases: Drosco"
+   ],
+   "report": "zones/qcat/README.md",
+   "research": "zones/qcat/research.md",
+   "dataset": "zones/qcat/takp.json"
+  },
+  {
+   "short": "erudsxing",
+   "name": "Erud's Crossing",
+   "era": "launch-antonica-odus-faydwer",
+   "opened": "1999-03-16",
+   "revamped": null,
+   "eraConfidence": "medium",
+   "status": "researched, launch rates unresolved",
+   "counts": {
+    "takpPoints": 110,
+    "peqPoints": 87,
+    "takpGrids": 37,
+    "linkedPools": 0,
+    "rares": 17,
+    "raresWithPeriodName": 0,
+    "scriptedSpawns": 10,
+    "laterEraPoints": 5,
+    "classicPoints": 105,
+    "sourceIssues": 7
+   },
+   "transform": "(-y, z, x) * 0.3048",
+   "eqAtlasTextDate": "06/03/01",
+   "unresolved": [
+    "launch weights, timers and points",
+    "period names missing from both databases: Oogla, necro bat"
+   ],
+   "report": "zones/erudsxing/README.md",
+   "research": "zones/erudsxing/research.md",
+   "dataset": "zones/erudsxing/takp.json"
+  },
+  {
+   "short": "erudnext",
+   "name": "Erudin",
+   "era": "launch-antonica-odus-faydwer",
+   "opened": "1999-03-16",
+   "revamped": null,
+   "eraConfidence": "medium",
+   "status": "researched, launch rates unresolved",
+   "counts": {
+    "takpPoints": 110,
+    "peqPoints": 101,
+    "takpGrids": 11,
+    "linkedPools": 0,
+    "rares": 13,
+    "raresWithPeriodName": 0,
+    "scriptedSpawns": 5,
+    "laterEraPoints": 5,
+    "classicPoints": 105,
+    "sourceIssues": 3
+   },
+   "transform": "(-y, z, x) * 0.3048",
+   "eqAtlasTextDate": "03/28/00",
+   "unresolved": [
+    "launch weights, timers and points"
+   ],
+   "report": "zones/erudnext/README.md",
+   "research": "zones/erudnext/research.md",
+   "dataset": "zones/erudnext/takp.json"
+  },
+  {
+   "short": "erudnint",
+   "name": "Erudin Palace",
+   "era": "launch-antonica-odus-faydwer",
+   "opened": "1999-03-16",
+   "revamped": null,
+   "eraConfidence": "medium",
+   "status": "researched, launch rates unresolved",
+   "counts": {
+    "takpPoints": 77,
+    "peqPoints": 72,
+    "takpGrids": 10,
+    "linkedPools": 0,
+    "rares": 1,
+    "raresWithPeriodName": 0,
+    "scriptedSpawns": 2,
+    "laterEraPoints": 6,
+    "classicPoints": 71,
+    "sourceIssues": 1
+   },
+   "transform": "(-y, z, x) * 0.3048",
+   "eqAtlasTextDate": "03/28/00",
+   "unresolved": [
+    "launch weights, timers and points"
+   ],
+   "report": "zones/erudnint/README.md",
+   "research": "zones/erudnint/research.md",
+   "dataset": "zones/erudnint/takp.json"
+  },
+  {
+   "short": "tox",
+   "name": "Toxxulia Forest",
+   "era": "launch-antonica-odus-faydwer",
+   "opened": "1999-03-16",
+   "revamped": null,
+   "eraConfidence": "medium",
+   "status": "researched, launch rates unresolved",
+   "counts": {
+    "takpPoints": 227,
+    "peqPoints": 347,
+    "takpGrids": 8,
+    "linkedPools": 0,
+    "rares": 15,
+    "raresWithPeriodName": 1,
+    "scriptedSpawns": 4,
+    "laterEraPoints": 12,
+    "classicPoints": 215,
+    "sourceIssues": 44
+   },
+   "transform": "(-y, z, x) * 0.3048",
+   "eqAtlasTextDate": "08/12/02",
+   "unresolved": [
+    "launch weights, timers and points",
+    "period names missing from both databases: Talrigar Eklorin with pet, Paladin  NPC"
+   ],
+   "report": "zones/tox/README.md",
+   "research": "zones/tox/research.md",
+   "dataset": "zones/tox/takp.json"
+  },
+  {
+   "short": "kerraridge",
+   "name": "Kerra Isle",
+   "era": "launch-antonica-odus-faydwer",
+   "opened": "1999-03-16",
+   "revamped": "2000-04-10",
+   "eraConfidence": "medium",
+   "status": "researched, launch rates unresolved",
+   "counts": {
+    "takpPoints": 155,
+    "peqPoints": 155,
+    "takpGrids": 4,
+    "linkedPools": 0,
+    "rares": 16,
+    "raresWithPeriodName": 2,
+    "scriptedSpawns": 0,
+    "laterEraPoints": 2,
+    "classicPoints": 153,
+    "sourceIssues": 1
+   },
+   "transform": "(-y, z, x) * 0.3048",
+   "eqAtlasTextDate": "05/27/01",
+   "unresolved": [
+    "launch weights, timers and points",
+    "population before the revamp",
+    "period names missing from both databases: Lord Gonga, Sharptooth, Jojo, Kerran Missal, Donla Starfire, Kerran Mirrah"
+   ],
+   "report": "zones/kerraridge/README.md",
+   "research": "zones/kerraridge/research.md",
+   "dataset": "zones/kerraridge/takp.json"
+  },
+  {
+   "short": "paineel",
+   "name": "Paineel",
+   "era": "classic-addition",
+   "opened": "2000-02-17",
+   "revamped": null,
+   "eraConfidence": "high",
+   "status": "researched, launch rates unresolved",
+   "counts": {
+    "takpPoints": 156,
+    "peqPoints": 127,
+    "takpGrids": 9,
+    "linkedPools": 0,
+    "rares": 14,
+    "raresWithPeriodName": 0,
+    "scriptedSpawns": 3,
+    "laterEraPoints": 12,
+    "classicPoints": 144,
+    "sourceIssues": 2
+   },
+   "transform": "(-y, z, x) * 0.3048",
+   "eqAtlasTextDate": "02/20/00",
+   "unresolved": [
+    "launch weights, timers and points"
+   ],
+   "report": "zones/paineel/README.md",
+   "research": "zones/paineel/research.md",
+   "dataset": "zones/paineel/takp.json"
+  },
+  {
+   "short": "hole",
+   "name": "The Hole",
+   "era": "kunark-era-addition",
+   "opened": "2000-06",
+   "revamped": null,
+   "eraConfidence": "medium",
+   "status": "researched, launch rates unresolved",
+   "counts": {
+    "takpPoints": 370,
+    "peqPoints": 521,
+    "takpGrids": 52,
+    "linkedPools": 0,
+    "rares": 27,
+    "raresWithPeriodName": 21,
+    "scriptedSpawns": 9,
+    "laterEraPoints": 10,
+    "classicPoints": 360,
+    "sourceIssues": 1
+   },
+   "transform": "(-y, z, x) * 0.3048",
+   "eqAtlasTextDate": "05/27/01",
+   "unresolved": [
+    "launch weights, timers and points"
+   ],
+   "report": "zones/hole/README.md",
+   "research": "zones/hole/research.md",
+   "dataset": "zones/hole/takp.json"
+  },
+  {
+   "short": "fearplane",
+   "name": "Plane of Fear",
+   "era": "classic-addition",
+   "opened": "1999-07-26",
+   "revamped": "2001-03-14",
+   "eraConfidence": "medium",
+   "status": "researched, launch rates unresolved",
+   "counts": {
+    "takpPoints": 170,
+    "peqPoints": 7,
+    "takpGrids": 34,
+    "linkedPools": 0,
+    "rares": 9,
+    "raresWithPeriodName": 0,
+    "scriptedSpawns": 19,
+    "laterEraPoints": 10,
+    "classicPoints": 160,
+    "sourceIssues": 16
+   },
+   "transform": "(-y, z, x) * 0.3048",
+   "eqAtlasTextDate": null,
+   "unresolved": [
+    "launch weights, timers and points",
+    "population before the revamp"
+   ],
+   "report": "zones/fearplane/README.md",
+   "research": "zones/fearplane/research.md",
+   "dataset": "zones/fearplane/takp.json"
+  },
+  {
+   "short": "hateplane",
+   "name": "Plane of Hate",
+   "era": "classic-addition",
+   "opened": "1999-10-31",
+   "revamped": "2001-03-14",
+   "eraConfidence": "medium",
+   "status": "researched, launch rates unresolved",
+   "counts": {
+    "takpPoints": 389,
+    "peqPoints": 211,
+    "takpGrids": 53,
+    "linkedPools": 0,
+    "rares": 17,
+    "raresWithPeriodName": 0,
+    "scriptedSpawns": 3,
+    "laterEraPoints": 14,
+    "classicPoints": 375,
+    "sourceIssues": 5
+   },
+   "transform": "(-y, z, x) * 0.3048",
+   "eqAtlasTextDate": null,
+   "unresolved": [
+    "launch weights, timers and points",
+    "population before the revamp"
+   ],
+   "report": "zones/hateplane/README.md",
+   "research": "zones/hateplane/research.md",
+   "dataset": "zones/hateplane/takp.json"
+  },
+  {
+   "short": "airplane",
+   "name": "Plane of Sky",
+   "era": "classic-addition",
+   "opened": "2000-01-20",
+   "revamped": null,
+   "eraConfidence": "medium",
+   "status": "researched, launch rates unresolved",
+   "counts": {
+    "takpPoints": 120,
+    "peqPoints": 115,
+    "takpGrids": 48,
+    "linkedPools": 0,
+    "rares": 7,
+    "raresWithPeriodName": 0,
+    "scriptedSpawns": 114,
+    "laterEraPoints": 4,
+    "classicPoints": 116,
+    "sourceIssues": 60
+   },
+   "transform": "(-y, z, x) * 0.3048",
+   "eqAtlasTextDate": null,
+   "unresolved": [
+    "launch weights, timers and points"
+   ],
+   "report": "zones/airplane/README.md",
+   "research": "zones/airplane/research.md",
+   "dataset": "zones/airplane/takp.json"
+  }
+ ]
+}

@@ -1,0 +1,5265 @@
+{
+ "schemaVersion": 1,
+ "zone": "soldunga",
+ "chanceNotes": {
+  "chancePerEligibleRollPct": "weight share when a qualifying point or pool rolls",
+  "chancePerRandomKillPct": "share above multiplied by the pool share of all simultaneously alive spawns; assumes a full zone and a uniformly random victim; emulator-derived"
+ },
+ "rares": [
+  {
+   "name": "fire goblin bartender",
+   "npcTypes": [
+    31000
+   ],
+   "levels": [
+    25,
+    25
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "shared entry at four points or fewer",
+   "appearances": [
+    {
+     "class": "stationaryPlaceholder",
+     "group": "takp:g222173",
+     "points": [
+      "takp:351532"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 31000,
+       "name": "fire goblin bartender",
+       "rawWeight": 25,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 31040,
+       "name": "fire goblin",
+       "rawWeight": 25,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 31111,
+       "name": "inferno goblin wizard",
+       "rawWeight": 25,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 31149,
+       "name": "fire goblin",
+       "rawWeight": 25,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 25,
+     "chancePerRandomKillPct": 0.13,
+     "respawnSeconds": [
+      930
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 25% within 1 point. In play, 11 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": true,
+     "textDate": null,
+     "maintainerUpdated": "Aug 18th, 2020",
+     "url": "https://eqatlas.ca/solusekseye",
+     "proves": "the name is on a page whose original date is not shown; not proof of the period"
+    },
+    "modernWiki": null
+   }
+  },
+  {
+   "name": "Lynada the exiled",
+   "npcTypes": [
+    31001
+   ],
+   "levels": [
+    29,
+    29
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "fixed",
+     "group": "takp:g31001",
+     "points": [
+      "takp:351419"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 31001,
+       "name": "Lynada the exiled",
+       "rawWeight": 100,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 100,
+     "chancePerRandomKillPct": 0.54,
+     "respawnSeconds": [
+      930
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "its own death",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Kill it, confirm the timer range, the exact place and that nothing else fills the point."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": true,
+     "textDate": null,
+     "maintainerUpdated": "Aug 18th, 2020",
+     "url": "https://eqatlas.ca/solusekseye",
+     "proves": "the name is on a page whose original date is not shown; not proof of the period"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Solusek%27s_Eye",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        -1002,
+        -658
+       ],
+       "pct": 100
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "kobold predator",
+   "npcTypes": [
+    31002
+   ],
+   "levels": [
+    25,
+    25
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "shared entry at four points or fewer",
+   "appearances": [
+    {
+     "class": "roamingPlaceholder",
+     "group": "takp:g222294",
+     "points": [
+      "takp:351418"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 31002,
+       "name": "kobold predator",
+       "rawWeight": 25,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 31028,
+       "name": "cinder goblin",
+       "rawWeight": 20,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 31044,
+       "name": "flame goblin shaman",
+       "rawWeight": 20,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 31109,
+       "name": "flame goblin wizard",
+       "rawWeight": 15,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 31147,
+       "name": "cinder goblin",
+       "rawWeight": 20,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 25,
+     "chancePerRandomKillPct": 0.13,
+     "respawnSeconds": [
+      930
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [
+      17
+     ],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 25% within 1 point. In play, 11 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": true,
+     "textDate": null,
+     "maintainerUpdated": "Aug 18th, 2020",
+     "url": "https://eqatlas.ca/solusekseye",
+     "proves": "the name is on a page whose original date is not shown; not proof of the period"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Solusek%27s_Eye",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        -319,
+        -583
+       ],
+       "pct": 5
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "cinder goblin shaman",
+   "npcTypes": [
+    31003
+   ],
+   "levels": [
+    20,
+    22
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "shared entry at four points or fewer",
+   "appearances": [
+    {
+     "class": "stationaryPlaceholder",
+     "group": "takp:g223537",
+     "points": [
+      "takp:351594"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 31003,
+       "name": "cinder goblin shaman",
+       "rawWeight": 10,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 31028,
+       "name": "cinder goblin",
+       "rawWeight": 20,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 31046,
+       "name": "flame goblin",
+       "rawWeight": 20,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 31147,
+       "name": "cinder goblin",
+       "rawWeight": 20,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 31151,
+       "name": "flame goblin",
+       "rawWeight": 20,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 31162,
+       "name": "cinder goblin wizard",
+       "rawWeight": 10,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 10,
+     "chancePerRandomKillPct": 0.05,
+     "respawnSeconds": [
+      930
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 10% within 1 point. In play, 29 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": null,
+     "maintainerUpdated": "Aug 18th, 2020",
+     "url": "https://eqatlas.ca/solusekseye",
+     "proves": "the name is on a page whose original date is not shown; not proof of the period"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Solusek%27s_Eye",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        -356,
+        -614
+       ],
+       "pct": 20
+      },
+      {
+       "loc": [
+        -438,
+        -638
+       ],
+       "pct": 20
+      },
+      {
+       "loc": [
+        -497,
+        -620
+       ],
+       "pct": 20
+      },
+      {
+       "loc": [
+        -392,
+        -568
+       ],
+       "pct": 20
+      },
+      {
+       "loc": [
+        -565,
+        -558
+       ],
+       "pct": 20
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Captain Bipnubble",
+   "npcTypes": [
+    31004
+   ],
+   "levels": [
+    35,
+    35
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "stationaryPlaceholder",
+     "group": "takp:g222296",
+     "points": [
+      "takp:351475"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 31004,
+       "name": "Captain Bipnubble",
+       "rawWeight": 25,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 31050,
+       "name": "gnomish miner",
+       "rawWeight": 20,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 31122,
+       "name": "gnomish conjurer",
+       "rawWeight": 20,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 31153,
+       "name": "gnomish miner",
+       "rawWeight": 15,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 31159,
+       "name": "gnomish conjurer",
+       "rawWeight": 20,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 25,
+     "chancePerRandomKillPct": 0.13,
+     "respawnSeconds": [
+      930
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 25% within 1 point. In play, 11 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": null,
+     "maintainerUpdated": "Aug 18th, 2020",
+     "url": "https://eqatlas.ca/solusekseye",
+     "proves": "the name is on a page whose original date is not shown; not proof of the period"
+    },
+    "modernWiki": null
+   }
+  },
+  {
+   "name": "goblin high shaman",
+   "npcTypes": [
+    31022
+   ],
+   "levels": [
+    29,
+    29
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "shared entry at four points or fewer",
+   "appearances": [
+    {
+     "class": "stationaryPlaceholder",
+     "group": "takp:g222472",
+     "points": [
+      "takp:351512"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 31022,
+       "name": "goblin high shaman",
+       "rawWeight": 25,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 31091,
+       "name": "Solusek goblin",
+       "rawWeight": 20,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 31099,
+       "name": "Solusek champion",
+       "rawWeight": 20,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 31101,
+       "name": "Solusek mage",
+       "rawWeight": 20,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 31102,
+       "name": "Solusek priest",
+       "rawWeight": 15,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 25,
+     "chancePerRandomKillPct": 0.13,
+     "respawnSeconds": [
+      930
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 25% within 1 point. In play, 11 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": null,
+     "maintainerUpdated": "Aug 18th, 2020",
+     "url": "https://eqatlas.ca/solusekseye",
+     "proves": "the name is on a page whose original date is not shown; not proof of the period"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Solusek%27s_Eye",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        -1013,
+        -667
+       ],
+       "pct": 33
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "young goblin shaman",
+   "npcTypes": [
+    31026
+   ],
+   "levels": [
+    18,
+    20
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "shared entry at four points or fewer",
+   "appearances": [
+    {
+     "class": "fixed",
+     "group": "takp:g31026",
+     "points": [
+      "takp:351593"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 31026,
+       "name": "young goblin shaman",
+       "rawWeight": 100,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 100,
+     "chancePerRandomKillPct": 0.54,
+     "respawnSeconds": [
+      930
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "its own death",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Kill it, confirm the timer range, the exact place and that nothing else fills the point."
+    },
+    {
+     "class": "stationaryPlaceholder",
+     "group": "takp:g222172",
+     "points": [
+      "takp:351598"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 31026,
+       "name": "young goblin shaman",
+       "rawWeight": 50,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 31087,
+       "name": "young goblin wizard",
+       "rawWeight": 50,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 50,
+     "chancePerRandomKillPct": 0.27,
+     "respawnSeconds": [
+      930
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 50% within 1 point. In play, 5 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": null,
+     "maintainerUpdated": "Aug 18th, 2020",
+     "url": "https://eqatlas.ca/solusekseye",
+     "proves": "the name is on a page whose original date is not shown; not proof of the period"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Solusek%27s_Eye",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        -565,
+        -558
+       ],
+       "pct": 25
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "CWG Model CX",
+   "npcTypes": [
+    31048
+   ],
+   "levels": [
+    31,
+    31
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "fixed",
+     "group": "takp:g31048",
+     "points": [
+      "takp:351420"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 31048,
+       "name": "CWG Model CX",
+       "rawWeight": 100,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 100,
+     "chancePerRandomKillPct": 0.54,
+     "respawnSeconds": [
+      930
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "its own death",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Kill it, confirm the timer range, the exact place and that nothing else fills the point."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": true,
+     "textDate": null,
+     "maintainerUpdated": "Aug 18th, 2020",
+     "url": "https://eqatlas.ca/solusekseye",
+     "proves": "the name is on a page whose original date is not shown; not proof of the period"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Solusek%27s_Eye",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        -308,
+        -1135
+       ],
+       "pct": null
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "CWG Model MB",
+   "npcTypes": [
+    31052
+   ],
+   "levels": [
+    30,
+    32
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "stationaryPlaceholder",
+     "group": "takp:g222170",
+     "points": [
+      "takp:351426"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 31052,
+       "name": "CWG Model MB",
+       "rawWeight": 50,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 31074,
+       "name": "CWG Model CC",
+       "rawWeight": 50,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 50,
+     "chancePerRandomKillPct": 0.27,
+     "respawnSeconds": [
+      930
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 50% within 1 point. In play, 5 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    },
+    {
+     "class": "fixed",
+     "group": "takp:g31052",
+     "points": [
+      "takp:351438",
+      "takp:351487"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 31052,
+       "name": "CWG Model MB",
+       "rawWeight": 100,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 100,
+     "chancePerRandomKillPct": 1.08,
+     "respawnSeconds": [
+      930
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "its own death",
+     "replacementPlacement": "the same point",
+     "coexistence": "points are independent, so several members, including two of this named, can be alive unless the NPC has its own limit",
+     "clockRules": null,
+     "testPlan": "Kill it, confirm the timer range, the exact place and that nothing else fills the point."
+    },
+    {
+     "class": "roamingPlaceholder",
+     "group": "takp:g31143",
+     "points": [
+      "takp:351454"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 31052,
+       "name": "CWG Model MB",
+       "rawWeight": 13,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 31056,
+       "name": "CWG Model MA",
+       "rawWeight": 13,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 31057,
+       "name": "CWG Model XA",
+       "rawWeight": 13,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 31065,
+       "name": "CWG Model XC",
+       "rawWeight": 12,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 31083,
+       "name": "CWG Model MC",
+       "rawWeight": 12,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 31107,
+       "name": "CWG Model XB",
+       "rawWeight": 12,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 31143,
+       "name": "lava elemental",
+       "rawWeight": 25,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 13,
+     "chancePerRandomKillPct": 0.07,
+     "respawnSeconds": [
+      930
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [
+      23
+     ],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 13% within 1 point. In play, 22 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": null,
+     "maintainerUpdated": "Aug 18th, 2020",
+     "url": "https://eqatlas.ca/solusekseye",
+     "proves": "the name is on a page whose original date is not shown; not proof of the period"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Solusek%27s_Eye",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        -136,
+        -968
+       ],
+       "pct": null
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "CWG Model MA",
+   "npcTypes": [
+    31056
+   ],
+   "levels": [
+    30,
+    32
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "fixed",
+     "group": "takp:g31056",
+     "points": [
+      "takp:351429",
+      "takp:351431",
+      "takp:351433",
+      "takp:351435",
+      "takp:351442",
+      "takp:351443",
+      "takp:351444",
+      "takp:351446",
+      "takp:351455",
+      "takp:351465",
+      "takp:351473",
+      "takp:351474",
+      "takp:351483",
+      "takp:351493"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 31056,
+       "name": "CWG Model MA",
+       "rawWeight": 100,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 100,
+     "chancePerRandomKillPct": 7.53,
+     "respawnSeconds": [
+      930
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "its own death",
+     "replacementPlacement": "the same point",
+     "coexistence": "points are independent, so several members, including two of this named, can be alive unless the NPC has its own limit",
+     "clockRules": null,
+     "testPlan": "Kill it, confirm the timer range, the exact place and that nothing else fills the point."
+    },
+    {
+     "class": "roamingPlaceholder",
+     "group": "takp:g31143",
+     "points": [
+      "takp:351454"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 31052,
+       "name": "CWG Model MB",
+       "rawWeight": 13,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 31056,
+       "name": "CWG Model MA",
+       "rawWeight": 13,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 31057,
+       "name": "CWG Model XA",
+       "rawWeight": 13,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 31065,
+       "name": "CWG Model XC",
+       "rawWeight": 12,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 31083,
+       "name": "CWG Model MC",
+       "rawWeight": 12,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 31107,
+       "name": "CWG Model XB",
+       "rawWeight": 12,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 31143,
+       "name": "lava elemental",
+       "rawWeight": 25,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 13,
+     "chancePerRandomKillPct": 0.07,
+     "respawnSeconds": [
+      930
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [
+      23
+     ],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 13% within 1 point. In play, 22 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    },
+    {
+     "class": "stationaryPlaceholder",
+     "group": "takp:g222174",
+     "points": [
+      "takp:351485"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 31056,
+       "name": "CWG Model MA",
+       "rawWeight": 75,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 31132,
+       "name": "Gabbie Mardoddle",
+       "rawWeight": 25,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 75,
+     "chancePerRandomKillPct": 0.4,
+     "respawnSeconds": [
+      930
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 75% within 1 point. In play, 3 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    },
+    {
+     "class": "roamingPlaceholder",
+     "group": "takp:g222171",
+     "points": [
+      "takp:351489"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 31056,
+       "name": "CWG Model MA",
+       "rawWeight": 30,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 31118,
+       "name": "CWG Model EXG",
+       "rawWeight": 25,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 31160,
+       "name": "CWS Model SX",
+       "rawWeight": 45,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 30,
+     "chancePerRandomKillPct": 0.16,
+     "respawnSeconds": [
+      930
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [
+      15
+     ],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 30% within 1 point. In play, 9 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": null,
+     "maintainerUpdated": "Aug 18th, 2020",
+     "url": "https://eqatlas.ca/solusekseye",
+     "proves": "the name is on a page whose original date is not shown; not proof of the period"
+    },
+    "modernWiki": null
+   }
+  },
+  {
+   "name": "CWG Model XA",
+   "npcTypes": [
+    31057
+   ],
+   "levels": [
+    32,
+    34
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "fixed",
+     "group": "takp:g31057",
+     "points": [
+      "takp:351451",
+      "takp:351453",
+      "takp:351456",
+      "takp:351458",
+      "takp:351476"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 31057,
+       "name": "CWG Model XA",
+       "rawWeight": 100,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 100,
+     "chancePerRandomKillPct": 2.69,
+     "respawnSeconds": [
+      930
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [
+      14
+     ],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "its own death",
+     "replacementPlacement": "the same point",
+     "coexistence": "points are independent, so several members, including two of this named, can be alive unless the NPC has its own limit",
+     "clockRules": null,
+     "testPlan": "Kill it, confirm the timer range, the exact place and that nothing else fills the point."
+    },
+    {
+     "class": "roamingPlaceholder",
+     "group": "takp:g31143",
+     "points": [
+      "takp:351454"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 31052,
+       "name": "CWG Model MB",
+       "rawWeight": 13,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 31056,
+       "name": "CWG Model MA",
+       "rawWeight": 13,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 31057,
+       "name": "CWG Model XA",
+       "rawWeight": 13,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 31065,
+       "name": "CWG Model XC",
+       "rawWeight": 12,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 31083,
+       "name": "CWG Model MC",
+       "rawWeight": 12,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 31107,
+       "name": "CWG Model XB",
+       "rawWeight": 12,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 31143,
+       "name": "lava elemental",
+       "rawWeight": 25,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 13,
+     "chancePerRandomKillPct": 0.07,
+     "respawnSeconds": [
+      930
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [
+      23
+     ],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 13% within 1 point. In play, 22 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": null,
+     "maintainerUpdated": "Aug 18th, 2020",
+     "url": "https://eqatlas.ca/solusekseye",
+     "proves": "the name is on a page whose original date is not shown; not proof of the period"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Solusek%27s_Eye",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        -200,
+        -1000
+       ],
+       "pct": null
+      },
+      {
+       "loc": [
+        -1006,
+        -459
+       ],
+       "pct": null
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "CWG Model CA",
+   "npcTypes": [
+    31061
+   ],
+   "levels": [
+    28,
+    30
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "fixed",
+     "group": "takp:g31061",
+     "points": [
+      "takp:351425",
+      "takp:351427",
+      "takp:351430",
+      "takp:351432",
+      "takp:351439",
+      "takp:351445",
+      "takp:351486",
+      "takp:351488",
+      "takp:351494",
+      "takp:351495"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 31061,
+       "name": "CWG Model CA",
+       "rawWeight": 100,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 100,
+     "chancePerRandomKillPct": 5.38,
+     "respawnSeconds": [
+      930
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "its own death",
+     "replacementPlacement": "the same point",
+     "coexistence": "points are independent, so several members, including two of this named, can be alive unless the NPC has its own limit",
+     "clockRules": null,
+     "testPlan": "Kill it, confirm the timer range, the exact place and that nothing else fills the point."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": null,
+     "maintainerUpdated": "Aug 18th, 2020",
+     "url": "https://eqatlas.ca/solusekseye",
+     "proves": "the name is on a page whose original date is not shown; not proof of the period"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Solusek%27s_Eye",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        -248,
+        -1125
+       ],
+       "pct": null
+      },
+      {
+       "loc": [
+        -516,
+        -983
+       ],
+       "pct": null
+      },
+      {
+       "loc": [
+        -493,
+        -746
+       ],
+       "pct": null
+      },
+      {
+       "loc": [
+        -307,
+        -1128
+       ],
+       "pct": null
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "CWG Model XC",
+   "npcTypes": [
+    31065
+   ],
+   "levels": [
+    32,
+    34
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "roamingPlaceholder",
+     "group": "takp:g31143",
+     "points": [
+      "takp:351454"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 31052,
+       "name": "CWG Model MB",
+       "rawWeight": 13,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 31056,
+       "name": "CWG Model MA",
+       "rawWeight": 13,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 31057,
+       "name": "CWG Model XA",
+       "rawWeight": 13,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 31065,
+       "name": "CWG Model XC",
+       "rawWeight": 12,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 31083,
+       "name": "CWG Model MC",
+       "rawWeight": 12,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 31107,
+       "name": "CWG Model XB",
+       "rawWeight": 12,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 31143,
+       "name": "lava elemental",
+       "rawWeight": 25,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 12,
+     "chancePerRandomKillPct": 0.06,
+     "respawnSeconds": [
+      930
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [
+      23
+     ],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 12% within 1 point. In play, 24 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    },
+    {
+     "class": "fixed",
+     "group": "takp:g31065",
+     "points": [
+      "takp:351457",
+      "takp:351477"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 31065,
+       "name": "CWG Model XC",
+       "rawWeight": 100,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 100,
+     "chancePerRandomKillPct": 1.08,
+     "respawnSeconds": [
+      930
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "its own death",
+     "replacementPlacement": "the same point",
+     "coexistence": "points are independent, so several members, including two of this named, can be alive unless the NPC has its own limit",
+     "clockRules": null,
+     "testPlan": "Kill it, confirm the timer range, the exact place and that nothing else fills the point."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": null,
+     "maintainerUpdated": "Aug 18th, 2020",
+     "url": "https://eqatlas.ca/solusekseye",
+     "proves": "the name is on a page whose original date is not shown; not proof of the period"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Solusek%27s_Eye",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        -139,
+        -922
+       ],
+       "pct": null
+      },
+      {
+       "loc": [
+        -284,
+        -1113
+       ],
+       "pct": null
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "CWG Model CB",
+   "npcTypes": [
+    31066
+   ],
+   "levels": [
+    28,
+    30
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "fixed",
+     "group": "takp:g31066",
+     "points": [
+      "takp:351484"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 31066,
+       "name": "CWG Model CB",
+       "rawWeight": 100,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 100,
+     "chancePerRandomKillPct": 0.54,
+     "respawnSeconds": [
+      930
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [
+      13
+     ],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "its own death",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Kill it, confirm the timer range, the exact place and that nothing else fills the point."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": null,
+     "maintainerUpdated": "Aug 18th, 2020",
+     "url": "https://eqatlas.ca/solusekseye",
+     "proves": "the name is on a page whose original date is not shown; not proof of the period"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Solusek%27s_Eye",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        -204,
+        -954
+       ],
+       "pct": null
+      },
+      {
+       "loc": [
+        -247,
+        -1104
+       ],
+       "pct": null
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "CWG Model CC",
+   "npcTypes": [
+    31074
+   ],
+   "levels": [
+    28,
+    30
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "stationaryPlaceholder",
+     "group": "takp:g222170",
+     "points": [
+      "takp:351426"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 31052,
+       "name": "CWG Model MB",
+       "rawWeight": 50,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 31074,
+       "name": "CWG Model CC",
+       "rawWeight": 50,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 50,
+     "chancePerRandomKillPct": 0.27,
+     "respawnSeconds": [
+      930
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 50% within 1 point. In play, 5 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": null,
+     "maintainerUpdated": "Aug 18th, 2020",
+     "url": "https://eqatlas.ca/solusekseye",
+     "proves": "the name is on a page whose original date is not shown; not proof of the period"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Solusek%27s_Eye",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        -515,
+        -1100
+       ],
+       "pct": null
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "CWG Model MC",
+   "npcTypes": [
+    31083
+   ],
+   "levels": [
+    30,
+    32
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "roamingPlaceholder",
+     "group": "takp:g31143",
+     "points": [
+      "takp:351454"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 31052,
+       "name": "CWG Model MB",
+       "rawWeight": 13,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 31056,
+       "name": "CWG Model MA",
+       "rawWeight": 13,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 31057,
+       "name": "CWG Model XA",
+       "rawWeight": 13,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 31065,
+       "name": "CWG Model XC",
+       "rawWeight": 12,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 31083,
+       "name": "CWG Model MC",
+       "rawWeight": 12,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 31107,
+       "name": "CWG Model XB",
+       "rawWeight": 12,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 31143,
+       "name": "lava elemental",
+       "rawWeight": 25,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 12,
+     "chancePerRandomKillPct": 0.06,
+     "respawnSeconds": [
+      930
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [
+      23
+     ],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 12% within 1 point. In play, 24 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    },
+    {
+     "class": "fixed",
+     "group": "takp:g31083",
+     "points": [
+      "takp:351478"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 31083,
+       "name": "CWG Model MC",
+       "rawWeight": 100,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 100,
+     "chancePerRandomKillPct": 0.54,
+     "respawnSeconds": [
+      930
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "its own death",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Kill it, confirm the timer range, the exact place and that nothing else fills the point."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": null,
+     "maintainerUpdated": "Aug 18th, 2020",
+     "url": "https://eqatlas.ca/solusekseye",
+     "proves": "the name is on a page whose original date is not shown; not proof of the period"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Solusek%27s_Eye",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        -139,
+        -922
+       ],
+       "pct": null
+      },
+      {
+       "loc": [
+        -307,
+        -1128
+       ],
+       "pct": null
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "reckless efreeti",
+   "npcTypes": [
+    31085
+   ],
+   "levels": [
+    26,
+    26
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "shared entry at four points or fewer",
+   "appearances": [
+    {
+     "class": "stationaryPlaceholder",
+     "group": "takp:g31085",
+     "points": [
+      "takp:351548"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 31006,
+       "name": "blazing elemental",
+       "rawWeight": 75,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 31085,
+       "name": "reckless efreeti",
+       "rawWeight": 25,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 25,
+     "chancePerRandomKillPct": 0.13,
+     "respawnSeconds": [
+      1200
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 25% within 1 point. In play, 11 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": true,
+     "textDate": null,
+     "maintainerUpdated": "Aug 18th, 2020",
+     "url": "https://eqatlas.ca/solusekseye",
+     "proves": "the name is on a page whose original date is not shown; not proof of the period"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Solusek%27s_Eye",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        -50,
+        -760
+       ],
+       "pct": null
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "young goblin wizard",
+   "npcTypes": [
+    31087
+   ],
+   "levels": [
+    18,
+    20
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "shared entry at four points or fewer",
+   "appearances": [
+    {
+     "class": "roamingPlaceholder",
+     "group": "takp:g222293",
+     "points": [
+      "takp:351579"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 31028,
+       "name": "cinder goblin",
+       "rawWeight": 12,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 31046,
+       "name": "flame goblin",
+       "rawWeight": 12,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 31087,
+       "name": "young goblin wizard",
+       "rawWeight": 12,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 31114,
+       "name": "young goblin",
+       "rawWeight": 12,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 31127,
+       "name": "Singe",
+       "rawWeight": 13,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 31147,
+       "name": "cinder goblin",
+       "rawWeight": 13,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 31151,
+       "name": "flame goblin",
+       "rawWeight": 13,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 31157,
+       "name": "young goblin",
+       "rawWeight": 13,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 12,
+     "chancePerRandomKillPct": 0.06,
+     "respawnSeconds": [
+      930
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [
+      16
+     ],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "random waypoint of the point's grid",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 12% within 1 point. In play, 24 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    },
+    {
+     "class": "stationaryPlaceholder",
+     "group": "takp:g222172",
+     "points": [
+      "takp:351598"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 31026,
+       "name": "young goblin shaman",
+       "rawWeight": 50,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 31087,
+       "name": "young goblin wizard",
+       "rawWeight": 50,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 50,
+     "chancePerRandomKillPct": 0.27,
+     "respawnSeconds": [
+      930
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 50% within 1 point. In play, 5 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": null,
+     "maintainerUpdated": "Aug 18th, 2020",
+     "url": "https://eqatlas.ca/solusekseye",
+     "proves": "the name is on a page whose original date is not shown; not proof of the period"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Solusek%27s_Eye",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        -504,
+        -535
+       ],
+       "pct": 50
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Solusek goblin",
+   "npcTypes": [
+    31091
+   ],
+   "levels": [
+    28,
+    30
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "stationaryPlaceholder",
+     "group": "takp:g222298",
+     "points": [
+      "takp:351497"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 31091,
+       "name": "Solusek goblin",
+       "rawWeight": 38,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 31099,
+       "name": "Solusek champion",
+       "rawWeight": 37,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 31128,
+       "name": "Solusek goblin king",
+       "rawWeight": 25,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 38,
+     "chancePerRandomKillPct": 0.2,
+     "respawnSeconds": [
+      930
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 38% within 1 point. In play, 7 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    },
+    {
+     "class": "roamingPlaceholder",
+     "group": "takp:g31091",
+     "points": [
+      "takp:351498",
+      "takp:351499",
+      "takp:351500",
+      "takp:351503",
+      "takp:351504",
+      "takp:351513",
+      "takp:351514"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 31091,
+       "name": "Solusek goblin",
+       "rawWeight": 25,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 31099,
+       "name": "Solusek champion",
+       "rawWeight": 25,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 31101,
+       "name": "Solusek mage",
+       "rawWeight": 25,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 31102,
+       "name": "Solusek priest",
+       "rawWeight": 25,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 25,
+     "chancePerRandomKillPct": 0.94,
+     "respawnSeconds": [
+      930
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [
+      11
+     ],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "points are independent, so several members, including two of this named, can be alive unless the NPC has its own limit",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 25% within 1 point. In play, 11 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    },
+    {
+     "class": "stationaryPlaceholder",
+     "group": "takp:g222472",
+     "points": [
+      "takp:351512"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 31022,
+       "name": "goblin high shaman",
+       "rawWeight": 25,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 31091,
+       "name": "Solusek goblin",
+       "rawWeight": 20,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 31099,
+       "name": "Solusek champion",
+       "rawWeight": 20,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 31101,
+       "name": "Solusek mage",
+       "rawWeight": 20,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 31102,
+       "name": "Solusek priest",
+       "rawWeight": 15,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 20,
+     "chancePerRandomKillPct": 0.11,
+     "respawnSeconds": [
+      930
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 20% within 1 point. In play, 14 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    },
+    {
+     "class": "stationaryPlaceholder",
+     "group": "takp:g223548",
+     "points": [
+      "takp:351516"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 31019,
+       "name": "inferno goblin",
+       "rawWeight": 8,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 31021,
+       "name": "fire goblin wizard",
+       "rawWeight": 8,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 31040,
+       "name": "fire goblin",
+       "rawWeight": 8,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 31045,
+       "name": "inferno goblin shaman",
+       "rawWeight": 8,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 31091,
+       "name": "Solusek goblin",
+       "rawWeight": 8,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 31099,
+       "name": "Solusek champion",
+       "rawWeight": 8,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 31101,
+       "name": "Solusek mage",
+       "rawWeight": 8,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 31102,
+       "name": "Solusek priest",
+       "rawWeight": 8,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 31104,
+       "name": "fire goblin shaman",
+       "rawWeight": 9,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 31111,
+       "name": "inferno goblin wizard",
+       "rawWeight": 9,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 31145,
+       "name": "inferno goblin",
+       "rawWeight": 9,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 31149,
+       "name": "fire goblin",
+       "rawWeight": 9,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 8,
+     "chancePerRandomKillPct": 0.04,
+     "respawnSeconds": [
+      930
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 8% within 1 point. In play, 36 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    },
+    {
+     "class": "stationaryPlaceholder",
+     "group": "takp:g223547",
+     "points": [
+      "takp:351521"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 31019,
+       "name": "inferno goblin",
+       "rawWeight": 12,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 31045,
+       "name": "inferno goblin shaman",
+       "rawWeight": 12,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 31091,
+       "name": "Solusek goblin",
+       "rawWeight": 12,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 31099,
+       "name": "Solusek champion",
+       "rawWeight": 12,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 31101,
+       "name": "Solusek mage",
+       "rawWeight": 13,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 31102,
+       "name": "Solusek priest",
+       "rawWeight": 13,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 31111,
+       "name": "inferno goblin wizard",
+       "rawWeight": 13,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 31145,
+       "name": "inferno goblin",
+       "rawWeight": 13,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 12,
+     "chancePerRandomKillPct": 0.06,
+     "respawnSeconds": [
+      930
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 12% within 1 point. In play, 24 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    },
+    {
+     "class": "stationaryPlaceholder",
+     "group": "takp:g223545",
+     "points": [
+      "takp:351522"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 31019,
+       "name": "inferno goblin",
+       "rawWeight": 16,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 31040,
+       "name": "fire goblin",
+       "rawWeight": 16,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 31091,
+       "name": "Solusek goblin",
+       "rawWeight": 17,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 31102,
+       "name": "Solusek priest",
+       "rawWeight": 17,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 31145,
+       "name": "inferno goblin",
+       "rawWeight": 17,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 31149,
+       "name": "fire goblin",
+       "rawWeight": 17,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 17,
+     "chancePerRandomKillPct": 0.09,
+     "respawnSeconds": [
+      930
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 17% within 1 point. In play, 17 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": null,
+     "maintainerUpdated": "Aug 18th, 2020",
+     "url": "https://eqatlas.ca/solusekseye",
+     "proves": "the name is on a page whose original date is not shown; not proof of the period"
+    },
+    "modernWiki": null
+   }
+  },
+  {
+   "name": "Solusek champion",
+   "npcTypes": [
+    31099
+   ],
+   "levels": [
+    28,
+    30
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "fixed",
+     "group": "takp:g31099",
+     "points": [
+      "takp:351496",
+      "takp:351515"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 31099,
+       "name": "Solusek champion",
+       "rawWeight": 100,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 100,
+     "chancePerRandomKillPct": 1.08,
+     "respawnSeconds": [
+      930
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [
+      6
+     ],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "its own death",
+     "replacementPlacement": "the same point",
+     "coexistence": "points are independent, so several members, including two of this named, can be alive unless the NPC has its own limit",
+     "clockRules": null,
+     "testPlan": "Kill it, confirm the timer range, the exact place and that nothing else fills the point."
+    },
+    {
+     "class": "stationaryPlaceholder",
+     "group": "takp:g222298",
+     "points": [
+      "takp:351497"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 31091,
+       "name": "Solusek goblin",
+       "rawWeight": 38,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 31099,
+       "name": "Solusek champion",
+       "rawWeight": 37,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 31128,
+       "name": "Solusek goblin king",
+       "rawWeight": 25,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 37,
+     "chancePerRandomKillPct": 0.2,
+     "respawnSeconds": [
+      930
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 37% within 1 point. In play, 7 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    },
+    {
+     "class": "roamingPlaceholder",
+     "group": "takp:g31091",
+     "points": [
+      "takp:351498",
+      "takp:351499",
+      "takp:351500",
+      "takp:351503",
+      "takp:351504",
+      "takp:351513",
+      "takp:351514"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 31091,
+       "name": "Solusek goblin",
+       "rawWeight": 25,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 31099,
+       "name": "Solusek champion",
+       "rawWeight": 25,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 31101,
+       "name": "Solusek mage",
+       "rawWeight": 25,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 31102,
+       "name": "Solusek priest",
+       "rawWeight": 25,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 25,
+     "chancePerRandomKillPct": 0.94,
+     "respawnSeconds": [
+      930
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [
+      11
+     ],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "points are independent, so several members, including two of this named, can be alive unless the NPC has its own limit",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 25% within 1 point. In play, 11 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    },
+    {
+     "class": "stationaryPlaceholder",
+     "group": "takp:g222472",
+     "points": [
+      "takp:351512"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 31022,
+       "name": "goblin high shaman",
+       "rawWeight": 25,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 31091,
+       "name": "Solusek goblin",
+       "rawWeight": 20,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 31099,
+       "name": "Solusek champion",
+       "rawWeight": 20,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 31101,
+       "name": "Solusek mage",
+       "rawWeight": 20,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 31102,
+       "name": "Solusek priest",
+       "rawWeight": 15,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 20,
+     "chancePerRandomKillPct": 0.11,
+     "respawnSeconds": [
+      930
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 20% within 1 point. In play, 14 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    },
+    {
+     "class": "stationaryPlaceholder",
+     "group": "takp:g223548",
+     "points": [
+      "takp:351516"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 31019,
+       "name": "inferno goblin",
+       "rawWeight": 8,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 31021,
+       "name": "fire goblin wizard",
+       "rawWeight": 8,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 31040,
+       "name": "fire goblin",
+       "rawWeight": 8,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 31045,
+       "name": "inferno goblin shaman",
+       "rawWeight": 8,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 31091,
+       "name": "Solusek goblin",
+       "rawWeight": 8,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 31099,
+       "name": "Solusek champion",
+       "rawWeight": 8,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 31101,
+       "name": "Solusek mage",
+       "rawWeight": 8,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 31102,
+       "name": "Solusek priest",
+       "rawWeight": 8,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 31104,
+       "name": "fire goblin shaman",
+       "rawWeight": 9,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 31111,
+       "name": "inferno goblin wizard",
+       "rawWeight": 9,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 31145,
+       "name": "inferno goblin",
+       "rawWeight": 9,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 31149,
+       "name": "fire goblin",
+       "rawWeight": 9,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 8,
+     "chancePerRandomKillPct": 0.04,
+     "respawnSeconds": [
+      930
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 8% within 1 point. In play, 36 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    },
+    {
+     "class": "stationaryPlaceholder",
+     "group": "takp:g223547",
+     "points": [
+      "takp:351521"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 31019,
+       "name": "inferno goblin",
+       "rawWeight": 12,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 31045,
+       "name": "inferno goblin shaman",
+       "rawWeight": 12,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 31091,
+       "name": "Solusek goblin",
+       "rawWeight": 12,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 31099,
+       "name": "Solusek champion",
+       "rawWeight": 12,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 31101,
+       "name": "Solusek mage",
+       "rawWeight": 13,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 31102,
+       "name": "Solusek priest",
+       "rawWeight": 13,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 31111,
+       "name": "inferno goblin wizard",
+       "rawWeight": 13,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 31145,
+       "name": "inferno goblin",
+       "rawWeight": 13,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 12,
+     "chancePerRandomKillPct": 0.06,
+     "respawnSeconds": [
+      930
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 12% within 1 point. In play, 24 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": null,
+     "maintainerUpdated": "Aug 18th, 2020",
+     "url": "https://eqatlas.ca/solusekseye",
+     "proves": "the name is on a page whose original date is not shown; not proof of the period"
+    },
+    "modernWiki": null
+   }
+  },
+  {
+   "name": "Solusek mage",
+   "npcTypes": [
+    31101
+   ],
+   "levels": [
+    28,
+    30
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "roamingPlaceholder",
+     "group": "takp:g31091",
+     "points": [
+      "takp:351498",
+      "takp:351499",
+      "takp:351500",
+      "takp:351503",
+      "takp:351504",
+      "takp:351513",
+      "takp:351514"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 31091,
+       "name": "Solusek goblin",
+       "rawWeight": 25,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 31099,
+       "name": "Solusek champion",
+       "rawWeight": 25,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 31101,
+       "name": "Solusek mage",
+       "rawWeight": 25,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 31102,
+       "name": "Solusek priest",
+       "rawWeight": 25,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 25,
+     "chancePerRandomKillPct": 0.94,
+     "respawnSeconds": [
+      930
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [
+      11
+     ],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "points are independent, so several members, including two of this named, can be alive unless the NPC has its own limit",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 25% within 1 point. In play, 11 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    },
+    {
+     "class": "stationaryPlaceholder",
+     "group": "takp:g222472",
+     "points": [
+      "takp:351512"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 31022,
+       "name": "goblin high shaman",
+       "rawWeight": 25,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 31091,
+       "name": "Solusek goblin",
+       "rawWeight": 20,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 31099,
+       "name": "Solusek champion",
+       "rawWeight": 20,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 31101,
+       "name": "Solusek mage",
+       "rawWeight": 20,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 31102,
+       "name": "Solusek priest",
+       "rawWeight": 15,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 20,
+     "chancePerRandomKillPct": 0.11,
+     "respawnSeconds": [
+      930
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 20% within 1 point. In play, 14 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    },
+    {
+     "class": "stationaryPlaceholder",
+     "group": "takp:g223548",
+     "points": [
+      "takp:351516"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 31019,
+       "name": "inferno goblin",
+       "rawWeight": 8,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 31021,
+       "name": "fire goblin wizard",
+       "rawWeight": 8,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 31040,
+       "name": "fire goblin",
+       "rawWeight": 8,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 31045,
+       "name": "inferno goblin shaman",
+       "rawWeight": 8,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 31091,
+       "name": "Solusek goblin",
+       "rawWeight": 8,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 31099,
+       "name": "Solusek champion",
+       "rawWeight": 8,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 31101,
+       "name": "Solusek mage",
+       "rawWeight": 8,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 31102,
+       "name": "Solusek priest",
+       "rawWeight": 8,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 31104,
+       "name": "fire goblin shaman",
+       "rawWeight": 9,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 31111,
+       "name": "inferno goblin wizard",
+       "rawWeight": 9,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 31145,
+       "name": "inferno goblin",
+       "rawWeight": 9,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 31149,
+       "name": "fire goblin",
+       "rawWeight": 9,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 8,
+     "chancePerRandomKillPct": 0.04,
+     "respawnSeconds": [
+      930
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 8% within 1 point. In play, 36 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    },
+    {
+     "class": "stationaryPlaceholder",
+     "group": "takp:g223547",
+     "points": [
+      "takp:351521"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 31019,
+       "name": "inferno goblin",
+       "rawWeight": 12,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 31045,
+       "name": "inferno goblin shaman",
+       "rawWeight": 12,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 31091,
+       "name": "Solusek goblin",
+       "rawWeight": 12,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 31099,
+       "name": "Solusek champion",
+       "rawWeight": 12,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 31101,
+       "name": "Solusek mage",
+       "rawWeight": 13,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 31102,
+       "name": "Solusek priest",
+       "rawWeight": 13,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 31111,
+       "name": "inferno goblin wizard",
+       "rawWeight": 13,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 31145,
+       "name": "inferno goblin",
+       "rawWeight": 13,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 13,
+     "chancePerRandomKillPct": 0.07,
+     "respawnSeconds": [
+      930
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 13% within 1 point. In play, 22 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": null,
+     "maintainerUpdated": "Aug 18th, 2020",
+     "url": "https://eqatlas.ca/solusekseye",
+     "proves": "the name is on a page whose original date is not shown; not proof of the period"
+    },
+    "modernWiki": null
+   }
+  },
+  {
+   "name": "Solusek priest",
+   "npcTypes": [
+    31102
+   ],
+   "levels": [
+    28,
+    30
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "roamingPlaceholder",
+     "group": "takp:g31091",
+     "points": [
+      "takp:351498",
+      "takp:351499",
+      "takp:351500",
+      "takp:351503",
+      "takp:351504",
+      "takp:351513",
+      "takp:351514"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 31091,
+       "name": "Solusek goblin",
+       "rawWeight": 25,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 31099,
+       "name": "Solusek champion",
+       "rawWeight": 25,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 31101,
+       "name": "Solusek mage",
+       "rawWeight": 25,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 31102,
+       "name": "Solusek priest",
+       "rawWeight": 25,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 25,
+     "chancePerRandomKillPct": 0.94,
+     "respawnSeconds": [
+      930
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [
+      11
+     ],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "points are independent, so several members, including two of this named, can be alive unless the NPC has its own limit",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 25% within 1 point. In play, 11 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    },
+    {
+     "class": "stationaryPlaceholder",
+     "group": "takp:g222472",
+     "points": [
+      "takp:351512"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 31022,
+       "name": "goblin high shaman",
+       "rawWeight": 25,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 31091,
+       "name": "Solusek goblin",
+       "rawWeight": 20,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 31099,
+       "name": "Solusek champion",
+       "rawWeight": 20,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 31101,
+       "name": "Solusek mage",
+       "rawWeight": 20,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 31102,
+       "name": "Solusek priest",
+       "rawWeight": 15,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 15,
+     "chancePerRandomKillPct": 0.08,
+     "respawnSeconds": [
+      930
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 15% within 1 point. In play, 19 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    },
+    {
+     "class": "stationaryPlaceholder",
+     "group": "takp:g223548",
+     "points": [
+      "takp:351516"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 31019,
+       "name": "inferno goblin",
+       "rawWeight": 8,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 31021,
+       "name": "fire goblin wizard",
+       "rawWeight": 8,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 31040,
+       "name": "fire goblin",
+       "rawWeight": 8,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 31045,
+       "name": "inferno goblin shaman",
+       "rawWeight": 8,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 31091,
+       "name": "Solusek goblin",
+       "rawWeight": 8,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 31099,
+       "name": "Solusek champion",
+       "rawWeight": 8,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 31101,
+       "name": "Solusek mage",
+       "rawWeight": 8,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 31102,
+       "name": "Solusek priest",
+       "rawWeight": 8,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 31104,
+       "name": "fire goblin shaman",
+       "rawWeight": 9,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 31111,
+       "name": "inferno goblin wizard",
+       "rawWeight": 9,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 31145,
+       "name": "inferno goblin",
+       "rawWeight": 9,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 31149,
+       "name": "fire goblin",
+       "rawWeight": 9,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 8,
+     "chancePerRandomKillPct": 0.04,
+     "respawnSeconds": [
+      930
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 8% within 1 point. In play, 36 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    },
+    {
+     "class": "stationaryPlaceholder",
+     "group": "takp:g223547",
+     "points": [
+      "takp:351521"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 31019,
+       "name": "inferno goblin",
+       "rawWeight": 12,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 31045,
+       "name": "inferno goblin shaman",
+       "rawWeight": 12,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 31091,
+       "name": "Solusek goblin",
+       "rawWeight": 12,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 31099,
+       "name": "Solusek champion",
+       "rawWeight": 12,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 31101,
+       "name": "Solusek mage",
+       "rawWeight": 13,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 31102,
+       "name": "Solusek priest",
+       "rawWeight": 13,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 31111,
+       "name": "inferno goblin wizard",
+       "rawWeight": 13,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 31145,
+       "name": "inferno goblin",
+       "rawWeight": 13,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 13,
+     "chancePerRandomKillPct": 0.07,
+     "respawnSeconds": [
+      930
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 13% within 1 point. In play, 22 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    },
+    {
+     "class": "stationaryPlaceholder",
+     "group": "takp:g223545",
+     "points": [
+      "takp:351522"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 31019,
+       "name": "inferno goblin",
+       "rawWeight": 16,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 31040,
+       "name": "fire goblin",
+       "rawWeight": 16,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 31091,
+       "name": "Solusek goblin",
+       "rawWeight": 17,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 31102,
+       "name": "Solusek priest",
+       "rawWeight": 17,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 31145,
+       "name": "inferno goblin",
+       "rawWeight": 17,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 31149,
+       "name": "fire goblin",
+       "rawWeight": 17,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 17,
+     "chancePerRandomKillPct": 0.09,
+     "respawnSeconds": [
+      930
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 17% within 1 point. In play, 17 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": null,
+     "maintainerUpdated": "Aug 18th, 2020",
+     "url": "https://eqatlas.ca/solusekseye",
+     "proves": "the name is on a page whose original date is not shown; not proof of the period"
+    },
+    "modernWiki": null
+   }
+  },
+  {
+   "name": "CWG Model XB",
+   "npcTypes": [
+    31107
+   ],
+   "levels": [
+    32,
+    34
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "roamingPlaceholder",
+     "group": "takp:g31143",
+     "points": [
+      "takp:351454"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 31052,
+       "name": "CWG Model MB",
+       "rawWeight": 13,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 31056,
+       "name": "CWG Model MA",
+       "rawWeight": 13,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 31057,
+       "name": "CWG Model XA",
+       "rawWeight": 13,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 31065,
+       "name": "CWG Model XC",
+       "rawWeight": 12,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 31083,
+       "name": "CWG Model MC",
+       "rawWeight": 12,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 31107,
+       "name": "CWG Model XB",
+       "rawWeight": 12,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 31143,
+       "name": "lava elemental",
+       "rawWeight": 25,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 12,
+     "chancePerRandomKillPct": 0.06,
+     "respawnSeconds": [
+      930
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [
+      23
+     ],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 12% within 1 point. In play, 24 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    },
+    {
+     "class": "fixed",
+     "group": "takp:g31107",
+     "points": [
+      "takp:351461"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 31107,
+       "name": "CWG Model XB",
+       "rawWeight": 100,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 100,
+     "chancePerRandomKillPct": 0.54,
+     "respawnSeconds": [
+      930
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "its own death",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Kill it, confirm the timer range, the exact place and that nothing else fills the point."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": null,
+     "maintainerUpdated": "Aug 18th, 2020",
+     "url": "https://eqatlas.ca/solusekseye",
+     "proves": "the name is on a page whose original date is not shown; not proof of the period"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Solusek%27s_Eye",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        -112,
+        -923
+       ],
+       "pct": null
+      },
+      {
+       "loc": [
+        -286,
+        -1138
+       ],
+       "pct": null
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "CWG Model EXG",
+   "npcTypes": [
+    31118
+   ],
+   "levels": [
+    30,
+    30
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "roamingPlaceholder",
+     "group": "takp:g222171",
+     "points": [
+      "takp:351489"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 31056,
+       "name": "CWG Model MA",
+       "rawWeight": 30,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 31118,
+       "name": "CWG Model EXG",
+       "rawWeight": 25,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 31160,
+       "name": "CWS Model SX",
+       "rawWeight": 45,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 25,
+     "chancePerRandomKillPct": 0.13,
+     "respawnSeconds": [
+      930
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [
+      15
+     ],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 25% within 1 point. In play, 11 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": true,
+     "textDate": null,
+     "maintainerUpdated": "Aug 18th, 2020",
+     "url": "https://eqatlas.ca/solusekseye",
+     "proves": "the name is on a page whose original date is not shown; not proof of the period"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Solusek%27s_Eye",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        -280,
+        -1055
+       ],
+       "pct": 25
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "flame goblin foreman",
+   "npcTypes": [
+    31124
+   ],
+   "levels": [
+    24,
+    24
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "shared entry at four points or fewer",
+   "appearances": [
+    {
+     "class": "stationaryPlaceholder",
+     "group": "takp:g222297",
+     "points": [
+      "takp:351580"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 31028,
+       "name": "cinder goblin",
+       "rawWeight": 25,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 31124,
+       "name": "flame goblin foreman",
+       "rawWeight": 25,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 31151,
+       "name": "flame goblin",
+       "rawWeight": 25,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 31157,
+       "name": "young goblin",
+       "rawWeight": 25,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 25,
+     "chancePerRandomKillPct": 0.13,
+     "respawnSeconds": [
+      930
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 25% within 1 point. In play, 11 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": null,
+     "maintainerUpdated": "Aug 18th, 2020",
+     "url": "https://eqatlas.ca/solusekseye",
+     "proves": "the name is on a page whose original date is not shown; not proof of the period"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Solusek%27s_Eye",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        -345,
+        -589
+       ],
+       "pct": 25
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Lord Gimblox",
+   "npcTypes": [
+    31126
+   ],
+   "levels": [
+    30,
+    30
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "stationaryPlaceholder",
+     "group": "takp:g222377",
+     "points": [
+      "takp:351501"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 31104,
+       "name": "fire goblin shaman",
+       "rawWeight": 50,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 31126,
+       "name": "Lord Gimblox",
+       "rawWeight": 5,
+       "hours": null,
+       "classicEligible": false
+      },
+      {
+       "npc": 31161,
+       "name": "large fire goblin",
+       "rawWeight": 45,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 5,
+     "chancePerRandomKillPct": 0.03,
+     "respawnSeconds": [
+      1140
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": false,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 5% within 1 point. In play, 59 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": true,
+     "textDate": null,
+     "maintainerUpdated": "Aug 18th, 2020",
+     "url": "https://eqatlas.ca/solusekseye",
+     "proves": "the name is on a page whose original date is not shown; not proof of the period"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Solusek%27s_Eye",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        -796,
+        -367
+       ],
+       "pct": null
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Singe",
+   "npcTypes": [
+    31127
+   ],
+   "levels": [
+    28,
+    28
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "roamingPlaceholder",
+     "group": "takp:g222293",
+     "points": [
+      "takp:351579"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 31028,
+       "name": "cinder goblin",
+       "rawWeight": 12,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 31046,
+       "name": "flame goblin",
+       "rawWeight": 12,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 31087,
+       "name": "young goblin wizard",
+       "rawWeight": 12,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 31114,
+       "name": "young goblin",
+       "rawWeight": 12,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 31127,
+       "name": "Singe",
+       "rawWeight": 13,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 31147,
+       "name": "cinder goblin",
+       "rawWeight": 13,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 31151,
+       "name": "flame goblin",
+       "rawWeight": 13,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 31157,
+       "name": "young goblin",
+       "rawWeight": 13,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 13,
+     "chancePerRandomKillPct": 0.07,
+     "respawnSeconds": [
+      930
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [
+      16
+     ],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "random waypoint of the point's grid",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 13% within 1 point. In play, 22 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": true,
+     "textDate": null,
+     "maintainerUpdated": "Aug 18th, 2020",
+     "url": "https://eqatlas.ca/solusekseye",
+     "proves": "the name is on a page whose original date is not shown; not proof of the period"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Solusek%27s_Eye",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        -182,
+        -743
+       ],
+       "pct": null
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Solusek goblin king",
+   "npcTypes": [
+    31128
+   ],
+   "levels": [
+    30,
+    30
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "stationaryPlaceholder",
+     "group": "takp:g222298",
+     "points": [
+      "takp:351497"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 31091,
+       "name": "Solusek goblin",
+       "rawWeight": 38,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 31099,
+       "name": "Solusek champion",
+       "rawWeight": 37,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 31128,
+       "name": "Solusek goblin king",
+       "rawWeight": 25,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 25,
+     "chancePerRandomKillPct": 0.13,
+     "respawnSeconds": [
+      930
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 25% within 1 point. In play, 11 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": null,
+     "maintainerUpdated": "Aug 18th, 2020",
+     "url": "https://eqatlas.ca/solusekseye",
+     "proves": "the name is on a page whose original date is not shown; not proof of the period"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Solusek%27s_Eye",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        -789,
+        -313
+       ],
+       "pct": 10
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Gabbie Mardoddle",
+   "npcTypes": [
+    31132
+   ],
+   "levels": [
+    32,
+    32
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "stationaryPlaceholder",
+     "group": "takp:g222174",
+     "points": [
+      "takp:351485"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 31056,
+       "name": "CWG Model MA",
+       "rawWeight": 75,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 31132,
+       "name": "Gabbie Mardoddle",
+       "rawWeight": 25,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 25,
+     "chancePerRandomKillPct": 0.13,
+     "respawnSeconds": [
+      930
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 25% within 1 point. In play, 11 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": true,
+     "textDate": null,
+     "maintainerUpdated": "Aug 18th, 2020",
+     "url": "https://eqatlas.ca/solusekseye",
+     "proves": "the name is on a page whose original date is not shown; not proof of the period"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Solusek%27s_Eye",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        -307,
+        -1128
+       ],
+       "pct": 25
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "inferno goblin captain",
+   "npcTypes": [
+    31134
+   ],
+   "levels": [
+    29,
+    29
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "shared entry at four points or fewer",
+   "appearances": [
+    {
+     "class": "stationaryPlaceholder",
+     "group": "takp:g31134",
+     "points": [
+      "takp:351560"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 31019,
+       "name": "inferno goblin",
+       "rawWeight": 25,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 31040,
+       "name": "fire goblin",
+       "rawWeight": 25,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 31046,
+       "name": "flame goblin",
+       "rawWeight": 25,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 31134,
+       "name": "inferno goblin captain",
+       "rawWeight": 25,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 25,
+     "chancePerRandomKillPct": 0.13,
+     "respawnSeconds": [
+      930
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 25% within 1 point. In play, 11 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": null,
+     "maintainerUpdated": "Aug 18th, 2020",
+     "url": "https://eqatlas.ca/solusekseye",
+     "proves": "the name is on a page whose original date is not shown; not proof of the period"
+    },
+    "modernWiki": null
+   }
+  },
+  {
+   "name": "goblin drunkard",
+   "npcTypes": [
+    31135
+   ],
+   "levels": [
+    26,
+    26
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "shared entry at four points or fewer",
+   "appearances": [
+    {
+     "class": "stationaryPlaceholder",
+     "group": "takp:g222175",
+     "points": [
+      "takp:351528"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 31040,
+       "name": "fire goblin",
+       "rawWeight": 25,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 31135,
+       "name": "goblin drunkard",
+       "rawWeight": 25,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 31145,
+       "name": "inferno goblin",
+       "rawWeight": 25,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 31149,
+       "name": "fire goblin",
+       "rawWeight": 25,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 25,
+     "chancePerRandomKillPct": 0.13,
+     "respawnSeconds": [
+      930
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 25% within 1 point. In play, 11 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": null,
+     "maintainerUpdated": "Aug 18th, 2020",
+     "url": "https://eqatlas.ca/solusekseye",
+     "proves": "the name is on a page whose original date is not shown; not proof of the period"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Solusek%27s_Eye",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        -790,
+        -710
+       ],
+       "pct": null
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Kindle",
+   "npcTypes": [
+    31136
+   ],
+   "levels": [
+    27,
+    27
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "roamingPlaceholder",
+     "group": "takp:g222474",
+     "points": [
+      "takp:351573"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 31019,
+       "name": "inferno goblin",
+       "rawWeight": 75,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 31136,
+       "name": "Kindle",
+       "rawWeight": 25,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 25,
+     "chancePerRandomKillPct": 0.13,
+     "respawnSeconds": [
+      930
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [
+      18
+     ],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 25% within 1 point. In play, 11 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": true,
+     "textDate": null,
+     "maintainerUpdated": "Aug 18th, 2020",
+     "url": "https://eqatlas.ca/solusekseye",
+     "proves": "the name is on a page whose original date is not shown; not proof of the period"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Solusek%27s_Eye",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        25,
+        -550
+       ],
+       "pct": null
+      },
+      {
+       "loc": [
+        33,
+        -680
+       ],
+       "pct": null
+      },
+      {
+       "loc": [
+        5,
+        -770
+       ],
+       "pct": null
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "lava elemental",
+   "npcTypes": [
+    31143
+   ],
+   "levels": [
+    35,
+    35
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "shared entry at four points or fewer",
+   "appearances": [
+    {
+     "class": "roamingPlaceholder",
+     "group": "takp:g31143",
+     "points": [
+      "takp:351454"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 31052,
+       "name": "CWG Model MB",
+       "rawWeight": 13,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 31056,
+       "name": "CWG Model MA",
+       "rawWeight": 13,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 31057,
+       "name": "CWG Model XA",
+       "rawWeight": 13,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 31065,
+       "name": "CWG Model XC",
+       "rawWeight": 12,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 31083,
+       "name": "CWG Model MC",
+       "rawWeight": 12,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 31107,
+       "name": "CWG Model XB",
+       "rawWeight": 12,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 31143,
+       "name": "lava elemental",
+       "rawWeight": 25,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 25,
+     "chancePerRandomKillPct": 0.13,
+     "respawnSeconds": [
+      930
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [
+      23
+     ],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 25% within 1 point. In play, 11 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": true,
+     "textDate": null,
+     "maintainerUpdated": "Aug 18th, 2020",
+     "url": "https://eqatlas.ca/solusekseye",
+     "proves": "the name is on a page whose original date is not shown; not proof of the period"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Solusek%27s_Eye",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        -136,
+        -968
+       ],
+       "pct": null
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "inferno goblin torturer",
+   "npcTypes": [
+    31144
+   ],
+   "levels": [
+    27,
+    27
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "shared entry at four points or fewer",
+   "appearances": [
+    {
+     "class": "stationaryPlaceholder",
+     "group": "takp:g222299",
+     "points": [
+      "takp:351505"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 31046,
+       "name": "flame goblin",
+       "rawWeight": 25,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 31144,
+       "name": "inferno goblin torturer",
+       "rawWeight": 25,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 31145,
+       "name": "inferno goblin",
+       "rawWeight": 25,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 31149,
+       "name": "fire goblin",
+       "rawWeight": 25,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 25,
+     "chancePerRandomKillPct": 0.13,
+     "respawnSeconds": [
+      930
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 25% within 1 point. In play, 11 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": true,
+     "textDate": null,
+     "maintainerUpdated": "Aug 18th, 2020",
+     "url": "https://eqatlas.ca/solusekseye",
+     "proves": "the name is on a page whose original date is not shown; not proof of the period"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Solusek%27s_Eye",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        -839,
+        -317
+       ],
+       "pct": 25
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "CWS Model SX",
+   "npcTypes": [
+    31160
+   ],
+   "levels": [
+    29,
+    31
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "roamingPlaceholder",
+     "group": "takp:g222171",
+     "points": [
+      "takp:351489"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 31056,
+       "name": "CWG Model MA",
+       "rawWeight": 30,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 31118,
+       "name": "CWG Model EXG",
+       "rawWeight": 25,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 31160,
+       "name": "CWS Model SX",
+       "rawWeight": 45,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 45,
+     "chancePerRandomKillPct": 0.24,
+     "respawnSeconds": [
+      930
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [
+      15
+     ],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 45% within 1 point. In play, 6 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": null,
+     "maintainerUpdated": "Aug 18th, 2020",
+     "url": "https://eqatlas.ca/solusekseye",
+     "proves": "the name is on a page whose original date is not shown; not proof of the period"
+    },
+    "modernWiki": null
+   }
+  },
+  {
+   "name": "large fire goblin",
+   "npcTypes": [
+    31161
+   ],
+   "levels": [
+    26,
+    28
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "shared entry at four points or fewer",
+   "appearances": [
+    {
+     "class": "stationaryPlaceholder",
+     "group": "takp:g222377",
+     "points": [
+      "takp:351501"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 31104,
+       "name": "fire goblin shaman",
+       "rawWeight": 50,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 31126,
+       "name": "Lord Gimblox",
+       "rawWeight": 5,
+       "hours": null,
+       "classicEligible": false
+      },
+      {
+       "npc": 31161,
+       "name": "large fire goblin",
+       "rawWeight": 45,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "classic-eligible entries only",
+     "chancePerEligibleRollPct": 47.37,
+     "chancePerRandomKillPct": 0.25,
+     "respawnSeconds": [
+      1140
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 47.37% within 1 point. In play, 5 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": null,
+     "maintainerUpdated": "Aug 18th, 2020",
+     "url": "https://eqatlas.ca/solusekseye",
+     "proves": "the name is on a page whose original date is not shown; not proof of the period"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Solusek%27s_Eye",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        -796,
+        -363
+       ],
+       "pct": 50
+      }
+     ]
+    }
+   }
+  }
+ ]
+}

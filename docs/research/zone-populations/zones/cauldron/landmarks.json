@@ -1,0 +1,18 @@
+{
+ "schemaVersion": 1,
+ "zone": "cauldron",
+ "axes": "server X, Y, Z",
+ "notes": "Landmark names from map labels and wiki keys come from later or modern sources. They describe a place, not proof that it looked the same in 1999.",
+ "exitCheck": {"mapExits":3,"agreeWithDatabase":3,"conflicting":[],"notStoredInDatabase":[],"mapLabelsRejected":false},
+ "lifts": [],
+ "landmarks": [
+  {"name":"zone line to The Butcherblock Mountains","kind":"exit","x":267,"y":2862,"z":470,"radius":162,"source":"map label"},
+  {"name":"zone line to Kedge Keep","kind":"exit","x":-1010.8,"y":-1200,"z":-335.2,"radius":162,"source":"map label"},
+  {"name":"zone line to The Estate of Unrest","kind":"exit","x":-627,"y":-2046,"z":89.4,"radius":162,"source":"map label"},
+  {"name":"Adventurer camp (\"Fantastic Four\")","kind":"place","x":100,"y":440,"z":null,"radius":116,"source":"player map dagnors_cauldron_lordkhan.jpg, printed /loc"},
+  {"name":"Poison merchant's island","kind":"place","x":-840,"y":-230,"z":null,"radius":116,"source":"player map dagnors_cauldron_lordkhan.jpg, printed /loc"},
+  {"name":"Aqua goblin camp","kind":"place","x":220,"y":-1330,"z":null,"radius":116,"source":"player map dagnors_cauldron_lordkhan.jpg, printed /loc"},
+  {"name":"Orc camp","kind":"place","x":-2200,"y":-735,"z":null,"radius":116,"source":"player map dagnors_cauldron_lordkhan.jpg, printed /loc"},
+  {"name":"Water above Kedge Keep","kind":"place","x":-1030,"y":-1055,"z":null,"radius":116,"source":"player map dagnors_cauldron_lordkhan.jpg, printed /loc"}
+ ]
+}

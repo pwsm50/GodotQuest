@@ -1,0 +1,3233 @@
+{
+ "schemaVersion": 1,
+ "zone": "butcher",
+ "chanceNotes": {
+  "chancePerEligibleRollPct": "weight share when a qualifying point or pool rolls",
+  "chancePerRandomKillPct": "share above multiplied by the pool share of all simultaneously alive spawns; assumes a full zone and a uniformly random victim; emulator-derived"
+ },
+ "rares": [
+  {
+   "name": "Stormbreaker",
+   "npcTypes": [
+    770
+   ],
+   "levels": [
+    50,
+    50
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "fixed",
+     "group": "takp:g222308",
+     "points": [
+      "takp:368011"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 770,
+       "name": "Stormbreaker",
+       "rawWeight": 100,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 100,
+     "chancePerRandomKillPct": 0.34,
+     "respawnSeconds": [
+      1200
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [
+      11
+     ],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "its own death; also the clock or script changes in clockRules",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": [
+      {
+       "condition": 1,
+       "name": "Stormbreaker",
+       "bootValue": 0,
+       "onChange": "removes the living mob and, when switching on, rolls at once",
+       "events": [
+        {
+         "hour": 15,
+         "minute": 1,
+         "setsValue": 1
+        },
+        {
+         "hour": 19,
+         "minute": 0,
+         "setsValue": 0
+        }
+       ]
+      }
+     ],
+     "testPlan": "Kill it, confirm the timer range, the exact place and that nothing else fills the point."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": null,
+     "maintainerUpdated": "Aug 15th, 2020",
+     "url": "https://eqatlas.ca/butcher",
+     "proves": "the name is on a page whose original date is not shown; not proof of the period"
+    },
+    "modernWiki": null
+   }
+  },
+  {
+   "name": "SirensBane",
+   "npcTypes": [
+    771
+   ],
+   "levels": [
+    50,
+    50
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "fixed",
+     "group": "takp:g222309",
+     "points": [
+      "takp:368012"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 771,
+       "name": "SirensBane",
+       "rawWeight": 100,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 100,
+     "chancePerRandomKillPct": 0.34,
+     "respawnSeconds": [
+      1200
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [
+      11
+     ],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "its own death; also the clock or script changes in clockRules",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": [
+      {
+       "condition": 2,
+       "name": "SirensBane",
+       "bootValue": 0,
+       "onChange": "removes the living mob and, when switching on, rolls at once",
+       "events": [
+        {
+         "hour": 19,
+         "minute": 1,
+         "setsValue": 1
+        },
+        {
+         "hour": 15,
+         "minute": 0,
+         "setsValue": 0
+        }
+       ]
+      }
+     ],
+     "testPlan": "Kill it, confirm the timer range, the exact place and that nothing else fills the point."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": null,
+     "maintainerUpdated": "Aug 15th, 2020",
+     "url": "https://eqatlas.ca/butcher",
+     "proves": "the name is on a page whose original date is not shown; not proof of the period"
+    },
+    "modernWiki": null
+   }
+  },
+  {
+   "name": "Captains Skiff",
+   "npcTypes": [
+    842
+   ],
+   "levels": [
+    50,
+    50
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "fixed",
+     "group": "takp:g222156",
+     "points": [
+      "takp:367975"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 842,
+       "name": "Captains Skiff",
+       "rawWeight": 100,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 100,
+     "chancePerRandomKillPct": 0,
+     "respawnSeconds": [
+      570
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": false,
+     "chanceByHour": null,
+     "advancedBy": "its own death",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Kill it, confirm the timer range, the exact place and that nothing else fills the point."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": null,
+     "maintainerUpdated": "Aug 15th, 2020",
+     "url": "https://eqatlas.ca/butcher",
+     "proves": "the name is on a page whose original date is not shown; not proof of the period"
+    },
+    "modernWiki": null
+   }
+  },
+  {
+   "name": "Shuttle I",
+   "npcTypes": [
+    846
+   ],
+   "levels": [
+    50,
+    50
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "fixed",
+     "group": "takp:g68244",
+     "points": [
+      "takp:326532"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 846,
+       "name": "Shuttle I",
+       "rawWeight": 100,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 100,
+     "chancePerRandomKillPct": 0,
+     "respawnSeconds": [
+      570
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": false,
+     "chanceByHour": null,
+     "advancedBy": "its own death; also the clock or script changes in clockRules",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": [
+      {
+       "condition": 3,
+       "name": "Shuttle_I",
+       "bootValue": 0,
+       "onChange": "removes the living mob and, when switching on, rolls at once",
+       "events": []
+      }
+     ],
+     "testPlan": "Kill it, confirm the timer range, the exact place and that nothing else fills the point."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": null,
+     "maintainerUpdated": "Aug 15th, 2020",
+     "url": "https://eqatlas.ca/butcher",
+     "proves": "the name is on a page whose original date is not shown; not proof of the period"
+    },
+    "modernWiki": null
+   }
+  },
+  {
+   "name": "Shuttle II",
+   "npcTypes": [
+    847
+   ],
+   "levels": [
+    50,
+    50
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "fixed",
+     "group": "takp:g448052",
+     "points": [
+      "takp:326528"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 847,
+       "name": "Shuttle II",
+       "rawWeight": 100,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 100,
+     "chancePerRandomKillPct": 0,
+     "respawnSeconds": [
+      570
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": false,
+     "chanceByHour": null,
+     "advancedBy": "its own death; also the clock or script changes in clockRules",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": [
+      {
+       "condition": 4,
+       "name": "Shuttle_II",
+       "bootValue": 0,
+       "onChange": "removes the living mob and, when switching on, rolls at once",
+       "events": []
+      }
+     ],
+     "testPlan": "Kill it, confirm the timer range, the exact place and that nothing else fills the point."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": null,
+     "maintainerUpdated": "Aug 15th, 2020",
+     "url": "https://eqatlas.ca/butcher",
+     "proves": "the name is on a page whose original date is not shown; not proof of the period"
+    },
+    "modernWiki": null
+   }
+  },
+  {
+   "name": "Shuttle III",
+   "npcTypes": [
+    848
+   ],
+   "levels": [
+    50,
+    50
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "fixed",
+     "group": "takp:g448053",
+     "points": [
+      "takp:326527"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 848,
+       "name": "Shuttle III",
+       "rawWeight": 100,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 100,
+     "chancePerRandomKillPct": 0,
+     "respawnSeconds": [
+      570
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": false,
+     "chanceByHour": null,
+     "advancedBy": "its own death; also the clock or script changes in clockRules",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": [
+      {
+       "condition": 5,
+       "name": "Shuttle_III",
+       "bootValue": 0,
+       "onChange": "removes the living mob and, when switching on, rolls at once",
+       "events": []
+      }
+     ],
+     "testPlan": "Kill it, confirm the timer range, the exact place and that nothing else fills the point."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": null,
+     "maintainerUpdated": "Aug 15th, 2020",
+     "url": "https://eqatlas.ca/butcher",
+     "proves": "the name is on a page whose original date is not shown; not proof of the period"
+    },
+    "modernWiki": null
+   }
+  },
+  {
+   "name": "Shuttle IV",
+   "npcTypes": [
+    849
+   ],
+   "levels": [
+    50,
+    50
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "fixed",
+     "group": "takp:g448054",
+     "points": [
+      "takp:326525"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 849,
+       "name": "Shuttle IV",
+       "rawWeight": 100,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 100,
+     "chancePerRandomKillPct": 0,
+     "respawnSeconds": [
+      570
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": false,
+     "chanceByHour": null,
+     "advancedBy": "its own death; also the clock or script changes in clockRules",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": [
+      {
+       "condition": 6,
+       "name": "Shuttle_IV",
+       "bootValue": 0,
+       "onChange": "removes the living mob and, when switching on, rolls at once",
+       "events": []
+      }
+     ],
+     "testPlan": "Kill it, confirm the timer range, the exact place and that nothing else fills the point."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": null,
+     "maintainerUpdated": "Aug 15th, 2020",
+     "url": "https://eqatlas.ca/butcher",
+     "proves": "the name is on a page whose original date is not shown; not proof of the period"
+    },
+    "modernWiki": null
+   }
+  },
+  {
+   "name": "orc pawn",
+   "npcTypes": [
+    68003
+   ],
+   "levels": [
+    1,
+    1
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "shared entry at four points or fewer",
+   "appearances": [
+    {
+     "class": "roamingPlaceholder",
+     "group": "takp:g222214",
+     "points": [
+      "takp:367985"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 68003,
+       "name": "orc pawn",
+       "rawWeight": 27,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 68190,
+       "name": "orc centurion",
+       "rawWeight": 27,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 68223,
+       "name": "orc runner",
+       "rawWeight": 46,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 27,
+     "chancePerRandomKillPct": 0.09,
+     "respawnSeconds": [
+      180
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [
+      4
+     ],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 27% within 1 point. In play, 10 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": null,
+     "maintainerUpdated": "Aug 15th, 2020",
+     "url": "https://eqatlas.ca/butcher",
+     "proves": "the name is on a page whose original date is not shown; not proof of the period"
+    },
+    "modernWiki": null
+   }
+  },
+  {
+   "name": "Signus Boran",
+   "npcTypes": [
+    68048
+   ],
+   "levels": [
+    35,
+    35
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "fixed",
+     "group": "takp:g68048",
+     "points": [
+      "takp:326441",
+      "takp:326467"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 68048,
+       "name": "Signus Boran",
+       "rawWeight": 100,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 100,
+     "chancePerRandomKillPct": 0.67,
+     "respawnSeconds": [
+      570
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "its own death",
+     "replacementPlacement": "the same point",
+     "coexistence": "points are independent, so several members, including two of this named, can be alive unless the NPC has its own limit",
+     "clockRules": null,
+     "testPlan": "Kill it, confirm the timer range, the exact place and that nothing else fills the point."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": null,
+     "maintainerUpdated": "Aug 15th, 2020",
+     "url": "https://eqatlas.ca/butcher",
+     "proves": "the name is on a page whose original date is not shown; not proof of the period"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Butcherblock_Mountains",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        1110,
+        -2700
+       ],
+       "pct": 100
+      },
+      {
+       "loc": [
+        -510,
+        1845
+       ],
+       "pct": 100
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Delin Ironblend",
+   "npcTypes": [
+    68049
+   ],
+   "levels": [
+    35,
+    35
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "fixed",
+     "group": "takp:g68049",
+     "points": [
+      "takp:326546"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 68049,
+       "name": "Delin Ironblend",
+       "rawWeight": 100,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 100,
+     "chancePerRandomKillPct": 0.34,
+     "respawnSeconds": [
+      570
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "its own death",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Kill it, confirm the timer range, the exact place and that nothing else fills the point."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": null,
+     "maintainerUpdated": "Aug 15th, 2020",
+     "url": "https://eqatlas.ca/butcher",
+     "proves": "the name is on a page whose original date is not shown; not proof of the period"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Butcherblock_Mountains",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        -146,
+        111
+       ],
+       "pct": 50
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Qued",
+   "npcTypes": [
+    68062
+   ],
+   "levels": [
+    9,
+    11
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "fixed",
+     "group": "takp:g222213",
+     "points": [
+      "takp:367984"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 68062,
+       "name": "Qued",
+       "rawWeight": 100,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 100,
+     "chancePerRandomKillPct": 0.34,
+     "respawnSeconds": [
+      720
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [
+      1
+     ],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "its own death",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Kill it, confirm the timer range, the exact place and that nothing else fills the point."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": null,
+     "maintainerUpdated": "Aug 15th, 2020",
+     "url": "https://eqatlas.ca/butcher",
+     "proves": "the name is on a page whose original date is not shown; not proof of the period"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Butcherblock_Mountains",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        44,
+        1419
+       ],
+       "pct": 100
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Doran Glosglen",
+   "npcTypes": [
+    68070
+   ],
+   "levels": [
+    35,
+    35
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "fixed",
+     "group": "takp:g68070",
+     "points": [
+      "takp:326571"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 68070,
+       "name": "Doran Glosglen",
+       "rawWeight": 100,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 100,
+     "chancePerRandomKillPct": 0.34,
+     "respawnSeconds": [
+      570
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "its own death",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Kill it, confirm the timer range, the exact place and that nothing else fills the point."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": null,
+     "maintainerUpdated": "Aug 15th, 2020",
+     "url": "https://eqatlas.ca/butcher",
+     "proves": "the name is on a page whose original date is not shown; not proof of the period"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Butcherblock_Mountains",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        1098,
+        2701
+       ],
+       "pct": null
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Gann Dunbull",
+   "npcTypes": [
+    68071
+   ],
+   "levels": [
+    35,
+    35
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "fixed",
+     "group": "takp:g68071",
+     "points": [
+      "takp:326423"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 68071,
+       "name": "Gann Dunbull",
+       "rawWeight": 100,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 100,
+     "chancePerRandomKillPct": 0.34,
+     "respawnSeconds": [
+      570
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "its own death",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Kill it, confirm the timer range, the exact place and that nothing else fills the point."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": null,
+     "maintainerUpdated": "Aug 15th, 2020",
+     "url": "https://eqatlas.ca/butcher",
+     "proves": "the name is on a page whose original date is not shown; not proof of the period"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Butcherblock_Mountains",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        1069,
+        2737
+       ],
+       "pct": 100
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Balen Kalgunn",
+   "npcTypes": [
+    68072
+   ],
+   "levels": [
+    35,
+    35
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "fixed",
+     "group": "takp:g68072",
+     "points": [
+      "takp:326316"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 68072,
+       "name": "Balen Kalgunn",
+       "rawWeight": 100,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 100,
+     "chancePerRandomKillPct": 0.34,
+     "respawnSeconds": [
+      570
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "its own death",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Kill it, confirm the timer range, the exact place and that nothing else fills the point."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": null,
+     "maintainerUpdated": "Aug 15th, 2020",
+     "url": "https://eqatlas.ca/butcher",
+     "proves": "the name is on a page whose original date is not shown; not proof of the period"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Butcherblock_Mountains",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        1475,
+        2899
+       ],
+       "pct": 50
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Deldryn Splendyr",
+   "npcTypes": [
+    68073
+   ],
+   "levels": [
+    25,
+    25
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "fixed",
+     "group": "takp:g68073",
+     "points": [
+      "takp:326587"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 68073,
+       "name": "Deldryn Splendyr",
+       "rawWeight": 100,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 100,
+     "chancePerRandomKillPct": 0.34,
+     "respawnSeconds": [
+      570
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "its own death",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Kill it, confirm the timer range, the exact place and that nothing else fills the point."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": null,
+     "maintainerUpdated": "Aug 15th, 2020",
+     "url": "https://eqatlas.ca/butcher",
+     "proves": "the name is on a page whose original date is not shown; not proof of the period"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Butcherblock_Mountains",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        1424,
+        2729
+       ],
+       "pct": 100
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Thar Kelgand",
+   "npcTypes": [
+    68078
+   ],
+   "levels": [
+    35,
+    35
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "fixed",
+     "group": "takp:g68078",
+     "points": [
+      "takp:326415"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 68078,
+       "name": "Thar Kelgand",
+       "rawWeight": 100,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 100,
+     "chancePerRandomKillPct": 0.34,
+     "respawnSeconds": [
+      570
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "its own death",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Kill it, confirm the timer range, the exact place and that nothing else fills the point."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": null,
+     "maintainerUpdated": "Aug 15th, 2020",
+     "url": "https://eqatlas.ca/butcher",
+     "proves": "the name is on a page whose original date is not shown; not proof of the period"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Butcherblock_Mountains",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        913,
+        2972
+       ],
+       "pct": null
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Happ Findlefinn",
+   "npcTypes": [
+    68079
+   ],
+   "levels": [
+    35,
+    35
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "fixed",
+     "group": "takp:g68079",
+     "points": [
+      "takp:326450"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 68079,
+       "name": "Happ Findlefinn",
+       "rawWeight": 100,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 100,
+     "chancePerRandomKillPct": 0.34,
+     "respawnSeconds": [
+      570
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "its own death",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Kill it, confirm the timer range, the exact place and that nothing else fills the point."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": null,
+     "maintainerUpdated": "Aug 15th, 2020",
+     "url": "https://eqatlas.ca/butcher",
+     "proves": "the name is on a page whose original date is not shown; not proof of the period"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Butcherblock_Mountains",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        1206,
+        2644
+       ],
+       "pct": 50
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Tagnis Ginfarr",
+   "npcTypes": [
+    68082
+   ],
+   "levels": [
+    35,
+    35
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "fixed",
+     "group": "takp:g68082",
+     "points": [
+      "takp:326438"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 68082,
+       "name": "Tagnis Ginfarr",
+       "rawWeight": 100,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 100,
+     "chancePerRandomKillPct": 0.34,
+     "respawnSeconds": [
+      570
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "its own death",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Kill it, confirm the timer range, the exact place and that nothing else fills the point."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": null,
+     "maintainerUpdated": "Aug 15th, 2020",
+     "url": "https://eqatlas.ca/butcher",
+     "proves": "the name is on a page whose original date is not shown; not proof of the period"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Butcherblock_Mountains",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        -1518,
+        2972
+       ],
+       "pct": null
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Den Ironblend",
+   "npcTypes": [
+    68083
+   ],
+   "levels": [
+    35,
+    35
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "fixed",
+     "group": "takp:g68083",
+     "points": [
+      "takp:326597"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 68083,
+       "name": "Den Ironblend",
+       "rawWeight": 100,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 100,
+     "chancePerRandomKillPct": 0.34,
+     "respawnSeconds": [
+      570
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "its own death",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Kill it, confirm the timer range, the exact place and that nothing else fills the point."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": null,
+     "maintainerUpdated": "Aug 15th, 2020",
+     "url": "https://eqatlas.ca/butcher",
+     "proves": "the name is on a page whose original date is not shown; not proof of the period"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Butcherblock_Mountains",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        -1509,
+        2852
+       ],
+       "pct": 100
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Dalbar Tarbrind",
+   "npcTypes": [
+    68084
+   ],
+   "levels": [
+    35,
+    35
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "fixed",
+     "group": "takp:g68084",
+     "points": [
+      "takp:326594"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 68084,
+       "name": "Dalbar Tarbrind",
+       "rawWeight": 100,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 100,
+     "chancePerRandomKillPct": 0.34,
+     "respawnSeconds": [
+      570
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "its own death",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Kill it, confirm the timer range, the exact place and that nothing else fills the point."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": null,
+     "maintainerUpdated": "Aug 15th, 2020",
+     "url": "https://eqatlas.ca/butcher",
+     "proves": "the name is on a page whose original date is not shown; not proof of the period"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Butcherblock_Mountains",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        -1394,
+        2891
+       ],
+       "pct": 100
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Lann Dabldrin",
+   "npcTypes": [
+    68085
+   ],
+   "levels": [
+    35,
+    35
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "fixed",
+     "group": "takp:g68085",
+     "points": [
+      "takp:326593"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 68085,
+       "name": "Lann Dabldrin",
+       "rawWeight": 100,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 100,
+     "chancePerRandomKillPct": 0.34,
+     "respawnSeconds": [
+      570
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "its own death",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Kill it, confirm the timer range, the exact place and that nothing else fills the point."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": null,
+     "maintainerUpdated": "Aug 15th, 2020",
+     "url": "https://eqatlas.ca/butcher",
+     "proves": "the name is on a page whose original date is not shown; not proof of the period"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Butcherblock_Mountains",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        -1394,
+        2891
+       ],
+       "pct": 100
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Magnus Boran",
+   "npcTypes": [
+    68102
+   ],
+   "levels": [
+    35,
+    35
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "fixed",
+     "group": "takp:g68102",
+     "points": [
+      "takp:326543"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 68102,
+       "name": "Magnus Boran",
+       "rawWeight": 100,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 100,
+     "chancePerRandomKillPct": 0.34,
+     "respawnSeconds": [
+      570
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "its own death",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Kill it, confirm the timer range, the exact place and that nothing else fills the point."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": null,
+     "maintainerUpdated": "Aug 15th, 2020",
+     "url": "https://eqatlas.ca/butcher",
+     "proves": "the name is on a page whose original date is not shown; not proof of the period"
+    },
+    "modernWiki": null
+   }
+  },
+  {
+   "name": "Nyzil Bloodforge",
+   "npcTypes": [
+    68103
+   ],
+   "levels": [
+    45,
+    45
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "fixed",
+     "group": "takp:g68103",
+     "points": [
+      "takp:326436"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 68103,
+       "name": "Nyzil Bloodforge",
+       "rawWeight": 100,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 100,
+     "chancePerRandomKillPct": 0.34,
+     "respawnSeconds": [
+      570
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "its own death",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Kill it, confirm the timer range, the exact place and that nothing else fills the point."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": true,
+     "textDate": null,
+     "maintainerUpdated": "Aug 15th, 2020",
+     "url": "https://eqatlas.ca/butcher",
+     "proves": "the name is on a page whose original date is not shown; not proof of the period"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Butcherblock_Mountains",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        -950,
+        0
+       ],
+       "pct": null
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Darm Dundam",
+   "npcTypes": [
+    68104
+   ],
+   "levels": [
+    35,
+    35
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "fixed",
+     "group": "takp:g68104",
+     "points": [
+      "takp:326581"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 68104,
+       "name": "Darm Dundam",
+       "rawWeight": 100,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 100,
+     "chancePerRandomKillPct": 0.34,
+     "respawnSeconds": [
+      570
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "its own death",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Kill it, confirm the timer range, the exact place and that nothing else fills the point."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": null,
+     "maintainerUpdated": "Aug 15th, 2020",
+     "url": "https://eqatlas.ca/butcher",
+     "proves": "the name is on a page whose original date is not shown; not proof of the period"
+    },
+    "modernWiki": null
+   }
+  },
+  {
+   "name": "Ganbar Dundam",
+   "npcTypes": [
+    68105
+   ],
+   "levels": [
+    35,
+    35
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "fixed",
+     "group": "takp:g68105",
+     "points": [
+      "takp:326574"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 68105,
+       "name": "Ganbar Dundam",
+       "rawWeight": 100,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 100,
+     "chancePerRandomKillPct": 0.34,
+     "respawnSeconds": [
+      570
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "its own death",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Kill it, confirm the timer range, the exact place and that nothing else fills the point."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": null,
+     "maintainerUpdated": "Aug 15th, 2020",
+     "url": "https://eqatlas.ca/butcher",
+     "proves": "the name is on a page whose original date is not shown; not proof of the period"
+    },
+    "modernWiki": null
+   }
+  },
+  {
+   "name": "Glubbsink",
+   "npcTypes": [
+    68137
+   ],
+   "levels": [
+    15,
+    15
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "roamingPlaceholder",
+     "group": "takp:g222473",
+     "points": [
+      "takp:368090"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 68009,
+       "name": "an aqua goblin wizard",
+       "rawWeight": 20,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 68137,
+       "name": "Glubbsink",
+       "rawWeight": 10,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 68140,
+       "name": "an aqua goblin",
+       "rawWeight": 50,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 68338,
+       "name": "an aqua goblin shaman",
+       "rawWeight": 20,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 10,
+     "chancePerRandomKillPct": 0.03,
+     "respawnSeconds": [
+      360
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [
+      12
+     ],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 10% within 1 point. In play, 29 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": null,
+     "maintainerUpdated": "Aug 15th, 2020",
+     "url": "https://eqatlas.ca/butcher",
+     "proves": "the name is on a page whose original date is not shown; not proof of the period"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Butcherblock_Mountains",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        1235,
+        3500
+       ],
+       "pct": null
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Corflunk",
+   "npcTypes": [
+    68146
+   ],
+   "levels": [
+    7,
+    7
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "roamingPlaceholder",
+     "group": "takp:g68146",
+     "points": [
+      "takp:326510"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 68000,
+       "name": "a large snake",
+       "rawWeight": 30,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 68139,
+       "name": "a goblin",
+       "rawWeight": 65,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 68146,
+       "name": "Corflunk",
+       "rawWeight": 5,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 5,
+     "chancePerRandomKillPct": 0.02,
+     "respawnSeconds": [
+      1200
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [
+      5
+     ],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 5% within 1 point. In play, 59 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": true,
+     "textDate": null,
+     "maintainerUpdated": "Aug 15th, 2020",
+     "url": "https://eqatlas.ca/butcher",
+     "proves": "the name is on a page whose original date is not shown; not proof of the period"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Butcherblock_Mountains",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        -2001,
+        -202
+       ],
+       "pct": 9
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Zarchoomi",
+   "npcTypes": [
+    68185
+   ],
+   "levels": [
+    10,
+    10
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "roamingPlaceholder",
+     "group": "takp:g68183",
+     "points": [
+      "takp:326357",
+      "takp:326409",
+      "takp:326429"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 68152,
+       "name": "a goblin shaman",
+       "rawWeight": 25,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 68183,
+       "name": "a wandering greenblood",
+       "rawWeight": 70,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 68185,
+       "name": "Zarchoomi",
+       "rawWeight": 5,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 5,
+     "chancePerRandomKillPct": 0,
+     "respawnSeconds": [
+      720
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [
+      9,
+      8,
+      10
+     ],
+     "classicEligible": false,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "points are independent, so several members, including two of this named, can be alive unless the NPC has its own limit",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 5% within 1 point. In play, 59 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    },
+    {
+     "class": "linkedPool",
+     "group": "takp:g448179",
+     "points": [
+      "takp:11448879",
+      "takp:11448880"
+     ],
+     "spawnLimit": 1,
+     "qualifyingVariants": [
+      {
+       "npc": 68152,
+       "name": "a goblin shaman",
+       "rawWeight": 95,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 68185,
+       "name": "Zarchoomi",
+       "rawWeight": 5,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 5,
+     "chancePerRandomKillPct": 0.02,
+     "respawnSeconds": [
+      720
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [
+      9,
+      10
+     ],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of the pool's living member, whatever it is; no other kill counts",
+     "replacementPlacement": "one of the 2 listed points, picked evenly at random by the emulator",
+     "coexistence": "at most 1 member(s) of this group alive at once",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 5% within 1 point. In play, 59 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": true,
+     "textDate": null,
+     "maintainerUpdated": "Aug 15th, 2020",
+     "url": "https://eqatlas.ca/butcher",
+     "proves": "the name is on a page whose original date is not shown; not proof of the period"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Butcherblock_Mountains",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        -135,
+        -2030
+       ],
+       "pct": 5
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "orc centurion",
+   "npcTypes": [
+    68190
+   ],
+   "levels": [
+    3,
+    5
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "shared entry at four points or fewer",
+   "appearances": [
+    {
+     "class": "roamingPlaceholder",
+     "group": "takp:g222214",
+     "points": [
+      "takp:367985"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 68003,
+       "name": "orc pawn",
+       "rawWeight": 27,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 68190,
+       "name": "orc centurion",
+       "rawWeight": 27,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 68223,
+       "name": "orc runner",
+       "rawWeight": 46,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 27,
+     "chancePerRandomKillPct": 0.09,
+     "respawnSeconds": [
+      180
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [
+      4
+     ],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 27% within 1 point. In play, 10 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": null,
+     "maintainerUpdated": "Aug 15th, 2020",
+     "url": "https://eqatlas.ca/butcher",
+     "proves": "the name is on a page whose original date is not shown; not proof of the period"
+    },
+    "modernWiki": null
+   }
+  },
+  {
+   "name": "Keldyn Dunfire",
+   "npcTypes": [
+    68191
+   ],
+   "levels": [
+    6,
+    8
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "fixed",
+     "group": "takp:g68191",
+     "points": [
+      "takp:326535"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 68191,
+       "name": "Keldyn Dunfire",
+       "rawWeight": 100,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 100,
+     "chancePerRandomKillPct": 0.34,
+     "respawnSeconds": [
+      720
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "its own death",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Kill it, confirm the timer range, the exact place and that nothing else fills the point."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": null,
+     "maintainerUpdated": "Aug 15th, 2020",
+     "url": "https://eqatlas.ca/butcher",
+     "proves": "the name is on a page whose original date is not shown; not proof of the period"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Butcherblock_Mountains",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        275,
+        1672
+       ],
+       "pct": 50
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "a crazed goblin",
+   "npcTypes": [
+    68193
+   ],
+   "levels": [
+    28,
+    28
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "shared entry at four points or fewer",
+   "appearances": [
+    {
+     "class": "stationaryPlaceholder",
+     "group": "takp:g222155",
+     "points": [
+      "takp:326388",
+      "takp:326497",
+      "takp:367974"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 68023,
+       "name": "a goblin",
+       "rawWeight": 50,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 68193,
+       "name": "a crazed goblin",
+       "rawWeight": 50,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 50,
+     "chancePerRandomKillPct": 0,
+     "respawnSeconds": [
+      960
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": false,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "points are independent, so several members, including two of this named, can be alive unless the NPC has its own limit",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 50% within 1 point. In play, 5 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": true,
+     "textDate": null,
+     "maintainerUpdated": "Aug 15th, 2020",
+     "url": "https://eqatlas.ca/butcher",
+     "proves": "the name is on a page whose original date is not shown; not proof of the period"
+    },
+    "modernWiki": null
+   }
+  },
+  {
+   "name": "Peg Leg",
+   "npcTypes": [
+    68201
+   ],
+   "levels": [
+    13,
+    15
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "fixed",
+     "group": "takp:g68201",
+     "points": [
+      "takp:326454"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 68201,
+       "name": "Peg Leg",
+       "rawWeight": 100,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 100,
+     "chancePerRandomKillPct": 0.34,
+     "respawnSeconds": [
+      720
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "its own death",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Kill it, confirm the timer range, the exact place and that nothing else fills the point."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": true,
+     "textDate": null,
+     "maintainerUpdated": "Aug 15th, 2020",
+     "url": "https://eqatlas.ca/butcher",
+     "proves": "the name is on a page whose original date is not shown; not proof of the period"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Butcherblock_Mountains",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        269,
+        1642
+       ],
+       "pct": 50
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Margyl Darklin",
+   "npcTypes": [
+    68202
+   ],
+   "levels": [
+    9,
+    11
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "fixed",
+     "group": "takp:g68202",
+     "points": [
+      "takp:326376"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 68202,
+       "name": "Margyl Darklin",
+       "rawWeight": 100,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 100,
+     "chancePerRandomKillPct": 0.34,
+     "respawnSeconds": [
+      720
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [
+      6
+     ],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "its own death",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Kill it, confirm the timer range, the exact place and that nothing else fills the point."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": null,
+     "maintainerUpdated": "Aug 15th, 2020",
+     "url": "https://eqatlas.ca/butcher",
+     "proves": "the name is on a page whose original date is not shown; not proof of the period"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Butcherblock_Mountains",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        168,
+        1260
+       ],
+       "pct": 25
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Gundl",
+   "npcTypes": [
+    68204
+   ],
+   "levels": [
+    9,
+    11
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "fixed",
+     "group": "takp:g68204",
+     "points": [
+      "takp:326477"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 68204,
+       "name": "Gundl",
+       "rawWeight": 100,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 100,
+     "chancePerRandomKillPct": 0.34,
+     "respawnSeconds": [
+      570
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "its own death",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Kill it, confirm the timer range, the exact place and that nothing else fills the point."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": null,
+     "maintainerUpdated": "Aug 15th, 2020",
+     "url": "https://eqatlas.ca/butcher",
+     "proves": "the name is on a page whose original date is not shown; not proof of the period"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Butcherblock_Mountains",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        -728,
+        -180
+       ],
+       "pct": 50
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Stump Rundl",
+   "npcTypes": [
+    68211
+   ],
+   "levels": [
+    11,
+    13
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "fixed",
+     "group": "takp:g68211",
+     "points": [
+      "takp:326373"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 68211,
+       "name": "Stump Rundl",
+       "rawWeight": 100,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 100,
+     "chancePerRandomKillPct": 0.34,
+     "respawnSeconds": [
+      720
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "its own death",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Kill it, confirm the timer range, the exact place and that nothing else fills the point."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": null,
+     "maintainerUpdated": "Aug 15th, 2020",
+     "url": "https://eqatlas.ca/butcher",
+     "proves": "the name is on a page whose original date is not shown; not proof of the period"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Butcherblock_Mountains",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        258,
+        1613
+       ],
+       "pct": 34
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Crytil Dunfire",
+   "npcTypes": [
+    68212
+   ],
+   "levels": [
+    9,
+    11
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "fixed",
+     "group": "takp:g68212",
+     "points": [
+      "takp:326371"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 68212,
+       "name": "Crytil Dunfire",
+       "rawWeight": 100,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 100,
+     "chancePerRandomKillPct": 0.34,
+     "respawnSeconds": [
+      720
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "its own death",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Kill it, confirm the timer range, the exact place and that nothing else fills the point."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": null,
+     "maintainerUpdated": "Aug 15th, 2020",
+     "url": "https://eqatlas.ca/butcher",
+     "proves": "the name is on a page whose original date is not shown; not proof of the period"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Butcherblock_Mountains",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        280,
+        1648
+       ],
+       "pct": 34
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Glynda Smeltpot",
+   "npcTypes": [
+    68213
+   ],
+   "levels": [
+    9,
+    11
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "fixed",
+     "group": "takp:g68213",
+     "points": [
+      "takp:326470"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 68213,
+       "name": "Glynda Smeltpot",
+       "rawWeight": 100,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 100,
+     "chancePerRandomKillPct": 0.34,
+     "respawnSeconds": [
+      720
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [
+      58
+     ],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "its own death",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Kill it, confirm the timer range, the exact place and that nothing else fills the point."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": null,
+     "maintainerUpdated": "Aug 15th, 2020",
+     "url": "https://eqatlas.ca/butcher",
+     "proves": "the name is on a page whose original date is not shown; not proof of the period"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Butcherblock_Mountains",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        -514,
+        -568
+       ],
+       "pct": 50
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Glynn Smeltpot",
+   "npcTypes": [
+    68214
+   ],
+   "levels": [
+    9,
+    11
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "fixed",
+     "group": "takp:g68214",
+     "points": [
+      "takp:326463"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 68214,
+       "name": "Glynn Smeltpot",
+       "rawWeight": 100,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 100,
+     "chancePerRandomKillPct": 0.34,
+     "respawnSeconds": [
+      720
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "its own death",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Kill it, confirm the timer range, the exact place and that nothing else fills the point."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": null,
+     "maintainerUpdated": "Aug 15th, 2020",
+     "url": "https://eqatlas.ca/butcher",
+     "proves": "the name is on a page whose original date is not shown; not proof of the period"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Butcherblock_Mountains",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        -500,
+        -581
+       ],
+       "pct": 33
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Barma Dunfire",
+   "npcTypes": [
+    68215
+   ],
+   "levels": [
+    9,
+    11
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "fixed",
+     "group": "takp:g68215",
+     "points": [
+      "takp:326474"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 68215,
+       "name": "Barma Dunfire",
+       "rawWeight": 100,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 100,
+     "chancePerRandomKillPct": 0.34,
+     "respawnSeconds": [
+      720
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [
+      60
+     ],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "its own death",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Kill it, confirm the timer range, the exact place and that nothing else fills the point."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": null,
+     "maintainerUpdated": "Aug 15th, 2020",
+     "url": "https://eqatlas.ca/butcher",
+     "proves": "the name is on a page whose original date is not shown; not proof of the period"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Butcherblock_Mountains",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        -538,
+        -650
+       ],
+       "pct": 25
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "orc runner",
+   "npcTypes": [
+    68223
+   ],
+   "levels": [
+    7,
+    9
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "shared entry at four points or fewer",
+   "appearances": [
+    {
+     "class": "roamingPlaceholder",
+     "group": "takp:g222214",
+     "points": [
+      "takp:367985"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 68003,
+       "name": "orc pawn",
+       "rawWeight": 27,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 68190,
+       "name": "orc centurion",
+       "rawWeight": 27,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 68223,
+       "name": "orc runner",
+       "rawWeight": 46,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 46,
+     "chancePerRandomKillPct": 0.15,
+     "respawnSeconds": [
+      180
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [
+      4
+     ],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 46% within 1 point. In play, 5 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": null,
+     "maintainerUpdated": "Aug 15th, 2020",
+     "url": "https://eqatlas.ca/butcher",
+     "proves": "the name is on a page whose original date is not shown; not proof of the period"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Butcherblock_Mountains",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        -303,
+        877
+       ],
+       "pct": null
+      },
+      {
+       "loc": [
+        -955,
+        -2840
+       ],
+       "pct": null
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "a goblin wizard",
+   "npcTypes": [
+    68224
+   ],
+   "levels": [
+    9,
+    11
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "shared entry at four points or fewer",
+   "appearances": [
+    {
+     "class": "stationaryPlaceholder",
+     "group": "takp:g68224",
+     "points": [
+      "takp:326344",
+      "takp:326377",
+      "takp:326378"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 68001,
+       "name": "a goblin whelp",
+       "rawWeight": 10,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 68139,
+       "name": "a goblin",
+       "rawWeight": 50,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 68152,
+       "name": "a goblin shaman",
+       "rawWeight": 20,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 68224,
+       "name": "a goblin wizard",
+       "rawWeight": 20,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 20,
+     "chancePerRandomKillPct": 0.2,
+     "respawnSeconds": [
+      350
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "points are independent, so several members, including two of this named, can be alive unless the NPC has its own limit",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 20% within 1 point. In play, 14 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": null,
+     "maintainerUpdated": "Aug 15th, 2020",
+     "url": "https://eqatlas.ca/butcher",
+     "proves": "the name is on a page whose original date is not shown; not proof of the period"
+    },
+    "modernWiki": null
+   }
+  },
+  {
+   "name": "Blyle Bundin",
+   "npcTypes": [
+    68226
+   ],
+   "levels": [
+    5,
+    7
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "fixed",
+     "group": "takp:g68226",
+     "points": [
+      "takp:326303"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 68226,
+       "name": "Blyle Bundin",
+       "rawWeight": 100,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 100,
+     "chancePerRandomKillPct": 0.34,
+     "respawnSeconds": [
+      570
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [
+      7
+     ],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "its own death",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Kill it, confirm the timer range, the exact place and that nothing else fills the point."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": null,
+     "maintainerUpdated": "Aug 15th, 2020",
+     "url": "https://eqatlas.ca/butcher",
+     "proves": "the name is on a page whose original date is not shown; not proof of the period"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Butcherblock_Mountains",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        165,
+        2476
+       ],
+       "pct": 100
+      }
+     ]
+    }
+   }
+  }
+ ]
+}

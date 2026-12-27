@@ -1,0 +1,5454 @@
+{
+ "schemaVersion": 1,
+ "zone": "qey2hh1",
+ "chanceNotes": {
+  "chancePerEligibleRollPct": "weight share when a qualifying point or pool rolls",
+  "chancePerRandomKillPct": "share above multiplied by the pool share of all simultaneously alive spawns; assumes a full zone and a uniformly random victim; emulator-derived"
+ },
+ "rares": [
+  {
+   "name": "Froon",
+   "npcTypes": [
+    12002
+   ],
+   "levels": [
+    30,
+    30
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "fixed",
+     "group": "takp:g222235",
+     "points": [
+      "takp:367992"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 12002,
+       "name": "Froon",
+       "rawWeight": 100,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 100,
+     "chancePerRandomKillPct": 0,
+     "respawnSeconds": [
+      1040
+     ],
+     "varianceSeconds": [
+      64
+     ],
+     "grids": [],
+     "classicEligible": false,
+     "chanceByHour": null,
+     "advancedBy": "its own death",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Kill it, confirm the timer range, the exact place and that nothing else fills the point."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": "11/29/00",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/westernkarana.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Western_Plains_of_Karana",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        -1267,
+        -8718
+       ],
+       "pct": 100
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Ghoul Messenger",
+   "npcTypes": [
+    12003
+   ],
+   "levels": [
+    27,
+    27
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "roamingPlaceholder",
+     "group": "takp:g222844",
+     "points": [
+      "takp:347564",
+      "takp:347587"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 12003,
+       "name": "Ghoul Messenger",
+       "rawWeight": 33,
+       "hours": null,
+       "classicEligible": false
+      },
+      {
+       "npc": 12030,
+       "name": "a spiderling",
+       "rawWeight": 33,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 12127,
+       "name": "a hill giant",
+       "rawWeight": 34,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 33,
+     "chancePerRandomKillPct": 0.24,
+     "respawnSeconds": [
+      400
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": false,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "emulator picks a place inside the group's roam box",
+     "coexistence": "points are independent, so several members, including two of this named, can be alive unless the NPC has its own limit",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 33% within 1 point. In play, 8 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "partly corroborated",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": true,
+     "textDate": "11/29/00",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/westernkarana.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": null
+   }
+  },
+  {
+   "name": "Yiz Pon",
+   "npcTypes": [
+    12006
+   ],
+   "levels": [
+    5,
+    5
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "fixed",
+     "group": "takp:g222843",
+     "points": [
+      "takp:368251"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 12006,
+       "name": "Yiz Pon",
+       "rawWeight": 100,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 100,
+     "chancePerRandomKillPct": 0.37,
+     "respawnSeconds": [
+      1200
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "its own death; also the clock or script changes in clockRules",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": [
+      {
+       "condition": 2,
+       "name": "WKaranaDayMobs",
+       "bootValue": 0,
+       "onChange": "removes the living mob and, when switching on, rolls at once",
+       "events": [
+        {
+         "hour": 7,
+         "minute": 1,
+         "setsValue": 1
+        },
+        {
+         "hour": 20,
+         "minute": 0,
+         "setsValue": 0
+        }
+       ]
+      }
+     ],
+     "testPlan": "Kill it, confirm the timer range, the exact place and that nothing else fills the point."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": "11/29/00",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/westernkarana.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Western_Plains_of_Karana",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        1341,
+        -15076
+       ],
+       "pct": 100
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Oobnopterbevny Biddilets",
+   "npcTypes": [
+    12008
+   ],
+   "levels": [
+    40,
+    40
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "fixed",
+     "group": "takp:g12008",
+     "points": [
+      "takp:347697"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 12008,
+       "name": "Oobnopterbevny Biddilets",
+       "rawWeight": 100,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 100,
+     "chancePerRandomKillPct": 0,
+     "respawnSeconds": [
+      400
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [
+      1
+     ],
+     "classicEligible": false,
+     "chanceByHour": null,
+     "advancedBy": "its own death",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Kill it, confirm the timer range, the exact place and that nothing else fills the point."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": "11/29/00",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/westernkarana.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Western_Plains_of_Karana",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        -2239,
+        -1849
+       ],
+       "pct": 33
+      },
+      {
+       "loc": [
+        -1290,
+        -8746
+       ],
+       "pct": 34
+      },
+      {
+       "loc": [
+        -315,
+        -15805
+       ],
+       "pct": 33
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "a scarecrow",
+   "npcTypes": [
+    12015
+   ],
+   "levels": [
+    13,
+    17
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "shared entry at four points or fewer",
+   "appearances": [
+    {
+     "class": "roamingPlaceholder",
+     "group": "takp:g12121",
+     "points": [
+      "takp:359721",
+      "takp:359726",
+      "takp:359757",
+      "takp:369661"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 12015,
+       "name": "a scarecrow",
+       "rawWeight": 100,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 12121,
+       "name": "an animated scarecrow",
+       "rawWeight": 100,
+       "hours": null,
+       "classicEligible": false
+      }
+     ],
+     "rollBasis": "classic-eligible entries only",
+     "chancePerEligibleRollPct": 100,
+     "chancePerRandomKillPct": 1.48,
+     "respawnSeconds": [
+      520
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "emulator picks a place inside the group's roam box",
+     "coexistence": "points are independent, so several members, including two of this named, can be alive unless the NPC has its own limit",
+     "clockRules": null,
+     "testPlan": "Kill it, confirm the timer range, the exact place and that nothing else fills the point."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": "11/29/00",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/westernkarana.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Western_Plains_of_Karana",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        -2350,
+        -5573
+       ],
+       "pct": 50
+      },
+      {
+       "loc": [
+        -2684,
+        -4956
+       ],
+       "pct": null
+      },
+      {
+       "loc": [
+        -3190,
+        -5715
+       ],
+       "pct": null
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Vilnius the Small",
+   "npcTypes": [
+    12019
+   ],
+   "levels": [
+    46,
+    46
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "fixed",
+     "group": "takp:g12019",
+     "points": [
+      "takp:359712"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 12019,
+       "name": "Vilnius the Small",
+       "rawWeight": 100,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 100,
+     "chancePerRandomKillPct": 0,
+     "respawnSeconds": [
+      400
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": false,
+     "chanceByHour": null,
+     "advancedBy": "its own death; also the clock or script changes in clockRules",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": [
+      {
+       "condition": 1,
+       "name": "WKaranaNightMobs",
+       "bootValue": 1,
+       "onChange": "removes the living mob and, when switching on, rolls at once",
+       "events": [
+        {
+         "hour": 20,
+         "minute": 1,
+         "setsValue": 1
+        },
+        {
+         "hour": 7,
+         "minute": 0,
+         "setsValue": 0
+        }
+       ]
+      }
+     ],
+     "testPlan": "Kill it, confirm the timer range, the exact place and that nothing else fills the point."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": "11/29/00",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/westernkarana.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Western_Plains_of_Karana",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        167,
+        -6696
+       ],
+       "pct": null
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Renux Herkanor",
+   "npcTypes": [
+    12032
+   ],
+   "levels": [
+    50,
+    50
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "fixed",
+     "group": "takp:g12032",
+     "points": [
+      "takp:359735"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 12032,
+       "name": "Renux Herkanor",
+       "rawWeight": 100,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 100,
+     "chancePerRandomKillPct": 0,
+     "respawnSeconds": [
+      400
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": false,
+     "chanceByHour": null,
+     "advancedBy": "its own death; also the clock or script changes in clockRules",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": [
+      {
+       "condition": 1,
+       "name": "WKaranaNightMobs",
+       "bootValue": 1,
+       "onChange": "removes the living mob and, when switching on, rolls at once",
+       "events": [
+        {
+         "hour": 20,
+         "minute": 1,
+         "setsValue": 1
+        },
+        {
+         "hour": 7,
+         "minute": 0,
+         "setsValue": 0
+        }
+       ]
+      }
+     ],
+     "testPlan": "Kill it, confirm the timer range, the exact place and that nothing else fills the point."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": "11/29/00",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/westernkarana.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": null
+   }
+  },
+  {
+   "name": "Choon",
+   "npcTypes": [
+    12033
+   ],
+   "levels": [
+    30,
+    30
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "fixed",
+     "group": "takp:g222236",
+     "points": [
+      "takp:367993"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 12033,
+       "name": "Choon",
+       "rawWeight": 100,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 100,
+     "chancePerRandomKillPct": 0,
+     "respawnSeconds": [
+      1040
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": false,
+     "chanceByHour": null,
+     "advancedBy": "its own death",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Kill it, confirm the timer range, the exact place and that nothing else fills the point."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": "11/29/00",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/westernkarana.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Western_Plains_of_Karana",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        -1213,
+        -8778
+       ],
+       "pct": 100
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Furball Miller",
+   "npcTypes": [
+    12041
+   ],
+   "levels": [
+    7,
+    7
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "fixed",
+     "group": "takp:g12041",
+     "points": [
+      "takp:347688"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 12041,
+       "name": "Furball Miller",
+       "rawWeight": 100,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 100,
+     "chancePerRandomKillPct": 0.37,
+     "respawnSeconds": [
+      400
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [
+      10
+     ],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "its own death",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Kill it, confirm the timer range, the exact place and that nothing else fills the point."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": "11/29/00",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/westernkarana.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Western_Plains_of_Karana",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        -3279,
+        -4988
+       ],
+       "pct": 100
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Brother Estle",
+   "npcTypes": [
+    12043
+   ],
+   "levels": [
+    4,
+    6
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "fixed",
+     "group": "takp:g12043",
+     "points": [
+      "takp:347779"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 12043,
+       "name": "Brother Estle",
+       "rawWeight": 100,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 100,
+     "chancePerRandomKillPct": 0.37,
+     "respawnSeconds": [
+      400
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [
+      3
+     ],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "its own death",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Kill it, confirm the timer range, the exact place and that nothing else fills the point."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": "11/29/00",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/westernkarana.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Western_Plains_of_Karana",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        3,
+        -1538
+       ],
+       "pct": null
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "a cyclops",
+   "npcTypes": [
+    12050
+   ],
+   "levels": [
+    29,
+    29
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "shared entry at four points or fewer",
+   "appearances": [
+    {
+     "class": "stationaryPlaceholder",
+     "group": "takp:g12050",
+     "points": [
+      "takp:347611"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 12012,
+       "name": "a fire beetle",
+       "rawWeight": 20,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 12025,
+       "name": "a giant spider",
+       "rawWeight": 15,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 12030,
+       "name": "a spiderling",
+       "rawWeight": 15,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 12031,
+       "name": "a brown bear",
+       "rawWeight": 15,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 12050,
+       "name": "a cyclops",
+       "rawWeight": 10,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 12127,
+       "name": "a hill giant",
+       "rawWeight": 10,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 12143,
+       "name": "a black wolf",
+       "rawWeight": 15,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 10,
+     "chancePerRandomKillPct": 0.04,
+     "respawnSeconds": [
+      160
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 10% within 1 point. In play, 29 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": "11/29/00",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/westernkarana.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": null
+   }
+  },
+  {
+   "name": "Brother Trintle",
+   "npcTypes": [
+    12057
+   ],
+   "levels": [
+    4,
+    6
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "roamingPlaceholder",
+     "group": "takp:g12144",
+     "points": [
+      "takp:347595"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 12057,
+       "name": "Brother Trintle",
+       "rawWeight": 50,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 12144,
+       "name": "Brother Chintle",
+       "rawWeight": 50,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 50,
+     "chancePerRandomKillPct": 0.18,
+     "respawnSeconds": [
+      400
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [
+      4
+     ],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 50% within 1 point. In play, 5 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": "11/29/00",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/westernkarana.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Western_Plains_of_Karana",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        -13,
+        -1543
+       ],
+       "pct": 33
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "an ogre guard",
+   "npcTypes": [
+    12067
+   ],
+   "levels": [
+    19,
+    23
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "fixed",
+     "group": "takp:g12067",
+     "points": [
+      "takp:347607",
+      "takp:347610",
+      "takp:347623",
+      "takp:347778"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 12067,
+       "name": "an ogre guard",
+       "rawWeight": 100,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 100,
+     "chancePerRandomKillPct": 1.48,
+     "respawnSeconds": [
+      400
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "its own death",
+     "replacementPlacement": "the same point",
+     "coexistence": "points are independent, so several members, including two of this named, can be alive unless the NPC has its own limit",
+     "clockRules": null,
+     "testPlan": "Kill it, confirm the timer range, the exact place and that nothing else fills the point."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": "11/29/00",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/westernkarana.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": null
+   }
+  },
+  {
+   "name": "Maligar",
+   "npcTypes": [
+    12076
+   ],
+   "levels": [
+    40,
+    40
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "fixed",
+     "group": "takp:g12076",
+     "points": [
+      "takp:347833"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 12076,
+       "name": "Maligar",
+       "rawWeight": 100,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 100,
+     "chancePerRandomKillPct": 0,
+     "respawnSeconds": [
+      400
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": false,
+     "chanceByHour": null,
+     "advancedBy": "its own death",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Kill it, confirm the timer range, the exact place and that nothing else fills the point."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": "11/29/00",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/westernkarana.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Western_Plains_of_Karana",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        1191,
+        -10891
+       ],
+       "pct": null
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Thurgen Thunderhead",
+   "npcTypes": [
+    12077
+   ],
+   "levels": [
+    25,
+    25
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "fixed",
+     "group": "takp:g12077",
+     "points": [
+      "takp:347813"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 12077,
+       "name": "Thurgen Thunderhead",
+       "rawWeight": 100,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 100,
+     "chancePerRandomKillPct": 0,
+     "respawnSeconds": [
+      400
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": false,
+     "chanceByHour": null,
+     "advancedBy": "its own death",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Kill it, confirm the timer range, the exact place and that nothing else fills the point."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": "11/29/00",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/westernkarana.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Western_Plains_of_Karana",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        1245,
+        -10891
+       ],
+       "pct": 100
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Nenika Lightfoot",
+   "npcTypes": [
+    12078
+   ],
+   "levels": [
+    25,
+    25
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "fixed",
+     "group": "takp:g12078",
+     "points": [
+      "takp:347831"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 12078,
+       "name": "Nenika Lightfoot",
+       "rawWeight": 100,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 100,
+     "chancePerRandomKillPct": 0,
+     "respawnSeconds": [
+      400
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": false,
+     "chanceByHour": null,
+     "advancedBy": "its own death",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Kill it, confirm the timer range, the exact place and that nothing else fills the point."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": "11/29/00",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/westernkarana.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Western_Plains_of_Karana",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        1190,
+        -10941
+       ],
+       "pct": 100
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Alzekar Kerda",
+   "npcTypes": [
+    12079
+   ],
+   "levels": [
+    25,
+    25
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "fixed",
+     "group": "takp:g12079",
+     "points": [
+      "takp:347832"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 12079,
+       "name": "Alzekar Kerda",
+       "rawWeight": 100,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 100,
+     "chancePerRandomKillPct": 0,
+     "respawnSeconds": [
+      400
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": false,
+     "chanceByHour": null,
+     "advancedBy": "its own death",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Kill it, confirm the timer range, the exact place and that nothing else fills the point."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": "11/29/00",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/westernkarana.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Western_Plains_of_Karana",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        1246,
+        -10941
+       ],
+       "pct": 100
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Lempeck Hargrin",
+   "npcTypes": [
+    12080
+   ],
+   "levels": [
+    20,
+    20
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "fixed",
+     "group": "takp:g12080",
+     "points": [
+      "takp:347816"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 12080,
+       "name": "Lempeck Hargrin",
+       "rawWeight": 100,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 100,
+     "chancePerRandomKillPct": 0.37,
+     "respawnSeconds": [
+      400
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "its own death",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Kill it, confirm the timer range, the exact place and that nothing else fills the point."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": "11/29/00",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/westernkarana.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Western_Plains_of_Karana",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        -3898,
+        -5576
+       ],
+       "pct": 50
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Ryshon Hunsti",
+   "npcTypes": [
+    12081
+   ],
+   "levels": [
+    23,
+    23
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "fixed",
+     "group": "takp:g12081",
+     "points": [
+      "takp:347762"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 12081,
+       "name": "Ryshon Hunsti",
+       "rawWeight": 100,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 100,
+     "chancePerRandomKillPct": 0,
+     "respawnSeconds": [
+      400
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": false,
+     "chanceByHour": null,
+     "advancedBy": "its own death",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Kill it, confirm the timer range, the exact place and that nothing else fills the point."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": "11/29/00",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/westernkarana.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Western_Plains_of_Karana",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        -4240,
+        -15170
+       ],
+       "pct": 100
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Tukk",
+   "npcTypes": [
+    12085
+   ],
+   "levels": [
+    5,
+    7
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "fixed",
+     "group": "takp:g12085",
+     "points": [
+      "takp:347748"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 12085,
+       "name": "Tukk",
+       "rawWeight": 100,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 100,
+     "chancePerRandomKillPct": 0.37,
+     "respawnSeconds": [
+      400
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "its own death",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Kill it, confirm the timer range, the exact place and that nothing else fills the point."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": "11/29/00",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/westernkarana.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Western_Plains_of_Karana",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        -3686,
+        -7676
+       ],
+       "pct": 50
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Linaya Sowlin",
+   "npcTypes": [
+    12088
+   ],
+   "levels": [
+    5,
+    7
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "fixed",
+     "group": "takp:g12088",
+     "points": [
+      "takp:347660"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 12088,
+       "name": "Linaya Sowlin",
+       "rawWeight": 100,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 100,
+     "chancePerRandomKillPct": 0.37,
+     "respawnSeconds": [
+      400
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "its own death",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Kill it, confirm the timer range, the exact place and that nothing else fills the point."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": "11/29/00",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/westernkarana.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Western_Plains_of_Karana",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        -3740,
+        -7644
+       ],
+       "pct": null
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Guard McCluskey",
+   "npcTypes": [
+    12090
+   ],
+   "levels": [
+    34,
+    38
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "fixed",
+     "group": "takp:g12090",
+     "points": [
+      "takp:347774"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 12090,
+       "name": "Guard McCluskey",
+       "rawWeight": 100,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 100,
+     "chancePerRandomKillPct": 0.37,
+     "respawnSeconds": [
+      400
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "its own death",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Kill it, confirm the timer range, the exact place and that nothing else fills the point."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": "11/29/00",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/westernkarana.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Western_Plains_of_Karana",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        -2927,
+        -2027
+       ],
+       "pct": 100
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Einhorst McMannus",
+   "npcTypes": [
+    12091
+   ],
+   "levels": [
+    35,
+    35
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "fixed",
+     "group": "takp:g12091",
+     "points": [
+      "takp:347776"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 12091,
+       "name": "Einhorst McMannus",
+       "rawWeight": 100,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 100,
+     "chancePerRandomKillPct": 0.37,
+     "respawnSeconds": [
+      400
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "its own death",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Kill it, confirm the timer range, the exact place and that nothing else fills the point."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": "11/29/00",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/westernkarana.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Western_Plains_of_Karana",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        -3803,
+        -2096
+       ],
+       "pct": 7
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Ulrich McMannus",
+   "npcTypes": [
+    12092
+   ],
+   "levels": [
+    30,
+    30
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "fixed",
+     "group": "takp:g12092",
+     "points": [
+      "takp:347777"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 12092,
+       "name": "Ulrich McMannus",
+       "rawWeight": 100,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 100,
+     "chancePerRandomKillPct": 0.37,
+     "respawnSeconds": [
+      400
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [
+      6
+     ],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "its own death",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Kill it, confirm the timer range, the exact place and that nothing else fills the point."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": "11/29/00",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/westernkarana.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Western_Plains_of_Karana",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        -3793,
+        -2353
+       ],
+       "pct": null
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Lars McMannus",
+   "npcTypes": [
+    12093
+   ],
+   "levels": [
+    20,
+    20
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "fixed",
+     "group": "takp:g12093",
+     "points": [
+      "takp:347788"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 12093,
+       "name": "Lars McMannus",
+       "rawWeight": 100,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 100,
+     "chancePerRandomKillPct": 0.37,
+     "respawnSeconds": [
+      400
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "its own death",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Kill it, confirm the timer range, the exact place and that nothing else fills the point."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": "11/29/00",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/westernkarana.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Western_Plains_of_Karana",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        -4112,
+        -2208
+       ],
+       "pct": 100
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Misty Storyswapper",
+   "npcTypes": [
+    12100
+   ],
+   "levels": [
+    13,
+    17
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "fixed",
+     "group": "takp:g12100",
+     "points": [
+      "takp:347803"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 12100,
+       "name": "Misty Storyswapper",
+       "rawWeight": 100,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 100,
+     "chancePerRandomKillPct": 0.37,
+     "respawnSeconds": [
+      400
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "its own death",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Kill it, confirm the timer range, the exact place and that nothing else fills the point."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": "11/29/00",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/westernkarana.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Western_Plains_of_Karana",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        849,
+        -1905
+       ],
+       "pct": null
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Junth McMannus",
+   "npcTypes": [
+    12101
+   ],
+   "levels": [
+    20,
+    20
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "fixed",
+     "group": "takp:g12101",
+     "points": [
+      "takp:347804"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 12101,
+       "name": "Junth McMannus",
+       "rawWeight": 100,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 100,
+     "chancePerRandomKillPct": 0.37,
+     "respawnSeconds": [
+      400
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "its own death",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Kill it, confirm the timer range, the exact place and that nothing else fills the point."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": "11/29/00",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/westernkarana.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Western_Plains_of_Karana",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        -3603,
+        -2170
+       ],
+       "pct": 100
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Rongol",
+   "npcTypes": [
+    12107
+   ],
+   "levels": [
+    4,
+    6
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "fixed",
+     "group": "takp:g12107",
+     "points": [
+      "takp:347635"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 12107,
+       "name": "Rongol",
+       "rawWeight": 100,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 100,
+     "chancePerRandomKillPct": 0.37,
+     "respawnSeconds": [
+      400
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "its own death",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Kill it, confirm the timer range, the exact place and that nothing else fills the point."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": "11/29/00",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/westernkarana.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Western_Plains_of_Karana",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        -3706,
+        -9290
+       ],
+       "pct": 50
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Tiny Miller",
+   "npcTypes": [
+    12109
+   ],
+   "levels": [
+    37,
+    37
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "fixed",
+     "group": "takp:g12109",
+     "points": [
+      "takp:347821"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 12109,
+       "name": "Tiny Miller",
+       "rawWeight": 100,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 100,
+     "chancePerRandomKillPct": 0.37,
+     "respawnSeconds": [
+      400
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [
+      8
+     ],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "its own death",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Kill it, confirm the timer range, the exact place and that nothing else fills the point."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": "11/29/00",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/westernkarana.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Western_Plains_of_Karana",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        -2439,
+        -5430
+       ],
+       "pct": 50
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Guard Pryde",
+   "npcTypes": [
+    12110
+   ],
+   "levels": [
+    30,
+    30
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "fixed",
+     "group": "takp:g12110",
+     "points": [
+      "takp:347822"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 12110,
+       "name": "Guard Pryde",
+       "rawWeight": 100,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 100,
+     "chancePerRandomKillPct": 0.37,
+     "respawnSeconds": [
+      400
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "its own death",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Kill it, confirm the timer range, the exact place and that nothing else fills the point."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": "11/29/00",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/westernkarana.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Western_Plains_of_Karana",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        -758,
+        -4222
+       ],
+       "pct": 100
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Guard Kilson",
+   "npcTypes": [
+    12111
+   ],
+   "levels": [
+    30,
+    30
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "fixed",
+     "group": "takp:g12111",
+     "points": [
+      "takp:347823"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 12111,
+       "name": "Guard Kilson",
+       "rawWeight": 100,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 100,
+     "chancePerRandomKillPct": 0.37,
+     "respawnSeconds": [
+      400
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "its own death",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Kill it, confirm the timer range, the exact place and that nothing else fills the point."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": "11/29/00",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/westernkarana.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Western_Plains_of_Karana",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        -744,
+        -4231
+       ],
+       "pct": 100
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Guard Ason",
+   "npcTypes": [
+    12112
+   ],
+   "levels": [
+    30,
+    30
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "fixed",
+     "group": "takp:g12112",
+     "points": [
+      "takp:347824"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 12112,
+       "name": "Guard Ason",
+       "rawWeight": 100,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 100,
+     "chancePerRandomKillPct": 0.37,
+     "respawnSeconds": [
+      400
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "its own death",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Kill it, confirm the timer range, the exact place and that nothing else fills the point."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": "11/29/00",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/westernkarana.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Western_Plains_of_Karana",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        -465,
+        -2420
+       ],
+       "pct": 25
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Guard Justyn",
+   "npcTypes": [
+    12113
+   ],
+   "levels": [
+    35,
+    35
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "fixed",
+     "group": "takp:g12113",
+     "points": [
+      "takp:347569"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 12113,
+       "name": "Guard Justyn",
+       "rawWeight": 100,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 100,
+     "chancePerRandomKillPct": 0.37,
+     "respawnSeconds": [
+      400
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "its own death",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Kill it, confirm the timer range, the exact place and that nothing else fills the point."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": "11/29/00",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/westernkarana.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Western_Plains_of_Karana",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        -480,
+        -2402
+       ],
+       "pct": 25
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Lukas Hergo",
+   "npcTypes": [
+    12114
+   ],
+   "levels": [
+    12,
+    12
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "fixed",
+     "group": "takp:g12114",
+     "points": [
+      "takp:347826"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 12114,
+       "name": "Lukas Hergo",
+       "rawWeight": 100,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 100,
+     "chancePerRandomKillPct": 0,
+     "respawnSeconds": [
+      400
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": false,
+     "chanceByHour": null,
+     "advancedBy": "its own death",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Kill it, confirm the timer range, the exact place and that nothing else fills the point."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": "11/29/00",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/westernkarana.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": null
+   }
+  },
+  {
+   "name": "Larkin Tolman",
+   "npcTypes": [
+    12115
+   ],
+   "levels": [
+    12,
+    12
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "fixed",
+     "group": "takp:g12115",
+     "points": [
+      "takp:347827"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 12115,
+       "name": "Larkin Tolman",
+       "rawWeight": 100,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 100,
+     "chancePerRandomKillPct": 0,
+     "respawnSeconds": [
+      400
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": false,
+     "chanceByHour": null,
+     "advancedBy": "its own death",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Kill it, confirm the timer range, the exact place and that nothing else fills the point."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": "11/29/00",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/westernkarana.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": null
+   }
+  },
+  {
+   "name": "Guard Gregor",
+   "npcTypes": [
+    12116
+   ],
+   "levels": [
+    12,
+    12
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "fixed",
+     "group": "takp:g12116",
+     "points": [
+      "takp:347818"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 12116,
+       "name": "Guard Gregor",
+       "rawWeight": 100,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 100,
+     "chancePerRandomKillPct": 0,
+     "respawnSeconds": [
+      400
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": false,
+     "chanceByHour": null,
+     "advancedBy": "its own death",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Kill it, confirm the timer range, the exact place and that nothing else fills the point."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": "11/29/00",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/westernkarana.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Western_Plains_of_Karana",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        955,
+        -1909
+       ],
+       "pct": 50
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Konia Swiftfoot",
+   "npcTypes": [
+    12117
+   ],
+   "levels": [
+    40,
+    40
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "fixed",
+     "group": "takp:g12117",
+     "points": [
+      "takp:347825"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 12117,
+       "name": "Konia Swiftfoot",
+       "rawWeight": 100,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 100,
+     "chancePerRandomKillPct": 0,
+     "respawnSeconds": [
+      400
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": false,
+     "chanceByHour": null,
+     "advancedBy": "its own death",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Kill it, confirm the timer range, the exact place and that nothing else fills the point."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": "11/29/00",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/westernkarana.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Western_Plains_of_Karana",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        -526,
+        -2439
+       ],
+       "pct": 100
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Mistrana Two Notes",
+   "npcTypes": [
+    12118
+   ],
+   "levels": [
+    25,
+    25
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "fixed",
+     "group": "takp:g12118",
+     "points": [
+      "takp:347836"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 12118,
+       "name": "Mistrana Two Notes",
+       "rawWeight": 100,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 100,
+     "chancePerRandomKillPct": 0.37,
+     "respawnSeconds": [
+      400
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "its own death",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Kill it, confirm the timer range, the exact place and that nothing else fills the point."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": "11/29/00",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/westernkarana.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Western_Plains_of_Karana",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        -3668,
+        -2001
+       ],
+       "pct": 100
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "an animated scarecrow",
+   "npcTypes": [
+    12121
+   ],
+   "levels": [
+    13,
+    17
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "shared entry at four points or fewer",
+   "appearances": [
+    {
+     "class": "roamingPlaceholder",
+     "group": "takp:g12121",
+     "points": [
+      "takp:359721",
+      "takp:359726",
+      "takp:359757",
+      "takp:369661"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 12015,
+       "name": "a scarecrow",
+       "rawWeight": 100,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 12121,
+       "name": "an animated scarecrow",
+       "rawWeight": 100,
+       "hours": null,
+       "classicEligible": false
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 50,
+     "chancePerRandomKillPct": 0.74,
+     "respawnSeconds": [
+      520
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": false,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "emulator picks a place inside the group's roam box",
+     "coexistence": "points are independent, so several members, including two of this named, can be alive unless the NPC has its own limit",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 50% within 1 point. In play, 5 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": "11/29/00",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/westernkarana.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Western_Plains_of_Karana",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        -2350,
+        -5573
+       ],
+       "pct": 50
+      },
+      {
+       "loc": [
+        -2684,
+        -4956
+       ],
+       "pct": 50
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "a brigand",
+   "npcTypes": [
+    12123
+   ],
+   "levels": [
+    14,
+    16
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "shared entry at four points or fewer",
+   "appearances": [
+    {
+     "class": "stationaryPlaceholder",
+     "group": "takp:g12123",
+     "points": [
+      "takp:347565",
+      "takp:347838",
+      "takp:359576"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 12062,
+       "name": "a bandit",
+       "rawWeight": 20,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 12123,
+       "name": "a brigand",
+       "rawWeight": 20,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 12182,
+       "name": "a bandit",
+       "rawWeight": 20,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 12183,
+       "name": "a bandit",
+       "rawWeight": 5,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 12184,
+       "name": "a bandit",
+       "rawWeight": 5,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 12185,
+       "name": "a bandit",
+       "rawWeight": 15,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 12186,
+       "name": "a bandit",
+       "rawWeight": 15,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 20,
+     "chancePerRandomKillPct": 0.22,
+     "respawnSeconds": [
+      400
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "points are independent, so several members, including two of this named, can be alive unless the NPC has its own limit",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 20% within 1 point. In play, 14 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    },
+    {
+     "class": "fixed",
+     "group": "takp:g225851",
+     "points": [
+      "takp:347702"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 12123,
+       "name": "a brigand",
+       "rawWeight": 100,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 100,
+     "chancePerRandomKillPct": 0,
+     "respawnSeconds": [
+      400
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": false,
+     "chanceByHour": null,
+     "advancedBy": "its own death; also the clock or script changes in clockRules",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": [
+      {
+       "condition": 2,
+       "name": "WKaranaDayMobs",
+       "bootValue": 0,
+       "onChange": "removes the living mob and, when switching on, rolls at once",
+       "events": [
+        {
+         "hour": 7,
+         "minute": 1,
+         "setsValue": 1
+        },
+        {
+         "hour": 20,
+         "minute": 0,
+         "setsValue": 0
+        }
+       ]
+      }
+     ],
+     "testPlan": "Kill it, confirm the timer range, the exact place and that nothing else fills the point."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": "11/29/00",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/westernkarana.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Western_Plains_of_Karana",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        167,
+        -6696
+       ],
+       "pct": 33
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Habastash Gikin",
+   "npcTypes": [
+    12124
+   ],
+   "levels": [
+    4,
+    6
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "roamingPlaceholder",
+     "group": "takp:g12155",
+     "points": [
+      "takp:359715"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 12124,
+       "name": "Habastash Gikin",
+       "rawWeight": 10,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 12130,
+       "name": "Grebin Sneztop",
+       "rawWeight": 10,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 12155,
+       "name": "Gomo Limerin",
+       "rawWeight": 10,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 12159,
+       "name": "Kyle Rinlin",
+       "rawWeight": 10,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 12162,
+       "name": "Tolony Marle",
+       "rawWeight": 10,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 12164,
+       "name": "Quegin Hadder",
+       "rawWeight": 10,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 12165,
+       "name": "Kobot Dellin",
+       "rawWeight": 10,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 12166,
+       "name": "Lander Billkin",
+       "rawWeight": 10,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 12170,
+       "name": "Ronly Jogmill",
+       "rawWeight": 10,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 12171,
+       "name": "Parcil Vinder",
+       "rawWeight": 10,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 10,
+     "chancePerRandomKillPct": 0.04,
+     "respawnSeconds": [
+      250
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [
+      9
+     ],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 10% within 1 point. In play, 29 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": "11/29/00",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/westernkarana.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Western_Plains_of_Karana",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        -47,
+        -68
+       ],
+       "pct": 9
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "a hill giant",
+   "npcTypes": [
+    12127
+   ],
+   "levels": [
+    33,
+    37
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "shared entry at four points or fewer",
+   "appearances": [
+    {
+     "class": "roamingPlaceholder",
+     "group": "takp:g222844",
+     "points": [
+      "takp:347564",
+      "takp:347587"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 12003,
+       "name": "Ghoul Messenger",
+       "rawWeight": 33,
+       "hours": null,
+       "classicEligible": false
+      },
+      {
+       "npc": 12030,
+       "name": "a spiderling",
+       "rawWeight": 33,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 12127,
+       "name": "a hill giant",
+       "rawWeight": 34,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "classic-eligible entries only",
+     "chancePerEligibleRollPct": 50.75,
+     "chancePerRandomKillPct": 0.37,
+     "respawnSeconds": [
+      400
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "emulator picks a place inside the group's roam box",
+     "coexistence": "points are independent, so several members, including two of this named, can be alive unless the NPC has its own limit",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 50.75% within 1 point. In play, 5 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    },
+    {
+     "class": "stationaryPlaceholder",
+     "group": "takp:g12050",
+     "points": [
+      "takp:347611"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 12012,
+       "name": "a fire beetle",
+       "rawWeight": 20,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 12025,
+       "name": "a giant spider",
+       "rawWeight": 15,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 12030,
+       "name": "a spiderling",
+       "rawWeight": 15,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 12031,
+       "name": "a brown bear",
+       "rawWeight": 15,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 12050,
+       "name": "a cyclops",
+       "rawWeight": 10,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 12127,
+       "name": "a hill giant",
+       "rawWeight": 10,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 12143,
+       "name": "a black wolf",
+       "rawWeight": 15,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 10,
+     "chancePerRandomKillPct": 0.04,
+     "respawnSeconds": [
+      160
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 10% within 1 point. In play, 29 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": "11/29/00",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/westernkarana.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": null
+   }
+  },
+  {
+   "name": "Grebin Sneztop",
+   "npcTypes": [
+    12130
+   ],
+   "levels": [
+    4,
+    6
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "roamingPlaceholder",
+     "group": "takp:g12155",
+     "points": [
+      "takp:359715"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 12124,
+       "name": "Habastash Gikin",
+       "rawWeight": 10,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 12130,
+       "name": "Grebin Sneztop",
+       "rawWeight": 10,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 12155,
+       "name": "Gomo Limerin",
+       "rawWeight": 10,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 12159,
+       "name": "Kyle Rinlin",
+       "rawWeight": 10,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 12162,
+       "name": "Tolony Marle",
+       "rawWeight": 10,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 12164,
+       "name": "Quegin Hadder",
+       "rawWeight": 10,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 12165,
+       "name": "Kobot Dellin",
+       "rawWeight": 10,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 12166,
+       "name": "Lander Billkin",
+       "rawWeight": 10,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 12170,
+       "name": "Ronly Jogmill",
+       "rawWeight": 10,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 12171,
+       "name": "Parcil Vinder",
+       "rawWeight": 10,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 10,
+     "chancePerRandomKillPct": 0.04,
+     "respawnSeconds": [
+      250
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [
+      9
+     ],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 10% within 1 point. In play, 29 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": "11/29/00",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/westernkarana.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Western_Plains_of_Karana",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        -47,
+        -68
+       ],
+       "pct": 9
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "an ogre shaman",
+   "npcTypes": [
+    12133
+   ],
+   "levels": [
+    23,
+    25
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "shared entry at four points or fewer",
+   "appearances": [
+    {
+     "class": "stationaryPlaceholder",
+     "group": "takp:g222237",
+     "points": [
+      "takp:347601"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 12133,
+       "name": "an ogre shaman",
+       "rawWeight": 45,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 12160,
+       "name": "an ogre shamaness",
+       "rawWeight": 45,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 12163,
+       "name": "an ogre priestess",
+       "rawWeight": 10,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 45,
+     "chancePerRandomKillPct": 0.17,
+     "respawnSeconds": [
+      400
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 45% within 1 point. In play, 6 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    },
+    {
+     "class": "stationaryPlaceholder",
+     "group": "takp:g12133",
+     "points": [
+      "takp:347604"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 12133,
+       "name": "an ogre shaman",
+       "rawWeight": 80,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 12160,
+       "name": "an ogre shamaness",
+       "rawWeight": 20,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 80,
+     "chancePerRandomKillPct": 0.3,
+     "respawnSeconds": [
+      400
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 80% within 1 point. In play, 2 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": "11/29/00",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/westernkarana.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Western_Plains_of_Karana",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        -677,
+        -9077
+       ],
+       "pct": 13
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Brother Chintle",
+   "npcTypes": [
+    12144
+   ],
+   "levels": [
+    4,
+    6
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "roamingPlaceholder",
+     "group": "takp:g12144",
+     "points": [
+      "takp:347595"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 12057,
+       "name": "Brother Trintle",
+       "rawWeight": 50,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 12144,
+       "name": "Brother Chintle",
+       "rawWeight": 50,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 50,
+     "chancePerRandomKillPct": 0.18,
+     "respawnSeconds": [
+      400
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [
+      4
+     ],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 50% within 1 point. In play, 5 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": "11/29/00",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/westernkarana.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Western_Plains_of_Karana",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        -13,
+        -1543
+       ],
+       "pct": 50
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Guard Donlan",
+   "npcTypes": [
+    12147
+   ],
+   "levels": [
+    29,
+    31
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "fixed",
+     "group": "takp:g12147",
+     "points": [
+      "takp:347773"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 12147,
+       "name": "Guard Donlan",
+       "rawWeight": 100,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 100,
+     "chancePerRandomKillPct": 0.37,
+     "respawnSeconds": [
+      400
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "its own death",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Kill it, confirm the timer range, the exact place and that nothing else fills the point."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": "11/29/00",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/westernkarana.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Western_Plains_of_Karana",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        -2913,
+        -2043
+       ],
+       "pct": 100
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Minda",
+   "npcTypes": [
+    12151
+   ],
+   "levels": [
+    4,
+    6
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "fixed",
+     "group": "takp:g12151",
+     "points": [
+      "takp:347747"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 12151,
+       "name": "Minda",
+       "rawWeight": 100,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 100,
+     "chancePerRandomKillPct": 0.37,
+     "respawnSeconds": [
+      400
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "its own death",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Kill it, confirm the timer range, the exact place and that nothing else fills the point."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": "11/29/00",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/westernkarana.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Western_Plains_of_Karana",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        -3737,
+        -7693
+       ],
+       "pct": 50
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Anderia",
+   "npcTypes": [
+    12152
+   ],
+   "levels": [
+    4,
+    6
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "fixed",
+     "group": "takp:g12152",
+     "points": [
+      "takp:347634"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 12152,
+       "name": "Anderia",
+       "rawWeight": 100,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 100,
+     "chancePerRandomKillPct": 0.37,
+     "respawnSeconds": [
+      400
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "its own death",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Kill it, confirm the timer range, the exact place and that nothing else fills the point."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": "11/29/00",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/westernkarana.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Western_Plains_of_Karana",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        -3725,
+        -9256
+       ],
+       "pct": 50
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Frostbite",
+   "npcTypes": [
+    12154
+   ],
+   "levels": [
+    10,
+    12
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "fixed",
+     "group": "takp:g12154",
+     "points": [
+      "takp:347584"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 12154,
+       "name": "Frostbite",
+       "rawWeight": 100,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 100,
+     "chancePerRandomKillPct": 0.37,
+     "respawnSeconds": [
+      360
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "its own death",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Kill it, confirm the timer range, the exact place and that nothing else fills the point."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "partly corroborated",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": true,
+     "textDate": "11/29/00",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/westernkarana.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Western_Plains_of_Karana",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        -3532,
+        -2236
+       ],
+       "pct": 100
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Gomo Limerin",
+   "npcTypes": [
+    12155
+   ],
+   "levels": [
+    4,
+    6
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "roamingPlaceholder",
+     "group": "takp:g12155",
+     "points": [
+      "takp:359715"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 12124,
+       "name": "Habastash Gikin",
+       "rawWeight": 10,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 12130,
+       "name": "Grebin Sneztop",
+       "rawWeight": 10,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 12155,
+       "name": "Gomo Limerin",
+       "rawWeight": 10,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 12159,
+       "name": "Kyle Rinlin",
+       "rawWeight": 10,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 12162,
+       "name": "Tolony Marle",
+       "rawWeight": 10,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 12164,
+       "name": "Quegin Hadder",
+       "rawWeight": 10,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 12165,
+       "name": "Kobot Dellin",
+       "rawWeight": 10,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 12166,
+       "name": "Lander Billkin",
+       "rawWeight": 10,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 12170,
+       "name": "Ronly Jogmill",
+       "rawWeight": 10,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 12171,
+       "name": "Parcil Vinder",
+       "rawWeight": 10,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 10,
+     "chancePerRandomKillPct": 0.04,
+     "respawnSeconds": [
+      250
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [
+      9
+     ],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 10% within 1 point. In play, 29 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": "11/29/00",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/westernkarana.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Western_Plains_of_Karana",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        -47,
+        -68
+       ],
+       "pct": 9
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Kyle Rinlin",
+   "npcTypes": [
+    12159
+   ],
+   "levels": [
+    4,
+    6
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "roamingPlaceholder",
+     "group": "takp:g12155",
+     "points": [
+      "takp:359715"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 12124,
+       "name": "Habastash Gikin",
+       "rawWeight": 10,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 12130,
+       "name": "Grebin Sneztop",
+       "rawWeight": 10,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 12155,
+       "name": "Gomo Limerin",
+       "rawWeight": 10,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 12159,
+       "name": "Kyle Rinlin",
+       "rawWeight": 10,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 12162,
+       "name": "Tolony Marle",
+       "rawWeight": 10,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 12164,
+       "name": "Quegin Hadder",
+       "rawWeight": 10,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 12165,
+       "name": "Kobot Dellin",
+       "rawWeight": 10,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 12166,
+       "name": "Lander Billkin",
+       "rawWeight": 10,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 12170,
+       "name": "Ronly Jogmill",
+       "rawWeight": 10,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 12171,
+       "name": "Parcil Vinder",
+       "rawWeight": 10,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 10,
+     "chancePerRandomKillPct": 0.04,
+     "respawnSeconds": [
+      250
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [
+      9
+     ],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 10% within 1 point. In play, 29 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": "11/29/00",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/westernkarana.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Western_Plains_of_Karana",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        -47,
+        -68
+       ],
+       "pct": 9
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "an ogre shamaness",
+   "npcTypes": [
+    12160
+   ],
+   "levels": [
+    23,
+    27
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "shared entry at four points or fewer",
+   "appearances": [
+    {
+     "class": "stationaryPlaceholder",
+     "group": "takp:g222237",
+     "points": [
+      "takp:347601"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 12133,
+       "name": "an ogre shaman",
+       "rawWeight": 45,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 12160,
+       "name": "an ogre shamaness",
+       "rawWeight": 45,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 12163,
+       "name": "an ogre priestess",
+       "rawWeight": 10,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 45,
+     "chancePerRandomKillPct": 0.17,
+     "respawnSeconds": [
+      400
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 45% within 1 point. In play, 6 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    },
+    {
+     "class": "stationaryPlaceholder",
+     "group": "takp:g12133",
+     "points": [
+      "takp:347604"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 12133,
+       "name": "an ogre shaman",
+       "rawWeight": 80,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 12160,
+       "name": "an ogre shamaness",
+       "rawWeight": 20,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 20,
+     "chancePerRandomKillPct": 0.07,
+     "respawnSeconds": [
+      400
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 20% within 1 point. In play, 14 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": "11/29/00",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/westernkarana.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Western_Plains_of_Karana",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        -677,
+        -9077
+       ],
+       "pct": 100
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Tolony Marle",
+   "npcTypes": [
+    12162
+   ],
+   "levels": [
+    4,
+    6
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "roamingPlaceholder",
+     "group": "takp:g12155",
+     "points": [
+      "takp:359715"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 12124,
+       "name": "Habastash Gikin",
+       "rawWeight": 10,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 12130,
+       "name": "Grebin Sneztop",
+       "rawWeight": 10,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 12155,
+       "name": "Gomo Limerin",
+       "rawWeight": 10,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 12159,
+       "name": "Kyle Rinlin",
+       "rawWeight": 10,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 12162,
+       "name": "Tolony Marle",
+       "rawWeight": 10,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 12164,
+       "name": "Quegin Hadder",
+       "rawWeight": 10,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 12165,
+       "name": "Kobot Dellin",
+       "rawWeight": 10,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 12166,
+       "name": "Lander Billkin",
+       "rawWeight": 10,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 12170,
+       "name": "Ronly Jogmill",
+       "rawWeight": 10,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 12171,
+       "name": "Parcil Vinder",
+       "rawWeight": 10,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 10,
+     "chancePerRandomKillPct": 0.04,
+     "respawnSeconds": [
+      250
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [
+      9
+     ],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 10% within 1 point. In play, 29 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": "11/29/00",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/westernkarana.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Western_Plains_of_Karana",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        -47,
+        -68
+       ],
+       "pct": 9
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "an ogre priestess",
+   "npcTypes": [
+    12163
+   ],
+   "levels": [
+    28,
+    30
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "shared entry at four points or fewer",
+   "appearances": [
+    {
+     "class": "stationaryPlaceholder",
+     "group": "takp:g222237",
+     "points": [
+      "takp:347601"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 12133,
+       "name": "an ogre shaman",
+       "rawWeight": 45,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 12160,
+       "name": "an ogre shamaness",
+       "rawWeight": 45,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 12163,
+       "name": "an ogre priestess",
+       "rawWeight": 10,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 10,
+     "chancePerRandomKillPct": 0.04,
+     "respawnSeconds": [
+      400
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 10% within 1 point. In play, 29 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": "11/29/00",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/westernkarana.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Western_Plains_of_Karana",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        -659,
+        -9128
+       ],
+       "pct": 50
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Quegin Hadder",
+   "npcTypes": [
+    12164
+   ],
+   "levels": [
+    4,
+    6
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "roamingPlaceholder",
+     "group": "takp:g12155",
+     "points": [
+      "takp:359715"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 12124,
+       "name": "Habastash Gikin",
+       "rawWeight": 10,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 12130,
+       "name": "Grebin Sneztop",
+       "rawWeight": 10,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 12155,
+       "name": "Gomo Limerin",
+       "rawWeight": 10,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 12159,
+       "name": "Kyle Rinlin",
+       "rawWeight": 10,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 12162,
+       "name": "Tolony Marle",
+       "rawWeight": 10,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 12164,
+       "name": "Quegin Hadder",
+       "rawWeight": 10,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 12165,
+       "name": "Kobot Dellin",
+       "rawWeight": 10,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 12166,
+       "name": "Lander Billkin",
+       "rawWeight": 10,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 12170,
+       "name": "Ronly Jogmill",
+       "rawWeight": 10,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 12171,
+       "name": "Parcil Vinder",
+       "rawWeight": 10,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 10,
+     "chancePerRandomKillPct": 0.04,
+     "respawnSeconds": [
+      250
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [
+      9
+     ],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 10% within 1 point. In play, 29 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": "11/29/00",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/westernkarana.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Western_Plains_of_Karana",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        -47,
+        -68
+       ],
+       "pct": 9
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Kobot Dellin",
+   "npcTypes": [
+    12165
+   ],
+   "levels": [
+    4,
+    6
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "roamingPlaceholder",
+     "group": "takp:g12155",
+     "points": [
+      "takp:359715"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 12124,
+       "name": "Habastash Gikin",
+       "rawWeight": 10,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 12130,
+       "name": "Grebin Sneztop",
+       "rawWeight": 10,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 12155,
+       "name": "Gomo Limerin",
+       "rawWeight": 10,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 12159,
+       "name": "Kyle Rinlin",
+       "rawWeight": 10,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 12162,
+       "name": "Tolony Marle",
+       "rawWeight": 10,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 12164,
+       "name": "Quegin Hadder",
+       "rawWeight": 10,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 12165,
+       "name": "Kobot Dellin",
+       "rawWeight": 10,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 12166,
+       "name": "Lander Billkin",
+       "rawWeight": 10,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 12170,
+       "name": "Ronly Jogmill",
+       "rawWeight": 10,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 12171,
+       "name": "Parcil Vinder",
+       "rawWeight": 10,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 10,
+     "chancePerRandomKillPct": 0.04,
+     "respawnSeconds": [
+      250
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [
+      9
+     ],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 10% within 1 point. In play, 29 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": "11/29/00",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/westernkarana.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Western_Plains_of_Karana",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        -47,
+        -68
+       ],
+       "pct": 9
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Lander Billkin",
+   "npcTypes": [
+    12166
+   ],
+   "levels": [
+    4,
+    6
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "roamingPlaceholder",
+     "group": "takp:g12155",
+     "points": [
+      "takp:359715"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 12124,
+       "name": "Habastash Gikin",
+       "rawWeight": 10,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 12130,
+       "name": "Grebin Sneztop",
+       "rawWeight": 10,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 12155,
+       "name": "Gomo Limerin",
+       "rawWeight": 10,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 12159,
+       "name": "Kyle Rinlin",
+       "rawWeight": 10,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 12162,
+       "name": "Tolony Marle",
+       "rawWeight": 10,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 12164,
+       "name": "Quegin Hadder",
+       "rawWeight": 10,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 12165,
+       "name": "Kobot Dellin",
+       "rawWeight": 10,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 12166,
+       "name": "Lander Billkin",
+       "rawWeight": 10,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 12170,
+       "name": "Ronly Jogmill",
+       "rawWeight": 10,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 12171,
+       "name": "Parcil Vinder",
+       "rawWeight": 10,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 10,
+     "chancePerRandomKillPct": 0.04,
+     "respawnSeconds": [
+      250
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [
+      9
+     ],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 10% within 1 point. In play, 29 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": "11/29/00",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/westernkarana.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Western_Plains_of_Karana",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        -47,
+        -68
+       ],
+       "pct": 9
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Ronly Jogmill",
+   "npcTypes": [
+    12170
+   ],
+   "levels": [
+    4,
+    6
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "roamingPlaceholder",
+     "group": "takp:g12155",
+     "points": [
+      "takp:359715"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 12124,
+       "name": "Habastash Gikin",
+       "rawWeight": 10,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 12130,
+       "name": "Grebin Sneztop",
+       "rawWeight": 10,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 12155,
+       "name": "Gomo Limerin",
+       "rawWeight": 10,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 12159,
+       "name": "Kyle Rinlin",
+       "rawWeight": 10,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 12162,
+       "name": "Tolony Marle",
+       "rawWeight": 10,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 12164,
+       "name": "Quegin Hadder",
+       "rawWeight": 10,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 12165,
+       "name": "Kobot Dellin",
+       "rawWeight": 10,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 12166,
+       "name": "Lander Billkin",
+       "rawWeight": 10,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 12170,
+       "name": "Ronly Jogmill",
+       "rawWeight": 10,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 12171,
+       "name": "Parcil Vinder",
+       "rawWeight": 10,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 10,
+     "chancePerRandomKillPct": 0.04,
+     "respawnSeconds": [
+      250
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [
+      9
+     ],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 10% within 1 point. In play, 29 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": "11/29/00",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/westernkarana.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Western_Plains_of_Karana",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        -47,
+        -68
+       ],
+       "pct": 9
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Parcil Vinder",
+   "npcTypes": [
+    12171
+   ],
+   "levels": [
+    4,
+    6
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "roamingPlaceholder",
+     "group": "takp:g12155",
+     "points": [
+      "takp:359715"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 12124,
+       "name": "Habastash Gikin",
+       "rawWeight": 10,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 12130,
+       "name": "Grebin Sneztop",
+       "rawWeight": 10,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 12155,
+       "name": "Gomo Limerin",
+       "rawWeight": 10,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 12159,
+       "name": "Kyle Rinlin",
+       "rawWeight": 10,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 12162,
+       "name": "Tolony Marle",
+       "rawWeight": 10,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 12164,
+       "name": "Quegin Hadder",
+       "rawWeight": 10,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 12165,
+       "name": "Kobot Dellin",
+       "rawWeight": 10,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 12166,
+       "name": "Lander Billkin",
+       "rawWeight": 10,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 12170,
+       "name": "Ronly Jogmill",
+       "rawWeight": 10,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 12171,
+       "name": "Parcil Vinder",
+       "rawWeight": 10,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 10,
+     "chancePerRandomKillPct": 0.04,
+     "respawnSeconds": [
+      250
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [
+      9
+     ],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 10% within 1 point. In play, 29 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": "11/29/00",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/westernkarana.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Western_Plains_of_Karana",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        -47,
+        -68
+       ],
+       "pct": 10
+      }
+     ]
+    }
+   }
+  }
+ ]
+}

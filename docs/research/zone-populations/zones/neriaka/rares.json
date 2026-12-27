@@ -1,0 +1,928 @@
+{
+ "schemaVersion": 1,
+ "zone": "neriaka",
+ "chanceNotes": {
+  "chancePerEligibleRollPct": "weight share when a qualifying point or pool rolls",
+  "chancePerRandomKillPct": "share above multiplied by the pool share of all simultaneously alive spawns; assumes a full zone and a uniformly random victim; emulator-derived"
+ },
+ "rares": [
+  {
+   "name": "X`Ta Timpi",
+   "npcTypes": [
+    40001
+   ],
+   "levels": [
+    40,
+    40
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "fixed",
+     "group": "takp:g40001",
+     "points": [
+      "takp:342240"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 40001,
+       "name": "X`Ta Timpi",
+       "rawWeight": 100,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 100,
+     "chancePerRandomKillPct": 0,
+     "respawnSeconds": [
+      1200
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": false,
+     "chanceByHour": null,
+     "advancedBy": "its own death",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Kill it, confirm the timer range, the exact place and that nothing else fills the point."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": null,
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Neriak_Foreign_Quarter",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        1,
+        -37
+       ],
+       "pct": null
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "X`Ta Tompi",
+   "npcTypes": [
+    40002
+   ],
+   "levels": [
+    40,
+    40
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "fixed",
+     "group": "takp:g40002",
+     "points": [
+      "takp:342241"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 40002,
+       "name": "X`Ta Tompi",
+       "rawWeight": 100,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 100,
+     "chancePerRandomKillPct": 0,
+     "respawnSeconds": [
+      1200
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": false,
+     "chanceByHour": null,
+     "advancedBy": "its own death",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Kill it, confirm the timer range, the exact place and that nothing else fills the point."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": null,
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Neriak_Foreign_Quarter",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        -13,
+        -50
+       ],
+       "pct": null
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Rolynn B`Div",
+   "npcTypes": [
+    40003
+   ],
+   "levels": [
+    10,
+    10
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "fixed",
+     "group": "takp:g40003",
+     "points": [
+      "takp:342195"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 40003,
+       "name": "Rolynn B`Div",
+       "rawWeight": 100,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 100,
+     "chancePerRandomKillPct": 1.85,
+     "respawnSeconds": [
+      640
+     ],
+     "varianceSeconds": [
+      64
+     ],
+     "grids": [
+      1
+     ],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "its own death",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Kill it, confirm the timer range, the exact place and that nothing else fills the point."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": null,
+    "modernWiki": null
+   }
+  },
+  {
+   "name": "Soulbinder Nola Z`Ret",
+   "npcTypes": [
+    40007
+   ],
+   "levels": [
+    1,
+    1
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "fixed",
+     "group": "takp:g40007",
+     "points": [
+      "takp:342242"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 40007,
+       "name": "Soulbinder Nola Z`Ret",
+       "rawWeight": 100,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 100,
+     "chancePerRandomKillPct": 0,
+     "respawnSeconds": [
+      1200
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": false,
+     "chanceByHour": null,
+     "advancedBy": "its own death",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Kill it, confirm the timer range, the exact place and that nothing else fills the point."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": null,
+    "modernWiki": null
+   }
+  },
+  {
+   "name": "Capee",
+   "npcTypes": [
+    40031
+   ],
+   "levels": [
+    50,
+    50
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "fixed",
+     "group": "takp:g40031",
+     "points": [
+      "takp:342204"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 40031,
+       "name": "Capee",
+       "rawWeight": 100,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 100,
+     "chancePerRandomKillPct": 1.85,
+     "respawnSeconds": [
+      400
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "its own death",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Kill it, confirm the timer range, the exact place and that nothing else fills the point."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": null,
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Neriak_Foreign_Quarter",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        -372,
+        -222
+       ],
+       "pct": 50
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Divn L`Crit",
+   "npcTypes": [
+    40032
+   ],
+   "levels": [
+    45,
+    45
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "fixed",
+     "group": "takp:g40032",
+     "points": [
+      "takp:342231"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 40032,
+       "name": "Divn L`Crit",
+       "rawWeight": 100,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 100,
+     "chancePerRandomKillPct": 1.85,
+     "respawnSeconds": [
+      1200
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "its own death",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Kill it, confirm the timer range, the exact place and that nothing else fills the point."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": null,
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Neriak_Foreign_Quarter",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        0,
+        -115
+       ],
+       "pct": null
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Svunsa",
+   "npcTypes": [
+    40035
+   ],
+   "levels": [
+    50,
+    50
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "fixed",
+     "group": "takp:g40035",
+     "points": [
+      "takp:342203"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 40035,
+       "name": "Svunsa",
+       "rawWeight": 100,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 100,
+     "chancePerRandomKillPct": 1.85,
+     "respawnSeconds": [
+      400
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "its own death",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Kill it, confirm the timer range, the exact place and that nothing else fills the point."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": null,
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Neriak_Foreign_Quarter",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        -340,
+        -209
+       ],
+       "pct": null
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "X`Ta Tempi",
+   "npcTypes": [
+    40044
+   ],
+   "levels": [
+    40,
+    40
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "fixed",
+     "group": "takp:g40044",
+     "points": [
+      "takp:342239"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 40044,
+       "name": "X`Ta Tempi",
+       "rawWeight": 100,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 100,
+     "chancePerRandomKillPct": 0,
+     "respawnSeconds": [
+      1200
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": false,
+     "chanceByHour": null,
+     "advancedBy": "its own death",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Kill it, confirm the timer range, the exact place and that nothing else fills the point."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": null,
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Neriak_Foreign_Quarter",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        0,
+        -30
+       ],
+       "pct": null
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Psal G`Noir",
+   "npcTypes": [
+    40052
+   ],
+   "levels": [
+    40,
+    40
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "fixed",
+     "group": "takp:g40052",
+     "points": [
+      "takp:342229"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 40052,
+       "name": "Psal G`Noir",
+       "rawWeight": 100,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 100,
+     "chancePerRandomKillPct": 1.85,
+     "respawnSeconds": [
+      1200
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "its own death",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Kill it, confirm the timer range, the exact place and that nothing else fills the point."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": null,
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Neriak_Foreign_Quarter",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        31,
+        -110
+       ],
+       "pct": null
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Lisv D`Unnar",
+   "npcTypes": [
+    40064
+   ],
+   "levels": [
+    40,
+    40
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "fixed",
+     "group": "takp:g40064",
+     "points": [
+      "takp:342230"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 40064,
+       "name": "Lisv D`Unnar",
+       "rawWeight": 100,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 100,
+     "chancePerRandomKillPct": 1.85,
+     "respawnSeconds": [
+      1200
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "its own death",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Kill it, confirm the timer range, the exact place and that nothing else fills the point."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": null,
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Neriak_Foreign_Quarter",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        -32,
+        -108
+       ],
+       "pct": null
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Oosa Shadowthumper",
+   "npcTypes": [
+    40090
+   ],
+   "levels": [
+    42,
+    42
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "fixed",
+     "group": "takp:g40090",
+     "points": [
+      "takp:342196"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 40090,
+       "name": "Oosa Shadowthumper",
+       "rawWeight": 100,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 100,
+     "chancePerRandomKillPct": 1.85,
+     "respawnSeconds": [
+      1200
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "its own death",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Kill it, confirm the timer range, the exact place and that nothing else fills the point."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": null,
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Neriak_Foreign_Quarter",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        -367,
+        -438
+       ],
+       "pct": null
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Jacker",
+   "npcTypes": [
+    40094
+   ],
+   "levels": [
+    44,
+    44
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "fixed",
+     "group": "takp:g40094",
+     "points": [
+      "takp:342197"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 40094,
+       "name": "Jacker",
+       "rawWeight": 100,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 100,
+     "chancePerRandomKillPct": 1.85,
+     "respawnSeconds": [
+      1200
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "its own death",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Kill it, confirm the timer range, the exact place and that nothing else fills the point."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": null,
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Neriak_Foreign_Quarter",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        -261,
+        -237
+       ],
+       "pct": 100
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Karnan",
+   "npcTypes": [
+    40097
+   ],
+   "levels": [
+    47,
+    47
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "fixed",
+     "group": "takp:g40097",
+     "points": [
+      "takp:342198"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 40097,
+       "name": "Karnan",
+       "rawWeight": 100,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 100,
+     "chancePerRandomKillPct": 1.85,
+     "respawnSeconds": [
+      400
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "its own death",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Kill it, confirm the timer range, the exact place and that nothing else fills the point."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": null,
+    "modernWiki": null
+   }
+  },
+  {
+   "name": "Mrak",
+   "npcTypes": [
+    40103
+   ],
+   "levels": [
+    48,
+    48
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "fixed",
+     "group": "takp:g40103",
+     "points": [
+      "takp:342212"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 40103,
+       "name": "Mrak",
+       "rawWeight": 100,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 100,
+     "chancePerRandomKillPct": 1.85,
+     "respawnSeconds": [
+      400
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "its own death",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Kill it, confirm the timer range, the exact place and that nothing else fills the point."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": null,
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Neriak_Foreign_Quarter",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        -311,
+        -222
+       ],
+       "pct": 100
+      }
+     ]
+    }
+   }
+  }
+ ]
+}

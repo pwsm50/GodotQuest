@@ -1,0 +1,642 @@
+{
+ "schemaVersion": 1,
+ "zone": "misty",
+ "stats": {
+  "takpPoints": 230,
+  "takpGroups": 52,
+  "takpGrids": 7,
+  "takpWaypoints": 83,
+  "peqPoints": 246,
+  "peqGrids": 156,
+  "samePlace": 75,
+  "multiEntryGroups": 17,
+  "linkedPools": 0,
+  "rares": 39,
+  "laterOnlyPoints": 37,
+  "flaggedPoints": 0,
+  "byKind": {
+   "animal": 152,
+   "mob": 47,
+   "named": 9,
+   "questNpc": 8,
+   "guard": 9,
+   "merchant": 5
+  },
+  "issues": {
+   "weightSum": 4,
+   "missingGrid": 1
+  }
+ },
+ "transform": {
+  "method": "share of spawn points with a surface 10 below to 3 above the origin in the extracted collision mesh, for all 8 axis conventions",
+  "verified": true,
+  "best": {
+   "sceneX": "-y",
+   "sceneZ": "x",
+   "supported": 230,
+   "tested": 230
+  },
+  "runnerUp": {
+   "sceneX": "y",
+   "sceneZ": "x",
+   "supported": 59
+  },
+  "recommendedGameMetres": "(-y, z, x) * 0.3048"
+ },
+ "crossCheck": {
+  "eqAtlas": {
+   "url": "https://eqatlas.ca/mistythicket.html",
+   "textDate": "04/10/02",
+   "mapDate": "04/10/02",
+   "maintainerUpdated": null,
+   "types": [
+    "Large Rats",
+    "Bats",
+    "Snakes",
+    "Fire Beetles",
+    "Klaknaks",
+    "Black Wolves",
+    "Bixies",
+    "Bixie Drones",
+    "Halfling Skeleton",
+    "Diseased Rat",
+    "Large Thicket  Rat",
+    "Large Wood Spider",
+    "Goblin Whelps",
+    "Goblins",
+    "Black Bears",
+    "Orc Pawns",
+    "Orc Centurions",
+    "Orc Apprentices",
+    "Orc Oracles",
+    "Orc Legionnaires",
+    "?  Giant Wasps",
+    "Giant Yellowjacket",
+    "Giant Spiders",
+    "Giant Scarabs",
+    "Large  Fruit Bat",
+    "Giant Fruit Bat",
+    "Young Kodiaks",
+    "Shadowed Assassin",
+    "Dread  Corpses",
+    "Lesser Mummies",
+    "Goblin Alchemist",
+    "Goblin Wizard"
+   ],
+   "notable": [
+    "Mooto",
+    "Slaythe",
+    "Gunrich",
+    "Bixie Queen",
+    "Orc Lumberjack",
+    "Old Gourdhead",
+    "Queen Klaknak"
+   ],
+   "unmatchedTypes": [
+    "Bixies",
+    "Goblin Wizard"
+   ],
+   "unmatchedNotable": [
+    "Slaythe"
+   ]
+  },
+  "eqlWiki": {
+   "url": "https://eqlwiki.com/Misty_Thicket",
+   "zoneSpawnTimer": "4:50",
+   "unmatchedNotable": [
+    "Slaythe"
+   ]
+  },
+  "wikiTimerTable": "6:40, wall guards about 20:00",
+  "modalRespawnSeconds": 145
+ },
+ "scriptedSpawns": [
+  {
+   "call": "spawn2",
+   "npcTypeId": 33146,
+   "grid": 0,
+   "x": 893,
+   "y": 664,
+   "z": -34.73,
+   "heading": 0,
+   "line": 10,
+   "source": "takp-quests",
+   "file": "misty/Bronin_Higginsbot.lua",
+   "name": "Slaythe"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 33159,
+   "grid": 0,
+   "x": -1152,
+   "y": -362,
+   "z": 1.19,
+   "heading": 0,
+   "line": 26,
+   "source": "peq-quests",
+   "file": "misty/#a_tired_farmer.pl",
+   "name": null
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 33146,
+   "grid": 0,
+   "x": 893,
+   "y": 664,
+   "z": -34.73,
+   "heading": 0,
+   "line": 16,
+   "source": "peq-quests",
+   "file": "misty/Bronin_Higginsbot.pl",
+   "name": "Slaythe"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 357010,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 35,
+   "source": "peq-quests",
+   "file": "misty/Crysta_Tagglefoot.lua",
+   "name": null
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 33165,
+   "grid": 0,
+   "x": -2395.99,
+   "y": 757.44,
+   "z": -2,
+   "heading": 253.3,
+   "line": 48,
+   "source": "peq-quests",
+   "file": "misty/Crysta_Tagglefoot.lua",
+   "name": null
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 33161,
+   "grid": 0,
+   "x": -2395.84,
+   "y": 496.42,
+   "z": -453,
+   "heading": 123.3,
+   "line": 49,
+   "source": "peq-quests",
+   "file": "misty/Crysta_Tagglefoot.lua",
+   "name": null
+  }
+ ],
+ "scripts": [
+  {
+   "source": "takp-quests",
+   "file": "misty/#a_diseased_rat.lua",
+   "npcName": "a diseased rat",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "misty/#a_halfling_skeleton.lua",
+   "npcName": "a halfling skeleton",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "misty/Bidils_the_Quickhand.lua",
+   "npcName": "Bidils the Quickhand",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "misty/Blixkin_Entopop.lua",
+   "npcName": "Blixkin Entopop",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": true
+  },
+  {
+   "source": "takp-quests",
+   "file": "misty/Bronin_Higginsbot.lua",
+   "npcName": "Bronin Higginsbot",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "misty/Deputy_Budo.lua",
+   "npcName": "Deputy Budo",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "misty/Deputy_Eigon.lua",
+   "npcName": "Deputy Eigon",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "misty/Deputy_Tagil.lua",
+   "npcName": "Deputy Tagil",
+   "say": false,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "misty/Ella_Foodcrafter.lua",
+   "npcName": "Ella Foodcrafter",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "misty/Ember.lua",
+   "npcName": "Ember",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": true,
+   "signal": true
+  },
+  {
+   "source": "takp-quests",
+   "file": "misty/Fajio_Knejo.lua",
+   "npcName": "Fajio Knejo",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "misty/Gunrich.lua",
+   "npcName": "Gunrich",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "misty/Joogl_Honeybugger.lua",
+   "npcName": "Joogl Honeybugger",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "misty/Lil_Honeybugger.lua",
+   "npcName": "Lil Honeybugger",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "misty/Slaythe.lua",
+   "npcName": "Slaythe",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "misty/Sonsa_Fromp.lua",
+   "npcName": "Sonsa Fromp",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "misty/#a_tired_farmer.pl",
+   "npcName": "a tired farmer",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "misty/Bidils_the_Quickhand.pl",
+   "npcName": "Bidils the Quickhand",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "misty/Blixkin_Entopop.pl",
+   "npcName": "Blixkin Entopop",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": true
+  },
+  {
+   "source": "peq-quests",
+   "file": "misty/Bronin_Higginsbot.pl",
+   "npcName": "Bronin Higginsbot",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "misty/Crysta_Tagglefoot.lua",
+   "npcName": "Crysta Tagglefoot",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "misty/Deputy_Asler.pl",
+   "npcName": "Deputy Asler",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "misty/Deputy_Budo.lua",
+   "npcName": "Deputy Budo",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "misty/Deputy_Drebo.pl",
+   "npcName": "Deputy Drebo",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "misty/Deputy_Eigon.pl",
+   "npcName": "Deputy Eigon",
+   "say": false,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "misty/Deputy_Felp.pl",
+   "npcName": "Deputy Felp",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "misty/Deputy_Keld.pl",
+   "npcName": "Deputy Keld",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "misty/Deputy_Looh.pl",
+   "npcName": "Deputy Looh",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "misty/Deputy_Poolt.pl",
+   "npcName": "Deputy Poolt",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "misty/Deputy_Tagil.pl",
+   "npcName": "Deputy Tagil",
+   "say": false,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "misty/Deputy_Vastin.pl",
+   "npcName": "Deputy Vastin",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "misty/Ella_Foodcrafter.pl",
+   "npcName": "Ella Foodcrafter",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "misty/Ember.lua",
+   "npcName": "Ember",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": true,
+   "signal": true
+  },
+  {
+   "source": "peq-quests",
+   "file": "misty/epicurean_halfling.pl",
+   "npcName": "epicurean halfling",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "misty/Fajio_Knejo.pl",
+   "npcName": "Fajio Knejo",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "misty/Gunrich.pl",
+   "npcName": "Gunrich",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "misty/Joogl_Honeybugger.pl",
+   "npcName": "Joogl Honeybugger",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "misty/Lil_Honeybugger.pl",
+   "npcName": "Lil Honeybugger",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "misty/Roha_Jumthief.pl",
+   "npcName": "Roha Jumthief",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "misty/script_init.lua",
+   "npcName": "script init",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "misty/Sonsa_Fromp.lua",
+   "npcName": "Sonsa Fromp",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "misty/Swish_Appletop.lua",
+   "npcName": "Swish Appletop",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  }
+ ],
+ "issues": [
+  {
+   "code": "weightSum",
+   "ref": "takp:g222476",
+   "detail": "raw weights total 117"
+  },
+  {
+   "code": "weightSum",
+   "ref": "takp:g222410",
+   "detail": "raw weights total 143"
+  },
+  {
+   "code": "weightSum",
+   "ref": "takp:g33011",
+   "detail": "raw weights total 129"
+  },
+  {
+   "code": "weightSum",
+   "ref": "takp:g222270",
+   "detail": "raw weights total 150"
+  },
+  {
+   "code": "missingGrid",
+   "ref": "takp:grid 4",
+   "detail": "no waypoints"
+  }
+ ]
+}

@@ -1,0 +1,181 @@
+{
+ "schemaVersion": 1,
+ "zone": "lavastorm",
+ "stats": {
+  "takpPoints": 107,
+  "takpGroups": 22,
+  "takpGrids": 85,
+  "takpWaypoints": 4476,
+  "peqPoints": 107,
+  "peqGrids": 85,
+  "samePlace": 107,
+  "multiEntryGroups": 7,
+  "linkedPools": 0,
+  "rares": 9,
+  "laterOnlyPoints": 9,
+  "flaggedPoints": 0,
+  "byKind": {
+   "mob": 97,
+   "questNpc": 2,
+   "merchant": 4,
+   "invisibleTrigger": 2,
+   "animal": 1,
+   "named": 1
+  },
+  "issues": {}
+ },
+ "transform": {
+  "method": "share of spawn points with a surface 10 below to 3 above the origin in the extracted collision mesh, for all 8 axis conventions",
+  "verified": true,
+  "best": {
+   "sceneX": "-y",
+   "sceneZ": "x",
+   "supported": 107,
+   "tested": 107
+  },
+  "runnerUp": {
+   "sceneX": "y",
+   "sceneZ": "x",
+   "supported": 14
+  },
+  "recommendedGameMetres": "(-y, z, x) * 0.3048"
+ },
+ "crossCheck": {
+  "eqAtlas": {
+   "url": "https://eqatlas.ca/lavastorm",
+   "textDate": null,
+   "mapDate": null,
+   "maintainerUpdated": "Aug 18th, 2020",
+   "types": [
+    "Fire Drake",
+    "Fire Elemental",
+    "Fire Sprite",
+    "Lava Crawler",
+    "Rock Dervish",
+    "Fire Imp",
+    "Lava Basilisk",
+    "Firescale Crocodile",
+    "Fire Goblin Scouts",
+    "Goblin Warriors",
+    "Shadowed Men",
+    "Thoughteater"
+   ],
+   "notable": [
+    "Gypsies at camp",
+    "Druid merchant",
+    "Deep Lava Basilisk",
+    "Eejag",
+    "Hykallen",
+    "Nightmare",
+    "Sir Lindeal",
+    "Warbone Monk",
+    "Warbone Spearman"
+   ],
+   "unmatchedTypes": [
+    "Thoughteater"
+   ],
+   "unmatchedNotable": [
+    "Gypsies at camp",
+    "Druid merchant",
+    "Eejag"
+   ]
+  },
+  "eqlWiki": {
+   "url": "https://eqlwiki.com/Lavastorm_Mountains",
+   "zoneSpawnTimer": "6:40",
+   "unmatchedNotable": [
+    "Eejag"
+   ]
+  },
+  "wikiTimerTable": "6:40",
+  "modalRespawnSeconds": 350
+ },
+ "scriptedSpawns": [
+  {
+   "call": "unique_spawn",
+   "npcTypeId": 27119,
+   "grid": 0,
+   "x": 298,
+   "y": 1037,
+   "z": -60,
+   "heading": 0,
+   "line": 5,
+   "source": "takp-quests",
+   "file": "lavastorm/a_fire_sprite.lua",
+   "name": "Eejag"
+  }
+ ],
+ "scripts": [
+  {
+   "source": "takp-quests",
+   "file": "lavastorm/#Ruathey.lua",
+   "npcName": "Ruathey",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "lavastorm/a_fire_sprite.lua",
+   "npcName": "a fire sprite",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "lavastorm/Eejag.lua",
+   "npcName": "Eejag",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "lavastorm/goblin_runner.lua",
+   "npcName": "goblin runner",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "lavastorm/goblin_scout.lua",
+   "npcName": "goblin scout",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "lavastorm/Tizina.lua",
+   "npcName": "Tizina",
+   "say": false,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "lavastorm/#Ruathey.lua",
+   "npcName": "Ruathey",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  }
+ ],
+ "issues": []
+}

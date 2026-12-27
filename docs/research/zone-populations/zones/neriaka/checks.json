@@ -1,0 +1,493 @@
+{
+ "schemaVersion": 1,
+ "zone": "neriaka",
+ "stats": {
+  "takpPoints": 58,
+  "takpGroups": 58,
+  "takpGrids": 11,
+  "takpWaypoints": 267,
+  "peqPoints": 59,
+  "peqGrids": 11,
+  "samePlace": 55,
+  "multiEntryGroups": 1,
+  "linkedPools": 0,
+  "rares": 14,
+  "laterOnlyPoints": 4,
+  "flaggedPoints": 0,
+  "byKind": {
+   "guard": 8,
+   "merchant": 32,
+   "invisibleTrigger": 2,
+   "named": 14,
+   "questNpc": 2
+  },
+  "issues": {
+   "weightSum": 1
+  }
+ },
+ "transform": {
+  "method": "share of spawn points with a surface 10 below to 3 above the origin in the extracted collision mesh, for all 8 axis conventions",
+  "verified": true,
+  "best": {
+   "sceneX": "-y",
+   "sceneZ": "x",
+   "supported": 58,
+   "tested": 58
+  },
+  "runnerUp": {
+   "sceneX": "x",
+   "sceneZ": "-y",
+   "supported": 22
+  },
+  "recommendedGameMetres": "(-y, z, x) * 0.3048"
+ },
+ "crossCheck": {
+  "eqAtlas": {
+   "url": "https://eqatlas.ca/neriak",
+   "textDate": null,
+   "mapDate": null,
+   "maintainerUpdated": "Aug 18th, 2020",
+   "types": null,
+   "notable": null,
+   "unmatchedTypes": null,
+   "unmatchedNotable": null
+  },
+  "eqlWiki": {
+   "url": "https://eqlwiki.com/Neriak_Foreign_Quarter",
+   "zoneSpawnTimer": null,
+   "unmatchedNotable": null
+  },
+  "wikiTimerTable": "24:00",
+  "modalRespawnSeconds": 1200
+ },
+ "scriptedSpawns": [],
+ "scripts": [
+  {
+   "source": "takp-quests",
+   "file": "neriaka/Andara_C-Luzz.lua",
+   "npcName": "Andara C-Luzz",
+   "say": false,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "neriaka/Bull_Crusher.lua",
+   "npcName": "Bull Crusher",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "neriaka/Dran_-slug-_Rembor.lua",
+   "npcName": "Dran -slug- Rembor",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "neriaka/Guard_F-Lok.lua",
+   "npcName": "Guard F-Lok",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "neriaka/Guard_Lumpin.lua",
+   "npcName": "Guard Lumpin",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "neriaka/Guard_N-Mar.lua",
+   "npcName": "Guard N-Mar",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "neriaka/Guard_Q-Tentu.lua",
+   "npcName": "Guard Q-Tentu",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "neriaka/Guard_Quexill.lua",
+   "npcName": "Guard Quexill",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "neriaka/Guard_Swang.lua",
+   "npcName": "Guard Swang",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "neriaka/Guard_To-Biath.lua",
+   "npcName": "Guard To-Biath",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "neriaka/Guard_Tolax.lua",
+   "npcName": "Guard Tolax",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "neriaka/Pungla.lua",
+   "npcName": "Pungla",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "neriaka/Rolynn_B-Div.lua",
+   "npcName": "Rolynn B-Div",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "neriaka/Sal_Drana.lua",
+   "npcName": "Sal Drana",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "neriaka/Smaka.lua",
+   "npcName": "Smaka",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "neriaka/Soulbinder_Nola_Z-Ret.lua",
+   "npcName": "Soulbinder Nola Z-Ret",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "neriaka/The_Gobbler.lua",
+   "npcName": "The Gobbler",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "neriaka/Uglan.lua",
+   "npcName": "Uglan",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "neriaka/X-Ta_Tempi.lua",
+   "npcName": "X-Ta Tempi",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "neriaka/X-Ta_Timpi.lua",
+   "npcName": "X-Ta Timpi",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "neriaka/X-Ta_Tompi.lua",
+   "npcName": "X-Ta Tompi",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "neriaka/#Gardunk.pl",
+   "npcName": "Gardunk",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "neriaka/Andara_C-Luzz.pl",
+   "npcName": "Andara C-Luzz",
+   "say": false,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "neriaka/a_Teir-Dal_correspondent.pl",
+   "npcName": "a Teir-Dal correspondent",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "neriaka/Bregna.pl",
+   "npcName": "Bregna",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "neriaka/Bull_Crusher.pl",
+   "npcName": "Bull Crusher",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "neriaka/Dran_-slug-_Rembor.pl",
+   "npcName": "Dran -slug- Rembor",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "neriaka/Guard_Lumpin.pl",
+   "npcName": "Guard Lumpin",
+   "say": true,
+   "trade": false,
+   "death": true,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "neriaka/Hukulk.pl",
+   "npcName": "Hukulk",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "neriaka/Javen_TaVos.pl",
+   "npcName": "Javen TaVos",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "neriaka/Pungla.pl",
+   "npcName": "Pungla",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "neriaka/Ranjor.pl",
+   "npcName": "Ranjor",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "neriaka/Rolynn_B-Div.pl",
+   "npcName": "Rolynn B-Div",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "neriaka/Sal_Drana.pl",
+   "npcName": "Sal Drana",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "neriaka/Smaka.pl",
+   "npcName": "Smaka",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "neriaka/Soulbinder_Nola_Z-Ret.pl",
+   "npcName": "Soulbinder Nola Z-Ret",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "neriaka/Soulbinder_Novalu.pl",
+   "npcName": "Soulbinder Novalu",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "neriaka/The_Gobbler.pl",
+   "npcName": "The Gobbler",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "neriaka/Uglan.pl",
+   "npcName": "Uglan",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "neriaka/X-Ta_Tempi.pl",
+   "npcName": "X-Ta Tempi",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "neriaka/X-Ta_Timpi.pl",
+   "npcName": "X-Ta Timpi",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "neriaka/X-Ta_Tompi.pl",
+   "npcName": "X-Ta Tompi",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  }
+ ],
+ "issues": [
+  {
+   "code": "weightSum",
+   "ref": "takp:g40043",
+   "detail": "raw weights total 200"
+  }
+ ]
+}

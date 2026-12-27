@@ -1,0 +1,20 @@
+{
+ "schemaVersion": 1,
+ "zone": "rivervale",
+ "axes": "server X, Y, Z",
+ "notes": "Landmark names from map labels and wiki keys come from later or modern sources. They describe a place, not proof that it looked the same in 1999.",
+ "exitCheck": {"mapExits":2,"agreeWithDatabase":2,"conflicting":[],"notStoredInDatabase":[],"mapLabelsRejected":false},
+ "lifts": [],
+ "landmarks": [
+  {"name":"zone line to Kithicor Forest","kind":"exit","x":-283.9,"y":-365.3,"z":-0.8,"radius":63,"source":"map label"},
+  {"name":"zone line to Misty Thicket","kind":"exit","x":73.4,"y":-64.6,"z":-0.8,"radius":63,"source":"map label"},
+  {"name":"forge","kind":"station","x":-363,"y":-80,"z":-11,"radius":45,"source":"takp object"},
+  {"name":"pottery wheel","kind":"station","x":-78,"y":-155,"z":-11,"radius":45,"source":"takp object"},
+  {"name":"pottery wheel","kind":"station","x":-472,"y":386,"z":0,"radius":45,"source":"takp object"},
+  {"name":"kiln","kind":"station","x":-468,"y":396,"z":0,"radius":45,"source":"takp object"},
+  {"name":"oven","kind":"station","x":-421,"y":-71,"z":-11,"radius":45,"source":"takp object"},
+  {"name":"oven","kind":"station","x":-158,"y":-186,"z":-11,"radius":45,"source":"takp object"},
+  {"name":"brew barrel","kind":"station","x":-253,"y":-29,"z":0,"radius":45,"source":"takp object"},
+  {"name":"brew barrel","kind":"station","x":-159,"y":-65,"z":12,"radius":45,"source":"takp object"}
+ ]
+}

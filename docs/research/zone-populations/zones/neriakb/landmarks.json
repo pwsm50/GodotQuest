@@ -1,0 +1,16 @@
+{
+ "schemaVersion": 1,
+ "zone": "neriakb",
+ "axes": "server X, Y, Z",
+ "notes": "Landmark names from map labels and wiki keys come from later or modern sources. They describe a place, not proof that it looked the same in 1999.",
+ "exitCheck": {"mapExits":3,"agreeWithDatabase":3,"conflicting":[],"notStoredInDatabase":[],"mapLabelsRejected":false},
+ "lifts": [],
+ "landmarks": [
+  {"name":"zone line to Neriak - Third Gate","kind":"exit","x":-854.2,"y":194.7,"z":-42.8,"radius":63,"source":"map label"},
+  {"name":"zone line to Neriak - Foreign Quarter","kind":"exit","x":-389.3,"y":85.4,"z":-14.8,"radius":63,"source":"map label"},
+  {"name":"zone line to Neriak - Foreign Quarter","kind":"exit","x":-465,"y":-229.9,"z":13.2,"radius":63,"source":"map label"},
+  {"name":"oven","kind":"station","x":-864,"y":64,"z":-55,"radius":45,"source":"takp object"},
+  {"name":"forge","kind":"station","x":-879,"y":18,"z":-41,"radius":45,"source":"takp object"},
+  {"name":"brew barrel","kind":"station","x":-826,"y":23,"z":-69,"radius":45,"source":"takp object"}
+ ]
+}

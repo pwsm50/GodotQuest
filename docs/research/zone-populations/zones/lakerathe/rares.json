@@ -1,0 +1,2184 @@
+{
+ "schemaVersion": 1,
+ "zone": "lakerathe",
+ "chanceNotes": {
+  "chancePerEligibleRollPct": "weight share when a qualifying point or pool rolls",
+  "chancePerRandomKillPct": "share above multiplied by the pool share of all simultaneously alive spawns; assumes a full zone and a uniformly random victim; emulator-derived"
+ },
+ "rares": [
+  {
+   "name": "Brother Drash",
+   "npcTypes": [
+    51000
+   ],
+   "levels": [
+    3,
+    5
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "stationaryPlaceholder",
+     "group": "takp:g51005",
+     "points": [
+      "takp:339862",
+      "takp:339863",
+      "takp:339866",
+      "takp:339867",
+      "takp:359246",
+      "takp:359249",
+      "takp:359250",
+      "takp:359251",
+      "takp:359252"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 51000,
+       "name": "Brother Drash",
+       "rawWeight": 5,
+       "hours": [
+        5,
+        18
+       ],
+       "classicEligible": true
+      },
+      {
+       "npc": 51005,
+       "name": "a gnoll",
+       "rawWeight": 25,
+       "hours": [
+        5,
+        18
+       ],
+       "classicEligible": true
+      },
+      {
+       "npc": 51007,
+       "name": "a gnoll shaman",
+       "rawWeight": 20,
+       "hours": [
+        5,
+        18
+       ],
+       "classicEligible": true
+      },
+      {
+       "npc": 51100,
+       "name": "a gnoll guard",
+       "rawWeight": 25,
+       "hours": [
+        5,
+        18
+       ],
+       "classicEligible": true
+      },
+      {
+       "npc": 51130,
+       "name": "a gnoll high shaman",
+       "rawWeight": 20,
+       "hours": [
+        5,
+        18
+       ],
+       "classicEligible": true
+      },
+      {
+       "npc": 51136,
+       "name": "an exhumed gnoll",
+       "rawWeight": 25,
+       "hours": [
+        19,
+        4
+       ],
+       "classicEligible": true
+      },
+      {
+       "npc": 51140,
+       "name": "a greater zombie",
+       "rawWeight": 25,
+       "hours": [
+        19,
+        4
+       ],
+       "classicEligible": true
+      },
+      {
+       "npc": 51163,
+       "name": "a gnoll embalmer",
+       "rawWeight": 5,
+       "hours": [
+        5,
+        18
+       ],
+       "classicEligible": true
+      },
+      {
+       "npc": 51178,
+       "name": "a dry bone skeleton",
+       "rawWeight": 25,
+       "hours": [
+        19,
+        4
+       ],
+       "classicEligible": true
+      },
+      {
+       "npc": 51179,
+       "name": "a skeleton",
+       "rawWeight": 25,
+       "hours": [
+        19,
+        4
+       ],
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": null,
+     "chancePerRandomKillPct": null,
+     "respawnSeconds": [
+      360
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": [
+      {
+       "fromHour": 1,
+       "toHour": 4,
+       "pct": 0
+      },
+      {
+       "fromHour": 5,
+       "toHour": 18,
+       "pct": 5
+      },
+      {
+       "fromHour": 19,
+       "toHour": 24,
+       "pct": 0
+      }
+     ],
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "points are independent, so several members, including two of this named, can be alive unless the NPC has its own limit",
+     "clockRules": null,
+     "testPlan": "Force each hour window and confirm the eligible list and weights change at the listed hours."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": "04/19/01",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/lakerathetear.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": null
+   }
+  },
+  {
+   "name": "Eldreth",
+   "npcTypes": [
+    51003,
+    51025
+   ],
+   "levels": [
+    20,
+    49
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "fixed",
+     "group": "takp:g51025",
+     "points": [
+      "takp:339992"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 51003,
+       "name": "Eldreth",
+       "rawWeight": 100,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 51025,
+       "name": "Eldreth",
+       "rawWeight": 100,
+       "hours": null,
+       "classicEligible": false
+      }
+     ],
+     "rollBasis": "classic-eligible entries only",
+     "chancePerEligibleRollPct": 100,
+     "chancePerRandomKillPct": 0.8,
+     "respawnSeconds": [
+      28800
+     ],
+     "varianceSeconds": [
+      1800
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "its own death",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Kill it, confirm the timer range, the exact place and that nothing else fills the point."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": "04/19/01",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/lakerathetear.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Lake_Rathetear",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        2623,
+        -551
+       ],
+       "pct": 50
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Shmendrik Lavawalker",
+   "npcTypes": [
+    51012
+   ],
+   "levels": [
+    30,
+    30
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "fixed",
+     "group": "takp:g51012",
+     "points": [
+      "takp:339936"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 51012,
+       "name": "Shmendrik Lavawalker",
+       "rawWeight": 100,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 100,
+     "chancePerRandomKillPct": 0,
+     "respawnSeconds": [
+      10800
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": false,
+     "chanceByHour": null,
+     "advancedBy": "its own death",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Kill it, confirm the timer range, the exact place and that nothing else fills the point."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": "04/19/01",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/lakerathetear.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Lake_Rathetear",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        3614,
+        0
+       ],
+       "pct": 100
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "an aqua goblin shaman",
+   "npcTypes": [
+    51017
+   ],
+   "levels": [
+    10,
+    12
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "shared entry at four points or fewer",
+   "appearances": [
+    {
+     "class": "roamingPlaceholder",
+     "group": "takp:g222677",
+     "points": [
+      "takp:339871"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 51017,
+       "name": "an aqua goblin shaman",
+       "rawWeight": 30,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 51031,
+       "name": "an aqua goblin",
+       "rawWeight": 60,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 51142,
+       "name": "Webclaw Murkwave",
+       "rawWeight": 10,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 30,
+     "chancePerRandomKillPct": 0.24,
+     "respawnSeconds": [
+      360
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [
+      31
+     ],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 30% within 1 point. In play, 9 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    },
+    {
+     "class": "stationaryPlaceholder",
+     "group": "takp:g222678",
+     "points": [
+      "takp:339927",
+      "takp:339932"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 51017,
+       "name": "an aqua goblin shaman",
+       "rawWeight": 35,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 51031,
+       "name": "an aqua goblin",
+       "rawWeight": 65,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 35,
+     "chancePerRandomKillPct": 0.56,
+     "respawnSeconds": [
+      1200
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "points are independent, so several members, including two of this named, can be alive unless the NPC has its own limit",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 35% within 1 point. In play, 7 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": "04/19/01",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/lakerathetear.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Lake_Rathetear",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        2770,
+        143
+       ],
+       "pct": 17
+      },
+      {
+       "loc": [
+        2670,
+        639
+       ],
+       "pct": 17
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Tralinda",
+   "npcTypes": [
+    51056
+   ],
+   "levels": [
+    14,
+    16
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "fixed",
+     "group": "takp:g51056",
+     "points": [
+      "takp:339940"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 51056,
+       "name": "Tralinda",
+       "rawWeight": 100,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 100,
+     "chancePerRandomKillPct": 0.8,
+     "respawnSeconds": [
+      360
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "its own death",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Kill it, confirm the timer range, the exact place and that nothing else fills the point."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": "04/19/01",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/lakerathetear.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Lake_Rathetear",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        778,
+        2197
+       ],
+       "pct": null
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Lorud",
+   "npcTypes": [
+    51057
+   ],
+   "levels": [
+    13,
+    15
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "fixed",
+     "group": "takp:g51057",
+     "points": [
+      "takp:339941"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 51057,
+       "name": "Lorud",
+       "rawWeight": 100,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 100,
+     "chancePerRandomKillPct": 0.8,
+     "respawnSeconds": [
+      360
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "its own death",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Kill it, confirm the timer range, the exact place and that nothing else fills the point."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": "04/19/01",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/lakerathetear.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Lake_Rathetear",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        771,
+        2186
+       ],
+       "pct": null
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Brundar",
+   "npcTypes": [
+    51065
+   ],
+   "levels": [
+    5,
+    7
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "fixed",
+     "group": "takp:g51065",
+     "points": [
+      "takp:339949"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 51065,
+       "name": "Brundar",
+       "rawWeight": 100,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 100,
+     "chancePerRandomKillPct": 0.8,
+     "respawnSeconds": [
+      360
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "its own death",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Kill it, confirm the timer range, the exact place and that nothing else fills the point."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": "04/19/01",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/lakerathetear.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Lake_Rathetear",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        744,
+        2133
+       ],
+       "pct": null
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Jonah Brucker",
+   "npcTypes": [
+    51066
+   ],
+   "levels": [
+    15,
+    15
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "fixed",
+     "group": "takp:g51066",
+     "points": [
+      "takp:339959"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 51066,
+       "name": "Jonah Brucker",
+       "rawWeight": 100,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 100,
+     "chancePerRandomKillPct": 0.8,
+     "respawnSeconds": [
+      360
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "its own death",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Kill it, confirm the timer range, the exact place and that nothing else fills the point."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "partly corroborated",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": true,
+     "textDate": "04/19/01",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/lakerathetear.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Lake_Rathetear",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        -943,
+        2417
+       ],
+       "pct": 100
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Dunndrylla",
+   "npcTypes": [
+    51067
+   ],
+   "levels": [
+    30,
+    30
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "fixed",
+     "group": "takp:g51067",
+     "points": [
+      "takp:339912"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 51067,
+       "name": "Dunndrylla",
+       "rawWeight": 100,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 100,
+     "chancePerRandomKillPct": 0.8,
+     "respawnSeconds": [
+      360
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "its own death",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Kill it, confirm the timer range, the exact place and that nothing else fills the point."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": "04/19/01",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/lakerathetear.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Lake_Rathetear",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        -462,
+        560
+       ],
+       "pct": null
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Deillia",
+   "npcTypes": [
+    51084
+   ],
+   "levels": [
+    12,
+    16
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "fixed",
+     "group": "takp:g51084",
+     "points": [
+      "takp:339982"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 51084,
+       "name": "Deillia",
+       "rawWeight": 100,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 100,
+     "chancePerRandomKillPct": 0.8,
+     "respawnSeconds": [
+      1200
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "its own death",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Kill it, confirm the timer range, the exact place and that nothing else fills the point."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": "04/19/01",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/lakerathetear.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Lake_Rathetear",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        3578.97,
+        -601.06
+       ],
+       "pct": 100
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Jorna",
+   "npcTypes": [
+    51091
+   ],
+   "levels": [
+    10,
+    10
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "fixed",
+     "group": "takp:g51091",
+     "points": [
+      "takp:339990"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 51091,
+       "name": "Jorna",
+       "rawWeight": 100,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 100,
+     "chancePerRandomKillPct": 0.8,
+     "respawnSeconds": [
+      360
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "its own death",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Kill it, confirm the timer range, the exact place and that nothing else fills the point."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": "04/19/01",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/lakerathetear.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Lake_Rathetear",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        3644,
+        153
+       ],
+       "pct": null
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "a gnoll guard",
+   "npcTypes": [
+    51100
+   ],
+   "levels": [
+    16,
+    18
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "stationaryPlaceholder",
+     "group": "takp:g51005",
+     "points": [
+      "takp:339862",
+      "takp:339863",
+      "takp:339866",
+      "takp:339867",
+      "takp:359246",
+      "takp:359249",
+      "takp:359250",
+      "takp:359251",
+      "takp:359252"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 51000,
+       "name": "Brother Drash",
+       "rawWeight": 5,
+       "hours": [
+        5,
+        18
+       ],
+       "classicEligible": true
+      },
+      {
+       "npc": 51005,
+       "name": "a gnoll",
+       "rawWeight": 25,
+       "hours": [
+        5,
+        18
+       ],
+       "classicEligible": true
+      },
+      {
+       "npc": 51007,
+       "name": "a gnoll shaman",
+       "rawWeight": 20,
+       "hours": [
+        5,
+        18
+       ],
+       "classicEligible": true
+      },
+      {
+       "npc": 51100,
+       "name": "a gnoll guard",
+       "rawWeight": 25,
+       "hours": [
+        5,
+        18
+       ],
+       "classicEligible": true
+      },
+      {
+       "npc": 51130,
+       "name": "a gnoll high shaman",
+       "rawWeight": 20,
+       "hours": [
+        5,
+        18
+       ],
+       "classicEligible": true
+      },
+      {
+       "npc": 51136,
+       "name": "an exhumed gnoll",
+       "rawWeight": 25,
+       "hours": [
+        19,
+        4
+       ],
+       "classicEligible": true
+      },
+      {
+       "npc": 51140,
+       "name": "a greater zombie",
+       "rawWeight": 25,
+       "hours": [
+        19,
+        4
+       ],
+       "classicEligible": true
+      },
+      {
+       "npc": 51163,
+       "name": "a gnoll embalmer",
+       "rawWeight": 5,
+       "hours": [
+        5,
+        18
+       ],
+       "classicEligible": true
+      },
+      {
+       "npc": 51178,
+       "name": "a dry bone skeleton",
+       "rawWeight": 25,
+       "hours": [
+        19,
+        4
+       ],
+       "classicEligible": true
+      },
+      {
+       "npc": 51179,
+       "name": "a skeleton",
+       "rawWeight": 25,
+       "hours": [
+        19,
+        4
+       ],
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": null,
+     "chancePerRandomKillPct": null,
+     "respawnSeconds": [
+      360
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": [
+      {
+       "fromHour": 1,
+       "toHour": 4,
+       "pct": 0
+      },
+      {
+       "fromHour": 5,
+       "toHour": 18,
+       "pct": 25
+      },
+      {
+       "fromHour": 19,
+       "toHour": 24,
+       "pct": 0
+      }
+     ],
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "points are independent, so several members, including two of this named, can be alive unless the NPC has its own limit",
+     "clockRules": null,
+     "testPlan": "Force each hour window and confirm the eligible list and weights change at the listed hours."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": "04/19/01",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/lakerathetear.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": null
+   }
+  },
+  {
+   "name": "Tabitha",
+   "npcTypes": [
+    51122
+   ],
+   "levels": [
+    10,
+    12
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "fixed",
+     "group": "takp:g51122",
+     "points": [
+      "takp:339944"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 51122,
+       "name": "Tabitha",
+       "rawWeight": 100,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 100,
+     "chancePerRandomKillPct": 0.8,
+     "respawnSeconds": [
+      360
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "its own death",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Kill it, confirm the timer range, the exact place and that nothing else fills the point."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": "04/19/01",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/lakerathetear.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Lake_Rathetear",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        522,
+        2408
+       ],
+       "pct": null
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Aija",
+   "npcTypes": [
+    51123
+   ],
+   "levels": [
+    8,
+    10
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "fixed",
+     "group": "takp:g51123",
+     "points": [
+      "takp:339946"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 51123,
+       "name": "Aija",
+       "rawWeight": 100,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 100,
+     "chancePerRandomKillPct": 0.8,
+     "respawnSeconds": [
+      360
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "its own death",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Kill it, confirm the timer range, the exact place and that nothing else fills the point."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": "04/19/01",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/lakerathetear.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Lake_Rathetear",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        773,
+        2392
+       ],
+       "pct": null
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Hruthgar",
+   "npcTypes": [
+    51124
+   ],
+   "levels": [
+    7,
+    9
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "fixed",
+     "group": "takp:g51124",
+     "points": [
+      "takp:339947"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 51124,
+       "name": "Hruthgar",
+       "rawWeight": 100,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 100,
+     "chancePerRandomKillPct": 0.8,
+     "respawnSeconds": [
+      360
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "its own death",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Kill it, confirm the timer range, the exact place and that nothing else fills the point."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": "04/19/01",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/lakerathetear.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Lake_Rathetear",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        591,
+        2131
+       ],
+       "pct": null
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Grinda",
+   "npcTypes": [
+    51125
+   ],
+   "levels": [
+    5,
+    7
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "fixed",
+     "group": "takp:g51125",
+     "points": [
+      "takp:339948"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 51125,
+       "name": "Grinda",
+       "rawWeight": 100,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 100,
+     "chancePerRandomKillPct": 0.8,
+     "respawnSeconds": [
+      360
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "its own death",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Kill it, confirm the timer range, the exact place and that nothing else fills the point."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": "04/19/01",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/lakerathetear.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Lake_Rathetear",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        641,
+        2126
+       ],
+       "pct": null
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Lenklo",
+   "npcTypes": [
+    51126
+   ],
+   "levels": [
+    7,
+    9
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "fixed",
+     "group": "takp:g51126",
+     "points": [
+      "takp:339983"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 51126,
+       "name": "Lenklo",
+       "rawWeight": 100,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 100,
+     "chancePerRandomKillPct": 0.8,
+     "respawnSeconds": [
+      360
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "its own death",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Kill it, confirm the timer range, the exact place and that nothing else fills the point."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": "04/19/01",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/lakerathetear.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Lake_Rathetear",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        3581,
+        -584
+       ],
+       "pct": null
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Groethar",
+   "npcTypes": [
+    51127
+   ],
+   "levels": [
+    7,
+    9
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "fixed",
+     "group": "takp:g51127",
+     "points": [
+      "takp:339984"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 51127,
+       "name": "Groethar",
+       "rawWeight": 100,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 100,
+     "chancePerRandomKillPct": 0.8,
+     "respawnSeconds": [
+      360
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "its own death",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Kill it, confirm the timer range, the exact place and that nothing else fills the point."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": "04/19/01",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/lakerathetear.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Lake_Rathetear",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        3583,
+        -594
+       ],
+       "pct": null
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Hulga",
+   "npcTypes": [
+    51128
+   ],
+   "levels": [
+    7,
+    9
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "fixed",
+     "group": "takp:g51128",
+     "points": [
+      "takp:339985"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 51128,
+       "name": "Hulga",
+       "rawWeight": 100,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 100,
+     "chancePerRandomKillPct": 0.8,
+     "respawnSeconds": [
+      360
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "its own death",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Kill it, confirm the timer range, the exact place and that nothing else fills the point."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": "04/19/01",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/lakerathetear.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Lake_Rathetear",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        3583,
+        -606
+       ],
+       "pct": null
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "tainted aquagoblin",
+   "npcTypes": [
+    51137,
+    51151
+   ],
+   "levels": [
+    34,
+    36
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "shared entry at four points or fewer",
+   "appearances": [
+    {
+     "class": "stationaryPlaceholder",
+     "group": "takp:g51137",
+     "points": [
+      "takp:339996"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 51103,
+       "name": "a deepwater goblin",
+       "rawWeight": 20,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 51137,
+       "name": "tainted aquagoblin",
+       "rawWeight": 20,
+       "hours": null,
+       "classicEligible": false
+      },
+      {
+       "npc": 51151,
+       "name": "tainted aquagoblin",
+       "rawWeight": 20,
+       "hours": null,
+       "classicEligible": false
+      },
+      {
+       "npc": 51165,
+       "name": "a deepwater goblin",
+       "rawWeight": 20,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 51166,
+       "name": "a deepwater goblin",
+       "rawWeight": 20,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 40,
+     "chancePerRandomKillPct": 0.32,
+     "respawnSeconds": [
+      360
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": false,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 40% within 1 point. In play, 6 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": "04/19/01",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/lakerathetear.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Lake_Rathetear",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        2765,
+        152
+       ],
+       "pct": 18
+      },
+      {
+       "loc": [
+        2788,
+        155
+       ],
+       "pct": 18
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Webclaw Murkwave",
+   "npcTypes": [
+    51142
+   ],
+   "levels": [
+    25,
+    25
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "roamingPlaceholder",
+     "group": "takp:g222677",
+     "points": [
+      "takp:339871"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 51017,
+       "name": "an aqua goblin shaman",
+       "rawWeight": 30,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 51031,
+       "name": "an aqua goblin",
+       "rawWeight": 60,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 51142,
+       "name": "Webclaw Murkwave",
+       "rawWeight": 10,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 10,
+     "chancePerRandomKillPct": 0.08,
+     "respawnSeconds": [
+      360
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [
+      31
+     ],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 10% within 1 point. In play, 29 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "partly corroborated",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": true,
+     "textDate": "04/19/01",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/lakerathetear.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Lake_Rathetear",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        2508,
+        923
+       ],
+       "pct": null
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Lord Bergurgle",
+   "npcTypes": [
+    51143
+   ],
+   "levels": [
+    40,
+    40
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "stationaryPlaceholder",
+     "group": "takp:g222202",
+     "points": [
+      "takp:339937"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 51103,
+       "name": "a deepwater goblin",
+       "rawWeight": 95,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 51143,
+       "name": "Lord Bergurgle",
+       "rawWeight": 5,
+       "hours": null,
+       "classicEligible": false
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 5,
+     "chancePerRandomKillPct": 0.04,
+     "respawnSeconds": [
+      1680
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": false,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 5% within 1 point. In play, 59 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": "04/19/01",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/lakerathetear.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Lake_Rathetear",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        2777,
+        159
+       ],
+       "pct": 20
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "a water snake",
+   "npcTypes": [
+    51149
+   ],
+   "levels": [
+    7,
+    9
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "shared entry at four points or fewer",
+   "appearances": [
+    {
+     "class": "stationaryPlaceholder",
+     "group": "takp:g51149",
+     "points": [
+      "takp:339881",
+      "takp:339905",
+      "takp:359261",
+      "takp:359287"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 51001,
+       "name": "an algae snake",
+       "rawWeight": 50,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 51149,
+       "name": "a water snake",
+       "rawWeight": 50,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 50,
+     "chancePerRandomKillPct": 1.6,
+     "respawnSeconds": [
+      360
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone; also the clock or script changes in clockRules",
+     "replacementPlacement": "the same point",
+     "coexistence": "points are independent, so several members, including two of this named, can be alive unless the NPC has its own limit",
+     "clockRules": [
+      {
+       "condition": 2,
+       "name": "RatheDayMobs",
+       "bootValue": 1,
+       "onChange": "removes the living mob and, when switching on, rolls at once",
+       "events": [
+        {
+         "hour": 7,
+         "minute": 1,
+         "setsValue": 1
+        },
+        {
+         "hour": 21,
+         "minute": 0,
+         "setsValue": 0
+        }
+       ]
+      },
+      {
+       "condition": 1,
+       "name": "RatheNightMobs",
+       "bootValue": 0,
+       "onChange": "removes the living mob and, when switching on, rolls at once",
+       "events": [
+        {
+         "hour": 21,
+         "minute": 1,
+         "setsValue": 1
+        },
+        {
+         "hour": 7,
+         "minute": 0,
+         "setsValue": 0
+        }
+       ]
+      }
+     ],
+     "testPlan": "Simulate 20,000 seeded rolls and expect 50% within 1 point. In play, 5 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [
+    {
+     "source": "peq-quests",
+     "file": "lakerathe/#tainted_aquagoblin.pl",
+     "line": 6,
+     "call": "unique_spawn",
+     "x": null,
+     "y": null,
+     "z": null,
+     "grid": 0
+    }
+   ],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": "04/19/01",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/lakerathetear.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Lake_Rathetear",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        -629,
+        2690
+       ],
+       "pct": 100
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "an orc priest",
+   "npcTypes": [
+    51182
+   ],
+   "levels": [
+    13,
+    15
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "shared entry at four points or fewer",
+   "appearances": [
+    {
+     "class": "stationaryPlaceholder",
+     "group": "takp:g51088",
+     "points": [
+      "takp:339986",
+      "takp:339987",
+      "takp:339988",
+      "takp:339989"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 51088,
+       "name": "an orc warrior",
+       "rawWeight": 75,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 51182,
+       "name": "an orc priest",
+       "rawWeight": 20,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 21.05,
+     "chancePerRandomKillPct": 0.67,
+     "respawnSeconds": [
+      360
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "points are independent, so several members, including two of this named, can be alive unless the NPC has its own limit",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 21.05% within 1 point. In play, 13 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": "04/19/01",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/lakerathetear.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": null
+   }
+  }
+ ]
+}

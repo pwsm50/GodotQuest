@@ -1,0 +1,262 @@
+{
+ "schemaVersion": 1,
+ "zone": "kedge",
+ "stats": {
+  "takpPoints": 113,
+  "takpGroups": 36,
+  "takpGrids": 57,
+  "takpWaypoints": 972,
+  "peqPoints": 111,
+  "peqGrids": 63,
+  "samePlace": 56,
+  "multiEntryGroups": 22,
+  "linkedPools": 0,
+  "rares": 22,
+  "laterOnlyPoints": 2,
+  "flaggedPoints": 0,
+  "byKind": {
+   "animal": 39,
+   "mob": 68,
+   "named": 6
+  },
+  "issues": {}
+ },
+ "transform": {
+  "method": "share of spawn points with a surface 10 below to 3 above the origin in the extracted collision mesh, for all 8 axis conventions",
+  "verified": true,
+  "best": {
+   "sceneX": "-y",
+   "sceneZ": "x",
+   "supported": 56,
+   "tested": 113
+  },
+  "runnerUp": {
+   "sceneX": "y",
+   "sceneZ": "x",
+   "supported": 17
+  },
+  "recommendedGameMetres": "(-y, z, x) * 0.3048"
+ },
+ "crossCheck": {
+  "eqAtlas": {
+   "url": "https://eqatlas.ca/kedgekeep.html",
+   "textDate": "07/16/00",
+   "mapDate": "07/17/00",
+   "maintainerUpdated": null,
+   "types": [
+    "Cerulean",
+    "Cobalt",
+    "Crimson",
+    "Emerald",
+    "and Shimmering Sailfins",
+    "Lancer",
+    "Piercer",
+    "and Impaler Swordfish",
+    "Stingtooth",
+    "Stiletto Tooth",
+    "and Stiletto  Fang Piranhas",
+    "Cauldron Sharks and Hammerheads",
+    "Spinereef",
+    "Squallsurge",
+    "Soothebrine",
+    "and Swirlspine Seahorses",
+    "Swirlspine Guardians",
+    "Gloomwater  and Gloomstalker Mermaids",
+    "Aqua Goblin Prisoners"
+   ],
+   "notable": [
+    "Cauldronboil",
+    "Cauldronbubble",
+    "Coralyn Kelpmaiden",
+    "Estrella of Gloomwater",
+    "Fierce Impaler",
+    "Ferocious Cauldron Shark",
+    "Frenzied Cauldron Shark",
+    "Golden Haired Mermaid",
+    "Phinigel Autropos",
+    "Ravenous Stiletto Fang Piranha",
+    "Seahorse Patriarch",
+    "Seahorse Matriarch",
+    "Shellara Ebbhunter"
+   ],
+   "unmatchedTypes": [
+    "Swirlspine Guardians"
+   ],
+   "unmatchedNotable": []
+  },
+  "eqlWiki": {
+   "url": "https://eqlwiki.com/Kedge_Keep",
+   "zoneSpawnTimer": "14:30",
+   "unmatchedNotable": []
+  },
+  "wikiTimerTable": "22:00",
+  "modalRespawnSeconds": 1200
+ },
+ "scriptedSpawns": [
+  {
+   "call": "spawn2",
+   "npcTypeId": 64092,
+   "grid": 0,
+   "x": 133,
+   "y": -22,
+   "z": -283,
+   "heading": 0,
+   "line": 3,
+   "source": "takp-quests",
+   "file": "kedge/a_swirlspine_seahorse.lua",
+   "name": "Swirlspine Guardian"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 64050,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 2,
+   "source": "takp-quests",
+   "file": "kedge/tainted_seahorse.lua",
+   "name": "corrupted seahorse"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 64092,
+   "grid": 0,
+   "x": 133,
+   "y": -22,
+   "z": -283,
+   "heading": 0,
+   "line": 3,
+   "source": "peq-quests",
+   "file": "kedge/a_swirlspine_seahorse.lua",
+   "name": "Swirlspine Guardian"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 64050,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 2,
+   "source": "peq-quests",
+   "file": "kedge/tainted_seahorse.lua",
+   "name": "corrupted seahorse"
+  }
+ ],
+ "scripts": [
+  {
+   "source": "takp-quests",
+   "file": "kedge/a_golden_haired_mermaid.lua",
+   "npcName": "a golden haired mermaid",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "kedge/a_shimmering_sailfin.lua",
+   "npcName": "a shimmering sailfin",
+   "say": false,
+   "trade": false,
+   "death": true,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "kedge/a_swirlspine_seahorse.lua",
+   "npcName": "a swirlspine seahorse",
+   "say": false,
+   "trade": false,
+   "death": true,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "kedge/Phinigel_Autropos.lua",
+   "npcName": "Phinigel Autropos",
+   "say": false,
+   "trade": false,
+   "death": true,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "kedge/Swirlspine_Guardian.lua",
+   "npcName": "Swirlspine Guardian",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "kedge/tainted_seahorse.lua",
+   "npcName": "tainted seahorse",
+   "say": false,
+   "trade": false,
+   "death": true,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "kedge/a_shimmering_sailfin.lua",
+   "npcName": "a shimmering sailfin",
+   "say": false,
+   "trade": false,
+   "death": true,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "kedge/a_swirlspine_seahorse.lua",
+   "npcName": "a swirlspine seahorse",
+   "say": false,
+   "trade": false,
+   "death": true,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "kedge/Phinigel_Autropos.lua",
+   "npcName": "Phinigel Autropos",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "kedge/Swirlspine_Guardian.lua",
+   "npcName": "Swirlspine Guardian",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "kedge/tainted_seahorse.lua",
+   "npcName": "tainted seahorse",
+   "say": false,
+   "trade": false,
+   "death": true,
+   "timer": false,
+   "signal": false
+  }
+ ],
+ "issues": []
+}

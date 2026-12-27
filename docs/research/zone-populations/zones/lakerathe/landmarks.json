@@ -1,0 +1,19 @@
+{
+ "schemaVersion": 1,
+ "zone": "lakerathe",
+ "axes": "server X, Y, Z",
+ "notes": "Landmark names from map labels and wiki keys come from later or modern sources. They describe a place, not proof that it looked the same in 1999.",
+ "exitCheck": {"mapExits":3,"agreeWithDatabase":3,"conflicting":[],"notStoredInDatabase":[],"mapLabelsRejected":false},
+ "lifts": [],
+ "landmarks": [
+  {"name":"zone line to The Arena","kind":"exit","x":2679.6,"y":2351.2,"z":91.1,"radius":305,"source":"map label"},
+  {"name":"zone line to The Southern Plains of Karana","kind":"exit","x":1160,"y":4339,"z":-0.8,"radius":305,"source":"map label"},
+  {"name":"zone line to The Rathe Mountains","kind":"exit","x":-2254.5,"y":2555.2,"z":0.9,"radius":305,"source":"map label"},
+  {"name":"Hut of Turgan and Jorna","kind":"place","x":0,"y":3614,"z":58.9,"radius":218,"source":"wiki map key, placed at the spawn point of shmendrik lavawalker"},
+  {"name":"Kazen Fecae's tower","kind":"place","x":-1588,"y":342,"z":54.9,"radius":218,"source":"wiki map key, placed at the spawn point of kazen fecae"},
+  {"name":"Gnoll camp","kind":"place","x":1200,"y":3800,"z":null,"radius":218,"source":"player map lake_rathe_questorinvectus.jpg, printed /loc"},
+  {"name":"Orc camp","kind":"place","x":-672,"y":3437,"z":null,"radius":218,"source":"player map lake_rathe_questorinvectus.jpg, printed /loc"},
+  {"name":"Ogre camp","kind":"place","x":-1811,"y":3049,"z":null,"radius":218,"source":"player map lake_rathe_questorinvectus.jpg, printed /loc"},
+  {"name":"Bandit camp","kind":"place","x":-1792,"y":2336,"z":null,"radius":218,"source":"player map lake_rathe_questorinvectus.jpg, printed /loc"}
+ ]
+}

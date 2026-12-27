@@ -1,0 +1,673 @@
+{
+ "schemaVersion": 1,
+ "zone": "kaladima",
+ "stats": {
+  "takpPoints": 49,
+  "takpGroups": 49,
+  "takpGrids": 10,
+  "takpWaypoints": 896,
+  "peqPoints": 45,
+  "peqGrids": 10,
+  "samePlace": 43,
+  "multiEntryGroups": 0,
+  "linkedPools": 0,
+  "rares": 1,
+  "laterOnlyPoints": 5,
+  "flaggedPoints": 0,
+  "byKind": {
+   "merchant": 16,
+   "trainer": 6,
+   "invisibleTrigger": 1,
+   "questNpc": 5,
+   "guard": 20,
+   "named": 1
+  },
+  "issues": {}
+ },
+ "transform": {
+  "method": "share of spawn points with a surface 10 below to 3 above the origin in the extracted collision mesh, for all 8 axis conventions",
+  "verified": true,
+  "best": {
+   "sceneX": "-y",
+   "sceneZ": "x",
+   "supported": 49,
+   "tested": 49
+  },
+  "runnerUp": {
+   "sceneX": "-y",
+   "sceneZ": "-x",
+   "supported": 19
+  },
+  "recommendedGameMetres": "(-y, z, x) * 0.3048"
+ },
+ "crossCheck": {
+  "eqAtlas": {
+   "url": "https://eqatlas.ca/kaladim",
+   "textDate": null,
+   "mapDate": null,
+   "maintainerUpdated": "Aug 15th, 2020",
+   "types": null,
+   "notable": null,
+   "unmatchedTypes": null,
+   "unmatchedNotable": null
+  },
+  "eqlWiki": {
+   "url": "https://eqlwiki.com/South_Kaladim",
+   "zoneSpawnTimer": "24:00",
+   "unmatchedNotable": null
+  },
+  "wikiTimerTable": "6:40",
+  "modalRespawnSeconds": 1200
+ },
+ "scriptedSpawns": [
+  {
+   "call": "unique_spawn",
+   "npcTypeId": 60004,
+   "grid": 0,
+   "x": -360,
+   "y": -200,
+   "z": 11.5,
+   "heading": 10,
+   "line": 2,
+   "source": "takp-quests",
+   "file": "kaladima/King_Kazon_Stormhammer.lua",
+   "name": "a Bloodforge Captain"
+  },
+  {
+   "call": "unique_spawn",
+   "npcTypeId": 60005,
+   "grid": 0,
+   "x": -360,
+   "y": -200,
+   "z": 11.5,
+   "heading": 10,
+   "line": 3,
+   "source": "takp-quests",
+   "file": "kaladima/King_Kazon_Stormhammer.lua",
+   "name": "Bloodforge Brigade"
+  }
+ ],
+ "scripts": [
+  {
+   "source": "takp-quests",
+   "file": "kaladima/Barrith_the_Brave.lua",
+   "npcName": "Barrith the Brave",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "kaladima/Beno_Targnarle.lua",
+   "npcName": "Beno Targnarle",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "kaladima/Bronlor_Lightblade.lua",
+   "npcName": "Bronlor Lightblade",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "kaladima/Byzar_Bloodforge.lua",
+   "npcName": "Byzar Bloodforge",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "kaladima/Canloe_Nusback.lua",
+   "npcName": "Canloe Nusback",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "kaladima/Dirjadak_Barbrawler.lua",
+   "npcName": "Dirjadak Barbrawler",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "kaladima/Furtog_Ogrebane.lua",
+   "npcName": "Furtog Ogrebane",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "kaladima/Gretta_Mottle.lua",
+   "npcName": "Gretta Mottle",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "kaladima/Guard_Adolar.lua",
+   "npcName": "Guard Adolar",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "kaladima/Guard_Adolmer.lua",
+   "npcName": "Guard Adolmer",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "kaladima/Guard_Anathur.lua",
+   "npcName": "Guard Anathur",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "kaladima/Guard_Badmer.lua",
+   "npcName": "Guard Badmer",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "kaladima/Guard_Bobbin.lua",
+   "npcName": "Guard Bobbin",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "kaladima/Guard_Cardaff.lua",
+   "npcName": "Guard Cardaff",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "kaladima/Guard_Didek.lua",
+   "npcName": "Guard Didek",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "kaladima/Guard_Dinamin.lua",
+   "npcName": "Guard Dinamin",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "kaladima/Guard_Dinler.lua",
+   "npcName": "Guard Dinler",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "kaladima/Guard_Gabbles.lua",
+   "npcName": "Guard Gabbles",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "kaladima/Guard_Hinolmer.lua",
+   "npcName": "Guard Hinolmer",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "kaladima/Guard_Humkor.lua",
+   "npcName": "Guard Humkor",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "kaladima/Guard_Humphet.lua",
+   "npcName": "Guard Humphet",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "kaladima/Guard_Kathur.lua",
+   "npcName": "Guard Kathur",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "kaladima/Guard_Kindor.lua",
+   "npcName": "Guard Kindor",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "kaladima/Guard_Koranin.lua",
+   "npcName": "Guard Koranin",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "kaladima/Guard_Ninadek.lua",
+   "npcName": "Guard Ninadek",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "kaladima/Guard_Ninaf.lua",
+   "npcName": "Guard Ninaf",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "kaladima/Guard_Stump.lua",
+   "npcName": "Guard Stump",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "kaladima/Guard_Tantan.lua",
+   "npcName": "Guard Tantan",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "kaladima/Hanamaf_Darkfoam.lua",
+   "npcName": "Hanamaf Darkfoam",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "kaladima/Hogunk_Ventille.lua",
+   "npcName": "Hogunk Ventille",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "kaladima/Kalameky_Darkfoam.lua",
+   "npcName": "Kalameky Darkfoam",
+   "say": false,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "kaladima/Kilam_Oresinger.lua",
+   "npcName": "Kilam Oresinger",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "kaladima/King_Kazon_Stormhammer.lua",
+   "npcName": "King Kazon Stormhammer",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "kaladima/Soulbinder_Torvald.lua",
+   "npcName": "Soulbinder Torvald",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "kaladima/Tumpy_Irontoe.lua",
+   "npcName": "Tumpy Irontoe",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "kaladima/Vacto_Molunel.lua",
+   "npcName": "Vacto Molunel",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "kaladima/Artisan_Yar_Shiverbrow.lua",
+   "npcName": "Artisan Yar Shiverbrow",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "kaladima/Barrith_the_Brave.pl",
+   "npcName": "Barrith the Brave",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "kaladima/Beno_Targnarle.pl",
+   "npcName": "Beno Targnarle",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "kaladima/Bronlor_Lightblade.pl",
+   "npcName": "Bronlor Lightblade",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "kaladima/Buggle_Palkin.pl",
+   "npcName": "Buggle Palkin",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "kaladima/Byzar_Bloodforge.pl",
+   "npcName": "Byzar Bloodforge",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "kaladima/Canloe_Nusback.pl",
+   "npcName": "Canloe Nusback",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "kaladima/Dirjadak_Barbrawler.pl",
+   "npcName": "Dirjadak Barbrawler",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "kaladima/Furtog_Ogrebane.pl",
+   "npcName": "Furtog Ogrebane",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "kaladima/Gretta_Mottle.pl",
+   "npcName": "Gretta Mottle",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "kaladima/Guard_Adolmer.pl",
+   "npcName": "Guard Adolmer",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "kaladima/Guard_Dinamin.pl",
+   "npcName": "Guard Dinamin",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "kaladima/Hanamaf_Darkfoam.pl",
+   "npcName": "Hanamaf Darkfoam",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "kaladima/Hogunk_Ventille.pl",
+   "npcName": "Hogunk Ventille",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "kaladima/Kalameky_Darkfoam.pl",
+   "npcName": "Kalameky Darkfoam",
+   "say": false,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "kaladima/Kennelia_Gwieal.lua",
+   "npcName": "Kennelia Gwieal",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "kaladima/Kilam_Oresinger.pl",
+   "npcName": "Kilam Oresinger",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "kaladima/Priest_of_Discord.pl",
+   "npcName": "Priest of Discord",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "kaladima/Soulbinder_Torvald.pl",
+   "npcName": "Soulbinder Torvald",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "kaladima/Taldrik_Stumpystout.pl",
+   "npcName": "Taldrik Stumpystout",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "kaladima/Tumpy_Irontoe.pl",
+   "npcName": "Tumpy Irontoe",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "kaladima/Vacto_Molunel.lua",
+   "npcName": "Vacto Molunel",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  }
+ ],
+ "issues": []
+}

@@ -1,0 +1,1073 @@
+{
+ "schemaVersion": 1,
+ "zone": "qcat",
+ "stats": {
+  "takpPoints": 175,
+  "takpGroups": 86,
+  "takpGrids": 52,
+  "takpWaypoints": 1507,
+  "peqPoints": 152,
+  "peqGrids": 71,
+  "samePlace": 94,
+  "multiEntryGroups": 25,
+  "linkedPools": 0,
+  "rares": 35,
+  "laterOnlyPoints": 11,
+  "flaggedPoints": 0,
+  "byKind": {
+   "animal": 90,
+   "merchant": 15,
+   "guard": 1,
+   "mob": 29,
+   "questNpc": 10,
+   "named": 6,
+   "banker": 1,
+   "trainer": 17,
+   "invisibleTrigger": 6
+  },
+  "issues": {
+   "weightSum": 6,
+   "floorMismatch": 1
+  }
+ },
+ "transform": {
+  "method": "share of spawn points with a surface 10 below to 3 above the origin in the extracted collision mesh, for all 8 axis conventions",
+  "verified": true,
+  "best": {
+   "sceneX": "-y",
+   "sceneZ": "x",
+   "supported": 173,
+   "tested": 175
+  },
+  "runnerUp": {
+   "sceneX": "x",
+   "sceneZ": "-y",
+   "supported": 23
+  },
+  "recommendedGameMetres": "(-y, z, x) * 0.3048"
+ },
+ "crossCheck": {
+  "eqAtlas": {
+   "url": "https://eqatlas.ca/qeynoscatacombs.html",
+   "textDate": "05/27/01",
+   "mapDate": "07/24/00",
+   "maintainerUpdated": null,
+   "types": [
+    "Fish",
+    "Small Alligators",
+    "Large Spiders",
+    "Large Rats",
+    "Sewer Rats",
+    "Giant  Rats",
+    "Snakes",
+    "Green Snakes",
+    "Large Snakes",
+    "Bats",
+    "Giant Bats",
+    "Fire Beetles",
+    "Frogloks",
+    "Wimpy Skeletons",
+    "Decaying Skeletons",
+    "Skeletons",
+    "Putrid Skeletons",
+    "Dread Corpses",
+    "Gelatinous Cubes",
+    "Beggars",
+    "Mercenaries",
+    "Thugs",
+    "Sewer  Sentinels",
+    "Smugglers",
+    "Ring Leaders",
+    "Large Piranha",
+    "Sharks",
+    "Septic  Rats",
+    "Necromancers",
+    "Spectres",
+    "Decaying Sentry",
+    "Rotting Sentry"
+   ],
+   "notable": [
+    "Bait Masterson",
+    "Beggar Wyllin",
+    "Bloated Alligator",
+    "Cuburt",
+    "Drosco",
+    "Exhausted Guard",
+    "Injured Brigand",
+    "Injured Rat",
+    "Krynta Darkdagger",
+    "Mon'Sarna",
+    "Nesting Rat",
+    "Ronn Castekin",
+    "Shady Mercenary",
+    "Undead Knight",
+    "Vin Moltor"
+   ],
+   "unmatchedTypes": [
+    "Giant Bats",
+    "Septic  Rats",
+    "Necromancers",
+    "Decaying Sentry",
+    "Rotting Sentry"
+   ],
+   "unmatchedNotable": [
+    "Drosco"
+   ]
+  },
+  "eqlWiki": {
+   "url": "https://eqlwiki.com/Qeynos_Aqueducts",
+   "zoneSpawnTimer": null,
+   "unmatchedNotable": [
+    "Drosco"
+   ]
+  },
+  "wikiTimerTable": "12:00 Argyn Shieldstan, 24:00 spectres",
+  "modalRespawnSeconds": 270
+ },
+ "scriptedSpawns": [
+  {
+   "call": "unique_spawn",
+   "npcTypeId": 45009,
+   "grid": 0,
+   "x": -130,
+   "y": 425,
+   "z": -36,
+   "heading": 0,
+   "line": 2,
+   "source": "takp-quests",
+   "file": "qcat/#Corrupt_Guard_Helminth.lua",
+   "name": "a sepsis rat"
+  },
+  {
+   "call": "unique_spawn",
+   "npcTypeId": 45010,
+   "grid": 0,
+   "x": -130,
+   "y": 455,
+   "z": -36,
+   "heading": 128,
+   "line": 3,
+   "source": "takp-quests",
+   "file": "qcat/#Corrupt_Guard_Helminth.lua",
+   "name": "sepsis rat"
+  },
+  {
+   "call": "unique_spawn",
+   "npcTypeId": 45011,
+   "grid": 0,
+   "x": -270,
+   "y": 441,
+   "z": -38,
+   "heading": 64,
+   "line": 4,
+   "source": "takp-quests",
+   "file": "qcat/#Corrupt_Guard_Helminth.lua",
+   "name": "Azibelle Spavin"
+  },
+  {
+   "call": "unique_spawn",
+   "npcTypeId": 45006,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 9,
+   "source": "takp-quests",
+   "file": "qcat/#Guard_Helminth.lua",
+   "name": "Corrupt Guard Helminth"
+  },
+  {
+   "call": "unique_spawn",
+   "npcTypeId": 45007,
+   "grid": 0,
+   "x": -49,
+   "y": 410,
+   "z": -38,
+   "heading": 128,
+   "line": 10,
+   "source": "takp-quests",
+   "file": "qcat/#Guard_Helminth.lua",
+   "name": "a necromancer"
+  },
+  {
+   "call": "unique_spawn",
+   "npcTypeId": 45008,
+   "grid": 0,
+   "x": -49,
+   "y": 330,
+   "z": -38,
+   "heading": 0,
+   "line": 11,
+   "source": "takp-quests",
+   "file": "qcat/#Guard_Helminth.lua",
+   "name": "a rotting sentry"
+  },
+  {
+   "call": "unique_spawn",
+   "npcTypeId": 45005,
+   "grid": 0,
+   "x": -49,
+   "y": 378,
+   "z": -39,
+   "heading": 128,
+   "line": 15,
+   "source": "takp-quests",
+   "file": "qcat/an_investigator.lua",
+   "name": "Guard Helminth"
+  },
+  {
+   "call": "unique_spawn",
+   "npcTypeId": 45040,
+   "grid": 0,
+   "x": -321,
+   "y": 415,
+   "z": -38,
+   "heading": 64,
+   "line": 25,
+   "source": "takp-quests",
+   "file": "qcat/Sragg_Bloodheart.lua",
+   "name": "Tovax Vmar"
+  },
+  {
+   "call": "unique_spawn",
+   "npcTypeId": 45131,
+   "grid": 0,
+   "x": -49,
+   "y": 378,
+   "z": -39,
+   "heading": 128,
+   "line": 16,
+   "source": "peq-quests",
+   "file": "qcat/an_investigator.lua",
+   "name": null
+  },
+  {
+   "call": "unique_spawn",
+   "npcTypeId": 45104,
+   "grid": 0,
+   "x": -130,
+   "y": 425,
+   "z": -36,
+   "heading": 0,
+   "line": 2,
+   "source": "peq-quests",
+   "file": "qcat/Corrupt_Guard_Helminth.lua",
+   "name": null
+  },
+  {
+   "call": "unique_spawn",
+   "npcTypeId": 45113,
+   "grid": 0,
+   "x": -130,
+   "y": 455,
+   "z": -36,
+   "heading": 128,
+   "line": 3,
+   "source": "peq-quests",
+   "file": "qcat/Corrupt_Guard_Helminth.lua",
+   "name": null
+  },
+  {
+   "call": "unique_spawn",
+   "npcTypeId": 45119,
+   "grid": 0,
+   "x": -270,
+   "y": 441,
+   "z": -38,
+   "heading": 64,
+   "line": 4,
+   "source": "peq-quests",
+   "file": "qcat/Corrupt_Guard_Helminth.lua",
+   "name": null
+  },
+  {
+   "call": "unique_spawn",
+   "npcTypeId": 45130,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 10,
+   "source": "peq-quests",
+   "file": "qcat/Guard_Helminth.lua",
+   "name": null
+  },
+  {
+   "call": "unique_spawn",
+   "npcTypeId": 45106,
+   "grid": 0,
+   "x": -49,
+   "y": 410,
+   "z": -38,
+   "heading": 128,
+   "line": 11,
+   "source": "peq-quests",
+   "file": "qcat/Guard_Helminth.lua",
+   "name": null
+  },
+  {
+   "call": "unique_spawn",
+   "npcTypeId": 45118,
+   "grid": 0,
+   "x": -49,
+   "y": 330,
+   "z": -38,
+   "heading": 0,
+   "line": 12,
+   "source": "peq-quests",
+   "file": "qcat/Guard_Helminth.lua",
+   "name": null
+  }
+ ],
+ "scripts": [
+  {
+   "source": "takp-quests",
+   "file": "qcat/#a_zombie.lua",
+   "npcName": "a zombie",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qcat/#Corrupt_Guard_Helminth.lua",
+   "npcName": "Corrupt Guard Helminth",
+   "say": false,
+   "trade": false,
+   "death": true,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qcat/#Guard_Helminth.lua",
+   "npcName": "Guard Helminth",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qcat/45200.lua",
+   "npcName": "",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qcat/an_investigator.lua",
+   "npcName": "an investigator",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qcat/Argyn_Shieldstan.lua",
+   "npcName": "Argyn Shieldstan",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qcat/a_dread_corpse.lua",
+   "npcName": "a dread corpse",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qcat/a_gelatinous_cube.lua",
+   "npcName": "a gelatinous cube",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qcat/Bait_Masterson.lua",
+   "npcName": "Bait Masterson",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qcat/Beggar_Wyllin.lua",
+   "npcName": "Beggar Wyllin",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qcat/Bruax_Grengar.lua",
+   "npcName": "Bruax Grengar",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qcat/Commander_Kane.lua",
+   "npcName": "Commander Kane",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qcat/Garuc_Anehm.lua",
+   "npcName": "Garuc Anehm",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qcat/Gelatinous_Cube.lua",
+   "npcName": "Gelatinous Cube",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qcat/Illie_Roln.lua",
+   "npcName": "Illie Roln",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qcat/Kurne_Rextula.lua",
+   "npcName": "Kurne Rextula",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qcat/Lyris_Moonbane.lua",
+   "npcName": "Lyris Moonbane",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qcat/Malka_Rale.lua",
+   "npcName": "Malka Rale",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qcat/Neab.lua",
+   "npcName": "Neab",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qcat/Nomaria_Doseniar.lua",
+   "npcName": "Nomaria Doseniar",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qcat/Omorb.lua",
+   "npcName": "Omorb",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qcat/Perkon_Malok.lua",
+   "npcName": "Perkon Malok",
+   "say": false,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qcat/Reania_Jukle.lua",
+   "npcName": "Reania Jukle",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qcat/Riggin_Vix.lua",
+   "npcName": "Riggin Vix",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qcat/Rihtur_Fullome.lua",
+   "npcName": "Rihtur Fullome",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qcat/Rocthar_Bekesna.lua",
+   "npcName": "Rocthar Bekesna",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qcat/Ronn_Castekin.lua",
+   "npcName": "Ronn Castekin",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qcat/Sragg_Bloodheart.lua",
+   "npcName": "Sragg Bloodheart",
+   "say": false,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": true
+  },
+  {
+   "source": "takp-quests",
+   "file": "qcat/Teydar.lua",
+   "npcName": "Teydar",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qcat/Timvu.lua",
+   "npcName": "Timvu",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qcat/Torin_Krentar.lua",
+   "npcName": "Torin Krentar",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qcat/Tovax_Vmar.lua",
+   "npcName": "Tovax Vmar",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qcat/Trenon_Callust.lua",
+   "npcName": "Trenon Callust",
+   "say": false,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qcat/Unmuz_Tukore.lua",
+   "npcName": "Unmuz Tukore",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qcat/Vin_Moltor.lua",
+   "npcName": "Vin Moltor",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qcat/Wellis_Pestule.lua",
+   "npcName": "Wellis Pestule",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qcat/Xeture_Demiagar.lua",
+   "npcName": "Xeture Demiagar",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qcat/Zaen_Kalystir.lua",
+   "npcName": "Zaen Kalystir",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "qcat/#a_zombie.pl",
+   "npcName": "a zombie",
+   "say": false,
+   "trade": true,
+   "death": true,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "qcat/an_investigator.lua",
+   "npcName": "an investigator",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "qcat/Argyn_Shieldstan.pl",
+   "npcName": "Argyn Shieldstan",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "qcat/a_Beggar.pl",
+   "npcName": "a Beggar",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "qcat/Bait_Masterson.pl",
+   "npcName": "Bait Masterson",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "qcat/Beggar_Wyllin.pl",
+   "npcName": "Beggar Wyllin",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "qcat/Bruax_Grengar.pl",
+   "npcName": "Bruax Grengar",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "qcat/Commander_Kane.pl",
+   "npcName": "Commander Kane",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "qcat/Corrupt_Guard_Helminth.lua",
+   "npcName": "Corrupt Guard Helminth",
+   "say": false,
+   "trade": false,
+   "death": true,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "qcat/Dollin_Nusmag.lua",
+   "npcName": "Dollin Nusmag",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "qcat/Garuc_Anehm.pl",
+   "npcName": "Garuc Anehm",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "qcat/Guard_Helminth.lua",
+   "npcName": "Guard Helminth",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "qcat/Illie_Roln.pl",
+   "npcName": "Illie Roln",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "qcat/Kurne_Rextula.pl",
+   "npcName": "Kurne Rextula",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "qcat/Lyris_Moonbane.pl",
+   "npcName": "Lyris Moonbane",
+   "say": false,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "qcat/Malka_Rale.pl",
+   "npcName": "Malka Rale",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "qcat/Nomaria_Doseniar.pl",
+   "npcName": "Nomaria Doseniar",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "qcat/Perkon_Malok.pl",
+   "npcName": "Perkon Malok",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "qcat/Ranthor_Bekesna.pl",
+   "npcName": "Ranthor Bekesna",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "qcat/Reania_Jukle.pl",
+   "npcName": "Reania Jukle",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "qcat/Rihtur_Fullome.pl",
+   "npcName": "Rihtur Fullome",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "qcat/Rocthar_Bekesna.pl",
+   "npcName": "Rocthar Bekesna",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "qcat/Ronn_Castekin.pl",
+   "npcName": "Ronn Castekin",
+   "say": false,
+   "trade": false,
+   "death": true,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "qcat/Sragg_Bloodheart.pl",
+   "npcName": "Sragg Bloodheart",
+   "say": false,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "qcat/Teydar.pl",
+   "npcName": "Teydar",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "qcat/Timvu.pl",
+   "npcName": "Timvu",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "qcat/Torin_Krentar.pl",
+   "npcName": "Torin Krentar",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "qcat/Trenon_Callust.pl",
+   "npcName": "Trenon Callust",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "qcat/Unmuz_Tukore.pl",
+   "npcName": "Unmuz Tukore",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "qcat/Vin_Moltor.pl",
+   "npcName": "Vin Moltor",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "qcat/Wellis_Pestule.pl",
+   "npcName": "Wellis Pestule",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "qcat/Xeture_Demiagar.pl",
+   "npcName": "Xeture Demiagar",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "qcat/Zaen_Kalystir.pl",
+   "npcName": "Zaen Kalystir",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  }
+ ],
+ "issues": [
+  {
+   "code": "weightSum",
+   "ref": "takp:g45026",
+   "detail": "raw weights total 200"
+  },
+  {
+   "code": "weightSum",
+   "ref": "takp:g225747",
+   "detail": "raw weights total 133"
+  },
+  {
+   "code": "weightSum",
+   "ref": "takp:g225751",
+   "detail": "raw weights total 135"
+  },
+  {
+   "code": "weightSum",
+   "ref": "takp:g225749",
+   "detail": "raw weights total 125"
+  },
+  {
+   "code": "weightSum",
+   "ref": "takp:g45013",
+   "detail": "raw weights total 200"
+  },
+  {
+   "code": "weightSum",
+   "ref": "takp:g45103",
+   "detail": "raw weights total 120"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:744",
+   "detail": "z 4.25, surfaces [-56,42]"
+  }
+ ]
+}

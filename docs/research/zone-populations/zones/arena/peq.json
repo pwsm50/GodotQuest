@@ -1,0 +1,60 @@
+{
+ "schemaVersion": 1,
+ "dataset": "peq-export-2026-08-29",
+ "zone": {
+  "short": "arena",
+  "name": "The Arena",
+  "id": 77,
+  "era": "launch-antonica-odus-faydwer",
+  "eraConfidence": "medium"
+ },
+ "units": {
+  "position": "EQ units, server X/Y/Z",
+  "loc": "/loc order Y, X, Z",
+  "heading": "value of unitsPerTurn",
+  "time": "seconds"
+ },
+ "transform": {
+  "method": "share of spawn points with a surface 10 below to 3 above the origin in the extracted collision mesh, for all 8 axis conventions",
+  "verified": false,
+  "best": {
+   "sceneX": "-y",
+   "sceneZ": "x",
+   "supported": 1,
+   "tested": 1
+  },
+  "runnerUp": {
+   "sceneX": "y",
+   "sceneZ": "x",
+   "supported": 1
+  },
+  "recommendedGameMetres": null
+ },
+ "limits": [
+  "group ids, spawn limits, hour windows, conditions, wander types and level ranges are absent from this export"
+ ],
+ "npcTypes": {
+"77000":{"id":77000,"name":"Soulbinder Gendal","rawName":"Soulbinder Gendal","lastName":"Soulbinder","kind":"questNpc","kindBasis":"dialogue or trade script","render":true,"level":65,"maxLevel":null,"race":367,"class":1,"gender":2,"size":6,"bodyType":3,"merchantId":0,"hp":34500,"walkSpeed":null,"runSpeed":1.85,"aggroRadius":70,"spawnLimit":null,"rareFlag":null,"scripted":true},
+"77002":{"id":77002,"name":"a training dummy","rawName":"a training dummy","lastName":"65+ for parsing only","kind":"mob","kindBasis":"default","render":true,"level":75,"maxLevel":null,"race":75,"class":1,"gender":2,"size":5,"bodyType":7,"merchantId":0,"hp":900000000,"walkSpeed":null,"runSpeed":0,"aggroRadius":70,"spawnLimit":null,"rareFlag":null,"scripted":false},
+"77003":{"id":77003,"name":"an undead training dummy","rawName":"an undead training dummy","lastName":"65+ for parsing only","kind":"mob","kindBasis":"default","render":true,"level":75,"maxLevel":null,"race":75,"class":1,"gender":2,"size":5,"bodyType":3,"merchantId":0,"hp":900000000,"walkSpeed":null,"runSpeed":0,"aggroRadius":70,"spawnLimit":null,"rareFlag":null,"scripted":false},
+"77004":{"id":77004,"name":"DPS Machine","rawName":"DPS Machine","lastName":"Max Dmg 1.7K","kind":"named","kindBasis":"proper name","render":true,"level":80,"maxLevel":null,"race":75,"class":1,"gender":2,"size":5,"bodyType":7,"merchantId":0,"hp":900000000,"walkSpeed":null,"runSpeed":0,"aggroRadius":70,"spawnLimit":null,"rareFlag":null,"scripted":false},
+"77005":{"id":77005,"name":"DPS Machine","rawName":"DPS Machine","lastName":"Anguish-Quality","kind":"named","kindBasis":"proper name","render":true,"level":80,"maxLevel":null,"race":75,"class":1,"gender":2,"size":5,"bodyType":7,"merchantId":0,"hp":900000000,"walkSpeed":null,"runSpeed":0,"aggroRadius":70,"spawnLimit":null,"rareFlag":null,"scripted":false}
+},
+ "groups": [
+{"id":"peq:p57775","name":null,"spawnLimit":null,"pointCount":1,"pool":null,"roamBox":null,"weightSum":100,"weightNote":null,"entries":[{"npc":77000,"name":"Soulbinder Gendal","rawWeight":100,"sharePct":100,"zeroWeight":false,"hours":null,"era":null}]},
+{"id":"peq:p68500","name":null,"spawnLimit":null,"pointCount":1,"pool":null,"roamBox":null,"weightSum":100,"weightNote":null,"entries":[{"npc":77002,"name":"a training dummy","rawWeight":100,"sharePct":100,"zeroWeight":false,"hours":null,"era":null}]},
+{"id":"peq:p68527","name":null,"spawnLimit":null,"pointCount":1,"pool":null,"roamBox":null,"weightSum":100,"weightNote":null,"entries":[{"npc":77003,"name":"an undead training dummy","rawWeight":100,"sharePct":100,"zeroWeight":false,"hours":null,"era":null}]},
+{"id":"peq:p137543","name":null,"spawnLimit":null,"pointCount":1,"pool":null,"roamBox":null,"weightSum":100,"weightNote":null,"entries":[{"npc":77004,"name":"DPS Machine","rawWeight":100,"sharePct":100,"zeroWeight":false,"hours":null,"era":null}]},
+{"id":"peq:p156657","name":null,"spawnLimit":null,"pointCount":1,"pool":null,"roamBox":null,"weightSum":100,"weightNote":null,"entries":[{"npc":77005,"name":"DPS Machine","rawWeight":100,"sharePct":100,"zeroWeight":false,"hours":null,"era":null}]}
+],
+ "points": [
+{"id":"peq:57775","group":"peq:p57775","server":{"x":167.55,"y":-1020.73,"z":49.08},"loc":[-1020.73,167.55,49.08],"heading":{"value":0,"unitsPerTurn":512},"respawnSeconds":600,"varianceSeconds":0,"grid":null,"landmark":null,"nearestExit":{"name":"zone line to Lake Rathetear","distance":396,"direction":"SW"},"floor":null},
+{"id":"peq:68500","group":"peq:p68500","server":{"x":-73.5,"y":-979,"z":49.9},"loc":[-979,-73.5,49.9],"heading":{"value":3.2,"unitsPerTurn":512},"respawnSeconds":5,"varianceSeconds":0,"grid":null,"landmark":null,"nearestExit":{"name":"zone line to Lake Rathetear","distance":336,"direction":"S"},"floor":null},
+{"id":"peq:68527","group":"peq:p68527","server":{"x":-53.5,"y":-979,"z":49.9},"loc":[-979,-53.5,49.9],"heading":{"value":0,"unitsPerTurn":512},"respawnSeconds":5,"varianceSeconds":0,"grid":null,"landmark":null,"nearestExit":{"name":"zone line to Lake Rathetear","distance":331,"direction":"S"},"floor":null},
+{"id":"peq:137543","group":"peq:p137543","server":{"x":-78.5,"y":-974,"z":49.9},"loc":[-974,-78.5,49.9],"heading":{"value":0,"unitsPerTurn":512},"respawnSeconds":5,"varianceSeconds":0,"grid":null,"landmark":null,"nearestExit":{"name":"zone line to Lake Rathetear","distance":332,"direction":"S"},"floor":null},
+{"id":"peq:156657","group":"peq:p156657","server":{"x":-103.1,"y":-978.52,"z":49.08},"loc":[-978.52,-103.1,49.08],"heading":{"value":6.25,"unitsPerTurn":512},"respawnSeconds":6,"varianceSeconds":0,"grid":null,"landmark":null,"nearestExit":{"name":"zone line to Lake Rathetear","distance":344,"direction":"S"},"floor":null}
+],
+ "grids": [
+
+]
+}

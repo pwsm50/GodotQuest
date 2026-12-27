@@ -1,0 +1,2544 @@
+{
+ "schemaVersion": 1,
+ "zone": "guktop",
+ "chanceNotes": {
+  "chancePerEligibleRollPct": "weight share when a qualifying point or pool rolls",
+  "chancePerRandomKillPct": "share above multiplied by the pool share of all simultaneously alive spawns; assumes a full zone and a uniformly random victim; emulator-derived"
+ },
+ "rares": [
+  {
+   "name": "a large heart spider",
+   "npcTypes": [
+    65001
+   ],
+   "levels": [
+    17,
+    21
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "shared entry at four points or fewer",
+   "appearances": [
+    {
+     "class": "stationaryPlaceholder",
+     "group": "takp:g65146",
+     "points": [
+      "takp:336001"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 65001,
+       "name": "a large heart spider",
+       "rawWeight": 40,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 65146,
+       "name": "a giant heart spider",
+       "rawWeight": 25,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 65254,
+       "name": "a heart spider",
+       "rawWeight": 35,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 40,
+     "chancePerRandomKillPct": 0.16,
+     "respawnSeconds": [
+      990
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 40% within 1 point. In play, 6 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": "04/17/00",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/upperguk.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Upper_Guk",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        -27,
+        -139
+       ],
+       "pct": 20
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "an old froglok",
+   "npcTypes": [
+    65002
+   ],
+   "levels": [
+    35,
+    35
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "shared entry at four points or fewer",
+   "appearances": [
+    {
+     "class": "stationaryPlaceholder",
+     "group": "takp:g224096",
+     "points": [
+      "takp:335828"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 65002,
+       "name": "an old froglok",
+       "rawWeight": 25,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 65019,
+       "name": "a froglok ton shaman",
+       "rawWeight": 75,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 25,
+     "chancePerRandomKillPct": 0,
+     "respawnSeconds": [
+      990
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": false,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 25% within 1 point. In play, 11 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": "04/17/00",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/upperguk.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": null
+   }
+  },
+  {
+   "name": "a fungus ancient",
+   "npcTypes": [
+    65008
+   ],
+   "levels": [
+    25,
+    26
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "shared entry at four points or fewer",
+   "appearances": [
+    {
+     "class": "roamingPlaceholder",
+     "group": "takp:g65135",
+     "points": [
+      "takp:335964",
+      "takp:335965",
+      "takp:335966"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 65004,
+       "name": "a fungus drone",
+       "rawWeight": 16,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 65005,
+       "name": "a fungus breeder",
+       "rawWeight": 5,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 65006,
+       "name": "a fungus breeder",
+       "rawWeight": 5,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 65007,
+       "name": "a fungus breeder",
+       "rawWeight": 5,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 65008,
+       "name": "a fungus ancient",
+       "rawWeight": 1,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 65018,
+       "name": "a fungus drone",
+       "rawWeight": 16,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 65135,
+       "name": "a fungus soldier",
+       "rawWeight": 12,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 65250,
+       "name": "a fungus drone",
+       "rawWeight": 16,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 65252,
+       "name": "a fungus soldier",
+       "rawWeight": 12,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 65253,
+       "name": "a fungus soldier",
+       "rawWeight": 12,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 1,
+     "chancePerRandomKillPct": 0.01,
+     "respawnSeconds": [
+      990
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [
+      19
+     ],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "random waypoint of the point's grid",
+     "coexistence": "points are independent, so several members, including two of this named, can be alive unless the NPC has its own limit",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 1% within 1 point. In play, 299 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": "04/17/00",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/upperguk.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": null
+   }
+  },
+  {
+   "name": "a froglok tal shaman",
+   "npcTypes": [
+    65009
+   ],
+   "levels": [
+    29,
+    31
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "shared entry at four points or fewer",
+   "appearances": [
+    {
+     "class": "stationaryPlaceholder",
+     "group": "takp:g222188",
+     "points": [
+      "takp:335927"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 65009,
+       "name": "a froglok tal shaman",
+       "rawWeight": 5,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 65061,
+       "name": "a froglok shin warrior",
+       "rawWeight": 20,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 65096,
+       "name": "a froglok shin shaman",
+       "rawWeight": 10,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 65106,
+       "name": "a froglok shin knight",
+       "rawWeight": 50,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 65128,
+       "name": "the froglok shin lord",
+       "rawWeight": 15,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 5,
+     "chancePerRandomKillPct": 0.02,
+     "respawnSeconds": [
+      990
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 5% within 1 point. In play, 59 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": "04/17/00",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/upperguk.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Upper_Guk",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        -5,
+        288
+       ],
+       "pct": 15
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "a fungus mutant",
+   "npcTypes": [
+    65037
+   ],
+   "levels": [
+    23,
+    23
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "shared entry at four points or fewer",
+   "appearances": [
+    {
+     "class": "stationaryPlaceholder",
+     "group": "takp:g65037",
+     "points": [
+      "takp:335830"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 65037,
+       "name": "a fungus mutant",
+       "rawWeight": 100,
+       "hours": null,
+       "classicEligible": false
+      },
+      {
+       "npc": 65253,
+       "name": "a fungus soldier",
+       "rawWeight": 100,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 50,
+     "chancePerRandomKillPct": 0.2,
+     "respawnSeconds": [
+      990
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": false,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 50% within 1 point. In play, 5 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": "04/17/00",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/upperguk.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Upper_Guk",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        611,
+        244
+       ],
+       "pct": 100
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "a froglok guard",
+   "npcTypes": [
+    65047
+   ],
+   "levels": [
+    9,
+    11
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "stationaryPlaceholder",
+     "group": "takp:g448250",
+     "points": [
+      "takp:335831"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 65000,
+       "name": "a froglok tuk warrior",
+       "rawWeight": 33,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 65030,
+       "name": "a froglok witch doctor",
+       "rawWeight": 33,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 65047,
+       "name": "a froglok guard",
+       "rawWeight": 34,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 34,
+     "chancePerRandomKillPct": 0.14,
+     "respawnSeconds": [
+      990
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 34% within 1 point. In play, 8 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    },
+    {
+     "class": "stationaryPlaceholder",
+     "group": "takp:g448234",
+     "points": [
+      "takp:335991",
+      "takp:335992",
+      "takp:335993"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 65000,
+       "name": "a froglok tuk warrior",
+       "rawWeight": 14,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 65019,
+       "name": "a froglok ton shaman",
+       "rawWeight": 14,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 65030,
+       "name": "a froglok witch doctor",
+       "rawWeight": 14,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 65042,
+       "name": "a froglok gaz warrior",
+       "rawWeight": 14,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 65047,
+       "name": "a froglok guard",
+       "rawWeight": 14,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 65052,
+       "name": "a froglok tuk knight",
+       "rawWeight": 15,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 65119,
+       "name": "a froglok tuk shaman",
+       "rawWeight": 15,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 14,
+     "chancePerRandomKillPct": 0.17,
+     "respawnSeconds": [
+      990
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "points are independent, so several members, including two of this named, can be alive unless the NPC has its own limit",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 14% within 1 point. In play, 20 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    },
+    {
+     "class": "stationaryPlaceholder",
+     "group": "takp:g448240",
+     "points": [
+      "takp:336014",
+      "takp:336054",
+      "takp:336056",
+      "takp:336060",
+      "takp:336067"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 65047,
+       "name": "a froglok guard",
+       "rawWeight": 20,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 65048,
+       "name": "a froglok sentinel",
+       "rawWeight": 20,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 65085,
+       "name": "a froglok novice",
+       "rawWeight": 20,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 65087,
+       "name": "a froglok sentry",
+       "rawWeight": 20,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 65123,
+       "name": "a froglok apprentice",
+       "rawWeight": 20,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 20,
+     "chancePerRandomKillPct": 0.4,
+     "respawnSeconds": [
+      990
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "points are independent, so several members, including two of this named, can be alive unless the NPC has its own limit",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 20% within 1 point. In play, 14 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    },
+    {
+     "class": "stationaryPlaceholder",
+     "group": "takp:g448248",
+     "points": [
+      "takp:336028",
+      "takp:336029"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 65000,
+       "name": "a froglok tuk warrior",
+       "rawWeight": 12,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 65039,
+       "name": "a froglok gaz knight",
+       "rawWeight": 12,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 65042,
+       "name": "a froglok gaz warrior",
+       "rawWeight": 12,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 65044,
+       "name": "a froglok gaz shaman",
+       "rawWeight": 12,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 65047,
+       "name": "a froglok guard",
+       "rawWeight": 13,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 65052,
+       "name": "a froglok tuk knight",
+       "rawWeight": 13,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 65090,
+       "name": "a froglok neophyte",
+       "rawWeight": 13,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 65119,
+       "name": "a froglok tuk shaman",
+       "rawWeight": 13,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 13,
+     "chancePerRandomKillPct": 0.1,
+     "respawnSeconds": [
+      990
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "points are independent, so several members, including two of this named, can be alive unless the NPC has its own limit",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 13% within 1 point. In play, 22 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    },
+    {
+     "class": "stationaryPlaceholder",
+     "group": "takp:g448247",
+     "points": [
+      "takp:336030",
+      "takp:336032"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 65000,
+       "name": "a froglok tuk warrior",
+       "rawWeight": 25,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 65030,
+       "name": "a froglok witch doctor",
+       "rawWeight": 25,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 65047,
+       "name": "a froglok guard",
+       "rawWeight": 25,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 65119,
+       "name": "a froglok tuk shaman",
+       "rawWeight": 25,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 25,
+     "chancePerRandomKillPct": 0.2,
+     "respawnSeconds": [
+      990
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "points are independent, so several members, including two of this named, can be alive unless the NPC has its own limit",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 25% within 1 point. In play, 11 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    },
+    {
+     "class": "roamingPlaceholder",
+     "group": "takp:g448245",
+     "points": [
+      "takp:336031",
+      "takp:336034",
+      "takp:336045"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 65000,
+       "name": "a froglok tuk warrior",
+       "rawWeight": 20,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 65030,
+       "name": "a froglok witch doctor",
+       "rawWeight": 20,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 65047,
+       "name": "a froglok guard",
+       "rawWeight": 20,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 65052,
+       "name": "a froglok tuk knight",
+       "rawWeight": 20,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 65090,
+       "name": "a froglok neophyte",
+       "rawWeight": 20,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 20,
+     "chancePerRandomKillPct": 0.24,
+     "respawnSeconds": [
+      990
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [
+      8
+     ],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "points are independent, so several members, including two of this named, can be alive unless the NPC has its own limit",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 20% within 1 point. In play, 14 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    },
+    {
+     "class": "stationaryPlaceholder",
+     "group": "takp:g448249",
+     "points": [
+      "takp:336033",
+      "takp:336036"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 65000,
+       "name": "a froglok tuk warrior",
+       "rawWeight": 20,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 65047,
+       "name": "a froglok guard",
+       "rawWeight": 20,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 65048,
+       "name": "a froglok sentinel",
+       "rawWeight": 20,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 65085,
+       "name": "a froglok novice",
+       "rawWeight": 20,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 65090,
+       "name": "a froglok neophyte",
+       "rawWeight": 20,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 20,
+     "chancePerRandomKillPct": 0.16,
+     "respawnSeconds": [
+      990
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "points are independent, so several members, including two of this named, can be alive unless the NPC has its own limit",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 20% within 1 point. In play, 14 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    },
+    {
+     "class": "roamingPlaceholder",
+     "group": "takp:g448239",
+     "points": [
+      "takp:336035",
+      "takp:336048",
+      "takp:336053"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 65047,
+       "name": "a froglok guard",
+       "rawWeight": 50,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 65048,
+       "name": "a froglok sentinel",
+       "rawWeight": 25,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 65090,
+       "name": "a froglok neophyte",
+       "rawWeight": 25,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 50,
+     "chancePerRandomKillPct": 0.6,
+     "respawnSeconds": [
+      990
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [
+      6
+     ],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "points are independent, so several members, including two of this named, can be alive unless the NPC has its own limit",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 50% within 1 point. In play, 5 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    },
+    {
+     "class": "stationaryPlaceholder",
+     "group": "takp:g448244",
+     "points": [
+      "takp:336046"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 65000,
+       "name": "a froglok tuk warrior",
+       "rawWeight": 20,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 65030,
+       "name": "a froglok witch doctor",
+       "rawWeight": 20,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 65047,
+       "name": "a froglok guard",
+       "rawWeight": 20,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 65052,
+       "name": "a froglok tuk knight",
+       "rawWeight": 20,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 65119,
+       "name": "a froglok tuk shaman",
+       "rawWeight": 20,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 20,
+     "chancePerRandomKillPct": 0.08,
+     "respawnSeconds": [
+      990
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 20% within 1 point. In play, 14 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    },
+    {
+     "class": "stationaryPlaceholder",
+     "group": "takp:g448243",
+     "points": [
+      "takp:336047"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 65047,
+       "name": "a froglok guard",
+       "rawWeight": 25,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 65048,
+       "name": "a froglok sentinel",
+       "rawWeight": 25,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 65085,
+       "name": "a froglok novice",
+       "rawWeight": 25,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 65090,
+       "name": "a froglok neophyte",
+       "rawWeight": 25,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 25,
+     "chancePerRandomKillPct": 0.1,
+     "respawnSeconds": [
+      990
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 25% within 1 point. In play, 11 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    },
+    {
+     "class": "stationaryPlaceholder",
+     "group": "takp:g448241",
+     "points": [
+      "takp:336049",
+      "takp:336050",
+      "takp:336051"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 65000,
+       "name": "a froglok tuk warrior",
+       "rawWeight": 14,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 65030,
+       "name": "a froglok witch doctor",
+       "rawWeight": 14,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 65047,
+       "name": "a froglok guard",
+       "rawWeight": 14,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 65048,
+       "name": "a froglok sentinel",
+       "rawWeight": 14,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 65085,
+       "name": "a froglok novice",
+       "rawWeight": 14,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 65087,
+       "name": "a froglok sentry",
+       "rawWeight": 15,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 65090,
+       "name": "a froglok neophyte",
+       "rawWeight": 15,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 14,
+     "chancePerRandomKillPct": 0.17,
+     "respawnSeconds": [
+      990
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "points are independent, so several members, including two of this named, can be alive unless the NPC has its own limit",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 14% within 1 point. In play, 20 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    },
+    {
+     "class": "roamingPlaceholder",
+     "group": "takp:g448246",
+     "points": [
+      "takp:336052"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 65000,
+       "name": "a froglok tuk warrior",
+       "rawWeight": 14,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 65030,
+       "name": "a froglok witch doctor",
+       "rawWeight": 14,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 65047,
+       "name": "a froglok guard",
+       "rawWeight": 14,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 65048,
+       "name": "a froglok sentinel",
+       "rawWeight": 14,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 65085,
+       "name": "a froglok novice",
+       "rawWeight": 14,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 65090,
+       "name": "a froglok neophyte",
+       "rawWeight": 15,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 65123,
+       "name": "a froglok apprentice",
+       "rawWeight": 15,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 14,
+     "chancePerRandomKillPct": 0.06,
+     "respawnSeconds": [
+      990
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [
+      4
+     ],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 14% within 1 point. In play, 20 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    },
+    {
+     "class": "stationaryPlaceholder",
+     "group": "takp:g448238",
+     "points": [
+      "takp:336055"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 65027,
+       "name": "a froglok tad",
+       "rawWeight": 10,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 65047,
+       "name": "a froglok guard",
+       "rawWeight": 10,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 65048,
+       "name": "a froglok sentinel",
+       "rawWeight": 25,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 65087,
+       "name": "a froglok sentry",
+       "rawWeight": 30,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 65123,
+       "name": "a froglok apprentice",
+       "rawWeight": 25,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 10,
+     "chancePerRandomKillPct": 0.04,
+     "respawnSeconds": [
+      990
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 10% within 1 point. In play, 29 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": "04/17/00",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/upperguk.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Upper_Guk",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        500,
+        165
+       ],
+       "pct": null
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "a froglok outlander",
+   "npcTypes": [
+    65095
+   ],
+   "levels": [
+    19,
+    19
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "shared entry at four points or fewer",
+   "appearances": [
+    {
+     "class": "roamingPlaceholder",
+     "group": "takp:g65095",
+     "points": [
+      "takp:335921"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 65042,
+       "name": "a froglok gaz warrior",
+       "rawWeight": 95,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 65095,
+       "name": "a froglok outlander",
+       "rawWeight": 5,
+       "hours": null,
+       "classicEligible": false
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 5,
+     "chancePerRandomKillPct": 0.02,
+     "respawnSeconds": [
+      990
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [
+      17
+     ],
+     "classicEligible": false,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 5% within 1 point. In play, 59 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": "04/17/00",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/upperguk.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": null
+   }
+  },
+  {
+   "name": "the froglok warden",
+   "npcTypes": [
+    65104
+   ],
+   "levels": [
+    25,
+    25
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "shared entry at four points or fewer",
+   "appearances": [
+    {
+     "class": "stationaryPlaceholder",
+     "group": "takp:g222190",
+     "points": [
+      "takp:335951"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 65012,
+       "name": "a froglok ton knight",
+       "rawWeight": 35,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 65061,
+       "name": "a froglok shin warrior",
+       "rawWeight": 40,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 65104,
+       "name": "the froglok warden",
+       "rawWeight": 25,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 25,
+     "chancePerRandomKillPct": 0.1,
+     "respawnSeconds": [
+      990
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 25% within 1 point. In play, 11 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": "04/17/00",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/upperguk.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Upper_Guk",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        286,
+        -77
+       ],
+       "pct": 50
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "a froglok realist",
+   "npcTypes": [
+    65105
+   ],
+   "levels": [
+    22,
+    22
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "shared entry at four points or fewer",
+   "appearances": [
+    {
+     "class": "stationaryPlaceholder",
+     "group": "takp:g222282",
+     "points": [
+      "takp:336016"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 65011,
+       "name": "a froglok ton warrior",
+       "rawWeight": 25,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 65012,
+       "name": "a froglok ton knight",
+       "rawWeight": 30,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 65061,
+       "name": "a froglok shin warrior",
+       "rawWeight": 25,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 65105,
+       "name": "a froglok realist",
+       "rawWeight": 20,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 20,
+     "chancePerRandomKillPct": 0.08,
+     "respawnSeconds": [
+      990
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 20% within 1 point. In play, 14 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": "04/17/00",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/upperguk.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Upper_Guk",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        267,
+        -146
+       ],
+       "pct": 20
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Tempus",
+   "npcTypes": [
+    65109
+   ],
+   "levels": [
+    24,
+    26
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "fixed",
+     "group": "takp:g65109",
+     "points": [
+      "takp:335852"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 65109,
+       "name": "Tempus",
+       "rawWeight": 100,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 100,
+     "chancePerRandomKillPct": 0.4,
+     "respawnSeconds": [
+      990
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "its own death",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Kill it, confirm the timer range, the exact place and that nothing else fills the point."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": "04/17/00",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/upperguk.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Upper_Guk",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        740,
+        -42
+       ],
+       "pct": null
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "a froglok shinta warrior",
+   "npcTypes": [
+    65112
+   ],
+   "levels": [
+    24,
+    28
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "shared entry at four points or fewer",
+   "appearances": [
+    {
+     "class": "stationaryPlaceholder",
+     "group": "takp:g65112",
+     "points": [
+      "takp:335837"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 65061,
+       "name": "a froglok shin warrior",
+       "rawWeight": 80,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 65112,
+       "name": "a froglok shinta warrior",
+       "rawWeight": 20,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 20,
+     "chancePerRandomKillPct": 0.08,
+     "respawnSeconds": [
+      990
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 20% within 1 point. In play, 14 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": "04/17/00",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/upperguk.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Upper_Guk",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        1424,
+        344
+       ],
+       "pct": 25
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "a froglok nokta shaman",
+   "npcTypes": [
+    65113
+   ],
+   "levels": [
+    24,
+    28
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "shared entry at four points or fewer",
+   "appearances": [
+    {
+     "class": "stationaryPlaceholder",
+     "group": "takp:g65113",
+     "points": [
+      "takp:335870"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 65071,
+       "name": "a froglok vis shaman",
+       "rawWeight": 75,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 65113,
+       "name": "a froglok nokta shaman",
+       "rawWeight": 25,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 25,
+     "chancePerRandomKillPct": 0.1,
+     "respawnSeconds": [
+      990
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 25% within 1 point. In play, 11 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": "04/17/00",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/upperguk.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Upper_Guk",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        1269,
+        627
+       ],
+       "pct": 17
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "a froglok summoner",
+   "npcTypes": [
+    65125
+   ],
+   "levels": [
+    28,
+    28
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "shared entry at four points or fewer",
+   "appearances": [
+    {
+     "class": "stationaryPlaceholder",
+     "group": "takp:g222283",
+     "points": [
+      "takp:335908",
+      "takp:335909"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 65059,
+       "name": "a froglok tsu shaman",
+       "rawWeight": 50,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 65106,
+       "name": "a froglok shin knight",
+       "rawWeight": 35,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 65125,
+       "name": "a froglok summoner",
+       "rawWeight": 15,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 15,
+     "chancePerRandomKillPct": 0.12,
+     "respawnSeconds": [
+      990
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "points are independent, so several members, including two of this named, can be alive unless the NPC has its own limit",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 15% within 1 point. In play, 19 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": "04/17/00",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/upperguk.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Upper_Guk",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        1104,
+        266
+       ],
+       "pct": 17
+      },
+      {
+       "loc": [
+        1104,
+        376
+       ],
+       "pct": null
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "the froglok shin lord",
+   "npcTypes": [
+    65128
+   ],
+   "levels": [
+    30,
+    30
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "shared entry at four points or fewer",
+   "appearances": [
+    {
+     "class": "stationaryPlaceholder",
+     "group": "takp:g222188",
+     "points": [
+      "takp:335927"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 65009,
+       "name": "a froglok tal shaman",
+       "rawWeight": 5,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 65061,
+       "name": "a froglok shin warrior",
+       "rawWeight": 20,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 65096,
+       "name": "a froglok shin shaman",
+       "rawWeight": 10,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 65106,
+       "name": "a froglok shin knight",
+       "rawWeight": 50,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 65128,
+       "name": "the froglok shin lord",
+       "rawWeight": 15,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 15,
+     "chancePerRandomKillPct": 0.06,
+     "respawnSeconds": [
+      990
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 15% within 1 point. In play, 19 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": "04/17/00",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/upperguk.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Upper_Guk",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        -5,
+        288
+       ],
+       "pct": null
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "a froglok gaz squire",
+   "npcTypes": [
+    65140
+   ],
+   "levels": [
+    17,
+    17
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "shared entry at four points or fewer",
+   "appearances": [
+    {
+     "class": "stationaryPlaceholder",
+     "group": "takp:g222189",
+     "points": [
+      "takp:336013"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 65011,
+       "name": "a froglok ton warrior",
+       "rawWeight": 30,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 65039,
+       "name": "a froglok gaz knight",
+       "rawWeight": 25,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 65042,
+       "name": "a froglok gaz warrior",
+       "rawWeight": 30,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 65140,
+       "name": "a froglok gaz squire",
+       "rawWeight": 15,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 15,
+     "chancePerRandomKillPct": 0.06,
+     "respawnSeconds": [
+      990
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 15% within 1 point. In play, 19 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": "04/17/00",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/upperguk.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Upper_Guk",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        594,
+        179
+       ],
+       "pct": 12
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "a froglok tonta knight",
+   "npcTypes": [
+    65145
+   ],
+   "levels": [
+    24,
+    28
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "shared entry at four points or fewer",
+   "appearances": [
+    {
+     "class": "stationaryPlaceholder",
+     "group": "takp:g65145",
+     "points": [
+      "takp:336041"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 65012,
+       "name": "a froglok ton knight",
+       "rawWeight": 50,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 65145,
+       "name": "a froglok tonta knight",
+       "rawWeight": 50,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 50,
+     "chancePerRandomKillPct": 0.2,
+     "respawnSeconds": [
+      990
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 50% within 1 point. In play, 5 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": "04/17/00",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/upperguk.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Upper_Guk",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        612,
+        -48
+       ],
+       "pct": 20
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "a giant heart spider",
+   "npcTypes": [
+    65146
+   ],
+   "levels": [
+    18,
+    18
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "shared entry at four points or fewer",
+   "appearances": [
+    {
+     "class": "stationaryPlaceholder",
+     "group": "takp:g65146",
+     "points": [
+      "takp:336001"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 65001,
+       "name": "a large heart spider",
+       "rawWeight": 40,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 65146,
+       "name": "a giant heart spider",
+       "rawWeight": 25,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 65254,
+       "name": "a heart spider",
+       "rawWeight": 35,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 25,
+     "chancePerRandomKillPct": 0.1,
+     "respawnSeconds": [
+      990
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 25% within 1 point. In play, 11 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": "04/17/00",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/upperguk.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Upper_Guk",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        -27,
+        -139
+       ],
+       "pct": null
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "a froglok scryer",
+   "npcTypes": [
+    65148
+   ],
+   "levels": [
+    21,
+    21
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "shared entry at four points or fewer",
+   "appearances": [
+    {
+     "class": "stationaryPlaceholder",
+     "group": "takp:g222281",
+     "points": [
+      "takp:335985"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 65044,
+       "name": "a froglok gaz shaman",
+       "rawWeight": 20,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 65071,
+       "name": "a froglok vis shaman",
+       "rawWeight": 20,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 65096,
+       "name": "a froglok shin shaman",
+       "rawWeight": 20,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 65119,
+       "name": "a froglok tuk shaman",
+       "rawWeight": 15,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 65148,
+       "name": "a froglok scryer",
+       "rawWeight": 25,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 25,
+     "chancePerRandomKillPct": 0.1,
+     "respawnSeconds": [
+      990
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 25% within 1 point. In play, 11 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": "04/17/00",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/upperguk.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Upper_Guk",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        244,
+        -465
+       ],
+       "pct": 17
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "a froglok idealist",
+   "npcTypes": [
+    65149
+   ],
+   "levels": [
+    20,
+    20
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "shared entry at four points or fewer",
+   "appearances": [
+    {
+     "class": "stationaryPlaceholder",
+     "group": "takp:g222284",
+     "points": [
+      "takp:336039"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 65011,
+       "name": "a froglok ton warrior",
+       "rawWeight": 20,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 65012,
+       "name": "a froglok ton knight",
+       "rawWeight": 10,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 65019,
+       "name": "a froglok ton shaman",
+       "rawWeight": 10,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 65039,
+       "name": "a froglok gaz knight",
+       "rawWeight": 10,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 65042,
+       "name": "a froglok gaz warrior",
+       "rawWeight": 10,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 65044,
+       "name": "a froglok gaz shaman",
+       "rawWeight": 10,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 65096,
+       "name": "a froglok shin shaman",
+       "rawWeight": 10,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 65149,
+       "name": "a froglok idealist",
+       "rawWeight": 20,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 20,
+     "chancePerRandomKillPct": 0.08,
+     "respawnSeconds": [
+      990
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 20% within 1 point. In play, 14 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": "04/17/00",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/upperguk.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Upper_Guk",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        582,
+        -60
+       ],
+       "pct": 25
+      }
+     ]
+    }
+   }
+  }
+ ]
+}

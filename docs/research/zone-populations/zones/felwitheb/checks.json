@@ -1,0 +1,333 @@
+{
+ "schemaVersion": 1,
+ "zone": "felwitheb",
+ "stats": {
+  "takpPoints": 38,
+  "takpGroups": 38,
+  "takpGrids": 8,
+  "takpWaypoints": 72,
+  "peqPoints": 35,
+  "peqGrids": 7,
+  "samePlace": 34,
+  "multiEntryGroups": 0,
+  "linkedPools": 0,
+  "rares": 0,
+  "laterOnlyPoints": 5,
+  "flaggedPoints": 0,
+  "byKind": {
+   "questNpc": 3,
+   "invisibleTrigger": 1,
+   "merchant": 23,
+   "trainer": 4,
+   "guard": 7
+  },
+  "issues": {
+   "missingGrid": 7
+  }
+ },
+ "transform": {
+  "method": "share of spawn points with a surface 10 below to 3 above the origin in the extracted collision mesh, for all 8 axis conventions",
+  "verified": true,
+  "best": {
+   "sceneX": "-y",
+   "sceneZ": "x",
+   "supported": 38,
+   "tested": 38
+  },
+  "runnerUp": {
+   "sceneX": "x",
+   "sceneZ": "-y",
+   "supported": 5
+  },
+  "recommendedGameMetres": "(-y, z, x) * 0.3048"
+ },
+ "crossCheck": {
+  "eqAtlas": {
+   "url": "https://eqatlas.ca/felwithe",
+   "textDate": null,
+   "mapDate": null,
+   "maintainerUpdated": "Aug 26th, 2020",
+   "types": null,
+   "notable": null,
+   "unmatchedTypes": null,
+   "unmatchedNotable": null
+  },
+  "eqlWiki": {
+   "url": "https://eqlwiki.com/Southern_Felwithe",
+   "zoneSpawnTimer": "24:00",
+   "unmatchedNotable": null
+  },
+  "wikiTimerTable": "24:00",
+  "modalRespawnSeconds": 1200
+ },
+ "scriptedSpawns": [],
+ "scripts": [
+  {
+   "source": "takp-quests",
+   "file": "felwitheb/Elishia_Leafrunner.lua",
+   "npcName": "Elishia Leafrunner",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "felwitheb/Farios_Elianos.lua",
+   "npcName": "Farios Elianos",
+   "say": false,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "felwitheb/Guard_Golyn.lua",
+   "npcName": "Guard Golyn",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "felwitheb/Guard_Mystan.lua",
+   "npcName": "Guard Mystan",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "felwitheb/Guard_Plage.lua",
+   "npcName": "Guard Plage",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "felwitheb/Guard_Psape.lua",
+   "npcName": "Guard Psape",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "felwitheb/Guard_Spioko.lua",
+   "npcName": "Guard Spioko",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "felwitheb/Guard_Tistan.lua",
+   "npcName": "Guard Tistan",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "felwitheb/Guard_Tynthal.lua",
+   "npcName": "Guard Tynthal",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "felwitheb/Joren_Nobleheart.lua",
+   "npcName": "Joren Nobleheart",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "felwitheb/Kinool_Goldsinger.lua",
+   "npcName": "Kinool Goldsinger",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "felwitheb/Niola_Impholder.lua",
+   "npcName": "Niola Impholder",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "felwitheb/Tarker_Blazetoss.lua",
+   "npcName": "Tarker Blazetoss",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "felwitheb/Yuin_Starchaser.lua",
+   "npcName": "Yuin Starchaser",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "felwitheb/Elishia_Leafrunner.lua",
+   "npcName": "Elishia Leafrunner",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "felwitheb/Farios_Elianos.lua",
+   "npcName": "Farios Elianos",
+   "say": false,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "felwitheb/Joren_Nobleheart.lua",
+   "npcName": "Joren Nobleheart",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "felwitheb/Kinool_Goldsinger.lua",
+   "npcName": "Kinool Goldsinger",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "felwitheb/Niola_Impholder.lua",
+   "npcName": "Niola Impholder",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "felwitheb/player.lua",
+   "npcName": "player",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "felwitheb/Tarker_Blazetoss.lua",
+   "npcName": "Tarker Blazetoss",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "felwitheb/Thwinose_Vilgarn.lua",
+   "npcName": "Thwinose Vilgarn",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "felwitheb/Yuin_Starchaser.lua",
+   "npcName": "Yuin Starchaser",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  }
+ ],
+ "issues": [
+  {
+   "code": "missingGrid",
+   "ref": "takp:grid 4",
+   "detail": "no waypoints"
+  },
+  {
+   "code": "missingGrid",
+   "ref": "takp:grid 5",
+   "detail": "no waypoints"
+  },
+  {
+   "code": "missingGrid",
+   "ref": "takp:grid 6",
+   "detail": "no waypoints"
+  },
+  {
+   "code": "missingGrid",
+   "ref": "takp:grid 12",
+   "detail": "no waypoints"
+  },
+  {
+   "code": "missingGrid",
+   "ref": "peq:8814",
+   "detail": "grid 4 absent from export"
+  },
+  {
+   "code": "missingGrid",
+   "ref": "peq:8817",
+   "detail": "grid 5 absent from export"
+  },
+  {
+   "code": "missingGrid",
+   "ref": "peq:8818",
+   "detail": "grid 6 absent from export"
+  }
+ ]
+}

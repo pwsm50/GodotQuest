@@ -1,0 +1,17 @@
+{
+ "schemaVersion": 1,
+ "zone": "innothule",
+ "axes": "server X, Y, Z",
+ "notes": "Landmark names from map labels and wiki keys come from later or modern sources. They describe a place, not proof that it looked the same in 1999.",
+ "exitCheck": {"mapExits":4,"agreeWithDatabase":4,"conflicting":[],"notStoredInDatabase":[],"mapLabelsRejected":false},
+ "lifts": [],
+ "landmarks": [
+  {"name":"zone line to The Feerott","kind":"exit","x":1859.8,"y":-1113.4,"z":-13.1,"radius":241,"source":"map label"},
+  {"name":"zone line to The Southern Desert of Ro","kind":"exit","x":1165.5,"y":2536.3,"z":-30.3,"radius":241,"source":"map label"},
+  {"name":"zone line to The City of Guk","kind":"exit","x":-816.4,"y":146.4,"z":-12.3,"radius":241,"source":"map label"},
+  {"name":"zone line to Grobb","kind":"exit","x":-617.4,"y":-2783.1,"z":-35.4,"radius":241,"source":"map label"},
+  {"name":"Stone Hand with shamans","kind":"place","x":539,"y":1168,"z":20.7,"radius":172,"source":"wiki map key, placed at the spawn point of stragak"},
+  {"name":"Stone Hand with shadowmen","kind":"place","x":980,"y":-430,"z":null,"radius":172,"source":"wiki map key with a printed /loc"},
+  {"name":"Jojongua's tower","kind":"place","x":-600,"y":1790,"z":null,"radius":172,"source":"player map innothule_lord_khan.jpg, printed /loc"}
+ ]
+}

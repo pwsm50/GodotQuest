@@ -1,0 +1,853 @@
+{
+ "schemaVersion": 1,
+ "zone": "oggok",
+ "stats": {
+  "takpPoints": 82,
+  "takpGroups": 80,
+  "takpGrids": 5,
+  "takpWaypoints": 317,
+  "peqPoints": 74,
+  "peqGrids": 7,
+  "samePlace": 66,
+  "multiEntryGroups": 1,
+  "linkedPools": 0,
+  "rares": 2,
+  "laterOnlyPoints": 17,
+  "flaggedPoints": 0,
+  "byKind": {
+   "animal": 2,
+   "pet": 1,
+   "questNpc": 20,
+   "merchant": 42,
+   "invisibleTrigger": 1,
+   "trainer": 13,
+   "banker": 1,
+   "named": 2
+  },
+  "issues": {
+   "weightSum": 1
+  }
+ },
+ "transform": {
+  "method": "share of spawn points with a surface 10 below to 3 above the origin in the extracted collision mesh, for all 8 axis conventions",
+  "verified": true,
+  "best": {
+   "sceneX": "-y",
+   "sceneZ": "x",
+   "supported": 82,
+   "tested": 82
+  },
+  "runnerUp": {
+   "sceneX": "x",
+   "sceneZ": "-y",
+   "supported": 17
+  },
+  "recommendedGameMetres": "(-y, z, x) * 0.3048"
+ },
+ "crossCheck": {
+  "eqAtlas": {
+   "url": "https://eqatlas.ca/oggok.html",
+   "textDate": "12/23/01",
+   "mapDate": "04/24/02",
+   "maintainerUpdated": null,
+   "types": null,
+   "notable": null,
+   "unmatchedTypes": null,
+   "unmatchedNotable": null
+  },
+  "eqlWiki": {
+   "url": "https://eqlwiki.com/Oggok",
+   "zoneSpawnTimer": "24:00",
+   "unmatchedNotable": null
+  },
+  "wikiTimerTable": "24:00",
+  "modalRespawnSeconds": 1200
+ },
+ "scriptedSpawns": [
+  {
+   "call": "unique_spawn",
+   "npcTypeId": 49127,
+   "grid": 0,
+   "x": 383,
+   "y": -205.3,
+   "z": 66.1,
+   "heading": 0,
+   "line": 15,
+   "source": "takp-quests",
+   "file": "oggok/Marda.lua",
+   "name": "Emissary Glib"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 49127,
+   "grid": 0,
+   "x": 383,
+   "y": -205.3,
+   "z": 66.1,
+   "heading": 0,
+   "line": 11,
+   "source": "peq-quests",
+   "file": "oggok/Marda.pl",
+   "name": "Emissary Glib"
+  }
+ ],
+ "scripts": [
+  {
+   "source": "takp-quests",
+   "file": "oggok/#Bordag.lua",
+   "npcName": "Bordag",
+   "say": false,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "oggok/Ambassador_K-Ryn.lua",
+   "npcName": "Ambassador K-Ryn",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "oggok/Bonlarg.lua",
+   "npcName": "Bonlarg",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "oggok/Bouncer_Bak.lua",
+   "npcName": "Bouncer Bak",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "oggok/Bouncer_Druk.lua",
+   "npcName": "Bouncer Druk",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "oggok/Bouncer_Gronk.lua",
+   "npcName": "Bouncer Gronk",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "oggok/Bouncer_Haraan.lua",
+   "npcName": "Bouncer Haraan",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "oggok/Bouncer_Krik.lua",
+   "npcName": "Bouncer Krik",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "oggok/Bouncer_Mrang.lua",
+   "npcName": "Bouncer Mrang",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "oggok/Bouncer_Praag.lua",
+   "npcName": "Bouncer Praag",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "oggok/Bouncer_Raan.lua",
+   "npcName": "Bouncer Raan",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "oggok/Bouncer_Scaar.lua",
+   "npcName": "Bouncer Scaar",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "oggok/Bouncer_Skon.lua",
+   "npcName": "Bouncer Skon",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "oggok/Bouncer_Skuk.lua",
+   "npcName": "Bouncer Skuk",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "oggok/Bouncer_Tazak.lua",
+   "npcName": "Bouncer Tazak",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "oggok/Bouncer_Thrang.lua",
+   "npcName": "Bouncer Thrang",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "oggok/Bouncer_Wrok.lua",
+   "npcName": "Bouncer Wrok",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "oggok/Bouncer_Xak.lua",
+   "npcName": "Bouncer Xak",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "oggok/Bozlum_Blossom.lua",
+   "npcName": "Bozlum Blossom",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "oggok/Bozlum_Blossom_pet.lua",
+   "npcName": "Bozlum Blossom pet",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": true
+  },
+  {
+   "source": "takp-quests",
+   "file": "oggok/Brokk_Boxtripper.lua",
+   "npcName": "Brokk Boxtripper",
+   "say": false,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "oggok/Bubbgrib.lua",
+   "npcName": "Bubbgrib",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "oggok/Chef_Dooga.lua",
+   "npcName": "Chef Dooga",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "oggok/Clurg.lua",
+   "npcName": "Clurg",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "oggok/Crunga.lua",
+   "npcName": "Crunga",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "oggok/Emissary_Glib.lua",
+   "npcName": "Emissary Glib",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "oggok/Erung.lua",
+   "npcName": "Erung",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "oggok/Grapok.lua",
+   "npcName": "Grapok",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "oggok/Grevak.lua",
+   "npcName": "Grevak",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "oggok/Guntrik.lua",
+   "npcName": "Guntrik",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "oggok/Horgus.lua",
+   "npcName": "Horgus",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "oggok/Kizrak_the_Tyrant.lua",
+   "npcName": "Kizrak the Tyrant",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "oggok/Kogna.lua",
+   "npcName": "Kogna",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "oggok/Lork.lua",
+   "npcName": "Lork",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "oggok/Marda.lua",
+   "npcName": "Marda",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "oggok/Ruksa.lua",
+   "npcName": "Ruksa",
+   "say": false,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "oggok/Soonog.lua",
+   "npcName": "Soonog",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "oggok/Soulbinder_Trurg.lua",
+   "npcName": "Soulbinder Trurg",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "oggok/Varrok_Neckchopper.lua",
+   "npcName": "Varrok Neckchopper",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "oggok/Zarg_Knightbane.lua",
+   "npcName": "Zarg Knightbane",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "oggok/Zulort.lua",
+   "npcName": "Zulort",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "oggok/#Bordag.pl",
+   "npcName": "Bordag",
+   "say": false,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "oggok/Ambassador_K-Ryn.lua",
+   "npcName": "Ambassador K-Ryn",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "oggok/Artisan_Garth_Okken.lua",
+   "npcName": "Artisan Garth Okken",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "oggok/Baddi_Waca.pl",
+   "npcName": "Baddi Waca",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "oggok/Bakrishal.pl",
+   "npcName": "Bakrishal",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "oggok/Bonlarg.pl",
+   "npcName": "Bonlarg",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "oggok/Bozlum_Blossom.pl",
+   "npcName": "Bozlum Blossom",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "oggok/Brokk_Boxtripper.pl",
+   "npcName": "Brokk Boxtripper",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "oggok/Chef_Dooga.pl",
+   "npcName": "Chef Dooga",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "oggok/Clurg.lua",
+   "npcName": "Clurg",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "oggok/Crunga.pl",
+   "npcName": "Crunga",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "oggok/Emissary_Glib.pl",
+   "npcName": "Emissary Glib",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "oggok/Erung.pl",
+   "npcName": "Erung",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "oggok/Exterminator_Glurg.pl",
+   "npcName": "Exterminator Glurg",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "oggok/Grapok.pl",
+   "npcName": "Grapok",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "oggok/Grevak.pl",
+   "npcName": "Grevak",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "oggok/Gronk.pl",
+   "npcName": "Gronk",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "oggok/Guntrik.pl",
+   "npcName": "Guntrik",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "oggok/Horgus.pl",
+   "npcName": "Horgus",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "oggok/Kizrak_the_Tyrant.pl",
+   "npcName": "Kizrak the Tyrant",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "oggok/Kogna.pl",
+   "npcName": "Kogna",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "oggok/Lork.pl",
+   "npcName": "Lork",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "oggok/Marda.pl",
+   "npcName": "Marda",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "oggok/Mooglan.pl",
+   "npcName": "Mooglan",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "oggok/Murak.pl",
+   "npcName": "Murak",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "oggok/Ogomok.pl",
+   "npcName": "Ogomok",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "oggok/player.pl",
+   "npcName": "player",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "oggok/Puwdap.lua",
+   "npcName": "Puwdap",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "oggok/Ruksa.pl",
+   "npcName": "Ruksa",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "oggok/Soonog.pl",
+   "npcName": "Soonog",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "oggok/Soulbinder_Trurg.pl",
+   "npcName": "Soulbinder Trurg",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "oggok/Uglan.pl",
+   "npcName": "Uglan",
+   "say": false,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "oggok/Varrok_Neckchopper.pl",
+   "npcName": "Varrok Neckchopper",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "oggok/Zulort.pl",
+   "npcName": "Zulort",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  }
+ ],
+ "issues": [
+  {
+   "code": "weightSum",
+   "ref": "takp:g49048",
+   "detail": "raw weights total 200"
+  }
+ ]
+}

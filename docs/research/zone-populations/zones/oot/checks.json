@@ -1,0 +1,767 @@
+{
+ "schemaVersion": 1,
+ "zone": "oot",
+ "stats": {
+  "takpPoints": 156,
+  "takpGroups": 72,
+  "takpGrids": 13,
+  "takpWaypoints": 245,
+  "peqPoints": 186,
+  "peqGrids": 73,
+  "samePlace": 89,
+  "multiEntryGroups": 20,
+  "linkedPools": 0,
+  "rares": 43,
+  "laterOnlyPoints": 6,
+  "flaggedPoints": 0,
+  "byKind": {
+   "named": 27,
+   "animal": 16,
+   "mob": 91,
+   "questNpc": 13,
+   "trainer": 1,
+   "merchant": 6,
+   "invisibleTrigger": 2
+  },
+  "issues": {
+   "floorMismatch": 22
+  }
+ },
+ "transform": {
+  "method": "share of spawn points with a surface 10 below to 3 above the origin in the extracted collision mesh, for all 8 axis conventions",
+  "verified": true,
+  "best": {
+   "sceneX": "-y",
+   "sceneZ": "x",
+   "supported": 126,
+   "tested": 156
+  },
+  "runnerUp": {
+   "sceneX": "-y",
+   "sceneZ": "-x",
+   "supported": 3
+  },
+  "recommendedGameMetres": "(-y, z, x) * 0.3048"
+ },
+ "crossCheck": {
+  "eqAtlas": {
+   "url": "https://eqatlas.ca/oot.html",
+   "textDate": "04/24/02",
+   "mapDate": "04/24/02",
+   "maintainerUpdated": null,
+   "types": [
+    "Aqua Goblins",
+    "Alluring Sirens",
+    "Isle Goblin Scouts",
+    "Isle Goblins  Warriors",
+    "Isle Goblin Shamans",
+    "Isle Goblin Headhunters",
+    "Shark",
+    "Reef  Shark",
+    "Pirates",
+    "Seafury Cyclops",
+    "Spectres",
+    "Gargoyles",
+    "Aviak Starlings",
+    "Aviak Turacos",
+    "Aviak Tanagers",
+    "Aviak Quetzels",
+    "Sisters of Erollisi"
+   ],
+   "notable": [
+    "Captain Surestout",
+    "Nerbilik",
+    "Oracle of K'Arnon",
+    "Boog Mudtoe and  Goob Mudtoe",
+    "Gornit and named Dark Elves and others",
+    "Sentry Xyrinn",
+    "Gull Skytalon",
+    "Allizewsaur",
+    "Ancient Cyclops",
+    "Brawn",
+    "Soaring Brightfeather",
+    "Quag Maelstrom",
+    "Tainted Cyclops",
+    "Corrupted Cyclops",
+    "Wiltin Windwalker"
+   ],
+   "unmatchedTypes": [
+    "Sisters of Erollisi"
+   ],
+   "unmatchedNotable": [
+    "Captain Surestout",
+    "Sentry Xyrinn",
+    "Soaring Brightfeather"
+   ]
+  },
+  "eqlWiki": {
+   "url": "https://eqlwiki.com/Ocean_of_Tears",
+   "zoneSpawnTimer": "6:00",
+   "unmatchedNotable": [
+    "Sentry Xyrin"
+   ]
+  },
+  "wikiTimerTable": "6:00",
+  "modalRespawnSeconds": 360
+ },
+ "scriptedSpawns": [
+  {
+   "call": "unique_spawn",
+   "npcTypeId": 69149,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 17,
+   "source": "takp-quests",
+   "file": "oot/Capt_Surestout.lua",
+   "name": "a lesser spirit"
+  },
+  {
+   "call": "unique_spawn",
+   "npcTypeId": 69132,
+   "grid": 0,
+   "x": -7332,
+   "y": -612,
+   "z": 1,
+   "heading": 90,
+   "line": 10,
+   "source": "takp-quests",
+   "file": "oot/Styria_Fearnon.lua",
+   "name": "Sentry Xyrin"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 69142,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 2,
+   "source": "takp-quests",
+   "file": "oot/tainted_seafury_cyclops.lua",
+   "name": "corrupted seafury cyclops"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 893,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 102,
+   "source": "peq-quests",
+   "file": "oot/#Kaiaren.lua",
+   "name": null
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 69149,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 8,
+   "source": "peq-quests",
+   "file": "oot/Capt_Surestout.pl",
+   "name": "a lesser spirit"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 69141,
+   "grid": 0,
+   "x": -9169,
+   "y": 265,
+   "z": -20.5,
+   "heading": 460,
+   "line": 13,
+   "source": "peq-quests",
+   "file": "oot/player.pl",
+   "name": null
+  },
+  {
+   "call": "unique_spawn",
+   "npcTypeId": 69132,
+   "grid": 0,
+   "x": -7332,
+   "y": -612,
+   "z": 1,
+   "heading": 180,
+   "line": 11,
+   "source": "peq-quests",
+   "file": "oot/Styria_Fearnon.lua",
+   "name": "Sentry Xyrin"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 69142,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 11,
+   "source": "peq-quests",
+   "file": "oot/tainted_seafury_cyclops.pl",
+   "name": "corrupted seafury cyclops"
+  }
+ ],
+ "scripts": [
+  {
+   "source": "takp-quests",
+   "file": "oot/69144.lua",
+   "npcName": "",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "oot/Antinime.lua",
+   "npcName": "Antinime",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "oot/a_lesser_spirit.lua",
+   "npcName": "a lesser spirit",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "oot/Capt_Surestout.lua",
+   "npcName": "Capt Surestout",
+   "say": false,
+   "trade": false,
+   "death": true,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "oot/Dayle_Jornin.lua",
+   "npcName": "Dayle Jornin",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": true
+  },
+  {
+   "source": "takp-quests",
+   "file": "oot/Denken_Strongpick.lua",
+   "npcName": "Denken Strongpick",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "oot/Dixl_Drool.lua",
+   "npcName": "Dixl Drool",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "oot/Doran_Vargnus.lua",
+   "npcName": "Doran Vargnus",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "oot/Endan_Halson.lua",
+   "npcName": "Endan Halson",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "oot/Euboea_Delewyn.lua",
+   "npcName": "Euboea Delewyn",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": true
+  },
+  {
+   "source": "takp-quests",
+   "file": "oot/Fendlemend_Figlefop.lua",
+   "npcName": "Fendlemend Figlefop",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "oot/Guardian_of_K-arnon.lua",
+   "npcName": "Guardian of K-arnon",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "oot/Nerbilik.lua",
+   "npcName": "Nerbilik",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "oot/Nyuae_the_Cruel.lua",
+   "npcName": "Nyuae the Cruel",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "oot/Oracle_of_K-Arnon.lua",
+   "npcName": "Oracle of K-Arnon",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "oot/player.lua",
+   "npcName": "player",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "oot/Sentry_Xyrin.lua",
+   "npcName": "Sentry Xyrin",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "oot/SirensBane.lua",
+   "npcName": "SirensBane",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "oot/Sister_of_Erollisi.lua",
+   "npcName": "Sister of Erollisi",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "oot/Stormbreaker.lua",
+   "npcName": "Stormbreaker",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "oot/Styria_Fearnon.lua",
+   "npcName": "Styria Fearnon",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "oot/tainted_seafury_cyclops.lua",
+   "npcName": "tainted seafury cyclops",
+   "say": false,
+   "trade": false,
+   "death": true,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "oot/Tegea_Prendyn.lua",
+   "npcName": "Tegea Prendyn",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "oot/Toko_Binlittle.lua",
+   "npcName": "Toko Binlittle",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "oot/Zyle_Bensmill.lua",
+   "npcName": "Zyle Bensmill",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": true,
+   "signal": true
+  },
+  {
+   "source": "peq-quests",
+   "file": "oot/#A_Corrupted_Koalindl.lua",
+   "npcName": "A Corrupted Koalindl",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "oot/#Kaiaren.lua",
+   "npcName": "Kaiaren",
+   "say": true,
+   "trade": true,
+   "death": true,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "oot/#Marrey_McGrannel.pl",
+   "npcName": "Marrey McGrannel",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "oot/#Translocator_Narrik.pl",
+   "npcName": "Translocator Narrik",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "oot/Assistant_Jeyular.pl",
+   "npcName": "Assistant Jeyular",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "oot/a_buccaneer.pl",
+   "npcName": "a buccaneer",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "oot/a_lesser_spirit.pl",
+   "npcName": "a lesser spirit",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "oot/Capt_Surestout.pl",
+   "npcName": "Capt Surestout",
+   "say": false,
+   "trade": false,
+   "death": true,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "oot/Denken_Strongpick.pl",
+   "npcName": "Denken Strongpick",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "oot/Doran_Vargnus.pl",
+   "npcName": "Doran Vargnus",
+   "say": false,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "oot/Fendlemend_Figlefop.pl",
+   "npcName": "Fendlemend Figlefop",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "oot/Gubblegrot_Smashfist.lua",
+   "npcName": "Gubblegrot Smashfist",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "oot/Nerbilik.pl",
+   "npcName": "Nerbilik",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "oot/Oracle_of_K-Arnon.pl",
+   "npcName": "Oracle of K-Arnon",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "oot/player.pl",
+   "npcName": "player",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "oot/Raotin_teawel.pl",
+   "npcName": "Raotin teawel",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "oot/Sentry_Xyrin.lua",
+   "npcName": "Sentry Xyrin",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "oot/Styria_Fearnon.lua",
+   "npcName": "Styria Fearnon",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "oot/tainted_seafury_cyclops.pl",
+   "npcName": "tainted seafury cyclops",
+   "say": false,
+   "trade": false,
+   "death": true,
+   "timer": false,
+   "signal": false
+  }
+ ],
+ "issues": [
+  {
+   "code": "floorMismatch",
+   "ref": "takp:343195",
+   "detail": "z -16.6, surfaces [-352.2,-295.8,-31.6,486.9]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:343223",
+   "detail": "z 65.6, surfaces [-352.2,-295.8,49.7,486.9]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:343225",
+   "detail": "z 35.6, surfaces [-352.3,-295.8,19.2,486.9]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:343226",
+   "detail": "z 56.4, surfaces [-352.3,-295.8,39.2,486.9]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:343227",
+   "detail": "z 87.7, surfaces [-352.3,-295.8,70.6,486.9]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:343228",
+   "detail": "z 95, surfaces [-352.2,-295.8,132.2,486.9]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:343231",
+   "detail": "z 101.1, surfaces [-352.2,-295.8,76.1,486.9]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:343250",
+   "detail": "z 98.5, surfaces [-352.2,-295.8,80.3,486.9]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:343265",
+   "detail": "z 15, surfaces [-352.2,-295.8,-0.9,486.9]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:368013",
+   "detail": "z -20, surfaces [-352.2,-295.8,486.9]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:368014",
+   "detail": "z -20, surfaces [-352.2,-295.8,486.9]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:368015",
+   "detail": "z -20, surfaces [-352.2,-295.8,486.9]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:368016",
+   "detail": "z -20, surfaces [-352.2,-295.8,486.9]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:368239",
+   "detail": "z 0, surfaces [-352.2,-295.8,486.9]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:7642",
+   "detail": "z 163.8, surfaces [-352.2,-295.8,148,486.9]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:7655",
+   "detail": "z 60.8, surfaces [-352.2,-295.8,38.7,486.9]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:7661",
+   "detail": "z -7.4, surfaces [-352.2,-295.8,486.9]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:7715",
+   "detail": "z -16.8, surfaces [-352.2,-295.8,110.9,486.9]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:7813",
+   "detail": "z 58.38, surfaces [-352.2,-295.8,42.6,486.9]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:57771",
+   "detail": "z -18, surfaces [-352.2,-295.8,-46,486.9]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:57772",
+   "detail": "z -18, surfaces [-352.2,-295.8,-50.3,486.9]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:263912",
+   "detail": "z 120, surfaces [-352.2,-295.8,-5.6,486.9]"
+  }
+ ]
+}

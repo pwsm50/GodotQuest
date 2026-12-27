@@ -1,0 +1,870 @@
+{
+ "schemaVersion": 1,
+ "zone": "crushbone",
+ "chanceNotes": {
+  "chancePerEligibleRollPct": "weight share when a qualifying point or pool rolls",
+  "chancePerRandomKillPct": "share above multiplied by the pool share of all simultaneously alive spawns; assumes a full zone and a uniformly random victim; emulator-derived"
+ },
+ "rares": [
+  {
+   "name": "orc warlord",
+   "npcTypes": [
+    58002
+   ],
+   "levels": [
+    14,
+    16
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "shared entry at four points or fewer",
+   "appearances": [
+    {
+     "class": "roamingPlaceholder",
+     "group": "takp:g58002",
+     "points": [
+      "takp:328083"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 58002,
+       "name": "orc warlord",
+       "rawWeight": 25,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 58041,
+       "name": "orc emissary",
+       "rawWeight": 75,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 25,
+     "chancePerRandomKillPct": 0.26,
+     "respawnSeconds": [
+      600
+     ],
+     "varianceSeconds": [
+      60
+     ],
+     "grids": [
+      8
+     ],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 25% within 1 point. In play, 11 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": null,
+     "maintainerUpdated": "Aug 18th, 2020",
+     "url": "https://eqatlas.ca/crushbone",
+     "proves": "the name is on a page whose original date is not shown; not proof of the period"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Crushbone",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        192,
+        -22
+       ],
+       "pct": 100
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Rondo Dunfire",
+   "npcTypes": [
+    58010
+   ],
+   "levels": [
+    9,
+    10
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "stationaryPlaceholder",
+     "group": "takp:g214291",
+     "points": [
+      "takp:361443"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 58010,
+       "name": "Rondo Dunfire",
+       "rawWeight": 16,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 58029,
+       "name": "orc slaver",
+       "rawWeight": 16,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 58049,
+       "name": "an elven slave",
+       "rawWeight": 17,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 58052,
+       "name": "an elven slave",
+       "rawWeight": 17,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 58053,
+       "name": "an elven slave",
+       "rawWeight": 17,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 58054,
+       "name": "an elven slave",
+       "rawWeight": 17,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 16,
+     "chancePerRandomKillPct": 0.16,
+     "respawnSeconds": [
+      600
+     ],
+     "varianceSeconds": [
+      60
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 16% within 1 point. In play, 18 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": true,
+     "textDate": null,
+     "maintainerUpdated": "Aug 18th, 2020",
+     "url": "https://eqatlas.ca/crushbone",
+     "proves": "the name is on a page whose original date is not shown; not proof of the period"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Crushbone",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        97,
+        396
+       ],
+       "pct": 100
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Lord Darish",
+   "npcTypes": [
+    58028
+   ],
+   "levels": [
+    14,
+    14
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "stationaryPlaceholder",
+     "group": "takp:g58028",
+     "points": [
+      "takp:328073"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 58028,
+       "name": "Lord Darish",
+       "rawWeight": 35,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 58036,
+       "name": "orc legionnaire",
+       "rawWeight": 65,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 35,
+     "chancePerRandomKillPct": 0.36,
+     "respawnSeconds": [
+      600
+     ],
+     "varianceSeconds": [
+      60
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 35% within 1 point. In play, 7 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": true,
+     "textDate": null,
+     "maintainerUpdated": "Aug 18th, 2020",
+     "url": "https://eqatlas.ca/crushbone",
+     "proves": "the name is on a page whose original date is not shown; not proof of the period"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Crushbone",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        250,
+        90
+       ],
+       "pct": null
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "The Prophet",
+   "npcTypes": [
+    58031
+   ],
+   "levels": [
+    17,
+    18
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "stationaryPlaceholder",
+     "group": "takp:g214287",
+     "points": [
+      "takp:361412"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 58031,
+       "name": "The Prophet",
+       "rawWeight": 35,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 58038,
+       "name": "orc oracle",
+       "rawWeight": 65,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 35,
+     "chancePerRandomKillPct": 0.36,
+     "respawnSeconds": [
+      600
+     ],
+     "varianceSeconds": [
+      60
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 35% within 1 point. In play, 7 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": true,
+     "textDate": null,
+     "maintainerUpdated": "Aug 18th, 2020",
+     "url": "https://eqatlas.ca/crushbone",
+     "proves": "the name is on a page whose original date is not shown; not proof of the period"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Crushbone",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        86,
+        -62
+       ],
+       "pct": null
+      },
+      {
+       "loc": [
+        310,
+        20
+       ],
+       "pct": null
+      },
+      {
+       "loc": [
+        -6,
+        162
+       ],
+       "pct": null
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Emperor Crush",
+   "npcTypes": [
+    58032
+   ],
+   "levels": [
+    18,
+    18
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "fixed",
+     "group": "takp:g58032",
+     "points": [
+      "takp:328072"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 58032,
+       "name": "Emperor Crush",
+       "rawWeight": 100,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 100,
+     "chancePerRandomKillPct": 1.02,
+     "respawnSeconds": [
+      600
+     ],
+     "varianceSeconds": [
+      60
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "its own death",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Kill it, confirm the timer range, the exact place and that nothing else fills the point."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": true,
+     "textDate": null,
+     "maintainerUpdated": "Aug 18th, 2020",
+     "url": "https://eqatlas.ca/crushbone",
+     "proves": "the name is on a page whose original date is not shown; not proof of the period"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Crushbone",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        86,
+        -74
+       ],
+       "pct": null
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "orc taskmaster",
+   "npcTypes": [
+    58040
+   ],
+   "levels": [
+    12,
+    14
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "shared entry at four points or fewer",
+   "appearances": [
+    {
+     "class": "stationaryPlaceholder",
+     "group": "takp:g58040",
+     "points": [
+      "takp:328033"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 58036,
+       "name": "orc legionnaire",
+       "rawWeight": 40,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 58040,
+       "name": "orc taskmaster",
+       "rawWeight": 25,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 58062,
+       "name": "orc centurion",
+       "rawWeight": 35,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 25,
+     "chancePerRandomKillPct": 0.26,
+     "respawnSeconds": [
+      600
+     ],
+     "varianceSeconds": [
+      60
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 25% within 1 point. In play, 11 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": null,
+     "maintainerUpdated": "Aug 18th, 2020",
+     "url": "https://eqatlas.ca/crushbone",
+     "proves": "the name is on a page whose original date is not shown; not proof of the period"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Crushbone",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        245,
+        -152
+       ],
+       "pct": 50
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Orc Scoutsman",
+   "npcTypes": [
+    58042
+   ],
+   "levels": [
+    12,
+    12
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "fixed",
+     "group": "takp:g58042",
+     "points": [
+      "takp:328029"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 58042,
+       "name": "Orc Scoutsman",
+       "rawWeight": 100,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 100,
+     "chancePerRandomKillPct": 0,
+     "respawnSeconds": [
+      600
+     ],
+     "varianceSeconds": [
+      60
+     ],
+     "grids": [],
+     "classicEligible": false,
+     "chanceByHour": null,
+     "advancedBy": "its own death",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Kill it, confirm the timer range, the exact place and that nothing else fills the point."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": null,
+     "maintainerUpdated": "Aug 18th, 2020",
+     "url": "https://eqatlas.ca/crushbone",
+     "proves": "the name is on a page whose original date is not shown; not proof of the period"
+    },
+    "modernWiki": null
+   }
+  },
+  {
+   "name": "Orc Warden",
+   "npcTypes": [
+    58047
+   ],
+   "levels": [
+    14,
+    14
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "fixed",
+     "group": "takp:g58047",
+     "points": [
+      "takp:328030"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 58047,
+       "name": "Orc Warden",
+       "rawWeight": 100,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 100,
+     "chancePerRandomKillPct": 0,
+     "respawnSeconds": [
+      600
+     ],
+     "varianceSeconds": [
+      60
+     ],
+     "grids": [],
+     "classicEligible": false,
+     "chanceByHour": null,
+     "advancedBy": "its own death",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Kill it, confirm the timer range, the exact place and that nothing else fills the point."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": null,
+     "maintainerUpdated": "Aug 18th, 2020",
+     "url": "https://eqatlas.ca/crushbone",
+     "proves": "the name is on a page whose original date is not shown; not proof of the period"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Crushbone",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        107,
+        435
+       ],
+       "pct": 100
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Ambassador DVinn",
+   "npcTypes": [
+    58059
+   ],
+   "levels": [
+    19,
+    21
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "stationaryPlaceholder",
+     "group": "takp:g214290",
+     "points": [
+      "takp:361442"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 58059,
+       "name": "Ambassador DVinn",
+       "rawWeight": 25,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 58062,
+       "name": "orc centurion",
+       "rawWeight": 75,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 25,
+     "chancePerRandomKillPct": 0.26,
+     "respawnSeconds": [
+      600
+     ],
+     "varianceSeconds": [
+      60
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 25% within 1 point. In play, 11 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": null,
+     "maintainerUpdated": "Aug 18th, 2020",
+     "url": "https://eqatlas.ca/crushbone",
+     "proves": "the name is on a page whose original date is not shown; not proof of the period"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Crushbone",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        76,
+        -72
+       ],
+       "pct": 80
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Kelynn",
+   "npcTypes": [
+    58060
+   ],
+   "levels": [
+    9,
+    9
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "stationaryPlaceholder",
+     "group": "takp:g222469",
+     "points": [
+      "takp:328026"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 58049,
+       "name": "an elven slave",
+       "rawWeight": 20,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 58052,
+       "name": "an elven slave",
+       "rawWeight": 20,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 58053,
+       "name": "an elven slave",
+       "rawWeight": 20,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 58054,
+       "name": "an elven slave",
+       "rawWeight": 20,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 58060,
+       "name": "Kelynn",
+       "rawWeight": 20,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 20,
+     "chancePerRandomKillPct": 0.2,
+     "respawnSeconds": [
+      600
+     ],
+     "varianceSeconds": [
+      60
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 20% within 1 point. In play, 14 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [
+    {
+     "source": "peq-quests",
+     "file": "crushbone/player.lua",
+     "line": 6,
+     "call": "unique_spawn",
+     "x": 166.4,
+     "y": 153.3,
+     "z": 18.2,
+     "grid": 21
+    }
+   ],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": null,
+     "maintainerUpdated": "Aug 18th, 2020",
+     "url": "https://eqatlas.ca/crushbone",
+     "proves": "the name is on a page whose original date is not shown; not proof of the period"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Crushbone",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        3,
+        387
+       ],
+       "pct": 12
+      }
+     ]
+    }
+   }
+  }
+ ]
+}

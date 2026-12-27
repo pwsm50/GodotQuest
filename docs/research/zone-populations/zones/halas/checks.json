@@ -1,0 +1,1124 @@
+{
+ "schemaVersion": 1,
+ "zone": "halas",
+ "stats": {
+  "takpPoints": 79,
+  "takpGroups": 78,
+  "takpGrids": 5,
+  "takpWaypoints": 178,
+  "peqPoints": 69,
+  "peqGrids": 5,
+  "samePlace": 66,
+  "multiEntryGroups": 0,
+  "linkedPools": 0,
+  "rares": 5,
+  "laterOnlyPoints": 12,
+  "flaggedPoints": 0,
+  "byKind": {
+   "merchant": 42,
+   "questNpc": 14,
+   "invisibleTrigger": 2,
+   "trainer": 13,
+   "mob": 2,
+   "named": 5,
+   "banker": 1
+  },
+  "issues": {
+   "missingGrid": 19
+  }
+ },
+ "transform": {
+  "method": "share of spawn points with a surface 10 below to 3 above the origin in the extracted collision mesh, for all 8 axis conventions",
+  "verified": true,
+  "best": {
+   "sceneX": "-y",
+   "sceneZ": "x",
+   "supported": 78,
+   "tested": 79
+  },
+  "runnerUp": {
+   "sceneX": "-y",
+   "sceneZ": "-x",
+   "supported": 31
+  },
+  "recommendedGameMetres": "(-y, z, x) * 0.3048"
+ },
+ "crossCheck": {
+  "eqAtlas": {
+   "url": "https://eqatlas.ca/halas",
+   "textDate": null,
+   "mapDate": null,
+   "maintainerUpdated": "Aug 16th, 2020",
+   "types": null,
+   "notable": null,
+   "unmatchedTypes": null,
+   "unmatchedNotable": null
+  },
+  "eqlWiki": {
+   "url": "https://eqlwiki.com/Halas",
+   "zoneSpawnTimer": "24:00",
+   "unmatchedNotable": null
+  },
+  "wikiTimerTable": "24:00",
+  "modalRespawnSeconds": 1200
+ },
+ "scriptedSpawns": [
+  {
+   "call": "unique_spawn",
+   "npcTypeId": 29089,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 11,
+   "source": "takp-quests",
+   "file": "halas/Dargon.lua",
+   "name": "Arantir Karondor"
+  },
+  {
+   "call": "unique_spawn",
+   "npcTypeId": 29089,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 16,
+   "source": "takp-quests",
+   "file": "halas/Dargon.lua",
+   "name": "Arantir Karondor"
+  },
+  {
+   "call": "unique_spawn",
+   "npcTypeId": 29089,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 21,
+   "source": "takp-quests",
+   "file": "halas/Dargon.lua",
+   "name": "Arantir Karondor"
+  },
+  {
+   "call": "unique_spawn",
+   "npcTypeId": 29089,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 12,
+   "source": "peq-quests",
+   "file": "halas/Dargon.lua",
+   "name": "Arantir Karondor"
+  },
+  {
+   "call": "unique_spawn",
+   "npcTypeId": 29089,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 16,
+   "source": "peq-quests",
+   "file": "halas/Dargon.lua",
+   "name": "Arantir Karondor"
+  },
+  {
+   "call": "unique_spawn",
+   "npcTypeId": 29089,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 21,
+   "source": "peq-quests",
+   "file": "halas/Dargon.lua",
+   "name": "Arantir Karondor"
+  }
+ ],
+ "scripts": [
+  {
+   "source": "takp-quests",
+   "file": "halas/#Field_Priest_Keven.lua",
+   "npcName": "Field Priest Keven",
+   "say": false,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "halas/Adon_McMarrin.lua",
+   "npcName": "Adon McMarrin",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "halas/Alec_McMarrin.lua",
+   "npcName": "Alec McMarrin",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "halas/Andres_McMarrin.lua",
+   "npcName": "Andres McMarrin",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "halas/April.lua",
+   "npcName": "April",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "halas/Arantir_Karondor.lua",
+   "npcName": "Arantir Karondor",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "halas/Brandyn_McDonald.lua",
+   "npcName": "Brandyn McDonald",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "halas/Cappi_McTarnigal.lua",
+   "npcName": "Cappi McTarnigal",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "halas/Cian_McMarrin.lua",
+   "npcName": "Cian McMarrin",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "halas/Cindl.lua",
+   "npcName": "Cindl",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "halas/Clovan_McMarrin.lua",
+   "npcName": "Clovan McMarrin",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "halas/Dargon.lua",
+   "npcName": "Dargon",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "halas/Dargon_McPherson.lua",
+   "npcName": "Dargon McPherson",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "halas/Dok.lua",
+   "npcName": "Dok",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "halas/Dom_McMarrin.lua",
+   "npcName": "Dom McMarrin",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "halas/Dun_McDowell.lua",
+   "npcName": "Dun McDowell",
+   "say": false,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "halas/Elyn_Connoy.lua",
+   "npcName": "Elyn Connoy",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "halas/Garn_McMarrin.lua",
+   "npcName": "Garn McMarrin",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "halas/Gorth_Bearsoul.lua",
+   "npcName": "Gorth Bearsoul",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "halas/Greta_Terrilon.lua",
+   "npcName": "Greta Terrilon",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "halas/Hetie_McDonald.lua",
+   "npcName": "Hetie McDonald",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "halas/Holana_Oleary.lua",
+   "npcName": "Holana Oleary",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "halas/Hoyce_MacTaegan.lua",
+   "npcName": "Hoyce MacTaegan",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "halas/Jinkus_Felligan.lua",
+   "npcName": "Jinkus Felligan",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "halas/Kevan_McPherson.lua",
+   "npcName": "Kevan McPherson",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "halas/Kylan_O-Danos.lua",
+   "npcName": "Kylan O-Danos",
+   "say": false,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "halas/Lakgara_the_Righteous.lua",
+   "npcName": "Lakgara the Righteous",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "halas/Lish_McMarrin.lua",
+   "npcName": "Lish McMarrin",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "halas/Lysbith_McNaff.lua",
+   "npcName": "Lysbith McNaff",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "halas/Maggie_Shawnasy.lua",
+   "npcName": "Maggie Shawnasy",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "halas/Margyn_McCann.lua",
+   "npcName": "Margyn McCann",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "halas/Marton_Stringsinger.lua",
+   "npcName": "Marton Stringsinger",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "halas/Mils_McMarrin.lua",
+   "npcName": "Mils McMarrin",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "halas/Murtog_MacYee.lua",
+   "npcName": "Murtog MacYee",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": true
+  },
+  {
+   "source": "takp-quests",
+   "file": "halas/Nal_McMarrin.lua",
+   "npcName": "Nal McMarrin",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "halas/Oli_McMarrin.lua",
+   "npcName": "Oli McMarrin",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "halas/Quillion_O-Zinn.lua",
+   "npcName": "Quillion O-Zinn",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "halas/Renth_McLanis.lua",
+   "npcName": "Renth McLanis",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "halas/Shamus_Felligan.lua",
+   "npcName": "Shamus Felligan",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "halas/Skoni.lua",
+   "npcName": "Skoni",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "halas/Soulbinder_Jarle.lua",
+   "npcName": "Soulbinder Jarle",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "halas/Teria_O-Danos.lua",
+   "npcName": "Teria O-Danos",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "halas/Thadres_Thyme.lua",
+   "npcName": "Thadres Thyme",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "halas/Waltor_Felligan.lua",
+   "npcName": "Waltor Felligan",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "halas/Ysanna_MacGibbon.lua",
+   "npcName": "Ysanna MacGibbon",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": true
+  },
+  {
+   "source": "peq-quests",
+   "file": "halas/#Field_Priest_Keven.lua",
+   "npcName": "Field Priest Keven",
+   "say": false,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "halas/Alec_McMarrin.lua",
+   "npcName": "Alec McMarrin",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "halas/April.lua",
+   "npcName": "April",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "halas/Arantir_Karondor.lua",
+   "npcName": "Arantir Karondor",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "halas/Artisan_Kjell_Sunrunner.lua",
+   "npcName": "Artisan Kjell Sunrunner",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "halas/Balgros_McMichael.pl",
+   "npcName": "Balgros McMichael",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "halas/Brandyn_McDonald.lua",
+   "npcName": "Brandyn McDonald",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "halas/Cappi_McTarnigal.lua",
+   "npcName": "Cappi McTarnigal",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "halas/Cindl.lua",
+   "npcName": "Cindl",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "halas/Conladan_Kevellian.pl",
+   "npcName": "Conladan Kevellian",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "halas/Dargon.lua",
+   "npcName": "Dargon",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "halas/Dargon_McPherson.lua",
+   "npcName": "Dargon McPherson",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "halas/Dok.lua",
+   "npcName": "Dok",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "halas/Dun_McDowell.lua",
+   "npcName": "Dun McDowell",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "halas/Elyn_Connoy.lua",
+   "npcName": "Elyn Connoy",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "halas/Gorth_Bearsoul.lua",
+   "npcName": "Gorth Bearsoul",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "halas/Greta_Terrilon.lua",
+   "npcName": "Greta Terrilon",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "halas/Haladorf_Wuirgon.pl",
+   "npcName": "Haladorf Wuirgon",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "halas/Hetie_McDonald.lua",
+   "npcName": "Hetie McDonald",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "halas/Holana_Oleary.lua",
+   "npcName": "Holana Oleary",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "halas/Hoyce_MacTaegan.lua",
+   "npcName": "Hoyce MacTaegan",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "halas/Jinkus_Felligan.lua",
+   "npcName": "Jinkus Felligan",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "halas/Jowra_McGynnall.lua",
+   "npcName": "Jowra McGynnall",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "halas/Kevan_McPherson.lua",
+   "npcName": "Kevan McPherson",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "halas/Kylan_O-Danos.lua",
+   "npcName": "Kylan O-Danos",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "halas/Lakgara_the_Righteous.lua",
+   "npcName": "Lakgara the Righteous",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "halas/Lysbith_McNaff.lua",
+   "npcName": "Lysbith McNaff",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "halas/Margyn_McCann.lua",
+   "npcName": "Margyn McCann",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "halas/Marton_Stringsinger.lua",
+   "npcName": "Marton Stringsinger",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "halas/Mils_McMarrin.lua",
+   "npcName": "Mils McMarrin",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "halas/Murtog_MacYee.lua",
+   "npcName": "Murtog MacYee",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "halas/player.lua",
+   "npcName": "player",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "halas/Quillion_O-Zinn.lua",
+   "npcName": "Quillion O-Zinn",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "halas/Renth_McLanis.lua",
+   "npcName": "Renth McLanis",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "halas/Rollian_Galothar.pl",
+   "npcName": "Rollian Galothar",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "halas/Shamus_Felligan.lua",
+   "npcName": "Shamus Felligan",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "halas/Shanis_MacDarren.pl",
+   "npcName": "Shanis MacDarren",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "halas/Skoni.lua",
+   "npcName": "Skoni",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "halas/Soulbinder_Jarle.lua",
+   "npcName": "Soulbinder Jarle",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "halas/Teria_O-Danos.lua",
+   "npcName": "Teria O-Danos",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "halas/Thadres_Thyme.lua",
+   "npcName": "Thadres Thyme",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "halas/Waltor_Felligan.lua",
+   "npcName": "Waltor Felligan",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "halas/Ysanna_MacGibbon.lua",
+   "npcName": "Ysanna MacGibbon",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": true
+  }
+ ],
+ "issues": [
+  {
+   "code": "missingGrid",
+   "ref": "takp:grid 1",
+   "detail": "no waypoints"
+  },
+  {
+   "code": "missingGrid",
+   "ref": "takp:grid 7",
+   "detail": "no waypoints"
+  },
+  {
+   "code": "missingGrid",
+   "ref": "takp:grid 8",
+   "detail": "no waypoints"
+  },
+  {
+   "code": "missingGrid",
+   "ref": "takp:grid 9",
+   "detail": "no waypoints"
+  },
+  {
+   "code": "missingGrid",
+   "ref": "takp:grid 10",
+   "detail": "no waypoints"
+  },
+  {
+   "code": "missingGrid",
+   "ref": "takp:grid 11",
+   "detail": "no waypoints"
+  },
+  {
+   "code": "missingGrid",
+   "ref": "takp:grid 12",
+   "detail": "no waypoints"
+  },
+  {
+   "code": "missingGrid",
+   "ref": "takp:grid 13",
+   "detail": "no waypoints"
+  },
+  {
+   "code": "missingGrid",
+   "ref": "takp:grid 14",
+   "detail": "no waypoints"
+  },
+  {
+   "code": "missingGrid",
+   "ref": "takp:grid 15",
+   "detail": "no waypoints"
+  },
+  {
+   "code": "missingGrid",
+   "ref": "takp:grid 16",
+   "detail": "no waypoints"
+  },
+  {
+   "code": "missingGrid",
+   "ref": "peq:10070",
+   "detail": "grid 8 absent from export"
+  },
+  {
+   "code": "missingGrid",
+   "ref": "peq:10073",
+   "detail": "grid 9 absent from export"
+  },
+  {
+   "code": "missingGrid",
+   "ref": "peq:10077",
+   "detail": "grid 10 absent from export"
+  },
+  {
+   "code": "missingGrid",
+   "ref": "peq:10079",
+   "detail": "grid 11 absent from export"
+  },
+  {
+   "code": "missingGrid",
+   "ref": "peq:10083",
+   "detail": "grid 12 absent from export"
+  },
+  {
+   "code": "missingGrid",
+   "ref": "peq:10084",
+   "detail": "grid 13 absent from export"
+  },
+  {
+   "code": "missingGrid",
+   "ref": "peq:10085",
+   "detail": "grid 14 absent from export"
+  },
+  {
+   "code": "missingGrid",
+   "ref": "peq:10089",
+   "detail": "grid 15 absent from export"
+  }
+ ]
+}

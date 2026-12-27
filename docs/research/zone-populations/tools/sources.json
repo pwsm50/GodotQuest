@@ -1,0 +1,172 @@
+[
+ {
+  "id": "takp-2026-11-18",
+  "title": "EQMacEmu (TAKP) full database alkabor_2026-11-18-04_06",
+  "url": "https://github.com/EQMacEmu/Server/tree/main/utils/sql/database_full",
+  "revision": "alkabor_latest.zip sha256 86a0ad581b4b06e5054264be1d38ce28687607af6fadaf0f572f8957167a6a69",
+  "date": "2026-11-18",
+  "type": "emulator database",
+  "era": "targets the 2002 Mac client (Planes of Power), with expansion gates",
+  "weight": "Primary machine data. Not a launch dump."
+ },
+ {
+  "id": "quarm-2026-10-25",
+  "title": "Project Quarm database quarm_2026-10-25-22_33",
+  "url": "https://github.com/SecretsOTheP/EQMacEmu/tree/main/utils/sql/database_full",
+  "revision": "tar.gz sha256 4abb63f1b2e4804317a8ace4686ca0b2510574429371f3e49e0b9d1875586ba7",
+  "date": "2026-10-25",
+  "type": "emulator database",
+  "era": "TAKP descendant with its own classic phases and custom rules",
+  "weight": "Era-gating comparison only. Shares ancestry with TAKP, so agreement is not independent confirmation."
+ },
+ {
+  "id": "peq-export-2026-08-29",
+  "title": "ProjectEQ export in pwsm50/minecraft-rpg-mmo",
+  "url": "https://github.com/pwsm50/minecraft-rpg-mmo/tree/5e1fa29515bd3ee994645ffdfff607e09eef78c0/src/main/resources/data/rpgmmo/eq/zone_spawns",
+  "revision": "repo 5e1fa29515bd3ee994645ffdfff607e09eef78c0; files last changed 996d0a2 (2026-12-20)",
+  "date": "2026-08-29 dump",
+  "type": "emulator database export",
+  "era": "live-like modern database, later content filtered by the exporter",
+  "weight": "Secondary. The export drops group ids, spawn limits, hour windows, conditions, wander types and maximum levels."
+ },
+ {
+  "id": "takp-quests",
+  "title": "EQMacEmu quest scripts",
+  "url": "https://github.com/EQMacEmu/quests",
+  "revision": "32a97f184674f37eaba375fa0cbe50044386f6c8",
+  "date": "2026-11-23",
+  "type": "emulator scripts",
+  "era": "as TAKP",
+  "weight": "Direct trace of emulator triggers."
+ },
+ {
+  "id": "peq-quests",
+  "title": "ProjectEQ quest scripts",
+  "url": "https://github.com/ProjectEQ/projecteqquests",
+  "revision": "9ba36e4641b695b0120d08357808a683fb3e3995",
+  "date": "2026-12-25",
+  "type": "emulator scripts",
+  "era": "modern",
+  "weight": "Direct trace of emulator triggers."
+ },
+ {
+  "id": "eqmacemu-server",
+  "title": "EQMacEmu server source: spawngroup.cpp, spawn2.cpp, waypoints.cpp, common.h",
+  "url": "https://github.com/EQMacEmu/Server/tree/main/zone",
+  "revision": "main, fetched 2026-12-26",
+  "date": "2026-12-26",
+  "type": "emulator source",
+  "era": "rules, not history",
+  "weight": "Explains how to read the TAKP fields."
+ },
+ {
+  "id": "eq-atlas",
+  "title": "EQ Atlas, maintained copy",
+  "url": "https://eqatlas.ca",
+  "revision": "text and map dates are recorded per zone",
+  "date": "1999-2003 where a text date is shown; about 30 pages show only a 2020 maintainer edit",
+  "type": "contemporaneous player atlas",
+  "era": "per-page date",
+  "weight": "Best period roster used here, only where dated. No timers or rates."
+ },
+ {
+  "id": "eqlwiki",
+  "title": "EverQuest Legends Wiki",
+  "url": "https://eqlwiki.com",
+  "revision": "pages fetched 2026-12-26",
+  "date": "2026",
+  "type": "player wiki for a 2026 server, partly copied from the Project 1999 wiki",
+  "era": "modern server",
+  "weight": "Good controlled observations of the 2026 server. Not evidence for 1999."
+ },
+ {
+  "id": "eqlwiki-timeline",
+  "title": "EverQuest Legends Wiki timeline",
+  "url": "https://eqlwiki.com/Timeline",
+  "revision": "oldid 161878",
+  "date": "2026-07-24",
+  "type": "secondary timeline",
+  "era": "1999-2000 dates",
+  "weight": "Month precision."
+ },
+ {
+  "id": "bonzz-timeline",
+  "title": "Bonzz EverQuest time line with quoted patch notes",
+  "url": "https://www.bonzz.com/eqtimeline.htm",
+  "revision": "fetched 2026-12-26",
+  "date": "1999-2000 notes",
+  "type": "patch note compilation",
+  "era": "1999-2000",
+  "weight": "Quoted patch text. Secondary host."
+ },
+ {
+  "id": "eqemu-zone-changes",
+  "title": "EQEmu docs, classic zone changes",
+  "url": "https://docs.eqemu.dev/server/expansions/classic/zone-changes/",
+  "revision": "seen only as search extracts on 2026-12-26",
+  "date": null,
+  "type": "secondary compilation",
+  "era": "1999-2000",
+  "weight": "The page itself is blocked on this network."
+ },
+ {
+  "id": "allakhazam-quillmane",
+  "title": "Allakhazam comments on Quillmane and The Fabled Quillmane",
+  "url": "https://everquest.allakhazam.com/db/npc.html?id=3677",
+  "revision": "first two pages of 3677, first page of 14838, fetched 2026-12-26",
+  "date": "2005-2026 posts",
+  "type": "player reports",
+  "era": "live servers after 2005",
+  "weight": "Strong for the live cycle. No 1999-2002 posts were seen."
+ },
+ {
+  "id": "p99-search",
+  "title": "Project 1999 wiki and forum search extracts on Quillmane",
+  "url": "https://wiki.project1999.com/Quillmane",
+  "revision": "search extracts only, 2026-12-26",
+  "date": "2010-2022",
+  "type": "emulator player reports",
+  "era": "Project 1999",
+  "weight": "The site refuses automated reading, so only extracts were used."
+ },
+ {
+  "id": "local-mesh",
+  "title": "Locally extracted zone collision meshes and region trees",
+  "url": null,
+  "revision": "%APPDATA%/CampCheck/eq-assets/world, extracted 2026-12-19",
+  "date": "2026-12-19",
+  "type": "geometry",
+  "era": "installed client",
+  "weight": "Used read-only for transforms and floors. May include revamped geometry."
+ },
+ {
+  "id": "eqlwiki-timers",
+  "title": "EverQuest Legends Wiki, Zone Spawn Timers",
+  "url": "https://eqlwiki.com/Zone_Spawn_Timers",
+  "revision": "oldid 157132",
+  "date": "2026-07-14",
+  "type": "player wiki table",
+  "era": "Project 1999 and modern servers",
+  "weight": "Weak. The page carries its own unreliability warning."
+ },
+ {
+  "id": "prutz-maps",
+  "title": "Steve Prutz's EQ Map Preserve",
+  "url": "https://www.steveprutz.com/eq/",
+  "revision": "read 2026-12-26",
+  "date": "maps of about 1999-2002, few dated",
+  "type": "player maps",
+  "era": "launch to Velious",
+  "weight": "Good for presence and rough places. Year stamps are copyright years. No rates."
+ },
+ {
+  "id": "drexxell-sky",
+  "title": "Drexxell's EQ Plane of Sky Guide",
+  "url": "http://www.drexxell.net/eq/planeofsky.html",
+  "revision": "2006-07-21, read 2026-12-26",
+  "date": "2005-11 to 2006-07",
+  "type": "player raid guide",
+  "era": "live servers in 2006",
+  "weight": "Strong for 2006 chains and timers. Not evidence for 2000 rates."
+ }
+]

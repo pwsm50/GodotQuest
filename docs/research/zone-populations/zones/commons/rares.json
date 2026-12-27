@@ -1,0 +1,1246 @@
+{
+ "schemaVersion": 1,
+ "zone": "commons",
+ "chanceNotes": {
+  "chancePerEligibleRollPct": "weight share when a qualifying point or pool rolls",
+  "chancePerRandomKillPct": "share above multiplied by the pool share of all simultaneously alive spawns; assumes a full zone and a uniformly random victim; emulator-derived"
+ },
+ "rares": [
+  {
+   "name": "Sil Silverstar",
+   "npcTypes": [
+    21003
+   ],
+   "levels": [
+    30,
+    30
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "stationaryPlaceholder",
+     "group": "takp:g21090",
+     "points": [
+      "takp:327915"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 21003,
+       "name": "Sil Silverstar",
+       "rawWeight": 50,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 21090,
+       "name": "Shadow Treebright",
+       "rawWeight": 50,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 50,
+     "chancePerRandomKillPct": 0.35,
+     "respawnSeconds": [
+      360
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 50% within 1 point. In play, 5 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": null,
+     "maintainerUpdated": "Aug 15th, 2020",
+     "url": "https://eqatlas.ca/commons",
+     "proves": "the name is on a page whose original date is not shown; not proof of the period"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/West_Commonlands",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        378,
+        1406
+       ],
+       "pct": null
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "a griffin",
+   "npcTypes": [
+    21004
+   ],
+   "levels": [
+    33,
+    37
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "shared entry at four points or fewer",
+   "appearances": [
+    {
+     "class": "roamingPlaceholder",
+     "group": "takp:g448172",
+     "points": [
+      "takp:11448863",
+      "takp:11448864"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 21004,
+       "name": "a griffin",
+       "rawWeight": 5,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 21007,
+       "name": "a mist wolf",
+       "rawWeight": 30,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 21009,
+       "name": "a black bear",
+       "rawWeight": 20,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 21013,
+       "name": "a young kodiak",
+       "rawWeight": 15,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 21048,
+       "name": "an asp",
+       "rawWeight": 15,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 21098,
+       "name": "a kodiak",
+       "rawWeight": 15,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 5,
+     "chancePerRandomKillPct": 0.07,
+     "respawnSeconds": [
+      360
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "emulator picks a place inside the group's roam box",
+     "coexistence": "points are independent, so several members, including two of this named, can be alive unless the NPC has its own limit",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 5% within 1 point. In play, 59 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": null,
+     "maintainerUpdated": "Aug 15th, 2020",
+     "url": "https://eqatlas.ca/commons",
+     "proves": "the name is on a page whose original date is not shown; not proof of the period"
+    },
+    "modernWiki": null
+   }
+  },
+  {
+   "name": "a mist wolf",
+   "npcTypes": [
+    21007
+   ],
+   "levels": [
+    3,
+    5
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "shared entry at four points or fewer",
+   "appearances": [
+    {
+     "class": "roamingPlaceholder",
+     "group": "takp:g448172",
+     "points": [
+      "takp:11448863",
+      "takp:11448864"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 21004,
+       "name": "a griffin",
+       "rawWeight": 5,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 21007,
+       "name": "a mist wolf",
+       "rawWeight": 30,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 21009,
+       "name": "a black bear",
+       "rawWeight": 20,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 21013,
+       "name": "a young kodiak",
+       "rawWeight": 15,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 21048,
+       "name": "an asp",
+       "rawWeight": 15,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 21098,
+       "name": "a kodiak",
+       "rawWeight": 15,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 30,
+     "chancePerRandomKillPct": 0.42,
+     "respawnSeconds": [
+      360
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "emulator picks a place inside the group's roam box",
+     "coexistence": "points are independent, so several members, including two of this named, can be alive unless the NPC has its own limit",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 30% within 1 point. In play, 9 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": null,
+     "maintainerUpdated": "Aug 15th, 2020",
+     "url": "https://eqatlas.ca/commons",
+     "proves": "the name is on a page whose original date is not shown; not proof of the period"
+    },
+    "modernWiki": null
+   }
+  },
+  {
+   "name": "Simon Aldicott",
+   "npcTypes": [
+    21011
+   ],
+   "levels": [
+    65,
+    65
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "fixed",
+     "group": "takp:g21011",
+     "points": [
+      "takp:327998"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 21011,
+       "name": "Simon Aldicott",
+       "rawWeight": 100,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 100,
+     "chancePerRandomKillPct": 0,
+     "respawnSeconds": [
+      3600
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": false,
+     "chanceByHour": null,
+     "advancedBy": "its own death",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Kill it, confirm the timer range, the exact place and that nothing else fills the point."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": null,
+     "maintainerUpdated": "Aug 15th, 2020",
+     "url": "https://eqatlas.ca/commons",
+     "proves": "the name is on a page whose original date is not shown; not proof of the period"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/West_Commonlands",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        268,
+        2906
+       ],
+       "pct": null
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "a Dervish Thug",
+   "npcTypes": [
+    21015
+   ],
+   "levels": [
+    14,
+    18
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "shared entry at four points or fewer",
+   "appearances": [
+    {
+     "class": "stationaryPlaceholder",
+     "group": "takp:g222178",
+     "points": [
+      "takp:327966"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 21015,
+       "name": "a Dervish Thug",
+       "rawWeight": 13,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 21080,
+       "name": "a Dervish Cutthroat",
+       "rawWeight": 13,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 21156,
+       "name": "a Dervish Cutthroat",
+       "rawWeight": 10,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 21157,
+       "name": "a Dervish Cutthroat",
+       "rawWeight": 10,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 21158,
+       "name": "a Dervish Cutthroat",
+       "rawWeight": 8,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 21159,
+       "name": "a Dervish Cutthroat",
+       "rawWeight": 8,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 21160,
+       "name": "a Dervish Cutthroat",
+       "rawWeight": 7,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 21161,
+       "name": "a Dervish Cutthroat",
+       "rawWeight": 30,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 21162,
+       "name": "a Dervish Cutthroat",
+       "rawWeight": 1,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 13,
+     "chancePerRandomKillPct": 0.09,
+     "respawnSeconds": [
+      360
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 13% within 1 point. In play, 22 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": null,
+     "maintainerUpdated": "Aug 15th, 2020",
+     "url": "https://eqatlas.ca/commons",
+     "proves": "the name is on a page whose original date is not shown; not proof of the period"
+    },
+    "modernWiki": null
+   }
+  },
+  {
+   "name": "Ceel Moonwhisper",
+   "npcTypes": [
+    21029
+   ],
+   "levels": [
+    30,
+    30
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "stationaryPlaceholder",
+     "group": "takp:g21029",
+     "points": [
+      "takp:327916"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 21029,
+       "name": "Ceel Moonwhisper",
+       "rawWeight": 50,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 21122,
+       "name": "Cei Sunjumper",
+       "rawWeight": 50,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 50,
+     "chancePerRandomKillPct": 0.35,
+     "respawnSeconds": [
+      360
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 50% within 1 point. In play, 5 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": null,
+     "maintainerUpdated": "Aug 15th, 2020",
+     "url": "https://eqatlas.ca/commons",
+     "proves": "the name is on a page whose original date is not shown; not proof of the period"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/West_Commonlands",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        391,
+        1430
+       ],
+       "pct": 15
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "orc apprentice",
+   "npcTypes": [
+    21039
+   ],
+   "levels": [
+    1,
+    3
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "shared entry at four points or fewer",
+   "appearances": [
+    {
+     "class": "stationaryPlaceholder",
+     "group": "takp:g222179",
+     "points": [
+      "takp:327940",
+      "takp:327943"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 21039,
+       "name": "orc apprentice",
+       "rawWeight": 50,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 21097,
+       "name": "orc centurion",
+       "rawWeight": 50,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 50,
+     "chancePerRandomKillPct": 0.7,
+     "respawnSeconds": [
+      360
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "points are independent, so several members, including two of this named, can be alive unless the NPC has its own limit",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 50% within 1 point. In play, 5 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": null,
+     "maintainerUpdated": "Aug 15th, 2020",
+     "url": "https://eqatlas.ca/commons",
+     "proves": "the name is on a page whose original date is not shown; not proof of the period"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/West_Commonlands",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        1043,
+        2423
+       ],
+       "pct": 12
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Shadow Treebright",
+   "npcTypes": [
+    21090
+   ],
+   "levels": [
+    30,
+    30
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "stationaryPlaceholder",
+     "group": "takp:g21090",
+     "points": [
+      "takp:327915"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 21003,
+       "name": "Sil Silverstar",
+       "rawWeight": 50,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 21090,
+       "name": "Shadow Treebright",
+       "rawWeight": 50,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 50,
+     "chancePerRandomKillPct": 0.35,
+     "respawnSeconds": [
+      360
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 50% within 1 point. In play, 5 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": null,
+     "maintainerUpdated": "Aug 15th, 2020",
+     "url": "https://eqatlas.ca/commons",
+     "proves": "the name is on a page whose original date is not shown; not proof of the period"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/West_Commonlands",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        378,
+        1406
+       ],
+       "pct": 3
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Modren Fishcatcher",
+   "npcTypes": [
+    21095
+   ],
+   "levels": [
+    5,
+    7
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "fixed",
+     "group": "takp:g21095",
+     "points": [
+      "takp:327929"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 21095,
+       "name": "Modren Fishcatcher",
+       "rawWeight": 100,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 100,
+     "chancePerRandomKillPct": 0.7,
+     "respawnSeconds": [
+      360
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "its own death",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Kill it, confirm the timer range, the exact place and that nothing else fills the point."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": null,
+     "maintainerUpdated": "Aug 15th, 2020",
+     "url": "https://eqatlas.ca/commons",
+     "proves": "the name is on a page whose original date is not shown; not proof of the period"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/West_Commonlands",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        352,
+        2446
+       ],
+       "pct": null
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Cei Sunjumper",
+   "npcTypes": [
+    21122
+   ],
+   "levels": [
+    30,
+    30
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "stationaryPlaceholder",
+     "group": "takp:g21029",
+     "points": [
+      "takp:327916"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 21029,
+       "name": "Ceel Moonwhisper",
+       "rawWeight": 50,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 21122,
+       "name": "Cei Sunjumper",
+       "rawWeight": 50,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 50,
+     "chancePerRandomKillPct": 0.35,
+     "respawnSeconds": [
+      360
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 50% within 1 point. In play, 5 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": null,
+     "maintainerUpdated": "Aug 15th, 2020",
+     "url": "https://eqatlas.ca/commons",
+     "proves": "the name is on a page whose original date is not shown; not proof of the period"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/West_Commonlands",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        391,
+        1430
+       ],
+       "pct": 17
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "a werewolf",
+   "npcTypes": [
+    21146
+   ],
+   "levels": [
+    18,
+    22
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "shared entry at four points or fewer",
+   "appearances": [
+    {
+     "class": "roamingPlaceholder",
+     "group": "takp:g222507",
+     "points": [
+      "takp:368108"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 21005,
+       "name": "orc pawn",
+       "rawWeight": 20,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 21008,
+       "name": "a zombie",
+       "rawWeight": 5,
+       "hours": [
+        21,
+        5
+       ],
+       "classicEligible": true
+      },
+      {
+       "npc": 21016,
+       "name": "a plains cat",
+       "rawWeight": 20,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 21052,
+       "name": "a darkweed snake",
+       "rawWeight": 20,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 21094,
+       "name": "a zombie",
+       "rawWeight": 5,
+       "hours": [
+        21,
+        5
+       ],
+       "classicEligible": true
+      },
+      {
+       "npc": 21098,
+       "name": "a kodiak",
+       "rawWeight": 20,
+       "hours": [
+        6,
+        20
+       ],
+       "classicEligible": true
+      },
+      {
+       "npc": 21106,
+       "name": "a hill giant",
+       "rawWeight": 20,
+       "hours": [
+        6,
+        20
+       ],
+       "classicEligible": true
+      },
+      {
+       "npc": 21146,
+       "name": "a werewolf",
+       "rawWeight": 10,
+       "hours": [
+        21,
+        5
+       ],
+       "classicEligible": true
+      },
+      {
+       "npc": 21163,
+       "name": "a nightfall giant",
+       "rawWeight": 20,
+       "hours": [
+        21,
+        5
+       ],
+       "classicEligible": false
+      }
+     ],
+     "rollBasis": "classic-eligible entries only",
+     "chancePerEligibleRollPct": null,
+     "chancePerRandomKillPct": null,
+     "respawnSeconds": [
+      360
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": [
+      {
+       "fromHour": 1,
+       "toHour": 5,
+       "pct": 12.5
+      },
+      {
+       "fromHour": 6,
+       "toHour": 20,
+       "pct": 0
+      },
+      {
+       "fromHour": 21,
+       "toHour": 24,
+       "pct": 12.5
+      }
+     ],
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone; also the clock or script changes in clockRules",
+     "replacementPlacement": "emulator picks a place inside the group's roam box",
+     "coexistence": "only one occupant at a time",
+     "clockRules": [
+      {
+       "condition": 1,
+       "name": "CommonsNightMobs",
+       "bootValue": 1,
+       "onChange": "removes the living mob and, when switching on, rolls at once",
+       "events": [
+        {
+         "hour": 21,
+         "minute": 1,
+         "setsValue": 1
+        },
+        {
+         "hour": 7,
+         "minute": 0,
+         "setsValue": 0
+        }
+       ]
+      }
+     ],
+     "testPlan": "Force each hour window and confirm the eligible list and weights change at the listed hours."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": null,
+     "maintainerUpdated": "Aug 15th, 2020",
+     "url": "https://eqatlas.ca/commons",
+     "proves": "the name is on a page whose original date is not shown; not proof of the period"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/West_Commonlands",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        -3843,
+        -3875
+       ],
+       "pct": 50
+      },
+      {
+       "loc": [
+        -515,
+        -800
+       ],
+       "pct": null
+      },
+      {
+       "loc": [
+        -1200,
+        -1000
+       ],
+       "pct": null
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "a nightfall giant",
+   "npcTypes": [
+    21163
+   ],
+   "levels": [
+    33,
+    37
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "shared entry at four points or fewer",
+   "appearances": [
+    {
+     "class": "roamingPlaceholder",
+     "group": "takp:g222507",
+     "points": [
+      "takp:368108"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 21005,
+       "name": "orc pawn",
+       "rawWeight": 20,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 21008,
+       "name": "a zombie",
+       "rawWeight": 5,
+       "hours": [
+        21,
+        5
+       ],
+       "classicEligible": true
+      },
+      {
+       "npc": 21016,
+       "name": "a plains cat",
+       "rawWeight": 20,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 21052,
+       "name": "a darkweed snake",
+       "rawWeight": 20,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 21094,
+       "name": "a zombie",
+       "rawWeight": 5,
+       "hours": [
+        21,
+        5
+       ],
+       "classicEligible": true
+      },
+      {
+       "npc": 21098,
+       "name": "a kodiak",
+       "rawWeight": 20,
+       "hours": [
+        6,
+        20
+       ],
+       "classicEligible": true
+      },
+      {
+       "npc": 21106,
+       "name": "a hill giant",
+       "rawWeight": 20,
+       "hours": [
+        6,
+        20
+       ],
+       "classicEligible": true
+      },
+      {
+       "npc": 21146,
+       "name": "a werewolf",
+       "rawWeight": 10,
+       "hours": [
+        21,
+        5
+       ],
+       "classicEligible": true
+      },
+      {
+       "npc": 21163,
+       "name": "a nightfall giant",
+       "rawWeight": 20,
+       "hours": [
+        21,
+        5
+       ],
+       "classicEligible": false
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": null,
+     "chancePerRandomKillPct": null,
+     "respawnSeconds": [
+      360
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": false,
+     "chanceByHour": [
+      {
+       "fromHour": 1,
+       "toHour": 5,
+       "pct": 20
+      },
+      {
+       "fromHour": 6,
+       "toHour": 20,
+       "pct": 0
+      },
+      {
+       "fromHour": 21,
+       "toHour": 24,
+       "pct": 20
+      }
+     ],
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone; also the clock or script changes in clockRules",
+     "replacementPlacement": "emulator picks a place inside the group's roam box",
+     "coexistence": "only one occupant at a time",
+     "clockRules": [
+      {
+       "condition": 1,
+       "name": "CommonsNightMobs",
+       "bootValue": 1,
+       "onChange": "removes the living mob and, when switching on, rolls at once",
+       "events": [
+        {
+         "hour": 21,
+         "minute": 1,
+         "setsValue": 1
+        },
+        {
+         "hour": 7,
+         "minute": 0,
+         "setsValue": 0
+        }
+       ]
+      }
+     ],
+     "testPlan": "Force each hour window and confirm the eligible list and weights change at the listed hours."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": null,
+     "maintainerUpdated": "Aug 15th, 2020",
+     "url": "https://eqatlas.ca/commons",
+     "proves": "the name is on a page whose original date is not shown; not proof of the period"
+    },
+    "modernWiki": null
+   }
+  }
+ ]
+}

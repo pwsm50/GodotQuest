@@ -1,0 +1,16 @@
+{
+ "schemaVersion": 1,
+ "zone": "kerraridge",
+ "axes": "server X, Y, Z",
+ "notes": "Landmark names from map labels and wiki keys come from later or modern sources. They describe a place, not proof that it looked the same in 1999.",
+ "exitCheck": {"mapExits":1,"agreeWithDatabase":1,"conflicting":[],"notStoredInDatabase":[],"mapLabelsRejected":false},
+ "lifts": [],
+ "landmarks": [
+  {"name":"zone line to Toxxulia Forest","kind":"exit","x":-928.4,"y":412.7,"z":19.2,"radius":87,"source":"map label"},
+  {"name":"Castle throne room (High Princess Mitty)","kind":"place","x":407,"y":508,"z":19.7,"radius":62,"source":"wiki map key, placed at the spawn point of high princess mitty"},
+  {"name":"Lord Gongo's grass hut","kind":"place","x":378,"y":905,"z":9.7,"radius":62,"source":"wiki map key, placed at the spawn point of lord gongo"},
+  {"name":"Basement of the far north building","kind":"place","x":348,"y":903,"z":-6.2,"radius":62,"source":"wiki map key, placed at the spawn point of the kerran sharr"},
+  {"name":"Urkath Greyface's hut","kind":"place","x":155,"y":300,"z":null,"radius":60,"source":"player map kerra_isle_dragan.jpg, read off its grid"},
+  {"name":"Tiger pit island","kind":"place","x":-150,"y":-480,"z":null,"radius":150,"source":"player map kerra_isle_dragan.jpg, read off its grid"}
+ ]
+}

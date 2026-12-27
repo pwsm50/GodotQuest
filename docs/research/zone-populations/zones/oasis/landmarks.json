@@ -1,0 +1,11 @@
+{
+ "schemaVersion": 1,
+ "zone": "oasis",
+ "axes": "server X, Y, Z",
+ "notes": "Landmark names from map labels and wiki keys come from later or modern sources. They describe a place, not proof that it looked the same in 1999.",
+ "exitCheck": {"mapExits":2,"agreeWithDatabase":1,"conflicting":["to The Northern Desert of Ro"],"notStoredInDatabase":[],"mapLabelsRejected":false},
+ "lifts": [],
+ "landmarks": [
+  {"name":"zone line to The Southern Desert of Ro","kind":"exit","x":169,"y":-1859.5,"z":1.6,"radius":206,"source":"map label"}
+ ]
+}

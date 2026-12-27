@@ -1,0 +1,928 @@
+{
+ "schemaVersion": 1,
+ "zone": "fearplane",
+ "stats": {
+  "takpPoints": 170,
+  "takpGroups": 54,
+  "takpGrids": 34,
+  "takpWaypoints": 2841,
+  "peqPoints": 7,
+  "peqGrids": 3,
+  "samePlace": 5,
+  "multiEntryGroups": 16,
+  "linkedPools": 0,
+  "rares": 9,
+  "laterOnlyPoints": 10,
+  "flaggedPoints": 0,
+  "byKind": {
+   "mob": 123,
+   "named": 37,
+   "animal": 8,
+   "questNpc": 2
+  },
+  "issues": {
+   "weightSum": 5,
+   "floorMismatch": 10,
+   "duplicatePoint": 1
+  }
+ },
+ "transform": {
+  "method": "share of spawn points with a surface 10 below to 3 above the origin in the extracted collision mesh, for all 8 axis conventions",
+  "verified": true,
+  "best": {
+   "sceneX": "-y",
+   "sceneZ": "x",
+   "supported": 162,
+   "tested": 170
+  },
+  "runnerUp": {
+   "sceneX": "-y",
+   "sceneZ": "-x",
+   "supported": 53
+  },
+  "recommendedGameMetres": "(-y, z, x) * 0.3048"
+ },
+ "crossCheck": {
+  "eqAtlas": null,
+  "eqlWiki": {
+   "url": "https://eqlwiki.com/Plane_of_Fear",
+   "zoneSpawnTimer": null,
+   "unmatchedNotable": null
+  },
+  "wikiTimerTable": "8:00:00",
+  "modalRespawnSeconds": 43200
+ },
+ "scriptedSpawns": [
+  {
+   "call": "spawn2",
+   "npcTypeId": 72106,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 7,
+   "source": "takp-quests",
+   "file": "fearplane/a_broken_golem.lua",
+   "name": "an enraged golem"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 72105,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 12,
+   "source": "takp-quests",
+   "file": "fearplane/Dread.lua",
+   "name": "Iksar broodling"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 72105,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 12,
+   "source": "takp-quests",
+   "file": "fearplane/Fright.lua",
+   "name": "Iksar broodling"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 72105,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 12,
+   "source": "takp-quests",
+   "file": "fearplane/Terror.lua",
+   "name": "Iksar broodling"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 72106,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 8,
+   "source": "peq-quests",
+   "file": "fearplane/a_broken_golem.lua",
+   "name": "an enraged golem"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 72108,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 21,
+   "source": "peq-quests",
+   "file": "fearplane/a_scareling.lua",
+   "name": null
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": null,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 18,
+   "source": "peq-quests",
+   "file": "fearplane/Dread.lua",
+   "name": null
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 72069,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 3,
+   "source": "peq-quests",
+   "file": "fearplane/Enraged_Imp.lua",
+   "name": null
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": null,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 18,
+   "source": "peq-quests",
+   "file": "fearplane/Fright.lua",
+   "name": null
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 72068,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": 0,
+   "line": 16,
+   "source": "peq-quests",
+   "file": "fearplane/Ireblind_Imp.lua",
+   "name": null
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 72068,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": 0,
+   "line": 17,
+   "source": "peq-quests",
+   "file": "fearplane/Ireblind_Imp.lua",
+   "name": null
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 72068,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": 0,
+   "line": 18,
+   "source": "peq-quests",
+   "file": "fearplane/Ireblind_Imp.lua",
+   "name": null
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 72068,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": 0,
+   "line": 24,
+   "source": "peq-quests",
+   "file": "fearplane/Ireblind_Imp.lua",
+   "name": null
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 72068,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": 0,
+   "line": 25,
+   "source": "peq-quests",
+   "file": "fearplane/Ireblind_Imp.lua",
+   "name": null
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 72068,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": 0,
+   "line": 26,
+   "source": "peq-quests",
+   "file": "fearplane/Ireblind_Imp.lua",
+   "name": null
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 72068,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": 0,
+   "line": 32,
+   "source": "peq-quests",
+   "file": "fearplane/Ireblind_Imp.lua",
+   "name": null
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 72068,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": 0,
+   "line": 33,
+   "source": "peq-quests",
+   "file": "fearplane/Ireblind_Imp.lua",
+   "name": null
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 72068,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": 0,
+   "line": 34,
+   "source": "peq-quests",
+   "file": "fearplane/Ireblind_Imp.lua",
+   "name": null
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": null,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 18,
+   "source": "peq-quests",
+   "file": "fearplane/Terror.lua",
+   "name": null
+  }
+ ],
+ "scripts": [
+  {
+   "source": "takp-quests",
+   "file": "fearplane/Amygdalan_knight.lua",
+   "npcName": "Amygdalan knight",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": true
+  },
+  {
+   "source": "takp-quests",
+   "file": "fearplane/Amygdalan_warrior.lua",
+   "npcName": "Amygdalan warrior",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": true
+  },
+  {
+   "source": "takp-quests",
+   "file": "fearplane/a_boogeyman.lua",
+   "npcName": "a boogeyman",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": true
+  },
+  {
+   "source": "takp-quests",
+   "file": "fearplane/a_broken_golem.lua",
+   "npcName": "a broken golem",
+   "say": false,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "fearplane/a_decrepit_warder.lua",
+   "npcName": "a decrepit warder",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": true
+  },
+  {
+   "source": "takp-quests",
+   "file": "fearplane/a_dracoliche.lua",
+   "npcName": "a dracoliche",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": true
+  },
+  {
+   "source": "takp-quests",
+   "file": "fearplane/a_fetid_fiend.lua",
+   "npcName": "a fetid fiend",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": true
+  },
+  {
+   "source": "takp-quests",
+   "file": "fearplane/a_frightfinger.lua",
+   "npcName": "a frightfinger",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": true
+  },
+  {
+   "source": "takp-quests",
+   "file": "fearplane/a_glare_lord.lua",
+   "npcName": "a glare lord",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": true
+  },
+  {
+   "source": "takp-quests",
+   "file": "fearplane/a_gorgon.lua",
+   "npcName": "a gorgon",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": true
+  },
+  {
+   "source": "takp-quests",
+   "file": "fearplane/a_nightmare.lua",
+   "npcName": "a nightmare",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": true
+  },
+  {
+   "source": "takp-quests",
+   "file": "fearplane/a_phantasm.lua",
+   "npcName": "a phantasm",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": true
+  },
+  {
+   "source": "takp-quests",
+   "file": "fearplane/a_samhain.lua",
+   "npcName": "a samhain",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": true
+  },
+  {
+   "source": "takp-quests",
+   "file": "fearplane/a_scareling.lua",
+   "npcName": "a scareling",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": true
+  },
+  {
+   "source": "takp-quests",
+   "file": "fearplane/a_shiverback.lua",
+   "npcName": "a shiverback",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": true
+  },
+  {
+   "source": "takp-quests",
+   "file": "fearplane/a_spinechiller_spider.lua",
+   "npcName": "a spinechiller spider",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": true
+  },
+  {
+   "source": "takp-quests",
+   "file": "fearplane/a_tentacle_tormentor.lua",
+   "npcName": "a tentacle tormentor",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": true
+  },
+  {
+   "source": "takp-quests",
+   "file": "fearplane/a_turmoil_toad.lua",
+   "npcName": "a turmoil toad",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": true
+  },
+  {
+   "source": "takp-quests",
+   "file": "fearplane/a_worry_wraith.lua",
+   "npcName": "a worry wraith",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": true
+  },
+  {
+   "source": "takp-quests",
+   "file": "fearplane/Cazic_Thule.lua",
+   "npcName": "Cazic Thule",
+   "say": true,
+   "trade": true,
+   "death": true,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "fearplane/Dread.lua",
+   "npcName": "Dread",
+   "say": false,
+   "trade": false,
+   "death": true,
+   "timer": false,
+   "signal": true
+  },
+  {
+   "source": "takp-quests",
+   "file": "fearplane/Fright.lua",
+   "npcName": "Fright",
+   "say": false,
+   "trade": false,
+   "death": true,
+   "timer": false,
+   "signal": true
+  },
+  {
+   "source": "takp-quests",
+   "file": "fearplane/Irak_Altil.lua",
+   "npcName": "Irak Altil",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "fearplane/phoboplasm.lua",
+   "npcName": "phoboplasm",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": true,
+   "signal": true
+  },
+  {
+   "source": "takp-quests",
+   "file": "fearplane/Terror.lua",
+   "npcName": "Terror",
+   "say": false,
+   "trade": false,
+   "death": true,
+   "timer": false,
+   "signal": true
+  },
+  {
+   "source": "takp-quests",
+   "file": "fearplane/Wraith_of_a_Shissar.lua",
+   "npcName": "Wraith of a Shissar",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": true
+  },
+  {
+   "source": "peq-quests",
+   "file": "fearplane/Amygdalan_knight.lua",
+   "npcName": "Amygdalan knight",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": true
+  },
+  {
+   "source": "peq-quests",
+   "file": "fearplane/Amygdalan_warrior.lua",
+   "npcName": "Amygdalan warrior",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": true
+  },
+  {
+   "source": "peq-quests",
+   "file": "fearplane/a_boogeyman.lua",
+   "npcName": "a boogeyman",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": true
+  },
+  {
+   "source": "peq-quests",
+   "file": "fearplane/a_broken_golem.lua",
+   "npcName": "a broken golem",
+   "say": false,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "fearplane/a_decrepit_warder.lua",
+   "npcName": "a decrepit warder",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": true
+  },
+  {
+   "source": "peq-quests",
+   "file": "fearplane/a_dracoliche.lua",
+   "npcName": "a dracoliche",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": true
+  },
+  {
+   "source": "peq-quests",
+   "file": "fearplane/a_fetid_fiend.lua",
+   "npcName": "a fetid fiend",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": true
+  },
+  {
+   "source": "peq-quests",
+   "file": "fearplane/a_frightfinger.lua",
+   "npcName": "a frightfinger",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": true
+  },
+  {
+   "source": "peq-quests",
+   "file": "fearplane/a_glare_lord.lua",
+   "npcName": "a glare lord",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": true
+  },
+  {
+   "source": "peq-quests",
+   "file": "fearplane/a_gorgon.lua",
+   "npcName": "a gorgon",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": true
+  },
+  {
+   "source": "peq-quests",
+   "file": "fearplane/a_nightmare.lua",
+   "npcName": "a nightmare",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": true
+  },
+  {
+   "source": "peq-quests",
+   "file": "fearplane/a_phantasm.lua",
+   "npcName": "a phantasm",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": true
+  },
+  {
+   "source": "peq-quests",
+   "file": "fearplane/a_samhain.lua",
+   "npcName": "a samhain",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": true
+  },
+  {
+   "source": "peq-quests",
+   "file": "fearplane/a_scareling.lua",
+   "npcName": "a scareling",
+   "say": false,
+   "trade": false,
+   "death": true,
+   "timer": false,
+   "signal": true
+  },
+  {
+   "source": "peq-quests",
+   "file": "fearplane/a_shiverback.lua",
+   "npcName": "a shiverback",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": true
+  },
+  {
+   "source": "peq-quests",
+   "file": "fearplane/a_spinechiller_spider.lua",
+   "npcName": "a spinechiller spider",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": true
+  },
+  {
+   "source": "peq-quests",
+   "file": "fearplane/a_tentacle_tormentor.lua",
+   "npcName": "a tentacle tormentor",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": true
+  },
+  {
+   "source": "peq-quests",
+   "file": "fearplane/a_turmoil_toad.lua",
+   "npcName": "a turmoil toad",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": true
+  },
+  {
+   "source": "peq-quests",
+   "file": "fearplane/a_worry_wraith.lua",
+   "npcName": "a worry wraith",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": true
+  },
+  {
+   "source": "peq-quests",
+   "file": "fearplane/Cazic_Thule.lua",
+   "npcName": "Cazic Thule",
+   "say": true,
+   "trade": true,
+   "death": true,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "fearplane/Dread.lua",
+   "npcName": "Dread",
+   "say": false,
+   "trade": false,
+   "death": true,
+   "timer": false,
+   "signal": true
+  },
+  {
+   "source": "peq-quests",
+   "file": "fearplane/Enraged_Imp.lua",
+   "npcName": "Enraged Imp",
+   "say": false,
+   "trade": false,
+   "death": true,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "fearplane/Fright.lua",
+   "npcName": "Fright",
+   "say": false,
+   "trade": false,
+   "death": true,
+   "timer": false,
+   "signal": true
+  },
+  {
+   "source": "peq-quests",
+   "file": "fearplane/Irak_Altil.lua",
+   "npcName": "Irak Altil",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "fearplane/Ireblind_Imp.lua",
+   "npcName": "Ireblind Imp",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "fearplane/phoboplasm.lua",
+   "npcName": "phoboplasm",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": true
+  },
+  {
+   "source": "peq-quests",
+   "file": "fearplane/Terror.lua",
+   "npcName": "Terror",
+   "say": false,
+   "trade": false,
+   "death": true,
+   "timer": false,
+   "signal": true
+  },
+  {
+   "source": "peq-quests",
+   "file": "fearplane/Wraith_of_a_Shissar.lua",
+   "npcName": "Wraith of a Shissar",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": true
+  }
+ ],
+ "issues": [
+  {
+   "code": "weightSum",
+   "ref": "takp:g72003",
+   "detail": "raw weights total 200"
+  },
+  {
+   "code": "weightSum",
+   "ref": "takp:g72004",
+   "detail": "raw weights total 200"
+  },
+  {
+   "code": "weightSum",
+   "ref": "takp:g72002",
+   "detail": "raw weights total 200"
+  },
+  {
+   "code": "weightSum",
+   "ref": "takp:g72000",
+   "detail": "raw weights total 200"
+  },
+  {
+   "code": "weightSum",
+   "ref": "takp:g222291",
+   "detail": "raw weights total 200"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:364411",
+   "detail": "z 105.5, surfaces [-54.3,21.6,50.6,108.9,213.1,233.7,401.3]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:364413",
+   "detail": "z 60.2, surfaces [-54.3,21.6,40.6,401.3]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:364493",
+   "detail": "z 10.1, surfaces [-54.3,-2.9,-0.6,401.3]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:364530",
+   "detail": "z 49.2, surfaces [-54.3,33.2,401.3]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:364559",
+   "detail": "z 64.9, surfaces [-54.3,10.7,401.3]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:364568",
+   "detail": "z 125.2, surfaces [-54.3,92.7,101.3,102.8,112.8,401.3]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:364569",
+   "detail": "z 153.2, surfaces [-54.3,104.9,111.7,121.9,132,142,401.3]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:365029",
+   "detail": "z 7.4, surfaces [-54.3,-2.9,401.3]"
+  },
+  {
+   "code": "duplicatePoint",
+   "ref": "takp:368063",
+   "detail": "same group and place as takp:364422"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:13816",
+   "detail": "z 18.88, surfaces [-54.3,-6.1,401.3]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:72020",
+   "detail": "z 125.25, surfaces [-54.3,92.7,101.3,102.8,112.8,401.3]"
+  }
+ ]
+}

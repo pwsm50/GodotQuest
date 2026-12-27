@@ -1,0 +1,3699 @@
+{
+ "schemaVersion": 1,
+ "zone": "mistmoore",
+ "chanceNotes": {
+  "chancePerEligibleRollPct": "weight share when a qualifying point or pool rolls",
+  "chancePerRandomKillPct": "share above multiplied by the pool share of all simultaneously alive spawns; assumes a full zone and a uniformly random victim; emulator-derived"
+ },
+ "rares": [
+  {
+   "name": "a dark librarian",
+   "npcTypes": [
+    59008
+   ],
+   "levels": [
+    32,
+    33
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "shared entry at four points or fewer",
+   "appearances": [
+    {
+     "class": "stationaryPlaceholder",
+     "group": "takp:g223456",
+     "points": [
+      "takp:340961"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 59002,
+       "name": "a deathly usher",
+       "rawWeight": 25,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 59008,
+       "name": "a dark librarian",
+       "rawWeight": 25,
+       "hours": null,
+       "classicEligible": false
+      },
+      {
+       "npc": 59012,
+       "name": "a deathly herald",
+       "rawWeight": 25,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 59122,
+       "name": "a deathly harbinger",
+       "rawWeight": 25,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 25,
+     "chancePerRandomKillPct": 0,
+     "respawnSeconds": [
+      1400
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": false,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 25% within 1 point. In play, 11 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": null,
+     "maintainerUpdated": "Aug 26th, 2020",
+     "url": "https://eqatlas.ca/mistmoore",
+     "proves": "the name is on a page whose original date is not shown; not proof of the period"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Castle_Mistmoore",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        -67,
+        96
+       ],
+       "pct": null
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "a vampire oracle",
+   "npcTypes": [
+    59009
+   ],
+   "levels": [
+    32,
+    32
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "shared entry at four points or fewer",
+   "appearances": [
+    {
+     "class": "stationaryPlaceholder",
+     "group": "takp:g59117",
+     "points": [
+      "takp:340981"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 59009,
+       "name": "a vampire oracle",
+       "rawWeight": 100,
+       "hours": [
+        19,
+        4
+       ],
+       "classicEligible": true
+      },
+      {
+       "npc": 59117,
+       "name": "a negotiator",
+       "rawWeight": 100,
+       "hours": [
+        5,
+        18
+       ],
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": null,
+     "chancePerRandomKillPct": null,
+     "respawnSeconds": [
+      1400
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": [
+      {
+       "fromHour": 1,
+       "toHour": 4,
+       "pct": 100
+      },
+      {
+       "fromHour": 5,
+       "toHour": 18,
+       "pct": 0
+      },
+      {
+       "fromHour": 19,
+       "toHour": 24,
+       "pct": 100
+      }
+     ],
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Force each hour window and confirm the eligible list and weights change at the listed hours."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": null,
+     "maintainerUpdated": "Aug 26th, 2020",
+     "url": "https://eqatlas.ca/mistmoore",
+     "proves": "the name is on a page whose original date is not shown; not proof of the period"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Castle_Mistmoore",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        -138,
+        -115
+       ],
+       "pct": 100
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "a vampire noble",
+   "npcTypes": [
+    59010
+   ],
+   "levels": [
+    31,
+    33
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "shared entry at four points or fewer",
+   "appearances": [
+    {
+     "class": "stationaryPlaceholder",
+     "group": "takp:g59046",
+     "points": [
+      "takp:340972"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 59010,
+       "name": "a vampire noble",
+       "rawWeight": 100,
+       "hours": [
+        19,
+        4
+       ],
+       "classicEligible": true
+      },
+      {
+       "npc": 59046,
+       "name": "a dark elf noble",
+       "rawWeight": 100,
+       "hours": [
+        5,
+        18
+       ],
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": null,
+     "chancePerRandomKillPct": null,
+     "respawnSeconds": [
+      1400
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": [
+      {
+       "fromHour": 1,
+       "toHour": 4,
+       "pct": 100
+      },
+      {
+       "fromHour": 5,
+       "toHour": 18,
+       "pct": 0
+      },
+      {
+       "fromHour": 19,
+       "toHour": 24,
+       "pct": 100
+      }
+     ],
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Force each hour window and confirm the eligible list and weights change at the listed hours."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": null,
+     "maintainerUpdated": "Aug 26th, 2020",
+     "url": "https://eqatlas.ca/mistmoore",
+     "proves": "the name is on a page whose original date is not shown; not proof of the period"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Castle_Mistmoore",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        -117,
+        -105
+       ],
+       "pct": 100
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "a gypsy musician",
+   "npcTypes": [
+    59015
+   ],
+   "levels": [
+    29,
+    31
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "shared entry at four points or fewer",
+   "appearances": [
+    {
+     "class": "stationaryPlaceholder",
+     "group": "takp:g59015",
+     "points": [
+      "takp:340953",
+      "takp:340968"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 59015,
+       "name": "a gypsy musician",
+       "rawWeight": 100,
+       "hours": [
+        5,
+        18
+       ],
+       "classicEligible": true
+      },
+      {
+       "npc": 59111,
+       "name": "a werewolf",
+       "rawWeight": 100,
+       "hours": [
+        19,
+        4
+       ],
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": null,
+     "chancePerRandomKillPct": null,
+     "respawnSeconds": [
+      1400
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": [
+      {
+       "fromHour": 1,
+       "toHour": 4,
+       "pct": 0
+      },
+      {
+       "fromHour": 5,
+       "toHour": 18,
+       "pct": 100
+      },
+      {
+       "fromHour": 19,
+       "toHour": 24,
+       "pct": 0
+      }
+     ],
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "points are independent, so several members, including two of this named, can be alive unless the NPC has its own limit",
+     "clockRules": null,
+     "testPlan": "Force each hour window and confirm the eligible list and weights change at the listed hours."
+    },
+    {
+     "class": "stationaryPlaceholder",
+     "group": "takp:g222151",
+     "points": [
+      "takp:340954"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 59015,
+       "name": "a gypsy musician",
+       "rawWeight": 85,
+       "hours": [
+        5,
+        18
+       ],
+       "classicEligible": true
+      },
+      {
+       "npc": 59111,
+       "name": "a werewolf",
+       "rawWeight": 85,
+       "hours": [
+        19,
+        4
+       ],
+       "classicEligible": true
+      },
+      {
+       "npc": 59150,
+       "name": "Mynthi Davissi",
+       "rawWeight": 15,
+       "hours": [
+        5,
+        18
+       ],
+       "classicEligible": true
+      },
+      {
+       "npc": 59182,
+       "name": "a werewolf",
+       "rawWeight": 15,
+       "hours": [
+        19,
+        4
+       ],
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": null,
+     "chancePerRandomKillPct": null,
+     "respawnSeconds": [
+      1400
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": [
+      {
+       "fromHour": 1,
+       "toHour": 4,
+       "pct": 0
+      },
+      {
+       "fromHour": 5,
+       "toHour": 18,
+       "pct": 85
+      },
+      {
+       "fromHour": 19,
+       "toHour": 24,
+       "pct": 0
+      }
+     ],
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Force each hour window and confirm the eligible list and weights change at the listed hours."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": null,
+     "maintainerUpdated": "Aug 26th, 2020",
+     "url": "https://eqatlas.ca/mistmoore",
+     "proves": "the name is on a page whose original date is not shown; not proof of the period"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Castle_Mistmoore",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        -152,
+        -13
+       ],
+       "pct": 33
+      },
+      {
+       "loc": [
+        -142,
+        -18
+       ],
+       "pct": null
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "a Mistmoore guard",
+   "npcTypes": [
+    59017
+   ],
+   "levels": [
+    15,
+    17
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "stationaryPlaceholder",
+     "group": "takp:g59017",
+     "points": [
+      "takp:340931"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 59017,
+       "name": "a Mistmoore guard",
+       "rawWeight": 85,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 59152,
+       "name": "Xicotl",
+       "rawWeight": 15,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 85,
+     "chancePerRandomKillPct": 0.55,
+     "respawnSeconds": [
+      1400
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 85% within 1 point. In play, 2 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": null,
+     "maintainerUpdated": "Aug 26th, 2020",
+     "url": "https://eqatlas.ca/mistmoore",
+     "proves": "the name is on a page whose original date is not shown; not proof of the period"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Castle_Mistmoore",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        -191,
+        92
+       ],
+       "pct": 100
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "an avenging caitiff",
+   "npcTypes": [
+    59020
+   ],
+   "levels": [
+    30,
+    30
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "shared entry at four points or fewer",
+   "appearances": [
+    {
+     "class": "roamingPlaceholder",
+     "group": "takp:g59141",
+     "points": [
+      "takp:341006"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 59002,
+       "name": "a deathly usher",
+       "rawWeight": 25,
+       "hours": [
+        5,
+        18
+       ],
+       "classicEligible": true
+      },
+      {
+       "npc": 59012,
+       "name": "a deathly herald",
+       "rawWeight": 20,
+       "hours": [
+        5,
+        18
+       ],
+       "classicEligible": true
+      },
+      {
+       "npc": 59020,
+       "name": "an avenging caitiff",
+       "rawWeight": 15,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 59090,
+       "name": "a dark sacrificer",
+       "rawWeight": 20,
+       "hours": [
+        5,
+        18
+       ],
+       "classicEligible": true
+      },
+      {
+       "npc": 59091,
+       "name": "a dark ritualist",
+       "rawWeight": 20,
+       "hours": [
+        5,
+        18
+       ],
+       "classicEligible": true
+      },
+      {
+       "npc": 59095,
+       "name": "a soul seductress",
+       "rawWeight": 20,
+       "hours": [
+        19,
+        4
+       ],
+       "classicEligible": true
+      },
+      {
+       "npc": 59106,
+       "name": "a will sapper",
+       "rawWeight": 25,
+       "hours": [
+        19,
+        4
+       ],
+       "classicEligible": true
+      },
+      {
+       "npc": 59137,
+       "name": "a soul temptress",
+       "rawWeight": 20,
+       "hours": [
+        19,
+        4
+       ],
+       "classicEligible": true
+      },
+      {
+       "npc": 59141,
+       "name": "a will pillager",
+       "rawWeight": 20,
+       "hours": [
+        19,
+        4
+       ],
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 15,
+     "chancePerRandomKillPct": 0.1,
+     "respawnSeconds": [
+      1400
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [
+      10
+     ],
+     "classicEligible": true,
+     "chanceByHour": [
+      {
+       "fromHour": 1,
+       "toHour": 24,
+       "pct": 15
+      }
+     ],
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 15% within 1 point. In play, 19 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": true,
+     "textDate": null,
+     "maintainerUpdated": "Aug 26th, 2020",
+     "url": "https://eqatlas.ca/mistmoore",
+     "proves": "the name is on a page whose original date is not shown; not proof of the period"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Castle_Mistmoore",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        -148,
+        292
+       ],
+       "pct": 10
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Dark Huntress",
+   "npcTypes": [
+    59028
+   ],
+   "levels": [
+    36,
+    39
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "stationaryPlaceholder",
+     "group": "takp:g59095",
+     "points": [
+      "takp:341026",
+      "takp:341028"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 59002,
+       "name": "a deathly usher",
+       "rawWeight": 12,
+       "hours": [
+        5,
+        18
+       ],
+       "classicEligible": true
+      },
+      {
+       "npc": 59005,
+       "name": "a dark offerer",
+       "rawWeight": 12,
+       "hours": [
+        5,
+        18
+       ],
+       "classicEligible": true
+      },
+      {
+       "npc": 59012,
+       "name": "a deathly herald",
+       "rawWeight": 12,
+       "hours": [
+        5,
+        18
+       ],
+       "classicEligible": true
+      },
+      {
+       "npc": 59028,
+       "name": "Dark Huntress",
+       "rawWeight": 12,
+       "hours": [
+        19,
+        4
+       ],
+       "classicEligible": false
+      },
+      {
+       "npc": 59091,
+       "name": "a dark ritualist",
+       "rawWeight": 13,
+       "hours": [
+        5,
+        18
+       ],
+       "classicEligible": true
+      },
+      {
+       "npc": 59095,
+       "name": "a soul seductress",
+       "rawWeight": 13,
+       "hours": [
+        19,
+        4
+       ],
+       "classicEligible": true
+      },
+      {
+       "npc": 59106,
+       "name": "a will sapper",
+       "rawWeight": 13,
+       "hours": [
+        19,
+        4
+       ],
+       "classicEligible": true
+      },
+      {
+       "npc": 59141,
+       "name": "a will pillager",
+       "rawWeight": 13,
+       "hours": [
+        19,
+        4
+       ],
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": null,
+     "chancePerRandomKillPct": null,
+     "respawnSeconds": [
+      1400
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": false,
+     "chanceByHour": [
+      {
+       "fromHour": 1,
+       "toHour": 4,
+       "pct": 23.53
+      },
+      {
+       "fromHour": 5,
+       "toHour": 18,
+       "pct": 0
+      },
+      {
+       "fromHour": 19,
+       "toHour": 24,
+       "pct": 23.53
+      }
+     ],
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "points are independent, so several members, including two of this named, can be alive unless the NPC has its own limit",
+     "clockRules": null,
+     "testPlan": "Force each hour window and confirm the eligible list and weights change at the listed hours."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": null,
+     "maintainerUpdated": "Aug 26th, 2020",
+     "url": "https://eqatlas.ca/mistmoore",
+     "proves": "the name is on a page whose original date is not shown; not proof of the period"
+    },
+    "modernWiki": null
+   }
+  },
+  {
+   "name": "a fallen noble",
+   "npcTypes": [
+    59040
+   ],
+   "levels": [
+    28,
+    28
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "shared entry at four points or fewer",
+   "appearances": [
+    {
+     "class": "stationaryPlaceholder",
+     "group": "takp:g222148",
+     "points": [
+      "takp:340940"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 59002,
+       "name": "a deathly usher",
+       "rawWeight": 16,
+       "hours": [
+        5,
+        18
+       ],
+       "classicEligible": true
+      },
+      {
+       "npc": 59012,
+       "name": "a deathly herald",
+       "rawWeight": 16,
+       "hours": [
+        5,
+        18
+       ],
+       "classicEligible": true
+      },
+      {
+       "npc": 59040,
+       "name": "a fallen noble",
+       "rawWeight": 17,
+       "hours": [
+        5,
+        18
+       ],
+       "classicEligible": true
+      },
+      {
+       "npc": 59095,
+       "name": "a soul seductress",
+       "rawWeight": 17,
+       "hours": [
+        19,
+        4
+       ],
+       "classicEligible": true
+      },
+      {
+       "npc": 59106,
+       "name": "a will sapper",
+       "rawWeight": 17,
+       "hours": [
+        19,
+        4
+       ],
+       "classicEligible": true
+      },
+      {
+       "npc": 59141,
+       "name": "a will pillager",
+       "rawWeight": 17,
+       "hours": [
+        19,
+        4
+       ],
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": null,
+     "chancePerRandomKillPct": null,
+     "respawnSeconds": [
+      1400
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": [
+      {
+       "fromHour": 1,
+       "toHour": 4,
+       "pct": 0
+      },
+      {
+       "fromHour": 5,
+       "toHour": 18,
+       "pct": 34.69
+      },
+      {
+       "fromHour": 19,
+       "toHour": 24,
+       "pct": 0
+      }
+     ],
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Force each hour window and confirm the eligible list and weights change at the listed hours."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": null,
+     "maintainerUpdated": "Aug 26th, 2020",
+     "url": "https://eqatlas.ca/mistmoore",
+     "proves": "the name is on a page whose original date is not shown; not proof of the period"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Castle_Mistmoore",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        23,
+        105
+       ],
+       "pct": 100
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "a dark elf noble",
+   "npcTypes": [
+    59046
+   ],
+   "levels": [
+    31,
+    33
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "shared entry at four points or fewer",
+   "appearances": [
+    {
+     "class": "stationaryPlaceholder",
+     "group": "takp:g59046",
+     "points": [
+      "takp:340972"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 59010,
+       "name": "a vampire noble",
+       "rawWeight": 100,
+       "hours": [
+        19,
+        4
+       ],
+       "classicEligible": true
+      },
+      {
+       "npc": 59046,
+       "name": "a dark elf noble",
+       "rawWeight": 100,
+       "hours": [
+        5,
+        18
+       ],
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": null,
+     "chancePerRandomKillPct": null,
+     "respawnSeconds": [
+      1400
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": [
+      {
+       "fromHour": 1,
+       "toHour": 4,
+       "pct": 0
+      },
+      {
+       "fromHour": 5,
+       "toHour": 18,
+       "pct": 100
+      },
+      {
+       "fromHour": 19,
+       "toHour": 24,
+       "pct": 0
+      }
+     ],
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Force each hour window and confirm the eligible list and weights change at the listed hours."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": null,
+     "maintainerUpdated": "Aug 26th, 2020",
+     "url": "https://eqatlas.ca/mistmoore",
+     "proves": "the name is on a page whose original date is not shown; not proof of the period"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Castle_Mistmoore",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        -117,
+        -105
+       ],
+       "pct": 33
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Enynti",
+   "npcTypes": [
+    59064
+   ],
+   "levels": [
+    25,
+    27
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "fixed",
+     "group": "takp:g59064",
+     "points": [
+      "takp:341070"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 59064,
+       "name": "Enynti",
+       "rawWeight": 100,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 100,
+     "chancePerRandomKillPct": 0.65,
+     "respawnSeconds": [
+      1400
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "its own death",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Kill it, confirm the timer range, the exact place and that nothing else fills the point."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": true,
+     "textDate": null,
+     "maintainerUpdated": "Aug 26th, 2020",
+     "url": "https://eqatlas.ca/mistmoore",
+     "proves": "the name is on a page whose original date is not shown; not proof of the period"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Castle_Mistmoore",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        80,
+        -112
+       ],
+       "pct": null
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "a glyphed guard",
+   "npcTypes": [
+    59077,
+    59118
+   ],
+   "levels": [
+    25,
+    27
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "stationaryPlaceholder",
+     "group": "takp:g222649",
+     "points": [
+      "takp:341049",
+      "takp:341054"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 59077,
+       "name": "a glyphed guard",
+       "rawWeight": 20,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 59098,
+       "name": "a glyphed sentry",
+       "rawWeight": 20,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 59118,
+       "name": "a glyphed guard",
+       "rawWeight": 20,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 59163,
+       "name": "a glyphed custodian",
+       "rawWeight": 20,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 59177,
+       "name": "a glyphed sentry",
+       "rawWeight": 20,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 40,
+     "chancePerRandomKillPct": 0.52,
+     "respawnSeconds": [
+      1400
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "points are independent, so several members, including two of this named, can be alive unless the NPC has its own limit",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 40% within 1 point. In play, 6 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    },
+    {
+     "class": "fixed",
+     "group": "takp:g59118",
+     "points": [
+      "takp:341050"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 59077,
+       "name": "a glyphed guard",
+       "rawWeight": 50,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 59118,
+       "name": "a glyphed guard",
+       "rawWeight": 50,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 100,
+     "chancePerRandomKillPct": 0.65,
+     "respawnSeconds": [
+      1400
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [
+      16
+     ],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "its own death",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Kill it, confirm the timer range, the exact place and that nothing else fills the point."
+    },
+    {
+     "class": "stationaryPlaceholder",
+     "group": "takp:g59098",
+     "points": [
+      "takp:341052"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 59044,
+       "name": "a glyphed aegis",
+       "rawWeight": 16,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 59077,
+       "name": "a glyphed guard",
+       "rawWeight": 16,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 59098,
+       "name": "a glyphed sentry",
+       "rawWeight": 17,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 59118,
+       "name": "a glyphed guard",
+       "rawWeight": 17,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 59165,
+       "name": "a glyphed aegis",
+       "rawWeight": 17,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 59177,
+       "name": "a glyphed sentry",
+       "rawWeight": 17,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 33,
+     "chancePerRandomKillPct": 0.21,
+     "respawnSeconds": [
+      1400
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 33% within 1 point. In play, 8 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    },
+    {
+     "class": "stationaryPlaceholder",
+     "group": "takp:g222648",
+     "points": [
+      "takp:341053"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 59044,
+       "name": "a glyphed aegis",
+       "rawWeight": 12,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 59077,
+       "name": "a glyphed guard",
+       "rawWeight": 12,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 59098,
+       "name": "a glyphed sentry",
+       "rawWeight": 12,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 59118,
+       "name": "a glyphed guard",
+       "rawWeight": 12,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 59153,
+       "name": "an imp familiar",
+       "rawWeight": 13,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 59163,
+       "name": "a glyphed custodian",
+       "rawWeight": 13,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 59165,
+       "name": "a glyphed aegis",
+       "rawWeight": 13,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 59177,
+       "name": "a glyphed sentry",
+       "rawWeight": 13,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 24,
+     "chancePerRandomKillPct": 0.16,
+     "respawnSeconds": [
+      1400
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 24% within 1 point. In play, 11 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    },
+    {
+     "class": "stationaryPlaceholder",
+     "group": "takp:g59044",
+     "points": [
+      "takp:341055"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 59044,
+       "name": "a glyphed aegis",
+       "rawWeight": 11,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 59077,
+       "name": "a glyphed guard",
+       "rawWeight": 11,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 59098,
+       "name": "a glyphed sentry",
+       "rawWeight": 11,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 59118,
+       "name": "a glyphed guard",
+       "rawWeight": 11,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 59139,
+       "name": "a glyphed warder",
+       "rawWeight": 11,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 59153,
+       "name": "an imp familiar",
+       "rawWeight": 11,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 59165,
+       "name": "a glyphed aegis",
+       "rawWeight": 11,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 59177,
+       "name": "a glyphed sentry",
+       "rawWeight": 11,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 59178,
+       "name": "a glyphed warder",
+       "rawWeight": 12,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 22,
+     "chancePerRandomKillPct": 0.14,
+     "respawnSeconds": [
+      1400
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 22% within 1 point. In play, 13 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    },
+    {
+     "class": "stationaryPlaceholder",
+     "group": "takp:g222150",
+     "points": [
+      "takp:341056"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 59044,
+       "name": "a glyphed aegis",
+       "rawWeight": 12,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 59077,
+       "name": "a glyphed guard",
+       "rawWeight": 12,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 59098,
+       "name": "a glyphed sentry",
+       "rawWeight": 12,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 59118,
+       "name": "a glyphed guard",
+       "rawWeight": 12,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 59139,
+       "name": "a glyphed warder",
+       "rawWeight": 13,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 59165,
+       "name": "a glyphed aegis",
+       "rawWeight": 13,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 59177,
+       "name": "a glyphed sentry",
+       "rawWeight": 13,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 59178,
+       "name": "a glyphed warder",
+       "rawWeight": 13,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 24,
+     "chancePerRandomKillPct": 0.16,
+     "respawnSeconds": [
+      1400
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 24% within 1 point. In play, 11 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": null,
+     "maintainerUpdated": "Aug 26th, 2020",
+     "url": "https://eqatlas.ca/mistmoore",
+     "proves": "the name is on a page whose original date is not shown; not proof of the period"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Castle_Mistmoore",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        93,
+        339
+       ],
+       "pct": 10
+      },
+      {
+       "loc": [
+        237,
+        222
+       ],
+       "pct": null
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Lasna Cheroon",
+   "npcTypes": [
+    59089
+   ],
+   "levels": [
+    36,
+    36
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "stationaryPlaceholder",
+     "group": "takp:g222365",
+     "points": [
+      "takp:340986"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 59022,
+       "name": "a shadowy scribe",
+       "rawWeight": 17,
+       "hours": [
+        5,
+        18
+       ],
+       "classicEligible": true
+      },
+      {
+       "npc": 59089,
+       "name": "Lasna Cheroon",
+       "rawWeight": 15,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 59090,
+       "name": "a dark sacrificer",
+       "rawWeight": 24,
+       "hours": [
+        5,
+        18
+       ],
+       "classicEligible": true
+      },
+      {
+       "npc": 59091,
+       "name": "a dark ritualist",
+       "rawWeight": 24,
+       "hours": [
+        5,
+        18
+       ],
+       "classicEligible": true
+      },
+      {
+       "npc": 59095,
+       "name": "a soul seductress",
+       "rawWeight": 24,
+       "hours": [
+        19,
+        4
+       ],
+       "classicEligible": true
+      },
+      {
+       "npc": 59106,
+       "name": "a will sapper",
+       "rawWeight": 24,
+       "hours": [
+        19,
+        4
+       ],
+       "classicEligible": true
+      },
+      {
+       "npc": 59122,
+       "name": "a deathly harbinger",
+       "rawWeight": 20,
+       "hours": [
+        5,
+        18
+       ],
+       "classicEligible": true
+      },
+      {
+       "npc": 59141,
+       "name": "a will pillager",
+       "rawWeight": 20,
+       "hours": [
+        19,
+        4
+       ],
+       "classicEligible": true
+      },
+      {
+       "npc": 59149,
+       "name": "a thought corruptor",
+       "rawWeight": 17,
+       "hours": [
+        19,
+        4
+       ],
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 15,
+     "chancePerRandomKillPct": 0.1,
+     "respawnSeconds": [
+      1400
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": [
+      {
+       "fromHour": 1,
+       "toHour": 24,
+       "pct": 15
+      }
+     ],
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 15% within 1 point. In play, 19 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": true,
+     "textDate": null,
+     "maintainerUpdated": "Aug 26th, 2020",
+     "url": "https://eqatlas.ca/mistmoore",
+     "proves": "the name is on a page whose original date is not shown; not proof of the period"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Castle_Mistmoore",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        -173,
+        90
+       ],
+       "pct": 100
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "a gypsy ambassador",
+   "npcTypes": [
+    59092
+   ],
+   "levels": [
+    29,
+    31
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "shared entry at four points or fewer",
+   "appearances": [
+    {
+     "class": "stationaryPlaceholder",
+     "group": "takp:g59092",
+     "points": [
+      "takp:340952"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 59092,
+       "name": "a gypsy ambassador",
+       "rawWeight": 100,
+       "hours": [
+        5,
+        18
+       ],
+       "classicEligible": true
+      },
+      {
+       "npc": 59111,
+       "name": "a werewolf",
+       "rawWeight": 100,
+       "hours": [
+        19,
+        4
+       ],
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": null,
+     "chancePerRandomKillPct": null,
+     "respawnSeconds": [
+      1400
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": [
+      {
+       "fromHour": 1,
+       "toHour": 4,
+       "pct": 0
+      },
+      {
+       "fromHour": 5,
+       "toHour": 18,
+       "pct": 100
+      },
+      {
+       "fromHour": 19,
+       "toHour": 24,
+       "pct": 0
+      }
+     ],
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Force each hour window and confirm the eligible list and weights change at the listed hours."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": null,
+     "maintainerUpdated": "Aug 26th, 2020",
+     "url": "https://eqatlas.ca/mistmoore",
+     "proves": "the name is on a page whose original date is not shown; not proof of the period"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Castle_Mistmoore",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        -159,
+        -104
+       ],
+       "pct": 33
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "a cloaked dhampyre",
+   "npcTypes": [
+    59102
+   ],
+   "levels": [
+    33,
+    33
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "shared entry at four points or fewer",
+   "appearances": [
+    {
+     "class": "stationaryPlaceholder",
+     "group": "takp:g222364",
+     "points": [
+      "takp:340944"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 59002,
+       "name": "a deathly usher",
+       "rawWeight": 25,
+       "hours": [
+        5,
+        18
+       ],
+       "classicEligible": true
+      },
+      {
+       "npc": 59012,
+       "name": "a deathly herald",
+       "rawWeight": 20,
+       "hours": [
+        5,
+        18
+       ],
+       "classicEligible": true
+      },
+      {
+       "npc": 59060,
+       "name": "a soul inveigling",
+       "rawWeight": 25,
+       "hours": [
+        19,
+        4
+       ],
+       "classicEligible": true
+      },
+      {
+       "npc": 59090,
+       "name": "a dark sacrificer",
+       "rawWeight": 20,
+       "hours": [
+        5,
+        18
+       ],
+       "classicEligible": true
+      },
+      {
+       "npc": 59091,
+       "name": "a dark ritualist",
+       "rawWeight": 20,
+       "hours": [
+        5,
+        18
+       ],
+       "classicEligible": true
+      },
+      {
+       "npc": 59095,
+       "name": "a soul seductress",
+       "rawWeight": 20,
+       "hours": [
+        19,
+        4
+       ],
+       "classicEligible": true
+      },
+      {
+       "npc": 59102,
+       "name": "a cloaked dhampyre",
+       "rawWeight": 15,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 59106,
+       "name": "a will sapper",
+       "rawWeight": 20,
+       "hours": [
+        19,
+        4
+       ],
+       "classicEligible": true
+      },
+      {
+       "npc": 59141,
+       "name": "a will pillager",
+       "rawWeight": 20,
+       "hours": [
+        19,
+        4
+       ],
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 15,
+     "chancePerRandomKillPct": 0.1,
+     "respawnSeconds": [
+      1400
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": [
+      {
+       "fromHour": 1,
+       "toHour": 24,
+       "pct": 15
+      }
+     ],
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 15% within 1 point. In play, 19 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": true,
+     "textDate": null,
+     "maintainerUpdated": "Aug 26th, 2020",
+     "url": "https://eqatlas.ca/mistmoore",
+     "proves": "the name is on a page whose original date is not shown; not proof of the period"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Castle_Mistmoore",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        -5,
+        77
+       ],
+       "pct": null
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Maid Issis",
+   "npcTypes": [
+    59115,
+    59175
+   ],
+   "levels": [
+    34,
+    34
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "stationaryPlaceholder",
+     "group": "takp:g59115",
+     "points": [
+      "takp:340966"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 59012,
+       "name": "a deathly herald",
+       "rawWeight": 40,
+       "hours": [
+        5,
+        18
+       ],
+       "classicEligible": true
+      },
+      {
+       "npc": 59106,
+       "name": "a will sapper",
+       "rawWeight": 40,
+       "hours": [
+        19,
+        4
+       ],
+       "classicEligible": true
+      },
+      {
+       "npc": 59115,
+       "name": "Maid Issis",
+       "rawWeight": 15,
+       "hours": [
+        5,
+        18
+       ],
+       "classicEligible": true
+      },
+      {
+       "npc": 59120,
+       "name": "a shadowy sage",
+       "rawWeight": 45,
+       "hours": [
+        5,
+        18
+       ],
+       "classicEligible": true
+      },
+      {
+       "npc": 59141,
+       "name": "a will pillager",
+       "rawWeight": 45,
+       "hours": [
+        19,
+        4
+       ],
+       "classicEligible": true
+      },
+      {
+       "npc": 59175,
+       "name": "Maid Issis",
+       "rawWeight": 15,
+       "hours": [
+        19,
+        4
+       ],
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 15,
+     "chancePerRandomKillPct": 0.1,
+     "respawnSeconds": [
+      1400
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": [
+      {
+       "fromHour": 1,
+       "toHour": 24,
+       "pct": 15
+      }
+     ],
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 15% within 1 point. In play, 19 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": true,
+     "textDate": null,
+     "maintainerUpdated": "Aug 26th, 2020",
+     "url": "https://eqatlas.ca/mistmoore",
+     "proves": "the name is on a page whose original date is not shown; not proof of the period"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Castle_Mistmoore",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        -340,
+        -90
+       ],
+       "pct": 100
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Butler Syncall",
+   "npcTypes": [
+    59116,
+    59176
+   ],
+   "levels": [
+    32,
+    32
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "stationaryPlaceholder",
+     "group": "takp:g59116",
+     "points": [
+      "takp:340941"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 59002,
+       "name": "a deathly usher",
+       "rawWeight": 40,
+       "hours": [
+        5,
+        18
+       ],
+       "classicEligible": true
+      },
+      {
+       "npc": 59012,
+       "name": "a deathly herald",
+       "rawWeight": 45,
+       "hours": [
+        5,
+        18
+       ],
+       "classicEligible": true
+      },
+      {
+       "npc": 59106,
+       "name": "a will sapper",
+       "rawWeight": 40,
+       "hours": [
+        19,
+        4
+       ],
+       "classicEligible": true
+      },
+      {
+       "npc": 59116,
+       "name": "Butler Syncall",
+       "rawWeight": 15,
+       "hours": [
+        5,
+        18
+       ],
+       "classicEligible": true
+      },
+      {
+       "npc": 59141,
+       "name": "a will pillager",
+       "rawWeight": 45,
+       "hours": [
+        19,
+        4
+       ],
+       "classicEligible": true
+      },
+      {
+       "npc": 59176,
+       "name": "Butler Syncall",
+       "rawWeight": 15,
+       "hours": [
+        19,
+        4
+       ],
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 15,
+     "chancePerRandomKillPct": 0.1,
+     "respawnSeconds": [
+      1400
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": [
+      {
+       "fromHour": 1,
+       "toHour": 24,
+       "pct": 15
+      }
+     ],
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 15% within 1 point. In play, 19 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": true,
+     "textDate": null,
+     "maintainerUpdated": "Aug 26th, 2020",
+     "url": "https://eqatlas.ca/mistmoore",
+     "proves": "the name is on a page whose original date is not shown; not proof of the period"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Castle_Mistmoore",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        -318,
+        -110
+       ],
+       "pct": 100
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "a negotiator",
+   "npcTypes": [
+    59117
+   ],
+   "levels": [
+    31,
+    33
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "shared entry at four points or fewer",
+   "appearances": [
+    {
+     "class": "stationaryPlaceholder",
+     "group": "takp:g59117",
+     "points": [
+      "takp:340981"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 59009,
+       "name": "a vampire oracle",
+       "rawWeight": 100,
+       "hours": [
+        19,
+        4
+       ],
+       "classicEligible": true
+      },
+      {
+       "npc": 59117,
+       "name": "a negotiator",
+       "rawWeight": 100,
+       "hours": [
+        5,
+        18
+       ],
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": null,
+     "chancePerRandomKillPct": null,
+     "respawnSeconds": [
+      1400
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": [
+      {
+       "fromHour": 1,
+       "toHour": 4,
+       "pct": 0
+      },
+      {
+       "fromHour": 5,
+       "toHour": 18,
+       "pct": 100
+      },
+      {
+       "fromHour": 19,
+       "toHour": 24,
+       "pct": 0
+      }
+     ],
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Force each hour window and confirm the eligible list and weights change at the listed hours."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": null,
+     "maintainerUpdated": "Aug 26th, 2020",
+     "url": "https://eqatlas.ca/mistmoore",
+     "proves": "the name is on a page whose original date is not shown; not proof of the period"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Castle_Mistmoore",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        -138,
+        -115
+       ],
+       "pct": 33
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Black Dire",
+   "npcTypes": [
+    59129
+   ],
+   "levels": [
+    45,
+    45
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "fixed",
+     "group": "takp:g223451",
+     "points": [
+      "takp:368305"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 59129,
+       "name": "Black Dire",
+       "rawWeight": 100,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 100,
+     "chancePerRandomKillPct": 0,
+     "respawnSeconds": [
+      14400
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": false,
+     "chanceByHour": null,
+     "advancedBy": "its own death",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Kill it, confirm the timer range, the exact place and that nothing else fills the point."
+    }
+   ],
+   "triggeredBy": [
+    {
+     "source": "takp-quests",
+     "file": "mistmoore/an_advisor.lua",
+     "line": 9,
+     "call": "unique_spawn",
+     "x": -165,
+     "y": 90,
+     "z": -221,
+     "grid": 0
+    }
+   ],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": true,
+     "textDate": null,
+     "maintainerUpdated": "Aug 26th, 2020",
+     "url": "https://eqatlas.ca/mistmoore",
+     "proves": "the name is on a page whose original date is not shown; not proof of the period"
+    },
+    "modernWiki": null
+   }
+  },
+  {
+   "name": "a dark ass`t librarian",
+   "npcTypes": [
+    59130
+   ],
+   "levels": [
+    32,
+    32
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "shared entry at four points or fewer",
+   "appearances": [
+    {
+     "class": "stationaryPlaceholder",
+     "group": "takp:g59130",
+     "points": [
+      "takp:340977"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 59002,
+       "name": "a deathly usher",
+       "rawWeight": 47,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 59090,
+       "name": "a dark sacrificer",
+       "rawWeight": 33,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 59130,
+       "name": "a dark ass`t librarian",
+       "rawWeight": 20,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 20,
+     "chancePerRandomKillPct": 0,
+     "respawnSeconds": [
+      1400
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": false,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 20% within 1 point. In play, 14 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": null,
+     "maintainerUpdated": "Aug 26th, 2020",
+     "url": "https://eqatlas.ca/mistmoore",
+     "proves": "the name is on a page whose original date is not shown; not proof of the period"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Castle_Mistmoore",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        -86,
+        -106
+       ],
+       "pct": 33
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "a glyphed warder",
+   "npcTypes": [
+    59139,
+    59178
+   ],
+   "levels": [
+    25,
+    27
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "shared entry at four points or fewer",
+   "appearances": [
+    {
+     "class": "stationaryPlaceholder",
+     "group": "takp:g59044",
+     "points": [
+      "takp:341055"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 59044,
+       "name": "a glyphed aegis",
+       "rawWeight": 11,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 59077,
+       "name": "a glyphed guard",
+       "rawWeight": 11,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 59098,
+       "name": "a glyphed sentry",
+       "rawWeight": 11,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 59118,
+       "name": "a glyphed guard",
+       "rawWeight": 11,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 59139,
+       "name": "a glyphed warder",
+       "rawWeight": 11,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 59153,
+       "name": "an imp familiar",
+       "rawWeight": 11,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 59165,
+       "name": "a glyphed aegis",
+       "rawWeight": 11,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 59177,
+       "name": "a glyphed sentry",
+       "rawWeight": 11,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 59178,
+       "name": "a glyphed warder",
+       "rawWeight": 12,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 23,
+     "chancePerRandomKillPct": 0.15,
+     "respawnSeconds": [
+      1400
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 23% within 1 point. In play, 12 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    },
+    {
+     "class": "stationaryPlaceholder",
+     "group": "takp:g222150",
+     "points": [
+      "takp:341056"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 59044,
+       "name": "a glyphed aegis",
+       "rawWeight": 12,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 59077,
+       "name": "a glyphed guard",
+       "rawWeight": 12,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 59098,
+       "name": "a glyphed sentry",
+       "rawWeight": 12,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 59118,
+       "name": "a glyphed guard",
+       "rawWeight": 12,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 59139,
+       "name": "a glyphed warder",
+       "rawWeight": 13,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 59165,
+       "name": "a glyphed aegis",
+       "rawWeight": 13,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 59177,
+       "name": "a glyphed sentry",
+       "rawWeight": 13,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 59178,
+       "name": "a glyphed warder",
+       "rawWeight": 13,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 26,
+     "chancePerRandomKillPct": 0.17,
+     "respawnSeconds": [
+      1400
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 26% within 1 point. In play, 10 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": null,
+     "maintainerUpdated": "Aug 26th, 2020",
+     "url": "https://eqatlas.ca/mistmoore",
+     "proves": "the name is on a page whose original date is not shown; not proof of the period"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Castle_Mistmoore",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        64,
+        16
+       ],
+       "pct": 4
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "a gypsy dancer",
+   "npcTypes": [
+    59144
+   ],
+   "levels": [
+    24,
+    26
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "shared entry at four points or fewer",
+   "appearances": [
+    {
+     "class": "roamingPlaceholder",
+     "group": "takp:g59144",
+     "points": [
+      "takp:341027"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 59111,
+       "name": "a werewolf",
+       "rawWeight": 100,
+       "hours": [
+        19,
+        4
+       ],
+       "classicEligible": true
+      },
+      {
+       "npc": 59144,
+       "name": "a gypsy dancer",
+       "rawWeight": 100,
+       "hours": [
+        5,
+        18
+       ],
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": null,
+     "chancePerRandomKillPct": null,
+     "respawnSeconds": [
+      1400
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [
+      17
+     ],
+     "classicEligible": true,
+     "chanceByHour": [
+      {
+       "fromHour": 1,
+       "toHour": 4,
+       "pct": 0
+      },
+      {
+       "fromHour": 5,
+       "toHour": 18,
+       "pct": 100
+      },
+      {
+       "fromHour": 19,
+       "toHour": 24,
+       "pct": 0
+      }
+     ],
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Force each hour window and confirm the eligible list and weights change at the listed hours."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": null,
+     "maintainerUpdated": "Aug 26th, 2020",
+     "url": "https://eqatlas.ca/mistmoore",
+     "proves": "the name is on a page whose original date is not shown; not proof of the period"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Castle_Mistmoore",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        -160,
+        23
+       ],
+       "pct": null
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Mynthi Davissi",
+   "npcTypes": [
+    59150
+   ],
+   "levels": [
+    32,
+    32
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "stationaryPlaceholder",
+     "group": "takp:g222151",
+     "points": [
+      "takp:340954"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 59015,
+       "name": "a gypsy musician",
+       "rawWeight": 85,
+       "hours": [
+        5,
+        18
+       ],
+       "classicEligible": true
+      },
+      {
+       "npc": 59111,
+       "name": "a werewolf",
+       "rawWeight": 85,
+       "hours": [
+        19,
+        4
+       ],
+       "classicEligible": true
+      },
+      {
+       "npc": 59150,
+       "name": "Mynthi Davissi",
+       "rawWeight": 15,
+       "hours": [
+        5,
+        18
+       ],
+       "classicEligible": true
+      },
+      {
+       "npc": 59182,
+       "name": "a werewolf",
+       "rawWeight": 15,
+       "hours": [
+        19,
+        4
+       ],
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": null,
+     "chancePerRandomKillPct": null,
+     "respawnSeconds": [
+      1400
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": [
+      {
+       "fromHour": 1,
+       "toHour": 4,
+       "pct": 0
+      },
+      {
+       "fromHour": 5,
+       "toHour": 18,
+       "pct": 15
+      },
+      {
+       "fromHour": 19,
+       "toHour": 24,
+       "pct": 0
+      }
+     ],
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Force each hour window and confirm the eligible list and weights change at the listed hours."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": true,
+     "textDate": null,
+     "maintainerUpdated": "Aug 26th, 2020",
+     "url": "https://eqatlas.ca/mistmoore",
+     "proves": "the name is on a page whose original date is not shown; not proof of the period"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Castle_Mistmoore",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        -152,
+        -13
+       ],
+       "pct": 50
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Garton Viswin",
+   "npcTypes": [
+    59151
+   ],
+   "levels": [
+    37,
+    37
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "stationaryPlaceholder",
+     "group": "takp:g59151",
+     "points": [
+      "takp:340992"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 59022,
+       "name": "a shadowy scribe",
+       "rawWeight": 30,
+       "hours": [
+        5,
+        18
+       ],
+       "classicEligible": true
+      },
+      {
+       "npc": 59091,
+       "name": "a dark ritualist",
+       "rawWeight": 30,
+       "hours": [
+        5,
+        18
+       ],
+       "classicEligible": true
+      },
+      {
+       "npc": 59106,
+       "name": "a will sapper",
+       "rawWeight": 30,
+       "hours": [
+        19,
+        4
+       ],
+       "classicEligible": true
+      },
+      {
+       "npc": 59122,
+       "name": "a deathly harbinger",
+       "rawWeight": 25,
+       "hours": [
+        5,
+        18
+       ],
+       "classicEligible": true
+      },
+      {
+       "npc": 59141,
+       "name": "a will pillager",
+       "rawWeight": 30,
+       "hours": [
+        19,
+        4
+       ],
+       "classicEligible": true
+      },
+      {
+       "npc": 59149,
+       "name": "a thought corruptor",
+       "rawWeight": 25,
+       "hours": [
+        19,
+        4
+       ],
+       "classicEligible": true
+      },
+      {
+       "npc": 59151,
+       "name": "Garton Viswin",
+       "rawWeight": 15,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 15,
+     "chancePerRandomKillPct": 0.1,
+     "respawnSeconds": [
+      1400
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": [
+      {
+       "fromHour": 1,
+       "toHour": 24,
+       "pct": 15
+      }
+     ],
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 15% within 1 point. In play, 19 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": true,
+     "textDate": null,
+     "maintainerUpdated": "Aug 26th, 2020",
+     "url": "https://eqatlas.ca/mistmoore",
+     "proves": "the name is on a page whose original date is not shown; not proof of the period"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Castle_Mistmoore",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        -205,
+        352
+       ],
+       "pct": null
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Xicotl",
+   "npcTypes": [
+    59152
+   ],
+   "levels": [
+    39,
+    41
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "stationaryPlaceholder",
+     "group": "takp:g59017",
+     "points": [
+      "takp:340931"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 59017,
+       "name": "a Mistmoore guard",
+       "rawWeight": 85,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 59152,
+       "name": "Xicotl",
+       "rawWeight": 15,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 15,
+     "chancePerRandomKillPct": 0.1,
+     "respawnSeconds": [
+      1400
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 15% within 1 point. In play, 19 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": true,
+     "textDate": null,
+     "maintainerUpdated": "Aug 26th, 2020",
+     "url": "https://eqatlas.ca/mistmoore",
+     "proves": "the name is on a page whose original date is not shown; not proof of the period"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Castle_Mistmoore",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        -191,
+        92
+       ],
+       "pct": 20
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Princess Cherista",
+   "npcTypes": [
+    59156
+   ],
+   "levels": [
+    35,
+    35
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "stationaryPlaceholder",
+     "group": "takp:g222384",
+     "points": [
+      "takp:340943"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 59012,
+       "name": "a deathly herald",
+       "rawWeight": 20,
+       "hours": [
+        5,
+        18
+       ],
+       "classicEligible": true
+      },
+      {
+       "npc": 59022,
+       "name": "a shadowy scribe",
+       "rawWeight": 20,
+       "hours": [
+        5,
+        18
+       ],
+       "classicEligible": true
+      },
+      {
+       "npc": 59060,
+       "name": "a soul inveigling",
+       "rawWeight": 25,
+       "hours": [
+        19,
+        4
+       ],
+       "classicEligible": true
+      },
+      {
+       "npc": 59091,
+       "name": "a dark ritualist",
+       "rawWeight": 20,
+       "hours": [
+        5,
+        18
+       ],
+       "classicEligible": true
+      },
+      {
+       "npc": 59106,
+       "name": "a will sapper",
+       "rawWeight": 20,
+       "hours": [
+        19,
+        4
+       ],
+       "classicEligible": true
+      },
+      {
+       "npc": 59122,
+       "name": "a deathly harbinger",
+       "rawWeight": 25,
+       "hours": [
+        5,
+        18
+       ],
+       "classicEligible": true
+      },
+      {
+       "npc": 59141,
+       "name": "a will pillager",
+       "rawWeight": 20,
+       "hours": [
+        19,
+        4
+       ],
+       "classicEligible": true
+      },
+      {
+       "npc": 59149,
+       "name": "a thought corruptor",
+       "rawWeight": 20,
+       "hours": [
+        19,
+        4
+       ],
+       "classicEligible": true
+      },
+      {
+       "npc": 59156,
+       "name": "Princess Cherista",
+       "rawWeight": 15,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 15,
+     "chancePerRandomKillPct": 0.1,
+     "respawnSeconds": [
+      1400
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": [
+      {
+       "fromHour": 1,
+       "toHour": 24,
+       "pct": 15
+      }
+     ],
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 15% within 1 point. In play, 19 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": true,
+     "textDate": null,
+     "maintainerUpdated": "Aug 26th, 2020",
+     "url": "https://eqatlas.ca/mistmoore",
+     "proves": "the name is on a page whose original date is not shown; not proof of the period"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Castle_Mistmoore",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        -131,
+        23
+       ],
+       "pct": null
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "a glyphed custodian",
+   "npcTypes": [
+    59163
+   ],
+   "levels": [
+    27,
+    29
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "shared entry at four points or fewer",
+   "appearances": [
+    {
+     "class": "fixed",
+     "group": "takp:g59163",
+     "points": [
+      "takp:341048"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 59163,
+       "name": "a glyphed custodian",
+       "rawWeight": 100,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 100,
+     "chancePerRandomKillPct": 0.65,
+     "respawnSeconds": [
+      1400
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [
+      6
+     ],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "its own death",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Kill it, confirm the timer range, the exact place and that nothing else fills the point."
+    },
+    {
+     "class": "stationaryPlaceholder",
+     "group": "takp:g222649",
+     "points": [
+      "takp:341049",
+      "takp:341054"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 59077,
+       "name": "a glyphed guard",
+       "rawWeight": 20,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 59098,
+       "name": "a glyphed sentry",
+       "rawWeight": 20,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 59118,
+       "name": "a glyphed guard",
+       "rawWeight": 20,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 59163,
+       "name": "a glyphed custodian",
+       "rawWeight": 20,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 59177,
+       "name": "a glyphed sentry",
+       "rawWeight": 20,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 20,
+     "chancePerRandomKillPct": 0.26,
+     "respawnSeconds": [
+      1400
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "points are independent, so several members, including two of this named, can be alive unless the NPC has its own limit",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 20% within 1 point. In play, 14 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    },
+    {
+     "class": "stationaryPlaceholder",
+     "group": "takp:g222648",
+     "points": [
+      "takp:341053"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 59044,
+       "name": "a glyphed aegis",
+       "rawWeight": 12,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 59077,
+       "name": "a glyphed guard",
+       "rawWeight": 12,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 59098,
+       "name": "a glyphed sentry",
+       "rawWeight": 12,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 59118,
+       "name": "a glyphed guard",
+       "rawWeight": 12,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 59153,
+       "name": "an imp familiar",
+       "rawWeight": 13,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 59163,
+       "name": "a glyphed custodian",
+       "rawWeight": 13,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 59165,
+       "name": "a glyphed aegis",
+       "rawWeight": 13,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 59177,
+       "name": "a glyphed sentry",
+       "rawWeight": 13,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 13,
+     "chancePerRandomKillPct": 0.08,
+     "respawnSeconds": [
+      1400
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 13% within 1 point. In play, 22 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": null,
+     "maintainerUpdated": "Aug 26th, 2020",
+     "url": "https://eqatlas.ca/mistmoore",
+     "proves": "the name is on a page whose original date is not shown; not proof of the period"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Castle_Mistmoore",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        150,
+        58
+       ],
+       "pct": 50
+      }
+     ]
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,13 @@
+{
+ "schemaVersion": 1,
+ "zone": "befallen",
+ "axes": "server X, Y, Z",
+ "notes": "Landmark names from map labels and wiki keys come from later or modern sources. They describe a place, not proof that it looked the same in 1999.",
+ "exitCheck": {"mapExits":1,"agreeWithDatabase":1,"conflicting":[],"notStoredInDatabase":[],"mapLabelsRejected":false},
+ "lifts": [],
+ "landmarks": [
+  {"name":"zone line to West Commonlands","kind":"exit","x":31.9,"y":-75.5,"z":-0.8,"radius":63,"source":"map label"},
+  {"name":"Thaumaturgist and Priest Amiaz area","kind":"place","x":95,"y":-493,"z":-75.8,"radius":45,"source":"wiki map key, placed at the spawn point of priest amiaz"},
+  {"name":"Elf skeleton area","kind":"place","x":-183,"y":-664,"z":-67.2,"radius":45,"source":"wiki map key, placed at the spawn point of an elf skeleton"}
+ ]
+}

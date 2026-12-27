@@ -1,0 +1,863 @@
+{
+ "schemaVersion": 1,
+ "zone": "neriakb",
+ "stats": {
+  "takpPoints": 102,
+  "takpGroups": 94,
+  "takpGrids": 19,
+  "takpWaypoints": 186,
+  "peqPoints": 96,
+  "peqGrids": 18,
+  "samePlace": 92,
+  "multiEntryGroups": 1,
+  "linkedPools": 0,
+  "rares": 12,
+  "laterOnlyPoints": 12,
+  "flaggedPoints": 0,
+  "byKind": {
+   "named": 10,
+   "guard": 20,
+   "merchant": 49,
+   "trainer": 17,
+   "invisibleTrigger": 4,
+   "banker": 1,
+   "questNpc": 1
+  },
+  "issues": {
+   "missingGrid": 4
+  }
+ },
+ "transform": {
+  "method": "share of spawn points with a surface 10 below to 3 above the origin in the extracted collision mesh, for all 8 axis conventions",
+  "verified": true,
+  "best": {
+   "sceneX": "-y",
+   "sceneZ": "x",
+   "supported": 102,
+   "tested": 102
+  },
+  "runnerUp": {
+   "sceneX": "y",
+   "sceneZ": "x",
+   "supported": 35
+  },
+  "recommendedGameMetres": "(-y, z, x) * 0.3048"
+ },
+ "crossCheck": {
+  "eqAtlas": {
+   "url": "https://eqatlas.ca/neriak",
+   "textDate": null,
+   "mapDate": null,
+   "maintainerUpdated": "Aug 18th, 2020",
+   "types": null,
+   "notable": null,
+   "unmatchedTypes": null,
+   "unmatchedNotable": null
+  },
+  "eqlWiki": {
+   "url": "https://eqlwiki.com/Neriak_Commons",
+   "zoneSpawnTimer": null,
+   "unmatchedNotable": null
+  },
+  "wikiTimerTable": "24:00",
+  "modalRespawnSeconds": 1200
+ },
+ "scriptedSpawns": [
+  {
+   "call": "unique_spawn",
+   "npcTypeId": 41104,
+   "grid": 0,
+   "x": -560,
+   "y": -180,
+   "z": -55,
+   "heading": null,
+   "line": 14,
+   "source": "takp-quests",
+   "file": "neriakb/Draxiz_N-Ryt.lua",
+   "name": "a leatherfoot spy"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 41119,
+   "grid": 0,
+   "x": -1218,
+   "y": -25,
+   "z": -25,
+   "heading": 128,
+   "line": 36,
+   "source": "takp-quests",
+   "file": "neriakb/Yegek_B-Larin.lua",
+   "name": "TeirDal coward"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 41106,
+   "grid": 0,
+   "x": -867,
+   "y": 70,
+   "z": -35,
+   "heading": 0,
+   "line": 19,
+   "source": "takp-quests",
+   "file": "neriakb/Zanotix_Ixtaz.lua",
+   "name": "vengeful spirit"
+  },
+  {
+   "call": "unique_spawn",
+   "npcTypeId": 41104,
+   "grid": 0,
+   "x": -560,
+   "y": -180,
+   "z": -55,
+   "heading": null,
+   "line": 15,
+   "source": "peq-quests",
+   "file": "neriakb/Draxiz_N-Ryt.pl",
+   "name": "a leatherfoot spy"
+  }
+ ],
+ "scripts": [
+  {
+   "source": "takp-quests",
+   "file": "neriakb/#a_leatherfoot_spy.lua",
+   "npcName": "a leatherfoot spy",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "neriakb/Andara_C-Luzz.lua",
+   "npcName": "Andara C-Luzz",
+   "say": false,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "neriakb/Camia_V-Retta.lua",
+   "npcName": "Camia V-Retta",
+   "say": false,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "neriakb/Dragoon_V-Retta.lua",
+   "npcName": "Dragoon V-Retta",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": true
+  },
+  {
+   "source": "takp-quests",
+   "file": "neriakb/Draxiz_N-Ryt.lua",
+   "npcName": "Draxiz N-Ryt",
+   "say": false,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "neriakb/Dunred_M-Trik.lua",
+   "npcName": "Dunred M-Trik",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "neriakb/Felok_N-Tan.lua",
+   "npcName": "Felok N-Tan",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "neriakb/Gath_N-Mare.lua",
+   "npcName": "Gath N-Mare",
+   "say": false,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "neriakb/Guard_D-Bious.lua",
+   "npcName": "Guard D-Bious",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "neriakb/Guard_F-Lok.lua",
+   "npcName": "Guard F-Lok",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": true
+  },
+  {
+   "source": "takp-quests",
+   "file": "neriakb/Guard_G-Noir.lua",
+   "npcName": "Guard G-Noir",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "neriakb/Guard_N-Mar.lua",
+   "npcName": "Guard N-Mar",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "neriakb/Guard_Q-Tentu.lua",
+   "npcName": "Guard Q-Tentu",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "neriakb/Guard_Quexill.lua",
+   "npcName": "Guard Quexill",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "neriakb/Guard_S-Lon.lua",
+   "npcName": "Guard S-Lon",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "neriakb/Guard_S-Tai.lua",
+   "npcName": "Guard S-Tai",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "neriakb/Guard_T-Kix.lua",
+   "npcName": "Guard T-Kix",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "neriakb/Guard_Tolax.lua",
+   "npcName": "Guard Tolax",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "neriakb/Guard_V-Lask.lua",
+   "npcName": "Guard V-Lask",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "neriakb/Guard_Zexus.lua",
+   "npcName": "Guard Zexus",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "neriakb/Issva_H-Rugla.lua",
+   "npcName": "Issva H-Rugla",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "neriakb/Jarrex_N-Ryt.lua",
+   "npcName": "Jarrex N-Ryt",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "neriakb/Jayna_D-Bious.lua",
+   "npcName": "Jayna D-Bious",
+   "say": false,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "neriakb/Krivn_S-Tai.lua",
+   "npcName": "Krivn S-Tai",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "neriakb/Lynsalai_T-Nyal.lua",
+   "npcName": "Lynsalai T-Nyal",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "neriakb/Marenkor_To-Biath.lua",
+   "npcName": "Marenkor To-Biath",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "neriakb/Morgalanth_Tal-Raeloen.lua",
+   "npcName": "Morgalanth Tal-Raeloen",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "neriakb/Narex_T-Vem.lua",
+   "npcName": "Narex T-Vem",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "neriakb/NerDay.lua",
+   "npcName": "NerDay",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "neriakb/NerNight.lua",
+   "npcName": "NerNight",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "neriakb/player.lua",
+   "npcName": "player",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "neriakb/Rysva_To-Biath.lua",
+   "npcName": "Rysva To-Biath",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "neriakb/Seloxia_Punox.lua",
+   "npcName": "Seloxia Punox",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "neriakb/Sivy_G-Noir.lua",
+   "npcName": "Sivy G-Noir",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "neriakb/Trizam_N-Tan.lua",
+   "npcName": "Trizam N-Tan",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "neriakb/vengeful_spirit.lua",
+   "npcName": "vengeful spirit",
+   "say": false,
+   "trade": true,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "neriakb/Volkoon_D-Dbth.lua",
+   "npcName": "Volkoon D-Dbth",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "neriakb/Vorshar_the_Despised.lua",
+   "npcName": "Vorshar the Despised",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "neriakb/Yegek_B-Larin.lua",
+   "npcName": "Yegek B-Larin",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "neriakb/Zanotix_Ixtaz.lua",
+   "npcName": "Zanotix Ixtaz",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "neriakb/#a_leatherfoot_spy.pl",
+   "npcName": "a leatherfoot spy",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "neriakb/Andara_C-Luzz.pl",
+   "npcName": "Andara C-Luzz",
+   "say": false,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "neriakb/Artisan_Dosan_Vis-moor.lua",
+   "npcName": "Artisan Dosan Vis-moor",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "neriakb/Camia_V-Retta.pl",
+   "npcName": "Camia V-Retta",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "neriakb/Dragoon_V-Retta.pl",
+   "npcName": "Dragoon V-Retta",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "neriakb/Draxiz_N-Ryt.pl",
+   "npcName": "Draxiz N-Ryt",
+   "say": false,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "neriakb/Exterminator_Damasi.pl",
+   "npcName": "Exterminator Damasi",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "neriakb/Felok_N-Tan.pl",
+   "npcName": "Felok N-Tan",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "neriakb/Firon_Dernkal.pl",
+   "npcName": "Firon Dernkal",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "neriakb/Fleshweaver_T-soma.pl",
+   "npcName": "Fleshweaver T-soma",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "neriakb/Gath_N-Mare.pl",
+   "npcName": "Gath N-Mare",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "neriakb/Guard_F-Lok.pl",
+   "npcName": "Guard F-Lok",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "neriakb/Issva_H-Rugla.pl",
+   "npcName": "Issva H-Rugla",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "neriakb/Jarrex_N-Ryt.pl",
+   "npcName": "Jarrex N-Ryt",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "neriakb/Jayna_D-Bious.pl",
+   "npcName": "Jayna D-Bious",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "neriakb/Krivn_S-Tai.pl",
+   "npcName": "Krivn S-Tai",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "neriakb/Kwilrz_Vn-Ycxa.lua",
+   "npcName": "Kwilrz Vn-Ycxa",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "neriakb/Lynsalai_T-Nyal.pl",
+   "npcName": "Lynsalai T-Nyal",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "neriakb/Marenkor_To-Biath.pl",
+   "npcName": "Marenkor To-Biath",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "neriakb/Morgalanth_Tal-Raeloen.pl",
+   "npcName": "Morgalanth Tal-Raeloen",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "neriakb/Narex_T-Vem.pl",
+   "npcName": "Narex T-Vem",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "neriakb/player.pl",
+   "npcName": "player",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "neriakb/Ryoz_K-Tarn.pl",
+   "npcName": "Ryoz K-Tarn",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "neriakb/Rysva_To-Biath.pl",
+   "npcName": "Rysva To-Biath",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "neriakb/Seloxia_Punox.pl",
+   "npcName": "Seloxia Punox",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "neriakb/Sivy_G-Noir.pl",
+   "npcName": "Sivy G-Noir",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "neriakb/Trizam_N-Tan.pl",
+   "npcName": "Trizam N-Tan",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "neriakb/vengeful_spirit.pl",
+   "npcName": "vengeful spirit",
+   "say": false,
+   "trade": true,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "neriakb/Volkoon_D-Dbth.pl",
+   "npcName": "Volkoon D-Dbth",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "neriakb/Vorshar_the_Despised.pl",
+   "npcName": "Vorshar the Despised",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "neriakb/Yegek_B-Larin.pl",
+   "npcName": "Yegek B-Larin",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "neriakb/Zanotix_Ixtaz.pl",
+   "npcName": "Zanotix Ixtaz",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  }
+ ],
+ "issues": [
+  {
+   "code": "missingGrid",
+   "ref": "takp:grid 13",
+   "detail": "no waypoints"
+  },
+  {
+   "code": "missingGrid",
+   "ref": "takp:grid 16",
+   "detail": "no waypoints"
+  },
+  {
+   "code": "missingGrid",
+   "ref": "takp:grid 24",
+   "detail": "no waypoints"
+  },
+  {
+   "code": "missingGrid",
+   "ref": "takp:grid 28",
+   "detail": "no waypoints"
+  }
+ ]
+}

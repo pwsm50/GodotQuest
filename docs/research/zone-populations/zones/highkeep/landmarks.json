@@ -1,0 +1,17 @@
+{
+ "schemaVersion": 1,
+ "zone": "highkeep",
+ "axes": "server X, Y, Z",
+ "notes": "Landmark names from map labels and wiki keys come from later or modern sources. They describe a place, not proof that it looked the same in 1999.",
+ "exitCheck": {"mapExits":2,"agreeWithDatabase":2,"conflicting":[],"notStoredInDatabase":[],"mapLabelsRejected":false},
+ "lifts": [],
+ "landmarks": [
+  {"name":"zone line to Highpass Hold","kind":"exit","x":93.4,"y":60.4,"z":-0.8,"radius":63,"source":"map label"},
+  {"name":"zone line to Highpass Hold","kind":"exit","x":92.8,"y":-90.7,"z":-0.8,"radius":63,"source":"map label"},
+  {"name":"brew barrel","kind":"station","x":-223,"y":60,"z":26,"radius":45,"source":"takp object"},
+  {"name":"oven","kind":"station","x":-236,"y":28,"z":30,"radius":45,"source":"takp object"},
+  {"name":"Kitchen","kind":"place","x":-259,"y":46,"z":29.7,"radius":45,"source":"wiki map key, placed at the spawn point of baker jena"},
+  {"name":"Dulcyna Blackhand's room","kind":"place","x":-166,"y":76,"z":65.7,"radius":45,"source":"wiki map key, placed at the spawn point of dulcyna blackhand"},
+  {"name":"Mistress Anna's room","kind":"place","x":-86,"y":-77,"z":65.7,"radius":45,"source":"wiki map key, placed at the spawn point of mistress anna"}
+ ]
+}

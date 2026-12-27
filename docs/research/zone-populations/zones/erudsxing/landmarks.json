@@ -1,0 +1,11 @@
+{
+ "schemaVersion": 1,
+ "zone": "erudsxing",
+ "axes": "server X, Y, Z",
+ "notes": "Landmark names from map labels and wiki keys come from later or modern sources. They describe a place, not proof that it looked the same in 1999.",
+ "exitCheck": {"mapExits":1,"agreeWithDatabase":0,"conflicting":[],"notStoredInDatabase":["to Erudin or South Qeynos (boat or translocator)"],"mapLabelsRejected":false},
+ "lifts": [],
+ "landmarks": [
+  {"name":"zone line to Erudin or South Qeynos (boat or translocator)","kind":"exit","x":666.4,"y":-1773.3,"z":-0.8,"radius":265,"source":"map label"}
+ ]
+}

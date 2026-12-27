@@ -1,0 +1,111 @@
+{
+ "schemaVersion": 1,
+ "zone": "arena",
+ "stats": {
+  "takpPoints": 1,
+  "takpGroups": 1,
+  "takpGrids": 0,
+  "takpWaypoints": 0,
+  "peqPoints": 5,
+  "peqGrids": 0,
+  "samePlace": 0,
+  "multiEntryGroups": 0,
+  "linkedPools": 0,
+  "rares": 0,
+  "laterOnlyPoints": 1,
+  "flaggedPoints": 0,
+  "byKind": {
+   "questNpc": 1
+  },
+  "issues": {}
+ },
+ "transform": {
+  "method": "share of spawn points with a surface 10 below to 3 above the origin in the extracted collision mesh, for all 8 axis conventions",
+  "verified": false,
+  "best": {
+   "sceneX": "-y",
+   "sceneZ": "x",
+   "supported": 1,
+   "tested": 1
+  },
+  "runnerUp": {
+   "sceneX": "y",
+   "sceneZ": "x",
+   "supported": 1
+  },
+  "recommendedGameMetres": null
+ },
+ "crossCheck": {
+  "eqAtlas": {
+   "url": "https://eqatlas.ca/arena.html",
+   "textDate": "10/29/99",
+   "mapDate": "07/23/00",
+   "maintainerUpdated": null,
+   "types": [
+    "none"
+   ],
+   "notable": [
+    "none"
+   ],
+   "unmatchedTypes": [
+    "none"
+   ],
+   "unmatchedNotable": [
+    "none"
+   ]
+  },
+  "eqlWiki": {
+   "url": "https://eqlwiki.com/The_Arena",
+   "zoneSpawnTimer": null,
+   "unmatchedNotable": [
+    "Overseer Rael"
+   ]
+  },
+  "wikiTimerTable": null,
+  "modalRespawnSeconds": 1200
+ },
+ "scriptedSpawns": [],
+ "scripts": [
+  {
+   "source": "takp-quests",
+   "file": "arena/Soulbinder_Gendal.lua",
+   "npcName": "Soulbinder Gendal",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "arena/77005.lua",
+   "npcName": "",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "arena/AE_Death.lua",
+   "npcName": "AE Death",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "arena/Soulbinder_Gendal.lua",
+   "npcName": "Soulbinder Gendal",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  }
+ ],
+ "issues": []
+}

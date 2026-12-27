@@ -1,0 +1,251 @@
+{
+ "schemaVersion": 1,
+ "zone": "najena",
+ "stats": {
+  "takpPoints": 114,
+  "takpGroups": 37,
+  "takpGrids": 10,
+  "takpWaypoints": 166,
+  "peqPoints": 109,
+  "peqGrids": 5,
+  "samePlace": 96,
+  "multiEntryGroups": 19,
+  "linkedPools": 0,
+  "rares": 13,
+  "laterOnlyPoints": 7,
+  "flaggedPoints": 0,
+  "byKind": {
+   "named": 9,
+   "mob": 86,
+   "questNpc": 2,
+   "animal": 4,
+   "guard": 13
+  },
+  "issues": {}
+ },
+ "transform": {
+  "method": "share of spawn points with a surface 10 below to 3 above the origin in the extracted collision mesh, for all 8 axis conventions",
+  "verified": true,
+  "best": {
+   "sceneX": "-y",
+   "sceneZ": "x",
+   "supported": 113,
+   "tested": 114
+  },
+  "runnerUp": {
+   "sceneX": "-x",
+   "sceneZ": "y",
+   "supported": 30
+  },
+  "recommendedGameMetres": "(-y, z, x) * 0.3048"
+ },
+ "crossCheck": {
+  "eqAtlas": {
+   "url": "https://eqatlas.ca/najena",
+   "textDate": null,
+   "mapDate": null,
+   "maintainerUpdated": "Aug 18th, 2020",
+   "types": [
+    "Large Skeletons",
+    "Greater Skeletons",
+    "Darkbone Skeletons",
+    "Ogre Guards",
+    "Magicians",
+    "Magician Pets",
+    "Necromancers",
+    "Necromancer Pets",
+    "Fire",
+    "Earth",
+    "and Mist Elementals",
+    "Guard Officers",
+    "Guard Captain",
+    "Undead Knight",
+    "Goblin Warriors",
+    "Giant Black Widows",
+    "Froglok Ghouls",
+    "Tentacle Terrors"
+   ],
+   "notable": [
+    "Akksstaff",
+    "Bonecracker",
+    "Drelzna",
+    "Ekeros",
+    "Linare Parlone",
+    "Moosh",
+    "Najena",
+    "Officer Grush",
+    "Rathyl",
+    "Rathyl reincarnate",
+    "Trazdon",
+    "Visiting  Priestess",
+    "Widow Mistress"
+   ],
+   "unmatchedTypes": [
+    "Undead Knight"
+   ],
+   "unmatchedNotable": [
+    "Linare Parlone",
+    "Widow Mistress"
+   ]
+  },
+  "eqlWiki": {
+   "url": "https://eqlwiki.com/Najena",
+   "zoneSpawnTimer": "4:24",
+   "unmatchedNotable": [
+    "Lost Crusader",
+    "The Blood Artist",
+    "The Tenderizer",
+    "Unbound Flame"
+   ]
+  },
+  "wikiTimerTable": "18:30",
+  "modalRespawnSeconds": 1080
+ },
+ "scriptedSpawns": [
+  {
+   "call": "spawn2",
+   "npcTypeId": 44104,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 2,
+   "source": "takp-quests",
+   "file": "najena/Rathyl.lua",
+   "name": "Rathyl reincarnate"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 44104,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 2,
+   "source": "peq-quests",
+   "file": "najena/#Rathyl.lua",
+   "name": "Rathyl reincarnate"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 44109,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 14,
+   "source": "peq-quests",
+   "file": "najena/44108.lua",
+   "name": null
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 44108,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 17,
+   "source": "peq-quests",
+   "file": "najena/Akksstaff.lua",
+   "name": null
+  }
+ ],
+ "scripts": [
+  {
+   "source": "takp-quests",
+   "file": "najena/Akksstaff.lua",
+   "npcName": "Akksstaff",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "najena/a_visiting_priestess.lua",
+   "npcName": "a visiting priestess",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "najena/Linara_Parlone.lua",
+   "npcName": "Linara Parlone",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "najena/Rathyl.lua",
+   "npcName": "Rathyl",
+   "say": false,
+   "trade": false,
+   "death": true,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "najena/#Rathyl.lua",
+   "npcName": "Rathyl",
+   "say": false,
+   "trade": false,
+   "death": true,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "najena/44108.lua",
+   "npcName": "",
+   "say": false,
+   "trade": false,
+   "death": true,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "najena/Akksstaff.lua",
+   "npcName": "Akksstaff",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "najena/a_visiting_priestess.pl",
+   "npcName": "a visiting priestess",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "najena/Linara_Parlone.pl",
+   "npcName": "Linara Parlone",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  }
+ ],
+ "issues": []
+}

@@ -1,0 +1,47 @@
+{
+ "schemaVersion": 1,
+ "dataset": "takp-2026-11-18",
+ "zone": {
+  "short": "arena",
+  "name": "The Arena",
+  "id": 77,
+  "era": "launch-antonica-odus-faydwer",
+  "eraConfidence": "medium"
+ },
+ "units": {
+  "position": "EQ units, server X/Y/Z",
+  "loc": "/loc order Y, X, Z",
+  "heading": "value of unitsPerTurn",
+  "time": "seconds"
+ },
+ "transform": {
+  "method": "share of spawn points with a surface 10 below to 3 above the origin in the extracted collision mesh, for all 8 axis conventions",
+  "verified": false,
+  "best": {
+   "sceneX": "-y",
+   "sceneZ": "x",
+   "supported": 1,
+   "tested": 1
+  },
+  "runnerUp": {
+   "sceneX": "y",
+   "sceneZ": "x",
+   "supported": 1
+  },
+  "recommendedGameMetres": null
+ },
+ "conditions": [],
+ "clockEvents": [],
+ "npcTypes": {
+"77000":{"id":77000,"name":"Soulbinder Gendal","rawName":"Soulbinder_Gendal","lastName":null,"kind":"questNpc","kindBasis":"dialogue or trade script","render":true,"level":65,"maxLevel":null,"race":60,"class":1,"gender":2,"size":6,"bodyType":3,"merchantId":0,"hp":32000,"walkSpeed":0,"runSpeed":0,"aggroRadius":70,"spawnLimit":0,"rareFlag":false,"scripted":true}
+},
+ "groups": [
+{"id":"takp:g222350","name":"arena_222350","spawnLimit":null,"pointCount":1,"pool":null,"roamBox":null,"randomSpawns":null,"randomRespawnSeconds":null,"despawnMode":null,"despawnSeconds":null,"startsAtRandomWaypoint":false,"weightSum":100,"weightNote":null,"entries":[{"npc":77000,"name":"Soulbinder Gendal","rawWeight":100,"sharePct":100,"zeroWeight":false,"hours":null,"era":{"minExpansion":-1,"maxExpansion":-1,"requiresFlag":null,"disabledByFlag":null,"classicEligible":true},"classicSharePct":100}]}
+],
+ "points": [
+{"id":"takp:368029","group":"takp:g222350","server":{"x":1266,"y":-55,"z":3.13},"loc":[-55,1266,3.13],"heading":{"value":128,"unitsPerTurn":256},"respawnSeconds":1200,"varianceSeconds":0,"grid":null,"landmark":null,"nearestExit":{"name":"zone line to Lake Rathetear","distance":1387,"direction":"NW"},"floor":null,"enabled":true,"condition":null,"era":{"minExpansion":4,"maxExpansion":99,"requiresFlag":null,"disabledByFlag":null,"classicEligible":false},"quarmDiffers":null,"samePlaceInPeq":null}
+],
+ "grids": [
+
+]
+}

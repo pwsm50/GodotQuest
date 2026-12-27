@@ -1,0 +1,21 @@
+{
+ "schemaVersion": 1,
+ "zone": "kaladima",
+ "axes": "server X, Y, Z",
+ "notes": "Landmark names from map labels and wiki keys come from later or modern sources. They describe a place, not proof that it looked the same in 1999.",
+ "exitCheck": {"mapExits":3,"agreeWithDatabase":3,"conflicting":[],"notStoredInDatabase":[],"mapLabelsRejected":false},
+ "lifts": [],
+ "landmarks": [
+  {"name":"zone line to Butcherblock Mountains","kind":"exit","x":39.8,"y":-57.3,"z":-0.8,"radius":63,"source":"map label"},
+  {"name":"zone line to North Kaladim","kind":"exit","x":330.2,"y":411.6,"z":-22,"radius":63,"source":"map label"},
+  {"name":"zone line to North Kaladim","kind":"exit","x":-257.3,"y":379.6,"z":-0.8,"radius":63,"source":"map label"},
+  {"name":"oven","kind":"station","x":-234,"y":239,"z":0,"radius":45,"source":"takp object"},
+  {"name":"kiln","kind":"station","x":-201,"y":167,"z":0,"radius":45,"source":"takp object"},
+  {"name":"pottery wheel","kind":"station","x":-209,"y":168,"z":0,"radius":45,"source":"takp object"},
+  {"name":"forge","kind":"station","x":395,"y":117,"z":0,"radius":45,"source":"takp object"},
+  {"name":"brew barrel","kind":"station","x":248,"y":104,"z":0,"radius":45,"source":"takp object"},
+  {"name":"Irontoe's Eats","kind":"place","x":313,"y":178,"z":2.5,"radius":45,"source":"wiki map key, placed at the spawn point of tumpy irontoe"},
+  {"name":"Staff and Spear","kind":"place","x":232,"y":137,"z":2.5,"radius":45,"source":"wiki map key, placed at the spawn point of alanury stormhammer"},
+  {"name":"Pub Kal","kind":"place","x":236,"y":99,"z":2.5,"radius":45,"source":"wiki map key, placed at the spawn point of dura darkfoam"}
+ ]
+}

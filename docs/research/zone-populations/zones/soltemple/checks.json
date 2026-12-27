@@ -1,0 +1,845 @@
+{
+ "schemaVersion": 1,
+ "zone": "soltemple",
+ "stats": {
+  "takpPoints": 48,
+  "takpGroups": 28,
+  "takpGrids": 6,
+  "takpWaypoints": 118,
+  "peqPoints": 48,
+  "peqGrids": 6,
+  "samePlace": 45,
+  "multiEntryGroups": 2,
+  "linkedPools": 0,
+  "rares": 2,
+  "laterOnlyPoints": 5,
+  "flaggedPoints": 0,
+  "byKind": {
+   "named": 2,
+   "mob": 26,
+   "questNpc": 19,
+   "merchant": 1
+  },
+  "issues": {}
+ },
+ "transform": {
+  "method": "share of spawn points with a surface 10 below to 3 above the origin in the extracted collision mesh, for all 8 axis conventions",
+  "verified": true,
+  "best": {
+   "sceneX": "-y",
+   "sceneZ": "x",
+   "supported": 48,
+   "tested": 48
+  },
+  "runnerUp": {
+   "sceneX": "-y",
+   "sceneZ": "-x",
+   "supported": 29
+  },
+  "recommendedGameMetres": "(-y, z, x) * 0.3048"
+ },
+ "crossCheck": {
+  "eqAtlas": {
+   "url": "https://eqatlas.ca/templesro",
+   "textDate": null,
+   "mapDate": null,
+   "maintainerUpdated": "Aug 18th, 2020",
+   "types": null,
+   "notable": null,
+   "unmatchedTypes": null,
+   "unmatchedNotable": null
+  },
+  "eqlWiki": {
+   "url": "https://eqlwiki.com/Temple_of_Solusek_Ro",
+   "zoneSpawnTimer": null,
+   "unmatchedNotable": [
+    "See Below"
+   ]
+  },
+  "wikiTimerTable": "5:00 rough",
+  "modalRespawnSeconds": 1200
+ },
+ "scriptedSpawns": [
+  {
+   "call": "spawn2",
+   "npcTypeId": 80042,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 13,
+   "source": "takp-quests",
+   "file": "soltemple/80002.lua",
+   "name": "a plasmatic priest"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 80005,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 5,
+   "source": "takp-quests",
+   "file": "soltemple/an_incarnate.lua",
+   "name": "an incarnate"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 80005,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 7,
+   "source": "takp-quests",
+   "file": "soltemple/an_incarnate.lua",
+   "name": "an incarnate"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 80005,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 8,
+   "source": "takp-quests",
+   "file": "soltemple/an_incarnate.lua",
+   "name": "an incarnate"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 80040,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 2,
+   "source": "takp-quests",
+   "file": "soltemple/a_keeper.lua",
+   "name": "a blazing elemental"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 80005,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 5,
+   "source": "takp-quests",
+   "file": "soltemple/a_ward_of_ro.lua",
+   "name": "an incarnate"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 80005,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 7,
+   "source": "takp-quests",
+   "file": "soltemple/a_ward_of_ro.lua",
+   "name": "an incarnate"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 80005,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 8,
+   "source": "takp-quests",
+   "file": "soltemple/a_ward_of_ro.lua",
+   "name": "an incarnate"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 80042,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 48,
+   "source": "peq-quests",
+   "file": "soltemple/80002.lua",
+   "name": "a plasmatic priest"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 80043,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 6,
+   "source": "peq-quests",
+   "file": "soltemple/an_incarnate.lua",
+   "name": "a keeper"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 80043,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 8,
+   "source": "peq-quests",
+   "file": "soltemple/an_incarnate.lua",
+   "name": "a keeper"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 80043,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 9,
+   "source": "peq-quests",
+   "file": "soltemple/an_incarnate.lua",
+   "name": "a keeper"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 80040,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 2,
+   "source": "peq-quests",
+   "file": "soltemple/a_keeper.lua",
+   "name": "a blazing elemental"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 80043,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 4,
+   "source": "peq-quests",
+   "file": "soltemple/a_ward_of_ro.lua",
+   "name": "a keeper"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 80043,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 6,
+   "source": "peq-quests",
+   "file": "soltemple/a_ward_of_ro.lua",
+   "name": "a keeper"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 80043,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 7,
+   "source": "peq-quests",
+   "file": "soltemple/a_ward_of_ro.lua",
+   "name": "a keeper"
+  }
+ ],
+ "scripts": [
+  {
+   "source": "takp-quests",
+   "file": "soltemple/80002.lua",
+   "npcName": "",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "soltemple/80028.lua",
+   "npcName": "",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "soltemple/an_incarnate.lua",
+   "npcName": "an incarnate",
+   "say": false,
+   "trade": false,
+   "death": true,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "soltemple/an_undead_knight.lua",
+   "npcName": "an undead knight",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "soltemple/an_undead_knight_.lua",
+   "npcName": "an undead knight",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "soltemple/a_keeper.lua",
+   "npcName": "a keeper",
+   "say": true,
+   "trade": false,
+   "death": true,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "soltemple/a_seeker.lua",
+   "npcName": "a seeker",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "soltemple/a_ward_of_ro.lua",
+   "npcName": "a ward of ro",
+   "say": false,
+   "trade": false,
+   "death": true,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "soltemple/Blaize_the_Radiant.lua",
+   "npcName": "Blaize the Radiant",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "soltemple/Cryssia_Stardreamer.lua",
+   "npcName": "Cryssia Stardreamer",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "soltemple/Gardern.lua",
+   "npcName": "Gardern",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "soltemple/Gavel_the_Temperant.lua",
+   "npcName": "Gavel the Temperant",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "soltemple/Genni.lua",
+   "npcName": "Genni",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "soltemple/Joyce.lua",
+   "npcName": "Joyce",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "soltemple/Lon_the_Redeemed.lua",
+   "npcName": "Lon the Redeemed",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "soltemple/Lord_Lyfyx_of_Burwood.lua",
+   "npcName": "Lord Lyfyx of Burwood",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "soltemple/Lord_Searfire.lua",
+   "npcName": "Lord Searfire",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "soltemple/Ostorm.lua",
+   "npcName": "Ostorm",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "soltemple/Romar_Sunto.lua",
+   "npcName": "Romar Sunto",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "soltemple/Solomen.lua",
+   "npcName": "Solomen",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "soltemple/Sultin.lua",
+   "npcName": "Sultin",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "soltemple/Syllina.lua",
+   "npcName": "Syllina",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "soltemple/Tazgar.lua",
+   "npcName": "Tazgar",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "soltemple/Terblyn_Zelbus.lua",
+   "npcName": "Terblyn Zelbus",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "soltemple/Vilissia.lua",
+   "npcName": "Vilissia",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "soltemple/Vira.lua",
+   "npcName": "Vira",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "soltemple/Vurgo.lua",
+   "npcName": "Vurgo",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "soltemple/Walthin_Fireweaver.lua",
+   "npcName": "Walthin Fireweaver",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "soltemple/80002.lua",
+   "npcName": "",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "soltemple/80005.pl",
+   "npcName": "",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "soltemple/80021.pl",
+   "npcName": "",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "soltemple/80028.pl",
+   "npcName": "",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "soltemple/an_incarnate.lua",
+   "npcName": "an incarnate",
+   "say": false,
+   "trade": false,
+   "death": true,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "soltemple/an_undead_knight.pl",
+   "npcName": "an undead knight",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "soltemple/an_undead_knight_.pl",
+   "npcName": "an undead knight",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "soltemple/a_keeper.lua",
+   "npcName": "a keeper",
+   "say": false,
+   "trade": false,
+   "death": true,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "soltemple/a_ward_of_ro.lua",
+   "npcName": "a ward of ro",
+   "say": false,
+   "trade": false,
+   "death": true,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "soltemple/Blaize_the_Radiant.pl",
+   "npcName": "Blaize the Radiant",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "soltemple/Cryssia_Stardreamer.pl",
+   "npcName": "Cryssia Stardreamer",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "soltemple/Gardern.pl",
+   "npcName": "Gardern",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "soltemple/Gavel_the_Temperant.pl",
+   "npcName": "Gavel the Temperant",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "soltemple/Genni.pl",
+   "npcName": "Genni",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "soltemple/Joyce.pl",
+   "npcName": "Joyce",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "soltemple/Lon_the_Redeemed.pl",
+   "npcName": "Lon the Redeemed",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "soltemple/Lord_Lyfyx_of_Burwood.pl",
+   "npcName": "Lord Lyfyx of Burwood",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "soltemple/Lord_Searfire.pl",
+   "npcName": "Lord Searfire",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "soltemple/Ostorm.pl",
+   "npcName": "Ostorm",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "soltemple/Romar_Sunto.lua",
+   "npcName": "Romar Sunto",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "soltemple/Solomen.pl",
+   "npcName": "Solomen",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "soltemple/Sultin.pl",
+   "npcName": "Sultin",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "soltemple/Syllina.pl",
+   "npcName": "Syllina",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "soltemple/Tazgar.lua",
+   "npcName": "Tazgar",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "soltemple/Terblyn_Zelbus.pl",
+   "npcName": "Terblyn Zelbus",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "soltemple/Vilissia.pl",
+   "npcName": "Vilissia",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "soltemple/Vira.pl",
+   "npcName": "Vira",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "soltemple/Vurgo.pl",
+   "npcName": "Vurgo",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "soltemple/Walthin_Fireweaver.lua",
+   "npcName": "Walthin Fireweaver",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  }
+ ],
+ "issues": []
+}

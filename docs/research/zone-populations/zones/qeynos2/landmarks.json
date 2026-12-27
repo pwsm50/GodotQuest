@@ -1,0 +1,18 @@
+{
+ "schemaVersion": 1,
+ "zone": "qeynos2",
+ "axes": "server X, Y, Z",
+ "notes": "Landmark names from map labels and wiki keys come from later or modern sources. They describe a place, not proof that it looked the same in 1999.",
+ "exitCheck": {"mapExits":6,"agreeWithDatabase":6,"conflicting":[],"notStoredInDatabase":[],"mapLabelsRejected":false},
+ "lifts": [],
+ "landmarks": [
+  {"name":"zone line to South Qeynos","kind":"exit","x":-3.9,"y":-146.8,"z":-1.8,"radius":94,"source":"map label"},
+  {"name":"zone line to South Qeynos","kind":"exit","x":359.1,"y":-23.4,"z":-1.8,"radius":94,"source":"map label"},
+  {"name":"zone line to Qeynos Hills","kind":"exit","x":80.2,"y":1326.2,"z":-0.8,"radius":94,"source":"map label"},
+  {"name":"zone line to The Qeynos Aqueduct System","kind":"exit","x":342,"y":187.3,"z":-28.4,"radius":94,"source":"map label"},
+  {"name":"zone line to The Qeynos Aqueduct System","kind":"exit","x":91.5,"y":174,"z":-42.8,"radius":94,"source":"map label"},
+  {"name":"zone line to The Qeynos Aqueduct System","kind":"exit","x":-159.4,"y":299.2,"z":-6.6,"radius":94,"source":"map label"},
+  {"name":"brew barrel","kind":"station","x":312,"y":68,"z":0,"radius":60,"source":"takp object"},
+  {"name":"forge","kind":"station","x":62,"y":73,"z":0,"radius":60,"source":"takp object"}
+ ]
+}

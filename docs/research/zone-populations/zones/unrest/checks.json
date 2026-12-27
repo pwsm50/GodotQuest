@@ -1,0 +1,493 @@
+{
+ "schemaVersion": 1,
+ "zone": "unrest",
+ "stats": {
+  "takpPoints": 124,
+  "takpGroups": 39,
+  "takpGrids": 20,
+  "takpWaypoints": 855,
+  "peqPoints": 121,
+  "peqGrids": 37,
+  "samePlace": 77,
+  "multiEntryGroups": 27,
+  "linkedPools": 0,
+  "rares": 13,
+  "laterOnlyPoints": 8,
+  "flaggedPoints": 0,
+  "byKind": {
+   "animal": 36,
+   "questNpc": 2,
+   "mob": 84,
+   "named": 1,
+   "invisibleTrigger": 1
+  },
+  "issues": {
+   "weightSum": 4,
+   "floorMismatch": 1
+  }
+ },
+ "transform": {
+  "method": "share of spawn points with a surface 10 below to 3 above the origin in the extracted collision mesh, for all 8 axis conventions",
+  "verified": true,
+  "best": {
+   "sceneX": "-y",
+   "sceneZ": "x",
+   "supported": 124,
+   "tested": 124
+  },
+  "runnerUp": {
+   "sceneX": "-y",
+   "sceneZ": "-x",
+   "supported": 89
+  },
+  "recommendedGameMetres": "(-y, z, x) * 0.3048"
+ },
+ "crossCheck": {
+  "eqAtlas": {
+   "url": "https://eqatlas.ca/unrest.html",
+   "textDate": "09/05/01",
+   "mapDate": "02/19/01",
+   "maintainerUpdated": null,
+   "types": [
+    "Death Beetles",
+    "Tormented Dead",
+    "Greater Skeletons",
+    "Jack-O-Lanters",
+    "Ghouls",
+    "Dark Boned Skeletons",
+    "Lurking Mummies",
+    "Gnomish Spelunker",
+    "Lesser Blade Fiends",
+    "Blade Fiends",
+    "Dry Bones Skeletons",
+    "Carrion Ghouls",
+    "Skeletal Monks",
+    "Zombie of an Unrest Noble",
+    "Undead Barkeep",
+    "Reanimated  Hands",
+    "Barbed Bone Skeletons",
+    "Dusty Werebats",
+    "Werebats",
+    "Reclusive  Ghoul Magi",
+    "Greater Dark Bones",
+    "Undead Knight of Unrest",
+    "Mortuary  Fungus",
+    "Festering Hags",
+    "Dark Terrors",
+    "Tentacle Terrors"
+   ],
+   "notable": [
+    "Garanel Rucksif",
+    "Priest of Najena",
+    "Shadowpincer (?)",
+    "Khrix Fritchoff",
+    "Khrix's Abomination",
+    "Torklar Battlemaster"
+   ],
+   "unmatchedTypes": [
+    "Dry Bones Skeletons"
+   ],
+   "unmatchedNotable": [
+    "Shadowpincer (?)",
+    "Khrix's Abomination"
+   ]
+  },
+  "eqlWiki": {
+   "url": "https://eqlwiki.com/Estate_of_Unrest",
+   "zoneSpawnTimer": null,
+   "unmatchedNotable": []
+  },
+  "wikiTimerTable": "22:00",
+  "modalRespawnSeconds": 960
+ },
+ "scriptedSpawns": [
+  {
+   "call": "unique_spawn",
+   "npcTypeId": 63111,
+   "grid": 0,
+   "x": 60,
+   "y": 622,
+   "z": 20,
+   "heading": 0,
+   "line": 14,
+   "source": "takp-quests",
+   "file": "unrest/Khrix_Fritchoff.lua",
+   "name": "Khrixs Abomination"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 63103,
+   "grid": 0,
+   "x": -65,
+   "y": 703,
+   "z": 11.7,
+   "heading": 0,
+   "line": 7,
+   "source": "peq-quests",
+   "file": "unrest/Casper.pl",
+   "name": null
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 63106,
+   "grid": 0,
+   "x": -274,
+   "y": 502,
+   "z": 15.1,
+   "heading": 133.2,
+   "line": 7,
+   "source": "peq-quests",
+   "file": "unrest/Evilerer_Brain_Eater.pl",
+   "name": null
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 63105,
+   "grid": 0,
+   "x": -75,
+   "y": 700,
+   "z": 55.1,
+   "heading": 128.8,
+   "line": 7,
+   "source": "peq-quests",
+   "file": "unrest/Eviler_Brain_Eater.pl",
+   "name": null
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 63104,
+   "grid": 0,
+   "x": 65,
+   "y": 531,
+   "z": 19.1,
+   "heading": 352.4,
+   "line": 7,
+   "source": "peq-quests",
+   "file": "unrest/Evil_Brain_Eater.pl",
+   "name": null
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 63099,
+   "grid": 0,
+   "x": -281,
+   "y": 696,
+   "z": 20.8,
+   "heading": 149.8,
+   "line": 2,
+   "source": "peq-quests",
+   "file": "unrest/Halloween_Trigger.pl",
+   "name": null
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 63098,
+   "grid": 0,
+   "x": -1,
+   "y": 75,
+   "z": 3.1,
+   "heading": 0,
+   "line": 6,
+   "source": "peq-quests",
+   "file": "unrest/Halloween_Trigger.pl",
+   "name": null
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 63101,
+   "grid": 0,
+   "x": 17,
+   "y": 579,
+   "z": 3.1,
+   "heading": 308,
+   "line": 7,
+   "source": "peq-quests",
+   "file": "unrest/Imp-ossible.pl",
+   "name": null
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 63100,
+   "grid": 0,
+   "x": 206,
+   "y": 850,
+   "z": 3.1,
+   "heading": 281,
+   "line": 12,
+   "source": "peq-quests",
+   "file": "unrest/Jack_o_Lantern.pl",
+   "name": null
+  },
+  {
+   "call": "unique_spawn",
+   "npcTypeId": 63111,
+   "grid": 0,
+   "x": 60,
+   "y": 622,
+   "z": 20,
+   "heading": 0,
+   "line": 16,
+   "source": "peq-quests",
+   "file": "unrest/Khrix_Fritchoff.lua",
+   "name": "Khrixs Abomination"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 63107,
+   "grid": 0,
+   "x": 1,
+   "y": 151,
+   "z": 3.1,
+   "heading": 0,
+   "line": 7,
+   "source": "peq-quests",
+   "file": "unrest/Not_So_Evil_Brain_Eater.pl",
+   "name": null
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 63108,
+   "grid": 0,
+   "x": 33,
+   "y": 384,
+   "z": 3.1,
+   "heading": 137.8,
+   "line": 7,
+   "source": "peq-quests",
+   "file": "unrest/Super_Ghoul_of_Unlimited_Power.pl",
+   "name": null
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 63102,
+   "grid": 0,
+   "x": 68,
+   "y": 493,
+   "z": 5.1,
+   "heading": 425,
+   "line": 7,
+   "source": "peq-quests",
+   "file": "unrest/Werewolf_of_DOOOOOOOM.pl",
+   "name": null
+  }
+ ],
+ "scripts": [
+  {
+   "source": "takp-quests",
+   "file": "unrest/Khrixs_Abomination.lua",
+   "npcName": "Khrixs Abomination",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "unrest/Khrix_Fritchoff.lua",
+   "npcName": "Khrix Fritchoff",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "unrest/Serra.lua",
+   "npcName": "Serra",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "unrest/Candy_Man.pl",
+   "npcName": "Candy Man",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "unrest/Casper.pl",
+   "npcName": "Casper",
+   "say": false,
+   "trade": false,
+   "death": true,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "unrest/Crabby_the_Rotten.pl",
+   "npcName": "Crabby the Rotten",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "unrest/Evilerer_Brain_Eater.pl",
+   "npcName": "Evilerer Brain Eater",
+   "say": false,
+   "trade": false,
+   "death": true,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "unrest/Eviler_Brain_Eater.pl",
+   "npcName": "Eviler Brain Eater",
+   "say": false,
+   "trade": false,
+   "death": true,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "unrest/Evil_Brain_Eater.pl",
+   "npcName": "Evil Brain Eater",
+   "say": false,
+   "trade": false,
+   "death": true,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "unrest/Halloween_Trigger.pl",
+   "npcName": "Halloween Trigger",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": true
+  },
+  {
+   "source": "peq-quests",
+   "file": "unrest/Imp-ossible.pl",
+   "npcName": "Imp-ossible",
+   "say": false,
+   "trade": false,
+   "death": true,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "unrest/Jack_o_Lantern.pl",
+   "npcName": "Jack o Lantern",
+   "say": false,
+   "trade": false,
+   "death": true,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "unrest/Khrixs_Abomination.lua",
+   "npcName": "Khrixs Abomination",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "unrest/Khrix_Fritchoff.lua",
+   "npcName": "Khrix Fritchoff",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "unrest/Not_So_Evil_Brain_Eater.pl",
+   "npcName": "Not So Evil Brain Eater",
+   "say": false,
+   "trade": false,
+   "death": true,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "unrest/Serra.lua",
+   "npcName": "Serra",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "unrest/Super_Ghoul_of_Unlimited_Power.pl",
+   "npcName": "Super Ghoul of Unlimited Power",
+   "say": false,
+   "trade": false,
+   "death": true,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "unrest/Tiny_Jack.pl",
+   "npcName": "Tiny Jack",
+   "say": false,
+   "trade": false,
+   "death": true,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "unrest/Werewolf_of_DOOOOOOOM.pl",
+   "npcName": "Werewolf of DOOOOOOOM",
+   "say": false,
+   "trade": false,
+   "death": true,
+   "timer": false,
+   "signal": false
+  }
+ ],
+ "issues": [
+  {
+   "code": "weightSum",
+   "ref": "takp:g222228",
+   "detail": "raw weights total 130"
+  },
+  {
+   "code": "weightSum",
+   "ref": "takp:g63089",
+   "detail": "raw weights total 200"
+  },
+  {
+   "code": "weightSum",
+   "ref": "peq:7827",
+   "detail": "raw weights total 90"
+  },
+  {
+   "code": "weightSum",
+   "ref": "peq:7912",
+   "detail": "raw weights total 90"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:7848",
+   "detail": "z 9.88, surfaces [-0.9]"
+  }
+ ]
+}

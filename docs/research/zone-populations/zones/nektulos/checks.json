@@ -1,0 +1,448 @@
+{
+ "schemaVersion": 1,
+ "zone": "nektulos",
+ "stats": {
+  "takpPoints": 275,
+  "takpGroups": 51,
+  "takpGrids": 19,
+  "takpWaypoints": 145,
+  "peqPoints": 447,
+  "peqGrids": 88,
+  "samePlace": 67,
+  "multiEntryGroups": 31,
+  "linkedPools": 0,
+  "rares": 75,
+  "laterOnlyPoints": 61,
+  "flaggedPoints": 0,
+  "byKind": {
+   "animal": 119,
+   "mob": 84,
+   "invisibleTrigger": 12,
+   "named": 50,
+   "questNpc": 4,
+   "guard": 6
+  },
+  "issues": {
+   "weightSum": 14,
+   "missingGrid": 1,
+   "duplicatePoint": 4,
+   "floorMismatch": 3
+  }
+ },
+ "transform": {
+  "method": "share of spawn points with a surface 10 below to 3 above the origin in the extracted collision mesh, for all 8 axis conventions",
+  "verified": true,
+  "best": {
+   "sceneX": "-y",
+   "sceneZ": "x",
+   "supported": 262,
+   "tested": 275
+  },
+  "runnerUp": {
+   "sceneX": "y",
+   "sceneZ": "x",
+   "supported": 52
+  },
+  "recommendedGameMetres": "(-y, z, x) * 0.3048"
+ },
+ "crossCheck": {
+  "eqAtlas": {
+   "url": "https://eqatlas.ca/nektulos",
+   "textDate": null,
+   "mapDate": null,
+   "maintainerUpdated": "Aug 18th, 2020",
+   "types": [
+    "Tree Snake",
+    "Garter Snake",
+    "Black Mamba",
+    "Pyre Beetle",
+    "Ash Drakeling",
+    "Araneidae Spiderling",
+    "Large Araneidae",
+    "Snakes of all types",
+    "Spiderlings",
+    "Fire Beetles",
+    "Basilisk Hatchling",
+    "Shadow Wolves",
+    "Decaying Skeleton",
+    "Decaying Councilmen",
+    "Decaying Initiate",
+    "Calcified Skeletons",
+    "Skeletons",
+    "Lesser Mummies",
+    "Deathfist Legionnaire",
+    "Black Bears",
+    "Young Kodiaks",
+    "Arcane Shapeshifter",
+    "Arcane Elementalist",
+    "Arcane Incantator",
+    "Large  Piranhas",
+    "Halflings of various types",
+    "Dark Elf Dragoons and Guards",
+    "Stone Guardians",
+    "Iron Guardians",
+    "Shadow Men",
+    "Rotting Citizen",
+    "Missionary  of Rodcet",
+    "Disciple of Rodcet",
+    "Initiate of Rodcet"
+   ],
+   "notable": [
+    "Deputy Leatherfoot",
+    "High Chief Wasolors",
+    "Leatherfoot Medic"
+   ],
+   "unmatchedTypes": [
+    "Snakes of all types",
+    "Halflings of various types",
+    "Dark Elf Dragoons and Guards",
+    "Shadow Men"
+   ],
+   "unmatchedNotable": [
+    "Deputy Leatherfoot"
+   ]
+  },
+  "eqlWiki": {
+   "url": "https://eqlwiki.com/Nektulos_Forest",
+   "zoneSpawnTimer": "6:00",
+   "unmatchedNotable": null
+  },
+  "wikiTimerTable": "6:40",
+  "modalRespawnSeconds": 150
+ },
+ "scriptedSpawns": [],
+ "scripts": [
+  {
+   "source": "takp-quests",
+   "file": "nektulos/Hetha_V-Syph.lua",
+   "npcName": "Hetha V-Syph",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "nektulos/Kirak_Vil.lua",
+   "npcName": "Kirak Vil",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "nektulos/Leatherfoot_Deputy.lua",
+   "npcName": "Leatherfoot Deputy",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "nektulos/orc_runner.lua",
+   "npcName": "orc runner",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "nektulos/script_init.lua",
+   "npcName": "script init",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "nektulos/Slarin_K-Vekn.lua",
+   "npcName": "Slarin K-Vekn",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "nektulos/Travis_Two_Tone.lua",
+   "npcName": "Travis Two Tone",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "nektulos/Venenzi_Oberzendi.lua",
+   "npcName": "Venenzi Oberzendi",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "nektulos/Vol_T-Vke.lua",
+   "npcName": "Vol T-Vke",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "nektulos/#checkpoint_ten.pl",
+   "npcName": "checkpoint ten",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "nektulos/#First_Fragment_of_Igok.lua",
+   "npcName": "First Fragment of Igok",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "nektulos/Captain_N-Farre.pl",
+   "npcName": "Captain N-Farre",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "nektulos/Grom_Shives.pl",
+   "npcName": "Grom Shives",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "nektulos/Guard_E-tru.pl",
+   "npcName": "Guard E-tru",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "nektulos/Hetha_V-Syph.pl",
+   "npcName": "Hetha V-Syph",
+   "say": false,
+   "trade": false,
+   "death": true,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "nektulos/Kamidra_Voragone.pl",
+   "npcName": "Kamidra Voragone",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "nektulos/player.pl",
+   "npcName": "player",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "nektulos/Sergeant_C-Orm.pl",
+   "npcName": "Sergeant C-Orm",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "nektulos/Slarin_K-Vekn.pl",
+   "npcName": "Slarin K-Vekn",
+   "say": false,
+   "trade": false,
+   "death": true,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "nektulos/Travis_Two_Tone.pl",
+   "npcName": "Travis Two Tone",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "nektulos/Venenzi_Oberzendi.pl",
+   "npcName": "Venenzi Oberzendi",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "nektulos/Vol_T-Vke.pl",
+   "npcName": "Vol T-Vke",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  }
+ ],
+ "issues": [
+  {
+   "code": "weightSum",
+   "ref": "takp:g225866",
+   "detail": "raw weights total 143"
+  },
+  {
+   "code": "weightSum",
+   "ref": "takp:g25326",
+   "detail": "raw weights total 133"
+  },
+  {
+   "code": "weightSum",
+   "ref": "takp:g222274",
+   "detail": "raw weights total 117"
+  },
+  {
+   "code": "weightSum",
+   "ref": "takp:g222276",
+   "detail": "raw weights total 117"
+  },
+  {
+   "code": "weightSum",
+   "ref": "takp:g25342",
+   "detail": "raw weights total 130"
+  },
+  {
+   "code": "weightSum",
+   "ref": "takp:g25031",
+   "detail": "raw weights total 200"
+  },
+  {
+   "code": "weightSum",
+   "ref": "takp:g25003",
+   "detail": "raw weights total 145"
+  },
+  {
+   "code": "weightSum",
+   "ref": "takp:g25322",
+   "detail": "raw weights total 175"
+  },
+  {
+   "code": "weightSum",
+   "ref": "takp:g25355",
+   "detail": "raw weights total 200"
+  },
+  {
+   "code": "missingGrid",
+   "ref": "takp:grid 6",
+   "detail": "no waypoints"
+  },
+  {
+   "code": "weightSum",
+   "ref": "peq:1628",
+   "detail": "raw weights total 50"
+  },
+  {
+   "code": "weightSum",
+   "ref": "peq:1630",
+   "detail": "raw weights total 50"
+  },
+  {
+   "code": "weightSum",
+   "ref": "peq:1631",
+   "detail": "raw weights total 50"
+  },
+  {
+   "code": "weightSum",
+   "ref": "peq:1679",
+   "detail": "raw weights total 50"
+  },
+  {
+   "code": "weightSum",
+   "ref": "peq:1680",
+   "detail": "raw weights total 50"
+  },
+  {
+   "code": "duplicatePoint",
+   "ref": "takp:341925",
+   "detail": "same group and place as takp:341924"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:342047",
+   "detail": "z -22.8, surfaces [-199,-50,-36.6,512.9]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:11448868",
+   "detail": "z 17, surfaces [-199,-21.3,512.9]"
+  },
+  {
+   "code": "duplicatePoint",
+   "ref": "takp:11448870",
+   "detail": "same group and place as takp:11448869"
+  },
+  {
+   "code": "duplicatePoint",
+   "ref": "takp:11448871",
+   "detail": "same group and place as takp:11448869"
+  },
+  {
+   "code": "duplicatePoint",
+   "ref": "takp:11448872",
+   "detail": "same group and place as takp:11448869"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:1738",
+   "detail": "z -130, surfaces [-199,-29.3,512.9]"
+  }
+ ]
+}

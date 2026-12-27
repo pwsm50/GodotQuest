@@ -1,0 +1,21 @@
+{
+ "schemaVersion": 1,
+ "zone": "erudnext",
+ "axes": "server X, Y, Z",
+ "notes": "Landmark names from map labels and wiki keys come from later or modern sources. They describe a place, not proof that it looked the same in 1999.",
+ "exitCheck": {"mapExits":5,"agreeWithDatabase":3,"conflicting":["to Erud's Crossing (ferry to ship)"],"notStoredInDatabase":["to Erudin City (in zone)"],"mapLabelsRejected":false},
+ "lifts": [],
+ "landmarks": [
+  {"name":"zone line to Toxxulia Forest","kind":"exit","x":-183.9,"y":-1549.1,"z":-48.8,"radius":105,"source":"map label"},
+  {"name":"zone line to Erudin Docks (in zone)","kind":"exit","x":-277.6,"y":-644.6,"z":64.6,"radius":105,"source":"map label"},
+  {"name":"zone line to Erudin City (in zone)","kind":"exit","x":-7.1,"y":-328.6,"z":27.1,"radius":105,"source":"map label"},
+  {"name":"zone line to Erudin Palace","kind":"exit","x":-183.4,"y":-644.8,"z":69.3,"radius":105,"source":"map label"},
+  {"name":"oven","kind":"station","x":-299,"y":-1160,"z":48,"radius":60,"source":"takp object"},
+  {"name":"oven","kind":"station","x":-123,"y":-892,"z":47,"radius":60,"source":"takp object"},
+  {"name":"brew barrel","kind":"station","x":-309,"y":-1220,"z":48,"radius":60,"source":"takp object"},
+  {"name":"brew barrel","kind":"station","x":-91,"y":-1001,"z":64,"radius":60,"source":"takp object"},
+  {"name":"forge","kind":"station","x":-470,"y":-1126,"z":48,"radius":60,"source":"takp object"},
+  {"name":"kiln","kind":"station","x":-134,"y":-922,"z":48,"radius":60,"source":"takp object"},
+  {"name":"pottery wheel","kind":"station","x":-153,"y":-923,"z":49,"radius":60,"source":"takp object"}
+ ]
+}

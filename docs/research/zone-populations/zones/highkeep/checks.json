@@ -1,0 +1,1414 @@
+{
+ "schemaVersion": 1,
+ "zone": "highkeep",
+ "stats": {
+  "takpPoints": 113,
+  "takpGroups": 87,
+  "takpGrids": 9,
+  "takpWaypoints": 170,
+  "peqPoints": 110,
+  "peqGrids": 9,
+  "samePlace": 107,
+  "multiEntryGroups": 13,
+  "linkedPools": 0,
+  "rares": 21,
+  "laterOnlyPoints": 5,
+  "flaggedPoints": 0,
+  "byKind": {
+   "questNpc": 10,
+   "merchant": 13,
+   "mob": 29,
+   "named": 8,
+   "guard": 51,
+   "trainer": 1,
+   "banker": 1
+  },
+  "issues": {}
+ },
+ "transform": {
+  "method": "share of spawn points with a surface 10 below to 3 above the origin in the extracted collision mesh, for all 8 axis conventions",
+  "verified": true,
+  "best": {
+   "sceneX": "-y",
+   "sceneZ": "x",
+   "supported": 113,
+   "tested": 113
+  },
+  "runnerUp": {
+   "sceneX": "y",
+   "sceneZ": "x",
+   "supported": 57
+  },
+  "recommendedGameMetres": "(-y, z, x) * 0.3048"
+ },
+ "crossCheck": {
+  "eqAtlas": {
+   "url": "https://eqatlas.ca/highkeep.html",
+   "textDate": "09/01/01",
+   "mapDate": "02/10/01",
+   "maintainerUpdated": null,
+   "types": [
+    "Prisoners",
+    "Pickclaw Lookouts",
+    "Spiritists",
+    "Cabalists",
+    "Guards",
+    "Warriors",
+    "Visionaries",
+    "Raiders",
+    "and Seers",
+    "Crazed Goblins",
+    "Goblin Thiefs"
+   ],
+   "notable": [
+    "Princess Lenya",
+    "Princess Lenia",
+    "Captain Boshinko",
+    "Oven"
+   ],
+   "unmatchedTypes": [],
+   "unmatchedNotable": [
+    "Oven"
+   ]
+  },
+  "eqlWiki": {
+   "url": "https://eqlwiki.com/High_Keep",
+   "zoneSpawnTimer": null,
+   "unmatchedNotable": []
+  },
+  "wikiTimerTable": "10:00 goblins, 18:00 guards and bards, 24:00 entrance guards, 6:00 nobles",
+  "modalRespawnSeconds": 1410
+ },
+ "scriptedSpawns": [
+  {
+   "call": "unique_spawn",
+   "npcTypeId": 6007,
+   "grid": 0,
+   "x": 52,
+   "y": 13,
+   "z": 3.7,
+   "heading": 161,
+   "line": 32,
+   "source": "takp-quests",
+   "file": "highkeep/#Tearon_Bleanix.lua",
+   "name": "Princess Lenya"
+  },
+  {
+   "call": "unique_spawn",
+   "npcTypeId": 6185,
+   "grid": 0,
+   "x": -258,
+   "y": -102,
+   "z": 4,
+   "heading": 16,
+   "line": 27,
+   "source": "takp-quests",
+   "file": "highkeep/Fenn_Kaedrick.lua",
+   "name": "Xentil Herkanon"
+  },
+  {
+   "call": "unique_spawn",
+   "npcTypeId": 6186,
+   "grid": 0,
+   "x": -259,
+   "y": -78,
+   "z": 4,
+   "heading": 0,
+   "line": 28,
+   "source": "takp-quests",
+   "file": "highkeep/Fenn_Kaedrick.lua",
+   "name": "Lartin"
+  },
+  {
+   "call": "unique_spawn",
+   "npcTypeId": 6187,
+   "grid": 0,
+   "x": -240,
+   "y": -78,
+   "z": 4,
+   "heading": 0,
+   "line": 29,
+   "source": "takp-quests",
+   "file": "highkeep/Fenn_Kaedrick.lua",
+   "name": "Grex"
+  },
+  {
+   "call": "unique_spawn",
+   "npcTypeId": 6184,
+   "grid": 0,
+   "x": -89.59,
+   "y": -24.55,
+   "z": 83.1,
+   "heading": 66,
+   "line": 19,
+   "source": "takp-quests",
+   "file": "highkeep/Rodrick_Marslett.lua",
+   "name": "Fenn Kaedrick"
+  },
+  {
+   "call": "unique_spawn",
+   "npcTypeId": 6185,
+   "grid": 0,
+   "x": -258,
+   "y": -102,
+   "z": 4,
+   "heading": 32,
+   "line": 12,
+   "source": "peq-quests",
+   "file": "highkeep/Fenn_Kaedrick.pl",
+   "name": "Xentil Herkanon"
+  },
+  {
+   "call": "unique_spawn",
+   "npcTypeId": 6186,
+   "grid": 0,
+   "x": -259,
+   "y": -78,
+   "z": 4,
+   "heading": 0,
+   "line": 13,
+   "source": "peq-quests",
+   "file": "highkeep/Fenn_Kaedrick.pl",
+   "name": "Lartin"
+  },
+  {
+   "call": "unique_spawn",
+   "npcTypeId": 6187,
+   "grid": 0,
+   "x": -240,
+   "y": -78,
+   "z": 4,
+   "heading": 0,
+   "line": 14,
+   "source": "peq-quests",
+   "file": "highkeep/Fenn_Kaedrick.pl",
+   "name": "Grex"
+  },
+  {
+   "call": "unique_spawn",
+   "npcTypeId": 6184,
+   "grid": 0,
+   "x": -87,
+   "y": 2,
+   "z": 66,
+   "heading": 256,
+   "line": 10,
+   "source": "peq-quests",
+   "file": "highkeep/Rodrick_Marslett.lua",
+   "name": "Fenn Kaedrick"
+  }
+ ],
+ "scripts": [
+  {
+   "source": "takp-quests",
+   "file": "highkeep/#Princess_Lenya.lua",
+   "npcName": "Princess Lenya",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "highkeep/#Tearon_Bleanix.lua",
+   "npcName": "Tearon Bleanix",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "highkeep/a_prisoner.lua",
+   "npcName": "a prisoner",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "highkeep/Bank_Clerk_Jaylin.lua",
+   "npcName": "Bank Clerk Jaylin",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "highkeep/Captain_Bosec.lua",
+   "npcName": "Captain Bosec",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "highkeep/Captain_Boshinko.lua",
+   "npcName": "Captain Boshinko",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "highkeep/Carson_McCabe.lua",
+   "npcName": "Carson McCabe",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "highkeep/Dealer_Shonta.lua",
+   "npcName": "Dealer Shonta",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "highkeep/Fenn_Kaedrick.lua",
+   "npcName": "Fenn Kaedrick",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "highkeep/Grex.lua",
+   "npcName": "Grex",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": true
+  },
+  {
+   "source": "takp-quests",
+   "file": "highkeep/Guard_Anleal.lua",
+   "npcName": "Guard Anleal",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "highkeep/Guard_Antilles.lua",
+   "npcName": "Guard Antilles",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "highkeep/Guard_Bach.lua",
+   "npcName": "Guard Bach",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "highkeep/Guard_Bicker.lua",
+   "npcName": "Guard Bicker",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "highkeep/Guard_Blayle.lua",
+   "npcName": "Guard Blayle",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "highkeep/Guard_Bolton.lua",
+   "npcName": "Guard Bolton",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "highkeep/Guard_Bonner.lua",
+   "npcName": "Guard Bonner",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "highkeep/Guard_Chin.lua",
+   "npcName": "Guard Chin",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "highkeep/Guard_Chopin.lua",
+   "npcName": "Guard Chopin",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "highkeep/Guard_Clyzen.lua",
+   "npcName": "Guard Clyzen",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "highkeep/Guard_Diff.lua",
+   "npcName": "Guard Diff",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "highkeep/Guard_Dister.lua",
+   "npcName": "Guard Dister",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "highkeep/Guard_Drugan.lua",
+   "npcName": "Guard Drugan",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "highkeep/Guard_Duras.lua",
+   "npcName": "Guard Duras",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "highkeep/Guard_Dwight.lua",
+   "npcName": "Guard Dwight",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "highkeep/Guard_Folton.lua",
+   "npcName": "Guard Folton",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "highkeep/Guard_Gechop.lua",
+   "npcName": "Guard Gechop",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "highkeep/Guard_Golgon.lua",
+   "npcName": "Guard Golgon",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "highkeep/Guard_Handy.lua",
+   "npcName": "Guard Handy",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "highkeep/Guard_Heltch.lua",
+   "npcName": "Guard Heltch",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "highkeep/Guard_Jaxon.lua",
+   "npcName": "Guard Jaxon",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "highkeep/Guard_Kheb.lua",
+   "npcName": "Guard Kheb",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "highkeep/Guard_Kovan.lua",
+   "npcName": "Guard Kovan",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "highkeep/Guard_Lancel.lua",
+   "npcName": "Guard Lancel",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "highkeep/Guard_Lorton.lua",
+   "npcName": "Guard Lorton",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "highkeep/Guard_Mytin.lua",
+   "npcName": "Guard Mytin",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "highkeep/Guard_Onto.lua",
+   "npcName": "Guard Onto",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "highkeep/Guard_Qanyl.lua",
+   "npcName": "Guard Qanyl",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "highkeep/Guard_Queztin.lua",
+   "npcName": "Guard Queztin",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "highkeep/Guard_Rance.lua",
+   "npcName": "Guard Rance",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "highkeep/Guard_Ruan.lua",
+   "npcName": "Guard Ruan",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "highkeep/Guard_Sintra.lua",
+   "npcName": "Guard Sintra",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "highkeep/Guard_Sydl.lua",
+   "npcName": "Guard Sydl",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "highkeep/Guard_Wextr.lua",
+   "npcName": "Guard Wextr",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "highkeep/Guard_Xantar.lua",
+   "npcName": "Guard Xantar",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "highkeep/Guard_Yeltin.lua",
+   "npcName": "Guard Yeltin",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "highkeep/Isabella_Cellus.lua",
+   "npcName": "Isabella Cellus",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "highkeep/Jail_Clerk_Maryl.lua",
+   "npcName": "Jail Clerk Maryl",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "highkeep/Lady_McCabe.lua",
+   "npcName": "Lady McCabe",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "highkeep/Lartin.lua",
+   "npcName": "Lartin",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": true
+  },
+  {
+   "source": "takp-quests",
+   "file": "highkeep/Lislia_Goldtune.lua",
+   "npcName": "Lislia Goldtune",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "highkeep/Lozani.lua",
+   "npcName": "Lozani",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "highkeep/Lucky_the_Beggar.lua",
+   "npcName": "Lucky the Beggar",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "highkeep/Merchant_Dominik.lua",
+   "npcName": "Merchant Dominik",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "highkeep/Mistress_Anna.lua",
+   "npcName": "Mistress Anna",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "highkeep/Princess_Lenia.lua",
+   "npcName": "Princess Lenia",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "highkeep/Princess_Lenya.lua",
+   "npcName": "Princess Lenya",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "highkeep/Ran_Flamespinner.lua",
+   "npcName": "Ran Flamespinner",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "highkeep/Rodrick_Marslett.lua",
+   "npcName": "Rodrick Marslett",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "highkeep/Tarn_Visilin.lua",
+   "npcName": "Tarn Visilin",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "highkeep/Tearon_Bleanix.lua",
+   "npcName": "Tearon Bleanix",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "highkeep/Treasurer_Lynn.lua",
+   "npcName": "Treasurer Lynn",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "highkeep/Xentil_Herkanon.lua",
+   "npcName": "Xentil Herkanon",
+   "say": false,
+   "trade": true,
+   "death": true,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "highkeep/Assistant_Kiolna.lua",
+   "npcName": "Assistant Kiolna",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "highkeep/a_prisoner.lua",
+   "npcName": "a prisoner",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "highkeep/Captain_Bosec.lua",
+   "npcName": "Captain Bosec",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "highkeep/Captain_Boshinko.lua",
+   "npcName": "Captain Boshinko",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "highkeep/Dealer_Maeline.lua",
+   "npcName": "Dealer Maeline",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "highkeep/Dealer_Shonta.lua",
+   "npcName": "Dealer Shonta",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "highkeep/Fenn_Kaedrick.pl",
+   "npcName": "Fenn Kaedrick",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "highkeep/Grex.lua",
+   "npcName": "Grex",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": true
+  },
+  {
+   "source": "peq-quests",
+   "file": "highkeep/Guard_Anleal.lua",
+   "npcName": "Guard Anleal",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "highkeep/Guard_Antilles.lua",
+   "npcName": "Guard Antilles",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "highkeep/Guard_Bach.lua",
+   "npcName": "Guard Bach",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "highkeep/Guard_Bicker.lua",
+   "npcName": "Guard Bicker",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "highkeep/Guard_Blayle.lua",
+   "npcName": "Guard Blayle",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "highkeep/Guard_Bolton.lua",
+   "npcName": "Guard Bolton",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "highkeep/Guard_Bonner.lua",
+   "npcName": "Guard Bonner",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "highkeep/Guard_Chin.lua",
+   "npcName": "Guard Chin",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "highkeep/Guard_Chopin.lua",
+   "npcName": "Guard Chopin",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "highkeep/Guard_Clyzen.lua",
+   "npcName": "Guard Clyzen",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "highkeep/Guard_Diff.lua",
+   "npcName": "Guard Diff",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "highkeep/Guard_Dister.lua",
+   "npcName": "Guard Dister",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "highkeep/Guard_Drugan.lua",
+   "npcName": "Guard Drugan",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "highkeep/Guard_Duras.lua",
+   "npcName": "Guard Duras",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "highkeep/Guard_Dwight.lua",
+   "npcName": "Guard Dwight",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "highkeep/Guard_Folton.lua",
+   "npcName": "Guard Folton",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "highkeep/Guard_Gechop.lua",
+   "npcName": "Guard Gechop",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "highkeep/Guard_Golgon.lua",
+   "npcName": "Guard Golgon",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "highkeep/Guard_Handy.lua",
+   "npcName": "Guard Handy",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "highkeep/Guard_Heltch.lua",
+   "npcName": "Guard Heltch",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "highkeep/Guard_Jaxon.lua",
+   "npcName": "Guard Jaxon",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "highkeep/Guard_Kheb.lua",
+   "npcName": "Guard Kheb",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "highkeep/Guard_Kovan.lua",
+   "npcName": "Guard Kovan",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "highkeep/Guard_Lancel.lua",
+   "npcName": "Guard Lancel",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "highkeep/Guard_Lorton.lua",
+   "npcName": "Guard Lorton",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "highkeep/Guard_Mytin.lua",
+   "npcName": "Guard Mytin",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "highkeep/Guard_Onto.lua",
+   "npcName": "Guard Onto",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "highkeep/Guard_Qanyl.lua",
+   "npcName": "Guard Qanyl",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "highkeep/Guard_Queztin.lua",
+   "npcName": "Guard Queztin",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "highkeep/Guard_Rance.lua",
+   "npcName": "Guard Rance",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "highkeep/Guard_Ruan.lua",
+   "npcName": "Guard Ruan",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "highkeep/Guard_Sintra.lua",
+   "npcName": "Guard Sintra",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "highkeep/Guard_Sydl.lua",
+   "npcName": "Guard Sydl",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "highkeep/Guard_Wextr.lua",
+   "npcName": "Guard Wextr",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "highkeep/Guard_Xantar.lua",
+   "npcName": "Guard Xantar",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "highkeep/Guard_Yeltin.lua",
+   "npcName": "Guard Yeltin",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "highkeep/Isabella_Cellus.lua",
+   "npcName": "Isabella Cellus",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "highkeep/Jail_Clerk_Maryl.lua",
+   "npcName": "Jail Clerk Maryl",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "highkeep/Lartin.lua",
+   "npcName": "Lartin",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": true
+  },
+  {
+   "source": "peq-quests",
+   "file": "highkeep/Lislia_Goldtune.lua",
+   "npcName": "Lislia Goldtune",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "highkeep/Lozani.lua",
+   "npcName": "Lozani",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "highkeep/Lucky_the_Beggar.lua",
+   "npcName": "Lucky the Beggar",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "highkeep/Merchant_Dominik.lua",
+   "npcName": "Merchant Dominik",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "highkeep/Mistress_Anna.lua",
+   "npcName": "Mistress Anna",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "highkeep/Ran_Flamespinner.lua",
+   "npcName": "Ran Flamespinner",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "highkeep/Rodrick_Marslett.lua",
+   "npcName": "Rodrick Marslett",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "highkeep/Tarn_Visilin.lua",
+   "npcName": "Tarn Visilin",
+   "say": false,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "highkeep/Tearon_Bleanix.lua",
+   "npcName": "Tearon Bleanix",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "highkeep/Treasurer_Lynn.lua",
+   "npcName": "Treasurer Lynn",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "highkeep/Xentil_Herkanon.lua",
+   "npcName": "Xentil Herkanon",
+   "say": false,
+   "trade": true,
+   "death": true,
+   "timer": true,
+   "signal": false
+  }
+ ],
+ "issues": []
+}

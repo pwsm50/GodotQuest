@@ -1,0 +1,694 @@
+{
+ "schemaVersion": 1,
+ "zone": "felwithea",
+ "stats": {
+  "takpPoints": 69,
+  "takpGroups": 68,
+  "takpGrids": 7,
+  "takpWaypoints": 334,
+  "peqPoints": 60,
+  "peqGrids": 7,
+  "samePlace": 57,
+  "multiEntryGroups": 0,
+  "linkedPools": 0,
+  "rares": 2,
+  "laterOnlyPoints": 14,
+  "flaggedPoints": 0,
+  "byKind": {
+   "guard": 14,
+   "questNpc": 8,
+   "invisibleTrigger": 2,
+   "merchant": 39,
+   "trainer": 3,
+   "banker": 2,
+   "named": 1
+  },
+  "issues": {}
+ },
+ "transform": {
+  "method": "share of spawn points with a surface 10 below to 3 above the origin in the extracted collision mesh, for all 8 axis conventions",
+  "verified": true,
+  "best": {
+   "sceneX": "-y",
+   "sceneZ": "x",
+   "supported": 69,
+   "tested": 69
+  },
+  "runnerUp": {
+   "sceneX": "y",
+   "sceneZ": "x",
+   "supported": 42
+  },
+  "recommendedGameMetres": "(-y, z, x) * 0.3048"
+ },
+ "crossCheck": {
+  "eqAtlas": {
+   "url": "https://eqatlas.ca/felwithe",
+   "textDate": null,
+   "mapDate": null,
+   "maintainerUpdated": "Aug 26th, 2020",
+   "types": null,
+   "notable": null,
+   "unmatchedTypes": null,
+   "unmatchedNotable": null
+  },
+  "eqlWiki": {
+   "url": "https://eqlwiki.com/Northern_Felwithe",
+   "zoneSpawnTimer": "24:00",
+   "unmatchedNotable": null
+  },
+  "wikiTimerTable": "24:00",
+  "modalRespawnSeconds": 1200
+ },
+ "scriptedSpawns": [
+  {
+   "call": "unique_spawn",
+   "npcTypeId": 61095,
+   "grid": 0,
+   "x": -343,
+   "y": 155,
+   "z": 17,
+   "heading": 8,
+   "line": 6,
+   "source": "takp-quests",
+   "file": "felwithea/Inkeeper_Freegraze.lua",
+   "name": "Tolon Nurbyte"
+  },
+  {
+   "call": "unique_spawn",
+   "npcTypeId": 61095,
+   "grid": 0,
+   "x": -343,
+   "y": 155,
+   "z": 17,
+   "heading": 16,
+   "line": 4,
+   "source": "peq-quests",
+   "file": "felwithea/Inkeeper_Freegraze.lua",
+   "name": "Tolon Nurbyte"
+  }
+ ],
+ "scripts": [
+  {
+   "source": "takp-quests",
+   "file": "felwithea/Arrias_Arcanum.lua",
+   "npcName": "Arrias Arcanum",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "felwithea/Bedida_Claygrinder.lua",
+   "npcName": "Bedida Claygrinder",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "felwithea/Challice.lua",
+   "npcName": "Challice",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "felwithea/Elia_the_Pure.lua",
+   "npcName": "Elia the Pure",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "felwithea/General_Jyleel.lua",
+   "npcName": "General Jyleel",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "felwithea/Guard_Allmayn.lua",
+   "npcName": "Guard Allmayn",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "felwithea/Guard_Crucorn.lua",
+   "npcName": "Guard Crucorn",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "felwithea/Guard_Evital.lua",
+   "npcName": "Guard Evital",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "felwithea/Guard_Hutian.lua",
+   "npcName": "Guard Hutian",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "felwithea/Guard_Jassong.lua",
+   "npcName": "Guard Jassong",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "felwithea/Guard_Kiston.lua",
+   "npcName": "Guard Kiston",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "felwithea/Guard_Legver.lua",
+   "npcName": "Guard Legver",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "felwithea/Guard_Lovayn.lua",
+   "npcName": "Guard Lovayn",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "felwithea/Guard_Meadom.lua",
+   "npcName": "Guard Meadom",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "felwithea/Guard_Mystan.lua",
+   "npcName": "Guard Mystan",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "felwithea/Guard_Settine.lua",
+   "npcName": "Guard Settine",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "felwithea/Guard_Trerun.lua",
+   "npcName": "Guard Trerun",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "felwithea/Guard_Wisnyw.lua",
+   "npcName": "Guard Wisnyw",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "felwithea/Inkeeper_Freegraze.lua",
+   "npcName": "Inkeeper Freegraze",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "felwithea/Lieutenant_Rosaed.lua",
+   "npcName": "Lieutenant Rosaed",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "felwithea/Lord_Nethryn.lua",
+   "npcName": "Lord Nethryn",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "felwithea/Merchant_Irontree.lua",
+   "npcName": "Merchant Irontree",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "felwithea/Merchant_Nora.lua",
+   "npcName": "Merchant Nora",
+   "say": false,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "felwithea/Opal_Leganyn.lua",
+   "npcName": "Opal Leganyn",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "felwithea/Seria_Woodwind.lua",
+   "npcName": "Seria Woodwind",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "felwithea/Soulbinder_Elendalira.lua",
+   "npcName": "Soulbinder Elendalira",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "felwithea/Tacar_Tissleplay.lua",
+   "npcName": "Tacar Tissleplay",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "felwithea/Tanalin_Silverkale.lua",
+   "npcName": "Tanalin Silverkale",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "felwithea/Terren_Starwatcher.lua",
+   "npcName": "Terren Starwatcher",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "felwithea/Tolkar_Parlone.lua",
+   "npcName": "Tolkar Parlone",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "felwithea/Tolon_Nurbyte.lua",
+   "npcName": "Tolon Nurbyte",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "felwithea/Tynkale.lua",
+   "npcName": "Tynkale",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "felwithea/Wela_Muselender.lua",
+   "npcName": "Wela Muselender",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "felwithea/Yeolarn_Bronzeleaf.lua",
+   "npcName": "Yeolarn Bronzeleaf",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "felwithea/#Galrun_Starforge.lua",
+   "npcName": "Galrun Starforge",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "felwithea/Arrias_Arcanum.lua",
+   "npcName": "Arrias Arcanum",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "felwithea/Artisan_Elistar_Vorann.lua",
+   "npcName": "Artisan Elistar Vorann",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "felwithea/Challice.lua",
+   "npcName": "Challice",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "felwithea/Chenori_Berinal.pl",
+   "npcName": "Chenori Berinal",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "felwithea/Elia_the_Pure.lua",
+   "npcName": "Elia the Pure",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "felwithea/Exterminator_Valern.pl",
+   "npcName": "Exterminator Valern",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "felwithea/General_Jyleel.lua",
+   "npcName": "General Jyleel",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "felwithea/Guard_Settine.lua",
+   "npcName": "Guard Settine",
+   "say": false,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "felwithea/Inkeeper_Freegraze.lua",
+   "npcName": "Inkeeper Freegraze",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "felwithea/Larroniae_Huial.lua",
+   "npcName": "Larroniae Huial",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "felwithea/Lieutenant_Rosaed.lua",
+   "npcName": "Lieutenant Rosaed",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "felwithea/Lord_Nethryn.lua",
+   "npcName": "Lord Nethryn",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "felwithea/Merchant_Irontree.lua",
+   "npcName": "Merchant Irontree",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "felwithea/Merchant_Nora.lua",
+   "npcName": "Merchant Nora",
+   "say": false,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "felwithea/Opal_Leganyn.lua",
+   "npcName": "Opal Leganyn",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "felwithea/player.lua",
+   "npcName": "player",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "felwithea/Seria_Woodwind.lua",
+   "npcName": "Seria Woodwind",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "felwithea/Soulbinder_Elendalira.lua",
+   "npcName": "Soulbinder Elendalira",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "felwithea/Tacar_Tissleplay.lua",
+   "npcName": "Tacar Tissleplay",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "felwithea/Tanalin_Silverkale.lua",
+   "npcName": "Tanalin Silverkale",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "felwithea/Terren_Starwatcher.lua",
+   "npcName": "Terren Starwatcher",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "felwithea/Tolkar_Parlone.lua",
+   "npcName": "Tolkar Parlone",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "felwithea/Tolon_Nurbyte.lua",
+   "npcName": "Tolon Nurbyte",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "felwithea/Tynkale.lua",
+   "npcName": "Tynkale",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "felwithea/Yeolarn_Bronzeleaf.lua",
+   "npcName": "Yeolarn Bronzeleaf",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  }
+ ],
+ "issues": []
+}

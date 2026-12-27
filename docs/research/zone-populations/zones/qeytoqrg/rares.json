@@ -1,0 +1,3696 @@
+{
+ "schemaVersion": 1,
+ "zone": "qeytoqrg",
+ "chanceNotes": {
+  "chancePerEligibleRollPct": "weight share when a qualifying point or pool rolls",
+  "chancePerRandomKillPct": "share above multiplied by the pool share of all simultaneously alive spawns; assumes a full zone and a uniformly random victim; emulator-derived"
+ },
+ "rares": [
+  {
+   "name": "Lars McMannus",
+   "npcTypes": [
+    4000
+   ],
+   "levels": [
+    20,
+    20
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "roamingPlaceholder",
+     "group": "takp:g4077",
+     "points": [
+      "takp:359884"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 4000,
+       "name": "Lars McMannus",
+       "rawWeight": 8,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 4003,
+       "name": "Gornolin",
+       "rawWeight": 8,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 4023,
+       "name": "Misty Storyswapper",
+       "rawWeight": 8,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 4033,
+       "name": "Guard Westyn",
+       "rawWeight": 8,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 4073,
+       "name": "Wyle Bimlin",
+       "rawWeight": 8,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 4077,
+       "name": "Sir Edwin Motte",
+       "rawWeight": 8,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 4096,
+       "name": "Isabella Cellus",
+       "rawWeight": 8,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 4157,
+       "name": "Talym Shoontar",
+       "rawWeight": 8,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 4203,
+       "name": "Barn Bloodstone",
+       "rawWeight": 9,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 4204,
+       "name": "Buzzlin Bornahm",
+       "rawWeight": 9,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 4205,
+       "name": "Tol Nicelot",
+       "rawWeight": 9,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 4206,
+       "name": "Crumpy Irontoe",
+       "rawWeight": 9,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 8,
+     "chancePerRandomKillPct": 0.04,
+     "respawnSeconds": [
+      360
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [
+      12
+     ],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 8% within 1 point. In play, 36 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": null,
+     "maintainerUpdated": "Aug 16th, 2020",
+     "url": "https://eqatlas.ca/qeynoshills",
+     "proves": "the name is on a page whose original date is not shown; not proof of the period"
+    },
+    "modernWiki": null
+   }
+  },
+  {
+   "name": "Mogan Delfin",
+   "npcTypes": [
+    4001
+   ],
+   "levels": [
+    25,
+    25
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "stationaryPlaceholder",
+     "group": "takp:g4142",
+     "points": [
+      "takp:348179"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 4001,
+       "name": "Mogan Delfin",
+       "rawWeight": 50,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 4142,
+       "name": "Hefax Tinmar",
+       "rawWeight": 50,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 50,
+     "chancePerRandomKillPct": 0.28,
+     "respawnSeconds": [
+      360
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 50% within 1 point. In play, 5 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": null,
+     "maintainerUpdated": "Aug 16th, 2020",
+     "url": "https://eqatlas.ca/qeynoshills",
+     "proves": "the name is on a page whose original date is not shown; not proof of the period"
+    },
+    "modernWiki": null
+   }
+  },
+  {
+   "name": "Cros Treewind",
+   "npcTypes": [
+    4004
+   ],
+   "levels": [
+    30,
+    30
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "fixed",
+     "group": "takp:g448163",
+     "points": [
+      "takp:11448842"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 4004,
+       "name": "Cros Treewind",
+       "rawWeight": 100,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 100,
+     "chancePerRandomKillPct": 0.56,
+     "respawnSeconds": [
+      1200
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [
+      6
+     ],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "its own death",
+     "replacementPlacement": "random waypoint of the point's grid",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Kill it, confirm the timer range, the exact place and that nothing else fills the point."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": true,
+     "textDate": null,
+     "maintainerUpdated": "Aug 16th, 2020",
+     "url": "https://eqatlas.ca/qeynoshills",
+     "proves": "the name is on a page whose original date is not shown; not proof of the period"
+    },
+    "modernWiki": null
+   }
+  },
+  {
+   "name": "Pyzjn",
+   "npcTypes": [
+    4015
+   ],
+   "levels": [
+    13,
+    13
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "roamingPlaceholder",
+     "group": "takp:g214589",
+     "points": [
+      "takp:365106",
+      "takp:368105"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 4005,
+       "name": "a brown bear",
+       "rawWeight": 5,
+       "hours": [
+        5,
+        18
+       ],
+       "classicEligible": true
+      },
+      {
+       "npc": 4007,
+       "name": "a large field rat",
+       "rawWeight": 30,
+       "hours": [
+        5,
+        18
+       ],
+       "classicEligible": false
+      },
+      {
+       "npc": 4008,
+       "name": "a large rat",
+       "rawWeight": 30,
+       "hours": [
+        5,
+        18
+       ],
+       "classicEligible": true
+      },
+      {
+       "npc": 4009,
+       "name": "a giant rat",
+       "rawWeight": 20,
+       "hours": [
+        5,
+        18
+       ],
+       "classicEligible": true
+      },
+      {
+       "npc": 4010,
+       "name": "a decaying skeleton",
+       "rawWeight": 5,
+       "hours": [
+        19,
+        4
+       ],
+       "classicEligible": true
+      },
+      {
+       "npc": 4015,
+       "name": "Pyzjn",
+       "rawWeight": 7,
+       "hours": [
+        19,
+        4
+       ],
+       "classicEligible": true
+      },
+      {
+       "npc": 4022,
+       "name": "a skeleton",
+       "rawWeight": 15,
+       "hours": [
+        19,
+        4
+       ],
+       "classicEligible": true
+      },
+      {
+       "npc": 4026,
+       "name": "a fire beetle",
+       "rawWeight": 7,
+       "hours": [
+        5,
+        18
+       ],
+       "classicEligible": true
+      },
+      {
+       "npc": 4030,
+       "name": "a grizzly bear",
+       "rawWeight": 15,
+       "hours": [
+        5,
+        18
+       ],
+       "classicEligible": true
+      },
+      {
+       "npc": 4034,
+       "name": "a gray wolf",
+       "rawWeight": 20,
+       "hours": [
+        5,
+        18
+       ],
+       "classicEligible": true
+      },
+      {
+       "npc": 4036,
+       "name": "a giant rat",
+       "rawWeight": 20,
+       "hours": [
+        5,
+        18
+       ],
+       "classicEligible": false
+      },
+      {
+       "npc": 4045,
+       "name": "a dread corpse",
+       "rawWeight": 20,
+       "hours": [
+        19,
+        4
+       ],
+       "classicEligible": true
+      },
+      {
+       "npc": 4078,
+       "name": "a mangy rat",
+       "rawWeight": 3,
+       "hours": [
+        5,
+        18
+       ],
+       "classicEligible": true
+      },
+      {
+       "npc": 4148,
+       "name": "a putrid skeleton",
+       "rawWeight": 30,
+       "hours": [
+        19,
+        4
+       ],
+       "classicEligible": true
+      },
+      {
+       "npc": 4150,
+       "name": "a restless skeleton",
+       "rawWeight": 15,
+       "hours": [
+        19,
+        4
+       ],
+       "classicEligible": false
+      },
+      {
+       "npc": 4171,
+       "name": "Varsoon",
+       "rawWeight": 3,
+       "hours": [
+        19,
+        4
+       ],
+       "classicEligible": true
+      },
+      {
+       "npc": 4188,
+       "name": "a skeleton",
+       "rawWeight": 20,
+       "hours": [
+        19,
+        4
+       ],
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "classic-eligible entries only",
+     "chancePerEligibleRollPct": null,
+     "chancePerRandomKillPct": null,
+     "respawnSeconds": [
+      180
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [
+      26
+     ],
+     "classicEligible": true,
+     "chanceByHour": [
+      {
+       "fromHour": 1,
+       "toHour": 4,
+       "pct": 7
+      },
+      {
+       "fromHour": 5,
+       "toHour": 18,
+       "pct": 0
+      },
+      {
+       "fromHour": 19,
+       "toHour": 24,
+       "pct": 7
+      }
+     ],
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "random waypoint of the point's grid",
+     "coexistence": "points are independent, so several members, including two of this named, can be alive unless the NPC has its own limit",
+     "clockRules": null,
+     "testPlan": "Force each hour window and confirm the eligible list and weights change at the listed hours."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": null,
+     "maintainerUpdated": "Aug 16th, 2020",
+     "url": "https://eqatlas.ca/qeynoshills",
+     "proves": "the name is on a page whose original date is not shown; not proof of the period"
+    },
+    "modernWiki": null
+   }
+  },
+  {
+   "name": "Tovax Vmar",
+   "npcTypes": [
+    4020
+   ],
+   "levels": [
+    10,
+    10
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "roamingPlaceholder",
+     "group": "takp:g4155",
+     "points": [
+      "takp:348182"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 4020,
+       "name": "Tovax Vmar",
+       "rawWeight": 50,
+       "hours": [
+        19,
+        6
+       ],
+       "classicEligible": true
+      },
+      {
+       "npc": 4155,
+       "name": "Scruffy",
+       "rawWeight": 50,
+       "hours": [
+        7,
+        18
+       ],
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": null,
+     "chancePerRandomKillPct": null,
+     "respawnSeconds": [
+      225
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [
+      13
+     ],
+     "classicEligible": true,
+     "chanceByHour": [
+      {
+       "fromHour": 1,
+       "toHour": 6,
+       "pct": 100
+      },
+      {
+       "fromHour": 7,
+       "toHour": 18,
+       "pct": 0
+      },
+      {
+       "fromHour": 19,
+       "toHour": 24,
+       "pct": 100
+      }
+     ],
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Force each hour window and confirm the eligible list and weights change at the listed hours."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": true,
+     "textDate": null,
+     "maintainerUpdated": "Aug 16th, 2020",
+     "url": "https://eqatlas.ca/qeynoshills",
+     "proves": "the name is on a page whose original date is not shown; not proof of the period"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Qeynos_Hills",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        827,
+        -1046
+       ],
+       "pct": 100
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Misty Storyswapper",
+   "npcTypes": [
+    4023
+   ],
+   "levels": [
+    13,
+    17
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "roamingPlaceholder",
+     "group": "takp:g4077",
+     "points": [
+      "takp:359884"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 4000,
+       "name": "Lars McMannus",
+       "rawWeight": 8,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 4003,
+       "name": "Gornolin",
+       "rawWeight": 8,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 4023,
+       "name": "Misty Storyswapper",
+       "rawWeight": 8,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 4033,
+       "name": "Guard Westyn",
+       "rawWeight": 8,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 4073,
+       "name": "Wyle Bimlin",
+       "rawWeight": 8,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 4077,
+       "name": "Sir Edwin Motte",
+       "rawWeight": 8,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 4096,
+       "name": "Isabella Cellus",
+       "rawWeight": 8,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 4157,
+       "name": "Talym Shoontar",
+       "rawWeight": 8,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 4203,
+       "name": "Barn Bloodstone",
+       "rawWeight": 9,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 4204,
+       "name": "Buzzlin Bornahm",
+       "rawWeight": 9,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 4205,
+       "name": "Tol Nicelot",
+       "rawWeight": 9,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 4206,
+       "name": "Crumpy Irontoe",
+       "rawWeight": 9,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 8,
+     "chancePerRandomKillPct": 0.04,
+     "respawnSeconds": [
+      360
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [
+      12
+     ],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 8% within 1 point. In play, 36 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": null,
+     "maintainerUpdated": "Aug 16th, 2020",
+     "url": "https://eqatlas.ca/qeynoshills",
+     "proves": "the name is on a page whose original date is not shown; not proof of the period"
+    },
+    "modernWiki": null
+   }
+  },
+  {
+   "name": "a grizzly bear",
+   "npcTypes": [
+    4030
+   ],
+   "levels": [
+    9,
+    11
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "shared entry at four points or fewer",
+   "appearances": [
+    {
+     "class": "roamingPlaceholder",
+     "group": "takp:g4078",
+     "points": [
+      "takp:348180"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 4007,
+       "name": "a large field rat",
+       "rawWeight": 30,
+       "hours": null,
+       "classicEligible": false
+      },
+      {
+       "npc": 4008,
+       "name": "a large rat",
+       "rawWeight": 30,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 4009,
+       "name": "a giant rat",
+       "rawWeight": 35,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 4026,
+       "name": "a fire beetle",
+       "rawWeight": 7,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 4030,
+       "name": "a grizzly bear",
+       "rawWeight": 5,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 4034,
+       "name": "a gray wolf",
+       "rawWeight": 20,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 4036,
+       "name": "a giant rat",
+       "rawWeight": 35,
+       "hours": null,
+       "classicEligible": false
+      },
+      {
+       "npc": 4078,
+       "name": "a mangy rat",
+       "rawWeight": 3,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "classic-eligible entries only",
+     "chancePerEligibleRollPct": 5,
+     "chancePerRandomKillPct": 0.03,
+     "respawnSeconds": [
+      360
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [
+      27
+     ],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "random waypoint of the point's grid",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 5% within 1 point. In play, 59 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    },
+    {
+     "class": "roamingPlaceholder",
+     "group": "takp:g214589",
+     "points": [
+      "takp:365106",
+      "takp:368105"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 4005,
+       "name": "a brown bear",
+       "rawWeight": 5,
+       "hours": [
+        5,
+        18
+       ],
+       "classicEligible": true
+      },
+      {
+       "npc": 4007,
+       "name": "a large field rat",
+       "rawWeight": 30,
+       "hours": [
+        5,
+        18
+       ],
+       "classicEligible": false
+      },
+      {
+       "npc": 4008,
+       "name": "a large rat",
+       "rawWeight": 30,
+       "hours": [
+        5,
+        18
+       ],
+       "classicEligible": true
+      },
+      {
+       "npc": 4009,
+       "name": "a giant rat",
+       "rawWeight": 20,
+       "hours": [
+        5,
+        18
+       ],
+       "classicEligible": true
+      },
+      {
+       "npc": 4010,
+       "name": "a decaying skeleton",
+       "rawWeight": 5,
+       "hours": [
+        19,
+        4
+       ],
+       "classicEligible": true
+      },
+      {
+       "npc": 4015,
+       "name": "Pyzjn",
+       "rawWeight": 7,
+       "hours": [
+        19,
+        4
+       ],
+       "classicEligible": true
+      },
+      {
+       "npc": 4022,
+       "name": "a skeleton",
+       "rawWeight": 15,
+       "hours": [
+        19,
+        4
+       ],
+       "classicEligible": true
+      },
+      {
+       "npc": 4026,
+       "name": "a fire beetle",
+       "rawWeight": 7,
+       "hours": [
+        5,
+        18
+       ],
+       "classicEligible": true
+      },
+      {
+       "npc": 4030,
+       "name": "a grizzly bear",
+       "rawWeight": 15,
+       "hours": [
+        5,
+        18
+       ],
+       "classicEligible": true
+      },
+      {
+       "npc": 4034,
+       "name": "a gray wolf",
+       "rawWeight": 20,
+       "hours": [
+        5,
+        18
+       ],
+       "classicEligible": true
+      },
+      {
+       "npc": 4036,
+       "name": "a giant rat",
+       "rawWeight": 20,
+       "hours": [
+        5,
+        18
+       ],
+       "classicEligible": false
+      },
+      {
+       "npc": 4045,
+       "name": "a dread corpse",
+       "rawWeight": 20,
+       "hours": [
+        19,
+        4
+       ],
+       "classicEligible": true
+      },
+      {
+       "npc": 4078,
+       "name": "a mangy rat",
+       "rawWeight": 3,
+       "hours": [
+        5,
+        18
+       ],
+       "classicEligible": true
+      },
+      {
+       "npc": 4148,
+       "name": "a putrid skeleton",
+       "rawWeight": 30,
+       "hours": [
+        19,
+        4
+       ],
+       "classicEligible": true
+      },
+      {
+       "npc": 4150,
+       "name": "a restless skeleton",
+       "rawWeight": 15,
+       "hours": [
+        19,
+        4
+       ],
+       "classicEligible": false
+      },
+      {
+       "npc": 4171,
+       "name": "Varsoon",
+       "rawWeight": 3,
+       "hours": [
+        19,
+        4
+       ],
+       "classicEligible": true
+      },
+      {
+       "npc": 4188,
+       "name": "a skeleton",
+       "rawWeight": 20,
+       "hours": [
+        19,
+        4
+       ],
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "classic-eligible entries only",
+     "chancePerEligibleRollPct": null,
+     "chancePerRandomKillPct": null,
+     "respawnSeconds": [
+      180
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [
+      26
+     ],
+     "classicEligible": true,
+     "chanceByHour": [
+      {
+       "fromHour": 1,
+       "toHour": 4,
+       "pct": 0
+      },
+      {
+       "fromHour": 5,
+       "toHour": 18,
+       "pct": 15
+      },
+      {
+       "fromHour": 19,
+       "toHour": 24,
+       "pct": 0
+      }
+     ],
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "random waypoint of the point's grid",
+     "coexistence": "points are independent, so several members, including two of this named, can be alive unless the NPC has its own limit",
+     "clockRules": null,
+     "testPlan": "Force each hour window and confirm the eligible list and weights change at the listed hours."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": null,
+     "maintainerUpdated": "Aug 16th, 2020",
+     "url": "https://eqatlas.ca/qeynoshills",
+     "proves": "the name is on a page whose original date is not shown; not proof of the period"
+    },
+    "modernWiki": null
+   }
+  },
+  {
+   "name": "Guard Westyn",
+   "npcTypes": [
+    4033
+   ],
+   "levels": [
+    30,
+    30
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "roamingPlaceholder",
+     "group": "takp:g4077",
+     "points": [
+      "takp:359884"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 4000,
+       "name": "Lars McMannus",
+       "rawWeight": 8,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 4003,
+       "name": "Gornolin",
+       "rawWeight": 8,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 4023,
+       "name": "Misty Storyswapper",
+       "rawWeight": 8,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 4033,
+       "name": "Guard Westyn",
+       "rawWeight": 8,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 4073,
+       "name": "Wyle Bimlin",
+       "rawWeight": 8,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 4077,
+       "name": "Sir Edwin Motte",
+       "rawWeight": 8,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 4096,
+       "name": "Isabella Cellus",
+       "rawWeight": 8,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 4157,
+       "name": "Talym Shoontar",
+       "rawWeight": 8,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 4203,
+       "name": "Barn Bloodstone",
+       "rawWeight": 9,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 4204,
+       "name": "Buzzlin Bornahm",
+       "rawWeight": 9,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 4205,
+       "name": "Tol Nicelot",
+       "rawWeight": 9,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 4206,
+       "name": "Crumpy Irontoe",
+       "rawWeight": 9,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 8,
+     "chancePerRandomKillPct": 0.04,
+     "respawnSeconds": [
+      360
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [
+      12
+     ],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 8% within 1 point. In play, 36 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": null,
+     "maintainerUpdated": "Aug 16th, 2020",
+     "url": "https://eqatlas.ca/qeynoshills",
+     "proves": "the name is on a page whose original date is not shown; not proof of the period"
+    },
+    "modernWiki": null
+   }
+  },
+  {
+   "name": "Yollis Jenkins",
+   "npcTypes": [
+    4046
+   ],
+   "levels": [
+    12,
+    12
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "fixed",
+     "group": "takp:g4046",
+     "points": [
+      "takp:348280"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 4046,
+       "name": "Yollis Jenkins",
+       "rawWeight": 100,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 100,
+     "chancePerRandomKillPct": 0,
+     "respawnSeconds": [
+      360
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [
+      4
+     ],
+     "classicEligible": false,
+     "chanceByHour": null,
+     "advancedBy": "its own death",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Kill it, confirm the timer range, the exact place and that nothing else fills the point."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": null,
+     "maintainerUpdated": "Aug 16th, 2020",
+     "url": "https://eqatlas.ca/qeynoshills",
+     "proves": "the name is on a page whose original date is not shown; not proof of the period"
+    },
+    "modernWiki": null
+   }
+  },
+  {
+   "name": "Guard Monroe",
+   "npcTypes": [
+    4068
+   ],
+   "levels": [
+    27,
+    27
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "stationaryPlaceholder",
+     "group": "takp:g4068",
+     "points": [
+      "takp:348149"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 4068,
+       "name": "Guard Monroe",
+       "rawWeight": 50,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 4207,
+       "name": "Guard Miles",
+       "rawWeight": 50,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 50,
+     "chancePerRandomKillPct": 0.28,
+     "respawnSeconds": [
+      360
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 50% within 1 point. In play, 5 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": null,
+     "maintainerUpdated": "Aug 16th, 2020",
+     "url": "https://eqatlas.ca/qeynoshills",
+     "proves": "the name is on a page whose original date is not shown; not proof of the period"
+    },
+    "modernWiki": null
+   }
+  },
+  {
+   "name": "Sir Edwin Motte",
+   "npcTypes": [
+    4077
+   ],
+   "levels": [
+    33,
+    33
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "roamingPlaceholder",
+     "group": "takp:g4077",
+     "points": [
+      "takp:359884"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 4000,
+       "name": "Lars McMannus",
+       "rawWeight": 8,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 4003,
+       "name": "Gornolin",
+       "rawWeight": 8,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 4023,
+       "name": "Misty Storyswapper",
+       "rawWeight": 8,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 4033,
+       "name": "Guard Westyn",
+       "rawWeight": 8,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 4073,
+       "name": "Wyle Bimlin",
+       "rawWeight": 8,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 4077,
+       "name": "Sir Edwin Motte",
+       "rawWeight": 8,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 4096,
+       "name": "Isabella Cellus",
+       "rawWeight": 8,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 4157,
+       "name": "Talym Shoontar",
+       "rawWeight": 8,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 4203,
+       "name": "Barn Bloodstone",
+       "rawWeight": 9,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 4204,
+       "name": "Buzzlin Bornahm",
+       "rawWeight": 9,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 4205,
+       "name": "Tol Nicelot",
+       "rawWeight": 9,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 4206,
+       "name": "Crumpy Irontoe",
+       "rawWeight": 9,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 8,
+     "chancePerRandomKillPct": 0.04,
+     "respawnSeconds": [
+      360
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [
+      12
+     ],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 8% within 1 point. In play, 36 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": null,
+     "maintainerUpdated": "Aug 16th, 2020",
+     "url": "https://eqatlas.ca/qeynoshills",
+     "proves": "the name is on a page whose original date is not shown; not proof of the period"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Qeynos_Hills",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        1432,
+        -2239
+       ],
+       "pct": null
+      },
+      {
+       "loc": [
+        -209.17,
+        -886.15
+       ],
+       "pct": null
+      },
+      {
+       "loc": [
+        3941.51,
+        -1366.49
+       ],
+       "pct": null
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "a mangy rat",
+   "npcTypes": [
+    4078
+   ],
+   "levels": [
+    1,
+    3
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "shared entry at four points or fewer",
+   "appearances": [
+    {
+     "class": "roamingPlaceholder",
+     "group": "takp:g4078",
+     "points": [
+      "takp:348180"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 4007,
+       "name": "a large field rat",
+       "rawWeight": 30,
+       "hours": null,
+       "classicEligible": false
+      },
+      {
+       "npc": 4008,
+       "name": "a large rat",
+       "rawWeight": 30,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 4009,
+       "name": "a giant rat",
+       "rawWeight": 35,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 4026,
+       "name": "a fire beetle",
+       "rawWeight": 7,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 4030,
+       "name": "a grizzly bear",
+       "rawWeight": 5,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 4034,
+       "name": "a gray wolf",
+       "rawWeight": 20,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 4036,
+       "name": "a giant rat",
+       "rawWeight": 35,
+       "hours": null,
+       "classicEligible": false
+      },
+      {
+       "npc": 4078,
+       "name": "a mangy rat",
+       "rawWeight": 3,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "classic-eligible entries only",
+     "chancePerEligibleRollPct": 3,
+     "chancePerRandomKillPct": 0.02,
+     "respawnSeconds": [
+      360
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [
+      27
+     ],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "random waypoint of the point's grid",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 3% within 1 point. In play, 99 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    },
+    {
+     "class": "roamingPlaceholder",
+     "group": "takp:g214589",
+     "points": [
+      "takp:365106",
+      "takp:368105"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 4005,
+       "name": "a brown bear",
+       "rawWeight": 5,
+       "hours": [
+        5,
+        18
+       ],
+       "classicEligible": true
+      },
+      {
+       "npc": 4007,
+       "name": "a large field rat",
+       "rawWeight": 30,
+       "hours": [
+        5,
+        18
+       ],
+       "classicEligible": false
+      },
+      {
+       "npc": 4008,
+       "name": "a large rat",
+       "rawWeight": 30,
+       "hours": [
+        5,
+        18
+       ],
+       "classicEligible": true
+      },
+      {
+       "npc": 4009,
+       "name": "a giant rat",
+       "rawWeight": 20,
+       "hours": [
+        5,
+        18
+       ],
+       "classicEligible": true
+      },
+      {
+       "npc": 4010,
+       "name": "a decaying skeleton",
+       "rawWeight": 5,
+       "hours": [
+        19,
+        4
+       ],
+       "classicEligible": true
+      },
+      {
+       "npc": 4015,
+       "name": "Pyzjn",
+       "rawWeight": 7,
+       "hours": [
+        19,
+        4
+       ],
+       "classicEligible": true
+      },
+      {
+       "npc": 4022,
+       "name": "a skeleton",
+       "rawWeight": 15,
+       "hours": [
+        19,
+        4
+       ],
+       "classicEligible": true
+      },
+      {
+       "npc": 4026,
+       "name": "a fire beetle",
+       "rawWeight": 7,
+       "hours": [
+        5,
+        18
+       ],
+       "classicEligible": true
+      },
+      {
+       "npc": 4030,
+       "name": "a grizzly bear",
+       "rawWeight": 15,
+       "hours": [
+        5,
+        18
+       ],
+       "classicEligible": true
+      },
+      {
+       "npc": 4034,
+       "name": "a gray wolf",
+       "rawWeight": 20,
+       "hours": [
+        5,
+        18
+       ],
+       "classicEligible": true
+      },
+      {
+       "npc": 4036,
+       "name": "a giant rat",
+       "rawWeight": 20,
+       "hours": [
+        5,
+        18
+       ],
+       "classicEligible": false
+      },
+      {
+       "npc": 4045,
+       "name": "a dread corpse",
+       "rawWeight": 20,
+       "hours": [
+        19,
+        4
+       ],
+       "classicEligible": true
+      },
+      {
+       "npc": 4078,
+       "name": "a mangy rat",
+       "rawWeight": 3,
+       "hours": [
+        5,
+        18
+       ],
+       "classicEligible": true
+      },
+      {
+       "npc": 4148,
+       "name": "a putrid skeleton",
+       "rawWeight": 30,
+       "hours": [
+        19,
+        4
+       ],
+       "classicEligible": true
+      },
+      {
+       "npc": 4150,
+       "name": "a restless skeleton",
+       "rawWeight": 15,
+       "hours": [
+        19,
+        4
+       ],
+       "classicEligible": false
+      },
+      {
+       "npc": 4171,
+       "name": "Varsoon",
+       "rawWeight": 3,
+       "hours": [
+        19,
+        4
+       ],
+       "classicEligible": true
+      },
+      {
+       "npc": 4188,
+       "name": "a skeleton",
+       "rawWeight": 20,
+       "hours": [
+        19,
+        4
+       ],
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "classic-eligible entries only",
+     "chancePerEligibleRollPct": null,
+     "chancePerRandomKillPct": null,
+     "respawnSeconds": [
+      180
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [
+      26
+     ],
+     "classicEligible": true,
+     "chanceByHour": [
+      {
+       "fromHour": 1,
+       "toHour": 4,
+       "pct": 0
+      },
+      {
+       "fromHour": 5,
+       "toHour": 18,
+       "pct": 3
+      },
+      {
+       "fromHour": 19,
+       "toHour": 24,
+       "pct": 0
+      }
+     ],
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "random waypoint of the point's grid",
+     "coexistence": "points are independent, so several members, including two of this named, can be alive unless the NPC has its own limit",
+     "clockRules": null,
+     "testPlan": "Force each hour window and confirm the eligible list and weights change at the listed hours."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": null,
+     "maintainerUpdated": "Aug 16th, 2020",
+     "url": "https://eqatlas.ca/qeynoshills",
+     "proves": "the name is on a page whose original date is not shown; not proof of the period"
+    },
+    "modernWiki": null
+   }
+  },
+  {
+   "name": "Isabella Cellus",
+   "npcTypes": [
+    4096
+   ],
+   "levels": [
+    39,
+    39
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "roamingPlaceholder",
+     "group": "takp:g4077",
+     "points": [
+      "takp:359884"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 4000,
+       "name": "Lars McMannus",
+       "rawWeight": 8,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 4003,
+       "name": "Gornolin",
+       "rawWeight": 8,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 4023,
+       "name": "Misty Storyswapper",
+       "rawWeight": 8,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 4033,
+       "name": "Guard Westyn",
+       "rawWeight": 8,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 4073,
+       "name": "Wyle Bimlin",
+       "rawWeight": 8,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 4077,
+       "name": "Sir Edwin Motte",
+       "rawWeight": 8,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 4096,
+       "name": "Isabella Cellus",
+       "rawWeight": 8,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 4157,
+       "name": "Talym Shoontar",
+       "rawWeight": 8,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 4203,
+       "name": "Barn Bloodstone",
+       "rawWeight": 9,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 4204,
+       "name": "Buzzlin Bornahm",
+       "rawWeight": 9,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 4205,
+       "name": "Tol Nicelot",
+       "rawWeight": 9,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 4206,
+       "name": "Crumpy Irontoe",
+       "rawWeight": 9,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 8,
+     "chancePerRandomKillPct": 0.04,
+     "respawnSeconds": [
+      360
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [
+      12
+     ],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 8% within 1 point. In play, 36 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": null,
+     "maintainerUpdated": "Aug 16th, 2020",
+     "url": "https://eqatlas.ca/qeynoshills",
+     "proves": "the name is on a page whose original date is not shown; not proof of the period"
+    },
+    "modernWiki": null
+   }
+  },
+  {
+   "name": "Hefax Tinmar",
+   "npcTypes": [
+    4142
+   ],
+   "levels": [
+    20,
+    20
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "stationaryPlaceholder",
+     "group": "takp:g4142",
+     "points": [
+      "takp:348179"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 4001,
+       "name": "Mogan Delfin",
+       "rawWeight": 50,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 4142,
+       "name": "Hefax Tinmar",
+       "rawWeight": 50,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 50,
+     "chancePerRandomKillPct": 0.28,
+     "respawnSeconds": [
+      360
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 50% within 1 point. In play, 5 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": null,
+     "maintainerUpdated": "Aug 16th, 2020",
+     "url": "https://eqatlas.ca/qeynoshills",
+     "proves": "the name is on a page whose original date is not shown; not proof of the period"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Qeynos_Hills",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        1045,
+        -842
+       ],
+       "pct": 50
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Scruffy",
+   "npcTypes": [
+    4155
+   ],
+   "levels": [
+    1,
+    1
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "roamingPlaceholder",
+     "group": "takp:g4155",
+     "points": [
+      "takp:348182"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 4020,
+       "name": "Tovax Vmar",
+       "rawWeight": 50,
+       "hours": [
+        19,
+        6
+       ],
+       "classicEligible": true
+      },
+      {
+       "npc": 4155,
+       "name": "Scruffy",
+       "rawWeight": 50,
+       "hours": [
+        7,
+        18
+       ],
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": null,
+     "chancePerRandomKillPct": null,
+     "respawnSeconds": [
+      225
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [
+      13
+     ],
+     "classicEligible": true,
+     "chanceByHour": [
+      {
+       "fromHour": 1,
+       "toHour": 6,
+       "pct": 0
+      },
+      {
+       "fromHour": 7,
+       "toHour": 18,
+       "pct": 100
+      },
+      {
+       "fromHour": 19,
+       "toHour": 24,
+       "pct": 0
+      }
+     ],
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Force each hour window and confirm the eligible list and weights change at the listed hours."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": true,
+     "textDate": null,
+     "maintainerUpdated": "Aug 16th, 2020",
+     "url": "https://eqatlas.ca/qeynoshills",
+     "proves": "the name is on a page whose original date is not shown; not proof of the period"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Qeynos_Hills",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        887,
+        -1051
+       ],
+       "pct": 50
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Talym Shoontar",
+   "npcTypes": [
+    4157
+   ],
+   "levels": [
+    14,
+    16
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "roamingPlaceholder",
+     "group": "takp:g4077",
+     "points": [
+      "takp:359884"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 4000,
+       "name": "Lars McMannus",
+       "rawWeight": 8,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 4003,
+       "name": "Gornolin",
+       "rawWeight": 8,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 4023,
+       "name": "Misty Storyswapper",
+       "rawWeight": 8,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 4033,
+       "name": "Guard Westyn",
+       "rawWeight": 8,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 4073,
+       "name": "Wyle Bimlin",
+       "rawWeight": 8,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 4077,
+       "name": "Sir Edwin Motte",
+       "rawWeight": 8,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 4096,
+       "name": "Isabella Cellus",
+       "rawWeight": 8,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 4157,
+       "name": "Talym Shoontar",
+       "rawWeight": 8,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 4203,
+       "name": "Barn Bloodstone",
+       "rawWeight": 9,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 4204,
+       "name": "Buzzlin Bornahm",
+       "rawWeight": 9,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 4205,
+       "name": "Tol Nicelot",
+       "rawWeight": 9,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 4206,
+       "name": "Crumpy Irontoe",
+       "rawWeight": 9,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 8,
+     "chancePerRandomKillPct": 0.04,
+     "respawnSeconds": [
+      360
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [
+      12
+     ],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 8% within 1 point. In play, 36 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": null,
+     "maintainerUpdated": "Aug 16th, 2020",
+     "url": "https://eqatlas.ca/qeynoshills",
+     "proves": "the name is on a page whose original date is not shown; not proof of the period"
+    },
+    "modernWiki": null
+   }
+  },
+  {
+   "name": "Varsoon",
+   "npcTypes": [
+    4171
+   ],
+   "levels": [
+    25,
+    25
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "roamingPlaceholder",
+     "group": "takp:g214589",
+     "points": [
+      "takp:365106",
+      "takp:368105"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 4005,
+       "name": "a brown bear",
+       "rawWeight": 5,
+       "hours": [
+        5,
+        18
+       ],
+       "classicEligible": true
+      },
+      {
+       "npc": 4007,
+       "name": "a large field rat",
+       "rawWeight": 30,
+       "hours": [
+        5,
+        18
+       ],
+       "classicEligible": false
+      },
+      {
+       "npc": 4008,
+       "name": "a large rat",
+       "rawWeight": 30,
+       "hours": [
+        5,
+        18
+       ],
+       "classicEligible": true
+      },
+      {
+       "npc": 4009,
+       "name": "a giant rat",
+       "rawWeight": 20,
+       "hours": [
+        5,
+        18
+       ],
+       "classicEligible": true
+      },
+      {
+       "npc": 4010,
+       "name": "a decaying skeleton",
+       "rawWeight": 5,
+       "hours": [
+        19,
+        4
+       ],
+       "classicEligible": true
+      },
+      {
+       "npc": 4015,
+       "name": "Pyzjn",
+       "rawWeight": 7,
+       "hours": [
+        19,
+        4
+       ],
+       "classicEligible": true
+      },
+      {
+       "npc": 4022,
+       "name": "a skeleton",
+       "rawWeight": 15,
+       "hours": [
+        19,
+        4
+       ],
+       "classicEligible": true
+      },
+      {
+       "npc": 4026,
+       "name": "a fire beetle",
+       "rawWeight": 7,
+       "hours": [
+        5,
+        18
+       ],
+       "classicEligible": true
+      },
+      {
+       "npc": 4030,
+       "name": "a grizzly bear",
+       "rawWeight": 15,
+       "hours": [
+        5,
+        18
+       ],
+       "classicEligible": true
+      },
+      {
+       "npc": 4034,
+       "name": "a gray wolf",
+       "rawWeight": 20,
+       "hours": [
+        5,
+        18
+       ],
+       "classicEligible": true
+      },
+      {
+       "npc": 4036,
+       "name": "a giant rat",
+       "rawWeight": 20,
+       "hours": [
+        5,
+        18
+       ],
+       "classicEligible": false
+      },
+      {
+       "npc": 4045,
+       "name": "a dread corpse",
+       "rawWeight": 20,
+       "hours": [
+        19,
+        4
+       ],
+       "classicEligible": true
+      },
+      {
+       "npc": 4078,
+       "name": "a mangy rat",
+       "rawWeight": 3,
+       "hours": [
+        5,
+        18
+       ],
+       "classicEligible": true
+      },
+      {
+       "npc": 4148,
+       "name": "a putrid skeleton",
+       "rawWeight": 30,
+       "hours": [
+        19,
+        4
+       ],
+       "classicEligible": true
+      },
+      {
+       "npc": 4150,
+       "name": "a restless skeleton",
+       "rawWeight": 15,
+       "hours": [
+        19,
+        4
+       ],
+       "classicEligible": false
+      },
+      {
+       "npc": 4171,
+       "name": "Varsoon",
+       "rawWeight": 3,
+       "hours": [
+        19,
+        4
+       ],
+       "classicEligible": true
+      },
+      {
+       "npc": 4188,
+       "name": "a skeleton",
+       "rawWeight": 20,
+       "hours": [
+        19,
+        4
+       ],
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "classic-eligible entries only",
+     "chancePerEligibleRollPct": null,
+     "chancePerRandomKillPct": null,
+     "respawnSeconds": [
+      180
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [
+      26
+     ],
+     "classicEligible": true,
+     "chanceByHour": [
+      {
+       "fromHour": 1,
+       "toHour": 4,
+       "pct": 3
+      },
+      {
+       "fromHour": 5,
+       "toHour": 18,
+       "pct": 0
+      },
+      {
+       "fromHour": 19,
+       "toHour": 24,
+       "pct": 3
+      }
+     ],
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "random waypoint of the point's grid",
+     "coexistence": "points are independent, so several members, including two of this named, can be alive unless the NPC has its own limit",
+     "clockRules": null,
+     "testPlan": "Force each hour window and confirm the eligible list and weights change at the listed hours."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": null,
+     "maintainerUpdated": "Aug 16th, 2020",
+     "url": "https://eqatlas.ca/qeynoshills",
+     "proves": "the name is on a page whose original date is not shown; not proof of the period"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Qeynos_Hills",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        4677,
+        -923
+       ],
+       "pct": 34
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Guard Chrighton",
+   "npcTypes": [
+    4180
+   ],
+   "levels": [
+    40,
+    40
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "stationaryPlaceholder",
+     "group": "takp:g4180",
+     "points": [
+      "takp:348289"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 4180,
+       "name": "Guard Chrighton",
+       "rawWeight": 50,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 4208,
+       "name": "Guard Kellot",
+       "rawWeight": 50,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 50,
+     "chancePerRandomKillPct": 0.28,
+     "respawnSeconds": [
+      360
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 50% within 1 point. In play, 5 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": null,
+     "maintainerUpdated": "Aug 16th, 2020",
+     "url": "https://eqatlas.ca/qeynoshills",
+     "proves": "the name is on a page whose original date is not shown; not proof of the period"
+    },
+    "modernWiki": null
+   }
+  },
+  {
+   "name": "Gnasher Furgutt",
+   "npcTypes": [
+    4181
+   ],
+   "levels": [
+    9,
+    11
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "fixed",
+     "group": "takp:g214590",
+     "points": [
+      "takp:365107"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 4181,
+       "name": "Gnasher Furgutt",
+       "rawWeight": 100,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 100,
+     "chancePerRandomKillPct": 0.56,
+     "respawnSeconds": [
+      1800
+     ],
+     "varianceSeconds": [
+      500
+     ],
+     "grids": [
+      14
+     ],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "its own death; also the clock or script changes in clockRules",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": [
+      {
+       "condition": 1,
+       "name": "QeynosHillNight",
+       "bootValue": 1,
+       "onChange": "removes the living mob and, when switching on, rolls at once",
+       "events": [
+        {
+         "hour": 21,
+         "minute": 1,
+         "setsValue": 1
+        },
+        {
+         "hour": 7,
+         "minute": 0,
+         "setsValue": 0
+        }
+       ]
+      }
+     ],
+     "testPlan": "Kill it, confirm the timer range, the exact place and that nothing else fills the point."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": null,
+     "maintainerUpdated": "Aug 16th, 2020",
+     "url": "https://eqatlas.ca/qeynoshills",
+     "proves": "the name is on a page whose original date is not shown; not proof of the period"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Qeynos_Hills",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        1091,
+        518
+       ],
+       "pct": null
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Hadden",
+   "npcTypes": [
+    4189
+   ],
+   "levels": [
+    28,
+    28
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "fixed",
+     "group": "takp:g4189",
+     "points": [
+      "takp:348284"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 4189,
+       "name": "Hadden",
+       "rawWeight": 100,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 100,
+     "chancePerRandomKillPct": 0.56,
+     "respawnSeconds": [
+      21600
+     ],
+     "varianceSeconds": [
+      216
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "its own death",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Kill it, confirm the timer range, the exact place and that nothing else fills the point."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": null,
+     "maintainerUpdated": "Aug 16th, 2020",
+     "url": "https://eqatlas.ca/qeynoshills",
+     "proves": "the name is on a page whose original date is not shown; not proof of the period"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Qeynos_Hills",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        3797,
+        985
+       ],
+       "pct": null
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "a gnoll hunter",
+   "npcTypes": [
+    4191
+   ],
+   "levels": [
+    4,
+    7
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "shared entry at four points or fewer",
+   "appearances": [
+    {
+     "class": "roamingPlaceholder",
+     "group": "takp:g222521",
+     "points": [
+      "takp:368131"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 4005,
+       "name": "a brown bear",
+       "rawWeight": 16,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 4019,
+       "name": "a rabid wolf",
+       "rawWeight": 16,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 4026,
+       "name": "a fire beetle",
+       "rawWeight": 16,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 4034,
+       "name": "a gray wolf",
+       "rawWeight": 16,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 4079,
+       "name": "a gnoll pup",
+       "rawWeight": 16,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 4136,
+       "name": "a rabid grizzly",
+       "rawWeight": 16,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 4191,
+       "name": "a gnoll hunter",
+       "rawWeight": 4,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 4,
+     "chancePerRandomKillPct": 0.02,
+     "respawnSeconds": [
+      360
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "emulator picks a place inside the group's roam box",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 4% within 1 point. In play, 74 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": null,
+     "maintainerUpdated": "Aug 16th, 2020",
+     "url": "https://eqatlas.ca/qeynoshills",
+     "proves": "the name is on a page whose original date is not shown; not proof of the period"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Qeynos_Hills",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        5077,
+        344
+       ],
+       "pct": null
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Barn Bloodstone",
+   "npcTypes": [
+    4203
+   ],
+   "levels": [
+    20,
+    20
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "roamingPlaceholder",
+     "group": "takp:g4077",
+     "points": [
+      "takp:359884"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 4000,
+       "name": "Lars McMannus",
+       "rawWeight": 8,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 4003,
+       "name": "Gornolin",
+       "rawWeight": 8,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 4023,
+       "name": "Misty Storyswapper",
+       "rawWeight": 8,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 4033,
+       "name": "Guard Westyn",
+       "rawWeight": 8,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 4073,
+       "name": "Wyle Bimlin",
+       "rawWeight": 8,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 4077,
+       "name": "Sir Edwin Motte",
+       "rawWeight": 8,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 4096,
+       "name": "Isabella Cellus",
+       "rawWeight": 8,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 4157,
+       "name": "Talym Shoontar",
+       "rawWeight": 8,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 4203,
+       "name": "Barn Bloodstone",
+       "rawWeight": 9,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 4204,
+       "name": "Buzzlin Bornahm",
+       "rawWeight": 9,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 4205,
+       "name": "Tol Nicelot",
+       "rawWeight": 9,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 4206,
+       "name": "Crumpy Irontoe",
+       "rawWeight": 9,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 9,
+     "chancePerRandomKillPct": 0.05,
+     "respawnSeconds": [
+      360
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [
+      12
+     ],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 9% within 1 point. In play, 32 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": null,
+     "maintainerUpdated": "Aug 16th, 2020",
+     "url": "https://eqatlas.ca/qeynoshills",
+     "proves": "the name is on a page whose original date is not shown; not proof of the period"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Qeynos_Hills",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        1432,
+        -2239
+       ],
+       "pct": 15
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Buzzlin Bornahm",
+   "npcTypes": [
+    4204
+   ],
+   "levels": [
+    24,
+    24
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "roamingPlaceholder",
+     "group": "takp:g4077",
+     "points": [
+      "takp:359884"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 4000,
+       "name": "Lars McMannus",
+       "rawWeight": 8,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 4003,
+       "name": "Gornolin",
+       "rawWeight": 8,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 4023,
+       "name": "Misty Storyswapper",
+       "rawWeight": 8,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 4033,
+       "name": "Guard Westyn",
+       "rawWeight": 8,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 4073,
+       "name": "Wyle Bimlin",
+       "rawWeight": 8,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 4077,
+       "name": "Sir Edwin Motte",
+       "rawWeight": 8,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 4096,
+       "name": "Isabella Cellus",
+       "rawWeight": 8,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 4157,
+       "name": "Talym Shoontar",
+       "rawWeight": 8,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 4203,
+       "name": "Barn Bloodstone",
+       "rawWeight": 9,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 4204,
+       "name": "Buzzlin Bornahm",
+       "rawWeight": 9,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 4205,
+       "name": "Tol Nicelot",
+       "rawWeight": 9,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 4206,
+       "name": "Crumpy Irontoe",
+       "rawWeight": 9,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 9,
+     "chancePerRandomKillPct": 0.05,
+     "respawnSeconds": [
+      360
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [
+      12
+     ],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 9% within 1 point. In play, 32 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": null,
+     "maintainerUpdated": "Aug 16th, 2020",
+     "url": "https://eqatlas.ca/qeynoshills",
+     "proves": "the name is on a page whose original date is not shown; not proof of the period"
+    },
+    "modernWiki": null
+   }
+  },
+  {
+   "name": "Tol Nicelot",
+   "npcTypes": [
+    4205
+   ],
+   "levels": [
+    20,
+    20
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "roamingPlaceholder",
+     "group": "takp:g4077",
+     "points": [
+      "takp:359884"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 4000,
+       "name": "Lars McMannus",
+       "rawWeight": 8,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 4003,
+       "name": "Gornolin",
+       "rawWeight": 8,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 4023,
+       "name": "Misty Storyswapper",
+       "rawWeight": 8,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 4033,
+       "name": "Guard Westyn",
+       "rawWeight": 8,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 4073,
+       "name": "Wyle Bimlin",
+       "rawWeight": 8,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 4077,
+       "name": "Sir Edwin Motte",
+       "rawWeight": 8,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 4096,
+       "name": "Isabella Cellus",
+       "rawWeight": 8,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 4157,
+       "name": "Talym Shoontar",
+       "rawWeight": 8,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 4203,
+       "name": "Barn Bloodstone",
+       "rawWeight": 9,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 4204,
+       "name": "Buzzlin Bornahm",
+       "rawWeight": 9,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 4205,
+       "name": "Tol Nicelot",
+       "rawWeight": 9,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 4206,
+       "name": "Crumpy Irontoe",
+       "rawWeight": 9,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 9,
+     "chancePerRandomKillPct": 0.05,
+     "respawnSeconds": [
+      360
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [
+      12
+     ],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 9% within 1 point. In play, 32 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": null,
+     "maintainerUpdated": "Aug 16th, 2020",
+     "url": "https://eqatlas.ca/qeynoshills",
+     "proves": "the name is on a page whose original date is not shown; not proof of the period"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Qeynos_Hills",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        -1096,
+        -232
+       ],
+       "pct": null
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Crumpy Irontoe",
+   "npcTypes": [
+    4206
+   ],
+   "levels": [
+    11,
+    13
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "roamingPlaceholder",
+     "group": "takp:g4077",
+     "points": [
+      "takp:359884"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 4000,
+       "name": "Lars McMannus",
+       "rawWeight": 8,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 4003,
+       "name": "Gornolin",
+       "rawWeight": 8,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 4023,
+       "name": "Misty Storyswapper",
+       "rawWeight": 8,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 4033,
+       "name": "Guard Westyn",
+       "rawWeight": 8,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 4073,
+       "name": "Wyle Bimlin",
+       "rawWeight": 8,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 4077,
+       "name": "Sir Edwin Motte",
+       "rawWeight": 8,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 4096,
+       "name": "Isabella Cellus",
+       "rawWeight": 8,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 4157,
+       "name": "Talym Shoontar",
+       "rawWeight": 8,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 4203,
+       "name": "Barn Bloodstone",
+       "rawWeight": 9,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 4204,
+       "name": "Buzzlin Bornahm",
+       "rawWeight": 9,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 4205,
+       "name": "Tol Nicelot",
+       "rawWeight": 9,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 4206,
+       "name": "Crumpy Irontoe",
+       "rawWeight": 9,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 9,
+     "chancePerRandomKillPct": 0.05,
+     "respawnSeconds": [
+      360
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [
+      12
+     ],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 9% within 1 point. In play, 32 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": null,
+     "maintainerUpdated": "Aug 16th, 2020",
+     "url": "https://eqatlas.ca/qeynoshills",
+     "proves": "the name is on a page whose original date is not shown; not proof of the period"
+    },
+    "modernWiki": null
+   }
+  },
+  {
+   "name": "Guard Miles",
+   "npcTypes": [
+    4207
+   ],
+   "levels": [
+    38,
+    38
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "stationaryPlaceholder",
+     "group": "takp:g4068",
+     "points": [
+      "takp:348149"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 4068,
+       "name": "Guard Monroe",
+       "rawWeight": 50,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 4207,
+       "name": "Guard Miles",
+       "rawWeight": 50,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 50,
+     "chancePerRandomKillPct": 0.28,
+     "respawnSeconds": [
+      360
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 50% within 1 point. In play, 5 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": null,
+     "maintainerUpdated": "Aug 16th, 2020",
+     "url": "https://eqatlas.ca/qeynoshills",
+     "proves": "the name is on a page whose original date is not shown; not proof of the period"
+    },
+    "modernWiki": null
+   }
+  },
+  {
+   "name": "Guard Kellot",
+   "npcTypes": [
+    4208
+   ],
+   "levels": [
+    20,
+    20
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "stationaryPlaceholder",
+     "group": "takp:g4180",
+     "points": [
+      "takp:348289"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 4180,
+       "name": "Guard Chrighton",
+       "rawWeight": 50,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 4208,
+       "name": "Guard Kellot",
+       "rawWeight": 50,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 50,
+     "chancePerRandomKillPct": 0.28,
+     "respawnSeconds": [
+      360
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 50% within 1 point. In play, 5 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": null,
+     "maintainerUpdated": "Aug 16th, 2020",
+     "url": "https://eqatlas.ca/qeynoshills",
+     "proves": "the name is on a page whose original date is not shown; not proof of the period"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Qeynos_Hills",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        1049,
+        -892
+       ],
+       "pct": null
+      },
+      {
+       "loc": [
+        1050,
+        -928
+       ],
+       "pct": null
+      }
+     ]
+    }
+   }
+  }
+ ]
+}

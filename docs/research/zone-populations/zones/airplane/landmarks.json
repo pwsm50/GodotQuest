@@ -1,0 +1,32 @@
+{
+ "schemaVersion": 1,
+ "zone": "airplane",
+ "axes": "server X, Y, Z",
+ "notes": "Landmark names from map labels and wiki keys come from later or modern sources. They describe a place, not proof that it looked the same in 1999.",
+ "exitCheck": {"mapExits":12,"agreeWithDatabase":5,"conflicting":[],"notStoredInDatabase":["Portal to Island 2 Azarack (Key of the Misplaced)","Portal to Island 3 Gorgalisk (Key of Misfortune)","Portal to Island 4 Pegasus (Key of Beasts)","Portal to Island 5 Spiroc (Avian Key)","Portal to Island 7 Drakes(Key of Scale)","Portal to Island 8 Veeshan (Veeshan's Key)","Portal to Island 1 (Thunder Spirits)"],"mapLabelsRejected":false},
+ "lifts": [],
+ "landmarks": [
+  {"name":"zone line to Quest Room (Efreeti's Key)","kind":"exit","x":533,"y":1612,"z":-695,"radius":162,"source":"map label"},
+  {"name":"zone line to Island 1.5 Noble Dojorn (Key of Swords)","kind":"exit","x":839,"y":1419,"z":-671,"radius":162,"source":"map label"},
+  {"name":"zone line to Island 2 Azarack (Key of the Misplaced)","kind":"exit","x":370,"y":1360,"z":-712,"radius":162,"source":"map label"},
+  {"name":"zone line to Island 2 Azarack (Key of the Misplaced)","kind":"exit","x":1171,"y":454,"z":null,"radius":162,"source":"map label"},
+  {"name":"zone line to Island 3 Gorgalisk (Key of Misfortune)","kind":"exit","x":-580,"y":-460,"z":-364,"radius":162,"source":"map label"},
+  {"name":"zone line to Island 4 Pegasus (Key of Beasts)","kind":"exit","x":231,"y":189,"z":-120,"radius":162,"source":"map label"},
+  {"name":"zone line to Island 5 Spiroc (Avian Key)","kind":"exit","x":-344,"y":493,"z":117,"radius":162,"source":"map label"},
+  {"name":"zone line to Island 6 Bees (Key of the Swarm)","kind":"exit","x":724.9,"y":-189.2,"z":409.8,"radius":162,"source":"map label"},
+  {"name":"zone line to Island 7 Drakes(Key of Scale)","kind":"exit","x":429,"y":-1208,"z":765,"radius":162,"source":"map label"},
+  {"name":"zone line to Island 8 Veeshan (Veeshan's Key)","kind":"exit","x":-1340,"y":-716.9,"z":1007.3,"radius":162,"source":"map label"},
+  {"name":"zone line to Island 1 (above)","kind":"exit","x":646.1,"y":1471,"z":-770.8,"radius":162,"source":"map label"},
+  {"name":"zone line to Island 1 (Thunder Spirits)","kind":"exit","x":-1727.3,"y":-348.6,"z":1217,"radius":162,"source":"map label"},
+  {"name":"Island 1 (Thunder Spirits)","kind":"place","x":696.8,"y":1205.9,"z":-678.9,"radius":500,"source":"map label"},
+  {"name":"Island 1.5 (Noble Dojorn)","kind":"place","x":1115,"y":265.4,"z":-16.7,"radius":500,"source":"map label"},
+  {"name":"Island 2 (Azarack)","kind":"place","x":-663.4,"y":-299,"z":-338.7,"radius":500,"source":"map label"},
+  {"name":"Island 3 (Gorgalisk)","kind":"place","x":273.7,"y":827.8,"z":-73,"radius":500,"source":"map label"},
+  {"name":"Island 4 (Pegasus)","kind":"place","x":-1064.2,"y":857.3,"z":173,"radius":500,"source":"map label"},
+  {"name":"Island 5 (Spiroc)","kind":"place","x":931.7,"y":-610.4,"z":450.6,"radius":500,"source":"map label"},
+  {"name":"Island 6 (Bees)","kind":"place","x":155.1,"y":-930.9,"z":788.2,"radius":500,"source":"map label"},
+  {"name":"Island 7 (Drakes)","kind":"place","x":-786.2,"y":-1476.1,"z":1009.1,"radius":500,"source":"map label"},
+  {"name":"Island 8 (Veeshan)","kind":"place","x":-1600.9,"y":-90.2,"z":1221.8,"radius":500,"source":"map label"},
+  {"name":"Quest Room","kind":"place","x":617.6,"y":1312.3,"z":-770.8,"radius":500,"source":"map label"}
+ ]
+}

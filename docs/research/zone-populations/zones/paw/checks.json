@@ -1,0 +1,179 @@
+{
+ "schemaVersion": 1,
+ "zone": "paw",
+ "stats": {
+  "takpPoints": 308,
+  "takpGroups": 47,
+  "takpGrids": 18,
+  "takpWaypoints": 552,
+  "peqPoints": 172,
+  "peqGrids": 9,
+  "samePlace": 201,
+  "multiEntryGroups": 18,
+  "linkedPools": 0,
+  "rares": 20,
+  "laterOnlyPoints": 170,
+  "flaggedPoints": 0,
+  "byKind": {
+   "mob": 260,
+   "guard": 20,
+   "named": 9,
+   "questNpc": 1,
+   "animal": 18
+  },
+  "issues": {}
+ },
+ "transform": {
+  "method": "share of spawn points with a surface 10 below to 3 above the origin in the extracted collision mesh, for all 8 axis conventions",
+  "verified": true,
+  "best": {
+   "sceneX": "-y",
+   "sceneZ": "x",
+   "supported": 303,
+   "tested": 308
+  },
+  "runnerUp": {
+   "sceneX": "-y",
+   "sceneZ": "-x",
+   "supported": 63
+  },
+  "recommendedGameMetres": "(-y, z, x) * 0.3048"
+ },
+ "crossCheck": {
+  "eqAtlas": {
+   "url": "https://eqatlas.ca/splitpaw.html",
+   "textDate": "05/27/01",
+   "mapDate": "01/06/01",
+   "maintainerUpdated": null,
+   "types": [
+    "Gnoll Ranks (least to most powerful): Mas",
+    "Mal",
+    "Val; Gnoll Classes:  Lteth--Rogues",
+    "Tesch--Warriors",
+    "Nisch--Shaman/Cleric",
+    "Rosch--Enchanter/Caster;  Gnoll Prisoners",
+    "Gaduladian Widemouths"
+   ],
+   "notable": [
+    "Brother Hayle",
+    "Ischva Mal",
+    "Kurrpok Splitpaw",
+    "Tesch Val Kadvem",
+    "Tesch  Val Deval'Nmak",
+    "Nisch Val Torash Mashk",
+    "Rosch Val L'Vlor"
+   ],
+   "unmatchedTypes": [
+    "Gnoll Ranks (least to most powerful): Mas",
+    "Val; Gnoll Classes:  Lteth--Rogues",
+    "Tesch--Warriors",
+    "Nisch--Shaman/Cleric"
+   ],
+   "unmatchedNotable": [
+    "Ischva Mal"
+   ]
+  },
+  "eqlWiki": {
+   "url": "https://eqlwiki.com/Splitpaw_Lair",
+   "zoneSpawnTimer": "6:30",
+   "unmatchedNotable": [
+    "a Lteth Val Deviant",
+    "a Tesch Val Brute",
+    "Apprentice Ishva Mas"
+   ]
+  },
+  "wikiTimerTable": "22:00 gnolls, 28:00 the Ishva Mal",
+  "modalRespawnSeconds": 1200
+ },
+ "scriptedSpawns": [
+  {
+   "call": "unique_spawn",
+   "npcTypeId": 18026,
+   "grid": 15,
+   "x": -189,
+   "y": 623,
+   "z": 4.95,
+   "heading": 195,
+   "line": 2,
+   "source": "takp-quests",
+   "file": "paw/#Kurrpok_Splitpaw.lua",
+   "name": "Zixx Nenix"
+  },
+  {
+   "call": "unique_spawn",
+   "npcTypeId": 18032,
+   "grid": 0,
+   "x": -172,
+   "y": 1263,
+   "z": 2.7,
+   "heading": 0,
+   "line": 2,
+   "source": "takp-quests",
+   "file": "paw/Ghanex_Drah.lua",
+   "name": "Ghanex the Resurrected"
+  }
+ ],
+ "scripts": [
+  {
+   "source": "takp-quests",
+   "file": "paw/#Kurrpok_Splitpaw.lua",
+   "npcName": "Kurrpok Splitpaw",
+   "say": false,
+   "trade": false,
+   "death": true,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "paw/Brother_Hayle.lua",
+   "npcName": "Brother Hayle",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "paw/Ghanex_Drah.lua",
+   "npcName": "Ghanex Drah",
+   "say": false,
+   "trade": false,
+   "death": true,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "paw/player.lua",
+   "npcName": "player",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "paw/Zixx_Nenix.lua",
+   "npcName": "Zixx Nenix",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "paw/player.lua",
+   "npcName": "player",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  }
+ ],
+ "issues": []
+}

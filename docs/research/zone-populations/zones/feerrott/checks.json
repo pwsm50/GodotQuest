@@ -1,0 +1,780 @@
+{
+ "schemaVersion": 1,
+ "zone": "feerrott",
+ "stats": {
+  "takpPoints": 363,
+  "takpGroups": 64,
+  "takpGrids": 8,
+  "takpWaypoints": 222,
+  "peqPoints": 398,
+  "peqGrids": 231,
+  "samePlace": 118,
+  "multiEntryGroups": 27,
+  "linkedPools": 0,
+  "rares": 25,
+  "laterOnlyPoints": 58,
+  "flaggedPoints": 0,
+  "byKind": {
+   "mob": 261,
+   "animal": 78,
+   "questNpc": 8,
+   "merchant": 9,
+   "named": 6,
+   "invisibleTrigger": 1
+  },
+  "issues": {
+   "weightSum": 39,
+   "impossibleWaypoint": 1,
+   "floorMismatch": 12
+  }
+ },
+ "transform": {
+  "method": "share of spawn points with a surface 10 below to 3 above the origin in the extracted collision mesh, for all 8 axis conventions",
+  "verified": true,
+  "best": {
+   "sceneX": "-y",
+   "sceneZ": "x",
+   "supported": 348,
+   "tested": 363
+  },
+  "runnerUp": {
+   "sceneX": "-y",
+   "sceneZ": "-x",
+   "supported": 105
+  },
+  "recommendedGameMetres": "(-y, z, x) * 0.3048"
+ },
+ "crossCheck": {
+  "eqAtlas": {
+   "url": "https://eqatlas.ca/feerott.html",
+   "textDate": "04/24/02",
+   "mapDate": "04/24/02",
+   "maintainerUpdated": null,
+   "types": [
+    "Green Snakes",
+    "Snakes",
+    "Bats",
+    "Giant Bats",
+    "Decaying Skeletons",
+    "Shadow  Wolves",
+    "Minor Scarabs",
+    "Lesser Scarabs",
+    "Froglok Tads",
+    "Jungle Spiderling",
+    "Jungle Spider",
+    "Black Wolf",
+    "Lizard Man Broodlings",
+    "Lizard Man Hatchlings",
+    "Lizard Man Forager",
+    "Lizard Man Mystics",
+    "Lizard Man Scouts",
+    "Lizard  Man Warriors",
+    "Lizard Man Watcher",
+    "Gorilla",
+    "Large Gorilla",
+    "Hulking  Gorilla",
+    "Swamp Alligators",
+    "Dry Bones Skeletons",
+    "Skeletons",
+    "Zombies",
+    "Large Piranha",
+    "Marsh Bear Cub",
+    "Marsh Bear",
+    "Greenblood Zombie",
+    "Silvered  Tae Ew Observer",
+    "Tae Ew Defender",
+    "Tae Ew Disciple",
+    "Tae Ew Fanatic",
+    "Tae Ew Herald",
+    "Tae Ew Judicator",
+    "Tae Ew Justicar",
+    "Tae Ew Page",
+    "Tae  Ew Probationer",
+    "Tae Ew Protector",
+    "Tae Ew Scout",
+    "Tae Ew Sentinel",
+    "Tae  Ew Warder",
+    "Tae Ew Zealot",
+    "Spectres"
+   ],
+   "notable": [
+    "Annaelia Wylassi",
+    "Aqaar Aluram",
+    "Cyndreela",
+    "Dark Assassin",
+    "Eleann  Morkul",
+    "Evil Enchantress",
+    "Oknoggin Stonesmacker",
+    "Radiant",
+    "Roror (Lizard  Man",
+    "priest of Cazic-Thule)",
+    "Silverflank Gorilla",
+    "Spanner Scrapsnatcher",
+    "Tae Ew Archon",
+    "Tae Ew Crusader",
+    "Tae Ew Diviner",
+    "Thal Tae Ew Cenobite"
+   ],
+   "unmatchedTypes": [
+    "Lizard Man Forager",
+    "Lizard Man Mystics",
+    "Lizard Man Scouts",
+    "Lizard Man Watcher",
+    "Zombies",
+    "Tae Ew Scout"
+   ],
+   "unmatchedNotable": [
+    "Dark Assassin",
+    "Evil Enchantress",
+    "Roror (Lizard  Man",
+    "priest of Cazic-Thule)",
+    "Thal Tae Ew Cenobite"
+   ]
+  },
+  "eqlWiki": {
+   "url": "https://eqlwiki.com/The_Feerrott",
+   "zoneSpawnTimer": "6:40",
+   "unmatchedNotable": [
+    "Dark Assassin",
+    "Roror (Lizard Man",
+    "priest of Cazic-Thule)"
+   ]
+  },
+  "wikiTimerTable": "6:40",
+  "modalRespawnSeconds": 150
+ },
+ "scriptedSpawns": [
+  {
+   "call": "unique_spawn",
+   "npcTypeId": 47005,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 27,
+   "source": "takp-quests",
+   "file": "feerrott/#The_Spirit_of_Decay.lua",
+   "name": "Yekan the Weaver"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 47205,
+   "grid": 0,
+   "x": -2857,
+   "y": 1133,
+   "z": 1,
+   "heading": 0,
+   "line": 12,
+   "source": "takp-quests",
+   "file": "feerrott/Scout_Ahlikal.lua",
+   "name": "The Spirit of Decay"
+  },
+  {
+   "call": "unique_spawn",
+   "npcTypeId": 47004,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 13,
+   "source": "takp-quests",
+   "file": "feerrott/Scout_Ahlikal.lua",
+   "name": "Scout Ahlikal"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 47208,
+   "grid": 0,
+   "x": -93,
+   "y": -442,
+   "z": -82,
+   "heading": 0,
+   "line": 45,
+   "source": "peq-quests",
+   "file": "feerrott/#druid_epic_trap.pl",
+   "name": null
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 47206,
+   "grid": 0,
+   "x": -235.64,
+   "y": -374.79,
+   "z": -17.91,
+   "heading": 0,
+   "line": 10,
+   "source": "peq-quests",
+   "file": "feerrott/#Emissary_Shinsere.pl",
+   "name": null
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 47205,
+   "grid": 0,
+   "x": -2750,
+   "y": 1065,
+   "z": -2,
+   "heading": 0,
+   "line": 14,
+   "source": "peq-quests",
+   "file": "feerrott/Scout_Ahlikal.lua",
+   "name": "The Spirit of Decay"
+  }
+ ],
+ "scripts": [
+  {
+   "source": "takp-quests",
+   "file": "feerrott/#Scout_Ahlikal.lua",
+   "npcName": "Scout Ahlikal",
+   "say": false,
+   "trade": true,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "feerrott/#The_Spirit_of_Decay.lua",
+   "npcName": "The Spirit of Decay",
+   "say": false,
+   "trade": false,
+   "death": true,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "feerrott/Annaelia_Wylassi.lua",
+   "npcName": "Annaelia Wylassi",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "feerrott/Aqaar_Aluram.lua",
+   "npcName": "Aqaar Aluram",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "feerrott/Drizda_Tunesinger.lua",
+   "npcName": "Drizda Tunesinger",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "feerrott/Eleann_Morkul.lua",
+   "npcName": "Eleann Morkul",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "feerrott/Innkeep_Gub.lua",
+   "npcName": "Innkeep Gub",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "feerrott/Innkeep_Morpa.lua",
+   "npcName": "Innkeep Morpa",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "feerrott/Klob_Pulp.lua",
+   "npcName": "Klob Pulp",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "feerrott/Oknoggin_Stonesmacker.lua",
+   "npcName": "Oknoggin Stonesmacker",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "feerrott/Roror.lua",
+   "npcName": "Roror",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "feerrott/Scout_Ahlikal.lua",
+   "npcName": "Scout Ahlikal",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "feerrott/Spanner_Scrapsnatcher.lua",
+   "npcName": "Spanner Scrapsnatcher",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "feerrott/Yekan_the_Weaver.lua",
+   "npcName": "Yekan the Weaver",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "feerrott/#druid_epic_trap.pl",
+   "npcName": "druid epic trap",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "feerrott/#Emissary_Shinsere.pl",
+   "npcName": "Emissary Shinsere",
+   "say": false,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "feerrott/#Roror.lua",
+   "npcName": "Roror",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "feerrott/Annaelia_Wylassi.lua",
+   "npcName": "Annaelia Wylassi",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "feerrott/Aqaar_Aluram.lua",
+   "npcName": "Aqaar Aluram",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "feerrott/Bouncer_Flerb.lua",
+   "npcName": "Bouncer Flerb",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "feerrott/corrupted_spirit.lua",
+   "npcName": "corrupted spirit",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "feerrott/Drizda_Tunesinger.lua",
+   "npcName": "Drizda Tunesinger",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "feerrott/Eleann_Morkul.lua",
+   "npcName": "Eleann Morkul",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "feerrott/Grinak.pl",
+   "npcName": "Grinak",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "feerrott/Innkeep_Gub.lua",
+   "npcName": "Innkeep Gub",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "feerrott/Klob_Pulp.lua",
+   "npcName": "Klob Pulp",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "feerrott/Oknoggin_Stonesmacker.lua",
+   "npcName": "Oknoggin Stonesmacker",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "feerrott/Scout_Ahlikal.lua",
+   "npcName": "Scout Ahlikal",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "feerrott/Spanner_Scrapsnatcher.lua",
+   "npcName": "Spanner Scrapsnatcher",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  }
+ ],
+ "issues": [
+  {
+   "code": "weightSum",
+   "ref": "peq:4800",
+   "detail": "raw weights total 0"
+  },
+  {
+   "code": "weightSum",
+   "ref": "peq:4801",
+   "detail": "raw weights total 0"
+  },
+  {
+   "code": "weightSum",
+   "ref": "peq:4802",
+   "detail": "raw weights total 0"
+  },
+  {
+   "code": "weightSum",
+   "ref": "peq:4803",
+   "detail": "raw weights total 0"
+  },
+  {
+   "code": "weightSum",
+   "ref": "peq:4804",
+   "detail": "raw weights total 0"
+  },
+  {
+   "code": "weightSum",
+   "ref": "peq:4805",
+   "detail": "raw weights total 0"
+  },
+  {
+   "code": "weightSum",
+   "ref": "peq:4806",
+   "detail": "raw weights total 0"
+  },
+  {
+   "code": "weightSum",
+   "ref": "peq:4807",
+   "detail": "raw weights total 0"
+  },
+  {
+   "code": "weightSum",
+   "ref": "peq:4808",
+   "detail": "raw weights total 0"
+  },
+  {
+   "code": "weightSum",
+   "ref": "peq:4809",
+   "detail": "raw weights total 0"
+  },
+  {
+   "code": "weightSum",
+   "ref": "peq:4810",
+   "detail": "raw weights total 0"
+  },
+  {
+   "code": "weightSum",
+   "ref": "peq:4811",
+   "detail": "raw weights total 0"
+  },
+  {
+   "code": "weightSum",
+   "ref": "peq:4812",
+   "detail": "raw weights total 0"
+  },
+  {
+   "code": "weightSum",
+   "ref": "peq:4813",
+   "detail": "raw weights total 0"
+  },
+  {
+   "code": "weightSum",
+   "ref": "peq:4814",
+   "detail": "raw weights total 0"
+  },
+  {
+   "code": "weightSum",
+   "ref": "peq:4815",
+   "detail": "raw weights total 0"
+  },
+  {
+   "code": "weightSum",
+   "ref": "peq:4816",
+   "detail": "raw weights total 0"
+  },
+  {
+   "code": "weightSum",
+   "ref": "peq:4817",
+   "detail": "raw weights total 0"
+  },
+  {
+   "code": "weightSum",
+   "ref": "peq:4818",
+   "detail": "raw weights total 0"
+  },
+  {
+   "code": "weightSum",
+   "ref": "peq:4819",
+   "detail": "raw weights total 0"
+  },
+  {
+   "code": "weightSum",
+   "ref": "peq:4820",
+   "detail": "raw weights total 0"
+  },
+  {
+   "code": "weightSum",
+   "ref": "peq:4821",
+   "detail": "raw weights total 0"
+  },
+  {
+   "code": "weightSum",
+   "ref": "peq:4822",
+   "detail": "raw weights total 0"
+  },
+  {
+   "code": "weightSum",
+   "ref": "peq:4823",
+   "detail": "raw weights total 0"
+  },
+  {
+   "code": "weightSum",
+   "ref": "peq:4824",
+   "detail": "raw weights total 0"
+  },
+  {
+   "code": "weightSum",
+   "ref": "peq:4825",
+   "detail": "raw weights total 0"
+  },
+  {
+   "code": "weightSum",
+   "ref": "peq:4826",
+   "detail": "raw weights total 0"
+  },
+  {
+   "code": "weightSum",
+   "ref": "peq:4827",
+   "detail": "raw weights total 0"
+  },
+  {
+   "code": "weightSum",
+   "ref": "peq:4828",
+   "detail": "raw weights total 0"
+  },
+  {
+   "code": "weightSum",
+   "ref": "peq:4838",
+   "detail": "raw weights total 0"
+  },
+  {
+   "code": "weightSum",
+   "ref": "peq:4839",
+   "detail": "raw weights total 0"
+  },
+  {
+   "code": "weightSum",
+   "ref": "peq:4850",
+   "detail": "raw weights total 0"
+  },
+  {
+   "code": "weightSum",
+   "ref": "peq:4851",
+   "detail": "raw weights total 0"
+  },
+  {
+   "code": "weightSum",
+   "ref": "peq:5243",
+   "detail": "raw weights total 34"
+  },
+  {
+   "code": "weightSum",
+   "ref": "peq:5244",
+   "detail": "raw weights total 34"
+  },
+  {
+   "code": "weightSum",
+   "ref": "peq:5245",
+   "detail": "raw weights total 34"
+  },
+  {
+   "code": "weightSum",
+   "ref": "peq:5246",
+   "detail": "raw weights total 34"
+  },
+  {
+   "code": "weightSum",
+   "ref": "peq:5247",
+   "detail": "raw weights total 34"
+  },
+  {
+   "code": "weightSum",
+   "ref": "peq:5248",
+   "detail": "raw weights total 34"
+  },
+  {
+   "code": "impossibleWaypoint",
+   "ref": "grid 241",
+   "detail": "waypoint 1: 728,-847,-8152"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:331181",
+   "detail": "z 0.8, surfaces [-202.1,-20.5,-14.1,341.1,386.2,697.9]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:4800",
+   "detail": "z -17.88, surfaces [-202.1,-30.6,697.9]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:4801",
+   "detail": "z 28.63, surfaces [-202.1,8,9.8,368.1,697.9]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:4802",
+   "detail": "z 27.63, surfaces [-202.1,15.1,506.9,697.9]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:4803",
+   "detail": "z -4, surfaces [-202.1,-16.5,435,697.9]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:4804",
+   "detail": "z 6, surfaces [-202.1,-6.5,697.9]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:4814",
+   "detail": "z -5.6, surfaces [-202.1,-22,-20.4,357,358.7,697.9]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:4817",
+   "detail": "z 41.5, surfaces [-202.1,22.7,30,403.4,697.9]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:4819",
+   "detail": "z -10.3, surfaces [-202.1,-20.6,425.7,697.9]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:5175",
+   "detail": "z -16, surfaces [-202.1,-40.2,697.9]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:5237",
+   "detail": "z -1870, surfaces [-202.1,-52.5,697.9]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:5257",
+   "detail": "z -15, surfaces [-202.1,-81.6,697.9]"
+  }
+ ]
+}

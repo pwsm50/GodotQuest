@@ -1,0 +1,12 @@
+{
+ "schemaVersion": 1,
+ "zone": "arena",
+ "axes": "server X, Y, Z",
+ "notes": "Landmark names from map labels and wiki keys come from later or modern sources. They describe a place, not proof that it looked the same in 1999.",
+ "exitCheck": {"mapExits":1,"agreeWithDatabase":1,"conflicting":[],"notStoredInDatabase":[],"mapLabelsRejected":false},
+ "lifts": [],
+ "landmarks": [
+  {"name":"zone line to Lake Rathetear","kind":"exit","x":-858.8,"y":-60.6,"z":11.7,"radius":63,"source":"map label"},
+  {"name":"zone line to Lake Rathetear","kind":"exit","x":15,"y":-655,"z":-15,"radius":63,"source":"takp zone_points"}
+ ]
+}

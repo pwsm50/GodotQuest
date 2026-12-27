@@ -1,0 +1,724 @@
+{
+ "schemaVersion": 1,
+ "zone": "highpass",
+ "stats": {
+  "takpPoints": 135,
+  "takpGroups": 63,
+  "takpGrids": 16,
+  "takpWaypoints": 416,
+  "peqPoints": 110,
+  "peqGrids": 17,
+  "samePlace": 91,
+  "multiEntryGroups": 15,
+  "linkedPools": 6,
+  "rares": 26,
+  "laterOnlyPoints": 6,
+  "flaggedPoints": 0,
+  "byKind": {
+   "mob": 76,
+   "merchant": 20,
+   "questNpc": 13,
+   "named": 13,
+   "guard": 11,
+   "trainer": 2
+  },
+  "issues": {
+   "missingGrid": 1,
+   "offMesh": 1
+  }
+ },
+ "transform": {
+  "method": "share of spawn points with a surface 10 below to 3 above the origin in the extracted collision mesh, for all 8 axis conventions",
+  "verified": true,
+  "best": {
+   "sceneX": "-y",
+   "sceneZ": "x",
+   "supported": 135,
+   "tested": 135
+  },
+  "runnerUp": {
+   "sceneX": "y",
+   "sceneZ": "x",
+   "supported": 28
+  },
+  "recommendedGameMetres": "(-y, z, x) * 0.3048"
+ },
+ "crossCheck": {
+  "eqAtlas": {
+   "url": "https://eqatlas.ca/highpasshold.html",
+   "textDate": "07/11/00",
+   "mapDate": "02/26/02",
+   "maintainerUpdated": null,
+   "types": [
+    "Gnolls of various types",
+    "Gnolls",
+    "Gnoll Soothsayers",
+    "Gnoll Flamepaws",
+    "Gnoll Shamans",
+    "Orc Soldier",
+    "Orc Conscript",
+    "Orc Warriors",
+    "Orc Medics",
+    "Orc Acolytes",
+    "Orc Scout",
+    "Orc Mercenary",
+    "Orc Fanatic",
+    "Orc Shamans"
+   ],
+   "notable": [
+    "Dyllin Starshine",
+    "Hagnis Shralock (named Orc)",
+    "Vexven Mucktail",
+    "Grenix Mucktail",
+    "many named NPC's in towns"
+   ],
+   "unmatchedTypes": [
+    "Gnolls of various types",
+    "Orc Shamans"
+   ],
+   "unmatchedNotable": [
+    "Dyllin Starshine",
+    "Hagnis Shralock (named Orc)",
+    "many named NPC's in towns"
+   ]
+  },
+  "eqlWiki": {
+   "url": "https://eqlwiki.com/Highpass_Hold",
+   "zoneSpawnTimer": "5:00",
+   "unmatchedNotable": []
+  },
+  "wikiTimerTable": "5:00 orcs and gnolls, 22:00 named",
+  "modalRespawnSeconds": 1200
+ },
+ "scriptedSpawns": [
+  {
+   "call": "unique_spawn",
+   "npcTypeId": 5088,
+   "grid": 0,
+   "x": 336,
+   "y": 10,
+   "z": 45,
+   "heading": 225,
+   "line": 11,
+   "source": "takp-quests",
+   "file": "highpass/Anson_McBale.lua",
+   "name": "Stanos Herkanor"
+  },
+  {
+   "call": "unique_spawn",
+   "npcTypeId": 5088,
+   "grid": 0,
+   "x": 336,
+   "y": 10,
+   "z": 45,
+   "heading": 225,
+   "line": 55,
+   "source": "takp-quests",
+   "file": "highpass/Anson_McBale.lua",
+   "name": "Stanos Herkanor"
+  },
+  {
+   "call": "unique_spawn",
+   "npcTypeId": 5119,
+   "grid": 0,
+   "x": 464,
+   "y": 127,
+   "z": 31.75,
+   "heading": 47,
+   "line": 29,
+   "source": "takp-quests",
+   "file": "highpass/Prak.lua",
+   "name": "Guard Stald"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 5088,
+   "grid": 0,
+   "x": 336,
+   "y": 10,
+   "z": 45,
+   "heading": 450,
+   "line": 12,
+   "source": "peq-quests",
+   "file": "highpass/Anson_McBale.lua",
+   "name": "Stanos Herkanor"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 5088,
+   "grid": 0,
+   "x": 336,
+   "y": 10,
+   "z": 45,
+   "heading": 450,
+   "line": 32,
+   "source": "peq-quests",
+   "file": "highpass/Anson_McBale.lua",
+   "name": "Stanos Herkanor"
+  }
+ ],
+ "scripts": [
+  {
+   "source": "takp-quests",
+   "file": "highpass/Alhareen_the_Just.lua",
+   "npcName": "Alhareen the Just",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "highpass/Anson_McBale.lua",
+   "npcName": "Anson McBale",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": true
+  },
+  {
+   "source": "takp-quests",
+   "file": "highpass/a_smuggler.lua",
+   "npcName": "a smuggler",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": true
+  },
+  {
+   "source": "takp-quests",
+   "file": "highpass/Barn_Bloodstone.lua",
+   "npcName": "Barn Bloodstone",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "highpass/Bartender.lua",
+   "npcName": "Bartender",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": true
+  },
+  {
+   "source": "takp-quests",
+   "file": "highpass/Beef.lua",
+   "npcName": "Beef",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": true
+  },
+  {
+   "source": "takp-quests",
+   "file": "highpass/Breck_Damison.lua",
+   "npcName": "Breck Damison",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": true
+  },
+  {
+   "source": "takp-quests",
+   "file": "highpass/Bryan_McGee.lua",
+   "npcName": "Bryan McGee",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": true
+  },
+  {
+   "source": "takp-quests",
+   "file": "highpass/Captain_Ashlan.lua",
+   "npcName": "Captain Ashlan",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "highpass/Captain_Orben.lua",
+   "npcName": "Captain Orben",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "highpass/Cordelia_Minster.lua",
+   "npcName": "Cordelia Minster",
+   "say": true,
+   "trade": true,
+   "death": true,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "highpass/Crenn_Salbet.lua",
+   "npcName": "Crenn Salbet",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": true
+  },
+  {
+   "source": "takp-quests",
+   "file": "highpass/Cyrla_Shadowstepper.lua",
+   "npcName": "Cyrla Shadowstepper",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": true
+  },
+  {
+   "source": "takp-quests",
+   "file": "highpass/Cytodl_Krish.lua",
+   "npcName": "Cytodl Krish",
+   "say": true,
+   "trade": false,
+   "death": true,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "highpass/Dalishea.lua",
+   "npcName": "Dalishea",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": true
+  },
+  {
+   "source": "takp-quests",
+   "file": "highpass/Dovik_Greenbane.lua",
+   "npcName": "Dovik Greenbane",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": true
+  },
+  {
+   "source": "takp-quests",
+   "file": "highpass/Dyllin_Starsine.lua",
+   "npcName": "Dyllin Starsine",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "highpass/Falyn_Farreach.lua",
+   "npcName": "Falyn Farreach",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "highpass/Gornolin.lua",
+   "npcName": "Gornolin",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "highpass/Guard_Stald.lua",
+   "npcName": "Guard Stald",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "highpass/Jovan.lua",
+   "npcName": "Jovan",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "highpass/Kaden_Gron.lua",
+   "npcName": "Kaden Gron",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": true
+  },
+  {
+   "source": "takp-quests",
+   "file": "highpass/Mardon_Smith.lua",
+   "npcName": "Mardon Smith",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": true
+  },
+  {
+   "source": "takp-quests",
+   "file": "highpass/Marlin_Shirtov.lua",
+   "npcName": "Marlin Shirtov",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "highpass/Mutt_Rootlit.lua",
+   "npcName": "Mutt Rootlit",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "highpass/Prak.lua",
+   "npcName": "Prak",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": true
+  },
+  {
+   "source": "takp-quests",
+   "file": "highpass/Scar.lua",
+   "npcName": "Scar",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": true
+  },
+  {
+   "source": "takp-quests",
+   "file": "highpass/script_init.lua",
+   "npcName": "script init",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "highpass/Sir_Edwin_Motte.lua",
+   "npcName": "Sir Edwin Motte",
+   "say": true,
+   "trade": false,
+   "death": true,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "highpass/Stanos_Herkanor.lua",
+   "npcName": "Stanos Herkanor",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": true,
+   "signal": true
+  },
+  {
+   "source": "takp-quests",
+   "file": "highpass/Volunteer_Delharn.lua",
+   "npcName": "Volunteer Delharn",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "highpass/Volunteer_Renlor.lua",
+   "npcName": "Volunteer Renlor",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "highpass/Vranol_Blackguard.lua",
+   "npcName": "Vranol Blackguard",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "highpass/Wres_Corber.lua",
+   "npcName": "Wres Corber",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": true
+  },
+  {
+   "source": "takp-quests",
+   "file": "highpass/Wyle_Bimlin.lua",
+   "npcName": "Wyle Bimlin",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "highpass/Alhareen_the_Just.lua",
+   "npcName": "Alhareen the Just",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "highpass/Anson_McBale.lua",
+   "npcName": "Anson McBale",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": true
+  },
+  {
+   "source": "peq-quests",
+   "file": "highpass/a_smuggler.lua",
+   "npcName": "a smuggler",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": true
+  },
+  {
+   "source": "peq-quests",
+   "file": "highpass/Barn_Bloodstone.lua",
+   "npcName": "Barn Bloodstone",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "highpass/Bryan_McGee.lua",
+   "npcName": "Bryan McGee",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "highpass/Captain_Ashlan.lua",
+   "npcName": "Captain Ashlan",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "highpass/Captain_Orben.lua",
+   "npcName": "Captain Orben",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "highpass/Cyrla_Shadowstepper.lua",
+   "npcName": "Cyrla Shadowstepper",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": true
+  },
+  {
+   "source": "peq-quests",
+   "file": "highpass/Dyllin_Starsine.lua",
+   "npcName": "Dyllin Starsine",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "highpass/Falyn_Farreach.lua",
+   "npcName": "Falyn Farreach",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "highpass/Guard_Becker.lua",
+   "npcName": "Guard Becker",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "highpass/Guard_Ranlem.lua",
+   "npcName": "Guard Ranlem",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "highpass/Guard_Stald.lua",
+   "npcName": "Guard Stald",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "highpass/Jovan.lua",
+   "npcName": "Jovan",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "highpass/Marlin_Shirtov.lua",
+   "npcName": "Marlin Shirtov",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "highpass/Mutt_Rootlit.lua",
+   "npcName": "Mutt Rootlit",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "highpass/Prak.lua",
+   "npcName": "Prak",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "highpass/Shumpi_Wimahnn.pl",
+   "npcName": "Shumpi Wimahnn",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "highpass/Stanos_Herkanor.lua",
+   "npcName": "Stanos Herkanor",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": true
+  },
+  {
+   "source": "peq-quests",
+   "file": "highpass/Volunteer_Delharn.lua",
+   "npcName": "Volunteer Delharn",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  }
+ ],
+ "issues": [
+  {
+   "code": "missingGrid",
+   "ref": "peq:108780",
+   "detail": "grid 540966 absent from export"
+  },
+  {
+   "code": "offMesh",
+   "ref": "peq:108780",
+   "detail": "z -15, surfaces []"
+  }
+ ]
+}

@@ -1,0 +1,1646 @@
+{
+ "schemaVersion": 1,
+ "zone": "qeynos",
+ "chanceNotes": {
+  "chancePerEligibleRollPct": "weight share when a qualifying point or pool rolls",
+  "chancePerRandomKillPct": "share above multiplied by the pool share of all simultaneously alive spawns; assumes a full zone and a uniformly random victim; emulator-derived"
+ },
+ "rares": [
+  {
+   "name": "Sea King",
+   "npcTypes": [
+    772
+   ],
+   "levels": [
+    50,
+    50
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "fixed",
+     "group": "takp:g222334",
+     "points": [
+      "takp:368026"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 772,
+       "name": "Sea King",
+       "rawWeight": 100,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 100,
+     "chancePerRandomKillPct": 0.62,
+     "respawnSeconds": [
+      1200
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [
+      49
+     ],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "its own death; also the clock or script changes in clockRules",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": [
+      {
+       "condition": 3,
+       "name": "Sea_King",
+       "bootValue": 0,
+       "onChange": "removes the living mob and, when switching on, rolls at once",
+       "events": [
+        {
+         "hour": 15,
+         "minute": 1,
+         "setsValue": 1
+        },
+        {
+         "hour": 19,
+         "minute": 0,
+         "setsValue": 0
+        }
+       ]
+      }
+     ],
+     "testPlan": "Kill it, confirm the timer range, the exact place and that nothing else fills the point."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": null,
+    "modernWiki": null
+   }
+  },
+  {
+   "name": "Golden Maiden",
+   "npcTypes": [
+    773
+   ],
+   "levels": [
+    50,
+    50
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "fixed",
+     "group": "takp:g222335",
+     "points": [
+      "takp:368027"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 773,
+       "name": "Golden Maiden",
+       "rawWeight": 100,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 100,
+     "chancePerRandomKillPct": 0.62,
+     "respawnSeconds": [
+      1200
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [
+      49
+     ],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "its own death; also the clock or script changes in clockRules",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": [
+      {
+       "condition": 4,
+       "name": "Golden_Maiden",
+       "bootValue": 0,
+       "onChange": "removes the living mob and, when switching on, rolls at once",
+       "events": [
+        {
+         "hour": 19,
+         "minute": 1,
+         "setsValue": 1
+        },
+        {
+         "hour": 15,
+         "minute": 0,
+         "setsValue": 0
+        }
+       ]
+      }
+     ],
+     "testPlan": "Kill it, confirm the timer range, the exact place and that nothing else fills the point."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": null,
+    "modernWiki": null
+   }
+  },
+  {
+   "name": "Marlin Bizmite",
+   "npcTypes": [
+    1003
+   ],
+   "levels": [
+    25,
+    25
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "stationaryPlaceholder",
+     "group": "takp:g214560",
+     "points": [
+      "takp:365077"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 1003,
+       "name": "Marlin Bizmite",
+       "rawWeight": 34,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 1177,
+       "name": "Largon Welsh",
+       "rawWeight": 33,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 1315,
+       "name": "Nindle Hogster",
+       "rawWeight": 33,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 34,
+     "chancePerRandomKillPct": 0.21,
+     "respawnSeconds": [
+      1200
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 34% within 1 point. In play, 8 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": null,
+    "modernWiki": {
+     "url": "https://eqlwiki.com/South_Qeynos",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        12,
+        62
+       ],
+       "pct": 50
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Arthon Spiritsight",
+   "npcTypes": [
+    1034
+   ],
+   "levels": [
+    30,
+    30
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "roamingPlaceholder",
+     "group": "takp:g1161",
+     "points": [
+      "takp:347918"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 1034,
+       "name": "Arthon Spiritsight",
+       "rawWeight": 50,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 1161,
+       "name": "Ian Silverbright",
+       "rawWeight": 50,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 50,
+     "chancePerRandomKillPct": 0.31,
+     "respawnSeconds": [
+      600
+     ],
+     "varianceSeconds": [
+      60
+     ],
+     "grids": [
+      27
+     ],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 50% within 1 point. In play, 5 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": null,
+    "modernWiki": null
+   }
+  },
+  {
+   "name": "Kazu Kolden",
+   "npcTypes": [
+    1048
+   ],
+   "levels": [
+    10,
+    10
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "stationaryPlaceholder",
+     "group": "takp:g1171",
+     "points": [
+      "takp:347919"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 1048,
+       "name": "Kazu Kolden",
+       "rawWeight": 14,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 1070,
+       "name": "Miles Gordy",
+       "rawWeight": 14,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 1073,
+       "name": "Cras Snyder",
+       "rawWeight": 14,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 1133,
+       "name": "Karl Verhey",
+       "rawWeight": 14,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 1135,
+       "name": "Brian Willman",
+       "rawWeight": 14,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 1171,
+       "name": "Dan Wallin",
+       "rawWeight": 15,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 1199,
+       "name": "Graeme Revall",
+       "rawWeight": 15,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 14,
+     "chancePerRandomKillPct": 0.09,
+     "respawnSeconds": [
+      600
+     ],
+     "varianceSeconds": [
+      60
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 14% within 1 point. In play, 20 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": null,
+    "modernWiki": null
+   }
+  },
+  {
+   "name": "Miles Gordy",
+   "npcTypes": [
+    1070
+   ],
+   "levels": [
+    10,
+    10
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "stationaryPlaceholder",
+     "group": "takp:g1171",
+     "points": [
+      "takp:347919"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 1048,
+       "name": "Kazu Kolden",
+       "rawWeight": 14,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 1070,
+       "name": "Miles Gordy",
+       "rawWeight": 14,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 1073,
+       "name": "Cras Snyder",
+       "rawWeight": 14,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 1133,
+       "name": "Karl Verhey",
+       "rawWeight": 14,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 1135,
+       "name": "Brian Willman",
+       "rawWeight": 14,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 1171,
+       "name": "Dan Wallin",
+       "rawWeight": 15,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 1199,
+       "name": "Graeme Revall",
+       "rawWeight": 15,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 14,
+     "chancePerRandomKillPct": 0.09,
+     "respawnSeconds": [
+      600
+     ],
+     "varianceSeconds": [
+      60
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 14% within 1 point. In play, 20 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": null,
+    "modernWiki": null
+   }
+  },
+  {
+   "name": "Cras Snyder",
+   "npcTypes": [
+    1073
+   ],
+   "levels": [
+    10,
+    10
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "stationaryPlaceholder",
+     "group": "takp:g1171",
+     "points": [
+      "takp:347919"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 1048,
+       "name": "Kazu Kolden",
+       "rawWeight": 14,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 1070,
+       "name": "Miles Gordy",
+       "rawWeight": 14,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 1073,
+       "name": "Cras Snyder",
+       "rawWeight": 14,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 1133,
+       "name": "Karl Verhey",
+       "rawWeight": 14,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 1135,
+       "name": "Brian Willman",
+       "rawWeight": 14,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 1171,
+       "name": "Dan Wallin",
+       "rawWeight": 15,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 1199,
+       "name": "Graeme Revall",
+       "rawWeight": 15,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 14,
+     "chancePerRandomKillPct": 0.09,
+     "respawnSeconds": [
+      600
+     ],
+     "varianceSeconds": [
+      60
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 14% within 1 point. In play, 20 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": null,
+    "modernWiki": null
+   }
+  },
+  {
+   "name": "Tomas Zelnik",
+   "npcTypes": [
+    1093
+   ],
+   "levels": [
+    35,
+    35
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "fixed",
+     "group": "takp:g1093",
+     "points": [
+      "takp:347939"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 1093,
+       "name": "Tomas Zelnik",
+       "rawWeight": 100,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 100,
+     "chancePerRandomKillPct": 0.62,
+     "respawnSeconds": [
+      600
+     ],
+     "varianceSeconds": [
+      60
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "its own death",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Kill it, confirm the timer range, the exact place and that nothing else fills the point."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": null,
+    "modernWiki": {
+     "url": "https://eqlwiki.com/South_Qeynos",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        297,
+        -203
+       ],
+       "pct": 100
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Karl Verhey",
+   "npcTypes": [
+    1133
+   ],
+   "levels": [
+    10,
+    10
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "stationaryPlaceholder",
+     "group": "takp:g1171",
+     "points": [
+      "takp:347919"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 1048,
+       "name": "Kazu Kolden",
+       "rawWeight": 14,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 1070,
+       "name": "Miles Gordy",
+       "rawWeight": 14,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 1073,
+       "name": "Cras Snyder",
+       "rawWeight": 14,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 1133,
+       "name": "Karl Verhey",
+       "rawWeight": 14,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 1135,
+       "name": "Brian Willman",
+       "rawWeight": 14,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 1171,
+       "name": "Dan Wallin",
+       "rawWeight": 15,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 1199,
+       "name": "Graeme Revall",
+       "rawWeight": 15,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 14,
+     "chancePerRandomKillPct": 0.09,
+     "respawnSeconds": [
+      600
+     ],
+     "varianceSeconds": [
+      60
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 14% within 1 point. In play, 20 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": null,
+    "modernWiki": {
+     "url": "https://eqlwiki.com/South_Qeynos",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        267,
+        -179
+       ],
+       "pct": null
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Brian Willman",
+   "npcTypes": [
+    1135
+   ],
+   "levels": [
+    10,
+    10
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "stationaryPlaceholder",
+     "group": "takp:g1171",
+     "points": [
+      "takp:347919"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 1048,
+       "name": "Kazu Kolden",
+       "rawWeight": 14,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 1070,
+       "name": "Miles Gordy",
+       "rawWeight": 14,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 1073,
+       "name": "Cras Snyder",
+       "rawWeight": 14,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 1133,
+       "name": "Karl Verhey",
+       "rawWeight": 14,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 1135,
+       "name": "Brian Willman",
+       "rawWeight": 14,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 1171,
+       "name": "Dan Wallin",
+       "rawWeight": 15,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 1199,
+       "name": "Graeme Revall",
+       "rawWeight": 15,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 14,
+     "chancePerRandomKillPct": 0.09,
+     "respawnSeconds": [
+      600
+     ],
+     "varianceSeconds": [
+      60
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 14% within 1 point. In play, 20 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": null,
+    "modernWiki": null
+   }
+  },
+  {
+   "name": "Morty Prysmith",
+   "npcTypes": [
+    1154
+   ],
+   "levels": [
+    5,
+    5
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "stationaryPlaceholder",
+     "group": "takp:g214561",
+     "points": [
+      "takp:365078"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 1154,
+       "name": "Morty Prysmith",
+       "rawWeight": 75,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 1166,
+       "name": "Talym Shoontar",
+       "rawWeight": 25,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 75,
+     "chancePerRandomKillPct": 0.46,
+     "respawnSeconds": [
+      1200
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone; also the clock or script changes in clockRules",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": [
+      {
+       "condition": 2,
+       "name": "QeynosDay",
+       "bootValue": 0,
+       "onChange": "removes the living mob and, when switching on, rolls at once",
+       "events": [
+        {
+         "hour": 8,
+         "minute": 1,
+         "setsValue": 1
+        },
+        {
+         "hour": 19,
+         "minute": 0,
+         "setsValue": 0
+        }
+       ]
+      }
+     ],
+     "testPlan": "Simulate 20,000 seeded rolls and expect 75% within 1 point. In play, 3 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": null,
+    "modernWiki": {
+     "url": "https://eqlwiki.com/South_Qeynos",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        -230,
+        -279
+       ],
+       "pct": 100
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Ian Silverbright",
+   "npcTypes": [
+    1161
+   ],
+   "levels": [
+    30,
+    30
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "roamingPlaceholder",
+     "group": "takp:g1161",
+     "points": [
+      "takp:347918"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 1034,
+       "name": "Arthon Spiritsight",
+       "rawWeight": 50,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 1161,
+       "name": "Ian Silverbright",
+       "rawWeight": 50,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 50,
+     "chancePerRandomKillPct": 0.31,
+     "respawnSeconds": [
+      600
+     ],
+     "varianceSeconds": [
+      60
+     ],
+     "grids": [
+      27
+     ],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 50% within 1 point. In play, 5 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": null,
+    "modernWiki": null
+   }
+  },
+  {
+   "name": "Talym Shoontar",
+   "npcTypes": [
+    1166
+   ],
+   "levels": [
+    14,
+    16
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "stationaryPlaceholder",
+     "group": "takp:g214561",
+     "points": [
+      "takp:365078"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 1154,
+       "name": "Morty Prysmith",
+       "rawWeight": 75,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 1166,
+       "name": "Talym Shoontar",
+       "rawWeight": 25,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 25,
+     "chancePerRandomKillPct": 0.15,
+     "respawnSeconds": [
+      1200
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone; also the clock or script changes in clockRules",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": [
+      {
+       "condition": 2,
+       "name": "QeynosDay",
+       "bootValue": 0,
+       "onChange": "removes the living mob and, when switching on, rolls at once",
+       "events": [
+        {
+         "hour": 8,
+         "minute": 1,
+         "setsValue": 1
+        },
+        {
+         "hour": 19,
+         "minute": 0,
+         "setsValue": 0
+        }
+       ]
+      }
+     ],
+     "testPlan": "Simulate 20,000 seeded rolls and expect 25% within 1 point. In play, 11 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": null,
+    "modernWiki": null
+   }
+  },
+  {
+   "name": "Dan Wallin",
+   "npcTypes": [
+    1171
+   ],
+   "levels": [
+    10,
+    10
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "stationaryPlaceholder",
+     "group": "takp:g1171",
+     "points": [
+      "takp:347919"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 1048,
+       "name": "Kazu Kolden",
+       "rawWeight": 14,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 1070,
+       "name": "Miles Gordy",
+       "rawWeight": 14,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 1073,
+       "name": "Cras Snyder",
+       "rawWeight": 14,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 1133,
+       "name": "Karl Verhey",
+       "rawWeight": 14,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 1135,
+       "name": "Brian Willman",
+       "rawWeight": 14,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 1171,
+       "name": "Dan Wallin",
+       "rawWeight": 15,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 1199,
+       "name": "Graeme Revall",
+       "rawWeight": 15,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 15,
+     "chancePerRandomKillPct": 0.09,
+     "respawnSeconds": [
+      600
+     ],
+     "varianceSeconds": [
+      60
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 15% within 1 point. In play, 19 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": null,
+    "modernWiki": null
+   }
+  },
+  {
+   "name": "Largon Welsh",
+   "npcTypes": [
+    1177
+   ],
+   "levels": [
+    25,
+    25
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "stationaryPlaceholder",
+     "group": "takp:g214560",
+     "points": [
+      "takp:365077"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 1003,
+       "name": "Marlin Bizmite",
+       "rawWeight": 34,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 1177,
+       "name": "Largon Welsh",
+       "rawWeight": 33,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 1315,
+       "name": "Nindle Hogster",
+       "rawWeight": 33,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 33,
+     "chancePerRandomKillPct": 0.2,
+     "respawnSeconds": [
+      1200
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 33% within 1 point. In play, 8 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": null,
+    "modernWiki": {
+     "url": "https://eqlwiki.com/South_Qeynos",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        12,
+        62
+       ],
+       "pct": 50
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Graeme Revall",
+   "npcTypes": [
+    1199
+   ],
+   "levels": [
+    10,
+    10
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "stationaryPlaceholder",
+     "group": "takp:g1171",
+     "points": [
+      "takp:347919"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 1048,
+       "name": "Kazu Kolden",
+       "rawWeight": 14,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 1070,
+       "name": "Miles Gordy",
+       "rawWeight": 14,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 1073,
+       "name": "Cras Snyder",
+       "rawWeight": 14,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 1133,
+       "name": "Karl Verhey",
+       "rawWeight": 14,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 1135,
+       "name": "Brian Willman",
+       "rawWeight": 14,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 1171,
+       "name": "Dan Wallin",
+       "rawWeight": 15,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 1199,
+       "name": "Graeme Revall",
+       "rawWeight": 15,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 15,
+     "chancePerRandomKillPct": 0.09,
+     "respawnSeconds": [
+      600
+     ],
+     "varianceSeconds": [
+      60
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 15% within 1 point. In play, 19 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": null,
+    "modernWiki": null
+   }
+  },
+  {
+   "name": "Lanhern Firepride",
+   "npcTypes": [
+    1305
+   ],
+   "levels": [
+    10,
+    10
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "fixed",
+     "group": "takp:g214562",
+     "points": [
+      "takp:365079"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 1305,
+       "name": "Lanhern Firepride",
+       "rawWeight": 100,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 100,
+     "chancePerRandomKillPct": 0.62,
+     "respawnSeconds": [
+      1200
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "its own death; also the clock or script changes in clockRules",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": [
+      {
+       "condition": 1,
+       "name": "QeynosNight",
+       "bootValue": 1,
+       "onChange": "removes the living mob and, when switching on, rolls at once",
+       "events": [
+        {
+         "hour": 20,
+         "minute": 1,
+         "setsValue": 1
+        },
+        {
+         "hour": 7,
+         "minute": 0,
+         "setsValue": 0
+        }
+       ]
+      }
+     ],
+     "testPlan": "Kill it, confirm the timer range, the exact place and that nothing else fills the point."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": null,
+    "modernWiki": {
+     "url": "https://eqlwiki.com/South_Qeynos",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        190,
+        -314
+       ],
+       "pct": null
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Guard Augos",
+   "npcTypes": [
+    1306
+   ],
+   "levels": [
+    5,
+    5
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "fixed",
+     "group": "takp:g214564",
+     "points": [
+      "takp:365081"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 1306,
+       "name": "Guard Augos",
+       "rawWeight": 100,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 100,
+     "chancePerRandomKillPct": 0.62,
+     "respawnSeconds": [
+      1200
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [
+      47
+     ],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "its own death; also the clock or script changes in clockRules",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": [
+      {
+       "condition": 1,
+       "name": "QeynosNight",
+       "bootValue": 1,
+       "onChange": "removes the living mob and, when switching on, rolls at once",
+       "events": [
+        {
+         "hour": 20,
+         "minute": 1,
+         "setsValue": 1
+        },
+        {
+         "hour": 7,
+         "minute": 0,
+         "setsValue": 0
+        }
+       ]
+      }
+     ],
+     "testPlan": "Kill it, confirm the timer range, the exact place and that nothing else fills the point."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": null,
+    "modernWiki": {
+     "url": "https://eqlwiki.com/South_Qeynos",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        -99,
+        -386
+       ],
+       "pct": null
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Nindle Hogster",
+   "npcTypes": [
+    1315
+   ],
+   "levels": [
+    25,
+    25
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "stationaryPlaceholder",
+     "group": "takp:g214560",
+     "points": [
+      "takp:365077"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 1003,
+       "name": "Marlin Bizmite",
+       "rawWeight": 34,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 1177,
+       "name": "Largon Welsh",
+       "rawWeight": 33,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 1315,
+       "name": "Nindle Hogster",
+       "rawWeight": 33,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 33,
+     "chancePerRandomKillPct": 0.2,
+     "respawnSeconds": [
+      1200
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 33% within 1 point. In play, 8 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": null,
+    "modernWiki": null
+   }
+  }
+ ]
+}

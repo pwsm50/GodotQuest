@@ -1,0 +1,20 @@
+{
+ "schemaVersion": 1,
+ "zone": "butcher",
+ "axes": "server X, Y, Z",
+ "notes": "Landmark names from map labels and wiki keys come from later or modern sources. They describe a place, not proof that it looked the same in 1999.",
+ "exitCheck": {"mapExits":4,"agreeWithDatabase":4,"conflicting":[],"notStoredInDatabase":[],"mapLabelsRejected":false},
+ "lifts": [],
+ "landmarks": [
+  {"name":"zone line to The Greater Faydark","kind":"exit","x":-3061,"y":-1316,"z":null,"radius":350,"source":"map label"},
+  {"name":"zone line to Dagnor's Cauldron","kind":"exit","x":-313.5,"y":-2966.8,"z":-0.8,"radius":350,"source":"map label"},
+  {"name":"zone line to South Kaladim","kind":"exit","x":-181,"y":3117,"z":null,"radius":350,"source":"map label"},
+  {"name":"zone line to The Ocean of Tears (boat or translocator)","kind":"exit","x":3256,"y":1354,"z":9,"radius":350,"source":"map label"},
+  {"name":"Bandit Camp","kind":"place","x":1642,"y":269,"z":-0.9,"radius":250,"source":"wiki map key, placed at the spawn point of peg leg"},
+  {"name":"The Crossroads","kind":"place","x":11,"y":-935,"z":-0.1,"radius":250,"source":"wiki map key, placed at the spawn point of nyzil bloodforge"},
+  {"name":"Docks","kind":"place","x":3258,"y":1351,"z":null,"radius":250,"source":"player map butcherblock_lord_khan.jpg, printed /loc"},
+  {"name":"The Chessboard","kind":"place","x":-2386,"y":667,"z":null,"radius":250,"source":"player map butcherblock_lord_khan.jpg, printed /loc"},
+  {"name":"Orc Pillar","kind":"place","x":-1200,"y":0,"z":null,"radius":250,"source":"player map butcherblock_everlore.jpg, printed /loc"},
+  {"name":"Dwarven bandit camp","kind":"place","x":-600,"y":-500,"z":null,"radius":250,"source":"player map butcherblock_everlore.jpg, printed /loc"}
+ ]
+}

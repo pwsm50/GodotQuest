@@ -1,0 +1,1116 @@
+{
+ "schemaVersion": 1,
+ "zone": "lakerathe",
+ "stats": {
+  "takpPoints": 138,
+  "takpGroups": 57,
+  "takpGrids": 3,
+  "takpWaypoints": 68,
+  "peqPoints": 125,
+  "peqGrids": 30,
+  "samePlace": 89,
+  "multiEntryGroups": 11,
+  "linkedPools": 0,
+  "rares": 24,
+  "laterOnlyPoints": 13,
+  "flaggedPoints": 0,
+  "byKind": {
+   "mob": 58,
+   "animal": 32,
+   "questNpc": 18,
+   "named": 14,
+   "guard": 12,
+   "merchant": 4
+  },
+  "issues": {
+   "weightSum": 3,
+   "floorMismatch": 8
+  }
+ },
+ "transform": {
+  "method": "share of spawn points with a surface 10 below to 3 above the origin in the extracted collision mesh, for all 8 axis conventions",
+  "verified": true,
+  "best": {
+   "sceneX": "-y",
+   "sceneZ": "x",
+   "supported": 104,
+   "tested": 138
+  },
+  "runnerUp": {
+   "sceneX": "-y",
+   "sceneZ": "-x",
+   "supported": 7
+  },
+  "recommendedGameMetres": "(-y, z, x) * 0.3048"
+ },
+ "crossCheck": {
+  "eqAtlas": {
+   "url": "https://eqatlas.ca/lakerathetear.html",
+   "textDate": "04/19/01",
+   "mapDate": "11/01/00",
+   "maintainerUpdated": null,
+   "types": [
+    "Water Snakes",
+    "Bandits",
+    "Aqua Goblins",
+    "Aqua Goblin Shamans",
+    "Deepwater  Goblins",
+    "Gnoll Shamans",
+    "Gnoll Embalmers",
+    "Gnoll High Shamans",
+    "Gnoll  Nobles",
+    "Aviaks",
+    "Aviak Rooks",
+    "Aviak Guards",
+    "Orc Warriors",
+    "Dry Bone  Skeletons",
+    "Stone Skeletons and pet",
+    "Reef Sharks"
+   ],
+   "notable": [
+    "Webclaw Murkwave",
+    "Jonah Brucker",
+    "Prince Kyrmit Keroppi",
+    "Megaladon",
+    "Turgen the Reliant",
+    "Deep",
+    "Lord Bergugle",
+    "Goblin Net Master"
+   ],
+   "unmatchedTypes": [
+    "Gnoll  Nobles",
+    "Aviak Rooks",
+    "Reef Sharks"
+   ],
+   "unmatchedNotable": [
+    "Prince Kyrmit Keroppi",
+    "Megaladon",
+    "Turgen the Reliant",
+    "Lord Bergugle"
+   ]
+  },
+  "eqlWiki": {
+   "url": "https://eqlwiki.com/Lake_Rathetear",
+   "zoneSpawnTimer": "6:40",
+   "unmatchedNotable": [
+    "Prince Kyrmt Keroppi",
+    "Natasha Whitewater"
+   ]
+  },
+  "wikiTimerTable": "6:40",
+  "modalRespawnSeconds": 360
+ },
+ "scriptedSpawns": [
+  {
+   "call": "unique_spawn",
+   "npcTypeId": 51002,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 2,
+   "source": "takp-quests",
+   "file": "lakerathe/#tainted_aquagoblin.lua",
+   "name": "corrupted shaman"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 51152,
+   "grid": 0,
+   "x": -1518.9,
+   "y": 347.6,
+   "z": 53,
+   "heading": 98.9,
+   "line": 5,
+   "source": "takp-quests",
+   "file": "lakerathe/a_bone_golem.lua",
+   "name": "a failed apprentice"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 51144,
+   "grid": 0,
+   "x": -1518.9,
+   "y": 347.6,
+   "z": 53,
+   "heading": 31,
+   "line": 4,
+   "source": "takp-quests",
+   "file": "lakerathe/a_failed_apprentice.lua",
+   "name": "a tortured soul"
+  },
+  {
+   "call": "unique_spawn",
+   "npcTypeId": 51176,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 11,
+   "source": "takp-quests",
+   "file": "lakerathe/a_royal_fish.lua",
+   "name": "Princess Lenya Thex"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 51153,
+   "grid": 0,
+   "x": -1498.9,
+   "y": 283.8,
+   "z": 58.4,
+   "heading": 57.6,
+   "line": 33,
+   "source": "takp-quests",
+   "file": "lakerathe/Kazen_Fecae.lua",
+   "name": "a bone golem"
+  },
+  {
+   "call": "unique_spawn",
+   "npcTypeId": 51138,
+   "grid": 32,
+   "x": 160,
+   "y": 3630.3,
+   "z": 51,
+   "heading": 192.4,
+   "line": 15,
+   "source": "takp-quests",
+   "file": "lakerathe/Shmendrik_Lavawalker.lua",
+   "name": "Natasha Whitewater"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 51145,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 30,
+   "source": "takp-quests",
+   "file": "lakerathe/Shmendrik_Lavawalker.lua",
+   "name": "a spirit of flame"
+  },
+  {
+   "call": "unique_spawn",
+   "npcTypeId": 51155,
+   "grid": 0,
+   "x": 1010,
+   "y": 2690,
+   "z": -23,
+   "heading": 0,
+   "line": 9,
+   "source": "peq-quests",
+   "file": "lakerathe/#Egonis.pl",
+   "name": null
+  },
+  {
+   "call": "unique_spawn",
+   "npcTypeId": 51155,
+   "grid": 0,
+   "x": 1010,
+   "y": 2690,
+   "z": -23,
+   "heading": 0,
+   "line": 21,
+   "source": "peq-quests",
+   "file": "lakerathe/#Egonis.pl",
+   "name": null
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 51171,
+   "grid": 0,
+   "x": 1613,
+   "y": 156,
+   "z": -224,
+   "heading": 310,
+   "line": 33,
+   "source": "peq-quests",
+   "file": "lakerathe/#Guja_Master_Therik.pl",
+   "name": "a bandit"
+  },
+  {
+   "call": "unique_spawn",
+   "npcTypeId": 51160,
+   "grid": 0,
+   "x": 2812,
+   "y": -771,
+   "z": -199,
+   "heading": 292,
+   "line": 10,
+   "source": "peq-quests",
+   "file": "lakerathe/#Kimm_McShannel.lua",
+   "name": null
+  },
+  {
+   "call": "unique_spawn",
+   "npcTypeId": 51156,
+   "grid": 0,
+   "x": 1005,
+   "y": 3000,
+   "z": -72,
+   "heading": 0,
+   "line": 23,
+   "source": "peq-quests",
+   "file": "lakerathe/#Ronaiar_Skullmoore.pl",
+   "name": null
+  },
+  {
+   "call": "unique_spawn",
+   "npcTypeId": 51149,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 6,
+   "source": "peq-quests",
+   "file": "lakerathe/#tainted_aquagoblin.pl",
+   "name": "a water snake"
+  },
+  {
+   "call": "unique_spawn",
+   "npcTypeId": 51157,
+   "grid": 0,
+   "x": 950,
+   "y": 2260,
+   "z": -16,
+   "heading": 0,
+   "line": 11,
+   "source": "peq-quests",
+   "file": "lakerathe/#Worboli.pl",
+   "name": null
+  },
+  {
+   "call": "unique_spawn",
+   "npcTypeId": 51158,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": 0,
+   "line": 24,
+   "source": "peq-quests",
+   "file": "lakerathe/#Worboli.pl",
+   "name": null
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 51145,
+   "grid": 0,
+   "x": 33,
+   "y": 3619,
+   "z": 51,
+   "heading": 0,
+   "line": 35,
+   "source": "peq-quests",
+   "file": "lakerathe/51138.pl",
+   "name": "a spirit of flame"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 51152,
+   "grid": 0,
+   "x": -1518.9,
+   "y": 347.6,
+   "z": 53,
+   "heading": 197.8,
+   "line": 6,
+   "source": "peq-quests",
+   "file": "lakerathe/a_bone_golem.pl",
+   "name": "a failed apprentice"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 51144,
+   "grid": 0,
+   "x": -921,
+   "y": 210,
+   "z": 72.3,
+   "heading": 62,
+   "line": 6,
+   "source": "peq-quests",
+   "file": "lakerathe/a_failed_apprentice.pl",
+   "name": "a tortured soul"
+  },
+  {
+   "call": "unique_spawn",
+   "npcTypeId": 203433,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 48,
+   "source": "peq-quests",
+   "file": "lakerathe/a_fallen_student.pl",
+   "name": null
+  },
+  {
+   "call": "unique_spawn",
+   "npcTypeId": 51176,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 11,
+   "source": "peq-quests",
+   "file": "lakerathe/a_royal_fish.pl",
+   "name": "Princess Lenya Thex"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 51153,
+   "grid": 0,
+   "x": -1498.9,
+   "y": 283.8,
+   "z": 58.4,
+   "heading": 115.2,
+   "line": 56,
+   "source": "peq-quests",
+   "file": "lakerathe/Kazen_Fecae.pl",
+   "name": "a bone golem"
+  },
+  {
+   "call": "unique_spawn",
+   "npcTypeId": 51160,
+   "grid": 0,
+   "x": 2812,
+   "y": -771,
+   "z": -199,
+   "heading": 292,
+   "line": 9,
+   "source": "peq-quests",
+   "file": "lakerathe/Kimm_McShannel.pl",
+   "name": null
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 283157,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 6,
+   "source": "peq-quests",
+   "file": "lakerathe/player.lua",
+   "name": null
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 51138,
+   "grid": 0,
+   "x": 111,
+   "y": 3627.3,
+   "z": 51,
+   "heading": 384.8,
+   "line": 22,
+   "source": "peq-quests",
+   "file": "lakerathe/Shmendrik_Lavawalker.pl",
+   "name": "Natasha Whitewater"
+  }
+ ],
+ "scripts": [
+  {
+   "source": "takp-quests",
+   "file": "lakerathe/#Natasha_Whitewater.lua",
+   "npcName": "Natasha Whitewater",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": true
+  },
+  {
+   "source": "takp-quests",
+   "file": "lakerathe/#tainted_aquagoblin.lua",
+   "npcName": "tainted aquagoblin",
+   "say": false,
+   "trade": false,
+   "death": true,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "lakerathe/a_bone_golem.lua",
+   "npcName": "a bone golem",
+   "say": false,
+   "trade": false,
+   "death": true,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "lakerathe/a_failed_apprentice.lua",
+   "npcName": "a failed apprentice",
+   "say": false,
+   "trade": false,
+   "death": true,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "lakerathe/a_royal_fish.lua",
+   "npcName": "a royal fish",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "lakerathe/Brother_Drash.lua",
+   "npcName": "Brother Drash",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "lakerathe/Cyanelle.lua",
+   "npcName": "Cyanelle",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "lakerathe/Deep.lua",
+   "npcName": "Deep",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "lakerathe/Derg.lua",
+   "npcName": "Derg",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "lakerathe/Eldreth.lua",
+   "npcName": "Eldreth",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "lakerathe/Emkel_Kabae.lua",
+   "npcName": "Emkel Kabae",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "lakerathe/Grud.lua",
+   "npcName": "Grud",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "lakerathe/Kazen_Fecae.lua",
+   "npcName": "Kazen Fecae",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "lakerathe/Kyralynn.lua",
+   "npcName": "Kyralynn",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "lakerathe/Misty_Tekcihta.lua",
+   "npcName": "Misty Tekcihta",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "lakerathe/Princess_Lenya_Thex.lua",
+   "npcName": "Princess Lenya Thex",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "lakerathe/Punga.lua",
+   "npcName": "Punga",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "lakerathe/Rondel.lua",
+   "npcName": "Rondel",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "lakerathe/Rykas.lua",
+   "npcName": "Rykas",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "lakerathe/Shmendrik_Lavawalker.lua",
+   "npcName": "Shmendrik Lavawalker",
+   "say": true,
+   "trade": true,
+   "death": true,
+   "timer": false,
+   "signal": true
+  },
+  {
+   "source": "takp-quests",
+   "file": "lakerathe/Srynda.lua",
+   "npcName": "Srynda",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "lakerathe/Taia_Lyfol.lua",
+   "npcName": "Taia Lyfol",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "lakerathe/Trug.lua",
+   "npcName": "Trug",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "lakerathe/Turgan.lua",
+   "npcName": "Turgan",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "lakerathe/Vrynn.lua",
+   "npcName": "Vrynn",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "lakerathe/#Ancient_Megalodon.lua",
+   "npcName": "Ancient Megalodon",
+   "say": false,
+   "trade": false,
+   "death": true,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "lakerathe/#Egonis.pl",
+   "npcName": "Egonis",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "lakerathe/#Gnoll_Scavenger.pl",
+   "npcName": "Gnoll Scavenger",
+   "say": false,
+   "trade": false,
+   "death": true,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "lakerathe/#Guja_Master_Therik.pl",
+   "npcName": "Guja Master Therik",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "lakerathe/#Kimm_McShannel.lua",
+   "npcName": "Kimm McShannel",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "lakerathe/#Man-eating_Freshwater_Shark.pl",
+   "npcName": "Man-eating Freshwater Shark",
+   "say": false,
+   "trade": false,
+   "death": true,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "lakerathe/#Ronaiar_Skullmoore.pl",
+   "npcName": "Ronaiar Skullmoore",
+   "say": true,
+   "trade": true,
+   "death": true,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "lakerathe/#tainted_aquagoblin.pl",
+   "npcName": "tainted aquagoblin",
+   "say": false,
+   "trade": false,
+   "death": true,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "lakerathe/#Triathalon_Bike.pl",
+   "npcName": "Triathalon Bike",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "lakerathe/#Triathalon_Swim_Goggles.pl",
+   "npcName": "Triathalon Swim Goggles",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "lakerathe/#Worboli.pl",
+   "npcName": "Worboli",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": true
+  },
+  {
+   "source": "peq-quests",
+   "file": "lakerathe/51138.pl",
+   "npcName": "",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": true
+  },
+  {
+   "source": "peq-quests",
+   "file": "lakerathe/a_bandit.pl",
+   "npcName": "a bandit",
+   "say": false,
+   "trade": false,
+   "death": true,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "lakerathe/a_bone_golem.pl",
+   "npcName": "a bone golem",
+   "say": false,
+   "trade": false,
+   "death": true,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "lakerathe/a_failed_apprentice.pl",
+   "npcName": "a failed apprentice",
+   "say": false,
+   "trade": false,
+   "death": true,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "lakerathe/a_fallen_student.pl",
+   "npcName": "a fallen student",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "lakerathe/a_royal_fish.pl",
+   "npcName": "a royal fish",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "lakerathe/Cyanelle.pl",
+   "npcName": "Cyanelle",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "lakerathe/Deep.pl",
+   "npcName": "Deep",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "lakerathe/Derg.pl",
+   "npcName": "Derg",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "lakerathe/Eldreth.pl",
+   "npcName": "Eldreth",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "lakerathe/Emkel_Kabae.pl",
+   "npcName": "Emkel Kabae",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "lakerathe/Grud.pl",
+   "npcName": "Grud",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "lakerathe/Kanthurn.lua",
+   "npcName": "Kanthurn",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "lakerathe/Kazen_Fecae.pl",
+   "npcName": "Kazen Fecae",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "lakerathe/Kimm_McShannel.pl",
+   "npcName": "Kimm McShannel",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "lakerathe/Kyralynn.pl",
+   "npcName": "Kyralynn",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "lakerathe/Misty_Tekcihta.pl",
+   "npcName": "Misty Tekcihta",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "lakerathe/player.lua",
+   "npcName": "player",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "lakerathe/Princess_Lenya_Thex.pl",
+   "npcName": "Princess Lenya Thex",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "lakerathe/Punga.pl",
+   "npcName": "Punga",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "lakerathe/Rondel.pl",
+   "npcName": "Rondel",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "lakerathe/Rykas.pl",
+   "npcName": "Rykas",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "lakerathe/Shmendrik_Lavawalker.pl",
+   "npcName": "Shmendrik Lavawalker",
+   "say": true,
+   "trade": true,
+   "death": true,
+   "timer": false,
+   "signal": true
+  },
+  {
+   "source": "peq-quests",
+   "file": "lakerathe/Taia_Lyfol.lua",
+   "npcName": "Taia Lyfol",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "lakerathe/Trug.pl",
+   "npcName": "Trug",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "lakerathe/Turgan.pl",
+   "npcName": "Turgan",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "lakerathe/Vortix.pl",
+   "npcName": "Vortix",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "lakerathe/Vrynn.pl",
+   "npcName": "Vrynn",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  }
+ ],
+ "issues": [
+  {
+   "code": "weightSum",
+   "ref": "takp:g51088",
+   "detail": "raw weights total 95"
+  },
+  {
+   "code": "weightSum",
+   "ref": "takp:g51025",
+   "detail": "raw weights total 200"
+  },
+  {
+   "code": "weightSum",
+   "ref": "peq:7113",
+   "detail": "raw weights total 85"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:339897",
+   "detail": "z -41.1, surfaces [-464.2,-64.1,936.4]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:339907",
+   "detail": "z -39.8, surfaces [-464.2,-234.7,936.4]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:339915",
+   "detail": "z -44, surfaces [-464.2,-74.1,936.4]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:339919",
+   "detail": "z -44, surfaces [-464.2,-55.9,936.4]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:7094",
+   "detail": "z 136.6, surfaces [-464.2,51.8,124.7,147.8,151.8,936.4]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:7158",
+   "detail": "z -44, surfaces [-464.2,-55.9,936.4]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:7159",
+   "detail": "z -44, surfaces [-464.2,-72.7,936.4]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:7217",
+   "detail": "z -43.5, surfaces [-464.2,-64.5,936.4]"
+  }
+ ]
+}

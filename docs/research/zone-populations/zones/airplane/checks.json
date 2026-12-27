@@ -1,0 +1,4162 @@
+{
+ "schemaVersion": 1,
+ "zone": "airplane",
+ "stats": {
+  "takpPoints": 120,
+  "takpGroups": 55,
+  "takpGrids": 48,
+  "takpWaypoints": 458,
+  "peqPoints": 115,
+  "peqGrids": 47,
+  "samePlace": 59,
+  "multiEntryGroups": 1,
+  "linkedPools": 0,
+  "rares": 7,
+  "laterOnlyPoints": 4,
+  "flaggedPoints": 0,
+  "byKind": {
+   "named": 9,
+   "mob": 89,
+   "guard": 5,
+   "questNpc": 16,
+   "merchant": 1
+  },
+  "issues": {
+   "floorMismatch": 60
+  }
+ },
+ "transform": {
+  "method": "share of spawn points with a surface 10 below to 3 above the origin in the extracted collision mesh, for all 8 axis conventions",
+  "verified": true,
+  "best": {
+   "sceneX": "-y",
+   "sceneZ": "x",
+   "supported": 75,
+   "tested": 120
+  },
+  "runnerUp": {
+   "sceneX": "-x",
+   "sceneZ": "y",
+   "supported": 3
+  },
+  "recommendedGameMetres": "(-y, z, x) * 0.3048"
+ },
+ "crossCheck": {
+  "eqAtlas": null,
+  "eqlWiki": {
+   "url": "https://eqlwiki.com/Plane_of_Sky",
+   "zoneSpawnTimer": null,
+   "unmatchedNotable": null
+  },
+  "wikiTimerTable": "8:00:00",
+  "modalRespawnSeconds": 43200
+ },
+ "scriptedSpawns": [
+  {
+   "call": "spawn2",
+   "npcTypeId": 71103,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 2,
+   "source": "takp-quests",
+   "file": "airplane/71005.lua",
+   "name": "Bazzzazzt"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 71103,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 3,
+   "source": "takp-quests",
+   "file": "airplane/71005.lua",
+   "name": "Bazzzazzt"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 71106,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 2,
+   "source": "takp-quests",
+   "file": "airplane/71006.lua",
+   "name": "Bazzzazzt"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 71106,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 3,
+   "source": "takp-quests",
+   "file": "airplane/71006.lua",
+   "name": "Bazzzazzt"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 71106,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 4,
+   "source": "takp-quests",
+   "file": "airplane/71006.lua",
+   "name": "Bazzzazzt"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 71102,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 2,
+   "source": "takp-quests",
+   "file": "airplane/71103.lua",
+   "name": "Bizazzzt"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 71107,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 2,
+   "source": "takp-quests",
+   "file": "airplane/71105.lua",
+   "name": "Bazzzazzt"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 71101,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 2,
+   "source": "takp-quests",
+   "file": "airplane/71107.lua",
+   "name": "Bzzzt"
+  },
+  {
+   "call": "unique_spawn",
+   "npcTypeId": 71059,
+   "grid": 0,
+   "x": -386,
+   "y": -236,
+   "z": -317,
+   "heading": 201.5,
+   "line": 3,
+   "source": "takp-quests",
+   "file": "airplane/an_azarack.lua",
+   "name": "Protector of Sky"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 71071,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 2,
+   "source": "takp-quests",
+   "file": "airplane/an_essence_carrier.lua",
+   "name": "an essence tamer"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 71110,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 2,
+   "source": "takp-quests",
+   "file": "airplane/an_essence_harvester.lua",
+   "name": "a soul harvester"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 71110,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 3,
+   "source": "takp-quests",
+   "file": "airplane/an_essence_harvester.lua",
+   "name": "a soul harvester"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 71069,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 6,
+   "source": "takp-quests",
+   "file": "airplane/a_presence.lua",
+   "name": "Gwan"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 71070,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 3,
+   "source": "takp-quests",
+   "file": "airplane/a_soul_carrier.lua",
+   "name": "an essence carrier"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 71070,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 4,
+   "source": "takp-quests",
+   "file": "airplane/a_soul_carrier.lua",
+   "name": "an essence carrier"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 71100,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 2,
+   "source": "takp-quests",
+   "file": "airplane/a_soul_harvester.lua",
+   "name": "a soul tamer"
+  },
+  {
+   "call": "unique_spawn",
+   "npcTypeId": 71073,
+   "grid": 0,
+   "x": 287.9,
+   "y": 662.5,
+   "z": -54.1,
+   "heading": 109.3,
+   "line": 15,
+   "source": "takp-quests",
+   "file": "airplane/a_thunder_spirit_princess.lua",
+   "name": "Gkzzallk"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 71072,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 2,
+   "source": "takp-quests",
+   "file": "airplane/Bzzzt.lua",
+   "name": "Bazzt Zzzt"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 71081,
+   "grid": 0,
+   "x": 660.7,
+   "y": 1388.9,
+   "z": -766.9,
+   "heading": 192.6,
+   "line": 19,
+   "source": "takp-quests",
+   "file": "airplane/Cilin_Spellsinger.lua",
+   "name": "Clarisa Spiritsong"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 71082,
+   "grid": 0,
+   "x": 660.7,
+   "y": 1368.4,
+   "z": -766.9,
+   "heading": 192.6,
+   "line": 23,
+   "source": "takp-quests",
+   "file": "airplane/Cilin_Spellsinger.lua",
+   "name": "Denise Songweaver"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 71089,
+   "grid": 0,
+   "x": 563,
+   "y": 1331.1,
+   "z": -766.9,
+   "heading": 63.4,
+   "line": 19,
+   "source": "takp-quests",
+   "file": "airplane/Dason_Goldblade.lua",
+   "name": "Gregori Lightbringer"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 71077,
+   "grid": 0,
+   "x": 563,
+   "y": 1331.1,
+   "z": -766.9,
+   "heading": 63.4,
+   "line": 23,
+   "source": "takp-quests",
+   "file": "airplane/Dason_Goldblade.lua",
+   "name": "Dirkog Steelhand"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 71091,
+   "grid": 0,
+   "x": -586,
+   "y": 767,
+   "z": 176,
+   "heading": 64,
+   "line": 28,
+   "source": "takp-quests",
+   "file": "airplane/Dirkog_Steelhand.lua",
+   "name": "Inte Akera"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 71074,
+   "grid": 0,
+   "x": 654.9,
+   "y": 1305,
+   "z": -762.2,
+   "heading": 22,
+   "line": 20,
+   "source": "takp-quests",
+   "file": "airplane/Drakis_Bloodcaster.lua",
+   "name": "Jzil GSix"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 71084,
+   "grid": 0,
+   "x": 661.6,
+   "y": 1305,
+   "z": -762.2,
+   "heading": 22,
+   "line": 24,
+   "source": "takp-quests",
+   "file": "airplane/Drakis_Bloodcaster.lua",
+   "name": "Dugaas Helpyre"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 71085,
+   "grid": 0,
+   "x": 640,
+   "y": 1303.2,
+   "z": -766.9,
+   "heading": 0.4,
+   "line": 19,
+   "source": "takp-quests",
+   "file": "airplane/Enchanter_Jolas.lua",
+   "name": "Enderbite"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 71104,
+   "grid": 0,
+   "x": 640,
+   "y": 1303.2,
+   "z": -766.9,
+   "heading": 0.4,
+   "line": 23,
+   "source": "takp-quests",
+   "file": "airplane/Enchanter_Jolas.lua",
+   "name": "Lelulean"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 71097,
+   "grid": 0,
+   "x": 660,
+   "y": 1332.3,
+   "z": -766.9,
+   "heading": 189.9,
+   "line": 19,
+   "source": "takp-quests",
+   "file": "airplane/Holwin.lua",
+   "name": "Wu the Enlightened"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 71096,
+   "grid": 0,
+   "x": 660,
+   "y": 1315,
+   "z": -766.9,
+   "heading": 189.9,
+   "line": 23,
+   "source": "takp-quests",
+   "file": "airplane/Holwin.lua",
+   "name": "Ton Po"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 71080,
+   "grid": 0,
+   "x": 660.7,
+   "y": 1361.6,
+   "z": -766.9,
+   "heading": 193.2,
+   "line": 20,
+   "source": "takp-quests",
+   "file": "airplane/Josin_Faithbringer.lua",
+   "name": "Alan Harten"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 71083,
+   "grid": 0,
+   "x": 660.7,
+   "y": 1338,
+   "z": -766.9,
+   "heading": 193.2,
+   "line": 24,
+   "source": "takp-quests",
+   "file": "airplane/Josin_Faithbringer.lua",
+   "name": "Deric Lennox"
+  },
+  {
+   "call": "unique_spawn",
+   "npcTypeId": 71075,
+   "grid": 0,
+   "x": -1484,
+   "y": 720,
+   "z": 146,
+   "heading": 8,
+   "line": 24,
+   "source": "takp-quests",
+   "file": "airplane/Key_Master.lua",
+   "name": "Keeper of Souls"
+  },
+  {
+   "call": "unique_spawn",
+   "npcTypeId": 71040,
+   "grid": 0,
+   "x": 604.5,
+   "y": 1346.3,
+   "z": -766,
+   "heading": 0,
+   "line": 7,
+   "source": "takp-quests",
+   "file": "airplane/Kihun_Solstin.lua",
+   "name": "Master of Elements"
+  },
+  {
+   "call": "unique_spawn",
+   "npcTypeId": 71040,
+   "grid": 0,
+   "x": 604.5,
+   "y": 1346.3,
+   "z": -766,
+   "heading": 0,
+   "line": 16,
+   "source": "takp-quests",
+   "file": "airplane/Kihun_Solstin.lua",
+   "name": "Master of Elements"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 71088,
+   "grid": 0,
+   "x": 614.5,
+   "y": 1304.1,
+   "z": -766.9,
+   "heading": 255,
+   "line": 19,
+   "source": "takp-quests",
+   "file": "airplane/Magus_Frinon.lua",
+   "name": "Frederic Calermin"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 71094,
+   "grid": 0,
+   "x": 614.5,
+   "y": 1304.1,
+   "z": -766.9,
+   "heading": 255,
+   "line": 23,
+   "source": "takp-quests",
+   "file": "airplane/Magus_Frinon.lua",
+   "name": "Roanis Elindar"
+  },
+  {
+   "call": "unique_spawn",
+   "npcTypeId": 71087,
+   "grid": 0,
+   "x": 631.9,
+   "y": 1401.9,
+   "z": -766.9,
+   "heading": 129.8,
+   "line": 19,
+   "source": "takp-quests",
+   "file": "airplane/Medicine_Man_Veetra.lua",
+   "name": "Gina McStargan"
+  },
+  {
+   "call": "unique_spawn",
+   "npcTypeId": 71093,
+   "grid": 0,
+   "x": 653.4,
+   "y": 1399,
+   "z": -766.9,
+   "heading": 129.8,
+   "line": 23,
+   "source": "takp-quests",
+   "file": "airplane/Medicine_Man_Veetra.lua",
+   "name": "Ooga"
+  },
+  {
+   "call": "unique_spawn",
+   "npcTypeId": 71034,
+   "grid": 0,
+   "x": -540.6,
+   "y": 767.1,
+   "z": 174.1,
+   "heading": 65,
+   "line": 2,
+   "source": "takp-quests",
+   "file": "airplane/Noble_Dojorn.lua",
+   "name": "Overseer of Air"
+  },
+  {
+   "call": "unique_spawn",
+   "npcTypeId": 71060,
+   "grid": 48,
+   "x": -1462.2,
+   "y": -270.1,
+   "z": 1250.9,
+   "heading": 62.9,
+   "line": 17,
+   "source": "takp-quests",
+   "file": "airplane/Overseer_of_Air.lua",
+   "name": "the Hand of Veeshan"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 71095,
+   "grid": 0,
+   "x": 617.1,
+   "y": 1399.5,
+   "z": -766.9,
+   "heading": 129.4,
+   "line": 19,
+   "source": "takp-quests",
+   "file": "airplane/Ranger_Spirit.lua",
+   "name": "Relinin Skyrunner"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 71090,
+   "grid": 0,
+   "x": 592.8,
+   "y": 1400.1,
+   "z": -766.9,
+   "heading": 129.4,
+   "line": 23,
+   "source": "takp-quests",
+   "file": "airplane/Ranger_Spirit.lua",
+   "name": "Gordon Treecaller"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 71063,
+   "grid": 0,
+   "x": 563.3,
+   "y": 1351.9,
+   "z": -766.9,
+   "heading": 63.4,
+   "line": 20,
+   "source": "takp-quests",
+   "file": "airplane/Sarkis_Ebonblade.lua",
+   "name": "Gragrot"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 71098,
+   "grid": 0,
+   "x": 563.3,
+   "y": 1351.9,
+   "z": -766.9,
+   "heading": 63.4,
+   "line": 24,
+   "source": "takp-quests",
+   "file": "airplane/Sarkis_Ebonblade.lua",
+   "name": "Tynicon DLin"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 71099,
+   "grid": 0,
+   "x": 563,
+   "y": 1311.4,
+   "z": -766.9,
+   "heading": 65.4,
+   "line": 20,
+   "source": "takp-quests",
+   "file": "airplane/Strandar_Pinemist.lua",
+   "name": "Will Treewalker"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 71086,
+   "grid": 0,
+   "x": 562.5,
+   "y": 1329.3,
+   "z": -766.9,
+   "heading": 65.4,
+   "line": 24,
+   "source": "takp-quests",
+   "file": "airplane/Strandar_Pinemist.lua",
+   "name": "Fenalla Moonshadow"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 71061,
+   "grid": 0,
+   "x": 563.3,
+   "y": 1372.6,
+   "z": -766.9,
+   "heading": 63.4,
+   "line": 20,
+   "source": "takp-quests",
+   "file": "airplane/Thalik_Silenthand.lua",
+   "name": "Rayne"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 71068,
+   "grid": 0,
+   "x": 563.3,
+   "y": 1372.6,
+   "z": -766.9,
+   "heading": 63.4,
+   "line": 24,
+   "source": "takp-quests",
+   "file": "airplane/Thalik_Silenthand.lua",
+   "name": "Kendrick"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 71067,
+   "grid": 0,
+   "x": 563.3,
+   "y": 1392.4,
+   "z": -766.9,
+   "heading": 63.4,
+   "line": 20,
+   "source": "takp-quests",
+   "file": "airplane/Torgon_Blademaster.lua",
+   "name": "Falorn"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 71064,
+   "grid": 0,
+   "x": 563.3,
+   "y": 1392.4,
+   "z": -766.9,
+   "heading": 63.4,
+   "line": 24,
+   "source": "takp-quests",
+   "file": "airplane/Torgon_Blademaster.lua",
+   "name": "Ogog"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 71092,
+   "grid": 0,
+   "x": 585,
+   "y": 1304.3,
+   "z": -766.9,
+   "heading": 0.1,
+   "line": 20,
+   "source": "takp-quests",
+   "file": "airplane/Wizard_Schrock.lua",
+   "name": "Neasin Leornic"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 71079,
+   "grid": 0,
+   "x": 585,
+   "y": 1304.3,
+   "z": -766.9,
+   "heading": 0.1,
+   "line": 24,
+   "source": "takp-quests",
+   "file": "airplane/Wizard_Schrock.lua",
+   "name": "Abec Ianor"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 71058,
+   "grid": 0,
+   "x": -960,
+   "y": -1037,
+   "z": 1093,
+   "heading": 128,
+   "line": 3,
+   "source": "peq-quests",
+   "file": "airplane/#Sister_of_the_Spire.lua",
+   "name": "Sirran the Lunatic"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 71103,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 2,
+   "source": "peq-quests",
+   "file": "airplane/71005.lua",
+   "name": "Bazzzazzt"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 71103,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 3,
+   "source": "peq-quests",
+   "file": "airplane/71005.lua",
+   "name": "Bazzzazzt"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 71106,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 2,
+   "source": "peq-quests",
+   "file": "airplane/71006.lua",
+   "name": "Bazzzazzt"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 71106,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 3,
+   "source": "peq-quests",
+   "file": "airplane/71006.lua",
+   "name": "Bazzzazzt"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 71106,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 4,
+   "source": "peq-quests",
+   "file": "airplane/71006.lua",
+   "name": "Bazzzazzt"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 71102,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 2,
+   "source": "peq-quests",
+   "file": "airplane/71103.lua",
+   "name": "Bizazzzt"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 71107,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 2,
+   "source": "peq-quests",
+   "file": "airplane/71105.lua",
+   "name": "Bazzzazzt"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 71101,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 2,
+   "source": "peq-quests",
+   "file": "airplane/71107.lua",
+   "name": "Bzzzt"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 71071,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 2,
+   "source": "peq-quests",
+   "file": "airplane/an_essence_carrier.lua",
+   "name": "an essence tamer"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 71110,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 2,
+   "source": "peq-quests",
+   "file": "airplane/an_essence_harvester.lua",
+   "name": "a soul harvester"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 71110,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 3,
+   "source": "peq-quests",
+   "file": "airplane/an_essence_harvester.lua",
+   "name": "a soul harvester"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 71069,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 13,
+   "source": "peq-quests",
+   "file": "airplane/a_presence.lua",
+   "name": "Gwan"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 71070,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 5,
+   "source": "peq-quests",
+   "file": "airplane/a_soul_carrier.lua",
+   "name": "an essence carrier"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 71070,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 6,
+   "source": "peq-quests",
+   "file": "airplane/a_soul_carrier.lua",
+   "name": "an essence carrier"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 71100,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 3,
+   "source": "peq-quests",
+   "file": "airplane/a_soul_harvester.lua",
+   "name": "a soul tamer"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 71073,
+   "grid": 0,
+   "x": 287.9,
+   "y": 662.5,
+   "z": -54.1,
+   "heading": 218.6,
+   "line": 15,
+   "source": "peq-quests",
+   "file": "airplane/a_thunder_spirit_princess.lua",
+   "name": "Gkzzallk"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 71058,
+   "grid": 0,
+   "x": 688,
+   "y": 1381,
+   "z": -645,
+   "heading": 384,
+   "line": 22,
+   "source": "peq-quests",
+   "file": "airplane/a_thunder_spirit_princess.lua",
+   "name": "Sirran the Lunatic"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 71058,
+   "grid": 0,
+   "x": 234,
+   "y": -1078,
+   "z": 812,
+   "heading": 384,
+   "line": 3,
+   "source": "peq-quests",
+   "file": "airplane/Bazzt_Zzzt.lua",
+   "name": "Sirran the Lunatic"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 71072,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 2,
+   "source": "peq-quests",
+   "file": "airplane/Bzzzt.lua",
+   "name": "Bazzt Zzzt"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 71081,
+   "grid": 0,
+   "x": 660.7,
+   "y": 1388.9,
+   "z": -766.9,
+   "heading": 385.2,
+   "line": 8,
+   "source": "peq-quests",
+   "file": "airplane/Cilin_Spellsinger.lua",
+   "name": "Clarisa Spiritsong"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 71082,
+   "grid": 0,
+   "x": 660.7,
+   "y": 1368.4,
+   "z": -766.9,
+   "heading": 385.2,
+   "line": 12,
+   "source": "peq-quests",
+   "file": "airplane/Cilin_Spellsinger.lua",
+   "name": "Denise Songweaver"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 71089,
+   "grid": 0,
+   "x": 563,
+   "y": 1331.1,
+   "z": -766.9,
+   "heading": 126.8,
+   "line": 8,
+   "source": "peq-quests",
+   "file": "airplane/Dason_Goldblade.lua",
+   "name": "Gregori Lightbringer"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 71077,
+   "grid": 0,
+   "x": 563,
+   "y": 1331.1,
+   "z": -766.9,
+   "heading": 126.8,
+   "line": 12,
+   "source": "peq-quests",
+   "file": "airplane/Dason_Goldblade.lua",
+   "name": "Dirkog Steelhand"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 71091,
+   "grid": 0,
+   "x": -586,
+   "y": 767,
+   "z": 176,
+   "heading": 128,
+   "line": 33,
+   "source": "peq-quests",
+   "file": "airplane/Dirkog_Steelhand.lua",
+   "name": "Inte Akera"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 71074,
+   "grid": 0,
+   "x": 654.9,
+   "y": 1305,
+   "z": -762.2,
+   "heading": 44,
+   "line": 9,
+   "source": "peq-quests",
+   "file": "airplane/Drakis_Bloodcaster.lua",
+   "name": "Jzil GSix"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 71084,
+   "grid": 0,
+   "x": 661.6,
+   "y": 1302.8,
+   "z": -766.9,
+   "heading": 509.8,
+   "line": 13,
+   "source": "peq-quests",
+   "file": "airplane/Drakis_Bloodcaster.lua",
+   "name": "Dugaas Helpyre"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 71085,
+   "grid": 0,
+   "x": 640,
+   "y": 1303.2,
+   "z": -766.9,
+   "heading": 0.8,
+   "line": 8,
+   "source": "peq-quests",
+   "file": "airplane/Enchanter_Jolas.lua",
+   "name": "Enderbite"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 71104,
+   "grid": 0,
+   "x": 640,
+   "y": 1303.2,
+   "z": -766.9,
+   "heading": 0.8,
+   "line": 12,
+   "source": "peq-quests",
+   "file": "airplane/Enchanter_Jolas.lua",
+   "name": "Lelulean"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 71110,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 9,
+   "source": "peq-quests",
+   "file": "airplane/Eternal_Spirit.lua",
+   "name": "a soul harvester"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 71110,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 10,
+   "source": "peq-quests",
+   "file": "airplane/Eternal_Spirit.lua",
+   "name": "a soul harvester"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 71058,
+   "grid": 0,
+   "x": 320,
+   "y": 540,
+   "z": -54,
+   "heading": 256,
+   "line": 16,
+   "source": "peq-quests",
+   "file": "airplane/Gorgalosk.lua",
+   "name": "Sirran the Lunatic"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 71097,
+   "grid": 0,
+   "x": 660,
+   "y": 1332.3,
+   "z": -766.9,
+   "heading": 379.8,
+   "line": 8,
+   "source": "peq-quests",
+   "file": "airplane/Holwin.lua",
+   "name": "Wu the Enlightened"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 71096,
+   "grid": 0,
+   "x": 660,
+   "y": 1315,
+   "z": -766.9,
+   "heading": 379.8,
+   "line": 12,
+   "source": "peq-quests",
+   "file": "airplane/Holwin.lua",
+   "name": "Ton Po"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 71080,
+   "grid": 0,
+   "x": 660.7,
+   "y": 1361.6,
+   "z": -766.9,
+   "heading": 386.4,
+   "line": 8,
+   "source": "peq-quests",
+   "file": "airplane/Josin_Faithbringer.lua",
+   "name": "Alan Harten"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 71083,
+   "grid": 0,
+   "x": 660.7,
+   "y": 1338,
+   "z": -766.9,
+   "heading": 386.4,
+   "line": 12,
+   "source": "peq-quests",
+   "file": "airplane/Josin_Faithbringer.lua",
+   "name": "Deric Lennox"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 71058,
+   "grid": 0,
+   "x": -543,
+   "y": 767,
+   "z": 174,
+   "heading": 128,
+   "line": 17,
+   "source": "peq-quests",
+   "file": "airplane/Keeper_of_Souls.lua",
+   "name": "Sirran the Lunatic"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 71059,
+   "grid": 0,
+   "x": -602.2,
+   "y": -254.4,
+   "z": -333.5,
+   "heading": 403,
+   "line": 13,
+   "source": "peq-quests",
+   "file": "airplane/Key_Master.lua",
+   "name": "Protector of Sky"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 71075,
+   "grid": 0,
+   "x": -996.3,
+   "y": 910.5,
+   "z": 192.3,
+   "heading": 36,
+   "line": 32,
+   "source": "peq-quests",
+   "file": "airplane/Key_Master.lua",
+   "name": "Keeper of Souls"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 71040,
+   "grid": 0,
+   "x": 604.5,
+   "y": 1346.3,
+   "z": -766,
+   "heading": 0,
+   "line": 9,
+   "source": "peq-quests",
+   "file": "airplane/Kihun_Solstin.lua",
+   "name": "Master of Elements"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 71040,
+   "grid": 0,
+   "x": 604.5,
+   "y": 1346.3,
+   "z": -766,
+   "heading": 0,
+   "line": 19,
+   "source": "peq-quests",
+   "file": "airplane/Kihun_Solstin.lua",
+   "name": "Master of Elements"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 71088,
+   "grid": 0,
+   "x": 614.5,
+   "y": 1304.1,
+   "z": -766.9,
+   "heading": 510,
+   "line": 8,
+   "source": "peq-quests",
+   "file": "airplane/Magus_Frinon.lua",
+   "name": "Frederic Calermin"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 71094,
+   "grid": 0,
+   "x": 614.5,
+   "y": 1304.1,
+   "z": -766.9,
+   "heading": 510,
+   "line": 12,
+   "source": "peq-quests",
+   "file": "airplane/Magus_Frinon.lua",
+   "name": "Roanis Elindar"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 71087,
+   "grid": 0,
+   "x": 631.9,
+   "y": 1401.9,
+   "z": -766.9,
+   "heading": 259.6,
+   "line": 8,
+   "source": "peq-quests",
+   "file": "airplane/Medicine_Man_Veetra.lua",
+   "name": "Gina McStargan"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 71093,
+   "grid": 0,
+   "x": 653.4,
+   "y": 1399,
+   "z": -766.9,
+   "heading": 259.6,
+   "line": 12,
+   "source": "peq-quests",
+   "file": "airplane/Medicine_Man_Veetra.lua",
+   "name": "Ooga"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 71034,
+   "grid": 0,
+   "x": -540.6,
+   "y": 767.1,
+   "z": 174.1,
+   "heading": 130,
+   "line": 2,
+   "source": "peq-quests",
+   "file": "airplane/Noble_Dojorn.lua",
+   "name": "Overseer of Air"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 71060,
+   "grid": 48,
+   "x": -1462.2,
+   "y": -270.1,
+   "z": 1250.9,
+   "heading": 125.8,
+   "line": 12,
+   "source": "peq-quests",
+   "file": "airplane/Overseer_of_Air.lua",
+   "name": "the Hand of Veeshan"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 71058,
+   "grid": 0,
+   "x": -531,
+   "y": -214,
+   "z": -322,
+   "heading": 256,
+   "line": 3,
+   "source": "peq-quests",
+   "file": "airplane/Protector_of_Sky.lua",
+   "name": "Sirran the Lunatic"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 71095,
+   "grid": 0,
+   "x": 617.1,
+   "y": 1399.5,
+   "z": -766.9,
+   "heading": 258.8,
+   "line": 8,
+   "source": "peq-quests",
+   "file": "airplane/Ranger_Spirit.lua",
+   "name": "Relinin Skyrunner"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 71090,
+   "grid": 0,
+   "x": 592.8,
+   "y": 1400.1,
+   "z": -766.9,
+   "heading": 258.8,
+   "line": 12,
+   "source": "peq-quests",
+   "file": "airplane/Ranger_Spirit.lua",
+   "name": "Gordon Treecaller"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 71063,
+   "grid": 0,
+   "x": 563.3,
+   "y": 1351.9,
+   "z": -766.9,
+   "heading": 126.8,
+   "line": 8,
+   "source": "peq-quests",
+   "file": "airplane/Sarkis_Ebonblade.lua",
+   "name": "Gragrot"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 71098,
+   "grid": 0,
+   "x": 563.3,
+   "y": 1351.9,
+   "z": -766.9,
+   "heading": 126.8,
+   "line": 12,
+   "source": "peq-quests",
+   "file": "airplane/Sarkis_Ebonblade.lua",
+   "name": "Tynicon DLin"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 71076,
+   "grid": 0,
+   "x": -929,
+   "y": -1035,
+   "z": 1093,
+   "heading": 128,
+   "line": 29,
+   "source": "peq-quests",
+   "file": "airplane/Sirran_the_Lunatic.lua",
+   "name": "Sister of the Spire"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 71099,
+   "grid": 0,
+   "x": 563,
+   "y": 1311.4,
+   "z": -766.9,
+   "heading": 130.8,
+   "line": 8,
+   "source": "peq-quests",
+   "file": "airplane/Strandar_Pinemist.lua",
+   "name": "Will Treewalker"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 71086,
+   "grid": 0,
+   "x": 562.5,
+   "y": 1329.3,
+   "z": -766.9,
+   "heading": 130.8,
+   "line": 12,
+   "source": "peq-quests",
+   "file": "airplane/Strandar_Pinemist.lua",
+   "name": "Fenalla Moonshadow"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 71061,
+   "grid": 0,
+   "x": 563.3,
+   "y": 1372.6,
+   "z": -766.9,
+   "heading": 126.8,
+   "line": 8,
+   "source": "peq-quests",
+   "file": "airplane/Thalik_Silenthand.lua",
+   "name": "Rayne"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 71068,
+   "grid": 0,
+   "x": 563.3,
+   "y": 1372.6,
+   "z": -766.9,
+   "heading": 126.8,
+   "line": 12,
+   "source": "peq-quests",
+   "file": "airplane/Thalik_Silenthand.lua",
+   "name": "Kendrick"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 71058,
+   "grid": 0,
+   "x": 955,
+   "y": -570,
+   "z": 466,
+   "heading": 390,
+   "line": 6,
+   "source": "peq-quests",
+   "file": "airplane/The_Spiroc_Lord.lua",
+   "name": "Sirran the Lunatic"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 71067,
+   "grid": 0,
+   "x": 563.3,
+   "y": 1392.4,
+   "z": -766.9,
+   "heading": 126.8,
+   "line": 8,
+   "source": "peq-quests",
+   "file": "airplane/Torgon_Blademaster.lua",
+   "name": "Falorn"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 71064,
+   "grid": 0,
+   "x": 563.3,
+   "y": 1392.4,
+   "z": -766.9,
+   "heading": 126.8,
+   "line": 12,
+   "source": "peq-quests",
+   "file": "airplane/Torgon_Blademaster.lua",
+   "name": "Ogog"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 71092,
+   "grid": 0,
+   "x": 585,
+   "y": 1304.3,
+   "z": -766.9,
+   "heading": 0.2,
+   "line": 8,
+   "source": "peq-quests",
+   "file": "airplane/Wizard_Schrock.lua",
+   "name": "Neasin Leornic"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 71079,
+   "grid": 0,
+   "x": 585,
+   "y": 1304.3,
+   "z": -766.9,
+   "heading": 0.2,
+   "line": 12,
+   "source": "peq-quests",
+   "file": "airplane/Wizard_Schrock.lua",
+   "name": "Abec Ianor"
+  }
+ ],
+ "scripts": [
+  {
+   "source": "takp-quests",
+   "file": "airplane/#Master_of_Elements.lua",
+   "npcName": "Master of Elements",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "airplane/552.lua",
+   "npcName": "",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "airplane/553.lua",
+   "npcName": "",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "airplane/554.lua",
+   "npcName": "",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "airplane/555.lua",
+   "npcName": "",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "airplane/556.lua",
+   "npcName": "",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "airplane/557.lua",
+   "npcName": "",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "airplane/558.lua",
+   "npcName": "",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "airplane/559.lua",
+   "npcName": "",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "airplane/560.lua",
+   "npcName": "",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "airplane/561.lua",
+   "npcName": "",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "airplane/562.lua",
+   "npcName": "",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "airplane/563.lua",
+   "npcName": "",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "airplane/564.lua",
+   "npcName": "",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "airplane/565.lua",
+   "npcName": "",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "airplane/566.lua",
+   "npcName": "",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "airplane/614.lua",
+   "npcName": "",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "airplane/615.lua",
+   "npcName": "",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "airplane/616.lua",
+   "npcName": "",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "airplane/617.lua",
+   "npcName": "",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "airplane/618.lua",
+   "npcName": "",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "airplane/619.lua",
+   "npcName": "",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "airplane/620.lua",
+   "npcName": "",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "airplane/621.lua",
+   "npcName": "",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "airplane/622.lua",
+   "npcName": "",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "airplane/623.lua",
+   "npcName": "",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "airplane/624.lua",
+   "npcName": "",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "airplane/625.lua",
+   "npcName": "",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "airplane/626.lua",
+   "npcName": "",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "airplane/627.lua",
+   "npcName": "",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "airplane/628.lua",
+   "npcName": "",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "airplane/629.lua",
+   "npcName": "",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "airplane/630.lua",
+   "npcName": "",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "airplane/631.lua",
+   "npcName": "",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "airplane/632.lua",
+   "npcName": "",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "airplane/633.lua",
+   "npcName": "",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "airplane/634.lua",
+   "npcName": "",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "airplane/663.lua",
+   "npcName": "",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "airplane/71005.lua",
+   "npcName": "",
+   "say": false,
+   "trade": false,
+   "death": true,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "airplane/71006.lua",
+   "npcName": "",
+   "say": false,
+   "trade": false,
+   "death": true,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "airplane/71103.lua",
+   "npcName": "",
+   "say": false,
+   "trade": false,
+   "death": true,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "airplane/71105.lua",
+   "npcName": "",
+   "say": false,
+   "trade": false,
+   "death": true,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "airplane/71107.lua",
+   "npcName": "",
+   "say": false,
+   "trade": false,
+   "death": true,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "airplane/Abec_Ianor.lua",
+   "npcName": "Abec Ianor",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "airplane/Alan_Harten.lua",
+   "npcName": "Alan Harten",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "airplane/an_azarack.lua",
+   "npcName": "an azarack",
+   "say": false,
+   "trade": false,
+   "death": true,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "airplane/an_essence_carrier.lua",
+   "npcName": "an essence carrier",
+   "say": false,
+   "trade": false,
+   "death": true,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "airplane/an_essence_harvester.lua",
+   "npcName": "an essence harvester",
+   "say": false,
+   "trade": false,
+   "death": true,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "airplane/an_essence_tamer.lua",
+   "npcName": "an essence tamer",
+   "say": false,
+   "trade": false,
+   "death": true,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "airplane/a_presence.lua",
+   "npcName": "a presence",
+   "say": false,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "airplane/a_soul_carrier.lua",
+   "npcName": "a soul carrier",
+   "say": false,
+   "trade": false,
+   "death": true,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "airplane/a_soul_harvester.lua",
+   "npcName": "a soul harvester",
+   "say": false,
+   "trade": false,
+   "death": true,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "airplane/a_soul_tamer.lua",
+   "npcName": "a soul tamer",
+   "say": false,
+   "trade": false,
+   "death": true,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "airplane/a_spiroc_arbiter.lua",
+   "npcName": "a spiroc arbiter",
+   "say": false,
+   "trade": false,
+   "death": true,
+   "timer": true,
+   "signal": true
+  },
+  {
+   "source": "takp-quests",
+   "file": "airplane/a_spiroc_banisher.lua",
+   "npcName": "a spiroc banisher",
+   "say": false,
+   "trade": false,
+   "death": true,
+   "timer": true,
+   "signal": true
+  },
+  {
+   "source": "takp-quests",
+   "file": "airplane/a_spiroc_caller.lua",
+   "npcName": "a spiroc caller",
+   "say": false,
+   "trade": false,
+   "death": true,
+   "timer": true,
+   "signal": true
+  },
+  {
+   "source": "takp-quests",
+   "file": "airplane/a_spiroc_expulser.lua",
+   "npcName": "a spiroc expulser",
+   "say": false,
+   "trade": false,
+   "death": true,
+   "timer": true,
+   "signal": true
+  },
+  {
+   "source": "takp-quests",
+   "file": "airplane/a_spiroc_revolter.lua",
+   "npcName": "a spiroc revolter",
+   "say": false,
+   "trade": false,
+   "death": true,
+   "timer": true,
+   "signal": true
+  },
+  {
+   "source": "takp-quests",
+   "file": "airplane/a_spiroc_vanquisher.lua",
+   "npcName": "a spiroc vanquisher",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": true,
+   "signal": true
+  },
+  {
+   "source": "takp-quests",
+   "file": "airplane/a_spiroc_walker.lua",
+   "npcName": "a spiroc walker",
+   "say": false,
+   "trade": false,
+   "death": true,
+   "timer": true,
+   "signal": true
+  },
+  {
+   "source": "takp-quests",
+   "file": "airplane/a_thunder_spirit_princess.lua",
+   "npcName": "a thunder spirit princess",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "airplane/Bazzt_Zzzt.lua",
+   "npcName": "Bazzt Zzzt",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "airplane/Bzzzt.lua",
+   "npcName": "Bzzzt",
+   "say": false,
+   "trade": false,
+   "death": true,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "airplane/Cilin_Spellsinger.lua",
+   "npcName": "Cilin Spellsinger",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "airplane/Clarisa_Spiritsong.lua",
+   "npcName": "Clarisa Spiritsong",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "airplane/Dason_Goldblade.lua",
+   "npcName": "Dason Goldblade",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "airplane/Denise_Songweaver.lua",
+   "npcName": "Denise Songweaver",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "airplane/Deric_Lennox.lua",
+   "npcName": "Deric Lennox",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "airplane/Dirkog_Steelhand.lua",
+   "npcName": "Dirkog Steelhand",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "airplane/Drakis_Bloodcaster.lua",
+   "npcName": "Drakis Bloodcaster",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "airplane/Dugaas_Helpyre.lua",
+   "npcName": "Dugaas Helpyre",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "airplane/Enchanter_Jolas.lua",
+   "npcName": "Enchanter Jolas",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "airplane/Enderbite.lua",
+   "npcName": "Enderbite",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "airplane/Falorn.lua",
+   "npcName": "Falorn",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "airplane/Fenalla_Moonshadow.lua",
+   "npcName": "Fenalla Moonshadow",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "airplane/Frederic_Calermin.lua",
+   "npcName": "Frederic Calermin",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "airplane/Gina_McStargan.lua",
+   "npcName": "Gina McStargan",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "airplane/Gkzzallk.lua",
+   "npcName": "Gkzzallk",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "airplane/Gordon_Treecaller.lua",
+   "npcName": "Gordon Treecaller",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "airplane/Gorgalosk.lua",
+   "npcName": "Gorgalosk",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "airplane/Gragrot.lua",
+   "npcName": "Gragrot",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "airplane/Gregori_Lightbringer.lua",
+   "npcName": "Gregori Lightbringer",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "airplane/Gwan.lua",
+   "npcName": "Gwan",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "airplane/Holwin.lua",
+   "npcName": "Holwin",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "airplane/Inte_Akera.lua",
+   "npcName": "Inte Akera",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "airplane/Josin_Faithbringer.lua",
+   "npcName": "Josin Faithbringer",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "airplane/Jzil_GSix.lua",
+   "npcName": "Jzil GSix",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "airplane/Keeper_of_Souls.lua",
+   "npcName": "Keeper of Souls",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "airplane/Kendrick.lua",
+   "npcName": "Kendrick",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "airplane/Key_Master.lua",
+   "npcName": "Key Master",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": true,
+   "signal": true
+  },
+  {
+   "source": "takp-quests",
+   "file": "airplane/Kihun_Solstin.lua",
+   "npcName": "Kihun Solstin",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "airplane/Lelulean.lua",
+   "npcName": "Lelulean",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "airplane/Magus_Frinon.lua",
+   "npcName": "Magus Frinon",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "airplane/Medicine_Man_Veetra.lua",
+   "npcName": "Medicine Man Veetra",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "airplane/Neasin_Leornic.lua",
+   "npcName": "Neasin Leornic",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "airplane/Noble_Dojorn.lua",
+   "npcName": "Noble Dojorn",
+   "say": false,
+   "trade": false,
+   "death": true,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "airplane/Ogog.lua",
+   "npcName": "Ogog",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "airplane/Ooga.lua",
+   "npcName": "Ooga",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "airplane/Overseer_of_Air.lua",
+   "npcName": "Overseer of Air",
+   "say": true,
+   "trade": false,
+   "death": true,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "airplane/player.lua",
+   "npcName": "player",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "airplane/Ranger_Spirit.lua",
+   "npcName": "Ranger Spirit",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "airplane/Rayne.lua",
+   "npcName": "Rayne",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "airplane/Relinin_Skyrunner.lua",
+   "npcName": "Relinin Skyrunner",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "airplane/Roanis_Elindar.lua",
+   "npcName": "Roanis Elindar",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "airplane/Sarkis_Ebonblade.lua",
+   "npcName": "Sarkis Ebonblade",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "airplane/script_init.lua",
+   "npcName": "script init",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "airplane/Strandar_Pinemist.lua",
+   "npcName": "Strandar Pinemist",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "airplane/Thalik_Silenthand.lua",
+   "npcName": "Thalik Silenthand",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "airplane/The_Spiroc_Guardian.lua",
+   "npcName": "The Spiroc Guardian",
+   "say": false,
+   "trade": false,
+   "death": true,
+   "timer": true,
+   "signal": true
+  },
+  {
+   "source": "takp-quests",
+   "file": "airplane/Ton_Po.lua",
+   "npcName": "Ton Po",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "airplane/Torgon_Blademaster.lua",
+   "npcName": "Torgon Blademaster",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "airplane/Tynicon_DLin.lua",
+   "npcName": "Tynicon DLin",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "airplane/Will_Treewalker.lua",
+   "npcName": "Will Treewalker",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "airplane/Wizard_Schrock.lua",
+   "npcName": "Wizard Schrock",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "airplane/Wu_the_Enlightened.lua",
+   "npcName": "Wu the Enlightened",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "airplane/#Master_of_Elements.lua",
+   "npcName": "Master of Elements",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "airplane/#Sister_of_the_Spire.lua",
+   "npcName": "Sister of the Spire",
+   "say": false,
+   "trade": false,
+   "death": true,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "airplane/552.lua",
+   "npcName": "",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "airplane/553.lua",
+   "npcName": "",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "airplane/554.lua",
+   "npcName": "",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "airplane/555.lua",
+   "npcName": "",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "airplane/556.lua",
+   "npcName": "",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "airplane/557.lua",
+   "npcName": "",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "airplane/558.lua",
+   "npcName": "",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "airplane/559.lua",
+   "npcName": "",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "airplane/560.lua",
+   "npcName": "",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "airplane/561.lua",
+   "npcName": "",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "airplane/562.lua",
+   "npcName": "",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "airplane/563.lua",
+   "npcName": "",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "airplane/564.lua",
+   "npcName": "",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "airplane/565.lua",
+   "npcName": "",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "airplane/566.lua",
+   "npcName": "",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "airplane/614.lua",
+   "npcName": "",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "airplane/615.lua",
+   "npcName": "",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "airplane/616.lua",
+   "npcName": "",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "airplane/617.lua",
+   "npcName": "",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "airplane/618.lua",
+   "npcName": "",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "airplane/619.lua",
+   "npcName": "",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "airplane/620.lua",
+   "npcName": "",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "airplane/621.lua",
+   "npcName": "",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "airplane/622.lua",
+   "npcName": "",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "airplane/623.lua",
+   "npcName": "",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "airplane/624.lua",
+   "npcName": "",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "airplane/625.lua",
+   "npcName": "",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "airplane/626.lua",
+   "npcName": "",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "airplane/627.lua",
+   "npcName": "",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "airplane/628.lua",
+   "npcName": "",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "airplane/629.lua",
+   "npcName": "",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "airplane/630.lua",
+   "npcName": "",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "airplane/631.lua",
+   "npcName": "",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "airplane/632.lua",
+   "npcName": "",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "airplane/633.lua",
+   "npcName": "",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "airplane/634.lua",
+   "npcName": "",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "airplane/663.lua",
+   "npcName": "",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "airplane/71005.lua",
+   "npcName": "",
+   "say": false,
+   "trade": false,
+   "death": true,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "airplane/71006.lua",
+   "npcName": "",
+   "say": false,
+   "trade": false,
+   "death": true,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "airplane/71103.lua",
+   "npcName": "",
+   "say": false,
+   "trade": false,
+   "death": true,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "airplane/71105.lua",
+   "npcName": "",
+   "say": false,
+   "trade": false,
+   "death": true,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "airplane/71107.lua",
+   "npcName": "",
+   "say": false,
+   "trade": false,
+   "death": true,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "airplane/Abec_Ianor.lua",
+   "npcName": "Abec Ianor",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "airplane/Alan_Harten.lua",
+   "npcName": "Alan Harten",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "airplane/an_azarack.lua",
+   "npcName": "an azarack",
+   "say": false,
+   "trade": false,
+   "death": true,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "airplane/an_essence_carrier.lua",
+   "npcName": "an essence carrier",
+   "say": false,
+   "trade": false,
+   "death": true,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "airplane/an_essence_harvester.lua",
+   "npcName": "an essence harvester",
+   "say": false,
+   "trade": false,
+   "death": true,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "airplane/a_presence.lua",
+   "npcName": "a presence",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "airplane/a_soul_carrier.lua",
+   "npcName": "a soul carrier",
+   "say": false,
+   "trade": false,
+   "death": true,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "airplane/a_soul_harvester.lua",
+   "npcName": "a soul harvester",
+   "say": false,
+   "trade": false,
+   "death": true,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "airplane/a_spiroc_arbiter.lua",
+   "npcName": "a spiroc arbiter",
+   "say": false,
+   "trade": false,
+   "death": true,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "airplane/a_spiroc_banisher.lua",
+   "npcName": "a spiroc banisher",
+   "say": false,
+   "trade": false,
+   "death": true,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "airplane/a_spiroc_caller.lua",
+   "npcName": "a spiroc caller",
+   "say": false,
+   "trade": false,
+   "death": true,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "airplane/a_spiroc_expulser.lua",
+   "npcName": "a spiroc expulser",
+   "say": false,
+   "trade": false,
+   "death": true,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "airplane/a_spiroc_revolter.lua",
+   "npcName": "a spiroc revolter",
+   "say": false,
+   "trade": false,
+   "death": true,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "airplane/a_spiroc_walker.lua",
+   "npcName": "a spiroc walker",
+   "say": false,
+   "trade": false,
+   "death": true,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "airplane/a_thunder_spirit_princess.lua",
+   "npcName": "a thunder spirit princess",
+   "say": true,
+   "trade": true,
+   "death": true,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "airplane/Bazzt_Zzzt.lua",
+   "npcName": "Bazzt Zzzt",
+   "say": false,
+   "trade": false,
+   "death": true,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "airplane/Bzzzt.lua",
+   "npcName": "Bzzzt",
+   "say": false,
+   "trade": false,
+   "death": true,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "airplane/Cilin_Spellsinger.lua",
+   "npcName": "Cilin Spellsinger",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "airplane/Clarisa_Spiritsong.lua",
+   "npcName": "Clarisa Spiritsong",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "airplane/Dason_Goldblade.lua",
+   "npcName": "Dason Goldblade",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "airplane/Denise_Songweaver.lua",
+   "npcName": "Denise Songweaver",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "airplane/Deric_Lennox.lua",
+   "npcName": "Deric Lennox",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "airplane/Dirkog_Steelhand.lua",
+   "npcName": "Dirkog Steelhand",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "airplane/Drakis_Bloodcaster.lua",
+   "npcName": "Drakis Bloodcaster",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "airplane/Duggas_Helpyre.lua",
+   "npcName": "Duggas Helpyre",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "airplane/Enchanter_Jolas.lua",
+   "npcName": "Enchanter Jolas",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "airplane/Enderbite.lua",
+   "npcName": "Enderbite",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "airplane/Eternal_Spirit.lua",
+   "npcName": "Eternal Spirit",
+   "say": false,
+   "trade": true,
+   "death": true,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "airplane/Falorn.lua",
+   "npcName": "Falorn",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "airplane/Fenalla_Moonshadow.lua",
+   "npcName": "Fenalla Moonshadow",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "airplane/Frederic_Calermin.lua",
+   "npcName": "Frederic Calermin",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "airplane/Gina_McStargan.lua",
+   "npcName": "Gina McStargan",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "airplane/Gkzzallk.lua",
+   "npcName": "Gkzzallk",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "airplane/Gordon_Treecaller.lua",
+   "npcName": "Gordon Treecaller",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "airplane/Gorgalosk.lua",
+   "npcName": "Gorgalosk",
+   "say": true,
+   "trade": false,
+   "death": true,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "airplane/Gragrot.lua",
+   "npcName": "Gragrot",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "airplane/Gregori_Lightbringer.lua",
+   "npcName": "Gregori Lightbringer",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "airplane/Gwan.lua",
+   "npcName": "Gwan",
+   "say": true,
+   "trade": false,
+   "death": true,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "airplane/Holwin.lua",
+   "npcName": "Holwin",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "airplane/Inte_Akera.lua",
+   "npcName": "Inte Akera",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "airplane/Josin_Faithbringer.lua",
+   "npcName": "Josin Faithbringer",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "airplane/Jzil_GSix.lua",
+   "npcName": "Jzil GSix",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "airplane/Keeper_of_Souls.lua",
+   "npcName": "Keeper of Souls",
+   "say": false,
+   "trade": false,
+   "death": true,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "airplane/Kendrick.lua",
+   "npcName": "Kendrick",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "airplane/Key_Master.lua",
+   "npcName": "Key Master",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": true,
+   "signal": true
+  },
+  {
+   "source": "peq-quests",
+   "file": "airplane/Kihun_Solstin.lua",
+   "npcName": "Kihun Solstin",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "airplane/Lelulean.lua",
+   "npcName": "Lelulean",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "airplane/Magus_Frinon.lua",
+   "npcName": "Magus Frinon",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "airplane/Medicine_Man_Veetra.lua",
+   "npcName": "Medicine Man Veetra",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "airplane/Neasin_Leornic.lua",
+   "npcName": "Neasin Leornic",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "airplane/Noble_Dojorn.lua",
+   "npcName": "Noble Dojorn",
+   "say": false,
+   "trade": false,
+   "death": true,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "airplane/Ogog.lua",
+   "npcName": "Ogog",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "airplane/Ooga.lua",
+   "npcName": "Ooga",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "airplane/Overseer_of_Air.lua",
+   "npcName": "Overseer of Air",
+   "say": true,
+   "trade": false,
+   "death": true,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "airplane/player.lua",
+   "npcName": "player",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "airplane/Protector_of_Sky.lua",
+   "npcName": "Protector of Sky",
+   "say": false,
+   "trade": false,
+   "death": true,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "airplane/Ranger_Spirit.lua",
+   "npcName": "Ranger Spirit",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "airplane/Rayne.lua",
+   "npcName": "Rayne",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "airplane/Relinin_Skyrunner.lua",
+   "npcName": "Relinin Skyrunner",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "airplane/Roanis_Elindar.lua",
+   "npcName": "Roanis Elindar",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "airplane/Sarkis_Ebonblade.lua",
+   "npcName": "Sarkis Ebonblade",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "airplane/Sirran_the_Lunatic.lua",
+   "npcName": "Sirran the Lunatic",
+   "say": true,
+   "trade": true,
+   "death": true,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "airplane/Strandar_Pinemist.lua",
+   "npcName": "Strandar Pinemist",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "airplane/Thalik_Silenthand.lua",
+   "npcName": "Thalik Silenthand",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "airplane/The_Spiroc_Guardian.lua",
+   "npcName": "The Spiroc Guardian",
+   "say": false,
+   "trade": false,
+   "death": true,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "airplane/The_Spiroc_Lord.lua",
+   "npcName": "The Spiroc Lord",
+   "say": false,
+   "trade": false,
+   "death": true,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "airplane/Ton_Po.lua",
+   "npcName": "Ton Po",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "airplane/Torgon_Blademaster.lua",
+   "npcName": "Torgon Blademaster",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "airplane/Tynicon_DLin.lua",
+   "npcName": "Tynicon DLin",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "airplane/Will_Treewalker.lua",
+   "npcName": "Will Treewalker",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "airplane/Wizard_Schrock.lua",
+   "npcName": "Wizard Schrock",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "airplane/Wu_the_Enlightened.lua",
+   "npcName": "Wu the Enlightened",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "airplane/zoner.lua",
+   "npcName": "zoner",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": true,
+   "signal": false
+  }
+ ],
+ "issues": [
+  {
+   "code": "floorMismatch",
+   "ref": "takp:364261",
+   "detail": "z -331.6, surfaces [-2847.8,-471.8,-355.8,1847]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:364262",
+   "detail": "z -307.7, surfaces [-2847.8,-428.5,-361.8,1847]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:364263",
+   "detail": "z -313.6, surfaces [-2847.8,-559.4,-339.6,1847]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:364264",
+   "detail": "z -308, surfaces [-2847.8,-556.1,-349.8,1847]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:364265",
+   "detail": "z -301.9, surfaces [-2847.8,-440.8,-363.1,1847]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:364266",
+   "detail": "z -299.1, surfaces [-2847.8,-596.5,-338.5,1847]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:364267",
+   "detail": "z -280.9, surfaces [-2847.8,1847]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:364268",
+   "detail": "z -292, surfaces [-2847.8,-411,-363.6,1847]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:364269",
+   "detail": "z -292.1, surfaces [-2847.8,-557.5,-343.2,1847]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:364277",
+   "detail": "z 1242.1, surfaces [-2847.8,682.5,1042.3,1847]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:364287",
+   "detail": "z 1136.1, surfaces [-2847.8,1847]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:364289",
+   "detail": "z 1249.3, surfaces [-2847.8,638.3,1053.3,1847]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:364290",
+   "detail": "z 1116.3, surfaces [-2847.8,527.4,1063.4,1847]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:364291",
+   "detail": "z 1176.2, surfaces [-2847.8,578,1056.3,1847]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:364293",
+   "detail": "z 1116.2, surfaces [-2847.8,527.4,1063.4,1847]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:364295",
+   "detail": "z 1251.7, surfaces [-2847.8,562.9,1057.8,1847]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:364296",
+   "detail": "z 1199.5, surfaces [-2847.8,567.2,1054.3,1847]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:364297",
+   "detail": "z 1145.4, surfaces [-2847.8,538.6,1048.7,1847]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:364298",
+   "detail": "z 1245.1, surfaces [-2847.8,659.2,1061.9,1847]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:364301",
+   "detail": "z 1153.9, surfaces [-2847.8,507.7,1079.9,1847]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:364306",
+   "detail": "z 1161.8, surfaces [-2847.8,540,1053.9,1847]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:364307",
+   "detail": "z 1246.9, surfaces [-2847.8,1847]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:364308",
+   "detail": "z 1188.9, surfaces [-2847.8,513,1070.6,1847]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:364309",
+   "detail": "z 457.8, surfaces [-2847.8,-301.9,443.5,1847]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:364312",
+   "detail": "z 843, surfaces [-2847.8,490.3,800.5,1847]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:364324",
+   "detail": "z 153.5, surfaces [-2847.8,-243.4,132.4,1847]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:364327",
+   "detail": "z 843, surfaces [-2847.8,528.3,802.2,1847]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:364329",
+   "detail": "z 843, surfaces [-2847.8,394.4,787.7,1847]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:364333",
+   "detail": "z -38.8, surfaces [-2847.8,-362.7,-99.1,1847]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:364334",
+   "detail": "z 141.1, surfaces [-2847.8,-662.6,-97.1,-79.9,-58.8,70.7,89.8,118,1847]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:364336",
+   "detail": "z -67, surfaces [-2847.8,-430.9,-94.1,1847]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:364337",
+   "detail": "z -4.8, surfaces [-2847.8,1847]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:364339",
+   "detail": "z 30.5, surfaces [-2847.8,-433.6,-107.3,1847]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:364340",
+   "detail": "z -75.2, surfaces [-2847.8,-432.9,-89.1,1847]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:364342",
+   "detail": "z 141.2, surfaces [-2847.8,-637.3,-97.1,-76.8,-58.8,70.7,89.8,120,1847]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:364343",
+   "detail": "z 8.3, surfaces [-2847.8,-474.5,-79.6,1847]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:364348",
+   "detail": "z -26.3, surfaces [-2847.8,1847]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:364351",
+   "detail": "z 65.9, surfaces [-2847.8,-231.3,-118,1847]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:364352",
+   "detail": "z 166.1, surfaces [-2847.8,-679.6,-97.1,-79.3,-58.8,74.6,77.5,144.8,1847]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:364353",
+   "detail": "z 141.2, surfaces [-2847.8,-756,-97.1,-79.5,-58.8,70.7,89.8,118.4,1847]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:364356",
+   "detail": "z 18, surfaces [-2847.8,1847]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:364357",
+   "detail": "z -22.1, surfaces [-2847.8,-156.4,-115.5,1847]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:364360",
+   "detail": "z -49.9, surfaces [-2847.8,1847]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:364362",
+   "detail": "z 1250, surfaces [-2847.8,1079.3,1228.1,1847]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:364363",
+   "detail": "z 141.1, surfaces [-2847.8,-571.5,-97.1,-69.1,-58.8,70.7,89.8,117,1847]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:2620",
+   "detail": "z 843, surfaces [-2847.8,528.8,802.1,1847]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:2621",
+   "detail": "z 843, surfaces [-2847.8,488.6,800.8,1847]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:2622",
+   "detail": "z 843, surfaces [-2847.8,395,787.7,1847]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:2623",
+   "detail": "z 435.75, surfaces [-2847.8,198.9,424,1847]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:2635",
+   "detail": "z 164.88, surfaces [-2847.8,-180.6,154.1,1847]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:2636",
+   "detail": "z 152.1, surfaces [-2847.8,-93.8,125.2,1847]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:2678",
+   "detail": "z 20.25, surfaces [-2847.8,-75,-15,1847]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:2680",
+   "detail": "z 23.63, surfaces [-2847.8,-164.2,-0.8,1847]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:2682",
+   "detail": "z 141.13, surfaces [-2847.8,-637.3,-97.1,-76.8,-58.8,70.7,89.8,120,1847]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:2683",
+   "detail": "z 166, surfaces [-2847.8,-679.6,-97.1,-79.3,-58.8,74.6,77.5,144.8,1847]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:2684",
+   "detail": "z 141, surfaces [-2847.8,-662.6,-97.1,-79.9,-58.8,70.7,89.8,118,1847]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:2685",
+   "detail": "z 141, surfaces [-2847.8,-756,-97.1,-79.5,-58.8,70.7,89.8,118.4,1847]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:2686",
+   "detail": "z 140.88, surfaces [-2847.8,-571.5,-97.1,-69.1,-58.8,70.7,89.8,117,1847]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:21531",
+   "detail": "z 1250, surfaces [-2847.8,1077.3,1228.5,1847]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:151390",
+   "detail": "z -1100, surfaces [-2847.8,-267.2,-2.6,1847]"
+  }
+ ]
+}

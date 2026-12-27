@@ -1,0 +1,404 @@
+{
+ "schemaVersion": 1,
+ "zone": "innothule",
+ "stats": {
+  "takpPoints": 225,
+  "takpGroups": 21,
+  "takpGrids": 6,
+  "takpWaypoints": 107,
+  "peqPoints": 183,
+  "peqGrids": 130,
+  "samePlace": 19,
+  "multiEntryGroups": 11,
+  "linkedPools": 1,
+  "rares": 27,
+  "laterOnlyPoints": 4,
+  "flaggedPoints": 0,
+  "byKind": {
+   "mob": 211,
+   "guard": 2,
+   "named": 7,
+   "animal": 1,
+   "merchant": 1,
+   "questNpc": 3
+  },
+  "issues": {
+   "weightSum": 3,
+   "missingGrid": 1,
+   "floorMismatch": 18,
+   "offMesh": 1
+  }
+ },
+ "transform": {
+  "method": "share of spawn points with a surface 10 below to 3 above the origin in the extracted collision mesh, for all 8 axis conventions",
+  "verified": true,
+  "best": {
+   "sceneX": "-y",
+   "sceneZ": "x",
+   "supported": 206,
+   "tested": 225
+  },
+  "runnerUp": {
+   "sceneX": "y",
+   "sceneZ": "x",
+   "supported": 95
+  },
+  "recommendedGameMetres": "(-y, z, x) * 0.3048"
+ },
+ "crossCheck": {
+  "eqAtlas": {
+   "url": "https://eqatlas.ca/innothule.html",
+   "textDate": "02/08/03",
+   "mapDate": "02/08/03",
+   "maintainerUpdated": null,
+   "types": [
+    "Large Rats",
+    "Giant Rats",
+    "Decaying Skeletons",
+    "Skeletons",
+    "Zombies",
+    "Lesser Mummies",
+    "Snakes",
+    "Large Snakes",
+    "Young Water Moccasins",
+    "Water  Moccasins",
+    "Giant Moccasins",
+    "Swamp Alligators",
+    "Bull Alligators",
+    "Lesser  Kobolds",
+    "Kobold Hunters",
+    "Burly Kobolds",
+    "Froglok Scouts",
+    "Froglok Ghouls",
+    "Fetid Froglok Ghouls",
+    "Larval Bleeder",
+    "Feral Bleeder",
+    "Tough Skinned  Larvae",
+    "Fungus Man Watchers",
+    "Fungus Man Trackers"
+   ],
+   "notable": [
+    "Bunk Oden",
+    "Jyle Windstrider",
+    "? Kinsle",
+    "Jojounga",
+    "Zimbittle",
+    "Troll  Slayer",
+    "Troll Captain",
+    "Spore Guardian",
+    "Lynuga"
+   ],
+   "unmatchedTypes": [
+    "Zombies",
+    "Large Snakes",
+    "Burly Kobolds",
+    "Larval Bleeder",
+    "Feral Bleeder",
+    "Tough Skinned  Larvae"
+   ],
+   "unmatchedNotable": [
+    "Bunk Oden",
+    "Jyle Windstrider",
+    "? Kinsle",
+    "Jojounga",
+    "Troll Captain"
+   ]
+  },
+  "eqlWiki": {
+   "url": "https://eqlwiki.com/Innothule_Swamp",
+   "zoneSpawnTimer": "6:40",
+   "unmatchedNotable": [
+    "Jojoojojgogogoguna"
+   ]
+  },
+  "wikiTimerTable": "6:40",
+  "modalRespawnSeconds": 145
+ },
+ "scriptedSpawns": [
+  {
+   "call": "unique_spawn",
+   "npcTypeId": 52125,
+   "grid": 0,
+   "x": 216,
+   "y": -1757,
+   "z": -19.8,
+   "heading": 131,
+   "line": 6,
+   "source": "takp-quests",
+   "file": "innothule/Basher_Sklama.lua",
+   "name": "a skeleton"
+  },
+  {
+   "call": "unique_spawn",
+   "npcTypeId": 46108,
+   "grid": 0,
+   "x": -6.7,
+   "y": -1422,
+   "z": -12.25,
+   "heading": 0,
+   "line": 6,
+   "source": "peq-quests",
+   "file": "innothule/Basher_Sklama.lua",
+   "name": null
+  }
+ ],
+ "scripts": [
+  {
+   "source": "takp-quests",
+   "file": "innothule/#a_skeleton.lua",
+   "npcName": "a skeleton",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "innothule/Basher_Sklama.lua",
+   "npcName": "Basher Sklama",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "innothule/Dark_Deathsinger.lua",
+   "npcName": "Dark Deathsinger",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "innothule/Forager_Grik.lua",
+   "npcName": "Forager Grik",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "innothule/Lynuga.lua",
+   "npcName": "Lynuga",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "innothule/#Sugal_the_Fist.pl",
+   "npcName": "Sugal the Fist",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "innothule/a_skeleton.lua",
+   "npcName": "a skeleton",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "innothule/Basher_Sklama.lua",
+   "npcName": "Basher Sklama",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "innothule/Dark_Deathsinger.lua",
+   "npcName": "Dark Deathsinger",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "innothule/Deblik_Grumblok.pl",
+   "npcName": "Deblik Grumblok",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "innothule/Forager_Grik.lua",
+   "npcName": "Forager Grik",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "innothule/Kor_Trainer_Galdok.pl",
+   "npcName": "Kor Trainer Galdok",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "innothule/Lynuga.lua",
+   "npcName": "Lynuga",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "innothule/player.lua",
+   "npcName": "player",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  }
+ ],
+ "issues": [
+  {
+   "code": "weightSum",
+   "ref": "peq:1866",
+   "detail": "raw weights total 50"
+  },
+  {
+   "code": "weightSum",
+   "ref": "peq:1955",
+   "detail": "raw weights total 95"
+  },
+  {
+   "code": "missingGrid",
+   "ref": "peq:2154",
+   "detail": "grid 127 absent from export"
+  },
+  {
+   "code": "weightSum",
+   "ref": "peq:21454",
+   "detail": "raw weights total 0"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:337212",
+   "detail": "z -15.6, surfaces [-96.5,-30.2,-25.8,803.5]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:337238",
+   "detail": "z -31.6, surfaces [-96.6,-44.3,803.4]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:337288",
+   "detail": "z -24, surfaces [-96.9,-46.6,803.1]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:337361",
+   "detail": "z 3.1, surfaces [-95.9,-35.3,804.1]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:367980",
+   "detail": "z 3, surfaces [-96.9,-41.2,-32.9,803.1]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:368003",
+   "detail": "z 3, surfaces [-96.2,-22.5,803.8]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:1870",
+   "detail": "z 3, surfaces [-95.6,-27.6,804.4]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:1905",
+   "detail": "z 3, surfaces [-96.9,-41.2,-32.9,803.1]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:2023",
+   "detail": "z -31, surfaces [-96.6,-52,803.4]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:2028",
+   "detail": "z -12, surfaces [-96.7,-36.9,-32.5,803.3]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:2038",
+   "detail": "z -15, surfaces [-95.8,-32.4,804.2]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:2091",
+   "detail": "z 3, surfaces [-96.7,-35,-10.1,6.2,803.3]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:2094",
+   "detail": "z 3, surfaces [-96.7,-34.3,803.3]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:2097",
+   "detail": "z 3, surfaces [-96.2,-22.5,803.8]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:2134",
+   "detail": "z 3, surfaces [-95.9,-35.3,804.1]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:2158",
+   "detail": "z 3, surfaces [-96.6,-18.3,-14.5,39.6,42.5,803.4]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:21446",
+   "detail": "z -20.25, surfaces [-96.9,-46.5,803.1]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:21449",
+   "detail": "z -24, surfaces [-96.8,-35.6,803.2]"
+  },
+  {
+   "code": "offMesh",
+   "ref": "peq:142527",
+   "detail": "z -8, surfaces []"
+  }
+ ]
+}

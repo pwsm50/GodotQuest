@@ -1,0 +1,24 @@
+{
+ "schemaVersion": 1,
+ "zone": "guktop",
+ "axes": "server X, Y, Z",
+ "notes": "Landmark names from map labels and wiki keys come from later or modern sources. They describe a place, not proof that it looked the same in 1999.",
+ "exitCheck": {"mapExits":5,"agreeWithDatabase":5,"conflicting":[],"notStoredInDatabase":[],"mapLabelsRejected":false},
+ "lifts": [],
+ "landmarks": [
+  {"name":"zone line to The Ruins of Old Guk","kind":"exit","x":-190.7,"y":1195.7,"z":-84.8,"radius":81,"source":"map label"},
+  {"name":"zone line to The Ruins of Old Guk","kind":"exit","x":-78.4,"y":1538.6,"z":-98.8,"radius":81,"source":"map label"},
+  {"name":"zone line to The Ruins of Old Guk","kind":"exit","x":357.3,"y":1641.5,"z":-92.1,"radius":81,"source":"map label"},
+  {"name":"zone line to The Ruins of Old Guk","kind":"exit","x":621.2,"y":1111.3,"z":-89.6,"radius":81,"source":"map label"},
+  {"name":"zone line to Innothule Swamp","kind":"exit","x":35.7,"y":-61.1,"z":-0.8,"radius":81,"source":"map label"},
+  {"name":"The Pits","kind":"place","x":-41,"y":740,"z":-150.1,"radius":58,"source":"wiki map key, placed at the spawn point of tempus"},
+  {"name":"Ramp Room","kind":"place","x":179,"y":594,"z":-10.2,"radius":58,"source":"wiki map key, placed at the spawn point of a froglok gaz squire"},
+  {"name":"Temple","kind":"place","x":-464,"y":244,"z":-12.2,"radius":58,"source":"wiki map key, placed at the spawn point of a froglok scryer"},
+  {"name":"Barracks","kind":"place","x":288,"y":-4,"z":-94.2,"radius":58,"source":"wiki map key, placed at the spawn point of the froglok shin lord"},
+  {"name":"Heart Spider Room","kind":"place","x":-138,"y":-26,"z":-9.4,"radius":58,"source":"wiki map key, placed at the spawn point of a giant heart spider"},
+  {"name":"Nokta shaman room","kind":"place","x":627,"y":1269,"z":-80.3,"radius":58,"source":"wiki map key, placed at the spawn point of a froglok nokta shaman"},
+  {"name":"Idealist room","kind":"place","x":-59,"y":582,"z":3.7,"radius":58,"source":"wiki map key, placed at the spawn point of a froglok idealist"},
+  {"name":"Warden room","kind":"place","x":-76,"y":286,"z":-80.2,"radius":58,"source":"wiki map key, placed at the spawn point of the froglok warden"},
+  {"name":"Realist room","kind":"place","x":-145,"y":267,"z":3.7,"radius":58,"source":"wiki map key, placed at the spawn point of a froglok realist"}
+ ]
+}

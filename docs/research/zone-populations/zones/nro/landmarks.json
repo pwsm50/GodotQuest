@@ -1,0 +1,20 @@
+{
+ "schemaVersion": 1,
+ "zone": "nro",
+ "axes": "server X, Y, Z",
+ "notes": "Landmark names from map labels and wiki keys come from later or modern sources. They describe a place, not proof that it looked the same in 1999.",
+ "exitCheck": {"mapExits":3,"agreeWithDatabase":1,"conflicting":[],"notStoredInDatabase":["to Oasis of Marr","to East Freeport"],"mapLabelsRejected":false},
+ "lifts": [],
+ "landmarks": [
+  {"name":"zone line to Oasis of Marr","kind":"exit","x":276.7,"y":-1747.5,"z":30.8,"radius":277,"source":"map label"},
+  {"name":"zone line to East Freeport","kind":"exit","x":344.5,"y":4046.8,"z":-28.8,"radius":277,"source":"map label"},
+  {"name":"zone line to East Commonlands","kind":"exit","x":2812,"y":2607.6,"z":-0.8,"radius":277,"source":"map label"},
+  {"name":"Dervish Camp","kind":"place","x":-390,"y":1311,"z":6,"radius":198,"source":"wiki map key, placed at the spawn point of dorn bdynn"},
+  {"name":"Inn","kind":"place","x":480,"y":3400,"z":null,"radius":198,"source":"player map north_ro_kuan.jpg, printed /loc"},
+  {"name":"Dervish camp (north)","kind":"place","x":-360,"y":1300,"z":null,"radius":198,"source":"player map north_ro_kuan.jpg, printed /loc with an apparent misprint corrected"},
+  {"name":"Dervish camp of Dorn B'Dynn","kind":"place","x":350,"y":20,"z":null,"radius":198,"source":"player map north_ro_kuan.jpg, printed /loc"},
+  {"name":"Dervish camp (southwest)","kind":"place","x":1200,"y":-1200,"z":null,"radius":198,"source":"player map north_ro_kuan.jpg, printed /loc"},
+  {"name":"Fishing village","kind":"place","x":-800,"y":2200,"z":null,"radius":198,"source":"player map north_ro_kuan.jpg, printed /loc"},
+  {"name":"Wizard spires","kind":"place","x":800,"y":1300,"z":null,"radius":198,"source":"player map north_ro_kuan.jpg, printed /loc"}
+ ]
+}

@@ -1,0 +1,1787 @@
+{
+ "schemaVersion": 1,
+ "zone": "rivervale",
+ "stats": {
+  "takpPoints": 125,
+  "takpGroups": 109,
+  "takpGrids": 8,
+  "takpWaypoints": 389,
+  "peqPoints": 111,
+  "peqGrids": 14,
+  "samePlace": 97,
+  "multiEntryGroups": 17,
+  "linkedPools": 0,
+  "rares": 12,
+  "laterOnlyPoints": 19,
+  "flaggedPoints": 0,
+  "byKind": {
+   "named": 17,
+   "guard": 19,
+   "merchant": 43,
+   "questNpc": 7,
+   "invisibleTrigger": 1,
+   "trainer": 18,
+   "mob": 19,
+   "banker": 1
+  },
+  "issues": {
+   "weightSum": 17,
+   "duplicatePoint": 4
+  }
+ },
+ "transform": {
+  "method": "share of spawn points with a surface 10 below to 3 above the origin in the extracted collision mesh, for all 8 axis conventions",
+  "verified": true,
+  "best": {
+   "sceneX": "-y",
+   "sceneZ": "x",
+   "supported": 115,
+   "tested": 125
+  },
+  "runnerUp": {
+   "sceneX": "y",
+   "sceneZ": "x",
+   "supported": 31
+  },
+  "recommendedGameMetres": "(-y, z, x) * 0.3048"
+ },
+ "crossCheck": {
+  "eqAtlas": {
+   "url": "https://eqatlas.ca/rivervale.html",
+   "textDate": "04/10/02",
+   "mapDate": "04/26/02",
+   "maintainerUpdated": null,
+   "types": null,
+   "notable": null,
+   "unmatchedTypes": null,
+   "unmatchedNotable": null
+  },
+  "eqlWiki": {
+   "url": "https://eqlwiki.com/Rivervale",
+   "zoneSpawnTimer": "22:00",
+   "unmatchedNotable": null
+  },
+  "wikiTimerTable": "22:00",
+  "modalRespawnSeconds": 1200
+ },
+ "scriptedSpawns": [],
+ "scripts": [
+  {
+   "source": "takp-quests",
+   "file": "rivervale/Ace_Slighthand.lua",
+   "npcName": "Ace Slighthand",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "rivervale/Bartle_Barnick.lua",
+   "npcName": "Bartle Barnick",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "rivervale/Beek_Guinders.lua",
+   "npcName": "Beek Guinders",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "rivervale/Bipdo_Hargin.lua",
+   "npcName": "Bipdo Hargin",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "rivervale/Blinza_Toepopal.lua",
+   "npcName": "Blinza Toepopal",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "rivervale/Bodbin_Gimple.lua",
+   "npcName": "Bodbin Gimple",
+   "say": false,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "rivervale/Charlotte_Diggs.lua",
+   "npcName": "Charlotte Diggs",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "rivervale/Daleen_Leafsway.lua",
+   "npcName": "Daleen Leafsway",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "rivervale/Dalorio_Blistbobble.lua",
+   "npcName": "Dalorio Blistbobble",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "rivervale/Deputy_Alltin.lua",
+   "npcName": "Deputy Alltin",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "rivervale/Deputy_Antana.lua",
+   "npcName": "Deputy Antana",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "rivervale/Deputy_Banto.lua",
+   "npcName": "Deputy Banto",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "rivervale/Deputy_Beedo.lua",
+   "npcName": "Deputy Beedo",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "rivervale/Deputy_Cheel.lua",
+   "npcName": "Deputy Cheel",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "rivervale/Deputy_Chopo.lua",
+   "npcName": "Deputy Chopo",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "rivervale/Deputy_Deego.lua",
+   "npcName": "Deputy Deego",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "rivervale/Deputy_Dopkin.lua",
+   "npcName": "Deputy Dopkin",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "rivervale/Deputy_Finlip.lua",
+   "npcName": "Deputy Finlip",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "rivervale/Deputy_Fozon.lua",
+   "npcName": "Deputy Fozon",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "rivervale/Deputy_Goltin.lua",
+   "npcName": "Deputy Goltin",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "rivervale/Deputy_Gozan.lua",
+   "npcName": "Deputy Gozan",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "rivervale/Deputy_Heepo.lua",
+   "npcName": "Deputy Heepo",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "rivervale/Deputy_Higley.lua",
+   "npcName": "Deputy Higley",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "rivervale/Deputy_Higrin.lua",
+   "npcName": "Deputy Higrin",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "rivervale/Deputy_Hiltop.lua",
+   "npcName": "Deputy Hiltop",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "rivervale/Deputy_Jeggin.lua",
+   "npcName": "Deputy Jeggin",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "rivervale/Deputy_Kapop.lua",
+   "npcName": "Deputy Kapop",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "rivervale/Deputy_Leeot.lua",
+   "npcName": "Deputy Leeot",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "rivervale/Deputy_Lowmot.lua",
+   "npcName": "Deputy Lowmot",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "rivervale/Deputy_Millin.lua",
+   "npcName": "Deputy Millin",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "rivervale/Deputy_Niepo.lua",
+   "npcName": "Deputy Niepo",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "rivervale/Deputy_Olo.lua",
+   "npcName": "Deputy Olo",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "rivervale/Deputy_Percin.lua",
+   "npcName": "Deputy Percin",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "rivervale/Deputy_Pigon.lua",
+   "npcName": "Deputy Pigon",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "rivervale/Deputy_Pittin.lua",
+   "npcName": "Deputy Pittin",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "rivervale/Deputy_Quillto.lua",
+   "npcName": "Deputy Quillto",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "rivervale/Deputy_Raynin.lua",
+   "npcName": "Deputy Raynin",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "rivervale/Deputy_Regno.lua",
+   "npcName": "Deputy Regno",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "rivervale/Deputy_Rollin.lua",
+   "npcName": "Deputy Rollin",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "rivervale/Deputy_Sertlin.lua",
+   "npcName": "Deputy Sertlin",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "rivervale/Deputy_Shelmy.lua",
+   "npcName": "Deputy Shelmy",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "rivervale/Deputy_Tilo.lua",
+   "npcName": "Deputy Tilo",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "rivervale/Deputy_Tizzin.lua",
+   "npcName": "Deputy Tizzin",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "rivervale/Deputy_Tocat.lua",
+   "npcName": "Deputy Tocat",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "rivervale/Deputy_Tonlo.lua",
+   "npcName": "Deputy Tonlo",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "rivervale/Deputy_Zopo.lua",
+   "npcName": "Deputy Zopo",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "rivervale/Fiddy_Bobick.lua",
+   "npcName": "Fiddy Bobick",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "rivervale/Flyndia_Deeppockets.lua",
+   "npcName": "Flyndia Deeppockets",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "rivervale/Gaffin_Deeppockets.lua",
+   "npcName": "Gaffin Deeppockets",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "rivervale/Gapeers_Johhanis.lua",
+   "npcName": "Gapeers Johhanis",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "rivervale/Hendi_Mrubble.lua",
+   "npcName": "Hendi Mrubble",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "rivervale/Hibbs_Rootenpaw.lua",
+   "npcName": "Hibbs Rootenpaw",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "rivervale/Ilscent_Tagglefoot.lua",
+   "npcName": "Ilscent Tagglefoot",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "rivervale/Jimji_Bottletoe.lua",
+   "npcName": "Jimji Bottletoe",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "rivervale/Kaya_Cloudfoot.lua",
+   "npcName": "Kaya Cloudfoot",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "rivervale/Kevlin_Diggs.lua",
+   "npcName": "Kevlin Diggs",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": true
+  },
+  {
+   "source": "takp-quests",
+   "file": "rivervale/Kizzie_Mintopp.lua",
+   "npcName": "Kizzie Mintopp",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "rivervale/Lendel_Deeppockets.lua",
+   "npcName": "Lendel Deeppockets",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": true
+  },
+  {
+   "source": "takp-quests",
+   "file": "rivervale/Mac_Deeppockets.lua",
+   "npcName": "Mac Deeppockets",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "rivervale/Mangler.lua",
+   "npcName": "Mangler",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "rivervale/Marshal_Anrey.lua",
+   "npcName": "Marshal Anrey",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "rivervale/Marshal_Ghobber.lua",
+   "npcName": "Marshal Ghobber",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "rivervale/Marshal_Lanena.lua",
+   "npcName": "Marshal Lanena",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "rivervale/Mayor_Gubbin.lua",
+   "npcName": "Mayor Gubbin",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "rivervale/Meeka_Diggs.lua",
+   "npcName": "Meeka Diggs",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "rivervale/Megosh_Thistlethorn.lua",
+   "npcName": "Megosh Thistlethorn",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "rivervale/Nillipuss.lua",
+   "npcName": "Nillipuss",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "rivervale/Reebo_Leafsway.lua",
+   "npcName": "Reebo Leafsway",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": true
+  },
+  {
+   "source": "takp-quests",
+   "file": "rivervale/Rellix.lua",
+   "npcName": "Rellix",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "rivervale/Rueppy_Kutpurse.lua",
+   "npcName": "Rueppy Kutpurse",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "rivervale/Shakey_Scarecrow.lua",
+   "npcName": "Shakey Scarecrow",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "rivervale/Sheriff_Roglio.lua",
+   "npcName": "Sheriff Roglio",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "rivervale/Silna_Songsmith.lua",
+   "npcName": "Silna Songsmith",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "rivervale/Soulbinder_Hoggle_Grubbytoe.lua",
+   "npcName": "Soulbinder Hoggle Grubbytoe",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "rivervale/Teelie_Meegles.lua",
+   "npcName": "Teelie Meegles",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "rivervale/Thekela_Meepup.lua",
+   "npcName": "Thekela Meepup",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "rivervale/Toelia_Snuckery.lua",
+   "npcName": "Toelia Snuckery",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "rivervale/Twippie_Diggs.lua",
+   "npcName": "Twippie Diggs",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "rivervale/Uner_Gnarltrunk.lua",
+   "npcName": "Uner Gnarltrunk",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "rivervale/Ace_Slighthand.lua",
+   "npcName": "Ace Slighthand",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "rivervale/Artisan_Bill_Whistletop copy.lua",
+   "npcName": "Artisan Bill Whistletop copy",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "rivervale/Artisan_Bill_Whistletop.lua",
+   "npcName": "Artisan Bill Whistletop",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "rivervale/Bartle_Barnick.lua",
+   "npcName": "Bartle Barnick",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "rivervale/Beek_Guinders.lua",
+   "npcName": "Beek Guinders",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "rivervale/Bipdo_Hargin.lua",
+   "npcName": "Bipdo Hargin",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "rivervale/Blinza_Toepopal.lua",
+   "npcName": "Blinza Toepopal",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "rivervale/Bodbin_Gimple.lua",
+   "npcName": "Bodbin Gimple",
+   "say": false,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "rivervale/Charlotte_Diggs.lua",
+   "npcName": "Charlotte Diggs",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "rivervale/Daleen_Leafsway.lua",
+   "npcName": "Daleen Leafsway",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "rivervale/Dalorio_Blistbobble.lua",
+   "npcName": "Dalorio Blistbobble",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "rivervale/Deputy_Alltin.lua",
+   "npcName": "Deputy Alltin",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "rivervale/Deputy_Antana.lua",
+   "npcName": "Deputy Antana",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "rivervale/Deputy_Banto.lua",
+   "npcName": "Deputy Banto",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "rivervale/Deputy_Beedo.lua",
+   "npcName": "Deputy Beedo",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "rivervale/Deputy_Cheel.lua",
+   "npcName": "Deputy Cheel",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "rivervale/Deputy_Chopo.lua",
+   "npcName": "Deputy Chopo",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "rivervale/Deputy_Deego.lua",
+   "npcName": "Deputy Deego",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "rivervale/Deputy_Dopkin.lua",
+   "npcName": "Deputy Dopkin",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "rivervale/Deputy_Finlip.lua",
+   "npcName": "Deputy Finlip",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "rivervale/Deputy_Fozon.lua",
+   "npcName": "Deputy Fozon",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "rivervale/Deputy_Goltin.lua",
+   "npcName": "Deputy Goltin",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "rivervale/Deputy_Gozan.lua",
+   "npcName": "Deputy Gozan",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "rivervale/Deputy_Heepo.lua",
+   "npcName": "Deputy Heepo",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "rivervale/Deputy_Higley.lua",
+   "npcName": "Deputy Higley",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "rivervale/Deputy_Higrin.lua",
+   "npcName": "Deputy Higrin",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "rivervale/Deputy_Hiltop.lua",
+   "npcName": "Deputy Hiltop",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "rivervale/Deputy_Jeggin.lua",
+   "npcName": "Deputy Jeggin",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "rivervale/Deputy_Kapop.lua",
+   "npcName": "Deputy Kapop",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "rivervale/Deputy_Leeot.lua",
+   "npcName": "Deputy Leeot",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "rivervale/Deputy_Lowmot.lua",
+   "npcName": "Deputy Lowmot",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "rivervale/Deputy_Millin.lua",
+   "npcName": "Deputy Millin",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "rivervale/Deputy_Niepo.lua",
+   "npcName": "Deputy Niepo",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "rivervale/Deputy_Olo.lua",
+   "npcName": "Deputy Olo",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "rivervale/Deputy_Percin.lua",
+   "npcName": "Deputy Percin",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "rivervale/Deputy_Pigon.lua",
+   "npcName": "Deputy Pigon",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "rivervale/Deputy_Pittin.lua",
+   "npcName": "Deputy Pittin",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "rivervale/Deputy_Quillto.lua",
+   "npcName": "Deputy Quillto",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "rivervale/Deputy_Raynin.lua",
+   "npcName": "Deputy Raynin",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "rivervale/Deputy_Regno.lua",
+   "npcName": "Deputy Regno",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "rivervale/Deputy_Rollin.lua",
+   "npcName": "Deputy Rollin",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "rivervale/Deputy_Sertlin.lua",
+   "npcName": "Deputy Sertlin",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "rivervale/Deputy_Shelmy.lua",
+   "npcName": "Deputy Shelmy",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "rivervale/Deputy_Tilo.lua",
+   "npcName": "Deputy Tilo",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "rivervale/Deputy_Tizzin.lua",
+   "npcName": "Deputy Tizzin",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "rivervale/Deputy_Tocat.lua",
+   "npcName": "Deputy Tocat",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "rivervale/Deputy_Tonlo.lua",
+   "npcName": "Deputy Tonlo",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "rivervale/Deputy_Zopo.lua",
+   "npcName": "Deputy Zopo",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "rivervale/Exterminator_Sutten.lua",
+   "npcName": "Exterminator Sutten",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "rivervale/Fiddy_Bobick.lua",
+   "npcName": "Fiddy Bobick",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "rivervale/Gaffin_Deeppockets.lua",
+   "npcName": "Gaffin Deeppockets",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "rivervale/Gapeers_Johhanis.lua",
+   "npcName": "Gapeers Johhanis",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "rivervale/Hebber_Druneny.pl",
+   "npcName": "Hebber Druneny",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "rivervale/Hendi_Mrubble.lua",
+   "npcName": "Hendi Mrubble",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "rivervale/Hibbs_Rootenpaw.lua",
+   "npcName": "Hibbs Rootenpaw",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "rivervale/Ilscent_Tagglefoot.lua",
+   "npcName": "Ilscent Tagglefoot",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "rivervale/Jimbledorp_Heptybak.lua",
+   "npcName": "Jimbledorp Heptybak",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "rivervale/Jimji_Bottletoe.lua",
+   "npcName": "Jimji Bottletoe",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "rivervale/Kaya_Cloudfoot.lua",
+   "npcName": "Kaya Cloudfoot",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "rivervale/Kevlin_Diggs.lua",
+   "npcName": "Kevlin Diggs",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": true
+  },
+  {
+   "source": "peq-quests",
+   "file": "rivervale/Kizzie_Mintopp.lua",
+   "npcName": "Kizzie Mintopp",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "rivervale/Laryen_Lycanthrope.pl",
+   "npcName": "Laryen Lycanthrope",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "rivervale/Lendel_Deeppockets.lua",
+   "npcName": "Lendel Deeppockets",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": true
+  },
+  {
+   "source": "peq-quests",
+   "file": "rivervale/Mangler.lua",
+   "npcName": "Mangler",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "rivervale/Marshal_Anrey.lua",
+   "npcName": "Marshal Anrey",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "rivervale/Marshal_Ghobber.lua",
+   "npcName": "Marshal Ghobber",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "rivervale/Marshal_Lanena.lua",
+   "npcName": "Marshal Lanena",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "rivervale/Mayor_Gubbin.lua",
+   "npcName": "Mayor Gubbin",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "rivervale/Megosh_Thistlethorn.lua",
+   "npcName": "Megosh Thistlethorn",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "rivervale/Nillipuss.lua",
+   "npcName": "Nillipuss",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "rivervale/player.lua",
+   "npcName": "player",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "rivervale/Reebo_Leafsway.lua",
+   "npcName": "Reebo Leafsway",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": true
+  },
+  {
+   "source": "peq-quests",
+   "file": "rivervale/Rellix.lua",
+   "npcName": "Rellix",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "rivervale/Rueppy_Kutpurse.lua",
+   "npcName": "Rueppy Kutpurse",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "rivervale/Shakey_Scarecrow.lua",
+   "npcName": "Shakey Scarecrow",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "rivervale/Sheriff_Roglio.lua",
+   "npcName": "Sheriff Roglio",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "rivervale/Silna_Songsmith.lua",
+   "npcName": "Silna Songsmith",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "rivervale/Soulbinder_Hoggle_Grubbytoe.lua",
+   "npcName": "Soulbinder Hoggle Grubbytoe",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "rivervale/Teelie_Meegles.lua",
+   "npcName": "Teelie Meegles",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "rivervale/Thekela_Meepup.lua",
+   "npcName": "Thekela Meepup",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "rivervale/Toelia_Snuckery.lua",
+   "npcName": "Toelia Snuckery",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "rivervale/Uner_Gnarltrunk.lua",
+   "npcName": "Uner Gnarltrunk",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  }
+ ],
+ "issues": [
+  {
+   "code": "weightSum",
+   "ref": "takp:g19052",
+   "detail": "raw weights total 200"
+  },
+  {
+   "code": "weightSum",
+   "ref": "takp:g19053",
+   "detail": "raw weights total 200"
+  },
+  {
+   "code": "weightSum",
+   "ref": "takp:g19054",
+   "detail": "raw weights total 200"
+  },
+  {
+   "code": "weightSum",
+   "ref": "takp:g19055",
+   "detail": "raw weights total 200"
+  },
+  {
+   "code": "weightSum",
+   "ref": "takp:g19056",
+   "detail": "raw weights total 200"
+  },
+  {
+   "code": "weightSum",
+   "ref": "takp:g19057",
+   "detail": "raw weights total 200"
+  },
+  {
+   "code": "weightSum",
+   "ref": "takp:g19058",
+   "detail": "raw weights total 200"
+  },
+  {
+   "code": "weightSum",
+   "ref": "takp:g19059",
+   "detail": "raw weights total 200"
+  },
+  {
+   "code": "weightSum",
+   "ref": "takp:g19060",
+   "detail": "raw weights total 200"
+  },
+  {
+   "code": "weightSum",
+   "ref": "takp:g19061",
+   "detail": "raw weights total 200"
+  },
+  {
+   "code": "weightSum",
+   "ref": "takp:g19062",
+   "detail": "raw weights total 200"
+  },
+  {
+   "code": "weightSum",
+   "ref": "takp:g19063",
+   "detail": "raw weights total 200"
+  },
+  {
+   "code": "weightSum",
+   "ref": "takp:g19064",
+   "detail": "raw weights total 200"
+  },
+  {
+   "code": "weightSum",
+   "ref": "takp:g19065",
+   "detail": "raw weights total 200"
+  },
+  {
+   "code": "weightSum",
+   "ref": "takp:g222412",
+   "detail": "raw weights total 150"
+  },
+  {
+   "code": "weightSum",
+   "ref": "takp:g19112",
+   "detail": "raw weights total 200"
+  },
+  {
+   "code": "weightSum",
+   "ref": "peq:10882",
+   "detail": "raw weights total 99"
+  },
+  {
+   "code": "duplicatePoint",
+   "ref": "takp:11449445",
+   "detail": "same group and place as takp:368061"
+  },
+  {
+   "code": "duplicatePoint",
+   "ref": "takp:11449446",
+   "detail": "same group and place as takp:368060"
+  },
+  {
+   "code": "duplicatePoint",
+   "ref": "takp:11449447",
+   "detail": "same group and place as takp:368059"
+  },
+  {
+   "code": "duplicatePoint",
+   "ref": "takp:11449448",
+   "detail": "same group and place as takp:368059"
+  }
+ ]
+}

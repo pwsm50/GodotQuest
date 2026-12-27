@@ -1,0 +1,20 @@
+{
+ "schemaVersion": 1,
+ "zone": "qey2hh1",
+ "axes": "server X, Y, Z",
+ "notes": "Landmark names from map labels and wiki keys come from later or modern sources. They describe a place, not proof that it looked the same in 1999.",
+ "exitCheck": {"mapExits":2,"agreeWithDatabase":1,"conflicting":[],"notStoredInDatabase":["to The Northern Plains of Karana"],"mapLabelsRejected":false},
+ "lifts": [],
+ "landmarks": [
+  {"name":"zone line to Qeynos Hills","kind":"exit","x":-74.1,"y":-61.1,"z":-7.8,"radius":350,"source":"map label"},
+  {"name":"zone line to The Northern Plains of Karana","kind":"exit","x":-15882.9,"y":-1392,"z":10.5,"radius":350,"source":"map label"},
+  {"name":"Innkeep Rislarn's shops","kind":"place","x":-4421,"y":326,"z":1.5,"radius":250,"source":"wiki map key, placed at the spawn point of innkeep rislarn"},
+  {"name":"Innkeep Danin's shops","kind":"place","x":-13004,"y":-1513,"z":17.1,"radius":250,"source":"wiki map key, placed at the spawn point of innkeep danin"},
+  {"name":"Linaya Sowlin's farm","kind":"place","x":-7638,"y":-3746,"z":2.2,"radius":250,"source":"wiki map key, placed at the spawn point of linaya sowlin"},
+  {"name":"Bandit camp","kind":"place","x":-7050,"y":890,"z":null,"radius":250,"source":"wiki map key with a printed /loc"},
+  {"name":"Ogre shrine","kind":"place","x":-9127,"y":-658,"z":53,"radius":250,"source":"wiki map key, placed at the spawn point of chief goonda"},
+  {"name":"McManus (barbarian) village","kind":"place","x":-8966,"y":-1900,"z":null,"radius":250,"source":"player map west_karana_lord_khan.jpg, printed /loc"},
+  {"name":"Miller farm","kind":"place","x":-5800,"y":-2600,"z":null,"radius":250,"source":"player map west_karana_lord_khan.jpg, printed /loc"},
+  {"name":"Crossroads","kind":"place","x":-4380,"y":-900,"z":null,"radius":250,"source":"player map west_karana_lord_khan.jpg, printed /loc"}
+ ]
+}

@@ -1,0 +1,829 @@
+{
+ "schemaVersion": 1,
+ "zone": "northkarana",
+ "stats": {
+  "takpPoints": 177,
+  "takpGroups": 45,
+  "takpGrids": 6,
+  "takpWaypoints": 63,
+  "peqPoints": 156,
+  "peqGrids": 105,
+  "samePlace": 39,
+  "multiEntryGroups": 12,
+  "linkedPools": 1,
+  "rares": 29,
+  "laterOnlyPoints": 8,
+  "flaggedPoints": 0,
+  "byKind": {
+   "mob": 74,
+   "animal": 67,
+   "guard": 7,
+   "questNpc": 9,
+   "merchant": 10,
+   "named": 6,
+   "invisibleTrigger": 3,
+   "trainer": 1
+  },
+  "issues": {
+   "floorMismatch": 14
+  }
+ },
+ "transform": {
+  "method": "share of spawn points with a surface 10 below to 3 above the origin in the extracted collision mesh, for all 8 axis conventions",
+  "verified": true,
+  "best": {
+   "sceneX": "-y",
+   "sceneZ": "x",
+   "supported": 169,
+   "tested": 177
+  },
+  "runnerUp": {
+   "sceneX": "x",
+   "sceneZ": "-y",
+   "supported": 70
+  },
+  "recommendedGameMetres": "(-y, z, x) * 0.3048"
+ },
+ "crossCheck": {
+  "eqAtlas": {
+   "url": "https://eqatlas.ca/northernkarana.html",
+   "textDate": "08/12/02",
+   "mapDate": "09/01/01",
+   "maintainerUpdated": null,
+   "types": [
+    "Lions and Lionesses",
+    "Lion Matriarchs",
+    "Lion Patriarchs",
+    "Pincer Beetles",
+    "Borer Beetles",
+    "Scythe Beetles",
+    "Shadow Wolves",
+    "Wintermist Wolves",
+    "Grizzly  Bears",
+    "Raiders",
+    "Werewolves",
+    "Ghouls",
+    "Griffawns",
+    "Griffenes",
+    "Griffins",
+    "Hill Giants",
+    "Treants"
+   ],
+   "notable": [
+    "Xanuusus",
+    "the Fangbreakers",
+    "Druid Trainer",
+    "Ashenpaw",
+    "Zahal the Vile",
+    "Griffin Grimfeather",
+    "Swiftclaw",
+    "Lieutenant Midraim",
+    "Silver Griffon"
+   ],
+   "unmatchedTypes": [
+    "Lion Matriarchs",
+    "Lion Patriarchs",
+    "Shadow Wolves",
+    "Wintermist Wolves",
+    "Werewolves",
+    "Griffenes",
+    "Griffins"
+   ],
+   "unmatchedNotable": [
+    "the Fangbreakers",
+    "Druid Trainer"
+   ]
+  },
+  "eqlWiki": {
+   "url": "https://eqlwiki.com/Northern_Plains_of_Karana",
+   "zoneSpawnTimer": "6:00",
+   "unmatchedNotable": [
+    "the Fangbreakers",
+    "Druid Trainer"
+   ]
+  },
+  "wikiTimerTable": "6:40",
+  "modalRespawnSeconds": 100
+ },
+ "scriptedSpawns": [
+  {
+   "call": "spawn2",
+   "npcTypeId": 13120,
+   "grid": 4,
+   "x": -1839,
+   "y": 829,
+   "z": 18,
+   "heading": 0,
+   "line": 51,
+   "source": "takp-quests",
+   "file": "northkarana/Watchman_Dexlin.lua",
+   "name": "a tiny skeleton"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 13120,
+   "grid": 4,
+   "x": -2149,
+   "y": 10351,
+   "z": 18,
+   "heading": 0,
+   "line": 52,
+   "source": "takp-quests",
+   "file": "northkarana/Watchman_Dexlin.lua",
+   "name": "a tiny skeleton"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 13120,
+   "grid": 4,
+   "x": -1713,
+   "y": 1075,
+   "z": 17,
+   "heading": 0,
+   "line": 53,
+   "source": "takp-quests",
+   "file": "northkarana/Watchman_Dexlin.lua",
+   "name": "a tiny skeleton"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 13120,
+   "grid": 4,
+   "x": -1690,
+   "y": 363,
+   "z": -7,
+   "heading": 0,
+   "line": 54,
+   "source": "takp-quests",
+   "file": "northkarana/Watchman_Dexlin.lua",
+   "name": "a tiny skeleton"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 13120,
+   "grid": 4,
+   "x": -2604,
+   "y": 222,
+   "z": -44,
+   "heading": 0,
+   "line": 55,
+   "source": "takp-quests",
+   "file": "northkarana/Watchman_Dexlin.lua",
+   "name": "a tiny skeleton"
+  },
+  {
+   "call": "unique_spawn",
+   "npcTypeId": 13042,
+   "grid": 0,
+   "x": -1560,
+   "y": 1450,
+   "z": 50,
+   "heading": 125.5,
+   "line": 4,
+   "source": "takp-quests",
+   "file": "northkarana/Zahal_the_Vile.lua",
+   "name": "Regis the Reverent"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": null,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 21,
+   "source": "peq-quests",
+   "file": "northkarana/a_dire_griffon.lua",
+   "name": null
+  },
+  {
+   "call": "unique_spawn",
+   "npcTypeId": 13123,
+   "grid": 109,
+   "x": 0,
+   "y": 0,
+   "z": -8,
+   "heading": null,
+   "line": 6,
+   "source": "peq-quests",
+   "file": "northkarana/player.lua",
+   "name": null
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 13120,
+   "grid": 106,
+   "x": -1839,
+   "y": 829,
+   "z": 18,
+   "heading": 0,
+   "line": 34,
+   "source": "peq-quests",
+   "file": "northkarana/Watchman_Dexlin.lua",
+   "name": "a tiny skeleton"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 13120,
+   "grid": 106,
+   "x": -2149,
+   "y": 10351,
+   "z": 18,
+   "heading": 0,
+   "line": 35,
+   "source": "peq-quests",
+   "file": "northkarana/Watchman_Dexlin.lua",
+   "name": "a tiny skeleton"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 13120,
+   "grid": 106,
+   "x": -1713,
+   "y": 1075,
+   "z": 17,
+   "heading": 0,
+   "line": 36,
+   "source": "peq-quests",
+   "file": "northkarana/Watchman_Dexlin.lua",
+   "name": "a tiny skeleton"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 13120,
+   "grid": 106,
+   "x": -1690,
+   "y": 363,
+   "z": -7,
+   "heading": 0,
+   "line": 37,
+   "source": "peq-quests",
+   "file": "northkarana/Watchman_Dexlin.lua",
+   "name": "a tiny skeleton"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 13120,
+   "grid": 106,
+   "x": -2604,
+   "y": 222,
+   "z": -44,
+   "heading": 0,
+   "line": 38,
+   "source": "peq-quests",
+   "file": "northkarana/Watchman_Dexlin.lua",
+   "name": "a tiny skeleton"
+  },
+  {
+   "call": "unique_spawn",
+   "npcTypeId": 13131,
+   "grid": 0,
+   "x": 345.57,
+   "y": 1290,
+   "z": 22.87,
+   "heading": 104,
+   "line": 58,
+   "source": "peq-quests",
+   "file": "northkarana/Xanuusus.lua",
+   "name": null
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 13042,
+   "grid": 0,
+   "x": -1560,
+   "y": 1450,
+   "z": 50,
+   "heading": 251,
+   "line": 4,
+   "source": "peq-quests",
+   "file": "northkarana/Zahal_the_Vile.lua",
+   "name": "Regis the Reverent"
+  }
+ ],
+ "scripts": [
+  {
+   "source": "takp-quests",
+   "file": "northkarana/a_tiny_skeleton.lua",
+   "npcName": "a tiny skeleton",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "northkarana/Bilbis_Briar.lua",
+   "npcName": "Bilbis Briar",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "northkarana/Brother_Nallin.lua",
+   "npcName": "Brother Nallin",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "northkarana/Bunu_Stoutheart.lua",
+   "npcName": "Bunu Stoutheart",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "northkarana/Capt_Linarius.lua",
+   "npcName": "Capt Linarius",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "northkarana/Cordelia_Minster.lua",
+   "npcName": "Cordelia Minster",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "northkarana/Cory_Bumbleye.lua",
+   "npcName": "Cory Bumbleye",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "northkarana/Ezmirella.lua",
+   "npcName": "Ezmirella",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "northkarana/Fixxin_Followig.lua",
+   "npcName": "Fixxin Followig",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "northkarana/Gorri_Fallstine.lua",
+   "npcName": "Gorri Fallstine",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "northkarana/Guard_Shilster.lua",
+   "npcName": "Guard Shilster",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "northkarana/Innkeep_James.lua",
+   "npcName": "Innkeep James",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "northkarana/Mrysila.lua",
+   "npcName": "Mrysila",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "northkarana/Nul_Aleswiller.lua",
+   "npcName": "Nul Aleswiller",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "northkarana/Romella.lua",
+   "npcName": "Romella",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "northkarana/Watchman_Dexlin.lua",
+   "npcName": "Watchman Dexlin",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "northkarana/withered_treant.lua",
+   "npcName": "withered treant",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "northkarana/Xanuusus.lua",
+   "npcName": "Xanuusus",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "northkarana/Zahal_the_Vile.lua",
+   "npcName": "Zahal the Vile",
+   "say": false,
+   "trade": false,
+   "death": true,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "northkarana/#a_plains_dragon.lua",
+   "npcName": "a plains dragon",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "northkarana/#Triathalon_Token.lua",
+   "npcName": "Triathalon Token",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "northkarana/a_dire_griffon.lua",
+   "npcName": "a dire griffon",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "northkarana/A_Mystic_Voice.lua",
+   "npcName": "A Mystic Voice",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "northkarana/A_Tainted_Beast.lua",
+   "npcName": "A Tainted Beast",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "northkarana/a_tiny_skeleton.lua",
+   "npcName": "a tiny skeleton",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "northkarana/Capt_Linarius.lua",
+   "npcName": "Capt Linarius",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "northkarana/Cordelia_Minster.lua",
+   "npcName": "Cordelia Minster",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "northkarana/Ezmirella.lua",
+   "npcName": "Ezmirella",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "northkarana/Fixxin_Followig.lua",
+   "npcName": "Fixxin Followig",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "northkarana/Flighty_Azure_Wisp.lua",
+   "npcName": "Flighty Azure Wisp",
+   "say": false,
+   "trade": false,
+   "death": true,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "northkarana/Gorri_Fallstine.lua",
+   "npcName": "Gorri Fallstine",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "northkarana/Guard_Bartley.lua",
+   "npcName": "Guard Bartley",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "northkarana/Guard_Fredrick.lua",
+   "npcName": "Guard Fredrick",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "northkarana/Guard_Oystin.lua",
+   "npcName": "Guard Oystin",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "northkarana/Guard_Shilster.lua",
+   "npcName": "Guard Shilster",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "northkarana/Guard_Stanard.lua",
+   "npcName": "Guard Stanard",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "northkarana/Guard_Westyn.lua",
+   "npcName": "Guard Westyn",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "northkarana/Mrysila.lua",
+   "npcName": "Mrysila",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "northkarana/Norrath_Scion.lua",
+   "npcName": "Norrath Scion",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": true
+  },
+  {
+   "source": "peq-quests",
+   "file": "northkarana/player.lua",
+   "npcName": "player",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "northkarana/Romi.pl",
+   "npcName": "Romi",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "northkarana/Watchman_Dexlin.lua",
+   "npcName": "Watchman Dexlin",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "northkarana/withered_treant.lua",
+   "npcName": "withered treant",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "northkarana/Xanuusus.lua",
+   "npcName": "Xanuusus",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "northkarana/Zahal_the_Vile.lua",
+   "npcName": "Zahal the Vile",
+   "say": false,
+   "trade": false,
+   "death": true,
+   "timer": false,
+   "signal": false
+  }
+ ],
+ "issues": [
+  {
+   "code": "floorMismatch",
+   "ref": "takp:342563",
+   "detail": "z 5.5, surfaces [-223.7,-10.1,676.3]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:342604",
+   "detail": "z 16.8, surfaces [-223.7,2,676.3]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:342615",
+   "detail": "z 1.4, surfaces [-223.7,-9.4,676.3]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:342646",
+   "detail": "z 3.9, surfaces [-223.7,-11.7,676.3]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:342648",
+   "detail": "z 0.8, surfaces [-223.7,-11.7,676.3]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:342650",
+   "detail": "z 20.3, surfaces [-223.7,-7.8,676.3]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:342701",
+   "detail": "z 6.25, surfaces [-223.7,-11.2,676.3]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:367948",
+   "detail": "z 24.7, surfaces [-223.7,-3.3,676.3]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:5817",
+   "detail": "z 3.75, surfaces [-223.7,-11.2,676.3]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:5908",
+   "detail": "z 6.3, surfaces [-223.7,-11.2,676.3]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:5920",
+   "detail": "z 24.75, surfaces [-223.7,-3.4,676.3]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:5927",
+   "detail": "z 20.25, surfaces [-223.7,-7.8,676.3]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:5953",
+   "detail": "z 28.88, surfaces [-223.7,13.9,676.3]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:58537",
+   "detail": "z 0, surfaces [-223.7,-11.2,676.3]"
+  }
+ ]
+}

@@ -1,0 +1,757 @@
+{
+ "schemaVersion": 1,
+ "zone": "cauldron",
+ "stats": {
+  "takpPoints": 95,
+  "takpGroups": 21,
+  "takpGrids": 1,
+  "takpWaypoints": 326,
+  "peqPoints": 70,
+  "peqGrids": 36,
+  "samePlace": 16,
+  "multiEntryGroups": 7,
+  "linkedPools": 1,
+  "rares": 8,
+  "laterOnlyPoints": 2,
+  "flaggedPoints": 0,
+  "byKind": {
+   "mob": 86,
+   "questNpc": 6,
+   "merchant": 1,
+   "named": 1,
+   "invisibleTrigger": 1
+  },
+  "issues": {
+   "floorMismatch": 4,
+   "duplicatePoint": 12
+  }
+ },
+ "transform": {
+  "method": "share of spawn points with a surface 10 below to 3 above the origin in the extracted collision mesh, for all 8 axis conventions",
+  "verified": true,
+  "best": {
+   "sceneX": "-y",
+   "sceneZ": "x",
+   "supported": 46,
+   "tested": 95
+  },
+  "runnerUp": {
+   "sceneX": "x",
+   "sceneZ": "y",
+   "supported": 4
+  },
+  "recommendedGameMetres": "(-y, z, x) * 0.3048"
+ },
+ "crossCheck": {
+  "eqAtlas": {
+   "url": "https://eqatlas.ca/dagnor.html",
+   "textDate": "06/03/01",
+   "mapDate": "11/2/99",
+   "maintainerUpdated": null,
+   "types": [
+    "Scalded Rats",
+    "Cauldron Rats",
+    "Shoal Serpents",
+    "Sandbar Serpents",
+    "Undertow  Skeletons",
+    "Orc Scouts",
+    "Aqua Goblins",
+    "Aqua Goblin Mariners",
+    "Aqua Goblin  Shamans",
+    "Aqua Goblin Bosuns",
+    "Aqua Goblin Tidal Lords"
+   ],
+   "notable": [
+    "Gundalthar Izuran",
+    "Barnacle Bones",
+    "Flotsam",
+    "Jetsam",
+    "Squallslither",
+    "Corium Darkblade",
+    "Dwigus Lowater",
+    "Bilge Farfathom",
+    "Exiled Legionnaire",
+    "Jinalis Andir"
+   ],
+   "unmatchedTypes": [],
+   "unmatchedNotable": [
+    "Gundalthar Izuran",
+    "Corium Darkblade"
+   ]
+  },
+  "eqlWiki": {
+   "url": "https://eqlwiki.com/Dagnor%27s_Cauldron",
+   "zoneSpawnTimer": null,
+   "unmatchedNotable": [
+    "Captain Klunga"
+   ]
+  },
+  "wikiTimerTable": null,
+  "modalRespawnSeconds": 360
+ },
+ "scriptedSpawns": [
+  {
+   "call": "unique_spawn",
+   "npcTypeId": 70072,
+   "grid": 0,
+   "x": -2133,
+   "y": -726,
+   "z": 156,
+   "heading": 0,
+   "line": 32,
+   "source": "takp-quests",
+   "file": "cauldron/Ghilanbiddle_Nylwadil.lua",
+   "name": "Captain Klunga"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": null,
+   "grid": 6,
+   "x": -974.5,
+   "y": 436.4,
+   "z": -343.8,
+   "heading": 58,
+   "line": 11,
+   "source": "peq-quests",
+   "file": "cauldron/#an_undertow_skeleton.pl",
+   "name": null
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": null,
+   "grid": 4,
+   "x": -1123.3,
+   "y": -1194.57,
+   "z": -98.32,
+   "heading": 244,
+   "line": 15,
+   "source": "peq-quests",
+   "file": "cauldron/#an_undertow_skeleton.pl",
+   "name": null
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": null,
+   "grid": 5,
+   "x": -296.37,
+   "y": -122.31,
+   "z": -349.32,
+   "heading": 244,
+   "line": 12,
+   "source": "peq-quests",
+   "file": "cauldron/#aqua_goblin_mariner.pl",
+   "name": null
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": null,
+   "grid": 6,
+   "x": -974.5,
+   "y": 436.4,
+   "z": -343.8,
+   "heading": 58,
+   "line": 12,
+   "source": "peq-quests",
+   "file": "cauldron/#aqua_goblin_shaman.pl",
+   "name": null
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": null,
+   "grid": 6,
+   "x": -974.5,
+   "y": 436.4,
+   "z": -343.8,
+   "heading": 58,
+   "line": 15,
+   "source": "peq-quests",
+   "file": "cauldron/#aqua_goblin_shaman.pl",
+   "name": null
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": null,
+   "grid": 4,
+   "x": -1123.3,
+   "y": -1194.57,
+   "z": -98.32,
+   "heading": 244,
+   "line": 19,
+   "source": "peq-quests",
+   "file": "cauldron/#aqua_goblin_shaman.pl",
+   "name": null
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": null,
+   "grid": 6,
+   "x": -974.5,
+   "y": 436.4,
+   "z": -343.8,
+   "heading": 58,
+   "line": 13,
+   "source": "peq-quests",
+   "file": "cauldron/#a_cauldron_rat.pl",
+   "name": null
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": null,
+   "grid": 6,
+   "x": -974.5,
+   "y": 436.4,
+   "z": -343.8,
+   "heading": 58,
+   "line": 16,
+   "source": "peq-quests",
+   "file": "cauldron/#a_cauldron_rat.pl",
+   "name": null
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": null,
+   "grid": 4,
+   "x": -1123.3,
+   "y": -1194.57,
+   "z": -98.32,
+   "heading": 244,
+   "line": 20,
+   "source": "peq-quests",
+   "file": "cauldron/#a_cauldron_rat.pl",
+   "name": null
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": null,
+   "grid": 5,
+   "x": -296.37,
+   "y": -122.31,
+   "z": -349.32,
+   "heading": 244,
+   "line": 15,
+   "source": "peq-quests",
+   "file": "cauldron/#Bilge_Farfathom.pl",
+   "name": null
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": null,
+   "grid": 6,
+   "x": -974.5,
+   "y": 436.4,
+   "z": -343.8,
+   "heading": 58,
+   "line": 18,
+   "source": "peq-quests",
+   "file": "cauldron/#Bilge_Farfathom.pl",
+   "name": null
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": null,
+   "grid": 7,
+   "x": -848.3,
+   "y": -184.8,
+   "z": 216.3,
+   "heading": 74.6,
+   "line": 21,
+   "source": "peq-quests",
+   "file": "cauldron/#Bilge_Farfathom.pl",
+   "name": null
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": null,
+   "grid": 8,
+   "x": 612.6,
+   "y": 625.2,
+   "z": 209,
+   "heading": 351.2,
+   "line": 24,
+   "source": "peq-quests",
+   "file": "cauldron/#Bilge_Farfathom.pl",
+   "name": null
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": null,
+   "grid": 5,
+   "x": -296.37,
+   "y": -122.31,
+   "z": -349.32,
+   "heading": 244,
+   "line": 15,
+   "source": "peq-quests",
+   "file": "cauldron/#The_Fabled_Bilge_Farfathom.pl",
+   "name": null
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": null,
+   "grid": 6,
+   "x": -974.5,
+   "y": 436.4,
+   "z": -343.8,
+   "heading": 58,
+   "line": 18,
+   "source": "peq-quests",
+   "file": "cauldron/#The_Fabled_Bilge_Farfathom.pl",
+   "name": null
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": null,
+   "grid": 7,
+   "x": -848.3,
+   "y": -184.8,
+   "z": 216.3,
+   "heading": 74.6,
+   "line": 21,
+   "source": "peq-quests",
+   "file": "cauldron/#The_Fabled_Bilge_Farfathom.pl",
+   "name": null
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": null,
+   "grid": 8,
+   "x": 612.6,
+   "y": 625.2,
+   "z": 209,
+   "heading": 351.2,
+   "line": 24,
+   "source": "peq-quests",
+   "file": "cauldron/#The_Fabled_Bilge_Farfathom.pl",
+   "name": null
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": null,
+   "grid": 6,
+   "x": -974.5,
+   "y": 436.4,
+   "z": -343.8,
+   "heading": 58,
+   "line": 12,
+   "source": "peq-quests",
+   "file": "cauldron/an_aqua_goblin_mariner.pl",
+   "name": null
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": null,
+   "grid": 6,
+   "x": -974.5,
+   "y": 436.4,
+   "z": -343.8,
+   "heading": 58,
+   "line": 15,
+   "source": "peq-quests",
+   "file": "cauldron/an_aqua_goblin_mariner.pl",
+   "name": null
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": null,
+   "grid": 4,
+   "x": -1123.3,
+   "y": -1194.57,
+   "z": -98.32,
+   "heading": 244,
+   "line": 19,
+   "source": "peq-quests",
+   "file": "cauldron/an_aqua_goblin_mariner.pl",
+   "name": null
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 70072,
+   "grid": 0,
+   "x": -2133.49,
+   "y": -727.05,
+   "z": 154.86,
+   "heading": 0,
+   "line": 38,
+   "source": "peq-quests",
+   "file": "cauldron/Ghilanbiddle_Nylwadil.lua",
+   "name": "Captain Klunga"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 70071,
+   "grid": 0,
+   "x": -1416,
+   "y": -1486,
+   "z": 52,
+   "heading": 26,
+   "line": 11,
+   "source": "peq-quests",
+   "file": "cauldron/Grimpl_Rustedcog.pl",
+   "name": null
+  }
+ ],
+ "scripts": [
+  {
+   "source": "takp-quests",
+   "file": "cauldron/#Llara.lua",
+   "npcName": "Llara",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "cauldron/Captain_Klunga.lua",
+   "npcName": "Captain Klunga",
+   "say": false,
+   "trade": true,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "cauldron/Conium_Darkblade.lua",
+   "npcName": "Conium Darkblade",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "cauldron/Elmion_Hendrys.lua",
+   "npcName": "Elmion Hendrys",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": true
+  },
+  {
+   "source": "takp-quests",
+   "file": "cauldron/Ghilanbiddle_Nylwadil.lua",
+   "npcName": "Ghilanbiddle Nylwadil",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": true
+  },
+  {
+   "source": "takp-quests",
+   "file": "cauldron/Jinalis_Andir.lua",
+   "npcName": "Jinalis Andir",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "cauldron/Nyrien_Lyrdarniel.lua",
+   "npcName": "Nyrien Lyrdarniel",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": true
+  },
+  {
+   "source": "takp-quests",
+   "file": "cauldron/Sigan_Ilbirkun.lua",
+   "npcName": "Sigan Ilbirkun",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "cauldron/#an_undertow_skeleton.pl",
+   "npcName": "an undertow skeleton",
+   "say": false,
+   "trade": false,
+   "death": true,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "cauldron/#aqua_goblin_mariner.pl",
+   "npcName": "aqua goblin mariner",
+   "say": false,
+   "trade": false,
+   "death": true,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "cauldron/#aqua_goblin_shaman.pl",
+   "npcName": "aqua goblin shaman",
+   "say": false,
+   "trade": false,
+   "death": true,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "cauldron/#a_cauldron_rat.pl",
+   "npcName": "a cauldron rat",
+   "say": false,
+   "trade": false,
+   "death": true,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "cauldron/#Bilge_Farfathom.pl",
+   "npcName": "Bilge Farfathom",
+   "say": false,
+   "trade": false,
+   "death": true,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "cauldron/#Captain_Klunga.pl",
+   "npcName": "Captain Klunga",
+   "say": false,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "cauldron/#Llara.lua",
+   "npcName": "Llara",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "cauldron/#The_Fabled_Bilge_Farfathom.pl",
+   "npcName": "The Fabled Bilge Farfathom",
+   "say": false,
+   "trade": false,
+   "death": true,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "cauldron/an_aqua_goblin_mariner.pl",
+   "npcName": "an aqua goblin mariner",
+   "say": false,
+   "trade": false,
+   "death": true,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "cauldron/Conium_Darkblade.lua",
+   "npcName": "Conium Darkblade",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "cauldron/Elmion_Hendrys.lua",
+   "npcName": "Elmion Hendrys",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": true
+  },
+  {
+   "source": "peq-quests",
+   "file": "cauldron/Ghilanbiddle_Nylwadil.lua",
+   "npcName": "Ghilanbiddle Nylwadil",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": true
+  },
+  {
+   "source": "peq-quests",
+   "file": "cauldron/Grimpl_Rustedcog.pl",
+   "npcName": "Grimpl Rustedcog",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "cauldron/Henai_Silentwalker.pl",
+   "npcName": "Henai Silentwalker",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "cauldron/Jinalis_Andir.lua",
+   "npcName": "Jinalis Andir",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "cauldron/Nyrien_Lyrdarniel.lua",
+   "npcName": "Nyrien Lyrdarniel",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": true
+  },
+  {
+   "source": "peq-quests",
+   "file": "cauldron/Praklion_of_the_Cauldron.lua",
+   "npcName": "Praklion of the Cauldron",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "cauldron/Sigan_Ilbirkun.lua",
+   "npcName": "Sigan Ilbirkun",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "cauldron/Symperbell_Moor.pl",
+   "npcName": "Symperbell Moor",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "cauldron/Treanik_Ireblade.lua",
+   "npcName": "Treanik Ireblade",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": true,
+   "signal": false
+  }
+ ],
+ "issues": [
+  {
+   "code": "floorMismatch",
+   "ref": "takp:326820",
+   "detail": "z 15, surfaces [-484.7,3.8,1199.2]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:326846",
+   "detail": "z 40.3, surfaces [-484.7,-461.9,29.8,1199.2]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:326880",
+   "detail": "z -6, surfaces [-484.7,-19.9,1199.2]"
+  },
+  {
+   "code": "duplicatePoint",
+   "ref": "takp:368109",
+   "detail": "same group and place as takp:326822"
+  },
+  {
+   "code": "duplicatePoint",
+   "ref": "takp:368110",
+   "detail": "same group and place as takp:326858"
+  },
+  {
+   "code": "duplicatePoint",
+   "ref": "takp:368111",
+   "detail": "same group and place as takp:326873"
+  },
+  {
+   "code": "duplicatePoint",
+   "ref": "takp:368112",
+   "detail": "same group and place as takp:326820"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:368112",
+   "detail": "z 15, surfaces [-484.7,3.8,1199.2]"
+  },
+  {
+   "code": "duplicatePoint",
+   "ref": "takp:368113",
+   "detail": "same group and place as takp:326825"
+  },
+  {
+   "code": "duplicatePoint",
+   "ref": "takp:368114",
+   "detail": "same group and place as takp:326871"
+  },
+  {
+   "code": "duplicatePoint",
+   "ref": "takp:368115",
+   "detail": "same group and place as takp:326837"
+  },
+  {
+   "code": "duplicatePoint",
+   "ref": "takp:368116",
+   "detail": "same group and place as takp:326833"
+  },
+  {
+   "code": "duplicatePoint",
+   "ref": "takp:368117",
+   "detail": "same group and place as takp:326861"
+  },
+  {
+   "code": "duplicatePoint",
+   "ref": "takp:368118",
+   "detail": "same group and place as takp:326876"
+  },
+  {
+   "code": "duplicatePoint",
+   "ref": "takp:368121",
+   "detail": "same group and place as takp:326831"
+  },
+  {
+   "code": "duplicatePoint",
+   "ref": "takp:368122",
+   "detail": "same group and place as takp:326828"
+  }
+ ]
+}

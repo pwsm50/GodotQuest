@@ -1,0 +1,623 @@
+{
+ "schemaVersion": 1,
+ "zone": "qrg",
+ "stats": {
+  "takpPoints": 60,
+  "takpGroups": 40,
+  "takpGrids": 12,
+  "takpWaypoints": 921,
+  "peqPoints": 55,
+  "peqGrids": 18,
+  "samePlace": 41,
+  "multiEntryGroups": 5,
+  "linkedPools": 0,
+  "rares": 6,
+  "laterOnlyPoints": 9,
+  "flaggedPoints": 0,
+  "byKind": {
+   "animal": 27,
+   "merchant": 12,
+   "questNpc": 11,
+   "trainer": 9,
+   "mob": 1
+  },
+  "issues": {
+   "missingGrid": 1
+  }
+ },
+ "transform": {
+  "method": "share of spawn points with a surface 10 below to 3 above the origin in the extracted collision mesh, for all 8 axis conventions",
+  "verified": true,
+  "best": {
+   "sceneX": "-y",
+   "sceneZ": "x",
+   "supported": 54,
+   "tested": 60
+  },
+  "runnerUp": {
+   "sceneX": "x",
+   "sceneZ": "-y",
+   "supported": 16
+  },
+  "recommendedGameMetres": "(-y, z, x) * 0.3048"
+ },
+ "crossCheck": {
+  "eqAtlas": {
+   "url": "https://eqatlas.ca/surefallglade.html",
+   "textDate": "07/19/00",
+   "mapDate": "07/24/02",
+   "maintainerUpdated": null,
+   "types": null,
+   "notable": null,
+   "unmatchedTypes": null,
+   "unmatchedNotable": null
+  },
+  "eqlWiki": {
+   "url": "https://eqlwiki.com/Surefall_Glade",
+   "zoneSpawnTimer": "6:40",
+   "unmatchedNotable": null
+  },
+  "wikiTimerTable": "6:40",
+  "modalRespawnSeconds": 1200
+ },
+ "scriptedSpawns": [],
+ "scripts": [
+  {
+   "source": "takp-quests",
+   "file": "qrg/Arrivae_Valleren.lua",
+   "npcName": "Arrivae Valleren",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qrg/a_poacher.lua",
+   "npcName": "a poacher",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qrg/Bren_Treeclimber.lua",
+   "npcName": "Bren Treeclimber",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qrg/Corun_Finisc.lua",
+   "npcName": "Corun Finisc",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qrg/Durvinna_Barkkis.lua",
+   "npcName": "Durvinna Barkkis",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qrg/Errin_Pinewhisper.lua",
+   "npcName": "Errin Pinewhisper",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qrg/Frannie.lua",
+   "npcName": "Frannie",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qrg/Frenway_Marthank.lua",
+   "npcName": "Frenway Marthank",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qrg/Gerael_Woodone.lua",
+   "npcName": "Gerael Woodone",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qrg/Gillarian_Naelev.lua",
+   "npcName": "Gillarian Naelev",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qrg/Grathin_Nilm.lua",
+   "npcName": "Grathin Nilm",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qrg/Gurrin_Nitestorm.lua",
+   "npcName": "Gurrin Nitestorm",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qrg/Hager_Sureshot.lua",
+   "npcName": "Hager Sureshot",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qrg/Jarse_Kedison.lua",
+   "npcName": "Jarse Kedison",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qrg/Jhaya_Wyndrunner.lua",
+   "npcName": "Jhaya Wyndrunner",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qrg/Krystal_Aspen.lua",
+   "npcName": "Krystal Aspen",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qrg/Larsk_Juton.lua",
+   "npcName": "Larsk Juton",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qrg/Lerian_Wyndrunner.lua",
+   "npcName": "Lerian Wyndrunner",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qrg/Mammoth.lua",
+   "npcName": "Mammoth",
+   "say": false,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qrg/Merdan_Fleetfoot.lua",
+   "npcName": "Merdan Fleetfoot",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qrg/Merona_Castekin.lua",
+   "npcName": "Merona Castekin",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qrg/Niera_Farbreeze.lua",
+   "npcName": "Niera Farbreeze",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qrg/Poacher.lua",
+   "npcName": "Poacher",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qrg/Qomber_Roblen.lua",
+   "npcName": "Qomber Roblen",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qrg/Raken.lua",
+   "npcName": "Raken",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qrg/Ran_Walker.lua",
+   "npcName": "Ran Walker",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qrg/Sallah.lua",
+   "npcName": "Sallah",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qrg/Salmekia_Treherth.lua",
+   "npcName": "Salmekia Treherth",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qrg/Sequea_Erthinon.lua",
+   "npcName": "Sequea Erthinon",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qrg/Sivina_Lutewhisper.lua",
+   "npcName": "Sivina Lutewhisper",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qrg/Talym_Shoontar.lua",
+   "npcName": "Talym Shoontar",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qrg/Te-Anara.lua",
+   "npcName": "Te-Anara",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qrg/Vesteri_Nomanoi.lua",
+   "npcName": "Vesteri Nomanoi",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "qrg/Bren_Treeclimber.lua",
+   "npcName": "Bren Treeclimber",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "qrg/Corun_Finisc.lua",
+   "npcName": "Corun Finisc",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "qrg/Errin_Pinewhisper.lua",
+   "npcName": "Errin Pinewhisper",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "qrg/Frenway_Marthank.lua",
+   "npcName": "Frenway Marthank",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "qrg/Gerael_Woodone.lua",
+   "npcName": "Gerael Woodone",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "qrg/Gillarian_Naelev.lua",
+   "npcName": "Gillarian Naelev",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "qrg/Gurrin_Nitestorm.lua",
+   "npcName": "Gurrin Nitestorm",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "qrg/Hager_Sureshot.lua",
+   "npcName": "Hager Sureshot",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "qrg/Jhaya_Wyndrunner.lua",
+   "npcName": "Jhaya Wyndrunner",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "qrg/Larsk_Juton.lua",
+   "npcName": "Larsk Juton",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "qrg/Lerian_Wyndrunner.lua",
+   "npcName": "Lerian Wyndrunner",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "qrg/Mammoth.lua",
+   "npcName": "Mammoth",
+   "say": false,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "qrg/Merdan_Fleetfoot.lua",
+   "npcName": "Merdan Fleetfoot",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "qrg/Merona_Castekin.lua",
+   "npcName": "Merona Castekin",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "qrg/Narwkend_Falgon.lua",
+   "npcName": "Narwkend Falgon",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "qrg/Niera_Farbreeze.lua",
+   "npcName": "Niera Farbreeze",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "qrg/player.lua",
+   "npcName": "player",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "qrg/Qaelin_Hailstorm.lua",
+   "npcName": "Qaelin Hailstorm",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "qrg/Salmekia_Treherth.lua",
+   "npcName": "Salmekia Treherth",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "qrg/Sivina_Lutewhisper.lua",
+   "npcName": "Sivina Lutewhisper",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "qrg/TeAnara.lua",
+   "npcName": "TeAnara",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "qrg/Vesteri_Nomanoi.lua",
+   "npcName": "Vesteri Nomanoi",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  }
+ ],
+ "issues": [
+  {
+   "code": "missingGrid",
+   "ref": "takp:grid 14",
+   "detail": "no waypoints"
+  }
+ ]
+}

@@ -1,0 +1,481 @@
+{
+ "schemaVersion": 1,
+ "zone": "crushbone",
+ "stats": {
+  "takpPoints": 101,
+  "takpGroups": 38,
+  "takpGrids": 7,
+  "takpWaypoints": 174,
+  "peqPoints": 103,
+  "peqGrids": 8,
+  "samePlace": 95,
+  "multiEntryGroups": 21,
+  "linkedPools": 0,
+  "rares": 10,
+  "laterOnlyPoints": 3,
+  "flaggedPoints": 0,
+  "byKind": {
+   "mob": 96,
+   "named": 3,
+   "questNpc": 1,
+   "guard": 1
+  },
+  "issues": {
+   "weightSum": 2
+  }
+ },
+ "transform": {
+  "method": "share of spawn points with a surface 10 below to 3 above the origin in the extracted collision mesh, for all 8 axis conventions",
+  "verified": true,
+  "best": {
+   "sceneX": "-y",
+   "sceneZ": "x",
+   "supported": 101,
+   "tested": 101
+  },
+  "runnerUp": {
+   "sceneX": "x",
+   "sceneZ": "-y",
+   "supported": 27
+  },
+  "recommendedGameMetres": "(-y, z, x) * 0.3048"
+ },
+ "crossCheck": {
+  "eqAtlas": {
+   "url": "https://eqatlas.ca/crushbone",
+   "textDate": null,
+   "mapDate": null,
+   "maintainerUpdated": "Aug 18th, 2020",
+   "types": [
+    "Orc Pawns",
+    "Orc Centurions",
+    "Orc Legionnaires",
+    "Orc Trainers",
+    "Orc Slavers",
+    "Orc Oracles",
+    "Orc Emissary",
+    "Emporer Crush",
+    "Orc Prophet",
+    "Orc Royal Guard",
+    "Orc Taskmaster",
+    "Orc Warlord"
+   ],
+   "notable": [
+    "Ambassador D'Vinn",
+    "Lord Darish",
+    "Rondo Dunfire",
+    "Retion Brenclog",
+    "Emperor Crush",
+    "The Prophet"
+   ],
+   "unmatchedTypes": [
+    "Emporer Crush"
+   ],
+   "unmatchedNotable": [
+    "Ambassador D'Vinn",
+    "Retion Brenclog"
+   ]
+  },
+  "eqlWiki": {
+   "url": "https://eqlwiki.com/Crushbone",
+   "zoneSpawnTimer": "9:00",
+   "unmatchedNotable": [
+    "Bloodgurgler",
+    "Bonefire",
+    "Chokehold",
+    "Marrowbane"
+   ]
+  },
+  "wikiTimerTable": "9:00",
+  "modalRespawnSeconds": 600
+ },
+ "scriptedSpawns": [
+  {
+   "call": "unique_spawn",
+   "npcTypeId": 58060,
+   "grid": 21,
+   "x": 166.4,
+   "y": 153.3,
+   "z": 18.2,
+   "heading": 384,
+   "line": 6,
+   "source": "peq-quests",
+   "file": "crushbone/player.lua",
+   "name": "Kelynn"
+  }
+ ],
+ "scripts": [
+  {
+   "source": "takp-quests",
+   "file": "crushbone/an_elven_priest.lua",
+   "npcName": "an elven priest",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "crushbone/an_elven_slave.lua",
+   "npcName": "an elven slave",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "crushbone/a_dwarven_slave.lua",
+   "npcName": "a dwarven slave",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "crushbone/a_dwarven_smith.lua",
+   "npcName": "a dwarven smith",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "crushbone/Kelynn.lua",
+   "npcName": "Kelynn",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "crushbone/Lord_Darish.lua",
+   "npcName": "Lord Darish",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "crushbone/orc_centurion.lua",
+   "npcName": "orc centurion",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "crushbone/orc_emissary.lua",
+   "npcName": "orc emissary",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "crushbone/Orc_Scoutsman.lua",
+   "npcName": "Orc Scoutsman",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "crushbone/orc_slaver.lua",
+   "npcName": "orc slaver",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "crushbone/orc_taskmaster.lua",
+   "npcName": "orc taskmaster",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "crushbone/orc_trainer.lua",
+   "npcName": "orc trainer",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "crushbone/Orc_Warden.lua",
+   "npcName": "Orc Warden",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "crushbone/orc_warlord.lua",
+   "npcName": "orc warlord",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "crushbone/Retlon_Brenclog.lua",
+   "npcName": "Retlon Brenclog",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "crushbone/royal_guard.lua",
+   "npcName": "royal guard",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "crushbone/The_Prophet.lua",
+   "npcName": "The Prophet",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "crushbone/#Orc_Messenger.lua",
+   "npcName": "Orc Messenger",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "crushbone/an_elven_priest.lua",
+   "npcName": "an elven priest",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "crushbone/an_elven_slave.lua",
+   "npcName": "an elven slave",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "crushbone/a_dwarven_slave.lua",
+   "npcName": "a dwarven slave",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "crushbone/a_dwarven_smith.lua",
+   "npcName": "a dwarven smith",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "crushbone/Kelynn.lua",
+   "npcName": "Kelynn",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "crushbone/Lord_Darish.lua",
+   "npcName": "Lord Darish",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "crushbone/orc_centurion.lua",
+   "npcName": "orc centurion",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "crushbone/orc_emissary.lua",
+   "npcName": "orc emissary",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "crushbone/Orc_Scoutsman.lua",
+   "npcName": "Orc Scoutsman",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "crushbone/orc_slaver.lua",
+   "npcName": "orc slaver",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "crushbone/orc_taskmaster.lua",
+   "npcName": "orc taskmaster",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "crushbone/orc_trainer.lua",
+   "npcName": "orc trainer",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "crushbone/Orc_Warden.lua",
+   "npcName": "Orc Warden",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "crushbone/orc_warlord.lua",
+   "npcName": "orc warlord",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "crushbone/player.lua",
+   "npcName": "player",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "crushbone/Retlon_Brenclog.lua",
+   "npcName": "Retlon Brenclog",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "crushbone/royal_guard.lua",
+   "npcName": "royal guard",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "crushbone/The_Prophet.lua",
+   "npcName": "The Prophet",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  }
+ ],
+ "issues": [
+  {
+   "code": "weightSum",
+   "ref": "peq:55",
+   "detail": "raw weights total 95"
+  },
+  {
+   "code": "weightSum",
+   "ref": "peq:21512",
+   "detail": "raw weights total 98"
+  }
+ ]
+}

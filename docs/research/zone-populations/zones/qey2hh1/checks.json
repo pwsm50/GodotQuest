@@ -1,0 +1,1451 @@
+{
+ "schemaVersion": 1,
+ "zone": "qey2hh1",
+ "stats": {
+  "takpPoints": 287,
+  "takpGroups": 80,
+  "takpGrids": 16,
+  "takpWaypoints": 137,
+  "peqPoints": 295,
+  "peqGrids": 180,
+  "samePlace": 97,
+  "multiEntryGroups": 17,
+  "linkedPools": 0,
+  "rares": 59,
+  "laterOnlyPoints": 16,
+  "flaggedPoints": 0,
+  "byKind": {
+   "animal": 150,
+   "mob": 71,
+   "guard": 11,
+   "questNpc": 22,
+   "trainer": 1,
+   "merchant": 20,
+   "invisibleTrigger": 2,
+   "named": 10
+  },
+  "issues": {
+   "weightSum": 7,
+   "floorMismatch": 2
+  }
+ },
+ "transform": {
+  "method": "share of spawn points with a surface 10 below to 3 above the origin in the extracted collision mesh, for all 8 axis conventions",
+  "verified": true,
+  "best": {
+   "sceneX": "-y",
+   "sceneZ": "x",
+   "supported": 286,
+   "tested": 287
+  },
+  "runnerUp": {
+   "sceneX": "y",
+   "sceneZ": "x",
+   "supported": 19
+  },
+  "recommendedGameMetres": "(-y, z, x) * 0.3048"
+ },
+ "crossCheck": {
+  "eqAtlas": {
+   "url": "https://eqatlas.ca/westernkarana.html",
+   "textDate": "11/29/00",
+   "mapDate": "11/29/00",
+   "maintainerUpdated": null,
+   "types": [
+    "Farmers",
+    "Young Lions and Lionesses",
+    "Lions and Lionesses",
+    "Brown Bears",
+    "Grizzly Bears",
+    "Mist Wolves",
+    "Grey Wolves",
+    "Fire Beetles",
+    "Giant Scarabs",
+    "Giant Spiders",
+    "Will-o-Wisps",
+    "Scarecrows",
+    "Werewolves",
+    "Hill Giants",
+    "Treants",
+    "Ogre Guards",
+    "Priestesses",
+    "and Shamans",
+    "Bandits",
+    "Brigands",
+    "Skeletons",
+    "Zombies",
+    "Ghouls"
+   ],
+   "notable": [
+    "Qeynos guards",
+    "Brothers Trintle",
+    "Chintle",
+    "and Estle",
+    "the Miller  family",
+    "Froon and Choon",
+    "Chief Goonda",
+    "Frostbite",
+    "Gindlin Tox Fodder",
+    "Ghoul Messenger",
+    "Thracken Grifton"
+   ],
+   "unmatchedTypes": [
+    "Grey Wolves",
+    "Giant Scarabs",
+    "Will-o-Wisps",
+    "Priestesses",
+    "Zombies"
+   ],
+   "unmatchedNotable": [
+    "Qeynos guards",
+    "Brothers Trintle",
+    "the Miller  family",
+    "Froon and Choon",
+    "Gindlin Tox Fodder",
+    "Thracken Grifton"
+   ]
+  },
+  "eqlWiki": {
+   "url": "https://eqlwiki.com/Western_Plains_of_Karana",
+   "zoneSpawnTimer": "6:40",
+   "unmatchedNotable": [
+    "the Miller family",
+    "Thrackin Griften"
+   ]
+  },
+  "wikiTimerTable": "6:40",
+  "modalRespawnSeconds": 160
+ },
+ "scriptedSpawns": [
+  {
+   "call": "unique_spawn",
+   "npcTypeId": 12001,
+   "grid": 0,
+   "x": -11512,
+   "y": 763,
+   "z": 16,
+   "heading": 135,
+   "line": 20,
+   "source": "takp-quests",
+   "file": "qey2hh1/Chrislin_Baker.lua",
+   "name": "Thrackin Griften"
+  },
+  {
+   "call": "unique_spawn",
+   "npcTypeId": null,
+   "grid": 11,
+   "x": null,
+   "y": null,
+   "z": 10,
+   "heading": 0,
+   "line": 34,
+   "source": "takp-quests",
+   "file": "qey2hh1/Frostbite.lua",
+   "name": null
+  },
+  {
+   "call": "unique_spawn",
+   "npcTypeId": 12181,
+   "grid": 0,
+   "x": -8000,
+   "y": -3400,
+   "z": 23,
+   "heading": 102.9,
+   "line": 34,
+   "source": "takp-quests",
+   "file": "qey2hh1/Linaya_Sowlin.lua",
+   "name": "Draze Slashyn"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 12173,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 8,
+   "source": "takp-quests",
+   "file": "qey2hh1/Maligar.lua",
+   "name": "Maligars Enraged Doppleganger"
+  },
+  {
+   "call": "unique_spawn",
+   "npcTypeId": 12005,
+   "grid": 0,
+   "x": -15467,
+   "y": 1118,
+   "z": 21,
+   "heading": 0,
+   "line": 11,
+   "source": "takp-quests",
+   "file": "qey2hh1/Yiz_Pon.lua",
+   "name": "a Splitpaw assassin"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 12183,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": 256,
+   "line": 20,
+   "source": "peq-quests",
+   "file": "qey2hh1/#Yuanda.lua",
+   "name": "a bandit"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 12183,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": 256,
+   "line": 21,
+   "source": "peq-quests",
+   "file": "qey2hh1/#Yuanda.lua",
+   "name": "a bandit"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 12183,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": 256,
+   "line": 22,
+   "source": "peq-quests",
+   "file": "qey2hh1/#Yuanda.lua",
+   "name": "a bandit"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 12183,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": 256,
+   "line": 23,
+   "source": "peq-quests",
+   "file": "qey2hh1/#Yuanda.lua",
+   "name": "a bandit"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 12184,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": 256,
+   "line": 24,
+   "source": "peq-quests",
+   "file": "qey2hh1/#Yuanda.lua",
+   "name": "a bandit"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 12185,
+   "grid": 186,
+   "x": -11080,
+   "y": -2920,
+   "z": 38,
+   "heading": 0,
+   "line": 15,
+   "source": "peq-quests",
+   "file": "qey2hh1/12183.pl",
+   "name": "a bandit"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 12185,
+   "grid": 186,
+   "x": -11080,
+   "y": -2920,
+   "z": 38,
+   "heading": 0,
+   "line": 13,
+   "source": "peq-quests",
+   "file": "qey2hh1/12184.pl",
+   "name": "a bandit"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 12172,
+   "grid": 0,
+   "x": -11570,
+   "y": 878,
+   "z": 14,
+   "heading": 270,
+   "line": 21,
+   "source": "peq-quests",
+   "file": "qey2hh1/Chrislin_Baker.lua",
+   "name": "a large fire beetle"
+  },
+  {
+   "call": "unique_spawn",
+   "npcTypeId": null,
+   "grid": 188,
+   "x": null,
+   "y": null,
+   "z": 10,
+   "heading": 0,
+   "line": 25,
+   "source": "peq-quests",
+   "file": "qey2hh1/Frostbite.lua",
+   "name": null
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 12181,
+   "grid": 0,
+   "x": -8000,
+   "y": -3400,
+   "z": 23,
+   "heading": 205.8,
+   "line": 36,
+   "source": "peq-quests",
+   "file": "qey2hh1/Linaya_Sowlin.lua",
+   "name": "Draze Slashyn"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 12173,
+   "grid": 0,
+   "x": -10909,
+   "y": 1260,
+   "z": 209,
+   "heading": 272,
+   "line": 12,
+   "source": "peq-quests",
+   "file": "qey2hh1/Maligar.pl",
+   "name": "Maligars Enraged Doppleganger"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 12182,
+   "grid": 0,
+   "x": -15188.57,
+   "y": 1270.43,
+   "z": 68.72,
+   "heading": 218,
+   "line": 14,
+   "source": "peq-quests",
+   "file": "qey2hh1/Yiz_Pon.lua",
+   "name": "a bandit"
+  }
+ ],
+ "scripts": [
+  {
+   "source": "takp-quests",
+   "file": "qey2hh1/a_wandering_spirit.lua",
+   "npcName": "a wandering spirit",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qey2hh1/Basil.lua",
+   "npcName": "Basil",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qey2hh1/Brenzl_McMannus.lua",
+   "npcName": "Brenzl McMannus",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qey2hh1/Brother_Chintle.lua",
+   "npcName": "Brother Chintle",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qey2hh1/Brother_Estle.lua",
+   "npcName": "Brother Estle",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qey2hh1/Brother_Trintle.lua",
+   "npcName": "Brother Trintle",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qey2hh1/Chief_Goonda.lua",
+   "npcName": "Chief Goonda",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qey2hh1/Chrislin_Baker.lua",
+   "npcName": "Chrislin Baker",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qey2hh1/Cleet_Miller.lua",
+   "npcName": "Cleet Miller",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qey2hh1/Cleet_Miller_Jr.lua",
+   "npcName": "Cleet Miller Jr",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qey2hh1/Draze_Slashyn.lua",
+   "npcName": "Draze Slashyn",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qey2hh1/Einhorst_McMannus.lua",
+   "npcName": "Einhorst McMannus",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qey2hh1/Frostbite.lua",
+   "npcName": "Frostbite",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": true,
+   "signal": true
+  },
+  {
+   "source": "takp-quests",
+   "file": "qey2hh1/Furball_Miller.lua",
+   "npcName": "Furball Miller",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qey2hh1/Ghoul_Messenger.lua",
+   "npcName": "Ghoul Messenger",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qey2hh1/Gindlin_Toxfodder.lua",
+   "npcName": "Gindlin Toxfodder",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qey2hh1/Gomo_Limerin.lua",
+   "npcName": "Gomo Limerin",
+   "say": true,
+   "trade": false,
+   "death": true,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qey2hh1/Grebin_Sneztop.lua",
+   "npcName": "Grebin Sneztop",
+   "say": true,
+   "trade": false,
+   "death": true,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qey2hh1/GuardTrig.lua",
+   "npcName": "GuardTrig",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qey2hh1/Guard_Donlan.lua",
+   "npcName": "Guard Donlan",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": true
+  },
+  {
+   "source": "takp-quests",
+   "file": "qey2hh1/Guard_McCluskey.lua",
+   "npcName": "Guard McCluskey",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": true
+  },
+  {
+   "source": "takp-quests",
+   "file": "qey2hh1/Habastash_Gikin.lua",
+   "npcName": "Habastash Gikin",
+   "say": true,
+   "trade": false,
+   "death": true,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qey2hh1/Henina_Miller.lua",
+   "npcName": "Henina Miller",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qey2hh1/Innkeep_Danin.lua",
+   "npcName": "Innkeep Danin",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qey2hh1/Innkeep_Rislarn.lua",
+   "npcName": "Innkeep Rislarn",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qey2hh1/Junth_McMannus.lua",
+   "npcName": "Junth McMannus",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qey2hh1/Kobot_Dellin.lua",
+   "npcName": "Kobot Dellin",
+   "say": true,
+   "trade": false,
+   "death": true,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qey2hh1/Konia_Swiftfoot.lua",
+   "npcName": "Konia Swiftfoot",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qey2hh1/Kyle_Rinlin.lua",
+   "npcName": "Kyle Rinlin",
+   "say": true,
+   "trade": false,
+   "death": true,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qey2hh1/Lander_Billkin.lua",
+   "npcName": "Lander Billkin",
+   "say": true,
+   "trade": false,
+   "death": true,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qey2hh1/Lars_McMannus.lua",
+   "npcName": "Lars McMannus",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qey2hh1/Lempeck_Hargrin.lua",
+   "npcName": "Lempeck Hargrin",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qey2hh1/Linaya_Sowlin.lua",
+   "npcName": "Linaya Sowlin",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qey2hh1/Maldin_the_Old.lua",
+   "npcName": "Maldin the Old",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qey2hh1/Maligar.lua",
+   "npcName": "Maligar",
+   "say": false,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qey2hh1/Minda.lua",
+   "npcName": "Minda",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qey2hh1/Minya_Coldtoes.lua",
+   "npcName": "Minya Coldtoes",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qey2hh1/Misla_McMannus.lua",
+   "npcName": "Misla McMannus",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qey2hh1/Mistrana_Two_Notes.lua",
+   "npcName": "Mistrana Two Notes",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qey2hh1/Misty_Storyswapper.lua",
+   "npcName": "Misty Storyswapper",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": true
+  },
+  {
+   "source": "takp-quests",
+   "file": "qey2hh1/Paglan.lua",
+   "npcName": "Paglan",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qey2hh1/Parcil_Vinder.lua",
+   "npcName": "Parcil Vinder",
+   "say": true,
+   "trade": false,
+   "death": true,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qey2hh1/Quegin_Hadder.lua",
+   "npcName": "Quegin Hadder",
+   "say": true,
+   "trade": false,
+   "death": true,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qey2hh1/Renux_Herkanor.lua",
+   "npcName": "Renux Herkanor",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qey2hh1/Rongol.lua",
+   "npcName": "Rongol",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qey2hh1/Ronly_Jogmill.lua",
+   "npcName": "Ronly Jogmill",
+   "say": true,
+   "trade": false,
+   "death": true,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qey2hh1/Ryshon_Hunsti.lua",
+   "npcName": "Ryshon Hunsti",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qey2hh1/Sera_McMannus.lua",
+   "npcName": "Sera McMannus",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": true
+  },
+  {
+   "source": "takp-quests",
+   "file": "qey2hh1/Tolony_Marle.lua",
+   "npcName": "Tolony Marle",
+   "say": true,
+   "trade": false,
+   "death": true,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qey2hh1/Tukk.lua",
+   "npcName": "Tukk",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qey2hh1/Ulrich_McMannus.lua",
+   "npcName": "Ulrich McMannus",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qey2hh1/Vilnius_the_Small.lua",
+   "npcName": "Vilnius the Small",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qey2hh1/Yiz_Pon.lua",
+   "npcName": "Yiz Pon",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "qey2hh1/#Shady_Bandit.lua",
+   "npcName": "Shady Bandit",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "qey2hh1/#Yuanda.lua",
+   "npcName": "Yuanda",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "qey2hh1/12183.pl",
+   "npcName": "",
+   "say": false,
+   "trade": false,
+   "death": true,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "qey2hh1/12184.pl",
+   "npcName": "",
+   "say": false,
+   "trade": false,
+   "death": true,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "qey2hh1/a_bandit.lua",
+   "npcName": "a bandit",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "qey2hh1/a_wandering_spirit.lua",
+   "npcName": "a wandering spirit",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "qey2hh1/Basil.lua",
+   "npcName": "Basil",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "qey2hh1/Brother_Estle.lua",
+   "npcName": "Brother Estle",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "qey2hh1/Caninel.lua",
+   "npcName": "Caninel",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "qey2hh1/Chrislin_Baker.lua",
+   "npcName": "Chrislin Baker",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "qey2hh1/Draze_Slashyn.lua",
+   "npcName": "Draze Slashyn",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "qey2hh1/Einhorst_McMannus.lua",
+   "npcName": "Einhorst McMannus",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "qey2hh1/Frostbite.lua",
+   "npcName": "Frostbite",
+   "say": false,
+   "trade": true,
+   "death": false,
+   "timer": true,
+   "signal": true
+  },
+  {
+   "source": "peq-quests",
+   "file": "qey2hh1/Furball_Miller.lua",
+   "npcName": "Furball Miller",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "qey2hh1/Gindlin_Toxfodder.lua",
+   "npcName": "Gindlin Toxfodder",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "qey2hh1/Gomo_Limerin.lua",
+   "npcName": "Gomo Limerin",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "qey2hh1/Grebin_Sneztop.lua",
+   "npcName": "Grebin Sneztop",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "qey2hh1/Guard_Ason.lua",
+   "npcName": "Guard Ason",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "qey2hh1/Guard_Gregor.lua",
+   "npcName": "Guard Gregor",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "qey2hh1/Guard_Justyn.lua",
+   "npcName": "Guard Justyn",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "qey2hh1/Guard_Kilson.lua",
+   "npcName": "Guard Kilson",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "qey2hh1/Guard_Pryde.lua",
+   "npcName": "Guard Pryde",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "qey2hh1/Habastash_Gikin.lua",
+   "npcName": "Habastash Gikin",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "qey2hh1/Henina_Miller.lua",
+   "npcName": "Henina Miller",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "qey2hh1/Innkeep_Rislarn.lua",
+   "npcName": "Innkeep Rislarn",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "qey2hh1/Kobot_Dellin.lua",
+   "npcName": "Kobot Dellin",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "qey2hh1/Konia_Swiftfoot.lua",
+   "npcName": "Konia Swiftfoot",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "qey2hh1/Kyle_Rinlin.lua",
+   "npcName": "Kyle Rinlin",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "qey2hh1/Lander_Billkin.lua",
+   "npcName": "Lander Billkin",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "qey2hh1/Lempeck_Hargrin.lua",
+   "npcName": "Lempeck Hargrin",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "qey2hh1/Linaya_Sowlin.lua",
+   "npcName": "Linaya Sowlin",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "qey2hh1/Maligar.pl",
+   "npcName": "Maligar",
+   "say": false,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "qey2hh1/Melaara_Tenwinds.lua",
+   "npcName": "Melaara Tenwinds",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "qey2hh1/Minda.lua",
+   "npcName": "Minda",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "qey2hh1/Misla_McMannus.lua",
+   "npcName": "Misla McMannus",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "qey2hh1/Mistrana_Two_Notes.lua",
+   "npcName": "Mistrana Two Notes",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "qey2hh1/Misty_Storyswapper.lua",
+   "npcName": "Misty Storyswapper",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "qey2hh1/Mystik.lua",
+   "npcName": "Mystik",
+   "say": true,
+   "trade": false,
+   "death": true,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "qey2hh1/Paglan.lua",
+   "npcName": "Paglan",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "qey2hh1/Parcil_Vinder.lua",
+   "npcName": "Parcil Vinder",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "qey2hh1/player.lua",
+   "npcName": "player",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "qey2hh1/Quegin_Hadder.lua",
+   "npcName": "Quegin Hadder",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "qey2hh1/Renux_Herkanor.pl",
+   "npcName": "Renux Herkanor",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "qey2hh1/Rongol.lua",
+   "npcName": "Rongol",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "qey2hh1/Ronly_Jogmill.lua",
+   "npcName": "Ronly Jogmill",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "qey2hh1/Ryshon_Hunsti.lua",
+   "npcName": "Ryshon Hunsti",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "qey2hh1/Scary_Miller.lua",
+   "npcName": "Scary Miller",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "qey2hh1/Tarnic_McWillows.lua",
+   "npcName": "Tarnic McWillows",
+   "say": false,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "qey2hh1/Tolony_Marle.lua",
+   "npcName": "Tolony Marle",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "qey2hh1/Tukk.lua",
+   "npcName": "Tukk",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "qey2hh1/Ulrich_McMannus.lua",
+   "npcName": "Ulrich McMannus",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "qey2hh1/Vilnius_the_Small.lua",
+   "npcName": "Vilnius the Small",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "qey2hh1/Yiz_Pon.lua",
+   "npcName": "Yiz Pon",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  }
+ ],
+ "issues": [
+  {
+   "code": "weightSum",
+   "ref": "takp:g12031",
+   "detail": "raw weights total 118"
+  },
+  {
+   "code": "weightSum",
+   "ref": "takp:g12025",
+   "detail": "raw weights total 140"
+  },
+  {
+   "code": "weightSum",
+   "ref": "takp:g12120",
+   "detail": "raw weights total 164"
+  },
+  {
+   "code": "weightSum",
+   "ref": "takp:g12121",
+   "detail": "raw weights total 200"
+  },
+  {
+   "code": "weightSum",
+   "ref": "takp:g448162",
+   "detail": "raw weights total 200"
+  },
+  {
+   "code": "weightSum",
+   "ref": "peq:3957",
+   "detail": "raw weights total 80"
+  },
+  {
+   "code": "weightSum",
+   "ref": "peq:4111",
+   "detail": "raw weights total 50"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:347726",
+   "detail": "z 11.8, surfaces [-130.8,-5.6,660.1]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:3946",
+   "detail": "z 41.1, surfaces [-130.8,23.7,660.1]"
+  }
+ ]
+}

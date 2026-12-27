@@ -1,0 +1,18 @@
+{
+ "schemaVersion": 1,
+ "zone": "lavastorm",
+ "axes": "server X, Y, Z",
+ "notes": "Landmark names from map labels and wiki keys come from later or modern sources. They describe a place, not proof that it looked the same in 1999.",
+ "exitCheck": {"mapExits":5,"agreeWithDatabase":5,"conflicting":[],"notStoredInDatabase":[],"mapLabelsRejected":false},
+ "lifts": [],
+ "landmarks": [
+  {"name":"zone line to Nektulos Forest","kind":"exit","x":-158.9,"y":-2058.1,"z":-20.4,"radius":143,"source":"map label"},
+  {"name":"zone line to Najena","kind":"exit","x":-1037.9,"y":-940.8,"z":11.8,"radius":143,"source":"map label"},
+  {"name":"zone line to Solusek's Eye (SolA)","kind":"exit","x":226.6,"y":795.9,"z":126.3,"radius":143,"source":"map label"},
+  {"name":"zone line to Nagafen's Lair (SolB)","kind":"exit","x":484.9,"y":915.4,"z":50.9,"radius":143,"source":"map label"},
+  {"name":"zone line to The Temple of Solusek Ro","kind":"exit","x":327.9,"y":1339.1,"z":144.9,"radius":143,"source":"map label"},
+  {"name":"Goblin Camp","kind":"place","x":-77,"y":-410,"z":110.7,"radius":102,"source":"wiki map key, placed at the spawn point of hykallen"},
+  {"name":"Druid ring","kind":"place","x":1300,"y":980,"z":null,"radius":102,"source":"player map lavastorm_lord_khan.jpg, printed /loc"},
+  {"name":"Goblin camp","kind":"place","x":500,"y":770,"z":null,"radius":102,"source":"player map lavastorm_lord_khan.jpg, printed /loc"}
+ ]
+}

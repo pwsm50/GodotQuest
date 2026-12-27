@@ -1,0 +1,17 @@
+{
+ "schemaVersion": 1,
+ "zone": "akanon",
+ "axes": "server X, Y, Z",
+ "notes": "Landmark names from map labels and wiki keys come from later or modern sources. They describe a place, not proof that it looked the same in 1999.",
+ "exitCheck": {"mapExits":1,"agreeWithDatabase":1,"conflicting":[],"notStoredInDatabase":[],"mapLabelsRejected":false},
+ "lifts": [],
+ "landmarks": [
+  {"name":"zone line to The Steamfont Mountains","kind":"exit","x":-78.5,"y":61.4,"z":-0.8,"radius":105,"source":"map label"},
+  {"name":"pottery wheel","kind":"station","x":-142,"y":724,"z":-55,"radius":60,"source":"takp object"},
+  {"name":"kiln","kind":"station","x":-148,"y":722,"z":-55,"radius":60,"source":"takp object"},
+  {"name":"brew barrel","kind":"station","x":-913,"y":1245,"z":-31,"radius":60,"source":"takp object"},
+  {"name":"oven","kind":"station","x":-117,"y":721,"z":-31,"radius":60,"source":"takp object"},
+  {"name":"forge","kind":"station","x":-706,"y":1248,"z":-27,"radius":60,"source":"takp object"},
+  {"name":"Palace of King Ak'Anon","kind":"place","x":-205,"y":809,"z":-70,"radius":75,"source":"wiki map key, placed at the spawn point of king akanon"}
+ ]
+}

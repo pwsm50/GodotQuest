@@ -1,0 +1,93 @@
+{
+ "fearplane": {
+  "era": "classic-addition",
+  "opened": "1999-07-26",
+  "confidence": "medium",
+  "source": "eqemu-zone-changes",
+  "note": "Initial release after launch. Revamp date from the Firionia Vie Project wiki, supported by the Project 1999 timeline (March 2001), both as search extracts.",
+  "revamped": "2001-03-14"
+ },
+ "soltemple": {
+  "era": "classic-addition",
+  "opened": "1999-10-13",
+  "confidence": "high",
+  "source": "bonzz-timeline",
+  "note": "Patch note says the zone is available through the optional patch. One line of the same fan timeline sits near a September entry, so the October patch date is preferred."
+ },
+ "kedge": {
+  "era": "classic-addition",
+  "opened": "1999-10-28",
+  "confidence": "low",
+  "source": "eqemu-zone-changes",
+  "note": "Disputed. One search extract says the zone opened on this date. Another calls the date a revamp, which would make Kedge Keep a launch zone. Confirm against a period patch note."
+ },
+ "hateplane": {
+  "era": "classic-addition",
+  "opened": "1999-10-31",
+  "confidence": "medium",
+  "source": "eqemu-zone-changes",
+  "note": "Patch message dated 1999-11-03, opening four days earlier. Revamp date from the Firionia Vie Project wiki, supported by the Project 1999 timeline (March 2001), both as search extracts.",
+  "revamped": "2001-03-14"
+ },
+ "airplane": {
+  "era": "classic-addition",
+  "opened": "2000-01-20",
+  "confidence": "medium",
+  "source": "eqemu-zone-changes",
+  "note": "Plane of Sky."
+ },
+ "paineel": {
+  "era": "classic-addition",
+  "opened": "2000-02-17",
+  "confidence": "high",
+  "source": "bonzz-timeline",
+  "note": "Patch note for the City of Paineel."
+ },
+ "hole": {
+  "era": "kunark-era-addition",
+  "opened": "2000-06",
+  "confidence": "medium",
+  "source": "eqlwiki-timeline",
+  "note": "Opened after Ruins of Kunark. Month only."
+ },
+ "kerraridge": {
+  "era": "launch-antonica-odus-faydwer",
+  "opened": "1999-03-16",
+  "revamped": "2000-04-10",
+  "confidence": "medium",
+  "source": "bonzz-timeline",
+  "note": "Completely revamped on 2000-04-10 with new quests and faction. Later databases describe the revamp, so the launch population is not represented."
+ },
+ "paw": {
+  "era": "launch-antonica-odus-faydwer",
+  "opened": "1999-03-16",
+  "revamped": "2000-04-10",
+  "confidence": "high",
+  "source": "eqemu-zone-changes",
+  "note": "Launch version is the low-level one with Grisok, Phido and Ghanex Drah. The patch of 2000-04-10 brought the Mas and Val gnolls. A second revamp is reported for 2005-01-26. In TAKP, points switched off by OldPlane_Hate_Sky are the launch version."
+ },
+ "runnyeye": {
+  "era": "launch-antonica-odus-faydwer",
+  "opened": "1999-03-16",
+  "revamped": null,
+  "confidence": "medium",
+  "source": "eqemu-zone-changes",
+  "note": "Later revamp reported, date unconfirmed. TAKP splits points by expansion."
+ },
+ "cazicthule": {
+  "era": "launch-antonica-odus-faydwer",
+  "opened": "1999-03-16",
+  "revamped": null,
+  "confidence": "medium",
+  "source": "eqemu-zone-changes",
+  "note": "Later high-level revamp, date unconfirmed. TAKP splits points by expansion."
+ },
+ "kithicor": {
+  "era": "launch-antonica-odus-faydwer",
+  "opened": "1999-03-16",
+  "revamped": null,
+  "confidence": "medium",
+  "source": "takp-2026-11-18",
+  "note": "The night undead population is not dated. TAKP ties 309 points to one content flag and 131 to its opposite."
+ }
+}

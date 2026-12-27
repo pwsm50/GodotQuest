@@ -1,0 +1,22 @@
+{
+ "schemaVersion": 1,
+ "zone": "hole",
+ "axes": "server X, Y, Z",
+ "notes": "Landmark names from map labels and wiki keys come from later or modern sources. They describe a place, not proof that it looked the same in 1999.",
+ "exitCheck": {"mapExits":4,"agreeWithDatabase":1,"conflicting":["portal to Paineel"],"notStoredInDatabase":["portal to Erudin Palace","portal to Neriak - Third Gate"],"mapLabelsRejected":false},
+ "lifts": [],
+ "landmarks": [
+  {"name":"zone line to Erudin Palace","kind":"exit","x":322.3,"y":46.7,"z":-385.6,"radius":71,"source":"map label"},
+  {"name":"zone line to Paineel","kind":"exit","x":-940.7,"y":617.7,"z":-98.6,"radius":71,"source":"map label"},
+  {"name":"zone line to Neriak - Third Gate","kind":"exit","x":346.2,"y":70.9,"z":-385.6,"radius":71,"source":"map label"},
+  {"name":"Master Yael's chamber","kind":"place","x":210,"y":733,"z":-892.9,"radius":51,"source":"wiki map key, placed at the spawn point of master yael"},
+  {"name":"Undead tower","kind":"place","x":530,"y":850,"z":null,"radius":170,"source":"player map hole_rygar.jpg, read off its grid"},
+  {"name":"Docks","kind":"place","x":220,"y":230,"z":null,"radius":100,"source":"player map hole_rygar.jpg, read off its grid"},
+  {"name":"Golem tower","kind":"place","x":280,"y":-130,"z":null,"radius":130,"source":"player map hole_rygar.jpg, read off its grid"},
+  {"name":"Teleporter town","kind":"place","x":450,"y":200,"z":null,"radius":130,"source":"player map hole_rygar.jpg, read off its grid"},
+  {"name":"Town entrance","kind":"place","x":30,"y":100,"z":null,"radius":100,"source":"player map hole_rygar.jpg, read off its grid"},
+  {"name":"Observation tower","kind":"place","x":-170,"y":50,"z":null,"radius":110,"source":"player map hole_rygar.jpg, read off its grid"},
+  {"name":"The castle","kind":"place","x":-280,"y":400,"z":null,"radius":120,"source":"player map hole_rygar.jpg, read off its grid"},
+  {"name":"Entrance tunnels","kind":"place","x":-900,"y":420,"z":null,"radius":180,"source":"player map hole_rygar.jpg, read off its grid"}
+ ]
+}

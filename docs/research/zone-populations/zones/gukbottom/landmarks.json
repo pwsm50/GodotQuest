@@ -1,0 +1,26 @@
+{
+ "schemaVersion": 1,
+ "zone": "gukbottom",
+ "axes": "server X, Y, Z",
+ "notes": "Landmark names from map labels and wiki keys come from later or modern sources. They describe a place, not proof that it looked the same in 1999.",
+ "exitCheck": {"mapExits":5,"agreeWithDatabase":5,"conflicting":[],"notStoredInDatabase":[],"mapLabelsRejected":false},
+ "lifts": [],
+ "landmarks": [
+  {"name":"zone line to The City of Guk","kind":"exit","x":-32.9,"y":1510.5,"z":-99.8,"radius":92,"source":"map label"},
+  {"name":"zone line to The City of Guk","kind":"exit","x":-52.2,"y":1659.6,"z":-91.1,"radius":92,"source":"map label"},
+  {"name":"zone line to The City of Guk","kind":"exit","x":635,"y":1110,"z":-90,"radius":92,"source":"map label"},
+  {"name":"zone line to Innothule Swamp","kind":"exit","x":77.3,"y":-124.7,"z":-238.7,"radius":92,"source":"map label"},
+  {"name":"zone line to The City of Guk","kind":"exit","x":-216.1,"y":1194.1,"z":-84.8,"radius":92,"source":"map label"},
+  {"name":"Huge Elemental Room","kind":"place","x":-90,"y":111,"z":-245,"radius":66,"source":"wiki map key, placed at the spawn point of a huge water elemental"},
+  {"name":"Herbalist Room","kind":"place","x":-259,"y":18,"z":-220.1,"radius":66,"source":"wiki map key, placed at the spawn point of a froglok herbalist"},
+  {"name":"Savant Room","kind":"place","x":-602,"y":581,"z":-164.1,"radius":66,"source":"wiki map key, placed at the spawn point of a ghoul savant"},
+  {"name":"Cavalier Room","kind":"place","x":-608,"y":578,"z":-192.1,"radius":66,"source":"wiki map key, placed at the spawn point of a ghoul cavalier"},
+  {"name":"Sage Room","kind":"place","x":-739,"y":538,"z":-192.1,"radius":66,"source":"wiki map key, placed at the spawn point of a ghoul sage"},
+  {"name":"Executioner Room","kind":"place","x":-889,"y":622,"z":-201.8,"radius":66,"source":"wiki map key, placed at the spawn point of a ghoul executioner"},
+  {"name":"Jail Room dead end","kind":"place","x":-223,"y":755,"z":-207.3,"radius":66,"source":"wiki map key, placed at the spawn point of slaythe the slayer"},
+  {"name":"Evil eye ledge","kind":"place","x":-450,"y":622,"z":-190.8,"radius":66,"source":"wiki map key, placed at the spawn point of an evil eye"},
+  {"name":"Ghoul lord room","kind":"place","x":-749,"y":1558,"z":-168.1,"radius":66,"source":"wiki map key, placed at the spawn point of the ghoul lord"},
+  {"name":"Sentinel spawn","kind":"place","x":-1085,"y":845,"z":-206.1,"radius":66,"source":"wiki map key, placed at the spawn point of a ghoul sentinel"},
+  {"name":"Ritualist spawn","kind":"place","x":-704,"y":769,"z":-136.1,"radius":66,"source":"wiki map key, placed at the spawn point of a ghoul ritualist"}
+ ]
+}

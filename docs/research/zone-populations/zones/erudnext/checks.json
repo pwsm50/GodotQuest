@@ -1,0 +1,1091 @@
+{
+ "schemaVersion": 1,
+ "zone": "erudnext",
+ "stats": {
+  "takpPoints": 110,
+  "takpGroups": 92,
+  "takpGrids": 11,
+  "takpWaypoints": 290,
+  "peqPoints": 101,
+  "peqGrids": 20,
+  "samePlace": 83,
+  "multiEntryGroups": 4,
+  "linkedPools": 0,
+  "rares": 13,
+  "laterOnlyPoints": 5,
+  "flaggedPoints": 0,
+  "byKind": {
+   "named": 5,
+   "trainer": 17,
+   "animal": 21,
+   "questNpc": 10,
+   "invisibleTrigger": 3,
+   "merchant": 40,
+   "guard": 14
+  },
+  "issues": {
+   "floorMismatch": 3
+  }
+ },
+ "transform": {
+  "method": "share of spawn points with a surface 10 below to 3 above the origin in the extracted collision mesh, for all 8 axis conventions",
+  "verified": true,
+  "best": {
+   "sceneX": "-y",
+   "sceneZ": "x",
+   "supported": 95,
+   "tested": 110
+  },
+  "runnerUp": {
+   "sceneX": "-y",
+   "sceneZ": "-x",
+   "supported": 10
+  },
+  "recommendedGameMetres": "(-y, z, x) * 0.3048"
+ },
+ "crossCheck": {
+  "eqAtlas": {
+   "url": "https://eqatlas.ca/erudin.html",
+   "textDate": "03/28/00",
+   "mapDate": "12/23/01",
+   "maintainerUpdated": null,
+   "types": null,
+   "notable": null,
+   "unmatchedTypes": null,
+   "unmatchedNotable": null
+  },
+  "eqlWiki": {
+   "url": "https://eqlwiki.com/Erudin",
+   "zoneSpawnTimer": "24:00",
+   "unmatchedNotable": null
+  },
+  "wikiTimerTable": "6:40 sharks",
+  "modalRespawnSeconds": 1200
+ },
+ "scriptedSpawns": [
+  {
+   "call": "spawn2",
+   "npcTypeId": 24121,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 3,
+   "source": "takp-quests",
+   "file": "erudnext/a_diseased_shark.lua",
+   "name": "a young shark"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 24121,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 4,
+   "source": "takp-quests",
+   "file": "erudnext/a_diseased_shark.lua",
+   "name": "a young shark"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 24121,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 5,
+   "source": "takp-quests",
+   "file": "erudnext/a_diseased_shark.lua",
+   "name": "a young shark"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 24110,
+   "grid": 15,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 14,
+   "source": "peq-quests",
+   "file": "erudnext/a_diseased_shark.pl",
+   "name": null
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 24110,
+   "grid": 15,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 17,
+   "source": "peq-quests",
+   "file": "erudnext/a_diseased_shark.pl",
+   "name": null
+  }
+ ],
+ "scripts": [
+  {
+   "source": "takp-quests",
+   "file": "erudnext/a_diseased_shark.lua",
+   "npcName": "a diseased shark",
+   "say": false,
+   "trade": false,
+   "death": true,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "erudnext/Beth_Breadmaker.lua",
+   "npcName": "Beth Breadmaker",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "erudnext/Breya_Nostulia.lua",
+   "npcName": "Breya Nostulia",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "erudnext/Camin.lua",
+   "npcName": "Camin",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "erudnext/Cipse_Tospyr.lua",
+   "npcName": "Cipse Tospyr",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "erudnext/Collier.lua",
+   "npcName": "Collier",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "erudnext/Depnar_Bulrious.lua",
+   "npcName": "Depnar Bulrious",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "erudnext/Dleria_Mausrel.lua",
+   "npcName": "Dleria Mausrel",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "erudnext/Galbasi_Weaver.lua",
+   "npcName": "Galbasi Weaver",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "erudnext/Gans_Paust.lua",
+   "npcName": "Gans Paust",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "erudnext/Geoard_Bluehawk.lua",
+   "npcName": "Geoard Bluehawk",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "erudnext/Golden_Maiden.lua",
+   "npcName": "Golden Maiden",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "erudnext/Helia_BlueHawk.lua",
+   "npcName": "Helia BlueHawk",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": true
+  },
+  {
+   "source": "takp-quests",
+   "file": "erudnext/Illithi_Nollith.lua",
+   "npcName": "Illithi Nollith",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "erudnext/Jras_Solsier.lua",
+   "npcName": "Jras Solsier",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "erudnext/Laoni_Reista.lua",
+   "npcName": "Laoni Reista",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "erudnext/Leraena_Shelyrak.lua",
+   "npcName": "Leraena Shelyrak",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "erudnext/Lumi_Stergnon.lua",
+   "npcName": "Lumi Stergnon",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "erudnext/Nolusia_Finharn.lua",
+   "npcName": "Nolusia Finharn",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "erudnext/Phloatin_Highbrow.lua",
+   "npcName": "Phloatin Highbrow",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": true
+  },
+  {
+   "source": "takp-quests",
+   "file": "erudnext/player.lua",
+   "npcName": "player",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": true
+  },
+  {
+   "source": "takp-quests",
+   "file": "erudnext/Raine_Beteria.lua",
+   "npcName": "Raine Beteria",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "erudnext/Rarnan_Lapice.lua",
+   "npcName": "Rarnan Lapice",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "erudnext/Reklon_Gnallen.lua",
+   "npcName": "Reklon Gnallen",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "erudnext/Reko_Saltamer.lua",
+   "npcName": "Reko Saltamer",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": true
+  },
+  {
+   "source": "takp-quests",
+   "file": "erudnext/Sabrina.lua",
+   "npcName": "Sabrina",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": true
+  },
+  {
+   "source": "takp-quests",
+   "file": "erudnext/Sea_King.lua",
+   "npcName": "Sea King",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "erudnext/Sentinel_Adrial.lua",
+   "npcName": "Sentinel Adrial",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "erudnext/Sentinel_Aegeo.lua",
+   "npcName": "Sentinel Aegeo",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "erudnext/Sentinel_Belario.lua",
+   "npcName": "Sentinel Belario",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "erudnext/Sentinel_Cymbelin.lua",
+   "npcName": "Sentinel Cymbelin",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "erudnext/Sentinel_Demitri.lua",
+   "npcName": "Sentinel Demitri",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "erudnext/Sentinel_Gressio.lua",
+   "npcName": "Sentinel Gressio",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "erudnext/Sentinel_Malvol.lua",
+   "npcName": "Sentinel Malvol",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "erudnext/Sentinel_Mercutil.lua",
+   "npcName": "Sentinel Mercutil",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "erudnext/Sentinel_Phylos.lua",
+   "npcName": "Sentinel Phylos",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "erudnext/Sentinel_Polix.lua",
+   "npcName": "Sentinel Polix",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "erudnext/Sentinel_Silvis.lua",
+   "npcName": "Sentinel Silvis",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "erudnext/Sentinel_Tybal.lua",
+   "npcName": "Sentinel Tybal",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "erudnext/Sentinel_Ursulo.lua",
+   "npcName": "Sentinel Ursulo",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "erudnext/Sentinel_Venci.lua",
+   "npcName": "Sentinel Venci",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "erudnext/Sinnkin_Highbrow.lua",
+   "npcName": "Sinnkin Highbrow",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "erudnext/Soulbinder_Altira_Mamar.lua",
+   "npcName": "Soulbinder Altira Mamar",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "erudnext/Stofo_Olan.lua",
+   "npcName": "Stofo Olan",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "erudnext/Tiam_Khonsir.lua",
+   "npcName": "Tiam Khonsir",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "erudnext/Ticar_Lorestring.lua",
+   "npcName": "Ticar Lorestring",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "erudnext/Tol_Nicelot.lua",
+   "npcName": "Tol Nicelot",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "erudnext/Tomekeeper_Danl.lua",
+   "npcName": "Tomekeeper Danl",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "erudnext/Vynon_Estaliun.lua",
+   "npcName": "Vynon Estaliun",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "erudnext/Weligon_Steelherder.lua",
+   "npcName": "Weligon Steelherder",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "erudnext/Weltria_Ostriss.lua",
+   "npcName": "Weltria Ostriss",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "erudnext/#Jordin_Sretin.pl",
+   "npcName": "Jordin Sretin",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "erudnext/#Senina_Jolik.pl",
+   "npcName": "Senina Jolik",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "erudnext/#Translocator_Eniela.lua",
+   "npcName": "Translocator Eniela",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "erudnext/24301.pl",
+   "npcName": "",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "erudnext/Alimaja_Shanthun.pl",
+   "npcName": "Alimaja Shanthun",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "erudnext/Artisan_Gorion_Telld-Mare.lua",
+   "npcName": "Artisan Gorion Telld-Mare",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "erudnext/a_diseased_shark.pl",
+   "npcName": "a diseased shark",
+   "say": false,
+   "trade": false,
+   "death": true,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "erudnext/Beth_Breadmaker.lua",
+   "npcName": "Beth Breadmaker",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "erudnext/Breya_Nostulia.lua",
+   "npcName": "Breya Nostulia",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "erudnext/Brianna_Falsruinay.pl",
+   "npcName": "Brianna Falsruinay",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "erudnext/Camin.lua",
+   "npcName": "Camin",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "erudnext/Cipse_Tospyr.lua",
+   "npcName": "Cipse Tospyr",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "erudnext/Collier.lua",
+   "npcName": "Collier",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "erudnext/Depnar_Bulrious.lua",
+   "npcName": "Depnar Bulrious",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "erudnext/Dleria_Mausrel.lua",
+   "npcName": "Dleria Mausrel",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "erudnext/Gans_Paust.lua",
+   "npcName": "Gans Paust",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "erudnext/Geoard_Bluehawk.lua",
+   "npcName": "Geoard Bluehawk",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "erudnext/Helia_BlueHawk.lua",
+   "npcName": "Helia BlueHawk",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": true
+  },
+  {
+   "source": "peq-quests",
+   "file": "erudnext/Illithi_Nollith.lua",
+   "npcName": "Illithi Nollith",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "erudnext/Jras_Solsier.lua",
+   "npcName": "Jras Solsier",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "erudnext/Kordian_Keshalian.pl",
+   "npcName": "Kordian Keshalian",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "erudnext/Laoni_Reista.lua",
+   "npcName": "Laoni Reista",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "erudnext/Leraena_Shelyrak.lua",
+   "npcName": "Leraena Shelyrak",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "erudnext/Lumi_Stergnon.lua",
+   "npcName": "Lumi Stergnon",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "erudnext/Nolusia_Finharn.lua",
+   "npcName": "Nolusia Finharn",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "erudnext/Orwin_Flintmaker.lua",
+   "npcName": "Orwin Flintmaker",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "erudnext/Phloatin_Highbrow.lua",
+   "npcName": "Phloatin Highbrow",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": true
+  },
+  {
+   "source": "peq-quests",
+   "file": "erudnext/player.lua",
+   "npcName": "player",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "erudnext/Raine_Beteria.lua",
+   "npcName": "Raine Beteria",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "erudnext/Rarnan_Lapice.lua",
+   "npcName": "Rarnan Lapice",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "erudnext/Reklon_Gnallen.lua",
+   "npcName": "Reklon Gnallen",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "erudnext/Sinnkin_Highbrow.lua",
+   "npcName": "Sinnkin Highbrow",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "erudnext/Sornita_Eltern.lua",
+   "npcName": "Sornita Eltern",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "erudnext/Soulbinder_Altira_Mamar.lua",
+   "npcName": "Soulbinder Altira Mamar",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "erudnext/Stofo_Olan.lua",
+   "npcName": "Stofo Olan",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "erudnext/Tiam_Khonsir.lua",
+   "npcName": "Tiam Khonsir",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "erudnext/Ticar_Lorestring.lua",
+   "npcName": "Ticar Lorestring",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "erudnext/Tol_Nicelot.lua",
+   "npcName": "Tol Nicelot",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "erudnext/Tomekeeper_Danl.lua",
+   "npcName": "Tomekeeper Danl",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "erudnext/Valani_Gadriek.pl",
+   "npcName": "Valani Gadriek",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "erudnext/Vynon_Estaliun.lua",
+   "npcName": "Vynon Estaliun",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "erudnext/Weligon_Steelherder.lua",
+   "npcName": "Weligon Steelherder",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "erudnext/Weltria_Ostriss.lua",
+   "npcName": "Weltria Ostriss",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  }
+ ],
+ "issues": [
+  {
+   "code": "floorMismatch",
+   "ref": "takp:330702",
+   "detail": "z 31.7, surfaces [36,60,159.9]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:330703",
+   "detail": "z 39.7, surfaces [28,44,103.9]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:58420",
+   "detail": "z 0.22, surfaces [-48]"
+  }
+ ]
+}

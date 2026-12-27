@@ -1,0 +1,14 @@
+{
+ "schemaVersion": 1,
+ "zone": "ecommons",
+ "axes": "server X, Y, Z",
+ "notes": "Landmark names from map labels and wiki keys come from later or modern sources. They describe a place, not proof that it looked the same in 1999.",
+ "exitCheck": {"mapExits":4,"agreeWithDatabase":3,"conflicting":["to West Commonlands"],"notStoredInDatabase":[],"mapLabelsRejected":false},
+ "lifts": [],
+ "landmarks": [
+  {"name":"zone line to West Freeport","kind":"exit","x":-1567,"y":50.1,"z":-55.3,"radius":283,"source":"map label"},
+  {"name":"zone line to Nektulos Forest","kind":"exit","x":619.6,"y":1482,"z":-22.3,"radius":283,"source":"map label"},
+  {"name":"zone line to The Northern Desert of Ro","kind":"exit","x":-156.3,"y":-2464.5,"z":-0.8,"radius":283,"source":"map label"},
+  {"name":"zone line to West Commonlands","kind":"exit","x":5050,"y":515,"z":-42,"radius":283,"source":"takp zone_points"}
+ ]
+}

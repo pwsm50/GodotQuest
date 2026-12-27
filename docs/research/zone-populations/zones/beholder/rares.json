@@ -1,0 +1,1597 @@
+{
+ "schemaVersion": 1,
+ "zone": "beholder",
+ "chanceNotes": {
+  "chancePerEligibleRollPct": "weight share when a qualifying point or pool rolls",
+  "chancePerRandomKillPct": "share above multiplied by the pool share of all simultaneously alive spawns; assumes a full zone and a uniformly random victim; emulator-derived"
+ },
+ "rares": [
+  {
+   "name": "Lord Syrkl",
+   "npcTypes": [
+    16009,
+    16021
+   ],
+   "levels": [
+    20,
+    22
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "stationaryPlaceholder",
+     "group": "takp:g16024",
+     "points": [
+      "takp:325904"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 16001,
+       "name": "an evil eye",
+       "rawWeight": 50,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 16009,
+       "name": "Lord Syrkl",
+       "rawWeight": 50,
+       "hours": null,
+       "classicEligible": false
+      },
+      {
+       "npc": 16021,
+       "name": "Lord Syrkl",
+       "rawWeight": 50,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 16024,
+       "name": "an evil eye",
+       "rawWeight": 50,
+       "hours": null,
+       "classicEligible": false
+      }
+     ],
+     "rollBasis": "classic-eligible entries only",
+     "chancePerEligibleRollPct": 50,
+     "chancePerRandomKillPct": 1.22,
+     "respawnSeconds": [
+      360
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 50% within 1 point. In play, 5 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": "09/17/00",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/gxorbb.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Gorge_of_King_Xorbb",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        469,
+        -562
+       ],
+       "pct": 15
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Diggs Duggun",
+   "npcTypes": [
+    16013
+   ],
+   "levels": [
+    61,
+    61
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "fixed",
+     "group": "takp:g16013",
+     "points": [
+      "takp:325879"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 16013,
+       "name": "Diggs Duggun",
+       "rawWeight": 100,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 100,
+     "chancePerRandomKillPct": 0,
+     "respawnSeconds": [
+      1200
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": false,
+     "chanceByHour": null,
+     "advancedBy": "its own death",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Kill it, confirm the timer range, the exact place and that nothing else fills the point."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": "09/17/00",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/gxorbb.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Gorge_of_King_Xorbb",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        1262,
+        -545
+       ],
+       "pct": 50
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Brahhm",
+   "npcTypes": [
+    16015,
+    16042
+   ],
+   "levels": [
+    14,
+    14
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "roamingPlaceholder",
+     "group": "takp:g16018",
+     "points": [
+      "takp:325884",
+      "takp:325890",
+      "takp:325896",
+      "takp:325897",
+      "takp:325901",
+      "takp:325902",
+      "takp:325907",
+      "takp:325910"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 16000,
+       "name": "an evil eye",
+       "rawWeight": 1,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 16001,
+       "name": "an evil eye",
+       "rawWeight": 10,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 16002,
+       "name": "a chasm minotaur",
+       "rawWeight": 14,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 16003,
+       "name": "a goblin lookout",
+       "rawWeight": 5,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 16004,
+       "name": "a goblin sentry",
+       "rawWeight": 5,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 16005,
+       "name": "a goblin veteran",
+       "rawWeight": 1,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 16006,
+       "name": "a muddite elder",
+       "rawWeight": 15,
+       "hours": null,
+       "classicEligible": false
+      },
+      {
+       "npc": 16007,
+       "name": "a muddite minor",
+       "rawWeight": 27,
+       "hours": null,
+       "classicEligible": false
+      },
+      {
+       "npc": 16008,
+       "name": "a gorge minotaur",
+       "rawWeight": 20,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 16010,
+       "name": "an evil eye",
+       "rawWeight": 1,
+       "hours": null,
+       "classicEligible": false
+      },
+      {
+       "npc": 16011,
+       "name": "a muddite elder",
+       "rawWeight": 15,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 16012,
+       "name": "a muddite minor",
+       "rawWeight": 27,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 16014,
+       "name": "a goblin lookout",
+       "rawWeight": 5,
+       "hours": null,
+       "classicEligible": false
+      },
+      {
+       "npc": 16015,
+       "name": "Brahhm",
+       "rawWeight": 1,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 16018,
+       "name": "a gorge minotaur",
+       "rawWeight": 20,
+       "hours": null,
+       "classicEligible": false
+      },
+      {
+       "npc": 16019,
+       "name": "a chasm minotaur",
+       "rawWeight": 14,
+       "hours": null,
+       "classicEligible": false
+      },
+      {
+       "npc": 16024,
+       "name": "an evil eye",
+       "rawWeight": 10,
+       "hours": null,
+       "classicEligible": false
+      },
+      {
+       "npc": 16027,
+       "name": "a goblin sentry",
+       "rawWeight": 5,
+       "hours": null,
+       "classicEligible": false
+      },
+      {
+       "npc": 16041,
+       "name": "Yymp the Infernal",
+       "rawWeight": 1,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 16042,
+       "name": "Brahhm",
+       "rawWeight": 1,
+       "hours": null,
+       "classicEligible": false
+      },
+      {
+       "npc": 16044,
+       "name": "a goblin veteran",
+       "rawWeight": 1,
+       "hours": null,
+       "classicEligible": false
+      }
+     ],
+     "rollBasis": "classic-eligible entries only",
+     "chancePerEligibleRollPct": 1,
+     "chancePerRandomKillPct": 0.2,
+     "respawnSeconds": [
+      360
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [
+      22,
+      8,
+      26,
+      1,
+      23,
+      20,
+      28,
+      27
+     ],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "points are independent, so several members, including two of this named, can be alive unless the NPC has its own limit",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 1% within 1 point. In play, 299 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": "09/17/00",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/gxorbb.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Gorge_of_King_Xorbb",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        680,
+        210
+       ],
+       "pct": null
+      },
+      {
+       "loc": [
+        680,
+        -1270
+       ],
+       "pct": null
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Lord Soptyvr",
+   "npcTypes": [
+    16017,
+    16031
+   ],
+   "levels": [
+    30,
+    30
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "fixed",
+     "group": "takp:g16031",
+     "points": [
+      "takp:325880"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 16017,
+       "name": "Lord Soptyvr",
+       "rawWeight": 100,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 16031,
+       "name": "Lord Soptyvr",
+       "rawWeight": 100,
+       "hours": null,
+       "classicEligible": false
+      }
+     ],
+     "rollBasis": "classic-eligible entries only",
+     "chancePerEligibleRollPct": 100,
+     "chancePerRandomKillPct": 0,
+     "respawnSeconds": [
+      25200
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": false,
+     "chanceByHour": null,
+     "advancedBy": "its own death",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Kill it, confirm the timer range, the exact place and that nothing else fills the point."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": "09/17/00",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/gxorbb.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Gorge_of_King_Xorbb",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        492,
+        -604
+       ],
+       "pct": 25
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Lord Sviir",
+   "npcTypes": [
+    16020,
+    16029
+   ],
+   "levels": [
+    20,
+    22
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "stationaryPlaceholder",
+     "group": "takp:g16029",
+     "points": [
+      "takp:325903"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 16001,
+       "name": "an evil eye",
+       "rawWeight": 50,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 16020,
+       "name": "Lord Sviir",
+       "rawWeight": 50,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 16024,
+       "name": "an evil eye",
+       "rawWeight": 50,
+       "hours": null,
+       "classicEligible": false
+      },
+      {
+       "npc": 16029,
+       "name": "Lord Sviir",
+       "rawWeight": 50,
+       "hours": null,
+       "classicEligible": false
+      }
+     ],
+     "rollBasis": "classic-eligible entries only",
+     "chancePerEligibleRollPct": 50,
+     "chancePerRandomKillPct": 1.22,
+     "respawnSeconds": [
+      360
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 50% within 1 point. In play, 5 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "partly corroborated",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": true,
+     "textDate": "09/17/00",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/gxorbb.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Gorge_of_King_Xorbb",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        538,
+        -638
+       ],
+       "pct": 15
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Qlei",
+   "npcTypes": [
+    16022,
+    16043
+   ],
+   "levels": [
+    18,
+    18
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "roamingPlaceholder",
+     "group": "takp:g16006",
+     "points": [
+      "takp:325877",
+      "takp:325888",
+      "takp:325892",
+      "takp:325895",
+      "takp:325898",
+      "takp:325899",
+      "takp:325914"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 16000,
+       "name": "an evil eye",
+       "rawWeight": 1,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 16001,
+       "name": "an evil eye",
+       "rawWeight": 10,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 16002,
+       "name": "a chasm minotaur",
+       "rawWeight": 10,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 16003,
+       "name": "a goblin lookout",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 16004,
+       "name": "a goblin sentry",
+       "rawWeight": 1,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 16006,
+       "name": "a muddite elder",
+       "rawWeight": 20,
+       "hours": null,
+       "classicEligible": false
+      },
+      {
+       "npc": 16007,
+       "name": "a muddite minor",
+       "rawWeight": 40,
+       "hours": null,
+       "classicEligible": false
+      },
+      {
+       "npc": 16008,
+       "name": "a gorge minotaur",
+       "rawWeight": 15,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 16010,
+       "name": "an evil eye",
+       "rawWeight": 1,
+       "hours": null,
+       "classicEligible": false
+      },
+      {
+       "npc": 16011,
+       "name": "a muddite elder",
+       "rawWeight": 20,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 16012,
+       "name": "a muddite minor",
+       "rawWeight": 40,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 16014,
+       "name": "a goblin lookout",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": false
+      },
+      {
+       "npc": 16018,
+       "name": "a gorge minotaur",
+       "rawWeight": 15,
+       "hours": null,
+       "classicEligible": false
+      },
+      {
+       "npc": 16019,
+       "name": "a chasm minotaur",
+       "rawWeight": 10,
+       "hours": null,
+       "classicEligible": false
+      },
+      {
+       "npc": 16022,
+       "name": "Qlei",
+       "rawWeight": 1,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 16024,
+       "name": "an evil eye",
+       "rawWeight": 10,
+       "hours": null,
+       "classicEligible": false
+      },
+      {
+       "npc": 16027,
+       "name": "a goblin sentry",
+       "rawWeight": 1,
+       "hours": null,
+       "classicEligible": false
+      },
+      {
+       "npc": 16043,
+       "name": "Qlei",
+       "rawWeight": 1,
+       "hours": null,
+       "classicEligible": false
+      }
+     ],
+     "rollBasis": "classic-eligible entries only",
+     "chancePerEligibleRollPct": 1,
+     "chancePerRandomKillPct": 0.17,
+     "respawnSeconds": [
+      360
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [
+      14,
+      18,
+      25,
+      11,
+      17,
+      15,
+      6
+     ],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "points are independent, so several members, including two of this named, can be alive unless the NPC has its own limit",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 1% within 1 point. In play, 299 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "partly corroborated",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": true,
+     "textDate": "09/17/00",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/gxorbb.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Gorge_of_King_Xorbb",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        846,
+        -557
+       ],
+       "pct": null
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "King Xorbb",
+   "npcTypes": [
+    16032
+   ],
+   "levels": [
+    25,
+    25
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "roamingPlaceholder",
+     "group": "takp:g225242",
+     "points": [
+      "takp:325882",
+      "takp:325886",
+      "takp:325908",
+      "takp:325912"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 16000,
+       "name": "an evil eye",
+       "rawWeight": 1,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 16001,
+       "name": "an evil eye",
+       "rawWeight": 11,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 16002,
+       "name": "a chasm minotaur",
+       "rawWeight": 10,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 16003,
+       "name": "a goblin lookout",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 16004,
+       "name": "a goblin sentry",
+       "rawWeight": 1,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 16006,
+       "name": "a muddite elder",
+       "rawWeight": 25,
+       "hours": null,
+       "classicEligible": false
+      },
+      {
+       "npc": 16007,
+       "name": "a muddite minor",
+       "rawWeight": 34,
+       "hours": null,
+       "classicEligible": false
+      },
+      {
+       "npc": 16008,
+       "name": "a gorge minotaur",
+       "rawWeight": 15,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 16010,
+       "name": "an evil eye",
+       "rawWeight": 1,
+       "hours": null,
+       "classicEligible": false
+      },
+      {
+       "npc": 16011,
+       "name": "a muddite elder",
+       "rawWeight": 25,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 16012,
+       "name": "a muddite minor",
+       "rawWeight": 34,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 16014,
+       "name": "a goblin lookout",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": false
+      },
+      {
+       "npc": 16018,
+       "name": "a gorge minotaur",
+       "rawWeight": 15,
+       "hours": null,
+       "classicEligible": false
+      },
+      {
+       "npc": 16019,
+       "name": "a chasm minotaur",
+       "rawWeight": 10,
+       "hours": null,
+       "classicEligible": false
+      },
+      {
+       "npc": 16024,
+       "name": "an evil eye",
+       "rawWeight": 11,
+       "hours": null,
+       "classicEligible": false
+      },
+      {
+       "npc": 16027,
+       "name": "a goblin sentry",
+       "rawWeight": 1,
+       "hours": null,
+       "classicEligible": false
+      },
+      {
+       "npc": 16032,
+       "name": "King Xorbb",
+       "rawWeight": 1,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "classic-eligible entries only",
+     "chancePerEligibleRollPct": 1,
+     "chancePerRandomKillPct": 0.1,
+     "respawnSeconds": [
+      360
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [
+      24,
+      19,
+      16,
+      10
+     ],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "points are independent, so several members, including two of this named, can be alive unless the NPC has its own limit",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 1% within 1 point. In play, 299 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "partly corroborated",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": true,
+     "textDate": "09/17/00",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/gxorbb.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Gorge_of_King_Xorbb",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        658,
+        -1796
+       ],
+       "pct": null
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Spinflint",
+   "npcTypes": [
+    16035
+   ],
+   "levels": [
+    12,
+    12
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "roamingPlaceholder",
+     "group": "takp:g16007",
+     "points": [
+      "takp:325887",
+      "takp:325891",
+      "takp:325900",
+      "takp:325909",
+      "takp:325911",
+      "takp:325913",
+      "takp:368037"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 16000,
+       "name": "an evil eye",
+       "rawWeight": 1,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 16001,
+       "name": "an evil eye",
+       "rawWeight": 10,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 16002,
+       "name": "a chasm minotaur",
+       "rawWeight": 10,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 16003,
+       "name": "a goblin lookout",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 16004,
+       "name": "a goblin sentry",
+       "rawWeight": 1,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 16006,
+       "name": "a muddite elder",
+       "rawWeight": 20,
+       "hours": null,
+       "classicEligible": false
+      },
+      {
+       "npc": 16007,
+       "name": "a muddite minor",
+       "rawWeight": 40,
+       "hours": null,
+       "classicEligible": false
+      },
+      {
+       "npc": 16008,
+       "name": "a gorge minotaur",
+       "rawWeight": 15,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 16010,
+       "name": "an evil eye",
+       "rawWeight": 1,
+       "hours": null,
+       "classicEligible": false
+      },
+      {
+       "npc": 16011,
+       "name": "a muddite elder",
+       "rawWeight": 20,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 16012,
+       "name": "a muddite minor",
+       "rawWeight": 40,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 16014,
+       "name": "a goblin lookout",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": false
+      },
+      {
+       "npc": 16018,
+       "name": "a gorge minotaur",
+       "rawWeight": 15,
+       "hours": null,
+       "classicEligible": false
+      },
+      {
+       "npc": 16019,
+       "name": "a chasm minotaur",
+       "rawWeight": 10,
+       "hours": null,
+       "classicEligible": false
+      },
+      {
+       "npc": 16024,
+       "name": "an evil eye",
+       "rawWeight": 10,
+       "hours": null,
+       "classicEligible": false
+      },
+      {
+       "npc": 16027,
+       "name": "a goblin sentry",
+       "rawWeight": 1,
+       "hours": null,
+       "classicEligible": false
+      },
+      {
+       "npc": 16035,
+       "name": "Spinflint",
+       "rawWeight": 1,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "classic-eligible entries only",
+     "chancePerEligibleRollPct": 1,
+     "chancePerRandomKillPct": 0.17,
+     "respawnSeconds": [
+      360
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [
+      31,
+      30,
+      12,
+      7,
+      2,
+      3,
+      13
+     ],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "points are independent, so several members, including two of this named, can be alive unless the NPC has its own limit",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 1% within 1 point. In play, 299 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "partly corroborated",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": true,
+     "textDate": "09/17/00",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/gxorbb.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Gorge_of_King_Xorbb",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        702,
+        -225
+       ],
+       "pct": 8
+      },
+      {
+       "loc": [
+        400,
+        -536
+       ],
+       "pct": 8
+      },
+      {
+       "loc": [
+        367,
+        -508
+       ],
+       "pct": 8
+      },
+      {
+       "loc": [
+        442,
+        -1732
+       ],
+       "pct": 8
+      },
+      {
+       "loc": [
+        511,
+        252
+       ],
+       "pct": 8
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "a goblin alchemist",
+   "npcTypes": [
+    16040
+   ],
+   "levels": [
+    16,
+    16
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "shared entry at four points or fewer",
+   "appearances": [
+    {
+     "class": "roamingPlaceholder",
+     "group": "takp:g16014",
+     "points": [
+      "takp:325875"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 16003,
+       "name": "a goblin lookout",
+       "rawWeight": 30,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 16004,
+       "name": "a goblin sentry",
+       "rawWeight": 30,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 16005,
+       "name": "a goblin veteran",
+       "rawWeight": 30,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 16014,
+       "name": "a goblin lookout",
+       "rawWeight": 30,
+       "hours": null,
+       "classicEligible": false
+      },
+      {
+       "npc": 16027,
+       "name": "a goblin sentry",
+       "rawWeight": 30,
+       "hours": null,
+       "classicEligible": false
+      },
+      {
+       "npc": 16040,
+       "name": "a goblin alchemist",
+       "rawWeight": 10,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 16044,
+       "name": "a goblin veteran",
+       "rawWeight": 30,
+       "hours": null,
+       "classicEligible": false
+      }
+     ],
+     "rollBasis": "classic-eligible entries only",
+     "chancePerEligibleRollPct": 10,
+     "chancePerRandomKillPct": 0.24,
+     "respawnSeconds": [
+      3480
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [
+      32
+     ],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 10% within 1 point. In play, 29 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "partly corroborated",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": true,
+     "textDate": "09/17/00",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/gxorbb.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": null
+   }
+  },
+  {
+   "name": "Yymp the Infernal",
+   "npcTypes": [
+    16041
+   ],
+   "levels": [
+    16,
+    16
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "roamingPlaceholder",
+     "group": "takp:g16018",
+     "points": [
+      "takp:325884",
+      "takp:325890",
+      "takp:325896",
+      "takp:325897",
+      "takp:325901",
+      "takp:325902",
+      "takp:325907",
+      "takp:325910"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 16000,
+       "name": "an evil eye",
+       "rawWeight": 1,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 16001,
+       "name": "an evil eye",
+       "rawWeight": 10,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 16002,
+       "name": "a chasm minotaur",
+       "rawWeight": 14,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 16003,
+       "name": "a goblin lookout",
+       "rawWeight": 5,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 16004,
+       "name": "a goblin sentry",
+       "rawWeight": 5,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 16005,
+       "name": "a goblin veteran",
+       "rawWeight": 1,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 16006,
+       "name": "a muddite elder",
+       "rawWeight": 15,
+       "hours": null,
+       "classicEligible": false
+      },
+      {
+       "npc": 16007,
+       "name": "a muddite minor",
+       "rawWeight": 27,
+       "hours": null,
+       "classicEligible": false
+      },
+      {
+       "npc": 16008,
+       "name": "a gorge minotaur",
+       "rawWeight": 20,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 16010,
+       "name": "an evil eye",
+       "rawWeight": 1,
+       "hours": null,
+       "classicEligible": false
+      },
+      {
+       "npc": 16011,
+       "name": "a muddite elder",
+       "rawWeight": 15,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 16012,
+       "name": "a muddite minor",
+       "rawWeight": 27,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 16014,
+       "name": "a goblin lookout",
+       "rawWeight": 5,
+       "hours": null,
+       "classicEligible": false
+      },
+      {
+       "npc": 16015,
+       "name": "Brahhm",
+       "rawWeight": 1,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 16018,
+       "name": "a gorge minotaur",
+       "rawWeight": 20,
+       "hours": null,
+       "classicEligible": false
+      },
+      {
+       "npc": 16019,
+       "name": "a chasm minotaur",
+       "rawWeight": 14,
+       "hours": null,
+       "classicEligible": false
+      },
+      {
+       "npc": 16024,
+       "name": "an evil eye",
+       "rawWeight": 10,
+       "hours": null,
+       "classicEligible": false
+      },
+      {
+       "npc": 16027,
+       "name": "a goblin sentry",
+       "rawWeight": 5,
+       "hours": null,
+       "classicEligible": false
+      },
+      {
+       "npc": 16041,
+       "name": "Yymp the Infernal",
+       "rawWeight": 1,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 16042,
+       "name": "Brahhm",
+       "rawWeight": 1,
+       "hours": null,
+       "classicEligible": false
+      },
+      {
+       "npc": 16044,
+       "name": "a goblin veteran",
+       "rawWeight": 1,
+       "hours": null,
+       "classicEligible": false
+      }
+     ],
+     "rollBasis": "classic-eligible entries only",
+     "chancePerEligibleRollPct": 1,
+     "chancePerRandomKillPct": 0.2,
+     "respawnSeconds": [
+      360
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [
+      22,
+      8,
+      26,
+      1,
+      23,
+      20,
+      28,
+      27
+     ],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "points are independent, so several members, including two of this named, can be alive unless the NPC has its own limit",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 1% within 1 point. In play, 299 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "partly corroborated",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": true,
+     "textDate": "09/17/00",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/gxorbb.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Gorge_of_King_Xorbb",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        876,
+        -751
+       ],
+       "pct": 100
+      },
+      {
+       "loc": [
+        619,
+        -166
+       ],
+       "pct": 100
+      },
+      {
+       "loc": [
+        1209,
+        -681
+       ],
+       "pct": 100
+      },
+      {
+       "loc": [
+        842,
+        -382
+       ],
+       "pct": 100
+      },
+      {
+       "loc": [
+        548,
+        -98
+       ],
+       "pct": 100
+      },
+      {
+       "loc": [
+        702,
+        -225
+       ],
+       "pct": 100
+      }
+     ]
+    }
+   }
+  }
+ ]
+}

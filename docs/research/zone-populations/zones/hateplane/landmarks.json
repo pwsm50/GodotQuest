@@ -1,0 +1,12 @@
+{
+ "schemaVersion": 1,
+ "zone": "hateplane",
+ "axes": "server X, Y, Z",
+ "notes": "Landmark names from map labels and wiki keys come from later or modern sources. They describe a place, not proof that it looked the same in 1999.",
+ "exitCheck": {"mapExits":0,"agreeWithDatabase":0,"conflicting":[],"notStoredInDatabase":[],"mapLabelsRejected":false},
+ "lifts": [],
+ "landmarks": [
+  {"name":"Maestro of Rancor's spot","kind":"place","x":279,"y":402,"z":5.6,"radius":49,"source":"wiki map key, placed at the spawn point of maestro of rancor"},
+  {"name":"Break-in camp","kind":"place","x":370,"y":-262,"z":null,"radius":49,"source":"player map plane_of_hate_galiana_melisan.jpg, printed /loc"}
+ ]
+}

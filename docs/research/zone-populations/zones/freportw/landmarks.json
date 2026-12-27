@@ -1,0 +1,28 @@
+{
+ "schemaVersion": 1,
+ "zone": "freportw",
+ "axes": "server X, Y, Z",
+ "notes": "Landmark names from map labels and wiki keys come from later or modern sources. They describe a place, not proof that it looked the same in 1999.",
+ "exitCheck": {"mapExits":9,"agreeWithDatabase":9,"conflicting":[],"notStoredInDatabase":[],"mapLabelsRejected":false},
+ "lifts": [],
+ "landmarks": [
+  {"name":"zone line to East Commonlands","kind":"exit","x":760.9,"y":-23.2,"z":-28.8,"radius":88,"source":"map label"},
+  {"name":"zone line to North Freeport","kind":"exit","x":-127,"y":214.7,"z":-14.8,"radius":88,"source":"map label"},
+  {"name":"zone line to East Freeport","kind":"exit","x":-623,"y":-389.9,"z":-28.8,"radius":88,"source":"map label"},
+  {"name":"zone line to East Freeport","kind":"exit","x":-943.8,"y":-83.8,"z":-28.8,"radius":88,"source":"map label"},
+  {"name":"zone line to East Freeport","kind":"exit","x":-1631.3,"y":-740.8,"z":-97.3,"radius":88,"source":"map label"},
+  {"name":"zone line to North Freeport","kind":"exit","x":-697,"y":239.9,"z":-28.8,"radius":88,"source":"map label"},
+  {"name":"zone line to North Freeport","kind":"exit","x":-292.9,"y":1579.1,"z":-0.8,"radius":88,"source":"map label"},
+  {"name":"zone line to Tower","kind":"exit","x":-655.9,"y":97.3,"z":-41.8,"radius":88,"source":"map label"},
+  {"name":"zone line to North Freeport","kind":"exit","x":-579.7,"y":758.4,"z":-23.8,"radius":88,"source":"map label"},
+  {"name":"kiln","kind":"station","x":-663,"y":-216,"z":-27,"radius":60,"source":"takp object"},
+  {"name":"kiln","kind":"station","x":-345,"y":-241,"z":-27,"radius":60,"source":"takp object"},
+  {"name":"pottery wheel","kind":"station","x":-339,"y":-227,"z":-26,"radius":60,"source":"takp object"},
+  {"name":"pottery wheel","kind":"station","x":-668,"y":-226,"z":-27,"radius":60,"source":"takp object"},
+  {"name":"brew barrel","kind":"station","x":-482,"y":-164,"z":-27,"radius":60,"source":"takp object"},
+  {"name":"oven","kind":"station","x":-1013,"y":-50,"z":-27,"radius":60,"source":"takp object"},
+  {"name":"forge","kind":"station","x":-88,"y":-102,"z":-13,"radius":60,"source":"takp object"},
+  {"name":"forge","kind":"station","x":11,"y":-227,"z":-27,"radius":60,"source":"takp object"},
+  {"name":"Theater of the Tranquil (Ashen Order)","kind":"place","x":-797,"y":-282,"z":-24.2,"radius":63,"source":"wiki map key, placed at the spawn point of asnod marnoc"}
+ ]
+}

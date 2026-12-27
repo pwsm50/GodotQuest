@@ -1,0 +1,19 @@
+{
+ "schemaVersion": 1,
+ "zone": "neriaka",
+ "axes": "server X, Y, Z",
+ "notes": "Landmark names from map labels and wiki keys come from later or modern sources. They describe a place, not proof that it looked the same in 1999.",
+ "exitCheck": {"mapExits":3,"agreeWithDatabase":2,"conflicting":["to Neriak Commons"],"notStoredInDatabase":[],"mapLabelsRejected":false},
+ "lifts": [],
+ "landmarks": [
+  {"name":"zone line to Nektulos Forest","kind":"exit","x":153.5,"y":29,"z":27.2,"radius":63,"source":"map label"},
+  {"name":"zone line to Neriak - Commons","kind":"exit","x":-342.5,"y":84,"z":-14.8,"radius":63,"source":"map label"},
+  {"name":"zone line to Neriak - Commons","kind":"exit","x":-247,"y":-457,"z":17.1,"radius":63,"source":"takp zone_points"},
+  {"name":"brew barrel","kind":"station","x":-172,"y":226,"z":14,"radius":45,"source":"takp object"},
+  {"name":"kiln","kind":"station","x":-80,"y":208,"z":0,"radius":45,"source":"takp object"},
+  {"name":"pottery wheel","kind":"station","x":-66,"y":200,"z":0,"radius":45,"source":"takp object"},
+  {"name":"oven","kind":"station","x":-160,"y":-363,"z":0,"radius":45,"source":"takp object"},
+  {"name":"oven","kind":"station","x":-276,"y":144,"z":0,"radius":45,"source":"takp object"},
+  {"name":"forge","kind":"station","x":-404,"y":-272,"z":14,"radius":45,"source":"takp object"}
+ ]
+}

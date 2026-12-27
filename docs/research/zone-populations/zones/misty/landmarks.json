@@ -1,0 +1,16 @@
+{
+ "schemaVersion": 1,
+ "zone": "misty",
+ "axes": "server X, Y, Z",
+ "notes": "Landmark names from map labels and wiki keys come from later or modern sources. They describe a place, not proof that it looked the same in 1999.",
+ "exitCheck": {"mapExits":2,"agreeWithDatabase":2,"conflicting":[],"notStoredInDatabase":[],"mapLabelsRejected":false},
+ "lifts": [],
+ "landmarks": [
+  {"name":"zone line to The Liberated Citadel of Runnyeye","kind":"exit","x":1402.8,"y":-807.6,"z":-11.6,"radius":195,"source":"map label"},
+  {"name":"zone line to Rivervale","kind":"exit","x":-2562.5,"y":410.9,"z":-11.6,"radius":195,"source":"map label"},
+  {"name":"Orc camp","kind":"place","x":1111,"y":963,"z":null,"radius":139,"source":"player map misty_thicket_everlore.jpg, printed /loc"},
+  {"name":"Goblin camp (gate)","kind":"place","x":1090,"y":-327,"z":null,"radius":139,"source":"player map misty_thicket_everlore.jpg, printed /loc"},
+  {"name":"Goblin camp (southwest)","kind":"place","x":1146,"y":-889,"z":null,"radius":139,"source":"player map misty_thicket_everlore.jpg, printed /loc"},
+  {"name":"Goblin camp (south)","kind":"place","x":485,"y":-1088,"z":null,"radius":139,"source":"player map misty_thicket_everlore.jpg, printed /loc"}
+ ]
+}

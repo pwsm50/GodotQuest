@@ -1,0 +1,15 @@
+{
+ "schemaVersion": 1,
+ "zone": "kithicor",
+ "axes": "server X, Y, Z",
+ "notes": "Landmark names from map labels and wiki keys come from later or modern sources. They describe a place, not proof that it looked the same in 1999.",
+ "exitCheck": {"mapExits":3,"agreeWithDatabase":3,"conflicting":[],"notStoredInDatabase":[],"mapLabelsRejected":false},
+ "lifts": [],
+ "landmarks": [
+  {"name":"zone line to Rivervale","kind":"exit","x":3825.4,"y":2013.8,"z":461.4,"radius":246,"source":"map label"},
+  {"name":"zone line to Highpass Hold","kind":"exit","x":4894.9,"y":542.3,"z":689.1,"radius":246,"source":"map label"},
+  {"name":"zone line to West Commonlands","kind":"exit","x":-1099.9,"y":1429,"z":-52.9,"radius":246,"source":"map label"},
+  {"name":"Closed Hut","kind":"place","x":1930,"y":-569,"z":225.1,"radius":176,"source":"wiki map key, placed at the spawn point of thumper"},
+  {"name":"Ranger outpost of Morin Shadowbane","kind":"place","x":2315,"y":1522,"z":299.7,"radius":176,"source":"wiki map key, placed at the spawn point of morin shadowbane"}
+ ]
+}

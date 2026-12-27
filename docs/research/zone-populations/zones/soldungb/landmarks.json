@@ -1,0 +1,25 @@
+{
+ "schemaVersion": 1,
+ "zone": "soldungb",
+ "axes": "server X, Y, Z",
+ "notes": "Landmark names from map labels and wiki keys come from later or modern sources. They describe a place, not proof that it looked the same in 1999.",
+ "exitCheck": {"mapExits":6,"agreeWithDatabase":6,"conflicting":[],"notStoredInDatabase":[],"mapLabelsRejected":false},
+ "lifts": [],
+ "landmarks": [
+  {"name":"zone line to Solusek's Eye (SolA)","kind":"exit","x":-505.7,"y":-279.3,"z":21.2,"radius":77,"source":"map label"},
+  {"name":"zone line to Solusek's Eye (SolA)","kind":"exit","x":-591,"y":-165.3,"z":13.2,"radius":77,"source":"map label"},
+  {"name":"zone line to Solusek's Eye (SolA)","kind":"exit","x":-564.6,"y":-387.7,"z":-16.8,"radius":77,"source":"map label"},
+  {"name":"zone line to Solusek's Eye (SolA)","kind":"exit","x":-521,"y":-1083.4,"z":-4.8,"radius":77,"source":"map label"},
+  {"name":"zone line to Solusek's Eye (SolA)","kind":"exit","x":-410.8,"y":-365.8,"z":7.2,"radius":77,"source":"map label"},
+  {"name":"zone line to The Lavastorm Mountains","kind":"exit","x":-263.2,"y":-425.4,"z":-112.8,"radius":77,"source":"map label"},
+  {"name":"zone line to Qeynos Aqueduct System","kind":"exit","x":-448,"y":-700,"z":-21,"radius":77,"source":"takp zone_points"},
+  {"name":"Efreeti Room","kind":"place","x":321,"y":-481,"z":-80.8,"radius":55,"source":"wiki map key, placed at the spawn point of efreeti lord djarn"},
+  {"name":"Noble Room","kind":"place","x":-107,"y":-556,"z":-89.5,"radius":55,"source":"wiki map key, placed at the spawn point of kobold noble"},
+  {"name":"Priest Room","kind":"place","x":-321,"y":-589,"z":-70.5,"radius":55,"source":"wiki map key, placed at the spawn point of kobold priest"},
+  {"name":"Champion Room","kind":"place","x":-344,"y":-651,"z":-65.5,"radius":55,"source":"wiki map key, placed at the spawn point of kobold champion"},
+  {"name":"Stone Spider Room","kind":"place","x":-345,"y":-1001,"z":-83,"radius":55,"source":"wiki map key, placed at the spawn point of stone spider"},
+  {"name":"Throne Room","kind":"place","x":-384,"y":-1551,"z":36.2,"radius":55,"source":"wiki map key, placed at the spawn point of king tranix"},
+  {"name":"Skarlon Room","kind":"place","x":-358,"y":-1450,"z":36.2,"radius":55,"source":"wiki map key, placed at the spawn point of warlord skarlon"},
+  {"name":"Lord Nagafen's lair","kind":"place","x":-870,"y":-1394,"z":104.9,"radius":55,"source":"wiki map key, placed at the spawn point of lord nagafen"}
+ ]
+}

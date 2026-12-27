@@ -1,0 +1,33 @@
+{
+ "schemaVersion": 1,
+ "zone": "rathemtn",
+ "axes": "server X, Y, Z",
+ "notes": "Landmark names from map labels and wiki keys come from later or modern sources. They describe a place, not proof that it looked the same in 1999.",
+ "exitCheck": {"mapExits":2,"agreeWithDatabase":2,"conflicting":[],"notStoredInDatabase":[],"mapLabelsRejected":false},
+ "lifts": [],
+ "landmarks": [
+  {"name":"zone line to The Feerrott","kind":"exit","x":-3087.5,"y":426.5,"z":0,"radius":350,"source":"map label"},
+  {"name":"zone line to Lake Rathetear","kind":"exit","x":3033.7,"y":3405.7,"z":-3.9,"radius":350,"source":"map label"},
+  {"name":"Inn, Hut","kind":"place","x":896,"y":4093,"z":1.8,"radius":250,"source":"wiki map key, placed at the spawn point of darfumpel zirubbel"},
+  {"name":"Haunted Tower","kind":"place","x":742,"y":2008,"z":6.1,"radius":250,"source":"wiki map key, placed at the spawn point of findlegrob"},
+  {"name":"Ruined Town","kind":"place","x":-1904,"y":2870,"z":2.4,"radius":250,"source":"wiki map key, placed at the spawn point of glaron the wicked"},
+  {"name":"Haunted Tower","kind":"place","x":-2283,"y":-476,"z":2.8,"radius":250,"source":"wiki map key, placed at the spawn point of sindlegrob"},
+  {"name":"Rune stone of Tabien the Goodly","kind":"place","x":1570,"y":6325,"z":4,"radius":250,"source":"wiki map key, placed at the spawn point of tabien the goodly"},
+  {"name":"Gypsy camp","kind":"place","x":1427,"y":3960,"z":2,"radius":250,"source":"wiki map key, placed at the spawn point of cynthia"},
+  {"name":"Sphinxes","kind":"place","x":1319,"y":-1742,"z":141.8,"radius":250,"source":"wiki map key, placed at the spawn point of zazamoukh"},
+  {"name":"Orc camp (north)","kind":"place","x":2300,"y":6150,"z":null,"radius":250,"source":"player map rathe_mountains_kronas.jpg, read off its grid"},
+  {"name":"Unkempt druids' stone ring","kind":"place","x":1500,"y":5300,"z":null,"radius":350,"source":"player map rathe_mountains_kronas.jpg, read off its grid"},
+  {"name":"Inn (west)","kind":"place","x":950,"y":4300,"z":null,"radius":250,"source":"player map rathe_mountains_kronas.jpg, read off its grid"},
+  {"name":"Bandit camp","kind":"place","x":1400,"y":3200,"z":null,"radius":300,"source":"player map rathe_mountains_kronas.jpg, read off its grid"},
+  {"name":"Lizard man camp (west)","kind":"place","x":2150,"y":2400,"z":null,"radius":250,"source":"player map rathe_mountains_kronas.jpg, read off its grid"},
+  {"name":"Troll and ogre temple","kind":"place","x":1750,"y":1400,"z":null,"radius":250,"source":"player map rathe_mountains_kronas.jpg, read off its grid"},
+  {"name":"Evil merchants","kind":"place","x":1200,"y":1600,"z":null,"radius":200,"source":"player map rathe_mountains_kronas.jpg, read off its grid"},
+  {"name":"Hill giant and giant skeleton hill","kind":"place","x":1400,"y":100,"z":null,"radius":700,"source":"player map rathe_mountains_kronas.jpg, read off its grid"},
+  {"name":"Paladin camp","kind":"place","x":-900,"y":2800,"z":null,"radius":250,"source":"player map rathe_mountains_kronas.jpg, read off its grid"},
+  {"name":"Orc camp (east hill)","kind":"place","x":-1300,"y":3100,"z":null,"radius":250,"source":"player map rathe_mountains_kronas.jpg, read off its grid"},
+  {"name":"Gypsy camp (east)","kind":"place","x":-750,"y":1850,"z":null,"radius":250,"source":"player map rathe_mountains_kronas.jpg, read off its grid"},
+  {"name":"Lizard man camp (south)","kind":"place","x":-850,"y":-100,"z":null,"radius":250,"source":"player map rathe_mountains_kronas.jpg, read off its grid"},
+  {"name":"Orc camp (south)","kind":"place","x":-650,"y":-900,"z":null,"radius":250,"source":"player map rathe_mountains_kronas.jpg, read off its grid"},
+  {"name":"Haunted stone ring","kind":"place","x":-1700,"y":-800,"z":null,"radius":250,"source":"player map rathe_mountains_kronas.jpg, read off its grid"}
+ ]
+}

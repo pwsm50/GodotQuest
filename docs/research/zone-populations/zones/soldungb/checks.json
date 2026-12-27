@@ -1,0 +1,489 @@
+{
+ "schemaVersion": 1,
+ "zone": "soldungb",
+ "stats": {
+  "takpPoints": 119,
+  "takpGroups": 27,
+  "takpGrids": 25,
+  "takpWaypoints": 752,
+  "peqPoints": 114,
+  "peqGrids": 24,
+  "samePlace": 86,
+  "multiEntryGroups": 16,
+  "linkedPools": 0,
+  "rares": 18,
+  "laterOnlyPoints": 5,
+  "flaggedPoints": 0,
+  "byKind": {
+   "named": 12,
+   "mob": 81,
+   "animal": 24,
+   "merchant": 1,
+   "invisibleTrigger": 1
+  },
+  "issues": {
+   "weightSum": 1,
+   "duplicatePoint": 3,
+   "floorMismatch": 45
+  }
+ },
+ "transform": {
+  "method": "share of spawn points with a surface 10 below to 3 above the origin in the extracted collision mesh, for all 8 axis conventions",
+  "verified": true,
+  "best": {
+   "sceneX": "-y",
+   "sceneZ": "x",
+   "supported": 96,
+   "tested": 119
+  },
+  "runnerUp": {
+   "sceneX": "-y",
+   "sceneZ": "-x",
+   "supported": 11
+  },
+  "recommendedGameMetres": "(-y, z, x) * 0.3048"
+ },
+ "crossCheck": {
+  "eqAtlas": {
+   "url": "https://eqatlas.ca/nagafenslair",
+   "textDate": null,
+   "mapDate": null,
+   "maintainerUpdated": "Aug 18th, 2020",
+   "types": [
+    "Greater Kobolds",
+    "Greater Kobold Shamans",
+    "Solusek Kobolds",
+    "Solusek  Kobold Shamans",
+    "Sonic Bats",
+    "Lava Beetles",
+    "Lava Duct Crawlers",
+    "Lava  Guardians",
+    "Imp Protectors",
+    "Fire Giants",
+    "Fire Giant Magi",
+    "Fire Giant  Warriors",
+    "Fire Giant Wizards"
+   ],
+   "notable": [
+    "Death Beetle",
+    "Efreeti Lord Djarn",
+    "Guano Harvester",
+    "King Tranix",
+    "Kobold Champion",
+    "Kobold Noble",
+    "Kobold Priest",
+    "Lord Nagafen",
+    "Magi Rokyl",
+    "Midghh the Dark (?)",
+    "Noxious Spider",
+    "Solusek Kobold King",
+    "Stone Spider",
+    "Targin the Rock",
+    "Warlord Skarlon"
+   ],
+   "unmatchedTypes": [
+    "Fire Giant Magi"
+   ],
+   "unmatchedNotable": [
+    "Midghh the Dark (?)"
+   ]
+  },
+  "eqlWiki": {
+   "url": "https://eqlwiki.com/Nagafen%27s_Lair",
+   "zoneSpawnTimer": "8:50",
+   "unmatchedNotable": []
+  },
+  "wikiTimerTable": "8:50",
+  "modalRespawnSeconds": 1150
+ },
+ "scriptedSpawns": [
+  {
+   "call": "spawn2",
+   "npcTypeId": 32001,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 3,
+   "source": "takp-quests",
+   "file": "soldungb/##Zordak_Ragefire.lua",
+   "name": "Zordakalicus Ragefire"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 32004,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 19,
+   "source": "takp-quests",
+   "file": "soldungb/#Zordak_Ragefire.lua",
+   "name": "Zordak Ragefire"
+  },
+  {
+   "call": "unique_spawn",
+   "npcTypeId": 32003,
+   "grid": 0,
+   "x": -825,
+   "y": -1448,
+   "z": 89,
+   "heading": 0,
+   "line": 9,
+   "source": "takp-quests",
+   "file": "soldungb/32005.lua",
+   "name": "Zordak Ragefire"
+  }
+ ],
+ "scripts": [
+  {
+   "source": "takp-quests",
+   "file": "soldungb/##Zordak_Ragefire.lua",
+   "npcName": "Zordak Ragefire",
+   "say": false,
+   "trade": false,
+   "death": true,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "soldungb/#Zordak_Ragefire.lua",
+   "npcName": "Zordak Ragefire",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "soldungb/32005.lua",
+   "npcName": "",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": true,
+   "signal": true
+  },
+  {
+   "source": "takp-quests",
+   "file": "soldungb/Lord_Nagafen.lua",
+   "npcName": "Lord Nagafen",
+   "say": false,
+   "trade": false,
+   "death": true,
+   "timer": true,
+   "signal": true
+  },
+  {
+   "source": "takp-quests",
+   "file": "soldungb/Targin_the_Rock.lua",
+   "npcName": "Targin the Rock",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "soldungb/Zordak_Ragefire.lua",
+   "npcName": "Zordak Ragefire",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "soldungb/Lord_Nagafen.pl",
+   "npcName": "Lord Nagafen",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "soldungb/player.pl",
+   "npcName": "player",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "soldungb/Targin_the_Rock.pl",
+   "npcName": "Targin the Rock",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "soldungb/Zordak_Ragefire.lua",
+   "npcName": "Zordak Ragefire",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  }
+ ],
+ "issues": [
+  {
+   "code": "weightSum",
+   "ref": "takp:g32041",
+   "detail": "raw weights total 200"
+  },
+  {
+   "code": "duplicatePoint",
+   "ref": "takp:351623",
+   "detail": "same group and place as takp:351622"
+  },
+  {
+   "code": "duplicatePoint",
+   "ref": "takp:351632",
+   "detail": "same group and place as takp:351631"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:351637",
+   "detail": "z -86.7, surfaces [-97,-82.2]"
+  },
+  {
+   "code": "duplicatePoint",
+   "ref": "takp:351641",
+   "detail": "same group and place as takp:351640"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:351654",
+   "detail": "z -42.7, surfaces [-54,-30.8]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:351655",
+   "detail": "z 96.2, surfaces [85,182.9]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:351656",
+   "detail": "z 86.2, surfaces [75,168.6]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:351657",
+   "detail": "z 86.2, surfaces [75,171]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:351658",
+   "detail": "z 36.2, surfaces [25,58]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:351659",
+   "detail": "z 34.2, surfaces [23,119.9]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:351660",
+   "detail": "z 34.2, surfaces [23,119.9]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:351661",
+   "detail": "z 25.2, surfaces [-30,10,14,64.9]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:351663",
+   "detail": "z 36.2, surfaces [25,51.3]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:351664",
+   "detail": "z 25.2, surfaces [-30,10,14,58.9]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:351665",
+   "detail": "z 34.2, surfaces [23,119.9]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:351666",
+   "detail": "z 34.2, surfaces [23,119.9]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:351667",
+   "detail": "z 6.2, surfaces [-5,21]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:351668",
+   "detail": "z 36.2, surfaces [25,58]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:351669",
+   "detail": "z 36.2, surfaces [25,51]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:351670",
+   "detail": "z 6.2, surfaces [-5,21]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:351671",
+   "detail": "z 25.2, surfaces [-30,10,14,58.5]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:351685",
+   "detail": "z 104.9, surfaces [85,182.9]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:351686",
+   "detail": "z 36.2, surfaces [25,51]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:351687",
+   "detail": "z 36.2, surfaces [25,51]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:367976",
+   "detail": "z 34.2, surfaces [23,111.5]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:368504",
+   "detail": "z -42.7, surfaces [-54,-30.8]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:6355",
+   "detail": "z 34.25, surfaces [23,119.9]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:6357",
+   "detail": "z 34.25, surfaces [23,119.9]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:6358",
+   "detail": "z -42.63, surfaces [-54,-30.7]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:6390",
+   "detail": "z 34.25, surfaces [23,119.9]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:6391",
+   "detail": "z 25.25, surfaces [-30,10,14,59.5]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:6392",
+   "detail": "z 86.13, surfaces [75,171]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:6393",
+   "detail": "z 25.25, surfaces [-30,10,14,58.3]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:6394",
+   "detail": "z 34.25, surfaces [23,119.9]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:6395",
+   "detail": "z 27.38, surfaces [-28.7,12,16,76.6]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:6396",
+   "detail": "z 36.25, surfaces [25,51]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:6397",
+   "detail": "z 6.25, surfaces [-10.5,-8,-5,21]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:6398",
+   "detail": "z 36, surfaces [25,51]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:6399",
+   "detail": "z 6.25, surfaces [-5,21]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:6400",
+   "detail": "z 36.25, surfaces [25,58]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:6401",
+   "detail": "z -42.63, surfaces [-54,-30.7]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:6402",
+   "detail": "z 86.13, surfaces [75,169.4]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:6403",
+   "detail": "z 36.25, surfaces [25,51.8]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:6404",
+   "detail": "z 6.25, surfaces [-5,21]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:6405",
+   "detail": "z 36.25, surfaces [25,58]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:6461",
+   "detail": "z 104.88, surfaces [85,182.9]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:6465",
+   "detail": "z 36.25, surfaces [25,51]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:6466",
+   "detail": "z -42.63, surfaces [-54,-30.6]"
+  }
+ ]
+}

@@ -1,0 +1,17 @@
+{
+ "schemaVersion": 1,
+ "zone": "steamfont",
+ "axes": "server X, Y, Z",
+ "notes": "Landmark names from map labels and wiki keys come from later or modern sources. They describe a place, not proof that it looked the same in 1999.",
+ "exitCheck": {"mapExits":2,"agreeWithDatabase":2,"conflicting":[],"notStoredInDatabase":[],"mapLabelsRejected":false},
+ "lifts": [],
+ "landmarks": [
+  {"name":"zone line to The Lesser Faydark","kind":"exit","x":2189.7,"y":583.3,"z":-114.1,"radius":252,"source":"map label"},
+  {"name":"zone line to Ak'Anon","kind":"exit","x":533,"y":-2053.2,"z":-111.9,"radius":252,"source":"map label"},
+  {"name":"Druid stone ring","kind":"place","x":1655,"y":-1749,"z":-107.7,"radius":180,"source":"wiki map key, placed at the spawn point of crisyn"},
+  {"name":"Meldrath's camp","kind":"place","x":-2208,"y":1690,"z":-101.5,"radius":180,"source":"wiki map key, placed at the spawn point of meldrath the malignant"},
+  {"name":"Minotaur cave","kind":"place","x":-1850,"y":1250,"z":null,"radius":180,"source":"player map steamfont_lord_khan.jpg, printed /loc"},
+  {"name":"Windmills","kind":"place","x":-43,"y":-90,"z":null,"radius":180,"source":"player map steamfont_lord_khan.jpg, printed /loc"},
+  {"name":"Dragon bones","kind":"place","x":-690,"y":-1230,"z":null,"radius":180,"source":"player map steamfont_lord_khan.jpg, printed /loc"}
+ ]
+}

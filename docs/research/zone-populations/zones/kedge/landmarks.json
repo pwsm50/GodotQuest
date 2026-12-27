@@ -1,0 +1,13 @@
+{
+ "schemaVersion": 1,
+ "zone": "kedge",
+ "axes": "server X, Y, Z",
+ "notes": "Landmark names from map labels and wiki keys come from later or modern sources. They describe a place, not proof that it looked the same in 1999.",
+ "exitCheck": {"mapExits":1,"agreeWithDatabase":1,"conflicting":[],"notStoredInDatabase":[],"mapLabelsRejected":false},
+ "lifts": [],
+ "landmarks": [
+  {"name":"zone line to Dagnor's Cauldron","kind":"exit","x":30.1,"y":128.6,"z":299.1,"radius":63,"source":"map label"},
+  {"name":"Estrella's Temple","kind":"place","x":-307,"y":5,"z":-119,"radius":45,"source":"wiki map key, placed at the spawn point of estrella of gloomwater"},
+  {"name":"Temple of Prexus","kind":"place","x":-287,"y":259,"z":62,"radius":45,"source":"wiki map key, placed at the spawn point of undertow"}
+ ]
+}

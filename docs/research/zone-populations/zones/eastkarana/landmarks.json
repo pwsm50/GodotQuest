@@ -1,0 +1,14 @@
+{
+ "schemaVersion": 1,
+ "zone": "eastkarana",
+ "axes": "server X, Y, Z",
+ "notes": "Landmark names from map labels and wiki keys come from later or modern sources. They describe a place, not proof that it looked the same in 1999.",
+ "exitCheck": {"mapExits":3,"agreeWithDatabase":3,"conflicting":[],"notStoredInDatabase":[],"mapLabelsRejected":false},
+ "lifts": [],
+ "landmarks": [
+  {"name":"zone line to The Northern Plains of Karana","kind":"exit","x":1222.7,"y":8.9,"z":-38.1,"radius":280,"source":"map label"},
+  {"name":"zone line to The Gorge of King Xorbb","kind":"exit","x":-1988.6,"y":3646.9,"z":-0.4,"radius":280,"source":"map label"},
+  {"name":"zone line to Highpass Hold","kind":"exit","x":-8333.6,"y":-3079.2,"z":691.4,"radius":280,"source":"map label"},
+  {"name":"Fishing village","kind":"place","x":-2300,"y":-3500,"z":null,"radius":200,"source":"player map east_karana_lord_khan.jpg, printed /loc"}
+ ]
+}

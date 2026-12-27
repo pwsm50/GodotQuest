@@ -1,0 +1,3251 @@
+{
+ "schemaVersion": 1,
+ "zone": "innothule",
+ "chanceNotes": {
+  "chancePerEligibleRollPct": "weight share when a qualifying point or pool rolls",
+  "chancePerRandomKillPct": "share above multiplied by the pool share of all simultaneously alive spawns; assumes a full zone and a uniformly random victim; emulator-derived"
+ },
+ "rares": [
+  {
+   "name": "Basher Oggrik",
+   "npcTypes": [
+    46001
+   ],
+   "levels": [
+    50,
+    50
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "fixed",
+     "group": "takp:g46001",
+     "points": [
+      "takp:337411"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 46001,
+       "name": "Basher Oggrik",
+       "rawWeight": 100,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 100,
+     "chancePerRandomKillPct": 0.46,
+     "respawnSeconds": [
+      1440
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "its own death",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Kill it, confirm the timer range, the exact place and that nothing else fills the point."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": "02/08/03",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/innothule.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Innothule_Swamp",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        -2614,
+        -501
+       ],
+       "pct": 100
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Basher Sklama",
+   "npcTypes": [
+    46002
+   ],
+   "levels": [
+    50,
+    50
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "fixed",
+     "group": "takp:g46002",
+     "points": [
+      "takp:337410"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 46002,
+       "name": "Basher Sklama",
+       "rawWeight": 100,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 100,
+     "chancePerRandomKillPct": 0.46,
+     "respawnSeconds": [
+      1440
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "its own death",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Kill it, confirm the timer range, the exact place and that nothing else fills the point."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": "02/08/03",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/innothule.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Innothule_Swamp",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        -2568,
+        -321
+       ],
+       "pct": 100
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Basher Smag",
+   "npcTypes": [
+    46003
+   ],
+   "levels": [
+    50,
+    50
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "fixed",
+     "group": "takp:g46003",
+     "points": [
+      "takp:337412"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 46003,
+       "name": "Basher Smag",
+       "rawWeight": 100,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 100,
+     "chancePerRandomKillPct": 0.46,
+     "respawnSeconds": [
+      1440
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "its own death",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Kill it, confirm the timer range, the exact place and that nothing else fills the point."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": "02/08/03",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/innothule.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Innothule_Swamp",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        -2572,
+        -624
+       ],
+       "pct": 50
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Basher Trak",
+   "npcTypes": [
+    46004
+   ],
+   "levels": [
+    50,
+    50
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "fixed",
+     "group": "takp:g46004",
+     "points": [
+      "takp:337413"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 46004,
+       "name": "Basher Trak",
+       "rawWeight": 100,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 100,
+     "chancePerRandomKillPct": 0.46,
+     "respawnSeconds": [
+      1440
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "its own death",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Kill it, confirm the timer range, the exact place and that nothing else fills the point."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": "02/08/03",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/innothule.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Innothule_Swamp",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        -2551,
+        -620
+       ],
+       "pct": 100
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Tann Cellus",
+   "npcTypes": [
+    46006
+   ],
+   "levels": [
+    13,
+    13
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "roamingPlaceholder",
+     "group": "takp:g46038",
+     "points": [
+      "takp:337283"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 46006,
+       "name": "Tann Cellus",
+       "rawWeight": 6,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 46009,
+       "name": "Rell Ostodl",
+       "rawWeight": 6,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 46015,
+       "name": "Gwynn Marthank",
+       "rawWeight": 6,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 46016,
+       "name": "Bunk Odon",
+       "rawWeight": 6,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 46018,
+       "name": "Sylp Tyanathin",
+       "rawWeight": 6,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 46020,
+       "name": "Zepin Winsle",
+       "rawWeight": 14,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 46021,
+       "name": "Peltin Funter",
+       "rawWeight": 7,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 46022,
+       "name": "Jars Legola",
+       "rawWeight": 7,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 46023,
+       "name": "Fandl Arathin",
+       "rawWeight": 7,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 46024,
+       "name": "Hogus Durmas",
+       "rawWeight": 7,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 46025,
+       "name": "a large rat",
+       "rawWeight": 7,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 46026,
+       "name": "a lesser kobold",
+       "rawWeight": 7,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 46027,
+       "name": "Jyle Windstorm",
+       "rawWeight": 7,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 46038,
+       "name": "Tal Godin",
+       "rawWeight": 7,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 6,
+     "chancePerRandomKillPct": 0.03,
+     "respawnSeconds": [
+      1200
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [
+      3
+     ],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 6% within 1 point. In play, 49 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": "02/08/03",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/innothule.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Innothule_Swamp",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        362,
+        -436
+       ],
+       "pct": 50
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Dark Deathsinger",
+   "npcTypes": [
+    46007
+   ],
+   "levels": [
+    25,
+    25
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "fixed",
+     "group": "takp:g46007",
+     "points": [
+      "takp:337414"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 46007,
+       "name": "Dark Deathsinger",
+       "rawWeight": 100,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 100,
+     "chancePerRandomKillPct": 0.46,
+     "respawnSeconds": [
+      360
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "its own death",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Kill it, confirm the timer range, the exact place and that nothing else fills the point."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": "02/08/03",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/innothule.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Innothule_Swamp",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        -2597,
+        175
+       ],
+       "pct": 100
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Rell Ostodl",
+   "npcTypes": [
+    46009
+   ],
+   "levels": [
+    14,
+    14
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "roamingPlaceholder",
+     "group": "takp:g46038",
+     "points": [
+      "takp:337283"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 46006,
+       "name": "Tann Cellus",
+       "rawWeight": 6,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 46009,
+       "name": "Rell Ostodl",
+       "rawWeight": 6,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 46015,
+       "name": "Gwynn Marthank",
+       "rawWeight": 6,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 46016,
+       "name": "Bunk Odon",
+       "rawWeight": 6,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 46018,
+       "name": "Sylp Tyanathin",
+       "rawWeight": 6,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 46020,
+       "name": "Zepin Winsle",
+       "rawWeight": 14,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 46021,
+       "name": "Peltin Funter",
+       "rawWeight": 7,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 46022,
+       "name": "Jars Legola",
+       "rawWeight": 7,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 46023,
+       "name": "Fandl Arathin",
+       "rawWeight": 7,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 46024,
+       "name": "Hogus Durmas",
+       "rawWeight": 7,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 46025,
+       "name": "a large rat",
+       "rawWeight": 7,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 46026,
+       "name": "a lesser kobold",
+       "rawWeight": 7,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 46027,
+       "name": "Jyle Windstorm",
+       "rawWeight": 7,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 46038,
+       "name": "Tal Godin",
+       "rawWeight": 7,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 6,
+     "chancePerRandomKillPct": 0.03,
+     "respawnSeconds": [
+      1200
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [
+      3
+     ],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 6% within 1 point. In play, 49 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": "02/08/03",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/innothule.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Innothule_Swamp",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        -1470,
+        47
+       ],
+       "pct": 75
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Forager Grikk",
+   "npcTypes": [
+    46011
+   ],
+   "levels": [
+    2,
+    4
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "fixed",
+     "group": "takp:g222185",
+     "points": [
+      "takp:367980"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 46011,
+       "name": "Forager Grikk",
+       "rawWeight": 100,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 100,
+     "chancePerRandomKillPct": 0.46,
+     "respawnSeconds": [
+      145
+     ],
+     "varianceSeconds": [
+      40
+     ],
+     "grids": [
+      1
+     ],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "its own death",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Kill it, confirm the timer range, the exact place and that nothing else fills the point."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": "02/08/03",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/innothule.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Innothule_Swamp",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        74,
+        -299
+       ],
+       "pct": 100
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "a lesser mummy",
+   "npcTypes": [
+    46012
+   ],
+   "levels": [
+    10,
+    12
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "shared entry at four points or fewer",
+   "appearances": [
+    {
+     "class": "stationaryPlaceholder",
+     "group": "takp:g46154",
+     "points": [
+      "takp:337351",
+      "takp:337407"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 46012,
+       "name": "a lesser mummy",
+       "rawWeight": 20,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 46045,
+       "name": "a zombie",
+       "rawWeight": 40,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 46154,
+       "name": "a skeleton",
+       "rawWeight": 40,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 20,
+     "chancePerRandomKillPct": 0.18,
+     "respawnSeconds": [
+      145
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "points are independent, so several members, including two of this named, can be alive unless the NPC has its own limit",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 20% within 1 point. In play, 14 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": "02/08/03",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/innothule.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": null
+   }
+  },
+  {
+   "name": "Gwynn Marthank",
+   "npcTypes": [
+    46015
+   ],
+   "levels": [
+    11,
+    11
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "roamingPlaceholder",
+     "group": "takp:g46038",
+     "points": [
+      "takp:337283"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 46006,
+       "name": "Tann Cellus",
+       "rawWeight": 6,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 46009,
+       "name": "Rell Ostodl",
+       "rawWeight": 6,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 46015,
+       "name": "Gwynn Marthank",
+       "rawWeight": 6,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 46016,
+       "name": "Bunk Odon",
+       "rawWeight": 6,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 46018,
+       "name": "Sylp Tyanathin",
+       "rawWeight": 6,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 46020,
+       "name": "Zepin Winsle",
+       "rawWeight": 14,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 46021,
+       "name": "Peltin Funter",
+       "rawWeight": 7,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 46022,
+       "name": "Jars Legola",
+       "rawWeight": 7,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 46023,
+       "name": "Fandl Arathin",
+       "rawWeight": 7,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 46024,
+       "name": "Hogus Durmas",
+       "rawWeight": 7,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 46025,
+       "name": "a large rat",
+       "rawWeight": 7,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 46026,
+       "name": "a lesser kobold",
+       "rawWeight": 7,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 46027,
+       "name": "Jyle Windstorm",
+       "rawWeight": 7,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 46038,
+       "name": "Tal Godin",
+       "rawWeight": 7,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 6,
+     "chancePerRandomKillPct": 0.03,
+     "respawnSeconds": [
+      1200
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [
+      3
+     ],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 6% within 1 point. In play, 49 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": "02/08/03",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/innothule.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Innothule_Swamp",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        -37,
+        -494
+       ],
+       "pct": 100
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Bunk Odon",
+   "npcTypes": [
+    46016
+   ],
+   "levels": [
+    13,
+    13
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "roamingPlaceholder",
+     "group": "takp:g46038",
+     "points": [
+      "takp:337283"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 46006,
+       "name": "Tann Cellus",
+       "rawWeight": 6,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 46009,
+       "name": "Rell Ostodl",
+       "rawWeight": 6,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 46015,
+       "name": "Gwynn Marthank",
+       "rawWeight": 6,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 46016,
+       "name": "Bunk Odon",
+       "rawWeight": 6,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 46018,
+       "name": "Sylp Tyanathin",
+       "rawWeight": 6,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 46020,
+       "name": "Zepin Winsle",
+       "rawWeight": 14,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 46021,
+       "name": "Peltin Funter",
+       "rawWeight": 7,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 46022,
+       "name": "Jars Legola",
+       "rawWeight": 7,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 46023,
+       "name": "Fandl Arathin",
+       "rawWeight": 7,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 46024,
+       "name": "Hogus Durmas",
+       "rawWeight": 7,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 46025,
+       "name": "a large rat",
+       "rawWeight": 7,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 46026,
+       "name": "a lesser kobold",
+       "rawWeight": 7,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 46027,
+       "name": "Jyle Windstorm",
+       "rawWeight": 7,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 46038,
+       "name": "Tal Godin",
+       "rawWeight": 7,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 6,
+     "chancePerRandomKillPct": 0.03,
+     "respawnSeconds": [
+      1200
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [
+      3
+     ],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 6% within 1 point. In play, 49 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": "02/08/03",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/innothule.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Innothule_Swamp",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        216,
+        -319
+       ],
+       "pct": 100
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Sylp Tyanathin",
+   "npcTypes": [
+    46018
+   ],
+   "levels": [
+    13,
+    13
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "roamingPlaceholder",
+     "group": "takp:g46038",
+     "points": [
+      "takp:337283"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 46006,
+       "name": "Tann Cellus",
+       "rawWeight": 6,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 46009,
+       "name": "Rell Ostodl",
+       "rawWeight": 6,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 46015,
+       "name": "Gwynn Marthank",
+       "rawWeight": 6,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 46016,
+       "name": "Bunk Odon",
+       "rawWeight": 6,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 46018,
+       "name": "Sylp Tyanathin",
+       "rawWeight": 6,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 46020,
+       "name": "Zepin Winsle",
+       "rawWeight": 14,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 46021,
+       "name": "Peltin Funter",
+       "rawWeight": 7,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 46022,
+       "name": "Jars Legola",
+       "rawWeight": 7,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 46023,
+       "name": "Fandl Arathin",
+       "rawWeight": 7,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 46024,
+       "name": "Hogus Durmas",
+       "rawWeight": 7,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 46025,
+       "name": "a large rat",
+       "rawWeight": 7,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 46026,
+       "name": "a lesser kobold",
+       "rawWeight": 7,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 46027,
+       "name": "Jyle Windstorm",
+       "rawWeight": 7,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 46038,
+       "name": "Tal Godin",
+       "rawWeight": 7,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 6,
+     "chancePerRandomKillPct": 0.03,
+     "respawnSeconds": [
+      1200
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [
+      3
+     ],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 6% within 1 point. In play, 49 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": "02/08/03",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/innothule.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": null
+   }
+  },
+  {
+   "name": "Zepin Winsle",
+   "npcTypes": [
+    46020
+   ],
+   "levels": [
+    9,
+    9
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "roamingPlaceholder",
+     "group": "takp:g46038",
+     "points": [
+      "takp:337283"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 46006,
+       "name": "Tann Cellus",
+       "rawWeight": 6,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 46009,
+       "name": "Rell Ostodl",
+       "rawWeight": 6,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 46015,
+       "name": "Gwynn Marthank",
+       "rawWeight": 6,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 46016,
+       "name": "Bunk Odon",
+       "rawWeight": 6,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 46018,
+       "name": "Sylp Tyanathin",
+       "rawWeight": 6,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 46020,
+       "name": "Zepin Winsle",
+       "rawWeight": 14,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 46021,
+       "name": "Peltin Funter",
+       "rawWeight": 7,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 46022,
+       "name": "Jars Legola",
+       "rawWeight": 7,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 46023,
+       "name": "Fandl Arathin",
+       "rawWeight": 7,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 46024,
+       "name": "Hogus Durmas",
+       "rawWeight": 7,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 46025,
+       "name": "a large rat",
+       "rawWeight": 7,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 46026,
+       "name": "a lesser kobold",
+       "rawWeight": 7,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 46027,
+       "name": "Jyle Windstorm",
+       "rawWeight": 7,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 46038,
+       "name": "Tal Godin",
+       "rawWeight": 7,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 14,
+     "chancePerRandomKillPct": 0.06,
+     "respawnSeconds": [
+      1200
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [
+      3
+     ],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 14% within 1 point. In play, 20 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": "02/08/03",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/innothule.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Innothule_Swamp",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        -1470,
+        47
+       ],
+       "pct": 100
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Peltin Funter",
+   "npcTypes": [
+    46021
+   ],
+   "levels": [
+    13,
+    13
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "roamingPlaceholder",
+     "group": "takp:g46038",
+     "points": [
+      "takp:337283"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 46006,
+       "name": "Tann Cellus",
+       "rawWeight": 6,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 46009,
+       "name": "Rell Ostodl",
+       "rawWeight": 6,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 46015,
+       "name": "Gwynn Marthank",
+       "rawWeight": 6,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 46016,
+       "name": "Bunk Odon",
+       "rawWeight": 6,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 46018,
+       "name": "Sylp Tyanathin",
+       "rawWeight": 6,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 46020,
+       "name": "Zepin Winsle",
+       "rawWeight": 14,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 46021,
+       "name": "Peltin Funter",
+       "rawWeight": 7,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 46022,
+       "name": "Jars Legola",
+       "rawWeight": 7,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 46023,
+       "name": "Fandl Arathin",
+       "rawWeight": 7,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 46024,
+       "name": "Hogus Durmas",
+       "rawWeight": 7,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 46025,
+       "name": "a large rat",
+       "rawWeight": 7,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 46026,
+       "name": "a lesser kobold",
+       "rawWeight": 7,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 46027,
+       "name": "Jyle Windstorm",
+       "rawWeight": 7,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 46038,
+       "name": "Tal Godin",
+       "rawWeight": 7,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 7,
+     "chancePerRandomKillPct": 0.03,
+     "respawnSeconds": [
+      1200
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [
+      3
+     ],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 7% within 1 point. In play, 42 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": "02/08/03",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/innothule.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Innothule_Swamp",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        145,
+        -437
+       ],
+       "pct": null
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Jars Legola",
+   "npcTypes": [
+    46022
+   ],
+   "levels": [
+    11,
+    11
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "roamingPlaceholder",
+     "group": "takp:g46038",
+     "points": [
+      "takp:337283"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 46006,
+       "name": "Tann Cellus",
+       "rawWeight": 6,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 46009,
+       "name": "Rell Ostodl",
+       "rawWeight": 6,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 46015,
+       "name": "Gwynn Marthank",
+       "rawWeight": 6,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 46016,
+       "name": "Bunk Odon",
+       "rawWeight": 6,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 46018,
+       "name": "Sylp Tyanathin",
+       "rawWeight": 6,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 46020,
+       "name": "Zepin Winsle",
+       "rawWeight": 14,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 46021,
+       "name": "Peltin Funter",
+       "rawWeight": 7,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 46022,
+       "name": "Jars Legola",
+       "rawWeight": 7,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 46023,
+       "name": "Fandl Arathin",
+       "rawWeight": 7,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 46024,
+       "name": "Hogus Durmas",
+       "rawWeight": 7,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 46025,
+       "name": "a large rat",
+       "rawWeight": 7,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 46026,
+       "name": "a lesser kobold",
+       "rawWeight": 7,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 46027,
+       "name": "Jyle Windstorm",
+       "rawWeight": 7,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 46038,
+       "name": "Tal Godin",
+       "rawWeight": 7,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 7,
+     "chancePerRandomKillPct": 0.03,
+     "respawnSeconds": [
+      1200
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [
+      3
+     ],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 7% within 1 point. In play, 42 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": "02/08/03",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/innothule.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Innothule_Swamp",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        110,
+        -499
+       ],
+       "pct": 50
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Fandl Arathin",
+   "npcTypes": [
+    46023
+   ],
+   "levels": [
+    11,
+    11
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "roamingPlaceholder",
+     "group": "takp:g46038",
+     "points": [
+      "takp:337283"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 46006,
+       "name": "Tann Cellus",
+       "rawWeight": 6,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 46009,
+       "name": "Rell Ostodl",
+       "rawWeight": 6,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 46015,
+       "name": "Gwynn Marthank",
+       "rawWeight": 6,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 46016,
+       "name": "Bunk Odon",
+       "rawWeight": 6,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 46018,
+       "name": "Sylp Tyanathin",
+       "rawWeight": 6,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 46020,
+       "name": "Zepin Winsle",
+       "rawWeight": 14,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 46021,
+       "name": "Peltin Funter",
+       "rawWeight": 7,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 46022,
+       "name": "Jars Legola",
+       "rawWeight": 7,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 46023,
+       "name": "Fandl Arathin",
+       "rawWeight": 7,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 46024,
+       "name": "Hogus Durmas",
+       "rawWeight": 7,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 46025,
+       "name": "a large rat",
+       "rawWeight": 7,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 46026,
+       "name": "a lesser kobold",
+       "rawWeight": 7,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 46027,
+       "name": "Jyle Windstorm",
+       "rawWeight": 7,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 46038,
+       "name": "Tal Godin",
+       "rawWeight": 7,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 7,
+     "chancePerRandomKillPct": 0.03,
+     "respawnSeconds": [
+      1200
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [
+      3
+     ],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 7% within 1 point. In play, 42 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": "02/08/03",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/innothule.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Innothule_Swamp",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        550,
+        -98
+       ],
+       "pct": null
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Hogus Durmas",
+   "npcTypes": [
+    46024
+   ],
+   "levels": [
+    12,
+    13
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "roamingPlaceholder",
+     "group": "takp:g46038",
+     "points": [
+      "takp:337283"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 46006,
+       "name": "Tann Cellus",
+       "rawWeight": 6,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 46009,
+       "name": "Rell Ostodl",
+       "rawWeight": 6,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 46015,
+       "name": "Gwynn Marthank",
+       "rawWeight": 6,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 46016,
+       "name": "Bunk Odon",
+       "rawWeight": 6,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 46018,
+       "name": "Sylp Tyanathin",
+       "rawWeight": 6,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 46020,
+       "name": "Zepin Winsle",
+       "rawWeight": 14,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 46021,
+       "name": "Peltin Funter",
+       "rawWeight": 7,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 46022,
+       "name": "Jars Legola",
+       "rawWeight": 7,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 46023,
+       "name": "Fandl Arathin",
+       "rawWeight": 7,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 46024,
+       "name": "Hogus Durmas",
+       "rawWeight": 7,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 46025,
+       "name": "a large rat",
+       "rawWeight": 7,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 46026,
+       "name": "a lesser kobold",
+       "rawWeight": 7,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 46027,
+       "name": "Jyle Windstorm",
+       "rawWeight": 7,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 46038,
+       "name": "Tal Godin",
+       "rawWeight": 7,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 7,
+     "chancePerRandomKillPct": 0.03,
+     "respawnSeconds": [
+      1200
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [
+      3
+     ],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 7% within 1 point. In play, 42 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": "02/08/03",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/innothule.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Innothule_Swamp",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        -306,
+        -519
+       ],
+       "pct": 100
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Jyle Windstorm",
+   "npcTypes": [
+    46027
+   ],
+   "levels": [
+    8,
+    8
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "roamingPlaceholder",
+     "group": "takp:g46038",
+     "points": [
+      "takp:337283"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 46006,
+       "name": "Tann Cellus",
+       "rawWeight": 6,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 46009,
+       "name": "Rell Ostodl",
+       "rawWeight": 6,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 46015,
+       "name": "Gwynn Marthank",
+       "rawWeight": 6,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 46016,
+       "name": "Bunk Odon",
+       "rawWeight": 6,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 46018,
+       "name": "Sylp Tyanathin",
+       "rawWeight": 6,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 46020,
+       "name": "Zepin Winsle",
+       "rawWeight": 14,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 46021,
+       "name": "Peltin Funter",
+       "rawWeight": 7,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 46022,
+       "name": "Jars Legola",
+       "rawWeight": 7,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 46023,
+       "name": "Fandl Arathin",
+       "rawWeight": 7,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 46024,
+       "name": "Hogus Durmas",
+       "rawWeight": 7,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 46025,
+       "name": "a large rat",
+       "rawWeight": 7,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 46026,
+       "name": "a lesser kobold",
+       "rawWeight": 7,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 46027,
+       "name": "Jyle Windstorm",
+       "rawWeight": 7,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 46038,
+       "name": "Tal Godin",
+       "rawWeight": 7,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 7,
+     "chancePerRandomKillPct": 0.03,
+     "respawnSeconds": [
+      1200
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [
+      3
+     ],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 7% within 1 point. In play, 42 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": "02/08/03",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/innothule.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Innothule_Swamp",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        -991,
+        -610
+       ],
+       "pct": 50
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Lynuga",
+   "npcTypes": [
+    46028
+   ],
+   "levels": [
+    32,
+    32
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "fixed",
+     "group": "takp:g222184",
+     "points": [
+      "takp:367979"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 46028,
+       "name": "Lynuga",
+       "rawWeight": 100,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 100,
+     "chancePerRandomKillPct": 0.46,
+     "respawnSeconds": [
+      43200
+     ],
+     "varianceSeconds": [
+      64800
+     ],
+     "grids": [
+      6
+     ],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "its own death",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Kill it, confirm the timer range, the exact place and that nothing else fills the point."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "partly corroborated",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": true,
+     "textDate": "02/08/03",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/innothule.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Innothule_Swamp",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        -181,
+        -340
+       ],
+       "pct": 100
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Slayer Captain",
+   "npcTypes": [
+    46034
+   ],
+   "levels": [
+    14,
+    16
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "roamingPlaceholder",
+     "group": "takp:g222273",
+     "points": [
+      "takp:368003"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 46008,
+       "name": "a decaying skeleton",
+       "rawWeight": 16,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 46026,
+       "name": "a lesser kobold",
+       "rawWeight": 16,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 46034,
+       "name": "Slayer Captain",
+       "rawWeight": 17,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 46041,
+       "name": "a water moccasin",
+       "rawWeight": 17,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 46042,
+       "name": "a young water moccasin",
+       "rawWeight": 17,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 46218,
+       "name": "a giant rat",
+       "rawWeight": 17,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 17,
+     "chancePerRandomKillPct": 0.08,
+     "respawnSeconds": [
+      145
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [
+      5
+     ],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 17% within 1 point. In play, 17 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": "02/08/03",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/innothule.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Innothule_Swamp",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        110,
+        100
+       ],
+       "pct": null
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Tal Godin",
+   "npcTypes": [
+    46038
+   ],
+   "levels": [
+    14,
+    14
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "roamingPlaceholder",
+     "group": "takp:g46038",
+     "points": [
+      "takp:337283"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 46006,
+       "name": "Tann Cellus",
+       "rawWeight": 6,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 46009,
+       "name": "Rell Ostodl",
+       "rawWeight": 6,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 46015,
+       "name": "Gwynn Marthank",
+       "rawWeight": 6,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 46016,
+       "name": "Bunk Odon",
+       "rawWeight": 6,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 46018,
+       "name": "Sylp Tyanathin",
+       "rawWeight": 6,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 46020,
+       "name": "Zepin Winsle",
+       "rawWeight": 14,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 46021,
+       "name": "Peltin Funter",
+       "rawWeight": 7,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 46022,
+       "name": "Jars Legola",
+       "rawWeight": 7,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 46023,
+       "name": "Fandl Arathin",
+       "rawWeight": 7,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 46024,
+       "name": "Hogus Durmas",
+       "rawWeight": 7,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 46025,
+       "name": "a large rat",
+       "rawWeight": 7,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 46026,
+       "name": "a lesser kobold",
+       "rawWeight": 7,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 46027,
+       "name": "Jyle Windstorm",
+       "rawWeight": 7,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 46038,
+       "name": "Tal Godin",
+       "rawWeight": 7,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 7,
+     "chancePerRandomKillPct": 0.03,
+     "respawnSeconds": [
+      1200
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [
+      3
+     ],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 7% within 1 point. In play, 42 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": "02/08/03",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/innothule.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": null
+   }
+  },
+  {
+   "name": "a troll slayer",
+   "npcTypes": [
+    46040
+   ],
+   "levels": [
+    7,
+    11
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "shared entry at four points or fewer",
+   "appearances": [
+    {
+     "class": "roamingPlaceholder",
+     "group": "takp:g222187",
+     "points": [
+      "takp:337361"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 46025,
+       "name": "a large rat",
+       "rawWeight": 20,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 46026,
+       "name": "a lesser kobold",
+       "rawWeight": 20,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 46040,
+       "name": "a troll slayer",
+       "rawWeight": 20,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 46041,
+       "name": "a water moccasin",
+       "rawWeight": 20,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 46046,
+       "name": "a froglok fisherman",
+       "rawWeight": 20,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 20,
+     "chancePerRandomKillPct": 0.09,
+     "respawnSeconds": [
+      145
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [
+      4
+     ],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 20% within 1 point. In play, 14 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "partly corroborated",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": true,
+     "textDate": "02/08/03",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/innothule.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Innothule_Swamp",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        110,
+        100
+       ],
+       "pct": null
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Zimbittle",
+   "npcTypes": [
+    46044
+   ],
+   "levels": [
+    9,
+    11
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "fixed",
+     "group": "takp:g46044",
+     "points": [
+      "takp:337403"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 46044,
+       "name": "Zimbittle",
+       "rawWeight": 100,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 100,
+     "chancePerRandomKillPct": 0.46,
+     "respawnSeconds": [
+      145
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [
+      2
+     ],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "its own death",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Kill it, confirm the timer range, the exact place and that nothing else fills the point."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "partly corroborated",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": true,
+     "textDate": "02/08/03",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/innothule.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Innothule_Swamp",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        -2644,
+        -520
+       ],
+       "pct": null
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "a zombie",
+   "npcTypes": [
+    46045
+   ],
+   "levels": [
+    8,
+    10
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "shared entry at four points or fewer",
+   "appearances": [
+    {
+     "class": "stationaryPlaceholder",
+     "group": "takp:g46154",
+     "points": [
+      "takp:337351",
+      "takp:337407"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 46012,
+       "name": "a lesser mummy",
+       "rawWeight": 20,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 46045,
+       "name": "a zombie",
+       "rawWeight": 40,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 46154,
+       "name": "a skeleton",
+       "rawWeight": 40,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 40,
+     "chancePerRandomKillPct": 0.37,
+     "respawnSeconds": [
+      145
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "points are independent, so several members, including two of this named, can be alive unless the NPC has its own limit",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 40% within 1 point. In play, 6 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": "02/08/03",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/innothule.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": null
+   }
+  },
+  {
+   "name": "Jojongua",
+   "npcTypes": [
+    46053
+   ],
+   "levels": [
+    18,
+    18
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "linkedPool",
+     "group": "takp:g222186",
+     "points": [
+      "takp:337213",
+      "takp:337216",
+      "takp:369193",
+      "takp:369194",
+      "takp:369195",
+      "takp:369196"
+     ],
+     "spawnLimit": 2,
+     "qualifyingVariants": [
+      {
+       "npc": 46005,
+       "name": "a bull alligator",
+       "rawWeight": 10,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 46010,
+       "name": "a fat alligator",
+       "rawWeight": 5,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 46013,
+       "name": "a froglok forager",
+       "rawWeight": 15,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 46026,
+       "name": "a lesser kobold",
+       "rawWeight": 12,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 46041,
+       "name": "a water moccasin",
+       "rawWeight": 15,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 46053,
+       "name": "Jojongua",
+       "rawWeight": 13,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 46089,
+       "name": "a froglok",
+       "rawWeight": 15,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 46218,
+       "name": "a giant rat",
+       "rawWeight": 15,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 13,
+     "chancePerRandomKillPct": 0.12,
+     "respawnSeconds": [
+      30
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of the pool's living member, whatever it is; no other kill counts",
+     "replacementPlacement": "one of the 6 listed points, picked evenly at random by the emulator",
+     "coexistence": "at most 2 member(s) of this group alive at once",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 13% within 1 point. In play, 22 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": "02/08/03",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/innothule.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": null
+   }
+  },
+  {
+   "name": "Spore Guardian",
+   "npcTypes": [
+    46061
+   ],
+   "levels": [
+    10,
+    10
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "roamingPlaceholder",
+     "group": "takp:g46017",
+     "points": [
+      "takp:337217",
+      "takp:337265",
+      "takp:337322",
+      "takp:337341",
+      "takp:337355",
+      "takp:337368",
+      "takp:337399"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 46017,
+       "name": "a fungus spore",
+       "rawWeight": 90,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 46061,
+       "name": "Spore Guardian",
+       "rawWeight": 10,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 10,
+     "chancePerRandomKillPct": 0.32,
+     "respawnSeconds": [
+      145
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "emulator picks a place inside the group's roam box",
+     "coexistence": "points are independent, so several members, including two of this named, can be alive unless the NPC has its own limit",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 10% within 1 point. In play, 29 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "partly corroborated",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": true,
+     "textDate": "02/08/03",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/innothule.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Innothule_Swamp",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        85,
+        -385
+       ],
+       "pct": null
+      },
+      {
+       "loc": [
+        238,
+        -567
+       ],
+       "pct": null
+      },
+      {
+       "loc": [
+        340,
+        -92
+       ],
+       "pct": null
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "a skeleton",
+   "npcTypes": [
+    46154
+   ],
+   "levels": [
+    4,
+    6
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "shared entry at four points or fewer",
+   "appearances": [
+    {
+     "class": "stationaryPlaceholder",
+     "group": "takp:g46154",
+     "points": [
+      "takp:337351",
+      "takp:337407"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 46012,
+       "name": "a lesser mummy",
+       "rawWeight": 20,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 46045,
+       "name": "a zombie",
+       "rawWeight": 40,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 46154,
+       "name": "a skeleton",
+       "rawWeight": 40,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 40,
+     "chancePerRandomKillPct": 0.37,
+     "respawnSeconds": [
+      145
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "points are independent, so several members, including two of this named, can be alive unless the NPC has its own limit",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 40% within 1 point. In play, 6 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": "02/08/03",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/innothule.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": null
+   }
+  }
+ ]
+}

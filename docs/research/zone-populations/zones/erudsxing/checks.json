@@ -1,0 +1,510 @@
+{
+ "schemaVersion": 1,
+ "zone": "erudsxing",
+ "stats": {
+  "takpPoints": 110,
+  "takpGroups": 36,
+  "takpGrids": 37,
+  "takpWaypoints": 1064,
+  "peqPoints": 87,
+  "peqGrids": 57,
+  "samePlace": 17,
+  "multiEntryGroups": 9,
+  "linkedPools": 0,
+  "rares": 17,
+  "laterOnlyPoints": 5,
+  "flaggedPoints": 0,
+  "byKind": {
+   "mob": 20,
+   "animal": 72,
+   "questNpc": 3,
+   "named": 13,
+   "guard": 1,
+   "merchant": 1
+  },
+  "issues": {
+   "floorMismatch": 5,
+   "duplicatePoint": 2
+  }
+ },
+ "transform": {
+  "method": "share of spawn points with a surface 10 below to 3 above the origin in the extracted collision mesh, for all 8 axis conventions",
+  "verified": true,
+  "best": {
+   "sceneX": "-y",
+   "sceneZ": "x",
+   "supported": 46,
+   "tested": 110
+  },
+  "runnerUp": {
+   "sceneX": "x",
+   "sceneZ": "-y",
+   "supported": 8
+  },
+  "recommendedGameMetres": "(-y, z, x) * 0.3048"
+ },
+ "crossCheck": {
+  "eqAtlas": {
+   "url": "https://eqatlas.ca/erudscrossing.html",
+   "textDate": "06/03/01",
+   "mapDate": "07/23/00",
+   "maintainerUpdated": null,
+   "types": [
+    "Kerra Isle Beetles",
+    "Kerra Isle Spiders",
+    "Kerra Snakes",
+    "Will o' Wisps",
+    "Island Madmen",
+    "Zombie Sailors",
+    "Skeleton Sailors",
+    "various named Kerrans",
+    "Vampire Bats",
+    "Fire Elementals",
+    "Erudite Madman",
+    "Seahorse",
+    "Mermaid",
+    "Giant Pirhanas",
+    "Thought Bleeder",
+    "Killer Sharks",
+    "Sharks",
+    "Hammerhead  Sharks",
+    "Plague Sharks"
+   ],
+   "notable": [
+    "Oogla",
+    "Plague Shark",
+    "necro bat"
+   ],
+   "unmatchedTypes": [
+    "Kerra Isle Spiders",
+    "Will o' Wisps",
+    "various named Kerrans",
+    "Mermaid",
+    "Giant Pirhanas",
+    "Hammerhead  Sharks"
+   ],
+   "unmatchedNotable": [
+    "Oogla",
+    "necro bat"
+   ]
+  },
+  "eqlWiki": {
+   "url": "https://eqlwiki.com/Erud%27s_Crossing",
+   "zoneSpawnTimer": "6:40",
+   "unmatchedNotable": []
+  },
+  "wikiTimerTable": "6:40",
+  "modalRespawnSeconds": 1200
+ },
+ "scriptedSpawns": [
+  {
+   "call": "spawn2",
+   "npcTypeId": 98052,
+   "grid": 0,
+   "x": 4175,
+   "y": -1587,
+   "z": -280,
+   "heading": 115.3,
+   "line": 36,
+   "source": "takp-quests",
+   "file": "erudsxing/Abe_the_Abandoned.lua",
+   "name": "a greater spirit"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 98050,
+   "grid": 0,
+   "x": 4169,
+   "y": -1585,
+   "z": -284,
+   "heading": 181,
+   "line": 33,
+   "source": "takp-quests",
+   "file": "erudsxing/Froham_the_Forgotten.lua",
+   "name": "Abe the Abandoned"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 98046,
+   "grid": 0,
+   "x": 4196,
+   "y": -1586,
+   "z": -280,
+   "heading": 181,
+   "line": 28,
+   "source": "takp-quests",
+   "file": "erudsxing/Ooglyn.lua",
+   "name": "Srafen the Soaked"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 98051,
+   "grid": 0,
+   "x": 4186,
+   "y": -1562,
+   "z": -280,
+   "heading": 152,
+   "line": 38,
+   "source": "takp-quests",
+   "file": "erudsxing/Srafen_the_Soaked.lua",
+   "name": "Dillon the Drowned"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 98047,
+   "grid": 0,
+   "x": 4170,
+   "y": -1584,
+   "z": -286,
+   "heading": 205,
+   "line": 47,
+   "source": "takp-quests",
+   "file": "erudsxing/Srafen_the_Soaked.lua",
+   "name": "Froham the Forgotten"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 98052,
+   "grid": 0,
+   "x": 4176.4,
+   "y": -1563.6,
+   "z": -291.4,
+   "heading": 230.6,
+   "line": 37,
+   "source": "peq-quests",
+   "file": "erudsxing/Abe_the_Abandoned.lua",
+   "name": "a greater spirit"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 98050,
+   "grid": 0,
+   "x": 4209.4,
+   "y": -1575.5,
+   "z": -289.4,
+   "heading": 362,
+   "line": 33,
+   "source": "peq-quests",
+   "file": "erudsxing/Froham_the_Forgotten.lua",
+   "name": "Abe the Abandoned"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 98046,
+   "grid": 0,
+   "x": 4209.4,
+   "y": -1575.5,
+   "z": -289.4,
+   "heading": 362,
+   "line": 30,
+   "source": "peq-quests",
+   "file": "erudsxing/Ooglyn.lua",
+   "name": "Srafen the Soaked"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 98051,
+   "grid": 0,
+   "x": 4198.4,
+   "y": -1563.4,
+   "z": -291.5,
+   "heading": 304,
+   "line": 38,
+   "source": "peq-quests",
+   "file": "erudsxing/Srafen_the_Soaked.lua",
+   "name": "Dillon the Drowned"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 98047,
+   "grid": 0,
+   "x": 4208.8,
+   "y": -1588.6,
+   "z": -291.7,
+   "heading": 410,
+   "line": 47,
+   "source": "peq-quests",
+   "file": "erudsxing/Srafen_the_Soaked.lua",
+   "name": "Froham the Forgotten"
+  }
+ ],
+ "scripts": [
+  {
+   "source": "takp-quests",
+   "file": "erudsxing/98000.lua",
+   "npcName": "",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "erudsxing/Abe_the_Abandoned.lua",
+   "npcName": "Abe the Abandoned",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "erudsxing/a_greater_spirit.lua",
+   "npcName": "a greater spirit",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "erudsxing/Dillon_the_Drowned.lua",
+   "npcName": "Dillon the Drowned",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": true,
+   "signal": true
+  },
+  {
+   "source": "takp-quests",
+   "file": "erudsxing/Froham_the_Forgotten.lua",
+   "npcName": "Froham the Forgotten",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "erudsxing/Golden_Maiden.lua",
+   "npcName": "Golden Maiden",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "erudsxing/Nifta.lua",
+   "npcName": "Nifta",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "erudsxing/Ooglyn.lua",
+   "npcName": "Ooglyn",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "erudsxing/player.lua",
+   "npcName": "player",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "erudsxing/Sea_King.lua",
+   "npcName": "Sea King",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "erudsxing/Srafen_the_Soaked.lua",
+   "npcName": "Srafen the Soaked",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": true,
+   "signal": true
+  },
+  {
+   "source": "takp-quests",
+   "file": "erudsxing/Yelesom_Paust.lua",
+   "npcName": "Yelesom Paust",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "erudsxing/#Translocator_Jempar.lua",
+   "npcName": "Translocator Jempar",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "erudsxing/Abe_the_Abandoned.lua",
+   "npcName": "Abe the Abandoned",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "erudsxing/a_greater_spirit.lua",
+   "npcName": "a greater spirit",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "erudsxing/a_zombie_guardian.lua",
+   "npcName": "a zombie guardian",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": true
+  },
+  {
+   "source": "peq-quests",
+   "file": "erudsxing/a_zombie_sailor.pl",
+   "npcName": "a zombie sailor",
+   "say": false,
+   "trade": false,
+   "death": true,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "erudsxing/Dillon_the_Drowned.lua",
+   "npcName": "Dillon the Drowned",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": true,
+   "signal": true
+  },
+  {
+   "source": "peq-quests",
+   "file": "erudsxing/Froham_the_Forgotten.lua",
+   "npcName": "Froham the Forgotten",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "erudsxing/Nifta.lua",
+   "npcName": "Nifta",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "erudsxing/Ooglyn.lua",
+   "npcName": "Ooglyn",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "erudsxing/Srafen_the_Soaked.lua",
+   "npcName": "Srafen the Soaked",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": true,
+   "signal": true
+  },
+  {
+   "source": "peq-quests",
+   "file": "erudsxing/Yelesom_Paust.lua",
+   "npcName": "Yelesom Paust",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "erudsxing/Yun_Assistant_Maldok.lua",
+   "npcName": "Yun Assistant Maldok",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": true,
+   "signal": false
+  }
+ ],
+ "issues": [
+  {
+   "code": "floorMismatch",
+   "ref": "takp:330825",
+   "detail": "z -12, surfaces [-352.2,-295.8,486.9]"
+  },
+  {
+   "code": "duplicatePoint",
+   "ref": "takp:330830",
+   "detail": "same group and place as takp:330827"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:330891",
+   "detail": "z -15, surfaces [-352.2,-295.8,486.9]"
+  },
+  {
+   "code": "duplicatePoint",
+   "ref": "takp:330893",
+   "detail": "same group and place as takp:330892"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:369147",
+   "detail": "z 0, surfaces [-352.2,-295.8,486.9]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:58419",
+   "detail": "z -17, surfaces [-352.3,-295.8,-53.2,486.9]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:58421",
+   "detail": "z -16.73, surfaces [-352.2,-295.8,486.9]"
+  }
+ ]
+}

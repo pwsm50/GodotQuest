@@ -1,0 +1,483 @@
+{
+ "schemaVersion": 1,
+ "zone": "hole",
+ "stats": {
+  "takpPoints": 370,
+  "takpGroups": 61,
+  "takpGrids": 52,
+  "takpWaypoints": 1940,
+  "peqPoints": 521,
+  "peqGrids": 57,
+  "samePlace": 274,
+  "multiEntryGroups": 19,
+  "linkedPools": 0,
+  "rares": 27,
+  "laterOnlyPoints": 10,
+  "flaggedPoints": 0,
+  "byKind": {
+   "mob": 357,
+   "questNpc": 5,
+   "named": 8
+  },
+  "issues": {
+   "floorMismatch": 1
+  }
+ },
+ "transform": {
+  "method": "share of spawn points with a surface 10 below to 3 above the origin in the extracted collision mesh, for all 8 axis conventions",
+  "verified": true,
+  "best": {
+   "sceneX": "-y",
+   "sceneZ": "x",
+   "supported": 370,
+   "tested": 370
+  },
+  "runnerUp": {
+   "sceneX": "y",
+   "sceneZ": "x",
+   "supported": 46
+  },
+  "recommendedGameMetres": "(-y, z, x) * 0.3048"
+ },
+ "crossCheck": {
+  "eqAtlas": {
+   "url": "https://eqatlas.ca/hole.html",
+   "textDate": "05/27/01",
+   "mapDate": "03/29/01",
+   "maintainerUpdated": null,
+   "types": [
+    "Elemental Capturer",
+    "Elemental Channeler",
+    "Elemental Crusader",
+    "Elemental  Deceiver",
+    "Elemental Harvester",
+    "Elemental Visier",
+    "Elemental Warrior",
+    "Elemental Wizard",
+    "Fallen Erudite",
+    "Mimic",
+    "Muck Covered Elemental",
+    "Flighty  Fiends",
+    "Ratman Adherent",
+    "Ratman Warrior",
+    "Revenant",
+    "Wanderer",
+    "Rock  Golem"
+   ],
+   "notable": [
+    "Bejeweled Elemental",
+    "Commander Yarik",
+    "Caradon",
+    "Dartain the Lost",
+    "Ghost of Kindle",
+    "Ghost of Glohnor",
+    "Gibartik",
+    "High Scale Kirn",
+    "Initiate  Sirlis",
+    "Irslak the Wretched",
+    "Jaeil the Wretched",
+    "Keeper of the Tombs",
+    "Kejar the Mighty",
+    "Master Yael",
+    "Niltoth the Unholy",
+    "Nortlav the Scalekeeper",
+    "Polzin Mrid",
+    "Ratman Guard",
+    "Rocksoul",
+    "Schnozz the Flighty",
+    "Stonegrinder  Minion",
+    "Stonesoul the Unmoving",
+    "Ulrik the Devout"
+   ],
+   "unmatchedTypes": [
+    "Ratman Adherent"
+   ],
+   "unmatchedNotable": []
+  },
+  "eqlWiki": {
+   "url": "https://eqlwiki.com/The_Hole",
+   "zoneSpawnTimer": "7:48",
+   "unmatchedNotable": []
+  },
+  "wikiTimerTable": "7:48",
+  "modalRespawnSeconds": 1024
+ },
+ "scriptedSpawns": [
+  {
+   "call": "spawn2",
+   "npcTypeId": 39083,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 8,
+   "source": "takp-quests",
+   "file": "hole/#High_Scale_Kirn_.lua",
+   "name": "High Scale Kirn"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 39155,
+   "grid": 0,
+   "x": -195.8,
+   "y": 426.6,
+   "z": -213.9,
+   "heading": 115,
+   "line": 18,
+   "source": "takp-quests",
+   "file": "hole/Caradon.lua",
+   "name": "Kyrenna"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 39165,
+   "grid": 0,
+   "x": 464.4,
+   "y": 819,
+   "z": -678,
+   "heading": 125,
+   "line": 5,
+   "source": "takp-quests",
+   "file": "hole/Ghost_of_Glohnor.lua",
+   "name": "Mummy of Glohnor"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 39154,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 26,
+   "source": "takp-quests",
+   "file": "hole/Jaeil_the_Wretched.lua",
+   "name": "Jaeil the Insane"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 39165,
+   "grid": 0,
+   "x": 464.4,
+   "y": 819,
+   "z": -678,
+   "heading": 250,
+   "line": 6,
+   "source": "peq-quests",
+   "file": "hole/#Ghost_of_Glohnor.pl",
+   "name": "Mummy of Glohnor"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 39083,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 10,
+   "source": "peq-quests",
+   "file": "hole/#High_Scale_Kirn_.pl",
+   "name": "High Scale Kirn"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 39155,
+   "grid": 0,
+   "x": -195.8,
+   "y": 426.6,
+   "z": -213.9,
+   "heading": 230,
+   "line": 23,
+   "source": "peq-quests",
+   "file": "hole/Caradon.pl",
+   "name": "Kyrenna"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 39154,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 41,
+   "source": "peq-quests",
+   "file": "hole/Jaeil_the_Wretched.pl",
+   "name": "Jaeil the Insane"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 39168,
+   "grid": 0,
+   "x": 420,
+   "y": 110,
+   "z": -347,
+   "heading": 120,
+   "line": 4,
+   "source": "peq-quests",
+   "file": "hole/player.lua",
+   "name": null
+  }
+ ],
+ "scripts": [
+  {
+   "source": "takp-quests",
+   "file": "hole/#High_Scale_Kirn_.lua",
+   "npcName": "High Scale Kirn",
+   "say": false,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "hole/Caradon.lua",
+   "npcName": "Caradon",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "hole/Ghost_of_Glohnor.lua",
+   "npcName": "Ghost of Glohnor",
+   "say": false,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "hole/Jaeil_the_Wretched.lua",
+   "npcName": "Jaeil the Wretched",
+   "say": false,
+   "trade": true,
+   "death": true,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "hole/Kejar_the_Mighty.lua",
+   "npcName": "Kejar the Mighty",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "hole/Polzin_Mrid.lua",
+   "npcName": "Polzin Mrid",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "hole/#Ghost_of_Glohnor.pl",
+   "npcName": "Ghost of Glohnor",
+   "say": false,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "hole/#Guardian_of_the_Seal.lua",
+   "npcName": "Guardian of the Seal",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "hole/#High_Scale_Kirn.pl",
+   "npcName": "High Scale Kirn",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "hole/#High_Scale_Kirn_.pl",
+   "npcName": "High Scale Kirn",
+   "say": false,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "hole/#Pellillo_Cogswin.pl",
+   "npcName": "Pellillo Cogswin",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "hole/a_spirit_of_the_old_city.pl",
+   "npcName": "a spirit of the old city",
+   "say": false,
+   "trade": false,
+   "death": true,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "hole/a_spirit_of_the_ruins.pl",
+   "npcName": "a spirit of the ruins",
+   "say": false,
+   "trade": false,
+   "death": true,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "hole/a_templebound_spirit.pl",
+   "npcName": "a templebound spirit",
+   "say": false,
+   "trade": false,
+   "death": true,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "hole/Caradon.pl",
+   "npcName": "Caradon",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "hole/Jaeil_the_Wretched.pl",
+   "npcName": "Jaeil the Wretched",
+   "say": false,
+   "trade": true,
+   "death": true,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "hole/Julei_Direaxe.lua",
+   "npcName": "Julei Direaxe",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "hole/Kejar_the_Mighty.pl",
+   "npcName": "Kejar the Mighty",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "hole/player.lua",
+   "npcName": "player",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "hole/Polzin_Mrid.pl",
+   "npcName": "Polzin Mrid",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "hole/Protector_of_the_ruins.pl",
+   "npcName": "Protector of the ruins",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "hole/The_banners.lua",
+   "npcName": "The banners",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "hole/The_home.lua",
+   "npcName": "The home",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "hole/The_summoned.lua",
+   "npcName": "The summoned",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "hole/_.pl",
+   "npcName": "",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": true,
+   "signal": false
+  }
+ ],
+ "issues": [
+  {
+   "code": "floorMismatch",
+   "ref": "peq:15891",
+   "detail": "z -778.38, surfaces [-862.1,-852.7,-810]"
+  }
+ ]
+}

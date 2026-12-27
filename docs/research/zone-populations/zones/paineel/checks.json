@@ -1,0 +1,1462 @@
+{
+ "schemaVersion": 1,
+ "zone": "paineel",
+ "stats": {
+  "takpPoints": 156,
+  "takpGroups": 111,
+  "takpGrids": 9,
+  "takpWaypoints": 565,
+  "peqPoints": 127,
+  "peqGrids": 15,
+  "samePlace": 105,
+  "multiEntryGroups": 2,
+  "linkedPools": 0,
+  "rares": 14,
+  "laterOnlyPoints": 12,
+  "flaggedPoints": 0,
+  "byKind": {
+   "mob": 37,
+   "guard": 33,
+   "trainer": 11,
+   "questNpc": 16,
+   "named": 12,
+   "animal": 12,
+   "merchant": 33,
+   "banker": 2
+  },
+  "issues": {
+   "weightSum": 1,
+   "floorMismatch": 1
+  }
+ },
+ "transform": {
+  "method": "share of spawn points with a surface 10 below to 3 above the origin in the extracted collision mesh, for all 8 axis conventions",
+  "verified": true,
+  "best": {
+   "sceneX": "-y",
+   "sceneZ": "x",
+   "supported": 155,
+   "tested": 156
+  },
+  "runnerUp": {
+   "sceneX": "-y",
+   "sceneZ": "-x",
+   "supported": 4
+  },
+  "recommendedGameMetres": "(-y, z, x) * 0.3048"
+ },
+ "crossCheck": {
+  "eqAtlas": {
+   "url": "https://eqatlas.ca/paineel.html",
+   "textDate": "02/20/00",
+   "mapDate": "12/23/01",
+   "maintainerUpdated": null,
+   "types": null,
+   "notable": null,
+   "unmatchedTypes": null,
+   "unmatchedNotable": null
+  },
+  "eqlWiki": {
+   "url": "https://eqlwiki.com/Paineel",
+   "zoneSpawnTimer": null,
+   "unmatchedNotable": null
+  },
+  "wikiTimerTable": "10:30",
+  "modalRespawnSeconds": 1200
+ },
+ "scriptedSpawns": [
+  {
+   "call": "unique_spawn",
+   "npcTypeId": 75195,
+   "grid": 0,
+   "x": 421,
+   "y": 1182,
+   "z": -37,
+   "heading": 128,
+   "line": 27,
+   "source": "takp-quests",
+   "file": "paineel/Miadera_Shadowfyre.lua",
+   "name": "avatar of terror"
+  },
+  {
+   "call": "unique_spawn",
+   "npcTypeId": 75194,
+   "grid": 0,
+   "x": 474,
+   "y": 1230,
+   "z": -37,
+   "heading": 128,
+   "line": 41,
+   "source": "takp-quests",
+   "file": "paineel/Nivold_Predd.lua",
+   "name": "avatar of dread"
+  },
+  {
+   "call": "unique_spawn",
+   "npcTypeId": 75164,
+   "grid": 0,
+   "x": 474,
+   "y": 1230,
+   "z": -37,
+   "heading": 256,
+   "line": 26,
+   "source": "peq-quests",
+   "file": "paineel/Nivold_Predd.lua",
+   "name": null
+  }
+ ],
+ "scripts": [
+  {
+   "source": "takp-quests",
+   "file": "paineel/Antus_Shelbra.lua",
+   "npcName": "Antus Shelbra",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "paineel/Atdehim_Sqonci.lua",
+   "npcName": "Atdehim Sqonci",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "paineel/Auhrik_Siet-ka.lua",
+   "npcName": "Auhrik Siet-ka",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "paineel/avatar_of_dread.lua",
+   "npcName": "avatar of dread",
+   "say": false,
+   "trade": true,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "paineel/avatar_of_terror.lua",
+   "npcName": "avatar of terror",
+   "say": false,
+   "trade": true,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "paineel/Azzar_Habbib.lua",
+   "npcName": "Azzar Habbib",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "paineel/Brettas_Norval.lua",
+   "npcName": "Brettas Norval",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "paineel/Coriante_Verisue.lua",
+   "npcName": "Coriante Verisue",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "paineel/Dannis_Faleet.lua",
+   "npcName": "Dannis Faleet",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "paineel/Danus_Kelmun.lua",
+   "npcName": "Danus Kelmun",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "paineel/Davorre_Bloodthorn.lua",
+   "npcName": "Davorre Bloodthorn",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "paineel/Derena_Leflor.lua",
+   "npcName": "Derena Leflor",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "paineel/Dilche_Orlezcha.lua",
+   "npcName": "Dilche Orlezcha",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "paineel/Dovan_Sires.lua",
+   "npcName": "Dovan Sires",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "paineel/Duriek_Bloodpool.lua",
+   "npcName": "Duriek Bloodpool",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "paineel/Dzan_Amo.lua",
+   "npcName": "Dzan Amo",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "paineel/Elia_Athrex.lua",
+   "npcName": "Elia Athrex",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "paineel/Ernax_the_Scholar.lua",
+   "npcName": "Ernax the Scholar",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "paineel/Evus_Doracmal.lua",
+   "npcName": "Evus Doracmal",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "paineel/Faratain.lua",
+   "npcName": "Faratain",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "paineel/Geomar_Hapera.lua",
+   "npcName": "Geomar Hapera",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "paineel/Gerot_Kastane.lua",
+   "npcName": "Gerot Kastane",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "paineel/Gorng_Alusnein.lua",
+   "npcName": "Gorng Alusnein",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "paineel/Guard_Heridion.lua",
+   "npcName": "Guard Heridion",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "paineel/Guard_Korlack.lua",
+   "npcName": "Guard Korlack",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "paineel/Guard_Lecknar.lua",
+   "npcName": "Guard Lecknar",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "paineel/Guard_Menbuknar.lua",
+   "npcName": "Guard Menbuknar",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "paineel/Henly_Nictropus.lua",
+   "npcName": "Henly Nictropus",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "paineel/Iva_Tersala.lua",
+   "npcName": "Iva Tersala",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "paineel/Keeshla_Levlora.lua",
+   "npcName": "Keeshla Levlora",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "paineel/Keletha_Nightweaver.lua",
+   "npcName": "Keletha Nightweaver",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "paineel/Kelkarn.lua",
+   "npcName": "Kelkarn",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "paineel/Kilevra_Natasu.lua",
+   "npcName": "Kilevra Natasu",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "paineel/Leovre_Kieqmarn.lua",
+   "npcName": "Leovre Kieqmarn",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "paineel/Librarian_Kesler.lua",
+   "npcName": "Librarian Kesler",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "paineel/library_assistant.lua",
+   "npcName": "library assistant",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "paineel/Linnleu_Brackmar.lua",
+   "npcName": "Linnleu Brackmar",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "paineel/Lolenton.lua",
+   "npcName": "Lolenton",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "paineel/Mandaril_Dark_Knife.lua",
+   "npcName": "Mandaril Dark Knife",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "paineel/Marsa_Folor.lua",
+   "npcName": "Marsa Folor",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "paineel/Miadera_Shadowfyre.lua",
+   "npcName": "Miadera Shadowfyre",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "paineel/Nadara_Reloclen.lua",
+   "npcName": "Nadara Reloclen",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "paineel/Nedorl_Ipabrun.lua",
+   "npcName": "Nedorl Ipabrun",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "paineel/Nivold_Predd.lua",
+   "npcName": "Nivold Predd",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "paineel/Noclin_Saah.lua",
+   "npcName": "Noclin Saah",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "paineel/Pardas_Nalue.lua",
+   "npcName": "Pardas Nalue",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "paineel/Rallia_Hapera.lua",
+   "npcName": "Rallia Hapera",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "paineel/Royal_Guard_Lilkus.lua",
+   "npcName": "Royal Guard Lilkus",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "paineel/Royal_Guard_Sheltuin.lua",
+   "npcName": "Royal Guard Sheltuin",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "paineel/Sadorno_Chomosh.lua",
+   "npcName": "Sadorno Chomosh",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "paineel/Sejako_Mujan.lua",
+   "npcName": "Sejako Mujan",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "paineel/Sern_Adolia.lua",
+   "npcName": "Sern Adolia",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "paineel/Sheras_Milaku.lua",
+   "npcName": "Sheras Milaku",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "paineel/Shevra_Kollintar.lua",
+   "npcName": "Shevra Kollintar",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "paineel/Shwara_Volerno.lua",
+   "npcName": "Shwara Volerno",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "paineel/Soulbinder_Tomas.lua",
+   "npcName": "Soulbinder Tomas",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "paineel/Talloth_Vara.lua",
+   "npcName": "Talloth Vara",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "paineel/Taralani_Rahnta.lua",
+   "npcName": "Taralani Rahnta",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "paineel/Taria_Clayspinner.lua",
+   "npcName": "Taria Clayspinner",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "paineel/Tatalros_the_Cruel.lua",
+   "npcName": "Tatalros the Cruel",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "paineel/Tentus_Brackmar.lua",
+   "npcName": "Tentus Brackmar",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "paineel/Tormented_Soul.lua",
+   "npcName": "Tormented Soul",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "paineel/Velana_Kelmuza.lua",
+   "npcName": "Velana Kelmuza",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "paineel/Winnla_Crestus.lua",
+   "npcName": "Winnla Crestus",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "paineel/Yvonne_Ani.lua",
+   "npcName": "Yvonne Ani",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "paineel/#Avatar_of_Terror.pl",
+   "npcName": "Avatar of Terror",
+   "say": false,
+   "trade": true,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "paineel/#Jerith.pl",
+   "npcName": "Jerith",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "paineel/Antus_Shelbra.pl",
+   "npcName": "Antus Shelbra",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "paineel/Artisan_Korzan_Virimove.lua",
+   "npcName": "Artisan Korzan Virimove",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "paineel/Atdehim_Sqonci.pl",
+   "npcName": "Atdehim Sqonci",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "paineel/Auhrik_Siet-ka.pl",
+   "npcName": "Auhrik Siet-ka",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "paineel/avatar_of_dread.lua",
+   "npcName": "avatar of dread",
+   "say": false,
+   "trade": true,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "paineel/Azzar_Habbib.pl",
+   "npcName": "Azzar Habbib",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "paineel/a_decaying_skeleton.pl",
+   "npcName": "a decaying skeleton",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "paineel/Brettas_Norval.pl",
+   "npcName": "Brettas Norval",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "paineel/Coriante_Verisue.pl",
+   "npcName": "Coriante Verisue",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "paineel/Dannis_Faleet.pl",
+   "npcName": "Dannis Faleet",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "paineel/Danus_Kelmun.pl",
+   "npcName": "Danus Kelmun",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "paineel/Davorre_Bloodthorn.pl",
+   "npcName": "Davorre Bloodthorn",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "paineel/Derena_Leflor.pl",
+   "npcName": "Derena Leflor",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "paineel/Dilche_Orlezcha.pl",
+   "npcName": "Dilche Orlezcha",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "paineel/Dovan_Sires.pl",
+   "npcName": "Dovan Sires",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "paineel/Duriek_Bloodpool.pl",
+   "npcName": "Duriek Bloodpool",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "paineel/Dzan_Amo.pl",
+   "npcName": "Dzan Amo",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "paineel/Elia_Athrex.pl",
+   "npcName": "Elia Athrex",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "paineel/Erandi_Natasu.pl",
+   "npcName": "Erandi Natasu",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "paineel/Ernax_the_Scholar.pl",
+   "npcName": "Ernax the Scholar",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "paineel/Evus_Doracmal.pl",
+   "npcName": "Evus Doracmal",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "paineel/Faratain.pl",
+   "npcName": "Faratain",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "paineel/Geomar_Hapera.pl",
+   "npcName": "Geomar Hapera",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "paineel/Gerot_Kastane.pl",
+   "npcName": "Gerot Kastane",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "paineel/Gorng_Alusnein.pl",
+   "npcName": "Gorng Alusnein",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "paineel/Guard_Heridion.pl",
+   "npcName": "Guard Heridion",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "paineel/Guard_Korlack.pl",
+   "npcName": "Guard Korlack",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "paineel/Guard_Lecknar.pl",
+   "npcName": "Guard Lecknar",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "paineel/Guard_Menbuknar.pl",
+   "npcName": "Guard Menbuknar",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "paineel/Henly_Nictropus.pl",
+   "npcName": "Henly Nictropus",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "paineel/Iva_Tersala.pl",
+   "npcName": "Iva Tersala",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "paineel/Keeshla_Levlora.pl",
+   "npcName": "Keeshla Levlora",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "paineel/Keletha_Nightweaver.pl",
+   "npcName": "Keletha Nightweaver",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "paineel/Kelkarn.pl",
+   "npcName": "Kelkarn",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "paineel/Kilevra_Natasu.pl",
+   "npcName": "Kilevra Natasu",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "paineel/Leovre_Kieqmarn.pl",
+   "npcName": "Leovre Kieqmarn",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "paineel/Librarian_Kesler.pl",
+   "npcName": "Librarian Kesler",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "paineel/library_assistant.pl",
+   "npcName": "library assistant",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "paineel/Linnleu_Brackmar.pl",
+   "npcName": "Linnleu Brackmar",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "paineel/Lolenton.pl",
+   "npcName": "Lolenton",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "paineel/Mandaril_Dark_Knife.pl",
+   "npcName": "Mandaril Dark Knife",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "paineel/Marsa_Folor.pl",
+   "npcName": "Marsa Folor",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "paineel/Miadera_Shadowfyre.pl",
+   "npcName": "Miadera Shadowfyre",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "paineel/Nadara_Reloclen.pl",
+   "npcName": "Nadara Reloclen",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "paineel/Nedorl_Ipabrun.pl",
+   "npcName": "Nedorl Ipabrun",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "paineel/Nivold_Predd.lua",
+   "npcName": "Nivold Predd",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "paineel/Noclin_Saah.pl",
+   "npcName": "Noclin Saah",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "paineel/Pardas_Nalue.pl",
+   "npcName": "Pardas Nalue",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "paineel/player.pl",
+   "npcName": "player",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "paineel/Rallia_Hapera.pl",
+   "npcName": "Rallia Hapera",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "paineel/Royal_Guard_Lilkus.pl",
+   "npcName": "Royal Guard Lilkus",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "paineel/Royal_Guard_Sheltuin.pl",
+   "npcName": "Royal Guard Sheltuin",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "paineel/Sadorno_Chomosh.pl",
+   "npcName": "Sadorno Chomosh",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "paineel/Sejako_Mujan.pl",
+   "npcName": "Sejako Mujan",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "paineel/Sern_Adolia.pl",
+   "npcName": "Sern Adolia",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "paineel/Sheras_Milaku.pl",
+   "npcName": "Sheras Milaku",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "paineel/Shevra_Kollintar.pl",
+   "npcName": "Shevra Kollintar",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "paineel/Shwara_Volerno.pl",
+   "npcName": "Shwara Volerno",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "paineel/Soulbinder_Tomas.pl",
+   "npcName": "Soulbinder Tomas",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "paineel/Talloth_Vara.pl",
+   "npcName": "Talloth Vara",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "paineel/Taralani_Rahnta.pl",
+   "npcName": "Taralani Rahnta",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "paineel/Taria_Clayspinner.pl",
+   "npcName": "Taria Clayspinner",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "paineel/Tentus_Brackmar.pl",
+   "npcName": "Tentus Brackmar",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "paineel/Velana_Kelmuza.pl",
+   "npcName": "Velana Kelmuza",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "paineel/Winnla_Crestus.pl",
+   "npcName": "Winnla Crestus",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "paineel/Yenlr_Undraie.lua",
+   "npcName": "Yenlr Undraie",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "paineel/Yvonne_Ani.pl",
+   "npcName": "Yvonne Ani",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  }
+ ],
+ "issues": [
+  {
+   "code": "weightSum",
+   "ref": "takp:g75014",
+   "detail": "raw weights total 155"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:343845",
+   "detail": "z 66.6, surfaces [19.5]"
+  }
+ ]
+}

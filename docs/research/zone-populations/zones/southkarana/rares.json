@@ -1,0 +1,3204 @@
+{
+ "schemaVersion": 1,
+ "zone": "southkarana",
+ "chanceNotes": {
+  "chancePerEligibleRollPct": "weight share when a qualifying point or pool rolls",
+  "chancePerRandomKillPct": "share above multiplied by the pool share of all simultaneously alive spawns; assumes a full zone and a uniformly random victim; emulator-derived"
+ },
+ "rares": [
+  {
+   "name": "Sentry Alechin",
+   "npcTypes": [
+    14036
+   ],
+   "levels": [
+    30,
+    30
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "fixed",
+     "group": "takp:g222249",
+     "points": [
+      "takp:367997"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 14036,
+       "name": "Sentry Alechin",
+       "rawWeight": 100,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 100,
+     "chancePerRandomKillPct": 0,
+     "respawnSeconds": [
+      172800
+     ],
+     "varianceSeconds": [
+      86400
+     ],
+     "grids": [],
+     "classicEligible": false,
+     "chanceByHour": null,
+     "advancedBy": "its own death; also the clock or script changes in clockRules",
+     "replacementPlacement": "emulator picks a place inside the group's roam box",
+     "coexistence": "only one occupant at a time",
+     "clockRules": [
+      {
+       "condition": 2,
+       "name": "SKSentryDay",
+       "bootValue": 0,
+       "onChange": "removes the living mob and, when switching on, rolls at once",
+       "events": [
+        {
+         "hour": 7,
+         "minute": 1,
+         "setsValue": 1
+        },
+        {
+         "hour": 21,
+         "minute": 0,
+         "setsValue": 0
+        }
+       ]
+      }
+     ],
+     "testPlan": "Kill it, confirm the timer range, the exact place and that nothing else fills the point."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "partly corroborated",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": true,
+     "textDate": "04/24/02",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/southernkarana.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Southern_Karana",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        -7311,
+        705
+       ],
+       "pct": 3
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Baenar Swiftsong",
+   "npcTypes": [
+    14046
+   ],
+   "levels": [
+    50,
+    50
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "fixed",
+     "group": "takp:g14046",
+     "points": [
+      "takp:351995"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 14046,
+       "name": "Baenar Swiftsong",
+       "rawWeight": 100,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 100,
+     "chancePerRandomKillPct": 0,
+     "respawnSeconds": [
+      360
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": false,
+     "chanceByHour": null,
+     "advancedBy": "its own death",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Kill it, confirm the timer range, the exact place and that nothing else fills the point."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "partly corroborated",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": true,
+     "textDate": "04/24/02",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/southernkarana.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Southern_Karana",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        -13,
+        94
+       ],
+       "pct": 100
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Ryleen Bladespur",
+   "npcTypes": [
+    14051
+   ],
+   "levels": [
+    32,
+    32
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "fixed",
+     "group": "takp:g14051",
+     "points": [
+      "takp:351793"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 14051,
+       "name": "Ryleen Bladespur",
+       "rawWeight": 100,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 100,
+     "chancePerRandomKillPct": 0,
+     "respawnSeconds": [
+      360
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": false,
+     "chanceByHour": null,
+     "advancedBy": "its own death",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Kill it, confirm the timer range, the exact place and that nothing else fills the point."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": "04/24/02",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/southernkarana.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": null
+   }
+  },
+  {
+   "name": "Vhalen Nostrolo",
+   "npcTypes": [
+    14058
+   ],
+   "levels": [
+    31,
+    31
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "fixed",
+     "group": "takp:g14058",
+     "points": [
+      "takp:351949"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 14058,
+       "name": "Vhalen Nostrolo",
+       "rawWeight": 100,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 100,
+     "chancePerRandomKillPct": 0.45,
+     "respawnSeconds": [
+      360
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "its own death",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Kill it, confirm the timer range, the exact place and that nothing else fills the point."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "partly corroborated",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": true,
+     "textDate": "04/24/02",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/southernkarana.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Southern_Karana",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        -50,
+        -118
+       ],
+       "pct": 50
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Shakrn Meadowgreen",
+   "npcTypes": [
+    14075
+   ],
+   "levels": [
+    29,
+    31
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "fixed",
+     "group": "takp:g14075",
+     "points": [
+      "takp:351826"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 14075,
+       "name": "Shakrn Meadowgreen",
+       "rawWeight": 100,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 100,
+     "chancePerRandomKillPct": 0,
+     "respawnSeconds": [
+      360
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": false,
+     "chanceByHour": null,
+     "advancedBy": "its own death",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Kill it, confirm the timer range, the exact place and that nothing else fills the point."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": "04/24/02",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/southernkarana.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Southern_Karana",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        160,
+        -2217
+       ],
+       "pct": null
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Yeka Ias",
+   "npcTypes": [
+    14078
+   ],
+   "levels": [
+    60,
+    60
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "fixed",
+     "group": "takp:g14078",
+     "points": [
+      "takp:351994"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 14078,
+       "name": "Yeka Ias",
+       "rawWeight": 100,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 100,
+     "chancePerRandomKillPct": 0,
+     "respawnSeconds": [
+      7200
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": false,
+     "chanceByHour": null,
+     "advancedBy": "its own death",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Kill it, confirm the timer range, the exact place and that nothing else fills the point."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": "04/24/02",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/southernkarana.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Southern_Karana",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        2335,
+        -2350
+       ],
+       "pct": 100
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Kelkim Menkia",
+   "npcTypes": [
+    14082
+   ],
+   "levels": [
+    51,
+    51
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "fixed",
+     "group": "takp:g14082",
+     "points": [
+      "takp:351997"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 14082,
+       "name": "Kelkim Menkia",
+       "rawWeight": 100,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 100,
+     "chancePerRandomKillPct": 0,
+     "respawnSeconds": [
+      360
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": false,
+     "chanceByHour": null,
+     "advancedBy": "its own death",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Kill it, confirm the timer range, the exact place and that nothing else fills the point."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": "04/24/02",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/southernkarana.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Southern_Karana",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        -246,
+        -3671
+       ],
+       "pct": 100
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Brother Drash",
+   "npcTypes": [
+    14089
+   ],
+   "levels": [
+    2,
+    4
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "fixed",
+     "group": "takp:g14089",
+     "points": [
+      "takp:351948"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 14089,
+       "name": "Brother Drash",
+       "rawWeight": 100,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 100,
+     "chancePerRandomKillPct": 0.45,
+     "respawnSeconds": [
+      360
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "its own death",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Kill it, confirm the timer range, the exact place and that nothing else fills the point."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "partly corroborated",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": true,
+     "textDate": "04/24/02",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/southernkarana.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Southern_Karana",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        -2540,
+        1364
+       ],
+       "pct": null
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Ghanex Drah",
+   "npcTypes": [
+    14116
+   ],
+   "levels": [
+    15,
+    15
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "stationaryPlaceholder",
+     "group": "takp:g222495",
+     "points": [
+      "takp:359992"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 14116,
+       "name": "Ghanex Drah",
+       "rawWeight": 10,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 14241,
+       "name": "a putrid skeleton",
+       "rawWeight": 90,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 10,
+     "chancePerRandomKillPct": 0,
+     "respawnSeconds": [
+      1200
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": false,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 10% within 1 point. In play, 29 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "partly corroborated",
+   "confidence": "medium",
+   "curated": {
+    "status": "partly corroborated",
+    "confidence": "medium",
+    "note": "The 10 percent share with a putrid skeleton appears in TAKP and on the 2026 wiki."
+   },
+   "evidence": {
+    "periodRoster": {
+     "listed": true,
+     "textDate": "04/24/02",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/southernkarana.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Southern_Karana",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        1357,
+        1067
+       ],
+       "pct": 10
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Cracktusk",
+   "npcTypes": [
+    14118
+   ],
+   "levels": [
+    24,
+    24
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "roamingPlaceholder",
+     "group": "takp:g222494",
+     "points": [
+      "takp:368100"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 14004,
+       "name": "a lioness",
+       "rawWeight": 14,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 14006,
+       "name": "an elephant calf",
+       "rawWeight": 19,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 14014,
+       "name": "a lion",
+       "rawWeight": 14,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 14015,
+       "name": "a bull elephant",
+       "rawWeight": 14,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 14027,
+       "name": "an elephant calf",
+       "rawWeight": 9,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 14044,
+       "name": "an elephant",
+       "rawWeight": 15,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 14118,
+       "name": "Cracktusk",
+       "rawWeight": 15,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 15,
+     "chancePerRandomKillPct": 0.07,
+     "respawnSeconds": [
+      36
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [
+      12
+     ],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "random waypoint of the point's grid",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 15% within 1 point. In play, 19 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "partly corroborated",
+   "confidence": "medium",
+   "curated": {
+    "status": "partly corroborated",
+    "confidence": "medium",
+    "note": "Own roaming cycle. Two live-server posters say it is separate from Quillmane, and the TAKP groups agree."
+   },
+   "evidence": {
+    "periodRoster": {
+     "listed": true,
+     "textDate": "04/24/02",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/southernkarana.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Southern_Karana",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        -6641,
+        1835
+       ],
+       "pct": null
+      },
+      {
+       "loc": [
+        -3800,
+        -1380
+       ],
+       "pct": null
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Shaman Ren`Rex",
+   "npcTypes": [
+    14119
+   ],
+   "levels": [
+    17,
+    17
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "roamingPlaceholder",
+     "group": "takp:g222247",
+     "points": [
+      "takp:351780",
+      "takp:351791",
+      "takp:351836"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 14001,
+       "name": "a mist wolf",
+       "rawWeight": 20,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 14012,
+       "name": "an escaped Splitpaw gnoll",
+       "rawWeight": 18,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 14043,
+       "name": "aviak harrier",
+       "rawWeight": 18,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 14044,
+       "name": "an elephant",
+       "rawWeight": 20,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 14119,
+       "name": "Shaman Ren`Rex",
+       "rawWeight": 20,
+       "hours": null,
+       "classicEligible": false
+      },
+      {
+       "npc": 14162,
+       "name": "a cyclops",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 14220,
+       "name": "an undead cyclops",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 20,
+     "chancePerRandomKillPct": 0.27,
+     "respawnSeconds": [
+      36
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": false,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "emulator picks a place inside the group's roam box",
+     "coexistence": "points are independent, so several members, including two of this named, can be alive unless the NPC has its own limit",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 20% within 1 point. In play, 14 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": "04/24/02",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/southernkarana.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Southern_Karana",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        -5606,
+        153
+       ],
+       "pct": 25
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Sir Nandruar",
+   "npcTypes": [
+    14121
+   ],
+   "levels": [
+    52,
+    52
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "roamingPlaceholder",
+     "group": "takp:g14044",
+     "points": [
+      "takp:351792",
+      "takp:351900",
+      "takp:351901",
+      "takp:351902",
+      "takp:351904",
+      "takp:351905",
+      "takp:351907",
+      "takp:351910",
+      "takp:351911",
+      "takp:351912",
+      "takp:351913",
+      "takp:351914",
+      "takp:351915",
+      "takp:351916",
+      "takp:351917",
+      "takp:351918",
+      "takp:351919",
+      "takp:351920",
+      "takp:351921",
+      "takp:351923"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 14003,
+       "name": "a lioness",
+       "rawWeight": 3,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 14004,
+       "name": "a lioness",
+       "rawWeight": 4,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 14005,
+       "name": "aviak rook",
+       "rawWeight": 10,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 14006,
+       "name": "an elephant calf",
+       "rawWeight": 5,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 14008,
+       "name": "centaur archer",
+       "rawWeight": 10,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 14009,
+       "name": "aviak darter",
+       "rawWeight": 10,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 14014,
+       "name": "a lion",
+       "rawWeight": 10,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 14025,
+       "name": "aviak avocet",
+       "rawWeight": 9,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 14027,
+       "name": "an elephant calf",
+       "rawWeight": 4,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 14034,
+       "name": "aviak egret",
+       "rawWeight": 9,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 14043,
+       "name": "aviak harrier",
+       "rawWeight": 9,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 14088,
+       "name": "centaur sheltie",
+       "rawWeight": 9,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 14121,
+       "name": "Sir Nandruar",
+       "rawWeight": 8,
+       "hours": null,
+       "classicEligible": false
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 8,
+     "chancePerRandomKillPct": 0.72,
+     "respawnSeconds": [
+      36
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": false,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "emulator picks a place inside the group's roam box",
+     "coexistence": "points are independent, so several members, including two of this named, can be alive unless the NPC has its own limit",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 8% within 1 point. In play, 36 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": "04/24/02",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/southernkarana.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": null
+   }
+  },
+  {
+   "name": "Coloth Meadowgreen",
+   "npcTypes": [
+    14123
+   ],
+   "levels": [
+    33,
+    36
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "linkedPool",
+     "group": "takp:g225874",
+     "points": [
+      "takp:368369",
+      "takp:369658",
+      "takp:369659"
+     ],
+     "spawnLimit": 1,
+     "qualifyingVariants": [
+      {
+       "npc": 14001,
+       "name": "a mist wolf",
+       "rawWeight": 5,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 14004,
+       "name": "a lioness",
+       "rawWeight": 5,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 14005,
+       "name": "aviak rook",
+       "rawWeight": 5,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 14008,
+       "name": "centaur archer",
+       "rawWeight": 5,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 14012,
+       "name": "an escaped Splitpaw gnoll",
+       "rawWeight": 30,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 14014,
+       "name": "a lion",
+       "rawWeight": 10,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 14034,
+       "name": "aviak egret",
+       "rawWeight": 5,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 14044,
+       "name": "an elephant",
+       "rawWeight": 10,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 14056,
+       "name": "centaur foal",
+       "rawWeight": 5,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 14086,
+       "name": "a treant",
+       "rawWeight": 5,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 14123,
+       "name": "Coloth Meadowgreen",
+       "rawWeight": 5,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 14125,
+       "name": "Synger Foxfyre",
+       "rawWeight": 5,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 14231,
+       "name": "centaur charger",
+       "rawWeight": 5,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 5,
+     "chancePerRandomKillPct": 0.02,
+     "respawnSeconds": [
+      36
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [
+      16
+     ],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of the pool's living member, whatever it is; no other kill counts",
+     "replacementPlacement": "one of the 3 listed points, picked evenly at random by the emulator",
+     "coexistence": "at most 1 member(s) of this group alive at once",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 5% within 1 point. In play, 59 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "partly corroborated",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": true,
+     "textDate": "04/24/02",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/southernkarana.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Southern_Karana",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        -254,
+        -1522
+       ],
+       "pct": 50
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Synger Foxfyre",
+   "npcTypes": [
+    14125
+   ],
+   "levels": [
+    26,
+    28
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "linkedPool",
+     "group": "takp:g225874",
+     "points": [
+      "takp:368369",
+      "takp:369658",
+      "takp:369659"
+     ],
+     "spawnLimit": 1,
+     "qualifyingVariants": [
+      {
+       "npc": 14001,
+       "name": "a mist wolf",
+       "rawWeight": 5,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 14004,
+       "name": "a lioness",
+       "rawWeight": 5,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 14005,
+       "name": "aviak rook",
+       "rawWeight": 5,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 14008,
+       "name": "centaur archer",
+       "rawWeight": 5,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 14012,
+       "name": "an escaped Splitpaw gnoll",
+       "rawWeight": 30,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 14014,
+       "name": "a lion",
+       "rawWeight": 10,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 14034,
+       "name": "aviak egret",
+       "rawWeight": 5,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 14044,
+       "name": "an elephant",
+       "rawWeight": 10,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 14056,
+       "name": "centaur foal",
+       "rawWeight": 5,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 14086,
+       "name": "a treant",
+       "rawWeight": 5,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 14123,
+       "name": "Coloth Meadowgreen",
+       "rawWeight": 5,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 14125,
+       "name": "Synger Foxfyre",
+       "rawWeight": 5,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 14231,
+       "name": "centaur charger",
+       "rawWeight": 5,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 5,
+     "chancePerRandomKillPct": 0.02,
+     "respawnSeconds": [
+      36
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [
+      16
+     ],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of the pool's living member, whatever it is; no other kill counts",
+     "replacementPlacement": "one of the 3 listed points, picked evenly at random by the emulator",
+     "coexistence": "at most 1 member(s) of this group alive at once",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 5% within 1 point. In play, 59 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "partly corroborated",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": true,
+     "textDate": "04/24/02",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/southernkarana.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Southern_Karana",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        -3409,
+        -1481
+       ],
+       "pct": 34
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Gnawfang",
+   "npcTypes": [
+    14126
+   ],
+   "levels": [
+    15,
+    15
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "roamingPlaceholder",
+     "group": "takp:g222497",
+     "points": [
+      "takp:368101"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 14003,
+       "name": "a lioness",
+       "rawWeight": 13,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 14004,
+       "name": "a lioness",
+       "rawWeight": 32,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 14014,
+       "name": "a lion",
+       "rawWeight": 45,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 14126,
+       "name": "Gnawfang",
+       "rawWeight": 10,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 10,
+     "chancePerRandomKillPct": 0.05,
+     "respawnSeconds": [
+      36
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [
+      13
+     ],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "random waypoint of the point's grid",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 10% within 1 point. In play, 29 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "partly corroborated",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": true,
+     "textDate": "04/24/02",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/southernkarana.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Southern_Karana",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        -2170,
+        2735
+       ],
+       "pct": null
+      },
+      {
+       "loc": [
+        -3750,
+        3500
+       ],
+       "pct": null
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Gnashmaw",
+   "npcTypes": [
+    14129
+   ],
+   "levels": [
+    14,
+    18
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "roamingPlaceholder",
+     "group": "takp:g222496",
+     "points": [
+      "takp:351934",
+      "takp:351935"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 14015,
+       "name": "a bull elephant",
+       "rawWeight": 70,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 14129,
+       "name": "Gnashmaw",
+       "rawWeight": 5,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 14162,
+       "name": "a cyclops",
+       "rawWeight": 5,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 14220,
+       "name": "an undead cyclops",
+       "rawWeight": 5,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 14231,
+       "name": "centaur charger",
+       "rawWeight": 15,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 5,
+     "chancePerRandomKillPct": 0.05,
+     "respawnSeconds": [
+      36
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "emulator picks a place inside the group's roam box",
+     "coexistence": "points are independent, so several members, including two of this named, can be alive unless the NPC has its own limit",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 5% within 1 point. In play, 59 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "partly corroborated",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": true,
+     "textDate": "04/24/02",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/southernkarana.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Southern_Karana",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        -6500,
+        1700
+       ],
+       "pct": null
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Marik Clubthorn",
+   "npcTypes": [
+    14131
+   ],
+   "levels": [
+    16,
+    20
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "roamingPlaceholder",
+     "group": "takp:g225873",
+     "points": [
+      "takp:368370"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 14001,
+       "name": "a mist wolf",
+       "rawWeight": 10,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 14003,
+       "name": "a lioness",
+       "rawWeight": 10,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 14014,
+       "name": "a lion",
+       "rawWeight": 10,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 14025,
+       "name": "aviak avocet",
+       "rawWeight": 10,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 14038,
+       "name": "a shadow wolf",
+       "rawWeight": 10,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 14044,
+       "name": "an elephant",
+       "rawWeight": 10,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 14076,
+       "name": "centaur courser",
+       "rawWeight": 10,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 14086,
+       "name": "a treant",
+       "rawWeight": 10,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 14131,
+       "name": "Marik Clubthorn",
+       "rawWeight": 10,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 14242,
+       "name": "a Splitpaw gnoll",
+       "rawWeight": 10,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 10,
+     "chancePerRandomKillPct": 0.05,
+     "respawnSeconds": [
+      36
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [
+      16
+     ],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "random waypoint of the point's grid",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 10% within 1 point. In play, 29 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "partly corroborated",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": true,
+     "textDate": "04/24/02",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/southernkarana.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Southern_Karana",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        -7311,
+        705
+       ],
+       "pct": 50
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Shaman Lenrel",
+   "npcTypes": [
+    14133
+   ],
+   "levels": [
+    16,
+    16
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "roamingPlaceholder",
+     "group": "takp:g222498",
+     "points": [
+      "takp:351855"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 14086,
+       "name": "a treant",
+       "rawWeight": 50,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 14133,
+       "name": "Shaman Lenrel",
+       "rawWeight": 40,
+       "hours": null,
+       "classicEligible": false
+      },
+      {
+       "npc": 14162,
+       "name": "a cyclops",
+       "rawWeight": 5,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 14220,
+       "name": "an undead cyclops",
+       "rawWeight": 5,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 40,
+     "chancePerRandomKillPct": 0.18,
+     "respawnSeconds": [
+      36
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": false,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "emulator picks a place inside the group's roam box",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 40% within 1 point. In play, 6 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": "04/24/02",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/southernkarana.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Southern_Karana",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        -5607,
+        151
+       ],
+       "pct": null
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Lord Grimrot",
+   "npcTypes": [
+    14134,
+    14143
+   ],
+   "levels": [
+    29,
+    36
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "stationaryPlaceholder",
+     "group": "takp:g222499",
+     "points": [
+      "takp:368102"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 14093,
+       "name": "a putrid skeleton",
+       "rawWeight": 75,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 14134,
+       "name": "Lord Grimrot",
+       "rawWeight": 25,
+       "hours": [
+        19,
+        4
+       ],
+       "classicEligible": true
+      },
+      {
+       "npc": 14143,
+       "name": "Lord Grimrot",
+       "rawWeight": 25,
+       "hours": [
+        5,
+        18
+       ],
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 25,
+     "chancePerRandomKillPct": 0.11,
+     "respawnSeconds": [
+      12000
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": true,
+     "chanceByHour": [
+      {
+       "fromHour": 1,
+       "toHour": 24,
+       "pct": 25
+      }
+     ],
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "the same point",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 25% within 1 point. In play, 11 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "partly corroborated",
+   "confidence": "medium",
+   "curated": {
+    "status": "partly corroborated",
+    "confidence": "medium",
+    "note": "EQ Atlas (2002) describes a human and a skeleton form at the northern ruins. TAKP splits them by hour window."
+   },
+   "evidence": {
+    "periodRoster": {
+     "listed": true,
+     "textDate": "04/24/02",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/southernkarana.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": null
+   }
+  },
+  {
+   "name": "Groi Gutblade",
+   "npcTypes": [
+    14135
+   ],
+   "levels": [
+    24,
+    26
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "roamingPlaceholder",
+     "group": "takp:g222490",
+     "points": [
+      "takp:368098"
+     ],
+     "spawnLimit": 1,
+     "qualifyingVariants": [
+      {
+       "npc": 14001,
+       "name": "a mist wolf",
+       "rawWeight": 24,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 14003,
+       "name": "a lioness",
+       "rawWeight": 10,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 14004,
+       "name": "a lioness",
+       "rawWeight": 14,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 14006,
+       "name": "an elephant calf",
+       "rawWeight": 12,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 14014,
+       "name": "a lion",
+       "rawWeight": 24,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 14027,
+       "name": "an elephant calf",
+       "rawWeight": 12,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 14135,
+       "name": "Groi Gutblade",
+       "rawWeight": 4,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 4,
+     "chancePerRandomKillPct": 0.02,
+     "respawnSeconds": [
+      36
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [
+      10
+     ],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "random waypoint of the point's grid",
+     "coexistence": "at most 1 member(s) of this group alive at once",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 4% within 1 point. In play, 74 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "partly corroborated",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": true,
+     "textDate": "04/24/02",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/southernkarana.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": null
+   }
+  },
+  {
+   "name": "Mroon",
+   "npcTypes": [
+    14136
+   ],
+   "levels": [
+    20,
+    20
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "roamingPlaceholder",
+     "group": "takp:g222502",
+     "points": [
+      "takp:368104"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 14006,
+       "name": "an elephant calf",
+       "rawWeight": 35,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 14015,
+       "name": "a bull elephant",
+       "rawWeight": 20,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 14027,
+       "name": "an elephant calf",
+       "rawWeight": 10,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 14136,
+       "name": "Mroon",
+       "rawWeight": 5,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 14162,
+       "name": "a cyclops",
+       "rawWeight": 15,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 14220,
+       "name": "an undead cyclops",
+       "rawWeight": 15,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 5,
+     "chancePerRandomKillPct": 0.02,
+     "respawnSeconds": [
+      36
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [
+      15
+     ],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "random waypoint of the point's grid",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 5% within 1 point. In play, 59 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "partly corroborated",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": true,
+     "textDate": "04/24/02",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/southernkarana.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Southern_Karana",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        -6538,
+        1721
+       ],
+       "pct": 50
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Knari Morawk",
+   "npcTypes": [
+    14137
+   ],
+   "levels": [
+    17,
+    21
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "roamingPlaceholder",
+     "group": "takp:g222491",
+     "points": [
+      "takp:368099"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 14005,
+       "name": "aviak rook",
+       "rawWeight": 25,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 14009,
+       "name": "aviak darter",
+       "rawWeight": 30,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 14025,
+       "name": "aviak avocet",
+       "rawWeight": 20,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 14043,
+       "name": "aviak harrier",
+       "rawWeight": 20,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 14137,
+       "name": "Knari Morawk",
+       "rawWeight": 5,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 5,
+     "chancePerRandomKillPct": 0.02,
+     "respawnSeconds": [
+      36
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [
+      11
+     ],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "random waypoint of the point's grid",
+     "coexistence": "only one occupant at a time",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 5% within 1 point. In play, 59 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "partly corroborated",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": true,
+     "textDate": "04/24/02",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/southernkarana.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Southern_Karana",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        1244,
+        -1811
+       ],
+       "pct": 17
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Quillmane",
+   "npcTypes": [
+    14139
+   ],
+   "levels": [
+    30,
+    30
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "linkedPool",
+     "group": "takp:g223791",
+     "points": [
+      "takp:368363",
+      "takp:368364",
+      "takp:368365",
+      "takp:368366",
+      "takp:368367",
+      "takp:368368",
+      "takp:368412",
+      "takp:368413",
+      "takp:368414",
+      "takp:368415",
+      "takp:368416",
+      "takp:368417",
+      "takp:368418",
+      "takp:368419",
+      "takp:368420",
+      "takp:368421",
+      "takp:368422",
+      "takp:368423",
+      "takp:368424",
+      "takp:368425",
+      "takp:368426",
+      "takp:368427",
+      "takp:368428",
+      "takp:368429",
+      "takp:368430",
+      "takp:368431",
+      "takp:368432",
+      "takp:368433",
+      "takp:368434",
+      "takp:368435",
+      "takp:368436",
+      "takp:368437",
+      "takp:368438",
+      "takp:368439",
+      "takp:368440",
+      "takp:368441",
+      "takp:368442",
+      "takp:368443",
+      "takp:368444",
+      "takp:368445",
+      "takp:368446",
+      "takp:368447",
+      "takp:368448",
+      "takp:368449",
+      "takp:368450",
+      "takp:368451",
+      "takp:368452",
+      "takp:368453",
+      "takp:368454",
+      "takp:368455",
+      "takp:368456",
+      "takp:368457",
+      "takp:368458",
+      "takp:368459",
+      "takp:368460",
+      "takp:368461",
+      "takp:368462",
+      "takp:368463"
+     ],
+     "spawnLimit": 1,
+     "qualifyingVariants": [
+      {
+       "npc": 14001,
+       "name": "a mist wolf",
+       "rawWeight": 8,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 14003,
+       "name": "a lioness",
+       "rawWeight": 14,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 14012,
+       "name": "an escaped Splitpaw gnoll",
+       "rawWeight": 13,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 14014,
+       "name": "a lion",
+       "rawWeight": 23,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 14034,
+       "name": "aviak egret",
+       "rawWeight": 3,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 14038,
+       "name": "a shadow wolf",
+       "rawWeight": 3,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 14043,
+       "name": "aviak harrier",
+       "rawWeight": 1,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 14044,
+       "name": "an elephant",
+       "rawWeight": 10,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 14056,
+       "name": "centaur foal",
+       "rawWeight": 1,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 14088,
+       "name": "centaur sheltie",
+       "rawWeight": 3,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 14139,
+       "name": "Quillmane",
+       "rawWeight": 18,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 14162,
+       "name": "a cyclops",
+       "rawWeight": 1,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 14231,
+       "name": "centaur charger",
+       "rawWeight": 2,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 18,
+     "chancePerRandomKillPct": 0.08,
+     "respawnSeconds": [
+      78
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [
+      1,
+      2,
+      3
+     ],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of the pool's living member, whatever it is; no other kill counts",
+     "replacementPlacement": "one of the 58 listed points, picked evenly at random by the emulator",
+     "coexistence": "at most 1 member(s) of this group alive at once",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 18% within 1 point. In play, 16 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "disputed",
+   "confidence": "medium",
+   "curated": {
+    "status": "disputed",
+    "confidence": "medium",
+    "recommendation": "Single linked pool of one living member with a 78 second timer. Member weights are a TAKP reconstruction.",
+    "dossier": "quillmane.md",
+    "observedRolls": [
+     {
+      "date": "2018-11-10",
+      "server": "live",
+      "by": "Pell123, Allakhazam",
+      "rollsAfterFirstQuillmane": 22,
+      "quillmane": 8,
+      "pct": 36.4
+     },
+     {
+      "date": "2026-05-12",
+      "server": "live",
+      "by": "Raazael, Allakhazam",
+      "rollsAfterFirstQuillmane": 55,
+      "quillmane": 6,
+      "pct": 10.9
+     },
+     {
+      "date": "2026-09-05",
+      "server": "EverQuest Legends",
+      "by": "EQL Wiki test",
+      "rollsAfterFirstQuillmane": 90,
+      "quillmane": 9,
+      "pct": 10
+     },
+     {
+      "date": "2026-09-18",
+      "server": "EverQuest Legends",
+      "by": "EQL Wiki test",
+      "rollsAfterFirstQuillmane": 47,
+      "quillmane": 6,
+      "pct": 12.8
+     }
+    ],
+    "rateByEra": {
+     "launch1999": null,
+     "live2026ObservedPct": 10.9,
+     "takpPct": 18,
+     "peqScriptPct": 11
+    },
+    "timerByEra": {
+     "launch1999Seconds": null,
+     "live2005to2007Seconds": 78,
+     "live2018to2026Seconds": "63-70",
+     "takpSeconds": 78
+    },
+    "persist": [
+     "group id",
+     "living member NPC type and variant, or none",
+     "spawn point id and grid",
+     "current waypoint index and direction",
+     "health and position",
+     "remaining pool time",
+     "random seed state"
+    ]
+   },
+   "evidence": {
+    "periodRoster": {
+     "listed": true,
+     "textDate": "04/24/02",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/southernkarana.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": null
+   }
+  },
+  {
+   "name": "Grizzleknot",
+   "npcTypes": [
+    14142
+   ],
+   "levels": [
+    28,
+    28
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "linkedPool",
+     "group": "takp:g222356",
+     "points": [
+      "takp:368031",
+      "takp:368371",
+      "takp:368372"
+     ],
+     "spawnLimit": 1,
+     "qualifyingVariants": [
+      {
+       "npc": 14001,
+       "name": "a mist wolf",
+       "rawWeight": 20,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 14003,
+       "name": "a lioness",
+       "rawWeight": 10,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 14004,
+       "name": "a lioness",
+       "rawWeight": 10,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 14044,
+       "name": "an elephant",
+       "rawWeight": 20,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 14086,
+       "name": "a treant",
+       "rawWeight": 20,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 14142,
+       "name": "Grizzleknot",
+       "rawWeight": 20,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 20,
+     "chancePerRandomKillPct": 0.09,
+     "respawnSeconds": [
+      36
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [
+      9
+     ],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of the pool's living member, whatever it is; no other kill counts",
+     "replacementPlacement": "one of the 3 listed points, picked evenly at random by the emulator",
+     "coexistence": "at most 1 member(s) of this group alive at once",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 20% within 1 point. In play, 14 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "partly corroborated",
+   "confidence": "medium",
+   "curated": {
+    "status": "partly corroborated",
+    "confidence": "medium",
+    "note": "Three spawn places agree between the 2026 wiki and the TAKP pool. TAKP placeholders are a mist wolf, two lioness types, an elephant and a treant."
+   },
+   "evidence": {
+    "periodRoster": {
+     "listed": true,
+     "textDate": "04/24/02",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/southernkarana.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Southern_Karana",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        -535,
+        -315
+       ],
+       "pct": null
+      },
+      {
+       "loc": [
+        1245,
+        -1830
+       ],
+       "pct": null
+      },
+      {
+       "loc": [
+        -1690,
+        -1300
+       ],
+       "pct": null
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Narra Tanith",
+   "npcTypes": [
+    14144
+   ],
+   "levels": [
+    22,
+    22
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "roamingPlaceholder",
+     "group": "takp:g223792",
+     "points": [
+      "takp:351851"
+     ],
+     "spawnLimit": 1,
+     "qualifyingVariants": [
+      {
+       "npc": 14001,
+       "name": "a mist wolf",
+       "rawWeight": 5,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 14004,
+       "name": "a lioness",
+       "rawWeight": 10,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 14012,
+       "name": "an escaped Splitpaw gnoll",
+       "rawWeight": 15,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 14014,
+       "name": "a lion",
+       "rawWeight": 10,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 14054,
+       "name": "Brother Qwinn",
+       "rawWeight": 10,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 14056,
+       "name": "centaur foal",
+       "rawWeight": 5,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 14076,
+       "name": "centaur courser",
+       "rawWeight": 5,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 14088,
+       "name": "centaur sheltie",
+       "rawWeight": 5,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 14144,
+       "name": "Narra Tanith",
+       "rawWeight": 10,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 14162,
+       "name": "a cyclops",
+       "rawWeight": 5,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 14220,
+       "name": "an undead cyclops",
+       "rawWeight": 20,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 10,
+     "chancePerRandomKillPct": 0.05,
+     "respawnSeconds": [
+      36
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [
+      16
+     ],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "random waypoint of the point's grid",
+     "coexistence": "at most 1 member(s) of this group alive at once",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 10% within 1 point. In play, 29 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "partly corroborated",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": true,
+     "textDate": "04/24/02",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/southernkarana.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Southern_Karana",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        -4832,
+        3177
+       ],
+       "pct": 34
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Zrithsadioun",
+   "npcTypes": [
+    14145
+   ],
+   "levels": [
+    50,
+    50
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "roamingPlaceholder",
+     "group": "takp:g222244",
+     "points": [
+      "takp:351860",
+      "takp:351861",
+      "takp:351863",
+      "takp:351864",
+      "takp:351865",
+      "takp:351866",
+      "takp:351867",
+      "takp:351869",
+      "takp:351870",
+      "takp:351871",
+      "takp:351872",
+      "takp:351874",
+      "takp:351888",
+      "takp:351889",
+      "takp:351890"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 14003,
+       "name": "a lioness",
+       "rawWeight": 5,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 14004,
+       "name": "a lioness",
+       "rawWeight": 26,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 14008,
+       "name": "centaur archer",
+       "rawWeight": 8,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 14014,
+       "name": "a lion",
+       "rawWeight": 29,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 14056,
+       "name": "centaur foal",
+       "rawWeight": 8,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 14076,
+       "name": "centaur courser",
+       "rawWeight": 8,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 14088,
+       "name": "centaur sheltie",
+       "rawWeight": 8,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 14145,
+       "name": "Zrithsadioun",
+       "rawWeight": 5,
+       "hours": null,
+       "classicEligible": false
+      },
+      {
+       "npc": 14231,
+       "name": "centaur charger",
+       "rawWeight": 3,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 5,
+     "chancePerRandomKillPct": 0.34,
+     "respawnSeconds": [
+      36
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [],
+     "classicEligible": false,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone",
+     "replacementPlacement": "emulator picks a place inside the group's roam box",
+     "coexistence": "points are independent, so several members, including two of this named, can be alive unless the NPC has its own limit",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 5% within 1 point. In play, 59 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": "04/24/02",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/southernkarana.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": null
+   }
+  },
+  {
+   "name": "a werewolf",
+   "npcTypes": [
+    14157
+   ],
+   "levels": [
+    27,
+    31
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "shared entry at four points or fewer",
+   "appearances": [
+    {
+     "class": "roamingPlaceholder",
+     "group": "takp:g222523",
+     "points": [
+      "takp:368133"
+     ],
+     "spawnLimit": null,
+     "qualifyingVariants": [
+      {
+       "npc": 14001,
+       "name": "a mist wolf",
+       "rawWeight": 20,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 14006,
+       "name": "an elephant calf",
+       "rawWeight": 10,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 14012,
+       "name": "an escaped Splitpaw gnoll",
+       "rawWeight": 20,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 14014,
+       "name": "a lion",
+       "rawWeight": 20,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 14027,
+       "name": "an elephant calf",
+       "rawWeight": 10,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 14157,
+       "name": "a werewolf",
+       "rawWeight": 20,
+       "hours": null,
+       "classicEligible": false
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 20,
+     "chancePerRandomKillPct": 0.09,
+     "respawnSeconds": [
+      36
+     ],
+     "varianceSeconds": [
+      36
+     ],
+     "grids": [],
+     "classicEligible": false,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of whatever stands at one of the listed points; each point rolls alone; also the clock or script changes in clockRules",
+     "replacementPlacement": "emulator picks a place inside the group's roam box",
+     "coexistence": "only one occupant at a time",
+     "clockRules": [
+      {
+       "condition": 1,
+       "name": "SKWerewolfNight",
+       "bootValue": 1,
+       "onChange": "removes the living mob and, when switching on, rolls at once",
+       "events": [
+        {
+         "hour": 21,
+         "minute": 1,
+         "setsValue": 1
+        },
+        {
+         "hour": 7,
+         "minute": 0,
+         "setsValue": 0
+        }
+       ]
+      }
+     ],
+     "testPlan": "Simulate 20,000 seeded rolls and expect 20% within 1 point. In play, 14 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "emulator data only",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": false,
+     "textDate": "04/24/02",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/southernkarana.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": {
+     "url": "https://eqlwiki.com/Southern_Karana",
+     "server": "EverQuest Legends, 2026",
+     "observations": [
+      {
+       "loc": [
+        -3843,
+        -3875
+       ],
+       "pct": 50
+      },
+      {
+       "loc": [
+        -515,
+        -800
+       ],
+       "pct": null
+      },
+      {
+       "loc": [
+        -1200,
+        -1000
+       ],
+       "pct": null
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Kroldir Thunderhoof",
+   "npcTypes": [
+    14232
+   ],
+   "levels": [
+    18,
+    18
+   ],
+   "emulatorRareFlag": false,
+   "candidateBasis": "proper name or emulator flag",
+   "appearances": [
+    {
+     "class": "linkedPool",
+     "group": "takp:g224100",
+     "points": [
+      "takp:368501",
+      "takp:368502",
+      "takp:368503"
+     ],
+     "spawnLimit": 1,
+     "qualifyingVariants": [
+      {
+       "npc": 14008,
+       "name": "centaur archer",
+       "rawWeight": 19,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 14056,
+       "name": "centaur foal",
+       "rawWeight": 19,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 14076,
+       "name": "centaur courser",
+       "rawWeight": 19,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 14088,
+       "name": "centaur sheltie",
+       "rawWeight": 19,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 14231,
+       "name": "centaur charger",
+       "rawWeight": 19,
+       "hours": null,
+       "classicEligible": true
+      },
+      {
+       "npc": 14232,
+       "name": "Kroldir Thunderhoof",
+       "rawWeight": 5,
+       "hours": null,
+       "classicEligible": true
+      }
+     ],
+     "rollBasis": "all entries",
+     "chancePerEligibleRollPct": 5,
+     "chancePerRandomKillPct": 0.02,
+     "respawnSeconds": [
+      36
+     ],
+     "varianceSeconds": [
+      0
+     ],
+     "grids": [
+      17
+     ],
+     "classicEligible": true,
+     "chanceByHour": null,
+     "advancedBy": "the death or despawn of the pool's living member, whatever it is; no other kill counts",
+     "replacementPlacement": "one of the 3 listed points, picked evenly at random by the emulator",
+     "coexistence": "at most 1 member(s) of this group alive at once",
+     "clockRules": null,
+     "testPlan": "Simulate 20,000 seeded rolls and expect 5% within 1 point. In play, 59 rolls give a 95% chance to see it once. Kill a non-member and confirm nothing advances. Save mid-timer and confirm the remaining time and group state return."
+    }
+   ],
+   "triggeredBy": [],
+   "status": "partly corroborated",
+   "confidence": "low",
+   "curated": null,
+   "evidence": {
+    "periodRoster": {
+     "listed": true,
+     "textDate": "04/24/02",
+     "maintainerUpdated": null,
+     "url": "https://eqatlas.ca/southernkarana.html",
+     "proves": "the name was known to players by the page date; says nothing about rates or placeholders"
+    },
+    "modernWiki": null
+   }
+  }
+ ]
+}

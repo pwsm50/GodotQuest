@@ -1,0 +1,462 @@
+{
+ "schemaVersion": 1,
+ "zone": "runnyeye",
+ "stats": {
+  "takpPoints": 349,
+  "takpGroups": 64,
+  "takpGrids": 74,
+  "takpWaypoints": 3252,
+  "peqPoints": 151,
+  "peqGrids": 42,
+  "samePlace": 134,
+  "multiEntryGroups": 16,
+  "linkedPools": 0,
+  "rares": 17,
+  "laterOnlyPoints": 173,
+  "flaggedPoints": 0,
+  "byKind": {
+   "mob": 201,
+   "invisibleTrigger": 35,
+   "named": 1,
+   "merchant": 4,
+   "banker": 2,
+   "questNpc": 7,
+   "guard": 95,
+   "animal": 4
+  },
+  "issues": {
+   "duplicatePoint": 2
+  }
+ },
+ "transform": {
+  "method": "share of spawn points with a surface 10 below to 3 above the origin in the extracted collision mesh, for all 8 axis conventions",
+  "verified": true,
+  "best": {
+   "sceneX": "-y",
+   "sceneZ": "x",
+   "supported": 349,
+   "tested": 349
+  },
+  "runnerUp": {
+   "sceneX": "y",
+   "sceneZ": "x",
+   "supported": 153
+  },
+  "recommendedGameMetres": "(-y, z, x) * 0.3048"
+ },
+ "crossCheck": {
+  "eqAtlas": {
+   "url": "https://eqatlas.ca/runnyeye.html",
+   "textDate": "05/31/01",
+   "mapDate": "06/05/01",
+   "maintainerUpdated": null,
+   "types": [
+    "Sporelings",
+    "Sporali Miner",
+    "Sporali Worker",
+    "Sporali Scavenger",
+    "Sporali  Gatherer",
+    "Sporali Defender",
+    "Goblin Runt",
+    "Goblin Neophyte",
+    "Goblin Peon",
+    "Goblin Trainee",
+    "Sludge Guppy",
+    "Ooze Crawler",
+    "Goblin Banker",
+    "Goblin  Bartender",
+    "Goblin Merchant",
+    "Pickclaw Foechopper",
+    "Pickclaw Foeseeker",
+    "Pickclaw Foeslicer",
+    "Pickclaw Fleshburner",
+    "Pickclaw Slayspell",
+    "Pickclaw  Mindripper",
+    "Pickclaw Thoughtshaper",
+    "Pickclaw Bonemender",
+    "Pickclaw  Bladestopper",
+    "Pickclaw Arroweater",
+    "Runnyeye Conscript",
+    "Runnyeye Trustee",
+    "Mimic",
+    "Evil Eye Prisoner"
+   ],
+   "notable": [
+    "Lord Pickclaw",
+    "Slime Elemental",
+    "Gelatinous Cube",
+    "Sludge Dankmire",
+    "Sporali Moldmaster"
+   ],
+   "unmatchedTypes": [
+    "Sporelings"
+   ],
+   "unmatchedNotable": []
+  },
+  "eqlWiki": {
+   "url": "https://eqlwiki.com/Runnyeye_Citadel",
+   "zoneSpawnTimer": "22:00",
+   "unmatchedNotable": []
+  },
+  "wikiTimerTable": "22:00",
+  "modalRespawnSeconds": 1200
+ },
+ "scriptedSpawns": [
+  {
+   "call": "spawn2",
+   "npcTypeId": 11000,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 2,
+   "source": "takp-quests",
+   "file": "runnyeye/#The_Sporali_Moldmaster.lua",
+   "name": "a sporeling"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 11000,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 10,
+   "source": "takp-quests",
+   "file": "runnyeye/a_pile_of_mold.lua",
+   "name": "a sporeling"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 11164,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 8,
+   "source": "peq-quests",
+   "file": "runnyeye/#The_Sporali_Moldmaster.lua",
+   "name": null
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 11164,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 6,
+   "source": "peq-quests",
+   "file": "runnyeye/a_pile_of_mold.lua",
+   "name": null
+  }
+ ],
+ "scripts": [
+  {
+   "source": "takp-quests",
+   "file": "runnyeye/#Lord_Pickclaw.lua",
+   "npcName": "Lord Pickclaw",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "runnyeye/#The_Sporali_Moldmaster.lua",
+   "npcName": "The Sporali Moldmaster",
+   "say": false,
+   "trade": false,
+   "death": true,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "runnyeye/A_layer.lua",
+   "npcName": "A layer",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "runnyeye/a_pile_of_mold.lua",
+   "npcName": "a pile of mold",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "runnyeye/a_Runnyeye_Conscript.lua",
+   "npcName": "a Runnyeye Conscript",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "runnyeye/a_Runnyeye_Trustee.lua",
+   "npcName": "a Runnyeye Trustee",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "runnyeye/A_sharp_rock.lua",
+   "npcName": "A sharp rock",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "runnyeye/If_the.lua",
+   "npcName": "If the",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "runnyeye/Perhaps.lua",
+   "npcName": "Perhaps",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "runnyeye/Progressing.lua",
+   "npcName": "Progressing",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "runnyeye/The_constant.lua",
+   "npcName": "The constant",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "runnyeye/Thoughts.lua",
+   "npcName": "Thoughts",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "runnyeye/You_are.lua",
+   "npcName": "You are",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "runnyeye/You_feel.lua",
+   "npcName": "You feel",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "runnyeye/#Lord_Pickclaw.lua",
+   "npcName": "Lord Pickclaw",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "runnyeye/#The_Sporali_Moldmaster.lua",
+   "npcName": "The Sporali Moldmaster",
+   "say": false,
+   "trade": false,
+   "death": true,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "runnyeye/An_unbelievable.lua",
+   "npcName": "An unbelievable",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "runnyeye/A_layer.lua",
+   "npcName": "A layer",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "runnyeye/a_pile_of_mold.lua",
+   "npcName": "a pile of mold",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "runnyeye/A_sharp_rock.lua",
+   "npcName": "A sharp rock",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "runnyeye/a_sporeling.lua",
+   "npcName": "a sporeling",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "runnyeye/default.lua",
+   "npcName": "default",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "runnyeye/If_the.lua",
+   "npcName": "If the",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "runnyeye/Perhaps.lua",
+   "npcName": "Perhaps",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "runnyeye/Progressing.lua",
+   "npcName": "Progressing",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "runnyeye/The_constant.lua",
+   "npcName": "The constant",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "runnyeye/Thoughts.lua",
+   "npcName": "Thoughts",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "runnyeye/You_are.lua",
+   "npcName": "You are",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "runnyeye/You_feel.lua",
+   "npcName": "You feel",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  }
+ ],
+ "issues": [
+  {
+   "code": "duplicatePoint",
+   "ref": "takp:11448929",
+   "detail": "same group and place as takp:11448923"
+  },
+  {
+   "code": "duplicatePoint",
+   "ref": "takp:11448997",
+   "detail": "same group and place as takp:11448996"
+  }
+ ]
+}

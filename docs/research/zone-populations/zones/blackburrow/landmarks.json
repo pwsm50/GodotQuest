@@ -1,0 +1,15 @@
+{
+ "schemaVersion": 1,
+ "zone": "blackburrow",
+ "axes": "server X, Y, Z",
+ "notes": "Landmark names from map labels and wiki keys come from later or modern sources. They describe a place, not proof that it looked the same in 1999.",
+ "exitCheck": {"mapExits":2,"agreeWithDatabase":2,"conflicting":[],"notStoredInDatabase":[],"mapLabelsRejected":false},
+ "lifts": [],
+ "landmarks": [
+  {"name":"zone line to Everfrost Peaks","kind":"exit","x":-342.9,"y":91,"z":-0.8,"radius":63,"source":"map label"},
+  {"name":"zone line to Qeynos Hills","kind":"exit","x":25.8,"y":-163.1,"z":-0.8,"radius":63,"source":"map label"},
+  {"name":"zone line to Jaggedpine Forest","kind":"exit","x":148.6,"y":163.1,"z":-155.2,"radius":63,"source":"takp zone_points"},
+  {"name":"High Shaman Room","kind":"place","x":-129,"y":262,"z":-33.6,"radius":45,"source":"wiki map key, placed at the spawn point of the gnoll high shaman"},
+  {"name":"Lord's Room","kind":"place","x":146,"y":196,"z":-56,"radius":45,"source":"wiki map key, placed at the spawn point of lord elgnub"}
+ ]
+}

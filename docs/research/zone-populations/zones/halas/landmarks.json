@@ -1,0 +1,18 @@
+{
+ "schemaVersion": 1,
+ "zone": "halas",
+ "axes": "server X, Y, Z",
+ "notes": "Landmark names from map labels and wiki keys come from later or modern sources. They describe a place, not proof that it looked the same in 1999.",
+ "exitCheck": {"mapExits":1,"agreeWithDatabase":1,"conflicting":[],"notStoredInDatabase":[],"mapLabelsRejected":false},
+ "lifts": [],
+ "landmarks": [
+  {"name":"zone line to Everfrost Peaks","kind":"exit","x":-75.3,"y":-682.3,"z":-0.8,"radius":63,"source":"map label"},
+  {"name":"oven","kind":"station","x":-300,"y":301,"z":0,"radius":45,"source":"takp object"},
+  {"name":"kiln","kind":"station","x":424,"y":177,"z":0,"radius":45,"source":"takp object"},
+  {"name":"pottery wheel","kind":"station","x":383,"y":193,"z":0,"radius":45,"source":"takp object"},
+  {"name":"brew barrel","kind":"station","x":-137,"y":220,"z":0,"radius":45,"source":"takp object"},
+  {"name":"brew barrel","kind":"station","x":-264,"y":124,"z":0,"radius":45,"source":"takp object"},
+  {"name":"forge","kind":"station","x":-291,"y":235,"z":0,"radius":45,"source":"takp object"},
+  {"name":"forge","kind":"station","x":-256,"y":179,"z":0,"radius":45,"source":"takp object"}
+ ]
+}

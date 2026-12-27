@@ -1,0 +1,1175 @@
+{
+ "schemaVersion": 1,
+ "zone": "southkarana",
+ "stats": {
+  "takpPoints": 297,
+  "takpGroups": 62,
+  "takpGrids": 16,
+  "takpWaypoints": 307,
+  "peqPoints": 228,
+  "peqGrids": 32,
+  "samePlace": 77,
+  "multiEntryGroups": 36,
+  "linkedPools": 4,
+  "rares": 28,
+  "laterOnlyPoints": 13,
+  "flaggedPoints": 0,
+  "byKind": {
+   "mob": 143,
+   "animal": 139,
+   "questNpc": 7,
+   "merchant": 2,
+   "invisibleTrigger": 5,
+   "guard": 1
+  },
+  "issues": {
+   "weightSum": 24,
+   "floorMismatch": 20,
+   "duplicatePoint": 1
+  }
+ },
+ "transform": {
+  "method": "share of spawn points with a surface 10 below to 3 above the origin in the extracted collision mesh, for all 8 axis conventions",
+  "verified": true,
+  "best": {
+   "sceneX": "-y",
+   "sceneZ": "x",
+   "supported": 284,
+   "tested": 297
+  },
+  "runnerUp": {
+   "sceneX": "-y",
+   "sceneZ": "-x",
+   "supported": 119
+  },
+  "recommendedGameMetres": "(-y, z, x) * 0.3048"
+ },
+ "crossCheck": {
+  "eqAtlas": {
+   "url": "https://eqatlas.ca/southernkarana.html",
+   "textDate": "04/24/02",
+   "mapDate": "06/14/00",
+   "maintainerUpdated": null,
+   "types": [
+    "Shadow Wolves",
+    "Grey Wolves",
+    "Silvermist Wolves",
+    "Young Lions and Lionesses",
+    "Lions and Lionesses",
+    "Elephant Calves",
+    "Elephants",
+    "Bull Elephants",
+    "Skeletons",
+    "Putrid Skeletons",
+    "Zombies",
+    "Escaped Splitpaw Gnolls",
+    "Tesch Mas Gnolls",
+    "Centaur Foals",
+    "Centaur Archers",
+    "Centaur Coursers",
+    "Centaur Chargers",
+    "Aviak Egrets",
+    "Darters",
+    "Rooks",
+    "Harriers",
+    "and Avocets",
+    "Werewolves",
+    "Shadowed  Men",
+    "Treants",
+    "Cyclops",
+    "Undead Cyclops"
+   ],
+   "notable": [
+    "Baenar Swiftsong",
+    "Brother Drash",
+    "Brother Qwinn",
+    "Coloth Meadowgreen",
+    "Cracktusk",
+    "Ghanex Drah",
+    "Gnashmaw",
+    "Gnawfang",
+    "Grgaraxx",
+    "Grizzleknot",
+    "Groi Gutblade",
+    "Hermit",
+    "Knari Morawk",
+    "Krak Windchaser",
+    "Kroldir Thunderhoof",
+    "Lord Grimrot",
+    "Marik Clubthorn",
+    "Mroon",
+    "Narra Tanith",
+    "Quillmane",
+    "Sentry  Alechin",
+    "Synger Foxfyre",
+    "Undead Cyclops",
+    "Vhalen Nostrolo"
+   ],
+   "unmatchedTypes": [
+    "Grey Wolves",
+    "Zombies"
+   ],
+   "unmatchedNotable": [
+    "Grgaraxx"
+   ]
+  },
+  "eqlWiki": {
+   "url": "https://eqlwiki.com/Southern_Karana",
+   "zoneSpawnTimer": "6:00",
+   "unmatchedNotable": []
+  },
+  "wikiTimerTable": "6:00",
+  "modalRespawnSeconds": 36
+ },
+ "scriptedSpawns": [
+  {
+   "call": "unique_spawn",
+   "npcTypeId": 14124,
+   "grid": 0,
+   "x": 2038,
+   "y": -4821,
+   "z": 20,
+   "heading": 0,
+   "line": 3,
+   "source": "takp-quests",
+   "file": "southkarana/#Shaman_Lenrel.lua",
+   "name": "High Shaman Phido"
+  },
+  {
+   "call": "unique_spawn",
+   "npcTypeId": 14124,
+   "grid": 0,
+   "x": 2050,
+   "y": -1545,
+   "z": 0,
+   "heading": 0,
+   "line": 5,
+   "source": "takp-quests",
+   "file": "southkarana/#Shaman_Lenrel.lua",
+   "name": "High Shaman Phido"
+  },
+  {
+   "call": "unique_spawn",
+   "npcTypeId": 14011,
+   "grid": 0,
+   "x": -2482,
+   "y": -7426,
+   "z": 53,
+   "heading": 0,
+   "line": 3,
+   "source": "takp-quests",
+   "file": "southkarana/#Shaman_Ren-Rex.lua",
+   "name": "High Shaman Grisok"
+  },
+  {
+   "call": "unique_spawn",
+   "npcTypeId": 14011,
+   "grid": 0,
+   "x": -258,
+   "y": -6483,
+   "z": 3,
+   "heading": 0,
+   "line": 5,
+   "source": "takp-quests",
+   "file": "southkarana/#Shaman_Ren-Rex.lua",
+   "name": "High Shaman Grisok"
+  },
+  {
+   "call": "unique_spawn",
+   "npcTypeId": 14146,
+   "grid": 0,
+   "x": -2680,
+   "y": -5465,
+   "z": 0,
+   "heading": 192,
+   "line": 50,
+   "source": "takp-quests",
+   "file": "southkarana/an_interrogator.lua",
+   "name": "Theodore Exanthem"
+  },
+  {
+   "call": "unique_spawn",
+   "npcTypeId": 14147,
+   "grid": 0,
+   "x": -3287,
+   "y": -6040,
+   "z": 0,
+   "heading": 28,
+   "line": 54,
+   "source": "takp-quests",
+   "file": "southkarana/an_interrogator.lua",
+   "name": "Morley Murrain"
+  },
+  {
+   "call": "unique_spawn",
+   "npcTypeId": 14127,
+   "grid": 0,
+   "x": -3280,
+   "y": -6050,
+   "z": 0,
+   "heading": 31,
+   "line": 55,
+   "source": "takp-quests",
+   "file": "southkarana/an_interrogator.lua",
+   "name": "Markus Cachexia"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 14140,
+   "grid": 0,
+   "x": -3285,
+   "y": -6075,
+   "z": 0,
+   "heading": 78,
+   "line": 56,
+   "source": "takp-quests",
+   "file": "southkarana/an_interrogator.lua",
+   "name": "Skeletal Servant"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 14140,
+   "grid": 0,
+   "x": -3333,
+   "y": -6055,
+   "z": 0,
+   "heading": 0,
+   "line": 57,
+   "source": "takp-quests",
+   "file": "southkarana/an_interrogator.lua",
+   "name": "Skeletal Servant"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 14148,
+   "grid": 0,
+   "x": -3306,
+   "y": -6056,
+   "z": 0,
+   "heading": 66,
+   "line": 58,
+   "source": "takp-quests",
+   "file": "southkarana/an_interrogator.lua",
+   "name": "Ghoul"
+  },
+  {
+   "call": "unique_spawn",
+   "npcTypeId": 14172,
+   "grid": 16,
+   "x": -3723,
+   "y": -5561,
+   "z": 0,
+   "heading": 0,
+   "line": 19,
+   "source": "takp-quests",
+   "file": "southkarana/a_hermit.lua",
+   "name": "Jale Phlintoes"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": null,
+   "grid": 101,
+   "x": 3210,
+   "y": -6821.6,
+   "z": 38.3,
+   "heading": 386.6,
+   "line": 12,
+   "source": "peq-quests",
+   "file": "southkarana/#an_elephant_calf.lua",
+   "name": null
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": null,
+   "grid": 102,
+   "x": -2761.8,
+   "y": -6076,
+   "z": 0.7,
+   "heading": 8,
+   "line": 14,
+   "source": "peq-quests",
+   "file": "southkarana/#an_elephant_calf.lua",
+   "name": null
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": null,
+   "grid": 103,
+   "x": -2333.8,
+   "y": 1296.5,
+   "z": 38.7,
+   "heading": 494.6,
+   "line": 16,
+   "source": "peq-quests",
+   "file": "southkarana/#an_elephant_calf.lua",
+   "name": null
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": null,
+   "grid": 101,
+   "x": 3210,
+   "y": -6821.6,
+   "z": 38.3,
+   "heading": 386.6,
+   "line": 12,
+   "source": "peq-quests",
+   "file": "southkarana/#a_lioness.lua",
+   "name": null
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": null,
+   "grid": 102,
+   "x": -2761.8,
+   "y": -6076,
+   "z": 0.7,
+   "heading": 8,
+   "line": 14,
+   "source": "peq-quests",
+   "file": "southkarana/#a_lioness.lua",
+   "name": null
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": null,
+   "grid": 103,
+   "x": -2333.8,
+   "y": 1296.5,
+   "z": 38.7,
+   "heading": 494.6,
+   "line": 16,
+   "source": "peq-quests",
+   "file": "southkarana/#a_lioness.lua",
+   "name": null
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": null,
+   "grid": 101,
+   "x": 3210,
+   "y": -6821.6,
+   "z": 38.3,
+   "heading": 386.6,
+   "line": 12,
+   "source": "peq-quests",
+   "file": "southkarana/an_elephant_calf.lua",
+   "name": null
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": null,
+   "grid": 102,
+   "x": -2761.8,
+   "y": -6076,
+   "z": 0.7,
+   "heading": 8,
+   "line": 14,
+   "source": "peq-quests",
+   "file": "southkarana/an_elephant_calf.lua",
+   "name": null
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": null,
+   "grid": 103,
+   "x": -2333.8,
+   "y": 1296.5,
+   "z": 38.7,
+   "heading": 494.6,
+   "line": 16,
+   "source": "peq-quests",
+   "file": "southkarana/an_elephant_calf.lua",
+   "name": null
+  },
+  {
+   "call": "unique_spawn",
+   "npcTypeId": 14146,
+   "grid": 0,
+   "x": -2680,
+   "y": -5465,
+   "z": 0,
+   "heading": 384,
+   "line": 54,
+   "source": "peq-quests",
+   "file": "southkarana/an_interrogator.lua",
+   "name": "Theodore Exanthem"
+  },
+  {
+   "call": "unique_spawn",
+   "npcTypeId": 14147,
+   "grid": 0,
+   "x": -3287,
+   "y": -6040,
+   "z": 0,
+   "heading": 56,
+   "line": 58,
+   "source": "peq-quests",
+   "file": "southkarana/an_interrogator.lua",
+   "name": "Morley Murrain"
+  },
+  {
+   "call": "unique_spawn",
+   "npcTypeId": 14127,
+   "grid": 0,
+   "x": -3280,
+   "y": -6050,
+   "z": 0,
+   "heading": 62,
+   "line": 59,
+   "source": "peq-quests",
+   "file": "southkarana/an_interrogator.lua",
+   "name": "Markus Cachexia"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 14140,
+   "grid": 0,
+   "x": -3285,
+   "y": -6075,
+   "z": 0,
+   "heading": 156,
+   "line": 60,
+   "source": "peq-quests",
+   "file": "southkarana/an_interrogator.lua",
+   "name": "Skeletal Servant"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 14140,
+   "grid": 0,
+   "x": -3333,
+   "y": -6055,
+   "z": 0,
+   "heading": 0,
+   "line": 61,
+   "source": "peq-quests",
+   "file": "southkarana/an_interrogator.lua",
+   "name": "Skeletal Servant"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 14148,
+   "grid": 0,
+   "x": -3306,
+   "y": -6056,
+   "z": 0,
+   "heading": 132,
+   "line": 62,
+   "source": "peq-quests",
+   "file": "southkarana/an_interrogator.lua",
+   "name": "Ghoul"
+  },
+  {
+   "call": "unique_spawn",
+   "npcTypeId": 14172,
+   "grid": 109,
+   "x": -3723,
+   "y": -5561,
+   "z": 0,
+   "heading": 0,
+   "line": 17,
+   "source": "peq-quests",
+   "file": "southkarana/a_hermit.lua",
+   "name": "Jale Phlintoes"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": null,
+   "grid": 101,
+   "x": 3210,
+   "y": -6821.6,
+   "z": 38.3,
+   "heading": 386.6,
+   "line": 12,
+   "source": "peq-quests",
+   "file": "southkarana/a_lioness.lua",
+   "name": null
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": null,
+   "grid": 102,
+   "x": -2761.8,
+   "y": -6076,
+   "z": 0.7,
+   "heading": 8,
+   "line": 14,
+   "source": "peq-quests",
+   "file": "southkarana/a_lioness.lua",
+   "name": null
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": null,
+   "grid": 103,
+   "x": -2333.8,
+   "y": 1296.5,
+   "z": 38.7,
+   "heading": 494.6,
+   "line": 16,
+   "source": "peq-quests",
+   "file": "southkarana/a_lioness.lua",
+   "name": null
+  }
+ ],
+ "scripts": [
+  {
+   "source": "takp-quests",
+   "file": "southkarana/#Brother_Qwinn.lua",
+   "npcName": "Brother Qwinn",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "southkarana/#High_Shaman_Grisok.lua",
+   "npcName": "High Shaman Grisok",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "southkarana/#High_Shaman_Phido.lua",
+   "npcName": "High Shaman Phido",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "southkarana/#Sentry_Alechin.lua",
+   "npcName": "Sentry Alechin",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "southkarana/#Shaman_Lenrel.lua",
+   "npcName": "Shaman Lenrel",
+   "say": false,
+   "trade": false,
+   "death": true,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "southkarana/#Shaman_Ren-Rex.lua",
+   "npcName": "Shaman Ren-Rex",
+   "say": false,
+   "trade": false,
+   "death": true,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "southkarana/#Theodore_Exanthem.lua",
+   "npcName": "Theodore Exanthem",
+   "say": false,
+   "trade": true,
+   "death": false,
+   "timer": true,
+   "signal": true
+  },
+  {
+   "source": "takp-quests",
+   "file": "southkarana/#Zrithsadioun.lua",
+   "npcName": "Zrithsadioun",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "southkarana/an_interrogator.lua",
+   "npcName": "an interrogator",
+   "say": false,
+   "trade": true,
+   "death": false,
+   "timer": true,
+   "signal": true
+  },
+  {
+   "source": "takp-quests",
+   "file": "southkarana/a_hermit.lua",
+   "npcName": "a hermit",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "southkarana/Baenar_Swiftsong.lua",
+   "npcName": "Baenar Swiftsong",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "southkarana/Brother_Drash.lua",
+   "npcName": "Brother Drash",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "southkarana/Kelkim_Menkia.lua",
+   "npcName": "Kelkim Menkia",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "southkarana/Lord_Grimrot.lua",
+   "npcName": "Lord Grimrot",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "southkarana/Ryleen_Bladespur.lua",
+   "npcName": "Ryleen Bladespur",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "southkarana/Shakrn_Meadowgreen.lua",
+   "npcName": "Shakrn Meadowgreen",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "southkarana/Ulan_Meadowgreen.lua",
+   "npcName": "Ulan Meadowgreen",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "southkarana/Vhalen_Nostrolo.lua",
+   "npcName": "Vhalen Nostrolo",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "southkarana/Yeka_Ias.lua",
+   "npcName": "Yeka Ias",
+   "say": false,
+   "trade": true,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "southkarana/#an_elephant_calf.lua",
+   "npcName": "an elephant calf",
+   "say": false,
+   "trade": false,
+   "death": true,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "southkarana/#Azibelle_Spavin.lua",
+   "npcName": "Azibelle Spavin",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": true,
+   "signal": true
+  },
+  {
+   "source": "peq-quests",
+   "file": "southkarana/#a_lioness.lua",
+   "npcName": "a lioness",
+   "say": false,
+   "trade": false,
+   "death": true,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "southkarana/#Brother_Hayle.lua",
+   "npcName": "Brother Hayle",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "southkarana/#Brother_Qwinn.lua",
+   "npcName": "Brother Qwinn",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "southkarana/#Finnelzi_Springworthy.lua",
+   "npcName": "Finnelzi Springworthy",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": true,
+   "signal": true
+  },
+  {
+   "source": "peq-quests",
+   "file": "southkarana/#Glenfire_Telzir.lua",
+   "npcName": "Glenfire Telzir",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": true,
+   "signal": true
+  },
+  {
+   "source": "peq-quests",
+   "file": "southkarana/#Rendolf_Deathbringer.lua",
+   "npcName": "Rendolf Deathbringer",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": true,
+   "signal": true
+  },
+  {
+   "source": "peq-quests",
+   "file": "southkarana/#Tehana_Elsent.lua",
+   "npcName": "Tehana Elsent",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": true,
+   "signal": true
+  },
+  {
+   "source": "peq-quests",
+   "file": "southkarana/#Theodore_Exanthem.lua",
+   "npcName": "Theodore Exanthem",
+   "say": false,
+   "trade": true,
+   "death": false,
+   "timer": true,
+   "signal": true
+  },
+  {
+   "source": "peq-quests",
+   "file": "southkarana/#Triathalon_Running_Shoes.lua",
+   "npcName": "Triathalon Running Shoes",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "southkarana/an_adult_elephant.lua",
+   "npcName": "an adult elephant",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "southkarana/an_elephant_calf.lua",
+   "npcName": "an elephant calf",
+   "say": false,
+   "trade": false,
+   "death": true,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "southkarana/an_interrogator.lua",
+   "npcName": "an interrogator",
+   "say": false,
+   "trade": true,
+   "death": false,
+   "timer": true,
+   "signal": true
+  },
+  {
+   "source": "peq-quests",
+   "file": "southkarana/a_hermit.lua",
+   "npcName": "a hermit",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "southkarana/a_lioness.lua",
+   "npcName": "a lioness",
+   "say": false,
+   "trade": false,
+   "death": true,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "southkarana/Baenar_Swiftsong.lua",
+   "npcName": "Baenar Swiftsong",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "southkarana/Kelkim_Menkia.lua",
+   "npcName": "Kelkim Menkia",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "southkarana/Lord_Grimrot.pl",
+   "npcName": "Lord Grimrot",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "southkarana/player.lua",
+   "npcName": "player",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "southkarana/Shakrn_Meadowgreen.lua",
+   "npcName": "Shakrn Meadowgreen",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "southkarana/Ulan_Meadowgreen.lua",
+   "npcName": "Ulan Meadowgreen",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "southkarana/Vhalen_Nostrolo.lua",
+   "npcName": "Vhalen Nostrolo",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "southkarana/Yeka_Ias.lua",
+   "npcName": "Yeka Ias",
+   "say": false,
+   "trade": true,
+   "death": false,
+   "timer": true,
+   "signal": false
+  }
+ ],
+ "issues": [
+  {
+   "code": "weightSum",
+   "ref": "takp:g14085",
+   "detail": "raw weights total 200"
+  },
+  {
+   "code": "weightSum",
+   "ref": "peq:4487",
+   "detail": "raw weights total 105"
+  },
+  {
+   "code": "weightSum",
+   "ref": "peq:4500",
+   "detail": "raw weights total 105"
+  },
+  {
+   "code": "weightSum",
+   "ref": "peq:4511",
+   "detail": "raw weights total 105"
+  },
+  {
+   "code": "weightSum",
+   "ref": "peq:4537",
+   "detail": "raw weights total 105"
+  },
+  {
+   "code": "weightSum",
+   "ref": "peq:4539",
+   "detail": "raw weights total 105"
+  },
+  {
+   "code": "weightSum",
+   "ref": "peq:4540",
+   "detail": "raw weights total 105"
+  },
+  {
+   "code": "weightSum",
+   "ref": "peq:4545",
+   "detail": "raw weights total 105"
+  },
+  {
+   "code": "weightSum",
+   "ref": "peq:4546",
+   "detail": "raw weights total 105"
+  },
+  {
+   "code": "weightSum",
+   "ref": "peq:4547",
+   "detail": "raw weights total 105"
+  },
+  {
+   "code": "weightSum",
+   "ref": "peq:4548",
+   "detail": "raw weights total 105"
+  },
+  {
+   "code": "weightSum",
+   "ref": "peq:4573",
+   "detail": "raw weights total 105"
+  },
+  {
+   "code": "weightSum",
+   "ref": "peq:4580",
+   "detail": "raw weights total 105"
+  },
+  {
+   "code": "weightSum",
+   "ref": "peq:4581",
+   "detail": "raw weights total 105"
+  },
+  {
+   "code": "weightSum",
+   "ref": "peq:4582",
+   "detail": "raw weights total 105"
+  },
+  {
+   "code": "weightSum",
+   "ref": "peq:4585",
+   "detail": "raw weights total 105"
+  },
+  {
+   "code": "weightSum",
+   "ref": "peq:4602",
+   "detail": "raw weights total 105"
+  },
+  {
+   "code": "weightSum",
+   "ref": "peq:4614",
+   "detail": "raw weights total 105"
+  },
+  {
+   "code": "weightSum",
+   "ref": "peq:4618",
+   "detail": "raw weights total 105"
+  },
+  {
+   "code": "weightSum",
+   "ref": "peq:4620",
+   "detail": "raw weights total 105"
+  },
+  {
+   "code": "weightSum",
+   "ref": "peq:4667",
+   "detail": "raw weights total 105"
+  },
+  {
+   "code": "weightSum",
+   "ref": "peq:4668",
+   "detail": "raw weights total 105"
+  },
+  {
+   "code": "weightSum",
+   "ref": "peq:21407",
+   "detail": "raw weights total 75"
+  },
+  {
+   "code": "weightSum",
+   "ref": "peq:151798",
+   "detail": "raw weights total 105"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:351786",
+   "detail": "z 33.8, surfaces [-302.2,6.4,897.8]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:351792",
+   "detail": "z 86.8, surfaces [-302.5,74.7,897.5]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:351847",
+   "detail": "z 24.3, surfaces [-302.2,29.9,897.8]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:351848",
+   "detail": "z 8.7, surfaces [-302.1,-3.8,897.9]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:351855",
+   "detail": "z 56.9, surfaces [-301.8,39.4,898.2]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:351862",
+   "detail": "z 63.7, surfaces [-302.6,46.2,897.4]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:351875",
+   "detail": "z 53, surfaces [-301.5,35.6,898.5]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:351942",
+   "detail": "z 13.7, surfaces [-302,-3.8,898]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:351950",
+   "detail": "z 56, surfaces [-300,38.5,900]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:351951",
+   "detail": "z 57, surfaces [-300.1,39.6,899.9]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:351996",
+   "detail": "z 30.4, surfaces [-301.1,17.8,898.9]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:368363",
+   "detail": "z 28, surfaces [-302,-3.8,898]"
+  },
+  {
+   "code": "duplicatePoint",
+   "ref": "takp:368449",
+   "detail": "same group and place as takp:368429"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:4516",
+   "detail": "z 156.4, surfaces [-302.6,146.2,897.4]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:4530",
+   "detail": "z 20, surfaces [-302.1,9,897.9]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:4535",
+   "detail": "z 80.75, surfaces [-302.2,-2.6,59.8,63.3,86.4,95.8,897.8]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:4619",
+   "detail": "z 42.4, surfaces [-301.5,32.2,898.5]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:4620",
+   "detail": "z 48.4, surfaces [-301.3,38.3,898.7]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:4667",
+   "detail": "z 56, surfaces [-300,38.5,900]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:4668",
+   "detail": "z 57, surfaces [-300.1,39.6,899.9]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:151798",
+   "detail": "z 61, surfaces [-302.2,48.1,897.8]"
+  }
+ ]
+}

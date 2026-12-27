@@ -1,0 +1,1067 @@
+{
+ "schemaVersion": 1,
+ "zone": "eastkarana",
+ "stats": {
+  "takpPoints": 213,
+  "takpGroups": 51,
+  "takpGrids": 11,
+  "takpWaypoints": 114,
+  "peqPoints": 221,
+  "peqGrids": 135,
+  "samePlace": 38,
+  "multiEntryGroups": 20,
+  "linkedPools": 0,
+  "rares": 54,
+  "laterOnlyPoints": 9,
+  "flaggedPoints": 0,
+  "byKind": {
+   "animal": 99,
+   "mob": 76,
+   "named": 9,
+   "questNpc": 9,
+   "guard": 8,
+   "merchant": 12
+  },
+  "issues": {
+   "floorMismatch": 3,
+   "offMesh": 4
+  }
+ },
+ "transform": {
+  "method": "share of spawn points with a surface 10 below to 3 above the origin in the extracted collision mesh, for all 8 axis conventions",
+  "verified": true,
+  "best": {
+   "sceneX": "-y",
+   "sceneZ": "x",
+   "supported": 210,
+   "tested": 213
+  },
+  "runnerUp": {
+   "sceneX": "x",
+   "sceneZ": "-y",
+   "supported": 52
+  },
+  "recommendedGameMetres": "(-y, z, x) * 0.3048"
+ },
+ "crossCheck": {
+  "eqAtlas": {
+   "url": "https://eqatlas.ca/easternkarana.html",
+   "textDate": "03/13/01",
+   "mapDate": "09/03/01",
+   "maintainerUpdated": null,
+   "types": [
+    "Lions and Lionesses",
+    "Lion Patriarchs",
+    "Lioness Matriarchs",
+    "Rogue  Lions",
+    "Crag Spiders",
+    "Carrion Spiders",
+    "Bandits",
+    "Highwaymen",
+    "Gorge Hounds",
+    "War Wolves",
+    "Silvermist Wolves",
+    "Dark Stalkers",
+    "Gnolls",
+    "Chasm Crawler",
+    "Bullhorn Snake",
+    "Spirit Stalker",
+    "Gnoll Reavers",
+    "Undead Reavers",
+    "Griffawns",
+    "Evil Eyes",
+    "Griffons",
+    "Cyclops",
+    "Hill Giants",
+    "Treants"
+   ],
+   "notable": [
+    "Ancient Cyclops",
+    "Broon",
+    "Proon",
+    "Droon",
+    "Chief SaNre'Rexxa",
+    "Tallus  Holton",
+    "Sir Morgan",
+    "Grennix Mucktail",
+    "Vexven Mucktail",
+    "Emhu Mucktail",
+    "Splintered Claw",
+    "Jairn",
+    "Tarbul Earthstrider"
+   ],
+   "unmatchedTypes": [
+    "Bullhorn Snake"
+   ],
+   "unmatchedNotable": [
+    "Chief SaNre'Rexxa",
+    "Grennix Mucktail",
+    "Jairn"
+   ]
+  },
+  "eqlWiki": {
+   "url": "https://eqlwiki.com/Eastern_Plains_of_Karana",
+   "zoneSpawnTimer": "6:40",
+   "unmatchedNotable": []
+  },
+  "wikiTimerTable": "6:40",
+  "modalRespawnSeconds": 400
+ },
+ "scriptedSpawns": [
+  {
+   "call": "unique_spawn",
+   "npcTypeId": 15178,
+   "grid": 0,
+   "x": -1595,
+   "y": -2595,
+   "z": 4,
+   "heading": 127,
+   "line": 16,
+   "source": "takp-quests",
+   "file": "eastkarana/Althele.lua",
+   "name": "Sionae"
+  },
+  {
+   "call": "unique_spawn",
+   "npcTypeId": null,
+   "grid": 7,
+   "x": 807,
+   "y": 2105,
+   "z": 135,
+   "heading": 0,
+   "line": 14,
+   "source": "takp-quests",
+   "file": "eastkarana/Broon.lua",
+   "name": null
+  },
+  {
+   "call": "unique_spawn",
+   "npcTypeId": 15183,
+   "grid": 0,
+   "x": -800,
+   "y": -2712,
+   "z": 15.6,
+   "heading": 138,
+   "line": 25,
+   "source": "takp-quests",
+   "file": "eastkarana/Ganelorn_Oast.lua",
+   "name": "Vance Bearstalker"
+  },
+  {
+   "call": "unique_spawn",
+   "npcTypeId": 15193,
+   "grid": 11,
+   "x": -5521,
+   "y": -1870,
+   "z": 3,
+   "heading": 226,
+   "line": 35,
+   "source": "takp-quests",
+   "file": "eastkarana/Milea_Clothspinner.lua",
+   "name": "Guard Elias"
+  },
+  {
+   "call": "unique_spawn",
+   "npcTypeId": 15170,
+   "grid": 0,
+   "x": -2854,
+   "y": -3840,
+   "z": 126.5,
+   "heading": 61.8,
+   "line": 16,
+   "source": "takp-quests",
+   "file": "eastkarana/Nuien.lua",
+   "name": "Teloa"
+  },
+  {
+   "call": "unique_spawn",
+   "npcTypeId": 15167,
+   "grid": 0,
+   "x": 300,
+   "y": -3657,
+   "z": 3,
+   "heading": 183,
+   "line": 16,
+   "source": "takp-quests",
+   "file": "eastkarana/Sionae.lua",
+   "name": "Nuien"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 15153,
+   "grid": 14,
+   "x": -996,
+   "y": -1529,
+   "z": 354,
+   "heading": 130,
+   "line": 18,
+   "source": "takp-quests",
+   "file": "eastkarana/Teloa.lua",
+   "name": "Dark Elf Corruptor"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 15150,
+   "grid": 13,
+   "x": -1090,
+   "y": -1529,
+   "z": 355.4,
+   "heading": 130,
+   "line": 19,
+   "source": "takp-quests",
+   "file": "eastkarana/Teloa.lua",
+   "name": "Dark Elf Reaver"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 15000,
+   "grid": 15,
+   "x": -1063,
+   "y": -1490,
+   "z": 367.5,
+   "heading": 130,
+   "line": 20,
+   "source": "takp-quests",
+   "file": "eastkarana/Teloa.lua",
+   "name": "Dark Elf Reaver"
+  },
+  {
+   "call": "unique_spawn",
+   "npcTypeId": 15178,
+   "grid": 0,
+   "x": -1595,
+   "y": -2595,
+   "z": 3.2,
+   "heading": 254,
+   "line": 56,
+   "source": "peq-quests",
+   "file": "eastkarana/Althele.pl",
+   "name": "Sionae"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 15153,
+   "grid": 0,
+   "x": -996,
+   "y": -1529,
+   "z": 354,
+   "heading": 260,
+   "line": 134,
+   "source": "peq-quests",
+   "file": "eastkarana/Althele.pl",
+   "name": "Dark Elf Corruptor"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 15150,
+   "grid": 0,
+   "x": -1090,
+   "y": -1529,
+   "z": 355.4,
+   "heading": 260,
+   "line": 135,
+   "source": "peq-quests",
+   "file": "eastkarana/Althele.pl",
+   "name": "Dark Elf Reaver"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 15150,
+   "grid": 0,
+   "x": -1063,
+   "y": -1490,
+   "z": 367.5,
+   "heading": 260,
+   "line": 136,
+   "source": "peq-quests",
+   "file": "eastkarana/Althele.pl",
+   "name": "Dark Elf Reaver"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 151562,
+   "grid": null,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 2,
+   "source": "peq-quests",
+   "file": "eastkarana/Broon.lua",
+   "name": null
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 151562,
+   "grid": null,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 6,
+   "source": "peq-quests",
+   "file": "eastkarana/Broon.lua",
+   "name": null
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 15183,
+   "grid": 0,
+   "x": -800,
+   "y": -2712,
+   "z": 15.6,
+   "heading": 276,
+   "line": 30,
+   "source": "peq-quests",
+   "file": "eastkarana/Ganelorn_Oast.lua",
+   "name": "Vance Bearstalker"
+  },
+  {
+   "call": "unique_spawn",
+   "npcTypeId": 15193,
+   "grid": 135,
+   "x": -5521,
+   "y": -1870,
+   "z": 3,
+   "heading": 452,
+   "line": 21,
+   "source": "peq-quests",
+   "file": "eastkarana/Milea_Clothspinner.lua",
+   "name": "Guard Elias"
+  },
+  {
+   "call": "unique_spawn",
+   "npcTypeId": 15170,
+   "grid": 0,
+   "x": -2854,
+   "y": -3840,
+   "z": 126.5,
+   "heading": 123.6,
+   "line": 11,
+   "source": "peq-quests",
+   "file": "eastkarana/Nuien.pl",
+   "name": "Teloa"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 15167,
+   "grid": 0,
+   "x": -1590,
+   "y": -3671,
+   "z": -18,
+   "heading": 0,
+   "line": 29,
+   "source": "peq-quests",
+   "file": "eastkarana/Nuien.pl",
+   "name": "Nuien"
+  },
+  {
+   "call": "unique_spawn",
+   "npcTypeId": 15167,
+   "grid": 0,
+   "x": 300,
+   "y": -3657,
+   "z": 3,
+   "heading": 366,
+   "line": 12,
+   "source": "peq-quests",
+   "file": "eastkarana/Sionae.pl",
+   "name": "Nuien"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 15178,
+   "grid": 0,
+   "x": -1584,
+   "y": -3669,
+   "z": -18,
+   "heading": 0,
+   "line": 30,
+   "source": "peq-quests",
+   "file": "eastkarana/Sionae.pl",
+   "name": "Sionae"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 15170,
+   "grid": 0,
+   "x": -1597,
+   "y": -3670,
+   "z": -18,
+   "heading": 0,
+   "line": 31,
+   "source": "peq-quests",
+   "file": "eastkarana/Teloa.pl",
+   "name": "Teloa"
+  }
+ ],
+ "scripts": [
+  {
+   "source": "takp-quests",
+   "file": "eastkarana/#Guard_Elias.lua",
+   "npcName": "Guard Elias",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": true
+  },
+  {
+   "source": "takp-quests",
+   "file": "eastkarana/15000.lua",
+   "npcName": "",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "eastkarana/15150.lua",
+   "npcName": "",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "eastkarana/Althele.lua",
+   "npcName": "Althele",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": true
+  },
+  {
+   "source": "takp-quests",
+   "file": "eastkarana/Broon.lua",
+   "npcName": "Broon",
+   "say": false,
+   "trade": false,
+   "death": true,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "eastkarana/Dark_Elf_Corruptor.lua",
+   "npcName": "Dark Elf Corruptor",
+   "say": false,
+   "trade": false,
+   "death": true,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "eastkarana/Droon.lua",
+   "npcName": "Droon",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "eastkarana/Felodius_Sworddancer.lua",
+   "npcName": "Felodius Sworddancer",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "eastkarana/Ganelorn_Oast.lua",
+   "npcName": "Ganelorn Oast",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "eastkarana/Milea_Clothspinner.lua",
+   "npcName": "Milea Clothspinner",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": true
+  },
+  {
+   "source": "takp-quests",
+   "file": "eastkarana/Nuien.lua",
+   "npcName": "Nuien",
+   "say": false,
+   "trade": true,
+   "death": false,
+   "timer": true,
+   "signal": true
+  },
+  {
+   "source": "takp-quests",
+   "file": "eastkarana/Proon.lua",
+   "npcName": "Proon",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "eastkarana/Sionae.lua",
+   "npcName": "Sionae",
+   "say": false,
+   "trade": true,
+   "death": false,
+   "timer": true,
+   "signal": true
+  },
+  {
+   "source": "takp-quests",
+   "file": "eastkarana/Sir_Morgan.lua",
+   "npcName": "Sir Morgan",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "eastkarana/Squire_Wimbley.lua",
+   "npcName": "Squire Wimbley",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "eastkarana/Teloa.lua",
+   "npcName": "Teloa",
+   "say": false,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "eastkarana/Tenal_Redblade.lua",
+   "npcName": "Tenal Redblade",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "eastkarana/Theoris_Bladespur.lua",
+   "npcName": "Theoris Bladespur",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "eastkarana/Tholris.lua",
+   "npcName": "Tholris",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": true
+  },
+  {
+   "source": "takp-quests",
+   "file": "eastkarana/Vance_Bearstalker.lua",
+   "npcName": "Vance Bearstalker",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "eastkarana/#Guard_Elias.lua",
+   "npcName": "Guard Elias",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": true
+  },
+  {
+   "source": "peq-quests",
+   "file": "eastkarana/#Sir_Gregon_Sulltor.lua",
+   "npcName": "Sir Gregon Sulltor",
+   "say": false,
+   "trade": false,
+   "death": true,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "eastkarana/Althele.pl",
+   "npcName": "Althele",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": true,
+   "signal": true
+  },
+  {
+   "source": "peq-quests",
+   "file": "eastkarana/a_crag_spider.lua",
+   "npcName": "a crag spider",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "eastkarana/Brettaru_Tyco.lua",
+   "npcName": "Brettaru Tyco",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "eastkarana/Broon.lua",
+   "npcName": "Broon",
+   "say": false,
+   "trade": false,
+   "death": true,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "eastkarana/Dark_Elf_Corruptor.pl",
+   "npcName": "Dark Elf Corruptor",
+   "say": false,
+   "trade": false,
+   "death": true,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "eastkarana/Dark_Elf_Reaver.pl",
+   "npcName": "Dark Elf Reaver",
+   "say": false,
+   "trade": false,
+   "death": true,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "eastkarana/Droon.lua",
+   "npcName": "Droon",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "eastkarana/Felodius_Sworddancer.lua",
+   "npcName": "Felodius Sworddancer",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "eastkarana/Ganelorn_Oast.lua",
+   "npcName": "Ganelorn Oast",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "eastkarana/Guard_Alonso.lua",
+   "npcName": "Guard Alonso",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "eastkarana/Guard_Angus.lua",
+   "npcName": "Guard Angus",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "eastkarana/Guard_Beatrice.lua",
+   "npcName": "Guard Beatrice",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "eastkarana/Guard_Boyet.lua",
+   "npcName": "Guard Boyet",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "eastkarana/Guard_Calin.lua",
+   "npcName": "Guard Calin",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "eastkarana/Guard_Celia.lua",
+   "npcName": "Guard Celia",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "eastkarana/Guard_Cloten.lua",
+   "npcName": "Guard Cloten",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "eastkarana/Guard_Diana.lua",
+   "npcName": "Guard Diana",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "eastkarana/Guard_Gonlo.lua",
+   "npcName": "Guard Gonlo",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "eastkarana/Guard_Iris.lua",
+   "npcName": "Guard Iris",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "eastkarana/Guard_Juno.lua",
+   "npcName": "Guard Juno",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "eastkarana/Guard_Mercyl.lua",
+   "npcName": "Guard Mercyl",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "eastkarana/Guard_Miranda.lua",
+   "npcName": "Guard Miranda",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "eastkarana/Guard_Peter.lua",
+   "npcName": "Guard Peter",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "eastkarana/Guard_Philip.lua",
+   "npcName": "Guard Philip",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "eastkarana/Guard_Sara.lua",
+   "npcName": "Guard Sara",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "eastkarana/Guard_Sebastian.lua",
+   "npcName": "Guard Sebastian",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "eastkarana/Guard_Silvia.lua",
+   "npcName": "Guard Silvia",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "eastkarana/Guard_Titan.lua",
+   "npcName": "Guard Titan",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "eastkarana/Guard_Tubal.lua",
+   "npcName": "Guard Tubal",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "eastkarana/Guard_Viola.lua",
+   "npcName": "Guard Viola",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "eastkarana/Milea_Clothspinner.lua",
+   "npcName": "Milea Clothspinner",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": true
+  },
+  {
+   "source": "peq-quests",
+   "file": "eastkarana/Nella_Taraiss.lua",
+   "npcName": "Nella Taraiss",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "eastkarana/Nuien.pl",
+   "npcName": "Nuien",
+   "say": false,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": true
+  },
+  {
+   "source": "peq-quests",
+   "file": "eastkarana/player.lua",
+   "npcName": "player",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "eastkarana/Proon.lua",
+   "npcName": "Proon",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "eastkarana/Sionae.pl",
+   "npcName": "Sionae",
+   "say": false,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": true
+  },
+  {
+   "source": "peq-quests",
+   "file": "eastkarana/Sir_Morgan.lua",
+   "npcName": "Sir Morgan",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "eastkarana/Teloa.pl",
+   "npcName": "Teloa",
+   "say": false,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": true
+  },
+  {
+   "source": "peq-quests",
+   "file": "eastkarana/Tenal_Redblade.lua",
+   "npcName": "Tenal Redblade",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "eastkarana/Tholris.pl",
+   "npcName": "Tholris",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": true
+  },
+  {
+   "source": "peq-quests",
+   "file": "eastkarana/Vance_Bearstalker.lua",
+   "npcName": "Vance Bearstalker",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": true,
+   "signal": false
+  }
+ ],
+ "issues": [
+  {
+   "code": "floorMismatch",
+   "ref": "takp:329446",
+   "detail": "z 294, surfaces [-260.7,277.7,939.3]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:329489",
+   "detail": "z 190.5, surfaces [-260.7,174.8,939.3]"
+  },
+  {
+   "code": "offMesh",
+   "ref": "takp:329564",
+   "detail": "z 4.3, surfaces []"
+  },
+  {
+   "code": "offMesh",
+   "ref": "peq:8653",
+   "detail": "z 4, surfaces []"
+  },
+  {
+   "code": "offMesh",
+   "ref": "peq:8654",
+   "detail": "z 4, surfaces []"
+  },
+  {
+   "code": "offMesh",
+   "ref": "peq:8706",
+   "detail": "z 4, surfaces []"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:250534",
+   "detail": "z 13.85, surfaces [-260.7,0,939.3]"
+  }
+ ]
+}

@@ -1,0 +1,13 @@
+{
+ "schemaVersion": 1,
+ "zone": "commons",
+ "axes": "server X, Y, Z",
+ "notes": "Landmark names from map labels and wiki keys come from later or modern sources. They describe a place, not proof that it looked the same in 1999.",
+ "exitCheck": {"mapExits":3,"agreeWithDatabase":3,"conflicting":[],"notStoredInDatabase":[],"mapLabelsRejected":false},
+ "lifts": [],
+ "landmarks": [
+  {"name":"zone line to East Commonlands","kind":"exit","x":-1604.3,"y":-24.5,"z":-74.3,"radius":252,"source":"map label"},
+  {"name":"zone line to Befallen","kind":"exit","x":596.1,"y":-1159.9,"z":-41.7,"radius":252,"source":"map label"},
+  {"name":"zone line to Kithicor Forest","kind":"exit","x":4210.7,"y":906.2,"z":-51.5,"radius":252,"source":"map label"}
+ ]
+}

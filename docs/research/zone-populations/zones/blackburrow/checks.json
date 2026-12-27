@@ -1,0 +1,138 @@
+{
+ "schemaVersion": 1,
+ "zone": "blackburrow",
+ "stats": {
+  "takpPoints": 123,
+  "takpGroups": 21,
+  "takpGrids": 17,
+  "takpWaypoints": 315,
+  "peqPoints": 119,
+  "peqGrids": 12,
+  "samePlace": 94,
+  "multiEntryGroups": 6,
+  "linkedPools": 0,
+  "rares": 18,
+  "laterOnlyPoints": 4,
+  "flaggedPoints": 0,
+  "byKind": {
+   "mob": 100,
+   "guard": 11,
+   "animal": 10,
+   "questNpc": 1,
+   "invisibleTrigger": 1
+  },
+  "issues": {}
+ },
+ "transform": {
+  "method": "share of spawn points with a surface 10 below to 3 above the origin in the extracted collision mesh, for all 8 axis conventions",
+  "verified": true,
+  "best": {
+   "sceneX": "-y",
+   "sceneZ": "x",
+   "supported": 119,
+   "tested": 123
+  },
+  "runnerUp": {
+   "sceneX": "y",
+   "sceneZ": "x",
+   "supported": 36
+  },
+  "recommendedGameMetres": "(-y, z, x) * 0.3048"
+ },
+ "crossCheck": {
+  "eqAtlas": {
+   "url": "https://eqatlas.ca/blackburrow",
+   "textDate": null,
+   "mapDate": null,
+   "maintainerUpdated": "Aug 16th, 2020",
+   "types": [
+    "Gnoll Pups",
+    "Scrawny Gnolls",
+    "Gnolls",
+    "Scrawny Gnoll Guards",
+    "Burly  Gnolls",
+    "Gnoll Guards",
+    "Gnoll Shamans",
+    "Gnoll Elite Guards",
+    "Gnoll Commanders",
+    "Gnoll Brewers",
+    "Gnoll Master Brewers",
+    "Razorgills",
+    "Giant Plague Rat",
+    "Giant Snakes",
+    "Bear",
+    "Splitpaw Refugee",
+    "Splitpaw Commander"
+   ],
+   "notable": [
+    "Gnoll Courier",
+    "Lord Elgnubb",
+    "Trannix Darkpaw"
+   ],
+   "unmatchedTypes": [
+    "Gnoll Elite Guards",
+    "Splitpaw Refugee"
+   ],
+   "unmatchedNotable": [
+    "Trannix Darkpaw"
+   ]
+  },
+  "eqlWiki": {
+   "url": "https://eqlwiki.com/Blackburrow",
+   "zoneSpawnTimer": "3:55",
+   "unmatchedNotable": [
+    "Sabertooth Clan Necromancer",
+    "Sabertooth Overseer",
+    "Splitpaw Explorer",
+    "Splitpaw Sentry",
+    "Splitpaw Sharpshooter"
+   ]
+  },
+  "wikiTimerTable": "22:00",
+  "modalRespawnSeconds": 600
+ },
+ "scriptedSpawns": [],
+ "scripts": [
+  {
+   "source": "takp-quests",
+   "file": "blackburrow/#an_elite_gnoll_guard.lua",
+   "npcName": "an elite gnoll guard",
+   "say": false,
+   "trade": false,
+   "death": true,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "blackburrow/#a_gnoll.lua",
+   "npcName": "a gnoll",
+   "say": false,
+   "trade": false,
+   "death": true,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "blackburrow/Lord_Elgnub.lua",
+   "npcName": "Lord Elgnub",
+   "say": false,
+   "trade": false,
+   "death": true,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "blackburrow/Scout_Malityn.lua",
+   "npcName": "Scout Malityn",
+   "say": false,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  }
+ ],
+ "issues": []
+}

@@ -1,0 +1,1657 @@
+{
+ "schemaVersion": 1,
+ "zone": "rathemtn",
+ "stats": {
+  "takpPoints": 236,
+  "takpGroups": 96,
+  "takpGrids": 5,
+  "takpWaypoints": 203,
+  "peqPoints": 395,
+  "peqGrids": 148,
+  "samePlace": 85,
+  "multiEntryGroups": 22,
+  "linkedPools": 5,
+  "rares": 60,
+  "laterOnlyPoints": 17,
+  "flaggedPoints": 0,
+  "byKind": {
+   "mob": 132,
+   "animal": 39,
+   "named": 27,
+   "questNpc": 14,
+   "guard": 8,
+   "merchant": 15,
+   "trainer": 1
+  },
+  "issues": {
+   "weightSum": 7,
+   "floorMismatch": 50
+  }
+ },
+ "transform": {
+  "method": "share of spawn points with a surface 10 below to 3 above the origin in the extracted collision mesh, for all 8 axis conventions",
+  "verified": true,
+  "best": {
+   "sceneX": "-y",
+   "sceneZ": "x",
+   "supported": 199,
+   "tested": 236
+  },
+  "runnerUp": {
+   "sceneX": "-y",
+   "sceneZ": "-x",
+   "supported": 37
+  },
+  "recommendedGameMetres": "(-y, z, x) * 0.3048"
+ },
+ "crossCheck": {
+  "eqAtlas": {
+   "url": "https://eqatlas.ca/rathemtns.html",
+   "textDate": "04/24/02",
+   "mapDate": "07/13/00",
+   "maintainerUpdated": null,
+   "types": [
+    "Fire Beetles",
+    "Lizard Man Scouts",
+    "Lizard Man Warriors",
+    "Lizard Man  Mystics",
+    "Orc Warriors",
+    "Orc Oracles",
+    "Orc Priests",
+    "Skeletons",
+    "Zombies",
+    "Dry Bone Skeletons",
+    "Ice Bone Skeletons",
+    "Barbed Bone Skeletons",
+    "Skeletal  Monks",
+    "Giant Skeletons",
+    "Hill Giants",
+    "Tainted Hill Giants",
+    "Corrupted  Hill Giants",
+    "Brown Bears",
+    "Black Bears",
+    "Grizzly Bears",
+    "Kodiak Bears",
+    "Ebon Drakes",
+    "Obsidian Drakes",
+    "Onyx Drakes",
+    "Basalt Drakes",
+    "Drakes",
+    "Unkempt Preservers",
+    "Cyclops"
+   ],
+   "notable": [
+    "Ankhefenmut",
+    "Findlegrob",
+    "Sindlegrob",
+    "Bindlegrob (named Necromancers)",
+    "Blackwing",
+    "Broog Bloodbeard",
+    "Grazhak the Berserker",
+    "Hasten Bootstrutter",
+    "Maldyn the Unkempt",
+    "Monstrous Zombie",
+    "Mortificator Syythrak",
+    "Oculys  Ogrefiend",
+    "Petrifin",
+    "Quid Rilstone",
+    "Rharzar",
+    "Shardwing",
+    "Tarskuk",
+    "Zazamoukh"
+   ],
+   "unmatchedTypes": [
+    "Orc Oracles",
+    "Zombies"
+   ],
+   "unmatchedNotable": [
+    "Grazhak the Berserker"
+   ]
+  },
+  "eqlWiki": {
+   "url": "https://eqlwiki.com/Rathe_Mountains",
+   "zoneSpawnTimer": "3:30",
+   "unmatchedNotable": [
+    "Grazhak the Berserker"
+   ]
+  },
+  "wikiTimerTable": "6:40",
+  "modalRespawnSeconds": 360
+ },
+ "scriptedSpawns": [
+  {
+   "call": "spawn2",
+   "npcTypeId": 50306,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 5,
+   "source": "takp-quests",
+   "file": "rathemtn/Blinde_the_Cutpurse.lua",
+   "name": "a lesser spirit"
+  },
+  {
+   "call": "unique_spawn",
+   "npcTypeId": 50335,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 30,
+   "source": "takp-quests",
+   "file": "rathemtn/Kazzel_D-Leryt.lua",
+   "name": "a monstrous zombie"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 50322,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 2,
+   "source": "takp-quests",
+   "file": "rathemtn/tainted_hill_giant.lua",
+   "name": "corrupted hill giant"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 50353,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 2,
+   "source": "takp-quests",
+   "file": "rathemtn/Ytyrs_the_Reborn.lua",
+   "name": "Ytyrs Reborn"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 50329,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 29,
+   "source": "peq-quests",
+   "file": "rathemtn/#a_pile_of_froglok_remains.pl",
+   "name": null
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 50327,
+   "grid": 0,
+   "x": -3304,
+   "y": 3476,
+   "z": 28,
+   "heading": 1180,
+   "line": 68,
+   "source": "peq-quests",
+   "file": "rathemtn/Ankhefenmut.pl",
+   "name": null
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 50306,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 8,
+   "source": "peq-quests",
+   "file": "rathemtn/Blinde_the_Cutpurse.pl",
+   "name": "a lesser spirit"
+  },
+  {
+   "call": "unique_spawn",
+   "npcTypeId": 50335,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 63,
+   "source": "peq-quests",
+   "file": "rathemtn/Kazzel_D-Leryt.pl",
+   "name": "a monstrous zombie"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 50328,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 84,
+   "source": "peq-quests",
+   "file": "rathemtn/Master_Scribe_Uklo.pl",
+   "name": null
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 50230,
+   "grid": 0,
+   "x": -3241,
+   "y": 3550,
+   "z": 39,
+   "heading": 1224,
+   "line": 7,
+   "source": "peq-quests",
+   "file": "rathemtn/Rambling_Sphinx_Spiritservant.pl",
+   "name": "Zazamoukh"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 50231,
+   "grid": 0,
+   "x": -3304,
+   "y": 3476,
+   "z": 28,
+   "heading": 1180,
+   "line": 7,
+   "source": "peq-quests",
+   "file": "rathemtn/Raving_Sphinx_Spiritservant.pl",
+   "name": "Ankhefenmut"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 50322,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 11,
+   "source": "peq-quests",
+   "file": "rathemtn/tainted_hill_giant.pl",
+   "name": "corrupted hill giant"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 50332,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 23,
+   "source": "peq-quests",
+   "file": "rathemtn/Troll_Captain_Krignok.pl",
+   "name": null
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 50332,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 24,
+   "source": "peq-quests",
+   "file": "rathemtn/Troll_Captain_Krignok.pl",
+   "name": null
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 50332,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 25,
+   "source": "peq-quests",
+   "file": "rathemtn/Troll_Captain_Krignok.pl",
+   "name": null
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 50332,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 29,
+   "source": "peq-quests",
+   "file": "rathemtn/Troll_Captain_Krignok.pl",
+   "name": null
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 50332,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 30,
+   "source": "peq-quests",
+   "file": "rathemtn/Troll_Captain_Krignok.pl",
+   "name": null
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 50332,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 31,
+   "source": "peq-quests",
+   "file": "rathemtn/Troll_Captain_Krignok.pl",
+   "name": null
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 50332,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 35,
+   "source": "peq-quests",
+   "file": "rathemtn/Troll_Captain_Krignok.pl",
+   "name": null
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 50332,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 36,
+   "source": "peq-quests",
+   "file": "rathemtn/Troll_Captain_Krignok.pl",
+   "name": null
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 50332,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 37,
+   "source": "peq-quests",
+   "file": "rathemtn/Troll_Captain_Krignok.pl",
+   "name": null
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 50331,
+   "grid": 0,
+   "x": -1960.1,
+   "y": 2713.3,
+   "z": 3.3,
+   "heading": 298,
+   "line": 29,
+   "source": "peq-quests",
+   "file": "rathemtn/Warrior_Spirit_Chalex.pl",
+   "name": null
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 50330,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 51,
+   "source": "peq-quests",
+   "file": "rathemtn/Warrior_Spirit_Chalex.pl",
+   "name": null
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 50346,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 2,
+   "source": "peq-quests",
+   "file": "rathemtn/Ytyrs_the_Reborn.lua",
+   "name": null
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 50326,
+   "grid": 0,
+   "x": -3241,
+   "y": 3550,
+   "z": 39,
+   "heading": 1224,
+   "line": 16,
+   "source": "peq-quests",
+   "file": "rathemtn/Zazamoukh.pl",
+   "name": null
+  }
+ ],
+ "scripts": [
+  {
+   "source": "takp-quests",
+   "file": "rathemtn/Abigail.lua",
+   "npcName": "Abigail",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "rathemtn/a_lesser_spirit.lua",
+   "npcName": "a lesser spirit",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "rathemtn/Blinde_the_Cutpurse.lua",
+   "npcName": "Blinde the Cutpurse",
+   "say": false,
+   "trade": false,
+   "death": true,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "rathemtn/Brother_Zephyl.lua",
+   "npcName": "Brother Zephyl",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "rathemtn/corrupted_hill_giant.lua",
+   "npcName": "corrupted hill giant",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "rathemtn/Cynthia.lua",
+   "npcName": "Cynthia",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "rathemtn/Darfumpel_Zirubbel.lua",
+   "npcName": "Darfumpel Zirubbel",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "rathemtn/David.lua",
+   "npcName": "David",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "rathemtn/Elisabeth.lua",
+   "npcName": "Elisabeth",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "rathemtn/Glaron_the_Wicked.lua",
+   "npcName": "Glaron the Wicked",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "rathemtn/Hasten_Bootstrutter.lua",
+   "npcName": "Hasten Bootstrutter",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "rathemtn/Innkeep_Serge.lua",
+   "npcName": "Innkeep Serge",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "rathemtn/Innkeep_Troy.lua",
+   "npcName": "Innkeep Troy",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "rathemtn/Karam_Dragonforge.lua",
+   "npcName": "Karam Dragonforge",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "rathemtn/Kazzel_D-Leryt.lua",
+   "npcName": "Kazzel D-Leryt",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "rathemtn/Lianna_Ferasa.lua",
+   "npcName": "Lianna Ferasa",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "rathemtn/Marianna.lua",
+   "npcName": "Marianna",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "rathemtn/Nicholas.lua",
+   "npcName": "Nicholas",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "rathemtn/Sentry_Joanna.lua",
+   "npcName": "Sentry Joanna",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "rathemtn/Sir_Edwin_Motte.lua",
+   "npcName": "Sir Edwin Motte",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "rathemtn/Solvedi_Aldeberan.lua",
+   "npcName": "Solvedi Aldeberan",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "rathemtn/Tabien_the_Goodly.lua",
+   "npcName": "Tabien the Goodly",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "rathemtn/tainted_hill_giant.lua",
+   "npcName": "tainted hill giant",
+   "say": false,
+   "trade": false,
+   "death": true,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "rathemtn/Thomas.lua",
+   "npcName": "Thomas",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "rathemtn/Tibrinn_Ember.lua",
+   "npcName": "Tibrinn Ember",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "rathemtn/Xenyari_Lisariel.lua",
+   "npcName": "Xenyari Lisariel",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "rathemtn/Ytyrs_the_Reborn.lua",
+   "npcName": "Ytyrs the Reborn",
+   "say": false,
+   "trade": false,
+   "death": true,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "rathemtn/#a_pile_of_froglok_remains.pl",
+   "npcName": "a pile of froglok remains",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "rathemtn/#Dar_Master_Griblok.pl",
+   "npcName": "Dar Master Griblok",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "rathemtn/#Jin_Master_Sergug.pl",
+   "npcName": "Jin Master Sergug",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "rathemtn/#Kor_Master_Gloorg.pl",
+   "npcName": "Kor Master Gloorg",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "rathemtn/#Shin_Master_Grubbus.pl",
+   "npcName": "Shin Master Grubbus",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "rathemtn/#Yun_Master_Arglug.pl",
+   "npcName": "Yun Master Arglug",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "rathemtn/Abigail.pl",
+   "npcName": "Abigail",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "rathemtn/Animal_Trainer_Visop.pl",
+   "npcName": "Animal Trainer Visop",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "rathemtn/Ankhefenmut.pl",
+   "npcName": "Ankhefenmut",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "rathemtn/Anlut_Heavenfall.lua",
+   "npcName": "Anlut Heavenfall",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "rathemtn/Artisan_Srekta_Froreki.lua",
+   "npcName": "Artisan Srekta Froreki",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "rathemtn/a_bandit.pl",
+   "npcName": "a bandit",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "rathemtn/a_lesser_spirit.pl",
+   "npcName": "a lesser spirit",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "rathemtn/Bibsy_Gakdoo.pl",
+   "npcName": "Bibsy Gakdoo",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "rathemtn/Blinde_the_Cutpurse.pl",
+   "npcName": "Blinde the Cutpurse",
+   "say": false,
+   "trade": false,
+   "death": true,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "rathemtn/Bok_Master_Thragnog.pl",
+   "npcName": "Bok Master Thragnog",
+   "say": false,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "rathemtn/Brother_Zephyl.pl",
+   "npcName": "Brother Zephyl",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "rathemtn/Chalex_the_Redeemed.pl",
+   "npcName": "Chalex the Redeemed",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "rathemtn/Cynthia.pl",
+   "npcName": "Cynthia",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "rathemtn/Darfumpel_Zirubbel.pl",
+   "npcName": "Darfumpel Zirubbel",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "rathemtn/Dar_Collector_Reokar.pl",
+   "npcName": "Dar Collector Reokar",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "rathemtn/Dar_Forager_Lumun.pl",
+   "npcName": "Dar Forager Lumun",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "rathemtn/Dar_Strategist_Guib.pl",
+   "npcName": "Dar Strategist Guib",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": true,
+   "signal": true
+  },
+  {
+   "source": "peq-quests",
+   "file": "rathemtn/David.pl",
+   "npcName": "David",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "rathemtn/Delila.pl",
+   "npcName": "Delila",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "rathemtn/Elisabeth.pl",
+   "npcName": "Elisabeth",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "rathemtn/Exterminator_Galub.pl",
+   "npcName": "Exterminator Galub",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "rathemtn/Fipnoc_Birribit.lua",
+   "npcName": "Fipnoc Birribit",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "rathemtn/Gaz_Master_Shargnol.pl",
+   "npcName": "Gaz Master Shargnol",
+   "say": false,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "rathemtn/Glaron_the_Wicked.pl",
+   "npcName": "Glaron the Wicked",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "rathemtn/Guard_Gruilka.pl",
+   "npcName": "Guard Gruilka",
+   "say": false,
+   "trade": false,
+   "death": true,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "rathemtn/Guard_Shiznak.pl",
+   "npcName": "Guard Shiznak",
+   "say": false,
+   "trade": false,
+   "death": true,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "rathemtn/Hasten_Bootstrutter.lua",
+   "npcName": "Hasten Bootstrutter",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "rathemtn/High_Seer_Flogk.pl",
+   "npcName": "High Seer Flogk",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "rathemtn/Innkeep_Serge.pl",
+   "npcName": "Innkeep Serge",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "rathemtn/Innkeep_Troy.pl",
+   "npcName": "Innkeep Troy",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "rathemtn/Karam_Dragonforge.pl",
+   "npcName": "Karam Dragonforge",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "rathemtn/Kazzel_D-Leryt.pl",
+   "npcName": "Kazzel D-Leryt",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "rathemtn/Lianna_Ferasa.pl",
+   "npcName": "Lianna Ferasa",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "rathemtn/Marianna.pl",
+   "npcName": "Marianna",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "rathemtn/Master_Scribe_Uklo.pl",
+   "npcName": "Master Scribe Uklo",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "rathemtn/Memory_of_Chalex.pl",
+   "npcName": "Memory of Chalex",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "rathemtn/Nemeen_Pekasr.lua",
+   "npcName": "Nemeen Pekasr",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "rathemtn/Nicholas.pl",
+   "npcName": "Nicholas",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "rathemtn/player.pl",
+   "npcName": "player",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "rathemtn/Rambling_Sphinx_Spiritservant.pl",
+   "npcName": "Rambling Sphinx Spiritservant",
+   "say": false,
+   "trade": false,
+   "death": true,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "rathemtn/Raving_Sphinx_Spiritservant.pl",
+   "npcName": "Raving Sphinx Spiritservant",
+   "say": false,
+   "trade": false,
+   "death": true,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "rathemtn/Scribe_Figglebog.lua",
+   "npcName": "Scribe Figglebog",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "rathemtn/Scribe_Flogglebig.lua",
+   "npcName": "Scribe Flogglebig",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "rathemtn/Sentry_Joanna.pl",
+   "npcName": "Sentry Joanna",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "rathemtn/Solvedi_Aldeberan.pl",
+   "npcName": "Solvedi Aldeberan",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "rathemtn/Soulbinder_Zlippi.pl",
+   "npcName": "Soulbinder Zlippi",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "rathemtn/Sugal_the_Fist.pl",
+   "npcName": "Sugal the Fist",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "rathemtn/Tabien_the_Goodly.pl",
+   "npcName": "Tabien the Goodly",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "rathemtn/tainted_hill_giant.pl",
+   "npcName": "tainted hill giant",
+   "say": false,
+   "trade": false,
+   "death": true,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "rathemtn/Thomas.pl",
+   "npcName": "Thomas",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "rathemtn/Tibrinn_Ember.pl",
+   "npcName": "Tibrinn Ember",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "rathemtn/Troll_Captain_Krignok.pl",
+   "npcName": "Troll Captain Krignok",
+   "say": false,
+   "trade": false,
+   "death": true,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "rathemtn/Undead_Troll_Marauder.pl",
+   "npcName": "Undead Troll Marauder",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": true
+  },
+  {
+   "source": "peq-quests",
+   "file": "rathemtn/Warrior_Spirit_Chalex.pl",
+   "npcName": "Warrior Spirit Chalex",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "rathemtn/Xenyari_Lisariel.pl",
+   "npcName": "Xenyari Lisariel",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "rathemtn/Yilbit_Gerbigo.lua",
+   "npcName": "Yilbit Gerbigo",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "rathemtn/Ytyrs_the_Reborn.lua",
+   "npcName": "Ytyrs the Reborn",
+   "say": false,
+   "trade": false,
+   "death": true,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "rathemtn/Yun_Trainer_Kintok.lua",
+   "npcName": "Yun Trainer Kintok",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "rathemtn/Zazamoukh.pl",
+   "npcName": "Zazamoukh",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  }
+ ],
+ "issues": [
+  {
+   "code": "weightSum",
+   "ref": "peq:57924",
+   "detail": "raw weights total 101"
+  },
+  {
+   "code": "weightSum",
+   "ref": "peq:58193",
+   "detail": "raw weights total 105"
+  },
+  {
+   "code": "weightSum",
+   "ref": "peq:58227",
+   "detail": "raw weights total 105"
+  },
+  {
+   "code": "weightSum",
+   "ref": "peq:58229",
+   "detail": "raw weights total 70"
+  },
+  {
+   "code": "weightSum",
+   "ref": "peq:58272",
+   "detail": "raw weights total 105"
+  },
+  {
+   "code": "weightSum",
+   "ref": "peq:58275",
+   "detail": "raw weights total 125"
+  },
+  {
+   "code": "weightSum",
+   "ref": "peq:58276",
+   "detail": "raw weights total 115"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:348349",
+   "detail": "z 161.5, surfaces [-238.9,127.8,1074.7]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:348351",
+   "detail": "z 123.9, surfaces [-238.9,94.4,1074.7]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:348354",
+   "detail": "z 26.2, surfaces [-238.9,11.1,1074.7]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:348357",
+   "detail": "z 141.6, surfaces [-238.9,126.7,1074.7]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:348358",
+   "detail": "z 40.9, surfaces [-238.9,20.6,1074.7]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:348362",
+   "detail": "z 47.2, surfaces [-238.9,29,1074.7]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:348363",
+   "detail": "z 156.2, surfaces [-238.9,127.5,1074.7]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:348364",
+   "detail": "z 40, surfaces [-238.9,6.2,1074.7]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:348366",
+   "detail": "z 36.5, surfaces [-238.9,13,1074.7]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:348371",
+   "detail": "z 34.5, surfaces [-238.9,-0.4,1074.7]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:348373",
+   "detail": "z 35.2, surfaces [-238.9,-2.6,1074.7]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:348377",
+   "detail": "z 129.8, surfaces [-238.9,63.8,97.6,1074.7]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:348378",
+   "detail": "z 137.2, surfaces [-238.9,113.5,1074.7]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:348382",
+   "detail": "z 32.3, surfaces [-238.9,-1.4,1074.7]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:348391",
+   "detail": "z 135.7, surfaces [-238.9,118.6,1074.7]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:348392",
+   "detail": "z 14.2, surfaces [-238.9,-1,1074.7]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:348409",
+   "detail": "z 141.8, surfaces [-238.9,131.5,1074.7]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:348428",
+   "detail": "z 34.3, surfaces [-238.9,19.2,1074.7]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:348430",
+   "detail": "z 154.4, surfaces [-238.9,125.3,1074.7]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:348433",
+   "detail": "z 138.8, surfaces [-238.9,123.9,1074.7]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:348435",
+   "detail": "z -1.9, surfaces [-238.9,-17.5,1074.7]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:348437",
+   "detail": "z 107.7, surfaces [-238.9,91.1,1074.7]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:348440",
+   "detail": "z 13.5, surfaces [-238.9,-1.5,1074.7]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:348458",
+   "detail": "z 160.5, surfaces [-238.9,126.7,1074.7]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:348470",
+   "detail": "z 153.1, surfaces [-238.9,129.4,1074.7]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:348475",
+   "detail": "z 65.6, surfaces [-238.9,29.4,1074.7]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:348500",
+   "detail": "z 141.8, surfaces [-238.9,126.8,1074.7]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:348501",
+   "detail": "z 29, surfaces [-238.9,13.7,1074.7]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:348512",
+   "detail": "z 19.2, surfaces [-238.9,4.4,1074.7]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:348525",
+   "detail": "z 12.6, surfaces [-238.9,-2.5,1074.7]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:348526",
+   "detail": "z 20.9, surfaces [-238.9,5.8,1074.7]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:348557",
+   "detail": "z 13.9, surfaces [-238.9,-1,1074.7]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:348561",
+   "detail": "z 135.1, surfaces [-238.9,1.5,21.3,1074.7]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:368185",
+   "detail": "z 40, surfaces [-238.9,6.2,1074.7]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:368186",
+   "detail": "z 26.2, surfaces [-238.9,11.1,1074.7]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:368187",
+   "detail": "z 123.9, surfaces [-238.9,94.4,1074.7]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:368652",
+   "detail": "z 13.5, surfaces [-238.9,-1.5,1074.7]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:57959",
+   "detail": "z 13.88, surfaces [-238.9,-2.1,1074.7]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:57960",
+   "detail": "z 12.12, surfaces [-238.9,-1.9,1074.7]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:58062",
+   "detail": "z 39.5, surfaces [-238.9,24.4,1074.7]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:58063",
+   "detail": "z 28.75, surfaces [-238.9,13.7,1074.7]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:58072",
+   "detail": "z 13.12, surfaces [-238.9,-1.8,1074.7]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:58163",
+   "detail": "z 129.88, surfaces [-238.9,114.8,1074.7]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:58220",
+   "detail": "z 31.5, surfaces [-238.9,16.1,1074.7]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:58222",
+   "detail": "z 33.12, surfaces [-238.9,18.1,1074.7]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:58223",
+   "detail": "z 109.5, surfaces [-238.9,94.3,1074.7]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:58266",
+   "detail": "z 118, surfaces [-238.9,103,1074.7]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:58272",
+   "detail": "z 13.12, surfaces [-238.9,-1.8,1074.7]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:58275",
+   "detail": "z 26.38, surfaces [-238.9,11.2,1074.7]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:58276",
+   "detail": "z 12.25, surfaces [-238.9,-2.7,1074.7]"
+  }
+ ]
+}

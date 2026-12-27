@@ -1,0 +1,18 @@
+{
+ "schemaVersion": 1,
+ "zone": "qcat",
+ "axes": "server X, Y, Z",
+ "notes": "Landmark names from map labels and wiki keys come from later or modern sources. They describe a place, not proof that it looked the same in 1999.",
+ "exitCheck": {"mapExits":7,"agreeWithDatabase":7,"conflicting":[],"notStoredInDatabase":[],"mapLabelsRejected":false},
+ "lifts": [],
+ "landmarks": [
+  {"name":"zone line to South Qeynos (near Bank)","kind":"exit","x":-63.5,"y":228.9,"z":-79.6,"radius":63,"source":"map label"},
+  {"name":"zone line to South Qeynos (near Arena)","kind":"exit","x":-302.7,"y":216.7,"z":-39.8,"radius":63,"source":"map label"},
+  {"name":"zone line to North Qeynos (near hidden pool)","kind":"exit","x":-49.7,"y":1024.2,"z":-48.7,"radius":63,"source":"map label"},
+  {"name":"zone line to North Qeynos (near Crow's)","kind":"exit","x":163.9,"y":861.2,"z":-48.6,"radius":63,"source":"map label"},
+  {"name":"zone line to North Qeynos (near Rogue Guild)","kind":"exit","x":90.8,"y":635.6,"z":-42.8,"radius":63,"source":"map label"},
+  {"name":"zone line to South Qeynos (near Docks)","kind":"exit","x":132.1,"y":-156.9,"z":-47.6,"radius":63,"source":"map label"},
+  {"name":"zone line to North Qeynos (East)","kind":"exit","x":-174.1,"y":341.2,"z":-65.8,"radius":63,"source":"map label"},
+  {"name":"Smuggler Camps","kind":"place","x":-204,"y":365,"z":-80,"radius":45,"source":"wiki map key, placed at the spawn point of malka rale"}
+ ]
+}

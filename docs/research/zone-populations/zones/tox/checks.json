@@ -1,0 +1,837 @@
+{
+ "schemaVersion": 1,
+ "zone": "tox",
+ "stats": {
+  "takpPoints": 227,
+  "takpGroups": 47,
+  "takpGrids": 8,
+  "takpWaypoints": 75,
+  "peqPoints": 347,
+  "peqGrids": 202,
+  "samePlace": 47,
+  "multiEntryGroups": 14,
+  "linkedPools": 0,
+  "rares": 15,
+  "laterOnlyPoints": 12,
+  "flaggedPoints": 0,
+  "byKind": {
+   "mob": 100,
+   "animal": 94,
+   "pet": 5,
+   "named": 4,
+   "questNpc": 9,
+   "merchant": 9,
+   "invisibleTrigger": 3,
+   "guard": 3
+  },
+  "issues": {
+   "weightSum": 16,
+   "floorMismatch": 15,
+   "duplicatePoint": 13
+  }
+ },
+ "transform": {
+  "method": "share of spawn points with a surface 10 below to 3 above the origin in the extracted collision mesh, for all 8 axis conventions",
+  "verified": true,
+  "best": {
+   "sceneX": "-y",
+   "sceneZ": "x",
+   "supported": 212,
+   "tested": 227
+  },
+  "runnerUp": {
+   "sceneX": "y",
+   "sceneZ": "x",
+   "supported": 47
+  },
+  "recommendedGameMetres": "(-y, z, x) * 0.3048"
+ },
+ "crossCheck": {
+  "eqAtlas": {
+   "url": "https://eqatlas.ca/toxxuliaforest.html",
+   "textDate": "08/12/02",
+   "mapDate": "07/04/00",
+   "maintainerUpdated": null,
+   "types": [
+    "Snakes of all types",
+    "Spiderlings",
+    "Fire Beetles",
+    "Decaying Skeletons",
+    "Kobold Runts",
+    "Kobold Scouts",
+    "Kobold Watchers",
+    "Kobold Sentries",
+    "Kobold  Shamans",
+    "Skeletons",
+    "Piranha",
+    "Giant Pirhana",
+    "Poachers",
+    "Elementals",
+    "Fading Spectre"
+   ],
+   "notable": [
+    "Rungupp",
+    "Elial Brook and pet",
+    "Talrigar Eklorin with pet",
+    "Paladin  NPC"
+   ],
+   "unmatchedTypes": [
+    "Snakes of all types",
+    "Giant Pirhana",
+    "Elementals"
+   ],
+   "unmatchedNotable": [
+    "Talrigar Eklorin with pet",
+    "Paladin  NPC"
+   ]
+  },
+  "eqlWiki": {
+   "url": "https://eqlwiki.com/Toxxulia_Forest",
+   "zoneSpawnTimer": "6:40",
+   "unmatchedNotable": [
+    "Talrigar Eklorin with pet",
+    "Paladin NPC"
+   ]
+  },
+  "wikiTimerTable": "6:40",
+  "modalRespawnSeconds": 150
+ },
+ "scriptedSpawns": [
+  {
+   "call": "unique_spawn",
+   "npcTypeId": 38172,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 11,
+   "source": "takp-quests",
+   "file": "tox/Ilanics_skeleton.lua",
+   "name": "kobold caster"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 38173,
+   "grid": 0,
+   "x": 1630,
+   "y": 2137,
+   "z": -54,
+   "heading": 270,
+   "line": 4,
+   "source": "peq-quests",
+   "file": "tox/Assistant_T-os.pl",
+   "name": null
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 38173,
+   "grid": 0,
+   "x": 1630,
+   "y": 2137,
+   "z": -54,
+   "heading": 270,
+   "line": 9,
+   "source": "peq-quests",
+   "file": "tox/Assistant_T-os.pl",
+   "name": null
+  },
+  {
+   "call": "unique_spawn",
+   "npcTypeId": 38172,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 8,
+   "source": "peq-quests",
+   "file": "tox/Ilanics_skeleton.lua",
+   "name": "kobold caster"
+  }
+ ],
+ "scripts": [
+  {
+   "source": "takp-quests",
+   "file": "tox/##a_skeleton.lua",
+   "npcName": "a skeleton",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "tox/#abandoned_heretic_pet.lua",
+   "npcName": "abandoned heretic pet",
+   "say": false,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "tox/#a_skeleton.lua",
+   "npcName": "a skeleton",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "tox/#Phaeril_Nightshire.lua",
+   "npcName": "Phaeril Nightshire",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "tox/#Veisha_Fathomwalker.lua",
+   "npcName": "Veisha Fathomwalker",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "tox/abandoned_heretic_pet.lua",
+   "npcName": "abandoned heretic pet",
+   "say": false,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "tox/Aglthin_Dasmore.lua",
+   "npcName": "Aglthin Dasmore",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "tox/Elial_Brook.lua",
+   "npcName": "Elial Brook",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "tox/Emil_Parsini.lua",
+   "npcName": "Emil Parsini",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "tox/Ilanics_skeleton.lua",
+   "npcName": "Ilanics skeleton",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "tox/Jalen_Goldsinger.lua",
+   "npcName": "Jalen Goldsinger",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "tox/Knarthenne_Skurl.lua",
+   "npcName": "Knarthenne Skurl",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "tox/kobold_caster.lua",
+   "npcName": "kobold caster",
+   "say": false,
+   "trade": true,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "tox/Lanivon_Baxer.lua",
+   "npcName": "Lanivon Baxer",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "tox/Rungupp.lua",
+   "npcName": "Rungupp",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "tox/Sentinel_Creot.lua",
+   "npcName": "Sentinel Creot",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "tox/Sentinel_Drom.lua",
+   "npcName": "Sentinel Drom",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "tox/Sentinel_Flavius.lua",
+   "npcName": "Sentinel Flavius",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "tox/Shintar_Vinlail.lua",
+   "npcName": "Shintar Vinlail",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "tox/#Fleshless_Servant.pl",
+   "npcName": "Fleshless Servant",
+   "say": false,
+   "trade": false,
+   "death": true,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "tox/#Phaeril_Nightshire.pl",
+   "npcName": "Phaeril Nightshire",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "tox/#Veisha_Fathomwalker.pl",
+   "npcName": "Veisha Fathomwalker",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "tox/#wall_echo.pl",
+   "npcName": "wall echo",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "tox/38016.pl",
+   "npcName": "",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": true,
+   "signal": true
+  },
+  {
+   "source": "peq-quests",
+   "file": "tox/38139.pl",
+   "npcName": "",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": true,
+   "signal": true
+  },
+  {
+   "source": "peq-quests",
+   "file": "tox/Assistant_T-os.pl",
+   "npcName": "Assistant T-os",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "tox/a_heretic_prophet.pl",
+   "npcName": "a heretic prophet",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "tox/A_Mystic_Voice.lua",
+   "npcName": "A Mystic Voice",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "tox/a_pie_flinger.pl",
+   "npcName": "a pie flinger",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "tox/a_pie_hurler.pl",
+   "npcName": "a pie hurler",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "tox/a_pie_thrower.pl",
+   "npcName": "a pie thrower",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "tox/Dovon_Traical.pl",
+   "npcName": "Dovon Traical",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "tox/Emil_Parsini.pl",
+   "npcName": "Emil Parsini",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "tox/Fuzz_Selppa.pl",
+   "npcName": "Fuzz Selppa",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "tox/Ilanics_skeleton.lua",
+   "npcName": "Ilanics skeleton",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "tox/Ilisiv_Gantrau.pl",
+   "npcName": "Ilisiv Gantrau",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "tox/Knarthenne_Skurl.pl",
+   "npcName": "Knarthenne Skurl",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "tox/Lanivon_Baxer.pl",
+   "npcName": "Lanivon Baxer",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "tox/Marta_Stalwart.pl",
+   "npcName": "Marta Stalwart",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "tox/player.lua",
+   "npcName": "player",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": true,
+   "signal": true
+  },
+  {
+   "source": "peq-quests",
+   "file": "tox/Rungupp.pl",
+   "npcName": "Rungupp",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "tox/Sentinel_Creot.pl",
+   "npcName": "Sentinel Creot",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "tox/Sentinel_Drom.pl",
+   "npcName": "Sentinel Drom",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "tox/Sentinel_Flavius.pl",
+   "npcName": "Sentinel Flavius",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "tox/Shintar_Vinlail.pl",
+   "npcName": "Shintar Vinlail",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "tox/The_Norrath_Spires.lua",
+   "npcName": "The Norrath Spires",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": true
+  }
+ ],
+ "issues": [
+  {
+   "code": "weightSum",
+   "ref": "peq:3751",
+   "detail": "raw weights total 0"
+  },
+  {
+   "code": "weightSum",
+   "ref": "peq:3752",
+   "detail": "raw weights total 0"
+  },
+  {
+   "code": "weightSum",
+   "ref": "peq:3753",
+   "detail": "raw weights total 0"
+  },
+  {
+   "code": "weightSum",
+   "ref": "peq:3754",
+   "detail": "raw weights total 0"
+  },
+  {
+   "code": "weightSum",
+   "ref": "peq:3755",
+   "detail": "raw weights total 0"
+  },
+  {
+   "code": "weightSum",
+   "ref": "peq:3756",
+   "detail": "raw weights total 0"
+  },
+  {
+   "code": "weightSum",
+   "ref": "peq:3757",
+   "detail": "raw weights total 0"
+  },
+  {
+   "code": "weightSum",
+   "ref": "peq:3758",
+   "detail": "raw weights total 0"
+  },
+  {
+   "code": "weightSum",
+   "ref": "peq:3759",
+   "detail": "raw weights total 0"
+  },
+  {
+   "code": "weightSum",
+   "ref": "peq:3760",
+   "detail": "raw weights total 0"
+  },
+  {
+   "code": "weightSum",
+   "ref": "peq:3761",
+   "detail": "raw weights total 0"
+  },
+  {
+   "code": "weightSum",
+   "ref": "peq:3762",
+   "detail": "raw weights total 0"
+  },
+  {
+   "code": "weightSum",
+   "ref": "peq:3763",
+   "detail": "raw weights total 0"
+  },
+  {
+   "code": "weightSum",
+   "ref": "peq:3772",
+   "detail": "raw weights total 0"
+  },
+  {
+   "code": "weightSum",
+   "ref": "peq:3775",
+   "detail": "raw weights total 0"
+  },
+  {
+   "code": "weightSum",
+   "ref": "peq:3777",
+   "detail": "raw weights total 0"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:356359",
+   "detail": "z -22.9, surfaces [-241.3,-51.5,658.7]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:356379",
+   "detail": "z -24.9, surfaces [-32433.8,-241.3,-40.5,658.7]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:356381",
+   "detail": "z -28.1, surfaces [-32433.8,-241.3,-40.5,658.7]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:356397",
+   "detail": "z -60, surfaces [-241.3,-88.2,658.7]"
+  },
+  {
+   "code": "duplicatePoint",
+   "ref": "takp:356428",
+   "detail": "same group and place as takp:356412"
+  },
+  {
+   "code": "duplicatePoint",
+   "ref": "takp:356431",
+   "detail": "same group and place as takp:356398"
+  },
+  {
+   "code": "duplicatePoint",
+   "ref": "takp:368079",
+   "detail": "same group and place as takp:356314"
+  },
+  {
+   "code": "duplicatePoint",
+   "ref": "takp:368080",
+   "detail": "same group and place as takp:356438"
+  },
+  {
+   "code": "duplicatePoint",
+   "ref": "takp:368081",
+   "detail": "same group and place as takp:356438"
+  },
+  {
+   "code": "duplicatePoint",
+   "ref": "takp:368082",
+   "detail": "same group and place as takp:356343"
+  },
+  {
+   "code": "duplicatePoint",
+   "ref": "takp:368083",
+   "detail": "same group and place as takp:356367"
+  },
+  {
+   "code": "duplicatePoint",
+   "ref": "takp:368084",
+   "detail": "same group and place as takp:356359"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:368084",
+   "detail": "z -22.9, surfaces [-241.3,-51.5,658.7]"
+  },
+  {
+   "code": "duplicatePoint",
+   "ref": "takp:368085",
+   "detail": "same group and place as takp:356324"
+  },
+  {
+   "code": "duplicatePoint",
+   "ref": "takp:368086",
+   "detail": "same group and place as takp:356395"
+  },
+  {
+   "code": "duplicatePoint",
+   "ref": "takp:368087",
+   "detail": "same group and place as takp:356418"
+  },
+  {
+   "code": "duplicatePoint",
+   "ref": "takp:368088",
+   "detail": "same group and place as takp:356418"
+  },
+  {
+   "code": "duplicatePoint",
+   "ref": "takp:368089",
+   "detail": "same group and place as takp:356418"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:3461",
+   "detail": "z 0, surfaces [-241.3,-19,315.4,658.7]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:3462",
+   "detail": "z 0, surfaces [-241.3,-17.4,293,310.7,658.7]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:3463",
+   "detail": "z 0, surfaces [-241.3,-23.4,295.5,658.7]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:3579",
+   "detail": "z -51.63, surfaces [-241.3,-47.1,329.5,658.7]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:3712",
+   "detail": "z 0, surfaces [-241.3,-13.8,145.8,293.4,346.7,658.7]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:3751",
+   "detail": "z -40.38, surfaces [-241.3,-53,302,658.7]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:3754",
+   "detail": "z -27.88, surfaces [-241.3,-38.4,304.4,658.7]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:3755",
+   "detail": "z -36.63, surfaces [-241.3,-46.7,327.1,658.7]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:3756",
+   "detail": "z -8.13, surfaces [-241.3,-23.7,32.5,279.8,658.7]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:58512",
+   "detail": "z -24.88, surfaces [-32433.2,-241.3,-40.6,658.7]"
+  }
+ ]
+}

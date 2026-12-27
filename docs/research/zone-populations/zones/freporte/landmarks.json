@@ -1,0 +1,25 @@
+{
+ "schemaVersion": 1,
+ "zone": "freporte",
+ "axes": "server X, Y, Z",
+ "notes": "Landmark names from map labels and wiki keys come from later or modern sources. They describe a place, not proof that it looked the same in 1999.",
+ "exitCheck": {"mapExits":5,"agreeWithDatabase":4,"conflicting":[],"notStoredInDatabase":["to The Northern Desert of Ro"],"mapLabelsRejected":false},
+ "lifts": [],
+ "landmarks": [
+  {"name":"zone line to West Freeport","kind":"exit","x":-354.5,"y":445.8,"z":-28.8,"radius":67,"source":"map label"},
+  {"name":"zone line to West Freeport","kind":"exit","x":-63.5,"y":91.1,"z":-28.8,"radius":67,"source":"map label"},
+  {"name":"zone line to West Freeport","kind":"exit","x":341.7,"y":-142.2,"z":-98.8,"radius":67,"source":"map label"},
+  {"name":"zone line to The Northern Desert of Ro","kind":"exit","x":-713.2,"y":-1235.6,"z":-56.8,"radius":67,"source":"map label"},
+  {"name":"zone line to Butcherblock/Ocean of Tears/Qeynos","kind":"exit","x":-1036.3,"y":-15.5,"z":-56.8,"radius":67,"source":"map label"},
+  {"name":"kiln","kind":"station","x":-206,"y":-108,"z":-83,"radius":48,"source":"takp object"},
+  {"name":"pottery wheel","kind":"station","x":-220,"y":-124,"z":-83,"radius":48,"source":"takp object"},
+  {"name":"forge","kind":"station","x":-176,"y":-151,"z":-83,"radius":48,"source":"takp object"},
+  {"name":"oven","kind":"station","x":-188,"y":-298,"z":-83,"radius":48,"source":"takp object"},
+  {"name":"oven","kind":"station","x":-751,"y":69,"z":-55,"radius":48,"source":"takp object"},
+  {"name":"brew barrel","kind":"station","x":-719,"y":13,"z":-55,"radius":48,"source":"takp object"},
+  {"name":"brew barrel","kind":"station","x":-853,"y":-208,"z":-55,"radius":48,"source":"takp object"},
+  {"name":"forge","kind":"station","x":-161,"y":25,"z":-55,"radius":48,"source":"takp object"},
+  {"name":"brew barrel","kind":"station","x":-331,"y":142,"z":-55,"radius":48,"source":"takp object"},
+  {"name":"oven","kind":"station","x":-242,"y":100,"z":-55,"radius":48,"source":"takp object"}
+ ]
+}

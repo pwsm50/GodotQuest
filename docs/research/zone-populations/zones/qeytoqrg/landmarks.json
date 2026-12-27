@@ -1,0 +1,18 @@
+{
+ "schemaVersion": 1,
+ "zone": "qeytoqrg",
+ "axes": "server X, Y, Z",
+ "notes": "Landmark names from map labels and wiki keys come from later or modern sources. They describe a place, not proof that it looked the same in 1999.",
+ "exitCheck": {"mapExits":4,"agreeWithDatabase":4,"conflicting":[],"notStoredInDatabase":[],"mapLabelsRejected":false},
+ "lifts": [],
+ "landmarks": [
+  {"name":"zone line to The Western Plains of Karana","kind":"exit","x":-2375.5,"y":1304.3,"z":-5.1,"radius":258,"source":"map label"},
+  {"name":"zone line to Blackburrow","kind":"exit","x":-1152.3,"y":3430.5,"z":-0.8,"radius":258,"source":"map label"},
+  {"name":"zone line to Surefall Glade","kind":"exit","x":97.2,"y":5182.9,"z":-7.4,"radius":258,"source":"map label"},
+  {"name":"zone line to North Qeynos","kind":"exit","x":94,"y":-300.4,"z":-8.6,"radius":258,"source":"map label"},
+  {"name":"Hadden's fishing spot","kind":"place","x":985,"y":3797,"z":-19.5,"radius":184,"source":"wiki map key, placed at the spawn point of hadden"},
+  {"name":"Fishing docks","kind":"place","x":960,"y":3950,"z":null,"radius":184,"source":"player map qeynos_hills_lord_khan.jpg, printed /loc"},
+  {"name":"Undead ruins","kind":"place","x":-900,"y":4700,"z":null,"radius":184,"source":"player map qeynos_hills_lord_khan.jpg, printed /loc"},
+  {"name":"Guard tower","kind":"place","x":-900,"y":1000,"z":null,"radius":184,"source":"player map qeynos_hills_lord_khan.jpg, printed /loc"}
+ ]
+}

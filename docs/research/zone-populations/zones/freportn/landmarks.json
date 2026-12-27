@@ -1,0 +1,22 @@
+{
+ "schemaVersion": 1,
+ "zone": "freportn",
+ "axes": "server X, Y, Z",
+ "notes": "Landmark names from map labels and wiki keys come from later or modern sources. They describe a place, not proof that it looked the same in 1999.",
+ "exitCheck": {"mapExits":3,"agreeWithDatabase":3,"conflicting":[],"notStoredInDatabase":[],"mapLabelsRejected":false},
+ "lifts": [],
+ "landmarks": [
+  {"name":"zone line to West Freeport","kind":"exit","x":-81.2,"y":-354.1,"z":-28.8,"radius":63,"source":"map label"},
+  {"name":"zone line to West Freeport","kind":"exit","x":490.1,"y":-404.1,"z":-14.8,"radius":63,"source":"map label"},
+  {"name":"zone line to West Freeport","kind":"exit","x":740.6,"y":373.3,"z":-14.8,"radius":63,"source":"map label"},
+  {"name":"zone line to West Freeport","kind":"exit","x":-436,"y":-6,"z":-20,"radius":63,"source":"takp zone_points"},
+  {"name":"pottery wheel","kind":"station","x":33,"y":-155,"z":1,"radius":45,"source":"takp object"},
+  {"name":"oven","kind":"station","x":-35,"y":-144,"z":0,"radius":45,"source":"takp object"},
+  {"name":"oven","kind":"station","x":-40,"y":-65,"z":0,"radius":45,"source":"takp object"},
+  {"name":"kiln","kind":"station","x":36,"y":-177,"z":1,"radius":45,"source":"takp object"},
+  {"name":"forge","kind":"station","x":-107,"y":30,"z":0,"radius":45,"source":"takp object"},
+  {"name":"forge","kind":"station","x":540,"y":-44,"z":0,"radius":45,"source":"takp object"},
+  {"name":"brew barrel","kind":"station","x":-71,"y":-205,"z":0,"radius":45,"source":"takp object"},
+  {"name":"brew barrel","kind":"station","x":-4,"y":60,"z":0,"radius":45,"source":"takp object"}
+ ]
+}

@@ -1,0 +1,28 @@
+{
+ "schemaVersion": 1,
+ "zone": "highpass",
+ "axes": "server X, Y, Z",
+ "notes": "Landmark names from map labels and wiki keys come from later or modern sources. They describe a place, not proof that it looked the same in 1999.",
+ "exitCheck": {"mapExits":3,"agreeWithDatabase":3,"conflicting":[],"notStoredInDatabase":[],"mapLabelsRejected":false},
+ "lifts": [],
+ "landmarks": [
+  {"name":"zone line to High Keep","kind":"exit","x":-103.9,"y":-15.5,"z":-0.8,"radius":74,"source":"map label"},
+  {"name":"zone line to Kithicor Forest","kind":"exit","x":92.4,"y":-975,"z":-0.8,"radius":74,"source":"map label"},
+  {"name":"zone line to East Karana","kind":"exit","x":105.8,"y":833.5,"z":-0.8,"radius":74,"source":"map label"},
+  {"name":"forge","kind":"station","x":114,"y":-234,"z":0,"radius":53,"source":"takp object"},
+  {"name":"forge","kind":"station","x":-142,"y":-317,"z":0,"radius":53,"source":"takp object"},
+  {"name":"kiln","kind":"station","x":192,"y":-278,"z":0,"radius":53,"source":"takp object"},
+  {"name":"kiln","kind":"station","x":124,"y":58,"z":32,"radius":53,"source":"takp object"},
+  {"name":"kiln","kind":"station","x":516,"y":208,"z":28,"radius":53,"source":"takp object"},
+  {"name":"brew barrel","kind":"station","x":20,"y":-186,"z":14,"radius":53,"source":"takp object"},
+  {"name":"brew barrel","kind":"station","x":307,"y":65,"z":42,"radius":53,"source":"takp object"},
+  {"name":"brew barrel","kind":"station","x":424,"y":-75,"z":6,"radius":53,"source":"takp object"},
+  {"name":"oven","kind":"station","x":49,"y":-247,"z":16,"radius":53,"source":"takp object"},
+  {"name":"oven","kind":"station","x":331,"y":53,"z":42,"radius":53,"source":"takp object"},
+  {"name":"oven","kind":"station","x":154,"y":34,"z":32,"radius":53,"source":"takp object"},
+  {"name":"oven","kind":"station","x":482,"y":-121,"z":10,"radius":53,"source":"takp object"},
+  {"name":"pottery wheel","kind":"station","x":186,"y":-293,"z":0,"radius":53,"source":"takp object"},
+  {"name":"pottery wheel","kind":"station","x":131,"y":69,"z":32,"radius":53,"source":"takp object"},
+  {"name":"pottery wheel","kind":"station","x":494,"y":219,"z":28,"radius":53,"source":"takp object"}
+ ]
+}

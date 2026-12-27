@@ -1,0 +1,818 @@
+[
+ {
+  "short": "acrylia",
+  "name": "Acrylia Caverns",
+  "expansion": 3,
+  "points": 336,
+  "status": "inventoried",
+  "expansionName": "Shadows of Luclin"
+ },
+ {
+  "short": "akheva",
+  "name": "Akheva Ruins",
+  "expansion": 3,
+  "points": 363,
+  "status": "inventoried",
+  "expansionName": "Shadows of Luclin"
+ },
+ {
+  "short": "bothunder",
+  "name": "Bastion of Thunder",
+  "expansion": 4,
+  "points": 405,
+  "status": "inventoried",
+  "expansionName": "Planes of Power"
+ },
+ {
+  "short": "burningwood",
+  "name": "The Burning Wood",
+  "expansion": 1,
+  "points": 255,
+  "status": "inventoried",
+  "expansionName": "Ruins of Kunark"
+ },
+ {
+  "short": "cabeast",
+  "name": "Cabilis East",
+  "expansion": 1,
+  "points": 148,
+  "status": "inventoried",
+  "expansionName": "Ruins of Kunark"
+ },
+ {
+  "short": "cabwest",
+  "name": "Cabilis West",
+  "expansion": 1,
+  "points": 66,
+  "status": "inventoried",
+  "expansionName": "Ruins of Kunark"
+ },
+ {
+  "short": "charasis",
+  "name": "The Howling Stones",
+  "expansion": 1,
+  "points": 246,
+  "status": "inventoried",
+  "expansionName": "Ruins of Kunark"
+ },
+ {
+  "short": "chardok",
+  "name": "Chardok",
+  "expansion": 1,
+  "points": 598,
+  "status": "inventoried",
+  "expansionName": "Ruins of Kunark"
+ },
+ {
+  "short": "citymist",
+  "name": "The City of Mist",
+  "expansion": 1,
+  "points": 152,
+  "status": "inventoried",
+  "expansionName": "Ruins of Kunark"
+ },
+ {
+  "short": "cobaltscar",
+  "name": "Cobaltscar",
+  "expansion": 2,
+  "points": 134,
+  "status": "inventoried",
+  "expansionName": "Scars of Velious"
+ },
+ {
+  "short": "codecay",
+  "name": "The Crypt of Decay",
+  "expansion": 4,
+  "points": 257,
+  "status": "inventoried",
+  "expansionName": "Planes of Power"
+ },
+ {
+  "short": "crystal",
+  "name": "Crystal Caverns",
+  "expansion": 2,
+  "points": 130,
+  "status": "inventoried",
+  "expansionName": "Scars of Velious"
+ },
+ {
+  "short": "dalnir",
+  "name": "The Crypt of Dalnir",
+  "expansion": 1,
+  "points": 151,
+  "status": "inventoried",
+  "expansionName": "Ruins of Kunark"
+ },
+ {
+  "short": "dawnshroud",
+  "name": "The Dawnshroud Peaks",
+  "expansion": 3,
+  "points": 281,
+  "status": "inventoried",
+  "expansionName": "Shadows of Luclin"
+ },
+ {
+  "short": "dreadlands",
+  "name": "The Dreadlands",
+  "expansion": 1,
+  "points": 262,
+  "status": "inventoried",
+  "expansionName": "Ruins of Kunark"
+ },
+ {
+  "short": "droga",
+  "name": "Mines of Droga",
+  "expansion": 1,
+  "points": 467,
+  "status": "inventoried",
+  "expansionName": "Ruins of Kunark"
+ },
+ {
+  "short": "eastwastes",
+  "name": "Eastern Wastes",
+  "expansion": 2,
+  "points": 372,
+  "status": "inventoried",
+  "expansionName": "Scars of Velious"
+ },
+ {
+  "short": "echo",
+  "name": "Echo Caverns",
+  "expansion": 3,
+  "points": 192,
+  "status": "inventoried",
+  "expansionName": "Shadows of Luclin"
+ },
+ {
+  "short": "emeraldjungle",
+  "name": "The Emerald Jungle",
+  "expansion": 1,
+  "points": 264,
+  "status": "inventoried",
+  "expansionName": "Ruins of Kunark"
+ },
+ {
+  "short": "fieldofbone",
+  "name": "Field of Bone",
+  "expansion": 1,
+  "points": 351,
+  "status": "inventoried",
+  "expansionName": "Ruins of Kunark"
+ },
+ {
+  "short": "firiona",
+  "name": "Firiona Vie",
+  "expansion": 1,
+  "points": 379,
+  "status": "inventoried",
+  "expansionName": "Ruins of Kunark"
+ },
+ {
+  "short": "frontiermtns",
+  "name": "Frontier Mountains",
+  "expansion": 1,
+  "points": 327,
+  "status": "inventoried",
+  "expansionName": "Ruins of Kunark"
+ },
+ {
+  "short": "frozenshadow",
+  "name": "Tower of Frozen Shadow",
+  "expansion": 2,
+  "points": 231,
+  "status": "inventoried",
+  "expansionName": "Scars of Velious"
+ },
+ {
+  "short": "fungusgrove",
+  "name": "The Fungus Grove",
+  "expansion": 3,
+  "points": 362,
+  "status": "inventoried",
+  "expansionName": "Shadows of Luclin"
+ },
+ {
+  "short": "greatdivide",
+  "name": "The Great Divide",
+  "expansion": 2,
+  "points": 326,
+  "status": "inventoried",
+  "expansionName": "Scars of Velious"
+ },
+ {
+  "short": "griegsend",
+  "name": "Grieg's End",
+  "expansion": 3,
+  "points": 423,
+  "status": "inventoried",
+  "expansionName": "Shadows of Luclin"
+ },
+ {
+  "short": "grimling",
+  "name": "Grimling Forest",
+  "expansion": 3,
+  "points": 388,
+  "status": "inventoried",
+  "expansionName": "Shadows of Luclin"
+ },
+ {
+  "short": "growthplane",
+  "name": "Plane of Growth",
+  "expansion": 2,
+  "points": 342,
+  "status": "inventoried",
+  "expansionName": "Scars of Velious"
+ },
+ {
+  "short": "hohonora",
+  "name": "Halls of Honor",
+  "expansion": 4,
+  "points": 293,
+  "status": "inventoried",
+  "expansionName": "Planes of Power"
+ },
+ {
+  "short": "hohonorb",
+  "name": "Temple of Marr",
+  "expansion": 4,
+  "points": 53,
+  "status": "inventoried",
+  "expansionName": "Planes of Power"
+ },
+ {
+  "short": "hole",
+  "name": "The Hole",
+  "expansion": 1,
+  "points": 370,
+  "status": "inventoried",
+  "expansionName": "Ruins of Kunark"
+ },
+ {
+  "short": "hollowshade",
+  "name": "Hollowshade Moor",
+  "expansion": 3,
+  "points": 654,
+  "status": "inventoried",
+  "expansionName": "Shadows of Luclin"
+ },
+ {
+  "short": "iceclad",
+  "name": "Iceclad Ocean",
+  "expansion": 2,
+  "points": 223,
+  "status": "inventoried",
+  "expansionName": "Scars of Velious"
+ },
+ {
+  "short": "jaggedpine",
+  "name": "Jaggedpine Forest",
+  "expansion": 3,
+  "points": 403,
+  "status": "inventoried",
+  "expansionName": "Shadows of Luclin"
+ },
+ {
+  "short": "kael",
+  "name": "Kael Drakkel",
+  "expansion": 2,
+  "points": 242,
+  "status": "inventoried",
+  "expansionName": "Scars of Velious"
+ },
+ {
+  "short": "kaesora",
+  "name": "Kaesora",
+  "expansion": 1,
+  "points": 112,
+  "status": "inventoried",
+  "expansionName": "Ruins of Kunark"
+ },
+ {
+  "short": "karnor",
+  "name": "Karnor's Castle",
+  "expansion": 1,
+  "points": 137,
+  "status": "inventoried",
+  "expansionName": "Ruins of Kunark"
+ },
+ {
+  "short": "katta",
+  "name": "Katta Castellum",
+  "expansion": 3,
+  "points": 405,
+  "status": "inventoried",
+  "expansionName": "Shadows of Luclin"
+ },
+ {
+  "short": "kurn",
+  "name": "Kurn's Tower",
+  "expansion": 1,
+  "points": 270,
+  "status": "inventoried",
+  "expansionName": "Ruins of Kunark"
+ },
+ {
+  "short": "lakeofillomen",
+  "name": "Lake of Ill Omen",
+  "expansion": 1,
+  "points": 343,
+  "status": "inventoried",
+  "expansionName": "Ruins of Kunark"
+ },
+ {
+  "short": "letalis",
+  "name": "Mons Letalis",
+  "expansion": 3,
+  "points": 248,
+  "status": "inventoried",
+  "expansionName": "Shadows of Luclin"
+ },
+ {
+  "short": "maiden",
+  "name": "The Maiden's Eye",
+  "expansion": 3,
+  "points": 321,
+  "status": "inventoried",
+  "expansionName": "Shadows of Luclin"
+ },
+ {
+  "short": "mischiefplane",
+  "name": "Plane of Mischief",
+  "expansion": 2,
+  "points": 202,
+  "status": "inventoried",
+  "expansionName": "Scars of Velious"
+ },
+ {
+  "short": "mseru",
+  "name": "Marus Seru",
+  "expansion": 3,
+  "points": 253,
+  "status": "inventoried",
+  "expansionName": "Shadows of Luclin"
+ },
+ {
+  "short": "necropolis",
+  "name": "Dragon Necropolis",
+  "expansion": 2,
+  "points": 238,
+  "status": "inventoried",
+  "expansionName": "Scars of Velious"
+ },
+ {
+  "short": "netherbian",
+  "name": "Netherbian Lair",
+  "expansion": 3,
+  "points": 103,
+  "status": "inventoried",
+  "expansionName": "Shadows of Luclin"
+ },
+ {
+  "short": "nexus",
+  "name": "Nexus",
+  "expansion": 3,
+  "points": 29,
+  "status": "inventoried",
+  "expansionName": "Shadows of Luclin"
+ },
+ {
+  "short": "nightmareb",
+  "name": "The Lair of Terris Thule",
+  "expansion": 4,
+  "points": 37,
+  "status": "inventoried",
+  "expansionName": "Planes of Power"
+ },
+ {
+  "short": "nurga",
+  "name": "Mines of Nurga",
+  "expansion": 1,
+  "points": 92,
+  "status": "inventoried",
+  "expansionName": "Ruins of Kunark"
+ },
+ {
+  "short": "overthere",
+  "name": "The Overthere",
+  "expansion": 1,
+  "points": 423,
+  "status": "inventoried",
+  "expansionName": "Ruins of Kunark"
+ },
+ {
+  "short": "paludal",
+  "name": "The Paludal Caverns",
+  "expansion": 3,
+  "points": 427,
+  "status": "inventoried",
+  "expansionName": "Shadows of Luclin"
+ },
+ {
+  "short": "poair",
+  "name": "Plane of Air",
+  "expansion": 4,
+  "points": 396,
+  "status": "inventoried",
+  "expansionName": "Planes of Power"
+ },
+ {
+  "short": "podisease",
+  "name": "Plane of Disease",
+  "expansion": 4,
+  "points": 280,
+  "status": "inventoried",
+  "expansionName": "Planes of Power"
+ },
+ {
+  "short": "poeartha",
+  "name": "Plane of Earth",
+  "expansion": 4,
+  "points": 355,
+  "status": "inventoried",
+  "expansionName": "Planes of Power"
+ },
+ {
+  "short": "poearthb",
+  "name": "Plane of Earth",
+  "expansion": 4,
+  "points": 115,
+  "status": "inventoried",
+  "expansionName": "Planes of Power"
+ },
+ {
+  "short": "pofire",
+  "name": "Plane of Fire",
+  "expansion": 4,
+  "points": 438,
+  "status": "inventoried",
+  "expansionName": "Planes of Power"
+ },
+ {
+  "short": "poinnovation",
+  "name": "Plane of Innovation",
+  "expansion": 4,
+  "points": 239,
+  "status": "inventoried",
+  "expansionName": "Planes of Power"
+ },
+ {
+  "short": "pojustice",
+  "name": "Plane of Justice",
+  "expansion": 4,
+  "points": 311,
+  "status": "inventoried",
+  "expansionName": "Planes of Power"
+ },
+ {
+  "short": "poknowledge",
+  "name": "Plane of Knowledge",
+  "expansion": 4,
+  "points": 261,
+  "status": "inventoried",
+  "expansionName": "Planes of Power"
+ },
+ {
+  "short": "ponightmare",
+  "name": "Plane of Nightmares",
+  "expansion": 4,
+  "points": 455,
+  "status": "inventoried",
+  "expansionName": "Planes of Power"
+ },
+ {
+  "short": "postorms",
+  "name": "Plane of Storms",
+  "expansion": 4,
+  "points": 446,
+  "status": "inventoried",
+  "expansionName": "Planes of Power"
+ },
+ {
+  "short": "potactics",
+  "name": "Drunder, the Fortress of Zek",
+  "expansion": 4,
+  "points": 279,
+  "status": "inventoried",
+  "expansionName": "Planes of Power"
+ },
+ {
+  "short": "potimea",
+  "name": "Plane of Time",
+  "expansion": 4,
+  "points": 214,
+  "status": "inventoried",
+  "expansionName": "Planes of Power"
+ },
+ {
+  "short": "potimeb",
+  "name": "Plane of Time",
+  "expansion": 4,
+  "points": 2,
+  "status": "inventoried",
+  "expansionName": "Planes of Power"
+ },
+ {
+  "short": "potorment",
+  "name": "Torment, the Plane of Pain",
+  "expansion": 4,
+  "points": 304,
+  "status": "inventoried",
+  "expansionName": "Planes of Power"
+ },
+ {
+  "short": "potranquility",
+  "name": "Plane of Tranquility",
+  "expansion": 4,
+  "points": 74,
+  "status": "inventoried",
+  "expansionName": "Planes of Power"
+ },
+ {
+  "short": "povalor",
+  "name": "Plane of Valor",
+  "expansion": 4,
+  "points": 258,
+  "status": "inventoried",
+  "expansionName": "Planes of Power"
+ },
+ {
+  "short": "powar",
+  "name": "Plane of War",
+  "expansion": 4,
+  "points": 0,
+  "status": "inventoried",
+  "expansionName": "Planes of Power"
+ },
+ {
+  "short": "powater",
+  "name": "Plane of Water",
+  "expansion": 4,
+  "points": 242,
+  "status": "inventoried",
+  "expansionName": "Planes of Power"
+ },
+ {
+  "short": "scarlet",
+  "name": "Scarlet Desert",
+  "expansion": 3,
+  "points": 435,
+  "status": "inventoried",
+  "expansionName": "Shadows of Luclin"
+ },
+ {
+  "short": "sebilis",
+  "name": "Ruins of Sebilis",
+  "expansion": 1,
+  "points": 260,
+  "status": "inventoried",
+  "expansionName": "Ruins of Kunark"
+ },
+ {
+  "short": "shadeweaver",
+  "name": "Shadeweaver's Thicket",
+  "expansion": 3,
+  "points": 461,
+  "status": "inventoried",
+  "expansionName": "Shadows of Luclin"
+ },
+ {
+  "short": "shadowhaven",
+  "name": "Shadow Haven",
+  "expansion": 3,
+  "points": 309,
+  "status": "inventoried",
+  "expansionName": "Shadows of Luclin"
+ },
+ {
+  "short": "sharvahl",
+  "name": "The City of Shar Vahl",
+  "expansion": 3,
+  "points": 423,
+  "status": "inventoried",
+  "expansionName": "Shadows of Luclin"
+ },
+ {
+  "short": "sirens",
+  "name": "Siren's Grotto",
+  "expansion": 2,
+  "points": 157,
+  "status": "inventoried",
+  "expansionName": "Scars of Velious"
+ },
+ {
+  "short": "skyfire",
+  "name": "Skyfire Mountains",
+  "expansion": 1,
+  "points": 252,
+  "status": "inventoried",
+  "expansionName": "Ruins of Kunark"
+ },
+ {
+  "short": "skyshrine",
+  "name": "Skyshrine",
+  "expansion": 2,
+  "points": 232,
+  "status": "inventoried",
+  "expansionName": "Scars of Velious"
+ },
+ {
+  "short": "sleeper",
+  "name": "Sleeper's Tomb",
+  "expansion": 2,
+  "points": 66,
+  "status": "inventoried",
+  "expansionName": "Scars of Velious"
+ },
+ {
+  "short": "solrotower",
+  "name": "Tower of Solusek Ro",
+  "expansion": 4,
+  "points": 400,
+  "status": "inventoried",
+  "expansionName": "Planes of Power"
+ },
+ {
+  "short": "sseru",
+  "name": "Sanctus Seru",
+  "expansion": 3,
+  "points": 631,
+  "status": "inventoried",
+  "expansionName": "Shadows of Luclin"
+ },
+ {
+  "short": "ssratemple",
+  "name": "Ssraeshza Temple",
+  "expansion": 3,
+  "points": 471,
+  "status": "inventoried",
+  "expansionName": "Shadows of Luclin"
+ },
+ {
+  "short": "stonebrunt",
+  "name": "Stonebrunt Mountains",
+  "expansion": 2,
+  "points": 486,
+  "status": "inventoried",
+  "expansionName": "Scars of Velious"
+ },
+ {
+  "short": "swampofnohope",
+  "name": "Swamp of No Hope",
+  "expansion": 1,
+  "points": 469,
+  "status": "inventoried",
+  "expansionName": "Ruins of Kunark"
+ },
+ {
+  "short": "templeveeshan",
+  "name": "Temple of Veeshan",
+  "expansion": 2,
+  "points": 278,
+  "status": "inventoried",
+  "expansionName": "Scars of Velious"
+ },
+ {
+  "short": "tenebrous",
+  "name": "The Tenebrous Mountains",
+  "expansion": 3,
+  "points": 187,
+  "status": "inventoried",
+  "expansionName": "Shadows of Luclin"
+ },
+ {
+  "short": "thedeep",
+  "name": "The Deep",
+  "expansion": 3,
+  "points": 434,
+  "status": "inventoried",
+  "expansionName": "Shadows of Luclin"
+ },
+ {
+  "short": "thegrey",
+  "name": "The Grey",
+  "expansion": 3,
+  "points": 432,
+  "status": "inventoried",
+  "expansionName": "Shadows of Luclin"
+ },
+ {
+  "short": "thurgadina",
+  "name": "The City of Thurgadin",
+  "expansion": 2,
+  "points": 225,
+  "status": "inventoried",
+  "expansionName": "Scars of Velious"
+ },
+ {
+  "short": "thurgadinb",
+  "name": "Icewell Keep",
+  "expansion": 2,
+  "points": 157,
+  "status": "inventoried",
+  "expansionName": "Scars of Velious"
+ },
+ {
+  "short": "timorous",
+  "name": "Timorous Deep",
+  "expansion": 1,
+  "points": 243,
+  "status": "inventoried",
+  "expansionName": "Ruins of Kunark"
+ },
+ {
+  "short": "trakanon",
+  "name": "Trakanon's Teeth",
+  "expansion": 1,
+  "points": 275,
+  "status": "inventoried",
+  "expansionName": "Ruins of Kunark"
+ },
+ {
+  "short": "twilight",
+  "name": "Twilight",
+  "expansion": 3,
+  "points": 310,
+  "status": "inventoried",
+  "expansionName": "Shadows of Luclin"
+ },
+ {
+  "short": "umbral",
+  "name": "The Umbral Plains",
+  "expansion": 3,
+  "points": 232,
+  "status": "inventoried",
+  "expansionName": "Shadows of Luclin"
+ },
+ {
+  "short": "veeshan",
+  "name": "Veeshan's Peak",
+  "expansion": 1,
+  "points": 75,
+  "status": "inventoried",
+  "expansionName": "Ruins of Kunark"
+ },
+ {
+  "short": "veksar",
+  "name": "Veksar",
+  "expansion": 1,
+  "points": 0,
+  "status": "inventoried",
+  "expansionName": "Ruins of Kunark"
+ },
+ {
+  "short": "velketor",
+  "name": "Velketor's Labyrinth",
+  "expansion": 2,
+  "points": 254,
+  "status": "inventoried",
+  "expansionName": "Scars of Velious"
+ },
+ {
+  "short": "vexthal",
+  "name": "Vex Thal",
+  "expansion": 3,
+  "points": 487,
+  "status": "inventoried",
+  "expansionName": "Shadows of Luclin"
+ },
+ {
+  "short": "wakening",
+  "name": "The Wakening Land",
+  "expansion": 2,
+  "points": 279,
+  "status": "inventoried",
+  "expansionName": "Scars of Velious"
+ },
+ {
+  "short": "warrens",
+  "name": "The Warrens",
+  "expansion": 2,
+  "points": 282,
+  "status": "inventoried",
+  "expansionName": "Scars of Velious"
+ },
+ {
+  "short": "warslikswood",
+  "name": "Warsliks Woods",
+  "expansion": 1,
+  "points": 457,
+  "status": "inventoried",
+  "expansionName": "Ruins of Kunark"
+ },
+ {
+  "short": "westwastes",
+  "name": "Western Wastes",
+  "expansion": 2,
+  "points": 190,
+  "status": "inventoried",
+  "expansionName": "Scars of Velious"
+ },
+ {
+  "short": "bazaar",
+  "name": "The Bazaar",
+  "expansion": 3,
+  "points": 53,
+  "status": "inventoried",
+  "expansionName": "Shadows of Luclin"
+ }
+]

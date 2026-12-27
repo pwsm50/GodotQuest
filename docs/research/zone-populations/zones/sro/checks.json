@@ -1,0 +1,562 @@
+{
+ "schemaVersion": 1,
+ "zone": "sro",
+ "stats": {
+  "takpPoints": 141,
+  "takpGroups": 22,
+  "takpGrids": 2,
+  "takpWaypoints": 39,
+  "peqPoints": 234,
+  "peqGrids": 138,
+  "samePlace": 43,
+  "multiEntryGroups": 9,
+  "linkedPools": 1,
+  "rares": 9,
+  "laterOnlyPoints": 5,
+  "flaggedPoints": 0,
+  "byKind": {
+   "mob": 78,
+   "animal": 55,
+   "named": 2,
+   "merchant": 4,
+   "questNpc": 2
+  },
+  "issues": {
+   "weightSum": 8,
+   "floorMismatch": 4
+  }
+ },
+ "transform": {
+  "method": "share of spawn points with a surface 10 below to 3 above the origin in the extracted collision mesh, for all 8 axis conventions",
+  "verified": true,
+  "best": {
+   "sceneX": "-y",
+   "sceneZ": "x",
+   "supported": 138,
+   "tested": 141
+  },
+  "runnerUp": {
+   "sceneX": "-y",
+   "sceneZ": "-x",
+   "supported": 36
+  },
+  "recommendedGameMetres": "(-y, z, x) * 0.3048"
+ },
+ "crossCheck": {
+  "eqAtlas": {
+   "url": "https://eqatlas.ca/southro",
+   "textDate": null,
+   "mapDate": null,
+   "maintainerUpdated": "Aug 26th, 2020",
+   "types": [
+    "Rattlesnakes",
+    "Tree Snakes",
+    "multiple other types of snakes",
+    "Cistern  Asps",
+    "Pumas",
+    "Giant Sand Scarabs",
+    "Desert Madmen",
+    "Giant Tarantulas",
+    "Desert Tarantulas",
+    "Dune Tarantulas",
+    "Skeletons",
+    "Zombies",
+    "Ghouls",
+    "Dry  Bone Skeletons",
+    "Lesser Mummies",
+    "Shriveled Mummies",
+    "Crypt Mummies",
+    "Cutthroat Dervishes",
+    "Orc Centurions",
+    "Orc Warriors",
+    "Orc Oracles",
+    "Orc  Clerics",
+    "Orc Priests",
+    "Sand Giants"
+   ],
+   "notable": [
+    "Ancient Cyclops",
+    "Erg Bluntbruiser",
+    "Ortallius",
+    "Rathmana Allin",
+    "Sandgiant  Husam",
+    "Scrounge",
+    "Terrorantula",
+    "Young Ronin"
+   ],
+   "unmatchedTypes": [
+    "multiple other types of snakes",
+    "Giant Tarantulas",
+    "Zombies",
+    "Lesser Mummies",
+    "Cutthroat Dervishes",
+    "Orc Priests"
+   ],
+   "unmatchedNotable": [
+    "Young Ronin"
+   ]
+  },
+  "eqlWiki": {
+   "url": "https://eqlwiki.com/Southern_Desert_of_Ro",
+   "zoneSpawnTimer": "6:40",
+   "unmatchedNotable": [
+    "Young Ronin"
+   ]
+  },
+  "wikiTimerTable": "6:40",
+  "modalRespawnSeconds": 280
+ },
+ "scriptedSpawns": [
+  {
+   "call": "spawn2",
+   "npcTypeId": 35069,
+   "grid": 15,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 8,
+   "source": "takp-quests",
+   "file": "sro/Terrorantula.lua",
+   "name": "a terrorantuling"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 35069,
+   "grid": 15,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 9,
+   "source": "takp-quests",
+   "file": "sro/Terrorantula.lua",
+   "name": "a terrorantuling"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 35069,
+   "grid": 15,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 10,
+   "source": "takp-quests",
+   "file": "sro/Terrorantula.lua",
+   "name": "a terrorantuling"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 35069,
+   "grid": 15,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 11,
+   "source": "takp-quests",
+   "file": "sro/Terrorantula.lua",
+   "name": "a terrorantuling"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 35146,
+   "grid": 0,
+   "x": 544,
+   "y": 233,
+   "z": -21,
+   "heading": 326,
+   "line": 6,
+   "source": "peq-quests",
+   "file": "sro/#Saeko_L-Vinec.pl",
+   "name": null
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 35069,
+   "grid": 15,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 8,
+   "source": "peq-quests",
+   "file": "sro/Terrorantula.lua",
+   "name": "a terrorantuling"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 35069,
+   "grid": 15,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 9,
+   "source": "peq-quests",
+   "file": "sro/Terrorantula.lua",
+   "name": "a terrorantuling"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 35069,
+   "grid": 15,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 10,
+   "source": "peq-quests",
+   "file": "sro/Terrorantula.lua",
+   "name": "a terrorantuling"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 35069,
+   "grid": 15,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 11,
+   "source": "peq-quests",
+   "file": "sro/Terrorantula.lua",
+   "name": "a terrorantuling"
+  }
+ ],
+ "scripts": [
+  {
+   "source": "takp-quests",
+   "file": "sro/Andad_Filla.lua",
+   "npcName": "Andad Filla",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "sro/Obretl.lua",
+   "npcName": "Obretl",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "sro/Ortallius.lua",
+   "npcName": "Ortallius",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "sro/Rathmana_Allin.lua",
+   "npcName": "Rathmana Allin",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "sro/Smith_Tv-ysa.lua",
+   "npcName": "Smith Tv-ysa",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "sro/Terrorantula.lua",
+   "npcName": "Terrorantula",
+   "say": false,
+   "trade": false,
+   "death": true,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "sro/#Bratoq_Jiplup.pl",
+   "npcName": "Bratoq Jiplup",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "sro/#Gargantula.pl",
+   "npcName": "Gargantula",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "sro/#Gilfal.lua",
+   "npcName": "Gilfal",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "sro/#Instructor_Maerceci.lua",
+   "npcName": "Instructor Maerceci",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "sro/#Saeko_L-Vinec.pl",
+   "npcName": "Saeko L-Vinec",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "sro/Andad_Filla.lua",
+   "npcName": "Andad Filla",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "sro/a_Dervish_Cutthroat.lua",
+   "npcName": "a Dervish Cutthroat",
+   "say": false,
+   "trade": false,
+   "death": true,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "sro/Dahdd_Jonne.pl",
+   "npcName": "Dahdd Jonne",
+   "say": false,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "sro/Dible_Hedledrap.pl",
+   "npcName": "Dible Hedledrap",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "sro/Farwein_Windrun.pl",
+   "npcName": "Farwein Windrun",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "sro/Friggal_Bribbitz.lua",
+   "npcName": "Friggal Bribbitz",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "sro/Magus_Jerira.lua",
+   "npcName": "Magus Jerira",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "sro/Ortallius.lua",
+   "npcName": "Ortallius",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "sro/player.lua",
+   "npcName": "player",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "sro/Rathmana_Allin.lua",
+   "npcName": "Rathmana Allin",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "sro/Ruwakka.lua",
+   "npcName": "Ruwakka",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "sro/Scout_Miigle.lua",
+   "npcName": "Scout Miigle",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "sro/Selephra_Giztral.pl",
+   "npcName": "Selephra Giztral",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "sro/Smith_Tv-ysa.lua",
+   "npcName": "Smith Tv-ysa",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "sro/Soulbinder_Silandra.pl",
+   "npcName": "Soulbinder Silandra",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "sro/Terrorantula.lua",
+   "npcName": "Terrorantula",
+   "say": false,
+   "trade": false,
+   "death": true,
+   "timer": false,
+   "signal": false
+  }
+ ],
+ "issues": [
+  {
+   "code": "weightSum",
+   "ref": "peq:6480",
+   "detail": "raw weights total 98"
+  },
+  {
+   "code": "weightSum",
+   "ref": "peq:6481",
+   "detail": "raw weights total 98"
+  },
+  {
+   "code": "weightSum",
+   "ref": "peq:6485",
+   "detail": "raw weights total 98"
+  },
+  {
+   "code": "weightSum",
+   "ref": "peq:6486",
+   "detail": "raw weights total 98"
+  },
+  {
+   "code": "weightSum",
+   "ref": "peq:6487",
+   "detail": "raw weights total 98"
+  },
+  {
+   "code": "weightSum",
+   "ref": "peq:6488",
+   "detail": "raw weights total 98"
+  },
+  {
+   "code": "weightSum",
+   "ref": "peq:6489",
+   "detail": "raw weights total 98"
+  },
+  {
+   "code": "weightSum",
+   "ref": "peq:6646",
+   "detail": "raw weights total 98"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:352007",
+   "detail": "z 54.7, surfaces [-120.6,39,779.4]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:352029",
+   "detail": "z -13.6, surfaces [-120.6,-26.9,779.4]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:368142",
+   "detail": "z 54.7, surfaces [-120.6,39,779.4]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:6646",
+   "detail": "z -10.6, surfaces [-120.6,-26,779.4]"
+  }
+ ]
+}

@@ -1,0 +1,781 @@
+{
+ "schemaVersion": 1,
+ "zone": "neriakc",
+ "stats": {
+  "takpPoints": 90,
+  "takpGroups": 84,
+  "takpGrids": 16,
+  "takpWaypoints": 251,
+  "peqPoints": 86,
+  "peqGrids": 16,
+  "samePlace": 78,
+  "multiEntryGroups": 0,
+  "linkedPools": 0,
+  "rares": 22,
+  "laterOnlyPoints": 10,
+  "flaggedPoints": 0,
+  "byKind": {
+   "trainer": 17,
+   "named": 22,
+   "questNpc": 2,
+   "merchant": 36,
+   "mob": 6,
+   "guard": 5,
+   "invisibleTrigger": 2
+  },
+  "issues": {}
+ },
+ "transform": {
+  "method": "share of spawn points with a surface 10 below to 3 above the origin in the extracted collision mesh, for all 8 axis conventions",
+  "verified": true,
+  "best": {
+   "sceneX": "-y",
+   "sceneZ": "x",
+   "supported": 90,
+   "tested": 90
+  },
+  "runnerUp": {
+   "sceneX": "x",
+   "sceneZ": "-y",
+   "supported": 10
+  },
+  "recommendedGameMetres": "(-y, z, x) * 0.3048"
+ },
+ "crossCheck": {
+  "eqAtlas": {
+   "url": "https://eqatlas.ca/neriak",
+   "textDate": null,
+   "mapDate": null,
+   "maintainerUpdated": "Aug 18th, 2020",
+   "types": null,
+   "notable": null,
+   "unmatchedTypes": null,
+   "unmatchedNotable": null
+  },
+  "eqlWiki": {
+   "url": "https://eqlwiki.com/Neriak_Third_Gate",
+   "zoneSpawnTimer": null,
+   "unmatchedNotable": null
+  },
+  "wikiTimerTable": "24:00",
+  "modalRespawnSeconds": 1200
+ },
+ "scriptedSpawns": [
+  {
+   "call": "spawn2",
+   "npcTypeId": 42115,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 13,
+   "source": "peq-quests",
+   "file": "neriakc/#Gribnor_the_Small.pl",
+   "name": null
+  }
+ ],
+ "scripts": [
+  {
+   "source": "takp-quests",
+   "file": "neriakc/Ambassador_Rylan.lua",
+   "npcName": "Ambassador Rylan",
+   "say": false,
+   "trade": false,
+   "death": true,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "neriakc/Belyea_K-Jartan.lua",
+   "npcName": "Belyea K-Jartan",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "neriakc/Draan_N-Ryt.lua",
+   "npcName": "Draan N-Ryt",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "neriakc/Eolorn_J-Axx.lua",
+   "npcName": "Eolorn J-Axx",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "neriakc/Guard_D-bious.lua",
+   "npcName": "Guard D-bious",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "neriakc/Guard_Din-a.lua",
+   "npcName": "Guard Din-a",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "neriakc/Guard_K-Jartan.lua",
+   "npcName": "Guard K-Jartan",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "neriakc/Guard_L-Crit.lua",
+   "npcName": "Guard L-Crit",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "neriakc/Guard_V-Lask.lua",
+   "npcName": "Guard V-Lask",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "neriakc/Hekzin_G-Zule.lua",
+   "npcName": "Hekzin G-Zule",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "neriakc/High_Priestess_Alexandria.lua",
+   "npcName": "High Priestess Alexandria",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "neriakc/Ithvol_K-Jasn.lua",
+   "npcName": "Ithvol K-Jasn",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "neriakc/Kanthu_M-Rekkor.lua",
+   "npcName": "Kanthu M-Rekkor",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "neriakc/Krystiana_N-Ryt.lua",
+   "npcName": "Krystiana N-Ryt",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "neriakc/Lokar_To-Biath.lua",
+   "npcName": "Lokar To-Biath",
+   "say": true,
+   "trade": true,
+   "death": true,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "neriakc/Loveal_S-Nez.lua",
+   "npcName": "Loveal S-Nez",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "neriakc/Mare_X-Lottl.lua",
+   "npcName": "Mare X-Lottl",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "neriakc/Medron_Y-Lask.lua",
+   "npcName": "Medron Y-Lask",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "neriakc/Mizr_N-Mar.lua",
+   "npcName": "Mizr N-Mar",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "neriakc/Molon_T-Plth.lua",
+   "npcName": "Molon T-Plth",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "neriakc/Nallar_Q-Tentu.lua",
+   "npcName": "Nallar Q-Tentu",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "neriakc/Nezzka_Tolax.lua",
+   "npcName": "Nezzka Tolax",
+   "say": false,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "neriakc/Noxhil_V-Sek.lua",
+   "npcName": "Noxhil V-Sek",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "neriakc/Pazin_Punox.lua",
+   "npcName": "Pazin Punox",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "neriakc/Perrir_Zexus.lua",
+   "npcName": "Perrir Zexus",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "neriakc/Qrixat_Du-voy.lua",
+   "npcName": "Qrixat Du-voy",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "neriakc/Ratraz.lua",
+   "npcName": "Ratraz",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "neriakc/Sazan_K-Jartan.lua",
+   "npcName": "Sazan K-Jartan",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "neriakc/Selzar_L-Crit.lua",
+   "npcName": "Selzar L-Crit",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "neriakc/Spice.lua",
+   "npcName": "Spice",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "neriakc/Talorial_D-Estalian.lua",
+   "npcName": "Talorial D-Estalian",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "neriakc/Tani_N-Mar.lua",
+   "npcName": "Tani N-Mar",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "neriakc/Tralon_Din-a.lua",
+   "npcName": "Tralon Din-a",
+   "say": false,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "neriakc/Ulazia_W-Selo.lua",
+   "npcName": "Ulazia W-Selo",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "neriakc/Ulraz_S-Lon.lua",
+   "npcName": "Ulraz S-Lon",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "neriakc/Verina_Tomb.lua",
+   "npcName": "Verina Tomb",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "neriakc/Xantis_Ixtax.lua",
+   "npcName": "Xantis Ixtax",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "neriakc/Xon_Quexill.lua",
+   "npcName": "Xon Quexill",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "neriakc/#a_spectral_shimmer.pl",
+   "npcName": "a spectral shimmer",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "neriakc/#Gribnor_the_Small.pl",
+   "npcName": "Gribnor the Small",
+   "say": false,
+   "trade": false,
+   "death": true,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "neriakc/Draan_N-Ryt.pl",
+   "npcName": "Draan N-Ryt",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "neriakc/Eolorn_J-Axx.pl",
+   "npcName": "Eolorn J-Axx",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "neriakc/Exterminator_Gilea.pl",
+   "npcName": "Exterminator Gilea",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "neriakc/Hekzin_G-Zule.pl",
+   "npcName": "Hekzin G-Zule",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "neriakc/High_Priestess_Alexandria.pl",
+   "npcName": "High Priestess Alexandria",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "neriakc/Ithvol_K-Jasn.pl",
+   "npcName": "Ithvol K-Jasn",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "neriakc/Kanthu_M-Rekkor.pl",
+   "npcName": "Kanthu M-Rekkor",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "neriakc/Lokar_To-Biath.pl",
+   "npcName": "Lokar To-Biath",
+   "say": true,
+   "trade": true,
+   "death": true,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "neriakc/Loveal_S-Nez.pl",
+   "npcName": "Loveal S-Nez",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "neriakc/Mare_X-Lottl.pl",
+   "npcName": "Mare X-Lottl",
+   "say": true,
+   "trade": true,
+   "death": true,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "neriakc/Medron_Y-Lask.pl",
+   "npcName": "Medron Y-Lask",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "neriakc/Mizr_N-Mar.pl",
+   "npcName": "Mizr N-Mar",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "neriakc/Molon_T-Plth.pl",
+   "npcName": "Molon T-Plth",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "neriakc/Nallar_Q-Tentu.pl",
+   "npcName": "Nallar Q-Tentu",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "neriakc/Nezzka_Tolax.pl",
+   "npcName": "Nezzka Tolax",
+   "say": false,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "neriakc/Noxhil_V-Sek.pl",
+   "npcName": "Noxhil V-Sek",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "neriakc/Pazin_Punox.lua",
+   "npcName": "Pazin Punox",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "neriakc/Perrir_Zexus.pl",
+   "npcName": "Perrir Zexus",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "neriakc/player.pl",
+   "npcName": "player",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "neriakc/Qrixat_Du-voy.pl",
+   "npcName": "Qrixat Du-voy",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "neriakc/Sazan_K-Jartan.pl",
+   "npcName": "Sazan K-Jartan",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "neriakc/Selzar_L-Crit.pl",
+   "npcName": "Selzar L-Crit",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "neriakc/Talorial_D-Estalian.pl",
+   "npcName": "Talorial D-Estalian",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "neriakc/Tani_N-Mar.pl",
+   "npcName": "Tani N-Mar",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "neriakc/Torxal_Smalane.lua",
+   "npcName": "Torxal Smalane",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "neriakc/Tralon_Din-a.pl",
+   "npcName": "Tralon Din-a",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "neriakc/Ulraz_S-Lon.pl",
+   "npcName": "Ulraz S-Lon",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "neriakc/Verina_Tomb.pl",
+   "npcName": "Verina Tomb",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "neriakc/Xantis_Ixtax.pl",
+   "npcName": "Xantis Ixtax",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "neriakc/Xon_Quexill.pl",
+   "npcName": "Xon Quexill",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  }
+ ],
+ "issues": []
+}

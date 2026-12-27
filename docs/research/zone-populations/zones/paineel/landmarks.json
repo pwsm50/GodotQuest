@@ -1,0 +1,17 @@
+{
+ "schemaVersion": 1,
+ "zone": "paineel",
+ "axes": "server X, Y, Z",
+ "notes": "Landmark names from map labels and wiki keys come from later or modern sources. They describe a place, not proof that it looked the same in 1999.",
+ "exitCheck": {"mapExits":3,"agreeWithDatabase":3,"conflicting":[],"notStoredInDatabase":[],"mapLabelsRejected":false},
+ "lifts": [{"x":475.8,"y":629.6,"z":-98.2,"model":"PALIFT101","openType":59,"travel":70},{"x":455,"y":630,"z":-28,"model":"PAROCK103","openType":2,"travel":1},{"x":462.1,"y":630.3,"z":-101.9,"model":"PAROCK103","openType":2,"travel":1}],
+ "landmarks": [
+  {"name":"zone line to The Ruins of Old Paineel (Hole)","kind":"exit","x":-942.9,"y":604.8,"z":-98.8,"radius":76,"source":"map label"},
+  {"name":"zone line to Toxullia Forest","kind":"exit","x":107.1,"y":877.3,"z":-0.8,"radius":76,"source":"map label"},
+  {"name":"zone line to The Ruins of Old Paineel (Hole - jump)","kind":"exit","x":227.6,"y":778.4,"z":-1.8,"radius":76,"source":"map label"},
+  {"name":"kiln","kind":"station","x":812,"y":977,"z":-79,"radius":54,"source":"takp object"},
+  {"name":"brew barrel","kind":"station","x":788,"y":948,"z":-80,"radius":54,"source":"takp object"},
+  {"name":"forge","kind":"station","x":415,"y":930,"z":-120,"radius":54,"source":"takp object"},
+  {"name":"lift","kind":"lift","x":475.8,"y":629.6,"z":null,"radius":30,"source":"takp doors"}
+ ]
+}

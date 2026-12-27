@@ -1,0 +1,14 @@
+{
+ "schemaVersion": 1,
+ "zone": "southkarana",
+ "axes": "server X, Y, Z",
+ "notes": "Landmark names from map labels and wiki keys come from later or modern sources. They describe a place, not proof that it looked the same in 1999.",
+ "exitCheck": {"mapExits":3,"agreeWithDatabase":3,"conflicting":[],"notStoredInDatabase":[],"mapLabelsRejected":false},
+ "lifts": [],
+ "landmarks": [
+  {"name":"zone line to The Lair of the Splitpaw","kind":"exit","x":899.5,"y":-3166.2,"z":-12.7,"radius":350,"source":"map label"},
+  {"name":"zone line to The Northern Plains of Karana","kind":"exit","x":903.3,"y":2796.7,"z":-35.2,"radius":350,"source":"map label"},
+  {"name":"zone line to Lake Rathetear","kind":"exit","x":1177.9,"y":-8527.7,"z":-0.7,"radius":350,"source":"map label"},
+  {"name":"Aviak Town","kind":"place","x":1069,"y":-6587,"z":165.1,"radius":250,"source":"wiki map key, placed at the spawn point of krak windchaser"}
+ ]
+}

@@ -1,0 +1,1485 @@
+{
+ "schemaVersion": 1,
+ "zone": "freportw",
+ "stats": {
+  "takpPoints": 154,
+  "takpGroups": 123,
+  "takpGrids": 44,
+  "takpWaypoints": 3980,
+  "peqPoints": 187,
+  "peqGrids": 64,
+  "samePlace": 113,
+  "multiEntryGroups": 7,
+  "linkedPools": 0,
+  "rares": 14,
+  "laterOnlyPoints": 12,
+  "flaggedPoints": 0,
+  "byKind": {
+   "questNpc": 16,
+   "mob": 23,
+   "animal": 16,
+   "merchant": 37,
+   "named": 10,
+   "guard": 24,
+   "invisibleTrigger": 3,
+   "trainer": 25
+  },
+  "issues": {
+   "weightSum": 5
+  }
+ },
+ "transform": {
+  "method": "share of spawn points with a surface 10 below to 3 above the origin in the extracted collision mesh, for all 8 axis conventions",
+  "verified": true,
+  "best": {
+   "sceneX": "-y",
+   "sceneZ": "x",
+   "supported": 154,
+   "tested": 154
+  },
+  "runnerUp": {
+   "sceneX": "-y",
+   "sceneZ": "-x",
+   "supported": 81
+  },
+  "recommendedGameMetres": "(-y, z, x) * 0.3048"
+ },
+ "crossCheck": {
+  "eqAtlas": {
+   "url": "https://eqatlas.ca/freeport",
+   "textDate": null,
+   "mapDate": null,
+   "maintainerUpdated": "Aug 25th, 2020",
+   "types": null,
+   "notable": null,
+   "unmatchedTypes": null,
+   "unmatchedNotable": null
+  },
+  "eqlWiki": {
+   "url": "https://eqlwiki.com/West_Freeport",
+   "zoneSpawnTimer": "24:00",
+   "unmatchedNotable": null
+  },
+  "wikiTimerTable": "24:00",
+  "modalRespawnSeconds": 640
+ },
+ "scriptedSpawns": [
+  {
+   "call": "unique_spawn",
+   "npcTypeId": 9143,
+   "grid": 87,
+   "x": -154,
+   "y": -55,
+   "z": -10,
+   "heading": 128,
+   "line": 20,
+   "source": "takp-quests",
+   "file": "freportw/Guard_Alayle.lua",
+   "name": "Krazen Loosh"
+  },
+  {
+   "call": "unique_spawn",
+   "npcTypeId": 9144,
+   "grid": 86,
+   "x": 704,
+   "y": -554,
+   "z": -24,
+   "heading": 0,
+   "line": 21,
+   "source": "takp-quests",
+   "file": "freportw/Shintl_Lowbrew.lua",
+   "name": "Hollish Tnoops"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 9147,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 10,
+   "source": "takp-quests",
+   "file": "freportw/Sir_Lucan_D-Lere.lua",
+   "name": "Sir Lucan D`Lere"
+  },
+  {
+   "call": "unique_spawn",
+   "npcTypeId": 9143,
+   "grid": 87,
+   "x": -154,
+   "y": -55,
+   "z": -10,
+   "heading": 256,
+   "line": 23,
+   "source": "peq-quests",
+   "file": "freportw/Guard_Alayle.lua",
+   "name": "Krazen Loosh"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": null,
+   "grid": 382256,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 26,
+   "source": "peq-quests",
+   "file": "freportw/Lythe_Songbird.lua",
+   "name": null
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 9147,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 11,
+   "source": "peq-quests",
+   "file": "freportw/Sir_Lucan_D-Lere.lua",
+   "name": "Sir Lucan D`Lere"
+  }
+ ],
+ "scripts": [
+  {
+   "source": "takp-quests",
+   "file": "freportw/Arinna_Trueblade.lua",
+   "npcName": "Arinna Trueblade",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "freportw/Armorer_Dellin.lua",
+   "npcName": "Armorer Dellin",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "freportw/a_prisoner.lua",
+   "npcName": "a prisoner",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "freportw/Boomba_the_Big.lua",
+   "npcName": "Boomba the Big",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "freportw/Brena_Donyld.lua",
+   "npcName": "Brena Donyld",
+   "say": false,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "freportw/Brina_Foxtripper.lua",
+   "npcName": "Brina Foxtripper",
+   "say": false,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "freportw/Cain_Darkmoore.lua",
+   "npcName": "Cain Darkmoore",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "freportw/Captain_Hazran.lua",
+   "npcName": "Captain Hazran",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "freportw/Dooly_Jonkers.lua",
+   "npcName": "Dooly Jonkers",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "freportw/Driana_Poxsbourne.lua",
+   "npcName": "Driana Poxsbourne",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "freportw/Glyssa_Sonshaw.lua",
+   "npcName": "Glyssa Sonshaw",
+   "say": false,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "freportw/Guard_Alayle.lua",
+   "npcName": "Guard Alayle",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": true
+  },
+  {
+   "source": "takp-quests",
+   "file": "freportw/Guard_Bonlo.lua",
+   "npcName": "Guard Bonlo",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "freportw/Guard_Corpillius.lua",
+   "npcName": "Guard Corpillius",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "freportw/Guard_Cozak.lua",
+   "npcName": "Guard Cozak",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "freportw/Guard_Doolin.lua",
+   "npcName": "Guard Doolin",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "freportw/Guard_Drazden.lua",
+   "npcName": "Guard Drazden",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "freportw/Guard_Effel.lua",
+   "npcName": "Guard Effel",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "freportw/Guard_Fikus.lua",
+   "npcName": "Guard Fikus",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "freportw/Guard_Fralldo.lua",
+   "npcName": "Guard Fralldo",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "freportw/Guard_Gollus.lua",
+   "npcName": "Guard Gollus",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "freportw/Guard_Greedin.lua",
+   "npcName": "Guard Greedin",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "freportw/Guard_Hiron.lua",
+   "npcName": "Guard Hiron",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "freportw/Guard_Hrakin.lua",
+   "npcName": "Guard Hrakin",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "freportw/Guard_Imillin.lua",
+   "npcName": "Guard Imillin",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "freportw/Guard_Inofus.lua",
+   "npcName": "Guard Inofus",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "freportw/Guard_Jacsen.lua",
+   "npcName": "Guard Jacsen",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "freportw/Guard_Jendl.lua",
+   "npcName": "Guard Jendl",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "freportw/Guard_Jup.lua",
+   "npcName": "Guard Jup",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "freportw/Guard_Kroon.lua",
+   "npcName": "Guard Kroon",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "freportw/Guard_Ledshin.lua",
+   "npcName": "Guard Ledshin",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "freportw/Guard_Lithnon.lua",
+   "npcName": "Guard Lithnon",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": true
+  },
+  {
+   "source": "takp-quests",
+   "file": "freportw/Guard_Mizraen.lua",
+   "npcName": "Guard Mizraen",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "freportw/Guard_Munden.lua",
+   "npcName": "Guard Munden",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "freportw/Guard_Ogo.lua",
+   "npcName": "Guard Ogo",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "freportw/Hemia_Skemner.lua",
+   "npcName": "Hemia Skemner",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "freportw/Hollish_Tnoops.lua",
+   "npcName": "Hollish Tnoops",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "freportw/Hyrill_Pon.lua",
+   "npcName": "Hyrill Pon",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "freportw/Janam_Rekish.lua",
+   "npcName": "Janam Rekish",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "freportw/Joshua.lua",
+   "npcName": "Joshua",
+   "say": false,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "freportw/Jyle_Windshot.lua",
+   "npcName": "Jyle Windshot",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "freportw/Klom_Jysun.lua",
+   "npcName": "Klom Jysun",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "freportw/Krazen_Loosh.lua",
+   "npcName": "Krazen Loosh",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": true
+  },
+  {
+   "source": "takp-quests",
+   "file": "freportw/Lady_Shae.lua",
+   "npcName": "Lady Shae",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "freportw/Larn_Brugal.lua",
+   "npcName": "Larn Brugal",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "freportw/Linadian.lua",
+   "npcName": "Linadian",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "freportw/Lorme_Tredore.lua",
+   "npcName": "Lorme Tredore",
+   "say": false,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "freportw/Monia_Oakstone.lua",
+   "npcName": "Monia Oakstone",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "freportw/Nusk_Treton.lua",
+   "npcName": "Nusk Treton",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "freportw/Opal_Darkbriar.lua",
+   "npcName": "Opal Darkbriar",
+   "say": false,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "freportw/Palon_Deskeb.lua",
+   "npcName": "Palon Deskeb",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "freportw/Pandos_Flintside.lua",
+   "npcName": "Pandos Flintside",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": true,
+   "signal": true
+  },
+  {
+   "source": "takp-quests",
+   "file": "freportw/peasant_woman.lua",
+   "npcName": "peasant woman",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "freportw/Pincia_Brownloe.lua",
+   "npcName": "Pincia Brownloe",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": true
+  },
+  {
+   "source": "takp-quests",
+   "file": "freportw/Ping_Fuzzlecutter.lua",
+   "npcName": "Ping Fuzzlecutter",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "freportw/Plagus_Ladeson.lua",
+   "npcName": "Plagus Ladeson",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "freportw/Puab_Closk.lua",
+   "npcName": "Puab Closk",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "freportw/Raenna_Griff.lua",
+   "npcName": "Raenna Griff",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "freportw/Ran-un.lua",
+   "npcName": "Ran-un",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "freportw/Rebby_Willend.lua",
+   "npcName": "Rebby Willend",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "freportw/Reyia_Beslin.lua",
+   "npcName": "Reyia Beslin",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "freportw/Romiak_Jusathorn.lua",
+   "npcName": "Romiak Jusathorn",
+   "say": false,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "freportw/Shana_Liskia.lua",
+   "npcName": "Shana Liskia",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "freportw/Shintl_Lowbrew.lua",
+   "npcName": "Shintl Lowbrew",
+   "say": true,
+   "trade": false,
+   "death": true,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "freportw/Sir_Lucan_D-Lere.lua",
+   "npcName": "Sir Lucan D-Lere",
+   "say": true,
+   "trade": true,
+   "death": true,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "freportw/Swin_Blackeye.lua",
+   "npcName": "Swin Blackeye",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": true
+  },
+  {
+   "source": "takp-quests",
+   "file": "freportw/Tara_Neklene.lua",
+   "npcName": "Tara Neklene",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "freportw/Tarsa_Yovar.lua",
+   "npcName": "Tarsa Yovar",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "freportw/Thena_Lonnes.lua",
+   "npcName": "Thena Lonnes",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "freportw/Toala_Nehron.lua",
+   "npcName": "Toala Nehron",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "freportw/Toxdil.lua",
+   "npcName": "Toxdil",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "freportw/Ulia_Yovar.lua",
+   "npcName": "Ulia Yovar",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "freportw/Velan_Torresk.lua",
+   "npcName": "Velan Torresk",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "freportw/Yovik_Splegle.lua",
+   "npcName": "Yovik Splegle",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "freportw/Arinna_Trueblade.lua",
+   "npcName": "Arinna Trueblade",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "freportw/Armorer_Dellin.lua",
+   "npcName": "Armorer Dellin",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "freportw/a_prisoner.lua",
+   "npcName": "a prisoner",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "freportw/Brena_Donyld.lua",
+   "npcName": "Brena Donyld",
+   "say": false,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "freportw/Brina_Foxtripper.lua",
+   "npcName": "Brina Foxtripper",
+   "say": false,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "freportw/Cain_Darkmoore.lua",
+   "npcName": "Cain Darkmoore",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "freportw/Captain_Hazran.lua",
+   "npcName": "Captain Hazran",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "freportw/Dooly_Jonkers.lua",
+   "npcName": "Dooly Jonkers",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "freportw/Driana_Poxsbourne.lua",
+   "npcName": "Driana Poxsbourne",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "freportw/Exterminator_Qalantir.lua",
+   "npcName": "Exterminator Qalantir",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "freportw/Ginehl_Wiquar.pl",
+   "npcName": "Ginehl Wiquar",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "freportw/Glyssa_Sonshaw.lua",
+   "npcName": "Glyssa Sonshaw",
+   "say": false,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "freportw/Guard_Alayle.lua",
+   "npcName": "Guard Alayle",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": true
+  },
+  {
+   "source": "peq-quests",
+   "file": "freportw/Guard_Jup.lua",
+   "npcName": "Guard Jup",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "freportw/Guard_Lithnon.lua",
+   "npcName": "Guard Lithnon",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": true
+  },
+  {
+   "source": "peq-quests",
+   "file": "freportw/Hemia_Skemner.lua",
+   "npcName": "Hemia Skemner",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "freportw/Hollish_Tnoops.lua",
+   "npcName": "Hollish Tnoops",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "freportw/Hyrill_Pon.lua",
+   "npcName": "Hyrill Pon",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "freportw/Janam_Rekish.lua",
+   "npcName": "Janam Rekish",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "freportw/Joffin_Sinclay.pl",
+   "npcName": "Joffin Sinclay",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "freportw/Joshua.lua",
+   "npcName": "Joshua",
+   "say": false,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "freportw/Jyle_Windshot.lua",
+   "npcName": "Jyle Windshot",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "freportw/Klom_Jysun.lua",
+   "npcName": "Klom Jysun",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "freportw/Krazen_Loosh.lua",
+   "npcName": "Krazen Loosh",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": true
+  },
+  {
+   "source": "peq-quests",
+   "file": "freportw/Lady_Shae.lua",
+   "npcName": "Lady Shae",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "freportw/Larn_Brugal.lua",
+   "npcName": "Larn Brugal",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "freportw/Linadian.lua",
+   "npcName": "Linadian",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "freportw/Lorme_Tredore.lua",
+   "npcName": "Lorme Tredore",
+   "say": false,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "freportw/Lythe_Songbird.lua",
+   "npcName": "Lythe Songbird",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "freportw/Nusk_Treton.lua",
+   "npcName": "Nusk Treton",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "freportw/Opal_Darkbriar.lua",
+   "npcName": "Opal Darkbriar",
+   "say": false,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "freportw/Palon_Deskeb.lua",
+   "npcName": "Palon Deskeb",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "freportw/Pandos_Flintside.lua",
+   "npcName": "Pandos Flintside",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": true,
+   "signal": true
+  },
+  {
+   "source": "peq-quests",
+   "file": "freportw/peasant_woman.lua",
+   "npcName": "peasant woman",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "freportw/Pincia_Brownloe.lua",
+   "npcName": "Pincia Brownloe",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": true
+  },
+  {
+   "source": "peq-quests",
+   "file": "freportw/Ping_Fuzzlecutter.lua",
+   "npcName": "Ping Fuzzlecutter",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "freportw/Plagus_Ladeson.lua",
+   "npcName": "Plagus Ladeson",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "freportw/Puab_Closk.lua",
+   "npcName": "Puab Closk",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "freportw/Raenna_Griff.lua",
+   "npcName": "Raenna Griff",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "freportw/Ran-un.lua",
+   "npcName": "Ran-un",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "freportw/Rebby_Willend.lua",
+   "npcName": "Rebby Willend",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "freportw/Reyia_Beslin.lua",
+   "npcName": "Reyia Beslin",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "freportw/Romiak_Jusathorn.lua",
+   "npcName": "Romiak Jusathorn",
+   "say": false,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "freportw/Shana_Liskia.lua",
+   "npcName": "Shana Liskia",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "freportw/Shintl_Lowbrew.lua",
+   "npcName": "Shintl Lowbrew",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "freportw/Sir_Lucan_D-Lere.lua",
+   "npcName": "Sir Lucan D-Lere",
+   "say": true,
+   "trade": true,
+   "death": true,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "freportw/Swin_Blackeye.lua",
+   "npcName": "Swin Blackeye",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": true
+  },
+  {
+   "source": "peq-quests",
+   "file": "freportw/Tara_Neklene.lua",
+   "npcName": "Tara Neklene",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "freportw/Tarsa_Yovar.lua",
+   "npcName": "Tarsa Yovar",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "freportw/Taxonomist_Darwin_Grisk.lua",
+   "npcName": "Taxonomist Darwin Grisk",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "freportw/Thena_Lonnes.lua",
+   "npcName": "Thena Lonnes",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "freportw/Toala_Nehron.lua",
+   "npcName": "Toala Nehron",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "freportw/Toxdil.lua",
+   "npcName": "Toxdil",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "freportw/Trithalis_Leredar.lua",
+   "npcName": "Trithalis Leredar",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "freportw/Ulia_Yovar.lua",
+   "npcName": "Ulia Yovar",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "freportw/Velan_Torresk.lua",
+   "npcName": "Velan Torresk",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "freportw/Yovik_Splegle.lua",
+   "npcName": "Yovik Splegle",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  }
+ ],
+ "issues": [
+  {
+   "code": "weightSum",
+   "ref": "takp:g9006",
+   "detail": "raw weights total 129"
+  },
+  {
+   "code": "weightSum",
+   "ref": "takp:g9005",
+   "detail": "raw weights total 125"
+  },
+  {
+   "code": "weightSum",
+   "ref": "takp:g9004",
+   "detail": "raw weights total 125"
+  },
+  {
+   "code": "weightSum",
+   "ref": "takp:g9010",
+   "detail": "raw weights total 129"
+  },
+  {
+   "code": "weightSum",
+   "ref": "takp:g9101",
+   "detail": "raw weights total 200"
+  }
+ ]
+}

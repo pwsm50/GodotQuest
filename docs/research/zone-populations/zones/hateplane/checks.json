@@ -1,0 +1,335 @@
+{
+ "schemaVersion": 1,
+ "zone": "hateplane",
+ "stats": {
+  "takpPoints": 389,
+  "takpGroups": 73,
+  "takpGrids": 53,
+  "takpWaypoints": 1323,
+  "peqPoints": 211,
+  "peqGrids": 47,
+  "samePlace": 117,
+  "multiEntryGroups": 39,
+  "linkedPools": 0,
+  "rares": 17,
+  "laterOnlyPoints": 14,
+  "flaggedPoints": 0,
+  "byKind": {
+   "invisibleTrigger": 28,
+   "named": 72,
+   "mob": 270,
+   "animal": 19
+  },
+  "issues": {
+   "weightSum": 1,
+   "floorMismatch": 3,
+   "offMesh": 1
+  }
+ },
+ "transform": {
+  "method": "share of spawn points with a surface 10 below to 3 above the origin in the extracted collision mesh, for all 8 axis conventions",
+  "verified": true,
+  "best": {
+   "sceneX": "-y",
+   "sceneZ": "x",
+   "supported": 388,
+   "tested": 389
+  },
+  "runnerUp": {
+   "sceneX": "y",
+   "sceneZ": "x",
+   "supported": 292
+  },
+  "recommendedGameMetres": "(-y, z, x) * 0.3048"
+ },
+ "crossCheck": {
+  "eqAtlas": null,
+  "eqlWiki": {
+   "url": "https://eqlwiki.com/Plane_of_Hate",
+   "zoneSpawnTimer": null,
+   "unmatchedNotable": null
+  },
+  "wikiTimerTable": "8:00:00",
+  "modalRespawnSeconds": 43200
+ },
+ "scriptedSpawns": [
+  {
+   "call": "spawn2",
+   "npcTypeId": 76388,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 4,
+   "source": "takp-quests",
+   "file": "hateplane/#Hand_of_the_Maestro.lua",
+   "name": "A Very Unpleasant Hand"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 76387,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 5,
+   "source": "takp-quests",
+   "file": "hateplane/a_scorn_banshee.lua",
+   "name": "thought destroyer"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 76382,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 3,
+   "source": "takp-quests",
+   "file": "hateplane/Maestro_of_Rancor.lua",
+   "name": "Hand of the Maestro"
+  }
+ ],
+ "scripts": [
+  {
+   "source": "takp-quests",
+   "file": "hateplane/#Hand_of_the_Maestro.lua",
+   "npcName": "Hand of the Maestro",
+   "say": false,
+   "trade": false,
+   "death": true,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "hateplane/an_Agent_of_Innoruuk.lua",
+   "npcName": "an Agent of Innoruuk",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": true
+  },
+  {
+   "source": "takp-quests",
+   "file": "hateplane/an_Evangelist_of_Hate.lua",
+   "npcName": "an Evangelist of Hate",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "hateplane/an_evil_little_imp.lua",
+   "npcName": "an evil little imp",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "hateplane/A_blood.lua",
+   "npcName": "A blood",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "hateplane/a_Champion_of_Innoruuk.lua",
+   "npcName": "a Champion of Innoruuk",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": true
+  },
+  {
+   "source": "takp-quests",
+   "file": "hateplane/a_Disciple_of_Innoruuk.lua",
+   "npcName": "a Disciple of Innoruuk",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": true
+  },
+  {
+   "source": "takp-quests",
+   "file": "hateplane/a_Knight_of_Innoruuk.lua",
+   "npcName": "a Knight of Innoruuk",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": true
+  },
+  {
+   "source": "takp-quests",
+   "file": "hateplane/a_Sage_of_Innoruuk.lua",
+   "npcName": "a Sage of Innoruuk",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": true
+  },
+  {
+   "source": "takp-quests",
+   "file": "hateplane/a_scorn_banshee.lua",
+   "npcName": "a scorn banshee",
+   "say": false,
+   "trade": false,
+   "death": true,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "hateplane/A_Very_Unpleasant_Hand.lua",
+   "npcName": "A Very Unpleasant Hand",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "hateplane/A_wise.lua",
+   "npcName": "A wise",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "hateplane/Filled.lua",
+   "npcName": "Filled",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "hateplane/Little_eggs_of_evil.lua",
+   "npcName": "Little eggs of evil",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "hateplane/Maestro_of_Rancor.lua",
+   "npcName": "Maestro of Rancor",
+   "say": false,
+   "trade": false,
+   "death": true,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "hateplane/ShowEQ_Users_Are_Lame.lua",
+   "npcName": "ShowEQ Users Are Lame",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "hateplane/Suddenly.lua",
+   "npcName": "Suddenly",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "hateplane/The_stench.lua",
+   "npcName": "The stench",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "hateplane/thought_destroyer.lua",
+   "npcName": "thought destroyer",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "hateplane/You_really.lua",
+   "npcName": "You really",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "hateplane/You_would.lua",
+   "npcName": "You would",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  }
+ ],
+ "issues": [
+  {
+   "code": "weightSum",
+   "ref": "takp:g76011",
+   "detail": "raw weights total 200"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:365159",
+   "detail": "z 160, surfaces [0,43.5,47.5,88,98,140,145,187.1,192.1]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:2080",
+   "detail": "z -103, surfaces [0,21.1,24.5,44.2,62.9,88,98,187.1,192.1]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:2215",
+   "detail": "z 150, surfaces [0,40,42.7,49.8,52.6,62.4,88,98,187.1,192.1]"
+  },
+  {
+   "code": "offMesh",
+   "ref": "peq:2220",
+   "detail": "z 149, surfaces []"
+  }
+ ]
+}

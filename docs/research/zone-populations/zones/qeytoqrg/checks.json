@@ -1,0 +1,1351 @@
+{
+ "schemaVersion": 1,
+ "zone": "qeytoqrg",
+ "stats": {
+  "takpPoints": 187,
+  "takpGroups": 62,
+  "takpGrids": 18,
+  "takpWaypoints": 247,
+  "peqPoints": 180,
+  "peqGrids": 94,
+  "samePlace": 64,
+  "multiEntryGroups": 21,
+  "linkedPools": 0,
+  "rares": 27,
+  "laterOnlyPoints": 8,
+  "flaggedPoints": 0,
+  "byKind": {
+   "mob": 57,
+   "questNpc": 14,
+   "guard": 10,
+   "animal": 71,
+   "invisibleTrigger": 30,
+   "named": 3,
+   "merchant": 2
+  },
+  "issues": {
+   "weightSum": 26,
+   "duplicatePoint": 24,
+   "floorMismatch": 4
+  }
+ },
+ "transform": {
+  "method": "share of spawn points with a surface 10 below to 3 above the origin in the extracted collision mesh, for all 8 axis conventions",
+  "verified": true,
+  "best": {
+   "sceneX": "-y",
+   "sceneZ": "x",
+   "supported": 186,
+   "tested": 187
+  },
+  "runnerUp": {
+   "sceneX": "-y",
+   "sceneZ": "-x",
+   "supported": 70
+  },
+  "recommendedGameMetres": "(-y, z, x) * 0.3048"
+ },
+ "crossCheck": {
+  "eqAtlas": {
+   "url": "https://eqatlas.ca/qeynoshills",
+   "textDate": null,
+   "mapDate": null,
+   "maintainerUpdated": "Aug 16th, 2020",
+   "types": [
+    "Large Rats",
+    "Giant Rats",
+    "Giant Field Rats",
+    "Snakes",
+    "Large Snakes",
+    "Bats",
+    "Large Bats",
+    "Giant Bats",
+    "Fire Beetles",
+    "Decaying Skeletons",
+    "Skeletons",
+    "Putrid Skeletons",
+    "Dread Corpses",
+    "Grey Wolves",
+    "Rabid Wolves",
+    "Brown  Bears",
+    "Grizzly Bears",
+    "Gnoll Pups",
+    "Gnoll Scouts",
+    "Gnoll Watchers",
+    "Gnoll  Hunters",
+    "Gnolls",
+    "Rabid Grizzlies",
+    "Will O' Wisps",
+    "Bandit Runners",
+    "(Loathsome  Individuals)"
+   ],
+   "notable": [
+    "Baobob Miller",
+    "Chandra Miller",
+    "Defiled Grizzly",
+    "Gnasher",
+    "Cros Treewind",
+    "Holly Windstalker",
+    "Scruffy",
+    "Tovax Vmar",
+    "Pyzjin"
+   ],
+   "unmatchedTypes": [
+    "Grey Wolves",
+    "Will O' Wisps",
+    "Bandit Runners",
+    "(Loathsome  Individuals)"
+   ],
+   "unmatchedNotable": [
+    "Chandra Miller",
+    "Defiled Grizzly",
+    "Pyzjin"
+   ]
+  },
+  "eqlWiki": {
+   "url": "https://eqlwiki.com/Qeynos_Hills",
+   "zoneSpawnTimer": "6:40",
+   "unmatchedNotable": []
+  },
+  "wikiTimerTable": "6:40",
+  "modalRespawnSeconds": 360
+ },
+ "scriptedSpawns": [
+  {
+   "call": "unique_spawn",
+   "npcTypeId": 4192,
+   "grid": 0,
+   "x": 1055,
+   "y": 3858,
+   "z": -19,
+   "heading": null,
+   "line": 14,
+   "source": "takp-quests",
+   "file": "qeytoqrg/Axe_Broadsmith.lua",
+   "name": "a strange skeleton"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 4190,
+   "grid": 26,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 40,
+   "source": "takp-quests",
+   "file": "qeytoqrg/Varsoon.lua",
+   "name": "Varsoon the Undying"
+  },
+  {
+   "call": "unique_spawn",
+   "npcTypeId": 4192,
+   "grid": 0,
+   "x": 1055,
+   "y": 3858,
+   "z": -19,
+   "heading": 0,
+   "line": 15,
+   "source": "peq-quests",
+   "file": "qeytoqrg/Axe_Broadsmith.lua",
+   "name": "a strange skeleton"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 4190,
+   "grid": 105,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 7,
+   "source": "peq-quests",
+   "file": "qeytoqrg/Varsoon.lua",
+   "name": "Varsoon the Undying"
+  }
+ ],
+ "scripts": [
+  {
+   "source": "takp-quests",
+   "file": "qeytoqrg/#Apprentice_of_Saxuus.lua",
+   "npcName": "Apprentice of Saxuus",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qeytoqrg/Axe_Broadsmith.lua",
+   "npcName": "Axe Broadsmith",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qeytoqrg/a_brown_bear.lua",
+   "npcName": "a brown bear",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qeytoqrg/a_decaying_skeleton.lua",
+   "npcName": "a decaying skeleton",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qeytoqrg/a_dread_corpse.lua",
+   "npcName": "a dread corpse",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qeytoqrg/a_fire_beetle.lua",
+   "npcName": "a fire beetle",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qeytoqrg/a_giant_rat.lua",
+   "npcName": "a giant rat",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qeytoqrg/a_gray_wolf.lua",
+   "npcName": "a gray wolf",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qeytoqrg/a_grizzly_bear.lua",
+   "npcName": "a grizzly bear",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qeytoqrg/a_large_field_rat.lua",
+   "npcName": "a large field rat",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qeytoqrg/a_large_rat.lua",
+   "npcName": "a large rat",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qeytoqrg/a_mangy_rat.lua",
+   "npcName": "a mangy rat",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qeytoqrg/a_putrid_skeleton.lua",
+   "npcName": "a putrid skeleton",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qeytoqrg/a_restless_skeleton.lua",
+   "npcName": "a restless skeleton",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qeytoqrg/a_skeleton.lua",
+   "npcName": "a skeleton",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qeytoqrg/a_strange_skeleton.lua",
+   "npcName": "a strange skeleton",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qeytoqrg/Baobob_Miller.lua",
+   "npcName": "Baobob Miller",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": true
+  },
+  {
+   "source": "takp-quests",
+   "file": "qeytoqrg/Barn_Bloodstone.lua",
+   "npcName": "Barn Bloodstone",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qeytoqrg/Buzzlin_Bornahm.lua",
+   "npcName": "Buzzlin Bornahm",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qeytoqrg/Chanda_Miller.lua",
+   "npcName": "Chanda Miller",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": true
+  },
+  {
+   "source": "takp-quests",
+   "file": "qeytoqrg/Crumpy_Irontoe.lua",
+   "npcName": "Crumpy Irontoe",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qeytoqrg/Gnasher_Furgutt.lua",
+   "npcName": "Gnasher Furgutt",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qeytoqrg/Gornolin.lua",
+   "npcName": "Gornolin",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qeytoqrg/Guard_Bixby.lua",
+   "npcName": "Guard Bixby",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qeytoqrg/Guard_Cheslin.lua",
+   "npcName": "Guard Cheslin",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qeytoqrg/Guard_Leopold.lua",
+   "npcName": "Guard Leopold",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qeytoqrg/Guard_Monroe.lua",
+   "npcName": "Guard Monroe",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qeytoqrg/Guard_Nash.lua",
+   "npcName": "Guard Nash",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qeytoqrg/Guard_Philbin.lua",
+   "npcName": "Guard Philbin",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qeytoqrg/Guard_Westyn.lua",
+   "npcName": "Guard Westyn",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qeytoqrg/Hadden.lua",
+   "npcName": "Hadden",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qeytoqrg/Hefax_Tinmar.lua",
+   "npcName": "Hefax Tinmar",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": true
+  },
+  {
+   "source": "takp-quests",
+   "file": "qeytoqrg/Holly_Windstalker.lua",
+   "npcName": "Holly Windstalker",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qeytoqrg/Isabella_Cellus.lua",
+   "npcName": "Isabella Cellus",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qeytoqrg/Konem_Matse.lua",
+   "npcName": "Konem Matse",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qeytoqrg/Lars_McMannus.lua",
+   "npcName": "Lars McMannus",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qeytoqrg/Marton_Sayer.lua",
+   "npcName": "Marton Sayer",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qeytoqrg/Mira_Sayer.lua",
+   "npcName": "Mira Sayer",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qeytoqrg/Misty_Storyswapper.lua",
+   "npcName": "Misty Storyswapper",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qeytoqrg/Mogan_Delfin.lua",
+   "npcName": "Mogan Delfin",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": true
+  },
+  {
+   "source": "takp-quests",
+   "file": "qeytoqrg/Neclo_Rheslar.lua",
+   "npcName": "Neclo Rheslar",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qeytoqrg/Niclaus_Ressinn.lua",
+   "npcName": "Niclaus Ressinn",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qeytoqrg/Pyzjn.lua",
+   "npcName": "Pyzjn",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qeytoqrg/Rephas.lua",
+   "npcName": "Rephas",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qeytoqrg/Rilca_Leafrunner.lua",
+   "npcName": "Rilca Leafrunner",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qeytoqrg/Scruffy.lua",
+   "npcName": "Scruffy",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qeytoqrg/Sir_Edwin_Motte.lua",
+   "npcName": "Sir Edwin Motte",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qeytoqrg/Talym_Shoontar.lua",
+   "npcName": "Talym Shoontar",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qeytoqrg/Tol_Nicelot.lua",
+   "npcName": "Tol Nicelot",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qeytoqrg/Tovax_Vmar.lua",
+   "npcName": "Tovax Vmar",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qeytoqrg/Varsoon.lua",
+   "npcName": "Varsoon",
+   "say": true,
+   "trade": false,
+   "death": true,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qeytoqrg/Wyle_Bimlin.lua",
+   "npcName": "Wyle Bimlin",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "qeytoqrg/Axe_Broadsmith.lua",
+   "npcName": "Axe Broadsmith",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "qeytoqrg/a_strange_skeleton.lua",
+   "npcName": "a strange skeleton",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "qeytoqrg/Baobob_Miller.lua",
+   "npcName": "Baobob Miller",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": true
+  },
+  {
+   "source": "peq-quests",
+   "file": "qeytoqrg/Barn_Bloodstone.lua",
+   "npcName": "Barn Bloodstone",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "qeytoqrg/Buzzlin_Bornahm.lua",
+   "npcName": "Buzzlin Bornahm",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "qeytoqrg/Cethernee_Vellestan.lua",
+   "npcName": "Cethernee Vellestan",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "qeytoqrg/Chanda_Miller.lua",
+   "npcName": "Chanda Miller",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": true
+  },
+  {
+   "source": "peq-quests",
+   "file": "qeytoqrg/Crumpy_Irontoe.lua",
+   "npcName": "Crumpy Irontoe",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "qeytoqrg/Gnasher_Furgutt.lua",
+   "npcName": "Gnasher Furgutt",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "qeytoqrg/Guard_Bixby.lua",
+   "npcName": "Guard Bixby",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "qeytoqrg/Guard_Cheslin.lua",
+   "npcName": "Guard Cheslin",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "qeytoqrg/Guard_Chrighton.lua",
+   "npcName": "Guard Chrighton",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "qeytoqrg/Guard_Kellot.lua",
+   "npcName": "Guard Kellot",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "qeytoqrg/Guard_Leopold.lua",
+   "npcName": "Guard Leopold",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "qeytoqrg/Guard_Miles.lua",
+   "npcName": "Guard Miles",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "qeytoqrg/Guard_Monroe.lua",
+   "npcName": "Guard Monroe",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "qeytoqrg/Guard_Nash.lua",
+   "npcName": "Guard Nash",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "qeytoqrg/Guard_Philbin.lua",
+   "npcName": "Guard Philbin",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "qeytoqrg/Hefax_Tinmar.lua",
+   "npcName": "Hefax Tinmar",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": true
+  },
+  {
+   "source": "peq-quests",
+   "file": "qeytoqrg/Holly_Windstalker.lua",
+   "npcName": "Holly Windstalker",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "qeytoqrg/Konem_Matse.lua",
+   "npcName": "Konem Matse",
+   "say": false,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "qeytoqrg/Lamangao_Fallstine.lua",
+   "npcName": "Lamangao Fallstine",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "qeytoqrg/Marton_Sayer.lua",
+   "npcName": "Marton Sayer",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "qeytoqrg/Mira_Sayer.lua",
+   "npcName": "Mira Sayer",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "qeytoqrg/Misty_Storyswapper.lua",
+   "npcName": "Misty Storyswapper",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "qeytoqrg/Mogan_Delfin.lua",
+   "npcName": "Mogan Delfin",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": true
+  },
+  {
+   "source": "peq-quests",
+   "file": "qeytoqrg/Neclo_Rheslar.lua",
+   "npcName": "Neclo Rheslar",
+   "say": false,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "qeytoqrg/Niclaus_Ressinn.lua",
+   "npcName": "Niclaus Ressinn",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "qeytoqrg/Pemawen_Vorana.lua",
+   "npcName": "Pemawen Vorana",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "qeytoqrg/Rephas.lua",
+   "npcName": "Rephas",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "qeytoqrg/Rilca_Leafrunner.lua",
+   "npcName": "Rilca Leafrunner",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "qeytoqrg/Sarri_Modav.lua",
+   "npcName": "Sarri Modav",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "qeytoqrg/Sir_Edwin_Motte.lua",
+   "npcName": "Sir Edwin Motte",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "qeytoqrg/Talym_Shoontar.lua",
+   "npcName": "Talym Shoontar",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "qeytoqrg/Tol_Nicelot.lua",
+   "npcName": "Tol Nicelot",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "qeytoqrg/Ubzial_Iyeaql.pl",
+   "npcName": "Ubzial Iyeaql",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "qeytoqrg/Varsoon.lua",
+   "npcName": "Varsoon",
+   "say": false,
+   "trade": false,
+   "death": true,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "qeytoqrg/Waradern_Skymoor.lua",
+   "npcName": "Waradern Skymoor",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "qeytoqrg/Wyle_Bimlin.lua",
+   "npcName": "Wyle Bimlin",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  }
+ ],
+ "issues": [
+  {
+   "code": "weightSum",
+   "ref": "takp:g225757",
+   "detail": "raw weights total 135"
+  },
+  {
+   "code": "weightSum",
+   "ref": "takp:g222537",
+   "detail": "raw weights total 200"
+  },
+  {
+   "code": "weightSum",
+   "ref": "takp:g222229",
+   "detail": "raw weights total 160"
+  },
+  {
+   "code": "weightSum",
+   "ref": "takp:g222539",
+   "detail": "raw weights total 195"
+  },
+  {
+   "code": "weightSum",
+   "ref": "takp:g4005",
+   "detail": "raw weights total 122"
+  },
+  {
+   "code": "weightSum",
+   "ref": "takp:g4078",
+   "detail": "raw weights total 165"
+  },
+  {
+   "code": "weightSum",
+   "ref": "takp:g222538",
+   "detail": "raw weights total 200"
+  },
+  {
+   "code": "weightSum",
+   "ref": "takp:g214595",
+   "detail": "raw weights total 181"
+  },
+  {
+   "code": "weightSum",
+   "ref": "takp:g4148",
+   "detail": "raw weights total 145"
+  },
+  {
+   "code": "weightSum",
+   "ref": "takp:g4010",
+   "detail": "raw weights total 145"
+  },
+  {
+   "code": "weightSum",
+   "ref": "takp:g222406",
+   "detail": "raw weights total 190"
+  },
+  {
+   "code": "weightSum",
+   "ref": "peq:4459",
+   "detail": "raw weights total 0"
+  },
+  {
+   "code": "weightSum",
+   "ref": "peq:4460",
+   "detail": "raw weights total 0"
+  },
+  {
+   "code": "weightSum",
+   "ref": "peq:4461",
+   "detail": "raw weights total 0"
+  },
+  {
+   "code": "weightSum",
+   "ref": "peq:4463",
+   "detail": "raw weights total 0"
+  },
+  {
+   "code": "weightSum",
+   "ref": "peq:4464",
+   "detail": "raw weights total 0"
+  },
+  {
+   "code": "weightSum",
+   "ref": "peq:4465",
+   "detail": "raw weights total 0"
+  },
+  {
+   "code": "weightSum",
+   "ref": "peq:4466",
+   "detail": "raw weights total 0"
+  },
+  {
+   "code": "weightSum",
+   "ref": "peq:4467",
+   "detail": "raw weights total 0"
+  },
+  {
+   "code": "weightSum",
+   "ref": "peq:4468",
+   "detail": "raw weights total 0"
+  },
+  {
+   "code": "weightSum",
+   "ref": "peq:4469",
+   "detail": "raw weights total 0"
+  },
+  {
+   "code": "weightSum",
+   "ref": "peq:4470",
+   "detail": "raw weights total 0"
+  },
+  {
+   "code": "weightSum",
+   "ref": "peq:4474",
+   "detail": "raw weights total 0"
+  },
+  {
+   "code": "weightSum",
+   "ref": "peq:4479",
+   "detail": "raw weights total 0"
+  },
+  {
+   "code": "weightSum",
+   "ref": "peq:4480",
+   "detail": "raw weights total 0"
+  },
+  {
+   "code": "weightSum",
+   "ref": "peq:21359",
+   "detail": "raw weights total 0"
+  },
+  {
+   "code": "duplicatePoint",
+   "ref": "takp:348254",
+   "detail": "same group and place as takp:348251"
+  },
+  {
+   "code": "duplicatePoint",
+   "ref": "takp:348255",
+   "detail": "same group and place as takp:348251"
+  },
+  {
+   "code": "duplicatePoint",
+   "ref": "takp:348256",
+   "detail": "same group and place as takp:348251"
+  },
+  {
+   "code": "duplicatePoint",
+   "ref": "takp:348257",
+   "detail": "same group and place as takp:348251"
+  },
+  {
+   "code": "duplicatePoint",
+   "ref": "takp:348258",
+   "detail": "same group and place as takp:348251"
+  },
+  {
+   "code": "duplicatePoint",
+   "ref": "takp:348259",
+   "detail": "same group and place as takp:348251"
+  },
+  {
+   "code": "duplicatePoint",
+   "ref": "takp:348260",
+   "detail": "same group and place as takp:348251"
+  },
+  {
+   "code": "duplicatePoint",
+   "ref": "takp:348261",
+   "detail": "same group and place as takp:348251"
+  },
+  {
+   "code": "duplicatePoint",
+   "ref": "takp:348262",
+   "detail": "same group and place as takp:348251"
+  },
+  {
+   "code": "duplicatePoint",
+   "ref": "takp:348263",
+   "detail": "same group and place as takp:348251"
+  },
+  {
+   "code": "duplicatePoint",
+   "ref": "takp:348264",
+   "detail": "same group and place as takp:348251"
+  },
+  {
+   "code": "duplicatePoint",
+   "ref": "takp:348265",
+   "detail": "same group and place as takp:348251"
+  },
+  {
+   "code": "duplicatePoint",
+   "ref": "takp:348266",
+   "detail": "same group and place as takp:348251"
+  },
+  {
+   "code": "duplicatePoint",
+   "ref": "takp:348267",
+   "detail": "same group and place as takp:348251"
+  },
+  {
+   "code": "duplicatePoint",
+   "ref": "takp:348268",
+   "detail": "same group and place as takp:348251"
+  },
+  {
+   "code": "duplicatePoint",
+   "ref": "takp:348269",
+   "detail": "same group and place as takp:348251"
+  },
+  {
+   "code": "duplicatePoint",
+   "ref": "takp:348270",
+   "detail": "same group and place as takp:348251"
+  },
+  {
+   "code": "duplicatePoint",
+   "ref": "takp:348271",
+   "detail": "same group and place as takp:348251"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:367990",
+   "detail": "z 11.4, surfaces [-5.8,515.7]"
+  },
+  {
+   "code": "duplicatePoint",
+   "ref": "takp:368048",
+   "detail": "same group and place as takp:348205"
+  },
+  {
+   "code": "duplicatePoint",
+   "ref": "takp:368049",
+   "detail": "same group and place as takp:348203"
+  },
+  {
+   "code": "duplicatePoint",
+   "ref": "takp:368050",
+   "detail": "same group and place as takp:348281"
+  },
+  {
+   "code": "duplicatePoint",
+   "ref": "takp:368145",
+   "detail": "same group and place as takp:348173"
+  },
+  {
+   "code": "duplicatePoint",
+   "ref": "takp:368146",
+   "detail": "same group and place as takp:348240"
+  },
+  {
+   "code": "duplicatePoint",
+   "ref": "takp:368147",
+   "detail": "same group and place as takp:348240"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:4463",
+   "detail": "z 8.5, surfaces [-3,515.7]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:4464",
+   "detail": "z 114.88, surfaces [102.5,515.7]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:4469",
+   "detail": "z 72.38, surfaces [62.3,515.7]"
+  }
+ ]
+}

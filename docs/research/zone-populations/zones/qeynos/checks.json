@@ -1,0 +1,2988 @@
+{
+ "schemaVersion": 1,
+ "zone": "qeynos",
+ "stats": {
+  "takpPoints": 170,
+  "takpGroups": 170,
+  "takpGrids": 28,
+  "takpWaypoints": 1044,
+  "peqPoints": 135,
+  "peqGrids": 21,
+  "samePlace": 122,
+  "multiEntryGroups": 4,
+  "linkedPools": 0,
+  "rares": 19,
+  "laterOnlyPoints": 8,
+  "flaggedPoints": 0,
+  "byKind": {
+   "questNpc": 37,
+   "guard": 21,
+   "merchant": 66,
+   "mob": 1,
+   "trainer": 32,
+   "invisibleTrigger": 6,
+   "named": 4,
+   "banker": 2,
+   "animal": 1
+  },
+  "issues": {}
+ },
+ "transform": {
+  "method": "share of spawn points with a surface 10 below to 3 above the origin in the extracted collision mesh, for all 8 axis conventions",
+  "verified": true,
+  "best": {
+   "sceneX": "-y",
+   "sceneZ": "x",
+   "supported": 165,
+   "tested": 170
+  },
+  "runnerUp": {
+   "sceneX": "x",
+   "sceneZ": "-y",
+   "supported": 61
+  },
+  "recommendedGameMetres": "(-y, z, x) * 0.3048"
+ },
+ "crossCheck": {
+  "eqAtlas": {
+   "url": "https://eqatlas.ca/qeynos.html",
+   "textDate": "06/18/02",
+   "mapDate": "12/23/01",
+   "maintainerUpdated": null,
+   "types": null,
+   "notable": null,
+   "unmatchedTypes": null,
+   "unmatchedNotable": null
+  },
+  "eqlWiki": {
+   "url": "https://eqlwiki.com/South_Qeynos",
+   "zoneSpawnTimer": "6:40",
+   "unmatchedNotable": null
+  },
+  "wikiTimerTable": "6:40",
+  "modalRespawnSeconds": 600
+ },
+ "scriptedSpawns": [
+  {
+   "call": "unique_spawn",
+   "npcTypeId": 1201,
+   "grid": 0,
+   "x": -414,
+   "y": -11,
+   "z": -25,
+   "heading": 0,
+   "line": 16,
+   "source": "takp-quests",
+   "file": "qeynos/#Riley_Shplots.lua",
+   "name": "Willie Garrote"
+  },
+  {
+   "call": "unique_spawn",
+   "npcTypeId": 1197,
+   "grid": 0,
+   "x": 55,
+   "y": -341,
+   "z": -16,
+   "heading": 0,
+   "line": 18,
+   "source": "takp-quests",
+   "file": "qeynos/#Willie_Garrote.lua",
+   "name": "Donally Stultz"
+  },
+  {
+   "call": "unique_spawn",
+   "npcTypeId": 1314,
+   "grid": 66,
+   "x": -413,
+   "y": 50,
+   "z": -24,
+   "heading": 0,
+   "line": 16,
+   "source": "takp-quests",
+   "file": "qeynos/an_investigator.lua",
+   "name": "Guard Sylus"
+  },
+  {
+   "call": "unique_spawn",
+   "npcTypeId": 1182,
+   "grid": 64,
+   "x": -246,
+   "y": 145,
+   "z": 3,
+   "heading": 0,
+   "line": 19,
+   "source": "takp-quests",
+   "file": "qeynos/an_investigator.lua",
+   "name": "Guard Sylus"
+  },
+  {
+   "call": "unique_spawn",
+   "npcTypeId": 1183,
+   "grid": 0,
+   "x": -324,
+   "y": 200,
+   "z": 6,
+   "heading": 120,
+   "line": 35,
+   "source": "takp-quests",
+   "file": "qeynos/an_investigator.lua",
+   "name": "Riley Shplots"
+  },
+  {
+   "call": "unique_spawn",
+   "npcTypeId": 1202,
+   "grid": 62,
+   "x": -412,
+   "y": 75,
+   "z": -24,
+   "heading": 0,
+   "line": 44,
+   "source": "takp-quests",
+   "file": "qeynos/Captain_Tillin.lua",
+   "name": "Executioner"
+  },
+  {
+   "call": "unique_spawn",
+   "npcTypeId": 1179,
+   "grid": 0,
+   "x": -100,
+   "y": 222,
+   "z": 3,
+   "heading": 128,
+   "line": 54,
+   "source": "takp-quests",
+   "file": "qeynos/Captain_Tillin.lua",
+   "name": "Raffel Minnmorn"
+  },
+  {
+   "call": "unique_spawn",
+   "npcTypeId": 1005,
+   "grid": 0,
+   "x": -520,
+   "y": -120,
+   "z": -24.5,
+   "heading": null,
+   "line": 55,
+   "source": "takp-quests",
+   "file": "qeynos/Grahan_Rothkar.lua",
+   "name": "a young lion"
+  },
+  {
+   "call": "unique_spawn",
+   "npcTypeId": 1201,
+   "grid": 0,
+   "x": -414,
+   "y": -11,
+   "z": -25,
+   "heading": 0,
+   "line": 17,
+   "source": "peq-quests",
+   "file": "qeynos/#Riley_Shplots.lua",
+   "name": "Willie Garrote"
+  },
+  {
+   "call": "unique_spawn",
+   "npcTypeId": 1197,
+   "grid": 0,
+   "x": 55,
+   "y": -341,
+   "z": -16,
+   "heading": 0,
+   "line": 19,
+   "source": "peq-quests",
+   "file": "qeynos/#Willie_Garrote.lua",
+   "name": "Donally Stultz"
+  },
+  {
+   "call": "unique_spawn",
+   "npcTypeId": 1314,
+   "grid": 66,
+   "x": -413,
+   "y": 50,
+   "z": -24,
+   "heading": 0,
+   "line": 17,
+   "source": "peq-quests",
+   "file": "qeynos/an_investigator.lua",
+   "name": "Guard Sylus"
+  },
+  {
+   "call": "unique_spawn",
+   "npcTypeId": 1182,
+   "grid": 64,
+   "x": -246,
+   "y": 145,
+   "z": 3,
+   "heading": 0,
+   "line": 20,
+   "source": "peq-quests",
+   "file": "qeynos/an_investigator.lua",
+   "name": "Guard Sylus"
+  },
+  {
+   "call": "unique_spawn",
+   "npcTypeId": 1183,
+   "grid": 0,
+   "x": -324,
+   "y": 200,
+   "z": 6,
+   "heading": 240,
+   "line": 36,
+   "source": "peq-quests",
+   "file": "qeynos/an_investigator.lua",
+   "name": "Riley Shplots"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 1202,
+   "grid": 62,
+   "x": -412,
+   "y": 75,
+   "z": -24,
+   "heading": 0,
+   "line": 73,
+   "source": "peq-quests",
+   "file": "qeynos/Captain_Tillin.lua",
+   "name": "Executioner"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 1179,
+   "grid": 0,
+   "x": -100,
+   "y": 222,
+   "z": 3,
+   "heading": 256,
+   "line": 6,
+   "source": "peq-quests",
+   "file": "qeynos/Gash_Flockwalker.lua",
+   "name": "Raffel Minnmorn"
+  },
+  {
+   "call": "unique_spawn",
+   "npcTypeId": 1303,
+   "grid": 0,
+   "x": -520,
+   "y": -120,
+   "z": -24.5,
+   "heading": 0,
+   "line": 54,
+   "source": "peq-quests",
+   "file": "qeynos/Grahan_Rothkar.lua",
+   "name": null
+  }
+ ],
+ "scripts": [
+  {
+   "source": "takp-quests",
+   "file": "qeynos/#D-mitrious_Irska.lua",
+   "npcName": "D-mitrious Irska",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qeynos/#Donally_Stultz.lua",
+   "npcName": "Donally Stultz",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qeynos/#Guard_Sylus.lua",
+   "npcName": "Guard Sylus",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qeynos/#Lanhern_Firepride.lua",
+   "npcName": "Lanhern Firepride",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qeynos/#Riley_Shplots.lua",
+   "npcName": "Riley Shplots",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": true,
+   "signal": true
+  },
+  {
+   "source": "takp-quests",
+   "file": "qeynos/#Willie_Garrote.lua",
+   "npcName": "Willie Garrote",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": true,
+   "signal": true
+  },
+  {
+   "source": "takp-quests",
+   "file": "qeynos/1005.lua",
+   "npcName": "",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": true
+  },
+  {
+   "source": "takp-quests",
+   "file": "qeynos/1196.lua",
+   "npcName": "",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qeynos/Anehan_Treol.lua",
+   "npcName": "Anehan Treol",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qeynos/an_investigator.lua",
+   "npcName": "an investigator",
+   "say": true,
+   "trade": true,
+   "death": true,
+   "timer": true,
+   "signal": true
+  },
+  {
+   "source": "takp-quests",
+   "file": "qeynos/a_sewer_rat.lua",
+   "npcName": "a sewer rat",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qeynos/Barthal.lua",
+   "npcName": "Barthal",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": true,
+   "signal": true
+  },
+  {
+   "source": "takp-quests",
+   "file": "qeynos/Bassanio_Weekin.lua",
+   "npcName": "Bassanio Weekin",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": true,
+   "signal": true
+  },
+  {
+   "source": "takp-quests",
+   "file": "qeynos/Behroe_Dlexon.lua",
+   "npcName": "Behroe Dlexon",
+   "say": true,
+   "trade": true,
+   "death": true,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qeynos/Belious_Naliedin.lua",
+   "npcName": "Belious Naliedin",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": true
+  },
+  {
+   "source": "takp-quests",
+   "file": "qeynos/Bisdlo_Ravtahm.lua",
+   "npcName": "Bisdlo Ravtahm",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qeynos/Brin_Stolunger.lua",
+   "npcName": "Brin Stolunger",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qeynos/Bruno_Barstomper.lua",
+   "npcName": "Bruno Barstomper",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": true
+  },
+  {
+   "source": "takp-quests",
+   "file": "qeynos/Byjan_Timbokker.lua",
+   "npcName": "Byjan Timbokker",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qeynos/Caleah_Herblender.lua",
+   "npcName": "Caleah Herblender",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": true,
+   "signal": true
+  },
+  {
+   "source": "takp-quests",
+   "file": "qeynos/campday.lua",
+   "npcName": "campday",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qeynos/campnight.lua",
+   "npcName": "campnight",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qeynos/Captain_Rohand.lua",
+   "npcName": "Captain Rohand",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qeynos/Captain_Tillin.lua",
+   "npcName": "Captain Tillin",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": true
+  },
+  {
+   "source": "takp-quests",
+   "file": "qeynos/Cassius_Messus.lua",
+   "npcName": "Cassius Messus",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qeynos/Chesgard_Sydwen.lua",
+   "npcName": "Chesgard Sydwen",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qeynos/Cras_Snyder.lua",
+   "npcName": "Cras Snyder",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qeynos/Daedet_Losaren.lua",
+   "npcName": "Daedet Losaren",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qeynos/Daenor_Casthopur.lua",
+   "npcName": "Daenor Casthopur",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qeynos/Danaria_Hollin.lua",
+   "npcName": "Danaria Hollin",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": true
+  },
+  {
+   "source": "takp-quests",
+   "file": "qeynos/Dan_Wallin.lua",
+   "npcName": "Dan Wallin",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qeynos/Den_Magason.lua",
+   "npcName": "Den Magason",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qeynos/Dionna.lua",
+   "npcName": "Dionna",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qeynos/Drawna_Opimsor.lua",
+   "npcName": "Drawna Opimsor",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": true
+  },
+  {
+   "source": "takp-quests",
+   "file": "qeynos/Dun.lua",
+   "npcName": "Dun",
+   "say": false,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qeynos/Earron_Huntlan.lua",
+   "npcName": "Earron Huntlan",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qeynos/Ebon_Strongbear.lua",
+   "npcName": "Ebon Strongbear",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qeynos/Edvard_Tommels.lua",
+   "npcName": "Edvard Tommels",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qeynos/Ellisha.lua",
+   "npcName": "Ellisha",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qeynos/Endric.lua",
+   "npcName": "Endric",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qeynos/Eracon_Krengon.lua",
+   "npcName": "Eracon Krengon",
+   "say": false,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qeynos/Eve_Marsinger.lua",
+   "npcName": "Eve Marsinger",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qeynos/Executioner.lua",
+   "npcName": "Executioner",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": true
+  },
+  {
+   "source": "takp-quests",
+   "file": "qeynos/Faren.lua",
+   "npcName": "Faren",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": true,
+   "signal": true
+  },
+  {
+   "source": "takp-quests",
+   "file": "qeynos/Fhara_Semhart.lua",
+   "npcName": "Fhara Semhart",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qeynos/Fish_Ranamer.lua",
+   "npcName": "Fish Ranamer",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qeynos/Gahlith_Wrannstad.lua",
+   "npcName": "Gahlith Wrannstad",
+   "say": false,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qeynos/Gahna_Salbeen.lua",
+   "npcName": "Gahna Salbeen",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": true,
+   "signal": true
+  },
+  {
+   "source": "takp-quests",
+   "file": "qeynos/Gash_Flockwalker.lua",
+   "npcName": "Gash Flockwalker",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qeynos/Gehna_Solbenya.lua",
+   "npcName": "Gehna Solbenya",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qeynos/Gharin.lua",
+   "npcName": "Gharin",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qeynos/Ghul_Rustem.lua",
+   "npcName": "Ghul Rustem",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qeynos/Ginleen_Harltop.lua",
+   "npcName": "Ginleen Harltop",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qeynos/Golden_Maiden.lua",
+   "npcName": "Golden Maiden",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qeynos/Graeme_Revall.lua",
+   "npcName": "Graeme Revall",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qeynos/Grahan_Rothkar.lua",
+   "npcName": "Grahan Rothkar",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qeynos/Guard_Augos.lua",
+   "npcName": "Guard Augos",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qeynos/Guard_Beren.lua",
+   "npcName": "Guard Beren",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": true
+  },
+  {
+   "source": "takp-quests",
+   "file": "qeynos/Guard_Calik.lua",
+   "npcName": "Guard Calik",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qeynos/Guard_Corshin.lua",
+   "npcName": "Guard Corshin",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": true
+  },
+  {
+   "source": "takp-quests",
+   "file": "qeynos/Guard_Cyrillian.lua",
+   "npcName": "Guard Cyrillian",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": true
+  },
+  {
+   "source": "takp-quests",
+   "file": "qeynos/Guard_Dunix.lua",
+   "npcName": "Guard Dunix",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": true
+  },
+  {
+   "source": "takp-quests",
+   "file": "qeynos/Guard_Forbly.lua",
+   "npcName": "Guard Forbly",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": true
+  },
+  {
+   "source": "takp-quests",
+   "file": "qeynos/Guard_Jerith.lua",
+   "npcName": "Guard Jerith",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": true
+  },
+  {
+   "source": "takp-quests",
+   "file": "qeynos/Guard_Kwint.lua",
+   "npcName": "Guard Kwint",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qeynos/Guard_Lasen.lua",
+   "npcName": "Guard Lasen",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qeynos/Guard_Mezzt.lua",
+   "npcName": "Guard Mezzt",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": true
+  },
+  {
+   "source": "takp-quests",
+   "file": "qeynos/Guard_Naret.lua",
+   "npcName": "Guard Naret",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qeynos/Guard_Oleph.lua",
+   "npcName": "Guard Oleph",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qeynos/Guard_Perin.lua",
+   "npcName": "Guard Perin",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qeynos/Guard_Phaeton.lua",
+   "npcName": "Guard Phaeton",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": true
+  },
+  {
+   "source": "takp-quests",
+   "file": "qeynos/Guard_Quedal.lua",
+   "npcName": "Guard Quedal",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qeynos/Guard_Relam.lua",
+   "npcName": "Guard Relam",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qeynos/Guard_Sylus.lua",
+   "npcName": "Guard Sylus",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qeynos/Guard_Tyrak.lua",
+   "npcName": "Guard Tyrak",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qeynos/Guard_Urius.lua",
+   "npcName": "Guard Urius",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qeynos/Guard_Wenbie.lua",
+   "npcName": "Guard Wenbie",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qeynos/Hansl_Bigroon.lua",
+   "npcName": "Hansl Bigroon",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qeynos/Heidi_Grainsifter.lua",
+   "npcName": "Heidi Grainsifter",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qeynos/Iala_Lenard.lua",
+   "npcName": "Iala Lenard",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qeynos/Indaria.lua",
+   "npcName": "Indaria",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qeynos/Joffrey_Clay.lua",
+   "npcName": "Joffrey Clay",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qeynos/Juegile_Sohgohm.lua",
+   "npcName": "Juegile Sohgohm",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qeynos/Jusean_Evanesque.lua",
+   "npcName": "Jusean Evanesque",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qeynos/Karn_Tassen.lua",
+   "npcName": "Karn Tassen",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": true
+  },
+  {
+   "source": "takp-quests",
+   "file": "qeynos/Kasine_Paegra.lua",
+   "npcName": "Kasine Paegra",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qeynos/Kazlo_Naedra.lua",
+   "npcName": "Kazlo Naedra",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qeynos/Kazu_Kolden.lua",
+   "npcName": "Kazu Kolden",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qeynos/Kinloc_Flamepaw.lua",
+   "npcName": "Kinloc Flamepaw",
+   "say": false,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qeynos/Klieb_Torne.lua",
+   "npcName": "Klieb Torne",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": true,
+   "signal": true
+  },
+  {
+   "source": "takp-quests",
+   "file": "qeynos/Lanhern_Firepride.lua",
+   "npcName": "Lanhern Firepride",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qeynos/Largon_Welsh.lua",
+   "npcName": "Largon Welsh",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qeynos/Lieutenant_Arathur.lua",
+   "npcName": "Lieutenant Arathur",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qeynos/Lomarc.lua",
+   "npcName": "Lomarc",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qeynos/Lord_Mrallon.lua",
+   "npcName": "Lord Mrallon",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qeynos/Lylanthian.lua",
+   "npcName": "Lylanthian",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qeynos/Madame_Serena.lua",
+   "npcName": "Madame Serena",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qeynos/Marlin_Bizmite.lua",
+   "npcName": "Marlin Bizmite",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qeynos/Mar_Sedder.lua",
+   "npcName": "Mar Sedder",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qeynos/McNeal_Jocub.lua",
+   "npcName": "McNeal Jocub",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": true
+  },
+  {
+   "source": "takp-quests",
+   "file": "qeynos/Meera_Lylon.lua",
+   "npcName": "Meera Lylon",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qeynos/Menkes_Tabolet.lua",
+   "npcName": "Menkes Tabolet",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qeynos/Mespha_Tevalian.lua",
+   "npcName": "Mespha Tevalian",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qeynos/Micc_Koter.lua",
+   "npcName": "Micc Koter",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": true
+  },
+  {
+   "source": "takp-quests",
+   "file": "qeynos/Miles_Gordy.lua",
+   "npcName": "Miles Gordy",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qeynos/Miltiades_Tal-Azroth.lua",
+   "npcName": "Miltiades Tal-Azroth",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qeynos/Moran_Smith.lua",
+   "npcName": "Moran Smith",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": true,
+   "signal": true
+  },
+  {
+   "source": "takp-quests",
+   "file": "qeynos/Morty_Prysmith.lua",
+   "npcName": "Morty Prysmith",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qeynos/Nesiff_Tallaherd.lua",
+   "npcName": "Nesiff Tallaherd",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qeynos/Nindle_Hogster.lua",
+   "npcName": "Nindle Hogster",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qeynos/Nostahla_Westfend.lua",
+   "npcName": "Nostahla Westfend",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qeynos/Nug_Rellash.lua",
+   "npcName": "Nug Rellash",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qeynos/player.lua",
+   "npcName": "player",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qeynos/Rabley_Trumend.lua",
+   "npcName": "Rabley Trumend",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qeynos/Raffel_Minnmorn.lua",
+   "npcName": "Raffel Minnmorn",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qeynos/Raffy_Conticede.lua",
+   "npcName": "Raffy Conticede",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qeynos/Raz_The_Rat_Misk.lua",
+   "npcName": "Raz The Rat Misk",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qeynos/Renic_Losaren.lua",
+   "npcName": "Renic Losaren",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qeynos/Rucio_Divella.lua",
+   "npcName": "Rucio Divella",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qeynos/Runethar_Hamest.lua",
+   "npcName": "Runethar Hamest",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": true
+  },
+  {
+   "source": "takp-quests",
+   "file": "qeynos/Sansa_Nusk.lua",
+   "npcName": "Sansa Nusk",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qeynos/script_init.lua",
+   "npcName": "script init",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qeynos/Sea_King.lua",
+   "npcName": "Sea King",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qeynos/Solani_Dayadil.lua",
+   "npcName": "Solani Dayadil",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": true,
+   "signal": true
+  },
+  {
+   "source": "takp-quests",
+   "file": "qeynos/Sollari_Bekines.lua",
+   "npcName": "Sollari Bekines",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qeynos/Soulbinder_Novalu.lua",
+   "npcName": "Soulbinder Novalu",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qeynos/Sunsa_Jocub.lua",
+   "npcName": "Sunsa Jocub",
+   "say": false,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qeynos/Tabure_Ahendle.lua",
+   "npcName": "Tabure Ahendle",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qeynos/Talym_Shoontar.lua",
+   "npcName": "Talym Shoontar",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qeynos/Tasya_Huntlan.lua",
+   "npcName": "Tasya Huntlan",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": true
+  },
+  {
+   "source": "takp-quests",
+   "file": "qeynos/Ton_Firepride.lua",
+   "npcName": "Ton Firepride",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qeynos/Tralyn_Marsinger.lua",
+   "npcName": "Tralyn Marsinger",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qeynos/Trumpy_Irontoe.lua",
+   "npcName": "Trumpy Irontoe",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qeynos/Unsar_Koldhagon.lua",
+   "npcName": "Unsar Koldhagon",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qeynos/Vansted_Rohenga.lua",
+   "npcName": "Vansted Rohenga",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qeynos/Vicus_Nonad.lua",
+   "npcName": "Vicus Nonad",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qeynos/Voleen_Tassen.lua",
+   "npcName": "Voleen Tassen",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qeynos/Wolten_Grafe.lua",
+   "npcName": "Wolten Grafe",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qeynos/Wrin_Liltin.lua",
+   "npcName": "Wrin Liltin",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qeynos/Wylin_Dodmil.lua",
+   "npcName": "Wylin Dodmil",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qeynos/Xantomo_Salmor.lua",
+   "npcName": "Xantomo Salmor",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qeynos/Yakem_Oreslinger.lua",
+   "npcName": "Yakem Oreslinger",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "qeynos/Zamel.lua",
+   "npcName": "Zamel",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "qeynos/#Donally_Stultz.lua",
+   "npcName": "Donally Stultz",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "qeynos/#Guard_Sylus.lua",
+   "npcName": "Guard Sylus",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "qeynos/#Lanhern_Firepride.lua",
+   "npcName": "Lanhern Firepride",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "qeynos/#Riley_Shplots.lua",
+   "npcName": "Riley Shplots",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": true,
+   "signal": true
+  },
+  {
+   "source": "peq-quests",
+   "file": "qeynos/#Translocator_Sedina.lua",
+   "npcName": "Translocator Sedina",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "qeynos/#Willie_Garrote.lua",
+   "npcName": "Willie Garrote",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": true,
+   "signal": true
+  },
+  {
+   "source": "peq-quests",
+   "file": "qeynos/1173.lua",
+   "npcName": "",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "qeynos/1303.lua",
+   "npcName": "",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": true
+  },
+  {
+   "source": "peq-quests",
+   "file": "qeynos/Anehan_Treol.lua",
+   "npcName": "Anehan Treol",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "qeynos/an_investigator.lua",
+   "npcName": "an investigator",
+   "say": true,
+   "trade": true,
+   "death": true,
+   "timer": true,
+   "signal": true
+  },
+  {
+   "source": "peq-quests",
+   "file": "qeynos/a_sewer_rat.lua",
+   "npcName": "a sewer rat",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "qeynos/Barthal.lua",
+   "npcName": "Barthal",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": true
+  },
+  {
+   "source": "peq-quests",
+   "file": "qeynos/Bassanio_Weekin.lua",
+   "npcName": "Bassanio Weekin",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": true
+  },
+  {
+   "source": "peq-quests",
+   "file": "qeynos/Behroe_Dlexon.lua",
+   "npcName": "Behroe Dlexon",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "qeynos/Belious_Naliedin.lua",
+   "npcName": "Belious Naliedin",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": true
+  },
+  {
+   "source": "peq-quests",
+   "file": "qeynos/Brin_Stolunger.lua",
+   "npcName": "Brin Stolunger",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "qeynos/Bruno_Barstomper.lua",
+   "npcName": "Bruno Barstomper",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": true
+  },
+  {
+   "source": "peq-quests",
+   "file": "qeynos/Byjan_Timbokker.lua",
+   "npcName": "Byjan Timbokker",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "qeynos/Caleah_Herblender.lua",
+   "npcName": "Caleah Herblender",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": true,
+   "signal": true
+  },
+  {
+   "source": "peq-quests",
+   "file": "qeynos/campday.lua",
+   "npcName": "campday",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "qeynos/campnight.lua",
+   "npcName": "campnight",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "qeynos/Captain_Rohand.lua",
+   "npcName": "Captain Rohand",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "qeynos/Captain_Tillin.lua",
+   "npcName": "Captain Tillin",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": true
+  },
+  {
+   "source": "peq-quests",
+   "file": "qeynos/Cassius_Messus.lua",
+   "npcName": "Cassius Messus",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "qeynos/Chesgard_Sydwen.lua",
+   "npcName": "Chesgard Sydwen",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "qeynos/Daedet_Losaren.lua",
+   "npcName": "Daedet Losaren",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "qeynos/Daenor_Casthopur.lua",
+   "npcName": "Daenor Casthopur",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "qeynos/Danaria_Hollin.lua",
+   "npcName": "Danaria Hollin",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": true
+  },
+  {
+   "source": "peq-quests",
+   "file": "qeynos/Den_Magason.lua",
+   "npcName": "Den Magason",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "qeynos/Dionna.lua",
+   "npcName": "Dionna",
+   "say": false,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "qeynos/Dravel_Axethrasher.lua",
+   "npcName": "Dravel Axethrasher",
+   "say": false,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "qeynos/Drawna_Opimsor.lua",
+   "npcName": "Drawna Opimsor",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": true
+  },
+  {
+   "source": "peq-quests",
+   "file": "qeynos/Earron_Huntlan.lua",
+   "npcName": "Earron Huntlan",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "qeynos/Ebon_Strongbear.lua",
+   "npcName": "Ebon Strongbear",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "qeynos/Edvard_Tommels.lua",
+   "npcName": "Edvard Tommels",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "qeynos/Endric.lua",
+   "npcName": "Endric",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "qeynos/Eracon_Krengon.lua",
+   "npcName": "Eracon Krengon",
+   "say": false,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "qeynos/Eve_Marsinger.lua",
+   "npcName": "Eve Marsinger",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "qeynos/Executioner.lua",
+   "npcName": "Executioner",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": true
+  },
+  {
+   "source": "peq-quests",
+   "file": "qeynos/Exterminator_Rasmon.lua",
+   "npcName": "Exterminator Rasmon",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "qeynos/Faren.lua",
+   "npcName": "Faren",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": true,
+   "signal": true
+  },
+  {
+   "source": "peq-quests",
+   "file": "qeynos/Fhara_Semhart.lua",
+   "npcName": "Fhara Semhart",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "qeynos/Fish_Ranamer.lua",
+   "npcName": "Fish Ranamer",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "qeynos/Gahlith_Wrannstad.lua",
+   "npcName": "Gahlith Wrannstad",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "qeynos/Gahna_Salbeen.lua",
+   "npcName": "Gahna Salbeen",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": true
+  },
+  {
+   "source": "peq-quests",
+   "file": "qeynos/Gash_Flockwalker.lua",
+   "npcName": "Gash Flockwalker",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "qeynos/Gehna_Solbenya.lua",
+   "npcName": "Gehna Solbenya",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "qeynos/Gharin.lua",
+   "npcName": "Gharin",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "qeynos/Ginleen_Harltop.lua",
+   "npcName": "Ginleen Harltop",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "qeynos/Grahan_Rothkar.lua",
+   "npcName": "Grahan Rothkar",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "qeynos/Guard_Augos.lua",
+   "npcName": "Guard Augos",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "qeynos/Guard_Beren.lua",
+   "npcName": "Guard Beren",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": true
+  },
+  {
+   "source": "peq-quests",
+   "file": "qeynos/Guard_Calik.lua",
+   "npcName": "Guard Calik",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "qeynos/Guard_Corshin.lua",
+   "npcName": "Guard Corshin",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": true
+  },
+  {
+   "source": "peq-quests",
+   "file": "qeynos/Guard_Cyrillian.lua",
+   "npcName": "Guard Cyrillian",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": true
+  },
+  {
+   "source": "peq-quests",
+   "file": "qeynos/Guard_Dunix.lua",
+   "npcName": "Guard Dunix",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": true
+  },
+  {
+   "source": "peq-quests",
+   "file": "qeynos/Guard_Forbly.lua",
+   "npcName": "Guard Forbly",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": true
+  },
+  {
+   "source": "peq-quests",
+   "file": "qeynos/Guard_Jerith.lua",
+   "npcName": "Guard Jerith",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": true
+  },
+  {
+   "source": "peq-quests",
+   "file": "qeynos/Guard_Kwint.lua",
+   "npcName": "Guard Kwint",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "qeynos/Guard_Lasen.lua",
+   "npcName": "Guard Lasen",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "qeynos/Guard_Mezzt.lua",
+   "npcName": "Guard Mezzt",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": true
+  },
+  {
+   "source": "peq-quests",
+   "file": "qeynos/Guard_Naret.lua",
+   "npcName": "Guard Naret",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "qeynos/Guard_Oleph.lua",
+   "npcName": "Guard Oleph",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "qeynos/Guard_Perin.lua",
+   "npcName": "Guard Perin",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "qeynos/Guard_Phaeton.lua",
+   "npcName": "Guard Phaeton",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": true
+  },
+  {
+   "source": "peq-quests",
+   "file": "qeynos/Guard_Quedal.lua",
+   "npcName": "Guard Quedal",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "qeynos/Guard_Relam.lua",
+   "npcName": "Guard Relam",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "qeynos/Guard_Sylus.lua",
+   "npcName": "Guard Sylus",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "qeynos/Guard_Tyrak.lua",
+   "npcName": "Guard Tyrak",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "qeynos/Guard_Urius.lua",
+   "npcName": "Guard Urius",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "qeynos/Guard_Wenbie.lua",
+   "npcName": "Guard Wenbie",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "qeynos/Hansl_Bigroon.lua",
+   "npcName": "Hansl Bigroon",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "qeynos/Indaria.lua",
+   "npcName": "Indaria",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "qeynos/Jalorin_Tar-Visgur.lua",
+   "npcName": "Jalorin Tar-Visgur",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "qeynos/Joffrey_Clay.lua",
+   "npcName": "Joffrey Clay",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "qeynos/Juegile_Sohgohm.lua",
+   "npcName": "Juegile Sohgohm",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "qeynos/Jusean_Evanesque.lua",
+   "npcName": "Jusean Evanesque",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "qeynos/Karn_Tassen.lua",
+   "npcName": "Karn Tassen",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": true
+  },
+  {
+   "source": "peq-quests",
+   "file": "qeynos/Kasine_Paegra.lua",
+   "npcName": "Kasine Paegra",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "qeynos/Kazlo_Naedra.lua",
+   "npcName": "Kazlo Naedra",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "qeynos/Kinloc_Flamepaw.lua",
+   "npcName": "Kinloc Flamepaw",
+   "say": false,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "qeynos/Klieb_Torne.lua",
+   "npcName": "Klieb Torne",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": true,
+   "signal": true
+  },
+  {
+   "source": "peq-quests",
+   "file": "qeynos/Lanhern_Firepride.lua",
+   "npcName": "Lanhern Firepride",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "qeynos/Lieutenant_Arathur.lua",
+   "npcName": "Lieutenant Arathur",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "qeynos/Lomarc.lua",
+   "npcName": "Lomarc",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "qeynos/Lord_Mrallon.lua",
+   "npcName": "Lord Mrallon",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "qeynos/Madame_Serena.lua",
+   "npcName": "Madame Serena",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "qeynos/Marlin_Bizmite.lua",
+   "npcName": "Marlin Bizmite",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "qeynos/Mar_Sedder.lua",
+   "npcName": "Mar Sedder",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "qeynos/McNeal_Jocub.lua",
+   "npcName": "McNeal Jocub",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": true
+  },
+  {
+   "source": "peq-quests",
+   "file": "qeynos/Menkes_Tabolet.lua",
+   "npcName": "Menkes Tabolet",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "qeynos/Mespha_Tevalian.lua",
+   "npcName": "Mespha Tevalian",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "qeynos/Micc_Koter.lua",
+   "npcName": "Micc Koter",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": true
+  },
+  {
+   "source": "peq-quests",
+   "file": "qeynos/Miltiades_Tal-Azroth.lua",
+   "npcName": "Miltiades Tal-Azroth",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "qeynos/Moran_Smith.lua",
+   "npcName": "Moran Smith",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": true
+  },
+  {
+   "source": "peq-quests",
+   "file": "qeynos/Morty_Prysmith.lua",
+   "npcName": "Morty Prysmith",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "qeynos/Nesiff_Tallaherd.lua",
+   "npcName": "Nesiff Tallaherd",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "qeynos/Nindle_Hogster.lua",
+   "npcName": "Nindle Hogster",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "qeynos/Nostahla_Westfend.lua",
+   "npcName": "Nostahla Westfend",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "qeynos/player.lua",
+   "npcName": "player",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "qeynos/Rabley_Trumend.lua",
+   "npcName": "Rabley Trumend",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "qeynos/Raffel_Minnmorn.lua",
+   "npcName": "Raffel Minnmorn",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "qeynos/Raz_The_Rat_Misk.lua",
+   "npcName": "Raz The Rat Misk",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "qeynos/Renic_Losaren.lua",
+   "npcName": "Renic Losaren",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "qeynos/Runethar_Hamest.lua",
+   "npcName": "Runethar Hamest",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": true
+  },
+  {
+   "source": "peq-quests",
+   "file": "qeynos/Sansa_Nusk.lua",
+   "npcName": "Sansa Nusk",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "qeynos/script_init.lua",
+   "npcName": "script init",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "qeynos/Solani_Dayadil.lua",
+   "npcName": "Solani Dayadil",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": true
+  },
+  {
+   "source": "peq-quests",
+   "file": "qeynos/Sollari_Bekines.lua",
+   "npcName": "Sollari Bekines",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "qeynos/Soulbinder_Novalu.lua",
+   "npcName": "Soulbinder Novalu",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "qeynos/Sunsa_Jocub.lua",
+   "npcName": "Sunsa Jocub",
+   "say": false,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "qeynos/Tabure_Ahendle.lua",
+   "npcName": "Tabure Ahendle",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "qeynos/Tasya_Huntlan.lua",
+   "npcName": "Tasya Huntlan",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": true
+  },
+  {
+   "source": "peq-quests",
+   "file": "qeynos/Ton_Firepride.lua",
+   "npcName": "Ton Firepride",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "qeynos/Tralyn_Marsinger.lua",
+   "npcName": "Tralyn Marsinger",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "qeynos/Trumpy_Irontoe.lua",
+   "npcName": "Trumpy Irontoe",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "qeynos/Umvera_Dekash.lua",
+   "npcName": "Umvera Dekash",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "qeynos/Unsar_Koldhagon.lua",
+   "npcName": "Unsar Koldhagon",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "qeynos/Vansted_Rohenga.lua",
+   "npcName": "Vansted Rohenga",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "qeynos/Vicus_Nonad.lua",
+   "npcName": "Vicus Nonad",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "qeynos/Voleen_Tassen.lua",
+   "npcName": "Voleen Tassen",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "qeynos/Warehnn_Awlne.lua",
+   "npcName": "Warehnn Awlne",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "qeynos/Wolten_Grafe.lua",
+   "npcName": "Wolten Grafe",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "qeynos/Wrin_Liltin.lua",
+   "npcName": "Wrin Liltin",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "qeynos/Wylin_Dodmil.lua",
+   "npcName": "Wylin Dodmil",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "qeynos/Xantomo_Salmor.lua",
+   "npcName": "Xantomo Salmor",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "qeynos/Yakem_Oreslinger.lua",
+   "npcName": "Yakem Oreslinger",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "qeynos/Zamel.lua",
+   "npcName": "Zamel",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": true,
+   "signal": false
+  }
+ ],
+ "issues": []
+}

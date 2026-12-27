@@ -1,0 +1,317 @@
+{
+ "schemaVersion": 1,
+ "zone": "oasis",
+ "stats": {
+  "takpPoints": 165,
+  "takpGroups": 28,
+  "takpGrids": 2,
+  "takpWaypoints": 239,
+  "peqPoints": 156,
+  "peqGrids": 99,
+  "samePlace": 42,
+  "multiEntryGroups": 11,
+  "linkedPools": 0,
+  "rares": 10,
+  "laterOnlyPoints": 4,
+  "flaggedPoints": 0,
+  "byKind": {
+   "animal": 74,
+   "mob": 76,
+   "named": 6,
+   "merchant": 7,
+   "trainer": 1,
+   "invisibleTrigger": 1
+  },
+  "issues": {
+   "weightSum": 3,
+   "floorMismatch": 15
+  }
+ },
+ "transform": {
+  "method": "share of spawn points with a surface 10 below to 3 above the origin in the extracted collision mesh, for all 8 axis conventions",
+  "verified": true,
+  "best": {
+   "sceneX": "-y",
+   "sceneZ": "x",
+   "supported": 148,
+   "tested": 165
+  },
+  "runnerUp": {
+   "sceneX": "y",
+   "sceneZ": "x",
+   "supported": 37
+  },
+  "recommendedGameMetres": "(-y, z, x) * 0.3048"
+ },
+ "crossCheck": {
+  "eqAtlas": {
+   "url": "https://eqatlas.ca/oasis",
+   "textDate": null,
+   "mapDate": null,
+   "maintainerUpdated": "Aug 25th, 2020",
+   "types": [
+    "Pumas",
+    "Sand Scarabs",
+    "Dune Tarantulas",
+    "Desert Madmen",
+    "Lesser Mummies",
+    "Shriveled Mummies",
+    "Crypt Mummies",
+    "Ghouls",
+    "Dry Bone Skeletons",
+    "Crocodiles",
+    "Caimans",
+    "Deepwater Caimans",
+    "Deepwater Crocodiles",
+    "Orc Warriors",
+    "Orc  Priests",
+    "Deepwater Goblins",
+    "Sand Giants",
+    "Spectres"
+   ],
+   "notable": [
+    "Cazel",
+    "Hatar",
+    "Lockjaw",
+    "Young Ronin"
+   ],
+   "unmatchedTypes": [
+    "Lesser Mummies",
+    "Dry Bone Skeletons"
+   ],
+   "unmatchedNotable": []
+  },
+  "eqlWiki": {
+   "url": "https://eqlwiki.com/Oasis_of_Marr",
+   "zoneSpawnTimer": "6:40",
+   "unmatchedNotable": []
+  },
+  "wikiTimerTable": "16:30",
+  "modalRespawnSeconds": 280
+ },
+ "scriptedSpawns": [],
+ "scripts": [
+  {
+   "source": "takp-quests",
+   "file": "oasis/Barrel_Barge.lua",
+   "npcName": "Barrel Barge",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "oasis/Muckskimmer.lua",
+   "npcName": "Muckskimmer",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "oasis/player.lua",
+   "npcName": "player",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "oasis/Synthan.lua",
+   "npcName": "Synthan",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "oasis/Taldrik_Stumpystout.lua",
+   "npcName": "Taldrik Stumpystout",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "oasis/#Translocator_Tradil.pl",
+   "npcName": "Translocator Tradil",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "oasis/#_#_2.pl",
+   "npcName": "#",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "oasis/a_Dervish_Cutthroat.lua",
+   "npcName": "a Dervish Cutthroat",
+   "say": false,
+   "trade": false,
+   "death": true,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "oasis/a_Dervish_Thug.lua",
+   "npcName": "a Dervish Thug",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "oasis/a_wayward_kiraikuei.lua",
+   "npcName": "a wayward kiraikuei",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "oasis/player.lua",
+   "npcName": "player",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "oasis/script_init.lua",
+   "npcName": "script init",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "oasis/Taldrik_Stumpystout.lua",
+   "npcName": "Taldrik Stumpystout",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  }
+ ],
+ "issues": [
+  {
+   "code": "weightSum",
+   "ref": "takp:g222278",
+   "detail": "raw weights total 102"
+  },
+  {
+   "code": "weightSum",
+   "ref": "takp:g222277",
+   "detail": "raw weights total 105"
+  },
+  {
+   "code": "weightSum",
+   "ref": "takp:g37069",
+   "detail": "raw weights total 105"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:342962",
+   "detail": "z -6.1, surfaces [-261.9,-26.8,675.7]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:342975",
+   "detail": "z -4.6, surfaces [-261.9,-25.2,-17.8,675.7]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:342977",
+   "detail": "z -5.2, surfaces [-261.9,-26.8,675.7]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:343024",
+   "detail": "z 28, surfaces [-261.9,10.6,675.7]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:343028",
+   "detail": "z 55.7, surfaces [-261.9,2.4,44.2,675.7]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:343043",
+   "detail": "z -4, surfaces [-261.9,-36.7,675.7]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:343044",
+   "detail": "z -4, surfaces [-261.9,-36.7,675.7]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:343110",
+   "detail": "z -5.9, surfaces [-261.9,-23.4,675.7]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:343111",
+   "detail": "z 24, surfaces [-261.9,9.9,675.7]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:343113",
+   "detail": "z 11.6, surfaces [-261.9,1.1,675.7]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:343114",
+   "detail": "z 0, surfaces [-261.9,-14,675.7]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:1143",
+   "detail": "z -5, surfaces [-261.9,-36.4,675.7]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:11387",
+   "detail": "z 24.38, surfaces [-261.9,12.7,675.7]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:11474",
+   "detail": "z 34.38, surfaces [-261.9,24.3,675.7]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:11480",
+   "detail": "z -47.63, surfaces [-261.9,-64.1,675.7]"
+  }
+ ]
+}

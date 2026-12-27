@@ -1,0 +1,1396 @@
+{
+ "schemaVersion": 1,
+ "zone": "steamfont",
+ "stats": {
+  "takpPoints": 309,
+  "takpGroups": 76,
+  "takpGrids": 24,
+  "takpWaypoints": 1038,
+  "peqPoints": 308,
+  "peqGrids": 176,
+  "samePlace": 86,
+  "multiEntryGroups": 26,
+  "linkedPools": 0,
+  "rares": 34,
+  "laterOnlyPoints": 27,
+  "flaggedPoints": 0,
+  "byKind": {
+   "mob": 187,
+   "named": 21,
+   "guard": 7,
+   "questNpc": 11,
+   "animal": 70,
+   "merchant": 12,
+   "invisibleTrigger": 1
+  },
+  "issues": {
+   "weightSum": 7,
+   "floorMismatch": 2,
+   "duplicatePoint": 2
+  }
+ },
+ "transform": {
+  "method": "share of spawn points with a surface 10 below to 3 above the origin in the extracted collision mesh, for all 8 axis conventions",
+  "verified": true,
+  "best": {
+   "sceneX": "-y",
+   "sceneZ": "x",
+   "supported": 308,
+   "tested": 309
+  },
+  "runnerUp": {
+   "sceneX": "x",
+   "sceneZ": "-y",
+   "supported": 107
+  },
+  "recommendedGameMetres": "(-y, z, x) * 0.3048"
+ },
+ "crossCheck": {
+  "eqAtlas": {
+   "url": "https://eqatlas.ca/steamfont",
+   "textDate": null,
+   "mapDate": null,
+   "maintainerUpdated": "Aug 26th, 2020",
+   "types": [
+    "Large Rats",
+    "Snakes",
+    "Spiderlings",
+    "Kobold Pups",
+    "Kobold Scouts",
+    "Kobolds",
+    "Kobold Shamans",
+    "Decaying Skeletons",
+    "Dwarf Skeletons",
+    "Skeletons",
+    "Rogue  Cleaners",
+    "Rogue Clockworks",
+    "Clockwork Spiders",
+    "Plague Rats",
+    "Giant  Diseased Rats",
+    "Pumas",
+    "Young Ebon Drakes",
+    "Giant Clockwork Spiders",
+    "Harpies",
+    "Earth Elementals",
+    "Ebon Drakes",
+    "Minotaurs",
+    "Minotaur Guards",
+    "Minotaur Sentry",
+    "Minotaur Lord",
+    "Minotaur Hero"
+   ],
+   "notable": [
+    "several by the Windmills",
+    "Feddi Dooger",
+    "Kobold Missionary",
+    "Meldrath",
+    "Minotaur Hero",
+    "Minotaur Lord"
+   ],
+   "unmatchedTypes": [
+    "Snakes",
+    "Clockwork Spiders",
+    "Giant Clockwork Spiders",
+    "Minotaur Hero"
+   ],
+   "unmatchedNotable": [
+    "several by the Windmills",
+    "Minotaur Hero"
+   ]
+  },
+  "eqlWiki": {
+   "url": "https://eqlwiki.com/Steamfont_Mountains",
+   "zoneSpawnTimer": null,
+   "unmatchedNotable": [
+    "Minotaur Hero",
+    "Renux Herkanor"
+   ]
+  },
+  "wikiTimerTable": "6:40",
+  "modalRespawnSeconds": 270
+ },
+ "scriptedSpawns": [
+  {
+   "call": "unique_spawn",
+   "npcTypeId": 56005,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 2,
+   "source": "takp-quests",
+   "file": "steamfont/#Cargo_Clockwork.lua",
+   "name": "Driver Bryggin"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 56003,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 8,
+   "source": "takp-quests",
+   "file": "steamfont/a_female_rat.lua",
+   "name": "a diseased female rat"
+  },
+  {
+   "call": "unique_spawn",
+   "npcTypeId": 56152,
+   "grid": 28,
+   "x": -1294,
+   "y": 1360,
+   "z": -103,
+   "heading": null,
+   "line": 6,
+   "source": "takp-quests",
+   "file": "steamfont/a_minotaur_slaver.lua",
+   "name": "Minotaur Hero"
+  },
+  {
+   "call": "unique_spawn",
+   "npcTypeId": 56178,
+   "grid": 0,
+   "x": 30,
+   "y": -700,
+   "z": -109,
+   "heading": 62,
+   "line": 30,
+   "source": "takp-quests",
+   "file": "steamfont/Cargo_Clockwork.lua",
+   "name": "Hector the highway bandit"
+  },
+  {
+   "call": "unique_spawn",
+   "npcTypeId": 56179,
+   "grid": 0,
+   "x": 95,
+   "y": -732,
+   "z": -108,
+   "heading": 240,
+   "line": 31,
+   "source": "takp-quests",
+   "file": "steamfont/Cargo_Clockwork.lua",
+   "name": "Renaldo the highway bandit"
+  },
+  {
+   "call": "unique_spawn",
+   "npcTypeId": 56180,
+   "grid": 0,
+   "x": 53,
+   "y": -615,
+   "z": -107,
+   "heading": 113,
+   "line": 32,
+   "source": "takp-quests",
+   "file": "steamfont/Cargo_Clockwork.lua",
+   "name": "Jerald the highway bandit"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 56086,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 4,
+   "source": "takp-quests",
+   "file": "steamfont/diseased_female_rat.lua",
+   "name": "a young plague rat"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 56086,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 5,
+   "source": "takp-quests",
+   "file": "steamfont/diseased_female_rat.lua",
+   "name": "a young plague rat"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 56086,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 6,
+   "source": "takp-quests",
+   "file": "steamfont/diseased_female_rat.lua",
+   "name": "a young plague rat"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 56086,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 7,
+   "source": "takp-quests",
+   "file": "steamfont/diseased_female_rat.lua",
+   "name": "a young plague rat"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 56086,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 8,
+   "source": "takp-quests",
+   "file": "steamfont/diseased_female_rat.lua",
+   "name": "a young plague rat"
+  },
+  {
+   "call": "unique_spawn",
+   "npcTypeId": 56150,
+   "grid": 0,
+   "x": -836,
+   "y": 1385,
+   "z": -110,
+   "heading": 128,
+   "line": 23,
+   "source": "takp-quests",
+   "file": "steamfont/Ennixy_Frennor.lua",
+   "name": "Crusader Swiftmoon"
+  },
+  {
+   "call": "unique_spawn",
+   "npcTypeId": 56152,
+   "grid": 28,
+   "x": -1294,
+   "y": 1360,
+   "z": -103,
+   "heading": null,
+   "line": 6,
+   "source": "takp-quests",
+   "file": "steamfont/minotaur_slaver.lua",
+   "name": "Minotaur Hero"
+  },
+  {
+   "call": "unique_spawn",
+   "npcTypeId": 56172,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 26,
+   "source": "takp-quests",
+   "file": "steamfont/Yendar_Starpyre.lua",
+   "name": "Renux Herkanor"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 448203,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 12,
+   "source": "peq-quests",
+   "file": "steamfont/#Findleznax_Grimblewimbus.lua",
+   "name": null
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 56173,
+   "grid": 0,
+   "x": 700,
+   "y": -1224.3,
+   "z": -107.9,
+   "heading": 125.4,
+   "line": 15,
+   "source": "peq-quests",
+   "file": "steamfont/#Meldraths_Paige.pl",
+   "name": null
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 56173,
+   "grid": 0,
+   "x": 650,
+   "y": -1224.3,
+   "z": -108.9,
+   "heading": 125.4,
+   "line": 16,
+   "source": "peq-quests",
+   "file": "steamfont/#Meldraths_Paige.pl",
+   "name": null
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 56173,
+   "grid": 0,
+   "x": 600,
+   "y": -1224.3,
+   "z": -108.9,
+   "heading": 125.4,
+   "line": 17,
+   "source": "peq-quests",
+   "file": "steamfont/#Meldraths_Paige.pl",
+   "name": null
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 56173,
+   "grid": 0,
+   "x": 550,
+   "y": -1224.3,
+   "z": -107.9,
+   "heading": 125.4,
+   "line": 18,
+   "source": "peq-quests",
+   "file": "steamfont/#Meldraths_Paige.pl",
+   "name": null
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 56173,
+   "grid": 0,
+   "x": 500,
+   "y": -1224.3,
+   "z": -107.9,
+   "heading": 125.4,
+   "line": 19,
+   "source": "peq-quests",
+   "file": "steamfont/#Meldraths_Paige.pl",
+   "name": null
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 56173,
+   "grid": 0,
+   "x": 450,
+   "y": -1224.3,
+   "z": -107.9,
+   "heading": 125.4,
+   "line": 20,
+   "source": "peq-quests",
+   "file": "steamfont/#Meldraths_Paige.pl",
+   "name": null
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 56174,
+   "grid": 0,
+   "x": 700,
+   "y": -1224.3,
+   "z": -107.9,
+   "heading": 125.4,
+   "line": 28,
+   "source": "peq-quests",
+   "file": "steamfont/#Meldraths_Paige.pl",
+   "name": null
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 56174,
+   "grid": 0,
+   "x": 600,
+   "y": -1224.3,
+   "z": -108.9,
+   "heading": 125.4,
+   "line": 29,
+   "source": "peq-quests",
+   "file": "steamfont/#Meldraths_Paige.pl",
+   "name": null
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 56174,
+   "grid": 0,
+   "x": 450,
+   "y": -1224.3,
+   "z": -107.9,
+   "heading": 125.4,
+   "line": 30,
+   "source": "peq-quests",
+   "file": "steamfont/#Meldraths_Paige.pl",
+   "name": null
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 56175,
+   "grid": 0,
+   "x": 600,
+   "y": -1224.3,
+   "z": -108.9,
+   "heading": 125.4,
+   "line": 38,
+   "source": "peq-quests",
+   "file": "steamfont/#Meldraths_Paige.pl",
+   "name": null
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 448200,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 6,
+   "source": "peq-quests",
+   "file": "steamfont/a_decomposing_body.lua",
+   "name": null
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 56148,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 13,
+   "source": "peq-quests",
+   "file": "steamfont/a_female_rat.pl",
+   "name": "diseased female rat"
+  },
+  {
+   "call": "unique_spawn",
+   "npcTypeId": 56152,
+   "grid": 177,
+   "x": -1294,
+   "y": 1360,
+   "z": -103,
+   "heading": null,
+   "line": 10,
+   "source": "peq-quests",
+   "file": "steamfont/a_minotaur_slaver.pl",
+   "name": "Minotaur Hero"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": null,
+   "grid": 0,
+   "x": 30,
+   "y": -700,
+   "z": -109,
+   "heading": 124,
+   "line": 39,
+   "source": "peq-quests",
+   "file": "steamfont/Cargo_Clockwork.pl",
+   "name": null
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": null,
+   "grid": 0,
+   "x": 95,
+   "y": -732,
+   "z": -108,
+   "heading": 480,
+   "line": 44,
+   "source": "peq-quests",
+   "file": "steamfont/Cargo_Clockwork.pl",
+   "name": null
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": null,
+   "grid": 0,
+   "x": 53,
+   "y": -615,
+   "z": -107,
+   "heading": 226,
+   "line": 49,
+   "source": "peq-quests",
+   "file": "steamfont/Cargo_Clockwork.pl",
+   "name": null
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 56086,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 4,
+   "source": "peq-quests",
+   "file": "steamfont/diseased_female_rat.pl",
+   "name": "a young plague rat"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 56086,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 5,
+   "source": "peq-quests",
+   "file": "steamfont/diseased_female_rat.pl",
+   "name": "a young plague rat"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 56086,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 6,
+   "source": "peq-quests",
+   "file": "steamfont/diseased_female_rat.pl",
+   "name": "a young plague rat"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 56086,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 7,
+   "source": "peq-quests",
+   "file": "steamfont/diseased_female_rat.pl",
+   "name": "a young plague rat"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 56086,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 8,
+   "source": "peq-quests",
+   "file": "steamfont/diseased_female_rat.pl",
+   "name": "a young plague rat"
+  },
+  {
+   "call": "unique_spawn",
+   "npcTypeId": 56150,
+   "grid": 0,
+   "x": -836,
+   "y": 1385,
+   "z": -110,
+   "heading": 256,
+   "line": 11,
+   "source": "peq-quests",
+   "file": "steamfont/Ennixy_Frennor.pl",
+   "name": "Crusader Swiftmoon"
+  },
+  {
+   "call": "unique_spawn",
+   "npcTypeId": 56152,
+   "grid": 177,
+   "x": -1294,
+   "y": 1360,
+   "z": -103,
+   "heading": null,
+   "line": 10,
+   "source": "peq-quests",
+   "file": "steamfont/minotaur_slaver.pl",
+   "name": "Minotaur Hero"
+  },
+  {
+   "call": "unique_spawn",
+   "npcTypeId": 56161,
+   "grid": 0,
+   "x": -2179,
+   "y": 1319,
+   "z": -101.2,
+   "heading": null,
+   "line": 13,
+   "source": "peq-quests",
+   "file": "steamfont/minotaur_slaver.pl",
+   "name": "Minotaur Lord"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 283157,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 5,
+   "source": "peq-quests",
+   "file": "steamfont/player.lua",
+   "name": null
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 56172,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 41,
+   "source": "peq-quests",
+   "file": "steamfont/Yendar_Starpyre.pl",
+   "name": "Renux Herkanor"
+  }
+ ],
+ "scripts": [
+  {
+   "source": "takp-quests",
+   "file": "steamfont/#Cargo_Clockwork.lua",
+   "npcName": "Cargo Clockwork",
+   "say": false,
+   "trade": false,
+   "death": true,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "steamfont/a_female_rat.lua",
+   "npcName": "a female rat",
+   "say": false,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "steamfont/a_minotaur_slaver.lua",
+   "npcName": "a minotaur slaver",
+   "say": false,
+   "trade": false,
+   "death": true,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "steamfont/Brona_Frugrin.lua",
+   "npcName": "Brona Frugrin",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "steamfont/Byrola_Bendil.lua",
+   "npcName": "Byrola Bendil",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "steamfont/Cargo_Clockwork.lua",
+   "npcName": "Cargo Clockwork",
+   "say": false,
+   "trade": false,
+   "death": true,
+   "timer": false,
+   "signal": true
+  },
+  {
+   "source": "takp-quests",
+   "file": "steamfont/cargo_trigger.lua",
+   "npcName": "cargo trigger",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "steamfont/Charlotte.lua",
+   "npcName": "Charlotte",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": true
+  },
+  {
+   "source": "takp-quests",
+   "file": "steamfont/Crusader_Swiftmoon.lua",
+   "npcName": "Crusader Swiftmoon",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "steamfont/diseased_female_rat.lua",
+   "npcName": "diseased female rat",
+   "say": false,
+   "trade": false,
+   "death": true,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "steamfont/Driver_Bryggin.lua",
+   "npcName": "Driver Bryggin",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "steamfont/Ennixy_Frennor.lua",
+   "npcName": "Ennixy Frennor",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "steamfont/Feddi_Dooger.lua",
+   "npcName": "Feddi Dooger",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "steamfont/Fodin_Frugrin.lua",
+   "npcName": "Fodin Frugrin",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "steamfont/Forpar_Fizfla.lua",
+   "npcName": "Forpar Fizfla",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "steamfont/Frugo_Prigdish.lua",
+   "npcName": "Frugo Prigdish",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "steamfont/Genda_Minyte.lua",
+   "npcName": "Genda Minyte",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "steamfont/Hector_the_highway_bandit.lua",
+   "npcName": "Hector the highway bandit",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": true
+  },
+  {
+   "source": "takp-quests",
+   "file": "steamfont/Jerald_the_highway_bandit.lua",
+   "npcName": "Jerald the highway bandit",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": true
+  },
+  {
+   "source": "takp-quests",
+   "file": "steamfont/Jogl_Doobraugh.lua",
+   "npcName": "Jogl Doobraugh",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "steamfont/minotaur_slaver.lua",
+   "npcName": "minotaur slaver",
+   "say": false,
+   "trade": false,
+   "death": true,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "steamfont/Nilit_Druzlit.lua",
+   "npcName": "Nilit Druzlit",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "steamfont/Phiz_Frugrin.lua",
+   "npcName": "Phiz Frugrin",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "steamfont/Renaldo_the_highway_bandit.lua",
+   "npcName": "Renaldo the highway bandit",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": true
+  },
+  {
+   "source": "takp-quests",
+   "file": "steamfont/Renux_Herkanor.lua",
+   "npcName": "Renux Herkanor",
+   "say": true,
+   "trade": false,
+   "death": true,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "steamfont/rogue_cleaner.lua",
+   "npcName": "rogue cleaner",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "steamfont/Tindo_Frugrin.lua",
+   "npcName": "Tindo Frugrin",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "steamfont/Watchman_Halv.lua",
+   "npcName": "Watchman Halv",
+   "say": false,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": true
+  },
+  {
+   "source": "takp-quests",
+   "file": "steamfont/Watchman_Mylz.lua",
+   "npcName": "Watchman Mylz",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "steamfont/Yendar_Starpyre.lua",
+   "npcName": "Yendar Starpyre",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "steamfont/Zondo_Hyzill.lua",
+   "npcName": "Zondo Hyzill",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "steamfont/#Biddliss_Sperandu.pl",
+   "npcName": "Biddliss Sperandu",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "steamfont/#Findleznax_Grimblewimbus.lua",
+   "npcName": "Findleznax Grimblewimbus",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "steamfont/#Meldraths_Paige.pl",
+   "npcName": "Meldraths Paige",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "steamfont/#Renux_Herkanor.lua",
+   "npcName": "Renux Herkanor",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "steamfont/#Smith_Numden.pl",
+   "npcName": "Smith Numden",
+   "say": false,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "steamfont/a_decomposing_body.lua",
+   "npcName": "a decomposing body",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "steamfont/a_female_rat.pl",
+   "npcName": "a female rat",
+   "say": false,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "steamfont/a_minotaur_slaver.pl",
+   "npcName": "a minotaur slaver",
+   "say": false,
+   "trade": false,
+   "death": true,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "steamfont/Bigilam_Wantilans.lua",
+   "npcName": "Bigilam Wantilans",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "steamfont/Brona_Frugrin.pl",
+   "npcName": "Brona Frugrin",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "steamfont/Brynn_Tinkerton.pl",
+   "npcName": "Brynn Tinkerton",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "steamfont/Cargo_Clockwork.pl",
+   "npcName": "Cargo Clockwork",
+   "say": false,
+   "trade": false,
+   "death": true,
+   "timer": true,
+   "signal": true
+  },
+  {
+   "source": "peq-quests",
+   "file": "steamfont/Charlotte.pl",
+   "npcName": "Charlotte",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": true
+  },
+  {
+   "source": "peq-quests",
+   "file": "steamfont/Crusader_Swiftmoon.pl",
+   "npcName": "Crusader Swiftmoon",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "steamfont/diseased_female_rat.pl",
+   "npcName": "diseased female rat",
+   "say": false,
+   "trade": false,
+   "death": true,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "steamfont/Ennixy_Frennor.pl",
+   "npcName": "Ennixy Frennor",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "steamfont/Fodin_Frugrin.pl",
+   "npcName": "Fodin Frugrin",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "steamfont/Forpar_Fizfla.pl",
+   "npcName": "Forpar Fizfla",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "steamfont/Genda_Minyte.pl",
+   "npcName": "Genda Minyte",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "steamfont/Godbin_Strumharp.lua",
+   "npcName": "Godbin Strumharp",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "steamfont/Greeble_Blacktoe.lua",
+   "npcName": "Greeble Blacktoe",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "steamfont/Hector_the_highway_bandit.pl",
+   "npcName": "Hector the highway bandit",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": true
+  },
+  {
+   "source": "peq-quests",
+   "file": "steamfont/Inactive_Clockwork.pl",
+   "npcName": "Inactive Clockwork",
+   "say": false,
+   "trade": true,
+   "death": true,
+   "timer": true,
+   "signal": true
+  },
+  {
+   "source": "peq-quests",
+   "file": "steamfont/Jerald_the_highway_bandit.pl",
+   "npcName": "Jerald the highway bandit",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": true
+  },
+  {
+   "source": "peq-quests",
+   "file": "steamfont/Jogl_Doobraugh.pl",
+   "npcName": "Jogl Doobraugh",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "steamfont/Metallurgist_Mirakzin.pl",
+   "npcName": "Metallurgist Mirakzin",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "steamfont/Minotaur_Hero.pl",
+   "npcName": "Minotaur Hero",
+   "say": false,
+   "trade": false,
+   "death": true,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "steamfont/Minotaur_Lord.pl",
+   "npcName": "Minotaur Lord",
+   "say": false,
+   "trade": false,
+   "death": true,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "steamfont/minotaur_slaver.pl",
+   "npcName": "minotaur slaver",
+   "say": false,
+   "trade": false,
+   "death": true,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "steamfont/Nilit_Druzlit.pl",
+   "npcName": "Nilit Druzlit",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "steamfont/Phiz_Frugrin.pl",
+   "npcName": "Phiz Frugrin",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "steamfont/player.lua",
+   "npcName": "player",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "steamfont/Renaldo_the_highway_bandit.pl",
+   "npcName": "Renaldo the highway bandit",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": true
+  },
+  {
+   "source": "peq-quests",
+   "file": "steamfont/Renux_Herkanor.pl",
+   "npcName": "Renux Herkanor",
+   "say": true,
+   "trade": false,
+   "death": true,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "steamfont/Tindo_Frugrin.pl",
+   "npcName": "Tindo Frugrin",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "steamfont/Watchman_Grep.pl",
+   "npcName": "Watchman Grep",
+   "say": false,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": true
+  },
+  {
+   "source": "peq-quests",
+   "file": "steamfont/Yama_Twerik.pl",
+   "npcName": "Yama Twerik",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": true,
+   "signal": true
+  },
+  {
+   "source": "peq-quests",
+   "file": "steamfont/Yendar_Starpyre.pl",
+   "npcName": "Yendar Starpyre",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  }
+ ],
+ "issues": [
+  {
+   "code": "weightSum",
+   "ref": "takp:g56019",
+   "detail": "raw weights total 200"
+  },
+  {
+   "code": "weightSum",
+   "ref": "takp:g56073",
+   "detail": "raw weights total 107"
+  },
+  {
+   "code": "weightSum",
+   "ref": "takp:g56006",
+   "detail": "raw weights total 200"
+  },
+  {
+   "code": "weightSum",
+   "ref": "takp:g56313",
+   "detail": "raw weights total 199"
+  },
+  {
+   "code": "weightSum",
+   "ref": "takp:g56084",
+   "detail": "raw weights total 150"
+  },
+  {
+   "code": "weightSum",
+   "ref": "takp:g56104",
+   "detail": "raw weights total 117"
+  },
+  {
+   "code": "weightSum",
+   "ref": "takp:g56105",
+   "detail": "raw weights total 200"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:368043",
+   "detail": "z 0, surfaces [-232,-94.4,668]"
+  },
+  {
+   "code": "duplicatePoint",
+   "ref": "takp:368096",
+   "detail": "same group and place as takp:353356"
+  },
+  {
+   "code": "duplicatePoint",
+   "ref": "takp:368097",
+   "detail": "same group and place as takp:353524"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:3386",
+   "detail": "z -110, surfaces [-232,-92.8,668]"
+  }
+ ]
+}

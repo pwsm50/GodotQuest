@@ -1,0 +1,17 @@
+{
+ "schemaVersion": 1,
+ "zone": "northkarana",
+ "axes": "server X, Y, Z",
+ "notes": "Landmark names from map labels and wiki keys come from later or modern sources. They describe a place, not proof that it looked the same in 1999.",
+ "exitCheck": {"mapExits":3,"agreeWithDatabase":3,"conflicting":[],"notStoredInDatabase":[],"mapLabelsRejected":false},
+ "lifts": [],
+ "landmarks": [
+  {"name":"zone line to The Western Plains of Karana","kind":"exit","x":3157.7,"y":-1416.7,"z":-4.7,"radius":325,"source":"map label"},
+  {"name":"zone line to The Eastern Plains of Karana","kind":"exit","x":-3060.4,"y":1.5,"z":-38.1,"radius":325,"source":"map label"},
+  {"name":"zone line to The Southern Plains of Karana","kind":"exit","x":1205.3,"y":-4464.4,"z":-35.2,"radius":325,"source":"map label"},
+  {"name":"zone line to Nexus","kind":"exit","x":1206,"y":-3686,"z":-7,"radius":325,"source":"takp zone_points"},
+  {"name":"Xanuusus the treant","kind":"place","x":512,"y":1330,"z":null,"radius":232,"source":"player map north_karana_lord_khan.jpg, printed /loc"},
+  {"name":"Druid circle","kind":"place","x":-1400,"y":-2700,"z":null,"radius":232,"source":"player map north_karana_lord_khan.jpg, printed /loc"},
+  {"name":"Gypsy camp","kind":"place","x":-180,"y":-650,"z":null,"radius":232,"source":"player map north_karana_lord_khan.jpg, printed /loc with an apparent misprint corrected"}
+ ]
+}

@@ -1,0 +1,613 @@
+{
+ "schemaVersion": 1,
+ "zone": "everfrost",
+ "stats": {
+  "takpPoints": 253,
+  "takpGroups": 48,
+  "takpGrids": 73,
+  "takpWaypoints": 2937,
+  "peqPoints": 13,
+  "peqGrids": 9,
+  "samePlace": 3,
+  "multiEntryGroups": 16,
+  "linkedPools": 0,
+  "rares": 27,
+  "laterOnlyPoints": 6,
+  "flaggedPoints": 0,
+  "byKind": {
+   "mob": 166,
+   "animal": 59,
+   "trainer": 1,
+   "merchant": 3,
+   "questNpc": 11,
+   "named": 8,
+   "guard": 4,
+   "invisibleTrigger": 1
+  },
+  "issues": {
+   "floorMismatch": 9
+  }
+ },
+ "transform": {
+  "method": "share of spawn points with a surface 10 below to 3 above the origin in the extracted collision mesh, for all 8 axis conventions",
+  "verified": true,
+  "best": {
+   "sceneX": "-y",
+   "sceneZ": "x",
+   "supported": 244,
+   "tested": 253
+  },
+  "runnerUp": {
+   "sceneX": "y",
+   "sceneZ": "x",
+   "supported": 26
+  },
+  "recommendedGameMetres": "(-y, z, x) * 0.3048"
+ },
+ "crossCheck": {
+  "eqAtlas": {
+   "url": "https://eqatlas.ca/everfrost",
+   "textDate": null,
+   "mapDate": null,
+   "maintainerUpdated": "Aug 16th, 2020",
+   "types": [
+    "Ice Goblin Whelps",
+    "Gnoll Pups",
+    "White Wolves",
+    "Snow Spiderlings",
+    "Polar  Bear Cubs",
+    "Skeletons",
+    "Snow Spiders (Large and Giant)",
+    "Polar Bears",
+    "Snow Leopards",
+    "Ice Goblin Scouts",
+    "Ice Goblin Shamans",
+    "Snow Orc Troopers",
+    "Snow Orc Mountaineers",
+    "Snow Orc Shamans",
+    "Mammoth Calves",
+    "Woolly Mammoth  Calves",
+    "Woolly Mammoths",
+    "Corrupt Mammoths",
+    "Tainted Mammoths",
+    "Vengeful  Lyricist",
+    "Vengeful Composer",
+    "Vengeful Soloist",
+    "Icebone Skeletons",
+    "Icy Orcs",
+    "Ice Giants"
+   ],
+   "notable": [
+    "Karg Icebear",
+    "Lich of Miragul",
+    "Megan",
+    "Tundra Jack",
+    "Iceberg (a friendly  polar bear)",
+    "Snowflake",
+    "Sulon McMoor",
+    "Redwind",
+    "Martar Icebear",
+    "Dark  Assassin",
+    "several barbarians involved in quests",
+    "Glacier Bear"
+   ],
+   "unmatchedTypes": [
+    "Snow Spiderlings",
+    "Snow Spiders (Large and Giant)",
+    "Ice Goblin Shamans",
+    "Snow Orc Mountaineers",
+    "Mammoth Calves",
+    "Woolly Mammoth  Calves",
+    "Woolly Mammoths",
+    "Corrupt Mammoths",
+    "Tainted Mammoths"
+   ],
+   "unmatchedNotable": [
+    "several barbarians involved in quests"
+   ]
+  },
+  "eqlWiki": {
+   "url": "https://eqlwiki.com/Everfrost_Peaks",
+   "zoneSpawnTimer": "6:40",
+   "unmatchedNotable": []
+  },
+  "wikiTimerTable": "6:40",
+  "modalRespawnSeconds": 360
+ },
+ "scriptedSpawns": [
+  {
+   "call": "unique_spawn",
+   "npcTypeId": 30004,
+   "grid": 0,
+   "x": -6302,
+   "y": 2842,
+   "z": -53,
+   "heading": 92,
+   "line": 3,
+   "source": "takp-quests",
+   "file": "everfrost/Eichvul.lua",
+   "name": "goblin lackey"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 30094,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 12,
+   "source": "takp-quests",
+   "file": "everfrost/Lich_of_Miragul.lua",
+   "name": "Miragul"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 30090,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 2,
+   "source": "takp-quests",
+   "file": "everfrost/tainted_wooly_mammoth.lua",
+   "name": "corrupted wooly mammoth"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 30094,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 12,
+   "source": "peq-quests",
+   "file": "everfrost/Lich_of_Miragul.lua",
+   "name": "Miragul"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 30090,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 2,
+   "source": "peq-quests",
+   "file": "everfrost/tainted_wooly_mammoth.lua",
+   "name": "corrupted wooly mammoth"
+  }
+ ],
+ "scripts": [
+  {
+   "source": "takp-quests",
+   "file": "everfrost/Arnis_McLish.lua",
+   "npcName": "Arnis McLish",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "everfrost/Bryndin_McMill.lua",
+   "npcName": "Bryndin McMill",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "everfrost/Eichvul.lua",
+   "npcName": "Eichvul",
+   "say": false,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "everfrost/goblin_lackey.lua",
+   "npcName": "goblin lackey",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "everfrost/Iceberg.lua",
+   "npcName": "Iceberg",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "everfrost/Karg_IceBear.lua",
+   "npcName": "Karg IceBear",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "everfrost/Lich_of_Miragul.lua",
+   "npcName": "Lich of Miragul",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "everfrost/Megan_OReilly.lua",
+   "npcName": "Megan OReilly",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "everfrost/Snowflake.lua",
+   "npcName": "Snowflake",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "everfrost/Sulgar.lua",
+   "npcName": "Sulgar",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "everfrost/tainted_wooly_mammoth.lua",
+   "npcName": "tainted wooly mammoth",
+   "say": false,
+   "trade": false,
+   "death": true,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "everfrost/Talin_ODonal.lua",
+   "npcName": "Talin ODonal",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "everfrost/Trankia.lua",
+   "npcName": "Trankia",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "everfrost/Tundra_Jack.lua",
+   "npcName": "Tundra Jack",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": true
+  },
+  {
+   "source": "peq-quests",
+   "file": "everfrost/#Kimber_Whitefoot.lua",
+   "npcName": "Kimber Whitefoot",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "everfrost/Arnis_McLish.lua",
+   "npcName": "Arnis McLish",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "everfrost/Bryndin_McMill.lua",
+   "npcName": "Bryndin McMill",
+   "say": false,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "everfrost/Granin_O'Gill.pl",
+   "npcName": "Granin O'Gill",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "everfrost/Iceberg.lua",
+   "npcName": "Iceberg",
+   "say": false,
+   "trade": true,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "everfrost/Karg_IceBear.lua",
+   "npcName": "Karg IceBear",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "everfrost/Kimber_Whitefoot.lua",
+   "npcName": "Kimber Whitefoot",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "everfrost/Kizpi_Taelwx.pl",
+   "npcName": "Kizpi Taelwx",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "everfrost/Lich_of_Miragul.lua",
+   "npcName": "Lich of Miragul",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "everfrost/Magus_Delin.lua",
+   "npcName": "Magus Delin",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "everfrost/Mathii_Fauris.lua",
+   "npcName": "Mathii Fauris",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "everfrost/Megan_OReilly.lua",
+   "npcName": "Megan OReilly",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "everfrost/player.lua",
+   "npcName": "player",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "everfrost/Qileour_Bahiael.lua",
+   "npcName": "Qileour Bahiael",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "everfrost/Rombus.lua",
+   "npcName": "Rombus",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "everfrost/Snowflake.lua",
+   "npcName": "Snowflake",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "everfrost/Soulbinder_Garnog.pl",
+   "npcName": "Soulbinder Garnog",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "everfrost/Sulgar.lua",
+   "npcName": "Sulgar",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "everfrost/tainted_wooly_mammoth.lua",
+   "npcName": "tainted wooly mammoth",
+   "say": false,
+   "trade": false,
+   "death": true,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "everfrost/Talin_O-Donal.lua",
+   "npcName": "Talin O-Donal",
+   "say": false,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "everfrost/Teria_Grinntli.pl",
+   "npcName": "Teria Grinntli",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "everfrost/Trankia.lua",
+   "npcName": "Trankia",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "everfrost/Trelsa_McKindle.lua",
+   "npcName": "Trelsa McKindle",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "everfrost/Tundra_Jack.lua",
+   "npcName": "Tundra Jack",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": true
+  }
+ ],
+ "issues": [
+  {
+   "code": "floorMismatch",
+   "ref": "takp:330932",
+   "detail": "z -51.2, surfaces [-386,-61.9,454.3]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:330934",
+   "detail": "z -53.1, surfaces [-386,-63.7,454.3]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:330970",
+   "detail": "z -94.4, surfaces [-386,-178.5,-105.8,454.3]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:330975",
+   "detail": "z -50.7, surfaces [-386,-63.9,454.3]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:330980",
+   "detail": "z -59.1, surfaces [-386,-105.8,-69.8,454.3]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:331005",
+   "detail": "z -50.7, surfaces [-386,-63.9,454.3]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:331051",
+   "detail": "z -50.7, surfaces [-63.8,-7.5]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:331053",
+   "detail": "z -37.5, surfaces [-386,-48.5,454.3]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:137414",
+   "detail": "z 0, surfaces [-386,-63.9,454.3]"
+  }
+ ]
+}

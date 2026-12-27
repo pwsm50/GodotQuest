@@ -1,0 +1,138 @@
+{
+ "status": "pilot researched, launch rates unresolved",
+ "summary": "The rare cycles are traced in the emulator data and compared with player reports. No source gives 1999 server weights, so every rate stays separate from history.",
+ "landmarksSource": "eqlwiki Southern Karana page (2026) for coordinates, EQ Atlas text (2002-04-24) for the existence of the bridge, Splitpaw spires, aviak town and undead ruins",
+ "landmarks": [
+  {
+   "name": "Bridge to North Karana (west side)",
+   "x": 1294,
+   "y": 2348,
+   "radius": 350
+  },
+  {
+   "name": "Undead ruins (Ghanex Drah and Lord Grimrot)",
+   "x": 1170,
+   "y": 1380,
+   "radius": 300
+  },
+  {
+   "name": "River raider camp",
+   "x": -1360,
+   "y": 2460,
+   "radius": 250
+  },
+  {
+   "name": "Lair of Splitpaw entrance",
+   "x": 795,
+   "y": -3278,
+   "radius": 400
+  },
+  {
+   "name": "Gypsy camp",
+   "x": 0,
+   "y": -20,
+   "radius": 300
+  },
+  {
+   "name": "Aviak tree city",
+   "x": 1070,
+   "y": -6590,
+   "radius": 700
+  },
+  {
+   "name": "Master Ashikur camp",
+   "x": 3180,
+   "y": -7180,
+   "radius": 300
+  }
+ ],
+ "rares": {
+  "Quillmane": {
+   "status": "disputed",
+   "confidence": "medium",
+   "recommendation": "Single linked pool of one living member with a 78 second timer. Member weights are a TAKP reconstruction.",
+   "dossier": "quillmane.md",
+   "observedRolls": [
+    {
+     "date": "2018-11-10",
+     "server": "live",
+     "by": "Pell123, Allakhazam",
+     "rollsAfterFirstQuillmane": 22,
+     "quillmane": 8,
+     "pct": 36.4
+    },
+    {
+     "date": "2026-05-12",
+     "server": "live",
+     "by": "Raazael, Allakhazam",
+     "rollsAfterFirstQuillmane": 55,
+     "quillmane": 6,
+     "pct": 10.9
+    },
+    {
+     "date": "2026-09-05",
+     "server": "EverQuest Legends",
+     "by": "EQL Wiki test",
+     "rollsAfterFirstQuillmane": 90,
+     "quillmane": 9,
+     "pct": 10
+    },
+    {
+     "date": "2026-09-18",
+     "server": "EverQuest Legends",
+     "by": "EQL Wiki test",
+     "rollsAfterFirstQuillmane": 47,
+     "quillmane": 6,
+     "pct": 12.8
+    }
+   ],
+   "rateByEra": {
+    "launch1999": null,
+    "live2026ObservedPct": 10.9,
+    "takpPct": 18,
+    "peqScriptPct": 11
+   },
+   "timerByEra": {
+    "launch1999Seconds": null,
+    "live2005to2007Seconds": 78,
+    "live2018to2026Seconds": "63-70",
+    "takpSeconds": 78
+   },
+   "persist": [
+    "group id",
+    "living member NPC type and variant, or none",
+    "spawn point id and grid",
+    "current waypoint index and direction",
+    "health and position",
+    "remaining pool time",
+    "random seed state"
+   ]
+  },
+  "Cracktusk": {
+   "status": "partly corroborated",
+   "confidence": "medium",
+   "note": "Own roaming cycle. Two live-server posters say it is separate from Quillmane, and the TAKP groups agree."
+  },
+  "Grizzleknot": {
+   "status": "partly corroborated",
+   "confidence": "medium",
+   "note": "Three spawn places agree between the 2026 wiki and the TAKP pool. TAKP placeholders are a mist wolf, two lioness types, an elephant and a treant."
+  },
+  "Ghanex Drah": {
+   "status": "partly corroborated",
+   "confidence": "medium",
+   "note": "The 10 percent share with a putrid skeleton appears in TAKP and on the 2026 wiki."
+  },
+  "Lord Grimrot": {
+   "status": "partly corroborated",
+   "confidence": "medium",
+   "note": "EQ Atlas (2002) describes a human and a skeleton form at the northern ruins. TAKP splits them by hour window."
+  }
+ },
+ "unknown": [
+  "Whether the 78 second Quillmane pool and its weights existed in 1999. The earliest detailed account found is from 2005.",
+  "Launch-day weights, timers and exact points for every other cycle. No 1999 server data was found.",
+  "Whether Grgaraxx, listed by EQ Atlas in 2002, was a separate named. Neither database has it.",
+  "Which of the later-era named, including Sir Nandruar and Zrithsadioun, were added by which patch."
+ ]
+}

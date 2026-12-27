@@ -1,0 +1,406 @@
+{
+ "schemaVersion": 1,
+ "zone": "ecommons",
+ "stats": {
+  "takpPoints": 202,
+  "takpGroups": 74,
+  "takpGrids": 147,
+  "takpWaypoints": 1898,
+  "peqPoints": 213,
+  "peqGrids": 120,
+  "samePlace": 50,
+  "multiEntryGroups": 19,
+  "linkedPools": 0,
+  "rares": 24,
+  "laterOnlyPoints": 16,
+  "flaggedPoints": 0,
+  "byKind": {
+   "animal": 89,
+   "mob": 71,
+   "named": 5,
+   "trainer": 2,
+   "questNpc": 1,
+   "guard": 9,
+   "merchant": 24,
+   "invisibleTrigger": 1
+  },
+  "issues": {
+   "weightSum": 8,
+   "missingGrid": 2
+  }
+ },
+ "transform": {
+  "method": "share of spawn points with a surface 10 below to 3 above the origin in the extracted collision mesh, for all 8 axis conventions",
+  "verified": true,
+  "best": {
+   "sceneX": "-y",
+   "sceneZ": "x",
+   "supported": 202,
+   "tested": 202
+  },
+  "runnerUp": {
+   "sceneX": "y",
+   "sceneZ": "x",
+   "supported": 82
+  },
+  "recommendedGameMetres": "(-y, z, x) * 0.3048"
+ },
+ "crossCheck": {
+  "eqAtlas": {
+   "url": "https://eqatlas.ca/ecommons",
+   "textDate": null,
+   "mapDate": null,
+   "maintainerUpdated": "Aug 15th, 2020",
+   "types": [
+    "Decaying Skeletons",
+    "Snakes",
+    "Fire Beetles",
+    "Brown Bears",
+    "Shadow Wolves",
+    "Pumas",
+    "Lions",
+    "Lionesses",
+    "Orc Pawns",
+    "Orc Centurions",
+    "Orc Legionnaires",
+    "Orc Apprentices",
+    "Orc Oracles",
+    "Giant Scarabs",
+    "Asps",
+    "Rattlesnakes",
+    "Darkweed  Snakes",
+    "Skeletons",
+    "Zombies",
+    "Lesser Mummies",
+    "Ghouls",
+    "Giant Spiders",
+    "Young Kodiaks",
+    "Air Elementals",
+    "Griffins"
+   ],
+   "notable": [
+    "Lord Shin Ree",
+    "Altunic Jarten",
+    "Squire Narl",
+    "Shady Swashbuckler",
+    "wandering merchants"
+   ],
+   "unmatchedTypes": [
+    "Brown Bears",
+    "Lionesses",
+    "Zombies"
+   ],
+   "unmatchedNotable": [
+    "Altunic Jarten",
+    "Squire Narl",
+    "wandering merchants"
+   ]
+  },
+  "eqlWiki": {
+   "url": "https://eqlwiki.com/East_Commonlands",
+   "zoneSpawnTimer": "6:40",
+   "unmatchedNotable": null
+  },
+  "wikiTimerTable": "6:40",
+  "modalRespawnSeconds": 350
+ },
+ "scriptedSpawns": [
+  {
+   "call": "unique_spawn",
+   "npcTypeId": 22196,
+   "grid": 0,
+   "x": 4707.63,
+   "y": -105.49,
+   "z": -51.47,
+   "heading": null,
+   "line": 16,
+   "source": "takp-quests",
+   "file": "ecommons/Altunic_Jartin.lua",
+   "name": "Squire Narl"
+  }
+ ],
+ "scripts": [
+  {
+   "source": "takp-quests",
+   "file": "ecommons/Altunic_Jartin.lua",
+   "npcName": "Altunic Jartin",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "ecommons/Bubar.lua",
+   "npcName": "Bubar",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "ecommons/Guard_Reskin.lua",
+   "npcName": "Guard Reskin",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": true
+  },
+  {
+   "source": "takp-quests",
+   "file": "ecommons/Guard_Tolus.lua",
+   "npcName": "Guard Tolus",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": true
+  },
+  {
+   "source": "takp-quests",
+   "file": "ecommons/Jimble_Woodentoe.lua",
+   "npcName": "Jimble Woodentoe",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "ecommons/Pardor_the_Blessed.lua",
+   "npcName": "Pardor the Blessed",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "ecommons/Sergeant_Slate.lua",
+   "npcName": "Sergeant Slate",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "ecommons/Altunic_Jartin.pl",
+   "npcName": "Altunic Jartin",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "ecommons/Barstre_Songweaver.pl",
+   "npcName": "Barstre Songweaver",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "ecommons/Bubar.pl",
+   "npcName": "Bubar",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "ecommons/Chaenz_Abella.lua",
+   "npcName": "Chaenz Abella",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "ecommons/Guard_Reskin.pl",
+   "npcName": "Guard Reskin",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": true
+  },
+  {
+   "source": "peq-quests",
+   "file": "ecommons/Guard_Tolus.pl",
+   "npcName": "Guard Tolus",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": true
+  },
+  {
+   "source": "peq-quests",
+   "file": "ecommons/Kayci_Strahtin.pl",
+   "npcName": "Kayci Strahtin",
+   "say": false,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "ecommons/Khaite_Ranna.pl",
+   "npcName": "Khaite Ranna",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "ecommons/Loric_Weaver.pl",
+   "npcName": "Loric Weaver",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "ecommons/Luarnn_Gibbizt.lua",
+   "npcName": "Luarnn Gibbizt",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "ecommons/Magus_Zeir.lua",
+   "npcName": "Magus Zeir",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "ecommons/Merra_Clayfinger.pl",
+   "npcName": "Merra Clayfinger",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "ecommons/Sergeant_Ragus.pl",
+   "npcName": "Sergeant Ragus",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "ecommons/Sergeant_Slate.pl",
+   "npcName": "Sergeant Slate",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "ecommons/Soulbinder_Jubbl.pl",
+   "npcName": "Soulbinder Jubbl",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "ecommons/Uzmanya_Zsiksta.lua",
+   "npcName": "Uzmanya Zsiksta",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  }
+ ],
+ "issues": [
+  {
+   "code": "weightSum",
+   "ref": "takp:g22007",
+   "detail": "raw weights total 200"
+  },
+  {
+   "code": "weightSum",
+   "ref": "takp:g22042",
+   "detail": "raw weights total 190"
+  },
+  {
+   "code": "weightSum",
+   "ref": "takp:g22048",
+   "detail": "raw weights total 200"
+  },
+  {
+   "code": "weightSum",
+   "ref": "takp:g22202",
+   "detail": "raw weights total 200"
+  },
+  {
+   "code": "weightSum",
+   "ref": "takp:g22011",
+   "detail": "raw weights total 200"
+  },
+  {
+   "code": "weightSum",
+   "ref": "takp:g22019",
+   "detail": "raw weights total 200"
+  },
+  {
+   "code": "weightSum",
+   "ref": "takp:g22083",
+   "detail": "raw weights total 200"
+  },
+  {
+   "code": "weightSum",
+   "ref": "takp:g22039",
+   "detail": "raw weights total 200"
+  },
+  {
+   "code": "missingGrid",
+   "ref": "takp:grid 101",
+   "detail": "waypoints without a grid row"
+  },
+  {
+   "code": "missingGrid",
+   "ref": "takp:grid 112",
+   "detail": "waypoints without a grid row"
+  }
+ ]
+}

@@ -1,0 +1,18 @@
+{
+ "schemaVersion": 1,
+ "zone": "soldunga",
+ "axes": "server X, Y, Z",
+ "notes": "Landmark names from map labels and wiki keys come from later or modern sources. They describe a place, not proof that it looked the same in 1999.",
+ "exitCheck": {"mapExits":8,"agreeWithDatabase":8,"conflicting":[],"notStoredInDatabase":[],"mapLabelsRejected":false},
+ "lifts": [],
+ "landmarks": [
+  {"name":"zone line to The Lavastorm Mountains","kind":"exit","x":-524,"y":-454.9,"z":69.2,"radius":63,"source":"map label"},
+  {"name":"zone line to Nagafen's Lair (SolB)","kind":"exit","x":-392,"y":-364.7,"z":7.2,"radius":63,"source":"map label"},
+  {"name":"zone line to Nagafen's Lair (SolB)","kind":"exit","x":-464.2,"y":-694.2,"z":-19.9,"radius":63,"source":"map label"},
+  {"name":"zone line to Nagafen's Lair (SolB)","kind":"exit","x":-561.1,"y":-351.1,"z":-19.2,"radius":63,"source":"map label"},
+  {"name":"zone line to Nagafen's Lair (SolB)","kind":"exit","x":-506.9,"y":-299.5,"z":21.2,"radius":63,"source":"map label"},
+  {"name":"zone line to Nagafen's Lair (SolB)","kind":"exit","x":-552.4,"y":-166.9,"z":21.3,"radius":63,"source":"map label"},
+  {"name":"zone line to Nagafen's Lair (SolB)","kind":"exit","x":-552.1,"y":-1083.6,"z":-4.8,"radius":63,"source":"map label"},
+  {"name":"zone line to Nagafen's Lair (SolB) One-Way","kind":"exit","x":-389.3,"y":-895.7,"z":5.2,"radius":63,"source":"map label"}
+ ]
+}

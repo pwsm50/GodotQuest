@@ -1,0 +1,21 @@
+{
+ "schemaVersion": 1,
+ "zone": "lfaydark",
+ "axes": "server X, Y, Z",
+ "notes": "Landmark names from map labels and wiki keys come from later or modern sources. They describe a place, not proof that it looked the same in 1999.",
+ "exitCheck": {"mapExits":3,"agreeWithDatabase":3,"conflicting":[],"notStoredInDatabase":[],"mapLabelsRejected":false},
+ "lifts": [],
+ "landmarks": [
+  {"name":"zone line to The Castle of Mistmoore","kind":"exit","x":3361,"y":-1140.2,"z":-0.8,"radius":288,"source":"map label"},
+  {"name":"zone line to The Steamfont Mountains","kind":"exit","x":-2154.6,"y":967.1,"z":-5.6,"radius":288,"source":"map label"},
+  {"name":"zone line to The Greater Faydark","kind":"exit","x":-1180.2,"y":2144.5,"z":-0.8,"radius":288,"source":"map label"},
+  {"name":"zone line to Neriak - 3rd Gate","kind":"exit","x":3875,"y":-120,"z":-38,"radius":288,"source":"takp zone_points"},
+  {"name":"Faerie Village","kind":"place","x":3619,"y":1090,"z":-2,"radius":206,"source":"wiki map key, placed at the spawn point of gearheart"},
+  {"name":"Orc Camp","kind":"place","x":1683,"y":-521,"z":0,"radius":206,"source":"wiki map key, placed at the spawn point of orc chief"},
+  {"name":"Brownie compound","kind":"place","x":3100,"y":1775,"z":null,"radius":206,"source":"wiki map key with a printed /loc"},
+  {"name":"Bandit camp","kind":"place","x":2075,"y":1390,"z":null,"radius":206,"source":"wiki map key with a printed /loc"},
+  {"name":"Wood elf ranger outpost","kind":"place","x":1255,"y":-280,"z":null,"radius":206,"source":"wiki map key with a printed /loc"},
+  {"name":"Shadowed men temple","kind":"place","x":-1900,"y":-350,"z":null,"radius":206,"source":"player map lesser_faydark_lordkhan.jpg, printed /loc"},
+  {"name":"Nybright sisters' camp","kind":"place","x":2700,"y":-800,"z":null,"radius":206,"source":"player map lesser_faydark_lordkhan.jpg, printed /loc"}
+ ]
+}

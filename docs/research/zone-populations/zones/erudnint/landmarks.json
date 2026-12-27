@@ -1,0 +1,11 @@
+{
+ "schemaVersion": 1,
+ "zone": "erudnint",
+ "axes": "server X, Y, Z",
+ "notes": "Landmark names from map labels and wiki keys come from later or modern sources. They describe a place, not proof that it looked the same in 1999.",
+ "exitCheck": {"mapExits":1,"agreeWithDatabase":1,"conflicting":[],"notStoredInDatabase":[],"mapLabelsRejected":false},
+ "lifts": [],
+ "landmarks": [
+  {"name":"zone line to Erudin","kind":"exit","x":806.9,"y":712.1,"z":0.6,"radius":63,"source":"map label"}
+ ]
+}

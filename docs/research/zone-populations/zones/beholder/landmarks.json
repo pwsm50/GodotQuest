@@ -1,0 +1,13 @@
+{
+ "schemaVersion": 1,
+ "zone": "beholder",
+ "axes": "server X, Y, Z",
+ "notes": "Landmark names from map labels and wiki keys come from later or modern sources. They describe a place, not proof that it looked the same in 1999.",
+ "exitCheck": {"mapExits":2,"agreeWithDatabase":2,"conflicting":[],"notStoredInDatabase":[],"mapLabelsRejected":false},
+ "lifts": [],
+ "landmarks": [
+  {"name":"zone line to The Eastern Plains of Karana","kind":"exit","x":-475,"y":-1210,"z":31.3,"radius":104,"source":"map label"},
+  {"name":"zone line to The Liberated Citadel of Runnyeye","kind":"exit","x":-1837.1,"y":902.7,"z":1.6,"radius":104,"source":"map label"},
+  {"name":"Evil eye temple","kind":"place","x":-588,"y":514,"z":-69.7,"radius":74,"source":"wiki map key, placed at the spawn point of lord soptyvr"}
+ ]
+}

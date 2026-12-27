@@ -1,0 +1,14 @@
+{
+ "schemaVersion": 1,
+ "zone": "sro",
+ "axes": "server X, Y, Z",
+ "notes": "Landmark names from map labels and wiki keys come from later or modern sources. They describe a place, not proof that it looked the same in 1999.",
+ "exitCheck": {"mapExits":2,"agreeWithDatabase":2,"conflicting":[],"notStoredInDatabase":[],"mapLabelsRejected":false},
+ "lifts": [],
+ "landmarks": [
+  {"name":"zone line to Innothule Swamp","kind":"exit","x":1065.9,"y":-3209.9,"z":-27.6,"radius":200,"source":"map label"},
+  {"name":"zone line to Oasis of Marr","kind":"exit","x":191.7,"y":1402.2,"z":-24.3,"radius":200,"source":"map label"},
+  {"name":"Home of Ortallius and Rathmana Allin","kind":"place","x":1402,"y":1210,"z":13.3,"radius":143,"source":"wiki map key, placed at the spawn point of rathmana allin"},
+  {"name":"Druid ring","kind":"place","x":300,"y":-2000,"z":null,"radius":143,"source":"player map south_ro_kuan.jpg, printed /loc"}
+ ]
+}

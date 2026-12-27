@@ -1,0 +1,471 @@
+{
+ "schemaVersion": 1,
+ "zone": "kerraridge",
+ "stats": {
+  "takpPoints": 155,
+  "takpGroups": 59,
+  "takpGrids": 4,
+  "takpWaypoints": 579,
+  "peqPoints": 155,
+  "peqGrids": 11,
+  "samePlace": 143,
+  "multiEntryGroups": 12,
+  "linkedPools": 0,
+  "rares": 16,
+  "laterOnlyPoints": 2,
+  "flaggedPoints": 0,
+  "byKind": {
+   "animal": 24,
+   "mob": 108,
+   "named": 6,
+   "guard": 1,
+   "merchant": 3,
+   "questNpc": 13
+  },
+  "issues": {
+   "weightSum": 1
+  }
+ },
+ "transform": {
+  "method": "share of spawn points with a surface 10 below to 3 above the origin in the extracted collision mesh, for all 8 axis conventions",
+  "verified": true,
+  "best": {
+   "sceneX": "-y",
+   "sceneZ": "x",
+   "supported": 150,
+   "tested": 155
+  },
+  "runnerUp": {
+   "sceneX": "-y",
+   "sceneZ": "-x",
+   "supported": 20
+  },
+  "recommendedGameMetres": "(-y, z, x) * 0.3048"
+ },
+ "crossCheck": {
+  "eqAtlas": {
+   "url": "https://eqatlas.ca/kerraisle.html",
+   "textDate": "05/27/01",
+   "mapDate": "04/12/00",
+   "maintainerUpdated": null,
+   "types": [
+    "All types of Kerrans",
+    "including: Catfisher",
+    "Ghulam",
+    "Mamluk",
+    "`Amir",
+    "Tseq",
+    "Awrat",
+    "Ispusar",
+    "Pasdar",
+    "Ghazi and Ghazi Shaman",
+    "Ademzada and  Ademzada Shaman",
+    "Puzhal",
+    "Ahmad Shaman",
+    "Amira Guardian",
+    "Mujah",
+    "and  Mujahed; Wharf Rats",
+    "Kerra Lions",
+    "Kerra Pumas",
+    "Tigers",
+    "Kerran Gorilla  and Kerran Gorilla Shaman",
+    "Gorilla Guard",
+    "Gorilla Protector",
+    "Kobold  Prisoners"
+   ],
+   "notable": [
+    "Khonza Mitty of Kerra",
+    "Lord Gonga",
+    "Sharptooth",
+    "Jojo",
+    "Sha'rr",
+    "Roary  Fishpouncer",
+    "Thalith Mamluk",
+    "Maugarim",
+    "Kerran Missal",
+    "Donla Starfire",
+    "Kerran Mirrah"
+   ],
+   "unmatchedTypes": [
+    "All types of Kerrans",
+    "Ghazi and Ghazi Shaman",
+    "Ademzada and  Ademzada Shaman"
+   ],
+   "unmatchedNotable": [
+    "Lord Gonga",
+    "Sharptooth",
+    "Jojo",
+    "Kerran Missal",
+    "Donla Starfire",
+    "Kerran Mirrah"
+   ]
+  },
+  "eqlWiki": {
+   "url": "https://eqlwiki.com/Kerra_Isle",
+   "zoneSpawnTimer": null,
+   "unmatchedNotable": null
+  },
+  "wikiTimerTable": "17:45",
+  "modalRespawnSeconds": 1200
+ },
+ "scriptedSpawns": [],
+ "scripts": [
+  {
+   "source": "takp-quests",
+   "file": "kerraridge/Allix.lua",
+   "npcName": "Allix",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "kerraridge/a_banished_kerran.lua",
+   "npcName": "a banished kerran",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "kerraridge/Erfer_Longclaw.lua",
+   "npcName": "Erfer Longclaw",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "kerraridge/Errrak_Thickshank.lua",
+   "npcName": "Errrak Thickshank",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "kerraridge/Falthrik_Lothoro.lua",
+   "npcName": "Falthrik Lothoro",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "kerraridge/Feren.lua",
+   "npcName": "Feren",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "kerraridge/Feskr_Drinkmaker.lua",
+   "npcName": "Feskr Drinkmaker",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "kerraridge/Graalf_Sharpclaw.lua",
+   "npcName": "Graalf Sharpclaw",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "kerraridge/Iffrir_Soulcaller.lua",
+   "npcName": "Iffrir Soulcaller",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "kerraridge/kerran_tseq.lua",
+   "npcName": "kerran tseq",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "kerraridge/Kirran_Mirrah.lua",
+   "npcName": "Kirran Mirrah",
+   "say": false,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "kerraridge/Marl_Kastane.lua",
+   "npcName": "Marl Kastane",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "kerraridge/Melixis.lua",
+   "npcName": "Melixis",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "kerraridge/Raarrk.lua",
+   "npcName": "Raarrk",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "kerraridge/Roary_Fishpouncer.lua",
+   "npcName": "Roary Fishpouncer",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "kerraridge/Shazda_Asad.lua",
+   "npcName": "Shazda Asad",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "kerraridge/Thalith_Mamluk.lua",
+   "npcName": "Thalith Mamluk",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "kerraridge/Urkath_Greyface.lua",
+   "npcName": "Urkath Greyface",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "kerraridge/Wislen_Mamluk.lua",
+   "npcName": "Wislen Mamluk",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "kerraridge/Allix.pl",
+   "npcName": "Allix",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "kerraridge/a_banished_Kerran.pl",
+   "npcName": "a banished Kerran",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "kerraridge/Errrak_Thickshank.pl",
+   "npcName": "Errrak Thickshank",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "kerraridge/Falthrik_Lothoro.pl",
+   "npcName": "Falthrik Lothoro",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "kerraridge/Feren.pl",
+   "npcName": "Feren",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "kerraridge/Feskr_Drinkmaker.pl",
+   "npcName": "Feskr Drinkmaker",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "kerraridge/Iffrir_Soulcaller.pl",
+   "npcName": "Iffrir Soulcaller",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "kerraridge/kerran_tseq.pl",
+   "npcName": "kerran tseq",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "kerraridge/Kirran_Mirrah.pl",
+   "npcName": "Kirran Mirrah",
+   "say": false,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "kerraridge/Marl_Kastane.pl",
+   "npcName": "Marl Kastane",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "kerraridge/Melixis.pl",
+   "npcName": "Melixis",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "kerraridge/Roary_Fishpouncer.pl",
+   "npcName": "Roary Fishpouncer",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "kerraridge/Shazda_Asad.pl",
+   "npcName": "Shazda Asad",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "kerraridge/Thalith_Mamluk.pl",
+   "npcName": "Thalith Mamluk",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "kerraridge/Urkath_Greyface.pl",
+   "npcName": "Urkath Greyface",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "kerraridge/Wislen_Mamluk.pl",
+   "npcName": "Wislen Mamluk",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  }
+ ],
+ "issues": [
+  {
+   "code": "weightSum",
+   "ref": "takp:g74116",
+   "detail": "raw weights total 125"
+  }
+ ]
+}

@@ -1,0 +1,509 @@
+{
+ "schemaVersion": 1,
+ "zone": "commons",
+ "stats": {
+  "takpPoints": 151,
+  "takpGroups": 42,
+  "takpGrids": 6,
+  "takpWaypoints": 42,
+  "peqPoints": 139,
+  "peqGrids": 81,
+  "samePlace": 43,
+  "multiEntryGroups": 12,
+  "linkedPools": 0,
+  "rares": 12,
+  "laterOnlyPoints": 9,
+  "flaggedPoints": 0,
+  "byKind": {
+   "mob": 58,
+   "animal": 66,
+   "merchant": 13,
+   "questNpc": 8,
+   "named": 3,
+   "guard": 2,
+   "invisibleTrigger": 1
+  },
+  "issues": {
+   "floorMismatch": 2
+  }
+ },
+ "transform": {
+  "method": "share of spawn points with a surface 10 below to 3 above the origin in the extracted collision mesh, for all 8 axis conventions",
+  "verified": true,
+  "best": {
+   "sceneX": "-y",
+   "sceneZ": "x",
+   "supported": 143,
+   "tested": 151
+  },
+  "runnerUp": {
+   "sceneX": "y",
+   "sceneZ": "x",
+   "supported": 75
+  },
+  "recommendedGameMetres": "(-y, z, x) * 0.3048"
+ },
+ "crossCheck": {
+  "eqAtlas": {
+   "url": "https://eqatlas.ca/commons",
+   "textDate": null,
+   "mapDate": null,
+   "maintainerUpdated": "Aug 15th, 2020",
+   "types": [
+    "Orc Pawns",
+    "Orc Centurions",
+    "Orc Legionnaires",
+    "Orc Oracles",
+    "Pumas",
+    "Plains Cats",
+    "Giant Scarabs",
+    "Asps",
+    "Rattlesnakes",
+    "Skeletons",
+    "Zombies",
+    "Lesser Mummies",
+    "Ghoul",
+    "Cutthroat Dervish",
+    "Dervish Thug",
+    "Giant Spiders",
+    "Black Bears",
+    "Young Kodiaks",
+    "Kodiaks",
+    "Will O' Wisps",
+    "Large Pihranas",
+    "Werewolves",
+    "Hill Giants",
+    "Griffins",
+    "Shadowed Men",
+    "Nightfall Giant"
+   ],
+   "notable": [
+    "Dragoon Zytl",
+    "Kizdean Gix",
+    "named Barbarians",
+    "Apprentice I'Kalyn",
+    "Captain D'Irth",
+    "Evocationist Bir'Jeir",
+    "Lieutenant Ixev'a",
+    "Lieutenant  N'Xyr",
+    "Priestess A'Tzae",
+    "Priestess Sha'Har"
+   ],
+   "unmatchedTypes": [
+    "Giant Scarabs",
+    "Zombies",
+    "Cutthroat Dervish",
+    "Will O' Wisps",
+    "Large Pihranas"
+   ],
+   "unmatchedNotable": [
+    "Dragoon Zytl",
+    "named Barbarians",
+    "Apprentice I'Kalyn",
+    "Captain D'Irth",
+    "Evocationist Bir'Jeir",
+    "Lieutenant Ixev'a",
+    "Lieutenant  N'Xyr",
+    "Priestess A'Tzae",
+    "Priestess Sha'Har"
+   ]
+  },
+  "eqlWiki": {
+   "url": "https://eqlwiki.com/West_Commonlands",
+   "zoneSpawnTimer": "6:40",
+   "unmatchedNotable": [
+    "Dragoon Zytl",
+    "Apprentice I'Kalyn",
+    "Captain D'Irth",
+    "Evocationist Bir'Jeir",
+    "Lieutenant Ixev'a",
+    "Lieutenant N'Xyr",
+    "Priestess A'Tzae",
+    "Priestess Sha'Har"
+   ]
+  },
+  "wikiTimerTable": "6:40",
+  "modalRespawnSeconds": 360
+ },
+ "scriptedSpawns": [
+  {
+   "call": "unique_spawn",
+   "npcTypeId": 21141,
+   "grid": 0,
+   "x": 3036,
+   "y": -706,
+   "z": -39,
+   "heading": 0,
+   "line": 22,
+   "source": "takp-quests",
+   "file": "commons/Kizdean_Gix.lua",
+   "name": "Dragoon Zytl"
+  },
+  {
+   "call": "unique_spawn",
+   "npcTypeId": 21136,
+   "grid": 8,
+   "x": 2720,
+   "y": -520,
+   "z": -51,
+   "heading": 0,
+   "line": 31,
+   "source": "takp-quests",
+   "file": "commons/Mojax_Hikspin.lua",
+   "name": "Duggin Scumber"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 21031,
+   "grid": 0,
+   "x": 2901,
+   "y": 259.7,
+   "z": -51,
+   "heading": 25,
+   "line": 16,
+   "source": "takp-quests",
+   "file": "commons/Simon_Aldicott.lua",
+   "name": "a Tortured Revenant"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 21136,
+   "grid": 0,
+   "x": 2750,
+   "y": -307,
+   "z": -62,
+   "heading": null,
+   "line": 25,
+   "source": "peq-quests",
+   "file": "commons/Mojax_Hikspin.pl",
+   "name": "Duggin Scumber"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 21031,
+   "grid": 0,
+   "x": 2901,
+   "y": 259.7,
+   "z": -51,
+   "heading": 50,
+   "line": 17,
+   "source": "peq-quests",
+   "file": "commons/Simon_Aldicott.pl",
+   "name": "a Tortured Revenant"
+  }
+ ],
+ "scripts": [
+  {
+   "source": "takp-quests",
+   "file": "commons/a_Tortured_Revenant.lua",
+   "npcName": "a Tortured Revenant",
+   "say": false,
+   "trade": false,
+   "death": true,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "commons/Dragoon_Zytl.lua",
+   "npcName": "Dragoon Zytl",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "commons/Duggin_Scumber.lua",
+   "npcName": "Duggin Scumber",
+   "say": false,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "commons/Guard_Colin.lua",
+   "npcName": "Guard Colin",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "commons/Guard_Valon.lua",
+   "npcName": "Guard Valon",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "commons/Jahsohn_Aksot.lua",
+   "npcName": "Jahsohn Aksot",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "commons/Kizdean_Gix.lua",
+   "npcName": "Kizdean Gix",
+   "say": true,
+   "trade": false,
+   "death": true,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "commons/Mojax_Hikspin.lua",
+   "npcName": "Mojax Hikspin",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "commons/Noresa_Sparkle.lua",
+   "npcName": "Noresa Sparkle",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "commons/Ranvigoz_Tonsmith.lua",
+   "npcName": "Ranvigoz Tonsmith",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "commons/Simon_Aldicott.lua",
+   "npcName": "Simon Aldicott",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": true
+  },
+  {
+   "source": "takp-quests",
+   "file": "commons/Skipynn_Stoneheart.lua",
+   "npcName": "Skipynn Stoneheart",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "commons/Timtok_Tonsmith.lua",
+   "npcName": "Timtok Tonsmith",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "commons/Wallin_Slyfoot.lua",
+   "npcName": "Wallin Slyfoot",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "commons/a_Broken_Claw_Bandit.pl",
+   "npcName": "a Broken Claw Bandit",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "commons/a_Dervish_Cutthroat.pl",
+   "npcName": "a Dervish Cutthroat",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "commons/a_Dervish_Thug.pl",
+   "npcName": "a Dervish Thug",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "commons/a_Tortured_Revenant.pl",
+   "npcName": "a Tortured Revenant",
+   "say": false,
+   "trade": false,
+   "death": true,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "commons/Bealya_Tanilsuia.pl",
+   "npcName": "Bealya Tanilsuia",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "commons/Duggin_Scumber.pl",
+   "npcName": "Duggin Scumber",
+   "say": false,
+   "trade": true,
+   "death": true,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "commons/Guard_Colin.pl",
+   "npcName": "Guard Colin",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "commons/Guard_Valon.pl",
+   "npcName": "Guard Valon",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "commons/Jahsohn_Aksot.pl",
+   "npcName": "Jahsohn Aksot",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "commons/Kizdean_Gix.pl",
+   "npcName": "Kizdean Gix",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "commons/Mojax_Hikspin.pl",
+   "npcName": "Mojax Hikspin",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "commons/Noresa_Sparkle.pl",
+   "npcName": "Noresa Sparkle",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "commons/Ranvigoz_Tonsmith.pl",
+   "npcName": "Ranvigoz Tonsmith",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "commons/Simon_Aldicott.pl",
+   "npcName": "Simon Aldicott",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": true
+  },
+  {
+   "source": "peq-quests",
+   "file": "commons/Timtok_Tonsmith.pl",
+   "npcName": "Timtok Tonsmith",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "commons/Wallin_Slyfoot.pl",
+   "npcName": "Wallin Slyfoot",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  }
+ ],
+ "issues": [
+  {
+   "code": "floorMismatch",
+   "ref": "takp:327900",
+   "detail": "z -32.2, surfaces [-290,-48.2,500]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:328013",
+   "detail": "z -22.5, surfaces [-290,-34.9,500]"
+  }
+ ]
+}

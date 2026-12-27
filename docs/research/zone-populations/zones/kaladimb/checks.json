@@ -1,0 +1,829 @@
+{
+ "schemaVersion": 1,
+ "zone": "kaladimb",
+ "stats": {
+  "takpPoints": 58,
+  "takpGroups": 57,
+  "takpGrids": 9,
+  "takpWaypoints": 317,
+  "peqPoints": 53,
+  "peqGrids": 10,
+  "samePlace": 44,
+  "multiEntryGroups": 1,
+  "linkedPools": 0,
+  "rares": 6,
+  "laterOnlyPoints": 8,
+  "flaggedPoints": 0,
+  "byKind": {
+   "trainer": 15,
+   "named": 4,
+   "merchant": 29,
+   "questNpc": 3,
+   "guard": 6,
+   "banker": 1
+  },
+  "issues": {}
+ },
+ "transform": {
+  "method": "share of spawn points with a surface 10 below to 3 above the origin in the extracted collision mesh, for all 8 axis conventions",
+  "verified": true,
+  "best": {
+   "sceneX": "-y",
+   "sceneZ": "x",
+   "supported": 58,
+   "tested": 58
+  },
+  "runnerUp": {
+   "sceneX": "-y",
+   "sceneZ": "-x",
+   "supported": 2
+  },
+  "recommendedGameMetres": "(-y, z, x) * 0.3048"
+ },
+ "crossCheck": {
+  "eqAtlas": {
+   "url": "https://eqatlas.ca/kaladim",
+   "textDate": null,
+   "mapDate": null,
+   "maintainerUpdated": "Aug 15th, 2020",
+   "types": null,
+   "notable": null,
+   "unmatchedTypes": null,
+   "unmatchedNotable": null
+  },
+  "eqlWiki": {
+   "url": "https://eqlwiki.com/North_Kaladim",
+   "zoneSpawnTimer": "24:00",
+   "unmatchedNotable": null
+  },
+  "wikiTimerTable": "6:40",
+  "modalRespawnSeconds": 1200
+ },
+ "scriptedSpawns": [
+  {
+   "call": "unique_spawn",
+   "npcTypeId": 67090,
+   "grid": 0,
+   "x": 178.5,
+   "y": 708.9,
+   "z": 3.4,
+   "heading": 194.2,
+   "line": 18,
+   "source": "takp-quests",
+   "file": "kaladimb/Jark.lua",
+   "name": "Nella Stonebraids"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 67089,
+   "grid": 0,
+   "x": -189.5,
+   "y": 346.8,
+   "z": 1.8,
+   "heading": 34.5,
+   "line": 46,
+   "source": "takp-quests",
+   "file": "kaladimb/Kinlo_Strongarm.lua",
+   "name": "Usbak the Old"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 67090,
+   "grid": 0,
+   "x": 178.5,
+   "y": 708.9,
+   "z": 3.4,
+   "heading": 388.4,
+   "line": 15,
+   "source": "peq-quests",
+   "file": "kaladimb/Jark.pl",
+   "name": "Nella Stonebraids"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 67089,
+   "grid": 0,
+   "x": -189.5,
+   "y": 346.8,
+   "z": 1.8,
+   "heading": 69,
+   "line": 58,
+   "source": "peq-quests",
+   "file": "kaladimb/Kinlo_Strongarm.pl",
+   "name": "Usbak the Old"
+  }
+ ],
+ "scripts": [
+  {
+   "source": "takp-quests",
+   "file": "kaladimb/Aanina_Rockfinder.lua",
+   "npcName": "Aanina Rockfinder",
+   "say": false,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "kaladimb/Bndainy_Everhot.lua",
+   "npcName": "Bndainy Everhot",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "kaladimb/Brenthalion_Aleslammer.lua",
+   "npcName": "Brenthalion Aleslammer",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "kaladimb/Bumle_Reminjar.lua",
+   "npcName": "Bumle Reminjar",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "kaladimb/Cleaner_VII.lua",
+   "npcName": "Cleaner VII",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "kaladimb/Crovsar_Dirkbringer.lua",
+   "npcName": "Crovsar Dirkbringer",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "kaladimb/Datur_Nightseer.lua",
+   "npcName": "Datur Nightseer",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "kaladimb/Diggins.lua",
+   "npcName": "Diggins",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "kaladimb/Donnel_Ratsbome.lua",
+   "npcName": "Donnel Ratsbome",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "kaladimb/Dunony_Chestire.lua",
+   "npcName": "Dunony Chestire",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "kaladimb/Founy_Jestands.lua",
+   "npcName": "Founy Jestands",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "kaladimb/Giant_Rat.lua",
+   "npcName": "Giant Rat",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "kaladimb/Guard_Ainamar.lua",
+   "npcName": "Guard Ainamar",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "kaladimb/Guard_Dalammer.lua",
+   "npcName": "Guard Dalammer",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "kaladimb/Guard_Dalthur.lua",
+   "npcName": "Guard Dalthur",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "kaladimb/Guard_Doradek.lua",
+   "npcName": "Guard Doradek",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "kaladimb/Guard_Jure.lua",
+   "npcName": "Guard Jure",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "kaladimb/Guard_Kaldolar.lua",
+   "npcName": "Guard Kaldolar",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "kaladimb/Guard_Kanuf.lua",
+   "npcName": "Guard Kanuf",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "kaladimb/Gunlok_Jure.lua",
+   "npcName": "Gunlok Jure",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "kaladimb/Haldorak_Foamymugs.lua",
+   "npcName": "Haldorak Foamymugs",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "kaladimb/Harnoff_Splitrock.lua",
+   "npcName": "Harnoff Splitrock",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "kaladimb/Infected_Rat.lua",
+   "npcName": "Infected Rat",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "kaladimb/Jark.lua",
+   "npcName": "Jark",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "kaladimb/Jeet.lua",
+   "npcName": "Jeet",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": true
+  },
+  {
+   "source": "takp-quests",
+   "file": "kaladimb/Kinlo_Strongarm.lua",
+   "npcName": "Kinlo Strongarm",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "kaladimb/Marsha_Stonepenner.lua",
+   "npcName": "Marsha Stonepenner",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "kaladimb/Mater.lua",
+   "npcName": "Mater",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "kaladimb/Murlond_Everhot.lua",
+   "npcName": "Murlond Everhot",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "kaladimb/Myre.lua",
+   "npcName": "Myre",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "kaladimb/Nella_Stonebraids.lua",
+   "npcName": "Nella Stonebraids",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "kaladimb/Nultal_Malfoot.lua",
+   "npcName": "Nultal Malfoot",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "kaladimb/Priestess_Ghalea.lua",
+   "npcName": "Priestess Ghalea",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "kaladimb/Ragunk_Everhot.lua",
+   "npcName": "Ragunk Everhot",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "kaladimb/Tortuk_Everhot.lua",
+   "npcName": "Tortuk Everhot",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "kaladimb/Trantor_Everhot.lua",
+   "npcName": "Trantor Everhot",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "kaladimb/Usbak_the_Old.lua",
+   "npcName": "Usbak the Old",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "kaladimb/Aanina_Rockfinder.pl",
+   "npcName": "Aanina Rockfinder",
+   "say": false,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "kaladimb/Bndainy_Everhot.pl",
+   "npcName": "Bndainy Everhot",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "kaladimb/Brenthalion_Aleslammer.pl",
+   "npcName": "Brenthalion Aleslammer",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "kaladimb/Bumle_Reminjar.pl",
+   "npcName": "Bumle Reminjar",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "kaladimb/Cleaner_VII.pl",
+   "npcName": "Cleaner VII",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "kaladimb/Crovsar_Dirkbringer.pl",
+   "npcName": "Crovsar Dirkbringer",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "kaladimb/Datur_Nightseer.pl",
+   "npcName": "Datur Nightseer",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "kaladimb/Diggins.pl",
+   "npcName": "Diggins",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "kaladimb/Dravel_Axethrasher.pl",
+   "npcName": "Dravel Axethrasher",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "kaladimb/Dunony_Chestire.pl",
+   "npcName": "Dunony Chestire",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "kaladimb/Exterminator_Vin.pl",
+   "npcName": "Exterminator Vin",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "kaladimb/Founy_Jestands.pl",
+   "npcName": "Founy Jestands",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "kaladimb/Giant_Rat.pl",
+   "npcName": "Giant Rat",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "kaladimb/Goriba_Thurgorson.pl",
+   "npcName": "Goriba Thurgorson",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "kaladimb/Guard_Dalthur.pl",
+   "npcName": "Guard Dalthur",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "kaladimb/Guard_Doradek.pl",
+   "npcName": "Guard Doradek",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "kaladimb/Gunlok_Jure.pl",
+   "npcName": "Gunlok Jure",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "kaladimb/Haldorak_Foamymugs.pl",
+   "npcName": "Haldorak Foamymugs",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "kaladimb/Halthar_Mowestone.lua",
+   "npcName": "Halthar Mowestone",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "kaladimb/Harnoff_Splitrock.pl",
+   "npcName": "Harnoff Splitrock",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "kaladimb/Infected_Rat.pl",
+   "npcName": "Infected Rat",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "kaladimb/Jark.pl",
+   "npcName": "Jark",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "kaladimb/Jeet.pl",
+   "npcName": "Jeet",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": true
+  },
+  {
+   "source": "peq-quests",
+   "file": "kaladimb/Kinlo_Strongarm.pl",
+   "npcName": "Kinlo Strongarm",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "kaladimb/Marsha_Stonepenner.pl",
+   "npcName": "Marsha Stonepenner",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "kaladimb/Mater.pl",
+   "npcName": "Mater",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "kaladimb/Murlond_Everhot.pl",
+   "npcName": "Murlond Everhot",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "kaladimb/Myre.pl",
+   "npcName": "Myre",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "kaladimb/Nella_Stonebraids.pl",
+   "npcName": "Nella Stonebraids",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "kaladimb/Nultal_Malfoot.pl",
+   "npcName": "Nultal Malfoot",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "kaladimb/Priestess_Ghalea.pl",
+   "npcName": "Priestess Ghalea",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "kaladimb/Tortuk_Everhot.pl",
+   "npcName": "Tortuk Everhot",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "kaladimb/Trantor_Everhot.pl",
+   "npcName": "Trantor Everhot",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "kaladimb/Usbak_the_Old.pl",
+   "npcName": "Usbak the Old",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  }
+ ],
+ "issues": []
+}

@@ -1,0 +1,445 @@
+{
+ "schemaVersion": 1,
+ "zone": "nro",
+ "stats": {
+  "takpPoints": 146,
+  "takpGroups": 23,
+  "takpGrids": 3,
+  "takpWaypoints": 21,
+  "peqPoints": 164,
+  "peqGrids": 95,
+  "samePlace": 25,
+  "multiEntryGroups": 10,
+  "linkedPools": 0,
+  "rares": 12,
+  "laterOnlyPoints": 2,
+  "flaggedPoints": 0,
+  "byKind": {
+   "animal": 96,
+   "mob": 37,
+   "named": 2,
+   "invisibleTrigger": 1,
+   "guard": 3,
+   "merchant": 7
+  },
+  "issues": {
+   "weightSum": 7,
+   "floorMismatch": 5
+  }
+ },
+ "transform": {
+  "method": "share of spawn points with a surface 10 below to 3 above the origin in the extracted collision mesh, for all 8 axis conventions",
+  "verified": true,
+  "best": {
+   "sceneX": "-y",
+   "sceneZ": "x",
+   "supported": 144,
+   "tested": 146
+  },
+  "runnerUp": {
+   "sceneX": "-y",
+   "sceneZ": "-x",
+   "supported": 50
+  },
+  "recommendedGameMetres": "(-y, z, x) * 0.3048"
+ },
+ "crossCheck": {
+  "eqAtlas": {
+   "url": "https://eqatlas.ca/northro",
+   "textDate": null,
+   "mapDate": null,
+   "maintainerUpdated": "Aug 18th, 2020",
+   "types": [
+    "Decaying Skeletons",
+    "Fire Beetles",
+    "Spiderlings",
+    "Jackals",
+    "Pumas",
+    "Desert  Tarantulas",
+    "Dune Tarantulas",
+    "Sand Scarabs",
+    "Asps",
+    "Rattlesnakes",
+    "Giant  Rattlesnakes",
+    "Madmen",
+    "Desert Madmen",
+    "Orc Raiders",
+    "Orc Warriors",
+    "Dervish  Cutthroats",
+    "Dervish Thugs",
+    "Ghouls",
+    "Lesser Mummies",
+    "Shriveled Mummies",
+    "Crypt Mummies",
+    "Sand Giants"
+   ],
+   "notable": [
+    "Dorn",
+    "Dunedigger",
+    "Rahotep",
+    "Widow Mite"
+   ],
+   "unmatchedTypes": [],
+   "unmatchedNotable": [
+    "Widow Mite"
+   ]
+  },
+  "eqlWiki": {
+   "url": "https://eqlwiki.com/Northern_Desert_of_Ro",
+   "zoneSpawnTimer": "6:40",
+   "unmatchedNotable": [
+    "Widow Mite"
+   ]
+  },
+  "wikiTimerTable": "6:40",
+  "modalRespawnSeconds": 150
+ },
+ "scriptedSpawns": [
+  {
+   "call": "spawn2",
+   "npcTypeId": 392104,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 32,
+   "source": "peq-quests",
+   "file": "nro/#a_madman.lua",
+   "name": null
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 392107,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 2,
+   "source": "peq-quests",
+   "file": "nro/a_guardian_tormentor.lua",
+   "name": null
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 392105,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 2,
+   "source": "peq-quests",
+   "file": "nro/a_haunt.lua",
+   "name": null
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 392106,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 2,
+   "source": "peq-quests",
+   "file": "nro/a_spirit.lua",
+   "name": null
+  }
+ ],
+ "scripts": [
+  {
+   "source": "takp-quests",
+   "file": "nro/Dorn_B-Dynn.lua",
+   "npcName": "Dorn B-Dynn",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "nro/pirate_runners_skiff.lua",
+   "npcName": "pirate runners skiff",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "nro/player.lua",
+   "npcName": "player",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "nro/#a_madman.lua",
+   "npcName": "a madman",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": true,
+   "signal": true
+  },
+  {
+   "source": "peq-quests",
+   "file": "nro/#Translocator_Ionie.pl",
+   "npcName": "Translocator Ionie",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "nro/#Verrell_Cogswin.pl",
+   "npcName": "Verrell Cogswin",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "nro/#_#_5.pl",
+   "npcName": "#",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "nro/a_Dervish_Cutthroat.lua",
+   "npcName": "a Dervish Cutthroat",
+   "say": false,
+   "trade": false,
+   "death": true,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "nro/a_guardian_tormentor.lua",
+   "npcName": "a guardian tormentor",
+   "say": false,
+   "trade": false,
+   "death": true,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "nro/a_haunt.lua",
+   "npcName": "a haunt",
+   "say": false,
+   "trade": false,
+   "death": true,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "nro/a_lamented_knight.lua",
+   "npcName": "a lamented knight",
+   "say": false,
+   "trade": false,
+   "death": true,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "nro/a_spirit.lua",
+   "npcName": "a spirit",
+   "say": false,
+   "trade": false,
+   "death": true,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "nro/Dizzl_Nulzik.lua",
+   "npcName": "Dizzl Nulzik",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "nro/Efrelle_Treiui.lua",
+   "npcName": "Efrelle Treiui",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "nro/Guard_Brendyl.lua",
+   "npcName": "Guard Brendyl",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "nro/Guard_Fintran.lua",
+   "npcName": "Guard Fintran",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "nro/Guard_Stoutman.lua",
+   "npcName": "Guard Stoutman",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "nro/Magus_Arindri.lua",
+   "npcName": "Magus Arindri",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "nro/player.lua",
+   "npcName": "player",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "nro/Ruanya_Windleaf.pl",
+   "npcName": "Ruanya Windleaf",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "nro/Shelie_Dikop.pl",
+   "npcName": "Shelie Dikop",
+   "say": false,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "nro/Soulbinder_Ragni.pl",
+   "npcName": "Soulbinder Ragni",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "nro/Tarakix_V-Rasym.lua",
+   "npcName": "Tarakix V-Rasym",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  }
+ ],
+ "issues": [
+  {
+   "code": "weightSum",
+   "ref": "takp:g34001",
+   "detail": "raw weights total 140"
+  },
+  {
+   "code": "weightSum",
+   "ref": "takp:g222505",
+   "detail": "raw weights total 138"
+  },
+  {
+   "code": "weightSum",
+   "ref": "takp:g34058",
+   "detail": "raw weights total 160"
+  },
+  {
+   "code": "weightSum",
+   "ref": "takp:g34069",
+   "detail": "raw weights total 140"
+  },
+  {
+   "code": "weightSum",
+   "ref": "takp:g34022",
+   "detail": "raw weights total 152"
+  },
+  {
+   "code": "weightSum",
+   "ref": "takp:g222533",
+   "detail": "raw weights total 164"
+  },
+  {
+   "code": "weightSum",
+   "ref": "takp:g222504",
+   "detail": "raw weights total 132"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:342729",
+   "detail": "z 7.2, surfaces [-111.4,-3,900]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:368354",
+   "detail": "z -6, surfaces [-111.4,-32.2,900]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:481",
+   "detail": "z -5.56, surfaces [-111.4,-30.9,900]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:1146",
+   "detail": "z -1.8, surfaces [-111.4,-32.9,900]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:250536",
+   "detail": "z 2.36, surfaces [-111.4,-14.6,900]"
+  }
+ ]
+}
