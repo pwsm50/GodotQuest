@@ -4,12 +4,14 @@ What works now are steps 1 and 2 of [the plan](../online-play.md): players on on
 
 Doors, levers and lifts, the time of day and the weather are the same for everyone too.
 
-**Not shared yet:** corpses, groups, helpful spells on other players, and creatures that a quest calls.
+Everyone sees corpses with something on them, and the corpses of players. A corpse whose loot is not free disappears for the others when its owner leaves the zone, and comes back with them.
+
+**Not shared yet:** groups, helpful spells on other players, and creatures that a quest calls.
 
 ## Fighting together
 
 - A creature attacks whoever it hates most, and everyone sees whom it hits.
-- Everyone who hurt it shares the experience. The loot goes to whoever did the most damage, and nobody else sees it on the corpse.
+- Everyone who hurt it shares the experience. The loot goes to whoever did the most damage. If they leave it lying for 3 minutes while somebody else is in the zone, it becomes free for all: everyone finds it in the loot window (`/loot`), and the first to take something gets the whole corpse. The 3 minutes are an estimate.
 - Whether a creature attacks on sight depends on each player's own level and faction.
 - A creature lets go when its foe dies, feigns death, leaves the zone or logs out.
 - Test players (`/bot`, `/summongroup`, `/summonraid`) do not work in shared zones.
@@ -90,6 +92,7 @@ A player's computer keeps `online.json` (addresses, account names and certificat
 - `GameServer.Zones.cs` wakes and stops zones. `SharedZone.cs` is one zone on the server: it compares every creature with what it last told, ten times a second, and sends the difference.
 - `WorldSession.Server.cs` loads a zone without pictures. `GameplaySession.Server.cs` runs its creatures, with one `Fighter` for each player.
 - `GameplaySession.Shared.cs` is the game's side: it shows the server's creatures and runs the swings and spells of those that are after its own player. `CombatEngine.Shared.cs` has what both need of combat.
+- `GameplaySession.Bodies.cs` tells the server about corpses and free loot. What is on a corpse belongs to one game, or to the server once it is free, and never to two.
 - `DoorBook.cs` knows which doors are open. The private world and the server use the same class. Online, a game asks the server to move a door and shows what it answers.
 - `ServerFiles.cs` gathers the zone files (`--server-files <folder>`).
 - The time of day follows the server's clock.

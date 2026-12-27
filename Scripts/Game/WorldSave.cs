@@ -27,6 +27,8 @@ internal sealed class WorldSave
     public Dictionary<string,Spawn> Actors { get; set; } = new();
     /// <summary>When a server put the zone to sleep, or 0. Its creatures come back on time although nobody is there.</summary>
     public long SleptMs { get; set; }
+    /// <summary>On a server: corpses that anybody may loot.</summary>
+    public List<Game.Items.Remains>? Free { get; set; }
 
     // Offsets use the same zone origin as Spawn.X/Z. A saved pursuit is a
     // return journey, never a reference to a character in another session.
@@ -246,6 +248,7 @@ public partial class GameplaySession
                     !e.IsRoot && !e.IsCharm && !e.IsFear && !e.IsMez && !e.IsStun && !e.IsSnare));
         }
         ResumePosts(save);
+        foreach (var corpse in save.Free ?? []) FreeCorpses[corpse.Id] = corpse;
         if (IsServer) return;
         Actors.Sync(0, _world.CameraRig.Camera.GlobalPosition);
         RefreshHudNow();

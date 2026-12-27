@@ -2,6 +2,7 @@ using System.Text.Json;
 using CampCheck.Game.Characters;
 using CampCheck.Game.Combat;
 using CampCheck.Game.Content;
+using CampCheck.Game.Items;
 using CampCheck.UI;
 using CampCheck.World;
 using Godot;
@@ -41,6 +42,8 @@ internal sealed class SharedZone : IZoneEar
     private int _round;
     private bool _striking;
     private readonly DoorBook _doors;
+    private const int MostBodies = 300;
+    private readonly Dictionary<string, (ushort Owner, SharedBody Body)> _bodies = new();
 
     internal string Zone => _world.ZoneCode;
     internal int Creatures => _game.Content.Npcs.Count(n => n.IsAlive);
@@ -96,6 +99,8 @@ internal sealed class SharedZone : IZoneEar
             w.Write((ushort)all.Count);
             foreach (var k in all) StateOf(k).Write(w);
         });
+        var bodies = _bodies.Values.Select(b => b.Body).Concat(_game.FreeCorpses.Values.Select(FreeBody)).ToList();
+        if (bodies.Count > 0) Send(id, Msg.Bodies, w => WriteBodies(w, bodies));
         if (_doors.Moved.ToArray() is { Length: > 0 } moved) Send(id, Msg.Doors, w => WriteDoors(w, moved));
         foreach (var k in _known.Where(k => k.Effects != 0)) Send(id, Msg.Effects, w => WriteEffects(w, k));
     }
@@ -104,6 +109,8 @@ internal sealed class SharedZone : IZoneEar
     {
         _here.Remove(id);
         _game.RemoveFighter(id);
+        // What was on them goes with their owner.
+        foreach (string body in _bodies.Where(b => b.Value.Owner == id).Select(b => b.Key).ToList()) Bury(body);
     }
 
     internal void Move(ushort id, PlayerMove at)
@@ -116,6 +123,7 @@ internal sealed class SharedZone : IZoneEar
         if (!_game.Fighters.TryGetValue(id, out var fighter)) return;
         var engine = fighter.Engine;
         if (kind == Msg.Standing) { engine.GoAway(!r.ReadBoolean()); return; }
+        if (kind is Msg.Body or Msg.BodyGone or Msg.ClaimBody) { HandleBody(id, kind, r); return; }
         if (kind == Msg.UseDoor)
         {
             int door = r.ReadInt32();
@@ -296,6 +304,58 @@ internal sealed class SharedZone : IZoneEar
             w.Write(IdOf(e.Caster));
             WriteEffect(w, e);
         }
+    }
+
+    // ------------------------------------------------------------------------------------------------ corpses
+
+    private static SharedBody FreeBody(Remains what) => new() { What = what, Free = true };
+
+    private static void WriteBodies(BinaryWriter w, IReadOnlyCollection<SharedBody> bodies)
+    {
+        w.Write((ushort)bodies.Count);
+        foreach (var body in bodies) body.Write(w);
+    }
+
+    private void HandleBody(ushort id, Msg kind, BinaryReader r)
+    {
+        if (kind == Msg.Body)
+        {
+            var body = SharedBody.Read(r);
+            string name = body.What.Id;
+            if (_game.FreeCorpses.ContainsKey(name) || _bodies.TryGetValue(name, out var known) && known.Owner != id) return;
+            if (body.Free)
+            {
+                _bodies.Remove(name);
+                _game.FreeCorpses[name] = body.What;
+                // The oldest rot away.
+                if (_game.FreeCorpses.Count > MostBodies) Bury(_game.FreeCorpses.Keys.First());
+                All(Msg.Bodies, w => WriteBodies(w, [body]));
+                return;
+            }
+            if (_bodies.Count >= MostBodies) return;
+            body.What.Drops = [];
+            body.What.Copper = 0;
+            _bodies[name] = (id, body);
+            All(Msg.Bodies, w => WriteBodies(w, [body]), but: id);
+            return;
+        }
+        string wanted = r.ReadShort();
+        if (kind == Msg.BodyGone)
+        {
+            if (_bodies.TryGetValue(wanted, out var own) && own.Owner == id) Bury(wanted);
+        }
+        else if (_game.FreeCorpses.Remove(wanted, out var what))
+        {
+            Send(id, Msg.Granted, FreeBody(what).Write);
+            var shown = new SharedBody { What = new Remains { Id = what.Id, Name = what.Name, Model = what.Model, Height = what.Height, X = what.X, Y = what.Y, Z = what.Z, Yaw = what.Yaw } };
+            _bodies[wanted] = (id, shown);
+            All(Msg.Bodies, w => WriteBodies(w, [shown]), but: id);
+        }
+    }
+
+    private void Bury(string id)
+    {
+        if (_bodies.Remove(id) | _game.FreeCorpses.Remove(id)) All(Msg.Bereft, w => w.Write(id));
     }
 
     private static void WriteDoors(BinaryWriter w, (int Id, bool Open, float Since)[] doors)

@@ -20,6 +20,8 @@ public sealed class Remains
     public List<InventoryItem> Drops {get;set;}=[];
     /// <summary>The models in its main and off hand, when they show. Missing in older saves.</summary>
     public string[]? Held {get;set;}
+    /// <summary>The id of the creature that it was, while the game runs.</summary>
+    [System.Text.Json.Serialization.JsonIgnore] internal string Source="";
 }
 
 internal sealed class LootLedger(CharacterState character, CombatEngine combat, string zone)
@@ -34,6 +36,45 @@ internal sealed class LootLedger(CharacterState character, CombatEngine combat, 
     internal Func<CharacterState,CombatEngine?>? Wallet;
     private readonly Dictionary<Remains,RaidLoot> _assignable=[];
     private readonly Dictionary<Remains,float> _openRolls=[];
+    /// <summary>What other players of a server left lying. The first to reach for it gets it.</summary>
+    internal List<Remains> Free {get;private set;}=[];
+    /// <summary>The player reaches for something on a free corpse. <see cref="Adopt"/> brings the answer.</summary>
+    internal event Action<Remains>? Reached;
+    private readonly Dictionary<string,string> _wanted=[];
+
+    internal void SetFree(List<Remains> all) { Free=all; Changed?.Invoke(); }
+
+    /// <param name="drop">Null for everything.</param>
+    internal void Reach(Remains corpse,InventoryItem? drop)
+    {
+        if(!Free.Contains(corpse)) return;
+        _wanted[corpse.Id]=drop?.Id??"";
+        Reached?.Invoke(corpse);
+    }
+
+    /// <summary>A free corpse is the player's now, and what they reached for goes into the bags.</summary>
+    internal void Adopt(Remains corpse)
+    {
+        Pending.Add(corpse);
+        Created?.Invoke(corpse,true);
+        _wanted.Remove(corpse.Id,out string? item);
+        if(string.IsNullOrEmpty(item))
+        {
+            TakeCorpse(corpse);
+            if(corpse.Drops.Count>0) Message?.Invoke("No room. Unclaimed loot stays here.");
+        }
+        else if(corpse.Drops.Find(d=>d.Id==item) is {} drop) { Take(corpse,drop); return; }
+        Changed?.Invoke();
+    }
+
+    /// <summary>Gives a corpse up, because others may have it now.</summary>
+    internal void LetGo(Remains corpse)
+    {
+        if(!Pending.Remove(corpse)) return;
+        Collected?.Invoke(corpse.Id);
+        Changed?.Invoke();
+    }
+
     internal void EndRaid() { _assignable.Clear(); _openRolls.Clear(); }
     internal void TickClaims(float dt)
     {
@@ -91,7 +132,7 @@ internal sealed class LootLedger(CharacterState character, CombatEngine combat, 
     {
         var (copper,drops)=Roll(npc);
         var corpse=new Remains {Name=npc.Name, Model=npc.Def.ModelCode, Height=npc.Def.HeightFeet,
-            X=npc.WorldX,Y=npc.WorldY,Z=npc.WorldZ,Yaw=npc.Yaw,Copper=copper,Drops=drops,Held=LootTables.InHands(zone,npc)};
+            X=npc.WorldX,Y=npc.WorldY,Z=npc.WorldZ,Yaw=npc.Yaw,Copper=copper,Drops=drops,Source=npc.Id,Held=LootTables.InHands(zone,npc)};
         Pending.Add(corpse);
         Created?.Invoke(corpse,false);
         if(copper==0 && drops.Count==0) { Finish(corpse); Changed?.Invoke(); return; }
@@ -157,6 +198,7 @@ internal sealed class LootLedger(CharacterState character, CombatEngine combat, 
 
     internal void Take(Remains corpse,InventoryItem? drop)
     {
+        if(Free.Contains(corpse)) { Reach(corpse,drop); return; }
         if(!Pending.Contains(corpse) || NeedsLeader(corpse)) return;
         if(drop==null) TakeCoins(corpse);
         else if(corpse.Drops.Contains(drop))
@@ -171,6 +213,7 @@ internal sealed class LootLedger(CharacterState character, CombatEngine combat, 
     /// <summary>Collects a drop into the slot it was dragged to.</summary>
     internal bool TakeTo(Remains corpse,InventoryItem drop,InventoryItem bag,int slot)
     {
+        if(Free.Contains(corpse)) { Reach(corpse,drop); return false; }
         if(!Pending.Contains(corpse) || NeedsLeader(corpse) || !corpse.Drops.Contains(drop)) return false;
         int left=character.Inventory.StoreAt(bag,slot,drop.Id,drop.Count);
         if(left==drop.Count) return false;
@@ -201,6 +244,7 @@ internal sealed class LootLedger(CharacterState character, CombatEngine combat, 
     {
         foreach(var corpse in Pending.ToArray())
             if(!NeedsLeader(corpse)) TakeCorpse(corpse);
+        foreach(var corpse in Free.ToArray()) Reach(corpse,null);
         if(Pending.Any(c=>!NeedsLeader(c))) Message?.Invoke("No room. Unclaimed loot stays here.");
         Changed?.Invoke();
     }

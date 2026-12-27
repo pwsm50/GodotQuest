@@ -1,9 +1,17 @@
 # EverQuest changelog
 
+## Unreleased — Shadowmen
+
+- Shadowmen are faint, ghostly outlines, by day and by night. Before, nothing of them showed but the name.
+- Their weapons, books and balls are plain to see. A weapon they hold is one you can loot. See [shadowmen](docs/reference/shadowmen.md).
+- Game and server must both be updated.
+
 ## Unreleased — Online: the same creatures for everyone
 
 - On a server, all players in a zone see and fight the same creatures. Damage, spells on them and whom they attack are shared.
 - Doors, levers and lifts move for everyone.
+- Everyone sees the same corpses. Loot left lying for 3 minutes is free for all.
+- A creature killed by the first blow of a test player no longer gets up again at full health.
 - Everyone who hurt a creature shares the experience. The loot goes to whoever did the most damage.
 - The server needs the zone files once: start `server-files.cmd` on a computer that plays the game and copy the folder to the server. See [online play](docs/reference/online.md#give-the-server-the-zones).
 - Game and server must both be updated.
@@ -11,7 +19,7 @@
 ## Unreleased — Molten lava
 
 - Lava is no longer a painted picture. Dark crust drifts over glowing rock, cracks open and close, and lava falls run down. This covers every zone through Planes of Power.
-- You see a little farther under lava, enough to make out your own character.
+- Under lava you plainly see your own character at the usual camera distance, and walls within some 15 m through a hot haze.
 - A character who logged out in lava swims on the select screen in plain view, with a light orange tint. The same goes for water and slime in their own colors.
 
 ## Unreleased — Smoother falling

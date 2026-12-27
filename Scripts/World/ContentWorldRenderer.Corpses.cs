@@ -15,6 +15,20 @@ public partial class ContentWorldRenderer
     internal void ShowCorpse(PlayerCorpse corpse,bool restored)
         =>ShowCorpse(new Remains {Id=corpse.Id,Name=corpse.Name,Model=corpse.Model,Height=corpse.Height,X=corpse.X,Y=corpse.Y,Z=corpse.Z,Yaw=corpse.Yaw},restored,named:true);
 
+    /// <summary>Bodies that would fade by themselves, by the creature they were.</summary>
+    private readonly Dictionary<string,(string Id,Tween Fade)> _fading=new();
+
+    /// <summary>Another player's corpse or kill. A kill that already lies there is kept from fading.</summary>
+    internal void ShowBody(Remains record,bool named,string source)
+    {
+        if(source.Length>0 && _fading.Remove(source,out var lying) && _corpses.Remove(lying.Id,out var holder))
+        {
+            lying.Fade.Kill();
+            _corpses.Add(record.Id,holder);
+        }
+        else ShowCorpse(record,true,named);
+    }
+
     internal void ShowCorpse(Remains record,bool restored)=>ShowCorpse(record,restored,named:false);
 
     private void ShowCorpse(Remains record,bool restored,bool named)
@@ -82,7 +96,8 @@ public partial class ContentWorldRenderer
         ShowCorpse(record,false);
         var tween=_corpses[record.Id].CreateTween();
         tween.TweenInterval(GameplaySession.GuardCorpseSeconds);
-        tween.TweenCallback(Callable.From(()=>RemoveCorpse(record.Id)));
+        tween.TweenCallback(Callable.From(()=>{ _fading.Remove(npc.Id); RemoveCorpse(record.Id); }));
+        _fading[npc.Id]=(record.Id,tween);
     }
 
     internal void RemoveCorpse(string id)

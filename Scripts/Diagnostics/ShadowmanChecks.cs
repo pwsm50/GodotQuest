@@ -66,6 +66,12 @@ internal static class ShadowmanChecks
         Check(seeds.Distinct().Count() > 20 && seeds.All(s => !s.StartsWith('+') && !s.EndsWith('+')), $"{seeds.Distinct().Count()} different pairs of weapons");
         await Frames(2);
         Check(string.Join("+", game.Actors.InHands(men[0].Id).Select(h => h.Split(':')[1])) == seeds[^1], "new weapons after coming up again");
+        int before = men[0].LootSeed;
+        string folder = Path.Combine(CharacterSave.TestFolder!, "world");
+        game.CaptureWorld("check").Write(folder);
+        men[0].LootSeed = before + 1;
+        game.RestoreWorld(folder, "check");
+        Check(men[0].LootSeed == before, "the same weapons after loading");
         var hidden = Place(0, 4, "", "nobody");
         Check(NearMobTemplate.FindAll<MeshInstance3D>(game.Actors.BodyOf(hidden.Id)!).All(m => m.Mesh == null), "a trigger without a name stays unseen");
         game.Actors.RemoveActor(hidden.Id);

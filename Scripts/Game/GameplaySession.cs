@@ -233,6 +233,7 @@ public partial class GameplaySession : Node
         WireDeath();
         Loot.Created+=Actors.ShowCorpse;
         Loot.Collected+=Actors.RemoveCorpse;
+        WireBodies();
         Loot.Message+=text=>Say(ChatKind.Loot,text);
         Loot.Changed+=()=>{
             WorldChanged?.Invoke();

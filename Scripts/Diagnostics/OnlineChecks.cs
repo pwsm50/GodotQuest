@@ -1,7 +1,9 @@
 using System.Diagnostics;
 using CampCheck.Game;
 using CampCheck.Game.Characters;
+using CampCheck.Game.Combat;
 using CampCheck.Game.Content;
+using CampCheck.Game.Items;
 using CampCheck.Net;
 using CampCheck.UI;
 using CampCheck.World;
@@ -437,6 +439,43 @@ internal static class OnlineChecks
             Ask(Msg.Hit, mage, w => { w.Write(100000); w.Write(false); });
             await Until(() => !mage.IsAlive, "the caster's death", 5);
         }
+
+        // A kill of the first player with something on it.
+        var bodies = new Dictionary<string, SharedBody>();
+        SharedBody? granted = null;
+        friend.Shared += (kind, r) =>
+        {
+            if (kind == Msg.Bodies) for (int n = r.ReadUInt16(); n > 0; n--) { var b = SharedBody.Read(r); bodies[b.What.Id] = b; }
+            else if (kind == Msg.Bereft) bodies.Remove(r.ReadString());
+            else if (kind == Msg.Granted) granted = SharedBody.Read(r);
+        };
+        string thing = ItemDatabase.All.First(i => i.InWorld && !i.IsNoDrop).Id;
+        int Have() => game.Character.Inventory.AllIds().Count(i => i == thing);
+        int had = Have();
+        var roll = game.Loot.Roll;
+        game.Loot.Roll = _ => new(0, [new InventoryItem { Id = thing, Count = 1 }]);
+        var fat = mine.Where(n => n.IsAlive && n.Def.IsAttackable && game.MobOf(n) is { AttacksOnSight: false, Aggroed: false }).MinBy(n => n.Def.Level)!;
+        ((IFarFights)game).Hit(game.MobOf(fat)!, 100000, false);
+        await Until(() => game.Loot.Pending.Count > 0 && bodies.Count > 0, "a corpse for both", 5);
+        game.Loot.Roll = roll;
+        var corpse = bodies.Values.Single();
+        Check(corpse is { Free: false, What.Drops.Count: 0 } && corpse.What.Name == fat.Name, "the second player sees the corpse, but not what is on it");
+        game.FreeAfter = 1;
+        await Until(() => corpse.What.Id is var id && bodies[id].Free && game.Loot.Free.Count == 1, "the corpse to be free", 10);
+        Check(game.Loot.Pending.Count == 0 && bodies[corpse.What.Id].What.Drops.Single().Id == thing, "after a while anybody may loot it");
+        await Picture("3d-free", .3);
+        friend.Tell(Msg.ClaimBody, w => w.Write(corpse.What.Id));
+        await Until(() => granted != null && game.Loot.Free.Count == 0, "the second player to get it", 5);
+        Check(granted!.What.Drops.Single().Id == thing && game.Bodies.Count == 1, "who reaches first gets it, and the other sees that");
+        friend.Tell(Msg.Body, new SharedBody { What = granted.What, Free = true }.Write);
+        await Until(() => game.Loot.Free.Count == 1, "it to be free again", 5);
+        game.Loot.Take(game.Loot.Free[0], game.Loot.Free[0].Drops[0]);
+        await Until(() => Have() > had, "the item", 5);
+        await Until(() => bodies.Count == 0, "the empty corpse to go", 5);
+        // Corpses without loot fade by themselves.
+        await Until(() => game.Actors.CorpseCount == 0, "every corpse to go", 10);
+        Check(game.Loot.Pending.Count == 0 && game.Bodies.Count == 0, "the first player takes it back, and the empty corpse is gone for both");
+        game.FreeAfter = 180;
 
         // Doors, levers and lifts. The first player's game has them only where EverQuest is installed.
         var doors = ZoneDoorData.Load(app.World.ZoneCode).Where(d => !d.OutOfEra && d.Usable).ToList();
