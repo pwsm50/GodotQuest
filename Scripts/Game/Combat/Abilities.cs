@@ -95,6 +95,10 @@ public sealed class AbilityDef
     /// <summary>True for hostile effects (debuffs, DoTs, control) placed on enemies.</summary>
     public bool IsDebuff { get; init; }
 
+    /// <summary>Points of standing that a spell such as Alliance lends with the target's faction. A song's grow with the singer's level.</summary>
+    public int GoodwillAt(int level) => Flags.Find(f => f.StartsWith("goodwill:", StringComparison.Ordinal)) is { } flag
+        ? int.Parse(flag["goodwill:".Length..]) is var points && IsSong ? points + points * level : points : 0;
+    public bool LendsGoodwill => GoodwillAt(1) > 0;
     public bool IsSong => Kind == AbilityKind.Song;
     public bool HasVendorScroll => Kind != AbilityKind.Instrument;
     public bool IsSpell => Kind == AbilityKind.Spell;
@@ -504,6 +508,7 @@ public static class AbilityDatabase
         Song("bard_kelins_lament", "Kelin's Lugubrious Lament", 8, BardInstrument.Stringed, AbilityTarget.SingleEnemy, "Lull an enemy so it is less likely to attack.", flags: "lull");
         Song("bard_elemental_rhythms", "Elemental Rhythms", 9, BardInstrument.Percussion, AbilityTarget.Group, "Party: +5 resist fire and cold.", resists: "SV_FIRE:5,SV_COLD:5");
         Song("bard_anthem_de_arms", "Anthem de Arms", 10, BardInstrument.Stringed, AbilityTarget.Group, "Party: 10% attack haste and +5 STR.", haste: 10f, stats: "STR:5");
+        Song("bard_cindas_carillon", "Cinda's Charismatic Carillon", 11, BardInstrument.Wind, AbilityTarget.SingleAlly, "Raises your standing with the faction of a friend or enemy you target, more at higher levels.", flags: "goodwill:10");
         Song("bard_bruscos_bellow", "Brusco's Boastful Bellow", 12, BardInstrument.Brass, AbilityTarget.SingleEnemy, "A sonic shout that damages one enemy.", dmgMin: 15f, dmgMax: 25f);
         Song("bard_kelins_lullaby", "Kelin's Lucid Lullaby", 15, BardInstrument.Wind, AbilityTarget.PBAE, "PB AE mezmerize (up to level 25).", flags: "mez");
         Song("bard_denons_discord", "Denon's Disruptive Discord", 18, BardInstrument.Brass, AbilityTarget.PBAE, "PB AE damage over time and -AC.", hpTick: -4, ac: -8);
@@ -618,18 +623,22 @@ public static class AbilityDatabase
         Spell("ENCHANTER", "enchanter_minor_mesmerize", "Minor Mesmerize", 4, MagicSchool.Alteration, AbilityTarget.SingleEnemy, "Mezmerizes one enemy for up to 18 seconds.", 12f, 2f, duration: 18f, flags: "mez", debuff: true);
         Spell("ENCHANTER", "enchanter_haze", "Haze", 6, MagicSchool.Alteration, AbilityTarget.SingleEnemy, "Lowers the enemy's armor class.", 12f, 2f, duration: 30f, ac: -10, debuff: true);
         Spell("ENCHANTER", "enchanter_enfeeblement", "Enfeeblement", 8, MagicSchool.Alteration, AbilityTarget.SingleEnemy, "Weakens and slows an enemy.", 15f, 2.2f, duration: 30f, slow: 15f, ac: -8, debuff: true);
+        Spell("ENCHANTER", "enchanter_alliance", "Alliance", 8, MagicSchool.Alteration, AbilityTarget.SingleAlly, "Your standing with the target's faction is 100 better until you cast this on another faction or leave the zone.", 35f, 3.5f, recast: 2.5f, flags: "goodwill:100");
         Spell("ENCHANTER", "enchanter_charm", "Charm", 10, MagicSchool.Alteration, AbilityTarget.SingleEnemy, "Charms an enemy so it stops attacking you.", 25f, 2.5f, duration: 60f, flags: "charm", debuff: true);
         Spell("ENCHANTER", "enchanter_breeze", "Breeze", 12, MagicSchool.Alteration, AbilityTarget.SingleAlly, "Restores mana every 6 seconds for 6 minutes.", 20f, 2.5f, manaTick: 6, duration: 360f);
         Spell("ENCHANTER", "enchanter_whirl", "Whirl Till You Hurl", 14, MagicSchool.Alteration, AbilityTarget.SingleEnemy, "Stuns one enemy for 6 seconds.", 20f, 2f, duration: 6f, flags: "stun", debuff: true);
         Spell("ENCHANTER", "enchanter_quickness", "Quickness", 16, MagicSchool.Alteration, AbilityTarget.SingleAlly, "20% attack haste for 3 minutes.", 25f, 2.8f, duration: 180f, haste: 20f);
         Spell("ENCHANTER", "enchanter_celerity", "Celerity", 18, MagicSchool.Alteration, AbilityTarget.SingleAlly, "30% attack haste for 3 minutes.", 35f, 3f, duration: 180f, haste: 30f);
         Spell("ENCHANTER", "enchanter_clarity", "Clarity", 20, MagicSchool.Alteration, AbilityTarget.SingleAlly, "Restores more mana every 6 seconds for 6 minutes.", 40f, 3f, manaTick: 10, duration: 360f);
+        Spell("ENCHANTER", "enchanter_benevolence", "Benevolence", 20, MagicSchool.Alteration, AbilityTarget.SingleAlly, "Your standing with the target's faction is 200 better until you cast this on another faction or leave the zone.", 50f, 4f, recast: 3.5f, flags: "goodwill:200");
         Spell("ENCHANTER", "enchanter_animation", "Enchant Animation", 20, MagicSchool.Conjuration, AbilityTarget.Self, "Animates a servant to fight for you.", 40f, 6f, pet: "enchanter_animation");
         Spell("ENCHANTER", "enchanter_dazzle", "Dazzle", 24, MagicSchool.Alteration, AbilityTarget.SingleEnemy, "A stronger mezmerize for one enemy.", 30f, 2.5f, duration: 24f, flags: "mez", debuff: true);
         Spell("ENCHANTER", "enchanter_boon_of_clear_mind", "Boon of the Clear Mind", 28, MagicSchool.Alteration, AbilityTarget.SingleAlly, "Restores more mana every 6 seconds for 9 minutes.", 60f, 3.5f, manaTick: 12, duration: 540f);
         Spell("ENCHANTER", "enchanter_mesmerization", "Mesmerization", 30, MagicSchool.Alteration, AbilityTarget.PBAE, "Mezmerizes nearby enemies for up to 18 seconds.", 45f, 3f, duration: 18f, flags: "mez", debuff: true);
         Spell("ENCHANTER", "enchanter_gift_of_insight", "Gift of Insight", 32, MagicSchool.Alteration, AbilityTarget.SingleAlly, "Grants +10 INT for 9 minutes.", 35f, 3f, duration: 540f, stats: "INT:10");
         Spell("ENCHANTER", "enchanter_swiftness", "Swiftness", 34, MagicSchool.Alteration, AbilityTarget.SingleAlly, "35% attack haste for 3 minutes.", 45f, 3.2f, duration: 180f, haste: 35f);
+        // Beyond the level limit, for the day it rises.
+        Spell("ENCHANTER", "enchanter_collaboration", "Collaboration", 51, MagicSchool.Alteration, AbilityTarget.SingleAlly, "Your standing with the target's faction is 300 better until you cast this on another faction or leave the zone.", 75f, 3.5f, recast: 2.5f, flags: "goodwill:300");
     }
 }
 

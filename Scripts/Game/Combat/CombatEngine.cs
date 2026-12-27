@@ -242,6 +242,10 @@ public sealed partial class CombatEngine
     public float PlayerZ => _playerZ;
 
     public event Action<CombatMob>? MobKilled;
+    /// <summary>Chooses the player's target, who need not be an enemy, for a spell such as Alliance. Takes the range in EverQuest's units and says what is wrong, if anything.</summary>
+    internal Func<float, string?>? FriendTarget;
+    /// <summary>Such a spell has landed on that target: points of standing, and whether to say so.</summary>
+    internal event Action<int, bool>? Befriended;
     public event Action? PlayerDied;
     public event Action<string>? Message;
     public event Action<CombatMob, int>? DamageDealt;
@@ -419,6 +423,7 @@ public sealed partial class CombatEngine
             if (IsMelee(ability) && !IsFacing(resolved)) { Message?.Invoke(FacingMessage); return false; }
         }
 
+        if (ability.LendsGoodwill && FriendTarget?.Invoke(ability.IsSong ? 100f : 200f) is { } unfriendly) { Message?.Invoke(unfriendly); return false; }
         if (ability.TargetType != AbilityTarget.SingleAlly || ally is not { _player.IsAlive: true }) ally = null;
         else if (DistanceTo(ally) > SpellRangeMeters) { Message?.Invoke("Your target is too far away."); return false; }
 
@@ -537,6 +542,14 @@ public sealed partial class CombatEngine
             {
                 DoFeignDeath();
             }
+        }
+
+        if (ability.LendsGoodwill)
+        {
+            // A song follows the singer's target. A spell stays with whoever it was begun on.
+            if (!pulse || FriendTarget?.Invoke(100f) == null) Befriended?.Invoke(ability.GoodwillAt(_player.Level), !pulse);
+            if (!pulse) VisualEffect?.Invoke(ability, null, false);
+            return;
         }
 
         bool enemyTargeted = ability.TargetType is AbilityTarget.SingleEnemy or AbilityTarget.PBAE;
@@ -1129,6 +1142,7 @@ public sealed partial class CombatEngine
     {
         if (_deathHandled) return;
         _deathHandled = true;
+        _player.ClearEffects();
         _autoAttack = false;
         _casting = null;
         _castTarget = null;

@@ -30,7 +30,7 @@ public partial class GameplaySession
         public readonly CharacterState State=state;
         public readonly CombatEngine Engine=engine;
         public readonly GearTier Gear=gear;
-        public readonly AbilityDef[] Abilities=state.KnownAbilityIds.Select(AbilityDatabase.Get).OfType<AbilityDef>().ToArray();
+        public readonly AbilityDef[] Abilities=state.KnownAbilityIds.Select(AbilityDatabase.Get).OfType<AbilityDef>().Where(a=>!a.LendsGoodwill).ToArray();
         public readonly Pursuit Steering=new();
         public Vector3 Home=home;
         public Vector3 Goal=home;

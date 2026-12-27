@@ -11,7 +11,7 @@ namespace CampCheck.Game.Combat;
 public sealed partial class CombatEngine
 {
     private const float InstantClickSeconds = .25f;
-    private const int EyeOfZommEffect = 67;
+    private const int EyeOfZommEffect = 67, GoodwillEffect = 19;
     private const string InvulnerableMessage = "You cannot do that while nothing can harm you.";
 
     private ItemUse? _itemCast;
@@ -111,7 +111,7 @@ public sealed partial class CombatEngine
     /// <summary>The effects that do something here, by EverQuest's numbers: at once (LandOnPlayer, LandOnMob) or for a while (SpellEffects).</summary>
     private static readonly HashSet<int> Works = new()
     {
-        0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 18, 20, 21, 22, 23, 24, 26, 27, 28, 30, 31, 32, 33, 35, 36, 40, 42, 46, 47, 48, 49, 50, 55, 57, 58, 59,
+        0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 18, GoodwillEffect, 20, 21, 22, 23, 24, 26, 27, 28, 30, 31, 32, 33, 35, 36, 40, 42, 46, 47, 48, 49, 50, 55, 57, 58, 59,
         63, 64, 65, 66, 68, 69, 71, 74, 77, 79, 83, 85, 86, 87, 96, 97, 99, 100, 101, 111,
     };
 
@@ -143,6 +143,7 @@ public sealed partial class CombatEngine
     private string? FindTarget(MobSpell spell, out CombatMob? target)
     {
         target = null;
+        if (spell.Has(GoodwillEffect)) return FriendTarget?.Invoke(spell.RangeMeters / MobClassDatabase.MetersPerUnit);
         if (!HitsEnemies(spell) || spell.IsAroundCaster || spell.IsBeneficial && Target == null) return null;
         if (WhyNoTarget(spell, Target) is { } problem) return problem;
         target = Target;
@@ -173,6 +174,12 @@ public sealed partial class CombatEngine
     private void LandItemSpell(MobSpell spell, CombatMob? target)
     {
         const int areaAroundTarget = 8;
+        if (spell.Has(GoodwillEffect))
+        {
+            VisualEffect?.Invoke(spell.Look, null, false);
+            Befriended?.Invoke(spell.Effects.First(e => e.Kind == GoodwillEffect).Value(_player.Level, _rng), true);
+            return;
+        }
         if (!HitsEnemies(spell) || spell.IsBeneficial && target == null) { LandOnPlayer(spell); return; }
         if (!spell.IsAroundCaster && spell.TargetType != areaAroundTarget)
         {
