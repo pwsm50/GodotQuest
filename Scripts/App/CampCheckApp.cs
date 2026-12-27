@@ -163,6 +163,11 @@ public abstract partial class CampCheckApp : Node3D
                 catch (Exception e) { GD.Print("RAID failed "+e); Leave(1); }
                 return;
             }
+            if (OS.GetEnvironment("CAMP_CHECK_LIQUIDS") is { Length: > 0 } places)
+            {
+                Leave(LiquidChecks.RunAll(places, EqAssetsIndex.ResolveAssetsRoot(opts.Assets)) ? 0 : 1);
+                return;
+            }
             string zoneLines = OS.GetEnvironment("CAMP_CHECK_ZONELINES_ONLY");
             if (zoneLines != "")
             {
@@ -603,7 +608,7 @@ public abstract partial class CampCheckApp : Node3D
             }
             if (feel != "")
             {
-                await StartWorldAsync(opts,false,CreateDefaultDraft(),feel is "floors" ? opts.Zone ?? "freportn" : feel is "fire" or "smoke" or "click" or "lava" or "slime" ? opts.Zone ?? "gfaydark" : feel is "swim" or "dive" or "water" ? "butcher" : "gfaydark",null,"Combat checks");
+                await StartWorldAsync(opts,false,CreateDefaultDraft(),feel is "floors" ? opts.Zone ?? "freportn" : feel is "fire" or "smoke" or "click" or "lava" or "slime" or "liquid" ? opts.Zone ?? "gfaydark" : feel is "swim" or "dive" or "water" ? "butcher" : "gfaydark",null,"Combat checks");
                 if (_session?.Gameplay is not {} feelGame) { Leave(1); return; }
                 await ToSignal(GetTree().CreateTimer(.4),SceneTreeTimer.SignalName.Timeout);
                 if (feel=="dive") { Leave(await CheckDivingAsync() ? 0 : 1); return; }
@@ -625,6 +630,12 @@ public abstract partial class CampCheckApp : Node3D
                 {
                     try { Leave(await SmokeChecks.Run(feelGame,_session,CaptureAsync) ? 0 : 1); }
                     catch (Exception e) { GD.Print("SMOKE failed "+e); Leave(1); }
+                    return;
+                }
+                if (feel=="liquid")
+                {
+                    try { Leave(await LiquidChecks.Run(feelGame,_session) ? 0 : 1); }
+                    catch (Exception e) { GD.Print("LIQUID failed "+e); Leave(1); }
                     return;
                 }
                 if (feel=="slime")

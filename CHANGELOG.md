@@ -8,6 +8,11 @@
 - Click a creature in the list and a wisp of light runs along the ground to it, around walls and up stairs. The maps draw a line to it. Click it again to stop.
 - Debug mode has "Raise or lower skills" to try any skill at any value. Your own values come back when you reset them. See [tracking and the maps](docs/reference/tracking.md).
 
+## Unreleased — Water that holds you in every zone
+
+- You swim in Cobalt Scar and in every other zone from Velious to Planes of Power, where you used to fall through. Lava burns there too, and the zone lines of those zones work.
+- Pools that EverQuest painted but forgot to fill now hold you, such as those of the Halls of Honor. See [water](docs/reference/water.md#zones-and-gaps).
+
 ## Unreleased — Day, night, weather and zone moods
 
 - The sun crosses the sky in 48 minutes and the moon in 24. `/time` tells the hour.
