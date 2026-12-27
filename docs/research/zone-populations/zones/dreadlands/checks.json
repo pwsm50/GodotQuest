@@ -1,0 +1,903 @@
+{
+ "schemaVersion": 1,
+ "zone": "dreadlands",
+ "stats": {
+  "takpPoints": 262,
+  "takpGroups": 53,
+  "takpGrids": 11,
+  "takpWaypoints": 1313,
+  "peqPoints": 276,
+  "peqGrids": 187,
+  "samePlace": 49,
+  "multiEntryGroups": 34,
+  "linkedPools": 0,
+  "rares": 5,
+  "laterOnlyPoints": 8,
+  "flaggedPoints": 0,
+  "byKind": {
+   "mob": 213,
+   "animal": 41,
+   "merchant": 1,
+   "questNpc": 2,
+   "named": 2,
+   "invisibleTrigger": 3
+  },
+  "issues": {
+   "weightSum": 1,
+   "floorMismatch": 117,
+   "duplicatePoint": 1
+  }
+ },
+ "transform": {
+  "method": "share of spawn points with a surface 10 below to 3 above the origin in the extracted collision mesh, for all 8 axis conventions",
+  "verified": true,
+  "best": {
+   "sceneX": "-y",
+   "sceneZ": "x",
+   "supported": 182,
+   "tested": 262
+  },
+  "runnerUp": {
+   "sceneX": "y",
+   "sceneZ": "x",
+   "supported": 35
+  },
+  "recommendedGameMetres": "(-y, z, x) * 0.3048"
+ },
+ "crossCheck": {
+  "eqAtlas": {
+   "url": "https://eqatlas.ca/dreadlands.html",
+   "textDate": "02/16/02",
+   "mapDate": "03/03/01",
+   "maintainerUpdated": null,
+   "types": [
+    "Tundra Yeti",
+    "Glacier Yeti",
+    "Mountain Giant Craigs",
+    "Steeps",
+    "and Braes",
+    "Voracious Brute",
+    "Plaguebone Skeleton",
+    "Greater Spurbone",
+    "Petrifier",
+    "Stonegazer",
+    "and Stoneleer Cockatrices",
+    "Drolvarg Growlers",
+    "Ragers",
+    "Gnashers",
+    "and Snarlers",
+    "Ravishing Drolvarg",
+    "Drachnid Webmasters",
+    "Webstranders",
+    "Recluses",
+    "Silkmistresses",
+    "and Widows"
+   ],
+   "notable": [
+    "Gorenaire",
+    "Gorgul Paclock",
+    "Mountain Giant Patriarch",
+    "Treeflayer",
+    "Wulfare Lonewolf",
+    "Wraithbone Champion"
+   ],
+   "unmatchedTypes": [
+    "Silkmistresses"
+   ],
+   "unmatchedNotable": [
+    "Gorgul Paclock",
+    "Treeflayer",
+    "Wulfare Lonewolf"
+   ]
+  },
+  "eqlWiki": null,
+  "wikiTimerTable": null,
+  "modalRespawnSeconds": 1168
+ },
+ "scriptedSpawns": [
+  {
+   "call": "spawn2",
+   "npcTypeId": 86004,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 21,
+   "source": "takp-quests",
+   "file": "dreadlands/Brother_Balatin.lua",
+   "name": "Brother Balatin"
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 86174,
+   "grid": 0,
+   "x": 8877,
+   "y": 363.5,
+   "z": 1158,
+   "heading": 0,
+   "line": 13,
+   "source": "peq-quests",
+   "file": "dreadlands/#mage_trap.lua",
+   "name": null
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 86155,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 34,
+   "source": "peq-quests",
+   "file": "dreadlands/Brother_Balatin.pl",
+   "name": null
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 86172,
+   "grid": 0,
+   "x": 9699,
+   "y": 1107,
+   "z": 2332,
+   "heading": 0,
+   "line": 11,
+   "source": "peq-quests",
+   "file": "dreadlands/player.lua",
+   "name": null
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 893,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 39,
+   "source": "peq-quests",
+   "file": "dreadlands/player.lua",
+   "name": null
+  }
+ ],
+ "scripts": [
+  {
+   "source": "takp-quests",
+   "file": "dreadlands/Baldric_Slezaf.lua",
+   "npcName": "Baldric Slezaf",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "dreadlands/Brother_Balatin.lua",
+   "npcName": "Brother Balatin",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "dreadlands/gem_cutter_skeleton.lua",
+   "npcName": "gem cutter skeleton",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "dreadlands/Veltar.lua",
+   "npcName": "Veltar",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "dreadlands/#mage_trap.lua",
+   "npcName": "mage trap",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "dreadlands/a_drolvarg_rager.lua",
+   "npcName": "a drolvarg rager",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "dreadlands/A_Mystic_Voice.lua",
+   "npcName": "A Mystic Voice",
+   "say": false,
+   "trade": true,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "dreadlands/a_petrifier_cockatrice.lua",
+   "npcName": "a petrifier cockatrice",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "dreadlands/Baldric_Slezaf.pl",
+   "npcName": "Baldric Slezaf",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "dreadlands/Brother_Balatin.pl",
+   "npcName": "Brother Balatin",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "dreadlands/gem_cutter_skeleton.pl",
+   "npcName": "gem cutter skeleton",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "dreadlands/Kunark_Spires.lua",
+   "npcName": "Kunark Spires",
+   "say": false,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": true
+  },
+  {
+   "source": "peq-quests",
+   "file": "dreadlands/player.lua",
+   "npcName": "player",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "dreadlands/Veltar.pl",
+   "npcName": "Veltar",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  }
+ ],
+ "issues": [
+  {
+   "code": "weightSum",
+   "ref": "peq:12942",
+   "detail": "raw weights total 80"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:328660",
+   "detail": "z 50.3, surfaces [-210,38.9,2258]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:328661",
+   "detail": "z 33.5, surfaces [-210,15.7,2258]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:328662",
+   "detail": "z 25.5, surfaces [-210,14.2,2258]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:328665",
+   "detail": "z 32.5, surfaces [-210,21,2258]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:328672",
+   "detail": "z 1495.8, surfaces [-210,1482.6,2258]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:328678",
+   "detail": "z 26.1, surfaces [-210,8.8,2258]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:328706",
+   "detail": "z -38.9, surfaces [-210,-50.5,2258]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:328711",
+   "detail": "z 49, surfaces [-210,31.5,2258]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:328715",
+   "detail": "z 30.9, surfaces [-210,14,2258]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:328717",
+   "detail": "z 130, surfaces [-210,113.3,2258]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:328720",
+   "detail": "z -7.1, surfaces [-210,-18.6,2258]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:328725",
+   "detail": "z 136.2, surfaces [-210,118.3,2258]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:328726",
+   "detail": "z 68.9, surfaces [-210,50.7,2258]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:328729",
+   "detail": "z 159.4, surfaces [-210,146.7,2258]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:328733",
+   "detail": "z 144.4, surfaces [-210,132.1,2258]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:328734",
+   "detail": "z 128, surfaces [-210,116.9,2258]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:328735",
+   "detail": "z 94.3, surfaces [-210,83,2258]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:328737",
+   "detail": "z 81.5, surfaces [-210,63.9,2258]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:328739",
+   "detail": "z 115, surfaces [-210,98,2258]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:328742",
+   "detail": "z 171.9, surfaces [-210,160.5,2258]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:328751",
+   "detail": "z 232, surfaces [-210,221.5,2258]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:328753",
+   "detail": "z 432, surfaces [-210,415.7,2258]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:328754",
+   "detail": "z 175.8, surfaces [-210,163.6,2258]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:328755",
+   "detail": "z 54.8, surfaces [-210,43.3,2258]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:328759",
+   "detail": "z 215.4, surfaces [-210,196.6,2258]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:328760",
+   "detail": "z 337.1, surfaces [-210,317.8,2258]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:328761",
+   "detail": "z 166.4, surfaces [-210,148.3,2258]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:328762",
+   "detail": "z 214.2, surfaces [-210,197.5,2258]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:328763",
+   "detail": "z 251, surfaces [-210,224.6,2258]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:328764",
+   "detail": "z 519.7, surfaces [-210,501.7,2258]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:328766",
+   "detail": "z 678.4, surfaces [-210,660.6,2258]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:328767",
+   "detail": "z 601.3, surfaces [-210,589.4,2258]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:328771",
+   "detail": "z 471.5, surfaces [-210,268.8,274.7,283.9,289.8,452.5,2258]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:328772",
+   "detail": "z 460.4, surfaces [-210,441.2,2258]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:328773",
+   "detail": "z 535.8, surfaces [-210,516.8,2258]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:328774",
+   "detail": "z 712.2, surfaces [-210,691.5,2258]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:328775",
+   "detail": "z 511.8, surfaces [-210,501.3,2258]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:328776",
+   "detail": "z 420.9, surfaces [-210,407.9,2258]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:328778",
+   "detail": "z 739.9, surfaces [-210,729,2258]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:328780",
+   "detail": "z 653.6, surfaces [-210,637.3,2258]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:328782",
+   "detail": "z 745.2, surfaces [-210,734.5,2258]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:328783",
+   "detail": "z 697.3, surfaces [-210,686.5,2258]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:328784",
+   "detail": "z 706.2, surfaces [-210,688,2258]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:328788",
+   "detail": "z 992.4, surfaces [-210,974.5,2258]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:328790",
+   "detail": "z 1098.4, surfaces [-210,1087.4,2258]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:328792",
+   "detail": "z 785.2, surfaces [-210,768.5,2258]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:328795",
+   "detail": "z 851.8, surfaces [-210,835.1,2258]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:328796",
+   "detail": "z 822.7, surfaces [-210,812.1,2258]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:328797",
+   "detail": "z 765, surfaces [-210,754.6,2258]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:328798",
+   "detail": "z 784.8, surfaces [-210,774.7,2258]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:328801",
+   "detail": "z 1204, surfaces [-210,1190.8,2258]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:328802",
+   "detail": "z 820.4, surfaces [-210,809.2,2258]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:328806",
+   "detail": "z 714.8, surfaces [-210,695.3,2258]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:328807",
+   "detail": "z 372.1, surfaces [-210,352.1,2258]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:328808",
+   "detail": "z 724.4, surfaces [-210,704.4,2258]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:328809",
+   "detail": "z 711.1, surfaces [-210,694.4,2258]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:328810",
+   "detail": "z 1101.2, surfaces [-210,1089.4,2258]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:328835",
+   "detail": "z 108.1, surfaces [-210,91.3,130.9,141.9,2258]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:328836",
+   "detail": "z 104.3, surfaces [-210,87.5,133.1,144,2258]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:328837",
+   "detail": "z 619, surfaces [-210,602.6,2258]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:328838",
+   "detail": "z 620.9, surfaces [-210,604.7,653.2,655.8,2258]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:328839",
+   "detail": "z 21.5, surfaces [-210,-66.9,-61,-50,-44.1,4.6,48.5,59.6,2258]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:328840",
+   "detail": "z 23.3, surfaces [-210,-64.3,-58.4,-43.5,-37.6,6.5,48.4,59.3,2258]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:328847",
+   "detail": "z 369.7, surfaces [-210,354.4,359.6,479.7,485.7,643.6,2258]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:328849",
+   "detail": "z 368.6, surfaces [-210,353.5,358.6,483.1,489.2,584.1,2258]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:328853",
+   "detail": "z 728.8, surfaces [713.3,718.7,857.5,861.3]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:328854",
+   "detail": "z 728.8, surfaces [713.3,718.7,858.1,861.8]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:328858",
+   "detail": "z -199.9, surfaces [-210,1029.4,1035.3,1076.2,1098.8,1243.1,2258]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:328860",
+   "detail": "z 1046.3, surfaces [1025.6,1036.3,1077.2,1088.6,1198.8]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:328861",
+   "detail": "z 1050.8, surfaces [1023.5,1040.8,1077.8,1088.2,1178.4]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:328863",
+   "detail": "z 1055.9, surfaces [-210,1032.2,1045.9,1085.7,1100,1128.4,2258]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:328867",
+   "detail": "z 324.6, surfaces [-210,260.3,267.1,308.4,2258]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:328868",
+   "detail": "z 325.2, surfaces [-210,264.8,286.7,308.4,2258]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:328869",
+   "detail": "z 324.6, surfaces [-210,270.7,284.9,308.4,367.9,372.9,392.2,2258]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:328870",
+   "detail": "z 324.6, surfaces [-210,281,288.6,308.4,355.4,366.3,2258]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:328871",
+   "detail": "z 325.2, surfaces [-210,255.6,266,308.4,2258]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:328872",
+   "detail": "z 325.9, surfaces [-210,252.8,272.1,308.4,355.3,366.2,2258]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:328873",
+   "detail": "z 325.2, surfaces [-210,213.2,219.1,230.5,236.4,253.3,272.3,308.4,356.3,367.2,2258]"
+  },
+  {
+   "code": "duplicatePoint",
+   "ref": "takp:328880",
+   "detail": "same group and place as takp:328879"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:328914",
+   "detail": "z 1061, surfaces [729.1,1045.5,2729.1]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:328916",
+   "detail": "z 1057.9, surfaces [729.1,1045.5,2729.1]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:12825",
+   "detail": "z 88.8, surfaces [-210,71,2258]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:12829",
+   "detail": "z 679.3, surfaces [-210,657.8,2258]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:12849",
+   "detail": "z 1143, surfaces [-210,1126.2,2258]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:12850",
+   "detail": "z 731.63, surfaces [-210,714.6,2258]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:12851",
+   "detail": "z 700.1, surfaces [-210,690,2258]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:12853",
+   "detail": "z 1147.13, surfaces [-210,1137,2258]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:12865",
+   "detail": "z 741.13, surfaces [-210,731.1,2258]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:12873",
+   "detail": "z 406.5, surfaces [-210,396,2258]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:12874",
+   "detail": "z 44.38, surfaces [-210,34.3,2258]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:12882",
+   "detail": "z 953.9, surfaces [-210,943.7,2258]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:12883",
+   "detail": "z 725.3, surfaces [-210,715.2,2258]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:12884",
+   "detail": "z 792.4, surfaces [-210,776,2258]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:12890",
+   "detail": "z 422.88, surfaces [-210,81.4,87.3,168,173.9,402.9,2258]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:12929",
+   "detail": "z 838.63, surfaces [-210,821.7,2258]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:12941",
+   "detail": "z 107.5, surfaces [-210,91.3,130.9,141.9,2258]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:12942",
+   "detail": "z 324.63, surfaces [-210,255.6,265.9,308.4,2258]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:12943",
+   "detail": "z 325.25, surfaces [-210,205.2,211.1,216,221.9,244.3,257.7,308.4,2258]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:12944",
+   "detail": "z 325.3, surfaces [-210,263.7,271.3,308.4,2258]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:12945",
+   "detail": "z 465.75, surfaces [-210,447.5,2258]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:12946",
+   "detail": "z 347.5, surfaces [-210,328.7,2258]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:12948",
+   "detail": "z 325.25, surfaces [-210,270.7,285,308.4,368,373,392.6,2258]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:12949",
+   "detail": "z 325.25, surfaces [-210,281,288.8,308.4,355.3,366.2,2258]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:12950",
+   "detail": "z 27.1, surfaces [-210,9.9,2258]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:12951",
+   "detail": "z 42.13, surfaces [-210,-19.4,-13.5,-5.2,0.8,16.4,2258]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:12952",
+   "detail": "z 342.25, surfaces [-210,115.9,121.8,212.6,218.5,325.1,2258]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:12957",
+   "detail": "z 621.5, surfaces [-210,604.7,653.2,655.8,2258]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:12962",
+   "detail": "z 23.88, surfaces [-210,-64.4,-58.5,-43.7,-37.8,6.5,48.2,59.1,2258]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:12963",
+   "detail": "z 21.5, surfaces [-210,-66.9,-61,-50.2,-44.3,4.6,48.3,59.4,2258]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:12976",
+   "detail": "z 368.63, surfaces [-210,353.5,358.6,483,489.1,584.2,2258]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:12977",
+   "detail": "z 411.6, surfaces [-210,382.8,401.5,433.1,451.4,665.9,2258]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:12979",
+   "detail": "z 573.3, surfaces [-210,555.8,2258]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:12981",
+   "detail": "z 658.63, surfaces [-210,641.8,2258]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:12982",
+   "detail": "z 784.5, surfaces [-210,766.6,2258]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:12990",
+   "detail": "z 618.88, surfaces [-210,602.6,2258]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:12998",
+   "detail": "z 103.63, surfaces [-210,87.5,133.1,144,2258]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:13006",
+   "detail": "z -198.6, surfaces [-210,91.4,2258]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:21690",
+   "detail": "z 309, surfaces [-210,297.7,2258]"
+  }
+ ]
+}
