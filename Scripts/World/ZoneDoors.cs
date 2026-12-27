@@ -5,7 +5,7 @@ namespace CampCheck.World;
 
 /// <summary>
 /// The doors, levers, lifts and other objects that EverQuest's server places in a zone, with EverQuest's own models.
-/// They move as their open type says. Who may open what is decided by the caller.
+/// They move as their open type says. <see cref="DoorBook"/> knows what is open, and the caller decides who may open what.
 /// </summary>
 public partial class ZoneDoors : Node3D
 {
@@ -15,11 +15,8 @@ public partial class ZoneDoors : Node3D
     internal const uint PickLayer = 16;
 
     // EverQuest's client decides these and nobody wrote them down, so they are estimates.
-    private const float LiftUnitsPerSecond = 10f;
     private const float SpinTurnsPerSecond = .1f;
     private const float PendulumSeconds = 3f;
-    // Longer than the 5 seconds that the database gives lifts without a time of their own.
-    private const float LiftStaySeconds = 20f;
     private const float ViewMeters = 450f;
 
     internal sealed class Placed
@@ -33,7 +30,6 @@ public partial class ZoneDoors : Node3D
         internal bool Open { get; set; }
         /// <summary>How far it has moved between closed (0) and open (1).</summary>
         internal float Moved { get; set; }
-        internal float CloseIn { get; set; }
         internal bool IsMoving => Moved != (Open ? 1f : 0f);
         internal bool WaitsToBeSolid { get; set; }
         internal Aabb Bounds => Body.GlobalTransform * Model.Bounds;
@@ -53,6 +49,11 @@ public partial class ZoneDoors : Node3D
     private CharacterBody3D? _player;
     private double _clock;
 
+    private readonly DoorDef[] _defs;
+    private DoorBook _book;
+    /// <summary>Set while a server keeps the doors: asks it to move one, for the player or for a creature. <see cref="Show"/> brings the answer.</summary>
+    internal Action<int, bool>? Ask { get; private set; }
+
     internal Placed? Find(int id) => _byId.GetValueOrDefault(id);
 
     /// <param name="player">Doors never close on the player.</param>
@@ -63,7 +64,9 @@ public partial class ZoneDoors : Node3D
         _meters = mapper.ToWorld(0f, 0f, 1f).DistanceTo(mapper.ToWorld(0f, 0f, 0f));
         var models = new DoorModels(source, _meters);
         var missing = new SortedSet<string>();
-        foreach (DoorDef def in doors)
+        _defs = doors.ToArray();
+        _book = Fresh();
+        foreach (DoorDef def in _defs)
         {
             // Invisible objects matter only when a click on them does something.
             if (def.OutOfEra || def.Kind == DoorKind.Hidden) continue;
@@ -81,7 +84,7 @@ public partial class ZoneDoors : Node3D
         body.AddChild(new CollisionShape3D { Shape = model.Shape });
         if (def.Type != 54)
             body.AddChild(new MeshInstance3D { Mesh = model.Mesh, VisibilityRangeEnd = ViewMeters });
-        var placed = new Placed { Def = def, Model = model, Body = body, Rest = new Transform3D(turn, at), Seconds = SecondsOf(def) };
+        var placed = new Placed { Def = def, Model = model, Body = body, Rest = new Transform3D(turn, at), Seconds = DoorBook.SecondsOf(def) };
         body.Transform = At(placed, 0f);
         body.CollisionLayer = Layer(placed, true);
         AddChild(body);
@@ -93,15 +96,6 @@ public partial class ZoneDoors : Node3D
     private static uint Layer(Placed door, bool solid) => PickLayer | (solid && door.Model.Solid ? SolidLayer : 0u);
 
     // ---------------------------------------------------------------- movement
-
-    private static float SecondsOf(DoorDef def) => def.Kind == DoorKind.Lift ? def.Travel / LiftUnitsPerSecond : def.Type switch
-    {
-        40 or 45 or 59 => .4f,
-        30 => 3f,
-        >= 10 and <= 27 => 1.5f,
-        >= 60 and <= 99 => 2f,
-        _ => 1f,
-    };
 
     /// <summary>Where the door is when it has moved this far, from closed (0) to open (1).</summary>
     internal Transform3D At(Placed door, float moved)
@@ -144,41 +138,51 @@ public partial class ZoneDoors : Node3D
 
     // ---------------------------------------------------------------- opening
 
+    private DoorBook Fresh()
+    {
+        var book = new DoorBook(_defs);
+        book.Changed += (id, open) => Show(id, open);
+        return book;
+    }
+
+    /// <summary>Hands the doors to a server, or takes them back. All of them are shut then.</summary>
+    internal void Share(Action<int, bool>? ask)
+    {
+        Ask = ask;
+        _book = Fresh();
+        foreach (Placed door in _all) if (door.Open) Show(door.Def.Id, false, float.MaxValue);
+    }
+
     /// <summary>Opens or closes a door, and what it is linked to. False when it cannot be moved this way.</summary>
     internal bool Use(Placed door)
     {
+        if (Ask == null) return _book.Use(door.Def.Id);
         if (!door.Def.Usable || door.Def.Kind == DoorKind.Teleporter) return false;
-        Toggle(door, new HashSet<Placed>());
+        Ask(door.Def.Id, false);
         return true;
     }
 
-    private void Toggle(Placed door, HashSet<Placed> done)
-    {
-        done.Add(door);
-        Set(door, !door.Open);
-        if (Find(door.Def.Trigger) is not { } partner || done.Contains(partner)) return;
-        if (partner.Def.TriggerType == DoorDef.OnlyTriggered && door.Def.TriggerType != 1) return;
-        // The two leaves of a gate stay together. A lift goes the other way from wherever it is.
-        if (partner.Def.Kind == DoorKind.Door && door.Def.Kind == DoorKind.Door) Set(partner, door.Open);
-        else Toggle(partner, done);
-    }
-
-    private void Set(Placed door, bool open)
-    {
-        if (door.Open == open) return;
-        door.Open = open;
-        float stay = door.Def.Kind == DoorKind.Lift && door.Def.Stay is > 0f and < LiftStaySeconds ? LiftStaySeconds : door.Def.Stay;
-        door.CloseIn = open && stay > 0f ? MathF.Max(stay, door.Seconds) : 0f;
-        _busy.Add(door);
-        if (Sound(door.Def, open) is { } sound) Sounded?.Invoke(sound, door, door.Def.Kind == DoorKind.Lift);
-    }
-
-    /// <summary>A creature walks up to the door. It opens what is not locked, and never lifts, levers or trapdoors.</summary>
+    /// <summary>A creature walks up to the door.</summary>
     internal void OpenFor(Placed door)
     {
-        if (door.Open || !door.Def.Usable || door.Def.IsLocked || door.Def.Kind != DoorKind.Door) return;
-        Set(door, true);
-        if (Find(door.Def.Trigger) is { Def.Kind: DoorKind.Door } partner && partner.Def.TriggerType != DoorDef.OnlyTriggered) Set(partner, true);
+        if (Ask != null) Ask(door.Def.Id, true);
+        else _book.OpenFor(door.Def.Id);
+    }
+
+    /// <summary>A door begins to open or close, or did so some seconds ago.</summary>
+    internal void Show(int id, bool open, float since = 0f)
+    {
+        if (Find(id) is not { } door || door.Open == open && since == 0f) return;
+        door.Open = open;
+        _busy.Add(door);
+        if (since > 0f)
+        {
+            float moved = Math.Min(1f, since / door.Seconds);
+            door.Moved = open ? moved : 1f - moved;
+            door.Body.GlobalTransform = At(door, door.Moved);
+            door.WaitsToBeSolid = true;
+        }
+        else if (Sound(door.Def, open) is { } sound) Sounded?.Invoke(sound, door, door.Def.Kind == DoorKind.Lift);
     }
 
     // The names of the original sound files, by open type.
@@ -208,6 +212,7 @@ public partial class ZoneDoors : Node3D
         if (_player != null && !IsInstanceValid(_player)) _player = null;
         foreach (Placed door in _spinning)
             if (_player == null || door.Rest.Origin.DistanceSquaredTo(_player.GlobalPosition) < ViewMeters * ViewMeters) door.Body.GlobalTransform = Spun(door);
+        if (Ask == null) _book.Tick(dt);
         if (_busy.Count == 0) return;
         foreach (Placed door in _busy.ToArray())
         {
@@ -225,8 +230,7 @@ public partial class ZoneDoors : Node3D
                 door.Body.CollisionLayer = Layer(door, solid);
                 door.WaitsToBeSolid = !solid || door.IsMoving;
             }
-            if (door.Open && door.CloseIn > 0f && (door.CloseIn -= dt) <= 0f) Set(door, false);
-            if (!door.IsMoving && !door.WaitsToBeSolid && door.CloseIn <= 0f) _busy.Remove(door);
+            if (!door.IsMoving && !door.WaitsToBeSolid) _busy.Remove(door);
         }
     }
 

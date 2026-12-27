@@ -2,7 +2,9 @@
 
 What works now are steps 1 and 2 of [the plan](../online-play.md): players on one server see each other move, change zones and talk, and they see and fight the same creatures. That needs the [zone files](#give-the-server-the-zones) on the server. In a zone the server has no files for, each player fights their own copy.
 
-**Not shared yet:** corpses, doors, lifts, boats, weather, groups, helpful spells on other players, and creatures that a quest calls.
+Doors, levers and lifts, the time of day and the weather are the same for everyone too.
+
+**Not shared yet:** corpses, groups, helpful spells on other players, and creatures that a quest calls.
 
 ## Fighting together
 
@@ -88,6 +90,7 @@ A player's computer keeps `online.json` (addresses, account names and certificat
 - `GameServer.Zones.cs` wakes and stops zones. `SharedZone.cs` is one zone on the server: it compares every creature with what it last told, ten times a second, and sends the difference.
 - `WorldSession.Server.cs` loads a zone without pictures. `GameplaySession.Server.cs` runs its creatures, with one `Fighter` for each player.
 - `GameplaySession.Shared.cs` is the game's side: it shows the server's creatures and runs the swings and spells of those that are after its own player. `CombatEngine.Shared.cs` has what both need of combat.
+- `DoorBook.cs` knows which doors are open. The private world and the server use the same class. Online, a game asks the server to move a door and shows what it answers.
 - `ServerFiles.cs` gathers the zone files (`--server-files <folder>`).
 - The time of day follows the server's clock.
 

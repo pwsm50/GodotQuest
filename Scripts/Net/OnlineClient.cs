@@ -274,7 +274,7 @@ internal sealed partial class OnlineClient : Node
                 for (int n = r.ReadByte(); n > 0; n--) all.Add((PlayerLook.Read(r), r.ReadString()));
                 Listed?.Invoke(all);
                 break;
-            case >= Msg.Zone and <= Msg.Removed: Shared?.Invoke(kind, r); break;
+            case >= Msg.Zone and <= Msg.Doors: Shared?.Invoke(kind, r); break;
         }
     }
 

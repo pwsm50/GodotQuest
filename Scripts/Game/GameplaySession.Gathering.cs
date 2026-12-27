@@ -9,10 +9,17 @@ public partial class GameplaySession
     {
         // Save restoration replaces the learned list, then signals EquipmentChanged.
         Gathering.WatchLoadout(Character);
+        // Refused here, an attempt does not start the reuse time.
+        Combat.Hindrance=ability=>
+        {
+            if(ability.Id is not (Gathering.ForageId or Gathering.FishingId)) return null;
+            if(Sheet.IsCarrying || GetViewport().GuiIsDragging()) return "Finish moving the item first.";
+            bool fish=ability.Id==Gathering.FishingId;
+            return Gathering.Refusal(Character,fish,fish && WaterInReach());
+        };
         Combat.AbilityCast+=ability=>
         {
             if(ability.Id is not (Gathering.ForageId or Gathering.FishingId)) return;
-            if(Sheet.IsCarrying || GetViewport().GuiIsDragging()) { ShowMessage("Finish moving the item first."); return; }
             bool fish=ability.Id==Gathering.FishingId;
             string message=Gathering.Attempt(Character,_world.ZoneCode,fish,fish && WaterInReach(),Random.Shared);
             Sheet.UpdateBag();
