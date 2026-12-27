@@ -156,6 +156,7 @@ public sealed class CharacterState
     private int _attackPower;
     private float _hastePct;
     private float _effectTickAccum;
+    internal float EffectTimer => _effectTickAccum;
 
     public CharacterDraft Draft { get; }
     public string Name { get; }
@@ -256,6 +257,9 @@ public sealed class CharacterState
         }
         _activeQuests.UnionWith(save.Quests.Keys);
         _completedQuests.UnionWith(save.Completed);
+        _effects.Clear();
+        _effects.AddRange(save.Effects.Select(e=>e.Clone()));
+        _effectTickAccum = save.EffectTimer;
         Recalculate();
         _hp = save.Hp <= 0 ? _maxHp : Math.Min(save.Hp,_maxHp);
         _mana = Math.Clamp(save.Mana,0,_maxMana);

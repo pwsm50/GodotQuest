@@ -18,6 +18,59 @@ namespace CampCheck.Diagnostics;
 /// </summary>
 public static class SelfTestRunner
 {
+    internal static async Task<bool> CheckSlopes(Node host, WorldSession world)
+    {
+        var player = world.Player!;
+        var ramp = new StaticBody3D();
+        ramp.AddChild(new CollisionShape3D { Shape=new BoxShape3D { Size=new Vector3(60,1,60) } });
+        host.AddChild(ramp);
+        var center = world.PlayerSpawn + Vector3.Up*300;
+        var tree = host.GetTree();
+        bool passed = true;
+        foreach (int angle in new[] { 0, 45, 60, 70, 80 })
+        {
+            ramp.Rotation = Vector3.Back * Mathf.DegToRad(angle);
+            var normal = ramp.Basis.Y;
+            ramp.GlobalPosition = center - normal*.5f;
+            player.SetTestInput(Vector2.Zero);
+            player.TeleportTo(center + normal*(player.CapsuleRadiusMeters+.01f) - Vector3.Up*player.CapsuleRadiusMeters);
+            for (int i=0;i<12;i++) await host.ToSignal(tree,SceneTree.SignalName.PhysicsFrame);
+            foreach (var input in new[] { Vector2.Right, Vector2.Left, Vector2.One.Normalized(), Vector2.Down })
+            {
+                world.CameraRig.AddYaw(-world.CameraRig.Yaw);
+                player.SetTestInput(input);
+                var start = player.GlobalPosition;
+                const int ticks = 12;
+                for (int i=0;i<ticks;i++) await host.ToSignal(tree,SceneTree.SignalName.PhysicsFrame);
+                var move = player.GlobalPosition-start;
+                // At camera yaw zero, right is +X and forward is -Z.
+                var heading = new Vector2(move.X,-move.Z).Normalized();
+                float ratio = move.Length()*Engine.PhysicsTicksPerSecond/ticks/player.MoveSpeedMetersPerSecond;
+                float expected = angle<=60 ? 1f : angle==70 ? .8f : .6f;
+                if (!player.IsGrounded || heading.DistanceTo(input)>.02f || Math.Abs(ratio-expected)>.025f)
+                {
+                    GD.PrintErr($"Slope {angle} input={input} heading={heading} speed={ratio:F3} floor={player.IsGrounded}");
+                    passed=false;
+                }
+            }
+        }
+        ramp.Rotation = Vector3.Zero;
+        ramp.GlobalPosition = center - Vector3.Up*.5f;
+        player.SetTestInput(Vector2.Zero);
+        player.TeleportTo(center + Vector3.Up*60f);
+        int rescues = player.FallRescueCount;
+        for (int i=0;i<3*Engine.PhysicsTicksPerSecond;i++)
+            await host.ToSignal(tree,SceneTree.SignalName.PhysicsFrame);
+        bool landed = player.IsGrounded && player.FallRescueCount == rescues &&
+            Math.Abs(player.GlobalPosition.Y-center.Y)<.1f;
+        player.GlobalPosition = new Vector3(center.X,world.LowestCollisionY-5f,center.Z);
+        for (int i=0;i<3;i++) await host.ToSignal(tree,SceneTree.SignalName.PhysicsFrame);
+        bool rescued = player.FallRescueCount == rescues+1 && player.GlobalPosition.DistanceTo(center)<1f;
+        GD.Print($"Slope checks passed: {passed}, long fall landed: {landed}, below-zone rescue: {rescued}");
+        passed &= landed && rescued;
+        return passed;
+    }
+
     internal static void CheckCombatPanels(Node host, List<string> errors)
     {
         var root = new Control { Size = new Vector2(1280,720) };
@@ -509,7 +562,7 @@ public static class SelfTestRunner
                 // Fall rescue.
                 int rescuesBefore = player.FallRescueCount;
                 Vector3 safePos = player.LastSafePosition;
-                player.GlobalPosition -= Vector3.Up * 60f;
+                player.GlobalPosition = new Vector3(safePos.X, session.LowestCollisionY - player.CapsuleHeightMeters - 1f, safePos.Z);
                 await WaitPhysics(3);
                 Check(player.FallRescueCount == rescuesBefore + 1, $"fall rescue triggers below the zone (count {player.FallRescueCount})");
                 Check(player.GlobalPosition.DistanceTo(safePos) < 3f, "fall rescue returns the player to the last safe ground");
@@ -617,7 +670,7 @@ public static class SelfTestRunner
 
                 // Targeting + target ring.
                 bool cycled = gs.CycleTarget();
-                Check(cycled && gs.Target != null && gs.Target.Def.IsAttackable && gs.Actors.TargetRingVisible,
+                Check(cycled && gs.Target != null && gs.Target.Def.IsAttackable && (gs.Actors.TargetRingVisible || gs.Actors.TargetOutlineVisible),
                     $"Tab targeting picks an attackable mob ({gs.Target?.Name}) and shows the target ring");
 
                 // Dialog overlay + quest accept / kill progress / completion rewards + journal.

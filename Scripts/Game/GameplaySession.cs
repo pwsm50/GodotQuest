@@ -59,6 +59,7 @@ public partial class GameplaySession : Node
     public double ActorSyncMs { get; private set; }
     public PerformanceTelemetry Telemetry { get; } = new();
     public SpawnedNpc? Target { get; private set; }
+    public bool TargetingSelf { get; private set; }
     public string ZoneContentSummary { get; private set; } = "";
     public bool IsReviving => _reviveTimer > 0f;
     public bool IsModalOpen => UiEdit.IsEditing || Escape.IsOpen || Sheet.IsOpen || Book.IsOpen || Journal.IsOpen || Vendor.IsOpen || Dialog.IsShowing || _world.Hud.WorldMapVisible;
@@ -140,7 +141,7 @@ public partial class GameplaySession : Node
         {
             Equipment = new PlayerEquipmentVisuals(_world.Player, _world.AssetsRoot);
             Equipment.Refresh(Character);
-            Character.EquipmentChanged += () => Equipment.Refresh(Character);
+            Character.EquipmentChanged += () => { Equipment.Refresh(Character); Actors.InvalidateMarker(); };
         }
 
         // ----- UI overlays (children of this node so a zone change frees them together).
@@ -216,6 +217,8 @@ public partial class GameplaySession : Node
 
     private float GroundHeight(float x, float z, float hintY)
     {
+        if (_world.ZoneCode == "gfaydark" && float.IsFinite(hintY))
+            return _world.ClosestFloor(x, z, hintY, hintY > 14f ? 2.5f : 10f);
         float fallback = _world.Meta.Focus.Y;
         if (!_world.Map.Contains(x, z)) return fallback;
         if (!float.IsNaN(hintY))
@@ -503,7 +506,7 @@ public partial class GameplaySession : Node
         SpawnedNpc? npc = Content.FindNpc(mob.DefId);
         if (npc != null)
         {
-            Content.NotifyNpcKilled(npc.Def.Id, Character.Name);
+            if (Content.NotifyNpcKilled(npc.Def.Id, Character.Name)) WorldChanged?.Invoke();
             if (Target != null && string.Equals(Target.Def.Id, npc.Def.Id, StringComparison.OrdinalIgnoreCase))
                 SelectTarget(null, announce: false);
         }
@@ -564,16 +567,17 @@ public partial class GameplaySession : Node
 
     // ------------------------------------------------------------------------------------------------ targeting
 
-    private void SelectTarget(SpawnedNpc? npc, bool announce = true)
+    private void SelectTarget(SpawnedNpc? npc, bool announce = true, bool self = false)
     {
         if (npc != null && !npc.IsAlive) npc = null;
-        if (ReferenceEquals(Target, npc))
+        if (ReferenceEquals(Target, npc) && TargetingSelf == self)
         {
             UpdateTargetFrame();
             return;
         }
         Target = npc;
-        if (Actors != null) Actors.SetTarget(npc);
+        TargetingSelf = self;
+        if (Actors != null) Actors.SetTarget(npc, self ? _world.Player : null);
         if (npc != null && npc.Def.IsAttackable && _combatMobs.TryGetValue(npc.Def.Id, out CombatMob? mob) && mob.IsAlive)
         {
             Combat.SetTarget(mob);
@@ -627,35 +631,15 @@ public partial class GameplaySession : Node
 
     private void TrySelectByClick(Vector2 screenPos)
     {
-        if (_world.Player == null) return;
-        Camera3D cam = _world.CameraRig.Camera;
-        Vector3 pp = _world.Player.GlobalPosition;
-        SpawnedNpc? best = null;
-        float bestDistPx = 72f;
-        foreach (SpawnedNpc npc in Content.Npcs)
-        {
-            if (!npc.IsAlive) continue;
-            float dx = npc.WorldX - pp.X;
-            float dz = npc.WorldZ - pp.Z;
-            if (dx * dx + dz * dz > 95f * 95f) continue;
-            Vector3 center = Actors.GetActorCenter(npc);
-            if (cam.IsPositionBehind(center)) continue;
-            Vector2 screen = cam.UnprojectPosition(center);
-            float d = screen.DistanceTo(screenPos);
-            if (d < bestDistPx)
-            {
-                bestDistPx = d;
-                best = npc;
-            }
-        }
-        if (best != null) SelectTarget(best);
+        if (Actors.PickVisible(_world.CameraRig.Camera, screenPos) is { } npc)
+            SelectTarget(npc);
     }
 
     private void UpdateTargetFrame()
     {
         CombatMob? mob = null;
         if (Target is { IsAlive:true }) _combatMobs.TryGetValue(Target.Id,out mob);
-        _world.Hud.UpdateTargets(Target,mob,Combat,Actors);
+        _world.Hud.UpdateTargets(Target,mob,Combat,Actors,TargetingSelf);
     }
 
     // ------------------------------------------------------------------------------------------------ input
@@ -701,6 +685,10 @@ public partial class GameplaySession : Node
 
         switch (code)
         {
+            case Key.F1:
+                SelectTarget(null, self: true);
+                GetViewport().SetInputAsHandled();
+                break;
             case Key.Tab:
                 if (CycleTarget()) GetViewport().SetInputAsHandled();
                 break;
@@ -814,6 +802,7 @@ public partial class GameplaySession : Node
         Actors.SpawnActor(npc);
         SelectTarget(npc, false);
         DebugTools?.Report($"Spawned {npc.Name}.");
+        WorldChanged?.Invoke();
     }
 
     private void HandleEscape()
@@ -836,7 +825,7 @@ public partial class GameplaySession : Node
             };
             var top = windows.Where(w=>w.Open).OrderByDescending(w=>w.Layer).FirstOrDefault();
             if (top.Close != null) top.Close();
-            else if (Target != null) SelectTarget(null, announce: false);
+            else if (Target != null || TargetingSelf) SelectTarget(null, announce: false);
             else Escape.Open();
         }
     }
@@ -1156,7 +1145,11 @@ public partial class GameplaySession : Node
         _world.Hud.SetShowFps(Settings.ShowFps);
         _world.Hud.SetUiScale(Settings.UiScalePercent);
         if (_world.Player != null) _world.Player.AnimationSpeedMultiplier = Settings.AnimationSpeedScale;
-        if (Actors != null) Actors.AnimationSpeedMultiplier = Settings.AnimationSpeedScale;
+        if (Actors != null)
+        {
+            Actors.AnimationSpeedMultiplier = Settings.AnimationSpeedScale;
+            Actors.ConfigureMarker(Settings, Character);
+        }
     }
 
     /// <summary>Full text report copied to the clipboard by the Escape menu diagnostics button.</summary>
@@ -1212,7 +1205,7 @@ public partial class GameplaySession : Node
         sb.AppendLine("=== GAMEPLAY / WORLD ===");
         sb.AppendLine($"Character: {Character.Name} Lv {Character.Level} {Character.Race} {Character.Class}  zone={_world.ZoneCode} ({_world.Meta.ZoneName})");
         if (player != null) sb.AppendLine($"Player position: ({player.GlobalPosition.X:0.00}, {player.GlobalPosition.Y:0.00}, {player.GlobalPosition.Z:0.00})");
-        sb.AppendLine($"Target: {Target?.Name ?? "(none)"}  autoAttack={Combat.IsAutoAttacking}  casting={Combat.ActiveCast?.Name ?? "(none)"}");
+        sb.AppendLine($"Target: {(TargetingSelf ? Character.Name : Target?.Name ?? "(none)")}  autoAttack={Combat.IsAutoAttacking}  casting={Combat.ActiveCast?.Name ?? "(none)"}");
         sb.AppendLine($"Known abilities: {Character.KnownAbilityIds.Count}  spellbook open={SpellBook.IsOpen}  sheet open={Sheet.IsOpen}");
         sb.AppendLine($"Weapon: key='{Equipment.WeaponKey}' style='{Equipment.WeaponStyle}' eqModel='{Equipment.ResolvedWeaponModel}' usingEq={Equipment.WeaponUsingEqModel} hasMesh={Equipment.HasWeaponMesh}");
         sb.AppendLine($"Armor texture overrides={Equipment.ArmorTextureCount} missing={Equipment.MissingArmorTextures} texture key: '{Equipment.ArmorTextureKey}' tint='{Equipment.ArmorTintHex}'");

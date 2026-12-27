@@ -1,5 +1,34 @@
 # Camp Check changelog
 
+## Unreleased — Greater Faydark population
+
+Greater Faydark now loads 382 actors and 234 patrol grids. Corrected the zone axes and added floor selection for overlapping Kelethin platforms. Existing world saves migrate authored placements while retaining matching death timers and debug spawns. Weighted respawn rolls remain pending. See the [population handoff](docs/reference/gfaydark-population.md) for the source revision, verification and next steps.
+
+## Unreleased — Long falls
+
+- Removed the 25-meter drop and horizontal boundary rescue triggers. WorldSession records the lowest collision vertex at load time. PlayerController returns to the last safe ground only after the entire capsule falls below that height.
+
+## Unreleased — Hill movement
+
+- PlayerController preserves the requested horizontal heading by solving for the uphill or downhill component before normalizing surface speed. Travel stays at full speed through 60 degrees and loses two percentage points per degree up to the 80-degree walkable limit. Only wall contacts trigger stair probes.
+- Set CAMP_CHECK_SLOPES_ONLY=1 with --self-test to check uphill, downhill, diagonal and cross-slope travel on five isolated ramps.
+
+## Unreleased — Persistent local world
+
+- Added shared zone snapshots under `user://world/zones`. WorldSave records authored actors by stable spawn ID and includes definitions for living debug spawns. Restoring a death does not repeat kill rewards or quest credit. Active-zone simulation resumes remaining timers. Unloaded zones pause.
+- Persisted health, offsets, elevation, facing, patrol step and direction, wait time, respawn countdown, combat effects and tick progress, attack timers, practice protection and character-specific aggro. Restored debug mobs register with the renderer, combat engine and targeting system.
+- Extended character saves with pet state, effects, periodic tick progress and cooldowns. Existing version 1 files default to empty values. Debug class changes clear these class-dependent states.
+- CampCheckApp saves the world alongside the character at autosave, zone transitions and logout. Kills and debug spawns request a save within one second. Zone files use temporary writes, replacement and backup recovery. A failed recovery blocks overwriting that zone.
+- Extended the opt-in headless debug check to reload an isolated zone snapshot and verify a pending death, a damaged debug mob, its effect and position, and removal after death.
+
+## Unreleased — Target highlights and hotbar layouts
+
+- F1 selects the player. Escape clears self-selection using the same rules as other targets. Empty target, target-of-target and extended target frames hide.
+- Gameplay settings persist separate ring and outline colors, thickness, glow and relative-level coloring. Ring size scales with model height.
+- Mouse clicks use a camera ray against animated NPC meshes and visible nameplates, stopping at zone geometry. Removed the old 95 m player-distance cutoff and fixed 72 px center test. Tab targeting is unchanged.
+- ContentWorldRenderer.Targeting.cs uses a transparent selection mask on layer 20 to trace the outer silhouette, including animated wings. Line width and glow fall off beyond 10 m from the camera. Width is capped at 3.5% of projected character height. The mask stops rendering when the selection clears or ring mode is active.
+- Corner drags now reflow the twelve hotbar slots. The icon slider changes size independently in five-pixel steps. HotbarSave.Columns defaults to twelve for older saves. Scale stores the preferred icon size relative to 65 pixels. New bars inherit both settings.
+
 ## Unreleased — Zone wall rendering follow-up
 
 - Reverted the two-sided zone material change (`ef927cd`): opaque zone materials are single-sided again.

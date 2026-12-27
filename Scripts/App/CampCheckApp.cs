@@ -24,6 +24,7 @@ public abstract partial class CampCheckApp : Node3D
     private bool _changingZone;
     private CharacterSave? _save;
     private double _saveTimer;
+    private bool _worldChanged;
 
     private bool SaveNow()
     {
@@ -32,12 +33,15 @@ public abstract partial class CampCheckApp : Node3D
         {
             _save.Capture(_session);
             _save.Write(CharacterSave.DirectoryPath);
+            if (!_session.Gameplay.WorldSaveBlocked)
+                _session.Gameplay.CaptureWorld(_save.Id).Write(WorldSave.DirectoryPath);
+            _worldChanged = false;
             _saveTimer = 0;
             return true;
         }
         catch (Exception ex)
         {
-            GD.PushError("Character save failed: " + ex.Message);
+            GD.PushError("Character or world save failed: " + ex.Message);
             return false;
         }
     }
@@ -102,6 +106,45 @@ public abstract partial class CampCheckApp : Node3D
 
         if (opts.SelfTest)
         {
+            if (OS.GetEnvironment("CAMP_CHECK_GFAY_ONLY") == "1")
+            {
+                var errors = ContentSelfCheck.Run();
+                await StartWorldAsync(opts,false,CreateDefaultDraft(ClassId.Bard),"gfaydark",null,"Faydark checks");
+                if (_session?.Gameplay is not {} game) { GetTree().Quit(1); return; }
+                int elevated = 0, supported = 0, routes = 0, grounded = 0;
+                var decks = new List<SpawnedNpc>();
+                foreach (var actor in game.Content.Npcs)
+                {
+                    if (actor.Route != null) routes++;
+                    var d = actor.Def;
+                    if (float.IsFinite(_session.ClosestFloor(actor.WorldX, actor.WorldZ, actor.WorldY, .1f, float.NaN)))
+                        grounded++;
+                    else errors.Add("Missing floor " + d.Id);
+                    if (d.EqZ < 70 || Math.Abs(d.EqX)>900 || Math.Abs(d.EqY)>1100) continue;
+                    elevated++;
+                    float floor = _session.ClosestFloor(actor.WorldX, actor.WorldZ, d.EqZ*.3048f-.94f, 1.6f, float.NaN);
+                    if (Math.Abs(floor-actor.WorldY)<.05f) supported++;
+                    else errors.Add("Unsupported " + d.Name);
+                    if (actor.Route != null && actor.Route.Id is not ("gfay_grid_205" or "gfay_grid_248")) decks.Add(actor);
+                }
+                for (int i=0;i<400;i++)
+                {
+                    game.Content.Tick(.25f);
+                    foreach (var actor in decks)
+                        if (actor.WorldY < 10f && !errors.Contains(actor.Def.Name)) errors.Add(actor.Def.Name);
+                }
+                GD.Print($"GFAY {grounded}/{game.Content.Npcs.Count} supported, {routes} grids, {supported}/{elevated} elevated, {errors.Count} issues");
+                foreach (var error in errors.Take(10)) GD.Print("GFAY " + error);
+                GetTree().Quit(errors.Count == 0 && routes == 234 && elevated == 104 && game.Content.Npcs.Count == 382 ? 0 : 1);
+                return;
+            }
+            if (OS.GetEnvironment("CAMP_CHECK_SLOPES_ONLY") == "1")
+            {
+                await StartWorldAsync(opts,false,CreateDefaultDraft(),null,null,"Slope checks");
+                if (_session != null)
+                    GetTree().Quit(await SelfTestRunner.CheckSlopes(this,_session) ? 0 : 1);
+                return;
+            }
             if (OS.GetEnvironment("CAMP_CHECK_COMBAT_ONLY") == "1")
             {
                 var errors = CombatEngine.CombatSelfCheck();
@@ -126,6 +169,40 @@ public abstract partial class CampCheckApp : Node3D
                     if (game.Actors.ActorCount != before + 1 || game.Target == null) errors.Add("Debug spawn failed.");
                     game.Escape.SetDebugEnabled(false);
                     if (panel.Visible || _session.Player!.Flying) errors.Add("Debug mode failed to close.");
+                    if (game.Target is {} spawned)
+                    {
+                        var folder = Directory.CreateTempSubdirectory("CampCheck-world-");
+                        var victim = game.Content.Npcs.First(n=>n.Def.IsAttackable && n != spawned);
+                        game.Content.NotifyNpcKilled(victim.Id);
+                        var practice = game.Combat.Mobs.Single(m=>m.DefId==spawned.Id);
+                        practice.Hp = 7;
+                        practice.Effects.Add(new ActiveEffect { Id="probe", RemainingSeconds=9, DurationSeconds=12 });
+                        var record = new CharacterSave();
+                        record.Capture(_session);
+                        record.Write(folder.FullName);
+                        var zone = game.CaptureWorld(record.Id);
+                        zone.Write(folder.FullName);
+                        var originalTimer = victim.RespawnTimer;
+                        _session.DisposeWorld();
+                        _session = null;
+                        await ToSignal(GetTree(),SceneTree.SignalName.ProcessFrame);
+                        await StartWorldAsync(opts,false,record.Draft,zone.Zone,null,"World save check");
+                        var restored = _session!.Gameplay!;
+                        record.Restore(_session);
+                        restored.RestoreWorld(folder.FullName,record.Id);
+                        var dead = restored.Content.FindNpc(victim.Id);
+                        var loadedMob = restored.Combat.Mobs.SingleOrDefault(m=>m.DefId==spawned.Id);
+                        if (dead == null || dead.IsAlive || dead.RespawnTimer!=originalTimer ||
+                            loadedMob?.Hp!=7 || loadedMob.Effects.SingleOrDefault()?.Id!="probe" ||
+                            restored.Actors.ActorCount!=before+1 || loadedMob.X!=spawned.WorldX)
+                            errors.Add("World round trip lost a death, timer, position, effect or debug spawn.");
+                        restored.Content.NotifyNpcKilled(spawned.Id);
+                        if (restored.CaptureWorld(record.Id).Actors.ContainsKey(spawned.Id))
+                            errors.Add("A killed debug spawn would return.");
+                        File.Delete(Path.Combine(folder.FullName,record.Id+".json"));
+                        File.Delete(Path.Combine(folder.FullName,zone.Zone+".json"));
+                        folder.Delete();
+                    }
                 }
                 foreach (string error in errors) GD.PrintErr(error);
                 GD.Print($"Combat checks: {errors.Count} failures");
@@ -516,6 +593,7 @@ public abstract partial class CampCheckApp : Node3D
         if (_session?.Gameplay == null) return;
         selected?.Restore(_session);
         _save = selected ?? new CharacterSave();
+        _session.Gameplay.RestoreWorld(WorldSave.DirectoryPath, _save.Id);
         SaveNow();
     }
 
@@ -589,6 +667,7 @@ public abstract partial class CampCheckApp : Node3D
         _session.Gameplay.Escape.SelectCharacterRequested += () => _ = ReturnToRoster();
         _session.Gameplay.Escape.ExitRequested += () => { if (SaveNow()) GetTree().Quit(); };
         var world = _session;
+        world.Gameplay.WorldChanged += () => _worldChanged = true;
         world.Gameplay.DebugTravelRequested += zone => _ = DebugTravelAsync(world, zone);
         world.Gameplay.DebugCharacterRequested += next => _ = ChangeZoneAsync(new ZoneLineDef
         {
@@ -675,6 +754,7 @@ public abstract partial class CampCheckApp : Node3D
                 snapshot.Location = [position.X, position.Y, position.Z, yaw];
             }
             snapshot?.Restore(_session, travel: next == null);
+            if (_save != null) _session.Gameplay!.RestoreWorld(WorldSave.DirectoryPath, _save.Id);
             if (debug && _session.Player is { } player && _session.Gameplay is { } game)
             {
                 player.DebugSpeed = speed;
@@ -700,9 +780,10 @@ public abstract partial class CampCheckApp : Node3D
     public override void _Process(double delta)
     {
         _session?.Process(delta);
-        if (_save != null && !_changingZone && (_saveTimer += delta) >= 15)
+        if (_save != null && !_changingZone && (_saveTimer += delta) >= (_worldChanged ? 1 : 15))
         {
             _saveTimer = 0;
+            _worldChanged = false;
             SaveNow();
         }
     }

@@ -15,6 +15,7 @@ public sealed class SpawnedNpc
     public float OffsetZ { get; internal set; }
     public float WorldX { get; internal set; }
     public float WorldY { get; internal set; }
+    internal RoamPathDef? Route { get; set; }
     public float WorldZ { get; internal set; }
     public float Yaw { get; internal set; }
     public int CurrentHp { get; internal set; }
@@ -203,10 +204,12 @@ public sealed class ContentRuntime
     {
         npc.WorldX = OriginX + npc.OffsetX;
         npc.WorldZ = OriginZ + npc.OffsetZ;
-        npc.WorldY = GroundAt(npc.WorldX, npc.WorldZ, npc.Def.GroundHintY ?? _originY);
+        float hint = !initial && _zone.ZoneCode == "gfaydark" ? npc.WorldY : npc.Def.GroundHintY ?? _originY;
+        npc.WorldY = GroundAt(npc.WorldX, npc.WorldZ, hint);
         if (initial)
         {
-            RoamPathDef? path = npc.IsRoamer ? _zone.FindRoamPath(npc.Def.RoamPathId!) : null;
+            npc.Yaw = npc.Def.SpawnYaw;
+            RoamPathDef? path = npc.Route = npc.IsRoamer ? _zone.FindRoamPath(npc.Def.RoamPathId!) : null;
             if (path != null && path.Points.Count > 0)
             {
                 PathPointDef p = path.Points[0];
@@ -279,7 +282,7 @@ public sealed class ContentRuntime
             }
 
             if (!npc.IsRoamer) continue;
-            RoamPathDef? path = _zone.FindRoamPath(npc.Def.RoamPathId!);
+            RoamPathDef? path = npc.Route;
             if (path == null || path.Points.Count == 0) continue;
 
             if (npc.WaitTimer > 0f)
@@ -296,12 +299,15 @@ public sealed class ContentRuntime
             float dist = MathF.Sqrt(dx * dx + dz * dz);
             float step = MathF.Max(0.1f, path.SpeedMetersPerSecond) * dt;
 
-            if (dist <= step || dist < 1e-4f)
+            if (target.LiftTransfer || dist <= step || dist < 1e-4f)
             {
                 npc.OffsetX = target.OffsetX;
                 npc.OffsetZ = target.OffsetZ;
                 if (dist >= 1e-4f) npc.Yaw = MathF.Atan2(dx, dz);
                 npc.WaitTimer = MathF.Max(0f, target.WaitSeconds);
+                if (target.FloorHint is float floor) npc.WorldY = floor;
+                if (target.EqWaypoint is {} p && p[3] >= 0 && npc.WaitTimer > 0)
+                    npc.Yaw = p[3] * MathF.Tau / 512 - MathF.PI / 2;
                 AdvancePath(npc, path);
             }
             else
@@ -508,7 +514,7 @@ public sealed class ContentRuntime
         npc.CurrentHp = 0;
         npc.RespawnTimer = MathF.Max(1f, npc.Def.RespawnSeconds);
         NpcKilled?.Invoke(npc, killer);
-        Quests.NotifyKill(npc.Def.Id, amount, (entry, step) => QuestProgress?.Invoke(entry, step));
+        Quests.NotifyKill(npc.Def.KillCreditId ?? npc.Def.Id, amount, (entry, step) => QuestProgress?.Invoke(entry, step));
         if (InDialog) RefreshDialog();
         return true;
     }

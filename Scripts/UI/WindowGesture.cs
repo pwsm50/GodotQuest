@@ -8,6 +8,8 @@ internal partial class WindowGesture : Node
     private const string Stack = "floating_game_windows";
     private Control _panel = null!;
     private Vector2 _press, _origin, _fixedCorner, _direction;
+    private Vector2 _startSize;
+    public Action<Vector2,Vector2,Vector2,Vector2>? Reflow;
     private float _startScale;
     private bool _held;
     public float MinScale, MaxScale;
@@ -105,6 +107,7 @@ internal partial class WindowGesture : Node
             _origin = _panel.Position;
             _press = click.Position;
             _startScale = PreferredScale?.Invoke() ?? _panel.Scale.X;
+            _startSize = _panel.Size * _panel.Scale;
             _fixedCorner = _origin + _panel.Size * _panel.Scale * (Vector2.One - _direction) / 2;
             viewport.SetInputAsHandled();
         }
@@ -115,6 +118,12 @@ internal partial class WindowGesture : Node
         var scale = _startScale;
         if (_direction != Vector2.Zero)
         {
+            if (Reflow != null)
+            {
+                Reflow(_fixedCorner, _direction, _startSize, delta * _direction);
+                viewport.SetInputAsHandled();
+                return;
+            }
             var room = new Vector2(_direction.X > 0 ? bounds.X - _fixedCorner.X : _fixedCorner.X,
                                    _direction.Y > 0 ? bounds.Y - _fixedCorner.Y : _fixedCorner.Y) / _panel.Size;
             var change = (delta * _direction).Dot(_panel.Size) / _panel.Size.LengthSquared();

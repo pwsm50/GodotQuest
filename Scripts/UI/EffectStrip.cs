@@ -63,13 +63,23 @@ internal partial class EffectStrip : Panel
         }
     }
 
+    private const int TargetCell = 34;
+    private int _targetColumns = 1;
+    internal void FitBar(float width)
+    {
+        int columns = Math.Max(1,(int)(width+4)/TargetCell);
+        if (columns == _targetColumns) return;
+        _targetColumns = columns;
+        if (_slots.Count > 0) Rebuild();
+    }
+
     private void Rebuild()
     {
         Clear(_items);
         _slots.Clear();
         bool player = _debuff.HasValue;
-        int cell = player ? 40 : 34;
-        int columns = _names ? 1 : player ? 7 : Math.Max(1,(int)GetParent<Control>().Size.X/cell);
+        int cell = player ? 40 : TargetCell;
+        int columns = _names ? 1 : player ? 7 : _targetColumns;
         int nameWidth = 0;
         if (_names)
         {

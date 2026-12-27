@@ -1,5 +1,7 @@
 # Camp Check — Godot Port (Classic Gameplay Slice)
 
+See the [Greater Faydark population handoff](docs/reference/gfaydark-population.md) for sources, import steps, geometry checks and remaining work.
+
 See the [changelog and developer handoff](CHANGELOG.md) for recent changes, code locations, save compatibility and outstanding checks.
 
 Godot **4.8 .NET (C#)** port of Camp Check. The Phase 0 performance gate passed on the real PC (`avgFps 311.58`, `low1Fps 90.03`, `loadSeconds 1.963` at 3440×1440 on an RTX 3070 Laptop with 500 mobs).
@@ -106,14 +108,23 @@ The script remembers the Godot path it found in `%LOCALAPPDATA%\CampCheck\godot-
 
 ---
 
+## World saves
+
+All characters in the local roster share one world. Each visited zone has a save in `user://world/zones`, separate from the rebuildable terrain cache. To back up a game, keep that folder and `user://characters` together. Existing characters work without migration. Previously discarded world changes cannot be recovered.
+
+- Returning to a zone restores NPC health, position, facing, patrol progress, effects and remaining respawn time. Simulation pauses in unloaded zones and while the game is closed. A normal enemy returns when its remaining timer runs out in the active zone.
+- Living debug spawns persist, including their practice protection. Killing one removes it permanently. Turn debug mode on and then off to clear protection in the current zone.
+- Quests, character stats, inventory, personal effects, ability cooldowns and summoned pets belong to the character. Aggro does not transfer to another character. Selecting targets, casting and auto-attacking are manual actions on login.
+- The game saves every 15 seconds, within a second of a kill or debug spawn, and on travel, character selection or normal exit. Each zone keeps its previous file as a backup. Tests and benchmarks do not write to the live world.
+
 ## Debug controls
 
 Start with `.\run.cmd game`. Open **Esc → Debug mode** and resume. **F8** hides or shows the movable window. Hiding it keeps debug movement active. Turn debug mode off in the Escape menu to restore normal movement.
 
 - Flight starts enabled. Hold Space to rise or Shift to descend. Double-tap Space to drop or resume flying. Speed applies both on the ground and in flight, from 1 to 150 m/s.
-- Search for a mob by name. Choose **Next appearance** if multiple models share a name. Double-click a row or choose **Spawn ahead** to spawn a temporary enemy five meters ahead and target it.
+- Search for a mob by name. Choose **Next appearance** if multiple models share a name. Double-click a row or choose **Spawn ahead** to spawn a persistent enemy five meters ahead and target it.
 - Race, class and face changes **save to the current character** when you choose **Apply character**. Options follow character creation rules. A new class gets starter gear. Returning to a class restores its bag, equipment, skills, abilities and hotbars.
-- Search for a zone and double-click or choose **Teleport**. The first visit builds missing cache data from local assets. Wait for preparation to finish. Zone changes and character changes reload the world and clear temporary spawns.
+- Search for a zone and double-click or choose **Teleport**. The first visit builds missing cache data from local assets. Wait for preparation to finish. Returning to a visited zone reloads its saved population.
 
 ## Manual commands (reference)
 

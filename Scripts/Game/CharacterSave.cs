@@ -13,6 +13,7 @@ public sealed class HotbarSave
 {
     public float X {get;set;}=.5f;
     public float Y {get;set;}=.98f;
+    public int Columns {get;set;}=12;
     public float Scale {get;set;}=1;
     public HotbarView View {get;set;}
     public bool Locked {get;set;}
@@ -31,6 +32,10 @@ public sealed class CharacterSave
         CharacterCreationRules.ValidateOrThrow(next);
         if (Draft.Class != next.Class)
         {
+            Effects = [];
+            EffectTimer = 0;
+            Pet = null;
+            Cooldowns.Clear();
             ClassLoadouts[Draft.Class] = new(Gear,Bag,Skills,Abilities,Hotbars,Gems);
             if (!ClassLoadouts.Remove(next.Class,out var loadout))
             {
@@ -68,6 +73,10 @@ public sealed class CharacterSave
     public string[] Gems { get; set; } = [];
     public Dictionary<string,int[]> Quests { get; set; } = new();
     public string[] Completed { get; set; } = [];
+    public ActiveEffect[] Effects { get; set; } = [];
+    public float EffectTimer { get; set; }
+    public PetState? Pet { get; set; }
+    public Dictionary<string,float> Cooldowns { get; set; } = new();
 
     public void Capture(WorldSession world)
     {
@@ -88,6 +97,10 @@ public sealed class CharacterSave
         Mana = c.Mana;
         Endurance = c.Endurance;
         Copper = game.Combat.CoinsCopper;
+        Effects = c.IsAlive ? c.ActiveEffects.Select(e=>e.Clone()).ToArray() : [];
+        EffectTimer = c.EffectTimer;
+        Pet = game.Combat.Pet is { IsAlive:true } pet ? pet : null;
+        Cooldowns = game.Combat.SnapshotCooldowns();
         Bag = c.Bag.ToArray();
         Gear = new(c.EquippedItemIds);
         Skills = new(c.Skills);
@@ -104,6 +117,7 @@ public sealed class CharacterSave
         var g = world.Gameplay!;
         g.Character.RestoreSave(this);
         g.Combat.AddCoins(Copper);
+        g.Combat.RestoreCompanionAndCooldowns(Pet,Cooldowns);
         g.Content.Quests.Restore(g.Content.Zone, this);
         g.ActionBar.Restore(Hotbars,Gems);
         g.Journal.RestoreOtherZones(Quests);
@@ -145,7 +159,8 @@ public sealed class CharacterSave
                         || save.Id != Path.GetFileNameWithoutExtension(path) || save.Level is < 1 or > 50
                         || save.Draft == null || string.IsNullOrWhiteSpace(save.Draft.Name)
                         || save.Bag == null || save.Gear == null || save.Skills == null || save.Abilities == null
-                        || save.Gems == null || save.Quests == null || save.Completed == null || save.Location == null)
+                        || save.Gems == null || save.Quests == null || save.Completed == null || save.Location == null
+                        || save.Cooldowns == null || save.Effects == null || save.Effects.Any(e=>e==null))
                         throw new InvalidDataException("Invalid character record");
                     saves.Add(save);
                     break;

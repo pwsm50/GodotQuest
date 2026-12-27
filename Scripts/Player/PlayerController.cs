@@ -17,10 +17,11 @@ public partial class PlayerController : CharacterBody3D
     public const float JumpHeightMeters = 1.2f;
     public const float Gravity = 24f;
     public const float StepHeight = 1.0f;
+    private const float MaxSlopeDegrees = 80f;
+    private const float FullSpeedDegrees = 60f;
     public const float CapsuleRadius = 0.36f;
     public const float CapsuleHeight = 1.8f;
     public const float PivotHeight = 1.55f;
-    public const float FallRescueDepth = 25f;
     public const float SafeRecordInterval = 0.2f;
     public const float AirSteerAcceleration = 12f;
 
@@ -40,8 +41,7 @@ public partial class PlayerController : CharacterBody3D
 
     public static readonly float JumpSpeed = MathF.Sqrt(2f * Gravity * JumpHeightMeters);
 
-    private readonly MapFileData _map;
-    private readonly BoundsDto _bounds;
+    private readonly float _lowestCollisionY;
     private readonly CameraRig _camera;
     private readonly Node3D _modelRoot;
     private readonly CollisionShape3D _collisionShape;
@@ -145,16 +145,15 @@ public partial class PlayerController : CharacterBody3D
         }
     }
 
-    public PlayerController(ZoneCacheMeta meta, MapFileData map, NearMobTemplate template, CameraRig camera, Vector3 spawn, float facingYaw)
+    public PlayerController(ZoneCacheMeta meta, float lowestCollisionY, NearMobTemplate template, CameraRig camera, Vector3 spawn, float facingYaw)
     {
         Name = "Player";
-        _map = map;
-        _bounds = meta.Bounds;
+        _lowestCollisionY = lowestCollisionY;
         _camera = camera;
 
         CollisionLayer = 2;
         CollisionMask = 1;
-        FloorMaxAngle = Mathf.DegToRad(46f);
+        FloorMaxAngle = Mathf.DegToRad(MaxSlopeDegrees);
         FloorSnapLength = 0.35f;
         FloorStopOnSlope = true;
         FloorBlockOnWall = true;
@@ -420,7 +419,7 @@ public partial class PlayerController : CharacterBody3D
             {
                 _turnAnimRemaining = TurnAnimationSeconds;
             }
-            Velocity = new Vector3(horizontalBefore.X, Velocity.Y > 0f ? Velocity.Y : 0f, horizontalBefore.Z);
+            Velocity = horizontalBefore;
         }
         else
         {
@@ -447,31 +446,11 @@ public partial class PlayerController : CharacterBody3D
             Velocity = new Vector3(Velocity.X, 0f, Velocity.Z);
 
         Vector3 before = GlobalPosition;
-        MoveAndSlide();
-
-        // CharacterBody3D does not climb steps on its own. If horizontal movement was blocked while grounded,
-        // test lifting by StepHeight, moving forward, then dropping onto a walkable surface.
-        if (!Flying && (IsOnFloor() || grounded) && wishDir.LengthSquared() > 1e-6f && !jumpPressed)
-        {
-            Vector3 stepMotion = new(horizontalBefore.X * dt, 0f, horizontalBefore.Z * dt);
-            float wanted = new Vector2(stepMotion.X, stepMotion.Z).Length();
-            float actual = new Vector2(GlobalPosition.X - before.X, GlobalPosition.Z - before.Z).Length();
-            bool blocked = wanted > 0.004f && actual < wanted * 0.7f;
-            if (!blocked && wanted > 0.004f)
-            {
-                // Head-on movement stops short; a diagonal approach may slide along the step instead.
-                for (int i = 0; i < GetSlideCollisionCount(); i++)
-                {
-                    if (GetSlideCollision(i).GetNormal().Y < MathF.Cos(FloorMaxAngle))
-                    {
-                        blocked = true;
-                        break;
-                    }
-                }
-            }
-            if (blocked && TryStepUp(stepMotion))
-                Velocity = new Vector3(horizontalBefore.X, 0f, horizontalBefore.Z);
-        }
+        bool runningOnGround = grounded && !Flying && horizontalBefore.LengthSquared() > 1e-6f;
+        if (runningOnGround)
+            MoveAlongGround(horizontalBefore, dt);
+        else
+            MoveAndSlide();
 
         Vector3 actualDelta = GlobalPosition - before;
         float planarSpeed = new Vector2(actualDelta.X, actualDelta.Z).Length() / dt;
@@ -515,11 +494,14 @@ public partial class PlayerController : CharacterBody3D
             }
         }
 
-        UpdateAnimation(planarSpeed, IsOnFloor());
+        // Animate at the distance covered along the hill, excluding vertical stair snaps.
+        float strideSpeed = runningOnGround && IsOnFloor()
+            ? Math.Min(actualDelta.Length() / dt, horizontalBefore.Length()) : planarSpeed;
+        UpdateAnimation(strideSpeed, IsOnFloor());
 
-        if ((!Flying && GlobalPosition.Y < _lastSafe.Y - FallRescueDepth) ||
-            GlobalPosition.Y < _map.MinHeight - FallRescueDepth ||
-            OutsideBounds(GlobalPosition))
+        // A long drop from a platform can still have valid terrain below it.
+        // Wait until the entire capsule is below every collision triangle in the zone.
+        if (GlobalPosition.Y + _capsuleHeightMeters < _lowestCollisionY)
         {
             Rescue();
         }
@@ -539,6 +521,54 @@ public partial class PlayerController : CharacterBody3D
     }
 
     private static float YawDelta(float from, float to) => MathF.Atan2(MathF.Sin(to - from), MathF.Cos(to - from));
+
+    internal static Vector3 GroundVelocity(Vector3 horizontal, Vector3 normal)
+    {
+        // Solve n·v = 0 by changing only elevation. Projecting onto the plane
+        // along its normal would also push the player sideways on a cross-slope.
+        if (normal.Y <= 0f) return Vector3.Zero;
+        float degrees = Mathf.RadToDeg(Mathf.Acos(Math.Clamp(normal.Y, 0f, 1f)));
+        float factor = 1f - .02f * Math.Clamp(degrees - FullSpeedDegrees, 0f, MaxSlopeDegrees - FullSpeedDegrees);
+        var tangent = horizontal;
+        tangent.Y = -normal.Dot(horizontal) / normal.Y;
+        return tangent.Normalized() * (horizontal.Length() * factor);
+    }
+
+    private void MoveAlongGround(Vector3 horizontal, float dt)
+    {
+        var normal = GetFloorNormal();
+        float remaining = dt;
+        var start = GlobalPosition;
+        for (int pass = 0; pass < MaxSlides && remaining > .00001f; pass++)
+        {
+            var motion = GroundVelocity(horizontal, normal) * remaining;
+            var hit = MoveAndCollide(motion, false, SafeMargin);
+            if (hit == null) break;
+            var next = hit.GetNormal();
+            // Only attempt a step at a wall. Short horizontal travel is normal
+            // on steep hills, even when covering the full intended distance.
+            if (next.Y < MathF.Cos(FloorMaxAngle) - .0001f)
+            {
+                if (Math.Abs(next.Y) < .01f && TryStepUp(horizontal * remaining)) break;
+                // Preserve ordinary wall sliding for the unused portion of the tick.
+                Velocity = hit.GetRemainder() / dt;
+                MoveAndSlide();
+                ApplyFloorSnap();
+                return;
+            }
+            float fraction = hit.GetRemainder().Length() / Math.Max(motion.Length(), .000001f);
+            remaining *= Math.Min(1f, fraction);
+            normal = next;
+        }
+
+        // Refresh CharacterBody's floor contact without applying movement twice.
+        // Never carry an uphill tangent into the air as an accidental jump.
+        Velocity = Vector3.Zero;
+        MoveAndSlide();
+        ApplyFloorSnap();
+        var traveled = (GlobalPosition - start) / dt;
+        Velocity = new Vector3(traveled.X, 0f, traveled.Z);
+    }
 
     private bool TryStepUp(Vector3 horizontalMotion)
     {
@@ -568,13 +598,6 @@ public partial class PlayerController : CharacterBody3D
         Vector3 landing = over.Origin + _stepCollision.GetTravel();
         GlobalPosition = landing + Vector3.Up * 0.02f;
         return true;
-    }
-
-    private bool OutsideBounds(Vector3 position)
-    {
-        const float margin = 3f;
-        return position.X < _bounds.MinX - margin || position.X > _bounds.MaxX + margin ||
-               position.Z < _bounds.MinZ - margin || position.Z > _bounds.MaxZ + margin;
     }
 
     private void Rescue()
@@ -843,7 +866,7 @@ public partial class PlayerController : CharacterBody3D
     {
         GlobalPosition = position;
         Velocity = Vector3.Zero;
-        _lastSafe = position;
+        if (position.Y >= _lowestCollisionY) _lastSafe = position;
         _safeTimer = 0f;
     }
 }

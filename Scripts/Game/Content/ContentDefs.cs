@@ -58,6 +58,8 @@ public sealed class NpcDef
     public int XpReward { get; set; }
     public int CoinRewardCopper { get; set; }
     public string? RoamPathId { get; set; }
+    public string? KillCreditId { get; set; }
+    public float SpawnYaw { get; set; }
     public string? DialogId { get; set; }
     public List<string> QuestIds { get; set; } = new();
     /// <summary>If non-empty, this merchant sells spell/song scrolls for this class name (e.g. WIZARD).</summary>
@@ -121,6 +123,9 @@ public sealed class QuestDef
 
 public sealed class PathPointDef
 {
+    public float[]? EqWaypoint { get; set; }
+    public float? FloorHint { get; set; }
+    public bool LiftTransfer { get; set; }
     public float OffsetX { get; set; }
     public float OffsetZ { get; set; }
     public float WaitSeconds { get; set; }

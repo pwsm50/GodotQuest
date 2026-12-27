@@ -90,6 +90,8 @@ public sealed class NearMobTemplate
     public float RestHeight { get; private set; }
     public float RestMinY { get; private set; }
     private float? _standingMinY;
+    internal Aabb? IdleBounds { get; private set; }
+    internal Aabb RestBounds { get; private set; }
 
     // The mesh AABB describes the bind pose. Sample the animated mesh once per
     // template at spawn. Unskinned attachments do not affect the result.
@@ -112,7 +114,8 @@ public sealed class NearMobTemplate
     private float StandingMinY(Node3D model)
     {
         if (_standingMinY.HasValue) return _standingMinY.Value;
-        float bottom = float.PositiveInfinity;
+        Vector3 low = Vector3.One * float.PositiveInfinity;
+        Vector3 high = Vector3.One * float.NegativeInfinity;
         var inverse = model.GlobalTransform.AffineInverse();
         foreach (var part in FindAll<MeshInstance3D>(model))
         {
@@ -124,9 +127,16 @@ public sealed class NearMobTemplate
             {
                 using var arrays=posed.SurfaceGetArrays(surface);
                 foreach(var vertex in arrays[(int)Mesh.ArrayType.Vertex].AsVector3Array())
-                    bottom=Math.Min(bottom,(transform*vertex).Y);
+                {
+                    var point = transform * vertex;
+                    low = low.Min(point);
+                    high = high.Max(point);
+                }
             }
         }
+        if (low.IsFinite() && high.IsFinite() && high.Y > low.Y)
+            IdleBounds = new Aabb(low,high-low);
+        float bottom = low.Y;
         // Ignore partial skins or invalid bounds. A small clearance covers floor seams.
         var valid = Math.Abs(bottom - RestMinY) < RestHeight * .18f;
         _standingMinY = valid ? bottom - RestHeight * .008f : RestMinY;
@@ -276,6 +286,7 @@ public sealed class NearMobTemplate
         Walk(Template, Transform3D.Identity);
         if (total.HasValue && total.Value.Size.Y > 1e-4f)
         {
+            RestBounds = total.Value;
             RestHeight = total.Value.Size.Y;
             RestMinY = total.Value.Position.Y;
         }

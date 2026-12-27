@@ -1,0 +1,177 @@
+using System.Text.Json;
+using System.Text.Json.Serialization;
+using CampCheck.Game.Characters;
+using CampCheck.Game.Content;
+using Godot;
+
+namespace CampCheck;
+
+// One shared file per visited zone. Authored spawns keep their current definitions.
+// Only runtime-created spawns need a complete definition to reconstruct them.
+internal sealed class WorldSave
+{
+    public int PopulationRevision { get; set; }
+    internal static string DirectoryPath => ProjectSettings.GlobalizePath("user://world/zones");
+    private static readonly JsonSerializerOptions Options = new()
+    {
+        DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingDefault,
+        IgnoreReadOnlyProperties = true,
+        // Debug definitions use positive infinity for "never respawn".
+        NumberHandling = JsonNumberHandling.AllowNamedFloatingPointLiterals
+    };
+    public int Version { get; set; } = 1;
+    public string Zone { get; set; } = "";
+    public string CharacterId { get; set; } = "";
+    public Dictionary<string,Spawn> Actors { get; set; } = new();
+
+    public sealed class Spawn
+    {
+        public NpcDef? Created { get; set; }
+        public float X { get; set; }
+        public float Y { get; set; }
+        public float Z { get; set; }
+        public float Yaw { get; set; }
+        public int Hp { get; set; }
+        public bool Dead { get; set; }
+        public float Respawn { get; set; }
+        public int PathIndex { get; set; }
+        public int Direction { get; set; }
+        public float Wait { get; set; }
+        public bool Aggro { get; set; }
+        public bool AggroPet { get; set; }
+        public bool Protected { get; set; }
+        public float AttackTimer { get; set; }
+        public float EffectTimer { get; set; }
+        public ActiveEffect[]? Effects { get; set; }
+    }
+
+    internal void Write(string directory)
+    {
+        Directory.CreateDirectory(directory);
+        string path = Path.Combine(directory, Zone + ".json");
+        string temp = path + ".tmp";
+        File.WriteAllText(temp, JsonSerializer.Serialize(this, Options));
+        if (File.Exists(path)) File.Replace(temp, path, path + ".bak");
+        else File.Move(temp, path);
+    }
+
+    internal static WorldSave? Read(string directory, string zone)
+    {
+        string path = Path.Combine(directory, zone + ".json");
+        bool damaged = false;
+        foreach (var candidate in new[] { path, path + ".bak" })
+        {
+            if (!File.Exists(candidate)) continue;
+            try
+            {
+                var save = JsonSerializer.Deserialize<WorldSave>(File.ReadAllText(candidate), Options);
+                if (save == null || save.Version != 1 || save.Zone != zone || save.Actors == null)
+                    throw new InvalidDataException("Invalid zone save.");
+                foreach (var (id,s) in save.Actors)
+                    if (s == null || !float.IsFinite(s.X+s.Y+s.Z+s.Yaw+s.Respawn+s.Wait+s.AttackTimer+s.EffectTimer)
+                        || s.Created != null && (s.Created.Id != id || !id.StartsWith("debug_"))
+                        || s.Effects?.Any(e => e == null) == true)
+                        throw new InvalidDataException("Invalid saved actor.");
+                if (damaged) File.Copy(candidate, path, true);
+                return save;
+            }
+            catch (Exception ex) when (ex is JsonException or InvalidDataException or IOException)
+            {
+                damaged = true;
+                GD.PushWarning($"Cannot read {candidate}: {ex.Message}");
+            }
+        }
+        if (damaged) throw new InvalidDataException($"Cannot recover {zone}. World saving disabled for this zone.");
+        return null;
+    }
+}
+
+public partial class GameplaySession
+{
+    internal event Action? WorldChanged;
+    internal bool WorldSaveBlocked { get; private set; }
+
+    internal WorldSave CaptureWorld(string characterId)
+    {
+        var save = new WorldSave { Zone = _world.ZoneCode, CharacterId = characterId,
+            PopulationRevision = _world.ZoneCode == "gfaydark" ? 1 : 0 };
+        foreach (var npc in Content.Npcs)
+        {
+            bool created = npc.Id.StartsWith("debug_", StringComparison.Ordinal);
+            if (created && !npc.IsAlive) continue;
+            _combatMobs.TryGetValue(npc.Id,out var mob);
+            save.Actors[npc.Id] = new WorldSave.Spawn
+            {
+                Created = created ? npc.Def : null,
+                X = npc.OffsetX, Y = npc.WorldY, Z = npc.OffsetZ, Yaw = npc.Yaw,
+                Hp = mob?.Hp ?? npc.CurrentHp, Dead = !npc.IsAlive, Respawn = npc.RespawnTimer,
+                PathIndex = npc.PathIndex, Direction = npc.PathDirection, Wait = npc.WaitTimer,
+                Aggro = mob?.Aggroed == true, AggroPet = mob?.AggroPet == true,
+                Protected = mob?.DebugUnkillable == true,
+                AttackTimer = mob?.AttackTimer ?? 0, EffectTimer = mob?.EffectTickAccum ?? 0,
+                Effects = mob?.Effects.Count > 0 ? mob.Effects.Select(e=>e.Clone()).ToArray() : null
+            };
+        }
+        return save;
+    }
+
+    internal void RestoreWorld(string directory, string characterId)
+    {
+        WorldSave? save;
+        try { save = WorldSave.Read(directory, _world.ZoneCode); }
+        catch (Exception ex)
+        {
+            WorldSaveBlocked = true;
+            GD.PushError(ex.Message);
+            return;
+        }
+        if (save == null) return;
+        foreach (var (id,state) in save.Actors)
+        {
+            var npc = Content.FindNpc(id);
+            if (npc == null && state.Created != null)
+            {
+                npc = Content.AddDebugMob(state.Created);
+                RegisterActor(npc, Content.Npcs.Count-1);
+                Actors.SpawnActor(npc);
+            }
+            if (npc == null) continue;
+            if (save.PopulationRevision < 1 && _world.ZoneCode == "gfaydark" && state.Created == null)
+            {
+                // Old placeholders used different coordinates, routes and health pools.
+                if (!state.Dead) continue;
+                state.X = npc.OffsetX;
+                state.Z = npc.OffsetZ;
+                state.Y = npc.WorldY;
+                state.PathIndex = 0;
+            }
+            npc.OffsetX = state.X;
+            npc.OffsetZ = state.Z;
+            npc.WorldX = Content.OriginX + state.X;
+            npc.WorldY = state.Y;
+            npc.WorldZ = Content.OriginZ + state.Z;
+            npc.Yaw = state.Yaw;
+            npc.PathIndex = state.PathIndex;
+            npc.PathDirection = state.Direction < 0 ? -1 : 1;
+            npc.WaitTimer = state.Wait;
+            npc.IsAlive = !state.Dead;
+            npc.RespawnTimer = state.Respawn;
+            npc.CurrentHp = state.Dead ? 0 : Math.Clamp(state.Hp,1,Math.Max(1,npc.MaxHp));
+            if (!_combatMobs.TryGetValue(id,out var mob)) continue;
+            mob.X = npc.WorldX;
+            mob.Y = npc.WorldY;
+            mob.Z = npc.WorldZ;
+            mob.Yaw = npc.Yaw;
+            mob.Hp = npc.CurrentHp;
+            mob.AttackTimer = state.AttackTimer;
+            mob.EffectTickAccum = state.EffectTimer;
+            mob.DebugUnkillable = state.Protected;
+            mob.Aggroed = npc.IsAlive && state.Aggro && characterId == save.CharacterId;
+            mob.AggroPet = mob.Aggroed && state.AggroPet && Combat.Pet is {IsAlive:true};
+            mob.Effects.Clear();
+            if (npc.IsAlive && state.Effects != null) mob.Effects.AddRange(state.Effects);
+        }
+        Actors.Sync(0, _world.CameraRig.Camera.GlobalPosition);
+        RefreshHudNow();
+    }
+}

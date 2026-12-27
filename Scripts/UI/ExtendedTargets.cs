@@ -12,15 +12,74 @@ internal partial class ExtendedTargets : Panel
     private readonly Dictionary<CombatMob,(Button Row, ProgressBar Hp, Label Value)> _rows = new();
     private readonly List<CombatMob> _remove = new();
     private CombatMob? _selected;
+    private bool _background = PlayerFrame.Preference("extended","background",true);
+    private bool _border = PlayerFrame.Preference("extended","border",true);
+    private readonly Control _dismiss;
+    private readonly Panel _menu;
     public event Action<string>? Selected;
 
     public ExtendedTargets()
     {
-        AddThemeStyleboxOverride("panel",Style("101219ed","78613b"));
-        Txt(this,"Extended Targets",14,4,240,34,22,Gold,true);
-        _count=Txt(this,"0",260,4,46,34,18,Muted,align:Right);
-        _scroll=Scroll(this,10,42,300,1,out _list,4);
+        Paint();
+        Txt(this,"Extended Targets",14,3,240,28,16,Gold,true);
+        _count=Txt(this,"0",260,3,46,28,15,Muted,align:Right);
+        _scroll=Scroll(this,10,34,300,1,out _list,4);
+        var layer = new CanvasLayer { Layer=28 };
+        AddChild(layer);
+        _dismiss = new Control { Visible=false, MouseFilter=MouseFilterEnum.Stop };
+        layer.AddChild(_dismiss);
+        _dismiss.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
+        _dismiss.GuiInput += e=>{ if (e is InputEventMouseButton {Pressed:true}) _dismiss.Hide(); };
+        _menu=Box(_dismiss,0,0,300,162,"101219","77603a");
+        _menu.MouseFilter=MouseFilterEnum.Stop;
+        GuiInput += Context;
+        VisibilityChanged += ()=>{ if (!IsVisibleInTree()) _dismiss.Hide(); };
         _scroll.Hide();
+        Hide();
+    }
+
+    private void Context(InputEvent input)
+    {
+        if (input is not InputEventMouseButton {Pressed:true,ButtonIndex:MouseButton.Right} right) return;
+        Clear(_menu);
+        Section(_menu,"EXTENDED TARGETS",16,10,268);
+        void Option(int y,string key,bool on,Action toggle)
+        {
+            Btn(_menu,(on?"Hide ":"Show ")+key,12,y,276,46,()=>{
+                _dismiss.Hide();
+                toggle();
+                Paint();
+                PlayerFrame.SavePreference("extended",key,!on);
+            },size:20);
+        }
+        Option(50,"background",_background,()=>_background=!_background);
+        Option(104,"border",_border,()=>_border=!_border);
+        _menu.Position=right.GlobalPosition.Clamp(Vector2.Zero,(_dismiss.Size-_menu.Size).Max(Vector2.Zero));
+        _dismiss.Show();
+        AcceptEvent();
+    }
+
+    public override void _UnhandledInput(InputEvent input)
+    {
+        if (!_dismiss.Visible || input is not InputEventKey {Pressed:true,Keycode:Key.Escape}) return;
+        _dismiss.Hide();
+        GetViewport().SetInputAsHandled();
+    }
+
+    private void Paint()
+    {
+        AddThemeStyleboxOverride("panel",Style(_background?"101219ed":"00000000","78613b",16,_border?2:0));
+        foreach (var (mob,widgets) in _rows) PaintRow(widgets.Row,mob==_selected);
+    }
+
+    private void PaintRow(Button row,bool active)
+    {
+        var highlight=Highlight();
+        if (!_background) highlight.BgColor=Colors.Transparent;
+        if (!_border) highlight.SetBorderWidthAll(0);
+        row.AddThemeStyleboxOverride("hover",highlight);
+        row.AddThemeStyleboxOverride("normal",active ? highlight : Style(_background?"ffffff06":"00000000","ffffff00"));
+        row.GetChild<Label>(0).AddThemeColorOverride("font_color",new Color(active && !_border ? Gold : White));
     }
 
     internal static bool Engaged(CombatMob mob) => mob.IsAlive && mob.Aggroed && !mob.IsCharmed;
@@ -43,6 +102,7 @@ internal partial class ExtendedTargets : Panel
             if (!_rows.TryGetValue(mob,out var widgets))
             {
                 var row=Row(_list,52,()=>Selected?.Invoke(mob.DefId),mob==selected);
+                row.GuiInput+=Context;
                 Txt(row,mob.Name,10,1,213,30,18,White,true);
                 var value=Txt(row,"",224,1,49,30,16,Gold,align:Right);
                 var hp=At(row,new ProgressBar {ShowPercentage=false,MouseFilter=MouseFilterEnum.Ignore},10,33,263,10);
@@ -50,17 +110,18 @@ internal partial class ExtendedTargets : Panel
                 hp.AddThemeStyleboxOverride("fill",Style("b84544","b84544",4,0));
                 widgets=(row,hp,value);
                 _rows.Add(mob,widgets);
+                PaintRow(row,mob==selected);
             }
-            if (_selected!=selected)
-                widgets.Row.AddThemeStyleboxOverride("normal",mob==selected ? Highlight() : Style("ffffff06","ffffff00"));
+            else if (_selected!=selected) PaintRow(widgets.Row,mob==selected);
             widgets.Hp.MaxValue=Math.Max(1,mob.MaxHp);
             widgets.Hp.Value=mob.Hp;
             widgets.Value.Text=$"{Math.Ceiling(widgets.Hp.Ratio*100)}%";
         }
         _selected=selected;
         _count.Text=_rows.Count.ToString();
-        _scroll.Visible=_rows.Count>0;
+        Visible = _rows.Count > 0;
+        _scroll.Visible=Visible;
         _scroll.Size=new(300,Math.Max(1,Math.Min(5,_rows.Count)*56-4));
-        Size=new(320,_rows.Count==0 ? 44 : 52+_scroll.Size.Y);
+        Size=new(320,_rows.Count==0 ? 36 : 44+_scroll.Size.Y);
     }
 }

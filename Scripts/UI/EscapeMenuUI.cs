@@ -537,7 +537,56 @@ public partial class EscapeMenuUI : CanvasLayer
         Button copy = MakeButton("Copy Value", CopyAnimationSpeedValue, 19, minHeight: 44, paddingH: 18);
         row.AddChild(copy);
         tab.AddChild(row);
+        tab.AddChild(SectionTitle("TARGET HIGHLIGHT"));
+        var mode = new OptionButton { CustomMinimumSize = new Vector2(320,46) };
+        mode.AddItem("Target ring");
+        mode.AddItem("Character outline");
+        mode.Select(_settings.OutlineTargets ? 1 : 0);
+        tab.AddChild(mode);
+        var ring = MarkerControls(_settings.Ring, true);
+        var outline = MarkerControls(_settings.Outline, false);
+        tab.AddChild(ring);
+        tab.AddChild(outline);
+        mode.ItemSelected += index =>
+        {
+            _settings.OutlineTargets = index == 1;
+            ring.Visible = !_settings.OutlineTargets;
+            outline.Visible = _settings.OutlineTargets;
+            CommitSettings();
+        };
         return tab;
+    }
+
+    private VBoxContainer MarkerControls(GameSettings.MarkerStyle style, bool ring)
+    {
+        var box = new VBoxContainer { Visible = ring != _settings.OutlineTargets };
+        box.AddThemeConstantOverride("separation",10);
+        var colorRow = new HBoxContainer();
+        colorRow.AddChild(UiKit.Label("Color",21,UiKit.Text,false));
+        var picker = new ColorPickerButton { Color=style.Tint, EditAlpha=false,
+            CustomMinimumSize=new Vector2(155,44) };
+        picker.ColorChanged += color => { style.Tint=color; CommitSettings(); };
+        colorRow.AddChild(picker);
+        var con = MakeCheckButton("Match mob con color", "Green 6+ levels below, light blue 4–5 below, blue 1–3 below, white equal, yellow 1–2 above, red 3+ above. Self keeps the chosen color.");
+        con.ButtonPressed = style.MatchCon;
+        con.Toggled += on => { style.MatchCon=on; CommitSettings(); };
+        colorRow.AddChild(con);
+        box.AddChild(colorRow);
+        void Slider(string name,int min,int max,int step,int initial,string suffix,Action<int> set)
+        {
+            bool ready=false;
+            var control=AddSliderRow(box,name,name,min,max,step,v=>$"{v:0}{suffix}",v=>{
+                if (!ready) return;
+                set((int)v);
+                CommitSettings();
+            },out _);
+            control.Value=initial;
+            ready=true;
+        }
+        Slider("Thickness",1,12,1,style.Thickness,ring ? " cm" : " px",v=>style.Thickness=v);
+        Slider("Glow strength",0,100,5,style.Glow,"%",v=>style.Glow=v);
+        if (ring) Slider("Ring size",40,250,5,_settings.RingSize,"%",v=>_settings.RingSize=v);
+        return box;
     }
 
     private void CopyAnimationSpeedValue()

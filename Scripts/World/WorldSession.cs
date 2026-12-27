@@ -36,6 +36,7 @@ public sealed class WorldSession
     public DirectionalLight3D Sun { get; private set; } = null!;
     public ConcavePolygonShape3D? CollisionShape { get; private set; }
     public int CollisionFaceCount { get; private set; }
+    internal float LowestCollisionY { get; private set; }
     public int TextureCount { get; private set; }
     public int TextureFallbackCount { get; private set; }
     public string ZoneCode { get; private set; } = "";
@@ -296,13 +297,15 @@ public sealed class WorldSession
                 float sz = focus.Z + oz;
                 if (!map.Contains(sx, sz)) { sx = focus.X; sz = focus.Z; }
                 float eqSpawnY = hallGroundY.HasValue
-                    ? session.SampleFloorNear(sx, sz, hallGroundY.Value, 10f, 6f, hallGroundY.Value) + 0.6f
+                    ? (zoneCode == "gfaydark"
+                        ? session.ClosestFloor(sx, sz, hallGroundY.Value - .94f, 2f)
+                        : session.SampleFloorNear(sx, sz, hallGroundY.Value, 10f, 6f, hallGroundY.Value)) + 0.6f
                     : map.SampleHeight(sx, sz, focus.Y) + 0.6f;
                 spawn = new Vector3(sx, eqSpawnY, sz);
                 if (start != null) facingYaw = start.EqHeading * MathF.Tau / 512f;
             }
             session.PlayerSpawn = spawn;
-            session.Player = new PlayerController(meta, map, draft != null ? playerTemplate : template, session.CameraRig, spawn, facingYaw);
+            session.Player = new PlayerController(meta, session.LowestCollisionY, draft != null ? playerTemplate : template, session.CameraRig, spawn, facingYaw);
             if (draft != null)
             {
                 RaceDef raceDef = ClassicCharacterData.GetRace(draft.Race);
@@ -394,6 +397,7 @@ public sealed class WorldSession
 
     private void BuildCollision(float[] collisionFloats)
     {
+        LowestCollisionY = Meta.Bounds.MinY;
         if (collisionFloats.Length < 9)
         {
             CollisionFaceCount = 0;
@@ -401,8 +405,12 @@ public sealed class WorldSession
         }
         int vectorCount = collisionFloats.Length / 3;
         var faces = new Vector3[vectorCount];
+        LowestCollisionY = collisionFloats[1];
         for (int i = 0; i < vectorCount; i++)
+        {
             faces[i] = new Vector3(collisionFloats[i * 3], collisionFloats[i * 3 + 1], collisionFloats[i * 3 + 2]);
+            LowestCollisionY = Math.Min(LowestCollisionY, faces[i].Y);
+        }
         CollisionShape = new ConcavePolygonShape3D { BackfaceCollision = true };
         CollisionShape.SetFaces(faces);
         _collisionFaces = faces;
@@ -447,8 +455,15 @@ public sealed class WorldSession
         return true;
     }
 
+    internal float ClosestFloor(float x, float z, float hint, float tolerance, float? missing = null)
+    {
+        if (_collisionFaces == null || !_floorGrid.TryGetValue((Cell(x), Cell(z)), out var candidates))
+            return missing ?? hint;
+        return SampleTriangles(_collisionFaces, candidates, x, z, hint, tolerance, tolerance, missing ?? hint, true);
+    }
+
     private float SampleTriangles(Vector3[] faces, List<int> candidates, float x, float z,
-        float hintY, float below, float above, float fallback)
+        float hintY, float below, float above, float fallback, bool nearest = false)
     {
         float minY = hintY - MathF.Max(0.1f, below);
         float maxY = hintY + MathF.Max(0.1f, above);
@@ -467,9 +482,16 @@ public sealed class WorldSession
             if (w1 < -0.001f || w2 < -0.001f || w3 < -0.001f) continue;
             float y = w1 * a.Y + w2 * b.Y + w3 * c.Y;
             if (y < minY || y > maxY) continue;
-            if (y > best) best = y;
+            if (nearest)
+            {
+                Vector3 normal = (b-a).Cross(c-a);
+                if (normal.Y * normal.Y < .2f * normal.LengthSquared()) continue;
+                if (MathF.Abs(y-hintY) < MathF.Abs(best-hintY)) best = y;
+            }
+            else if (y > best) best = y;
         }
         if (best > float.NegativeInfinity) return best;
+        if (nearest) return fallback;
         return Map.SampleHeight(x, z, fallback);
     }
 

@@ -25,6 +25,8 @@ public partial class ContentWorldRenderer : Node3D
         public Node3D Holder = null!;
         public Label3D Label = null!;
         public float HeightMeters = 1.8f;
+        public float CenterY;
+        public float Span;
         public int LastHp = -1;
         public MeleeSwing? Swing;
         public Node3D Model = null!;
@@ -47,7 +49,8 @@ public partial class ContentWorldRenderer : Node3D
     private readonly Dictionary<string, Actor> _actors = new(StringComparer.OrdinalIgnoreCase);
     private readonly MeshInstance3D _targetRing;
     private SpawnedNpc? _target;
-    private float _ringBaseRadius = 0.55f;
+    private CampCheck.Player.PlayerController? _playerTarget;
+    internal bool TargetOutlineVisible => _outlined.Count > 0;
     private EqAssetsIndex? _index;
     private readonly string? _assetsRoot;
 
@@ -80,22 +83,11 @@ public partial class ContentWorldRenderer : Node3D
         _templates["hum"] = fallbackTemplate;
         _templates[""] = fallbackTemplate;
 
-        var torus = new TorusMesh { InnerRadius = 0.78f, OuterRadius = 1.0f, Rings = 40, RingSegments = 8 };
-        var ringMat = new StandardMaterial3D
-        {
-            ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded,
-            AlbedoColor = new Color(1.0f, 0.28f, 0.18f, 0.95f),
-            EmissionEnabled = true,
-            Emission = new Color(0.95f, 0.22f, 0.12f),
-            EmissionEnergyMultiplier = 1.6f,
-            Transparency = BaseMaterial3D.TransparencyEnum.Alpha,
-            NoDepthTest = false,
-        };
         _targetRing = new MeshInstance3D
         {
             Name = "TargetRing",
-            Mesh = torus,
-            MaterialOverride = ringMat,
+            Mesh = new PlaneMesh { Size = new Vector2(3,3) },
+            MaterialOverride = _ringShader,
             CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
             Visible = false,
         };
@@ -304,11 +296,6 @@ public partial class ContentWorldRenderer : Node3D
         };
         holder.AddChild(label);
         AddChild(holder);
-        template.FitStandingPose(modelRoot, sole =>
-        {
-            modelRoot.Position = Vector3.Down * (sole * scale);
-            if (_actors.TryGetValue(npc.Id, out var actor)) actor.Rest = modelRoot.Position;
-        });
 
         holder.Position = new Vector3(npc.WorldX, npc.WorldY, npc.WorldZ);
         holder.Rotation = new Vector3(0f, npc.Yaw + ModelYawOffset, 0f);
@@ -323,11 +310,38 @@ public partial class ContentWorldRenderer : Node3D
                 rig.AddChild(swing);
             }
         }
-        _actors[npc.Id] = new Actor
+        var actor = _actors[npc.Id] = new Actor
         {
             Npc = npc, Holder = holder, Label = label, HeightMeters = height, Model = modelRoot, Rest = modelRoot.Position, Swing = swing,
             Template = template, AnimPlayers = animPlayers, LastX = npc.WorldX, LastZ = npc.WorldZ, HasLastPosition = true,
+            CenterY = height * .58f, Span = height
         };
+
+        // Long, low creatures cannot be scaled from their bind-pose height alone.
+        // Anchor the animated body to the spawn, preserving the ground-level ring.
+        string model = System.IO.Path.GetFileNameWithoutExtension(template.SourcePath).ToLowerInvariant();
+        bool flyingBat = model is "bat" or "nbt";
+        bool elongated = flyingBat || model == "all";
+        void FitBody(Aabb bounds)
+        {
+            float span = Math.Max(bounds.Size.X,bounds.Size.Z);
+            if (span < .001f) return;
+            float fit = Math.Min(scale,(flyingBat ? 2.2f : 3.4f)/span);
+            var center = bounds.GetCenter();
+            actor.Span = Math.Max(span,bounds.Size.Y) * fit;
+            actor.CenterY = flyingBat ? 1.35f : bounds.Size.Y * fit * .5f + .015f;
+            actor.HeightMeters = actor.CenterY + (flyingBat ? actor.Span * .42f : bounds.Size.Y * fit * .5f);
+            modelRoot.Scale = Vector3.One * fit;
+            actor.Rest = modelRoot.Position = Vector3.Up * actor.CenterY - center * fit;
+            label.Position = Vector3.Up * (actor.HeightMeters + .28f);
+            if (_target == npc) InvalidateMarker();
+        }
+        if (elongated) FitBody(template.RestBounds);
+        template.FitStandingPose(modelRoot, sole =>
+        {
+            if (elongated && template.IdleBounds is {} bounds) FitBody(bounds);
+            else if (!elongated) actor.Rest = modelRoot.Position = Vector3.Down * (sole * scale);
+        });
     }
 
     /// <summary>Plays a one-shot animation (for example Attack when the mob swings) and returns to locomotion/idle afterwards.</summary>
@@ -400,28 +414,39 @@ public partial class ContentWorldRenderer : Node3D
     public float GetActorHeight(string npcId) => _actors.TryGetValue(npcId, out Actor? a) ? a.HeightMeters : 1.8f;
 
     public Vector3 GetActorCenter(SpawnedNpc npc)
-        => new(npc.WorldX, npc.WorldY + GetActorHeight(npc.Id) * 0.58f, npc.WorldZ);
+        => new(npc.WorldX, npc.WorldY + (_actors.TryGetValue(npc.Id,out var a) ? a.CenterY : 1.044f), npc.WorldZ);
 
-    public void SetTarget(SpawnedNpc? npc)
+    public void SetTarget(SpawnedNpc? npc, CampCheck.Player.PlayerController? player = null)
     {
+        _markerDirty = true;
         _target = npc;
-        if (npc == null || !npc.IsAlive)
-        {
-            _targetRing.Visible = false;
-            return;
-        }
-        _targetRing.Visible = true;
-        UpdateRing();
+        _playerTarget = player;
+        UpdateMarker();
     }
 
-    private void UpdateRing()
+    private void UpdateMarker()
     {
-        if (_target == null || !_target.IsAlive) { _targetRing.Visible = false; return; }
-        float h = GetActorHeight(_target.Id);
-        _ringBaseRadius = Mathf.Clamp(h * 0.42f, 0.45f, 1.5f);
-        _targetRing.Position = new Vector3(_target.WorldX, _target.WorldY + 0.07f, _target.WorldZ);
-        _targetRing.Scale = new Vector3(_ringBaseRadius, 1f, _ringBaseRadius);
-        _targetRing.Visible = true;
+        Vector3 feet;
+        float h;
+        if (_playerTarget is { IsDead: false } player)
+        {
+            feet = ToLocal(player.GlobalPosition);
+            h = player.VisualHeightMeters;
+        }
+        else if (_target is { IsAlive: true } npc)
+        {
+            feet = new Vector3(npc.WorldX, npc.WorldY, npc.WorldZ);
+            h = GetActorHeight(npc.Id);
+        }
+        else
+        {
+            _targetRing.Visible = false;
+            ClearOutline();
+            return;
+        }
+        if (_markerDirty || _markerLevel != (_characterState?.Level ?? 0))
+            RefreshMarker(h);
+        _targetRing.Position = feet + Vector3.Up * 0.07f;
     }
 
     /// <summary>Syncs actor transforms, labels, visibility and target ring from ContentRuntime.</summary>
@@ -504,10 +529,7 @@ public partial class ContentWorldRenderer : Node3D
                 SetActorState(a, want, scale);
             }
         }
-        if (_target != null)
-        {
-            if (!_target.IsAlive) { _target = null; _targetRing.Visible = false; }
-            else UpdateRing();
-        }
+        if (_target is { IsAlive: false }) SetTarget(null);
+        else if (_target != null || _playerTarget != null) UpdateMarker();
     }
 }

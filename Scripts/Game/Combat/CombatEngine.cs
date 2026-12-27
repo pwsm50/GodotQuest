@@ -86,6 +86,7 @@ public sealed class PetState
     public int DamageMax { get; set; } = 4;
     public float AttackDelaySeconds { get; set; } = 2.5f;
     public float AttackTimer { get; set; } = 0.6f;
+    [System.Text.Json.Serialization.JsonIgnore]
     public CombatMob? Target { get; set; }
     public bool Defensive { get; set; } = true;
     public bool IsAlive => Hp > 0;
@@ -156,6 +157,16 @@ public sealed class CombatEngine
     public CombatMob? Target { get; private set; }
     public IReadOnlyList<CombatMob> Mobs => _mobs;
     public PetState? Pet => _pet;
+    internal Dictionary<string,float> SnapshotCooldowns() => new(_cooldowns);
+
+    internal void RestoreCompanionAndCooldowns(PetState? pet, Dictionary<string,float> cooldowns)
+    {
+        _pet = pet is { IsAlive:true } ? pet : null;
+        if (_pet != null) _pet.Target = null;
+        _cooldowns.Clear();
+        foreach (var (ability,seconds) in cooldowns)
+            if (seconds > 0) _cooldowns[ability] = seconds;
+    }
     public bool IsAutoAttacking => _autoAttack;
     public bool IsCasting => _casting != null;
     public AbilityDef? ActiveCast => _casting;

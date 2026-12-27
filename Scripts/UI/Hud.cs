@@ -395,12 +395,14 @@ public partial class Hud : CanvasLayer
         return $"{cp}c";
     }
 
-    /// <summary>Updates the target frame. Pass null to clear the target.</summary>
-    internal void UpdateTargets(SpawnedNpc? npc, CombatMob? mob, CombatEngine combat, ContentWorldRenderer actors)
+    internal void UpdateTargets(SpawnedNpc? npc, CombatMob? mob, CombatEngine combat, ContentWorldRenderer actors, bool self)
     {
         if (_benchmarkMode) return;
         _extended.Sync(combat.Mobs,mob);
-        if (npc is {IsAlive:true})
+        if (self)
+            _target.ShowUnit(combat.Player.Name,combat.Player.Hp,combat.Player.MaxHp,
+                effects:combat.Player.ActiveEffects,player:combat.Player,assets:_assets);
+        else if (npc is {IsAlive:true})
             _target.ShowUnit(npc.Name,mob?.Hp??npc.CurrentHp,mob?.MaxHp??npc.MaxHp,actors.PortraitModel(npc.Id),mob?.Effects);
         else _target.ShowUnit("No target",0,0);
 

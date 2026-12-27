@@ -23,6 +23,33 @@ public sealed class GameSettings
     public const bool DefaultShowFps = true;
     public const int DefaultMaxFps = 0;
     public const float DefaultAnimationSpeedScale = CampCheck.Player.PlayerController.DefaultAnimationSpeedMultiplier;
+    public sealed class MarkerStyle(int defaultWidth)
+    {
+        public int Thickness = defaultWidth;
+        public int Glow = 40;
+        public Color Tint = new("ff5738");
+        public bool MatchCon;
+
+        internal void Load(ConfigFile file, string section)
+        {
+            Thickness = Math.Clamp(file.GetValue(section,"width",Thickness).AsInt32(),1,12);
+            Glow = Math.Clamp(file.GetValue(section,"glow",40).AsInt32(),0,100);
+            Tint = file.GetValue(section,"color",Tint).AsColor();
+            MatchCon = file.GetValue(section,"con",false).AsBool();
+        }
+        internal void Save(ConfigFile file, string section)
+        {
+            file.SetValue(section,"width",Thickness);
+            file.SetValue(section,"glow",Glow);
+            file.SetValue(section,"color",Tint);
+            file.SetValue(section,"con",MatchCon);
+        }
+    }
+
+    public bool OutlineTargets { get; set; }
+    public int RingSize { get; set; } = 100;
+    public MarkerStyle Ring { get; } = new(6);
+    public MarkerStyle Outline { get; } = new(3);
     public bool RecenterOnForward { get; set; }
 
     public const int MinRenderScalePercent = 50;
@@ -144,6 +171,10 @@ public sealed class GameSettings
             UiScalePercent = config.GetValue(Section, "ui_scale_percent", DefaultUiScalePercent).AsInt32();
             ShowFps = config.GetValue(Section, "show_fps", DefaultShowFps).AsBool();
             MaxFps = config.GetValue(Section, "max_fps", DefaultMaxFps).AsInt32();
+            OutlineTargets = config.GetValue(Section,"outline_targets",false).AsBool();
+            RingSize = Math.Clamp(config.GetValue(Section,"ring_size",100).AsInt32(),40,250);
+            Ring.Load(config,"target_ring");
+            Outline.Load(config,"target_outline");
             RecenterOnForward = config.GetValue(Section, "recenter_on_forward", false).AsBool();
             AnimationSpeedScale = (float)config.GetValue(Section, "animation_speed_scale", DefaultAnimationSpeedScale).AsDouble();
         }
@@ -168,6 +199,10 @@ public sealed class GameSettings
             config.SetValue(Section, "ui_scale_percent", UiScalePercent);
             config.SetValue(Section, "show_fps", ShowFps);
             config.SetValue(Section, "max_fps", MaxFps);
+            config.SetValue(Section,"outline_targets",OutlineTargets);
+            config.SetValue(Section,"ring_size",RingSize);
+            Ring.Save(config,"target_ring");
+            Outline.Save(config,"target_outline");
             config.SetValue(Section, "recenter_on_forward", RecenterOnForward);
             config.SetValue(Section, "animation_speed_scale", AnimationSpeedScale);
             Error err = config.Save(ConfigPath);
