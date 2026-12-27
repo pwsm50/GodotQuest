@@ -168,7 +168,7 @@ public sealed class PlayerEquipmentVisuals
         _weaponStyle = style;
         _weaponLength = length;
 
-        if (item == null || item.Kind != ItemKind.Weapon)
+        if (item?.WeaponVisual == null)
         {
             ClearWeapon();
             _weaponKey = "unarmed";
