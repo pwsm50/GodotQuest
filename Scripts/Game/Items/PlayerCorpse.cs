@@ -1,0 +1,63 @@
+using CampCheck.Game.Characters;
+
+namespace CampCheck.Game.Items;
+
+/// <summary>What a player left where they died. Plain data that belongs to the zone it lies in.</summary>
+public sealed class PlayerCorpse
+{
+    public string Id {get;set;}=Guid.NewGuid().ToString("N");
+    public string Owner {get;set;}="";
+    public string Zone {get;set;}="";
+    public string Model {get;set;}="";
+    public float Height {get;set;}
+    public float X {get;set;}
+    public float Y {get;set;}
+    public float Z {get;set;}
+    public float Yaw {get;set;}
+    /// <summary>Seconds of play since the death. Time away from the game does not count.</summary>
+    public float Age {get;set;}
+    /// <summary>What this death added to the owner's debt, less what a resurrection gave back.</summary>
+    public long Debt {get;set;}
+    public bool Raised {get;set;}
+    public int Copper {get;set;}
+    public Dictionary<EquipSlot,InventoryItem> Gear {get;set;}=[];
+    public Inventory Pack {get;set;}=new();
+
+    internal const float DecaySeconds=7*24*3600f, RaisableSeconds=3*3600f;
+    internal bool IsEmpty=>Copper==0 && Gear.Count==0 && !Pack.AllIds().Any();
+    internal bool IsGone=>Age>=(IsEmpty ? RaisableSeconds : DecaySeconds);
+    internal bool CanRaise=>!Raised && Age<RaisableSeconds;
+    internal string Name=>$"{Owner}'s corpse";
+}
+
+/// <summary>The corpses of players in every zone, and the only place that adds, moves or removes one.</summary>
+internal sealed class Graveyard
+{
+    internal List<PlayerCorpse> All {get;private set;}=[];
+    internal event Action<PlayerCorpse,bool>? Appeared;
+    internal event Action<PlayerCorpse>? Vanished;
+
+    internal void Restore(List<PlayerCorpse>? records)
+    {
+        foreach(var old in All) Vanished?.Invoke(old);
+        All=records??[];
+        foreach(var corpse in All) Appeared?.Invoke(corpse,true);
+    }
+
+    internal void Add(PlayerCorpse corpse) { All.Add(corpse); Appeared?.Invoke(corpse,false); }
+
+    internal void Remove(PlayerCorpse corpse) { if(All.Remove(corpse)) Vanished?.Invoke(corpse); }
+
+    internal void Move(PlayerCorpse corpse,float x,float y,float z)
+    {
+        (corpse.X,corpse.Y,corpse.Z)=(x,y,z);
+        Vanished?.Invoke(corpse);
+        Appeared?.Invoke(corpse,true);
+    }
+
+    internal void Tick(float dt)
+    {
+        foreach(var corpse in All.ToArray())
+            if((corpse.Age+=dt)>=0f && corpse.IsGone) Remove(corpse);
+    }
+}

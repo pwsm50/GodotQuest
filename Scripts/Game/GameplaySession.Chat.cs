@@ -215,6 +215,8 @@ public partial class GameplaySession
                     break;
                 case "/melody": Combat.ToggleMelody(); break;
                 case "/stopsong": Combat.StopSong(); break;
+                case "/corpse": CorpseCommand(); break;
+                case "/release": Release(); break;
                 case "/sit": if (_world.Player?.IsSitting==false) ToggleSit(); break;
                 case "/stand": if (_world.Player?.IsSitting==true) ToggleSit(); break;
                 case "/duck": ToggleCrouch(); break;

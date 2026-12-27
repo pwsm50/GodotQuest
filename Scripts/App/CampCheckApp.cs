@@ -206,6 +206,24 @@ public abstract partial class CampCheckApp : Node3D
                 catch (Exception e) { GD.Print("FACTION failed "+e); Leave(1); }
                 return;
             }
+            string death = OS.GetEnvironment("CAMP_CHECK_DEATH_ONLY");
+            if (death != "")
+            {
+                try
+                {
+                    bool passed = DeathChecks.RunRules();
+                    if (death != "1")
+                    {
+                        await StartWorldAsync(opts,false,DeathChecks.Cleric(),death,null,"Death checks");
+                        if (_session?.Gameplay is not {} deathGame) { Leave(1); return; }
+                        await ToSignal(GetTree().CreateTimer(.4),SceneTreeTimer.SignalName.Timeout);
+                        passed &= DeathChecks.RunZone(deathGame,_session);
+                    }
+                    Leave(passed ? 0 : 1);
+                }
+                catch (Exception e) { GD.Print("DEATH failed "+e); Leave(1); }
+                return;
+            }
             string quests = OS.GetEnvironment("CAMP_CHECK_QUESTS_ONLY");
             if (quests != "")
             {
@@ -444,6 +462,8 @@ public abstract partial class CampCheckApp : Node3D
                 await StartWorldAsync(opts,false,CreateDefaultDraft(),"gfaydark",null,"Test player fights");
                 if (_session?.Gameplay is not {} botGame) { Leave(1); return; }
                 await ToSignal(GetTree().CreateTimer(.4),SceneTreeTimer.SignalName.Timeout);
+                DeathChecks.StandOnGround(_session);
+                botGame.TickForTest(1,10);
                 try { Leave(BotFightChecks.Run(botGame,botPart) ? 0 : 1); }
                 catch (Exception e) { GD.Print("BOTS failed "+e); Leave(1); }
                 return;

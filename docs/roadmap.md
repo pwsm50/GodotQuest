@@ -20,11 +20,11 @@ What EverQuest had, what this game has, and what is left to build. Written 2026-
 | Mob combat | Classes, spells, fleeing, calling friends, 22 raid bosses | Bards have no songs, nobody gates away |
 | Player combat | Melee, spells, stacking, resists, fizzles, resting | No defensive skills, melee abilities do not grow, no ranged attacks |
 | Classes | 14 classes, 962 class spells to level 50 | Pets have no body or orders; several class skills do nothing |
-| Death | You revive | No corpse, no experience debt, no resurrection, no bind point |
+| Death | Items stay on a corpse, experience debt, bind points, resurrection | No Summon Corpse or consent, no falling damage or drowning |
 | Items | About 26,900 items, loot, merchants, effects, bags | No bank, no weight, few item rules enforced |
 | Quests and factions | 5,548 quest scripts and 508 factions through Planes of Power | Quests that need tradeskills cannot be finished |
-| Tradeskills | Recipe data is in the repo | No way to craft, forage or fish |
-| World feel | Water, lava, slime, fire, smoke, doors, lifts | No music or ambience; torches do not light the dark |
+| Tradeskills | Combine and gathering rules | No way to craft, forage or fish |
+| World feel | Water, lava, slime, fire, smoke, doors, lifts | No ambience; torches do not light the dark |
 | Other people | Test players fill groups and raids | Everything online, including server selection |
 
 ## Not gaps: Paul's choices
@@ -45,8 +45,6 @@ Do not "fix" these.
 
 | Gap | State | Size | Era | Depends on |
 | --- | --- | --- | --- | --- |
-| **Experience per kill.** `CombatEngine.DefaultXpReward` gives 5 x level² + 10 x level. The Project 1999 formula is level² x a zone modifier of about 75 to 100. Paul wants it to match Project 1999. See [the table below](#experience-speed). | in progress | S | Now | None |
-| **Zone experience modifiers, less for easy kills, group bonus.** All zones pay alike, light blue and green kills pay by the full formula, and a group only divides the total. | in progress | S | Now | Experience per kill |
 | **Dodge, parry, block and riposte for the player.** The skills are defined, but `MobAttacksPlayer` only rolls to hit. Mobs do avoid the player's attacks. | missing | M | Now | None |
 | **Melee abilities that grow.** Kick, Bash, Backstab and the monk strikes do the same flat damage at level 1 and 50. Backstab ignores weapon and position. | stand-in | M | Now | None |
 | **Harm Touch, Lay on Hands and Mend.** Flat 30 damage, 50 healing (self only) and 25 healing. Project 1999 lists Harm Touch at 701 damage at level 50 with a 72 minute wait; here it is 5 minutes. | stand-in | S | Now | None |
@@ -59,22 +57,6 @@ Do not "fix" these.
 | **Consider.** It shows the exact level and hit points, where EverQuest only gave a colour and a sentence. Light blue came in November 2001. | stand-in | S | Now | Paul's taste |
 | **Attack stamina.** The endurance bar exists, but swinging does not tire you. | partial | S | Now | Food and drink |
 | **Disciplines.** | missing | M | Later | Levels above 50 |
-
-### Experience speed
-
-Kills of your own level needed per level, Human Cleric, alone, with an outdoor modifier of 75. Calculated, not measured in play.
-
-| Level | This game | Project 1999 formula |
-| --- | ---: | ---: |
-| 1 | 67 | 13 |
-| 5 | 349 | 33 |
-| 10 | 452 | 36 |
-| 20 | 519 | 38 |
-| 30 | 1,107 | 79 |
-| 40 | 1,431 | 100 |
-| 49 | 791 | 55 |
-
-Leveling at that commit was roughly 5 to 15 times slower.
 
 ## 2. Classes, spells and pets
 
@@ -91,7 +73,7 @@ Leveling at that commit was roughly 5 to 15 times slower.
 | **Reagents.** Spells do not use up their components. | missing | S | Now | Reagents on merchants |
 | **Spell ranges.** Every spell reaches 40 m. | stand-in | S | Now | None |
 | **Early spells.** Hand-written spells up to level 20 do not have EverQuest's numbers. See [class spells](reference/class-spells.md). | stand-in | M | Now | None |
-| **20 spells left out.** Resurrection, Bind Affinity, corpse spells and the like. | missing | M | Now | Death and corpses |
+| **16 spells left out.** Bind Sight, Summon Corpse, Shrink and the like. See [class spells](reference/class-spells.md). | missing | M | Now | None |
 | **Spells without an effect.** See invisible, enduring breath, night vision and magic absorption. | missing | M | Now | Air, darkness |
 | **Buff limit.** Any number can be active. EverQuest allowed 15. | missing | S | Now | Paul's taste |
 | **Specialization** of casting skills. | missing | S | Now | Skill training |
@@ -101,10 +83,7 @@ Leveling at that commit was roughly 5 to 15 times slower.
 
 | Gap | State | Size | Era | Depends on |
 | --- | --- | --- | --- | --- |
-| **Corpses.** Nothing stays behind when you die. Paul wants the classic rule: your items stay on the corpse. | in progress | L | Now | None |
-| **Experience debt.** Paul's replacement for classic's experience loss: after a death, the next 10% of a level is earned at half the rate. No level is ever lost. | in progress | S | Now | Experience per kill |
-| **Bind point on death.** You revive at the start point of the zone you are in, although the message says guild hall. Only quest scripts can change where Gate leads. | in progress | S | Now | Bind Affinity |
-| **Resurrection, summoning, finding, dragging and consent for corpses.** | missing | M | Now | Corpses |
+| **Summon Corpse, consent, resurrection sickness.** Looting, finding, dragging and resurrection work. See [experience and death](reference/experience-and-death.md). | partial | S | Now | Other players |
 | **Falling damage.** It also weakens the Plane of Sky's Gravity Flux. | missing | S | Now | None |
 | **Air and drowning.** | missing | S | Now | None |
 | **Food, drink and alcohol.** They exist as items without use. | missing | M | Now | None |
@@ -134,8 +113,8 @@ Leveling at that commit was roughly 5 to 15 times slower.
 | --- | --- | --- | --- | --- |
 | **Bank.** There is no banker service and no storage beyond what you carry. | missing | M | Now | None |
 | **Item rules.** Lore, No Rent, race and deity limits are not enforced. | missing | S | Now | None |
-| **Tradeskill combines.** Baking, brewing, smithing, tailoring, pottery, fletching, jewelry, tinkering, alchemy and poison. The repo already has about 7,400 recipes and 277 world objects such as forges, in `docs/research/items/evidence/` (`t-recipes.tsv`, `t-object.tsv`). They include later eras. | missing | L | Now | Skill training |
-| **Foraging and fishing.** Data for both is in the same folder. | missing | M | Now | Tradeskill skill-ups |
+| **Crafting window, station interactions and inventory integration.** | missing | L | Now | Skill training |
+| **Forage and fishing controls, poles, bait and water checks.** | missing | M | Now | Tradeskill skill-ups |
 | **Merchants that keep what you sell** and run out of limited goods. | missing | S | Now | None |
 | **Books and notes** cannot be read. | missing | S | Now | The texts |
 | **Items on hotbars, and 128 items whose spell is missing.** See [item catalog](reference/item-catalog.md#known-gaps). | partial | M | Now | Matching spells |
@@ -154,10 +133,8 @@ Leveling at that commit was roughly 5 to 15 times slower.
 
 | Gap | State | Size | Era | Depends on |
 | --- | --- | --- | --- | --- |
-| **Music.** The extractor already copies the music files. | missing | M | Now | None |
 | **Zone ambience.** Wind, birds, caves, crowds. | missing | M | Now | None |
-| **Spell, song, footstep, level-up and button sounds.** | missing | M | Now | None |
-| **A mood for each zone: sky, fog and light.** Paul's examples: the Plane of Fear has a red sky and always feels like night, Greater Faydark is always darker, and Unrest is always night. Dungeons are as bright as fields today. | in progress | L | Now | Zone light data |
+| **Button sounds.** | missing | M | Now | None |
 | **Light sources and night vision.** They only matter once it can be dark. | missing | M | Now | Night and dungeon light |
 | **Key rebinding.** | missing | M | Now | None |
 | **Deleting a character** from character select. | missing | S | Now | None |
@@ -214,11 +191,11 @@ Made on 2026-12-27.
 Paul chose to start with online play. The rest of the order is Claude's proposal. Each step can be played when it is done.
 
 1. **Online play.** The client and server split, a headless server, then other players in the world, login and server selection.
-2. **Alongside it, already started:** experience speed, death with corpses and debt, and day and night, weather and zone moods.
+2. **Alongside it, already started:** day and night, weather and zone moods. Experience speed and death are done.
 3. **Make classes work.** Defensive skills, growing melee abilities, pets with bodies and orders, charm, the class skills that do nothing.
 4. **Finish the combat basics.** Ranged attacks, real numbers for early spells, missing spells, reagents, ranges, skill training, falling and drowning.
 5. **Play together.** Groups, chat, trading and corpse consent with real people.
-6. **Sound.** Music, ambience, spell and footstep sounds.
+6. **Sound.** Ambience and button sounds.
 7. **Build the economy.** Bank, item rules, weight, food, tradeskills, foraging, fishing. This also unlocks the blocked quests.
 8. **Improve creatures and travel.** Pathfinding, traps, creature spells, sailing boats.
 9. **Finish and test.** Key rebinding, character deletion, everyday commands, then play every zone, raid and a sample of quests with several players and fix what breaks. Release v1.

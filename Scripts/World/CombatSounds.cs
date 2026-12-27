@@ -25,6 +25,7 @@ internal sealed partial class CombatSounds : Node3D
         _game = game;
         ClassicSounds.Open(world.AssetsRoot);
         AddChild(_underwater);
+        AddChild(new ZoneMusic(world.AssetsRoot, world.ZoneCode));
         if (world.Water is { } wet) AddChild(Splashes = new WaterSplashes(world, game, wet, (name, at, volume, vary) => Play(name, at, volume, GameSettings.EnvironmentBus, vary, Thickness(wet, at + Vector3.Down * .1f))));
         CombatEngine combat = game.Combat;
         combat.PlayerSwung += _ => AtPlayer("swing", -4f);
@@ -114,6 +115,7 @@ internal sealed partial class CombatSounds : Node3D
 
     public override void _Process(double delta)
     {
+        Footsteps(delta);
         _hurtPause -= (float)delta;
         if (_world.Player is not { } body || _world.Water is not { } water) return;
         if (body.IsSwimming != _wasSwimming)

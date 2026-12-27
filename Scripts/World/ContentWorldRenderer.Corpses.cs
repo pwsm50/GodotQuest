@@ -12,13 +12,19 @@ public partial class ContentWorldRenderer
     private readonly Dictionary<string,Node3D> _corpses=new();
     internal int CorpseCount=>_corpses.Count;
 
-    internal void ShowCorpse(Remains record,bool restored)
+    internal void ShowCorpse(PlayerCorpse corpse,bool restored)
+        =>ShowCorpse(new Remains {Id=corpse.Id,Name=corpse.Name,Model=corpse.Model,Height=corpse.Height,X=corpse.X,Y=corpse.Y,Z=corpse.Z,Yaw=corpse.Yaw},restored,named:true);
+
+    internal void ShowCorpse(Remains record,bool restored)=>ShowCorpse(record,restored,named:false);
+
+    private void ShowCorpse(Remains record,bool restored,bool named)
     {
         if(_corpses.ContainsKey(record.Id)) return;
         var actor=BuildActor(new SpawnedNpc {
             Def=new NpcDef { Id=record.Id,Name=record.Name,ModelCode=record.Model,HeightFeet=record.Height },
             WorldX=record.X,WorldY=record.Y,WorldZ=record.Z,Yaw=record.Yaw,IsAlive=false });
-        actor.Label.Hide();
+        actor.Label.Visible=named;
+        if(named) { actor.Label.Text=record.Name; actor.Label.Position=Vector3.Up*1.2f; }
         var holder=actor.Holder;
         _corpses.Add(record.Id,holder);
         float duration=0;

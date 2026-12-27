@@ -308,6 +308,8 @@ public partial class GameplaySession
             return;
         }
         if(engine.IsAutoAttacking) engine.StopAutoAttack();
+        // Mana for a resurrection comes first.
+        if(b==_raiser) return;
         if(Heal(b,band) || Prepare(b,band)) band.Buffing=(b.Engine.ActiveCast?.CastTimeSeconds??0f)+1.5f;
     }
 

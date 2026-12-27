@@ -48,7 +48,6 @@ Items cast their spell when used, weapons proc in combat, and worn effects last 
 - The Eye of Zomm (Crystalline Orb) needs a flying eye to look through. Until then it refuses without using a charge.
 - Rain spells hit once instead of three times.
 - See Invisible, Enduring Breath and night vision show as buffs or do nothing. The game has no invisible creatures, drowning or dark nights that need them.
-- Locate Corpse only gives a message, because the player leaves no corpse.
 - The tree illusion uses the treant, because trees are not creature models. An illusion whose model is missing keeps the old body. Skeletons and elementals show no armor.
 - Items cannot be put on the hotbar.
 - Race limits are shown and not enforced.

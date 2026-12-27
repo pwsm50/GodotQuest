@@ -7,6 +7,30 @@
 - Every zone has its own fog and light. The Plane of Fear lies under a red night sky, Unrest and Mistmoore are always dark, and Greater Faydark is dimmer than open country. Dungeons no longer have daylight.
 - In debug mode, `/time 9 pm` and `/weather rain`, `snow`, `clear` or `auto` change them. See [time, weather and zone moods](docs/reference/sky-and-weather.md).
 
+## Unreleased — Foraging and fishing by zone and skill
+
+Imported 1,213 forage and 149 fishing records. The server can resolve an attempt without changing inventory. [Details](docs/reference/gathering.md)
+
+## Unreleased — Faster levels, and deaths that matter
+
+- Kills give as much experience as on Project 1999, 5 to 15 times more than before. Good zones such as Crushbone pay more, light blue creatures half, green ones nothing. Consider colors follow the same table.
+- When you die, everything you wear and carry stays on your corpse. Click it to take it all back, or use `/corpse` to find it or drag it.
+- You never lose experience or a level. The next 10% of the level is earned at half the rate instead.
+- You wake at your bind point. Casters and priests can move it with Bind Affinity.
+- Clerics learn Revive, Resuscitate and Resurrection. A cleric test player in your group raises you after the fight, unless you type `/release`.
+
+## Unreleased — Casting, walking and level sounds
+
+Successful spells and bard songs play local effects. Ground travel alternates footsteps and a level gain plays the local levelup cue. [Details](docs/reference/player-sounds.md)
+
+## Unreleased — Local zone music and fades
+
+The client plays local zone music with fades and Environment volume. No audio assets are bundled. [Details](docs/reference/zone-music.md)
+
+## Unreleased — Tradeskill recipes and combine rolls
+
+Imported 7,399 recipes and 277 object records. Combines validate quantities, trades, containers and era gates and return products, failure returns and skill gains. [Details](docs/reference/tradeskills.md)
+
 ## Unreleased — New characters step out of the mist
 
 The create character screen loads only the surroundings of each starting place and hides the rest in mist. All of them are prepared ahead, so another race appears in about a tenth of a second and another gender or face at once. When you enter the game, the mist spreads out and vanishes while the real zone takes its place. New characters no longer start facing a wall, and the camera keeps its distance from whoever does.

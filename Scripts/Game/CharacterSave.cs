@@ -72,6 +72,8 @@ public sealed class CharacterSave
     public float[] Location { get; set; } = [];
     public int Level { get; set; }
     public long Xp { get; set; }
+    /// <summary>Progress still earned at half the rate after deaths. Missing in older saves.</summary>
+    public long? XpDebt { get; set; }
     public int Hp { get; set; }
     public int Mana { get; set; }
     public int Endurance { get; set; }
@@ -86,6 +88,8 @@ public sealed class CharacterSave
     public string[] Bag { get; set; } = [];
     public Inventory? Pack {get;set;}
     public Dictionary<string,List<Remains>> ZoneLoot {get;set;}=new();
+    /// <summary>The character's corpses in every zone. Missing in older saves.</summary>
+    public List<PlayerCorpse>? Corpses {get;set;}
     public Dictionary<string,LootRule> LootRules {get;set;}=new();
     public HotbarSave[] Hotbars {get;set;}=[];
     public string[] Melody {get;set;}=[];
@@ -121,6 +125,7 @@ public sealed class CharacterSave
         if (!c.IsAlive) Location = [];
         Level = c.Level;
         Xp = c.Experience;
+        XpDebt = c.ExperienceDebt;
         Hp = c.Hp;
         Mana = c.Mana;
         Endurance = c.Endurance;
@@ -133,6 +138,7 @@ public sealed class CharacterSave
         Bag = Pack.AllIds().ToArray();
         ZoneLoot[Zone] = game.Loot.Pending;
         LootRules = game.Loot.Rules;
+        Corpses = game.Graves.All;
         Gear = new(c.EquippedItemIds);
         GearCounts = new(c.EquippedCounts);
         GearUsed = new(c.SpentCharges);
@@ -170,6 +176,7 @@ public sealed class CharacterSave
         g.Combat.AddCoins(Copper);
         yield return "quests";
         g.Loot.Restore(ZoneLoot.GetValueOrDefault(world.ZoneCode)??[],LootRules);
+        g.Graves.Restore(Corpses);
         yield return "corpses";
         g.Combat.RestoreCompanionAndCooldowns(Pet,Cooldowns);
         g.Content.Quests.Restore(g.Content.Zone, this);
