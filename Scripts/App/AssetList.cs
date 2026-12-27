@@ -75,16 +75,16 @@ internal static class AssetList
         var jobs = new List<(string Name, string Root, List<Row> Rows)>();
         if (found.Ready is { } ready && known.TryGetValue("ready", out var prepared))
         {
-            // Files made ready on another computer lie in other folders and differ in their bytes. Then only what is in the list counts.
+            // Files made ready by the setup, which leaves its log, or on another computer lie in other folders and differ in their bytes. Then only what is in the list counts.
             var folders = prepared.Select(r => r.Path.Split('/')[0]).Distinct().ToList();
-            if (folders.All(f => Directory.Exists(Path.Combine(ready, f)))) jobs.Add(("Prepared files", ready, prepared));
+            if (!File.Exists(Path.Combine(ready, "setup-log.txt")) && folders.All(f => Directory.Exists(Path.Combine(ready, f)))) jobs.Add(("Prepared files", ready, prepared));
             else
             {
                 var index = EqAssetsIndex.Load(ready);
                 var zones = prepared.Select(r => System.Text.RegularExpressions.Regex.Match(r.Path, @"/([^/]+)/zone/\1\.gltf$")).Where(m => m.Success).Select(m => m.Groups[1].Value).Distinct().ToList();
                 var gone = zones.Where(z => !index.Zones.TryGetValue(z, out var there) || !File.Exists(there.FileFull)).ToList();
                 expected += zones.Count; missing += gone.Count;
-                lines.Add($"These files were made ready on another computer, so only the zones are compared: {zones.Count - gone.Count} of {zones.Count} are here.");
+                lines.Add($"These files were made ready again and differ in small ways, so only the zones are compared: {zones.Count - gone.Count} of {zones.Count} are here.");
                 lines.AddRange(gone.Select(z => $"MISSING    zone {UI.ZoneNames.Of(z)} ({z})"));
             }
         }

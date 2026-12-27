@@ -33,7 +33,7 @@
 
 - `--asset-list <file>` writes a new list. Do that after the prepared files change on purpose.
 - `--asset-check <dir>` compares without a window.
-- A different patch of EverQuest shows as different files, which is not an error by itself. Files prepared on another computer can differ in their bytes, so only their zones are compared.
+- A different patch of EverQuest shows as different files, which is not an error by itself. Files that the first launch prepared (`setup-log.txt` is there) can differ in their bytes, so only their zones are compared.
 
 ## Checks
 
