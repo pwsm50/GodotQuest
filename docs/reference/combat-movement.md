@@ -47,4 +47,17 @@ Run with `--self-test`. The `CAMP_CHECK_FEEL_ONLY` variable selects the part, so
 | `fx` | Saves a picture for each kind of particle sheet. Needs a display |
 
 Range, facing and guard credit also run in `CAMP_CHECK_COMBAT_ONLY`.
-- `InstrumentPose` runs after the player's AnimationPlayer and lays the instrument clip over its pose: the `ch` bone and everything above it always, hips and legs only while standing. Swings, emotes, swimming and death fade it out in 0.09 s. Flinches do not. The song keeps its place meanwhile.
+
+## Animation blending
+
+The AnimationPlayer plays the base clip (stand, walk, run, jump, sit, cast, swim, death). Skeleton modifiers run after it, in this order:
+
+- `GaitBlend` (player): mixes walk and run by speed, from all walk at 2.35 m/s to all run at 5.2 m/s, over 0.2 s. The feet stay in step: the phase between the two clips is measured per model, because female dwarves, gnomes and halflings start the run on the other foot. Steps match the ground covered. The gaits swap on the AnimationPlayer only when one has fully taken over.
+- `ClipLayer` "Shot" (player and mobs): swings, flinches and emotes. Chest and above always, hips and legs only while standing. In over 0.06 s, out over 0.15 s.
+- `ClipLayer` "Instrument" (player): the bard's instrument, split the same way. Swings, emotes, swimming and death fade it out in 0.09 s. Flinches do not. The song keeps its place meanwhile.
+
+Mobs get a Shot layer at their first swing if they stand on two legs (`ClipLayer.UpperBody` compares the rest height of the hands with the feet). Wolves, bears and other creatures without one swing with the whole body as before. Mobs crossfade between walk and run in step instead of mixing by speed.
+
+Other changes of base clip fade over 0.07 to 0.22 s (`PlayerController.BlendSeconds`, 0.15 s for mobs). A death starts from the last clip and fades over 0.1 s. Clips leave out bones that equal the rest pose, so every AnimationPlayer is `Deterministic`.
+
+`CAMP_CHECK_BLEND_ONLY=1` goes through each change on the player and four mobs, and fails if any bone jumps between two frames.

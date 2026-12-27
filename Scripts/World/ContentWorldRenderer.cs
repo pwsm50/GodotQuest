@@ -38,6 +38,9 @@ public partial class ContentWorldRenderer : Node3D
         public AvatarAnimState AnimState = AvatarAnimState.Idle;
         public float AnimSpeedScale = -1f;
         public float ShotRemaining;
+        public ClipLayer? Shot;
+        public Skeleton3D? Rig;
+        public bool Splits = true;
         public float LastX;
         public float LastY;
         public float LastZ;
@@ -260,6 +263,9 @@ public partial class ContentWorldRenderer : Node3D
         .Where(mat=>mat!=null && mat.HasMeta("body_image"))
         .Select(mat=>Path.GetFileName(mat.GetMeta("body_image").AsString())).Distinct().ToArray();
 
+    internal (Skeleton3D? Rig, AnimationPlayer Player, ClipLayer? Shot) Animation(string id)
+        => (_actors[id].Rig, _actors[id].AnimPlayers[0].Player, _actors[id].Shot);
+
     internal bool MovingClipPlaying(string id) => _actors[id].AnimPlayers.Any(ap=>
         ap.Player.IsPlaying() && ap.Clips.GetValueOrDefault(AvatarAnimState.Run)==ap.Player.CurrentAnimation.ToString());
 
@@ -302,6 +308,8 @@ public partial class ContentWorldRenderer : Node3D
         foreach (AnimationPlayer player in NearMobTemplate.FindAll<AnimationPlayer>(instance))
         {
             var actorPlayer = new ActorPlayer { Player = player };
+            // Clips leave out whatever equals the rest pose, so blend those bones to rest instead of leaving them behind.
+            player.Deterministic = true;
             foreach (AvatarAnimState state in actorStates)
             {
                 string? stateClip = NearMobTemplate.PickClip(player, state, out _);
@@ -358,7 +366,7 @@ public partial class ContentWorldRenderer : Node3D
         var actor = new Actor
         {
             Npc = npc, Holder = holder, Label = label, HeightMeters = height, Model = modelRoot, Rest = modelRoot.Position, Swing = swing,
-            Template = template, AnimPlayers = animPlayers, LastX = npc.WorldX, LastY = npc.WorldY, LastZ = npc.WorldZ, HasLastPosition = true,
+            Rig = NearMobTemplate.FindFirst<Skeleton3D>(instance), Template = template, AnimPlayers = animPlayers, LastX = npc.WorldX, LastY = npc.WorldY, LastZ = npc.WorldZ, HasLastPosition = true,
             CenterY = height * .58f, Span = height
         };
 
@@ -397,18 +405,20 @@ public partial class ContentWorldRenderer : Node3D
         if (!_actors.TryGetValue(npcId, out Actor? actor)) return false;
         // A flinch never cuts off a swing that is already under way.
         if (state == AvatarAnimState.Damage && actor.ShotRemaining > 0f) return false;
+        if (Overlay(actor) is { } shot && ShotClip(actor.AnimPlayers[0], state) is { } swing)
+        {
+            double seconds = NearMobTemplate.ConfigureClip(actor.AnimPlayers[0].Player, swing, loop: false);
+            shot.FullBody = actor.AnimState is AvatarAnimState.Idle or (AvatarAnimState)(-1);
+            shot.Play(swing, restart: true);
+            actor.ShotRemaining = (float)Math.Clamp(seconds > .01 ? seconds : .5, .15, 4.0);
+            if (state == AvatarAnimState.Attack) NativeAttacks++;
+            return true;
+        }
         double maxLength = 0;
         bool played = false;
         foreach (ActorPlayer ap in actor.AnimPlayers)
         {
-            string? clip = ap.Clips.TryGetValue(state, out string? mapped) ? mapped : null;
-            if (clip == null)
-            {
-                if (state == AvatarAnimState.Attack) continue;
-                clip = NearMobTemplate.PickClip(ap.Player, state, out _);
-                if (clip == null) continue;
-                ap.Clips[state] = clip;
-            }
+            if (ShotClip(ap, state) is not { } clip) continue;
             double length = NearMobTemplate.ConfigureClip(ap.Player, clip, loop: false);
             if (ap.CurrentClip == clip) ap.Player.Stop();
             ap.Player.Play(clip, 0.08);
@@ -436,6 +446,32 @@ public partial class ContentWorldRenderer : Node3D
         }
         return played;
     }
+
+    private static string? ShotClip(ActorPlayer ap, AvatarAnimState state)
+    {
+        if (ap.Clips.TryGetValue(state, out string? clip) || state == AvatarAnimState.Attack) return clip;
+        clip = NearMobTemplate.PickClip(ap.Player, state, out _);
+        if (clip != null) ap.Clips[state] = clip;
+        return clip;
+    }
+
+    /// <summary>
+    /// Creatures that stand on two legs swing and flinch from the chest up while they move.
+    /// The layer is made at the first swing, so everyone else costs nothing.
+    /// </summary>
+    private static ClipLayer? Overlay(Actor actor)
+    {
+        if (actor.Shot != null || !actor.Splits) return actor.Shot;
+        if (actor.Rig != null && actor.AnimPlayers.Count == 1)
+            actor.Shot = ClipLayer.Attach(actor.AnimPlayers[0].Player, actor.Rig, "Shot");
+        actor.Splits = actor.Shot != null;
+        if (actor.Shot != null) (actor.Shot.FadeIn, actor.Shot.FadeOut, actor.Shot.Loop) = (.06f, .15f, false);
+        return actor.Shot;
+    }
+
+    private static bool Gaits(ActorPlayer ap, string from, string to)
+        => ap.Clips.TryGetValue(AvatarAnimState.Walk, out string? walk) && ap.Clips.TryGetValue(AvatarAnimState.Run, out string? run)
+           && (from == walk && to == run || from == run && to == walk);
 
     private void SetActorState(Actor actor, AvatarAnimState state, float speedScale)
     {
@@ -466,7 +502,16 @@ public partial class ContentWorldRenderer : Node3D
             NearMobTemplate.ConfigureClip(ap.Player, clip, loop: clipLooping);
             ap.Player.SpeedScale = rate;
             if (ap.CurrentClip == clip) continue;
-            ap.Player.Play(clip, 0.15);
+            // Walking into a run, or back, keeps the feet in step.
+            double? seek = null;
+            if (actor.Rig != null && ap.CurrentClip is { } from && ap.Player.CurrentAnimation == from && Gaits(ap, from, clip)
+                && ap.Player.GetAnimation(from) is { Length: > .01f } old && ap.Player.GetAnimation(clip) is { } next)
+            {
+                float lead = state == AvatarAnimState.Run ? GaitBlend.LeadOf(actor.Rig, old, next) : -GaitBlend.LeadOf(actor.Rig, next, old);
+                seek = Mathf.PosMod(ap.Player.CurrentAnimationPosition / old.Length + lead, 1.0) * next.Length;
+            }
+            ap.Player.Play(clip, seek == null ? 0.15 : 0.2);
+            if (seek is { } time) ap.Player.Seek(time);
             ap.CurrentClip = clip;
         }
     }
@@ -535,6 +580,7 @@ public partial class ContentWorldRenderer : Node3D
                     if (a.Swing != null) a.Swing.Active = false;
                 }
                 a.ShotRemaining = 0;
+                a.Shot?.Reset();
                 a.HasLastPosition = false;
                 continue;
             }
@@ -552,7 +598,11 @@ public partial class ContentWorldRenderer : Node3D
             if (delta > 0f && a.ShotRemaining > 0f)
             {
                 a.ShotRemaining -= delta;
-                if (a.ShotRemaining < 0f) a.ShotRemaining = 0f;
+                if (a.ShotRemaining <= 0f)
+                {
+                    a.ShotRemaining = 0f;
+                    a.Shot?.Play(null);
+                }
             }
             if (a.Lunging)
             {
@@ -580,7 +630,7 @@ public partial class ContentWorldRenderer : Node3D
             a.LastY = npc.WorldY;
             a.LastZ = npc.WorldZ;
             a.HasLastPosition = true;
-            if (a.ShotRemaining <= 0f)
+            if (a.ShotRemaining <= 0f || a.Shot != null)
             {
                 AvatarAnimState want = speed < 0.15f ? AvatarAnimState.Idle
                     : speed <= PlayerController.WalkSpeed + 0.2f ? AvatarAnimState.Walk
@@ -592,6 +642,7 @@ public partial class ContentWorldRenderer : Node3D
                     ? 1f
                     : Mathf.Clamp(speed / baseSpeed, 0.25f, 2.5f) * Mathf.Clamp(AnimationSpeedMultiplier, 0.25f, 3f);
                 SetActorState(a, want, scale);
+                if (a.Shot != null) a.Shot.FullBody = want == AvatarAnimState.Idle;
             }
         }
         if (_target is { IsAlive: false }) SetTarget(null);

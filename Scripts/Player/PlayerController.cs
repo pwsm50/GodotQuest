@@ -67,6 +67,9 @@ public partial class PlayerController : CharacterBody3D
     private float _safeTimer;
     private bool _jumpWasHeld;
     private string? _currentClip;
+    // The state under a swing, flinch or emote.
+    private AvatarAnimState _baseState = AvatarAnimState.Idle;
+    private float _baseSeconds;
     private float _currentSpeedScale = 1f;
     private AvatarAnimState _currentState = AvatarAnimState.Idle;
     private AvatarAnimState? _forcedState;
@@ -105,7 +108,7 @@ public partial class PlayerController : CharacterBody3D
     public Vector3 LastSafePosition => _lastSafe;
     public bool HasMoveClip => _walkClip != null || _runClip != null;
     public AvatarAnimState CurrentState => _currentState;
-    public string CurrentClip => _currentClip ?? "";
+    public string CurrentClip => Shot?.Clip ?? _currentClip ?? "";
     public bool IsDead => _dead;
     public bool IsSwimming => _swimming;
     /// <summary>True while a swing, flinch or cast gesture is playing.</summary>
@@ -122,7 +125,10 @@ public partial class PlayerController : CharacterBody3D
     private bool Submerged(float bodyFraction, float lift = 0f)
         => Water?.Contains(GlobalPosition + Vector3.Up * (_visualHeight * bodyFraction + lift)) == true;
     /// <summary>Overlay that plays a bard's instrument over the walk, run or stand; null when the rig cannot split.</summary>
-    public InstrumentPose? Instrument { get; private set; }
+    public ClipLayer? Instrument { get; private set; }
+    /// <summary>Swings, flinches and emotes, over the walk or run.</summary>
+    public ClipLayer? Shot { get; private set; }
+    public GaitBlend? Gait { get; private set; }
 
     public bool IsSitting => _sitting;
     public bool IsCrouching => _crouching;
@@ -300,13 +306,11 @@ public partial class PlayerController : CharacterBody3D
             foreach (AnimationPlayer player in players) NearMobTemplate.ConfigureClip(player, idleClip, loop: true);
         if (NearMobTemplate.FindFirst<Skeleton3D>(avatar) is { } rig && players.Count > 0)
         {
-            var pose = new InstrumentPose { Name = "InstrumentPose" };
-            if (pose.Setup(players[0], rig))
-            {
-                rig.AddChild(pose);
-                Instrument = pose;
-            }
-            else pose.Free();
+            // Later layers win: the instrument covers a flinch, and lets go for a swing.
+            Gait = GaitBlend.Attach(players[0], rig, walkClip, runClip);
+            Shot = ClipLayer.Attach(players[0], rig, "Shot");
+            Instrument = ClipLayer.Attach(players[0], rig, "Instrument");
+            if (Shot != null) (Shot.FadeIn, Shot.FadeOut, Shot.Loop) = (.06f, .15f, false);
         }
         _idleClip = idleClip;
         _walkClip = walkClip;
@@ -542,13 +546,14 @@ public partial class PlayerController : CharacterBody3D
             {
                 _oneShotState = null;
                 _oneShotRemaining = 0f;
+                Shot?.Play(null);
             }
         }
 
         // Animate at the distance covered along the hill, excluding vertical stair snaps.
         float strideSpeed = runningOnGround && IsOnFloor()
             ? Math.Min(actualDelta.Length() / dt, horizontalBefore.Length()) : planarSpeed;
-        UpdateAnimation(_swimming ? Velocity.Length() : strideSpeed, IsOnFloor() || _swimming);
+        UpdateAnimation(_swimming ? Velocity.Length() : strideSpeed, IsOnFloor() || _swimming, dt);
         UpdateInstrument();
 
         // A long drop from a platform can still have valid terrain below it.
@@ -664,7 +669,7 @@ public partial class PlayerController : CharacterBody3D
     private AvatarAnimState ChooseLocomotionState(float planarSpeed, bool grounded)
     {
         if (_dead) return AvatarAnimState.Death;
-        if (_oneShotState.HasValue) return _oneShotState.Value;
+        if (_oneShotState.HasValue && Shot == null) return _oneShotState.Value;
         if (_forcedState.HasValue) return _forcedState.Value;
         if (_sitting) return AvatarAnimState.Sit;
         if (_swimming) return AvatarAnimState.Swim;
@@ -731,10 +736,24 @@ public partial class PlayerController : CharacterBody3D
         return null;
     }
 
-    private void UpdateAnimation(float planarSpeed, bool grounded)
+    private void UpdateAnimation(float planarSpeed, bool grounded, float dt)
     {
+        _baseSeconds += dt;
         _lastPlanarSpeed = planarSpeed;
         AvatarAnimState want = ChooseLocomotionState(planarSpeed, grounded);
+        if (Gait != null && (want is AvatarAnimState.Walk or AvatarAnimState.Run))
+        {
+            var (gait, rate, seek) = Gait.Move(planarSpeed, dt, _baseSeconds > .2f);
+            rate *= Mathf.Clamp(AnimationSpeedMultiplier, 0.25f, 3f);
+            PlayClip(gait, rate, force: false, seek == null ? BlendSeconds(_baseState, want) : 0f);
+            if (seek is { } time) _animPlayers[0].Seek(time, true);
+            _baseState = want;
+            _currentState = _oneShotState ?? want;
+            return;
+        }
+        Gait?.Stop();
+        float blend = BlendSeconds(_baseState, want);
+        _baseState = want;
         float speedScale = 1f;
         string? clip = ResolveClip(want, ref speedScale);
         if (clip == null) return;
@@ -752,9 +771,21 @@ public partial class PlayerController : CharacterBody3D
         }
         else
         {
-            _currentState = want;
+            _currentState = _oneShotState ?? want;
         }
-        PlayClip(clip, speedScale, force: false);
+        PlayClip(clip, speedScale, force: false, blend);
+    }
+
+    // Short enough to keep the snap of the classic animations. Big changes of posture get longer.
+    private static float BlendSeconds(AvatarAnimState from, AvatarAnimState to)
+    {
+        if (to == AvatarAnimState.Jump) return .07f;
+        if (to == AvatarAnimState.Death || from is AvatarAnimState.Jump or AvatarAnimState.Fall) return .1f;
+        if (Posture(from) || Posture(to)) return .22f;
+        return to is AvatarAnimState.Idle or AvatarAnimState.Cast ? .16f : .12f;
+
+        static bool Posture(AvatarAnimState state)
+            => state is AvatarAnimState.Sit or AvatarAnimState.Kneel or AvatarAnimState.Crouch or AvatarAnimState.Swim;
     }
 
     /// <summary>Play a song's clip over the current movement, or fade it out with null.</summary>
@@ -763,13 +794,15 @@ public partial class PlayerController : CharacterBody3D
 
     private void UpdateInstrument()
     {
+        bool standing = _baseState is AvatarAnimState.Idle or AvatarAnimState.Turning;
+        if (Shot != null) Shot.FullBody = standing;
         if (Instrument == null) return;
         // Swings, emotes, swimming and death need the arms. A flinch does not stop the music.
         Instrument.Suppressed = _dead || _swimming || _forcedState.HasValue || _oneShotState is { } shot && shot != AvatarAnimState.Damage;
-        Instrument.FullBody = _currentState is AvatarAnimState.Idle or AvatarAnimState.Turning;
+        Instrument.FullBody = standing && !_oneShotState.HasValue;
     }
 
-    private void PlayClip(string? clip, float speedScale, bool force)
+    private void PlayClip(string? clip, float speedScale, bool force, float blend = 0f)
     {
         if (clip == null || _animPlayers.Count == 0) return;
         if (!force && clip == _currentClip)
@@ -788,7 +821,7 @@ public partial class PlayerController : CharacterBody3D
             player.SpeedScale = speedScale;
             if (first)
             {
-                player.Play(clip, force ? -1 : 0.12);
+                player.Play(clip, blend);
                 first = false;
             }
             else
@@ -799,6 +832,7 @@ public partial class PlayerController : CharacterBody3D
         if (first) return; // no AnimationPlayer had this clip
         _currentClip = clip;
         _currentSpeedScale = speedScale;
+        _baseSeconds = 0f;
     }
 
     /// <summary>True when the loaded model has a clip mapped to this state (Idle is required).</summary>
@@ -813,6 +847,7 @@ public partial class PlayerController : CharacterBody3D
     /// </summary>
     public void PlayState(AvatarAnimState state)
     {
+        bool already = _forcedState == state;
         _forcedState = state;
         if (state == AvatarAnimState.Death) _dead = true;
         float speedScale = 1f;
@@ -822,8 +857,9 @@ public partial class PlayerController : CharacterBody3D
         {
             foreach (AnimationPlayer player in _animPlayers) NearMobTemplate.ConfigureClip(player, clip, loop: false);
         }
-        PlayClip(clip, speedScale, force: true);
-        _currentState = state;
+        if (!already || clip != _currentClip) PlayClip(clip, speedScale, force: true, BlendSeconds(_baseState, state));
+        _baseState = _currentState = state;
+        Gait?.Stop();
     }
 
     public void ClearForcedState()
@@ -843,17 +879,28 @@ public partial class PlayerController : CharacterBody3D
             if (state == AvatarAnimState.Death) _currentState = AvatarAnimState.Death;
             return false;
         }
+        if (Shot != null && state != AvatarAnimState.Death)
+        {
+            double seconds = NearMobTemplate.ConfigureClip(_animPlayers[0], clip, loop: false);
+            Shot.Speed = MathF.Max(.1f, speedScale);
+            Shot.Play(clip, restart: true);
+            _oneShotState = _currentState = state;
+            _oneShotRemaining = Mathf.Clamp(seconds > .01 ? (float)seconds / Shot.Speed : .5f, .08f, 8f);
+            return true;
+        }
         double length = 0;
         foreach (AnimationPlayer player in _animPlayers)
         {
             double clipLength = NearMobTemplate.ConfigureClip(player, clip, loop: false);
             if (clipLength > length) length = clipLength;
         }
-        PlayClip(clip, speedScale, force: true);
+        PlayClip(clip, speedScale, force: true, BlendSeconds(_baseState, state));
         _oneShotState = state;
-        _currentState = state;
+        _baseState = _currentState = state;
         if (state == AvatarAnimState.Death)
         {
+            Shot?.Play(null);
+            Gait?.Stop();
             _oneShotRemaining = 0f;
             return true;
         }
@@ -871,10 +918,11 @@ public partial class PlayerController : CharacterBody3D
         _oneShotState = null;
         _oneShotRemaining = 0f;
         _currentClip = null;
+        Shot?.Reset();
         PlayClip(_idleClip, 1f, force: true);
         foreach (var player in _animPlayers)
             if (_idleClip != null && player.HasAnimation(_idleClip)) player.Advance(0);
-        _currentState = AvatarAnimState.Idle;
+        _baseState = _currentState = AvatarAnimState.Idle;
     }
 
     public void SetSitting(bool sitting) => _sitting = sitting;

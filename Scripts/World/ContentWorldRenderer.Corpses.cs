@@ -22,6 +22,7 @@ public partial class ContentWorldRenderer
         var holder=actor.Holder;
         _corpses.Add(record.Id,holder);
         float duration=0;
+        var last=_actors.Values.FirstOrDefault(a=>a.Npc.Name==record.Name && a.Npc.WorldX==record.X && a.Npc.WorldZ==record.Z)?.AnimPlayers.FirstOrDefault();
         foreach(var ap in actor.AnimPlayers)
         {
             var player=ap.Player;
@@ -29,7 +30,14 @@ public partial class ContentWorldRenderer
             if(!ap.Clips.TryGetValue(AvatarAnimState.Death,out var clip)) continue;
             double end=NearMobTemplate.ConfigureClip(player,clip,loop:false);
             if(end<=0) continue;
-            player.Play(clip,0);
+            // Fall from whatever the creature was doing.
+            if(!restored && last is {Player: var from} && from.CurrentAnimation!="" && from.CurrentAnimation!=clip && player.HasAnimation(from.CurrentAnimation))
+            {
+                player.Play(from.CurrentAnimation,0);
+                player.Seek(from.CurrentAnimationPosition,true);
+                player.Play(clip,.1);
+            }
+            else player.Play(clip,0);
             player.SpeedScale=Math.Clamp(AnimationSpeedMultiplier,.25f,3f);
             duration=Math.Max(duration,(float)end/player.SpeedScale);
             void Freeze()

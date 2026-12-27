@@ -1,5 +1,11 @@
 # Camp Check changelog
 
+## Unreleased — Animation blending
+
+Walking and running mix by speed with the feet in step. Swings, flinches and emotes use the upper body while the legs keep moving, for the player and for mobs that stand on two legs. Every other change of animation has a short crossfade, and a dying mob falls from what it was doing. See [combat movement](docs/reference/combat-movement.md#animation-blending).
+
+CAMP_CHECK_BLEND_ONLY looks for bones that jump between frames. It passed, as did the instrument, melody, combat, inventory, chat and loot, swim, chase, guard and temper checks. The full self-test has the same 3 terrain detail failures as before.
+
 ## Unreleased — Volumetric fire
 
 Every painted fire in the zones is now volumetric: torches, braziers, campfires, lanterns, the blue, green and red fires, three painted fireplaces and the ring around the temple in the Plane of Fear. See [fire](docs/reference/fire.md).

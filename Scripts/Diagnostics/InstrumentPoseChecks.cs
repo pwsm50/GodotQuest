@@ -50,13 +50,16 @@ internal static class InstrumentPoseChecks
         void Measure()
         {
             if (mixer.CurrentAnimation == "" || overlay.Clip == null) return;
-            var move = mixer.GetAnimation(mixer.CurrentAnimation);
+            // A swing is a layer of its own over the walk, run or idle.
+            var shot = player.Shot!;
+            var move = mixer.GetAnimation(shot.Clip ?? mixer.CurrentAnimation);
+            double time = shot.Clip != null ? shot.Time : mixer.CurrentAnimationPosition;
             for (int t = 0; t < move.GetTrackCount(); t++)
             {
                 if (move.TrackGetType(t) != Animation.TrackType.Rotation3D) continue;
                 int bone = rig.FindBone(move.TrackGetPath(t).GetSubName(0));
                 if (bone < 0) continue;
-                float off = Mathf.RadToDeg(rig.GetBonePoseRotation(bone).Normalized().AngleTo(move.RotationTrackInterpolate(t, mixer.CurrentAnimationPosition).Normalized()));
+                float off = Mathf.RadToDeg(rig.GetBonePoseRotation(bone).Normalized().AngleTo(move.RotationTrackInterpolate(t, time).Normalized()));
                 if (overlay.IsUpper(bone)) upperOff = Math.Max(upperOff, off); else legsOff = Math.Max(legsOff, off);
             }
         }

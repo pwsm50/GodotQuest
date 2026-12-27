@@ -135,6 +135,16 @@ public abstract partial class CampCheckApp : Node3D
                 catch (Exception e) { GD.Print("MELODY failed "+e); GetTree().Quit(1); }
                 return;
             }
+            if (OS.GetEnvironment("CAMP_CHECK_BLEND_ONLY") == "1")
+            {
+                await StartWorldAsync(opts,false,CreateDefaultDraft(ClassId.Warrior),"gfaydark",null,"Blend checks");
+                if (_session?.Gameplay is not {} blendGame) { GetTree().Quit(1); return; }
+                await ToSignal(GetTree().CreateTimer(.4),SceneTreeTimer.SignalName.Timeout);
+                bool shown = !DisplayServer.GetName().Equals("headless",StringComparison.OrdinalIgnoreCase);
+                try { await BlendChecks.Run(blendGame,_session,(name,delay) => shown ? CaptureAsync(name,delay) : Task.CompletedTask); GetTree().Quit(0); }
+                catch (Exception e) { GD.Print("BLEND failed "+e); GetTree().Quit(1); }
+                return;
+            }
             if (OS.GetEnvironment("CAMP_CHECK_INSTRUMENT_ONLY") == "1")
             {
                 await StartWorldAsync(opts,false,CreateDefaultDraft(ClassId.Bard),"gfaydark",null,"Instrument checks");
