@@ -401,7 +401,7 @@ public partial class Hud : CanvasLayer
     internal void UpdateTargets(SpawnedNpc? npc, CombatMob? mob, CombatEngine combat, ContentWorldRenderer actors, bool self, CharacterState? bot=null)
     {
         if (_benchmarkMode) return;
-        _extended.Sync(combat.Mobs,mob);
+        _extended.Sync(combat.OwnFights(),mob);
         if (self)
             _target.ShowUnit(combat.Player.Name,combat.Player.Hp,combat.Player.MaxHp,
                 effects:combat.Player.ActiveEffects,player:combat.Player,assets:_assets);
@@ -411,7 +411,12 @@ public partial class Hud : CanvasLayer
             _target.ShowUnit(npc.Name,mob?.Hp??npc.CurrentHp,mob?.MaxHp??npc.MaxHp,actors.PortraitModel(npc.Id),mob?.Effects);
         else _target.ShowUnit("No target",0,0);
 
-        if (mob!=null && ExtendedTargets.Engaged(mob) && combat.Player.IsAlive)
+        if (mob?.Holder is {} other && ExtendedTargets.Engaged(mob))
+        {
+            if (mob.AggroPet && other.Pet is {IsAlive:true} pet) _targetOfTarget.ShowUnit(pet.Name,pet.Hp,pet.MaxHp);
+            else _targetOfTarget.ShowUnit(other.Player.Name,other.Player.Hp,other.Player.MaxHp,player:other.Player,assets:_assets);
+        }
+        else if (mob!=null && ExtendedTargets.Engaged(mob) && combat.Player.IsAlive)
         {
             if (mob.AggroPet && combat.Pet is {IsAlive:true} pet)
                 _targetOfTarget.ShowUnit(pet.Name,pet.Hp,pet.MaxHp);

@@ -192,7 +192,7 @@ public partial class GameplaySession : Node
             if(LootPanel.Visible) LootPanel.RefreshList();
         };
         Content.NpcKilled+=(npc,_)=>{
-            if(!npc.KillCredited && (_botAttacker==null || !Parties.Allied(_botAttacker))) { Actors.ShowUnclaimedCorpse(npc); return; }
+            if(!npc.KillCredited) { Actors.ShowUnclaimedCorpse(npc); return; }
             Factions.Kill(npc.Def.FactionGroup);
             Loot.Kill(npc);
             LootPanel.OpenForKill();
@@ -358,7 +358,6 @@ public partial class GameplaySession : Node
         WireDoors();
         Combat.PlayerDied += OnPlayerDied;
         Combat.DamageDealt += OnDamageDealt;
-        Combat.MobSwung += mob => Actors.PlayOneShot(mob.DefId, AvatarAnimState.Attack);
         Combat.PlayerSwung += _ => _world.Player?.PlayOneShot(AvatarAnimState.Attack);
         Combat.AbilityCast += ability =>
         {
@@ -547,6 +546,7 @@ public partial class GameplaySession : Node
         }
         Target = npc;
         TargetingSelf = self;
+        Combat.AllyTarget = _bots.FirstOrDefault(b => b.Actor == npc)?.Engine;
         if (Actors != null) Actors.SetTarget(npc, self ? _world.Player : null);
         if (npc != null && npc.Def.IsAttackable && _combatMobs.TryGetValue(npc.Def.Id, out CombatMob? mob) && mob.IsAlive)
         {
@@ -1107,6 +1107,7 @@ public partial class GameplaySession : Node
         }
         else
         {
+            Combat.PassTime(step);
             HandleRevive(step);
         }
 
@@ -1195,6 +1196,8 @@ public partial class GameplaySession : Node
         {
             SpawnedNpc? npc = Content.FindNpc(pair.Key);
             CombatMob mob = pair.Value;
+            // Test players may still be fighting it.
+            if (mob.Holder != null) { Combat.AddMob(mob); continue; }
             mob.Effects.Clear();
             mob.Aggroed = false;
             mob.AggroPet = false;

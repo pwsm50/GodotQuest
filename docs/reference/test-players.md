@@ -1,21 +1,51 @@
 # Local test players
 
-Use `/bot` to summon one test player at your current location, or `/bot 3` to add three. Up to 23 can be present, enough for a full raid with the player. Stand near solid ground. `/bot list` shows health, mana, buff count and current activity. `/bot clear` dismisses the group. Summoning is available through local chat without enabling debug mode.
+Test players are other characters you can summon to try group and raid play alone. They fight whatever mobs are near, with the abilities of their class. The commands work without debug mode. Stand on solid ground.
 
-Each bot announces itself in Say, then speaks at random intervals of 16–45 seconds. Filter Say and Combat in separate chat windows to test routing. The character chat log includes these messages. Names carry a [Bot] suffix.
+| Command | What comes |
+| --- | --- |
+| `/bot` | One test player of a random class |
+| `/bot 3 medium 20 cleric monk` | Three, in medium gear, level 20, of those classes in turn |
+| `/summongroup medium 30` | A group of five with a free spot for you |
+| `/summongroup best 50 warrior cleric bard` | The classes you name first, and a sensible mix for the rest |
+| `/summonraid best 50` | A raid of 23 with all 14 classes and a free spot. Test players already here leave first |
+| `/bot list` | Health, mana, level, gear and what each one is doing |
+| `/bot hold`, `/bot hunt` | Stop pulling mobs, start again |
+| `/bot clear` | All leave |
+
+Gear is `basic`, `medium` or `best`. Level is 1 to 60. Words may come in any order. Without them you get basic gear and your own level. At most 23 test players can be present.
+
+## Gear levels
+
+All three are built for the zones the game has, which is classic before Kunark, March 2000. Later items in the catalog are not used.
+
+- **Basic:** the starter set of the class, with rusty weapons.
+- **Medium:** the fine steel and crafted sets, plus drops of creatures up to level 35 for shoulders, back, off hand and range.
+- **Best in slot:** the planar class armor and the best drops from the classic loot tables, raid bosses included.
+
+`SummonGear` picks the drops by simple scores for fighters and casters. It is a good set, not a list checked against the players of the time. A low-level character wears the same set, so best in slot at level 10 is far stronger than anyone was.
 
 ## Behavior
 
-- Each cleric starts at your level or level six, whichever is higher. It uses its own CharacterState, starter gear stats, mana and CombatEngine. It can cast Minor Warding, Healing and Smite, swing in melee, take damage and revive after ten seconds.
-- The 60 m radius stays centered on the summon point. Bots use the zone floor, wall checks and local steering. They pick visible ordinary mobs up to two levels higher and avoid raid bosses, protected mobs, charmed mobs, targets already claimed by bots and the player's current target or fight. They can get stuck around complex terrain. There is no full path planner.
-- Bots are temporary zone actors. Their damage and kills affect the real zone and normal respawn timers. Dismissal does not rewind kills. Bot kills use the uncredited death path and never grant player XP or quest progress. Allied kills now supply loot to the group or raid. The bots disappear on logout or zoning.
-- The opponent inside each bot's combat engine is a separate copy for retaliation and swing timing. The live mob still follows its normal movement. The player does not inherit the bot's aggro. This is a local simulation. Shared threat, group buffs and party XP remain future work.
+- Everyone in one group or raid shares a camp and one enemy to bring down first. When health, mana and buffs are up, one of them pulls a visible mob from within 60 m, up to three levels above the group. A raid goes six levels higher, and with 12 or more also takes on raid bosses up to 15 levels above. A single test player roams and fights alone.
+- Tanks hold and taunt, healers heal by need, enchanters, bards and necromancers put extra mobs to sleep, and wizards and others root them if nobody can. Everyone buffs the group and then the raid, you included once you have joined. Casters slow, snare and curse the enemy and hold back when they are about to draw it away from the tank. Pets fight along. Bards sing one melody in battle and one at rest.
+- Once you join, the camp follows you, the group helps with what you attack, and `/assist Name` targets what someone fights. Click a test player to cast your healing and buffs on them.
+- They know every ability of their class up to their level, but do not use lull, charm outside big fights, invisibility and other utility skills, area sleep or item clicks.
+- A mob fights whoever it hates most. Damage, healing and harmful spells raise threat, and a taunt goes to the top. If the one it is after dies or feigns death, it turns to the next. Ordinary mobs near a test player attack them as they do you.
+- The kill of your own group or raid gives you experience, divided by its size, plus faction and loot. If you did no damage and are more than 100 m away you get no experience. Kills of strangers give you nothing.
+- The game has no natural recovery of health and mana. Test players rest with a rate made up for them, 5% every six seconds between fights and very little during one.
+- They get up again ten seconds after the fight is over, at the camp. They leave on logout or zoning, and are never saved. They can get stuck on complex terrain, since there is no full path planner.
+- Weapons are not drawn on them. Armor shows by its material.
+
+## What limits high levels
+
+The spells and songs of the game end at level 32 to 34 for every class, and the armor of a mob is eight times its level, which takes about 80% off a weapon blow at level 50. Both hold for you as well. A level 50 group therefore needs two to three minutes for one ordinary mob of its level, much longer than in EverQuest. Fights up to about level 34 are closer.
 
 ## Local groups and raids
 
 - Say has a 30 m radius and combat text a 20 m radius, including floating numbers. Your own fights always show, at any distance. Group and raid chat are zone-wide. Use `/g` and `/rs` or `/raid`. Chat filters include Raid.
 - `/invite Kessa` starts a group. `/raidinvite Orlen` starts a raid with your current group. Both commands accept the current target if no name follows. Right-click a bot's target frame for the same choices. `/groupcreate` and `/raidcreate` start solo. Bots automatically accept. Membership lasts for the zone session.
-- `/summongroup` brings five grouped test players and `/summonraid` a raid of 23, each with one free spot. You do not join by yourself. Send any of them a tell that contains the word invite, such as `/tell Orlen invite please`. The leader of that group invites you. In a raid whose group is full, the raid leader invites you to the raid instead. An ungrouped test player starts a group with you. A window then offers Join Group or Join Raid, and Deny Invite. It closes by itself if the spot is gone. Other NPCs answer that they are not in a group. `/summonraid` also takes in the test players already here.
+- `/summongroup` brings five grouped test players and `/summonraid` a raid of 23, each with one free spot. You do not join by yourself. Send any of them a tell that contains the word invite, such as `/tell Orlen invite please`. The leader of that group invites you. In a raid whose group is full, the raid leader invites you to the raid instead. An ungrouped test player starts a group with you. A window then offers Join Group or Join Raid, and Deny Invite. It closes by itself if the spot is gone. Other NPCs answer that they are not in a group.
 - For a whole-party invite, try `/bot 3`, `/bot group Orlen Tavin`, `/invite Kessa`, then `/raidinvite Tavin`. Orlen accepts on behalf of both bots. Existing groups take an empty raid group where possible. The full party must fit together.
 - Groups hold six, raids four groups and 24 total. A star identifies a group leader and a diamond the raid leader. The raid leader can drag members between groups, drop on a member to swap when full, and right-click a member to appoint group leaders or remove raiders. `/groupleader Name` promotes within the current group of the named player.
 - Group leaders use `/kick Name` for their own members. Removed raiders remain ungrouped until moved or invited into a group. A group leader in a raid can invite outsiders to their own group while the raid has room. Only the raid leader can use `/raidinvite` and `/raidkick Name`. `/raiddisband` preserves parties. `/leave` exits the group and the raid, as does Leave group or Leave raid in the right-click menu of your own target frame. The next member in line takes over a free lead. A group or raid of one ends.
@@ -25,6 +55,6 @@ Each bot announces itself in Say, then speaks at random intervals of 16–45 sec
 
 ## Development
 
-GameplaySession.Bots.cs owns the state and commands. GameplaySession.Tick calls TickBots after guard updates. CombatEngine.TestPlayerHit applies the actual hit. Actors stay outside Content.Npcs and the save roster. Keep that separation when adding party membership.
+`CombatEngine.Party.cs` holds threat and help between characters. Each test player has a `CombatEngine` of their own, and all share the zone's `CombatMob` objects. `CombatMob.Holder` is the engine the mob is after, null for the player, and only that engine moves the mob's timers. `GameplaySession.Bots.cs` summons them, `GameplaySession.BotTactics.cs` decides what they do and `SummonGear.cs` dresses them. Actors stay outside `Content.Npcs` and the save.
 
-Scripts/Diagnostics/BotChecks.cs runs after the Greater Faydark population count with CAMP_CHECK_GFAY_ONLY=1. It adds a temporary practice mob and checks summoning, chat logging, a self buff, Smite, killing without player XP or loot, multiple summons and clearing. The headless check passed. It does not exercise long-term terrain navigation, UI appearance or group behavior.
+`CAMP_CHECK_BOTS_ONLY=1` with the self-test runs `BotFightChecks`: groups of every class at each gear level, the player in a group, and raids against a practice boss. Set it to `gear`, `classes`, `player` or `raid` for one part. `CAMP_CHECK_GFAY_ONLY=1` runs the shorter `BotChecks`.

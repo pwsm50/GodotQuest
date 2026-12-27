@@ -326,6 +326,16 @@ public abstract partial class CampCheckApp : Node3D
                 catch (Exception e) { GD.Print("PARTY failed "+e); GetTree().Quit(1); }
                 return;
             }
+            string botPart = OS.GetEnvironment("CAMP_CHECK_BOTS_ONLY");
+            if (botPart != "")
+            {
+                await StartWorldAsync(opts,false,CreateDefaultDraft(),"gfaydark",null,"Test player fights");
+                if (_session?.Gameplay is not {} botGame) { GetTree().Quit(1); return; }
+                await ToSignal(GetTree().CreateTimer(.4),SceneTreeTimer.SignalName.Timeout);
+                try { GetTree().Quit(BotFightChecks.Run(botGame,botPart) ? 0 : 1); }
+                catch (Exception e) { GD.Print("BOTS failed "+e); GetTree().Quit(1); }
+                return;
+            }
             string services = OS.GetEnvironment("CAMP_CHECK_SERVICES");
             if (services != "")
             {

@@ -356,22 +356,22 @@ public static class AbilityDatabase
     {
         Spell("CLERIC", "cleric_minor_healing", "Minor Healing", 1, MagicSchool.Alteration, AbilityTarget.SingleAlly, "Heals a small amount of damage.", 7f, 2f, healMin: 10f, healMax: 20f);
         Spell("CLERIC", "cleric_strike", "Strike", 1, MagicSchool.Evocation, AbilityTarget.SingleEnemy, "A basic magical strike.", 5f, 1.5f, dmgMin: 3f, dmgMax: 6f);
-        Spell("CLERIC", "cleric_minor_warding", "Minor Warding", 2, MagicSchool.Abjuration, AbilityTarget.Self, "A small protective ward: +6 AC for 4.5 minutes.", 6f, 2f, ac: 6, duration: 270f);
+        Spell("CLERIC", "cleric_minor_warding", "Minor Warding", 2, MagicSchool.Abjuration, AbilityTarget.SingleAlly, "A small protective ward: +6 AC for 4.5 minutes.", 6f, 2f, ac: 6, duration: 270f);
         Spell("CLERIC", "cleric_smite", "Smite", 3, MagicSchool.Evocation, AbilityTarget.SingleEnemy, "A stronger strike of holy magic.", 12f, 2f, dmgMin: 12f, dmgMax: 22f);
         Spell("CLERIC", "cleric_ward_undead", "Ward Undead", 4, MagicSchool.Evocation, AbilityTarget.SingleEnemy, "Damaging holy light (undead take more in classic EQ).", 12f, 2f, dmgMin: 6f, dmgMax: 12f);
         Spell("CLERIC", "cleric_healing", "Healing", 5, MagicSchool.Alteration, AbilityTarget.SingleAlly, "Heals a moderate amount of damage.", 15f, 2.5f, healMin: 32f, healMax: 48f);
-        Spell("CLERIC", "cleric_bravery", "Bravery", 6, MagicSchool.Abjuration, AbilityTarget.Self, "Blessing of courage: +8 AC and +5 STA for 6 minutes.", 12f, 2.5f, ac: 8, duration: 360f, stats: "STA:5");
+        Spell("CLERIC", "cleric_bravery", "Bravery", 6, MagicSchool.Abjuration, AbilityTarget.SingleAlly, "Blessing of courage: +8 AC and +5 STA for 6 minutes.", 12f, 2.5f, ac: 8, duration: 360f, stats: "STA:5");
         Spell("CLERIC", "cleric_light_healing", "Light Healing", 9, MagicSchool.Alteration, AbilityTarget.SingleAlly, "A stronger healing spell.", 25f, 2.5f, healMin: 55f, healMax: 75f);
-        Spell("CLERIC", "cleric_armor_of_faith", "Armor of Faith", 11, MagicSchool.Abjuration, AbilityTarget.Self, "Armor blessing: +12 AC and +5 STA for 7.5 minutes.", 20f, 3f, ac: 12, duration: 450f, stats: "STA:5");
+        Spell("CLERIC", "cleric_armor_of_faith", "Armor of Faith", 11, MagicSchool.Abjuration, AbilityTarget.SingleAlly, "Armor blessing: +12 AC and +5 STA for 7.5 minutes.", 20f, 3f, ac: 12, duration: 450f, stats: "STA:5");
         Spell("CLERIC", "cleric_condemnation", "Condemnation", 12, MagicSchool.Evocation, AbilityTarget.SingleEnemy, "Holy damage to an enemy.", 25f, 2.5f, dmgMin: 28f, dmgMax: 42f);
         Spell("CLERIC", "cleric_greater_healing", "Greater Healing", 14, MagicSchool.Alteration, AbilityTarget.SingleAlly, "Heals a large amount of damage.", 40f, 3f, healMin: 100f, healMax: 130f);
-        Spell("CLERIC", "cleric_blessing_of_faith", "Blessing of Faith", 16, MagicSchool.Abjuration, AbilityTarget.Self, "Powerful AC and stamina blessing.", 30f, 3f, ac: 15, duration: 450f, stats: "STA:8");
-        Spell("CLERIC", "cleric_holy_might", "Holy Might", 18, MagicSchool.Alteration, AbilityTarget.Self, "Bestows holy strength: +10 STR for 7.5 minutes.", 25f, 3f, duration: 450f, stats: "STR:10");
+        Spell("CLERIC", "cleric_blessing_of_faith", "Blessing of Faith", 16, MagicSchool.Abjuration, AbilityTarget.SingleAlly, "Powerful AC and stamina blessing.", 30f, 3f, ac: 15, duration: 450f, stats: "STA:8");
+        Spell("CLERIC", "cleric_holy_might", "Holy Might", 18, MagicSchool.Alteration, AbilityTarget.SingleAlly, "Bestows holy strength: +10 STR for 7.5 minutes.", 25f, 3f, duration: 450f, stats: "STR:10");
         Spell("CLERIC", "cleric_word_of_healing", "Word of Healing", 20, MagicSchool.Alteration, AbilityTarget.SingleAlly, "A powerful level 20 healing prayer.", 60f, 3f, healMin: 160f, healMax: 200f);
         Spell("CLERIC", "cleric_complete_healing", "Complete Healing", 24, MagicSchool.Alteration, AbilityTarget.SingleAlly, "Heals almost all of the target's wounds.", 120f, 4f, healMin: 320f, healMax: 420f);
         Spell("CLERIC", "cleric_divine_wrath", "Divine Wrath", 28, MagicSchool.Evocation, AbilityTarget.SingleEnemy, "Holy damage strikes an enemy.", 60f, 3f, dmgMin: 70f, dmgMax: 95f);
         Spell("CLERIC", "cleric_superior_healing", "Superior Healing", 32, MagicSchool.Alteration, AbilityTarget.SingleAlly, "A powerful healing prayer.", 90f, 3.5f, healMin: 240f, healMax: 300f);
-        Spell("CLERIC", "cleric_symbol_of_transal", "Symbol of Transal", 30, MagicSchool.Abjuration, AbilityTarget.Self, "AC and stamina blessing: +18 AC and +10 STA for 9 minutes.", 50f, 3.5f, ac: 18, duration: 540f, stats: "STA:10");
+        Spell("CLERIC", "cleric_symbol_of_transal", "Symbol of Transal", 30, MagicSchool.Abjuration, AbilityTarget.SingleAlly, "AC and stamina blessing: +18 AC and +10 STA for 9 minutes.", 50f, 3.5f, ac: 18, duration: 540f, stats: "STA:10");
     }
 
     private static void BuildPaladin()
@@ -382,16 +382,16 @@ public static class AbilityDatabase
         // Hybrid mana begins at level 9 (matches CharacterState).
         Spell("PALADIN", "paladin_minor_healing", "Minor Healing", 9, MagicSchool.Alteration, AbilityTarget.SingleAlly, "Heals a small amount of damage.", 7f, 2f, healMin: 10f, healMax: 20f);
         Spell("PALADIN", "paladin_flash_of_light", "Flash of Light", 9, MagicSchool.Evocation, AbilityTarget.SingleEnemy, "A flash that briefly blinds and damages an enemy.", 8f, 1.5f, dmgMin: 1f, dmgMax: 4f, duration: 6f, flags: "blind");
-        Spell("PALADIN", "paladin_courage", "Courage", 10, MagicSchool.Abjuration, AbilityTarget.Self, "Blessing: +8 AC and +5 STA for 6 minutes.", 12f, 2.5f, ac: 8, duration: 360f, stats: "STA:5");
+        Spell("PALADIN", "paladin_courage", "Courage", 10, MagicSchool.Abjuration, AbilityTarget.SingleAlly, "Blessing: +8 AC and +5 STA for 6 minutes.", 12f, 2.5f, ac: 8, duration: 360f, stats: "STA:5");
         Spell("PALADIN", "paladin_smite", "Smite", 12, MagicSchool.Evocation, AbilityTarget.SingleEnemy, "Holy damage to an enemy.", 18f, 2f, dmgMin: 20f, dmgMax: 32f);
         Spell("PALADIN", "paladin_hammer_of_wrath", "Hammer of Wrath", 15, MagicSchool.Evocation, AbilityTarget.SingleEnemy, "A hammer of holy force strikes the enemy.", 25f, 2.5f, dmgMin: 35f, dmgMax: 50f);
-        Spell("PALADIN", "paladin_holy_armor", "Holy Armor", 16, MagicSchool.Abjuration, AbilityTarget.Self, "Armor blessing: +12 AC for 7.5 minutes.", 20f, 3f, ac: 12, duration: 450f);
+        Spell("PALADIN", "paladin_holy_armor", "Holy Armor", 16, MagicSchool.Abjuration, AbilityTarget.SingleAlly, "Armor blessing: +12 AC for 7.5 minutes.", 20f, 3f, ac: 12, duration: 450f);
         Spell("PALADIN", "paladin_greater_healing", "Greater Healing", 18, MagicSchool.Alteration, AbilityTarget.SingleAlly, "Heals a large amount of damage.", 40f, 3f, healMin: 70f, healMax: 100f);
-        Spell("PALADIN", "paladin_divine_might", "Divine Might", 20, MagicSchool.Alteration, AbilityTarget.Self, "Grants +10 STR for 7.5 minutes.", 25f, 3f, duration: 450f, stats: "STR:10");
+        Spell("PALADIN", "paladin_divine_might", "Divine Might", 20, MagicSchool.Alteration, AbilityTarget.SingleAlly, "Grants +10 STR for 7.5 minutes.", 25f, 3f, duration: 450f, stats: "STR:10");
         Spell("PALADIN", "paladin_celestial_cleansing", "Celestial Cleansing", 24, MagicSchool.Abjuration, AbilityTarget.Self, "A powerful self-heal over time.", 60f, 3f, hpTick: 10, duration: 18f);
         Spell("PALADIN", "paladin_holy_cleansing", "Holy Cleansing", 28, MagicSchool.Evocation, AbilityTarget.SingleEnemy, "Holy damage burns an enemy.", 35f, 2.5f, dmgMin: 60f, dmgMax: 80f);
         Spell("PALADIN", "paladin_superior_healing", "Superior Healing", 30, MagicSchool.Alteration, AbilityTarget.SingleAlly, "Heals a large amount of damage.", 60f, 3f, healMin: 120f, healMax: 160f);
-        Spell("PALADIN", "paladin_blessing_of_holy_might", "Blessing of Holy Might", 34, MagicSchool.Alteration, AbilityTarget.Self, "Grants +15 STR and +10 STA for 9 minutes.", 40f, 3.2f, duration: 540f, stats: "STR:15,STA:10");
+        Spell("PALADIN", "paladin_blessing_of_holy_might", "Blessing of Holy Might", 34, MagicSchool.Alteration, AbilityTarget.SingleAlly, "Grants +15 STR and +10 STA for 9 minutes.", 40f, 3.2f, duration: 540f, stats: "STR:15,STA:10");
     }
 
     private static void BuildRanger()
@@ -400,18 +400,18 @@ public static class AbilityDatabase
         Ability("RANGER", "ranger_kick", "Kick", 1, AbilityTarget.SingleEnemy, "Kick", "A basic kick.", recast: 8f, dmgMin: 1f, dmgMax: 4f);
         Ability("RANGER", "ranger_track", "Track", 1, AbilityTarget.Self, "Sense Heading", "Sense the nearest hostile creature (utility).", recast: 5f);
         Spell("RANGER", "ranger_flame_lick", "Flame Lick", 9, MagicSchool.Evocation, AbilityTarget.SingleEnemy, "A fire damage-over-time spell.", 12f, 2f, hpTick: -4, duration: 18f, resist: ResistType.Fire);
-        Spell("RANGER", "ranger_skin_like_wood", "Skin like Wood", 9, MagicSchool.Abjuration, AbilityTarget.Self, "Toughens skin: +8 AC for 6 minutes.", 10f, 2.5f, ac: 8, duration: 360f);
+        Spell("RANGER", "ranger_skin_like_wood", "Skin like Wood", 9, MagicSchool.Abjuration, AbilityTarget.SingleAlly, "Toughens skin: +8 AC for 6 minutes.", 10f, 2.5f, ac: 8, duration: 360f);
         Spell("RANGER", "ranger_minor_healing", "Minor Healing", 10, MagicSchool.Alteration, AbilityTarget.SingleAlly, "Heals a small amount of damage.", 7f, 2f, healMin: 10f, healMax: 20f);
         Spell("RANGER", "ranger_tangling_weeds", "Tangling Weeds", 10, MagicSchool.Alteration, AbilityTarget.SingleEnemy, "Roots the enemy in place for up to 18 seconds.", 12f, 2f, duration: 18f, flags: "root");
         Spell("RANGER", "ranger_snare", "Snare", 11, MagicSchool.Alteration, AbilityTarget.SingleEnemy, "Slows the enemy's movement.", 12f, 2f, duration: 60f, slow: 35f, debuff: true, flags: "snare");
         Spell("RANGER", "ranger_burst_of_fire", "Burst of Fire", 12, MagicSchool.Evocation, AbilityTarget.SingleEnemy, "A burst of fire damage.", 15f, 2f, dmgMin: 18f, dmgMax: 28f, resist: ResistType.Fire);
-        Spell("RANGER", "ranger_strength_of_earth", "Strength of Earth", 14, MagicSchool.Alteration, AbilityTarget.Self, "Grants +8 STR and +5 STA for 7.5 minutes.", 20f, 3f, duration: 450f, stats: "STR:8,STA:5");
+        Spell("RANGER", "ranger_strength_of_earth", "Strength of Earth", 14, MagicSchool.Alteration, AbilityTarget.SingleAlly, "Grants +8 STR and +5 STA for 7.5 minutes.", 20f, 3f, duration: 450f, stats: "STR:8,STA:5");
         Spell("RANGER", "ranger_healing", "Healing", 16, MagicSchool.Alteration, AbilityTarget.SingleAlly, "Heals a moderate amount of damage.", 25f, 2.5f, healMin: 35f, healMax: 50f);
         Spell("RANGER", "ranger_flame_strike", "Flame Strike", 18, MagicSchool.Evocation, AbilityTarget.SingleEnemy, "A stronger fire strike.", 25f, 2.5f, dmgMin: 35f, dmgMax: 50f, resist: ResistType.Fire);
         Spell("RANGER", "ranger_see_invisible", "See Invisible", 20, MagicSchool.Divination, AbilityTarget.Self, "Lets the ranger see invisible creatures (utility).", 15f, 2f, duration: 450f, flags: "see_invisible");
         Spell("RANGER", "ranger_greater_healing", "Greater Healing", 24, MagicSchool.Alteration, AbilityTarget.SingleAlly, "Heals a large amount of damage.", 40f, 3f, healMin: 80f, healMax: 115f);
         Spell("RANGER", "ranger_call_of_sky", "Call of Sky", 28, MagicSchool.Evocation, AbilityTarget.SingleEnemy, "A crackling blast of nature's fury.", 35f, 2.5f, dmgMin: 50f, dmgMax: 70f, resist: ResistType.Magic);
-        Spell("RANGER", "ranger_skin_like_diamond", "Skin like Diamond", 30, MagicSchool.Abjuration, AbilityTarget.Self, "Toughens skin: +20 AC for 9 minutes.", 35f, 3f, ac: 20, duration: 540f);
+        Spell("RANGER", "ranger_skin_like_diamond", "Skin like Diamond", 30, MagicSchool.Abjuration, AbilityTarget.SingleAlly, "Toughens skin: +20 AC for 9 minutes.", 35f, 3f, ac: 20, duration: 540f);
         Spell("RANGER", "ranger_ensnaring_roots", "Ensnaring Roots", 32, MagicSchool.Alteration, AbilityTarget.SingleEnemy, "Roots and slows the enemy.", 30f, 2.5f, duration: 24f, slow: 30f, flags: "root,snare", debuff: true);
     }
 
@@ -439,22 +439,22 @@ public static class AbilityDatabase
         Spell("DRUID", "druid_minor_healing", "Minor Healing", 1, MagicSchool.Alteration, AbilityTarget.SingleAlly, "Heals a small amount of damage.", 7f, 2f, healMin: 10f, healMax: 20f);
         Spell("DRUID", "druid_burst_of_flame", "Burst of Flame", 1, MagicSchool.Evocation, AbilityTarget.SingleEnemy, "A small burst of fire damage.", 5f, 1.5f, dmgMin: 3f, dmgMax: 6f, resist: ResistType.Fire);
         Spell("DRUID", "druid_regeneration", "Regeneration", 2, MagicSchool.Alteration, AbilityTarget.SingleAlly, "Regenerates health over time.", 10f, 3f, hpTick: 2, duration: 30f);
-        Spell("DRUID", "druid_skin_like_wood", "Skin like Wood", 3, MagicSchool.Abjuration, AbilityTarget.Self, "Toughens skin: +8 AC for 6 minutes.", 10f, 2.5f, ac: 8, duration: 360f);
+        Spell("DRUID", "druid_skin_like_wood", "Skin like Wood", 3, MagicSchool.Abjuration, AbilityTarget.SingleAlly, "Toughens skin: +8 AC for 6 minutes.", 10f, 2.5f, ac: 8, duration: 360f);
         Spell("DRUID", "druid_tangling_weeds", "Tangling Weeds", 4, MagicSchool.Alteration, AbilityTarget.SingleEnemy, "Roots the enemy for up to 18 seconds.", 10f, 2f, duration: 18f, flags: "root", debuff: true);
         Spell("DRUID", "druid_snare", "Snare", 5, MagicSchool.Alteration, AbilityTarget.SingleEnemy, "Slows the enemy's movement.", 12f, 2f, duration: 60f, slow: 35f, debuff: true, flags: "snare");
         Spell("DRUID", "druid_stinging_swarm", "Stinging Swarm", 6, MagicSchool.Conjuration, AbilityTarget.SingleEnemy, "Summons insects that damage the enemy over time.", 12f, 2f, hpTick: -3, duration: 18f, resist: ResistType.Magic);
         Spell("DRUID", "druid_healing", "Healing", 6, MagicSchool.Alteration, AbilityTarget.SingleAlly, "Heals a moderate amount of damage.", 15f, 2.5f, healMin: 30f, healMax: 45f);
-        Spell("DRUID", "druid_skin_like_rock", "Skin like Rock", 8, MagicSchool.Abjuration, AbilityTarget.Self, "Toughens skin: +12 AC for 7.5 minutes.", 15f, 2.8f, ac: 12, duration: 450f);
-        Spell("DRUID", "druid_spirit_of_wolf", "Spirit of Wolf", 9, MagicSchool.Alteration, AbilityTarget.Self, "Classic run-speed buff: +34% movement speed for 6 minutes.", 20f, 2.5f, run: 34f, duration: 360f);
-        Spell("DRUID", "druid_strength_of_earth", "Strength of Earth", 10, MagicSchool.Alteration, AbilityTarget.Self, "Grants +8 STR and +5 STA for 7.5 minutes.", 20f, 3f, duration: 450f, stats: "STR:8,STA:5");
+        Spell("DRUID", "druid_skin_like_rock", "Skin like Rock", 8, MagicSchool.Abjuration, AbilityTarget.SingleAlly, "Toughens skin: +12 AC for 7.5 minutes.", 15f, 2.8f, ac: 12, duration: 450f);
+        Spell("DRUID", "druid_spirit_of_wolf", "Spirit of Wolf", 9, MagicSchool.Alteration, AbilityTarget.SingleAlly, "Classic run-speed buff: +34% movement speed for 6 minutes.", 20f, 2.5f, run: 34f, duration: 360f);
+        Spell("DRUID", "druid_strength_of_earth", "Strength of Earth", 10, MagicSchool.Alteration, AbilityTarget.SingleAlly, "Grants +8 STR and +5 STA for 7.5 minutes.", 20f, 3f, duration: 450f, stats: "STR:8,STA:5");
         Spell("DRUID", "druid_fire_strike", "Fire Strike", 12, MagicSchool.Evocation, AbilityTarget.SingleEnemy, "Fire damage to an enemy.", 20f, 2.2f, dmgMin: 18f, dmgMax: 28f, resist: ResistType.Fire);
         Spell("DRUID", "druid_greater_healing", "Greater Healing", 14, MagicSchool.Alteration, AbilityTarget.SingleAlly, "Heals a large amount of damage.", 40f, 3f, healMin: 70f, healMax: 100f);
-        Spell("DRUID", "druid_skin_like_steel", "Skin like Steel", 16, MagicSchool.Abjuration, AbilityTarget.Self, "Toughens skin: +16 AC for 9 minutes.", 25f, 3f, ac: 16, duration: 540f);
+        Spell("DRUID", "druid_skin_like_steel", "Skin like Steel", 16, MagicSchool.Abjuration, AbilityTarget.SingleAlly, "Toughens skin: +16 AC for 9 minutes.", 25f, 3f, ac: 16, duration: 540f);
         Spell("DRUID", "druid_regrowth", "Regrowth", 18, MagicSchool.Alteration, AbilityTarget.SingleAlly, "A strong heal over time.", 40f, 3f, hpTick: 6, duration: 36f);
         Spell("DRUID", "druid_blast_of_frost", "Blast of Frost", 20, MagicSchool.Evocation, AbilityTarget.SingleEnemy, "Cold damage to an enemy.", 30f, 2.8f, dmgMin: 45f, dmgMax: 65f, resist: ResistType.Cold);
         Spell("DRUID", "druid_light_healing", "Light Healing", 24, MagicSchool.Alteration, AbilityTarget.SingleAlly, "A strong direct heal.", 50f, 3f, healMin: 120f, healMax: 160f);
         Spell("DRUID", "druid_superior_healing", "Superior Healing", 28, MagicSchool.Alteration, AbilityTarget.SingleAlly, "Heals a large amount of damage.", 80f, 3.5f, healMin: 160f, healMax: 210f);
-        Spell("DRUID", "druid_skin_like_diamond", "Skin like Diamond", 30, MagicSchool.Abjuration, AbilityTarget.Self, "Toughens skin: +20 AC for 9 minutes.", 35f, 3f, ac: 20, duration: 540f);
+        Spell("DRUID", "druid_skin_like_diamond", "Skin like Diamond", 30, MagicSchool.Abjuration, AbilityTarget.SingleAlly, "Toughens skin: +20 AC for 9 minutes.", 35f, 3f, ac: 20, duration: 540f);
         Spell("DRUID", "druid_frost_strike", "Frost Strike", 32, MagicSchool.Evocation, AbilityTarget.SingleEnemy, "Cold damage strikes an enemy.", 55f, 3f, dmgMin: 75f, dmgMax: 100f, resist: ResistType.Cold);
     }
 
@@ -513,15 +513,15 @@ public static class AbilityDatabase
         Spell("SHAMAN", "shaman_minor_healing", "Minor Healing", 1, MagicSchool.Alteration, AbilityTarget.SingleAlly, "Heals a small amount of damage.", 7f, 2f, healMin: 10f, healMax: 20f);
         Spell("SHAMAN", "shaman_spirit_dart", "Spirit Dart", 1, MagicSchool.Evocation, AbilityTarget.SingleEnemy, "A small magical dart.", 5f, 1.5f, dmgMin: 3f, dmgMax: 6f);
         Spell("SHAMAN", "shaman_drowsy", "Drowsy", 3, MagicSchool.Alteration, AbilityTarget.SingleEnemy, "Slows the enemy's attacks and movement.", 10f, 2f, duration: 30f, slow: 20f, debuff: true, flags: "snare");
-        Spell("SHAMAN", "shaman_cure_disease", "Cure Disease", 5, MagicSchool.Alteration, AbilityTarget.Self, "Cures disease (utility).", 10f, 2f, flags: "cure_disease");
-        Spell("SHAMAN", "shaman_spirit_strength", "Spirit Strength", 6, MagicSchool.Alteration, AbilityTarget.Self, "Grants +6 STR for 6 minutes.", 15f, 2.5f, duration: 360f, stats: "STR:6");
-        Spell("SHAMAN", "shaman_turtle_skin", "Turtle Skin", 8, MagicSchool.Abjuration, AbilityTarget.Self, "Toughens skin: +10 AC for 6 minutes.", 12f, 2.5f, ac: 10, duration: 360f);
+        Spell("SHAMAN", "shaman_cure_disease", "Cure Disease", 5, MagicSchool.Alteration, AbilityTarget.SingleAlly, "Cures disease (utility).", 10f, 2f, flags: "cure_disease");
+        Spell("SHAMAN", "shaman_spirit_strength", "Spirit Strength", 6, MagicSchool.Alteration, AbilityTarget.SingleAlly, "Grants +6 STR for 6 minutes.", 15f, 2.5f, duration: 360f, stats: "STR:6");
+        Spell("SHAMAN", "shaman_turtle_skin", "Turtle Skin", 8, MagicSchool.Abjuration, AbilityTarget.SingleAlly, "Toughens skin: +10 AC for 6 minutes.", 12f, 2.5f, ac: 10, duration: 360f);
         Spell("SHAMAN", "shaman_walking_sleep", "Walking Sleep", 9, MagicSchool.Alteration, AbilityTarget.SingleEnemy, "Slows the enemy.", 18f, 2.2f, duration: 36f, slow: 30f, debuff: true);
         Spell("SHAMAN", "shaman_healing", "Healing", 10, MagicSchool.Alteration, AbilityTarget.SingleAlly, "Heals a moderate amount of damage.", 15f, 2.5f, healMin: 30f, healMax: 45f);
-        Spell("SHAMAN", "shaman_agility", "Agility of the Wolf", 12, MagicSchool.Alteration, AbilityTarget.Self, "Grants +8 AGI for 7.5 minutes.", 15f, 2.5f, duration: 450f, stats: "AGI:8");
+        Spell("SHAMAN", "shaman_agility", "Agility of the Wolf", 12, MagicSchool.Alteration, AbilityTarget.SingleAlly, "Grants +8 AGI for 7.5 minutes.", 15f, 2.5f, duration: 450f, stats: "AGI:8");
         Spell("SHAMAN", "shaman_regeneration", "Regeneration", 14, MagicSchool.Alteration, AbilityTarget.SingleAlly, "Regenerates health over time.", 25f, 3f, hpTick: 3, duration: 36f);
         Spell("SHAMAN", "shaman_malise", "Malise", 16, MagicSchool.Alteration, AbilityTarget.SingleEnemy, "Weakens an enemy's defenses and slows it.", 25f, 2.5f, duration: 36f, slow: 25f, ac: -8, debuff: true);
-        Spell("SHAMAN", "shaman_spirit_armor", "Spirit Armor", 18, MagicSchool.Abjuration, AbilityTarget.Self, "Grants +10 STA and +12 AC for 9 minutes.", 25f, 3f, duration: 540f, ac: 12, stats: "STA:10");
+        Spell("SHAMAN", "shaman_spirit_armor", "Spirit Armor", 18, MagicSchool.Abjuration, AbilityTarget.SingleAlly, "Grants +10 STA and +12 AC for 9 minutes.", 25f, 3f, duration: 540f, ac: 12, stats: "STA:10");
         Spell("SHAMAN", "shaman_greater_healing", "Greater Healing", 20, MagicSchool.Alteration, AbilityTarget.SingleAlly, "Heals a large amount of damage.", 40f, 3f, healMin: 70f, healMax: 100f);
         Spell("SHAMAN", "shaman_summon_wolf", "Spirit Wolf", 20, MagicSchool.Conjuration, AbilityTarget.Self, "Summons a spirit wolf companion (mod rules).", 30f, 6f, pet: "shaman_wolf");
         Spell("SHAMAN", "shaman_slow", "Togor's Insects", 24, MagicSchool.Alteration, AbilityTarget.SingleEnemy, "A strong slow against one enemy.", 35f, 2.8f, duration: 42f, slow: 45f, debuff: true);
@@ -598,14 +598,14 @@ public static class AbilityDatabase
         Spell("ENCHANTER", "enchanter_haze", "Haze", 6, MagicSchool.Alteration, AbilityTarget.SingleEnemy, "Lowers the enemy's armor class.", 12f, 2f, duration: 30f, ac: -10, debuff: true);
         Spell("ENCHANTER", "enchanter_enfeeblement", "Enfeeblement", 8, MagicSchool.Alteration, AbilityTarget.SingleEnemy, "Weakens and slows an enemy.", 15f, 2.2f, duration: 30f, slow: 15f, ac: -8, debuff: true);
         Spell("ENCHANTER", "enchanter_charm", "Charm", 10, MagicSchool.Alteration, AbilityTarget.SingleEnemy, "Charms an enemy so it stops attacking you.", 25f, 2.5f, duration: 60f, flags: "charm", debuff: true);
-        Spell("ENCHANTER", "enchanter_breeze", "Breeze", 12, MagicSchool.Alteration, AbilityTarget.Self, "Restores mana every 6 seconds for 6 minutes.", 20f, 2.5f, manaTick: 6, duration: 360f);
+        Spell("ENCHANTER", "enchanter_breeze", "Breeze", 12, MagicSchool.Alteration, AbilityTarget.SingleAlly, "Restores mana every 6 seconds for 6 minutes.", 20f, 2.5f, manaTick: 6, duration: 360f);
         Spell("ENCHANTER", "enchanter_whirl", "Whirl Till You Hurl", 14, MagicSchool.Alteration, AbilityTarget.SingleEnemy, "Stuns one enemy for 6 seconds.", 20f, 2f, duration: 6f, flags: "stun", debuff: true);
         Spell("ENCHANTER", "enchanter_quickness", "Quickness", 16, MagicSchool.Alteration, AbilityTarget.SingleAlly, "20% attack haste for 3 minutes.", 25f, 2.8f, duration: 180f, haste: 20f);
         Spell("ENCHANTER", "enchanter_celerity", "Celerity", 18, MagicSchool.Alteration, AbilityTarget.SingleAlly, "30% attack haste for 3 minutes.", 35f, 3f, duration: 180f, haste: 30f);
-        Spell("ENCHANTER", "enchanter_clarity", "Clarity", 20, MagicSchool.Alteration, AbilityTarget.Self, "Restores more mana every 6 seconds for 6 minutes.", 40f, 3f, manaTick: 10, duration: 360f);
+        Spell("ENCHANTER", "enchanter_clarity", "Clarity", 20, MagicSchool.Alteration, AbilityTarget.SingleAlly, "Restores more mana every 6 seconds for 6 minutes.", 40f, 3f, manaTick: 10, duration: 360f);
         Spell("ENCHANTER", "enchanter_animation", "Enchant Animation", 20, MagicSchool.Conjuration, AbilityTarget.Self, "Animates a servant to fight for you.", 40f, 6f, pet: "enchanter_animation");
         Spell("ENCHANTER", "enchanter_dazzle", "Dazzle", 24, MagicSchool.Alteration, AbilityTarget.SingleEnemy, "A stronger mezmerize for one enemy.", 30f, 2.5f, duration: 24f, flags: "mez", debuff: true);
-        Spell("ENCHANTER", "enchanter_boon_of_clear_mind", "Boon of the Clear Mind", 28, MagicSchool.Alteration, AbilityTarget.Self, "Restores more mana every 6 seconds for 9 minutes.", 60f, 3.5f, manaTick: 12, duration: 540f);
+        Spell("ENCHANTER", "enchanter_boon_of_clear_mind", "Boon of the Clear Mind", 28, MagicSchool.Alteration, AbilityTarget.SingleAlly, "Restores more mana every 6 seconds for 9 minutes.", 60f, 3.5f, manaTick: 12, duration: 540f);
         Spell("ENCHANTER", "enchanter_mesmerization", "Mesmerization", 30, MagicSchool.Alteration, AbilityTarget.PBAE, "Mezmerizes nearby enemies for up to 18 seconds.", 45f, 3f, duration: 18f, flags: "mez", debuff: true);
         Spell("ENCHANTER", "enchanter_gift_of_insight", "Gift of Insight", 32, MagicSchool.Alteration, AbilityTarget.SingleAlly, "Grants +10 INT for 9 minutes.", 35f, 3f, duration: 540f, stats: "INT:10");
         Spell("ENCHANTER", "enchanter_swiftness", "Swiftness", 34, MagicSchool.Alteration, AbilityTarget.SingleAlly, "35% attack haste for 3 minutes.", 45f, 3.2f, duration: 180f, haste: 35f);

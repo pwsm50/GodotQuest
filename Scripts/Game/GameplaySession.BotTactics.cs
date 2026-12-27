@@ -1,0 +1,553 @@
+using CampCheck.Game;
+using CampCheck.Game.Characters;
+using CampCheck.Game.Combat;
+using CampCheck.Game.Content;
+using CampCheck.Game.Items;
+using CampCheck.UI;
+using CampCheck.World;
+using Godot;
+
+namespace CampCheck;
+
+// How test players fight. Everyone of one group or raid is a band with one camp and one enemy to bring down first.
+// Bands pull, tank, heal, control and rest. What each member does comes from the abilities of their class.
+public partial class GameplaySession
+{
+    private const float ThinkSeconds=.3f;
+    private const float PullSeconds=25f;
+    private const float FollowMeters=12f;
+    private const float LostMeters=50f;
+    private const float CasterMeters=28f;
+    private const float BandReach=BotRadius+30f;
+    /// <summary>Health and mana that rest gives back every six seconds. The game itself has no natural recovery yet.</summary>
+    private const float RestShare=.05f;
+
+    private sealed class Band
+    {
+        public readonly List<TestPlayer> Members=[];
+        public Vector3 Camp;
+        public bool WithPlayer;
+        public bool Raid;
+        /// <summary>Living mobs in a fight with someone of the band.</summary>
+        public readonly List<CombatMob> Foes=[];
+        public CombatMob? Focus;
+        public SpawnedNpc? Prey;
+        public TestPlayer? Puller;
+        public TestPlayer? Tank;
+        public readonly Dictionary<string,double> Avoid=new();
+        public float Think,PullTime,FightTime,Calm,Buffing;
+        public bool Solo=>Members.Count==1 && !WithPlayer;
+        public bool Fighting=>Foes.Count>0;
+        public string Doing=>Focus!=null ? "fighting "+Focus.Name : Fighting ? "fighting" : Prey!=null ? "pulling "+Prey.Name : Calm<8f ? "resting" : "ready";
+    }
+
+    private readonly List<Band> _bands=[];
+    private bool _bandsChanged=true;
+    private bool _botsHold;
+    private double _botClock;
+
+    private static bool IsTank(ClassId cls)=>cls is ClassId.Warrior or ClassId.Paladin or ClassId.ShadowKnight;
+    private static bool IsHealer(ClassId cls)=>cls is ClassId.Cleric or ClassId.Druid or ClassId.Shaman;
+
+    // ------------------------------------------------------------------------------------------------ bands
+
+    private void FormBands()
+    {
+        _bandsChanged=false;
+        var before=_bots.Where(b=>b.Band!=null).ToDictionary(b=>b,b=>b.Band);
+        _bands.Clear();
+        foreach(var team in _bots.GroupBy(b=>Parties.InRaid(b.State) ? (object)"raid" : (object?)Parties.Of(b.State)??b))
+        {
+            var band=new Band {Raid=team.Key is string,Camp=team.First().Home};
+            band.Members.AddRange(team);
+            band.WithPlayer=band.Raid ? Parties.InRaid(Character) : Parties.Own!=null && team.Key==Parties.Own;
+            for(int i=0;i<band.Members.Count;i++) { band.Members[i].Band=band; band.Members[i].Place=i; }
+            // A change of members does not end a fight.
+            if(before.GetValueOrDefault(band.Members[0]) is {} old) (band.Camp,band.Focus,band.Calm,band.FightTime)=(old.Camp,old.Focus,old.Calm,old.FightTime);
+            _bands.Add(band);
+        }
+    }
+
+    internal void TickBots(float dt)
+    {
+        Loot.TickClaims(dt);
+        if(_bots.Count==0) return;
+        _botClock+=dt;
+        if(_bandsChanged) FormBands();
+        var fights=_combatMobs.Values.Where(m=>m.Aggroed && m.IsAlive).ToList();
+        foreach(var band in _bands) TickBand(band,fights,dt);
+        foreach(var b in _bots) TickBot(b,dt);
+    }
+
+    private void TickBand(Band band,List<CombatMob> fights,float dt)
+    {
+        band.Foes.RemoveAll(m=>!m.IsAlive || !m.Aggroed);
+        if(band.Focus is not {IsAlive:true,Aggroed:true}) band.Focus=null;
+        band.FightTime=band.Fighting ? band.FightTime+dt : 0f;
+        band.Calm=band.Fighting ? 0f : band.Calm+dt;
+        band.Buffing-=dt;
+        if(band.Prey!=null) band.PullTime+=dt;
+        if((band.Think-=dt)>0f) return;
+        band.Think=ThinkSeconds;
+
+        if(band.WithPlayer && _world.Player is {IsGrounded:true} player && band.Prey==null && !band.Fighting &&
+            player.GlobalPosition.DistanceTo(band.Camp)>FollowMeters) band.Camp=player.GlobalPosition;
+
+        band.Foes.Clear();
+        foreach(var mob in fights)
+        {
+            if(!mob.IsAlive || !mob.Aggroed || mob.DebugUnkillable && mob.LocalDamage<=0 && mob.Holder==null) continue;
+            bool ours=mob.Threat.Keys.Any(e=>band.Members.Any(b=>b.Engine==e));
+            // Strangers leave the player's fights to the player.
+            if(ours && !band.WithPlayer && mob.LocalDamage>0) { foreach(var b in band.Members) b.Engine.Forget(mob); continue; }
+            if(!ours && !(band.WithPlayer && mob.Holder==null)) continue;
+            if(new Vector3(mob.X,mob.Y,mob.Z).DistanceTo(band.Camp)<=BandReach) band.Foes.Add(mob);
+            else foreach(var b in band.Members) b.Engine.Forget(mob);
+        }
+        band.Tank=band.Members.Where(b=>b.Up && IsTank(b.Class)).MinBy(b=>(b.Class!=ClassId.Warrior,b.Place)) ??
+            band.Members.Where(b=>b.Up).OrderByDescending(b=>b.State.ArmorClass+b.State.MaxHp/10).FirstOrDefault();
+        band.Focus=PickFocus(band);
+
+        if(band.Prey!=null) FollowPull(band);
+        else if(!band.Fighting && !_botsHold && Rested(band) && FindPrey(band) is {} prey)
+        {
+            band.Prey=prey;
+            band.PullTime=0f;
+            band.Puller=PickPuller(band);
+        }
+    }
+
+    private CombatMob? PickFocus(Band band)
+    {
+        var open=band.Foes.Where(m=>!m.IsMezzed && !m.IsCharmed && !m.IsFeared).ToList();
+        if(open.Count==0) return null;
+        // The group helps with what the player attacks.
+        if(band.WithPlayer && Target!=null && open.FirstOrDefault(m=>m.DefId==Target.Id) is {LocalDamage:>0} mine) return mine;
+        if(band.Focus!=null && open.Contains(band.Focus)) return band.Focus;
+        return open.OrderBy(m=>m.IsRooted).ThenBy(m=>m.Raid!=null).ThenBy(m=>(float)m.Hp/Math.Max(1,m.MaxHp)).ThenBy(m=>new Vector3(m.X,m.Y,m.Z).DistanceSquaredTo(band.Camp)).First();
+    }
+
+    /// <summary>Between fights everyone gets up again, heals, regains mana and casts buffs.</summary>
+    private bool Rested(Band band)
+    {
+        if(band.Members.Any(b=>!b.Up)) return false;
+        bool Ready(CharacterState s,float hp,float mana)=>s.Hp>=s.MaxHp*hp && (s.MaxMana==0 || s.Mana>=s.MaxMana*mana);
+        if(!band.Members.All(b=>Ready(b.State,.75f,IsHealer(b.Class)?.6f:SummonGear.Fights(b.Class)?.2f:.45f))) return false;
+        // Buffs may take a while, but not forever.
+        return band.Calm>45f || band.Calm>3f && band.Buffing<=0f;
+    }
+
+    private SpawnedNpc? FindPrey(Band band)
+    {
+        int level=band.Members.Max(b=>b.State.Level),size=band.Members.Count;
+        int above=band.Solo ? 0 : band.Raid ? 6 : size>=4 ? 3 : 1;
+        SpawnedNpc? best=null;
+        float bestScore=float.MaxValue;
+        foreach(var npc in Content.Npcs)
+        {
+            if(!npc.IsAlive || npc.Busy || npc.Def.Kind!=NpcKind.Mob || !npc.Def.IsAttackable) continue;
+            // Only a real raid takes on a raid boss.
+            if(npc.Def.IsRaidBoss ? !band.Raid || size<12 || npc.Def.Level>level+15 : npc.Def.Level>level+above) continue;
+            var at=At(npc);
+            float away=at.DistanceTo(band.Camp);
+            if(away>BotRadius || Math.Abs(at.Y-band.Camp.Y)>5f || band.Avoid.GetValueOrDefault(npc.Id)>_botClock) continue;
+            if(!band.WithPlayer && npc==Target || !_combatMobs.TryGetValue(npc.Id,out var mob) || mob.Owner!=null || !mob.IsAlive ||
+                mob.Aggroed || mob.IsCharmed || mob.DebugUnkillable || mob.PlayerDamage>0) continue;
+            if(_bands.Any(other=>other!=band && other.Prey==npc)) continue;
+            float score=away-npc.Def.Level*.5f;
+            if(score>=bestScore || !HasLineOfSight(npc,band.Camp) && (band.Members[0].Up==false || !HasLineOfSight(npc,At(band.Members[0].Actor)))) continue;
+            best=npc;
+            bestScore=score;
+        }
+        return best;
+    }
+
+    private static TestPlayer PickPuller(Band band)
+        =>band.Members.Where(b=>b.Up).MinBy(b=>b.Class switch {ClassId.Monk=>0,ClassId.Bard=>1,ClassId.Ranger=>2,ClassId.ShadowKnight=>3,_=>b==band.Tank?4:5})!;
+
+    /// <summary>The puller fetches the prey, and the others wait for it at the camp.</summary>
+    private void FollowPull(Band band)
+    {
+        var mob=_combatMobs.GetValueOrDefault(band.Prey!.Id);
+        bool gone=mob is not {IsAlive:true} || !band.Prey.IsAlive || mob.Aggroed && !band.Foes.Contains(mob);
+        bool arrived=mob is {Aggroed:true} && new Vector3(mob.X,mob.Y,mob.Z).DistanceTo(band.Camp)<14f;
+        bool trouble=band.Puller is not {Up:true} puller || puller.State.Hp<puller.State.MaxHp/2 && mob?.Aggroed==true || band.Foes.Count(m=>m!=mob)>0;
+        if(!gone && !arrived && !trouble && band.PullTime<PullSeconds && !(band.Solo && mob!.Aggroed)) return;
+        if(!gone && !mob!.Aggroed) band.Avoid[band.Prey.Id]=_botClock+60;
+        band.Prey=null;
+        band.Puller=null;
+    }
+
+    // ------------------------------------------------------------------------------------------------ one test player
+
+    private void TickBot(TestPlayer b,float dt)
+    {
+        var band=b.Band;
+        if(!b.Up)
+        {
+            if((b.Revive-=dt)>0f || band.Fighting) return;
+            Place(b.Actor,band.Camp);
+            b.State.ClearEffects();
+            b.State.RestoreAll();
+            b.Engine.NotifyPlayerRevived();
+            b.Actor.IsAlive=true;
+            b.Actor.CurrentHp=b.State.Hp;
+        }
+        if((b.Talk-=dt)<=0f) BotChat(b);
+        Recover(b,dt);
+        var at=At(b.Actor);
+        var engine=b.Engine;
+        engine.SetPlayerPosition(at.X,at.Y,at.Z);
+        engine.PlayerMoving=false;
+        if((b.Think-=dt)<=0f)
+        {
+            b.Think=ThinkSeconds+_botRandom.NextSingle()*.15f;
+            Think(b,band);
+        }
+        // A spell needs a caster who stands still. Songs do not.
+        if(!engine.IsFeigned && !(engine.IsCasting && !engine.IsSongCasting)) Move(b,band,at,dt);
+        engine.PlayerMoving=At(b.Actor)!=at;
+        at=At(b.Actor);
+        engine.SetPlayerPosition(at.X,at.Y,at.Z);
+        engine.SetPlayerFacing(b.Actor.Yaw);
+        engine.Tick(dt);
+        b.Actor.CurrentHp=b.State.Hp;
+        b.Actor.Def.MaxHp=b.State.MaxHp;
+        if(b.Up) return;
+        b.Actor.IsAlive=false;
+        b.Revive=ReviveSeconds;
+        Nearby(b.Actor,ChatKind.Combat,$"{b.Actor.Name} has fallen.");
+    }
+
+    private void Recover(TestPlayer b,float dt)
+    {
+        if((b.Regen-=dt)>0f) return;
+        b.Regen=CombatEngine.EffectTickSeconds;
+        var s=b.State;
+        if(b.Band.Fighting) { s.Heal(1+s.Level/25); s.RestoreMana(2+s.Level/10); return; }
+        s.Heal(Math.Max(1,(int)(s.MaxHp*RestShare)));
+        s.RestoreMana(Math.Max(1,(int)(s.MaxMana*RestShare)));
+    }
+
+    private void Move(TestPlayer b,Band band,Vector3 at,float dt)
+    {
+        if(b.State.IsStunned || b.State.IsMezzed || b.State.IsCharmed || b.State.IsRooted) return;
+        float speed=b.State.RunSpeedMetersPerSecond;
+        void Go(Vector3 goal,float stop,float pace) { if(at.DistanceTo(goal)>stop+.25f) Travel(b.Actor,b.Steering,goal,pace,dt,false,stop); }
+        if(b.State.IsFeared)
+        {
+            var from=band.Focus==null ? band.Camp : new Vector3(band.Focus.X,at.Y,band.Focus.Z);
+            var away=at-from;
+            Go(at+(away.LengthSquared()<.01f?Vector3.Forward:away.Normalized())*5,0,speed*.75f);
+            return;
+        }
+        if(band.Prey!=null && b==band.Puller && _combatMobs.TryGetValue(band.Prey.Id,out var prey))
+        {
+            if(prey.Aggroed) { if(!band.Solo) Go(band.Camp,1f,speed); }
+            else
+            {
+                Go(At(band.Prey),PullReach(b,prey),speed);
+                if(At(b.Actor).DistanceTo(At(band.Prey))<CombatEngine.SpellRangeMeters) Face(b.Actor,At(band.Prey));
+            }
+            return;
+        }
+        if(band.Focus is {} foe && band.Prey==null)
+        {
+            var target=new Vector3(foe.X,foe.Y,foe.Z);
+            if(b.Engine.Target is {IsAlive:true,Aggroed:true} own && IsTank(b.Class)) target=new Vector3(own.X,own.Y,own.Z);
+            bool held=foe.Holder==b.Engine;
+            if(SummonGear.Fights(b.Class))
+            {
+                float reach=CombatEngine.MeleeRange(foe);
+                // Everyone but the one it fights goes behind it.
+                if(!held && !IsTank(b.Class) && foe.Holder!=null)
+                    target-=new Vector3(MathF.Sin(foe.Yaw+(b.Place%5-2)*.35f),0,MathF.Cos(foe.Yaw+(b.Place%5-2)*.35f))*reach*.55f;
+                Go(target,IsTank(b.Class) || held || foe.Holder==null ? reach*.6f : .4f,speed);
+            }
+            else if(at.DistanceTo(target)>CasterMeters || Content.FindNpc(foe.DefId) is {} npc && !HasLineOfSight(npc,at)) Go(target,8f,speed);
+            var look=IsTank(b.Class) && b.Engine.Target is {IsAlive:true,Aggroed:true} t ? t : foe;
+            Face(b.Actor,new Vector3(look.X,look.Y,look.Z));
+            return;
+        }
+        if(band.Fighting) return;
+        if(band.WithPlayer && at.DistanceTo(band.Camp)>LostMeters) { Place(b.Actor,band.Camp); return; }
+        if(!band.Solo)
+        {
+            // Everyone has a spot in the camp.
+            float ring=2.5f+b.Place/6*1.8f;
+            Go(band.Camp+Vector3.Right.Rotated(Vector3.Up,b.Place*Mathf.Tau/6f+b.Place/6*.5f)*ring,.6f,at.DistanceTo(band.Camp)>10f?speed:speed*.5f);
+            return;
+        }
+        if((b.Roam-=dt)<=0f || Planar(at,b.Goal)<1f)
+        {
+            b.Roam=5f;
+            b.Goal=b.Home+Vector3.Right.Rotated(Vector3.Up,_botRandom.NextSingle()*Mathf.Tau)*_botRandom.Next(5,59);
+        }
+        var goal=b.Goal;
+        goal.Y=at.Y;
+        StepToward(b.Actor,b.Steering,at,goal,speed*.5f*dt);
+        if(At(b.Actor).DistanceTo(b.Home)>BotRadius) { Place(b.Actor,at); b.Roam=0f; }
+    }
+
+    // ------------------------------------------------------------------------------------------------ decisions
+
+    private void Think(TestPlayer b,Band band)
+    {
+        var engine=b.Engine;
+        if(b.State.IsHelpless || engine.IsFeigned) return;
+        // Area spells and songs reach the mobs of the fight and no others.
+        foreach(var stranger in engine.Mobs.Where(m=>!band.Foes.Contains(m) && m.DefId!=band.Prey?.Id).ToList()) engine.RemoveMob(stranger.Id);
+        foreach(var foe in band.Foes) engine.AddMob(foe);
+        if(b.Class==ClassId.Bard) Sing(b,band.Fighting);
+        if(engine.IsCasting && !engine.IsSongCasting) return;
+        if(band.Prey!=null && b==band.Puller) { Pull(b,band); return; }
+        if(band.Fighting)
+        {
+            if(Survive(b,band) || Heal(b,band) || Hold(b,band) || Subdue(b,band)) return;
+            if(band.Focus is {} foe && band.Prey==null) Attack(b,band,foe);
+            else if(engine.IsAutoAttacking) engine.StopAutoAttack();
+            return;
+        }
+        if(engine.IsAutoAttacking) engine.StopAutoAttack();
+        if(Heal(b,band) || Prepare(b,band)) band.Buffing=(b.Engine.ActiveCast?.CastTimeSeconds??0f)+1.5f;
+    }
+
+    private static bool Has(CharacterState s,AbilityDef a)=>s.HasEffect(a.Id) || s.HasEffect("song:"+a.Id);
+    private static bool Has(CombatMob mob,AbilityDef a)=>mob.Effects.Any(e=>e.Id==a.Id || e.Id=="song:"+a.Id);
+    private static bool Affords(TestPlayer b,AbilityDef a,float keep=0f)
+        =>b.Engine.GetCooldownRemaining(a.Id)<=0f && b.State.Mana-a.ManaCost>=b.State.MaxMana*keep;
+    private static bool Controls(AbilityDef a)=>a.HasFlag("mez") || a.HasFlag("root") || a.HasFlag("charm") || a.HasFlag("fear") || a.HasFlag("lull") || a.HasFlag("stun");
+    private static bool WorksOn(AbilityDef a,CombatMob mob)=>!a.Name.Contains("Undead") || mob.IsUndead;
+    private float Away(TestPlayer b,CombatMob mob)=>At(b.Actor).DistanceTo(new Vector3(mob.X,mob.Y,mob.Z));
+
+    private bool Use(TestPlayer b,AbilityDef a,CombatMob? mob=null)
+    {
+        if(mob!=null) Face(b.Actor,new Vector3(mob.X,mob.Y,mob.Z));
+        b.Engine.SetPlayerFacing(b.Actor.Yaw);
+        return b.Engine.TryCast(a.Id,mob);
+    }
+
+    private static AbilityDef? PullAbility(TestPlayer b)=>b.Abilities.Where(a=>a.TargetType==AbilityTarget.SingleEnemy && a.IsSpell && !Controls(a) && !a.Name.Contains("Undead") && Affords(b,a))
+        .OrderByDescending(a=>a.HasFlag("snare")).ThenBy(a=>a.ManaCost).FirstOrDefault();
+    private static float PullReach(TestPlayer b,CombatMob prey)=>PullAbility(b)!=null ? CasterMeters : CombatEngine.MeleeRange(prey)*.7f;
+
+    private void Pull(TestPlayer b,Band band)
+    {
+        if(!_combatMobs.TryGetValue(band.Prey!.Id,out var prey) || prey.Aggroed) { b.Engine.StopAutoAttack(); return; }
+        if(!HasLineOfSight(band.Prey,At(b.Actor))) return;
+        float away=Away(b,prey);
+        if(away<=CasterMeters+1f && PullAbility(b) is {} spell) Use(b,spell,prey);
+        else if(away<=CombatEngine.MeleeRange(prey))
+        {
+            b.Engine.SetTarget(prey);
+            if(!b.Engine.IsAutoAttacking) b.Engine.StartAutoAttack();
+        }
+    }
+
+    /// <summary>What someone does for their own life, before anything else.</summary>
+    private bool Survive(TestPlayer b,Band band)
+    {
+        float health=(float)b.State.Hp/b.State.MaxHp;
+        bool hunted=band.Foes.Any(m=>m.Holder==b.Engine && !m.IsMezzed);
+        foreach(var a in b.Abilities.Where(a=>a.TargetType==AbilityTarget.Self && Affords(b,a)))
+        {
+            if(a.HasFlag("feign")) { if(hunted && health<.25f && !IsTank(b.Class) && band.Members.Any(o=>o!=b && o.Up) && Use(b,a)) return true; }
+            else if(a.Kind==AbilityKind.Ability && a.HealMax>0f) { if(health<(a.RecastSeconds>100f?.25f:.6f) && Use(b,a)) return true; }
+            else if(a.Kind==AbilityKind.Ability && a.AcModifier>0) { if(hunted && health<.8f && !Has(b.State,a) && Use(b,a)) return true; }
+            else if(a.IsSpell && a.HpPerTick>0) { if(health<.5f && !Has(b.State,a) && Use(b,a)) return true; }
+        }
+        // Alone and losing, a frightened enemy buys time.
+        return band.Solo && hunted && health<.5f && band.Focus is {} foe && b.Abilities.FirstOrDefault(a=>a.HasFlag("fear") && Affords(b,a)) is {} fear &&
+            !foe.Profile.Has(MobSpecial.FearImmune) && Use(b,fear,foe);
+    }
+
+    private IEnumerable<CombatEngine> Allies(Band band)
+    {
+        var all=band.Members.Where(b=>b.Up).Select(b=>b.Engine);
+        return band.WithPlayer && Character.IsAlive ? all.Append(Combat) : all;
+    }
+
+    private static float Between(CombatEngine a,CombatEngine b)=>new Vector3(a.PlayerX,a.PlayerY,a.PlayerZ).DistanceTo(new(b.PlayerX,b.PlayerY,b.PlayerZ));
+
+    private bool Heal(TestPlayer b,Band band)
+    {
+        var heals=b.Abilities.Where(a=>a.IsSpell && a.TargetType==AbilityTarget.SingleAlly && a.HealMax>0f && Affords(b,a)).OrderBy(a=>a.HealMin).ToList();
+        if(heals.Count==0) return false;
+        bool healer=IsHealer(b.Class),alone=!band.Members.Any(o=>o!=b && o.Up && IsHealer(o.Class));
+        CombatEngine? worst=null;
+        float lowest=1f,missing=0f;
+        foreach(var ally in Allies(band))
+        {
+            if(ally!=b.Engine && Between(ally,b.Engine)>CombatEngine.SpellRangeMeters-1f) continue;
+            // Count what is already on its way, so that a raid's healers spread out.
+            float coming=band.Members.Where(o=>o!=b && o.Engine.CastAlly==ally).Sum(o=>o.Engine.ActiveCast?.HealMin??0f);
+            float hp=(ally.Player.Hp+coming)/ally.Player.MaxHp;
+            bool tanking=band.Foes.Any(m=>(m.Holder??Combat)==ally);
+            float limit=!band.Fighting ? .85f : healer ? tanking?.75f:.6f : alone?.55f:.35f;
+            if(hp>=limit || hp-(tanking?.15f:0f)>=lowest) continue;
+            lowest=hp-(tanking?.15f:0f);
+            worst=ally;
+            missing=ally.Player.MaxHp-ally.Player.Hp-coming;
+        }
+        if(worst!=null)
+        {
+            var heal=heals.LastOrDefault(a=>a.HealMin<=missing)??heals[0];
+            return worst==b.Engine ? b.Engine.TryCast(heal.Id,b.Engine) : b.Engine.TryCast(heal.Id,worst);
+        }
+        if(!band.Fighting) return false;
+        // A slow heal for whoever takes the blows.
+        var slow=b.Abilities.LastOrDefault(a=>a.IsSpell && a.TargetType==AbilityTarget.SingleAlly && a.HpPerTick>0 && Affords(b,a,.4f));
+        var tank=slow==null ? null : Allies(band).FirstOrDefault(e=>band.Foes.Any(m=>(m.Holder??Combat)==e) && e.Player.Hp<e.Player.MaxHp*.95f && !Has(e.Player,slow) && Between(e,b.Engine)<38f);
+        return tank!=null && b.Engine.TryCast(slow!.Id,tank);
+    }
+
+    /// <summary>Tanks take what has turned on somebody else. The first one looks after the focus, the others after the rest.</summary>
+    private bool Hold(TestPlayer b,Band band)
+    {
+        if(!IsTank(b.Class)) return false;
+        bool Loose(CombatMob m)
+        {
+            if(m.IsMezzed || m.IsCharmed || m.Holder==b.Engine) return false;
+            var cls=(m.Holder??Combat).Player.Class;
+            return !IsTank(cls);
+        }
+        var stray=(band.Tank==b && band.Focus is {} focus && Loose(focus) ? focus : null) ?? band.Foes.Where(Loose).MinBy(m=>Away(b,m));
+        if(stray==null) return false;
+        if(b.Abilities.FirstOrDefault(a=>a.HasFlag("taunt") && Affords(b,a)) is {} taunt && Away(b,stray)<CombatEngine.SpellRangeMeters) Use(b,taunt,stray);
+        else if(band.Tank!=b) b.Engine.SetTarget(stray);
+        return false;
+    }
+
+    /// <summary>Everything but the focus is put to sleep, or rooted where nobody can do that.</summary>
+    private bool Subdue(TestPlayer b,Band band)
+    {
+        if(band.Focus==null || band.Foes.Count<2) return false;
+        bool Taken(CombatMob m)=>band.Members.Any(o=>o!=b && o.Engine.Target==m && o.Engine.ActiveCast is {} cast && Controls(cast));
+        bool Held(CombatMob m)=>m.Effects.Any(e=>(e.IsMez || e.IsRoot || e.IsCharm || e.IsStun) && e.RemainingSeconds>3f);
+        // Another tank already has it.
+        bool Tanked(CombatMob m)=>m.Holder!=null && m.Holder!=band.Tank?.Engine && IsTank(m.Holder.Player.Class);
+        var adds=band.Foes.Where(m=>m!=band.Focus && !Held(m) && !Taken(m) && !Tanked(m) && m.Raid==null && Away(b,m)<CombatEngine.SongRangeMeters).ToList();
+        if(adds.Count==0) return false;
+        bool sleepers=band.Members.Any(o=>o!=b && o.Up && o.Abilities.Any(a=>a.HasFlag("mez") && a.TargetType==AbilityTarget.SingleEnemy));
+        foreach(var add in adds.OrderByDescending(m=>m.Holder!=null && !IsTank(m.Holder.Player.Class)))
+        {
+            var spell=b.Abilities.Where(a=>a.TargetType==AbilityTarget.SingleEnemy && Affords(b,a) &&
+                    (a.HasFlag("mez") && !add.Profile.Has(MobSpecial.MezImmune) || a.HasFlag("root") && !sleepers && !add.Profile.Has(MobSpecial.SnareImmune) ||
+                     a.HasFlag("charm") && adds.Count>1 && !add.Profile.Has(MobSpecial.CharmImmune)))
+                .OrderByDescending(a=>a.HasFlag("mez")).ThenByDescending(a=>a.Level).FirstOrDefault();
+            if(spell!=null && Use(b,spell,add)) return true;
+        }
+        return false;
+    }
+
+    private void Attack(TestPlayer b,Band band,CombatMob foe)
+    {
+        var engine=b.Engine;
+        if(IsTank(b.Class) && band.Tank!=b && engine.Target is {IsAlive:true,Aggroed:true,IsMezzed:false} own && own.Holder==engine) foe=own;
+        float away=Away(b,foe);
+        bool mine=foe.Holder==engine,tanked=IsTank((foe.Holder??Combat).Player.Class);
+        // Give the tank a moment to get hold of it.
+        if(!IsTank(b.Class) && !mine && !tanked && band.Tank!=null && IsTank(band.Tank.Class) && band.FightTime<3f) return;
+        if(engine.Target!=foe) engine.SetTarget(foe);
+        if(engine.Pet is {IsAlive:true} pet && pet.Target!=foe) engine.CommandPetAttack(foe);
+        if((SummonGear.Fights(b.Class) || mine && away<=CombatEngine.MeleeRange(foe)) && !engine.IsAutoAttacking) engine.StartAutoAttack();
+        if(away<=CombatEngine.MeleeRange(foe) && SummonGear.Fights(b.Class))
+            foreach(var a in b.Abilities.Where(a=>a.Kind==AbilityKind.Ability && a.TargetType==AbilityTarget.SingleEnemy && !a.HasFlag("taunt") && !a.HasFlag("utility") && Affords(b,a)))
+                if(foe.IsAlive) Use(b,a,foe);
+        if(!foe.IsAlive || Content.FindNpc(foe.DefId) is {} npc && !HasLineOfSight(npc,At(b.Actor))) return;
+
+        // A bard keeps a runner from getting away.
+        if(foe.Fleeing && !foe.Effects.Any(e=>e.IsSnare) && !engine.IsSongCasting && b.Abilities.LastOrDefault(a=>a.IsSong && a.TargetType==AbilityTarget.SingleEnemy && a.HasFlag("snare")) is {} chain && Use(b,chain,foe)) return;
+
+        float left=(float)foe.Hp/Math.Max(1,foe.MaxHp),mana=b.State.MaxMana==0 ? 0f : (float)b.State.Mana/b.State.MaxMana;
+        // Too much too soon turns it on the caster.
+        float held=foe.Threat.GetValueOrDefault(foe.Holder??Combat);
+        if(!mine && tanked && held>0f && foe.Threat.GetValueOrDefault(engine)>held*.85f) return;
+        float keep=IsHealer(b.Class) && !band.Solo ? .5f : .1f;
+        var spells=b.Abilities.Where(a=>a.IsSpell && a.TargetsEnemy && WorksOn(a,foe) && Affords(b,a,keep)).ToList();
+        bool Area(AbilityDef a)=>a.TargetType==AbilityTarget.PBAE;
+        AbilityDef? pick=
+            // Weaken it, stop its spells and keep it from running.
+            spells.LastOrDefault(a=>!Area(a) && a.DamageMax<=0f && a.HpPerTick==0 && !Controls(a) && !a.HasFlag("snare") && !Weakened(foe,a)) ??
+            (foe.Casting!=null ? spells.LastOrDefault(a=>!Area(a) && a.HasFlag("stun") && !foe.Profile.Has(MobSpecial.StunImmune)) : null) ??
+            (left<.35f && !foe.Profile.Has(MobSpecial.SnareImmune) && !foe.Effects.Any(e=>e.IsSnare || e.IsRoot) ? spells.LastOrDefault(a=>!Area(a) && a.HasFlag("snare") && !a.HasFlag("root")) : null) ??
+            (left>.3f ? spells.LastOrDefault(a=>!Area(a) && a.HpPerTick<0 && !Controls(a) && !Has(foe,a)) : null);
+        if(pick==null && spells.Where(a=>Area(a) && a.DamageMax>0f).LastOrDefault() is {} area &&
+            band.Foes.Count(m=>!m.IsMezzed && Away(b,m)<=CombatEngine.PbaERadiusMeters)>=3 && !band.Foes.Any(m=>m.IsMezzed && Away(b,m)<=CombatEngine.PbaERadiusMeters)) pick=area;
+        if(pick==null)
+        {
+            var strikes=spells.Where(a=>!Area(a) && a.DamageMax>0f && !Controls(a)).ToList();
+            bool drain=b.State.Hp<b.State.MaxHp*.7f && strikes.Any(a=>a.HealMax>0f);
+            if(drain) strikes.RemoveAll(a=>a.HealMax<=0f);
+            // The three strongest in turn, for fire and cold are not resisted alike.
+            var best=strikes.OrderByDescending(a=>a.DamageMax).Take(3).ToArray();
+            if(best.Length>0 && (mana>.3f || left<.4f || band.Solo)) pick=best[_botRandom.Next(best.Length)];
+        }
+        if(pick!=null) Use(b,pick,foe);
+    }
+
+    /// <summary>The mob already has this spell or a stronger one of the same kind.</summary>
+    private static bool Weakened(CombatMob mob,AbilityDef a)=>mob.Effects.Any(e=>e.Id==a.Id ||
+        a.SlowPct>0f && !e.IsSnare && e.SlowPct>=a.SlowPct || a.SlowPct<=0f && a.AcModifier<0 && e.AcModifier<=a.AcModifier);
+
+    // ------------------------------------------------------------------------------------------------ between fights
+
+    private static string Kind(AbilityDef a)=>string.Join(',',a.StatModifiers.Keys.Order())+(a.AcModifier!=0?" ac":"")+(a.HastePct!=0f?" haste":"")+
+        (a.ManaPerTick!=0?" mana":"")+(a.HpPerTick!=0?" hp":"")+(a.RunSpeedPct!=0f?" run":"")+string.Join(',',a.Flags);
+
+    private static bool Wants(CharacterState s,AbilityDef a)
+    {
+        bool fights=SummonGear.Fights(s.Class);
+        if(a.ManaPerTick!=0) return s.MaxMana>0;
+        if(a.HastePct!=0f) return fights;
+        if(a.AcModifier!=0 || a.RunSpeedPct!=0f || a.StatModifiers.ContainsKey(StatId.Stamina)) return true;
+        if(a.StatModifiers.ContainsKey(StatId.Strength) || a.StatModifiers.ContainsKey(StatId.Agility) || a.StatModifiers.ContainsKey(StatId.Dexterity)) return fights;
+        return !a.StatModifiers.ContainsKey(StatId.Intelligence) || s.ClassDef.ManaStat==StatId.Intelligence;
+    }
+
+    /// <summary>Whether a buff of this kind and class, at least as strong, still lasts for a while.</summary>
+    private static bool Buffed(CharacterState s,AbilityDef a)=>s.ActiveEffects.Any(e=>e.RemainingSeconds>Math.Min(45f,a.DurationSeconds*.25f) &&
+        AbilityDatabase.ForEffect(e.Id) is {} have && (have.Name==a.Name || have.ClassName==a.ClassName && Kind(have)==Kind(a)) && have.Level>=a.Level);
+
+    private bool Prepare(TestPlayer b,Band band)
+    {
+        if(b.Engine.Pet is not {IsAlive:true} && b.Abilities.LastOrDefault(a=>a.IsPetSummon && Affords(b,a)) is {} pet) return Use(b,pet);
+        if(b.State.MaxMana>0 && b.State.Mana<b.State.MaxMana*.3f) return false;
+        var buffs=b.Abilities.Where(a=>a.IsSpell && !a.TargetsEnemy && !a.IsPetSummon && a.HealMax<=0f && a.DurationSeconds>=60f && !a.HasFlag("feign"))
+            .GroupBy(Kind).Select(g=>g.MaxBy(a=>a.Level)!).Where(a=>Affords(b,a))
+            // What brings mana back comes first, and what runs out soon comes last.
+            .OrderByDescending(a=>a.ManaPerTick>0).ThenByDescending(a=>a.DurationSeconds).ToList();
+        if(buffs.Count==0) return false;
+        // The own group first, then the rest of the raid.
+        var group=Parties.Of(b.State);
+        var allies=Allies(band).Where(e=>Between(e,b.Engine)<38f).OrderBy(e=>e!=Combat).ThenBy(e=>e!=b.Engine).ThenBy(e=>group==null || !group.Members.Contains(e.Player)).ToList();
+        foreach(var buff in buffs)
+        {
+            if(buff.TargetType==AbilityTarget.Self) { if(!Buffed(b.State,buff)) return Use(b,buff); continue; }
+            if(allies.FirstOrDefault(e=>Wants(e.Player,buff) && !Buffed(e.Player,buff) &&
+                !band.Members.Any(o=>o!=b && o.Engine.CastAlly==e && o.Engine.ActiveCast?.Name==buff.Name)) is {} ally) return b.Engine.TryCast(buff.Id,ally);
+        }
+        return false;
+    }
+
+    /// <summary>One melody for battle and one for rest and travel, each from the best songs of the bard's level.</summary>
+    private static void Sing(TestPlayer b,bool battle)
+    {
+        var engine=b.Engine;
+        if(engine.IsMelodyEnabled && b.SingsForBattle==battle) return;
+        if(engine.IsMelodyEnabled) engine.StopSong();
+        // A song sung by hand, such as a lullaby, ends first.
+        else if(engine.IsSongCasting) return;
+        b.SingsForBattle=battle;
+        var songs=b.Abilities.Where(a=>a.IsSong && !a.HasFlag("utility") && !Controls(a)).OrderByDescending(a=>a.Level).ToList();
+        AbilityDef? Best(Func<AbilityDef,bool> of)=>songs.FirstOrDefault(of);
+        AbilityDef?[] list=battle
+            ? [Best(a=>a.HastePct>0f),Best(a=>a.TargetType==AbilityTarget.Group && a.HpPerTick>0),
+               Best(a=>a.TargetType==AbilityTarget.PBAE && a.HpPerTick<0),Best(a=>a.TargetType==AbilityTarget.SingleEnemy && a.DamageMax>0f),
+               Best(a=>a.TargetType==AbilityTarget.SingleEnemy && a.AcModifier<0)??Best(a=>a.Id=="bard_chant_of_battle")]
+            : [Best(a=>a.HpPerTick>0),Best(a=>a.RunSpeedPct>0f),Best(a=>a.ResistModifiers.Count>0),Best(a=>a.Id=="bard_chant_of_battle"),Best(a=>a.Id=="bard_jaxans_jig")];
+        var set=list.OfType<AbilityDef>().Distinct().ToArray();
+        for(int i=0;i<CombatEngine.MelodySlotCount;i++) engine.SetMelodySlot(i,i<set.Length?set[i].Id:null);
+        if(set.Length>0) engine.ToggleMelody();
+    }
+}

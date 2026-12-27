@@ -104,7 +104,7 @@ public partial class GameplaySession
     }
 
     /// <summary>Peaceful friends within their own watch distance join in. They fight from the next tick on.</summary>
-    private void CallTownspeople(SpawnedNpc victim, Vector3 at)
+    private void CallTownspeople(SpawnedNpc victim, CombatMob fighter, Vector3 at)
     {
         int group = victim.Def.FactionGroup;
         if (group == 0) return;
@@ -117,9 +117,9 @@ public partial class GameplaySession
             if (!npc.Def.IsAttackable) { _called.Add(npc); continue; }
             var mob = _combatMobs[npc.Id];
             if (mob.Aggroed || mob.IsControlled || mob.IsLulled) continue;
-            mob.Aggroed = true;
+            (fighter.Holder ?? Combat).Anger(mob);
             mob.AttackTimer = MathF.Max(mob.AttackTimer, 1f);
-            ShowMessage($"{npc.Name} comes to the aid of {victim.Name}!");
+            Announce(npc, fighter, $"{npc.Name} comes to the aid of {victim.Name}!");
         }
     }
 
