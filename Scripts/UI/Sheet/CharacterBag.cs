@@ -51,6 +51,7 @@ internal sealed class ItemCell(Button button,Label amount,Func<InventoryItem> ba
                 if(item.ChargesLeft(stack.Used) is >=0 and var left) details+=$"Charges  {left}\n";
                 details+=Folded(item.Description)+"\nRight-click to use\n";
             }
+            if(stack!.Slots.Any(s=>s!=null)) details+="Holds  "+string.Join(", ",stack.Slots.OfType<InventoryItem>().Select(s=>(ItemDatabase.Get(s.Id)?.Name??s.Id)+(s.Count>1?$" x{s.Count}":"")).Chunk(3).Select(c=>string.Join(", ",c)+"\n")).Replace("\n, ",",\n");
             button.TooltipText=details+$"Value  {Currency.Format(item.ValueCopper)}";
         }
         var (symbol,tone)=CharacterSheetUI.ItemSymbol(item);
@@ -113,7 +114,7 @@ public partial class CharacterSheetUI
             {
                 button.AcceptEvent();
                 if(cell.Stack is {Slots.Length:>0} container) ToggleBag(container);
-                else Use(ItemUse.Carried(_character.Inventory,cell.Bag,cell.Index));
+                else if(!_character.Inventory.InOffer(cell.Bag)) Use(ItemUse.Carried(_character.Inventory,cell.Bag,cell.Index));
             }
         };
         button.MouseEntered+=()=>{
@@ -127,6 +128,34 @@ public partial class CharacterSheetUI
         });
         return cell;
     }
+
+    /// <summary>A slot that only shows something, with the same description as the player's own.</summary>
+    internal ItemCell MakeView(Control parent,int x,int y,int height,Func<InventoryItem> bag,int i,Control tipRoot)
+    {
+        var button=Btn(parent,"",x,y,120,height,()=>{},size:21);
+        var amount=Txt(button,"",4,height-40,112,34,21,Gold,align:Center,bold:true);
+        amount.ZIndex=1;
+        var cell=new ItemCell(button,amount,bag,i,height);
+        button.MouseEntered+=()=>{
+            if(cell.Stack is {} entry && ItemDatabase.Get(entry.Id) is {Kind:not ItemKind.Other} item) ShowItem(item,tipRoot,entry.Used,entry.Count);
+        };
+        button.MouseExited+=HideItem;
+        FollowRow(button,()=>_tip);
+        return cell;
+    }
+
+    /// <summary>Puts the carried item in the first free slot of a container.</summary>
+    internal void DropCarried(InventoryItem into)
+    {
+        if(_carried is not {} held) return;
+        int free=Array.IndexOf(into.Slots,null);
+        if(free>=0 && held.Slot(into,free,_carriedCount)) { AfterMove(); return; }
+        Notice?.Invoke(free<0 ? "There is no free place." : Refusal(held,into));
+        PutBack();
+    }
+
+    private string Refusal(DraggedItem item,InventoryItem to)=>
+        _character.Inventory.InOffer(to) && ItemDatabase.Get(item.Id) is {IsNoDrop:true} bound ? $"{bound.Name} is No Drop and cannot be traded." : NotThere;
 
     /// <summary>A right-click opens a bag and uses an item that casts something.</summary>
     internal static bool TakesRightClick(ItemCell cell)=>
@@ -145,12 +174,12 @@ public partial class CharacterSheetUI
         if(IsCarrying) return null;
         var from=cell.Bag;
         int i=cell.Index;
-        if(cell.Stack is not {} stack) return null;
+        if(cell.Stack is not {} stack || _character.Inventory is {Sealed:true} pack && pack.InOffer(from)) return null;
         return new(stack.Id,
             (to,dest,count)=>from.Slots[i]==stack && (to==from && dest==i ||
                 (count>0 && count<stack.Count ? _character.Inventory.Split(from,i,to,dest,count) : _character.Inventory.Move(from,i,to,dest))),
             (slot,count)=>{
-                if(from.Slots[i]!=stack || ItemDatabase.Get(stack.Id) is not {} item) return NotThere;
+                if(from.Slots[i]!=stack || _character.Inventory.InOffer(from) || ItemDatabase.Get(stack.Id) is not {} item) return NotThere;
                 if(_character.CannotEquip(item,slot) is {} reason) return reason;
                 var old=_character.GetEquippedItem(slot);
                 int used=_character.EquippedUsed(slot), worn=_character.EquippedCount(slot), have=old==item && item.StackLimit>1 ? worn : 0;
@@ -170,7 +199,7 @@ public partial class CharacterSheetUI
     private void Drop(DraggedItem item,ItemCell cell,int count)
     {
         if(item.Slot(cell.Bag,cell.Index,count)) AfterMove();
-        else Notice?.Invoke(NotThere);
+        else Notice?.Invoke(Refusal(item,cell.Bag));
     }
 
     private void ClickCell(ItemCell cell)
@@ -295,7 +324,7 @@ public partial class CharacterSheetUI
             return true;
         }
         // Dropping on another piece for the same slot trades places.
-        if(held.Count>(ItemDatabase.Get(held.Id)?.StackLimit??1) || !_character.Equip(held.Id,slot,held.Count,held.Used)) return false;
+        if(_character.Inventory.InOffer(to) || held.Count>(ItemDatabase.Get(held.Id)?.StackLimit??1) || !_character.Equip(held.Id,slot,held.Count,held.Used)) return false;
         to.Slots[dest]=new(){Id=worn.Id,Count=all,Used=used};
         return true;
     }

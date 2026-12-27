@@ -572,6 +572,9 @@ public sealed class CharacterState
             corpse.Gear[slot] = new InventoryItem { Id = id, Count = EquippedCount(slot), Used = EquippedUsed(slot) };
         corpse.Pack = Inventory;
         Inventory = new();
+        // A trade that is still open does not go to the corpse. It is returned.
+        (Inventory.Offer, Inventory.OfferCopper, Inventory.Sealed) = (corpse.Pack.Offer, corpse.Pack.OfferCopper, corpse.Pack.Sealed);
+        corpse.Pack.CloseOffer();
         foreach (EquipSlot slot in corpse.Gear.Keys) TakeOff(slot);
         GearChanged();
     }
