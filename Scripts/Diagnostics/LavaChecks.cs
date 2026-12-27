@@ -183,7 +183,10 @@ internal static class LavaChecks
             camera.GlobalPosition = new Vector3(body.X + 1.5f, deep.Top + 1.5f, body.Z + 1.5f);
             camera.LookAt(new Vector3(body.X, deep.Top, body.Z));
             await capture($"slime-{world.ZoneCode}-surface", .3);
-            camera.GlobalPosition = new Vector3(body.X + .8f, MathF.Max(deep.Bed.Y + .2f, deep.Top - .3f), body.Z + .8f);
+            // Pillars and edges cut into the pools, so look from a side that has slime.
+            var eye = new Vector3(body.X, MathF.Max(deep.Bed.Y + .2f, deep.Top - .3f), body.Z);
+            camera.GlobalPosition = Enumerable.Range(0, 24).Select(a => eye + Vector3.Forward.Rotated(Vector3.Up, a * Mathf.Pi / 12) * 1.1f)
+                .FirstOrDefault(world.Water!.IsSlime, eye);
             camera.LookAt(body + Vector3.Up * .9f);
             await capture($"slime-{world.ZoneCode}-below", .3);
             Check(world.WorldRoot.GetNode<UnderwaterView>("UnderwaterView").InSlime, "the view is in slime");
