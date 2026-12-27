@@ -20,6 +20,7 @@ It follows the emulator: every 200 of Norrath's minutes a dry zone throws one of
 - **Source:** `ZoneSkies.json`, from the TAKP database of 2026-11-18, a later rebuild of early EverQuest. Rebuild it with `node tools/build-skies.cjs <dump.sql>`.
 - **By hand**, in `ZoneMood.Change`: Paul asked for a red sky and night in the Plane of Fear, a darker Greater Faydark and night in Unrest. Claude added night in Mistmoore, and darker light in Lesser Faydark, Nektulos and Kithicor.
 - **Indoor zones** have no sun, sky or weather. They get a dim light in the color of their fog. Indoor cities are brighter.
+- **Nights** are dark but playable without a torch. A zone with darker light loses less of it at night.
 - **Estimates:** EverQuest's table of hourly light was found only as a picture, so the curve of the day (`SkyLook`) is an estimate. Fog keeps EverQuest's colors and the order of thin and thick air, but shows much farther than the original.
 
 ## Drawing
@@ -27,7 +28,7 @@ It follows the emulator: every 200 of Norrath's minutes a dry zone throws one of
 `ZoneSky` reads the three above and draws them. It never changes them.
 
 - The sky gradient lights the zone, so it is only redrawn when a color changes visibly. Clouds, sun, moon and stars are a separate sheet (`sky_dome.gdshader`).
-- Rain and snow are one mesh around the camera (`falling.gdshader`). `RoofMap` knows the highest solid surface everywhere, so it stays dry in houses and caves.
+- Rain and snow are one mesh around the camera (`falling.gdshader`). `RoofMap` knows the highest solid surface everywhere, so it stays dry in houses and caves. Many open zones have an invisible ceiling in their solid surfaces, which would keep all rain off. Anything more than 3 meters above the highest visible point of the map is therefore not a roof. Tall trees do count as one, so it stays mostly dry under the crowns of Kithicor.
 - Shaders that color themselves (water, smoke, splashes) read `zone_light`, `zone_fog` and `zone_haze`, or they would glow at night.
 - The benchmark is always early afternoon and dry.
 - Rain and thunder use `rainloop`, `thunder1` and `thunder2` from the EverQuest installation, when it has them.
@@ -36,7 +37,7 @@ It follows the emulator: every 200 of Norrath's minutes a dry zone throws one of
 
 In debug mode: `/time 9 pm`, `/weather rain 3`, `/weather snow`, `/weather clear`, `/weather auto`. Setting the hour also moves the spawns that depend on it.
 
-`CAMP_CHECK_SKY_ONLY=1` with `--self-test` checks the rules. Zone codes instead of 1, such as `unrest,gfaydark`, also take pictures. `CAMP_CHECK_SKY_HOURS=13,0` picks the hours.
+`CAMP_CHECK_SKY_ONLY=1` with `--self-test` checks the rules. Zone codes instead of 1, such as `unrest,gfaydark`, also take pictures. `CAMP_CHECK_SKY_HOURS=13,0` picks the hours. The pictures show an open place, the sky, a place under a roof in the rain, and water from above and below. `CAMP_CHECK_SKY_TIMING=1` with `CAMP_CHECK_OFFSCREEN=full` prints the GPU time of clouds and heavy rain instead: about 0.1 ms each on an RTX 3070 laptop. `CAMP_CHECK_SKY_RAIN=1` makes it rain in the benchmark.
 
 ## Missing
 

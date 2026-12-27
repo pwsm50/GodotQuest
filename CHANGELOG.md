@@ -32,6 +32,9 @@
 
 ## Unreleased — Day, night, weather and zone moods
 
+- It now rains and snows in every open zone that has weather. An invisible ceiling had kept Qeynos Hills, North Ro, Everfrost and others dry.
+- Nights are brighter, so that you can play without a torch. Dungeons are slightly brighter too.
+- The hard line below the horizon is gone, and Lavastorm has a red sky instead of a purple one.
 - The sun crosses the sky in 48 minutes and the moon in 24. `/time` tells the hour.
 - It rains and snows where EverQuest has it, never under a roof or in a cave. Heavy rain brings thunder.
 - Every zone has its own fog and light. The Plane of Fear lies under a red night sky, Unrest and Mistmoore are always dark, and Greater Faydark is dimmer than open country. Dungeons no longer have daylight.
