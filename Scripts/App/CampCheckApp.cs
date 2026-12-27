@@ -192,10 +192,12 @@ public abstract partial class CampCheckApp : Node3D
                         if (actor.WorldY < 10f && !errors.Contains(actor.Def.Name)) errors.Add(actor.Def.Name);
                 }
                 FaydarkSpawnChecks.Run(game, errors);
-                GD.Print($"GFAY {grounded}/{game.Content.Npcs.Count} supported, {routes} grids, {supported}/{elevated} elevated, {errors.Count} issues");
+                int population=game.Content.Npcs.Count;
+                BotChecks.Run(game,errors); // Adds one temporary opponent after counting the zone.
+                GD.Print($"GFAY {grounded}/{population} supported, {routes} grids, {supported}/{elevated} elevated, {errors.Count} issues");
                 foreach (var error in errors.Take(10)) GD.Print("GFAY " + error);
                 GetTree().Quit(errors.Count == 0 && game.Content.Zone.RoamPaths.Count==244 && routes is 243 or 244 &&
-                    elevated == 104 && game.Content.Npcs.Count == 382 ? 0 : 1);
+                    elevated == 104 && population == 382 ? 0 : 1);
                 return;
             }
             string services = OS.GetEnvironment("CAMP_CHECK_SERVICES");

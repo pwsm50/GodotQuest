@@ -1,0 +1,202 @@
+using CampCheck.Game.Characters;
+
+namespace CampCheck;
+
+internal enum RaidLoot { Free, Leader, RoundRobin, Random, Roll }
+
+internal sealed class Party
+{
+    internal readonly List<CharacterState> Members=[];
+    internal CharacterState? Leader=>Members.FirstOrDefault();
+}
+
+// Membership uses character identity, never a display name or the order of UI rows.
+internal sealed class PartyRoster(CharacterState local)
+{
+    private readonly List<Party> _parties=[];
+    internal readonly Party[] Groups=[new(),new(),new(),new()];
+    internal CharacterState? RaidLeader {get;private set;}
+    internal CharacterState Local=>local;
+    internal Party? Own=>Of(local);
+    internal Party? Of(CharacterState member)=>_parties.FirstOrDefault(g=>g.Members.Contains(member));
+    internal readonly List<CharacterState> Unassigned=[];
+    internal bool InRaid(CharacterState member)=>RaidLeader!=null && (Unassigned.Contains(member) || Of(member) is {} g && Groups.Contains(g));
+    internal bool Allied(CharacterState member)=>Own!=null && Of(member)==Own || InRaid(local) && InRaid(member);
+    internal IEnumerable<CharacterState> Raiders=>Groups.SelectMany(g=>g.Members).Concat(Unassigned);
+    internal RaidLoot Mode {get;private set;}
+    internal int Dice {get;private set;}=100;
+    private int _next;
+    internal event Action? Changed;
+    internal event Action<string>? Notice;
+    private bool Fail(string reason) { Notice?.Invoke(reason); return false; }
+    private bool Done(string message) { Notice?.Invoke(message); Changed?.Invoke(); return true; }
+
+    private Party Start(CharacterState leader)
+    {
+        var g=new Party();
+        g.Members.Add(leader);
+        _parties.Add(g);
+        return g;
+    }
+
+    internal bool CreateGroup(CharacterState leader)
+    {
+        if(Of(leader)!=null || InRaid(leader)) return Fail("Already grouped.");
+        Start(leader);
+        return Done($"{leader.Name} formed a group.");
+    }
+
+    internal bool Invite(CharacterState sender,CharacterState member)
+    {
+        if(sender==member || Of(member)!=null) return Fail("That player is already grouped or is you.");
+        if(Unassigned.Contains(sender) || InRaid(member) && !InRaid(sender)) return Fail("Cannot invite across raids.");
+        if(InRaid(sender) && !InRaid(member))
+        {
+            if(sender!=RaidLeader) return Fail("The raid leader must invite that player to the raid first.");
+            if(Raiders.Count()>=24) return Fail("The raid is full.");
+        }
+        var group=Of(sender)??Start(sender);
+        if(group.Leader!=sender) return Fail("Only your group leader can invite.");
+        if(group.Members.Count>=6) return Fail("Your group is full.");
+        Unassigned.Remove(member);
+        group.Members.Add(member);
+        return Done($"{member.Name} accepted {sender.Name}'s group invitation.");
+    }
+
+    internal bool Kick(CharacterState sender,CharacterState member)
+    {
+        var group=Of(sender);
+        if(group==null || group.Leader!=sender || Of(member)!=group || member==sender)
+            return Fail("Only a group leader can remove another member of their own group.");
+        if(InRaid(member))
+        {
+            group.Members.Remove(member);
+            Unassigned.Add(member);
+            return Done($"{member.Name} left the group and remains in the raid.");
+        }
+        Remove(member);
+        return Done($"{member.Name} left the group.");
+    }
+
+    internal bool CreateRaid(CharacterState sender)
+    {
+        if(RaidLeader!=null) return Fail("A raid already exists.");
+        var group=Of(sender)??Start(sender);
+        RaidLeader=sender;
+        Groups[0]=group;
+        Mode=RaidLoot.Free;
+        _next=0;
+        return Done($"{sender.Name} formed a raid.");
+    }
+
+    internal bool RaidInvite(CharacterState sender,CharacterState member)
+    {
+        if(sender==member || InRaid(member)) return Fail("That player is already in the raid or is you.");
+        if(RaidLeader==null && Of(sender)!=null && Of(sender)==Of(member)) return CreateRaid(sender);
+        if(RaidLeader==null) CreateRaid(sender);
+        if(sender!=RaidLeader) return Fail("Only the raid leader can invite to the raid.");
+        var party=Of(member);
+        if(Raiders.Count()+(party?.Members.Count??1)>24) return Fail("The raid cannot exceed 24 members.");
+        int i=party==null ? Array.FindIndex(Groups,g=>g.Members.Count<6) :
+            Array.FindIndex(Groups,g=>g.Members.Count==0);
+        if(i<0 && party!=null) i=Array.FindIndex(Groups,g=>g.Members.Count+party.Members.Count<=6);
+        if(i<0) return Fail("No group has room for that invitation.");
+        var dest=Groups[i];
+        var receiver=party?.Leader??member;
+        if(party!=null && dest.Members.Count==0) Groups[i]=party;
+        else
+        {
+            if(dest.Members.Count==0) _parties.Add(dest);
+            if(party==null) dest.Members.Add(member);
+            else { dest.Members.AddRange(party.Members); _parties.Remove(party); }
+        }
+        return Done($"{receiver.Name} accepted the raid invitation for {party?.Members.Count??1} player(s). Group {i+1}.");
+    }
+
+    internal bool Promote(CharacterState sender,CharacterState member)
+    {
+        if(sender!=RaidLeader || !InRaid(member) || Of(member)==null) return Fail("Select a grouped raider as raid leader.");
+        var group=Of(member)!;
+        group.Members.Remove(member);
+        group.Members.Insert(0,member);
+        return Done($"{member.Name} is now group leader.");
+    }
+
+    internal bool Move(CharacterState sender,CharacterState member,int index,CharacterState? swap=null)
+    {
+        if(sender!=RaidLeader || !InRaid(member) || index is <0 or >3) return Fail("Invalid raid move.");
+        var src=Of(member);
+        var dest=Groups[index];
+        if(src==dest) return false;
+        if(dest.Members.Count>=6)
+        {
+            if(swap==null || !dest.Members.Contains(swap)) return Fail("Drop onto a member to swap with a full group.");
+            dest.Members.Remove(swap);
+            if(src==null) Unassigned.Add(swap); else src.Members.Add(swap);
+        }
+        if(dest.Members.Count==0) _parties.Add(dest);
+        if(src==null) Unassigned.Remove(member); else src.Members.Remove(member);
+        dest.Members.Add(member);
+        if(src?.Members.Count==0) _parties.Remove(src);
+        return Done($"{member.Name} moved to group {index+1}.");
+    }
+
+    internal bool RaidKick(CharacterState sender,CharacterState member)
+    {
+        if(sender!=RaidLeader || member==sender || !InRaid(member)) return Fail("Only the raid leader can remove another raider.");
+        Remove(member);
+        return Done($"{member.Name} left the raid.");
+    }
+
+    internal void Remove(CharacterState member)
+    {
+        if(Of(member) is {} g)
+        {
+            g.Members.Remove(member);
+            if(g.Members.Count==0) _parties.Remove(g);
+        }
+        Unassigned.Remove(member);
+        if(RaidLeader==member) DisbandRaid(member);
+        else Changed?.Invoke();
+    }
+
+    internal bool DisbandRaid(CharacterState sender)
+    {
+        if(sender!=RaidLeader) return Fail("Only the raid leader can disband.");
+        RaidLeader=null;
+        Unassigned.Clear();
+        for(int i=0;i<Groups.Length;i++) Groups[i]=new();
+        Mode=RaidLoot.Free;
+        return Done("Raid disbanded. Groups stay together.");
+    }
+
+    internal bool SetLoot(CharacterState sender,RaidLoot mode,int dice=100)
+    {
+        if(sender!=RaidLeader) return Fail("Only the raid leader can set loot.");
+        if(dice is <2 or >1000000) return Fail("Choose a roll maximum from 2 to 1000000.");
+        Mode=mode;
+        Dice=dice;
+        _next=0;
+        return Done($"Raid loot updated to {mode}"+(mode==RaidLoot.Roll?$" (1–{dice}).":"."));
+    }
+
+    internal void SetDice(CharacterState sender,int value)
+    {
+        if(sender==RaidLeader && value is >=2 and <=1000000) Dice=value;
+    }
+
+    internal CharacterState? Winner()
+    {
+        var members=Raiders.ToArray();
+        if(members.Length==0) return null;
+        if(Mode==RaidLoot.RoundRobin) return members[_next++%members.Length];
+        if(Mode==RaidLoot.Random) return members[Random.Shared.Next(members.Length)];
+        if(Mode!=RaidLoot.Roll) return null;
+        var rolls=members.Select(m=>(Member:m,Value:Random.Shared.Next(1,Dice+1))).ToArray();
+        var best=rolls.Max(r=>r.Value);
+        var tied=rolls.Where(r=>r.Value==best).ToArray();
+        var winner=tied[Random.Shared.Next(tied.Length)].Member;
+        Notice?.Invoke(string.Join(", ",rolls.Select(r=>$"{r.Member.Name} {r.Value}"))+$" — {winner.Name} wins.");
+        return winner;
+    }
+}

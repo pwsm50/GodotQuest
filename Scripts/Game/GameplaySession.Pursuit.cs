@@ -337,8 +337,7 @@ public partial class GameplaySession
                 p.VigilTimer = p.SwingTimer = 0f;
                 CombatMob mob = _combatMobs[intruder.Id];
                 if (!mob.Aggroed) Engage(intruder).Foe = guard;
-                if (Planar(At(guard), new Vector3(Combat.PlayerX, 0f, Combat.PlayerZ)) < 40f)
-                    Say(ChatKind.Combat, $"{guard.Name} attacks {intruder.Name}!");
+                Nearby(guard,ChatKind.Combat, $"{guard.Name} attacks {intruder.Name}!");
             }
             else if (p is { VigilTimer: > 0f })
             {

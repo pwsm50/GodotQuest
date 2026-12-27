@@ -4,11 +4,11 @@ using static CampCheck.UI.Folio;
 
 namespace CampCheck.UI;
 
-internal enum ChatKind { Say, Emote, Shout, Ooc, Auction, Group, Guild, Tell, Combat, Loot, Quest, System, Reports }
+internal enum ChatKind { Say, Emote, Shout, Ooc, Auction, Group, Guild, Tell, Combat, Loot, Quest, System, Reports, Raid }
 
 internal partial class ChatUI : CanvasLayer
 {
-    private static readonly string[] ColorsByKind = ["eee8da","e3b9ee","ff9382","99d7fc","fdc16c","85e3da","95db86","eda5ff","e7ad98","ffe098","b1d995","b9c6db","ffe398"];
+    private static readonly string[] ColorsByKind = ["eee8da","e3b9ee","ff9382","99d7fc","fdc16c","85e3da","95db86","eda5ff","e7ad98","ffe098","b1d995","b9c6db","ffe398","caa3ff"];
     private static readonly ChatKind[] Kinds = Enum.GetValues<ChatKind>();
     private sealed class Layout
     {
@@ -70,10 +70,10 @@ internal partial class ChatUI : CanvasLayer
         try
         {
             var layouts = JsonSerializer.Deserialize<List<Layout>>(File.ReadAllText(path));
-            if (layouts == null || layouts.Count == 0 || layouts.Any(d => d == null || d.Send < ChatKind.Say || d.Send > ChatKind.Tell)) return;
+            if (layouts == null || layouts.Count == 0 || layouts.Any(d => d == null || d.Send < ChatKind.Say || d.Send > ChatKind.Tell && d.Send!=ChatKind.Raid)) return;
             foreach (var p in _panes) { p.Panel.Hide(); p.Panel.QueueFree(); }
             _panes.Clear();
-            foreach (var d in layouts) Create(d);
+            foreach (var d in layouts) { if(d.Mask==(1<<(int)ChatKind.Raid)-1) d.Mask|=1<<(int)ChatKind.Raid; Create(d); }
             _active = _panes[0];
         }
         catch (Exception ex) { GD.PushWarning("Chat layout load failed: "+ex.Message); }
@@ -187,7 +187,7 @@ internal partial class ChatUI : CanvasLayer
         }
         foreach (var kind in Kinds)
         {
-            if (send && kind>ChatKind.Tell) continue;
+            if (send && kind>ChatKind.Tell && kind!=ChatKind.Raid) continue;
             if (send) _menu.AddItem(kind.ToString(),(int)kind);
             else Check(kind.ToString(),(int)kind,p.Accepts(kind));
         }

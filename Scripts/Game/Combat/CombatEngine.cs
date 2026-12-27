@@ -919,7 +919,7 @@ public sealed class CombatEngine
     public void GuardStrike(CombatMob mob, string guard, int level, int min, int max)
     {
         if (!mob.IsAlive || mob.DebugUnkillable) return;
-        bool near = mob.DistanceTo(_playerX, _playerY, _playerZ) <= 30f;
+        bool near = InTextRange(mob);
         float hitChance = Math.Clamp(0.65f + (level - mob.Level) * 0.02f, 0.35f, 0.95f);
         if (_rng.NextDouble() > hitChance)
         {
@@ -933,6 +933,20 @@ public sealed class CombatEngine
         if (mob.Hp > 0) return;
         if (near) Message?.Invoke($"{mob.Name} has been slain by {guard}!");
         HandleMobDeath(mob, guard, credited: false);
+    }
+
+    // Test characters resolve their own spells and swings. Only this engine
+    // commits damage to a live spawn, without assigning threat to the local player.
+    internal bool InTextRange(CombatMob mob)=>mob.DistanceTo(_playerX,_playerY,_playerZ)<=20f;
+
+    internal void TestPlayerHit(CombatMob mob,string name,int damage)
+    {
+        if (!mob.IsAlive || damage<=0 || mob.DebugUnkillable || mob.Aggroed || mob.PlayerDamage>0) return;
+        int applied=Math.Min(mob.Hp,damage);
+        mob.Hp-=applied;
+        CombatText?.Invoke(mob,"Damage",-applied);
+        if(InTextRange(mob)) Message?.Invoke($"{name} hits {mob.Name} for {applied}.");
+        if(mob.Hp==0) HandleMobDeath(mob,name,credited:false);
     }
 
     private void HandleMobDeath(CombatMob mob, string source, bool credited = true)
@@ -957,7 +971,7 @@ public sealed class CombatEngine
         {
             _player.AddExperience(xp);
             XpGained?.Invoke(xp);
-            Message?.Invoke($"{mob.Name} dies! You gain {xp} experience.");
+            if(InTextRange(mob)) Message?.Invoke($"{mob.Name} dies! You gain {xp} experience.");
             SyncLearnedAbilities();
         }
     }

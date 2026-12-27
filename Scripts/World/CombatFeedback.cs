@@ -125,7 +125,7 @@ public partial class CombatFeedback : Node3D
     private Vector3 Foot(CombatMob? mob) => mob == null ? _world.Player!.GlobalPosition : new(mob.X,mob.Y,mob.Z);
     public void Float(CombatMob? mob, string kind, int amount)
     {
-        if (_numbers.Count >= 32) return;
+        if (_numbers.Count >= 32 || mob!=null && !_game.Combat.InTextRange(mob)) return;
         var color = kind switch
         {
             "Miss" => new Color("e4e2ef"), "DoT" => new Color("e699ff"),
@@ -149,7 +149,7 @@ public partial class CombatFeedback : Node3D
         {
             var entry = _numbers[i];
             entry.Age += (float)delta;
-            if (entry.Age >= 1.4f) { entry.Text.QueueFree(); _numbers.RemoveAt(i); continue; }
+            if (entry.Age >= 1.4f || entry.Target!=null && !_game.Combat.InTextRange(entry.Target)) { entry.Text.QueueFree(); _numbers.RemoveAt(i); continue; }
             _numbers[i] = entry;
             var p = Foot(entry.Target) + Vector3.Up*(Height(entry.Target)+.43f);
             entry.Text.Visible = !camera.IsPositionBehind(p);

@@ -168,6 +168,7 @@ public partial class GameplaySession : Node
         AddChild(ActionBar);
         InitializeChat();
         Loot=new LootLedger(Character,Combat);
+        InitializeParties();
         LootPanel=new LootWindow(Loot);
         AddChild(LootPanel);
         Loot.Created+=Actors.ShowCorpse;
@@ -179,7 +180,7 @@ public partial class GameplaySession : Node
             if(LootPanel.Visible) LootPanel.RefreshList();
         };
         Content.NpcKilled+=(npc,_)=>{
-            if(!npc.KillCredited) { Actors.ShowUnclaimedCorpse(npc); return; }
+            if(!npc.KillCredited && (_botAttacker==null || !Parties.Allied(_botAttacker))) { Actors.ShowUnclaimedCorpse(npc); return; }
             Loot.Kill(npc,npc.Def.CoinRewardCopper);
             LootPanel.OpenForKill();
         };
@@ -362,13 +363,14 @@ public partial class GameplaySession : Node
         Combat.Message += text => Say(text.StartsWith("You loot ") ? ChatKind.Loot : ChatKind.Combat,text);
         Combat.CombatText += (mob,kind,value) =>
         {
+            if(mob!=null && !Combat.InTextRange(mob)) return;
             string subject=mob?.Name ?? (kind=="Pet" ? "Your pet" : Character.Name);
             Say(ChatKind.Combat,kind=="Miss" ? $"Attack missed {subject}." : $"{subject} · {kind} {value:+#;-#;0}");
         };
         Content.DialogChanged += () =>
         {
             if (Content.DialogNpc is {} speaker && Content.DialogNode is {} node)
-                Say(ChatKind.Say,$"{speaker.Name} says, “{node.NpcText}”");
+                Nearby(speaker,ChatKind.Say,$"{speaker.Name} says, “{node.NpcText}”");
         };
         Combat.MobKilled += OnMobKilled;
         Combat.PlayerDied += OnPlayerDied;
@@ -616,7 +618,8 @@ public partial class GameplaySession : Node
     {
         CombatMob? mob = null;
         if (Target is { IsAlive:true }) _combatMobs.TryGetValue(Target.Id,out mob);
-        _world.Hud.UpdateTargets(Target,mob,Combat,Actors,TargetingSelf);
+        var bot=_bots.FirstOrDefault(b=>b.Actor==Target);
+        _world.Hud.UpdateTargets(Target,mob,Combat,Actors,TargetingSelf,bot?.State);
     }
 
     // ------------------------------------------------------------------------------------------------ input
@@ -981,6 +984,7 @@ public partial class GameplaySession : Node
             TickPursuit(npc, mob, step);
         }
         TickGuards(step);
+        TickBots(step);
 
         if (Character.IsAlive && _reviveTimer <= 0f)
         {
