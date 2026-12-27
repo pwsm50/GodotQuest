@@ -88,15 +88,9 @@ public partial class GameplaySession : Node
         _from = world.Player?.GlobalPosition ?? world.PlayerSpawn;
     }
 
-    public void Initialize()
-    {
-        Prepare();
-        foreach (var _ in Attach()) { }
-    }
-
     /// <summary>
-    /// The first half of <see cref="Initialize"/>: loads and builds everything without touching the scene, so it can run on
-    /// another thread while the world is already on screen. <see cref="Attach"/> does the rest.
+    /// The first half of the start: loads and builds everything without touching the scene, and has to run on
+    /// another thread than the main one, while the world may already be on screen. <see cref="Attach"/> does the rest.
     /// </summary>
     /// <param name="save">Who will be restored afterwards. What they carry is drawn ahead.</param>
     internal void Prepare(CharacterSave? save = null)

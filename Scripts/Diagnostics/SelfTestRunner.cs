@@ -620,7 +620,7 @@ public static class SelfTestRunner
             // ----- Main menu / classic character creation screen.
             var menu = new MainMenuScreen(session.AssetsRoot);
             host.AddChild(menu);
-            Check(!menu.IsCreating && menu.DollView != null, "main menu opens on the title screen with a 3D race doll");
+            Check(!menu.IsCreating, "main menu opens on the title screen");
             menu.ShowCreation();
             menu.SelectRaceForTest(RaceId.Human);
             menu.SelectClassForTest(ClassId.Paladin);

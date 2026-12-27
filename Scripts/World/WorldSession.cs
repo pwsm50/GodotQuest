@@ -64,7 +64,7 @@ public sealed class WorldSession
     public string ZoneNotice { get; private set; } = "";
 
     public BenchmarkRunner? Benchmark { get; set; }
-    /// <summary>The guild hall, when this is the character's own starting zone.</summary>
+    /// <summary>Where the character once started, when that is in this zone.</summary>
     public Vector3? HomeSpawn { get; private set; }
 
     private Vector3[]? _collisionFaces;
@@ -320,27 +320,7 @@ public sealed class WorldSession
         bool atHome = start != null && EqAssetsIndex.CleanKey(start.ZoneCode) == ZoneCode;
         if (draft != null && (atHome || !spawnOffsetOverride.HasValue))
         {
-            // Spawn inside the class guild hall: EQ coordinates resolved through the zone regions map when
-            // available, otherwise the researched hall offset or the deterministic class ring offset.
-            float ox = 0f, oz = 0f;
-            float? hallGroundY = null;
-            GuildHallDef? hall = ClassicZoneContentDatabase.GetGuildHall(ZoneCode, draft.Class.ToString());
-            if (hall != null)
-            {
-                EqZoneMapper? mapper = EqZoneMapper.TryLoad(AssetsRoot, ZoneCode, meta.UnitScale);
-                ZoneEqPlacement.ResolveHallOffset(hall, mapper, focus, out ox, out oz, out hallGroundY);
-                if (mapper != null && hall.HasEqCoords)
-                    GD.Print($"EverQuest: guild hall {hall.GuildHallName} placed from EQ coords ({hall.EqX}, {hall.EqY}, {hall.EqZ}) via {Path.GetFileName(mapper.SourcePath)}");
-            }
-            else if (start != null) { ox = start.GuildHallOffsetX; oz = start.GuildHallOffsetZ; }
-            float sx = focus.X + ox;
-            float sz = focus.Z + oz;
-            if (!map.Contains(sx, sz)) { sx = focus.X; sz = focus.Z; }
-            float eqSpawnY = hallGroundY.HasValue
-                ? ClosestFloor(sx, sz, hallGroundY.Value - .94f, 2f) + 0.6f
-                : map.SampleHeight(sx, sz, focus.Y) + 0.6f;
-            spawn = new Vector3(sx, eqSpawnY, sz);
-            if (start != null) facingYaw = start.EqHeading * MathF.Tau / 512f;
+            (spawn, facingYaw) = atHome ? Home(start!) : (GuildHall(draft.Class), start != null ? GameplaySession.YawOf(start.EqHeading) : facingYaw);
             if (atHome) HomeSpawn = spawn;
         }
         if (spawnOffsetOverride.HasValue)
@@ -349,7 +329,7 @@ public sealed class WorldSession
             float sz = focus.Z + spawnOffsetOverride.Value.Y;
             if (!map.Contains(sx, sz)) { sx = focus.X; sz = focus.Z; }
             spawn = new Vector3(sx, map.SampleHeight(sx, sz, focus.Y) + 0.6f, sz);
-            if (start != null) facingYaw = start.EqHeading * MathF.Tau / 512f;
+            if (start != null) facingYaw = GameplaySession.YawOf(start.EqHeading);
         }
         PlayerSpawn = spawn;
         Player = new PlayerController(meta, LowestCollisionY, draft != null ? _playerTemplate : template, CameraRig, spawn, facingYaw);
@@ -363,6 +343,33 @@ public sealed class WorldSession
         WorldRoot.AddChild(Player);
         CameraRig.Follow(Player);
     }
+
+    /// <summary>Where EverQuest starts a new character, and which way they look.</summary>
+    internal (Vector3 Place, float Yaw) Home(StartLocationDef start)
+    {
+        float yaw = GameplaySession.YawOf(start.EqHeading);
+        // The numbers are for the middle of the body, a little above the floor.
+        if (Places is { } places && places.ToWorld(start.EqX, start.EqY, start.EqZ) is var at && Map.Contains(at.X, at.Z))
+            return (new Vector3(at.X, ClosestFloor(at.X, at.Z, at.Y - ZonePopulation.StandingUnits * .3048f, 3f) + .1f, at.Z), yaw);
+        return (GuildHall(start.Class), yaw);
+    }
+
+    /// <summary>The hall of a class in this zone, or a spot near the middle when the zone has none.</summary>
+    private Vector3 GuildHall(ClassId profession)
+    {
+        var focus = new Vector3(Meta.Focus.X, Meta.Focus.Y, Meta.Focus.Z);
+        float x = 0f, z = 0f;
+        float? floor = null;
+        if (ClassicZoneContentDatabase.GetGuildHall(ZoneCode, profession.ToString()) is { } hall)
+            ZoneEqPlacement.ResolveHallOffset(hall, Places, focus, out x, out z, out floor);
+        else if (StartLocation is { } start) (x, z) = (start.GuildHallOffsetX, start.GuildHallOffsetZ);
+        (x, z) = (focus.X + x, focus.Z + z);
+        if (!Map.Contains(x, z)) (x, z) = (focus.X, focus.Z);
+        return new Vector3(x, (floor is { } hint ? ClosestFloor(x, z, hint - .94f, 2f) : Map.SampleHeight(x, z, focus.Y)) + .6f, z);
+    }
+
+    private EqZoneMapper? _places;
+    private EqZoneMapper? Places => _places ??= EqZoneMapper.TryLoad(AssetsRoot, ZoneCode, Meta.UnitScale);
 
     /// <summary>Puts another character into this zone. Only for a zone where nothing lives yet.</summary>
     /// <param name="body">From <see cref="LoadBody"/>.</param>
@@ -378,6 +385,9 @@ public sealed class WorldSession
         _playerTemplate = body ?? NearTemplate;
         PlacePlayer(null);
     }
+
+    /// <summary>The same body with another name, deity and attributes.</summary>
+    internal void Recast(CharacterDraft draft) => Draft = draft;
 
     /// <summary>Loads a character's model, which takes long enough to be seen as a stutter, on another thread.</summary>
     internal Task<NearMobTemplate?> LoadBody(CharacterDraft draft)
@@ -439,7 +449,8 @@ public sealed class WorldSession
     internal void StopWarming(bool wait = false)
     {
         _leaving.Cancel();
-        if (wait) _warming?.Wait();
+        // The other thread may itself be waiting for the main one to answer the engine.
+        while (wait && _warming?.Wait(5) == false) RenderingServer.ForceSync();
     }
 
     /// <summary>The models loaded so far. The caller frees them.</summary>
@@ -530,10 +541,10 @@ public sealed class WorldSession
             Simulation = new MobSimulation(simMobCount, new System.Numerics.Vector3(focus.X, 0f, focus.Z), focus.Y, map);
             Mobs = new MobManager(Simulation, opts, CameraRig, meta, _farMesh, template);
             Hud = new Hud(meta, map, MapTexture, Simulation, opts, benchmarkMode, 0);
-            if (arrival != null) Gameplay!.Prepare(arrival.Save);
+            Gameplay?.Prepare(arrival?.Save);
         }
-        if (arrival == null) Build();
-        else await Task.Run(Build);
+        // Never on the main thread: parts of this run side by side and need the main thread to answer the engine.
+        await Task.Run(Build);
 
         IEnumerable<string> Parts()
         {
@@ -543,9 +554,9 @@ public sealed class WorldSession
             yield return "hud";
             if (Gameplay == null) yield break;
             host.AddChild(Gameplay);
-            if (arrival == null) { Gameplay.Initialize(); yield break; }
-            Gameplay.Actors.Attached += arrival.Creature;
+            if (arrival != null) Gameplay.Actors.Attached += arrival.Creature;
             foreach (string part in Gameplay.Attach()) yield return part;
+            if (arrival == null) yield break;
             foreach (string part in arrival.Begin()) yield return part;
         }
         var clock = Stopwatch.StartNew();

@@ -753,11 +753,8 @@ public abstract partial class CampCheckApp : Node3D
                 preview.SetBonus(StatId.Charisma,10);
                 if(CharacterCreationRules.GetAvailableDeities(preview.Race,preview.Class).Contains(DeityId.Tunare)) preview.Deity=DeityId.Tunare;
                 menu.SetDraft(preview);
-                await CaptureAsync("creation");
-                menu.DollView.AdjustZoom(6);
-                await CaptureAsync("creation-face",.25);
+                await CaptureAsync("creation", 1);
                 menu.SetDraft(CreateDefaultDraft(ClassId.Bard));
-                menu.DollView.AdjustZoom(1/menu.DollView.Zoom);
                 await CaptureAsync("creation-male",.2);
                 menu.QueueFree();
                 _menu = null;

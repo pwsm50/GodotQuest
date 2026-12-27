@@ -1,5 +1,11 @@
 # EverQuest changelog
 
+## Unreleased — Create character in the world, and smoother play
+
+A new character stands where EverQuest starts them, and the place changes with race and class. Any race can be picked. When it cannot be the chosen class, the race's usual class takes over. The face buttons show the real faces (eight, or seven for human and dwarf women, as the models have), and the classes show EverQuest's own moving pictures, copied once from the local install. New characters begin at EverQuest's coordinates and facing instead of on a ring around the zone's middle.
+
+Enter World starts the swing at once and loads the game behind it. The swing lasts as long as the loading, but never less than 2.4 seconds. Zones are drawn in 512 m blocks, creatures far away are not drawn, and saving writes its files on another thread.
+
 ## Unreleased — Creatures fight their enemies, and Alliance spells work
 
 Creatures whose factions hate each other now fight, such as bandits and lions in the Karanas. You get no experience, loot or faction for what they kill. Enchanters get Alliance and Benevolence, and bards get Cinda's Charismatic Carillon, which lift your standing with the target's faction until you leave the zone. Items that cast Alliance work too. Characters that change sides in a quest now do, and some merchants keep goods back from customers who only got in with a spell.

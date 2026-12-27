@@ -32,7 +32,8 @@ internal sealed partial class CharacterShot : Camera3D
     private Action<float>? _progress;
     private TaskCompletionSource? _done;
 
-    internal CharacterShot(WorldSession world)
+    /// <param name="before">The camera of someone who stood at the same spot. The view stays as it was, at the height of the new face.</param>
+    internal CharacterShot(WorldSession world, CharacterShot? before = null)
     {
         Name = "CharacterShot";
         _world = world;
@@ -50,7 +51,15 @@ internal sealed partial class CharacterShot : Camera3D
         };
         AddChild(_lamp);
         foreach (var part in NearMobTemplate.FindAll<VisualInstance3D>(_player.ModelRoot)) part.Layers |= LampLayer;
-        _pose = _wanted = Front();
+        if (before == null)
+        {
+            _pose = _wanted = Front();
+            return;
+        }
+        float grown = height / before._player.VisualHeightMeters;
+        _drift = before._drift;
+        _wanted = before._wanted with { Distance = before._wanted.Distance * grown, Height = before._wanted.Height * grown };
+        _pose = before._pose with { Distance = before._pose.Distance * grown, Height = before._pose.Height * grown };
     }
 
     public override void _Ready()

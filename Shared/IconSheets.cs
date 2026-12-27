@@ -26,6 +26,15 @@ public static class LoadingArt
     public const int Width = 640, Height = 480;
 }
 
+/// <summary>The moving pictures of the 14 classes from the EverQuest character creation screen, one strip of frames each.</summary>
+public static class ClassArt
+{
+    public const string Folder = "classes", IndexFile = "classes.json";
+    public const int FrameWidth = 64, FrameHeight = 128, Count = 14;
+    /// <param name="id">The class number of EverQuest, from 1 for warrior to 14 for enchanter.</param>
+    public static string FileName(int id) => $"class{id:00}.png";
+}
+
 /// <summary>Icon sheets that the converter copies to the local asset folder and the game reads.</summary>
 public static class IconSheets
 {
