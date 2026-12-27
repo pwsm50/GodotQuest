@@ -162,6 +162,9 @@ internal sealed partial class WaterSplashes : Node3D
         _sound(Random.Shared.Next(2) == 0 ? "wattrd_1" : "wattrd_2", foot, -23f + power * 5f + mood * 4f, .2f);
     }
 
+    /// <summary>A few drops and a small ring where a bubble bursts.</summary>
+    internal void Burst(Vector3 at, float size) => Show(at, Vector3.Zero, Math.Clamp(size * 1.1f, .1f, .5f), false);
+
     private static float Between(float low, float high) => Mathf.Lerp(low, high, Random.Shared.NextSingle());
 
     /// <summary>The top of the water above a wet point.</summary>
@@ -186,11 +189,13 @@ internal sealed partial class WaterSplashes : Node3D
         float up = fall ? 3.2f + 2.2f * force : 1.1f + 2.2f * force;
         s.Water.SetShaderParameter("surface", at.Y);
         s.Haze.SetShaderParameter("surface", at.Y);
-        bool lava = _water.IsLava(at + Vector3.Down * .1f), slime = _water.IsSlime(at + Vector3.Down * .1f);
+        bool lava = _water.IsLava(at + Vector3.Down * .1f), slime = _water.IsSlime(at + Vector3.Down * .1f), sludge = _water.IsSludge(at + Vector3.Down * .1f);
+        if (sludge) lava = false;
+        var filth = SludgeSurface.Of(_world.ZoneCode);
         foreach (var m in new[] { s.Foam, s.Water }) m.SetShaderParameter("own_light", lava ? 1f : 0f);
-        s.Foam.SetShaderParameter("color", lava ? new Vector3(1f, .42f, .08f) : slime ? new Vector3(.5f, .66f, .25f) : new Vector3(.84f, .92f, .96f));
-        s.Water.SetShaderParameter("color", lava ? new Vector3(1f, .36f, .05f) : slime ? new Vector3(.45f, .62f, .2f) : new Vector3(.86f, .94f, 1f));
-        s.Haze.SetShaderParameter("color", lava ? new Vector3(.9f, .25f, .04f) : slime ? new Vector3(.45f, .6f, .25f) : new Vector3(.86f, .94f, 1f));
+        s.Foam.SetShaderParameter("color", sludge ? filth.Curd * .8f : lava ? new Vector3(1f, .42f, .08f) : slime ? new Vector3(.5f, .66f, .25f) : new Vector3(.84f, .92f, .96f));
+        s.Water.SetShaderParameter("color", sludge ? filth.Scum * .7f : lava ? new Vector3(1f, .36f, .05f) : slime ? new Vector3(.45f, .62f, .2f) : new Vector3(.86f, .94f, 1f));
+        s.Haze.SetShaderParameter("color", sludge ? filth.Scum : lava ? new Vector3(.9f, .25f, .04f) : slime ? new Vector3(.45f, .6f, .25f) : new Vector3(.86f, .94f, 1f));
         Emit(s.Drops, fall ? (int)Math.Clamp(190 * force, 70, 380) : (int)Math.Clamp(90 * force, 5, 80), up);
         Emit(s.Mist, fall ? (int)Math.Clamp(22 * force, 8, 40) : (int)Math.Clamp(6 * force, 1, 5), up * .7f);
 

@@ -1,5 +1,12 @@
 # EverQuest changelog
 
+## Unreleased — Filth in the Plane of Disease
+
+- The "water" of the Plane of Disease is thick, diseased sludge instead of a painted picture: a wrinkled skin of scum, clots, oily patches, bubbles that swell and burst, and froth along the banks.
+- Under it the view is murky, with shreds floating by, but you can still see your character. Coming up, muck runs down the view for two seconds.
+- It sticks to whoever was in it, drips off, dries, and takes about a minute and a half to come off on land. Clean water washes it off in seconds.
+- The same sludge in the Crypt of Decay, the Planes of Innovation, Torment, Tranquility and Time looks like it too, in brown. Nothing about swimming or damage has changed.
+
 ## Unreleased — Kunark, Velious, Luclin and the Planes of Power are inhabited
 
 - 97 zones of the four later expansions have their creatures, townspeople, guards, merchants and raid bosses, with their timers, routes, levels, spells, loot and factions: about 25,500 places to spawn. Each zone is as it was when its own expansion was the newest.
