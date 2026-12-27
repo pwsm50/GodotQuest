@@ -36,7 +36,9 @@ public static class TextureFactory
         return "";
     }
 
-    public static List<TextureJob> BuildJobs(ZoneCacheMeta meta, string zoneDir)
+    public static List<TextureJob> BuildJobs(ZoneCacheMeta meta, string zoneDir) => BuildJobs(meta.Materials.Concat(meta.Mob.Materials), zoneDir);
+
+    internal static List<TextureJob> BuildJobs(IEnumerable<MaterialMeta> used, string zoneDir)
     {
         var jobs = new Dictionary<string, TextureJob>(StringComparer.Ordinal);
         void AddMaterials(IEnumerable<MaterialMeta> materials)
@@ -61,19 +63,18 @@ public static class TextureFactory
                 }
             }
         }
-        AddMaterials(meta.Materials);
-        AddMaterials(meta.Mob.Materials);
+        AddMaterials(used);
         return jobs.Values.ToList();
     }
 
-    public static ImageLoadResult LoadImages(List<TextureJob> jobs)
+    public static ImageLoadResult LoadImages(List<TextureJob> jobs, int threads = -1)
     {
         var result = new ImageLoadResult();
         var images = new ConcurrentDictionary<string, Image>();
         var errors = new ConcurrentBag<string>();
         int failed = 0;
 
-        Parallel.ForEach(jobs, job =>
+        Parallel.ForEach(jobs, new ParallelOptions { MaxDegreeOfParallelism = threads }, job =>
         {
             try
             {

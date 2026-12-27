@@ -48,6 +48,11 @@ internal static class SelectChecks
                 await NewCharacter();
                 return failures == 0;
             }
+            if (OS.GetEnvironment("CAMP_CHECK_SELECT_ONLY") == "switch")
+            {
+                await Switch();
+                return failures == 0;
+            }
             // Quits in the middle of everything that loads for a new character.
             if (OS.GetEnvironment("CAMP_CHECK_SELECT_ONLY") == "quit")
             {
@@ -181,6 +186,50 @@ internal static class SelectChecks
             meter.Begin("");
         }
 
+        // How long the create screen needs for another race, gender and face, and the longest stop of the picture meanwhile.
+        async Task Switch()
+        {
+            _ = select();
+            await Until(() => app.Menu != null, "the welcome page");
+            var page = app.Menu!.Creation;
+            app.Menu.ShowCreation();
+            await Until(() => app.SelectReady && page.FacesReady, "the first set");
+            await Wait(double.TryParse(OS.GetEnvironment("CAMP_CHECK_SWITCH_AFTER"), System.Globalization.CultureInfo.InvariantCulture, out double after) ? after : 8);
+            foreach (string what in new[] { "race", "gender", "class", "face" })
+            {
+                var waits = new List<double>();
+                var stops = new List<double>();
+                foreach (var race in Enum.GetValues<RaceId>())
+                {
+                    if (what != "race")
+                    {
+                        page.Pick(race);
+                        await Until(() => app.SelectReady && page.FacesReady, $"{race}");
+                        await Wait(.6);
+                    }
+                    var clock = System.Diagnostics.Stopwatch.StartNew();
+                    double longest = 0, last = 0, ready = 0;
+                    if (what == "race") page.Pick(race);
+                    else if (what == "gender") page.Pick(page.Draft.Gender == GenderId.Male ? GenderId.Female : GenderId.Male);
+                    else if (what == "face") page.PickFace(page.Draft.FaceIndex == 3 ? 4 : 3);
+                    else page.Pick(CharacterCreationRules.GetAvailableClasses(race).First(c => c != page.Draft.Class));
+                    while (ready == 0 || clock.Elapsed.TotalMilliseconds < ready + 400)
+                    {
+                        await app.ToSignal(app.GetTree(), SceneTree.SignalName.ProcessFrame);
+                        double now = clock.Elapsed.TotalMilliseconds;
+                        longest = Math.Max(longest, now - last);
+                        last = now;
+                        if (ready == 0 && app.SelectReady && page.FacesReady) ready = now;
+                        if (now > 30000) throw new TimeoutException($"{what} {race}");
+                    }
+                    GD.Print($"SELECT switch {what} {race}: ready after {ready:0} ms, longest frame {longest:0} ms");
+                    waits.Add(ready);
+                    stops.Add(longest);
+                }
+                GD.Print($"SELECT switch {what}: ready after {waits.Average():0} ms on average, {waits.Max():0} at most, longest frame {stops.Average():0} on average, {stops.Max():0} at most");
+            }
+        }
+
         // Every race and class where EverQuest starts them, the rules between race, class and face, and quick changes.
         async Task Create()
         {
@@ -208,23 +257,37 @@ internal static class SelectChecks
             Check(app.Stage!.Draft!.Race == page.Draft.Race && app.Stage.Draft.Class == page.Draft.Class && app.Stages.Count <= 3, "168 quick changes end on the last one");
             foreach (var race in Enum.GetValues<RaceId>())
             {
-                foreach (var profession in CharacterCreationRules.GetAvailableClasses(race).OrderBy(c => c == CharacterCreationRules.GetDefaultClass(race) ? 1 : 0).ThenBy(c => StartLocationResolver.Get(race, c).ZoneCode)
-                    .Where(c => OS.GetEnvironment("CAMP_CHECK_SELECT_ONLY") != "races" || c == CharacterCreationRules.GetDefaultClass(race)))
+                var starts = CharacterCreationRules.GetAvailableClasses(race).OrderBy(c => c == CharacterCreationRules.GetDefaultClass(race) ? 1 : 0).ThenBy(c => StartLocationResolver.Get(race, c).ZoneCode)
+                    .Where(c => OS.GetEnvironment("CAMP_CHECK_SELECT_ONLY") != "races" || c == CharacterCreationRules.GetDefaultClass(race))
+                    // Some deities start elsewhere.
+                    .SelectMany(c => CharacterCreationRules.GetAvailableDeities(race, c).DistinctBy(god => WorldSession.PlaceKey(StartLocationResolver.Get(new CharacterDraft { Race = race, Class = c, Deity = god, DeityHome = true }))).Select(god => (Class: c, Deity: god)));
+                foreach (var (profession, deity) in starts)
                 {
                     page.Pick(race);
                     page.Pick(profession);
-                    await Until(() => app.SelectReady, $"{race} {profession}");
+                    var chosen = page.Draft.Clone();
+                    chosen.Deity = deity;
+                    page.Use(chosen);
+                    await Until(() => app.SelectReady, $"{race} {profession} of {deity}");
                     var world = app.Stage!;
                     var start = StartLocationResolver.Get(page.Draft);
                     var at = world.Player!.GlobalPosition;
                     var home = world.Home(start).Place;
+                    // They come down on the ground after a physics step.
+                    for (int i = 0; i < 6; i++) await app.ToSignal(app.GetTree(), SceneTree.SignalName.PhysicsFrame);
+                    float distance = app.GetViewport().GetCamera3D().GlobalPosition.DistanceTo(at + Vector3.Up * world.Player.VisualHeightMeters * .55f);
+                    Check(MathF.Abs(Mathf.AngleDifference(world.Player.FacingYaw, world.Home(start).Yaw)) < .02f, $"{race} {profession} of {deity} looks the right way");
+                    Check(distance > world.Player.VisualHeightMeters * 1.6f, $"the camera is {distance:0.0} m from a {world.Player.VisualHeightMeters:0.0} m tall {race} {profession} of {deity}");
+                    // Whoever logs out here may look any way, also at a wall.
+                    float near = Enumerable.Range(0, 8).Min(i => World.CharacterShot.ClearFor(world, home, i * Mathf.Pi / 4f, world.Player.VisualHeightMeters));
+                    Check(near > 1.4f, $"facing any way, the camera stays {near:0.0} body heights from a {race} {profession} of {deity}");
                     var eq = EqZoneMapper.TryLoad(world.AssetsRoot, world.ZoneCode, world.Meta.UnitScale)!.ToEq(at);
                     Check(world.ZoneCode == start.ZoneCode && at.DistanceTo(home) < 2f && MathF.Abs(eq.Z - start.EqZ + 3f) < 5f && world.Player.IsGrounded,
-                        $"{race} {profession} in {world.ZoneCode} at {eq.X:0} {eq.Y:0} {eq.Z:0}, EverQuest says {start.EqX:0} {start.EqY:0} {start.EqZ:0}");
+                        $"{race} {profession} of {deity} in {world.ZoneCode} at {eq.X:0} {eq.Y:0} {eq.Z:0}, EverQuest says {start.EqX:0} {start.EqY:0} {start.EqZ:0}");
+                    if (!pictures) continue;
+                    await Until(() => page.FacesReady, "the faces");
+                    await Picture($"create-{race}-{profession}-{deity}", .5);
                 }
-                await Until(() => page.FacesReady, "the faces");
-                await Wait(.6);
-                await Picture($"create-{race}");
             }
         }
 
@@ -242,6 +305,7 @@ internal static class SelectChecks
             await Wait(.6);
             var spot = app.Stage!.Player!.GlobalPosition;
             Check(app.Menu.ConfirmDraftForTest(), "a new character is accepted");
+            for (int i = 0; pictures && i < 9; i++) await Picture($"7-mist-{i}", .35);
             await Until(() => app.World?.Gameplay != null && !app.Entering, "the new character's game");
             await Wait(.3);
             var world = app.World!;

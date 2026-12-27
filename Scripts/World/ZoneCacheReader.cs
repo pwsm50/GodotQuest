@@ -47,14 +47,23 @@ public static class ZoneCacheReader
     /// </summary>
     internal static List<ZoneBlock> BuildBlocks(byte[][] cellBytes, ZoneCacheMeta meta, Material[] materials, out int undersides, Predicate<MeshSurfaceData>? replaced = null)
     {
+        var cells = new List<MeshSurfaceData>[cellBytes.Length];
+        Parallel.For(0, cells.Length, c => cells[c] = Surfaces(cellBytes[c]));
+        return BuildBlocks(cells, meta, materials, out undersides, replaced);
+    }
+
+    /// <summary>What a baked cell shows in full detail.</summary>
+    internal static List<MeshSurfaceData> Surfaces(byte[] cell) => ZoneBinary.ReadCell(cell).Lods.First(l => l.Tier == 0).Surfaces;
+
+    /// <param name="cells">The surfaces of each cell, in the order of the zone's cells. The lists are used up.</param>
+    internal static List<ZoneBlock> BuildBlocks(List<MeshSurfaceData>[] cells, ZoneCacheMeta meta, Material[] materials, out int undersides, Predicate<MeshSurfaceData>? replaced = null)
+    {
         var solid = new Dictionary<(int X, int Z), Dictionary<int, List<MeshSurfaceData>>>();
         var result = new List<ZoneBlock>();
         int side = Math.Max(1, (int)(ZoneRenderer.BlockMeters / meta.CellSize));
         bool Clear(int id) => id >= 0 && id < materials.Length && materials[id] is not StandardMaterial3D { Transparency: not BaseMaterial3D.TransparencyEnum.Alpha };
         bool Unseen(int id) => id >= 0 && id < materials.Length && materials[id] is StandardMaterial3D { AlbedoTexture: null, AlbedoColor.A: 0f, Transparency: BaseMaterial3D.TransparencyEnum.Alpha };
         var oneSided = materials.Select(m => m is StandardMaterial3D { CullMode: BaseMaterial3D.CullModeEnum.Back, Transparency: BaseMaterial3D.TransparencyEnum.Disabled }).ToArray();
-        var cells = new List<MeshSurfaceData>[cellBytes.Length];
-        Parallel.For(0, cells.Length, c => cells[c] = ZoneBinary.ReadCell(cellBytes[c]).Lods.First(l => l.Tier == 0).Surfaces);
         foreach (var surfaces in cells)
         {
             if (replaced != null) surfaces.RemoveAll(replaced);

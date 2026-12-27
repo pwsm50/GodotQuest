@@ -103,13 +103,13 @@ internal sealed partial class CharacterCreationPage : ScenePage
         _name.TextSubmitted += _ => Confirm();
         Choice(Btn(_right, "Random", 492, 110, 184, 76, RandomName));
         foreach (var gender in CharacterCreationRules.GetGenders())
-            _genders[gender] = Choice(Btn(_right, gender.ToString(), gender == GenderId.Male ? 0 : 342, 204, 334, 60, () => { Draft.Gender = gender; Refresh(); }));
+            _genders[gender] = Choice(Btn(_right, gender.ToString(), gender == GenderId.Male ? 0 : 342, 204, 334, 60, () => Pick(gender)));
 
         Section(_right, "Face", 0, 290, RightWidth);
         for (int f = 0; f < ClassicCharacterData.DefaultFaceCount; f++)
         {
             int index = f;
-            var button = Choice(Btn(_right, "", f % 4 * 172, 336 + f / 4 * 172, 160, 160, () => { Draft.FaceIndex = Faces[index]; Refresh(); }));
+            var button = Choice(Btn(_right, "", f % 4 * 172, 336 + f / 4 * 172, 160, 160, () => PickFace(index)));
             button.Name = $"Face{f}";
             _faces.Add((button, At(button, Picture(null), 4, 4, 152, 152)));
         }
@@ -206,6 +206,18 @@ internal sealed partial class CharacterCreationPage : ScenePage
     {
         Draft.Race = race;
         Sanitize();
+        Refresh();
+    }
+
+    internal void Pick(GenderId gender)
+    {
+        Draft.Gender = gender;
+        Refresh();
+    }
+
+    internal void PickFace(int index)
+    {
+        if (index < Faces.Count) Draft.FaceIndex = Faces[index];
         Refresh();
     }
 
@@ -341,8 +353,9 @@ internal sealed partial class CharacterCreationPage : ScenePage
         if (key == _facesOf) return;
         _facesOf = key;
         FacesReady = false;
-        foreach (var (_, picture) in _faces) picture.Modulate = new Color(1f, 1f, 1f, .25f);
-        var pictures = await _gallery.TakeAsync(Draft.Race, Draft.Gender);
+        if (_gallery.Ready(Draft.Race, Draft.Gender) == null)
+            foreach (var (_, picture) in _faces) picture.Modulate = new Color(1f, 1f, 1f, .25f);
+        var pictures = _gallery.Ready(Draft.Race, Draft.Gender) ?? await _gallery.TakeAsync(Draft.Race, Draft.Gender);
         if (!IsInstanceValid(this) || key != _facesOf) return;
         for (int i = 0; i < _faces.Count; i++)
         {
@@ -352,6 +365,7 @@ internal sealed partial class CharacterCreationPage : ScenePage
             CreateTween().TweenProperty(_faces[i].Picture, "modulate:a", 1f, .2);
         }
         FacesReady = true;
+        _ = _gallery.TakeAllAsync();
     }
 
     /// <summary>A line above the title, for a zone that has to be prepared or did not load.</summary>

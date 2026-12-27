@@ -241,7 +241,7 @@ public partial class PlayerController : CharacterBody3D
             _modelHeight = (template.IdleBounds ?? template.RestBounds).Size.Y;
         });
         ApplyRaceSize();
-        Node avatar = template.Template.Duplicate();
+        Node avatar = template.Copy();
         _modelRoot.AddChild(avatar);
         CollectClips(avatar);
         PlayClip(_idleClip, 1f, force: true);

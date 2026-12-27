@@ -12,6 +12,17 @@ internal sealed record EqBodyVariant(string Name, IReadOnlyList<EqBodyVariant.Su
 {
     internal sealed record Surface(string Image, BaseMaterial3D Material, Godot.Collections.Array Arrays);
 
+    /// <summary>The same meshes with the pictures of another face. Whoever wears them loads the pictures.</summary>
+    internal EqBodyVariant WithFace(string code, int face) => face == 0 ? this : this with
+    {
+        Surfaces = Surfaces.Select(s =>
+        {
+            string name = EqGltfLoader.EqFaceSwapName(Path.GetFileName(s.Image), code, face);
+            string file = name == "" ? "" : Path.Combine(Path.GetDirectoryName(s.Image)!, name);
+            return File.Exists(file) ? s with { Image = file } : s;
+        }).ToList(),
+    };
+
     internal static EqBodyVariant? Load(string file, string code, int face, IReadOnlyDictionary<string, Godot.Collections.Array> ordinary)
     {
         if (!File.Exists(file)) return null;
@@ -46,7 +57,15 @@ internal sealed record EqBodyVariant(string Name, IReadOnlyList<EqBodyVariant.Su
     /// <summary>Takes the triangles of another surface away. False when nothing is left.</summary>
     private static bool Subtract(Godot.Collections.Array arrays, Godot.Collections.Array other)
     {
-        static IEnumerable<(int[] Corners, string Key)> Triangles(Godot.Collections.Array a)
+        // To a millimeter, whatever the order of the corners.
+        static ((int, int, int), (int, int, int), (int, int, int)) KeyOf(Vector3 a, Vector3 b, Vector3 c)
+        {
+            static (int, int, int) At(Vector3 p) => ((int)MathF.Round(p.X * 1000f), (int)MathF.Round(p.Y * 1000f), (int)MathF.Round(p.Z * 1000f));
+            Span<(int, int, int)> k = [At(a), At(b), At(c)];
+            k.Sort();
+            return (k[0], k[1], k[2]);
+        }
+        static IEnumerable<(int[] Corners, ((int, int, int), (int, int, int), (int, int, int)) Key)> Triangles(Godot.Collections.Array a)
         {
             var points = a[(int)Mesh.ArrayType.Vertex].AsVector3Array();
             var index = a[(int)Mesh.ArrayType.Index].VariantType == Variant.Type.Nil ? [] : a[(int)Mesh.ArrayType.Index].AsInt32Array();
@@ -54,7 +73,7 @@ internal sealed record EqBodyVariant(string Name, IReadOnlyList<EqBodyVariant.Su
             for (int i = 0; i + 2 < index.Length; i += 3)
             {
                 int[] corners = { index[i], index[i + 1], index[i + 2] };
-                yield return (corners, string.Join("|", corners.Select(c => points[c]).Select(p => $"{p.X:0.000},{p.Y:0.000},{p.Z:0.000}").Order(StringComparer.Ordinal)));
+                yield return (corners, KeyOf(points[corners[0]], points[corners[1]], points[corners[2]]));
             }
         }
         var left = Triangles(other).GroupBy(t => t.Key).ToDictionary(g => g.Key, g => g.Count());

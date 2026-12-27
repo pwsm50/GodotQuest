@@ -93,6 +93,9 @@ public sealed class NearMobTemplate
     internal Aabb? IdleBounds { get; private set; }
     internal Aabb RestBounds { get; private set; }
 
+    // The same model stands the same way with any face.
+    private static readonly System.Collections.Concurrent.ConcurrentDictionary<string, Aabb?> Standing = new(StringComparer.OrdinalIgnoreCase);
+
     // Evaluate the imported idle tracks independently of the live actor, the renderer
     // and the timing of the first frame. One fit is shared by every instance.
     public void FitStandingPose(Node3D model, Action<float> apply)
@@ -100,7 +103,7 @@ public sealed class NearMobTemplate
         if (RestHeight <= .001f) return;
         if (_standingMinY == null)
         {
-            IdleBounds = SkinBounds(Template, AnimationName, shapes: this);
+            IdleBounds = Standing.GetOrAdd($"{SourcePath}|{AnimationName}", _ => SkinBounds(Template, AnimationName, shapes: this));
             _standingMinY = (IdleBounds?.Position.Y ?? RestMinY) - MathF.Min(RestHeight * .008f, .06f);
         }
         apply(_standingMinY.Value);
