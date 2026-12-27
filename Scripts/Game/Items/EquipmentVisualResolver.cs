@@ -55,25 +55,26 @@ public static class EquipmentVisualResolver
     /// individual slot keeps its own texture/tint so the runtime can tint body regions separately.
     /// Later additions (head/hands/feet) can override the base material when the runtime supports it.
     /// </summary>
-    public static EquippedLook BuildLook(IEnumerable<ItemDef> equipped)
+    public static EquippedLook BuildLook(IReadOnlyDictionary<EquipSlot, string> equipped)
     {
         var look = new EquippedLook();
-        var items = equipped.Where(i => i != null).ToList();
 
         ItemDef? chest = null;
-        foreach (ItemDef item in items)
+        foreach (var (slot, id) in equipped)
         {
-            if (item.Slot == EquipSlot.MainHand)
+            if (ItemDatabase.Get(id) is not { } item) continue;
+            if (slot is EquipSlot.OffHand or EquipSlot.Range or EquipSlot.Ammo) continue;
+            if (slot == EquipSlot.MainHand)
             {
                 if (item.IsWeapon) look.Weapon = ResolveWeaponVisual(item);
                 continue;
             }
-            if (item.Slot == EquipSlot.Waist && item.ArmorVisual?.Material is "cloth" or "leather")
+            if (slot == EquipSlot.Waist && item.ArmorVisual?.Material is "cloth" or "leather")
             {
                 // Sashes/belts can be jewelry-like cloth; keep them in the slot map but do not drive base armor.
             }
-            look.Armor[item.Slot] = ResolveArmorVisual(item.Slot, item);
-            if (item.Slot == EquipSlot.Chest) chest = item;
+            look.Armor[slot] = ResolveArmorVisual(slot, item);
+            if (slot == EquipSlot.Chest) chest = item;
         }
 
         if (look.Armor.TryGetValue(EquipSlot.Waist, out ArmorVisualDef? waist) && waist.TextureKey == "silk03")

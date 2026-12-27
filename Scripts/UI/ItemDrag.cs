@@ -5,9 +5,10 @@ namespace CampCheck.UI;
 
 /// <summary>
 /// One item under the pointer, dragged or picked up. It stays in its place until it is dropped. Slot puts it in a
-/// container slot, where the last argument is how many of a stack to move and 0 means all. Wear puts it on the character, and is null when it has to be in the inventory first.
+/// container slot, where the last argument is how many of a stack to move and 0 means all. Wear puts that
+/// many in a gear slot and returns why not, or null when done. It is missing when the item has to be in the inventory first.
 /// </summary>
-internal sealed record DraggedItem(string Id,Func<InventoryItem,int,int,bool> Slot,Func<bool>? Wear=null);
+internal sealed record DraggedItem(string Id,Func<InventoryItem,int,int,bool> Slot,Func<EquipSlot,int,string?>? Wear=null);
 
 internal static class ItemDrag
 {

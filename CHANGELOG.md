@@ -4,6 +4,14 @@
 
 1,024 merchants sell what their EverQuest counterparts sold, from water flasks to spell scrolls, at prices that charisma lowers. Goods go to the inventory, singly or by the stack. Most merchants open their wares as soon as you talk to them. Class scrolls above level 20 now cost what the scroll of that name costs in EverQuest. The lists come from a later emulator database set to March 2000. 13 merchants stay empty, and most of the scrolls belong to spells the game does not have yet. See [merchants](docs/reference/merchants.md).
 
+## Unreleased — Shoulder, back, off-hand, range and ammo slots
+
+The character has all 21 gear slots. Cloaks, shoulder pieces, shields, bows and arrows can be worn, their stats count, and the new slots are below the figure on the character sheet. Arrows are worn as a stack. Rings, earrings and bracelets now fit either slot of their pair.
+
+Classes with Dual Wield can hold a second one-handed weapon, which strikes on its own timer. Two-handed weapons need an empty off hand. Shadowknights no longer have Dual Wield, and the other classes get it at a set level. Worn haste now speeds up attacks, which it had not done before, and only the strongest item counts.
+
+Bows and most instruments leave the main hand. Older saves load, and such items move to their new slot or to the inventory. Bows, throwing weapons and arrows cannot be fired yet. See [gear slots](docs/reference/loot-and-inventory.md#gear-slots).
+
 ## Unreleased — Every launch zone has its population
 
 72 launch zones now hold their researched creatures: 10,924 spawn points with their own timers, chances, hours, routes and factions. Rare creatures share pools with their placeholders, Quillmane included. Night and day change who is out. Deaths can bring something else, which builds the Plane of Sky boss chain. Creatures attack on sight by the character's race, class and deity.

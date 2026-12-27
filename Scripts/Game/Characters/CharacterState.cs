@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
+using CampCheck.Game.Combat;
 using CampCheck.Game.Items;
 
 namespace CampCheck.Game.Characters;
@@ -156,6 +157,8 @@ public sealed class CharacterState
 
     private readonly Dictionary<StatId, int> _creationBonus;
     private readonly Dictionary<EquipSlot, string> _equipped = new();
+    // Only stacks of two or more, such as arrows.
+    private readonly Dictionary<EquipSlot, int> _equippedCounts = new();
     private readonly List<ActiveEffect> _effects = new();
     private readonly Dictionary<string, int> _skills = new(StringComparer.OrdinalIgnoreCase);
     private readonly List<string> _knownAbilities = new();
@@ -214,6 +217,7 @@ public sealed class CharacterState
     public bool IsAlive => _hp > 0;
 
     public IReadOnlyDictionary<EquipSlot, string> EquippedItemIds => _equipped;
+    internal IReadOnlyDictionary<EquipSlot, int> EquippedCounts => _equippedCounts;
     public IReadOnlyList<ActiveEffect> ActiveEffects => _effects;
     public IReadOnlyList<string> KnownAbilityIds => _knownAbilities;
     public IReadOnlyDictionary<string, string> KnownAbilitySources => _abilitySources;
@@ -266,8 +270,20 @@ public sealed class CharacterState
         Inventory=save.Pack??new();
         if(save.Pack==null) foreach(var id in save.Bag) Inventory.Grant(id);
         _equipped.Clear();
+        _equippedCounts.Clear();
+        var moved = new List<ItemDef>();
         foreach (var (slot,id) in save.Gear)
-            if (ItemDatabase.Get(id)?.Slot == slot) _equipped[slot] = id;
+        {
+            if (ItemDatabase.Get(id) is not { } item) continue;
+            if (item.Fits(slot)) Wear(item, slot, save.GearCounts?.GetValueOrDefault(slot) ?? 1);
+            else moved.Add(item);
+        }
+        // Bows and off-hand instruments were main-hand items in older saves.
+        foreach (ItemDef item in moved)
+        {
+            if (OpenSlot(item) is { } open) Wear(item, open, 1);
+            else Inventory.Grant(item.Id);
+        }
         _skills.Clear();
         foreach (var pair in save.Skills) _skills[pair.Key] = pair.Value;
         _knownAbilities.Clear();
@@ -364,27 +380,95 @@ public sealed class CharacterState
     public Inventory Inventory {get;private set;}=new();
     public event Action? EquipmentChanged;
 
-    public bool Equip(string itemId)
+    /// <summary>How many of a worn stack there are, such as arrows. 1 for ordinary gear and 0 for an empty slot.</summary>
+    public int EquippedCount(EquipSlot slot)
+        => !_equipped.ContainsKey(slot) ? 0 : _equippedCounts.GetValueOrDefault(slot, 1);
+
+    /// <summary>Why the item cannot go in the slot, or null when it can. What the slot holds now does not matter.</summary>
+    internal string? CannotEquip(ItemDef item, EquipSlot slot)
+    {
+        if (!item.Fits(slot)) return "That item cannot go there.";
+        if (!item.AllowsClass(Class.ToString())) return "Your class cannot equip that item.";
+        if (slot == EquipSlot.OffHand && item.IsWeapon && !SkillDatabase.IsUsable(this, SkillDatabase.DualWield))
+            return "You cannot fight with a weapon in your off hand.";
+        if (slot == EquipSlot.OffHand && GetEquippedItem(EquipSlot.MainHand)?.IsTwoHanded == true)
+            return "Your weapon needs both hands.";
+        if (slot == EquipSlot.MainHand && item.IsTwoHanded && _equipped.ContainsKey(EquipSlot.OffHand))
+            return "That weapon needs both hands. Empty your off hand first.";
+        return null;
+    }
+
+    /// <summary>The first empty slot that takes the item now.</summary>
+    internal EquipSlot? OpenSlot(ItemDef item)
+    {
+        foreach (EquipSlot slot in item.Slots)
+            if (!_equipped.ContainsKey(slot) && CannotEquip(item, slot) == null) return slot;
+        return null;
+    }
+
+    /// <summary>Puts an item on, in its usual slot unless another is given. It replaces what was there.</summary>
+    public bool Equip(string itemId, EquipSlot? slot = null, int count = 1)
     {
         ItemDef? item = ItemDatabase.Get(itemId);
-        if (item == null || item.Kind==ItemKind.Other) return false;
-        if (!item.AllowsClass(Class.ToString())) return false;
-        _equipped[item.Slot] = item.Id;
+        if (item == null || CannotEquip(item, slot ?? item.Slot) != null) return false;
+        Wear(item, slot ?? item.Slot, count);
+        GearChanged();
+        return true;
+    }
+
+    /// <summary>Moves worn gear to another slot and swaps it with what is there. Returns why not, or null when done.</summary>
+    internal string? MoveEquipped(EquipSlot from, EquipSlot to)
+    {
+        if (from == to || GetEquippedItem(from) is not { } item) return null;
+        ItemDef? other = GetEquippedItem(to);
+        int count = EquippedCount(from), otherCount = EquippedCount(to);
+        TakeOff(from);
+        TakeOff(to);
+        string? reason = CannotEquip(item, to);
+        if (reason == null)
+        {
+            Wear(item, to, count);
+            if (other != null) reason = CannotEquip(other, from);
+        }
+        if (reason != null)
+        {
+            Wear(item, from, count);
+            TakeOff(to);
+            if (other != null) Wear(other, to, otherCount);
+            return reason;
+        }
+        if (other != null) Wear(other, from, otherCount);
+        GearChanged();
+        return null;
+    }
+
+    private void Wear(ItemDef item, EquipSlot slot, int count)
+    {
+        _equipped[slot] = item.Id;
+        count = Math.Min(count, item.StackLimit);
+        if (count > 1) _equippedCounts[slot] = count;
+        else _equippedCounts.Remove(slot);
+    }
+
+    private void TakeOff(EquipSlot slot)
+    {
+        _equipped.Remove(slot);
+        _equippedCounts.Remove(slot);
+    }
+
+    private void GearChanged()
+    {
         Recalculate();
         EquipmentChanged?.Invoke();
         NotifyChanged();
-        return true;
     }
 
     public ItemDef? Unequip(EquipSlot slot)
     {
         if (!_equipped.TryGetValue(slot, out string? id)) return null;
-        _equipped.Remove(slot);
-        ItemDef? item = ItemDatabase.Get(id);
-        Recalculate();
-        EquipmentChanged?.Invoke();
-        NotifyChanged();
-        return item;
+        TakeOff(slot);
+        GearChanged();
+        return ItemDatabase.Get(id);
     }
 
     /// <summary>Debug/character-sheet helper: replaces all equipment with the class's Starter, Medium, or Best-in-Slot set.</summary>
@@ -393,6 +477,7 @@ public sealed class CharacterState
         IReadOnlyList<string> ids = ItemDatabase.GetGearSet(Class.ToString(), tier);
         if (ids.Count == 0) return false;
         _equipped.Clear();
+        _equippedCounts.Clear();
         foreach (string id in ids)
         {
             ItemDef? item = ItemDatabase.Get(id);
@@ -540,7 +625,8 @@ public sealed class CharacterState
         _armorClass = Math.Max(0, 10 + Level * 2 + AgilityArmorClass(agility) + EquipmentStatTotal("AC") +
                                   _effects.Sum(e => e.AcModifier));
         _attackPower = Math.Max(1, strength + Level * 2 + EquipmentStatTotal("ATK"));
-        _hastePct = EquipmentStatTotal("HASTE") + _effects.Sum(e => e.HastePct);
+        // Worn haste does not stack. Only the best item counts.
+        _hastePct = EquippedItems().Select(i => i.HastePct).DefaultIfEmpty().Max() + _effects.Sum(e => e.HastePct);
 
         _hp = Math.Clamp(_hp, 0, _maxHp);
         _mana = Math.Clamp(_mana, 0, _maxMana);
@@ -1054,7 +1140,7 @@ public sealed class CharacterState
             BaseValue = "0%",
             IsModified = hasteMods.Count > 0,
             Modifiers = hasteMods,
-            Note = "Haste lowers melee attack delay.",
+            Note = "Haste lowers melee attack delay. Of worn items, only the strongest counts.",
         });
 
         // Resists.

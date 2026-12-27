@@ -683,20 +683,19 @@ public sealed partial class CombatEngine
     /// Whether the player's blows count as magical, by the emulator's rule: a magic weapon, or fists of a monk of
     /// level 30, or fists of a monk or bard in magic gloves.
     /// </summary>
-    public bool WeaponIsMagical
+    public bool WeaponIsMagical => IsMagicalIn(EquipSlot.MainHand);
+
+    private bool IsMagicalIn(EquipSlot hand)
     {
-        get
-        {
-            ItemDef? weapon = _player.GetEquippedItem(EquipSlot.MainHand);
-            if (weapon is { IsWeapon: true } && (weapon.IsMagic || weapon.WeaponSkill != "Hand to Hand")) return weapon.IsMagic;
-            if (_player.Class == ClassId.Monk && _player.Level >= 30) return true;
-            return _player.Class is ClassId.Monk or ClassId.Bard && _player.GetEquippedItem(EquipSlot.Hands)?.IsMagic == true;
-        }
+        ItemDef? weapon = _player.GetEquippedItem(hand);
+        if (weapon is { IsWeapon: true } && (weapon.IsMagic || weapon.WeaponSkill != "Hand to Hand")) return weapon.IsMagic;
+        if (_player.Class == ClassId.Monk && _player.Level >= 30) return true;
+        return _player.Class is ClassId.Monk or ClassId.Bard && _player.GetEquippedItem(EquipSlot.Hands)?.IsMagic == true;
     }
 
-    private bool IsImmuneToMelee(CombatMob mob)
+    private bool IsImmuneToMelee(CombatMob mob, EquipSlot hand = EquipSlot.MainHand)
         => mob.Profile.Has(MobSpecial.MeleeImmune) || mob.Profile.Has(MobSpecial.PlayerImmune)
-           || mob.Profile.Has(MobSpecial.MagicWeaponOnly) && !WeaponIsMagical;
+           || mob.Profile.Has(MobSpecial.MagicWeaponOnly) && !IsMagicalIn(hand);
 
     /// <summary>Takes the parts a mob is immune to out of an effect. False when nothing is left.</summary>
     private bool TrimForImmunity(CombatMob mob, ActiveEffect effect)

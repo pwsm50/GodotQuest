@@ -274,7 +274,7 @@ public static class SkillDatabase
             case Block:
                 return cls == "MONK" ? 225 : 0;
             case DualWield:
-                return cls is "WARRIOR" or "RANGER" or "SHADOWKNIGHT" or "MONK" or "BARD" or "ROGUE" ? 200 : 0;
+                return cls is "WARRIOR" or "RANGER" or "MONK" or "BARD" or "ROGUE" ? 200 : 0;
             case DoubleAttack:
                 return cls is "WARRIOR" or "PALADIN" or "RANGER" or "SHADOWKNIGHT" or "MONK" or "BARD" or "ROGUE" ? 200 : 0;
             case Bash:
@@ -389,6 +389,7 @@ public static class SkillDatabase
 
         int defenseCap = DefenseClassCap(cls, skillId);
         if (defenseCap <= 0) return 0;
+        if (skillId == DualWield && level < cls switch { "MONK" => 1, "WARRIOR" or "ROGUE" => 13, _ => 17 }) return 0;
         if (skillId == SafeFall && cls == "MONK" && level < 3) return 0;
         if (skillId == SafeFall && cls == "ROGUE" && level < 12) return 0;
         if (skillId == SafeFall && cls == "BARD" && level < 24) return 0;
@@ -561,10 +562,11 @@ public static class SkillDatabase
         return NoInstrumentBonus + (instrumentItemBonus - NoInstrumentBonus) * skillFactor;
     }
 
-    public static float SongPowerMultiplier(BardInstrument type, ItemDef? heldInstrument, CharacterState bard)
+    public static float SongPowerMultiplier(BardInstrument type, CharacterState bard)
     {
         if (type is BardInstrument.None or BardInstrument.Singing) return NoInstrumentBonus;
-        float itemBonus = InstrumentItemBonus(heldInstrument, type);
+        float itemBonus = new[] { EquipSlot.MainHand, EquipSlot.OffHand, EquipSlot.Range }
+            .Max(slot => InstrumentItemBonus(bard.GetEquippedItem(slot), type));
         string skillId = type switch
         {
             BardInstrument.Percussion => Percussion,

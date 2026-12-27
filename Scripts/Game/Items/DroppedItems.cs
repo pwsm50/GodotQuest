@@ -1,4 +1,3 @@
-using System.Globalization;
 using System.Text.Json;
 
 namespace CampCheck.Game.Items;
@@ -28,7 +27,8 @@ internal static class DroppedItems
     {
         (17, EquipSlot.Chest), (18, EquipSlot.Legs), (2, EquipSlot.Head), (7, EquipSlot.Arms), (12, EquipSlot.Hands),
         (19, EquipSlot.Feet), (9, EquipSlot.Wrist1), (20, EquipSlot.Waist), (5, EquipSlot.Neck), (3, EquipSlot.Face),
-        (1, EquipSlot.Ear1), (15, EquipSlot.Finger1),
+        (1, EquipSlot.Ear1), (15, EquipSlot.Finger1), (6, EquipSlot.Shoulders), (8, EquipSlot.Back), (13, EquipSlot.MainHand),
+        (14, EquipSlot.OffHand), (11, EquipSlot.Range), (21, EquipSlot.Ammo),
     };
 
     internal static void AddAll(List<ItemDef> items)
@@ -65,6 +65,7 @@ internal static class DroppedItems
     private static void Correct(ItemDef known, ItemDef source)
     {
         known.Name = source.Name;
+        known.OtherSlots = source.OtherSlots;
         known.Stats = new(source.Stats, StringComparer.OrdinalIgnoreCase);
         known.WeaponDamage = source.WeaponDamage;
         known.IsMagic = source.IsMagic;
@@ -85,17 +86,19 @@ internal static class DroppedItems
         string skill = row.Type switch
         {
             0 => "1H Slash", 1 => "2H Slash", 2 => "1H Piercing", 3 => "1H Blunt", 4 => "2H Blunt",
-            5 => "Archery", 35 => "2H Piercing", 45 => "Hand to Hand", _ => "",
+            5 => "Archery", 19 => "Throwing", 35 => "2H Piercing", 45 => "Hand to Hand", _ => "",
         };
-        bool weapon = row.Damage > 0 && skill != "" && (Fits(13) || row.Type == 5);
-        // The game has one hand slot, and bards hold their instrument in it.
-        bool instrument = row.Type is >= 23 and <= 26 && (Fits(13) || Fits(14) || Fits(11));
-        EquipSlot? slot = weapon || instrument ? EquipSlot.MainHand : null;
-        foreach (var (bit, worn) in Worn)
-            if (slot == null && Fits(bit)) slot = worn;
-        if (slot == null && Fits(13)) slot = EquipSlot.MainHand;
+        bool Held(EquipSlot s) => s is EquipSlot.MainHand or EquipSlot.OffHand or EquipSlot.Range or EquipSlot.Ammo;
+        // A container stays a container, because worn gear cannot hold items.
+        List<EquipSlot> slots = Worn.Where(w => row.Bag == 0 && Fits(w.Bit)).Select(w => w.Slot).ToList();
+        bool weapon = row.Damage > 0 && skill != "" && slots.Any(Held);
+        bool instrument = row.Type is >= 23 and <= 26 && slots.Any(Held);
+        // Something to fight or play with goes to a hand first, even when it can also be worn.
+        if (weapon || instrument) slots = slots.OrderBy(s => !Held(s)).ToList();
+        EquipSlot? slot = slots.Count > 0 ? slots[0] : null;
 
-        bool held = slot == EquipSlot.MainHand;
+        bool held = slot is { } first && Held(first);
+        bool shield = held && row.Type == 8;
         bool jewelry = slot is EquipSlot.Neck or EquipSlot.Face or EquipSlot.Ear1 or EquipSlot.Finger1;
         string tint = row.Color == null ? "#FFFFFF" : "#" + row.Color.ToUpperInvariant();
         string style = Style(row);
@@ -105,7 +108,8 @@ internal static class DroppedItems
             Name = row.Name,
             EqIcon = row.Icon,
             Slot = slot ?? default,
-            Kind = slot == null ? ItemKind.Other : held ? ItemKind.Weapon : jewelry ? ItemKind.Jewelry : ItemKind.Armor,
+            OtherSlots = slots.Skip(1).ToArray(),
+            Kind = slot == null ? ItemKind.Other : shield ? ItemKind.Shield : held ? ItemKind.Weapon : jewelry ? ItemKind.Jewelry : ItemKind.Armor,
             ItemType = Label(row, weapon, instrument, slot),
             Stats = new(row.Stats ?? new(), StringComparer.OrdinalIgnoreCase),
             HastePct = row.Haste,
@@ -114,7 +118,8 @@ internal static class DroppedItems
             WeaponDelay = weapon ? row.Delay : 0,
             WeaponSkill = weapon ? skill : "",
             ValueCopper = row.Price,
-            StackLimit = slot == null ? row.Stack : 1,
+            // The source also stacks some bows and trinkets, which never made sense for gear.
+            StackLimit = slot is null or EquipSlot.Ammo || row.Type == 19 ? row.Stack : 1,
             BagSlots = row.Bag,
             AllowedClasses = slot == null || row.Classes == null ? new() : row.Classes.Split(' ').ToList(),
             IconGlyph = "IT",
@@ -126,14 +131,14 @@ internal static class DroppedItems
                 ModelKey = row.Id, EqModelCode = row.Model ?? row.Id, Style = style, TintHex = "#C4C4C4",
                 IsTwoHanded = row.Type is 1 or 4 or 5 or 35, IsRanged = row.Type == 5,
                 LengthMeters = style switch { "dagger" => .42f, "fist" => .22f, "mace" or "hammer" => .75f, "staff" => 1.9f, "spear" => 1.8f, "bow" => 1.3f, _ => row.Type == 1 ? 1.45f : 1f },
-                GripOffset = style switch { "staff" => .8f, "spear" or "bow" => .55f, "fist" => .03f, _ => .12f },
+                GripOffset = style switch { "staff" => .8f, "shield" => 0f, "spear" or "bow" => .55f, "fist" => .03f, _ => .12f },
             };
         else if (slot != null)
         {
             string material = row.Material switch { 1 => "leather", 2 => "chain", 3 or 4 => "plate", _ => jewelry ? "metal" : "cloth" };
             item.ArmorVisual = new ArmorVisualDef { Material = material, TextureKey = material switch { "metal" => "jewelry01", "plate" => "plate01", _ => material + "01" }, TintHex = tint };
         }
-        item.Description = Describe(row, slot);
+        item.Description = Describe(row);
         return item;
     }
 
@@ -147,6 +152,9 @@ internal static class DroppedItems
             3 => Named("hammer") ? "hammer" : "mace",
             4 => Named("hammer") ? "hammer" : "staff",
             5 => "bow",
+            8 => "shield",
+            19 => "thrown",
+            27 => "arrow",
             45 => "fist",
             _ => "held",
         };
@@ -156,21 +164,23 @@ internal static class DroppedItems
     {
         if (row.Bag > 0) return "Bag";
         if (row.Book > 0) return "Book";
-        if (weapon) return row.Type is 1 or 4 or 5 or 35 ? "2H Weapon" : "1H Weapon";
+        if (row.Type == 5) return "Bow";
+        if (row.Type == 19) return "Thrown";
+        if (row.Type == 8) return "Shield";
+        if (weapon) return row.Type is 1 or 4 or 35 ? "2H Weapon" : "1H Weapon";
         if (instrument) return "Instrument";
-        if (slot == EquipSlot.MainHand) return "Held";
+        if (slot == EquipSlot.Ammo) return row.Type == 27 ? "Arrow" : "Ammo";
+        if (slot is EquipSlot.MainHand or EquipSlot.OffHand or EquipSlot.Range) return "Held";
         if (slot != null) return slot is EquipSlot.Neck or EquipSlot.Face or EquipSlot.Ear1 or EquipSlot.Finger1 ? "Jewelry" : "Armor";
-        if ((row.Slots >> 6 & 1) != 0) return "Shoulders";
-        if ((row.Slots >> 8 & 1) != 0) return "Back";
         return row.Type switch
         {
-            8 => "Shield", 7 or 19 => "Thrown", 14 => "Food", 15 or 38 => "Drink", 16 => "Light", 18 => "Bandage", 20 => "Scroll",
+            14 => "Food", 15 or 38 => "Drink", 16 => "Light", 18 => "Bandage", 20 => "Scroll",
             21 => "Potion", 27 => "Arrow", 33 or 39 => "Key", 42 => "Poison",
-            _ => (row.Slots >> 14 & 1) != 0 ? "Off hand" : "Material",
+            _ => "Material",
         };
     }
 
-    private static string Describe(Row row, EquipSlot? slot)
+    private static string Describe(Row row)
     {
         var parts = new List<string>();
         if (row.Flags != null) parts.Add(row.Flags + ".");
@@ -178,12 +188,6 @@ internal static class DroppedItems
         if (row.Click != null) parts.Add($"Effect: {row.Click}.");
         if (row.Worn != null) parts.Add($"Worn effect: {row.Worn}.");
         if (row.Races != null) parts.Add($"Races: {row.Races}.");
-        if (slot == null && row.Slots != 0)
-        {
-            if (row.Damage > 0) parts.Add(string.Create(CultureInfo.InvariantCulture, $"{row.Damage} damage, {row.Delay} delay."));
-            if (row.Stats != null) parts.Add(string.Join(", ", row.Stats.Select(s => $"{s.Key} {s.Value:+0;-0}")) + ".");
-            if (row.Classes != null) parts.Add($"Classes: {CultureInfo.InvariantCulture.TextInfo.ToTitleCase(row.Classes.ToLowerInvariant())}.");
-        }
         return string.Join(" ", parts);
     }
 }
