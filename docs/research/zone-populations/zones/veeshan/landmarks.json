@@ -1,0 +1,14 @@
+{
+ "schemaVersion": 1,
+ "zone": "veeshan",
+ "axes": "server X, Y, Z",
+ "notes": "Landmark names from map labels and wiki keys come from later or modern sources. They describe a place, not proof that it looked the same in 1999.",
+ "exitCheck": {"mapExits":4,"agreeWithDatabase":4,"conflicting":[],"notStoredInDatabase":[],"mapLabelsRejected":false},
+ "lifts": [],
+ "landmarks": [
+  {"name":"zone line to The Skyfire Mountains","kind":"exit","x":-1294,"y":-1109.3,"z":281.9,"radius":185,"source":"map label"},
+  {"name":"zone line to The Skyfire Mountains","kind":"exit","x":1343.9,"y":1278.5,"z":760.1,"radius":185,"source":"map label"},
+  {"name":"zone line to The Skyfire Mountains","kind":"exit","x":-157,"y":1310,"z":null,"radius":185,"source":"map label"},
+  {"name":"zone line to The Skyfire Mountains","kind":"exit","x":-449,"y":1176,"z":null,"radius":185,"source":"map label"}
+ ]
+}
