@@ -1,0 +1,19 @@
+{"zone":"sseru","source":"TAKP alkabor_2026-11-18","id":159,"name":"Sanctus Seru",
+"types":{
+"159001":{"n":"Guard Hargrar","m":"bam","k":"Mob","lv":50,"sz":8,"hp":19000,"d":[15,139,20],"w":0.5,"r":150,"t":3},
+"159103":{"n":"an arena wolf","m":"wof","k":"Mob","lv":38,"sz":5,"hp":5000,"d":[35,113,20],"w":0.5,"r":100,"lx":40,"t":1,"f":1375},
+"159108":{"n":"an arena tiger","m":"tig","k":"Mob","lv":38,"sz":6,"hp":5000,"d":[35,113,20],"w":0.5,"r":100,"lx":40,"f":1375},
+"159109":{"n":"a lightcrawler","m":"hum","k":"Mob","lv":38,"sz":5,"hp":5000,"d":[35,113,20],"w":0.5,"r":100,"lx":40,"f":1375}
+},
+"groups":{
+
+},
+"grids":{
+
+},
+"ground":[
+
+],
+"points":[
+
+]}

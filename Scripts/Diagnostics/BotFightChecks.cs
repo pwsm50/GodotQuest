@@ -8,7 +8,7 @@ using Godot;
 namespace CampCheck.Diagnostics;
 
 /// <summary>Lets summoned groups and raids fight practice mobs at every gear level. Run with CAMP_CHECK_BOTS_ONLY=1,
-/// or with gear, classes, player or raid for one part.</summary>
+/// or with gear, classes, player, raid or named for one part.</summary>
 internal static class BotFightChecks
 {
     private sealed class Tally
@@ -147,6 +147,22 @@ internal static class BotFightChecks
                 var t=Fight([boss],600);
                 GD.Print($"BOTS info raid {gear}: {Tell(t)}, boss {t.Left} hp, {clock.Elapsed.TotalMilliseconds/(t.Seconds*10):0.00} ms per tick");
                 if(gear=="best") Check(t.Kills==1,"a best-in-slot raid kills the boss");
+            }
+            // Creatures of the real zones, as /summonmob brings them.
+            if(Does("named")) foreach(var (order,name,count) in new[]{("/summongroup medium 12","gnoll shaman",3),("/summongroup medium 24","orc centurion",3),
+                ("/summongroup best 50","fire giant warrior",1),("/summonraid best 50","Lord Nagafen",1),("/summonraid best 50","Cazic Thule",1)})
+            {
+                game.Escape.SetDebugEnabled(true);
+                if(MobCatalog.Catalog.Find(name,1,out _) is not [var entry]) { Check(false,$"{name} is in the catalog"); continue; }
+                game.ChatInput("/bot clear");
+                game.ChatInput(order);
+                var made=game.Summon(entry.Item,count);
+                string who=string.Join(", ",made.Select(m=>$"level {m.Def.Level} {m.MaxHp} hp"));
+                var t=Fight(made,name=="Cazic Thule" ? 300 : 500);
+                GD.Print($"BOTS info {order} against {entry.Label} ({who}): {Tell(t)}, left {t.Left} hp");
+                Check(made.Count==count && (t.Kills==count || name=="Cazic Thule" && t.Damage.Values.Sum()>0),$"{name} is fought");
+                foreach(var m in made.Where(m=>m.IsAlive)) game.RemoveForTest(m);
+                game.Character.RestoreAll();
             }
             if(Does("classes")) foreach(var cls in Enum.GetValues<ClassId>())
             {

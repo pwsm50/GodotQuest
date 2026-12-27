@@ -33,9 +33,6 @@ public static partial class ClassicZoneContentDatabase
             "Militia steel, blades, and shields for the streets of Freeport.",
             "rusty_short_sword", "rusty_long_sword", "rusty_dagger", "rusty_mace", "fine_steel_long_sword");
 
-        b.AddZoneLine("freportn", 0f, -150f, 5f, 0f, 130f, 0f, "North gate of West Freeport leads to North Freeport.");
-        b.AddZoneLine("freporte", 150f, 0f, 5f, -130f, 0f, MathF.PI * 0.5f, "East gate of West Freeport leads to East Freeport.");
-        b.AddZoneLine("ecommons", -155f, 0f, 6f, 150f, 0f, MathF.PI * 0.5f, "West gate of West Freeport leads to East Commonlands.");
         Register(b.Zone);
     }
 
@@ -60,8 +57,6 @@ public static partial class ClassicZoneContentDatabase
             "Bread, torches, and simple arms for travellers.",
             "rusty_short_sword", "rusty_dagger", "rusty_mace");
 
-        b.AddZoneLine("freportw", -150f, 0f, 5f, 130f, 0f, MathF.PI * 0.5f, "West gate of North Freeport leads to West Freeport.");
-        b.AddZoneLine("freporte", 150f, 0f, 5f, -130f, 0f, MathF.PI * 0.5f, "East gate of North Freeport leads to East Freeport.");
         Register(b.Zone);
     }
 
@@ -88,9 +83,6 @@ public static partial class ClassicZoneContentDatabase
             "Rope, rations, blades, and dock supplies.",
             "rusty_short_sword", "rusty_dagger", "fine_steel_dagger");
 
-        b.AddZoneLine("freportw", -150f, 0f, 5f, 130f, 0f, MathF.PI * 0.5f, "West gate of East Freeport leads to West Freeport.");
-        b.AddZoneLine("freportn", 0f, -150f, 5f, 0f, 130f, MathF.PI, "North gate of East Freeport leads to North Freeport.");
-        b.AddZoneLine("oot", 140f, 100f, 6f, -100f, -120f, 0f, "Docks of East Freeport: boat route to Ocean of Tears and Butcherblock (classic boat).");
         Register(b.Zone);
     }
 }

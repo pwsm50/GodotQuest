@@ -1,0 +1,17 @@
+{"zone":"kedge","source":"TAKP alkabor_2026-11-18","id":64,"name":"Kedge Keep",
+"types":{
+"64050":{"n":"corrupted seahorse","m":"sea","k":"Mob","lv":53,"sz":6,"hp":16000,"d":[46,149,20],"w":0.5,"r":100,"f":79,"swim":true}
+},
+"groups":{
+
+},
+"grids":{
+
+},
+"ground":[
+{"i":6703,"n":1,"box":[145,145,-144,-144],"z":-251,"s":300},
+{"i":30725,"n":1,"box":[57,57,-35,-35],"z":311,"s":300}
+],
+"points":[
+
+]}

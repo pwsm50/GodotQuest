@@ -1,0 +1,17 @@
+{"zone":"chardok","source":"TAKP alkabor_2026-11-18","id":103,"name":"Chardok",
+"types":{
+"103158":{"n":"a Reanimated Champion","m":"hum","k":"Mob","lv":51,"sz":8,"hp":10495,"d":[42,149,20],"w":0.4,"r":60,"t":2,"f":425},
+"103159":{"n":"a Reanimated Berserker","m":"hum","k":"Mob","lv":55,"sz":9,"hp":14275,"d":[51,157,18],"w":0.4,"r":60,"t":2,"f":425}
+},
+"groups":{
+
+},
+"grids":{
+
+},
+"ground":[
+{"i":22918,"n":1,"box":[378,378,166,166],"z":74,"s":360}
+],
+"points":[
+
+]}

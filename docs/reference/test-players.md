@@ -13,7 +13,7 @@ Test players are other characters you can summon to try group and raid play alon
 | `/bot hold`, `/bot hunt` | Stop pulling mobs, start again |
 | `/bot clear` | All leave |
 
-Gear is `basic`, `medium` or `best`. Level is 1 to 60. Words may come in any order. Without them you get basic gear and your own level. At most 23 test players can be present.
+Gear is `basic`, `medium` or `best`. Level is 1 to 50. After the count of `/bot`, words may come in any order. Without them you get basic gear and your own level, but at least 6. At most 23 test players can be present.
 
 ## Gear levels
 
@@ -27,8 +27,9 @@ All three are built for the zones the game has, which is classic before Kunark, 
 
 ## Behavior
 
-- Everyone in one group or raid shares a camp and one enemy to bring down first. When health, mana and buffs are up, one of them pulls a visible mob from within 60 m, up to three levels above the group. A raid goes six levels higher, and with 12 or more also takes on raid bosses up to 15 levels above. A single test player roams and fights alone.
+- Everyone in one group or raid shares a camp and one enemy to bring down first. When health, mana and buffs are up, one of them pulls a visible mob from within 60 m, up to three levels above the group. A raid goes six levels higher, and with 12 or more also takes on raid bosses up to 15 levels above. It takes a boss only from within 35 m, since one that is led 60 m from its home goes back and heals. A single test player roams and fights alone.
 - Tanks hold and taunt, healers heal by need, enchanters, bards and necromancers put extra mobs to sleep, and wizards and others root them if nobody can. Everyone buffs the group and then the raid, you included once you have joined. Casters slow, snare and curse the enemy and hold back when they are about to draw it away from the tank. Pets fight along. Bards sing one melody in battle and one at rest.
+- Until you join, they leave alone whatever is after you, so step back from an aggressive mob you summon for them.
 - Once you join, the camp follows you, the group helps with what you attack, and `/assist Name` targets what someone fights. Click a test player to cast your healing and buffs on them.
 - They know every ability of their class up to their level, but do not use lull, charm outside big fights, invisibility and other utility skills, area sleep or item clicks.
 - A mob fights whoever it hates most. Damage, healing and harmful spells raise threat, and a taunt goes to the top. If the one it is after dies or feigns death, it turns to the next. Ordinary mobs near a test player attack them as they do you.
@@ -39,7 +40,7 @@ All three are built for the zones the game has, which is classic before Kunark, 
 
 ## What limits high levels
 
-The spells and songs of the game end at level 32 to 34 for every class, and the armor of a mob is eight times its level, which takes about 80% off a weapon blow at level 50. Both hold for you as well. A level 50 group therefore needs two to three minutes for one ordinary mob of its level, much longer than in EverQuest. Fights up to about level 34 are closer.
+The spells and songs of the game end at level 32 to 34 for every class, and the armor of a mob is eight times its level, which takes about 80% off a weapon blow at level 50. Both hold for you as well. A level 50 group therefore needs one and a half to three minutes for a mob with 3,750 hit points, and a best-in-slot raid about six for Lord Nagafen, much longer than in EverQuest. Fights up to about level 34 are closer.
 
 ## Local groups and raids
 
@@ -57,4 +58,4 @@ The spells and songs of the game end at level 32 to 34 for every class, and the 
 
 `CombatEngine.Party.cs` holds threat and help between characters. Each test player has a `CombatEngine` of their own, and all share the zone's `CombatMob` objects. `CombatMob.Holder` is the engine the mob is after, null for the player, and only that engine moves the mob's timers. `GameplaySession.Bots.cs` summons them, `GameplaySession.BotTactics.cs` decides what they do and `SummonGear.cs` dresses them. Actors stay outside `Content.Npcs` and the save.
 
-`CAMP_CHECK_BOTS_ONLY=1` with the self-test runs `BotFightChecks`: groups of every class at each gear level, the player in a group, and raids against a practice boss. Set it to `gear`, `classes`, `player` or `raid` for one part. `CAMP_CHECK_GFAY_ONLY=1` runs the shorter `BotChecks`.
+`CAMP_CHECK_BOTS_ONLY=1` with the self-test runs `BotFightChecks`: groups of every class at each gear level, the player in a group, raids against a practice boss, and real creatures as `/summonmob` brings them. Set it to `gear`, `classes`, `player`, `raid` or `named` for one part. `CAMP_CHECK_GFAY_ONLY=1` runs the shorter `BotChecks`.

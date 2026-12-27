@@ -18,6 +18,8 @@ public partial class GameplaySession
     private const float FollowMeters=12f;
     private const float LostMeters=50f;
     private const float CasterMeters=28f;
+    /// <summary>A raid boss gives up 60 m from its home, so it is fought near there.</summary>
+    private const float BossReach=35f;
     private const float BandReach=BotRadius+30f;
     /// <summary>Health and mana that rest gives back every six seconds. The game itself has no natural recovery yet.</summary>
     private const float RestShare=.05f;
@@ -150,7 +152,7 @@ public partial class GameplaySession
             if(npc.Def.IsRaidBoss ? !band.Raid || size<12 || npc.Def.Level>level+15 : npc.Def.Level>level+above) continue;
             var at=At(npc);
             float away=at.DistanceTo(band.Camp);
-            if(away>BotRadius || Math.Abs(at.Y-band.Camp.Y)>5f || band.Avoid.GetValueOrDefault(npc.Id)>_botClock) continue;
+            if(away>(npc.Def.IsRaidBoss ? BossReach : BotRadius) || Math.Abs(at.Y-band.Camp.Y)>5f || band.Avoid.GetValueOrDefault(npc.Id)>_botClock) continue;
             if(!band.WithPlayer && npc==Target || !_combatMobs.TryGetValue(npc.Id,out var mob) || mob.Owner!=null || !mob.IsAlive ||
                 mob.Aggroed || mob.IsCharmed || mob.DebugUnkillable || mob.PlayerDamage>0) continue;
             if(_bands.Any(other=>other!=band && other.Prey==npc)) continue;
@@ -236,9 +238,9 @@ public partial class GameplaySession
         void Go(Vector3 goal,float stop,float pace) { if(at.DistanceTo(goal)>stop+.25f) Travel(b.Actor,b.Steering,goal,pace,dt,false,stop); }
         if(b.State.IsFeared)
         {
-            var from=band.Focus==null ? band.Camp : new Vector3(band.Focus.X,at.Y,band.Focus.Z);
-            var away=at-from;
-            Go(at+(away.LengthSquared()<.01f?Vector3.Forward:away.Normalized())*5,0,speed*.75f);
+            // Panic goes round the camp. A raid boss that follows someone too far goes home and heals.
+            float angle=MathF.Atan2(at.X-band.Camp.X,at.Z-band.Camp.Z)+(b.Place%2==0?.7f:-.7f);
+            Go(band.Camp+new Vector3(MathF.Sin(angle),0,MathF.Cos(angle))*9f,0,speed*.75f);
             return;
         }
         if(band.Prey!=null && b==band.Puller && _combatMobs.TryGetValue(band.Prey.Id,out var prey))

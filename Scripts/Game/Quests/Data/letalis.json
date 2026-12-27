@@ -1,0 +1,17 @@
+{"zone":"letalis","source":"TAKP alkabor_2026-11-18","id":169,"name":"Mons Letalis",
+"types":{
+"169001":{"n":"A ShikNar Hatchling","m":"hum","k":"Mob","lv":38,"sz":1,"hp":2494,"d":[17,91,25],"w":0.5,"r":100,"f":79},
+"169002":{"n":"A Lesser Spire Spirit","m":"hum","k":"Mob","lv":33,"sz":6,"hp":2000,"d":[11,76,27],"w":0.5,"r":100,"lx":36,"f":515}
+},
+"groups":{
+
+},
+"grids":{
+
+},
+"ground":[
+
+],
+"points":[
+
+]}

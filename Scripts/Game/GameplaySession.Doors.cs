@@ -21,8 +21,6 @@ public partial class GameplaySession
     /// <summary>The doors of this zone, or null where there are none or EverQuest's files are not there.</summary>
     internal ZoneDoors? Doors { get; private set; }
     internal CombatSounds Sounds { get; private set; } = null!;
-    /// <summary>Takes the player to another zone when a teleporter is clicked. DoorDef.To says where.</summary>
-    internal Action<DoorDef>? DoorTravel { get; set; }
     private EqZoneMapper? _doorMapper;
     private readonly Dictionary<SpawnedNpc, Vector3> _doorWalkers = new();
     private float _doorWatch;
@@ -84,18 +82,17 @@ public partial class GameplaySession
         if (player.GlobalPosition.DistanceTo(at) > DoorReachMeters) { ShowMessage("You are too far away."); return false; }
         // Shutting an open door needs no key.
         if (!door.Open && !Unlock(door.Def)) return false;
+        ClickQuestDoor(door.Def.Id);
         if (door.Def.Kind != DoorKind.Teleporter) return Doors!.Use(door);
         DoorDestination to = door.Def.To!;
         if (to.Zone == _world.ZoneCode) { StepThrough(to); return true; }
-        if (DoorTravel == null) { ShowMessage("This leads to another zone, and cannot be used yet."); return false; }
-        DoorTravel(door.Def);
-        return true;
+        return Travel(new SpellDestination(to.Zone, to.X, to.Y, to.Z, to.Heading));
     }
 
     private bool Unlock(DoorDef door)
     {
         if (!door.IsLocked) return true;
-        if (door.Keys is { } keys && keys.Any(k => DroppedItems.FindId(k) is { } id && Character.Inventory.AllIds().Contains(id))) return true;
+        if (door.Keys is { } keys && keys.Any(k => QuestRecord.Memory.Keys.Contains(k) || DroppedItems.FindId(k) is { } id && Character.Inventory.AllIds().Contains(id))) return true;
         if (door.Lock > 0 && SkillDatabase.IsUsable(Character, SkillDatabase.PickLock)
             && Lockpicks.FirstOrDefault(p => DroppedItems.FindId(p.Item) is { } id && Character.Inventory.AllIds().Contains(id)) is { Item: > 0 } tool)
         {

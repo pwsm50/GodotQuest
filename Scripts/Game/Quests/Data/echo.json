@@ -1,0 +1,20 @@
+{"zone":"echo","source":"TAKP alkabor_2026-11-18","id":153,"name":"Echo Caverns",
+"types":{
+"153002":{"n":"Xilniov","m":"hum","k":"Mob","lv":52,"sz":8,"hp":11700,"d":[113,228,20],"w":0.5,"r":35,"f":866},
+"153004":{"n":"a thought horror","m":"hum","k":"Npc","lv":52,"sz":8,"hp":11700,"d":[113,228,20],"w":0.5,"r":35,"f":866},
+"153070":{"n":"Crew Chief Grinn","m":"dwm","k":"Mob","lv":35,"sz":4,"hp":2500,"d":[12,86,26],"w":0.5,"r":35,"t":2,"f":1249},
+"153073":{"n":"Crates the Philosopher","m":"gnm","k":"Mob","lv":35,"sz":3,"hp":1575,"d":[14,82,26],"w":0.5,"r":35,"t":13,"f":1020},
+"153181":{"n":"","m":"ivm","k":"Npc","lv":1,"sz":6,"hp":1,"d":[1,4,30],"w":0,"r":70,"unseen":true}
+},
+"groups":{
+
+},
+"grids":{
+
+},
+"ground":[
+
+],
+"points":[
+
+]}

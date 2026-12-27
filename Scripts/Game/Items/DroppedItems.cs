@@ -43,6 +43,14 @@ internal static class DroppedItems
         return Ids.GetValueOrDefault(eqItem);
     }
 
+    private static readonly Lazy<Dictionary<string, int>> Numbers = new(() =>
+    {
+        _ = ItemDatabase.All;
+        return Ids.GroupBy(p => p.Value, StringComparer.OrdinalIgnoreCase).ToDictionary(g => g.Key, g => g.Min(p => p.Key), StringComparer.OrdinalIgnoreCase);
+    });
+    /// <summary>The EverQuest item number behind a game id, or null for the game's own items.</summary>
+    internal static int? NumberOf(string id) => Numbers.Value.TryGetValue(id, out int number) ? number : null;
+
     // EverQuest slot bits, in the order in which an item with several slots picks one.
     private static readonly (int Bit, EquipSlot Slot)[] Worn =
     {

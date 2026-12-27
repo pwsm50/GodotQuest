@@ -1,0 +1,17 @@
+{"zone":"trakanon","source":"TAKP alkabor_2026-11-18","id":95,"name":"Trakanon's Teeth",
+"types":{
+"95040":{"n":"Kaiaren","m":"hum","k":"Mob","lv":52,"sz":6,"hp":10750,"d":[76,210,20],"w":0.5,"r":70,"t":4,"f":648},
+"95184":{"n":"Zhaoku","m":"hum","k":"Mob","lv":59,"sz":14,"hp":22000,"d":[80,224,18],"w":0.5,"r":70,"f":1569}
+},
+"groups":{
+
+},
+"grids":{
+
+},
+"ground":[
+
+],
+"points":[
+
+]}

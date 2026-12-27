@@ -1,0 +1,18 @@
+{"zone":"burningwood","source":"TAKP alkabor_2026-11-18","id":87,"name":"The Burning Wood",
+"types":{
+"87014":{"n":"Ixiblat Fer","m":"ele","k":"Mob","lv":62,"sz":30,"hp":32000,"d":[148,575,15],"w":0.5,"r":100,"t":1,"f":1430},
+"87019":{"n":"Faelin Bloodbriar","m":"elf","k":"Mob","lv":55,"sz":5,"hp":19750,"d":[83,237,30],"w":0.5,"r":70,"t":1},
+"87154":{"n":"Clerk Doval","m":"hum","k":"Mob","lv":30,"sz":6,"hp":1161,"d":[10,66,29],"w":0.5,"r":70,"t":2,"f":901}
+},
+"groups":{
+
+},
+"grids":{
+
+},
+"ground":[
+{"i":1697,"n":1,"box":[-1110,-1110,-851,-851],"z":-601,"s":300}
+],
+"points":[
+
+]}

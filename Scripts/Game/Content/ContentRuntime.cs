@@ -45,6 +45,13 @@ public sealed class SpawnedNpc
     internal System.Numerics.Vector2? Heading { get; set; }
     internal bool Fresh { get; set; }
     internal bool KillCredited { get; set; } = true;
+    /// <summary>Where a quest script sent it, before it goes on with its own walk.</summary>
+    internal Errand? Errand { get; set; }
+    /// <summary>Told by a quest script to stand still.</summary>
+    internal bool Halted { get; set; }
+    internal bool Runs { get; set; }
+    /// <summary>A quest script switched its point off, so nothing comes up there.</summary>
+    internal bool Off { get; set; }
     public bool IsRoamer => !string.IsNullOrEmpty(Def.RoamPathId);
 }
 
@@ -158,7 +165,6 @@ public sealed class QuestLog
 /// </summary>
 public sealed partial class ContentRuntime
 {
-    public const float ZoneLineCooldownSeconds = 3f;
 
     private readonly ZoneContentDef _zone;
     private readonly Func<float, float, float, float>? _groundHeight;
@@ -166,7 +172,6 @@ public sealed partial class ContentRuntime
     private readonly List<SpawnedNpc> _npcs = new();
     private readonly Dictionary<string, SpawnedNpc> _byId = new(StringComparer.OrdinalIgnoreCase);
     private readonly List<DialogOptionView> _dialogOptions = new();
-    private float _zoneLineCooldown;
 
     public ZoneContentDef Zone => _zone;
     public float OriginX { get; }
@@ -180,7 +185,6 @@ public sealed partial class ContentRuntime
     public string DialogText => DialogNode?.NpcText.Replace("%n", PlayerName) ?? "";
     internal string PlayerName { get; set; } = "";
     public bool InDialog => DialogNpc != null && DialogNode != null;
-    public ZoneLineDef? LastZoneLine { get; private set; }
     public string LastMessage { get; private set; } = "";
 
     public event Action? DialogChanged;
@@ -188,7 +192,6 @@ public sealed partial class ContentRuntime
     public event Action<QuestDef, QuestReward>? QuestCompleted;
     public event Action<QuestEntry, QuestStepState>? QuestProgress;
     public event Action<SpawnedNpc>? VendorRequested;
-    public event Action<ZoneLineDef>? ZoneLineCrossed;
     public event Action<SpawnedNpc, string>? NpcKilled;
     public event Action<string>? Message;
 
@@ -272,7 +275,10 @@ public sealed partial class ContentRuntime
         var npc = new SpawnedNpc { Def=def, OriginX=OriginX, OriginZ=OriginZ, OffsetX=def.OffsetX,
             OffsetZ=def.OffsetZ, CurrentHp=def.MaxHp, IsAlive=true };
         UpdateWorldPosition(npc,initial:true);
+        // A swimmer stays at the depth it was called to instead of dropping to the bottom.
+        if (def.Creature is { Swims: true } && def.GroundHintY is { } depth && _probe?.IsWet(new(npc.WorldX, depth, npc.WorldZ)) == true) npc.WorldY = depth;
         npc.HomeY = npc.WorldY;
+        Weigh(npc);
         _byId.Add(def.Id,npc);
         _npcs.Add(npc);
         return npc;
@@ -324,21 +330,24 @@ public sealed partial class ContentRuntime
     {
         if (dt <= 0f) return;
         dt = MathF.Min(dt, 0.5f);
-        _zoneLineCooldown = MathF.Max(0f, _zoneLineCooldown - dt);
 
         TickPopulation(dt);
+        TickArrivals(dt);
 
         foreach (SpawnedNpc npc in _npcs)
         {
             if (npc.Def.Point != null) continue;
             if (!npc.IsAlive)
             {
+                if (npc.Off) continue;
                 npc.RespawnTimer -= dt;
                 if (npc.RespawnTimer <= 0f) Respawn(npc);
                 continue;
             }
 
-            if (npc.Busy || !npc.IsRoamer) continue;
+            if (npc.Busy) continue;
+            if (npc.Errand != null) { RunErrand(npc, dt); continue; }
+            if (npc.Halted || !npc.IsRoamer) continue;
             RoamPathDef? path = npc.Route;
             if (path == null || path.Points.Count == 0) continue;
 
@@ -539,6 +548,12 @@ public sealed partial class ContentRuntime
             case DialogAction.Trade:
                 return DialogNpc != null && Trade(DialogNpc, option);
 
+            case DialogAction.Ask:
+            case DialogAction.Hand:
+                if (DialogNpc == null) return false;
+                ScriptedChoice?.Invoke(DialogNpc, option);
+                return true;
+
             case DialogAction.OpenVendor:
             {
                 if (DialogNpc == null) return false;
@@ -550,6 +565,17 @@ public sealed partial class ContentRuntime
                 Transition(option.NextNodeId);
                 return true;
         }
+    }
+
+    /// <summary>The player picked words or things for a creature with a quest script.</summary>
+    internal event Action<SpawnedNpc, DialogOptionDef>? ScriptedChoice;
+
+    /// <summary>Shows what a quest script made a creature say.</summary>
+    internal void ShowScripted(SpawnedNpc npc, DialogNodeDef node)
+    {
+        if (DialogNpc != npc) Quests.NotifyTalk(npc.Def.Id, (entry, step) => QuestProgress?.Invoke(entry, step));
+        DialogNpc = npc;
+        Show(node);
     }
 
     private void Transition(string nextNodeId)
@@ -648,34 +674,5 @@ public sealed partial class ContentRuntime
     {
         Quests.NotifyItem(itemId, amount, (entry, step) => QuestProgress?.Invoke(entry, step));
         if (InDialog) RefreshDialog();
-    }
-
-    // ---------------- Zone lines ----------------
-
-    /// <summary>
-    /// Checks whether a world position is inside an active zone-line radius. Returns the line once and
-    /// starts a 3 second cooldown; the Godot layer owns the actual zone switch.
-    /// </summary>
-    public ZoneLineDef? CheckZoneLines(float worldX, float worldZ)
-    {
-        if (_zoneLineCooldown > 0f) return null;
-        float localX = worldX - OriginX;
-        float localZ = worldZ - OriginZ;
-        foreach (ZoneLineDef line in _zone.ZoneLines)
-        {
-            float dx = localX - line.OffsetX;
-            float dz = localZ - line.OffsetZ;
-            if (dx * dx + dz * dz > line.RadiusMeters * line.RadiusMeters) continue;
-            _zoneLineCooldown = ZoneLineCooldownSeconds;
-            LastZoneLine = line;
-            ZoneLineCrossed?.Invoke(line);
-            return line;
-        }
-        return null;
-    }
-
-    public void ResetZoneLineCooldown()
-    {
-        _zoneLineCooldown = 0f;
     }
 }

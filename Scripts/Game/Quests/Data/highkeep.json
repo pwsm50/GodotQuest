@@ -1,0 +1,20 @@
+{"zone":"highkeep","source":"TAKP alkabor_2026-11-18","id":6,"name":"High Keep",
+"types":{
+"6007":{"n":"Princess Lenya","m":"hif","k":"QuestNpc","lv":25,"sz":6,"hp":1800,"d":[6,54,30],"w":0.5,"r":45,"t":2,"f":56},
+"6184":{"n":"Fenn Kaedrick","m":"hum","k":"QuestNpc","lv":1,"sz":5,"hp":980,"d":[1,52,30],"w":0.74,"r":45,"f":1551},
+"6185":{"n":"Xentil Herkanon","m":"ham","k":"QuestNpc","lv":12,"sz":5,"hp":264,"d":[1,28,30],"w":0.74,"r":40,"t":1,"f":1061},
+"6186":{"n":"Lartin","m":"ham","k":"QuestNpc","lv":11,"sz":5,"hp":231,"d":[1,38,30],"w":0.74,"r":40,"t":1,"f":331},
+"6187":{"n":"Grex","m":"ham","k":"QuestNpc","lv":11,"sz":5,"hp":231,"d":[1,38,30],"w":0.74,"r":40,"t":1,"f":331}
+},
+"groups":{
+
+},
+"grids":{
+
+},
+"ground":[
+
+],
+"points":[
+
+]}

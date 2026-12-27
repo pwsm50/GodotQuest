@@ -1,0 +1,132 @@
+using CampCheck.Game.Combat;
+using CampCheck.Game.Content;
+using CampCheck.Shared;
+using CampCheck.World;
+using Godot;
+
+namespace CampCheck;
+
+// Ways into another zone: zone lines, boats and arrivals. See docs/reference/zone-lines.md.
+public partial class GameplaySession
+{
+    private const float BoardingMeters = 25f;
+    /// <summary>A wider step than this between two looks is a teleport, not running.</summary>
+    private const float LongestStepMeters = 10f;
+
+    /// <summary>The player leaves for another zone. Without a destination they go to their guild hall.</summary>
+    internal event Action<string, SpellDestination?>? TravelRequested;
+
+    internal Ferries? Ferries { get; private set; }
+
+    private Vector3? _lineFrom;
+    /// <summary>Off after every arrival until the player stands clear of all lines, so nobody is sent straight back.</summary>
+    private bool _lineArmed;
+    private Ferries.Moored? _nearBoat;
+
+    private void WireFerries()
+    {
+        var here = ZoneExits.Boats.Where(b => b.Zone == _world.ZoneCode).ToList();
+        if (here.Count == 0 || EqZoneMapper.TryLoad(_world.AssetsRoot, _world.ZoneCode, _world.Meta.UnitScale) is not { } mapper) return;
+        Ferries = new Ferries(mapper, _world.AssetsRoot, here, _world.Meta.UnitScale);
+        _world.WorldRoot.AddChild(Ferries);
+    }
+
+    private void CheckZoneLines(Vector3 feet)
+    {
+        NoticeBoats(feet);
+        if (_world.Regions is not { } regions) return;
+        Vector3 to = feet + Vector3.Up * .1f, from = _lineFrom ?? to;
+        _lineFrom = to;
+        if (from.DistanceTo(to) > LongestStepMeters) from = to;
+        // Some volumes are thinner than a fast runner's step.
+        int steps = Math.Max(1, (int)MathF.Ceiling(from.DistanceTo(to) / .25f));
+        ZoneRegions.Line? line = null;
+        for (int i = 1; i <= steps && line == null; i++)
+        {
+            Vector3 at = from.Lerp(to, (float)i / steps);
+            // One in the canals of Freeport lies flat on the bottom, so the feet count too.
+            line = regions.LineAt(at + Vector3.Up * .8f) ?? regions.LineAt(at);
+        }
+        if (line == null) { _lineArmed = true; return; }
+        if (!_lineArmed) return;
+        _lineArmed = false;
+        if (line.Exit is not { } exit) return;
+        Vector3 left = regions.ToServer(feet);
+        GD.Print($"EverQuest: zone line {line.Number} in {_world.ZoneCode} -> {exit.To}");
+        Travel(exit.From(left.X, left.Y, left.Z, HeadingOf(_world.Player!.FacingYaw)));
+    }
+
+    internal void StepLineForTest(Vector3 feet, bool fresh)
+    {
+        if (fresh) _lineFrom = null;
+        CheckZoneLines(feet);
+    }
+
+    /// <summary>Takes the player to a place in this zone or another one, unless its expansion is closed.</summary>
+    internal bool Travel(SpellDestination place)
+    {
+        string zone = EqAssetsIndex.CleanKey(place.Zone), here = EqAssetsIndex.CleanKey(_world.ZoneCode);
+        if (!ZoneExits.IsOpen(here, zone)) { ShowMessage($"The way to {ZoneExits.NameOf(zone)} is not open yet.", 4.0); return false; }
+        if (zone == here) return Arrive(place);
+        TravelRequested?.Invoke(zone, place);
+        return true;
+    }
+
+    private void NoticeBoats(Vector3 feet)
+    {
+        var near = Ferries?.All.FirstOrDefault(b => b.Dock.DistanceTo(feet) <= BoardingMeters);
+        if (near != null && near != _nearBoat) ShowMessage($"{near.Def.Name} is moored here. Click the boat to sail to {ZoneExits.NameOf(near.Def.To.To)}.", 6.0);
+        _nearBoat = near;
+    }
+
+    private bool ClickBoat(Vector2 screen)
+    {
+        if (Ferries?.Pick(_world.CameraRig.Camera, screen) is not { } boat) return false;
+        Board(boat);
+        return true;
+    }
+
+    internal bool Board(Ferries.Moored boat)
+    {
+        if (_world.Player is not { } player || !Character.IsAlive || _reviveTimer > 0f) return false;
+        if (player.GlobalPosition.DistanceTo(boat.Dock) > BoardingMeters) { ShowMessage($"You are too far away from {boat.Def.Name}."); return false; }
+        return Travel(boat.Def.To.From(0, 0, 0, 0));
+    }
+
+    /// <summary>EverQuest headings count 512 to a circle, 0 along the server's y and 128 along its x.</summary>
+    internal static float YawOf(float heading) => heading * MathF.Tau / 512f - MathF.PI / 2f;
+    internal static float HeadingOf(float yaw) => Mathf.PosMod((yaw + MathF.PI / 2f) * 512f / MathF.Tau, 512f);
+
+    /// <summary>Puts the player on a spot given in server coordinates. False when the zone has no map for them.</summary>
+    internal bool Arrive(SpellDestination place)
+    {
+        if (EqZoneMapper.TryLoad(_world.AssetsRoot, _world.ZoneCode, _world.Meta.UnitScale) is not { } mapper) return false;
+        Vector3 at = mapper.ToWorld(place.X, place.Y, place.Z);
+        if (!_world.Map.Contains(at.X, at.Z)) return false;
+        MovePlayer(Footing(at, place.AnyHeight));
+        float yaw = YawOf(place.Heading);
+        _world.Player?.SetFacingYaw(yaw);
+        _world.CameraRig.AddYaw(yaw - Mathf.Pi - _world.CameraRig.Yaw);
+        return true;
+    }
+
+    /// <summary>
+    /// The floor at or beside a landing spot. Spots in the water stay in the water, and one with the ground far below is a drop,
+    /// as into the Hole.
+    /// </summary>
+    private Vector3 Footing(Vector3 at, bool anyHeight)
+    {
+        if (!anyHeight && _world.Regions?.Contains(at + Vector3.Up * .3f) == true) return at;
+        float Floor(float x, float z, float reach) => _world.ClosestFloor(x, z, at.Y, reach, float.NaN);
+        float floor = Floor(at.X, at.Z, anyHeight ? 1e5f : 6f);
+        if (!float.IsNaN(floor)) return new Vector3(at.X, floor + .05f, at.Z);
+        if (!float.IsNaN(Floor(at.X, at.Z, 1e5f))) return at;
+        for (float far = 1f; far <= 30f; far += 1f)
+            for (int i = 0; i < 16; i++)
+            {
+                float x = at.X + far * MathF.Cos(i * MathF.Tau / 16f), z = at.Z + far * MathF.Sin(i * MathF.Tau / 16f);
+                if (Floor(x, z, anyHeight ? 1e5f : 6f) is var beside && !float.IsNaN(beside)) return new Vector3(x, beside + .05f, z);
+            }
+        return at;
+    }
+}

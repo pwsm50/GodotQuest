@@ -59,8 +59,7 @@ public partial class GameplaySession
         if (npc.Def.IsAttackable == fights) return;
         if (_npcToCandidateId.Remove(npc.Id, out int old)) _candidateToNpc.Remove(old);
         if (fights && _combatMobs.Remove(npc.Id, out var gone)) Combat.RemoveMob(gone.Id);
-        // Peaceful characters are numbered by their place in the list.
-        RegisterActor(npc, npc.Def.IsAttackable ? 0 : Content.Npcs.ToList().IndexOf(npc));
+        RegisterActor(npc);
         if (_combatMobs.TryGetValue(npc.Id, out var mob) && npc.IsAlive) mob.Hp = Math.Clamp(npc.CurrentHp, 1, mob.MaxHp);
         if (Target == npc) Combat.SetTarget(mob);
     }

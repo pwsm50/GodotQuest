@@ -1,0 +1,324 @@
+using CampCheck.Game.Content;
+using MoonSharp.Interpreter;
+
+namespace CampCheck.Game.Quests;
+
+/// <summary>One stay of a creature in the world, from its arrival to its end. Timers and marks of its script live as long.</summary>
+internal sealed class Life(SpawnedNpc npc, int type, int id)
+{
+    public SpawnedNpc Npc { get; } = npc;
+    public int Type { get; } = type;
+    /// <summary>The number by which scripts find it again.</summary>
+    public int Id { get; } = id;
+    public bool Gone { get; set; }
+    public string? Script { get; init; }
+    public Dictionary<string, string> Notes { get; } = new();
+    /// <summary>Items a script took from the player and has not used up.</summary>
+    public List<int> Kept { get; } = [];
+    public (float X1, float X2, float Y1, float Y2, float Z1, float Z2)? Watch { get; set; }
+    public bool Inside { get; set; }
+    public bool WatchHears { get; set; }
+    public int NextHp { get; set; }
+    public bool Fought { get; set; }
+    public Life? Follows { get; set; }
+    public bool FollowsPlayer { get; set; }
+    public bool Safe { get; set; }
+}
+
+/// <summary>
+/// Runs the quest scripts of one zone. The game tells it what happens. It calls the scripts, keeps their timers
+/// and signals, and passes what they do to the world. An error in a script is logged and ends only that call.
+/// </summary>
+internal sealed partial class QuestEngine
+{
+    private const float LookSeconds = .25f;
+
+    private sealed class Clock
+    {
+        public required object Owner;
+        public required string Name;
+        public double Every, Due;
+        public double? Left;
+    }
+
+    private readonly Dictionary<SpawnedNpc, Life> _lives = new();
+    private readonly Dictionary<int, Life> _byId = new();
+    private readonly List<Clock> _clocks = [];
+    private readonly List<(double Due, Action Act)> _later = [];
+    private readonly Queue<Action> _queue = new();
+    private readonly HashSet<string> _complaints = [];
+    private double _look;
+    private int _nextId = 100;
+
+    internal QuestWorld World { get; }
+    /// <summary>A rehearsal changes nothing: no timers, no signals, no creatures.</summary>
+    internal bool Rehearses { get; }
+    /// <summary>Scripts whose creature the game already handles by its own rules hear only talk and trades.</summary>
+    internal Func<SpawnedNpc, bool>? OnlyTalks { get; set; }
+    /// <summary>Creatures that no script may touch.</summary>
+    internal Func<SpawnedNpc, bool>? Ignored { get; set; }
+    internal int Errors { get; private set; }
+    internal event Action<string>? Complained;
+
+    internal QuestEngine(QuestWorld world, bool rehearses = false)
+    {
+        World = world;
+        Rehearses = rehearses;
+        BuildLua();
+        Load("global/script_init", "global/script_init");
+        if (QuestScripts.Exists(world.Zone + "/script_init")) Load(world.Zone + "/script_init", world.Zone + "/script_init");
+    }
+
+    // ------------------------------------------------------------------------------------------------ creatures
+
+    internal Life LifeOf(SpawnedNpc npc)
+    {
+        int type = World.TypeOf(npc);
+        if (_lives.TryGetValue(npc, out var life) && !life.Gone && life.Type == type) return life;
+        if (life != null) End(life);
+        life = new Life(npc, type, ++_nextId) { Script = Ignored?.Invoke(npc) == true ? null : QuestScripts.Find(npc.Def.HomeZone ?? World.Zone, type, npc.Name) };
+        _lives[npc] = life;
+        return _byId[life.Id] = life;
+    }
+
+    private void End(Life life)
+    {
+        life.Gone = true;
+        _byId.Remove(life.Id);
+        if (_lives.GetValueOrDefault(life.Npc) == life) _lives.Remove(life.Npc);
+        _clocks.RemoveAll(c => c.Owner == life);
+        _things.Remove(life);
+    }
+
+    /// <summary>Whether anything happens when this creature hears or gets something.</summary>
+    internal bool Handles(SpawnedNpc npc, string happening)
+    {
+        var life = LifeOf(npc);
+        return Handlers(life, happening).Any();
+    }
+
+    /// <summary>Whether an encounter waits for something from this type of creature.</summary>
+    internal bool Registers(int type) => _registered.Keys.Any(k => k.Type == type);
+
+    private IEnumerable<DynValue> Handlers(Life life, string happening)
+    {
+        if (_registered.TryGetValue((happening, life.Type), out var calls) || _registered.TryGetValue((happening, -1), out calls))
+            foreach (var call in calls.Values.ToList()) yield return call;
+        if (life.Script == null || OnlyTalks?.Invoke(life.Npc) == true && happening is not ("say" or "trade")) yield break;
+        if (Load(life.Script, life.Script + ":" + life.Type)?.Get("event_" + happening) is { Type: DataType.Function } own) yield return own;
+    }
+
+    /// <summary>Calls what the creature's scripts have for this. True when there was something.</summary>
+    internal bool Fire(SpawnedNpc npc, string happening, Action<Table>? details = null)
+    {
+        var life = LifeOf(npc);
+        bool any = false;
+        foreach (var handler in Handlers(life, happening).ToList())
+        {
+            any = true;
+            var e = new Table(_lua);
+            e["self"] = Wrap(life);
+            e["other"] = _player;
+            details?.Invoke(e);
+            Call(handler, e, life, $"{World.Zone} {npc.Name} ({life.Type}) {happening}");
+        }
+        return any;
+    }
+
+    /// <summary>For scripts that belong to the player in this zone.</summary>
+    internal bool FirePlayer(string happening, Action<Table>? details = null)
+    {
+        bool any = false;
+        foreach (string path in new[] { World.Zone + "/player", "global/player" })
+        {
+            if (!QuestScripts.Exists(path) || Load(path, path)?.Get("event_" + happening) is not { Type: DataType.Function } handler) continue;
+            any = true;
+            var e = new Table(_lua);
+            e["self"] = _player;
+            details?.Invoke(e);
+            Call(handler, e, null, $"{path} {happening}");
+        }
+        return any;
+    }
+
+    // ------------------------------------------------------------------------------------------------ what happens in the world
+
+    /// <summary>Keeps something for the next tick. Use it from inside anything that walks the spawn lists.</summary>
+    internal void Later(Action act) => _queue.Enqueue(act);
+
+    internal void Arrive(SpawnedNpc npc) => Later(() =>
+    {
+        if (!npc.IsAlive) return;
+        if (_lives.TryGetValue(npc, out var old)) End(old);
+        Fire(npc, "spawn");
+    });
+
+    internal void Reach(SpawnedNpc npc, int stop) => Later(() =>
+    {
+        if (npc.IsAlive) Fire(npc, "waypoint_arrive", e => { e["wp"] = stop; e["gridid"] = Grid(npc); });
+        // Doors open and people greet when it moves on, so the departure needs no moment of its own.
+        if (npc.IsAlive) Fire(npc, "waypoint_depart", e => { e["wp"] = stop; e["gridid"] = Grid(npc); });
+    });
+
+    internal void Die(SpawnedNpc npc, bool byPlayer)
+    {
+        if (!_lives.TryGetValue(npc, out var life)) life = LifeOf(npc);
+        // The point may hold someone else by the next tick, so the end is told now and only its results wait.
+        void Tell(Table e)
+        {
+            var killer = byPlayer ? _player : _nobody;
+            e["other"] = killer;
+            e["killer"] = killer;
+            e["damage"] = 1;
+            e["skill_id"] = 0;
+        }
+        Fire(npc, "death", Tell);
+        Fire(npc, "death_complete", Tell);
+        if (_lives.GetValueOrDefault(npc) == life) End(life);
+    }
+
+    internal void Leave(SpawnedNpc npc)
+    {
+        if (_lives.TryGetValue(npc, out var life)) End(life);
+    }
+
+    internal static int Grid(SpawnedNpc npc)
+        => npc.Route is { } route && int.TryParse(route.Id[(route.Id.LastIndexOf('_') + 1)..], out int grid) ? grid : 0;
+
+    internal void Tick(float dt)
+    {
+        for (int i = _queue.Count; i > 0; i--) _queue.Dequeue()();
+        double now = World.Now;
+        foreach (var due in _later.Where(l => l.Due <= now).ToList())
+        {
+            _later.Remove(due);
+            due.Act();
+        }
+        foreach (var clock in _clocks.Where(c => c.Left == null && c.Due <= now).ToList())
+        {
+            if (!_clocks.Contains(clock)) continue;
+            clock.Due = now + Math.Max(.05, clock.Every);
+            if (clock.Owner is Life life)
+            {
+                if (life.Gone || !life.Npc.IsAlive) _clocks.Remove(clock);
+                else Fire(life.Npc, "timer", e => e["timer"] = clock.Name);
+            }
+            else if (_files.GetValueOrDefault((string)clock.Owner)?.Get("event_timer") is { Type: DataType.Function } handler)
+            {
+                var e = new Table(_lua);
+                e["timer"] = clock.Name;
+                Call(handler, e, null, $"{clock.Owner} timer");
+            }
+        }
+        if ((_look -= dt) > 0) return;
+        _look = LookSeconds;
+        Look();
+    }
+
+    private void Look()
+    {
+        var player = World.PlayerPlace;
+        foreach (var life in _lives.Values.ToList())
+        {
+            var npc = life.Npc;
+            if (life.Gone || !npc.IsAlive) continue;
+            if (life.Watch is { } w)
+            {
+                bool inside = World.PlayerAlive && player.X >= w.X1 && player.X <= w.X2 && player.Y >= w.Y1 && player.Y <= w.Y2 && player.Z >= w.Z1 && player.Z <= w.Z2;
+                if (inside != life.Inside)
+                {
+                    life.Inside = inside;
+                    Fire(npc, inside ? "enter" : "exit");
+                }
+            }
+            bool fights = World.Fighting(npc);
+            if (fights != life.Fought)
+            {
+                life.Fought = fights;
+                Fire(npc, "combat", e => e["joined"] = fights);
+            }
+            if (life.NextHp > 0 && World.MaxHp(npc) > 0 && World.Hp(npc) * 100L / World.MaxHp(npc) <= life.NextHp)
+            {
+                int at = life.NextHp;
+                life.NextHp = 0;
+                Fire(npc, "hp", e => { e["hp_event"] = at; e["inc_hp_event"] = 0; });
+            }
+            if (life.Follows is { Gone: true }) life.Follows = null;
+            if (!fights && (life.FollowsPlayer || life.Follows != null))
+            {
+                var to = life.FollowsPlayer ? player : World.PlaceOf(life.Follows!.Npc);
+                var at = World.PlaceOf(npc);
+                if (Math.Abs(to.X - at.X) + Math.Abs(to.Y - at.Y) > 15) World.MoveTo(npc, to, facing: false, stays: true);
+            }
+        }
+    }
+
+    /// <summary>The player says something out loud. Those who watch a place hear it from anywhere inside.</summary>
+    internal void Overhear(string words)
+    {
+        foreach (var life in _lives.Values.Where(l => l is { WatchHears: true, Inside: true, Gone: false }).ToList())
+            Fire(life.Npc, "proximity_say", e => { e["message"] = words; e["language"] = 0; });
+    }
+
+    internal bool Say(SpawnedNpc npc, string words) => Fire(npc, "say", e => { e["message"] = words; e["language"] = 0; });
+
+    // ------------------------------------------------------------------------------------------------ trades
+
+    /// <summary>
+    /// Hands things to a creature. Whatever its script does not use comes back, also where the original script
+    /// would have swallowed it. The caller has already taken the items and coins from the player.
+    /// </summary>
+    internal bool Trade(SpawnedNpc npc, IReadOnlyList<int> items, int copper)
+    {
+        var life = LifeOf(npc);
+        life.Kept.Clear();
+        _gifts = _checks = 0;
+        _returned = false;
+        Table? trade = null;
+        bool heard = Fire(npc, "trade", e =>
+        {
+            trade = TradeTable(items, copper);
+            e["trade"] = trade;
+        });
+        // Left over: things still on the table that nobody looked at, and things set aside for a set that is not complete.
+        var back = new List<int>(life.Kept);
+        life.Kept.Clear();
+        int coins = 0;
+        if (trade == null) { back.AddRange(items); coins = copper; }
+        else if (!_returned && (_checks > 0 || _gifts == 0))
+        {
+            for (int i = 1; i <= 4; i++)
+                if (trade.Get("item" + i).UserData?.Object is ItemThing { Exists: true } left) back.Add(left.Item);
+            coins = Coins(trade);
+        }
+        foreach (int item in back) World.Give(item, 1);
+        if (coins > 0) World.AddCopper(coins);
+        return heard && (_gifts > 0 || back.Count + (coins > 0 ? 1 : 0) == 0 && !_returned);
+    }
+
+    private Table TradeTable(IReadOnlyList<int> items, int copper)
+    {
+        var trade = new Table(_lua);
+        for (int i = 0; i < 4; i++) trade["item" + (i + 1)] = Wrap(new ItemThing(this, i < items.Count ? items[i] : 0));
+        (trade["platinum"], trade["gold"], trade["silver"], trade["copper"]) = (copper / 1000, copper / 100 % 10, copper / 10 % 10, copper % 10);
+        trade["other"] = _player;
+        return trade;
+    }
+
+    private static int Coins(Table t)
+        => (int)((t.Get("platinum").CastToNumber() ?? 0) * 1000 + (t.Get("gold").CastToNumber() ?? 0) * 100 + (t.Get("silver").CastToNumber() ?? 0) * 10 + (t.Get("copper").CastToNumber() ?? 0));
+
+    private int _gifts, _checks;
+    private bool _returned;
+
+    /// <summary>A script rewarded the player.</summary>
+    internal void Gave() => _gifts++;
+    internal Life? LifeById(int id) => _byId.GetValueOrDefault(id);
+
+    internal void Complain(string text)
+    {
+        if (!_complaints.Add(text)) return;
+        Complained?.Invoke(text);
+        if (!Rehearses) World.Log(text);
+    }
+}

@@ -82,7 +82,7 @@ internal static class DebugToolChecks
         AbilityDef? cast=null;
         void OnCast(AbilityDef a)=>cast=a;
         combat.AbilityCast+=OnCast;
-        foreach(var a in AbilityDatabase.All.Where(a=>a.Id!="bard_melody"))
+        foreach(var a in AbilityDatabase.All.Where(a=>a.Id!="bard_melody" && !a.HasFlag("travel")))
         {
             var at=world.Player!.GlobalPosition;
             (mob.X,mob.Y,mob.Z,mob.Hp)=(at.X,at.Y,at.Z,mob.MaxHp);

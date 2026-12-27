@@ -34,7 +34,9 @@ public sealed class WorldSession
     public MobSimulation Simulation { get; private set; } = null!;
     public Node3D WorldRoot { get; private set; } = null!;
     public DirectionalLight3D Sun { get; private set; } = null!;
-    internal WaterRegions? Water { get; private set; }
+    /// <summary>Water and zone line volumes. Water is the same tree, or null in a dry zone.</summary>
+    internal ZoneRegions? Regions { get; private set; }
+    internal ZoneRegions? Water => Regions is { HasWater: true } ? Regions : null;
     internal FireVolumes Fire { get; private set; } = null!;
     public ConcavePolygonShape3D? CollisionShape { get; private set; }
     public int CollisionFaceCount { get; private set; }
@@ -264,7 +266,7 @@ public sealed class WorldSession
         host.AddChild(session.WorldRoot);
 
         (WorldEnvironment sky, session.Sun) = EnvironmentBuilder.Build(session.WorldRoot, opts.Shadows);
-        session.Water = WaterRegions.TryLoad(assetsRoot, zoneCode, meta.UnitScale);
+        session.Regions = ZoneRegions.TryLoad(assetsRoot, zoneCode, meta.UnitScale);
         if (session.Water != null) session.WorldRoot.AddChild(new UnderwaterView(session.Water, sky.Environment));
 
         session.Zone = new ZoneRenderer { Name = "Zone" };

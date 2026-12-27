@@ -33,6 +33,8 @@ public partial class GameplaySession : Node
     private readonly Dictionary<string, int> _npcToCandidateId = new(StringComparer.OrdinalIgnoreCase);
 
     private const float AggroVerticalMeters = 2.5f;
+    /// <summary>Between EverQuest's coordinates and this zone's. Null when the zone has no regions map.</summary>
+    private EqZoneMapper? _mapper;
 
     private bool _initialized;
     private int _nextMobId = 1;
@@ -68,7 +70,6 @@ public partial class GameplaySession : Node
 
     private SpellBookUI Book => SpellBook;
 
-    public event Action<ZoneLineDef>? ZoneChangeRequested;
 
     public GameplaySession(Node host, WorldSession world, CmdLineOptions opts, CharacterDraft draft,
         StartLocationDef start, bool startFallback, string zoneNotice)
@@ -97,31 +98,26 @@ public partial class GameplaySession : Node
 
         // ----- Zone content and combat mobs.
         ZoneContentDef? zoneDef = ClassicZoneContentDatabase.GetZone(_world.ZoneCode);
-        zoneDef = ZonePopulation.Merge(_world.ZoneCode, _world.Meta.ZoneName, zoneDef);
-        bool populated = zoneDef?.Npcs.Any(n => n.Point != null) == true;
-        bool fallbackZone = zoneDef == null;
-        ZoneContentDef def = zoneDef ?? BuildFallbackZone();
+        ZoneContentDef def = ZonePopulation.Merge(_world.ZoneCode, _world.Meta.ZoneName, zoneDef);
+        bool populated = _world.ZoneCode != "gfaydark" && def.Npcs.Any(n => n.Point != null);
         float ox = _world.Meta.Focus.X;
         float oz = _world.Meta.Focus.Z;
         var focus = new Vector3(ox, _world.Meta.Focus.Y, oz);
-        string placementNote = "";
-        if (!fallbackZone)
+        string placementNote;
+        _mapper = EqZoneMapper.TryLoad(_world.AssetsRoot, _world.ZoneCode, _world.Meta.UnitScale);
+        if (_mapper != null)
         {
-            EqZoneMapper? mapper = EqZoneMapper.TryLoad(_world.AssetsRoot, _world.ZoneCode, _world.Meta.UnitScale);
-            if (mapper != null)
-            {
-                int placed = ZoneEqPlacement.Apply(def, mapper, focus, out int unresolved);
-                placementNote = $"eqPlaced={placed} fallbackOffsets={unresolved}";
-                GD.Print($"EverQuest: EQ placement for {_world.ZoneCode} via {Path.GetFileName(mapper.SourcePath)}: {placed} spawn/line/hall entries converted, {unresolved} kept at fallback offsets.");
-            }
-            else
-            {
-                placementNote = "eqRegions=missing";
-                GD.Print($"EverQuest: no regions map for {_world.ZoneCode}; spawns use approximate offsets.");
-            }
+            int placed = ZoneEqPlacement.Apply(def, _mapper, focus, out int unresolved);
+            placementNote = $"eqPlaced={placed} fallbackOffsets={unresolved}";
+            GD.Print($"EverQuest: EQ placement for {_world.ZoneCode} via {Path.GetFileName(_mapper.SourcePath)}: {placed} spawn/hall entries converted, {unresolved} kept at fallback offsets.");
+        }
+        else
+        {
+            placementNote = "eqRegions=missing";
+            GD.Print($"EverQuest: no regions map for {_world.ZoneCode}; spawns use approximate offsets.");
         }
         ZoneContentSummary = $"zone={def.ZoneCode} npcs={def.Npcs.Count} mobs={def.Npcs.FindAll(n => n.IsAttackable).Count} " +
-                             $"quests={def.Quests.Count} roam={def.RoamPaths.Count} lines={def.ZoneLines.Count}" +
+                             $"quests={def.Quests.Count} roam={def.RoamPaths.Count}" +
                              (placementNote.Length > 0 ? $" {placementNote}" : "");
         // Resolve saved occupants before building combat records and rendering any models.
         if ((def.ZoneCode == "gfaydark" || populated) && !_opts.SelfTest && !_opts.SkipMenu && !_opts.Benchmark)
@@ -147,13 +143,14 @@ public partial class GameplaySession : Node
         _candidateToNpc.Clear();
         _npcToCandidateId.Clear();
         _combatMobs.Clear();
-        int index = 0;
-        foreach (var npc in Content.Npcs) RegisterActor(npc, index++);
+        foreach (var npc in Content.Npcs) RegisterActor(npc);
 
         Actors = new ContentWorldRenderer(Content, _world.NearTemplate, _world.AssetsRoot);
         Content.OccupantChanged += RefreshOccupant;
         Content.PlayerName = Character.Name;
         Content.Vanished += OnVanished;
+        Content.Followed += OnFollowed;
+        MobCatalog.Here = _world.ZoneCode;
         _world.WorldRoot.AddChild(Actors);
 
         // ----- Player look: weapon mesh and armor tint from the equipped starter set.
@@ -304,12 +301,6 @@ public partial class GameplaySession : Node
         }
     }
 
-    /// <summary>A zone nobody has researched stays empty. Stand-in creatures would only be wrong.</summary>
-    private ZoneContentDef BuildFallbackZone() => new()
-    {
-        ZoneCode = _world.ZoneCode, ZoneName = _world.Meta.ZoneName, CoverageNote = "No researched population exists for this zone yet.",
-    };
-
     private void WireEvents()
     {
         Character.LeveledUp += OnLeveledUp;
@@ -343,7 +334,7 @@ public partial class GameplaySession : Node
         Content.DialogChanged += () =>
         {
             if (Content.DialogNpc is {} speaker && Content.DialogNode != null)
-                if (Content.DialogText.Length>0) Nearby(speaker,ChatKind.Say,$"{speaker.Name} says, “{Content.DialogText}”");
+                if (Content.DialogText.Length>0 && !Content.DialogNode.Heard) Nearby(speaker,ChatKind.Say,$"{speaker.Name} says, “{Content.DialogText}”");
         };
         Content.DialogDeed += (npc, deed) =>
         {
@@ -355,7 +346,9 @@ public partial class GameplaySession : Node
         WireItemEffects();
         WireFactions();
         WireSkyTravel();
+        WireFerries();
         WireDoors();
+        WireQuests();
         Combat.PlayerDied += OnPlayerDied;
         Combat.DamageDealt += OnDamageDealt;
         Combat.PlayerSwung += _ => _world.Player?.PlayOneShot(AvatarAnimState.Attack);
@@ -517,7 +510,7 @@ public partial class GameplaySession : Node
     {
         if (RefusesTrade(npc)) return;
         string cls = npc.Def.SellsSpells ?? "";
-        var stock = MerchantStock.For(_world.ZoneCode, npc.Def);
+        var stock = MerchantStock.For(DataZone(npc.Def), npc.Def);
         if (stock.Count == 0 && string.IsNullOrWhiteSpace(cls))
         {
             ShowMessage($"{npc.Name} has nothing to sell.");
@@ -529,7 +522,7 @@ public partial class GameplaySession : Node
             return;
         }
         Vendor.PayCoins = Combat.TrySpendCoins;
-        Vendor.OpenShop(cls, npc.Name, stock, MerchantStock.Greed(_world.ZoneCode, npc.Def), Factions.Con(npc));
+        Vendor.OpenShop(cls, npc.Name, stock, MerchantStock.Greed(DataZone(npc.Def), npc.Def), Factions.Con(npc));
         if (Vendor.Items.Count == 0 && stock.Count == 0)
             ShowMessage($"{npc.Name} has no scrolls for your level yet (vendor scrolls start above level {ClassicLeveling.AutoGrantMaxLevel}).");
     }
@@ -606,7 +599,7 @@ public partial class GameplaySession : Node
             if (HandOver(npc)) return;
             SelectTarget(npc);
         }
-        else if (!ClickDoor(screenPos)) ClickPlatform(screenPos);
+        else if (!ClickGround(screenPos) && !ClickDoor(screenPos) && !ClickBoat(screenPos)) ClickPlatform(screenPos);
     }
 
     private void UpdateTargetFrame()
@@ -756,6 +749,7 @@ public partial class GameplaySession : Node
     {
         _world.Player?.SetDebugMovement(enabled, enabled);
         _resumeDebug = enabled;
+        if (enabled) MobCatalog.Warm();
         if (enabled && DebugTools == null)
         {
             var names = Content.PlaceholderLinks(false).Select(link => link.Name)
@@ -763,6 +757,7 @@ public partial class GameplaySession : Node
             DebugTools = new DebugWindow(_world, _draft, names, DebugPlaceholders);
             DebugTools.PlayerProtectionChanged += on => Character.DebugUnkillable = on;
             DebugTools.Spawn += SpawnDebugMob;
+            DebugTools.Summon += (mob, count) => Summon(mob, count);
             DebugTools.ChangeCharacter += next => DebugCharacterRequested?.Invoke(next);
             DebugTools.Travel += zone => DebugTravelRequested?.Invoke(zone);
             DebugTools.AllAbilitiesChanged += SetAllAbilities;
@@ -827,7 +822,7 @@ public partial class GameplaySession : Node
         WorldChanged?.Invoke();
     }
 
-    private void RegisterActor(SpawnedNpc npc, int index)
+    private void RegisterActor(SpawnedNpc npc)
     {
         PrepareRaidBoss(npc);
         int candidateId;
@@ -866,7 +861,7 @@ public partial class GameplaySession : Node
         }
         else
         {
-            candidateId = 100000 + index;
+            candidateId = _nextPeacefulId++;
         }
         _npcToCandidateId[npc.Def.Id] = candidateId;
         _candidateToNpc[candidateId] = npc;
@@ -919,7 +914,7 @@ public partial class GameplaySession : Node
 
     private void PlaceCreated(SpawnedNpc npc)
     {
-        RegisterActor(npc, Content.Npcs.Count - 1);
+        RegisterActor(npc);
         Actors.SpawnActor(npc);
     }
 
@@ -987,9 +982,19 @@ public partial class GameplaySession : Node
         _hudTimer = 1f;
     }
 
-    private void TryTalkToTarget()
+    /// <param name="said">The hail was typed, so it has been heard already.</param>
+    private void TryTalkToTarget(bool said = false)
     {
         if (Target == null) { ShowMessage("Target an NPC first (Tab or click), then press H."); return; }
+        if (!said && Quests?.Handles(Target, "say") == true && !Aggressive(Target))
+        {
+            if (!InTalkRange(Target)) { ShowMessage($"Move closer to {Target.Name} to talk."); return; }
+            var npc = Target;
+            string hail = "Hail, " + npc.Name;
+            Say(ChatKind.Say, $"{Character.Name} says, “{hail}”");
+            if (Converse(npc, hail) || !npc.IsAlive) return;
+        }
+        if (Target == null) return;
         if (Target.Def.IsAttackable && (Target.Def.DialogId == null && Target.Def.Kind == NpcKind.Mob || _combatMobs.TryGetValue(Target.Def.Id, out var foe) && foe.Aggroed)) { ShowMessage("You cannot talk to a hostile mob."); return; }
         bool silent = string.IsNullOrWhiteSpace(Target.Def.DialogId);
         if (silent && !Target.Def.IsMerchant) { ShowMessage($"{Target.Name} has nothing to say."); return; }
@@ -1010,7 +1015,8 @@ public partial class GameplaySession : Node
 
     /// <summary>Speaks to the target. A creature that knows the words answers; a fighting one does not listen.</summary>
     internal bool SpeakToTarget(string words)
-        => Target is { } npc && InTalkRange(npc) && !(_combatMobs.TryGetValue(npc.Def.Id, out var mob) && mob.Aggroed) && Content.Hear(npc, words);
+        => Target is { } npc && InTalkRange(npc) && !(_combatMobs.TryGetValue(npc.Def.Id, out var mob) && mob.Aggroed)
+            && (Content.Hear(npc, words) || Converse(npc, words));
 
     private void ToggleSit()
     {
@@ -1057,6 +1063,7 @@ public partial class GameplaySession : Node
         PlayerController? player = _world.Player;
         if (player != null) Content.Viewer = new(player.GlobalPosition.X, player.GlobalPosition.Y, player.GlobalPosition.Z);
         Content.Tick(step);
+        TickQuests(step);
         if (Character.IsAlive) Macros.Tick(delta,Combat.IsCasting);
         else Macros.Stop();
 
@@ -1209,27 +1216,6 @@ public partial class GameplaySession : Node
             Combat.AddMob(mob);
         }
         _world.Player?.SetCombat(false);
-    }
-
-    private void CheckZoneLines(Vector3 pp)
-    {
-        ZoneLineDef? line = Content.CheckZoneLines(pp.X, pp.Z);
-        if (line == null) return;
-        string to = EqAssetsIndex.CleanKey(line.ToZone);
-        if (!CacheLayout.IsCacheCurrent(_world.CacheRoot, to))
-        {
-            string msg = $"Zone line to {line.ToZoneName} ({to}) — that zone is not converted yet.";
-            if (msg != _lastZoneMsg)
-            {
-                _lastZoneMsg = msg;
-                ShowMessage(msg, 5.0);
-            }
-            GD.Print($"EverQuest: zone line {line.Id} -> {to} (not converted)");
-            return;
-        }
-        ShowMessage($"Crossing into {line.ToZoneName}...", 3.0);
-        GD.Print($"EverQuest: zone line {line.Id} -> {to}");
-        ZoneChangeRequested?.Invoke(line);
     }
 
     private void UpdateInputState()

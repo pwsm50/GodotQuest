@@ -1,0 +1,16 @@
+{"zone":"kerraridge","source":"TAKP alkabor_2026-11-18","id":74,"name":"Kerra Isle",
+"types":{
+"74001":{"n":"Marl Kastane","m":"hum","k":"QuestNpc","lv":60,"sz":6,"hp":20050,"d":[13,91,23],"w":0.5,"r":70,"t":1,"f":637}
+},
+"groups":{
+"q223443":{"e":[[74001,100]]}
+},
+"grids":{
+
+},
+"ground":[
+
+],
+"points":[
+{"id":368299,"g":"q223443","at":[63,565,17.7,520],"s":138600,"x":1,"floor":14}
+]}

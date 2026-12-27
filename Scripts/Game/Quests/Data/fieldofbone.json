@@ -1,0 +1,17 @@
+{"zone":"fieldofbone","source":"TAKP alkabor_2026-11-18","id":78,"name":"Field of Bone",
+"types":{
+"78000":{"n":"An Arisen Iksar","m":"hum","k":"Mob","lv":50,"sz":6,"hp":9550,"d":[35,132,20],"w":0.5,"r":70,"f":623},
+"78211":{"n":"a lesser spirit","m":"woe","k":"Mob","lv":1,"sz":6,"hp":22,"d":[1,4,30],"w":0.5,"r":70,"t":1,"f":637}
+},
+"groups":{
+
+},
+"grids":{
+
+},
+"ground":[
+
+],
+"points":[
+
+]}

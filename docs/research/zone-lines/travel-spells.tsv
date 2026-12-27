@@ -1,0 +1,138 @@
+era	spell	class	level	mana	cast s	takes	leads to	arrival x, y, z
+Classic	Gate	CLERIC	5	70	5	self	home	
+Classic	Gate	DRUID	5	70	5	self	home	
+Classic	Gate	SHAMAN	5	70	5	self	home	
+Classic	Gate	NECROMANCER	4	70	5	self	home	
+Classic	Gate	WIZARD	4	70	5	self	home	
+Classic	Gate	MAGICIAN	4	70	5	self	home	
+Classic	Gate	ENCHANTER	4	70	5	self	home	
+Classic	Ring of Karana	DRUID	19	150	7	self	northkarana	-1494, -2706, -4
+Classic	Ring of Commons	DRUID	19	150	7	self	commons	1427, 478, -48
+Classic	Ring of Butcher	DRUID	19	150	7	self	butcher	1984, -2135, 3
+Classic	Ring of Toxxulia	DRUID	19	150	7	self	tox	-357, 1099, -53
+Classic	Ring of Lavastorm	DRUID	24	150	7	self	lavastorm	1389, 1014, 131
+Classic	Ring of Ro	DRUID	24	150	7	self	sro	317, -2034, -19
+Classic	Ring of Feerrott	DRUID	24	150	7	self	feerrott	-1885, 367, 16
+Classic	Ring of Steamfont	DRUID	24	150	7	self	steamfont	1668, -1779, -104
+Classic	Ring of Misty	DRUID	29	150	7	self	misty	-1896, -490, 120
+Classic	Tox Gate	WIZARD	20	150	7	self	tox	-916, -1510, -33
+Classic	North Gate	WIZARD	20	150	7	self	northkarana	1209, -3685, -5
+Classic	Fay Gate	WIZARD	20	150	7	self	gfaydark	-441, -2023, 4
+Classic	Common Gate	WIZARD	24	150	7	self	commons	1841, 1, -13
+Classic	Nek Gate	WIZARD	24	150	7	self	nektulos	-772, 432, 35
+Classic	Cazic Gate	WIZARD	24	150	7	self	cazicthule	-466, 253, 23
+Classic	Ro Gate	WIZARD	24	150	7	self	nro	823, 1377, 14
+Classic	West Gate	WIZARD	24	150	7	self	qey2hh1	-14815, -3569, 36
+Classic	Circle of Karana	DRUID	29	300	16	group	northkarana	-1494, -2706, -4
+Classic	Circle of Commons	DRUID	29	300	16	group	commons	1427, 478, -48
+Classic	Circle of Toxxulia	DRUID	29	300	16	group	tox	-357, 1099, -53
+Classic	Circle of Butcher	DRUID	29	300	16	group	butcher	1984, -2135, 3
+Classic	Circle of Lavastorm	DRUID	34	300	16	group	lavastorm	1389, 1014, 131
+Classic	Circle of Ro	DRUID	34	300	16	group	sro	317, -2034, -19
+Classic	Circle of Feerrott	DRUID	34	300	16	group	feerrott	-1885, 367, 16
+Classic	Circle of Steamfont	DRUID	34	300	16	group	steamfont	1668, -1779, -104
+Classic	Circle of Misty	DRUID	39	300	16	group	misty	-1896, -490, 120
+Classic	Tox Portal	WIZARD	29	300	16	group	tox	-916, -1510, -33
+Classic	North Portal	WIZARD	29	300	16	group	northkarana	1209, -3685, -5
+Classic	Fay Portal	WIZARD	29	300	16	group	gfaydark	-441, -2023, 4
+Classic	Nek Portal	WIZARD	34	300	16	group	nektulos	-772, 432, 35
+Classic	Cazic Portal	WIZARD	34	300	16	group	cazicthule	-466, 253, 23
+Classic	Common Portal	WIZARD	39	300	16	group	commons	1841, 1, -13
+Classic	Ro Portal	WIZARD	39	300	16	group	nro	823, 1377, 14
+Classic	West Portal	WIZARD	39	300	16	group	qey2hh1	-14815, -3569, 36
+Classic	Evacuate: North	WIZARD	29	300	9	group	northkarana	1209, -3685, -5
+Classic	Evacuate: Fay	WIZARD	34	300	9	group	gfaydark	-441, -2023, 4
+Classic	Evacuate: Ro	WIZARD	39	300	9	group	sro	125, -1044, 12
+Classic	Evacuate: Nek	WIZARD	44	300	9	group	nektulos	-772, 432, 35
+Classic	Evacuate: West	WIZARD	49	300	9	group	qey2hh1	-14815, -3569, 36
+Classic	Succor: East	DRUID	29	300	9	group	eastkarana	375, 1359, 4
+Classic	Succor: Butcher	DRUID	34	300	9	group	butcher	1984, -2135, 3
+Classic	Succor: Ro	DRUID	39	300	9	group	sro	317, -2034, -19
+Classic	Succor: Lavastorm	DRUID	44	300	9	group	lavastorm	1389, 1014, 131
+Classic	Succor: North	DRUID	49	300	9	group	northkarana	-1494, -2706, -4
+Classic	Alter Plane: Hate	WIZARD	46	300	10	group	hateplane	-353, -362, 6
+Classic	Alter Plane: Sky	WIZARD	46	300	10	group	airplane	539, 1384, -664
+Kunark	Combine Gate	WIZARD	24	150	7	self	dreadlands	9658, 3047, 1052
+Kunark	Ring of the Combines	DRUID	24	150	7	self	dreadlands	7717, 2484, 1051
+Kunark	Translocate: Group	WIZARD	52	600	20	someone else	same zone or chosen	
+Kunark	Translocate: Fay	WIZARD	39	225	10	someone else	gfaydark	-441, -2023, 4
+Kunark	Translocate: Tox	WIZARD	39	225	10	someone else	tox	-916, -1510, -33
+Kunark	Translocate: North	WIZARD	39	225	10	someone else	northkarana	1209, -3685, -5
+Kunark	Translocate: Combine	WIZARD	39	225	10	someone else	dreadlands	9658, 3047, 1052
+Kunark	Translocate: Nek	WIZARD	44	225	10	someone else	nektulos	-772, 432, 35
+Kunark	Translocate: Common	WIZARD	44	225	10	someone else	commons	1841, 1, -13
+Kunark	Translocate: Ro	WIZARD	44	225	10	someone else	nro	823, 1377, 14
+Kunark	Translocate: West	WIZARD	44	225	10	someone else	qey2hh1	-14815, -3569, 36
+Kunark	Translocate: Cazic	WIZARD	44	225	10	someone else	cazicthule	-466, 253, 23
+Velious	Circle of Wakening Lands	DRUID	44	300	16	group	wakening	-3032, -3040, 28
+Velious	Wakening Lands Portal	WIZARD	44	300	16	group	wakening	-3032, -3040, 28
+Velious	Iceclad Gate	WIZARD	34	150	7	self	iceclad	4925, -630, 113
+Velious	Iceclad Portal	WIZARD	34	300	16	group	iceclad	4925, -630, 113
+Velious	Translocate	WIZARD	50	200	8	someone else	same zone or chosen	
+Velious	Great Divide Portal	WIZARD	39	300	16	group	greatdivide	3651, -3766, -237
+Velious	Cobalt Scar Portal	WIZARD	44	300	16	group	cobaltscar	-1634, -1065, 299
+Velious	Ring of Iceclad	DRUID	34	150	7	self	iceclad	4925, -630, 113
+Velious	Circle of Iceclad	DRUID	34	300	16	group	iceclad	4925, -630, 113
+Velious	Circle of Great Divide	DRUID	39	300	16	group	greatdivide	3651, -3766, -237
+Velious	Circle of Cobalt Scar	DRUID	44	300	16	group	cobaltscar	-1634, -1065, 299
+Velious	Combine Portal	WIZARD	34	300	16	group	dreadlands	9658, 3047, 1052
+Velious	Circle of the Combines	DRUID	34	300	16	group	dreadlands	7717, 2484, 1051
+Velious	Egress	DRUID	52	100	5	self	same zone or chosen	
+Velious	Succor	DRUID	57	100	9	group	same zone or chosen	
+Velious	Levant	NECROMANCER	55	500	5	self	same zone or chosen	
+Velious	Abscond	WIZARD	52	100	5	self	same zone or chosen	
+Velious	Evacuate	WIZARD	57	100	9	group	same zone or chosen	
+Velious	Wind of the North	DRUID	39	300	9	group	skyfire	2732, -3186, -161
+Velious	Wind of the South	DRUID	39	300	9	group	emeraldjungle	3500, -3100, -340
+Velious	Tishan's Relocation	WIZARD	39	300	9	group	skyfire	787, -3097, -158
+Velious	Markar's Relocation	WIZARD	39	300	9	group	emeraldjungle	3504, -1259, -341
+Velious	Circle of Surefall Glade	DRUID	29	300	16	group	qrg	-391, -209, 9
+Velious	Ring of Surefall Glade	DRUID	19	150	7	self	qrg	-391, -209, 9
+Velious	Translocate: Iceclad	WIZARD	49	225	10	someone else	iceclad	4925, -630, 113
+Velious	Translocate: Great Divide	WIZARD	49	225	10	someone else	greatdivide	3651, -3766, -237
+Velious	Translocate: Wakening Lands	WIZARD	49	225	10	someone else	wakening	-3032, -3040, 28
+Velious	Translocate: Cobalt Scar	WIZARD	49	225	10	someone else	cobaltscar	-1634, -1065, 299
+Velious	Great Divide Gate	WIZARD	34	150	7	self	greatdivide	3651, -3766, -237
+Velious	Wakening Lands Gate	WIZARD	39	150	7	self	wakening	-3032, -3040, 28
+Velious	Cobalt Scar Gate	WIZARD	39	150	7	self	cobaltscar	-1634, -1065, 299
+Velious	Ring of Great Divide	DRUID	34	150	7	self	greatdivide	3651, -3766, -237
+Velious	Ring of Wakening Lands	DRUID	39	150	7	self	wakening	-3032, -3040, 28
+Velious	Ring of Cobalt Scar	DRUID	39	150	7	self	cobaltscar	-1634, -1065, 299
+Velious	Lesser Succor	DRUID	18	150	10.5	group	same zone or chosen	
+Velious	Lesser Evacuate	WIZARD	18	150	10.5	group	same zone or chosen	
+Luclin	Ring of Grimling	DRUID	19	300	10.5	self	grimling	-1170, -690, 13
+Luclin	Grimling Gate	WIZARD	20	300	10.5	self	grimling	-1170, -690, 13
+Luclin	Circle of Grimling	DRUID	29	600	24	group	grimling	-1170, -690, 13
+Luclin	Grimling Portal	WIZARD	29	600	24	group	grimling	-1170, -690, 13
+Luclin	Translocate: Grimling	WIZARD	39	450	15	someone else	grimling	-1170, -690, 13
+Luclin	Ring of Twilight	DRUID	24	300	10.5	self	twilight	-125, -656, -22
+Luclin	Twilight Gate	WIZARD	24	300	10.5	self	twilight	-125, -656, -22
+Luclin	Circle of Twilight	DRUID	34	600	24	group	twilight	-125, -656, -22
+Luclin	Twilight Portal	WIZARD	34	600	24	group	twilight	-125, -656, -22
+Luclin	Translocate: Twilight	WIZARD	44	450	15	someone else	twilight	-125, -656, -22
+Luclin	Ring of Dawnshroud	DRUID	29	300	10.5	self	dawnshroud	-996, 325, 121
+Luclin	Dawnshroud Gate	WIZARD	29	300	10.5	self	dawnshroud	-996, 325, 121
+Luclin	Circle of Dawnshroud	DRUID	39	600	24	group	dawnshroud	-996, 325, 121
+Luclin	Dawnshroud Portal	WIZARD	39	600	24	group	dawnshroud	-996, 325, 121
+Luclin	Translocate: Dawnshroud	WIZARD	49	450	15	someone else	dawnshroud	-996, 325, 121
+Luclin	Circle of the Nexus	DRUID	29	300	16	group	nexus	0, 0, -28
+Luclin	Ring of the Nexus	DRUID	19	150	7	self	nexus	0, 0, -28
+Velious	Decession	WIZARD	56	650	8	group	same zone or chosen	
+Luclin	The Nexus	WIZARD	1	0	0.1	self	nexus	0, 0, -28
+Luclin	Translocate: Nexus	WIZARD	39	225	10	someone else	nexus	0, 0, -28
+Luclin	Nexus Portal	WIZARD	29	300	16	group	nexus	0, 0, -28
+Luclin	Nexus Gate	WIZARD	20	150	7	self	nexus	0, 0, -28
+Planes of Power	Portal of Knowledge	WIZARD	1	0	0.1	self	poknowledge	411, 725, -158
+Planes of Power	Knowledge Portal	WIZARD	39	600	24	group	poknowledge	1335, -368, -125
+Planes of Power	Translocate: Knowledge	WIZARD	49	450	15	someone else	poknowledge	1335, -368, -125
+Planes of Power	Ring of Knowledge	DRUID	29	300	10.5	self	poknowledge	1335, -368, -125
+Planes of Power	Knowledge Gate	WIZARD	29	300	10.5	self	poknowledge	1335, -368, -125
+Planes of Power	Circle of Knowledge	DRUID	39	600	24	group	poknowledge	1335, -368, -125
+Velious	Teleport	WIZARD	62	750	20	someone else	same zone or chosen	
+Velious	Greater Decession	WIZARD	65	250	5.5	group	same zone or chosen	
+Velious	Circle of Stonebrunt	DRUID	29	300	16	group	stonebrunt	673, -4531, 0
+Velious	Stonebrunt Portal	WIZARD	29	300	16	group	stonebrunt	673, -4531, 0
+Velious	Ring of Stonebrunt	DRUID	24	150	7	self	stonebrunt	673, -4531, 0
+Velious	Stonebrunt Gate	WIZARD	24	150	7	self	stonebrunt	673, -4531, 0
+Velious	Translocate: Stonebrunt	WIZARD	39	225	10	someone else	stonebrunt	673, -4531, 0
+Velious	Alter Plane: Hate II	WIZARD	46	300	10	group	same zone or chosen	

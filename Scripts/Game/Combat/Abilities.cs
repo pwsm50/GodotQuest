@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using CampCheck.Game.Characters;
+using CampCheck.Game.Content;
 
 namespace CampCheck.Game.Combat;
 
@@ -89,6 +90,8 @@ public sealed class AbilityDef
     public string PetTemplateId { get; init; } = "";
     public ResistType Resist { get; init; } = ResistType.Magic;
     public string Description { get; init; } = "";
+    /// <summary>Where a travel spell leads. Gate has none, since it leads home.</summary>
+    public SpellDestination? Destination { get; init; }
     /// <summary>True for hostile effects (debuffs, DoTs, control) placed on enemies.</summary>
     public bool IsDebuff { get; init; }
 
@@ -146,6 +149,7 @@ public static class AbilityDatabase
         BuildWizard();
         BuildMagician();
         BuildEnchanter();
+        BuildTravel();
         foreach (AbilityDef ability in _all) _byId[ability.Id] = ability;
     }
 
@@ -220,6 +224,23 @@ public static class AbilityDatabase
     {
         if (_all.Any(a => string.Equals(a.Id, def.Id, StringComparison.OrdinalIgnoreCase))) return;
         _all.Add(def);
+    }
+
+    /// <summary>Gate, and the druids' and wizards' ways to other zones.</summary>
+    private static void BuildTravel()
+    {
+        foreach (var spell in ZoneExits.Spells)
+        {
+            string id = spell.Class.ToLowerInvariant() + "_" + new string(spell.Name.ToLowerInvariant().Replace(' ', '_').Where(c => c == '_' || char.IsLetterOrDigit(c)).ToArray());
+            Add(new AbilityDef
+            {
+                Id = id, Name = spell.Name, ClassName = spell.Class, Level = spell.Level, Kind = AbilityKind.Spell,
+                TargetType = spell.Group ? AbilityTarget.Group : AbilityTarget.Self, ManaCost = spell.Mana, CastTimeSeconds = spell.Cast,
+                RecastSeconds = spell.Recast, School = MagicSchool.Alteration, SkillId = nameof(MagicSchool.Alteration), Flags = ["travel"],
+                Destination = spell.At?.From(0, 0, 0, 0),
+                Description = spell.At == null ? "Takes you to your home." : $"Takes you to {ZoneExits.NameOf(spell.At.To)}.",
+            });
+        }
     }
 
     private static void AddPet(PetTemplateDef def) => _pets[def.Id] = def;

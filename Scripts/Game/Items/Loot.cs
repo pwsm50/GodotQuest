@@ -83,7 +83,7 @@ internal sealed class LootLedger(CharacterState character, CombatEngine combat, 
     }
 
     /// <summary>What a kill yields. Checks replace it to get a known result.</summary>
-    internal Func<SpawnedNpc,LootRoll> Roll {get;set;}=npc=>LootTables.Roll(zone,npc.Def,Random.Shared);
+    internal Func<SpawnedNpc,LootRoll> Roll {get;set;}=npc=>LootTables.Roll(npc.Def.HomeZone ?? zone,npc.Def,Random.Shared);
 
     internal void Kill(SpawnedNpc npc)
     {

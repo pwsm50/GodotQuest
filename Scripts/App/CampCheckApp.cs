@@ -133,6 +133,36 @@ public abstract partial class CampCheckApp : Node3D
                 catch (Exception e) { GD.Print("RAID failed "+e); GetTree().Quit(1); }
                 return;
             }
+            string zoneLines = OS.GetEnvironment("CAMP_CHECK_ZONELINES_ONLY");
+            if (zoneLines != "")
+            {
+                try
+                {
+                    bool passed = ZoneLineChecks.RunRules();
+                    if (zoneLines != "1")
+                    {
+                        bool travel = zoneLines == "travel";
+                        await StartWorldAsync(opts,false,CreateDefaultDraft(),travel ? "gfaydark" : zoneLines,null,"Zone line checks");
+                        if (_session?.Gameplay is not {} lineGame) { GetTree().Quit(1); return; }
+                        await ToSignal(GetTree().CreateTimer(.4),SceneTreeTimer.SignalName.Timeout);
+                        // The checks only listen to what the lines ask for.
+                        _changingZone = !travel;
+                        if (!travel) passed &= await ZoneLineChecks.RunZone(lineGame,_session);
+                        else
+                        {
+                            lineGame.Travel(ZoneExits.Of("gfaydark")[3].From(0,0,0,300));
+                            for (int i = 0; i < 600 && (_changingZone || _session?.ZoneCode != "butcher"); i++) await ToSignal(GetTree().CreateTimer(.1),SceneTreeTimer.SignalName.Timeout);
+                            var at = EqZoneMapper.TryLoad(_session!.AssetsRoot,"butcher",_session!.Meta.UnitScale)!.ToWorld(-3082,-1320,1);
+                            float off = _session.Player!.GlobalPosition.DistanceTo(at);
+                            passed &= _session.ZoneCode == "butcher" && off < 3f;
+                            GD.Print($"ZONELINES travel: in {_session.ZoneCode}, {off:0.0} m from the landing");
+                        }
+                    }
+                    GetTree().Quit(passed ? 0 : 1);
+                }
+                catch (Exception e) { GD.Print("ZONELINES failed "+e); GetTree().Quit(1); }
+                return;
+            }
             string factions = OS.GetEnvironment("CAMP_CHECK_FACTION_ONLY");
             if (factions != "")
             {
@@ -150,6 +180,25 @@ public abstract partial class CampCheckApp : Node3D
                     GetTree().Quit(passed ? 0 : 1);
                 }
                 catch (Exception e) { GD.Print("FACTION failed "+e); GetTree().Quit(1); }
+                return;
+            }
+            string quests = OS.GetEnvironment("CAMP_CHECK_QUESTS_ONLY");
+            if (quests != "")
+            {
+                try
+                {
+                    bool passed = true;
+                    if (quests == "1") passed = QuestChecks.RunRules();
+                    else
+                    {
+                        await StartWorldAsync(opts,false,CreateDefaultDraft(),quests,null,"Quest checks");
+                        if (_session?.Gameplay is not {} questGame) { GetTree().Quit(1); return; }
+                        await ToSignal(GetTree().CreateTimer(.4),SceneTreeTimer.SignalName.Timeout);
+                        passed = QuestChecks.RunZone(questGame,_session);
+                    }
+                    GetTree().Quit(passed ? 0 : 1);
+                }
+                catch (Exception e) { GD.Print("QUESTS failed "+e); GetTree().Quit(1); }
                 return;
             }
             string mobClass = OS.GetEnvironment("CAMP_CHECK_MOBCLASS_ONLY");
@@ -214,6 +263,16 @@ public abstract partial class CampCheckApp : Node3D
                 bool shown = !DisplayServer.GetName().Equals("headless",StringComparison.OrdinalIgnoreCase);
                 try { await InventoryChecks.Run(bagGame,name => shown ? CaptureAsync(name) : Task.CompletedTask); GetTree().Quit(0); }
                 catch (Exception e) { GD.Print("INV failed "+e); GetTree().Quit(1); }
+                return;
+            }
+            string summons = OS.GetEnvironment("CAMP_CHECK_SUMMON_ONLY");
+            if (summons != "")
+            {
+                await StartWorldAsync(opts,false,CreateDefaultDraft(),summons == "1" ? "gfaydark" : summons,null,"Summoning checks");
+                if (_session?.Gameplay is not {} summonGame) { GetTree().Quit(1); return; }
+                bool shown = DisplayServer.GetName() != "headless";
+                try { await SummonChecks.Run(summonGame,_session,name => shown ? CaptureAsync(name) : Task.CompletedTask); GetTree().Quit(0); }
+                catch (Exception e) { GD.Print("SUMMON failed "+e); GetTree().Quit(1); }
                 return;
             }
             if (OS.GetEnvironment("CAMP_CHECK_GIVE_ONLY") == "1")
@@ -949,6 +1008,7 @@ public abstract partial class CampCheckApp : Node3D
         await StartWorldAsync(opts, false, confirmed, selected?.Zone, null, "ENTERING WORLD");
         if (_session?.Gameplay == null) return;
         selected?.Restore(_session);
+        if (selected == null) _session.Gameplay.GiveStartingNote();
         _save = selected ?? new CharacterSave();
         _session.Gameplay.BindChat(_save.Id);
         _session.Gameplay.RestoreWorld(WorldSave.DirectoryPath, _save.Id);
@@ -1362,12 +1422,8 @@ public abstract partial class CampCheckApp : Node3D
         var world = _session;
         world.Gameplay.WorldChanged += () => _worldChanged = true;
         world.Gameplay.DebugTravelRequested += zone => _ = DebugTravelAsync(world, zone);
-        world.Gameplay.SpellTravelRequested += (zone, place) => _ = SpellTravelAsync(world, zone, place);
-        world.Gameplay.DebugCharacterRequested += next => _ = ChangeZoneAsync(new ZoneLineDef
-        {
-            Id = "debug-character", ToZone = world.ZoneCode, ToZoneName = world.Meta.ZoneName
-        }, next);
-        _session.Gameplay.ZoneChangeRequested += line => _ = ChangeZoneAsync(line);
+        world.Gameplay.TravelRequested += (zone, place) => _ = TravelAsync(world, zone, place);
+        world.Gameplay.DebugCharacterRequested += next => _ = ChangeZoneAsync(world.ZoneCode, world.Meta.ZoneName, next);
     }
 
     private async Task DebugTravelAsync(WorldSession world, EqZoneRef zone)
@@ -1379,10 +1435,10 @@ public abstract partial class CampCheckApp : Node3D
             panel.Report($"{zone.Name} ready.", false);
             if (!world.Gameplay.Escape.DebugEnabled) return;
         }
-        await ChangeZoneAsync(new ZoneLineDef { Id = "debug", ToZone = zone.Code, ToZoneName = zone.Name });
+        await ChangeZoneAsync(zone.Code, zone.Name);
     }
 
-    private async Task SpellTravelAsync(WorldSession world, string code, SpellDestination? place)
+    private async Task TravelAsync(WorldSession world, string code, SpellDestination? place)
     {
         if (_changingZone || _preparing || world != _session || world.Gameplay is not { } game) return;
         if (!EqAssetsIndex.Load(world.AssetsRoot).Zones.TryGetValue(code, out EqZoneRef? zone))
@@ -1391,7 +1447,7 @@ public abstract partial class CampCheckApp : Node3D
             return;
         }
         if (!CacheLayout.IsCacheCurrent(world.CacheRoot, code) && !await PrepareZoneAsync(world, zone, (text, _) => game.ShowMessage(text, 5.0))) return;
-        await ChangeZoneAsync(new ZoneLineDef { Id = place == null ? "gate" : "spell", ToZone = code, ToZoneName = zone.Name }, arrival: place, toHome: place == null);
+        await ChangeZoneAsync(code, zone.Name, arrival: place, toHome: place == null);
     }
 
     private bool _preparing;
@@ -1429,7 +1485,7 @@ public abstract partial class CampCheckApp : Node3D
         return world == _session && !_changingZone;
     }
 
-    private async Task ChangeZoneAsync(ZoneLineDef line, CharacterDraft? next = null, SpellDestination? arrival = null, bool toHome = false)
+    private async Task ChangeZoneAsync(string to, string name, CharacterDraft? next = null, SpellDestination? arrival = null, bool toHome = false)
     {
         if (_changingZone || _session == null || _opts == null) return;
         if (!SaveNow()) return;
@@ -1450,14 +1506,13 @@ public abstract partial class CampCheckApp : Node3D
         float yaw = _session.Player?.FacingYaw ?? 0;
         try
         {
-            GD.Print($"EverQuest: zone travel -> {line.ToZone} via {line.Id}");
-            _loading = new LoadingScreen($"TRAVELLING TO {line.ToZoneName.ToUpperInvariant()}");
+            GD.Print($"EverQuest: zone travel -> {to}");
+            _loading = new LoadingScreen($"TRAVELLING TO {name.ToUpperInvariant()}");
             AddChild(_loading);
             _session.DisposeWorld();
             await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
             _session = null;
-            _session = await WorldSession.BuildAsync(this, opts, false, _loading, draft, line.ToZone,
-                toHome ? null : new Vector2(line.DestinationOffsetX, line.DestinationOffsetZ));
+            _session = await WorldSession.BuildAsync(this, opts, false, _loading, draft, to, toHome ? null : Vector2.Zero);
             _loading.QueueFree();
             _loading = null;
             WireGameplay();
@@ -1468,7 +1523,7 @@ public abstract partial class CampCheckApp : Node3D
             }
             snapshot?.Restore(_session, travel: next == null);
             if (arrival != null && _session.Gameplay?.Arrive(arrival) == false)
-                GD.Print($"EverQuest: no map to place the arrival in {line.ToZone}; using the zone's middle.");
+                GD.Print($"EverQuest: no map to place the arrival in {to}; using the zone's middle.");
             if (_save != null)
             {
                 _session.Gameplay!.BindChat(_save.Id);
@@ -1483,7 +1538,7 @@ public abstract partial class CampCheckApp : Node3D
         catch (Exception ex)
         {
             GD.PrintErr("EverQuest zone travel failed: " + ex);
-            _loading?.ShowError("Could not travel through the zone line.", ex.Message);
+            _loading?.ShowError("Could not travel to the other zone.", ex.Message);
             Console.Error.WriteLine("CAMP_CHECK_ZONE_TRAVEL_FAILED: " + ex.Message);
         }
         finally

@@ -1,0 +1,17 @@
+{"zone":"gukbottom","source":"TAKP alkabor_2026-11-18","id":66,"name":"Ruins of Old Guk",
+"types":{
+
+},
+"groups":{
+
+},
+"grids":{
+
+},
+"ground":[
+{"i":14363,"n":1,"box":[-477,-477,1649,1649],"z":-82,"s":360},
+{"i":14354,"n":1,"box":[-676,-676,1153,1153],"z":-122,"s":360}
+],
+"points":[
+
+]}

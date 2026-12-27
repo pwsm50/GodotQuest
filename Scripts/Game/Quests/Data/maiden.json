@@ -1,0 +1,18 @@
+{"zone":"maiden","source":"TAKP alkabor_2026-11-18","id":173,"name":"The Maiden's Eye",
+"types":{
+"173003":{"n":"a mind burrower","m":"hum","k":"Mob","lv":52,"sz":3,"hp":12500,"d":[48,138,20],"w":0.5,"r":100,"lx":56,"t":1,"f":1378},
+"173005":{"n":"a reanimated drudge","m":"ske","k":"Mob","lv":52,"sz":6,"hp":12500,"d":[48,138,20],"w":0.5,"r":100,"lx":56,"f":1378},
+"173007":{"n":"a vampyre bat","m":"bat","k":"Mob","lv":46,"sz":6,"hp":7550,"d":[48,149,22],"w":0.5,"r":100,"lx":50,"t":1,"f":1378}
+},
+"groups":{
+
+},
+"grids":{
+
+},
+"ground":[
+
+],
+"points":[
+
+]}

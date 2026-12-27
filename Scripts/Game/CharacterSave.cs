@@ -93,6 +93,8 @@ public sealed class CharacterSave
     public string[] Gems { get; set; } = [];
     /// <summary>Earned standing by faction number, without race, class and deity. Missing in older saves.</summary>
     public Dictionary<int,int>? Factions { get; set; }
+    /// <summary>EverQuest's own quests: marks, keys and journal notes. Missing in older saves.</summary>
+    public Quests.QuestRecord? QuestRecord { get; set; }
     public Dictionary<string,int[]> Quests { get; set; } = new();
     public string[] Completed { get; set; } = [];
     public ActiveEffect[] Effects { get; set; } = [];
@@ -137,6 +139,7 @@ public sealed class CharacterSave
         Skills = new(c.Skills);
         Abilities = new(c.KnownAbilitySources);
         Factions = game.Factions.Snapshot();
+        QuestRecord = game.QuestRecord;
         Hotbars = game.ActionBar.Snapshot();
         Melody = game.Combat.MelodySlots.ToArray();
         DebugAbilities = c.AllAbilities;
@@ -156,6 +159,7 @@ public sealed class CharacterSave
         g.Character.SetAllAbilities(DebugEnabled && DebugAbilities);
         (g.OtherHotbars,g.OtherMelody) = (OtherHotbars ?? [],OtherMelody ?? []);
         g.Factions.Restore(Factions);
+        g.RestoreQuests(QuestRecord);
         g.Combat.AddCoins(Copper);
         g.Loot.Restore(ZoneLoot.GetValueOrDefault(world.ZoneCode)??[],LootRules);
         g.Combat.RestoreCompanionAndCooldowns(Pet,Cooldowns);

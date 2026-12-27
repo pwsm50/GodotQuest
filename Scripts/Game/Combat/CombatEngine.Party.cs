@@ -114,7 +114,8 @@ public sealed partial class CombatEngine
     {
         mob.Holder = AsHolder;
         mob.AggroPet = false;
-        AddMob(mob);
+        // The player's engine has every mob of the zone already.
+        if (_world != null) AddMob(mob);
     }
 
     /// <summary>A taunt puts the character just above everyone else. It may fail against someone else's mob.</summary>

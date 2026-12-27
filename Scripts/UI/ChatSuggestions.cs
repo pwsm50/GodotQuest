@@ -1,3 +1,5 @@
+using CampCheck.Game;
+using CampCheck.Game.Content;
 using CampCheck.Game.Items;
 using Godot;
 using static CampCheck.UI.Folio;
@@ -7,12 +9,19 @@ namespace CampCheck.UI;
 internal partial class ChatUI
 {
     private static readonly string[] Commands = (
-        "help ? kill give bot summongroup summonraid invite kick leave groupcreate raidcreate raidinvite raidkick groupleader raiddisband raidloot raid rs loot lootrules macros macro stopmacro moblog logmob moblogclear clearmoblog logs log " +
+        "help ? kill give bot summonmob summongroup summonraid invite kick leave groupcreate raidcreate raidinvite raidkick groupleader raiddisband raidloot raid rs loot lootrules macros macro stopmacro moblog logmob moblogclear clearmoblog logs log " +
         "say s em me emote sh shout ooc auc auction g gsay group gu guildsay t tell hail h " +
         "newchat renamechat clear tar target con consider faction factions assist ass attack autoattack cast doability melody stopsong " +
         "sit stand duck book inventory map journal loc location who w time random ran roll camp " +
         "1 2 3 4 5 6 7 8 9 10 11 12").Split(' ').Select(c=>"/"+c).ToArray();
-    private const string Give="/give ";
+    // Commands that take a name out of a long list.
+    private static readonly (string Command,Func<INameSearch> List)[] Named=[("/give ",()=>ItemSearch.Catalog),("/summonmob ",()=>MobCatalog.Catalog)];
+    private static (string Command,INameSearch List,string Name)? Lookup(string text)
+    {
+        foreach(var (command,list) in Named)
+            if(text.StartsWith(command,StringComparison.OrdinalIgnoreCase)) return (command,list(),text[command.Length..]);
+        return null;
+    }
     private const int MostItems=200;
     internal Func<IEnumerable<string>>? MacroNames;
     private readonly List<string> _matches=new();
@@ -37,13 +46,7 @@ internal partial class ChatUI
     internal static IEnumerable<string> Match(string prefix,IEnumerable<string>? names=null)
     {
         if(!prefix.StartsWith('/')) return [];
-        if(prefix.StartsWith(Give,StringComparison.OrdinalIgnoreCase))
-        {
-            string item=prefix[Give.Length..];
-            // Nothing is left to complete once a full name is followed by a space or a count.
-            bool complete=item.EndsWith(' ') ? ItemSearch.Catalog.Named(item)!=null : ItemSearch.Catalog.Named(item)==null && ItemSearch.Catalog.Exact(item)!=null;
-            return complete ? [] : ItemSearch.Catalog.Find(item,MostItems,out _).Select(e=>Give+e.Label);
-        }
+        if(Lookup(prefix) is var (command,list,name)) return list.Suggest(name,MostItems).Select(label=>command+label);
         var options=prefix.StartsWith("/macro ",StringComparison.OrdinalIgnoreCase)
             ? (names??[]).Select(n=>"/macro "+n)
             : Commands.AsEnumerable();
@@ -60,8 +63,9 @@ internal partial class ChatUI
 
     private static string Hint(string cmd)=>cmd switch
     {
-        _ when cmd.StartsWith(Give)=>ItemSearch.Catalog.Named(cmd[Give.Length..])?.Item.ItemType ?? "",
+        _ when Lookup(cmd) is var (_,list,name)=>list.HintFor(name),
         "/give"=>"debug · item name [count]",
+        "/summonmob"=>"debug · any creature by name [count]",
         "/macro"=>"name · run saved macro",
         "/macros"=>"open editor",
         "/stopmacro"=>"cancel sequence",
@@ -101,8 +105,8 @@ internal partial class ChatUI
             if(!row.Visible) continue;
             bool active=_first+i==_selected;
             string c=_matches[_first+i];
-            // The rows are narrow, so a list of items leaves out the command.
-            row.Text=(active?"  ›  ":"     ")+(c.StartsWith(Give) ? c[Give.Length..] : c)+"     "+Hint(c);
+            // The rows are narrow, so a list of names leaves out the command.
+            row.Text=(active?"  ›  ":"     ")+(Lookup(c)?.Name ?? c)+"     "+Hint(c);
             row.AddThemeColorOverride("font_color",new Color(active ? Gold : White));
             row.AddThemeStyleboxOverride("normal",Style(active?"30291f":"00000000","00000000",6,0));
         }
@@ -124,10 +128,9 @@ internal partial class ChatUI
         if(e is InputEventKey {Pressed:true} k)
         {
             if(k.Keycode==Key.Tab) { Complete(); return true; }
-            // Enter gives the item that was typed, or first fills in the highlighted one.
+            // Enter takes the name that was typed, or first fills in the highlighted one.
             string text=_active.Input.Text;
-            if(k.Keycode is Key.Enter or Key.KpEnter && text.StartsWith(Give,StringComparison.OrdinalIgnoreCase) &&
-                (_selected>0 || ItemSearch.Catalog.Resolve(text[Give.Length..])==null)) { Complete(); return true; }
+            if(k.Keycode is Key.Enter or Key.KpEnter && Lookup(text) is var (_,list,name) && (_selected>0 || !list.CanResolve(name))) { Complete(); return true; }
             change=k.Keycode switch { Key.Down=>1,Key.Up=>-1,Key.Pagedown=>7,Key.Pageup=>-7,_=>0 };
         }
         if(e is InputEventMouseButton {Pressed:true} m && _suggest.GetGlobalRect().HasPoint(m.Position))

@@ -1,0 +1,16 @@
+{"zone":"paw","source":"TAKP alkabor_2026-11-18","id":18,"name":"Lair of the Splitpaw",
+"types":{
+"18032":{"n":"Ghanex the Resurrected","m":"gnn","k":"Mob","lv":18,"sz":6,"hp":315,"d":[3,38,30],"w":0.5,"r":30,"t":3,"f":771}
+},
+"groups":{
+
+},
+"grids":{
+
+},
+"ground":[
+{"i":1695,"n":1,"box":[-16,-16,690,690],"z":-28,"s":3600}
+],
+"points":[
+
+]}

@@ -203,7 +203,7 @@ public partial class ContentWorldRenderer : Node3D
     {
         string code = def.ModelCode.Trim().ToLowerInvariant();
         if (code.Length == 0) return _fallbackTemplate;
-        int skin = RegionalSkin(_runtime.Zone.ZoneCode,code,def.Name);
+        int skin = RegionalSkin(def.HomeZone ?? _runtime.Zone.ZoneCode,code,def.Name);
         if (skin==0) skin=def.Creature?.Texture ?? def.Outfit;
         int face=code=="hum" && def.Name=="Priest of Discord" ? 4 : 0;
         int head=face>0 ? 0 : def.Creature?.Head ?? 0;

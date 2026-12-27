@@ -1,0 +1,324 @@
+era	zone	object	x, y, z	key item	leads to	arrival x, y, z	heading
+Planes of Power	tox	POKTELE500	-583, 2325, -48		poknowledge	36, 662, -157	256
+Luclin	blackburrow	ACRUBY301	150, 165, -150		jaggedpine	2730, 270, -2	84
+Luclin	blackburrow	COMTORCH304	150, 165, -159		jaggedpine	2730, 270, -2	84
+Planes of Power	poknowledge	POKRVPORT500	1228, 909, -156		misty	-1260, -513, 9	259
+Planes of Power	poknowledge	POKKELPORT500	884, 908, -156		gfaydark	-734, -188, -3	430
+Planes of Power	poknowledge	POKKALPORT500	475, 909, -156		butcher	-523, 1726, -1	45
+Planes of Power	poknowledge	POKHALPORT500	132, 909, -156		everfrost	-31, 2835, -62	453
+Planes of Power	poknowledge	POKFELPORT500	37, 812, -156		gfaydark	-1824, -2223, -1	244
+Planes of Power	poknowledge	POKERPORT500	36, 594, -156		tox	-538, 2327, -42	375
+Planes of Power	poknowledge	POKTNPORT500	-76, 461, -156		nexus	442, 48, -29	135
+Planes of Power	poknowledge	POKTGDPORT500	-236, 459, -156		greatdivide	-1811, -41, 391	0
+Planes of Power	poknowledge	POKSHPORT500	-332, 364, -156		shadeweaver	-2433, -2970, -215	236
+Planes of Power	poknowledge	POKQNSPORT500	-332, 148, -156		qeynos2	487, 219, 2	267
+Planes of Power	poknowledge	POKPTPORT500	-332, -148, -156		potranquility	-1463, 774, -878	131
+Planes of Power	poknowledge	POKFVPORT500	-332, -364, -156		firiona	4673, -455, 9	128
+Planes of Power	poknowledge	POKFPTPORT500	-235, -461, -156		freportw	76, -658, -32	255
+Planes of Power	poknowledge	POKAAPORT500	-76, -460, -156		steamfont	931, -1329, -109	248
+Planes of Power	poknowledge	POKOVPORT500	872, -897, -159		overthere	1888, 3133, -51	128
+Planes of Power	poknowledge	POKCABPORT500	36, -597, -156		fieldofbone	1845, -2980, 11	259
+Planes of Power	poknowledge	POKGROPORT500	47, -801, -159		innothule	-40, -706, -25	216
+Planes of Power	poknowledge	POKNRKPORT500	132, -909, -156		nektulos	-349, 705, -4	20
+Planes of Power	poknowledge	POKOGPORT500	444, -907, -156		feerrott	-163, 908, -7	248
+Planes of Power	poknowledge	POKPPORT500	1216, -897, -159		tox	272, -2347, -47	116
+Luclin	qrg	ACRUBY301	-513, 36, 48		jaggedpine	1790, 1315, -13	128
+Planes of Power	tox	POKTELE500	296, -2344, -50		poknowledge	1227, -840, -157	257
+Planes of Power	steamfont	POKTELE500	934, -1373, -112		poknowledge	-76, -401, -157	255
+Planes of Power	everfrost	POKTELE500	-78, 2887, -64		poknowledge	131, 846, -157	511
+Planes of Power	misty	POKTELE500	-1263, -560, 7		poknowledge	1227, 830, -157	511
+Planes of Power	nexus	POKTELE500	482, 45, -31		poknowledge	-76, 381, -158	1
+Planes of Power	gfaydark	POKTELE500	-1821, -2261, -2		poknowledge	97, 812, -157	380
+Planes of Power	gfaydark	POKTELE500	-758, -174, -4		poknowledge	882, 838, -157	2
+Planes of Power	innothule	POKTELE500	-30, -729, -29		poknowledge	95, -812, -157	384
+Classic	airplane	AIRPORT	533, 1614, -687	20919	airplane	574, 1463, -765	250
+Classic	airplane	AIRPORT	371, 1360, -686	20912	airplane	-434, -103, -359	231
+Classic	airplane	AIRPORT	234, 185, -118	20914	airplane	-781, 1185, 130	231
+Classic	airplane	AIRPORT	-578, -463, -363	20913	airplane	320, 564, -55	0
+Classic	airplane	AIRPORT	-344, 493, 124	20915	airplane	1089, -884, 412	231
+Classic	airplane	AIRPORT	725, -189, 406	20916	airplane	306, -750, 772	231
+Classic	airplane	AIRPORT	411, -1184, 766	20917	airplane	-471, -984, 1013	231
+Classic	airplane	AIRPORT	-1340, -717, 1007	20918	airplane	-1294, -262, 1221	231
+Classic	airplane	AIRPORT	841, 1419, -687	20911	airplane	1108, 516, -8	231
+Classic	airplane	AIRPORT	1174, 456, -7	20912	airplane	-434, -103, -359	231
+Planes of Power	feerrott	POKTELE500	-161, 867, -10		poknowledge	444, -844, -157	255
+Planes of Power	freportw	POKTELE500	77, -682, -35		poknowledge	-234, -406, -157	258
+Planes of Power	qeynos2	POKTELE500	484, 184, 0		poknowledge	-289, 147, -157	383
+Planes of Power	fieldofbone	POKTELE500	1844, -3011, 8		poknowledge	36, -655, -156	1
+Planes of Power	firiona	POKTELE500	4717, -455, 10		poknowledge	-279, -363, -157	383
+Luclin	jaggedpine	ACRUBY301	2703, 271, 13		blackburrow	155, 155, -155	255
+Luclin	jaggedpine	DSROCK301	3753, -524, -32		blackburrow	155, 155, -155	255
+Luclin	jaggedpine	DSROCK301	3753, -524, -32		blackburrow	155, 155, -155	255
+Luclin	jaggedpine	DSROCK301	3756, -519, -8		blackburrow	155, 155, -155	255
+Luclin	jaggedpine	DSROCK302	3753, -642, -29		blackburrow	155, 155, -155	255
+Luclin	jaggedpine	DSROCK301	3754, -647, -15		blackburrow	155, 155, -155	255
+Luclin	jaggedpine	DSROCK302	3755, -596, -37		blackburrow	155, 155, -155	255
+Luclin	jaggedpine	DSROCK302	3755, -588, -36		blackburrow	155, 155, -155	255
+Luclin	jaggedpine	DSROCK302	3757, -539, -32		blackburrow	155, 155, -155	255
+Luclin	jaggedpine	DSROCK301	3757, -504, -32		blackburrow	155, 155, -155	255
+Luclin	jaggedpine	DSROCK301	3757, -618, -6		blackburrow	155, 155, -155	255
+Luclin	jaggedpine	DSROCK302	3757, -637, -30		blackburrow	155, 155, -155	255
+Luclin	jaggedpine	DSROCK301	3751, -512, -33		blackburrow	155, 155, -155	255
+Luclin	jaggedpine	DSROCK302	3753, -534, -32		blackburrow	155, 155, -155	255
+Luclin	jaggedpine	DSROCK301	3756, -580, -35		blackburrow	155, 155, -155	255
+Luclin	jaggedpine	DSROCK302	3757, -605, -35		blackburrow	155, 155, -155	255
+Luclin	jaggedpine	DSROCK301	3759, -623, -32		blackburrow	155, 155, -155	255
+Luclin	jaggedpine	DSROCK301	3753, -507, -32		blackburrow	155, 155, -155	255
+Luclin	jaggedpine	DSROCK301	3757, -577, -35		blackburrow	155, 155, -155	255
+Luclin	jaggedpine	DSROCK302	3759, -613, -34		blackburrow	155, 155, -155	255
+Luclin	jaggedpine	DSROCK301	3761, -642, -29		blackburrow	155, 155, -155	255
+Luclin	jaggedpine	ACRUBY301	1818, 1323, -4		qrg	-511, 66, 42	0
+Planes of Power	overthere	POKTELE500	1938, 3135, -53		poknowledge	884, -840, -157	254
+Kunark	overthere	HOWLER	1545, 87, -714	20600	charasis	0, 0, -2	231
+Kunark	skyfire	DRAGGRAVE100	2979, 2813, 16	20884	veeshan	1680, 40, 32	231
+Kunark	timorous	KURBRAZIER100	4425, -12322, -283		cabwest	767, -783, 8	231
+Kunark	timorous	FREPORTBRAZIER	4369, -12317, -283		freporte	-950, -14, -52	231
+Kunark	timorous	SACBOWLFIRE	4325, -12320, -278		halas	0, 0, 3	231
+Kunark	timorous	FAYBRAZIER	4302, -12296, -283		felwithea	94, -25, 3	231
+Kunark	timorous	KELBRAZ	4302, -12250, -283		gfaydark	10, -20, 0	231
+Kunark	timorous	NERBRAZIER	4301, -12204, -283		neriakb	-500, 3, -10	231
+Kunark	timorous	ERBRAZIER	4330, -12189, -283		erudnext	0, 0, 20	231
+Kunark	timorous	OGBRAZIER	4373, -12190, -283		oggok	-99, -345, 4	231
+Kunark	timorous	CAMPFIRE	4415, -12193, -283		grobb	0, -100, 3	231
+Kunark	timorous	TIKI	4436, -12220, -283		rivervale	0, 0, 4	231
+Kunark	timorous	AKALIGHT1	4437, -12257, -283		akanon	-35, 47, 4	231
+Kunark	timorous	KALBRAZ	4439, -12299, -283		kaladima	-2, -18, 3	231
+Kunark	trakanon	HOWLER	-4764, -1573, -474	20883	sebilis	-1, 248, 41	257
+Kunark	veeshan	VETELE101	-1292, -1069, 280		airplane	684, 1379, -647	462
+Kunark	veeshan	VETELE101	-484, 1181, 674		skyfire	785, -3095, -158	462
+Kunark	veeshan	VETELE101	1307, 1291, 760		swampofnohope	-3978, 661, 198	462
+Kunark	veeshan	VETELE101	-130, 1342, 440		freporte	-944, -169, -64	256
+Velious	cobaltscar	TFSWITCH200	890, -662, 394		skyshrine	-328, 449, 44	0
+Velious	eastwastes	SHRINEGLOBE202	13, -7251, 158	27265	sleeper	-37, -13, 3	128
+Velious	eastwastes	TELECRYS200	478, -4078, 142		crystal	303, 487, -74	384
+Velious	eastwastes	ICROCK203C	3517, -1501, 117		crystal	303, 487, -74	384
+Velious	eastwastes	ICROCK203C	3532, -1501, 119		crystal	303, 487, -74	384
+Velious	frozenshadow	MIRROR200	-411, 312, 2		frozenshadow	-320, 725, 12	0
+Velious	frozenshadow	MIRROR200	516, 1157, 68		iceclad	2739, 1786, 113	92
+Velious	frozenshadow	MIRROR200	-401, 1312, 49		frozenshadow	-490, 175, 2	0
+Velious	frozenshadow	MIRROR200	-312, 1200, -10		iceclad	2739, 1786, 113	92
+Velious	frozenshadow	MIRROR200	-173, 154, 221		iceclad	2739, 1786, 113	92
+Velious	frozenshadow	MIRROR200	-23, 1175, 185		iceclad	2739, 1786, 113	92
+Velious	frozenshadow	BRAZIER200	175, 987, 117		frozenshadow	170, 755, 175	0
+Velious	frozenshadow	MIRROR200	6, 271, 355		iceclad	2739, 1786, 113	92
+Velious	frozenshadow	MIRROR200	789, 634, 12		iceclad	2739, 1786, 113	92
+Velious	frozenshadow	MIRROR200	202, 81, 4		iceclad	2739, 1786, 113	92
+Planes of Power	greatdivide	POKTELE500	-1811, 15, 389		poknowledge	-235, 393, -157	405
+Velious	iceclad	FRZSHDENT200	2876, 1725, 115		frozenshadow	200, 100, 0	0
+Velious	mischiefplane	JNTREE104	-405, 1247, 266		mischiefplane	77, 335, 170	255
+Velious	mischiefplane	BRISPORT202	-39, 340, 178		mischiefplane	-127, 687, 175	0
+Velious	mischiefplane	CHANDALIER200	230, 222, 172		mischiefplane	77, 335, 170	255
+Velious	mischiefplane	POMDOOR200	-153, 647, 175		mischiefplane	-127, 687, 175	0
+Velious	mischiefplane	POMDOOR200	-133, 647, 175		mischiefplane	-127, 687, 175	383
+Velious	mischiefplane	POMDOOR200	-87, 662, 175		mischiefplane	-127, 760, 175	0
+Velious	mischiefplane	POMDOOR200	-113, 647, 175		mischiefplane	-127, 687, 175	128
+Velious	mischiefplane	POMDOOR200	-87, 682, 175		mischiefplane	-127, 687, 175	127
+Velious	mischiefplane	BRISPORT202	257, 160, 177		mischiefplane	114, 230, 175	135
+Velious	mischiefplane	POMTHRONE200	-821, 820, 125		mischiefplane	77, 335, 170	255
+Velious	mischiefplane	POMTHRONE200	-1099, 820, 125		mischiefplane	421, 1428, -5	322
+Velious	mischiefplane	BRISPORT202	270, 734, 147		mischiefplane	114, 712, 147	383
+Velious	mischiefplane	SLTOME200	-733, 722, 115		mischiefplane	114, 712, 147	127
+Velious	mischiefplane	POMDOOR200	-169, 673, 175		mischiefplane	-127, 687, 175	128
+Velious	mischiefplane	POMDOOR200	-169, 693, 175		mischiefplane	-127, 687, 175	383
+Velious	mischiefplane	POMDOOR200	-169, 713, 175		mischiefplane	-127, 687, 175	255
+Velious	mischiefplane	POMDOOR200	-122, 729, 175		mischiefplane	-127, 687, 175	128
+Velious	mischiefplane	POMDOOR200	-142, 729, 175		mischiefplane	-127, 687, 175	0
+Velious	mischiefplane	POMDOOR200	-102, 728, 175		mischiefplane	-127, 687, 175	383
+Velious	mischiefplane	POMDOOR200	-86, 702, 175		mischiefplane	-127, 687, 175	255
+Velious	mischiefplane	BRISPORT202	-128, 755, 178		mischiefplane	-390, 95, 120	510
+Velious	mischiefplane	PURPTREE200	-354, -1017, 91		cobaltscar	0, 0, 0	0
+Velious	mischiefplane	BRISPORT202	-187, 63, 118		mischiefplane	-6, 83, 115	255
+Velious	mischiefplane	POMTORCH200	-28, 41, 123		mischiefplane	-180, 112, 115	0
+Velious	mischiefplane	ERPLANT4	-155, 152, 118		mischiefplane	-415, 1520, 270	255
+Velious	mischiefplane	BRISPORT202	-187, 133, 118		mischiefplane	-180, 80, 115	255
+Velious	mischiefplane	BOOKREG200	-115, 232, 119		mischiefplane	-930, 280, 115	0
+Velious	mischiefplane	POMTORCH200	-930, 271, 123		mischiefplane	-390, 95, 120	510
+Velious	mischiefplane	BOOKREG200	-826, 44, 119		mischiefplane	290, 390, 120	0
+Velious	mischiefplane	ERPLANT3	399, 1443, -10		mischiefplane	-390, 95, 120	510
+Velious	mischiefplane	BRISPORT200	-470, 1902, 0		mischiefplane	-127, 687, 175	0
+Velious	mischiefplane	POMCHESS201	151, 681, 179		mischiefplane	-960, 620, 125	0
+Velious	mischiefplane	JNTREE104	-399, 1465, 271		mischiefplane	-930, 95, 120	510
+Velious	necropolis	ELECTMONU201	2002, -100, 0		westwastes	508, -2867, -196	386
+Velious	skyshrine	SKYSYM200	1974, 2460, -140		skyshrine	-326, 425, 44	231
+Velious	skyshrine	SKYTOME200	231, 120, 0		skyshrine	-326, 425, 44	231
+Velious	skyshrine	SKYJEWEL200	1273, 1999, 31		skyshrine	660, -60, 4	129
+Velious	skyshrine	SKYJEWEL201	1274, 2064, 31		skyshrine	-326, 425, 44	231
+Velious	skyshrine	SKYGLOBE200	793, 740, 367		skyshrine	1198, 1231, 4	231
+Velious	skyshrine	SKYGLOBE200	-1084, 1964, 36		skyshrine	660, -60, 4	0
+Velious	skyshrine	SSHRINEWAL200	-910, 144, 230		skyshrine	660, -60, 4	0
+Velious	sleeper	ELECTMONU201	-80, -13, 0		eastwastes	133, -7279, 161	204
+Velious	templeveeshan	MINIPOM200	-705, 1275, 125		mischiefplane	-395, -1410, 115	0
+Velious	wakening	POGTREE200	-1069, 468, -25		growthplane	3019, -2493, -21	256
+Velious	westwastes	ELECTMONU200	698, 1452, -200		templeveeshan	-499, -2025, -44	211
+Velious	westwastes	ELECTMONU200	466, -2861, -200		necropolis	1976, -86, 4	425
+Luclin	echo	EROCKS302	1033, 1156, -129		fungusgrove	-1145, -2328, -308	128
+Luclin	echo	EROCKS302	1036, 1140, -128		fungusgrove	-1145, -2328, -308	128
+Luclin	echo	EROCKS302	1035, 1132, -125		fungusgrove	-1145, -2328, -308	128
+Luclin	echo	EROCKS302	1036, 1148, -129		fungusgrove	-1145, -2328, -308	128
+Luclin	echo	EROCKS302	1034, 1162, -129		fungusgrove	-1145, -2328, -308	128
+Luclin	echo	EROCKS302	1035, 1155, -129		fungusgrove	-1145, -2328, -308	128
+Luclin	fungusgrove	TSFUNGTRANS301	2357, 1957, 15		twilight	373, -1257, 156	0
+Luclin	katta	KATGLYPH301	-672, -1699, -531		katta	-1085, -163, -266	244
+Luclin	katta	KATGLYPH301	-1276, -1699, -536		katta	-1085, -163, -266	244
+Luclin	katta	KATGLYPH302	-98, -928, 151		katta	-96, -907, 210	256
+Luclin	katta	KATGLYPH302	-98, -928, 81		katta	-96, -907, 143	256
+Luclin	katta	KATGLYPH301	-97, -928, 215		katta	-100, -760, 4	510
+Luclin	katta	KATGLYPH301	-98, -929, 11		katta	-96, -907, 73	256
+Luclin	vexthal	VTORBLT301	144, 395, 0		vexthal	-316, 734, -33	7
+Luclin	vexthal	VTORBLT301	841, 474, 116		vexthal	907, 0, 129	126
+Luclin	vexthal	VTORBLT301	841, -473, 116		vexthal	907, 0, 129	126
+Luclin	vexthal	VTORBLT301	706, -1, 125		vexthal	-1664, 216, -35	128
+Luclin	vexthal	VTDOOR302	1549, 474, 117		vexthal	1529, 473, 120	384
+Luclin	vexthal	VTDOOR302	1549, -471, 117		vexthal	1534, -470, 120	384
+Luclin	vexthal	VTORBLT301	-63, 0, 129		vexthal	1100, 0, 237	126
+Luclin	vexthal	VTORBLT301	1513, 2, 60		vexthal	1455, 3, 118	128
+Luclin	vexthal	VTORBLT301	1947, 3, 116		vexthal	-1664, 216, -35	128
+Luclin	vexthal	VTORBLT301	1446, -24, 233		vexthal	-316, 734, -33	7
+Luclin	vexthal	VTORBLT301	1445, 24, 233		vexthal	-316, -742, -33	252
+Luclin	vexthal	VTORBLT301	141, -398, 0		vexthal	-316, -742, -33	252
+Luclin	vexthal	VTORBLT301	-1660, 121, -43		umbral	-741, -1451, 12	253
+Luclin	twilight	TSFUNGTRANS301	375, -1274, 151		fungusgrove	2333, 1955, 19	384
+Luclin	umbral	UMDOOR301	-750, -1912, 150	22198	vexthal	-1664, 216, -35	2
+Luclin	ssratemple	SROCK301	-393, -946, -260		ssratemple	-374, -946, -256	128
+Luclin	ssratemple	TSFUNGTRANS301	235, -881, 279	19719	ssratemple	620, -324, 405	126
+Luclin	sseru	MGLYPH301	-330, 1029, 64		sseru	-447, 1016, 225	249
+Luclin	sseru	MGLYPH301	-133, 1029, 64		sseru	-12, 1017, 225	248
+Luclin	sseru	MGLYPH301	179, -146, 122		sseru	64, 82, 157	376
+Luclin	sseru	MGLYPH301	54, -21, 122		sseru	281, -137, 157	252
+Luclin	sseru	MGLYPH301	53, 82, 157		sseru	179, -132, 122	247
+Luclin	sseru	MGLYPH301	281, -148, 156		sseru	65, -22, 122	380
+Luclin	sseru	MGLYPH301	-518, -21, 122		sseru	-526, 82, 157	119
+Luclin	sseru	MGLYPH301	-643, -146, 122		sseru	-743, -132, 157	259
+Luclin	sseru	MGLYPH301	-517, 82, 156		sseru	-533, -17, 122	128
+Luclin	sseru	MGLYPH301	-745, -148, 157		sseru	-642, -134, 122	252
+Luclin	sseru	MGLYPH301	54, -843, 121		sseru	65, -947, 157	388
+Luclin	sseru	MGLYPH301	179, -719, 122		sseru	280, -730, 157	3
+Luclin	sseru	MGLYPH301	52, -945, 157		sseru	66, -844, 122	383
+Luclin	sseru	MGLYPH301	281, -718, 157		sseru	179, -730, 122	510
+Luclin	sseru	MGLYPH301	-643, -718, 122		sseru	-746, -724, 157	503
+Luclin	sseru	MGLYPH301	-518, -843, 121		sseru	-528, -944, 157	122
+Luclin	sseru	MGLYPH301	-745, -716, 157		sseru	-643, -730, 122	503
+Luclin	sseru	MGLYPH301	-517, -946, 157		sseru	-531, -843, 122	120
+Luclin	sseru	MGLYPH301	-448, 1001, 226		sseru	-331, 987, 59	251
+Luclin	sseru	MGLYPH301	-13, 1001, 226		sseru	-133, 995, 59	246
+Luclin	sseru	MGLYPH301	-232, -282, 193		sseru	367, 1148, 59	121
+Luclin	sseru	MGLYPH301	-83, -581, 129		sseru	-92, -579, 193	509
+Luclin	sseru	MGLYPH301	-232, -581, 93		sseru	-372, -282, 130	124
+Luclin	shadowhaven	HSHDTREE301	1264, 189, -115		shadowhaven	1300, 190, -55	231
+Planes of Power	shadeweaver	POKTELE500	-2425, -3012, -218		poknowledge	-293, 364, -157	383
+Planes of Power	nexus	POKTELE500	482, 45, -31		poknowledge	-76, 381, -158	1
+Luclin	acrylia	ACSTATUE301	156, -691, -1	5972	acrylia	225, -275, 10	128
+Luclin	acrylia	ACRUBY301	-33, -741, -69		grimling	1942, 865, -267	0
+Luclin	acrylia	TCHEST301	366, 10, -13		grimling	1942, 865, -267	0
+Luclin	acrylia	ACBTHRONE301	940, -626, -46		grimling	1942, 865, -267	0
+Luclin	acrylia	ACTPSTRY301	402, -205, 34		grimling	1942, 865, -267	0
+Luclin	griegsend	VSPBLOCK301	2378, 168, 112		griegsend	2390, 191, -54	378
+Planes of Power	codecay	CDROCKS507	-90, -2, -95		potranquility	-1140, 1925, -877	185
+Planes of Power	codecay	POTRANCOD500	0, 0, -294		potranquility	-1140, 1925, -877	185
+Planes of Power	pojustice	POJDR501	693, -467, -30		pojustice	715, -471, -26	110
+Planes of Power	pojustice	POJDR501	610, -424, -30		pojustice	614, -400, -26	0
+Planes of Power	pojustice	POJDR501	620, -520, -30		pojustice	615, -535, -26	254
+Planes of Power	pojustice	POJDR501	440, -424, -30		pojustice	444, -400, -26	0
+Planes of Power	pojustice	POJDR501	525, -424, -30		pojustice	531, -405, -26	0
+Planes of Power	pojustice	POJDR501	280, -519, -30		pojustice	275, -539, -26	254
+Planes of Power	pojustice	POJDR501	620, -412, -30		pojustice	613, -434, -26	254
+Planes of Power	pojustice	POJDR501	535, -412, -30		pojustice	530, -438, -26	254
+Planes of Power	pojustice	POJDR501	440, -532, -30		pojustice	445, -500, -26	246
+Planes of Power	pojustice	POJDR501	450, -412, -30		pojustice	445, -436, -26	254
+Planes of Power	pojustice	POJDR501	270, -532, -30		pojustice	275, -501, -26	0
+Planes of Power	pojustice	POJDR501	365, -413, -30		pojustice	360, -436, -26	254
+Planes of Power	pojustice	POJDR501	280, -412, -30		pojustice	275, -436, -26	254
+Planes of Power	pojustice	POJDR501	367, 5, -5		potranquility	-1499, 717, -876	266
+Planes of Power	pojustice	POJTELE501	-10, 1140, 18		pojustice	473, 685, 10	0
+Planes of Power	pojustice	POJTELE501	-10, 1311, 18		pojustice	473, 685, 10	0
+Planes of Power	pojustice	POJTELE501	-47, 1225, 18		pojustice	473, 685, 10	0
+Planes of Power	pojustice	POJTELE500	588, 765, 18		pojustice	141, 472, -46	128
+Planes of Power	pojustice	POJTELE500	556, 680, 18		pojustice	141, 472, -46	128
+Planes of Power	pojustice	POJTELE500	555, 850, 18		pojustice	141, 472, -46	128
+Planes of Power	pojustice	POJTELE500	385, 850, 18		pojustice	141, 472, -46	128
+Planes of Power	pojustice	POJTELE500	349, 765, 18		pojustice	141, 472, -46	128
+Planes of Power	pojustice	POJTELE500	385, 680, 18		pojustice	141, 472, -46	128
+Planes of Power	pojustice	POJTELE500	223, 472, -36		pojustice	470, 862, 9	252
+Planes of Power	pojustice	POJTELE501	196, 1225, 18		pojustice	473, 685, 10	0
+Planes of Power	pojustice	POJTELE501	160, 1141, 18		pojustice	473, 685, 10	0
+Planes of Power	pojustice	POJTELE501	160, 1310, 18		pojustice	473, 685, 10	0
+Planes of Power	pojustice	POJDR501	610, -532, -30		pojustice	616, -506, -26	0
+Planes of Power	pojustice	POJDR501	704, -477, -30		pojustice	680, -471, -22	384
+Planes of Power	pojustice	POJDR501	270, -424, -30		pojustice	276, -398, -26	0
+Planes of Power	pojustice	POJDR501	355, -424, -30		pojustice	361, -400, -26	0
+Planes of Power	pojustice	POJDR501	450, -519, -30		pojustice	445, -539, -26	254
+Planes of Power	potranquility	POKTELE500	-1437, 773, -880		poknowledge	-285, -148, -159	383
+Planes of Power	potranquility	BOTPORT500	1799, -689, -929		bothunder	178, 207, -1620	0
+Planes of Power	potranquility	POTPOJSC	-606, 50, -524		pojustice	58, -61, 5	127
+Planes of Power	potranquility	TACTICPORT500	-20, -153, -618		potactics	-210, 10, -35	0
+Planes of Power	potranquility	VALORPORT500	20, -163, -618		hohonora	-2755, 0, 0	128
+Planes of Power	potranquility	SOLROPORT500	31, -203, -618		solrotower	-1, -2915, -766	0
+Planes of Power	potranquility	HONORPORT500	2, -232, -618		povalor	190, -1668, 65	0
+Planes of Power	potranquility	INVISWITCH500	1220, -2257, -906		potimea	223, 140, 9	340
+Planes of Power	potranquility	POTRANRAIN500	1230, -721, -828		postorms	-1795, -2059, -473	0
+Planes of Power	potranquility	POTRANCOD500	-1094, 1888, -895		codecay	-170, -65, -93	128
+Planes of Power	potranquility	TRANWMBLAD500E	5, -1542, -897		poinnovation	263, 516, -53	187
+Planes of Power	potranquility	POTRANBURN500	-687, 852, -625		poair	532, 884, -90	0
+Planes of Power	potranquility	POTRNQFIRE500	-2191, 255, -914		pofire	-1387, 1210, -180	251
+Planes of Power	potranquility	POTBLDR500	2211, -1326, -724		poeartha	-1150, 200, 71	0
+Planes of Power	potranquility	POTPOWTRG500	961, -1161, -781		powater	-93, -1234, 11	105
+Planes of Power	potranquility	POTRHUT500W	-1289, -186, -914		ponightmare	1668, 282, 212	5
+Planes of Power	ponightmare	ACBARS301	-1942, 166, 120		nightmareb	1597, 23, -324	125
+Planes of Power	ponightmare	POKPTPORT500	1557, 268, 209		potranquility	-1225, -189, -902	377
+Planes of Power	ponightmare	PONGRAVE501	-1665, 1079, 117		potranquility	-1246, -182, -902	378
+Planes of Power	poinnovation	POILAMP500	292, 566, -55		potranquility	245, -1549, -919	124
+Planes of Power	bothunder	BOTPOSPORT500	-235, -320, -640		bothunder	0, 0, -1550	0
+Planes of Power	bothunder	BOTPOSPORT500	500, -397, -639		bothunder	0, 0, -1550	128
+Planes of Power	bothunder	BOTPOSPORT500	564, 351, -639		bothunder	0, 0, -1550	0
+Planes of Power	bothunder	BOTPOSPORT500	-166, 419, -638		bothunder	0, 0, -1550	128
+Planes of Power	bothunder	BOTPOSPORT500	181, 259, -1630		potranquility	1740, -720, -931	348
+Planes of Power	postorms	BOTPOSPORT500	-362, -163, -404		bothunder	178, 207, -1620	0
+Planes of Power	postorms	PONTREE501A	-2410, -1275, -482		potranquility	1097, -682, -929	156
+Planes of Power	hohonora	HOHTESWTCH500	117, 2, 0		hohonorb	960, -1, 397	128
+Planes of Power	hohonora	HOHTESWTCH500	42, -1050, 0		hohonorb	960, -1, 397	128
+Planes of Power	hohonora	HOHTESWTCH500	-2790, 1, 0		potranquility	-8, -192, -628	147
+Planes of Power	pofire	POFOTREE500	-1390, 1123, -181		potranquility	-2100, 255, -928	128
+Planes of Power	potimea	TMGRAVE503	0, -150, 4		potimeb	865, -150, 395	0
+Planes of Power	potimeb	TMGRAVE503	867, -11, 392		potimea	-110, 0, 5	231
+Planes of Power	potimeb	POJTELE500	-335, -335, 355		potorment	-341, 1706, -491	0
+Planes of Power	potimeb	POJTELE500	-335, 330, 362		ponightmare	1668, 282, 212	5
+Planes of Power	potimeb	POJTELE500	-335, -335, 20		podisease	-1750, -1245, -59	0
+Planes of Power	potimeb	POJTELE500	325, -333, 6		potactics	-210, 10, -35	0
+Planes of Power	potimeb	POJTELE500	-277, 272, 2		fearplane	1029, -773, 108	1
+Planes of Power	potimeb	POJTELE500	320, 326, 10		hateplaneb	-393, 656, 3	0
+Planes of Power	potimeb	POJTELE500	270, 0, 345		potactics	-210, 10, -35	0
+Planes of Power	nektulos	POKTELE500	-342, 743, -8		poknowledge	132, -841, -157	257
+Planes of Power	povalor	HOHTELEPORT501	657, 4276, -90		hohonora	-2755, 0, 0	128
+Planes of Power	povalor	POVGSTONE500	161, -1316, 52		potranquility	-50, -181, -616	153
+Planes of Power	potactics	POTACPORTL500	-950, 10, -240		potranquility	-4, -191, -628	149
+Planes of Power	potactics	POTACPORTL500	444, 406, -298		potranquility	-4, -191, -628	149
+Planes of Power	potactics	POTACPORTL500	1660, -864, -300		potranquility	-4, -191, -628	149
+Planes of Power	potactics	POTACPORTL500	1301, 2196, -332		potranquility	-4, -191, -628	149
+Planes of Power	potorment	POTORMFNT501	-242, 1729, -476		potranquility	-1647, 686, -911	504
+Planes of Power	potorment	POTORDRS500	-512, 1815, -284		potranquility	-1647, 686, -911	504
+Planes of Power	solrotower	SRTCLDRN500	-2094, 59, -1104		solrotower	184, 673, -381	128
+Planes of Power	solrotower	SRTCLDRN500	216, 1479, -72		solrotower	-1295, -606, -381	252
+Planes of Power	solrotower	SRTCLDRN500	-944, 2664, -912		solrotower	-397, 300, 2	123
+Planes of Power	solrotower	SRTCLDRN500	367, 300, 0		solrotower	1582, 258, 577	112
+Planes of Power	solrotower	SRTCLDRN500	1296, -642, -384		solrotower	1932, -2480, 289	0
+Planes of Power	solrotower	SRTCLDRN500	-366, 301, 0		solrotower	-1243, 1079, -958	125
+Planes of Power	solrotower	SRTCLDRN500	-1296, -643, -384		solrotower	1104, 1440, -550	5
+Planes of Power	solrotower	SRTCLDRN500	212, 672, -384		solrotower	-1608, -2537, -1342	253
+Planes of Power	solrotower	SRTCLDRN500	1571, 1944, 624		solrotower	413, 299, 2	126
+Planes of Power	solrotower	SRTCLDRN500	1836, -315, 336		solrotower	1296, -601, -381	251
+Planes of Power	poair	POAFLYBK502	557, 900, -90		potranquility	-1507, 701, -877	48
+Planes of Power	poair	POARNBOW502	-398, 905, 432	28638	poair	-617, -5, 1450	128
+Planes of Power	poair	POARNBOW502	-629, -3, 1446		poair	-617, -5, 1450	128
+Planes of Power	powater	POWTRSBWL500	-166, -1275, 5		potranquility	1030, -1200, -778	183
+Planes of Power	poeartha	POEDRS500	-1167, 130, 43		poearthb	-764, 333, -59	132
+Planes of Power	poeartha	POEDRS500	1586, -2724, 0		poearthb	-764, 333, -59	132
+Planes of Power	poeartha	POEDRS504	1586, -2756, 0		poearthb	-764, 333, -59	132
+Planes of Power	poeartha	POEDRS500	-1180, 258, 83		potranquility	2167, -1337, -715	132
+Planes of Power	hohonorb	HOHTESWTCH501	951, -1, 393		hohonora	104, 2, 4	128
+Planes of Power	butcher	POKTELE500	-507, 1755, -4		poknowledge	474, 829, -157	511
+Planes of Power	arena	POKTELE500	148, -1023, 47		poknowledge	140, -430, -152	260
+Planes of Power	nightmareb	ACBARS301	1662, 35, -342		ponightmare	-1904, 198, 126	379
+Classic	lavastorm	SOLPLUG	331, 1355, 122		soltemple	56, 250, 3	999
+Classic	lavastorm	SOLPLUG	484, 908, 15		lavastorm	483, 905, 57	999
+Planes of Power	potranquility	POTORMFNT500	-1640, 699, -912		potorment	-341, 1706, -491	0
+Classic	lavastorm	SOLPLUG	331, 1360, 145		soltemple	56, 250, 3	999
