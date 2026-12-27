@@ -1,12 +1,11 @@
 # Camp Check changelog
 
-<<<<<<< HEAD
 ## Unreleased — Mob classes, spells and abilities
 
 Mobs have their EverQuest class with mana, stamina, resists and abilities, and use them. Casters nuke, heal, root, snare, slow, buff themselves and call pets. Warriors bash and kick, rogues backstab, monks strike and shadowknights use Harm Touch. Snakes poison, ghouls root, and strong creatures summon, enrage or flurry. The player's spells can now be resisted, and creatures immune to stun, mez, charm, fear, snare, magic or weapons are. Mobs from level 8 can attack twice. The data covers 6,665 creatures in the 73 launch zones and Greater Faydark. It is a later reconstruction and not launch data. See [mob classes](docs/reference/mob-classes.md).
 
 CAMP_CHECK_MOBCLASS_ONLY checks the rules and a casting fight.
-=======
+
 ## Unreleased — Loot tables
 
 Every creature in the 73 launch zones and Greater Faydark drops its own items and coin at its own chances, raid bosses included. This replaces the placeholder materials and Field Pouch. 2,291 dropped items are in the game, and hand-written items with the same name now have the sourced stats, classes and sell value. The rates come from a later emulator database, because no 1999 rates were found. See [loot tables](docs/reference/loot-tables.md) for the era and gaps, and [loot by zone](docs/research/loot/README.md) for the chances.
@@ -14,7 +13,6 @@ Every creature in the 73 launch zones and Greater Faydark drops its own items an
 Two debug gear sets changed because their class cannot wear the old piece: Medium face for druids and pure casters, and Best in Slot neck for casters and priests.
 
 The chat and loot, inventory and combat checks and the full self-test passed on a test zone without EverQuest files. The icon pictures were not checked on screen.
->>>>>>> origin/main
 
 ## Unreleased — All abilities and an icon picker in debug mode
 
