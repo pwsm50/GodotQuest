@@ -318,7 +318,7 @@ internal sealed partial class CharacterCreationPage : ScenePage
         var start = StartLocationResolver.Get(Draft.Race, Draft.Class);
         _zone.Text = start.ZoneName.ToUpperInvariant();
         _title.Text = $"{race.Name} {profession.Name}";
-        _hall.Text = start.CityName == start.ZoneName ? "Starting city" : $"Starting in {start.CityName}";
+        _hall.Text = start.CityName == start.ZoneName ? "" : $"Starting in {start.CityName}";
         var problems = CharacterCreationRules.Validate(Draft);
         _problem.Text = string.Join("  ", problems);
         _create.Disabled = problems.Count > 0;
