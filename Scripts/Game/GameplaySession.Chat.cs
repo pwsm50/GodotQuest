@@ -207,7 +207,7 @@ public partial class GameplaySession
                     Info(_world.Meta.ZoneName+" · "+(Loc(pos) is {} loc ? $"Y X Z  {loc[0]:F1}, {loc[1]:F1}, {loc[2]:F1}" : $"World XYZ  {pos.X:F1}, {pos.Y:F1}, {pos.Z:F1}"));
                     break;
                 case "/who": case "/w": Info($"{Character.Name} · {Character.Level} {Character.RaceName} {Character.ClassName} · {_world.Meta.ZoneName} (local)"); break;
-                case "/time": Info($"Local time {DateTime.Now:T}"); break;
+                case "/time": Info($"Norrath time {GameClock.Describe()} · Local time {DateTime.Now:T}"); break;
                 case "/random": case "/ran": case "/roll":
                     var bounds=arg.Split(' ',StringSplitOptions.RemoveEmptyEntries);
                     int min=0,max=100;

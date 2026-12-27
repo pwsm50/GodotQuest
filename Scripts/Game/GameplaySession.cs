@@ -97,6 +97,8 @@ public partial class GameplaySession : Node
 
         // ----- Zone content and combat mobs.
         ZoneContentDef? zoneDef = ClassicZoneContentDatabase.GetZone(_world.ZoneCode);
+        zoneDef = ZonePopulation.Merge(_world.ZoneCode, _world.Meta.ZoneName, zoneDef);
+        bool populated = zoneDef?.Npcs.Any(n => n.Point != null) == true;
         bool fallbackZone = zoneDef == null;
         ZoneContentDef def = zoneDef ?? BuildFallbackZone();
         float ox = _world.Meta.Focus.X;
@@ -122,12 +124,18 @@ public partial class GameplaySession : Node
                              $"quests={def.Quests.Count} roam={def.RoamPaths.Count} lines={def.ZoneLines.Count}" +
                              (placementNote.Length > 0 ? $" {placementNote}" : "");
         // Resolve saved occupants before building combat records and rendering any models.
-        if (def.ZoneCode == "gfaydark" && !_opts.SelfTest && !_opts.SkipMenu && !_opts.Benchmark)
+        if ((def.ZoneCode == "gfaydark" || populated) && !_opts.SelfTest && !_opts.SkipMenu && !_opts.Benchmark)
             _initialWorld = ReadWorld(WorldSave.DirectoryPath);
         int? SavedType(string id) => _initialWorld != null && _initialWorld.Actors.TryGetValue(id, out var state)
             ? state.OccupantType : null;
         Content = new ContentRuntime(def, ox, oz, GroundHeight, _world.Meta.Focus.Y,
-            epic: OS.GetEnvironment("CAMP_CHECK_EPIC_SPAWNS") == "1", savedType: SavedType);
+            epic: OS.GetEnvironment("CAMP_CHECK_EPIC_SPAWNS") == "1", savedType: SavedType,
+            probe: new WorldProbe((x, z, y, reach) => _world.ClosestFloor(x, z, y, reach, float.NaN),
+                (x, z) => _world.Map.Contains(x, z) ? _world.Map.SampleHeight(x, z, float.NaN) : float.NaN,
+                p => _world.Water?.Contains(new Vector3(p.X, p.Y, p.Z)) == true,
+                (p, way) => Blocked(new Vector3(p.X, p.Y, p.Z), new Vector3(way.X, way.Y, way.Z))),
+            hostility: group => FactionTable.Hostility(FactionTable.Standing(group, _draft.Race, _draft.Class, _draft.Deity)),
+            saved: id => populated && _initialWorld is { } old && old.PopulationRevision >= ZonePopulation.Revision ? old.Actors.GetValueOrDefault(id) : null);
 
         Combat = new CombatEngine(Character, 20261221);
         if (_world.Player != null)
@@ -143,6 +151,7 @@ public partial class GameplaySession : Node
 
         Actors = new ContentWorldRenderer(Content, _world.NearTemplate, _world.AssetsRoot);
         Content.OccupantChanged += RefreshOccupant;
+        Content.Vanished += OnVanished;
         _world.WorldRoot.AddChild(Actors);
 
         // ----- Player look: weapon mesh and armor tint from the equipped starter set.
@@ -787,8 +796,27 @@ public partial class GameplaySession : Node
         if (DebugTools != null) DebugTools.Visible = enabled && !Escape.Visible;
     }
 
+    private void OnVanished(SpawnedNpc npc)
+    {
+        EndPursuit(npc);
+        if (Target == npc) SelectTarget(null, announce: false);
+        if (!_combatMobs.TryGetValue(npc.Id, out var mob)) return;
+        mob.Hp = 0;
+        mob.Aggroed = mob.AggroPet = false;
+        mob.PlayerDamage = 0;
+        Combat.RemoveMob(mob.Id);
+    }
+
     private void RefreshOccupant(SpawnedNpc npc)
     {
+        // A point can hold a trader one hour and a monster the next.
+        if (npc.Def.IsAttackable && !_combatMobs.ContainsKey(npc.Id)) RegisterActor(npc, 0);
+        else if (!npc.Def.IsAttackable && _combatMobs.Remove(npc.Id, out var gone))
+        {
+            Combat.RemoveMob(gone.Id);
+            _candidateToNpc.Remove(gone.Id);
+            RegisterActor(npc, Content.Npcs.ToList().IndexOf(npc));
+        }
         if (_combatMobs.TryGetValue(npc.Id, out var mob))
         {
             mob.Name = npc.Name;
@@ -836,7 +864,9 @@ public partial class GameplaySession : Node
                 Yaw = npc.Yaw,
             };
             _combatMobs[npc.Def.Id] = mob;
-            Combat.AddMob(mob);
+            // Empty points join the fight once something comes up there.
+            if (npc.IsAlive) Combat.AddMob(mob);
+            else mob.Hp = 0;
         }
         else
         {
@@ -1004,6 +1034,7 @@ public partial class GameplaySession : Node
         float step = (float)Math.Min(delta, 0.25);
         if (step <= 0f) return;
         PlayerController? player = _world.Player;
+        if (player != null) Content.Viewer = new(player.GlobalPosition.X, player.GlobalPosition.Y, player.GlobalPosition.Z);
         Content.Tick(step);
         if (Character.IsAlive) Macros.Tick(delta,Combat.IsCasting);
         else Macros.Stop();

@@ -225,6 +225,28 @@ public abstract partial class CampCheckApp : Node3D
                 GetTree().Quit(wrong == 0 ? 0 : 1);
                 return;
             }
+            string populations = OS.GetEnvironment("CAMP_CHECK_POPULATION");
+            if (populations != "")
+            {
+                var rules = PopulationChecks.Rules();
+                foreach (string rule in rules) GD.Print("POP rules ISSUE " + rule);
+                int wrong = rules.Count;
+                foreach (string code in populations.Split(','))
+                {
+                    var clock = System.Diagnostics.Stopwatch.StartNew();
+                    await StartWorldAsync(opts,false,CreateDefaultDraft(),code,null,"Population checks");
+                    if (_session?.Gameplay is not {} popGame || _session.ZoneCode != code) { GD.Print($"POP {code} ISSUE did not load"); GetTree().Quit(1); return; }
+                    GD.Print($"POP {code} loaded in {clock.Elapsed.TotalSeconds:0.0} s");
+                    await ToSignal(GetTree(),SceneTree.SignalName.PhysicsFrame);
+                    wrong += PopulationChecks.Run(popGame,_session);
+                    _session.DisposeWorld();
+                    _session = null;
+                    await ToSignal(GetTree(),SceneTree.SignalName.ProcessFrame);
+                }
+                GD.Print($"POP finished, {wrong} issues");
+                GetTree().Quit(wrong == 0 ? 0 : 1);
+                return;
+            }
             string feel = OS.GetEnvironment("CAMP_CHECK_FEEL_ONLY");
             if (feel != "")
             {

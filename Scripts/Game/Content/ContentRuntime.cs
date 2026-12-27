@@ -30,6 +30,20 @@ public sealed class SpawnedNpc
     internal bool Busy { get; set; }
     internal bool Swimming { get; set; }
     internal float HomeY { get; set; }
+    /// <summary>Researched spawns: where it came up, in offsets, which is not always the listed point.</summary>
+    internal float HomeX { get; set; }
+    internal float HomeZ { get; set; }
+    internal float HomeYaw { get; set; }
+    /// <summary>Seconds since it came up.</summary>
+    internal float Age { get; set; }
+    /// <summary>Walking time owed to a mob nobody can see.</summary>
+    internal float Debt { get; set; }
+    internal float ProbeTimer { get; set; }
+    /// <summary>The waypoint a random-path walker is heading for in the end.</summary>
+    internal int Goal { get; set; }
+    /// <summary>Where a free roamer is heading, in offsets.</summary>
+    internal System.Numerics.Vector2? Heading { get; set; }
+    internal bool Fresh { get; set; }
     internal bool KillCredited { get; set; } = true;
     public bool IsRoamer => !string.IsNullOrEmpty(Def.RoamPathId);
 }
@@ -142,7 +156,7 @@ public sealed class QuestLog
 /// Pure C#: the Godot layer draws the spawns and forwards player input/position; rewards are delivered
 /// through QuestCompleted and NpcKilled events.
 /// </summary>
-public sealed class ContentRuntime
+public sealed partial class ContentRuntime
 {
     public const float ZoneLineCooldownSeconds = 3f;
 
@@ -179,9 +193,12 @@ public sealed class ContentRuntime
     private readonly bool _epic;
     internal event Action<SpawnedNpc>? OccupantChanged;
 
-    public ContentRuntime(ZoneContentDef zone, float originX = 0f, float originZ = 0f, Func<float, float, float, float>? groundHeight = null, float originY = 0f,
-        Random? rolls = null, bool epic = false, Func<string,int?>? savedType = null)
+    internal ContentRuntime(ZoneContentDef zone, float originX = 0f, float originZ = 0f, Func<float, float, float, float>? groundHeight = null, float originY = 0f,
+        Random? rolls = null, bool epic = false, Func<string,int?>? savedType = null,
+        WorldProbe? probe = null, Func<int, float>? hostility = null, Func<string, WorldSave.Spawn?>? saved = null)
     {
+        _probe = probe;
+        _hostility = hostility;
         _rolls = rolls ?? Random.Shared;
         _epic = epic;
         _zone = zone ?? throw new ArgumentNullException(nameof(zone));
@@ -191,6 +208,13 @@ public sealed class ContentRuntime
         _groundHeight = groundHeight;
         foreach (NpcDef point in zone.Npcs)
         {
+            if (point.Point != null)
+            {
+                var actor = AddPoint(point, originX, originZ, saved?.Invoke(point.Id));
+                _npcs.Add(actor);
+                _byId[point.Id] = actor;
+                continue;
+            }
             // Guild masters and merchants stand only on a known spot, never at a stand-in offset.
             if ((point.IsGuildMaster || point.IsMerchant) && point.GroundHintY == null) continue;
             var def = point.SelectOccupant(_rolls, savedType?.Invoke(point.Id), _epic);
@@ -211,6 +235,7 @@ public sealed class ContentRuntime
             _npcs.Add(spawned);
             _byId[def.Id] = spawned;
         }
+        OpenZone();
     }
 
     private float GroundAt(float x, float z, float hintY) => _groundHeight?.Invoke(x, z, hintY) ?? 0f;
@@ -287,8 +312,11 @@ public sealed class ContentRuntime
         dt = MathF.Min(dt, 0.5f);
         _zoneLineCooldown = MathF.Max(0f, _zoneLineCooldown - dt);
 
+        TickPopulation(dt);
+
         foreach (SpawnedNpc npc in _npcs)
         {
+            if (npc.Def.Point != null) continue;
             if (!npc.IsAlive)
             {
                 if (!npc.Def.IsAttackable) continue;
@@ -359,6 +387,7 @@ public sealed class ContentRuntime
 
     public void Respawn(SpawnedNpc npc)
     {
+        if (npc.Def.Point != null) { Roll(npc); return; }
         var previous = npc.Def.OccupantType;
         npc.Def = npc.Def.SelectOccupant(_rolls, null, _epic);
         npc.OffsetX = npc.Def.OffsetX;
@@ -541,10 +570,11 @@ public sealed class ContentRuntime
         if (npc == null || !npc.IsAlive || !npc.Def.IsAttackable) return false;
         npc.IsAlive = false;
         npc.CurrentHp = 0;
-        npc.RespawnTimer = MathF.Max(1f, npc.Def.RespawnSeconds);
+        npc.RespawnTimer = npc.Def.Point is { } point ? NextTimer(point) : MathF.Max(1f, npc.Def.RespawnSeconds);
         npc.KillCredited = credited;
         NpcKilled?.Invoke(npc, killer);
         if (credited) Quests.NotifyKill(npc.Def.KillCreditId ?? npc.Def.Id, amount, (entry, step) => QuestProgress?.Invoke(entry, step));
+        FollowDeath(npc);
         if (InDialog) RefreshDialog();
         return true;
     }

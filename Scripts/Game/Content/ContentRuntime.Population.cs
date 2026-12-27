@@ -1,0 +1,525 @@
+using System.Numerics;
+
+namespace CampCheck.Game.Content;
+
+/// <summary>What the spawn code needs to know about the ground. Missing answers are NaN.</summary>
+internal sealed record WorldProbe(
+    Func<float, float, float, float, float> Floor,
+    Func<float, float, float> Surface,
+    Func<Vector3, bool> IsWet,
+    Func<Vector3, Vector3, bool> IsBlocked);
+
+// Researched spawn points: shared timers, weighted rolls, hours, clock rules and wandering.
+// docs/reference/zone-populations.md explains where the rules come from.
+public sealed partial class ContentRuntime
+{
+    /// <summary>Beyond this distance nobody can see a mob walk, so it moves in bigger steps, and aimless ones stand still.</summary>
+    private const float WatchedMeters = 150f;
+    private const float DistantStep = .5f;
+    /// <summary>A dead point of a limited group that is waiting for its group, not for a timer.</summary>
+    internal const float Idle = -1f;
+
+    private sealed class LimitedGroup
+    {
+        public SpawnGroup Group = null!;
+        public readonly List<SpawnedNpc> Points = new();
+        public SpawnedNpc? Last;
+    }
+
+    private readonly Dictionary<SpawnGroup, LimitedGroup> _limited = new();
+    private readonly Dictionary<int, int> _conditionValues = new();
+    private readonly List<SpawnedNpc> _populated = new();
+    private readonly WorldProbe? _probe;
+    private readonly Func<int, float>? _hostility;
+    private ZonePopulation? _population;
+    private float _clockTimer;
+
+    /// <summary>Where the player is. Movement far from here is coarser.</summary>
+    internal Vector3 Viewer { get; set; }
+    /// <summary>A spawn left the world without dying.</summary>
+    internal event Action<SpawnedNpc>? Vanished;
+    internal IReadOnlyList<SpawnedNpc> Populated => _populated;
+    internal ZonePopulation? Population => _population;
+
+    private SpawnedNpc AddPoint(NpcDef def, float originX, float originZ, WorldSave.Spawn? saved)
+    {
+        var npc = new SpawnedNpc { Def = def, OriginX = originX, OriginZ = originZ, OffsetX = def.OffsetX, OffsetZ = def.OffsetZ, IsAlive = false, KillCredited = false };
+        var point = def.Point!;
+        _population ??= point.Zone;
+        _populated.Add(npc);
+        if (point.Event != null) npc.RespawnTimer = Idle;
+        if (point.Group.Limit > 0)
+        {
+            npc.RespawnTimer = Idle;
+            if (!_limited.TryGetValue(point.Group, out var group)) _limited[point.Group] = group = new LimitedGroup { Group = point.Group };
+            group.Points.Add(npc);
+        }
+        // The look a saved spawn had is needed before its model is built. The rest is restored later.
+        if (saved != null && point.Zone.Types.TryGetValue(saved.OccupantType, out var type) && point.Group.Entries.Any(e => e.Type == saved.OccupantType))
+        {
+            npc.Def = def.As(type, saved.Level > 0 ? saved.Level : type.Level);
+            Weigh(npc);
+            npc.RespawnTimer = saved.Respawn;
+            if (!saved.Dead) Stand(npc);
+        }
+        else if (saved != null) npc.RespawnTimer = saved.Respawn;
+        else npc.Fresh = true;
+        npc.Route = def.RoamPathId == null ? null : _zone.FindRoamPath(def.RoamPathId);
+        return npc;
+    }
+
+    /// <summary>First rolls for every point a save did not already settle.</summary>
+    private void OpenZone()
+    {
+        if (_population == null) return;
+        foreach (var c in _population.Conditions.Values) _conditionValues[c.Id] = c.ValueAt(GameClock.Minutes);
+        bool first = _populated.Any(n => n.Fresh);
+        if (first)
+            foreach (var e in _population.Events.Where(e => e.Cycle > 0)) ReturnSet(e);
+        foreach (var npc in _populated)
+        {
+            if (!npc.Fresh) continue;
+            npc.Fresh = false;
+            if (npc.Def.Point!.Group.Limit == 0 && npc.Def.Point.Event == null && IsActive(npc.Def.Point)) Roll(npc);
+        }
+        foreach (var group in _limited.Values) FillGroup(group);
+    }
+
+    private bool IsActive(SpawnPoint point) => point.Condition == 0 || _conditionValues.GetValueOrDefault(point.Condition) >= point.ConditionMin;
+
+    private void TickPopulation(float dt)
+    {
+        if (_population == null) return;
+        _clockTimer -= dt;
+        if (_clockTimer <= 0f)
+        {
+            _clockTimer = 1f;
+            ReadClock();
+        }
+        foreach (var group in _limited.Values)
+        {
+            foreach (var npc in group.Points)
+            {
+                if (npc.IsAlive || npc.RespawnTimer < 0f) continue;
+                npc.RespawnTimer = MathF.Max(0f, npc.RespawnTimer - dt);
+                if (npc.RespawnTimer > 0f) continue;
+                npc.RespawnTimer = Idle;
+                group.Last = npc;
+            }
+            FillGroup(group);
+        }
+        foreach (var npc in _populated)
+        {
+            var point = npc.Def.Point!;
+            if (!npc.IsAlive)
+            {
+                if (point.Group.Limit > 0) continue;
+                if (point.Event != null)
+                {
+                    if (npc.RespawnTimer < 0f) continue;
+                    npc.RespawnTimer = MathF.Max(0f, npc.RespawnTimer - dt);
+                    if (npc.RespawnTimer > 0f) continue;
+                    npc.RespawnTimer = Idle;
+                    if (point.Event.Cycle > 0) ReturnSet(point.Event);
+                    continue;
+                }
+                npc.RespawnTimer = MathF.Max(0f, npc.RespawnTimer - dt);
+                if (npc.RespawnTimer <= 0f && IsActive(point)) Roll(npc);
+                continue;
+            }
+            npc.Age += dt;
+            if (npc.Busy) { npc.Debt = 0f; continue; }
+            if (point.Group.DespawnSeconds > 0f && npc.Age > point.Group.DespawnSeconds) { Vanish(npc); continue; }
+            Wander(npc, dt);
+        }
+    }
+
+    private List<SpawnedNpc> PointsOf(SpawnEvent e) => _populated.Where(n => n.Def.Point!.Event == e).ToList();
+
+    /// <summary>Brings back a set of creatures that lives and returns together.</summary>
+    private void ReturnSet(SpawnEvent e)
+    {
+        float roll = _rolls.NextSingle() * e.Sets.Sum(s => s.Weight);
+        var set = e.Sets[^1];
+        foreach (var s in e.Sets) { set = s; if ((roll -= s.Weight) < 0f) break; }
+        int type = set.Types[_rolls.Next(set.Types.Length)];
+        foreach (var npc in PointsOf(e).Take(set.Count)) Occupy(npc, _population!.Types[type]);
+    }
+
+    /// <summary>What follows from a death: the timer of a returning set, and anything the death brings.</summary>
+    internal void FollowDeath(SpawnedNpc dead)
+    {
+        if (dead.Def.Point is not { } point) return;
+        if (point.Event is { } own)
+        {
+            // Only the last of a set starts its timer.
+            dead.RespawnTimer = own.Cycle > 0 && !PointsOf(own).Any(n => n != dead && (n.IsAlive || n.RespawnTimer >= 0f)) ? own.Cycle : Idle;
+        }
+        else if (dead.Def.Creature is { RespawnSeconds: > 0 and var timer }) dead.RespawnTimer = timer;
+        foreach (var e in point.Zone.Events)
+        {
+            if (Array.IndexOf(e.On, dead.Def.OccupantType) < 0 || _rolls.NextSingle() * 100f >= e.Chance) continue;
+            int type = e.Spawn[_rolls.Next(e.Spawn.Length)];
+            if (e.Unique && _populated.Any(n => n.IsAlive && n.Def.OccupantType == type)) continue;
+            var free = PointsOf(e).Where(n => !n.IsAlive && n != dead).ToList();
+            int count = _rolls.Next(e.CountMin, e.CountMax + 1);
+            for (int i = 0; i < count && free.Count > 0; i++)
+            {
+                var npc = free[e.HasPlaces ? _rolls.Next(free.Count) : 0];
+                free.Remove(npc);
+                Occupy(npc, point.Zone.Types[type], e.Attacks);
+                if (e.HasPlaces) continue;
+                // Side by side around the body.
+                float angle = i * MathF.Tau / Math.Max(1, count), gap = count > 1 ? 1.2f : 0f;
+                npc.OffsetX = dead.OffsetX + MathF.Sin(angle) * gap;
+                npc.OffsetZ = dead.OffsetZ + MathF.Cos(angle) * gap;
+                npc.Yaw = dead.Yaw;
+                Settle(npc, dead.WorldY);
+                (npc.HomeX, npc.HomeY, npc.HomeZ, npc.HomeYaw) = (npc.OffsetX, npc.WorldY, npc.OffsetZ, npc.Yaw);
+            }
+        }
+    }
+
+    private void ReadClock()
+    {
+        foreach (var c in _population!.Conditions.Values)
+        {
+            int value = c.ValueAt(GameClock.Minutes), before = _conditionValues.GetValueOrDefault(c.Id);
+            _conditionValues[c.Id] = value;
+            foreach (var npc in _populated)
+            {
+                var point = npc.Def.Point!;
+                if (point.Condition != c.Id || c.Change == 0) continue;
+                bool active = value >= point.ConditionMin;
+                if (!active && npc.IsAlive && !npc.Busy) Vanish(npc, waits: false);
+                // Coming on fills the point at once, whatever its timer says.
+                else if (active && before < point.ConditionMin && !npc.IsAlive && c.Change >= 2) npc.RespawnTimer = point.Group.Limit > 0 ? Idle : 0f;
+            }
+        }
+    }
+
+    /// <summary>Fills free places in a limited group. The member picks its point first, then the point rolls.</summary>
+    private void FillGroup(LimitedGroup group)
+    {
+        int taken = group.Points.Count(p => p.IsAlive || p.RespawnTimer >= 0f);
+        while (taken < group.Group.Limit)
+        {
+            var free = group.Points.Where(p => !p.IsAlive && p.RespawnTimer < 0f && IsActive(p.Def.Point!)).ToList();
+            if (free.Count == 0) return;
+            // Groups of several never refill the point that has just come up. A group of one may.
+            if (group.Group.Limit > 1 && free.Count > 1 && group.Last != null) free.Remove(group.Last);
+            group.Last = null;
+            Roll(free[_rolls.Next(free.Count)]);
+            taken++;
+        }
+    }
+
+    /// <summary>Picks an occupant by weight among those allowed at this hour. An empty result starts the timer again.</summary>
+    private void Roll(SpawnedNpc npc)
+    {
+        var point = npc.Def.Point!;
+        int hour = GameClock.HourOf(GameClock.Minutes);
+        float total = 0f;
+        var open = new List<SpawnEntry>();
+        foreach (var e in point.Group.Entries)
+        {
+            if (!e.IsOpen(hour)) continue;
+            if (e.Type != 0 && point.Zone.Types[e.Type].Limit is > 0 and var limit && _populated.Count(n => n.IsAlive && n.Def.OccupantType == e.Type) >= limit) continue;
+            open.Add(e);
+            total += e.Weight;
+        }
+        float roll = _rolls.NextSingle() * total;
+        int type = 0;
+        foreach (var e in open)
+        {
+            type = e.Type;
+            if ((roll -= e.Weight) < 0f) break;
+        }
+        if (type == 0) { npc.RespawnTimer = NextTimer(point); return; }
+        Occupy(npc, point.Zone.Types[type]);
+    }
+
+    /// <summary>Brings a creature to life on a point.</summary>
+    internal void Occupy(SpawnedNpc npc, CreatureType type, bool attacks = false)
+    {
+        int before = npc.Def.OccupantType, level = npc.Def.Level;
+        npc.Def = npc.Def.As(type, _rolls.Next(type.Level, Math.Max(type.Level, type.MaxLevel) + 1));
+        Weigh(npc);
+        if (attacks) npc.Def.Hostile = true;
+        Stand(npc);
+        if (before != type.Id || level != npc.Def.Level || attacks) OccupantChanged?.Invoke(npc);
+    }
+
+    private void Weigh(SpawnedNpc npc)
+        => npc.Def.Hostile = _hostility != null && npc.Def.Creature is { } c && _rolls.NextSingle() < _hostility(c.Faction);
+
+    private void Stand(SpawnedNpc npc)
+    {
+        var point = npc.Def.Point!;
+        npc.OffsetX = npc.Def.OffsetX;
+        npc.OffsetZ = npc.Def.OffsetZ;
+        npc.CurrentHp = npc.Def.MaxHp;
+        npc.IsAlive = true;
+        npc.RespawnTimer = npc.WaitTimer = npc.Age = npc.Debt = 0f;
+        npc.PathIndex = npc.Goal = 0;
+        npc.PathDirection = 1;
+        npc.Heading = null;
+        npc.Busy = npc.Swimming = false;
+        npc.Route = npc.Def.RoamPathId == null ? null : _zone.FindRoamPath(npc.Def.RoamPathId);
+        PlaceAtPoint(npc);
+        if (npc.Route is { Points.Count: > 0 } route)
+        {
+            if (point.Group.StartsAnywhere)
+            {
+                npc.PathIndex = _rolls.Next(route.Points.Count);
+                var start = route.Points[npc.PathIndex];
+                npc.OffsetX = start.OffsetX;
+                npc.OffsetZ = start.OffsetZ;
+                npc.WorldY = start.FloorHint ?? npc.WorldY;
+                Settle(npc, npc.WorldY);
+            }
+            else if (route.Wander is WanderKind.RandomPath) npc.PathIndex = Nearest(npc, route, 1)[0];
+            npc.Goal = npc.PathIndex;
+        }
+        else if (point.Box is { } box && _openCountry)
+        {
+            // In open country a roamer comes up anywhere in its range.
+            for (int i = 0; i < 6; i++)
+            {
+                float x = float.Lerp(box.X1, box.X2, _rolls.NextSingle()), z = float.Lerp(box.Z1, box.Z2, _rolls.NextSingle());
+                float y = _probe?.Surface(OriginX + x, OriginZ + z) ?? float.NaN;
+                if (float.IsNaN(y) || _probe!.IsWet(new Vector3(OriginX + x, y + .6f, OriginZ + z)) != Floats(npc)) continue;
+                if (!Floats(npc) && float.IsNaN(_probe.Floor(OriginX + x, OriginZ + z, y, .5f))) continue;
+                (npc.OffsetX, npc.OffsetZ, npc.WorldY) = (x, z, y);
+                Settle(npc, y);
+                break;
+            }
+        }
+        npc.HomeY = npc.WorldY;
+        npc.HomeX = npc.OffsetX;
+        npc.HomeZ = npc.OffsetZ;
+    }
+
+    private static readonly HashSet<string> OpenCountry = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "butcher", "cauldron", "commons", "eastkarana", "ecommons", "erudsxing", "everfrost", "feerrott", "innothule", "kithicor", "lakerathe",
+        "lavastorm", "lfaydark", "misty", "nektulos", "northkarana", "nro", "oasis", "oot", "qey2hh1", "qeytoqrg", "rathemtn", "southkarana",
+        "sro", "steamfont", "tox", "qeynos2", "freporte", "freportw",
+    };
+    private bool _openCountry => OpenCountry.Contains(_zone.ZoneCode);
+
+    private static bool Floats(SpawnedNpc npc) => npc.Def.Creature is { Swims: true } || npc.Def.Point is { InWater: true };
+
+    private void PlaceAtPoint(SpawnedNpc npc)
+    {
+        npc.WorldX = OriginX + npc.OffsetX;
+        npc.WorldZ = OriginZ + npc.OffsetZ;
+        float hint = npc.Def.GroundHintY ?? _originY;
+        npc.WorldY = hint;
+        npc.Yaw = npc.Def.SpawnYaw;
+        npc.HomeYaw = npc.Yaw;
+        if (Floats(npc)) return;
+        float floor = _probe?.Floor(npc.WorldX, npc.WorldZ, hint, 1.2f) ?? float.NaN;
+        // Some points hover a little too high or sit in the floor. Look further before trusting the bare number.
+        if (float.IsNaN(floor)) floor = _probe?.Floor(npc.WorldX, npc.WorldZ, hint, 4f) ?? float.NaN;
+        if (float.IsNaN(floor)) floor = _probe?.Floor(npc.WorldX, npc.WorldZ, hint, 15f) ?? float.NaN;
+        bool found = !float.IsNaN(floor);
+        if (found && !(npc.Def.Creature is { Flies: true } && hint - floor > 1.2f)) npc.WorldY = floor;
+    }
+
+    private void Settle(SpawnedNpc npc, float hint, float reach = 2.5f)
+    {
+        npc.WorldX = OriginX + npc.OffsetX;
+        npc.WorldZ = OriginZ + npc.OffsetZ;
+        npc.WorldY = hint;
+        if (Floats(npc)) return;
+        float floor = _probe?.Floor(npc.WorldX, npc.WorldZ, hint, reach) ?? float.NaN;
+        if (!float.IsNaN(floor)) npc.WorldY = floor;
+    }
+
+    private float NextTimer(SpawnPoint point)
+        => MathF.Max(1f, point.RespawnSeconds + (_rolls.NextSingle() - .5f) * point.VarianceSeconds);
+
+    /// <summary>Takes a living spawn out of the world with no death, kill or corpse.</summary>
+    internal void Vanish(SpawnedNpc npc, bool waits = true)
+    {
+        if (!npc.IsAlive) return;
+        npc.IsAlive = false;
+        npc.CurrentHp = 0;
+        var point = npc.Def.Point!;
+        npc.RespawnTimer = point.Event != null ? Idle : waits ? NextTimer(point) : point.Group.Limit > 0 ? Idle : 0f;
+        Vanished?.Invoke(npc);
+    }
+
+    // ------------------------------------------------------------------------------------------------ wandering
+
+    private void Wander(SpawnedNpc npc, float dt)
+    {
+        bool grid = npc.Route is { Points.Count: > 0 };
+        if (!grid && npc.Def.Point!.Box == null) return;
+        float pace = npc.Def.Creature?.Pace ?? 0f;
+        if (pace <= 0.01f) return;
+        bool watched = MathF.Abs(npc.WorldX - Viewer.X) < WatchedMeters && MathF.Abs(npc.WorldZ - Viewer.Z) < WatchedMeters;
+        if (!watched)
+        {
+            if (!grid) return;
+            npc.Debt += dt;
+            if (npc.Debt < DistantStep) return;
+            dt = npc.Debt;
+        }
+        npc.Debt = 0f;
+        if (npc.WaitTimer > 0f)
+        {
+            npc.WaitTimer -= dt;
+            if (npc.WaitTimer > 0f) return;
+            npc.WaitTimer = 0f;
+        }
+        if (grid) FollowGrid(npc, npc.Route!, pace * dt);
+        else Roam(npc, npc.Def.Point!, pace * dt, dt);
+    }
+
+    private void FollowGrid(SpawnedNpc npc, RoamPathDef route, float move)
+    {
+        if (npc.PathIndex < 0 || npc.PathIndex >= route.Points.Count) npc.PathIndex = 0;
+        var target = route.Points[npc.PathIndex];
+        float dx = target.OffsetX - npc.OffsetX, dz = target.OffsetZ - npc.OffsetZ;
+        float left = MathF.Sqrt(dx * dx + dz * dz), goalY = target.FloorHint ?? npc.WorldY;
+        if (left > .05f) npc.Yaw = MathF.Atan2(dx, dz);
+        if (left > move)
+        {
+            float part = move / left;
+            npc.OffsetX += dx * part;
+            npc.OffsetZ += dz * part;
+            // Keep to the ground underfoot. Where there is none in reach, head for the height of the next waypoint.
+            float hint = npc.WorldY, line = float.Lerp(npc.WorldY, goalY, part);
+            npc.WorldX = OriginX + npc.OffsetX;
+            npc.WorldZ = OriginZ + npc.OffsetZ;
+            float floor = Floats(npc) || npc.Def.Creature is { Flies: true } ? float.NaN
+                : _probe?.Floor(npc.WorldX, npc.WorldZ, hint, MathF.Max(1.2f, move * 2f)) ?? float.NaN;
+            if (float.IsNaN(floor) && !Floats(npc) && npc.Def.Creature is not { Flies: true })
+                floor = _probe?.Floor(npc.WorldX, npc.WorldZ, line, 5f) ?? float.NaN;
+            // Outdoors, a hill too steep for that is climbed anyway.
+            if (float.IsNaN(floor) && _openCountry && !Floats(npc) && npc.Def.Creature is not { Flies: true })
+            {
+                floor = _probe?.Surface(npc.WorldX, npc.WorldZ) ?? float.NaN;
+                // Over deep water it swims across at the height of its route instead of walking the bottom.
+                if (!float.IsNaN(floor) && _probe!.IsWet(new Vector3(npc.WorldX, floor + 2f, npc.WorldZ))) floor = float.NaN;
+            }
+            npc.WorldY = float.IsNaN(floor) ? line : floor;
+            return;
+        }
+        npc.OffsetX = target.OffsetX;
+        npc.OffsetZ = target.OffsetZ;
+        Settle(npc, goalY);
+        npc.WaitTimer = PauseAt(route, target.WaitSeconds);
+        if (target.EqWaypoint is { } p && p[3] >= 0 && npc.WaitTimer > 0) npc.Yaw = p[3] * MathF.Tau / 512 - MathF.PI / 2;
+        if (route.Wander is WanderKind.OneWayRespawn or WanderKind.OneWayVanish && npc.PathIndex == route.Points.Count - 1) { Vanish(npc); return; }
+        NextWaypoint(npc, route);
+    }
+
+    private float PauseAt(RoamPathDef route, float seconds)
+    {
+        if (seconds <= 0f) return 0f;
+        return route.Pause switch
+        {
+            PauseKind.RandomHalf => seconds - _rolls.NextSingle() * seconds / 2f,
+            PauseKind.Random => _rolls.NextSingle() * seconds,
+            _ => seconds,
+        };
+    }
+
+    private void NextWaypoint(SpawnedNpc npc, RoamPathDef route)
+    {
+        int count = route.Points.Count, now = npc.PathIndex;
+        if (count <= 1) { npc.PathIndex = 0; return; }
+        int Other(Func<PathPointDef, bool> fits)
+        {
+            var list = Enumerable.Range(0, count).Where(i => i != now && fits(route.Points[i])).ToList();
+            return list.Count == 0 ? -1 : list[_rolls.Next(list.Count)];
+        }
+        switch (route.Wander)
+        {
+            case WanderKind.Patrol:
+                if (now == count - 1) npc.PathDirection = -1;
+                else if (now == 0) npc.PathDirection = 1;
+                npc.PathIndex = now + npc.PathDirection;
+                break;
+            case WanderKind.Random:
+                npc.PathIndex = Other(_ => true);
+                break;
+            case WanderKind.Center:
+                npc.PathIndex = now == 0 ? Other(_ => true) : 0;
+                break;
+            case WanderKind.RandomCenter:
+                bool center = route.Points[now].IsCenter;
+                npc.PathIndex = Math.Max(0, Other(p => p.IsCenter != center));
+                break;
+            case WanderKind.NearestTen:
+            case WanderKind.NearestFive:
+                var near = Nearest(npc, route, route.Wander == WanderKind.NearestTen ? 10 : 5).Where(i => i != now).ToList();
+                npc.PathIndex = near.Count == 0 ? now : near[_rolls.Next(near.Count)];
+                break;
+            case WanderKind.RandomPath:
+                // Head for a random waypoint, but by way of every one in between.
+                if (now == npc.Goal)
+                {
+                    int goal = route.Points[now].IsCenter ? -1 : Other(p => p.IsCenter);
+                    if (goal < 0) goal = Other(p => !p.IsCenter && p.WaitSeconds >= 0);
+                    if (goal < 0) return;
+                    npc.Goal = goal;
+                }
+                npc.PathIndex = now + Math.Sign(npc.Goal - now);
+                break;
+            default:
+                npc.PathIndex = (now + 1) % count;
+                break;
+        }
+    }
+
+    private static List<int> Nearest(SpawnedNpc npc, RoamPathDef route, int count)
+        => Enumerable.Range(0, route.Points.Count).OrderBy(i =>
+        {
+            var p = route.Points[i];
+            float dx = p.OffsetX - npc.OffsetX, dz = p.OffsetZ - npc.OffsetZ, dy = (p.FloorHint ?? npc.WorldY) - npc.WorldY;
+            return dx * dx + dy * dy + dz * dz;
+        }).Take(count).ToList();
+
+    /// <summary>Walks to a random place in its range, rests, then picks another. Walls and cliffs end the walk early.</summary>
+    private void Roam(SpawnedNpc npc, SpawnPoint point, float move, float dt)
+    {
+        var box = point.Box!.Value;
+        npc.Heading ??= new Vector2(float.Lerp(box.X1, box.X2, _rolls.NextSingle()), float.Lerp(box.Z1, box.Z2, _rolls.NextSingle()));
+        float dx = npc.Heading.Value.X - npc.OffsetX, dz = npc.Heading.Value.Y - npc.OffsetZ, left = MathF.Sqrt(dx * dx + dz * dz);
+        bool stop = left <= move;
+        if (!stop)
+        {
+            float x = npc.WorldX + dx / left * move, z = npc.WorldZ + dz / left * move, y = npc.WorldY;
+            npc.ProbeTimer -= dt;
+            if (_probe != null && npc.ProbeTimer <= 0f)
+            {
+                npc.ProbeTimer = .3f;
+                stop = _probe.IsBlocked(new Vector3(npc.WorldX, npc.WorldY, npc.WorldZ), new Vector3(dx / left, 0, dz / left));
+            }
+            bool wet = _probe?.IsWet(new Vector3(x, y + .6f, z)) == true;
+            if (Floats(npc)) stop |= !wet;
+            else
+            {
+                float floor = _probe?.Floor(x, z, y, MathF.Max(.6f, move * 1.5f)) ?? float.NaN;
+                // Land creatures turn back at the water's edge unless they already stand in it.
+                stop |= float.IsNaN(floor) || wet && !_probe!.IsWet(new Vector3(npc.WorldX, y + .6f, npc.WorldZ));
+                y = floor;
+            }
+            if (!stop)
+            {
+                (npc.WorldX, npc.WorldY, npc.WorldZ) = (x, y, z);
+                npc.OffsetX = x - OriginX;
+                npc.OffsetZ = z - OriginZ;
+                npc.Yaw = MathF.Atan2(dx, dz);
+                return;
+            }
+        }
+        npc.Heading = null;
+        npc.WaitTimer = float.Lerp(point.Group.PauseMin, MathF.Max(point.Group.PauseMin, point.Group.PauseMax), _rolls.NextSingle());
+        if (left > move) npc.WaitTimer = MathF.Min(npc.WaitTimer, 4f);
+    }
+}

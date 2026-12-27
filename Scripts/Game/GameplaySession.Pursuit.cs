@@ -103,14 +103,18 @@ public partial class GameplaySession
             bool patrol = npc.Route != null;
             _pursuits[npc.Id] = p = new Pursuit
             {
-                Home = patrol ? At(npc) : new Vector3(Content.OriginX + npc.Def.OffsetX, npc.HomeY, Content.OriginZ + npc.Def.OffsetZ),
-                HomeYaw = patrol ? npc.Yaw : npc.Def.SpawnYaw,
+                Home = patrol || npc.Def.Point != null ? HomeOf(npc) : new Vector3(Content.OriginX + npc.Def.OffsetX, npc.HomeY, Content.OriginZ + npc.Def.OffsetZ),
+                HomeYaw = patrol || npc.Def.Point?.Box != null ? npc.Yaw : npc.Def.SpawnYaw,
                 CheckedAt = At(npc),
             };
         }
         npc.Busy = true;
         return p;
     }
+
+    /// <summary>Walkers resume where they broke off. Researched spawns that stand still go back to where they came up.</summary>
+    private Vector3 HomeOf(SpawnedNpc npc) => npc.Route != null || npc.Def.Point!.Box != null ? At(npc)
+        : new Vector3(Content.OriginX + npc.HomeX, npc.HomeY, Content.OriginZ + npc.HomeZ);
 
     private void EndPursuit(SpawnedNpc npc)
     {
@@ -126,7 +130,7 @@ public partial class GameplaySession
         foreach (SpawnedNpc npc in Content.Npcs)
         {
             npc.Busy = npc.Swimming = false;
-            if (npc.IsAlive && npc.Route == null && MathF.Abs(npc.OffsetX - npc.Def.OffsetX) + MathF.Abs(npc.OffsetZ - npc.Def.OffsetZ) > 0.5f)
+            if (npc.IsAlive && npc.Route == null && npc.Def.Point?.Box == null && MathF.Abs(npc.OffsetX - npc.Def.OffsetX) + MathF.Abs(npc.OffsetZ - npc.Def.OffsetZ) > 0.5f)
                 Engage(npc);
         }
     }
@@ -350,6 +354,10 @@ public partial class GameplaySession
         }
     }
 
+    /// <summary>Researched guards leave peaceful creatures alone. They go for their faction's foes and for whatever hunts the player.</summary>
+    private static bool IsEnemy(NpcDef guard, NpcDef mob, CombatMob combat)
+        => guard.Creature is not { } g || mob.Creature is not { } m || combat.Aggroed || mob.AttacksOnSight || FactionTable.Fights(g.Faction, m.Faction);
+
     private SpawnedNpc? FindIntruder(SpawnedNpc guard, Pursuit? p)
     {
         Vector3 at = At(guard);
@@ -364,6 +372,7 @@ public partial class GameplaySession
             // Allow for slopes, but not for the next floor up.
             if (MathF.Abs(mob.Y - at.Y) > AggroVerticalMeters + Planar(at, new Vector3(mob.X, 0f, mob.Z)) * 0.4f) continue;
             if (distance > nearest || Content.FindNpc(mob.DefId) is not { IsAlive: true } npc || npc.Def.Kind != NpcKind.Mob) continue;
+            if (!IsEnemy(guard.Def, npc.Def, mob)) continue;
             // Nothing beyond the guard's own range is its business.
             if (p != null && p.Home.DistanceTo(At(npc)) > GuardPostMeters - 5f) continue;
             if (!HasLineOfSight(npc, at)) continue;

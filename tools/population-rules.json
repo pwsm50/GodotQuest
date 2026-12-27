@@ -1,0 +1,92 @@
+{
+  "cities": ["akanon","erudnext","erudnint","felwithea","felwitheb","freporte","freportn","freportw","grobb","halas","highpass","highkeep","kaladima","kaladimb","kerraridge","neriaka","neriakb","neriakc","oggok","paineel","qeynos","qeynos2","qrg","rivervale","soltemple","arena"],
+  "dungeons": ["airplane","befallen","blackburrow","cazicthule","crushbone","fearplane","gukbottom","guktop","hateplane","hole","kedge","mistmoore","najena","paw","permafrost","runnyeye","soldunga","soldungb","unrest","beholder"],
+  "townsfolk": ["citizen","noble","beggar","drunk","patron","traveler","commoner","squire","student","apprentice","acolyte","halfling","mechanic","accountant","^a maid","drudge","lady in waiting","catfisher"],
+  "about": "Judgements the research data cannot make by itself. Events come from the death scripts of the TAKP quest repository; a chance or place without a 1999 source stays a reconstruction.",
+  "runners": {"butcher":["Qued","orc centurion","orc pawn","orc runner"],"eastkarana":["Droon","Proon"],"everfrost":["Arnis McLish","Tundra Jack"],"freportw":["Krazen Loosh"],"qey2hh1":["Basil","Paglan"],"qeynos":["a sewer rat"],"qeynos2":["Fippy Darkpaw","Grarrax Darkpaw","Nixx Darkpaw"],"rathemtn":["Hasten Bootstrutter"]},
+  "respawn": {"blackburrow":{"an elite gnoll guard":360,"Lord Elgnub":360}},
+  "flyers": {"airplane":["an azarack","a windrider drake","a fatestealer drake","a heartsbane drake","a watchful guard","a gorgalask","Gorgalosk","a shimmering meteor","a sprited harpie","an essence harvester","a blade storm","Bzzazzt","Bazzzazzt","Bazzazzt","Bizazzzt","Bzzzt","Bazzt Zzzt"]},
+  "zones": {
+    "southkarana": { "share": {"takp:g223791":{"14139":11}}, "events": [
+      {"on":"Shaman Lenrel","spawn":14124,"unique":1,"at":[[2038,-4821,20,0],[2050,-1545,0,0]]},
+      {"on":"Shaman Ren`Rex","spawn":14011,"unique":1,"at":[[-2482,-7426,53,0],[-258,-6483,3,0]]}
+    ] },
+    "lfaydark": { "events": [
+      {"on":"Larik Z`Vole","spawn":57000,"unique":1,"grid":37,"at":[[-1150,1930,0,0]]}
+    ] },
+    "steamfont": { "events": [
+      {"on":"Cargo Clockwork","spawn":56005,"unique":1},
+      {"on":"a minotaur slaver","spawn":56152,"unique":1,"pct":1,"grid":28,"at":[[-1294,1360,-103,0]]},
+      {"on":"minotaur slaver","spawn":56152,"unique":1,"pct":1,"grid":28,"at":[[-1294,1360,-103,0]]},
+      {"on":"diseased female rat","spawn":56086,"n":[5,5]}
+    ] },
+    "mistmoore": { "events": [
+      {"on":"an advisor","spawn":59129,"unique":1,"at":[[-165,90,-221,112]]}
+    ] },
+    "kedge": { "events": [
+      {"on":"a swirlspine seahorse","spawn":64092,"pct":44,"at":[[133,-22,-283,0]]}
+    ] },
+    "freportw": { "events": [
+      {"on":"Shintl Lowbrew","spawn":9144,"unique":1,"grid":86,"at":[[704,-554,-24,0]]}
+    ] },
+    "commons": { "events": [
+      {"on":"Kizdean Gix","spawn":21141,"unique":1,"pct":14,"at":[[3036,-706,-39,0]]}
+    ] },
+    "befallen": { "events": [
+      {"on":"a skeletal foreman","spawn":36091,"unique":1},
+      {"on":"a skeletal excavator","spawn":36092,"unique":1,"pct":20,"at":[[-43.5,-339.8,-10.9,0]]}
+    ] },
+    "najena": { "events": [
+      {"on":"Rathyl","spawn":44104}
+    ] },
+    "soltemple": { "events": [
+      {"on":"an incarnate","spawn":80005,"pct":67,"n":[1,2]},
+      {"on":"a keeper","spawn":80040},
+      {"on":"a ward of ro","spawn":80005,"n":[1,2]}
+    ] },
+    "sro": { "events": [
+      {"on":"Terrorantula","spawn":35069,"n":[4,4],"grid":15}
+    ] },
+    "guktop": { "events": [
+      {"cycle":795,"at":[[470,1661,-70,264],[462,1653,-70,264],[450,1661,-70,264],[459,1671,-70,264],[480,1667,-70,264]],"sets":[[45,2,"a"],[30,3,"a"],[15,1,"a"],[5,1,"b"],[3,4,"a"],[2,5,"a"]],"a":[65134],"b":[65139]}
+    ] },
+    "rathemtn": { "events": [
+      {"on":"Ytyrs the Reborn","spawn":50353}
+    ] },
+    "paw": { "events": [
+      {"on":"Kurrpok Splitpaw","spawn":18026,"unique":1,"grid":15,"at":[[-189,623,4.95,390]]},
+      {"on":"Ghanex Drah","spawn":18032,"unique":1,"at":[[-172,1263,2.7,0]]}
+    ] },
+    "eastkarana": { "events": [
+      {"on":"Broon","spawn":[15138,15160],"unique":1,"grid":7,"at":[[807,2105,135,0]]}
+    ] },
+    "northkarana": { "events": [
+      {"on":"Zahal the Vile","spawn":13042,"unique":1,"at":[[-1560,1450,50,251]]}
+    ] },
+    "qeytoqrg": { "events": [
+      {"on":"Varsoon","spawn":4190,"grid":26}
+    ] },
+    "qeynos2": { "events": [
+      {"on":"Queen Klicnik","spawn":2176,"n":[1,4]}
+    ] },
+    "qcat": { "events": [
+      {"on":"Corrupt Guard Helminth","spawn":45009,"unique":1,"at":[[-130,425,-36,0]]},
+      {"on":"Corrupt Guard Helminth","spawn":45010,"unique":1,"at":[[-130,455,-36,256]]},
+      {"on":"Corrupt Guard Helminth","spawn":45011,"unique":1,"at":[[-270,441,-38,128]]}
+    ] },
+    "erudnext": { "events": [
+      {"on":"a diseased shark","spawn":24121,"n":[3,3]}
+    ] },
+    "airplane": { "events": [
+      {"on":71005,"spawn":71103,"n":[2,2]},
+      {"on":71006,"spawn":71106,"n":[3,3]},
+      {"on":71103,"spawn":71102},
+      {"on":71105,"spawn":71107},
+      {"on":71107,"spawn":71101},
+      {"on":"an essence carrier","spawn":71071,"aggro":1},
+      {"on":"an essence harvester","spawn":71110,"n":[2,2],"aggro":1},
+      {"on":"a soul carrier","spawn":71070,"n":[2,2],"aggro":1},
+      {"on":"a soul harvester","spawn":71100,"aggro":1}
+    ] }
+  }
+}
