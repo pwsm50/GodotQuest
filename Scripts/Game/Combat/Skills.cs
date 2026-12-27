@@ -241,6 +241,7 @@ public static class SkillDatabase
         }
     }
 
+    internal static bool IsFighter(ClassId cls) => IsMeleeClass(AbilityDatabase.NormalizeClass(cls.ToString()));
     private static bool IsMeleeClass(string cls) => cls is "WARRIOR" or "PALADIN" or "RANGER" or "SHADOWKNIGHT" or "MONK" or "BARD" or "ROGUE";
     private static bool IsPriestClass(string cls) => cls is "CLERIC" or "DRUID" or "SHAMAN";
     private static bool IsPureCaster(string cls) => cls is "NECROMANCER" or "WIZARD" or "MAGICIAN" or "ENCHANTER";

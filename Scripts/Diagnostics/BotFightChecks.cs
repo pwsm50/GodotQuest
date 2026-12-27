@@ -129,6 +129,8 @@ internal static class BotFightChecks
             game.ChatInput("/bot hold");
             Fight([bully],90);
             var calm=Mob(18,200,1,5,18,0);
+            // It must not start the fight itself when someone is still on the way back past it.
+            game.Combat.Mobs.First(m=>m.DefId==calm.Id).AttacksOnSight=false;
             game.TickForTest(20,200);
             Check(calm.IsAlive && game.Combat.Mobs.First(m=>m.DefId==calm.Id).Aggroed==false,"hold stops the pulling");
             game.ChatInput("/bot hunt");

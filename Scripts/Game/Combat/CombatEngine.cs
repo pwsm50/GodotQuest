@@ -71,15 +71,8 @@ public sealed partial class CombatMob
     /// <summary>Held in place, but a rooted mob can still swing at anything in reach.</summary>
     public bool CanMove => !IsControlled && !IsRooted && !IsCharmed;
 
-    public int EffectiveAc
-    {
-        get
-        {
-            int ac = Ac;
-            foreach (ActiveEffect effect in Effects) ac += effect.AcModifier;
-            return Math.Max(0, ac);
-        }
-    }
+    /// <summary>What blows are weakened by. A quarter of a spell's armor counts, of which <see cref="ActiveEffect.AcModifier"/> already is a third.</summary>
+    public int Mitigation => Math.Max(1, Ac + Effects.Sum(e => e.AcModifier) * 3 / 4);
 
     public float DistanceTo(float x, float y, float z)
     {
@@ -154,7 +147,6 @@ public sealed partial class CombatEngine
     public const float PbaERadiusMeters = 20f;
     /// <summary>Pets have no position of their own yet, so they only fight near their owner.</summary>
     public const float PetRangeMeters = 80f;
-    public const float DefaultHandToHandDelaySeconds = 2.0f;
     public const float FeignDeathSeconds = 12f;
 
     private readonly CharacterState _player;
@@ -430,6 +422,12 @@ public sealed partial class CombatEngine
         if (GetCooldownRemaining(ability.Id) > 0f)
         {
             Message?.Invoke($"{ability.Name} is not ready yet ({Math.Ceiling(GetCooldownRemaining(ability.Id))}s).");
+            return false;
+        }
+
+        if (PlayerSitting && ability.Kind != AbilityKind.Ability)
+        {
+            Message?.Invoke(MustStand);
             return false;
         }
 
@@ -824,6 +822,7 @@ public sealed partial class CombatEngine
         if (Target == null || !Target.IsAlive) { Message?.Invoke("You have no target."); return false; }
         if (_player.IsHelpless) { Message?.Invoke("You cannot act."); return false; }
         if (_feigned) { _feigned = false; _feignTimer = 0f; }
+        StandUp();
         // Attack can be armed from any distance. The first swing starts the fight.
         _autoAttack = true;
         _engagedSinceArmed = false;
@@ -862,7 +861,7 @@ public sealed partial class CombatEngine
     private float GetWeaponDelaySeconds(EquipSlot hand = EquipSlot.MainHand)
     {
         ItemDef? weapon = _player.GetEquippedItem(hand);
-        float delay = weapon != null && weapon.IsWeapon && weapon.WeaponDelay > 0 ? weapon.WeaponDelay / 10f : DefaultHandToHandDelaySeconds;
+        float delay = weapon != null && weapon.IsWeapon && weapon.WeaponDelay > 0 ? weapon.WeaponDelay / 10f : FistDelaySeconds;
         float haste = Math.Clamp(_player.HastePct, -50f, 150f);
         delay /= 1f + haste / 100f;
         return Math.Clamp(delay, 0.5f, 10f);
@@ -980,12 +979,8 @@ public sealed partial class CombatEngine
         if (!hit) { CombatText?.Invoke(mob,"Miss",0); return; }
         if (IsImmuneToMelee(mob, hand)) { Anger(mob); Message?.Invoke($"Your weapon has no effect on {mob.Name}."); return; }
 
-        int weaponDamage;
-        if (weapon != null && weapon.IsWeapon && weapon.WeaponDamage > 0) weaponDamage = _player.Scaled(weapon, weapon.WeaponDamage) + ExtraDamage(weapon, mob);
-        else weaponDamage = 2 + _player.Level / 3 + (_player.Class == ClassId.Monk ? 2 : 0);
-        float raw = _rng.Next(1, Math.Max(2, weaponDamage + 1)) * 2f + _player.Level / 3f + Math.Max(0, _player.AttackPower - 75) * 0.05f;
-        if (hand == EquipSlot.MainHand && _player.Level >= 28) raw += _player.Level - 27; // classic damage bonus begins at level 28
-        int damage = Math.Max(1, (int)MathF.Round(raw * 100f / (100f + mob.EffectiveAc)));
+        int weaponDamage = weapon is { IsWeapon: true, WeaponDamage: > 0 } ? _player.Scaled(weapon, weapon.WeaponDamage) + ExtraDamage(weapon, mob) : FistDamage;
+        int damage = PlayerBlow(mob, skillId, weaponDamage) + (hand == EquipSlot.MainHand ? DamageBonus(weapon) : 0);
         DamageMob(mob, damage, "melee", melee: true);
         int shield = mob.Effects.Sum(e => e.DamageShield);
         if (shield > 0) DamagePlayerSide(mob, shield);
@@ -1042,8 +1037,7 @@ public sealed partial class CombatEngine
             if (near) Message?.Invoke($"{guard} tries to hit {mob.Name}, but misses!");
             return;
         }
-        int raw = _rng.Next(Math.Max(1, min), Math.Max(min, max) + 1);
-        int damage = Math.Clamp((int)MathF.Round(raw * 100f / (100f + mob.EffectiveAc)), 1, mob.Hp);
+        int damage = Math.Min(mob.Hp, CreatureBlow(level, min, max, mob));
         mob.Hp -= damage;
         if (near) Message?.Invoke($"{guard} hits {mob.Name} for {damage} points of damage.");
         if (mob.Hp > 0) return;
@@ -1171,10 +1165,11 @@ public sealed partial class CombatEngine
         int targetAc = pet != null ? 10 + pet.Level * 3 : _player.ArmorClass + _player.GetSkill(SkillDatabase.Defense) / 5;
         float hitChance = 0.58f + (mob.Level - _player.Level) * 0.03f;
         hitChance = Math.Clamp(hitChance, 0.2f, 0.92f);
-        if (_rng.NextDouble() > hitChance) { CombatText?.Invoke(null,"Miss",0); return false; }
+        bool sitting = pet == null && PlayerSitting;
+        if (!sitting && _rng.NextDouble() > hitChance) { CombatText?.Invoke(null,"Miss",0); return false; }
 
         if (verb == null) { min = mob.DamageMin; max = mob.DamageMax; }
-        float raw = _rng.Next(Math.Max(1, min), Math.Max(Math.Max(1, min), max) + 1) + mob.Level / 2;
+        float raw = (sitting ? Math.Max(Math.Max(1, min), max) : _rng.Next(Math.Max(1, min), Math.Max(Math.Max(1, min), max) + 1)) + mob.Level / 2;
         // Strength and attack buffs, and the player's debuffs, count for a little more or less on every hit.
         int power = mob.Effects.Sum(e => e.AttackModifier + e.StatModifiers.GetValueOrDefault(StatId.Strength));
         raw *= Math.Clamp(1f + power / 400f, 0.5f, 1.5f);
@@ -1281,8 +1276,7 @@ public sealed partial class CombatEngine
         if (_pet.AttackTimer > 0f) return;
         _pet.AttackTimer = Math.Max(0.8f, _pet.AttackDelaySeconds);
         if (_rng.NextDouble() > 0.82) { CombatText?.Invoke(target,"Miss",0); return; }
-        int raw = _rng.Next(Math.Max(1, _pet.DamageMin), Math.Max(_pet.DamageMin, _pet.DamageMax) + 1);
-        int damage = Math.Max(1, (int)MathF.Round(raw * 100f / (100f + target.EffectiveAc)));
+        int damage = CreatureBlow(_pet.Level, _pet.DamageMin, _pet.DamageMax, target);
         if (!target.Aggroed) Anger(target);
         if (Holds(target)) target.AggroPet = true;
         DamageMob(target, damage, _pet.Name, "Pet");
@@ -1377,6 +1371,8 @@ public sealed partial class CombatEngine
             OnCharacterDied();
             return;
         }
+
+        TickRecovery(dt);
 
         if (_feigned)
         {
@@ -1639,6 +1635,44 @@ public sealed partial class CombatEngine
         Check(!engine.IsAutoAttacking, "auto-attack remained on after disengaging");
         Check(warrior.Experience > 0 && xpEvents > 0, "mob kill did not grant experience");
         engine.StopAutoAttack();
+
+        // A creature's armor takes little off a skilled fighter's blows, and more off a poor one's.
+        Check(MobMitigation(1) == 5 && MobMitigation(14) == 42 && MobMitigation(50) == 190 && MobMitigation(70) == 200, "mob mitigation is off");
+        CharacterState veteran = NewChar(RaceId.Barbarian, ClassId.Warrior, "Veteran");
+        veteran.SetLevel(50);
+        SkillDatabase.SetAllSkillsToCap(veteran);
+        var bout = new CombatEngine(veteran, 86420);
+        var giant = new CombatMob { Id = 8, Name = "Giant", Level = 50, Hp = 1, MaxHp = 1, Ac = MobMitigation(50) };
+        double Average(int skill)
+        {
+            veteran.SetSkill(SkillDatabase.OneHandSlash, skill);
+            return Enumerable.Range(0, 4000).Average(_ => bout.PlayerBlow(giant, SkillDatabase.OneHandSlash, 20));
+        }
+        double weak = Average(20), strong = Average(200);
+        Check(strong is > 22 and < 34 && weak < strong * .6, $"a weapon of 20 damage does {strong:0.0} at skill 200 and {weak:0.0} at skill 20");
+        Check(bout.DamageBonus(null) == 8 && bout.FistDamage == 2, "damage bonus of a level 50 warrior is off");
+
+        // Rest: everyone recovers a little, those who meditate much more, and nobody casts sitting down.
+        CharacterState sleeper = NewChar(RaceId.Human, ClassId.Cleric, "Sleeper");
+        sleeper.SetLevel(50);
+        SkillDatabase.SetAllSkillsToCap(sleeper);
+        ProgressionHelper.LearnAutoAbilities(sleeper);
+        var rest = new CombatEngine(sleeper, 1357);
+        int Gain(bool sitting, out int health)
+        {
+            sleeper.SetHp(1);
+            sleeper.RestoreMana(-sleeper.Mana);
+            rest.PlayerSitting = sitting;
+            rest.Tick(6.05f);
+            health = sleeper.Hp - 1;
+            return sleeper.Mana;
+        }
+        Check(Gain(false, out int stood) == 1 && stood == 1, "standing should give 1 health and 1 mana every six seconds");
+        Check(Gain(true, out int sat) == 4 + sleeper.GetSkill(SkillDatabase.Meditate) / 15 && sat == 2, "sitting and meditating gives the wrong recovery");
+        for (int i = 0; i < 10; i++) rest.Tick(6f);
+        Check(Gain(true, out int rested) >= 19 && rested == 4, "a minute of sitting should heal faster");
+        Check(!rest.TryUseAbility("cleric_minor_healing"), "a spell was cast sitting down");
+        Check(HealthRecovery(RaceId.Troll, 50, true, true) == 8 && ManaRecovery(ClassId.Bard, 200, true) == 2, "recovery of trolls or bards is off");
 
         // Melee needs reach and facing, in both directions.
         CharacterState duelist = NewChar(RaceId.WoodElf, ClassId.Warrior, "Duelist");

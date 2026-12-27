@@ -34,13 +34,13 @@ All three are built for the zones the game has, which is classic before Kunark, 
 - They know every ability of their class up to their level, but do not use lull, charm outside big fights, invisibility and other utility skills, area sleep or item clicks.
 - A mob fights whoever it hates most. Damage, healing and harmful spells raise threat, and a taunt goes to the top. If the one it is after dies or feigns death, it turns to the next. Ordinary mobs near a test player attack them as they do you.
 - The kill of your own group or raid gives you experience, divided by its size, plus faction and loot. If you did no damage and are more than 100 m away you get no experience. Kills of strangers give you nothing.
-- The game has no natural recovery of health and mana. Test players rest with a rate made up for them, 5% every six seconds between fights and very little during one.
+- They recover health and mana by [the same rules as you](combat-movement.md#rest). They sit between fights, and casters also during one while no enemy is after them. That does not show on their models.
 - They get up again ten seconds after the fight is over, at the camp. They leave on logout or zoning, and are never saved. They can get stuck on complex terrain, since there is no full path planner.
 - Weapons are not drawn on them. Armor shows by its material.
 
 ## What limits high levels
 
-The spells and songs of the game end at level 32 to 34 for every class, and the armor of a mob is eight times its level, which takes about 80% off a weapon blow at level 50. Both hold for you as well. A level 50 group therefore needs one and a half to three minutes for a mob with 3,750 hit points, and a best-in-slot raid about six for Lord Nagafen, much longer than in EverQuest. Fights up to about level 34 are closer.
+The spells and songs of the game end at level 32 to 34 for every class. This holds for you as well.
 
 ## Local groups and raids
 

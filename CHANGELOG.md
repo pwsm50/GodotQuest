@@ -4,6 +4,10 @@
 
 About 1,100 armor pieces from Velious and later show their own textures on all 24 bodies, in place of the older leather, chain, plate and monk armor. The mirrors in the Tower of Frozen Shadow take you to a floor when you hold its key. Zone lines and portals in the Planes of Power that dropped you outside the zone now land on the ground, and the doors, crates and boards that were invisible show. The later zones stay closed in normal play.
 
+## Unreleased — Melee damage and rest as in EverQuest
+
+Armor of creatures took about 80% off every weapon blow at level 50. Blows now use EverQuest's own roll of offense against mitigation, for you, pets, guards and test players. Health and mana come back by themselves, faster when you sit, and much faster for those who can meditate. Casting needs you to stand, and whatever hits you while you sit always hits for full damage. See [combat](docs/reference/combat-movement.md#blows-and-armor).
+
 ## Unreleased — Creatures fight their enemies, and Alliance spells work
 
 Creatures whose factions hate each other now fight, such as bandits and lions in the Karanas. You get no experience, loot or faction for what they kill. Enchanters get Alliance and Benevolence, and bards get Cinda's Charismatic Carillon, which lift your standing with the target's faction until you leave the zone. Items that cast Alliance work too. Characters that change sides in a quest now do, and some merchants keep goods back from customers who only got in with a spell.
