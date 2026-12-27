@@ -1,0 +1,1109 @@
+{
+ "schemaVersion": 1,
+ "zone": "warslikswood",
+ "stats": {
+  "takpPoints": 457,
+  "takpGroups": 67,
+  "takpGrids": 18,
+  "takpWaypoints": 470,
+  "peqPoints": 380,
+  "peqGrids": 77,
+  "samePlace": 140,
+  "multiEntryGroups": 35,
+  "linkedPools": 0,
+  "rares": 22,
+  "laterOnlyPoints": 1,
+  "flaggedPoints": 0,
+  "byKind": {
+   "mob": 411,
+   "animal": 20,
+   "named": 9,
+   "questNpc": 11,
+   "guard": 1,
+   "merchant": 5
+  },
+  "issues": {
+   "weightSum": 17,
+   "floorMismatch": 75
+  }
+ },
+ "transform": {
+  "method": "share of spawn points with a surface 10 below to 3 above the origin in the extracted collision mesh, for all 8 axis conventions",
+  "verified": true,
+  "best": {
+   "sceneX": "-y",
+   "sceneZ": "x",
+   "supported": 418,
+   "tested": 457
+  },
+  "runnerUp": {
+   "sceneX": "-y",
+   "sceneZ": "-x",
+   "supported": 48
+  },
+  "recommendedGameMetres": "(-y, z, x) * 0.3048"
+ },
+ "crossCheck": {
+  "eqAtlas": {
+   "url": "https://eqatlas.ca/warslikswoods.html",
+   "textDate": "05/26/01",
+   "mapDate": "05/26/01",
+   "maintainerUpdated": null,
+   "types": [
+    "Decaying Skeleton",
+    "Scaled Wolf Pups",
+    "Scaled Wolf Elders",
+    "Goblin Scout",
+    "Goblin Watcher",
+    "Goblin Hextracer",
+    "Goblin Hunter",
+    "Goblin Outrider",
+    "Goblin Witchdoctor",
+    "Goblin Bonecaster",
+    "Goblin Aggressor",
+    "Goblin Skirmisher",
+    "Goblin Bloodtracer",
+    "Goblin Brawler",
+    "Goblin Battlemaster",
+    "Goblin Soothsayer",
+    "Goblin Spirit Caller",
+    "Goblin Pit Fighter",
+    "Goblin Warrior",
+    "Goblin Warlord",
+    "Skulking Runtling",
+    "Iksar Footpad",
+    "Iksar Bandit",
+    "Iksar Brigand",
+    "Iksar Marauder",
+    "Iksar Manslayer",
+    "Iksar Pariah",
+    "Iksar Exile",
+    "Skulking Runtlings",
+    "Skulking Brutelings",
+    "Pygmy Skulking Brute",
+    "Skulking Brute",
+    "Forest Giant Sapling",
+    "Forest Giant Greenwood",
+    "Forest Giant Evergreen"
+   ],
+   "notable": [
+    "Elerabeth",
+    "Forest Giant Avenger",
+    "Grachnist the Destroyer",
+    "Pit Fighter Dob",
+    "Ssolet Draas",
+    "Goblin Trainer",
+    "Iksar Knight",
+    "Iksar Lord"
+   ],
+   "unmatchedTypes": [
+    "Goblin Aggressor"
+   ],
+   "unmatchedNotable": [
+    "Elerabeth",
+    "Ssolet Draas",
+    "Goblin Trainer",
+    "Iksar Lord"
+   ]
+  },
+  "eqlWiki": null,
+  "wikiTimerTable": null,
+  "modalRespawnSeconds": 360
+ },
+ "scriptedSpawns": [
+  {
+   "call": "spawn2",
+   "npcTypeId": 79129,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 69,
+   "source": "peq-quests",
+   "file": "warslikswood/79127.pl",
+   "name": null
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 79129,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 70,
+   "source": "peq-quests",
+   "file": "warslikswood/79127.pl",
+   "name": null
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 79129,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 71,
+   "source": "peq-quests",
+   "file": "warslikswood/79127.pl",
+   "name": null
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 79129,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 72,
+   "source": "peq-quests",
+   "file": "warslikswood/79127.pl",
+   "name": null
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 79129,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 73,
+   "source": "peq-quests",
+   "file": "warslikswood/79127.pl",
+   "name": null
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 79129,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 79,
+   "source": "peq-quests",
+   "file": "warslikswood/79127.pl",
+   "name": null
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 79129,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 80,
+   "source": "peq-quests",
+   "file": "warslikswood/79127.pl",
+   "name": null
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 79129,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 81,
+   "source": "peq-quests",
+   "file": "warslikswood/79127.pl",
+   "name": null
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 79129,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 82,
+   "source": "peq-quests",
+   "file": "warslikswood/79127.pl",
+   "name": null
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 79129,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 83,
+   "source": "peq-quests",
+   "file": "warslikswood/79127.pl",
+   "name": null
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 79129,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 89,
+   "source": "peq-quests",
+   "file": "warslikswood/79127.pl",
+   "name": null
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 79129,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 90,
+   "source": "peq-quests",
+   "file": "warslikswood/79127.pl",
+   "name": null
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 79129,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 91,
+   "source": "peq-quests",
+   "file": "warslikswood/79127.pl",
+   "name": null
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 79129,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 92,
+   "source": "peq-quests",
+   "file": "warslikswood/79127.pl",
+   "name": null
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 79129,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 93,
+   "source": "peq-quests",
+   "file": "warslikswood/79127.pl",
+   "name": null
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 79128,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 99,
+   "source": "peq-quests",
+   "file": "warslikswood/79127.pl",
+   "name": null
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 79128,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 100,
+   "source": "peq-quests",
+   "file": "warslikswood/79127.pl",
+   "name": null
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 79128,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": null,
+   "line": 101,
+   "source": "peq-quests",
+   "file": "warslikswood/79127.pl",
+   "name": null
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 79126,
+   "grid": 0,
+   "x": null,
+   "y": null,
+   "z": null,
+   "heading": 0,
+   "line": 108,
+   "source": "peq-quests",
+   "file": "warslikswood/79127.pl",
+   "name": null
+  },
+  {
+   "call": "spawn2",
+   "npcTypeId": 79127,
+   "grid": 0,
+   "x": 395.2,
+   "y": 888.8,
+   "z": -212,
+   "heading": 370,
+   "line": 39,
+   "source": "peq-quests",
+   "file": "warslikswood/Lurking_Hopeful.pl",
+   "name": null
+  }
+ ],
+ "scripts": [
+  {
+   "source": "takp-quests",
+   "file": "warslikswood/an_Iksar_knight.lua",
+   "npcName": "an Iksar knight",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "warslikswood/a_shady_goblin.lua",
+   "npcName": "a shady goblin",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "warslikswood/Captain_Gideen.lua",
+   "npcName": "Captain Gideen",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "warslikswood/Ssolet_Dnaas.lua",
+   "npcName": "Ssolet Dnaas",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "warslikswood/Trooper_Agash.lua",
+   "npcName": "Trooper Agash",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "warslikswood/Trooper_Gepwyz.lua",
+   "npcName": "Trooper Gepwyz",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "warslikswood/Trooper_Kroniz.lua",
+   "npcName": "Trooper Kroniz",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "warslikswood/Trooper_Lunmiz.lua",
+   "npcName": "Trooper Lunmiz",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "warslikswood/Trooper_Melzok.lua",
+   "npcName": "Trooper Melzok",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "warslikswood/Trooper_Olon.lua",
+   "npcName": "Trooper Olon",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "warslikswood/Trooper_Roklon.lua",
+   "npcName": "Trooper Roklon",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "warslikswood/Trooper_Syldon.lua",
+   "npcName": "Trooper Syldon",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "warslikswood/Trooper_Walrun.lua",
+   "npcName": "Trooper Walrun",
+   "say": true,
+   "trade": false,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "takp-quests",
+   "file": "warslikswood/Warlord_Vyzer.lua",
+   "npcName": "Warlord Vyzer",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "warslikswood/#an_injured_traveller.pl",
+   "npcName": "an injured traveller",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "warslikswood/79126.pl",
+   "npcName": "",
+   "say": false,
+   "trade": false,
+   "death": true,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "warslikswood/79127.pl",
+   "npcName": "",
+   "say": true,
+   "trade": false,
+   "death": true,
+   "timer": true,
+   "signal": true
+  },
+  {
+   "source": "peq-quests",
+   "file": "warslikswood/an_Iksar_knight.pl",
+   "npcName": "an Iksar knight",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "warslikswood/a_frantic_goblin.pl",
+   "npcName": "a frantic goblin",
+   "say": false,
+   "trade": false,
+   "death": true,
+   "timer": true,
+   "signal": true
+  },
+  {
+   "source": "peq-quests",
+   "file": "warslikswood/a_shady_goblin.pl",
+   "npcName": "a shady goblin",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "warslikswood/Captain_Gideen.pl",
+   "npcName": "Captain Gideen",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "warslikswood/daynight.lua",
+   "npcName": "daynight",
+   "say": false,
+   "trade": false,
+   "death": false,
+   "timer": true,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "warslikswood/Ferocious_Goblin.pl",
+   "npcName": "Ferocious Goblin",
+   "say": false,
+   "trade": false,
+   "death": true,
+   "timer": true,
+   "signal": true
+  },
+  {
+   "source": "peq-quests",
+   "file": "warslikswood/Lurking_Hopeful.pl",
+   "npcName": "Lurking Hopeful",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "warslikswood/Ssolet_Dnaas.pl",
+   "npcName": "Ssolet Dnaas",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "warslikswood/Trooper_Roklon.pl",
+   "npcName": "Trooper Roklon",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  },
+  {
+   "source": "peq-quests",
+   "file": "warslikswood/Warlord_Vyzer.pl",
+   "npcName": "Warlord Vyzer",
+   "say": true,
+   "trade": true,
+   "death": false,
+   "timer": false,
+   "signal": false
+  }
+ ],
+ "issues": [
+  {
+   "code": "weightSum",
+   "ref": "peq:20934",
+   "detail": "raw weights total 50"
+  },
+  {
+   "code": "weightSum",
+   "ref": "peq:20935",
+   "detail": "raw weights total 50"
+  },
+  {
+   "code": "weightSum",
+   "ref": "peq:20936",
+   "detail": "raw weights total 50"
+  },
+  {
+   "code": "weightSum",
+   "ref": "peq:20937",
+   "detail": "raw weights total 50"
+  },
+  {
+   "code": "weightSum",
+   "ref": "peq:20938",
+   "detail": "raw weights total 50"
+  },
+  {
+   "code": "weightSum",
+   "ref": "peq:20939",
+   "detail": "raw weights total 50"
+  },
+  {
+   "code": "weightSum",
+   "ref": "peq:20940",
+   "detail": "raw weights total 50"
+  },
+  {
+   "code": "weightSum",
+   "ref": "peq:20941",
+   "detail": "raw weights total 50"
+  },
+  {
+   "code": "weightSum",
+   "ref": "peq:20942",
+   "detail": "raw weights total 50"
+  },
+  {
+   "code": "weightSum",
+   "ref": "peq:20943",
+   "detail": "raw weights total 50"
+  },
+  {
+   "code": "weightSum",
+   "ref": "peq:20944",
+   "detail": "raw weights total 50"
+  },
+  {
+   "code": "weightSum",
+   "ref": "peq:20945",
+   "detail": "raw weights total 50"
+  },
+  {
+   "code": "weightSum",
+   "ref": "peq:20946",
+   "detail": "raw weights total 50"
+  },
+  {
+   "code": "weightSum",
+   "ref": "peq:20947",
+   "detail": "raw weights total 50"
+  },
+  {
+   "code": "weightSum",
+   "ref": "peq:20948",
+   "detail": "raw weights total 50"
+  },
+  {
+   "code": "weightSum",
+   "ref": "peq:20949",
+   "detail": "raw weights total 50"
+  },
+  {
+   "code": "weightSum",
+   "ref": "peq:20950",
+   "detail": "raw weights total 50"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:358303",
+   "detail": "z -8.4, surfaces [-364.3,-22.2,36,41,1135.7]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:358304",
+   "detail": "z -2.2, surfaces [-364.3,-14.7,31.7,42.7,1135.7]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:358319",
+   "detail": "z -9.1, surfaces [-364.3,-259,-22.8,1135.7]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:358375",
+   "detail": "z 96.9, surfaces [-364.3,-259,81.2,1135.7]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:358381",
+   "detail": "z 23.5, surfaces [-364.3,-19.2,1135.7]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:358420",
+   "detail": "z -14.6, surfaces [-364.3,-259,-27.3,1135.7]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:358463",
+   "detail": "z 237, surfaces [-364.3,220,1135.7]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:358472",
+   "detail": "z 270.5, surfaces [-364.3,256.8,1135.7]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:358473",
+   "detail": "z 28.4, surfaces [-364.3,-259,14.6,1135.7]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:358583",
+   "detail": "z 18.2, surfaces [-364.3,-259,3.8,1135.7]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:358587",
+   "detail": "z -22.6, surfaces [-364.3,-37.4,1135.7]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:358589",
+   "detail": "z 37, surfaces [-364.3,-259,23.2,1135.7]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:358591",
+   "detail": "z -26.9, surfaces [-364.3,-259,-41.5,1135.7]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:358599",
+   "detail": "z 299.2, surfaces [-364.3,284.9,1135.7]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:358601",
+   "detail": "z 203, surfaces [-364.3,190,1135.7]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:358604",
+   "detail": "z 451.1, surfaces [-364.3,434.9,1135.7]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:358606",
+   "detail": "z 218.2, surfaces [-364.3,204.6,1135.7]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:358608",
+   "detail": "z 305.6, surfaces [-364.3,290.2,1135.7]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:358615",
+   "detail": "z 230.4, surfaces [-364.3,217.8,1135.7]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:358616",
+   "detail": "z 133.4, surfaces [-364.3,-259,120.7,1135.7]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:358628",
+   "detail": "z 307.9, surfaces [294.1,1135.7]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:358743",
+   "detail": "z 71.6, surfaces [-364.3,54.6,1135.7]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:358744",
+   "detail": "z 63.5, surfaces [-364.3,49.1,1135.7]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:358745",
+   "detail": "z -9.5, surfaces [-364.3,-23.3,1135.7]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:358746",
+   "detail": "z -2.7, surfaces [-364.3,-17.9,1135.7]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:358747",
+   "detail": "z -6.6, surfaces [-364.3,-21.7,1135.7]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:358748",
+   "detail": "z -20.1, surfaces [-364.3,-34.1,1135.7]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:358749",
+   "detail": "z 0.2, surfaces [-364.3,-14.8,35.4,44,46.2,50.5,1135.7]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:358750",
+   "detail": "z -0.8, surfaces [-364.3,-14.6,34.6,41.5,1135.7]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:358751",
+   "detail": "z -6.2, surfaces [-364.3,-20,25.4,36.3,1135.7]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:358752",
+   "detail": "z -8.6, surfaces [-364.3,-22.4,1135.7]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:358753",
+   "detail": "z -7.6, surfaces [-364.3,-22.7,23.5,34.4,1135.7]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:358754",
+   "detail": "z -13.4, surfaces [-364.3,-28.4,14.6,25.5,1135.7]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:358755",
+   "detail": "z -6.2, surfaces [-364.3,-21.3,22.5,33.4,1135.7]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:358756",
+   "detail": "z -7.8, surfaces [-364.3,-22.9,1135.7]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "takp:358757",
+   "detail": "z -8.6, surfaces [-364.3,-22.5,1135.7]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:20617",
+   "detail": "z -8.38, surfaces [-364.3,-22.2,36.1,41.1,1135.7]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:20618",
+   "detail": "z -2.13, surfaces [-364.3,-14.7,31.6,42.6,1135.7]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:20662",
+   "detail": "z 408.13, surfaces [-364.3,413,1135.7]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:20672",
+   "detail": "z 334.38, surfaces [-364.3,339.2,1135.7]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:20673",
+   "detail": "z 13.13, surfaces [-364.3,17.5,1135.7]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:20676",
+   "detail": "z 318.63, surfaces [323,1135.7]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:20681",
+   "detail": "z -8.63, surfaces [-364.3,-22.4,1135.7]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:20682",
+   "detail": "z -175.38, surfaces [-364.3,-259,-190.1,1135.7]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:20683",
+   "detail": "z 10.88, surfaces [-364.3,-2.8,1135.7]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:20684",
+   "detail": "z 240.6, surfaces [-364.3,227,1135.7]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:20685",
+   "detail": "z -184.5, surfaces [-364.3,-259,-198.6,1135.7]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:20686",
+   "detail": "z 0.25, surfaces [-364.3,-14.6,34.6,41.5,1135.7]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:20687",
+   "detail": "z -4.88, surfaces [-364.3,-20,25.4,36.3,1135.7]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:20688",
+   "detail": "z -2.25, surfaces [-364.3,-14.8,35.4,44,46.2,50.5,1135.7]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:20707",
+   "detail": "z -14.63, surfaces [-364.3,-28.4,14.5,25.4,1135.7]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:20708",
+   "detail": "z -9.13, surfaces [-364.3,-22.9,1135.7]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:20709",
+   "detail": "z -7.5, surfaces [-364.3,-21.3,22.5,33.3,1135.7]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:20710",
+   "detail": "z -8.25, surfaces [-364.3,-23.3,1135.7]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:20716",
+   "detail": "z -9, surfaces [-364.3,-22.9,1135.7]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:20717",
+   "detail": "z 24.3, surfaces [-364.3,10.4,1135.7]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:20718",
+   "detail": "z 411.75, surfaces [-364.3,416,1135.7]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:20720",
+   "detail": "z -13.75, surfaces [-364.3,-259,-9.5,1135.7]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:20721",
+   "detail": "z 140.13, surfaces [-364.3,125.8,1135.7]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:20722",
+   "detail": "z -20.25, surfaces [-364.3,-34.1,1135.7]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:20723",
+   "detail": "z -69.88, surfaces [-364.3,-259,-83.9,1135.7]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:20724",
+   "detail": "z -3.38, surfaces [-364.3,-18.5,1135.7]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:20725",
+   "detail": "z -7.75, surfaces [-364.3,-22.8,1135.7]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:20726",
+   "detail": "z -7.63, surfaces [-364.3,-22.7,23.5,34.4,1135.7]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:20727",
+   "detail": "z -0.63, surfaces [-364.3,-15.7,1135.7]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:20728",
+   "detail": "z 215.4, surfaces [-364.3,200.4,1135.7]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:20732",
+   "detail": "z 408.38, surfaces [-364.3,413.2,1135.7]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:20739",
+   "detail": "z 285.25, surfaces [-364.3,272.7,1135.7]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:20765",
+   "detail": "z 128.5, surfaces [-364.3,133.2,1135.7]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:20812",
+   "detail": "z 65.75, surfaces [-199.6,69.8,1135.7]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:20832",
+   "detail": "z 340.75, surfaces [344.1,1135.7]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:20840",
+   "detail": "z 400.5, surfaces [34.6,403.9,1135.7]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:20845",
+   "detail": "z 214, surfaces [-364.3,218,1135.7]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:20933",
+   "detail": "z 345.88, surfaces [-364.3,334.3,1135.7]"
+  },
+  {
+   "code": "floorMismatch",
+   "ref": "peq:264346",
+   "detail": "z 0, surfaces [-364.3,-36.4,1135.7]"
+  }
+ ]
+}

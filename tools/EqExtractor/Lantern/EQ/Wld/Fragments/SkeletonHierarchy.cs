@@ -481,7 +481,7 @@ namespace LanternExtractor.EQ.Wld.Fragments
             return false;
         }
 
-        public mat4 GetBoneMatrix(int boneIndex, string animName, int frame)
+        public mat4 GetBoneMatrix(int boneIndex, string animName, int frame, bool isCharacterAnimation = true)
         {
             if (!Animations.ContainsKey(animName))
             {
@@ -495,16 +495,19 @@ namespace LanternExtractor.EQ.Wld.Fragments
 
             var currentBone = Skeleton[boneIndex];
 
+            // Camp Check patch: held items keep the model name in their bone names, so the stripped names never matched and their
+            // vertices stayed where the bone had them, hundreds of times too large where the bone shrinks them.
+            var tracks = isCharacterAnimation ? Animations[animName].TracksCleanedStripped : Animations[animName].TracksCleaned;
             mat4 boneMatrix = mat4.Identity;
 
             while (currentBone != null)
             {
-                if (!Animations[animName].TracksCleanedStripped.ContainsKey(currentBone.CleanedName))
+                if (!tracks.ContainsKey(currentBone.CleanedName))
                 {
                     break;
                 }
 
-                var track = Animations[animName].TracksCleanedStripped[currentBone.CleanedName].TrackDefFragment;
+                var track = tracks[currentBone.CleanedName].TrackDefFragment;
                 int realFrame = frame >= track.Frames.Count ? 0 : frame;
                 currentBone = Skeleton[boneIndex].Parent;
 

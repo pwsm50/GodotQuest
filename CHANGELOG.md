@@ -7,6 +7,10 @@
 - The character no longer shakes on screen in a fall.
 - Other players in the air show their jump or fall instead of running there. See [falling](docs/reference/combat-movement.md#falling).
 
+## Unreleased — Epic weapons at their right size
+
+- The Singing Short Sword and 46 other held models were read from EverQuest wrongly. Most epic weapons were gigantic, and wands, torches and two-handed swords sat beside the hand. The game reads them again once, at the next start. See [the extractor](docs/reference/eq-extractor.md).
+
 ## Unreleased — New maps, and tracking
 
 - Both maps are drawn from the real terrain of each zone, with north up, trees, water, buildings and the ways to other zones. In dungeons and cities they show the floor you are on.

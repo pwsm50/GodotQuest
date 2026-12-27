@@ -66,7 +66,14 @@ internal static class OnlineChecks
             await Wait(.3);
         }
         void Tell(string command) => server!.StandardInput.WriteLine(command);
-        string ServerSaves() => string.Join("\n", Directory.GetFiles(files, "*.json", SearchOption.AllDirectories).Order().Select(File.ReadAllText));
+        string ServerSaves() => string.Join("\n", Directory.GetFiles(files, "*.json", SearchOption.AllDirectories).Order().Select(Read));
+        // The server may be writing the file just now.
+        static string Read(string path)
+        {
+            for (int tries = 0; ; tries++)
+                try { return File.ReadAllText(path); }
+                catch (IOException) when (tries < 40) { System.Threading.Thread.Sleep(25); }
+        }
         async Task<string> Refused(LoginForm form)
         {
             try { (await OnlineClient.LogInAsync(app, form)).Close(); return ""; }
@@ -179,6 +186,21 @@ internal static class OnlineChecks
             await Wait(1);
             Check(PlaceOf(game).DistanceTo(at) < .2f, "the second player walks 12 m and arrives");
             Check(longest < 1.5f, $"without jumps, {longest:0.00} m at most in one frame");
+            // A fall while moving ahead, longer than the clip.
+            double pose = -1;
+            int held = 0;
+            string shown = "";
+            for (int i = 0; i < 25 && held < 2; i++)
+            {
+                friend.Move(Now(at += new Vector3(.3f, 0, 0), AvatarAnimState.Fall));
+                await Wait(.1);
+                if (i < 8) continue;
+                var mover = game.Actors.Animation(game.OtherPlayers.Single().Id).Player;
+                shown = mover.CurrentAnimation;
+                held = shown == "l05" && mover.IsPlaying() && mover.CurrentAnimationPosition != pose ? 0 : held + 1;
+                pose = mover.CurrentAnimationPosition;
+            }
+            Check(shown == "l05" && held < 2, $"someone falling ahead keeps falling, and does not run ({shown})");
             friend.Move(Now(at, AvatarAnimState.Sit));
             await Wait(.6);
             Check(game.OtherPlayers.Single() is { Pose: AvatarAnimState.Sit, CurrentHp: 80 }, "sitting and health are seen");
