@@ -149,17 +149,7 @@ public partial class CharacterSheetUI : CanvasLayer
             b.MouseEntered += () => ShowItem(_character.GetEquippedItem(slot));
             b.MouseExited += HideItem;
             FollowRow(b, () => _tip);
-            b.GuiInput += e =>
-            {
-                if (e is InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.Right } && _character.GetEquippedItem(slot) is {} removed)
-                {
-                    HideItem();
-                    if(_character.Inventory.Store(removed.Id)>0) { _inventoryHint.Text="Inventory full"; return; }
-                    _character.Unequip(slot);
-                    InventoryChanged?.Invoke();
-                    Refresh();
-                }
-            };
+            BindGear(b, slot);
         }
         int by = 1312;
         foreach (var (name, color) in new[] { ("Health", "d98372"), ("Endurance", "dbac55"), ("Experience", "7fd48e") })
@@ -234,12 +224,13 @@ public partial class CharacterSheetUI : CanvasLayer
     private void HideItem() { _tip?.Hide(); _tip?.QueueFree(); _tip = null; }
     internal Button EquipmentButton(EquipSlot slot) => _gear[slot];
     internal Rect2? ItemTipBounds => _tip?.GetGlobalRect();
-    private void ShowItem(ItemDef? item)
+    private void ShowItem(ItemDef? item, Control? root = null)
     {
         HideItem();
-        if (item == null) return;
+        if (item == null || GetViewport().GuiIsDragging()) return;
+        root ??= _root;
         var (symbol, tone) = Symbol(item.Slot);
-        var t = _tip = Tip(_root, 624, symbol, tone, item.Name, $"{ItemDatabase.SlotDisplayName(item.Slot)}  —  {(item.IsWeapon ? item.WeaponSkill : item.ItemType)}");
+        var t = _tip = Tip(root, 624, symbol, tone, item.Name, $"{ItemDatabase.SlotDisplayName(item.Slot)}  —  {(item.IsWeapon ? item.WeaponSkill : item.ItemType)}");
         int y = 166;
         void Fact(string key, string value)
         {
@@ -274,7 +265,7 @@ public partial class CharacterSheetUI : CanvasLayer
         if (item.IsWeapon) { Txt(t, "–   Two-Handed: " + (item.WeaponVisual?.IsTwoHanded == true ? "Yes" : "No"), 34, y, 556, 42, 24, Muted); y += 42; }
         Txt(t, "–   Sell value: " + FormatCoins(item.ValueCopper), 34, y, 556, 42, 24, Muted);
         t.Size = new(624, y + 74);
-        Follow(t, _root.GetLocalMousePosition());
+        Follow(t, root.GetLocalMousePosition());
     }
     private void OnCharacterChanged()
     {
@@ -543,8 +534,8 @@ public partial class CharacterSheetUI : CanvasLayer
     {
         HideItem();
         _doll.AdjustZoom(0);
-        ResetInventory();
         _open = open;
+        ClearSale();
         _doll.ProcessMode = open ? ProcessModeEnum.Inherit : ProcessModeEnum.Disabled;
         Visible = open;
         if (_root != null) _root.Visible = open;

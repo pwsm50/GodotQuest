@@ -11,11 +11,22 @@ public static class Currency
     }
 }
 
+/// <summary>Where a container's own window sits. Travels with the container and its save record.</summary>
+public sealed class BagWindowSave
+{
+    public float X {get;set;}
+    public float Y {get;set;}
+    public int Columns {get;set;}=3;
+    public int Cell {get;set;}=65;
+    public bool Locked {get;set;}
+}
+
 public sealed class InventoryItem
 {
     public string Id {get;set;}="";
     public int Count {get;set;}=1;
     public InventoryItem?[] Slots {get;set;}=[];
+    public BagWindowSave? Window {get;set;}
 
     internal IEnumerable<InventoryItem> Contents()
     {
@@ -51,11 +62,38 @@ public sealed class Inventory
             {
                 if(bag.Slots[i]!=null) continue;
                 int add=Math.Min(quantity,limit);
-                bag.Slots[i]=new(){Id=id,Count=add,Slots=new InventoryItem?[def?.BagSlots??0]};
+                bag.Slots[i]=Create(id,add);
                 if((quantity-=add)==0) return 0;
             }
         return quantity;
     }
+
+    private static InventoryItem Create(string id,int count)=>
+        new(){Id=id,Count=count,Slots=new InventoryItem?[ItemDatabase.Get(id)?.BagSlots??0]};
+
+    /// <summary>Puts new items in one chosen slot and returns how many did not fit.</summary>
+    internal int StoreAt(InventoryItem to,int dest,string id,int quantity=1)
+    {
+        int limit=Math.Max(1,ItemDatabase.Get(id)?.StackLimit??1), depth=Depth(Root,to);
+        if(depth is <0 or >=10) return quantity;
+        var held=to.Slots[dest];
+        if(held!=null && held.Id!=id) return quantity;
+        int add=Math.Min(quantity,limit-(held?.Count??0));
+        if(add<=0) return quantity;
+        if(held==null) to.Slots[dest]=Create(id,add);
+        else held.Count+=add;
+        return quantity-add;
+    }
+
+    /// <summary>Moves one item of a stack into an empty slot.</summary>
+    internal bool Split(InventoryItem from,int index,InventoryItem to,int dest)
+    {
+        if(to.Slots[dest]!=null || from.Slots[index] is not {Count:>1} stack || StoreAt(to,dest,stack.Id)>0) return false;
+        stack.Count--;
+        return true;
+    }
+
+    internal bool Holds(InventoryItem container)=>Depth(Root,container)>=0;
 
     private static IEnumerable<InventoryItem> Containers(InventoryItem parent,int depth)
     {

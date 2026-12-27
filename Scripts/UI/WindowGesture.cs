@@ -103,8 +103,8 @@ internal partial class WindowGesture : Node
         if (!layer.IsInGroup(Stack)) return;
         int z = 17;
         foreach (var other in GetTree().GetNodesInGroup(Stack).OfType<CanvasLayer>().OrderBy(c => c.Layer))
-            if (other != layer) other.Layer = z++;
-        layer.Layer = z;
+            if (other != layer) other.Layer = other.Visible ? Math.Min(z++, 28) : 17;
+        layer.Layer = Math.Min(z, 29); // The Escape menu is on 30.
     }
 
     public override void _Notification(int what)
@@ -132,7 +132,8 @@ internal partial class WindowGesture : Node
             var padding = SidePadding?.Invoke() ?? 0;
             rect = rect.GrowIndividual(padding,0,padding,0);
             if (!rect.HasPoint(click.Position)) return;
-            Raise();
+            // A window that comes forward here could cover the slot the item is headed for.
+            if (!hit.HasMeta(ItemDrag.SourceMeta)) Raise();
             if (Locked?.Invoke() == true) return;
             _direction = Edges(click.Position);
             if (_direction == Vector2.Zero && EmptySlot?.Invoke(hit) != true)

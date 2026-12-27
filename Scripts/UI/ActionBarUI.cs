@@ -197,10 +197,10 @@ public partial class ActionBarUI : CanvasLayer
         HideTip();
         foreach(var bar in _bars)Render(bar);
     }
-    internal static int ReflowColumns(float available,int gap,int pitch,bool vertical)
+    internal static int ReflowColumns(float available,int gap,int pitch,bool vertical,int slots=SlotsPerPage)
     {
-        int count=Math.Clamp((int)MathF.Floor((available-gap)/pitch),1,SlotsPerPage);
-        return vertical ? (SlotsPerPage+count-1)/count : count;
+        int count=Math.Clamp((int)MathF.Floor((available-gap)/pitch),1,slots);
+        return vertical ? (slots+count-1)/count : count;
     }
 
     private void ResizeBar(Bar b,Vector2 anchor,Vector2 dir,Vector2 desired)

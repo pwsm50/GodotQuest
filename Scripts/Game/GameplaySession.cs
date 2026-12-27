@@ -185,6 +185,7 @@ public partial class GameplaySession : Node
         };
         Sheet.OpenLoot+=()=>LootPanel.Open();
         Sheet.InventoryChanged+=()=>WorldChanged?.Invoke();
+        Sheet.Notice+=text=>ShowMessage(text);
         Sheet.CreditSale=value=>{
             if(value<=0 || value>int.MaxValue-Combat.CoinsCopper) return false;
             Combat.AddCoins(value);
@@ -843,7 +844,7 @@ public partial class GameplaySession : Node
                 (Dialog.IsShowing,Dialog.Layer,Dialog.CloseDialog),
                 (_world.Hud.WorldMapVisible,_world.Hud.WorldMapOverlay.GetCanvasLayerNode().Layer,()=>_world.Hud.ToggleWorldMap())
             };
-            var top = windows.Where(w=>w.Open).OrderByDescending(w=>w.Layer).FirstOrDefault();
+            var top = windows.Concat(Sheet.BagWindows.Select(b=>(Open:true,b.Layer,Close:(Action)b.Close))).Where(w=>w.Open).OrderByDescending(w=>w.Layer).FirstOrDefault();
             if (top.Close != null) top.Close();
             else if (Target != null || TargetingSelf) SelectTarget(null, announce: false);
             else Escape.Open();

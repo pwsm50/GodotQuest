@@ -1,0 +1,62 @@
+using CampCheck.Game.Items;
+using Godot;
+
+namespace CampCheck.UI;
+
+/// <summary>
+/// One item under the pointer. Slot places it in a container slot, where the last argument asks for a single
+/// item of a stack. Wear puts it on the character, and is null when it has to be in the inventory first.
+/// </summary>
+internal sealed record DraggedItem(string Id,Func<InventoryItem,int,bool,bool> Slot,Func<bool>? Wear=null);
+
+internal static class ItemDrag
+{
+    internal const string SourceMeta="item_drag";
+    private const string Payload="item";
+    private static DraggedItem? _held;
+
+    /// <summary>Lets a button hand out items, and take them when drop is given.</summary>
+    internal static void Source(Button button,Func<DraggedItem?> pick,Action<DraggedItem>? drop=null,Func<DraggedItem,bool>? accepts=null)
+    {
+        button.SetMeta(SourceMeta,true);
+        DraggedItem? Read(Variant data)=>data.VariantType==Variant.Type.String && data.AsString()==Payload ? _held : null;
+        button.SetDragForwarding(
+            Callable.From<Vector2,Variant>(_=>{
+                _held=pick();
+                if(_held==null || ItemDatabase.Get(_held.Id) is not {} item) return default;
+                button.SetDragPreview(new DragPicture(item));
+                return Payload;
+            }),
+            Callable.From<Vector2,Variant,bool>((_,data)=>drop!=null && Read(data) is {} item && accepts?.Invoke(item)!=false),
+            Callable.From<Vector2,Variant>((_,data)=>{
+                if(Read(data) is not {} item) return;
+                _held=null;
+                drop?.Invoke(item);
+            }));
+    }
+}
+
+/// <summary>Godot draws a preview in the source's own layer. This one stays above every window.</summary>
+internal partial class DragPicture : Control
+{
+    private const int Side=64;
+    private readonly TextureRect _icon;
+
+    internal DragPicture(ItemDef item)
+    {
+        MouseFilter=MouseFilterEnum.Ignore;
+        var layer=new CanvasLayer{Layer=50};
+        AddChild(layer);
+        var top=new Control{MouseFilter=MouseFilterEnum.Ignore};
+        layer.AddChild(top);
+        var (symbol,tone)=CharacterSheetUI.ItemSymbol(item);
+        _icon=Folio.Icon(top,symbol,0,0,Side,tone);
+    }
+
+    public override void _Ready()=>Follow(GetViewport().GetMousePosition());
+    public override void _Input(InputEvent input)
+    {
+        if(input is InputEventMouseMotion motion) Follow(motion.Position);
+    }
+    private void Follow(Vector2 pointer)=>_icon.Position=pointer-Vector2.One*Side/2;
+}

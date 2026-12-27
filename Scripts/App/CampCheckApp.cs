@@ -115,6 +115,16 @@ public abstract partial class CampCheckApp : Node3D
                 catch (Exception e) { GD.Print("CHAT failed "+e); GetTree().Quit(1); }
                 return;
             }
+            if (OS.GetEnvironment("CAMP_CHECK_INVENTORY_ONLY") == "1")
+            {
+                await StartWorldAsync(opts,false,CreateDefaultDraft(),"gfaydark",null,"Inventory checks");
+                if (_session?.Gameplay is not {} bagGame) { GetTree().Quit(1); return; }
+                await ToSignal(GetTree().CreateTimer(.4),SceneTreeTimer.SignalName.Timeout);
+                bool shown = !DisplayServer.GetName().Equals("headless",StringComparison.OrdinalIgnoreCase);
+                try { await InventoryChecks.Run(bagGame,name => shown ? CaptureAsync(name) : Task.CompletedTask); GetTree().Quit(0); }
+                catch (Exception e) { GD.Print("INV failed "+e); GetTree().Quit(1); }
+                return;
+            }
             if (OS.GetEnvironment("CAMP_CHECK_GFAY_ONLY") == "1")
             {
                 var errors = ContentSelfCheck.Run();

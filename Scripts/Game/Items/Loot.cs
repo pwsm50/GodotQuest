@@ -107,6 +107,20 @@ internal sealed class LootLedger(CharacterState character, CombatEngine combat)
         Changed?.Invoke();
     }
 
+    /// <summary>Collects a drop into the slot it was dragged to.</summary>
+    internal bool TakeTo(Remains corpse,InventoryItem drop,InventoryItem bag,int slot)
+    {
+        if(!Pending.Contains(corpse) || !corpse.Drops.Contains(drop)) return false;
+        int left=character.Inventory.StoreAt(bag,slot,drop.Id,drop.Count);
+        if(left==drop.Count) return false;
+        Message?.Invoke($"You loot {ItemDatabase.Get(drop.Id)?.Name} ×{drop.Count-left}.");
+        drop.Count=left;
+        if(left==0) corpse.Drops.Remove(drop);
+        Finish(corpse);
+        Changed?.Invoke();
+        return true;
+    }
+
     private void TakeCoins(Remains corpse)
     {
         if(corpse.Copper<=0 || corpse.Copper>int.MaxValue-combat.CoinsCopper) return;

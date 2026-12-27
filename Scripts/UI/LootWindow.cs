@@ -87,7 +87,7 @@ internal partial class LootWindow : CanvasLayer
         }
         _all.Disabled=_loot.Pending.Count==0;
         _status.Text=_all.Disabled ? "No unclaimed loot in this zone." :
-            $"{_loot.Pending.Count} remaining   ·   Click to collect anywhere in this zone   ·   /loot";
+            $"{_loot.Pending.Count} remaining   ·   Click, or drag to a slot, to collect   ·   /loot";
     }
 
     private void ItemRow(ItemDef item,Remains? corpse,InventoryItem? drop)
@@ -98,6 +98,7 @@ internal partial class LootWindow : CanvasLayer
         var b=Btn(row,title,4,0,524,68,()=>{if(corpse!=null) _loot.Take(corpse,drop);},size:23);
         b.TooltipText=$"{title}  ·  {item.ItemType}\nSell value  {Currency.Format(item.ValueCopper)}";
         if(corpse==null) b.MouseDefaultCursorShape=Control.CursorShape.Arrow;
+        else ItemDrag.Source(b,()=>new(item.Id,(bag,slot,_)=>_loot.TakeTo(corpse,drop!,bag,slot)));
         var options=At(row,new OptionButton(),544,0,244,68);
         Field(options,22);
         foreach(var label in new[]{"Manual","Auto-loot","Auto-sell","Auto-destroy"}) options.AddItem(label);

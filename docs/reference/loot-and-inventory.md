@@ -33,17 +33,20 @@ The planning checkpoint was pushed as 1e334b7. The implementation below is in th
 ### Loot
 
 - Scripts/Game/Items/Loot.cs contains LootLedger, Remains and LootRule. Each kill gets a GUID. CharacterSave.ZoneLoot indexes remaining items and copper by zone. LootRules follows the character. On travel Capture updates only the departing zone. Restore reads the destination. The world save separately tracks the live spawn slot and respawn time.
-- Scripts/UI/LootWindow.cs uses FloatingPanel. The character sheet Loot button and /loot reopen the current zone. Click an item or coin amount, or use Loot all. Full inventory leaves the remainder on the corpse. Closing the window changes nothing.
+- Scripts/UI/LootWindow.cs uses FloatingPanel. The character sheet Loot button and /loot reopen the current zone. Click an item or coin amount, drag an item to a slot, or use Loot all. Full inventory leaves the remainder on the corpse. Closing the window changes nothing.
 - /lootrules or Item rules opens the searchable, paginated catalog. Assigned only filters to nonmanual rules. Auto-loot, auto-sell and auto-destroy apply to future drops. Changing a rule never removes something already pending. Coins are manual or part of Loot all.
 - **Provisional economy.** Kill coin amounts still use the NPC definition. Each mob supplies one material by name heuristic (Bone Chip, Silk Thread, Hide Scrap or Worn Token) plus a 10% chance for a six-slot Field Pouch. These are gameplay defaults, not researched drops. Replace the generator in LootLedger.Kill with authored tables later. Preserve saved rolls.
 
 ### Inventory and wallet
 
 - Scripts/Game/Items/Inventory.cs stores twelve base slots with recursively contained items. ItemDefs.cs sets StackLimit and BagSlots. Materials stack to 20. Equipment and bags occupy one slot each. Move guards against cycles and limits storage to ten item levels including the root slots to stay within JSON depth limits.
-- Scripts/UI/Sheet/CharacterBag.cs replaces the old bag and sheet effects area. Left-click source then destination to swap or merge. Shift-click an empty destination to split off one. Right-click to open a pouch or equip gear. Use Back while carrying a selection to move outward. Right-click equipped gear to return it to inventory. Select a stack and click Sell then Confirm to sell it. Nonempty bags cannot be sold. Full packs block unequipping.
+- Scripts/UI/Sheet/CharacterBag.cs draws the twelve base slots. Items move only by dragging (Scripts/UI/ItemDrag.cs), between slots, bags, the loot window and worn equipment. Dropping on an occupied slot swaps or merges. Holding Shift while dropping on an empty slot splits off one. A drop outside every slot changes nothing. Clicking an item only offers it for sale through Sell then Confirm. Nonempty bags cannot be sold.
+- Right-click a bag to open or close its own window (Scripts/UI/BagWindow.cs). It uses the hotbar gestures: drag the title or an empty slot to move, drag an edge to rewrap the slots, right-click a slot or the frame for position lock and icon size. InventoryItem.Window keeps the layout with the bag in the character save. Bags stay open when the character sheet closes, and Escape closes the top one.
 - CharacterSave.Pack and ClassLoadout.Pack store the tree. Bag is a flattened migration field. Old saves with only Bag are packed on load. Guaranteed rewards or old items beyond capacity wait in Overflow and recover when space opens. Debug class changes retain separate loadouts.
 - Currency.Format displays c, s, g, p in ascending order. Wallet shows all four. Other prices omit zero units. Conversions use the existing copper balance, including the vendor and journal.
 
 ### Verification
 
 Build passed with zero errors and warnings. CAMP_CHECK_CHAT_ONLY runs Scripts/Diagnostics/LootChecks.cs through ChatChecks using a temporary save. The headless check observed two native death clips held at the end, combined kills, reopened rules, coin credit once, all three automatic actions, inventory capacity, nested bag movement, cycle prevention, saved contents and restored pending records. No screenshots or manual UI tests. The synthetic fall, visual placement on slopes, large corpse counts, manual sale confirmation and travel between actual zones still need playtesting.
+
+CAMP_CHECK_INVENTORY_ONLY=1 with --self-test runs Scripts/Diagnostics/InventoryChecks.cs, which drives bag windows and every kind of drag with pointer events. With a display it also saves two pictures.
