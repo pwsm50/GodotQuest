@@ -118,7 +118,15 @@ public partial class ContentWorldRenderer : Node3D
 
     private static EqMobRef? ResolveActorModel(EqAssetsIndex index, string code)
     {
-        if (index.Mobs.TryGetValue(code, out EqMobRef? exactMob)) return exactMob;
+        code = EqModelSizes.CodeOf(code);
+        if (index.Mobs.TryGetValue(code, out EqMobRef? exactMob))
+        {
+            // Some archives hold a second copy of a model that cannot stand or walk.
+            bool still = !exactMob.Animations.Contains("p01") && !exactMob.Animations.Contains("o01");
+            // The invisible man is meant to have no body.
+            return still && exactMob.Animations.Count < 5 && index.Mobs.TryGetValue(code + "." + code, out EqMobRef? moving)
+                && moving.Animations.Contains("p01") && code != "ivm" ? moving : exactMob;
+        }
         if (index.Races.TryGetValue(code, out EqMobRef? exactRace)) return exactRace;
         var words = new List<string> { code };
         if (ActorModelAliases.TryGetValue(code, out string[]? alias)) words.AddRange(alias);
@@ -303,10 +311,10 @@ public partial class ContentWorldRenderer : Node3D
         var modelRoot = new Node3D { Name = "Model" };
         holder.AddChild(modelRoot);
 
-        float feet = npc.Def.HeightFeet > 0.25f ? npc.Def.HeightFeet : 6f;
-        float height = Mathf.Clamp(feet * EqRaceHeights.CharacterMetersPerFoot, EqRaceHeights.MinHeightMeters, EqRaceHeights.MaxHeightMeters);
-        float scale = template.RestHeight > 1e-3f ? height / template.RestHeight : EqRaceHeights.CharacterMetersPerFoot;
-        float yOffset = template.RestHeight > 1e-3f ? -template.RestMinY * scale : 0f;
+        string model = Path.GetFileNameWithoutExtension(template.SourcePath).ToLowerInvariant();
+        float scale = EqModelSizes.Scale(model, npc.Def.HeightFeet);
+        float height = template.RestHeight * scale;
+        float yOffset = -template.RestMinY * scale;
         modelRoot.Scale = Vector3.One * scale;
         modelRoot.Position = new Vector3(0f, yOffset, 0f);
 
@@ -384,30 +392,16 @@ public partial class ContentWorldRenderer : Node3D
             CenterY = height * .58f, Span = height
         };
 
-        // Long, low creatures cannot be scaled from their bind-pose height alone.
-        // Anchor the animated body to the spawn, preserving the ground-level ring.
-        string model = System.IO.Path.GetFileNameWithoutExtension(template.SourcePath).ToLowerInvariant();
-        bool flyingBat = model is "bat" or "nbt";
-        bool elongated = flyingBat || model == "all";
-        void FitBody(Aabb bounds)
-        {
-            float span = Math.Max(bounds.Size.X,bounds.Size.Z);
-            if (span < .001f) return;
-            float fit = Math.Min(scale,(flyingBat ? 2.2f : 3.4f)/span);
-            var center = bounds.GetCenter();
-            actor.Span = Math.Max(span,bounds.Size.Y) * fit;
-            actor.CenterY = flyingBat ? Math.Max(1.35f,bounds.Size.Y*fit*.5f+.40f) : bounds.Size.Y * fit * .5f + .015f;
-            actor.HeightMeters = actor.CenterY + (flyingBat ? Math.Max(actor.Span*.42f,bounds.Size.Y*fit*.5f) : bounds.Size.Y * fit * .5f);
-            modelRoot.Scale = Vector3.One * fit;
-            actor.Rest = modelRoot.Position = Vector3.Up * actor.CenterY - center * fit;
-            label.Position = Vector3.Up * (actor.HeightMeters + .28f);
-            if (_target == npc) InvalidateMarker();
-        }
-        if (elongated) FitBody(template.RestBounds);
         template.FitStandingPose(modelRoot, sole =>
         {
-            if (elongated && template.IdleBounds is {} bounds) FitBody(flyingBat ? template.FlightBounds(bounds) : bounds);
-            else if (!elongated) actor.Rest = modelRoot.Position = Vector3.Down * (sole * scale);
+            Aabb body = template.IdleBounds ?? template.RestBounds;
+            float lift = (EqModelSizes.HoverOrigin(model, body.Position.Y) ?? -sole) * scale;
+            actor.Rest = modelRoot.Position = Vector3.Up * lift;
+            float bottom = lift + body.Position.Y * scale;
+            actor.HeightMeters = bottom + body.Size.Y * scale;
+            actor.CenterY = bottom + body.Size.Y * scale * .58f;
+            actor.Span = body.GetLongestAxisSize() * scale;
+            label.Position = Vector3.Up * (actor.HeightMeters + .28f);
         });
         if(npc.Name=="Priest of Discord" && npc.Def.ModelCode=="hum") DressPriest(actor);
         return actor;

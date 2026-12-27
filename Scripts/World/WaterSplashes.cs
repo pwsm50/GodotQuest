@@ -108,7 +108,7 @@ internal sealed partial class WaterSplashes : Node3D
         {
             var at = new Vector3(npc.WorldX, npc.WorldY, npc.WorldZ);
             if (npc.IsAlive && at.DistanceSquaredTo(eye) < ViewMeters * ViewMeters)
-                Track(npc.Id, at, MathF.Max(.5f, npc.Def.HeightFeet * EqRaceHeights.CharacterMetersPerFoot), dt, false, npc.Swimming);
+                Track(npc.Id, at, MathF.Max(.5f, EqModelSizes.Height(npc.Def.ModelCode, npc.Def.HeightFeet)), dt, false, npc.Swimming);
         }
     }
 

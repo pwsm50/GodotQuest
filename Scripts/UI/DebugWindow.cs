@@ -89,6 +89,8 @@ internal partial class DebugWindow : CanvasLayer
         }
         foreach(var zone in ClassicZoneContentDatabase.Zones.Values)
             foreach(var npc in zone.Npcs.Where(n=>n.IsAttackable)) Add(npc);
+        var sizes = ClassicZoneContentDatabase.Zones.Values.SelectMany(z=>z.Npcs).GroupBy(n=>n.ModelCode,StringComparer.OrdinalIgnoreCase)
+            .ToDictionary(g=>g.Key,g=>g.GroupBy(n=>n.HeightFeet).MaxBy(s=>s.Count())!.Key,StringComparer.OrdinalIgnoreCase);
         foreach(var model in index.Mobs.Values.Concat(index.Races.Values).DistinctBy(m=>m.FileFull))
         {
             if (!File.Exists(model.FileFull)) continue;
@@ -96,7 +98,7 @@ internal partial class DebugWindow : CanvasLayer
             if (string.IsNullOrWhiteSpace(label) || label.StartsWith("EQ model",StringComparison.OrdinalIgnoreCase)
                 || label.Equals(model.Code,StringComparison.OrdinalIgnoreCase)) continue;
             Add(new NpcDef {Name=label, ModelCode=model.Code, Kind=NpcKind.Mob, IsAttackable=true,
-                HeightFeet=EqRaceHeights.HeightMetersForRace(model.Code,label)/EqRaceHeights.CharacterMetersPerFoot});
+                HeightFeet=sizes.TryGetValue(model.Code,out float usual) ? usual : EqRaceHeights.HeightMetersForRace(model.Code,label)/EqRaceHeights.CharacterMetersPerFoot});
         }
         var zones=index.Zones.Values.Where(z=>File.Exists(z.FileFull)).OrderBy(z=>z.Name).ToList();
         var mobNames=variants.Keys.OrderBy(n=>n,StringComparer.OrdinalIgnoreCase).ToList();

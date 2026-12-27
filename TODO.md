@@ -27,9 +27,9 @@ Known gaps to tackle later, for Paul, ChatGPT, Claude or anyone else picking up 
 
 ### 6. Correct size for all models, especially dragons
 
-- **Now:** some models are the wrong size. Dragons matter most to Paul.
-- **Done when:** every creature and playable race has its EverQuest size compared with the player and the zone, with dragons checked first (Lord Nagafen and Lady Vox), and Paul has seen them in the game.
-- **Start at:** `Scripts/World/Animations/EqRaceHeights.cs`. The rule is 1 EverQuest foot = 0.36 m. See [race heights](docs/reference/race-heights.md), written for the earlier Minecraft version, and [world scale](docs/research/world-scale-items.md).
+- **Now:** every creature and race has its EverQuest size, and Lord Nagafen and Lady Vox are 9.7 m tall. Paul has not seen them in the game yet.
+- **Done when:** Paul has seen them in the game.
+- **Start at:** [model sizes](docs/reference/model-sizes.md).
 
 ## Smaller gaps, not yet prioritized
 
@@ -54,6 +54,7 @@ Reported by earlier work. Paul has not ranked these.
 - [Mob classes and abilities](docs/reference/mob-classes.md)
 - [Raid bosses](docs/reference/raid-bosses.md)
 - [Plane of Sky travel](docs/reference/plane-of-sky.md)
+- [Model sizes](docs/reference/model-sizes.md)
 - [Zone populations](docs/reference/zone-populations.md)
 - [Icons](docs/reference/icons.md)
 - [Research and sources](docs/research/)

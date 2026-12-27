@@ -101,28 +101,9 @@ public sealed class NearMobTemplate
         if (_standingMinY == null)
         {
             IdleBounds = SkinBounds(Template, AnimationName);
-            _standingMinY = (IdleBounds?.Position.Y ?? RestMinY) - RestHeight * .008f;
+            _standingMinY = (IdleBounds?.Position.Y ?? RestMinY) - MathF.Min(RestHeight * .008f, .06f);
         }
         apply(_standingMinY.Value);
-    }
-
-    private Aabb? _flight;
-    internal Aabb FlightBounds(Aabb idle)
-    {
-        if (_flight is {} cached) return cached;
-        var bounds=idle;
-        foreach(var player in FindAll<AnimationPlayer>(Template))
-        {
-            var sampled=new HashSet<string>();
-            foreach(var state in new[]{AvatarAnimState.Idle,AvatarAnimState.Walk,AvatarAnimState.Run})
-            {
-                if(PickClip(player,state,out var length) is not {} clip || !sampled.Add(clip)) continue;
-                for(int i=0;i<=12;i++)
-                    if(SkinBounds(Template,clip,length*i/12) is {} frame) bounds=bounds.Merge(frame);
-            }
-        }
-        _flight=bounds;
-        return bounds;
     }
 
     // A null clip samples the current skeleton, used for numeric regression checks.
@@ -366,7 +347,7 @@ public sealed class NearMobTemplate
     // S01-S28 socials, T01-T03 instruments, T04-T09 casting/specials.
     private static string[] CodesFor(AvatarAnimState state) => state switch
     {
-        AvatarAnimState.Idle => new[] { "p01", "o01", "p08", "o02", "p02" },
+        AvatarAnimState.Idle => new[] { "p01", "o01", "p08", "o02", "p02", "p06", "l09" },
         AvatarAnimState.Walk => new[] { "l01", "l06" },
         AvatarAnimState.Run => new[] { "l02", "l03", "l01" },
         AvatarAnimState.Swim => new[] { "p06", "l09", "c10" },

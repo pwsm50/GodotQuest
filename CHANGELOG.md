@@ -4,6 +4,12 @@
 
 Runed platforms now join the islands of the Plane of Sky. Each needs its key, which stays with the player. Sirran the Lunatic trades the keys for what each island's creatures drop, and the Key Master sells the first ones. Click the trade when talking to Sirran, or click the item onto him. The deaths of the Protector of Sky, Gorgalosk, the Keeper of Souls and the Spiroc Lord now bring the right Sirran, and so does the Sister of the Spire's. The platforms use a stand-in model. See [Plane of Sky travel](docs/reference/plane-of-sky.md).
 
+## Unreleased — Dragons and every other model at EverQuest size
+
+Lord Nagafen and Lady Vox stand 9.7 m tall and 21 m long instead of the height of a man. Every creature is now drawn as EverQuest does it, at its model's own size times its listed size, so rats, snakes and fish are small again, giants and treants tower, and flyers hover. Women of most races are a little shorter than men. Melee reach grows with the body.
+
+Evil eyes, fae drakes, the Eye of Veeshan, Kerrans and some wolves used the wrong model and are corrected. Qeynos citizens and imps move instead of standing frozen. See [model sizes](docs/reference/model-sizes.md).
+
 ## Unreleased — Merchants sell their wares
 
 1,024 merchants sell what their EverQuest counterparts sold, from water flasks to spell scrolls, at prices that charisma lowers. Goods go to the inventory, singly or by the stack. Most merchants open their wares as soon as you talk to them. Class scrolls above level 20 now cost what the scroll of that name costs in EverQuest. The lists come from a later emulator database set to March 2000. 13 merchants stay empty, and most of the scrolls belong to spells the game does not have yet. See [merchants](docs/reference/merchants.md).

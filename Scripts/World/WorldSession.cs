@@ -322,7 +322,7 @@ public sealed class WorldSession
             if (draft != null)
             {
                 RaceDef raceDef = ClassicCharacterData.GetRace(draft.Race);
-                session.Player.SetVisualHeightMeters(ClassicHeights.GetHeightMeters(draft.Race));
+                session.Player.SetRaceSize(raceDef.HeightFeet);
                 GD.Print($"Camp Check: player race={raceDef.Name} gender={draft.Gender} model={raceDef.ModelCode(draft.Gender)} face={draft.FaceIndex} height={ClassicHeights.GetHeightMeters(draft.Race):0.00}m template={playerTemplate.SourcePath}");
             }
             session.Player.Water = session.Water;

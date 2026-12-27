@@ -234,7 +234,7 @@ public partial class ContentWorldRenderer
         _targetRing.Visible = !settings.OutlineTargets;
         if (!settings.OutlineTargets)
         {
-            float radius = Mathf.Clamp(height * .42f, .45f, 1.5f) * settings.RingSize / 100f;
+            float radius = Mathf.Clamp(height * .42f, .45f, 4f) * settings.RingSize / 100f;
             _targetRing.Scale = new Vector3(radius,1,radius);
             _ringShader.SetShaderParameter("radius",radius);
             _ringShader.SetShaderParameter("tint",color);
