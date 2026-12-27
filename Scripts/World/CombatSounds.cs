@@ -121,6 +121,7 @@ internal sealed partial class CombatSounds : Node3D
 
     public override void _Process(double delta)
     {
+        Footsteps(delta);
         _hurtPause -= (float)delta;
         if (_world.Player is not { } body || _world.Water is not { } water) return;
         if (body.IsSwimming != _wasSwimming)

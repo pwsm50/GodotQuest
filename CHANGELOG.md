@@ -1,5 +1,9 @@
 # EverQuest changelog
 
+## Unreleased — Casting, walking and level sounds
+
+Successful spells and bard songs play local effects. Ground travel alternates footsteps and a level gain plays the local levelup cue. [Details](docs/reference/player-sounds.md)
+
 ## Unreleased — Local zone music and fades
 
 The client plays local zone music with fades and Environment volume. No audio assets are bundled. [Details](docs/reference/zone-music.md)
