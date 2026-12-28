@@ -217,6 +217,7 @@ internal static class StressPlayer
             void Beside(SpawnedNpc npc, float away = 1.5f) => player.TeleportTo(new Vector3(npc.WorldX + away, npc.WorldY + .1f, npc.WorldZ));
             void Lay()
             {
+                game.Sheet.PutBack();
                 int slot = TokenSlot();
                 if (slot < 0) return;
                 game.Settings.ConfirmDrop = false;
@@ -226,7 +227,7 @@ internal static class StressPlayer
             void Take() { if (game.Dropped.ContainsKey(reached)) game.PickUp(game.DroppedThingForTest(reached)); }
             bool Reach()
             {
-                var near = game.Dropped.Where(d => Tokens.Any(t => t.Id == d.Value.What.Id)).OrderBy(_ => luck.Next()).FirstOrDefault();
+                var near = game.Dropped.OrderBy(_ => luck.Next()).FirstOrDefault();
                 if (near.Value == null) return false;
                 reached = near.Key;
                 player.TeleportTo(near.Value.At + new Vector3(.5f, .1f, 0));

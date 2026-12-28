@@ -110,6 +110,38 @@ internal static class HoverChecks
         await capture("hover-effect");
         Check(Text(sheet.CellForTest(1)).Contains("Haste"), $"{haste.Name} tells of its haste");
 
+        await Sheet(game, Check, capture);
+        Check(sheet.DeleteForTest.GetGlobalRect() is var delete && delete.End.Y <= sheet.CellForTest(0).GetGlobalRect().Position.Y && delete.End.Y > sheet.CellForTest(0).GetGlobalRect().Position.Y - 40 && sheet.RowsForTest.All(r => !r.GetGlobalRect().Intersects(delete)), "Delete is directly above the slots");
+
+        // Without a header the sheet still tells who this is, closes, opens the other windows and moves by any empty part.
+        Check(sheet.IdentityForTest.Text.Contains($"Level {who.Level}") && sheet.IdentityForTest.Text.Contains(who.RaceName) && sheet.IdentityForTest.Text.Contains(who.ClassName) && sheet.IdentityForTest.Text.Contains(StartLocationResolver.Get(who.Draft).CityName), "the sheet tells level, race, class and city");
+        foreach (var race in ClassicCharacterData.Races.Values)
+            foreach (ClassId cls in race.PlayableClasses)
+            {
+                string longest = $"Level 60 {race.Name} {ClassicCharacterData.GetClass(cls).Name}";
+                float width = sheet.IdentityForTest.GetThemeFont("font").GetStringSize(longest, fontSize: 22).X;
+                if (width > sheet.IdentityForTest.Size.X) Check(false, $"{longest} fits below the name");
+            }
+        Check(sheet.WindowButtonsForTest.Select(b => b.Text).SequenceEqual(["Skills", "Loot", "Book", "Journal"]), "the buttons for the other windows have their names");
+        var panel = (Control)sheet.CloseForTest.GetParent();
+        var controls = sheet.WindowButtonsForTest.Append(sheet.CloseForTest).Append(sheet.DeleteForTest).Concat(Enumerable.Range(0, 12).Select(sheet.CellForTest)).ToList();
+        Check(controls.All(a => panel.GetGlobalRect().Encloses(a.GetGlobalRect()) && controls.All(b => a == b || !a.GetGlobalRect().Intersects(b.GetGlobalRect()))) && sheet.RowsForTest.All(r => controls.All(b => !r.GetGlobalRect().Intersects(b.GetGlobalRect()))), "no button covers another or a number");
+        foreach (var (spot, what) in new[] { (new Vector2(470, 70), "the name"), (new Vector2(1150, 20), "the upper edge"), (new Vector2(1100, 215), "a number") })
+        {
+            var from = panel.GlobalPosition;
+            Vector2 press = panel.GetGlobalTransform() * spot, by = new(60, 40);
+            Move(press);
+            view.PushInput(new InputEventMouseButton { Position = press, GlobalPosition = press, ButtonIndex = MouseButton.Left, Pressed = true }, true);
+            Move(press + by);
+            view.PushInput(new InputEventMouseButton { Position = press + by, GlobalPosition = press + by, ButtonIndex = MouseButton.Left }, true);
+            Check(panel.GlobalPosition.DistanceTo(from + by) < 12, $"the sheet moves by {what}");
+            FloatingPanel.Of(panel)!.MoveTo(from - panel.GetParent<Control>().GlobalPosition);
+        }
+        sheet.CloseForTest.EmitSignal(BaseButton.SignalName.Pressed);
+        Check(!sheet.IsOpen, "the X closes it");
+        sheet.Open();
+        await Frames();
+
         // Things that are not worn.
         var scroll = ItemDatabase.All.First(i => i.IsScroll && Scrolls.LessonFor(who, i) != null || i.IsScroll && Scrolls.Taught(i).Count > 1);
         var food = ItemDatabase.All.First(i => i.IsFood);
@@ -118,9 +150,9 @@ internal static class HoverChecks
         root.Slots[2]!.Used = 2;
         root.Slots[3]!.Slots[0] = new() { Id = "bone_chip", Count = 4 };
         await Frames();
-        Check(Text(sheet.CellForTest(0)).Contains("Right-click to scribe") && Text(sheet.CellForTest(0)).Contains("Target"), "a scroll tells what its spell does");
+        Check(Text(sheet.CellForTest(0)).Contains("Right-click to inspect") && Text(sheet.CellForTest(0)).Contains("Target"), "a scroll tells what its spell does");
         await capture("hover-scroll");
-        Check(Text(sheet.CellForTest(1)).Contains("Right-click to eat"), "food is eaten");
+        Check(Text(sheet.CellForTest(1)).Contains("Lasts"), "food tells how long it lasts");
         Check(Text(sheet.CellForTest(2)).Contains($"{wand.Click!.Charges - 2} of {wand.Click.Charges}"), "a used wand tells its charges");
         Check(Text(sheet.CellForTest(3)).Contains("×4") && Text(sheet.CellForTest(3)).Contains("slots"), "a bag tells what it holds");
         Over(sheet.CellForTest(3));
@@ -169,6 +201,78 @@ internal static class HoverChecks
         sheet.UpdateBag();
     }
 
+    /// <summary>Every number on the character sheet tells what it is made of. Also on a server.</summary>
+    internal static async Task Sheet(GameplaySession game, Action<bool, string> Check, Func<string, Task>? capture = null)
+    {
+        Sums(Check);
+        var (sheet, who, view) = (game.Sheet, game.Character, game.GetViewport());
+        bool open = sheet.IsOpen;
+        sheet.Open();
+        who.AddEffect(new ActiveEffect { Id = "hover_up", Name = "Strength of Stone", Source = "Test", DurationSeconds = 60, StatModifiers = new() { [StatId.Stamina] = 12 }, HastePct = 20, AcModifier = 9, ResistModifiers = new() { ["SV_FIRE"] = 10 } });
+        who.AddEffect(new ActiveEffect { Id = "hover_down", Name = "Weakness", Source = "Test", DurationSeconds = 60, IsDebuff = true, StatModifiers = new() { [StatId.Stamina] = -30 }, SlowPct = 25, IsSnare = true });
+        sheet.Refresh();
+        for (int i = 0; i < 3; i++) await game.ToSignal(game.GetTree(), SceneTree.SignalName.ProcessFrame);
+        IReadOnlyList<Card> Over(string key)
+        {
+            foreach (var to in new[] { Vector2.One, sheet.RowForTest(key).GetGlobalRect().GetCenter() }) view.PushInput(new InputEventMouseMotion { Position = to, GlobalPosition = to }, true);
+            return HoverCard.CardsForTest(game);
+        }
+        var silent = sheet.RowKeysForTest.Where(k => Over(k).Count != 1 || sheet.RowForTest(k).TooltipText != "").ToList();
+        Check(silent.Count == 0, $"every number on the sheet has a card and no plain tooltip{(silent.Count == 0 ? "" : ", but not " + string.Join(", ", silent))}");
+        var line = who.GetAttributeLines().First(l => l.Key == "STA");
+        var card = Over("STA")[0];
+        Label Value(string text) => card.GetChildren().OfType<Label>().First(l => l.Text == text);
+        Check(card.TextForTest.Contains(who.RaceName) && card.TextForTest.Contains("Strength of Stone") && card.FindChildren("*", "Label", true, false).OfType<Label>().Any(l => l.Text == line.Value)
+            && Value("+12").GetThemeColor("font_color") == new Color(Folio.Green) && Value("−30").GetThemeColor("font_color") == new Color(Card.Bad), "stamina lists race, spells and total, green for more and red for less: " + card.TextForTest.Replace('\n', '|'));
+        if (capture != null) await capture("hover-stamina");
+        Over("RUN_SPEED");
+        if (capture != null) await capture("hover-run-speed");
+        Over("AC");
+        if (capture != null) await capture("hover-armor");
+        who.RemoveEffect("hover_up");
+        who.RemoveEffect("hover_down");
+
+        // A text with both, one color each.
+        var mixed = new Card("", 0, "Test", "").Text("+5 to 10 strength, −3.5% run speed on foot. Heals 10-20.", Folio.Gold);
+        sheet.AddChild(mixed);
+        string colors = mixed.GetChildren().OfType<RichTextLabel>().Single().GetParsedText();
+        Check(colors == "+5 to 10 strength, −3.5% run speed on foot. Heals 10-20.", "a text with colors keeps its words");
+        Check(Card.GainsForTest(colors).SequenceEqual(["+5 to 10 strength", "−3.5% run speed on foot"]), "and colors only what has a sign: " + string.Join(" | ", Card.GainsForTest(colors)));
+        mixed.Free();
+        if (!open) sheet.Close();
+    }
+
+    /// <summary>The parts of every number add up to it, for every class, without anything left over that has no name.</summary>
+    private static void Sums(Action<bool, string> Check)
+    {
+        var wrong = new List<string>();
+        foreach (var race in ClassicCharacterData.Races.Values)
+            foreach (ClassId cls in race.PlayableClasses)
+            {
+                var draft = CharacterCreationRules.CreateDefault();
+                (draft.Race, draft.Class, draft.Deity) = (race.Id, cls, ClassicCharacterData.GetDeities(race.Id, cls)[0]);
+                draft.SetBonus(StatId.Stamina, 8);
+                draft.SetBonus(StatId.Strength, CharacterCreationRules.BonusAttributePoints - 8);
+                foreach (int level in new[] { 1, 8, 30, 60 })
+                {
+                    var who = new CharacterState(draft);
+                    who.SetLevel(level);
+                    foreach (string id in ItemDatabase.GetGearSet(cls.ToString().ToUpperInvariant(), GearTier.Medium)) who.Equip(id);
+                    who.AddEffect(new ActiveEffect { Id = "a", Name = "A", DurationSeconds = 60, HastePct = 30, RunSpeedPct = 40, AcModifier = 5, MaxHpModifier = 50, MaxManaModifier = 20, AttackModifier = 7, StatModifiers = new() { [StatId.Agility] = 10 } });
+                    who.AddEffect(new ActiveEffect { Id = "b", Name = "B", DurationSeconds = 60, HastePct = 10, RunSpeedPct = 20, SlowPct = 15, ExtraHastePct = 5 });
+                    who.AddEffect(new ActiveEffect { Id = "c", Name = "C", DurationSeconds = 60, HastePct = -20, IsDebuff = true });
+                    who.SetCarriedWeight(level == 30 ? who.WeightLimit * 5 / 4 : who.WeightLimit / 2);
+                    foreach (var line in who.GetAttributeLines())
+                    {
+                        double sum = line.Parts.Where(p => p.Counts).Sum(p => p.Amount);
+                        if (Math.Abs(sum - line.Total) > .011 || line.Parts.Any(p => p.Source.StartsWith("The most") || p.Source.StartsWith("The least"))) wrong.Add($"{race.Name} {cls} {level} {line.Key}: {sum} of {line.Total}, {string.Join(", ", line.Parts.Select(p => $"{p.Source} {p.Amount}"))}");
+                    }
+                    if (who.GetAttributeLines().First(l => l.Key == "STA") is var sta && !sta.Parts.Any(p => p.Source == "Points spent at creation" && p.Amount == 8)) wrong.Add($"{race.Name} {cls}: the points spent on stamina are missing");
+                }
+            }
+        Check(wrong.Count == 0, $"the parts of every number on the sheet add up to it{(wrong.Count == 0 ? "" : $", but not {wrong.Count}: " + string.Join(" | ", wrong.Take(6)))}");
+    }
+
     /// <summary>Makes the descriptions of everything there is, or of a part of it. CAMP_CHECK_INVENTORY_ONLY=hoverall takes about two minutes for all.</summary>
     internal static async Task Every(GameplaySession game, Action<bool, string> Check, int step)
     {
@@ -192,6 +296,8 @@ internal static class HoverChecks
                     float across = label.AutowrapMode == TextServer.AutowrapMode.Off ? label.GetThemeFont("font").GetStringSize(label.Text, fontSize: label.GetThemeFontSize("font_size")).X : 0;
                     if (inner.Any(label.Text.Contains) || across > label.Size.X + 1 || label.AutowrapMode != TextServer.AutowrapMode.Off && label.GetLineCount() * label.GetLineHeight() > label.Size.Y + 6 || label.Position.X + label.Size.X > card.Size.X) wrong.Add($"{all[n].Name}: {label.Text}");
                 }
+                foreach (var rich in card.GetChildren().OfType<RichTextLabel>())
+                    if (rich.GetContentHeight() > rich.Size.Y + 6 || inner.Any(rich.GetParsedText().Contains)) wrong.Add($"{all[n].Name}: {rich.GetParsedText()}");
                 card.Free();
             }
         }

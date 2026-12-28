@@ -22,7 +22,16 @@ public sealed class SpawnedNpc
     public float Yaw { get; internal set; }
     public int CurrentHp { get; internal set; }
     public int MaxHp => Def.MaxHp;
-    public bool IsAlive { get; internal set; } = true;
+    public bool IsAlive
+    {
+        get => _isAlive;
+        internal set
+        {
+            _isAlive = value;
+            if (!value) Holding.Clear();
+        }
+    }
+    private bool _isAlive = true;
     public float RespawnTimer { get; internal set; }
     public int PathIndex { get; internal set; }
     public int PathDirection { get; internal set; } = 1;
@@ -108,13 +117,18 @@ public sealed class SpawnedNpc
         get => _lootSeed;
         set
         {
-            if (value != _lootSeed) Gifts.Clear();
+            if (value != _lootSeed) { Gifts.Clear(); Holding.Clear(); }
             _lootSeed = value;
         }
     }
     private int _lootSeed = Random.Shared.Next();
     /// <summary>What players gave it while it was charmed. Whoever kills it finds that on its corpse.</summary>
     internal List<string> Gifts { get; } = new();
+    /// <summary>
+    /// What players handed it for a quest whose set is not complete, by EverQuest's numbers. Whoever brings the rest gets the reward.
+    /// It is gone when the creature dies or leaves. docs/reference/quests.md
+    /// </summary>
+    internal List<int> Holding { get; } = new();
     /// <summary>The seed of a creature that carries nothing, such as the shadow of a boss who was beaten not long ago.</summary>
     internal const int NoLoot = -1;
 

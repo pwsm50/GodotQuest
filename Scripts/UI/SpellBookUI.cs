@@ -316,6 +316,7 @@ public partial class SpellBookUI : CanvasLayer
     }
     private void HideTip() => HoverCard.Hide(this);
     internal Control EntryForTest(int index) => _list.GetChild<Control>(index);
+    internal Rect2 WindowForTest => _root.GetChild<Control>(0).GetGlobalRect();
     internal Rect2? TipBounds => HoverCard.BoundsForTest(this);
     private void RefreshKnown()
     {

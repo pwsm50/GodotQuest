@@ -11,8 +11,14 @@ namespace CampCheck.Diagnostics;
 /// Plays through character select with made-up characters in a temporary folder: switching, entering, leaving and coming back.
 /// It also saves pictures when CAMP_CHECK_SELECT_PICTURES is 1. Those slow the swing down, so take the times without them.
 /// </summary>
-internal static class SelectChecks
+internal static partial class SelectChecks
 {
+    /// <summary>Never leaves the scene.</summary>
+    private sealed partial class Endless : Node
+    {
+        public override void _ExitTree() => Thread.Sleep(Timeout.Infinite);
+    }
+
     internal static async Task<bool> RunAsync(CampCheckApp app, Func<Task> select, Func<string, double, Task> capture)
     {
         var folder = Directory.CreateTempSubdirectory("eq-select-");
@@ -112,6 +118,14 @@ internal static class SelectChecks
             await Until(() => app.SelectReady, "another zone");
             Check(app.Stage!.ZoneCode == other && app.Stage.Draft!.Name == "Borin", $"the third stands in {other}");
             await Picture("3-other-zone", .9);
+            // Quits while a zone that is not on screen waits in memory. With quithang the engine then never comes to an end.
+            if (OS.GetEnvironment("CAMP_CHECK_SELECT_ONLY") is "quitparked" or "quithang")
+            {
+                Check(app.Stages.Any(s => s.Parked), "another zone waits outside the scene");
+                GD.Print($"SELECT leaving with {Performance.GetMonitor(Performance.Monitor.ObjectOrphanNodeCount):0} nodes outside the scene");
+                if (OS.GetEnvironment("CAMP_CHECK_SELECT_ONLY") == "quithang") app.AddChild(new Endless());
+                return failures == 0;
+            }
             Press("Character1");
             Press("Character2");
             Press("Character0");
@@ -291,6 +305,10 @@ internal static class SelectChecks
         // Every race and class where EverQuest starts them, the rules between race, class and face, and quick changes.
         async Task Create()
         {
+            // Every race and class, so every expansion. CAMP_CHECK_SELECT_RACE looks at the places of one race alone.
+            Expansions.Private = Expansions.PlanesOfPower;
+            Expansions.Set(Expansions.PlanesOfPower);
+            RaceId? only = Enum.TryParse<RaceId>(OS.GetEnvironment("CAMP_CHECK_SELECT_RACE"), true, out var named) ? named : null;
             _ = select();
             await Until(() => app.Menu != null, "the welcome page");
             var menu = app.Menu!;
@@ -313,7 +331,7 @@ internal static class SelectChecks
                 }
             await Until(() => app.SelectReady, "the end of many quick changes");
             Check(app.Stage!.Draft!.Race == page.Draft.Race && app.Stage.Draft.Class == page.Draft.Class && app.Stages.Count <= 3, "168 quick changes end on the last one");
-            foreach (var race in Enum.GetValues<RaceId>())
+            foreach (var race in Enum.GetValues<RaceId>().Where(r => only == null || r == only))
             {
                 var starts = CharacterCreationRules.GetAvailableClasses(race).OrderBy(c => c == CharacterCreationRules.GetDefaultClass(race) ? 1 : 0).ThenBy(c => StartLocationResolver.Get(race, c).ZoneCode)
                     .Where(c => OS.GetEnvironment("CAMP_CHECK_SELECT_ONLY") != "races" || c == CharacterCreationRules.GetDefaultClass(race))
@@ -405,6 +423,48 @@ internal static class SelectChecks
             await Picture("delete-3-none", .5);
         }
 
+        // Every preview, with all expansions open and with only the classic game. It ends on the best one.
+        async Task Outfits(UI.CharacterCreationPage page)
+        {
+            int open = Expansions.Open;
+            Check(page.Outfit == PreviewGear.Usual, "the usual preview is the first");
+            var seen = new HashSet<string>();
+            foreach (int era in new[] { Expansions.PlanesOfPower, Expansions.Classic })
+            {
+                Expansions.Set(era);
+                foreach (var outfit in Enum.GetValues<Outfit>())
+                {
+                    Press("Outfit" + outfit);
+                    await Until(() => app.SelectReady, "the preview of the " + outfit);
+                    bool closed = outfit == Outfit.Legend && era == Expansions.Classic;
+                    Check(page.Outfit == (closed ? Outfit.Champion : outfit), closed ? "without expansions there is no legend" : $"the {outfit} is shown with {Expansions.Names[era]}: {string.Join(", ", PreviewGear.Model(page.Draft, page.Outfit).EquippedItems().Select(i => i.Name))}");
+                    if (!closed) Check(app.Stage!.Equipment!.WeaponKey == PreviewGear.Model(page.Draft, outfit).GetEquippedItem(EquipSlot.MainHand)!.WeaponVisual!.ModelKey, "with that weapon in the hand");
+                    Check(app.Stage!.Equipment!.Bareheaded, "and without a helmet");
+                    seen.Add(app.Stage.Equipment.WeaponKey);
+                    await Picture($"7-outfit-{era}-{outfit}", .6);
+                }
+            }
+            Check(seen.Count >= 4, $"the previews differ ({seen.Count} weapons)");
+            Expansions.Set(Expansions.PlanesOfPower);
+            page.Pick(Outfit.Legend);
+            await Until(() => app.SelectReady, "the legend");
+            Expansions.Set(Expansions.Classic);
+            await Until(() => app.SelectReady, "a legend whose expansions close");
+            Check(page.Outfit == Outfit.Champion, "a legend whose expansions close becomes a champion");
+            Expansions.Set(open);
+            int late = 0;
+            foreach (int era in new[] { 0, 1, 2, 3, 4 })
+            {
+                Expansions.Set(era);
+                foreach (var cls in Enum.GetValues<ClassId>().Where(c => ClassicCharacterData.Era(c) <= era))
+                    foreach (var outfit in Enum.GetValues<Outfit>().Where(o => PreviewGear.WhyClosed(o) == null))
+                        foreach (var item in PreviewGear.Model(PetChecks.Draft(cls), outfit).EquippedItems())
+                            if (SummonGear.SourceOf(item)?.Era > era) { late++; GD.Print($"SELECT note: {cls} {outfit} in era {era} shows {item.Name} of era {SummonGear.SourceOf(item)?.Era}"); }
+            }
+            Expansions.Set(open);
+            Check(late == 0, "no preview shows an item of an expansion that is not open");
+        }
+
         async Task NewCharacter()
         {
             _ = select();
@@ -416,6 +476,7 @@ internal static class SelectChecks
             await Until(() => app.SelectReady, "the set of the new character");
             Check(app.Stage is { ZoneCode: "gfaydark", Gameplay: null }, "the new character stands on a set in Greater Faydark");
             Check(app.Stage!.Equipment is { Bareheaded: true }, "no helmet hides the face of who is being made");
+            await Outfits(app.Menu.Creation);
             await Wait(.6);
             var spot = app.Stage!.Player!.GlobalPosition;
             Check(app.Menu.ConfirmDraftForTest(), "a new character is accepted");
@@ -427,6 +488,10 @@ internal static class SelectChecks
             Check(world.Gameplay!.Character.Name == "Newcomer" && world.CameraRig.Camera.Current && world.Player!.InputEnabled, "the new character can play");
             Check(world.Gameplay.Equipment is { Bareheaded: false }, "the helmet is on in the game");
             Check(CharacterSave.Read(CharacterSave.DirectoryPath) is [{ Zone: "gfaydark", Draft.Name: "Newcomer" }], "the new character is saved");
+            var worn = world.Gameplay.Character.EquippedItemIds;
+            Check(worn.Count == 2 && worn[EquipSlot.Chest] == "cloth_shirt" && worn[EquipSlot.MainHand] == StartingGear.Weapon(ClassId.Druid), $"they wear only {string.Join(" and ", worn.Values)}");
+            Check(world.Gameplay.Equipment is { WeaponKey: var held, OffHandModel: "" } && held == ItemDatabase.Get(worn[EquipSlot.MainHand])!.WeaponVisual!.ModelKey, "and nothing of the preview is left to see");
+            Check(CharacterSave.Read(CharacterSave.DirectoryPath)[0] is var kept && kept.Gear.Count == 2 && StartingGear.IsAll(Net.SaveAudit.Read(System.Text.Json.JsonSerializer.Serialize(kept), kept.Id)), "nor saved, on them or in their bags");
             await Picture("8-new");
             world.Gameplay.Character.TakeDamage(world.Gameplay.Character.MaxHp + 100);
             await Wait(.2);

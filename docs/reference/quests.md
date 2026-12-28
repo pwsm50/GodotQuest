@@ -16,7 +16,7 @@ EverQuest's quests through Planes of Power run from their original server script
 ## In the game
 
 - **Talk** with H or a click. The dialog window shows what the creature said, with the responses below, and is as tall as they need. Text that does not fit on the screen scrolls. Words in `[brackets]` that lead to an answer appear as responses, up to six. You can also type them in `/say`.
-- **Hand over.** When you carry what a creature wants, a "Give" response appears. You can also drop an item on the creature. It returns what it cannot use.
+- **Hand over.** When you carry what a creature wants, a "Give" response appears. For anything else there is the [window for giving](#giving-and-multiquesting).
 - **Journal** (J). A trade is noted when its creature talks to you or when someone gives you an item for someone else.
 - **Tracker.** "Track quest" in the journal puts a quest in the list below the minimap, as many as you like. Each shows its name and what is still missing, or who it is ready for. Click one to read it in the journal, drag the list to move it. It is saved with the character, and finished quests leave it.
 - **Items on the ground** show their [own model](equipment-looks.md#on-the-ground) and a name. Click one within 6 m.
@@ -28,6 +28,24 @@ EverQuest's quests through Planes of Power run from their original server script
 - The keys and platforms of the [Plane of Sky](plane-of-sky.md) and the [raid conversations](raid-bosses.md#conversations) keep their own code.
 - 287 quest givers and 183 things on the ground came to older zones with a later expansion. They appear within seconds when the host opens that expansion, and go when it is closed. Until 2026-12-28 they were there from the start.
 - A trade that a script takes and then does nothing about, such as two equal scrolls where it wants two different ones, gives everything back.
+
+## Giving and multiquesting
+
+Pick up an item and click any creature with it. A window opens with four places, coins, Give and Cancel. "I have something for you." in a talk, "Give items" in the menu of the target frame and `/trade` open it too.
+
+- Every item can be tried, also No Drop ones. A place takes one piece of a stack. Count several pieces out first, with Ctrl-click or Shift and the wheel, to put them in at once.
+- What the creature has no use for goes straight back into the inventory. If that is full, it waits there for a free place. A bag with something in it comes back unopened.
+- The window closes, with everything back in the bags, on Cancel or Escape, at 15 m, when the creature starts to fight or dies, and when the player dies.
+- **Multiquesting.** A creature keeps what one of its quests still needs. Anybody can bring the rest, and whoever completes the set gets the whole reward, with their own faction and level deciding whether the creature deals with them.
+- What it holds is shown as small pictures under its name, for everyone near, and with names in the window.
+- Whoever hands over a whole set at once uses up only their own items. The "Give" response in a talk asks only for what is missing.
+- It never holds coins, and no more pieces than a quest needs. A second one of the same comes back.
+- It holds them through zone changes, a game that ends and a server that restarts. They are gone when it dies or leaves. Creatures that a script calls for a while are not saved.
+- Some scripts take a set from one hand only, and then an incomplete one comes back.
+
+**Sources.** Players in 2002: ["He turns his in first, you turn yours in second, completing the quest and you get the item"](https://groups.google.com/g/alt.games.everquest/c/wcrvKAz1hGM). The last one gets the reward, there can be more than two, and faction counts for each ([Allakhazam](https://everquest.allakhazam.com/forums/post/106796490019347)). In EverQuest a reset of the zone cleared what a creature held ([EQEmu forum](https://www.eqemulator.org/forums/showthread.php?p=198760)), and nobody could see it. Keeping it over a restart and showing it are choices for this game. What became of it when the creature died was not found, so that rule is a guess.
+
+**In the code.** The scripts call `check_turn_in` and `count_handed_item` from the emulator's `items.lua`. `QuestEngine.Lua.cs` answers both itself, because the originals lose pieces. The items are in `SpawnedNpc.Holding`. The window is `GiveWindow`, its rules are in `GameplaySession.Giving.cs`, and what lies in it is in `Inventory.Handing`, which a save keeps and loading gives back. The server owns what a creature holds and tells everyone with `Msg.Holding`.
 
 ## How it works
 
@@ -59,6 +77,7 @@ It writes `Quests/` and `Scripts/Game/Quests/Data/` (creatures, routes, ground i
 `CAMP_CHECK_QUESTS_ONLY` with `--self-test`:
 
 - `1` loads every script, talks to every creature, tries every trade and plays a few known quests.
+- `give` plays the window and a set brought in two parts. `CAMP_CHECK_GIVE_PICTURES=<folder>` takes pictures of it on a display. With two players it is part of `CAMP_CHECK_ONLINE_ONLY=quests`, and with broken connections of `dupes`.
 - A zone code talks to and trades with everyone in that zone in the running game, picks up an item, saves and lets two minutes pass.
 
 Six zones passed on a made-up map: Greater Faydark, Rathe Mountains, West Freeport, North Qeynos, Neriak Third Gate and the Plane of Sky. Nobody has played the quests with the real zones yet.

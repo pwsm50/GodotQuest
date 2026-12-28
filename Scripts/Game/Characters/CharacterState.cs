@@ -212,63 +212,12 @@ public sealed class ActiveEffect
     };
 }
 
-public sealed class StatLineModifier
-{
-    public string Source { get; init; } = "";
-    public float Amount { get; init; }
-    public ModifierSourceType SourceType { get; init; }
-
-    public bool IsBuff => SourceType == ModifierSourceType.Buff;
-    public bool IsDebuff => SourceType == ModifierSourceType.Debuff;
-    public string Kind => SourceType switch
-    {
-        ModifierSourceType.Equipment => "Equipment",
-        ModifierSourceType.Buff => "Buff",
-        ModifierSourceType.Debuff => "Debuff",
-        ModifierSourceType.BonusPoint => "Creation bonus",
-        ModifierSourceType.ClassAdjustment => "Class",
-        ModifierSourceType.Base => "Base",
-        _ => "Other",
-    };
-    public string Text => $"{Amount.ToString("+#;-#;0", CultureInfo.InvariantCulture)}  {Source} ({Kind})";
-}
-
-public sealed class AttributeLine
-{
-    public string Key { get; init; } = "";
-    public string Label { get; init; } = "";
-    public string Value { get; init; } = "";
-    public string BaseValue { get; init; } = "";
-    public bool IsModified { get; init; }
-    public IReadOnlyList<StatLineModifier> Modifiers { get; init; } = Array.Empty<StatLineModifier>();
-    public string Note { get; init; } = "";
-
-    public string Tooltip
-    {
-        get
-        {
-            var lines = new List<string> { $"{Label}: {Value}   (base {BaseValue})" };
-            if (Modifiers.Count == 0)
-            {
-                lines.Add("  No equipment or effect modifiers.");
-            }
-            else
-            {
-                lines.Add("Modifiers:");
-                foreach (StatLineModifier mod in Modifiers) lines.Add("  " + mod.Text);
-            }
-            if (!string.IsNullOrWhiteSpace(Note)) lines.Add(Note);
-            return string.Join("\n", lines);
-        }
-    }
-}
-
 /// <summary>
 /// Runtime state of one classic character: identity, level/XP, attributes and their modifier sources,
 /// equipment, active buffs/debuffs, learned abilities, and skills. Combat and quest systems call into this;
 /// UI reads it for the character sheet and HUD.
 /// </summary>
-public sealed class CharacterState
+public sealed partial class CharacterState
 {
     public static int MaxLevel => ClassicLeveling.MaxLevel;
     public const int AutoGrantMaxLevel = ClassicLeveling.AutoGrantMaxLevel;
@@ -582,23 +531,23 @@ public sealed class CharacterState
     {
         var mods = new List<StatModifier>
         {
-            new() { Source = $"{RaceName} racial base", SourceType = ModifierSourceType.Base, Amount = GetRacialBaseStat(stat) },
+            new() { Source = RaceName, SourceType = ModifierSourceType.Base, Amount = GetRacialBaseStat(stat) },
         };
         int adj = GetClassAdjustment(stat);
         if (adj != 0)
-            mods.Add(new StatModifier { Source = $"{ClassName} class adjustment", SourceType = ModifierSourceType.ClassAdjustment, Amount = adj });
+            mods.Add(new StatModifier { Source = ClassName, SourceType = ModifierSourceType.ClassAdjustment, Amount = adj });
         int bonus = GetCreationBonus(stat);
         if (bonus != 0)
-            mods.Add(new StatModifier { Source = "Creation bonus", SourceType = ModifierSourceType.BonusPoint, Amount = bonus });
+            mods.Add(new StatModifier { Source = "Points spent at creation", SourceType = ModifierSourceType.BonusPoint, Amount = bonus });
 
-        int learned = Alternate.Value(StatEffect(stat));
-        if (learned != 0) mods.Add(new StatModifier { Source = "Alternate advancement", SourceType = ModifierSourceType.Other, Amount = learned });
+        foreach (var (ability, amount, _) in Alternate.Worth(StatEffect(stat)))
+            if (amount != 0) mods.Add(new StatModifier { Source = ability.Name, SourceType = ModifierSourceType.Other, Amount = amount });
 
         foreach (ItemDef item in EquippedItems())
         {
             int amount = StatFrom(item, StatIds.Code(stat));
             if (amount != 0)
-                mods.Add(new StatModifier { Source = item.Name + " (equipment)", SourceType = ModifierSourceType.Equipment, Amount = amount });
+                mods.Add(new StatModifier { Source = item.Name, SourceType = ModifierSourceType.Equipment, Amount = amount });
         }
         foreach (ItemDef meal in _meals)
             if (StatFrom(meal, StatIds.Code(stat)) is not 0 and var fed)
@@ -801,6 +750,8 @@ public sealed class CharacterState
         corpse.HidesHelmet = HidesHelmet;
         foreach (var (slot, id) in _equipped)
             corpse.Gear[slot] = new InventoryItem { Id = id, Count = EquippedCount(slot), Used = EquippedUsed(slot) };
+        Inventory.EmptyHand();
+        Inventory.ReturnHanding();
         corpse.Pack = Inventory;
         Inventory = new();
         // A trade that is still open does not go to the corpse. It is returned.
@@ -861,7 +812,12 @@ public sealed class CharacterState
     public bool SetEquipmentSet(GearTier tier)
     {
         IReadOnlyList<string> ids = ItemDatabase.GetGearSet(Class.ToString(), tier);
-        if (ids.Count == 0) return false;
+        return ids.Count > 0 && WearOnly(ids);
+    }
+
+    /// <summary>Takes off everything and puts on these.</summary>
+    internal bool WearOnly(IReadOnlyList<string> ids)
+    {
         _equipped.Clear();
         _equippedCounts.Clear();
         _equippedUsed.Clear();
@@ -1028,7 +984,7 @@ public sealed class CharacterState
     {
         string name = string.IsNullOrWhiteSpace(effect.Name) ? effect.Id : effect.Name;
         return string.IsNullOrWhiteSpace(effect.Source) || string.Equals(effect.Source, name, StringComparison.OrdinalIgnoreCase)
-            ? name + " (effect)"
+            ? name
             : $"{name} ({effect.Source})";
     }
 
@@ -1128,9 +1084,11 @@ public sealed class CharacterState
     public float RunSpeedMetersPerSecond
         => BaseRunSpeedMetersPerSecond * (1f + RunSpeedPercent / 100f);
 
+    private static AaEffect ResistEffect(string code) => (AaEffect)(code switch { "SV_FIRE" => 46, "SV_COLD" => 47, "SV_POISON" => 48, "SV_DISEASE" => 49, "SV_MAGIC" => 50, _ => -1 });
+
     public int GetResist(string code)
     {
-        int total = EquipmentStatTotal(code) + Alternate.Value((AaEffect)(code switch { "SV_FIRE" => 46, "SV_COLD" => 47, "SV_POISON" => 48, "SV_DISEASE" => 49, "SV_MAGIC" => 50, _ => -1 }));
+        int total = EquipmentStatTotal(code) + Alternate.Value(ResistEffect(code));
         foreach (ActiveEffect effect in _effects)
             if (effect.ResistModifiers.TryGetValue(code, out int amount)) total += amount;
         return total;
@@ -1456,330 +1414,6 @@ public sealed class CharacterState
     public bool HasCompletedQuest(string questId)
         => !string.IsNullOrWhiteSpace(questId) && _completedQuests.Contains(questId.Trim());
 
-    // ----------------------------------------------------------------- character-sheet lines
-
-    private static StatLineModifier ToLineModifier(StatModifier mod, string? sourceSuffix = null, float multiplier = 1f)
-        => new()
-        {
-            Source = string.IsNullOrEmpty(sourceSuffix) ? mod.Source : $"{mod.Source} [{sourceSuffix}]",
-            Amount = mod.Amount * multiplier,
-            SourceType = mod.SourceType,
-        };
-
-    private List<StatLineModifier> DerivedModifiers(StatId stat)
-    {
-        var result = new List<StatLineModifier>();
-        foreach (StatModifier mod in GetStatModifiers(stat))
-        {
-            if (mod.SourceType is ModifierSourceType.Base or ModifierSourceType.ClassAdjustment or ModifierSourceType.BonusPoint) continue;
-            result.Add(ToLineModifier(mod));
-        }
-        return result;
-    }
-
-    /// <summary>
-    /// All lines for the character sheet: the seven attributes plus run speed, HP, mana, endurance, AC,
-    /// attack power, haste, and resists. Each line carries its base value and every modifier source.
-    /// </summary>
-    public IReadOnlyList<AttributeLine> GetAttributeLines()
-    {
-        var lines = new List<AttributeLine>();
-
-        foreach (StatId stat in StatIds.All)
-        {
-            List<StatLineModifier> mods = DerivedModifiers(stat);
-            lines.Add(new AttributeLine
-            {
-                Key = StatIds.Code(stat),
-                Label = StatIds.DisplayName(stat),
-                Value = GetStat(stat).ToString(CultureInfo.InvariantCulture),
-                BaseValue = GetBaseStat(stat).ToString(CultureInfo.InvariantCulture),
-                IsModified = mods.Count > 0,
-                Modifiers = mods,
-                Note = StatIds.Summary(stat),
-            });
-        }
-
-        // Run speed: strongest positive modifier applies (run-speed buffs do not stack), slows reduce it.
-        var runMods = new List<StatLineModifier>();
-        float best = 0f;
-        foreach (ItemDef item in EquippedItems())
-            if (item.RunSpeedPct != 0)
-            {
-                runMods.Add(new StatLineModifier { Source = item.Name, Amount = item.RunSpeedPct, SourceType = ModifierSourceType.Equipment });
-                if (item.RunSpeedPct > best) best = item.RunSpeedPct;
-            }
-        foreach (ActiveEffect effect in _effects)
-        {
-            if (effect.RunSpeedPct != 0)
-            {
-                runMods.Add(new StatLineModifier
-                {
-                    Source = EffectSourceLabel(effect),
-                    Amount = effect.RunSpeedPct,
-                    SourceType = effect.IsDebuff ? ModifierSourceType.Debuff : ModifierSourceType.Buff,
-                });
-                if (effect.RunSpeedPct > best) best = effect.RunSpeedPct;
-            }
-            if (effect.SlowPct > 0f)
-            {
-                runMods.Add(new StatLineModifier
-                {
-                    Source = EffectSourceLabel(effect) + " [slow]",
-                    Amount = -effect.SlowPct,
-                    SourceType = ModifierSourceType.Debuff,
-                });
-            }
-        }
-        if (Mount is { } mount)
-        {
-            runMods.Clear();
-            runMods.Add(new StatLineModifier { Source = "Mount", Amount = mount.SpeedPercent, SourceType = ModifierSourceType.Buff });
-        }
-        float runPct = RunSpeedPercent;
-        string runValue = runPct == 0f
-            ? $"{RunSpeedMetersPerSecond:0.00} m/s"
-            : $"{RunSpeedMetersPerSecond:0.00} m/s ({runPct:+0.#;-0.#;0}%)";
-        if (Overload > 0f)
-            runMods.Add(new StatLineModifier { Source = TooHeavy, Amount = -100f * (1f - Load.SpeedFactor(Overload)), SourceType = ModifierSourceType.Debuff });
-        lines.Add(new AttributeLine
-        {
-            Key = "RUN_SPEED",
-            Label = "Run Speed",
-            Value = runValue,
-            BaseValue = $"{BaseRunSpeedMetersPerSecond:0.00} m/s",
-            IsModified = runMods.Count > 0,
-            Modifiers = runMods,
-            Note = "Run-speed buffs do not stack; the strongest positive modifier applies, then slows reduce it.",
-        });
-
-        // Hit points = class/level base + Stamina contribution + flat equipment HP.
-        int baseStamina = GetBaseStat(StatId.Stamina);
-        var hpMods = new List<StatLineModifier>();
-        int runningStamina = baseStamina;
-        foreach (StatModifier mod in GetStatModifiers(StatId.Stamina))
-        {
-            if (mod.SourceType is ModifierSourceType.Base or ModifierSourceType.ClassAdjustment or ModifierSourceType.BonusPoint) continue;
-            int before = HpContribution(runningStamina);
-            runningStamina += mod.Amount;
-            int delta = HpContribution(runningStamina) - before;
-            if (delta != 0) hpMods.Add(ToLineModifier(mod, "STA"));
-        }
-        foreach (ItemDef item in EquippedItems())
-        {
-            int hp = StatFrom(item, "HP");
-            if (hp != 0) hpMods.Add(new StatLineModifier { Source = item.Name, Amount = hp, SourceType = ModifierSourceType.Equipment });
-        }
-        lines.Add(new AttributeLine
-        {
-            Key = "HP",
-            Label = "Hit Points",
-            Value = MaxHp.ToString(CultureInfo.InvariantCulture),
-            BaseValue = HpContribution(baseStamina).ToString(CultureInfo.InvariantCulture),
-            IsModified = hpMods.Count > 0,
-            Modifiers = hpMods,
-            Note = "Class and level base, plus Stamina and equipment bonuses.",
-        });
-
-        // Mana.
-        var manaMods = new List<StatLineModifier>();
-        string manaNote;
-        int baseMana;
-        if (!ClassDef.ManaStat.HasValue)
-        {
-            baseMana = 0;
-            manaNote = "This class has no mana pool in classic EverQuest.";
-        }
-        else
-        {
-            StatId manaStat = ClassDef.ManaStat.Value;
-            int baseManaStat = GetBaseStat(manaStat);
-            baseMana = ManaContribution(baseManaStat);
-            int runningManaStat = baseManaStat;
-            foreach (StatModifier mod in GetStatModifiers(manaStat))
-            {
-                if (mod.SourceType is ModifierSourceType.Base or ModifierSourceType.ClassAdjustment or ModifierSourceType.BonusPoint) continue;
-                int before = ManaContribution(runningManaStat);
-                runningManaStat += mod.Amount;
-                int delta = ManaContribution(runningManaStat) - before;
-                if (delta != 0) manaMods.Add(ToLineModifier(mod, StatIds.Code(manaStat)));
-            }
-            foreach (ItemDef item in EquippedItems())
-            {
-                int mana = StatFrom(item, "MANA");
-                if (mana != 0) manaMods.Add(new StatLineModifier { Source = item.Name, Amount = mana, SourceType = ModifierSourceType.Equipment });
-            }
-            manaNote = ClassDef.IsHybrid && Level < 9
-                ? "Hybrid spell casting (and mana) begins at level 9."
-                : $"Mana pool from {StatIds.DisplayName(manaStat)} and level, plus equipment MANA.";
-        }
-        lines.Add(new AttributeLine
-        {
-            Key = "MANA",
-            Label = "Mana",
-            Value = MaxMana.ToString(CultureInfo.InvariantCulture),
-            BaseValue = baseMana.ToString(CultureInfo.InvariantCulture),
-            IsModified = manaMods.Count > 0,
-            Modifiers = manaMods,
-            Note = manaNote,
-        });
-
-        // Endurance.
-        var endMods = new List<StatLineModifier>();
-        int runningEndStamina = baseStamina;
-        foreach (StatModifier mod in GetStatModifiers(StatId.Stamina))
-        {
-            if (mod.SourceType is ModifierSourceType.Base or ModifierSourceType.ClassAdjustment or ModifierSourceType.BonusPoint) continue;
-            int before = EnduranceContribution(runningEndStamina);
-            runningEndStamina += mod.Amount;
-            int delta = EnduranceContribution(runningEndStamina) - before;
-            if (delta != 0) endMods.Add(ToLineModifier(mod, "STA"));
-        }
-        foreach (ItemDef item in EquippedItems())
-        {
-            int end = StatFrom(item, "END");
-            if (end != 0) endMods.Add(new StatLineModifier { Source = item.Name, Amount = end, SourceType = ModifierSourceType.Equipment });
-        }
-        lines.Add(new AttributeLine
-        {
-            Key = "END",
-            Label = "Endurance",
-            Value = MaxEndurance.ToString(CultureInfo.InvariantCulture),
-            BaseValue = EnduranceContribution(baseStamina).ToString(CultureInfo.InvariantCulture),
-            IsModified = endMods.Count > 0,
-            Modifiers = endMods,
-            Note = "Melee stamina pool from level, Stamina, and equipment END.",
-        });
-
-        // Armor class.
-        int baseAgi = GetBaseStat(StatId.Agility);
-        var acMods = new List<StatLineModifier>();
-        int runningAgi = baseAgi;
-        foreach (StatModifier mod in GetStatModifiers(StatId.Agility))
-        {
-            if (mod.SourceType is ModifierSourceType.Base or ModifierSourceType.ClassAdjustment or ModifierSourceType.BonusPoint) continue;
-            int before = AgilityArmorClass(runningAgi);
-            runningAgi += mod.Amount;
-            int delta = AgilityArmorClass(runningAgi) - before;
-            if (delta != 0) acMods.Add(ToLineModifier(mod, "AGI"));
-        }
-        foreach (ItemDef item in EquippedItems())
-        {
-            int ac = StatFrom(item, "AC");
-            if (ac != 0) acMods.Add(new StatLineModifier { Source = item.Name, Amount = ac, SourceType = ModifierSourceType.Equipment });
-        }
-        foreach (ActiveEffect effect in _effects)
-        {
-            if (effect.AcModifier != 0)
-                acMods.Add(new StatLineModifier
-                {
-                    Source = EffectSourceLabel(effect),
-                    Amount = effect.AcModifier,
-                    SourceType = effect.IsDebuff ? ModifierSourceType.Debuff : ModifierSourceType.Buff,
-                });
-        }
-        if (LightArmorClass is not 0 and var light)
-            acMods.Add(new StatLineModifier { Source = light > 0 ? "Light load" : "Heavy load", Amount = light, SourceType = light > 0 ? ModifierSourceType.Buff : ModifierSourceType.Debuff });
-        foreach (ItemDef meal in _meals)
-            if (StatFrom(meal, "AC") is not 0 and var fed) acMods.Add(new StatLineModifier { Source = meal.Name + " (next meal)", Amount = fed, SourceType = ModifierSourceType.Buff });
-        lines.Add(new AttributeLine
-        {
-            Key = "AC",
-            Label = "Armor Class",
-            Value = ArmorClass.ToString(CultureInfo.InvariantCulture),
-            BaseValue = (10 + Level * 2 + AgilityArmorClass(baseAgi) + ScaleArmorClass).ToString(CultureInfo.InvariantCulture),
-            IsModified = acMods.Count > 0,
-            Modifiers = acMods,
-            Note = "Base 10 + 2 per level + Agility bonus, plus equipment and effect AC.",
-        });
-
-        // Attack power.
-        var atkMods = new List<StatLineModifier>();
-        foreach (StatModifier mod in GetStatModifiers(StatId.Strength))
-        {
-            if (mod.SourceType is ModifierSourceType.Base or ModifierSourceType.ClassAdjustment or ModifierSourceType.BonusPoint) continue;
-            atkMods.Add(ToLineModifier(mod, "STR"));
-        }
-        foreach (ItemDef item in EquippedItems())
-        {
-            int atk = StatFrom(item, "ATK");
-            if (atk != 0) atkMods.Add(new StatLineModifier { Source = item.Name, Amount = atk, SourceType = ModifierSourceType.Equipment });
-        }
-        lines.Add(new AttributeLine
-        {
-            Key = "ATK",
-            Label = "Attack Power",
-            Value = AttackPower.ToString(CultureInfo.InvariantCulture),
-            BaseValue = (GetBaseStat(StatId.Strength) + Level * 2).ToString(CultureInfo.InvariantCulture),
-            IsModified = atkMods.Count > 0,
-            Modifiers = atkMods,
-            Note = "Strength + 2 per level + equipment ATK.",
-        });
-
-        // Haste.
-        var hasteMods = new List<StatLineModifier>();
-        foreach (ItemDef item in EquippedItems())
-            if (item.HastePct != 0)
-                hasteMods.Add(new StatLineModifier { Source = item.Name, Amount = item.HastePct, SourceType = ModifierSourceType.Equipment });
-        foreach (ActiveEffect effect in _effects)
-            if (effect.HastePct != 0)
-                hasteMods.Add(new StatLineModifier
-                {
-                    Source = EffectSourceLabel(effect),
-                    Amount = effect.HastePct,
-                    SourceType = effect.IsDebuff ? ModifierSourceType.Debuff : ModifierSourceType.Buff,
-                });
-        lines.Add(new AttributeLine
-        {
-            Key = "HASTE",
-            Label = "Haste",
-            Value = $"{HastePct:+0.#;-0.#;0}%",
-            BaseValue = "0%",
-            IsModified = hasteMods.Count > 0,
-            Modifiers = hasteMods,
-            Note = "Haste lowers melee attack delay. Of worn items, only the strongest counts.",
-        });
-
-        // Resists.
-        AddResistLine(lines, "SV_MAGIC", "Magic Resist");
-        AddResistLine(lines, "SV_FIRE", "Fire Resist");
-        AddResistLine(lines, "SV_COLD", "Cold Resist");
-        AddResistLine(lines, "SV_DISEASE", "Disease Resist");
-        AddResistLine(lines, "SV_POISON", "Poison Resist");
-
-        return lines;
-    }
-
-    private void AddResistLine(List<AttributeLine> lines, string code, string label)
-    {
-        var mods = new List<StatLineModifier>();
-        foreach (ItemDef item in EquippedItems())
-        {
-            int value = StatFrom(item, code);
-            if (value != 0) mods.Add(new StatLineModifier { Source = item.Name, Amount = value, SourceType = ModifierSourceType.Equipment });
-        }
-        foreach (ActiveEffect effect in _effects)
-        {
-            if (effect.ResistModifiers.TryGetValue(code, out int value) && value != 0)
-                mods.Add(new StatLineModifier
-                {
-                    Source = EffectSourceLabel(effect),
-                    Amount = value,
-                    SourceType = effect.IsDebuff ? ModifierSourceType.Debuff : ModifierSourceType.Buff,
-                });
-        }
-        lines.Add(new AttributeLine
-        {
-            Key = code,
-            Label = label,
-            Value = GetResist(code).ToString(CultureInfo.InvariantCulture),
-            BaseValue = "0",
-            IsModified = mods.Count > 0,
-            Modifiers = mods,
-            Note = "Resist bonus from equipment and effects (racial resists are not included here).",
-        });
-    }
-
     // ----------------------------------------------------------------- self-check helper
 
     /// <summary>
@@ -1829,7 +1463,7 @@ public sealed class CharacterState
         Expect(dexMods.Any(m => m.SourceType == ModifierSourceType.Buff && m.Source.Contains("Test Blessing") && m.Amount == 10),
             "buff modifier missing from GetStatModifiers");
         AttributeLine dexLine = state.GetAttributeLines().First(l => l.Key == "DEX");
-        Expect(dexLine.IsModified && dexLine.Tooltip.Contains("Test Blessing"), "character-sheet tooltip missing buff source");
+        Expect(dexLine.Parts.Any(p => p.Source.Contains("Test Blessing") && p.Amount == 10), "character sheet missing buff source");
 
         long before = state.Experience;
         state.AddExperience(state.ExperienceForNextLevel);

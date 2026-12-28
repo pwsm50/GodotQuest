@@ -111,7 +111,7 @@ public partial class GameplaySession : Node
         // ----- Character, auto-granted level 1 kit, starter gear and combat skills.
         Character = new CharacterState(_draft) { LearnsByDoing = !Training.FullKits };
         ProgressionHelper.LearnAutoAbilities(Character);
-        Character.SetEquipmentSet(GearTier.Starter);
+        StartingGear.Dress(Character);
         if (Character.LearnsByDoing) BeginLearning();
         else SkillDatabase.SetAllSkillsToCap(Character);
 
@@ -197,7 +197,7 @@ public partial class GameplaySession : Node
         Escape.DiagnosticsReportProvider = BuildDiagnosticsReport;
         _logs = new ChatLog(UserFolder.File("logs"));
         Chat = new ChatUI();
-        MacroEditor = new MacroWindow(Macros, Character);
+        MacroEditor = new MacroWindow(Macros, Character, () => _sure);
         Loot = new LootLedger(Character,Combat,Content.Zone.ZoneCode);
         LootPanel = new LootWindow(Loot);
         LoadDoors();
@@ -229,7 +229,7 @@ public partial class GameplaySession : Node
         {
             // Character select has already dressed the player. The starter set would show for a moment.
             Equipment = _world.Equipment ?? new PlayerEquipmentVisuals(_world.Player, _world.AssetsRoot);
-            // A new character stood there without the helmet.
+            // A new character stood there without a helmet, and maybe in gear that was only shown.
             if (_world.Equipment == null || Equipment.Bareheaded)
             {
                 Equipment.Bareheaded = false;
@@ -250,6 +250,7 @@ public partial class GameplaySession : Node
         InitializeParties();
         yield return "groups";
         AddChild(LootPanel);
+        AddGiving();
         LootPanel.Away = corpse => (_world.Player?.GlobalPosition ?? Vector3.Zero).DistanceTo(new(corpse.X, corpse.Y, corpse.Z));
         LootPanel.MarkedBody = () => Actors.MarkedCorpse;
         LootPanel.MarkBody = Actors.MarkCorpse;
@@ -303,8 +304,8 @@ public partial class GameplaySession : Node
         Escape.VisibilityChanged += UpdateOverlays;
         Sheet.Coins = () => Combat.CoinsCopper;
         Sheet.OpenBook += () => SpellBook.Open();
-        Sheet.BindMelody(Combat, SpellBook);
-        Sheet.MelodyChanged += () => WorldChanged?.Invoke();
+        _world.Hud.Songs.Bind(Character, Combat, SpellBook);
+        _world.Hud.Songs.Changed += () => WorldChanged?.Invoke();
         Sheet.OpenJournal += () => Journal.Open();
         AddChild(SpellBook);
         yield return "spell book";
@@ -360,7 +361,7 @@ public partial class GameplaySession : Node
         ShowMessage($"Welcome to {_world.Meta.ZoneName}, {Character.Name}. Press {KeyBindings.Name(GameAction.Talk)} at your guild master, {KeyBindings.Name(GameAction.NextTarget)} to target, {KeyBindings.Name(GameAction.Attack)} to attack.");
         if (_isNew) ShowMessage($"New here? {KeyBindings.Name(GameAction.Help)} or /help explains the first steps, the keys and the commands.");
         if (_isNew && Character.LearnsByDoing && Training.StartingScrolls(Character.Class).Count > 0)
-            ShowMessage($"Your first scrolls are in your bags ({KeyBindings.Name(GameAction.CharacterSheet)}). Right-click them to scribe the spells.");
+            ShowMessage($"Your first scrolls are in your bags ({KeyBindings.Name(GameAction.CharacterSheet)}). Right-click one and press Scribe to learn its spell.");
     }
 
     private float GroundHeight(float x, float z, float hintY)
@@ -564,7 +565,7 @@ public partial class GameplaySession : Node
         Sheet.Refresh();
         Escape.RefreshDebugLabels();
         RefreshHudNow();
-        ShowMessage($"You have reached level {level}! New spells come from scrolls: buy or find them, and right-click them in your bags.");
+        ShowMessage($"You have reached level {level}! New spells come from scrolls: buy or find them, then right-click them in your bags and press Scribe.");
     }
 
     private void OnLevelChanged(int level)
@@ -945,6 +946,7 @@ public partial class GameplaySession : Node
         DebugTools.Travel += zone => DebugTravelRequested?.Invoke(zone);
         DebugTools.AllAbilitiesChanged += SetAllAbilities;
         DebugTools.Give += GiveItem;
+        DebugTools.Look += item => ItemPanels.Open(new(Character, item, null, []));
         DebugTools.PickIcons += () =>
         {
             if (IconPicker == null)
@@ -1126,6 +1128,7 @@ public partial class GameplaySession : Node
                 (InspectPanel.Visible,InspectPanel.Layer,InspectPanel.Hide),
                 (Reading.Visible,Reading.Layer,Reading.Hide),
                 (Trading?.Visible==true,25,LeaveTrade),
+                (Giving.Visible,Giving.Layer,CancelGiving),
                 (Market?.Visible==true,24,()=>Market?.Close()),
                 (Bank.Visible,Bank.Layer,CloseBank),
                 (LootPanel.Visible,LootPanel.Layer,LootPanel.Close),
@@ -1140,7 +1143,8 @@ public partial class GameplaySession : Node
                 (Dialog.IsShowing,Dialog.Layer,Dialog.CloseDialog),
                 (_world.Hud.WorldMapVisible,_world.Hud.WorldMapOverlay.GetCanvasLayerNode().Layer,()=>_world.Hud.ToggleWorldMap())
             };
-            var top = windows.Concat(Sheet.BagWindows.Select(b=>(Open:true,b.Layer,Close:(Action)b.Close))).Where(w=>w.Open).OrderByDescending(w=>w.Layer).FirstOrDefault();
+            var top = windows.Concat(Sheet.BagWindows.Select(b=>(Open:true,b.Layer,Close:(Action)b.Close)))
+                .Concat(ItemPanels.All.Reverse().Select(w=>(Open:true,w.Layer,Close:(Action)w.Close))).Where(w=>w.Open).OrderByDescending(w=>w.Layer).FirstOrDefault();
             if (top.Close != null) top.Close();
             else if (Target != null || TargetingSelf) SelectTarget(null);
             else Escape.Open();
@@ -1325,6 +1329,7 @@ public partial class GameplaySession : Node
         TickFollowing(step);
         TickCorpseView(step);
         TickSocial(step);
+        TickGiving();
         TickPersona(step);
         TickWorldSpells(step);
         ShowBlindness();
@@ -1628,7 +1633,6 @@ public partial class GameplaySession : Node
     {
         _hudTimer = 0f;
         _world.Hud.RefreshVitals();
-        _world.Hud.Songs.Singer = Character;
         _world.Hud.UpdateSongs(Combat.GetSongRow());
         UpdateTargetFrame();
     }

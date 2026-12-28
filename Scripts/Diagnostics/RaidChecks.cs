@@ -536,9 +536,16 @@ internal static class RaidChecks
             game.Sheet.Open();
             var slots = bag.Root.Slots;
             game.Sheet.CellForTest(Array.FindIndex(slots, x => x?.Id == whistle)).EmitSignal(BaseButton.SignalName.Pressed);
-            Check(game.HandOver(keeper) && Has(20924), "he keeps his hands off the whistle while the player has the Avian Key");
+            void Give() => game.Giving.GiveForTest.EmitSignal(BaseButton.SignalName.Pressed);
+            Check(game.HandOver(keeper) && game.Giving.Visible, "the whistle clicked onto Sirran lies in the window for giving");
+            Give();
+            Check(Has(20924) && !game.Giving.Visible, "he keeps his hands off the whistle while the player has the Avian Key");
             bag.Take(DroppedItems.IdOf(SkyPlatforms.AvianKey));
-            Check(game.HandOver(keeper) && !Has(20924) && Has(SkyPlatforms.AvianKey) && !game.Sheet.IsCarrying, "the whistle clicked onto Sirran becomes the Avian Key");
+            game.Sheet.Open();
+            game.Sheet.CellForTest(Array.FindIndex(slots, x => x?.Id == whistle)).EmitSignal(BaseButton.SignalName.Pressed);
+            game.HandOver(keeper);
+            Give();
+            Check(!Has(20924) && Has(SkyPlatforms.AvianKey) && !game.Sheet.IsCarrying, "given to Sirran, the whistle becomes the Avian Key");
             content.EndDialog();
             game.DropSkyKeys();
             Check(Has(SkyPlatforms.AvianKey), "the keys stay while the player is in the plane");

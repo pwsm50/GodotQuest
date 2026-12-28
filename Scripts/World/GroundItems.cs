@@ -20,12 +20,13 @@ public partial class GroundItems : Node3D
         Material = new StandardMaterial3D { AlbedoColor = new Color(.42f, .29f, .17f), Roughness = .95f, EmissionEnabled = true, Emission = new Color(.16f, .11f, .05f) },
     };
 
+    /// <param name="name">Stands over it. Empty for none.</param>
     /// <param name="model">A copy of the item's own model, or null for the bag.</param>
     internal void Show(GroundThing thing, string name, Vector3 at, Node3D? model)
     {
         var node = new Node3D { Name = "GroundItem", Position = at + Vector3.Up * Radius * .7f };
         node.AddChild(model != null ? Laid(model, at) : new MeshInstance3D { Mesh = _bag, VisibilityRangeEnd = 120f });
-        node.AddChild(new Label3D
+        if (name != "") node.AddChild(new Label3D
         {
             Text = name, Position = Vector3.Up * .45f, FontSize = 40, PixelSize = .005f, OutlineSize = 10,
             Billboard = BaseMaterial3D.BillboardModeEnum.Enabled, VisibilityRangeEnd = NameMeters,
@@ -63,6 +64,8 @@ public partial class GroundItems : Node3D
     /// <summary>The space that a thing takes up in the world.</summary>
     internal Aabb BoxOf(GroundThing thing)
         => _shown.TryGetValue(thing, out var node) ? GlobalTransform * EqWeaponModels.MeasureBounds(node) : new();
+
+    internal IEnumerable<string> WordsOf(GroundThing thing) => _shown[thing].FindChildren("*", "Label3D", true, false).OfType<Label3D>().Select(l => l.Text);
 
     internal string? ModelOf(GroundThing thing)
         => _shown.TryGetValue(thing, out var node) && node.GetNodeOrNull("Laid") is { } laid ? laid.GetChild(0).GetMeta("eq_code").AsString() : null;

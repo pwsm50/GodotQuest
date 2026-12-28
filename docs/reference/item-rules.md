@@ -11,7 +11,7 @@ Which items a character may own, wear and keep. The marks come from the same TAK
 | Deity | About 1,190 items are for the followers of certain gods. |
 
 - The class and race lists name Iksar, Vah Shir and Beastlords too. They were left out before, so Beastlords could not wear about 2,150 items that are theirs.
-- New characters start in the size of their race, such as a Small Cloth Cap for a dwarf. The debug gear sets do the same, and wear one of a Lore item instead of two.
+- New characters start in the size of their race, such as a Small Cloth Shirt for a dwarf. The debug gear sets do the same, and wear one of a Lore item instead of two.
 - What a character wore before these rules stays on until they take it off. Doubles of a Lore item from older saves stay as well. Gear always goes back on from one's own corpse.
 - Items in the two shared bank places do not count for Lore and do not expire.
 - A few summoned weapons and the Shadowed weapons have no race at all in the source. Only creatures carry them.

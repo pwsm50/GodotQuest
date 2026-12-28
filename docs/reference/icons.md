@@ -11,6 +11,14 @@ Code: `IconExtractor.cs` (converter), `Shared/IconSheets.cs` (sheet layout), `Sc
 - A pick made by hand (below) wins over `Icons.json`.
 - `CAMP_CHECK_ICONS_ONLY=1` with `--self-test` checks every icon, the fallback, and takes pictures of each window.
 
+## Empty equipment slots
+
+- The 18 carved stone pictures come from the older client (TAKP/Project Quarm): the `A_Inv...` entries of `EQUI_Animations.xml`, cut from `window_pieces02.tga`. EverQuest Legends has the slots' names in the same places instead of pictures, so it is passed over.
+- The converter's `--slot-art` writes them side by side to `<assets>\icons\slots.png`, in the order of `SlotArt.Names`. `run.ps1` runs it when the file is missing, and so does the setup on other computers.
+- The character window and the window with another player's gear show them, made 1.7 times brighter (`GameIcons.Slot`). Without the file the faint drawn symbols stay.
+- They are only looks of the player's own game, so nothing about them goes over the network.
+- `CAMP_CHECK_INVENTORY_ONLY=slots` checks them, with stand-in pictures where there are none.
+
 ## Picking icons by hand
 
 Turn on debug mode in the Escape menu, then choose Pick icons in the debug window (F8). The Missing, Borrowed, Picked and All tabs list every spell, song, ability and item by name. Clicking an icon on the right gives it to the selected entry and saves at once. Abilities or items with the same name share a pick. Clicking the icon that a borrowed entry already has confirms it.

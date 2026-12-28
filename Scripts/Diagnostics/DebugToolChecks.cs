@@ -124,7 +124,7 @@ internal static class DebugToolChecks
         combat.StopSong();
         game.SpellBook.Open();
         await Frames();
-        Check(game.SpellBook.FilteredCount==AbilityDatabase.All.Count(a=>a.Level<=ClassicLeveling.MaxLevel) && game.SpellBook.TotalKnownCount==AbilityDatabase.All.Count,"the spell book lists every class");
+        Check(game.SpellBook.FilteredCount==AbilityDatabase.All.Count(a=>a.Level<=ClassicLeveling.LastLevel) && game.SpellBook.TotalKnownCount==AbilityDatabase.All.Count,"the spell book lists every class");
         await capture("debug-book");
         game.SpellBook.SetNameFilterForTest("wizard");
         Check(game.SpellBook.FilteredAbilities.Count>0 && game.SpellBook.FilteredAbilities.All(a=>a.ClassName=="WIZARD" || a.Name.Contains("wizard",StringComparison.OrdinalIgnoreCase)),"searching for a class works");
@@ -132,13 +132,11 @@ internal static class DebugToolChecks
         game.SpellBook.Close();
 
         // Melody is for bards alone, also while everyone has all abilities. The slots are kept all the same.
-        game.Sheet.Open();
         await Frames();
-        Check(!game.Sheet.MelodySlotForTest(0).IsVisibleInTree(),"another class sees no Melody slots");
+        Check(!world.Hud.Songs.SlotForTest(0).IsVisibleInTree(),"another class sees no Melody slots");
         combat.SetMelodySlot(0,"bard_chant_of_battle");
         Check(!combat.ToggleMelody(),"and cannot play a Melody");
         game.TickForTest(.5f,5);
-        game.Sheet.Close();
         var bars=game.ActionBar.Snapshot();
         bars[0].Slots[11]="wizard_frost_bolt";
         foreach(var place in bars[0].Places!) place.Scale=1.2f;

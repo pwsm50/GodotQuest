@@ -47,12 +47,14 @@ internal static class HelmetChecks
         var helmet = Helmet(who);
         Check(who.Equip(helmet.Id, EquipSlot.Head), $"{helmet.Name} goes on");
         sheet.Refresh();
+        await capture("helmet-worn-lit");
+        // Its weight counts from the next frame on.
+        await frames();
         string numbers = Numbers(who);
         int used = who.EquippedUsed(EquipSlot.Head);
         int saves = 0;
         void Saved() => saves++;
         game.WorldChanged += Saved;
-        await capture("helmet-worn-lit");
         click(light, MouseButton.Left);
         game.WorldChanged -= Saved;
         for (int i = 0; i < 4; i++) game.Combat.Tick(.1f);
@@ -71,8 +73,11 @@ internal static class HelmetChecks
         void Asked(ItemUse use) => asked = use.Item.Id;
         sheet.ItemUsed += Asked;
         click(slot, MouseButton.Right);
+        var window = game.ItemPanels.All[^1];
+        click(window.UseForTest, MouseButton.Left);
+        window.Close();
         sheet.ItemUsed -= Asked;
-        Check(cast != null && asked == helmet.Id && who.HidesHelmet, "a right-click on the slot uses the helmet's own spell and leaves the light alone");
+        Check(cast != null && asked == helmet.Id && who.HidesHelmet, "the window that a right-click on the slot opens uses the helmet's own spell and leaves the light alone");
         game.Combat.CancelCast();
 
         var save = new CharacterSave { Level = who.Level, Gear = new(who.EquippedItemIds), HidesHelmet = who.HidesHelmet, Pack = new() };

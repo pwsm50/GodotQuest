@@ -21,6 +21,16 @@ public static class EqGltfLoader
     private static readonly System.Collections.Concurrent.ConcurrentDictionary<string, Dictionary<string, string>> IndexCache = new(StringComparer.OrdinalIgnoreCase);
     private static readonly System.Collections.Concurrent.ConcurrentDictionary<string, bool> LoggedMissing = new(StringComparer.OrdinalIgnoreCase);
 
+    /// <summary>The armor that goes over a Vah Shir's fur, kem&lt;part&gt;sk&lt;fur&gt;&lt;piece&gt; to kem&lt;part&gt;&lt;material&gt;0&lt;piece&gt;, or null when there is none.</summary>
+    internal static string? FurArmor(string path, int material)
+        => FurPattern.Match(Path.GetFileName(path)) is { Success: true } fur
+            && Path.Combine(Path.GetDirectoryName(path)!, $"{fur.Groups[1].Value}{fur.Groups[2].Value}{material:00}0{fur.Groups[4].Value}.png") is var file && File.Exists(file) ? file : null;
+
+    /// <summary>Whether this is a Vah Shir whose armor was copied (run.ps1, --fur-armor).</summary>
+    internal static bool HasFurArmor(string model)
+        => Path.GetFileNameWithoutExtension(model).ToLowerInvariant() is var code && code.Length >= 3 && code[..3] is "kem" or "kef"
+            && File.Exists(Path.Combine(Path.GetDirectoryName(model)!, "Textures", code[..3] + "ch0101.png"));
+
     /// <param name="follow">Whether the pictures follow the player's choice of <see cref="WorldTextures.Look"/>. Not for a model that is saved.</param>
     public static Node3D? LoadScene(string gltfPath, int faceIndex, string? faceCode, Action<string>? log, out string error, int bodySkin = 0, string[]? animations = null, bool follow = true)
     {
@@ -115,6 +125,7 @@ public static class EqGltfLoader
                                 string candidate = Path.Combine(Path.GetDirectoryName(resolved)!, $"{file[..5]}{bodySkin:00}{file[7..]}");
                                 if (File.Exists(candidate)) resolved = candidate;
                             }
+                            else if (FurArmor(resolved, bodySkin) is { } armor) resolved = armor;
                         }
                         if (faceIndex > 0)
                         {

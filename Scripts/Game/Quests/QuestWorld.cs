@@ -83,6 +83,10 @@ internal abstract class QuestWorld
     /// <summary>Lets it stand, sit, crouch, lie or kneel, by EverQuest's numbers.</summary>
     public virtual void Pose(SpawnedNpc npc, int pose) => npc.Rest = pose;
     public virtual void AddLoot(SpawnedNpc npc, int item) { }
+    /// <summary>What it holds for a quest is not what it was.</summary>
+    public virtual void HoldingChanged(SpawnedNpc npc) { }
+    /// <summary>It keeps this until somebody brings the rest.</summary>
+    public virtual void Keep(SpawnedNpc npc, int[] items) { }
     /// <summary>It leaves nothing.</summary>
     public virtual void Strip(SpawnedNpc npc) { }
 

@@ -24,9 +24,12 @@ public static class Load
     /// <summary>Ten coins weigh a pound, of whatever metal. Each purse holds as few coins as it can.</summary>
     public static int OfCoins(int copper) => copper / 1000 + copper / 100 % 10 + copper / 10 % 10 + copper % 10;
 
-    internal static int Carried(CharacterState who, int copper)
-        => who.EquippedItemIds.Sum(worn => (ItemDatabase.Get(worn.Value)?.Weight ?? 0) * Math.Max(1, who.EquippedCount(worn.Key)))
-            + Inside(who.Inventory.Root) + OfCoins(copper);
+    internal static int Worn(CharacterState who) => who.EquippedItemIds.Sum(worn => (ItemDatabase.Get(worn.Value)?.Weight ?? 0) * Math.Max(1, who.EquippedCount(worn.Key)));
+
+    internal static int Carried(CharacterState who, int copper) => Worn(who) + Packed(who) + OfCoins(copper);
+
+    /// <summary>In the bags and on the pointer.</summary>
+    internal static int Packed(CharacterState who) => Inside(who.Inventory.Root) + (who.Inventory.Hand is { } hand ? Inside(hand) : 0);
 
     public static float Overload(int weight, int limit) => weight <= limit ? 0f : (weight - limit) / (float)limit;
     public static float SpeedFactor(float overload) => Math.Clamp(1f - overload, SlowestFactor, 1f);

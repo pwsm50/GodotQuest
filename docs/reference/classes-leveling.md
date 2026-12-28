@@ -24,7 +24,9 @@ Code: `dev.rpgmmo.progression` (server), `dev.rpgmmo.progression.client` (new-ch
 - Every song: 3s cast, sing while moving, no mana, no recast, no global cooldown. Taking damage doesn't interrupt a song; a stun does.
 - A song lasts 18s (3 EQ ticks) after it lands. Keep singing it and it pulses every 6s. Start another song and the old one wears off 18s later.
 - Twisting: pressing a new song mid-cast switches straight to it (EQ's /stopsong + cast macro in one press).
-- Melody (Paul, 2026-12-26) has five slots in the bard's character sheet, above the inventory. Click a slot, then a song in the spell book. Right-click clears it.
+- Melody (Paul, 2026-12-26) has five slots in the bard's song row above the hotbar (moved there from the character sheet on 2026-12-28, `UI/SongRow.cs`). Bards always see it.
+  Click a slot, then a song in the spell book, or drag a song there from the book or a hotbar. Drag between slots to change the order. Right-click clears a slot.
+  Songs sung by hand that are in no slot stand beside the slots until they fade.
   Play, the Melody ability or /melody starts the filled slots in order from slot 1. Doing it again, or /stopsong, ends it. So does singing a song by hand.
   Songs without a target in range are skipped. A missed note retries the same song. Slots are in `CharacterSave.Melody`; the rotation itself stops on zoning.
 - Songs are toggles (Paul, 2026-12-18): press a song to sing it (it keeps pulsing), press it again to stop. Pressing another song,

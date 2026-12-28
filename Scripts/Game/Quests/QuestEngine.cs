@@ -14,8 +14,6 @@ internal sealed class Life(SpawnedNpc npc, int type, int id)
     public bool Gone { get; set; }
     public string? Script { get; init; }
     public Dictionary<string, string> Notes { get; } = new();
-    /// <summary>Items a script took from the player and has not used up.</summary>
-    public List<int> Kept { get; } = [];
     public (float X1, float X2, float Y1, float Y2, float Z1, float Z2)? Watch { get; set; }
     /// <summary>The players who stand in the place it watches, by their numbers on a server and as 0 in a private world.</summary>
     public HashSet<int> Inside { get; } = [];
@@ -370,13 +368,17 @@ internal sealed partial class QuestEngine
     // ------------------------------------------------------------------------------------------------ trades
 
     /// <summary>
-    /// Hands things to a creature. Whatever its script does not use comes back, also where the original script
-    /// would have swallowed it. The caller has already taken the items and coins from the player.
+    /// Hands things to a creature. It keeps part of a set until somebody brings the rest. Whatever else its script does not use
+    /// comes back, also where the original script would have swallowed it. The caller has already taken the items and coins from the player.
     /// </summary>
-    internal bool Trade(SpawnedNpc npc, IReadOnlyList<int> items, int copper)
+    /// <param name="alone">What is handed over makes a whole set, so what the creature holds from before stays out of it.</param>
+    /// <returns>Whether it made a trade. False as well when it only keeps something for later.</returns>
+    internal bool Trade(SpawnedNpc npc, IReadOnlyList<int> items, int copper, bool alone = false)
     {
-        var life = LifeOf(npc);
-        life.Kept.Clear();
+        _alone = alone;
+        _wanted.Clear();
+        _kept.Clear();
+        var before = npc.Holding.ToList();
         _gifts = _checks = 0;
         _returned = _accepted = _refused = Answered = WouldAct = false;
         _counted.Clear();
@@ -386,9 +388,9 @@ internal sealed partial class QuestEngine
             trade = TradeTable(items, copper);
             e["trade"] = trade;
         });
-        // Left over: things still on the table that nobody looked at, and things set aside for a set that is not complete.
-        var back = new List<int>(life.Kept);
-        life.Kept.Clear();
+        SetAside(npc, trade);
+        // Left over: things still on the table that nobody looked at.
+        var back = new List<int>();
         int coins = 0;
         if (trade == null) { back.AddRange(items); coins = copper; }
         else if (!_returned && (_checks > 0 || _gifts == 0))
@@ -398,10 +400,18 @@ internal sealed partial class QuestEngine
             coins = Coins(trade);
         }
         // A few scripts take things one at a time and do nothing at all when they get two of a kind.
-        if (_gifts == 0 && !_accepted && !Answered && !WouldAct) back.AddRange(_counted);
+        if (_gifts == 0 && !_accepted && !Answered && !WouldAct && _counted.Count > 0)
+        {
+            back.AddRange(_counted);
+            // What others had brought for it was not used up either.
+            npc.Holding.Clear();
+            npc.Holding.AddRange(before);
+        }
         foreach (int item in back) World.Give(item, 1);
         if (coins > 0) World.AddCopper(coins);
-        return heard && (_gifts > 0 || _accepted || back.Count + (coins > 0 ? 1 : 0) == 0 && !_refused);
+        if (!before.SequenceEqual(npc.Holding)) World.HoldingChanged(npc);
+        if (_kept.Count > 0) World.Keep(npc, [.. _kept]);
+        return heard && (_gifts > 0 || _accepted || back.Count + (coins > 0 ? 1 : 0) == 0 && !_refused && _kept.Count == 0);
     }
 
     private Table TradeTable(IReadOnlyList<int> items, int copper)
@@ -421,6 +431,11 @@ internal sealed partial class QuestEngine
     private bool _returned, _accepted, _refused;
     /// <summary>The script said something or made a note during the trade.</summary>
     internal bool Answered { get; set; }
+    /// <summary>What a set needs that was not complete, with the most pieces that any of them wants.</summary>
+    private readonly Dictionary<int, int> _wanted = new();
+    /// <summary>What the creature keeps from this trade.</summary>
+    private readonly List<int> _kept = [];
+    private bool _alone;
     /// <summary>What a script counted and took.</summary>
     private readonly List<int> _counted = [];
 

@@ -27,10 +27,11 @@ internal static class BookChecks
         sheet.Open();
         await frames();
         var window = game.Reading;
-        click(sheet.CellForTest(0), MouseButton.Right);
+        void Read(int cell) { click(sheet.CellForTest(cell), MouseButton.Right); var item = game.ItemPanels.All[^1]; click(item.UseForTest, MouseButton.Left); item.Close(); }
+        Read(0);
         await frames();
         string whole = Books.In(book)!;
-        Check(window.Visible && window.NameForTest == book.Name && window.TextForTest == whole && window.PagesForTest > 1, $"a right-click opens {book.Name}, {window.PagesForTest} pages");
+        Check(window.Visible && window.NameForTest == book.Name && window.TextForTest == whole && window.PagesForTest > 1, $"its button Read opens {book.Name}, {window.PagesForTest} pages");
         Check(root.Slots[0]?.Id == book.Id && !sheet.IsCarrying && !game.Combat.IsCasting, "and it is not used up");
         await capture("book_first");
         Check(window.BackForTest.Disabled && !window.NextForTest.Disabled, "it begins at the first page");
@@ -39,12 +40,12 @@ internal static class BookChecks
         Check(window.PageForTest == window.PagesForTest - 1 && window.NextForTest.Disabled, "the arrow turns to the last page");
         await capture("book_last");
 
-        click(sheet.CellForTest(1), MouseButton.Right);
+        Read(1);
         await frames();
         Check(window.NameForTest == note.Name && window.PageForTest == 0 && window.PagesForTest == 1 && !window.NextForTest.Visible, $"{note.Name} has one page and no arrows");
         await capture("book_note");
         window.Hide();
-        click(sheet.CellForTest(2), MouseButton.Right);
+        Read(2);
         await frames();
         Check(!window.Visible, $"{without[0].Name} has no known text, so no window opens");
 

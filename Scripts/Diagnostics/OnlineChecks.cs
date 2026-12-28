@@ -225,7 +225,12 @@ internal static class OnlineChecks
             Check((await Offer(g => g.World = "")).Contains("another server"), "a character of single player is refused");
             Check((await Offer(g => g.World = Guid.NewGuid().ToString("N"))).Contains("another server"), "a character of another server is refused");
             Check((await Offer(g => g.Level = 5)).Contains("begin on this server"), "a new character with levels is refused");
-            Check(await Offer(_ => { }) == "" && ServerSaves().Contains("Second"), "a new character of this server is kept");
+            Dictionary<EquipSlot, string> Shown(Outfit outfit) => new(PreviewGear.Model(guest.Draft, outfit).EquippedItemIds);
+            foreach (var outfit in new[] { Outfit.Adventurer, Outfit.Champion })
+                Check((await Offer(g => g.Gear = Shown(outfit))).Contains("begin on this server"), $"a new character in the preview gear of the {outfit} is refused");
+            Check((await Offer(g => { g.Gear = Shown(Outfit.Newcomer); g.Bag = [Shown(Outfit.Champion)[EquipSlot.Chest]]; })).Contains("begin on this server"), "and one with such armor in the bags");
+            Check((await Offer(g => g.Bag = ["cloth_shirt"])).Contains("begin on this server"), "and one with a second shirt");
+            Check(await Offer(g => g.Bag = [.. Enumerable.Repeat("bread_cakes", 20)]) == "" && ServerSaves().Contains("Second"), "a new character of this server is kept");
             await Until(() => seen != "" && game.OtherPlayers.Any(), "the two to see each other", 5);
             Check(seen == "Firsty" && game.OtherPlayers.Single().Name == "Second", "both see each other");
             await Picture("3-together", .5);
@@ -409,6 +414,7 @@ internal static class OnlineChecks
             if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "hover")
             {
                 await HoverChecks.Run(game, Check, name => Picture(name, .2));
+                await ItemWindowChecks.Run(game, Check, name => Picture(name, .2));
                 return failures == 0;
             }
             if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "drops")
@@ -1236,6 +1242,8 @@ internal static class OnlineChecks
         await Until(() => done != null, "the second reward", 5);
         Check(done == true && given.Count == 1 && standings.Count >= 4 && game.Character.Experience == experience, $"the second player's trade pays them alone: item {string.Join(", ", given)}, {standings.Count} factions");
 
+        await GiveChecks.Online(app, friend, walk, () => Friendly(), Check, Until, Wait);
+
         // What lies about is there once.
         Check(game.FarThings.Count == 0, "what a later expansion lays on the ground is not there yet");
         Tell("expansions kunark");
@@ -1546,7 +1554,8 @@ internal static class OnlineChecks
                 (RaceId.Human, ClassId.Monk, GenderId.Male, GearTier.BestInSlot, 0), (RaceId.WoodElf, ClassId.Ranger, GenderId.Female, GearTier.Medium, 0),
                 (RaceId.HighElf, ClassId.Wizard, GenderId.Male, GearTier.BestInSlot, 0), (RaceId.Erudite, ClassId.Enchanter, GenderId.Female, GearTier.Medium, 0),
                 (RaceId.Dwarf, ClassId.Cleric, GenderId.Male, GearTier.BestInSlot, 0), (RaceId.Ogre, ClassId.Warrior, GenderId.Male, GearTier.BestInSlot, 0),
-                (RaceId.Iksar, ClassId.ShadowKnight, GenderId.Male, GearTier.Medium, 0), (RaceId.Human, ClassId.Enchanter, GenderId.Female, GearTier.Medium, 42), (RaceId.Human, ClassId.Enchanter, GenderId.Female, GearTier.Medium, 14),
+                (RaceId.Iksar, ClassId.ShadowKnight, GenderId.Male, GearTier.Medium, 0),
+                (RaceId.VahShir, ClassId.Warrior, GenderId.Male, GearTier.Medium, 0), (RaceId.VahShir, ClassId.Beastlord, GenderId.Female, GearTier.Starter, 0), (RaceId.Human, ClassId.Enchanter, GenderId.Female, GearTier.Medium, 42), (RaceId.Human, ClassId.Enchanter, GenderId.Female, GearTier.Medium, 14),
                 (RaceId.Human, ClassId.Enchanter, GenderId.Female, GearTier.Medium, 27), (RaceId.Human, ClassId.Enchanter, GenderId.Female, GearTier.Medium, 43),
                 (RaceId.Human, ClassId.Enchanter, GenderId.Female, GearTier.Medium, 46), (RaceId.Human, ClassId.Enchanter, GenderId.Female, GearTier.Medium, 82),
                 (RaceId.Human, ClassId.Enchanter, GenderId.Female, GearTier.Medium, 85),
@@ -2308,8 +2317,8 @@ internal static class OnlineChecks
         await Until(() => rank == 5 && window.ViewForTest!.Ranks.Count == 6 && window.ViewForTest.Ranks[4].Name == "New Rank", "the new rank", 5);
         window.ChooseRank(recruit);
         Press(window.DropRankForTest);
-        Check(window.AsksForTest, "removing a rank asks first");
-        Press(window.YesForTest);
+        Check(game.SureForTest.Visible, "removing a rank asks first");
+        Press(game.SureForTest.YesForTest);
         await Until(() => rank == 4 && rankName == "New Rank" && window.ViewForTest!.Ranks.Count == 5, "the lost rank", 5);
 
         // An officer: may do much, but only below, and only what the leader allows.
@@ -2361,7 +2370,7 @@ internal static class OnlineChecks
         window.Open(GuildTab.Events);
         window.ChooseDay(DateTime.Today.AddDays(1));
         Press(window.DropEventForTest);
-        Press(window.YesForTest);
+        Press(game.SureForTest.YesForTest);
         await Until(() => seen!.Events.Count == 1, "the cancelled event", 5);
         Check(true, "events are answered, announced and cancelled");
 
@@ -2371,7 +2380,7 @@ internal static class OnlineChecks
         window.Open(GuildTab.Members);
         window.ChooseMember("Second");
         Press(window.LeadForTest);
-        Press(window.YesForTest);
+        Press(game.SureForTest.YesForTest);
         await Until(() => rank == 0 && game.GuildRank == 1, "the new leader", 5);
         await Wait(.6);
         Check(!window.PromoteForTest.Visible && !window.RemoveForTest.Visible && !window.LeadForTest.Visible && !window.EditMottoForTest.Visible && window.InviteForTest.Visible, "the window takes away what the new rank may not do");

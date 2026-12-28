@@ -4,6 +4,63 @@
 
 - The server sends the list of a raid once, after all the changes of a moment, instead of again for each person who joins. With 71 test players this flooded the connection, and on a busy computer the raid took twice as long to gather.
 
+## Unreleased — Quitting
+
+- Quit no longer hangs with endless "Leaked instance dependency" lines after you looked at characters in several zones. The zones kept ready behind character select are deleted first.
+- Should the engine still not end within 8 seconds of saving, the game closes itself.
+
+## Unreleased — Give anything to anyone, and multiquesting
+
+- Click any creature with an item, also a No Drop one: a window with four places, coins, Give and Cancel opens. What the creature has no use for goes straight back into your inventory.
+- A creature keeps what one of its quests still needs. Anyone can bring the rest, and whoever completes the set gets the reward.
+- Small pictures under a creature's name show what it holds.
+- Game and server have to update together. See [quests](docs/reference/quests.md#giving-and-multiquesting).
+
+## Unreleased — Items in their own windows
+
+- Right-click an item anywhere, also a link in the chat, to open a window with all about it. Open as many as you like.
+- Your own items have a button there to use, read, scribe, eat or drink them. A right-click no longer does that at once. Hotbars work as before.
+- Bags still open with a right-click. Shift and a right-click show what the bag itself is.
+
+## Unreleased — Melody in the song row
+
+- Bards choose their Melody in the song row above the hotbar. It is no longer in the character sheet, and it is always there, also while nothing plays.
+- Click a slot to pick a song from the spell book, or drag one there from the book or a hotbar. Drag a song to another slot to change the order. Right-click removes it.
+- Play and Stop are beside the slots. A song sung by hand that is in no slot stands next to them until it fades.
+
+## Unreleased — Starting gear, and equipment to look at
+
+- A new character begins with a simple weapon of the class and a cloth shirt instead of a full set of armor. Food, water, scrolls and the guild note stay. Characters that exist keep what they have.
+- The create screen has five buttons that show the character in better and better equipment: Newcomer, Adventurer, Veteran, Champion and Legend. Legend needs an open expansion. It is only to look at, and comes off when the character enters the world.
+- A server takes a new character only with the starting gear, also in the bags. Game and server have to be updated together.
+- See [create a character](docs/reference/character-select.md#create-a-character).
+
+## Unreleased — Empty equipment slots
+
+- Empty slots in the character window show EverQuest's own carved stone pictures, also when looking at what another player wears. The next start copies them from the older EverQuest client. Without that client the drawn symbols stay.
+
+## Unreleased — Fewer hints
+
+- Character select no longer explains dragging and scrolling under Enter World.
+
+## Unreleased — Readable character list
+
+- The dark shade behind the character list reaches past the end of the text and grows with the screen. Zone, level, race and class are brighter, with a dark edge.
+
+## Unreleased — Clearer numbers and a tidier character sheet
+
+- In every tooltip whatever adds something is green with a plus, and whatever takes something away is red with a minus: items, spells, songs, abilities and buffs. In a comparison with worn gear green still means better, so a shorter delay is green.
+- Each number on the character sheet has a normal tooltip that lists all it is made of: race, class, points spent at creation, every item and spell, alternate abilities and limits. The parts add up to the number. Something that a stronger one of its kind outdoes is there in brackets.
+- The character sheet has no header, footer or hints anymore. Skills, Loot, Book and Journal are in a row at the top right, beside the X. The city stands below the name, and any empty part moves the window. Delete is right above the inventory slots.
+- Every "are you sure" question has the box "Never ask again". Options, Gameplay lists the questions and turns them on again. Deleting a character still needs its name. See [questions](docs/reference/questions.md).
+
+## Unreleased — Vah Shir
+
+- Vah Shir wear their armor: cloth, leather, chain and plate, on players, townspeople and others online. EverQuest has no robes or helmets for them.
+- Their weapons go through the fist and point forward instead of along the wrist.
+- The Beastlord has EverQuest's own moving picture on the create screen. The next start copies it and the armor from the EverQuest install.
+- Where a Velious texture is missing, the body shows the older armor again instead of none.
+
 ## Unreleased — Smooth textures
 
 - Characters, creatures, gear, doors and zones no longer show pixels. The game redraws EverQuest's small pictures larger, with smooth curves and sharp edges, while you play.
@@ -19,6 +76,13 @@
 
 - Click the small light beside the head slot in the character window to hide or show your helmet, for yourself and for everybody else. It is lit while helmets show.
 - The helmet stays on with all it gives. Each character keeps the choice, on servers too, and their corpse follows it.
+- A helmet with a spell of its own is now used from a hotbar, because its right-click hides it.
+## Unreleased — Bags on the ground, and counting with the wheel
+
+- Whatever players drop lies there as the same small bag, without a name. Nobody sees what is in it before picking it up.
+- What is picked up from the ground comes on the pointer, not into the inventory. It stays there through zone changes and lost connections until it is put down.
+- Shift and the mouse wheel over a stack: down takes one on the pointer, up puts one back.
+- Game and server have to be updated together.
 
 ## Unreleased — Faces on the create screen
 

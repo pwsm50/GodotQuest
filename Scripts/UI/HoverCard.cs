@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 using Godot;
 using static CampCheck.UI.Folio;
 
@@ -20,6 +21,9 @@ internal sealed partial class HoverCard : CanvasLayer
     /// <summary>Takes the link to an item that the player clicks while holding Alt.</summary>
     internal static Action<string>? Linked { get; set; }
 
+    /// <summary>Takes the item that the player right-clicks, to open it in a window of its own.</summary>
+    internal static Action<ItemSight>? Opened { get; set; }
+
     private HoverCard()
     {
         Name = NodeName;
@@ -41,6 +45,18 @@ internal sealed partial class HoverCard : CanvasLayer
             {
                 over.AcceptEvent();
                 Linked(main.Link);
+                return;
+            }
+            if (input is InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.Right } right && Opened != null)
+            {
+                // A click elsewhere in the window can have taken the description away already.
+                var made = cards();
+                var sight = made.FirstOrDefault()?.Sight;
+                foreach (var card in made) card.Free();
+                if (sight == null || sight.NeedsShift && !right.ShiftPressed) return;
+                over.AcceptEvent();
+                Hide(over);
+                Opened(sight);
                 return;
             }
             if (input is InputEventMouseMotion motion && Of(over) is { } shown && shown._over == over) shown.Follow(over.GetGlobalTransform() * motion.Position);
@@ -121,16 +137,21 @@ internal sealed partial class Card : Panel
     /// <summary>What stands for the item in chat, or nothing.</summary>
     internal string Link { get; init; } = "";
 
-    /// <summary>Everything on the card, line by line.</summary>
-    internal string TextForTest => string.Join("\n", GetChildren().OfType<Label>().Select(l => l.Text));
+    /// <summary>The item to open in a window with a right-click. Null when a right-click there does something else.</summary>
+    internal ItemSight? Sight { get; set; }
 
-    internal Card(string icon, int tone, string title, string about, int wide = 336, string corner = "")
+    /// <summary>Everything on the card, line by line.</summary>
+    internal string TextForTest => string.Join("\n", GetChildren().Select(c => c is Label l ? l.Text : (c as RichTextLabel)?.GetParsedText()).OfType<string>());
+
+    /// <param name="room">Space to leave free in the upper right corner.</param>
+    internal Card(string icon, int tone, string title, string about, int wide = 336, string corner = "", int room = 0)
     {
         _wide = wide;
         MouseFilter = MouseFilterEnum.Ignore;
         AddThemeStyleboxOverride("panel", Style("10121af8", "806a40", 9, 1));
-        Icon(this, icon, Side, _y, IconSide, tone);
-        int x = Side + IconSide + 10, room = wide - x - Side, y = _y - 3, tag = 0;
+        int picture = icon == "" ? 0 : IconSide;
+        if (picture > 0) Icon(this, icon, Side, _y, IconSide, tone);
+        int x = picture == 0 ? Side : Side + IconSide + 10, across = wide - x - Side - room, y = _y - 3, tag = 0;
         if (corner != "")
         {
             tag = Width(corner, true) + 14;
@@ -138,9 +159,9 @@ internal sealed partial class Card : Panel
             Txt(box, corner, 0, 0, tag, LineHigh, 15, Gold, align: Center, bold: true);
             tag += 6;
         }
-        y += Wrapped(title, x, y, room - tag, 20, Gold, serif: true);
-        if (about != "") y += Wrapped(about, x, y, room, 15, "cec4b3");
-        _y = Math.Max(_y + IconSide, y) + 6;
+        y += Wrapped(title, x, y, across - tag, 20, Gold, serif: true);
+        if (about != "") y += Wrapped(about, x, y, across, 15, "cec4b3");
+        _y = Math.Max(_y + picture, y) + 6;
         Fit();
     }
 
@@ -163,10 +184,47 @@ internal sealed partial class Card : Panel
         var label = Txt(this, text, x, y, w, 10, size, color, serif, bold: bold, wrap: true);
         label.ClipText = false;
         label.AddThemeConstantOverride("line_spacing", 0);
-        // A label only knows how high it is after it was drawn once.
-        const TextServer.LineBreakFlag Breaks = TextServer.LineBreakFlag.Mandatory | TextServer.LineBreakFlag.WordBound | TextServer.LineBreakFlag.Adaptive;
-        int high = (int)MathF.Ceiling(Typeface(serif, bold, 0).GetMultilineStringSize(text, width: w, fontSize: size, brkFlags: Breaks).Y);
+        int high = High(text, w, size, serif, bold);
         label.Size = new Vector2(w, high);
+        return high;
+    }
+
+    // A label only knows how high it is after it was drawn once.
+    private static int High(string text, int w, int size, bool serif = false, bool bold = false)
+    {
+        const TextServer.LineBreakFlag Breaks = TextServer.LineBreakFlag.Mandatory | TextServer.LineBreakFlag.WordBound | TextServer.LineBreakFlag.Adaptive;
+        return (int)MathF.Ceiling(Typeface(serif, bold, 0).GetMultilineStringSize(text, width: w, fontSize: size, brkFlags: Breaks).Y);
+    }
+
+    /// <summary>Green for what begins with a plus, red for a minus, or else the usual color.</summary>
+    private static string Tint(string value, string usual) => value.StartsWith('+') ? Green : value.StartsWith('−') || value.StartsWith('-') ? Bad : usual;
+
+    // "+15 strength" up to the end of its part of the sentence.
+    [GeneratedRegex(@"(?<!\w)[+−-]\d(?:[^,.;()\n+−]|\.(?=\d))*")]
+    private static partial Regex Gain();
+
+    internal static IEnumerable<string> GainsForTest(string text) => Gain().Matches(text).Select(m => m.Value);
+
+    /// <summary>A text in which everything with a plus is green and everything with a minus red.</summary>
+    private int Tinted(string text, IEnumerable<Match> gains, string color)
+    {
+        int high = High(text, Inner, Body);
+        var rich = At(this, new RichTextLabel { ScrollActive = false, ClipContents = false, AutowrapMode = TextServer.AutowrapMode.WordSmart, MouseFilter = MouseFilterEnum.Ignore }, Side, _y, Inner, high);
+        rich.AddThemeFontOverride("normal_font", Typeface(false, false, 0));
+        rich.AddThemeFontSizeOverride("normal_font_size", Body);
+        rich.AddThemeColorOverride("default_color", new Color(color));
+        rich.AddThemeConstantOverride("line_separation", 0);
+        rich.AddThemeStyleboxOverride("normal", new StyleBoxEmpty());
+        int at = 0;
+        foreach (Match gain in gains)
+        {
+            rich.AddText(text[at..gain.Index]);
+            rich.PushColor(new Color(Tint(gain.Value, color)));
+            rich.AddText(gain.Value);
+            rich.Pop();
+            at = gain.Index + gain.Length;
+        }
+        rich.AddText(text[at..]);
         return high;
     }
 
@@ -197,7 +255,7 @@ internal sealed partial class Card : Panel
             {
                 int y = _y + i / columns * LineHigh;
                 Txt(this, facts[i].Name, x, y, names[column], LineHigh, Body, Note);
-                Txt(this, facts[i].Value, x + names[column], y, columns == 1 ? Inner - names[column] : values[column], LineHigh, Body, "ffffff", bold: true);
+                Txt(this, facts[i].Value, x + names[column], y, columns == 1 ? Inner - names[column] : values[column], LineHigh, Body, Tint(facts[i].Value, "ffffff"), bold: true);
             }
         _y += (facts.Count + columns - 1) / columns * LineHigh + 4;
         Fit();
@@ -207,7 +265,8 @@ internal sealed partial class Card : Panel
     internal Card Text(string? text, string color = "d6cebf")
     {
         if (string.IsNullOrWhiteSpace(text)) return this;
-        _y += Wrapped(text.Trim(), Side, _y, Inner, Body, color) + 4;
+        text = text.Trim();
+        _y += (Gain().Matches(text) is { Count: > 0 } gains ? Tinted(text, gains, color) : Wrapped(text, Side, _y, Inner, Body, color)) + 4;
         Fit();
         return this;
     }
@@ -225,6 +284,17 @@ internal sealed partial class Card : Panel
         Txt(this, left, Side, _y, Inner, LineHigh, 15, Note);
         Txt(this, right, Side, _y, Inner, LineHigh, 15, Note, align: Right);
         _y += LineHigh;
+        Fit();
+        return this;
+    }
+
+    /// <summary>One thing that a number is made of, with how much it adds at the right.</summary>
+    internal Card Part(string name, string value, bool counts = true)
+    {
+        if (!counts) value = $"({value})";
+        int high = Math.Max(LineHigh, Wrapped(name, Side, _y, Inner - Width(value, true) - 10, Body, counts ? "d6cebf" : Note));
+        Txt(this, value, Side, _y, Inner, LineHigh, Body, counts ? Tint(value, "ffffff") : Note, align: Right, bold: true);
+        _y += high + 1;
         Fit();
         return this;
     }

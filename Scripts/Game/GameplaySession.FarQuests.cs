@@ -143,11 +143,12 @@ public partial class GameplaySession
             case Deed.Memory: if (JsonSerializer.Deserialize<QuestMemory>(r.ReadString()) is { } memory) QuestRecord.Memory = memory; break;
             case Deed.Found:
                 int item = r.ReadInt32();
-                bool isNew = Character.Inventory.Grant(ItemId(item));
-                Say(ChatKind.Loot, isNew ? $"You pick up {QuestRecord.NameOf(item)}." : ItemDatabase.Get(ItemId(item))!.AlreadyOwned);
-                Sheet.UpdateBag();
-                Journal.Refresh();
-                WorldChanged?.Invoke();
+                if (Character.Inventory.Refuses(ItemId(item))) { Say(ChatKind.Loot, ItemDatabase.Get(ItemId(item))!.AlreadyOwned); WorldChanged?.Invoke(); break; }
+                Say(ChatKind.Loot, $"You pick up {QuestRecord.NameOf(item)}.");
+                LiftUp(Inventory.Create(ItemId(item)));
+                break;
+            case Deed.Keep:
+                for (int n = r.ReadByte(); n > 0; n--) _kept.Add(r.ReadInt32());
                 break;
             case Deed.Done: EndTalk(r.ReadBoolean()); break;
         }
