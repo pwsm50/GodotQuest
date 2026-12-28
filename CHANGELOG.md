@@ -17,7 +17,7 @@
 ## Unreleased — A rare crash while entering a zone
 
 - The game no longer closes by itself now and then on a loading screen, while the character window and the hotbars are prepared.
-- A server no longer stops now and then while it prepares pictures. Games with a graphics card never had this one.
+- The same kind of crash is gone for games without a graphics card, which is how the tests run. A server could have had it too.
 
 ## Unreleased — Creatures that change, and a war that Thurgadin can lose
 
